@@ -2481,8 +2481,6 @@ func RenderProposalReceipt(p Proposal, useCases []UseCase) string {
 		// Counted on a passing run: a failing one has no coverage to report yet.
 		L = append(L, coverageSection(p, *run)...)
 	}
-	L = append(L, featureMapSection(p, useCases)...)
-	L = append(L, evidenceSections(p)...)
 	if len(p.Decisions) > 0 {
 		L = append(L, "## Decisions", "")
 		for _, d := range p.Decisions {

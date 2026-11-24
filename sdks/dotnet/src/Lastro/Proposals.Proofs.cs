@@ -658,8 +658,6 @@ public static partial class Proposals
             L.Add("");
         }
         if (run is { Ok: true }) L.AddRange(CoverageSection(p, run)); // a failing run has no coverage to report yet
-        L.AddRange(Snapshots.FeatureMapSection(p, useCases));
-        L.AddRange(Snapshots.EvidenceSections(p));
         if (p.Decisions.Count > 0)
         {
             L.AddRange(["## Decisions", ""]);

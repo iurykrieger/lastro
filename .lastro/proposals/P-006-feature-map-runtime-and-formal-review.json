@@ -45,7 +45,7 @@
       "replaces": [],
       "status": "approved",
       "approvals": [
-        "Iury Krieger"
+        "iury"
       ]
     },
     {
@@ -295,7 +295,7 @@
       "replaces": [],
       "status": "approved",
       "approvals": [
-        "Iury Krieger"
+        "iury"
       ]
     },
     {
@@ -314,7 +314,7 @@
       "replaces": [],
       "status": "approved",
       "approvals": [
-        "Iury Krieger"
+        "iury"
       ]
     },
     {
@@ -333,7 +333,7 @@
       "replaces": [],
       "status": "approved",
       "approvals": [
-        "Iury Krieger"
+        "iury"
       ]
     },
     {
@@ -352,7 +352,7 @@
       "replaces": [],
       "status": "approved",
       "approvals": [
-        "Iury Krieger"
+        "iury"
       ]
     },
     {
@@ -371,7 +371,7 @@
       "replaces": [],
       "status": "approved",
       "approvals": [
-        "Iury Krieger"
+        "iury"
       ]
     },
     {
@@ -428,7 +428,7 @@
       "replaces": [],
       "status": "approved",
       "approvals": [
-        "Iury Krieger"
+        "iury"
       ]
     },
     {
@@ -599,7 +599,7 @@
       "replaces": [],
       "status": "approved",
       "approvals": [
-        "Iury Krieger"
+        "iury"
       ]
     },
     {
@@ -6538,5 +6538,5 @@
   "supersedes": [
     "P-001.PF-15"
   ],
-  "hash": "sha256:1736ff00f7c2376e7b6250995dc06d6c65d9b758df1fe514edc909814fc35e74"
+  "hash": "sha256:5abe81fe01967f4d7a19964ed533613d37b8f2c7e01fb0b514822d2e27a15673"
 }

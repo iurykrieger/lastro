@@ -53,6 +53,7 @@ import { proposalFromSurfaces, SURFACES_SCHEMA, SURFACES_SYSTEM, surfacesUserPro
 import { copyFileSync, mkdirSync } from "node:fs";
 import { dueOf, judgmentIntents, withStatus } from "./proposal.js";
 import type { Model, Subject } from "./types.js";
+import { commandSolver } from "./solver.js";
 
 class Exit extends Error {
   constructor(
@@ -675,7 +676,7 @@ export async function main(argv: string[], emit?: Emit): Promise<{ code: number;
         const stream = args.flags.stream === "true" && emit ? emit : undefined;
         const subjects = counting(await loadSubjects(ws, cfg, args, module), stream);
         stream?.({ event: "start", proposal: p.id, proofs: p.proofs.map((x) => x.id) });
-        const proved = await proveProposal(p, useCases, { subjects, models: cfg.models, rust: await rustProver(), drive: driveRunner(ws, cfg.drivers) });
+        const proved = await proveProposal(p, useCases, { subjects, models: cfg.models, rust: await rustProver(), drive: driveRunner(ws, cfg.drivers), ...smtOf(cfg) });
         const run = proved.run;
         const proposal = await snapshotSide(ws, cfg, args, proved.proposal, useCases, "after", false, subjects);
         if (stream) {

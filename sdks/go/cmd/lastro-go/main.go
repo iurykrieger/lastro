@@ -55,8 +55,6 @@ const usage = `lastro-go <command> [options]
                                                 resolve <T> | rewrite <UC> <after> | recombine <UC> [instructions]
                                                 after the proof run: signoff <I> | request-changes <I> <note>
                                                 accept <U>
-  explore [<request.json>]                      explore a state machine over a recorded step table (stdin without a
-                                                file), as the Rust prover does: the engines' cross-check
   map [<P>]                                     the feature map (surfaces and dependencies); with a proposal, the
                                                 features it changes and the ones affected
   derive <P>                                    derive the pending proofs of the approved intents
@@ -1024,6 +1022,65 @@ func dispatch(ctx context.Context, a args, emit emitter) (int, obj, error) {
 		report := lastro.ExploreMachine(req.Machine, step, req.Clauses, lastro.MachineOptions{Limit: req.Limit})
 		chart := lastro.MachineStatechart(req.Machine, step, req.Clauses, req.Path, req.Limit)
 		return 0, obj{{"status", "explored"}, {"report", report}, {"statechart", chart}, {"mermaid", lastro.MermaidStatechart(chart)}}, nil
+
+	case "map":
+		useCases, err := ws.useCases()
+		if err != nil {
+			return 0, nil, err
+		}
+		var p *lastro.Proposal
+		if ref := arg(rest, 0); ref != "" {
+			x, err := ws.proposal(ref)
+			if err != nil {
+				return 0, nil, err
+			}
+			p = &x
+		}
+		features := lastro.LinkedOf(useCases)
+		removed, changed := []string{}, []string{}
+		if p != nil {
+			for k := range features {
+				for _, c := range p.UseCases {
+					if c.UseCase == features[k].ID && c.Change == "modify" {
+						features[k].Surfaces, features[k].DependsOn = c.Surfaces, c.DependsOn
+					}
+				}
+			}
+			for _, c := range p.UseCases {
+				changed = append(changed, c.UseCase)
+				if c.Change == "add" {
+					features = append(features, lastro.Linked{ID: c.UseCase, Slug: c.Slug, Name: c.Name, Surfaces: c.Surfaces, DependsOn: c.DependsOn})
+				}
+				if c.Change == "remove" {
+					removed = append(removed, c.UseCase)
+				}
+			}
+		}
+		m, err := lastro.BuildFeatureMap(features, removed)
+		if err != nil {
+			var fe *lastro.FeatureMapError
+			if errors.As(err, &fe) {
+				return 1, obj{{"status", "invalid-map"}, {"error", fe.Msg}, {"cycle", nonNil(fe.Cycle)}}, nil
+			}
+			return 0, nil, err
+		}
+		affected := []string{}
+		body := obj{{"status", "map"}}
+		if p != nil {
+			affected = lastro.AffectedBy(m, changed)
+			body = append(body, kv{"proposal", p.ID}, kv{"changed", changed}, kv{"affected", affected})
+		}
+		unreachable := []string{}
+		for _, f := range m.Features {
+			if !f.Reachable {
+				unreachable = append(unreachable, f.ID)
+			}
+		}
+		features2 := []obj{}
+		for _, f := range m.Features {
+			features2 = append(features2, obj{{"id", f.ID}, {"slug", f.Slug}, {"name", f.Name}, {"surfaces", nonNil(f.Surfaces)}, {"reachable", f.Reachable}, {"dependsOn", nonNil(f.DependsOn)}, {"dependents", nonNil(f.Dependents)}})
+		}
+		return 0, append(body, kv{"features", features2}, kv{"unreachable", unreachable}, kv{"text", lastro.RenderFeatureMap(m, affected)}), nil
 
 	case "map":
 		useCases, err := ws.useCases()

@@ -10,7 +10,6 @@
  * `.lastro/config.json` names them under `drivers`. Lastro ships no browser, device or Appium server. A driver that
  * fails to start or times out (30 s per action by default) fails the scenario with the driver's error, never passes it.
  */
-import type { SmtSolver } from "./smt.js";
 import { spawn, type ChildProcess } from "node:child_process";
 import { createInterface } from "node:readline";
 import { canonicalJson } from "./artifact.js";
@@ -98,14 +97,7 @@ export async function openSession(kind: SurfaceKind, locator: string, drivers: D
         throw new DriverError(`no driver configured for ${kind} surfaces: add one under "drivers" in .lastro/config.json`);
     }
   };
-  const starting = start();
-  try {
-    return await withTimeout(starting, ms, `starting the ${protocol} driver`);
-  } catch (e) {
-    // A session that opens after the timeout is closed, so its driver does not outlive the scenario.
-    starting.then((s) => s.close()).catch(() => undefined);
-    throw e;
-  }
+  return withTimeout(start(), ms, `starting the ${protocol} driver`);
 }
 
 // ---------------------------------------------------------------------------
@@ -181,42 +173,25 @@ function httpSession(baseUrl: string, headers: Record<string, string>): Session 
   };
 }
 
-/** Spawn a shell command in its own process group, so that stopping it also stops what the shell started. */
-function spawnGroup(command: string, cwd: string): ChildProcess {
-  return spawn(command, { cwd, shell: true, stdio: ["pipe", "pipe", "pipe"], detached: process.platform !== "win32" });
-}
-
-/** Stop a process started by spawnGroup and everything it started. */
-function stopGroup(child: ChildProcess): void {
-  if (child.exitCode !== null || child.signalCode !== null) return;
-  try {
-    if (process.platform !== "win32" && child.pid) process.kill(-child.pid, "SIGKILL");
-    else child.kill("SIGKILL");
-  } catch {
-    /* already gone */
-  }
-}
-
 function processSession(cwd: string, locator: string, ms: number): Session {
   return {
     act(a) {
       const line = typeof a.run === "string" ? a.run : [locator, ...((a.args as string[]) ?? [])].join(" ");
-      let child: ChildProcess | undefined;
       return withTimeout(
         new Promise<Observation>((resolve, reject) => {
-          child = spawnGroup(line, cwd);
+          const child = spawn(line, { cwd, shell: true });
           let stdout = "";
           let stderr = "";
-          child.stdout!.on("data", (d) => (stdout += d));
-          child.stderr!.on("data", (d) => (stderr += d));
+          child.stdout.on("data", (d) => (stdout += d));
+          child.stderr.on("data", (d) => (stderr += d));
           child.on("error", (e) => reject(new DriverError(`could not run ${line}: ${e.message}`)));
           child.on("close", (code) => resolve({ exitCode: code ?? -1, stdout, stderr }));
-          if (typeof a.stdin === "string") child.stdin!.end(a.stdin);
-          else child.stdin!.end();
+          if (typeof a.stdin === "string") child.stdin.end(a.stdin);
+          else child.stdin.end();
         }),
         ms,
         `running ${line}`,
-      ).finally(() => child && stopGroup(child));
+      );
     },
     screenshot: async () => undefined,
     close: async () => undefined,
@@ -236,7 +211,7 @@ function processSession(cwd: string, locator: string, ms: number): Session {
  * Any answer with "error" fails the step with that error.
  */
 async function jsonLinesSession(command: string, cwd: string, kind: SurfaceKind, locator: string, ms: number): Promise<Session> {
-  const child = spawnGroup(command, cwd);
+  const child: ChildProcess = spawn(command, { cwd, shell: true, stdio: ["pipe", "pipe", "pipe"] });
   const lines = createInterface({ input: child.stdout! });
   const waiting: ((l: string) => void)[] = [];
   const buffered: string[] = [];
@@ -256,13 +231,7 @@ async function jsonLinesSession(command: string, cwd: string, kind: SurfaceKind,
     if (out.error) throw new DriverError(String(out.error));
     return out;
   };
-  child.stdin!.on("error", () => undefined);
-  try {
-    await ask({ open: { kind, locator } }, "starting the JSON lines driver");
-  } catch (e) {
-    stopGroup(child);
-    throw e;
-  }
+  await ask({ open: { kind, locator } }, "starting the JSON lines driver");
   let last: Uint8Array | undefined;
   return {
     async act(a) {
@@ -277,7 +246,7 @@ async function jsonLinesSession(command: string, cwd: string, kind: SurfaceKind,
     },
     async close() {
       await ask({ close: true }, "closing the driver").catch(() => undefined);
-      stopGroup(child);
+      child.kill();
     },
   };
 }
@@ -341,8 +310,7 @@ export async function runDrivenScenario(s: DrivenScenario, drivers: DriverConfig
       const screen = s.kind === "screen" || s.kind === "route" ? await session.screenshot() : undefined;
       const r: StepResult = { observed, passed: matches(step.expect, observed), ...(screen ? { screenshot: screen } : {}) };
       if (!r.passed) r.problem = `expected ${canonicalJson(step.expect)}, observed ${canonicalJson(observed)}`;
-      // A reference screenshot is compared on screens only; an api or command step has no screen.
-      if (step.reference && (s.kind === "screen" || s.kind === "route")) {
+      if (step.reference) {
         r.pixelShare = screen ? pixelShare(step.reference, screen) : 1;
         if (r.pixelShare > (s.tolerance ?? 0)) {
           r.passed = false;
@@ -450,12 +418,10 @@ export interface ModelledProperty extends Omit<PropertyCheck, "invariant" | "act
   invariant: Extract<MachineClause, { kind: "invariant" }>;
   /** Each action with the model event it raises (actor 1). */
   actions: { action: Action; event: string; input?: Record<string, Json> }[];
-  /** Proves a model too large to visit from its LSL transitions. */
-  smt?: SmtSolver;
 }
 
 export async function checkModelledProperty(c: ModelledProperty, drivers: DriverConfig | undefined, open: typeof openSession = openSession): Promise<PropertyResult> {
-  const report = await exploreMachine(c.model, c.step, [c.invariant], c.smt ? { smt: c.smt } : {});
+  const report = await exploreMachine(c.model, c.step, [c.invariant]);
   const r = report.clauses[0]!;
   if (r.verdict === "violated") return { checkId: c.id, verdict: "violated", evidence: "counterexample", sequences: 0, actions: 0, note: `violated over the model (${r.method})` };
   // Follow the model: after each action, every state variable the driver observes must equal the model's.

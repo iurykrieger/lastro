@@ -20,8 +20,7 @@ import { tabulate } from "./rust.js";
 import { checkConsistency, verify, type VerifyOptions } from "./verify/engine.js";
 import type { Grounds, ProposalOrigin, ProposalSetup } from "./bootstrap.js";
 import { reviewDue, type Comparison, type SignOff, type SnapshotRecord, type UnexpectedChange } from "./snapshots.js";
-import { affectedBy, featureMap, mergeLinks, surfaceProblems, SURFACE_KINDS, type Surface, type SurfaceKind } from "./features.js";
-import { exploreMachine, isMachine, machineClauseProblems, mermaidStatechart, statechart, type MachineClause, type MachineModel, type MachineStep } from "./machine.js";
+import { affectedBy, featureMap, mergeLinks, surfaceProblems, type Surface } from "./features.js";
 import {
   BEYOND_PROOF_REASONS,
   type BeyondProofReason,
@@ -658,7 +657,7 @@ export function withStatus(p: Proposal): Proposal {
   if (isProposalApproved(p)) {
     const passed = !!p.lastRun?.ok && p.proofs.every((x) => x.status === "passed");
     const due = dueOf(p);
-    p.status = due.changesRequested.length ? "changes-requested" : !p.proofs.length ? "approved" : passed && !due.signoffs.length && !due.unexpected.length ? "proved" : "proving";
+    p.status = due.changesRequested.length ? "changes-requested" : !p.proofs.length && !p.lastRun ? "approved" : passed && !due.signoffs.length && !due.unexpected.length ? "proved" : "proving";
   } else {
     delete p.hash;
     const stale = p.useCases.some((c) => c.stale);
@@ -797,25 +796,9 @@ export class ProposalReview {
    */
   signOff(intentId: string, references: string[] = []): this {
     const it = this.judgment(intentId);
-    for (const ref of references) this.reference(ref);
     const list = (this.p.signoffs ??= []).filter((s) => !(s.intent === it.id && s.by === this.reviewer));
     list.push({ intent: it.id, by: this.reviewer, verdict: "signed-off", ...(references.length ? { references } : {}) });
     this.p.signoffs = list;
-    return this;
-  }
-
-  /**
-   * Sign off an after screenshot (`docs/<P>/<feature>/<intent>/after/<proof-slug>-<step>.png`): it becomes the reference
-   * screenshot of that step, kept in the intent's reference/ folder, for the regressions that follow.
-   */
-  reference(ref: string): this {
-    if (!this.p.lastRun) throw new Error(`${this.p.id} has not been proved yet: screenshots are signed off after the proof run`);
-    const m = ref.match(/^(.*)\/after\/([a-z0-9]+(?:-[a-z0-9]+)*)-(\d+)\.png$/);
-    const pr = m && this.p.proofs.find((x) => x.slug === m[2] && x.check.kind === "driven");
-    const step = pr && (pr.check as Extract<ProofCheck, { kind: "driven" }>).steps[Number(m![3]) - 1];
-    if (!m || !step) throw new Error(`${ref} is not an after screenshot of a driven scenario step of ${this.p.id}`);
-    if (!(this.p.snapshots ?? []).some((x) => x.path === ref && x.side === "after")) throw new Error(`${ref} is not one of ${this.p.id}'s after snapshots`);
-    step.reference = `${m[1]}/reference/${m[2]}-${m[3]}.png`;
     return this;
   }
 
@@ -1507,17 +1490,9 @@ export function formalCoverage(p: Proposal, run: ProposalRun): { formal: string[
     }
     const informal = outcomes.filter((x) => x.verdict !== "proved");
     if (!informal.length && outcomes.length === proofs.length) out.formal.push(it.id);
-    else out.evidenced.push({ intent: it.id, reason: informal.map((x) => `${x.proof}: ${x.note ?? informalReason(proofs.find((pr) => pr.id === x.proof)?.check.kind, x.verdict)}`).join("; ") || "not every proof ran" });
+    else out.evidenced.push({ intent: it.id, reason: informal.map((x) => `${x.proof}: ${x.note ?? (x.verdict === "evidenced" ? "sampled: the domain is too large to enumerate" : x.verdict)}`).join("; ") || "not every proof ran" });
   }
   return out;
-}
-
-/** Why a proof that passed is not formal, when its outcome carries no note of its own. */
-function informalReason(kind: ProofCheck["kind"] | undefined, verdict: string): string {
-  if (verdict !== "evidenced") return verdict;
-  if (kind === "scenario" || kind === "driven") return "a scenario: empirical evidence";
-  if (kind === "property") return "a property with no model: action sequences only";
-  return "sampled: the domain is too large to enumerate";
 }
 
 function coverageSection(p: Proposal, run: ProposalRun): string[] {
@@ -1625,8 +1600,7 @@ export function renderProposalReceipt(p: Proposal, useCases: UseCase[]): string 
     if (run.unproved.length) L.push(`- Unproved use cases (no proofs yet): ${run.unproved.join(", ")}`);
     L.push("");
   }
-  // Counted on a passing run: a failing one has no coverage to report yet.
-  if (run?.ok) L.push(...coverageSection(p, run));
+  if (run) L.push(...coverageSection(p, run));
   L.push(...featureMapSection(p, useCases));
   L.push(...evidenceSections(p));
   if (p.decisions.length) {

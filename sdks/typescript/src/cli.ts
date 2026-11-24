@@ -52,9 +52,7 @@ import { driveRunner, takeSnapshots } from "./evidence.js";
 import { proposalFromSurfaces, SURFACES_SCHEMA, SURFACES_SYSTEM, surfacesUserPrompt, featuresWithoutSurfaces, type SurfacesOut } from "./surfaces.js";
 import { copyFileSync, mkdirSync } from "node:fs";
 import { dueOf, judgmentIntents, withStatus } from "./proposal.js";
-import type { Env, Model, Subject } from "./types.js";
-import { exploreMachine, mermaidStatechart, statechart, tableStep, type MachineClause, type MachineEvent, type MachineModel } from "./machine.js";
-import { commandSolver } from "./solver.js";
+import type { Model, Subject } from "./types.js";
 
 class Exit extends Error {
   constructor(
@@ -84,8 +82,6 @@ const USAGE = `lastro <command> [options]
   map [<P>]                                     the feature map: surfaces, dependencies and dependents; with a
                                                 proposal, as it would be after it, with the affected features
   snapshot <P> [before|after]                   take the before (or after) snapshots of the intents' features
-  explore [<request.json>]                      explore a state machine over a recorded step table (stdin without a
-                                                file), as the Rust prover does: the engines' cross-check
   status [<P>]                                  proposals, or one proposal's intents and pending items
   review <P> --as <name> <action> ...           approve <I..> | approve-all | amend <I> <text> | reject <I> <note>
                                                 answer <D> <option> | comment <I|PF|UC|prose> <text> | reply <T> <text>
@@ -118,7 +114,7 @@ interface Args {
 }
 
 /** Flags that never take a value. */
-const BOOLEAN_FLAGS = new Set(["stream", "submitter-cannot-approve", "serve"]);
+const BOOLEAN_FLAGS = new Set(["stream", "submitter-cannot-approve", "surfaces"]);
 
 function parse(argv: string[]): Args {
   const out: Args = { _: [], flags: {} };
@@ -466,7 +462,36 @@ export async function main(argv: string[], emit?: Emit): Promise<{ code: number;
         p = await snapshotSide(ws, cfg, args, p, useCases, "before");
         ws.writeProposal(p);
         const s = summary(p, useCases);
-        return { code: s.ready ? 0 : 1, body: { status: "proposed", file: ws.proposalPath(p), ...s, ...(warnings.length ? { warnings } : {}) } };
+        return { code: s.ready ? 0 : 1, body: { status: "proposed", file: ws.proposalPath(p), ...s, ...(p.snapshots?.length ? { snapshots: p.snapshots.length } : {}) } };
+      }
+      case "map": {
+        const useCases = ws.useCases();
+        const p = rest[0] ? ws.proposal(rest[0]) : undefined;
+        const live = p ? p.useCases : [];
+        const features = [
+          ...useCases.map((u) => {
+            const c = live.find((x) => x.useCase === u.id && x.change === "modify");
+            return c ? { ...u, surfaces: c.surfaces, dependsOn: c.dependsOn } : u;
+          }),
+          ...live.filter((c) => c.change === "add").map((c) => ({ id: c.useCase, slug: c.slug, name: c.name, surfaces: c.surfaces, dependsOn: c.dependsOn })),
+        ];
+        try {
+          const map = featureMap(features, live.filter((c) => c.change === "remove").map((c) => c.useCase));
+          const affected = p ? affectedBy(map, live.map((c) => c.useCase)) : [];
+          return { code: 0, body: { status: "map", ...(p ? { proposal: p.id, changed: live.map((c) => c.useCase), affected } : {}), features: map.features, unreachable: map.features.filter((f) => !f.reachable).map((f) => f.id), text: renderFeatureMap(map, affected) } };
+        } catch (e) {
+          if (e instanceof FeatureMapError) return { code: 1, body: { status: "invalid-map", error: e.message, features: e.features } };
+          throw e;
+        }
+      }
+      case "snapshot": {
+        const cfg = ws.config();
+        const useCases = ws.useCases();
+        const p0 = ws.proposal(rest[0]);
+        const side = rest[1] === "after" ? "after" : "before";
+        const p = await snapshotSide(ws, withSetup(cfg, p0), args, p0, useCases, side, true);
+        ws.writeProposal(p);
+        return { code: 0, body: { status: "snapshots", proposal: p.id, side, snapshots: (p.snapshots ?? []).filter((x) => x.side === side), ...(side === "after" ? { comparisons: p.comparisons ?? [], unexpected: p.unexpected ?? [] } : {}) } };
       }
       case "scan": {
         const digest = scanRepo(ws.root, scanOptions(args));
@@ -650,7 +675,7 @@ export async function main(argv: string[], emit?: Emit): Promise<{ code: number;
         const stream = args.flags.stream === "true" && emit ? emit : undefined;
         const subjects = counting(await loadSubjects(ws, cfg, args, module), stream);
         stream?.({ event: "start", proposal: p.id, proofs: p.proofs.map((x) => x.id) });
-        const proved = await proveProposal(p, useCases, { subjects, models: cfg.models, rust: await rustProver(), drive: driveRunner(ws, cfg.drivers), ...smtOf(cfg) });
+        const proved = await proveProposal(p, useCases, { subjects, models: cfg.models, rust: await rustProver(), drive: driveRunner(ws, cfg.drivers) });
         const run = proved.run;
         const proposal = await snapshotSide(ws, cfg, args, proved.proposal, useCases, "after", false, subjects);
         if (stream) {

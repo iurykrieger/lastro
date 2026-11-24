@@ -20,7 +20,8 @@ import { tabulate } from "./rust.js";
 import { checkConsistency, verify, type VerifyOptions } from "./verify/engine.js";
 import type { Grounds, ProposalOrigin, ProposalSetup } from "./bootstrap.js";
 import { reviewDue, type Comparison, type SignOff, type SnapshotRecord, type UnexpectedChange } from "./snapshots.js";
-import { affectedBy, featureMap, mergeLinks, surfaceProblems, type Surface } from "./features.js";
+import { affectedBy, featureMap, mergeLinks, surfaceProblems, SURFACE_KINDS, type Surface, type SurfaceKind } from "./features.js";
+import { exploreMachine, isMachine, machineClauseProblems, mermaidStatechart, statechart, type MachineClause, type MachineModel, type MachineStep } from "./machine.js";
 import {
   BEYOND_PROOF_REASONS,
   type BeyondProofReason,
@@ -796,9 +797,25 @@ export class ProposalReview {
    */
   signOff(intentId: string, references: string[] = []): this {
     const it = this.judgment(intentId);
+    for (const ref of references) this.reference(ref);
     const list = (this.p.signoffs ??= []).filter((s) => !(s.intent === it.id && s.by === this.reviewer));
     list.push({ intent: it.id, by: this.reviewer, verdict: "signed-off", ...(references.length ? { references } : {}) });
     this.p.signoffs = list;
+    return this;
+  }
+
+  /**
+   * Sign off an after screenshot (`docs/<P>/<feature>/<intent>/after/<proof-slug>-<step>.png`): it becomes the reference
+   * screenshot of that step, kept in the intent's reference/ folder, for the regressions that follow.
+   */
+  reference(ref: string): this {
+    if (!this.p.lastRun) throw new Error(`${this.p.id} has not been proved yet: screenshots are signed off after the proof run`);
+    const m = ref.match(/^(.*)\/after\/([a-z0-9]+(?:-[a-z0-9]+)*)-(\d+)\.png$/);
+    const pr = m && this.p.proofs.find((x) => x.slug === m[2] && x.check.kind === "driven");
+    const step = pr && (pr.check as Extract<ProofCheck, { kind: "driven" }>).steps[Number(m![3]) - 1];
+    if (!m || !step) throw new Error(`${ref} is not an after screenshot of a driven scenario step of ${this.p.id}`);
+    if (!(this.p.snapshots ?? []).some((x) => x.path === ref && x.side === "after")) throw new Error(`${ref} is not one of ${this.p.id}'s after snapshots`);
+    step.reference = `${m[1]}/reference/${m[2]}-${m[3]}.png`;
     return this;
   }
 
@@ -1139,8 +1156,6 @@ export interface RunOptions {
   verify?: Omit<VerifyOptions, "subject" | "traces">;
   /** Runs driven scenarios and properties through the application's surfaces (see drive.ts; Node only). */
   drive?: DriveRunner;
-  /** Proves spaces too large to enumerate from the models' LSL definitions and transitions (see smt.ts). */
-  smt?: SmtSolver;
 }
 
 /** What a driven scenario or a property check came to. */
@@ -1159,15 +1174,6 @@ export interface DriveRunner {
 export function machineClauseOf(pr: ProofEntry): MachineClause {
   const c = pr.check as Extract<ProofCheck, { kind: "machine" }>;
   return c.clause === "invariant" ? { id: pr.id, kind: "invariant", holds: c.ensures } : c.clause === "reach" ? { id: pr.id, kind: "reach", condition: c.ensures } : { id: pr.id, kind: "step", ...(c.requires ? { requires: c.requires } : {}), ensures: c.ensures };
-}
-
-/** The TS exploration and the Rust prover's agree on the states visited, every verdict and every path. */
-export function machinesAgree(ts: { states: number; clauses: { clauseId: string; verdict: string; path?: unknown[] }[] }, rust: RustMachineReport): boolean {
-  if (ts.states !== rust.states || rust.missing > 0) return false;
-  return ts.clauses.every((c) => {
-    const r = rust.clauses.find((x) => x.clauseId === c.clauseId);
-    return !!r && r.verdict === c.verdict && canonicalJson(r.path ?? null) === canonicalJson(c.path ?? null);
-  });
 }
 
 /** Run proofs grouped by (model, subject) on the engine (and the Rust prover, if given). */
@@ -1202,22 +1208,7 @@ export async function runProofs(proofs: { proof: ProofEntry; role: ProofOutcome[
       for (const pr of prs) outcomes.push(missing(pr, `model ${mname} is not a state machine`));
       continue;
     }
-    // Every step the code is asked about is recorded: with a complete exploration, the Rust prover walks the same
-    // space over that table on its own and must visit the same states and reach the same verdicts and paths.
-    const steps: StepRow[] = [];
-    const code = o.subjects[sname]! as MachineStep;
-    const recorded: MachineStep = async (x) => {
-      const input = { ...x };
-      const out = await code(x);
-      steps.push({ input, output: out ?? null });
-      return out;
-    };
-    const clauses = prs.map((pr) => machineClauseOf(pr));
-    const report = await exploreMachine(model, o.rust?.proveMachine ? recorded : code, clauses, o.smt ? { smt: o.smt } : {});
-    if (o.rust?.proveMachine && report.complete && !report.errors.length) {
-      const r = o.rust.proveMachine({ machine: model, clauses, table: steps });
-      agree = (agree ?? true) && machinesAgree(report, r);
-    }
+    const report = await exploreMachine(model, o.subjects[sname]! as MachineStep, prs.map((pr) => machineClauseOf(pr)));
     for (const r of report.clauses) {
       const pr = prs.find((x) => x.id === r.clauseId)!;
       outcomes.push(

@@ -15,12 +15,12 @@
     "pixelShare": {
       "type": "int",
       "min": 0,
-      "max": 4
+      "max": 10
     },
     "tolerance": {
       "type": "int",
       "min": 0,
-      "max": 3
+      "max": 5
     },
     "hasReference": {
       "type": "bool"

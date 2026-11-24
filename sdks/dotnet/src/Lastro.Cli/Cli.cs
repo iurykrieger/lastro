@@ -31,8 +31,6 @@ public static class Cli
                                                         resolve <T> | rewrite <UC> <after> | recombine <UC> [instructions]
                                                         after the proof run: signoff <I> | request-changes <I> <note>
                                                         accept <U>
-          explore [<request.json>]                      explore a state machine over a recorded step table (stdin without a
-                                                        file), as the Rust prover does: the engines' cross-check
           map [<P>]                                     the feature map (surfaces and dependencies); with a proposal, the
                                                         features it changes and the ones affected
           derive <P>                                    derive the pending proofs of the approved intents
@@ -619,6 +617,29 @@ public static class Cli
                     var report = await Machines.ExploreAsync(m, step, clauses, limit).ConfigureAwait(false);
                     var chart = await Machines.StatechartAsync(m, step, clauses, req["path"] is { } path ? LastroJson.FromNode<List<MachineEvent>>(path) : [], limit).ConfigureAwait(false);
                     return (0, Obj(("status", "explored"), ("report", LastroJson.ToNode(report)), ("statechart", LastroJson.ToNode(chart)), ("mermaid", Machines.Mermaid(chart))));
+                }
+                case "map":
+                {
+                    var useCases = ws.UseCases();
+                    var p = rest.Count > 0 ? ws.Proposal(rest[0]) : null;
+                    var live = p?.UseCases ?? [];
+                    var features = useCases.Select(u => live.FirstOrDefault(x => x.UseCase == u.Id && x.Change == "modify") is { } c
+                            ? new Linked(u.Id, u.Slug, u.Name, c.Surfaces, c.DependsOn) : new Linked(u.Id, u.Slug, u.Name, u.Surfaces, u.DependsOn))
+                        .Concat(live.Where(c => c.Change == "add").Select(c => new Linked(c.UseCase, c.Slug, c.Name, c.Surfaces, c.DependsOn))).ToList();
+                    try
+                    {
+                        var map = Features.Build(features, live.Where(c => c.Change == "remove").Select(c => c.UseCase).ToList());
+                        var changed = live.Select(c => c.UseCase).ToList();
+                        var affected = p is not null ? Features.AffectedBy(map, changed) : [];
+                        var body = Obj(("status", "map"));
+                        if (p is not null) With(body, Obj(("proposal", p.Id), ("changed", Strings(changed)), ("affected", Strings(affected))));
+                        return (0, With(body, Obj(("features", LastroJson.ToNode(map.Features)), ("unreachable", Strings(map.Features.Where(f => !f.Reachable).Select(f => f.Id))),
+                            ("text", Features.Render(map, affected)))));
+                    }
+                    catch (FeatureMapException e)
+                    {
+                        return (1, Obj(("status", "invalid-map"), ("error", e.Message), ("cycle", Strings(e.Cycle))));
+                    }
                 }
                 case "map":
                 {

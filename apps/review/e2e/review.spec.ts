@@ -726,25 +726,26 @@ test.describe("search and filters (P-016)", () => {
     const errors = watchErrors(page);
     const before = snapshot();
     await page.goto("#/proposals");
-    await expect(rows(page)).toHaveCount(5);
+    await expect(rows(page)).toHaveCount(7);
     const search = page.getByLabel("Search proposals", { exact: true });
+    // P-003 and its two later takes (P-006, P-007) are the discount-code proposals.
     await search.fill("discount");
-    await expect(rows(page)).toHaveCount(1);
-    await expect(rows(page)).toContainText("P-003");
-    await expect(page.getByTestId("find-count")).toHaveText("1 of 5 proposals");
+    await expect(rows(page)).toHaveCount(3);
+    await expect(rows(page).filter({ hasText: "P-003" })).toHaveCount(1);
+    await expect(page.getByTestId("find-count")).toHaveText("3 of 7 proposals");
     // An intent's name: "Express is never free" belongs to P-002.I-02.
     await search.fill("never free");
     await expect(rows(page)).toHaveCount(1);
     await expect(rows(page)).toContainText("P-002");
     await search.fill("");
-    await expect(rows(page)).toHaveCount(5);
+    await expect(rows(page)).toHaveCount(7);
 
     // Counts per stage over the whole list; choosing one keeps the other stages' counts.
     await expect(stage(page, "Proposed")).toHaveText(/Proposed\s*1/);
-    await expect(stage(page, "Implementing")).toHaveText(/Implementing\s*2/);
+    await expect(stage(page, "Testing")).toHaveText(/Testing\s*2/);
     await expect(stage(page, "Done")).toHaveText(/Done\s*1/);
-    await stage(page, "Implementing").click();
-    await expect(stage(page, "Implementing")).toHaveAttribute("aria-pressed", "true");
+    await stage(page, "Testing").click();
+    await expect(stage(page, "Testing")).toHaveAttribute("aria-pressed", "true");
     await expect(rows(page)).toHaveCount(2);
     await expect(stage(page, "Done")).toHaveText(/Done\s*1/);
     // Two stages: either one.
@@ -784,17 +785,17 @@ test.describe("search and filters (P-016)", () => {
   test("search and filters live in the address: reload keeps them, back undoes a filter, a link shows the same list", async ({ page, browser }) => {
     await page.goto("#/proposals");
     await page.getByLabel("Search proposals", { exact: true }).fill("ship");
-    await stage(page, "Implementing").click();
-    await expect(page).toHaveURL(/#\/proposals\?q=ship&stage=implementing$/);
-    await expect(page.getByTestId("find-count")).toHaveText("2 of 5 proposals");
-    const count = 2;
+    await stage(page, "Testing").click();
+    await expect(page).toHaveURL(/#\/proposals\?q=ship&stage=testing$/);
+    await expect(page.getByTestId("find-count")).toHaveText("1 of 7 proposals");
+    const count = 1;
     await page.getByRole("group", { name: "Submitted by" }).getByRole("button", { name: /^bruno/ }).click();
-    await expect(page).toHaveURL(/stage=implementing&by=bruno$/);
+    await expect(page).toHaveURL(/stage=testing&by=bruno$/);
     await page.reload();
     await expect(page.getByLabel("Search proposals", { exact: true })).toHaveValue("ship");
-    await expect(stage(page, "Implementing")).toHaveAttribute("aria-pressed", "true");
+    await expect(stage(page, "Testing")).toHaveAttribute("aria-pressed", "true");
     await page.goBack();
-    await expect(page).toHaveURL(/#\/proposals\?q=ship&stage=implementing$/);
+    await expect(page).toHaveURL(/#\/proposals\?q=ship&stage=testing$/);
     await expect(rows(page)).toHaveCount(count);
     const other = await browser.newPage();
     await other.goto(page.url());
@@ -808,7 +809,7 @@ test.describe("search and filters (P-016)", () => {
     await expect(rows(page)).toHaveCount(0);
     await expect(page.getByTestId("find-empty")).toContainText("No proposal matches “zebra”, Stage: Done.");
     await page.getByTestId("find-empty").getByRole("button", { name: "Clear search and filters" }).click();
-    await expect(rows(page)).toHaveCount(5);
+    await expect(rows(page)).toHaveCount(7);
     await expect(page).toHaveURL(/#\/proposals$/);
     await expect(page.getByLabel("Search proposals", { exact: true })).toHaveValue("");
   });

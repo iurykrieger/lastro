@@ -5,6 +5,7 @@ import { Badge } from "@lastro/ui/components/ui/badge";
 import { Button } from "@lastro/ui/components/ui/button";
 import { Textarea } from "@lastro/ui/components/ui/textarea";
 import { ChangeBadge, IntentStatusBadge, Person } from "@/components/bits";
+import { DescriptionDiff } from "@/components/UseCaseChange";
 import { Threads } from "@/components/Threads";
 import { Evidence } from "@/components/Evidence";
 import { useWorkspace } from "@/lib/workspace";
@@ -62,6 +63,7 @@ export function IntentCard({ p, it, proofs }: { p: Proposal; it: ProposalIntent;
         </p>
       )}
       {it.reviewNote && <p className="mt-1 text-xs text-muted-foreground">Note: {it.reviewNote}</p>}
+      {it.previous && <CameBack p={p} it={it} />}
 
       {it.source.quote && (
         <blockquote className="mt-3 flex gap-2 border-l-2 border-brass/60 pl-3 text-xs text-muted-foreground">
@@ -183,5 +185,27 @@ export function IntentCard({ p, it, proofs }: { p: Proposal; it: ProposalIntent;
         <Threads p={p} on={it.id} />
       </div>
     </article>
+  );
+}
+
+/** An intent a re-extraction sent back to review after an approval: what was approved, and what changed since. */
+function CameBack({ p, it }: { p: Proposal; it: ProposalIntent }) {
+  const prev = it.previous!;
+  const slug = p.useCases.find((c) => c.useCase === it.useCase)?.slug ?? it.useCase;
+  const norm = (s: string) => s.replace(/\s+/g, " ").trim().toLowerCase();
+  const who = prev.approvals.join(", ") || "a reviewer";
+  return (
+    <div className="mt-3 grid gap-1.5 rounded-md border border-evidence/40 bg-evidence-soft/40 p-3 text-sm" data-testid="previous">
+      {norm(prev.description) === norm(it.description) ? (
+        <p className="font-medium text-evidence">
+          Back for review only because it moved from use case <code>{prev.useCase}</code> to <code>{slug}</code>. The text is what {who} approved.
+        </p>
+      ) : (
+        <>
+          <p className="font-medium text-evidence">Back for review: the text changed since {who} approved it.</p>
+          <DescriptionDiff before={prev.description} after={it.description} />
+        </>
+      )}
+    </div>
   );
 }

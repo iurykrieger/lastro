@@ -151,6 +151,18 @@ test("rejecting an intent makes the use case's after stale until a reviewer rewr
   expect(proposalOnDisk().useCases[0].after).toContain("over 150");
 });
 
+test("an intent that came back after an approval shows the approved wording and what changed", async ({ page }) => {
+  await openChanges(page, "carla");
+  const box = intent(page, "I-02").getByTestId("previous");
+  await expect(box).toContainText("the text changed since bruno approved it");
+  await expect(box.locator("del")).toContainText("fee.");
+  await expect(box.locator("ins")).toContainText("whatever the order total.");
+  await expect(intent(page, "I-01").getByTestId("previous")).toHaveCount(0);
+  // Reviewing it again clears what came back.
+  await intent(page, "I-02").getByRole("button", { name: "Approve" }).click();
+  await expect(intent(page, "I-02").getByTestId("previous")).toHaveCount(0);
+});
+
 test("amending an intent keeps the extracted wording and counts as the amender's approval", async ({ page }) => {
   await openChanges(page, "carla");
   await intent(page, "I-03").getByRole("button", { name: "Amend" }).click();

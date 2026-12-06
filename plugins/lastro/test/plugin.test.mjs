@@ -8,7 +8,7 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { handle } from "../scripts/lastro-plugin.mjs";
-import { classify, editedPaths, globToRegExp, isReviewCommand, loadWorkspace, renderBoard, renderLine, renderReview, snapshot, tally, wrap } from "../scripts/lib.mjs";
+import { classify, editedPaths, globToRegExp, isReviewCommand, loadWorkspace, renderBoard, renderLine, renderReview, snapshot, tally, wordDiff, wrap } from "../scripts/lib.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = join(here, "..", "..", "..");
@@ -262,6 +262,20 @@ test("an amended intent withdraws the approval and gates the code again", { skip
   assert.equal(s.phase, "review-pending");
   assert.match(renderReview(s), /\(new, description stale\)/);
   assert.equal(decision(edit(dir, "shipping.mjs")), "deny");
+});
+
+test("an intent back in review shows what changed since its approval, or that it only moved", () => {
+  assert.deepEqual(wordDiff("Every other order pays 15.", "Every other order pays 15 at checkout."), [
+    { op: "same", text: "Every other order pays" },
+    { op: "del", text: "15." },
+    { op: "add", text: "15 at checkout." },
+  ]);
+  const intent = (description, previous) => ({ id: "P-001.I-01", description, useCase: "UC-002", status: "proposed", approvals: [], source: { quote: "q" }, previous });
+  const s = (i) => ({ proposal: { id: "P-001", name: "Shipping", status: "open", policy: { approvals: 1 }, decisions: [], threads: [], intents: [i], useCases: [{ useCase: "UC-002", slug: "charge-shipping", change: "add", name: "Charge shipping", intents: [i.id] }] }, useCases: [] });
+  const changed = renderReview(s(intent("Every other order pays 15 at checkout.", { description: "Every other order pays 15.", useCase: "charge-shipping", approvals: ["ana"] })));
+  assert.match(changed, /↺ came back because its text changed since ana approved it: Every other order pays ~~15\.~~ \*\*15 at checkout\.\*\*/);
+  const moved = renderReview(s(intent("Every other order pays 15.", { description: "Every other order pays 15.", useCase: "charge-fees", approvals: ["ana"] })));
+  assert.match(moved, /↺ came back only because it moved from use case `charge-fees` to `charge-shipping`/);
 });
 
 test("the script runs as a hook and as a board command", { skip }, () => {

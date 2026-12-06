@@ -23,6 +23,7 @@ import {
   type ProposeInput,
   type ProposeOut,
   type UseCase,
+  useCaseSlugOf,
 } from "../proposal.js";
 import type { AskJson } from "./llm.js";
 import type { VerifyOptions } from "../verify/engine.js";
@@ -130,22 +131,26 @@ function proofView(u: UseCase) {
   }));
 }
 
-export function proposeUserPrompt(prose: string, useCases: UseCase[]): string {
-  const slugOf = (id: string) => useCases.find((u) => u.id === id)?.slug ?? id;
-  const cases = useCases.map((u) => ({
-    slug: u.slug,
-    name: u.name,
-    description: u.description,
-    ...(u.surfaces?.length ? { surfaces: u.surfaces } : {}),
-    ...(u.dependsOn?.length ? { dependsOn: u.dependsOn.map(slugOf) } : {}),
-    ...(u.proofs.length ? { proofs: proofView(u) } : {}),
-  }));
-  return `<use-cases>\n${JSON.stringify(cases, null, 2)}\n</use-cases>\n\n<prose>\n${prose}\n</prose>`;
+/** Told to the model, with the reviewed intents, only when a proposal is extracted again. */
+export const REVIEWED_INTENTS_RULE = `<reviewed-intents> lists the intents of the previous extraction that a reviewer already reviewed. Repeat each approved or amended intent word for word (same slug, name, description, change, useCase slug and quote) whenever the edited prose does not change what it promises; change it only where the prose changed its meaning. Keep the use cases in the same order as before.`;
+
+export function proposeUserPrompt(prose: string, useCases: UseCase[], previous?: Proposal): string {
+  const cases = useCases.map((u) => ({ slug: u.slug, name: u.name, description: u.description, ...(u.proofs.length ? { proofs: proofView(u) } : {}) }));
+  const reviewed = previous ? previousReviewedIntents(previous) : [];
+  const head = reviewed.length ? `${REVIEWED_INTENTS_RULE}\n\n<reviewed-intents>\n${JSON.stringify(reviewed, null, 2)}\n</reviewed-intents>\n\n` : "";
+  return `${head}<use-cases>\n${JSON.stringify(cases, null, 2)}\n</use-cases>\n\n<prose>\n${prose}\n</prose>`;
+}
+
+/** The reviewed (not merely proposed) intents of a proposal, as the re-extraction request shows them. */
+export function previousReviewedIntents(p: Proposal) {
+  return p.intents
+    .filter((i) => i.status !== "proposed")
+    .map((i) => ({ slug: i.slug, status: i.status, change: i.change, useCase: useCaseSlugOf(p, i.useCase), description: i.description, quote: i.source.quote }));
 }
 
 /** The extract step: prose against the use cases, checked into an open proposal. */
 export async function extractProposal(ask: AskJson, input: ProposeInput): Promise<Proposal> {
-  const out = (await ask({ step: "extract", system: PROPOSE_SYSTEM, user: proposeUserPrompt(input.prose, input.useCases), schema: PROPOSE_SCHEMA })) as ProposeOut;
+  const out = (await ask({ step: "extract", system: PROPOSE_SYSTEM, user: proposeUserPrompt(input.prose, input.useCases, input.previous), schema: PROPOSE_SCHEMA })) as ProposeOut;
   return proposalFromExtraction(input, out);
 }
 

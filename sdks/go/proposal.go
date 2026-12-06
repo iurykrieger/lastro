@@ -185,6 +185,17 @@ type ProposalIntent struct {
 	OriginalDescription string             `json:"originalDescription,omitempty"`
 	// Grounds is kept as written (set by the TS SDK's bootstrap), so hashes match.
 	Grounds json.RawMessage `json:"grounds,omitempty"`
+	// Previous is set when an approved or amended intent came back to review after a re-extraction: what the
+	// reviewer had approved. The next review of the intent clears it.
+	Previous *PreviousWording `json:"previous,omitempty"`
+}
+
+// PreviousWording is the wording a reviewer approved before a re-extraction sent the intent back to review.
+type PreviousWording struct {
+	Description string `json:"description"`
+	// UseCase is the slug of the use case the approved intent changed.
+	UseCase   string   `json:"useCase"`
+	Approvals []string `json:"approvals"`
 }
 
 func (i ProposalIntent) MarshalJSON() ([]byte, error) {
@@ -501,6 +512,8 @@ type ProposeInput struct {
 	Policy      ProposalPolicy
 	// Reserved are use-case ids other open proposals already reserved for their adds; new adds number after them too.
 	Reserved []string
+	// Previous is, on a re-extraction, the proposal as reviewed so far: its reviewed intents go into the request.
+	Previous *Proposal
 }
 
 // ReservedUseCaseIDs are the use-case ids reserved by the adds of proposals that are not applied or closed (excluding except).
@@ -806,11 +819,26 @@ func ProposalFromExtraction(in ProposeInput, out ProposeOut) (Proposal, error) {
 	}, nil
 }
 
+// UseCaseSlugOf is the slug of the use case an intent changes (ids of added use cases are reserved again on every
+// extraction; slugs are stable).
+func UseCaseSlugOf(p Proposal, useCase string) string {
+	for _, c := range p.UseCases {
+		if c.UseCase == useCase {
+			return c.Slug
+		}
+	}
+	return useCase
+}
+
 // CarryProposalReview carries a previous review over to a fresh extraction of edited prose, like a
-// pull request keeps the approvals of untouched files. Same rules as the TS SDK's carryProposalReview.
+// pull request keeps the approvals of untouched files. Same rules as the TS SDK's carryProposalReview:
+// intents match on change, use case slug and description; an approved or amended intent that comes back
+// keeps the approved wording as Previous.
 func CarryProposalReview(previous, next Proposal) Proposal {
 	out := clone(next)
-	key := func(i ProposalIntent, d string) string { return i.Change + "|" + i.UseCase + "|" + normWS(d) }
+	keyIn := func(p Proposal, i ProposalIntent, d string) string {
+		return i.Change + "|" + UseCaseSlugOf(p, i.UseCase) + "|" + normWS(d)
+	}
 	reviewed := []ProposalIntent{}
 	for _, i := range previous.Intents {
 		if i.Status != "proposed" || len(i.Approvals) > 0 {
@@ -822,10 +850,10 @@ func CarryProposalReview(previous, next Proposal) Proposal {
 		var same, amended *ProposalIntent
 		for j := range reviewed {
 			p := &reviewed[j]
-			if same == nil && key(*p, p.Description) == key(*it, it.Description) {
+			if same == nil && keyIn(previous, *p, p.Description) == keyIn(out, *it, it.Description) {
 				same = p
 			}
-			if amended == nil && p.Status == "amended" && p.OriginalDescription != "" && key(*p, p.OriginalDescription) == key(*it, it.Description) && normWS(p.Source.Quote) == normWS(it.Source.Quote) {
+			if amended == nil && p.Status == "amended" && p.OriginalDescription != "" && keyIn(previous, *p, p.OriginalDescription) == keyIn(out, *it, it.Description) && normWS(p.Source.Quote) == normWS(it.Source.Quote) {
 				amended = p
 			}
 		}
@@ -834,6 +862,28 @@ func CarryProposalReview(previous, next Proposal) Proposal {
 			from = amended
 		}
 		if from == nil {
+			var before *ProposalIntent
+			for j := range previous.Intents {
+				if previous.Intents[j].Slug == it.Slug {
+					before = &previous.Intents[j]
+					break
+				}
+			}
+			if before == nil {
+				for j := range previous.Intents {
+					if normWS(previous.Intents[j].Source.Quote) == normWS(it.Source.Quote) {
+						before = &previous.Intents[j]
+						break
+					}
+				}
+			}
+			if before != nil && (before.Status == "approved" || before.Status == "amended") {
+				it.Previous = &PreviousWording{Description: before.Description, UseCase: UseCaseSlugOf(previous, before.UseCase), Approvals: append([]string{}, before.Approvals...)}
+			} else if before != nil && before.Previous != nil && before.Status == "proposed" {
+				pw := *before.Previous
+				pw.Approvals = append([]string{}, pw.Approvals...)
+				it.Previous = &pw
+			}
 			continue
 		}
 		if amended != nil && same == nil {
@@ -1121,6 +1171,7 @@ func (r *ProposalReview) Approve(ids ...string) *ProposalReview {
 		if !contains(it.Approvals, r.reviewer) {
 			it.Approvals = append(it.Approvals, r.reviewer)
 		}
+		it.Previous = nil
 	}
 	return r
 }
@@ -1149,6 +1200,7 @@ func (r *ProposalReview) Amend(id, description string) *ProposalReview {
 	it.Status = "amended"
 	it.ReviewNote = "amended by reviewer (" + r.reviewer + ")"
 	it.Approvals = []string{r.reviewer}
+	it.Previous = nil
 	if c := r.change(it.UseCase); c != nil {
 		t := true
 		c.Stale = &t
@@ -1165,6 +1217,7 @@ func (r *ProposalReview) Reject(id, note string) *ProposalReview {
 	it.Status = "rejected"
 	it.ReviewNote = note + " (" + r.reviewer + ")"
 	it.Approvals = []string{}
+	it.Previous = nil
 	if c := r.change(it.UseCase); c != nil {
 		s := false
 		for _, i := range c.Intents {

@@ -131,6 +131,8 @@ test("review pending: the board lists decisions and intents, edits are denied, t
   assert.deepEqual(tally(s), { intents: 4, approved: 0, rejected: 0, decisions: 1, answered: 0, proofs: 0, passed: 0, failed: 0, regressions: 0 });
   const board = renderBoard(s);
   assert.match(board, /^Lastro · P-001 Shipping fee at checkout · waiting for the user's review/);
+  // P-017: the stages as a line of text, the current one marked.
+  assert.match(board, /^Stage: ● Proposed › ○ In review › ○ Implementing › ○ Testing › ○ Done$/m);
   assert.match(board, /\? D1 Is the 100 threshold measured before or after discounts\?/);
   assert.match(board, /1\. After discounts \(recommended\)/);
   assert.match(board, /UC-001 Charge shipping at checkout \(new\)/);
@@ -458,6 +460,7 @@ test("the boards the docs show are the real ones", { skip }, () => {
   const r = lastro(dir, "derive", "P-001");
   copyFileSync(join(example, "answers", "proofs.json"), r.body.answer);
   lastro(dir, "derive", "P-001");
+  assert.match(renderBoard(snapshot(loadWorkspace(dir))), /^Stage: ✓ Proposed › ✓ In review › ● Implementing › ○ Testing › ○ Done$/m);
   assert.equal(asDocs(renderBoard(snapshot(loadWorkspace(dir)))), docs.implementing);
   assert.equal(asDocs(handle("Stop", { cwd: dir }, claude).systemMessage), docs.failed);
 });

@@ -127,7 +127,8 @@ export function snapshot(ws) {
   // A code edit after the last run makes it stale until the next one.
   const stale = !!run && state.dirty && state.proposalHash === proposal.hash;
 
-  return { phase: phaseOf(proposal, stale), ws, proposal, pending: proposal.hash ? [] : pending, run: run && !stale ? run : null, stale, state, useCases: readUseCases(ws), cliError: status.body.error };
+  const stage = status.body.proposal?.stage ?? null;
+  return { phase: phaseOf(proposal, stale), ws, proposal, stage, pending: proposal.hash ? [] : pending, run: run && !stale ? run : null, stale, state, useCases: readUseCases(ws), cliError: status.body.error };
 }
 
 /** The phase of an open proposal: whether it is approved, has proofs, and how its last run (unless stale) went. */
@@ -416,12 +417,28 @@ export function evidenceLines(s) {
   return out;
 }
 
+const STAGES = [
+  ["proposed", "Proposed"],
+  ["in-review", "In review"],
+  ["implementing", "Implementing"],
+  ["testing", "Testing"],
+  ["done", "Done"],
+];
+
+/** The proposal's stage (P-017, from `lastro status`) as one line, the current stage marked, like the SDK's stageLine. */
+export function stageLine(stage) {
+  if (!stage) return "";
+  const k = STAGES.findIndex(([id]) => id === stage.stage);
+  const line = STAGES.map(([, label], i) => `${i < k ? "✓" : i === k ? "●" : "○"} ${label}${i === k && stage.outcome ? ` (${stage.outcome})` : ""}`).join(" › ");
+  return stage.closed ? `${line} · closed` : line;
+}
+
 /** The full board: stages, the review while it is open, and one line per proof. */
 export function renderBoard(s) {
   if (s.phase === "no-workspace") return `Lastro · ${PHASE_LABEL[s.phase]}\n${nextStep(s)}`;
   const p = s.proposal;
   const t = tally(s);
-  const out = [`Lastro${p ? ` · ${p.id} ${p.name}` : ""} · ${PHASE_LABEL[s.phase]}`, ""];
+  const out = [`Lastro${p ? ` · ${p.id} ${p.name}` : ""} · ${PHASE_LABEL[s.phase]}`, ...(s.stage ? [`Stage: ${stageLine(s.stage)}`] : []), ""];
   const reviewDone = !!p?.hash;
   const stage = (done, current, label) => out.push(`  ${done ? "✓" : current ? "▸" : "○"} ${label}`);
   stage(!!p, s.phase === "no-proposal", `Intents      ${t.intents ? `${t.intents} extracted on ${plural(p.useCases.length, "use case")}` : "none yet"}`);

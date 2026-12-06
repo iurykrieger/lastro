@@ -3,6 +3,8 @@ import { join } from "node:path";
 import { expect, test, type Browser, type Page } from "@playwright/test";
 import { createChat } from "@shadcn/helpers/ai-sdk";
 import { WORK_DIR, handoffs, resetWorkspace } from "./fixture";
+import { reviewProposal } from "../../../sdks/typescript/src/index.ts";
+import { openWorkspace } from "../../../sdks/typescript/src/workspace.ts";
 
 /** Fails the test on any uncaught error, and on console errors other than the API's expected 4xx answers. */
 function watchErrors(page: Page) {
@@ -66,7 +68,7 @@ test("proposals list, proposal and use cases render without errors or horizontal
 test("the proposals list shows status and progress, and opens a proposal", async ({ page }) => {
   await page.goto("./");
   const rows = page.getByTestId("proposal-row");
-  await expect(rows).toHaveCount(5);
+  await expect(rows).toHaveCount(7);
   await expect(rows.filter({ hasText: "P-003" })).toContainText("Proving");
   const p2 = rows.filter({ hasText: "P-002" });
   await expect(p2).toContainText("In review");
@@ -618,5 +620,87 @@ test.describe("evidence", () => {
     expect((await request.get("/api/files?path=docs/P-004/UC-002/I-02/after/orders-header-1.png")).headers()["content-type"]).toBe("image/png");
     expect((await request.get("/api/files?path=config.json")).status()).toBe(404);
     expect((await request.get("/api/files?path=docs/../config.json")).status()).toBe(404);
+  });
+});
+
+test.describe("stages (P-017)", () => {
+  const node = (page: Page, stage: string) => page.getByTestId("stage-graph").locator(`[data-testid="stage-node"][data-stage="${stage}"]`);
+  const states = async (page: Page) => page.getByTestId("stage-graph").getByTestId("stage-node").evaluateAll((ns) => ns.map((n) => `${n.getAttribute("data-stage")}:${n.getAttribute("data-state")}`));
+
+  test("the proposal page draws its stages: done filled, the current one highlighted, later ones empty", async ({ page }) => {
+    const errors = watchErrors(page);
+    const want: [string, string, string[]][] = [
+      ["P-001", "done", ["proposed:done", "in-review:done", "implementing:done", "testing:done", "done:current"]],
+      ["P-002", "in-review", ["proposed:done", "in-review:current", "implementing:todo", "testing:todo", "done:todo"]],
+      ["P-005", "implementing", ["proposed:done", "in-review:done", "implementing:current", "testing:todo", "done:todo"]],
+      ["P-003", "testing", ["proposed:done", "in-review:done", "implementing:done", "testing:current", "done:todo"]],
+    ];
+    for (const [id, current, all] of want) {
+      await page.goto(`#/proposals/${id}`);
+      await expect(page.getByTestId("stage-graph")).toBeVisible();
+      await expect(node(page, current)).toHaveAttribute("aria-current", "step");
+      expect(await states(page)).toEqual(all);
+    }
+    // What each stage holds, and when the proposal entered it (from its stage log).
+    await expect(node(page, "testing")).toContainText("2/4 proofs passing");
+    await expect(node(page, "testing")).toContainText(/current · \w+ \d+/);
+    await expect(node(page, "in-review")).toContainText("2/2 intents settled");
+    await page.goto("#/proposals/P-002");
+    await expect(node(page, "in-review")).toContainText("0/3 intents settled");
+    await page.goto("#/proposals/P-001");
+    await expect(node(page, "done")).toContainText("applied");
+    expect(errors).toEqual([]);
+  });
+
+  test("selecting a stage opens the review, the proofs or the receipt", async ({ page }) => {
+    await page.goto("#/proposals/P-003");
+    await node(page, "in-review").click();
+    await expect(page).toHaveURL(/#\/proposals\/P-003\/changes$/);
+    await node(page, "testing").click();
+    await expect(page).toHaveURL(/#\/proposals\/P-003\/proofs$/);
+    await expect(page.getByTestId("proof").first()).toBeVisible();
+    await page.goto("#/proposals/P-001");
+    await node(page, "done").click();
+    await expect(page).toHaveURL(/#\/proposals\/P-001\/receipt$/);
+    await expect(page.getByTestId("receipt")).toContainText("Receipt: P-001 Free shipping");
+  });
+
+  test("a proposal sent back to review shows the step back", async ({ page }) => {
+    await page.goto("#/proposals/P-006");
+    await expect(node(page, "in-review")).toHaveAttribute("data-state", "current");
+    await expect(page.getByTestId("stage-back")).toHaveText("Sent back to In review from Testing: intents need review again.");
+    await expect(page.getByTestId("stage-graph").locator(".react-flow__edge").filter({ hasText: "sent back" })).toHaveCount(1);
+  });
+
+  test("an intent rejected while the proofs run sends the proposal back to In review, live, and the step is logged", async ({ page }) => {
+    await page.goto("#/proposals/P-003");
+    await expect(node(page, "testing")).toHaveAttribute("data-state", "current");
+    await expect(page.getByTestId("stage-back")).toHaveCount(0);
+    // What `lastro review P-003 --as carla reject I-02 ...` does, through the SDK and its workspace.
+    const ws = openWorkspace(WORK_DIR);
+    ws.writeProposal(reviewProposal(ws.proposal("P-003"), "carla").reject("P-003.I-02", "Not this release.").done());
+    await expect(node(page, "in-review")).toHaveAttribute("data-state", "current");
+    await expect(page.getByTestId("stage-back")).toHaveText("Sent back to In review from Testing: intents need review again.");
+    const log = readFileSync(join(WORK_DIR, "proposals", "P-003-discount-codes.stages.jsonl"), "utf8").trim().split("\n").map((l) => JSON.parse(l));
+    expect(log.at(-1)).toMatchObject({ stage: "in-review", closed: false, back: true });
+  });
+
+  test("a closed proposal shows the stage it reached and that it was closed there", async ({ page }) => {
+    await page.goto("#/proposals/P-007");
+    await expect(page.getByTestId("stage-graph")).toHaveAttribute("data-closed", "true");
+    await expect(node(page, "testing")).toHaveAttribute("data-state", "current");
+    await expect(node(page, "testing")).toContainText("closed here");
+    await expect(page.getByTestId("stage-closed")).toHaveText("Closed at Testing.");
+  });
+
+  test("each row of the proposals list shows a small graph of the same stages", async ({ page }) => {
+    await page.goto("#/proposals");
+    const row = (id: string) => page.getByTestId("proposal-row").filter({ hasText: id }).getByTestId("stage-graph-compact");
+    await expect(row("P-003").locator('[data-state="current"]')).toHaveAttribute("data-stage", "testing");
+    await expect(row("P-003").locator('[data-state="done"]')).toHaveCount(3);
+    await expect(row("P-002").locator('[data-state="current"]')).toHaveAttribute("data-stage", "in-review");
+    await expect(row("P-001").locator('[data-state="current"]')).toHaveAttribute("data-stage", "done");
+    await expect(row("P-007")).toHaveAttribute("data-closed", "true");
+    await expect(row("P-007")).toContainText("Testing closed here");
   });
 });

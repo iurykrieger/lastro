@@ -1,0 +1,163 @@
+{
+  "model": "find_empty_message",
+  "subject": "find_empty_message",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "mine": false,
+        "q": false,
+        "stage": "none"
+      },
+      "after": {
+        "namesSearch": false,
+        "namesStage": false,
+        "namesMine": false,
+        "clearedEmpty": true
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "q": false,
+        "stage": "one"
+      },
+      "after": {
+        "namesSearch": false,
+        "namesStage": true,
+        "namesMine": false,
+        "clearedEmpty": true
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "q": false,
+        "stage": "two"
+      },
+      "after": {
+        "namesSearch": false,
+        "namesStage": true,
+        "namesMine": false,
+        "clearedEmpty": true
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "q": true,
+        "stage": "none"
+      },
+      "after": {
+        "namesSearch": true,
+        "namesStage": false,
+        "namesMine": false,
+        "clearedEmpty": true
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "q": true,
+        "stage": "one"
+      },
+      "after": {
+        "namesSearch": true,
+        "namesStage": true,
+        "namesMine": false,
+        "clearedEmpty": true
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "q": true,
+        "stage": "two"
+      },
+      "after": {
+        "namesSearch": true,
+        "namesStage": true,
+        "namesMine": false,
+        "clearedEmpty": true
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "q": false,
+        "stage": "none"
+      },
+      "after": {
+        "namesSearch": false,
+        "namesStage": false,
+        "namesMine": true,
+        "clearedEmpty": true
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "q": false,
+        "stage": "one"
+      },
+      "after": {
+        "namesSearch": false,
+        "namesStage": true,
+        "namesMine": true,
+        "clearedEmpty": true
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "q": false,
+        "stage": "two"
+      },
+      "after": {
+        "namesSearch": false,
+        "namesStage": true,
+        "namesMine": true,
+        "clearedEmpty": true
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "q": true,
+        "stage": "none"
+      },
+      "after": {
+        "namesSearch": true,
+        "namesStage": false,
+        "namesMine": true,
+        "clearedEmpty": true
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "q": true,
+        "stage": "one"
+      },
+      "after": {
+        "namesSearch": true,
+        "namesStage": true,
+        "namesMine": true,
+        "clearedEmpty": true
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "q": true,
+        "stage": "two"
+      },
+      "after": {
+        "namesSearch": true,
+        "namesStage": true,
+        "namesMine": true,
+        "clearedEmpty": true
+      }
+    }
+  ]
+}

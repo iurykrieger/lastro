@@ -1,0 +1,31 @@
+{
+  "id": "P-016.PF-17",
+  "slug": "ui-test-feature-filters",
+  "name": "A browser test filters features",
+  "description": "The review app's Playwright tests filter the features page by proofs, changing and proposal, and search proof names.",
+  "intent": "P-016.I-04",
+  "feature": "F-083",
+  "model": "find_ui_tests",
+  "subject": "find_ui_tests",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "in.test"
+        },
+        {
+          "const": "feature-filters"
+        }
+      ]
+    },
+    "ensures": {
+      "var": "out.present"
+    },
+    "assumptions": []
+  },
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

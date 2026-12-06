@@ -1,0 +1,11 @@
+{
+  "model": "find_feature_filters",
+  "fields": {
+    "in.changing": "bool",
+    "in.proofs": "enum[\"proved\",\"none\",\"failing\",\"pending\"]",
+    "in.proofsFilter": "enum[\"any\",\"proved\",\"none\",\"failing\"]",
+    "in.proposalFilter": "enum[\"any\",\"touching\",\"other\"]",
+    "in.touchedBy": "enum[\"none\",\"open\",\"applied\",\"closed\"]",
+    "out.shown": "bool"
+  }
+}

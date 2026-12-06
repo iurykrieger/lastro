@@ -21,8 +21,8 @@ function Pages() {
   let page;
   if (error && !data) page = <Empty>Could not read the workspace: {error}</Empty>;
   else if (!data) page = <p className="text-sm text-muted-foreground">Loading the workspace…</p>;
-  else if (top === "features") page = sub ? <FeaturePage route={route} /> : <FeaturesPage />;
-  else if (top === "proposals") page = sub ? <ProposalPage route={route} /> : <ProposalsPage />;
+  else if (top === "features") page = sub ? <FeaturePage route={route} /> : <FeaturesPage route={route} />;
+  else if (top === "proposals") page = sub ? <ProposalPage route={route} /> : <ProposalsPage route={route} />;
   else page = <Empty>There is nothing at this address.</Empty>;
   return <Layout section={section}>{page}</Layout>;
 }

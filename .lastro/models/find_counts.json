@@ -1,0 +1,63 @@
+{
+  "name": "find_counts",
+  "inputs": {
+    "a": {
+      "type": "enum",
+      "values": [
+        "proposed",
+        "testing",
+        "done"
+      ]
+    },
+    "b": {
+      "type": "enum",
+      "values": [
+        "proposed",
+        "testing",
+        "done"
+      ]
+    },
+    "c": {
+      "type": "enum",
+      "values": [
+        "proposed",
+        "testing",
+        "done"
+      ]
+    },
+    "stageFilter": {
+      "type": "enum",
+      "values": [
+        "any",
+        "proposed",
+        "testing",
+        "done"
+      ]
+    },
+    "byAna": {
+      "type": "bool"
+    }
+  },
+  "outputs": {
+    "proposed": {
+      "type": "int",
+      "min": 0,
+      "max": 3
+    },
+    "testing": {
+      "type": "int",
+      "min": 0,
+      "max": 3
+    },
+    "done": {
+      "type": "int",
+      "min": 0,
+      "max": 3
+    },
+    "shown": {
+      "type": "int",
+      "min": 0,
+      "max": 3
+    }
+  }
+}

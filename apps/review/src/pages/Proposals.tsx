@@ -1,25 +1,63 @@
+import { useMemo } from "react";
 import { MessageSquare } from "lucide-react";
 import { pendingProposal } from "@lastro/sdk";
 import { Empty, ProposalStatusBadge } from "@/components/bits";
-import { counts, waitsFor } from "@/lib/review";
-import { href } from "@/lib/router";
+import { FindBar, useFind, type FilterView } from "@/components/FindBar";
+import { PROPOSAL_FILTERS, STAGES, STAGE_HINT, STAGE_LABEL, applyFind, choiceCounts, choicesOf, describeFind, proposalItem, type Stage } from "@/lib/find";
+import { counts, waitingFor, waitsFor } from "@/lib/review";
+import { href, type Route } from "@/lib/router";
 import { useWorkspace } from "@/lib/workspace";
 
-export function ProposalsPage() {
+export function ProposalsPage({ route }: { route: Route }) {
   const { data, reviewer } = useWorkspace();
-  const proposals = [...(data?.proposals ?? [])].reverse();
+  const all = useMemo(() => [...(data?.proposals ?? [])].reverse(), [data]);
+  const items = useMemo(() => all.map((p) => proposalItem(p, waitingFor(p, reviewer))), [all, reviewer]);
+  const find = useFind(route, PROPOSAL_FILTERS);
+  const { state } = find;
+  const featureName = useMemo(() => {
+    const m = new Map<string, string>();
+    for (const p of all) for (const c of p.features) m.set(c.feature, c.name);
+    for (const u of data?.features ?? []) m.set(u.id, u.name);
+    return m;
+  }, [all, data]);
+  const filters = useMemo((): FilterView[] => {
+    const view = (key: string, values: string[], label: (v: string) => string, hint?: (v: string) => string): FilterView => {
+      const spec = PROPOSAL_FILTERS.find((s) => s.key === key)!;
+      const n = choiceCounts(items, PROPOSAL_FILTERS, state, key, values);
+      return { key, label: spec.label, kind: spec.kind, choices: values.map((v) => ({ value: v, label: label(v), count: n[v] ?? 0, hint: hint?.(v) })) };
+    };
+    return [
+      view("stage", [...STAGES], (v) => STAGE_LABEL[v as Stage], (v) => STAGE_HINT[v as Stage]),
+      ...(reviewer ? [view("mine", ["on"], () => "on")] : []),
+      view("by", choicesOf(items, PROPOSAL_FILTERS[2]!), (v) => v),
+      view("feature", choicesOf(items, PROPOSAL_FILTERS[3]!), (v) => `${v} ${featureName.get(v) ?? ""}`.trim()),
+    ];
+  }, [items, state, reviewer, featureName]);
+  const keep = new Set(applyFind(items, PROPOSAL_FILTERS, state).map((i) => i.id));
+  const proposals = all.filter((p) => keep.has(p.id));
   return (
     <div className="grid gap-4">
       <div>
         <h1 className="text-2xl font-semibold">Proposals</h1>
         <p className="text-sm text-muted-foreground">Every change starts as prose. Lastro reads it into intents, and you review the intents instead of the code.</p>
       </div>
-      {!proposals.length && (
+      {!all.length && (
         <Empty>
           No proposals in <code className="font-mono">{data?.dir}</code> yet. Run <code className="font-mono">lastro propose &lt;prose-file&gt;</code> to start one.
         </Empty>
       )}
-      <ul className="grid divide-y rounded-xl border bg-card">
+      {all.length > 0 && <FindBar what="proposals" placeholder="Search ids, names, prose and intents" find={find} filters={filters} shown={proposals.length} total={all.length} />}
+      {all.length > 0 && !proposals.length && (
+        <Empty>
+          <span data-testid="find-empty">
+            No proposal matches {describeFind(state, PROPOSAL_FILTERS, (k, v) => (k === "stage" ? STAGE_LABEL[v as Stage] : v))}.{" "}
+            <button type="button" className="underline" onClick={find.clear}>
+              Clear search and filters
+            </button>
+          </span>
+        </Empty>
+      )}
+      <ul className={proposals.length ? "grid divide-y rounded-xl border bg-card" : "hidden"}>
         {proposals.map((p) => {
           const c = counts(p);
           const mine = p.intents.filter((i) => waitsFor(p, i, reviewer)).length;

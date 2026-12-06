@@ -15,9 +15,12 @@ export interface Route {
 }
 
 export function currentRoute(): Route {
-  const raw = decodeURIComponent(location.hash.replace(/^#\/?/, ""));
-  const [p = "", q = ""] = raw.split("?");
-  return { path: p.split("/").filter(Boolean), query: new URLSearchParams(q) };
+  const raw = location.hash.replace(/^#\/?/, "");
+  const at = raw.indexOf("?");
+  const p = at < 0 ? raw : raw.slice(0, at);
+  // The query decodes itself, so a search text may hold "&", "=" or "%".
+  const q = at < 0 ? "" : raw.slice(at + 1);
+  return { path: decodeURIComponent(p).split("/").filter(Boolean), query: new URLSearchParams(q) };
 }
 
 export function useRoute(): Route {
@@ -31,3 +34,18 @@ export function useRoute(): Route {
 }
 
 export const href = (path: string) => `#/${path.replace(/^\/+/, "")}`;
+
+/**
+ * Go to a path with a query. A push adds a history entry (the back button undoes it); a replace does not, for text
+ * typed into a search field, and still tells every useRoute about the new address.
+ */
+export function goTo(path: string, query: string, how: "push" | "replace" = "push") {
+  const to = href(query ? `${path}?${query}` : path);
+  if (location.hash === to) return;
+  if (how === "push") {
+    location.hash = to;
+    return;
+  }
+  history.replaceState(history.state, "", to);
+  window.dispatchEvent(new HashChangeEvent("hashchange"));
+}

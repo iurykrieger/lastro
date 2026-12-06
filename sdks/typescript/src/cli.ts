@@ -409,6 +409,8 @@ export async function main(argv: string[], emit?: Emit): Promise<{ code: number;
         const warnings: string[] = [];
         let p = await extractProposal(await pickAsk(args, ws.dir), { id, prose, submittedBy, useCases, policy: cfg.review, reserved: reservedUseCaseIds(ws.proposals(), id), previous, models: cfg.models, warnings });
         if (previous) p = carryProposalReview(previous, p);
+        // Every review carried over and nothing waits: the reviewer's approval stands, bound to the current use cases.
+        if (previous && !pendingProposal(p).length && !p.hash) p = approveProposal(p, useCases);
         const slug = previous?.slug ?? named?.[2];
         if (slug) p.slug = slug; // slugs are stable
         ws.writeProposal(p);

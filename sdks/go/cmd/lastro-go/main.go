@@ -921,6 +921,12 @@ func dispatch(ctx context.Context, a args, emit emitter) (int, obj, error) {
 		}
 		if previous != nil {
 			p = lastro.CarryProposalReview(*previous, p)
+			// Every review carried over and nothing waits: the reviewer's approval stands, bound to the current use cases.
+			if len(lastro.PendingProposal(p)) == 0 && p.Hash == "" {
+				if p, err = lastro.ApproveProposal(p, useCases); err != nil {
+					return 0, nil, err
+				}
+			}
 		}
 		if previous != nil {
 			p.Slug = previous.Slug // slugs are stable

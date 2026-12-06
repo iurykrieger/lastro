@@ -1,0 +1,382 @@
+{
+  "lastro": "proposal/v1",
+  "id": "P-018",
+  "slug": "keep-each-feature-in-a-folder",
+  "name": "Keep each feature in its own folder, with its regression proofs inside it",
+  "description": "Each feature becomes .lastro/features/<id>-<slug>/ with feature.json and a proofs/ folder; a proposal's proofs join the feature only when apply runs on a fully passing proposal; .lastro/proof/ goes away and this workspace is moved once.",
+  "status": "open",
+  "submittedBy": "Iury",
+  "prose": "# Keep each feature in its own folder, with its regression proofs inside it\n\nFeatures and their proofs live in two separate folders today: a feature's file in `.lastro/features/` and its proofs\nspread over `.lastro/proof/`, linked only by a field inside each proof. To see what protects a feature, a person has\nto search the whole proof folder. Each feature becomes a folder instead, holding the feature and the proofs that guard\nit as regression tests, so the folder is the feature's whole record.\n\n## A folder per feature\n\nEach feature lives in `.lastro/features/<id>-<slug>/`. The folder holds `feature.json` (id, slug, name, description\nand history, as the feature file holds today) and a `proofs/` folder with one file per regression proof,\n`proofs/<proof-id>-<slug>.json`, with the same fields a proof file has today. A proof belongs to the feature whose\nfolder holds it. Features stay flat: a feature folder never holds another feature. `.lastro/proof/` is no longer used.\n\n## Proofs join the feature only once approved and implemented\n\nA proof joins its feature's folder only when the intent it came from was approved and implemented: when `lastro apply`\nruns on a proposal whose proofs, new and regression, all pass. Until then the proposal's proofs stay inside the\nproposal, as today, and never run as regression tests. Apply writes each new proof into its feature's `proofs/`\nfolder, deletes the files of the proofs the proposal supersedes, creates the folder of an added feature and deletes\nthe folder of a removed one. Proofs derived straight from a feature (`lastro derive --features`) are written into its\nfolder as pending and run as regression tests only once they pass, as today.\n\n## Moving the existing workspace\n\nThis repository's workspace is moved once, as part of this change: every feature file becomes its folder's\n`feature.json` and every proof in `.lastro/proof/` moves into the folder of the feature it names. Lastro keeps no\nreader for the old layout, since the framework has no users yet. Every SDK, the CLIs, the review app, the plugin and\nthe docs read and write the new layout, and the three SDKs keep producing identical files and hashes.\n\n## Tests\n\nThe SDKs' tests check that apply writes proofs into the feature's folder only after every proof passes, that a\nsuperseded proof's file and a removed feature's folder are deleted, that a failing run writes nothing, that regression\nruns read the proofs from the feature folders, and that the three SDKs write the same files.",
+  "baseline": "sha256:b56f9d36a93a3e8763fa6a8fb91ca2a084c9a04885d1a3de71b69b26a8afa5d0",
+  "intents": [
+    {
+      "id": "P-018.I-01",
+      "slug": "feature-folder",
+      "name": "Each feature is a folder with feature.json",
+      "description": "Each feature lives in `.lastro/features/<id>-<slug>/`, which holds `feature.json` with the id, slug, name, description and history the feature file holds today.",
+      "change": "modify",
+      "useCase": "UC-046",
+      "provability": "formal",
+      "source": {
+        "quote": "Each feature lives in `.lastro/features/<id>-<slug>/`. The folder holds `feature.json` (id, slug, name, description",
+        "start": 525,
+        "end": 640
+      },
+      "replaces": [],
+      "status": "approved",
+      "approvals": [
+        "Iury"
+      ],
+      "views": [
+        {
+          "kind": "graph",
+          "title": "A feature's folder",
+          "nodes": [
+            {
+              "id": "f",
+              "label": ".lastro/features/F-003-review-intents/"
+            },
+            {
+              "id": "j",
+              "label": "feature.json"
+            },
+            {
+              "id": "p",
+              "label": "proofs/"
+            },
+            {
+              "id": "p1",
+              "label": "P-007.PF-05-approve-needs-quorum.json"
+            },
+            {
+              "id": "p2",
+              "label": "F-003.PF-01-amend-reopens.json"
+            }
+          ],
+          "edges": [
+            {
+              "from": "f",
+              "to": "j",
+              "label": "holds"
+            },
+            {
+              "from": "f",
+              "to": "p",
+              "label": "holds"
+            },
+            {
+              "from": "p",
+              "to": "p1",
+              "label": "regression proof"
+            },
+            {
+              "from": "p",
+              "to": "p2",
+              "label": "regression proof"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "P-018.I-02",
+      "slug": "proofs-in-feature-folder",
+      "name": "A feature's regression proofs live inside its folder",
+      "description": "Each regression proof of a feature is one file in the feature's `proofs/` folder, `proofs/<proof-id>-<slug>.json`, with the same fields a proof file has today; a proof belongs to the feature whose folder holds it, and `.lastro/proof/` is no longer used.",
+      "change": "modify",
+      "useCase": "UC-049",
+      "provability": "formal",
+      "source": {
+        "quote": "`proofs/<proof-id>-<slug>.json`, with the same fields a proof file has today. A proof belongs to the feature whose",
+        "start": 746,
+        "end": 860
+      },
+      "replaces": [
+        {
+          "proof": "P-004.PF-01",
+          "reason": "Proofs are read from the feature's proofs/ folder, no longer from their own file in .lastro/proof/."
+        }
+      ],
+      "status": "approved",
+      "approvals": [
+        "Iury"
+      ]
+    },
+    {
+      "id": "P-018.I-03",
+      "slug": "flat-features",
+      "name": "Features never nest",
+      "description": "A feature folder never holds another feature: features stay flat.",
+      "change": "modify",
+      "useCase": "UC-046",
+      "provability": "formal",
+      "source": {
+        "quote": "Features stay flat: a feature folder never holds another feature.",
+        "start": 878,
+        "end": 943
+      },
+      "replaces": [],
+      "status": "approved",
+      "approvals": [
+        "Iury"
+      ]
+    },
+    {
+      "id": "P-018.I-04",
+      "slug": "join-on-apply",
+      "name": "Proofs join the feature only when apply runs on a fully passing proposal",
+      "description": "A proof joins its feature's folder only when its intent was approved and implemented, that is when `lastro apply` runs on a proposal whose proofs, new and regression, all pass; until then the proposal's proofs stay inside the proposal and never run as regression tests.",
+      "change": "modify",
+      "useCase": "UC-050",
+      "provability": "formal",
+      "source": {
+        "quote": "A proof joins its feature's folder only when the intent it came from was approved and implemented: when `lastro apply`",
+        "start": 1044,
+        "end": 1162
+      },
+      "replaces": [],
+      "status": "approved",
+      "approvals": [
+        "Iury"
+      ],
+      "views": [
+        {
+          "kind": "table",
+          "title": "Where a proposal's proof lives",
+          "fields": [
+            "review",
+            "last run",
+            "after apply",
+            "proof lives in",
+            "runs as regression"
+          ],
+          "rows": [
+            [
+              "approved",
+              "none",
+              "refused",
+              "the proposal",
+              "no"
+            ],
+            [
+              "approved",
+              "failed",
+              "refused",
+              "the proposal",
+              "no"
+            ],
+            [
+              "approved",
+              "passed",
+              "applied",
+              "feature's proofs/",
+              "yes"
+            ],
+            [
+              "not approved",
+              "any",
+              "refused",
+              "the proposal",
+              "no"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "P-018.I-05",
+      "slug": "apply-writes-folders",
+      "name": "Apply writes and deletes feature folders and proof files",
+      "description": "Apply writes each new proof into its feature's `proofs/` folder, deletes the files of the proofs the proposal supersedes, creates the folder of an added feature and deletes the folder of a removed one.",
+      "change": "modify",
+      "useCase": "UC-050",
+      "provability": "formal",
+      "source": {
+        "quote": "Apply writes each new proof into its feature's `proofs/`",
+        "start": 1330,
+        "end": 1386
+      },
+      "replaces": [],
+      "status": "approved",
+      "approvals": [
+        "Iury"
+      ]
+    },
+    {
+      "id": "P-018.I-06",
+      "slug": "derived-into-folder",
+      "name": "Proofs derived straight from a feature go into its folder as pending",
+      "description": "`lastro derive --features` writes the proofs it derives straight from a feature into that feature's `proofs/` folder as pending; they run as regression tests only once they pass.",
+      "change": "modify",
+      "useCase": "UC-054",
+      "provability": "formal",
+      "source": {
+        "quote": "Proofs derived straight from a feature (`lastro derive --features`) are written into its",
+        "start": 1532,
+        "end": 1620
+      },
+      "replaces": [],
+      "status": "approved",
+      "approvals": [
+        "Iury"
+      ]
+    },
+    {
+      "id": "P-018.I-07",
+      "slug": "migrate-workspace",
+      "name": "Move this repository's workspace once, with no reader for the old layout",
+      "description": "This repository's workspace is moved once in this change: each feature file becomes its folder's feature.json and each proof in .lastro/proof/ moves into the folder of the feature it names; Lastro keeps no reader for the old layout.",
+      "change": "modify",
+      "useCase": "UC-046",
+      "provability": "empirical",
+      "source": {
+        "quote": "This repository's workspace is moved once, as part of this change: every feature file becomes its folder's",
+        "start": 1733,
+        "end": 1839
+      },
+      "replaces": [
+        {
+          "proof": "P-004.PF-03",
+          "reason": "Old layouts are no longer read: there is no reader that moves embedded proofs, since the workspace is migrated once."
+        }
+      ],
+      "status": "approved",
+      "approvals": [
+        "Iury"
+      ]
+    },
+    {
+      "id": "P-018.I-08",
+      "slug": "every-surface-new-layout",
+      "name": "Every SDK, CLI, the review app, the plugin and the docs use the new layout",
+      "description": "Every SDK, the CLIs, the review app, the plugin and the docs read and write the folder layout, and the three SDKs keep producing identical files and hashes.",
+      "change": "modify",
+      "useCase": "UC-046",
+      "provability": "empirical",
+      "source": {
+        "quote": "Every SDK, the CLIs, the review app, the plugin and",
+        "start": 2019,
+        "end": 2070
+      },
+      "replaces": [],
+      "status": "approved",
+      "approvals": [
+        "Iury"
+      ]
+    }
+  ],
+  "useCases": [
+    {
+      "useCase": "UC-046",
+      "slug": "store-use-cases-and-proposals",
+      "change": "modify",
+      "name": "Store use cases and proposals",
+      "before": "The workspace keeps one file per entity: each use case in .lastro/usecases/<id>-<slug>.json (id, slug, name, description, history), each proof of a use case in .lastro/proof/<proof-id>-<slug>.json and each proposal in .lastro/proposals/<id>-<slug>.json, with its receipt next to it. Use cases are numbered UC-001, UC-002... and proposals P-001, P-002... with the next free number, never reused even after a removal; intents and proofs are numbered inside their proposal (P-007.I-03, P-007.PF-05) and keep that id when a proof moves to its use case; proofs derived straight from a use case are numbered inside it (UC-003.PF-01). Slugs are kebab-case and stable: a rename changes only the name. intents.json, spec.json and proof.json are no longer written. A use case file that still carries a proofs list is read as before, and its proofs move to .lastro/proof/ the next time the workspace writes that use case.",
+      "after": "The workspace keeps each feature in its own folder, .lastro/features/<id>-<slug>/, holding feature.json (id, slug, name, description, history) and a proofs/ folder with one file per proof of that feature, proofs/<proof-id>-<slug>.json; features are flat (a feature folder never holds another feature). Each proposal lives in .lastro/proposals/<id>-<slug>.json with its receipt next to it. Features are numbered F-001, F-002... and proposals P-001, P-002... with the next free number, never reused even after a removal; intents and proofs are numbered inside their proposal (P-007.I-03, P-007.PF-05) and keep that id when a proof moves into its feature; proofs derived straight from a feature are numbered inside it (F-003.PF-01). Slugs are kebab-case and stable: a rename changes only the name. .lastro/proof/ is not used and there is no reader for the old layout: this repository's workspace was moved once. Every SDK, the CLIs, the review app, the plugin and the docs read and write this layout, and the TypeScript, Go and .NET SDKs write identical files and hashes.",
+      "intents": [
+        "P-018.I-01",
+        "P-018.I-03",
+        "P-018.I-07",
+        "P-018.I-08"
+      ]
+    },
+    {
+      "useCase": "UC-049",
+      "slug": "keep-proofs-in-use-cases",
+      "change": "modify",
+      "name": "Keep proofs as regression tests",
+      "before": "A proof that passed belongs to its use case, stored in its own file, .lastro/proof/<proof-id>-<slug>.json, with its id, slug, name, description, use case, model, subject, check, status and verdict, and the intent and proposal it came from when it came from one; the workspace finds a use case's proofs by their useCase field. Only passed proofs run as regression tests; a pending or failed proof derived from a use case does not. prove(proposal) runs the proposal's pending proofs and the proofs of every use case except the ones the proposal supersedes, so a change that breaks any use case fails as a regression, on a touched use case or not; a superseded proof that still passes is noted, since the behavior may not have changed; failures go back to the implementer through feedback. lastro regress runs every use case's proofs alone, for example in CI. A use case with no proofs yet is reported as unproved rather than failing.",
+      "after": "A proof that passed belongs to its feature and is stored in that feature's folder, .lastro/features/<id>-<slug>/proofs/<proof-id>-<slug>.json, with its id, slug, name, description, model, subject, check, status and verdict, and the intent and proposal it came from when it came from one; the folder that holds a proof names its feature. Only passed proofs run as regression tests; a pending or failed proof does not, and a proposal's proofs stay in the proposal until apply. prove(proposal) runs the proposal's pending proofs and the proofs of every feature except the ones the proposal supersedes, so a change that breaks any feature fails as a regression, on a touched feature or not; a superseded proof that still passes is noted, since the behavior may not have changed; failures go back to the implementer through feedback. lastro regress runs every feature's proofs alone, for example in CI. A feature with no proofs yet is reported as unproved rather than failing.",
+      "intents": [
+        "P-018.I-02"
+      ]
+    },
+    {
+      "useCase": "UC-050",
+      "slug": "apply-proposal",
+      "change": "modify",
+      "name": "Apply a proposal",
+      "before": "apply(proposal), in the library and as lastro apply <proposal>, refuses unless the proposal is approved, unchanged since approval, has no open decision, and every proof, new and regression, passes. It then writes each resulting use case (adds the use case file, replaces the description and name, or deletes the file of a removed use case), writes each passing proof to .lastro/proof/ as a regression test of its use case, deletes the files of the superseded proofs, appends the proposal id to each touched use case's history, records the new baseline hash in the receipt and sets the proposal's status to applied.",
+      "after": "apply(proposal), in the library and as lastro apply <proposal>, refuses unless the proposal is approved, unchanged since approval, has no open decision, and every proof, new and regression, passes. It then writes each resulting feature (creates the folder and feature.json of an added feature, replaces the description and name, or deletes the whole folder of a removed feature), writes each passing proof into its feature's proofs/ folder as a regression test, deletes the files of the superseded proofs, appends the proposal id to each touched feature's history, records the new baseline hash in the receipt and sets the proposal's status to applied. Until apply, a proposal's proofs stay inside the proposal and never run as regression tests.",
+      "intents": [
+        "P-018.I-04",
+        "P-018.I-05"
+      ]
+    },
+    {
+      "useCase": "UC-054",
+      "slug": "derive-proofs-from-use-cases",
+      "change": "modify",
+      "name": "Derive proofs from the established use cases",
+      "before": "lastro derive --usecases derives proofs straight from the established use cases, with no proposal and no intents: by default for every use case that has no proofs, or for the ids it is given (--usecases UC-003,UC-016). The derive step reads each use case's description, the models and subjects declared in .lastro/config.json and the proofs other use cases already have, and writes pending proofs numbered inside their use case (UC-003.PF-01) to .lastro/proof/. A use case the models cannot express gets no proof and is listed as unprovable with the reason. A use case that already has proofs is refused: its proofs change only through a proposal. lastro prove --usecases runs the pending proofs of the use cases together with every passed proof. A pending proof that passes becomes passed and from then on runs as a regression test, in prove and in lastro regress. A pending proof that fails stays failed and is reported with the note that the code is the reference: either the description is wrong, and a proposal fixes it, or the code has a bug the user decides about; it never goes back to the code as feedback.",
+      "after": "lastro derive --features derives proofs straight from the established features, with no proposal and no intents: by default for every feature that has no proofs, or for the ids it is given (--features F-003,F-016). The derive step reads each feature's description, the models and subjects declared in .lastro/config.json and the proofs other features already have, and writes pending proofs numbered inside their feature (F-003.PF-01) into that feature's proofs/ folder. A feature the models cannot express gets no proof and is listed as unprovable with the reason. A feature that already has proofs is refused: its proofs change only through a proposal. lastro prove --features runs the pending proofs of the features together with every passed proof. A pending proof that passes becomes passed and from then on runs as a regression test, in prove and in lastro regress. A pending proof that fails stays failed and is reported with the note that the code is the reference: either the description is wrong, and a proposal fixes it, or the code has a bug the user decides about; it never goes back to the code as feedback.",
+      "intents": [
+        "P-018.I-06"
+      ]
+    }
+  ],
+  "decisions": [
+    {
+      "id": "D1",
+      "slug": "iury-proof-folder-rule",
+      "name": "The proofs folder rule",
+      "origin": "extraction",
+      "question": "An earlier rule kept every proof inside .lastro/proof/. Does keeping proofs inside each feature's folder replace that rule?",
+      "options": [
+        {
+          "label": "Yes, proofs live with features",
+          "consequence": ".lastro/proof/ is removed and every regression proof lives in its feature's proofs/ folder, as the prose says."
+        },
+        {
+          "label": "No, keep .lastro/proof/",
+          "consequence": "Proofs stay in .lastro/proof/, grouped in one subfolder per feature (.lastro/proof/F-003-slug/), and feature folders hold only feature.json."
+        }
+      ],
+      "recommended": 0,
+      "intents": [
+        "P-018.I-02"
+      ],
+      "chosen": 0,
+      "answeredBy": "Iury"
+    },
+    {
+      "id": "D2",
+      "slug": "before-or-after-p007",
+      "name": "Order with the features rename",
+      "origin": "extraction",
+      "question": "This change assumes P-007 (features replace use cases) is implemented first. Should it wait for P-007, or move use cases into folders now and let P-007 rename them?",
+      "options": [
+        {
+          "label": "Wait for P-007",
+          "consequence": "P-007 is implemented first on its branch; this change then works on .lastro/features/ only, with one migration of the workspace."
+        },
+        {
+          "label": "Do it now on use cases",
+          "consequence": "Use cases move into .lastro/usecases/<id>-<slug>/ now, and P-007 later renames the folders; the workspace is migrated twice."
+        }
+      ],
+      "recommended": 0,
+      "intents": [
+        "P-018.I-01",
+        "P-018.I-07"
+      ],
+      "chosen": 0,
+      "answeredBy": "Iury"
+    }
+  ],
+  "threads": [],
+  "notPromised": [
+    "Nesting features inside other features.",
+    "Moving proposals or receipts into feature folders.",
+    "Keeping snapshots, captures or docs inside feature folders."
+  ],
+  "policy": {
+    "approvals": 1,
+    "submitterCanApprove": true
+  },
+  "proofs": [],
+  "supersedes": [
+    "P-004.PF-01",
+    "P-004.PF-03"
+  ]
+}

@@ -1,0 +1,358 @@
+{
+  "model": "stage_sdks",
+  "subject": "stage_sdks",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "at": 0,
+        "sdk": "typescript"
+      },
+      "after": {
+        "agrees": true
+      }
+    },
+    {
+      "input": {
+        "at": 0,
+        "sdk": "go"
+      },
+      "after": {
+        "agrees": true
+      }
+    },
+    {
+      "input": {
+        "at": 0,
+        "sdk": "dotnet"
+      },
+      "after": {
+        "agrees": true
+      }
+    },
+    {
+      "input": {
+        "at": 1,
+        "sdk": "typescript"
+      },
+      "after": {
+        "agrees": true
+      }
+    },
+    {
+      "input": {
+        "at": 1,
+        "sdk": "go"
+      },
+      "after": {
+        "agrees": true
+      }
+    },
+    {
+      "input": {
+        "at": 1,
+        "sdk": "dotnet"
+      },
+      "after": {
+        "agrees": true
+      }
+    },
+    {
+      "input": {
+        "at": 2,
+        "sdk": "typescript"
+      },
+      "after": {
+        "agrees": true
+      }
+    },
+    {
+      "input": {
+        "at": 2,
+        "sdk": "go"
+      },
+      "after": {
+        "agrees": true
+      }
+    },
+    {
+      "input": {
+        "at": 2,
+        "sdk": "dotnet"
+      },
+      "after": {
+        "agrees": true
+      }
+    },
+    {
+      "input": {
+        "at": 3,
+        "sdk": "typescript"
+      },
+      "after": {
+        "agrees": true
+      }
+    },
+    {
+      "input": {
+        "at": 3,
+        "sdk": "go"
+      },
+      "after": {
+        "agrees": true
+      }
+    },
+    {
+      "input": {
+        "at": 3,
+        "sdk": "dotnet"
+      },
+      "after": {
+        "agrees": true
+      }
+    },
+    {
+      "input": {
+        "at": 4,
+        "sdk": "typescript"
+      },
+      "after": {
+        "agrees": true
+      }
+    },
+    {
+      "input": {
+        "at": 4,
+        "sdk": "go"
+      },
+      "after": {
+        "agrees": true
+      }
+    },
+    {
+      "input": {
+        "at": 4,
+        "sdk": "dotnet"
+      },
+      "after": {
+        "agrees": true
+      }
+    },
+    {
+      "input": {
+        "at": 5,
+        "sdk": "typescript"
+      },
+      "after": {
+        "agrees": true
+      }
+    },
+    {
+      "input": {
+        "at": 5,
+        "sdk": "go"
+      },
+      "after": {
+        "agrees": true
+      }
+    },
+    {
+      "input": {
+        "at": 5,
+        "sdk": "dotnet"
+      },
+      "after": {
+        "agrees": true
+      }
+    },
+    {
+      "input": {
+        "at": 6,
+        "sdk": "typescript"
+      },
+      "after": {
+        "agrees": true
+      }
+    },
+    {
+      "input": {
+        "at": 6,
+        "sdk": "go"
+      },
+      "after": {
+        "agrees": true
+      }
+    },
+    {
+      "input": {
+        "at": 6,
+        "sdk": "dotnet"
+      },
+      "after": {
+        "agrees": true
+      }
+    },
+    {
+      "input": {
+        "at": 7,
+        "sdk": "typescript"
+      },
+      "after": {
+        "agrees": true
+      }
+    },
+    {
+      "input": {
+        "at": 7,
+        "sdk": "go"
+      },
+      "after": {
+        "agrees": true
+      }
+    },
+    {
+      "input": {
+        "at": 7,
+        "sdk": "dotnet"
+      },
+      "after": {
+        "agrees": true
+      }
+    },
+    {
+      "input": {
+        "at": 8,
+        "sdk": "typescript"
+      },
+      "after": {
+        "agrees": true
+      }
+    },
+    {
+      "input": {
+        "at": 8,
+        "sdk": "go"
+      },
+      "after": {
+        "agrees": true
+      }
+    },
+    {
+      "input": {
+        "at": 8,
+        "sdk": "dotnet"
+      },
+      "after": {
+        "agrees": true
+      }
+    },
+    {
+      "input": {
+        "at": 9,
+        "sdk": "typescript"
+      },
+      "after": {
+        "agrees": true
+      }
+    },
+    {
+      "input": {
+        "at": 9,
+        "sdk": "go"
+      },
+      "after": {
+        "agrees": true
+      }
+    },
+    {
+      "input": {
+        "at": 9,
+        "sdk": "dotnet"
+      },
+      "after": {
+        "agrees": true
+      }
+    },
+    {
+      "input": {
+        "at": 10,
+        "sdk": "typescript"
+      },
+      "after": {
+        "agrees": true
+      }
+    },
+    {
+      "input": {
+        "at": 10,
+        "sdk": "go"
+      },
+      "after": {
+        "agrees": true
+      }
+    },
+    {
+      "input": {
+        "at": 10,
+        "sdk": "dotnet"
+      },
+      "after": {
+        "agrees": true
+      }
+    },
+    {
+      "input": {
+        "at": 11,
+        "sdk": "typescript"
+      },
+      "after": {
+        "agrees": true
+      }
+    },
+    {
+      "input": {
+        "at": 11,
+        "sdk": "go"
+      },
+      "after": {
+        "agrees": true
+      }
+    },
+    {
+      "input": {
+        "at": 11,
+        "sdk": "dotnet"
+      },
+      "after": {
+        "agrees": true
+      }
+    },
+    {
+      "input": {
+        "at": 12,
+        "sdk": "typescript"
+      },
+      "after": {
+        "agrees": true
+      }
+    },
+    {
+      "input": {
+        "at": 12,
+        "sdk": "go"
+      },
+      "after": {
+        "agrees": true
+      }
+    },
+    {
+      "input": {
+        "at": 12,
+        "sdk": "dotnet"
+      },
+      "after": {
+        "agrees": true
+      }
+    }
+  ]
+}

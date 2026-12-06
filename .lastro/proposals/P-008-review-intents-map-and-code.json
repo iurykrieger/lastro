@@ -4,7 +4,7 @@
   "slug": "review-intents-map-and-code",
   "name": "Review intents where the agent works, understand every screen, and see the feature map and the code before and after",
   "description": "The Lastro pane in Claude Code opens by itself whenever intents wait and records the review; it and the web app explain everything they show. The web app opens proposals on an Intents tab with keyboard review, an inbox and confirmed bulk approval; a Map page draws the feature map; complexity and imports snapshots of the code, before and after, are compared and shown in a Code view without ever blocking a proposal.",
-  "status": "open",
+  "status": "changes-requested",
   "submittedBy": "Iury",
   "prose": "# Review intents where the agent works, understand every screen, and see the feature map and the code before and after\n\nIntents are reviewed before any code exists, so the review has to come to the reviewer the moment there is\nsomething to review, and every part of it has to say what it is. The review therefore opens inside Claude Code, in\nthe Lastro pane, by itself whenever a proposal has intents waiting; the web app stays the place where a team reviews\ntogether. Both explain each thing they show, and both add a map of the features and how they depend on each other,\nand what the implementation did to the code: the cyclomatic complexity of its functions and the dependencies between\nits modules, before and after. None of this judges the code: proofs stay the only verdicts, and the new views are\nevidence for the reviewer.\n\n## Reviewing in the Lastro pane\n\nThe Lastro pane in Claude Code (the board mod) opens by itself, with the keyboard on it, whenever the current\nproposal has intents or decisions waiting for the reviewer, before the agent writes any code: right after the\nintents are extracted, and again whenever a re-extraction or a derivation sends intents back to review. The reviewer\ncan close it; it opens again only when something new waits for them.\n\nThe pane shows the proposal's open decisions first, each with its options and the recommended one, then its\nintents one at a time, each with the feature it changes, the feature's description before and after, the quote it\ncame from and the proofs approving it would replace. Buttons with keys answer a decision, approve an intent, amend\nit (with a field for the new wording) or reject it (with a field for the reason), and after an amend or a reject\nthey rewrite the feature's description or ask for it to be recombined. Each press runs the same `lastro review`\ncommand the chat review uses, as the reviewer, whose name comes from `LASTRO_REVIEWER` or git and is never an\nagent's; the press is the reviewer's own act, so no permission prompt follows. The pane then moves to the next\nitem that waits, and says when nothing does.\n\nWhile the pane is installed, the agent is told that the review happens there: it points the reviewer to the pane\ninstead of asking each decision and intent in the chat, and waits. Without the pane (in Codex, or with the mod not\ninstalled) the chat review works as today.\n\nThe pane also has a Map view and a Code view that show, as text, the same feature map and code comparisons as the\nweb app below, for the current proposal.\n\n## Understanding what is on the screen\n\nEvery part of the pane and of the web app says what it is. Each section starts with one sentence on what it shows\nand what the reviewer does there (a decision is a question the extraction could not settle; an intent is one promise\nof the change, on one feature; approving an intent that replaces proofs accepts that they stop guarding the old\nbehavior). Every badge and mark has an explanation on hover in the web app and in a legend the pane shows with `?`:\nadd, modify and remove; formal, empirical and beyond proof (and why proof stops there); the approvals count against\nthe policy; each proof verdict; and each state on the map and in the code views. A glossary page in the web app,\nand the same text in the pane's legend, define proposal, intent, feature, decision, proof, regression, snapshot and\nverdict in one sentence each. An empty view says why it is empty and what makes it fill.\n\n## Reviewing intents in the web app\n\nEvery open proposal has an Intents tab, the one the app opens first while the proposal has intents to review. It\nlists the proposal's intents in order, each with the feature it adds, modifies or removes, the feature's\ndescription before and after as a word diff, the quote it came from, the proofs it replaces and its threads, and\nthe reviewer approves, amends or rejects each one there, as in the feature view. It filters to the intents that are\nnot settled or that wait for the reviewer, and the keyboard moves between intents (j and k) and opens approve,\namend and reject on the selected one (a, m and r).\n\nA reviewer can approve every intent that waits for them at once; the app first says how many intents that is and\nwhich proofs they replace, and approves only after the reviewer confirms. An amended or rejected intent is never\napproved that way.\n\nThe header shows how many intents wait for the reviewer across every open proposal, and links to an inbox that\nlists them grouped by proposal, oldest proposal first.\n\n## The feature map\n\nA Map page draws every feature as a node and every dependency as an arrow from the feature to the one it depends\non, from the features' surfaces and dependencies (proposal P-006). Features are laid out in columns by how deep\ntheir dependencies go, in a deterministic order, so the same workspace always draws the same map. Each node shows\nthe feature's name, its surfaces and the state of its proofs: every proof passed, some only evidenced, one failing,\nor no proofs. A feature with no surface is drawn as not reachable by a driver. A dependency on a feature that does\nnot exist or was removed, and every dependency cycle, are drawn in red and listed above the map with the features\nthey involve.\n\nThe map can show one proposal: the features it adds, modifies and removes are colored by change, the features that\ndepend on them, directly or not, are marked as affected, and the others fade. A proposal's page links to its map.\nClicking a feature opens its page, which lists what it depends on and what depends on it. The map can be filtered\nby text.\n\n## The code before and after\n\nTwo more snapshot kinds, taken like the other snapshots of a proposal (before when it is extracted, on the current\ncode; after when it is proved, on the new code) but for the repository's code rather than one intent's feature, so they\nlive with the proposal's repository-wide snapshots, in `.lastro/docs/<proposal>/repository/before|after/`\n(`complexity.json` and `imports.json`). They are committed with the proposal and the proposal records the SHA-256 of\neach one.\n\n- complexity: the cyclomatic complexity of every function in the repository's source files: one plus its decision\n  points (each if, loop, case, catch, conditional expression and short-circuit operator). TypeScript and JavaScript\n  are read with a parser; Rust, Go and C# with a scanner that skips comments and strings. Files in other languages\n  are listed as not measured.\n- imports: the dependency graph between the repository's source files: an arrow for every import that resolves to\n  another file of the repository (relative and workspace imports in TypeScript and JavaScript, `mod` and `use crate`\n  in Rust, packages of the same module in Go). Files whose imports cannot be resolved are listed as not mapped.\n\nWhich files count follows `.gitignore` and the `code` section of `.lastro/config.json` (paths to include and to\nexclude), and the same files give the same snapshot on every machine.\n\nThe comparison of a complexity pair lists every function added, removed or whose complexity changed, with its\nfile, before, after and difference, and each file's total and highest complexity before and after. A function above\nthe threshold (`code.complexityThreshold`, 10 by default) is marked, and one that crossed it in this proposal is\nflagged. The comparison of an imports pair lists the arrows added and removed, the files added and removed, how\nmany files each changed file imports and is imported by, before and after, and every import cycle the change\nintroduced, by its files. Neither comparison blocks a proposal. The TypeScript, Go and .NET SDKs take and compare\nthese snapshots with identical results, like the other snapshot kinds.\n\n## Seeing it in the app\n\nA proposal has a Code tab. It shows the complexity comparison as a table of changed files that opens into their\nfunctions, sortable by difference, and the imports comparison as a graph of the changed files and the files next to\nthem, with added arrows in green, removed ones dashed in red and new cycles highlighted. Until the proposal is\nproved, the after side is taken from the working tree each time the page loads and is labeled as not yet\nsnapshotted, so reviewers can follow the implementation while it is written.",
   "baseline": "sha256:e1df572be471d7f3a5c74a900afa64c438ffb7d13755a66229196de4ecbc7c07",
@@ -23,8 +23,10 @@
         "end": 1034
       },
       "replaces": [],
-      "status": "proposed",
-      "approvals": []
+      "status": "approved",
+      "approvals": [
+        "iury"
+      ]
     },
     {
       "id": "P-008.I-02",
@@ -40,8 +42,10 @@
         "end": 1271
       },
       "replaces": [],
-      "status": "proposed",
-      "approvals": []
+      "status": "approved",
+      "approvals": [
+        "iury"
+      ]
     },
     {
       "id": "P-008.I-03",
@@ -57,8 +61,10 @@
         "end": 1402
       },
       "replaces": [],
-      "status": "proposed",
-      "approvals": []
+      "status": "approved",
+      "approvals": [
+        "iury"
+      ]
     },
     {
       "id": "P-008.I-04",
@@ -74,8 +80,10 @@
         "end": 1690
       },
       "replaces": [],
-      "status": "proposed",
-      "approvals": []
+      "status": "approved",
+      "approvals": [
+        "iury"
+      ]
     },
     {
       "id": "P-008.I-05",
@@ -91,8 +99,10 @@
         "end": 1952
       },
       "replaces": [],
-      "status": "proposed",
-      "approvals": []
+      "status": "approved",
+      "approvals": [
+        "iury"
+      ]
     },
     {
       "id": "P-008.I-06",
@@ -108,8 +118,10 @@
         "end": 2100
       },
       "replaces": [],
-      "status": "proposed",
-      "approvals": []
+      "status": "approved",
+      "approvals": [
+        "iury"
+      ]
     },
     {
       "id": "P-008.I-07",
@@ -125,14 +137,16 @@
         "end": 2418
       },
       "replaces": [],
-      "status": "proposed",
-      "approvals": []
+      "status": "approved",
+      "approvals": [
+        "iury"
+      ]
     },
     {
       "id": "P-008.I-08",
       "slug": "agent-points-to-pane",
       "name": "The agent points to the pane instead of asking in chat",
-      "description": "While the pane is installed, the agent is told the review happens there: it points the reviewer to the pane instead of asking each decision and intent in the chat, and waits; without the pane the chat review is unchanged.",
+      "description": "Na verdade a ordem é UI > Mod > Chat",
       "change": "modify",
       "useCase": "UC-040",
       "provability": "empirical",
@@ -142,8 +156,12 @@
         "end": 2178
       },
       "replaces": [],
-      "status": "proposed",
-      "approvals": []
+      "status": "amended",
+      "approvals": [
+        "iury"
+      ],
+      "originalDescription": "While the pane is installed, the agent is told the review happens there: it points the reviewer to the pane instead of asking each decision and intent in the chat, and waits; without the pane the chat review is unchanged.",
+      "reviewNote": "amended by reviewer (iury)"
     },
     {
       "id": "P-008.I-09",
@@ -160,8 +178,10 @@
         "end": 2716
       },
       "replaces": [],
-      "status": "proposed",
-      "approvals": []
+      "status": "approved",
+      "approvals": [
+        "iury"
+      ]
     },
     {
       "id": "P-008.I-10",
@@ -177,8 +197,10 @@
         "end": 3027
       },
       "replaces": [],
-      "status": "proposed",
-      "approvals": []
+      "status": "approved",
+      "approvals": [
+        "iury"
+      ]
     },
     {
       "id": "P-008.I-11",
@@ -194,8 +216,10 @@
         "end": 3296
       },
       "replaces": [],
-      "status": "proposed",
-      "approvals": []
+      "status": "approved",
+      "approvals": [
+        "iury"
+      ]
     },
     {
       "id": "P-008.I-12",
@@ -211,8 +235,10 @@
         "end": 3462
       },
       "replaces": [],
-      "status": "proposed",
-      "approvals": []
+      "status": "approved",
+      "approvals": [
+        "iury"
+      ]
     },
     {
       "id": "P-008.I-13",
@@ -228,8 +254,10 @@
         "end": 3610
       },
       "replaces": [],
-      "status": "proposed",
-      "approvals": []
+      "status": "approved",
+      "approvals": [
+        "iury"
+      ]
     },
     {
       "id": "P-008.I-14",
@@ -245,8 +273,10 @@
         "end": 3703
       },
       "replaces": [],
-      "status": "proposed",
-      "approvals": []
+      "status": "approved",
+      "approvals": [
+        "iury"
+      ]
     },
     {
       "id": "P-008.I-15",
@@ -262,8 +292,10 @@
         "end": 3911
       },
       "replaces": [],
-      "status": "proposed",
-      "approvals": []
+      "status": "approved",
+      "approvals": [
+        "iury"
+      ]
     },
     {
       "id": "P-008.I-16",
@@ -279,8 +311,10 @@
         "end": 3989
       },
       "replaces": [],
-      "status": "proposed",
-      "approvals": []
+      "status": "approved",
+      "approvals": [
+        "iury"
+      ]
     },
     {
       "id": "P-008.I-17",
@@ -296,8 +330,10 @@
         "end": 4108
       },
       "replaces": [],
-      "status": "proposed",
-      "approvals": []
+      "status": "approved",
+      "approvals": [
+        "iury"
+      ]
     },
     {
       "id": "P-008.I-18",
@@ -313,8 +349,10 @@
         "end": 4297
       },
       "replaces": [],
-      "status": "proposed",
-      "approvals": []
+      "status": "approved",
+      "approvals": [
+        "iury"
+      ]
     },
     {
       "id": "P-008.I-19",
@@ -330,8 +368,10 @@
         "end": 4355
       },
       "replaces": [],
-      "status": "proposed",
-      "approvals": []
+      "status": "approved",
+      "approvals": [
+        "iury"
+      ]
     },
     {
       "id": "P-008.I-20",
@@ -347,8 +387,10 @@
         "end": 4439
       },
       "replaces": [],
-      "status": "proposed",
-      "approvals": []
+      "status": "approved",
+      "approvals": [
+        "iury"
+      ]
     },
     {
       "id": "P-008.I-21",
@@ -364,8 +406,10 @@
         "end": 4521
       },
       "replaces": [],
-      "status": "proposed",
-      "approvals": []
+      "status": "approved",
+      "approvals": [
+        "iury"
+      ]
     },
     {
       "id": "P-008.I-22",
@@ -381,8 +425,10 @@
         "end": 4659
       },
       "replaces": [],
-      "status": "proposed",
-      "approvals": []
+      "status": "approved",
+      "approvals": [
+        "iury"
+      ]
     },
     {
       "id": "P-008.I-23",
@@ -398,8 +444,10 @@
         "end": 4866
       },
       "replaces": [],
-      "status": "proposed",
-      "approvals": []
+      "status": "approved",
+      "approvals": [
+        "iury"
+      ]
     },
     {
       "id": "P-008.I-24",
@@ -415,8 +463,10 @@
         "end": 4943
       },
       "replaces": [],
-      "status": "proposed",
-      "approvals": []
+      "status": "approved",
+      "approvals": [
+        "iury"
+      ]
     },
     {
       "id": "P-008.I-25",
@@ -432,8 +482,10 @@
         "end": 5077
       },
       "replaces": [],
-      "status": "proposed",
-      "approvals": []
+      "status": "approved",
+      "approvals": [
+        "iury"
+      ]
     },
     {
       "id": "P-008.I-26",
@@ -449,8 +501,10 @@
         "end": 5184
       },
       "replaces": [],
-      "status": "proposed",
-      "approvals": []
+      "status": "approved",
+      "approvals": [
+        "iury"
+      ]
     },
     {
       "id": "P-008.I-27",
@@ -466,8 +520,10 @@
         "end": 5338
       },
       "replaces": [],
-      "status": "proposed",
-      "approvals": []
+      "status": "approved",
+      "approvals": [
+        "iury"
+      ]
     },
     {
       "id": "P-008.I-28",
@@ -483,8 +539,10 @@
         "end": 5561
       },
       "replaces": [],
-      "status": "proposed",
-      "approvals": []
+      "status": "approved",
+      "approvals": [
+        "iury"
+      ]
     },
     {
       "id": "P-008.I-29",
@@ -500,8 +558,10 @@
         "end": 5695
       },
       "replaces": [],
-      "status": "proposed",
-      "approvals": []
+      "status": "approved",
+      "approvals": [
+        "iury"
+      ]
     },
     {
       "id": "P-008.I-30",
@@ -517,8 +577,10 @@
         "end": 6217
       },
       "replaces": [],
-      "status": "proposed",
-      "approvals": []
+      "status": "approved",
+      "approvals": [
+        "iury"
+      ]
     },
     {
       "id": "P-008.I-31",
@@ -534,8 +596,10 @@
         "end": 6414
       },
       "replaces": [],
-      "status": "proposed",
-      "approvals": []
+      "status": "approved",
+      "approvals": [
+        "iury"
+      ]
     },
     {
       "id": "P-008.I-32",
@@ -551,8 +615,10 @@
         "end": 6900
       },
       "replaces": [],
-      "status": "proposed",
-      "approvals": []
+      "status": "approved",
+      "approvals": [
+        "iury"
+      ]
     },
     {
       "id": "P-008.I-33",
@@ -568,8 +634,10 @@
         "end": 7096
       },
       "replaces": [],
-      "status": "proposed",
-      "approvals": []
+      "status": "approved",
+      "approvals": [
+        "iury"
+      ]
     },
     {
       "id": "P-008.I-34",
@@ -585,8 +653,10 @@
         "end": 7344
       },
       "replaces": [],
-      "status": "proposed",
-      "approvals": []
+      "status": "approved",
+      "approvals": [
+        "iury"
+      ]
     },
     {
       "id": "P-008.I-35",
@@ -602,8 +672,10 @@
         "end": 7620
       },
       "replaces": [],
-      "status": "proposed",
-      "approvals": []
+      "status": "approved",
+      "approvals": [
+        "iury"
+      ]
     },
     {
       "id": "P-008.I-36",
@@ -619,8 +691,10 @@
         "end": 7709
       },
       "replaces": [],
-      "status": "proposed",
-      "approvals": []
+      "status": "approved",
+      "approvals": [
+        "iury"
+      ]
     },
     {
       "id": "P-008.I-37",
@@ -636,8 +710,10 @@
         "end": 6539
       },
       "replaces": [],
-      "status": "proposed",
-      "approvals": []
+      "status": "approved",
+      "approvals": [
+        "iury"
+      ]
     },
     {
       "id": "P-008.I-38",
@@ -653,8 +729,10 @@
         "end": 7413
       },
       "replaces": [],
-      "status": "proposed",
-      "approvals": []
+      "status": "approved",
+      "approvals": [
+        "iury"
+      ]
     },
     {
       "id": "P-008.I-39",
@@ -670,8 +748,10 @@
         "end": 7913
       },
       "replaces": [],
-      "status": "proposed",
-      "approvals": []
+      "status": "approved",
+      "approvals": [
+        "iury"
+      ]
     },
     {
       "id": "P-008.I-40",
@@ -687,8 +767,10 @@
         "end": 8000
       },
       "replaces": [],
-      "status": "proposed",
-      "approvals": []
+      "status": "approved",
+      "approvals": [
+        "iury"
+      ]
     },
     {
       "id": "P-008.I-41",
@@ -704,8 +786,10 @@
         "end": 8185
       },
       "replaces": [],
-      "status": "proposed",
-      "approvals": []
+      "status": "approved",
+      "approvals": [
+        "iury"
+      ]
     }
   ],
   "useCases": [
@@ -735,7 +819,8 @@
       "after": "The plugin's propose skill has the agent write the change as prose in .lastro/proposals/<id>-<slug>.md, run lastro propose (answering handoffs itself), show the user the review the plugin renders as Markdown (the PostToolUse hook adds it to the agent's context after the first lastro command that shows a new or re-extracted proposal in a session, and a one-line summary after later ones; lastro-plugin.mjs review prints it), then ask the user every open decision and, per intent, shown with the existing proofs it replaces, approve, request changes (amend) or reject, recording only the user's answers with lastro review --as <user>, until lastro status is ready; then lastro derive writes the proposal's proofs. The PreToolUse hook makes every lastro review command that approves, answers, amends or rejects show a Claude Code permission prompt, and denies it in both harnesses when --as names an agent (claude, codex, agent, assistant, ai, bot). With a policy above one approval the board shows each intent's approvals out of the required number and the proposal waits for the other reviewers. While the lastro-board pane is installed, the agent is told the review happens there: it points the user to the pane instead of asking each decision and intent in the chat, and waits for the review to be recorded.",
       "intents": [
         "P-008.I-08"
-      ]
+      ],
+      "stale": true
     },
     {
       "useCase": "UC-062",
@@ -855,7 +940,9 @@
       "intents": [
         "P-008.I-32",
         "P-008.I-29"
-      ]
+      ],
+      "chosen": 0,
+      "answeredBy": "iury"
     },
     {
       "id": "D2",
@@ -878,7 +965,9 @@
         "P-008.I-36",
         "P-008.I-29",
         "P-008.I-37"
-      ]
+      ],
+      "chosen": 0,
+      "answeredBy": "iury"
     }
   ],
   "threads": [],

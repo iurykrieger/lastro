@@ -4,10 +4,10 @@
   "slug": "keep-each-feature-in-a-folder",
   "name": "Keep each feature in its own folder, with its regression proofs inside it",
   "description": "Each feature becomes .lastro/features/<id>-<slug>/ with feature.json and a proofs/ folder; a proposal's proofs join the feature only when apply runs on a fully passing proposal; .lastro/proof/ goes away and this workspace is moved once.",
-  "status": "open",
+  "status": "applied",
   "submittedBy": "Iury",
   "prose": "# Keep each feature in its own folder, with its regression proofs inside it\n\nFeatures and their proofs live in two separate folders today: a feature's file in `.lastro/features/` and its proofs\nspread over `.lastro/proof/`, linked only by a field inside each proof. To see what protects a feature, a person has\nto search the whole proof folder. Each feature becomes a folder instead, holding the feature and the proofs that guard\nit as regression tests, so the folder is the feature's whole record.\n\n## A folder per feature\n\nEach feature lives in `.lastro/features/<id>-<slug>/`. The folder holds `feature.json` (id, slug, name, description\nand history, as the feature file holds today) and a `proofs/` folder with one file per regression proof,\n`proofs/<proof-id>-<slug>.json`, with the same fields a proof file has today. A proof belongs to the feature whose\nfolder holds it. Features stay flat: a feature folder never holds another feature. `.lastro/proof/` is no longer used.\n\n## Proofs join the feature only once approved and implemented\n\nA proof joins its feature's folder only when the intent it came from was approved and implemented: when `lastro apply`\nruns on a proposal whose proofs, new and regression, all pass. Until then the proposal's proofs stay inside the\nproposal, as today, and never run as regression tests. Apply writes each new proof into its feature's `proofs/`\nfolder, deletes the files of the proofs the proposal supersedes, creates the folder of an added feature and deletes\nthe folder of a removed one. Proofs derived straight from a feature (`lastro derive --features`) are written into its\nfolder as pending and run as regression tests only once they pass, as today.\n\n## Moving the existing workspace\n\nThis repository's workspace is moved once, as part of this change: every feature file becomes its folder's\n`feature.json` and every proof in `.lastro/proof/` moves into the folder of the feature it names. Lastro keeps no\nreader for the old layout, since the framework has no users yet. Every SDK, the CLIs, the review app, the plugin and\nthe docs read and write the new layout, and the three SDKs keep producing identical files and hashes.\n\n## Tests\n\nThe SDKs' tests check that apply writes proofs into the feature's folder only after every proof passes, that a\nsuperseded proof's file and a removed feature's folder are deleted, that a failing run writes nothing, that regression\nruns read the proofs from the feature folders, and that the three SDKs write the same files.",
-  "baseline": "sha256:b56f9d36a93a3e8763fa6a8fb91ca2a084c9a04885d1a3de71b69b26a8afa5d0",
+  "baseline": "sha256:6f75e2e788d617ae5024a6823b83bc1dae998ef173af68df4d075e9dd0b10d75",
   "intents": [
     {
       "id": "P-018.I-01",
@@ -270,8 +270,8 @@
       "feature": "F-046",
       "slug": "store-use-cases-and-proposals",
       "change": "modify",
-      "name": "Store use cases and proposals",
-      "before": "The workspace keeps one file per entity: each use case in .lastro/usecases/<id>-<slug>.json (id, slug, name, description, history), each proof of a use case in .lastro/proof/<proof-id>-<slug>.json and each proposal in .lastro/proposals/<id>-<slug>.json, with its receipt next to it. Use cases are numbered UC-001, UC-002... and proposals P-001, P-002... with the next free number, never reused even after a removal; intents and proofs are numbered inside their proposal (P-007.I-03, P-007.PF-05) and keep that id when a proof moves to its use case; proofs derived straight from a use case are numbered inside it (UC-003.PF-01). Slugs are kebab-case and stable: a rename changes only the name. intents.json, spec.json and proof.json are no longer written. A use case file that still carries a proofs list is read as before, and its proofs move to .lastro/proof/ the next time the workspace writes that use case.",
+      "name": "Store features and proposals",
+      "before": "The workspace keeps one file per entity: each feature in .lastro/features/<id>-<slug>.json (id, slug, name, description, history), each proof of a feature in .lastro/proof/<proof-id>-<slug>.json and each proposal in .lastro/proposals/<id>-<slug>.json, with its receipt next to it. Features are numbered F-001, F-002... and proposals P-001, P-002... with the next free number, never reused even after a removal; intents and proofs are numbered inside their proposal (P-007.I-03, P-007.PF-05) and keep that id when a proof moves to its feature; proofs derived straight from a feature are numbered inside it (F-003.PF-01). Slugs are kebab-case and stable: a rename changes only the name. intents.json, spec.json and proof.json are no longer written. A feature file that still carries a proofs list is read as before, and its proofs move to .lastro/proof/ the next time the workspace writes that feature.",
       "after": "The workspace keeps each feature in its own folder, .lastro/features/<id>-<slug>/, holding feature.json (id, slug, name, description, history) and a proofs/ folder with one file per proof of that feature, proofs/<proof-id>-<slug>.json; features are flat (a feature folder never holds another feature). Each proposal lives in .lastro/proposals/<id>-<slug>.json with its receipt next to it. Features are numbered F-001, F-002... and proposals P-001, P-002... with the next free number, never reused even after a removal; intents and proofs are numbered inside their proposal (P-007.I-03, P-007.PF-05) and keep that id when a proof moves into its feature; proofs derived straight from a feature are numbered inside it (F-003.PF-01). Slugs are kebab-case and stable: a rename changes only the name. .lastro/proof/ is not used and there is no reader for the old layout: this repository's workspace was moved once. Every SDK, the CLIs, the review app, the plugin and the docs read and write this layout, and the TypeScript, Go and .NET SDKs write identical files and hashes.",
       "intents": [
         "P-018.I-01",
@@ -285,7 +285,7 @@
       "slug": "keep-proofs-in-use-cases",
       "change": "modify",
       "name": "Keep proofs as regression tests",
-      "before": "A proof that passed belongs to its use case, stored in its own file, .lastro/proof/<proof-id>-<slug>.json, with its id, slug, name, description, use case, model, subject, check, status and verdict, and the intent and proposal it came from when it came from one; the workspace finds a use case's proofs by their useCase field. Only passed proofs run as regression tests; a pending or failed proof derived from a use case does not. prove(proposal) runs the proposal's pending proofs and the proofs of every use case except the ones the proposal supersedes, so a change that breaks any use case fails as a regression, on a touched use case or not; a superseded proof that still passes is noted, since the behavior may not have changed; failures go back to the implementer through feedback. lastro regress runs every use case's proofs alone, for example in CI. A use case with no proofs yet is reported as unproved rather than failing.",
+      "before": "A proof that passed belongs to its feature, stored in its own file, .lastro/proof/<proof-id>-<slug>.json, with its id, slug, name, description, feature, model, subject, check, status and verdict, and the intent and proposal it came from when it came from one; the workspace finds a feature's proofs by their feature field. Only passed proofs run as regression tests; a pending or failed proof derived from a feature does not. prove(proposal) runs the proposal's pending proofs and the proofs of every feature except the ones the proposal supersedes, so a change that breaks any feature fails as a regression, on a touched feature or not; a superseded proof that still passes is noted, since the behavior may not have changed; failures go back to the implementer through feedback. lastro regress runs every feature's proofs alone, for example in CI. A feature with no proofs yet is reported as unproved rather than failing.",
       "after": "A proof that passed belongs to its feature and is stored in that feature's folder, .lastro/features/<id>-<slug>/proofs/<proof-id>-<slug>.json, with its id, slug, name, description, model, subject, check, status and verdict, and the intent and proposal it came from when it came from one; the folder that holds a proof names its feature. Only passed proofs run as regression tests; a pending or failed proof does not, and a proposal's proofs stay in the proposal until apply. prove(proposal) runs the proposal's pending proofs and the proofs of every feature except the ones the proposal supersedes, so a change that breaks any feature fails as a regression, on a touched feature or not; a superseded proof that still passes is noted, since the behavior may not have changed; failures go back to the implementer through feedback. lastro regress runs every feature's proofs alone, for example in CI. A feature with no proofs yet is reported as unproved rather than failing.",
       "intents": [
         "P-018.I-02"
@@ -296,7 +296,7 @@
       "slug": "apply-proposal",
       "change": "modify",
       "name": "Apply a proposal",
-      "before": "apply(proposal), in the library and as lastro apply <proposal>, refuses unless the proposal is approved, unchanged since approval, has no open decision, and every proof, new and regression, passes. It then writes each resulting use case (adds the use case file, replaces the description and name, or deletes the file of a removed use case), writes each passing proof to .lastro/proof/ as a regression test of its use case, deletes the files of the superseded proofs, appends the proposal id to each touched use case's history, records the new baseline hash in the receipt and sets the proposal's status to applied.",
+      "before": "apply(proposal), in the library and as lastro apply <proposal>, refuses unless the proposal is approved, unchanged since approval, has no open decision, and every proof, new and regression, passes. It then writes each resulting feature (adds the feature file, replaces the description and name, or deletes the file of a removed feature), writes each passing proof to .lastro/proof/ as a regression test of its feature, deletes the files of the superseded proofs, appends the proposal id to each touched feature's history, records the new baseline hash in the receipt and sets the proposal's status to applied.",
       "after": "apply(proposal), in the library and as lastro apply <proposal>, refuses unless the proposal is approved, unchanged since approval, has no open decision, and every proof, new and regression, passes. It then writes each resulting feature (creates the folder and feature.json of an added feature, replaces the description and name, or deletes the whole folder of a removed feature), writes each passing proof into its feature's proofs/ folder as a regression test, deletes the files of the superseded proofs, appends the proposal id to each touched feature's history, records the new baseline hash in the receipt and sets the proposal's status to applied. Until apply, a proposal's proofs stay inside the proposal and never run as regression tests.",
       "intents": [
         "P-018.I-04",
@@ -307,9 +307,9 @@
       "feature": "F-054",
       "slug": "derive-proofs-from-use-cases",
       "change": "modify",
-      "name": "Derive proofs from the established use cases",
-      "before": "lastro derive --usecases derives proofs straight from the established use cases, with no proposal and no intents: by default for every use case that has no proofs, or for the ids it is given (--usecases UC-003,UC-016). The derive step reads each use case's description, the models and subjects declared in .lastro/config.json and the proofs other use cases already have, and writes pending proofs numbered inside their use case (UC-003.PF-01) to .lastro/proof/. A use case the models cannot express gets no proof and is listed as unprovable with the reason. A use case that already has proofs is refused: its proofs change only through a proposal. lastro prove --usecases runs the pending proofs of the use cases together with every passed proof. A pending proof that passes becomes passed and from then on runs as a regression test, in prove and in lastro regress. A pending proof that fails stays failed and is reported with the note that the code is the reference: either the description is wrong, and a proposal fixes it, or the code has a bug the user decides about; it never goes back to the code as feedback.",
-      "after": "lastro derive --features derives proofs straight from the established features, with no proposal and no intents: by default for every feature that has no proofs, or for the ids it is given (--features F-003,F-016). The derive step reads each feature's description, the models and subjects declared in .lastro/config.json and the proofs other features already have, and writes pending proofs numbered inside their feature (F-003.PF-01) into that feature's proofs/ folder. A feature the models cannot express gets no proof and is listed as unprovable with the reason. A feature that already has proofs is refused: its proofs change only through a proposal. lastro prove --features runs the pending proofs of the features together with every passed proof. A pending proof that passes becomes passed and from then on runs as a regression test, in prove and in lastro regress. A pending proof that fails stays failed and is reported with the note that the code is the reference: either the description is wrong, and a proposal fixes it, or the code has a bug the user decides about; it never goes back to the code as feedback.",
+      "name": "Derive proofs from the established features",
+      "before": "lastro derive --features derives proofs straight from the established features, with no proposal and no intents: by default for every feature that has no proofs, or for the ids it is given (--features F-003,F-016). The derive step reads each feature's description, the models and subjects declared in .lastro/config.json and the proofs other features already have, and writes pending proofs numbered inside their feature (F-003.PF-01) to .lastro/proof/, each top-level condition (and each scenario) with a `because` quote copied from the feature's description; a quote not found verbatim rejects the answer. A feature the models cannot express gets no proof and is listed as unprovable with the reason. A feature that already has proofs is refused: its proofs change only through a proposal. lastro prove --features runs the pending proofs of the features together with every passed proof. A pending proof that passes becomes passed and from then on runs as a regression test, in prove and in lastro regress. A pending proof that fails stays failed and is reported with the note that the code is the reference: either the description is wrong, and a proposal fixes it, or the code has a bug the user decides about; it never goes back to the code as feedback. There is no --usecases option.",
+      "after": "lastro derive --features derives proofs straight from the established features, with no proposal and no intents: by default for every feature that has no proofs, or for the ids it is given (--features F-003,F-016). The derive step reads each feature's description, the models and subjects declared in .lastro/config.json and the proofs other features already have, and writes pending proofs numbered inside their feature (F-003.PF-01) into that feature's proofs/ folder, each top-level condition (and each scenario) with a `because` quote copied from the feature's description; a quote not found verbatim rejects the answer. A feature the models cannot express gets no proof and is listed as unprovable with the reason. A feature that already has proofs is refused: its proofs change only through a proposal. lastro prove --features runs the pending proofs of the features together with every passed proof. A pending proof that passes becomes passed and from then on runs as a regression test, in prove and in lastro regress. A pending proof that fails stays failed and is reported with the note that the code is the reference: either the description is wrong, and a proposal fixes it, or the code has a bug the user decides about; it never goes back to the code as feedback. There is no --usecases option.",
       "intents": [
         "P-018.I-06"
       ]
@@ -318,29 +318,6 @@
   "decisions": [
     {
       "id": "D1",
-      "slug": "iury-proof-folder-rule",
-      "name": "The proofs folder rule",
-      "origin": "extraction",
-      "question": "An earlier rule kept every proof inside .lastro/proof/. Does keeping proofs inside each feature's folder replace that rule?",
-      "options": [
-        {
-          "label": "Yes, proofs live with features",
-          "consequence": ".lastro/proof/ is removed and every regression proof lives in its feature's proofs/ folder, as the prose says."
-        },
-        {
-          "label": "No, keep .lastro/proof/",
-          "consequence": "Proofs stay in .lastro/proof/, grouped in one subfolder per feature (.lastro/proof/F-003-slug/), and feature folders hold only feature.json."
-        }
-      ],
-      "recommended": 0,
-      "intents": [
-        "P-018.I-02"
-      ],
-      "chosen": 0,
-      "answeredBy": "Iury"
-    },
-    {
-      "id": "D2",
       "slug": "before-or-after-p007",
       "name": "Order with the features rename",
       "origin": "extraction",
@@ -362,6 +339,29 @@
       ],
       "chosen": 0,
       "answeredBy": "Iury"
+    },
+    {
+      "id": "D2",
+      "slug": "iury-proof-folder-rule",
+      "name": "The proofs folder rule",
+      "origin": "extraction",
+      "question": "An earlier rule kept every proof inside .lastro/proof/. Does keeping proofs inside each feature's folder replace that rule?",
+      "options": [
+        {
+          "label": "Yes, proofs live with features",
+          "consequence": ".lastro/proof/ is removed and every regression proof lives in its feature's proofs/ folder, as the prose says."
+        },
+        {
+          "label": "No, keep .lastro/proof/",
+          "consequence": "Proofs stay in .lastro/proof/, grouped in one subfolder per feature (.lastro/proof/F-003-slug/), and feature folders hold only feature.json."
+        }
+      ],
+      "recommended": 0,
+      "intents": [
+        "P-018.I-02"
+      ],
+      "chosen": 0,
+      "answeredBy": "Iury"
     }
   ],
   "threads": [],
@@ -374,9 +374,3982 @@
     "approvals": 1,
     "submitterCanApprove": true
   },
-  "proofs": [],
+  "proofs": [
+    {
+      "id": "P-018.PF-01",
+      "slug": "feature-json-in-its-folder",
+      "name": "A feature is a folder with feature.json",
+      "description": "A feature written as a folder is read, and its feature.json holds exactly id, slug, name, description and history, as written by hand or by the workspace.",
+      "intent": "P-018.I-01",
+      "feature": "F-046",
+      "model": "feature_folder",
+      "subject": "feature_folder",
+      "check": {
+        "kind": "clause",
+        "requires": {
+          "op": "neq",
+          "args": [
+            {
+              "var": "in.layout"
+            },
+            {
+              "const": "old-file"
+            }
+          ]
+        },
+        "ensures": {
+          "op": "and",
+          "args": [
+            {
+              "op": "ge",
+              "args": [
+                {
+                  "var": "out.features"
+                },
+                {
+                  "const": 1
+                }
+              ]
+            },
+            {
+              "var": "out.featureJson"
+            }
+          ]
+        },
+        "assumptions": []
+      },
+      "because": [
+        "Each feature lives in `.lastro/features/<id>-<slug>/`",
+        "Each feature lives",
+        "which holds `feature.json` with the id, slug, name, description and history"
+      ],
+      "status": "passed",
+      "verdict": "proved",
+      "evidence": "formal"
+    },
+    {
+      "id": "P-018.PF-02",
+      "slug": "proofs-in-the-feature-folder",
+      "name": "Proofs live in the feature's proofs/ folder",
+      "description": "A proof is one complete file in its feature's proofs/ folder, without a feature field, read as that feature's proof, and nothing is written to .lastro/proof/.",
+      "intent": "P-018.I-02",
+      "feature": "F-049",
+      "model": "feature_folder",
+      "subject": "feature_folder",
+      "check": {
+        "kind": "clause",
+        "requires": {
+          "op": "eq",
+          "args": [
+            {
+              "var": "in.layout"
+            },
+            {
+              "const": "folder"
+            }
+          ]
+        },
+        "ensures": {
+          "op": "and",
+          "args": [
+            {
+              "var": "out.proofInFolder"
+            },
+            {
+              "op": "not",
+              "args": [
+                {
+                  "var": "out.proofHasFeature"
+                }
+              ]
+            },
+            {
+              "op": "eq",
+              "args": [
+                {
+                  "var": "out.loaded"
+                },
+                {
+                  "const": 1
+                }
+              ]
+            },
+            {
+              "op": "not",
+              "args": [
+                {
+                  "var": "out.oldDir"
+                }
+              ]
+            }
+          ]
+        },
+        "assumptions": []
+      },
+      "because": [
+        "Each regression proof of a feature is one file in the feature's `proofs/` folder",
+        "`proofs/<proof-id>-<slug>.json`, with the same fields a proof file has today",
+        "a proof belongs to the feature whose folder holds it",
+        "belongs to the feature",
+        "`.lastro/proof/` is no longer used"
+      ],
+      "replaces": [
+        "P-004.PF-01"
+      ],
+      "status": "passed",
+      "verdict": "proved",
+      "evidence": "formal"
+    },
+    {
+      "id": "P-018.PF-03",
+      "slug": "features-stay-flat",
+      "name": "A feature folder never holds another feature",
+      "description": "A feature folder nested inside another is not read as a feature; the outer feature is read as usual.",
+      "intent": "P-018.I-03",
+      "feature": "F-046",
+      "model": "feature_folder",
+      "subject": "feature_folder",
+      "check": {
+        "kind": "clause",
+        "requires": {
+          "op": "eq",
+          "args": [
+            {
+              "var": "in.layout"
+            },
+            {
+              "const": "nested"
+            }
+          ]
+        },
+        "ensures": {
+          "op": "and",
+          "args": [
+            {
+              "op": "eq",
+              "args": [
+                {
+                  "var": "out.features"
+                },
+                {
+                  "const": 1
+                }
+              ]
+            },
+            {
+              "var": "out.featureJson"
+            }
+          ]
+        },
+        "assumptions": []
+      },
+      "because": [
+        "holds another feature",
+        "features stay flat",
+        "A feature folder never holds another feature"
+      ],
+      "status": "passed",
+      "verdict": "proved",
+      "evidence": "formal"
+    },
+    {
+      "id": "P-018.PF-04",
+      "slug": "proofs-join-on-apply",
+      "name": "Proofs join the feature only on apply",
+      "description": "A proposal's proof is in its feature's folder exactly when apply ran on a proposal whose last run passed; only then does regress run it, and the proposal keeps its proofs either way.",
+      "intent": "P-018.I-04",
+      "feature": "F-050",
+      "model": "proof_join",
+      "subject": "proof_join",
+      "check": {
+        "kind": "clause",
+        "ensures": {
+          "op": "and",
+          "args": [
+            {
+              "op": "iff",
+              "args": [
+                {
+                  "var": "out.inFolder"
+                },
+                {
+                  "op": "and",
+                  "args": [
+                    {
+                      "var": "in.apply"
+                    },
+                    {
+                      "op": "eq",
+                      "args": [
+                        {
+                          "var": "in.run"
+                        },
+                        {
+                          "const": "passed"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "op": "iff",
+              "args": [
+                {
+                  "var": "out.regression"
+                },
+                {
+                  "var": "out.inFolder"
+                }
+              ]
+            },
+            {
+              "var": "out.inProposal"
+            }
+          ]
+        },
+        "assumptions": []
+      },
+      "because": [
+        "A proof joins its feature's folder only when its intent was approved and implemented, that is when `lastro apply` runs on a proposal whose proofs, new and regression, all pass",
+        "never run as regression tests",
+        "until then the proposal's proofs stay inside the proposal"
+      ],
+      "status": "passed",
+      "verdict": "proved",
+      "evidence": "formal"
+    },
+    {
+      "id": "P-018.PF-05",
+      "slug": "apply-writes-feature-folders",
+      "name": "Apply writes proofs and feature folders",
+      "description": "Apply writes the new proof into its feature's proofs/ folder, deletes the superseded proof's file, creates an added feature's folder and deletes a removed feature's folder.",
+      "intent": "P-018.I-05",
+      "feature": "F-050",
+      "model": "apply_folders",
+      "subject": "apply_folders",
+      "check": {
+        "kind": "clause",
+        "ensures": {
+          "op": "and",
+          "args": [
+            {
+              "op": "and",
+              "args": [
+                {
+                  "var": "out.applied"
+                },
+                {
+                  "op": "iff",
+                  "args": [
+                    {
+                      "var": "out.newFile"
+                    },
+                    {
+                      "op": "neq",
+                      "args": [
+                        {
+                          "var": "in.change"
+                        },
+                        {
+                          "const": "remove"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "op": "iff",
+              "args": [
+                {
+                  "var": "out.oldFile"
+                },
+                {
+                  "op": "and",
+                  "args": [
+                    {
+                      "op": "neq",
+                      "args": [
+                        {
+                          "var": "in.change"
+                        },
+                        {
+                          "const": "remove"
+                        }
+                      ]
+                    },
+                    {
+                      "op": "not",
+                      "args": [
+                        {
+                          "op": "and",
+                          "args": [
+                            {
+                              "op": "eq",
+                              "args": [
+                                {
+                                  "var": "in.change"
+                                },
+                                {
+                                  "const": "modify"
+                                }
+                              ]
+                            },
+                            {
+                              "var": "in.supersede"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "op": "implies",
+              "args": [
+                {
+                  "op": "eq",
+                  "args": [
+                    {
+                      "var": "in.change"
+                    },
+                    {
+                      "const": "add"
+                    }
+                  ]
+                },
+                {
+                  "var": "out.folder"
+                }
+              ]
+            },
+            {
+              "op": "implies",
+              "args": [
+                {
+                  "op": "eq",
+                  "args": [
+                    {
+                      "var": "in.change"
+                    },
+                    {
+                      "const": "remove"
+                    }
+                  ]
+                },
+                {
+                  "op": "not",
+                  "args": [
+                    {
+                      "var": "out.folder"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "assumptions": []
+      },
+      "because": [
+        "Apply writes each new proof into its feature's `proofs/` folder",
+        "deletes the files of the proofs the proposal supersedes",
+        "creates the folder of an added feature",
+        "deletes the folder of a removed one"
+      ],
+      "status": "passed",
+      "verdict": "proved",
+      "evidence": "formal"
+    },
+    {
+      "id": "P-018.PF-06",
+      "slug": "derived-proofs-in-the-feature-folder",
+      "name": "derive --features writes into the feature's folder",
+      "description": "A proof derived from a feature is written into that feature's proofs/ folder as pending, and regress runs it only once prove --features has passed it.",
+      "intent": "P-018.I-06",
+      "feature": "F-054",
+      "model": "derive_into_folder",
+      "subject": "derive_into_folder",
+      "check": {
+        "kind": "clause",
+        "ensures": {
+          "op": "and",
+          "args": [
+            {
+              "var": "out.inFolder"
+            },
+            {
+              "op": "implies",
+              "args": [
+                {
+                  "op": "not",
+                  "args": [
+                    {
+                      "var": "in.proved"
+                    }
+                  ]
+                },
+                {
+                  "op": "eq",
+                  "args": [
+                    {
+                      "var": "out.status"
+                    },
+                    {
+                      "const": "pending"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "op": "iff",
+              "args": [
+                {
+                  "var": "out.regression"
+                },
+                {
+                  "op": "eq",
+                  "args": [
+                    {
+                      "var": "out.status"
+                    },
+                    {
+                      "const": "passed"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "assumptions": []
+      },
+      "because": [
+        "writes the proofs it derives straight from a feature into that feature's `proofs/` folder",
+        "as pending",
+        "they run as regression tests only once they pass"
+      ],
+      "status": "passed",
+      "verdict": "proved",
+      "evidence": "formal"
+    },
+    {
+      "id": "P-018.PF-07",
+      "slug": "no-reader-for-the-old-layout",
+      "name": "The old layout is not read",
+      "description": "A workspace in the old layout (a flat feature file carrying its proofs, and .lastro/proof/) has no feature Lastro reads, rewritten or not.",
+      "intent": "P-018.I-07",
+      "feature": "F-046",
+      "model": "feature_folder",
+      "subject": "feature_folder",
+      "check": {
+        "kind": "clause",
+        "requires": {
+          "op": "eq",
+          "args": [
+            {
+              "var": "in.layout"
+            },
+            {
+              "const": "old-file"
+            }
+          ]
+        },
+        "ensures": {
+          "op": "eq",
+          "args": [
+            {
+              "var": "out.features"
+            },
+            {
+              "const": 0
+            }
+          ]
+        },
+        "assumptions": []
+      },
+      "because": [
+        "the old layout",
+        "Lastro keeps no reader for the old layout"
+      ],
+      "replaces": [
+        "P-004.PF-03"
+      ],
+      "status": "passed",
+      "verdict": "proved",
+      "evidence": "formal"
+    },
+    {
+      "id": "P-018.PF-08",
+      "slug": "old-feature-files-are-not-read",
+      "name": "Old feature files are not read or moved",
+      "description": "A feature file in the old layout, a flat file carrying its proofs, is not read: its proof is not loaded, and rewriting the workspace moves nothing into a proof file.",
+      "intent": "P-018.I-07",
+      "feature": "F-046",
+      "model": "proof_files",
+      "subject": "proof_files",
+      "check": {
+        "kind": "clause",
+        "requires": {
+          "var": "in.legacy"
+        },
+        "ensures": {
+          "op": "and",
+          "args": [
+            {
+              "op": "eq",
+              "args": [
+                {
+                  "var": "out.loaded"
+                },
+                {
+                  "const": 0
+                }
+              ]
+            },
+            {
+              "op": "eq",
+              "args": [
+                {
+                  "var": "out.proofFiles"
+                },
+                {
+                  "const": 0
+                }
+              ]
+            }
+          ]
+        },
+        "assumptions": []
+      },
+      "because": [
+        "the old layout",
+        "Lastro keeps no reader for the old layout",
+        "no reader"
+      ],
+      "replaces": [
+        "P-004.PF-03"
+      ],
+      "status": "passed",
+      "verdict": "proved",
+      "evidence": "formal"
+    },
+    {
+      "id": "P-018.PF-09",
+      "slug": "repository-workspace-moved",
+      "name": "This repository's workspace is in folders",
+      "description": "Every entry of this repository's .lastro/features/ is an <id>-<slug> folder with its feature.json, every proof is a <proof-id>-<slug>.json file in a proofs/ folder without a feature field, and .lastro/proof/ is gone.",
+      "intent": "P-018.I-07",
+      "feature": "F-046",
+      "model": "repo_layout",
+      "subject": "repo_layout",
+      "check": {
+        "kind": "clause",
+        "ensures": {
+          "var": "out.holds"
+        },
+        "assumptions": []
+      },
+      "because": [
+        "This repository's workspace is moved once in this change"
+      ],
+      "status": "passed",
+      "verdict": "proved",
+      "evidence": "formal"
+    },
+    {
+      "id": "P-018.PF-10",
+      "slug": "sdks-write-the-same-folders",
+      "name": "The Go and .NET CLIs write the same folders",
+      "description": "The Go and .NET CLIs read the folder layout the TS CLI writes and write back the same feature.json and proof files, byte for byte.",
+      "intent": "P-018.I-08",
+      "feature": "F-046",
+      "model": "layout_readers",
+      "subject": "layout_readers",
+      "check": {
+        "kind": "clause",
+        "requires": {
+          "op": "neq",
+          "args": [
+            {
+              "var": "in.reader"
+            },
+            {
+              "const": "review-app"
+            }
+          ]
+        },
+        "ensures": {
+          "var": "out.same"
+        },
+        "assumptions": []
+      },
+      "because": [
+        "Every SDK",
+        "the three SDKs keep producing identical files and hashes"
+      ],
+      "status": "passed",
+      "verdict": "proved",
+      "evidence": "formal"
+    },
+    {
+      "id": "P-018.PF-11",
+      "slug": "review-app-reads-the-folders",
+      "name": "The review app reads the folders",
+      "description": "The review app's API reads the features and their proofs from the folder layout exactly as the SDK does.",
+      "intent": "P-018.I-08",
+      "feature": "F-046",
+      "model": "layout_readers",
+      "subject": "layout_readers",
+      "check": {
+        "kind": "clause",
+        "requires": {
+          "op": "eq",
+          "args": [
+            {
+              "var": "in.reader"
+            },
+            {
+              "const": "review-app"
+            }
+          ]
+        },
+        "ensures": {
+          "var": "out.same"
+        },
+        "assumptions": []
+      },
+      "because": [
+        "the review app",
+        "read and write the folder layout"
+      ],
+      "status": "passed",
+      "verdict": "proved",
+      "evidence": "formal"
+    }
+  ],
   "supersedes": [
     "P-004.PF-01",
     "P-004.PF-03"
-  ]
+  ],
+  "hash": "sha256:6866b4f97bffcc5e0e0e8339682c2576538c891e4d9d79192c904a6e42ae03fa",
+  "snapshots": [
+    {
+      "intent": "P-018.I-01",
+      "feature": "F-046",
+      "kind": "examples",
+      "side": "after",
+      "path": "docs/P-018/F-046/I-01/after/examples-feature_folder.json",
+      "sha256": "c1089d2c2d86410c8cc758a69af424b6f99c070a84b1febc9dce5a312e56395d"
+    },
+    {
+      "intent": "P-018.I-01",
+      "feature": "F-046",
+      "kind": "examples",
+      "side": "after",
+      "path": "docs/P-018/F-046/I-01/after/examples-layout_readers.json",
+      "sha256": "0c1ca7bbb17d2ed45be7290b6af50c13941118060e3eb9c4743e23ab18c5592b"
+    },
+    {
+      "intent": "P-018.I-01",
+      "feature": "F-046",
+      "kind": "examples",
+      "side": "after",
+      "path": "docs/P-018/F-046/I-01/after/examples-next_feature_id.json",
+      "sha256": "2537e44ac86b757d206f30bcb7cf1b0697ac9b5551e000a6c0163dc776300238"
+    },
+    {
+      "intent": "P-018.I-01",
+      "feature": "F-046",
+      "kind": "examples",
+      "side": "after",
+      "path": "docs/P-018/F-046/I-01/after/examples-proof_files.json",
+      "sha256": "0424e8ac64f1d654980c8af3cc289be66ace69dc717680afbc0061b1dbe22afe"
+    },
+    {
+      "intent": "P-018.I-01",
+      "feature": "F-046",
+      "kind": "examples",
+      "side": "after",
+      "path": "docs/P-018/F-046/I-01/after/examples-repo_layout.json",
+      "sha256": "4d2fb84cb88bcd6d549121aa933debbf493c6b66f65b7891f17b69515ccfa333"
+    },
+    {
+      "intent": "P-018.I-01",
+      "feature": "F-046",
+      "kind": "examples",
+      "side": "after",
+      "path": "docs/P-018/F-046/I-01/after/examples-slug_check.json",
+      "sha256": "ed9e94ac7ae825637952739df1321683bff99335322d5634fafa3ee1ca53ad5c"
+    },
+    {
+      "intent": "P-018.I-01",
+      "feature": "F-046",
+      "kind": "contract",
+      "side": "after",
+      "path": "docs/P-018/F-046/I-01/after/model-feature_folder.json",
+      "sha256": "b9295c9722defd0ef1aca348bda10f11b3d31fb243c7bf289f9ef3befeabf5da"
+    },
+    {
+      "intent": "P-018.I-01",
+      "feature": "F-046",
+      "kind": "contract",
+      "side": "after",
+      "path": "docs/P-018/F-046/I-01/after/model-layout_readers.json",
+      "sha256": "7162f8b1ca94365c9c8d2cdd0eef09e1b145a6269b27cc7564dc588992f16ae7"
+    },
+    {
+      "intent": "P-018.I-01",
+      "feature": "F-046",
+      "kind": "contract",
+      "side": "after",
+      "path": "docs/P-018/F-046/I-01/after/model-next_feature_id.json",
+      "sha256": "4357eea8232bbf885859e5ee638035e4b2df3a9398988aececbda5bf42aa3d60"
+    },
+    {
+      "intent": "P-018.I-01",
+      "feature": "F-046",
+      "kind": "contract",
+      "side": "after",
+      "path": "docs/P-018/F-046/I-01/after/model-proof_files.json",
+      "sha256": "84d405bac87f027e31a625f211d12e1e1359c27b2ad7b79f9df2604d0fad81c5"
+    },
+    {
+      "intent": "P-018.I-01",
+      "feature": "F-046",
+      "kind": "contract",
+      "side": "after",
+      "path": "docs/P-018/F-046/I-01/after/model-repo_layout.json",
+      "sha256": "5fafbec32871962577755f93b69cda54c6c9e66ef6074e7383410cefedc34a5d"
+    },
+    {
+      "intent": "P-018.I-01",
+      "feature": "F-046",
+      "kind": "contract",
+      "side": "after",
+      "path": "docs/P-018/F-046/I-01/after/model-slug_check.json",
+      "sha256": "92aabcfe103e382885ca17b70a3afc75bcc47ba1b061905cfb23973d73d983e1"
+    },
+    {
+      "intent": "P-018.I-01",
+      "feature": "F-046",
+      "kind": "examples",
+      "side": "before",
+      "path": "docs/P-018/F-046/I-01/before/examples-next_feature_id.json",
+      "sha256": "c5d9018ad0223b722cab58141491a2d4fc2d291c80b4893da7420099e9903252"
+    },
+    {
+      "intent": "P-018.I-01",
+      "feature": "F-046",
+      "kind": "examples",
+      "side": "before",
+      "path": "docs/P-018/F-046/I-01/before/examples-proof_files.json",
+      "sha256": "3478a5846a82f82aa46b36aaeb650725c422f8ef6196d466f258763588434684"
+    },
+    {
+      "intent": "P-018.I-01",
+      "feature": "F-046",
+      "kind": "examples",
+      "side": "before",
+      "path": "docs/P-018/F-046/I-01/before/examples-slug_check.json",
+      "sha256": "b172ef03a050dd900a593aa72f12efe8fce56baa814a2dce86871fff5157e306"
+    },
+    {
+      "intent": "P-018.I-01",
+      "feature": "F-046",
+      "kind": "contract",
+      "side": "before",
+      "path": "docs/P-018/F-046/I-01/before/model-next_feature_id.json",
+      "sha256": "4357eea8232bbf885859e5ee638035e4b2df3a9398988aececbda5bf42aa3d60"
+    },
+    {
+      "intent": "P-018.I-01",
+      "feature": "F-046",
+      "kind": "contract",
+      "side": "before",
+      "path": "docs/P-018/F-046/I-01/before/model-proof_files.json",
+      "sha256": "84d405bac87f027e31a625f211d12e1e1359c27b2ad7b79f9df2604d0fad81c5"
+    },
+    {
+      "intent": "P-018.I-01",
+      "feature": "F-046",
+      "kind": "contract",
+      "side": "before",
+      "path": "docs/P-018/F-046/I-01/before/model-slug_check.json",
+      "sha256": "92aabcfe103e382885ca17b70a3afc75bcc47ba1b061905cfb23973d73d983e1"
+    },
+    {
+      "intent": "P-018.I-03",
+      "feature": "F-046",
+      "kind": "examples",
+      "side": "after",
+      "path": "docs/P-018/F-046/I-03/after/examples-feature_folder.json",
+      "sha256": "c1089d2c2d86410c8cc758a69af424b6f99c070a84b1febc9dce5a312e56395d"
+    },
+    {
+      "intent": "P-018.I-03",
+      "feature": "F-046",
+      "kind": "examples",
+      "side": "after",
+      "path": "docs/P-018/F-046/I-03/after/examples-layout_readers.json",
+      "sha256": "0c1ca7bbb17d2ed45be7290b6af50c13941118060e3eb9c4743e23ab18c5592b"
+    },
+    {
+      "intent": "P-018.I-03",
+      "feature": "F-046",
+      "kind": "examples",
+      "side": "after",
+      "path": "docs/P-018/F-046/I-03/after/examples-next_feature_id.json",
+      "sha256": "2537e44ac86b757d206f30bcb7cf1b0697ac9b5551e000a6c0163dc776300238"
+    },
+    {
+      "intent": "P-018.I-03",
+      "feature": "F-046",
+      "kind": "examples",
+      "side": "after",
+      "path": "docs/P-018/F-046/I-03/after/examples-proof_files.json",
+      "sha256": "0424e8ac64f1d654980c8af3cc289be66ace69dc717680afbc0061b1dbe22afe"
+    },
+    {
+      "intent": "P-018.I-03",
+      "feature": "F-046",
+      "kind": "examples",
+      "side": "after",
+      "path": "docs/P-018/F-046/I-03/after/examples-repo_layout.json",
+      "sha256": "4d2fb84cb88bcd6d549121aa933debbf493c6b66f65b7891f17b69515ccfa333"
+    },
+    {
+      "intent": "P-018.I-03",
+      "feature": "F-046",
+      "kind": "examples",
+      "side": "after",
+      "path": "docs/P-018/F-046/I-03/after/examples-slug_check.json",
+      "sha256": "ed9e94ac7ae825637952739df1321683bff99335322d5634fafa3ee1ca53ad5c"
+    },
+    {
+      "intent": "P-018.I-03",
+      "feature": "F-046",
+      "kind": "contract",
+      "side": "after",
+      "path": "docs/P-018/F-046/I-03/after/model-feature_folder.json",
+      "sha256": "b9295c9722defd0ef1aca348bda10f11b3d31fb243c7bf289f9ef3befeabf5da"
+    },
+    {
+      "intent": "P-018.I-03",
+      "feature": "F-046",
+      "kind": "contract",
+      "side": "after",
+      "path": "docs/P-018/F-046/I-03/after/model-layout_readers.json",
+      "sha256": "7162f8b1ca94365c9c8d2cdd0eef09e1b145a6269b27cc7564dc588992f16ae7"
+    },
+    {
+      "intent": "P-018.I-03",
+      "feature": "F-046",
+      "kind": "contract",
+      "side": "after",
+      "path": "docs/P-018/F-046/I-03/after/model-next_feature_id.json",
+      "sha256": "4357eea8232bbf885859e5ee638035e4b2df3a9398988aececbda5bf42aa3d60"
+    },
+    {
+      "intent": "P-018.I-03",
+      "feature": "F-046",
+      "kind": "contract",
+      "side": "after",
+      "path": "docs/P-018/F-046/I-03/after/model-proof_files.json",
+      "sha256": "84d405bac87f027e31a625f211d12e1e1359c27b2ad7b79f9df2604d0fad81c5"
+    },
+    {
+      "intent": "P-018.I-03",
+      "feature": "F-046",
+      "kind": "contract",
+      "side": "after",
+      "path": "docs/P-018/F-046/I-03/after/model-repo_layout.json",
+      "sha256": "5fafbec32871962577755f93b69cda54c6c9e66ef6074e7383410cefedc34a5d"
+    },
+    {
+      "intent": "P-018.I-03",
+      "feature": "F-046",
+      "kind": "contract",
+      "side": "after",
+      "path": "docs/P-018/F-046/I-03/after/model-slug_check.json",
+      "sha256": "92aabcfe103e382885ca17b70a3afc75bcc47ba1b061905cfb23973d73d983e1"
+    },
+    {
+      "intent": "P-018.I-03",
+      "feature": "F-046",
+      "kind": "examples",
+      "side": "before",
+      "path": "docs/P-018/F-046/I-03/before/examples-next_feature_id.json",
+      "sha256": "c5d9018ad0223b722cab58141491a2d4fc2d291c80b4893da7420099e9903252"
+    },
+    {
+      "intent": "P-018.I-03",
+      "feature": "F-046",
+      "kind": "examples",
+      "side": "before",
+      "path": "docs/P-018/F-046/I-03/before/examples-proof_files.json",
+      "sha256": "3478a5846a82f82aa46b36aaeb650725c422f8ef6196d466f258763588434684"
+    },
+    {
+      "intent": "P-018.I-03",
+      "feature": "F-046",
+      "kind": "examples",
+      "side": "before",
+      "path": "docs/P-018/F-046/I-03/before/examples-slug_check.json",
+      "sha256": "b172ef03a050dd900a593aa72f12efe8fce56baa814a2dce86871fff5157e306"
+    },
+    {
+      "intent": "P-018.I-03",
+      "feature": "F-046",
+      "kind": "contract",
+      "side": "before",
+      "path": "docs/P-018/F-046/I-03/before/model-next_feature_id.json",
+      "sha256": "4357eea8232bbf885859e5ee638035e4b2df3a9398988aececbda5bf42aa3d60"
+    },
+    {
+      "intent": "P-018.I-03",
+      "feature": "F-046",
+      "kind": "contract",
+      "side": "before",
+      "path": "docs/P-018/F-046/I-03/before/model-proof_files.json",
+      "sha256": "84d405bac87f027e31a625f211d12e1e1359c27b2ad7b79f9df2604d0fad81c5"
+    },
+    {
+      "intent": "P-018.I-03",
+      "feature": "F-046",
+      "kind": "contract",
+      "side": "before",
+      "path": "docs/P-018/F-046/I-03/before/model-slug_check.json",
+      "sha256": "92aabcfe103e382885ca17b70a3afc75bcc47ba1b061905cfb23973d73d983e1"
+    },
+    {
+      "intent": "P-018.I-07",
+      "feature": "F-046",
+      "kind": "examples",
+      "side": "after",
+      "path": "docs/P-018/F-046/I-07/after/examples-feature_folder.json",
+      "sha256": "c1089d2c2d86410c8cc758a69af424b6f99c070a84b1febc9dce5a312e56395d"
+    },
+    {
+      "intent": "P-018.I-07",
+      "feature": "F-046",
+      "kind": "examples",
+      "side": "after",
+      "path": "docs/P-018/F-046/I-07/after/examples-layout_readers.json",
+      "sha256": "0c1ca7bbb17d2ed45be7290b6af50c13941118060e3eb9c4743e23ab18c5592b"
+    },
+    {
+      "intent": "P-018.I-07",
+      "feature": "F-046",
+      "kind": "examples",
+      "side": "after",
+      "path": "docs/P-018/F-046/I-07/after/examples-next_feature_id.json",
+      "sha256": "2537e44ac86b757d206f30bcb7cf1b0697ac9b5551e000a6c0163dc776300238"
+    },
+    {
+      "intent": "P-018.I-07",
+      "feature": "F-046",
+      "kind": "examples",
+      "side": "after",
+      "path": "docs/P-018/F-046/I-07/after/examples-proof_files.json",
+      "sha256": "0424e8ac64f1d654980c8af3cc289be66ace69dc717680afbc0061b1dbe22afe"
+    },
+    {
+      "intent": "P-018.I-07",
+      "feature": "F-046",
+      "kind": "examples",
+      "side": "after",
+      "path": "docs/P-018/F-046/I-07/after/examples-repo_layout.json",
+      "sha256": "4d2fb84cb88bcd6d549121aa933debbf493c6b66f65b7891f17b69515ccfa333"
+    },
+    {
+      "intent": "P-018.I-07",
+      "feature": "F-046",
+      "kind": "examples",
+      "side": "after",
+      "path": "docs/P-018/F-046/I-07/after/examples-slug_check.json",
+      "sha256": "ed9e94ac7ae825637952739df1321683bff99335322d5634fafa3ee1ca53ad5c"
+    },
+    {
+      "intent": "P-018.I-07",
+      "feature": "F-046",
+      "kind": "contract",
+      "side": "after",
+      "path": "docs/P-018/F-046/I-07/after/model-feature_folder.json",
+      "sha256": "b9295c9722defd0ef1aca348bda10f11b3d31fb243c7bf289f9ef3befeabf5da"
+    },
+    {
+      "intent": "P-018.I-07",
+      "feature": "F-046",
+      "kind": "contract",
+      "side": "after",
+      "path": "docs/P-018/F-046/I-07/after/model-layout_readers.json",
+      "sha256": "7162f8b1ca94365c9c8d2cdd0eef09e1b145a6269b27cc7564dc588992f16ae7"
+    },
+    {
+      "intent": "P-018.I-07",
+      "feature": "F-046",
+      "kind": "contract",
+      "side": "after",
+      "path": "docs/P-018/F-046/I-07/after/model-next_feature_id.json",
+      "sha256": "4357eea8232bbf885859e5ee638035e4b2df3a9398988aececbda5bf42aa3d60"
+    },
+    {
+      "intent": "P-018.I-07",
+      "feature": "F-046",
+      "kind": "contract",
+      "side": "after",
+      "path": "docs/P-018/F-046/I-07/after/model-proof_files.json",
+      "sha256": "84d405bac87f027e31a625f211d12e1e1359c27b2ad7b79f9df2604d0fad81c5"
+    },
+    {
+      "intent": "P-018.I-07",
+      "feature": "F-046",
+      "kind": "contract",
+      "side": "after",
+      "path": "docs/P-018/F-046/I-07/after/model-repo_layout.json",
+      "sha256": "5fafbec32871962577755f93b69cda54c6c9e66ef6074e7383410cefedc34a5d"
+    },
+    {
+      "intent": "P-018.I-07",
+      "feature": "F-046",
+      "kind": "contract",
+      "side": "after",
+      "path": "docs/P-018/F-046/I-07/after/model-slug_check.json",
+      "sha256": "92aabcfe103e382885ca17b70a3afc75bcc47ba1b061905cfb23973d73d983e1"
+    },
+    {
+      "intent": "P-018.I-07",
+      "feature": "F-046",
+      "kind": "examples",
+      "side": "before",
+      "path": "docs/P-018/F-046/I-07/before/examples-next_feature_id.json",
+      "sha256": "c5d9018ad0223b722cab58141491a2d4fc2d291c80b4893da7420099e9903252"
+    },
+    {
+      "intent": "P-018.I-07",
+      "feature": "F-046",
+      "kind": "examples",
+      "side": "before",
+      "path": "docs/P-018/F-046/I-07/before/examples-proof_files.json",
+      "sha256": "3478a5846a82f82aa46b36aaeb650725c422f8ef6196d466f258763588434684"
+    },
+    {
+      "intent": "P-018.I-07",
+      "feature": "F-046",
+      "kind": "examples",
+      "side": "before",
+      "path": "docs/P-018/F-046/I-07/before/examples-slug_check.json",
+      "sha256": "b172ef03a050dd900a593aa72f12efe8fce56baa814a2dce86871fff5157e306"
+    },
+    {
+      "intent": "P-018.I-07",
+      "feature": "F-046",
+      "kind": "contract",
+      "side": "before",
+      "path": "docs/P-018/F-046/I-07/before/model-next_feature_id.json",
+      "sha256": "4357eea8232bbf885859e5ee638035e4b2df3a9398988aececbda5bf42aa3d60"
+    },
+    {
+      "intent": "P-018.I-07",
+      "feature": "F-046",
+      "kind": "contract",
+      "side": "before",
+      "path": "docs/P-018/F-046/I-07/before/model-proof_files.json",
+      "sha256": "84d405bac87f027e31a625f211d12e1e1359c27b2ad7b79f9df2604d0fad81c5"
+    },
+    {
+      "intent": "P-018.I-07",
+      "feature": "F-046",
+      "kind": "contract",
+      "side": "before",
+      "path": "docs/P-018/F-046/I-07/before/model-slug_check.json",
+      "sha256": "92aabcfe103e382885ca17b70a3afc75bcc47ba1b061905cfb23973d73d983e1"
+    },
+    {
+      "intent": "P-018.I-08",
+      "feature": "F-046",
+      "kind": "examples",
+      "side": "after",
+      "path": "docs/P-018/F-046/I-08/after/examples-feature_folder.json",
+      "sha256": "c1089d2c2d86410c8cc758a69af424b6f99c070a84b1febc9dce5a312e56395d"
+    },
+    {
+      "intent": "P-018.I-08",
+      "feature": "F-046",
+      "kind": "examples",
+      "side": "after",
+      "path": "docs/P-018/F-046/I-08/after/examples-layout_readers.json",
+      "sha256": "0c1ca7bbb17d2ed45be7290b6af50c13941118060e3eb9c4743e23ab18c5592b"
+    },
+    {
+      "intent": "P-018.I-08",
+      "feature": "F-046",
+      "kind": "examples",
+      "side": "after",
+      "path": "docs/P-018/F-046/I-08/after/examples-next_feature_id.json",
+      "sha256": "2537e44ac86b757d206f30bcb7cf1b0697ac9b5551e000a6c0163dc776300238"
+    },
+    {
+      "intent": "P-018.I-08",
+      "feature": "F-046",
+      "kind": "examples",
+      "side": "after",
+      "path": "docs/P-018/F-046/I-08/after/examples-proof_files.json",
+      "sha256": "0424e8ac64f1d654980c8af3cc289be66ace69dc717680afbc0061b1dbe22afe"
+    },
+    {
+      "intent": "P-018.I-08",
+      "feature": "F-046",
+      "kind": "examples",
+      "side": "after",
+      "path": "docs/P-018/F-046/I-08/after/examples-repo_layout.json",
+      "sha256": "4d2fb84cb88bcd6d549121aa933debbf493c6b66f65b7891f17b69515ccfa333"
+    },
+    {
+      "intent": "P-018.I-08",
+      "feature": "F-046",
+      "kind": "examples",
+      "side": "after",
+      "path": "docs/P-018/F-046/I-08/after/examples-slug_check.json",
+      "sha256": "ed9e94ac7ae825637952739df1321683bff99335322d5634fafa3ee1ca53ad5c"
+    },
+    {
+      "intent": "P-018.I-08",
+      "feature": "F-046",
+      "kind": "contract",
+      "side": "after",
+      "path": "docs/P-018/F-046/I-08/after/model-feature_folder.json",
+      "sha256": "b9295c9722defd0ef1aca348bda10f11b3d31fb243c7bf289f9ef3befeabf5da"
+    },
+    {
+      "intent": "P-018.I-08",
+      "feature": "F-046",
+      "kind": "contract",
+      "side": "after",
+      "path": "docs/P-018/F-046/I-08/after/model-layout_readers.json",
+      "sha256": "7162f8b1ca94365c9c8d2cdd0eef09e1b145a6269b27cc7564dc588992f16ae7"
+    },
+    {
+      "intent": "P-018.I-08",
+      "feature": "F-046",
+      "kind": "contract",
+      "side": "after",
+      "path": "docs/P-018/F-046/I-08/after/model-next_feature_id.json",
+      "sha256": "4357eea8232bbf885859e5ee638035e4b2df3a9398988aececbda5bf42aa3d60"
+    },
+    {
+      "intent": "P-018.I-08",
+      "feature": "F-046",
+      "kind": "contract",
+      "side": "after",
+      "path": "docs/P-018/F-046/I-08/after/model-proof_files.json",
+      "sha256": "84d405bac87f027e31a625f211d12e1e1359c27b2ad7b79f9df2604d0fad81c5"
+    },
+    {
+      "intent": "P-018.I-08",
+      "feature": "F-046",
+      "kind": "contract",
+      "side": "after",
+      "path": "docs/P-018/F-046/I-08/after/model-repo_layout.json",
+      "sha256": "5fafbec32871962577755f93b69cda54c6c9e66ef6074e7383410cefedc34a5d"
+    },
+    {
+      "intent": "P-018.I-08",
+      "feature": "F-046",
+      "kind": "contract",
+      "side": "after",
+      "path": "docs/P-018/F-046/I-08/after/model-slug_check.json",
+      "sha256": "92aabcfe103e382885ca17b70a3afc75bcc47ba1b061905cfb23973d73d983e1"
+    },
+    {
+      "intent": "P-018.I-08",
+      "feature": "F-046",
+      "kind": "examples",
+      "side": "before",
+      "path": "docs/P-018/F-046/I-08/before/examples-next_feature_id.json",
+      "sha256": "c5d9018ad0223b722cab58141491a2d4fc2d291c80b4893da7420099e9903252"
+    },
+    {
+      "intent": "P-018.I-08",
+      "feature": "F-046",
+      "kind": "examples",
+      "side": "before",
+      "path": "docs/P-018/F-046/I-08/before/examples-proof_files.json",
+      "sha256": "3478a5846a82f82aa46b36aaeb650725c422f8ef6196d466f258763588434684"
+    },
+    {
+      "intent": "P-018.I-08",
+      "feature": "F-046",
+      "kind": "examples",
+      "side": "before",
+      "path": "docs/P-018/F-046/I-08/before/examples-slug_check.json",
+      "sha256": "b172ef03a050dd900a593aa72f12efe8fce56baa814a2dce86871fff5157e306"
+    },
+    {
+      "intent": "P-018.I-08",
+      "feature": "F-046",
+      "kind": "contract",
+      "side": "before",
+      "path": "docs/P-018/F-046/I-08/before/model-next_feature_id.json",
+      "sha256": "4357eea8232bbf885859e5ee638035e4b2df3a9398988aececbda5bf42aa3d60"
+    },
+    {
+      "intent": "P-018.I-08",
+      "feature": "F-046",
+      "kind": "contract",
+      "side": "before",
+      "path": "docs/P-018/F-046/I-08/before/model-proof_files.json",
+      "sha256": "84d405bac87f027e31a625f211d12e1e1359c27b2ad7b79f9df2604d0fad81c5"
+    },
+    {
+      "intent": "P-018.I-08",
+      "feature": "F-046",
+      "kind": "contract",
+      "side": "before",
+      "path": "docs/P-018/F-046/I-08/before/model-slug_check.json",
+      "sha256": "92aabcfe103e382885ca17b70a3afc75bcc47ba1b061905cfb23973d73d983e1"
+    },
+    {
+      "intent": "P-018.I-02",
+      "feature": "F-049",
+      "kind": "examples",
+      "side": "after",
+      "path": "docs/P-018/F-049/I-02/after/examples-feature_folder.json",
+      "sha256": "c1089d2c2d86410c8cc758a69af424b6f99c070a84b1febc9dce5a312e56395d"
+    },
+    {
+      "intent": "P-018.I-02",
+      "feature": "F-049",
+      "kind": "examples",
+      "side": "after",
+      "path": "docs/P-018/F-049/I-02/after/examples-proof_files.json",
+      "sha256": "0424e8ac64f1d654980c8af3cc289be66ace69dc717680afbc0061b1dbe22afe"
+    },
+    {
+      "intent": "P-018.I-02",
+      "feature": "F-049",
+      "kind": "examples",
+      "side": "after",
+      "path": "docs/P-018/F-049/I-02/after/examples-prove_run.json",
+      "sha256": "c18f624a16bb9875372e9e849044c49f498010b95b91a87ccd19de9c5eeaa02f"
+    },
+    {
+      "intent": "P-018.I-02",
+      "feature": "F-049",
+      "kind": "contract",
+      "side": "after",
+      "path": "docs/P-018/F-049/I-02/after/model-feature_folder.json",
+      "sha256": "b9295c9722defd0ef1aca348bda10f11b3d31fb243c7bf289f9ef3befeabf5da"
+    },
+    {
+      "intent": "P-018.I-02",
+      "feature": "F-049",
+      "kind": "contract",
+      "side": "after",
+      "path": "docs/P-018/F-049/I-02/after/model-proof_files.json",
+      "sha256": "84d405bac87f027e31a625f211d12e1e1359c27b2ad7b79f9df2604d0fad81c5"
+    },
+    {
+      "intent": "P-018.I-02",
+      "feature": "F-049",
+      "kind": "contract",
+      "side": "after",
+      "path": "docs/P-018/F-049/I-02/after/model-prove_run.json",
+      "sha256": "72dcd1670c3e78e0315f267eff36e76bc20f5b2c5d48bb7c607fc737b3c42ae4"
+    },
+    {
+      "intent": "P-018.I-02",
+      "feature": "F-049",
+      "kind": "examples",
+      "side": "before",
+      "path": "docs/P-018/F-049/I-02/before/examples-proof_files.json",
+      "sha256": "3478a5846a82f82aa46b36aaeb650725c422f8ef6196d466f258763588434684"
+    },
+    {
+      "intent": "P-018.I-02",
+      "feature": "F-049",
+      "kind": "examples",
+      "side": "before",
+      "path": "docs/P-018/F-049/I-02/before/examples-prove_run.json",
+      "sha256": "af91cce5c5a5577d8cd353d4c51c9362f720f7908cc512b03364cbf6b4b21bc8"
+    },
+    {
+      "intent": "P-018.I-02",
+      "feature": "F-049",
+      "kind": "contract",
+      "side": "before",
+      "path": "docs/P-018/F-049/I-02/before/model-proof_files.json",
+      "sha256": "84d405bac87f027e31a625f211d12e1e1359c27b2ad7b79f9df2604d0fad81c5"
+    },
+    {
+      "intent": "P-018.I-02",
+      "feature": "F-049",
+      "kind": "contract",
+      "side": "before",
+      "path": "docs/P-018/F-049/I-02/before/model-prove_run.json",
+      "sha256": "72dcd1670c3e78e0315f267eff36e76bc20f5b2c5d48bb7c607fc737b3c42ae4"
+    },
+    {
+      "intent": "P-018.I-04",
+      "feature": "F-050",
+      "kind": "examples",
+      "side": "after",
+      "path": "docs/P-018/F-050/I-04/after/examples-apply_folders.json",
+      "sha256": "929defbf69e531106134552db877e728656dd2729aaec2aea02d134ec377a640"
+    },
+    {
+      "intent": "P-018.I-04",
+      "feature": "F-050",
+      "kind": "examples",
+      "side": "after",
+      "path": "docs/P-018/F-050/I-04/after/examples-apply_proof_files.json",
+      "sha256": "63cbeceed5ed098318564bad4a26cba525017a55e065459716b224fc1ca114d6"
+    },
+    {
+      "intent": "P-018.I-04",
+      "feature": "F-050",
+      "kind": "examples",
+      "side": "after",
+      "path": "docs/P-018/F-050/I-04/after/examples-apply_rules.json",
+      "sha256": "05f481a7df9fc5accdef10c99fbedc7e593b3092d801d69629d7c0ce98969f2c"
+    },
+    {
+      "intent": "P-018.I-04",
+      "feature": "F-050",
+      "kind": "examples",
+      "side": "after",
+      "path": "docs/P-018/F-050/I-04/after/examples-proof_join.json",
+      "sha256": "bf2278a8e4aa293f49aa0aaa0f3c6b19a52e2d193682cb24cdc7ce6d78f54df1"
+    },
+    {
+      "intent": "P-018.I-04",
+      "feature": "F-050",
+      "kind": "contract",
+      "side": "after",
+      "path": "docs/P-018/F-050/I-04/after/model-apply_folders.json",
+      "sha256": "b95788864957eab7cb10f84e73482ebc1d5f3666d6760bfb39a42285556ad660"
+    },
+    {
+      "intent": "P-018.I-04",
+      "feature": "F-050",
+      "kind": "contract",
+      "side": "after",
+      "path": "docs/P-018/F-050/I-04/after/model-apply_proof_files.json",
+      "sha256": "873a31b4cb4e4cd6059d0240758478d40bc4ec9acb34a0ee2a719056500f5772"
+    },
+    {
+      "intent": "P-018.I-04",
+      "feature": "F-050",
+      "kind": "contract",
+      "side": "after",
+      "path": "docs/P-018/F-050/I-04/after/model-apply_rules.json",
+      "sha256": "ccc13425d09be27c3c96b1fdc02b3f31deb68b96cb76ec7a4012a94dc97b571d"
+    },
+    {
+      "intent": "P-018.I-04",
+      "feature": "F-050",
+      "kind": "contract",
+      "side": "after",
+      "path": "docs/P-018/F-050/I-04/after/model-proof_join.json",
+      "sha256": "358393c83294b96663aa840714968e589db5f80652ec3e7e9a00056d01a4a553"
+    },
+    {
+      "intent": "P-018.I-04",
+      "feature": "F-050",
+      "kind": "examples",
+      "side": "before",
+      "path": "docs/P-018/F-050/I-04/before/examples-apply_proof_files.json",
+      "sha256": "71257a1795420882671b8e9279ac65b235fc888d37c2e0835d0614aa1224611f"
+    },
+    {
+      "intent": "P-018.I-04",
+      "feature": "F-050",
+      "kind": "examples",
+      "side": "before",
+      "path": "docs/P-018/F-050/I-04/before/examples-apply_rules.json",
+      "sha256": "07c955b31bae42205f6bd5cdf41d4c1dd867e2032860be7ce648299c76fe7da0"
+    },
+    {
+      "intent": "P-018.I-04",
+      "feature": "F-050",
+      "kind": "contract",
+      "side": "before",
+      "path": "docs/P-018/F-050/I-04/before/model-apply_proof_files.json",
+      "sha256": "873a31b4cb4e4cd6059d0240758478d40bc4ec9acb34a0ee2a719056500f5772"
+    },
+    {
+      "intent": "P-018.I-04",
+      "feature": "F-050",
+      "kind": "contract",
+      "side": "before",
+      "path": "docs/P-018/F-050/I-04/before/model-apply_rules.json",
+      "sha256": "ccc13425d09be27c3c96b1fdc02b3f31deb68b96cb76ec7a4012a94dc97b571d"
+    },
+    {
+      "intent": "P-018.I-05",
+      "feature": "F-050",
+      "kind": "examples",
+      "side": "after",
+      "path": "docs/P-018/F-050/I-05/after/examples-apply_folders.json",
+      "sha256": "929defbf69e531106134552db877e728656dd2729aaec2aea02d134ec377a640"
+    },
+    {
+      "intent": "P-018.I-05",
+      "feature": "F-050",
+      "kind": "examples",
+      "side": "after",
+      "path": "docs/P-018/F-050/I-05/after/examples-apply_proof_files.json",
+      "sha256": "63cbeceed5ed098318564bad4a26cba525017a55e065459716b224fc1ca114d6"
+    },
+    {
+      "intent": "P-018.I-05",
+      "feature": "F-050",
+      "kind": "examples",
+      "side": "after",
+      "path": "docs/P-018/F-050/I-05/after/examples-apply_rules.json",
+      "sha256": "05f481a7df9fc5accdef10c99fbedc7e593b3092d801d69629d7c0ce98969f2c"
+    },
+    {
+      "intent": "P-018.I-05",
+      "feature": "F-050",
+      "kind": "examples",
+      "side": "after",
+      "path": "docs/P-018/F-050/I-05/after/examples-proof_join.json",
+      "sha256": "bf2278a8e4aa293f49aa0aaa0f3c6b19a52e2d193682cb24cdc7ce6d78f54df1"
+    },
+    {
+      "intent": "P-018.I-05",
+      "feature": "F-050",
+      "kind": "contract",
+      "side": "after",
+      "path": "docs/P-018/F-050/I-05/after/model-apply_folders.json",
+      "sha256": "b95788864957eab7cb10f84e73482ebc1d5f3666d6760bfb39a42285556ad660"
+    },
+    {
+      "intent": "P-018.I-05",
+      "feature": "F-050",
+      "kind": "contract",
+      "side": "after",
+      "path": "docs/P-018/F-050/I-05/after/model-apply_proof_files.json",
+      "sha256": "873a31b4cb4e4cd6059d0240758478d40bc4ec9acb34a0ee2a719056500f5772"
+    },
+    {
+      "intent": "P-018.I-05",
+      "feature": "F-050",
+      "kind": "contract",
+      "side": "after",
+      "path": "docs/P-018/F-050/I-05/after/model-apply_rules.json",
+      "sha256": "ccc13425d09be27c3c96b1fdc02b3f31deb68b96cb76ec7a4012a94dc97b571d"
+    },
+    {
+      "intent": "P-018.I-05",
+      "feature": "F-050",
+      "kind": "contract",
+      "side": "after",
+      "path": "docs/P-018/F-050/I-05/after/model-proof_join.json",
+      "sha256": "358393c83294b96663aa840714968e589db5f80652ec3e7e9a00056d01a4a553"
+    },
+    {
+      "intent": "P-018.I-05",
+      "feature": "F-050",
+      "kind": "examples",
+      "side": "before",
+      "path": "docs/P-018/F-050/I-05/before/examples-apply_proof_files.json",
+      "sha256": "71257a1795420882671b8e9279ac65b235fc888d37c2e0835d0614aa1224611f"
+    },
+    {
+      "intent": "P-018.I-05",
+      "feature": "F-050",
+      "kind": "examples",
+      "side": "before",
+      "path": "docs/P-018/F-050/I-05/before/examples-apply_rules.json",
+      "sha256": "07c955b31bae42205f6bd5cdf41d4c1dd867e2032860be7ce648299c76fe7da0"
+    },
+    {
+      "intent": "P-018.I-05",
+      "feature": "F-050",
+      "kind": "contract",
+      "side": "before",
+      "path": "docs/P-018/F-050/I-05/before/model-apply_proof_files.json",
+      "sha256": "873a31b4cb4e4cd6059d0240758478d40bc4ec9acb34a0ee2a719056500f5772"
+    },
+    {
+      "intent": "P-018.I-05",
+      "feature": "F-050",
+      "kind": "contract",
+      "side": "before",
+      "path": "docs/P-018/F-050/I-05/before/model-apply_rules.json",
+      "sha256": "ccc13425d09be27c3c96b1fdc02b3f31deb68b96cb76ec7a4012a94dc97b571d"
+    },
+    {
+      "intent": "P-018.I-06",
+      "feature": "F-054",
+      "kind": "examples",
+      "side": "after",
+      "path": "docs/P-018/F-054/I-06/after/examples-because_check.json",
+      "sha256": "2bb2d9baf6e3edc322b1bfad331bb1bc0de5c794990b568698d4e85e4666e6c4"
+    },
+    {
+      "intent": "P-018.I-06",
+      "feature": "F-054",
+      "kind": "examples",
+      "side": "after",
+      "path": "docs/P-018/F-054/I-06/after/examples-derive_into_folder.json",
+      "sha256": "f2799991ead4b7f8c708050ac8a3b3acc0215a81723f44878e7b09d390705e3a"
+    },
+    {
+      "intent": "P-018.I-06",
+      "feature": "F-054",
+      "kind": "examples",
+      "side": "after",
+      "path": "docs/P-018/F-054/I-06/after/examples-feature_derive.json",
+      "sha256": "8a04a7c1694ba693fbfbceb2ee74863cb57cd1810523522c3b5304ad9bceb6ce"
+    },
+    {
+      "intent": "P-018.I-06",
+      "feature": "F-054",
+      "kind": "examples",
+      "side": "after",
+      "path": "docs/P-018/F-054/I-06/after/examples-feature_prove.json",
+      "sha256": "145bc10a09bc64e78aa3607fb978c946cca81a36a5a95155b4eb302f1f24b1f5"
+    },
+    {
+      "intent": "P-018.I-06",
+      "feature": "F-054",
+      "kind": "contract",
+      "side": "after",
+      "path": "docs/P-018/F-054/I-06/after/model-because_check.json",
+      "sha256": "0489c2ebbeb3d85384e7d93bc6b551a235c6b515e5276ae257092d4abdad782d"
+    },
+    {
+      "intent": "P-018.I-06",
+      "feature": "F-054",
+      "kind": "contract",
+      "side": "after",
+      "path": "docs/P-018/F-054/I-06/after/model-derive_into_folder.json",
+      "sha256": "823fd8b925be1881b27947e754a6371eb0f941a69dce491b7712162e4c67b8d5"
+    },
+    {
+      "intent": "P-018.I-06",
+      "feature": "F-054",
+      "kind": "contract",
+      "side": "after",
+      "path": "docs/P-018/F-054/I-06/after/model-feature_derive.json",
+      "sha256": "e83d1431676a973eb423b35ef2c0fdc4f72fc5b3d6e0879d129b2b97f2a03365"
+    },
+    {
+      "intent": "P-018.I-06",
+      "feature": "F-054",
+      "kind": "contract",
+      "side": "after",
+      "path": "docs/P-018/F-054/I-06/after/model-feature_prove.json",
+      "sha256": "b8eab64c26c71b569e6a5f5e6a46afe24a66d4afd78f123b7e52a4cc2bc9e17d"
+    },
+    {
+      "intent": "P-018.I-06",
+      "feature": "F-054",
+      "kind": "examples",
+      "side": "before",
+      "path": "docs/P-018/F-054/I-06/before/examples-because_check.json",
+      "sha256": "6eea9b3bfb41926ae128c7df2a9227e0eb9712ead3bdc29383d225be3e040d72"
+    },
+    {
+      "intent": "P-018.I-06",
+      "feature": "F-054",
+      "kind": "examples",
+      "side": "before",
+      "path": "docs/P-018/F-054/I-06/before/examples-feature_derive.json",
+      "sha256": "1108cf592b645edc88b804cb01195857bdceb16880714b7cfcc1da88b4a55d44"
+    },
+    {
+      "intent": "P-018.I-06",
+      "feature": "F-054",
+      "kind": "examples",
+      "side": "before",
+      "path": "docs/P-018/F-054/I-06/before/examples-feature_prove.json",
+      "sha256": "5d6794cc8a223b93f93ebcff050e5dd3a288780418b98c20b806913966c44736"
+    },
+    {
+      "intent": "P-018.I-06",
+      "feature": "F-054",
+      "kind": "contract",
+      "side": "before",
+      "path": "docs/P-018/F-054/I-06/before/model-because_check.json",
+      "sha256": "0489c2ebbeb3d85384e7d93bc6b551a235c6b515e5276ae257092d4abdad782d"
+    },
+    {
+      "intent": "P-018.I-06",
+      "feature": "F-054",
+      "kind": "contract",
+      "side": "before",
+      "path": "docs/P-018/F-054/I-06/before/model-feature_derive.json",
+      "sha256": "e83d1431676a973eb423b35ef2c0fdc4f72fc5b3d6e0879d129b2b97f2a03365"
+    },
+    {
+      "intent": "P-018.I-06",
+      "feature": "F-054",
+      "kind": "contract",
+      "side": "before",
+      "path": "docs/P-018/F-054/I-06/before/model-feature_prove.json",
+      "sha256": "b8eab64c26c71b569e6a5f5e6a46afe24a66d4afd78f123b7e52a4cc2bc9e17d"
+    }
+  ],
+  "comparisons": [
+    {
+      "intent": "P-018.I-01",
+      "feature": "F-046",
+      "kind": "examples",
+      "name": "examples-next_feature_id.json",
+      "changedRows": []
+    },
+    {
+      "intent": "P-018.I-01",
+      "feature": "F-046",
+      "kind": "examples",
+      "name": "examples-proof_files.json",
+      "changedRows": [
+        {
+          "input": {
+            "legacy": true,
+            "rewrite": false
+          },
+          "before": {
+            "loaded": 1,
+            "proofFiles": 0,
+            "embedded": true,
+            "fileComplete": false
+          },
+          "after": {
+            "loaded": 0,
+            "proofFiles": 0,
+            "embedded": true,
+            "fileComplete": false
+          }
+        },
+        {
+          "input": {
+            "legacy": true,
+            "rewrite": true
+          },
+          "before": {
+            "loaded": 1,
+            "proofFiles": 1,
+            "embedded": false,
+            "fileComplete": true
+          },
+          "after": {
+            "loaded": 0,
+            "proofFiles": 0,
+            "embedded": false,
+            "fileComplete": false
+          }
+        }
+      ]
+    },
+    {
+      "intent": "P-018.I-01",
+      "feature": "F-046",
+      "kind": "examples",
+      "name": "examples-slug_check.json",
+      "changedRows": []
+    },
+    {
+      "intent": "P-018.I-01",
+      "feature": "F-046",
+      "kind": "contract",
+      "name": "model-next_feature_id.json",
+      "diff": [],
+      "breaking": false
+    },
+    {
+      "intent": "P-018.I-01",
+      "feature": "F-046",
+      "kind": "contract",
+      "name": "model-proof_files.json",
+      "diff": [],
+      "breaking": false
+    },
+    {
+      "intent": "P-018.I-01",
+      "feature": "F-046",
+      "kind": "contract",
+      "name": "model-slug_check.json",
+      "diff": [],
+      "breaking": false
+    },
+    {
+      "intent": "P-018.I-03",
+      "feature": "F-046",
+      "kind": "examples",
+      "name": "examples-next_feature_id.json",
+      "changedRows": []
+    },
+    {
+      "intent": "P-018.I-03",
+      "feature": "F-046",
+      "kind": "examples",
+      "name": "examples-proof_files.json",
+      "changedRows": [
+        {
+          "input": {
+            "legacy": true,
+            "rewrite": false
+          },
+          "before": {
+            "loaded": 1,
+            "proofFiles": 0,
+            "embedded": true,
+            "fileComplete": false
+          },
+          "after": {
+            "loaded": 0,
+            "proofFiles": 0,
+            "embedded": true,
+            "fileComplete": false
+          }
+        },
+        {
+          "input": {
+            "legacy": true,
+            "rewrite": true
+          },
+          "before": {
+            "loaded": 1,
+            "proofFiles": 1,
+            "embedded": false,
+            "fileComplete": true
+          },
+          "after": {
+            "loaded": 0,
+            "proofFiles": 0,
+            "embedded": false,
+            "fileComplete": false
+          }
+        }
+      ]
+    },
+    {
+      "intent": "P-018.I-03",
+      "feature": "F-046",
+      "kind": "examples",
+      "name": "examples-slug_check.json",
+      "changedRows": []
+    },
+    {
+      "intent": "P-018.I-03",
+      "feature": "F-046",
+      "kind": "contract",
+      "name": "model-next_feature_id.json",
+      "diff": [],
+      "breaking": false
+    },
+    {
+      "intent": "P-018.I-03",
+      "feature": "F-046",
+      "kind": "contract",
+      "name": "model-proof_files.json",
+      "diff": [],
+      "breaking": false
+    },
+    {
+      "intent": "P-018.I-03",
+      "feature": "F-046",
+      "kind": "contract",
+      "name": "model-slug_check.json",
+      "diff": [],
+      "breaking": false
+    },
+    {
+      "intent": "P-018.I-07",
+      "feature": "F-046",
+      "kind": "examples",
+      "name": "examples-next_feature_id.json",
+      "changedRows": []
+    },
+    {
+      "intent": "P-018.I-07",
+      "feature": "F-046",
+      "kind": "examples",
+      "name": "examples-proof_files.json",
+      "changedRows": [
+        {
+          "input": {
+            "legacy": true,
+            "rewrite": false
+          },
+          "before": {
+            "loaded": 1,
+            "proofFiles": 0,
+            "embedded": true,
+            "fileComplete": false
+          },
+          "after": {
+            "loaded": 0,
+            "proofFiles": 0,
+            "embedded": true,
+            "fileComplete": false
+          }
+        },
+        {
+          "input": {
+            "legacy": true,
+            "rewrite": true
+          },
+          "before": {
+            "loaded": 1,
+            "proofFiles": 1,
+            "embedded": false,
+            "fileComplete": true
+          },
+          "after": {
+            "loaded": 0,
+            "proofFiles": 0,
+            "embedded": false,
+            "fileComplete": false
+          }
+        }
+      ]
+    },
+    {
+      "intent": "P-018.I-07",
+      "feature": "F-046",
+      "kind": "examples",
+      "name": "examples-slug_check.json",
+      "changedRows": []
+    },
+    {
+      "intent": "P-018.I-07",
+      "feature": "F-046",
+      "kind": "contract",
+      "name": "model-next_feature_id.json",
+      "diff": [],
+      "breaking": false
+    },
+    {
+      "intent": "P-018.I-07",
+      "feature": "F-046",
+      "kind": "contract",
+      "name": "model-proof_files.json",
+      "diff": [],
+      "breaking": false
+    },
+    {
+      "intent": "P-018.I-07",
+      "feature": "F-046",
+      "kind": "contract",
+      "name": "model-slug_check.json",
+      "diff": [],
+      "breaking": false
+    },
+    {
+      "intent": "P-018.I-08",
+      "feature": "F-046",
+      "kind": "examples",
+      "name": "examples-next_feature_id.json",
+      "changedRows": []
+    },
+    {
+      "intent": "P-018.I-08",
+      "feature": "F-046",
+      "kind": "examples",
+      "name": "examples-proof_files.json",
+      "changedRows": [
+        {
+          "input": {
+            "legacy": true,
+            "rewrite": false
+          },
+          "before": {
+            "loaded": 1,
+            "proofFiles": 0,
+            "embedded": true,
+            "fileComplete": false
+          },
+          "after": {
+            "loaded": 0,
+            "proofFiles": 0,
+            "embedded": true,
+            "fileComplete": false
+          }
+        },
+        {
+          "input": {
+            "legacy": true,
+            "rewrite": true
+          },
+          "before": {
+            "loaded": 1,
+            "proofFiles": 1,
+            "embedded": false,
+            "fileComplete": true
+          },
+          "after": {
+            "loaded": 0,
+            "proofFiles": 0,
+            "embedded": false,
+            "fileComplete": false
+          }
+        }
+      ]
+    },
+    {
+      "intent": "P-018.I-08",
+      "feature": "F-046",
+      "kind": "examples",
+      "name": "examples-slug_check.json",
+      "changedRows": []
+    },
+    {
+      "intent": "P-018.I-08",
+      "feature": "F-046",
+      "kind": "contract",
+      "name": "model-next_feature_id.json",
+      "diff": [],
+      "breaking": false
+    },
+    {
+      "intent": "P-018.I-08",
+      "feature": "F-046",
+      "kind": "contract",
+      "name": "model-proof_files.json",
+      "diff": [],
+      "breaking": false
+    },
+    {
+      "intent": "P-018.I-08",
+      "feature": "F-046",
+      "kind": "contract",
+      "name": "model-slug_check.json",
+      "diff": [],
+      "breaking": false
+    },
+    {
+      "intent": "P-018.I-02",
+      "feature": "F-049",
+      "kind": "examples",
+      "name": "examples-proof_files.json",
+      "changedRows": [
+        {
+          "input": {
+            "legacy": true,
+            "rewrite": false
+          },
+          "before": {
+            "loaded": 1,
+            "proofFiles": 0,
+            "embedded": true,
+            "fileComplete": false
+          },
+          "after": {
+            "loaded": 0,
+            "proofFiles": 0,
+            "embedded": true,
+            "fileComplete": false
+          }
+        },
+        {
+          "input": {
+            "legacy": true,
+            "rewrite": true
+          },
+          "before": {
+            "loaded": 1,
+            "proofFiles": 1,
+            "embedded": false,
+            "fileComplete": true
+          },
+          "after": {
+            "loaded": 0,
+            "proofFiles": 0,
+            "embedded": false,
+            "fileComplete": false
+          }
+        }
+      ]
+    },
+    {
+      "intent": "P-018.I-02",
+      "feature": "F-049",
+      "kind": "examples",
+      "name": "examples-prove_run.json",
+      "changedRows": []
+    },
+    {
+      "intent": "P-018.I-02",
+      "feature": "F-049",
+      "kind": "contract",
+      "name": "model-proof_files.json",
+      "diff": [],
+      "breaking": false
+    },
+    {
+      "intent": "P-018.I-02",
+      "feature": "F-049",
+      "kind": "contract",
+      "name": "model-prove_run.json",
+      "diff": [],
+      "breaking": false
+    },
+    {
+      "intent": "P-018.I-04",
+      "feature": "F-050",
+      "kind": "examples",
+      "name": "examples-apply_proof_files.json",
+      "changedRows": []
+    },
+    {
+      "intent": "P-018.I-04",
+      "feature": "F-050",
+      "kind": "examples",
+      "name": "examples-apply_rules.json",
+      "changedRows": []
+    },
+    {
+      "intent": "P-018.I-04",
+      "feature": "F-050",
+      "kind": "contract",
+      "name": "model-apply_proof_files.json",
+      "diff": [],
+      "breaking": false
+    },
+    {
+      "intent": "P-018.I-04",
+      "feature": "F-050",
+      "kind": "contract",
+      "name": "model-apply_rules.json",
+      "diff": [],
+      "breaking": false
+    },
+    {
+      "intent": "P-018.I-05",
+      "feature": "F-050",
+      "kind": "examples",
+      "name": "examples-apply_proof_files.json",
+      "changedRows": []
+    },
+    {
+      "intent": "P-018.I-05",
+      "feature": "F-050",
+      "kind": "examples",
+      "name": "examples-apply_rules.json",
+      "changedRows": []
+    },
+    {
+      "intent": "P-018.I-05",
+      "feature": "F-050",
+      "kind": "contract",
+      "name": "model-apply_proof_files.json",
+      "diff": [],
+      "breaking": false
+    },
+    {
+      "intent": "P-018.I-05",
+      "feature": "F-050",
+      "kind": "contract",
+      "name": "model-apply_rules.json",
+      "diff": [],
+      "breaking": false
+    },
+    {
+      "intent": "P-018.I-06",
+      "feature": "F-054",
+      "kind": "examples",
+      "name": "examples-because_check.json",
+      "changedRows": []
+    },
+    {
+      "intent": "P-018.I-06",
+      "feature": "F-054",
+      "kind": "examples",
+      "name": "examples-feature_derive.json",
+      "changedRows": []
+    },
+    {
+      "intent": "P-018.I-06",
+      "feature": "F-054",
+      "kind": "examples",
+      "name": "examples-feature_prove.json",
+      "changedRows": []
+    },
+    {
+      "intent": "P-018.I-06",
+      "feature": "F-054",
+      "kind": "contract",
+      "name": "model-because_check.json",
+      "diff": [],
+      "breaking": false
+    },
+    {
+      "intent": "P-018.I-06",
+      "feature": "F-054",
+      "kind": "contract",
+      "name": "model-feature_derive.json",
+      "diff": [],
+      "breaking": false
+    },
+    {
+      "intent": "P-018.I-06",
+      "feature": "F-054",
+      "kind": "contract",
+      "name": "model-feature_prove.json",
+      "diff": [],
+      "breaking": false
+    }
+  ],
+  "unexpected": [],
+  "lastRun": {
+    "ok": true,
+    "outcomes": [
+      {
+        "proof": "P-018.PF-01",
+        "feature": "F-046",
+        "intent": "P-018.I-01",
+        "role": "proposal",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-018.PF-02",
+        "feature": "F-049",
+        "intent": "P-018.I-02",
+        "role": "proposal",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-018.PF-03",
+        "feature": "F-046",
+        "intent": "P-018.I-03",
+        "role": "proposal",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-018.PF-04",
+        "feature": "F-050",
+        "intent": "P-018.I-04",
+        "role": "proposal",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-018.PF-05",
+        "feature": "F-050",
+        "intent": "P-018.I-05",
+        "role": "proposal",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-018.PF-06",
+        "feature": "F-054",
+        "intent": "P-018.I-06",
+        "role": "proposal",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-018.PF-07",
+        "feature": "F-046",
+        "intent": "P-018.I-07",
+        "role": "proposal",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-018.PF-08",
+        "feature": "F-046",
+        "intent": "P-018.I-07",
+        "role": "proposal",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-018.PF-09",
+        "feature": "F-046",
+        "intent": "P-018.I-07",
+        "role": "proposal",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-018.PF-10",
+        "feature": "F-046",
+        "intent": "P-018.I-08",
+        "role": "proposal",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-018.PF-11",
+        "feature": "F-046",
+        "intent": "P-018.I-08",
+        "role": "proposal",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-001.PF-04",
+        "feature": "F-001",
+        "intent": "P-001.I-08",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-001.PF-05",
+        "feature": "F-001",
+        "intent": "P-001.I-10",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-007.PF-01",
+        "feature": "F-001",
+        "intent": "P-007.I-01",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-007.PF-26",
+        "feature": "F-001",
+        "intent": "P-007.I-26",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-007.PF-27",
+        "feature": "F-001",
+        "intent": "P-007.I-27",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-011.PF-02",
+        "feature": "F-001",
+        "intent": "P-011.I-02",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-011.PF-03",
+        "feature": "F-001",
+        "intent": "P-011.I-02",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-011.PF-04",
+        "feature": "F-001",
+        "intent": "P-011.I-03",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-001.PF-06",
+        "feature": "F-002",
+        "intent": "P-001.I-12",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-001.PF-07",
+        "feature": "F-002",
+        "intent": "P-001.I-13",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-007.PF-02",
+        "feature": "F-002",
+        "intent": "P-007.I-02",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "F-003.PF-01",
+        "feature": "F-003",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "F-003.PF-02",
+        "feature": "F-003",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "F-003.PF-03",
+        "feature": "F-003",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "F-003.PF-04",
+        "feature": "F-003",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "F-003.PF-05",
+        "feature": "F-003",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-007.PF-03",
+        "feature": "F-003",
+        "intent": "P-007.I-03",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "F-004.PF-01",
+        "feature": "F-004",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "F-004.PF-02",
+        "feature": "F-004",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "F-004.PF-03",
+        "feature": "F-004",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "F-004.PF-04",
+        "feature": "F-004",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-001.PF-08",
+        "feature": "F-005",
+        "intent": "P-001.I-15",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-007.PF-04",
+        "feature": "F-005",
+        "intent": "P-007.I-04",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "F-006.PF-01",
+        "feature": "F-006",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "F-006.PF-02",
+        "feature": "F-006",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "F-006.PF-03",
+        "feature": "F-006",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-001.PF-11",
+        "feature": "F-007",
+        "intent": "P-001.I-21",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-001.PF-13",
+        "feature": "F-007",
+        "intent": "P-001.I-20",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-001.PF-14",
+        "feature": "F-007",
+        "intent": "P-001.I-22",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "F-008.PF-01",
+        "feature": "F-008",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "F-008.PF-02",
+        "feature": "F-008",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "F-008.PF-03",
+        "feature": "F-008",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "F-008.PF-04",
+        "feature": "F-008",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-001.PF-12",
+        "feature": "F-009",
+        "intent": "P-001.I-23",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-001.PF-16",
+        "feature": "F-009",
+        "intent": "P-001.I-24",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-007.PF-05",
+        "feature": "F-009",
+        "intent": "P-007.I-05",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-001.PF-17",
+        "feature": "F-010",
+        "intent": "P-001.I-25",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-007.PF-06",
+        "feature": "F-010",
+        "intent": "P-007.I-06",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-011.PF-01",
+        "feature": "F-010",
+        "intent": "P-011.I-01",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-011.PF-05",
+        "feature": "F-010",
+        "intent": "P-011.I-04",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-011.PF-09",
+        "feature": "F-010",
+        "intent": "P-011.I-08",
+        "role": "regression",
+        "verdict": "evidenced",
+        "passed": true
+      },
+      {
+        "proof": "F-011.PF-01",
+        "feature": "F-011",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "F-011.PF-02",
+        "feature": "F-011",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "F-011.PF-03",
+        "feature": "F-011",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "F-011.PF-04",
+        "feature": "F-011",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-010.PF-04",
+        "feature": "F-011",
+        "intent": "P-010.I-04",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "F-012.PF-01",
+        "feature": "F-012",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "F-012.PF-02",
+        "feature": "F-012",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "F-012.PF-03",
+        "feature": "F-012",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "F-012.PF-04",
+        "feature": "F-012",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-010.PF-05",
+        "feature": "F-012",
+        "intent": "P-010.I-05",
+        "role": "regression",
+        "verdict": "evidenced",
+        "passed": true
+      },
+      {
+        "proof": "P-010.PF-20",
+        "feature": "F-012",
+        "intent": "P-010.I-05",
+        "role": "regression",
+        "verdict": "evidenced",
+        "passed": true
+      },
+      {
+        "proof": "P-001.PF-18",
+        "feature": "F-013",
+        "intent": "P-001.I-28",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-007.PF-07",
+        "feature": "F-013",
+        "intent": "P-007.I-07",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-010.PF-08",
+        "feature": "F-013",
+        "intent": "P-010.I-07",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-010.PF-19",
+        "feature": "F-013",
+        "intent": "P-010.I-16",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "F-014.PF-01",
+        "feature": "F-014",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "F-014.PF-02",
+        "feature": "F-014",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "F-015.PF-01",
+        "feature": "F-015",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "F-015.PF-02",
+        "feature": "F-015",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "F-015.PF-03",
+        "feature": "F-015",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "F-015.PF-04",
+        "feature": "F-015",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-005.PF-01",
+        "feature": "F-015",
+        "intent": "P-005.I-01",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "F-016.PF-01",
+        "feature": "F-016",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "F-016.PF-02",
+        "feature": "F-016",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "F-017.PF-01",
+        "feature": "F-017",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "F-017.PF-02",
+        "feature": "F-017",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "F-018.PF-01",
+        "feature": "F-018",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "F-018.PF-02",
+        "feature": "F-018",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "F-019.PF-01",
+        "feature": "F-019",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "F-019.PF-02",
+        "feature": "F-019",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "F-020.PF-01",
+        "feature": "F-020",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "F-020.PF-02",
+        "feature": "F-020",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "F-020.PF-03",
+        "feature": "F-020",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "F-021.PF-01",
+        "feature": "F-021",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "F-021.PF-02",
+        "feature": "F-021",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "F-021.PF-03",
+        "feature": "F-021",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "F-022.PF-01",
+        "feature": "F-022",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "F-022.PF-02",
+        "feature": "F-022",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "F-023.PF-01",
+        "feature": "F-023",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "F-024.PF-01",
+        "feature": "F-024",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "F-024.PF-02",
+        "feature": "F-024",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "F-024.PF-03",
+        "feature": "F-024",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "F-024.PF-04",
+        "feature": "F-024",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "F-024.PF-05",
+        "feature": "F-024",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "F-024.PF-06",
+        "feature": "F-024",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "F-024.PF-07",
+        "feature": "F-024",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "F-025.PF-02",
+        "feature": "F-025",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "F-025.PF-03",
+        "feature": "F-025",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "F-025.PF-04",
+        "feature": "F-025",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "F-025.PF-05",
+        "feature": "F-025",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-005.PF-02",
+        "feature": "F-025",
+        "intent": "P-005.I-02",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "F-026.PF-01",
+        "feature": "F-026",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "F-026.PF-02",
+        "feature": "F-026",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "F-026.PF-03",
+        "feature": "F-026",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "F-026.PF-04",
+        "feature": "F-026",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "F-026.PF-05",
+        "feature": "F-026",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-007.PF-08",
+        "feature": "F-026",
+        "intent": "P-007.I-08",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-010.PF-14",
+        "feature": "F-026",
+        "intent": "P-010.I-11",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "F-027.PF-01",
+        "feature": "F-027",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "F-027.PF-02",
+        "feature": "F-027",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "F-027.PF-03",
+        "feature": "F-027",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "F-028.PF-01",
+        "feature": "F-028",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "F-029.PF-01",
+        "feature": "F-029",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "F-029.PF-02",
+        "feature": "F-029",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "F-030.PF-01",
+        "feature": "F-030",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "F-030.PF-02",
+        "feature": "F-030",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "F-030.PF-03",
+        "feature": "F-030",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "F-030.PF-04",
+        "feature": "F-030",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-007.PF-09",
+        "feature": "F-030",
+        "intent": "P-007.I-09",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-010.PF-17",
+        "feature": "F-030",
+        "intent": "P-010.I-14",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "F-031.PF-01",
+        "feature": "F-031",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "F-031.PF-02",
+        "feature": "F-031",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "F-031.PF-03",
+        "feature": "F-031",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "F-032.PF-01",
+        "feature": "F-032",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "F-032.PF-02",
+        "feature": "F-032",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "F-034.PF-01",
+        "feature": "F-034",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "F-034.PF-02",
+        "feature": "F-034",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-007.PF-10",
+        "feature": "F-035",
+        "intent": "P-007.I-10",
+        "role": "regression",
+        "verdict": "evidenced",
+        "passed": true
+      },
+      {
+        "proof": "P-007.PF-25",
+        "feature": "F-035",
+        "intent": "P-007.I-25",
+        "role": "regression",
+        "verdict": "evidenced",
+        "passed": true
+      },
+      {
+        "proof": "P-010.PF-06",
+        "feature": "F-035",
+        "intent": "P-010.I-06",
+        "role": "regression",
+        "verdict": "evidenced",
+        "passed": true
+      },
+      {
+        "proof": "P-010.PF-07",
+        "feature": "F-035",
+        "intent": "P-010.I-06",
+        "role": "regression",
+        "verdict": "evidenced",
+        "passed": true
+      },
+      {
+        "proof": "P-004.PF-05",
+        "feature": "F-036",
+        "intent": "P-004.I-05",
+        "role": "regression",
+        "verdict": "evidenced",
+        "passed": true
+      },
+      {
+        "proof": "P-007.PF-11",
+        "feature": "F-036",
+        "intent": "P-007.I-11",
+        "role": "regression",
+        "verdict": "evidenced",
+        "passed": true
+      },
+      {
+        "proof": "F-037.PF-01",
+        "feature": "F-037",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-007.PF-12",
+        "feature": "F-038",
+        "intent": "P-007.I-12",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-001.PF-26",
+        "feature": "F-039",
+        "intent": "P-001.I-40",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-007.PF-13",
+        "feature": "F-039",
+        "intent": "P-007.I-13",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "F-040.PF-01",
+        "feature": "F-040",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "F-040.PF-02",
+        "feature": "F-040",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-010.PF-15",
+        "feature": "F-040",
+        "intent": "P-010.I-12",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-011.PF-06",
+        "feature": "F-040",
+        "intent": "P-011.I-05",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-011.PF-07",
+        "feature": "F-040",
+        "intent": "P-011.I-06",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-012.PF-07",
+        "feature": "F-040",
+        "intent": "P-012.I-06",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-012.PF-08",
+        "feature": "F-040",
+        "intent": "P-012.I-06",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-012.PF-09",
+        "feature": "F-040",
+        "intent": "P-012.I-07",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-012.PF-10",
+        "feature": "F-040",
+        "intent": "P-012.I-08",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-012.PF-11",
+        "feature": "F-040",
+        "intent": "P-012.I-09",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-012.PF-12",
+        "feature": "F-040",
+        "intent": "P-012.I-10",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-012.PF-13",
+        "feature": "F-040",
+        "intent": "P-012.I-11",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-012.PF-14",
+        "feature": "F-040",
+        "intent": "P-012.I-12",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-012.PF-15",
+        "feature": "F-040",
+        "intent": "P-012.I-13",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-019.PF-01",
+        "feature": "F-040",
+        "intent": "P-019.I-01",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-019.PF-02",
+        "feature": "F-040",
+        "intent": "P-019.I-01",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "F-041.PF-01",
+        "feature": "F-041",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "F-041.PF-02",
+        "feature": "F-041",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "F-041.PF-03",
+        "feature": "F-041",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "F-041.PF-04",
+        "feature": "F-041",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "F-041.PF-05",
+        "feature": "F-041",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "F-041.PF-06",
+        "feature": "F-041",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "F-041.PF-07",
+        "feature": "F-041",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-007.PF-14",
+        "feature": "F-041",
+        "intent": "P-007.I-14",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "F-042.PF-01",
+        "feature": "F-042",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "F-042.PF-02",
+        "feature": "F-042",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-007.PF-15",
+        "feature": "F-042",
+        "intent": "P-007.I-15",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "F-043.PF-01",
+        "feature": "F-043",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-005.PF-03",
+        "feature": "F-043",
+        "intent": "P-005.I-03",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-005.PF-04",
+        "feature": "F-043",
+        "intent": "P-005.I-04",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-007.PF-16",
+        "feature": "F-043",
+        "intent": "P-007.I-16",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "F-044.PF-01",
+        "feature": "F-044",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "F-044.PF-02",
+        "feature": "F-044",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "F-044.PF-03",
+        "feature": "F-044",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "F-044.PF-04",
+        "feature": "F-044",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-007.PF-17",
+        "feature": "F-045",
+        "intent": "P-007.I-17",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-010.PF-16",
+        "feature": "F-045",
+        "intent": "P-010.I-13",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-001.PF-01",
+        "feature": "F-046",
+        "intent": "P-001.I-03",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-001.PF-02",
+        "feature": "F-046",
+        "intent": "P-001.I-03",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-001.PF-03",
+        "feature": "F-046",
+        "intent": "P-001.I-04",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-004.PF-02",
+        "feature": "F-046",
+        "intent": "P-004.I-02",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-007.PF-18",
+        "feature": "F-046",
+        "intent": "P-007.I-18",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-007.PF-23",
+        "feature": "F-046",
+        "intent": "P-007.I-23",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-001.PF-09",
+        "feature": "F-047",
+        "intent": "P-001.I-17",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-001.PF-10",
+        "feature": "F-047",
+        "intent": "P-001.I-18",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-001.PF-15",
+        "feature": "F-048",
+        "intent": "P-001.I-19",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-007.PF-19",
+        "feature": "F-048",
+        "intent": "P-007.I-19",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-011.PF-08",
+        "feature": "F-048",
+        "intent": "P-011.I-07",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-001.PF-19",
+        "feature": "F-049",
+        "intent": "P-001.I-30",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-001.PF-20",
+        "feature": "F-049",
+        "intent": "P-001.I-31",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-001.PF-21",
+        "feature": "F-049",
+        "intent": "P-001.I-32",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-001.PF-22",
+        "feature": "F-049",
+        "intent": "P-001.I-33",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-007.PF-20",
+        "feature": "F-049",
+        "intent": "P-007.I-20",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-001.PF-23",
+        "feature": "F-050",
+        "intent": "P-001.I-34",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-001.PF-24",
+        "feature": "F-050",
+        "intent": "P-001.I-35",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-001.PF-25",
+        "feature": "F-050",
+        "intent": "P-001.I-36",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-004.PF-04",
+        "feature": "F-050",
+        "intent": "P-004.I-04",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-007.PF-21",
+        "feature": "F-050",
+        "intent": "P-007.I-21",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-004.PF-06",
+        "feature": "F-054",
+        "intent": "P-004.I-06",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-004.PF-07",
+        "feature": "F-054",
+        "intent": "P-004.I-07",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-004.PF-08",
+        "feature": "F-054",
+        "intent": "P-004.I-08",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-004.PF-09",
+        "feature": "F-054",
+        "intent": "P-004.I-09",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-004.PF-10",
+        "feature": "F-054",
+        "intent": "P-004.I-10",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-004.PF-11",
+        "feature": "F-054",
+        "intent": "P-004.I-11",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-007.PF-22",
+        "feature": "F-054",
+        "intent": "P-007.I-22",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-007.PF-24",
+        "feature": "F-054",
+        "intent": "P-007.I-24",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-010.PF-09",
+        "feature": "F-054",
+        "intent": "P-010.I-08",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-012.PF-01",
+        "feature": "F-076",
+        "intent": "P-012.I-01",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-012.PF-02",
+        "feature": "F-076",
+        "intent": "P-012.I-02",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-012.PF-03",
+        "feature": "F-076",
+        "intent": "P-012.I-02",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-012.PF-04",
+        "feature": "F-076",
+        "intent": "P-012.I-03",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-012.PF-05",
+        "feature": "F-076",
+        "intent": "P-012.I-04",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-012.PF-06",
+        "feature": "F-076",
+        "intent": "P-012.I-05",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-010.PF-01",
+        "feature": "F-077",
+        "intent": "P-010.I-01",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-010.PF-02",
+        "feature": "F-077",
+        "intent": "P-010.I-02",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-010.PF-03",
+        "feature": "F-077",
+        "intent": "P-010.I-03",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-010.PF-10",
+        "feature": "F-077",
+        "intent": "P-010.I-09",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-010.PF-11",
+        "feature": "F-077",
+        "intent": "P-010.I-09",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-010.PF-12",
+        "feature": "F-077",
+        "intent": "P-010.I-09",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-010.PF-18",
+        "feature": "F-077",
+        "intent": "P-010.I-15",
+        "role": "regression",
+        "verdict": "evidenced",
+        "passed": true
+      },
+      {
+        "proof": "P-010.PF-13",
+        "feature": "F-078",
+        "intent": "P-010.I-10",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-016.PF-01",
+        "feature": "F-083",
+        "intent": "P-016.I-01",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-016.PF-02",
+        "feature": "F-083",
+        "intent": "P-016.I-02",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-016.PF-03",
+        "feature": "F-083",
+        "intent": "P-016.I-02",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-016.PF-04",
+        "feature": "F-083",
+        "intent": "P-016.I-02",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-016.PF-05",
+        "feature": "F-083",
+        "intent": "P-016.I-02",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-016.PF-06",
+        "feature": "F-083",
+        "intent": "P-016.I-03",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-016.PF-07",
+        "feature": "F-083",
+        "intent": "P-016.I-04",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-016.PF-08",
+        "feature": "F-083",
+        "intent": "P-016.I-05",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-016.PF-09",
+        "feature": "F-083",
+        "intent": "P-016.I-05",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-016.PF-10",
+        "feature": "F-083",
+        "intent": "P-016.I-06",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-016.PF-11",
+        "feature": "F-083",
+        "intent": "P-016.I-05",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-016.PF-12",
+        "feature": "F-083",
+        "intent": "P-016.I-02",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-016.PF-13",
+        "feature": "F-083",
+        "intent": "P-016.I-06",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-016.PF-14",
+        "feature": "F-083",
+        "intent": "P-016.I-07",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-016.PF-15",
+        "feature": "F-083",
+        "intent": "P-016.I-07",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-016.PF-16",
+        "feature": "F-083",
+        "intent": "P-016.I-08",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-016.PF-17",
+        "feature": "F-083",
+        "intent": "P-016.I-04",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-016.PF-18",
+        "feature": "F-083",
+        "intent": "P-016.I-09",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-004.PF-03",
+        "feature": "F-046",
+        "intent": "P-004.I-03",
+        "role": "superseded",
+        "verdict": "violated",
+        "passed": false,
+        "counterexample": {
+          "input": {
+            "legacy": true,
+            "rewrite": false
+          },
+          "output": {
+            "loaded": 0,
+            "proofFiles": 0,
+            "embedded": true,
+            "fileComplete": false
+          }
+        }
+      },
+      {
+        "proof": "P-004.PF-01",
+        "feature": "F-049",
+        "intent": "P-004.I-01",
+        "role": "superseded",
+        "verdict": "proved",
+        "passed": true
+      }
+    ],
+    "regressions": [],
+    "replacedStillPass": [
+      "P-004.PF-01"
+    ],
+    "unproved": [
+      "F-033"
+    ],
+    "enginesAgree": true
+  }
 }

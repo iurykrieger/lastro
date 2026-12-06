@@ -1,4 +1,4 @@
-// Proofs in .lastro/proof/, and proofs derived straight from the established features (P-004).
+// Proofs in each feature's folder (P-018), and proofs derived straight from the established features (P-004).
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -66,22 +66,30 @@ test("proving feature proofs: passing ones become regression tests; failing ones
   assert.deepEqual(r.regressions, ["F-001.PF-01"]);
 });
 
-test("workspace: one file per proof; an old feature file keeps its proofs until it is written", () => {
+test("workspace: a folder per feature with its proofs inside; a flat feature file of the old layout is not read", () => {
   const dir = join(mkdtempSync(join(tmpdir(), "lastro-proofdir-")), ".lastro");
   mkdirSync(join(dir, "features"), { recursive: true });
-  writeFileSync(join(dir, "features", "F-001-fee.json"), JSON.stringify(uc("F-001", "fee", [passed("P-001.PF-01", "F-001")])));
+  // The old layout has no reader.
+  writeFileSync(join(dir, "features", "F-009-old.json"), JSON.stringify(uc("F-009", "old", [passed("P-009.PF-01", "F-009")])));
   const ws = openWorkspace(dir);
-  assert.deepEqual(ws.features()[0]!.proofs.map((x) => x.id), ["P-001.PF-01"]);
-  assert.equal(existsSync(join(dir, "proof")), false);
-  ws.writeFeature(ws.features()[0]!);
-  assert.deepEqual(Object.keys(JSON.parse(readFileSync(join(dir, "features", "F-001-fee.json"), "utf8"))), ["id", "slug", "name", "description", "history"]);
-  assert.deepEqual(readdirSync(join(dir, "proof")), ["P-001.PF-01-it-holds.json"]);
-  assert.deepEqual(ws.features()[0]!.proofs.map((x) => x.id), ["P-001.PF-01"]);
-  // Dropping a proof deletes its file; removing the feature deletes the rest.
+  assert.deepEqual(ws.features(), []);
+  ws.writeFeature(uc("F-001", "fee", [passed("P-001.PF-01", "F-001")]));
+  const folder = join(dir, "features", "F-001-fee");
+  assert.deepEqual(readdirSync(folder).sort(), ["feature.json", "proofs"]);
+  assert.deepEqual(Object.keys(JSON.parse(readFileSync(join(folder, "feature.json"), "utf8"))), ["id", "slug", "name", "description", "history"]);
+  assert.deepEqual(readdirSync(join(folder, "proofs")), ["P-001.PF-01-it-holds.json"]);
+  // The folder names the proof's feature: the file does not.
+  assert.equal("feature" in JSON.parse(readFileSync(join(folder, "proofs", "P-001.PF-01-it-holds.json"), "utf8")), false);
+  assert.deepEqual(ws.features().map((u) => [u.id, u.proofs.map((x) => [x.id, x.feature])]), [["F-001", [["P-001.PF-01", "F-001"]]]]);
+  // Features are flat: a feature folder nested in another is not a feature.
+  mkdirSync(join(folder, "F-002-nested"), { recursive: true });
+  writeFileSync(join(folder, "F-002-nested", "feature.json"), JSON.stringify({ id: "F-002", slug: "nested", name: "nested", description: "", history: [] }));
+  assert.deepEqual(ws.features().map((u) => u.id), ["F-001"]);
+  // Dropping a proof deletes its file; removing the feature deletes its whole folder.
   ws.writeFeature({ ...ws.features()[0]!, proofs: [passed("P-002.PF-01", "F-001")] });
-  assert.deepEqual(readdirSync(join(dir, "proof")), ["P-002.PF-01-it-holds.json"]);
+  assert.deepEqual(readdirSync(join(folder, "proofs")), ["P-002.PF-01-it-holds.json"]);
   ws.removeFeature({ id: "F-001", slug: "fee" });
-  assert.deepEqual(readdirSync(join(dir, "proof")), []);
+  assert.equal(existsSync(folder), false);
 });
 
 test("cli: derive --features → prove --features → regress, the LLM step by handoff", async () => {
@@ -93,7 +101,10 @@ test("cli: derive --features → prove --features → regress, the LLM step by h
   writeFileSync(join(root, "buggy.mjs"), "export default ({ subtotal, member }) => ({ fee: member || subtotal > 100 ? 0 : 15 });\n");
   assert.equal((await cli(["init", "--model", join(root, "model.json"), "--subject", "./buggy.mjs", ...ws])).code, 0);
   mkdirSync(join(dir, "features"), { recursive: true });
-  for (const u of [uc("F-001", "charge-shipping"), uc("F-002", "print-labels")]) writeFileSync(join(dir, "features", `${u.id}-${u.slug}.json`), JSON.stringify({ ...u, proofs: undefined }));
+  for (const u of [uc("F-001", "charge-shipping"), uc("F-002", "print-labels")]) {
+    mkdirSync(join(dir, "features", `${u.id}-${u.slug}`), { recursive: true });
+    writeFileSync(join(dir, "features", `${u.id}-${u.slug}`, "feature.json"), JSON.stringify({ ...u, proofs: undefined }));
+  }
 
   let r = await cli(["derive", "--features", ...ws]);
   assert.equal(r.code, 3, JSON.stringify(r.body));
@@ -103,7 +114,9 @@ test("cli: derive --features → prove --features → regress, the LLM step by h
   r = await cli(["derive", "--features", ...ws]);
   assert.equal(r.code, 0, JSON.stringify(r.body));
   assert.deepEqual(r.body.unprovable, [{ feature: "F-002", reason: "printing is external code" }]);
-  assert.deepEqual(readdirSync(join(dir, "proof")), ["F-001.PF-01-free-shipping.json"]);
+  // Derived straight from a feature: into its folder, pending.
+  assert.deepEqual(readdirSync(join(dir, "features", "F-001-charge-shipping", "proofs")), ["F-001.PF-01-free-shipping.json"]);
+  assert.equal(JSON.parse(readFileSync(join(dir, "features", "F-001-charge-shipping", "proofs", "F-001.PF-01-free-shipping.json"), "utf8")).status, "pending");
   assert.deepEqual((await cli(["status", ...ws])).body.pendingProofs, ["F-001.PF-01"]);
 
   // The code under proof is buggy: the proof fails and goes to the user, with the note.

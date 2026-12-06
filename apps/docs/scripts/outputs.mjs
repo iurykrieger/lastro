@@ -49,8 +49,8 @@ const RECEIPT = short(readFileSync(join(dir, ".lastro", "proposals", "P-001-ship
 OUT.applied = run("apply", "P-001").text;
 OUT.status = run("status").text;
 OUT.regress = run("regress", "./shipping.mjs").text;
-const FEATURE = readFileSync(join(dir, ".lastro", "features", "F-001-charge-shipping.json"), "utf8").trim();
-const PROOF = readFileSync(join(dir, ".lastro", "proof", "P-001.PF-01-free-from-100.json"), "utf8").trim();
+const FEATURE = readFileSync(join(dir, ".lastro", "features", "F-001-charge-shipping", "feature.json"), "utf8").trim();
+const PROOF = readFileSync(join(dir, ".lastro", "features", "F-001-charge-shipping", "proofs", "P-001.PF-01-free-from-100.json"), "utf8").trim();
 const DERIVE_REQUEST_KEYS = Object.keys(JSON.parse(readFileSync(r.body.request, "utf8")));
 
 // The plugin's board on the same example, at three moments.

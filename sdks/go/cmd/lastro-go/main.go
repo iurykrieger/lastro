@@ -60,8 +60,8 @@ const usage = `lastro-go <command> [options]
   map [<P>]                                     the feature map (surfaces and dependencies); with a proposal, the
                                                 features it changes and the ones affected
   derive <P>                                    derive the pending proofs of the approved intents
-  derive --features [F-003,F-016]             derive proofs straight from the established features (default:
-                                                every feature with no passed proof) into .lastro/proof/
+  derive --features [F-003,F-016]               derive proofs straight from the established features (default:
+                                                every feature with no passed proof) into each feature's proofs/
   prove [<P>] --cmd "<command>" | --table rows.json [--prover path/to/lastro-prove] [--stream]
                                                 run its proofs and every feature's proofs (regression);
                                                 writes the receipt next to the proposal
@@ -71,9 +71,9 @@ const usage = `lastro-go <command> [options]
   derive --quotes                               link every established proof with no quotes to the words it checks
                                                 (only the quotes change; checks and verdicts stay)
   show <proof-id> [--json]                      print one proof in the readable notation (from a proposal or
-                                                from .lastro/proof/); --json adds each line's quote
+                                                from a feature's proofs/); --json adds each line's quote
   feedback <P>                                  the last run's failures, as a brief for whoever writes the code
-  apply <P>                                     write the proofs to .lastro/proof/ and sync .lastro/features/
+  apply <P>                                     sync .lastro/features/ and write the proofs into each feature's proofs/
   regress --cmd "<command>" | --table rows.json run every feature's passed proofs alone
 
   ui [<P>] [--port N]                           the review UI, served by the TypeScript CLI (Node.js): prints the
@@ -351,90 +351,103 @@ type proofFile struct {
 	proof lastro.ProofEntry
 }
 
-// proofFiles is every proof file in .lastro/proof/, in file-name order.
+// featureDirPattern is a feature folder's name, <id>-<slug>.
+var featureDirPattern = regexp.MustCompile(`^F-\d+-[a-z0-9]+(-[a-z0-9]+)*$`)
+
+// featureDir is a feature's folder, .lastro/features/<id>-<slug>/.
+func (w workspace) featureDir(id, slug string) string { return w.file("features", id+"-"+slug) }
+
+// featureDirs lists the feature folders in name order. Features are flat: only <id>-<slug>/feature.json directly
+// under features/ counts.
+func (w workspace) featureDirs() []string {
+	entries, err := os.ReadDir(w.file("features"))
+	if err != nil {
+		return nil
+	}
+	out := []string{}
+	for _, e := range entries {
+		if e.IsDir() && featureDirPattern.MatchString(e.Name()) && exists(w.file("features", e.Name(), "feature.json")) {
+			out = append(out, e.Name())
+		}
+	}
+	sort.Strings(out)
+	return out
+}
+
+// proofFiles is every proof file of every feature, in folder and file-name order. A proof belongs to the feature
+// whose folder holds it.
 func (w workspace) proofFiles() ([]proofFile, error) {
 	out := []proofFile{}
-	for _, f := range listJSON(w.file("proof")) {
-		var pr lastro.ProofEntry
-		if err := readJSON(w.file("proof", f), &pr); err != nil {
-			return nil, fmt.Errorf("%s: %w", f, err)
+	for _, d := range w.featureDirs() {
+		var u lastro.Feature
+		if err := readJSON(w.file("features", d, "feature.json"), &u); err != nil {
+			return nil, fmt.Errorf("%s: %w", d, err)
 		}
-		out = append(out, proofFile{w.file("proof", f), pr})
+		for _, f := range listJSON(w.file("features", d, "proofs")) {
+			var pr lastro.ProofEntry
+			if err := readJSON(w.file("features", d, "proofs", f), &pr); err != nil {
+				return nil, fmt.Errorf("%s: %w", f, err)
+			}
+			pr.Feature = u.ID
+			out = append(out, proofFile{w.file("features", d, "proofs", f), pr})
+		}
 	}
 	return out, nil
 }
 
-// features reads every feature with its proofs from .lastro/proof/. A feature file that still carries a
-// `proofs` list (written before proofs had their own files) is read as before; a proof file with the same id wins.
+// features reads every feature from its folder, with the proofs in its proofs/.
 func (w workspace) features() ([]lastro.Feature, error) {
 	files, err := w.proofFiles()
 	if err != nil {
 		return nil, err
 	}
 	out := []lastro.Feature{}
-	for _, f := range listJSON(w.file("features")) {
+	for _, d := range w.featureDirs() {
 		var u lastro.Feature
-		if err := readJSON(w.file("features", f), &u); err != nil {
-			return nil, fmt.Errorf("%s: %w", f, err)
+		if err := readJSON(w.file("features", d, "feature.json"), &u); err != nil {
+			return nil, fmt.Errorf("%s: %w", d, err)
 		}
-		own := []lastro.ProofEntry{}
-		ids := map[string]bool{}
+		u.Proofs = []lastro.ProofEntry{}
 		for _, x := range files {
 			if x.proof.Feature == u.ID {
-				own = append(own, x.proof)
-				ids[x.proof.ID] = true
+				u.Proofs = append(u.Proofs, x.proof)
 			}
 		}
-		proofs := []lastro.ProofEntry{}
-		for _, x := range u.Proofs {
-			if !ids[x.ID] {
-				proofs = append(proofs, x)
-			}
-		}
-		u.Proofs = append(proofs, own...)
 		out = append(out, u)
 	}
 	return out, nil
 }
 
-// writeFeature writes a feature without its proofs, each proof to its own file, and deletes the files of the
-// proofs it no longer has.
+// writeFeature writes a feature's folder: feature.json without its proofs, each proof to proofs/, and deletes the
+// proof files it no longer has.
 func (w workspace) writeFeature(u lastro.Feature) error {
 	history := u.History
 	if history == nil {
 		history = []string{}
 	}
-	if err := writeJSON(w.file("features", lastro.FileNameOf(u.ID, u.Slug)), obj{{"id", u.ID}, {"slug", u.Slug}, {"name", u.Name}, {"description", u.Description}, {"history", history}}); err != nil {
+	dir := w.featureDir(u.ID, u.Slug)
+	if err := writeJSON(filepath.Join(dir, "feature.json"), featureFile(u, history)); err != nil {
 		return err
 	}
 	keep := map[string]bool{}
 	for _, pr := range u.Proofs {
-		path := w.file("proof", lastro.FileNameOf(pr.ID, pr.Slug))
+		path := filepath.Join(dir, "proofs", lastro.FileNameOf(pr.ID, pr.Slug))
 		keep[path] = true
-		if err := writeJSON(path, pr); err != nil {
+		if err := writeJSON(path, lastro.ProofFile(pr)); err != nil {
 			return err
 		}
 	}
-	files, err := w.proofFiles()
-	if err != nil {
-		return err
-	}
-	for _, x := range files {
-		if x.proof.Feature == u.ID && !keep[x.path] {
-			_ = os.Remove(x.path)
+	for _, f := range listJSON(filepath.Join(dir, "proofs")) {
+		if path := filepath.Join(dir, "proofs", f); !keep[path] {
+			_ = os.Remove(path)
 		}
 	}
 	return nil
 }
 
+// removeFeature deletes a feature's whole folder, its proofs with it.
 func (w workspace) removeFeature(u lastro.Feature) {
-	_ = os.Remove(w.file("features", lastro.FileNameOf(u.ID, u.Slug)))
-	files, _ := w.proofFiles()
-	for _, x := range files {
-		if x.proof.Feature == u.ID {
-			_ = os.Remove(x.path)
-		}
-	}
+	_ = os.RemoveAll(w.featureDir(u.ID, u.Slug))
 }
 
 func (w workspace) proposals() ([]lastro.Proposal, error) {
@@ -1533,7 +1546,7 @@ func dispatch(ctx context.Context, a args, emit emitter) (int, obj, error) {
 			}
 		}
 		if found == nil {
-			return 0, nil, fail(1, kv{"status", "not-found"}, kv{"error", fmt.Sprintf("no proof %s in .lastro/proposals or .lastro/proof", id)})
+			return 0, nil, fail(1, kv{"status", "not-found"}, kv{"error", fmt.Sprintf("no proof %s in .lastro/proposals or .lastro/features", id)})
 		}
 		var m *lastro.Model
 		if x, ok := foundModels[found.Model]; ok {
@@ -1697,4 +1710,22 @@ func quoteAll(xs []string) []string {
 		}
 	}
 	return out
+}
+
+// exists reports whether a file or folder is there.
+func exists(path string) bool {
+	_, err := os.Stat(path)
+	return err == nil
+}
+
+// featureFile is a feature's feature.json: every field but its proofs, which live in proofs/.
+func featureFile(u lastro.Feature, history []string) obj {
+	o := obj{{"id", u.ID}, {"slug", u.Slug}, {"name", u.Name}, {"description", u.Description}, {"history", history}}
+	if len(u.Surfaces) > 0 {
+		o = append(o, kv{"surfaces", u.Surfaces})
+	}
+	if len(u.DependsOn) > 0 {
+		o = append(o, kv{"dependsOn", u.DependsOn})
+	}
+	return o
 }

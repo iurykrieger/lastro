@@ -1,0 +1,27 @@
+{
+  "id": "P-016.PF-01",
+  "slug": "proposal-search-finds-every-text",
+  "name": "The search finds a word in any of a proposal's texts",
+  "description": "Whatever field holds the word (id, name, description, prose, an intent's name or description) and whatever its case, the proposal is listed and a proposal without the word is not.",
+  "intent": "P-016.I-01",
+  "model": "find_proposal_search",
+  "subject": "find_proposal_search",
+  "check": {
+    "kind": "clause",
+    "ensures": {
+      "op": "and",
+      "args": [
+        {
+          "var": "out.matched"
+        },
+        {
+          "var": "out.othersHidden"
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

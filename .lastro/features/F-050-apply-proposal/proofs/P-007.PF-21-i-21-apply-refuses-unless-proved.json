@@ -1,0 +1,49 @@
+{
+  "id": "P-007.PF-21",
+  "slug": "i-21-apply-refuses-unless-proved",
+  "name": "Apply refuses unless proved (as features)",
+  "description": "After the rename to features, this still holds: apply goes through exactly when the proposal is approved, its baseline still matches and its last run passed.",
+  "intent": "P-007.I-21",
+  "model": "apply_rules",
+  "subject": "apply_rules",
+  "check": {
+    "kind": "clause",
+    "ensures": {
+      "op": "iff",
+      "args": [
+        {
+          "var": "out.applied"
+        },
+        {
+          "op": "and",
+          "args": [
+            {
+              "var": "in.approved"
+            },
+            {
+              "var": "in.sameBaseline"
+            },
+            {
+              "op": "eq",
+              "args": [
+                {
+                  "var": "in.run"
+                },
+                {
+                  "const": "passed"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "the behavior itself does not change"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

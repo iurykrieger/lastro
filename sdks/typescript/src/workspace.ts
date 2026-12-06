@@ -2,8 +2,8 @@
  * The `.lastro/` workspace on disk (Node only): config, features and proposals.
  *
  *   .lastro/config.json                       models, subjects and the review policy
- *   .lastro/features/<id>-<slug>.json         one file per feature (id, slug, name, description, history)
- *   .lastro/proof/<proof-id>-<slug>.json      one file per proof of a feature, found by its `feature`
+ *   .lastro/features/<id>-<slug>/feature.json                 one folder per feature: id, slug, name, description, history
+ *   .lastro/features/<id>-<slug>/proofs/<proof-id>-<slug>.json one file per regression proof of that feature
  *   .lastro/proposals/<id>-<slug>.md          a proposal's prose
  *   .lastro/proposals/<id>-<slug>.json        a proposal
  *   .lastro/proposals/<id>-<slug>.receipt.md  its last receipt
@@ -11,7 +11,7 @@
  *   .lastro/llm/                              LLM handoff requests and answers
  */
 import { execFileSync } from "node:child_process";
-import { appendFileSync, existsSync, mkdirSync, readdirSync, readFileSync, unlinkSync, writeFileSync } from "node:fs";
+import { appendFileSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, unlinkSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileNameOf, nextId, readPolicy, type ProofEntry, type Proposal, type ProposalPolicy, type ProposalRun, type Feature } from "./proposal.js";
 import type { Model } from "./types.js";
@@ -39,6 +39,35 @@ export interface WorkspaceConfig {
 export const LEGACY_FILES = ["intents.json", "spec.json", "proof.json"];
 
 export class WorkspaceError extends Error {}
+
+/** A feature folder's name: `<id>-<slug>`. */
+const FEATURE_DIR = /^F-\d+-[a-z0-9]+(-[a-z0-9]+)*$/;
+
+/** A feature's feature.json: every field but its proofs, which live in proofs/, in the same order in every SDK. */
+export function featureFile(u: Feature): Omit<Feature, "proofs"> {
+  return {
+    id: u.id,
+    slug: u.slug,
+    name: u.name,
+    description: u.description,
+    history: u.history ?? [],
+    ...(u.surfaces?.length ? { surfaces: u.surfaces } : {}),
+    ...(u.dependsOn?.length ? { dependsOn: u.dependsOn } : {}),
+  };
+}
+
+/** A proof as its feature folder stores it: the folder names the feature, so the file does not. */
+export function proofFile(pr: ProofEntry): Omit<ProofEntry, "feature"> {
+  const o: Record<string, unknown> = { id: pr.id, slug: pr.slug, name: pr.name, description: pr.description };
+  if (pr.intent) o.intent = pr.intent;
+  Object.assign(o, { model: pr.model, subject: pr.subject, check: pr.check });
+  if (pr.because?.length) o.because = pr.because;
+  if (pr.replaces?.length) o.replaces = pr.replaces;
+  o.status = pr.status;
+  if (pr.verdict) o.verdict = pr.verdict;
+  if (pr.evidence) o.evidence = pr.evidence;
+  return o as Omit<ProofEntry, "feature">;
+}
 
 /** One line of `<id>-<slug>.runs.jsonl`: a prove run, when it happened and on which commit. */
 export interface RunRecord extends ProposalRun {
@@ -93,42 +122,54 @@ export function openWorkspace(dir: string) {
       writeJson(file("config.json"), c);
     },
 
-    /** Every proof file in .lastro/proof/, with the file it came from. */
-    proofFiles(): { file: string; proof: ProofEntry }[] {
-      return listJson("proof").map((f) => ({ file: file("proof", f), proof: readJson<ProofEntry>(file("proof", f)) }));
+    /** The folder of a feature: `.lastro/features/<id>-<slug>/`. */
+    featureDir: (u: { id: string; slug: string }) => file("features", `${u.id}-${u.slug}`),
+
+    /** The feature folders, in name order. Features are flat: only `<id>-<slug>/feature.json` directly under features/ counts. */
+    featureDirs(): string[] {
+      if (!existsSync(file("features"))) return [];
+      return readdirSync(file("features"))
+        .filter((d) => FEATURE_DIR.test(d) && statSync(file("features", d)).isDirectory() && existsSync(file("features", d, "feature.json")))
+        .sort();
     },
 
-    /**
-     * The features, each with its proofs from .lastro/proof/. A feature file that still carries a `proofs` list
-     * (written before proofs had their own files) is read as before; a proof file with the same id wins.
-     */
-    features(): Feature[] {
-      const files = ws.proofFiles().map((x) => x.proof);
-      return listJson("features").map((f) => {
-        const { proofs: embedded, ...u } = readJson<Feature & { proofs?: ProofEntry[] }>(file("features", f));
-        const own = files.filter((x) => x.feature === u.id);
-        const ids = new Set(own.map((x) => x.id));
-        return { ...u, proofs: [...(embedded ?? []).filter((x) => !ids.has(x.id)), ...own] } as Feature;
+    /** Every proof file of every feature, with the file it came from. A proof belongs to the feature whose folder holds it. */
+    proofFiles(): { file: string; proof: ProofEntry }[] {
+      return ws.featureDirs().flatMap((d) => {
+        const u = readJson<{ id: string }>(file("features", d, "feature.json"));
+        const dir = file("features", d, "proofs");
+        const names = existsSync(dir) ? readdirSync(dir).filter((f) => f.endsWith(".json")).sort() : [];
+        return names.map((f) => ({ file: join(dir, f), proof: { ...readJson<Omit<ProofEntry, "feature">>(join(dir, f)), feature: u.id } as ProofEntry }));
       });
     },
 
-    /** Write a feature without its proofs, each proof to its own file, and delete the files of proofs it no longer has. */
-    writeFeature(u: Feature) {
-      const { proofs, ...rest } = u;
-      writeJson(file("features", fileNameOf(u)), rest);
-      const keep = new Set<string>();
-      for (const pr of proofs) {
-        const path = file("proof", fileNameOf(pr));
-        keep.add(path);
-        writeJson(path, pr);
-      }
-      for (const x of ws.proofFiles()) if (x.proof.feature === u.id && !keep.has(x.file)) unlinkSync(x.file);
+    /** The features, each with the proofs in its folder's proofs/. */
+    features(): Feature[] {
+      const files = ws.proofFiles();
+      return ws.featureDirs().map((d) => {
+        const u = readJson<Omit<Feature, "proofs">>(file("features", d, "feature.json"));
+        return { ...u, proofs: files.filter((x) => x.proof.feature === u.id).map((x) => x.proof) } as Feature;
+      });
     },
 
+    /** Write a feature's folder: feature.json without its proofs, each proof to proofs/, and delete the proof files it no longer has. */
+    writeFeature(u: Feature) {
+      const { proofs } = u;
+      const dir = ws.featureDir(u);
+      writeJson(join(dir, "feature.json"), featureFile(u));
+      const keep = new Set<string>();
+      for (const pr of proofs) {
+        const path = join(dir, "proofs", fileNameOf(pr));
+        keep.add(path);
+        writeJson(path, proofFile(pr));
+      }
+      const proofsDir = join(dir, "proofs");
+      if (existsSync(proofsDir)) for (const f of readdirSync(proofsDir)) if (f.endsWith(".json") && !keep.has(join(proofsDir, f))) unlinkSync(join(proofsDir, f));
+    },
+
+    /** Delete a feature's whole folder, its proofs with it. */
     removeFeature(u: { id: string; slug: string }) {
-      const p = file("features", fileNameOf(u));
-      if (existsSync(p)) unlinkSync(p);
-      for (const x of ws.proofFiles()) if (x.proof.feature === u.id) unlinkSync(x.file);
+      rmSync(ws.featureDir(u), { recursive: true, force: true });
     },
 
     proposals(): Proposal[] {

@@ -249,11 +249,12 @@ test("cli: bootstrap an existing repository into proven features", async () => {
   r = await cli(["apply", "P-001", ...ws]);
   assert.equal(r.code, 0, JSON.stringify(r.body));
   assert.deepEqual(r.body.config, { models: ["shipping"], subjects: ["shipping"] });
-  const uc = JSON.parse(readFileSync(join(dir, ".lastro", "features", "F-001-charge-shipping.json"), "utf8")) as Feature;
+  const folder = join(dir, ".lastro", "features", "F-001-charge-shipping");
+  const uc = JSON.parse(readFileSync(join(folder, "feature.json"), "utf8")) as Feature;
   assert.equal("proofs" in uc, false);
-  const proofFiles = readdirSync(join(dir, ".lastro", "proof")).sort();
+  const proofFiles = readdirSync(join(folder, "proofs")).sort();
   assert.deepEqual(proofFiles.map((f) => f.match(/^P-\d+\.PF-\d+/)![0]), ["P-001.PF-01", "P-001.PF-02"]);
-  assert.deepEqual(proofFiles.map((f) => (JSON.parse(readFileSync(join(dir, ".lastro", "proof", f), "utf8")) as { feature: string; status: string })).map((x) => [x.feature, x.status]), [["F-001", "passed"], ["F-001", "passed"]]);
+  assert.deepEqual(proofFiles.map((f) => (JSON.parse(readFileSync(join(folder, "proofs", f), "utf8")) as { status: string }).status), ["passed", "passed"]);
   assert.deepEqual(uc.history, ["P-001"]);
   const cfg = JSON.parse(readFileSync(join(dir, ".lastro", "config.json"), "utf8")) as { models: Record<string, unknown>; subjects: Record<string, unknown> };
   assert.deepEqual(cfg.subjects, { shipping: { module: "src/shipping.mjs" } });

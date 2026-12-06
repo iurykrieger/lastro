@@ -351,3 +351,25 @@ func sortedProofFiles(names []string) []string {
 	sort.Strings(out)
 	return out
 }
+
+// proofFileEntry is a proof as its feature's folder stores it: the folder names the feature, so the file does not.
+type proofFileEntry struct {
+	ID          string     `json:"id"`
+	Slug        string     `json:"slug"`
+	Name        string     `json:"name"`
+	Description string     `json:"description"`
+	Intent      string     `json:"intent,omitempty"`
+	Model       string     `json:"model"`
+	Subject     string     `json:"subject"`
+	Check       ProofCheck `json:"check"`
+	Because     []string   `json:"because,omitempty"`
+	Replaces    []string   `json:"replaces,omitempty"`
+	Status      string     `json:"status"`
+	Verdict     string     `json:"verdict,omitempty"`
+	Evidence    string     `json:"evidence,omitempty"`
+}
+
+// ProofFile is the content of a proof's file in its feature's proofs/ folder: every field but the feature.
+func ProofFile(pr ProofEntry) any {
+	return proofFileEntry{pr.ID, pr.Slug, pr.Name, pr.Description, pr.Intent, pr.Model, pr.Subject, pr.Check, pr.Because, pr.Replaces, pr.Status, pr.Verdict, pr.Evidence}
+}

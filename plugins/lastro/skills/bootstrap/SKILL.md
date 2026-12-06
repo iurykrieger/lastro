@@ -65,8 +65,8 @@ The code is the reference here. **Never change the code to make a bootstrap proo
 
 ## 5. Apply
 
-When `<cli> prove <P>` passes, run `<cli> apply <P>`: the features are written to `.lastro/features/`, their proofs
-to `.lastro/proof/` as regression tests, and the proposal's models and subjects join `.lastro/config.json`. Commit
+When `<cli> prove <P>` passes, run `<cli> apply <P>`: each feature is written to its folder in `.lastro/features/`,
+its proofs into the folder's `proofs/` as regression tests, and the proposal's models and subjects join `.lastro/config.json`. Commit
 `.lastro/`. Bootstrap the next area, or switch to the `propose` skill for the first change.
 
 Features that are already written but have no proofs (`<cli> status` lists them under `unproved`) need no proposal:

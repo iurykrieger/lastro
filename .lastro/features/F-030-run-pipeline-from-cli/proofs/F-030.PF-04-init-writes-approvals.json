@@ -1,0 +1,21 @@
+{
+  "id": "F-030.PF-04",
+  "slug": "init-writes-approvals",
+  "name": "init --approvals writes review.approvals",
+  "description": "init --approvals writes review.approvals to config.json.",
+  "model": "cli_exits",
+  "subject": "cli_exits",
+  "check": {
+    "kind": "clause",
+    "ensures": {
+      "var": "out.approvalsWritten"
+    },
+    "assumptions": []
+  },
+  "because": [
+    "init --approvals writes review.approvals"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

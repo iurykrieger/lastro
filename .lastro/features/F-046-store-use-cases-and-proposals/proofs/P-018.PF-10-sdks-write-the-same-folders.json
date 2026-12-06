@@ -1,0 +1,34 @@
+{
+  "id": "P-018.PF-10",
+  "slug": "sdks-write-the-same-folders",
+  "name": "The Go and .NET CLIs write the same folders",
+  "description": "The Go and .NET CLIs read the folder layout the TS CLI writes and write back the same feature.json and proof files, byte for byte.",
+  "intent": "P-018.I-08",
+  "model": "layout_readers",
+  "subject": "layout_readers",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "neq",
+      "args": [
+        {
+          "var": "in.reader"
+        },
+        {
+          "const": "review-app"
+        }
+      ]
+    },
+    "ensures": {
+      "var": "out.same"
+    },
+    "assumptions": []
+  },
+  "because": [
+    "Every SDK",
+    "the three SDKs keep producing identical files and hashes"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

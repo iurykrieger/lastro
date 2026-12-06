@@ -1,0 +1,59 @@
+{
+  "id": "P-012.PF-09",
+  "slug": "opens-system-browser",
+  "name": "The hook opens the system's browser",
+  "description": "The hook opens the page in the system's default browser exactly when the UI started for something new and the agent has no browser of its own.",
+  "intent": "P-012.I-07",
+  "model": "review_ui_open",
+  "subject": "review_ui_open",
+  "check": {
+    "kind": "clause",
+    "ensures": {
+      "op": "iff",
+      "args": [
+        {
+          "var": "out.systemOpened"
+        },
+        {
+          "op": "and",
+          "args": [
+            {
+              "op": "and",
+              "args": [
+                {
+                  "var": "in.fresh"
+                },
+                {
+                  "op": "not",
+                  "args": [
+                    {
+                      "var": "in.off"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "var": "in.starts"
+            },
+            {
+              "op": "eq",
+              "args": [
+                {
+                  "var": "in.browser"
+                },
+                {
+                  "const": "system"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

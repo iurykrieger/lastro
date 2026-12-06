@@ -36,8 +36,8 @@ public static class Cli
           map [<P>]                                     the feature map (surfaces and dependencies); with a proposal, the
                                                         features it changes and the ones affected
           derive <P>                                    derive the pending proofs of the approved intents
-          derive --features [F-003,F-016]             derive proofs straight from the established features (default:
-                                                        every feature with no passed proof) into .lastro/proof/
+          derive --features [F-003,F-016]               derive proofs straight from the established features (default:
+                                                        every feature with no passed proof) into each feature's proofs/
           prove [<P>] [<assembly.dll> --export <Namespace.Type.Method>] [--stream]
                                                         run its proofs and every feature's proofs (regression);
                                                         writes the receipt next to the proposal
@@ -47,9 +47,9 @@ public static class Cli
           derive --quotes                               link every established proof with no quotes to the words it checks
                                                         (only the quotes change; checks and verdicts stay)
           show <proof-id> [--json]                      print one proof in the readable notation (from a proposal or
-                                                        from .lastro/proof/); --json adds each line's quote
+                                                        from a feature's proofs/); --json adds each line's quote
           feedback <P>                                  the last run's failures, as a brief for whoever writes the code
-          apply <P>                                     write the proofs to .lastro/proof/ and sync .lastro/features/
+          apply <P>                                     sync .lastro/features/ and write the proofs into each feature's proofs/
           regress [<assembly.dll> --export <Namespace.Type.Method>]
                                                         run every feature's passed proofs alone
           ui [<P>] [--port N]                           the review UI, served by the TypeScript CLI (Node.js): prints the
@@ -129,7 +129,7 @@ public static class Cli
     // Workspace (same files as the TS CLI's lastro/workspace)
     // -----------------------------------------------------------------------
 
-    private sealed class Config
+    internal sealed class Config
     {
         /// <summary>Models in config order.</summary>
         public Dictionary<string, Model> Models { get; } = new(StringComparer.Ordinal);
@@ -146,7 +146,7 @@ public static class Cli
         public ProposalPolicy Review { get; set; } = new();
     }
 
-    private sealed class Workspace(string dir)
+    internal sealed class Workspace(string dir)
     {
         public string Dir { get; } = dir;
 
@@ -204,46 +204,84 @@ public static class Cli
         private static IEnumerable<string> JsonFiles(string dir) =>
             Directory.Exists(dir) ? Directory.GetFiles(dir, "*.json").Select(Path.GetFileName).OrderBy(f => f, StringComparer.Ordinal)!.Cast<string>() : [];
 
-        /// <summary>Every proof file in .lastro/proof/, with the file it came from.</summary>
-        public List<(string File, ProofEntry Proof)> ProofFiles() =>
-            JsonFiles(File("proof")).Select(f => (File("proof", f), ReadJson<ProofEntry>(File("proof", f)))).ToList();
+        private static readonly Regex FeatureDirPattern = new("^F-\\d+-[a-z0-9]+(-[a-z0-9]+)*$");
 
-        /// <summary>
-        /// The features, each with its proofs from .lastro/proof/. A feature file that still carries a <c>proofs</c>
-        /// list (written before proofs had their own files) is read as before; a proof file with the same id wins.
-        /// </summary>
+        /// <summary>A feature's folder: .lastro/features/&lt;id&gt;-&lt;slug&gt;/.</summary>
+        public string FeatureDir(string id, string slug) => File("features", $"{id}-{slug}");
+
+        /// <summary>The feature folders, in name order. Features are flat: only &lt;id&gt;-&lt;slug&gt;/feature.json directly under features/ counts.</summary>
+        public List<string> FeatureDirs() =>
+            Directory.Exists(File("features"))
+                ? Directory.GetDirectories(File("features")).Select(d => Path.GetFileName(d)!)
+                    .Where(d => FeatureDirPattern.IsMatch(d) && System.IO.File.Exists(File("features", d, "feature.json")))
+                    .OrderBy(d => d, StringComparer.Ordinal).ToList()
+                : [];
+
+        /// <summary>Every proof file of every feature, with the file it came from. A proof belongs to the feature whose folder holds it.</summary>
+        public List<(string File, ProofEntry Proof)> ProofFiles() =>
+            FeatureDirs().SelectMany(d =>
+            {
+                var id = ReadJson<Feature>(File("features", d, "feature.json")).Id;
+                return JsonFiles(File("features", d, "proofs")).Select(f =>
+                {
+                    var pr = ReadJson<ProofEntry>(File("features", d, "proofs", f));
+                    pr.Feature = id;
+                    return (File("features", d, "proofs", f), pr);
+                });
+            }).ToList();
+
+        /// <summary>The features, each with the proofs in its folder's proofs/.</summary>
         public List<Feature> Features()
         {
             var files = ProofFiles().Select(x => x.Proof).ToList();
-            return JsonFiles(File("features")).Select(f =>
+            return FeatureDirs().Select(d =>
             {
-                var u = ReadJson<Feature>(File("features", f));
-                var own = files.Where(x => x.Feature == u.Id).ToList();
-                var ids = own.Select(x => x.Id).ToHashSet(StringComparer.Ordinal);
-                u.Proofs = [.. u.Proofs.Where(x => !ids.Contains(x.Id)), .. own];
+                var u = ReadJson<Feature>(File("features", d, "feature.json"));
+                u.Proofs = [.. files.Where(x => x.Feature == u.Id)];
                 return u;
             }).ToList();
         }
 
-        /// <summary>Writes a feature without its proofs, each proof to its own file, and deletes the files of proofs it no longer has.</summary>
+        /// <summary>A feature's feature.json: every field but its proofs, in the same order in every SDK.</summary>
+        public static JsonObject FeatureFile(Feature u)
+        {
+            var o = Obj(("id", u.Id), ("slug", u.Slug), ("name", u.Name), ("description", u.Description), ("history", LastroJson.ToNode(u.History ?? [])));
+            if (u.Surfaces is { Count: > 0 }) o["surfaces"] = LastroJson.ToNode(u.Surfaces);
+            if (u.DependsOn is { Count: > 0 }) o["dependsOn"] = LastroJson.ToNode(u.DependsOn);
+            return o;
+        }
+
+        /// <summary>A proof as its feature's folder stores it: the folder names the feature, so the file does not.</summary>
+        public static JsonObject ProofFile(ProofEntry pr)
+        {
+            var o = (JsonObject)LastroJson.ToNode(pr)!;
+            o.Remove("feature");
+            if (o["because"] is JsonArray { Count: 0 }) o.Remove("because");
+            if (o["replaces"] is JsonArray { Count: 0 }) o.Remove("replaces");
+            return o;
+        }
+
+        /// <summary>Writes a feature's folder: feature.json without its proofs, each proof to proofs/, and deletes the proof files it no longer has.</summary>
         public void WriteFeature(Feature u)
         {
-            WriteJson(File("features", Proposals.FileNameOf(u.Id, u.Slug)), Obj(("id", u.Id), ("slug", u.Slug), ("name", u.Name), ("description", u.Description),
-                ("history", LastroJson.ToNode(u.History))));
+            var dir = FeatureDir(u.Id, u.Slug);
+            WriteJson(Path.Combine(dir, "feature.json"), FeatureFile(u));
             var keep = new HashSet<string>(StringComparer.Ordinal);
             foreach (var pr in u.Proofs)
             {
-                var path = File("proof", Proposals.FileNameOf(pr.Id, pr.Slug));
+                var path = Path.Combine(dir, "proofs", Proposals.FileNameOf(pr.Id, pr.Slug));
                 keep.Add(path);
-                WriteJson(path, pr);
+                WriteJson(path, ProofFile(pr));
             }
-            foreach (var x in ProofFiles().Where(x => x.Proof.Feature == u.Id && !keep.Contains(x.File))) System.IO.File.Delete(x.File);
+            foreach (var f in JsonFiles(Path.Combine(dir, "proofs")).Select(f => Path.Combine(dir, "proofs", f)).Where(f => !keep.Contains(f)).ToList())
+                System.IO.File.Delete(f);
         }
 
+        /// <summary>Deletes a feature's whole folder, its proofs with it.</summary>
         public void RemoveFeature(Feature u)
         {
-            System.IO.File.Delete(File("features", Proposals.FileNameOf(u.Id, u.Slug)));
-            foreach (var x in ProofFiles().Where(x => x.Proof.Feature == u.Id)) System.IO.File.Delete(x.File);
+            var dir = FeatureDir(u.Id, u.Slug);
+            if (Directory.Exists(dir)) Directory.Delete(dir, recursive: true);
         }
 
         public List<Proposal> All() => JsonFiles(File("proposals")).Select(f => ReadJson<Proposal>(File("proposals", f))).ToList();
@@ -732,7 +770,7 @@ public static class Cli
                     ProofEntry? found = null;
                     foreach (var p in ws.All()) found = p.Proofs.FirstOrDefault(x => x.Id == id) ?? found;
                     found = ws.Features().SelectMany(u => u.Proofs).FirstOrDefault(x => x.Id == id) ?? found;
-                    if (found is null) throw new ExitException(1, Obj(("status", "not-found"), ("error", $"no proof {id} in .lastro/proposals or .lastro/proof")));
+                    if (found is null) throw new ExitException(1, Obj(("status", "not-found"), ("error", $"no proof {id} in .lastro/proposals or .lastro/features")));
                     var r = Notation.Render(found, models.TryGetValue(found.Model, out var m) ? m : null);
                     var body = Obj(("status", "show"), ("proof", id), ("text", r.Text));
                     if (args.Flags.ContainsKey("json")) body["lines"] = new JsonArray([.. r.Lines.Select(l => (JsonNode)Obj(("line", l.Line), ("quote", l.Quote)))]);

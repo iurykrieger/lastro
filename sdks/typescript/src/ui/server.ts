@@ -389,10 +389,11 @@ export function createReviewHandler(dir: string, opts: ReviewHandlerOptions = {}
    * reporting its files while they are replaced or deleted). New folders are picked up as they appear.
    */
   function startWatching() {
-    for (const d of [dir, join(dir, "features"), join(dir, "proof"), join(dir, "proposals")]) {
+    const featureDirs = existsSync(join(dir, "features")) ? readdirSync(join(dir, "features")).map((x) => join(dir, "features", x)) : [];
+    for (const d of [dir, join(dir, "features"), ...featureDirs.flatMap((f) => [f, join(f, "proofs")]), join(dir, "proposals")]) {
       if (watchers.has(d) || !existsSync(d)) continue;
       const w = watch(d, () => {
-        if (d === dir) startWatching();
+        if (d === dir || d === join(dir, "features") || !d.endsWith("proofs")) startWatching();
         notify();
       });
       w.on("error", () => {

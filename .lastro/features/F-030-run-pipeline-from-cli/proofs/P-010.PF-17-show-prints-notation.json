@@ -1,0 +1,115 @@
+{
+  "id": "P-010.PF-17",
+  "slug": "show-prints-notation",
+  "name": "lastro show prints the notation",
+  "description": "For a proof in .lastro/proof/ or in a proposal, show exits 0 with the notation, and adds the line-to-quote map exactly with --json; an unknown id exits 1.",
+  "intent": "P-010.I-14",
+  "model": "show_command",
+  "subject": "show_command",
+  "check": {
+    "kind": "clause",
+    "ensures": {
+      "op": "and",
+      "args": [
+        {
+          "op": "iff",
+          "args": [
+            {
+              "op": "eq",
+              "args": [
+                {
+                  "var": "out.code"
+                },
+                {
+                  "const": 0
+                }
+              ]
+            },
+            {
+              "op": "neq",
+              "args": [
+                {
+                  "var": "in.where"
+                },
+                {
+                  "const": "missing"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "op": "implies",
+          "args": [
+            {
+              "op": "eq",
+              "args": [
+                {
+                  "var": "in.where"
+                },
+                {
+                  "const": "missing"
+                }
+              ]
+            },
+            {
+              "op": "eq",
+              "args": [
+                {
+                  "var": "out.code"
+                },
+                {
+                  "const": 1
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "op": "implies",
+          "args": [
+            {
+              "op": "neq",
+              "args": [
+                {
+                  "var": "in.where"
+                },
+                {
+                  "const": "missing"
+                }
+              ]
+            },
+            {
+              "op": "and",
+              "args": [
+                {
+                  "var": "out.printsNotation"
+                },
+                {
+                  "op": "iff",
+                  "args": [
+                    {
+                      "var": "out.hasLines"
+                    },
+                    {
+                      "var": "in.json"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "lastro show <proof-id> prints one proof's notation",
+    "lastro show <proof-id> prints one proof's notation",
+    "from the open proposal or from .lastro/proof/, and --json returns the text with the map from each line to its quote"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

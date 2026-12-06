@@ -106,8 +106,8 @@ test("the quickstart runs as the docs show it", { skip: !existsSync(cli) && "bui
   r = lastro(dir, "apply", "P-001");
   assert.equal(r.code, 0);
   same(r.shown, "applied");
-  assert.equal(readFileSync(join(dir, ".lastro", "features", "F-001-charge-shipping.json"), "utf8").trim(), FEATURE);
-  assert.equal(readFileSync(join(dir, ".lastro", "proof", "P-001.PF-01-free-from-100.json"), "utf8").trim(), PROOF);
+  assert.equal(readFileSync(join(dir, ".lastro", "features", "F-001-charge-shipping", "feature.json"), "utf8").trim(), FEATURE);
+  assert.equal(readFileSync(join(dir, ".lastro", "features", "F-001-charge-shipping", "proofs", "P-001.PF-01-free-from-100.json"), "utf8").trim(), PROOF);
 
   r = lastro(dir, "status");
   same(r.shown, "status");

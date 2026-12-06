@@ -506,9 +506,9 @@ test("cli: propose → review → derive → prove → apply → regress, LLM st
   r = await cli(["apply", "P-001", ...ws]);
   assert.equal(r.code, 0, JSON.stringify(r.body));
   assert.deepEqual(r.body.written, ["F-001"]);
-  const uc = JSON.parse(readFileSync(join(dir, ".lastro", "features", "F-001-charge-shipping.json"), "utf8")) as Feature;
+  const uc = JSON.parse(readFileSync(join(dir, ".lastro", "features", "F-001-charge-shipping", "feature.json"), "utf8")) as Feature;
   assert.equal("proofs" in uc, false);
-  const proofFiles = readdirSync(join(dir, ".lastro", "proof")).sort();
+  const proofFiles = readdirSync(join(dir, ".lastro", "features", "F-001-charge-shipping", "proofs")).sort();
   assert.deepEqual(proofFiles.map((f) => f.match(/^P-\d+\.PF-\d+/)![0]), ["P-001.PF-01", "P-001.PF-02", "P-001.PF-03", "P-001.PF-04"]);
   assert.match(readFileSync(join(dir, ".lastro", "proposals", "P-001-shipping-fee.receipt.md"), "utf8"), /Status: \*\*applied\*\*/);
 

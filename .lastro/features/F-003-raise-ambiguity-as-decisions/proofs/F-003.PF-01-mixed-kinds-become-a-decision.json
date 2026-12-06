@@ -1,0 +1,76 @@
+{
+  "id": "F-003.PF-01",
+  "slug": "mixed-kinds-become-a-decision",
+  "name": "Mixed change kinds become a decision",
+  "description": "Intents on one feature whose change kinds do not fit together (a remove mixed with a modify) come back as a decision instead of a refusal.",
+  "model": "change_kinds",
+  "subject": "change_kinds",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "and",
+      "args": [
+        {
+          "op": "neq",
+          "args": [
+            {
+              "var": "in.second"
+            },
+            {
+              "const": "none"
+            }
+          ]
+        },
+        {
+          "op": "neq",
+          "args": [
+            {
+              "var": "in.second"
+            },
+            {
+              "var": "in.first"
+            }
+          ]
+        },
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "in.options"
+            },
+            {
+              "const": 0
+            }
+          ]
+        }
+      ]
+    },
+    "ensures": {
+      "op": "and",
+      "args": [
+        {
+          "op": "not",
+          "args": [
+            {
+              "var": "out.refused"
+            }
+          ]
+        },
+        {
+          "var": "out.mixDecision"
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "two intents that contradict each other on one feature",
+    "Intents on one feature whose change kinds do not fit together",
+    "return a decision instead",
+    "not to guess when the prose is ambiguous",
+    "also come back as decisions"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

@@ -1,0 +1,52 @@
+{
+  "id": "F-044.PF-04",
+  "slug": "other-tools-untouched",
+  "name": "Other tools are left alone",
+  "description": "Other tools neither save a proposal nor add the reminder.",
+  "model": "plan_to_proposal",
+  "subject": "plan_to_proposal",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "in.tool"
+        },
+        {
+          "const": "Read"
+        }
+      ]
+    },
+    "ensures": {
+      "op": "and",
+      "args": [
+        {
+          "op": "not",
+          "args": [
+            {
+              "var": "out.saved"
+            }
+          ]
+        },
+        {
+          "op": "not",
+          "args": [
+            {
+              "var": "out.reminder"
+            }
+          ]
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "Plans made any other way",
+    "Plans made any other way are caught by the gate on the first source edit",
+    "Plans made any other way are caught by the gate on the first source edit"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

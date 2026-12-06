@@ -51,8 +51,8 @@ export function CliOverview() {
                                                 after the proof run: signoff <I> [<screenshot>..] | request-changes <I> <note>
                                                 accept <U> | reference <screenshot>
   derive <P>                                    derive the pending proofs of the approved intents
-  derive --features [F-003,F-016]             derive proofs straight from the established features (default:
-                                                every feature with no passed proof) into .lastro/proof/
+  derive --features [F-003,F-016]               derive proofs straight from the established features (default:
+                                                every feature with no passed proof) into each feature's proofs/
   prove <P> [<module.js>] [--export name] [--stream]
                                                 run its proofs and every feature's proofs (regression);
                                                 writes the receipt next to the proposal
@@ -63,8 +63,8 @@ export function CliOverview() {
   derive --quotes                               link every established proof with no quotes to the words it checks
                                                 (only the quotes change; checks and verdicts stay)
   show <proof-id> [--json]                      print one proof in the readable notation (from a proposal or
-                                                from .lastro/proof/); --json adds each line's quote
-  apply <P>                                     write the proofs to .lastro/proof/ and sync .lastro/features/
+                                                from a feature's proofs/); --json adds each line's quote
+  apply <P>                                     sync .lastro/features/ and write the proofs into each feature's proofs/
   regress [<module.js>] [--export name]         run every feature's passed proofs alone
   ui [<P>] [--port N]                           serve the review UI on 127.0.0.1 (first free port from 5175, or
                                                 the running one: .lastro/plugin/ui.json) and print the proposal's
@@ -76,7 +76,7 @@ export function CliOverview() {
       />
 
       <P>
-        Everything lives in the workspace: <C>.lastro/config.json</C> (models, subjects, review policy), one file per feature in <C>.lastro/features/</C>, one file per proof in <C>.lastro/proof/</C>, and
+        Everything lives in the workspace: <C>.lastro/config.json</C> (models, subjects, review policy), one folder per feature in <C>.lastro/features/</C> with its proofs in <C>proofs/</C>, and
         one file per proposal in <C>.lastro/proposals/</C> with its prose (<C>.md</C>) and its last receipt (<C>.receipt.md</C>). See{" "}
         <A to="concepts/proposals">features and proposals</A>. A workspace from an older version (<C>intents.json</C>, <C>spec.json</C>, <C>proof.json</C>) is
         refused: delete those files and run <C>propose</C> again.
@@ -150,8 +150,8 @@ $ lastro review P-001 --as ana recombine F-001 "keep the wording short"`}
       <P>
         Derives proofs straight from the features' descriptions, with no proposal and no intents: they were already reviewed, and they state what the code does
         today. By default it takes every feature with no passed proof; <C>--features F-003,F-016</C> names them, and a named feature that already has passed
-        proofs is refused (exit 1), since its proofs change only through a proposal. Each proof is numbered inside its feature (<C>F-003.PF-01</C>), written to{" "}
-        <C>.lastro/proof/</C> as <C>pending</C>, and replaces that feature's earlier pending or failed ones. A feature no declared model can express gets no proof
+        proofs is refused (exit 1), since its proofs change only through a proposal. Each proof is numbered inside its feature (<C>F-003.PF-01</C>), written into its{" "}
+        folder's <C>proofs/</C> as <C>pending</C>, and replaces that feature's earlier pending or failed ones. A feature no declared model can express gets no proof
         and comes back under <C>unprovable</C> with the reason: declare a model for it with <C>lastro init --model</C> and derive again.
       </P>
       <Code
@@ -175,7 +175,7 @@ $ lastro prove --features           # exit 0 when every pending proof passes; th
 
       <H2>show</H2>
       <P>
-        Prints one proof in the <A to="concepts/notation">readable notation</A>, as plain text: from <C>.lastro/proof/</C>, or else from the proposal that derived it.
+        Prints one proof in the <A to="concepts/notation">readable notation</A>, as plain text: from its feature's <C>proofs/</C>, or else from the proposal that derived it.
         An unknown id exits 1. <C>--json</C> returns <C>{`{ status: "show", proof, text, lines }`}</C>, where <C>lines</C> maps each condition line (1-based)
         to its quote.
       </P>
@@ -250,7 +250,8 @@ $ lastro-go prove P-001 --cmd "python3 decide.py" --prover ./target/release/last
       <H2>apply</H2>
       <P>
         Runs only when the proposal is approved, its baseline still matches the features, and its last run passed every proof, new and regression. It writes
-        each feature the proposal adds or changes, deletes the removed ones, writes each proof to <C>.lastro/proof/</C> as a regression test of its feature, deletes the superseded proofs' files
+        each feature the proposal adds or changes (creating the folder of an added one), deletes the whole folder of a removed one, writes each proof into its feature's{" "}
+        <C>proofs/</C> as a regression test, deletes the superseded proofs' files
         and records the proposal in each feature's <C>history</C>. Features still without proofs are reported as <C>unproved</C>; they do not block it.
       </P>
       <Code lang="json" title="lastro apply P-001 · stdout" code={OUT.applied} />
@@ -292,10 +293,11 @@ export function CliWorkspace() {
         code={`.lastro/
 ├── config.json                         models, subjects, review policy, drivers and SMT solver (init)
 ├── features/
-│   └── F-001-charge-shipping.json     one feature: its description and its history (apply)
-├── proof/
-│   ├── P-001.PF-01-free-from-100.json  one proof of a feature, found by its feature (apply)
-│   └── F-003.PF-01-<slug>.json        a proof derived straight from a feature (derive --features)
+│   └── F-001-charge-shipping/          one folder per feature (apply)
+│       ├── feature.json                its description and its history
+│       └── proofs/
+│           ├── P-001.PF-01-free-from-100.json  a regression proof of the feature (apply)
+│           └── F-001.PF-01-<slug>.json         a proof derived straight from it (derive --features)
 ├── proposals/
 │   ├── P-001-shipping-fee.md           the prose (propose)
 │   ├── P-001-shipping-fee.json         the proposal: intents, review, proofs, last run (propose … prove)
@@ -313,8 +315,8 @@ export function CliWorkspace() {
         head={["File", "Written by", "Contents"]}
         rows={[
           [<C>config.json</C>, <C>init</C>, <><C>{`{ models, subjects, review: { approvals, submitterCanApprove }, drivers?, smt?: { command, timeoutMs } }`}</C>; see <A to="runtime/drivers">drivers</A> (the older <C>model</C> and <C>requiredApprovals</C> keys are still read)</>],
-          [<C>features/&lt;id&gt;-&lt;slug&gt;.json</C>, <C>apply</C>, <><C>{`{ id, slug, name, description, history }`}</C>: the application, one feature per file. An older file that still has a <C>proofs</C> list is read as before, and its proofs move to <C>proof/</C> the next time the feature is written</>],
-          [<C>proof/&lt;proof-id&gt;-&lt;slug&gt;.json</C>, <><C>apply</C>, <C>derive --features</C>, <C>prove --features</C></>, <><C>{`{ id, slug, name, description, intent?, feature, model, subject, check, replaces?, status, verdict?, evidence? }`}</C>: one proof of a feature. Passed ones are its regression tests</>],
+          [<C>features/&lt;id&gt;-&lt;slug&gt;/feature.json</C>, <C>apply</C>, <><C>{`{ id, slug, name, description, history }`}</C>: the application, one folder per feature. Features are flat: a feature folder never holds another feature</>],
+          [<C>features/&lt;id&gt;-&lt;slug&gt;/proofs/&lt;proof-id&gt;-&lt;slug&gt;.json</C>, <><C>apply</C>, <C>derive --features</C>, <C>prove --features</C></>, <><C>{`{ id, slug, name, description, intent?, model, subject, check, because?, replaces?, status, verdict?, evidence? }`}</C>: one proof of the feature whose folder holds it. Passed ones are its regression tests; a proposal's proofs join the folder only at <C>apply</C></>],
           [<C>proposals/&lt;id&gt;-&lt;slug&gt;.json</C>, <><C>propose</C>, <C>review</C>, <C>derive</C>, <C>prove</C>, <C>apply</C></>, <>a <A to="concepts/proposals">proposal</A>: prose, intents, feature changes, decisions, threads, policy, proofs, last run</>],
           [<C>proposals/&lt;id&gt;-&lt;slug&gt;.md</C>, <><C>propose</C>, or you</>, "the prose; edit it and run propose on it again"],
           [<C>proposals/&lt;id&gt;-&lt;slug&gt;.receipt.md</C>, <><C>prove</C>, <C>apply</C></>, "the Markdown receipt"],
@@ -324,12 +326,12 @@ export function CliWorkspace() {
         ]}
       />
       <P>A feature after <C>apply</C>, and one of the four proofs that now guard it:</P>
-      <Code lang="json" title=".lastro/features/F-001-charge-shipping.json" code={FEATURE} />
-      <Code lang="json" title=".lastro/proof/P-001.PF-01-free-from-100.json" code={PROOF} />
+      <Code lang="json" title=".lastro/features/F-001-charge-shipping/feature.json" code={FEATURE} />
+      <Code lang="json" title=".lastro/features/F-001-charge-shipping/proofs/P-001.PF-01-free-from-100.json" code={PROOF} />
 
       <H2>What to commit</H2>
       <P>
-        Commit the whole workspace. The proposals make the review itself reviewable in a pull request, and <C>proof/</C> holds the proofs every later change is
+        Commit the whole workspace. The proposals make the review itself reviewable in a pull request, and each feature's <C>proofs/</C> holds the proofs every later change is
         checked against. Committing the <C>llm/*.answer.json</C> files makes the AI steps replayable: a CI job can re-run <C>propose</C>, <C>derive</C> and{" "}
         <C>prove</C> with <C>--llm handoff</C> and no model, and get the same hashes, because a request whose answer file exists is answered from the file.
       </P>

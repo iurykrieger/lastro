@@ -82,7 +82,7 @@ $ lastro bootstrap --as ana`} />
         </Step>
         <Step title="Apply">
           <P>
-            <C>lastro apply</C> writes the features to <C>.lastro/features/</C> and their proofs to <C>.lastro/proof/</C> as regression tests, and adds the proposal's models and subjects
+            <C>lastro apply</C> writes each feature to its folder in <C>.lastro/features/</C> and its proofs into the folder's <C>proofs/</C> as regression tests, and adds the proposal's models and subjects
             to <C>.lastro/config.json</C>. From then on, every proposal is read against them and every change re-runs their proofs.
           </P>
         </Step>
@@ -122,7 +122,7 @@ $ lastro bootstrap --as ana`} />
       <P>
         When the features are already written and reviewed (by a bootstrap, or by hand) but some have no proofs yet, derive them straight from the descriptions,
         with no proposal: <C>lastro derive --features</C>, then <C>lastro prove --features</C>. Each proof is numbered inside its feature (<C>F-003.PF-01</C>) and
-        kept in <C>.lastro/proof/</C>; once it passes, it is a regression test. As in a bootstrap, the code is the reference: a failing proof goes to you, never back
+        kept in the feature's <C>proofs/</C>; once it passes, it is a regression test. As in a bootstrap, the code is the reference: a failing proof goes to you, never back
         to the code. See <A to="cli/overview">derive --features</A>.
       </P>
       <Code

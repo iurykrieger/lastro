@@ -1,0 +1,39 @@
+{
+  "id": "P-011.PF-03",
+  "slug": "first-extraction-unchanged",
+  "name": "A first extraction asks what it asked before",
+  "description": "Without reviewed intents to show, the request is the same one a first extraction sends.",
+  "intent": "P-011.I-02",
+  "model": "reextraction_request",
+  "subject": "reextraction_request",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "not",
+      "args": [
+        {
+          "op": "and",
+          "args": [
+            {
+              "var": "in.reextract"
+            },
+            {
+              "var": "in.anyReviewed"
+            }
+          ]
+        }
+      ]
+    },
+    "ensures": {
+      "var": "out.asBefore"
+    },
+    "assumptions": []
+  },
+  "because": [
+    "A re-extraction request includes every reviewed intent",
+    "includes every reviewed intent of the previous extraction"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

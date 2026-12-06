@@ -118,8 +118,8 @@ test("before any review, code edits wait; proposals and allowed paths do not", {
   assert.equal(decision(edit(dir, ".lastro/proposals/next.md")), "allow");
   assert.equal(decision(edit(dir, "docs/notes.md")), "allow");
   assert.equal(classify(ws, dir, join(dir, ".lastro", "llm", "x.answer.json")), "free");
-  assert.equal(classify(ws, dir, join(dir, ".lastro", "features", "F-001-x.json")), "generated");
-  assert.equal(classify(ws, dir, join(dir, ".lastro", "proof", "F-001.PF-01-x.json")), "generated");
+  assert.equal(classify(ws, dir, join(dir, ".lastro", "features", "F-001-x", "feature.json")), "generated");
+  assert.equal(classify(ws, dir, join(dir, ".lastro", "features", "F-001-x", "proofs", "F-001.PF-01-x.json")), "generated");
   assert.equal(classify(ws, dir, join(dir, ".lastro", "proposals", "P-001-x.json")), "generated");
   assert.equal(classify(ws, dir, join(dir, ".lastro", "proposals", "P-001-x.md")), "free");
 });
@@ -141,7 +141,7 @@ test("review pending: the board lists decisions and intents, edits are denied, t
   assert.equal(decision(out), "deny");
   assert.match(out.hookSpecificOutput.permissionDecisionReason, /D1 unanswered/);
   assert.equal(decision(edit(dir, ".lastro/proposals/P-001-shipping-fee.json")), "deny");
-  assert.equal(decision(edit(dir, ".lastro/features/F-001-charge-shipping.json", codex)), "deny");
+  assert.equal(decision(edit(dir, ".lastro/features/F-001-charge-shipping/feature.json", codex)), "deny");
   assert.equal(decision(edit(dir, ".lastro/plugin.json")), "ask");
   assert.equal(decision(edit(dir, ".lastro/plugin.json", codex)), "deny");
 

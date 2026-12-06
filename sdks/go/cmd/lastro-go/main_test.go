@@ -37,6 +37,9 @@ func copyFile(t *testing.T, from, to string) {
 
 func write(t *testing.T, path string, v any) {
 	t.Helper()
+	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+		t.Fatal(err)
+	}
 	if err := os.WriteFile(path, must(json.Marshal(v)), 0o644); err != nil {
 		t.Fatal(err)
 	}
@@ -161,13 +164,19 @@ func TestGoCLIAlone(t *testing.T) {
 		t.Fatal(body)
 	}
 	var u lastro.Feature
-	must(0, readJSON(filepath.Join(dir, ".lastro", "features", "F-001-charge-shipping.json"), &u))
+	must(0, readJSON(filepath.Join(dir, ".lastro", "features", "F-001-charge-shipping", "feature.json"), &u))
 	if len(u.Proofs) != 0 || !reflect.DeepEqual(u.History, []string{"P-001"}) {
 		t.Fatal(u)
 	}
-	// Each proof has its own file in .lastro/proof/.
-	if files, _ := filepath.Glob(filepath.Join(dir, ".lastro", "proof", "P-001.PF-0*.json")); len(files) != 4 {
+	// Each proof has its own file in its feature's proofs/ folder, which names the feature.
+	files, _ := filepath.Glob(filepath.Join(dir, ".lastro", "features", "F-001-charge-shipping", "proofs", "P-001.PF-0*.json"))
+	if len(files) != 4 {
 		t.Fatal(files)
+	}
+	var stored map[string]any
+	must(0, readJSON(files[0], &stored))
+	if _, ok := stored["feature"]; ok {
+		t.Fatal(stored)
 	}
 	if code, body := goCLI(t, ws, "regress", "--table", bad); code != 1 || !reflect.DeepEqual(ids(body["regressions"]), []string{"P-001.PF-01"}) {
 		t.Fatal(body)
@@ -364,13 +373,34 @@ for await (const line of createInterface({ input: process.stdin })) process.stdo
 	_, a = ts("status")
 	_, b = goCLI(t, ws, "status")
 	same("status after apply", a, b)
+	// The Go workspace writes the feature folders the TS CLI wrote byte for byte.
+	snapshot := func() map[string]string {
+		out := map[string]string{}
+		_ = filepath.WalkDir(filepath.Join(lastroDir, "features"), func(p string, d os.DirEntry, err error) error {
+			if err == nil && !d.IsDir() {
+				out[p] = string(must(os.ReadFile(p)))
+			}
+			return nil
+		})
+		return out
+	}
+	tsFiles := snapshot()
+	gw := workspace{dir: lastroDir}
+	for _, f := range must(gw.features()) {
+		if err := gw.writeFeature(f); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if goFiles := snapshot(); !reflect.DeepEqual(tsFiles, goFiles) {
+		t.Fatalf("feature folders differ:\nTS %v\nGo %v", tsFiles, goFiles)
+	}
 	if code, body := goCLI(t, ws, "regress", "--cmd", subject("shipping.mjs")); code != 0 || len(body["failures"].([]any)) != 0 {
 		t.Fatal(body)
 	}
 
 	// Proofs straight from an established feature: both CLIs ask the same derive question, the TS CLI writes
-	// the pending proof to .lastro/proof/, and the Go CLI proves it.
-	write(t, filepath.Join(lastroDir, "features", "F-002-members-ship-free.json"), obj{{"id", "F-002"}, {"slug", "members-ship-free"}, {"name", "Members ship free"}, {"description", "A member never pays shipping."}, {"history", []string{}}})
+	// the pending proof into the feature's proofs/ folder, and the Go CLI proves it.
+	write(t, filepath.Join(lastroDir, "features", "F-002-members-ship-free", "feature.json"), obj{{"id", "F-002"}, {"slug", "members-ship-free"}, {"name", "Members ship free"}, {"description", "A member never pays shipping."}, {"history", []string{}}})
 	_, tsBody = ts("derive", "--features")
 	_, goBody = goCLI(t, ws, "derive", "--features")
 	same("the derive --features handoff", tsBody, goBody)

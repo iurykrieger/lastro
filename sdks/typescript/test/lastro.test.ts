@@ -377,35 +377,39 @@ test("cli: --section reads one Markdown section, up to the next heading of the s
   assert.throws(() => section(md, "Missing"));
 });
 
-test(".lastro/features, .lastro/proof and .lastro/proposals: Lastro's own features, proofs and proposals are well formed", () => {
+test(".lastro/features and .lastro/proposals: Lastro's own features, proofs and proposals are well formed", () => {
   const lastro = joinPath(toPath(new URL(".", import.meta.url)), "..", "..", "..", "..", ".lastro");
   const kebab = /^[a-z0-9]+(-[a-z0-9]+)*$/;
   const ids = new Set<string>();
   const slugs = new Set<string>();
-  const files = readdirSync(joinPath(lastro, "features")).sort();
-  assert.ok(files.length > 0);
-  for (const f of files) {
-    const u = JSON.parse(readFile(joinPath(lastro, "features", f), "utf8")) as Record<string, unknown>;
-    assert.deepEqual(Object.keys(u).sort(), ["description", "history", "id", "name", "slug"], f);
-    assert.match(String(u.id), /^F-\d{3,}$/, `${f}: bad id`);
-    assert.match(String(u.slug), kebab, `${f}: slug is not kebab-case`);
-    assert.equal(f, `${u.id}-${u.slug}.json`, `${f}: file name must be <id>-<slug>.json`);
-    assert.ok(!ids.has(u.id as string) && !slugs.has(u.slug as string), `${f}: duplicate id or slug`);
+  // Each feature is a folder, <id>-<slug>/, holding feature.json and its proofs in proofs/; features are flat.
+  const folders = readdirSync(joinPath(lastro, "features")).sort();
+  assert.ok(folders.length > 0);
+  assert.equal(existsSync(joinPath(lastro, "proof")), false, ".lastro/proof/ is no longer used");
+  const proofIds = new Set<string>();
+  for (const d of folders) {
+    assert.deepEqual(readdirSync(joinPath(lastro, "features", d)).filter((x) => x !== "proofs"), ["feature.json"], `${d}: holds feature.json and proofs/ only`);
+    const u = JSON.parse(readFile(joinPath(lastro, "features", d, "feature.json"), "utf8")) as Record<string, unknown>;
+    assert.deepEqual(Object.keys(u).sort(), ["description", "history", "id", "name", "slug"], d);
+    assert.match(String(u.id), /^F-\d{3,}$/, `${d}: bad id`);
+    assert.match(String(u.slug), kebab, `${d}: slug is not kebab-case`);
+    assert.equal(d, `${u.id}-${u.slug}`, `${d}: folder name must be <id>-<slug>`);
+    assert.ok(!ids.has(u.id as string) && !slugs.has(u.slug as string), `${d}: duplicate id or slug`);
     ids.add(u.id as string);
     slugs.add(u.slug as string);
-    assert.ok(String(u.name).trim() && String(u.description).trim(), `${f}: needs a name and a description`);
-    assert.ok(Array.isArray(u.history), `${f}: history is a list`);
-  }
-  // Each proof of a feature has its own file in .lastro/proof/, named <proof-id>-<slug>.json.
-  const proofIds = new Set<string>();
-  for (const f of readdirSync(joinPath(lastro, "proof")).filter((f) => f.endsWith(".json"))) {
-    const pr = JSON.parse(readFile(joinPath(lastro, "proof", f), "utf8")) as { id: string; slug: string; feature: string; status: string; check: { kind: string } };
-    assert.equal(f, `${pr.id}-${pr.slug}.json`, `${f}: file name must be <proof-id>-<slug>.json`);
-    assert.ok(ids.has(pr.feature), `${f}: unknown feature ${pr.feature}`);
-    assert.ok(/^(P|F)-\d{3,}\.PF-\d{2,}$/.test(pr.id) && kebab.test(pr.slug), `${f}: bad id or slug`);
-    assert.ok(["pending", "passed", "failed"].includes(pr.status) && ["clause", "scenario"].includes(pr.check.kind), `${f}: bad status or check`);
-    assert.ok(!proofIds.has(pr.id), `${f}: duplicate proof id`);
-    proofIds.add(pr.id);
+    assert.ok(String(u.name).trim() && String(u.description).trim(), `${d}: needs a name and a description`);
+    assert.ok(Array.isArray(u.history), `${d}: history is a list`);
+    // Each proof of the feature has its own file in proofs/, named <proof-id>-<slug>.json; the folder names its feature.
+    const proofs = joinPath(lastro, "features", d, "proofs");
+    for (const f of existsSync(proofs) ? readdirSync(proofs) : []) {
+      const pr = JSON.parse(readFile(joinPath(proofs, f), "utf8")) as { id: string; slug: string; feature?: string; status: string; check: { kind: string } };
+      assert.equal(f, `${pr.id}-${pr.slug}.json`, `${d}/${f}: file name must be <proof-id>-<slug>.json`);
+      assert.equal(pr.feature, undefined, `${d}/${f}: the folder names the feature`);
+      assert.ok(/^(P|F)-\d{3,}\.PF-\d{2,}$/.test(pr.id) && kebab.test(pr.slug), `${d}/${f}: bad id or slug`);
+      assert.ok(["pending", "passed", "failed"].includes(pr.status) && ["clause", "scenario"].includes(pr.check.kind), `${d}/${f}: bad status or check`);
+      assert.ok(!proofIds.has(pr.id), `${d}/${f}: duplicate proof id`);
+      proofIds.add(pr.id);
+    }
   }
   for (const f of readdirSync(joinPath(lastro, "proposals")).filter((f) => f.endsWith(".json"))) {
     const p = JSON.parse(readFile(joinPath(lastro, "proposals", f), "utf8")) as {

@@ -1,0 +1,77 @@
+{
+  "id": "P-011.PF-05",
+  "slug": "previous-kept-until-reviewed",
+  "name": "The approved wording comes back with the intent",
+  "description": "An intent has a previous wording exactly when it was approved or amended, its text changed and it was not reviewed again; that wording is the one the reviewer approved.",
+  "intent": "P-011.I-04",
+  "model": "previous_wording",
+  "subject": "previous_wording",
+  "check": {
+    "kind": "clause",
+    "ensures": {
+      "op": "and",
+      "args": [
+        {
+          "op": "iff",
+          "args": [
+            {
+              "var": "out.hasPrevious"
+            },
+            {
+              "op": "and",
+              "args": [
+                {
+                  "op": "in",
+                  "args": [
+                    {
+                      "var": "in.status"
+                    },
+                    {
+                      "const": "approved"
+                    },
+                    {
+                      "const": "amended"
+                    }
+                  ]
+                },
+                {
+                  "var": "in.changed"
+                },
+                {
+                  "op": "eq",
+                  "args": [
+                    {
+                      "var": "in.reviewedAgain"
+                    },
+                    {
+                      "const": "none"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "op": "implies",
+          "args": [
+            {
+              "var": "out.hasPrevious"
+            },
+            {
+              "var": "out.keepsApprovedText"
+            }
+          ]
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "the proposal keeps the wording the reviewer approved on the intent as previous",
+    "until the intent is reviewed again"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

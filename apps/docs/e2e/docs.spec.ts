@@ -145,7 +145,7 @@ test("the quickstart shows the real counterexample and receipt", async ({ page }
   await expect(page.getByText('"status": "not-proved"')).toBeVisible();
   await expect(page.getByText('"subtotal": 100').first()).toBeAttached();
   await expect(page.getByText("Engines agree: yes.")).toBeAttached();
-  await expect(page.locator("figure[data-code]").filter({ has: page.locator("figcaption", { hasText: "F-001-charge-shipping.json" }) })).toContainText('"history"');
+  await expect(page.locator("figure[data-code]").filter({ has: page.locator("figcaption", { hasText: "F-001-charge-shipping/feature.json" }) })).toContainText('"history"');
 });
 
 test("the proposals page explains the four entities and links from the pipeline", async ({ page }) => {
@@ -201,10 +201,12 @@ test("the existing-repositories page walks through scan, bootstrap, review, prov
   await expect(page.getByRole("link", { name: "Existing repositories" }).first()).toBeVisible();
 });
 
-test("proofs live in .lastro/proof, and the CLI page shows how to derive them from the features", async ({ page }) => {
+test("proofs live in their feature's folder, and the CLI page shows how to derive them from the features", async ({ page }) => {
   await page.goto("#/cli/workspace");
-  await expect(page.locator("figure[data-code]", { hasText: ".lastro/proof/P-001.PF-01-free-from-100.json" })).toContainText('"feature": "F-001"');
-  await expect(page.locator("figure[data-code]", { hasText: ".lastro/features/F-001-charge-shipping.json" })).not.toContainText('"proofs"');
+  // Each feature is a folder: feature.json without its proofs, and the proofs in proofs/, where the folder names the feature.
+  await expect(page.locator("figure[data-code]", { hasText: ".lastro/features/F-001-charge-shipping/proofs/P-001.PF-01-free-from-100.json" })).toContainText('"id": "P-001.PF-01"');
+  await expect(page.locator("figure[data-code]", { hasText: ".lastro/features/F-001-charge-shipping/proofs/P-001.PF-01-free-from-100.json" })).not.toContainText('"feature"');
+  await expect(page.locator("figure[data-code]", { hasText: ".lastro/features/F-001-charge-shipping/feature.json" })).not.toContainText('"proofs"');
   await page.goto("#/cli/overview");
   await expect(page.getByRole("heading", { name: "derive --features", exact: true })).toBeVisible();
   await page.goto("#/bootstrap");

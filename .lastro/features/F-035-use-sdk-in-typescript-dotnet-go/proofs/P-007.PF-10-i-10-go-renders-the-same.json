@@ -1,0 +1,24 @@
+{
+  "id": "P-007.PF-10",
+  "slug": "i-10-go-renders-the-same",
+  "name": "Go prints the same notation (as features)",
+  "description": "After the rename to features, this still holds: lastro-go show prints a labeled, quoted proof byte for byte as the TypeScript CLI does.",
+  "intent": "P-007.I-10",
+  "model": "notation_parity",
+  "subject": "notation_parity",
+  "check": {
+    "kind": "scenario",
+    "input": {
+      "cli": "go"
+    },
+    "expect": {
+      "var": "out.same"
+    }
+  },
+  "because": [
+    "the behavior itself does not change"
+  ],
+  "status": "passed",
+  "verdict": "evidenced",
+  "evidence": "empirical"
+}

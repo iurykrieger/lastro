@@ -1,0 +1,63 @@
+{
+  "id": "P-004.PF-09",
+  "slug": "proven-use-case-refused",
+  "name": "A feature with proofs is refused",
+  "description": "Naming a feature that has passed proofs is refused and derives nothing.",
+  "intent": "P-004.I-09",
+  "model": "feature_derive",
+  "subject": "feature_derive",
+  "check": {
+    "kind": "clause",
+    "ensures": {
+      "op": "and",
+      "args": [
+        {
+          "op": "iff",
+          "args": [
+            {
+              "var": "out.refused"
+            },
+            {
+              "op": "and",
+              "args": [
+                {
+                  "var": "in.explicit"
+                },
+                {
+                  "var": "in.listed"
+                },
+                {
+                  "var": "in.hasPassed"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "op": "implies",
+          "args": [
+            {
+              "var": "out.refused"
+            },
+            {
+              "op": "not",
+              "args": [
+                {
+                  "var": "out.derived"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "derive --features refuses a feature that already has proofs",
+    "those change only through a proposal"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

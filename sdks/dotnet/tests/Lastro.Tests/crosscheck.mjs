@@ -63,7 +63,7 @@ const contradictionPlan = { ...bigPlan, model: { name: "c", inputs: { x: sdk.D.i
 out.contradictions = checkConsistency(contradictionPlan);
 
 // The readable notation (P-010): every proof of this repository, plus labeled and quoted cases, and the quotes prompt.
-const { readFileSync, readdirSync } = await import("node:fs");
+const { existsSync, readFileSync, readdirSync } = await import("node:fs");
 const lastroDir = join(root, ".lastro");
 const cfg = JSON.parse(readFileSync(join(lastroDir, "config.json"), "utf8"));
 const labeled = { name: "shipping", inputs: { subtotal: { type: "int", min: 0, max: 200, label: 'order "subtotal"' }, member: { type: "bool" }, tier: { type: "enum", values: ["gold", "basic"] } }, outputs: { fee: { type: "int", min: 0, max: 50, label: "fee" } } };
@@ -75,7 +75,12 @@ const extra = [
   { id: "X-5", slug: "w", name: "", description: "", model: "shipping", subject: "s", feature: "F-1", status: "passed", check: { kind: "driven", surface: { kind: "screen", locator: "/cart \"main\"" }, steps: [{ input: { click: "pay", qty: 2 }, expect: { total: 2.5, banner: null, items: [1, "a"] } }, { input: {}, expect: { done: true } }], tolerance: 0.25 }, because: ["pays", "done"] },
   { id: "X-6", slug: "w", name: "", description: "", model: "shipping", subject: "s", feature: "F-1", status: "passed", check: { kind: "property", surface: { kind: "api", locator: "POST /cart" }, actions: [{ type: "add", qty: 1 }, { b: 2, a: { z: 1, y: [true] } }], invariant: { op: "and", args: [{ op: "ge", args: [{ var: "out.fee" }, { const: 0 }] }, { op: "le", args: [{ var: "out.fee" }, { const: 50 }] }] } } },
 ];
-const repoProofs = readdirSync(join(lastroDir, "proof")).filter((f) => f.endsWith(".json")).map((f) => JSON.parse(readFileSync(join(lastroDir, "proof", f), "utf8")));
+const repoProofs = readdirSync(join(lastroDir, "features")).flatMap((d) => {
+  const dir = join(lastroDir, "features", d, "proofs");
+  if (!existsSync(dir)) return [];
+  const feature = JSON.parse(readFileSync(join(lastroDir, "features", d, "feature.json"), "utf8")).id;
+  return readdirSync(dir).filter((f) => f.endsWith(".json")).map((f) => ({ ...JSON.parse(readFileSync(join(dir, f), "utf8")), feature }));
+});
 out.notation = {
   labeled,
   proofs: [...repoProofs.map((p) => ({ proof: p, text: sdk.renderProof(p, cfg.models[p.model]).text, lines: sdk.renderProof(p, cfg.models[p.model]).lines })),

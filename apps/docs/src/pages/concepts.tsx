@@ -107,21 +107,21 @@ export function ConceptProposals() {
       <DataTable
         head={["Entity", "Id", "Where it lives", "What it is"]}
         rows={[
-          ["Feature", <C>F-001</C>, <C>.lastro/features/F-001-&lt;slug&gt;.json</C>, "One behavior of the application, described as the code implements it, with the proofs that guard it."],
+          ["Feature", <C>F-001</C>, <C>.lastro/features/F-001-&lt;slug&gt;/feature.json</C>, "One behavior of the application, described as the code implements it, with the proofs that guard it."],
           ["Proposal", <C>P-001</C>, <C>.lastro/proposals/P-001-&lt;slug&gt;.json</C>, "One change: its prose, the intents extracted from it, decisions, review threads and proofs."],
           ["Intent", <C>P-001.I-01</C>, "inside its proposal", "Adds, modifies or removes one feature, in natural language. People approve, amend or reject it."],
-          ["Proof", <C>P-001.PF-01</C>, <>in its proposal, then <C>.lastro/proof/P-001.PF-01-&lt;slug&gt;.json</C></>, <>A clause or a scenario derived from one approved intent, or straight from an established feature (<C>F-003.PF-01</C>). Once it passes, it is a regression test of its feature.</>],
+          ["Proof", <C>P-001.PF-01</C>, <>in its proposal, then, from <C>apply</C>, its feature's <C>proofs/P-001.PF-01-&lt;slug&gt;.json</C></>, <>A clause or a scenario derived from one approved intent, or straight from an established feature (<C>F-003.PF-01</C>). Once it passes, it is a regression test of its feature.</>],
         ]}
       />
       <P>Ids are never reused. A proof keeps the id it was born with, so a feature's history reads straight from its proofs.</P>
 
       <H2>A feature</H2>
       <P>
-        After the quickstart's <C>lastro apply P-001</C>, the shipping rule is one feature with four proofs, each in its own file in <C>.lastro/proof/</C>. Every
+        After the quickstart's <C>lastro apply P-001</C>, the shipping rule is one feature with four proofs, each in its own file in the feature's folder, <C>.lastro/features/F-001-charge-shipping/proofs/</C>. Every
         later proposal runs them as regression tests.
       </P>
-      <Code lang="json" title=".lastro/features/F-001-charge-shipping.json" code={FEATURE} />
-      <Code lang="json" title=".lastro/proof/P-001.PF-01-free-from-100.json" code={PROOF} />
+      <Code lang="json" title=".lastro/features/F-001-charge-shipping/feature.json" code={FEATURE} />
+      <Code lang="json" title=".lastro/features/F-001-charge-shipping/proofs/P-001.PF-01-free-from-100.json" code={PROOF} />
 
       <H2>Intents change features</H2>
       <P>

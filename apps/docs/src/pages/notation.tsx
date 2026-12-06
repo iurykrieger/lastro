@@ -113,7 +113,7 @@ export function ConceptNotation() {
       <P>Where you see it:</P>
       <Ul>
         <li>
-          <C>lastro show &lt;proof-id&gt;</C> (the same in the Go and .NET CLIs), for a proof of <C>.lastro/proof/</C> or of a proposal.
+          <C>lastro show &lt;proof-id&gt;</C> (the same in the Go and .NET CLIs), for a proof in a feature's <C>proofs/</C> or in a proposal.
         </li>
         <li>
           The <A to="concepts/receipts">receipt</A>, in a code block under each proof.

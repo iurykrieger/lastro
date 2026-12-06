@@ -1,0 +1,52 @@
+{
+  "id": "P-007.PF-06",
+  "slug": "i-06-review-carried-by-change-use-case-description",
+  "name": "Re-extraction carries the review (as features)",
+  "description": "After the rename to features, this still holds: An intent keeps its approvals across re-extraction exactly when its change, feature and description (ignoring case and spacing) are unchanged.",
+  "intent": "P-007.I-06",
+  "model": "carry_review",
+  "subject": "carry_review",
+  "check": {
+    "kind": "clause",
+    "ensures": {
+      "op": "iff",
+      "args": [
+        {
+          "var": "out.carried"
+        },
+        {
+          "op": "and",
+          "args": [
+            {
+              "var": "in.reviewed"
+            },
+            {
+              "var": "in.sameChange"
+            },
+            {
+              "var": "in.sameFeature"
+            },
+            {
+              "op": "neq",
+              "args": [
+                {
+                  "var": "in.wording"
+                },
+                {
+                  "const": "different"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "the behavior itself does not change"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

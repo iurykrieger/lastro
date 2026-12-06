@@ -1,0 +1,21 @@
+{
+  "id": "F-004.PF-04",
+  "slug": "listed-on-the-receipt",
+  "name": "The receipt lists what is not promised",
+  "description": "The receipt lists every not-promised item under Not promised.",
+  "model": "not_promised",
+  "subject": "not_promised",
+  "check": {
+    "kind": "clause",
+    "ensures": {
+      "var": "out.inReceipt"
+    },
+    "assumptions": []
+  },
+  "because": [
+    "the receipt lists them under Not promised"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

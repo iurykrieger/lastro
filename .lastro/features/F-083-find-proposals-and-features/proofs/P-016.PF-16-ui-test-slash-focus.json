@@ -1,0 +1,30 @@
+{
+  "id": "P-016.PF-16",
+  "slug": "ui-test-slash-focus",
+  "name": "A browser test presses / and Ctrl+K",
+  "description": "The review app's Playwright tests press / to focus the search and Ctrl+K to open the palette.",
+  "intent": "P-016.I-08",
+  "model": "find_ui_tests",
+  "subject": "find_ui_tests",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "in.test"
+        },
+        {
+          "const": "slash-focus"
+        }
+      ]
+    },
+    "ensures": {
+      "var": "out.present"
+    },
+    "assumptions": []
+  },
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

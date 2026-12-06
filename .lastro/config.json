@@ -3783,6 +3783,167 @@
           "type": "bool"
         }
       }
+    },
+    "feature_folder": {
+      "name": "feature_folder",
+      "inputs": {
+        "layout": {
+          "type": "enum",
+          "values": [
+            "folder",
+            "old-file",
+            "nested"
+          ]
+        },
+        "rewrite": {
+          "type": "bool"
+        }
+      },
+      "outputs": {
+        "features": {
+          "type": "int",
+          "min": 0,
+          "max": 2
+        },
+        "loaded": {
+          "type": "int",
+          "min": 0,
+          "max": 1
+        },
+        "featureJson": {
+          "type": "bool"
+        },
+        "proofInFolder": {
+          "type": "bool"
+        },
+        "proofHasFeature": {
+          "type": "bool"
+        },
+        "oldDir": {
+          "type": "bool"
+        }
+      }
+    },
+    "proof_join": {
+      "name": "proof_join",
+      "inputs": {
+        "run": {
+          "type": "enum",
+          "values": [
+            "none",
+            "failed",
+            "passed"
+          ]
+        },
+        "apply": {
+          "type": "bool"
+        }
+      },
+      "outputs": {
+        "inFolder": {
+          "type": "bool"
+        },
+        "regression": {
+          "type": "bool"
+        },
+        "inProposal": {
+          "type": "bool"
+        }
+      }
+    },
+    "apply_folders": {
+      "name": "apply_folders",
+      "inputs": {
+        "change": {
+          "type": "enum",
+          "values": [
+            "add",
+            "modify",
+            "remove"
+          ]
+        },
+        "supersede": {
+          "type": "bool"
+        }
+      },
+      "outputs": {
+        "applied": {
+          "type": "bool"
+        },
+        "folder": {
+          "type": "bool"
+        },
+        "newFile": {
+          "type": "bool"
+        },
+        "oldFile": {
+          "type": "bool"
+        }
+      }
+    },
+    "derive_into_folder": {
+      "name": "derive_into_folder",
+      "inputs": {
+        "proved": {
+          "type": "bool"
+        },
+        "codeOk": {
+          "type": "bool"
+        }
+      },
+      "outputs": {
+        "inFolder": {
+          "type": "bool"
+        },
+        "status": {
+          "type": "enum",
+          "values": [
+            "pending",
+            "passed",
+            "failed"
+          ]
+        },
+        "regression": {
+          "type": "bool"
+        }
+      }
+    },
+    "layout_readers": {
+      "name": "layout_readers",
+      "inputs": {
+        "reader": {
+          "type": "enum",
+          "values": [
+            "go",
+            "dotnet",
+            "review-app"
+          ]
+        }
+      },
+      "outputs": {
+        "same": {
+          "type": "bool"
+        }
+      }
+    },
+    "repo_layout": {
+      "name": "repo_layout",
+      "inputs": {
+        "part": {
+          "type": "enum",
+          "values": [
+            "folders",
+            "proofs",
+            "no-old-dir",
+            "no-flat-files"
+          ]
+        }
+      },
+      "outputs": {
+        "holds": {
+          "type": "bool"
+        }
+      }
     }
   },
   "subjects": {
@@ -4221,6 +4382,30 @@
     "find_ui_tests": {
       "module": "./apps/review/subjects/find.mjs",
       "export": "findUiTests"
+    },
+    "feature_folder": {
+      "module": "./sdks/typescript/subjects/feature-proofs.mjs",
+      "export": "featureFolder"
+    },
+    "proof_join": {
+      "module": "./sdks/typescript/subjects/feature-proofs.mjs",
+      "export": "proofJoin"
+    },
+    "apply_folders": {
+      "module": "./sdks/typescript/subjects/feature-proofs.mjs",
+      "export": "applyFolders"
+    },
+    "derive_into_folder": {
+      "module": "./sdks/typescript/subjects/feature-proofs.mjs",
+      "export": "deriveIntoFolder"
+    },
+    "layout_readers": {
+      "module": "./sdks/typescript/subjects/feature-proofs.mjs",
+      "export": "layoutReaders"
+    },
+    "repo_layout": {
+      "module": "./sdks/typescript/subjects/feature-proofs.mjs",
+      "export": "repoLayout"
     }
   },
   "review": {

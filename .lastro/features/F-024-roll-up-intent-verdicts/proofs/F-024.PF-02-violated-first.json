@@ -1,0 +1,57 @@
+{
+  "id": "F-024.PF-02",
+  "slug": "violated-first",
+  "name": "A violated clause or a failed scenario makes the intent violated",
+  "description": "An intent with a violated clause or a failed scenario is violated.",
+  "model": "intent_rollup",
+  "subject": "intent_rollup",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "or",
+      "args": [
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "in.coverage"
+            },
+            {
+              "const": "violated"
+            }
+          ]
+        },
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "in.scenario"
+            },
+            {
+              "const": "failed"
+            }
+          ]
+        }
+      ]
+    },
+    "ensures": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "out.verdict"
+        },
+        {
+          "const": "violated"
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "if any of its clauses is violated or scenarios failed",
+    "violated"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

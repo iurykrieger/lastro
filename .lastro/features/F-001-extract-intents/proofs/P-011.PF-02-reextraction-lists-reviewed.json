@@ -1,0 +1,38 @@
+{
+  "id": "P-011.PF-02",
+  "slug": "reextraction-lists-reviewed",
+  "name": "A re-extraction lists the reviewed intents",
+  "description": "The extraction request lists the previous reviewed intents exactly when it is a re-extraction of a proposal with reviewed intents.",
+  "intent": "P-011.I-02",
+  "model": "reextraction_request",
+  "subject": "reextraction_request",
+  "check": {
+    "kind": "clause",
+    "ensures": {
+      "op": "iff",
+      "args": [
+        {
+          "var": "out.listsReviewed"
+        },
+        {
+          "op": "and",
+          "args": [
+            {
+              "var": "in.reextract"
+            },
+            {
+              "var": "in.anyReviewed"
+            }
+          ]
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "A re-extraction request includes every reviewed intent of the previous extraction"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

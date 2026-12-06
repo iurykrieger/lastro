@@ -298,10 +298,13 @@ public class InteropTests
 
         r = await DotNet(dir, "apply", "P-001");
         Assert.True(r.Code == 0, r.Body.ToJsonString());
-        var feature = LastroJson.Deserialize<Feature>(File.ReadAllText(Path.Combine(lastro, "features", "F-001-charge-shipping.json")));
+        var folder = Path.Combine(lastro, "features", "F-001-charge-shipping");
+        var feature = LastroJson.Deserialize<Feature>(File.ReadAllText(Path.Combine(folder, "feature.json")));
         Assert.Equal(["P-001"], feature.History);
-        Assert.Empty(feature.Proofs); // each proof has its own file in .lastro/proof/
-        Assert.NotEmpty(Directory.GetFiles(Path.Combine(lastro, "proof"), "P-001.PF-*.json"));
+        Assert.Empty(feature.Proofs); // each proof has its own file in the feature's proofs/ folder
+        var proofFiles = Directory.GetFiles(Path.Combine(folder, "proofs"), "P-001.PF-*.json");
+        Assert.NotEmpty(proofFiles);
+        Assert.Null(JsonNode.Parse(File.ReadAllText(proofFiles[0]))!["feature"]); // the folder names the feature
         Assert.Contains("➕ F-001", File.ReadAllText(Path.Combine(lastro, "proposals", "P-001-shipping-fee.receipt.md")));
 
         Assert.Equal(0, (await DotNet(dir, "regress")).Code);
@@ -415,16 +418,21 @@ public class InteropTests
         Assert.True(r.Code == 0, r.Body.ToJsonString());
         n = Node(dir, "apply", "P-001");
         Assert.True(n.Code == 0, n.Body.ToJsonString());
-        var uc = Path.Combine(lastro, "features", "F-001-charge-shipping.json");
+        var uc = Path.Combine(lastro, "features", "F-001-charge-shipping", "feature.json");
         Assert.Equal(["id", "slug", "name", "description", "history"], ((JsonObject)JsonNode.Parse(File.ReadAllText(uc))!).Select(kv => kv.Key));
-        foreach (var pf in Directory.GetFiles(Path.Combine(lastro, "proof")))
-            Assert.Equal(File.ReadAllText(pf), JsJson.Stringify(LastroJson.ToNode(LastroJson.Deserialize<ProofEntry>(File.ReadAllText(pf))), 2) + "\n");
+        // The .NET workspace writes the feature folders the TS CLI wrote, byte for byte.
+        string[] AllFiles() => Directory.GetFiles(Path.Combine(lastro, "features"), "*", SearchOption.AllDirectories).Order(StringComparer.Ordinal).ToArray();
+        var tsFiles = AllFiles().Select(f => (f, File.ReadAllText(f))).ToList();
+        var ws = new global::Lastro.Cli.Cli.Workspace(lastro);
+        foreach (var f in ws.Features()) ws.WriteFeature(f);
+        Assert.Equal(tsFiles, AllFiles().Select(f => (f, File.ReadAllText(f))).ToList());
         Same("status after apply", Node(dir, "status").Body, (await DotNet(dir, "status")).Body);
         Same("regress", Comparable(Node(dir, "regress", Path.Combine(dir, "shipping.mjs")).Body), Comparable((await DotNet(dir, "regress", Assembly, "--export", "Lastro.Tests.ShippingExample.Fee")).Body));
 
         // Proofs straight from an established feature: both CLIs ask the same derive question, the .NET CLI writes the
-        // pending proof to .lastro/proof/ and proves it, and the TS CLI reads the same status.
-        File.WriteAllText(Path.Combine(lastro, "features", "F-002-members-ship-free.json"),
+        // pending proof into the feature's proofs/ folder and proves it, and the TS CLI reads the same status.
+        Directory.CreateDirectory(Path.Combine(lastro, "features", "F-002-members-ship-free"));
+        File.WriteAllText(Path.Combine(lastro, "features", "F-002-members-ship-free", "feature.json"),
             """{"id":"F-002","slug":"members-ship-free","name":"Members ship free","description":"A member never pays shipping.","history":[]}""");
         n = Node(dir, "derive", "--features");
         Assert.Equal(3, n.Code);

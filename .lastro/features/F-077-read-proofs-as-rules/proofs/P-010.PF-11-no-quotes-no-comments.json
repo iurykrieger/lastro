@@ -1,0 +1,39 @@
+{
+  "id": "P-010.PF-11",
+  "slug": "no-quotes-no-comments",
+  "name": "Proofs without quotes render without comments",
+  "description": "A clause without quotes prints no comment line.",
+  "intent": "P-010.I-09",
+  "model": "notation_layout",
+  "subject": "notation_layout",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "not",
+      "args": [
+        {
+          "var": "in.quoted"
+        }
+      ]
+    },
+    "ensures": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "out.commentLines"
+        },
+        {
+          "const": 0
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "proofs derived before this change, which have no quotes",
+    "render without comments"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

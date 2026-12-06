@@ -9,7 +9,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { L, approveProposal, baselineOf, withStatus, type Expr, type Model, type ProofEntry, type ProofOutcome, type Proposal, type Feature } from "../../../sdks/typescript/src/index.ts";
 import type { ProofRunRecord } from "../src/lib/api-types.ts";
-import { writeJson } from "../../../sdks/typescript/src/workspace.ts";
+import { featureFile, proofFile, writeJson } from "../../../sdks/typescript/src/workspace.ts";
 import { sha256Hex } from "../../../sdks/typescript/src/sha256.ts";
 import { DERIVE_PROOFS_SCHEMA, DERIVE_PROOFS_SYSTEM, PROPOSE_SCHEMA, PROPOSE_SYSTEM, deriveProofsUserPrompt, proposeUserPrompt } from "../../../sdks/typescript/src/llm/proposal.ts";
 
@@ -490,7 +490,11 @@ export function resetWorkspace() {
     for (const f of readdirSync(d)) rmSync(join(d, f), { recursive: true, force: true });
   }
   writeJson(join(WORK_DIR, "config.json"), { models: { shipping: SHIPPING_MODEL }, subjects: {}, review: { approvals: 1, submitterCanApprove: true } });
-  for (const u of features()) writeJson(join(WORK_DIR, "features", `${u.id}-${u.slug}.json`), u);
+  // Each feature is a folder: feature.json and its proofs in proofs/.
+  for (const u of features()) {
+    writeJson(join(WORK_DIR, "features", `${u.id}-${u.slug}`, "feature.json"), featureFile(u));
+    for (const pr of u.proofs) writeJson(join(WORK_DIR, "features", `${u.id}-${u.slug}`, "proofs", `${pr.id}-${pr.slug}.json`), proofFile(pr));
+  }
   for (const p of proposals()) writeJson(join(WORK_DIR, "proposals", `${p.id}-${p.slug}.json`), p);
   for (const t of handoffs()) {
     writeJson(join(WORK_DIR, "llm", `${t.id}.request.json`), t.request);

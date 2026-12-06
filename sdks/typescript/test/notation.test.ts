@@ -141,7 +141,7 @@ test("the verdict does not depend on labels", async () => {
   assert.equal(r1.planHash, r2.planHash);
 });
 
-test("lastro show prints the notation, from .lastro/proof/ or a proposal; --json adds the line-to-quote map", async () => {
+test("lastro show prints the notation, from a feature's proofs/ or a proposal; --json adds the line-to-quote map", async () => {
   const dir = mkdtempSync(join(tmpdir(), "lastro-show-"));
   const ws = openWorkspace(join(dir, ".lastro"));
   mkdirSync(join(dir, ".lastro"), { recursive: true });

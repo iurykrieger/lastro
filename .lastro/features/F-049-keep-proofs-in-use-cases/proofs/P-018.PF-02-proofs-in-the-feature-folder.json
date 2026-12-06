@@ -1,0 +1,72 @@
+{
+  "id": "P-018.PF-02",
+  "slug": "proofs-in-the-feature-folder",
+  "name": "Proofs live in the feature's proofs/ folder",
+  "description": "A proof is one complete file in its feature's proofs/ folder, without a feature field, read as that feature's proof, and nothing is written to .lastro/proof/.",
+  "intent": "P-018.I-02",
+  "model": "feature_folder",
+  "subject": "feature_folder",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "in.layout"
+        },
+        {
+          "const": "folder"
+        }
+      ]
+    },
+    "ensures": {
+      "op": "and",
+      "args": [
+        {
+          "var": "out.proofInFolder"
+        },
+        {
+          "op": "not",
+          "args": [
+            {
+              "var": "out.proofHasFeature"
+            }
+          ]
+        },
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "out.loaded"
+            },
+            {
+              "const": 1
+            }
+          ]
+        },
+        {
+          "op": "not",
+          "args": [
+            {
+              "var": "out.oldDir"
+            }
+          ]
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "Each regression proof of a feature is one file in the feature's `proofs/` folder",
+    "`proofs/<proof-id>-<slug>.json`, with the same fields a proof file has today",
+    "a proof belongs to the feature whose folder holds it",
+    "belongs to the feature",
+    "`.lastro/proof/` is no longer used"
+  ],
+  "replaces": [
+    "P-004.PF-01"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

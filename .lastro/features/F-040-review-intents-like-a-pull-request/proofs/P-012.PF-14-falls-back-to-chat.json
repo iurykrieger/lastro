@@ -1,0 +1,64 @@
+{
+  "id": "P-012.PF-14",
+  "slug": "falls-back-to-chat",
+  "name": "A UI that cannot start falls back to the chat",
+  "description": "When something new waits and the UI cannot start, the hook says so and hands the agent the review to ask in the chat.",
+  "intent": "P-012.I-12",
+  "model": "review_ui_open",
+  "subject": "review_ui_open",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "and",
+      "args": [
+        {
+          "op": "and",
+          "args": [
+            {
+              "var": "in.fresh"
+            },
+            {
+              "op": "not",
+              "args": [
+                {
+                  "var": "in.off"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "op": "not",
+          "args": [
+            {
+              "var": "in.starts"
+            }
+          ]
+        }
+      ]
+    },
+    "ensures": {
+      "op": "and",
+      "args": [
+        {
+          "var": "out.saysFailed"
+        },
+        {
+          "var": "out.asksInChat"
+        },
+        {
+          "op": "not",
+          "args": [
+            {
+              "var": "out.waits"
+            }
+          ]
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

@@ -11,13 +11,13 @@ import (
 )
 
 // The readable notation (P-010) must be byte for byte the TS SDK's renderProof: every proof in
-// this repository's .lastro/proof/, plus labeled and quoted cases, and the quotes prompt.
+// this repository's feature folders, plus labeled and quoted cases, and the quotes prompt.
 const tsNotation = `
 import * as L from "./dist/src/index.js";
 import { readFileSync, readdirSync } from "node:fs";
 const dir = "../../.lastro";
 const cfg = JSON.parse(readFileSync(dir + "/config.json", "utf8"));
-const proofs = readdirSync(dir + "/proof").filter((f) => f.endsWith(".json")).map((f) => JSON.parse(readFileSync(dir + "/proof/" + f, "utf8")));
+const proofs = readdirSync(dir + "/features").flatMap((d) => { const p = dir + "/features/" + d + "/proofs"; let fs = []; try { fs = readdirSync(p); } catch {} return fs.filter((f) => f.endsWith(".json")).map((f) => ({ ...JSON.parse(readFileSync(p + "/" + f, "utf8")), feature: JSON.parse(readFileSync(dir + "/features/" + d + "/feature.json", "utf8")).id })); });
 const labeled = { name: "shipping", inputs: { subtotal: { type: "int", min: 0, max: 200, label: "order \"subtotal\"" }, member: { type: "bool" }, tier: { type: "enum", values: ["gold", "basic"] } }, outputs: { fee: { type: "int", min: 0, max: 50, label: "fee" } } };
 const extra = [
   { id: "X-1", model: "shipping", subject: "s", feature: "F-1", check: { kind: "clause", requires: { op: "and", args: [{ op: "not", args: [{ var: "in.member" }] }, { op: "lt", args: [{ var: "in.subtotal" }, { const: 100.5 }] }] }, ensures: { op: "eq", args: [{ var: "out.fee" }, { op: "sub", args: [{ op: "sub", args: [{ var: "in.subtotal" }, { const: 1 }] }, { op: "mul", args: [{ const: 2 }, { op: "add", args: [{ const: 1 }, { const: 2 }] }] }] }] }, assumptions: [] }, because: ["not  a member", "under 100", "the fee is computed"] },

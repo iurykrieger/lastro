@@ -95,8 +95,8 @@ const USAGE = `lastro <command> [options]
                                                 after the proof run: signoff <I> [<screenshot>..] | request-changes <I> <note>
                                                 accept <U> | reference <screenshot>
   derive <P>                                    derive the pending proofs of the approved intents
-  derive --features [F-003,F-016]             derive proofs straight from the established features (default:
-                                                every feature with no passed proof) into .lastro/proof/
+  derive --features [F-003,F-016]               derive proofs straight from the established features (default:
+                                                every feature with no passed proof) into each feature's proofs/
   prove <P> [<module.js>] [--export name] [--stream]
                                                 run its proofs and every feature's proofs (regression);
                                                 writes the receipt next to the proposal
@@ -107,8 +107,8 @@ const USAGE = `lastro <command> [options]
   derive --quotes                               link every established proof with no quotes to the words it checks
                                                 (only the quotes change; checks and verdicts stay)
   show <proof-id> [--json]                      print one proof in the readable notation (from a proposal or
-                                                from .lastro/proof/); --json adds each line's quote
-  apply <P>                                     write the proofs to .lastro/proof/ and sync .lastro/features/
+                                                from a feature's proofs/); --json adds each line's quote
+  apply <P>                                     sync .lastro/features/ and write the proofs into each feature's proofs/
   regress [<module.js>] [--export name]         run every feature's passed proofs alone
   ui [<P>] [--port N]                           serve the review UI on 127.0.0.1 (first free port from 5175, or
                                                 the running one: .lastro/plugin/ui.json) and print the proposal's
@@ -733,7 +733,7 @@ export async function main(argv: string[], emit?: Emit): Promise<{ code: number;
         }
         const established = ws.features().flatMap((u) => u.proofs).find((x) => x.id === id);
         if (established) found = { proof: established, models: cfg.models };
-        if (!found) throw new Exit(1, { status: "not-found", error: `no proof ${id} in .lastro/proposals or .lastro/proof` });
+        if (!found) throw new Exit(1, { status: "not-found", error: `no proof ${id} in .lastro/proposals or .lastro/features` });
         const r = renderProof(found.proof, found.models[found.proof.model]);
         return { code: 0, body: { status: "show", proof: id, text: r.text, ...(args.flags.json ? { lines: r.lines } : {}) } };
       }

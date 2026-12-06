@@ -1,0 +1,30 @@
+{
+  "id": "P-016.PF-15",
+  "slug": "ui-test-empty-and-clear",
+  "name": "A browser test checks the empty message and clears",
+  "description": "The review app's Playwright tests check the empty message and clear the search and filters with one button.",
+  "intent": "P-016.I-07",
+  "model": "find_ui_tests",
+  "subject": "find_ui_tests",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "in.test"
+        },
+        {
+          "const": "empty-and-clear"
+        }
+      ]
+    },
+    "ensures": {
+      "var": "out.present"
+    },
+    "assumptions": []
+  },
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

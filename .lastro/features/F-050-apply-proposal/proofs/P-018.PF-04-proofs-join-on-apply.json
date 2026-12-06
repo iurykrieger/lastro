@@ -1,0 +1,67 @@
+{
+  "id": "P-018.PF-04",
+  "slug": "proofs-join-on-apply",
+  "name": "Proofs join the feature only on apply",
+  "description": "A proposal's proof is in its feature's folder exactly when apply ran on a proposal whose last run passed; only then does regress run it, and the proposal keeps its proofs either way.",
+  "intent": "P-018.I-04",
+  "model": "proof_join",
+  "subject": "proof_join",
+  "check": {
+    "kind": "clause",
+    "ensures": {
+      "op": "and",
+      "args": [
+        {
+          "op": "iff",
+          "args": [
+            {
+              "var": "out.inFolder"
+            },
+            {
+              "op": "and",
+              "args": [
+                {
+                  "var": "in.apply"
+                },
+                {
+                  "op": "eq",
+                  "args": [
+                    {
+                      "var": "in.run"
+                    },
+                    {
+                      "const": "passed"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "op": "iff",
+          "args": [
+            {
+              "var": "out.regression"
+            },
+            {
+              "var": "out.inFolder"
+            }
+          ]
+        },
+        {
+          "var": "out.inProposal"
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "A proof joins its feature's folder only when its intent was approved and implemented, that is when `lastro apply` runs on a proposal whose proofs, new and regression, all pass",
+    "never run as regression tests",
+    "until then the proposal's proofs stay inside the proposal"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

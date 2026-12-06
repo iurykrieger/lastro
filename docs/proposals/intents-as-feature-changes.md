@@ -9,7 +9,7 @@ Lastro works with four entities. Each one has an `id`, a `slug`, a `name` and a 
 
 | Entity | What it is | Where it lives |
 |---|---|---|
-| **Feature** | One thing the application does, described in full as the code implements it, with the proofs that keep it working. | `.lastro/features/<id>-<slug>.json` |
+| **Feature** | One thing the application does, described in full as the code implements it, with the proofs that keep it working. | `.lastro/features/<id>-<slug>/feature.json` |
 | **Proposal** | A change to the repository: the prose someone wrote and everything derived from it. | `.lastro/proposals/<id>-<slug>.json` |
 | **Intent** | One non-deterministic reading of the prose, in natural language: the addition, removal or change of one feature. It is approved, rejected or amended. | inside its proposal |
 | **Proof** | A deterministic check that an intent holds in practice. Once it passes, it belongs to the feature as a regression test. | inside its proposal, then inside its feature |
@@ -263,7 +263,8 @@ Everything the framework generates or keeps lives in `.lastro/` (or the folder g
 ```
 .lastro/
   config.json                         models, subjects and the review policy
-  features/<id>-<slug>.json           the application: one file per feature, with its regression proofs
+  features/<id>-<slug>/feature.json   the application: one folder per feature (P-018)
+  features/<id>-<slug>/proofs/        that feature's regression proofs, one file each
   proposals/<id>-<slug>.md            the proposal's prose, written by a person or by an agent through the plugin
   proposals/<id>-<slug>.json          one file per proposal: prose, intents, review, proofs
   proposals/<id>-<slug>.receipt.md    the proposal's last receipt
@@ -306,7 +307,7 @@ Answered by Iury on 2026-11-11:
    whether their approval counts is a per-repository policy (by default it does).
 7. **The review policy** (number of reviewers and the submitter rule) lives in `.lastro/config.json`.
 8. **The entities** are feature, proposal, intent and proof, each with id, slug, name and description; features
-   live in `.lastro/features/<id>-<slug>.json` with their proofs, and every change starts as a proposal.
+   live in `.lastro/features/<id>-<slug>/` with their proofs in `proofs/`, and every change starts as a proposal.
 9. **Replacing proven behavior** is visible at intent review: each intent lists the existing proofs it breaks on
    purpose, approving it accepts their replacement, and no other proof can be retired.
 10. **Rewriting `after`** after a reject or amend: the reviewer writes it by hand or asks the LLM to recombine it

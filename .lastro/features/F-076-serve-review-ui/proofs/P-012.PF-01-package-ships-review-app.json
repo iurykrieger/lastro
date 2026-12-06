@@ -1,0 +1,73 @@
+{
+  "id": "P-012.PF-01",
+  "slug": "package-ships-review-app",
+  "name": "The package ships the built review app",
+  "description": "The lastro package's files include the built review app and the CLI, and none of the sources, tests or subjects.",
+  "intent": "P-012.I-01",
+  "model": "package_files",
+  "subject": "package_files",
+  "check": {
+    "kind": "clause",
+    "ensures": {
+      "op": "iff",
+      "args": [
+        {
+          "var": "out.shipped"
+        },
+        {
+          "op": "or",
+          "args": [
+            {
+              "op": "eq",
+              "args": [
+                {
+                  "var": "in.file"
+                },
+                {
+                  "const": "review/index.html"
+                }
+              ]
+            },
+            {
+              "op": "eq",
+              "args": [
+                {
+                  "var": "in.file"
+                },
+                {
+                  "const": "review/assets/index.js"
+                }
+              ]
+            },
+            {
+              "op": "eq",
+              "args": [
+                {
+                  "var": "in.file"
+                },
+                {
+                  "const": "dist/src/cli.js"
+                }
+              ]
+            },
+            {
+              "op": "eq",
+              "args": [
+                {
+                  "var": "in.file"
+                },
+                {
+                  "const": "dist/src/ui/server.js"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

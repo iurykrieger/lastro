@@ -1,0 +1,100 @@
+{
+  "id": "P-010.PF-08",
+  "slug": "derive-quotes-verbatim",
+  "name": "Derive keeps verbatim quotes and rejects the rest",
+  "description": "When derive's answer has quotes, it is accepted exactly when there is one per condition and each is found verbatim in the intent's text, and the accepted quotes are kept.",
+  "intent": "P-010.I-07",
+  "model": "because_check",
+  "subject": "because_check",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "and",
+      "args": [
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "in.source"
+            },
+            {
+              "const": "intent"
+            }
+          ]
+        },
+        {
+          "op": "neq",
+          "args": [
+            {
+              "var": "in.quote"
+            },
+            {
+              "const": "none"
+            }
+          ]
+        }
+      ]
+    },
+    "ensures": {
+      "op": "and",
+      "args": [
+        {
+          "op": "iff",
+          "args": [
+            {
+              "var": "out.accepted"
+            },
+            {
+              "op": "and",
+              "args": [
+                {
+                  "op": "eq",
+                  "args": [
+                    {
+                      "var": "in.quote"
+                    },
+                    {
+                      "const": "verbatim"
+                    }
+                  ]
+                },
+                {
+                  "op": "eq",
+                  "args": [
+                    {
+                      "var": "in.count"
+                    },
+                    {
+                      "const": "exact"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "op": "implies",
+          "args": [
+            {
+              "var": "out.accepted"
+            },
+            {
+              "var": "out.quotesKept"
+            }
+          ]
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "When deriving a proposal's proofs",
+    "the derive step writes `because`",
+    "A quote that is not found verbatim in that text rejects the derivation like any other invalid answer",
+    "a quote from the intent's text"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

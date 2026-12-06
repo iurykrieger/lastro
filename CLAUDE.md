@@ -45,9 +45,9 @@ Every SDK lives in `sdks/<language>`; a new language port goes there too.
   implementations come from any agent or person, and Lastro judges them.
 - Everything the framework generates or keeps (features, proposals, intents, proofs, receipts, LLM handoff
   files) lives in the `.lastro/` folder. Never write framework files elsewhere.
-- Lastro's own features live in `.lastro/features/<id>-<slug>.json` (`id`, `slug`, `name`, `description`, `history`),
-  each description stating the complete behavior as the source implements it; their proofs live one per file in
-  `.lastro/proof/<proof-id>-<slug>.json`, and only the CLI writes them (`apply`, `derive --features`, `prove --features`). When a change adds, alters
+- Lastro's own features live one folder each, `.lastro/features/<id>-<slug>/`: `feature.json` (`id`, `slug`, `name`,
+  `description`, `history`), each description stating the complete behavior as the source implements it, and the
+  feature's proofs one per file in its `proofs/<proof-id>-<slug>.json`; features are flat, and only the CLI writes them (`apply`, `derive --features`, `prove --features`). When a change adds, alters
   or removes behavior, update those files in the same change. Ids (`F-001`...) are never reused; slugs are stable
   kebab-case. Changes are written as proposals in `.lastro/proposals/<id>-<slug>.json` (see
   `docs/proposals/intents-as-feature-changes.md` for the four entities).

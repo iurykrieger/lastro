@@ -318,9 +318,9 @@ $ lastro review P-001 --as ana approve-all`}
         <Step title="Apply it">
           <Code lang="bash" code={`$ lastro apply P-001`} />
           <Code lang="json" title="stdout · exit 0" code={OUT.applied} />
-          <P>The feature now exists, and its four proofs, each in its own file in <C>.lastro/proof/</C>, are what every later change is checked against:</P>
-          <Code lang="json" title=".lastro/features/F-001-charge-shipping.json" code={FEATURE} />
-          <Code lang="json" title=".lastro/proof/P-001.PF-01-free-from-100.json" code={PROOF} />
+          <P>The feature now exists, and its four proofs, each in its own file in the feature's folder, are what every later change is checked against:</P>
+          <Code lang="json" title=".lastro/features/F-001-charge-shipping/feature.json" code={FEATURE} />
+          <Code lang="json" title=".lastro/features/F-001-charge-shipping/proofs/P-001.PF-01-free-from-100.json" code={PROOF} />
         </Step>
       </Steps>
 

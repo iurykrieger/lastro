@@ -41,9 +41,9 @@ export function RuntimeFeatureMap() {
       <P>
         A surface has a <C>kind</C> (<C>screen</C>, <C>route</C>, <C>command</C> or <C>api</C>), a <C>name</C> in the user's words and a <C>locator</C> the
         driver understands: a URL path, a CLI command, an HTTP method and path, or a selector. <C>dependsOn</C> lists the ids of the features it needs to work.
-        Both are optional, and both live in the feature's own file in <C>.lastro/features/</C>.
+        Both are optional, and both live in the feature's <C>feature.json</C>, in its folder in <C>.lastro/features/</C>.
       </P>
-      <Code lang="json" title=".lastro/features/F-003-checkout.json" code={FEATURE} />
+      <Code lang="json" title=".lastro/features/F-003-checkout/feature.json" code={FEATURE} />
       <P>
         When an intent adds a feature, the extract step proposes its surfaces and dependencies; when it modifies one, it keeps the existing ones and only adds or
         removes what the change calls for. They are stored with the after and reviewed with the intent, and <C>apply</C> writes them to the feature's file.

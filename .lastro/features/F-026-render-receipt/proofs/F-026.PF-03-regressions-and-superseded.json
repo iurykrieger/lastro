@@ -1,0 +1,46 @@
+{
+  "id": "F-026.PF-03",
+  "slug": "regressions-and-superseded",
+  "name": "Regressions and superseded proofs that still pass",
+  "description": "The receipt lists each regression and each superseded proof that still passes, and only those.",
+  "model": "receipt_sections",
+  "subject": "receipt_sections",
+  "check": {
+    "kind": "clause",
+    "ensures": {
+      "op": "and",
+      "args": [
+        {
+          "op": "iff",
+          "args": [
+            {
+              "var": "out.showsRegression"
+            },
+            {
+              "var": "in.regression"
+            }
+          ]
+        },
+        {
+          "op": "iff",
+          "args": [
+            {
+              "var": "out.showsStillPass"
+            },
+            {
+              "var": "in.stillPass"
+            }
+          ]
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "each regression",
+    "each superseded proof that still passes"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

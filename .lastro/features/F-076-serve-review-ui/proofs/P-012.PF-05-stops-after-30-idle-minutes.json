@@ -1,0 +1,51 @@
+{
+  "id": "P-012.PF-05",
+  "slug": "stops-after-30-idle-minutes",
+  "name": "The server stops after 30 idle minutes",
+  "description": "The server stops exactly when 30 minutes or more passed since its last request.",
+  "intent": "P-012.I-04",
+  "model": "ui_idle",
+  "subject": "ui_idle",
+  "check": {
+    "kind": "clause",
+    "ensures": {
+      "op": "and",
+      "args": [
+        {
+          "op": "iff",
+          "args": [
+            {
+              "var": "out.stops"
+            },
+            {
+              "op": "ge",
+              "args": [
+                {
+                  "var": "in.minutes"
+                },
+                {
+                  "const": 30
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "out.idleMinutes"
+            },
+            {
+              "const": 30
+            }
+          ]
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

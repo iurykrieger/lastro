@@ -1,0 +1,45 @@
+{
+  "id": "P-018.PF-07",
+  "slug": "no-reader-for-the-old-layout",
+  "name": "The old layout is not read",
+  "description": "A workspace in the old layout (a flat feature file carrying its proofs, and .lastro/proof/) has no feature Lastro reads, rewritten or not.",
+  "intent": "P-018.I-07",
+  "model": "feature_folder",
+  "subject": "feature_folder",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "in.layout"
+        },
+        {
+          "const": "old-file"
+        }
+      ]
+    },
+    "ensures": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "out.features"
+        },
+        {
+          "const": 0
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "the old layout",
+    "Lastro keeps no reader for the old layout"
+  ],
+  "replaces": [
+    "P-004.PF-03"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

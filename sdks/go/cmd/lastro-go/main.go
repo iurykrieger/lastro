@@ -551,8 +551,12 @@ func summary(p lastro.Proposal, useCases []lastro.UseCase) []kv {
 			}
 			replaces = append(replaces, obj{{"proof", r.Proof}, {"reason", r.Reason}, {"description", d}})
 		}
-		intents = append(intents, obj{{"id", i.ID}, {"change", i.Change}, {"useCase", i.UseCase}, {"status", i.Status}, {"approvals", nonNil(i.Approvals)},
-			{"name", i.Name}, {"description", i.Description}, {"provability", i.Provability}, {"replaces", replaces}})
+		entry := obj{{"id", i.ID}, {"change", i.Change}, {"useCase", i.UseCase}, {"status", i.Status}, {"approvals", nonNil(i.Approvals)},
+			{"name", i.Name}, {"description", i.Description}, {"provability", i.Provability}, {"replaces", replaces}}
+		if i.Previous != nil {
+			entry = append(entry, kv{"previous", i.Previous})
+		}
+		intents = append(intents, entry)
 	}
 	decisions := []obj{}
 	for _, d := range p.Decisions {
@@ -852,7 +856,7 @@ func dispatch(ctx context.Context, a args, emit emitter) (int, obj, error) {
 		if err != nil {
 			return 0, nil, err
 		}
-		p, err := lastro.ExtractProposal(ctx, ask, lastro.ProposeInput{ID: id, Prose: prose, SubmittedBy: submittedBy, UseCases: useCases, Policy: cfg.review, Reserved: lastro.ReservedUseCaseIDs(all, id)})
+		p, err := lastro.ExtractProposal(ctx, ask, lastro.ProposeInput{ID: id, Prose: prose, SubmittedBy: submittedBy, UseCases: useCases, Policy: cfg.review, Reserved: lastro.ReservedUseCaseIDs(all, id), Previous: previous})
 		if err != nil {
 			return 0, nil, err
 		}

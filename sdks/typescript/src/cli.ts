@@ -199,6 +199,7 @@ export function summary(p: Proposal, useCases: UseCase[]) {
       provability: i.provability,
       replaces: i.replaces.map((r) => ({ ...r, description: proofs.find((x) => x.id === r.proof)?.description ?? null })),
       ...(i.grounds ? { grounds: i.grounds } : {}),
+      ...(i.previous ? { previous: i.previous } : {}),
     })),
     decisions: p.decisions.map((d) => ({ id: d.id, origin: d.origin, question: d.question, options: d.options.map((o) => o.label), chosen: d.chosen ?? null, recommended: d.recommended })),
     threads: p.threads.filter((t) => !t.resolved).map((t) => ({ id: t.id, on: t.on, by: t.by, comments: t.comments })),
@@ -339,7 +340,7 @@ export async function main(argv: string[], emit?: Emit): Promise<{ code: number;
         const previous = args.flags.proposal ? ws.proposal(args.flags.proposal) : existing;
         const id = previous?.id ?? named?.[1] ?? ws.nextProposalId();
         const submittedBy = args.flags.as ?? previous?.submittedBy ?? process.env.LASTRO_USER ?? "submitter";
-        let p = await extractProposal(await pickAsk(args, ws.dir), { id, prose, submittedBy, useCases, policy: cfg.review, reserved: reservedUseCaseIds(ws.proposals(), id) });
+        let p = await extractProposal(await pickAsk(args, ws.dir), { id, prose, submittedBy, useCases, policy: cfg.review, reserved: reservedUseCaseIds(ws.proposals(), id), previous });
         if (previous) p = carryProposalReview(previous, p);
         const slug = previous?.slug ?? named?.[2];
         if (slug) p.slug = slug; // slugs are stable

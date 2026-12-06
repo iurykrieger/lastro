@@ -270,6 +270,19 @@ for await (const line of createInterface({ input: process.stdin })) process.stdo
 		t.Fatalf("the TS CLI recomputes the Go hash: %v", a["proposal"])
 	}
 
+	// P-011: re-extracting a reviewed proposal asks the same question in both CLIs, with the reviewed intents in it.
+	edited := filepath.Join(dir, "prose-edited.md")
+	os.WriteFile(edited, append(must(os.ReadFile(filepath.Join(dir, "prose.md"))), []byte("\nThe fee is shown before payment.\n")...), 0o644)
+	code, tsBody = ts("propose", edited, "--proposal", "P-001", "--as", "ana")
+	if code != 3 {
+		t.Fatal(tsBody)
+	}
+	_, goBody = goCLI(t, ws, "propose", edited, "--proposal", "P-001", "--as", "ana")
+	same("the re-extraction handoff", tsBody, goBody)
+	if req := string(must(os.ReadFile(tsBody["request"].(string)))); !strings.Contains(req, "<reviewed-intents>") {
+		t.Fatal("the re-extraction request lists the reviewed intents")
+	}
+
 	// Both ask the same derive question; the TS CLI derives, the Go CLI proves.
 	_, tsBody = ts("derive", "P-001")
 	_, goBody = goCLI(t, ws, "derive", "P-001")

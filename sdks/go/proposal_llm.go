@@ -29,7 +29,7 @@ func proofView(u UseCase) []obj {
 }
 
 // ProposeUserPrompt is the user turn of the propose step: the use cases and the prose.
-func ProposeUserPrompt(prose string, useCases []UseCase) string {
+func ProposeUserPrompt(prose string, useCases []UseCase, previous ...*Proposal) string {
 	cases := []obj{}
 	for _, u := range useCases {
 		o := obj{{"slug", u.Slug}, {"name", u.Name}, {"description", u.Description}}
@@ -38,7 +38,26 @@ func ProposeUserPrompt(prose string, useCases []UseCase) string {
 		}
 		cases = append(cases, o)
 	}
-	return "<use-cases>\n" + StringifyIndent(cases) + "\n</use-cases>\n\n<prose>\n" + prose + "\n</prose>"
+	head := ""
+	if len(previous) > 0 && previous[0] != nil {
+		if reviewed := PreviousReviewedIntents(*previous[0]); len(reviewed) > 0 {
+			head = ReviewedIntentsRule + "\n\n<reviewed-intents>\n" + StringifyIndent(reviewed) + "\n</reviewed-intents>\n\n"
+		}
+	}
+	return head + "<use-cases>\n" + StringifyIndent(cases) + "\n</use-cases>\n\n<prose>\n" + prose + "\n</prose>"
+}
+
+// PreviousReviewedIntents are the reviewed (not merely proposed) intents of a proposal, as a re-extraction
+// request shows them. Same keys and order as the TS SDK.
+func PreviousReviewedIntents(p Proposal) []obj {
+	out := []obj{}
+	for _, i := range p.Intents {
+		if i.Status == "proposed" {
+			continue
+		}
+		out = append(out, obj{{"slug", i.Slug}, {"status", i.Status}, {"change", i.Change}, {"useCase", UseCaseSlugOf(p, i.UseCase)}, {"description", i.Description}, {"quote", i.Source.Quote}})
+	}
+	return out
 }
 
 func askInto(ctx context.Context, ask AskJSON, req AskRequest, out any) error {
@@ -55,7 +74,7 @@ func askInto(ctx context.Context, ask AskJSON, req AskRequest, out any) error {
 // ExtractProposal asks the LLM for a proposal and checks its answer.
 func ExtractProposal(ctx context.Context, ask AskJSON, in ProposeInput) (Proposal, error) {
 	var out ProposeOut
-	if err := askInto(ctx, ask, AskRequest{Step: "extract", System: ProposeSystem, User: ProposeUserPrompt(in.Prose, in.UseCases), Schema: json.RawMessage(ProposeSchema)}, &out); err != nil {
+	if err := askInto(ctx, ask, AskRequest{Step: "extract", System: ProposeSystem, User: ProposeUserPrompt(in.Prose, in.UseCases, in.Previous), Schema: json.RawMessage(ProposeSchema)}, &out); err != nil {
 		return Proposal{}, err
 	}
 	return ProposalFromExtraction(in, out)

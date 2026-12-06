@@ -335,9 +335,13 @@ public static class Cli
         }
         var intents = new JsonArray();
         foreach (var i in p.Intents)
-            intents.Add(Obj(("id", i.Id), ("change", i.Change), ("useCase", i.UseCase), ("status", i.Status), ("approvals", Strings(i.Approvals)),
+        {
+            var entry = Obj(("id", i.Id), ("change", i.Change), ("useCase", i.UseCase), ("status", i.Status), ("approvals", Strings(i.Approvals)),
                 ("name", i.Name), ("description", i.Description), ("provability", i.Provability),
-                ("replaces", new JsonArray([.. i.Replaces.Select(r => (JsonNode)Obj(("proof", r.Proof), ("reason", r.Reason), ("description", described.TryGetValue(r.Proof, out var d) ? d : null)))]))));
+                ("replaces", new JsonArray([.. i.Replaces.Select(r => (JsonNode)Obj(("proof", r.Proof), ("reason", r.Reason), ("description", described.TryGetValue(r.Proof, out var d) ? d : null)))])));
+            if (i.Previous is { } pw) entry["previous"] = Obj(("description", pw.Description), ("useCase", pw.UseCase), ("approvals", Strings(pw.Approvals)));
+            intents.Add(entry);
+        }
         var decisions = new JsonArray();
         foreach (var d in p.Decisions)
             decisions.Add(Obj(("id", d.Id), ("origin", d.Origin), ("question", d.Question), ("options", Strings(d.Options.Select(o => o.Label))),
@@ -473,7 +477,7 @@ public static class Cli
                     var submittedBy = args.Flags.GetValueOrDefault("as") ?? previous?.SubmittedBy;
                     if (string.IsNullOrEmpty(submittedBy)) submittedBy = Environment.GetEnvironmentVariable("LASTRO_USER");
                     if (string.IsNullOrEmpty(submittedBy)) submittedBy = "submitter";
-                    var p = await Proposals.ExtractAsync(PickAsk(args, ws.Dir), new ProposeInput(id, prose, submittedBy, useCases, cfg.Review, Proposals.ReservedUseCaseIds(all, id))).ConfigureAwait(false);
+                    var p = await Proposals.ExtractAsync(PickAsk(args, ws.Dir), new ProposeInput(id, prose, submittedBy, useCases, cfg.Review, Proposals.ReservedUseCaseIds(all, id), previous)).ConfigureAwait(false);
                     if (previous is not null)
                     {
                         p = Proposals.CarryReview(previous, p);

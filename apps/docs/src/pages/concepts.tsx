@@ -269,6 +269,13 @@ export function ConceptIntents() {
         reviewed keeps its verdict and approvals, an amendment is reapplied when the AI repeats its old reading of the same words, and decisions with the same
         question keep their answer. Everything else comes back as <C>proposed</C>, so people only look at what the edit changed.
       </P>
+      <P>
+        For proposals, an intent is matched on its change, the <em>slug</em> of the use case it touches and its description, so an intent on a use case the
+        proposal adds keeps its approval even when that use case's reserved id changes. The re-extraction request lists the reviewed intents and asks the AI
+        to repeat them word for word unless the prose changed what they promise. An approved intent that still comes back carries the wording that was approved
+        as <C>previous</C> (description, use case slug and approvers); the plugin's review, <C>lastro status</C> and the review app show it next to the new
+        wording, until the intent is reviewed again.
+      </P>
       <CodeTabs
         variants={[
           { label: "TypeScript", lang: "ts", code: `const next = await lastro.plan(editedProse, previous); // carryReview(previous, fresh)` },

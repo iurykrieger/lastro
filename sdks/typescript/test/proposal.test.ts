@@ -7,6 +7,9 @@ import {
   approveProposal,
   baselineOf,
   carryProposalReview,
+  previousReviewedIntents,
+  proposeUserPrompt,
+  REVIEWED_INTENTS_RULE,
   deriveProofs,
   extractProposal,
   isProposalApproved,
@@ -309,6 +312,46 @@ test("re-extraction carries the review of unchanged intents", async () => {
   const again: Proposal = carryProposalReview(first, await extractProposal(answers(edited, DERIVE_1), { id: "P-001", prose: PROSE_1, submittedBy: "ana", useCases: [], policy }));
   assert.deepEqual(again.intents.map((i) => [i.status, i.approvals]), [["approved", ["ana"]], ["amended", ["ana"]], ["proposed", []]]);
   assert.equal(again.intents[1]!.description, "Every member ships free.");
+});
+
+test("re-extraction matches the use case by slug, so an added use case renumbered keeps the review", async () => {
+  const ask = answers(EXTRACT_1, DERIVE_1);
+  const first = reviewProposal(await extractProposal(ask, { id: "P-001", prose: PROSE_1, submittedBy: "ana", useCases: [], policy }), "ana").approveAll().done();
+  assert.equal(first.useCases[0]!.useCase, "UC-001");
+  // Another proposal reserved UC-001 meanwhile: the same add is now UC-002, with the same slug.
+  const again = carryProposalReview(first, await extractProposal(ask, { id: "P-001", prose: PROSE_1, submittedBy: "ana", useCases: [], policy, reserved: ["UC-001"] }));
+  assert.equal(again.useCases[0]!.useCase, "UC-002");
+  assert.deepEqual(again.intents.map((i) => i.status), ["approved", "approved", "approved"]);
+  assert.ok(again.intents.every((i) => !i.previous));
+});
+
+test("an approved intent that comes back keeps the approved wording as previous until it is reviewed again", async () => {
+  const ask = answers(EXTRACT_1, DERIVE_1);
+  const first = reviewProposal(await extractProposal(ask, { id: "P-001", prose: PROSE_1, submittedBy: "ana", useCases: [], policy }), "ana").approveAll().done();
+  const edited = structuredClone(EXTRACT_1);
+  edited.intents[2]!.description = "Every other order pays 15 at checkout.";
+  const again = carryProposalReview(first, await extractProposal(answers(edited, DERIVE_1), { id: "P-001", prose: PROSE_1, submittedBy: "ana", useCases: [], policy }));
+  assert.equal(again.intents[2]!.status, "proposed");
+  assert.deepEqual(again.intents[2]!.previous, { description: "Every other order pays 15.", useCase: "charge-shipping", approvals: ["ana"] });
+  assert.equal(again.intents[0]!.previous, undefined);
+  // Extracting once more before anyone reviews it keeps what was approved.
+  const third = carryProposalReview(again, await extractProposal(answers(edited, DERIVE_1), { id: "P-001", prose: PROSE_1, submittedBy: "ana", useCases: [], policy }));
+  assert.equal(third.intents[2]!.previous?.description, "Every other order pays 15.");
+  const reviewed = reviewProposal(third, "ana").approve("P-001.I-03").done();
+  assert.equal(reviewed.intents[2]!.previous, undefined);
+});
+
+test("a re-extraction request shows the reviewed intents and asks to repeat them word for word", async () => {
+  const ask = answers(EXTRACT_1, DERIVE_1);
+  const first = reviewProposal(await extractProposal(ask, { id: "P-001", prose: PROSE_1, submittedBy: "ana", useCases: [], policy }), "ana").approve("P-001.I-01").done();
+  let seen = "";
+  await extractProposal(async (req) => ((seen = req.user), structuredClone(EXTRACT_1)), { id: "P-001", prose: PROSE_1, submittedBy: "ana", useCases: [], policy, previous: first });
+  assert.ok(seen.startsWith(REVIEWED_INTENTS_RULE));
+  assert.deepEqual(previousReviewedIntents(first), [{ slug: "free-over-100", status: "approved", change: "add", useCase: "charge-shipping", description: "Orders of 100 or more ship free.", quote: "Orders of 100 or more ship free." }]);
+  assert.ok(seen.includes(JSON.stringify(previousReviewedIntents(first), null, 2)));
+  // A first extraction asks exactly what it asked before.
+  assert.equal(proposeUserPrompt(PROSE_1, []), proposeUserPrompt(PROSE_1, [], reviewProposal(first, "ana").done() && undefined));
+  assert.ok(!proposeUserPrompt(PROSE_1, []).includes("reviewed-intents"));
 });
 
 // ---------------------------------------------------------------------------

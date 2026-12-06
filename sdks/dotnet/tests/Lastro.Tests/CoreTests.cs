@@ -221,6 +221,35 @@ public class CoreTests
         Assert.Equal(json, LastroJson.Serialize(Lsl.Parse(json)));
     }
 
+    /// <summary>P-011: a renumbered added use case keeps the review (matched by slug), and an approved intent whose
+    /// text changed comes back with the approved wording as Previous, cleared by the next review.</summary>
+    [Fact]
+    public void CarriedReviewMatchesBySlugAndKeepsThePreviousWording()
+    {
+        var shipping = Path.Combine(RepoRoot, "apps", "docs", "examples", "shipping");
+        var answer = JsonNode.Parse(File.ReadAllText(Path.Combine(shipping, "answers", "propose.json")))!;
+        var input = new ProposeInput("P-001", File.ReadAllText(Path.Combine(shipping, "prose.md")), "ana", [], new ProposalPolicy());
+        var reviewed = Proposals.Review(Proposals.FromExtraction(input, answer), "ana").ApproveAll().Done();
+
+        var renumbered = Proposals.CarryReview(reviewed, Proposals.FromExtraction(input with { Reserved = ["UC-001"] }, answer));
+        Assert.Equal("UC-002", renumbered.UseCases[0].UseCase);
+        Assert.All(renumbered.Intents, i => { Assert.Equal("approved", i.Status); Assert.Null(i.Previous); });
+
+        var edited = answer.DeepClone();
+        var old = edited["intents"]![0]!["description"]!.GetValue<string>();
+        edited["intents"]![0]!["description"] = old + " Always.";
+        var back = Proposals.CarryReview(reviewed, Proposals.FromExtraction(input, edited));
+        Assert.Equal("proposed", back.Intents[0].Status);
+        Assert.Equal(old, back.Intents[0].Previous!.Description);
+        Assert.Equal(reviewed.UseCases[0].Slug, back.Intents[0].Previous!.UseCase);
+        Assert.Equal(["ana"], back.Intents[0].Previous!.Approvals);
+        Assert.Null(back.Intents[1].Previous);
+        Assert.Null(Proposals.Review(back, "ana").Approve(back.Intents[0].Id).Done().Intents[0].Previous);
+
+        Assert.StartsWith(LlmPrompts.ReviewedIntentsRule, Proposals.ProposeUserPrompt("x", [], reviewed));
+        Assert.Equal(Proposals.ProposeUserPrompt("x", []), Proposals.ProposeUserPrompt("x", [], null));
+    }
+
     [Fact]
     public void CarryReviewKeepsVerdictsForUnchangedIntentsAndReappliesAmendments()
     {

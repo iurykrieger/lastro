@@ -106,8 +106,18 @@ export interface ProposalIntent {
   approvals: string[];
   reviewNote?: string;
   originalDescription?: string;
+  /** Set when an approved or amended intent came back to review after a re-extraction: what the reviewer had approved. Cleared by the next review of the intent. */
+  previous?: PreviousWording;
   /** Bootstrap: the files, tests and commits the behavior was read from. */
   grounds?: Grounds;
+}
+
+/** The wording a reviewer approved before a re-extraction sent the intent back to review. */
+export interface PreviousWording {
+  description: string;
+  /** The slug of the use case the approved intent changed. */
+  useCase: string;
+  approvals: string[];
 }
 
 export interface UseCaseChange {
@@ -290,6 +300,8 @@ export interface ProposeInput {
   policy: ProposalPolicy;
   /** Use-case ids other open proposals already reserved for their adds; new adds number after them too. */
   reserved?: string[];
+  /** On a re-extraction: the proposal as reviewed so far. Its reviewed intents go into the request so the AI keeps their wording. */
+  previous?: Proposal;
 }
 
 /** Use-case ids reserved by the adds of proposals that are not applied or closed (excluding `except`). */
@@ -430,24 +442,36 @@ export function proposalFromExtraction(input: ProposeInput, out: ProposeOut): Pr
   return p;
 }
 
+/** The slug of the use case an intent changes (ids of added use cases are reserved again on every extraction; slugs are stable). */
+export function useCaseSlugOf(p: Proposal, useCase: string): string {
+  return p.useCases.find((c) => c.useCase === useCase)?.slug ?? useCase;
+}
+
 /**
  * Carry a previous review over to a fresh extraction of edited prose, like a pull
  * request keeps the approvals of untouched files. An intent with the same change,
- * use case and description (ignoring case and spacing) keeps its status and approvals;
+ * use case slug and description (ignoring case and spacing) keeps its status and approvals;
  * an amended one is reapplied when the LLM repeats its original reading of the same
- * quote. Everything else needs review. Decisions with the same question keep their
- * answer, and threads carry over.
+ * quote. Everything else needs review; an intent that was approved or amended before
+ * (same slug, or same quote) comes back with the wording the reviewer approved as
+ * `previous`. Decisions with the same question keep their answer, and threads carry over.
  */
 export function carryProposalReview(previous: Proposal, next: Proposal): Proposal {
   const out = structuredClone(next);
   const norm = (s: string) => s.replace(/\s+/g, " ").trim().toLowerCase();
-  const key = (i: ProposalIntent, d: string) => `${i.change}|${i.useCase}|${norm(d)}`;
+  const key = (p: Proposal, i: ProposalIntent, d: string) => `${i.change}|${useCaseSlugOf(p, i.useCase)}|${norm(d)}`;
   const reviewed = previous.intents.filter((i) => i.status !== "proposed" || i.approvals.length);
   for (const it of out.intents) {
-    const same = reviewed.find((p) => key(p, p.description) === key(it, it.description));
-    const amended = reviewed.find((p) => p.status === "amended" && p.originalDescription && key(p, p.originalDescription) === key(it, it.description) && norm(p.source.quote) === norm(it.source.quote));
+    const same = reviewed.find((p) => key(previous, p, p.description) === key(out, it, it.description));
+    const amended = reviewed.find((p) => p.status === "amended" && p.originalDescription && key(previous, p, p.originalDescription) === key(out, it, it.description) && norm(p.source.quote) === norm(it.source.quote));
     const from = same ?? amended;
-    if (!from) continue;
+    if (!from) {
+      const before = previous.intents.find((p) => p.slug === it.slug) ?? previous.intents.find((p) => norm(p.source.quote) === norm(it.source.quote));
+      if (before && (before.status === "approved" || before.status === "amended"))
+        it.previous = { description: before.description, useCase: useCaseSlugOf(previous, before.useCase), approvals: [...before.approvals] };
+      else if (before?.previous && before.status === "proposed") it.previous = structuredClone(before.previous);
+      continue;
+    }
     if (amended && !same) {
       it.originalDescription = it.description;
       it.description = amended.description;
@@ -569,6 +593,7 @@ export class ProposalReview {
       if (it.status === "rejected") throw new Error(`${it.id} is rejected; amend it to bring it back`);
       if (it.status === "proposed") it.status = "approved";
       if (!it.approvals.includes(this.reviewer)) it.approvals.push(this.reviewer);
+      delete it.previous;
     }
     return this;
   }
@@ -593,6 +618,7 @@ export class ProposalReview {
     it.status = "amended";
     it.reviewNote = `${note} (${this.reviewer})`;
     it.approvals = [this.reviewer];
+    delete it.previous;
     this.change(it.useCase).stale = true;
     return this;
   }
@@ -603,6 +629,7 @@ export class ProposalReview {
     it.status = "rejected";
     it.reviewNote = `${note} (${this.reviewer})`;
     it.approvals = [];
+    delete it.previous;
     const c = this.change(it.useCase);
     c.stale = c.intents.some((i) => this.p.intents.find((x) => x.id === i)?.status !== "rejected");
     return this;

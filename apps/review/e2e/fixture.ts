@@ -119,6 +119,8 @@ export function proposals(): Proposal[] {
         replaces: [],
         status: "proposed",
         approvals: [],
+        // Bruno approved an earlier extraction's wording; the prose changed and the intent came back.
+        previous: { description: "Express shipping always pays its fee.", useCase: "free-shipping", approvals: ["bruno"] },
       },
       {
         id: "P-002.I-03",

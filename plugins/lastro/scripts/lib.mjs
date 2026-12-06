@@ -286,6 +286,36 @@ function groundsLine(g) {
   return `↳ ${parts.join("; ")}`;
 }
 
+/** Word-level diff (longest common subsequence): [{ op: "same" | "add" | "del", text }]. */
+export function wordDiff(before, after) {
+  const a = before.split(/\s+/).filter(Boolean);
+  const b = after.split(/\s+/).filter(Boolean);
+  const n = a.length, m = b.length;
+  const L = Array.from({ length: n + 1 }, () => new Array(m + 1).fill(0));
+  for (let x = n - 1; x >= 0; x--) for (let y = m - 1; y >= 0; y--) L[x][y] = a[x] === b[y] ? L[x + 1][y + 1] + 1 : Math.max(L[x + 1][y], L[x][y + 1]);
+  const out = [];
+  const push = (op, text) => (out.at(-1)?.op === op ? (out.at(-1).text += ` ${text}`) : out.push({ op, text }));
+  let x = 0, y = 0;
+  while (x < n && y < m) {
+    if (a[x] === b[y]) (push("same", a[x]), x++, y++);
+    else if (L[x + 1][y] >= L[x][y + 1]) push("del", a[x++]);
+    else push("add", b[y++]);
+  }
+  while (x < n) push("del", a[x++]);
+  while (y < m) push("add", b[y++]);
+  return out;
+}
+
+/** Why an approved intent came back to review, and what changed since the approval, as Markdown lines. */
+function previousLines(p, i) {
+  if (!i.previous) return [];
+  const slug = p.useCases.find((c) => c.useCase === i.useCase)?.slug ?? i.useCase;
+  const same = i.previous.description.replace(/\s+/g, " ").trim().toLowerCase() === i.description.replace(/\s+/g, " ").trim().toLowerCase();
+  if (same) return [`↺ came back only because it moved from use case \`${i.previous.useCase}\` to \`${slug}\`; the text is what ${i.previous.approvals.join(", ") || "the reviewer"} approved`];
+  const diff = wordDiff(i.previous.description, i.description).map((d) => (d.op === "add" ? `**${d.text}**` : d.op === "del" ? `~~${d.text}~~` : d.text)).join(" ");
+  return [`↺ came back because its text changed since ${i.previous.approvals.join(", ") || "the reviewer"} approved it: ${diff}`];
+}
+
 export function renderReview(s) {
   const p = s.proposal;
   if (!p) return `Lastro: no proposal to review. ${nextStep(s)}`;
@@ -308,6 +338,7 @@ export function renderReview(s) {
     out.push("", `**${change.useCase} ${change.name}** (${CHANGE_LABEL[change.change]}${change.stale ? ", description stale" : ""})`, "");
     for (const i of intents) {
       out.push(`- **${short(s, i.id)}** ${i.description} _(${status(i)})_`);
+      for (const l of previousLines(p, i)) out.push(`  ${l}`);
       if (i.grounds) out.push(`  ${groundsLine(i.grounds)}`);
       else if (i.source?.quote) out.push(`  > ${i.source.quote.replace(/\s+/g, " ").trim()}`);
       for (const r of replacedLines(s, i)) out.push(`  - ⚠ ${r}`);

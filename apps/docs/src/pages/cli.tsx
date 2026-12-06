@@ -103,7 +103,7 @@ export function CliOverview() {
         Creates the next proposal (<C>P-001</C>, <C>P-002</C>...) from a prose file and extracts its intents against the current use cases and their proofs (AI
         step). <C>--as</C> records who submitted the prose. Each intent adds, changes or removes one use case and lists the existing proofs it replaces on purpose.
         Exits 1 while the review is pending. To change the prose, edit <C>.lastro/proposals/P-001-&lt;slug&gt;.md</C> and run <C>propose</C> on it again (or pass{" "}
-        <C>--proposal P-001</C>): intents that did not change keep their review. Intents may come with <A to="concepts/intents">views</A>; the request lists the
+        <C>--proposal P-001</C>): intents that did not change keep their review, and when every review carries over and nothing waits, the proposal stays approved. Intents may come with <A to="concepts/intents">views</A>; the request lists the
         workspace's models and their fields, and a view the SDK drops is reported under <C>warnings</C>.
       </P>
       <Code lang="bash" code={`$ lastro propose docs/shipping.md --as ana`} />

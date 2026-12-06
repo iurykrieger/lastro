@@ -329,6 +329,14 @@ public class InteropTests
         Same("the re-extraction handoff", n.Body, (await DotNet(dir, "propose", edited, "--proposal", "P-001", "--as", "ana")).Body);
         Assert.Contains("<reviewed-intents>", File.ReadAllText(Text(n.Body, "request")));
 
+        // The same intents come back: every review carries over and the proposal stays approved, in both CLIs.
+        Answer(n.Body, "propose.json");
+        n = Node(dir, "propose", edited, "--proposal", "P-001", "--as", "ana");
+        Assert.True(n.Code == 0 && n.Body["proposal"]!["approved"]!.GetValue<bool>(), n.Body.ToJsonString());
+        var again = await DotNet(dir, "propose", edited, "--proposal", "P-001", "--as", "ana");
+        Assert.True(again.Code == 0 && again.Body["proposal"]!["approved"]!.GetValue<bool>(), again.Body.ToJsonString());
+        Same("status after a re-extraction that carried every review", Node(dir, "status", "P-001").Body, (await DotNet(dir, "status", "P-001")).Body);
+
         // Both ask the same derive question; TypeScript derives, .NET proves.
         n = Node(dir, "derive", "P-001");
         Same("the derive handoff", n.Body, (await DotNet(dir, "derive", "P-001")).Body);

@@ -288,6 +288,17 @@ for await (const line of createInterface({ input: process.stdin })) process.stdo
 	if req := string(must(os.ReadFile(tsBody["request"].(string)))); !strings.Contains(req, "<models>") {
 		t.Fatal("the extraction request names the models views may use (P-009)")
 	}
+	// The same intents come back: every review carries over and the proposal stays approved, in both CLIs.
+	copyFile(t, filepath.Join(example, "answers", "propose.json"), tsBody["answer"].(string))
+	if code, body := ts("propose", edited, "--proposal", "P-001", "--as", "ana"); code != 0 || body["proposal"].(map[string]any)["approved"] != true {
+		t.Fatal("a re-extraction that carries every review stays approved (TS)", body)
+	}
+	if code, body := goCLI(t, ws, "propose", edited, "--proposal", "P-001", "--as", "ana"); code != 0 || body["proposal"].(map[string]any)["approved"] != true {
+		t.Fatal("a re-extraction that carries every review stays approved (Go)", body)
+	}
+	_, a = ts("status", "P-001")
+	_, b = goCLI(t, ws, "status", "P-001")
+	same("status after a re-extraction that carried every review", a, b)
 
 	// Both ask the same derive question; the TS CLI derives, the Go CLI proves.
 	_, tsBody = ts("derive", "P-001")

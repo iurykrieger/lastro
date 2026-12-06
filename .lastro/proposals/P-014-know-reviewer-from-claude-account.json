@@ -4,10 +4,10 @@
   "slug": "know-reviewer-from-claude-account",
   "name": "Know the reviewer from the Claude account",
   "description": "The reviewer's name comes from LASTRO_REVIEWER, then the Claude account signed in on the machine (name only, never a token or the full email), then git; the review app shows its source and agents are still refused.",
-  "status": "changes-requested",
+  "status": "approved",
   "submittedBy": "Iury",
   "prose": "# Know the reviewer from the Claude account\n\nThe review app and the plugin need the reviewer's name to record each approval, amendment, rejection and answer.\nToday the name comes from `LASTRO_REVIEWER` or, failing that, from git's `user.name`, which is often missing or\ndifferent from the name people know the reviewer by. A person who reviews through Claude is already signed in to a\nClaude account, so Lastro uses that account's name as the reviewer when nothing more specific is set.\n\n## Where the reviewer's name comes from\n\nThe reviewer is found in this order, and the first one that gives a name wins:\n\n1. `LASTRO_REVIEWER`, as today (set to an empty value, it still makes every reviewer type their name).\n2. The Claude account signed in on this machine: the account's display name, read from Claude Code's own account\n   record on this machine (or the Claude desktop app's when Claude Code has none). Lastro reads only the name and the\n   email address, never a token, and never calls the network to find them.\n3. git's `user.name`, as today.\n\nWhen none gives a name, the review app asks the reviewer to type it, as today.\n\n## The reviewer is a person, never the agent\n\nThe account is the human who signed in to Claude, not the agent that runs in it: the agent still never reviews, and a\nname that belongs to an agent (claude, codex, agent, assistant, ai, bot) is still refused wherever it comes from. When\nthe account has no display name, Lastro uses the part of its email address before the `@`, and it never records or\nshows the full email address.\n\n## Where people see it\n\nThe review app's header shows the reviewer's name and where it came from (environment, Claude account or git), and the\nreviewer can still change it for the session. `lastro ui` and the plugin's hooks start the review app with that\nreviewer, and the plugin's review says in one line who will be recorded as the reviewer. The CLI's `lastro review\n--as <name>` keeps taking the name it is given; `lastro whoami` prints the reviewer Lastro would use and its source as\nJSON. The Go and .NET CLIs find the reviewer the same way.\n\n## Tests\n\nThe SDK and plugin tests run with a fake home folder that holds a Claude account record, one without a display name\nand one with none at all, and check the order above, the email fallback, that a token in the record is never read\ninto the output, and that an agent's name is refused. The review app's Playwright tests check the header shows the\nreviewer and its source.",
-  "baseline": "sha256:b56f9d36a93a3e8763fa6a8fb91ca2a084c9a04885d1a3de71b69b26a8afa5d0",
+  "baseline": "sha256:c33bda8f79d74cf823f6ab3e6ffa46d237d9382d7d5aba7d0d5fd819cfa71388",
   "intents": [
     {
       "id": "P-014.I-01",
@@ -15,7 +15,7 @@
       "name": "Find the reviewer's name in a fixed order",
       "description": "Sempre pegar ou do CLAUDE ACCOUNT ou do CODEX ACCOUNT, ou do GITHUB_EMAIL. Se não encontrar nenhum, perguntar",
       "change": "add",
-      "useCase": "UC-080",
+      "useCase": "UC-079",
       "provability": "formal",
       "source": {
         "quote": "The reviewer is found in this order, and the first one that gives a name wins:",
@@ -80,7 +80,7 @@
       "name": "Read the name of the Claude account signed in on this machine",
       "description": "Lastro reads the account's display name from Claude Code's own account record on this machine, or from the Claude desktop app's when Claude Code has none.",
       "change": "add",
-      "useCase": "UC-080",
+      "useCase": "UC-079",
       "provability": "empirical",
       "source": {
         "quote": "the account's display name, read from Claude Code's own account",
@@ -99,7 +99,7 @@
       "name": "Read only the name and email, offline",
       "description": "From the account record Lastro reads only the name and the email address, never a token, and never calls the network to find them.",
       "change": "add",
-      "useCase": "UC-080",
+      "useCase": "UC-079",
       "provability": "formal",
       "source": {
         "quote": "Lastro reads only the name and the",
@@ -118,7 +118,7 @@
       "name": "Use the email's local part when the account has no display name, never the full email",
       "description": "When the account has no display name Lastro uses the part of its email address before the @, and it never records or shows the full email address.",
       "change": "add",
-      "useCase": "UC-080",
+      "useCase": "UC-079",
       "provability": "formal",
       "source": {
         "quote": "Lastro uses the part of its email address before the `@`, and it never records or",
@@ -137,7 +137,7 @@
       "name": "An agent's name is refused wherever it comes from",
       "description": "The account is the human signed in to Claude, not the agent; an agent's name (claude, codex, agent, assistant, ai, bot) is refused as the reviewer whatever its source.",
       "change": "add",
-      "useCase": "UC-080",
+      "useCase": "UC-079",
       "provability": "formal",
       "source": {
         "quote": "name that belongs to an agent (claude, codex, agent, assistant, ai, bot) is still refused wherever it comes from",
@@ -156,7 +156,7 @@
       "name": "Show the reviewer and its source in the review app",
       "description": "The review app's header shows the reviewer's name and where it came from (environment, Claude account or git), and the reviewer can still change it for the session.",
       "change": "add",
-      "useCase": "UC-080",
+      "useCase": "UC-079",
       "provability": "empirical",
       "source": {
         "quote": "The review app's header shows the reviewer's name and where it came from (environment, Claude account or git), and the",
@@ -211,7 +211,7 @@
       "name": "lastro ui and the plugin start the app with that reviewer",
       "description": "`lastro ui` and the plugin's hooks start the review app with the reviewer found this way, and the plugin's review says in one line who will be recorded as the reviewer.",
       "change": "add",
-      "useCase": "UC-080",
+      "useCase": "UC-079",
       "provability": "empirical",
       "source": {
         "quote": "the plugin's review says in one line who will be recorded as the reviewer",
@@ -230,7 +230,7 @@
       "name": "lastro whoami prints the reviewer and its source",
       "description": "`lastro whoami` prints the reviewer Lastro would use and its source as JSON; `lastro review --as <name>` keeps taking the name it is given; the Go and .NET CLIs find the reviewer the same way.",
       "change": "add",
-      "useCase": "UC-080",
+      "useCase": "UC-079",
       "provability": "empirical",
       "source": {
         "quote": "prints the reviewer Lastro would use and its source as",
@@ -246,11 +246,11 @@
   ],
   "useCases": [
     {
-      "useCase": "UC-080",
+      "useCase": "UC-079",
       "slug": "identify-the-reviewer",
       "change": "add",
       "name": "Identify the reviewer",
-      "after": "The reviewer whose name records each approval, amendment, rejection and answer is the first found among LASTRO_REVIEWER (an empty value makes every reviewer type their name), the Claude account signed in on this machine (its display name from Claude Code's account record, or the Claude desktop app's when Claude Code has none; without a display name, the part of its email before the @), and git's user.name; with none, the review app asks for it. Lastro reads only the account's name and email, never a token, never calls the network, and never records or shows the full email. The account is the human, not the agent: an agent's name (claude, codex, agent, assistant, ai, bot) is refused from any source. The review app's header shows the reviewer and its source (environment, Claude account or git) and lets the reviewer change it for the session; `lastro ui` and the plugin's hooks start the app with that reviewer and the plugin's review names it in one line; `lastro whoami` prints the reviewer and its source as JSON; `lastro review --as <name>` keeps using the given name. The TypeScript, Go and .NET CLIs find the reviewer the same way.",
+      "after": "The reviewer whose name records each approval, amendment, rejection and answer is the first found among: LASTRO_REVIEWER, an explicit override (set but empty, it makes every reviewer type their name); the Claude account signed in on this machine (its display name from Claude Code's account record, or the Claude desktop app's when Claude Code has none); the Codex account signed in on this machine (the name in Codex's sign-in record); and the part before the @ of git's user.email. With none, the review app asks the reviewer to type it. An account without a display name gives the part of its email before the @. From an account record Lastro reads only the name and the email address, never an access or refresh token or an API key (for Codex, only the name and email claims of the identity statement it keeps from sign-in), never calls the network, and never records or shows a full email address. The account is the human, not the agent: an agent's name (claude, codex, agent, assistant, ai, bot) is refused from any source, and the next source is tried. The review app's header shows the reviewer and its source (environment, Claude account, Codex account or git) and lets the reviewer change it for the session; `lastro ui` and the plugin's hooks start the app with that reviewer and the plugin's review names it in one line; `lastro whoami` prints the reviewer and its source as JSON; `lastro review --as <name>` keeps using the given name. The TypeScript, Go and .NET CLIs find the reviewer the same way.",
       "intents": [
         "P-014.I-01",
         "P-014.I-02",
@@ -260,8 +260,7 @@
         "P-014.I-06",
         "P-014.I-07",
         "P-014.I-08"
-      ],
-      "stale": true
+      ]
     }
   ],
   "decisions": [
@@ -301,5 +300,7 @@
     "submitterCanApprove": true
   },
   "proofs": [],
-  "supersedes": []
+  "supersedes": [],
+  "hash": "sha256:e26428fc786404e7d18eb051530962ca8fae1ae864c3baa731d1bd4c6b2bcd22",
+  "snapshots": []
 }

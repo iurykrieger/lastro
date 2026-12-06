@@ -3399,6 +3399,217 @@
           "type": "bool"
         }
       }
+    },
+    "reviewer_order": {
+      "name": "reviewer_order",
+      "inputs": {
+        "env": {
+          "type": "enum",
+          "values": [
+            "unset",
+            "empty",
+            "Ana",
+            "claude"
+          ]
+        },
+        "claude": {
+          "type": "enum",
+          "values": [
+            "none",
+            "Iury",
+            "email-only",
+            "Claude"
+          ]
+        },
+        "codex": {
+          "type": "enum",
+          "values": [
+            "none",
+            "Iury K",
+            "codex"
+          ]
+        },
+        "git": {
+          "type": "enum",
+          "values": [
+            "none",
+            "iury-k",
+            "bot"
+          ]
+        }
+      },
+      "outputs": {
+        "reviewer": {
+          "type": "enum",
+          "values": [
+            "Ana",
+            "Iury",
+            "iury.k",
+            "Iury K",
+            "iury-k",
+            "(asks)"
+          ]
+        },
+        "source": {
+          "type": "enum",
+          "values": [
+            "env",
+            "claude",
+            "codex",
+            "git",
+            "none"
+          ]
+        },
+        "leaked": {
+          "type": "bool"
+        },
+        "agent": {
+          "type": "bool"
+        }
+      }
+    },
+    "reviewer_record": {
+      "name": "reviewer_record",
+      "inputs": {
+        "record": {
+          "type": "enum",
+          "values": [
+            "none",
+            "code",
+            "config-dir",
+            "desktop",
+            "code-and-desktop"
+          ]
+        },
+        "platform": {
+          "type": "enum",
+          "values": [
+            "linux",
+            "darwin",
+            "windows"
+          ]
+        }
+      },
+      "outputs": {
+        "name": {
+          "type": "enum",
+          "values": [
+            "(none)",
+            "Code",
+            "ConfigDir",
+            "Desktop"
+          ]
+        }
+      }
+    },
+    "reviewer_snapshot": {
+      "name": "reviewer_snapshot",
+      "inputs": {
+        "source": {
+          "type": "enum",
+          "values": [
+            "env",
+            "claude",
+            "codex",
+            "git",
+            "none"
+          ]
+        }
+      },
+      "outputs": {
+        "reviewer": {
+          "type": "enum",
+          "values": [
+            "Ana",
+            "Iury",
+            "Iury K",
+            "iury-k",
+            "(asks)"
+          ]
+        },
+        "source": {
+          "type": "enum",
+          "values": [
+            "env",
+            "claude",
+            "codex",
+            "git",
+            "none"
+          ]
+        },
+        "leaked": {
+          "type": "bool"
+        },
+        "agent": {
+          "type": "bool"
+        },
+        "exposes": {
+          "type": "bool"
+        }
+      }
+    },
+    "plugin_reviewer_line": {
+      "name": "plugin_reviewer_line",
+      "inputs": {
+        "source": {
+          "type": "enum",
+          "values": [
+            "env",
+            "claude",
+            "none"
+          ]
+        }
+      },
+      "outputs": {
+        "oneLine": {
+          "type": "bool"
+        },
+        "namesReviewer": {
+          "type": "bool"
+        },
+        "namesSource": {
+          "type": "bool"
+        },
+        "asks": {
+          "type": "bool"
+        },
+        "leaked": {
+          "type": "bool"
+        }
+      }
+    },
+    "whoami_parity": {
+      "name": "whoami_parity",
+      "inputs": {
+        "cli": {
+          "type": "enum",
+          "values": [
+            "ts",
+            "go",
+            "dotnet"
+          ]
+        },
+        "home": {
+          "type": "enum",
+          "values": [
+            "claude",
+            "codex",
+            "git",
+            "none"
+          ]
+        }
+      },
+      "outputs": {
+        "json": {
+          "type": "bool"
+        },
+        "same": {
+          "type": "bool"
+        },
+        "leaked": {
+          "type": "bool"
+        }
+      }
     }
   },
   "subjects": {
@@ -3797,6 +4008,26 @@
     "docs_notation": {
       "module": "./sdks/typescript/subjects/notation.mjs",
       "export": "docsNotation"
+    },
+    "reviewer_order": {
+      "module": "./sdks/typescript/subjects/reviewer.mjs",
+      "export": "reviewerOrder"
+    },
+    "reviewer_record": {
+      "module": "./sdks/typescript/subjects/reviewer.mjs",
+      "export": "reviewerRecord"
+    },
+    "reviewer_snapshot": {
+      "module": "./sdks/typescript/subjects/reviewer.mjs",
+      "export": "reviewerSnapshot"
+    },
+    "plugin_reviewer_line": {
+      "module": "./plugins/lastro/subjects/review-ui.mjs",
+      "export": "pluginReviewerLine"
+    },
+    "whoami_parity": {
+      "module": "./sdks/typescript/subjects/reviewer.mjs",
+      "export": "whoami"
     }
   },
   "review": {

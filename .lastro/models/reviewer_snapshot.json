@@ -1,0 +1,1 @@
+{"name":"reviewer_snapshot","inputs":{"source":{"type":"enum","values":["env","claude","codex","git","none"]}},"outputs":{"reviewer":{"type":"enum","values":["Ana","Iury","Iury K","iury-k","(asks)"]},"source":{"type":"enum","values":["env","claude","codex","git","none"]},"leaked":{"type":"bool"},"agent":{"type":"bool"},"exposes":{"type":"bool"}}}

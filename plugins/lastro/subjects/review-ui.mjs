@@ -4,7 +4,9 @@
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { handle, waitingItems } from "../scripts/lastro-plugin.mjs";
+import { fileURLToPath } from "node:url";
+import { handle, reviewerLine, waitingItems } from "../scripts/lastro-plugin.mjs";
+import { loadWorkspace } from "../scripts/lib.mjs";
 
 const STUB = `const fs = require("fs");
 const a = process.argv.slice(2);
@@ -57,6 +59,37 @@ export function reviewUiOpen({ fresh, starts, browser, off }) {
       saysFailed: context.includes("The review UI could not start: the review UI cannot start: no free port") && (out.systemMessage ?? "").includes("The review UI could not start"),
     };
   } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+}
+
+// P-014.I-07: the plugin's review says in one line who will be recorded as the reviewer, through the real `lastro
+// whoami`, on a machine whose home folder holds a Claude account (or nothing), with LASTRO_REVIEWER set or not.
+const CLI_JS = join(fileURLToPath(new URL("../../..", import.meta.url)), "sdks", "typescript", "dist", "src", "cli.js");
+export function pluginReviewerLine({ source }) {
+  const root = mkdtempSync(join(tmpdir(), "lastro-reviewer-line-"));
+  const vars = {
+    HOME: root, USERPROFILE: root, APPDATA: join(root, "AppData", "Roaming"), XDG_CONFIG_HOME: join(root, ".config"),
+    CLAUDE_CONFIG_DIR: undefined, CODEX_HOME: undefined, GIT_CONFIG_GLOBAL: join(root, ".gitconfig"), GIT_CONFIG_NOSYSTEM: "1",
+    LASTRO_REVIEWER: source === "env" ? "Ana" : undefined,
+  };
+  const saved = Object.fromEntries(Object.keys(vars).map((k) => [k, process.env[k]]));
+  try {
+    mkdirSync(join(root, ".lastro"), { recursive: true });
+    writeFileSync(join(root, ".gitconfig"), "");
+    writeFileSync(join(root, ".lastro", "plugin.json"), JSON.stringify({ enabled: true, cli: `"${process.execPath}" "${CLI_JS}"` }));
+    if (source === "claude") writeFileSync(join(root, ".claude.json"), JSON.stringify({ primaryApiKey: "sk-secret", oauthAccount: { displayName: "Iury", emailAddress: "iury@example.com" } }));
+    for (const [k, v] of Object.entries(vars)) v === undefined ? delete process.env[k] : (process.env[k] = v);
+    const line = reviewerLine(loadWorkspace(root));
+    return {
+      oneLine: !line.includes("\n") && line.length > 0,
+      namesReviewer: line.startsWith(`Reviewer: ${source === "env" ? "Ana" : "Iury"} (`),
+      namesSource: line.includes(source === "env" ? "(from LASTRO_REVIEWER)" : "(from the Claude account signed in on this machine)"),
+      asks: line === "No reviewer name was found: the review UI asks the user for theirs.",
+      leaked: /sk-secret|@/.test(line),
+    };
+  } finally {
+    for (const [k, v] of Object.entries(saved)) v === undefined ? delete process.env[k] : (process.env[k] = v);
     rmSync(root, { recursive: true, force: true });
   }
 }

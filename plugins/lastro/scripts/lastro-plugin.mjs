@@ -343,7 +343,7 @@ export function handle(event, input, env = process.env) {
               `Lastro started the review UI for ${s.proposal.id}: ${ui.url}`,
               reviewer,
               where,
-              `Then tell the user in one line that the review of ${s.proposal.id} is open in the review UI, with the address and who will be recorded as the reviewer, and wait. Do not ask the decisions or the intents in the chat: the user answers them in the UI, which records each one as theirs.`,
+              `Then tell the user in one line that the review of ${s.proposal.id} is open in the review UI, with the address, and wait; name the reviewer above in the same line. Do not ask the decisions or the intents in the chat: the user answers them in the UI, which records each one as theirs.`,
               `When they say they are done, run \`${ws.config.cli} status ${s.proposal.id}\`: once it is approved, derive the proofs. Until then source edits stay blocked.`,
             ].join("\n"),
           },

@@ -1,0 +1,1 @@
+{"name":"plugin_reviewer_line","inputs":{"source":{"type":"enum","values":["env","claude","none"]}},"outputs":{"oneLine":{"type":"bool"},"namesReviewer":{"type":"bool"},"namesSource":{"type":"bool"},"asks":{"type":"bool"},"leaked":{"type":"bool"}}}

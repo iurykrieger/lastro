@@ -1,0 +1,1 @@
+{"name":"reviewer_record","inputs":{"record":{"type":"enum","values":["none","code","config-dir","desktop","code-and-desktop"]},"platform":{"type":"enum","values":["linux","darwin","windows"]}},"outputs":{"name":{"type":"enum","values":["(none)","Code","ConfigDir","Desktop"]}}}

@@ -1,0 +1,3247 @@
+{
+  "model": "find_counts",
+  "subject": "find_counts",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "a": "proposed",
+        "b": "proposed",
+        "byAna": false,
+        "c": "proposed",
+        "stageFilter": "any"
+      },
+      "after": {
+        "proposed": 3,
+        "testing": 0,
+        "done": 0,
+        "shown": 3
+      }
+    },
+    {
+      "input": {
+        "a": "proposed",
+        "b": "proposed",
+        "byAna": false,
+        "c": "proposed",
+        "stageFilter": "proposed"
+      },
+      "after": {
+        "proposed": 3,
+        "testing": 0,
+        "done": 0,
+        "shown": 3
+      }
+    },
+    {
+      "input": {
+        "a": "proposed",
+        "b": "proposed",
+        "byAna": false,
+        "c": "proposed",
+        "stageFilter": "testing"
+      },
+      "after": {
+        "proposed": 3,
+        "testing": 0,
+        "done": 0,
+        "shown": 0
+      }
+    },
+    {
+      "input": {
+        "a": "proposed",
+        "b": "proposed",
+        "byAna": false,
+        "c": "proposed",
+        "stageFilter": "done"
+      },
+      "after": {
+        "proposed": 3,
+        "testing": 0,
+        "done": 0,
+        "shown": 0
+      }
+    },
+    {
+      "input": {
+        "a": "proposed",
+        "b": "proposed",
+        "byAna": false,
+        "c": "testing",
+        "stageFilter": "any"
+      },
+      "after": {
+        "proposed": 2,
+        "testing": 1,
+        "done": 0,
+        "shown": 3
+      }
+    },
+    {
+      "input": {
+        "a": "proposed",
+        "b": "proposed",
+        "byAna": false,
+        "c": "testing",
+        "stageFilter": "proposed"
+      },
+      "after": {
+        "proposed": 2,
+        "testing": 1,
+        "done": 0,
+        "shown": 2
+      }
+    },
+    {
+      "input": {
+        "a": "proposed",
+        "b": "proposed",
+        "byAna": false,
+        "c": "testing",
+        "stageFilter": "testing"
+      },
+      "after": {
+        "proposed": 2,
+        "testing": 1,
+        "done": 0,
+        "shown": 1
+      }
+    },
+    {
+      "input": {
+        "a": "proposed",
+        "b": "proposed",
+        "byAna": false,
+        "c": "testing",
+        "stageFilter": "done"
+      },
+      "after": {
+        "proposed": 2,
+        "testing": 1,
+        "done": 0,
+        "shown": 0
+      }
+    },
+    {
+      "input": {
+        "a": "proposed",
+        "b": "proposed",
+        "byAna": false,
+        "c": "done",
+        "stageFilter": "any"
+      },
+      "after": {
+        "proposed": 2,
+        "testing": 0,
+        "done": 1,
+        "shown": 3
+      }
+    },
+    {
+      "input": {
+        "a": "proposed",
+        "b": "proposed",
+        "byAna": false,
+        "c": "done",
+        "stageFilter": "proposed"
+      },
+      "after": {
+        "proposed": 2,
+        "testing": 0,
+        "done": 1,
+        "shown": 2
+      }
+    },
+    {
+      "input": {
+        "a": "proposed",
+        "b": "proposed",
+        "byAna": false,
+        "c": "done",
+        "stageFilter": "testing"
+      },
+      "after": {
+        "proposed": 2,
+        "testing": 0,
+        "done": 1,
+        "shown": 0
+      }
+    },
+    {
+      "input": {
+        "a": "proposed",
+        "b": "proposed",
+        "byAna": false,
+        "c": "done",
+        "stageFilter": "done"
+      },
+      "after": {
+        "proposed": 2,
+        "testing": 0,
+        "done": 1,
+        "shown": 1
+      }
+    },
+    {
+      "input": {
+        "a": "proposed",
+        "b": "proposed",
+        "byAna": true,
+        "c": "proposed",
+        "stageFilter": "any"
+      },
+      "after": {
+        "proposed": 1,
+        "testing": 0,
+        "done": 0,
+        "shown": 1
+      }
+    },
+    {
+      "input": {
+        "a": "proposed",
+        "b": "proposed",
+        "byAna": true,
+        "c": "proposed",
+        "stageFilter": "proposed"
+      },
+      "after": {
+        "proposed": 1,
+        "testing": 0,
+        "done": 0,
+        "shown": 1
+      }
+    },
+    {
+      "input": {
+        "a": "proposed",
+        "b": "proposed",
+        "byAna": true,
+        "c": "proposed",
+        "stageFilter": "testing"
+      },
+      "after": {
+        "proposed": 1,
+        "testing": 0,
+        "done": 0,
+        "shown": 0
+      }
+    },
+    {
+      "input": {
+        "a": "proposed",
+        "b": "proposed",
+        "byAna": true,
+        "c": "proposed",
+        "stageFilter": "done"
+      },
+      "after": {
+        "proposed": 1,
+        "testing": 0,
+        "done": 0,
+        "shown": 0
+      }
+    },
+    {
+      "input": {
+        "a": "proposed",
+        "b": "proposed",
+        "byAna": true,
+        "c": "testing",
+        "stageFilter": "any"
+      },
+      "after": {
+        "proposed": 1,
+        "testing": 0,
+        "done": 0,
+        "shown": 1
+      }
+    },
+    {
+      "input": {
+        "a": "proposed",
+        "b": "proposed",
+        "byAna": true,
+        "c": "testing",
+        "stageFilter": "proposed"
+      },
+      "after": {
+        "proposed": 1,
+        "testing": 0,
+        "done": 0,
+        "shown": 1
+      }
+    },
+    {
+      "input": {
+        "a": "proposed",
+        "b": "proposed",
+        "byAna": true,
+        "c": "testing",
+        "stageFilter": "testing"
+      },
+      "after": {
+        "proposed": 1,
+        "testing": 0,
+        "done": 0,
+        "shown": 0
+      }
+    },
+    {
+      "input": {
+        "a": "proposed",
+        "b": "proposed",
+        "byAna": true,
+        "c": "testing",
+        "stageFilter": "done"
+      },
+      "after": {
+        "proposed": 1,
+        "testing": 0,
+        "done": 0,
+        "shown": 0
+      }
+    },
+    {
+      "input": {
+        "a": "proposed",
+        "b": "proposed",
+        "byAna": true,
+        "c": "done",
+        "stageFilter": "any"
+      },
+      "after": {
+        "proposed": 1,
+        "testing": 0,
+        "done": 0,
+        "shown": 1
+      }
+    },
+    {
+      "input": {
+        "a": "proposed",
+        "b": "proposed",
+        "byAna": true,
+        "c": "done",
+        "stageFilter": "proposed"
+      },
+      "after": {
+        "proposed": 1,
+        "testing": 0,
+        "done": 0,
+        "shown": 1
+      }
+    },
+    {
+      "input": {
+        "a": "proposed",
+        "b": "proposed",
+        "byAna": true,
+        "c": "done",
+        "stageFilter": "testing"
+      },
+      "after": {
+        "proposed": 1,
+        "testing": 0,
+        "done": 0,
+        "shown": 0
+      }
+    },
+    {
+      "input": {
+        "a": "proposed",
+        "b": "proposed",
+        "byAna": true,
+        "c": "done",
+        "stageFilter": "done"
+      },
+      "after": {
+        "proposed": 1,
+        "testing": 0,
+        "done": 0,
+        "shown": 0
+      }
+    },
+    {
+      "input": {
+        "a": "proposed",
+        "b": "testing",
+        "byAna": false,
+        "c": "proposed",
+        "stageFilter": "any"
+      },
+      "after": {
+        "proposed": 2,
+        "testing": 1,
+        "done": 0,
+        "shown": 3
+      }
+    },
+    {
+      "input": {
+        "a": "proposed",
+        "b": "testing",
+        "byAna": false,
+        "c": "proposed",
+        "stageFilter": "proposed"
+      },
+      "after": {
+        "proposed": 2,
+        "testing": 1,
+        "done": 0,
+        "shown": 2
+      }
+    },
+    {
+      "input": {
+        "a": "proposed",
+        "b": "testing",
+        "byAna": false,
+        "c": "proposed",
+        "stageFilter": "testing"
+      },
+      "after": {
+        "proposed": 2,
+        "testing": 1,
+        "done": 0,
+        "shown": 1
+      }
+    },
+    {
+      "input": {
+        "a": "proposed",
+        "b": "testing",
+        "byAna": false,
+        "c": "proposed",
+        "stageFilter": "done"
+      },
+      "after": {
+        "proposed": 2,
+        "testing": 1,
+        "done": 0,
+        "shown": 0
+      }
+    },
+    {
+      "input": {
+        "a": "proposed",
+        "b": "testing",
+        "byAna": false,
+        "c": "testing",
+        "stageFilter": "any"
+      },
+      "after": {
+        "proposed": 1,
+        "testing": 2,
+        "done": 0,
+        "shown": 3
+      }
+    },
+    {
+      "input": {
+        "a": "proposed",
+        "b": "testing",
+        "byAna": false,
+        "c": "testing",
+        "stageFilter": "proposed"
+      },
+      "after": {
+        "proposed": 1,
+        "testing": 2,
+        "done": 0,
+        "shown": 1
+      }
+    },
+    {
+      "input": {
+        "a": "proposed",
+        "b": "testing",
+        "byAna": false,
+        "c": "testing",
+        "stageFilter": "testing"
+      },
+      "after": {
+        "proposed": 1,
+        "testing": 2,
+        "done": 0,
+        "shown": 2
+      }
+    },
+    {
+      "input": {
+        "a": "proposed",
+        "b": "testing",
+        "byAna": false,
+        "c": "testing",
+        "stageFilter": "done"
+      },
+      "after": {
+        "proposed": 1,
+        "testing": 2,
+        "done": 0,
+        "shown": 0
+      }
+    },
+    {
+      "input": {
+        "a": "proposed",
+        "b": "testing",
+        "byAna": false,
+        "c": "done",
+        "stageFilter": "any"
+      },
+      "after": {
+        "proposed": 1,
+        "testing": 1,
+        "done": 1,
+        "shown": 3
+      }
+    },
+    {
+      "input": {
+        "a": "proposed",
+        "b": "testing",
+        "byAna": false,
+        "c": "done",
+        "stageFilter": "proposed"
+      },
+      "after": {
+        "proposed": 1,
+        "testing": 1,
+        "done": 1,
+        "shown": 1
+      }
+    },
+    {
+      "input": {
+        "a": "proposed",
+        "b": "testing",
+        "byAna": false,
+        "c": "done",
+        "stageFilter": "testing"
+      },
+      "after": {
+        "proposed": 1,
+        "testing": 1,
+        "done": 1,
+        "shown": 1
+      }
+    },
+    {
+      "input": {
+        "a": "proposed",
+        "b": "testing",
+        "byAna": false,
+        "c": "done",
+        "stageFilter": "done"
+      },
+      "after": {
+        "proposed": 1,
+        "testing": 1,
+        "done": 1,
+        "shown": 1
+      }
+    },
+    {
+      "input": {
+        "a": "proposed",
+        "b": "testing",
+        "byAna": true,
+        "c": "proposed",
+        "stageFilter": "any"
+      },
+      "after": {
+        "proposed": 1,
+        "testing": 0,
+        "done": 0,
+        "shown": 1
+      }
+    },
+    {
+      "input": {
+        "a": "proposed",
+        "b": "testing",
+        "byAna": true,
+        "c": "proposed",
+        "stageFilter": "proposed"
+      },
+      "after": {
+        "proposed": 1,
+        "testing": 0,
+        "done": 0,
+        "shown": 1
+      }
+    },
+    {
+      "input": {
+        "a": "proposed",
+        "b": "testing",
+        "byAna": true,
+        "c": "proposed",
+        "stageFilter": "testing"
+      },
+      "after": {
+        "proposed": 1,
+        "testing": 0,
+        "done": 0,
+        "shown": 0
+      }
+    },
+    {
+      "input": {
+        "a": "proposed",
+        "b": "testing",
+        "byAna": true,
+        "c": "proposed",
+        "stageFilter": "done"
+      },
+      "after": {
+        "proposed": 1,
+        "testing": 0,
+        "done": 0,
+        "shown": 0
+      }
+    },
+    {
+      "input": {
+        "a": "proposed",
+        "b": "testing",
+        "byAna": true,
+        "c": "testing",
+        "stageFilter": "any"
+      },
+      "after": {
+        "proposed": 1,
+        "testing": 0,
+        "done": 0,
+        "shown": 1
+      }
+    },
+    {
+      "input": {
+        "a": "proposed",
+        "b": "testing",
+        "byAna": true,
+        "c": "testing",
+        "stageFilter": "proposed"
+      },
+      "after": {
+        "proposed": 1,
+        "testing": 0,
+        "done": 0,
+        "shown": 1
+      }
+    },
+    {
+      "input": {
+        "a": "proposed",
+        "b": "testing",
+        "byAna": true,
+        "c": "testing",
+        "stageFilter": "testing"
+      },
+      "after": {
+        "proposed": 1,
+        "testing": 0,
+        "done": 0,
+        "shown": 0
+      }
+    },
+    {
+      "input": {
+        "a": "proposed",
+        "b": "testing",
+        "byAna": true,
+        "c": "testing",
+        "stageFilter": "done"
+      },
+      "after": {
+        "proposed": 1,
+        "testing": 0,
+        "done": 0,
+        "shown": 0
+      }
+    },
+    {
+      "input": {
+        "a": "proposed",
+        "b": "testing",
+        "byAna": true,
+        "c": "done",
+        "stageFilter": "any"
+      },
+      "after": {
+        "proposed": 1,
+        "testing": 0,
+        "done": 0,
+        "shown": 1
+      }
+    },
+    {
+      "input": {
+        "a": "proposed",
+        "b": "testing",
+        "byAna": true,
+        "c": "done",
+        "stageFilter": "proposed"
+      },
+      "after": {
+        "proposed": 1,
+        "testing": 0,
+        "done": 0,
+        "shown": 1
+      }
+    },
+    {
+      "input": {
+        "a": "proposed",
+        "b": "testing",
+        "byAna": true,
+        "c": "done",
+        "stageFilter": "testing"
+      },
+      "after": {
+        "proposed": 1,
+        "testing": 0,
+        "done": 0,
+        "shown": 0
+      }
+    },
+    {
+      "input": {
+        "a": "proposed",
+        "b": "testing",
+        "byAna": true,
+        "c": "done",
+        "stageFilter": "done"
+      },
+      "after": {
+        "proposed": 1,
+        "testing": 0,
+        "done": 0,
+        "shown": 0
+      }
+    },
+    {
+      "input": {
+        "a": "proposed",
+        "b": "done",
+        "byAna": false,
+        "c": "proposed",
+        "stageFilter": "any"
+      },
+      "after": {
+        "proposed": 2,
+        "testing": 0,
+        "done": 1,
+        "shown": 3
+      }
+    },
+    {
+      "input": {
+        "a": "proposed",
+        "b": "done",
+        "byAna": false,
+        "c": "proposed",
+        "stageFilter": "proposed"
+      },
+      "after": {
+        "proposed": 2,
+        "testing": 0,
+        "done": 1,
+        "shown": 2
+      }
+    },
+    {
+      "input": {
+        "a": "proposed",
+        "b": "done",
+        "byAna": false,
+        "c": "proposed",
+        "stageFilter": "testing"
+      },
+      "after": {
+        "proposed": 2,
+        "testing": 0,
+        "done": 1,
+        "shown": 0
+      }
+    },
+    {
+      "input": {
+        "a": "proposed",
+        "b": "done",
+        "byAna": false,
+        "c": "proposed",
+        "stageFilter": "done"
+      },
+      "after": {
+        "proposed": 2,
+        "testing": 0,
+        "done": 1,
+        "shown": 1
+      }
+    },
+    {
+      "input": {
+        "a": "proposed",
+        "b": "done",
+        "byAna": false,
+        "c": "testing",
+        "stageFilter": "any"
+      },
+      "after": {
+        "proposed": 1,
+        "testing": 1,
+        "done": 1,
+        "shown": 3
+      }
+    },
+    {
+      "input": {
+        "a": "proposed",
+        "b": "done",
+        "byAna": false,
+        "c": "testing",
+        "stageFilter": "proposed"
+      },
+      "after": {
+        "proposed": 1,
+        "testing": 1,
+        "done": 1,
+        "shown": 1
+      }
+    },
+    {
+      "input": {
+        "a": "proposed",
+        "b": "done",
+        "byAna": false,
+        "c": "testing",
+        "stageFilter": "testing"
+      },
+      "after": {
+        "proposed": 1,
+        "testing": 1,
+        "done": 1,
+        "shown": 1
+      }
+    },
+    {
+      "input": {
+        "a": "proposed",
+        "b": "done",
+        "byAna": false,
+        "c": "testing",
+        "stageFilter": "done"
+      },
+      "after": {
+        "proposed": 1,
+        "testing": 1,
+        "done": 1,
+        "shown": 1
+      }
+    },
+    {
+      "input": {
+        "a": "proposed",
+        "b": "done",
+        "byAna": false,
+        "c": "done",
+        "stageFilter": "any"
+      },
+      "after": {
+        "proposed": 1,
+        "testing": 0,
+        "done": 2,
+        "shown": 3
+      }
+    },
+    {
+      "input": {
+        "a": "proposed",
+        "b": "done",
+        "byAna": false,
+        "c": "done",
+        "stageFilter": "proposed"
+      },
+      "after": {
+        "proposed": 1,
+        "testing": 0,
+        "done": 2,
+        "shown": 1
+      }
+    },
+    {
+      "input": {
+        "a": "proposed",
+        "b": "done",
+        "byAna": false,
+        "c": "done",
+        "stageFilter": "testing"
+      },
+      "after": {
+        "proposed": 1,
+        "testing": 0,
+        "done": 2,
+        "shown": 0
+      }
+    },
+    {
+      "input": {
+        "a": "proposed",
+        "b": "done",
+        "byAna": false,
+        "c": "done",
+        "stageFilter": "done"
+      },
+      "after": {
+        "proposed": 1,
+        "testing": 0,
+        "done": 2,
+        "shown": 2
+      }
+    },
+    {
+      "input": {
+        "a": "proposed",
+        "b": "done",
+        "byAna": true,
+        "c": "proposed",
+        "stageFilter": "any"
+      },
+      "after": {
+        "proposed": 1,
+        "testing": 0,
+        "done": 0,
+        "shown": 1
+      }
+    },
+    {
+      "input": {
+        "a": "proposed",
+        "b": "done",
+        "byAna": true,
+        "c": "proposed",
+        "stageFilter": "proposed"
+      },
+      "after": {
+        "proposed": 1,
+        "testing": 0,
+        "done": 0,
+        "shown": 1
+      }
+    },
+    {
+      "input": {
+        "a": "proposed",
+        "b": "done",
+        "byAna": true,
+        "c": "proposed",
+        "stageFilter": "testing"
+      },
+      "after": {
+        "proposed": 1,
+        "testing": 0,
+        "done": 0,
+        "shown": 0
+      }
+    },
+    {
+      "input": {
+        "a": "proposed",
+        "b": "done",
+        "byAna": true,
+        "c": "proposed",
+        "stageFilter": "done"
+      },
+      "after": {
+        "proposed": 1,
+        "testing": 0,
+        "done": 0,
+        "shown": 0
+      }
+    },
+    {
+      "input": {
+        "a": "proposed",
+        "b": "done",
+        "byAna": true,
+        "c": "testing",
+        "stageFilter": "any"
+      },
+      "after": {
+        "proposed": 1,
+        "testing": 0,
+        "done": 0,
+        "shown": 1
+      }
+    },
+    {
+      "input": {
+        "a": "proposed",
+        "b": "done",
+        "byAna": true,
+        "c": "testing",
+        "stageFilter": "proposed"
+      },
+      "after": {
+        "proposed": 1,
+        "testing": 0,
+        "done": 0,
+        "shown": 1
+      }
+    },
+    {
+      "input": {
+        "a": "proposed",
+        "b": "done",
+        "byAna": true,
+        "c": "testing",
+        "stageFilter": "testing"
+      },
+      "after": {
+        "proposed": 1,
+        "testing": 0,
+        "done": 0,
+        "shown": 0
+      }
+    },
+    {
+      "input": {
+        "a": "proposed",
+        "b": "done",
+        "byAna": true,
+        "c": "testing",
+        "stageFilter": "done"
+      },
+      "after": {
+        "proposed": 1,
+        "testing": 0,
+        "done": 0,
+        "shown": 0
+      }
+    },
+    {
+      "input": {
+        "a": "proposed",
+        "b": "done",
+        "byAna": true,
+        "c": "done",
+        "stageFilter": "any"
+      },
+      "after": {
+        "proposed": 1,
+        "testing": 0,
+        "done": 0,
+        "shown": 1
+      }
+    },
+    {
+      "input": {
+        "a": "proposed",
+        "b": "done",
+        "byAna": true,
+        "c": "done",
+        "stageFilter": "proposed"
+      },
+      "after": {
+        "proposed": 1,
+        "testing": 0,
+        "done": 0,
+        "shown": 1
+      }
+    },
+    {
+      "input": {
+        "a": "proposed",
+        "b": "done",
+        "byAna": true,
+        "c": "done",
+        "stageFilter": "testing"
+      },
+      "after": {
+        "proposed": 1,
+        "testing": 0,
+        "done": 0,
+        "shown": 0
+      }
+    },
+    {
+      "input": {
+        "a": "proposed",
+        "b": "done",
+        "byAna": true,
+        "c": "done",
+        "stageFilter": "done"
+      },
+      "after": {
+        "proposed": 1,
+        "testing": 0,
+        "done": 0,
+        "shown": 0
+      }
+    },
+    {
+      "input": {
+        "a": "testing",
+        "b": "proposed",
+        "byAna": false,
+        "c": "proposed",
+        "stageFilter": "any"
+      },
+      "after": {
+        "proposed": 2,
+        "testing": 1,
+        "done": 0,
+        "shown": 3
+      }
+    },
+    {
+      "input": {
+        "a": "testing",
+        "b": "proposed",
+        "byAna": false,
+        "c": "proposed",
+        "stageFilter": "proposed"
+      },
+      "after": {
+        "proposed": 2,
+        "testing": 1,
+        "done": 0,
+        "shown": 2
+      }
+    },
+    {
+      "input": {
+        "a": "testing",
+        "b": "proposed",
+        "byAna": false,
+        "c": "proposed",
+        "stageFilter": "testing"
+      },
+      "after": {
+        "proposed": 2,
+        "testing": 1,
+        "done": 0,
+        "shown": 1
+      }
+    },
+    {
+      "input": {
+        "a": "testing",
+        "b": "proposed",
+        "byAna": false,
+        "c": "proposed",
+        "stageFilter": "done"
+      },
+      "after": {
+        "proposed": 2,
+        "testing": 1,
+        "done": 0,
+        "shown": 0
+      }
+    },
+    {
+      "input": {
+        "a": "testing",
+        "b": "proposed",
+        "byAna": false,
+        "c": "testing",
+        "stageFilter": "any"
+      },
+      "after": {
+        "proposed": 1,
+        "testing": 2,
+        "done": 0,
+        "shown": 3
+      }
+    },
+    {
+      "input": {
+        "a": "testing",
+        "b": "proposed",
+        "byAna": false,
+        "c": "testing",
+        "stageFilter": "proposed"
+      },
+      "after": {
+        "proposed": 1,
+        "testing": 2,
+        "done": 0,
+        "shown": 1
+      }
+    },
+    {
+      "input": {
+        "a": "testing",
+        "b": "proposed",
+        "byAna": false,
+        "c": "testing",
+        "stageFilter": "testing"
+      },
+      "after": {
+        "proposed": 1,
+        "testing": 2,
+        "done": 0,
+        "shown": 2
+      }
+    },
+    {
+      "input": {
+        "a": "testing",
+        "b": "proposed",
+        "byAna": false,
+        "c": "testing",
+        "stageFilter": "done"
+      },
+      "after": {
+        "proposed": 1,
+        "testing": 2,
+        "done": 0,
+        "shown": 0
+      }
+    },
+    {
+      "input": {
+        "a": "testing",
+        "b": "proposed",
+        "byAna": false,
+        "c": "done",
+        "stageFilter": "any"
+      },
+      "after": {
+        "proposed": 1,
+        "testing": 1,
+        "done": 1,
+        "shown": 3
+      }
+    },
+    {
+      "input": {
+        "a": "testing",
+        "b": "proposed",
+        "byAna": false,
+        "c": "done",
+        "stageFilter": "proposed"
+      },
+      "after": {
+        "proposed": 1,
+        "testing": 1,
+        "done": 1,
+        "shown": 1
+      }
+    },
+    {
+      "input": {
+        "a": "testing",
+        "b": "proposed",
+        "byAna": false,
+        "c": "done",
+        "stageFilter": "testing"
+      },
+      "after": {
+        "proposed": 1,
+        "testing": 1,
+        "done": 1,
+        "shown": 1
+      }
+    },
+    {
+      "input": {
+        "a": "testing",
+        "b": "proposed",
+        "byAna": false,
+        "c": "done",
+        "stageFilter": "done"
+      },
+      "after": {
+        "proposed": 1,
+        "testing": 1,
+        "done": 1,
+        "shown": 1
+      }
+    },
+    {
+      "input": {
+        "a": "testing",
+        "b": "proposed",
+        "byAna": true,
+        "c": "proposed",
+        "stageFilter": "any"
+      },
+      "after": {
+        "proposed": 0,
+        "testing": 1,
+        "done": 0,
+        "shown": 1
+      }
+    },
+    {
+      "input": {
+        "a": "testing",
+        "b": "proposed",
+        "byAna": true,
+        "c": "proposed",
+        "stageFilter": "proposed"
+      },
+      "after": {
+        "proposed": 0,
+        "testing": 1,
+        "done": 0,
+        "shown": 0
+      }
+    },
+    {
+      "input": {
+        "a": "testing",
+        "b": "proposed",
+        "byAna": true,
+        "c": "proposed",
+        "stageFilter": "testing"
+      },
+      "after": {
+        "proposed": 0,
+        "testing": 1,
+        "done": 0,
+        "shown": 1
+      }
+    },
+    {
+      "input": {
+        "a": "testing",
+        "b": "proposed",
+        "byAna": true,
+        "c": "proposed",
+        "stageFilter": "done"
+      },
+      "after": {
+        "proposed": 0,
+        "testing": 1,
+        "done": 0,
+        "shown": 0
+      }
+    },
+    {
+      "input": {
+        "a": "testing",
+        "b": "proposed",
+        "byAna": true,
+        "c": "testing",
+        "stageFilter": "any"
+      },
+      "after": {
+        "proposed": 0,
+        "testing": 1,
+        "done": 0,
+        "shown": 1
+      }
+    },
+    {
+      "input": {
+        "a": "testing",
+        "b": "proposed",
+        "byAna": true,
+        "c": "testing",
+        "stageFilter": "proposed"
+      },
+      "after": {
+        "proposed": 0,
+        "testing": 1,
+        "done": 0,
+        "shown": 0
+      }
+    },
+    {
+      "input": {
+        "a": "testing",
+        "b": "proposed",
+        "byAna": true,
+        "c": "testing",
+        "stageFilter": "testing"
+      },
+      "after": {
+        "proposed": 0,
+        "testing": 1,
+        "done": 0,
+        "shown": 1
+      }
+    },
+    {
+      "input": {
+        "a": "testing",
+        "b": "proposed",
+        "byAna": true,
+        "c": "testing",
+        "stageFilter": "done"
+      },
+      "after": {
+        "proposed": 0,
+        "testing": 1,
+        "done": 0,
+        "shown": 0
+      }
+    },
+    {
+      "input": {
+        "a": "testing",
+        "b": "proposed",
+        "byAna": true,
+        "c": "done",
+        "stageFilter": "any"
+      },
+      "after": {
+        "proposed": 0,
+        "testing": 1,
+        "done": 0,
+        "shown": 1
+      }
+    },
+    {
+      "input": {
+        "a": "testing",
+        "b": "proposed",
+        "byAna": true,
+        "c": "done",
+        "stageFilter": "proposed"
+      },
+      "after": {
+        "proposed": 0,
+        "testing": 1,
+        "done": 0,
+        "shown": 0
+      }
+    },
+    {
+      "input": {
+        "a": "testing",
+        "b": "proposed",
+        "byAna": true,
+        "c": "done",
+        "stageFilter": "testing"
+      },
+      "after": {
+        "proposed": 0,
+        "testing": 1,
+        "done": 0,
+        "shown": 1
+      }
+    },
+    {
+      "input": {
+        "a": "testing",
+        "b": "proposed",
+        "byAna": true,
+        "c": "done",
+        "stageFilter": "done"
+      },
+      "after": {
+        "proposed": 0,
+        "testing": 1,
+        "done": 0,
+        "shown": 0
+      }
+    },
+    {
+      "input": {
+        "a": "testing",
+        "b": "testing",
+        "byAna": false,
+        "c": "proposed",
+        "stageFilter": "any"
+      },
+      "after": {
+        "proposed": 1,
+        "testing": 2,
+        "done": 0,
+        "shown": 3
+      }
+    },
+    {
+      "input": {
+        "a": "testing",
+        "b": "testing",
+        "byAna": false,
+        "c": "proposed",
+        "stageFilter": "proposed"
+      },
+      "after": {
+        "proposed": 1,
+        "testing": 2,
+        "done": 0,
+        "shown": 1
+      }
+    },
+    {
+      "input": {
+        "a": "testing",
+        "b": "testing",
+        "byAna": false,
+        "c": "proposed",
+        "stageFilter": "testing"
+      },
+      "after": {
+        "proposed": 1,
+        "testing": 2,
+        "done": 0,
+        "shown": 2
+      }
+    },
+    {
+      "input": {
+        "a": "testing",
+        "b": "testing",
+        "byAna": false,
+        "c": "proposed",
+        "stageFilter": "done"
+      },
+      "after": {
+        "proposed": 1,
+        "testing": 2,
+        "done": 0,
+        "shown": 0
+      }
+    },
+    {
+      "input": {
+        "a": "testing",
+        "b": "testing",
+        "byAna": false,
+        "c": "testing",
+        "stageFilter": "any"
+      },
+      "after": {
+        "proposed": 0,
+        "testing": 3,
+        "done": 0,
+        "shown": 3
+      }
+    },
+    {
+      "input": {
+        "a": "testing",
+        "b": "testing",
+        "byAna": false,
+        "c": "testing",
+        "stageFilter": "proposed"
+      },
+      "after": {
+        "proposed": 0,
+        "testing": 3,
+        "done": 0,
+        "shown": 0
+      }
+    },
+    {
+      "input": {
+        "a": "testing",
+        "b": "testing",
+        "byAna": false,
+        "c": "testing",
+        "stageFilter": "testing"
+      },
+      "after": {
+        "proposed": 0,
+        "testing": 3,
+        "done": 0,
+        "shown": 3
+      }
+    },
+    {
+      "input": {
+        "a": "testing",
+        "b": "testing",
+        "byAna": false,
+        "c": "testing",
+        "stageFilter": "done"
+      },
+      "after": {
+        "proposed": 0,
+        "testing": 3,
+        "done": 0,
+        "shown": 0
+      }
+    },
+    {
+      "input": {
+        "a": "testing",
+        "b": "testing",
+        "byAna": false,
+        "c": "done",
+        "stageFilter": "any"
+      },
+      "after": {
+        "proposed": 0,
+        "testing": 2,
+        "done": 1,
+        "shown": 3
+      }
+    },
+    {
+      "input": {
+        "a": "testing",
+        "b": "testing",
+        "byAna": false,
+        "c": "done",
+        "stageFilter": "proposed"
+      },
+      "after": {
+        "proposed": 0,
+        "testing": 2,
+        "done": 1,
+        "shown": 0
+      }
+    },
+    {
+      "input": {
+        "a": "testing",
+        "b": "testing",
+        "byAna": false,
+        "c": "done",
+        "stageFilter": "testing"
+      },
+      "after": {
+        "proposed": 0,
+        "testing": 2,
+        "done": 1,
+        "shown": 2
+      }
+    },
+    {
+      "input": {
+        "a": "testing",
+        "b": "testing",
+        "byAna": false,
+        "c": "done",
+        "stageFilter": "done"
+      },
+      "after": {
+        "proposed": 0,
+        "testing": 2,
+        "done": 1,
+        "shown": 1
+      }
+    },
+    {
+      "input": {
+        "a": "testing",
+        "b": "testing",
+        "byAna": true,
+        "c": "proposed",
+        "stageFilter": "any"
+      },
+      "after": {
+        "proposed": 0,
+        "testing": 1,
+        "done": 0,
+        "shown": 1
+      }
+    },
+    {
+      "input": {
+        "a": "testing",
+        "b": "testing",
+        "byAna": true,
+        "c": "proposed",
+        "stageFilter": "proposed"
+      },
+      "after": {
+        "proposed": 0,
+        "testing": 1,
+        "done": 0,
+        "shown": 0
+      }
+    },
+    {
+      "input": {
+        "a": "testing",
+        "b": "testing",
+        "byAna": true,
+        "c": "proposed",
+        "stageFilter": "testing"
+      },
+      "after": {
+        "proposed": 0,
+        "testing": 1,
+        "done": 0,
+        "shown": 1
+      }
+    },
+    {
+      "input": {
+        "a": "testing",
+        "b": "testing",
+        "byAna": true,
+        "c": "proposed",
+        "stageFilter": "done"
+      },
+      "after": {
+        "proposed": 0,
+        "testing": 1,
+        "done": 0,
+        "shown": 0
+      }
+    },
+    {
+      "input": {
+        "a": "testing",
+        "b": "testing",
+        "byAna": true,
+        "c": "testing",
+        "stageFilter": "any"
+      },
+      "after": {
+        "proposed": 0,
+        "testing": 1,
+        "done": 0,
+        "shown": 1
+      }
+    },
+    {
+      "input": {
+        "a": "testing",
+        "b": "testing",
+        "byAna": true,
+        "c": "testing",
+        "stageFilter": "proposed"
+      },
+      "after": {
+        "proposed": 0,
+        "testing": 1,
+        "done": 0,
+        "shown": 0
+      }
+    },
+    {
+      "input": {
+        "a": "testing",
+        "b": "testing",
+        "byAna": true,
+        "c": "testing",
+        "stageFilter": "testing"
+      },
+      "after": {
+        "proposed": 0,
+        "testing": 1,
+        "done": 0,
+        "shown": 1
+      }
+    },
+    {
+      "input": {
+        "a": "testing",
+        "b": "testing",
+        "byAna": true,
+        "c": "testing",
+        "stageFilter": "done"
+      },
+      "after": {
+        "proposed": 0,
+        "testing": 1,
+        "done": 0,
+        "shown": 0
+      }
+    },
+    {
+      "input": {
+        "a": "testing",
+        "b": "testing",
+        "byAna": true,
+        "c": "done",
+        "stageFilter": "any"
+      },
+      "after": {
+        "proposed": 0,
+        "testing": 1,
+        "done": 0,
+        "shown": 1
+      }
+    },
+    {
+      "input": {
+        "a": "testing",
+        "b": "testing",
+        "byAna": true,
+        "c": "done",
+        "stageFilter": "proposed"
+      },
+      "after": {
+        "proposed": 0,
+        "testing": 1,
+        "done": 0,
+        "shown": 0
+      }
+    },
+    {
+      "input": {
+        "a": "testing",
+        "b": "testing",
+        "byAna": true,
+        "c": "done",
+        "stageFilter": "testing"
+      },
+      "after": {
+        "proposed": 0,
+        "testing": 1,
+        "done": 0,
+        "shown": 1
+      }
+    },
+    {
+      "input": {
+        "a": "testing",
+        "b": "testing",
+        "byAna": true,
+        "c": "done",
+        "stageFilter": "done"
+      },
+      "after": {
+        "proposed": 0,
+        "testing": 1,
+        "done": 0,
+        "shown": 0
+      }
+    },
+    {
+      "input": {
+        "a": "testing",
+        "b": "done",
+        "byAna": false,
+        "c": "proposed",
+        "stageFilter": "any"
+      },
+      "after": {
+        "proposed": 1,
+        "testing": 1,
+        "done": 1,
+        "shown": 3
+      }
+    },
+    {
+      "input": {
+        "a": "testing",
+        "b": "done",
+        "byAna": false,
+        "c": "proposed",
+        "stageFilter": "proposed"
+      },
+      "after": {
+        "proposed": 1,
+        "testing": 1,
+        "done": 1,
+        "shown": 1
+      }
+    },
+    {
+      "input": {
+        "a": "testing",
+        "b": "done",
+        "byAna": false,
+        "c": "proposed",
+        "stageFilter": "testing"
+      },
+      "after": {
+        "proposed": 1,
+        "testing": 1,
+        "done": 1,
+        "shown": 1
+      }
+    },
+    {
+      "input": {
+        "a": "testing",
+        "b": "done",
+        "byAna": false,
+        "c": "proposed",
+        "stageFilter": "done"
+      },
+      "after": {
+        "proposed": 1,
+        "testing": 1,
+        "done": 1,
+        "shown": 1
+      }
+    },
+    {
+      "input": {
+        "a": "testing",
+        "b": "done",
+        "byAna": false,
+        "c": "testing",
+        "stageFilter": "any"
+      },
+      "after": {
+        "proposed": 0,
+        "testing": 2,
+        "done": 1,
+        "shown": 3
+      }
+    },
+    {
+      "input": {
+        "a": "testing",
+        "b": "done",
+        "byAna": false,
+        "c": "testing",
+        "stageFilter": "proposed"
+      },
+      "after": {
+        "proposed": 0,
+        "testing": 2,
+        "done": 1,
+        "shown": 0
+      }
+    },
+    {
+      "input": {
+        "a": "testing",
+        "b": "done",
+        "byAna": false,
+        "c": "testing",
+        "stageFilter": "testing"
+      },
+      "after": {
+        "proposed": 0,
+        "testing": 2,
+        "done": 1,
+        "shown": 2
+      }
+    },
+    {
+      "input": {
+        "a": "testing",
+        "b": "done",
+        "byAna": false,
+        "c": "testing",
+        "stageFilter": "done"
+      },
+      "after": {
+        "proposed": 0,
+        "testing": 2,
+        "done": 1,
+        "shown": 1
+      }
+    },
+    {
+      "input": {
+        "a": "testing",
+        "b": "done",
+        "byAna": false,
+        "c": "done",
+        "stageFilter": "any"
+      },
+      "after": {
+        "proposed": 0,
+        "testing": 1,
+        "done": 2,
+        "shown": 3
+      }
+    },
+    {
+      "input": {
+        "a": "testing",
+        "b": "done",
+        "byAna": false,
+        "c": "done",
+        "stageFilter": "proposed"
+      },
+      "after": {
+        "proposed": 0,
+        "testing": 1,
+        "done": 2,
+        "shown": 0
+      }
+    },
+    {
+      "input": {
+        "a": "testing",
+        "b": "done",
+        "byAna": false,
+        "c": "done",
+        "stageFilter": "testing"
+      },
+      "after": {
+        "proposed": 0,
+        "testing": 1,
+        "done": 2,
+        "shown": 1
+      }
+    },
+    {
+      "input": {
+        "a": "testing",
+        "b": "done",
+        "byAna": false,
+        "c": "done",
+        "stageFilter": "done"
+      },
+      "after": {
+        "proposed": 0,
+        "testing": 1,
+        "done": 2,
+        "shown": 2
+      }
+    },
+    {
+      "input": {
+        "a": "testing",
+        "b": "done",
+        "byAna": true,
+        "c": "proposed",
+        "stageFilter": "any"
+      },
+      "after": {
+        "proposed": 0,
+        "testing": 1,
+        "done": 0,
+        "shown": 1
+      }
+    },
+    {
+      "input": {
+        "a": "testing",
+        "b": "done",
+        "byAna": true,
+        "c": "proposed",
+        "stageFilter": "proposed"
+      },
+      "after": {
+        "proposed": 0,
+        "testing": 1,
+        "done": 0,
+        "shown": 0
+      }
+    },
+    {
+      "input": {
+        "a": "testing",
+        "b": "done",
+        "byAna": true,
+        "c": "proposed",
+        "stageFilter": "testing"
+      },
+      "after": {
+        "proposed": 0,
+        "testing": 1,
+        "done": 0,
+        "shown": 1
+      }
+    },
+    {
+      "input": {
+        "a": "testing",
+        "b": "done",
+        "byAna": true,
+        "c": "proposed",
+        "stageFilter": "done"
+      },
+      "after": {
+        "proposed": 0,
+        "testing": 1,
+        "done": 0,
+        "shown": 0
+      }
+    },
+    {
+      "input": {
+        "a": "testing",
+        "b": "done",
+        "byAna": true,
+        "c": "testing",
+        "stageFilter": "any"
+      },
+      "after": {
+        "proposed": 0,
+        "testing": 1,
+        "done": 0,
+        "shown": 1
+      }
+    },
+    {
+      "input": {
+        "a": "testing",
+        "b": "done",
+        "byAna": true,
+        "c": "testing",
+        "stageFilter": "proposed"
+      },
+      "after": {
+        "proposed": 0,
+        "testing": 1,
+        "done": 0,
+        "shown": 0
+      }
+    },
+    {
+      "input": {
+        "a": "testing",
+        "b": "done",
+        "byAna": true,
+        "c": "testing",
+        "stageFilter": "testing"
+      },
+      "after": {
+        "proposed": 0,
+        "testing": 1,
+        "done": 0,
+        "shown": 1
+      }
+    },
+    {
+      "input": {
+        "a": "testing",
+        "b": "done",
+        "byAna": true,
+        "c": "testing",
+        "stageFilter": "done"
+      },
+      "after": {
+        "proposed": 0,
+        "testing": 1,
+        "done": 0,
+        "shown": 0
+      }
+    },
+    {
+      "input": {
+        "a": "testing",
+        "b": "done",
+        "byAna": true,
+        "c": "done",
+        "stageFilter": "any"
+      },
+      "after": {
+        "proposed": 0,
+        "testing": 1,
+        "done": 0,
+        "shown": 1
+      }
+    },
+    {
+      "input": {
+        "a": "testing",
+        "b": "done",
+        "byAna": true,
+        "c": "done",
+        "stageFilter": "proposed"
+      },
+      "after": {
+        "proposed": 0,
+        "testing": 1,
+        "done": 0,
+        "shown": 0
+      }
+    },
+    {
+      "input": {
+        "a": "testing",
+        "b": "done",
+        "byAna": true,
+        "c": "done",
+        "stageFilter": "testing"
+      },
+      "after": {
+        "proposed": 0,
+        "testing": 1,
+        "done": 0,
+        "shown": 1
+      }
+    },
+    {
+      "input": {
+        "a": "testing",
+        "b": "done",
+        "byAna": true,
+        "c": "done",
+        "stageFilter": "done"
+      },
+      "after": {
+        "proposed": 0,
+        "testing": 1,
+        "done": 0,
+        "shown": 0
+      }
+    },
+    {
+      "input": {
+        "a": "done",
+        "b": "proposed",
+        "byAna": false,
+        "c": "proposed",
+        "stageFilter": "any"
+      },
+      "after": {
+        "proposed": 2,
+        "testing": 0,
+        "done": 1,
+        "shown": 3
+      }
+    },
+    {
+      "input": {
+        "a": "done",
+        "b": "proposed",
+        "byAna": false,
+        "c": "proposed",
+        "stageFilter": "proposed"
+      },
+      "after": {
+        "proposed": 2,
+        "testing": 0,
+        "done": 1,
+        "shown": 2
+      }
+    },
+    {
+      "input": {
+        "a": "done",
+        "b": "proposed",
+        "byAna": false,
+        "c": "proposed",
+        "stageFilter": "testing"
+      },
+      "after": {
+        "proposed": 2,
+        "testing": 0,
+        "done": 1,
+        "shown": 0
+      }
+    },
+    {
+      "input": {
+        "a": "done",
+        "b": "proposed",
+        "byAna": false,
+        "c": "proposed",
+        "stageFilter": "done"
+      },
+      "after": {
+        "proposed": 2,
+        "testing": 0,
+        "done": 1,
+        "shown": 1
+      }
+    },
+    {
+      "input": {
+        "a": "done",
+        "b": "proposed",
+        "byAna": false,
+        "c": "testing",
+        "stageFilter": "any"
+      },
+      "after": {
+        "proposed": 1,
+        "testing": 1,
+        "done": 1,
+        "shown": 3
+      }
+    },
+    {
+      "input": {
+        "a": "done",
+        "b": "proposed",
+        "byAna": false,
+        "c": "testing",
+        "stageFilter": "proposed"
+      },
+      "after": {
+        "proposed": 1,
+        "testing": 1,
+        "done": 1,
+        "shown": 1
+      }
+    },
+    {
+      "input": {
+        "a": "done",
+        "b": "proposed",
+        "byAna": false,
+        "c": "testing",
+        "stageFilter": "testing"
+      },
+      "after": {
+        "proposed": 1,
+        "testing": 1,
+        "done": 1,
+        "shown": 1
+      }
+    },
+    {
+      "input": {
+        "a": "done",
+        "b": "proposed",
+        "byAna": false,
+        "c": "testing",
+        "stageFilter": "done"
+      },
+      "after": {
+        "proposed": 1,
+        "testing": 1,
+        "done": 1,
+        "shown": 1
+      }
+    },
+    {
+      "input": {
+        "a": "done",
+        "b": "proposed",
+        "byAna": false,
+        "c": "done",
+        "stageFilter": "any"
+      },
+      "after": {
+        "proposed": 1,
+        "testing": 0,
+        "done": 2,
+        "shown": 3
+      }
+    },
+    {
+      "input": {
+        "a": "done",
+        "b": "proposed",
+        "byAna": false,
+        "c": "done",
+        "stageFilter": "proposed"
+      },
+      "after": {
+        "proposed": 1,
+        "testing": 0,
+        "done": 2,
+        "shown": 1
+      }
+    },
+    {
+      "input": {
+        "a": "done",
+        "b": "proposed",
+        "byAna": false,
+        "c": "done",
+        "stageFilter": "testing"
+      },
+      "after": {
+        "proposed": 1,
+        "testing": 0,
+        "done": 2,
+        "shown": 0
+      }
+    },
+    {
+      "input": {
+        "a": "done",
+        "b": "proposed",
+        "byAna": false,
+        "c": "done",
+        "stageFilter": "done"
+      },
+      "after": {
+        "proposed": 1,
+        "testing": 0,
+        "done": 2,
+        "shown": 2
+      }
+    },
+    {
+      "input": {
+        "a": "done",
+        "b": "proposed",
+        "byAna": true,
+        "c": "proposed",
+        "stageFilter": "any"
+      },
+      "after": {
+        "proposed": 0,
+        "testing": 0,
+        "done": 1,
+        "shown": 1
+      }
+    },
+    {
+      "input": {
+        "a": "done",
+        "b": "proposed",
+        "byAna": true,
+        "c": "proposed",
+        "stageFilter": "proposed"
+      },
+      "after": {
+        "proposed": 0,
+        "testing": 0,
+        "done": 1,
+        "shown": 0
+      }
+    },
+    {
+      "input": {
+        "a": "done",
+        "b": "proposed",
+        "byAna": true,
+        "c": "proposed",
+        "stageFilter": "testing"
+      },
+      "after": {
+        "proposed": 0,
+        "testing": 0,
+        "done": 1,
+        "shown": 0
+      }
+    },
+    {
+      "input": {
+        "a": "done",
+        "b": "proposed",
+        "byAna": true,
+        "c": "proposed",
+        "stageFilter": "done"
+      },
+      "after": {
+        "proposed": 0,
+        "testing": 0,
+        "done": 1,
+        "shown": 1
+      }
+    },
+    {
+      "input": {
+        "a": "done",
+        "b": "proposed",
+        "byAna": true,
+        "c": "testing",
+        "stageFilter": "any"
+      },
+      "after": {
+        "proposed": 0,
+        "testing": 0,
+        "done": 1,
+        "shown": 1
+      }
+    },
+    {
+      "input": {
+        "a": "done",
+        "b": "proposed",
+        "byAna": true,
+        "c": "testing",
+        "stageFilter": "proposed"
+      },
+      "after": {
+        "proposed": 0,
+        "testing": 0,
+        "done": 1,
+        "shown": 0
+      }
+    },
+    {
+      "input": {
+        "a": "done",
+        "b": "proposed",
+        "byAna": true,
+        "c": "testing",
+        "stageFilter": "testing"
+      },
+      "after": {
+        "proposed": 0,
+        "testing": 0,
+        "done": 1,
+        "shown": 0
+      }
+    },
+    {
+      "input": {
+        "a": "done",
+        "b": "proposed",
+        "byAna": true,
+        "c": "testing",
+        "stageFilter": "done"
+      },
+      "after": {
+        "proposed": 0,
+        "testing": 0,
+        "done": 1,
+        "shown": 1
+      }
+    },
+    {
+      "input": {
+        "a": "done",
+        "b": "proposed",
+        "byAna": true,
+        "c": "done",
+        "stageFilter": "any"
+      },
+      "after": {
+        "proposed": 0,
+        "testing": 0,
+        "done": 1,
+        "shown": 1
+      }
+    },
+    {
+      "input": {
+        "a": "done",
+        "b": "proposed",
+        "byAna": true,
+        "c": "done",
+        "stageFilter": "proposed"
+      },
+      "after": {
+        "proposed": 0,
+        "testing": 0,
+        "done": 1,
+        "shown": 0
+      }
+    },
+    {
+      "input": {
+        "a": "done",
+        "b": "proposed",
+        "byAna": true,
+        "c": "done",
+        "stageFilter": "testing"
+      },
+      "after": {
+        "proposed": 0,
+        "testing": 0,
+        "done": 1,
+        "shown": 0
+      }
+    },
+    {
+      "input": {
+        "a": "done",
+        "b": "proposed",
+        "byAna": true,
+        "c": "done",
+        "stageFilter": "done"
+      },
+      "after": {
+        "proposed": 0,
+        "testing": 0,
+        "done": 1,
+        "shown": 1
+      }
+    },
+    {
+      "input": {
+        "a": "done",
+        "b": "testing",
+        "byAna": false,
+        "c": "proposed",
+        "stageFilter": "any"
+      },
+      "after": {
+        "proposed": 1,
+        "testing": 1,
+        "done": 1,
+        "shown": 3
+      }
+    },
+    {
+      "input": {
+        "a": "done",
+        "b": "testing",
+        "byAna": false,
+        "c": "proposed",
+        "stageFilter": "proposed"
+      },
+      "after": {
+        "proposed": 1,
+        "testing": 1,
+        "done": 1,
+        "shown": 1
+      }
+    },
+    {
+      "input": {
+        "a": "done",
+        "b": "testing",
+        "byAna": false,
+        "c": "proposed",
+        "stageFilter": "testing"
+      },
+      "after": {
+        "proposed": 1,
+        "testing": 1,
+        "done": 1,
+        "shown": 1
+      }
+    },
+    {
+      "input": {
+        "a": "done",
+        "b": "testing",
+        "byAna": false,
+        "c": "proposed",
+        "stageFilter": "done"
+      },
+      "after": {
+        "proposed": 1,
+        "testing": 1,
+        "done": 1,
+        "shown": 1
+      }
+    },
+    {
+      "input": {
+        "a": "done",
+        "b": "testing",
+        "byAna": false,
+        "c": "testing",
+        "stageFilter": "any"
+      },
+      "after": {
+        "proposed": 0,
+        "testing": 2,
+        "done": 1,
+        "shown": 3
+      }
+    },
+    {
+      "input": {
+        "a": "done",
+        "b": "testing",
+        "byAna": false,
+        "c": "testing",
+        "stageFilter": "proposed"
+      },
+      "after": {
+        "proposed": 0,
+        "testing": 2,
+        "done": 1,
+        "shown": 0
+      }
+    },
+    {
+      "input": {
+        "a": "done",
+        "b": "testing",
+        "byAna": false,
+        "c": "testing",
+        "stageFilter": "testing"
+      },
+      "after": {
+        "proposed": 0,
+        "testing": 2,
+        "done": 1,
+        "shown": 2
+      }
+    },
+    {
+      "input": {
+        "a": "done",
+        "b": "testing",
+        "byAna": false,
+        "c": "testing",
+        "stageFilter": "done"
+      },
+      "after": {
+        "proposed": 0,
+        "testing": 2,
+        "done": 1,
+        "shown": 1
+      }
+    },
+    {
+      "input": {
+        "a": "done",
+        "b": "testing",
+        "byAna": false,
+        "c": "done",
+        "stageFilter": "any"
+      },
+      "after": {
+        "proposed": 0,
+        "testing": 1,
+        "done": 2,
+        "shown": 3
+      }
+    },
+    {
+      "input": {
+        "a": "done",
+        "b": "testing",
+        "byAna": false,
+        "c": "done",
+        "stageFilter": "proposed"
+      },
+      "after": {
+        "proposed": 0,
+        "testing": 1,
+        "done": 2,
+        "shown": 0
+      }
+    },
+    {
+      "input": {
+        "a": "done",
+        "b": "testing",
+        "byAna": false,
+        "c": "done",
+        "stageFilter": "testing"
+      },
+      "after": {
+        "proposed": 0,
+        "testing": 1,
+        "done": 2,
+        "shown": 1
+      }
+    },
+    {
+      "input": {
+        "a": "done",
+        "b": "testing",
+        "byAna": false,
+        "c": "done",
+        "stageFilter": "done"
+      },
+      "after": {
+        "proposed": 0,
+        "testing": 1,
+        "done": 2,
+        "shown": 2
+      }
+    },
+    {
+      "input": {
+        "a": "done",
+        "b": "testing",
+        "byAna": true,
+        "c": "proposed",
+        "stageFilter": "any"
+      },
+      "after": {
+        "proposed": 0,
+        "testing": 0,
+        "done": 1,
+        "shown": 1
+      }
+    },
+    {
+      "input": {
+        "a": "done",
+        "b": "testing",
+        "byAna": true,
+        "c": "proposed",
+        "stageFilter": "proposed"
+      },
+      "after": {
+        "proposed": 0,
+        "testing": 0,
+        "done": 1,
+        "shown": 0
+      }
+    },
+    {
+      "input": {
+        "a": "done",
+        "b": "testing",
+        "byAna": true,
+        "c": "proposed",
+        "stageFilter": "testing"
+      },
+      "after": {
+        "proposed": 0,
+        "testing": 0,
+        "done": 1,
+        "shown": 0
+      }
+    },
+    {
+      "input": {
+        "a": "done",
+        "b": "testing",
+        "byAna": true,
+        "c": "proposed",
+        "stageFilter": "done"
+      },
+      "after": {
+        "proposed": 0,
+        "testing": 0,
+        "done": 1,
+        "shown": 1
+      }
+    },
+    {
+      "input": {
+        "a": "done",
+        "b": "testing",
+        "byAna": true,
+        "c": "testing",
+        "stageFilter": "any"
+      },
+      "after": {
+        "proposed": 0,
+        "testing": 0,
+        "done": 1,
+        "shown": 1
+      }
+    },
+    {
+      "input": {
+        "a": "done",
+        "b": "testing",
+        "byAna": true,
+        "c": "testing",
+        "stageFilter": "proposed"
+      },
+      "after": {
+        "proposed": 0,
+        "testing": 0,
+        "done": 1,
+        "shown": 0
+      }
+    },
+    {
+      "input": {
+        "a": "done",
+        "b": "testing",
+        "byAna": true,
+        "c": "testing",
+        "stageFilter": "testing"
+      },
+      "after": {
+        "proposed": 0,
+        "testing": 0,
+        "done": 1,
+        "shown": 0
+      }
+    },
+    {
+      "input": {
+        "a": "done",
+        "b": "testing",
+        "byAna": true,
+        "c": "testing",
+        "stageFilter": "done"
+      },
+      "after": {
+        "proposed": 0,
+        "testing": 0,
+        "done": 1,
+        "shown": 1
+      }
+    },
+    {
+      "input": {
+        "a": "done",
+        "b": "testing",
+        "byAna": true,
+        "c": "done",
+        "stageFilter": "any"
+      },
+      "after": {
+        "proposed": 0,
+        "testing": 0,
+        "done": 1,
+        "shown": 1
+      }
+    },
+    {
+      "input": {
+        "a": "done",
+        "b": "testing",
+        "byAna": true,
+        "c": "done",
+        "stageFilter": "proposed"
+      },
+      "after": {
+        "proposed": 0,
+        "testing": 0,
+        "done": 1,
+        "shown": 0
+      }
+    },
+    {
+      "input": {
+        "a": "done",
+        "b": "testing",
+        "byAna": true,
+        "c": "done",
+        "stageFilter": "testing"
+      },
+      "after": {
+        "proposed": 0,
+        "testing": 0,
+        "done": 1,
+        "shown": 0
+      }
+    },
+    {
+      "input": {
+        "a": "done",
+        "b": "testing",
+        "byAna": true,
+        "c": "done",
+        "stageFilter": "done"
+      },
+      "after": {
+        "proposed": 0,
+        "testing": 0,
+        "done": 1,
+        "shown": 1
+      }
+    },
+    {
+      "input": {
+        "a": "done",
+        "b": "done",
+        "byAna": false,
+        "c": "proposed",
+        "stageFilter": "any"
+      },
+      "after": {
+        "proposed": 1,
+        "testing": 0,
+        "done": 2,
+        "shown": 3
+      }
+    },
+    {
+      "input": {
+        "a": "done",
+        "b": "done",
+        "byAna": false,
+        "c": "proposed",
+        "stageFilter": "proposed"
+      },
+      "after": {
+        "proposed": 1,
+        "testing": 0,
+        "done": 2,
+        "shown": 1
+      }
+    },
+    {
+      "input": {
+        "a": "done",
+        "b": "done",
+        "byAna": false,
+        "c": "proposed",
+        "stageFilter": "testing"
+      },
+      "after": {
+        "proposed": 1,
+        "testing": 0,
+        "done": 2,
+        "shown": 0
+      }
+    },
+    {
+      "input": {
+        "a": "done",
+        "b": "done",
+        "byAna": false,
+        "c": "proposed",
+        "stageFilter": "done"
+      },
+      "after": {
+        "proposed": 1,
+        "testing": 0,
+        "done": 2,
+        "shown": 2
+      }
+    },
+    {
+      "input": {
+        "a": "done",
+        "b": "done",
+        "byAna": false,
+        "c": "testing",
+        "stageFilter": "any"
+      },
+      "after": {
+        "proposed": 0,
+        "testing": 1,
+        "done": 2,
+        "shown": 3
+      }
+    },
+    {
+      "input": {
+        "a": "done",
+        "b": "done",
+        "byAna": false,
+        "c": "testing",
+        "stageFilter": "proposed"
+      },
+      "after": {
+        "proposed": 0,
+        "testing": 1,
+        "done": 2,
+        "shown": 0
+      }
+    },
+    {
+      "input": {
+        "a": "done",
+        "b": "done",
+        "byAna": false,
+        "c": "testing",
+        "stageFilter": "testing"
+      },
+      "after": {
+        "proposed": 0,
+        "testing": 1,
+        "done": 2,
+        "shown": 1
+      }
+    },
+    {
+      "input": {
+        "a": "done",
+        "b": "done",
+        "byAna": false,
+        "c": "testing",
+        "stageFilter": "done"
+      },
+      "after": {
+        "proposed": 0,
+        "testing": 1,
+        "done": 2,
+        "shown": 2
+      }
+    },
+    {
+      "input": {
+        "a": "done",
+        "b": "done",
+        "byAna": false,
+        "c": "done",
+        "stageFilter": "any"
+      },
+      "after": {
+        "proposed": 0,
+        "testing": 0,
+        "done": 3,
+        "shown": 3
+      }
+    },
+    {
+      "input": {
+        "a": "done",
+        "b": "done",
+        "byAna": false,
+        "c": "done",
+        "stageFilter": "proposed"
+      },
+      "after": {
+        "proposed": 0,
+        "testing": 0,
+        "done": 3,
+        "shown": 0
+      }
+    },
+    {
+      "input": {
+        "a": "done",
+        "b": "done",
+        "byAna": false,
+        "c": "done",
+        "stageFilter": "testing"
+      },
+      "after": {
+        "proposed": 0,
+        "testing": 0,
+        "done": 3,
+        "shown": 0
+      }
+    },
+    {
+      "input": {
+        "a": "done",
+        "b": "done",
+        "byAna": false,
+        "c": "done",
+        "stageFilter": "done"
+      },
+      "after": {
+        "proposed": 0,
+        "testing": 0,
+        "done": 3,
+        "shown": 3
+      }
+    },
+    {
+      "input": {
+        "a": "done",
+        "b": "done",
+        "byAna": true,
+        "c": "proposed",
+        "stageFilter": "any"
+      },
+      "after": {
+        "proposed": 0,
+        "testing": 0,
+        "done": 1,
+        "shown": 1
+      }
+    },
+    {
+      "input": {
+        "a": "done",
+        "b": "done",
+        "byAna": true,
+        "c": "proposed",
+        "stageFilter": "proposed"
+      },
+      "after": {
+        "proposed": 0,
+        "testing": 0,
+        "done": 1,
+        "shown": 0
+      }
+    },
+    {
+      "input": {
+        "a": "done",
+        "b": "done",
+        "byAna": true,
+        "c": "proposed",
+        "stageFilter": "testing"
+      },
+      "after": {
+        "proposed": 0,
+        "testing": 0,
+        "done": 1,
+        "shown": 0
+      }
+    },
+    {
+      "input": {
+        "a": "done",
+        "b": "done",
+        "byAna": true,
+        "c": "proposed",
+        "stageFilter": "done"
+      },
+      "after": {
+        "proposed": 0,
+        "testing": 0,
+        "done": 1,
+        "shown": 1
+      }
+    },
+    {
+      "input": {
+        "a": "done",
+        "b": "done",
+        "byAna": true,
+        "c": "testing",
+        "stageFilter": "any"
+      },
+      "after": {
+        "proposed": 0,
+        "testing": 0,
+        "done": 1,
+        "shown": 1
+      }
+    },
+    {
+      "input": {
+        "a": "done",
+        "b": "done",
+        "byAna": true,
+        "c": "testing",
+        "stageFilter": "proposed"
+      },
+      "after": {
+        "proposed": 0,
+        "testing": 0,
+        "done": 1,
+        "shown": 0
+      }
+    },
+    {
+      "input": {
+        "a": "done",
+        "b": "done",
+        "byAna": true,
+        "c": "testing",
+        "stageFilter": "testing"
+      },
+      "after": {
+        "proposed": 0,
+        "testing": 0,
+        "done": 1,
+        "shown": 0
+      }
+    },
+    {
+      "input": {
+        "a": "done",
+        "b": "done",
+        "byAna": true,
+        "c": "testing",
+        "stageFilter": "done"
+      },
+      "after": {
+        "proposed": 0,
+        "testing": 0,
+        "done": 1,
+        "shown": 1
+      }
+    },
+    {
+      "input": {
+        "a": "done",
+        "b": "done",
+        "byAna": true,
+        "c": "done",
+        "stageFilter": "any"
+      },
+      "after": {
+        "proposed": 0,
+        "testing": 0,
+        "done": 1,
+        "shown": 1
+      }
+    },
+    {
+      "input": {
+        "a": "done",
+        "b": "done",
+        "byAna": true,
+        "c": "done",
+        "stageFilter": "proposed"
+      },
+      "after": {
+        "proposed": 0,
+        "testing": 0,
+        "done": 1,
+        "shown": 0
+      }
+    },
+    {
+      "input": {
+        "a": "done",
+        "b": "done",
+        "byAna": true,
+        "c": "done",
+        "stageFilter": "testing"
+      },
+      "after": {
+        "proposed": 0,
+        "testing": 0,
+        "done": 1,
+        "shown": 0
+      }
+    },
+    {
+      "input": {
+        "a": "done",
+        "b": "done",
+        "byAna": true,
+        "c": "done",
+        "stageFilter": "done"
+      },
+      "after": {
+        "proposed": 0,
+        "testing": 0,
+        "done": 1,
+        "shown": 1
+      }
+    }
+  ]
+}

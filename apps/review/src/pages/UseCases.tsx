@@ -1,8 +1,9 @@
-import { useEffect, useMemo, useState } from "react";
-import { Search } from "lucide-react";
+import { useEffect, useMemo } from "react";
 import type { Proposal, UseCase } from "@lastro/sdk";
 import { Badge } from "@lastro/ui/components/ui/badge";
 import { ChangeBadge, Empty, ProposalStatusBadge } from "@/components/bits";
+import { FindBar, useFind, type FilterView } from "@/components/FindBar";
+import { FEATURE_FILTERS, PROOF_CHOICES, PROOF_LABEL, applyFind, choiceCounts, choicesOf, describeFind, featureItem } from "@/lib/find";
 import { DescriptionDiff } from "@/components/UseCaseChange";
 import { href, type Route } from "@/lib/router";
 import { reviewOpen } from "@/lib/review";
@@ -13,15 +14,28 @@ function pendingFor(id: string, proposals: Proposal[]) {
   return proposals.filter((p) => p.status !== "applied" && p.status !== "closed").flatMap((p) => p.useCases.filter((c) => c.useCase === id).map((c) => ({ p, c })));
 }
 
-export function UseCasesPage() {
+export function UseCasesPage({ route }: { route: Route }) {
   const { data } = useWorkspace();
-  const [q, setQ] = useState("");
-  const all = data?.useCases ?? [];
-  const proposals = data?.proposals ?? [];
-  const shown = useMemo(() => {
-    const s = q.trim().toLowerCase();
-    return s ? all.filter((u) => `${u.id} ${u.slug} ${u.name} ${u.description}`.toLowerCase().includes(s)) : all;
-  }, [all, q]);
+  const all = useMemo(() => data?.useCases ?? [], [data]);
+  const proposals = useMemo(() => data?.proposals ?? [], [data]);
+  const items = useMemo(() => all.map((u) => featureItem(u, proposals)), [all, proposals]);
+  const find = useFind(route, FEATURE_FILTERS);
+  const { state } = find;
+  const filters = useMemo((): FilterView[] => {
+    const view = (key: string, values: string[], label: (v: string) => string): FilterView => {
+      const spec = FEATURE_FILTERS.find((s) => s.key === key)!;
+      const n = choiceCounts(items, FEATURE_FILTERS, state, key, values);
+      return { key, label: spec.label, kind: spec.kind, choices: values.map((v) => ({ value: v, label: label(v), count: n[v] ?? 0 })) };
+    };
+    const names = new Map(proposals.map((p) => [p.id, p.name]));
+    return [
+      view("proofs", [...PROOF_CHOICES], (v) => PROOF_LABEL[v as (typeof PROOF_CHOICES)[number]]),
+      view("changing", ["on"], () => "on"),
+      view("proposal", choicesOf(items, FEATURE_FILTERS[2]!), (v) => `${v} ${names.get(v) ?? ""}`.trim()),
+    ];
+  }, [items, state, proposals]);
+  const keep = new Set(applyFind(items, FEATURE_FILTERS, state).map((i) => i.id));
+  const shown = all.filter((u) => keep.has(u.id));
   const proofs = all.reduce((n, u) => n + u.proofs.length, 0);
   const unproved = all.filter((u) => !u.proofs.length).length;
   useEffect(() => {
@@ -36,19 +50,18 @@ export function UseCasesPage() {
           The application as it is today: {all.length} use cases, {proofs} regression proof{proofs === 1 ? "" : "s"}, {unproved} without proofs yet.
         </p>
       </div>
-      <label className="relative max-w-md">
-        <span className="sr-only">Filter use cases</span>
-        <Search className="pointer-events-none absolute left-2.5 top-2.5 size-4 text-muted-foreground" aria-hidden />
-        <input
-          type="search"
-          value={q}
-          onChange={(e) => setQ(e.target.value)}
-          placeholder="Filter by id, name or behavior"
-          className="h-9 w-full rounded-md border border-input bg-card pl-8 pr-3 text-sm shadow-sm focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
-        />
-      </label>
-      {!shown.length && <Empty>No use case matches “{q}”.</Empty>}
-      <ul className="grid divide-y rounded-xl border bg-card">
+      <FindBar what="use cases" placeholder="Search ids, names, behavior and proof names" find={find} filters={filters} shown={shown.length} total={all.length} />
+      {!shown.length && (
+        <Empty>
+          <span data-testid="find-empty">
+            No use case matches {describeFind(state, FEATURE_FILTERS, (k, v) => (k === "proofs" ? PROOF_LABEL[v as (typeof PROOF_CHOICES)[number]] ?? v : v))}.{" "}
+            <button type="button" className="underline" onClick={find.clear}>
+              Clear search and filters
+            </button>
+          </span>
+        </Empty>
+      )}
+      <ul className={shown.length ? "grid divide-y rounded-xl border bg-card" : "hidden"}>
         {shown.map((u) => {
           const pending = pendingFor(u.id, proposals);
           return (

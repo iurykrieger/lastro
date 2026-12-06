@@ -4,10 +4,10 @@
   "slug": "restore-came-back-sentence",
   "name": "Describe again how an intent that came back to review is shown",
   "description": "Restore the sentence of UC-040 that says how an intent back in review is shown, lost when P-012 was applied.",
-  "status": "approved",
+  "status": "applied",
   "submittedBy": "Iury",
   "prose": "# Describe again how an intent that came back to review is shown\n\nWhen P-012 changed how intents are reviewed, the description of reviewing a proposal like a pull request lost a sentence\nthat P-011 had added. The behavior never changed: an intent that came back to review after an approval is shown with\nits previous wording next to the new one, added and removed words marked and the reason (its text changed, or it only\nmoved to another use case), in the plugin's Markdown review and in the review app. The use case says so again.",
-  "baseline": "sha256:2443f196b30614500f4fdf88ec53d83ceb52a1c3704c0bee0b31696067466a25",
+  "baseline": "sha256:c33bda8f79d74cf823f6ab3e6ffa46d237d9382d7d5aba7d0d5fd819cfa71388",
   "intents": [
     {
       "id": "P-019.I-01",
@@ -35,8 +35,8 @@
       "slug": "review-intents-like-a-pull-request",
       "change": "modify",
       "name": "Review intents like a pull request",
-      "before": "The plugin's propose skill has the agent write the change as prose in .lastro/proposals/<id>-<slug>.md and run lastro propose (answering handoffs itself). Whenever a lastro command leaves a proposal with intents or decisions waiting for the reviewer (a new proposal, a re-extraction, or a derivation that sends intents back), the PostToolUse hook starts lastro ui for that proposal and tells the agent to open its address in the browser built into its app (such as Claude Desktop's) and wait; when the agent has no browser of its own the hook opens the address in the system's default browser. It opens the page once per proposal and again only when something new waits. The agent does not ask decisions and intents in the chat: it says in one line that the review is open, with the address, and waits. The reviewer approves, amends, rejects and answers in the UI, which records each action through the SDK as the reviewer (LASTRO_REVIEWER or git, never an agent's name); once lastro status shows the review complete, lastro derive writes the proposal's proofs and implementation starts, the gate refusing source edits until then. When the UI cannot start (no Node, or no free port), the hook says so and the chat review is used: the plugin renders the review as Markdown, the agent asks the user every open decision and, per intent with the proofs it replaces, approve, request changes (amend) or reject, recording only the user's answers with lastro review --as <user>. The PreToolUse hook makes every lastro review command that approves, answers, amends or rejects show a Claude Code permission prompt, and denies it in both harnesses when --as names an agent (claude, codex, agent, assistant, ai, bot). With a policy above one approval the board shows each intent's approvals out of the required number and the proposal waits for the other reviewers.",
-      "after": "The plugin's propose skill has the agent write the change as prose in .lastro/proposals/<id>-<slug>.md and run lastro propose (answering handoffs itself). Whenever a lastro command leaves a proposal with intents or decisions waiting for the reviewer (a new proposal, a re-extraction, or a derivation that sends intents back), the PostToolUse hook starts lastro ui for that proposal and tells the agent to open its address in the browser built into its app (such as Claude Desktop's) and wait; when the agent has no browser of its own the hook opens the address in the system's default browser. It opens the page once per proposal and again only when something new waits. The agent does not ask decisions and intents in the chat: it says in one line that the review is open, with the address, and waits. The reviewer approves, amends, rejects and answers in the UI, which records each action through the SDK as the reviewer (LASTRO_REVIEWER or git, never an agent's name); once lastro status shows the review complete, lastro derive writes the proposal's proofs and implementation starts, the gate refusing source edits until then. When the UI cannot start (no Node, or no free port), the hook says so and the chat review is used: the plugin renders the review as Markdown, the agent asks the user every open decision and, per intent with the proofs it replaces, approve, request changes (amend) or reject, recording only the user's answers with lastro review --as <user>. The PreToolUse hook makes every lastro review command that approves, answers, amends or rejects show a Claude Code permission prompt, and denies it in both harnesses when --as names an agent (claude, codex, agent, assistant, ai, bot). With a policy above one approval the board shows each intent's approvals out of the required number and the proposal waits for the other reviewers. An intent that came back to review after an approval is shown with its previous wording next to the new one, added and removed words marked and the reason (its text changed, or it only moved to another use case), in the plugin's Markdown review and in the review app.",
+      "before": "The plugin's propose skill has the agent write the change as prose in .lastro/proposals/<id>-<slug>.md and run lastro propose (answering handoffs itself). Whenever a lastro command leaves a proposal with intents or decisions waiting for the reviewer (a new proposal, a re-extraction, or a derivation that sends intents back), the PostToolUse hook starts lastro ui for that proposal and tells the agent to open its address in the browser built into its app (such as Claude Desktop's) and wait; when the agent has no browser of its own the hook opens the address in the system's default browser. It opens the page once per proposal and again only when something new waits. The agent does not ask decisions and intents in the chat: it says in one line that the review is open, with the address, and waits. The reviewer approves, amends, rejects and answers in the UI, which records each action through the SDK as the reviewer (LASTRO_REVIEWER or git, never an agent's name); once lastro status shows the review complete, lastro derive writes the proposal's proofs and implementation starts, the gate refusing source edits until then. When the UI cannot start (no Node, or no free port), the hook says so and the chat review is used: the plugin renders the review as Markdown, the agent asks the user every open decision and, per intent with the proofs it replaces, approve, request changes (amend) or reject, recording only the user's answers with lastro review --as <user>. The PreToolUse hook makes every lastro review command that approves, answers, amends or rejects show a Claude Code permission prompt, and denies it in both harnesses when --as names an agent (claude, codex, agent, assistant, ai, bot). With a policy above one approval the board shows each intent's approvals out of the required number and the proposal waits for the other reviewers. The rendered review shows each replaced proof, and after derivation each derived proof, in the readable notation with its quotes.",
+      "after": "The plugin's propose skill has the agent write the change as prose in .lastro/proposals/<id>-<slug>.md and run lastro propose (answering handoffs itself). Whenever a lastro command leaves a proposal with intents or decisions waiting for the reviewer (a new proposal, a re-extraction, or a derivation that sends intents back), the PostToolUse hook starts lastro ui for that proposal and tells the agent to open its address in the browser built into its app (such as Claude Desktop's) and wait; when the agent has no browser of its own the hook opens the address in the system's default browser. It opens the page once per proposal and again only when something new waits. The agent does not ask decisions and intents in the chat: it says in one line that the review is open, with the address, and waits. The reviewer approves, amends, rejects and answers in the UI, which records each action through the SDK as the reviewer (LASTRO_REVIEWER or git, never an agent's name); once lastro status shows the review complete, lastro derive writes the proposal's proofs and implementation starts, the gate refusing source edits until then. When the UI cannot start (no Node, or no free port), the hook says so and the chat review is used: the plugin renders the review as Markdown, the agent asks the user every open decision and, per intent with the proofs it replaces, approve, request changes (amend) or reject, recording only the user's answers with lastro review --as <user>. The PreToolUse hook makes every lastro review command that approves, answers, amends or rejects show a Claude Code permission prompt, and denies it in both harnesses when --as names an agent (claude, codex, agent, assistant, ai, bot). With a policy above one approval the board shows each intent's approvals out of the required number and the proposal waits for the other reviewers. An intent that came back to review after an approval is shown with its previous wording next to the new one, added and removed words marked and the reason (its text changed, or it only moved to another use case), in the plugin's Markdown review and in the review app. The rendered review shows each replaced proof, and after derivation each derived proof, in the readable notation with its quotes.",
       "intents": [
         "P-019.I-01"
       ]
@@ -51,9 +51,205 @@
     "approvals": 1,
     "submitterCanApprove": true
   },
-  "proofs": [],
+  "proofs": [
+    {
+      "id": "P-019.PF-01",
+      "slug": "returning-intent-shows-previous-wording",
+      "name": "A returning intent shows its previous wording",
+      "description": "When an approved intent comes back with changed text, the review shows its previous wording next to the new one with added and removed words marked.",
+      "intent": "P-019.I-01",
+      "useCase": "UC-040",
+      "model": "came_back",
+      "subject": "came_back",
+      "check": {
+        "kind": "clause",
+        "requires": {
+          "var": "in.textChanged"
+        },
+        "ensures": {
+          "var": "out.showsDiff"
+        },
+        "assumptions": []
+      },
+      "because": [
+        "came back to review after an approval",
+        "shown with its previous wording next to the new one, added and removed words marked"
+      ],
+      "status": "passed",
+      "verdict": "proved",
+      "evidence": "formal"
+    },
+    {
+      "id": "P-019.PF-02",
+      "slug": "returning-intent-says-moved",
+      "name": "A returning intent says it only moved",
+      "description": "When an approved intent comes back only because it moved to another use case, the review gives that reason and shows no text change.",
+      "intent": "P-019.I-01",
+      "useCase": "UC-040",
+      "model": "came_back",
+      "subject": "came_back",
+      "check": {
+        "kind": "clause",
+        "requires": {
+          "op": "and",
+          "args": [
+            {
+              "op": "not",
+              "args": [
+                {
+                  "var": "in.textChanged"
+                }
+              ]
+            },
+            {
+              "var": "in.moved"
+            }
+          ]
+        },
+        "ensures": {
+          "op": "and",
+          "args": [
+            {
+              "var": "out.saysMoved"
+            },
+            {
+              "op": "not",
+              "args": [
+                {
+                  "var": "out.showsDiff"
+                }
+              ]
+            }
+          ]
+        },
+        "assumptions": []
+      },
+      "because": [
+        "its text changed",
+        "it only moved to another use case",
+        "the reason",
+        "shown with its previous wording next to the new one"
+      ],
+      "status": "passed",
+      "verdict": "proved",
+      "evidence": "formal"
+    }
+  ],
   "supersedes": [],
+  "hash": "sha256:d8528eeac21f91ab37065dfcfadc28005dbd70511f301e67f727677af101f0d1",
   "snapshots": [
+    {
+      "intent": "P-019.I-01",
+      "feature": "UC-040",
+      "kind": "examples",
+      "side": "after",
+      "path": "docs/P-019/UC-040/I-01/after/examples-came_back.json",
+      "sha256": "5b01f53f8268311a1b087c311c39eb8700ebe7d4a64866de572e1eb806ee4d33"
+    },
+    {
+      "intent": "P-019.I-01",
+      "feature": "UC-040",
+      "kind": "examples",
+      "side": "after",
+      "path": "docs/P-019/UC-040/I-01/after/examples-edit_gate.json",
+      "sha256": "be32bdab600ef292389d632608a61fc50a677546a9e99212579b2b0dfe6411d4"
+    },
+    {
+      "intent": "P-019.I-01",
+      "feature": "UC-040",
+      "kind": "examples",
+      "side": "after",
+      "path": "docs/P-019/UC-040/I-01/after/examples-plugin_review_notation.json",
+      "sha256": "ab7b5fb79ba5aae8208372de12807062b9a368ff4a0dc4ba5251af89dd734ead"
+    },
+    {
+      "intent": "P-019.I-01",
+      "feature": "UC-040",
+      "kind": "examples",
+      "side": "after",
+      "path": "docs/P-019/UC-040/I-01/after/examples-review_guard.json",
+      "sha256": "75135bbfca5c65640ffc610ae6054ad1fb720bfccec415deb29b35f170e553bc"
+    },
+    {
+      "intent": "P-019.I-01",
+      "feature": "UC-040",
+      "kind": "examples",
+      "side": "after",
+      "path": "docs/P-019/UC-040/I-01/after/examples-review_ui_open.json",
+      "sha256": "2f05342b121fd37a7f790cd3788ae87e7f424d22406ab9083c57d513b33690c2"
+    },
+    {
+      "intent": "P-019.I-01",
+      "feature": "UC-040",
+      "kind": "examples",
+      "side": "after",
+      "path": "docs/P-019/UC-040/I-01/after/examples-ui_reviewer.json",
+      "sha256": "e859bd87eab91a2752a2e0c7323ab3c3a651d394a06bf8c82d89d1e556238c33"
+    },
+    {
+      "intent": "P-019.I-01",
+      "feature": "UC-040",
+      "kind": "examples",
+      "side": "after",
+      "path": "docs/P-019/UC-040/I-01/after/examples-ui_tests.json",
+      "sha256": "129fa52ff47d803801750bdc79dfd972c187c4217937d4e4efb73e5db622f01a"
+    },
+    {
+      "intent": "P-019.I-01",
+      "feature": "UC-040",
+      "kind": "contract",
+      "side": "after",
+      "path": "docs/P-019/UC-040/I-01/after/model-came_back.json",
+      "sha256": "db6ab658b6b11a5a45d961402a9206ce23b3389302060681382320e1732506f4"
+    },
+    {
+      "intent": "P-019.I-01",
+      "feature": "UC-040",
+      "kind": "contract",
+      "side": "after",
+      "path": "docs/P-019/UC-040/I-01/after/model-edit_gate.json",
+      "sha256": "bc3171cca261aaedd03644e57f3d9f788d2b4f230551b45fb62b1700462d9901"
+    },
+    {
+      "intent": "P-019.I-01",
+      "feature": "UC-040",
+      "kind": "contract",
+      "side": "after",
+      "path": "docs/P-019/UC-040/I-01/after/model-plugin_review_notation.json",
+      "sha256": "9368d8b84cc70eaf2e77fd20fddc0207e027ad18d81d6edfddf0e8dee53b3f49"
+    },
+    {
+      "intent": "P-019.I-01",
+      "feature": "UC-040",
+      "kind": "contract",
+      "side": "after",
+      "path": "docs/P-019/UC-040/I-01/after/model-review_guard.json",
+      "sha256": "7814070f052492a22c7040acba8a7b3f87950d33ff0110e8aa2135306bbaa7d1"
+    },
+    {
+      "intent": "P-019.I-01",
+      "feature": "UC-040",
+      "kind": "contract",
+      "side": "after",
+      "path": "docs/P-019/UC-040/I-01/after/model-review_ui_open.json",
+      "sha256": "22f35fc26ab1ce16dec00676e4f80c32140468bec56bbcba4f425946a270749f"
+    },
+    {
+      "intent": "P-019.I-01",
+      "feature": "UC-040",
+      "kind": "contract",
+      "side": "after",
+      "path": "docs/P-019/UC-040/I-01/after/model-ui_reviewer.json",
+      "sha256": "f2e11e349c12733b6a06e121812b1442b1471fa0948b4ddcb55206248dc318b9"
+    },
+    {
+      "intent": "P-019.I-01",
+      "feature": "UC-040",
+      "kind": "contract",
+      "side": "after",
+      "path": "docs/P-019/UC-040/I-01/after/model-ui_tests.json",
+      "sha256": "0460ce6173d3d27157c8b97efe2199d70c8c82729a56781ab0c9943f7d79d0cb"
+    },
     {
       "intent": "P-019.I-01",
       "feature": "UC-040",
@@ -69,6 +265,14 @@
       "side": "before",
       "path": "docs/P-019/UC-040/I-01/before/examples-edit_gate.json",
       "sha256": "9773d446eb569fa8bb9067bae4e72b3e6a0af155dc89947289b7f3914d890c40"
+    },
+    {
+      "intent": "P-019.I-01",
+      "feature": "UC-040",
+      "kind": "examples",
+      "side": "before",
+      "path": "docs/P-019/UC-040/I-01/before/examples-plugin_review_notation.json",
+      "sha256": "c127f8cee66b073086683e08198b6a132622aae08692866601de5c7aa2567962"
     },
     {
       "intent": "P-019.I-01",
@@ -123,6 +327,14 @@
       "feature": "UC-040",
       "kind": "contract",
       "side": "before",
+      "path": "docs/P-019/UC-040/I-01/before/model-plugin_review_notation.json",
+      "sha256": "9368d8b84cc70eaf2e77fd20fddc0207e027ad18d81d6edfddf0e8dee53b3f49"
+    },
+    {
+      "intent": "P-019.I-01",
+      "feature": "UC-040",
+      "kind": "contract",
+      "side": "before",
       "path": "docs/P-019/UC-040/I-01/before/model-review_guard.json",
       "sha256": "7814070f052492a22c7040acba8a7b3f87950d33ff0110e8aa2135306bbaa7d1"
     },
@@ -151,5 +363,1499 @@
       "sha256": "0460ce6173d3d27157c8b97efe2199d70c8c82729a56781ab0c9943f7d79d0cb"
     }
   ],
-  "hash": "sha256:7bf9ede0d806a33bc4d10ffc8469144bf73c9891b8fa30c2f06b1439088905f4"
+  "lastRun": {
+    "ok": true,
+    "outcomes": [
+      {
+        "proof": "P-019.PF-01",
+        "useCase": "UC-040",
+        "intent": "P-019.I-01",
+        "role": "proposal",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-019.PF-02",
+        "useCase": "UC-040",
+        "intent": "P-019.I-01",
+        "role": "proposal",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-001.PF-04",
+        "useCase": "UC-001",
+        "intent": "P-001.I-08",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-001.PF-05",
+        "useCase": "UC-001",
+        "intent": "P-001.I-10",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-011.PF-02",
+        "useCase": "UC-001",
+        "intent": "P-011.I-02",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-011.PF-03",
+        "useCase": "UC-001",
+        "intent": "P-011.I-02",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-011.PF-04",
+        "useCase": "UC-001",
+        "intent": "P-011.I-03",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-001.PF-06",
+        "useCase": "UC-002",
+        "intent": "P-001.I-12",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-001.PF-07",
+        "useCase": "UC-002",
+        "intent": "P-001.I-13",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "UC-003.PF-01",
+        "useCase": "UC-003",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "UC-003.PF-02",
+        "useCase": "UC-003",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "UC-003.PF-03",
+        "useCase": "UC-003",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "UC-003.PF-04",
+        "useCase": "UC-003",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "UC-003.PF-05",
+        "useCase": "UC-003",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "UC-004.PF-01",
+        "useCase": "UC-004",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "UC-004.PF-02",
+        "useCase": "UC-004",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "UC-004.PF-03",
+        "useCase": "UC-004",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "UC-004.PF-04",
+        "useCase": "UC-004",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-001.PF-08",
+        "useCase": "UC-005",
+        "intent": "P-001.I-15",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "UC-006.PF-01",
+        "useCase": "UC-006",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "UC-006.PF-02",
+        "useCase": "UC-006",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "UC-006.PF-03",
+        "useCase": "UC-006",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-001.PF-11",
+        "useCase": "UC-007",
+        "intent": "P-001.I-21",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-001.PF-13",
+        "useCase": "UC-007",
+        "intent": "P-001.I-20",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-001.PF-14",
+        "useCase": "UC-007",
+        "intent": "P-001.I-22",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "UC-008.PF-01",
+        "useCase": "UC-008",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "UC-008.PF-02",
+        "useCase": "UC-008",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "UC-008.PF-03",
+        "useCase": "UC-008",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "UC-008.PF-04",
+        "useCase": "UC-008",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-001.PF-12",
+        "useCase": "UC-009",
+        "intent": "P-001.I-23",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-001.PF-16",
+        "useCase": "UC-009",
+        "intent": "P-001.I-24",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-001.PF-17",
+        "useCase": "UC-010",
+        "intent": "P-001.I-25",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-011.PF-01",
+        "useCase": "UC-010",
+        "intent": "P-011.I-01",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-011.PF-05",
+        "useCase": "UC-010",
+        "intent": "P-011.I-04",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-011.PF-09",
+        "useCase": "UC-010",
+        "intent": "P-011.I-08",
+        "role": "regression",
+        "verdict": "evidenced",
+        "passed": true
+      },
+      {
+        "proof": "P-010.PF-04",
+        "useCase": "UC-011",
+        "intent": "P-010.I-04",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "UC-011.PF-01",
+        "useCase": "UC-011",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "UC-011.PF-02",
+        "useCase": "UC-011",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "UC-011.PF-03",
+        "useCase": "UC-011",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "UC-011.PF-04",
+        "useCase": "UC-011",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-010.PF-05",
+        "useCase": "UC-012",
+        "intent": "P-010.I-05",
+        "role": "regression",
+        "verdict": "evidenced",
+        "passed": true
+      },
+      {
+        "proof": "P-010.PF-20",
+        "useCase": "UC-012",
+        "intent": "P-010.I-05",
+        "role": "regression",
+        "verdict": "evidenced",
+        "passed": true
+      },
+      {
+        "proof": "UC-012.PF-01",
+        "useCase": "UC-012",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "UC-012.PF-02",
+        "useCase": "UC-012",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "UC-012.PF-03",
+        "useCase": "UC-012",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "UC-012.PF-04",
+        "useCase": "UC-012",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-001.PF-18",
+        "useCase": "UC-013",
+        "intent": "P-001.I-28",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-010.PF-08",
+        "useCase": "UC-013",
+        "intent": "P-010.I-07",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-010.PF-19",
+        "useCase": "UC-013",
+        "intent": "P-010.I-16",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "UC-014.PF-01",
+        "useCase": "UC-014",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "UC-014.PF-02",
+        "useCase": "UC-014",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-005.PF-01",
+        "useCase": "UC-015",
+        "intent": "P-005.I-01",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "UC-015.PF-01",
+        "useCase": "UC-015",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "UC-015.PF-02",
+        "useCase": "UC-015",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "UC-015.PF-03",
+        "useCase": "UC-015",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "UC-015.PF-04",
+        "useCase": "UC-015",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "UC-016.PF-01",
+        "useCase": "UC-016",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "UC-016.PF-02",
+        "useCase": "UC-016",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "UC-017.PF-01",
+        "useCase": "UC-017",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "UC-017.PF-02",
+        "useCase": "UC-017",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "UC-018.PF-01",
+        "useCase": "UC-018",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "UC-018.PF-02",
+        "useCase": "UC-018",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "UC-019.PF-01",
+        "useCase": "UC-019",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "UC-019.PF-02",
+        "useCase": "UC-019",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "UC-020.PF-01",
+        "useCase": "UC-020",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "UC-020.PF-02",
+        "useCase": "UC-020",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "UC-020.PF-03",
+        "useCase": "UC-020",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "UC-021.PF-01",
+        "useCase": "UC-021",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "UC-021.PF-02",
+        "useCase": "UC-021",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "UC-021.PF-03",
+        "useCase": "UC-021",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "UC-022.PF-01",
+        "useCase": "UC-022",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "UC-022.PF-02",
+        "useCase": "UC-022",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "UC-023.PF-01",
+        "useCase": "UC-023",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "UC-024.PF-01",
+        "useCase": "UC-024",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "UC-024.PF-02",
+        "useCase": "UC-024",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "UC-024.PF-03",
+        "useCase": "UC-024",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "UC-024.PF-04",
+        "useCase": "UC-024",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "UC-024.PF-05",
+        "useCase": "UC-024",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "UC-024.PF-06",
+        "useCase": "UC-024",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "UC-024.PF-07",
+        "useCase": "UC-024",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-005.PF-02",
+        "useCase": "UC-025",
+        "intent": "P-005.I-02",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "UC-025.PF-02",
+        "useCase": "UC-025",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "UC-025.PF-03",
+        "useCase": "UC-025",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "UC-025.PF-04",
+        "useCase": "UC-025",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "UC-025.PF-05",
+        "useCase": "UC-025",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-010.PF-14",
+        "useCase": "UC-026",
+        "intent": "P-010.I-11",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "UC-026.PF-01",
+        "useCase": "UC-026",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "UC-026.PF-02",
+        "useCase": "UC-026",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "UC-026.PF-03",
+        "useCase": "UC-026",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "UC-026.PF-04",
+        "useCase": "UC-026",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "UC-026.PF-05",
+        "useCase": "UC-026",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "UC-027.PF-01",
+        "useCase": "UC-027",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "UC-027.PF-02",
+        "useCase": "UC-027",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "UC-027.PF-03",
+        "useCase": "UC-027",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "UC-028.PF-01",
+        "useCase": "UC-028",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "UC-029.PF-01",
+        "useCase": "UC-029",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "UC-029.PF-02",
+        "useCase": "UC-029",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-010.PF-17",
+        "useCase": "UC-030",
+        "intent": "P-010.I-14",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "UC-030.PF-01",
+        "useCase": "UC-030",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "UC-030.PF-02",
+        "useCase": "UC-030",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "UC-030.PF-03",
+        "useCase": "UC-030",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "UC-030.PF-04",
+        "useCase": "UC-030",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "UC-031.PF-01",
+        "useCase": "UC-031",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "UC-031.PF-02",
+        "useCase": "UC-031",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "UC-031.PF-03",
+        "useCase": "UC-031",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "UC-032.PF-01",
+        "useCase": "UC-032",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "UC-032.PF-02",
+        "useCase": "UC-032",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "UC-034.PF-01",
+        "useCase": "UC-034",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "UC-034.PF-02",
+        "useCase": "UC-034",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-010.PF-06",
+        "useCase": "UC-035",
+        "intent": "P-010.I-06",
+        "role": "regression",
+        "verdict": "evidenced",
+        "passed": true
+      },
+      {
+        "proof": "P-010.PF-07",
+        "useCase": "UC-035",
+        "intent": "P-010.I-06",
+        "role": "regression",
+        "verdict": "evidenced",
+        "passed": true
+      },
+      {
+        "proof": "P-004.PF-05",
+        "useCase": "UC-036",
+        "intent": "P-004.I-05",
+        "role": "regression",
+        "verdict": "evidenced",
+        "passed": true
+      },
+      {
+        "proof": "UC-037.PF-01",
+        "useCase": "UC-037",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-001.PF-26",
+        "useCase": "UC-039",
+        "intent": "P-001.I-40",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-010.PF-15",
+        "useCase": "UC-040",
+        "intent": "P-010.I-12",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-011.PF-06",
+        "useCase": "UC-040",
+        "intent": "P-011.I-05",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-011.PF-07",
+        "useCase": "UC-040",
+        "intent": "P-011.I-06",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-012.PF-07",
+        "useCase": "UC-040",
+        "intent": "P-012.I-06",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-012.PF-08",
+        "useCase": "UC-040",
+        "intent": "P-012.I-06",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-012.PF-09",
+        "useCase": "UC-040",
+        "intent": "P-012.I-07",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-012.PF-10",
+        "useCase": "UC-040",
+        "intent": "P-012.I-08",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-012.PF-11",
+        "useCase": "UC-040",
+        "intent": "P-012.I-09",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-012.PF-12",
+        "useCase": "UC-040",
+        "intent": "P-012.I-10",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-012.PF-13",
+        "useCase": "UC-040",
+        "intent": "P-012.I-11",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-012.PF-14",
+        "useCase": "UC-040",
+        "intent": "P-012.I-12",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-012.PF-15",
+        "useCase": "UC-040",
+        "intent": "P-012.I-13",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "UC-040.PF-01",
+        "useCase": "UC-040",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "UC-040.PF-02",
+        "useCase": "UC-040",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "UC-041.PF-01",
+        "useCase": "UC-041",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "UC-041.PF-02",
+        "useCase": "UC-041",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "UC-041.PF-03",
+        "useCase": "UC-041",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "UC-041.PF-04",
+        "useCase": "UC-041",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "UC-041.PF-05",
+        "useCase": "UC-041",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "UC-041.PF-06",
+        "useCase": "UC-041",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "UC-041.PF-07",
+        "useCase": "UC-041",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "UC-042.PF-01",
+        "useCase": "UC-042",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "UC-042.PF-02",
+        "useCase": "UC-042",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-005.PF-03",
+        "useCase": "UC-043",
+        "intent": "P-005.I-03",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-005.PF-04",
+        "useCase": "UC-043",
+        "intent": "P-005.I-04",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "UC-043.PF-01",
+        "useCase": "UC-043",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "UC-044.PF-01",
+        "useCase": "UC-044",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "UC-044.PF-02",
+        "useCase": "UC-044",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "UC-044.PF-03",
+        "useCase": "UC-044",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "UC-044.PF-04",
+        "useCase": "UC-044",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-010.PF-16",
+        "useCase": "UC-045",
+        "intent": "P-010.I-13",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-001.PF-01",
+        "useCase": "UC-046",
+        "intent": "P-001.I-03",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-001.PF-02",
+        "useCase": "UC-046",
+        "intent": "P-001.I-03",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-001.PF-03",
+        "useCase": "UC-046",
+        "intent": "P-001.I-04",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-004.PF-02",
+        "useCase": "UC-046",
+        "intent": "P-004.I-02",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-004.PF-03",
+        "useCase": "UC-046",
+        "intent": "P-004.I-03",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-001.PF-09",
+        "useCase": "UC-047",
+        "intent": "P-001.I-17",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-001.PF-10",
+        "useCase": "UC-047",
+        "intent": "P-001.I-18",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-001.PF-15",
+        "useCase": "UC-048",
+        "intent": "P-001.I-19",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-011.PF-08",
+        "useCase": "UC-048",
+        "intent": "P-011.I-07",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-001.PF-19",
+        "useCase": "UC-049",
+        "intent": "P-001.I-30",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-001.PF-20",
+        "useCase": "UC-049",
+        "intent": "P-001.I-31",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-001.PF-21",
+        "useCase": "UC-049",
+        "intent": "P-001.I-32",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-001.PF-22",
+        "useCase": "UC-049",
+        "intent": "P-001.I-33",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-004.PF-01",
+        "useCase": "UC-049",
+        "intent": "P-004.I-01",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-001.PF-23",
+        "useCase": "UC-050",
+        "intent": "P-001.I-34",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-001.PF-24",
+        "useCase": "UC-050",
+        "intent": "P-001.I-35",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-001.PF-25",
+        "useCase": "UC-050",
+        "intent": "P-001.I-36",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-004.PF-04",
+        "useCase": "UC-050",
+        "intent": "P-004.I-04",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-004.PF-06",
+        "useCase": "UC-054",
+        "intent": "P-004.I-06",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-004.PF-07",
+        "useCase": "UC-054",
+        "intent": "P-004.I-07",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-004.PF-08",
+        "useCase": "UC-054",
+        "intent": "P-004.I-08",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-004.PF-09",
+        "useCase": "UC-054",
+        "intent": "P-004.I-09",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-004.PF-10",
+        "useCase": "UC-054",
+        "intent": "P-004.I-10",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-004.PF-11",
+        "useCase": "UC-054",
+        "intent": "P-004.I-11",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-010.PF-09",
+        "useCase": "UC-054",
+        "intent": "P-010.I-08",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-012.PF-01",
+        "useCase": "UC-076",
+        "intent": "P-012.I-01",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-012.PF-02",
+        "useCase": "UC-076",
+        "intent": "P-012.I-02",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-012.PF-03",
+        "useCase": "UC-076",
+        "intent": "P-012.I-02",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-012.PF-04",
+        "useCase": "UC-076",
+        "intent": "P-012.I-03",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-012.PF-05",
+        "useCase": "UC-076",
+        "intent": "P-012.I-04",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-012.PF-06",
+        "useCase": "UC-076",
+        "intent": "P-012.I-05",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-010.PF-01",
+        "useCase": "UC-077",
+        "intent": "P-010.I-01",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-010.PF-02",
+        "useCase": "UC-077",
+        "intent": "P-010.I-02",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-010.PF-03",
+        "useCase": "UC-077",
+        "intent": "P-010.I-03",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-010.PF-10",
+        "useCase": "UC-077",
+        "intent": "P-010.I-09",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-010.PF-11",
+        "useCase": "UC-077",
+        "intent": "P-010.I-09",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-010.PF-12",
+        "useCase": "UC-077",
+        "intent": "P-010.I-09",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-010.PF-18",
+        "useCase": "UC-077",
+        "intent": "P-010.I-15",
+        "role": "regression",
+        "verdict": "evidenced",
+        "passed": true
+      },
+      {
+        "proof": "P-010.PF-13",
+        "useCase": "UC-078",
+        "intent": "P-010.I-10",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      }
+    ],
+    "regressions": [],
+    "replacedStillPass": [],
+    "unproved": [
+      "UC-033",
+      "UC-038"
+    ],
+    "enginesAgree": true
+  },
+  "comparisons": [
+    {
+      "intent": "P-019.I-01",
+      "feature": "UC-040",
+      "kind": "examples",
+      "name": "examples-came_back.json",
+      "changedRows": []
+    },
+    {
+      "intent": "P-019.I-01",
+      "feature": "UC-040",
+      "kind": "examples",
+      "name": "examples-edit_gate.json",
+      "changedRows": []
+    },
+    {
+      "intent": "P-019.I-01",
+      "feature": "UC-040",
+      "kind": "examples",
+      "name": "examples-plugin_review_notation.json",
+      "changedRows": []
+    },
+    {
+      "intent": "P-019.I-01",
+      "feature": "UC-040",
+      "kind": "examples",
+      "name": "examples-review_guard.json",
+      "changedRows": []
+    },
+    {
+      "intent": "P-019.I-01",
+      "feature": "UC-040",
+      "kind": "examples",
+      "name": "examples-review_ui_open.json",
+      "changedRows": []
+    },
+    {
+      "intent": "P-019.I-01",
+      "feature": "UC-040",
+      "kind": "examples",
+      "name": "examples-ui_reviewer.json",
+      "changedRows": []
+    },
+    {
+      "intent": "P-019.I-01",
+      "feature": "UC-040",
+      "kind": "examples",
+      "name": "examples-ui_tests.json",
+      "changedRows": []
+    },
+    {
+      "intent": "P-019.I-01",
+      "feature": "UC-040",
+      "kind": "contract",
+      "name": "model-came_back.json",
+      "diff": [],
+      "breaking": false
+    },
+    {
+      "intent": "P-019.I-01",
+      "feature": "UC-040",
+      "kind": "contract",
+      "name": "model-edit_gate.json",
+      "diff": [],
+      "breaking": false
+    },
+    {
+      "intent": "P-019.I-01",
+      "feature": "UC-040",
+      "kind": "contract",
+      "name": "model-plugin_review_notation.json",
+      "diff": [],
+      "breaking": false
+    },
+    {
+      "intent": "P-019.I-01",
+      "feature": "UC-040",
+      "kind": "contract",
+      "name": "model-review_guard.json",
+      "diff": [],
+      "breaking": false
+    },
+    {
+      "intent": "P-019.I-01",
+      "feature": "UC-040",
+      "kind": "contract",
+      "name": "model-review_ui_open.json",
+      "diff": [],
+      "breaking": false
+    },
+    {
+      "intent": "P-019.I-01",
+      "feature": "UC-040",
+      "kind": "contract",
+      "name": "model-ui_reviewer.json",
+      "diff": [],
+      "breaking": false
+    },
+    {
+      "intent": "P-019.I-01",
+      "feature": "UC-040",
+      "kind": "contract",
+      "name": "model-ui_tests.json",
+      "diff": [],
+      "breaking": false
+    }
+  ],
+  "unexpected": []
 }

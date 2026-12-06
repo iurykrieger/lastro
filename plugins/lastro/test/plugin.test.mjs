@@ -314,6 +314,20 @@ test("the review reads one item per line, grouped by use case, with the quote ea
   assert.match(renderReview(snapshot(loadWorkspace(dir))), /^- \*\*I-01\*\* .* _\(approved\)_$/m);
 });
 
+test("after derivation, the review shows each proof in the readable notation", { skip }, () => {
+  const dir = specified();
+  const review = renderReview(snapshot(loadWorkspace(dir)));
+  const lines = review.split("\n");
+  const at = lines.indexOf("**Derived proofs**");
+  assert.ok(at > 0, review);
+  const first = lines.findIndex((l, n) => n > at && l.startsWith("- **PF-01**"));
+  assert.ok(first > at);
+  assert.equal(lines[first + 1], "  ```");
+  assert.match(lines[first + 2], /^  proof P-001\.PF-01 on \S+$/);
+  assert.ok(lines.slice(first + 3).some((l) => /^  (when|ensures|given)$/.test(l)));
+  assert.equal(lines.filter((l) => /^- \*\*PF-\d/.test(l)).length, lines.filter((l) => /^  proof P-001\.PF-\d/.test(l)).length);
+});
+
 test("long board lines wrap under their text", () => {
   const text = "A non-member order under 100 pays a shipping fee of exactly 15, shown at checkout before the customer confirms the order and pays.";
   const lines = wrap(`○ I3 ${text}`, "    ", "         ", 60);

@@ -7,7 +7,7 @@
   "status": "applied",
   "submittedBy": "claude",
   "prose": "# Show every proof as a readable rule next to the words it came from\n\nA reviewer approves intents in prose, and Lastro then derives the proofs that will judge the code. Today the reviewer\nsees each proof only as its LSL JSON or as a one-line string of symbols (`(out.next > in.a) ∧ (out.next > in.b)`),\nwith no link back to the sentence it checks. The reviewer cannot tell, without reading JSON, whether the rule Lastro\nwill check is the rule they asked for. Lastro therefore shows every proof in a readable text notation, inspired by\nthe keyword style of policy languages such as Cedar and Dogwood, with each condition next to the words of the intent\nit comes from. LSL stays the only format the engines read, prove, hash and store: the notation is a view of it,\ngenerated deterministically, and it is never parsed back.\n\n## The notation\n\n`renderProof(proof, model)` renders one proof as text. A clause opens with `proof <id> on <model>`, then a `when` block\nwith its requires (omitted when there is none) and an `ensures` block. A scenario renders as `given` with the\ninput's fields one per line and `expect` with its expression. Every top-level `and` of a block is split into one\ncondition per line; nested expressions stay on their line, in parentheses only where precedence needs them.\nOperators are words or ASCII signs a reader knows: `and`, `or`, `not`, `if … then … else …`, `implies`,\n`exactly when` (for iff), `=`, `!=`, `<`, `<=`, `>`, `>=`, `+`, `-`, `*`, `is one of {…}` (for in), and a call of a\ndef prints as `name(args)`. Inputs print as `input.<name>` and outputs as `output.<name>`; when the model gives an\ninput or output a `label`, the label prints instead, as `input \"highest existing number\"`. Labels are optional and\ndisplay-only: they never change a domain, a verdict or a proof's hash, and models without labels render as before.\nThe same proof always renders to the same text, byte for byte, in the TypeScript, Go and .NET SDKs; their\ncross-check tests compare the notation for every proof in this repository.\n\n## Each condition next to its words\n\nWhen Lastro derives proofs, the derive step also writes, for each condition line of a clause (each top-level part of\nrequires and ensures) and for a scenario as a whole, `because`: a quote from the intent's text or, for proofs\nderived from established features, from the feature's description. Lastro checks that each quote occurs in that\ntext verbatim, as it checks the quotes of intents in the prose, and rejects the derivation when one does not, as it\nrejects any other invalid answer. The\nnotation prints each quote as a comment above its condition (`-- \"above every existing and reserved number\"`).\nProofs derived before this change have no quotes and render without comments.\n\n## Where the notation shows\n\n- The review app shows each proof in the notation, under the intent it checks; hovering or focusing a condition\n  highlights its quote in the intent's text, and a toggle shows the raw LSL JSON instead.\n- The receipt prints each proof's formal statement in the notation, in a code block, instead of the symbol line.\n- The plugin's review in the chat shows the notation for the proofs an intent replaces and for the proofs derived\n  after approval.\n- The Lastro pane in Claude Code shows the notation when the reviewer opens a proof, below its verdict and\n  counterexample; the board keeps one line per proof.\n- `lastro show <proof-id>` prints one proof's notation (from the open proposal or from .lastro/proof/), and\n  `--json` returns the text with the line-to-quote map.\n- The docs gain a page on reading the notation, with the operators table, and their examples run through the SDKs.\n\nThe prompts sent to the LLM keep the current symbol line, so this change does not alter extraction or derivation\nbeyond asking derive for the quotes.",
-  "baseline": "sha256:6720a01fec868f0a954688195aa26d7aaf4eaf3df2406a06b2bed726a50a15a4",
+  "baseline": "sha256:2443f196b30614500f4fdf88ec53d83ceb52a1c3704c0bee0b31696067466a25",
   "intents": [
     {
       "id": "P-010.I-01",
@@ -410,9 +410,9 @@
       "useCase": "UC-040",
       "slug": "review-intents-like-a-pull-request",
       "change": "modify",
-      "name": "Review an agent's proposal like a pull request",
-      "before": "The plugin's propose skill has the agent write the change as prose in .lastro/proposals/<id>-<slug>.md, run lastro propose (answering handoffs itself), show the user the review the plugin renders as Markdown (the PostToolUse hook adds it to the agent's context after the first lastro command that shows a new or re-extracted proposal in a session, and a one-line summary after later ones; lastro-plugin.mjs review prints it), then ask the user every open decision and, per intent, shown with the existing proofs it replaces, approve, request changes (amend) or reject, recording only the user's answers with lastro review --as <user>, until lastro status is ready; then lastro derive writes the proposal's proofs. The PreToolUse hook makes every lastro review command that approves, answers, amends or rejects show a Claude Code permission prompt, and denies it in both harnesses when --as names an agent (claude, codex, agent, assistant, ai, bot). With a policy above one approval the board shows each intent's approvals out of the required number and the proposal waits for the other reviewers. An intent that came back to review after an approval is shown with its previous wording next to the new one, added and removed words marked and the reason (its text changed, or it only moved to another use case), in the plugin's Markdown review and in the review app.",
-      "after": "The plugin's propose skill has the agent write the change as prose in .lastro/proposals/<id>-<slug>.md, run lastro propose (answering handoffs itself), show the user the review the plugin renders as Markdown (the PostToolUse hook adds it to the agent's context after the first lastro command that shows a new or re-extracted proposal in a session, and a one-line summary after later ones; lastro-plugin.mjs review prints it), then ask the user every open decision and, per intent, shown with the existing proofs it replaces, approve, request changes (amend) or reject, recording only the user's answers with lastro review --as <user>, until lastro status is ready; then lastro derive writes the proposal's proofs. The PreToolUse hook makes every lastro review command that approves, answers, amends or rejects show a Claude Code permission prompt, and denies it in both harnesses when --as names an agent (claude, codex, agent, assistant, ai, bot). With a policy above one approval the board shows each intent's approvals out of the required number and the proposal waits for the other reviewers. The rendered review shows each replaced proof, and after derivation each derived proof, in the readable notation with its quotes.",
+      "name": "Review intents like a pull request",
+      "before": "The plugin's propose skill has the agent write the change as prose in .lastro/proposals/<id>-<slug>.md and run lastro propose (answering handoffs itself). Whenever a lastro command leaves a proposal with intents or decisions waiting for the reviewer (a new proposal, a re-extraction, or a derivation that sends intents back), the PostToolUse hook starts lastro ui for that proposal and tells the agent to open its address in the browser built into its app (such as Claude Desktop's) and wait; when the agent has no browser of its own the hook opens the address in the system's default browser. It opens the page once per proposal and again only when something new waits. The agent does not ask decisions and intents in the chat: it says in one line that the review is open, with the address, and waits. The reviewer approves, amends, rejects and answers in the UI, which records each action through the SDK as the reviewer (LASTRO_REVIEWER or git, never an agent's name); once lastro status shows the review complete, lastro derive writes the proposal's proofs and implementation starts, the gate refusing source edits until then. When the UI cannot start (no Node, or no free port), the hook says so and the chat review is used: the plugin renders the review as Markdown, the agent asks the user every open decision and, per intent with the proofs it replaces, approve, request changes (amend) or reject, recording only the user's answers with lastro review --as <user>. The PreToolUse hook makes every lastro review command that approves, answers, amends or rejects show a Claude Code permission prompt, and denies it in both harnesses when --as names an agent (claude, codex, agent, assistant, ai, bot). With a policy above one approval the board shows each intent's approvals out of the required number and the proposal waits for the other reviewers.",
+      "after": "The plugin's propose skill has the agent write the change as prose in .lastro/proposals/<id>-<slug>.md and run lastro propose (answering handoffs itself). Whenever a lastro command leaves a proposal with intents or decisions waiting for the reviewer (a new proposal, a re-extraction, or a derivation that sends intents back), the PostToolUse hook starts lastro ui for that proposal and tells the agent to open its address in the browser built into its app (such as Claude Desktop's) and wait; when the agent has no browser of its own the hook opens the address in the system's default browser. It opens the page once per proposal and again only when something new waits. The agent does not ask decisions and intents in the chat: it says in one line that the review is open, with the address, and waits. The reviewer approves, amends, rejects and answers in the UI, which records each action through the SDK as the reviewer (LASTRO_REVIEWER or git, never an agent's name); once lastro status shows the review complete, lastro derive writes the proposal's proofs and implementation starts, the gate refusing source edits until then. When the UI cannot start (no Node, or no free port), the hook says so and the chat review is used: the plugin renders the review as Markdown, the agent asks the user every open decision and, per intent with the proofs it replaces, approve, request changes (amend) or reject, recording only the user's answers with lastro review --as <user>. The PreToolUse hook makes every lastro review command that approves, answers, amends or rejects show a Claude Code permission prompt, and denies it in both harnesses when --as names an agent (claude, codex, agent, assistant, ai, bot). With a policy above one approval the board shows each intent's approvals out of the required number and the proposal waits for the other reviewers. The rendered review shows each replaced proof, and after derivation each derived proof, in the readable notation with its quotes.",
       "intents": [
         "P-010.I-12"
       ]
@@ -1997,7 +1997,7 @@
     }
   ],
   "supersedes": [],
-  "hash": "sha256:8ccb4a9b941d46cadb5a54922d1c2502a2244e331279d2cb7354ac16c63f00ed",
+  "hash": "sha256:e1f5dfbc7b8e4ff80ff3b658b5ac48c0ab4a50c5304a6bd6c4dde7b2eb3451fe",
   "lastRun": {
     "ok": true,
     "outcomes": [
@@ -2921,6 +2921,78 @@
         "passed": true
       },
       {
+        "proof": "P-012.PF-07",
+        "useCase": "UC-040",
+        "intent": "P-012.I-06",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-012.PF-08",
+        "useCase": "UC-040",
+        "intent": "P-012.I-06",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-012.PF-09",
+        "useCase": "UC-040",
+        "intent": "P-012.I-07",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-012.PF-10",
+        "useCase": "UC-040",
+        "intent": "P-012.I-08",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-012.PF-11",
+        "useCase": "UC-040",
+        "intent": "P-012.I-09",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-012.PF-12",
+        "useCase": "UC-040",
+        "intent": "P-012.I-10",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-012.PF-13",
+        "useCase": "UC-040",
+        "intent": "P-012.I-11",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-012.PF-14",
+        "useCase": "UC-040",
+        "intent": "P-012.I-12",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-012.PF-15",
+        "useCase": "UC-040",
+        "intent": "P-012.I-13",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
         "proof": "UC-040.PF-01",
         "useCase": "UC-040",
         "role": "regression",
@@ -3236,6 +3308,54 @@
         "proof": "P-004.PF-11",
         "useCase": "UC-054",
         "intent": "P-004.I-11",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-012.PF-01",
+        "useCase": "UC-076",
+        "intent": "P-012.I-01",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-012.PF-02",
+        "useCase": "UC-076",
+        "intent": "P-012.I-02",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-012.PF-03",
+        "useCase": "UC-076",
+        "intent": "P-012.I-02",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-012.PF-04",
+        "useCase": "UC-076",
+        "intent": "P-012.I-03",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-012.PF-05",
+        "useCase": "UC-076",
+        "intent": "P-012.I-04",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-012.PF-06",
+        "useCase": "UC-076",
+        "intent": "P-012.I-05",
         "role": "regression",
         "verdict": "proved",
         "passed": true

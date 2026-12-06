@@ -1,4 +1,4 @@
-import { Badge, type BadgeProps } from "@/components/ui/badge";
+import { Badge, type BadgeProps } from "@lastro/ui/components/ui/badge";
 import type { ClauseResult, IntentVerdict } from "@lastro/sdk";
 
 type V = NonNullable<BadgeProps["variant"]>;

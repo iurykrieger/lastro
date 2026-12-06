@@ -1,7 +1,7 @@
 import { ArrowRight, CheckCircle2, FileText, ListChecks, ShieldCheck, Sigma } from "lucide-react";
 import { A, C, Callout, Code, CodeTabs, DataTable, H1, H2, Lead, Ol, P, Step, Steps, Ul } from "@/components/doc";
-import { Badge } from "@/components/ui/badge";
-import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Badge } from "@lastro/ui/components/ui/badge";
+import { Card, CardDescription, CardHeader, CardTitle } from "@lastro/ui/components/ui/card";
 import { href } from "@/lib/router";
 import { Pipeline } from "@/components/Pipeline";
 import prose from "../../examples/shipping/prose.md?raw";

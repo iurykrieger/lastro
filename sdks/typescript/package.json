@@ -21,6 +21,10 @@
       "types": "./dist/src/workspace.d.ts",
       "default": "./dist/src/workspace.js"
     },
+    "./ui": {
+      "types": "./dist/src/ui/server.d.ts",
+      "default": "./dist/src/ui/server.js"
+    },
     "./scan": {
       "types": "./dist/src/bootstrap/scan.d.ts",
       "default": "./dist/src/bootstrap/scan.js"
@@ -56,6 +60,7 @@
   "license": "UNLICENSED",
   "files": [
     "dist/src",
-    "wasm"
+    "wasm",
+    "review"
   ]
 }

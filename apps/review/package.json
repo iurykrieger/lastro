@@ -6,12 +6,14 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
+    "build:ui": "tsc -b && vite build --outDir ../../sdks/typescript/review --emptyOutDir",
     "serve": "vite build && vite preview",
     "preview": "vite preview",
     "typecheck": "tsc -b",
     "test:e2e": "playwright test"
   },
   "dependencies": {
+    "@lastro/ui": "0.1.0",
     "@radix-ui/react-label": "^2.1.0",
     "@radix-ui/react-radio-group": "^1.2.1",
     "@radix-ui/react-separator": "^1.1.0",
@@ -20,6 +22,8 @@
     "@radix-ui/react-toggle": "^1.1.0",
     "@radix-ui/react-toggle-group": "^1.1.0",
     "@radix-ui/react-tooltip": "^1.1.4",
+    "@shadcn/helpers": "^0.3.0",
+    "ai": "^7.1.1",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "lucide-react": "^0.460.0",

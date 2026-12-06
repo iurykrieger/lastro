@@ -1,0 +1,39 @@
+{
+  "model": "ui_tests",
+  "subject": "ui_tests",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "test": "plugin-opens-once"
+      },
+      "before": {
+        "present": true
+      }
+    },
+    {
+      "input": {
+        "test": "plugin-system-browser"
+      },
+      "before": {
+        "present": true
+      }
+    },
+    {
+      "input": {
+        "test": "plugin-falls-back"
+      },
+      "before": {
+        "present": true
+      }
+    },
+    {
+      "input": {
+        "test": "review-app-on-lastro-ui"
+      },
+      "before": {
+        "present": true
+      }
+    }
+  ]
+}

@@ -1,9 +1,9 @@
 import { useMemo, useState } from "react";
 import { Check, GitBranch, Image as ImageIcon, MessageSquareWarning, Workflow } from "lucide-react";
 import { dueOf, intentEvidence, judgmentIntents, type IntentEvidence, type Proposal, type ProposalIntent, type SnapshotRecord } from "@lastro/sdk";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { Textarea } from "@/components/ui/textarea";
+import { Badge } from "@lastro/ui/components/ui/badge";
+import { Button } from "@lastro/ui/components/ui/button";
+import { Textarea } from "@lastro/ui/components/ui/textarea";
 import { Person } from "@/components/bits";
 import { useWorkspace } from "@/lib/workspace";
 import { parseStatechart } from "@/lib/statechart";

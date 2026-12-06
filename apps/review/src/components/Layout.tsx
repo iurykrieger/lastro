@@ -1,6 +1,7 @@
+import { CommandPalette } from "@/components/CommandPalette";
 import { useState, type ReactNode } from "react";
 import { AlertCircle, CheckCircle2, Info, UserRound, X } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { Button } from "@lastro/ui/components/ui/button";
 import { Person } from "@/components/bits";
 import { href } from "@/lib/router";
 import { knownPeople, useWorkspace } from "@/lib/workspace";
@@ -106,7 +107,8 @@ export function Layout({ section, children }: { section: "proposals" | "usecases
               </a>
             ))}
           </nav>
-          <div className="ml-auto">
+          <div className="ml-auto flex items-center gap-2">
+            <CommandPalette />
             <ReviewerPicker />
           </div>
         </div>

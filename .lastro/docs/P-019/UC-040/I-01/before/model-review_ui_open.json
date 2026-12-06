@@ -1,0 +1,15 @@
+{
+  "model": "review_ui_open",
+  "fields": {
+    "in.browser": "enum[\"agent\",\"system\",\"none\"]",
+    "in.fresh": "bool",
+    "in.off": "bool",
+    "in.starts": "bool",
+    "out.asksAgent": "bool",
+    "out.asksInChat": "bool",
+    "out.saysFailed": "bool",
+    "out.started": "bool",
+    "out.systemOpened": "bool",
+    "out.waits": "bool"
+  }
+}

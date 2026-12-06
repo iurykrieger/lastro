@@ -1,0 +1,39 @@
+{
+  "id": "P-011.PF-01",
+  "slug": "carried-by-slug-not-id",
+  "name": "The review is carried by use case slug",
+  "description": "An intent keeps its approval exactly when it was reviewed and its use case slug and wording are unchanged, whatever id the added use case was reserved.",
+  "intent": "P-011.I-01",
+  "useCase": "UC-010",
+  "model": "carry_by_slug",
+  "subject": "carry_by_slug",
+  "check": {
+    "kind": "clause",
+    "ensures": {
+      "op": "iff",
+      "args": [
+        {
+          "var": "out.carried"
+        },
+        {
+          "op": "and",
+          "args": [
+            {
+              "var": "in.reviewed"
+            },
+            {
+              "var": "in.sameSlug"
+            },
+            {
+              "var": "in.sameWording"
+            }
+          ]
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

@@ -152,6 +152,45 @@ public class InteropTests
 
     private static readonly string Assembly = typeof(ShippingExample).Assembly.Location;
 
+    [SkippableFact]
+    public async Task UiStartsTheReviewUiThroughTheTypeScriptCli()
+    {
+        Require(TsBuilt, TsMissing);
+        var dir = Workspace();
+        Assert.Equal(0, (await DotNet(dir, "init")).Code);
+        var app = Path.Combine(dir, "app");
+        Directory.CreateDirectory(app);
+        File.WriteAllText(Path.Combine(app, "index.html"), "<!doctype html>");
+        Environment.SetEnvironmentVariable("LASTRO_NODE_CLI", $"node \"{Path.Combine(RepoRoot, "sdks/typescript/dist/src/cli.js")}\"");
+        Environment.SetEnvironmentVariable("LASTRO_REVIEW_APP", app);
+        Environment.SetEnvironmentVariable("LASTRO_UI_IDLE_MS", "5000");
+        try
+        {
+            var (code, body) = await DotNet(dir, "ui");
+            Assert.True(code == 0, body.ToJsonString());
+            Assert.Equal("ui", Text(body, "status"));
+            Assert.StartsWith("http://127.0.0.1:", Text(body, "url"), StringComparison.Ordinal);
+            var pid = body["pid"]!.GetValue<int>();
+            try
+            {
+                var (again, second) = await DotNet(dir, "ui");
+                Assert.Equal(0, again);
+                Assert.True(second["reused"]!.GetValue<bool>());
+                Assert.Equal(pid, second["pid"]!.GetValue<int>());
+            }
+            finally
+            {
+                try { System.Diagnostics.Process.GetProcessById(pid).Kill(); } catch (ArgumentException) { }
+            }
+        }
+        finally
+        {
+            Environment.SetEnvironmentVariable("LASTRO_NODE_CLI", null);
+            Environment.SetEnvironmentVariable("LASTRO_REVIEW_APP", null);
+            Environment.SetEnvironmentVariable("LASTRO_UI_IDLE_MS", null);
+        }
+    }
+
     private static string Workspace()
     {
         var dir = Path.Combine(Path.GetTempPath(), "lastro-dotnet-" + Guid.NewGuid().ToString("N")[..8]);
@@ -281,6 +320,22 @@ public class InteropTests
         var ts = Node(dir, "status", "P-001").Body;
         Same("status of a .NET-approved proposal", ts, (await DotNet(dir, "status", "P-001")).Body);
         Assert.Equal("approved", Text(ts["proposal"]!.AsObject(), "status"));
+
+        // P-011: re-extracting a reviewed proposal asks the same question in both CLIs, with the reviewed intents in it.
+        var edited = Path.Combine(dir, "prose-edited.md");
+        File.WriteAllText(edited, File.ReadAllText(Path.Combine(dir, "prose.md")) + "\nThe fee is shown before payment.\n");
+        n = Node(dir, "propose", edited, "--proposal", "P-001", "--as", "ana");
+        Assert.Equal(3, n.Code);
+        Same("the re-extraction handoff", n.Body, (await DotNet(dir, "propose", edited, "--proposal", "P-001", "--as", "ana")).Body);
+        Assert.Contains("<reviewed-intents>", File.ReadAllText(Text(n.Body, "request")));
+
+        // The same intents come back: every review carries over and the proposal stays approved, in both CLIs.
+        Answer(n.Body, "propose.json");
+        n = Node(dir, "propose", edited, "--proposal", "P-001", "--as", "ana");
+        Assert.True(n.Code == 0 && n.Body["proposal"]!["approved"]!.GetValue<bool>(), n.Body.ToJsonString());
+        var again = await DotNet(dir, "propose", edited, "--proposal", "P-001", "--as", "ana");
+        Assert.True(again.Code == 0 && again.Body["proposal"]!["approved"]!.GetValue<bool>(), again.Body.ToJsonString());
+        Same("status after a re-extraction that carried every review", Node(dir, "status", "P-001").Body, (await DotNet(dir, "status", "P-001")).Body);
 
         // Both ask the same derive question; TypeScript derives, .NET proves.
         n = Node(dir, "derive", "P-001");

@@ -32,6 +32,7 @@ import (
 	"os/exec"
 	"path/filepath"
 	"regexp"
+	"runtime"
 	"sort"
 	"strconv"
 	"strings"
@@ -70,6 +71,9 @@ const usage = `lastro-go <command> [options]
   feedback <P>                                  the last run's failures, as a brief for whoever writes the code
   apply <P>                                     write the proofs to .lastro/proof/ and sync .lastro/usecases/
   regress --cmd "<command>" | --table rows.json run every use case's passed proofs alone
+
+  ui [<P>] [--port N]                           the review UI, served by the TypeScript CLI (Node.js): prints the
+                                                proposal's page as { url, pid } (see lastro ui)
 
   <P> is a proposal id (P-001, or 1) or slug; without it, the latest open proposal.
   The code under proof speaks JSON lines (one input object per line in, one output object per line out).
@@ -607,8 +611,19 @@ func summary(p lastro.Proposal, useCases []lastro.UseCase) []kv {
 			}
 			replaces = append(replaces, obj{{"proof", r.Proof}, {"reason", r.Reason}, {"description", d}})
 		}
-		intents = append(intents, obj{{"id", i.ID}, {"change", i.Change}, {"useCase", i.UseCase}, {"status", i.Status}, {"approvals", nonNil(i.Approvals)},
-			{"name", i.Name}, {"description", i.Description}, {"provability", i.Provability}, {"replaces", replaces}})
+		entry := obj{{"id", i.ID}, {"change", i.Change}, {"useCase", i.UseCase}, {"status", i.Status}, {"approvals", nonNil(i.Approvals)},
+			{"name", i.Name}, {"description", i.Description}, {"provability", i.Provability}, {"replaces", replaces}}
+		if i.Previous != nil {
+			entry = append(entry, kv{"previous", i.Previous})
+		}
+		if len(i.Views) > 0 {
+			views := []obj{}
+			for _, v := range i.Views {
+				views = append(views, obj{{"kind", v.Kind}, {"title", v.Title}})
+			}
+			entry = append(entry, kv{"views", views})
+		}
+		intents = append(intents, entry)
 	}
 	decisions := []obj{}
 	for _, d := range p.Decisions {
@@ -942,12 +957,19 @@ func dispatch(ctx context.Context, a args, emit emitter) (int, obj, error) {
 		if err != nil {
 			return 0, nil, err
 		}
-		p, err := lastro.ExtractProposal(ctx, ask, lastro.ProposeInput{ID: id, Prose: prose, SubmittedBy: submittedBy, UseCases: useCases, Policy: cfg.review, Reserved: lastro.ReservedUseCaseIDs(all, id)})
+		warnings := []string{}
+		p, err := lastro.ExtractProposal(ctx, ask, lastro.ProposeInput{ID: id, Prose: prose, SubmittedBy: submittedBy, UseCases: useCases, Policy: cfg.review, Reserved: lastro.ReservedUseCaseIDs(all, id), Previous: previous, Models: cfg.models, Warnings: &warnings})
 		if err != nil {
 			return 0, nil, err
 		}
 		if previous != nil {
 			p = lastro.CarryProposalReview(*previous, p)
+			// Every review carried over and nothing waits: the reviewer's approval stands, bound to the current use cases.
+			if len(lastro.PendingProposal(p)) == 0 && p.Hash == "" {
+				if p, err = lastro.ApproveProposal(p, useCases); err != nil {
+					return 0, nil, err
+				}
+			}
 		}
 		if previous != nil {
 			p.Slug = previous.Slug // slugs are stable
@@ -970,7 +992,11 @@ func dispatch(ctx context.Context, a args, emit emitter) (int, obj, error) {
 		if len(lastro.PendingProposal(p)) == 0 {
 			code = 0
 		}
-		return code, append(obj{{"status", "proposed"}, {"file", ws.proposalPath(p, ".json")}}, s...), nil
+		body := append(obj{{"status", "proposed"}, {"file", ws.proposalPath(p, ".json")}}, s...)
+		if len(warnings) > 0 {
+			body = append(body, kv{"warnings", warnings})
+		}
+		return code, body, nil
 
 	case "explore":
 		// A state machine over a recorded step table, as the Rust prover takes it: the cross-check of the engines.
@@ -1464,6 +1490,9 @@ func dispatch(ctx context.Context, a args, emit emitter) (int, obj, error) {
 		return 0, obj{{"status", "applied"}, {"proposal", p.ID}, {"written", nonNil(applied.Written)}, {"removed", nonNil(applied.Removed)},
 			{"baseline", applied.Baseline}, {"unproved", unproved}, {"receipt", receipt}}, nil
 
+	case "ui":
+		return uiThroughNode(ctx, ws.dir, rest, a.flags["port"])
+
 	case "regress":
 		cfg, err := ws.config()
 		if err != nil {
@@ -1493,4 +1522,65 @@ func dispatch(ctx context.Context, a args, emit emitter) (int, obj, error) {
 		errText = "unknown command " + cmd
 	}
 	return 0, nil, fail(2, kv{"error", errText}, kv{"usage", usage})
+}
+
+// uiThroughNode runs `lastro ui` of the TypeScript CLI, which serves the review app over the same `.lastro/` workspace:
+// LASTRO_NODE_CLI (a command, e.g. "node path/to/cli.js"), else `npx --yes lastro`. Without Node.js it says how to
+// start it.
+func uiThroughNode(ctx context.Context, dir string, rest []string, port string) (int, obj, error) {
+	args := append([]string{"ui"}, rest...)
+	args = append(args, "--dir", dir)
+	if port != "" {
+		args = append(args, "--port", port)
+	}
+	hint := "npx lastro " + strings.Join(quoteAll(args), " ")
+	if _, err := exec.LookPath("node"); err != nil {
+		return 0, nil, fail(2, kv{"error", "the review UI is served by the TypeScript CLI, which needs Node.js: install it, then run `" + hint + "`"}, kv{"hint", hint})
+	}
+	command := os.Getenv("LASTRO_NODE_CLI")
+	if command == "" {
+		command = "npx --yes lastro"
+	}
+	line := command + " " + strings.Join(quoteAll(args), " ")
+	var c *exec.Cmd
+	if runtime.GOOS == "windows" {
+		c = exec.CommandContext(ctx, "cmd", "/c", line)
+	} else {
+		c = exec.CommandContext(ctx, "sh", "-c", line)
+	}
+	c.Stderr = os.Stderr
+	out, err := c.Output()
+	code := 0
+	if err != nil {
+		var ee *exec.ExitError
+		if !errors.As(err, &ee) {
+			return 0, nil, fail(2, kv{"error", fmt.Sprintf("`%s` failed: %v", line, err)}, kv{"hint", hint})
+		}
+		code = ee.ExitCode()
+	}
+	var body map[string]json.RawMessage
+	if json.Unmarshal(out, &body) != nil {
+		return 0, nil, fail(2, kv{"error", fmt.Sprintf("`%s` printed no JSON: %s", line, strings.TrimSpace(string(out)))}, kv{"hint", hint})
+	}
+	o := obj{}
+	for _, k := range []string{"status", "url", "pid", "port", "reused", "proposal", "error"} {
+		if v, ok := body[k]; ok {
+			o = append(o, kv{k, v})
+		}
+	}
+	return code, o, nil
+}
+
+func quoteAll(xs []string) []string {
+	out := make([]string, len(xs))
+	for i, x := range xs {
+		if regexp.MustCompile(`^[\w./:@=-]+$`).MatchString(x) {
+			out[i] = x
+		} else if runtime.GOOS == "windows" {
+			out[i] = `"` + strings.ReplaceAll(x, `"`, `\"`) + `"`
+		} else {
+			out[i] = "'" + strings.ReplaceAll(x, "'", `'\''`) + "'"
+		}
+	}
+	return out
 }

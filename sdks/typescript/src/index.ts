@@ -58,6 +58,7 @@ export {
   approveProposal,
   baselineOf,
   carryProposalReview,
+  useCaseSlugOf,
   countedApprovals,
   fileNameOf,
   forwardIntents,
@@ -92,6 +93,7 @@ export type {
   Proposal,
   ProposalDecision,
   ProposalIntent,
+  PreviousWording,
   ProposalIntentStatus,
   ProposalPolicy,
   ProposalRun,
@@ -116,6 +118,9 @@ export {
   deriveUseCaseProofsUserPrompt,
   deriveUseCaseProofs,
   proposeUserPrompt,
+  previousReviewedIntents,
+  viewModels,
+  REVIEWED_INTENTS_RULE,
   recombineUserPrompt,
   deriveProofsUserPrompt,
   extractProposal,
@@ -130,6 +135,7 @@ export { proposalFromSurvey, renderSurveyReport, modelProblems, digestHash, isBo
 export type { RepoDigest, RepoFile, RepoTest, RepoCommit, RepoManifest, RepoArea, ProposalOrigin, Grounds, ProposalSetup, SubjectDecl, SurveyOut, SurveyInput } from "./bootstrap.js";
 export { SURVEY_SYSTEM, SURVEY_SCHEMA, surveyUserPrompt, surveyProposal } from "./llm/bootstrap.js";
 export type { Excerpt } from "./llm/bootstrap.js";
+export { BLOCK_MARKS, checkView, checkViews, LAYOUT_BLOCKS, VIEW_KINDS, VIEW_SCHEMA, type BlockMark, type IntentView, type LayoutBlock, type LayoutBlockKind, type ViewEdge, type ViewKind, type ViewNode, type ViewOut } from "./views.js";
 // The feature map: surfaces and dependencies.
 export { featureMap, affectedBy, renderFeatureMap, surfaceProblems, mergeLinks, FeatureMapError, SURFACE_KINDS } from "./features.js";
 export type { Surface, SurfaceKind, FeatureLinks, FeatureMap, MapEntry } from "./features.js";

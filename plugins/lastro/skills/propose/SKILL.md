@@ -1,6 +1,6 @@
 ---
 name: propose
-description: Turn a requested change into a Lastro proposal the user reviews like a pull request - write the prose, extract intents that add, change or remove use cases, ask the user to answer every decision and approve, amend or reject every intent (seeing the proofs each one replaces), then derive the proofs. Use before the first source edit of any change, in any mode (plan mode, auto mode, a quick fix), in a repository that has .lastro/plugin.json, and whenever a Lastro hook denies an edit.
+description: Turn a requested change into a Lastro proposal the user reviews like a pull request - write the prose, extract intents that add, change or remove use cases, open it in the review UI, where the user answers every decision and approves, amends or rejects every intent (in the chat when the UI cannot start), then derive the proofs. Use before the first source edit of any change, in any mode (plan mode, auto mode, a quick fix), in a repository that has .lastro/plugin.json, and whenever a Lastro hook denies an edit.
 ---
 
 # Propose a change through Lastro
@@ -39,11 +39,24 @@ did not change keep their review.
 
 ## 3. The review (the user's, like a pull request)
 
-Present the proposal as a pull request for review. After each `lastro` command the plugin hands you the review as
-Markdown (also printed by `node "${CLAUDE_PLUGIN_ROOT}/scripts/lastro-plugin.mjs" review`): show it to the user exactly
-as written. It puts every decision and every intent on its own list item, grouped by the use case it changes, with the
-quote it came from and, marked ⚠, each existing proof the intent replaces on purpose. Never retype it as bare lines,
-which chat apps join into one paragraph. Then:
+The user reviews in **the review UI**, not in the chat. After the `lastro` command that leaves intents or decisions
+waiting (a new proposal, a re-extraction, a derivation that sends intents back), the plugin starts `<cli> ui <P>` and
+hands you the address of the proposal's page:
+
+- If your app has a browser of its own (the Claude Desktop app's browser, for example), open the address there.
+  Otherwise the plugin already opened it in the user's default browser.
+- Tell the user in one line that the review of `<P>` is open in the review UI, with the address, and wait. Do not ask
+  the decisions or the intents in the chat: the UI records each answer as the user's (`LASTRO_REVIEWER` or git's
+  `user.name`), never yours.
+- When the user says they are done, run `<cli> status <P>`. Once it says `"ready": true`, go on to step 4; until then
+  source edits stay blocked. The page opens again only when something new waits for review.
+
+**Without the UI.** When the plugin says the review UI could not start (no Node.js, no free port, the app not built),
+or `"ui": false` is set in `.lastro/plugin.json`, it hands you the review as Markdown instead (also printed by
+`node "${CLAUDE_PLUGIN_ROOT}/scripts/lastro-plugin.mjs" review`): show it to the user exactly as written. It puts every
+decision and every intent on its own list item, grouped by the use case it changes, with the quote it came from and,
+marked ⚠, each existing proof the intent replaces on purpose. Never retype it as bare lines, which chat apps join into
+one paragraph. Then:
 
 - **Decisions first.** Each open decision is a review question. Ask it with its options and the recommended one
   first (Claude Code: the `AskUserQuestion` tool, one question per decision; Codex: ask in the chat and wait).

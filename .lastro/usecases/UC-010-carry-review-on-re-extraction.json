@@ -1,9 +1,10 @@
 {
   "id": "UC-010",
   "slug": "carry-review-on-re-extraction",
-  "name": "Keep the review when the prose changes",
-  "description": "Extracting a proposal's edited prose again carries the previous review over. A new intent with the same change, use case and description, ignoring case and whitespace, as a previously reviewed (non-proposed) intent takes its status, approvals, review note and original description. If instead the AI repeats the original reading of an amended intent for the same use case and quote, the amendment is reapplied with its approvals. Everything else stays proposed, so intents that changed lose their approvals. Decisions with the same question keep their answer when the option still exists, threads are kept, and the policy is kept. Decisions raised by the consistency check, and their intents, are not carried.",
+  "name": "Carry the review on re-extraction",
+  "description": "Extracting a proposal's edited prose again carries the previous review over. A new intent with the same change, use case slug (not id, so an intent on a use case the proposal adds keeps its review when that use case's reserved id changes) and description, ignoring case and whitespace, as a previously reviewed (non-proposed) intent takes its status, approvals, review note and original description. If instead the AI repeats the original reading of an amended intent for the same use case and quote, the amendment is reapplied with its approvals. Everything else stays proposed, so intents that changed lose their approvals. Decisions with the same question keep their answer when the option still exists, threads are kept, and the policy is kept. Decisions raised by the consistency check, and their intents, are not carried. When an approved or amended intent comes back to review, the proposal keeps the wording the reviewer had approved on it as previous (description, use case slug and approvers) until it is reviewed again. Matching by slug and previous are the same in the TypeScript, Go and .NET SDKs.",
   "history": [
-    "P-001"
+    "P-001",
+    "P-011"
   ]
 }

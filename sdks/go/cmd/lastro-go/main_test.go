@@ -273,6 +273,33 @@ for await (const line of createInterface({ input: process.stdin })) process.stdo
 		t.Fatalf("the TS CLI recomputes the Go hash: %v", a["proposal"])
 	}
 
+	// P-011: re-extracting a reviewed proposal asks the same question in both CLIs, with the reviewed intents in it.
+	edited := filepath.Join(dir, "prose-edited.md")
+	os.WriteFile(edited, append(must(os.ReadFile(filepath.Join(dir, "prose.md"))), []byte("\nThe fee is shown before payment.\n")...), 0o644)
+	code, tsBody = ts("propose", edited, "--proposal", "P-001", "--as", "ana")
+	if code != 3 {
+		t.Fatal(tsBody)
+	}
+	_, goBody = goCLI(t, ws, "propose", edited, "--proposal", "P-001", "--as", "ana")
+	same("the re-extraction handoff", tsBody, goBody)
+	if req := string(must(os.ReadFile(tsBody["request"].(string)))); !strings.Contains(req, "<reviewed-intents>") {
+		t.Fatal("the re-extraction request lists the reviewed intents")
+	}
+	if req := string(must(os.ReadFile(tsBody["request"].(string)))); !strings.Contains(req, "<models>") {
+		t.Fatal("the extraction request names the models views may use (P-009)")
+	}
+	// The same intents come back: every review carries over and the proposal stays approved, in both CLIs.
+	copyFile(t, filepath.Join(example, "answers", "propose.json"), tsBody["answer"].(string))
+	if code, body := ts("propose", edited, "--proposal", "P-001", "--as", "ana"); code != 0 || body["proposal"].(map[string]any)["approved"] != true {
+		t.Fatal("a re-extraction that carries every review stays approved (TS)", body)
+	}
+	if code, body := goCLI(t, ws, "propose", edited, "--proposal", "P-001", "--as", "ana"); code != 0 || body["proposal"].(map[string]any)["approved"] != true {
+		t.Fatal("a re-extraction that carries every review stays approved (Go)", body)
+	}
+	_, a = ts("status", "P-001")
+	_, b = goCLI(t, ws, "status", "P-001")
+	same("status after a re-extraction that carried every review", a, b)
+
 	// Both ask the same derive question; the TS CLI derives, the Go CLI proves.
 	_, tsBody = ts("derive", "P-001")
 	_, goBody = goCLI(t, ws, "derive", "P-001")
@@ -370,5 +397,47 @@ for await (const line of createInterface({ input: process.stdin })) process.stdo
 	same("status after prove --usecases", a, b)
 	if code, body := ts("derive", "--usecases", "UC-002"); code != 1 {
 		t.Fatalf("a proven use case is refused: %v", body)
+	}
+}
+
+// TestUIThroughTheTSCLI: `lastro-go ui` starts the review UI through the TypeScript CLI, on the same workspace, and
+// says how to start it when Node.js is missing.
+func TestUIThroughTheTSCLI(t *testing.T) {
+	cli := must(filepath.Abs(filepath.Join("..", "..", "..", "typescript", "dist", "src", "cli.js")))
+	if _, err := os.Stat(cli); err != nil {
+		t.Skip("TS SDK not built: run `npm run build -w lastro`")
+	}
+	node, err := exec.LookPath("node")
+	if err != nil {
+		t.Skip("node not found")
+	}
+	dir := filepath.Join(t.TempDir(), ".lastro")
+	ws := []string{"--dir", dir}
+	if code, body := goCLI(t, ws, "init"); code != 0 {
+		t.Fatal(body)
+	}
+	app := t.TempDir()
+	write(t, filepath.Join(app, "index.html"), "<!doctype html>")
+	t.Setenv("LASTRO_NODE_CLI", "node "+cli)
+	t.Setenv("LASTRO_REVIEW_APP", app)
+	t.Setenv("LASTRO_UI_IDLE_MS", "5000")
+	code, body := goCLI(t, ws, "ui")
+	if code != 0 || body["status"] != "ui" || !strings.HasPrefix(body["url"].(string), "http://127.0.0.1:") {
+		t.Fatal(body)
+	}
+	if p, err := os.FindProcess(int(body["pid"].(float64))); err == nil {
+		defer p.Kill()
+	}
+	again, body2 := goCLI(t, ws, "ui")
+	if again != 0 || body2["reused"] != true || body2["pid"] != body["pid"] {
+		t.Fatal(body2)
+	}
+	t.Setenv("PATH", filepath.Dir(filepath.Dir(node))+string(os.PathListSeparator)+t.TempDir())
+	if _, err := exec.LookPath("node"); err == nil {
+		t.Skip("node is still on PATH")
+	}
+	code, body = goCLI(t, ws, "ui")
+	if code != 2 || !strings.Contains(body["error"].(string), "needs Node.js") || !strings.HasPrefix(body["hint"].(string), "npx lastro ui --dir ") {
+		t.Fatal(code, body)
 	}
 }

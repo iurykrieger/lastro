@@ -23,8 +23,10 @@ import {
   type ProposeInput,
   type ProposeOut,
   type UseCase,
+  useCaseSlugOf,
 } from "../proposal.js";
 import type { AskJson } from "./llm.js";
+import { VIEW_SCHEMA, ioModels } from "../views.js";
 import type { VerifyOptions } from "../verify/engine.js";
 
 const STR = { type: "string" };
@@ -53,6 +55,11 @@ Rules:
 - links, on every useCases entry: the surfaces (how a user or client reaches the use case: kind screen, route, command or api; a name in the user's words; a locator the driver understands, such as a URL path, a CLI command, an HTTP method and path, or a selector) and the dependencies (slugs of the use cases it needs to work). For an add, put every surface and dependency it has in addSurfaces and addDependsOn. For a modify, the use case keeps the ones it has: list only those the change adds, and in removeSurfaces (by locator) and removeDependsOn (by slug) only those it removes. For a remove, leave every list empty.
 - When the prose is ambiguous, or two intents on one use case contradict each other, do not guess: add a decision (one question, 2-4 options each with its consequence, the recommended index, and the slugs of the intents it concerns).
 - notPromised: what a reader might assume but the prose does not promise.
+- views: pictures that show the reviewer what the intent decides, shown beside its description. A view names one kind from a fixed catalog and the fields it shows; it is data, never code and never an expression. Set every key; leave the keys its kind does not use empty ("" or []).
+  - "layout" for a change with something to see: the screen after the change as blocks (page, sidebar, header, card, table, form, button, chart, graph, text), each with an id, a label, its parent block's id ("" at the top) and a mark: "add", "change", "remove" or "same".
+  - "table" (fields are columns, rows the values), "heatmap" (fields are [x, y, value], one row per cell), "line" or "bar" (fields[0] is the x axis, the other fields are series), over the named model's inputs and outputs or, with model "", over the values the intent names. Every row has one value per field, as text.
+  - "statechart" (nodes are states, the first is the initial one; edges are transitions labeled by their event), "flow" or "graph" (nodes and labeled edges).
+  Give an intent one or two views when a picture makes it clearer, and none when it does not. Never invent fields a model does not have.
 - name, slug and description at the top level describe the whole proposal.`;
 
 const SURFACE = {
@@ -82,7 +89,7 @@ export const PROPOSE_SCHEMA = {
       items: {
         type: "object",
         additionalProperties: false,
-        required: ["slug", "name", "description", "change", "useCase", "provability", "beyondProofReason", "quote", "replaces"],
+        required: ["slug", "name", "description", "change", "useCase", "provability", "beyondProofReason", "quote", "replaces", "views"],
         properties: {
           slug: STR,
           name: STR,
@@ -96,6 +103,7 @@ export const PROPOSE_SCHEMA = {
             type: "array",
             items: { type: "object", additionalProperties: false, required: ["proof", "reason"], properties: { proof: STR, reason: STR } },
           },
+          views: { type: "array", items: VIEW_SCHEMA },
         },
       },
     },
@@ -130,7 +138,10 @@ function proofView(u: UseCase) {
   }));
 }
 
-export function proposeUserPrompt(prose: string, useCases: UseCase[]): string {
+/** Told to the model, with the reviewed intents, only when a proposal is extracted again. */
+export const REVIEWED_INTENTS_RULE = `<reviewed-intents> lists the intents of the previous extraction that a reviewer already reviewed. Repeat each approved or amended intent word for word (same slug, name, description, change, useCase slug, quote and views) whenever the edited prose does not change what it promises; change it only where the prose changed its meaning. Keep the use cases in the same order as before.`;
+
+export function proposeUserPrompt(prose: string, useCases: UseCase[], previous?: Proposal, models?: Record<string, Model | MachineModel>): string {
   const slugOf = (id: string) => useCases.find((u) => u.id === id)?.slug ?? id;
   const cases = useCases.map((u) => ({
     slug: u.slug,
@@ -140,12 +151,31 @@ export function proposeUserPrompt(prose: string, useCases: UseCase[]): string {
     ...(u.dependsOn?.length ? { dependsOn: u.dependsOn.map(slugOf) } : {}),
     ...(u.proofs.length ? { proofs: proofView(u) } : {}),
   }));
-  return `<use-cases>\n${JSON.stringify(cases, null, 2)}\n</use-cases>\n\n<prose>\n${prose}\n</prose>`;
+  const reviewed = previous ? previousReviewedIntents(previous) : [];
+  const head = reviewed.length ? `${REVIEWED_INTENTS_RULE}\n\n<reviewed-intents>\n${JSON.stringify(reviewed, null, 2)}\n</reviewed-intents>\n\n` : "";
+  const fields = viewModels(models);
+  const tail = fields.length ? `\n\n<models>\n${JSON.stringify(fields, null, 2)}\n</models>` : "";
+  return `${head}<use-cases>\n${JSON.stringify(cases, null, 2)}\n</use-cases>${tail}\n\n<prose>\n${prose}\n</prose>`;
+}
+
+/** The models a view may name (input-to-output models; state machines are drawn from their proofs), with their fields, sorted by name. */
+export function viewModels(models?: Record<string, Model | MachineModel>) {
+  const plain = ioModels(models);
+  return Object.keys(plain)
+    .sort()
+    .map((name) => ({ name, inputs: Object.keys(plain[name]!.inputs), outputs: Object.keys(plain[name]!.outputs) }));
+}
+
+/** The reviewed (not merely proposed) intents of a proposal, as the re-extraction request shows them. */
+export function previousReviewedIntents(p: Proposal) {
+  return p.intents
+    .filter((i) => i.status !== "proposed")
+    .map((i) => ({ slug: i.slug, status: i.status, change: i.change, useCase: useCaseSlugOf(p, i.useCase), description: i.description, quote: i.source.quote, ...(i.views?.length ? { views: i.views } : {}) }));
 }
 
 /** The extract step: prose against the use cases, checked into an open proposal. */
 export async function extractProposal(ask: AskJson, input: ProposeInput): Promise<Proposal> {
-  const out = (await ask({ step: "extract", system: PROPOSE_SYSTEM, user: proposeUserPrompt(input.prose, input.useCases), schema: PROPOSE_SCHEMA })) as ProposeOut;
+  const out = (await ask({ step: "extract", system: PROPOSE_SYSTEM, user: proposeUserPrompt(input.prose, input.useCases, input.previous, input.models), schema: PROPOSE_SCHEMA })) as ProposeOut;
   return proposalFromExtraction(input, out);
 }
 

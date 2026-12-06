@@ -48,6 +48,8 @@ public static class Cli
           apply <P>                                     write the proofs to .lastro/proof/ and sync .lastro/usecases/
           regress [<assembly.dll> --export <Namespace.Type.Method>]
                                                         run every use case's passed proofs alone
+          ui [<P>] [--port N]                           the review UI, served by the TypeScript CLI (Node.js): prints the
+                                                        proposal's page as { url, pid } (see lastro ui)
 
           <P> is a proposal id (P-001, or 1) or slug; without it, the latest open proposal.
           --dir <path>          workspace (default .lastro)
@@ -366,9 +368,18 @@ public static class Cli
         }
         var intents = new JsonArray();
         foreach (var i in p.Intents)
-            intents.Add(Obj(("id", i.Id), ("change", i.Change), ("useCase", i.UseCase), ("status", i.Status), ("approvals", Strings(i.Approvals)),
+        {
+            var entry = Obj(("id", i.Id), ("change", i.Change), ("useCase", i.UseCase), ("status", i.Status), ("approvals", Strings(i.Approvals)),
                 ("name", i.Name), ("description", i.Description), ("provability", i.Provability),
-                ("replaces", new JsonArray([.. i.Replaces.Select(r => (JsonNode)Obj(("proof", r.Proof), ("reason", r.Reason), ("description", described.TryGetValue(r.Proof, out var d) ? d : null)))]))));
+                ("replaces", new JsonArray([.. i.Replaces.Select(r => (JsonNode)Obj(("proof", r.Proof), ("reason", r.Reason), ("description", described.TryGetValue(r.Proof, out var d) ? d : null)))])));
+            if (i.Previous is { } pw)
+            {
+                entry["previous"] = Obj(("description", pw.Description), ("useCase", pw.UseCase), ("approvals", Strings(pw.Approvals)));
+                if (pw.Views is { Count: > 0 }) entry["previous"]!["views"] = LastroJson.ToNode(pw.Views);
+            }
+            if (i.Views is { Count: > 0 }) entry["views"] = new JsonArray([.. i.Views.Select(v => (JsonNode)Obj(("kind", v.Kind), ("title", v.Title)))]);
+            intents.Add(entry);
+        }
         var decisions = new JsonArray();
         foreach (var d in p.Decisions)
             decisions.Add(Obj(("id", d.Id), ("origin", d.Origin), ("question", d.Question), ("options", Strings(d.Options.Select(o => o.Label))),
@@ -455,6 +466,53 @@ public static class Cli
 
     /// <param name="emit">Receives the <c>prove --stream</c> events (start, progress, proof, crosscheck) in the
     /// TS CLI's order and shape; the caller prints the closing <c>{"event":"result",...}</c>.</param>
+    /// <summary>
+    /// <c>ui</c>: the TypeScript CLI's <c>lastro ui</c>, which serves the review app over the same workspace:
+    /// LASTRO_NODE_CLI (a command, e.g. "node path/to/cli.js"), else <c>npx --yes lastro</c>. Without Node.js it
+    /// says how to start it.
+    /// </summary>
+    private static async Task<(int Code, JsonObject Body)> UiThroughNodeAsync(string dir, IReadOnlyList<string> rest, string? port)
+    {
+        var argv = new List<string> { "ui" };
+        argv.AddRange(rest);
+        argv.AddRange(["--dir", dir]);
+        if (port is not null) argv.AddRange(["--port", port]);
+        var line = string.Join(" ", argv.Select(Quote));
+        var hint = $"npx lastro {line}";
+        if (!OnPath("node"))
+            throw new ExitException(2, Obj(("error", $"the review UI is served by the TypeScript CLI, which needs Node.js: install it, then run `{hint}`"), ("hint", hint)));
+        var command = Environment.GetEnvironmentVariable("LASTRO_NODE_CLI");
+        if (string.IsNullOrEmpty(command)) command = "npx --yes lastro";
+        var windows = OperatingSystem.IsWindows();
+        var psi = new ProcessStartInfo(windows ? "cmd" : "sh") { RedirectStandardOutput = true, UseShellExecute = false };
+        psi.ArgumentList.Add(windows ? "/c" : "-c");
+        psi.ArgumentList.Add($"{command} {line}");
+        using var proc = Process.Start(psi) ?? throw new ExitException(2, Obj(("error", $"`{command} {line}` did not start"), ("hint", hint)));
+        var output = await proc.StandardOutput.ReadToEndAsync().ConfigureAwait(false);
+        await proc.WaitForExitAsync().ConfigureAwait(false);
+        JsonObject? body;
+        try
+        {
+            body = JsonNode.Parse(output) as JsonObject;
+        }
+        catch (System.Text.Json.JsonException)
+        {
+            body = null;
+        }
+        if (body is null) throw new ExitException(2, Obj(("error", $"`{command} {line}` printed no JSON: {output.Trim()}"), ("hint", hint)));
+        var o = new JsonObject();
+        foreach (var k in new[] { "status", "url", "pid", "port", "reused", "proposal", "error" })
+            if (body.TryGetPropertyValue(k, out var v)) o[k] = v?.DeepClone();
+        return (proc.ExitCode, o);
+
+        static string Quote(string x) =>
+            Regex.IsMatch(x, @"^[\w./:@=-]+$") ? x : OperatingSystem.IsWindows() ? $"\"{x.Replace("\"", "\\\"", StringComparison.Ordinal)}\"" : $"'{x.Replace("'", "'\\''", StringComparison.Ordinal)}'";
+
+        static bool OnPath(string exe) =>
+            (Environment.GetEnvironmentVariable("PATH") ?? "").Split(Path.PathSeparator, StringSplitOptions.RemoveEmptyEntries)
+                .Any(d => File.Exists(Path.Combine(d, exe)) || File.Exists(Path.Combine(d, exe + ".exe")));
+    }
+
     public static async Task<(int Code, JsonObject Body)> RunAsync(string[] argv, Action<JsonObject>? emit = null)
     {
         var args = Parse(argv);
@@ -528,10 +586,13 @@ public static class Cli
                     var submittedBy = args.Flags.GetValueOrDefault("as") ?? previous?.SubmittedBy;
                     if (string.IsNullOrEmpty(submittedBy)) submittedBy = Environment.GetEnvironmentVariable("LASTRO_USER");
                     if (string.IsNullOrEmpty(submittedBy)) submittedBy = "submitter";
-                    var p = await Proposals.ExtractAsync(PickAsk(args, ws.Dir), new ProposeInput(id, prose, submittedBy, useCases, cfg.Review, Proposals.ReservedUseCaseIds(all, id))).ConfigureAwait(false);
+                    var warnings = new List<string>();
+                    var p = await Proposals.ExtractAsync(PickAsk(args, ws.Dir), new ProposeInput(id, prose, submittedBy, useCases, cfg.Review, Proposals.ReservedUseCaseIds(all, id), previous, cfg.Models, warnings)).ConfigureAwait(false);
                     if (previous is not null)
                     {
                         p = Proposals.CarryReview(previous, p);
+                        // Every review carried over and nothing waits: the reviewer's approval stands, bound to the current use cases.
+                        if (Proposals.Pending(p).Count == 0 && string.IsNullOrEmpty(p.Hash)) p = Proposals.Approve(p, useCases);
                         p.Slug = previous.Slug; // slugs are stable
                     }
                     else if (named.Success) p.Slug = named.Groups[2].Value;
@@ -542,7 +603,9 @@ public static class Cli
                         File.WriteAllText(md, prose + "\n");
                         if (inProposals && !named.Success) File.Delete(proseFile); // a draft in .lastro/proposals/ becomes <id>-<slug>.md
                     }
-                    return (Proposals.Pending(p).Count == 0 ? 0 : 1, With(Obj(("status", "proposed"), ("file", ws.ProposalPath(p, ".json"))), Summary(p, useCases)));
+                    var body = With(Obj(("status", "proposed"), ("file", ws.ProposalPath(p, ".json"))), Summary(p, useCases));
+                    if (warnings.Count > 0) body["warnings"] = Strings(warnings);
+                    return (Proposals.Pending(p).Count == 0 ? 0 : 1, body);
                 }
                 case "explore":
                 {
@@ -749,6 +812,8 @@ public static class Cli
                     return (0, Obj(("status", "applied"), ("proposal", p.Id), ("written", Strings(applied.Written)), ("removed", Strings(applied.Removed)),
                         ("baseline", applied.Baseline), ("unproved", Strings(p.LastRun?.Unproved ?? [])), ("receipt", receipt)));
                 }
+                case "ui":
+                    return await UiThroughNodeAsync(ws.Dir, rest, args.Flags.GetValueOrDefault("port")).ConfigureAwait(false);
                 case "regress":
                 {
                     var cfg = ws.Config();

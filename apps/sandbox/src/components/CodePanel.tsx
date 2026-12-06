@@ -1,9 +1,9 @@
 import { useMemo } from "react";
 import { Bug as BugIcon, Code2, RotateCcw } from "lucide-react";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@lastro/ui/components/ui/card";
+import { Badge } from "@lastro/ui/components/ui/badge";
+import { Button } from "@lastro/ui/components/ui/button";
+import { Alert, AlertDescription, AlertTitle } from "@lastro/ui/components/ui/alert";
 import { cn } from "@/lib/utils";
 import { BUGS } from "@lastro/example-login";
 import { LOGIN_SOURCE, type Lastro } from "@/state";

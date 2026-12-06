@@ -1,5 +1,5 @@
 import { A, C, Callout, Code, DataTable, H1, H2, Lead, Ol, P, Ul } from "@/components/doc";
-import { Badge } from "@/components/ui/badge";
+import { Badge } from "@lastro/ui/components/ui/badge";
 import { Quiz } from "@/live/kit";
 import { BugHunt, LoginRunner, ReviewPlayground, TrustPlayground } from "@/live/login";
 import { ShippingPlayground } from "@/live/shipping";

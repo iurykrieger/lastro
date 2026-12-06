@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Search } from "lucide-react";
 import type { Proposal, UseCase } from "@lastro/sdk";
-import { Badge } from "@/components/ui/badge";
+import { Badge } from "@lastro/ui/components/ui/badge";
 import { ChangeBadge, Empty, ProposalStatusBadge } from "@/components/bits";
 import { DescriptionDiff } from "@/components/UseCaseChange";
 import { href, type Route } from "@/lib/router";

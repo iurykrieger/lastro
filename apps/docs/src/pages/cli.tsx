@@ -62,6 +62,9 @@ export function CliOverview() {
   feedback <P>                                  the last run's failures, as a brief for whoever writes the code
   apply <P>                                     write the proofs to .lastro/proof/ and sync .lastro/usecases/
   regress [<module.js>] [--export name]         run every use case's passed proofs alone
+  ui [<P>] [--port N]                           serve the review UI on 127.0.0.1 (first free port from 5175, or
+                                                the running one: .lastro/plugin/ui.json) and print the proposal's
+                                                page as { url, pid }; it stops after 30 minutes without a request
 
   <P> is a proposal id (P-001, or 1) or slug; without it, the latest open proposal.
   --dir <path>          workspace (default .lastro)
@@ -100,7 +103,8 @@ export function CliOverview() {
         Creates the next proposal (<C>P-001</C>, <C>P-002</C>...) from a prose file and extracts its intents against the current use cases and their proofs (AI
         step). <C>--as</C> records who submitted the prose. Each intent adds, changes or removes one use case and lists the existing proofs it replaces on purpose.
         Exits 1 while the review is pending. To change the prose, edit <C>.lastro/proposals/P-001-&lt;slug&gt;.md</C> and run <C>propose</C> on it again (or pass{" "}
-        <C>--proposal P-001</C>): intents that did not change keep their review.
+        <C>--proposal P-001</C>): intents that did not change keep their review, and when every review carries over and nothing waits, the proposal stays approved. Intents may come with <A to="concepts/intents">views</A>; the request lists the
+        workspace's models and their fields, and a view the SDK drops is reported under <C>warnings</C>.
       </P>
       <Code lang="bash" code={`$ lastro propose docs/shipping.md --as ana`} />
 

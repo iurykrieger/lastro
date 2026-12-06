@@ -1,6 +1,6 @@
 # Receipt: P-015 Use the whole screen width in the review app, with clearer typography
 
-Status: **proving** · submitted by Iury · baseline `sha256:2443f196b30614500f4fdf88ec53d83ceb52a1c3704c0bee0b31696067466a25` · approval `sha256:b78a226d90ff3e7a9d995804d39d2db9a6a6609c23a5ecd54b0e95119c592ad4`
+Status: **applied** · submitted by Iury · baseline `sha256:599bd52fee44c8913dd56538be256e040dbba7feea5ab4889c8528323e79160b` · approval `sha256:3749b60fbe61b3906bcc179e56b47b84eed5e4e28860260ffd755c3076025f12`
 
 The review app fills the window's width, splits the proposal page into up to three resizable columns, keeps prose at a readable measure, and shares one type scale (Inter and JetBrains Mono) through @lastro/ui.
 
@@ -159,10 +159,13 @@ The review app fills the window's width, splits the proposal page into up to thr
 
 ## Regression
 
-182 use-case proof(s) ran; 1 failed. Engines agree: yes.
+184 use-case proof(s) ran; 0 failed. Engines agree: yes.
 
-- ❌ **P-010.PF-07** (UC-035): `{"cli":"dotnet"}` → `{"same":false}`
 - Unproved use cases (no proofs yet): UC-033, UC-038
+
+## Formal coverage
+
+9 intent(s) proved formally, 0 evidenced, 0 beyond proof.
 
 ## Snapshots
 

@@ -1,0 +1,48 @@
+{
+  "id": "P-015.PF-10",
+  "slug": "bundled-fonts",
+  "name": "Inter and JetBrains Mono come with the kit",
+  "description": "The kit depends on the Inter and JetBrains Mono font packages and imports them in its tokens, text is set in Inter and ids in JetBrains Mono.",
+  "intent": "P-015.I-07",
+  "useCase": "UC-086",
+  "model": "kit_typography",
+  "subject": "kit_typography",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "in",
+      "args": [
+        {
+          "var": "in.fact"
+        },
+        {
+          "const": "inter-bundled"
+        },
+        {
+          "const": "mono-bundled"
+        },
+        {
+          "const": "text-in-inter"
+        },
+        {
+          "const": "ids-in-mono"
+        }
+      ]
+    },
+    "ensures": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "out.holds"
+        },
+        {
+          "const": true
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

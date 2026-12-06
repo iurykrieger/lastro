@@ -50,21 +50,31 @@ appears once the proofs are derived. Next to each picture sits the rule in text,
 uses to show proofs (`renderProof`, from proposal P-010), so the picture never stands alone. A picture is computed by the app from the proposal, the
 models and the proofs; the same files always give the same picture.
 
-## Views proposed by the AI
+## Views extracted with the intents
 
-Proposing views becomes Lastro's third AI step, next to intent extraction and proof derivation: `lastro visualize <P>
-[<intent>]` (and `visualize()` in the SDKs) asks the LLM, through the same transports and handoff files as the other
-steps (step "visualize"), for views of a proposal's intents. It runs on demand, at any time after extraction, and
-never during extraction or derivation. A view is a small JSON document that names one picture from a fixed catalog
-(table, heat map, line or bar chart, statechart, flow, before and after) and the model fields it plots, never code
-and never an expression to evaluate. The SDK validates each view against the catalog and the model, drops one that
-names an unknown kind or field with a warning in the command's output, and stores the valid ones in the proposal
-under `views`, each with the SHA-256 of its canonical JSON. Running it again replaces the proposal's proposed views
-for the intents it covers. Views decide no verdict, change no proof and need no approval. The review app draws a
-proposed view with the same components as the computed ones and labels it as proposed by the AI; a proposed view
-never replaces a computed one, it only adds. The step, its prompt, its schema, the catalog, the validation and the
-stored views are the same in the TypeScript, Go and .NET SDKs, and the repository's rules and docs list three AI
-steps instead of two.
+A view is the same intent shown as a picture instead of as text, so it is extracted with the intent, not by a step
+of its own: Lastro keeps two AI steps, intent extraction and proof derivation. When `propose` extracts (or
+re-extracts) a proposal, the extraction answer may give each intent one or more views bound to it, and the review
+shows each intent's prose and its views together, the prose and the picture side by side and linked to each other.
+A view is a small JSON document that names one picture from a fixed catalog and the fields it shows, never code and
+never an expression to evaluate:
+
+- for a change with something to see (a screen, a route, an app's layout): a before and after of the layout, where
+  the before is the screen capture P-006 takes at extraction through the surface's driver, and the after is a
+  wireframe the view composes from the kit's layout blocks (page, sidebar, header, card, table, form, button, chart,
+  graph, text) with the parts the intent adds, changes or removes marked; once the proposal is proved, the screen
+  captured on the new code takes the wireframe's place beside the before;
+- for a change with nothing to see: a table, a heat map, a line or bar chart, a statechart, a flow of steps or a
+  graph of nodes and edges, over the fields of the feature's model or, before a model exists, over the values the
+  intent names.
+
+The SDK validates every view against the catalog (and the model, when there is one), drops one that names an unknown
+kind, block or field with a warning in the command's output, and stores the valid ones on their intent, so a view
+is part of what the reviewer approves: the intent's hash covers its views, and a re-extraction that changes an
+intent's views sends that intent back to review like a change to its text. Views decide no verdict and change no
+proof. The review app draws an extracted view with the same components as the pictures it computes and labels it as
+drawn by the AI; an extracted view never replaces a computed one, it only adds. The extraction prompt, its schema,
+the catalog, the validation and the stored views are the same in the TypeScript, Go and .NET SDKs.
 
 ## How the AI reached the intents
 
@@ -84,4 +94,4 @@ network. No test writes a screenshot to the repository.
 ## Not promised
 
 The Lastro pane in Claude Code keeps its own text views; it does not use these components. The Behavior view never decides a verdict and never replaces a
-proof. Proposing views is the only new AI step; it never writes proofs or code. Lastro still never generates implementation code: a proposed view is data for the review app, not code.
+proof. Views add no AI step; they come with the intents and never write proofs or code. Lastro still never generates implementation code: a proposed view is data for the review app, not code.

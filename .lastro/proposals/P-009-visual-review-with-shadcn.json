@@ -3,10 +3,10 @@
   "id": "P-009",
   "slug": "visual-review-with-shadcn",
   "name": "Rebuild the review app on shadcn/ui and AI Elements, and show each intent's behavior as a picture",
-  "description": "Moves the review app to copied shadcn/ui components and AI Elements patterns with a sidebar layout and command palette, adds a Behavior view per intent and proposal (heat maps over the domain, statecharts, flows, before and after), adds a third AI step, lastro visualize, that proposes views from a fixed catalog, and moves the three apps onto one shared kit, and shows how the AI reached the intents.",
-  "status": "changes-requested",
+  "description": "Moves the review app to copied shadcn/ui components and AI Elements patterns with a sidebar layout and command palette, adds a Behavior view per intent and proposal (heat maps over the domain, statecharts, flows, before and after), extracts views bound to each intent (layout before and after, charts, graphs) from a fixed catalog, and moves the three apps onto one shared kit, and shows how the AI reached the intents.",
+  "status": "open",
   "submittedBy": "Iury",
-  "prose": "# Rebuild the review app on shadcn/ui and AI Elements, and show each intent's behavior as a picture\n\nA reviewer approves intents before any code exists, so the review app has to make the behavior an intent decides\neasy to see, not only easy to read. Today every screen is prose, badges and tables drawn with a handful of\nhand-written components. This change rebuilds the review app's layout on the current shadcn/ui components and its\nAI Elements patterns, and gives every proposal and every intent a Behavior view: graphs, charts and statecharts that\nshow what the approved behavior will be. Nothing here judges code: proofs stay the only verdicts, and every picture\nis evidence drawn from the same files the proofs are drawn from.\n\n## One component kit, shared by the three apps\n\nThe review app, the sandbox and the docs site use one component kit, the workspace package `@lastro/ui` in\n`packages/ui`, instead of each keeping its own hand-written components. The kit holds the shadcn/ui components\n(sidebar, sheet, dialog, command palette, data table, chart, tooltip and the ones the apps already use) under\n`packages/ui/src/components/ui`, and the AI Elements patterns under `packages/ui/src/components/ai-elements`: Trace\nfor steps, Code Block for code, proof expressions and diffs, Plan for a proposal's outline, Tool for a proof run,\nQuestionnaire for decisions, and the workflow Canvas, Node and Edge for graphs. It also holds the Behavior pictures\ndescribed below, so the sandbox can show them too. The components are copied as source, in the repository's existing\nstyle, so every app builds offline with no registry call; the shadcn CLI's registry is only a convenience for whoever\nadds a component later. Each copied component says in a header comment which shadcn or AI Elements page it came from,\nso a person or a coding agent can add the next one from the same page. Charts use Recharts through the shadcn Chart\ncomponent, and graphs use React Flow through the Canvas pattern; nothing else new is added. The sandbox and the docs\nsite move to the kit with their pages, routes and behavior unchanged, and their Playwright tests keep passing.\n\n## The new layout\n\nThe app opens on a sidebar with the inbox of what waits for the reviewer, the proposals, the features and the map\n(from proposal P-008). The proposal page keeps its tabs (Intents, Decisions, Proofs, Timeline, Code) and adds a\nBehavior tab. Selecting an intent opens it beside the list instead of on a new page, with its feature before and\nafter, its quote, the proofs it replaces and the review buttons, as today. A command palette (Ctrl+K or Cmd+K) jumps\nto any proposal, intent, feature or proof by id or name. Every action keeps the keys P-008 gives it, and every screen\nkeeps the explanation P-008 adds. The review still goes through the TS SDK's `reviewProposal`; the layout changes\nnothing in how a review is recorded.\n\n## The Behavior view\n\nEach intent gets a Behavior panel and each proposal a Behavior tab that put together the panels of its intents. A\npanel shows the decided behavior with the picture that fits the model the intent's proofs run over:\n\n- a decision table and a heat map of the verdict over the finite domain, when the clause ranges over declared\n  inputs: each cell is one input combination, colored by what the rule says the output is, so the reviewer sees the\n  whole space the proof will cover;\n- a statechart drawn with nodes and edges, when the feature has a state-machine model (proposal P-006): states,\n  events on the edges, the initial state, and the transitions the intent adds, changes or removes highlighted;\n- a flow of steps, when the intent changes the order of actions in a scenario;\n- a before and after pair of the same picture, when the intent modifies a feature that already has a model.\n\nBefore proofs are derived, the panel shows the feature's description before and after and says that the picture\nappears once the proofs are derived. Next to each picture sits the rule in text, in the readable notation Lastro\nuses to show proofs (`renderProof`, from proposal P-010), so the picture never stands alone. A picture is computed by the app from the proposal, the\nmodels and the proofs; the same files always give the same picture.\n\n## Views proposed by the AI\n\nProposing views becomes Lastro's third AI step, next to intent extraction and proof derivation: `lastro visualize <P>\n[<intent>]` (and `visualize()` in the SDKs) asks the LLM, through the same transports and handoff files as the other\nsteps (step \"visualize\"), for views of a proposal's intents. It runs on demand, at any time after extraction, and\nnever during extraction or derivation. A view is a small JSON document that names one picture from a fixed catalog\n(table, heat map, line or bar chart, statechart, flow, before and after) and the model fields it plots, never code\nand never an expression to evaluate. The SDK validates each view against the catalog and the model, drops one that\nnames an unknown kind or field with a warning in the command's output, and stores the valid ones in the proposal\nunder `views`, each with the SHA-256 of its canonical JSON. Running it again replaces the proposal's proposed views\nfor the intents it covers. Views decide no verdict, change no proof and need no approval. The review app draws a\nproposed view with the same components as the computed ones and labels it as proposed by the AI; a proposed view\nnever replaces a computed one, it only adds. The step, its prompt, its schema, the catalog, the validation and the\nstored views are the same in the TypeScript, Go and .NET SDKs, and the repository's rules and docs list three AI\nsteps instead of two.\n\n## How the AI reached the intents\n\nWhen the workspace has the LLM handoff files of a proposal (they are local and never committed), the proposal page\nshows the extraction and the derivation as a conversation: each request and answer as a message, the quote each\nintent came from linked to the intent, rendered with the AI Elements message and Trace patterns from AI SDK message\nparts. Without those files the section says that the transcript stays on the machine that ran the proposal.\n\n## Tests\n\nThe review app's Playwright tests cover the new layout on the fixture workspace: the sidebar and inbox, the intent\nopened beside the list, the command palette, the review keys, the Behavior tab with a heat map, a statechart and a\nbefore and after pair, a proposed view and a dropped invalid one, and the conversation built from handoff files. The\nconversation tests script the messages with the `@shadcn/helpers` AI SDK helper, so they need no model and no\nnetwork. No test writes a screenshot to the repository.\n\n## Not promised\n\nThe Lastro pane in Claude Code keeps its own text views; it does not use these components. The Behavior view never decides a verdict and never replaces a\nproof. Proposing views is the only new AI step; it never writes proofs or code. Lastro still never generates implementation code: a proposed view is data for the review app, not code.",
+  "prose": "# Rebuild the review app on shadcn/ui and AI Elements, and show each intent's behavior as a picture\n\nA reviewer approves intents before any code exists, so the review app has to make the behavior an intent decides\neasy to see, not only easy to read. Today every screen is prose, badges and tables drawn with a handful of\nhand-written components. This change rebuilds the review app's layout on the current shadcn/ui components and its\nAI Elements patterns, and gives every proposal and every intent a Behavior view: graphs, charts and statecharts that\nshow what the approved behavior will be. Nothing here judges code: proofs stay the only verdicts, and every picture\nis evidence drawn from the same files the proofs are drawn from.\n\n## One component kit, shared by the three apps\n\nThe review app, the sandbox and the docs site use one component kit, the workspace package `@lastro/ui` in\n`packages/ui`, instead of each keeping its own hand-written components. The kit holds the shadcn/ui components\n(sidebar, sheet, dialog, command palette, data table, chart, tooltip and the ones the apps already use) under\n`packages/ui/src/components/ui`, and the AI Elements patterns under `packages/ui/src/components/ai-elements`: Trace\nfor steps, Code Block for code, proof expressions and diffs, Plan for a proposal's outline, Tool for a proof run,\nQuestionnaire for decisions, and the workflow Canvas, Node and Edge for graphs. It also holds the Behavior pictures\ndescribed below, so the sandbox can show them too. The components are copied as source, in the repository's existing\nstyle, so every app builds offline with no registry call; the shadcn CLI's registry is only a convenience for whoever\nadds a component later. Each copied component says in a header comment which shadcn or AI Elements page it came from,\nso a person or a coding agent can add the next one from the same page. Charts use Recharts through the shadcn Chart\ncomponent, and graphs use React Flow through the Canvas pattern; nothing else new is added. The sandbox and the docs\nsite move to the kit with their pages, routes and behavior unchanged, and their Playwright tests keep passing.\n\n## The new layout\n\nThe app opens on a sidebar with the inbox of what waits for the reviewer, the proposals, the features and the map\n(from proposal P-008). The proposal page keeps its tabs (Intents, Decisions, Proofs, Timeline, Code) and adds a\nBehavior tab. Selecting an intent opens it beside the list instead of on a new page, with its feature before and\nafter, its quote, the proofs it replaces and the review buttons, as today. A command palette (Ctrl+K or Cmd+K) jumps\nto any proposal, intent, feature or proof by id or name. Every action keeps the keys P-008 gives it, and every screen\nkeeps the explanation P-008 adds. The review still goes through the TS SDK's `reviewProposal`; the layout changes\nnothing in how a review is recorded.\n\n## The Behavior view\n\nEach intent gets a Behavior panel and each proposal a Behavior tab that put together the panels of its intents. A\npanel shows the decided behavior with the picture that fits the model the intent's proofs run over:\n\n- a decision table and a heat map of the verdict over the finite domain, when the clause ranges over declared\n  inputs: each cell is one input combination, colored by what the rule says the output is, so the reviewer sees the\n  whole space the proof will cover;\n- a statechart drawn with nodes and edges, when the feature has a state-machine model (proposal P-006): states,\n  events on the edges, the initial state, and the transitions the intent adds, changes or removes highlighted;\n- a flow of steps, when the intent changes the order of actions in a scenario;\n- a before and after pair of the same picture, when the intent modifies a feature that already has a model.\n\nBefore proofs are derived, the panel shows the feature's description before and after and says that the picture\nappears once the proofs are derived. Next to each picture sits the rule in text, in the readable notation Lastro\nuses to show proofs (`renderProof`, from proposal P-010), so the picture never stands alone. A picture is computed by the app from the proposal, the\nmodels and the proofs; the same files always give the same picture.\n\n## Views extracted with the intents\n\nA view is the same intent shown as a picture instead of as text, so it is extracted with the intent, not by a step\nof its own: Lastro keeps two AI steps, intent extraction and proof derivation. When `propose` extracts (or\nre-extracts) a proposal, the extraction answer may give each intent one or more views bound to it, and the review\nshows each intent's prose and its views together, the prose and the picture side by side and linked to each other.\nA view is a small JSON document that names one picture from a fixed catalog and the fields it shows, never code and\nnever an expression to evaluate:\n\n- for a change with something to see (a screen, a route, an app's layout): a before and after of the layout, where\n  the before is the screen capture P-006 takes at extraction through the surface's driver, and the after is a\n  wireframe the view composes from the kit's layout blocks (page, sidebar, header, card, table, form, button, chart,\n  graph, text) with the parts the intent adds, changes or removes marked; once the proposal is proved, the screen\n  captured on the new code takes the wireframe's place beside the before;\n- for a change with nothing to see: a table, a heat map, a line or bar chart, a statechart, a flow of steps or a\n  graph of nodes and edges, over the fields of the feature's model or, before a model exists, over the values the\n  intent names.\n\nThe SDK validates every view against the catalog (and the model, when there is one), drops one that names an unknown\nkind, block or field with a warning in the command's output, and stores the valid ones on their intent, so a view\nis part of what the reviewer approves: the intent's hash covers its views, and a re-extraction that changes an\nintent's views sends that intent back to review like a change to its text. Views decide no verdict and change no\nproof. The review app draws an extracted view with the same components as the pictures it computes and labels it as\ndrawn by the AI; an extracted view never replaces a computed one, it only adds. The extraction prompt, its schema,\nthe catalog, the validation and the stored views are the same in the TypeScript, Go and .NET SDKs.\n\n## How the AI reached the intents\n\nWhen the workspace has the LLM handoff files of a proposal (they are local and never committed), the proposal page\nshows the extraction and the derivation as a conversation: each request and answer as a message, the quote each\nintent came from linked to the intent, rendered with the AI Elements message and Trace patterns from AI SDK message\nparts. Without those files the section says that the transcript stays on the machine that ran the proposal.\n\n## Tests\n\nThe review app's Playwright tests cover the new layout on the fixture workspace: the sidebar and inbox, the intent\nopened beside the list, the command palette, the review keys, the Behavior tab with a heat map, a statechart and a\nbefore and after pair, a proposed view and a dropped invalid one, and the conversation built from handoff files. The\nconversation tests script the messages with the `@shadcn/helpers` AI SDK helper, so they need no model and no\nnetwork. No test writes a screenshot to the repository.\n\n## Not promised\n\nThe Lastro pane in Claude Code keeps its own text views; it does not use these components. The Behavior view never decides a verdict and never replaces a\nproof. Views add no AI step; they come with the intents and never write proofs or code. Lastro still never generates implementation code: a proposed view is data for the review app, not code.",
   "baseline": "sha256:e1df572be471d7f3a5c74a900afa64c438ffb7d13755a66229196de4ecbc7c07",
   "intents": [
     {
@@ -279,20 +279,18 @@
       "id": "P-009.I-15",
       "slug": "proposed-view-labeled",
       "name": "AI-proposed views are labeled",
-      "description": "The app draws a view proposed by the visualize step with the same components as computed ones and labels it as proposed by the AI.",
+      "description": "The app draws a view extracted with the intent with the same components as computed ones and labels it as proposed by the AI.",
       "change": "add",
       "useCase": "UC-070",
       "provability": "empirical",
       "source": {
-        "quote": "labels it as proposed by the AI",
-        "start": 5381,
-        "end": 5412
+        "quote": "labels it as\ndrawn by the AI",
+        "start": 6222,
+        "end": 6250
       },
       "replaces": [],
-      "status": "approved",
-      "approvals": [
-        "Iury"
-      ]
+      "status": "proposed",
+      "approvals": []
     },
     {
       "id": "P-009.I-16",
@@ -304,8 +302,8 @@
       "provability": "empirical",
       "source": {
         "quote": "shows the extraction and the derivation as a conversation",
-        "start": 5831,
-        "end": 5888
+        "start": 6600,
+        "end": 6657
       },
       "replaces": [],
       "status": "approved",
@@ -323,8 +321,8 @@
       "provability": "empirical",
       "source": {
         "quote": "Without those files the section says that the transcript stays on the machine that ran the proposal.",
-        "start": 6066,
-        "end": 6166
+        "start": 6835,
+        "end": 6935
       },
       "replaces": [],
       "status": "approved",
@@ -342,8 +340,8 @@
       "provability": "empirical",
       "source": {
         "quote": "script the messages with the `@shadcn/helpers` AI SDK helper, so they need no model and no\nnetwork",
-        "start": 6544,
-        "end": 6642
+        "start": 7313,
+        "end": 7411
       },
       "replaces": [],
       "status": "approved",
@@ -448,178 +446,241 @@
     },
     {
       "id": "P-009.I-24",
-      "slug": "visualize-step",
-      "name": "Proposing views is a third AI step",
-      "description": "Na verdade, a geração de proposing views, ela é, no fim das contas, parte da geração de intents, da extração de intents. Porque a diferença é só que eu estou mostrando o intent de um jeito gráfico e não via notação formal. Inclusive, eu posso ter as duas coisas, né? Eu posso gerar uma imagem e eu posso gerar o intent, né? A prosa textual, e as duas estarem bindadas, né? Correlacionadas. Para cenários onde eu tenho modificação gráfica, como no cenário de front-end, aplicativos, etc., tudo que tem uma visão gráfica, é interessante que eu tenha, por exemplo, uma foto de antes e depois do layout, seguido do intent que eu extraí do comportamento que vai ser implementado. E para os cenários não gráficos, eu posso utilizar de grafos, gráficos, e outros mecanismos de composição de layout para conseguir mostrar para o usuário de maneira mais palatável o comportamento detectado no intent",
+      "slug": "views-extracted-with-intents",
+      "name": "Views come with the intents",
+      "description": "Views are returned by intent extraction itself (propose and re-extraction), bound to each intent; there is no separate step for them.",
       "change": "add",
       "useCase": "UC-073",
       "provability": "empirical",
       "source": {
-        "quote": "Proposing views becomes Lastro's third AI step, next to intent extraction and proof derivation",
-        "start": 4281,
-        "end": 4375
+        "quote": "so it is extracted with the intent, not by a step\nof its own",
+        "start": 4354,
+        "end": 4414
       },
       "replaces": [],
-      "status": "amended",
-      "approvals": [
-        "Iury"
-      ],
-      "originalDescription": "lastro visualize <P> [<intent>] and visualize() in the SDKs ask the LLM (step visualize, same transports and handoff files) for views of a proposal's intents, on demand at any time after extraction, never during extraction or derivation.",
-      "reviewNote": "amended by reviewer (Iury)"
+      "status": "proposed",
+      "approvals": []
     },
     {
       "id": "P-009.I-25",
-      "slug": "views-from-fixed-catalog",
-      "name": "A view names one picture from a fixed catalog",
-      "description": "Também pode ser um print de antes/depois",
+      "slug": "two-ai-steps-kept",
+      "name": "Lastro keeps two AI steps",
+      "description": "Intent extraction and proof derivation stay Lastro's only AI steps.",
       "change": "add",
       "useCase": "UC-073",
-      "provability": "formal",
+      "provability": "empirical",
       "source": {
-        "quote": "names one picture from a fixed catalog",
-        "start": 4706,
-        "end": 4744
+        "quote": "Lastro keeps two AI steps, intent extraction and proof derivation",
+        "start": 4416,
+        "end": 4481
       },
       "replaces": [],
-      "status": "amended",
-      "approvals": [
-        "Iury"
-      ],
-      "originalDescription": "A view is a JSON document naming one picture from a fixed catalog (table, heat map, line or bar chart, statechart, flow, before and after) and the model fields it plots, never code and never an expression to evaluate.",
-      "reviewNote": "amended by reviewer (Iury)"
+      "status": "proposed",
+      "approvals": []
     },
     {
       "id": "P-009.I-26",
-      "slug": "invalid-views-dropped",
-      "name": "Invalid views are dropped with a warning",
-      "description": "The SDK validates each view against the catalog and the model and drops one naming an unknown kind or field, with a warning in the command's output.",
+      "slug": "prose-and-view-together",
+      "name": "Prose and picture side by side",
+      "description": "The review shows each intent's prose and its views together, side by side and linked to each other.",
       "change": "add",
       "useCase": "UC-073",
-      "provability": "formal",
+      "provability": "empirical",
       "source": {
-        "quote": "drops one that\nnames an unknown kind or field with a warning in the command's output",
-        "start": 4960,
-        "end": 5044
+        "quote": "the review\nshows each intent's prose and its views together",
+        "start": 4614,
+        "end": 4673
       },
       "replaces": [],
-      "status": "approved",
-      "approvals": [
-        "Iury"
-      ]
+      "status": "proposed",
+      "approvals": []
     },
     {
       "id": "P-009.I-27",
-      "slug": "views-stored-hashed",
-      "name": "Views are stored in the proposal with a hash",
-      "description": "Valid views are stored in the proposal under views, each with the SHA-256 of its canonical JSON.",
+      "slug": "views-from-fixed-catalog",
+      "name": "A view names one picture from a fixed catalog",
+      "description": "A view is a JSON document naming one picture from a fixed catalog and the fields it shows, never code and never an expression to evaluate.",
       "change": "add",
       "useCase": "UC-073",
       "provability": "formal",
       "source": {
-        "quote": "stores the valid ones in the proposal\nunder `views`, each with the SHA-256 of its canonical JSON",
-        "start": 5050,
-        "end": 5146
+        "quote": "names one picture from a fixed catalog and the fields it shows, never code and\nnever an expression to evaluate",
+        "start": 4777,
+        "end": 4887
       },
       "replaces": [],
-      "status": "approved",
-      "approvals": [
-        "Iury"
-      ]
+      "status": "proposed",
+      "approvals": []
     },
     {
       "id": "P-009.I-28",
-      "slug": "visualize-replaces-own-views",
-      "name": "Running again replaces the proposed views",
-      "description": "Running visualize again replaces the proposal's proposed views for the intents it covers.",
+      "slug": "ui-before-is-capture",
+      "name": "The before of a layout is a real capture",
+      "description": "For a change with something to see, the before is the screen capture P-006 takes at extraction through the surface's driver.",
       "change": "add",
       "useCase": "UC-073",
-      "provability": "formal",
+      "provability": "empirical",
       "source": {
-        "quote": "Running it again replaces the proposal's proposed views\nfor the intents it covers.",
-        "start": 5148,
-        "end": 5230
+        "quote": "the before is the screen capture P-006 takes at extraction through the surface's driver",
+        "start": 5007,
+        "end": 5094
       },
       "replaces": [],
-      "status": "approved",
-      "approvals": [
-        "Iury"
-      ]
+      "status": "proposed",
+      "approvals": []
     },
     {
       "id": "P-009.I-29",
-      "slug": "views-decide-nothing",
-      "name": "Views decide nothing",
-      "description": "Views decide no verdict, change no proof and need no approval.",
+      "slug": "ui-after-is-wireframe",
+      "name": "The after of a layout is a wireframe",
+      "description": "Before implementation, the after is a wireframe composed from the kit's layout blocks (page, sidebar, header, card, table, form, button, chart, graph, text), with the parts the intent adds, changes or removes marked.",
       "change": "add",
       "useCase": "UC-073",
-      "provability": "formal",
+      "provability": "empirical",
       "source": {
-        "quote": "Views decide no verdict, change no proof and need no approval.",
-        "start": 5231,
-        "end": 5293
+        "quote": "the after is a\n  wireframe the view composes from the kit's layout blocks",
+        "start": 5100,
+        "end": 5173
       },
       "replaces": [],
-      "status": "approved",
-      "approvals": [
-        "Iury"
-      ]
+      "status": "proposed",
+      "approvals": []
     },
     {
       "id": "P-009.I-30",
-      "slug": "views-only-add",
-      "name": "Proposed views never replace computed ones",
-      "description": "A proposed view never replaces a view the review app computes; it only adds.",
+      "slug": "capture-replaces-wireframe",
+      "name": "The real capture replaces the wireframe",
+      "description": "Once the proposal is proved, the screen captured on the new code takes the wireframe's place beside the before.",
+      "change": "add",
+      "useCase": "UC-073",
+      "provability": "empirical",
+      "source": {
+        "quote": "once the proposal is proved, the screen\n  captured on the new code takes the wireframe's place beside the before",
+        "start": 5306,
+        "end": 5418
+      },
+      "replaces": [],
+      "status": "proposed",
+      "approvals": []
+    },
+    {
+      "id": "P-009.I-31",
+      "slug": "non-visual-pictures",
+      "name": "Charts and graphs for changes with nothing to see",
+      "description": "For a change with nothing to see, a view is a table, heat map, line or bar chart, statechart, flow or graph, over the model's fields or, before a model exists, over the values the intent names.",
+      "change": "add",
+      "useCase": "UC-073",
+      "provability": "empirical",
+      "source": {
+        "quote": "for a change with nothing to see: a table, a heat map, a line or bar chart, a statechart, a flow of steps or a\n  graph of nodes and edges",
+        "start": 5422,
+        "end": 5559
+      },
+      "replaces": [],
+      "status": "proposed",
+      "approvals": []
+    },
+    {
+      "id": "P-009.I-32",
+      "slug": "invalid-views-dropped",
+      "name": "Invalid views are dropped with a warning",
+      "description": "The SDK validates each view against the catalog and the model and drops one naming an unknown kind, block or field, with a warning in the command's output.",
       "change": "add",
       "useCase": "UC-073",
       "provability": "formal",
       "source": {
-        "quote": "a proposed view\nnever replaces a computed one, it only adds",
-        "start": 5414,
-        "end": 5473
+        "quote": "drops one that names an unknown\nkind, block or field with a warning in the command's output",
+        "start": 5749,
+        "end": 5840
       },
       "replaces": [],
-      "status": "approved",
-      "approvals": [
-        "Iury"
-      ]
+      "status": "proposed",
+      "approvals": []
     },
     {
-      "id": "P-009.I-31",
+      "id": "P-009.I-33",
+      "slug": "views-in-intent-hash",
+      "name": "The intent's hash covers its views",
+      "description": "Valid views are stored on their intent and covered by the intent's hash, so approving the intent approves its views.",
+      "change": "add",
+      "useCase": "UC-073",
+      "provability": "formal",
+      "source": {
+        "quote": "the intent's hash covers its views",
+        "start": 5934,
+        "end": 5968
+      },
+      "replaces": [],
+      "status": "proposed",
+      "approvals": []
+    },
+    {
+      "id": "P-009.I-34",
+      "slug": "view-change-back-to-review",
+      "name": "A changed view sends the intent back to review",
+      "description": "A re-extraction that changes an intent's views sends that intent back to review, like a change to its text.",
+      "change": "add",
+      "useCase": "UC-073",
+      "provability": "formal",
+      "source": {
+        "quote": "a re-extraction that changes an\nintent's views sends that intent back to review",
+        "start": 5974,
+        "end": 6053
+      },
+      "replaces": [],
+      "status": "proposed",
+      "approvals": []
+    },
+    {
+      "id": "P-009.I-35",
+      "slug": "views-decide-nothing",
+      "name": "Views decide nothing",
+      "description": "Views decide no verdict and change no proof.",
+      "change": "add",
+      "useCase": "UC-073",
+      "provability": "formal",
+      "source": {
+        "quote": "Views decide no verdict and change no\nproof.",
+        "start": 6081,
+        "end": 6125
+      },
+      "replaces": [],
+      "status": "proposed",
+      "approvals": []
+    },
+    {
+      "id": "P-009.I-36",
+      "slug": "views-only-add",
+      "name": "Extracted views never replace computed ones",
+      "description": "An extracted view never replaces a picture the review app computes; it only adds.",
+      "change": "add",
+      "useCase": "UC-073",
+      "provability": "formal",
+      "source": {
+        "quote": "an extracted view never replaces a computed one, it only adds",
+        "start": 6252,
+        "end": 6313
+      },
+      "replaces": [],
+      "status": "proposed",
+      "approvals": []
+    },
+    {
+      "id": "P-009.I-37",
       "slug": "views-sdk-parity",
-      "name": "Same step in every SDK",
-      "description": "The visualize step, its prompt, schema, catalog, validation and stored views are identical in the TypeScript, Go and .NET SDKs.",
+      "name": "Same views in every SDK",
+      "description": "The extraction prompt, its schema, the catalog, the validation and the stored views are identical in the TypeScript, Go and .NET SDKs.",
       "change": "add",
       "useCase": "UC-073",
       "provability": "empirical",
       "source": {
-        "quote": "The step, its prompt, its schema, the catalog, the validation and the\nstored views are the same in the TypeScript, Go and .NET SDKs",
-        "start": 5475,
-        "end": 5606
+        "quote": "The extraction prompt, its schema,\nthe catalog, the validation and the stored views are the same in the TypeScript, Go and .NET SDKs",
+        "start": 6315,
+        "end": 6447
       },
       "replaces": [],
-      "status": "approved",
-      "approvals": [
-        "Iury"
-      ]
-    },
-    {
-      "id": "P-009.I-32",
-      "slug": "three-ai-steps-rule",
-      "name": "Rules and docs list three AI steps",
-      "description": "The repository's rules and docs list three AI steps (extraction, derivation, view proposals) instead of two.",
-      "change": "add",
-      "useCase": "UC-073",
-      "provability": "empirical",
-      "source": {
-        "quote": "the repository's rules and docs list three AI\nsteps instead of two",
-        "start": 5612,
-        "end": 5678
-      },
-      "replaces": [],
-      "status": "approved",
-      "approvals": [
-        "Iury"
-      ]
+      "status": "proposed",
+      "approvals": []
     }
   ],
   "useCases": [
@@ -686,8 +747,8 @@
       "useCase": "UC-073",
       "slug": "propose-behavior-views",
       "change": "add",
-      "name": "Propose views of an intent's behavior with the AI",
-      "after": "Proposing views is Lastro's third AI step, next to extraction and derivation. lastro visualize <P> [<intent>] and visualize() in the SDKs ask the LLM through the usual transports and handoff files (step visualize) for views of a proposal's intents, on demand at any time after extraction and never during extraction or derivation. A view is a JSON document naming one picture from a fixed catalog (table, heat map, line or bar chart, statechart, flow, before and after) and the model fields it plots, never code and never an expression to evaluate. The SDK validates each view against the catalog and the model, drops one naming an unknown kind or field with a warning in the command's output, and stores the valid ones in the proposal under views, each with the SHA-256 of its canonical JSON; running it again replaces the proposed views of the intents it covers. Views decide no verdict, change no proof and need no approval, and never replace a view the review app computes. The step, prompt, schema, catalog, validation and stored views are identical in the TypeScript, Go and .NET SDKs, and the repository's rules and docs list three AI steps.",
+      "name": "Show each intent as a picture extracted with it",
+      "after": "Intent extraction (propose and re-extraction) may return, for each intent, one or more views bound to it; Lastro keeps two AI steps, extraction and derivation. A view is a JSON document naming one picture from a fixed catalog and the fields it shows, never code and never an expression to evaluate. For a change with something to see (a screen, route or app layout) the view is a before and after: the before is the screen capture P-006 takes at extraction through the surface's driver, and the after is a wireframe composed from the kit's layout blocks (page, sidebar, header, card, table, form, button, chart, graph, text) with the parts the intent adds, changes or removes marked, replaced by the screen captured on the new code once the proposal is proved. For a change with nothing to see the view is a table, heat map, line or bar chart, statechart, flow or graph over the model's fields or, before a model exists, over the values the intent names. The SDK validates each view against the catalog and the model, drops one naming an unknown kind, block or field with a warning in the command's output, and stores the valid ones on their intent, covered by the intent's hash; a re-extraction that changes an intent's views sends it back to review. The review shows each intent's prose and views side by side, linked. Views decide no verdict, change no proof and never replace a picture the review app computes. The extraction prompt, schema, catalog, validation and stored views are identical in the TypeScript, Go and .NET SDKs.",
       "intents": [
         "P-009.I-24",
         "P-009.I-25",
@@ -697,9 +758,13 @@
         "P-009.I-29",
         "P-009.I-30",
         "P-009.I-31",
-        "P-009.I-32"
-      ],
-      "stale": true
+        "P-009.I-32",
+        "P-009.I-33",
+        "P-009.I-34",
+        "P-009.I-35",
+        "P-009.I-36",
+        "P-009.I-37"
+      ]
     }
   ],
   "decisions": [
@@ -749,36 +814,6 @@
         "P-009.I-23"
       ],
       "chosen": 1,
-      "answeredBy": "Iury"
-    },
-    {
-      "id": "D3",
-      "slug": "ai-proposed-views",
-      "name": "Where AI-made pictures come from",
-      "origin": "extraction",
-      "question": "Lastro's only AI steps are extraction and derivation. Should the AI be able to propose pictures for an intent, and through which step?",
-      "options": [
-        {
-          "label": "Derivation proposes views from a fixed catalog",
-          "consequence": "Derivation also returns view JSON (kind plus model fields) that the SDK validates and hashes with the proofs; no new AI step and no code is generated."
-        },
-        {
-          "label": "Only pictures the app computes",
-          "consequence": "No AI-made pictures: the app draws only what it can compute from models and proofs; the derive prompt and schema stay as they are in every SDK."
-        },
-        {
-          "label": "A separate visualize step",
-          "consequence": "A third AI step, lastro visualize, proposes views on demand; this changes the rule that extraction and derivation are the only AI steps."
-        }
-      ],
-      "recommended": 0,
-      "intents": [
-        "P-009.I-24",
-        "P-009.I-25",
-        "P-009.I-32",
-        "P-009.I-15"
-      ],
-      "chosen": 2,
       "answeredBy": "Iury"
     }
   ],

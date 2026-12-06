@@ -1,0 +1,35 @@
+{
+  "id": "P-017.PF-15",
+  "slug": "graph-ui-test",
+  "name": "The stage graph is tested in the review app",
+  "description": "The review app's Playwright test checks the graph's done, current and later stages, when each was entered and what it holds.",
+  "intent": "P-017.I-06",
+  "useCase": "UC-084",
+  "model": "stage_ui_tests",
+  "subject": "stage_ui_tests",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "in.test"
+        },
+        {
+          "const": "graph"
+        }
+      ]
+    },
+    "ensures": {
+      "var": "out.present"
+    },
+    "assumptions": []
+  },
+  "because": [
+    "The proposal page shows the stages as a horizontal graph of connected steps at its top",
+    "done stages filled, the current one highlighted, later ones empty"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

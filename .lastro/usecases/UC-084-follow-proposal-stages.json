@@ -1,0 +1,9 @@
+{
+  "id": "UC-084",
+  "slug": "follow-proposal-stages",
+  "name": "Follow a proposal's stages",
+  "description": "Every proposal is at one of five stages, computed by proposalStage (identical in the TypeScript, Go and .NET SDKs) from its status, review and proof runs, without changing the status: Proposed (intents extracted, none reviewed), In review (some review done, not approved, including changes requested), Implementing (approved, no proof run yet), Testing (proofs run at least once, not all passed), Done (every proof, new and regression, passed; proved or also applied). A closed proposal keeps the stage it reached and shows it was closed there; intents sent back by a re-extraction or a derivation move it back to In review. The review app's proposal page shows the stages as a horizontal graph at its top, drawn with the kit's graph components (done filled, current highlighted, later empty), each stage with when it was entered and what it holds (intents settled in review, proofs passing in testing); selecting a stage opens the review, the proofs or the receipt. The proposals list shows a small graph per row, and the plugin's board and the Lastro pane show the stages as a line of text with the current one marked.",
+  "history": [
+    "P-017"
+  ]
+}

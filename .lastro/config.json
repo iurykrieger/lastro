@@ -3399,6 +3399,165 @@
           "type": "bool"
         }
       }
+    },
+    "proposal_stage": {
+      "name": "proposal_stage",
+      "inputs": {
+        "reached": {
+          "type": "enum",
+          "values": [
+            "open",
+            "changes-requested",
+            "approved",
+            "proving",
+            "proved",
+            "applied"
+          ]
+        },
+        "reviewed": {
+          "type": "bool"
+        },
+        "ran": {
+          "type": "bool"
+        },
+        "closed": {
+          "type": "bool"
+        }
+      },
+      "outputs": {
+        "stage": {
+          "type": "enum",
+          "values": [
+            "proposed",
+            "in-review",
+            "implementing",
+            "testing",
+            "done"
+          ]
+        },
+        "outcome": {
+          "type": "enum",
+          "values": [
+            "none",
+            "proved",
+            "applied"
+          ]
+        },
+        "closed": {
+          "type": "bool"
+        },
+        "statusKept": {
+          "type": "bool"
+        },
+        "sameAsOpen": {
+          "type": "bool"
+        }
+      }
+    },
+    "stage_step_back": {
+      "name": "stage_step_back",
+      "inputs": {
+        "from": {
+          "type": "enum",
+          "values": [
+            "implementing",
+            "testing"
+          ]
+        },
+        "via": {
+          "type": "enum",
+          "values": [
+            "re-extraction",
+            "derivation"
+          ]
+        }
+      },
+      "outputs": {
+        "stage": {
+          "type": "enum",
+          "values": [
+            "proposed",
+            "in-review",
+            "implementing",
+            "testing",
+            "done"
+          ]
+        },
+        "back": {
+          "type": "bool"
+        },
+        "logged": {
+          "type": "bool"
+        }
+      }
+    },
+    "stage_sdks": {
+      "name": "stage_sdks",
+      "inputs": {
+        "sdk": {
+          "type": "enum",
+          "values": [
+            "typescript",
+            "go",
+            "dotnet"
+          ]
+        },
+        "at": {
+          "type": "int",
+          "min": 0,
+          "max": 12
+        }
+      },
+      "outputs": {
+        "agrees": {
+          "type": "bool"
+        }
+      }
+    },
+    "status_stage": {
+      "name": "status_stage",
+      "inputs": {
+        "stage": {
+          "type": "enum",
+          "values": [
+            "proposed",
+            "in-review",
+            "implementing",
+            "testing",
+            "done"
+          ]
+        },
+        "one": {
+          "type": "bool"
+        }
+      },
+      "outputs": {
+        "shows": {
+          "type": "bool"
+        }
+      }
+    },
+    "stage_ui_tests": {
+      "name": "stage_ui_tests",
+      "inputs": {
+        "test": {
+          "type": "enum",
+          "values": [
+            "graph",
+            "step-back",
+            "closed",
+            "select",
+            "list",
+            "board",
+            "pane"
+          ]
+        }
+      },
+      "outputs": {
+        "present": {
+          "type": "bool"
+        }
+      }
     }
   },
   "subjects": {
@@ -3797,6 +3956,26 @@
     "docs_notation": {
       "module": "./sdks/typescript/subjects/notation.mjs",
       "export": "docsNotation"
+    },
+    "proposal_stage": {
+      "module": "./sdks/typescript/subjects/stages.mjs",
+      "export": "proposalStageOf"
+    },
+    "stage_step_back": {
+      "module": "./sdks/typescript/subjects/stages.mjs",
+      "export": "stageStepBack"
+    },
+    "stage_sdks": {
+      "module": "./sdks/typescript/subjects/stages.mjs",
+      "export": "stageSdks"
+    },
+    "status_stage": {
+      "module": "./sdks/typescript/subjects/stages.mjs",
+      "export": "statusStage"
+    },
+    "stage_ui_tests": {
+      "module": "./sdks/typescript/subjects/stages.mjs",
+      "export": "stageUiTests"
     }
   },
   "review": {

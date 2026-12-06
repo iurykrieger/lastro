@@ -1,0 +1,35 @@
+{
+  "id": "P-017.PF-11",
+  "slug": "step-back-ui-test",
+  "name": "The step back is tested in the review app",
+  "description": "The review app's Playwright test checks the step back on the graph.",
+  "intent": "P-017.I-03",
+  "useCase": "UC-084",
+  "model": "stage_ui_tests",
+  "subject": "stage_ui_tests",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "in.test"
+        },
+        {
+          "const": "step-back"
+        }
+      ]
+    },
+    "ensures": {
+      "var": "out.present"
+    },
+    "assumptions": []
+  },
+  "because": [
+    "When a re-extraction or a derivation sends intents back to review",
+    "the graph shows the step back"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

@@ -4,7 +4,7 @@
   "slug": "choose-project-language",
   "name": "Choose the language of a project",
   "description": "Each project sets its language in .lastro/config.json (en-US by default, pt-BR shipped); the review app, plugin, board, CLI messages and the AI steps use it, while ids, hashes and the wire format stay language-independent.",
-  "status": "open",
+  "status": "changes-requested",
   "submittedBy": "Iury",
   "prose": "# Choose the language of a project\n\nLastro speaks English today: the review app, the plugin's review and board, the CLI's messages and every text the AI\nsteps write. A team that works in another language reads and reviews everything in English. Each project chooses its\nown language instead, so a team in Brazil reviews in Portuguese and a team in the United States in English.\n\n## One setting per project\n\n`.lastro/config.json` holds the project's language as a BCP 47 tag under `language`, such as `\"en-US\"` or `\"pt-BR\"`.\nWithout it the language is `en-US`. `lastro init --language <tag>` sets it in a new workspace, and\n`lastro config language <tag>` changes it in an existing one. The TypeScript, Go and .NET SDKs read the same setting.\n\n## The review app has a language selector\n\nThe review app's header has a language selector that lists the languages Lastro ships (en-US and pt-BR) and shows the\nproject's current one. Choosing another writes the new tag to `.lastro/config.json` through the review API, and the app\nredraws in that language right away, for every reviewer of that workspace.\n\n## What the language changes\n\n- The review app, the plugin's Markdown review, the progress board and the Lastro pane show their labels, buttons,\n  explanations and messages in the project's language.\n- The CLI's human-readable messages (errors, warnings and the next step it suggests) are written in the project's\n  language.\n- The AI steps write in the project's language: the names and descriptions of intents, features, decisions and proofs\n  that extraction and derivation produce. The prompt tells the model which language to write in.\n\nA language Lastro does not ship falls back to en-US for everything Lastro writes itself, with a warning saying so,\nwhile the AI steps still write in the requested language.\n\n## What the language never changes\n\nIds, slugs, statuses, verdicts, JSON keys, CLI commands and flags, LSL and the proofs' expressions stay the same in\nevery language, so the wire format, the hashes and the three SDKs' cross-checks do not depend on it. Changing the\nlanguage does not translate proposals, features or proofs written before: only later extractions and derivations use\nthe new language, so nothing already approved comes back to review because of it.\n\n## Tests\n\nThe SDKs' tests check that the setting is read, defaulted and written the same way in the three SDKs and that the\nprompts name the language. The review app's Playwright tests switch the selector to pt-BR on the fixture workspace,\ncheck the labels change and the setting is written, and switch back.",
   "baseline": "sha256:b56f9d36a93a3e8763fa6a8fb91ca2a084c9a04885d1a3de71b69b26a8afa5d0",
@@ -23,8 +23,10 @@
         "end": 490
       },
       "replaces": [],
-      "status": "proposed",
-      "approvals": []
+      "status": "approved",
+      "approvals": [
+        "Iury"
+      ]
     },
     {
       "id": "P-013.I-02",
@@ -40,14 +42,16 @@
         "end": 683
       },
       "replaces": [],
-      "status": "proposed",
-      "approvals": []
+      "status": "approved",
+      "approvals": [
+        "Iury"
+      ]
     },
     {
       "id": "P-013.I-03",
       "slug": "language-selector",
       "name": "Choose the language in the review app's header",
-      "description": "The review app's header has a selector listing the shipped languages (en-US and pt-BR) with the project's current one selected; choosing another writes the tag to `.lastro/config.json` through the review API and the app redraws in that language at once, for every reviewer of the workspace.",
+      "description": "Ao invés de um form, utilize um componente de dropdown selector que renderiza a linguagem selecionada e abre as demais opções ao clicar",
       "change": "add",
       "useCase": "UC-079",
       "provability": "empirical",
@@ -57,8 +61,10 @@
         "end": 832
       },
       "replaces": [],
-      "status": "proposed",
-      "approvals": [],
+      "status": "amended",
+      "approvals": [
+        "Iury"
+      ],
       "views": [
         {
           "kind": "layout",
@@ -101,7 +107,9 @@
             }
           ]
         }
-      ]
+      ],
+      "originalDescription": "The review app's header has a selector listing the shipped languages (en-US and pt-BR) with the project's current one selected; choosing another writes the tag to `.lastro/config.json` through the review API and the app redraws in that language at once, for every reviewer of the workspace.",
+      "reviewNote": "amended by reviewer (Iury)"
     },
     {
       "id": "P-013.I-04",
@@ -117,8 +125,10 @@
         "end": 1243
       },
       "replaces": [],
-      "status": "proposed",
-      "approvals": []
+      "status": "approved",
+      "approvals": [
+        "Iury"
+      ]
     },
     {
       "id": "P-013.I-05",
@@ -134,8 +144,10 @@
         "end": 1412
       },
       "replaces": [],
-      "status": "proposed",
-      "approvals": []
+      "status": "approved",
+      "approvals": [
+        "Iury"
+      ]
     },
     {
       "id": "P-013.I-06",
@@ -151,8 +163,10 @@
         "end": 1639
       },
       "replaces": [],
-      "status": "proposed",
-      "approvals": []
+      "status": "approved",
+      "approvals": [
+        "Iury"
+      ]
     },
     {
       "id": "P-013.I-07",
@@ -168,8 +182,10 @@
         "end": 1755
       },
       "replaces": [],
-      "status": "proposed",
-      "approvals": [],
+      "status": "approved",
+      "approvals": [
+        "Iury"
+      ],
       "views": [
         {
           "kind": "table",
@@ -223,8 +239,10 @@
         "end": 1966
       },
       "replaces": [],
-      "status": "proposed",
-      "approvals": []
+      "status": "approved",
+      "approvals": [
+        "Iury"
+      ]
     },
     {
       "id": "P-013.I-09",
@@ -240,8 +258,10 @@
         "end": 2080
       },
       "replaces": [],
-      "status": "proposed",
-      "approvals": []
+      "status": "approved",
+      "approvals": [
+        "Iury"
+      ]
     }
   ],
   "useCases": [
@@ -261,7 +281,8 @@
         "P-013.I-07",
         "P-013.I-08",
         "P-013.I-09"
-      ]
+      ],
+      "stale": true
     }
   ],
   "decisions": [
@@ -284,10 +305,25 @@
       "recommended": 0,
       "intents": [
         "P-013.I-03"
-      ]
+      ],
+      "chosen": 0,
+      "answeredBy": "Iury"
     }
   ],
-  "threads": [],
+  "threads": [
+    {
+      "id": "T1",
+      "on": "P-013.I-03",
+      "by": "Iury",
+      "comments": [
+        {
+          "by": "Iury",
+          "text": "Ao invés de um form, utilize um componente de dropdown selector que renderiza a linguagem selecionada e abre as demais opções ao clicar"
+        }
+      ],
+      "resolved": false
+    }
+  ],
   "notPromised": [
     "Translating the docs site or the repository's own files: they stay in US English.",
     "Translating proposals, features or proofs written before the language changed.",

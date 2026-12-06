@@ -1,0 +1,573 @@
+{
+  "lastro": "proposal/v1",
+  "id": "P-021",
+  "slug": "show-stages-as-a-vertical-checklist",
+  "name": "Show a proposal's stages as a vertical checklist in its review card",
+  "description": "The large horizontal stage graph goes away; the review card lists the stages top to bottom joined by a line, green when passed, yellow while current, gray when not reached, with the review's checks under In review.",
+  "status": "open",
+  "submittedBy": "Iury",
+  "prose": "# Show a proposal's stages as a vertical checklist in its review card\n\nP-017 drew a proposal's stages as a large horizontal graph at the top of its page. The review status card beside it\n(\"Approved: the intents are the brief\") already lists the review's checks the way a pull request lists its checks.\nThe stages move into that card as a vertical checklist, and the large graph goes away. Vertical, because more stages\nmay come later and a column grows downward without crowding the page.\n\n## The checklist\n\nThe review card lists the stages from top to bottom: Proposed, In review, Implementing, Testing, Done. Each stage is a\nrow with an icon, its name, what it holds (the intents settled out of all, the proofs derived, the proofs passing out of\nall, whether it was only proved or also applied) and when the proposal entered it. A vertical line joins each stage's\nicon to the next one.\n\nA stage the proposal has passed is green, and so is the line below it. The current stage is yellow, like a check\nthat is still running, and the line below it is gray. Done is green once the proposal reaches it, since nothing runs\nafter it. A stage not reached yet is gray. On a closed proposal, the stage where it was closed is gray and says \"closed\nhere\".\n\nThe checks the card shows today (intents settled, every decision answered, no open threads, every after current)\nbecome In review's own items, listed under it. When intents are sent back to review, In review says from which stage\nand when. Selecting a stage still opens what belongs to it: the review, the proofs or the receipt.\n\nThe proposals list keeps its small line of dots on each row, in the same colors: green for passed, yellow for the\ncurrent stage, gray for the rest.\n\n## The card's height\n\nThe review card is also being reshaped to be wider than tall and no taller than the proposal's title, description\nand details beside it. Five stages in a column, with In review's checks under it, do not fit in that height. Either the\ncard grows to fit the stages, or the card stays that short and its list of stages scrolls inside it with In review's\nchecks folded, or the stages get a card of their own under the review card.\n\n## Tests\n\nThe review app's Playwright tests check the checklist on fixture proposals in each stage: the order top to bottom, the\ncolors of each stage and line, In review's checks, a proposal sent back to review, a closed one, selecting a stage, and\nthe dots on each row of the list. They replace the tests of the large graph.",
+  "baseline": "sha256:301c974e68cf78ca0ca7710eff4d22e18647f178ea76203cb9882c6f95caf424",
+  "intents": [
+    {
+      "id": "P-021.I-01",
+      "slug": "stages-in-the-review-card",
+      "name": "The stages are a vertical checklist in the review card",
+      "description": "The large horizontal graph at the top of the proposal page goes away. The review card lists the stages from top to bottom (Proposed, In review, Implementing, Testing, Done), each as a row with an icon, its name, what it holds and when the proposal entered it, and a vertical line joins each stage's icon to the next.",
+      "change": "modify",
+      "useCase": "UC-084",
+      "provability": "empirical",
+      "source": {
+        "quote": "The review card lists the stages from top to bottom: Proposed, In review, Implementing, Testing, Done.",
+        "start": 508,
+        "end": 610
+      },
+      "replaces": [
+        {
+          "proof": "P-017.PF-15",
+          "reason": "The horizontal graph it tested is replaced by the vertical checklist in the review card."
+        }
+      ],
+      "status": "proposed",
+      "approvals": [],
+      "views": [
+        {
+          "kind": "layout",
+          "title": "Proposal page",
+          "blocks": [
+            {
+              "id": "page",
+              "block": "page",
+              "label": "Proposal page",
+              "mark": "same",
+              "parent": ""
+            },
+            {
+              "id": "header",
+              "block": "header",
+              "label": "Title, description, details",
+              "mark": "same",
+              "parent": "page"
+            },
+            {
+              "id": "graph",
+              "block": "graph",
+              "label": "Horizontal stage graph",
+              "mark": "remove",
+              "parent": "page"
+            },
+            {
+              "id": "card",
+              "block": "card",
+              "label": "Review card",
+              "mark": "change",
+              "parent": "page"
+            },
+            {
+              "id": "steps",
+              "block": "text",
+              "label": "Stages, top to bottom, joined by a line",
+              "mark": "add",
+              "parent": "card"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "P-021.I-02",
+      "slug": "stage-colors",
+      "name": "Passed stages are green, the current one yellow, the rest gray",
+      "description": "A stage the proposal has passed is green, and so is the line below it; the current stage is yellow, like a running check, with a gray line below it; Done is green once reached; a stage not reached yet is gray; on a closed proposal the stage where it was closed is gray and says \"closed here\".",
+      "change": "modify",
+      "useCase": "UC-084",
+      "provability": "empirical",
+      "source": {
+        "quote": "A stage the proposal has passed is green, and so is the line below it. The current stage is yellow, like a check\nthat is still running, and the line below it is gray.",
+        "start": 889,
+        "end": 1055
+      },
+      "replaces": [
+        {
+          "proof": "P-017.PF-09",
+          "reason": "The closed stage is now shown in the checklist, gray and marked closed here."
+        }
+      ],
+      "status": "proposed",
+      "approvals": [],
+      "views": [
+        {
+          "kind": "table",
+          "title": "How each stage looks",
+          "fields": [
+            "stage",
+            "color",
+            "line below"
+          ],
+          "rows": [
+            [
+              "passed",
+              "green",
+              "green"
+            ],
+            [
+              "current",
+              "yellow",
+              "gray"
+            ],
+            [
+              "Done, reached",
+              "green",
+              "none"
+            ],
+            [
+              "not reached",
+              "gray",
+              "gray"
+            ],
+            [
+              "closed here",
+              "gray",
+              "gray"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "P-021.I-03",
+      "slug": "review-checks-under-in-review",
+      "name": "The review's checks are In review's items",
+      "description": "The checks the card shows today (intents settled, every decision answered, no open threads, every after current) are listed under In review as its own items.",
+      "change": "modify",
+      "useCase": "UC-084",
+      "provability": "empirical",
+      "source": {
+        "quote": "become In review's own items, listed under it.",
+        "start": 1360,
+        "end": 1406
+      },
+      "replaces": [],
+      "status": "proposed",
+      "approvals": []
+    },
+    {
+      "id": "P-021.I-04",
+      "slug": "sent-back-on-in-review",
+      "name": "In review says when and from where it was sent back",
+      "description": "When intents are sent back to review, the In review stage says from which stage and when.",
+      "change": "modify",
+      "useCase": "UC-084",
+      "provability": "empirical",
+      "source": {
+        "quote": "When intents are sent back to review, In review says from which stage\nand when.",
+        "start": 1407,
+        "end": 1486
+      },
+      "replaces": [
+        {
+          "proof": "P-017.PF-11",
+          "reason": "The step back is now noted on In review instead of drawn as an edge of the graph."
+        }
+      ],
+      "status": "proposed",
+      "approvals": []
+    },
+    {
+      "id": "P-021.I-05",
+      "slug": "dots-in-the-same-colors",
+      "name": "The list's dots use the same colors",
+      "description": "The proposals list keeps its small line of dots on each row, green for passed stages, yellow for the current one and gray for the rest.",
+      "change": "modify",
+      "useCase": "UC-084",
+      "provability": "empirical",
+      "source": {
+        "quote": "The proposals list keeps its small line of dots on each row, in the same colors",
+        "start": 1577,
+        "end": 1656
+      },
+      "replaces": [
+        {
+          "proof": "P-017.PF-17",
+          "reason": "The dots keep their place and take the checklist's colors."
+        }
+      ],
+      "status": "proposed",
+      "approvals": []
+    }
+  ],
+  "useCases": [
+    {
+      "useCase": "UC-084",
+      "slug": "follow-proposal-stages",
+      "change": "modify",
+      "name": "Follow a proposal through its stages",
+      "before": "Every proposal is at one of five stages, computed by proposalStage (identical in the TypeScript, Go and .NET SDKs) from its status, review and proof runs, without changing the status: Proposed (intents extracted, none reviewed), In review (some review done, not approved, including changes requested), Implementing (approved, no proof run yet), Testing (proofs run at least once, not all passed), Done (every proof, new and regression, passed; proved or also applied). A closed proposal keeps the stage it reached and shows it was closed there; intents sent back by a re-extraction or a derivation move it back to In review. The review app's proposal page shows the stages as a horizontal graph at its top, drawn with the kit's graph components (done filled, current highlighted, later empty), each stage with when it was entered and what it holds (intents settled in review, proofs passing in testing); selecting a stage opens the review, the proofs or the receipt. The proposals list shows a small graph per row, and the plugin's board and the Lastro pane show the stages as a line of text with the current one marked.",
+      "after": "Every proposal is at one of five stages, computed by proposalStage (identical in the TypeScript, Go and .NET SDKs) from its status, review and proof runs, without changing the status: Proposed (intents extracted, none reviewed), In review (some review done, not approved, including changes requested), Implementing (approved, no proof run yet), Testing (proofs run at least once, not all passed), Done (every proof, new and regression, passed; proved or also applied). A closed proposal keeps the stage it reached and shows it was closed there; intents sent back by a re-extraction or a derivation move it back to In review. The review app's proposal page lists the stages in its review card as a vertical checklist, top to bottom, each with an icon, its name, what it holds (intents settled, proofs derived, proofs passing, proved or applied) and when it was entered, joined by a vertical line: passed stages and the line below them green, the current stage yellow with a gray line below, Done green once reached, stages not reached gray, and the stage where a closed proposal stopped gray and marked closed here. The review's checks (intents settled, decisions answered, open threads, stale afters) are In review's items, and In review says from which stage and when it was sent back. Selecting a stage opens the review, the proofs or the receipt. The proposals list shows a small line of dots per row in the same colors, and the plugin's board and the Lastro pane show the stages as a line of text with the current one marked.",
+      "intents": [
+        "P-021.I-01",
+        "P-021.I-02",
+        "P-021.I-03",
+        "P-021.I-04",
+        "P-021.I-05"
+      ]
+    }
+  ],
+  "decisions": [
+    {
+      "id": "D1",
+      "slug": "card-height",
+      "name": "The card's height",
+      "origin": "extraction",
+      "question": "The review card is being reshaped to be no taller than the proposal's title, description and details beside it, and five stages in a column do not fit in that height. How do the stages fit?",
+      "options": [
+        {
+          "label": "The card grows",
+          "consequence": "The stages take their own column in the card, and the card may be taller than the header; more stages fit later."
+        },
+        {
+          "label": "The card stays short and scrolls",
+          "consequence": "The card never exceeds the header's height; the stages scroll inside it and In review's checks fold."
+        },
+        {
+          "label": "A card of their own",
+          "consequence": "The review card stays short and wide; the stages get their own card under it."
+        }
+      ],
+      "recommended": 0,
+      "intents": [
+        "P-021.I-01"
+      ]
+    }
+  ],
+  "threads": [],
+  "notPromised": [],
+  "policy": {
+    "approvals": 1,
+    "submitterCanApprove": true
+  },
+  "proofs": [],
+  "supersedes": [],
+  "snapshots": [
+    {
+      "intent": "P-021.I-01",
+      "feature": "UC-084",
+      "kind": "examples",
+      "side": "before",
+      "path": "docs/P-021/UC-084/I-01/before/examples-proposal_stage.json",
+      "sha256": "a2cb0137114e75d200691bb7bc908b3cc1c40c640e0dadf7f3c0babfd7b4a6e0"
+    },
+    {
+      "intent": "P-021.I-01",
+      "feature": "UC-084",
+      "kind": "examples",
+      "side": "before",
+      "path": "docs/P-021/UC-084/I-01/before/examples-stage_sdks.json",
+      "sha256": "0c55c860fa8af27e423b469219fba6c219ce2ae5d440fc6a548ac6db9fb1b5c9"
+    },
+    {
+      "intent": "P-021.I-01",
+      "feature": "UC-084",
+      "kind": "examples",
+      "side": "before",
+      "path": "docs/P-021/UC-084/I-01/before/examples-stage_step_back.json",
+      "sha256": "7bb6cffed2b3fe11e98ad0feb82ea19e0f5682685fedbe674a4f84468ae4d945"
+    },
+    {
+      "intent": "P-021.I-01",
+      "feature": "UC-084",
+      "kind": "examples",
+      "side": "before",
+      "path": "docs/P-021/UC-084/I-01/before/examples-stage_ui_tests.json",
+      "sha256": "b00f3643ace22bd4743738e9ebd5438ecba60827b31b57d57e085d62308d41a5"
+    },
+    {
+      "intent": "P-021.I-01",
+      "feature": "UC-084",
+      "kind": "contract",
+      "side": "before",
+      "path": "docs/P-021/UC-084/I-01/before/model-proposal_stage.json",
+      "sha256": "874a67c0c5509173aff511059abb81e87cee9d073c627edc53e52da408df92d6"
+    },
+    {
+      "intent": "P-021.I-01",
+      "feature": "UC-084",
+      "kind": "contract",
+      "side": "before",
+      "path": "docs/P-021/UC-084/I-01/before/model-stage_sdks.json",
+      "sha256": "bebfa467521295f297ca74a63913e8c81699ec34821c8c6eb748a0c5132621ff"
+    },
+    {
+      "intent": "P-021.I-01",
+      "feature": "UC-084",
+      "kind": "contract",
+      "side": "before",
+      "path": "docs/P-021/UC-084/I-01/before/model-stage_step_back.json",
+      "sha256": "225989a5e542964b6c4abb6bf23782006c5c2f511666b7814ba02488c1f733d8"
+    },
+    {
+      "intent": "P-021.I-01",
+      "feature": "UC-084",
+      "kind": "contract",
+      "side": "before",
+      "path": "docs/P-021/UC-084/I-01/before/model-stage_ui_tests.json",
+      "sha256": "c9571ca53ab7aac25022c9eb7b32b98aef1150f43cccd3a28b700a6ac4ade05a"
+    },
+    {
+      "intent": "P-021.I-02",
+      "feature": "UC-084",
+      "kind": "examples",
+      "side": "before",
+      "path": "docs/P-021/UC-084/I-02/before/examples-proposal_stage.json",
+      "sha256": "a2cb0137114e75d200691bb7bc908b3cc1c40c640e0dadf7f3c0babfd7b4a6e0"
+    },
+    {
+      "intent": "P-021.I-02",
+      "feature": "UC-084",
+      "kind": "examples",
+      "side": "before",
+      "path": "docs/P-021/UC-084/I-02/before/examples-stage_sdks.json",
+      "sha256": "0c55c860fa8af27e423b469219fba6c219ce2ae5d440fc6a548ac6db9fb1b5c9"
+    },
+    {
+      "intent": "P-021.I-02",
+      "feature": "UC-084",
+      "kind": "examples",
+      "side": "before",
+      "path": "docs/P-021/UC-084/I-02/before/examples-stage_step_back.json",
+      "sha256": "7bb6cffed2b3fe11e98ad0feb82ea19e0f5682685fedbe674a4f84468ae4d945"
+    },
+    {
+      "intent": "P-021.I-02",
+      "feature": "UC-084",
+      "kind": "examples",
+      "side": "before",
+      "path": "docs/P-021/UC-084/I-02/before/examples-stage_ui_tests.json",
+      "sha256": "b00f3643ace22bd4743738e9ebd5438ecba60827b31b57d57e085d62308d41a5"
+    },
+    {
+      "intent": "P-021.I-02",
+      "feature": "UC-084",
+      "kind": "contract",
+      "side": "before",
+      "path": "docs/P-021/UC-084/I-02/before/model-proposal_stage.json",
+      "sha256": "874a67c0c5509173aff511059abb81e87cee9d073c627edc53e52da408df92d6"
+    },
+    {
+      "intent": "P-021.I-02",
+      "feature": "UC-084",
+      "kind": "contract",
+      "side": "before",
+      "path": "docs/P-021/UC-084/I-02/before/model-stage_sdks.json",
+      "sha256": "bebfa467521295f297ca74a63913e8c81699ec34821c8c6eb748a0c5132621ff"
+    },
+    {
+      "intent": "P-021.I-02",
+      "feature": "UC-084",
+      "kind": "contract",
+      "side": "before",
+      "path": "docs/P-021/UC-084/I-02/before/model-stage_step_back.json",
+      "sha256": "225989a5e542964b6c4abb6bf23782006c5c2f511666b7814ba02488c1f733d8"
+    },
+    {
+      "intent": "P-021.I-02",
+      "feature": "UC-084",
+      "kind": "contract",
+      "side": "before",
+      "path": "docs/P-021/UC-084/I-02/before/model-stage_ui_tests.json",
+      "sha256": "c9571ca53ab7aac25022c9eb7b32b98aef1150f43cccd3a28b700a6ac4ade05a"
+    },
+    {
+      "intent": "P-021.I-03",
+      "feature": "UC-084",
+      "kind": "examples",
+      "side": "before",
+      "path": "docs/P-021/UC-084/I-03/before/examples-proposal_stage.json",
+      "sha256": "a2cb0137114e75d200691bb7bc908b3cc1c40c640e0dadf7f3c0babfd7b4a6e0"
+    },
+    {
+      "intent": "P-021.I-03",
+      "feature": "UC-084",
+      "kind": "examples",
+      "side": "before",
+      "path": "docs/P-021/UC-084/I-03/before/examples-stage_sdks.json",
+      "sha256": "0c55c860fa8af27e423b469219fba6c219ce2ae5d440fc6a548ac6db9fb1b5c9"
+    },
+    {
+      "intent": "P-021.I-03",
+      "feature": "UC-084",
+      "kind": "examples",
+      "side": "before",
+      "path": "docs/P-021/UC-084/I-03/before/examples-stage_step_back.json",
+      "sha256": "7bb6cffed2b3fe11e98ad0feb82ea19e0f5682685fedbe674a4f84468ae4d945"
+    },
+    {
+      "intent": "P-021.I-03",
+      "feature": "UC-084",
+      "kind": "examples",
+      "side": "before",
+      "path": "docs/P-021/UC-084/I-03/before/examples-stage_ui_tests.json",
+      "sha256": "b00f3643ace22bd4743738e9ebd5438ecba60827b31b57d57e085d62308d41a5"
+    },
+    {
+      "intent": "P-021.I-03",
+      "feature": "UC-084",
+      "kind": "contract",
+      "side": "before",
+      "path": "docs/P-021/UC-084/I-03/before/model-proposal_stage.json",
+      "sha256": "874a67c0c5509173aff511059abb81e87cee9d073c627edc53e52da408df92d6"
+    },
+    {
+      "intent": "P-021.I-03",
+      "feature": "UC-084",
+      "kind": "contract",
+      "side": "before",
+      "path": "docs/P-021/UC-084/I-03/before/model-stage_sdks.json",
+      "sha256": "bebfa467521295f297ca74a63913e8c81699ec34821c8c6eb748a0c5132621ff"
+    },
+    {
+      "intent": "P-021.I-03",
+      "feature": "UC-084",
+      "kind": "contract",
+      "side": "before",
+      "path": "docs/P-021/UC-084/I-03/before/model-stage_step_back.json",
+      "sha256": "225989a5e542964b6c4abb6bf23782006c5c2f511666b7814ba02488c1f733d8"
+    },
+    {
+      "intent": "P-021.I-03",
+      "feature": "UC-084",
+      "kind": "contract",
+      "side": "before",
+      "path": "docs/P-021/UC-084/I-03/before/model-stage_ui_tests.json",
+      "sha256": "c9571ca53ab7aac25022c9eb7b32b98aef1150f43cccd3a28b700a6ac4ade05a"
+    },
+    {
+      "intent": "P-021.I-04",
+      "feature": "UC-084",
+      "kind": "examples",
+      "side": "before",
+      "path": "docs/P-021/UC-084/I-04/before/examples-proposal_stage.json",
+      "sha256": "a2cb0137114e75d200691bb7bc908b3cc1c40c640e0dadf7f3c0babfd7b4a6e0"
+    },
+    {
+      "intent": "P-021.I-04",
+      "feature": "UC-084",
+      "kind": "examples",
+      "side": "before",
+      "path": "docs/P-021/UC-084/I-04/before/examples-stage_sdks.json",
+      "sha256": "0c55c860fa8af27e423b469219fba6c219ce2ae5d440fc6a548ac6db9fb1b5c9"
+    },
+    {
+      "intent": "P-021.I-04",
+      "feature": "UC-084",
+      "kind": "examples",
+      "side": "before",
+      "path": "docs/P-021/UC-084/I-04/before/examples-stage_step_back.json",
+      "sha256": "7bb6cffed2b3fe11e98ad0feb82ea19e0f5682685fedbe674a4f84468ae4d945"
+    },
+    {
+      "intent": "P-021.I-04",
+      "feature": "UC-084",
+      "kind": "examples",
+      "side": "before",
+      "path": "docs/P-021/UC-084/I-04/before/examples-stage_ui_tests.json",
+      "sha256": "b00f3643ace22bd4743738e9ebd5438ecba60827b31b57d57e085d62308d41a5"
+    },
+    {
+      "intent": "P-021.I-04",
+      "feature": "UC-084",
+      "kind": "contract",
+      "side": "before",
+      "path": "docs/P-021/UC-084/I-04/before/model-proposal_stage.json",
+      "sha256": "874a67c0c5509173aff511059abb81e87cee9d073c627edc53e52da408df92d6"
+    },
+    {
+      "intent": "P-021.I-04",
+      "feature": "UC-084",
+      "kind": "contract",
+      "side": "before",
+      "path": "docs/P-021/UC-084/I-04/before/model-stage_sdks.json",
+      "sha256": "bebfa467521295f297ca74a63913e8c81699ec34821c8c6eb748a0c5132621ff"
+    },
+    {
+      "intent": "P-021.I-04",
+      "feature": "UC-084",
+      "kind": "contract",
+      "side": "before",
+      "path": "docs/P-021/UC-084/I-04/before/model-stage_step_back.json",
+      "sha256": "225989a5e542964b6c4abb6bf23782006c5c2f511666b7814ba02488c1f733d8"
+    },
+    {
+      "intent": "P-021.I-04",
+      "feature": "UC-084",
+      "kind": "contract",
+      "side": "before",
+      "path": "docs/P-021/UC-084/I-04/before/model-stage_ui_tests.json",
+      "sha256": "c9571ca53ab7aac25022c9eb7b32b98aef1150f43cccd3a28b700a6ac4ade05a"
+    },
+    {
+      "intent": "P-021.I-05",
+      "feature": "UC-084",
+      "kind": "examples",
+      "side": "before",
+      "path": "docs/P-021/UC-084/I-05/before/examples-proposal_stage.json",
+      "sha256": "a2cb0137114e75d200691bb7bc908b3cc1c40c640e0dadf7f3c0babfd7b4a6e0"
+    },
+    {
+      "intent": "P-021.I-05",
+      "feature": "UC-084",
+      "kind": "examples",
+      "side": "before",
+      "path": "docs/P-021/UC-084/I-05/before/examples-stage_sdks.json",
+      "sha256": "0c55c860fa8af27e423b469219fba6c219ce2ae5d440fc6a548ac6db9fb1b5c9"
+    },
+    {
+      "intent": "P-021.I-05",
+      "feature": "UC-084",
+      "kind": "examples",
+      "side": "before",
+      "path": "docs/P-021/UC-084/I-05/before/examples-stage_step_back.json",
+      "sha256": "7bb6cffed2b3fe11e98ad0feb82ea19e0f5682685fedbe674a4f84468ae4d945"
+    },
+    {
+      "intent": "P-021.I-05",
+      "feature": "UC-084",
+      "kind": "examples",
+      "side": "before",
+      "path": "docs/P-021/UC-084/I-05/before/examples-stage_ui_tests.json",
+      "sha256": "b00f3643ace22bd4743738e9ebd5438ecba60827b31b57d57e085d62308d41a5"
+    },
+    {
+      "intent": "P-021.I-05",
+      "feature": "UC-084",
+      "kind": "contract",
+      "side": "before",
+      "path": "docs/P-021/UC-084/I-05/before/model-proposal_stage.json",
+      "sha256": "874a67c0c5509173aff511059abb81e87cee9d073c627edc53e52da408df92d6"
+    },
+    {
+      "intent": "P-021.I-05",
+      "feature": "UC-084",
+      "kind": "contract",
+      "side": "before",
+      "path": "docs/P-021/UC-084/I-05/before/model-stage_sdks.json",
+      "sha256": "bebfa467521295f297ca74a63913e8c81699ec34821c8c6eb748a0c5132621ff"
+    },
+    {
+      "intent": "P-021.I-05",
+      "feature": "UC-084",
+      "kind": "contract",
+      "side": "before",
+      "path": "docs/P-021/UC-084/I-05/before/model-stage_step_back.json",
+      "sha256": "225989a5e542964b6c4abb6bf23782006c5c2f511666b7814ba02488c1f733d8"
+    },
+    {
+      "intent": "P-021.I-05",
+      "feature": "UC-084",
+      "kind": "contract",
+      "side": "before",
+      "path": "docs/P-021/UC-084/I-05/before/model-stage_ui_tests.json",
+      "sha256": "c9571ca53ab7aac25022c9eb7b32b98aef1150f43cccd3a28b700a6ac4ade05a"
+    }
+  ]
+}

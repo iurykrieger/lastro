@@ -242,5 +242,5 @@ export function quotesFromAnswer(useCases: UseCase[], targets: QuoteTarget[], ou
   const changed = useCases
     .filter((u) => u.proofs.some((x) => got.has(x.id)))
     .map((u) => ({ ...structuredClone(u), proofs: u.proofs.map((x) => (got.has(x.id) ? { ...structuredClone(x), because: got.get(x.id)! } : structuredClone(x))) }));
-  return { useCases: changed, quoted: [...got.keys()] };
+  return { useCases: changed, quoted: targets.filter((t) => got.has(t.proof.id)).map((t) => t.proof.id) };
 }

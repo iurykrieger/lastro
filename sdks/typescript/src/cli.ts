@@ -72,6 +72,8 @@ const USAGE = `lastro <command> [options]
 
   init [--model <model.json>] [--subject <module.js>[#export]] [--approvals N] [--submitter-cannot-approve] [--language <tag>]
                                                 start a .lastro/ workspace (or add a model to it)
+  config language [<tag>]                       print or set the project's language (BCP 47: en-US, pt-BR...);
+                                                Lastro's texts and the AI steps use it
   propose <prose-file> [--section <heading>] [--as <submitter>] [--proposal <P>]
                                                 create a proposal and extract its intents against the use cases;
                                                 --proposal re-extracts an existing one and keeps its review

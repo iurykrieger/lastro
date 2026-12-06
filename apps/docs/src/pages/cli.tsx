@@ -25,8 +25,10 @@ export function CliOverview() {
         title="lastro (no arguments)"
         code={`lastro <command> [options]
 
-  init [--model <model.json>] [--subject <module.js>[#export]] [--approvals N] [--submitter-cannot-approve]
+  init [--model <model.json>] [--subject <module.js>[#export]] [--approvals N] [--submitter-cannot-approve] [--language <tag>]
                                                 start a .lastro/ workspace (or add a model to it)
+  config language [<tag>]                       print or set the project's language (BCP 47: en-US, pt-BR...);
+                                                Lastro's texts and the AI steps use it
   propose <prose-file> [--section <heading>] [--as <submitter>] [--proposal <P>]
                                                 create a proposal and extract its intents against the use cases;
                                                 --proposal re-extracts an existing one and keeps its review
@@ -97,10 +99,33 @@ export function CliOverview() {
       <P>
         Starts a workspace from a model file, or adds a model to it. <C>--subject</C> declares the code under proof (a module and its export, relative to the
         folder that holds <C>.lastro/</C>) so <C>prove</C> and <C>regress</C> need no arguments. <C>--approvals</C> and <C>--submitter-cannot-approve</C> set the{" "}
-        <A to="concepts/review">review policy</A> (default: one approval, and the submitter counts).
+        <A to="concepts/review">review policy</A> (default: one approval, and the submitter counts). <C>--language</C> sets the project's language (see{" "}
+        <C>config language</C> below).
       </P>
       <Code lang="bash" code={`$ lastro init --model model.json --subject dist/shipping.js#shippingFee --approvals 2`} />
       <Code lang="json" title="lastro init --model model.json · stdout" code={OUT.init} />
+
+      <H2>config language</H2>
+      <P>
+        Prints the project's language, or sets it: a BCP 47 tag under <C>language</C> in <C>.lastro/config.json</C> (default <C>en-US</C>). Lastro's own texts (the
+        CLI's errors, warnings and next steps, the review app, the plugin's review, the board and the pane) ship in <C>en-US</C> and <C>pt-BR</C>; the extraction and
+        derivation prompts ask the model to write names and descriptions in the language. Any other tag keeps Lastro's texts in <C>en-US</C>, with a warning, while
+        the AI steps still write in it. Ids, slugs, statuses, verdicts, JSON keys, commands, flags, LSL and hashes never change with the language, and changing it
+        does not translate or reopen earlier proposals. The review app's header has the same choice, for every reviewer of the workspace.
+      </P>
+      <Code
+        lang="json"
+        title="lastro config language pt-BR · stdout"
+        code={`{
+  "status": "configured",
+  "language": "pt-BR",
+  "texts": "pt-BR",
+  "shipped": ["en-US", "pt-BR"]
+}`}
+      />
+      <P>
+        A tag that is not BCP 47 exits 2. The Go CLI (<C>lastro-go config language</C>) and the .NET CLI read and write the same key.
+      </P>
 
       <H2>propose</H2>
       <P>
@@ -290,7 +315,7 @@ export function CliWorkspace() {
         lang="text"
         title=".lastro/"
         code={`.lastro/
-├── config.json                         models, subjects, review policy, drivers and SMT solver (init)
+├── config.json                         models, subjects, review policy, drivers, SMT solver and language (init, config)
 ├── usecases/
 │   └── UC-001-charge-shipping.json     one use case: its description and its history (apply)
 ├── proof/
@@ -312,7 +337,7 @@ export function CliWorkspace() {
       <DataTable
         head={["File", "Written by", "Contents"]}
         rows={[
-          [<C>config.json</C>, <C>init</C>, <><C>{`{ models, subjects, review: { approvals, submitterCanApprove }, drivers?, smt?: { command, timeoutMs } }`}</C>; see <A to="runtime/drivers">drivers</A> (the older <C>model</C> and <C>requiredApprovals</C> keys are still read)</>],
+          [<C>config.json</C>, <C>init</C>, <><C>{`{ models, subjects, review: { approvals, submitterCanApprove }, drivers?, smt?: { command, timeoutMs }, language? }`}</C>; see <A to="runtime/drivers">drivers</A>; <C>language</C> is a BCP 47 tag (default <C>en-US</C>, set with <C>config language</C>) (the older <C>model</C> and <C>requiredApprovals</C> keys are still read)</>],
           [<C>usecases/&lt;id&gt;-&lt;slug&gt;.json</C>, <C>apply</C>, <><C>{`{ id, slug, name, description, history }`}</C>: the application, one use case per file. An older file that still has a <C>proofs</C> list is read as before, and its proofs move to <C>proof/</C> the next time the use case is written</>],
           [<C>proof/&lt;proof-id&gt;-&lt;slug&gt;.json</C>, <><C>apply</C>, <C>derive --usecases</C>, <C>prove --usecases</C></>, <><C>{`{ id, slug, name, description, intent?, useCase, model, subject, check, replaces?, status, verdict?, evidence? }`}</C>: one proof of a use case. Passed ones are its regression tests</>],
           [<C>proposals/&lt;id&gt;-&lt;slug&gt;.json</C>, <><C>propose</C>, <C>review</C>, <C>derive</C>, <C>prove</C>, <C>apply</C></>, <>a <A to="concepts/proposals">proposal</A>: prose, intents, use-case changes, decisions, threads, policy, proofs, last run</>],

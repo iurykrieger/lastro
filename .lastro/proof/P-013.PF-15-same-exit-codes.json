@@ -1,0 +1,31 @@
+{
+  "id": "P-013.PF-15",
+  "slug": "same-exit-codes",
+  "name": "Same exit codes in every language",
+  "description": "A failing command exits with the same code whatever the language.",
+  "intent": "P-013.I-08",
+  "useCase": "UC-079",
+  "model": "language_cli_messages",
+  "subject": "language_cli_messages",
+  "check": {
+    "kind": "clause",
+    "ensures": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "out.exit"
+        },
+        {
+          "const": 2
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "the wire format"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

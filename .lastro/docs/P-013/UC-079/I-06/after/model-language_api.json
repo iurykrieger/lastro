@@ -1,0 +1,10 @@
+{
+  "model": "language_api",
+  "fields": {
+    "in.tag": "enum[\"pt-BR\",\"en-US\",\"es-ES\",\"not a tag\"]",
+    "out.accepted": "bool",
+    "out.otherReviewerSees": "enum[\"en-US\",\"pt-BR\",\"es-ES\"]",
+    "out.stored": "enum[\"none\",\"en-US\",\"pt-BR\",\"es-ES\"]",
+    "out.texts": "enum[\"en-US\",\"pt-BR\"]"
+  }
+}

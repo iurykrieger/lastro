@@ -1,0 +1,10 @@
+{
+  "model": "language_cli_messages",
+  "fields": {
+    "in.language": "enum[\"none\",\"en-US\",\"pt-BR\",\"es-ES\"]",
+    "in.situation": "enum[\"no-proposal\",\"unknown-command\",\"bad-tag\"]",
+    "out.english": "bool",
+    "out.exit": "int[0..3]",
+    "out.portuguese": "bool"
+  }
+}

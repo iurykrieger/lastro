@@ -1,0 +1,139 @@
+{
+  "model": "language_labels",
+  "subject": "language_labels",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "language": "none",
+        "surface": "line"
+      },
+      "after": {
+        "portuguese": false,
+        "english": true,
+        "ids": true
+      }
+    },
+    {
+      "input": {
+        "language": "none",
+        "surface": "board"
+      },
+      "after": {
+        "portuguese": false,
+        "english": true,
+        "ids": true
+      }
+    },
+    {
+      "input": {
+        "language": "none",
+        "surface": "review"
+      },
+      "after": {
+        "portuguese": false,
+        "english": true,
+        "ids": true
+      }
+    },
+    {
+      "input": {
+        "language": "en-US",
+        "surface": "line"
+      },
+      "after": {
+        "portuguese": false,
+        "english": true,
+        "ids": true
+      }
+    },
+    {
+      "input": {
+        "language": "en-US",
+        "surface": "board"
+      },
+      "after": {
+        "portuguese": false,
+        "english": true,
+        "ids": true
+      }
+    },
+    {
+      "input": {
+        "language": "en-US",
+        "surface": "review"
+      },
+      "after": {
+        "portuguese": false,
+        "english": true,
+        "ids": true
+      }
+    },
+    {
+      "input": {
+        "language": "pt-BR",
+        "surface": "line"
+      },
+      "after": {
+        "portuguese": true,
+        "english": false,
+        "ids": true
+      }
+    },
+    {
+      "input": {
+        "language": "pt-BR",
+        "surface": "board"
+      },
+      "after": {
+        "portuguese": true,
+        "english": false,
+        "ids": true
+      }
+    },
+    {
+      "input": {
+        "language": "pt-BR",
+        "surface": "review"
+      },
+      "after": {
+        "portuguese": true,
+        "english": false,
+        "ids": true
+      }
+    },
+    {
+      "input": {
+        "language": "es-ES",
+        "surface": "line"
+      },
+      "after": {
+        "portuguese": false,
+        "english": true,
+        "ids": true
+      }
+    },
+    {
+      "input": {
+        "language": "es-ES",
+        "surface": "board"
+      },
+      "after": {
+        "portuguese": false,
+        "english": true,
+        "ids": true
+      }
+    },
+    {
+      "input": {
+        "language": "es-ES",
+        "surface": "review"
+      },
+      "after": {
+        "portuguese": false,
+        "english": true,
+        "ids": true
+      }
+    }
+  ]
+}

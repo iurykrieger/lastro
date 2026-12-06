@@ -3399,6 +3399,286 @@
           "type": "bool"
         }
       }
+    },
+    "language_config": {
+      "name": "language_config",
+      "inputs": {
+        "stored": {
+          "type": "enum",
+          "values": [
+            "none",
+            "en-US",
+            "pt-BR",
+            "pt-br",
+            "es-ES"
+          ]
+        }
+      },
+      "outputs": {
+        "language": {
+          "type": "enum",
+          "values": [
+            "en-US",
+            "pt-BR",
+            "es-ES"
+          ]
+        },
+        "texts": {
+          "type": "enum",
+          "values": [
+            "en-US",
+            "pt-BR"
+          ]
+        },
+        "ai": {
+          "type": "enum",
+          "values": [
+            "en-US",
+            "pt-BR",
+            "es-ES"
+          ]
+        },
+        "warned": {
+          "type": "bool"
+        }
+      }
+    },
+    "language_write": {
+      "name": "language_write",
+      "inputs": {
+        "via": {
+          "type": "enum",
+          "values": [
+            "init",
+            "config"
+          ]
+        },
+        "tag": {
+          "type": "enum",
+          "values": [
+            "pt-BR",
+            "en-US",
+            "es-ES",
+            "pt-br",
+            "not a tag"
+          ]
+        }
+      },
+      "outputs": {
+        "refused": {
+          "type": "bool"
+        },
+        "stored": {
+          "type": "enum",
+          "values": [
+            "none",
+            "en-US",
+            "pt-BR",
+            "es-ES"
+          ]
+        },
+        "keptPolicy": {
+          "type": "bool"
+        }
+      }
+    },
+    "language_prompt": {
+      "name": "language_prompt",
+      "inputs": {
+        "language": {
+          "type": "enum",
+          "values": [
+            "none",
+            "en-US",
+            "pt-BR",
+            "es-ES"
+          ]
+        },
+        "step": {
+          "type": "enum",
+          "values": [
+            "extract",
+            "derive"
+          ]
+        }
+      },
+      "outputs": {
+        "asksLanguage": {
+          "type": "bool"
+        },
+        "unchanged": {
+          "type": "bool"
+        }
+      }
+    },
+    "language_wire": {
+      "name": "language_wire",
+      "inputs": {
+        "language": {
+          "type": "enum",
+          "values": [
+            "en-US",
+            "pt-BR",
+            "es-ES"
+          ]
+        }
+      },
+      "outputs": {
+        "sameProposal": {
+          "type": "bool"
+        },
+        "sameHash": {
+          "type": "bool"
+        },
+        "sameVerdicts": {
+          "type": "bool"
+        },
+        "sameExits": {
+          "type": "bool"
+        }
+      }
+    },
+    "language_switch": {
+      "name": "language_switch",
+      "inputs": {
+        "from": {
+          "type": "enum",
+          "values": [
+            "en-US",
+            "pt-BR"
+          ]
+        },
+        "to": {
+          "type": "enum",
+          "values": [
+            "en-US",
+            "pt-BR",
+            "es-ES"
+          ]
+        }
+      },
+      "outputs": {
+        "switched": {
+          "type": "bool"
+        },
+        "untouched": {
+          "type": "bool"
+        },
+        "stillApproved": {
+          "type": "bool"
+        }
+      }
+    },
+    "language_api": {
+      "name": "language_api",
+      "inputs": {
+        "tag": {
+          "type": "enum",
+          "values": [
+            "pt-BR",
+            "en-US",
+            "es-ES",
+            "not a tag"
+          ]
+        }
+      },
+      "outputs": {
+        "accepted": {
+          "type": "bool"
+        },
+        "stored": {
+          "type": "enum",
+          "values": [
+            "none",
+            "en-US",
+            "pt-BR",
+            "es-ES"
+          ]
+        },
+        "otherReviewerSees": {
+          "type": "enum",
+          "values": [
+            "en-US",
+            "pt-BR",
+            "es-ES"
+          ]
+        },
+        "texts": {
+          "type": "enum",
+          "values": [
+            "en-US",
+            "pt-BR"
+          ]
+        }
+      }
+    },
+    "language_cli_messages": {
+      "name": "language_cli_messages",
+      "inputs": {
+        "language": {
+          "type": "enum",
+          "values": [
+            "none",
+            "en-US",
+            "pt-BR",
+            "es-ES"
+          ]
+        },
+        "situation": {
+          "type": "enum",
+          "values": [
+            "no-proposal",
+            "unknown-command",
+            "bad-tag"
+          ]
+        }
+      },
+      "outputs": {
+        "portuguese": {
+          "type": "bool"
+        },
+        "english": {
+          "type": "bool"
+        },
+        "exit": {
+          "type": "int",
+          "min": 0,
+          "max": 3
+        }
+      }
+    },
+    "language_labels": {
+      "name": "language_labels",
+      "inputs": {
+        "language": {
+          "type": "enum",
+          "values": [
+            "none",
+            "en-US",
+            "pt-BR",
+            "es-ES"
+          ]
+        },
+        "surface": {
+          "type": "enum",
+          "values": [
+            "line",
+            "board",
+            "review"
+          ]
+        }
+      },
+      "outputs": {
+        "portuguese": {
+          "type": "bool"
+        },
+        "english": {
+          "type": "bool"
+        },
+        "ids": {
+          "type": "bool"
+        }
+      }
     }
   },
   "subjects": {
@@ -3797,6 +4077,38 @@
     "docs_notation": {
       "module": "./sdks/typescript/subjects/notation.mjs",
       "export": "docsNotation"
+    },
+    "language_config": {
+      "module": "./sdks/typescript/subjects/language.mjs",
+      "export": "languageConfig"
+    },
+    "language_write": {
+      "module": "./sdks/typescript/subjects/language.mjs",
+      "export": "languageWrite"
+    },
+    "language_prompt": {
+      "module": "./sdks/typescript/subjects/language.mjs",
+      "export": "languagePrompt"
+    },
+    "language_wire": {
+      "module": "./sdks/typescript/subjects/language.mjs",
+      "export": "languageWire"
+    },
+    "language_switch": {
+      "module": "./sdks/typescript/subjects/language.mjs",
+      "export": "languageSwitch"
+    },
+    "language_api": {
+      "module": "./sdks/typescript/subjects/language.mjs",
+      "export": "languageApi"
+    },
+    "language_cli_messages": {
+      "module": "./sdks/typescript/subjects/language.mjs",
+      "export": "languageCliMessages"
+    },
+    "language_labels": {
+      "module": "./plugins/lastro/subjects/language.mjs",
+      "export": "languageLabels"
     }
   },
   "review": {

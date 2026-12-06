@@ -1,0 +1,40 @@
+{
+  "id": "P-013.PF-14",
+  "slug": "same-wire-in-every-language",
+  "name": "The same wire format in every language",
+  "description": "The same change, answered the same way, gives the same proposal file, hash, verdicts and exit codes in every language.",
+  "intent": "P-013.I-08",
+  "useCase": "UC-079",
+  "model": "language_wire",
+  "subject": "language_wire",
+  "check": {
+    "kind": "clause",
+    "ensures": {
+      "op": "and",
+      "args": [
+        {
+          "var": "out.sameProposal"
+        },
+        {
+          "var": "out.sameHash"
+        },
+        {
+          "var": "out.sameVerdicts"
+        },
+        {
+          "var": "out.sameExits"
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "Ids, slugs, statuses, verdicts, JSON keys, CLI commands and flags, LSL and the proofs' expressions are the same in every language",
+    "the hashes",
+    "verdicts",
+    "the wire format"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

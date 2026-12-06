@@ -1,0 +1,81 @@
+{
+  "id": "P-013.PF-04",
+  "slug": "init-sets-language",
+  "name": "init --language sets it",
+  "description": "`lastro init --language <tag>` stores the tag (normalized) in the new workspace's config.json; a value that is not a tag stores nothing.",
+  "intent": "P-013.I-02",
+  "useCase": "UC-079",
+  "model": "language_write",
+  "subject": "language_write",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "in.via"
+        },
+        {
+          "const": "init"
+        }
+      ]
+    },
+    "ensures": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "out.stored"
+        },
+        {
+          "op": "ite",
+          "args": [
+            {
+              "op": "eq",
+              "args": [
+                {
+                  "var": "in.tag"
+                },
+                {
+                  "const": "not a tag"
+                }
+              ]
+            },
+            {
+              "const": "none"
+            },
+            {
+              "op": "ite",
+              "args": [
+                {
+                  "op": "eq",
+                  "args": [
+                    {
+                      "var": "in.tag"
+                    },
+                    {
+                      "const": "pt-br"
+                    }
+                  ]
+                },
+                {
+                  "const": "pt-BR"
+                },
+                {
+                  "var": "in.tag"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "`lastro init --language <tag>`",
+    "sets the language in a new workspace"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

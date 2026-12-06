@@ -1,0 +1,49 @@
+{
+  "id": "P-013.PF-09",
+  "slug": "cli-errors-in-portuguese",
+  "name": "CLI errors in pt-BR",
+  "description": "In a pt-BR project the CLI's errors are written in Portuguese, not English.",
+  "intent": "P-013.I-05",
+  "useCase": "UC-079",
+  "model": "language_cli_messages",
+  "subject": "language_cli_messages",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "in.language"
+        },
+        {
+          "const": "pt-BR"
+        }
+      ]
+    },
+    "ensures": {
+      "op": "and",
+      "args": [
+        {
+          "var": "out.portuguese"
+        },
+        {
+          "op": "not",
+          "args": [
+            {
+              "var": "out.english"
+            }
+          ]
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "in the project's language",
+    "The CLI's errors, warnings and suggested next steps are written in the project's language",
+    "The CLI's errors, warnings and suggested next steps are written in the project's language"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

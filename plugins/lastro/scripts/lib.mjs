@@ -291,7 +291,7 @@ const TEXTS = { "pt-BR": PT_BR };
 
 /** The language the plugin's labels are shown in: the project's, when Lastro ships it; en-US otherwise. */
 export function textLanguage(ws) {
-  const tag = ws ? readJson(join(ws.dir, "config.json"))?.language : undefined;
+  const tag = typeof ws?.dir === "string" ? readJson(join(ws.dir, "config.json"))?.language : undefined;
   if (typeof tag !== "string") return "en-US";
   const [l, ...r] = tag.split("-");
   const norm = [l.toLowerCase(), ...r.map((x) => (x.length === 2 ? x.toUpperCase() : x))].join("-");

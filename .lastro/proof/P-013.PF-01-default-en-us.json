@@ -1,0 +1,43 @@
+{
+  "id": "P-013.PF-01",
+  "slug": "default-en-us",
+  "name": "Default to en-US",
+  "description": "Without a `language` key in config.json the project's language is en-US, with no warning.",
+  "intent": "P-013.I-01",
+  "useCase": "UC-079",
+  "model": "language_config",
+  "subject": "language_config",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "in.stored"
+        },
+        {
+          "const": "none"
+        }
+      ]
+    },
+    "ensures": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "out.language"
+        },
+        {
+          "const": "en-US"
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "without it",
+    "the language is en-US"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

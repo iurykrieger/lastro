@@ -1,0 +1,64 @@
+{
+  "id": "P-013.PF-12",
+  "slug": "fallback-for-unshipped",
+  "name": "Fall back for an unshipped language",
+  "description": "For es-ES, which Lastro does not ship, Lastro's own texts are en-US with a warning, and the AI steps still write in es-ES.",
+  "intent": "P-013.I-07",
+  "useCase": "UC-079",
+  "model": "language_config",
+  "subject": "language_config",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "in.stored"
+        },
+        {
+          "const": "es-ES"
+        }
+      ]
+    },
+    "ensures": {
+      "op": "and",
+      "args": [
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "out.texts"
+            },
+            {
+              "const": "en-US"
+            }
+          ]
+        },
+        {
+          "var": "out.warned"
+        },
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "out.ai"
+            },
+            {
+              "const": "es-ES"
+            }
+          ]
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "For a language Lastro does not ship",
+    "everything Lastro writes itself falls back to en-US",
+    "with a warning saying so",
+    "the AI steps still write in the requested language"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

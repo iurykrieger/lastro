@@ -1,0 +1,88 @@
+{
+  "id": "P-013.PF-02",
+  "slug": "read-stored-tag",
+  "name": "Read the stored tag",
+  "description": "The project's language is the tag stored under `language`, in its usual casing (pt-br reads as pt-BR), and en-US without one.",
+  "intent": "P-013.I-01",
+  "useCase": "UC-079",
+  "model": "language_config",
+  "subject": "language_config",
+  "check": {
+    "kind": "clause",
+    "ensures": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "out.language"
+        },
+        {
+          "op": "ite",
+          "args": [
+            {
+              "op": "eq",
+              "args": [
+                {
+                  "var": "in.stored"
+                },
+                {
+                  "const": "none"
+                }
+              ]
+            },
+            {
+              "const": "en-US"
+            },
+            {
+              "op": "ite",
+              "args": [
+                {
+                  "op": "eq",
+                  "args": [
+                    {
+                      "var": "in.stored"
+                    },
+                    {
+                      "const": "es-ES"
+                    }
+                  ]
+                },
+                {
+                  "const": "es-ES"
+                },
+                {
+                  "op": "ite",
+                  "args": [
+                    {
+                      "op": "eq",
+                      "args": [
+                        {
+                          "var": "in.stored"
+                        },
+                        {
+                          "const": "en-US"
+                        }
+                      ]
+                    },
+                    {
+                      "const": "en-US"
+                    },
+                    {
+                      "const": "pt-BR"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "holds the project's language as a BCP 47 tag under `language`"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

@@ -1,0 +1,39 @@
+{
+  "id": "P-013.PF-13",
+  "slug": "warn-only-when-falling-back",
+  "name": "Warn only when falling back",
+  "description": "The fallback warning appears exactly when the project's language is not one Lastro ships.",
+  "intent": "P-013.I-07",
+  "useCase": "UC-079",
+  "model": "language_config",
+  "subject": "language_config",
+  "check": {
+    "kind": "clause",
+    "ensures": {
+      "op": "iff",
+      "args": [
+        {
+          "var": "out.warned"
+        },
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "in.stored"
+            },
+            {
+              "const": "es-ES"
+            }
+          ]
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "with a warning saying so"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

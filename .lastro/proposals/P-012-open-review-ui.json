@@ -4,7 +4,7 @@
   "slug": "open-review-ui",
   "name": "The plugin opens the proposal in the review UI every time intents are extracted",
   "description": "Ships the review app with the CLI as lastro ui, and has the plugin open it in the agent's built-in browser (or the system browser) whenever intents wait for review, instead of reviewing in the chat.",
-  "status": "open",
+  "status": "approved",
   "submittedBy": "Iury",
   "prose": "# The plugin opens the proposal in the review UI every time intents are extracted\n\nReviewing intents is the step that replaces code review, so it should happen in Lastro's own review UI, where the\nintents, their views and the before and after pictures render, and not as text in the agent's chat. The plugin makes\nthat automatic in every session of every user who installs it, in Claude Code and in Codex, with no setup per session.\n\n## `lastro ui` serves the review UI from the CLI\n\nThe review app ships with the `lastro` npm package as a built static site. `lastro ui [<P>]` serves it with the same\nreview API the app uses today, over the workspace in `.lastro/`, on `127.0.0.1` only, on the first free port from 5175,\nand prints the address of the proposal's page as JSON (`{ \"url\": ..., \"pid\": ... }`). Only one server runs per\nworkspace: a second `lastro ui` reuses the running one, found through `.lastro/plugin/ui.json`, and prints its address.\nThe server stops by itself after 30 minutes with no request. The Go and .NET CLIs start the same server through the TS\nCLI when Node is installed, and otherwise print how to start it.\n\n## The plugin opens it whenever intents wait for review\n\nWhenever a `lastro` command leaves a proposal with intents or decisions waiting for the reviewer (a new proposal, a\nre-extraction, or a derivation that sends intents back), the plugin's PostToolUse hook starts `lastro ui` for that\nproposal and tells the agent to open its address in the browser built into the agent's app when it has one (the\nClaude Desktop app's browser, for example) and to wait. When the agent has no browser of its own, the hook opens the\naddress in the system's default browser itself. It opens the page once per proposal and once more each time\nsomething new waits for review, never on every command.\n\nThe agent no longer asks each decision and intent in the chat: it says in one line that the review is open in the\nreview UI, with the address, and waits. The reviewer approves, amends, rejects and answers in the UI, which records\neach action through the SDK with the reviewer's name from `LASTRO_REVIEWER` or git, never an agent's. When the review\nis complete, the next `lastro status` the agent runs shows it, and the agent goes on to derivation and implementation.\nUntil then, the existing gate keeps refusing source edits.\n\nWhen the UI cannot start (no Node, or the port range is taken), the hook says so and the review falls back to the chat\nreview the plugin does today.\n\n## Tests\n\nThe plugin's tests check, through the real CLI, that a new proposal starts the server once and asks the agent to open\nthe page, that a second command on the same proposal does not open it again, that a re-extraction does, and that a\nfailed start falls back to the chat review. The review app's Playwright tests run against the server `lastro ui`\nstarts, not only against the Vite dev server.",
   "baseline": "sha256:e1df572be471d7f3a5c74a900afa64c438ffb7d13755a66229196de4ecbc7c07",
@@ -23,8 +23,10 @@
         "end": 558
       },
       "replaces": [],
-      "status": "proposed",
-      "approvals": []
+      "status": "approved",
+      "approvals": [
+        "Iury"
+      ]
     },
     {
       "id": "P-012.I-02",
@@ -40,8 +42,10 @@
         "end": 630
       },
       "replaces": [],
-      "status": "proposed",
-      "approvals": []
+      "status": "approved",
+      "approvals": [
+        "Iury"
+      ]
     },
     {
       "id": "P-012.I-03",
@@ -57,8 +61,10 @@
         "end": 841
       },
       "replaces": [],
-      "status": "proposed",
-      "approvals": []
+      "status": "approved",
+      "approvals": [
+        "Iury"
+      ]
     },
     {
       "id": "P-012.I-04",
@@ -74,8 +80,10 @@
         "end": 1012
       },
       "replaces": [],
-      "status": "proposed",
-      "approvals": []
+      "status": "approved",
+      "approvals": [
+        "Iury"
+      ]
     },
     {
       "id": "P-012.I-05",
@@ -91,8 +99,10 @@
         "end": 1097
       },
       "replaces": [],
-      "status": "proposed",
-      "approvals": []
+      "status": "approved",
+      "approvals": [
+        "Iury"
+      ]
     },
     {
       "id": "P-012.I-06",
@@ -108,8 +118,10 @@
         "end": 1515
       },
       "replaces": [],
-      "status": "proposed",
-      "approvals": []
+      "status": "approved",
+      "approvals": [
+        "Iury"
+      ]
     },
     {
       "id": "P-012.I-07",
@@ -125,8 +137,10 @@
         "end": 1701
       },
       "replaces": [],
-      "status": "proposed",
-      "approvals": []
+      "status": "approved",
+      "approvals": [
+        "Iury"
+      ]
     },
     {
       "id": "P-012.I-08",
@@ -142,8 +156,10 @@
         "end": 1817
       },
       "replaces": [],
-      "status": "proposed",
-      "approvals": []
+      "status": "approved",
+      "approvals": [
+        "Iury"
+      ]
     },
     {
       "id": "P-012.I-09",
@@ -159,8 +175,10 @@
         "end": 1880
       },
       "replaces": [],
-      "status": "proposed",
-      "approvals": []
+      "status": "approved",
+      "approvals": [
+        "Iury"
+      ]
     },
     {
       "id": "P-012.I-10",
@@ -176,8 +194,10 @@
         "end": 2149
       },
       "replaces": [],
-      "status": "proposed",
-      "approvals": []
+      "status": "approved",
+      "approvals": [
+        "Iury"
+      ]
     },
     {
       "id": "P-012.I-11",
@@ -193,8 +213,10 @@
         "end": 2228
       },
       "replaces": [],
-      "status": "proposed",
-      "approvals": []
+      "status": "approved",
+      "approvals": [
+        "Iury"
+      ]
     },
     {
       "id": "P-012.I-12",
@@ -210,8 +232,10 @@
         "end": 2471
       },
       "replaces": [],
-      "status": "proposed",
-      "approvals": []
+      "status": "approved",
+      "approvals": [
+        "Iury"
+      ]
     },
     {
       "id": "P-012.I-13",
@@ -227,8 +251,10 @@
         "end": 2596
       },
       "replaces": [],
-      "status": "proposed",
-      "approvals": []
+      "status": "approved",
+      "approvals": [
+        "Iury"
+      ]
     }
   ],
   "useCases": [
@@ -290,7 +316,9 @@
       "intents": [
         "P-012.I-06",
         "P-012.I-09"
-      ]
+      ],
+      "chosen": 0,
+      "answeredBy": "Iury"
     }
   ],
   "threads": [],
@@ -304,5 +332,6 @@
     "submitterCanApprove": true
   },
   "proofs": [],
-  "supersedes": []
+  "supersedes": [],
+  "hash": "sha256:0bdd740a0d91db6fb562b8b309b8607dbd5574ec05b8685daf96bf223d1a1ef8"
 }

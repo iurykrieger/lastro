@@ -1,0 +1,448 @@
+{
+  "lastro": "proposal/v1",
+  "id": "P-009",
+  "slug": "readable-proof-notation",
+  "name": "Show every proof as a readable rule next to the words it came from",
+  "description": "Renders every proof in a deterministic, readable text notation (keyword style inspired by Cedar and Dogwood), with each condition next to a quote from the intent or feature it checks, in the review app, receipts, the chat review, the Lastro pane and lastro show; LSL stays the only stored format.",
+  "status": "open",
+  "submittedBy": "claude",
+  "prose": "# Show every proof as a readable rule next to the words it came from\n\nA reviewer approves intents in prose, and Lastro then derives the proofs that will judge the code. Today the reviewer\nsees each proof only as its LSL JSON or as a one-line string of symbols (`(out.next > in.a) ∧ (out.next > in.b)`),\nwith no link back to the sentence it checks. The reviewer cannot tell, without reading JSON, whether the rule Lastro\nwill check is the rule they asked for. Lastro therefore shows every proof in a readable text notation, inspired by\nthe keyword style of policy languages such as Cedar and Dogwood, with each condition next to the words of the intent\nit comes from. LSL stays the only format the engines read, prove, hash and store: the notation is a view of it,\ngenerated deterministically, and it is never parsed back.\n\n## The notation\n\n`renderProof(proof, model)` renders one proof as text. A clause opens with `proof <id> on <model>`, then a `when` block\nwith its requires (omitted when there is none) and an `ensures` block. A scenario renders as `given` with the\ninput's fields one per line and `expect` with its expression. Every top-level `and` of a block is split into one\ncondition per line; nested expressions stay on their line, in parentheses only where precedence needs them.\nOperators are words or ASCII signs a reader knows: `and`, `or`, `not`, `if … then … else …`, `implies`,\n`exactly when` (for iff), `=`, `!=`, `<`, `<=`, `>`, `>=`, `+`, `-`, `*`, `is one of {…}` (for in), and a call of a\ndef prints as `name(args)`. Inputs print as `input.<name>` and outputs as `output.<name>`; when the model gives an\ninput or output a `label`, the label prints instead, as `input \"highest existing number\"`. Labels are optional and\ndisplay-only: they never change a domain, a verdict or a proof's hash, and models without labels render as before.\nThe same proof always renders to the same text, byte for byte, in the TypeScript, Go and .NET SDKs; their\ncross-check tests compare the notation for every proof in this repository.\n\n## Each condition next to its words\n\nWhen Lastro derives proofs, the derive step also writes, for each condition line of a clause (each top-level part of\nrequires and ensures) and for a scenario as a whole, `because`: a quote from the intent's text or, for proofs\nderived from established features, from the feature's description. Lastro checks that each quote occurs in that\ntext verbatim, as it checks the quotes of intents in the prose, and rejects the derivation when one does not, as it\nrejects any other invalid answer. The\nnotation prints each quote as a comment above its condition (`-- \"above every existing and reserved number\"`).\nProofs derived before this change have no quotes and render without comments.\n\n## Where the notation shows\n\n- The review app shows each proof in the notation, under the intent it checks; hovering or focusing a condition\n  highlights its quote in the intent's text, and a toggle shows the raw LSL JSON instead.\n- The receipt prints each proof's formal statement in the notation, in a code block, instead of the symbol line.\n- The plugin's review in the chat shows the notation for the proofs an intent replaces and for the proofs derived\n  after approval.\n- The Lastro pane in Claude Code shows the notation when the reviewer opens a proof, below its verdict and\n  counterexample; the board keeps one line per proof.\n- `lastro show <proof-id>` prints one proof's notation (from the open proposal or from .lastro/proof/), and\n  `--json` returns the text with the line-to-quote map.\n- The docs gain a page on reading the notation, with the operators table, and their examples run through the SDKs.\n\nThe prompts sent to the LLM keep the current symbol line, so this change does not alter extraction or derivation\nbeyond asking derive for the quotes.",
+  "baseline": "sha256:e1df572be471d7f3a5c74a900afa64c438ffb7d13755a66229196de4ecbc7c07",
+  "intents": [
+    {
+      "id": "P-009.I-01",
+      "slug": "render-clause-layout",
+      "name": "Clauses render as when and ensures blocks",
+      "description": "renderProof(proof, model) renders a clause as `proof <id> on <model>`, a `when` block with its requires (left out when there is none) and an `ensures` block, each top-level `and` split into one condition per line and nested expressions kept on their line, in parentheses only where precedence needs them.",
+      "change": "add",
+      "useCase": "UC-069",
+      "provability": "formal",
+      "source": {
+        "quote": "`renderProof(proof, model)` renders one proof as text. A clause opens with `proof <id> on <model>`, then a `when` block\nwith its requires (omitted when there is none) and an `ensures` block.",
+        "start": 840,
+        "end": 1030
+      },
+      "replaces": [],
+      "status": "proposed",
+      "approvals": []
+    },
+    {
+      "id": "P-009.I-02",
+      "slug": "render-scenario-layout",
+      "name": "Scenarios render as given and expect",
+      "description": "A scenario renders as `given` with each field of its input on its own line, then `expect` with its expression.",
+      "change": "add",
+      "useCase": "UC-069",
+      "provability": "formal",
+      "source": {
+        "quote": "A scenario renders as `given` with the\ninput's fields one per line and `expect` with its expression.",
+        "start": 1031,
+        "end": 1131
+      },
+      "replaces": [],
+      "status": "proposed",
+      "approvals": []
+    },
+    {
+      "id": "P-009.I-03",
+      "slug": "words-for-operators",
+      "name": "Operators print as words or plain ASCII signs",
+      "description": "Operators print as and, or, not, if … then … else …, implies, exactly when (iff), =, !=, <, <=, >, >=, +, -, *, is one of {…} (in), and a def call as name(args); inputs print as input.<name> and outputs as output.<name>.",
+      "change": "add",
+      "useCase": "UC-069",
+      "provability": "formal",
+      "source": {
+        "quote": "Operators are words or ASCII signs a reader knows",
+        "start": 1291,
+        "end": 1340
+      },
+      "replaces": [],
+      "status": "proposed",
+      "approvals": []
+    },
+    {
+      "id": "P-009.I-04",
+      "slug": "model-labels",
+      "name": "Inputs and outputs can carry a display label",
+      "description": "An input or output of a model may have an optional label; the notation prints the label (input \"highest existing number\") instead of the name. Labels never change a domain, a verdict or a proof's hash, and a model without labels renders as before.",
+      "change": "modify",
+      "useCase": "UC-011",
+      "provability": "formal",
+      "source": {
+        "quote": "Labels are optional and\ndisplay-only: they never change a domain, a verdict or a proof's hash, and models without labels render as before.",
+        "start": 1717,
+        "end": 1855
+      },
+      "replaces": [],
+      "status": "proposed",
+      "approvals": []
+    },
+    {
+      "id": "P-009.I-05",
+      "slug": "lsl-stays-canonical",
+      "name": "LSL stays the only format engines read",
+      "description": "LSL remains the only format the engines read, prove, hash and store; the readable notation is generated from it deterministically and is never parsed back into LSL. show keeps the one-line symbol notation used in LLM prompts.",
+      "change": "modify",
+      "useCase": "UC-012",
+      "provability": "empirical",
+      "source": {
+        "quote": "LSL stays the only format the engines read, prove, hash and store: the notation is a view of it,\ngenerated deterministically, and it is never parsed back.",
+        "start": 667,
+        "end": 821
+      },
+      "replaces": [],
+      "status": "proposed",
+      "approvals": []
+    },
+    {
+      "id": "P-009.I-06",
+      "slug": "same-text-in-every-sdk",
+      "name": "The same proof renders to the same text in every SDK",
+      "description": "The TypeScript, Go and .NET SDKs render the same proof to the same text byte for byte, and their cross-check tests compare the notation for every proof in this repository.",
+      "change": "modify",
+      "useCase": "UC-035",
+      "provability": "empirical",
+      "source": {
+        "quote": "The same proof always renders to the same text, byte for byte, in the TypeScript, Go and .NET SDKs",
+        "start": 1856,
+        "end": 1954
+      },
+      "replaces": [],
+      "status": "proposed",
+      "approvals": []
+    },
+    {
+      "id": "P-009.I-07",
+      "slug": "derive-writes-because",
+      "name": "Derive quotes the intent for each condition",
+      "description": "When deriving a proposal's proofs, the derive step writes `because` for each top-level condition of a clause's requires and ensures, and for a scenario as a whole: a quote from the intent's text. A quote that is not found verbatim in that text rejects the derivation like any other invalid answer.",
+      "change": "modify",
+      "useCase": "UC-013",
+      "provability": "formal",
+      "source": {
+        "quote": "the derive step also writes, for each condition line of a clause (each top-level part of\nrequires and ensures) and for a scenario as a whole, `because`: a quote from the intent's text",
+        "start": 2103,
+        "end": 2286
+      },
+      "replaces": [],
+      "status": "proposed",
+      "approvals": []
+    },
+    {
+      "id": "P-009.I-08",
+      "slug": "derive-usecases-because",
+      "name": "Proofs derived from features quote the feature",
+      "description": "lastro derive --usecases writes the same `because` quotes, taken from the feature's description, and rejects the answer when a quote is not found verbatim in it.",
+      "change": "modify",
+      "useCase": "UC-054",
+      "provability": "formal",
+      "source": {
+        "quote": "for proofs\nderived from established features, from the feature's description",
+        "start": 2291,
+        "end": 2367
+      },
+      "replaces": [],
+      "status": "proposed",
+      "approvals": []
+    },
+    {
+      "id": "P-009.I-09",
+      "slug": "quotes-as-comments",
+      "name": "Each condition shows its quote above it",
+      "description": "The notation prints each condition's quote as a comment line above it (-- \"...\"); proofs derived before this change, which have no quotes, render without comments.",
+      "change": "add",
+      "useCase": "UC-069",
+      "provability": "formal",
+      "source": {
+        "quote": "The\nnotation prints each quote as a comment above its condition",
+        "start": 2564,
+        "end": 2627
+      },
+      "replaces": [],
+      "status": "proposed",
+      "approvals": []
+    },
+    {
+      "id": "P-009.I-10",
+      "slug": "review-app-notation",
+      "name": "The review app shows proofs as rules next to the intent",
+      "description": "The review app shows each proof in the notation under the intent it checks; hovering or focusing a condition highlights its quote in the intent's text, and a toggle shows the raw LSL JSON instead.",
+      "change": "add",
+      "useCase": "UC-070",
+      "provability": "empirical",
+      "source": {
+        "quote": "The review app shows each proof in the notation, under the intent it checks; hovering or focusing a condition\n  highlights its quote in the intent's text, and a toggle shows the raw LSL JSON instead.",
+        "start": 2789,
+        "end": 2988
+      },
+      "replaces": [],
+      "status": "proposed",
+      "approvals": []
+    },
+    {
+      "id": "P-009.I-11",
+      "slug": "receipt-notation",
+      "name": "Receipts print the formal statement in the notation",
+      "description": "The receipt prints each proof's formal statement in the readable notation inside a code block, instead of the one-line symbol statement.",
+      "change": "modify",
+      "useCase": "UC-026",
+      "provability": "formal",
+      "source": {
+        "quote": "The receipt prints each proof's formal statement in the notation, in a code block, instead of the symbol line.",
+        "start": 2991,
+        "end": 3101
+      },
+      "replaces": [],
+      "status": "proposed",
+      "approvals": []
+    },
+    {
+      "id": "P-009.I-12",
+      "slug": "chat-review-notation",
+      "name": "The chat review shows proofs in the notation",
+      "description": "The plugin's review rendered in the chat shows the notation for the proofs an intent replaces and, after derivation, for the proofs derived from the approved intents.",
+      "change": "modify",
+      "useCase": "UC-040",
+      "provability": "empirical",
+      "source": {
+        "quote": "The plugin's review in the chat shows the notation for the proofs an intent replaces and for the proofs derived\n  after approval.",
+        "start": 3104,
+        "end": 3233
+      },
+      "replaces": [],
+      "status": "proposed",
+      "approvals": []
+    },
+    {
+      "id": "P-009.I-13",
+      "slug": "pane-notation",
+      "name": "The Lastro pane shows a proof's notation when opened",
+      "description": "In the Lastro pane in Claude Code, opening a proof shows its notation below its verdict and counterexample; the board keeps one line per proof.",
+      "change": "modify",
+      "useCase": "UC-045",
+      "provability": "empirical",
+      "source": {
+        "quote": "The Lastro pane in Claude Code shows the notation when the reviewer opens a proof, below its verdict and\n  counterexample; the board keeps one line per proof.",
+        "start": 3236,
+        "end": 3394
+      },
+      "replaces": [],
+      "status": "proposed",
+      "approvals": []
+    },
+    {
+      "id": "P-009.I-14",
+      "slug": "cli-show",
+      "name": "lastro show prints one proof",
+      "description": "lastro show <proof-id> prints one proof's notation, from the open proposal or from .lastro/proof/, and --json returns the text with the map from each line to its quote.",
+      "change": "modify",
+      "useCase": "UC-030",
+      "provability": "formal",
+      "source": {
+        "quote": "`lastro show <proof-id>` prints one proof's notation (from the open proposal or from .lastro/proof/), and\n  `--json` returns the text with the line-to-quote map.",
+        "start": 3397,
+        "end": 3558
+      },
+      "replaces": [],
+      "status": "proposed",
+      "approvals": []
+    },
+    {
+      "id": "P-009.I-15",
+      "slug": "docs-page",
+      "name": "The docs explain how to read the notation",
+      "description": "The docs gain a page on reading the notation, with the operators table, whose examples run through the SDKs.",
+      "change": "add",
+      "useCase": "UC-069",
+      "provability": "empirical",
+      "source": {
+        "quote": "The docs gain a page on reading the notation, with the operators table, and their examples run through the SDKs.",
+        "start": 3561,
+        "end": 3673
+      },
+      "replaces": [],
+      "status": "proposed",
+      "approvals": []
+    },
+    {
+      "id": "P-009.I-16",
+      "slug": "prompts-unchanged",
+      "name": "Prompts keep the symbol line",
+      "description": "The prompts sent to the LLM keep the one-line symbol notation; the only prompt change is derive asking for the quotes.",
+      "change": "modify",
+      "useCase": "UC-013",
+      "provability": "formal",
+      "source": {
+        "quote": "The prompts sent to the LLM keep the current symbol line",
+        "start": 3675,
+        "end": 3731
+      },
+      "replaces": [],
+      "status": "proposed",
+      "approvals": []
+    }
+  ],
+  "useCases": [
+    {
+      "useCase": "UC-069",
+      "slug": "read-proofs-as-rules",
+      "change": "add",
+      "name": "Read proofs as rules",
+      "after": "renderProof(proof, model) renders one proof as readable text, deterministically and identically in the TypeScript, Go and .NET SDKs. A clause opens with `proof <id> on <model>`, then a `when` block with its requires (left out when there is none) and an `ensures` block; a scenario renders as `given` with each field of its input on its own line and `expect` with its expression. Each top-level `and` of a block is split into one condition per line; nested expressions stay on their line, in parentheses only where precedence needs them. Operators print as and, or, not, if … then … else …, implies, exactly when (iff), =, !=, <, <=, >, >=, +, -, *, is one of {…} (in), and a def call as name(args). Inputs print as input.<name> and outputs as output.<name>, or as their model label when one is declared (input \"highest existing number\"). Each condition with a `because` quote gets a comment line above it (-- \"...\"); proofs with no quotes render without comments. The notation is a view of LSL and is never parsed back. The docs have a page on reading it, with the operators table, whose examples run through the SDKs.",
+      "intents": [
+        "P-009.I-01",
+        "P-009.I-02",
+        "P-009.I-03",
+        "P-009.I-09",
+        "P-009.I-15"
+      ]
+    },
+    {
+      "useCase": "UC-011",
+      "slug": "declare-proof-model",
+      "change": "modify",
+      "name": "Declare the proof vocabulary",
+      "before": "A model has a name, inputs and outputs, each a domain: bool, enum of strings or numbers, int with optional min and max, or string with optional examples; plus named defs (parameters and an LSL body). Bool, enum and bounded int domains are finite and enumerable in a fixed, sorted-key order; unbounded ints and strings are not. Facts supplied by trusted external pieces enter as inputs. A model with no outputs is rejected by plan validation.",
+      "after": "A model has a name, inputs and outputs, each a domain: bool, enum of strings or numbers, int with optional min and max, or string with optional examples; plus named defs (parameters and an LSL body). Bool, enum and bounded int domains are finite and enumerable in a fixed, sorted-key order; unbounded ints and strings are not. Facts supplied by trusted external pieces enter as inputs. A model with no outputs is rejected by plan validation. An input or output may carry an optional label, used only by the readable notation in place of its name; labels never change a domain, a verdict or a hash computed over proofs, and a model without labels renders as before.",
+      "intents": [
+        "P-009.I-04"
+      ]
+    },
+    {
+      "useCase": "UC-012",
+      "slug": "write-specs-in-lsl",
+      "change": "modify",
+      "name": "Write specs in LSL",
+      "before": "LSL expressions are JSON: const, var (in.<input> or out.<output>, or a def parameter), call of a def, or op with args among and, or, not, implies, iff, eq, neq, lt, le, gt, ge, add, sub, mul, ite and in, each with a fixed arity. They are interpreted, never eval'ed, with strict typing (a non-boolean where a boolean is expected, or a non-number in arithmetic, is an error), unbound variables rejected, and recursion capped at depth 64. validateExpr checks shape, arity and variables against the model; show prints readable notation; toSmtLib compiles requires => ensures to an SMT-LIB2 script that asserts its negation.",
+      "after": "LSL expressions are JSON: const, var (in.<input> or out.<output>, or a def parameter), call of a def, or op with args among and, or, not, implies, iff, eq, neq, lt, le, gt, ge, add, sub, mul, ite and in, each with a fixed arity. They are interpreted, never eval'ed, with strict typing (a non-boolean where a boolean is expected, or a non-number in arithmetic, is an error), unbound variables rejected, and recursion capped at depth 64. validateExpr checks shape, arity and variables against the model; show prints a one-line symbol notation, used in the prompts sent to the LLM; renderProof prints the readable multi-line notation for people; toSmtLib compiles requires => ensures to an SMT-LIB2 script that asserts its negation. LSL is the only format the engines read, prove, hash and store: the readable notation is generated from it and never parsed back.",
+      "intents": [
+        "P-009.I-05"
+      ]
+    },
+    {
+      "useCase": "UC-035",
+      "slug": "use-sdk-in-typescript-dotnet-go",
+      "change": "modify",
+      "name": "Use Lastro from TypeScript, .NET or Go",
+      "before": "Three SDKs expose the same pipeline (propose against the use cases, review with threads, pending, derive, returnDecisions, prove with the regression run, apply, gap review) with the same entities (use case, proposal, intent, proof), wire format, canonical hashes, seeded sampling, verdicts, receipts and prompts. Cross-check tests compare the .NET and Go reports and hashes with the TypeScript SDK, and all three with the Rust prover, on the reference login and its planted bugs.",
+      "after": "Three SDKs expose the same pipeline (propose against the use cases, review with threads, pending, derive, returnDecisions, prove with the regression run, apply, gap review) with the same entities (use case, proposal, intent, proof), wire format, canonical hashes, seeded sampling, verdicts, receipts and prompts. Cross-check tests compare the .NET and Go reports and hashes with the TypeScript SDK, and all three with the Rust prover, on the reference login and its planted bugs. The .NET and Go SDKs render every proof to the same readable notation as the TypeScript SDK, byte for byte, and their cross-check tests compare it for every proof in this repository.",
+      "intents": [
+        "P-009.I-06"
+      ]
+    },
+    {
+      "useCase": "UC-013",
+      "slug": "derive-proof-plan",
+      "change": "modify",
+      "name": "Derive the proof plan",
+      "before": "derive(proposal) requires an approved proposal and asks the LLM (step \"derive\") with the models declared in .lastro/config.json, each touched use case's before and after with its approved and amended intents, the existing proofs of those use cases, each decision's question and answer (the chosen or else the recommended option) and notPromised. It writes pending proofs into the proposal, numbered P-n.PF-nn: each has a slug, name and description, the intent and use case it checks, the model and subject it runs against, and a check that is either a clause (requires and ensures in LSL, assumptions used) or a scenario (concrete input and an LSL expect); plus assumptions and beyondProof items. Every remove intent gets a proof, written from the use case's before, that the old behavior no longer happens; when the model cannot express it, derivation returns a decision for the reviewer and the proposal cannot be applied while it is open. Derivation never retires a proof: the proposal's supersedes is the union of replaces over the approved and amended intents, each new proof that takes the place of one lists it, and an existing proof the approved behavior breaks that no approved intent replaces comes back as a decision that sends the intent back to review with the proof added to its replaces. Every expression is parsed and validated. The proposal moves to proving. Without an LLM transport or a custom deriver, derive() throws.",
+      "after": "derive(proposal) requires an approved proposal and asks the LLM (step \"derive\") with the models declared in .lastro/config.json, each touched use case's before and after with its approved and amended intents, the existing proofs of those use cases, each decision's question and answer (the chosen or else the recommended option) and notPromised. It writes pending proofs into the proposal, numbered P-n.PF-nn: each has a slug, name and description, the intent and use case it checks, the model and subject it runs against, and a check that is either a clause (requires and ensures in LSL, assumptions used) or a scenario (concrete input and an LSL expect); plus assumptions and beyondProof items. Each top-level condition of a clause's requires and ensures, and each scenario as a whole, carries `because`: a quote copied from the text of the intent it checks; a quote not found verbatim in that text rejects the answer like any other invalid derivation. The prompts keep the one-line symbol notation for existing proofs. Every remove intent gets a proof, written from the use case's before, that the old behavior no longer happens; when the model cannot express it, derivation returns a decision for the reviewer and the proposal cannot be applied while it is open. Derivation never retires a proof: the proposal's supersedes is the union of replaces over the approved and amended intents, each new proof that takes the place of one lists it, and an existing proof the approved behavior breaks that no approved intent replaces comes back as a decision that sends the intent back to review with the proof added to its replaces. Every expression is parsed and validated. The proposal moves to proving. Without an LLM transport or a custom deriver, derive() throws.",
+      "intents": [
+        "P-009.I-07",
+        "P-009.I-16"
+      ]
+    },
+    {
+      "useCase": "UC-054",
+      "slug": "derive-proofs-from-use-cases",
+      "change": "modify",
+      "name": "Derive proofs from the established use cases",
+      "before": "lastro derive --usecases derives proofs straight from the established use cases, with no proposal and no intents: by default for every use case that has no proofs, or for the ids it is given (--usecases UC-003,UC-016). The derive step reads each use case's description, the models and subjects declared in .lastro/config.json and the proofs other use cases already have, and writes pending proofs numbered inside their use case (UC-003.PF-01) to .lastro/proof/. A use case the models cannot express gets no proof and is listed as unprovable with the reason. A use case that already has proofs is refused: its proofs change only through a proposal. lastro prove --usecases runs the pending proofs of the use cases together with every passed proof. A pending proof that passes becomes passed and from then on runs as a regression test, in prove and in lastro regress. A pending proof that fails stays failed and is reported with the note that the code is the reference: either the description is wrong, and a proposal fixes it, or the code has a bug the user decides about; it never goes back to the code as feedback.",
+      "after": "lastro derive --usecases derives proofs straight from the established use cases, with no proposal and no intents: by default for every use case that has no proofs, or for the ids it is given (--usecases UC-003,UC-016). The derive step reads each use case's description, the models and subjects declared in .lastro/config.json and the proofs other use cases already have, and writes pending proofs numbered inside their use case (UC-003.PF-01) to .lastro/proof/, each top-level condition (and each scenario) with a `because` quote copied from the use case's description; a quote not found verbatim rejects the answer. A use case the models cannot express gets no proof and is listed as unprovable with the reason. A use case that already has proofs is refused: its proofs change only through a proposal. lastro prove --usecases runs the pending proofs of the use cases together with every passed proof. A pending proof that passes becomes passed and from then on runs as a regression test, in prove and in lastro regress. A pending proof that fails stays failed and is reported with the note that the code is the reference: either the description is wrong, and a proposal fixes it, or the code has a bug the user decides about; it never goes back to the code as feedback.",
+      "intents": [
+        "P-009.I-08"
+      ]
+    },
+    {
+      "useCase": "UC-070",
+      "slug": "see-proofs-next-to-their-words",
+      "change": "add",
+      "name": "See each proof next to the words it checks",
+      "after": "The review app shows each proof in the readable notation under the intent it checks. Hovering or focusing a condition highlights its `because` quote in the intent's text (or in the feature's description for a proof derived from a feature), and a toggle switches the proof between the notation and its raw LSL JSON.",
+      "intents": [
+        "P-009.I-10"
+      ]
+    },
+    {
+      "useCase": "UC-026",
+      "slug": "render-receipt",
+      "change": "modify",
+      "name": "Render a receipt",
+      "before": "The receipt is Markdown for a pull request, written next to the proposal: the overall result and counts per verdict; the proposal and plan hashes; the Rust check with coverage, table digest and whether verdicts agree; the use-case diff, with each use case added, modified (before and after) or removed with the intents behind it, each replaced proof next to the proofs that take its place, each superseded proof that still passes, each regression and, after apply, the new baseline hash; a table of intents with verdict, evidence, confidence and what backs each; notes; each proof with verdict, evidence, method (exhaustive, samples with failure bound, traces), mutants killed, formal statement, counterexample, violating trace and notes; trusted pieces; where proof stops; not promised; and pending contradictions.",
+      "after": "The receipt is Markdown for a pull request, written next to the proposal: the overall result and counts per verdict; the proposal and plan hashes; the Rust check with coverage, table digest and whether verdicts agree; the use-case diff, with each use case added, modified (before and after) or removed with the intents behind it, each replaced proof next to the proofs that take its place, each superseded proof that still passes, each regression and, after apply, the new baseline hash; a table of intents with verdict, evidence, confidence and what backs each; notes; each proof with verdict, evidence, method (exhaustive, samples with failure bound, traces), mutants killed, the formal statement in the readable notation inside a code block, counterexample, violating trace and notes; trusted pieces; where proof stops; not promised; and pending contradictions.",
+      "intents": [
+        "P-009.I-11"
+      ]
+    },
+    {
+      "useCase": "UC-040",
+      "slug": "review-intents-like-a-pull-request",
+      "change": "modify",
+      "name": "Review an agent's proposal like a pull request",
+      "before": "The plugin's propose skill has the agent write the change as prose in .lastro/proposals/<id>-<slug>.md, run lastro propose (answering handoffs itself), show the user the review the plugin renders as Markdown (the PostToolUse hook adds it to the agent's context after the first lastro command that shows a new or re-extracted proposal in a session, and a one-line summary after later ones; lastro-plugin.mjs review prints it), then ask the user every open decision and, per intent, shown with the existing proofs it replaces, approve, request changes (amend) or reject, recording only the user's answers with lastro review --as <user>, until lastro status is ready; then lastro derive writes the proposal's proofs. The PreToolUse hook makes every lastro review command that approves, answers, amends or rejects show a Claude Code permission prompt, and denies it in both harnesses when --as names an agent (claude, codex, agent, assistant, ai, bot). With a policy above one approval the board shows each intent's approvals out of the required number and the proposal waits for the other reviewers.",
+      "after": "The plugin's propose skill has the agent write the change as prose in .lastro/proposals/<id>-<slug>.md, run lastro propose (answering handoffs itself), show the user the review the plugin renders as Markdown (the PostToolUse hook adds it to the agent's context after the first lastro command that shows a new or re-extracted proposal in a session, and a one-line summary after later ones; lastro-plugin.mjs review prints it), then ask the user every open decision and, per intent, shown with the existing proofs it replaces, approve, request changes (amend) or reject, recording only the user's answers with lastro review --as <user>, until lastro status is ready; then lastro derive writes the proposal's proofs. The PreToolUse hook makes every lastro review command that approves, answers, amends or rejects show a Claude Code permission prompt, and denies it in both harnesses when --as names an agent (claude, codex, agent, assistant, ai, bot). With a policy above one approval the board shows each intent's approvals out of the required number and the proposal waits for the other reviewers. The rendered review shows each replaced proof, and after derivation each derived proof, in the readable notation with its quotes.",
+      "intents": [
+        "P-009.I-12"
+      ]
+    },
+    {
+      "useCase": "UC-045",
+      "slug": "show-live-board-in-claude-code",
+      "change": "modify",
+      "name": "Show approvals and proofs live beside the chat",
+      "before": "The lastro-board mod for Claude Code (plugins/lastro-board) reads .lastro/ once a second when the session starts in a repository with a Lastro workspace: config, the current proposal, the use cases and the plugin's progress.jsonl. It opens a pane with the review (each decision answered or not, each intent with its approvals out of the policy's count and the proofs it replaces) and the proofs (○ pending, … running, ✓ proved, ≈ evidenced, ✗ violated with its counterexample, ! weak or vacuous, and the beyond-proof intents), updating each proof as the run under way reports it. It shows a one-line summary above the prompt and in the status line, and a toast when every intent is approved and when a proof run ends. /lastro-board opens the pane. It decides nothing and works only in Claude Code.",
+      "after": "The lastro-board mod for Claude Code (plugins/lastro-board) reads .lastro/ once a second when the session starts in a repository with a Lastro workspace: config, the current proposal, the use cases and the plugin's progress.jsonl. It opens a pane with the review (each decision answered or not, each intent with its approvals out of the policy's count and the proofs it replaces) and the proofs (○ pending, … running, ✓ proved, ≈ evidenced, ✗ violated with its counterexample, ! weak or vacuous, and the beyond-proof intents), updating each proof as the run under way reports it. Opening a proof shows its readable notation below its verdict and counterexample, while the list keeps one line per proof. It shows a one-line summary above the prompt and in the status line, and a toast when every intent is approved and when a proof run ends. /lastro-board opens the pane. It decides nothing and works only in Claude Code.",
+      "intents": [
+        "P-009.I-13"
+      ]
+    },
+    {
+      "useCase": "UC-030",
+      "slug": "run-pipeline-from-cli",
+      "change": "modify",
+      "name": "Run the pipeline from a CLI",
+      "before": "The CLIs (lastro in TypeScript and .NET, lastro-go in Go) run init --model model.json [--approvals N], propose <prose-file> [--section <heading>] [--as <submitter>], status [<proposal>], review <proposal> --as <name> approve|approve-all|amend|reject|answer|comment|resolve, derive <proposal>, prove <proposal>, feedback <proposal>, apply <proposal> and regress. Each prints one JSON object and keeps state in a workspace directory (default .lastro, --dir to change): config.json (models, subjects and the review block), usecases/, proposals/ with each proposal's receipt, and llm/. init --approvals writes review.approvals. Exit codes: 0 ok, 1 not ok (review pending, contradictions, failing proofs or regressions, apply refused), 2 usage or error, 3 an LLM answer is needed. derive refuses while review is pending and, on contradictions, writes the returned decisions into the proposal.",
+      "after": "The CLIs (lastro in TypeScript and .NET, lastro-go in Go) run init --model model.json [--approvals N], propose <prose-file> [--section <heading>] [--as <submitter>], status [<proposal>], review <proposal> --as <name> approve|approve-all|amend|reject|answer|comment|resolve, derive <proposal>, prove <proposal>, feedback <proposal>, apply <proposal>, regress and show <proof-id> [--json], which prints one proof's readable notation from the open proposal or from .lastro/proof/ (with --json, the text and the map from each line to its quote). Each prints one JSON object and keeps state in a workspace directory (default .lastro, --dir to change): config.json (models, subjects and the review block), usecases/, proposals/ with each proposal's receipt, and llm/. init --approvals writes review.approvals. Exit codes: 0 ok, 1 not ok (review pending, contradictions, failing proofs or regressions, apply refused), 2 usage or error, 3 an LLM answer is needed. derive refuses while review is pending and, on contradictions, writes the returned decisions into the proposal.",
+      "intents": [
+        "P-009.I-14"
+      ]
+    }
+  ],
+  "decisions": [
+    {
+      "id": "D1",
+      "slug": "backfill-quotes",
+      "name": "Quotes for proofs that already exist",
+      "origin": "extraction",
+      "question": "Should the proofs already in .lastro/proof/ get their quotes now, or only proofs derived from now on?",
+      "options": [
+        {
+          "label": "Only new proofs",
+          "consequence": "Existing proofs render without comments until a proposal re-derives them; nothing in .lastro/proof/ changes."
+        },
+        {
+          "label": "Backfill once",
+          "consequence": "A one-time lastro derive --quotes asks the LLM for quotes of every existing proof and writes only the because fields; checks and hashes of the checks stay the same."
+        }
+      ],
+      "recommended": 1,
+      "intents": [
+        "P-009.I-09",
+        "P-009.I-08"
+      ]
+    }
+  ],
+  "threads": [],
+  "notPromised": [
+    "The Rust prover does not render the notation; it only reads LSL.",
+    "The notation cannot be edited or parsed back into a proof.",
+    "Labels and quotes do not make a proof stronger: the verdict still comes only from LSL.",
+    "No Dogwood or Cedar policies are produced or accepted."
+  ],
+  "policy": {
+    "approvals": 1,
+    "submitterCanApprove": true
+  },
+  "proofs": [],
+  "supersedes": []
+}

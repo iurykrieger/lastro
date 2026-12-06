@@ -4,9 +4,9 @@
  */
 import { Children, createContext, isValidElement, useContext, useEffect, useState, type ReactNode } from "react";
 import { AlertTriangle, Check, Copy, Info, Lightbulb } from "lucide-react";
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Alert, AlertDescription, AlertTitle } from "@lastro/ui/components/ui/alert";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@lastro/ui/components/ui/tabs";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@lastro/ui/components/ui/table";
 import { copyText, tokenize, type Lang } from "@/lib/highlight";
 import { cn } from "@/lib/utils";
 import { href } from "@/lib/router";

@@ -1,17 +1,17 @@
 import { useState } from "react";
 import { Check, CheckCheck, FileText, Loader2, Pencil, RotateCcw, Sparkles, Undo2, X } from "lucide-react";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { Textarea } from "@/components/ui/textarea";
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
-import { Label } from "@/components/ui/label";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@lastro/ui/components/ui/card";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@lastro/ui/components/ui/tabs";
+import { Badge } from "@lastro/ui/components/ui/badge";
+import { Button } from "@lastro/ui/components/ui/button";
+import { Textarea } from "@lastro/ui/components/ui/textarea";
+import { Alert, AlertDescription, AlertTitle } from "@lastro/ui/components/ui/alert";
+import { RadioGroup, RadioGroupItem } from "@lastro/ui/components/ui/radio-group";
+import { Label } from "@lastro/ui/components/ui/label";
 import { cn } from "@/lib/utils";
 import { extractLogin } from "@lastro/example-login";
 import { AI_I5, PROSE, REVIEWERS, type Lastro } from "@/state";
-import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
+import { ToggleGroup, ToggleGroupItem } from "@lastro/ui/components/ui/toggle-group";
 import { approvalCount, type DecisionCard } from "@lastro/sdk";
 import { PROVABILITY, REASON } from "./verdicts";
 

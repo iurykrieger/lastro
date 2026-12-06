@@ -2,9 +2,9 @@
 import { useState, type ReactNode } from "react";
 import { CheckCircle2, Cpu, FlaskConical, Loader2, XCircle } from "lucide-react";
 import { show, type Clause, type ClauseResult, type RustClauseProof } from "@lastro/sdk";
-import { Badge } from "@/components/ui/badge";
-import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
-import { Switch } from "@/components/ui/switch";
+import { Badge } from "@lastro/ui/components/ui/badge";
+import { ToggleGroup, ToggleGroupItem } from "@lastro/ui/components/ui/toggle-group";
+import { Switch } from "@lastro/ui/components/ui/switch";
 import { cn } from "@/lib/utils";
 import { ClauseVerdictBadge } from "./verdicts";
 import type { Run } from "./runtime";

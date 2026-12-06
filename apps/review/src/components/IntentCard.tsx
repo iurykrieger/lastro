@@ -1,9 +1,9 @@
 import { useState } from "react";
 import { Check, Pencil, Quote, ShieldAlert, X } from "lucide-react";
 import { countedApprovals, type ProofEntry, type Proposal, type ProposalIntent } from "@lastro/sdk";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { Textarea } from "@/components/ui/textarea";
+import { Badge } from "@lastro/ui/components/ui/badge";
+import { Button } from "@lastro/ui/components/ui/button";
+import { Textarea } from "@lastro/ui/components/ui/textarea";
 import { ChangeBadge, IntentStatusBadge, Person } from "@/components/bits";
 import { Threads } from "@/components/Threads";
 import { Evidence } from "@/components/Evidence";

@@ -1,5 +1,5 @@
 import { A, C, Callout, Code, CodeTabs, DataTable, H1, H2, H3, Lead, Ol, P, Ul } from "@/components/doc";
-import { Badge } from "@/components/ui/badge";
+import { Badge } from "@lastro/ui/components/ui/badge";
 import { Pipeline } from "@/components/Pipeline";
 import { OUT, PROOF, USECASE } from "@/content/outputs";
 import { ClauseAnatomy, SamplingPlayground } from "@/live/shipping";

@@ -27,6 +27,36 @@ public class InteropTests
     };
 
     [SkippableFact]
+    public void TypeScriptAndDotNetRenderTheSameNotation()
+    {
+        Require(TsBuilt, TsMissing);
+        var n = Ts.Value["notation"]!;
+        var labeled = LastroJson.FromNode<Model>(n["labeled"]);
+        var cfg = JsonNode.Parse(File.ReadAllText(Path.Combine(RepoRoot, ".lastro", "config.json")))!;
+        var proofs = n["proofs"]!.AsArray();
+        Assert.True(proofs.Count > 10);
+        var extra = new List<ProofEntry>();
+        foreach (var x in proofs)
+        {
+            var proof = LastroJson.FromNode<ProofEntry>(x!["proof"]);
+            var isLabeled = x["labeled"]?.GetValue<bool>() == true;
+            var model = isLabeled ? labeled : cfg["models"]?[proof.Model] is { } m ? LastroJson.FromNode<Model>(m) : null;
+            var r = Notation.Render(proof, model);
+            Assert.Equal(x["text"]!.GetValue<string>(), r.Text);
+            Assert.Equal(x["lines"]!.ToJsonString(), new JsonArray([.. r.Lines.Select(l => (JsonNode)new JsonObject { ["line"] = l.Line, ["quote"] = l.Quote })]).ToJsonString());
+            if (isLabeled) { proof.Because = null; extra.Add(proof); }
+        }
+        var uc = new UseCase { Id = "UC-1", Slug = "x", Name = "x", Description = "Gold members never pay.", Proofs = extra };
+        Assert.Equal(n["quotes"]!.GetValue<string>(), Proposals.QuoteProofsUserPrompt(Proposals.QuoteTargets([uc], []), new Dictionary<string, Model> { ["shipping"] = labeled }));
+        // Labels are display-only: the plan hash ignores them, and they survive a round trip.
+        var plan = new ProofPlan { Model = labeled };
+        var plain = LastroJson.FromNode<Model>(n["labeled"]);
+        foreach (var d in plain.Inputs.Values.Concat(plain.Outputs.Values)) d.Label = null;
+        Assert.Equal(Canonical.HashOf(new ProofPlan { Model = plain }), Canonical.HashOf(Notation.WithoutLabels(plan)));
+        Assert.Equal("order \"subtotal\"", LastroJson.FromNode<Model>(LastroJson.ToNode(labeled)).Inputs["subtotal"].Label);
+    }
+
+    [SkippableFact]
     public async Task TypeScriptAndDotNetAgreeOnHashesVerdictsAndReceipts()
     {
         Require(TsBuilt, TsMissing);

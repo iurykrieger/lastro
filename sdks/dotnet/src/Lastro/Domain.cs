@@ -13,6 +13,8 @@ public sealed class Domain
     public double? Min { get; set; }
     public double? Max { get; set; }
     public List<string>? Examples { get; set; }
+    /// <summary>Display-only name for the readable notation; never part of a domain, a verdict or a hash.</summary>
+    public string? Label { get; set; }
 }
 
 /// <summary>Domain builders, as in the TypeScript SDK (<c>D.bool()</c>, <c>D.enum(...)</c>...).</summary>

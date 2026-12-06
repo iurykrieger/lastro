@@ -38,6 +38,10 @@ public static class Cli
           prove --usecases [<assembly.dll> --export <Namespace.Type.Method>]
                                                         run the use cases' pending proofs with every passed one; a pending
                                                         proof that passes becomes a regression test
+          derive --quotes                               link every established proof with no quotes to the words it checks
+                                                        (only the quotes change; checks and verdicts stay)
+          show <proof-id> [--json]                      print one proof in the readable notation (from a proposal or
+                                                        from .lastro/proof/); --json adds each line's quote
           feedback <P>                                  the last run's failures, as a brief for whoever writes the code
           apply <P>                                     write the proofs to .lastro/proof/ and sync .lastro/usecases/
           regress [<assembly.dll> --export <Namespace.Type.Method>]
@@ -55,7 +59,7 @@ public static class Cli
     }
 
     /// <summary>Flags that never take a value.</summary>
-    private static readonly HashSet<string> BooleanFlags = new(StringComparer.Ordinal) { "stream", "submitter-cannot-approve" };
+    private static readonly HashSet<string> BooleanFlags = new(StringComparer.Ordinal) { "stream", "submitter-cannot-approve", "quotes", "json" };
 
     /// <summary>One <c>prove --stream</c> progress event every this many runs of the code, as in the TS CLI.</summary>
     public const int StreamProgressEvery = 100;
@@ -372,7 +376,9 @@ public static class Cli
     private static string WriteReceipt(Workspace ws, Proposal p, IReadOnlyList<UseCase> useCases)
     {
         var path = ws.ProposalPath(p, ".receipt.md");
-        File.WriteAllText(path, Proposals.RenderReceipt(p, useCases) + "\n");
+        IReadOnlyDictionary<string, Model>? models = null;
+        try { models = ws.Config().Models; } catch (ExitException) { }
+        File.WriteAllText(path, Proposals.RenderReceipt(p, useCases, models) + "\n");
         return path;
     }
 
@@ -551,6 +557,29 @@ public static class Cli
                     ws.WriteProposal(p);
                     return (0, With(Obj(("status", "reviewed"), ("reviewer", who)), Summary(p, useCases)));
                 }
+                case "derive" when args.Flags.ContainsKey("quotes"):
+                {
+                    var cfg = ws.Config();
+                    var d = await Proposals.QuoteProofsAsync(PickAsk(args, ws.Dir), ws.UseCases(), ws.All(), cfg.Models).ConfigureAwait(false);
+                    foreach (var u in d.UseCases) ws.WriteUseCase(u);
+                    if (d.Quoted.Count == 0) return (0, Obj(("status", "nothing-to-quote"), ("note", "every established proof has its quotes")));
+                    return (0, Obj(("status", "quoted"), ("proofs", Strings(d.Quoted))));
+                }
+                case "show":
+                {
+                    var id = Arg(rest, 0);
+                    if (string.IsNullOrEmpty(id)) throw new ExitException(2, Obj(("error", "usage: lastro show <proof-id> [--json]")));
+                    IReadOnlyDictionary<string, Model> models = new Dictionary<string, Model>(StringComparer.Ordinal);
+                    try { models = ws.Config().Models; } catch (ExitException) { }
+                    ProofEntry? found = null;
+                    foreach (var p in ws.All()) found = p.Proofs.FirstOrDefault(x => x.Id == id) ?? found;
+                    found = ws.UseCases().SelectMany(u => u.Proofs).FirstOrDefault(x => x.Id == id) ?? found;
+                    if (found is null) throw new ExitException(1, Obj(("status", "not-found"), ("error", $"no proof {id} in .lastro/proposals or .lastro/proof")));
+                    var r = Notation.Render(found, models.TryGetValue(found.Model, out var m) ? m : null);
+                    var body = Obj(("status", "show"), ("proof", id), ("text", r.Text));
+                    if (args.Flags.ContainsKey("json")) body["lines"] = new JsonArray([.. r.Lines.Select(l => (JsonNode)Obj(("line", l.Line), ("quote", l.Quote)))]);
+                    return (0, body);
+                }
                 case "derive" when args.Flags.TryGetValue("usecases", out var ucFlag):
                 {
                     var cfg = ws.Config();
@@ -720,6 +749,7 @@ public static class Program
             foreach (var (k, v) in body) result[k] = v?.DeepClone();
             Console.Out.Write(JsJson.Stringify(result) + "\n");
         }
+        else if (body["status"]?.ToString() == "show" && !argv.Contains("--json")) Console.Out.Write(body["text"]?.ToString() + "\n");
         else Console.Out.Write(JsJson.Stringify(body, indent: 2) + "\n");
         return code;
     }

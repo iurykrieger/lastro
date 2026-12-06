@@ -46,6 +46,11 @@ public sealed class ProofEntry
     public string Model { get; set; } = "";
     public string Subject { get; set; } = "";
     public ProofCheck Check { get; set; } = new();
+    /// <summary>
+    /// The words each condition comes from: one quote per condition line of the readable notation
+    /// (requires, then ensures; one for a scenario). Display-only: never part of a check or a verdict.
+    /// </summary>
+    public List<string>? Because { get; set; }
     /// <summary>The superseded proofs this one takes the place of.</summary>
     public List<string>? Replaces { get; set; }
     /// <summary><c>pending</c>, <c>passed</c> or <c>failed</c>.</summary>

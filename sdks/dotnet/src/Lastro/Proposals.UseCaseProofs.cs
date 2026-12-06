@@ -110,7 +110,7 @@ public static partial class Proposals
             if (!setup.Subjects.Contains(subject)) problems.Add($"{pid}: unknown subject \"{subject}\" (declared: {Declared(setup.Subjects)})");
             if (!hasModel) continue;
             if (CheckFromAnswer(pid, d, model!, problems) is { } check)
-                derived.Add(new ProofEntry { Id = pid, Slug = slug, Name = S(d?["name"]), Description = S(d?["description"]), UseCase = u.Id, Model = modelName, Subject = subject, Check = check, Status = "pending" });
+                derived.Add(new ProofEntry { Id = pid, Slug = slug, Name = S(d?["name"]), Description = S(d?["description"]), UseCase = u.Id, Model = modelName, Subject = subject, Check = check, Because = BecauseFromAnswer(pid, A(d?["because"]).Select(S).ToList(), check, u.Description, problems), Status = "pending" });
         }
         var unprovable = new List<Unprovable>();
         foreach (var x in A(answer?["unprovable"]))

@@ -198,7 +198,7 @@ public static class Engine
         return new VerificationReport
         {
             ArtifactHash = artifact.Hash!,
-            PlanHash = Canonical.HashOf(plan),
+            PlanHash = Canonical.HashOf(Notation.WithoutLabels(plan)),
             Model = model.Name,
             Clauses = clauses,
             Scenarios = scenarios,

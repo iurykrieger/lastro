@@ -1330,7 +1330,7 @@ func BecauseFromAnswer(pid string, because []string, check ProofCheck, text stri
 	for i, q := range because {
 		found := Anchor(text, q)
 		if found == nil || strings.TrimSpace(q) == "" {
-			*problems = append(*problems, fmt.Sprintf("%s.because[%d]: %q is not in the text it should quote", pid, i, q))
+			*problems = append(*problems, fmt.Sprintf("%s.because[%d]: \"%s\" is not in the text it should quote", pid, i, q))
 			continue
 		}
 		out = append(out, found.Quote)

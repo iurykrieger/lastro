@@ -58,5 +58,10 @@
   },
   "status": "passed",
   "verdict": "proved",
-  "evidence": "formal"
+  "evidence": "formal",
+  "because": [
+    "the index of the recommended option",
+    "the index of the recommended option",
+    "one question, two to four options each with a consequence"
+  ]
 }

@@ -15,5 +15,8 @@
   },
   "status": "passed",
   "verdict": "proved",
-  "evidence": "formal"
+  "evidence": "formal",
+  "because": [
+    "the receipt lists them under Not promised"
+  ]
 }

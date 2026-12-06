@@ -134,5 +134,11 @@
   },
   "status": "passed",
   "verdict": "proved",
-  "evidence": "formal"
+  "evidence": "formal",
+  "because": [
+    "2 usage or error",
+    "3 an LLM answer is needed",
+    "1 not ok (review pending, contradictions, failing proofs or regressions, apply refused)",
+    "0 ok"
+  ]
 }

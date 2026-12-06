@@ -53,5 +53,8 @@
   },
   "status": "passed",
   "verdict": "proved",
-  "evidence": "formal"
+  "evidence": "formal",
+  "because": [
+    "reviewers can append more"
+  ]
 }

@@ -26,5 +26,9 @@
   },
   "status": "passed",
   "verdict": "proved",
-  "evidence": "formal"
+  "evidence": "formal",
+  "because": [
+    "recursion capped at depth 64",
+    "recursion capped at depth 64"
+  ]
 }

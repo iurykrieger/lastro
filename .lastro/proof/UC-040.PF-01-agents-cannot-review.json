@@ -50,5 +50,10 @@
   },
   "status": "passed",
   "verdict": "proved",
-  "evidence": "formal"
+  "evidence": "formal",
+  "because": [
+    "every lastro review command that approves, answers, amends or rejects",
+    "when --as names an agent (claude, codex, agent, assistant, ai, bot)",
+    "denies it in both harnesses"
+  ]
 }

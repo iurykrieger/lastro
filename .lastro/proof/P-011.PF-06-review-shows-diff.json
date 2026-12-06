@@ -19,5 +19,9 @@
   },
   "status": "passed",
   "verdict": "proved",
-  "evidence": "formal"
+  "evidence": "formal",
+  "because": [
+    "say the intent came back because its text changed",
+    "show the previous wording next to the new one with added and removed words marked"
+  ]
 }

@@ -29,5 +29,9 @@
   },
   "status": "passed",
   "verdict": "proved",
-  "evidence": "formal"
+  "evidence": "formal",
+  "because": [
+    "Outputs outside their domain and inputs where the code throws",
+    "noted on every clause"
+  ]
 }

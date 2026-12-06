@@ -28,5 +28,8 @@
   },
   "status": "passed",
   "verdict": "proved",
-  "evidence": "formal"
+  "evidence": "formal",
+  "because": [
+    "A model with no outputs is rejected by plan validation"
+  ]
 }

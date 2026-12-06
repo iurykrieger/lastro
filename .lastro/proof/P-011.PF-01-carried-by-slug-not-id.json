@@ -35,5 +35,8 @@
   },
   "status": "passed",
   "verdict": "proved",
-  "evidence": "formal"
+  "evidence": "formal",
+  "because": [
+    "an intent keeps its status, approvals and review note when its change, the slug of its use case and its description (ignoring case and whitespace) match a reviewed intent"
+  ]
 }

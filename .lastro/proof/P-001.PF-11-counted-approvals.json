@@ -73,5 +73,8 @@
   },
   "status": "passed",
   "verdict": "proved",
-  "evidence": "formal"
+  "evidence": "formal",
+  "because": [
+    "the submitter is a reviewer whose approvals count unless submitterCanApprove is false"
+  ]
 }

@@ -48,5 +48,10 @@
   },
   "status": "passed",
   "verdict": "proved",
-  "evidence": "formal"
+  "evidence": "formal",
+  "because": [
+    "any clause that demands another output for some input",
+    "conflicts with any clause",
+    "find the same contradiction"
+  ]
 }

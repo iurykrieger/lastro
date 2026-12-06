@@ -62,5 +62,9 @@
   },
   "status": "passed",
   "verdict": "proved",
-  "evidence": "formal"
+  "evidence": "formal",
+  "because": [
+    "if the use cases changed since extraction, the approval is stale",
+    "The approval hash binds the baseline"
+  ]
 }

@@ -26,5 +26,9 @@
   },
   "status": "passed",
   "verdict": "proved",
-  "evidence": "formal"
+  "evidence": "formal",
+  "because": [
+    "Reviewers can also append notPromised items",
+    "Reviewers can also append notPromised items"
+  ]
 }

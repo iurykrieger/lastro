@@ -56,5 +56,9 @@
   },
   "status": "passed",
   "verdict": "proved",
-  "evidence": "formal"
+  "evidence": "formal",
+  "because": [
+    "derive --usecases refuses a use case that already has proofs",
+    "those change only through a proposal"
+  ]
 }

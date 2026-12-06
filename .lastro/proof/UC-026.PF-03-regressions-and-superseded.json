@@ -39,5 +39,9 @@
   },
   "status": "passed",
   "verdict": "proved",
-  "evidence": "formal"
+  "evidence": "formal",
+  "because": [
+    "each regression",
+    "each superseded proof that still passes"
+  ]
 }

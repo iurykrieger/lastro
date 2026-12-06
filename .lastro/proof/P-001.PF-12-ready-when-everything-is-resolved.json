@@ -83,5 +83,8 @@
   },
   "status": "passed",
   "verdict": "proved",
-  "evidence": "formal"
+  "evidence": "formal",
+  "because": [
+    "A proposal is approved when every intent is approved, amended or rejected and every decision and thread is resolved"
+  ]
 }

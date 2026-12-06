@@ -43,5 +43,11 @@
   },
   "status": "passed",
   "verdict": "proved",
-  "evidence": "formal"
+  "evidence": "formal",
+  "because": [
+    "For a remove",
+    "every proof of the use case",
+    "the SDK fills replaces",
+    "the SDK fills replaces with every proof of the use case without asking the LLM"
+  ]
 }

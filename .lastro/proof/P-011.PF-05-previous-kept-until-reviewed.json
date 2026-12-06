@@ -70,5 +70,9 @@
   },
   "status": "passed",
   "verdict": "proved",
-  "evidence": "formal"
+  "evidence": "formal",
+  "because": [
+    "the proposal keeps the wording the reviewer approved on the intent as previous",
+    "until the intent is reviewed again"
+  ]
 }

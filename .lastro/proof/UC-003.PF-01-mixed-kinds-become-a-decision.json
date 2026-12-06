@@ -66,5 +66,12 @@
   },
   "status": "passed",
   "verdict": "proved",
-  "evidence": "formal"
+  "evidence": "formal",
+  "because": [
+    "two intents that contradict each other on one use case",
+    "Intents on one use case whose change kinds do not fit together",
+    "return a decision instead",
+    "not to guess when the prose is ambiguous",
+    "also come back as decisions"
+  ]
 }

@@ -66,5 +66,12 @@
   },
   "status": "passed",
   "verdict": "proved",
-  "evidence": "formal"
+  "evidence": "formal",
+  "because": [
+    "gap if nothing covers it",
+    "gap if nothing covers it",
+    "gap if nothing covers it",
+    "gap if nothing covers it",
+    "gap if nothing covers it"
+  ]
 }

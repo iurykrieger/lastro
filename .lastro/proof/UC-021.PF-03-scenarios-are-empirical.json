@@ -26,5 +26,9 @@
   },
   "status": "passed",
   "verdict": "proved",
-  "evidence": "formal"
+  "evidence": "formal",
+  "because": [
+    "Each scenario runs the code on its concrete input",
+    "Scenarios are empirical evidence"
+  ]
 }

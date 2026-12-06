@@ -31,5 +31,8 @@
   },
   "status": "passed",
   "verdict": "proved",
-  "evidence": "formal"
+  "evidence": "formal",
+  "because": [
+    "Nothing the LLM returns is trusted: quotes are anchored"
+  ]
 }

@@ -31,5 +31,8 @@
   },
   "status": "passed",
   "verdict": "proved",
-  "evidence": "formal"
+  "evidence": "formal",
+  "because": [
+    "they are part of the approval hash"
+  ]
 }

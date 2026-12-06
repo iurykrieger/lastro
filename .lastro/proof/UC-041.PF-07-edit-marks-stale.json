@@ -31,5 +31,8 @@
   },
   "status": "passed",
   "verdict": "proved",
-  "evidence": "formal"
+  "evidence": "formal",
+  "because": [
+    "A code edit after a proof marks it stale in .lastro/plugin/state.json"
+  ]
 }

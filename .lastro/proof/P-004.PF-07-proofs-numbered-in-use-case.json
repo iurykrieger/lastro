@@ -43,5 +43,8 @@
   },
   "status": "passed",
   "verdict": "proved",
-  "evidence": "formal"
+  "evidence": "formal",
+  "because": [
+    "Proofs derived from a use case are pending and numbered inside it, UC-003.PF-01"
+  ]
 }

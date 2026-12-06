@@ -84,5 +84,12 @@
   },
   "status": "passed",
   "verdict": "proved",
-  "evidence": "formal"
+  "evidence": "formal",
+  "because": [
+    "With a derived proposal",
+    "A code edit after a proof marks it stale",
+    "Failing proofs or regressions in other use cases (or a failed build",
+    "after that the stop goes through",
+    "the stop goes through and the user takes over"
+  ]
 }

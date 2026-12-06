@@ -98,5 +98,12 @@
   },
   "status": "passed",
   "verdict": "proved",
-  "evidence": "formal"
+  "evidence": "formal",
+  "because": [
+    "if it rejects none",
+    "A clause that held",
+    "it is weak",
+    "keeps the formal or empirical evidence label on a weak clause",
+    "keeps the formal or empirical evidence label on a weak clause"
+  ]
 }

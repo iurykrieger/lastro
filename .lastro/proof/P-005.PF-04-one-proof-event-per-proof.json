@@ -43,5 +43,9 @@
   ],
   "status": "passed",
   "verdict": "proved",
-  "evidence": "formal"
+  "evidence": "formal",
+  "because": [
+    "one proof event per proof",
+    "instead of clause and scenario events"
+  ]
 }

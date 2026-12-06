@@ -74,5 +74,12 @@
   },
   "status": "passed",
   "verdict": "proved",
-  "evidence": "formal"
+  "evidence": "formal",
+  "because": [
+    "For a decision raised later (a contradiction)",
+    "the answer also creates, or rewrites, an intent",
+    "an intent linked to the decision",
+    "that intent starts proposed",
+    "with no approvals"
+  ]
 }

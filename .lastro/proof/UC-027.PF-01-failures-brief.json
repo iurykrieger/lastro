@@ -50,5 +50,11 @@
   },
   "status": "passed",
   "verdict": "proved",
-  "evidence": "formal"
+  "evidence": "formal",
+  "because": [
+    "each violated clause or failed scenario",
+    "prove() returns failures",
+    "agentFeedback() renders the failures as a brief telling the implementer to make each obligation hold for every input without breaking the others",
+    "counterexample input and output"
+  ]
 }

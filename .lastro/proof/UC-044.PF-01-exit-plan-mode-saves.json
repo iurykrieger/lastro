@@ -53,5 +53,11 @@
   },
   "status": "passed",
   "verdict": "proved",
-  "evidence": "formal"
+  "evidence": "formal",
+  "because": [
+    "When Claude Code leaves plan mode (ExitPlanMode)",
+    "the plugin's PostToolUse hook saves the approved plan as the prose of a new proposal",
+    "with the next proposal id",
+    "tells the agent to rewrite it as behavior"
+  ]
 }

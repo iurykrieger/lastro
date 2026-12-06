@@ -114,5 +114,9 @@
   },
   "status": "passed",
   "verdict": "proved",
-  "evidence": "formal"
+  "evidence": "formal",
+  "because": [
+    "approvals default 1",
+    "submitterCanApprove default true"
+  ]
 }

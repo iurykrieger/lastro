@@ -50,5 +50,10 @@
   },
   "status": "passed",
   "verdict": "proved",
-  "evidence": "formal"
+  "evidence": "formal",
+  "because": [
+    "appends an intent with the next id",
+    "status approved",
+    "a note saying it was added by a reviewer"
+  ]
 }

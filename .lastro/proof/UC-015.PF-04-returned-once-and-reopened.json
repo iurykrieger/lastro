@@ -47,5 +47,9 @@
   },
   "status": "passed",
   "verdict": "proved",
-  "evidence": "formal"
+  "evidence": "formal",
+  "because": [
+    "returnDecisions(spec) reopens the artifact and appends these cards",
+    "returnDecisions(spec) reopens the artifact"
+  ]
 }

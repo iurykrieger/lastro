@@ -18,5 +18,9 @@
   },
   "status": "passed",
   "verdict": "proved",
-  "evidence": "formal"
+  "evidence": "formal",
+  "because": [
+    "It says proved only with complete coverage",
+    "It says proved only with complete coverage"
+  ]
 }

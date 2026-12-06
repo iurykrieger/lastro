@@ -144,5 +144,8 @@
   },
   "status": "passed",
   "verdict": "proved",
-  "evidence": "formal"
+  "evidence": "formal",
+  "because": [
+    "validateExpr checks shape, arity and variables against the model"
+  ]
 }

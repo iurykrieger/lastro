@@ -45,5 +45,10 @@
   },
   "status": "passed",
   "verdict": "proved",
-  "evidence": "formal"
+  "evidence": "formal",
+  "because": [
+    "The TypeScript CLI imports a JavaScript module export (default or --export name)",
+    "The code under proof is a subject",
+    "The code under proof is a subject: a function from inputs to outputs"
+  ]
 }

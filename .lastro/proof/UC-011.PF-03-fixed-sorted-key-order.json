@@ -18,5 +18,9 @@
   },
   "status": "passed",
   "verdict": "proved",
-  "evidence": "formal"
+  "evidence": "formal",
+  "because": [
+    "Bool, enum and bounded int domains are finite",
+    "enumerable in a fixed, sorted-key order"
+  ]
 }

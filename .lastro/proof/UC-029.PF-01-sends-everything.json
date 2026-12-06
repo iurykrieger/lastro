@@ -35,5 +35,13 @@
   },
   "status": "passed",
   "verdict": "proved",
-  "evidence": "formal"
+  "evidence": "formal",
+  "because": [
+    "step \"gap-review\"",
+    "the approved intents",
+    "the clauses in readable notation",
+    "the trusted pieces",
+    "the beyond-proof items",
+    "the source code"
+  ]
 }

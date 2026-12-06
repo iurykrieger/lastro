@@ -45,5 +45,12 @@
   },
   "status": "passed",
   "verdict": "proved",
-  "evidence": "formal"
+  "evidence": "formal",
+  "because": [
+    "otherwise the CLI writes llm/<id>.request.json",
+    "exits 3",
+    "the CLI writes llm/<id>.request.json",
+    "(instructions, system prompt, user data, JSON Schema)",
+    "naming the answer path"
+  ]
 }

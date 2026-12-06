@@ -24,5 +24,9 @@
   },
   "status": "passed",
   "verdict": "proved",
-  "evidence": "formal"
+  "evidence": "formal",
+  "because": [
+    "prove --stream starts with a start event",
+    "a start event naming the proposal and the ids of the proofs it runs"
+  ]
 }

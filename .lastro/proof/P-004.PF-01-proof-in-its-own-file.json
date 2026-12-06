@@ -51,5 +51,11 @@
   },
   "status": "passed",
   "verdict": "proved",
-  "evidence": "formal"
+  "evidence": "formal",
+  "because": [
+    "Every proof of a use case is stored in its own file",
+    "in its own file, .lastro/proof/<proof-id>-<slug>.json",
+    "with its id, slug, name, description, use case, model, subject, check, status, verdict",
+    "Every proof of a use case is stored in its own file"
+  ]
 }

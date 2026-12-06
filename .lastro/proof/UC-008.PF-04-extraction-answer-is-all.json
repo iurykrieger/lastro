@@ -34,5 +34,9 @@
   },
   "status": "passed",
   "verdict": "proved",
-  "evidence": "formal"
+  "evidence": "formal",
+  "because": [
+    "For an extraction decision",
+    "For an extraction decision that is all"
+  ]
 }

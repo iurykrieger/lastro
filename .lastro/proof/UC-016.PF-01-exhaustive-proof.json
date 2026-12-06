@@ -88,5 +88,14 @@
   },
   "status": "passed",
   "verdict": "proved",
-  "evidence": "formal"
+  "evidence": "formal",
+  "because": [
+    "when the input space has at most 100,000 points",
+    "runs the code on every input of the model",
+    "A clause whose if-part applies to at least one run",
+    "is proved",
+    "with formal evidence",
+    "runs the code on every input of the model",
+    "the number of inputs checked"
+  ]
 }

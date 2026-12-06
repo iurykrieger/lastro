@@ -71,5 +71,9 @@
   },
   "status": "passed",
   "verdict": "proved",
-  "evidence": "formal"
+  "evidence": "formal",
+  "because": [
+    "an empty list is valid",
+    "It returns gaps tied to intents"
+  ]
 }

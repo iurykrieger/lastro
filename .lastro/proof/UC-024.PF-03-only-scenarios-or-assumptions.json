@@ -93,5 +93,13 @@
   },
   "status": "passed",
   "verdict": "proved",
-  "evidence": "formal"
+  "evidence": "formal",
+  "because": [
+    "evidenced with confidence 0 if it has only scenarios or only assumptions",
+    "evidenced with confidence 0 if it has only scenarios or only assumptions",
+    "evidenced with confidence 0 if it has only scenarios or only assumptions",
+    "only scenarios or only assumptions",
+    "evidenced with confidence 0",
+    "evidenced with confidence 0"
+  ]
 }

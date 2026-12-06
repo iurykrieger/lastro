@@ -76,5 +76,11 @@
   },
   "status": "passed",
   "verdict": "proved",
-  "evidence": "formal"
+  "evidence": "formal",
+  "because": [
+    "Intents on one use case",
+    "return a decision instead",
+    "not to guess when the prose is ambiguous",
+    "change kinds do not fit together"
+  ]
 }

@@ -26,5 +26,9 @@
   },
   "status": "passed",
   "verdict": "proved",
-  "evidence": "formal"
+  "evidence": "formal",
+  "because": [
+    "If the answer file llm/<id>.answer.json exists it is used",
+    "If the answer file llm/<id>.answer.json exists it is used"
+  ]
 }

@@ -42,5 +42,10 @@
   },
   "status": "passed",
   "verdict": "proved",
-  "evidence": "formal"
+  "evidence": "formal",
+  "because": [
+    "a clause with no if-part applies to every input",
+    "looks for inputs where no output satisfies all applicable clauses",
+    "spec.ok is false when any exist"
+  ]
 }

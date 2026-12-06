@@ -4,7 +4,7 @@
  */
 import type { IntentVerdict, ProofPlan, VerificationReport } from "./types.js";
 import type { RustProofReport } from "./rust.js";
-import { show } from "./spec/expr.js";
+import { renderProof } from "./spec/notation.js";
 
 const VERDICT_LABEL: Record<IntentVerdict, string> = {
   proved: "✅ Proved",
@@ -59,7 +59,7 @@ export function renderReceipt(report: VerificationReport, plan?: ProofPlan, rust
             : "not run";
     const mut = r.mutants ? ` · mutants killed ${r.mutants.killed}/${r.mutants.total}` : "";
     L.push(`- **${r.clauseId}** \`${r.verdict}\` (${r.evidence}) — ${how}${mut}`);
-    if (c) L.push(`  - ${c.description}`, `  - \`${c.requires ? `${show(c.requires)} ⇒ ` : ""}${show(c.ensures)}\``);
+    if (c) L.push(`  - ${c.description}`, "", "  ```", ...renderProof({ id: c.id, model: plan!.model.name, check: { kind: "clause", ...(c.requires ? { requires: c.requires } : {}), ensures: c.ensures } }, plan!.model).text.split("\n").map((x) => `  ${x}`), "  ```", "");
     if (r.counterexample) L.push(`  - Counterexample: input \`${JSON.stringify(r.counterexample.input)}\` → output \`${JSON.stringify(r.counterexample.output)}\``);
     if (r.traceViolation) L.push(`  - Violating trace${r.traceViolation.ref ? ` (${r.traceViolation.ref})` : ""}: \`${JSON.stringify(r.traceViolation.input)}\``);
     if (r.note) L.push(`  - Note: ${r.note}`);

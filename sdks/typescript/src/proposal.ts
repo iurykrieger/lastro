@@ -12,6 +12,7 @@
  */
 import { canonicalJson, hashOf } from "./artifact.js";
 import { show, validateExpr, type Expr } from "./spec/expr.js";
+import { conditionCount, renderProof } from "./spec/notation.js";
 import { sha256Hex } from "./sha256.js";
 import type { RustProver } from "./rust.js";
 import { tabulate } from "./rust.js";
@@ -66,6 +67,13 @@ export interface ProofEntry {
   model: string;
   subject: string;
   check: ProofCheck;
+  /**
+   * The words each condition comes from: one quote per condition line of the
+   * readable notation (each top-level part of requires, then of ensures; one for
+   * a scenario), copied from the intent's text or, for a proof derived from a use
+   * case, from its description. Display-only: never part of a check or a verdict.
+   */
+  because?: string[];
   /** The superseded proofs this one takes the place of. */
   replaces?: string[];
   status: "pending" | "passed" | "failed";
@@ -714,6 +722,7 @@ export interface DeriveV1Out {
     assumptions: string[];
     inputJson: string; // scenario
     expect: string; // scenario
+    because?: string[]; // one quote per condition; absent or empty in answers written before quotes existed
     replaces: string[];
   }[];
   decisions: { slug: string; name: string; question: string; options: DecisionOption[]; recommended: number; intents: string[]; breaks: string }[];
@@ -726,6 +735,28 @@ export interface ProofSetup {
 }
 
 /** The check of one derived proof (clause or scenario), parsed and validated against its model; problems are pushed. */
+/**
+ * Check the derive step's quotes for one proof: one per condition line, each
+ * found in `text` (verbatim, or ignoring case and runs of whitespace). Returns
+ * the quotes as found in the text, or undefined (with problems) when they do not fit.
+ */
+export function becauseFromAnswer(pid: string, because: string[] | undefined, check: ProofCheck, text: string, problems: string[]): string[] | undefined {
+  const want = conditionCount(check);
+  const got = because ?? [];
+  if (!got.length) return undefined;
+  if (got.length !== want) {
+    problems.push(`${pid}.because: needs ${want} quote${want === 1 ? "" : "s"} (one per condition), got ${got.length}`);
+    return undefined;
+  }
+  const out: string[] = [];
+  got.forEach((q, i) => {
+    const found = anchor(text, String(q ?? ""));
+    if (!found || !String(q ?? "").trim()) problems.push(`${pid}.because[${i}]: "${q}" is not in the text it should quote`);
+    else out.push(found.quote);
+  });
+  return out.length === want ? out : undefined;
+}
+
 export function checkFromAnswer(
   pid: string,
   d: Pick<DeriveV1Out["proofs"][number], "kind" | "requires" | "ensures" | "assumptions" | "inputJson" | "expect">,
@@ -794,6 +825,7 @@ export function proofsFromDerivation(p: Proposal, useCases: UseCase[], setup: Pr
     if (!model) return;
     const check = checkFromAnswer(pid, d, model, problems);
     if (!check || !it) return;
+    const because = becauseFromAnswer(pid, d.because, check, it.description, problems);
     proofs.push({
       id: pid,
       slug: d.slug,
@@ -804,6 +836,7 @@ export function proofsFromDerivation(p: Proposal, useCases: UseCase[], setup: Pr
       model: d.model,
       subject: d.subject,
       check,
+      ...(because ? { because } : {}),
       ...(d.replaces?.length ? { replaces: [...d.replaces] } : {}),
       status: "pending",
     });
@@ -1105,7 +1138,7 @@ export function proposalFeedback(p: Proposal, useCases: UseCase[]): string {
 const VERDICT_MARK: Record<string, string> = { proved: "✅ proved", evidenced: "🟡 evidenced", violated: "❌ violated", vacuous: "⚠️ vacuous", weak: "⚠️ weak", "not-run": "⏸ not run" };
 
 /** Markdown receipt: the use-case diff, proofs gained and replaced, regressions. */
-export function renderProposalReceipt(p: Proposal, useCases: UseCase[]): string {
+export function renderProposalReceipt(p: Proposal, useCases: UseCase[], models: Record<string, Model> = {}): string {
   const L: string[] = [`# Receipt: ${p.id} ${p.name}`, "", `Status: **${p.status}** · submitted by ${p.submittedBy} · baseline \`${p.baseline}\`${p.hash ? ` · approval \`${p.hash}\`` : ""}`, "", p.description, ""];
   const run = p.lastRun;
   const all = [...p.proofs, ...useCases.flatMap((u) => u.proofs)];
@@ -1132,7 +1165,7 @@ export function renderProposalReceipt(p: Proposal, useCases: UseCase[]): string 
     L.push("## Proofs", "");
     for (const pr of p.proofs) {
       const r = run?.outcomes.find((x) => x.proof === pr.id);
-      L.push(`- **${pr.id}** ${r ? VERDICT_MARK[r.verdict] : pr.status} — ${pr.description} (${pr.intent}, ${pr.model}/${pr.subject})`, `  - \`${formalOf(pr)}\``);
+      L.push(`- **${pr.id}** ${r ? VERDICT_MARK[r.verdict] : pr.status} — ${pr.description} (${pr.intent}, ${pr.model}/${pr.subject})`, "", "  ```", ...renderProof(pr, models[pr.model]).text.split("\n").map((x) => `  ${x}`), "  ```", "");
       if (r?.counterexample) L.push(`  - Counterexample: \`${JSON.stringify(r.counterexample.input)}\` → \`${JSON.stringify(r.counterexample.output)}\``);
       if (r?.note) L.push(`  - Note: ${r.note}`);
     }

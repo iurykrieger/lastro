@@ -6,7 +6,10 @@
  * regression tests once they pass against the code (`lastro prove --usecases`). A failing one goes to the user:
  * the code is the reference, so either the description is wrong (a proposal fixes it) or the code has a bug.
  */
-import { checkFromAnswer, pad, passedProofs, ProposalError, runProofs, type ProofEntry, type ProofOutcome, type ProofSetup, type RunOptions, type UseCase } from "./proposal.js";
+import { conditionCount, conditionsOf, notationExpr, scenarioLine } from "./spec/notation.js";
+import type { Model } from "./types.js";
+import type { Proposal } from "./proposal.js";
+import { becauseFromAnswer, checkFromAnswer, pad, passedProofs, ProposalError, runProofs, type ProofEntry, type ProofOutcome, type ProofSetup, type RunOptions, type UseCase } from "./proposal.js";
 
 const SLUG = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 const UC_ID = /^UC-\d+$/;
@@ -26,6 +29,7 @@ export interface UseCaseDeriveOut {
     assumptions: string[];
     inputJson: string;
     expect: string;
+    because?: string[];
   }[];
   unprovable: { useCase: string; reason: string }[];
 }
@@ -98,7 +102,9 @@ export function proofsFromUseCases(useCases: UseCase[], targets: string[], setup
     if (!setup.subjects.includes(d.subject)) problems.push(`${pid}: unknown subject "${d.subject}" (declared: ${setup.subjects.join(", ") || "none"})`);
     if (!model) continue;
     const check = checkFromAnswer(pid, d, model, problems);
-    if (check) derived.push({ id: pid, slug: d.slug, name: d.name, description: d.description, useCase: u.id, model: d.model, subject: d.subject, check, status: "pending" });
+    if (!check) continue;
+    const because = becauseFromAnswer(pid, d.because, check, u.description, problems);
+    derived.push({ id: pid, slug: d.slug, name: d.name, description: d.description, useCase: u.id, model: d.model, subject: d.subject, check, ...(because ? { because } : {}), status: "pending" });
   }
   const unprovable: { useCase: string; reason: string }[] = [];
   for (const x of out.unprovable ?? []) {
@@ -176,3 +182,65 @@ export async function proveUseCases(useCases: UseCase[], o: RunOptions): Promise
 
 /** True when `ids` is a comma-separated list of use case ids (`UC-003,UC-016`). */
 export const isUseCaseList = (s: string | undefined): s is string => !!s && s.split(",").every((x) => UC_ID.test(x.trim()));
+
+// ---------------------------------------------------------------------------
+// Quotes for established proofs (lastro derive --quotes)
+// ---------------------------------------------------------------------------
+
+/** An established proof with no quotes, and the text its quotes must come from. */
+export interface QuoteTarget {
+  proof: ProofEntry;
+  text: string;
+}
+
+export interface QuoteProofsOut {
+  proofs: { proof: string; because: string[] }[];
+}
+
+export interface QuoteBackfill {
+  /** The use cases whose proofs gained quotes. */
+  useCases: UseCase[];
+  quoted: string[];
+}
+
+/** The condition lines of a proof in the readable notation, in the order its quotes follow. */
+export function conditionLines(proof: ProofEntry, model?: Model): string[] {
+  const c = proof.check;
+  if (c.kind === "scenario") return [scenarioLine(c.input, c.expect, model)];
+  return [...(c.requires ? conditionsOf(c.requires) : []), ...conditionsOf(c.ensures)].map((e) => notationExpr(e, model));
+}
+
+/**
+ * Every proof of the use cases with no quotes, with its text: the description of
+ * the intent it checks (from the proposal that derived it), or else its use case's.
+ */
+export function quoteTargets(useCases: UseCase[], proposals: Proposal[]): QuoteTarget[] {
+  const intents = new Map(proposals.flatMap((p) => p.intents.map((i) => [i.id, i.description] as const)));
+  return useCases.flatMap((u) => u.proofs.filter((x) => !x.because?.length).map((proof) => ({ proof, text: (proof.intent && intents.get(proof.intent)) || u.description })));
+}
+
+/** Check the quotes and attach them. The checks themselves never change. */
+export function quotesFromAnswer(useCases: UseCase[], targets: QuoteTarget[], out: QuoteProofsOut): QuoteBackfill {
+  const problems: string[] = [];
+  const byId = new Map(targets.map((t) => [t.proof.id, t]));
+  const got = new Map<string, string[]>();
+  for (const x of out.proofs ?? []) {
+    const t = byId.get(x.proof);
+    if (!t) {
+      problems.push(`${x.proof}: not one of the proofs to quote`);
+      continue;
+    }
+    if (!x.because?.length) {
+      problems.push(`${x.proof}.because: needs ${conditionCount(t.proof.check)} quote(s), got 0`);
+      continue;
+    }
+    const because = becauseFromAnswer(x.proof, x.because, t.proof.check, t.text, problems);
+    if (because) got.set(x.proof, because);
+  }
+  for (const id of byId.keys()) if (!(out.proofs ?? []).some((x) => x.proof === id)) problems.push(`${id}: no quotes returned`);
+  if (problems.length) throw new ProposalError(problems);
+  const changed = useCases
+    .filter((u) => u.proofs.some((x) => got.has(x.id)))
+    .map((u) => ({ ...structuredClone(u), proofs: u.proofs.map((x) => (got.has(x.id) ? { ...structuredClone(x), because: got.get(x.id)! } : structuredClone(x))) }));
+  return { useCases: changed, quoted: [...got.keys()] };
+}

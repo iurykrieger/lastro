@@ -20,6 +20,7 @@ import {
   sampleSpace,
   spaceSize,
 } from "../spec/domain.js";
+import type { Domain } from "../spec/domain.js";
 import type {
   Clause,
   ClauseResult,
@@ -204,7 +205,7 @@ export async function verify(artifact: IntentArtifact, plan: ProofPlan, opts: Ve
   return {
     lastro: "verification-report/v0",
     artifactHash: artifact.hash!,
-    planHash: hashOf(plan),
+    planHash: hashOf(withoutLabels(plan)),
     model: model.name,
     clauses,
     scenarios,
@@ -385,3 +386,9 @@ function rollup(
 }
 
 export { evaluate };
+
+/** The plan as it is hashed: model labels are display-only and never part of a hash. */
+export function withoutLabels<T extends { model: Model }>(plan: T): T {
+  const strip = (t: Record<string, Domain>) => Object.fromEntries(Object.entries(t).map(([k, d]) => [k, (({ label: _l, ...rest }) => rest)(d as Domain) as Domain]));
+  return { ...plan, model: { ...plan.model, inputs: strip(plan.model.inputs), outputs: strip(plan.model.outputs) } };
+}

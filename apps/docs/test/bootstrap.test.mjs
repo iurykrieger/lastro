@@ -60,5 +60,5 @@ test("the existing-repository page runs as the docs show it", { skip: !existsSyn
   assert.equal(r.code, 0, JSON.stringify(r.body));
   r = lastro(dir, "apply", "P-001");
   assert.equal(r.code, 0);
-  assert.deepEqual(r.body.written, ["UC-001"]);
+  assert.deepEqual(r.body.written, ["F-001"]);
 });

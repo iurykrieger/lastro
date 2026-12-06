@@ -1,0 +1,34 @@
+{
+  "id": "F-031.PF-02",
+  "slug": "answer-used",
+  "name": "An existing answer file is used",
+  "description": "When the answer file exists, the CLI uses it and does not ask again.",
+  "feature": "F-031",
+  "model": "handoff",
+  "subject": "handoff",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "var": "in.answered"
+    },
+    "ensures": {
+      "op": "neq",
+      "args": [
+        {
+          "var": "out.exit"
+        },
+        {
+          "const": 3
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "because": [
+    "If the answer file llm/<id>.answer.json exists it is used",
+    "If the answer file llm/<id>.answer.json exists it is used"
+  ]
+}

@@ -4,7 +4,7 @@
     "sameChange": {
       "type": "bool"
     },
-    "sameUseCase": {
+    "sameFeature": {
       "type": "bool"
     },
     "wording": {

@@ -56,11 +56,11 @@ test('the board reads the real workspace at each stage', () => {
   const review = readBoard(REVIEW)!
   expect(review.phase).toBe('review-pending')
   expect(review.title).toBe('P-001 Shipping fee at checkout')
-  expect(review.intents.map(i => `${i.id} ${i.useCase} ${i.approvals}/${i.required} ${i.status}`)).toEqual([
-    'I-01 UC-001 1/2 pending',
-    'I-02 UC-001 1/2 pending',
-    'I-03 UC-001 1/2 pending',
-    'I-04 UC-001 1/2 pending',
+  expect(review.intents.map(i => `${i.id} ${i.feature} ${i.approvals}/${i.required} ${i.status}`)).toEqual([
+    'I-01 F-001 1/2 pending',
+    'I-02 F-001 1/2 pending',
+    'I-03 F-001 1/2 pending',
+    'I-04 F-001 1/2 pending',
   ])
   expect(summary(review)).toBe('Lastro P-001 · review: 0/4 intents approved · 1/1 decisions answered')
 

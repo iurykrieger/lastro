@@ -145,15 +145,15 @@ test("the quickstart shows the real counterexample and receipt", async ({ page }
   await expect(page.getByText('"status": "not-proved"')).toBeVisible();
   await expect(page.getByText('"subtotal": 100').first()).toBeAttached();
   await expect(page.getByText("Engines agree: yes.")).toBeAttached();
-  await expect(page.locator("figure[data-code]").filter({ has: page.locator("figcaption", { hasText: "UC-001-charge-shipping.json" }) })).toContainText('"history"');
+  await expect(page.locator("figure[data-code]").filter({ has: page.locator("figcaption", { hasText: "F-001-charge-shipping.json" }) })).toContainText('"history"');
 });
 
 test("the proposals page explains the four entities and links from the pipeline", async ({ page }) => {
   await page.goto("#/concepts/pipeline");
   await expect(page.getByRole("figure", { name: "The Lastro pipeline" })).toContainText("apply");
   await page.locator("main").getByRole("link", { name: "proposal", exact: true }).first().click();
-  await expect(page.getByRole("heading", { level: 1, name: "Use cases and proposals" })).toBeVisible();
-  for (const id of ["UC-001", "P-001", "P-001.I-01", "P-001.PF-01"]) await expect(page.locator("main table").first()).toContainText(id);
+  await expect(page.getByRole("heading", { level: 1, name: "Features and proposals" })).toBeVisible();
+  for (const id of ["F-001", "P-001", "P-001.I-01", "P-001.PF-01"]) await expect(page.locator("main table").first()).toContainText(id);
   await expect(page.getByText('"replaces": [{ "proof": "P-001.PF-01"')).toBeAttached();
 });
 
@@ -201,15 +201,15 @@ test("the existing-repositories page walks through scan, bootstrap, review, prov
   await expect(page.getByRole("link", { name: "Existing repositories" }).first()).toBeVisible();
 });
 
-test("proofs live in .lastro/proof, and the CLI page shows how to derive them from the use cases", async ({ page }) => {
+test("proofs live in .lastro/proof, and the CLI page shows how to derive them from the features", async ({ page }) => {
   await page.goto("#/cli/workspace");
-  await expect(page.locator("figure[data-code]", { hasText: ".lastro/proof/P-001.PF-01-free-from-100.json" })).toContainText('"useCase": "UC-001"');
-  await expect(page.locator("figure[data-code]", { hasText: ".lastro/usecases/UC-001-charge-shipping.json" })).not.toContainText('"proofs"');
+  await expect(page.locator("figure[data-code]", { hasText: ".lastro/proof/P-001.PF-01-free-from-100.json" })).toContainText('"feature": "F-001"');
+  await expect(page.locator("figure[data-code]", { hasText: ".lastro/features/F-001-charge-shipping.json" })).not.toContainText('"proofs"');
   await page.goto("#/cli/overview");
-  await expect(page.getByRole("heading", { name: "derive --usecases", exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "derive --features", exact: true })).toBeVisible();
   await page.goto("#/bootstrap");
-  await expect(page.getByRole("heading", { name: "Use cases without proofs", exact: true })).toBeVisible();
-  await expect(page.locator("figure[data-code]", { hasText: "lastro prove --usecases" }).first()).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Features without proofs", exact: true })).toBeVisible();
+  await expect(page.locator("figure[data-code]", { hasText: "lastro prove --features" }).first()).toBeVisible();
 });
 
 test("the intents page explains the views extracted with each intent, and the CLI page links to it", async ({ page }) => {

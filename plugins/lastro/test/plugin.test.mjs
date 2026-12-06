@@ -118,8 +118,8 @@ test("before any review, code edits wait; proposals and allowed paths do not", {
   assert.equal(decision(edit(dir, ".lastro/proposals/next.md")), "allow");
   assert.equal(decision(edit(dir, "docs/notes.md")), "allow");
   assert.equal(classify(ws, dir, join(dir, ".lastro", "llm", "x.answer.json")), "free");
-  assert.equal(classify(ws, dir, join(dir, ".lastro", "usecases", "UC-001-x.json")), "generated");
-  assert.equal(classify(ws, dir, join(dir, ".lastro", "proof", "UC-001.PF-01-x.json")), "generated");
+  assert.equal(classify(ws, dir, join(dir, ".lastro", "features", "F-001-x.json")), "generated");
+  assert.equal(classify(ws, dir, join(dir, ".lastro", "proof", "F-001.PF-01-x.json")), "generated");
   assert.equal(classify(ws, dir, join(dir, ".lastro", "proposals", "P-001-x.json")), "generated");
   assert.equal(classify(ws, dir, join(dir, ".lastro", "proposals", "P-001-x.md")), "free");
 });
@@ -133,7 +133,7 @@ test("review pending: the board lists decisions and intents, edits are denied, t
   assert.match(board, /^Lastro · P-001 Shipping fee at checkout · waiting for the user's review/);
   assert.match(board, /\? D1 Is the 100 threshold measured before or after discounts\?/);
   assert.match(board, /1\. After discounts \(recommended\)/);
-  assert.match(board, /UC-001 Charge shipping at checkout \(new\)/);
+  assert.match(board, /F-001 Charge shipping at checkout \(new\)/);
   assert.match(board, /○ I-01 An order with a subtotal of 100 or more pays no shipping\./);
   assert.equal(renderLine(s), "Lastro P-001 · review 0/4 intents approved · 0/1 decisions answered");
 
@@ -141,7 +141,7 @@ test("review pending: the board lists decisions and intents, edits are denied, t
   assert.equal(decision(out), "deny");
   assert.match(out.hookSpecificOutput.permissionDecisionReason, /D1 unanswered/);
   assert.equal(decision(edit(dir, ".lastro/proposals/P-001-shipping-fee.json")), "deny");
-  assert.equal(decision(edit(dir, ".lastro/usecases/UC-001-charge-shipping.json", codex)), "deny");
+  assert.equal(decision(edit(dir, ".lastro/features/F-001-charge-shipping.json", codex)), "deny");
   assert.equal(decision(edit(dir, ".lastro/plugin.json")), "ask");
   assert.equal(decision(edit(dir, ".lastro/plugin.json", codex)), "deny");
 
@@ -354,7 +354,7 @@ test("Stop proves the fixed code: passed, and no block", { skip }, () => {
 test("an amended intent withdraws the approval and gates the code again", { skip }, () => {
   const dir = specified({ prove: "./shipping.mjs" });
   lastro(dir, "review", "P-001", "--as", "ana", "amend", "I-03", "A non-member order under 100 pays a shipping fee of exactly 20.");
-  // The amendment withdraws the approval and the proofs: the use case's description must be rewritten and reviewed again.
+  // The amendment withdraws the approval and the proofs: the feature's description must be rewritten and reviewed again.
   const s = snapshot(loadWorkspace(dir));
   assert.equal(s.phase, "review-pending");
   assert.match(renderReview(s), /\(new, description stale\)/);
@@ -367,12 +367,12 @@ test("an intent back in review shows what changed since its approval, or that it
     { op: "del", text: "15." },
     { op: "add", text: "15 at checkout." },
   ]);
-  const intent = (description, previous) => ({ id: "P-001.I-01", description, useCase: "UC-002", status: "proposed", approvals: [], source: { quote: "q" }, previous });
-  const s = (i) => ({ proposal: { id: "P-001", name: "Shipping", status: "open", policy: { approvals: 1 }, decisions: [], threads: [], intents: [i], useCases: [{ useCase: "UC-002", slug: "charge-shipping", change: "add", name: "Charge shipping", intents: [i.id] }] }, useCases: [] });
-  const changed = renderReview(s(intent("Every other order pays 15 at checkout.", { description: "Every other order pays 15.", useCase: "charge-shipping", approvals: ["ana"] })));
+  const intent = (description, previous) => ({ id: "P-001.I-01", description, feature: "F-002", status: "proposed", approvals: [], source: { quote: "q" }, previous });
+  const s = (i) => ({ proposal: { id: "P-001", name: "Shipping", status: "open", policy: { approvals: 1 }, decisions: [], threads: [], intents: [i], features: [{ feature: "F-002", slug: "charge-shipping", change: "add", name: "Charge shipping", intents: [i.id] }] }, features: [] });
+  const changed = renderReview(s(intent("Every other order pays 15 at checkout.", { description: "Every other order pays 15.", feature: "charge-shipping", approvals: ["ana"] })));
   assert.match(changed, /↺ came back because its text changed since ana approved it: Every other order pays ~~15\.~~ \*\*15 at checkout\.\*\*/);
-  const moved = renderReview(s(intent("Every other order pays 15.", { description: "Every other order pays 15.", useCase: "charge-fees", approvals: ["ana"] })));
-  assert.match(moved, /↺ came back only because it moved from use case `charge-fees` to `charge-shipping`/);
+  const moved = renderReview(s(intent("Every other order pays 15.", { description: "Every other order pays 15.", feature: "charge-fees", approvals: ["ana"] })));
+  assert.match(moved, /↺ came back only because it moved from feature `charge-fees` to `charge-shipping`/);
 });
 
 test("the script runs as a hook and as a board command", { skip }, () => {
@@ -402,15 +402,15 @@ test("both manifests and the hooks file point at files that exist", () => {
   for (const groups of Object.values(hooks)) for (const g of groups) for (const h of g.hooks) assert.match(h.command, /\$\{CLAUDE_PLUGIN_ROOT\}\/scripts\/lastro-plugin\.mjs" hook \w+$/);
 });
 
-test("the review reads one item per line, grouped by use case, with the quote each intent came from", { skip }, () => {
+test("the review reads one item per line, grouped by feature, with the quote each intent came from", { skip }, () => {
   const dir = planned({ ui: false });
   const review = renderReview(snapshot(loadWorkspace(dir)));
   const lines = review.split("\n");
-  assert.equal(lines[0], "**P-001 Shipping fee at checkout, for review:** 4 intents on 1 use case, 0 approved · 1 of 1 decisions open");
+  assert.equal(lines[0], "**P-001 Shipping fee at checkout, for review:** 4 intents on 1 feature, 0 approved · 1 of 1 decisions open");
   // Every decision, option and intent is its own list item, so a chat that joins single newlines keeps them apart.
   assert.ok(lines.includes("- **D1** Is the 100 threshold measured before or after discounts?"));
   assert.ok(lines.some((l) => /^  1\. After discounts.*_\(recommended\)_$/.test(l)));
-  assert.deepEqual(lines.filter((l) => /^\*\*[A-Z]/.test(l) && !l.startsWith("**P-001")), ["**Decisions**", "**UC-001 Charge shipping at checkout** (new)"]);
+  assert.deepEqual(lines.filter((l) => /^\*\*[A-Z]/.test(l) && !l.startsWith("**P-001")), ["**Decisions**", "**F-001 Charge shipping at checkout** (new)"]);
   const i1 = lines.indexOf("- **I-01** An order with a subtotal of 100 or more pays no shipping. _(to review)_");
   assert.ok(i1 > 0);
   assert.match(lines[i1 + 1], /^  > \S/);
@@ -523,7 +523,7 @@ test("a failed build is reported in the stream and sent back to the agent", { sk
 test("a bootstrap's failing proofs go to the user's review, never back to the code", { skip }, () => {
   const dir = repoWith();
   assert.equal(lastro(dir, "init", "--model", "model.json").code, 0);
-  assert.match(edit(dir, join(dir, "shipping.mjs")).hookSpecificOutput.permissionDecisionReason, /No use case is recorded yet.*cli\.js bootstrap` \(lastro `bootstrap` skill\)/);
+  assert.match(edit(dir, join(dir, "shipping.mjs")).hookSpecificOutput.permissionDecisionReason, /No feature is recorded yet.*cli\.js bootstrap` \(lastro `bootstrap` skill\)/);
   let r = lastro(dir, "bootstrap", "--as", "ana");
   assert.equal(r.code, 3);
   assert.equal(r.body.step, "survey");
@@ -549,20 +549,20 @@ test("after the run, the review lists the snapshots, the unexpected changes and 
   const p = {
     id: "P-009", name: "Chat", hash: "sha256:x", policy: { approvals: 1, submitterCanApprove: true }, submittedBy: "ana", decisions: [], threads: [], proofs: [],
     intents: [{ id: "P-009.I-01", description: "It looks right.", status: "approved", approvals: ["ana"], provability: "beyond-proof", beyondProofReason: "human-judgment", source: { quote: "look" } }],
-    useCases: [{ useCase: "UC-001", slug: "chat", change: "modify", name: "Chat", intents: ["P-009.I-01"] }],
-    snapshots: [{ intent: "P-009.I-01", feature: "UC-001", kind: "screen", side: "after", path: "docs/P-009/UC-001/I-01/after/chat-1.png", sha256: "a" }],
-    comparisons: [{ intent: "P-009.I-01", feature: "UC-001", kind: "screen", name: "chat-1.png", pixelShare: 0.25 }],
+    features: [{ feature: "F-001", slug: "chat", change: "modify", name: "Chat", intents: ["P-009.I-01"] }],
+    snapshots: [{ intent: "P-009.I-01", feature: "F-001", kind: "screen", side: "after", path: "docs/P-009/F-001/I-01/after/chat-1.png", sha256: "a" }],
+    comparisons: [{ intent: "P-009.I-01", feature: "F-001", kind: "screen", name: "chat-1.png", pixelShare: 0.25 }],
     unexpected: [{ id: "U1", intent: "P-009.I-01", input: { x: 1 }, before: { y: 1 }, after: { y: 2 }, acceptedBy: [] }],
     lastRun: { ok: true, outcomes: [], regressions: [], replacedStillPass: [], unproved: [] },
   };
-  const review = renderReview({ phase: "passed", proposal: p, useCases: [] });
-  assert.match(review, /`docs\/P-009\/UC-001\/I-01\/after\/chat-1\.png` \(screen, after, I-01\)/);
+  const review = renderReview({ phase: "passed", proposal: p, features: [] });
+  assert.match(review, /`docs\/P-009\/F-001\/I-01\/after\/chat-1\.png` \(screen, after, I-01\)/);
   assert.match(review, /25\.00% of pixels changed/);
   assert.match(review, /\*\*U1\*\* I-01 \{"x":1\}: \{"y":1\} → \{"y":2\} _\(to accept\)_/);
   assert.match(review, /\*\*Sign-offs due\*\*[\s\S]*\*\*I-01\*\* waits for a sign-off/);
   p.unexpected[0].acceptedBy = ["bob"];
   p.signoffs = [{ intent: "P-009.I-01", by: "bob", verdict: "signed-off" }];
-  const settled = renderReview({ phase: "passed", proposal: p, useCases: [] });
+  const settled = renderReview({ phase: "passed", proposal: p, features: [] });
   assert.match(settled, /accepted by bob/);
   assert.doesNotMatch(settled, /Sign-offs due/);
   assert.ok(isReviewCommand("lastro review P-009 --as ana signoff I-01"));

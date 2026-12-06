@@ -22,10 +22,10 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { loadRustProver, type RustProver } from "./rust.js";
 import { sha256Hex } from "./sha256.js";
 import type { AskJson } from "./llm/llm.js";
-import { deriveProofs, deriveUseCaseProofs, extractProposal, quoteProofs, recombineAfter } from "./llm/proposal.js";
+import { deriveProofs, deriveFeatureProofs, extractProposal, quoteProofs, recombineAfter } from "./llm/proposal.js";
 import { renderProof } from "./spec/notation.js";
 import type { ProofEntry } from "./proposal.js";
-import { isUseCaseList, proveUseCases } from "./usecase-proofs.js";
+import { isFeatureList, proveFeatures } from "./feature-proofs.js";
 import { surveyProposal } from "./llm/bootstrap.js";
 import { BOOTSTRAP_FEEDBACK_NOTE, isBootstrap, setupOf, suggestScopes } from "./bootstrap.js";
 import { DEFAULT_MAX_COMMITS, excerptsOf, scanRepo, type ScanOptions } from "./bootstrap/scan.js";
@@ -38,14 +38,14 @@ import {
   passedProofs,
   pendingProposal,
   proposalFeedback,
-  reservedUseCaseIds,
+  reservedFeatureIds,
   proveProposal,
   regress,
   renderProposalReceipt,
   reviewProposal,
   type Proposal,
   type ProposalRun,
-  type UseCase,
+  type Feature,
 } from "./proposal.js";
 import { UI_IDLE_MS, UI_PORT, UI_PORTS, forgetUi, reviewAppDir, runningUi, serveReview, uiFile, uiUrl, type UiInfo } from "./ui/server.js";
 import { LEGACY_FILES, WorkspaceError, openWorkspace, writeJson, type Workspace, type WorkspaceConfig } from "./workspace.js";
@@ -72,14 +72,14 @@ const USAGE = `lastro <command> [options]
   init [--model <model.json>] [--subject <module.js>[#export]] [--approvals N] [--submitter-cannot-approve]
                                                 start a .lastro/ workspace (or add a model to it)
   propose <prose-file> [--section <heading>] [--as <submitter>] [--proposal <P>]
-                                                create a proposal and extract its intents against the use cases;
+                                                create a proposal and extract its intents against the features;
                                                 --proposal re-extracts an existing one and keeps its review
   scan [--scope <paths>] [--max-commits N] [--since <date>]
                                                 read the repository (files, tests, commits) without an LLM:
                                                 its size, areas and the scopes a bootstrap can be split into
   bootstrap [--scope <paths>] [--max-commits N] [--since <date>] [--budget <chars>] [--as <name>] [--proposal <P>]
                                                 for an existing repository: survey the code and its history into
-                                                a bootstrap proposal of the use cases it implements today, to
+                                                a bootstrap proposal of the features it implements today, to
                                                 review, derive, prove against the code as it is, and apply
   bootstrap --surfaces [--as <name>]            survey how each feature without surfaces is reached (screens, routes,
                                                 commands, apis) and what it depends on, into a bootstrap proposal
@@ -90,26 +90,26 @@ const USAGE = `lastro <command> [options]
                                                 file), as the Rust prover does: the engines' cross-check
   status [<P>]                                  proposals, or one proposal's intents and pending items
   review <P> --as <name> <action> ...           approve <I..> | approve-all | amend <I> <text> | reject <I> <note>
-                                                answer <D> <option> | comment <I|PF|UC|prose> <text> | reply <T> <text>
-                                                resolve <T> | rewrite <UC> <after> | recombine <UC> [instructions]
+                                                answer <D> <option> | comment <I|PF|F|prose> <text> | reply <T> <text>
+                                                resolve <T> | rewrite <F> <after> | recombine <F> [instructions]
                                                 after the proof run: signoff <I> [<screenshot>..] | request-changes <I> <note>
                                                 accept <U> | reference <screenshot>
   derive <P>                                    derive the pending proofs of the approved intents
-  derive --usecases [UC-003,UC-016]             derive proofs straight from the established use cases (default:
-                                                every use case with no passed proof) into .lastro/proof/
+  derive --features [F-003,F-016]             derive proofs straight from the established features (default:
+                                                every feature with no passed proof) into .lastro/proof/
   prove <P> [<module.js>] [--export name] [--stream]
-                                                run its proofs and every use case's proofs (regression);
+                                                run its proofs and every feature's proofs (regression);
                                                 writes the receipt next to the proposal
-  prove --usecases [<module.js>] [--export name]
-                                                run the use cases' pending proofs with every passed one; a pending
+  prove --features [<module.js>] [--export name]
+                                                run the features' pending proofs with every passed one; a pending
                                                 proof that passes becomes a regression test
   feedback <P>                                  the last run's failures, as a brief for whoever writes the code
   derive --quotes                               link every established proof with no quotes to the words it checks
                                                 (only the quotes change; checks and verdicts stay)
   show <proof-id> [--json]                      print one proof in the readable notation (from a proposal or
                                                 from .lastro/proof/); --json adds each line's quote
-  apply <P>                                     write the proofs to .lastro/proof/ and sync .lastro/usecases/
-  regress [<module.js>] [--export name]         run every use case's passed proofs alone
+  apply <P>                                     write the proofs to .lastro/proof/ and sync .lastro/features/
+  regress [<module.js>] [--export name]         run every feature's passed proofs alone
   ui [<P>] [--port N]                           serve the review UI on 127.0.0.1 (first free port from 5175, or
                                                 the running one: .lastro/plugin/ui.json) and print the proposal's
                                                 page as { url, pid }; it stops after 30 minutes without a request
@@ -200,25 +200,25 @@ export function section(markdown: string, title: string): string {
   return lines.slice(start + 1, end).join("\n");
 }
 
-/** Use-case proofs that are not regression tests yet, when there are any. */
-function pendingUseCaseProofs(useCases: UseCase[]) {
-  const all = useCases.flatMap((u) => u.proofs);
+/** Feature proofs that are not regression tests yet, when there are any. */
+function pendingFeatureProofs(features: Feature[]) {
+  const all = features.flatMap((u) => u.proofs);
   const pending = all.filter((x) => x.status === "pending").map((x) => x.id);
   const failed = all.filter((x) => x.status === "failed").map((x) => x.id);
   return { ...(pending.length ? { pendingProofs: pending } : {}), ...(failed.length ? { failedProofs: failed } : {}) };
 }
 
 /** One proposal as the CLI prints it: what a reviewer needs, nothing more. */
-export function summary(p: Proposal, useCases: UseCase[]) {
-  const proofs = useCases.flatMap((u) => u.proofs);
+export function summary(p: Proposal, features: Feature[]) {
+  const proofs = features.flatMap((u) => u.proofs);
   const pending = pendingProposal(p);
   return {
     proposal: { id: p.id, slug: p.slug, name: p.name, status: p.status, submittedBy: p.submittedBy, policy: p.policy, approved: !!p.hash },
-    useCases: p.useCases.map((c) => ({ useCase: c.useCase, slug: c.slug, change: c.change, name: c.name, ...(c.stale ? { stale: true } : {}), intents: c.intents })),
+    features: p.features.map((c) => ({ feature: c.feature, slug: c.slug, change: c.change, name: c.name, ...(c.stale ? { stale: true } : {}), intents: c.intents })),
     intents: p.intents.map((i) => ({
       id: i.id,
       change: i.change,
-      useCase: i.useCase,
+      feature: i.feature,
       status: i.status,
       approvals: i.approvals,
       name: i.name,
@@ -232,7 +232,7 @@ export function summary(p: Proposal, useCases: UseCase[]) {
     decisions: p.decisions.map((d) => ({ id: d.id, origin: d.origin, question: d.question, options: d.options.map((o) => o.label), chosen: d.chosen ?? null, recommended: d.recommended })),
     threads: p.threads.filter((t) => !t.resolved).map((t) => ({ id: t.id, on: t.on, by: t.by, comments: t.comments })),
     supersedes: p.supersedes,
-    proofs: p.proofs.map((x) => ({ id: x.id, intent: x.intent, useCase: x.useCase, kind: x.check.kind, description: x.description, status: x.status, ...(x.replaces ? { replaces: x.replaces } : {}) })),
+    proofs: p.proofs.map((x) => ({ id: x.id, intent: x.intent, feature: x.feature, kind: x.check.kind, description: x.description, status: x.status, ...(x.replaces ? { replaces: x.replaces } : {}) })),
     pending,
     ready: pending.length === 0,
     ...evidenceOf(p),
@@ -387,8 +387,8 @@ async function startUi(dir: string, args: Args): Promise<{ port: number; pid: nu
   throw new Exit(2, { error: args.flags.port ? `the review UI cannot start on port ${args.flags.port}` : `the review UI cannot start: no free port from ${UI_PORT} to ${UI_PORT + UI_PORTS - 1}, or the server failed` });
 }
 
-function feedbackOf(p: Proposal, useCases: UseCase[]): string {
-  const text = proposalFeedback(p, useCases);
+function feedbackOf(p: Proposal, features: Feature[]): string {
+  const text = proposalFeedback(p, features);
   return isBootstrap(p) && p.lastRun && !p.lastRun.ok ? `${BOOTSTRAP_FEEDBACK_NOTE}\n\n${text}` : text;
 }
 
@@ -396,20 +396,20 @@ function feedbackOf(p: Proposal, useCases: UseCase[]): string {
  * Take one side's snapshots. At extraction and at the proof run they are taken whenever the workspace has models or
  * drivers; a failure to take them never fails the command (the receipt shows what was taken). `strict` reports it.
  */
-async function snapshotSide(ws: Workspace, cfg: WorkspaceConfig, args: Args, p: Proposal, useCases: UseCase[], side: "before" | "after", strict = false, loaded?: Record<string, Subject>): Promise<Proposal> {
+async function snapshotSide(ws: Workspace, cfg: WorkspaceConfig, args: Args, p: Proposal, features: Feature[], side: "before" | "after", strict = false, loaded?: Record<string, Subject>): Promise<Proposal> {
   if (!strict && !cfg.drivers && !Object.keys(cfg.subjects).length) return p;
   try {
     const subjects = loaded ?? (Object.keys(cfg.subjects).length ? await loadSubjects(ws, cfg, args, undefined) : {});
-    return withStatus(await takeSnapshots(p, side, { ws, models: cfg.models, subjects, ...(cfg.drivers ? { drivers: cfg.drivers } : {}), useCases }));
+    return withStatus(await takeSnapshots(p, side, { ws, models: cfg.models, subjects, ...(cfg.drivers ? { drivers: cfg.drivers } : {}), features }));
   } catch (e) {
     if (strict) throw e;
     return p;
   }
 }
 
-function writeReceipt(ws: Workspace, p: Proposal, useCases: UseCase[]): string {
+function writeReceipt(ws: Workspace, p: Proposal, features: Feature[]): string {
   const path = ws.proposalPath(p, ".receipt.md");
-  writeFileSync(path, renderProposalReceipt(p, useCases, withSetup(configOrEmpty(ws), p).models) + "\n");
+  writeFileSync(path, renderProposalReceipt(p, features, withSetup(configOrEmpty(ws), p).models) + "\n");
   return path;
 }
 
@@ -447,7 +447,7 @@ export async function main(argv: string[], emit?: Emit): Promise<{ code: number;
         if (!rest[0]) throw new Exit(2, { error: "propose needs a prose file" });
         const text = readFileSync(resolve(rest[0]), "utf8");
         const prose = (args.flags.section ? section(text, args.flags.section) : text).trim();
-        const useCases = ws.useCases();
+        const features = ws.features();
         // A prose file already in .lastro/proposals/ named <id>-<slug>.md names its proposal: re-extract it if it exists.
         const proseFile = resolve(rest[0]);
         const inProposals = dirname(proseFile) === ws.file("proposals");
@@ -457,10 +457,10 @@ export async function main(argv: string[], emit?: Emit): Promise<{ code: number;
         const id = previous?.id ?? named?.[1] ?? ws.nextProposalId();
         const submittedBy = args.flags.as ?? previous?.submittedBy ?? process.env.LASTRO_USER ?? "submitter";
         const warnings: string[] = [];
-        let p = await extractProposal(await pickAsk(args, ws.dir), { id, prose, submittedBy, useCases, policy: cfg.review, reserved: reservedUseCaseIds(ws.proposals(), id), previous, models: cfg.models, warnings });
+        let p = await extractProposal(await pickAsk(args, ws.dir), { id, prose, submittedBy, features, policy: cfg.review, reserved: reservedFeatureIds(ws.proposals(), id), previous, models: cfg.models, warnings });
         if (previous) p = carryProposalReview(previous, p);
-        // Every review carried over and nothing waits: the reviewer's approval stands, bound to the current use cases.
-        if (previous && !pendingProposal(p).length && !p.hash) p = approveProposal(p, useCases);
+        // Every review carried over and nothing waits: the reviewer's approval stands, bound to the current features.
+        if (previous && !pendingProposal(p).length && !p.hash) p = approveProposal(p, features);
         const slug = previous?.slug ?? named?.[2];
         if (slug) p.slug = slug; // slugs are stable
         ws.writeProposal(p);
@@ -469,26 +469,26 @@ export async function main(argv: string[], emit?: Emit): Promise<{ code: number;
           writeFileSync(md, prose + "\n");
           if (inProposals && !named) unlinkSync(proseFile); // a draft in .lastro/proposals/ becomes <id>-<slug>.md
         }
-        p = await snapshotSide(ws, cfg, args, p, useCases, "before");
+        p = await snapshotSide(ws, cfg, args, p, features, "before");
         ws.writeProposal(p);
-        const s = summary(p, useCases);
+        const s = summary(p, features);
         return { code: s.ready ? 0 : 1, body: { status: "proposed", file: ws.proposalPath(p), ...s, ...(warnings.length ? { warnings } : {}), ...(p.snapshots?.length ? { snapshots: p.snapshots.length } : {}) } };
       }
       case "map": {
-        const useCases = ws.useCases();
+        const features = ws.features();
         const p = rest[0] ? ws.proposal(rest[0]) : undefined;
-        const live = p ? p.useCases : [];
-        const features = [
-          ...useCases.map((u) => {
-            const c = live.find((x) => x.useCase === u.id && x.change === "modify");
+        const live = p ? p.features : [];
+        const linked = [
+          ...features.map((u) => {
+            const c = live.find((x) => x.feature === u.id && x.change === "modify");
             return c ? { ...u, surfaces: c.surfaces, dependsOn: c.dependsOn } : u;
           }),
-          ...live.filter((c) => c.change === "add").map((c) => ({ id: c.useCase, slug: c.slug, name: c.name, surfaces: c.surfaces, dependsOn: c.dependsOn })),
+          ...live.filter((c) => c.change === "add").map((c) => ({ id: c.feature, slug: c.slug, name: c.name, surfaces: c.surfaces, dependsOn: c.dependsOn })),
         ];
         try {
-          const map = featureMap(features, live.filter((c) => c.change === "remove").map((c) => c.useCase));
-          const affected = p ? affectedBy(map, live.map((c) => c.useCase)) : [];
-          return { code: 0, body: { status: "map", ...(p ? { proposal: p.id, changed: live.map((c) => c.useCase), affected } : {}), features: map.features, unreachable: map.features.filter((f) => !f.reachable).map((f) => f.id), text: renderFeatureMap(map, affected) } };
+          const map = featureMap(linked, live.filter((c) => c.change === "remove").map((c) => c.feature));
+          const affected = p ? affectedBy(map, live.map((c) => c.feature)) : [];
+          return { code: 0, body: { status: "map", ...(p ? { proposal: p.id, changed: live.map((c) => c.feature), affected } : {}), features: map.features, unreachable: map.features.filter((f) => !f.reachable).map((f) => f.id), text: renderFeatureMap(map, affected) } };
         } catch (e) {
           if (e instanceof FeatureMapError) return { code: 1, body: { status: "invalid-map", error: e.message, cycle: e.cycle } };
           throw e;
@@ -511,10 +511,10 @@ export async function main(argv: string[], emit?: Emit): Promise<{ code: number;
       }
       case "snapshot": {
         const cfg = ws.config();
-        const useCases = ws.useCases();
+        const features = ws.features();
         const p0 = ws.proposal(rest[0]);
         const side = rest[1] === "after" ? "after" : "before";
-        const p = await snapshotSide(ws, withSetup(cfg, p0), args, p0, useCases, side, true);
+        const p = await snapshotSide(ws, withSetup(cfg, p0), args, p0, features, side, true);
         ws.writeProposal(p);
         return { code: 0, body: { status: "snapshots", proposal: p.id, side, snapshots: (p.snapshots ?? []).filter((x) => x.side === side), ...(side === "after" ? { comparisons: p.comparisons ?? [], unexpected: p.unexpected ?? [] } : {}) } };
       }
@@ -540,36 +540,36 @@ export async function main(argv: string[], emit?: Emit): Promise<{ code: number;
       case "bootstrap": {
         if (args.flags.surfaces !== undefined) {
           const cfg = ws.config();
-          const useCases = ws.useCases();
-          if (!featuresWithoutSurfaces(useCases).length) return { code: 0, body: { status: "nothing-to-bootstrap", note: "every feature has surfaces" } };
+          const features = ws.features();
+          if (!featuresWithoutSurfaces(features).length) return { code: 0, body: { status: "nothing-to-bootstrap", note: "every feature has surfaces" } };
           const digest = scanRepo(ws.root, scanOptions(args));
           const excerpts = excerptsOf(ws.root, digest, args.flags.budget ? Number(args.flags.budget) : undefined);
           const ask = await pickAsk(args, ws.dir);
-          const out = (await ask({ step: "survey", system: SURFACES_SYSTEM, user: surfacesUserPrompt(digest, excerpts, useCases), schema: SURFACES_SCHEMA })) as SurfacesOut;
+          const out = (await ask({ step: "survey", system: SURFACES_SYSTEM, user: surfacesUserPrompt(digest, excerpts, features), schema: SURFACES_SCHEMA })) as SurfacesOut;
           const id = ws.nextProposalId();
-          const p = proposalFromSurfaces({ id, submittedBy: args.flags.as ?? process.env.LASTRO_USER ?? "submitter", useCases, policy: cfg.review, digest }, out);
+          const p = proposalFromSurfaces({ id, submittedBy: args.flags.as ?? process.env.LASTRO_USER ?? "submitter", features, policy: cfg.review, digest }, out);
           ws.writeProposal(p);
           writeFileSync(ws.proposalPath(p, ".md"), `# ${p.name}\n\n${p.prose}\n`);
-          const s = summary(p, useCases);
+          const s = summary(p, features);
           return { code: s.ready ? 0 : 1, body: { status: "proposed", file: ws.proposalPath(p), ...s } };
         }
         const cfg = configOrEmpty(ws);
         if (!ws.exists()) ws.writeConfig(cfg);
-        const useCases = ws.useCases();
+        const features = ws.features();
         const digest = scanRepo(ws.root, scanOptions(args));
         const previous = args.flags.proposal ? ws.proposal(args.flags.proposal) : undefined;
         if (previous && !isBootstrap(previous)) throw new Exit(2, { error: `${previous.id} was written from prose; re-extract it with \`lastro propose\`` });
         const id = previous?.id ?? ws.nextProposalId();
         const submittedBy = args.flags.as ?? previous?.submittedBy ?? process.env.LASTRO_USER ?? "submitter";
         const excerpts = excerptsOf(ws.root, digest, args.flags.budget ? Number(args.flags.budget) : undefined);
-        let p = await surveyProposal(await pickAsk(args, ws.dir), { id, digest, submittedBy, useCases, policy: cfg.review, config: cfg, reserved: reservedUseCaseIds(ws.proposals(), id) }, excerpts);
+        let p = await surveyProposal(await pickAsk(args, ws.dir), { id, digest, submittedBy, features, policy: cfg.review, config: cfg, reserved: reservedFeatureIds(ws.proposals(), id) }, excerpts);
         if (previous) {
           p = carryProposalReview(previous, p);
           p.slug = previous.slug; // slugs are stable
         }
         ws.writeProposal(p);
         writeFileSync(ws.proposalPath(p, ".md"), p.prose);
-        const s = summary(p, useCases);
+        const s = summary(p, features);
         const big = digest.truncated.files || digest.truncated.commits;
         return {
           code: s.ready ? 0 : 1,
@@ -586,14 +586,14 @@ export async function main(argv: string[], emit?: Emit): Promise<{ code: number;
         };
       }
       case "status": {
-        const useCases = ws.useCases();
+        const features = ws.features();
         if (!rest[0] && !args.flags.proposal) {
           const all = ws.proposals().map((p) => ({ id: p.id, slug: p.slug, name: p.name, status: p.status, pending: pendingProposal(p).length }));
           const open = all.filter((p) => p.status !== "applied" && p.status !== "closed");
-          return { code: open.length ? 1 : 0, body: { status: "status", useCases: useCases.length, proofs: useCases.reduce((n, u) => n + passedProofs(u).length, 0), ...pendingUseCaseProofs(useCases), unproved: useCases.filter((u) => !passedProofs(u).length).map((u) => u.id), proposals: all } };
+          return { code: open.length ? 1 : 0, body: { status: "status", features: features.length, proofs: features.reduce((n, u) => n + passedProofs(u).length, 0), ...pendingFeatureProofs(features), unproved: features.filter((u) => !passedProofs(u).length).map((u) => u.id), proposals: all } };
         }
         const p = ws.proposal(rest[0] ?? args.flags.proposal);
-        const s = summary(p, useCases);
+        const s = summary(p, features);
         return { code: s.ready ? 0 : 1, body: { status: "status", ...s } };
       }
       case "review": {
@@ -601,7 +601,7 @@ export async function main(argv: string[], emit?: Emit): Promise<{ code: number;
         if (!who) throw new Exit(2, { error: "review needs --as <name>" });
         const [ref, action, ...xs] = rest;
         if (!ref || !action) throw new Exit(2, { error: "review needs a proposal and an action", usage: USAGE });
-        const useCases = ws.useCases();
+        const features = ws.features();
         const before = ws.proposal(ref);
         const r = reviewProposal(before, who);
         if (action === "approve") r.approve(...xs);
@@ -629,67 +629,67 @@ export async function main(argv: string[], emit?: Emit): Promise<{ code: number;
             mkdirSync(dirname(ws.file(to)), { recursive: true });
             copyFileSync(ws.file(ref), ws.file(to));
           }
-        // Fully reviewed: approve it, bound to the current use cases.
+        // Fully reviewed: approve it, bound to the current features.
         if (!pendingProposal(p).length && !p.hash) {
-          if (baselineOf(useCases) !== p.baseline) {
+          if (baselineOf(features) !== p.baseline) {
             ws.writeProposal(p);
-            throw new Exit(1, { status: "stale", error: `the use cases changed since ${p.id} was extracted: run \`lastro propose <prose-file> --proposal ${p.id}\` again` });
+            throw new Exit(1, { status: "stale", error: `the features changed since ${p.id} was extracted: run \`lastro propose <prose-file> --proposal ${p.id}\` again` });
           }
-          p = approveProposal(p, useCases);
+          p = approveProposal(p, features);
         }
         ws.writeProposal(p);
-        return { code: 0, body: { status: "reviewed", reviewer: who, ...summary(p, useCases) } };
+        return { code: 0, body: { status: "reviewed", reviewer: who, ...summary(p, features) } };
       }
       case "derive": {
         if (args.flags.quotes !== undefined) {
           const cfg = ws.config();
-          const useCases = ws.useCases();
-          const d = await quoteProofs(await pickAsk(args, ws.dir), useCases, ws.proposals(), cfg.models);
-          for (const u of d.useCases) ws.writeUseCase(u);
+          const features = ws.features();
+          const d = await quoteProofs(await pickAsk(args, ws.dir), features, ws.proposals(), cfg.models);
+          for (const u of d.features) ws.writeFeature(u);
           if (!d.quoted.length) return { code: 0, body: { status: "nothing-to-quote", note: "every established proof has its quotes" } };
           return { code: 0, body: { status: "quoted", proofs: d.quoted } };
         }
-        if (args.flags.usecases !== undefined) {
+        if (args.flags.features !== undefined) {
           const cfg = ws.config();
-          const useCases = ws.useCases();
-          const ids = isUseCaseList(args.flags.usecases) ? args.flags.usecases.split(",").map((x) => x.trim()) : undefined;
-          const d = await deriveUseCaseProofs(await pickAsk(args, ws.dir), useCases, ids, { models: cfg.models, subjects: Object.keys(cfg.subjects).length ? Object.keys(cfg.subjects) : Object.keys(cfg.models) });
-          for (const u of d.useCases) ws.writeUseCase(u);
-          if (!d.useCases.length) return { code: 0, body: { status: "nothing-to-derive", note: "every use case has passed proofs" } };
+          const features = ws.features();
+          const ids = isFeatureList(args.flags.features) ? args.flags.features.split(",").map((x) => x.trim()) : undefined;
+          const d = await deriveFeatureProofs(await pickAsk(args, ws.dir), features, ids, { models: cfg.models, subjects: Object.keys(cfg.subjects).length ? Object.keys(cfg.subjects) : Object.keys(cfg.models) });
+          for (const u of d.features) ws.writeFeature(u);
+          if (!d.features.length) return { code: 0, body: { status: "nothing-to-derive", note: "every feature has passed proofs" } };
           return {
             code: 0,
             body: {
               status: "derived",
-              useCases: d.useCases.map((u) => ({ id: u.id, name: u.name, proofs: d.derived.filter((x) => x.useCase === u.id).map((x) => ({ id: x.id, description: x.description, kind: x.check.kind })) })).filter((u) => u.proofs.length),
+              features: d.features.map((u) => ({ id: u.id, name: u.name, proofs: d.derived.filter((x) => x.feature === u.id).map((x) => ({ id: x.id, description: x.description, kind: x.check.kind })) })).filter((u) => u.proofs.length),
               unprovable: d.unprovable,
-              next: "lastro prove --usecases",
+              next: "lastro prove --features",
             },
           };
         }
         const cfg = ws.config();
-        const useCases = ws.useCases();
+        const features = ws.features();
         const p = ws.proposal(rest[0]);
         if (!p.hash) throw new Exit(1, { status: "review-pending", pending: pendingProposal(p) });
         const all = withSetup(cfg, p);
-        const next = await deriveProofs(await pickAsk(args, ws.dir), p, useCases, { models: all.models, subjects: Object.keys(all.subjects).length ? Object.keys(all.subjects) : Object.keys(all.models) });
+        const next = await deriveProofs(await pickAsk(args, ws.dir), p, features, { models: all.models, subjects: Object.keys(all.subjects).length ? Object.keys(all.subjects) : Object.keys(all.models) });
         ws.writeProposal(next);
         if (!next.hash)
-          return { code: 1, body: { status: "back-to-review", note: `Derivation raised decisions. Answer them with \`lastro review ${next.id} --as <name> answer <D> <option>\`, review the intents they reopened, and run \`lastro derive ${next.id}\` again.`, ...summary(next, useCases) } };
-        return { code: 0, body: { status: "derived", ...summary(next, useCases) } };
+          return { code: 1, body: { status: "back-to-review", note: `Derivation raised decisions. Answer them with \`lastro review ${next.id} --as <name> answer <D> <option>\`, review the intents they reopened, and run \`lastro derive ${next.id}\` again.`, ...summary(next, features) } };
+        return { code: 0, body: { status: "derived", ...summary(next, features) } };
       }
       case "prove": {
-        if (args.flags.usecases !== undefined) {
+        if (args.flags.features !== undefined) {
           const cfg = ws.config();
-          const module = args.flags.usecases !== "true" && !isUseCaseList(args.flags.usecases) ? args.flags.usecases : rest[0];
-          const r = await proveUseCases(ws.useCases(), { subjects: await loadSubjects(ws, cfg, args, module), models: cfg.models, rust: await rustProver(), ...smtOf(cfg) });
-          for (const u of r.useCases) ws.writeUseCase(u);
+          const module = args.flags.features !== "true" && !isFeatureList(args.flags.features) ? args.flags.features : rest[0];
+          const r = await proveFeatures(ws.features(), { subjects: await loadSubjects(ws, cfg, args, module), models: cfg.models, rust: await rustProver(), ...smtOf(cfg) });
+          for (const u of r.features) ws.writeFeature(u);
           return {
             code: r.run.ok ? 0 : 1,
             body: {
               status: r.run.ok ? "passed" : "failed",
               ok: r.run.ok,
               enginesAgree: r.run.enginesAgree ?? null,
-              passed: r.run.outcomes.filter((x) => x.role === "usecase" && x.passed).map((x) => x.proof),
+              passed: r.run.outcomes.filter((x) => x.role === "feature" && x.passed).map((x) => x.proof),
               failed: r.run.failed,
               regressions: r.run.regressions,
               failures: r.run.outcomes.filter((x) => !x.passed),
@@ -699,7 +699,7 @@ export async function main(argv: string[], emit?: Emit): Promise<{ code: number;
           };
         }
         const base = ws.config();
-        const useCases = ws.useCases();
+        const features = ws.features();
         const looksLikeModule = (x: string | undefined) => !!x && /\.(m?js|cjs|ts)$/.test(x);
         const ref = looksLikeModule(rest[0]) ? undefined : rest[0];
         const module = looksLikeModule(rest[0]) ? rest[0] : rest[1];
@@ -708,19 +708,19 @@ export async function main(argv: string[], emit?: Emit): Promise<{ code: number;
         const stream = args.flags.stream === "true" && emit ? emit : undefined;
         const subjects = counting(await loadSubjects(ws, cfg, args, module), stream);
         stream?.({ event: "start", proposal: p.id, proofs: p.proofs.map((x) => x.id) });
-        const proved = await proveProposal(p, useCases, { subjects, models: cfg.models, rust: await rustProver(), drive: driveRunner(ws, cfg.drivers), ...smtOf(cfg) });
+        const proved = await proveProposal(p, features, { subjects, models: cfg.models, rust: await rustProver(), drive: driveRunner(ws, cfg.drivers), ...smtOf(cfg) });
         const run = proved.run;
-        const proposal = await snapshotSide(ws, cfg, args, proved.proposal, useCases, "after", false, subjects);
+        const proposal = await snapshotSide(ws, cfg, args, proved.proposal, features, "after", false, subjects);
         if (stream) {
           for (const o of run.outcomes) stream({ event: "proof", proof: o.proof, role: o.role, verdict: o.verdict, passed: o.passed, ...(o.counterexample ? { counterexample: o.counterexample } : {}) });
           if (run.enginesAgree !== undefined) stream({ event: "crosscheck", enginesAgree: run.enginesAgree });
         }
         ws.writeProposal(proposal);
         ws.appendRun(proposal, run);
-        const receipt = writeReceipt(ws, proposal, useCases);
+        const receipt = writeReceipt(ws, proposal, features);
         const due = dueOf(proposal);
         const waiting = { ...(due.signoffs.length ? { signoffsDue: due.signoffs } : {}), ...(due.unexpected.length ? { unexpected: (proposal.unexpected ?? []).filter((u) => due.unexpected.includes(u.id)) } : {}), ...(due.changesRequested.length ? { changesRequested: due.changesRequested } : {}) };
-        return { code: run.ok ? 0 : 1, body: { status: run.ok ? (proposal.status === "proved" ? "proved" : "waiting-for-review") : "not-proved", proposal: proposal.id, ...runBody(run), ...waiting, receipt, feedback: feedbackOf(proposal, useCases) } };
+        return { code: run.ok ? 0 : 1, body: { status: run.ok ? (proposal.status === "proved" ? "proved" : "waiting-for-review") : "not-proved", proposal: proposal.id, ...runBody(run), ...waiting, receipt, feedback: feedbackOf(proposal, features) } };
       }
       case "show": {
         const id = rest[0];
@@ -731,7 +731,7 @@ export async function main(argv: string[], emit?: Emit): Promise<{ code: number;
           const pr = p.proofs.find((x) => x.id === id);
           if (pr) found = { proof: pr, models: withSetup(cfg, p).models };
         }
-        const established = ws.useCases().flatMap((u) => u.proofs).find((x) => x.id === id);
+        const established = ws.features().flatMap((u) => u.proofs).find((x) => x.id === id);
         if (established) found = { proof: established, models: cfg.models };
         if (!found) throw new Exit(1, { status: "not-found", error: `no proof ${id} in .lastro/proposals or .lastro/proof` });
         const r = renderProof(found.proof, found.models[found.proof.model]);
@@ -739,29 +739,29 @@ export async function main(argv: string[], emit?: Emit): Promise<{ code: number;
       }
       case "feedback": {
         const p = ws.proposal(rest[0]);
-        return { code: p.lastRun?.ok ? 0 : 1, body: { status: "feedback", proposal: p.id, feedback: feedbackOf(p, ws.useCases()) } };
+        return { code: p.lastRun?.ok ? 0 : 1, body: { status: "feedback", proposal: p.id, feedback: feedbackOf(p, ws.features()) } };
       }
       case "apply": {
-        const useCases = ws.useCases();
+        const features = ws.features();
         const p = ws.proposal(rest[0]);
-        const applied = applyProposal(p, useCases);
+        const applied = applyProposal(p, features);
         for (const id of applied.removed) {
-          const u = useCases.find((x) => x.id === id);
-          if (u) ws.removeUseCase(u);
+          const u = features.find((x) => x.id === id);
+          if (u) ws.removeFeature(u);
         }
-        for (const id of applied.written) ws.writeUseCase(applied.useCases.find((u) => u.id === id)!);
+        for (const id of applied.written) ws.writeFeature(applied.features.find((u) => u.id === id)!);
         if (applied.setup) {
           const cfg = configOrEmpty(ws);
           ws.writeConfig({ ...cfg, models: { ...cfg.models, ...applied.setup.models }, subjects: { ...cfg.subjects, ...applied.setup.subjects } });
         }
         ws.writeProposal(applied.proposal);
-        const receipt = writeReceipt(ws, applied.proposal, useCases);
+        const receipt = writeReceipt(ws, applied.proposal, features);
         return { code: 0, body: { status: "applied", proposal: p.id, written: applied.written, removed: applied.removed, baseline: applied.baseline, unproved: p.lastRun?.unproved ?? [], ...(applied.setup ? { config: { models: Object.keys(applied.setup.models), subjects: Object.keys(applied.setup.subjects) } } : {}), receipt } };
       }
       case "regress": {
         const cfg = ws.config();
-        const useCases = ws.useCases();
-        const run = await regress(useCases, { subjects: await loadSubjects(ws, cfg, args, rest[0]), models: cfg.models, rust: await rustProver(), ...smtOf(cfg) });
+        const features = ws.features();
+        const run = await regress(features, { subjects: await loadSubjects(ws, cfg, args, rest[0]), models: cfg.models, rust: await rustProver(), ...smtOf(cfg) });
         return { code: run.ok ? 0 : 1, body: { status: run.ok ? "no-regressions" : "regressions", ...runBody(run) } };
       }
       case "ui": {

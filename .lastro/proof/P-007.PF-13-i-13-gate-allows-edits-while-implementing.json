@@ -1,0 +1,68 @@
+{
+  "id": "P-007.PF-13",
+  "slug": "i-13-gate-allows-edits-while-implementing",
+  "name": "Edits only while implementing (as features)",
+  "description": "After the rename to features, this still holds: The gate allows source edits exactly when the proposal is approved, has proofs and its last run has not passed (or is stale).",
+  "intent": "P-007.I-13",
+  "feature": "F-039",
+  "model": "edit_gate",
+  "subject": "edit_gate",
+  "check": {
+    "kind": "clause",
+    "ensures": {
+      "op": "iff",
+      "args": [
+        {
+          "var": "out.allowEdit"
+        },
+        {
+          "op": "and",
+          "args": [
+            {
+              "var": "in.approved"
+            },
+            {
+              "var": "in.proofs"
+            },
+            {
+              "op": "not",
+              "args": [
+                {
+                  "op": "and",
+                  "args": [
+                    {
+                      "op": "eq",
+                      "args": [
+                        {
+                          "var": "in.run"
+                        },
+                        {
+                          "const": "ok"
+                        }
+                      ]
+                    },
+                    {
+                      "op": "not",
+                      "args": [
+                        {
+                          "var": "in.stale"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "the behavior itself does not change"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

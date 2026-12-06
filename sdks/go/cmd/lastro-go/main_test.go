@@ -157,11 +157,11 @@ func TestGoCLIAlone(t *testing.T) {
 		t.Fatalf("one line per run: %v", runs)
 	}
 	code, body = goCLI(t, ws, "apply", "P-001")
-	if code != 0 || !reflect.DeepEqual(ids(body["written"]), []string{"UC-001"}) {
+	if code != 0 || !reflect.DeepEqual(ids(body["written"]), []string{"F-001"}) {
 		t.Fatal(body)
 	}
-	var u lastro.UseCase
-	must(0, readJSON(filepath.Join(dir, ".lastro", "usecases", "UC-001-charge-shipping.json"), &u))
+	var u lastro.Feature
+	must(0, readJSON(filepath.Join(dir, ".lastro", "features", "F-001-charge-shipping.json"), &u))
 	if len(u.Proofs) != 0 || !reflect.DeepEqual(u.History, []string{"P-001"}) {
 		t.Fatal(u)
 	}
@@ -368,35 +368,35 @@ for await (const line of createInterface({ input: process.stdin })) process.stdo
 		t.Fatal(body)
 	}
 
-	// Proofs straight from an established use case: both CLIs ask the same derive question, the TS CLI writes
+	// Proofs straight from an established feature: both CLIs ask the same derive question, the TS CLI writes
 	// the pending proof to .lastro/proof/, and the Go CLI proves it.
-	write(t, filepath.Join(lastroDir, "usecases", "UC-002-members-ship-free.json"), obj{{"id", "UC-002"}, {"slug", "members-ship-free"}, {"name", "Members ship free"}, {"description", "A member never pays shipping."}, {"history", []string{}}})
-	_, tsBody = ts("derive", "--usecases")
-	_, goBody = goCLI(t, ws, "derive", "--usecases")
-	same("the derive --usecases handoff", tsBody, goBody)
+	write(t, filepath.Join(lastroDir, "features", "F-002-members-ship-free.json"), obj{{"id", "F-002"}, {"slug", "members-ship-free"}, {"name", "Members ship free"}, {"description", "A member never pays shipping."}, {"history", []string{}}})
+	_, tsBody = ts("derive", "--features")
+	_, goBody = goCLI(t, ws, "derive", "--features")
+	same("the derive --features handoff", tsBody, goBody)
 	write(t, tsBody["answer"].(string), map[string]any{
-		"proofs": []map[string]any{{"useCase": "UC-002", "slug": "members-free", "name": "Members free", "description": "A member never pays shipping.", "model": "shipping_fee", "subject": "shipping_fee",
+		"proofs": []map[string]any{{"feature": "F-002", "slug": "members-free", "name": "Members free", "description": "A member never pays shipping.", "model": "shipping_fee", "subject": "shipping_fee",
 			"kind": "clause", "requires": `{"var":"in.member"}`, "ensures": `{"op":"eq","args":[{"var":"out.fee"},{"const":0}]}`, "assumptions": []string{}, "inputJson": "", "expect": ""}},
 		"unprovable": []any{},
 	})
-	if code, body := ts("derive", "--usecases"); code != 0 {
+	if code, body := ts("derive", "--features"); code != 0 {
 		t.Fatal(body)
 	}
 	_, a = ts("status")
 	_, b = goCLI(t, ws, "status")
-	same("status with a pending use-case proof", a, b)
-	if !reflect.DeepEqual(ids(b["pendingProofs"]), []string{"UC-002.PF-01"}) {
+	same("status with a pending feature proof", a, b)
+	if !reflect.DeepEqual(ids(b["pendingProofs"]), []string{"F-002.PF-01"}) {
 		t.Fatal(b)
 	}
-	code, goBody = goCLI(t, ws, "prove", "--usecases", "--cmd", subject("shipping.mjs"))
-	if code != 0 || !reflect.DeepEqual(ids(goBody["passed"]), []string{"UC-002.PF-01"}) {
+	code, goBody = goCLI(t, ws, "prove", "--features", "--cmd", subject("shipping.mjs"))
+	if code != 0 || !reflect.DeepEqual(ids(goBody["passed"]), []string{"F-002.PF-01"}) {
 		t.Fatal(goBody)
 	}
 	_, a = ts("status")
 	_, b = goCLI(t, ws, "status")
-	same("status after prove --usecases", a, b)
-	if code, body := ts("derive", "--usecases", "UC-002"); code != 1 {
-		t.Fatalf("a proven use case is refused: %v", body)
+	same("status after prove --features", a, b)
+	if code, body := ts("derive", "--features", "F-002"); code != 1 {
+		t.Fatalf("a proven feature is refused: %v", body)
 	}
 }
 

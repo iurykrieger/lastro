@@ -1,1 +1,19 @@
-{ "name": "docs_notation", "inputs": { "page": { "type": "enum", "values": ["concepts/notation"] } }, "outputs": { "listed": { "type": "bool" }, "examplesMatch": { "type": "bool" } } }
+{
+  "name": "docs_notation",
+  "inputs": {
+    "page": {
+      "type": "enum",
+      "values": [
+        "concepts/notation"
+      ]
+    }
+  },
+  "outputs": {
+    "listed": {
+      "type": "bool"
+    },
+    "examplesMatch": {
+      "type": "bool"
+    }
+  }
+}

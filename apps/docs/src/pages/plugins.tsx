@@ -47,7 +47,7 @@ export function PluginAgents() {
           <P>
             Ask the agent to set up Lastro (the <C>setup</C> skill). It drafts the <A to="concepts/spec">model</A> of the decision core with you, runs{" "}
             <C>lastro init</C>, and writes <C>.lastro/plugin.json</C>. If the repository already has code, ask it to bootstrap the repository (the{" "}
-            <C>bootstrap</C> skill): it reads the code and its history into the use cases you review first, see{" "}
+            <C>bootstrap</C> skill): it reads the code and its history into the features you review first, see{" "}
             <A to="bootstrap">Existing repositories</A>.
           </P>
         </Step>
@@ -57,7 +57,7 @@ export function PluginAgents() {
             denied with the steps: write the change as prose in <C>.lastro/proposals/&lt;slug&gt;.md</C>, run <C>lastro propose</C>, start your review (the{" "}
             <C>propose</C> skill). The agent answers the <A to="cli/llm">LLM handoff</A> with its own model. When Claude Code leaves plan mode, the plan is
             saved there as a draft right away. <C>lastro propose</C> turns the draft into a{" "}
-            <A to="concepts/proposals">proposal</A> named <C>P-001-&lt;slug&gt;</C>, with intents grouped by the use case they add, change or remove.
+            <A to="concepts/proposals">proposal</A> named <C>P-001-&lt;slug&gt;</C>, with intents grouped by the feature they add, change or remove.
           </P>
         </Step>
         <Step title="You review, like a pull request">
@@ -81,7 +81,7 @@ export function PluginAgents() {
         </Step>
         <Step title="The harness checks the implementation">
           <P>
-            When the agent stops, the <C>Stop</C> hook builds and runs <C>lastro prove</C>: the proposal's proofs and every proof of the existing use cases. Failing proofs block the stop and go back to the agent with their
+            When the agent stops, the <C>Stop</C> hook builds and runs <C>lastro prove</C>: the proposal's proofs and every proof of the existing features. Failing proofs block the stop and go back to the agent with their
             counterexamples, up to <C>maxIterations</C>; then you take over. The board shows each proof: <C>✓</C> proved, <C>≈</C> evidenced, <C>✗</C> violated,{" "}
             <C>!</C> weak or vacuous, <C>○</C> pending.
           </P>
@@ -91,7 +91,7 @@ export function PluginAgents() {
             sign-offs still due; the user gives them with <C>lastro review</C>, and the proposal is not proved until they are in.
           </P>
           <P>
-            Once every proof passes, <C>lastro apply</C> adds the proofs to their use cases and the change is done: the next source edit is a new proposal,
+            Once every proof passes, <C>lastro apply</C> adds the proofs to their features and the change is done: the next source edit is a new proposal,
             and the flow starts again with its own intents.
           </P>
         </Step>
@@ -181,8 +181,8 @@ export function PluginReviewApp() {
     <>
       <H1>Review app</H1>
       <Lead>
-        A web app to browse the use cases, their proofs and the proposals, and to review intents together, the way a team reviews a pull request. Intent review
-        replaces code review, so it gets the same tools: a diff per use case, approvals per reviewer, threads, and a merge box that says what still blocks.
+        A web app to browse the features, their proofs and the proposals, and to review intents together, the way a team reviews a pull request. Intent review
+        replaces code review, so it gets the same tools: a diff per feature, approvals per reviewer, threads, and a merge box that says what still blocks.
       </Lead>
 
       <H2>Run it</H2>
@@ -218,21 +218,21 @@ $ LASTRO_DIR=../shop/.lastro npm run review   # any other workspace`} />
           ["Proposals", "Every proposal with its status, how many intents are settled, what blocks it, and how many intents wait for you."],
           ["Conversation", "The prose, the decisions to answer, the threads, and what the proposal does not promise."],
           [
-            "Use cases changed",
-            "One block per touched use case, like a changed file: its description before and after as a word diff, then its intents. Each intent shows the quote it came from, the proofs approving it replaces, and, once derived, its proofs as rules in the readable notation: hovering or focusing a condition highlights the words it comes from, and a toggle shows the LSL JSON. Filter by all, not settled, or waiting for me.",
+            "Features changed",
+            "One block per touched feature, like a changed file: its description before and after as a word diff, then its intents. Each intent shows the quote it came from, the proofs approving it replaces, and, once derived, its proofs as rules in the readable notation: hovering or focusing a condition highlights the words it comes from, and a toggle shows the LSL JSON. Filter by all, not settled, or waiting for me.",
           ],
           ["Proofs", "The proofs derived for the proposal, the ones it supersedes, and the last run."],
           [
             "Time-lapse",
-            "Every lastro prove run of the proposal while the code is written, as a Gantt: one bar per intent (failing, then passing since run n) and one row per proof, plus the use cases' regression proofs. Play it, scrub it, or click a run or a cell to see what the proof checks, its verdict, the counterexample, and what changed since the run before.",
+            "Every lastro prove run of the proposal while the code is written, as a Gantt: one bar per intent (failing, then passing since run n) and one row per proof, plus the features' regression proofs. Play it, scrub it, or click a run or a cell to see what the proof checks, its verdict, the counterexample, and what changed since the run before.",
           ],
-          ["Use cases", "The application today: every use case, its regression proofs, its history, and the changes open proposals make to it."],
+          ["Features", "The application today: every feature, its regression proofs, its history, and the changes open proposals make to it."],
         ]}
       />
 
       <H2>Reviewing</H2>
       <P>
-        Approve, amend or reject each intent, answer each decision, and comment in threads. Rejecting or amending an intent makes its use case's after stale: write
+        Approve, amend or reject each intent, answer each decision, and comment in threads. Rejecting or amending an intent makes its feature's after stale: write
         it by hand (<C>Edit after</C>) or ask the LLM to recombine it from the remaining intents; either way those intents need review again. When nothing blocks,
         the app approves the proposal under its policy, as the CLI does, and the approved intents become the brief for whoever writes the code.
       </P>

@@ -1,0 +1,43 @@
+{
+  "model": "prompt_notation",
+  "subject": "prompt_notation",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "step": "extract"
+      },
+      "before": {
+        "readable": false,
+        "asksQuotes": false
+      }
+    },
+    {
+      "input": {
+        "step": "derive"
+      },
+      "before": {
+        "readable": false,
+        "asksQuotes": true
+      }
+    },
+    {
+      "input": {
+        "step": "derive-features"
+      },
+      "before": {
+        "readable": false,
+        "asksQuotes": true
+      }
+    },
+    {
+      "input": {
+        "step": "quotes"
+      },
+      "before": {
+        "readable": false,
+        "asksQuotes": true
+      }
+    }
+  ]
+}

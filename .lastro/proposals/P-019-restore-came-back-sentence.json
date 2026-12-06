@@ -15,7 +15,7 @@
       "name": "Show a returning intent with its previous wording",
       "description": "An intent that came back to review after an approval is shown with its previous wording next to the new one, added and removed words marked and the reason (its text changed, or it only moved to another use case), in the plugin's Markdown review and in the review app.",
       "change": "modify",
-      "useCase": "UC-040",
+      "feature": "F-040",
       "provability": "formal",
       "source": {
         "quote": "an intent that came back to review after an approval is shown with\nits previous wording next to the new one",
@@ -27,9 +27,9 @@
       "approvals": []
     }
   ],
-  "useCases": [
+  "features": [
     {
-      "useCase": "UC-040",
+      "feature": "F-040",
       "slug": "review-intents-like-a-pull-request",
       "change": "modify",
       "name": "Review intents like a pull request",
@@ -54,98 +54,98 @@
   "snapshots": [
     {
       "intent": "P-019.I-01",
-      "feature": "UC-040",
+      "feature": "F-040",
       "kind": "examples",
       "side": "before",
-      "path": "docs/P-019/UC-040/I-01/before/examples-came_back.json",
+      "path": "docs/P-019/F-040/I-01/before/examples-came_back.json",
       "sha256": "c6a89a597b6976235f47c566344be265f12d84b24f0639b2b46af8b2bdd32a52"
     },
     {
       "intent": "P-019.I-01",
-      "feature": "UC-040",
+      "feature": "F-040",
       "kind": "examples",
       "side": "before",
-      "path": "docs/P-019/UC-040/I-01/before/examples-edit_gate.json",
+      "path": "docs/P-019/F-040/I-01/before/examples-edit_gate.json",
       "sha256": "9773d446eb569fa8bb9067bae4e72b3e6a0af155dc89947289b7f3914d890c40"
     },
     {
       "intent": "P-019.I-01",
-      "feature": "UC-040",
+      "feature": "F-040",
       "kind": "examples",
       "side": "before",
-      "path": "docs/P-019/UC-040/I-01/before/examples-review_guard.json",
+      "path": "docs/P-019/F-040/I-01/before/examples-review_guard.json",
       "sha256": "4eb69c890f63085b9d82cadac62222859bc21f4a1737485e268c6ada5b59535e"
     },
     {
       "intent": "P-019.I-01",
-      "feature": "UC-040",
+      "feature": "F-040",
       "kind": "examples",
       "side": "before",
-      "path": "docs/P-019/UC-040/I-01/before/examples-review_ui_open.json",
+      "path": "docs/P-019/F-040/I-01/before/examples-review_ui_open.json",
       "sha256": "8b663a6afcf498d92d08f2f0b68298a43dd11456af4af93632fdbbf5cdc61a71"
     },
     {
       "intent": "P-019.I-01",
-      "feature": "UC-040",
+      "feature": "F-040",
       "kind": "examples",
       "side": "before",
-      "path": "docs/P-019/UC-040/I-01/before/examples-ui_reviewer.json",
+      "path": "docs/P-019/F-040/I-01/before/examples-ui_reviewer.json",
       "sha256": "57294e3133cc24471cd65bf664830ec6673f776d5117b0e55c116e09dfcf6b2f"
     },
     {
       "intent": "P-019.I-01",
-      "feature": "UC-040",
+      "feature": "F-040",
       "kind": "examples",
       "side": "before",
-      "path": "docs/P-019/UC-040/I-01/before/examples-ui_tests.json",
+      "path": "docs/P-019/F-040/I-01/before/examples-ui_tests.json",
       "sha256": "c8426cf8ac4b31545d48f9fd18b956976b3e23ea50c3784fa08cb331ffa7f5b0"
     },
     {
       "intent": "P-019.I-01",
-      "feature": "UC-040",
+      "feature": "F-040",
       "kind": "contract",
       "side": "before",
-      "path": "docs/P-019/UC-040/I-01/before/model-came_back.json",
+      "path": "docs/P-019/F-040/I-01/before/model-came_back.json",
       "sha256": "db6ab658b6b11a5a45d961402a9206ce23b3389302060681382320e1732506f4"
     },
     {
       "intent": "P-019.I-01",
-      "feature": "UC-040",
+      "feature": "F-040",
       "kind": "contract",
       "side": "before",
-      "path": "docs/P-019/UC-040/I-01/before/model-edit_gate.json",
+      "path": "docs/P-019/F-040/I-01/before/model-edit_gate.json",
       "sha256": "bc3171cca261aaedd03644e57f3d9f788d2b4f230551b45fb62b1700462d9901"
     },
     {
       "intent": "P-019.I-01",
-      "feature": "UC-040",
+      "feature": "F-040",
       "kind": "contract",
       "side": "before",
-      "path": "docs/P-019/UC-040/I-01/before/model-review_guard.json",
+      "path": "docs/P-019/F-040/I-01/before/model-review_guard.json",
       "sha256": "7814070f052492a22c7040acba8a7b3f87950d33ff0110e8aa2135306bbaa7d1"
     },
     {
       "intent": "P-019.I-01",
-      "feature": "UC-040",
+      "feature": "F-040",
       "kind": "contract",
       "side": "before",
-      "path": "docs/P-019/UC-040/I-01/before/model-review_ui_open.json",
+      "path": "docs/P-019/F-040/I-01/before/model-review_ui_open.json",
       "sha256": "22f35fc26ab1ce16dec00676e4f80c32140468bec56bbcba4f425946a270749f"
     },
     {
       "intent": "P-019.I-01",
-      "feature": "UC-040",
+      "feature": "F-040",
       "kind": "contract",
       "side": "before",
-      "path": "docs/P-019/UC-040/I-01/before/model-ui_reviewer.json",
+      "path": "docs/P-019/F-040/I-01/before/model-ui_reviewer.json",
       "sha256": "f2e11e349c12733b6a06e121812b1442b1471fa0948b4ddcb55206248dc318b9"
     },
     {
       "intent": "P-019.I-01",
-      "feature": "UC-040",
+      "feature": "F-040",
       "kind": "contract",
       "side": "before",
-      "path": "docs/P-019/UC-040/I-01/before/model-ui_tests.json",
+      "path": "docs/P-019/F-040/I-01/before/model-ui_tests.json",
       "sha256": "0460ce6173d3d27157c8b97efe2199d70c8c82729a56781ab0c9943f7d79d0cb"
     }
   ]

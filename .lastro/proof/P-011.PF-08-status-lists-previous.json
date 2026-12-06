@@ -4,7 +4,7 @@
   "name": "lastro status lists the previous wording",
   "description": "lastro status lists an intent's previous wording exactly when it came back to review.",
   "intent": "P-011.I-07",
-  "useCase": "UC-048",
+  "feature": "F-048",
   "model": "previous_everywhere",
   "subject": "previous_everywhere",
   "check": {

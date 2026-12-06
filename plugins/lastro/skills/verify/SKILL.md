@@ -1,6 +1,6 @@
 ---
 name: verify
-description: Check the implementation against the proofs Lastro derived from the approved intents, plus every use case's proofs (regressions), show the progress board (passed, failed, pending) and fix the code until every proof passes. Use after implementing an approved Lastro proposal, or when the user asks whether the code satisfies the intents.
+description: Check the implementation against the proofs Lastro derived from the approved intents, plus every feature's proofs (regressions), show the progress board (passed, failed, pending) and fix the code until every proof passes. Use after implementing an approved Lastro proposal, or when the user asks whether the code satisfies the intents.
 ---
 
 # Verify the implementation
@@ -13,11 +13,11 @@ Without the plugin script, run `<cli> prove <P> <module> --export <name>` and `<
 
 When a proof fails:
 
-1. Read the counterexample: the input, what the code returned, and the proof it breaks. A failing use-case proof is
+1. Read the counterexample: the input, what the code returned, and the proof it breaks. A failing feature proof is
    a regression: behavior that must keep working, even if the change did not mean to touch it.
 2. Fix the code so the proof holds for every input, without breaking the others. Read the approved intent and the
-   use case's new description in `.lastro/proposals/<P>-<slug>.json` when the proof alone is not enough.
-3. Never edit the files in `.lastro/proposals/` (except the prose `.md`) or `.lastro/usecases/`, and never weaken a
+   feature's new description in `.lastro/proposals/<P>-<slug>.json` when the proof alone is not enough.
+3. Never edit the files in `.lastro/proposals/` (except the prose `.md`) or `.lastro/features/`, and never weaken a
    test or the model to get green. If you believe an intent or a proof is wrong, stop and tell the user: changing
    it is a review of the proposal (`propose` skill) that they make.
 4. Prove again.

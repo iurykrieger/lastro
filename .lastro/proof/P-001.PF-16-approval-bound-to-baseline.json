@@ -2,9 +2,9 @@
   "id": "P-001.PF-16",
   "slug": "approval-bound-to-baseline",
   "name": "Approval bound to the baseline",
-  "description": "A reviewed proposal is approved only while the use cases' ids, slugs, names and descriptions are what it was extracted against; proofs do not count.",
+  "description": "A reviewed proposal is approved only while the features' ids, slugs, names and descriptions are what it was extracted against; proofs do not count.",
   "intent": "P-001.I-24",
-  "useCase": "UC-009",
+  "feature": "F-009",
   "model": "baseline_binding",
   "subject": "baseline_binding",
   "check": {
@@ -64,7 +64,7 @@
   "verdict": "proved",
   "evidence": "formal",
   "because": [
-    "if the use cases changed since extraction, the approval is stale",
+    "if the features changed since extraction, the approval is stale",
     "The approval hash binds the baseline"
   ]
 }

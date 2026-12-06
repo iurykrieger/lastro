@@ -4,7 +4,7 @@
   "name": "A scenario's quote prints above given",
   "description": "A quoted scenario prints its quote as a comment line right above given.",
   "intent": "P-010.I-09",
-  "useCase": "UC-077",
+  "feature": "F-077",
   "model": "notation_scenario",
   "subject": "notation_scenario",
   "check": {

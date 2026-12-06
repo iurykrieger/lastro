@@ -4,7 +4,7 @@
   "name": "The pane opens a proof's notation",
   "description": "The board carries a proof's notation exactly when the plugin wrote it for the current proposal, and keeps one row per proof.",
   "intent": "P-010.I-13",
-  "useCase": "UC-045",
+  "feature": "F-045",
   "model": "board_notation",
   "subject": "board_notation",
   "check": {

@@ -4,7 +4,7 @@
   "name": "The first free port from 5175, on 127.0.0.1",
   "description": "With the first N ports from 5175 taken, the server listens on port 5175 + N, on 127.0.0.1 only.",
   "intent": "P-012.I-02",
-  "useCase": "UC-076",
+  "feature": "F-076",
   "model": "ui_port",
   "subject": "ui_port",
   "check": {

@@ -40,7 +40,7 @@ export function ProposalsPage() {
                   <span>
                     {c.settled}/{p.intents.length} intents settled
                   </span>
-                  <span>{p.useCases.length} use cases touched</span>
+                  <span>{p.features.length} features touched</span>
                   {pending > 0 && <span>{pending} blocking</span>}
                   {threads > 0 && (
                     <span className="inline-flex items-center gap-1">

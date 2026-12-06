@@ -6,40 +6,40 @@ Proofs move out of the use case files into one file each under .lastro/proof/, a
 
 ## Use cases
 
-### ✏️ UC-049 Keep proofs as regression tests (modify)
+### ✏️ F-049 Keep proofs as regression tests (modify)
 
 - Before: A proof that passed belongs to its use case, stored in the use case's file with its id, the intent and proposal it came from, its model, subject and check. prove(proposal) runs the proposal's pending proofs and the proofs of every use case except the ones the proposal supersedes, so a change that breaks any use case fails as a regression, on a touched use case or not; a superseded proof that still passes is noted, since the behavior may not have changed; failures go back to the implementer through feedback. lastro regress runs every use case's proofs alone, for example in CI. A use case with no proofs yet is reported as unproved rather than failing.
 - After: A proof that passed belongs to its use case, stored in its own file, .lastro/proof/<proof-id>-<slug>.json, with its id, slug, name, description, use case, model, subject, check, status and verdict, and the intent and proposal it came from when it came from one; the workspace finds a use case's proofs by their useCase field. Only passed proofs run as regression tests; a pending or failed proof derived from a use case does not. prove(proposal) runs the proposal's pending proofs and the proofs of every use case except the ones the proposal supersedes, so a change that breaks any use case fails as a regression, on a touched use case or not; a superseded proof that still passes is noted, since the behavior may not have changed; failures go back to the implementer through feedback. lastro regress runs every use case's proofs alone, for example in CI. A use case with no proofs yet is reported as unproved rather than failing.
 - **P-004.I-01** `approved` Every proof of a use case is stored in its own file, .lastro/proof/<proof-id>-<slug>.json, with its id, slug, name, description, use case, model, subject, check, status, verdict, and its intent and proposal when it has them.
 - Gains: P-004.PF-01
 
-### ✏️ UC-046 Store use cases and proposals (modify)
+### ✏️ F-046 Store use cases and proposals (modify)
 
-- Before: The workspace keeps one file per entity: each use case in .lastro/usecases/<id>-<slug>.json (id, slug, name, description, proofs, history) and each proposal in .lastro/proposals/<id>-<slug>.json, with its receipt next to it. Use cases are numbered UC-001, UC-002... and proposals P-001, P-002... with the next free number, never reused even after a removal; intents and proofs are numbered inside their proposal (P-007.I-03, P-007.PF-05) and keep that id when a proof moves to its use case. Slugs are kebab-case and stable: a rename changes only the name. intents.json, spec.json and proof.json are no longer written.
-- After: The workspace keeps one file per entity: each use case in .lastro/usecases/<id>-<slug>.json (id, slug, name, description, history), each proof of a use case in .lastro/proof/<proof-id>-<slug>.json and each proposal in .lastro/proposals/<id>-<slug>.json, with its receipt next to it. Use cases are numbered UC-001, UC-002... and proposals P-001, P-002... with the next free number, never reused even after a removal; intents and proofs are numbered inside their proposal (P-007.I-03, P-007.PF-05) and keep that id when a proof moves to its use case; proofs derived straight from a use case are numbered inside it (UC-003.PF-01). Slugs are kebab-case and stable: a rename changes only the name. intents.json, spec.json and proof.json are no longer written. A use case file that still carries a proofs list is read as before, and its proofs move to .lastro/proof/ the next time the workspace writes that use case.
+- Before: The workspace keeps one file per entity: each use case in .lastro/usecases/<id>-<slug>.json (id, slug, name, description, proofs, history) and each proposal in .lastro/proposals/<id>-<slug>.json, with its receipt next to it. Use cases are numbered F-001, F-002... and proposals P-001, P-002... with the next free number, never reused even after a removal; intents and proofs are numbered inside their proposal (P-007.I-03, P-007.PF-05) and keep that id when a proof moves to its use case. Slugs are kebab-case and stable: a rename changes only the name. intents.json, spec.json and proof.json are no longer written.
+- After: The workspace keeps one file per entity: each use case in .lastro/usecases/<id>-<slug>.json (id, slug, name, description, history), each proof of a use case in .lastro/proof/<proof-id>-<slug>.json and each proposal in .lastro/proposals/<id>-<slug>.json, with its receipt next to it. Use cases are numbered F-001, F-002... and proposals P-001, P-002... with the next free number, never reused even after a removal; intents and proofs are numbered inside their proposal (P-007.I-03, P-007.PF-05) and keep that id when a proof moves to its use case; proofs derived straight from a use case are numbered inside it (F-003.PF-01). Slugs are kebab-case and stable: a rename changes only the name. intents.json, spec.json and proof.json are no longer written. A use case file that still carries a proofs list is read as before, and its proofs move to .lastro/proof/ the next time the workspace writes that use case.
 - **P-004.I-02** `approved` Use case files are written without a proofs list; the workspace finds a use case's proofs by their useCase field.
 - **P-004.I-03** `approved` A use case file that still has a proofs list is read as before; its proofs move to .lastro/proof/ the next time that use case is written.
 - Gains: P-004.PF-02, P-004.PF-03
 
-### ✏️ UC-050 Apply a proposal (modify)
+### ✏️ F-050 Apply a proposal (modify)
 
 - Before: apply(proposal), in the library and as lastro apply <proposal>, refuses unless the proposal is approved, unchanged since approval, has no open decision, and every proof, new and regression, passes. It then writes each resulting use case (adds the use case file, replaces the description and name, or deletes the file of a removed use case), moves each passing proof into its use case as a regression test, removes the superseded proofs, appends the proposal id to each touched use case's history, records the new baseline hash in the receipt and sets the proposal's status to applied.
 - After: apply(proposal), in the library and as lastro apply <proposal>, refuses unless the proposal is approved, unchanged since approval, has no open decision, and every proof, new and regression, passes. It then writes each resulting use case (adds the use case file, replaces the description and name, or deletes the file of a removed use case), writes each passing proof to .lastro/proof/ as a regression test of its use case, deletes the files of the superseded proofs, appends the proposal id to each touched use case's history, records the new baseline hash in the receipt and sets the proposal's status to applied.
 - **P-004.I-04** `approved` apply writes each passing proof of the proposal to .lastro/proof/ and deletes the files of the proofs it supersedes.
 - Gains: P-004.PF-04
 
-### ✏️ UC-036 Share one workspace across CLIs (modify)
+### ✏️ F-036 Share one workspace across CLIs (modify)
 
 - Before: The TypeScript, .NET and Go CLIs read and write the same .lastro/ files (config.json, usecases/, proposals/ and llm/), so one can propose, another review, and a third derive, prove and apply. A proposal approved by one SDK has a valid approval hash for the others, and proofs and baselines hash the same in all three.
 - After: The TypeScript, .NET and Go CLIs read and write the same .lastro/ files (config.json, usecases/, proof/, proposals/ and llm/), so one can propose, another review, and a third derive, prove and apply. A proposal approved by one SDK has a valid approval hash for the others, and proofs and baselines hash the same in all three.
 - **P-004.I-05** `approved` The TypeScript, Go and .NET workspaces read and write the same .lastro/proof/ files.
 - Gains: P-004.PF-05
 
-### ➕ UC-054 Derive proofs from the established use cases (add)
+### ➕ F-054 Derive proofs from the established use cases (add)
 
-- After: lastro derive --usecases derives proofs straight from the established use cases, with no proposal and no intents: by default for every use case that has no proofs, or for the ids it is given (--usecases UC-003,UC-016). The derive step reads each use case's description, the models and subjects declared in .lastro/config.json and the proofs other use cases already have, and writes pending proofs numbered inside their use case (UC-003.PF-01) to .lastro/proof/. A use case the models cannot express gets no proof and is listed as unprovable with the reason. A use case that already has proofs is refused: its proofs change only through a proposal. lastro prove --usecases runs the pending proofs of the use cases together with every passed proof. A pending proof that passes becomes passed and from then on runs as a regression test, in prove and in lastro regress. A pending proof that fails stays failed and is reported with the note that the code is the reference: either the description is wrong, and a proposal fixes it, or the code has a bug the user decides about; it never goes back to the code as feedback.
+- After: lastro derive --usecases derives proofs straight from the established use cases, with no proposal and no intents: by default for every use case that has no proofs, or for the ids it is given (--usecases F-003,F-016). The derive step reads each use case's description, the models and subjects declared in .lastro/config.json and the proofs other use cases already have, and writes pending proofs numbered inside their use case (F-003.PF-01) to .lastro/proof/. A use case the models cannot express gets no proof and is listed as unprovable with the reason. A use case that already has proofs is refused: its proofs change only through a proposal. lastro prove --usecases runs the pending proofs of the use cases together with every passed proof. A pending proof that passes becomes passed and from then on runs as a regression test, in prove and in lastro regress. A pending proof that fails stays failed and is reported with the note that the code is the reference: either the description is wrong, and a proposal fixes it, or the code has a bug the user decides about; it never goes back to the code as feedback.
 - **P-004.I-06** `approved` lastro derive --usecases derives proofs from use case descriptions, with no proposal and no intents, for every use case without proofs or for the ids given.
-- **P-004.I-07** `approved` Proofs derived from a use case are pending and numbered inside it, UC-003.PF-01, reading the description, the declared models and subjects and the other use cases' proofs.
+- **P-004.I-07** `approved` Proofs derived from a use case are pending and numbered inside it, F-003.PF-01, reading the description, the declared models and subjects and the other use cases' proofs.
 - **P-004.I-08** `approved` A use case the declared models cannot express gets no proof and is listed as unprovable with the reason.
 - **P-004.I-09** `approved` derive --usecases refuses a use case that already has proofs; those change only through a proposal.
 - **P-004.I-10** `approved` lastro prove --usecases runs the pending use case proofs with every passed proof; a pending proof that passes becomes a regression test in prove and regress.
@@ -75,7 +75,7 @@ Proofs move out of the use case files into one file each under .lastro/proof/, a
 
 26 use-case proof(s) ran; 0 failed. Engines agree: yes.
 
-- Unproved use cases (no proofs yet): UC-003, UC-004, UC-006, UC-008, UC-011, UC-012, UC-014, UC-015, UC-016, UC-017, UC-018, UC-019, UC-020, UC-021, UC-022, UC-023, UC-024, UC-025, UC-026, UC-027, UC-028, UC-029, UC-030, UC-031, UC-032, UC-033, UC-034, UC-035, UC-037, UC-038, UC-040, UC-041, UC-042, UC-043, UC-044, UC-045
+- Unproved use cases (no proofs yet): F-003, F-004, F-006, F-008, F-011, F-012, F-014, F-015, F-016, F-017, F-018, F-019, F-020, F-021, F-022, F-023, F-024, F-025, F-026, F-027, F-028, F-029, F-030, F-031, F-032, F-033, F-034, F-035, F-037, F-038, F-040, F-041, F-042, F-043, F-044, F-045
 
 ## Decisions
 
@@ -85,5 +85,5 @@ Proofs move out of the use case files into one file each under .lastro/proof/, a
 
 - Proofs a proposal derived stay inside the proposal file until apply; only use case proofs live in .lastro/proof/.
 - derive --usecases writes no models or subjects: a use case it lists as unprovable needs a model added to .lastro/config.json first.
-- The usage of the other CLI commands (UC-030) changes.
+- The usage of the other CLI commands (F-030) changes.
 

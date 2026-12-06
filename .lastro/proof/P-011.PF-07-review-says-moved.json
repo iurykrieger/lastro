@@ -2,9 +2,9 @@
   "id": "P-011.PF-07",
   "slug": "review-says-moved",
   "name": "The review says when an intent only moved",
-  "description": "When only the use case changed, the review says the intent came back only because it moved, and shows no text change.",
+  "description": "When only the feature changed, the review says the intent came back only because it moved, and shows no text change.",
   "intent": "P-011.I-06",
-  "useCase": "UC-040",
+  "feature": "F-040",
   "model": "came_back",
   "subject": "came_back",
   "check": {
@@ -47,8 +47,8 @@
   "verdict": "proved",
   "evidence": "formal",
   "because": [
-    "comes back only because it moved to another use case",
-    "moved to another use case",
+    "comes back only because it moved to another feature",
+    "moved to another feature",
     "says so",
     "instead of showing a text change"
   ]

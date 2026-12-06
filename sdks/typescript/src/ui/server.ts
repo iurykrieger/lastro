@@ -2,7 +2,7 @@
  * The review UI's server: the review app (a built static site shipped in this package's `review/` folder) and its API
  * over a `.lastro/` workspace. `lastro ui` runs it; the review app's Vite plugin mounts the same handler in development.
  *
- *   GET  /api/workspace                  use cases, proposals, the default reviewer and the LLM mode
+ *   GET  /api/workspace                  features, proposals, the default reviewer and the LLM mode
  *   POST /api/proposals/:id/review       { as, action } → the proposal after the action
  *   GET  /api/files?path=docs/...        a snapshot file (screenshots, contracts, data, examples) under .lastro/docs/
  *   GET  /api/events                     server-sent "change" events when a file in .lastro/ changes
@@ -19,7 +19,7 @@ import { dirname, extname, join, normalize, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import type { AskJson } from "../llm/llm.js";
 import { recombineAfter } from "../llm/proposal.js";
-import { approveProposal, baselineOf, pendingProposal, reviewProposal, type Proposal, type UseCase } from "../proposal.js";
+import { approveProposal, baselineOf, pendingProposal, reviewProposal, type Proposal, type Feature } from "../proposal.js";
 import { sha256Hex } from "../sha256.js";
 import type { Model } from "../types.js";
 import { openWorkspace, writeJson, type RunRecord } from "../workspace.js";
@@ -72,7 +72,7 @@ export interface WorkspaceSnapshot {
   reviewer: string;
   /** How "recombine" reaches the LLM: Claude (ANTHROPIC_API_KEY set) or a handoff file an agent answers. */
   llm: "anthropic" | "handoff";
-  useCases: UseCase[];
+  features: Feature[];
   /** The models in config.json, by name. */
   models: Record<string, Model>;
   proposals: Proposal[];
@@ -91,8 +91,8 @@ export type ReviewAction =
   | { type: "comment"; on: string; text: string }
   | { type: "reply"; thread: string; text: string }
   | { type: "resolve"; thread: string }
-  | { type: "rewrite"; useCase: string; after: string }
-  | { type: "recombine"; useCase: string; instructions?: string }
+  | { type: "rewrite"; feature: string; after: string }
+  | { type: "recombine"; feature: string; instructions?: string }
   /** After the proof run: sign off an intent beyond proof (the after screenshots listed become references). */
   | { type: "signoff"; intent: string; references?: string[] }
   | { type: "request-changes"; intent: string; note: string }
@@ -221,7 +221,7 @@ export function createReviewApi(dir: string) {
       dir,
       reviewer: defaultReviewer(),
       llm: process.env.ANTHROPIC_API_KEY ? "anthropic" : "handoff",
-      useCases: ws.useCases(),
+      features: ws.features(),
       // The models the Behavior panel draws proofs over (config.json); none when the workspace has no config yet.
       models: existsSync(join(dir, "config.json")) ? ioModels(ws.config().models) : {},
       proposals,
@@ -269,11 +269,11 @@ export function createReviewApi(dir: string) {
           r.resolve(action.thread);
           break;
         case "rewrite":
-          r.rewriteAfter(action.useCase, action.after.trim());
+          r.rewriteAfter(action.feature, action.after.trim());
           break;
         case "recombine": {
-          const out = await recombineAfter(await pickAsk(dir), r.done(), action.useCase, action.instructions?.trim() || undefined);
-          r.rewriteAfter(action.useCase, out.after, out.name);
+          const out = await recombineAfter(await pickAsk(dir), r.done(), action.feature, action.instructions?.trim() || undefined);
+          r.rewriteAfter(action.feature, out.after, out.name);
           break;
         }
         case "signoff":
@@ -297,11 +297,11 @@ export function createReviewApi(dir: string) {
           mkdirSync(dirname(to), { recursive: true });
           copyFileSync(join(dir, ref), to);
         }
-      // Fully reviewed: approve it, bound to the current use cases (as `lastro review` does).
+      // Fully reviewed: approve it, bound to the current features (as `lastro review` does).
       if (!pendingProposal(p).length && !p.hash) {
-        const useCases = ws.useCases();
-        if (baselineOf(useCases) === p.baseline) p = approveProposal(p, useCases);
-        else note = `The use cases changed since ${p.id} was extracted: run \`lastro propose\` on its prose again before it can be approved.`;
+        const features = ws.features();
+        if (baselineOf(features) === p.baseline) p = approveProposal(p, features);
+        else note = `The features changed since ${p.id} was extracted: run \`lastro propose\` on its prose again before it can be approved.`;
       }
       ws.writeProposal(p);
       return { proposal: p, ...(note ? { note } : {}) };
@@ -389,7 +389,7 @@ export function createReviewHandler(dir: string, opts: ReviewHandlerOptions = {}
    * reporting its files while they are replaced or deleted). New folders are picked up as they appear.
    */
   function startWatching() {
-    for (const d of [dir, join(dir, "usecases"), join(dir, "proof"), join(dir, "proposals")]) {
+    for (const d of [dir, join(dir, "features"), join(dir, "proof"), join(dir, "proposals")]) {
       if (watchers.has(d) || !existsSync(d)) continue;
       const w = watch(d, () => {
         if (d === dir) startWatching();

@@ -1,1 +1,34 @@
-{ "name": "previous_wording", "inputs": { "status": { "type": "enum", "values": ["proposed", "approved", "amended", "rejected"] }, "changed": { "type": "bool" }, "reviewedAgain": { "type": "enum", "values": ["none", "approve", "amend", "reject"] } }, "outputs": { "hasPrevious": { "type": "bool" }, "keepsApprovedText": { "type": "bool" } } }
+{
+  "name": "previous_wording",
+  "inputs": {
+    "status": {
+      "type": "enum",
+      "values": [
+        "proposed",
+        "approved",
+        "amended",
+        "rejected"
+      ]
+    },
+    "changed": {
+      "type": "bool"
+    },
+    "reviewedAgain": {
+      "type": "enum",
+      "values": [
+        "none",
+        "approve",
+        "amend",
+        "reject"
+      ]
+    }
+  },
+  "outputs": {
+    "hasPrevious": {
+      "type": "bool"
+    },
+    "keepsApprovedText": {
+      "type": "bool"
+    }
+  }
+}

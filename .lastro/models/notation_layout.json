@@ -1,1 +1,46 @@
-{ "name": "notation_layout", "inputs": { "hasRequires": { "type": "bool" }, "requiresParts": { "type": "int", "min": 1, "max": 3, "label": "top-level parts of requires" }, "ensuresParts": { "type": "int", "min": 1, "max": 3, "label": "top-level parts of ensures" }, "quoted": { "type": "bool" } }, "outputs": { "header": { "type": "bool" }, "whenLine": { "type": "bool" }, "ensuresLine": { "type": "bool" }, "conditionLines": { "type": "int", "min": 0, "max": 6, "label": "condition lines" }, "commentLines": { "type": "int", "min": 0, "max": 6, "label": "comment lines" } } }
+{
+  "name": "notation_layout",
+  "inputs": {
+    "hasRequires": {
+      "type": "bool"
+    },
+    "requiresParts": {
+      "type": "int",
+      "min": 1,
+      "max": 3,
+      "label": "top-level parts of requires"
+    },
+    "ensuresParts": {
+      "type": "int",
+      "min": 1,
+      "max": 3,
+      "label": "top-level parts of ensures"
+    },
+    "quoted": {
+      "type": "bool"
+    }
+  },
+  "outputs": {
+    "header": {
+      "type": "bool"
+    },
+    "whenLine": {
+      "type": "bool"
+    },
+    "ensuresLine": {
+      "type": "bool"
+    },
+    "conditionLines": {
+      "type": "int",
+      "min": 0,
+      "max": 6,
+      "label": "condition lines"
+    },
+    "commentLines": {
+      "type": "int",
+      "min": 0,
+      "max": 6,
+      "label": "comment lines"
+    }
+  }
+}

@@ -4,7 +4,7 @@
   "name": "Go and .NET start the server through the TS CLI",
   "description": "lastro-go ui and the .NET CLI's ui start the review UI through the TypeScript CLI exactly when Node.js is on the PATH, and otherwise print how to start it.",
   "intent": "P-012.I-05",
-  "useCase": "UC-076",
+  "feature": "F-076",
   "model": "other_clis",
   "subject": "other_clis",
   "check": {

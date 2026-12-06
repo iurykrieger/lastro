@@ -48,7 +48,7 @@ func TestMachineDrivenAndPropertyProofsRunAsInTheTSSDK(t *testing.T) {
 		return fmt.Sprintf(`{"op":"ite","args":[{"op":"eq","args":[{"var":"in.pc_%d"},{"const":"done"}]},{"const":1},{"const":0}]}`, a)
 	}
 	pf := func(id, check string) string {
-		return fmt.Sprintf(`{"id":"P-001.PF-%s","slug":"pf-%s","name":"x","description":"x","intent":"P-001.I-01","useCase":"UC-001","model":"counter","subject":"counter","check":%s,"status":"pending"}`, id, id, check)
+		return fmt.Sprintf(`{"id":"P-001.PF-%s","slug":"pf-%s","name":"x","description":"x","intent":"P-001.I-01","feature":"F-001","model":"counter","subject":"counter","check":%s,"status":"pending"}`, id, id, check)
 	}
 	proofs := "[" + pf("01", `{"kind":"machine","clause":"invariant","ensures":{"op":"eq","args":[{"var":"in.n"},{"op":"add","args":[`+done(1)+`,`+done(2)+`]}]}}`) + "," +
 		pf("02", `{"kind":"machine","clause":"reach","ensures":{"op":"eq","args":[{"var":"in.n"},{"const":2}]}}`) + "," +

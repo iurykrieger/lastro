@@ -1,10 +1,10 @@
 {
   "id": "P-001.PF-06",
   "slug": "use-case-must-fit-the-change",
-  "name": "The named use case must fit the change",
-  "description": "Without replaced proofs, extraction accepts an add only for a new use case and a modify or remove only for an existing one.",
+  "name": "The named feature must fit the change",
+  "description": "Without replaced proofs, extraction accepts an add only for a new feature and a modify or remove only for an existing one.",
   "intent": "P-001.I-12",
-  "useCase": "UC-002",
+  "feature": "F-002",
   "model": "extraction_rules",
   "subject": "extraction_rules",
   "check": {
@@ -59,6 +59,6 @@
   "evidence": "formal",
   "because": [
     "Extraction is rejected",
-    "a modify or remove names an unknown use case, an add does not reserve a new id"
+    "a modify or remove names an unknown feature, an add does not reserve a new id"
   ]
 }

@@ -1,10 +1,10 @@
 {
   "id": "P-010.PF-09",
   "slug": "usecase-quotes-verbatim",
-  "name": "derive --usecases keeps verbatim quotes and rejects the rest",
-  "description": "When derive --usecases' answer has quotes, it is accepted exactly when there is one per condition and each is found verbatim in the use case's description, and the accepted quotes are kept.",
+  "name": "derive --features keeps verbatim quotes and rejects the rest",
+  "description": "When derive --features' answer has quotes, it is accepted exactly when there is one per condition and each is found verbatim in the feature's description, and the accepted quotes are kept.",
   "intent": "P-010.I-08",
-  "useCase": "UC-054",
+  "feature": "F-054",
   "model": "because_check",
   "subject": "because_check",
   "check": {
@@ -19,7 +19,7 @@
               "var": "in.source"
             },
             {
-              "const": "usecase"
+              "const": "feature"
             }
           ]
         },
@@ -90,7 +90,7 @@
     "assumptions": []
   },
   "because": [
-    "lastro derive --usecases",
+    "lastro derive --features",
     "writes the same `because` quotes",
     "rejects the answer when a quote is not found verbatim in it",
     "taken from the feature's description"

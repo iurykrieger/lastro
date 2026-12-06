@@ -4,7 +4,7 @@
   "name": "Coverage is complete when every input has a row and none is nondeterministic or out of domain",
   "description": "The prover calls coverage complete exactly when every input has a row and no row is nondeterministic or out of domain; a repeated row with the same output still counts.",
   "intent": "P-005.I-02",
-  "useCase": "UC-025",
+  "feature": "F-025",
   "model": "crosscheck",
   "subject": "crosscheck",
   "check": {
@@ -34,7 +34,7 @@
     "assumptions": []
   },
   "replaces": [
-    "UC-025.PF-01"
+    "F-025.PF-01"
   ],
   "status": "passed",
   "verdict": "proved",

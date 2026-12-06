@@ -1,1 +1,56 @@
-{ "name": "notation_operator", "inputs": { "op": { "type": "enum", "values": ["and", "or", "not", "ite", "implies", "iff", "eq", "neq", "lt", "le", "gt", "ge", "add", "sub", "mul", "in", "call", "input", "output"] } }, "outputs": { "form": { "type": "enum", "values": ["and", "or", "not", "if then else", "implies", "exactly when", "=", "!=", "<", "<=", ">", ">=", "+", "-", "*", "is one of", "name(args)", "input.<name>", "output.<name>", "none"] } } }
+{
+  "name": "notation_operator",
+  "inputs": {
+    "op": {
+      "type": "enum",
+      "values": [
+        "and",
+        "or",
+        "not",
+        "ite",
+        "implies",
+        "iff",
+        "eq",
+        "neq",
+        "lt",
+        "le",
+        "gt",
+        "ge",
+        "add",
+        "sub",
+        "mul",
+        "in",
+        "call",
+        "input",
+        "output"
+      ]
+    }
+  },
+  "outputs": {
+    "form": {
+      "type": "enum",
+      "values": [
+        "and",
+        "or",
+        "not",
+        "if then else",
+        "implies",
+        "exactly when",
+        "=",
+        "!=",
+        "<",
+        "<=",
+        ">",
+        ">=",
+        "+",
+        "-",
+        "*",
+        "is one of",
+        "name(args)",
+        "input.<name>",
+        "output.<name>",
+        "none"
+      ]
+    }
+  }
+}

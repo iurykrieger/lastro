@@ -1,12 +1,12 @@
 {
   "id": "P-004.PF-07",
   "slug": "proofs-numbered-in-use-case",
-  "name": "Proofs are numbered inside the use case",
-  "description": "A derived proof is numbered after the use case's existing proofs (PF-01, or PF-02 after a pending one).",
+  "name": "Proofs are numbered inside the feature",
+  "description": "A derived proof is numbered after the feature's existing proofs (PF-01, or PF-02 after a pending one).",
   "intent": "P-004.I-07",
-  "useCase": "UC-054",
-  "model": "usecase_derive",
-  "subject": "usecase_derive",
+  "feature": "F-054",
+  "model": "feature_derive",
+  "subject": "feature_derive",
   "check": {
     "kind": "clause",
     "ensures": {
@@ -45,6 +45,6 @@
   "verdict": "proved",
   "evidence": "formal",
   "because": [
-    "Proofs derived from a use case are pending and numbered inside it, UC-003.PF-01"
+    "Proofs derived from a feature are pending and numbered inside it, F-003.PF-01"
   ]
 }

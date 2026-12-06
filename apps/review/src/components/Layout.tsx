@@ -80,10 +80,10 @@ function FlashBar() {
   );
 }
 
-export function Layout({ section, children }: { section: "proposals" | "usecases"; children: ReactNode }) {
+export function Layout({ section, children }: { section: "proposals" | "features"; children: ReactNode }) {
   const nav = [
     { key: "proposals", label: "Proposals" },
-    { key: "usecases", label: "Use cases" },
+    { key: "features", label: "Features" },
   ] as const;
   return (
     <div className="min-h-screen">

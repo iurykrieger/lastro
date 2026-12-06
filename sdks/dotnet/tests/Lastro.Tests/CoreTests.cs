@@ -221,7 +221,7 @@ public class CoreTests
         Assert.Equal(json, LastroJson.Serialize(Lsl.Parse(json)));
     }
 
-    /// <summary>P-011: a renumbered added use case keeps the review (matched by slug), and an approved intent whose
+    /// <summary>P-011: a renumbered added feature keeps the review (matched by slug), and an approved intent whose
     /// text changed comes back with the approved wording as Previous, cleared by the next review.</summary>
     [Fact]
     public void CarriedReviewMatchesBySlugAndKeepsThePreviousWording()
@@ -231,8 +231,8 @@ public class CoreTests
         var input = new ProposeInput("P-001", File.ReadAllText(Path.Combine(shipping, "prose.md")), "ana", [], new ProposalPolicy());
         var reviewed = Proposals.Review(Proposals.FromExtraction(input, answer), "ana").ApproveAll().Done();
 
-        var renumbered = Proposals.CarryReview(reviewed, Proposals.FromExtraction(input with { Reserved = ["UC-001"] }, answer));
-        Assert.Equal("UC-002", renumbered.UseCases[0].UseCase);
+        var renumbered = Proposals.CarryReview(reviewed, Proposals.FromExtraction(input with { Reserved = ["F-001"] }, answer));
+        Assert.Equal("F-002", renumbered.Features[0].Feature);
         Assert.All(renumbered.Intents, i => { Assert.Equal("approved", i.Status); Assert.Null(i.Previous); });
 
         var edited = answer.DeepClone();
@@ -241,7 +241,7 @@ public class CoreTests
         var back = Proposals.CarryReview(reviewed, Proposals.FromExtraction(input, edited));
         Assert.Equal("proposed", back.Intents[0].Status);
         Assert.Equal(old, back.Intents[0].Previous!.Description);
-        Assert.Equal(reviewed.UseCases[0].Slug, back.Intents[0].Previous!.UseCase);
+        Assert.Equal(reviewed.Features[0].Slug, back.Intents[0].Previous!.Feature);
         Assert.Equal(["ana"], back.Intents[0].Previous!.Approvals);
         Assert.Null(back.Intents[1].Previous);
         Assert.Null(Proposals.Review(back, "ana").Approve(back.Intents[0].Id).Done().Intents[0].Previous);

@@ -4,7 +4,7 @@
   "name": "Ready to approve",
   "description": "A proposal is ready exactly when every decision is answered, no thread is open, and each intent is rejected or approved or amended with the required approvals.",
   "intent": "P-001.I-23",
-  "useCase": "UC-009",
+  "feature": "F-009",
   "model": "approval_policy",
   "subject": "approval_policy",
   "check": {

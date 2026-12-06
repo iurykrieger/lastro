@@ -4,7 +4,7 @@
   "name": "Derive keeps verbatim quotes and rejects the rest",
   "description": "When derive's answer has quotes, it is accepted exactly when there is one per condition and each is found verbatim in the intent's text, and the accepted quotes are kept.",
   "intent": "P-010.I-07",
-  "useCase": "UC-013",
+  "feature": "F-013",
   "model": "because_check",
   "subject": "because_check",
   "check": {

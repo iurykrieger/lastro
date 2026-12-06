@@ -4,7 +4,7 @@
   "name": "The hook starts lastro ui when something new waits",
   "description": "After a lastro command, the hook starts lastro ui exactly when something new waits for review and the UI is on.",
   "intent": "P-012.I-06",
-  "useCase": "UC-040",
+  "feature": "F-040",
   "model": "review_ui_open",
   "subject": "review_ui_open",
   "check": {

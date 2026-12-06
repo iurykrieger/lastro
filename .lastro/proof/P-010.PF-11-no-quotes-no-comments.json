@@ -4,7 +4,7 @@
   "name": "Proofs without quotes render without comments",
   "description": "A clause without quotes prints no comment line.",
   "intent": "P-010.I-09",
-  "useCase": "UC-077",
+  "feature": "F-077",
   "model": "notation_layout",
   "subject": "notation_layout",
   "check": {

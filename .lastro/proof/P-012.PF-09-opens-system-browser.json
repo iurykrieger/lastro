@@ -4,7 +4,7 @@
   "name": "The hook opens the system's browser",
   "description": "The hook opens the page in the system's default browser exactly when the UI started for something new and the agent has no browser of its own.",
   "intent": "P-012.I-07",
-  "useCase": "UC-040",
+  "feature": "F-040",
   "model": "review_ui_open",
   "subject": "review_ui_open",
   "check": {

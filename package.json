@@ -16,6 +16,7 @@
     "docs": "npm run dev -w @lastro/docs",
     "build:docs": "npm run build -w @lastro/docs",
     "review": "npm run dev -w @lastro/review",
-    "build:review": "npm run build -w @lastro/review"
+    "build:review": "npm run build -w @lastro/review",
+    "build:ui": "npm run build -w lastro && npm run build:ui -w @lastro/review"
   }
 }

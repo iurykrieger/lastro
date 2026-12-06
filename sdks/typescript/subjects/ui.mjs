@@ -1,0 +1,196 @@
+// `lastro ui` (UC-076, P-012) as subjects Lastro can prove: the real review server (dist/src/ui/server.js) and the
+// real CLIs (TypeScript in process; Go and .NET as built binaries), on throwaway workspaces, with a stand-in for the
+// built review app. The models are in .lastro/models/.
+import { spawnSync } from "node:child_process";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { createServer } from "node:net";
+import { tmpdir } from "node:os";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { main } from "../dist/src/cli.js";
+import { UI_PORT, UI_IDLE_MS, createReviewApi, idleExpired, serveReview, uiFile } from "../dist/src/ui/server.js";
+
+const CLI = fileURLToPath(new URL("../dist/src/cli.js", import.meta.url));
+const SDK = fileURLToPath(new URL("..", import.meta.url));
+const REPO = join(SDK, "..", "..");
+
+function app() {
+  const dir = mkdtempSync(join(tmpdir(), "lastro-ui-app-"));
+  writeFileSync(join(dir, "index.html"), "<!doctype html><title>Lastro review</title>");
+  return dir;
+}
+
+async function withWorkspace(f) {
+  const root = mkdtempSync(join(tmpdir(), "lastro-ui-subject-"));
+  const lastro = join(root, ".lastro");
+  const saved = { app: process.env.LASTRO_REVIEW_APP, idle: process.env.LASTRO_UI_IDLE_MS };
+  process.env.LASTRO_REVIEW_APP = app();
+  process.env.LASTRO_UI_IDLE_MS = "60000";
+  const pids = new Set();
+  try {
+    await main(["init", "--dir", lastro]);
+    return await f(root, lastro, pids);
+  } finally {
+    for (const pid of pids) {
+      try {
+        process.kill(pid);
+      } catch {
+        /* stopped */
+      }
+    }
+    if (saved.app === undefined) delete process.env.LASTRO_REVIEW_APP;
+    else process.env.LASTRO_REVIEW_APP = saved.app;
+    if (saved.idle === undefined) delete process.env.LASTRO_UI_IDLE_MS;
+    else process.env.LASTRO_UI_IDLE_MS = saved.idle;
+    rmSync(root, { recursive: true, force: true });
+  }
+}
+
+const occupy = (port) =>
+  new Promise((ok, fail) => {
+    const s = createServer();
+    s.once("error", fail);
+    s.listen(port, "127.0.0.1", () => ok(s));
+  });
+
+// I-02: the first free port, counted from 5175, on 127.0.0.1 only. The run counts from a high port, so a review server
+// already open on this machine does not change the answer, and reports the port as counted from UI_PORT.
+export async function uiPort({ taken }) {
+  const from = 47175 + Math.floor(Math.random() * 100) * 60;
+  const blockers = [];
+  for (let i = 0; i < taken; i++) blockers.push(await occupy(from + i));
+  const root = mkdtempSync(join(tmpdir(), "lastro-ui-port-"));
+  try {
+    const s = await serveReview({ dir: join(root, ".lastro"), app: app(), from, idleMs: 0 });
+    const address = s.server.address();
+    await s.close();
+    return { port: UI_PORT + (s.port - from), loopback: address.address === "127.0.0.1" };
+  } finally {
+    for (const b of blockers) b.close();
+    rmSync(root, { recursive: true, force: true });
+  }
+}
+
+// I-02, I-03: `lastro ui` prints the page and the server's pid; a second one reuses the server ui.json names, when it answers.
+export async function uiReuse({ recorded, answers }) {
+  return withWorkspace(async (root, lastro, pids) => {
+    if (recorded && answers) {
+      const first = await main(["ui", "--dir", lastro]);
+      pids.add(first.body.pid);
+    } else if (recorded) {
+      // ui.json names a live process (this one) on a port where nothing answers.
+      const closed = await occupy(0);
+      const port = closed.address().port;
+      closed.close();
+      mkdirSync(dirname(uiFile(lastro)), { recursive: true });
+      writeFileSync(uiFile(lastro), JSON.stringify({ url: `http://127.0.0.1:${port}/#/proposals`, port, pid: process.pid, dir: lastro, startedAt: new Date(0).toISOString() }));
+    }
+    const r = await main(["ui", "--dir", lastro]);
+    if (typeof r.body.pid === "number") pids.add(r.body.pid);
+    const info = JSON.parse(readFileSync(uiFile(lastro), "utf8"));
+    return {
+      reused: r.body.reused === true,
+      printsAddress: r.code === 0 && /^http:\/\/127\.0\.0\.1:\d+\/#\/proposals$/.test(r.body.url) && r.body.pid === info.pid && r.body.url.startsWith(`http://127.0.0.1:${info.port}/`),
+    };
+  });
+}
+
+// I-04: the server stops once it has gone 30 minutes without a request.
+export function uiIdle({ minutes }) {
+  return { stops: idleExpired(0, minutes * 60_000), idleMinutes: UI_IDLE_MS / 60_000 };
+}
+
+// I-01: the lastro package ships the built review app (npm's `files` in sdks/typescript/package.json).
+export function packageFiles({ file }) {
+  const pkg = JSON.parse(readFileSync(join(SDK, "package.json"), "utf8"));
+  return { shipped: pkg.files.some((f) => file === f || file.startsWith(`${f}/`)) };
+}
+
+// I-10: the UI records each action with the reviewer's own name (by default LASTRO_REVIEWER), never an agent's.
+const MODEL = { name: "toy", inputs: { x: { type: "int", min: 0, max: 9 } }, outputs: { y: { type: "int", min: 0, max: 9 } } };
+const EXTRACTION = {
+  name: "Echo", slug: "echo", description: "The code echoes its input.", decisions: [], notPromised: [],
+  intents: [{ slug: "echo-input", name: "Echo the input", description: "y is always x.", change: "add", useCase: "echo", provability: "formal", beyondProofReason: "none", quote: "Return the input unchanged.", replaces: [], views: [] }],
+  useCases: [{ slug: "echo", change: "add", name: "Echo", after: "The code returns its input unchanged." }],
+};
+export async function uiReviewer({ name }) {
+  return withWorkspace(async (root, lastro) => {
+    writeFileSync(join(root, "model.json"), JSON.stringify(MODEL));
+    writeFileSync(join(root, "prose.md"), "Return the input unchanged.\n");
+    await main(["init", "--model", join(root, "model.json"), "--dir", lastro]);
+    const first = await main(["propose", join(root, "prose.md"), "--as", "ana", "--dir", lastro, "--llm", "handoff"]);
+    writeFileSync(first.body.answer, JSON.stringify(EXTRACTION));
+    await main(["propose", join(root, "prose.md"), "--as", "ana", "--dir", lastro, "--llm", "handoff"]);
+    const saved = process.env.LASTRO_REVIEWER;
+    process.env.LASTRO_REVIEWER = name;
+    try {
+      const api = createReviewApi(lastro);
+      const defaultFromEnv = api.snapshot().reviewer === name;
+      let recorded = false;
+      try {
+        const r = await api.review("P-001", api.snapshot().reviewer, { type: "approve", intent: "P-001.I-01" });
+        recorded = (r.proposal.intents[0].approvals ?? []).includes(name);
+      } catch {
+        recorded = false;
+      }
+      return { recorded, defaultFromEnv };
+    } finally {
+      if (saved === undefined) delete process.env.LASTRO_REVIEWER;
+      else process.env.LASTRO_REVIEWER = saved;
+    }
+  });
+}
+
+// I-05: the Go and .NET CLIs start the server through the TypeScript CLI when Node.js is on the PATH, and otherwise say how.
+let goBinary;
+function otherCli(cli) {
+  if (cli === "go") {
+    if (!goBinary) {
+      goBinary = join(mkdtempSync(join(tmpdir(), "lastro-go-")), process.platform === "win32" ? "lastro-go.exe" : "lastro-go");
+      const b = spawnSync("go", ["build", "-o", goBinary, "./cmd/lastro-go"], { cwd: join(REPO, "sdks", "go"), encoding: "utf8" });
+      if (b.status !== 0) throw new Error(`go build failed: ${b.stderr}`);
+    }
+    return [goBinary, []];
+  }
+  const dll = join(REPO, "sdks", "dotnet", "src", "Lastro.Cli", "bin", "Debug", "net8.0", "Lastro.Cli.dll");
+  if (!existsSync(dll)) {
+    const b = spawnSync("dotnet", ["build", join(REPO, "sdks", "dotnet", "src", "Lastro.Cli")], { encoding: "utf8" });
+    if (b.status !== 0) throw new Error(`dotnet build failed: ${b.stdout}`);
+  }
+  const dotnet = spawnSync(process.platform === "win32" ? "where" : "which", ["dotnet"], { encoding: "utf8" }).stdout.trim().split("\n")[0];
+  return [dotnet, [dll]];
+}
+
+export async function otherClis({ cli, node }) {
+  return withWorkspace(async (root, lastro, pids) => {
+    const [exe, pre] = otherCli(cli);
+    const sep = process.platform === "win32" ? ";" : ":";
+    // With Node: the folder that holds node first. Without: an empty folder, so `node` is not found.
+    const PATH = node ? `${dirname(process.execPath)}${sep}${process.env.PATH}` : mkdtempSync(join(tmpdir(), "lastro-no-node-"));
+    const env = { ...process.env, PATH, LASTRO_NODE_CLI: `"${process.execPath}" "${CLI}"` };
+    const r = spawnSync(exe, [...pre, "ui", "--dir", lastro], { cwd: root, encoding: "utf8", env });
+    let body = {};
+    try {
+      body = JSON.parse(r.stdout);
+    } catch {
+      body = {};
+    }
+    if (typeof body.pid === "number") pids.add(body.pid);
+    return {
+      delegated: r.status === 0 && body.status === "ui" && /^http:\/\/127\.0\.0\.1:\d+\/#\/proposals$/.test(body.url ?? ""),
+      hint: r.status === 2 && /needs Node\.js/.test(body.error ?? "") && (body.hint ?? "").startsWith("npx lastro ui --dir "),
+    };
+  });
+}
+
+// I-13: the tests that keep this true exist: the plugin's, through the real CLI, and the review app's, against `lastro ui`.
+const TESTS = {
+  "plugin-opens-once": [join(REPO, "plugins", "lastro", "test", "plugin.test.mjs"), /test\("a new proposal opens in the review UI once; another command does not open it again, a re-extraction does"/],
+  "plugin-system-browser": [join(REPO, "plugins", "lastro", "test", "plugin.test.mjs"), /test\("without a browser of the agent's own, the hook opens the page in the system's browser"/],
+  "plugin-falls-back": [join(REPO, "plugins", "lastro", "test", "plugin.test.mjs"), /test\("when the review UI cannot start, the review falls back to the chat/],
+  "review-app-on-lastro-ui": [join(REPO, "apps", "review", "playwright.config.ts"), /command: `[^`]*dist\/src\/cli\.js ui --serve /],
+};
+export function uiTests({ test }) {
+  const [file, pattern] = TESTS[test];
+  return { present: existsSync(file) && pattern.test(readFileSync(file, "utf8")) };
+}

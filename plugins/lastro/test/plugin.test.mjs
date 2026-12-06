@@ -3,11 +3,11 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { handle } from "../scripts/lastro-plugin.mjs";
+import { browserOf, handle } from "../scripts/lastro-plugin.mjs";
 import { classify, editedPaths, globToRegExp, isReviewCommand, loadWorkspace, renderBoard, renderLine, renderReview, snapshot, tally, wordDiff, wrap } from "../scripts/lib.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -18,6 +18,9 @@ const plugin = join(here, "..", "scripts", "lastro-plugin.mjs");
 const skip = !existsSync(cliJs) && "build the TS SDK first: npm run build -w lastro";
 
 delete process.env.ANTHROPIC_API_KEY; // the LLM steps go through the handoff, answered from the example
+// No built review app by default, so `lastro ui` cannot start and the review falls back to the chat; the review UI's
+// own tests point LASTRO_REVIEW_APP at a stand-in app.
+process.env.LASTRO_REVIEW_APP = join(tmpdir(), "lastro-no-review-app");
 const CLI = `node ${cliJs}`;
 const claude = { LASTRO_HARNESS: "claude" };
 const codex = { LASTRO_HARNESS: "codex" };
@@ -174,6 +177,100 @@ test("the full review reaches the agent once per proposal; later answers add one
   assert.match(bash("lastro review P-001 --as ana amend I-02 x").hookSpecificOutput.additionalContext, /^Show the user this review/);
 });
 
+/** A stand-in for the built review app, so `lastro ui` can serve it. */
+function withReviewApp(f) {
+  const app = mkdtempSync(join(tmpdir(), "lastro-app-"));
+  writeFileSync(join(app, "index.html"), "<!doctype html><title>Lastro review</title>");
+  const saved = process.env.LASTRO_REVIEW_APP;
+  process.env.LASTRO_REVIEW_APP = app;
+  process.env.LASTRO_UI_IDLE_MS = "60000";
+  const pids = new Set();
+  try {
+    return f(pids);
+  } finally {
+    process.env.LASTRO_REVIEW_APP = saved;
+    delete process.env.LASTRO_UI_IDLE_MS;
+    for (const pid of pids) {
+      try {
+        process.kill(pid);
+      } catch {
+        /* already stopped */
+      }
+    }
+  }
+}
+
+const uiOf = (dir) => JSON.parse(readFileSync(join(dir, ".lastro", "plugin", "ui.json"), "utf8"));
+
+test("a new proposal opens in the review UI once; another command does not open it again, a re-extraction does", { skip }, () =>
+  withReviewApp((pids) => {
+    const dir = planned();
+    const env = { ...claude, LASTRO_BROWSER: "agent" };
+    const bash = (command, session = "s1") => handle("PostToolUse", { cwd: dir, session_id: session, tool_name: "Bash", tool_input: { command } }, env);
+    const first = bash("lastro status");
+    const ui = uiOf(dir);
+    pids.add(ui.pid);
+    const url = `http://127.0.0.1:${ui.port}/#/proposals/P-001`;
+    assert.match(first.hookSpecificOutput.additionalContext, new RegExp(`^Lastro started the review UI for P-001: ${url.replace(/[.?*+^$()[\]{}|/\\]/g, "\\$&")}`));
+    assert.match(first.hookSpecificOutput.additionalContext, /browser built into your app/);
+    assert.match(first.hookSpecificOutput.additionalContext, /Do not ask the decisions or the intents in the chat/);
+    assert.doesNotMatch(first.hookSpecificOutput.additionalContext, /Show the user this review/);
+    assert.match(first.systemMessage, /Review P-001 in the review UI: http:\/\/127\.0\.0\.1:/);
+    // The same proposal, nothing new: one line, no second server, in this session or another.
+    assert.equal(bash("lastro status P-001").hookSpecificOutput.additionalContext, "Lastro P-001 · review 0/4 intents approved · 0/1 decisions answered. The review is open in the review UI; wait for the user.");
+    assert.match(bash("lastro status", "s2").hookSpecificOutput.additionalContext, /open in the review UI; wait/);
+    lastro(dir, "review", "P-001", "--as", "ana", "approve", "I-01");
+    assert.match(bash("lastro status").hookSpecificOutput.additionalContext, /^Lastro P-001 · review 1\/4 intents approved .* wait for the user\.$/);
+    assert.equal(uiOf(dir).pid, ui.pid);
+    // The reviewer's own amend is not something new to review.
+    lastro(dir, "review", "P-001", "--as", "ana", "amend", "I-02", "A member never pays shipping.");
+    assert.match(bash("lastro status").hookSpecificOutput.additionalContext, /open in the review UI; wait for the user\.$/);
+    // A re-extraction (new wording waiting for review) opens it again, on the running server.
+    const file = join(dir, ".lastro", "proposals", readdirSync(join(dir, ".lastro", "proposals")).find((f) => /^P-001-.*\.json$/.test(f)));
+    const p = JSON.parse(readFileSync(file, "utf8"));
+    p.intents[2].description = "A non-member order under 100 pays a shipping fee of exactly 12.";
+    writeFileSync(file, JSON.stringify(p, null, 2));
+    const again = bash("lastro status");
+    assert.match(again.hookSpecificOutput.additionalContext, /^Lastro started the review UI for P-001/);
+    assert.equal(uiOf(dir).pid, ui.pid);
+  }),
+);
+
+test("without a browser of the agent's own, the hook opens the page in the system's browser", { skip }, () =>
+  withReviewApp((pids) => {
+    const dir = planned();
+    const record = join(dir, "opened.txt");
+    const env = { ...claude, LASTRO_BROWSER: "system", LASTRO_OPEN: `node -e "require('fs').appendFileSync(process.argv[1], process.argv[2] + '\\n')" ${JSON.stringify(record)}` };
+    const out = handle("PostToolUse", { cwd: dir, session_id: "s1", tool_name: "Bash", tool_input: { command: "lastro status" } }, env);
+    const ui = uiOf(dir);
+    pids.add(ui.pid);
+    assert.equal(readFileSync(record, "utf8"), `http://127.0.0.1:${ui.port}/#/proposals/P-001\n`);
+    assert.match(out.hookSpecificOutput.additionalContext, /Lastro opened http:\S+ in the user's default browser/);
+  }),
+);
+
+test("the review UI is in the Claude Desktop app's browser there, and the system's elsewhere", () => {
+  const ws = { config: {} };
+  assert.equal(browserOf(ws, { CLAUDE_CODE_ENTRYPOINT: "claude-desktop" }), "agent");
+  assert.equal(browserOf(ws, { CLAUDE_CODE_ENTRYPOINT: "cli" }), "system");
+  assert.equal(browserOf(ws, {}), "system");
+  assert.equal(browserOf({ config: { browser: "none" } }, {}), "none");
+  assert.equal(browserOf({ config: { browser: "none" } }, { LASTRO_BROWSER: "agent" }), "agent");
+});
+
+test("when the review UI cannot start, the review falls back to the chat; \"ui\": false always reviews in the chat", { skip }, () => {
+  const dir = planned();
+  const out = handle("PostToolUse", { cwd: dir, session_id: "s1", tool_name: "Bash", tool_input: { command: "lastro status" } }, claude);
+  assert.match(out.hookSpecificOutput.additionalContext, /^Show the user this review exactly as written/);
+  assert.match(out.hookSpecificOutput.additionalContext, /The review UI could not start: .*review app is not built.*The review goes through the chat instead/s);
+  assert.match(out.systemMessage, /The review UI could not start/);
+  assert.equal(existsSync(join(dir, ".lastro", "plugin", "ui.json")), false);
+  const off = planned({ ui: false });
+  const chat = handle("PostToolUse", { cwd: off, session_id: "s1", tool_name: "Bash", tool_input: { command: "lastro status" } }, claude);
+  assert.match(chat.hookSpecificOutput.additionalContext, /^Show the user this review exactly as written/);
+  assert.doesNotMatch(chat.hookSpecificOutput.additionalContext, /could not start/);
+});
+
 test("with two required approvals, the board shows each intent's approvals, like a pull request", { skip }, () => {
   const dir = planned({}, 2);
   lastro(dir, "review", "P-001", "--as", "ana", "answer", "D1", "1");
@@ -306,7 +403,7 @@ test("both manifests and the hooks file point at files that exist", () => {
 });
 
 test("the review reads one item per line, grouped by use case, with the quote each intent came from", { skip }, () => {
-  const dir = planned();
+  const dir = planned({ ui: false });
   const review = renderReview(snapshot(loadWorkspace(dir)));
   const lines = review.split("\n");
   assert.equal(lines[0], "**P-001 Shipping fee at checkout, for review:** 4 intents on 1 use case, 0 approved · 1 of 1 decisions open");
@@ -358,7 +455,7 @@ test("in any mode, the first source edit triggers the extraction: the reason say
   assert.match(reason, /^Before editing src\/fee\.js, Lastro needs the intents of this change, reviewed by the user:/);
   assert.match(reason, /formal or not/);
   assert.match(reason, / propose \.lastro\/proposals\/<slug>\.md/);
-  assert.match(reason, /approve \/ request changes \/ reject per intent/);
+  assert.match(reason, /opens the proposal in the review UI, where the user answers each decision and approves, requests changes or rejects each intent/);
 });
 
 test("once every proof passes, the next source edit is a new change and needs new intents", { skip }, () => {

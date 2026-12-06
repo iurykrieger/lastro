@@ -152,6 +152,45 @@ public class InteropTests
 
     private static readonly string Assembly = typeof(ShippingExample).Assembly.Location;
 
+    [SkippableFact]
+    public async Task UiStartsTheReviewUiThroughTheTypeScriptCli()
+    {
+        Require(TsBuilt, TsMissing);
+        var dir = Workspace();
+        Assert.Equal(0, (await DotNet(dir, "init")).Code);
+        var app = Path.Combine(dir, "app");
+        Directory.CreateDirectory(app);
+        File.WriteAllText(Path.Combine(app, "index.html"), "<!doctype html>");
+        Environment.SetEnvironmentVariable("LASTRO_NODE_CLI", $"node \"{Path.Combine(RepoRoot, "sdks/typescript/dist/src/cli.js")}\"");
+        Environment.SetEnvironmentVariable("LASTRO_REVIEW_APP", app);
+        Environment.SetEnvironmentVariable("LASTRO_UI_IDLE_MS", "5000");
+        try
+        {
+            var (code, body) = await DotNet(dir, "ui");
+            Assert.True(code == 0, body.ToJsonString());
+            Assert.Equal("ui", Text(body, "status"));
+            Assert.StartsWith("http://127.0.0.1:", Text(body, "url"), StringComparison.Ordinal);
+            var pid = body["pid"]!.GetValue<int>();
+            try
+            {
+                var (again, second) = await DotNet(dir, "ui");
+                Assert.Equal(0, again);
+                Assert.True(second["reused"]!.GetValue<bool>());
+                Assert.Equal(pid, second["pid"]!.GetValue<int>());
+            }
+            finally
+            {
+                try { System.Diagnostics.Process.GetProcessById(pid).Kill(); } catch (ArgumentException) { }
+            }
+        }
+        finally
+        {
+            Environment.SetEnvironmentVariable("LASTRO_NODE_CLI", null);
+            Environment.SetEnvironmentVariable("LASTRO_REVIEW_APP", null);
+            Environment.SetEnvironmentVariable("LASTRO_UI_IDLE_MS", null);
+        }
+    }
+
     private static string Workspace()
     {
         var dir = Path.Combine(Path.GetTempPath(), "lastro-dotnet-" + Guid.NewGuid().ToString("N")[..8]);

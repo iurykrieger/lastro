@@ -154,7 +154,7 @@ export function nextStep(s) {
         ? `Write the proposed change as prose in .lastro/proposals/<slug>.md and run \`${cli} propose .lastro/proposals/<slug>.md\`.`
         : `No use case is recorded yet. If the repository already has code, start with \`${cli} scan\` and \`${cli} bootstrap\` (lastro \`bootstrap\` skill); otherwise write the first change as prose in .lastro/proposals/<slug>.md and run \`${cli} propose\` on it.`;
     case "review-pending":
-      return `The user reviews the proposal like a pull request: answer each open decision, then approve, amend or reject each intent (\`${cli} review ${id} --as <user> ...\`, recording only the user's own answers).`;
+      return `The user reviews the proposal like a pull request, in the review UI (\`${cli} ui ${id}\` prints its address): answer each open decision, then approve, amend or reject each intent. Without the UI, ask in the chat and record only the user's own answers (\`${cli} review ${id} --as <user> ...\`).`;
     case "needs-proofs":
       return `Every intent is reviewed. Derive the proofs with \`${cli} derive ${id}\`.`;
     case "implementing":

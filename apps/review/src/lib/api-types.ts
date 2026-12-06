@@ -1,4 +1,4 @@
-import type { Proposal, UseCase } from "@lastro/sdk";
+import type { Model, Proposal, UseCase } from "@lastro/sdk";
 import type { RunRecord } from "../../../../sdks/typescript/src/workspace.ts";
 
 /** What the app loads from the workspace. */
@@ -10,6 +10,8 @@ export interface WorkspaceSnapshot {
   /** How "recombine" reaches the LLM: Claude (ANTHROPIC_API_KEY set) or a handoff file an agent answers. */
   llm: "anthropic" | "handoff";
   useCases: UseCase[];
+  /** The models in config.json, by name. */
+  models: Record<string, Model>;
   proposals: Proposal[];
   /** Each proposal's proof-run history (`<id>-<slug>.runs.jsonl`), oldest first. */
   runs: Record<string, ProofRunRecord[]>;

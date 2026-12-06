@@ -1,10 +1,11 @@
 import { useEffect, useMemo, useState } from "react";
-import { Activity, FileDiff, FlaskConical, MessagesSquare } from "lucide-react";
+import { Activity, FileDiff, FlaskConical, MessagesSquare, Shapes } from "lucide-react";
 import type { Proposal } from "@lastro/sdk";
 import { Badge } from "@lastro/ui/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@lastro/ui/components/ui/tabs";
 import { ToggleGroup, ToggleGroupItem } from "@lastro/ui/components/ui/toggle-group";
-import { ChangeBadge, Empty, ProposalStatusBadge } from "@/components/bits";
+import { BehaviorPanel } from "@/components/BehaviorPanel";
+import { ChangeBadge, Empty, IntentStatusBadge, ProposalStatusBadge } from "@/components/bits";
 import { DecisionView } from "@/components/Decision";
 import { Markdown } from "@/components/Markdown";
 import { ReviewBox } from "@/components/ReviewBox";
@@ -16,8 +17,8 @@ import { href, type Route } from "@/lib/router";
 import { useWorkspace } from "@/lib/workspace";
 import { cn } from "@/lib/utils";
 
-type Tab = "conversation" | "changes" | "proofs" | "timeline";
-const TABS: Tab[] = ["changes", "proofs", "timeline"];
+type Tab = "conversation" | "changes" | "behavior" | "proofs" | "timeline";
+const TABS: Tab[] = ["changes", "behavior", "proofs", "timeline"];
 type Filter = "all" | "mine" | "open";
 
 function Conversation({ p }: { p: Proposal }) {
@@ -123,6 +124,38 @@ function Changes({ p, focus }: { p: Proposal; focus?: string }) {
   );
 }
 
+/** Every intent's Behavior panel, in the proposal's order, each next to the intent it pictures. */
+function BehaviorTab({ p }: { p: Proposal }) {
+  return (
+    <div className="grid gap-4">
+      <p className="text-sm text-muted-foreground">
+        What each intent decides, drawn from the proposal, the models and the proofs; views the AI extracted with an intent are added and labeled. Every picture shows
+        the rule beside it, and none decides a verdict.
+      </p>
+      {p.intents
+        .filter((i) => i.status !== "rejected")
+        .map((it) => (
+          <article key={it.id} className="grid gap-3 rounded-lg border bg-card/50 p-4" data-testid="behavior-intent" data-intent={it.id} aria-labelledby={`${it.id}-behavior`}>
+            <header className="flex flex-wrap items-center gap-2">
+              <span className="font-mono text-xs text-muted-foreground">{it.id}</span>
+              <h3 id={`${it.id}-behavior`} className="font-semibold">
+                <a className="hover:underline" href={href(`proposals/${p.id}/changes?uc=${it.useCase}`)}>
+                  {it.name}
+                </a>
+              </h3>
+              <ChangeBadge change={it.change} />
+              <span className="ml-auto">
+                <IntentStatusBadge status={it.status} />
+              </span>
+            </header>
+            <p className="text-sm text-muted-foreground">{it.description}</p>
+            <BehaviorPanel p={p} it={it} />
+          </article>
+        ))}
+    </div>
+  );
+}
+
 function Proofs({ p }: { p: Proposal }) {
   return (
     <div className="grid gap-4">
@@ -211,6 +244,9 @@ export function ProposalPage({ route }: { route: Route }) {
             <TabsTrigger value="changes">
               <FileDiff className="size-4" aria-hidden /> Use cases changed <span className="text-xs text-muted-foreground">{p.useCases.length}</span>
             </TabsTrigger>
+            <TabsTrigger value="behavior">
+              <Shapes className="size-4" aria-hidden /> Behavior
+            </TabsTrigger>
             <TabsTrigger value="proofs">
               <FlaskConical className="size-4" aria-hidden /> Proofs <span className="text-xs text-muted-foreground">{p.proofs.length}</span>
             </TabsTrigger>
@@ -223,6 +259,9 @@ export function ProposalPage({ route }: { route: Route }) {
           </TabsContent>
           <TabsContent value="changes">
             <Changes p={p} focus={route.query.get("uc") ?? undefined} />
+          </TabsContent>
+          <TabsContent value="behavior">
+            <BehaviorTab p={p} />
           </TabsContent>
           <TabsContent value="proofs">
             <Proofs p={p} />

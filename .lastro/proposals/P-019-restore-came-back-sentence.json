@@ -4,7 +4,7 @@
   "slug": "restore-came-back-sentence",
   "name": "Describe again how an intent that came back to review is shown",
   "description": "Restore the sentence of UC-040 that says how an intent back in review is shown, lost when P-012 was applied.",
-  "status": "open",
+  "status": "approved",
   "submittedBy": "Iury",
   "prose": "# Describe again how an intent that came back to review is shown\n\nWhen P-012 changed how intents are reviewed, the description of reviewing a proposal like a pull request lost a sentence\nthat P-011 had added. The behavior never changed: an intent that came back to review after an approval is shown with\nits previous wording next to the new one, added and removed words marked and the reason (its text changed, or it only\nmoved to another use case), in the plugin's Markdown review and in the review app. The use case says so again.",
   "baseline": "sha256:2443f196b30614500f4fdf88ec53d83ceb52a1c3704c0bee0b31696067466a25",
@@ -23,8 +23,10 @@
         "end": 344
       },
       "replaces": [],
-      "status": "proposed",
-      "approvals": []
+      "status": "approved",
+      "approvals": [
+        "Iury"
+      ]
     }
   ],
   "useCases": [
@@ -148,5 +150,6 @@
       "path": "docs/P-019/UC-040/I-01/before/model-ui_tests.json",
       "sha256": "0460ce6173d3d27157c8b97efe2199d70c8c82729a56781ab0c9943f7d79d0cb"
     }
-  ]
+  ],
+  "hash": "sha256:7bf9ede0d806a33bc4d10ffc8469144bf73c9891b8fa30c2f06b1439088905f4"
 }

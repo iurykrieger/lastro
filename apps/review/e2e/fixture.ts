@@ -207,7 +207,47 @@ export function proposals(): Proposal[] {
     supersedes: [],
   };
   open.snapshots = [{ intent: "P-002.I-01", feature: "UC-001", kind: "contract", side: "before", path: "docs/P-002/UC-001/I-01/before/model-shipping.json", sha256: "0".repeat(64) }];
-  return [applied, open, proving(), evidenced(), expressFee()];
+  return [applied, open, proving(), evidenced(), expressFee(), sentBack(), closedWhileTesting()];
+}
+
+/** P-006: Discount codes again, proved once; then an amended intent sent it back to review (P-017's step back). */
+export function sentBack(): Proposal {
+  const p = structuredClone(proving());
+  Object.assign(p, { id: "P-006", slug: "discount-codes-again", name: "Discount codes, second take" });
+  for (const it of p.intents) it.id = it.id.replace("P-003", "P-006");
+  p.useCases[0]!.intents = p.intents.map((i) => i.id);
+  p.intents[1]!.status = "amended";
+  p.intents[1]!.description = "An expired code changes nothing and says when it expired.";
+  p.intents[1]!.originalDescription = "An expired code changes nothing and is reported as expired.";
+  p.useCases[0]!.stale = true;
+  p.proofs = [];
+  delete p.lastRun;
+  return withStatus(p);
+}
+
+/** P-007: Discount codes closed while its proofs were failing. */
+export function closedWhileTesting(): Proposal {
+  const base = proving();
+  const draft = structuredClone(base);
+  Object.assign(draft, { id: "P-007", slug: "discount-codes-closed", name: "Discount codes, abandoned", proofs: [] });
+  delete draft.hash;
+  delete draft.lastRun;
+  const p = approveProposal(draft, useCases());
+  p.proofs = structuredClone(base.proofs);
+  p.lastRun = structuredClone(base.lastRun);
+  p.status = "closed";
+  return p;
+}
+
+/** Each proposal's stage log (`<id>-<slug>.stages.jsonl`), as the SDK writes it. */
+export function stageLogs(): Record<string, { stage: string; outcome?: string; closed: boolean; at: string; back?: boolean }[]> {
+  const t = (h: number, m = 0) => new Date(Date.UTC(2026, 10, 11, h, m)).toISOString();
+  const upTo = (n: number) => (["proposed", "in-review", "implementing", "testing"] as const).slice(0, n).map((stage, i) => ({ stage, closed: false, at: t(10 + i) }));
+  return {
+    "P-003-discount-codes": upTo(4),
+    "P-006-discount-codes-again": [...upTo(4), { stage: "in-review", closed: false, at: t(15, 30), back: true }],
+    "P-007-discount-codes-closed": [...upTo(4), { stage: "testing", closed: true, at: t(16) }],
+  };
 }
 
 /** The shipping model the Behavior panel draws: every total from 0 to 200, standard or express. */
@@ -297,6 +337,8 @@ export function proving(): Proposal {
     pf(2, "P-003.I-01", "Shipping is not discounted", "With any code, the shipping fee is the same as without one.", { kind: "clause", ensures: L.eq(L.out("fee"), L.v("feeWithoutCode")), assumptions: [] }),
     pf(3, "P-003.I-02", "Expired codes change nothing", "With an expired code, the discount is 0 and the reason is expired.", { kind: "clause", requires: L.eq(L.in("code"), "expired"), ensures: L.and(L.eq(L.out("discount"), 0), L.eq(L.out("reason"), "expired")), assumptions: [] }),
   ];
+  const { run: _run, at: _at, commit: _commit, dirty: _dirty, ...third } = provingRuns()[2]!;
+  p.lastRun = third;
   return withStatus(p);
 }
 
@@ -497,6 +539,10 @@ export function resetWorkspace() {
     writeFileSync(join(WORK_DIR, path), content);
   }
   writeFileSync(join(WORK_DIR, "proposals", "P-003-discount-codes.runs.jsonl"), provingRuns().map((r) => JSON.stringify(r)).join("\n") + "\n");
+  for (const [name, log] of Object.entries(stageLogs())) writeFileSync(join(WORK_DIR, "proposals", `${name}.stages.jsonl`), log.map((r) => JSON.stringify(r)).join("\n") + "\n");
+  writeFileSync(join(WORK_DIR, "proposals", "P-001-free-shipping.receipt.md"), "# Receipt: P-001 Free shipping\n\nStatus: **applied**\n\nEvery proof passed.\n");
+  for (const [name, log] of Object.entries(stageLogs())) writeFileSync(join(WORK_DIR, "proposals", `${name}.stages.jsonl`), log.map((r) => JSON.stringify(r)).join("\n") + "\n");
+  writeFileSync(join(WORK_DIR, "proposals", "P-001-free-shipping.receipt.md"), "# Receipt: P-001 Free shipping\n\nStatus: **applied**\n\nEvery proof passed.\n");
 }
 
 /**

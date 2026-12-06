@@ -35,7 +35,15 @@ export type Board = {
   regressions: string[]
   /** Runs of the code under proof in the run under way (from the `progress` events). */
   runs: number
+  /** The proposal's stage (P-017): the SDK's last record in <id>-<slug>.stages.jsonl, else read from the phase. */
+  stage?: Stage
   error?: string
+}
+
+export type Stage = {
+  stage: 'proposed' | 'in-review' | 'implementing' | 'testing' | 'done'
+  outcome?: 'proved' | 'applied'
+  closed: boolean
 }
 
 declare module 'claude-code' {

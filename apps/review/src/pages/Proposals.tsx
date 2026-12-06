@@ -4,6 +4,8 @@ import { Empty, ProposalStatusBadge } from "@/components/bits";
 import { counts, waitsFor } from "@/lib/review";
 import { href } from "@/lib/router";
 import { useWorkspace } from "@/lib/workspace";
+import { stagesOf } from "@/lib/stages";
+import { StageGraphCompact } from "@lastro/ui/components/stage-graph";
 
 export function ProposalsPage() {
   const { data, reviewer } = useWorkspace();
@@ -25,6 +27,7 @@ export function ProposalsPage() {
           const mine = p.intents.filter((i) => waitsFor(p, i, reviewer)).length;
           const pending = pendingProposal(p).length;
           const threads = p.threads.filter((t) => !t.resolved).length;
+          const stages = stagesOf(p, data?.stages?.[p.id] ?? [], data?.runs?.[p.id] ?? []);
           return (
             <li key={p.id} data-testid="proposal-row">
               <a href={href(`proposals/${p.id}`)} className="grid gap-1 px-4 py-3 hover:bg-accent/50">
@@ -34,6 +37,7 @@ export function ProposalsPage() {
                   <ProposalStatusBadge status={p.status} />
                   {mine > 0 && <span className="rounded-full bg-evidence-soft px-2 py-0.5 text-xs font-medium text-evidence">{mine} waiting for you</span>}
                 </span>
+                <StageGraphCompact steps={stages.steps} closed={stages.stage.closed} label={stages.label} />
                 <span className="line-clamp-2 text-sm text-muted-foreground">{p.description}</span>
                 <span className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">
                   <span>submitted by {p.submittedBy}</span>

@@ -311,6 +311,14 @@ public class InteropTests
         Same("status of a .NET-approved proposal", ts, (await DotNet(dir, "status", "P-001")).Body);
         Assert.Equal("approved", Text(ts["proposal"]!.AsObject(), "status"));
 
+        // P-011: re-extracting a reviewed proposal asks the same question in both CLIs, with the reviewed intents in it.
+        var edited = Path.Combine(dir, "prose-edited.md");
+        File.WriteAllText(edited, File.ReadAllText(Path.Combine(dir, "prose.md")) + "\nThe fee is shown before payment.\n");
+        n = Node(dir, "propose", edited, "--proposal", "P-001", "--as", "ana");
+        Assert.Equal(3, n.Code);
+        Same("the re-extraction handoff", n.Body, (await DotNet(dir, "propose", edited, "--proposal", "P-001", "--as", "ana")).Body);
+        Assert.Contains("<reviewed-intents>", File.ReadAllText(Text(n.Body, "request")));
+
         // Both ask the same derive question; TypeScript derives, .NET proves.
         n = Node(dir, "derive", "P-001");
         Same("the derive handoff", n.Body, (await DotNet(dir, "derive", "P-001")).Body);

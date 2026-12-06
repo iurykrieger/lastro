@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { ArrowRight, Bot, CheckCircle2, Copy, FileCode2, GitPullRequest, ListChecks, Loader2, ShieldCheck, User, Users } from "lucide-react";
 import { agentFeedback, failuresOf, specGapsOf } from "@lastro/sdk";
-import { Button } from "@/components/ui/button";
+import { Button } from "@lastro/ui/components/ui/button";
 import { cn } from "@/lib/utils";
 import type { Lastro } from "@/state";
 

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { ArrowLeft, ArrowRight, BookOpen, FlaskConical, Github, Menu, Moon, Search, Sun, X } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { Button } from "@lastro/ui/components/ui/button";
 import { NAV, PAGES, sectionOf, type NavPage } from "@/content/nav";
 import { href, navigate } from "@/lib/router";
 import { cn } from "@/lib/utils";

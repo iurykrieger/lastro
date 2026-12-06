@@ -211,3 +211,12 @@ test("proofs live in .lastro/proof, and the CLI page shows how to derive them fr
   await expect(page.getByRole("heading", { name: "Use cases without proofs", exact: true })).toBeVisible();
   await expect(page.locator("figure[data-code]", { hasText: "lastro prove --usecases" }).first()).toBeVisible();
 });
+
+test("the intents page explains the views extracted with each intent, and the CLI page links to it", async ({ page }) => {
+  await page.goto("#/concepts/intents");
+  await expect(page.getByRole("heading", { level: 2, name: "Views beside each intent" })).toBeVisible();
+  await expect(page.locator("main")).toContainText("never code and never an expression");
+  await page.goto("#/cli/overview");
+  await page.locator("main").getByRole("link", { name: "views", exact: true }).click();
+  await expect(page).toHaveURL(/#\/concepts\/intents$/);
+});

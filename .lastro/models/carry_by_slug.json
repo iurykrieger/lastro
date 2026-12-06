@@ -1,0 +1,1 @@
+{ "name": "carry_by_slug", "inputs": { "sameSlug": { "type": "bool" }, "sameId": { "type": "bool" }, "sameWording": { "type": "bool" }, "reviewed": { "type": "bool" } }, "outputs": { "carried": { "type": "bool" } } }

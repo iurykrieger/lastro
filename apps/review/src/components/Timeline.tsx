@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
 import { ArrowDown, ArrowUp, GitCommitHorizontal, Pause, Play, SkipBack, SkipForward } from "lucide-react";
 import { show, type ProofEntry, type ProofOutcome, type Proposal } from "@lastro/sdk";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import { Badge } from "@lastro/ui/components/ui/badge";
+import { Button } from "@lastro/ui/components/ui/button";
 import { Empty } from "@/components/bits";
 import type { ProofRunRecord } from "@/lib/api-types";
 import { shortId } from "@/lib/review";

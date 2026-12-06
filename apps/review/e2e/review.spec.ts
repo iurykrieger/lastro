@@ -1,7 +1,8 @@
 import { appendFileSync, existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect, test, type Browser, type Page } from "@playwright/test";
-import { WORK_DIR, resetWorkspace } from "./fixture";
+import { createChat } from "@shadcn/helpers/ai-sdk";
+import { WORK_DIR, handoffs, resetWorkspace } from "./fixture";
 
 /** Fails the test on any uncaught error, and on console errors other than the API's expected 4xx answers. */
 function watchErrors(page: Page) {
@@ -48,6 +49,8 @@ test("proposals list, proposal and use cases render without errors or horizontal
     ["#/proposals/P-002/proofs", "Raise the free shipping threshold"],
     ["#/proposals/P-002/timeline", "Raise the free shipping threshold"],
     ["#/proposals/P-003/timeline", "Discount codes"],
+    ["#/proposals/P-004/behavior", "Express fee"],
+    ["#/proposals/P-002/behavior", "Raise the free shipping threshold"],
     ["#/usecases", "Use cases"],
     ["#/usecases/UC-001", "Free shipping over a threshold"],
   ] as const) {
@@ -62,9 +65,9 @@ test("proposals list, proposal and use cases render without errors or horizontal
 test("the proposals list shows status and progress, and opens a proposal", async ({ page }) => {
   await page.goto("./");
   const rows = page.getByTestId("proposal-row");
-  await expect(rows).toHaveCount(3);
-  await expect(rows.first()).toContainText("P-003");
-  await expect(rows.first()).toContainText("Proving");
+  await expect(rows).toHaveCount(4);
+  await expect(rows.nth(1)).toContainText("P-003");
+  await expect(rows.nth(1)).toContainText("Proving");
   const p2 = rows.filter({ hasText: "P-002" });
   await expect(p2).toContainText("In review");
   await expect(p2).toContainText("0/3 intents settled");
@@ -151,6 +154,18 @@ test("rejecting an intent makes the use case's after stale until a reviewer rewr
   expect(proposalOnDisk().useCases[0].after).toContain("over 150");
 });
 
+test("an intent that came back after an approval shows the approved wording and what changed", async ({ page }) => {
+  await openChanges(page, "carla");
+  const box = intent(page, "I-02").getByTestId("previous");
+  await expect(box).toContainText("the text changed since bruno approved it");
+  await expect(box.locator("del")).toContainText("fee.");
+  await expect(box.locator("ins")).toContainText("whatever the order total.");
+  await expect(intent(page, "I-01").getByTestId("previous")).toHaveCount(0);
+  // Reviewing it again clears what came back.
+  await intent(page, "I-02").getByRole("button", { name: "Approve" }).click();
+  await expect(intent(page, "I-02").getByTestId("previous")).toHaveCount(0);
+});
+
 test("amending an intent keeps the extracted wording and counts as the amender's approval", async ({ page }) => {
   await openChanges(page, "carla");
   await intent(page, "I-03").getByRole("button", { name: "Amend" }).click();
@@ -218,7 +233,8 @@ test("recombining without an API key writes a handoff request for an agent to an
   await uc1.getByLabel("Instructions for the LLM (optional)").fill("Keep it to one sentence.");
   await uc1.getByRole("button", { name: "Recombine", exact: true }).click();
   await expect(page.getByTestId("flash")).toContainText("The LLM has not answered yet");
-  const requests = readdirSync(join(WORK_DIR, "llm")).filter((f) => f.endsWith(".request.json"));
+  const known = new Set(handoffs().map((t) => `${t.id}.request.json`));
+  const requests = readdirSync(join(WORK_DIR, "llm")).filter((f) => f.endsWith(".request.json") && !known.has(f));
   expect(requests).toHaveLength(1);
   const req = JSON.parse(readFileSync(join(WORK_DIR, "llm", requests[0]!), "utf8"));
   expect(req.user).toContain("Keep it to one sentence.");
@@ -291,5 +307,182 @@ test.describe("proof time-lapse", () => {
     await page.goto("#/proposals/P-002/timeline");
     await expect(page.getByText("No proof runs yet.")).toBeVisible();
     await expect(page.getByText("P-002-raise-free-shipping-threshold.runs.jsonl")).toBeVisible();
+  });
+});
+
+// ---------------------------------------------------------------------------
+// Behavior (P-009): pictures computed from the proposal, the models and the proofs, plus the AI's views
+// ---------------------------------------------------------------------------
+
+test.describe("behavior", () => {
+  test("the Behavior tab draws what each intent decides as a heat map and a decision table over the whole input space, with the rule beside it", async ({ page }) => {
+    const errors = watchErrors(page);
+    await page.goto("#/proposals/P-004/behavior");
+    await expect(page.getByRole("tab", { name: "Behavior" })).toHaveAttribute("aria-selected", "true");
+    const decides = page.locator('[data-testid="behavior-intent"][data-intent="P-004.I-01"]').getByRole("region", { name: "What I-01 decides over shipping" });
+    // Runs of totals with the same outcome merge into ranges: up to 150 pays, above 150 is free unless express.
+    await expect(decides.getByTestId("heat-cell")).toHaveCount(4);
+    await expect(decides.getByRole("columnheader", { name: "0–150" })).toBeVisible();
+    await expect(decides.getByRole("columnheader", { name: "151–200" })).toBeVisible();
+    await expect(decides.getByLabel("total 151–200, express false: 0")).toHaveAttribute("data-outcome", "0");
+    await expect(decides.getByLabel("total 0–150, express true: 9.9")).toBeVisible();
+    // I-01 alone does not say what an express order above 150 pays.
+    await expect(decides.getByLabel("total 151–200, express true: any output")).toBeVisible();
+    await expect(decides.getByTestId("decision-row")).toHaveCount(4);
+    await expect(decides.getByTestId("space")).toHaveText("Covers all 402 input combinations, the whole space the proof checks.");
+    await expect(decides.getByTestId("legend")).toContainText("any output");
+    await expect(decides.getByTestId("rule")).toHaveText("P-004.PF-01: (in.total > 150) ∧ ¬in.express ⇒ out.fee = 0\nP-004.PF-02: in.total ≤ 150 ⇒ out.fee = 9.9");
+    await expect(decides).toHaveAttribute("data-origin", "computed");
+    expect(errors).toEqual([]);
+  });
+
+  test("a modified use case shows the same picture before and after, side by side", async ({ page }) => {
+    await page.goto("#/proposals/P-004/behavior");
+    const pair = page.locator('[data-intent="P-004.I-02"]').getByTestId("before-after");
+    const before = pair.getByRole("region", { name: "Free shipping over a threshold: before" });
+    const after = pair.getByRole("region", { name: "Free shipping over a threshold: after" });
+    // Before: only P-001.PF-01 (over 100 is free); after: P-004's three proofs take its place.
+    await expect(before.getByLabel("total 101–200, express true: 0")).toBeVisible();
+    await expect(before.getByLabel("total 0–100, express false: any output")).toBeVisible();
+    await expect(before.getByTestId("rule")).toHaveText("P-001.PF-01: in.total > 100 ⇒ out.fee = 0");
+    await expect(after.getByLabel("total 0–150, express false: 9.9")).toBeVisible();
+    await expect(after.getByLabel("total 151–200, express true: 9.9")).toBeVisible();
+    await expect(after.getByTestId("rule")).not.toContainText("P-001.PF-01");
+    const [b, a] = [await before.boundingBox(), await after.boundingBox()];
+    if (page.viewportSize()!.width >= 1536) expect(Math.abs(b!.y - a!.y)).toBeLessThan(2);
+    else expect(a!.y).toBeGreaterThan(b!.y);
+  });
+
+  test("before proofs exist, the panel shows the use case before and after and says when the picture appears", async ({ page }) => {
+    await page.goto("#/proposals/P-002/behavior");
+    const pending = page.locator('[data-testid="behavior-intent"][data-intent="P-002.I-01"]').getByTestId("behavior-pending");
+    await expect(pending).toContainText("appears once the proofs are derived");
+    await expect(pending).toContainText("Orders whose total is over 100 ship for free");
+    await expect(pending).toContainText("Express shipping always pays its fee.");
+    await expect(page.locator('[data-testid="behavior-intent"][data-intent="P-002.I-01"]').getByTestId("figure")).toHaveCount(0);
+  });
+
+  test("views extracted with an intent sit beside its prose, drawn by the kit and labeled as proposed by the AI", async ({ page }) => {
+    const errors = watchErrors(page);
+    await page.goto("#/proposals/P-002/changes");
+    const card = intent(page, "I-02");
+    const figures = card.getByTestId("figure");
+    await expect(figures).toHaveCount(2);
+    await expect(figures.nth(0)).toHaveAttribute("data-kind", "statechart");
+    await expect(figures.nth(0).getByTestId("proposed-by-ai")).toHaveText("Proposed by the AI");
+    await expect(figures.nth(0).getByTestId("graph-node")).toHaveCount(3);
+    await expect(figures.nth(0).locator('[data-node="standard"]')).toContainText("initial");
+    const wire = figures.nth(1).getByTestId("wireframe");
+    await expect(wire.locator('[data-mark="add"]')).toContainText("Express: 9.90, never free");
+    await expect(wire.locator('[data-mark="change"]')).toContainText("Free shipping over 100");
+    // An intent without views or proofs keeps its card as before.
+    await expect(intent(page, "I-01").getByTestId("figure")).toHaveCount(0);
+    // Prose and views side by side on a wide screen.
+    if (page.viewportSize()!.width >= 1280) {
+      const prose = await card.getByText("Express shipping always pays its fee, whatever the order total.").boundingBox();
+      const view = await figures.nth(0).boundingBox();
+      expect(view!.x).toBeGreaterThan(prose!.x + prose!.width - 1);
+    }
+    expect(errors).toEqual([]);
+  });
+
+  test("the same files always give the same pictures", async ({ page }) => {
+    await page.goto("#/proposals/P-004/behavior");
+    const panels = page.getByTestId("behavior");
+    await expect(panels).toHaveCount(2);
+    const first = await panels.allInnerTexts();
+    await page.reload();
+    await expect(panels).toHaveCount(2);
+    await expect.poll(() => panels.allInnerTexts()).toEqual(first);
+  });
+});
+
+test.describe("navigation", () => {
+  test("Ctrl+K opens a palette that finds a proposal, an intent, a use case or a proof by id or name and goes to it", async ({ page }) => {
+    const errors = watchErrors(page);
+    await page.goto("#/proposals");
+    await expect(page.getByTestId("proposal-row").first()).toBeVisible();
+    await page.keyboard.press("Control+k");
+    const dialog = page.getByRole("dialog", { name: "Go to" });
+    await expect(dialog).toBeVisible();
+    await dialog.getByPlaceholder("Type an id or a name…").fill("P-001.PF-01");
+    await expect(dialog.getByTestId("palette-item")).toHaveCount(1);
+    await page.keyboard.press("Enter");
+    await expect(page).toHaveURL(/#\/usecases\/UC-001$/);
+    await page.keyboard.press("Meta+k");
+    await page.getByPlaceholder("Type an id or a name…").fill("express is never");
+    await expect(page.getByTestId("palette-item").first()).toContainText("P-002.I-02");
+    await page.keyboard.press("Enter");
+    await expect(page).toHaveURL(/#\/proposals\/P-002\/changes\?intent=P-002\.I-02$/);
+    await expect(page.getByTestId("intent-sheet")).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(page.getByTestId("intent-sheet")).toHaveCount(0);
+    await page.keyboard.press("Control+k");
+    await expect(page.getByRole("dialog", { name: "Go to" })).toBeVisible();
+    await page.getByPlaceholder("Type an id or a name…").fill("discount");
+    await expect(page.getByTestId("palette-item").filter({ hasText: "P-003" }).first()).toBeVisible();
+    await page.keyboard.press("Escape");
+    expect(errors).toEqual([]);
+  });
+
+  test("selecting an intent opens it beside the list, with its use case before and after, and review works from there", async ({ page }) => {
+    await openChanges(page, "carol");
+    await intent(page, "I-01").getByRole("link", { name: "Threshold at 150" }).click();
+    await expect(page).toHaveURL(/#\/proposals\/P-002\/changes\?intent=P-002\.I-01$/);
+    const sheet = page.getByTestId("intent-sheet");
+    await expect(sheet.getByRole("heading", { name: /P-002\.I-01\s*Threshold at 150/ })).toBeVisible();
+    await expect(sheet.getByTestId("sheet-usecase")).toContainText("150");
+    await expect(sheet.getByTestId("replaces")).toContainText("P-001.PF-01");
+    await expect(sheet.getByTestId("behavior-pending")).toBeVisible();
+    // Still the same page: the list is behind the panel.
+    await expect(page.locator("main h1")).toContainText("Raise the free shipping threshold");
+    await sheet.getByRole("button", { name: "Approve" }).click();
+    await expect(sheet.locator('[data-sheet-intent="P-002.I-01"]').getByTestId("approvals")).toContainText("1 of 2 approvals");
+    expect(proposalOnDisk().intents[0].approvals).toEqual(["carol"]);
+    await page.keyboard.press("Escape");
+    await expect(sheet).toHaveCount(0);
+    await expect(page).toHaveURL(/#\/proposals\/P-002\/changes$/);
+    await expect(intent(page, "I-01").getByTestId("approvals")).toContainText("1 of 2 approvals");
+  });
+});
+
+test.describe("AI transcript", () => {
+  test("the proposal page shows extraction as a conversation of requests and answers, each quote linked to its intent", async ({ page }) => {
+    const errors = watchErrors(page);
+    // The conversation the page must show, scripted with the @shadcn/helpers AI SDK helper: no model, no network.
+    const [extract] = handoffs();
+    const expected = createChat({ now: new Date(0) })
+      .user(`Extract the intents (${extract!.id})`)
+      .assistant("Proposed 3 intents.")
+      .get();
+    await page.goto("#/proposals/P-002");
+    const transcript = page.getByTestId("transcript");
+    await expect(transcript.getByTestId("transcript-request")).toHaveCount(expected.filter((m) => m.role === "user").length);
+    await expect(transcript.getByTestId("transcript-answer")).toHaveCount(expected.filter((m) => m.role === "assistant").length);
+    await expect(transcript.getByTestId("transcript-request").first()).toContainText(expected[0]!.parts[0]!.type === "text" ? expected[0]!.parts[0]!.text : "");
+    await expect(transcript.getByTestId("transcript-answer").first()).toContainText("Proposed 3 intents.");
+    // The request itself opens in place.
+    await transcript.getByText(`Extract the intents (${extract!.id})`).click();
+    await expect(transcript.getByTestId("transcript-request").first()).toContainText("<prose>");
+    // Each quote goes to its intent, opened beside the list.
+    await expect(transcript.getByTestId("transcript-intent")).toHaveCount(3);
+    await transcript.getByTestId("transcript-quote").filter({ hasText: "Express shipping is never free, whatever the total." }).click();
+    await expect(page).toHaveURL(/#\/proposals\/P-002\/changes\?intent=P-002\.I-02$/);
+    await expect(page.getByTestId("intent-sheet")).toBeVisible();
+    expect(errors).toEqual([]);
+  });
+
+  test("derivation shows the proofs the AI proposed", async ({ page }) => {
+    await page.goto("#/proposals/P-004");
+    const transcript = page.getByTestId("transcript");
+    await expect(transcript.getByTestId("transcript-request")).toContainText("Derive the proofs");
+    await expect(transcript.getByTestId("transcript-proof")).toHaveCount(3);
+    await expect(transcript.getByTestId("transcript-proof").first()).toContainText("Free above 150");
+  });
+
+  test("without the handoff files, the section says the transcript stays on the machine that ran the proposal", async ({ page }) => {
+    await page.goto("#/proposals/P-003");
+    await expect(page.getByTestId("transcript-absent")).toContainText("stay in .lastro/llm/ on the machine that ran the proposal");
+    await expect(page.getByTestId("transcript")).toHaveCount(0);
   });
 });

@@ -339,9 +339,18 @@ public static class Cli
         }
         var intents = new JsonArray();
         foreach (var i in p.Intents)
-            intents.Add(Obj(("id", i.Id), ("change", i.Change), ("useCase", i.UseCase), ("status", i.Status), ("approvals", Strings(i.Approvals)),
+        {
+            var entry = Obj(("id", i.Id), ("change", i.Change), ("useCase", i.UseCase), ("status", i.Status), ("approvals", Strings(i.Approvals)),
                 ("name", i.Name), ("description", i.Description), ("provability", i.Provability),
-                ("replaces", new JsonArray([.. i.Replaces.Select(r => (JsonNode)Obj(("proof", r.Proof), ("reason", r.Reason), ("description", described.TryGetValue(r.Proof, out var d) ? d : null)))]))));
+                ("replaces", new JsonArray([.. i.Replaces.Select(r => (JsonNode)Obj(("proof", r.Proof), ("reason", r.Reason), ("description", described.TryGetValue(r.Proof, out var d) ? d : null)))])));
+            if (i.Previous is { } pw)
+            {
+                entry["previous"] = Obj(("description", pw.Description), ("useCase", pw.UseCase), ("approvals", Strings(pw.Approvals)));
+                if (pw.Views is { Count: > 0 }) entry["previous"]!["views"] = LastroJson.ToNode(pw.Views);
+            }
+            if (i.Views is { Count: > 0 }) entry["views"] = new JsonArray([.. i.Views.Select(v => (JsonNode)Obj(("kind", v.Kind), ("title", v.Title)))]);
+            intents.Add(entry);
+        }
         var decisions = new JsonArray();
         foreach (var d in p.Decisions)
             decisions.Add(Obj(("id", d.Id), ("origin", d.Origin), ("question", d.Question), ("options", Strings(d.Options.Select(o => o.Label))),
@@ -479,7 +488,8 @@ public static class Cli
                     var submittedBy = args.Flags.GetValueOrDefault("as") ?? previous?.SubmittedBy;
                     if (string.IsNullOrEmpty(submittedBy)) submittedBy = Environment.GetEnvironmentVariable("LASTRO_USER");
                     if (string.IsNullOrEmpty(submittedBy)) submittedBy = "submitter";
-                    var p = await Proposals.ExtractAsync(PickAsk(args, ws.Dir), new ProposeInput(id, prose, submittedBy, useCases, cfg.Review, Proposals.ReservedUseCaseIds(all, id))).ConfigureAwait(false);
+                    var warnings = new List<string>();
+                    var p = await Proposals.ExtractAsync(PickAsk(args, ws.Dir), new ProposeInput(id, prose, submittedBy, useCases, cfg.Review, Proposals.ReservedUseCaseIds(all, id), previous, cfg.Models, warnings)).ConfigureAwait(false);
                     if (previous is not null)
                     {
                         p = Proposals.CarryReview(previous, p);
@@ -493,7 +503,9 @@ public static class Cli
                         File.WriteAllText(md, prose + "\n");
                         if (inProposals && !named.Success) File.Delete(proseFile); // a draft in .lastro/proposals/ becomes <id>-<slug>.md
                     }
-                    return (Proposals.Pending(p).Count == 0 ? 0 : 1, With(Obj(("status", "proposed"), ("file", ws.ProposalPath(p, ".json"))), Summary(p, useCases)));
+                    var body = With(Obj(("status", "proposed"), ("file", ws.ProposalPath(p, ".json"))), Summary(p, useCases));
+                    if (warnings.Count > 0) body["warnings"] = Strings(warnings);
+                    return (Proposals.Pending(p).Count == 0 ? 0 : 1, body);
                 }
                 case "status":
                 {

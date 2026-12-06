@@ -219,3 +219,65 @@ export async function applyRules({ approved, sameBaseline, run, change }) {
     removed: !!applied && applied.removed.includes("UC-001"),
   };
 }
+
+// P-011.I-01: a re-extraction carries the review by use case slug; the reserved id of an added use case does not matter.
+export function carryBySlug({ sameSlug, sameId, sameWording, reviewed }) {
+  const out = (slug, description) => extraction([intentOut({ slug: "add-rule", useCase: slug, description })], [{ slug, change: "add", name: "Rule", after: "The rule." }]);
+  const first = extract([], out("new-rule", "The rule applies."));
+  const previous = reviewed ? Lastro.reviewProposal(first, "bruno").approveAll().done() : first;
+  const next = Lastro.proposalFromExtraction(
+    { id: "P-001", prose: PROSE, submittedBy: "ana", useCases: [], policy: first.policy, reserved: sameId ? [] : ["UC-001"] },
+    out(sameSlug ? "new-rule" : "other-rule", sameWording ? "The rule applies." : "The rule never applies."),
+  );
+  return { carried: Lastro.carryProposalReview(previous, next).intents[0].approvals.includes("bruno") };
+}
+
+// P-011.I-04: an approved or amended intent whose text changed comes back with the approved wording, until reviewed again.
+export function previousWording({ status, changed, reviewedAgain }) {
+  const out = (description) => extraction([intentOut({ slug: "rule", description })], [{ slug: "new-rule", change: "add", name: "Rule", after: "The rule." }]);
+  let previous = extract([], out("The rule applies."));
+  const r = Lastro.reviewProposal(previous, "bruno");
+  if (status === "approved") r.approve("P-001.I-01");
+  else if (status === "amended") r.amend("P-001.I-01", "The rule applies to everyone.");
+  else if (status === "rejected") r.reject("P-001.I-01", "no");
+  previous = r.done();
+  const approvedText = previous.intents[0].description;
+  let next = Lastro.carryProposalReview(previous, extract([], out(changed ? "The rule applies on weekdays." : approvedText)));
+  // A rejected intent cannot be approved again without an amendment: that review is refused and changes nothing.
+  if (reviewedAgain !== "none" && !(reviewedAgain === "approve" && next.intents[0].status === "rejected")) {
+    const again = Lastro.reviewProposal(next, "bruno");
+    if (reviewedAgain === "approve") again.approve("P-001.I-01");
+    else if (reviewedAgain === "amend") again.amend("P-001.I-01", "Changed again.");
+    else again.reject("P-001.I-01", "no");
+    next = again.done();
+  }
+  const prev = next.intents[0].previous;
+  return { hasPrevious: !!prev, keepsApprovedText: !!prev && prev.description === approvedText && prev.approvals.includes("bruno") };
+}
+
+// P-011.I-02, I-03: the re-extraction request lists the reviewed intents and asks to repeat them; a first extraction asks what it asked before.
+export function reextractionRequest({ reextract, anyReviewed }) {
+  const first = extract([], extraction([intentOut({})], [{ slug: "new-rule", change: "add", name: "New rule", after: "The new rule." }]));
+  const previous = anyReviewed ? Lastro.reviewProposal(first, "bruno").approveAll().done() : first;
+  const user = Lastro.proposeUserPrompt(PROSE, [], reextract ? previous : undefined);
+  return {
+    listsReviewed: user.includes("<reviewed-intents>") && user.includes("The change happens."),
+    asksVerbatim: user.startsWith(Lastro.REVIEWED_INTENTS_RULE) && Lastro.REVIEWED_INTENTS_RULE.includes("word for word"),
+    asBefore: user === Lastro.proposeUserPrompt(PROSE, []),
+  };
+}
+
+// P-011.I-07, I-08: lastro status lists the previous wording, and the Go and .NET SDKs carry the same rule text.
+import { readFileSync as readFileSyncP011 } from "node:fs";
+export async function previousEverywhere({ hasPrevious }) {
+  const { summary } = await import("../dist/src/cli.js");
+  const out = (description) => extraction([intentOut({ slug: "rule", description })], [{ slug: "new-rule", change: "add", name: "Rule", after: "The rule." }]);
+  const previous = Lastro.reviewProposal(extract([], out("The rule applies.")), "bruno").approveAll().done();
+  const next = Lastro.carryProposalReview(previous, extract([], out(hasPrevious ? "The rule applies on weekdays." : "The rule applies.")));
+  const listed = summary(next, []).intents[0].previous;
+  const root = new URL("../../../", import.meta.url);
+  const rule = JSON.stringify(Lastro.REVIEWED_INTENTS_RULE);
+  const go = readFileSyncP011(new URL("sdks/go/prompts.go", root), "utf8").includes(`ReviewedIntentsRule = ${rule}`);
+  const dotnet = readFileSyncP011(new URL("sdks/dotnet/src/Lastro/ProposalPrompts.g.cs", root), "utf8").includes(`ReviewedIntentsRule = ${rule};`);
+  return { listed: listed?.description === "The rule applies.", sameRuleEverywhere: go && dotnet };
+}

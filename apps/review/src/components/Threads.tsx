@@ -1,8 +1,8 @@
 import { useState } from "react";
 import { CheckCircle2, MessageSquare, MessageSquarePlus } from "lucide-react";
 import type { Proposal, Thread } from "@lastro/sdk";
-import { Button } from "@/components/ui/button";
-import { Textarea } from "@/components/ui/textarea";
+import { Button } from "@lastro/ui/components/ui/button";
+import { Textarea } from "@lastro/ui/components/ui/textarea";
 import { Person } from "@/components/bits";
 import { inline } from "@/components/Markdown";
 import { useWorkspace } from "@/lib/workspace";

@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"sort"
 )
 
 // The LLM steps of proposal/v1: extract (a proposal from prose, and the recombination of a use
@@ -29,7 +30,7 @@ func proofView(u UseCase) []obj {
 }
 
 // ProposeUserPrompt is the user turn of the propose step: the use cases and the prose.
-func ProposeUserPrompt(prose string, useCases []UseCase) string {
+func ProposeUserPrompt(prose string, useCases []UseCase, previous *Proposal, models map[string]Model) string {
 	cases := []obj{}
 	for _, u := range useCases {
 		o := obj{{"slug", u.Slug}, {"name", u.Name}, {"description", u.Description}}
@@ -38,7 +39,48 @@ func ProposeUserPrompt(prose string, useCases []UseCase) string {
 		}
 		cases = append(cases, o)
 	}
-	return "<use-cases>\n" + StringifyIndent(cases) + "\n</use-cases>\n\n<prose>\n" + prose + "\n</prose>"
+	head := ""
+	if previous != nil {
+		if reviewed := PreviousReviewedIntents(*previous); len(reviewed) > 0 {
+			head = ReviewedIntentsRule + "\n\n<reviewed-intents>\n" + StringifyIndent(reviewed) + "\n</reviewed-intents>\n\n"
+		}
+	}
+	tail := ""
+	if fields := ViewModels(models); len(fields) > 0 {
+		tail = "\n\n<models>\n" + StringifyIndent(fields) + "\n</models>"
+	}
+	return head + "<use-cases>\n" + StringifyIndent(cases) + "\n</use-cases>" + tail + "\n\n<prose>\n" + prose + "\n</prose>"
+}
+
+// ViewModels are the models a view may name, with their input and output fields, sorted by name.
+func ViewModels(models map[string]Model) []obj {
+	names := make([]string, 0, len(models))
+	for n := range models {
+		names = append(names, n)
+	}
+	sort.Strings(names)
+	out := []obj{}
+	for _, n := range names {
+		out = append(out, obj{{"name", n}, {"inputs", nonNil(models[n].Inputs.Names())}, {"outputs", nonNil(models[n].Outputs.Names())}})
+	}
+	return out
+}
+
+// PreviousReviewedIntents are the reviewed (not merely proposed) intents of a proposal, as a re-extraction
+// request shows them. Same keys and order as the TS SDK.
+func PreviousReviewedIntents(p Proposal) []obj {
+	out := []obj{}
+	for _, i := range p.Intents {
+		if i.Status == "proposed" {
+			continue
+		}
+		o := obj{{"slug", i.Slug}, {"status", i.Status}, {"change", i.Change}, {"useCase", UseCaseSlugOf(p, i.UseCase)}, {"description", i.Description}, {"quote", i.Source.Quote}}
+		if len(i.Views) > 0 {
+			o = append(o, kv{"views", i.Views})
+		}
+		out = append(out, o)
+	}
+	return out
 }
 
 func askInto(ctx context.Context, ask AskJSON, req AskRequest, out any) error {
@@ -55,7 +97,7 @@ func askInto(ctx context.Context, ask AskJSON, req AskRequest, out any) error {
 // ExtractProposal asks the LLM for a proposal and checks its answer.
 func ExtractProposal(ctx context.Context, ask AskJSON, in ProposeInput) (Proposal, error) {
 	var out ProposeOut
-	if err := askInto(ctx, ask, AskRequest{Step: "extract", System: ProposeSystem, User: ProposeUserPrompt(in.Prose, in.UseCases), Schema: json.RawMessage(ProposeSchema)}, &out); err != nil {
+	if err := askInto(ctx, ask, AskRequest{Step: "extract", System: ProposeSystem, User: ProposeUserPrompt(in.Prose, in.UseCases, in.Previous, in.Models), Schema: json.RawMessage(ProposeSchema)}, &out); err != nil {
 		return Proposal{}, err
 	}
 	return ProposalFromExtraction(in, out)

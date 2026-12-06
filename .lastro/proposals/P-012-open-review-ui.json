@@ -1,0 +1,337 @@
+{
+  "lastro": "proposal/v1",
+  "id": "P-012",
+  "slug": "open-review-ui",
+  "name": "The plugin opens the proposal in the review UI every time intents are extracted",
+  "description": "Ships the review app with the CLI as lastro ui, and has the plugin open it in the agent's built-in browser (or the system browser) whenever intents wait for review, instead of reviewing in the chat.",
+  "status": "approved",
+  "submittedBy": "Iury",
+  "prose": "# The plugin opens the proposal in the review UI every time intents are extracted\n\nReviewing intents is the step that replaces code review, so it should happen in Lastro's own review UI, where the\nintents, their views and the before and after pictures render, and not as text in the agent's chat. The plugin makes\nthat automatic in every session of every user who installs it, in Claude Code and in Codex, with no setup per session.\n\n## `lastro ui` serves the review UI from the CLI\n\nThe review app ships with the `lastro` npm package as a built static site. `lastro ui [<P>]` serves it with the same\nreview API the app uses today, over the workspace in `.lastro/`, on `127.0.0.1` only, on the first free port from 5175,\nand prints the address of the proposal's page as JSON (`{ \"url\": ..., \"pid\": ... }`). Only one server runs per\nworkspace: a second `lastro ui` reuses the running one, found through `.lastro/plugin/ui.json`, and prints its address.\nThe server stops by itself after 30 minutes with no request. The Go and .NET CLIs start the same server through the TS\nCLI when Node is installed, and otherwise print how to start it.\n\n## The plugin opens it whenever intents wait for review\n\nWhenever a `lastro` command leaves a proposal with intents or decisions waiting for the reviewer (a new proposal, a\nre-extraction, or a derivation that sends intents back), the plugin's PostToolUse hook starts `lastro ui` for that\nproposal and tells the agent to open its address in the browser built into the agent's app when it has one (the\nClaude Desktop app's browser, for example) and to wait. When the agent has no browser of its own, the hook opens the\naddress in the system's default browser itself. It opens the page once per proposal and once more each time\nsomething new waits for review, never on every command.\n\nThe agent no longer asks each decision and intent in the chat: it says in one line that the review is open in the\nreview UI, with the address, and waits. The reviewer approves, amends, rejects and answers in the UI, which records\neach action through the SDK with the reviewer's name from `LASTRO_REVIEWER` or git, never an agent's. When the review\nis complete, the next `lastro status` the agent runs shows it, and the agent goes on to derivation and implementation.\nUntil then, the existing gate keeps refusing source edits.\n\nWhen the UI cannot start (no Node, or the port range is taken), the hook says so and the review falls back to the chat\nreview the plugin does today.\n\n## Tests\n\nThe plugin's tests check, through the real CLI, that a new proposal starts the server once and asks the agent to open\nthe page, that a second command on the same proposal does not open it again, that a re-extraction does, and that a\nfailed start falls back to the chat review. The review app's Playwright tests run against the server `lastro ui`\nstarts, not only against the Vite dev server.",
+  "baseline": "sha256:e1df572be471d7f3a5c74a900afa64c438ffb7d13755a66229196de4ecbc7c07",
+  "intents": [
+    {
+      "id": "P-012.I-01",
+      "slug": "review-ui-ships-with-cli",
+      "name": "The review app ships with the CLI",
+      "description": "The lastro npm package includes the review app as a built static site.",
+      "change": "add",
+      "useCase": "UC-076",
+      "provability": "empirical",
+      "source": {
+        "quote": "The review app ships with the `lastro` npm package as a built static site.",
+        "start": 484,
+        "end": 558
+      },
+      "replaces": [],
+      "status": "approved",
+      "approvals": [
+        "Iury"
+      ]
+    },
+    {
+      "id": "P-012.I-02",
+      "slug": "lastro-ui-serves",
+      "name": "lastro ui serves the review UI",
+      "description": "lastro ui [<P>] serves the review app with its review API over .lastro/, on 127.0.0.1 only, on the first free port from 5175, and prints the proposal page's address and the server's pid as JSON.",
+      "change": "add",
+      "useCase": "UC-076",
+      "provability": "empirical",
+      "source": {
+        "quote": "`lastro ui [<P>]` serves it with the same\nreview API the app uses today",
+        "start": 559,
+        "end": 630
+      },
+      "replaces": [],
+      "status": "approved",
+      "approvals": [
+        "Iury"
+      ]
+    },
+    {
+      "id": "P-012.I-03",
+      "slug": "one-server-per-workspace",
+      "name": "One server per workspace",
+      "description": "A second lastro ui on the same workspace reuses the running server, found through .lastro/plugin/ui.json, and prints its address.",
+      "change": "add",
+      "useCase": "UC-076",
+      "provability": "formal",
+      "source": {
+        "quote": "Only one server runs per\nworkspace",
+        "start": 807,
+        "end": 841
+      },
+      "replaces": [],
+      "status": "approved",
+      "approvals": [
+        "Iury"
+      ]
+    },
+    {
+      "id": "P-012.I-04",
+      "slug": "server-idles-out",
+      "name": "The server stops when idle",
+      "description": "The server stops by itself after 30 minutes without a request.",
+      "change": "add",
+      "useCase": "UC-076",
+      "provability": "empirical",
+      "source": {
+        "quote": "The server stops by itself after 30 minutes with no request.",
+        "start": 952,
+        "end": 1012
+      },
+      "replaces": [],
+      "status": "approved",
+      "approvals": [
+        "Iury"
+      ]
+    },
+    {
+      "id": "P-012.I-05",
+      "slug": "go-dotnet-start-ts-server",
+      "name": "Go and .NET start the same server",
+      "description": "The Go and .NET CLIs start the same server through the TS CLI when Node is installed, and otherwise print how to start it.",
+      "change": "add",
+      "useCase": "UC-076",
+      "provability": "empirical",
+      "source": {
+        "quote": "The Go and .NET CLIs start the same server through the TS\nCLI when Node is installed",
+        "start": 1013,
+        "end": 1097
+      },
+      "replaces": [],
+      "status": "approved",
+      "approvals": [
+        "Iury"
+      ]
+    },
+    {
+      "id": "P-012.I-06",
+      "slug": "open-ui-when-review-waits",
+      "name": "Open the review UI whenever intents wait",
+      "description": "Whenever a lastro command leaves a proposal with intents or decisions waiting (new proposal, re-extraction, or a derivation sending intents back), the PostToolUse hook starts lastro ui for it and asks the agent to open the address in its app's built-in browser and wait.",
+      "change": "modify",
+      "useCase": "UC-040",
+      "provability": "empirical",
+      "source": {
+        "quote": "the plugin's PostToolUse hook starts `lastro ui` for that\nproposal and tells the agent to open its address in the browser built into the agent's app",
+        "start": 1367,
+        "end": 1515
+      },
+      "replaces": [],
+      "status": "approved",
+      "approvals": [
+        "Iury"
+      ]
+    },
+    {
+      "id": "P-012.I-07",
+      "slug": "system-browser-fallback",
+      "name": "System browser when the agent has none",
+      "description": "When the agent has no browser of its own, the hook opens the address in the system's default browser.",
+      "change": "modify",
+      "useCase": "UC-040",
+      "provability": "empirical",
+      "source": {
+        "quote": "When the agent has no browser of its own, the hook opens the\naddress in the system's default browser itself.",
+        "start": 1593,
+        "end": 1701
+      },
+      "replaces": [],
+      "status": "approved",
+      "approvals": [
+        "Iury"
+      ]
+    },
+    {
+      "id": "P-012.I-08",
+      "slug": "open-once-per-new-review",
+      "name": "Open once per new review",
+      "description": "The page is opened once per proposal and again only when something new waits for review, never on every command.",
+      "change": "modify",
+      "useCase": "UC-040",
+      "provability": "formal",
+      "source": {
+        "quote": "It opens the page once per proposal and once more each time\nsomething new waits for review, never on every command.",
+        "start": 1702,
+        "end": 1817
+      },
+      "replaces": [],
+      "status": "approved",
+      "approvals": [
+        "Iury"
+      ]
+    },
+    {
+      "id": "P-012.I-09",
+      "slug": "no-chat-review",
+      "name": "No review in the chat",
+      "description": "The agent no longer asks decisions and intents in the chat; it says in one line that the review is open in the UI, with the address, and waits.",
+      "change": "modify",
+      "useCase": "UC-040",
+      "provability": "empirical",
+      "source": {
+        "quote": "The agent no longer asks each decision and intent in the chat",
+        "start": 1819,
+        "end": 1880
+      },
+      "replaces": [],
+      "status": "approved",
+      "approvals": [
+        "Iury"
+      ]
+    },
+    {
+      "id": "P-012.I-10",
+      "slug": "ui-records-as-reviewer",
+      "name": "The UI records as the reviewer",
+      "description": "The UI records each review action through the SDK with the reviewer's name from LASTRO_REVIEWER or git, never an agent's.",
+      "change": "modify",
+      "useCase": "UC-040",
+      "provability": "formal",
+      "source": {
+        "quote": "records\neach action through the SDK with the reviewer's name from `LASTRO_REVIEWER` or git, never an agent's",
+        "start": 2041,
+        "end": 2149
+      },
+      "replaces": [],
+      "status": "approved",
+      "approvals": [
+        "Iury"
+      ]
+    },
+    {
+      "id": "P-012.I-11",
+      "slug": "agent-continues-after-review",
+      "name": "The agent continues once the review is complete",
+      "description": "When the review is complete, the next lastro status shows it and the agent goes on to derivation and implementation; until then the gate keeps refusing source edits.",
+      "change": "modify",
+      "useCase": "UC-040",
+      "provability": "empirical",
+      "source": {
+        "quote": "When the review\nis complete, the next `lastro status` the agent runs shows it",
+        "start": 2151,
+        "end": 2228
+      },
+      "replaces": [],
+      "status": "approved",
+      "approvals": [
+        "Iury"
+      ]
+    },
+    {
+      "id": "P-012.I-12",
+      "slug": "chat-fallback",
+      "name": "Chat review when the UI cannot start",
+      "description": "When the UI cannot start (no Node, or no free port), the hook says so and the review falls back to the chat review.",
+      "change": "modify",
+      "useCase": "UC-040",
+      "provability": "empirical",
+      "source": {
+        "quote": "When the UI cannot start (no Node, or the port range is taken), the hook says so and the review falls back to the chat\nreview",
+        "start": 2346,
+        "end": 2471
+      },
+      "replaces": [],
+      "status": "approved",
+      "approvals": [
+        "Iury"
+      ]
+    },
+    {
+      "id": "P-012.I-13",
+      "slug": "plugin-tests-ui",
+      "name": "Plugin and app tests cover it",
+      "description": "The plugin's tests check through the real CLI that a new proposal starts the server once and asks to open the page, a second command does not, a re-extraction does, and a failed start falls back to chat; the review app's Playwright tests run against the lastro ui server.",
+      "change": "modify",
+      "useCase": "UC-040",
+      "provability": "empirical",
+      "source": {
+        "quote": "The plugin's tests check, through the real CLI, that a new proposal starts the server once",
+        "start": 2506,
+        "end": 2596
+      },
+      "replaces": [],
+      "status": "approved",
+      "approvals": [
+        "Iury"
+      ]
+    }
+  ],
+  "useCases": [
+    {
+      "useCase": "UC-076",
+      "slug": "serve-review-ui",
+      "change": "add",
+      "name": "Serve the review UI from the CLI",
+      "after": "The lastro npm package ships the review app as a built static site. lastro ui [<P>] serves it with the review API over the workspace in .lastro/, on 127.0.0.1 only, on the first free port from 5175, and prints {url, pid} as JSON with the proposal page's address. One server runs per workspace: a second lastro ui reuses it through .lastro/plugin/ui.json. The server stops after 30 minutes without a request. The Go and .NET CLIs start the same server through the TS CLI when Node is installed and otherwise print how to start it.",
+      "intents": [
+        "P-012.I-01",
+        "P-012.I-02",
+        "P-012.I-03",
+        "P-012.I-04",
+        "P-012.I-05"
+      ]
+    },
+    {
+      "useCase": "UC-040",
+      "slug": "review-intents-like-a-pull-request",
+      "change": "modify",
+      "name": "Review intents like a pull request",
+      "before": "The plugin's propose skill has the agent write the change as prose in .lastro/proposals/<id>-<slug>.md, run lastro propose (answering handoffs itself), show the user the review the plugin renders as Markdown (the PostToolUse hook adds it to the agent's context after the first lastro command that shows a new or re-extracted proposal in a session, and a one-line summary after later ones; lastro-plugin.mjs review prints it), then ask the user every open decision and, per intent, shown with the existing proofs it replaces, approve, request changes (amend) or reject, recording only the user's answers with lastro review --as <user>, until lastro status is ready; then lastro derive writes the proposal's proofs. The PreToolUse hook makes every lastro review command that approves, answers, amends or rejects show a Claude Code permission prompt, and denies it in both harnesses when --as names an agent (claude, codex, agent, assistant, ai, bot). With a policy above one approval the board shows each intent's approvals out of the required number and the proposal waits for the other reviewers.",
+      "after": "The plugin's propose skill has the agent write the change as prose in .lastro/proposals/<id>-<slug>.md and run lastro propose (answering handoffs itself). Whenever a lastro command leaves a proposal with intents or decisions waiting for the reviewer (a new proposal, a re-extraction, or a derivation that sends intents back), the PostToolUse hook starts lastro ui for that proposal and tells the agent to open its address in the browser built into its app (such as Claude Desktop's) and wait; when the agent has no browser of its own the hook opens the address in the system's default browser. It opens the page once per proposal and again only when something new waits. The agent does not ask decisions and intents in the chat: it says in one line that the review is open, with the address, and waits. The reviewer approves, amends, rejects and answers in the UI, which records each action through the SDK as the reviewer (LASTRO_REVIEWER or git, never an agent's name); once lastro status shows the review complete, lastro derive writes the proposal's proofs and implementation starts, the gate refusing source edits until then. When the UI cannot start (no Node, or no free port), the hook says so and the chat review is used: the plugin renders the review as Markdown, the agent asks the user every open decision and, per intent with the proofs it replaces, approve, request changes (amend) or reject, recording only the user's answers with lastro review --as <user>. The PreToolUse hook makes every lastro review command that approves, answers, amends or rejects show a Claude Code permission prompt, and denies it in both harnesses when --as names an agent (claude, codex, agent, assistant, ai, bot). With a policy above one approval the board shows each intent's approvals out of the required number and the proposal waits for the other reviewers.",
+      "intents": [
+        "P-012.I-06",
+        "P-012.I-07",
+        "P-012.I-08",
+        "P-012.I-09",
+        "P-012.I-10",
+        "P-012.I-11",
+        "P-012.I-12",
+        "P-012.I-13"
+      ]
+    }
+  ],
+  "decisions": [
+    {
+      "id": "D1",
+      "slug": "ui-or-pane",
+      "name": "Review UI or the Lastro pane",
+      "origin": "extraction",
+      "question": "P-008 proposes reviewing in the lastro-board pane inside Claude Code. When the pane is installed, where should the review open?",
+      "options": [
+        {
+          "label": "Always the review UI",
+          "consequence": "The browser review UI opens in every harness; the pane only shows progress, and P-008's pane review intents are amended or rejected."
+        },
+        {
+          "label": "The pane, UI elsewhere",
+          "consequence": "Claude Code with the pane reviews there; the browser UI opens only without the pane (Codex, or no mod)."
+        },
+        {
+          "label": "Both at once",
+          "consequence": "The pane and the browser UI both open; either one records the review."
+        }
+      ],
+      "recommended": 0,
+      "intents": [
+        "P-012.I-06",
+        "P-012.I-09"
+      ],
+      "chosen": 0,
+      "answeredBy": "Iury"
+    }
+  ],
+  "threads": [],
+  "notPromised": [
+    "Reaching the review UI from another machine; the server listens on 127.0.0.1 only.",
+    "Authentication in the review UI beyond the reviewer's name.",
+    "Controlling the Claude Desktop browser from the hook itself; the agent opens the page with its own browser tools."
+  ],
+  "policy": {
+    "approvals": 1,
+    "submitterCanApprove": true
+  },
+  "proofs": [],
+  "supersedes": [],
+  "hash": "sha256:0bdd740a0d91db6fb562b8b309b8607dbd5574ec05b8685daf96bf223d1a1ef8"
+}

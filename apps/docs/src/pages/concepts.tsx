@@ -1,5 +1,5 @@
 import { A, C, Callout, Code, CodeTabs, DataTable, H1, H2, H3, Lead, Ol, P, Ul } from "@/components/doc";
-import { Badge } from "@/components/ui/badge";
+import { Badge } from "@lastro/ui/components/ui/badge";
 import { Pipeline } from "@/components/Pipeline";
 import { OUT, PROOF, USECASE } from "@/content/outputs";
 import { ClauseAnatomy, SamplingPlayground } from "@/live/shipping";
@@ -263,11 +263,33 @@ export function ConceptIntents() {
       />
       <P>The extractor proposes both; the reviewer can change them when amending.</P>
 
+      <H2>Views beside each intent</H2>
+      <P>
+        Extraction may bind views to an intent: pictures the review shows beside its prose, so a reviewer sees what the intent decides. A view is JSON naming one
+        picture from a fixed catalog and the fields it shows, never code and never an expression. The catalog: <C>layout</C> (a wireframe of the screen after the
+        change, from the blocks page, sidebar, header, card, table, form, button, chart, graph and text, each marked add, change, remove or same), <C>table</C>,{" "}
+        <C>heatmap</C>, <C>line</C> and <C>bar</C> (over a model's inputs and outputs, or over values the intent names), and <C>statechart</C>, <C>flow</C> and{" "}
+        <C>graph</C> (nodes and labeled edges).
+      </P>
+      <P>
+        The SDK checks each view against the catalog and the workspace's models and drops one naming an unknown kind, block, model or field, with a line in the
+        command's <C>warnings</C>. Valid views are stored on the intent as <C>views</C>, so the approval hash covers them: approving the intent approves its
+        views, and a re-extraction that changes them sends the intent back to review. Views decide no verdict and change no proof. The TypeScript, Go and .NET SDKs
+        share the prompt, schema, catalog and checks.
+      </P>
+
       <H2>Editing the prose</H2>
       <P>
         Prose changes. Pass the previous artifact to <C>plan</C> (the CLI does it for you) and the review carries over: an intent whose statement matches one already
         reviewed keeps its verdict and approvals, an amendment is reapplied when the AI repeats its old reading of the same words, and decisions with the same
         question keep their answer. Everything else comes back as <C>proposed</C>, so people only look at what the edit changed.
+      </P>
+      <P>
+        For proposals, an intent is matched on its change, the <em>slug</em> of the use case it touches and its description, so an intent on a use case the
+        proposal adds keeps its approval even when that use case's reserved id changes. The re-extraction request lists the reviewed intents and asks the AI
+        to repeat them word for word unless the prose changed what they promise. An approved intent that still comes back carries the wording that was approved
+        as <C>previous</C> (description, use case slug and approvers); the plugin's review, <C>lastro status</C> and the review app show it next to the new
+        wording, until the intent is reviewed again.
       </P>
       <CodeTabs
         variants={[

@@ -1,0 +1,119 @@
+{
+  "id": "P-016.PF-07",
+  "slug": "feature-filters-combine",
+  "name": "Use case filters combine",
+  "description": "A use case is listed exactly when every set filter holds: its proofs are in the chosen state (pending proofs are none of them), an open proposal touches it when changing is on, and the chosen proposal touches it.",
+  "intent": "P-016.I-04",
+  "useCase": "UC-083",
+  "model": "find_feature_filters",
+  "subject": "find_feature_filters",
+  "check": {
+    "kind": "clause",
+    "ensures": {
+      "op": "iff",
+      "args": [
+        {
+          "var": "out.shown"
+        },
+        {
+          "op": "and",
+          "args": [
+            {
+              "op": "or",
+              "args": [
+                {
+                  "op": "eq",
+                  "args": [
+                    {
+                      "var": "in.proofsFilter"
+                    },
+                    {
+                      "const": "any"
+                    }
+                  ]
+                },
+                {
+                  "op": "eq",
+                  "args": [
+                    {
+                      "var": "in.proofsFilter"
+                    },
+                    {
+                      "var": "in.proofs"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "op": "implies",
+              "args": [
+                {
+                  "var": "in.changing"
+                },
+                {
+                  "op": "eq",
+                  "args": [
+                    {
+                      "var": "in.touchedBy"
+                    },
+                    {
+                      "const": "open"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "op": "or",
+              "args": [
+                {
+                  "op": "eq",
+                  "args": [
+                    {
+                      "var": "in.proposalFilter"
+                    },
+                    {
+                      "const": "any"
+                    }
+                  ]
+                },
+                {
+                  "op": "and",
+                  "args": [
+                    {
+                      "op": "eq",
+                      "args": [
+                        {
+                          "var": "in.proposalFilter"
+                        },
+                        {
+                          "const": "touching"
+                        }
+                      ]
+                    },
+                    {
+                      "op": "neq",
+                      "args": [
+                        {
+                          "var": "in.touchedBy"
+                        },
+                        {
+                          "const": "none"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

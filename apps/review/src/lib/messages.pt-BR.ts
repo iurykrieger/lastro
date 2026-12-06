@@ -215,6 +215,7 @@ export const PT_BR: Record<string, string> = {
     "A aplicação como ela é hoje: {useCases} casos de uso, {proofs} provas de regressão, {unproved} ainda sem provas.",
   "Filter use cases": "Filtrar casos de uso",
   "Filter by id, name or behavior": "Filtrar por id, nome ou comportamento",
+  "Clear search and filters": "Limpar busca e filtros",
   "No use case matches “{q}”.": "Nenhum caso de uso corresponde a “{q}”.",
   "{n} proof": "{n} prova",
   "{n} proofs": "{n} provas",

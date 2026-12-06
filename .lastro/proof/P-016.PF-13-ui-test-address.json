@@ -1,0 +1,31 @@
+{
+  "id": "P-016.PF-13",
+  "slug": "ui-test-address",
+  "name": "A browser test reloads, goes back and shares the link",
+  "description": "The review app's Playwright tests reload the page, go back and open the link elsewhere with the filters in the address.",
+  "intent": "P-016.I-06",
+  "useCase": "UC-083",
+  "model": "find_ui_tests",
+  "subject": "find_ui_tests",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "in.test"
+        },
+        {
+          "const": "address"
+        }
+      ]
+    },
+    "ensures": {
+      "var": "out.present"
+    },
+    "assumptions": []
+  },
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

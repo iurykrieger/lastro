@@ -3400,6 +3400,390 @@
         }
       }
     },
+    "find_proposal_search": {
+      "name": "find_proposal_search",
+      "inputs": {
+        "field": {
+          "type": "enum",
+          "values": [
+            "id",
+            "name",
+            "description",
+            "prose",
+            "intentName",
+            "intentDescription"
+          ]
+        },
+        "upper": {
+          "type": "bool"
+        }
+      },
+      "outputs": {
+        "matched": {
+          "type": "bool"
+        },
+        "othersHidden": {
+          "type": "bool"
+        }
+      }
+    },
+    "proposal_stage_of": {
+      "name": "proposal_stage_of",
+      "inputs": {
+        "status": {
+          "type": "enum",
+          "values": [
+            "open",
+            "changes-requested",
+            "approved",
+            "proving",
+            "proved",
+            "applied",
+            "closed"
+          ]
+        },
+        "reviewed": {
+          "type": "bool"
+        },
+        "ran": {
+          "type": "bool"
+        },
+        "passed": {
+          "type": "bool"
+        }
+      },
+      "outputs": {
+        "stage": {
+          "type": "enum",
+          "values": [
+            "proposed",
+            "in-review",
+            "implementing",
+            "testing",
+            "done",
+            "closed"
+          ]
+        }
+      }
+    },
+    "find_proposal_filters": {
+      "name": "find_proposal_filters",
+      "inputs": {
+        "stage": {
+          "type": "enum",
+          "values": [
+            "proposed",
+            "in-review",
+            "implementing",
+            "testing",
+            "done",
+            "closed"
+          ]
+        },
+        "waiting": {
+          "type": "bool"
+        },
+        "submitter": {
+          "type": "enum",
+          "values": [
+            "ana",
+            "bruno"
+          ]
+        },
+        "touches": {
+          "type": "bool"
+        },
+        "stageFilter": {
+          "type": "enum",
+          "values": [
+            "any",
+            "proposed",
+            "in-review",
+            "implementing",
+            "testing",
+            "done",
+            "closed"
+          ]
+        },
+        "mine": {
+          "type": "bool"
+        },
+        "by": {
+          "type": "enum",
+          "values": [
+            "any",
+            "ana",
+            "bruno",
+            "both"
+          ]
+        },
+        "feature": {
+          "type": "enum",
+          "values": [
+            "any",
+            "UC-001"
+          ]
+        }
+      },
+      "outputs": {
+        "shown": {
+          "type": "bool"
+        }
+      }
+    },
+    "find_feature_search": {
+      "name": "find_feature_search",
+      "inputs": {
+        "field": {
+          "type": "enum",
+          "values": [
+            "id",
+            "slug",
+            "name",
+            "description",
+            "proofName"
+          ]
+        },
+        "upper": {
+          "type": "bool"
+        }
+      },
+      "outputs": {
+        "matched": {
+          "type": "bool"
+        },
+        "othersHidden": {
+          "type": "bool"
+        }
+      }
+    },
+    "find_feature_filters": {
+      "name": "find_feature_filters",
+      "inputs": {
+        "proofs": {
+          "type": "enum",
+          "values": [
+            "proved",
+            "none",
+            "failing",
+            "pending"
+          ]
+        },
+        "touchedBy": {
+          "type": "enum",
+          "values": [
+            "none",
+            "open",
+            "applied",
+            "closed"
+          ]
+        },
+        "proofsFilter": {
+          "type": "enum",
+          "values": [
+            "any",
+            "proved",
+            "none",
+            "failing"
+          ]
+        },
+        "changing": {
+          "type": "bool"
+        },
+        "proposalFilter": {
+          "type": "enum",
+          "values": [
+            "any",
+            "touching",
+            "other"
+          ]
+        }
+      },
+      "outputs": {
+        "shown": {
+          "type": "bool"
+        }
+      }
+    },
+    "find_counts": {
+      "name": "find_counts",
+      "inputs": {
+        "a": {
+          "type": "enum",
+          "values": [
+            "proposed",
+            "testing",
+            "done"
+          ]
+        },
+        "b": {
+          "type": "enum",
+          "values": [
+            "proposed",
+            "testing",
+            "done"
+          ]
+        },
+        "c": {
+          "type": "enum",
+          "values": [
+            "proposed",
+            "testing",
+            "done"
+          ]
+        },
+        "stageFilter": {
+          "type": "enum",
+          "values": [
+            "any",
+            "proposed",
+            "testing",
+            "done"
+          ]
+        },
+        "byAna": {
+          "type": "bool"
+        }
+      },
+      "outputs": {
+        "proposed": {
+          "type": "int",
+          "min": 0,
+          "max": 3
+        },
+        "testing": {
+          "type": "int",
+          "min": 0,
+          "max": 3
+        },
+        "done": {
+          "type": "int",
+          "min": 0,
+          "max": 3
+        },
+        "shown": {
+          "type": "int",
+          "min": 0,
+          "max": 3
+        }
+      }
+    },
+    "find_address": {
+      "name": "find_address",
+      "inputs": {
+        "q": {
+          "type": "enum",
+          "values": [
+            "none",
+            "word",
+            "symbols"
+          ]
+        },
+        "stages": {
+          "type": "enum",
+          "values": [
+            "none",
+            "one",
+            "two"
+          ]
+        },
+        "mine": {
+          "type": "bool"
+        },
+        "feature": {
+          "type": "bool"
+        }
+      },
+      "outputs": {
+        "roundTrips": {
+          "type": "bool"
+        }
+      }
+    },
+    "find_empty_message": {
+      "name": "find_empty_message",
+      "inputs": {
+        "q": {
+          "type": "bool"
+        },
+        "stage": {
+          "type": "enum",
+          "values": [
+            "none",
+            "one",
+            "two"
+          ]
+        },
+        "mine": {
+          "type": "bool"
+        }
+      },
+      "outputs": {
+        "namesSearch": {
+          "type": "bool"
+        },
+        "namesStage": {
+          "type": "bool"
+        },
+        "namesMine": {
+          "type": "bool"
+        },
+        "clearedEmpty": {
+          "type": "bool"
+        }
+      }
+    },
+    "find_read_only": {
+      "name": "find_read_only",
+      "inputs": {
+        "page": {
+          "type": "enum",
+          "values": [
+            "proposals",
+            "usecases"
+          ]
+        },
+        "op": {
+          "type": "enum",
+          "values": [
+            "search",
+            "filter",
+            "count",
+            "address",
+            "describe"
+          ]
+        }
+      },
+      "outputs": {
+        "typeOnly": {
+          "type": "bool"
+        },
+        "unchanged": {
+          "type": "bool"
+        }
+      }
+    },
+    "find_ui_tests": {
+      "name": "find_ui_tests",
+      "inputs": {
+        "test": {
+          "type": "enum",
+          "values": [
+            "search-filters-counts",
+            "waiting-for-me",
+            "address",
+            "empty-and-clear",
+            "slash-focus",
+            "feature-filters"
+          ]
+        }
+      },
+      "outputs": {
+        "present": {
+          "type": "bool"
+        }
+      }
+    },
     "language_config": {
       "name": "language_config",
       "inputs": {
@@ -4077,6 +4461,46 @@
     "docs_notation": {
       "module": "./sdks/typescript/subjects/notation.mjs",
       "export": "docsNotation"
+    },
+    "find_proposal_search": {
+      "module": "./apps/review/subjects/find.mjs",
+      "export": "findProposalSearch"
+    },
+    "proposal_stage_of": {
+      "module": "./apps/review/subjects/find.mjs",
+      "export": "proposalStageOf"
+    },
+    "find_proposal_filters": {
+      "module": "./apps/review/subjects/find.mjs",
+      "export": "findProposalFilters"
+    },
+    "find_feature_search": {
+      "module": "./apps/review/subjects/find.mjs",
+      "export": "findFeatureSearch"
+    },
+    "find_feature_filters": {
+      "module": "./apps/review/subjects/find.mjs",
+      "export": "findFeatureFilters"
+    },
+    "find_counts": {
+      "module": "./apps/review/subjects/find.mjs",
+      "export": "findCounts"
+    },
+    "find_address": {
+      "module": "./apps/review/subjects/find.mjs",
+      "export": "findAddress"
+    },
+    "find_empty_message": {
+      "module": "./apps/review/subjects/find.mjs",
+      "export": "findEmptyMessage"
+    },
+    "find_read_only": {
+      "module": "./apps/review/subjects/find.mjs",
+      "export": "findReadOnly"
+    },
+    "find_ui_tests": {
+      "module": "./apps/review/subjects/find.mjs",
+      "export": "findUiTests"
     },
     "language_config": {
       "module": "./sdks/typescript/subjects/language.mjs",

@@ -131,7 +131,7 @@ public static class Notation
     };
 
     /// <summary>The fields of a driven step's input or expectation, sorted by name ("nothing" when empty).</summary>
-    private static string Fields(JsonNode? o)
+    internal static string Fields(JsonNode? o)
     {
         if (o is not JsonObject obj || obj.Count == 0) return "nothing";
         var keys = obj.Select(kv => kv.Key).ToList();

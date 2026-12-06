@@ -1,6 +1,6 @@
 import { A, C, Callout, Code, CodeTabs, DataTable, H1, H2, H3, Lead, P, Ul } from "@/components/doc";
 import { OUT, SHOW } from "@/content/outputs";
-import { LABELED_MODEL, NOTATION_OPS, REGIONAL_INTENT, REGIONAL_PLAIN, REGIONAL_PROOF, REGIONAL_TEXT, SCENARIO_TEXT } from "@/content/notation";
+import { DRIVEN_TEXT, LABELED_MODEL, MACHINE_TEXT, NOTATION_OPS, PROPERTY_TEXT, REGIONAL_INTENT, REGIONAL_PLAIN, REGIONAL_PROOF, REGIONAL_TEXT, SCENARIO_TEXT } from "@/content/notation";
 
 export function ConceptNotation() {
   return (
@@ -77,9 +77,26 @@ export function ConceptNotation() {
       </P>
       <Code lang="text" title="lastro show P-001.PF-04" code={SCENARIO_TEXT} />
 
+      <H2>State machines, driven scenarios and properties</H2>
+      <P>
+        A clause over a state-machine model reads by its kind: an invariant under <C>always</C>, a state that must be reachable under <C>reachable</C>,
+        and a step as <C>when</C> (the state before and the event, as <C>input.*</C>) and <C>after each step</C> (the next state, as <C>output.*</C>).
+      </P>
+      <Code lang="text" title="lastro show P-006.PF-03" code={MACHINE_TEXT} />
+      <P>
+        A driven scenario names the surface it runs on, then its steps, numbered, each with what it does and what must be seen, one quote per step. It is
+        evidence, never proof.
+      </P>
+      <Code lang="text" title="lastro show P-006.PF-07" code={DRIVEN_TEXT} />
+      <P>
+        A property names its surface, the actions its fixed-seed sequences pick from (as JSON), and under <C>always</C> the invariant that must hold after
+        every action.
+      </P>
+      <Code lang="text" title="lastro show P-006.PF-09" code={PROPERTY_TEXT} />
+
       <H2>Where the quotes come from</H2>
       <P>
-        <C>lastro derive</C> asks for a <C>because</C> quote per condition (each top-level part of <C>requires</C>, then of <C>ensures</C>; one for a scenario),
+        <C>lastro derive</C> asks for a <C>because</C> quote per condition (each top-level part of <C>requires</C>, then of <C>ensures</C>; one for a scenario, one per step of a driven scenario, one per top-level part of a property's invariant),
         copied from the intent's text, or from the use case's description with <C>derive --usecases</C>. A quote that is not found verbatim rejects the answer,
         like any other invalid derivation.
       </P>

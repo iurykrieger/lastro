@@ -6,9 +6,8 @@
  * regression tests once they pass against the code (`lastro prove --usecases`). A failing one goes to the user:
  * the code is the reference, so either the description is wrong (a proposal fixes it) or the code has a bug.
  */
-import { conditionCount, conditionsOf, notationValue } from "./spec/notation.js";
+import { conditionCount, conditionsOf, notationFields, notationValue } from "./spec/notation.js";
 import { show } from "./spec/expr.js";
-import { canonicalJson } from "./artifact.js";
 import type { MachineModel } from "./machine.js";
 import type { Model } from "./types.js";
 import type { Proposal } from "./proposal.js";
@@ -211,7 +210,7 @@ export function conditionLines(proof: ProofEntry, _model?: Model | MachineModel)
   // A prompt, so the one-line symbol notation (`show`) the other prompts use, not the readable notation.
   const c = proof.check;
   if (c.kind === "scenario") return [`given ${Object.keys(c.input).sort().map((k) => `in.${k} = ${notationValue(c.input[k]!)}`).join(", ")}; expect ${show(c.expect)}`];
-  if (c.kind === "driven") return c.steps.map((s, i) => `step ${i + 1}: given ${canonicalJson(s.input ?? {})}; expect ${canonicalJson(s.expect ?? {})}`);
+  if (c.kind === "driven") return c.steps.map((s, i) => `step ${i + 1}: given ${notationFields(s.input)}; expect ${notationFields(s.expect)}`);
   if (c.kind === "property") return conditionsOf(c.invariant).map((e) => show(e));
   return [...(c.requires ? conditionsOf(c.requires) : []), ...conditionsOf(c.ensures)].map((e) => show(e));
 }

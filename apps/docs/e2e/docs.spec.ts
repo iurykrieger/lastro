@@ -231,6 +231,10 @@ test("the reading-proofs page shows a proof line by line, the operators and labe
   await expect(ops.getByRole("row", { name: /iff/ })).toContainText("a exactly when b");
   await expect(ops.getByRole("row", { name: /^in / })).toContainText("a is one of {x, y}");
   await expect(page.locator("figure[data-code]", { hasText: 'output "shipping fee" = (if input.member then 0 else 25 - 10)' })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "State machines, driven scenarios and properties" })).toBeVisible();
+  await expect(page.locator("figure[data-code]", { hasText: "after each step" })).toContainText("output.n = input.n + 1");
+  await expect(page.locator("figure[data-code]", { hasText: 'on screen "/orders"' })).toContainText('2. given click = "new order" expect header = "4 orders"');
+  await expect(page.locator("figure[data-code]", { hasText: 'on api "POST /cart"' })).toContainText("and output.items <= 99");
   await page.getByRole("tab", { name: "LSL" }).click();
   await expect(page.locator("figure[data-code]", { hasText: '"op": "ite"' })).toBeVisible();
   await page.goto("#/cli/overview");

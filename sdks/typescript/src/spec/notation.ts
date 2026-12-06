@@ -165,9 +165,10 @@ function anyValue(v: unknown): string {
   return v === null || ["string", "number", "boolean"].includes(typeof v) ? notationValue(v as Value) : canonicalJson(v);
 }
 
-/** Fields of a driven step's input or expectation, sorted by name. */
-function fields(o: Record<string, unknown>): string {
-  return Object.keys(o).sort().map((k) => `${k} = ${anyValue(o[k])}`).join(", ");
+/** Fields of a driven step's input or expectation, sorted by name ("nothing" when it has none). */
+export function notationFields(o: Record<string, unknown> | undefined): string {
+  const keys = Object.keys(o ?? {}).sort();
+  return keys.length ? keys.map((k) => `${k} = ${anyValue(o![k])}`).join(", ") : "nothing";
 }
 
 export function renderProof(proof: RenderableProof, model?: Model | MachineModel): RenderedProof {
@@ -206,7 +207,7 @@ export function renderProof(proof: RenderableProof, model?: Model | MachineModel
     out.push(`on ${c.surface.kind} ${str(c.surface.locator)}`);
     if (c.tolerance) out.push(`within ${num(c.tolerance)} of the reference screen`);
     out.push("steps");
-    c.steps.forEach((s, i) => cond(`  ${i + 1}. given ${fields(s.input) || "nothing"} expect ${fields(s.expect) || "nothing"}`));
+    c.steps.forEach((s, i) => cond(`  ${i + 1}. given ${notationFields(s.input)} expect ${notationFields(s.expect)}`));
   } else if (c.kind === "property") {
     out.push(`on ${c.surface.kind} ${str(c.surface.locator)}`, "actions");
     for (const a of c.actions) out.push(`  ${canonicalJson(a)}`);

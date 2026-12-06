@@ -19,4 +19,7 @@ test("the notation page shows what renderProof prints", { skip: !existsSync(sdk)
   for (const q of because) assert.ok(N.REGIONAL_INTENT.includes(q), `"${q}" is quoted from the intent`);
   assert.deepEqual(renderProof(N.REGIONAL_PROOF, N.LABELED_MODEL).lines.map((l) => l.line), [4, 6, 9]);
   assert.equal(renderProof(N.SCENARIO_PROOF).text, N.SCENARIO_TEXT);
+  assert.equal(renderProof(N.MACHINE_PROOF).text, N.MACHINE_TEXT);
+  assert.equal(renderProof(N.DRIVEN_PROOF).text, N.DRIVEN_TEXT);
+  assert.equal(renderProof(N.PROPERTY_PROOF).text, N.PROPERTY_TEXT);
 });

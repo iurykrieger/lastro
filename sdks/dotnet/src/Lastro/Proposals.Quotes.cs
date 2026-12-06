@@ -29,7 +29,7 @@ public static partial class Proposals
         if (c.Kind == "driven")
         {
             var steps = Notation.DrivenSteps(c);
-            return [.. steps.Select((s, i) => $"step {i + 1}: given {JsJson.Canonical(s["input"] ?? new JsonObject())}; expect {JsJson.Canonical(s["expect"] ?? new JsonObject())}")];
+            return [.. steps.Select((s, i) => $"step {i + 1}: given {Notation.Fields(s["input"])}; expect {Notation.Fields(s["expect"])}")];
         }
         var conds = new List<Expr>();
         if (c.Kind == "property" && c.Invariant is not null) conds.AddRange(Notation.ConditionsOf(c.Invariant));

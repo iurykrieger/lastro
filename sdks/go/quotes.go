@@ -48,9 +48,7 @@ func ConditionLines(p ProofEntry, model *Model) []string {
 		steps := drivenSteps(c)
 		out := make([]string, len(steps))
 		for i, s := range steps {
-			in, _ := CanonicalJSON(rawObject(s.Input))
-			ex, _ := CanonicalJSON(rawObject(s.Expect))
-			out[i] = "step " + strconv.Itoa(i+1) + ": given " + in + "; expect " + ex
+			out[i] = "step " + strconv.Itoa(i+1) + ": given " + notationFields(s.Input) + "; expect " + notationFields(s.Expect)
 		}
 		return out
 	}
@@ -178,12 +176,4 @@ func QuoteProofs(ctx context.Context, ask AskJSON, useCases []UseCase, proposals
 		return QuoteBackfill{}, err
 	}
 	return QuotesFromAnswer(useCases, targets, out)
-}
-
-// rawObject keeps an empty object as {} rather than null.
-func rawObject(o map[string]json.RawMessage) map[string]json.RawMessage {
-	if o == nil {
-		return map[string]json.RawMessage{}
-	}
-	return o
 }

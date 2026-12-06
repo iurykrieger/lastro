@@ -4,7 +4,7 @@
   "slug": "readable-proof-notation",
   "name": "Show every proof as a readable rule next to the words it came from",
   "description": "Renders every proof in a deterministic, readable text notation (keyword style inspired by Cedar and Dogwood), with each condition next to a quote from the intent or feature it checks, in the review app, receipts, the chat review, the Lastro pane and lastro show; LSL stays the only stored format.",
-  "status": "open",
+  "status": "approved",
   "submittedBy": "claude",
   "prose": "# Show every proof as a readable rule next to the words it came from\n\nA reviewer approves intents in prose, and Lastro then derives the proofs that will judge the code. Today the reviewer\nsees each proof only as its LSL JSON or as a one-line string of symbols (`(out.next > in.a) ∧ (out.next > in.b)`),\nwith no link back to the sentence it checks. The reviewer cannot tell, without reading JSON, whether the rule Lastro\nwill check is the rule they asked for. Lastro therefore shows every proof in a readable text notation, inspired by\nthe keyword style of policy languages such as Cedar and Dogwood, with each condition next to the words of the intent\nit comes from. LSL stays the only format the engines read, prove, hash and store: the notation is a view of it,\ngenerated deterministically, and it is never parsed back.\n\n## The notation\n\n`renderProof(proof, model)` renders one proof as text. A clause opens with `proof <id> on <model>`, then a `when` block\nwith its requires (omitted when there is none) and an `ensures` block. A scenario renders as `given` with the\ninput's fields one per line and `expect` with its expression. Every top-level `and` of a block is split into one\ncondition per line; nested expressions stay on their line, in parentheses only where precedence needs them.\nOperators are words or ASCII signs a reader knows: `and`, `or`, `not`, `if … then … else …`, `implies`,\n`exactly when` (for iff), `=`, `!=`, `<`, `<=`, `>`, `>=`, `+`, `-`, `*`, `is one of {…}` (for in), and a call of a\ndef prints as `name(args)`. Inputs print as `input.<name>` and outputs as `output.<name>`; when the model gives an\ninput or output a `label`, the label prints instead, as `input \"highest existing number\"`. Labels are optional and\ndisplay-only: they never change a domain, a verdict or a proof's hash, and models without labels render as before.\nThe same proof always renders to the same text, byte for byte, in the TypeScript, Go and .NET SDKs; their\ncross-check tests compare the notation for every proof in this repository.\n\n## Each condition next to its words\n\nWhen Lastro derives proofs, the derive step also writes, for each condition line of a clause (each top-level part of\nrequires and ensures) and for a scenario as a whole, `because`: a quote from the intent's text or, for proofs\nderived from established features, from the feature's description. Lastro checks that each quote occurs in that\ntext verbatim, as it checks the quotes of intents in the prose, and rejects the derivation when one does not, as it\nrejects any other invalid answer. The\nnotation prints each quote as a comment above its condition (`-- \"above every existing and reserved number\"`).\nProofs derived before this change have no quotes and render without comments.\n\n## Where the notation shows\n\n- The review app shows each proof in the notation, under the intent it checks; hovering or focusing a condition\n  highlights its quote in the intent's text, and a toggle shows the raw LSL JSON instead.\n- The receipt prints each proof's formal statement in the notation, in a code block, instead of the symbol line.\n- The plugin's review in the chat shows the notation for the proofs an intent replaces and for the proofs derived\n  after approval.\n- The Lastro pane in Claude Code shows the notation when the reviewer opens a proof, below its verdict and\n  counterexample; the board keeps one line per proof.\n- `lastro show <proof-id>` prints one proof's notation (from the open proposal or from .lastro/proof/), and\n  `--json` returns the text with the line-to-quote map.\n- The docs gain a page on reading the notation, with the operators table, and their examples run through the SDKs.\n\nThe prompts sent to the LLM keep the current symbol line, so this change does not alter extraction or derivation\nbeyond asking derive for the quotes.",
   "baseline": "sha256:e1df572be471d7f3a5c74a900afa64c438ffb7d13755a66229196de4ecbc7c07",
@@ -23,8 +23,10 @@
         "end": 1030
       },
       "replaces": [],
-      "status": "proposed",
-      "approvals": []
+      "status": "approved",
+      "approvals": [
+        "Iury Krieger"
+      ]
     },
     {
       "id": "P-010.I-02",
@@ -40,8 +42,10 @@
         "end": 1131
       },
       "replaces": [],
-      "status": "proposed",
-      "approvals": []
+      "status": "approved",
+      "approvals": [
+        "Iury Krieger"
+      ]
     },
     {
       "id": "P-010.I-03",
@@ -57,8 +61,10 @@
         "end": 1340
       },
       "replaces": [],
-      "status": "proposed",
-      "approvals": []
+      "status": "approved",
+      "approvals": [
+        "Iury Krieger"
+      ]
     },
     {
       "id": "P-010.I-04",
@@ -74,8 +80,10 @@
         "end": 1855
       },
       "replaces": [],
-      "status": "proposed",
-      "approvals": []
+      "status": "approved",
+      "approvals": [
+        "Iury Krieger"
+      ]
     },
     {
       "id": "P-010.I-05",
@@ -91,8 +99,10 @@
         "end": 821
       },
       "replaces": [],
-      "status": "proposed",
-      "approvals": []
+      "status": "approved",
+      "approvals": [
+        "Iury Krieger"
+      ]
     },
     {
       "id": "P-010.I-06",
@@ -108,8 +118,10 @@
         "end": 1954
       },
       "replaces": [],
-      "status": "proposed",
-      "approvals": []
+      "status": "approved",
+      "approvals": [
+        "Iury Krieger"
+      ]
     },
     {
       "id": "P-010.I-07",
@@ -125,8 +137,10 @@
         "end": 2286
       },
       "replaces": [],
-      "status": "proposed",
-      "approvals": []
+      "status": "approved",
+      "approvals": [
+        "Iury Krieger"
+      ]
     },
     {
       "id": "P-010.I-08",
@@ -142,8 +156,10 @@
         "end": 2367
       },
       "replaces": [],
-      "status": "proposed",
-      "approvals": []
+      "status": "approved",
+      "approvals": [
+        "Iury Krieger"
+      ]
     },
     {
       "id": "P-010.I-09",
@@ -159,8 +175,10 @@
         "end": 2627
       },
       "replaces": [],
-      "status": "proposed",
-      "approvals": []
+      "status": "approved",
+      "approvals": [
+        "Iury Krieger"
+      ]
     },
     {
       "id": "P-010.I-10",
@@ -176,8 +194,10 @@
         "end": 2988
       },
       "replaces": [],
-      "status": "proposed",
-      "approvals": []
+      "status": "approved",
+      "approvals": [
+        "Iury Krieger"
+      ]
     },
     {
       "id": "P-010.I-11",
@@ -193,8 +213,10 @@
         "end": 3101
       },
       "replaces": [],
-      "status": "proposed",
-      "approvals": []
+      "status": "approved",
+      "approvals": [
+        "Iury Krieger"
+      ]
     },
     {
       "id": "P-010.I-12",
@@ -210,8 +232,10 @@
         "end": 3233
       },
       "replaces": [],
-      "status": "proposed",
-      "approvals": []
+      "status": "approved",
+      "approvals": [
+        "Iury Krieger"
+      ]
     },
     {
       "id": "P-010.I-13",
@@ -227,8 +251,10 @@
         "end": 3394
       },
       "replaces": [],
-      "status": "proposed",
-      "approvals": []
+      "status": "approved",
+      "approvals": [
+        "Iury Krieger"
+      ]
     },
     {
       "id": "P-010.I-14",
@@ -244,8 +270,10 @@
         "end": 3558
       },
       "replaces": [],
-      "status": "proposed",
-      "approvals": []
+      "status": "approved",
+      "approvals": [
+        "Iury Krieger"
+      ]
     },
     {
       "id": "P-010.I-15",
@@ -261,8 +289,10 @@
         "end": 3673
       },
       "replaces": [],
-      "status": "proposed",
-      "approvals": []
+      "status": "approved",
+      "approvals": [
+        "Iury Krieger"
+      ]
     },
     {
       "id": "P-010.I-16",
@@ -278,8 +308,10 @@
         "end": 3731
       },
       "replaces": [],
-      "status": "proposed",
-      "approvals": []
+      "status": "approved",
+      "approvals": [
+        "Iury Krieger"
+      ]
     }
   ],
   "useCases": [
@@ -429,7 +461,9 @@
       "intents": [
         "P-010.I-09",
         "P-010.I-08"
-      ]
+      ],
+      "chosen": 1,
+      "answeredBy": "Iury Krieger"
     }
   ],
   "threads": [],
@@ -444,5 +478,6 @@
     "submitterCanApprove": true
   },
   "proofs": [],
-  "supersedes": []
+  "supersedes": [],
+  "hash": "sha256:203094fdbd5e691f9702714134b990f3878551886a0c181634847fc0d17cf1f3"
 }

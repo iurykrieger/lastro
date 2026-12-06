@@ -2,6 +2,7 @@ package main
 
 import (
 	"context"
+	"encoding/base64"
 	"encoding/json"
 	"os"
 	"os/exec"
@@ -439,5 +440,69 @@ func TestUIThroughTheTSCLI(t *testing.T) {
 	code, body = goCLI(t, ws, "ui")
 	if code != 2 || !strings.Contains(body["error"].(string), "needs Node.js") || !strings.HasPrefix(body["hint"].(string), "npx lastro ui --dir ") {
 		t.Fatal(code, body)
+	}
+}
+
+// TestWhoamiMatchesTheTSCLI: on the same machine (a fake home folder), lastro-go whoami and lastro whoami print the
+// same reviewer and source, for each source in the order (P-014).
+func TestWhoamiMatchesTheTSCLI(t *testing.T) {
+	cli := must(filepath.Abs(filepath.Join("..", "..", "..", "typescript", "dist", "src", "cli.js")))
+	if _, err := os.Stat(cli); err != nil {
+		t.Skip("TS SDK not built: run `npm run build -w lastro`")
+	}
+	if _, err := exec.LookPath("node"); err != nil {
+		t.Skip("node not found")
+	}
+	jwt := func(claims string) string {
+		return "e30." + base64.RawURLEncoding.EncodeToString([]byte(claims)) + ".c2ln"
+	}
+	homes := map[string]map[string]string{
+		"claude":       {".claude.json": `{"primaryApiKey":"sk-secret","oauthAccount":{"displayName":"Iury","emailAddress":"iury@example.com"}}`},
+		"claude-email": {".claude.json": `{"oauthAccount":{"emailAddress":"iury.k@example.com"}}`},
+		"codex":        {".codex/auth.json": `{"tokens":{"id_token":"` + jwt(`{"name":"Iury K","email":"iury@example.com"}`) + `","access_token":"sk-secret"}}`},
+		"agent":        {".claude.json": `{"oauthAccount":{"displayName":"Claude"}}`, ".codex/auth.json": `{"tokens":{"id_token":"` + jwt(`{"email":"codex@example.com"}`) + `"}}`},
+		"git":          {".gitconfig": "[user]\n\temail = ana.b@example.com\n"},
+		"none":         {},
+	}
+	for name, files := range homes {
+		t.Run(name, func(t *testing.T) {
+			home := t.TempDir()
+			for rel, body := range files {
+				p := filepath.Join(home, filepath.FromSlash(rel))
+				_ = os.MkdirAll(filepath.Dir(p), 0o755)
+				if err := os.WriteFile(p, []byte(body), 0o644); err != nil {
+					t.Fatal(err)
+				}
+			}
+			env := map[string]string{"HOME": home, "USERPROFILE": home, "APPDATA": filepath.Join(home, "AppData"), "XDG_CONFIG_HOME": filepath.Join(home, ".config"),
+				"CLAUDE_CONFIG_DIR": "", "CODEX_HOME": "", "GIT_CONFIG_GLOBAL": filepath.Join(home, ".gitconfig"), "GIT_CONFIG_NOSYSTEM": "1"}
+			for k, v := range env {
+				t.Setenv(k, v)
+			}
+			if old, ok := os.LookupEnv("LASTRO_REVIEWER"); ok {
+				os.Unsetenv("LASTRO_REVIEWER")
+				t.Cleanup(func() { os.Setenv("LASTRO_REVIEWER", old) })
+			}
+			cmd := exec.Command("node", cli, "whoami")
+			cmd.Dir = home // outside any repository: git reads only the fake global config
+			out, err := cmd.Output()
+			if err != nil {
+				t.Fatal(err)
+			}
+			var tsBody map[string]any
+			if err := json.Unmarshal(out, &tsBody); err != nil {
+				t.Fatalf("%v: %s", err, out)
+			}
+			wd, _ := os.Getwd()
+			_ = os.Chdir(home)
+			defer os.Chdir(wd)
+			_, goBody := goCLI(t, nil, "whoami")
+			if !reflect.DeepEqual(tsBody, goBody) {
+				t.Fatalf("whoami differs:\nTS %s\nGo %s", out, must(json.Marshal(goBody)))
+			}
+			if strings.Contains(string(out), "sk-secret") || strings.Contains(string(out), "@") {
+				t.Fatalf("whoami leaks: %s", out)
+			}
+		})
 	}
 }

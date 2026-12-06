@@ -212,6 +212,27 @@ test("proofs live in .lastro/proof, and the CLI page shows how to derive them fr
   await expect(page.locator("figure[data-code]", { hasText: "lastro prove --usecases" }).first()).toBeVisible();
 });
 
+test("the intents page explains the views extracted with each intent, and the CLI page links to it", async ({ page }) => {
+  await page.goto("#/concepts/intents");
+  await expect(page.getByRole("heading", { level: 2, name: "Views beside each intent" })).toBeVisible();
+  await expect(page.locator("main")).toContainText("never code and never an expression");
+  await page.goto("#/cli/overview");
+  await page.locator("main").getByRole("link", { name: "views", exact: true }).click();
+  await expect(page).toHaveURL(/#\/concepts\/intents$/);
+});
+
+test("the review app page shows lastro ui, and the plugin page says the review opens there", async ({ page }) => {
+  await page.goto("#/plugins/review-app");
+  await expect(page.locator("figure[data-code]", { hasText: "npx lastro ui P-001" })).toContainText('"url": "http://127.0.0.1:5175/#/proposals/P-001"');
+  await expect(page.locator("main")).toContainText("stops by itself after 30 minutes without a request");
+  await page.goto("#/plugins/agents");
+  await expect(page.locator("main")).toContainText("starts the review app with lastro ui");
+  await page.locator("main").getByRole("link", { name: "review app", exact: true }).first().click();
+  await expect(page).toHaveURL(/#\/plugins\/review-app$/);
+  await page.goto("#/cli/overview");
+  await expect(page.locator("figure[data-code]", { hasText: "lastro <command>" })).toContainText("ui [<P>] [--port N]");
+});
+
 test("the runtime pages cover the feature map, state machines, drivers and evidence, linked from the CLI", async ({ page }) => {
   await page.goto("#/runtime/state-machines");
   await expect(page.locator("figure[data-code]", { hasText: '"method": "bfs"' })).toContainText('"actor": 2');

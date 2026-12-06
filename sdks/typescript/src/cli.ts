@@ -118,7 +118,7 @@ interface Args {
 }
 
 /** Flags that never take a value. */
-const BOOLEAN_FLAGS = new Set(["stream", "submitter-cannot-approve", "surfaces"]);
+const BOOLEAN_FLAGS = new Set(["stream", "submitter-cannot-approve", "surfaces", "serve"]);
 
 function parse(argv: string[]): Args {
   const out: Args = { _: [], flags: {} };
@@ -466,7 +466,7 @@ export async function main(argv: string[], emit?: Emit): Promise<{ code: number;
         p = await snapshotSide(ws, cfg, args, p, useCases, "before");
         ws.writeProposal(p);
         const s = summary(p, useCases);
-        return { code: s.ready ? 0 : 1, body: { status: "proposed", file: ws.proposalPath(p), ...s, ...(p.snapshots?.length ? { snapshots: p.snapshots.length } : {}) } };
+        return { code: s.ready ? 0 : 1, body: { status: "proposed", file: ws.proposalPath(p), ...s, ...(warnings.length ? { warnings } : {}), ...(p.snapshots?.length ? { snapshots: p.snapshots.length } : {}) } };
       }
       case "map": {
         const useCases = ws.useCases();

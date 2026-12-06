@@ -8,6 +8,7 @@ import { ChangeBadge, IntentStatusBadge, Person } from "@/components/bits";
 import { BehaviorPanel, useBehavior } from "@/components/BehaviorPanel";
 import { DescriptionDiff } from "@/components/UseCaseChange";
 import { Threads } from "@/components/Threads";
+import { href } from "@/lib/router";
 import { Evidence } from "@/components/Evidence";
 import { useWorkspace } from "@/lib/workspace";
 import { mayApprove, need, reviewOpen, settled, shortId } from "@/lib/review";
@@ -110,8 +111,6 @@ export function IntentCard({ p, it, proofs, pictures = true }: { p: Proposal; it
           </div>
         )}
       </div>
-
-      <Evidence p={p} it={it} />
 
       <Evidence p={p} it={it} />
 

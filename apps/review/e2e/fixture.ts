@@ -207,7 +207,56 @@ export function proposals(): Proposal[] {
     supersedes: [],
   };
   open.snapshots = [{ intent: "P-002.I-01", feature: "UC-001", kind: "contract", side: "before", path: "docs/P-002/UC-001/I-01/before/model-shipping.json", sha256: "0".repeat(64) }];
-  return [applied, open, proving(), evidenced()];
+  return [applied, open, proving(), evidenced(), expressFee()];
+}
+
+/** The shipping model the Behavior panel draws: every total from 0 to 200, standard or express. */
+export const SHIPPING_MODEL: Model = {
+  name: "shipping",
+  inputs: { total: { type: "int", min: 0, max: 200 }, express: { type: "bool" } },
+  outputs: { fee: { type: "enum", values: [0, 9.9] } },
+};
+
+const EXPRESS_PROSE = "Free shipping starts above 150. Express always pays 9.90.";
+
+function feeProof(n: number, intent: string, name: string, description: string, requires: Expr, ensures: Expr): ProofEntry {
+  const slug = name.toLowerCase().replace(/[^a-z0-9]+/g, "-");
+  return { id: `P-005.PF-0${n}`, slug, name, description, intent, useCase: "UC-001", model: "shipping", subject: "shipping", check: { kind: "clause", requires, ensures, assumptions: [] }, status: "pending" };
+}
+
+/** P-005: approved, with clause proofs over the shipping model that replace P-001.PF-01 (Behavior: heat map, before and after). */
+export function expressFee(): Proposal {
+  const ucs = useCases();
+  const draft: Proposal = {
+    lastro: "proposal/v1",
+    id: "P-005",
+    slug: "express-fee",
+    name: "Express fee",
+    description: "Free shipping starts above 150 and express always pays.",
+    status: "open",
+    submittedBy: "bruno",
+    prose: EXPRESS_PROSE,
+    baseline: baselineOf(ucs),
+    intents: [
+      { id: "P-005.I-01", slug: "free-above-150", name: "Free above 150", description: "Standard orders above 150 ship free; orders up to 150 pay 9.90.", change: "modify", useCase: "UC-001", provability: "formal", source: at(EXPRESS_PROSE, "Free shipping starts above 150."), replaces: [{ proof: "P-001.PF-01", reason: "orders from 101 to 150 now pay" }], status: "approved", approvals: ["ana"] },
+      { id: "P-005.I-02", slug: "express-pays", name: "Express pays", description: "Express orders always pay 9.90.", change: "modify", useCase: "UC-001", provability: "formal", source: at(EXPRESS_PROSE, "Express always pays 9.90."), replaces: [], status: "approved", approvals: ["ana"] },
+    ],
+    useCases: [{ useCase: "UC-001", slug: "free-shipping", change: "modify", name: "Free shipping over a threshold", before: ucs[0]!.description, after: "Standard orders above 150 ship free; every other order, and every express order, pays 9.90.", intents: ["P-005.I-01", "P-005.I-02"] }],
+    decisions: [],
+    threads: [],
+    notPromised: [],
+    policy: { approvals: 1, submitterCanApprove: true },
+    proofs: [],
+    supersedes: [],
+  };
+  const p = approveProposal(draft, ucs);
+  p.proofs = [
+    feeProof(1, "P-005.I-01", "Free above 150", "A standard order above 150 pays no fee.", L.and(L.gt(L.in("total"), 150), L.not(L.in("express"))), L.eq(L.out("fee"), 0)),
+    feeProof(2, "P-005.I-01", "Pays up to 150", "An order of 150 or less pays 9.90.", L.le(L.in("total"), 150), L.eq(L.out("fee"), 9.9)),
+    feeProof(3, "P-005.I-02", "Express pays", "An express order pays 9.90.", L.in("express"), L.eq(L.out("fee"), 9.9)),
+  ];
+  p.supersedes = ["P-001.PF-01"];
+  return withStatus(p);
 }
 
 const DISCOUNT_PROSE = "A discount code takes 10% off the items. Expired codes are refused.";
@@ -439,6 +488,10 @@ export function resetWorkspace() {
   writeJson(join(WORK_DIR, "config.json"), { models: { shipping: SHIPPING_MODEL }, subjects: {}, review: { approvals: 1, submitterCanApprove: true } });
   for (const u of useCases()) writeJson(join(WORK_DIR, "usecases", `${u.id}-${u.slug}.json`), u);
   for (const p of proposals()) writeJson(join(WORK_DIR, "proposals", `${p.id}-${p.slug}.json`), p);
+  for (const t of handoffs()) {
+    writeJson(join(WORK_DIR, "llm", `${t.id}.request.json`), t.request);
+    if (t.answer) writeJson(join(WORK_DIR, "llm", `${t.id}.answer.json`), t.answer);
+  }
   for (const [path, content] of Object.entries(EVIDENCE_FILES)) {
     mkdirSync(dirname(join(WORK_DIR, path)), { recursive: true });
     writeFileSync(join(WORK_DIR, path), content);
@@ -447,8 +500,8 @@ export function resetWorkspace() {
 }
 
 /**
- * The LLM handoff files a machine that ran P-002 and P-004 keeps in `.lastro/llm/` (never committed): P-002's
- * extraction, answered, and P-004's derivation, answered. P-003 has none (it ran on another machine).
+ * The LLM handoff files a machine that ran P-002 and P-005 keeps in `.lastro/llm/` (never committed): P-002's
+ * extraction, answered, and P-005's derivation, answered. P-003 has none (it ran on another machine).
  */
 export function handoffs(): { id: string; request: Record<string, unknown>; answer?: unknown }[] {
   const p2 = proposals()[1]!;

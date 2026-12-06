@@ -173,3 +173,8 @@ export function checkViews(where: string, views: Partial<ViewOut>[] | undefined,
   });
   return { views: out, warnings };
 }
+
+/** The input-to-output models among a workspace's models: the ones a view may name (state machines are drawn from their proofs). */
+export function ioModels(models?: Record<string, Model | { kind: "machine" }>): Record<string, Model> {
+  return Object.fromEntries(Object.entries(models ?? {}).filter(([, m]) => (m as { kind?: string }).kind !== "machine")) as Record<string, Model>;
+}

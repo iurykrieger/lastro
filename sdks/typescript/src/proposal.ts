@@ -12,7 +12,7 @@
  */
 import type { SmtSolver } from "./smt.js";
 import { canonicalJson, hashOf } from "./artifact.js";
-import { checkViews, type IntentView, type ViewOut } from "./views.js";
+import { checkViews, ioModels, type IntentView, type ViewOut } from "./views.js";
 import { show, validateExpr, type Expr } from "./spec/expr.js";
 import { sha256Hex } from "./sha256.js";
 import type { RustMachineReport, RustProver, StepRow } from "./rust.js";
@@ -352,7 +352,7 @@ export interface ProposeInput {
   /** On a re-extraction: the proposal as reviewed so far. Its reviewed intents go into the request so the AI keeps their wording. */
   previous?: Proposal;
   /** The models views may name; a view naming another model or an unknown field is dropped. */
-  models?: Record<string, Model>;
+  models?: Record<string, Model | MachineModel>;
   /** Filled with one line per dropped view. */
   warnings?: string[];
 }
@@ -441,7 +441,7 @@ export function proposalFromExtraction(input: ProposeInput, out: ProposeOut): Pr
         if (!owner) problems.push(`${iid}: replaces unknown proof ${r.proof}`);
         else if (owner.id !== useCase) problems.push(`${iid}: replaces ${r.proof}, which belongs to ${owner.id}, not ${useCase}`);
       }
-    const checked = checkViews(iid, d.views, input.models);
+    const checked = checkViews(iid, d.views, ioModels(input.models));
     input.warnings?.push(...checked.warnings);
     return {
       id: iid,

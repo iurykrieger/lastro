@@ -53,5 +53,11 @@
   },
   "status": "passed",
   "verdict": "proved",
-  "evidence": "formal"
+  "evidence": "formal",
+  "because": [
+    "when all its clauses are proved",
+    "An intent backed by assumptions",
+    "The receipt shows each piece with its scenarios passed, failed or planned",
+    "the verdict proved-under-assumptions"
+  ]
 }

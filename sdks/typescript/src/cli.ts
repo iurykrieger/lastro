@@ -22,7 +22,9 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { loadRustProver, type RustProver } from "./rust.js";
 import { sha256Hex } from "./sha256.js";
 import type { AskJson } from "./llm/llm.js";
-import { deriveProofs, deriveUseCaseProofs, extractProposal, recombineAfter } from "./llm/proposal.js";
+import { deriveProofs, deriveUseCaseProofs, extractProposal, quoteProofs, recombineAfter } from "./llm/proposal.js";
+import { renderProof } from "./spec/notation.js";
+import type { ProofEntry } from "./proposal.js";
 import { isUseCaseList, proveUseCases } from "./usecase-proofs.js";
 import { surveyProposal } from "./llm/bootstrap.js";
 import { BOOTSTRAP_FEEDBACK_NOTE, isBootstrap, setupOf, suggestScopes } from "./bootstrap.js";
@@ -102,6 +104,10 @@ const USAGE = `lastro <command> [options]
                                                 run the use cases' pending proofs with every passed one; a pending
                                                 proof that passes becomes a regression test
   feedback <P>                                  the last run's failures, as a brief for whoever writes the code
+  derive --quotes                               link every established proof with no quotes to the words it checks
+                                                (only the quotes change; checks and verdicts stay)
+  show <proof-id> [--json]                      print one proof in the readable notation (from a proposal or
+                                                from .lastro/proof/); --json adds each line's quote
   apply <P>                                     write the proofs to .lastro/proof/ and sync .lastro/usecases/
   regress [<module.js>] [--export name]         run every use case's passed proofs alone
   ui [<P>] [--port N]                           serve the review UI on 127.0.0.1 (first free port from 5175, or
@@ -118,7 +124,7 @@ interface Args {
 }
 
 /** Flags that never take a value. */
-const BOOLEAN_FLAGS = new Set(["stream", "submitter-cannot-approve", "surfaces", "serve"]);
+const BOOLEAN_FLAGS = new Set(["stream", "submitter-cannot-approve", "quotes", "json", "surfaces", "serve"]);
 
 function parse(argv: string[]): Args {
   const out: Args = { _: [], flags: {} };
@@ -403,7 +409,7 @@ async function snapshotSide(ws: Workspace, cfg: WorkspaceConfig, args: Args, p: 
 
 function writeReceipt(ws: Workspace, p: Proposal, useCases: UseCase[]): string {
   const path = ws.proposalPath(p, ".receipt.md");
-  writeFileSync(path, renderProposalReceipt(p, useCases) + "\n");
+  writeFileSync(path, renderProposalReceipt(p, useCases, withSetup(configOrEmpty(ws), p).models) + "\n");
   return path;
 }
 
@@ -635,6 +641,14 @@ export async function main(argv: string[], emit?: Emit): Promise<{ code: number;
         return { code: 0, body: { status: "reviewed", reviewer: who, ...summary(p, useCases) } };
       }
       case "derive": {
+        if (args.flags.quotes !== undefined) {
+          const cfg = ws.config();
+          const useCases = ws.useCases();
+          const d = await quoteProofs(await pickAsk(args, ws.dir), useCases, ws.proposals(), cfg.models);
+          for (const u of d.useCases) ws.writeUseCase(u);
+          if (!d.quoted.length) return { code: 0, body: { status: "nothing-to-quote", note: "every established proof has its quotes" } };
+          return { code: 0, body: { status: "quoted", proofs: d.quoted } };
+        }
         if (args.flags.usecases !== undefined) {
           const cfg = ws.config();
           const useCases = ws.useCases();
@@ -708,6 +722,21 @@ export async function main(argv: string[], emit?: Emit): Promise<{ code: number;
         const waiting = { ...(due.signoffs.length ? { signoffsDue: due.signoffs } : {}), ...(due.unexpected.length ? { unexpected: (proposal.unexpected ?? []).filter((u) => due.unexpected.includes(u.id)) } : {}), ...(due.changesRequested.length ? { changesRequested: due.changesRequested } : {}) };
         return { code: run.ok ? 0 : 1, body: { status: run.ok ? (proposal.status === "proved" ? "proved" : "waiting-for-review") : "not-proved", proposal: proposal.id, ...runBody(run), ...waiting, receipt, feedback: feedbackOf(proposal, useCases) } };
       }
+      case "show": {
+        const id = rest[0];
+        if (!id) throw new Exit(2, { error: "usage: lastro show <proof-id> [--json]" });
+        const cfg = configOrEmpty(ws);
+        let found: { proof: ProofEntry; models: Record<string, Model | MachineModel> } | undefined;
+        for (const p of ws.proposals()) {
+          const pr = p.proofs.find((x) => x.id === id);
+          if (pr) found = { proof: pr, models: withSetup(cfg, p).models };
+        }
+        const established = ws.useCases().flatMap((u) => u.proofs).find((x) => x.id === id);
+        if (established) found = { proof: established, models: cfg.models };
+        if (!found) throw new Exit(1, { status: "not-found", error: `no proof ${id} in .lastro/proposals or .lastro/proof` });
+        const r = renderProof(found.proof, found.models[found.proof.model]);
+        return { code: 0, body: { status: "show", proof: id, text: r.text, ...(args.flags.json ? { lines: r.lines } : {}) } };
+      }
       case "feedback": {
         const p = ws.proposal(rest[0]);
         return { code: p.lastRun?.ok ? 0 : 1, body: { status: "feedback", proposal: p.id, feedback: feedbackOf(p, ws.useCases()) } };
@@ -768,7 +797,8 @@ if (invoked) {
   const argv = process.argv.slice(2);
   const streaming = argv.includes("--stream");
   main(argv, (event) => process.stdout.write(JSON.stringify(event) + "\n")).then(({ code, body }) => {
-    process.stdout.write((streaming ? JSON.stringify({ event: "result", ...body }) : JSON.stringify(body, null, 2)) + "\n");
+    const plain = body.status === "show" && !argv.includes("--json");
+    process.stdout.write((plain ? String(body.text) : streaming ? JSON.stringify({ event: "result", ...body }) : JSON.stringify(body, null, 2)) + "\n");
     process.exitCode = code;
   });
 }

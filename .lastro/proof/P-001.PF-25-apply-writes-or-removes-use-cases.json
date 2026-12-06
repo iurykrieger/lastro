@@ -35,5 +35,9 @@
   },
   "status": "passed",
   "verdict": "proved",
-  "evidence": "formal"
+  "evidence": "formal",
+  "because": [
+    "apply writes each resulting use case",
+    "deletes the file of a removed use case"
+  ]
 }

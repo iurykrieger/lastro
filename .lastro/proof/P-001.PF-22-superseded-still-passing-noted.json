@@ -24,5 +24,8 @@
   },
   "status": "passed",
   "verdict": "proved",
-  "evidence": "formal"
+  "evidence": "formal",
+  "because": [
+    "A superseded proof that still passes against the new code is noted in the receipt"
+  ]
 }

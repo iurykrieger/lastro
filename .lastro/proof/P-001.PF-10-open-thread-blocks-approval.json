@@ -24,5 +24,9 @@
   },
   "status": "passed",
   "verdict": "proved",
-  "evidence": "formal"
+  "evidence": "formal",
+  "because": [
+    "Open threads",
+    "block approval"
+  ]
 }

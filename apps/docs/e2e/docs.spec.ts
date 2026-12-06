@@ -221,6 +221,27 @@ test("the intents page explains the views extracted with each intent, and the CL
   await expect(page).toHaveURL(/#\/concepts\/intents$/);
 });
 
+test("the reading-proofs page shows a proof line by line, the operators and labels, and the CLI page shows lastro show", async ({ page }) => {
+  await page.goto("#/concepts/notation");
+  await expect(page.getByRole("heading", { level: 1, name: "Reading proofs" })).toBeVisible();
+  const shown = page.locator("figure[data-code]").filter({ has: page.locator("figcaption", { hasText: /^lastro show P-001\.PF-03$/ }) });
+  await expect(shown).toContainText('-- "non-member"');
+  await expect(shown).toContainText("and input.subtotal < 100");
+  const ops = page.getByRole("table").first();
+  await expect(ops.getByRole("row", { name: /iff/ })).toContainText("a exactly when b");
+  await expect(ops.getByRole("row", { name: /^in / })).toContainText("a is one of {x, y}");
+  await expect(page.locator("figure[data-code]", { hasText: 'output "shipping fee" = (if input.member then 0 else 25 - 10)' })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "State machines, driven scenarios and properties" })).toBeVisible();
+  await expect(page.locator("figure[data-code]", { hasText: "after each step" })).toContainText("output.n = input.n + 1");
+  await expect(page.locator("figure[data-code]", { hasText: 'on screen "/orders"' })).toContainText('2. given click = "new order" expect header = "4 orders"');
+  await expect(page.locator("figure[data-code]", { hasText: 'on api "POST /cart"' })).toContainText("and output.items <= 99");
+  await page.getByRole("tab", { name: "LSL" }).click();
+  await expect(page.locator("figure[data-code]", { hasText: '"op": "ite"' })).toBeVisible();
+  await page.goto("#/cli/overview");
+  await expect(page.getByRole("heading", { name: "show", exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "derive --quotes", exact: true })).toBeVisible();
+});
+
 test("the review app page shows lastro ui, and the plugin page says the review opens there", async ({ page }) => {
   await page.goto("#/plugins/review-app");
   await expect(page.locator("figure[data-code]", { hasText: "npx lastro ui P-001" })).toContainText('"url": "http://127.0.0.1:5175/#/proposals/P-001"');

@@ -69,5 +69,12 @@
   },
   "status": "passed",
   "verdict": "proved",
-  "evidence": "formal"
+  "evidence": "formal",
+  "because": [
+    "Each distinct set of conflicting clauses becomes a decision card",
+    "with one option per clause",
+    "the first recommended",
+    "origin consistency-check",
+    "spec.ok is false when any exist"
+  ]
 }

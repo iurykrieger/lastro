@@ -50,5 +50,9 @@
   },
   "status": "passed",
   "verdict": "proved",
-  "evidence": "formal"
+  "evidence": "formal",
+  "because": [
+    "if any of its clauses is violated or scenarios failed",
+    "violated"
+  ]
 }

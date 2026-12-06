@@ -1,5 +1,5 @@
 import { A, C, Callout, Code, CodeTabs, DataTable, H1, H2, H3, Lead, P, Ul } from "@/components/doc";
-import { OUT, PROOF, STREAM, USECASE } from "@/content/outputs";
+import { OUT, PROOF, SHOW, STREAM, USECASE } from "@/content/outputs";
 
 // ---------------------------------------------------------------------------
 // Commands
@@ -60,6 +60,10 @@ export function CliOverview() {
                                                 run the use cases' pending proofs with every passed one; a pending
                                                 proof that passes becomes a regression test
   feedback <P>                                  the last run's failures, as a brief for whoever writes the code
+  derive --quotes                               link every established proof with no quotes to the words it checks
+                                                (only the quotes change; checks and verdicts stay)
+  show <proof-id> [--json]                      print one proof in the readable notation (from a proposal or
+                                                from .lastro/proof/); --json adds each line's quote
   apply <P>                                     write the proofs to .lastro/proof/ and sync .lastro/usecases/
   regress [<module.js>] [--export name]         run every use case's passed proofs alone
   ui [<P>] [--port N]                           serve the review UI on 127.0.0.1 (first free port from 5175, or
@@ -160,6 +164,22 @@ $ lastro prove --usecases           # exit 0 when every pending proof passes; th
         from then on runs in <C>prove</C> and <C>regress</C>. One that fails becomes <C>failed</C>, and the output carries a <C>note</C>: the code is the reference,
         so either the description is wrong (change it with a proposal) or the code has a bug for you to decide about. It is never sent back to the code as feedback.
       </P>
+
+      <H3>derive --quotes</H3>
+      <P>
+        Links every established proof that has no <C>because</C> quotes (one derived before quotes existed) to the words it checks: an AI step that sends each
+        such proof with its intent's text (or, without an intent, its use case's description) and asks for one verbatim quote per condition. Only{" "}
+        <C>because</C> changes; checks, hashes and verdicts stay. A quote not found in the text rejects the answer. With nothing to quote it answers{" "}
+        <C>nothing-to-quote</C>. See <A to="concepts/notation">reading proofs</A>.
+      </P>
+
+      <H2>show</H2>
+      <P>
+        Prints one proof in the <A to="concepts/notation">readable notation</A>, as plain text: from <C>.lastro/proof/</C>, or else from the proposal that derived it.
+        An unknown id exits 1. <C>--json</C> returns <C>{`{ status: "show", proof, text, lines }`}</C>, where <C>lines</C> maps each condition line (1-based)
+        to its quote.
+      </P>
+      <Code lang="text" title="lastro show P-001.PF-03" code={SHOW} />
 
       <H2>prove</H2>
       <P>

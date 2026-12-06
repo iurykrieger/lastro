@@ -64,5 +64,12 @@
   },
   "status": "passed",
   "verdict": "proved",
-  "evidence": "formal"
+  "evidence": "formal",
+  "because": [
+    "An intent with beyond-proof items",
+    "and no useful clause",
+    "any passing scenarios as partial evidence",
+    "gets the verdict beyond-proof",
+    "with notes"
+  ]
 }

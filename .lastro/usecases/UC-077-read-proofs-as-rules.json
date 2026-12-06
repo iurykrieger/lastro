@@ -1,0 +1,9 @@
+{
+  "id": "UC-077",
+  "slug": "read-proofs-as-rules",
+  "name": "Read proofs as rules",
+  "description": "renderProof(proof, model) renders one proof as readable text, deterministically and identically in the TypeScript, Go and .NET SDKs. A clause opens with `proof <id> on <model>`, then a `when` block with its requires (left out when there is none) and an `ensures` block; a scenario renders as `given` with each field of its input on its own line and `expect` with its expression. Each top-level `and` of a block is split into one condition per line; nested expressions stay on their line, in parentheses only where precedence needs them. Operators print as and, or, not, if … then … else …, implies, exactly when (iff), =, !=, <, <=, >, >=, +, -, *, is one of {…} (in), and a def call as name(args). Inputs print as input.<name> and outputs as output.<name>, or as their model label when one is declared (input \"highest existing number\"). Each condition with a `because` quote gets a comment line above it (-- \"...\"); proofs with no quotes render without comments. The notation is a view of LSL and is never parsed back. The docs have a page on reading it, with the operators table, whose examples run through the SDKs.",
+  "history": [
+    "P-010"
+  ]
+}

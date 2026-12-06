@@ -1,0 +1,12 @@
+{
+  "model": "notation_scenario",
+  "fields": {
+    "in.fields": "int[1..4]",
+    "in.quoted": "bool",
+    "out.commentAboveGiven": "bool",
+    "out.expectLine": "bool",
+    "out.fieldLines": "int[0..4]",
+    "out.givenLine": "bool",
+    "out.sorted": "bool"
+  }
+}

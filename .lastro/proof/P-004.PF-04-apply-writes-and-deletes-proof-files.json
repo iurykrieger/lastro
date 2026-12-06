@@ -40,5 +40,10 @@
   },
   "status": "passed",
   "verdict": "proved",
-  "evidence": "formal"
+  "evidence": "formal",
+  "because": [
+    "apply writes each passing proof of the proposal to .lastro/proof/",
+    "apply writes each passing proof of the proposal to .lastro/proof/",
+    "deletes the files of the proofs it supersedes"
+  ]
 }

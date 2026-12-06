@@ -34,5 +34,10 @@
   },
   "status": "passed",
   "verdict": "proved",
-  "evidence": "formal"
+  "evidence": "formal",
+  "because": [
+    "When Claude Code leaves plan mode (ExitPlanMode)",
+    "its first heading",
+    "the slug taken from its first heading"
+  ]
 }

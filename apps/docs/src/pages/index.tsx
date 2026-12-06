@@ -4,6 +4,7 @@ import { Bootstrap } from "./bootstrap";
 import { ExampleBugs, ExampleLogin, ExampleReview, ExampleShipping, ExampleTrust, ExamplesOverview } from "./examples";
 import { ConceptDecisions, ConceptIntents, ConceptPipeline, ConceptProposals, ConceptReceipts, ConceptReview, ConceptSpec, ConceptVerdicts } from "./concepts";
 import { CliLlm, CliOverview, CliWorkspace } from "./cli";
+import { ConceptNotation } from "./notation";
 import { PluginAgents, PluginReviewApp } from "./plugins";
 import { SdkDotnet, SdkGo, SdkInterop, SdkTypeScript } from "./sdks";
 import { RefDataModel, RefLsl, RefRust } from "./reference";
@@ -26,6 +27,7 @@ export const PAGE_COMPONENTS: Record<string, ComponentType> = {
   "concepts/review": ConceptReview,
   "concepts/decisions": ConceptDecisions,
   "concepts/spec": ConceptSpec,
+  "concepts/notation": ConceptNotation,
   "concepts/verdicts": ConceptVerdicts,
   "concepts/receipts": ConceptReceipts,
   "concepts/proposals": ConceptProposals,

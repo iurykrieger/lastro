@@ -64,5 +64,10 @@
   },
   "status": "passed",
   "verdict": "proved",
-  "evidence": "formal"
+  "evidence": "formal",
+  "because": [
+    "A use case file that still has a proofs list",
+    "is read as before",
+    "its proofs move to .lastro/proof/ the next time that use case is written"
+  ]
 }

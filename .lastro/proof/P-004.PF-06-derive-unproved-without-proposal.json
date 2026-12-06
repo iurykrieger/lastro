@@ -66,5 +66,11 @@
   },
   "status": "passed",
   "verdict": "proved",
-  "evidence": "formal"
+  "evidence": "formal",
+  "because": [
+    "for every use case without proofs or for the ids given",
+    "with no proposal and no intents",
+    "derives proofs from use case descriptions",
+    "for every use case without proofs"
+  ]
 }

@@ -6,13 +6,15 @@ A Claude Code mod that shows, beside the chat, where a Lastro change stands:
   its approvals out of the policy's count and the proofs it replaces, like a pull request waiting for reviewers.
 - **Proofs**: one row per proof, updated as the run under way reports it: `○` pending, `…` running, `✓` proved,
   `≈` evidenced, `✗` violated (with its counterexample), `!` weak or vacuous, then the use cases' proofs the change
-  broke (regressions).
+  broke (regressions). A proof's **Rule** button opens it in place: its rule in Lastro's readable notation
+  (`lastro show`), under its verdict and counterexample.
 - A one-line summary above the prompt and in the status line, and a toast when every intent is approved and when a
   proof run ends.
 
 It reads `.lastro/` once a second (the current proposal in `.lastro/proposals/`, the latest one not applied or
 closed, and `.lastro/plugin/progress.jsonl`, which
-the [Lastro plugin](../lastro)'s Stop hook fills with `lastro prove --stream`). It decides nothing. `/lastro-board`
+the [Lastro plugin](../lastro)'s Stop hook fills with `lastro prove --stream`, and `.lastro/plugin/notation.json`, the
+proofs' notation it writes at the same time). It decides nothing. `/lastro-board`
 opens the pane.
 
 ```

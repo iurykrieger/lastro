@@ -3024,6 +3024,381 @@
           "type": "bool"
         }
       }
+    },
+    "notation_layout": {
+      "name": "notation_layout",
+      "inputs": {
+        "hasRequires": {
+          "type": "bool"
+        },
+        "requiresParts": {
+          "type": "int",
+          "min": 1,
+          "max": 3,
+          "label": "top-level parts of requires"
+        },
+        "ensuresParts": {
+          "type": "int",
+          "min": 1,
+          "max": 3,
+          "label": "top-level parts of ensures"
+        },
+        "quoted": {
+          "type": "bool"
+        }
+      },
+      "outputs": {
+        "header": {
+          "type": "bool"
+        },
+        "whenLine": {
+          "type": "bool"
+        },
+        "ensuresLine": {
+          "type": "bool"
+        },
+        "conditionLines": {
+          "type": "int",
+          "min": 0,
+          "max": 6,
+          "label": "condition lines"
+        },
+        "commentLines": {
+          "type": "int",
+          "min": 0,
+          "max": 6,
+          "label": "comment lines"
+        }
+      }
+    },
+    "notation_scenario": {
+      "name": "notation_scenario",
+      "inputs": {
+        "fields": {
+          "type": "int",
+          "min": 1,
+          "max": 4,
+          "label": "input fields"
+        },
+        "quoted": {
+          "type": "bool"
+        }
+      },
+      "outputs": {
+        "givenLine": {
+          "type": "bool"
+        },
+        "fieldLines": {
+          "type": "int",
+          "min": 0,
+          "max": 4,
+          "label": "field lines"
+        },
+        "sorted": {
+          "type": "bool"
+        },
+        "expectLine": {
+          "type": "bool"
+        },
+        "commentAboveGiven": {
+          "type": "bool"
+        }
+      }
+    },
+    "notation_operator": {
+      "name": "notation_operator",
+      "inputs": {
+        "op": {
+          "type": "enum",
+          "values": [
+            "and",
+            "or",
+            "not",
+            "ite",
+            "implies",
+            "iff",
+            "eq",
+            "neq",
+            "lt",
+            "le",
+            "gt",
+            "ge",
+            "add",
+            "sub",
+            "mul",
+            "in",
+            "call",
+            "input",
+            "output"
+          ]
+        }
+      },
+      "outputs": {
+        "form": {
+          "type": "enum",
+          "values": [
+            "and",
+            "or",
+            "not",
+            "if then else",
+            "implies",
+            "exactly when",
+            "=",
+            "!=",
+            "<",
+            "<=",
+            ">",
+            ">=",
+            "+",
+            "-",
+            "*",
+            "is one of",
+            "name(args)",
+            "input.<name>",
+            "output.<name>",
+            "none"
+          ]
+        }
+      }
+    },
+    "label_effect": {
+      "name": "label_effect",
+      "inputs": {
+        "labeled": {
+          "type": "bool"
+        },
+        "where": {
+          "type": "enum",
+          "values": [
+            "input",
+            "output"
+          ]
+        }
+      },
+      "outputs": {
+        "printsLabel": {
+          "type": "bool"
+        },
+        "sameHash": {
+          "type": "bool"
+        },
+        "sameVerdict": {
+          "type": "bool"
+        }
+      }
+    },
+    "because_check": {
+      "name": "because_check",
+      "inputs": {
+        "source": {
+          "type": "enum",
+          "values": [
+            "intent",
+            "usecase"
+          ]
+        },
+        "quote": {
+          "type": "enum",
+          "values": [
+            "verbatim",
+            "paraphrase",
+            "none"
+          ]
+        },
+        "count": {
+          "type": "enum",
+          "values": [
+            "exact",
+            "fewer",
+            "more"
+          ],
+          "label": "quotes per condition"
+        }
+      },
+      "outputs": {
+        "accepted": {
+          "type": "bool"
+        },
+        "quotesKept": {
+          "type": "bool"
+        }
+      }
+    },
+    "receipt_notation": {
+      "name": "receipt_notation",
+      "inputs": {
+        "kind": {
+          "type": "enum",
+          "values": [
+            "clause",
+            "scenario"
+          ]
+        },
+        "quoted": {
+          "type": "bool"
+        }
+      },
+      "outputs": {
+        "codeBlock": {
+          "type": "bool"
+        },
+        "symbolLine": {
+          "type": "bool"
+        }
+      }
+    },
+    "show_command": {
+      "name": "show_command",
+      "inputs": {
+        "where": {
+          "type": "enum",
+          "values": [
+            "established",
+            "proposal",
+            "missing"
+          ]
+        },
+        "json": {
+          "type": "bool"
+        }
+      },
+      "outputs": {
+        "code": {
+          "type": "int",
+          "min": 0,
+          "max": 3,
+          "label": "exit code"
+        },
+        "printsNotation": {
+          "type": "bool"
+        },
+        "hasLines": {
+          "type": "bool"
+        }
+      }
+    },
+    "prompt_notation": {
+      "name": "prompt_notation",
+      "inputs": {
+        "step": {
+          "type": "enum",
+          "values": [
+            "extract",
+            "derive",
+            "derive-usecases",
+            "quotes"
+          ]
+        }
+      },
+      "outputs": {
+        "readable": {
+          "type": "bool"
+        },
+        "asksQuotes": {
+          "type": "bool"
+        }
+      }
+    },
+    "notation_parity": {
+      "name": "notation_parity",
+      "inputs": {
+        "cli": {
+          "type": "enum",
+          "values": [
+            "go",
+            "dotnet"
+          ]
+        }
+      },
+      "outputs": {
+        "same": {
+          "type": "bool"
+        }
+      }
+    },
+    "review_quote": {
+      "name": "review_quote",
+      "inputs": {
+        "spacing": {
+          "type": "enum",
+          "values": [
+            "none",
+            "wrapped",
+            "double"
+          ],
+          "label": "how the intent's text is spaced"
+        },
+        "present": {
+          "type": "bool",
+          "label": "the quote is in the intent's text"
+        }
+      },
+      "outputs": {
+        "highlighted": {
+          "type": "bool"
+        }
+      }
+    },
+    "plugin_review_notation": {
+      "name": "plugin_review_notation",
+      "inputs": {
+        "replaces": {
+          "type": "bool",
+          "label": "the intent replaces a proof"
+        },
+        "derived": {
+          "type": "bool",
+          "label": "the proofs are derived"
+        }
+      },
+      "outputs": {
+        "showsReplaced": {
+          "type": "bool"
+        },
+        "showsDerived": {
+          "type": "bool"
+        }
+      }
+    },
+    "board_notation": {
+      "name": "board_notation",
+      "inputs": {
+        "written": {
+          "type": "bool",
+          "label": "the plugin wrote the notation"
+        },
+        "sameProposal": {
+          "type": "bool",
+          "label": "for the current proposal"
+        }
+      },
+      "outputs": {
+        "opensNotation": {
+          "type": "bool"
+        },
+        "oneRowPerProof": {
+          "type": "bool"
+        }
+      }
+    },
+    "docs_notation": {
+      "name": "docs_notation",
+      "inputs": {
+        "page": {
+          "type": "enum",
+          "values": [
+            "concepts/notation"
+          ]
+        }
+      },
+      "outputs": {
+        "listed": {
+          "type": "bool"
+        },
+        "examplesMatch": {
+          "type": "bool"
+        }
+      }
     }
   },
   "subjects": {
@@ -3370,6 +3745,58 @@
     "review_ui_open": {
       "module": "./plugins/lastro/subjects/review-ui.mjs",
       "export": "reviewUiOpen"
+    },
+    "notation_layout": {
+      "module": "./sdks/typescript/subjects/notation.mjs",
+      "export": "notationLayout"
+    },
+    "notation_scenario": {
+      "module": "./sdks/typescript/subjects/notation.mjs",
+      "export": "notationScenario"
+    },
+    "notation_operator": {
+      "module": "./sdks/typescript/subjects/notation.mjs",
+      "export": "notationOperator"
+    },
+    "label_effect": {
+      "module": "./sdks/typescript/subjects/notation.mjs",
+      "export": "labelEffect"
+    },
+    "because_check": {
+      "module": "./sdks/typescript/subjects/notation.mjs",
+      "export": "becauseCheck"
+    },
+    "receipt_notation": {
+      "module": "./sdks/typescript/subjects/notation.mjs",
+      "export": "receiptNotation"
+    },
+    "show_command": {
+      "module": "./sdks/typescript/subjects/notation.mjs",
+      "export": "showCommand"
+    },
+    "prompt_notation": {
+      "module": "./sdks/typescript/subjects/notation.mjs",
+      "export": "promptNotation"
+    },
+    "notation_parity": {
+      "module": "./sdks/typescript/subjects/notation.mjs",
+      "export": "sdkParity"
+    },
+    "review_quote": {
+      "module": "./sdks/typescript/subjects/notation.mjs",
+      "export": "reviewQuote"
+    },
+    "plugin_review_notation": {
+      "module": "./sdks/typescript/subjects/notation.mjs",
+      "export": "pluginReviewNotation"
+    },
+    "board_notation": {
+      "module": "./sdks/typescript/subjects/notation.mjs",
+      "export": "boardNotation"
+    },
+    "docs_notation": {
+      "module": "./sdks/typescript/subjects/notation.mjs",
+      "export": "docsNotation"
     }
   },
   "review": {

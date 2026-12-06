@@ -68,6 +68,10 @@ const usage = `lastro-go <command> [options]
   prove --usecases --cmd "<command>" | --table rows.json
                                                 run the use cases' pending proofs with every passed one; a pending
                                                 proof that passes becomes a regression test
+  derive --quotes                               link every established proof with no quotes to the words it checks
+                                                (only the quotes change; checks and verdicts stay)
+  show <proof-id> [--json]                      print one proof in the readable notation (from a proposal or
+                                                from .lastro/proof/); --json adds each line's quote
   feedback <P>                                  the last run's failures, as a brief for whoever writes the code
   apply <P>                                     write the proofs to .lastro/proof/ and sync .lastro/usecases/
   regress --cmd "<command>" | --table rows.json run every use case's passed proofs alone
@@ -83,7 +87,9 @@ const usage = `lastro-go <command> [options]
 func main() {
 	argv := os.Args[1:]
 	code, body := runWith(context.Background(), argv, func(event obj) { os.Stdout.WriteString(lastro.Stringify(event) + "\n") })
-	if parse(argv).flags["stream"] == "true" {
+	if text, ok := plainShow(argv, body); ok {
+		os.Stdout.WriteString(text + "\n")
+	} else if parse(argv).flags["stream"] == "true" {
 		os.Stdout.WriteString(lastro.Stringify(append(obj{{"event", "result"}}, body...)) + "\n")
 	} else {
 		os.Stdout.WriteString(lastro.StringifyIndent(body) + "\n")
@@ -142,7 +148,24 @@ type args struct {
 }
 
 // booleanFlags never take a value.
-var booleanFlags = map[string]bool{"stream": true, "submitter-cannot-approve": true}
+var booleanFlags = map[string]bool{"stream": true, "submitter-cannot-approve": true, "quotes": true, "json": true}
+
+// plainShow is `show` without --json: the notation itself, not a JSON object.
+func plainShow(argv []string, body obj) (string, bool) {
+	if parse(argv).flags["json"] == "true" {
+		return "", false
+	}
+	status, text := "", ""
+	for _, x := range body {
+		if x.k == "status" {
+			status, _ = x.v.(string)
+		}
+		if x.k == "text" {
+			text, _ = x.v.(string)
+		}
+	}
+	return text, status == "show"
+}
 
 func parse(argv []string) args {
 	a := args{flags: map[string]string{}}
@@ -768,9 +791,33 @@ func rustProver(a args) lastro.RustProver {
 	return nil
 }
 
+// withProposalModels is the config's models plus the ones a bootstrap proposal adds (its setup).
+func withProposalModels(cfg map[string]lastro.Model, p lastro.Proposal) map[string]lastro.Model {
+	models := map[string]lastro.Model{}
+	for k, m := range cfg {
+		models[k] = m
+	}
+	if len(p.Setup) > 0 {
+		var s struct {
+			Models map[string]lastro.Model `json:"models"`
+		}
+		if json.Unmarshal(p.Setup, &s) == nil {
+			for k, m := range s.Models {
+				models[k] = m
+			}
+		}
+	}
+	return models
+}
+
 func writeReceipt(ws workspace, p lastro.Proposal, useCases []lastro.UseCase) (string, error) {
 	path := ws.proposalPath(p, ".receipt.md")
-	return path, os.WriteFile(path, []byte(lastro.RenderProposalReceipt(p, useCases)+"\n"), 0o644)
+	cfg := map[string]lastro.Model{}
+	if c, err := ws.config(); err == nil {
+		cfg = c.models
+	}
+	models := withProposalModels(cfg, p)
+	return path, os.WriteFile(path, []byte(lastro.RenderProposalReceipt(p, useCases, models)+"\n"), 0o644)
 }
 
 func setup(cfg config) lastro.ProofSetup {
@@ -1246,6 +1293,29 @@ func dispatch(ctx context.Context, a args, emit emitter) (int, obj, error) {
 		if err != nil {
 			return 0, nil, err
 		}
+		if a.flags["quotes"] == "true" {
+			proposals, err := ws.proposals()
+			if err != nil {
+				return 0, nil, err
+			}
+			ask, err := pickAsk(a, ws.dir)
+			if err != nil {
+				return 0, nil, err
+			}
+			d, err := lastro.QuoteProofs(ctx, ask, useCases, proposals, cfg.models)
+			if err != nil {
+				return 0, nil, err
+			}
+			for _, u := range d.UseCases {
+				if err := ws.writeUseCase(u); err != nil {
+					return 0, nil, err
+				}
+			}
+			if len(d.Quoted) == 0 {
+				return 0, obj{{"status", "nothing-to-quote"}, {"note", "every established proof has its quotes"}}, nil
+			}
+			return 0, obj{{"status", "quoted"}, {"proofs", d.Quoted}}, nil
+		}
 		if flag, ok := a.flags["usecases"]; ok {
 			var ids []string
 			if lastro.IsUseCaseList(flag) {
@@ -1431,6 +1501,50 @@ func dispatch(ctx context.Context, a args, emit emitter) (int, obj, error) {
 			body = append(body, kv{"changesRequested", due.ChangesRequested})
 		}
 		return code, append(body, kv{"receipt", receipt}, kv{"feedback", lastro.ProposalFeedback(proposal, useCases)}), nil
+
+	case "show":
+		id := arg(rest, 0)
+		if id == "" {
+			return 0, nil, fail(2, kv{"error", "usage: lastro show <proof-id> [--json]"})
+		}
+		models := map[string]lastro.Model{}
+		if cfg, err := ws.config(); err == nil {
+			models = cfg.models
+		}
+		var found *lastro.ProofEntry
+		var foundModels map[string]lastro.Model
+		proposals, _ := ws.proposals()
+		for _, p := range proposals {
+			for i := range p.Proofs {
+				if p.Proofs[i].ID == id {
+					pr := p.Proofs[i]
+					found, foundModels = &pr, withProposalModels(models, p)
+				}
+			}
+		}
+		if useCases, err := ws.useCases(); err == nil {
+			for _, u := range useCases {
+				for i := range u.Proofs {
+					if u.Proofs[i].ID == id {
+						pr := u.Proofs[i]
+						found, foundModels = &pr, models
+					}
+				}
+			}
+		}
+		if found == nil {
+			return 0, nil, fail(1, kv{"status", "not-found"}, kv{"error", fmt.Sprintf("no proof %s in .lastro/proposals or .lastro/proof", id)})
+		}
+		var m *lastro.Model
+		if x, ok := foundModels[found.Model]; ok {
+			m = &x
+		}
+		r := found.Render(m)
+		body := obj{{"status", "show"}, {"proof", id}, {"text", r.Text}}
+		if a.flags["json"] == "true" {
+			body = append(body, kv{"lines", r.Lines})
+		}
+		return 0, body, nil
 
 	case "feedback":
 		useCases, err := ws.useCases()

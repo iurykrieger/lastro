@@ -34,5 +34,8 @@
   },
   "status": "passed",
   "verdict": "proved",
-  "evidence": "formal"
+  "evidence": "formal",
+  "because": [
+    "The proof is ok only if the SDK report is ok, the prover is ok and both engines give every clause the same verdict"
+  ]
 }

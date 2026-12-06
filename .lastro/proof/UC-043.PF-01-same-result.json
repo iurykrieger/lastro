@@ -32,5 +32,12 @@
   },
   "status": "passed",
   "verdict": "proved",
-  "evidence": "formal"
+  "evidence": "formal",
+  "because": [
+    "Exit codes and the files written are the same as without it",
+    "one compact JSON object per line",
+    "start (the proposal and the ids of the proofs it runs)",
+    "result with the body prove prints without --stream",
+    "result with the body prove prints without --stream"
+  ]
 }

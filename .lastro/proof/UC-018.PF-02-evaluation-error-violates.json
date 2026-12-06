@@ -42,5 +42,10 @@
   },
   "status": "passed",
   "verdict": "proved",
-  "evidence": "formal"
+  "evidence": "formal",
+  "because": [
+    "An error while evaluating a clause",
+    "also makes it violated",
+    "with the error noted"
+  ]
 }

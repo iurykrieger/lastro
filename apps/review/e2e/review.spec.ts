@@ -314,6 +314,68 @@ test.describe("proof time-lapse", () => {
 // Behavior (P-009): pictures computed from the proposal, the models and the proofs, plus the AI's views
 // ---------------------------------------------------------------------------
 
+test.describe("proof notation", () => {
+  test("each intent shows its proofs as rules; a condition highlights the words it comes from, and a toggle shows the LSL JSON", async ({ page }) => {
+    const errors = watchErrors(page);
+    await page.goto("#/proposals/P-005/changes");
+    const card = page.locator('[data-intent="P-005.I-01"]');
+    const proofs = card.getByTestId("intent-proofs");
+    await expect(proofs.getByTestId("proof-rule")).toHaveCount(2);
+    const rule = proofs.locator('[data-proof="P-005.PF-01"]');
+    // One block per line, so the text reads (and copies) as the notation.
+    await expect.poll(() => rule.getByTestId("proof-notation").innerText()).toBe(
+      [
+        "proof P-005.PF-01 on shipping",
+        "when",
+        '  -- "above 150"',
+        "  input.total > 150",
+        '  -- "Standard orders"',
+        "  and not input.express",
+        "ensures",
+        '  -- "ship free"',
+        "  output.fee = 0",
+      ].join("\n"),
+    );
+
+    // Hovering or focusing a condition marks its quote in the intent's text.
+    const text = card.getByTestId("intent-text");
+    await expect(text.getByTestId("quote-highlight")).toHaveCount(0);
+    await rule.locator('[data-quote="above 150"]').focus();
+    await expect(text.getByTestId("quote-highlight")).toHaveText("above 150");
+    await rule.locator('[data-quote="Standard orders"]').focus();
+    await expect(text.getByTestId("quote-highlight")).toHaveText("Standard orders");
+    await page.keyboard.press("Tab");
+    await expect(text.getByTestId("quote-highlight")).toHaveText("ship free");
+    await rule.locator('[data-quote="ship free"]').blur();
+    await expect(text.getByTestId("quote-highlight")).toHaveCount(0);
+    await expect(text).toHaveText("Standard orders above 150 ship free; orders up to 150 pay 9.90.");
+
+    // The raw LSL the engines prove, and back.
+    await rule.getByRole("button", { name: "Show P-005.PF-01 as LSL JSON" }).click();
+    await expect(rule.getByTestId("proof-notation")).toHaveCount(0);
+    const json = JSON.parse((await rule.getByTestId("proof-json").textContent()) ?? "");
+    expect(json.requires).toEqual({ op: "and", args: [{ op: "gt", args: [{ var: "in.total" }, { const: 150 }] }, { op: "not", args: [{ var: "in.express" }] }] });
+    await rule.getByRole("button", { name: "Show P-005.PF-01 as a rule" }).click();
+    await expect(rule.getByTestId("proof-notation")).toContainText("proof P-005.PF-01 on shipping");
+    expect(errors).toEqual([]);
+  });
+
+  test("hovering a condition highlights its quote, and a proof derived without quotes renders without comments", async ({ page, isMobile }) => {
+    test.skip(isMobile, "no hover on touch screens; focus is covered above");
+    await page.goto("#/proposals/P-005/changes");
+    const card = page.locator('[data-intent="P-005.I-01"]');
+    const pays = card.locator('[data-proof="P-005.PF-02"]');
+    await pays.locator('[data-quote="orders up to 150"]').hover();
+    await expect(card.getByTestId("intent-text").getByTestId("quote-highlight")).toHaveText("orders up to 150");
+    await page.mouse.move(0, 0);
+    await expect(card.getByTestId("intent-text").getByTestId("quote-highlight")).toHaveCount(0);
+
+    const express = page.locator('[data-intent="P-005.I-02"]').locator('[data-proof="P-005.PF-03"]');
+    await expect.poll(() => express.getByTestId("proof-notation").innerText()).toBe("proof P-005.PF-03 on shipping\nwhen\n  input.express\nensures\n  output.fee = 9.9");
+    await expect(express.locator("[data-quote]")).toHaveCount(0);
+  });
+});
+
 test.describe("behavior", () => {
   test("the Behavior tab draws what each intent decides as a heat map and a decision table over the whole input space, with the rule beside it", async ({ page }) => {
     const errors = watchErrors(page);
@@ -331,7 +393,27 @@ test.describe("behavior", () => {
     await expect(decides.getByTestId("decision-row")).toHaveCount(4);
     await expect(decides.getByTestId("space")).toHaveText("Covers all 402 input combinations, the whole space the proof checks.");
     await expect(decides.getByTestId("legend")).toContainText("any output");
-    await expect(decides.getByTestId("rule")).toHaveText("P-005.PF-01: (in.total > 150) ∧ ¬in.express ⇒ out.fee = 0\nP-005.PF-02: in.total ≤ 150 ⇒ out.fee = 9.9");
+    await expect(decides.getByTestId("rule")).toHaveText(
+      [
+        "proof P-005.PF-01 on shipping",
+        "when",
+        '  -- "above 150"',
+        "  input.total > 150",
+        '  -- "Standard orders"',
+        "  and not input.express",
+        "ensures",
+        '  -- "ship free"',
+        "  output.fee = 0",
+        "",
+        "proof P-005.PF-02 on shipping",
+        "when",
+        '  -- "orders up to 150"',
+        "  input.total <= 150",
+        "ensures",
+        '  -- "pay 9.90"',
+        "  output.fee = 9.9",
+      ].join("\n"),
+    );
     await expect(decides).toHaveAttribute("data-origin", "computed");
     expect(errors).toEqual([]);
   });
@@ -344,7 +426,7 @@ test.describe("behavior", () => {
     // Before: only P-001.PF-01 (over 100 is free); after: P-005's three proofs take its place.
     await expect(before.getByLabel("total 101–200, express true: 0")).toBeVisible();
     await expect(before.getByLabel("total 0–100, express false: any output")).toBeVisible();
-    await expect(before.getByTestId("rule")).toHaveText("P-001.PF-01: in.total > 100 ⇒ out.fee = 0");
+    await expect(before.getByTestId("rule")).toHaveText("proof P-001.PF-01 on shipping\nwhen\n  input.total > 100\nensures\n  output.fee = 0");
     await expect(after.getByLabel("total 0–150, express false: 9.9")).toBeVisible();
     await expect(after.getByLabel("total 151–200, express true: 9.9")).toBeVisible();
     await expect(after.getByTestId("rule")).not.toContainText("P-001.PF-01");

@@ -1,0 +1,1 @@
+{ "name": "notation_scenario", "inputs": { "fields": { "type": "int", "min": 1, "max": 4, "label": "input fields" }, "quoted": { "type": "bool" } }, "outputs": { "givenLine": { "type": "bool" }, "fieldLines": { "type": "int", "min": 0, "max": 4, "label": "field lines" }, "sorted": { "type": "bool" }, "expectLine": { "type": "bool" }, "commentAboveGiven": { "type": "bool" } } }

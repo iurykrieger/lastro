@@ -62,7 +62,7 @@ export function FigureView({ figure }: { figure: Figure }) {
       <PictureView picture={figure.picture} />
       {figure.rule?.length ? (
         <pre className="overflow-x-auto rounded-md bg-muted/60 p-2 font-mono text-[11px] leading-relaxed" data-testid="rule">
-          {figure.rule.join("\n")}
+          {figure.rule.join("\n\n")}
         </pre>
       ) : null}
     </section>

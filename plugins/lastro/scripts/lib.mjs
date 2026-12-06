@@ -282,12 +282,25 @@ export function groupByUseCase(p) {
   return (p.useCases ?? []).map((c) => ({ change: c, intents: p.intents.filter((i) => c.intents.includes(i.id)) }));
 }
 
+/** One proof in the readable notation, from `lastro show <id> --json`; undefined when the CLI cannot show it. */
+export function notationOf(s, id) {
+  if (!s.ws?.config?.cli) return undefined;
+  const r = runCli(s.ws, `show ${id} --json`);
+  return r.code === 0 && typeof r.body.text === "string" ? r.body.text : undefined;
+}
+
+/** A proof's notation as a code block under a list item, indented by `pad`. */
+function notationBlock(s, id, pad) {
+  const text = notationOf(s, id);
+  return text ? [`${pad}\`\`\``, ...text.split("\n").map((x) => `${pad}${x}`), `${pad}\`\`\``] : [];
+}
+
 /** The proofs an intent breaks on purpose, with what each one guaranteed. */
 function replacedLines(s, i) {
   const all = (s.useCases ?? []).flatMap((u) => u.proofs ?? []);
   return (i.replaces ?? []).map((r) => {
     const old = all.find((x) => x.id === r.proof);
-    return `replaces ${r.proof}${old ? ` (${old.description})` : ""}: ${r.reason}`;
+    return { id: r.proof, line: `replaces ${r.proof}${old ? ` (${old.description})` : ""}: ${r.reason}` };
   });
 }
 
@@ -360,8 +373,12 @@ export function renderReview(s) {
       for (const l of previousLines(p, i)) out.push(`  ${l}`);
       if (i.grounds) out.push(`  ${groundsLine(i.grounds)}`);
       else if (i.source?.quote) out.push(`  > ${i.source.quote.replace(/\s+/g, " ").trim()}`);
-      for (const r of replacedLines(s, i)) out.push(`  - ⚠ ${r}`);
+      for (const r of replacedLines(s, i)) out.push(`  - ⚠ ${r.line}`, ...notationBlock(s, r.id, "    "));
     }
+  }
+  if (p.proofs?.length) {
+    out.push("", "**Derived proofs**", "");
+    for (const pr of p.proofs) out.push(`- **${short(s, pr.id)}** ${pr.description} _(${short(s, pr.intent ?? pr.useCase)})_`, ...notationBlock(s, pr.id, "  "));
   }
   const threads = (p.threads ?? []).filter((x) => !x.resolved);
   if (threads.length) {
@@ -428,7 +445,7 @@ export function renderBoard(s) {
         const votes = required > 1 && i.status !== "rejected" ? ` (${approvalsOf(p, i)}/${required} approvals)` : "";
         const indent = `    ${" ".repeat(mark.length + id.length + 2)}`;
         out.push(...wrap(`${mark} ${id}${votes} ${i.description}`, "    ", indent));
-        for (const r of replacedLines(s, i)) out.push(...wrap(`⚠ ${r}`, indent, `${indent}  `));
+        for (const r of replacedLines(s, i)) out.push(...wrap(`⚠ ${r.line}`, indent, `${indent}  `));
       }
     }
   }

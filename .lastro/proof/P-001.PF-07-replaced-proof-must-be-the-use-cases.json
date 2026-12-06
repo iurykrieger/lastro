@@ -54,5 +54,10 @@
   },
   "status": "passed",
   "verdict": "proved",
-  "evidence": "formal"
+  "evidence": "formal",
+  "because": [
+    "an intent replaces a proof",
+    "a proof that does not exist",
+    "Extraction is rejected when an intent replaces a proof that does not exist or belongs to another use case"
+  ]
 }

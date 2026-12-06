@@ -15,5 +15,8 @@
   },
   "status": "passed",
   "verdict": "proved",
-  "evidence": "formal"
+  "evidence": "formal",
+  "because": [
+    "the use-case diff, with each use case added, modified (before and after) or removed with the intents behind it"
+  ]
 }

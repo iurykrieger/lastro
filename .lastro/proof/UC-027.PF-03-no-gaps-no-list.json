@@ -34,5 +34,9 @@
   },
   "status": "passed",
   "verdict": "proved",
-  "evidence": "formal"
+  "evidence": "formal",
+  "because": [
+    "specGaps (vacuous or weak clauses, intents with no obligation, contradictions)",
+    "specGaps"
+  ]
 }

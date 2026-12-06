@@ -1,0 +1,1 @@
+{ "name": "notation_parity", "inputs": { "cli": { "type": "enum", "values": ["go", "dotnet"] } }, "outputs": { "same": { "type": "bool" } } }

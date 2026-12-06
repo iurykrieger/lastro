@@ -31,5 +31,9 @@
   },
   "status": "passed",
   "verdict": "proved",
-  "evidence": "formal"
+  "evidence": "formal",
+  "because": [
+    "an unknown decision or an option out of range throws",
+    "records the chosen option"
+  ]
 }

@@ -39,5 +39,10 @@
   },
   "status": "passed",
   "verdict": "proved",
-  "evidence": "formal"
+  "evidence": "formal",
+  "because": [
+    "After Codex's update_plan",
+    "After Codex's update_plan it adds the same reminder",
+    "it adds the same reminder"
+  ]
 }

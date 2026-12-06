@@ -19,5 +19,9 @@
   },
   "status": "passed",
   "verdict": "proved",
-  "evidence": "formal"
+  "evidence": "formal",
+  "because": [
+    "an approved or amended intent",
+    "repeat an approved or amended intent word for word"
+  ]
 }

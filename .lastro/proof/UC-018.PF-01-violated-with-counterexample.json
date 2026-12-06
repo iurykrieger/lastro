@@ -101,5 +101,13 @@
   },
   "status": "passed",
   "verdict": "proved",
-  "evidence": "formal"
+  "evidence": "formal",
+  "because": [
+    "The first applicable run that breaks a clause",
+    "a clause",
+    "makes it violated",
+    "is kept as its counterexample (input and output)",
+    "the evidence is formal when the run was exhaustive",
+    "empirical when sampled"
+  ]
 }

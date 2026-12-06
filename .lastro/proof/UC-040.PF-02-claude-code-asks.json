@@ -61,5 +61,11 @@
   },
   "status": "passed",
   "verdict": "proved",
-  "evidence": "formal"
+  "evidence": "formal",
+  "because": [
+    "every lastro review command that approves, answers, amends or rejects",
+    "recording only the user's answers with lastro review --as <user>",
+    "show a Claude Code permission prompt",
+    "show a Claude Code permission prompt"
+  ]
 }

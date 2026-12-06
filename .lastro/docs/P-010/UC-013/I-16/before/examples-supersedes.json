@@ -1,0 +1,167 @@
+{
+  "model": "supersedes",
+  "subject": "supersedes",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "first": "proposed",
+        "second": "proposed"
+      },
+      "before": {
+        "first": false,
+        "second": false
+      }
+    },
+    {
+      "input": {
+        "first": "proposed",
+        "second": "approved"
+      },
+      "before": {
+        "first": false,
+        "second": true
+      }
+    },
+    {
+      "input": {
+        "first": "proposed",
+        "second": "amended"
+      },
+      "before": {
+        "first": false,
+        "second": true
+      }
+    },
+    {
+      "input": {
+        "first": "proposed",
+        "second": "rejected"
+      },
+      "before": {
+        "first": false,
+        "second": false
+      }
+    },
+    {
+      "input": {
+        "first": "approved",
+        "second": "proposed"
+      },
+      "before": {
+        "first": true,
+        "second": false
+      }
+    },
+    {
+      "input": {
+        "first": "approved",
+        "second": "approved"
+      },
+      "before": {
+        "first": true,
+        "second": true
+      }
+    },
+    {
+      "input": {
+        "first": "approved",
+        "second": "amended"
+      },
+      "before": {
+        "first": true,
+        "second": true
+      }
+    },
+    {
+      "input": {
+        "first": "approved",
+        "second": "rejected"
+      },
+      "before": {
+        "first": true,
+        "second": false
+      }
+    },
+    {
+      "input": {
+        "first": "amended",
+        "second": "proposed"
+      },
+      "before": {
+        "first": true,
+        "second": false
+      }
+    },
+    {
+      "input": {
+        "first": "amended",
+        "second": "approved"
+      },
+      "before": {
+        "first": true,
+        "second": true
+      }
+    },
+    {
+      "input": {
+        "first": "amended",
+        "second": "amended"
+      },
+      "before": {
+        "first": true,
+        "second": true
+      }
+    },
+    {
+      "input": {
+        "first": "amended",
+        "second": "rejected"
+      },
+      "before": {
+        "first": true,
+        "second": false
+      }
+    },
+    {
+      "input": {
+        "first": "rejected",
+        "second": "proposed"
+      },
+      "before": {
+        "first": false,
+        "second": false
+      }
+    },
+    {
+      "input": {
+        "first": "rejected",
+        "second": "approved"
+      },
+      "before": {
+        "first": false,
+        "second": true
+      }
+    },
+    {
+      "input": {
+        "first": "rejected",
+        "second": "amended"
+      },
+      "before": {
+        "first": false,
+        "second": true
+      }
+    },
+    {
+      "input": {
+        "first": "rejected",
+        "second": "rejected"
+      },
+      "before": {
+        "first": false,
+        "second": false
+      }
+    }
+  ]
+}

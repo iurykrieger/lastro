@@ -35,5 +35,10 @@
   },
   "status": "passed",
   "verdict": "proved",
-  "evidence": "formal"
+  "evidence": "formal",
+  "because": [
+    "Extraction returns, for each touched use case, the combined after description",
+    "the SDK copies before from the use case",
+    "the SDK copies before from the use case, never the LLM"
+  ]
 }

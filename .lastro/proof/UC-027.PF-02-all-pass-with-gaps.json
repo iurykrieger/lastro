@@ -77,5 +77,11 @@
   },
   "status": "passed",
   "verdict": "proved",
-  "evidence": "formal"
+  "evidence": "formal",
+  "because": [
+    "says every proof passes",
+    "returns failures",
+    "or says every proof passes",
+    "lists the spec gaps"
+  ]
 }

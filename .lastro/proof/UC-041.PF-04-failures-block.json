@@ -117,5 +117,15 @@
   },
   "status": "passed",
   "verdict": "proved",
-  "evidence": "formal"
+  "evidence": "formal",
+  "because": [
+    "With a derived proposal",
+    "A code edit after a proof marks it stale",
+    "Failing proofs or regressions in other use cases (or a failed build",
+    "numbered against maxIterations (default 5) per proposal",
+    "block the stop",
+    "numbered against maxIterations",
+    "maxIterations (default 5)",
+    "return the failures and counterexamples to the agent as its next instruction"
+  ]
 }

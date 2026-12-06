@@ -61,5 +61,8 @@
   },
   "status": "passed",
   "verdict": "proved",
-  "evidence": "formal"
+  "evidence": "formal",
+  "because": [
+    "The plugin's gate allows source edits only while the current proposal is approved, its proofs are derived and its last run has not passed"
+  ]
 }

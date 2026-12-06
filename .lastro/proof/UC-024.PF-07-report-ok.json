@@ -39,5 +39,8 @@
   },
   "status": "passed",
   "verdict": "proved",
-  "evidence": "formal"
+  "evidence": "formal",
+  "because": [
+    "The report is ok only with no violated intent, no gap and no contradiction"
+  ]
 }

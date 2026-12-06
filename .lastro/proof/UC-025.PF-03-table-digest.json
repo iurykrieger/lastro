@@ -15,5 +15,8 @@
   },
   "status": "passed",
   "verdict": "proved",
-  "evidence": "formal"
+  "evidence": "formal",
+  "because": [
+    "returns a SHA-256 digest of the table"
+  ]
 }

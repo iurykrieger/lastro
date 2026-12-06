@@ -1,0 +1,1 @@
+{ "name": "because_check", "inputs": { "source": { "type": "enum", "values": ["intent", "usecase"] }, "quote": { "type": "enum", "values": ["verbatim", "paraphrase", "none"] }, "count": { "type": "enum", "values": ["exact", "fewer", "more"], "label": "quotes per condition" } }, "outputs": { "accepted": { "type": "bool" }, "quotesKept": { "type": "bool" } } }

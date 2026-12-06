@@ -58,5 +58,8 @@
   },
   "status": "passed",
   "verdict": "proved",
-  "evidence": "formal"
+  "evidence": "formal",
+  "because": [
+    "Any error throws a PlanError with all problems"
+  ]
 }

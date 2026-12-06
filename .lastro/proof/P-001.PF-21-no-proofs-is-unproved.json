@@ -48,5 +48,9 @@
   },
   "status": "passed",
   "verdict": "proved",
-  "evidence": "formal"
+  "evidence": "formal",
+  "because": [
+    "A use case with no proofs yet is reported as unproved",
+    "rather than failing"
+  ]
 }

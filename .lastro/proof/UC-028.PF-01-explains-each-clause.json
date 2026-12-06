@@ -143,5 +143,11 @@
   },
   "status": "passed",
   "verdict": "proved",
-  "evidence": "formal"
+  "evidence": "formal",
+  "because": [
+    "whether its if-part is false",
+    "evaluating it raised an error",
+    "it holds",
+    "it fails"
+  ]
 }

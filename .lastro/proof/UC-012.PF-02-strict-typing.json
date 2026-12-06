@@ -106,5 +106,10 @@
   },
   "status": "passed",
   "verdict": "proved",
-  "evidence": "formal"
+  "evidence": "formal",
+  "because": [
+    "validateExpr checks shape, arity and variables",
+    "recursion capped at depth 64",
+    "a non-boolean where a boolean is expected, or a non-number in arithmetic, is an error"
+  ]
 }

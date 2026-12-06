@@ -79,5 +79,14 @@
   },
   "status": "passed",
   "verdict": "proved",
-  "evidence": "formal"
+  "evidence": "formal",
+  "because": [
+    "the artifact is approved",
+    "unchanged since approval",
+    "references at least one known and approved intent",
+    "ids are unique",
+    "each scenario gives an in-domain value for every input",
+    "Any error throws a PlanError",
+    "Approved intents covered by nothing are not errors: they are reported as gaps"
+  ]
 }

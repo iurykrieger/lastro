@@ -425,6 +425,20 @@ test("the review reads one item per line, grouped by use case, with the quote ea
   assert.match(renderReview(snapshot(loadWorkspace(dir))), /^- \*\*I-01\*\* .* _\(approved\)_$/m);
 });
 
+test("after derivation, the review shows each proof in the readable notation", { skip }, () => {
+  const dir = specified();
+  const review = renderReview(snapshot(loadWorkspace(dir)));
+  const lines = review.split("\n");
+  const at = lines.indexOf("**Derived proofs**");
+  assert.ok(at > 0, review);
+  const first = lines.findIndex((l, n) => n > at && l.startsWith("- **PF-01**"));
+  assert.ok(first > at);
+  assert.equal(lines[first + 1], "  ```");
+  assert.match(lines[first + 2], /^  proof P-001\.PF-01 on \S+$/);
+  assert.ok(lines.slice(first + 3).some((l) => /^  (when|ensures|given)$/.test(l)));
+  assert.equal(lines.filter((l) => /^- \*\*PF-\d/.test(l)).length, lines.filter((l) => /^  proof P-001\.PF-\d/.test(l)).length);
+});
+
 test("long board lines wrap under their text", () => {
   const text = "A non-member order under 100 pays a shipping fee of exactly 15, shown at checkout before the customer confirms the order and pays.";
   const lines = wrap(`○ I3 ${text}`, "    ", "         ", 60);
@@ -491,6 +505,10 @@ test("proving streams its events to .lastro/plugin/progress.jsonl, for the mod t
   assert.ok(events.some((e) => e.event === "progress"), "the shipping space has 402 inputs: progress events");
   assert.deepEqual(events.filter((e) => e.event === "proof").map((e) => [e.proof, e.verdict]), [["P-001.PF-01", "violated"], ["P-001.PF-02", "proved"], ["P-001.PF-03", "proved"], ["P-001.PF-04", "evidenced"]]);
   assert.equal(events.at(-1).ok, false);
+  const notation = JSON.parse(readFileSync(join(dir, ".lastro", "plugin", "notation.json"), "utf8"));
+  assert.equal(notation.proposal, "P-001");
+  assert.deepEqual(Object.keys(notation.proofs), ["P-001.PF-01", "P-001.PF-02", "P-001.PF-03", "P-001.PF-04"]);
+  assert.match(notation.proofs["P-001.PF-01"], /^proof P-001\.PF-01 on \S+\n/);
 });
 
 test("a failed build is reported in the stream and sent back to the agent", { skip }, () => {

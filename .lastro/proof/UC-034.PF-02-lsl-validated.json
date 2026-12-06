@@ -47,5 +47,8 @@
   },
   "status": "passed",
   "verdict": "proved",
-  "evidence": "formal"
+  "evidence": "formal",
+  "because": [
+    "quotes are anchored, LSL is validated"
+  ]
 }

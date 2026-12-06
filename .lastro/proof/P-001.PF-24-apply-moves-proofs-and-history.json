@@ -70,5 +70,11 @@
   },
   "status": "passed",
   "verdict": "proved",
-  "evidence": "formal"
+  "evidence": "formal",
+  "because": [
+    "apply moves each proof to its use case",
+    "removes superseded proofs",
+    "appends the proposal id to history",
+    "apply moves each proof to its use case as a regression test, removes superseded proofs"
+  ]
 }

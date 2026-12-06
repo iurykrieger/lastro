@@ -98,6 +98,7 @@ type UseCaseDeriveOut struct {
 		Assumptions []string        `json:"assumptions"`
 		InputJSON   json.RawMessage `json:"inputJson"`
 		Expect      json.RawMessage `json:"expect"`
+		Because     []string        `json:"because"`
 		ProofExtras
 	} `json:"proofs"`
 	Unprovable []Unprovable `json:"unprovable"`
@@ -201,7 +202,7 @@ func ProofsFromUseCases(useCases []UseCase, targets []string, setup ProofSetup, 
 			continue
 		}
 		if check := checkFromAnswer(pid, d.Kind, d.Requires, d.Ensures, d.Assumptions, d.InputJSON, d.Expect, model, &problems, checkMore{d.ProofExtras, machineOf(setup, d.Model)}); check != nil {
-			derived = append(derived, ProofEntry{ID: pid, Slug: d.Slug, Name: d.Name, Description: d.Description, UseCase: u.ID, Model: d.Model, Subject: d.Subject, Check: *check, Status: "pending"})
+			derived = append(derived, ProofEntry{ID: pid, Slug: d.Slug, Name: d.Name, Description: d.Description, UseCase: u.ID, Model: d.Model, Subject: d.Subject, Check: *check, Because: BecauseFromAnswer(pid, d.Because, *check, u.Description, &problems), Status: "pending"})
 		}
 	}
 	unprovable := []Unprovable{}

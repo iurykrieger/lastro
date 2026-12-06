@@ -56,5 +56,8 @@
   },
   "status": "passed",
   "verdict": "proved",
-  "evidence": "formal"
+  "evidence": "formal",
+  "because": [
+    "Rejecting or amending an intent marks its use case's after stale"
+  ]
 }

@@ -32,5 +32,8 @@
   },
   "status": "passed",
   "verdict": "proved",
-  "evidence": "formal"
+  "evidence": "formal",
+  "because": [
+    "A re-extraction request includes every reviewed intent of the previous extraction"
+  ]
 }

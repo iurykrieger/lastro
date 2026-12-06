@@ -1,0 +1,10 @@
+{
+  "model": "because_check",
+  "fields": {
+    "in.count": "enum[\"exact\",\"fewer\",\"more\"]",
+    "in.quote": "enum[\"verbatim\",\"paraphrase\",\"none\"]",
+    "in.source": "enum[\"intent\",\"usecase\"]",
+    "out.accepted": "bool",
+    "out.quotesKept": "bool"
+  }
+}

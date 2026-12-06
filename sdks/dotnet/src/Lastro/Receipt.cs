@@ -66,7 +66,9 @@ public static class Receipt
             if (c is not null)
             {
                 lines.Add($"  - {c.Description}");
-                lines.Add($"  - `{Lsl.Formal(c.Requires, c.Ensures, " ⇒ ")}`");
+                lines.AddRange(["", "  ```"]);
+                lines.AddRange(Notation.Render(c.Id, plan!.Model.Name, new ProofCheck { Kind = "clause", Requires = c.Requires, Ensures = c.Ensures }, null, plan.Model).Text.Split('\n').Select(x => "  " + x));
+                lines.AddRange(["  ```", ""]);
             }
             if (r.Counterexample is { } ce) lines.Add($"  - Counterexample: input `{ce.Input}` → output `{ce.Output}`");
             if (r.TraceViolation is { } tv) lines.Add($"  - Violating trace{(string.IsNullOrEmpty(tv.Ref) ? "" : $" ({tv.Ref})")}: `{tv.Input}`");

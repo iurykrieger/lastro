@@ -18,5 +18,9 @@
   },
   "status": "passed",
   "verdict": "proved",
-  "evidence": "formal"
+  "evidence": "formal",
+  "because": [
+    "An intent backed by assumptions",
+    "gets trusted evidence"
+  ]
 }

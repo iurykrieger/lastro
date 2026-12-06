@@ -58,5 +58,11 @@
   },
   "status": "passed",
   "verdict": "proved",
-  "evidence": "formal"
+  "evidence": "formal",
+  "because": [
+    "With traces but no subject",
+    "a clause that holds on every applicable trace",
+    "is evidenced",
+    "with the rule-of-three bound"
+  ]
 }

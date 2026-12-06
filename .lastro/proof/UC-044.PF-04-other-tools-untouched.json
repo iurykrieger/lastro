@@ -44,5 +44,10 @@
   },
   "status": "passed",
   "verdict": "proved",
-  "evidence": "formal"
+  "evidence": "formal",
+  "because": [
+    "Plans made any other way",
+    "Plans made any other way are caught by the gate on the first source edit",
+    "Plans made any other way are caught by the gate on the first source edit"
+  ]
 }

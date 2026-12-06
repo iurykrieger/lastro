@@ -32,5 +32,8 @@
   },
   "status": "passed",
   "verdict": "proved",
-  "evidence": "formal"
+  "evidence": "formal",
+  "because": [
+    "a thread resolved by the commenter or the submitter"
+  ]
 }

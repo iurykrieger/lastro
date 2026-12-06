@@ -1,0 +1,159 @@
+{
+  "model": "notation_operator",
+  "subject": "notation_operator",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "op": "and"
+      },
+      "after": {
+        "form": "and"
+      }
+    },
+    {
+      "input": {
+        "op": "or"
+      },
+      "after": {
+        "form": "or"
+      }
+    },
+    {
+      "input": {
+        "op": "not"
+      },
+      "after": {
+        "form": "not"
+      }
+    },
+    {
+      "input": {
+        "op": "ite"
+      },
+      "after": {
+        "form": "if then else"
+      }
+    },
+    {
+      "input": {
+        "op": "implies"
+      },
+      "after": {
+        "form": "implies"
+      }
+    },
+    {
+      "input": {
+        "op": "iff"
+      },
+      "after": {
+        "form": "exactly when"
+      }
+    },
+    {
+      "input": {
+        "op": "eq"
+      },
+      "after": {
+        "form": "="
+      }
+    },
+    {
+      "input": {
+        "op": "neq"
+      },
+      "after": {
+        "form": "!="
+      }
+    },
+    {
+      "input": {
+        "op": "lt"
+      },
+      "after": {
+        "form": "<"
+      }
+    },
+    {
+      "input": {
+        "op": "le"
+      },
+      "after": {
+        "form": "<="
+      }
+    },
+    {
+      "input": {
+        "op": "gt"
+      },
+      "after": {
+        "form": ">"
+      }
+    },
+    {
+      "input": {
+        "op": "ge"
+      },
+      "after": {
+        "form": ">="
+      }
+    },
+    {
+      "input": {
+        "op": "add"
+      },
+      "after": {
+        "form": "+"
+      }
+    },
+    {
+      "input": {
+        "op": "sub"
+      },
+      "after": {
+        "form": "-"
+      }
+    },
+    {
+      "input": {
+        "op": "mul"
+      },
+      "after": {
+        "form": "*"
+      }
+    },
+    {
+      "input": {
+        "op": "in"
+      },
+      "after": {
+        "form": "is one of"
+      }
+    },
+    {
+      "input": {
+        "op": "call"
+      },
+      "after": {
+        "form": "name(args)"
+      }
+    },
+    {
+      "input": {
+        "op": "input"
+      },
+      "after": {
+        "form": "input.<name>"
+      }
+    },
+    {
+      "input": {
+        "op": "output"
+      },
+      "after": {
+        "form": "output.<name>"
+      }
+    }
+  ]
+}

@@ -53,5 +53,11 @@
   },
   "status": "passed",
   "verdict": "proved",
-  "evidence": "formal"
+  "evidence": "formal",
+  "because": [
+    "A trace that breaks a clause",
+    "makes it violated",
+    "with empirical evidence",
+    "the violating trace (and its reference) in the result"
+  ]
 }

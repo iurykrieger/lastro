@@ -37,5 +37,9 @@
   },
   "status": "passed",
   "verdict": "proved",
-  "evidence": "formal"
+  "evidence": "formal",
+  "because": [
+    "Use case files are written without a proofs list",
+    "Use case files are written without a proofs list"
+  ]
 }

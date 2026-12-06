@@ -1,0 +1,10 @@
+{
+  "model": "cli_exits",
+  "fields": {
+    "in.situation": "enum[\"no-command\",\"unknown-command\",\"status-empty\",\"propose-unanswered\",\"review-without-as\",\"derive-pending\",\"status-open\"]",
+    "out.approvalsWritten": "bool",
+    "out.exit": "int[0..3]",
+    "out.json": "bool",
+    "out.refusedPending": "bool"
+  }
+}

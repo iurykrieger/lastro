@@ -15,5 +15,8 @@
   },
   "status": "passed",
   "verdict": "proved",
-  "evidence": "formal"
+  "evidence": "formal",
+  "because": [
+    "each replaced proof next to the proofs that take its place"
+  ]
 }

@@ -23,7 +23,7 @@ function lastro(cwd, ...args) {
 }
 
 test("the quickstart runs as the docs show it", { skip: !existsSync(cli) && "build the TS SDK first: npm run build -w lastro" }, async () => {
-  const { OUT, RECEIPT, USECASE, PROOF, STREAM } = await import("../src/content/outputs.ts");
+  const { OUT, RECEIPT, USECASE, PROOF, STREAM, SHOW } = await import("../src/content/outputs.ts");
   const rust = existsSync(wasm);
   // Without the WASM prover there is no cross-check, so only compare what does not depend on it.
   const same = (real, key) => {
@@ -67,6 +67,14 @@ test("the quickstart runs as the docs show it", { skip: !existsSync(cli) && "bui
   r = lastro(dir, "derive", "P-001");
   assert.equal(r.code, 0);
   same(r.shown, "derived");
+
+  // show: one proof in the readable notation, as the notation page shows it.
+  const shownProof = spawnSync(process.execPath, [cli, "show", "P-001.PF-03"], { cwd: dir, encoding: "utf8" });
+  assert.equal(shownProof.status, 0);
+  assert.equal(shownProof.stdout.trimEnd(), SHOW);
+  r = lastro(dir, "show", "P-001.PF-03", "--json");
+  assert.equal(r.code, 0);
+  same(r.shown, "showJson");
 
   // The buggy implementation: an order of exactly 100 still pays.
   r = lastro(dir, "prove", "P-001", "./shipping-buggy.mjs");

@@ -319,7 +319,7 @@ func Verify(artifact IntentArtifact, plan ProofPlan, o VerifyOptions) (Verificat
 	for _, i := range intents {
 		summary[i.Verdict]++
 	}
-	planHash, err := HashOf(plan)
+	planHash, err := HashOf(WithoutLabels(plan))
 	if err != nil {
 		return VerificationReport{}, err
 	}
@@ -729,4 +729,18 @@ func uniq(xs []string) []string {
 		}
 	}
 	return out
+}
+
+// WithoutLabels is the plan as it is hashed: model labels are display-only and never part of a hash.
+func WithoutLabels(plan ProofPlan) ProofPlan {
+	strip := func(fs Fields) Fields {
+		out := make(Fields, len(fs))
+		for i, f := range fs {
+			f.Domain.Label = ""
+			out[i] = f
+		}
+		return out
+	}
+	plan.Model.Inputs, plan.Model.Outputs = strip(plan.Model.Inputs), strip(plan.Model.Outputs)
+	return plan
 }

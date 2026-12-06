@@ -18,5 +18,8 @@
   },
   "status": "passed",
   "verdict": "evidenced",
-  "evidence": "empirical"
+  "evidence": "empirical",
+  "because": [
+    "the re-extraction request, the prompt and previous are identical in the TypeScript, Go and .NET SDKs"
+  ]
 }

@@ -56,5 +56,9 @@
   },
   "status": "passed",
   "verdict": "proved",
-  "evidence": "formal"
+  "evidence": "formal",
+  "because": [
+    "Extraction is rejected",
+    "a modify or remove names an unknown use case, an add does not reserve a new id"
+  ]
 }

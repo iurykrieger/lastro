@@ -62,4 +62,25 @@ const contradictionPlan = { ...bigPlan, model: { name: "c", inputs: { x: sdk.D.i
 ] };
 out.contradictions = checkConsistency(contradictionPlan);
 
+// The readable notation (P-010): every proof of this repository, plus labeled and quoted cases, and the quotes prompt.
+const { readFileSync, readdirSync } = await import("node:fs");
+const lastroDir = join(root, ".lastro");
+const cfg = JSON.parse(readFileSync(join(lastroDir, "config.json"), "utf8"));
+const labeled = { name: "shipping", inputs: { subtotal: { type: "int", min: 0, max: 200, label: 'order "subtotal"' }, member: { type: "bool" }, tier: { type: "enum", values: ["gold", "basic"] } }, outputs: { fee: { type: "int", min: 0, max: 50, label: "fee" } } };
+const extra = [
+  { id: "X-1", slug: "x", name: "", description: "", model: "shipping", subject: "s", useCase: "UC-1", status: "passed", check: { kind: "clause", requires: { op: "and", args: [{ op: "not", args: [{ var: "in.member" }] }, { op: "lt", args: [{ var: "in.subtotal" }, { const: 100.5 }] }] }, ensures: { op: "eq", args: [{ var: "out.fee" }, { op: "sub", args: [{ op: "sub", args: [{ var: "in.subtotal" }, { const: 1 }] }, { op: "mul", args: [{ const: 2 }, { op: "add", args: [{ const: 1 }, { const: 2 }] }] }] }] }, assumptions: [] }, because: ["not  a member", "under 100", "the fee is computed"] },
+  { id: "X-2", slug: "y", name: "", description: "", model: "shipping", subject: "s", useCase: "UC-1", status: "passed", check: { kind: "scenario", input: { tier: "gold", subtotal: 120, member: false }, expect: { op: "in", args: [{ var: "in.tier" }, { const: "gold" }, { const: "basic" }] } }, because: ["gold ships"] },
+  { id: "X-3", slug: "z", name: "", description: "", model: "shipping", subject: "s", useCase: "UC-1", status: "passed", check: { kind: "clause", requires: { op: "and", args: [{ op: "or", args: [{ var: "in.member" }, { op: "ge", args: [{ var: "in.subtotal" }, { const: 100 }] }] }, { op: "implies", args: [{ var: "in.member" }, { op: "lt", args: [{ var: "in.subtotal" }, { const: 5 }] }] }] }, ensures: { op: "and", args: [{ op: "ge", args: [{ var: "out.fee" }, { const: 0 }] }, { op: "eq", args: [{ var: "out.fee" }, { op: "ite", args: [{ var: "in.member" }, { const: 0 }, { const: 15 }] }] }] }, assumptions: [] } },
+  { id: "X-4", slug: "w", name: "", description: "", model: "shipping", subject: "s", useCase: "UC-1", status: "passed", check: { kind: "machine", clause: "step", requires: { op: "eq", args: [{ var: "in.event" }, { const: "pay" }] }, ensures: { op: "and", args: [{ op: "ge", args: [{ var: "out.fee" }, { const: 0 }] }, { op: "or", args: [{ var: "in.member" }, { var: "out.paid" }] }] } }, because: ["paying", "never negative", "members or paid"] },
+  { id: "X-5", slug: "w", name: "", description: "", model: "shipping", subject: "s", useCase: "UC-1", status: "passed", check: { kind: "driven", surface: { kind: "screen", locator: "/cart \"main\"" }, steps: [{ input: { click: "pay", qty: 2 }, expect: { total: 2.5, banner: null, items: [1, "a"] } }, { input: {}, expect: { done: true } }], tolerance: 0.25 }, because: ["pays", "done"] },
+  { id: "X-6", slug: "w", name: "", description: "", model: "shipping", subject: "s", useCase: "UC-1", status: "passed", check: { kind: "property", surface: { kind: "api", locator: "POST /cart" }, actions: [{ type: "add", qty: 1 }, { b: 2, a: { z: 1, y: [true] } }], invariant: { op: "and", args: [{ op: "ge", args: [{ var: "out.fee" }, { const: 0 }] }, { op: "le", args: [{ var: "out.fee" }, { const: 50 }] }] } } },
+];
+const repoProofs = readdirSync(join(lastroDir, "proof")).filter((f) => f.endsWith(".json")).map((f) => JSON.parse(readFileSync(join(lastroDir, "proof", f), "utf8")));
+out.notation = {
+  labeled,
+  proofs: [...repoProofs.map((p) => ({ proof: p, text: sdk.renderProof(p, cfg.models[p.model]).text, lines: sdk.renderProof(p, cfg.models[p.model]).lines })),
+           ...extra.map((p) => ({ proof: p, labeled: true, text: sdk.renderProof(p, labeled).text, lines: sdk.renderProof(p, labeled).lines }))],
+  quotes: sdk.quoteProofsUserPrompt(sdk.quoteTargets([{ id: "UC-1", slug: "x", name: "x", description: "Gold members never pay.", proofs: extra.map(({ because, ...p }) => p), history: [] }], []), { shipping: labeled }),
+};
+
 process.stdout.write(JSON.stringify(out));

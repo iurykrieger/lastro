@@ -45,5 +45,11 @@
   },
   "status": "passed",
   "verdict": "proved",
-  "evidence": "formal"
+  "evidence": "formal",
+  "because": [
+    "comes back only because it moved to another use case",
+    "moved to another use case",
+    "says so",
+    "instead of showing a text change"
+  ]
 }

@@ -42,5 +42,10 @@
   },
   "status": "passed",
   "verdict": "proved",
-  "evidence": "formal"
+  "evidence": "formal",
+  "because": [
+    "if the clause was proved on the model",
+    "A trace that breaks a clause",
+    "the note says a trusted piece does not hold"
+  ]
 }

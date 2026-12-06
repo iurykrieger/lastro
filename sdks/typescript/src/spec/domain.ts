@@ -6,11 +6,15 @@
  */
 import type { Env, Value } from "../types.js";
 
-export type Domain =
+export type Domain = (
   | { type: "bool" }
   | { type: "enum"; values: (string | number)[] }
   | { type: "int"; min?: number; max?: number }
-  | { type: "string"; examples?: string[] };
+  | { type: "string"; examples?: string[] }
+) & {
+  /** Display-only name for the readable notation; never part of a domain, a verdict or a hash. */
+  label?: string;
+};
 
 export const D = {
   bool: (): Domain => ({ type: "bool" }),

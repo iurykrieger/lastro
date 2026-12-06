@@ -98,5 +98,10 @@
   },
   "status": "passed",
   "verdict": "proved",
-  "evidence": "formal"
+  "evidence": "formal",
+  "because": [
+    "bool",
+    "enum of strings or numbers",
+    "int with optional min and max"
+  ]
 }

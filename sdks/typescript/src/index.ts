@@ -1,6 +1,8 @@
 export * from "./types.js";
 export { L, evaluate, holds, show, validateExpr, freeVars, toSmtLib, LslError, OPS } from "./spec/expr.js";
 export type { Expr, Op } from "./spec/expr.js";
+export { renderProof, notationExpr, notationValue, notationVar, conditionsOf, conditionCount, scenarioLine } from "./spec/notation.js";
+export type { RenderableProof, RenderedProof } from "./spec/notation.js";
 export { D, domainSize, spaceSize, enumerateSpace, inDomain } from "./spec/domain.js";
 export type { Domain } from "./spec/domain.js";
 export {
@@ -126,10 +128,14 @@ export {
   extractProposal,
   recombineAfter,
   deriveProofs,
+  QUOTE_PROOFS_SYSTEM,
+  QUOTE_PROOFS_SCHEMA,
+  quoteProofsUserPrompt,
+  quoteProofs,
 } from "./llm/proposal.js";
 // Proofs derived straight from the established use cases.
-export { useCaseTargets, proofsFromUseCases, proveUseCases, isUseCaseList, USECASE_FEEDBACK_NOTE } from "./usecase-proofs.js";
-export type { UseCaseDeriveOut, UseCaseDerivation, UseCaseRun } from "./usecase-proofs.js";
+export { useCaseTargets, proofsFromUseCases, proveUseCases, isUseCaseList, USECASE_FEEDBACK_NOTE, quoteTargets, quotesFromAnswer, conditionLines } from "./usecase-proofs.js";
+export type { UseCaseDeriveOut, UseCaseDerivation, UseCaseRun, QuoteTarget, QuoteProofsOut, QuoteBackfill } from "./usecase-proofs.js";
 // Bootstrap (pure). Reading the repository from disk is Node-only: import it from "lastro/scan".
 export { proposalFromSurvey, renderSurveyReport, modelProblems, digestHash, isBootstrap, setupOf, suggestScopes, BOOTSTRAP_FEEDBACK_NOTE } from "./bootstrap.js";
 export type { RepoDigest, RepoFile, RepoTest, RepoCommit, RepoManifest, RepoArea, ProposalOrigin, Grounds, ProposalSetup, SubjectDecl, SurveyOut, SurveyInput } from "./bootstrap.js";

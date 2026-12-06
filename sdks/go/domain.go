@@ -89,6 +89,8 @@ type Domain struct {
 	Min      *float64  `json:"min,omitempty"`
 	Max      *float64  `json:"max,omitempty"`
 	Examples *[]string `json:"examples,omitempty"`
+	// Label is a display-only name for the readable notation; never part of a domain, a verdict or a hash.
+	Label string `json:"label,omitempty"`
 }
 
 // Bool is the domain {false, true}.
@@ -147,6 +149,9 @@ func (d Domain) MarshalJSON() ([]byte, error) {
 			b.WriteString(`,"examples":`)
 			b.Write(ex)
 		}
+	}
+	if d.Label != "" {
+		b.WriteString(`,"label":` + jsString(d.Label))
 	}
 	b.WriteByte('}')
 	return b.Bytes(), nil

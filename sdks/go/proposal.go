@@ -133,6 +133,9 @@ type ProofEntry struct {
 	Model       string     `json:"model"`
 	Subject     string     `json:"subject"`
 	Check       ProofCheck `json:"check"`
+	// Because holds the words each condition comes from: one quote per condition line of the
+	// readable notation (requires, then ensures; one for a scenario). Display-only.
+	Because []string `json:"because,omitempty"`
 	// Replaces lists the superseded proofs this one takes the place of.
 	Replaces []string `json:"replaces,omitempty"`
 	Status   string   `json:"status"` // pending | passed | failed
@@ -1425,6 +1428,7 @@ type DeriveV1Out struct {
 		Assumptions []string        `json:"assumptions"`
 		InputJSON   json.RawMessage `json:"inputJson"`
 		Expect      json.RawMessage `json:"expect"`
+		Because     []string        `json:"because"`
 		Replaces    []string        `json:"replaces"`
 		ProofExtras
 	} `json:"proofs"`
@@ -1470,6 +1474,37 @@ func jsonText(raw json.RawMessage) (text string, isString bool) {
 
 // checkFromAnswer parses and validates the check of one derived proof (clause or scenario) against its model,
 // appending every problem.
+// BecauseFromAnswer checks the derive step's quotes for one proof: one per condition line, each found
+// in text (verbatim, or ignoring case and runs of whitespace). It returns the quotes as found in the
+// text, or nil (with problems) when they do not fit. An answer with no quotes gives nil and no problem.
+func BecauseFromAnswer(pid string, because []string, check ProofCheck, text string, problems *[]string) []string {
+	if len(because) == 0 {
+		return nil
+	}
+	want := ConditionCount(check)
+	if len(because) != want {
+		plural := "s"
+		if want == 1 {
+			plural = ""
+		}
+		*problems = append(*problems, fmt.Sprintf("%s.because: needs %d quote%s (one per condition), got %d", pid, want, plural, len(because)))
+		return nil
+	}
+	out := []string{}
+	for i, q := range because {
+		found := Anchor(text, q)
+		if found == nil || strings.TrimSpace(q) == "" {
+			*problems = append(*problems, fmt.Sprintf("%s.because[%d]: \"%s\" is not in the text it should quote", pid, i, q))
+			continue
+		}
+		out = append(out, found.Quote)
+	}
+	if len(out) != want {
+		return nil
+	}
+	return out
+}
+
 func checkFromAnswer(pid, kind string, requiresRaw, ensuresRaw json.RawMessage, assumptions []string, inputRaw, expectRaw json.RawMessage, model Model, problems *[]string, more ...checkMore) *ProofCheck {
 	var ex checkMore
 	if len(more) > 0 {
@@ -1590,6 +1625,7 @@ func ProofsFromDerivation(p Proposal, useCases []UseCase, setup ProofSetup, out 
 			continue
 		}
 		pr := ProofEntry{ID: pid, Slug: d.Slug, Name: d.Name, Description: d.Description, Intent: it.ID, UseCase: it.UseCase, Model: d.Model, Subject: d.Subject, Check: *check, Status: "pending"}
+		pr.Because = BecauseFromAnswer(pid, d.Because, *check, it.Description, &problems)
 		if len(d.Replaces) > 0 {
 			pr.Replaces = append([]string{}, d.Replaces...)
 		}
@@ -2347,7 +2383,12 @@ var verdictMark = map[string]string{"proved": "✅ proved", "evidenced": "🟡 e
 
 // RenderProposalReceipt is the Markdown receipt: the use-case diff, proofs gained and replaced, regressions.
 // Same text as the TS SDK's renderProposalReceipt.
-func RenderProposalReceipt(p Proposal, useCases []UseCase) string {
+// RenderProposalReceipt renders the receipt; models (optional) give the proofs' labels.
+func RenderProposalReceipt(p Proposal, useCases []UseCase, models ...map[string]Model) string {
+	var known map[string]Model
+	if len(models) > 0 {
+		known = models[0]
+	}
 	approval := ""
 	if p.Hash != "" {
 		approval = " · approval `" + p.Hash + "`"
@@ -2434,7 +2475,15 @@ func RenderProposalReceipt(p Proposal, useCases []UseCase) string {
 			if r != nil {
 				v = verdictMark[r.Verdict]
 			}
-			L = append(L, fmt.Sprintf("- **%s** %s — %s (%s, %s/%s)", pr.ID, v, pr.Description, pr.Intent, pr.Model, pr.Subject), "  - `"+formalOf(pr)+"`")
+			L = append(L, fmt.Sprintf("- **%s** %s — %s (%s, %s/%s)", pr.ID, v, pr.Description, pr.Intent, pr.Model, pr.Subject), "", "  ```")
+			var m *Model
+			if x, ok := known[pr.Model]; ok {
+				m = &x
+			}
+			for _, line := range strings.Split(pr.Render(m).Text, "\n") {
+				L = append(L, "  "+line)
+			}
+			L = append(L, "  ```", "")
 			if r != nil && r.Counterexample != nil {
 				L = append(L, fmt.Sprintf("  - Counterexample: `%s` → `%s`", Stringify(r.Counterexample.Input), Stringify(r.Counterexample.Output)))
 			}

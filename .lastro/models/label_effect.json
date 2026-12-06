@@ -1,0 +1,1 @@
+{ "name": "label_effect", "inputs": { "labeled": { "type": "bool" }, "where": { "type": "enum", "values": ["input", "output"] } }, "outputs": { "printsLabel": { "type": "bool" }, "sameHash": { "type": "bool" }, "sameVerdict": { "type": "bool" } } }

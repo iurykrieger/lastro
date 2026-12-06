@@ -10,7 +10,7 @@
 import { show } from "../spec/expr.js";
 import { BEYOND_PROOF_REASONS, type Model } from "../types.js";
 import type { MachineModel } from "../machine.js";
-import { proofsFromUseCases, useCaseTargets, type UseCaseDerivation, type UseCaseDeriveOut } from "../usecase-proofs.js";
+import { conditionLines, proofsFromUseCases, quoteTargets, quotesFromAnswer, useCaseTargets, type QuoteBackfill, type QuoteProofsOut, type QuoteTarget, type UseCaseDerivation, type UseCaseDeriveOut } from "../usecase-proofs.js";
 import {
   formalOf,
   forwardIntents,
@@ -226,6 +226,7 @@ Each proof checks one intent and names its model and subject (from the ones decl
 - A "remove" intent always gets a proof that the old behavior (the use case's "before") no longer happens. When the model cannot express it, return a decision instead.
 - When a new proof takes the place of a proof its intent replaces, list that proof in "replaces". Never list a proof the intent does not replace.
 - If the approved behavior breaks an existing proof of the use case that no intent replaces, do not drop it: return a decision with "breaks" set to that proof's id and the intents concerned. Otherwise "breaks" is "".
+- "because": the words each condition comes from, copied verbatim from the description of the intent the proof checks: one quote per condition, in order: each top-level part of requires (split on a top-level "and"; none when requires is ""), then each top-level part of ensures (a property's invariant). A scenario has exactly one quote, and a driven scenario one per step. Never paraphrase a quote.
 - Every approved intent that is not beyond proof needs at least one proof or a decision. Slugs are kebab-case and unique.`;
 
 export const DERIVE_PROOFS_SCHEMA = {
@@ -238,7 +239,7 @@ export const DERIVE_PROOFS_SCHEMA = {
       items: {
         type: "object",
         additionalProperties: false,
-        required: ["intent", "slug", "name", "description", "model", "subject", "kind", "requires", "ensures", "assumptions", "inputJson", "expect", "replaces", "clauseKind", "surfaceJson", "stepsJson", "actionsJson", "tolerance"],
+        required: ["intent", "slug", "name", "description", "model", "subject", "kind", "requires", "ensures", "assumptions", "inputJson", "expect", "because", "replaces", "clauseKind", "surfaceJson", "stepsJson", "actionsJson", "tolerance"],
         properties: {
           intent: STR,
           slug: STR,
@@ -252,6 +253,7 @@ export const DERIVE_PROOFS_SCHEMA = {
           assumptions: STR_ARR,
           inputJson: STR,
           expect: STR,
+          because: STR_ARR,
           replaces: STR_ARR,
           clauseKind: { type: "string", enum: ["", "invariant", "step", "reach"] },
           surfaceJson: STR,
@@ -316,6 +318,7 @@ Each proof checks one use case ("useCase" is its id) and names its model and sub
 - kind "scenario": a concrete input (inputJson, a JSON object with every model input) and an LSL "expect" over in.* and out.*. requires and ensures are "".
 - Check only what the description states. Never weaken a proof to make it pass, and never assert behavior the description does not state.
 - Every use case to prove gets at least one proof, or goes in "unprovable" with the reason (no declared model expresses it, or what it states is beyond proof: external code, world facts, timing, human judgment). Never both.
+- "because": the words each condition comes from, copied verbatim from the description of the use case the proof checks: one quote per condition, in order: each top-level part of requires (split on a top-level "and"; none when requires is ""), then each top-level part of ensures (a property's invariant). A scenario has exactly one quote, and a driven scenario one per step. Never paraphrase a quote.
 - Slugs are kebab-case and unique within a use case.`;
 
 export const DERIVE_USECASE_PROOFS_SCHEMA = {
@@ -328,7 +331,7 @@ export const DERIVE_USECASE_PROOFS_SCHEMA = {
       items: {
         type: "object",
         additionalProperties: false,
-        required: ["useCase", "slug", "name", "description", "model", "subject", "kind", "requires", "ensures", "assumptions", "inputJson", "expect"],
+        required: ["useCase", "slug", "name", "description", "model", "subject", "kind", "requires", "ensures", "assumptions", "inputJson", "expect", "because"],
         properties: {
           useCase: STR,
           slug: STR,
@@ -342,6 +345,7 @@ export const DERIVE_USECASE_PROOFS_SCHEMA = {
           assumptions: STR_ARR,
           inputJson: STR,
           expect: STR,
+          because: STR_ARR,
         },
       },
     },
@@ -377,4 +381,42 @@ export async function deriveUseCaseProofs(ask: AskJson, useCases: UseCase[], ids
     schema: DERIVE_USECASE_PROOFS_SCHEMA,
   })) as UseCaseDeriveOut;
   return proofsFromUseCases(useCases, targets.map((u) => u.id), setup, out);
+}
+
+// ---------------------------------------------------------------------------
+// Quotes for proofs that have none (derive --quotes)
+// ---------------------------------------------------------------------------
+
+export const QUOTE_PROOFS_SYSTEM = `You link existing proofs to the words they check. Each proof below is already derived, proved and reviewed; you do not change it.
+
+For each proof you get its id, the text it checks (an approved intent's description, or an established use case's description) and its conditions, in order, one per line in the same notation as the other prompts (in.* inputs, out.* outputs).
+
+Return, for every proof, "because": one quote per condition line, in the same order, copied verbatim from that proof's text: the words the condition checks. A quote may repeat when two conditions check the same words. Never paraphrase a quote and never leave one empty.`;
+
+export const QUOTE_PROOFS_SCHEMA = {
+  type: "object",
+  additionalProperties: false,
+  required: ["proofs"],
+  properties: {
+    proofs: {
+      type: "array",
+      items: { type: "object", additionalProperties: false, required: ["proof", "because"], properties: { proof: STR, because: STR_ARR } },
+    },
+  },
+};
+
+export function quoteProofsUserPrompt(targets: QuoteTarget[], models: Record<string, Model | MachineModel>): string {
+  return JSON.stringify(
+    { proofs: targets.map((t) => ({ proof: t.proof.id, text: t.text, conditions: conditionLines(t.proof, models[t.proof.model]) })) },
+    null,
+    2,
+  );
+}
+
+/** The derive step's backfill: quotes for every established proof that has none. Only `because` changes. */
+export async function quoteProofs(ask: AskJson, useCases: UseCase[], proposals: Proposal[], models: Record<string, Model | MachineModel>): Promise<QuoteBackfill> {
+  const targets = quoteTargets(useCases, proposals);
+  if (!targets.length) return { useCases: [], quoted: [] };
+  const out = (await ask({ step: "derive", system: QUOTE_PROOFS_SYSTEM, user: quoteProofsUserPrompt(targets, models), schema: QUOTE_PROOFS_SCHEMA })) as QuoteProofsOut;
+  return quotesFromAnswer(useCases, targets, out);
 }

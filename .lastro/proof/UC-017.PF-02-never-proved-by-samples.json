@@ -26,5 +26,9 @@
   },
   "status": "passed",
   "verdict": "proved",
-  "evidence": "formal"
+  "evidence": "formal",
+  "because": [
+    "When the input space exceeds 100,000 points or is unbounded",
+    "is evidenced, never proved"
+  ]
 }

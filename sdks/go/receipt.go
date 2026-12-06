@@ -117,7 +117,12 @@ func RenderReceipt(report VerificationReport, plan *ProofPlan, rust *RustProofRe
 		}
 		add(fmt.Sprintf("- **%s** `%s` (%s) — %s%s", r.ClauseID, r.Verdict, r.Evidence, how, mut))
 		if c != nil {
-			add("  - "+c.Description, "  - `"+showClause(*c, " ⇒ ")+"`")
+			add("  - "+c.Description, "", "  ```")
+			check := ProofCheck{Kind: "clause", Requires: c.Requires, Ensures: &c.Ensures}
+			for _, line := range strings.Split(RenderProof(c.ID, plan.Model.Name, check, nil, &plan.Model).Text, "\n") {
+				add("  " + line)
+			}
+			add("  ```", "")
 		}
 		if r.Counterexample != nil {
 			add(fmt.Sprintf("  - Counterexample: input `%s` → output `%s`", Stringify(r.Counterexample.Input), stringifyOutput(r.Counterexample.Output, plan)))

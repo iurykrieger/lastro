@@ -74,5 +74,12 @@
   },
   "status": "passed",
   "verdict": "proved",
-  "evidence": "formal"
+  "evidence": "formal",
+  "because": [
+    "if every clause is proved",
+    "or proved-under-assumptions when it relies on assumptions",
+    "violated if any of its clauses is violated or scenarios failed",
+    "proved, or proved-under-assumptions when it relies on assumptions, if every clause is proved",
+    "(confidence 1)"
+  ]
 }

@@ -18,5 +18,9 @@
   },
   "status": "passed",
   "verdict": "proved",
-  "evidence": "formal"
+  "evidence": "formal",
+  "because": [
+    "lastro prove --stream",
+    "appending the events to .lastro/plugin/progress.jsonl after a build event"
+  ]
 }

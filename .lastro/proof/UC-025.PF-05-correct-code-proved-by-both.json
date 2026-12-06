@@ -53,5 +53,13 @@
   },
   "status": "passed",
   "verdict": "proved",
-  "evidence": "formal"
+  "evidence": "formal",
+  "because": [
+    "It calls coverage complete when every input of the space has a row",
+    "the prover re-checks every clause from that table",
+    "It says proved only with complete coverage",
+    "the prover is ok",
+    "both engines give every clause the same verdict",
+    "The proof is ok only if the SDK report is ok, the prover is ok and both engines give every clause the same verdict"
+  ]
 }

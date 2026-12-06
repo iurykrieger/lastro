@@ -53,5 +53,9 @@
   },
   "status": "passed",
   "verdict": "proved",
-  "evidence": "formal"
+  "evidence": "formal",
+  "because": [
+    "runs the proposal's proofs and the proofs of every use case except the superseded ones",
+    "a failing use-case proof is a regression"
+  ]
 }

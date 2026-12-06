@@ -27,6 +27,31 @@ public static partial class Proposals
     private sealed record Raised(ProposalDecision Card, string? Breaks);
 
     /// <summary>The check of one derived proof (clause or scenario), parsed and validated against its model; problems are added.</summary>
+    /// <summary>
+    /// Checks the derive step's quotes for one proof: one per condition line, each found in <paramref name="text"/>
+    /// (verbatim, or ignoring case and runs of whitespace). Returns the quotes as found in the text, or null (with
+    /// problems) when they do not fit. An answer with no quotes gives null and no problem.
+    /// </summary>
+    public static List<string>? BecauseFromAnswer(string pid, IReadOnlyList<string>? because, ProofCheck check, string text, List<string> problems)
+    {
+        if (because is null || because.Count == 0) return null;
+        var want = Notation.ConditionCount(check);
+        if (because.Count != want)
+        {
+            problems.Add($"{pid}.because: needs {want} quote{(want == 1 ? "" : "s")} (one per condition), got {because.Count}");
+            return null;
+        }
+        var output = new List<string>();
+        for (var i = 0; i < because.Count; i++)
+        {
+            var q = because[i];
+            var found = Anchor(text, q);
+            if (found is null || string.IsNullOrWhiteSpace(q)) problems.Add($"{pid}.because[{i}]: \"{q}\" is not in the text it should quote");
+            else output.Add(found.Quote);
+        }
+        return output.Count == want ? output : null;
+    }
+
     internal static ProofCheck? CheckFromAnswer(string pid, JsonNode? d, Model model, List<string> problems, MachineModel? machine = null)
     {
         var kind = S(d?["kind"]);
@@ -169,7 +194,8 @@ public static partial class Proposals
             proofs.Add(new ProofEntry
             {
                 Id = pid, Slug = slug, Name = S(d?["name"]), Description = S(d?["description"]), Intent = it!.Id, UseCase = it.UseCase, Model = modelName, Subject = subject,
-                Check = check, Replaces = replaces.Count > 0 ? replaces : null, Status = "pending",
+                Check = check, Because = BecauseFromAnswer(pid, A(d?["because"]).Select(S).ToList(), check, it.Description, problems),
+                Replaces = replaces.Count > 0 ? replaces : null, Status = "pending",
             });
         }
 
@@ -596,7 +622,7 @@ public static partial class Proposals
     };
 
     /// <summary>The Markdown receipt: the use-case diff, proofs gained and replaced, regressions. Same text as the TS SDK's.</summary>
-    public static string RenderReceipt(Proposal p, IReadOnlyList<UseCase> useCases)
+    public static string RenderReceipt(Proposal p, IReadOnlyList<UseCase> useCases, IReadOnlyDictionary<string, Model>? models = null)
     {
         var L = new List<string>
         {
@@ -637,7 +663,9 @@ public static partial class Proposals
             {
                 var r = Outcome(pr.Id);
                 L.Add($"- **{pr.Id}** {(r is not null ? VerdictMark[r.Verdict] : pr.Status)} — {pr.Description} ({pr.Intent}, {pr.Model}/{pr.Subject})");
-                L.Add($"  - `{FormalOf(pr)}`");
+                L.AddRange(["", "  ```"]);
+                L.AddRange(Notation.Render(pr, models is not null && models.TryGetValue(pr.Model, out var m) ? m : null).Text.Split('\n').Select(x => "  " + x));
+                L.AddRange(["  ```", ""]);
                 if (r?.Counterexample is { } cx) L.Add($"  - Counterexample: `{Js(cx.Input)}` → `{Js(cx.Output)}`");
                 if (!string.IsNullOrEmpty(r?.Note)) L.Add($"  - Note: {r.Note}");
             }

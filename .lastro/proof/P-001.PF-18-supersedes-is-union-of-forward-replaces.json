@@ -62,5 +62,9 @@
   },
   "status": "passed",
   "verdict": "proved",
-  "evidence": "formal"
+  "evidence": "formal",
+  "because": [
+    "supersedes is the union of replaces over approved and amended intents",
+    "supersedes is the union of replaces over approved and amended intents"
+  ]
 }

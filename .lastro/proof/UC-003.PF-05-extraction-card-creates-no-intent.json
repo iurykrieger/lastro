@@ -88,5 +88,14 @@
   },
   "status": "passed",
   "verdict": "proved",
-  "evidence": "formal"
+  "evidence": "formal",
+  "because": [
+    "A card with origin extraction",
+    "Each becomes a decision card tied to the intents it concerns",
+    "records the chosen option when answered",
+    "records the chosen option when answered",
+    "records the chosen option when answered",
+    "records the chosen option when answered",
+    "creates no intent"
+  ]
 }

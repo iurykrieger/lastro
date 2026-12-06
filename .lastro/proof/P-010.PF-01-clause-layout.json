@@ -1,0 +1,75 @@
+{
+  "id": "P-010.PF-01",
+  "slug": "clause-layout",
+  "name": "A clause renders as blocks, one condition per line",
+  "description": "Every clause starts with its header, has a when block exactly when it has requires, then an ensures block, with one line per top-level condition.",
+  "intent": "P-010.I-01",
+  "useCase": "UC-077",
+  "model": "notation_layout",
+  "subject": "notation_layout",
+  "check": {
+    "kind": "clause",
+    "ensures": {
+      "op": "and",
+      "args": [
+        {
+          "var": "out.header"
+        },
+        {
+          "op": "iff",
+          "args": [
+            {
+              "var": "out.whenLine"
+            },
+            {
+              "var": "in.hasRequires"
+            }
+          ]
+        },
+        {
+          "var": "out.ensuresLine"
+        },
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "out.conditionLines"
+            },
+            {
+              "op": "add",
+              "args": [
+                {
+                  "op": "ite",
+                  "args": [
+                    {
+                      "var": "in.hasRequires"
+                    },
+                    {
+                      "var": "in.requiresParts"
+                    },
+                    {
+                      "const": 0
+                    }
+                  ]
+                },
+                {
+                  "var": "in.ensuresParts"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "renders a clause as `proof <id> on <model>`",
+    "a `when` block with its requires (left out when there is none)",
+    "an `ensures` block",
+    "each top-level `and` split into one condition per line"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

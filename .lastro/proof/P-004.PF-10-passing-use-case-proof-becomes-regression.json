@@ -35,5 +35,10 @@
   },
   "status": "passed",
   "verdict": "proved",
-  "evidence": "formal"
+  "evidence": "formal",
+  "because": [
+    "lastro prove --usecases runs the pending use case proofs with every passed proof",
+    "a pending proof that passes",
+    "becomes a regression test in prove and regress"
+  ]
 }

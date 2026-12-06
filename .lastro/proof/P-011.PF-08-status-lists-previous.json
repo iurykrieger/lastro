@@ -24,5 +24,8 @@
   },
   "status": "passed",
   "verdict": "proved",
-  "evidence": "formal"
+  "evidence": "formal",
+  "because": [
+    "lastro status <proposal> lists each intent that came back to review with its previous wording"
+  ]
 }

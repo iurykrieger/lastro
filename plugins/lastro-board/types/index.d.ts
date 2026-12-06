@@ -19,6 +19,8 @@ export type ProofRow = {
   /** pending: not run yet · running: in the run under way · else the proof's verdict. */
   status: 'pending' | 'running' | 'proved' | 'evidenced' | 'violated' | 'weak' | 'vacuous' | 'not-run'
   counterexample?: string
+  /** The proof in the readable notation (`lastro show`), shown when the proof is opened. */
+  notation?: string
 }
 
 export type Phase = 'none' | 'no-proposal' | 'review-pending' | 'needs-proofs' | 'implementing' | 'running' | 'failed' | 'passed'
@@ -40,6 +42,6 @@ export type Board = {
 
 declare module 'claude-code' {
   interface PluginState {
-    'lastro-board': { board: Shaped<Board | null>; isHidden: boolean }
+    'lastro-board': { board: Shaped<Board | null>; isHidden: boolean; openProof: string | null }
   }
 }

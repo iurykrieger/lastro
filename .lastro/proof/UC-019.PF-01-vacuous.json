@@ -34,5 +34,9 @@
   },
   "status": "passed",
   "verdict": "proved",
-  "evidence": "formal"
+  "evidence": "formal",
+  "because": [
+    "A clause whose if-part no run satisfies",
+    "is vacuous"
+  ]
 }

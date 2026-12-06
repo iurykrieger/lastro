@@ -21,6 +21,8 @@ import {
   isReviewCommand,
   loadWorkspace,
   nextStep,
+  notationOf,
+  readProposal,
   readState,
   renderBoard,
   renderLine,
@@ -83,7 +85,9 @@ export function saveProposal(ws, plan) {
 /** Builds and proves; records the result in the plugin state. */
 /**
  * Builds and proves; records the result in the plugin state. While it runs, `.lastro/plugin/progress.jsonl`
- * holds the live events (`build`, then the CLI's `prove --stream` lines), which the Claude Code mod draws.
+ * holds the live events (`build`, then the CLI's `prove --stream` lines), which the Claude Code mod draws, and
+ * `.lastro/plugin/notation.json` each of the proposal's proofs in the readable notation, which the mod shows when a
+ * proof is opened.
  */
 export function prove(ws, proposal = "") {
   if (!ws.config.prove) return { ok: false, error: 'No prove command: set "prove" in .lastro/plugin.json (the arguments after `lastro prove`).' };
@@ -91,6 +95,7 @@ export function prove(ws, proposal = "") {
   mkdirSync(dirname(progress), { recursive: true });
   const line = (e) => JSON.stringify({ ...e, at: new Date().toISOString() }) + "\n";
   writeFileSync(progress, line({ event: "build", command: ws.config.build ?? null }));
+  writeNotation(ws, proposal);
   if (ws.config.build) {
     const b = spawnSync(ws.config.build, { cwd: ws.root, shell: true, encoding: "utf8", timeout: 600_000 });
     if (b.status !== 0) {
@@ -117,6 +122,17 @@ export function prove(ws, proposal = "") {
   const state = readState(ws);
   writeState(ws, { ...state, dirty: false });
   return { ok: body.ok === true, body };
+}
+
+/** `.lastro/plugin/notation.json`: { proposal, proofs: { <proof id>: <notation> } }, from `lastro show`. */
+export function writeNotation(ws, proposal) {
+  const p = readProposal(ws, proposal);
+  const proofs = {};
+  for (const x of p?.proofs ?? []) {
+    const text = notationOf({ ws }, x.id);
+    if (text !== undefined) proofs[x.id] = text;
+  }
+  writeFileSync(join(ws.dir, "plugin", "notation.json"), JSON.stringify({ proposal: p?.id ?? null, proofs }, null, 2) + "\n");
 }
 
 /** What the agent of this session last got from the plugin (kept in .lastro/plugin/state.json). */

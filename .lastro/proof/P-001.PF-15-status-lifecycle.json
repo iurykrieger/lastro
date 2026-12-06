@@ -135,5 +135,8 @@
   },
   "status": "passed",
   "verdict": "proved",
-  "evidence": "formal"
+  "evidence": "formal",
+  "because": [
+    "A proposal moves through open, changes-requested, approved, proving, proved, applied and closed"
+  ]
 }

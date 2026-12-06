@@ -34,5 +34,9 @@
   },
   "status": "passed",
   "verdict": "proved",
-  "evidence": "formal"
+  "evidence": "formal",
+  "because": [
+    "looks for inputs where no output satisfies all applicable clauses",
+    "Each distinct set of conflicting clauses becomes a decision card"
+  ]
 }

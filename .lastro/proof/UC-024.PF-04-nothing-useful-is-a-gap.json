@@ -66,5 +66,12 @@
   },
   "status": "passed",
   "verdict": "proved",
-  "evidence": "formal"
+  "evidence": "formal",
+  "because": [
+    "gap if nothing useful remains",
+    "gap if nothing useful remains",
+    "gap if nothing useful remains",
+    "gap if nothing useful remains",
+    "gap if nothing useful remains"
+  ]
 }

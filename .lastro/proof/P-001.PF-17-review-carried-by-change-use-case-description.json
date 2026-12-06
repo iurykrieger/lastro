@@ -46,5 +46,8 @@
   },
   "status": "passed",
   "verdict": "proved",
-  "evidence": "formal"
+  "evidence": "formal",
+  "because": [
+    "Re-extraction carries a review by change, use case and description, ignoring case and spacing"
+  ]
 }

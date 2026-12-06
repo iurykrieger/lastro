@@ -163,5 +163,12 @@
   },
   "status": "passed",
   "verdict": "proved",
-  "evidence": "formal"
+  "evidence": "formal",
+  "because": [
+    "✓ proved",
+    "≈ evidenced",
+    "✗ violated with its counterexample",
+    "! weak or vacuous",
+    "○ pending"
+  ]
 }

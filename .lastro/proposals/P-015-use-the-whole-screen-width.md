@@ -1,0 +1,34 @@
+# Use the whole width of the screen in the review app, with clearer typography
+
+The review app keeps every page inside a column at most 80 rem wide, so on a wide monitor most of the screen is empty
+while the intent list, the intent and its Behavior picture compete for the same narrow column and the reviewer
+scrolls up and down between them. The type is the browser's default stack with headings, labels and ids that differ
+little from each other. This change lays the app out across the screen's width and gives it one clear type scale.
+
+## Layout across the width
+
+The pages fill the window's width with a fixed side margin instead of a centered column. The sidebar stays on the
+left. On the proposal page the content splits into columns as the window grows:
+
+- narrower than 1024 px: one column, as today on small screens, with the intent opening on top of the list;
+- from 1024 px: the intent list and the selected intent side by side;
+- from 1536 px: a third column with the selected intent's Behavior panel and proofs next to its text.
+
+The list pages (proposals and features) use the width for more columns of information per row (status, stage,
+counts and dates) instead of wrapping them under the name. Long prose (descriptions, quotes, the proposal's text)
+keeps a readable line length of about 75 characters inside its column, so wide screens never make paragraphs hard to
+read. The reviewer can drag the border between columns, and the app remembers the widths on that machine.
+
+## Typography
+
+The app uses one type scale shared through the `@lastro/ui` kit, so the review app, the sandbox and the docs look the
+same: Inter for text and JetBrains Mono for ids, code, rules and hashes, both bundled with the kit so the app works
+offline. Page titles, section headings, intent names, body text and secondary text each have one size and weight,
+numbers in tables and counts use tabular figures, and ids are set in the mono font everywhere. The colors keep their
+contrast in the light and dark themes.
+
+## Tests
+
+The review app's Playwright tests open the proposal page at 390, 1280 and 1920 px wide and check the number of columns,
+that nothing scrolls sideways, that prose keeps its line length, and that column widths survive a reload. No test
+writes a screenshot to the repository.

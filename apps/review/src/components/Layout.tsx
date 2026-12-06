@@ -41,7 +41,7 @@ function ReviewerPicker() {
         onChange={(e) => setName(e.target.value)}
         placeholder="Your name"
         autoFocus={editing}
-        className="h-8 w-32 rounded-md border border-input bg-card px-2 text-sm focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring sm:w-40"
+        className="h-8 w-20 rounded-md border border-input bg-card px-2 text-sm focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring sm:w-40"
       />
       <datalist id="lastro-people">
         {people.map((p) => (
@@ -85,27 +85,30 @@ export function Layout({ section, children }: { section: "proposals" | "usecases
     { key: "proposals", label: "Proposals" },
     { key: "usecases", label: "Use cases" },
   ] as const;
+  const link = (n: (typeof nav)[number], extra?: string) => (
+    <a
+      key={n.key}
+      href={href(n.key)}
+      aria-current={section === n.key ? "page" : undefined}
+      className={cn("rounded-md px-2.5 py-1.5 text-sm text-muted-foreground hover:bg-accent hover:text-foreground", section === n.key && "bg-accent font-medium text-foreground", extra)}
+    >
+      {n.label}
+    </a>
+  );
+  // The whole window's width with a fixed side margin (P-015): the sidebar on the left from 1024 px, the main
+  // navigation in the header below that.
   return (
     <div className="min-h-screen">
       <header className="sticky top-0 z-40 border-b bg-background/90 backdrop-blur">
-        <div className="mx-auto flex h-14 max-w-7xl items-center gap-3 px-4">
+        <div className="flex h-14 items-center gap-2 px-4 sm:gap-3 lg:px-6">
           <a href={href("proposals")} className="flex items-center gap-2 font-semibold">
             <span className="flex size-6 items-center justify-center rounded bg-brass text-[11px] font-bold text-white" aria-hidden>
               L
             </span>
             <span className="hidden sm:inline">Lastro Review</span>
           </a>
-          <nav aria-label="Main" className="flex gap-1">
-            {nav.map((n) => (
-              <a
-                key={n.key}
-                href={href(n.key)}
-                aria-current={section === n.key ? "page" : undefined}
-                className={cn("rounded-md px-2.5 py-1.5 text-sm text-muted-foreground hover:bg-accent hover:text-foreground", section === n.key && "bg-accent font-medium text-foreground")}
-              >
-                {n.label}
-              </a>
-            ))}
+          <nav aria-label="Main" className="flex gap-1 lg:hidden">
+            {nav.map((n) => link(n))}
           </nav>
           <div className="ml-auto flex items-center gap-2">
             <CommandPalette />
@@ -113,7 +116,16 @@ export function Layout({ section, children }: { section: "proposals" | "usecases
           </div>
         </div>
       </header>
-      <main className="mx-auto max-w-7xl px-4 py-6">{children}</main>
+      <div className="flex">
+        <aside className="hidden w-48 shrink-0 border-r lg:block" data-testid="sidebar" aria-label="Sidebar">
+          <nav aria-label="Sections" className="sticky top-14 grid gap-0.5 p-3">
+            {nav.map((n) => link(n, "block"))}
+          </nav>
+        </aside>
+        <main className="min-w-0 flex-1 px-4 py-6 lg:px-6" data-testid="main">
+          {children}
+        </main>
+      </div>
       <FlashBar />
     </div>
   );

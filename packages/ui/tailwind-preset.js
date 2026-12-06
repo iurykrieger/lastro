@@ -6,8 +6,8 @@ export default {
     theme: {
     extend: {
       fontFamily: {
-        sans: ["Inter", "ui-sans-serif", "system-ui", "-apple-system", "Segoe UI", "sans-serif"],
-        mono: ["JetBrains Mono", "ui-monospace", "SFMono-Regular", "Menlo", "Consolas", "monospace"],
+        sans: ["Inter Variable", "Inter", "ui-sans-serif", "system-ui", "-apple-system", "Segoe UI", "sans-serif"],
+        mono: ["JetBrains Mono Variable", "JetBrains Mono", "ui-monospace", "SFMono-Regular", "Menlo", "Consolas", "monospace"],
       },
       colors: {
         border: "hsl(var(--border))",
@@ -39,6 +39,25 @@ export default {
   },
   plugins: [
     animate,
+    // One type scale for the review app, the sandbox and the docs (P-015): one size and weight per role.
+    ({ addComponents }) =>
+      addComponents({
+        ".type-title": { "font-size": "1.625rem", "line-height": "2rem", "font-weight": "650", "letter-spacing": "-0.015em" },
+        ".type-heading": { "font-size": "1.125rem", "line-height": "1.625rem", "font-weight": "600", "letter-spacing": "-0.01em" },
+        ".type-name": { "font-size": "0.9375rem", "line-height": "1.375rem", "font-weight": "600" },
+        ".type-body": { "font-size": "0.875rem", "line-height": "1.375rem", "font-weight": "400" },
+        ".type-label": { "font-size": "0.75rem", "line-height": "1.125rem", "font-weight": "500", color: "hsl(var(--muted-foreground))" },
+        ".type-meta": { "font-size": "0.75rem", "line-height": "1.125rem", "font-weight": "400", color: "hsl(var(--muted-foreground))" },
+        ".type-id": {
+          "font-family": '"JetBrains Mono Variable", "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace',
+          "font-size": "0.75rem",
+          "line-height": "1.125rem",
+          "font-weight": "500",
+          "font-variant-numeric": "tabular-nums",
+        },
+        // A readable measure for prose: about 75 characters per line, whatever the column's width.
+        ".measure": { "max-width": "75ch" },
+      }),
     // Tailwind v4 names used by the copied shadcn/ui (new-york-v4) sources.
     ({ addUtilities }) =>
       addUtilities({

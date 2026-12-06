@@ -18,10 +18,10 @@ type View = "diff" | "before" | "after";
 /** A use case's before and after, word by word: what a changed file is in a pull request. */
 export function DescriptionDiff({ before, after, view = "diff" }: { before?: string; after?: string; view?: View }) {
   const parts = useMemo(() => wordDiff(before ?? "", after ?? ""), [before, after]);
-  if (view === "before") return <p className="text-sm leading-relaxed">{before ?? <em className="text-muted-foreground">New use case: no description before.</em>}</p>;
-  if (view === "after") return <p className="text-sm leading-relaxed">{after ?? <em className="text-muted-foreground">Removed: no description after.</em>}</p>;
+  if (view === "before") return <p className="measure type-body">{before ?? <em className="text-muted-foreground">New use case: no description before.</em>}</p>;
+  if (view === "after") return <p className="measure type-body">{after ?? <em className="text-muted-foreground">Removed: no description after.</em>}</p>;
   return (
-    <p className="text-sm leading-relaxed" data-testid="diff">
+    <p className="measure type-body" data-testid="diff">
       {parts.map((d, k) =>
         d.kind === "same" ? (
           <span key={k}>{d.text}</span>
@@ -39,7 +39,25 @@ export function DescriptionDiff({ before, after, view = "diff" }: { before?: str
   );
 }
 
-export function UseCaseChangeView({ p, c, proofs, exists, filter }: { p: Proposal; c: UseCaseChange; proofs: Map<string, ProofEntry>; exists: boolean; filter?: (id: string) => boolean }) {
+export function UseCaseChangeView({
+  p,
+  c,
+  proofs,
+  exists,
+  filter,
+  selected,
+  inline = true,
+}: {
+  p: Proposal;
+  c: UseCaseChange;
+  proofs: Map<string, ProofEntry>;
+  exists: boolean;
+  filter?: (id: string) => boolean;
+  /** The intent open in the column beside the list. */
+  selected?: string;
+  /** Draws each intent's pictures in its card (no Behavior column beside the list). */
+  inline?: boolean;
+}) {
   const { act, busy, reviewer, data } = useWorkspace();
   const [view, setView] = useState<View>("diff");
   const [editing, setEditing] = useState(false);
@@ -55,18 +73,18 @@ export function UseCaseChangeView({ p, c, proofs, exists, filter }: { p: Proposa
     <section id={c.useCase} className="scroll-mt-24 rounded-xl border bg-background" data-testid="usecase-change" data-usecase={c.useCase} aria-labelledby={`${c.useCase}-title`}>
       <header className="sticky top-14 z-10 flex flex-wrap items-center gap-2 rounded-t-xl border-b bg-card/95 px-4 py-2.5 backdrop-blur">
         <ChangeBadge change={c.change} />
-        <h3 id={`${c.useCase}-title`} className="flex flex-wrap items-baseline gap-x-2 font-semibold">
+        <h3 id={`${c.useCase}-title`} className="type-name flex flex-wrap items-baseline gap-x-2">
           {exists ? (
-            <a className="font-mono text-sm text-muted-foreground hover:underline" href={href(`usecases/${c.useCase}`)}>
+            <a className="type-id text-muted-foreground hover:underline" href={href(`usecases/${c.useCase}`)}>
               {c.useCase}
             </a>
           ) : (
-            <span className="font-mono text-sm text-muted-foreground">{c.useCase}</span>
+            <span className="type-id text-muted-foreground">{c.useCase}</span>
           )}
           <span>{c.name}</span>
         </h3>
         <span className="font-mono text-xs text-muted-foreground">{c.slug}</span>
-        <span className="ml-auto text-xs text-muted-foreground">
+        <span className="ml-auto text-xs tabular-nums text-muted-foreground" data-count>
           {intents.length} intent{intents.length === 1 ? "" : "s"}
         </span>
       </header>
@@ -161,7 +179,7 @@ export function UseCaseChangeView({ p, c, proofs, exists, filter }: { p: Proposa
 
         <div className="grid gap-3">
           {shown.map((it) => (
-            <IntentCard key={it.id} p={p} it={it} proofs={proofs} />
+            <IntentCard key={it.id} p={p} it={it} proofs={proofs} inline={inline} selected={selected === it.id} />
           ))}
         </div>
       </div>

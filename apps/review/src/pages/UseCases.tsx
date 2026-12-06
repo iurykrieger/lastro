@@ -7,6 +7,10 @@ import { DescriptionDiff } from "@/components/UseCaseChange";
 import { href, type Route } from "@/lib/router";
 import { reviewOpen } from "@/lib/review";
 import { useWorkspace } from "@/lib/workspace";
+import { cn } from "@/lib/utils";
+
+/** One row of the list: stacked below 768 px, the use case's facts as columns from there (P-015). */
+const ROW = "px-4 md:grid-cols-[4.5rem_minmax(0,1fr)_6.5rem_minmax(8rem,12rem)_7rem] md:items-center md:gap-x-4";
 
 /** Proposals that are not applied or closed and touch this use case. */
 function pendingFor(id: string, proposals: Proposal[]) {
@@ -31,8 +35,8 @@ export function UseCasesPage() {
   return (
     <div className="grid gap-4">
       <div>
-        <h1 className="text-2xl font-semibold">Use cases</h1>
-        <p className="text-sm text-muted-foreground">
+        <h1 className="type-title">Use cases</h1>
+        <p className="measure type-body text-muted-foreground">
           The application as it is today: {all.length} use cases, {proofs} regression proof{proofs === 1 ? "" : "s"}, {unproved} without proofs yet.
         </p>
       </div>
@@ -48,28 +52,56 @@ export function UseCasesPage() {
         />
       </label>
       {!shown.length && <Empty>No use case matches “{q}”.</Empty>}
-      <ul className="grid divide-y rounded-xl border bg-card">
-        {shown.map((u) => {
-          const pending = pendingFor(u.id, proposals);
-          return (
-            <li key={u.id} data-testid="usecase-row">
-              <a href={href(`usecases/${u.id}`)} className="grid gap-1 px-4 py-3 hover:bg-accent/50">
-                <span className="flex flex-wrap items-center gap-2">
-                  <span className="font-mono text-xs text-muted-foreground">{u.id}</span>
-                  <span className="font-semibold">{u.name}</span>
-                  <Badge variant={u.proofs.length ? "proved" : "outline"}>{u.proofs.length ? `${u.proofs.length} proof${u.proofs.length > 1 ? "s" : ""}` : "unproved"}</Badge>
-                  {pending.map(({ p, c }) => (
-                    <span key={p.id} className="inline-flex items-center gap-1 text-xs text-muted-foreground">
-                      <ChangeBadge change={c.change} /> in {p.id}
+      {shown.length > 0 && (
+        <div className="rounded-xl border bg-card" role="table" aria-label="Use cases" data-testid="usecases-table">
+          <div role="row" className={cn(ROW, "hidden border-b py-2 type-label md:grid")}>
+            <span role="columnheader">Id</span>
+            <span role="columnheader">Use case</span>
+            <span role="columnheader" className="text-right">Proofs</span>
+            <span role="columnheader">Changes in review</span>
+            <span role="columnheader">Last changed by</span>
+          </div>
+          <ul className="grid divide-y" role="rowgroup">
+            {shown.map((u) => {
+              const pending = pendingFor(u.id, proposals);
+              const last = u.history[u.history.length - 1];
+              return (
+                <li key={u.id} data-testid="usecase-row" role="row">
+                  <a href={href(`usecases/${u.id}`)} className={cn(ROW, "grid gap-1 py-3 hover:bg-accent/50 md:gap-y-0")}>
+                    <span role="cell" className="type-id text-muted-foreground">
+                      {u.id}
                     </span>
-                  ))}
-                </span>
-                <span className="line-clamp-2 text-sm text-muted-foreground">{u.description}</span>
-              </a>
-            </li>
-          );
-        })}
-      </ul>
+                    <span role="cell" className="grid min-w-0 gap-0.5">
+                      <span className="type-name">{u.name}</span>
+                      <span className="line-clamp-2 type-meta md:line-clamp-1">{u.description}</span>
+                    </span>
+                    <span role="cell" className="md:text-right" data-count>
+                      <Badge variant={u.proofs.length ? "proved" : "outline"} className="tabular-nums">
+                        {u.proofs.length ? `${u.proofs.length} proof${u.proofs.length > 1 ? "s" : ""}` : "unproved"}
+                      </Badge>
+                    </span>
+                    <span role="cell" className="flex flex-wrap gap-1">
+                      {pending.map(({ p, c }) => (
+                        <span key={p.id} className="inline-flex items-center gap-1 text-xs text-muted-foreground">
+                          <ChangeBadge change={c.change} /> in <span className="type-id">{p.id}</span>
+                        </span>
+                      ))}
+                    </span>
+                    <span role="cell" className="type-meta">
+                      {last ? (
+                        <>
+                          <span className="md:hidden">last changed by </span>
+                          <span className="type-id">{last}</span>
+                        </>
+                      ) : null}
+                    </span>
+                  </a>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      )}
     </div>
   );
 }
@@ -107,7 +139,7 @@ export function UseCasePage({ route }: { route: Route }) {
     );
   const pending = pendingFor(u.id, data?.proposals ?? []);
   return (
-    <div className="grid max-w-4xl gap-6">
+    <div className="grid gap-6">
       <header className="grid gap-2">
         <div className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
           <a href={href("usecases")} className="hover:underline">
@@ -116,18 +148,20 @@ export function UseCasePage({ route }: { route: Route }) {
           <span aria-hidden>/</span>
           <span className="font-mono">{u.id}</span>
         </div>
-        <h1 className="text-2xl font-semibold">{u.name}</h1>
+        <h1 className="type-title">{u.name}</h1>
         <p className="font-mono text-xs text-muted-foreground">{u.slug}</p>
       </header>
       <section className="grid gap-2" aria-labelledby="behavior">
-        <h2 id="behavior" className="text-lg font-semibold">
+        <h2 id="behavior" className="type-heading">
           Behavior
         </h2>
-        <p className="rounded-xl border bg-card p-4 text-sm leading-relaxed">{u.description}</p>
+        <div className="rounded-xl border bg-card p-4">
+          <p className="measure type-body">{u.description}</p>
+        </div>
       </section>
       {pending.length > 0 && (
         <section className="grid gap-3" aria-labelledby="pending">
-          <h2 id="pending" className="text-lg font-semibold">
+          <h2 id="pending" className="type-heading">
             Proposed changes
           </h2>
           {pending.map(({ p, c }) => (
@@ -146,7 +180,7 @@ export function UseCasePage({ route }: { route: Route }) {
         </section>
       )}
       <section className="grid gap-3" aria-labelledby="proofs">
-        <h2 id="proofs" className="text-lg font-semibold">
+        <h2 id="proofs" className="type-heading">
           Regression proofs
         </h2>
         {u.proofs.length ? (
@@ -160,7 +194,7 @@ export function UseCasePage({ route }: { route: Route }) {
         )}
       </section>
       <section className="grid gap-2" aria-labelledby="history">
-        <h2 id="history" className="text-lg font-semibold">
+        <h2 id="history" className="type-heading">
           History
         </h2>
         {u.history.length ? (

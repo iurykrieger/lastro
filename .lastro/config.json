@@ -3399,6 +3399,102 @@
           "type": "bool"
         }
       }
+    },
+    "proposal_columns": {
+      "name": "proposal_columns",
+      "inputs": {
+        "width": {
+          "type": "int",
+          "min": 0,
+          "max": 3999
+        }
+      },
+      "outputs": {
+        "columns": {
+          "type": "int",
+          "min": 1,
+          "max": 3
+        }
+      }
+    },
+    "column_resize": {
+      "name": "column_resize",
+      "inputs": {
+        "left": {
+          "type": "int",
+          "min": 15,
+          "max": 50
+        },
+        "right": {
+          "type": "int",
+          "min": 15,
+          "max": 50
+        },
+        "delta": {
+          "type": "int",
+          "min": -35,
+          "max": 35
+        }
+      },
+      "outputs": {
+        "left": {
+          "type": "int",
+          "min": 0,
+          "max": 100
+        },
+        "right": {
+          "type": "int",
+          "min": 0,
+          "max": 100
+        }
+      }
+    },
+    "layout_tests": {
+      "name": "layout_tests",
+      "inputs": {
+        "test": {
+          "type": "enum",
+          "values": [
+            "columns-by-width",
+            "full-width",
+            "intent-beside-list",
+            "list-columns",
+            "prose-measure",
+            "resize-every-border",
+            "bundled-fonts",
+            "type-scale",
+            "contrast",
+            "no-screenshots"
+          ]
+        }
+      },
+      "outputs": {
+        "present": {
+          "type": "bool"
+        }
+      }
+    },
+    "kit_typography": {
+      "name": "kit_typography",
+      "inputs": {
+        "fact": {
+          "type": "enum",
+          "values": [
+            "inter-bundled",
+            "mono-bundled",
+            "text-in-inter",
+            "ids-in-mono",
+            "one-type-scale",
+            "tabular-counts",
+            "apps-share-the-kit"
+          ]
+        }
+      },
+      "outputs": {
+        "holds": {
+          "type": "bool"
+        }
+      }
     }
   },
   "subjects": {
@@ -3797,6 +3893,22 @@
     "docs_notation": {
       "module": "./sdks/typescript/subjects/notation.mjs",
       "export": "docsNotation"
+    },
+    "proposal_columns": {
+      "module": "./apps/review/subjects/layout.mjs",
+      "export": "proposalColumns"
+    },
+    "column_resize": {
+      "module": "./apps/review/subjects/layout.mjs",
+      "export": "columnResize"
+    },
+    "layout_tests": {
+      "module": "./apps/review/subjects/layout.mjs",
+      "export": "layoutTests"
+    },
+    "kit_typography": {
+      "module": "./apps/review/subjects/layout.mjs",
+      "export": "kitTypography"
     }
   },
   "review": {

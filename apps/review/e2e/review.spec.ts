@@ -23,6 +23,13 @@ async function reviewAs(page: Page, name: string) {
 }
 
 const intent = (page: Page, id: string) => page.locator(`[data-intent="P-002.${id}"]`);
+
+/** The selected intent: in a panel over the list below 1024 px, in the column beside the list from there (P-015). */
+async function expectOpenIntent(page: Page, id: string) {
+  const wide = (page.viewportSize()?.width ?? 0) >= 1024;
+  if (wide) await expect(page.locator(`[data-intent-detail="${id}"]`)).toBeVisible();
+  else await expect(page.getByTestId("intent-sheet")).toBeVisible();
+}
 const proposalOnDisk = () => JSON.parse(readFileSync(join(WORK_DIR, "proposals", "P-002-raise-free-shipping-threshold.json"), "utf8"));
 
 async function openChanges(page: Page, name: string) {
@@ -70,7 +77,7 @@ test("the proposals list shows status and progress, and opens a proposal", async
   await expect(rows.filter({ hasText: "P-003" })).toContainText("Proving");
   const p2 = rows.filter({ hasText: "P-002" });
   await expect(p2).toContainText("In review");
-  await expect(p2).toContainText("0/3 intents settled");
+  await expect(p2.getByTestId("cell-intents")).toContainText("0/3");
   await expect(rows.filter({ hasText: "P-001" })).toContainText("Applied");
   await p2.getByRole("link").click();
   await expect(page).toHaveURL(/#\/proposals\/P-002$/);
@@ -496,7 +503,7 @@ test.describe("navigation", () => {
     await expect(page.getByTestId("palette-item").first()).toContainText("P-002.I-02");
     await page.keyboard.press("Enter");
     await expect(page).toHaveURL(/#\/proposals\/P-002\/changes\?intent=P-002\.I-02$/);
-    await expect(page.getByTestId("intent-sheet")).toBeVisible();
+    await expectOpenIntent(page, "P-002.I-02");
     await page.keyboard.press("Escape");
     await expect(page.getByTestId("intent-sheet")).toHaveCount(0);
     await page.keyboard.press("Control+k");
@@ -507,7 +514,8 @@ test.describe("navigation", () => {
     expect(errors).toEqual([]);
   });
 
-  test("selecting an intent opens it beside the list, with its use case before and after, and review works from there", async ({ page }) => {
+  test("below 1024 px, selecting an intent opens it over the list, with its use case before and after, and review works from there", async ({ page }) => {
+    await page.setViewportSize({ width: Math.min(page.viewportSize()!.width, 900), height: 900 });
     await openChanges(page, "carol");
     await intent(page, "I-01").getByRole("link", { name: "Threshold at 150" }).click();
     await expect(page).toHaveURL(/#\/proposals\/P-002\/changes\?intent=P-002\.I-01$/);
@@ -550,7 +558,7 @@ test.describe("AI transcript", () => {
     await expect(transcript.getByTestId("transcript-intent")).toHaveCount(3);
     await transcript.getByTestId("transcript-quote").filter({ hasText: "Express shipping is never free, whatever the total." }).click();
     await expect(page).toHaveURL(/#\/proposals\/P-002\/changes\?intent=P-002\.I-02$/);
-    await expect(page.getByTestId("intent-sheet")).toBeVisible();
+    await expectOpenIntent(page, "P-002.I-02");
     expect(errors).toEqual([]);
   });
 

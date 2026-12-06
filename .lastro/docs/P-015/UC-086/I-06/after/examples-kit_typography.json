@@ -1,0 +1,63 @@
+{
+  "model": "kit_typography",
+  "subject": "kit_typography",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "fact": "inter-bundled"
+      },
+      "after": {
+        "holds": true
+      }
+    },
+    {
+      "input": {
+        "fact": "mono-bundled"
+      },
+      "after": {
+        "holds": true
+      }
+    },
+    {
+      "input": {
+        "fact": "text-in-inter"
+      },
+      "after": {
+        "holds": true
+      }
+    },
+    {
+      "input": {
+        "fact": "ids-in-mono"
+      },
+      "after": {
+        "holds": true
+      }
+    },
+    {
+      "input": {
+        "fact": "one-type-scale"
+      },
+      "after": {
+        "holds": true
+      }
+    },
+    {
+      "input": {
+        "fact": "tabular-counts"
+      },
+      "after": {
+        "holds": true
+      }
+    },
+    {
+      "input": {
+        "fact": "apps-share-the-kit"
+      },
+      "after": {
+        "holds": true
+      }
+    }
+  ]
+}

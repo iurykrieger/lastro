@@ -21,7 +21,23 @@ type Mode = "idle" | "amend" | "reject";
  * One intent, reviewed like a comment on a pull request: approve it, amend its wording, or reject it.
  * Approving accepts the replacement of the proofs it lists.
  */
-export function IntentCard({ p, it, proofs, pictures = true }: { p: Proposal; it: ProposalIntent; proofs: Map<string, ProofEntry>; pictures?: boolean }) {
+export function IntentCard({
+  p,
+  it,
+  proofs,
+  pictures = true,
+  inline = true,
+  selected = false,
+}: {
+  p: Proposal;
+  it: ProposalIntent;
+  proofs: Map<string, ProofEntry>;
+  /** The card in the list (true) or in the selected intent's panel (false). */
+  pictures?: boolean;
+  /** Draws the Behavior pictures inside the card; off when a column beside the list shows them. */
+  inline?: boolean;
+  selected?: boolean;
+}) {
   const { act, busy, reviewer, data } = useWorkspace();
   const [quote, setQuote] = useState<string>();
   const checks = p.proofs.filter((x) => x.intent === it.id);
@@ -34,7 +50,7 @@ export function IntentCard({ p, it, proofs, pictures = true }: { p: Proposal; it
   const approvable = open && it.status !== "rejected" && mayApprove(p, reviewer) && !mine;
   const done = settled(p, it);
   const behavior = useBehavior(p, it);
-  const pictured = pictures && behavior.figures.length > 0;
+  const pictured = pictures && inline && behavior.figures.length > 0;
 
   const close = () => {
     setMode("idle");
@@ -44,15 +60,16 @@ export function IntentCard({ p, it, proofs, pictures = true }: { p: Proposal; it
   return (
     <article
       id={pictures ? it.id : undefined}
-      className={cn("scroll-mt-24 rounded-lg border bg-card p-4", it.status === "rejected" && "opacity-75", !done && "border-l-4 border-l-evidence")}
+      className={cn("scroll-mt-24 rounded-lg border bg-card p-4", it.status === "rejected" && "opacity-75", !done && "border-l-4 border-l-evidence", selected && "ring-2 ring-ring/60")}
+      aria-current={selected ? "true" : undefined}
       data-testid="intent"
       data-intent={pictures ? it.id : undefined}
       data-sheet-intent={pictures ? undefined : it.id}
       aria-labelledby={`${it.id}-name${pictures ? "" : "-sheet"}`}
     >
       <header className="flex flex-wrap items-center gap-2">
-        <span className="font-mono text-xs text-muted-foreground">{shortId(it.id)}</span>
-        <h4 id={`${it.id}-name${pictures ? "" : "-sheet"}`} className="font-semibold">
+        <span className="type-id text-muted-foreground">{shortId(it.id)}</span>
+        <h4 id={`${it.id}-name${pictures ? "" : "-sheet"}`} className="type-name">
           {pictures ? (
             <a className="hover:underline" href={href(`proposals/${p.id}/changes?intent=${it.id}`)} title="Open beside the list">
               {it.name}
@@ -72,7 +89,7 @@ export function IntentCard({ p, it, proofs, pictures = true }: { p: Proposal; it
 
       <div className={cn(pictured && "grid gap-4 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]")}>
         <div className="min-w-0">
-          <p className={cn("mt-2 text-sm leading-relaxed", it.status === "rejected" && "line-through decoration-muted-foreground/60")} data-testid="intent-text">
+          <p className={cn("measure mt-2 type-body", it.status === "rejected" && "line-through decoration-muted-foreground/60")} data-testid="intent-text">
             <Highlighted text={it.description} quote={quote} />
           </p>
           {it.originalDescription && it.originalDescription !== it.description && (
@@ -84,7 +101,7 @@ export function IntentCard({ p, it, proofs, pictures = true }: { p: Proposal; it
           {it.previous && <CameBack p={p} it={it} />}
 
           {it.source.quote && (
-            <blockquote className="mt-3 flex gap-2 border-l-2 border-brass/60 pl-3 text-xs text-muted-foreground">
+            <blockquote className="measure mt-3 flex gap-2 border-l-2 border-brass/60 pl-3 text-xs text-muted-foreground">
               <Quote className="mt-0.5 size-3 shrink-0" aria-hidden />
               <span className="whitespace-pre-wrap">{it.source.quote}</span>
             </blockquote>

@@ -215,7 +215,10 @@ $ LASTRO_DIR=../shop/.lastro npm run review   # any other workspace`} />
       <DataTable
         head={["Page", "What it shows"]}
         rows={[
-          ["Proposals", "Every proposal with its status, how many intents are settled, what blocks it, and how many intents wait for you."],
+          [
+            "Proposals",
+            "Every proposal with its status, how many intents are settled, what blocks it, and how many intents wait for you. Search its text and intents, and filter by stage, waiting for me, submitter and use case; each choice shows its count, and the filters stay in the address, so a link shares the same list. Press / to search.",
+          ],
           ["Conversation", "The prose, the decisions to answer, the threads, and what the proposal does not promise."],
           [
             "Use cases changed",
@@ -226,7 +229,10 @@ $ LASTRO_DIR=../shop/.lastro npm run review   # any other workspace`} />
             "Time-lapse",
             "Every lastro prove run of the proposal while the code is written, as a Gantt: one bar per intent (failing, then passing since run n) and one row per proof, plus the use cases' regression proofs. Play it, scrub it, or click a run or a cell to see what the proof checks, its verdict, the counterexample, and what changed since the run before.",
           ],
-          ["Use cases", "The application today: every use case, its regression proofs, its history, and the changes open proposals make to it."],
+          [
+            "Use cases",
+            "The application today: every use case, its regression proofs, its history, and the changes open proposals make to it. Search ids, names, behavior and proof names, and filter by proofs (proved, without proofs, failing), changing and proposal.",
+          ],
         ]}
       />
 

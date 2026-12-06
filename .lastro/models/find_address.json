@@ -1,0 +1,1 @@
+{"name":"find_address","inputs":{"q":{"type":"enum","values":["none","word","symbols"]},"stages":{"type":"enum","values":["none","one","two"]},"mine":{"type":"bool"},"feature":{"type":"bool"}},"outputs":{"roundTrips":{"type":"bool"}}}

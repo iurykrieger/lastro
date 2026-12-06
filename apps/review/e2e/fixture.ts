@@ -9,6 +9,8 @@ import { fileURLToPath } from "node:url";
 import { L, approveProposal, baselineOf, withStatus, type Expr, type Model, type ProofEntry, type ProofOutcome, type Proposal, type UseCase } from "../../../sdks/typescript/src/index.ts";
 import type { ProofRunRecord } from "../src/lib/api-types.ts";
 import { writeJson } from "../../../sdks/typescript/src/workspace.ts";
+import { sha256Hex } from "../../../sdks/typescript/src/sha256.ts";
+import { DERIVE_PROOFS_SCHEMA, DERIVE_PROOFS_SYSTEM, PROPOSE_SCHEMA, PROPOSE_SYSTEM, deriveProofsUserPrompt, proposeUserPrompt } from "../../../sdks/typescript/src/llm/proposal.ts";
 
 export const WORK_DIR = join(dirname(fileURLToPath(import.meta.url)), ".work", ".lastro");
 
@@ -351,5 +353,35 @@ export function resetWorkspace() {
   writeJson(join(WORK_DIR, "config.json"), { models: { shipping: SHIPPING_MODEL }, subjects: {}, review: { approvals: 1, submitterCanApprove: true } });
   for (const u of useCases()) writeJson(join(WORK_DIR, "usecases", `${u.id}-${u.slug}.json`), u);
   for (const p of proposals()) writeJson(join(WORK_DIR, "proposals", `${p.id}-${p.slug}.json`), p);
+  for (const t of handoffs()) {
+    writeJson(join(WORK_DIR, "llm", `${t.id}.request.json`), t.request);
+    if (t.answer) writeJson(join(WORK_DIR, "llm", `${t.id}.answer.json`), t.answer);
+  }
   writeFileSync(join(WORK_DIR, "proposals", "P-003-discount-codes.runs.jsonl"), provingRuns().map((r) => JSON.stringify(r)).join("\n") + "\n");
+}
+
+/**
+ * The LLM handoff files a machine that ran P-002 and P-004 keeps in `.lastro/llm/` (never committed): P-002's
+ * extraction, answered, and P-004's derivation, answered. P-003 has none (it ran on another machine).
+ */
+export function handoffs(): { id: string; request: Record<string, unknown>; answer?: unknown }[] {
+  const p2 = proposals()[1]!;
+  const extract = { step: "extract", system: PROPOSE_SYSTEM, user: proposeUserPrompt(p2.prose, useCases()), schema: PROPOSE_SCHEMA };
+  const p4 = expressFee();
+  const derive = { step: "derive", system: DERIVE_PROOFS_SYSTEM, user: deriveProofsUserPrompt(p4, useCases(), { shipping: SHIPPING_MODEL }, ["shipping"]), schema: DERIVE_PROOFS_SCHEMA };
+  const id = (req: object) => `${(req as { step: string }).step}-${sha256Hex(JSON.stringify(req)).slice(0, 12)}`;
+  const answer = {
+    name: p2.name,
+    slug: p2.slug,
+    description: p2.description,
+    intents: p2.intents.map((i) => ({ slug: i.slug, name: i.name, description: i.description, change: i.change, useCase: p2.useCases.find((c) => c.useCase === i.useCase)!.slug, provability: i.provability, beyondProofReason: "none", quote: i.source.quote, replaces: i.replaces, views: [] })),
+    useCases: p2.useCases.map((c) => ({ slug: c.slug, change: c.change, name: c.name, after: c.after ?? "" })),
+    decisions: [],
+    notPromised: p2.notPromised,
+  };
+  const proofs = { proofs: p4.proofs.map((x) => ({ intent: x.intent, slug: x.slug, name: x.name, description: x.description, model: x.model, subject: x.subject, kind: x.check.kind })), decisions: [] };
+  return [
+    { id: id(extract), request: { instructions: "Act as the system described in \"system\".", ...extract }, answer },
+    { id: id(derive), request: { instructions: "Act as the system described in \"system\".", ...derive }, answer: proofs },
+  ];
 }

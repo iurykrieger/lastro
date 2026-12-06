@@ -1,7 +1,8 @@
 import { appendFileSync, existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect, test, type Browser, type Page } from "@playwright/test";
-import { WORK_DIR, resetWorkspace } from "./fixture";
+import { createChat } from "@shadcn/helpers/ai-sdk";
+import { WORK_DIR, handoffs, resetWorkspace } from "./fixture";
 
 /** Fails the test on any uncaught error, and on console errors other than the API's expected 4xx answers. */
 function watchErrors(page: Page) {
@@ -232,7 +233,8 @@ test("recombining without an API key writes a handoff request for an agent to an
   await uc1.getByLabel("Instructions for the LLM (optional)").fill("Keep it to one sentence.");
   await uc1.getByRole("button", { name: "Recombine", exact: true }).click();
   await expect(page.getByTestId("flash")).toContainText("The LLM has not answered yet");
-  const requests = readdirSync(join(WORK_DIR, "llm")).filter((f) => f.endsWith(".request.json"));
+  const known = new Set(handoffs().map((t) => `${t.id}.request.json`));
+  const requests = readdirSync(join(WORK_DIR, "llm")).filter((f) => f.endsWith(".request.json") && !known.has(f));
   expect(requests).toHaveLength(1);
   const req = JSON.parse(readFileSync(join(WORK_DIR, "llm", requests[0]!), "utf8"));
   expect(req.user).toContain("Keep it to one sentence.");
@@ -441,5 +443,46 @@ test.describe("navigation", () => {
     await expect(sheet).toHaveCount(0);
     await expect(page).toHaveURL(/#\/proposals\/P-002\/changes$/);
     await expect(intent(page, "I-01").getByTestId("approvals")).toContainText("1 of 2 approvals");
+  });
+});
+
+test.describe("AI transcript", () => {
+  test("the proposal page shows extraction as a conversation of requests and answers, each quote linked to its intent", async ({ page }) => {
+    const errors = watchErrors(page);
+    // The conversation the page must show, scripted with the @shadcn/helpers AI SDK helper: no model, no network.
+    const [extract] = handoffs();
+    const expected = createChat({ now: new Date(0) })
+      .user(`Extract the intents (${extract!.id})`)
+      .assistant("Proposed 3 intents.")
+      .get();
+    await page.goto("#/proposals/P-002");
+    const transcript = page.getByTestId("transcript");
+    await expect(transcript.getByTestId("transcript-request")).toHaveCount(expected.filter((m) => m.role === "user").length);
+    await expect(transcript.getByTestId("transcript-answer")).toHaveCount(expected.filter((m) => m.role === "assistant").length);
+    await expect(transcript.getByTestId("transcript-request").first()).toContainText(expected[0]!.parts[0]!.type === "text" ? expected[0]!.parts[0]!.text : "");
+    await expect(transcript.getByTestId("transcript-answer").first()).toContainText("Proposed 3 intents.");
+    // The request itself opens in place.
+    await transcript.getByText(`Extract the intents (${extract!.id})`).click();
+    await expect(transcript.getByTestId("transcript-request").first()).toContainText("<prose>");
+    // Each quote goes to its intent, opened beside the list.
+    await expect(transcript.getByTestId("transcript-intent")).toHaveCount(3);
+    await transcript.getByTestId("transcript-quote").filter({ hasText: "Express shipping is never free, whatever the total." }).click();
+    await expect(page).toHaveURL(/#\/proposals\/P-002\/changes\?intent=P-002\.I-02$/);
+    await expect(page.getByTestId("intent-sheet")).toBeVisible();
+    expect(errors).toEqual([]);
+  });
+
+  test("derivation shows the proofs the AI proposed", async ({ page }) => {
+    await page.goto("#/proposals/P-004");
+    const transcript = page.getByTestId("transcript");
+    await expect(transcript.getByTestId("transcript-request")).toContainText("Derive the proofs");
+    await expect(transcript.getByTestId("transcript-proof")).toHaveCount(3);
+    await expect(transcript.getByTestId("transcript-proof").first()).toContainText("Free above 150");
+  });
+
+  test("without the handoff files, the section says the transcript stays on the machine that ran the proposal", async ({ page }) => {
+    await page.goto("#/proposals/P-003");
+    await expect(page.getByTestId("transcript-absent")).toContainText("stay in .lastro/llm/ on the machine that ran the proposal");
+    await expect(page.getByTestId("transcript")).toHaveCount(0);
   });
 });

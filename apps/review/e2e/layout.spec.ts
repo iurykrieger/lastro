@@ -155,10 +155,10 @@ test("prose keeps a line length of about 75 characters, whatever the column's wi
 test("the proposals and use cases lists show their facts as columns of each row", async ({ page }) => {
   await at(page, 1280, "#/proposals");
   const headers = page.getByTestId("proposals-table").getByRole("columnheader");
-  await expect(headers).toHaveText(["Id", "Proposal", "Status", "Intents settled", "Use cases", "Open threads", "Submitted by", "Last proof run"]);
+  await expect(headers).toHaveText(["Id", "Proposal", "Status", "Stage", "Intents settled", "Use cases", "Open threads", "Submitted by", "Last proof run"]);
   const row = page.getByTestId("proposal-row").filter({ hasText: "P-002" });
   const cells = row.getByRole("cell");
-  await expect(cells).toHaveCount(8);
+  await expect(cells).toHaveCount(9);
   // One line: the cells sit side by side, left to right, none wrapped under the name.
   const boxes = await cells.evaluateAll((cs) => cs.map((c) => c.getBoundingClientRect().toJSON() as DOMRect));
   for (let i = 1; i < boxes.length; i++) expect(boxes[i]!.left).toBeGreaterThanOrEqual(boxes[i - 1]!.right - 1);

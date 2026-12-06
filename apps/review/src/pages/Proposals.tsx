@@ -1,44 +1,84 @@
+import { useMemo } from "react";
 import { MessageSquare } from "lucide-react";
 import { pendingProposal } from "@lastro/sdk";
 import { Empty, ProposalStatusBadge } from "@/components/bits";
-import { counts, waitsFor } from "@/lib/review";
-import { href } from "@/lib/router";
+import { FindBar, useFind, type FilterView } from "@/components/FindBar";
+import { PROPOSAL_FILTERS, STAGES, STAGE_HINT, STAGE_LABEL, applyFind, choiceCounts, choicesOf, describeFind, proposalItem, type Stage } from "@/lib/find";
+import { counts, waitingFor, waitsFor } from "@/lib/review";
+import { href, type Route } from "@/lib/router";
 import { useWorkspace } from "@/lib/workspace";
 import { cn } from "@/lib/utils";
 
-/** One row of the list: stacked below 768 px, the proposal's facts as columns from there (P-015). */
-const ROW = "px-4 md:grid-cols-[4.5rem_minmax(0,1fr)_7rem_7.5rem_5.5rem_6rem_7rem_10rem] md:items-center md:gap-x-4";
+/** One row of the list: stacked below 1280 px (the sidebar leaves too little room for nine columns), the proposal's facts as columns from there (P-015). */
+const ROW = "px-4 xl:grid-cols-[4.5rem_minmax(0,1fr)_7rem_7rem_7.5rem_5.5rem_6rem_7rem_9.5rem] xl:items-center xl:gap-x-4";
 
-/** A number column: right-aligned with tabular figures; below 768 px it carries its own label. */
+/** A number column: right-aligned with tabular figures; when stacked it carries its own label. */
 function Cell({ label, children, ...rest }: { label: string; children: React.ReactNode; "data-testid"?: string }) {
   return (
-    <span role="cell" className="type-body tabular-nums md:text-right" data-count {...rest}>
+    <span role="cell" className="type-body tabular-nums xl:text-right" data-count {...rest}>
       {children}
-      <span className="md:hidden"> {label}</span>
+      <span className="xl:hidden"> {label}</span>
     </span>
   );
 }
 
-export function ProposalsPage() {
+export function ProposalsPage({ route }: { route: Route }) {
   const { data, reviewer } = useWorkspace();
-  const proposals = [...(data?.proposals ?? [])].reverse();
+  const all = useMemo(() => [...(data?.proposals ?? [])].reverse(), [data]);
+  const items = useMemo(() => all.map((p) => proposalItem(p, waitingFor(p, reviewer))), [all, reviewer]);
+  const find = useFind(route, PROPOSAL_FILTERS);
+  const { state } = find;
+  const featureName = useMemo(() => {
+    const m = new Map<string, string>();
+    for (const p of all) for (const c of p.useCases) m.set(c.useCase, c.name);
+    for (const u of data?.useCases ?? []) m.set(u.id, u.name);
+    return m;
+  }, [all, data]);
+  const filters = useMemo((): FilterView[] => {
+    const view = (key: string, values: string[], label: (v: string) => string, hint?: (v: string) => string): FilterView => {
+      const spec = PROPOSAL_FILTERS.find((s) => s.key === key)!;
+      const n = choiceCounts(items, PROPOSAL_FILTERS, state, key, values);
+      return { key, label: spec.label, kind: spec.kind, choices: values.map((v) => ({ value: v, label: label(v), count: n[v] ?? 0, hint: hint?.(v) })) };
+    };
+    return [
+      view("stage", [...STAGES], (v) => STAGE_LABEL[v as Stage], (v) => STAGE_HINT[v as Stage]),
+      ...(reviewer ? [view("mine", ["on"], () => "on")] : []),
+      view("by", choicesOf(items, PROPOSAL_FILTERS[2]!), (v) => v),
+      view("feature", choicesOf(items, PROPOSAL_FILTERS[3]!), (v) => `${v} ${featureName.get(v) ?? ""}`.trim()),
+    ];
+  }, [items, state, reviewer, featureName]);
+  const keep = new Set(applyFind(items, PROPOSAL_FILTERS, state).map((i) => i.id));
+  const proposals = all.filter((p) => keep.has(p.id));
+  const stageOf = new Map(items.map((i) => [i.id, i.stage as Stage]));
   return (
     <div className="grid gap-4">
       <div>
         <h1 className="type-title">Proposals</h1>
         <p className="measure type-body text-muted-foreground">Every change starts as prose. Lastro reads it into intents, and you review the intents instead of the code.</p>
       </div>
-      {!proposals.length && (
+      {!all.length && (
         <Empty>
           No proposals in <code className="font-mono">{data?.dir}</code> yet. Run <code className="font-mono">lastro propose &lt;prose-file&gt;</code> to start one.
         </Empty>
       )}
+      {all.length > 0 && <FindBar what="proposals" placeholder="Search ids, names, prose and intents" find={find} filters={filters} shown={proposals.length} total={all.length} />}
+      {all.length > 0 && !proposals.length && (
+        <Empty>
+          <span data-testid="find-empty">
+            No proposal matches {describeFind(state, PROPOSAL_FILTERS, (k, v) => (k === "stage" ? STAGE_LABEL[v as Stage] : v))}.{" "}
+            <button type="button" className="underline" onClick={find.clear}>
+              Clear search and filters
+            </button>
+          </span>
+        </Empty>
+      )}
       {proposals.length > 0 && (
         <div className="rounded-xl border bg-card" role="table" aria-label="Proposals" data-testid="proposals-table">
-          <div role="row" className={cn(ROW, "hidden border-b py-2 type-label md:grid")}>
+          <div role="row" className={cn(ROW, "hidden border-b py-2 type-label xl:grid")}>
             <span role="columnheader">Id</span>
             <span role="columnheader">Proposal</span>
             <span role="columnheader">Status</span>
+            <span role="columnheader">Stage</span>
             <span role="columnheader" className="text-right">Intents settled</span>
             <span role="columnheader" className="text-right">Use cases</span>
             <span role="columnheader" className="text-right">Open threads</span>
@@ -55,7 +95,7 @@ export function ProposalsPage() {
               const last = runs[runs.length - 1];
               return (
                 <li key={p.id} data-testid="proposal-row" role="row">
-                  <a href={href(`proposals/${p.id}`)} className={cn(ROW, "grid gap-1 py-3 hover:bg-accent/50 md:gap-y-0")}>
+                  <a href={href(`proposals/${p.id}`)} className={cn(ROW, "grid gap-1 py-3 hover:bg-accent/50 xl:gap-y-0")}>
                     <span role="cell" className="type-id text-muted-foreground">
                       {p.id}
                     </span>
@@ -64,10 +104,14 @@ export function ProposalsPage() {
                         {p.name}
                         {mine > 0 && <span className="rounded-full bg-evidence-soft px-2 py-0.5 text-xs font-medium tabular-nums text-evidence">{mine} waiting for you</span>}
                       </span>
-                      <span className="line-clamp-2 type-meta md:line-clamp-1">{p.description}</span>
+                      <span className="line-clamp-2 type-meta xl:line-clamp-1">{p.description}</span>
                     </span>
                     <span role="cell">
                       <ProposalStatusBadge status={p.status} />
+                    </span>
+                    <span role="cell" className="type-meta" data-testid="cell-stage" title={STAGE_HINT[stageOf.get(p.id)!]}>
+                      <span className="xl:hidden">stage </span>
+                      {STAGE_LABEL[stageOf.get(p.id)!]}
                     </span>
                     <Cell label="intents settled" data-testid="cell-intents">
                       {c.settled}/{p.intents.length}
@@ -80,17 +124,17 @@ export function ProposalsPage() {
                       </span>
                     </Cell>
                     <span role="cell" className="type-meta">
-                      <span className="md:hidden">submitted by </span>
+                      <span className="xl:hidden">submitted by </span>
                       {p.submittedBy}
                     </span>
                     <span role="cell" className="type-meta tabular-nums">
                       {last ? (
                         <time dateTime={last.at} title={last.at}>
-                          <span className="md:hidden">last proof run </span>
+                          <span className="xl:hidden">last proof run </span>
                           {new Date(last.at).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" })}
                         </time>
                       ) : (
-                        <span className="hidden md:inline">never proved</span>
+                        <span className="hidden xl:inline">never proved</span>
                       )}
                     </span>
                   </a>

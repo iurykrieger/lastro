@@ -19,6 +19,12 @@ export function waitsFor(p: Proposal, it: ProposalIntent, reviewer: string): boo
 
 export const reviewOpen = (p: Proposal) => p.status === "open" || p.status === "changes-requested";
 
+/** An intent waits for this reviewer's approval, or a decision of a proposal still in review waits for an answer. */
+export function waitingFor(p: Proposal, reviewer: string): boolean {
+  if (!reviewer) return false;
+  return p.intents.some((i) => waitsFor(p, i, reviewer)) || (reviewOpen(p) && p.decisions.some((d) => d.chosen === undefined));
+}
+
 /** Every proof in the workspace by id: regression proofs of use cases, then the proposal's own. */
 export function proofIndex(useCases: UseCase[], proposals: Proposal[] = []): Map<string, ProofEntry> {
   const m = new Map<string, ProofEntry>();

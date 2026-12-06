@@ -1,0 +1,1 @@
+{"name":"find_read_only","inputs":{"page":{"type":"enum","values":["proposals","usecases"]},"op":{"type":"enum","values":["search","filter","count","address","describe"]}},"outputs":{"typeOnly":{"type":"bool"},"unchanged":{"type":"bool"}}}

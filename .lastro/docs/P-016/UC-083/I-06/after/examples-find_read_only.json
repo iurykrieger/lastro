@@ -1,0 +1,107 @@
+{
+  "model": "find_read_only",
+  "subject": "find_read_only",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "op": "search",
+        "page": "proposals"
+      },
+      "after": {
+        "typeOnly": true,
+        "unchanged": true
+      }
+    },
+    {
+      "input": {
+        "op": "search",
+        "page": "usecases"
+      },
+      "after": {
+        "typeOnly": true,
+        "unchanged": true
+      }
+    },
+    {
+      "input": {
+        "op": "filter",
+        "page": "proposals"
+      },
+      "after": {
+        "typeOnly": true,
+        "unchanged": true
+      }
+    },
+    {
+      "input": {
+        "op": "filter",
+        "page": "usecases"
+      },
+      "after": {
+        "typeOnly": true,
+        "unchanged": true
+      }
+    },
+    {
+      "input": {
+        "op": "count",
+        "page": "proposals"
+      },
+      "after": {
+        "typeOnly": true,
+        "unchanged": true
+      }
+    },
+    {
+      "input": {
+        "op": "count",
+        "page": "usecases"
+      },
+      "after": {
+        "typeOnly": true,
+        "unchanged": true
+      }
+    },
+    {
+      "input": {
+        "op": "address",
+        "page": "proposals"
+      },
+      "after": {
+        "typeOnly": true,
+        "unchanged": true
+      }
+    },
+    {
+      "input": {
+        "op": "address",
+        "page": "usecases"
+      },
+      "after": {
+        "typeOnly": true,
+        "unchanged": true
+      }
+    },
+    {
+      "input": {
+        "op": "describe",
+        "page": "proposals"
+      },
+      "after": {
+        "typeOnly": true,
+        "unchanged": true
+      }
+    },
+    {
+      "input": {
+        "op": "describe",
+        "page": "usecases"
+      },
+      "after": {
+        "typeOnly": true,
+        "unchanged": true
+      }
+    }
+  ]
+}

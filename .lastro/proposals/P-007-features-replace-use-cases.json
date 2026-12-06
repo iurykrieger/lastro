@@ -4,10 +4,10 @@
   "slug": "features-replace-use-cases",
   "name": "Features replace use cases",
   "description": "Lastro says feature wherever it said use case, in files, ids, CLI, SDKs, prompts, UIs and docs; features are broader and functionality-oriented, an intent may change one or more features, and this repository migrates once with no backward compatibility.",
-  "status": "approved",
+  "status": "open",
   "submittedBy": "iury",
   "prose": "# Features replace use cases\n\nThe application is its list of features. \"Feature\" is the word the business already uses for what a product does\nfor its users, so Lastro uses it everywhere it said \"use case\": in the files, the ids, the CLI, the SDKs' public\nAPI, the prompts, the review app, the plugin, the board, the receipt and the docs. A feature has the same fields, the\nsame history and the same proofs a use case had, and every rule that held for use cases holds for features.\n\n## What a feature is\n\nA feature is broader than a use case and is written around the functionality itself: what the product lets its users\ndo, in the business's words, with the complete behavior of that functionality as the code implements it. The\nextraction and survey prompts write and group features that way.\n\nAn intent is the intention to change the application: it modifies one or more existing features, adds a new one or\nremoves one. A modify intent names every feature it changes, and each of those features' new description combines all\nthe intents that change it.\n\n## Files and ids\n\nEach feature lives in `.lastro/features/<id>-<slug>.json` and is numbered F-001, F-002... with the next free\nnumber, never reused. Proofs derived straight from a feature are numbered inside it (F-003.PF-01); proofs that came\nfrom a proposal keep their proposal id. A proof file names its feature in a `feature` field. A proposal's intents\nname the features they add, modify or remove, and its baseline is the hash over the canonical features.\n\nThis repository's own use cases are migrated once, as part of this change: each use case becomes the feature with\nthe same number (UC-003 becomes F-003), every proof and proposal that names it is rewritten with the new id, and\n`.lastro/usecases/` is removed. Lastro keeps no reader for the old layout and no old names: the framework has no\nusers yet.\n\n## Commands and API\n\n`lastro derive --features`, `lastro prove --features` and every other option that took use cases take features;\n`--usecases` no longer exists. In the TypeScript, Go and .NET SDKs every public type, function and field that said\nuse case says feature, with no aliases. The extraction and derivation prompts and their schemas say feature, and\nthe .NET and Go prompts are generated from the TypeScript ones as before.\n\n## What people see\n\nThe review app, the plugin's review, the progress board and the receipt say feature and show F- ids. The docs\nexplain features as what the product does for its users, in the user's words, and nothing in the repository says use\ncase any more.",
-  "baseline": "sha256:e1df572be471d7f3a5c74a900afa64c438ffb7d13755a66229196de4ecbc7c07",
+  "baseline": "sha256:6720a01fec868f0a954688195aa26d7aaf4eaf3df2406a06b2bed726a50a15a4",
   "intents": [
     {
       "id": "P-007.I-01",
@@ -521,6 +521,23 @@
       "approvals": [
         "iury"
       ]
+    },
+    {
+      "id": "P-007.I-28",
+      "slug": "say-feature-in-review-like-a-pull-request",
+      "name": "Review intents like a pull request: says feature",
+      "description": "Everything this behavior names as a use case is named a feature (files, ids F-nnn, options, fields, prompts and text); the behavior itself does not change.",
+      "change": "modify",
+      "useCase": "UC-040",
+      "provability": "empirical",
+      "source": {
+        "quote": "nothing in the repository says use\ncase any more",
+        "start": 2521,
+        "end": 2569
+      },
+      "replaces": [],
+      "status": "proposed",
+      "approvals": []
     }
   ],
   "useCases": [
@@ -529,8 +546,8 @@
       "slug": "extract-intents",
       "change": "modify",
       "name": "Extract intents from prose",
-      "before": "propose(prose, { submittedBy }) creates the next proposal file in .lastro/proposals/ with status open and sends the prose and the current use cases to an LLM through an AskJson transport with a fixed system prompt and JSON Schema (step \"extract\"). The answer lists intents, each the addition, removal or change of exactly one use case: id (P-n.I-nn), slug, name, a natural-language description of the change, change (add, modify or remove), the use case (an existing id, or a newly reserved id and slug for an add), a provability (formal, empirical, beyond-proof), a beyondProofReason (\"none\" or one of the five reasons) and a verbatim quote, and replaces: the existing proofs of that use case the new behavior contradicts, each with a reason (extraction receives every touched use case with its proofs in readable notation; for a remove the SDK lists every proof of the use case itself); one resulting use case per touched use case with its name and, for add and modify, the complete new description (after), all its intents combined, and the intents that produce it; decisions that reference intents by zero-based index; and notPromised items. The SDK fills each modify and remove with the use case's current description (before); the LLM never supplies it. The proposal (lastro: proposal/v1) records the baseline (sha256 over the canonical use cases without their proofs), the submitter, every intent proposed with no approvals, decisions D1, D2... with origin extraction, and the review policy. Intents have no kind. Without an LLM transport or a custom extractor, propose() throws.",
-      "after": "propose(prose, { submittedBy }) creates the next proposal file in .lastro/proposals/ with status open and sends the prose and the current features to an LLM through an AskJson transport with a fixed system prompt and JSON Schema (step \"extract\"). The answer lists intents, each the addition, removal or change of exactly one feature: id (P-n.I-nn), slug, name, a natural-language description of the change, change (add, modify or remove), the feature (an existing id, or a newly reserved id and slug for an add), a provability (formal, empirical, beyond-proof), a beyondProofReason (\"none\" or one of the five reasons) and a verbatim quote, and replaces: the existing proofs of that feature the new behavior contradicts, each with a reason (extraction receives every touched feature with its proofs in readable notation; for a remove the SDK lists every proof of the feature itself); one resulting feature per touched feature with its name and, for add and modify, the complete new description (after), all its intents combined, and the intents that produce it; decisions that reference intents by zero-based index; and notPromised items. The SDK fills each modify and remove with the feature's current description (before); the LLM never supplies it. The proposal (lastro: proposal/v1) records the baseline (sha256 over the canonical features without their proofs), the submitter, every intent proposed with no approvals, decisions D1, D2... with origin extraction, and the review policy. Intents have no kind. Without an LLM transport or a custom extractor, propose() throws. Features are written and grouped at the level of a functionality: what the product lets its users do, in the business's words, with its complete behavior. An intent modifies one or more existing features, adds a new one or removes one; a modify intent names every feature it changes, and each changed feature's after combines all the intents that change it.",
+      "before": "propose(prose, { submittedBy }) creates the next proposal file in .lastro/proposals/ with status open and sends the prose and the current use cases to an LLM through an AskJson transport with a fixed system prompt and JSON Schema (step \"extract\"). The answer lists intents, each the addition, removal or change of exactly one use case: id (P-n.I-nn), slug, name, a natural-language description of the change, change (add, modify or remove), the use case (an existing id, or a newly reserved id and slug for an add), a provability (formal, empirical, beyond-proof), a beyondProofReason (\"none\" or one of the five reasons) and a verbatim quote, and replaces: the existing proofs of that use case the new behavior contradicts, each with a reason (extraction receives every touched use case with its proofs in readable notation; for a remove the SDK lists every proof of the use case itself); one resulting use case per touched use case with its name and, for add and modify, the complete new description (after), all its intents combined, and the intents that produce it; decisions that reference intents by zero-based index; and notPromised items. The SDK fills each modify and remove with the use case's current description (before); the LLM never supplies it. The proposal (lastro: proposal/v1) records the baseline (sha256 over the canonical use cases without their proofs), the submitter, every intent proposed with no approvals, decisions D1, D2... with origin extraction, and the review policy. Intents have no kind. Without an LLM transport or a custom extractor, propose() throws. A re-extraction request also includes every reviewed intent of the previous extraction with its status, use case slug, description and quote, and the prompt tells the model to repeat an approved or amended intent word for word, on the same use case slug, unless the edited prose changed what it promises; the request and prompt are the same in every SDK, the .NET and Go prompts generated from TypeScript.",
+      "after": "propose(prose, { submittedBy }) creates the next proposal file in .lastro/proposals/ with status open and sends the prose and the current features to an LLM through an AskJson transport with a fixed system prompt and JSON Schema (step \"extract\"). The answer lists intents, each the addition, removal or change of exactly one feature: id (P-n.I-nn), slug, name, a natural-language description of the change, change (add, modify or remove), the feature (an existing id, or a newly reserved id and slug for an add), a provability (formal, empirical, beyond-proof), a beyondProofReason (\"none\" or one of the five reasons) and a verbatim quote, and replaces: the existing proofs of that feature the new behavior contradicts, each with a reason (extraction receives every touched feature with its proofs in readable notation; for a remove the SDK lists every proof of the feature itself); one resulting feature per touched feature with its name and, for add and modify, the complete new description (after), all its intents combined, and the intents that produce it; decisions that reference intents by zero-based index; and notPromised items. The SDK fills each modify and remove with the feature's current description (before); the LLM never supplies it. The proposal (lastro: proposal/v1) records the baseline (sha256 over the canonical features without their proofs), the submitter, every intent proposed with no approvals, decisions D1, D2... with origin extraction, and the review policy. Intents have no kind. Without an LLM transport or a custom extractor, propose() throws. A re-extraction request also includes every reviewed intent of the previous extraction with its status, feature slug, description and quote, and the prompt tells the model to repeat an approved or amended intent word for word, on the same feature slug, unless the edited prose changed what it promises; the request and prompt are the same in every SDK, the .NET and Go prompts generated from TypeScript. Features are written and grouped at the level of a functionality: what the product lets its users do, in the business's words, with its complete behavior. An intent modifies one or more existing features, adds a new one or removes one; a modify intent names every feature it changes, and each changed feature's after combines all the intents that change it.",
       "intents": [
         "P-007.I-01",
         "P-007.I-26",
@@ -585,9 +602,9 @@
       "useCase": "UC-010",
       "slug": "carry-review-on-re-extraction",
       "change": "modify",
-      "name": "Keep the review when the prose changes",
-      "before": "Extracting a proposal's edited prose again carries the previous review over. A new intent with the same change, use case and description, ignoring case and whitespace, as a previously reviewed (non-proposed) intent takes its status, approvals, review note and original description. If instead the AI repeats the original reading of an amended intent for the same use case and quote, the amendment is reapplied with its approvals. Everything else stays proposed, so intents that changed lose their approvals. Decisions with the same question keep their answer when the option still exists, threads are kept, and the policy is kept. Decisions raised by the consistency check, and their intents, are not carried.",
-      "after": "Extracting a proposal's edited prose again carries the previous review over. A new intent with the same change, feature and description, ignoring case and whitespace, as a previously reviewed (non-proposed) intent takes its status, approvals, review note and original description. If instead the AI repeats the original reading of an amended intent for the same feature and quote, the amendment is reapplied with its approvals. Everything else stays proposed, so intents that changed lose their approvals. Decisions with the same question keep their answer when the option still exists, threads are kept, and the policy is kept. Decisions raised by the consistency check, and their intents, are not carried.",
+      "name": "Carry the review on re-extraction",
+      "before": "Extracting a proposal's edited prose again carries the previous review over. A new intent with the same change, use case slug (not id, so an intent on a use case the proposal adds keeps its review when that use case's reserved id changes) and description, ignoring case and whitespace, as a previously reviewed (non-proposed) intent takes its status, approvals, review note and original description. If instead the AI repeats the original reading of an amended intent for the same use case and quote, the amendment is reapplied with its approvals. Everything else stays proposed, so intents that changed lose their approvals. Decisions with the same question keep their answer when the option still exists, threads are kept, and the policy is kept. Decisions raised by the consistency check, and their intents, are not carried. When an approved or amended intent comes back to review, the proposal keeps the wording the reviewer had approved on it as previous (description, use case slug and approvers) until it is reviewed again. Matching by slug and previous are the same in the TypeScript, Go and .NET SDKs.",
+      "after": "Extracting a proposal's edited prose again carries the previous review over. A new intent with the same change, feature slug (not id, so an intent on a feature the proposal adds keeps its review when that feature's reserved id changes) and description, ignoring case and whitespace, as a previously reviewed (non-proposed) intent takes its status, approvals, review note and original description. If instead the AI repeats the original reading of an amended intent for the same feature and quote, the amendment is reapplied with its approvals. Everything else stays proposed, so intents that changed lose their approvals. Decisions with the same question keep their answer when the option still exists, threads are kept, and the policy is kept. Decisions raised by the consistency check, and their intents, are not carried. When an approved or amended intent comes back to review, the proposal keeps the wording the reviewer had approved on it as previous (description, feature slug and approvers) until it is reviewed again. Matching by slug and previous are the same in the TypeScript, Go and .NET SDKs.",
       "intents": [
         "P-007.I-06"
       ]
@@ -730,9 +747,9 @@
       "useCase": "UC-048",
       "slug": "track-proposal-status",
       "change": "modify",
-      "name": "Track a proposal's status",
-      "before": "A proposal has one status: open while its review is pending; changes-requested while a reviewer has an open thread; approved once approval succeeds; proving once its proofs are derived; proved when every proof, new and regression, passes; applied once apply has synced the use cases; closed when it is abandoned. status lists the proposals with their status, and status <proposal> its pending items.",
-      "after": "A proposal has one status: open while its review is pending; changes-requested while a reviewer has an open thread; approved once approval succeeds; proving once its proofs are derived; proved when every proof, new and regression, passes; applied once apply has synced the features; closed when it is abandoned. status lists the proposals with their status, and status <proposal> its pending items.",
+      "name": "Track proposal status",
+      "before": "A proposal has one status: open while its review is pending; changes-requested while a reviewer has an open thread; approved once approval succeeds; proving once its proofs are derived; proved when every proof, new and regression, passes; applied once apply has synced the use cases; closed when it is abandoned. status lists the proposals with their status, and status <proposal> its pending items. status <proposal> lists each intent that came back to review with its previous wording.",
+      "after": "A proposal has one status: open while its review is pending; changes-requested while a reviewer has an open thread; approved once approval succeeds; proving once its proofs are derived; proved when every proof, new and regression, passes; applied once apply has synced the features; closed when it is abandoned. status lists the proposals with their status, and status <proposal> its pending items. status <proposal> lists each intent that came back to review with its previous wording.",
       "intents": [
         "P-007.I-19"
       ]
@@ -770,35 +787,22 @@
         "P-007.I-22",
         "P-007.I-24"
       ]
+    },
+    {
+      "useCase": "UC-040",
+      "slug": "review-intents-like-a-pull-request",
+      "change": "modify",
+      "name": "Review intents like a pull request",
+      "before": "The plugin's propose skill has the agent write the change as prose in .lastro/proposals/<id>-<slug>.md, run lastro propose (answering handoffs itself), show the user the review the plugin renders as Markdown (the PostToolUse hook adds it to the agent's context after the first lastro command that shows a new or re-extracted proposal in a session, and a one-line summary after later ones; lastro-plugin.mjs review prints it), then ask the user every open decision and, per intent, shown with the existing proofs it replaces, approve, request changes (amend) or reject, recording only the user's answers with lastro review --as <user>, until lastro status is ready; then lastro derive writes the proposal's proofs. The PreToolUse hook makes every lastro review command that approves, answers, amends or rejects show a Claude Code permission prompt, and denies it in both harnesses when --as names an agent (claude, codex, agent, assistant, ai, bot). With a policy above one approval the board shows each intent's approvals out of the required number and the proposal waits for the other reviewers. An intent that came back to review after an approval is shown with its previous wording next to the new one, added and removed words marked and the reason (its text changed, or it only moved to another use case), in the plugin's Markdown review and in the review app.",
+      "after": "The plugin's propose skill has the agent write the change as prose in .lastro/proposals/<id>-<slug>.md, run lastro propose (answering handoffs itself), show the user the review the plugin renders as Markdown (the PostToolUse hook adds it to the agent's context after the first lastro command that shows a new or re-extracted proposal in a session, and a one-line summary after later ones; lastro-plugin.mjs review prints it), then ask the user every open decision and, per intent, shown with the existing proofs it replaces, approve, request changes (amend) or reject, recording only the user's answers with lastro review --as <user>, until lastro status is ready; then lastro derive writes the proposal's proofs. The PreToolUse hook makes every lastro review command that approves, answers, amends or rejects show a Claude Code permission prompt, and denies it in both harnesses when --as names an agent (claude, codex, agent, assistant, ai, bot). With a policy above one approval the board shows each intent's approvals out of the required number and the proposal waits for the other reviewers. An intent that came back to review after an approval is shown with its previous wording next to the new one, added and removed words marked and the reason (its text changed, or it only moved to another feature), in the plugin's Markdown review and in the review app.",
+      "intents": [
+        "P-007.I-28"
+      ]
     }
   ],
   "decisions": [
     {
       "id": "D1",
-      "slug": "alias-lifetime",
-      "name": "How long old names live",
-      "origin": "extraction",
-      "question": "How long do --usecases and the old SDK names keep working?",
-      "options": [
-        {
-          "label": "One release, with a notice",
-          "consequence": "Callers get a release to move; then the aliases are removed."
-        },
-        {
-          "label": "Remove now",
-          "consequence": "Cleaner, but every script and integration that uses the old names breaks at once."
-        }
-      ],
-      "recommended": 0,
-      "intents": [
-        "P-007.I-24",
-        "P-007.I-25"
-      ],
-      "chosen": 1,
-      "answeredBy": "iury"
-    },
-    {
-      "id": "D2",
       "slug": "rename-ids",
       "name": "Rename the ids too",
       "origin": "extraction",
@@ -819,6 +823,30 @@
         "P-007.I-18"
       ],
       "chosen": 0,
+      "answeredBy": "iury"
+    },
+    {
+      "id": "D2",
+      "slug": "alias-lifetime",
+      "name": "How long old names live",
+      "origin": "extraction",
+      "question": "How long do --usecases and the old SDK names keep working?",
+      "options": [
+        {
+          "label": "One release, with a notice",
+          "consequence": "Callers get a release to move; then the aliases are removed."
+        },
+        {
+          "label": "Remove now",
+          "consequence": "Cleaner, but every script and integration that uses the old names breaks at once."
+        }
+      ],
+      "recommended": 0,
+      "intents": [
+        "P-007.I-24",
+        "P-007.I-25"
+      ],
+      "chosen": 1,
       "answeredBy": "iury"
     }
   ],
@@ -920,6 +948,5 @@
     "submitterCanApprove": true
   },
   "proofs": [],
-  "supersedes": [],
-  "hash": "sha256:fd1614093eb85b68f09df569d7c804925590ffd1e2f834aff5c0073b4bbd422a"
+  "supersedes": []
 }

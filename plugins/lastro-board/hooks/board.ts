@@ -8,6 +8,8 @@ export type Files = {
   proposal?: string
   /** .lastro/plugin/progress.jsonl: the last proof run's `prove --stream` events. */
   progress?: string
+  /** .lastro/plugin/notation.json: each proof of the proposal in the readable notation, written by the plugin. */
+  notation?: string
 }
 
 type Json = any // eslint-disable-line @typescript-eslint/no-explicit-any
@@ -56,8 +58,13 @@ export function readBoard(files: Files): Board | null {
   if (!p.hash) return { ...board, phase: 'review-pending' }
   if (!(p.proofs ?? []).length) return { ...board, phase: 'needs-proofs' }
 
+  const notes = parse(files.notation)
+  const notationOf = (id: string) => {
+    const text = notes?.proposal === p.id ? notes.proofs?.[id] : undefined
+    return typeof text === 'string' ? { notation: text } : {}
+  }
   const rows = new Map<string, ProofRow>(
-    (p.proofs as Json[]).map((x) => [x.id, { id: short(x.id), intents: [short(x.intent)], description: x.description ?? '', status: 'pending' }]),
+    (p.proofs as Json[]).map((x) => [x.id, { id: short(x.id), intents: [short(x.intent)], description: x.description ?? '', status: 'pending', ...notationOf(x.id) }]),
   )
   // The last finished run of this proposal.
   const last = p.lastRun

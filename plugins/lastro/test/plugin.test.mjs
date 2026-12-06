@@ -394,6 +394,10 @@ test("proving streams its events to .lastro/plugin/progress.jsonl, for the mod t
   assert.ok(events.some((e) => e.event === "progress"), "the shipping space has 402 inputs: progress events");
   assert.deepEqual(events.filter((e) => e.event === "proof").map((e) => [e.proof, e.verdict]), [["P-001.PF-01", "violated"], ["P-001.PF-02", "proved"], ["P-001.PF-03", "proved"], ["P-001.PF-04", "evidenced"]]);
   assert.equal(events.at(-1).ok, false);
+  const notation = JSON.parse(readFileSync(join(dir, ".lastro", "plugin", "notation.json"), "utf8"));
+  assert.equal(notation.proposal, "P-001");
+  assert.deepEqual(Object.keys(notation.proofs), ["P-001.PF-01", "P-001.PF-02", "P-001.PF-03", "P-001.PF-04"]);
+  assert.match(notation.proofs["P-001.PF-01"], /^proof P-001\.PF-01 on \S+\n/);
 });
 
 test("a failed build is reported in the stream and sent back to the agent", { skip }, () => {

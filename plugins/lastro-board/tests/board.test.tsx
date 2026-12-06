@@ -3,7 +3,7 @@ import { expect, mock, test } from 'claude-code/testing'
 
 import { readBoard, summary } from '../hooks/board'
 import { toastFor } from '../hooks/register'
-import { FAILED, REVIEW, RUNNING, SPECIFIED } from './fixtures'
+import { FAILED, NOTATION, REVIEW, RUNNING, SPECIFIED } from './fixtures'
 
 type Files = Record<string, string | undefined>
 
@@ -24,6 +24,7 @@ const NAMES: Record<string, string> = {
   '.lastro/config.json': 'config',
   '.lastro/proposals/P-001-shipping-fee.json': 'proposal',
   '.lastro/plugin/progress.jsonl': 'progress',
+  '.lastro/plugin/notation.json': 'notation',
 }
 
 /** The engine beneath the mod: a workspace whose files the test swaps, and a mocked clock. */
@@ -79,6 +80,38 @@ test('the board reads the real workspace at each stage', () => {
   expect(failed.proofs.map(p => `${p.id} ${p.status}`)).toEqual(['PF-01 violated', 'PF-02 proved', 'PF-03 proved', 'PF-04 evidenced'])
   expect(failed.proofs[0]?.counterexample).toBe('{"member":false,"subtotal":100} → {"fee":15}')
   expect(summary(failed)).toBe('Lastro P-001 · 3/4 proofs passed · 1 failed')
+})
+
+test('each proof carries its notation from the plugin, for the current proposal only', () => {
+  const board = readBoard({ ...FAILED, notation: NOTATION })!
+  expect(board.proofs[2]?.notation).toBe(
+    'proof P-001.PF-03 on shipping_fee\nwhen\n  not input.member\n  and input.subtotal < 100\nensures\n  output.fee = 15',
+  )
+  expect(readBoard(FAILED)!.proofs[2]?.notation).toBe(undefined)
+  const other = JSON.stringify({ ...JSON.parse(NOTATION), proposal: 'P-002' })
+  expect(readBoard({ ...FAILED, notation: other })!.proofs[2]?.notation).toBe(undefined)
+})
+
+test('opening a proof shows its rule under its verdict and counterexample; the list keeps one line per proof', async ($, on) => {
+  const files = { current: { ...FAILED, notation: NOTATION } as Files }
+  world(on, files)
+  await $.session.start({ cwd: '/repo', surface: 'terminal', isInteractive: true })
+  let ui = await $.ui.mount({ ...PANE, surface: 'terminal' })
+  expect(await ui.find({ type: 'Text', text: /^ +when$/ })).toBe(undefined)
+  await ui.press({ key: 'proof-PF-01' })
+  await ui.unmount()
+
+  ui = await $.ui.mount({ ...PANE, surface: 'terminal' })
+  expect((await ui.find({ type: 'Text', text: /counterexample/ }))?.text).toContain('{"member":false,"subtotal":100}')
+  expect((await ui.find({ type: 'Text', text: /proof P-001\.PF-01 on/ }))?.text).toBe('    proof P-001.PF-01 on shipping_fee')
+  expect((await ui.find({ type: 'Text', text: /input\.subtotal >= 100/ }))?.text).toBe('      input.subtotal >= 100')
+  expect(await ui.find({ type: 'Text', text: /proof P-001\.PF-02 on/ })).toBe(undefined)
+  await ui.press({ key: 'proof-PF-01' })
+  await ui.unmount()
+
+  ui = await $.ui.mount({ ...PANE, surface: 'terminal' })
+  expect(await ui.find({ type: 'Text', text: /proof P-001\.PF-01 on/ })).toBe(undefined)
+  await ui.unmount()
 })
 
 test('toasts: every intent approved, and the end of a proof run', () => {

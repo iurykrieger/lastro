@@ -1725,6 +1725,119 @@
           "type": "bool"
         }
       }
+    },
+    "carry_by_slug": {
+      "name": "carry_by_slug",
+      "inputs": {
+        "sameSlug": {
+          "type": "bool"
+        },
+        "sameId": {
+          "type": "bool"
+        },
+        "sameWording": {
+          "type": "bool"
+        },
+        "reviewed": {
+          "type": "bool"
+        }
+      },
+      "outputs": {
+        "carried": {
+          "type": "bool"
+        }
+      }
+    },
+    "previous_wording": {
+      "name": "previous_wording",
+      "inputs": {
+        "status": {
+          "type": "enum",
+          "values": [
+            "proposed",
+            "approved",
+            "amended",
+            "rejected"
+          ]
+        },
+        "changed": {
+          "type": "bool"
+        },
+        "reviewedAgain": {
+          "type": "enum",
+          "values": [
+            "none",
+            "approve",
+            "amend",
+            "reject"
+          ]
+        }
+      },
+      "outputs": {
+        "hasPrevious": {
+          "type": "bool"
+        },
+        "keepsApprovedText": {
+          "type": "bool"
+        }
+      }
+    },
+    "reextraction_request": {
+      "name": "reextraction_request",
+      "inputs": {
+        "reextract": {
+          "type": "bool"
+        },
+        "anyReviewed": {
+          "type": "bool"
+        }
+      },
+      "outputs": {
+        "listsReviewed": {
+          "type": "bool"
+        },
+        "asksVerbatim": {
+          "type": "bool"
+        },
+        "asBefore": {
+          "type": "bool"
+        }
+      }
+    },
+    "previous_everywhere": {
+      "name": "previous_everywhere",
+      "inputs": {
+        "hasPrevious": {
+          "type": "bool"
+        }
+      },
+      "outputs": {
+        "listed": {
+          "type": "bool"
+        },
+        "sameRuleEverywhere": {
+          "type": "bool"
+        }
+      }
+    },
+    "came_back": {
+      "name": "came_back",
+      "inputs": {
+        "textChanged": {
+          "type": "bool"
+        },
+        "moved": {
+          "type": "bool"
+        }
+      },
+      "outputs": {
+        "showsDiff": {
+          "type": "bool"
+        },
+        "saysMoved": {
+          "type": "bool"
+        }
+      }
     }
   },
   "subjects": {
@@ -1915,6 +2028,26 @@
     "plan_to_proposal": {
       "module": "./plugins/lastro/subjects/hooks.mjs",
       "export": "planToProposal"
+    },
+    "carry_by_slug": {
+      "module": "./sdks/typescript/subjects/proposals.mjs",
+      "export": "carryBySlug"
+    },
+    "previous_wording": {
+      "module": "./sdks/typescript/subjects/proposals.mjs",
+      "export": "previousWording"
+    },
+    "reextraction_request": {
+      "module": "./sdks/typescript/subjects/proposals.mjs",
+      "export": "reextractionRequest"
+    },
+    "previous_everywhere": {
+      "module": "./sdks/typescript/subjects/proposals.mjs",
+      "export": "previousEverywhere"
+    },
+    "came_back": {
+      "module": "./plugins/lastro/subjects/review.mjs",
+      "export": "cameBack"
     }
   },
   "review": {

@@ -1,0 +1,1 @@
+{ "name": "previous_everywhere", "inputs": { "hasPrevious": { "type": "bool" } }, "outputs": { "listed": { "type": "bool" }, "sameRuleEverywhere": { "type": "bool" } } }

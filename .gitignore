@@ -3,6 +3,8 @@ dist/
 dist-single/
 target/
 sdks/typescript/wasm/
+# The review app, built into the lastro package for `lastro ui` (npm run build:ui -w @lastro/review)
+sdks/typescript/review/
 *.tsbuildinfo
 .DS_Store
 bin/

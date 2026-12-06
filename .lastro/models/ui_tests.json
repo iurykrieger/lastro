@@ -1,0 +1,1 @@
+{"name":"ui_tests","inputs":{"test":{"type":"enum","values":["plugin-opens-once","plugin-system-browser","plugin-falls-back","review-app-on-lastro-ui"]}},"outputs":{"present":{"type":"bool"}}}

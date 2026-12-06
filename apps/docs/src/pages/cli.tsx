@@ -62,6 +62,9 @@ export function CliOverview() {
   feedback <P>                                  the last run's failures, as a brief for whoever writes the code
   apply <P>                                     write the proofs to .lastro/proof/ and sync .lastro/usecases/
   regress [<module.js>] [--export name]         run every use case's passed proofs alone
+  ui [<P>] [--port N]                           serve the review UI on 127.0.0.1 (first free port from 5175, or
+                                                the running one: .lastro/plugin/ui.json) and print the proposal's
+                                                page as { url, pid }; it stops after 30 minutes without a request
 
   <P> is a proposal id (P-001, or 1) or slug; without it, the latest open proposal.
   --dir <path>          workspace (default .lastro)

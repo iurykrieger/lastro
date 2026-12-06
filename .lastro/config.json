@@ -1838,6 +1838,195 @@
           "type": "bool"
         }
       }
+    },
+    "ui_port": {
+      "name": "ui_port",
+      "inputs": {
+        "taken": {
+          "type": "int",
+          "min": 0,
+          "max": 3
+        }
+      },
+      "outputs": {
+        "port": {
+          "type": "int",
+          "min": 5175,
+          "max": 5178
+        },
+        "loopback": {
+          "type": "bool"
+        }
+      }
+    },
+    "ui_reuse": {
+      "name": "ui_reuse",
+      "inputs": {
+        "recorded": {
+          "type": "bool"
+        },
+        "answers": {
+          "type": "bool"
+        }
+      },
+      "outputs": {
+        "reused": {
+          "type": "bool"
+        },
+        "printsAddress": {
+          "type": "bool"
+        }
+      }
+    },
+    "ui_idle": {
+      "name": "ui_idle",
+      "inputs": {
+        "minutes": {
+          "type": "int",
+          "min": 0,
+          "max": 60
+        }
+      },
+      "outputs": {
+        "stops": {
+          "type": "bool"
+        },
+        "idleMinutes": {
+          "type": "int",
+          "min": 0,
+          "max": 60
+        }
+      }
+    },
+    "package_files": {
+      "name": "package_files",
+      "inputs": {
+        "file": {
+          "type": "enum",
+          "values": [
+            "review/index.html",
+            "review/assets/index.js",
+            "dist/src/cli.js",
+            "dist/src/ui/server.js",
+            "src/ui/server.ts",
+            "test/proposal.test.ts",
+            "subjects/ui.mjs"
+          ]
+        }
+      },
+      "outputs": {
+        "shipped": {
+          "type": "bool"
+        }
+      }
+    },
+    "ui_reviewer": {
+      "name": "ui_reviewer",
+      "inputs": {
+        "name": {
+          "type": "enum",
+          "values": [
+            "Iury",
+            "ana",
+            "claude",
+            "Codex",
+            "agent",
+            "bot"
+          ]
+        }
+      },
+      "outputs": {
+        "recorded": {
+          "type": "bool"
+        },
+        "defaultFromEnv": {
+          "type": "bool"
+        }
+      }
+    },
+    "other_clis": {
+      "name": "other_clis",
+      "inputs": {
+        "cli": {
+          "type": "enum",
+          "values": [
+            "go",
+            "dotnet"
+          ]
+        },
+        "node": {
+          "type": "bool"
+        }
+      },
+      "outputs": {
+        "delegated": {
+          "type": "bool"
+        },
+        "hint": {
+          "type": "bool"
+        }
+      }
+    },
+    "ui_tests": {
+      "name": "ui_tests",
+      "inputs": {
+        "test": {
+          "type": "enum",
+          "values": [
+            "plugin-opens-once",
+            "plugin-system-browser",
+            "plugin-falls-back",
+            "review-app-on-lastro-ui"
+          ]
+        }
+      },
+      "outputs": {
+        "present": {
+          "type": "bool"
+        }
+      }
+    },
+    "review_ui_open": {
+      "name": "review_ui_open",
+      "inputs": {
+        "fresh": {
+          "type": "bool"
+        },
+        "starts": {
+          "type": "bool"
+        },
+        "browser": {
+          "type": "enum",
+          "values": [
+            "agent",
+            "system",
+            "none"
+          ]
+        },
+        "off": {
+          "type": "bool"
+        }
+      },
+      "outputs": {
+        "started": {
+          "type": "bool"
+        },
+        "systemOpened": {
+          "type": "bool"
+        },
+        "asksAgent": {
+          "type": "bool"
+        },
+        "asksInChat": {
+          "type": "bool"
+        },
+        "waits": {
+          "type": "bool"
+        },
+        "saysFailed": {
+          "type": "bool"
+        }
+      }
     }
   },
   "subjects": {
@@ -2048,6 +2237,38 @@
     "came_back": {
       "module": "./plugins/lastro/subjects/review.mjs",
       "export": "cameBack"
+    },
+    "ui_port": {
+      "module": "./sdks/typescript/subjects/ui.mjs",
+      "export": "uiPort"
+    },
+    "ui_reuse": {
+      "module": "./sdks/typescript/subjects/ui.mjs",
+      "export": "uiReuse"
+    },
+    "ui_idle": {
+      "module": "./sdks/typescript/subjects/ui.mjs",
+      "export": "uiIdle"
+    },
+    "package_files": {
+      "module": "./sdks/typescript/subjects/ui.mjs",
+      "export": "packageFiles"
+    },
+    "ui_reviewer": {
+      "module": "./sdks/typescript/subjects/ui.mjs",
+      "export": "uiReviewer"
+    },
+    "other_clis": {
+      "module": "./sdks/typescript/subjects/ui.mjs",
+      "export": "otherClis"
+    },
+    "ui_tests": {
+      "module": "./sdks/typescript/subjects/ui.mjs",
+      "export": "uiTests"
+    },
+    "review_ui_open": {
+      "module": "./plugins/lastro/subjects/review-ui.mjs",
+      "export": "reviewUiOpen"
     }
   },
   "review": {

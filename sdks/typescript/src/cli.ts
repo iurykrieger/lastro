@@ -15,6 +15,7 @@
  *                    runs the same command again.
  * The default is anthropic when ANTHROPIC_API_KEY is set, handoff otherwise.
  */
+import { spawn } from "node:child_process";
 import { existsSync, readFileSync, realpathSync, unlinkSync, writeFileSync } from "node:fs";
 import { basename, dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -44,6 +45,7 @@ import {
   type ProposalRun,
   type UseCase,
 } from "./proposal.js";
+import { UI_IDLE_MS, UI_PORT, UI_PORTS, forgetUi, reviewAppDir, runningUi, serveReview, uiFile, uiUrl, type UiInfo } from "./ui/server.js";
 import { LEGACY_FILES, WorkspaceError, openWorkspace, writeJson, type Workspace, type WorkspaceConfig } from "./workspace.js";
 import { affectedBy, featureMap, renderFeatureMap, FeatureMapError } from "./features.js";
 import { driveRunner, takeSnapshots } from "./evidence.js";
@@ -102,6 +104,9 @@ const USAGE = `lastro <command> [options]
   feedback <P>                                  the last run's failures, as a brief for whoever writes the code
   apply <P>                                     write the proofs to .lastro/proof/ and sync .lastro/usecases/
   regress [<module.js>] [--export name]         run every use case's passed proofs alone
+  ui [<P>] [--port N]                           serve the review UI on 127.0.0.1 (first free port from 5175, or
+                                                the running one: .lastro/plugin/ui.json) and print the proposal's
+                                                page as { url, pid }; it stops after 30 minutes without a request
 
   <P> is a proposal id (P-001, or 1) or slug; without it, the latest open proposal.
   --dir <path>          workspace (default .lastro)
@@ -113,7 +118,7 @@ interface Args {
 }
 
 /** Flags that never take a value. */
-const BOOLEAN_FLAGS = new Set(["stream", "submitter-cannot-approve", "surfaces"]);
+const BOOLEAN_FLAGS = new Set(["stream", "submitter-cannot-approve", "serve"]);
 
 function parse(argv: string[]): Args {
   const out: Args = { _: [], flags: {} };
@@ -322,6 +327,60 @@ function counting(subjects: Record<string, Subject>, stream: Emit | undefined): 
 }
 
 /** The implementer's brief; for a bootstrap, a reminder that the code is the reference. */
+/** `lastro ui --serve`: the server itself, in the foreground, until it has gone UI_IDLE_MS (or --idle ms) without a request. */
+async function serveUi(dir: string, args: Args): Promise<{ code: number; body: Record<string, unknown> }> {
+  let stopped!: () => void;
+  const done = new Promise<void>((ok) => (stopped = ok));
+  const idleMs = args.flags.idle !== undefined ? Number(args.flags.idle) : process.env.LASTRO_UI_IDLE_MS ? Number(process.env.LASTRO_UI_IDLE_MS) : UI_IDLE_MS;
+  let s: Awaited<ReturnType<typeof serveReview>>;
+  try {
+    s = await serveReview({ dir, idleMs, onIdle: stopped, ...(args.flags.port ? { port: Number(args.flags.port) } : {}) });
+  } catch (e) {
+    throw new Exit(2, { error: `the review UI cannot start: ${(e as Error).message}` });
+  }
+  const info: UiInfo = { url: s.url(), port: s.port, pid: process.pid, dir, startedAt: new Date().toISOString() };
+  writeJson(uiFile(dir), info);
+  const stop = () => void s.close().then(stopped);
+  process.once("SIGTERM", stop);
+  process.once("SIGINT", stop);
+  await done;
+  forgetUi(dir, process.pid);
+  return { code: 0, body: { status: "stopped", port: s.port } };
+}
+
+const healthy = async (info: UiInfo, dir: string) => {
+  try {
+    const r = await fetch(`http://127.0.0.1:${info.port}/api/health`, { signal: AbortSignal.timeout(2000) });
+    return r.ok && ((await r.json()) as { dir?: string }).dir === dir;
+  } catch {
+    return false;
+  }
+};
+
+/** The workspace's review UI: the running server (ui.json) when it answers, else a new one started in the background. */
+async function startUi(dir: string, args: Args): Promise<{ port: number; pid: number; reused: boolean }> {
+  const running = runningUi(dir);
+  if (running && (await healthy(running, dir))) return { port: running.port, pid: running.pid, reused: true };
+  if (!existsSync(join(reviewAppDir(), "index.html")))
+    throw new Exit(2, { error: `the review UI cannot start: the review app is not built in ${reviewAppDir()} (npm run build:ui -w @lastro/review)` });
+  const child = spawn(process.execPath, [fileURLToPath(import.meta.url), "ui", "--serve", "--dir", dir, ...(args.flags.port ? ["--port", args.flags.port] : []), ...(args.flags.idle ? ["--idle", args.flags.idle] : [])], {
+    detached: true,
+    stdio: "ignore",
+    windowsHide: true,
+  });
+  let exited: number | null = null;
+  child.on("exit", (code) => (exited = code ?? 1));
+  child.unref();
+  for (let waited = 0; waited < 15_000; waited += 100) {
+    await new Promise((ok) => setTimeout(ok, 100));
+    if (exited !== null) break;
+    const info = runningUi(dir);
+    if (info && info.pid === child.pid && (await healthy(info, dir))) return { port: info.port, pid: info.pid, reused: false };
+  }
+  if (exited === null) child.kill();
+  throw new Exit(2, { error: args.flags.port ? `the review UI cannot start on port ${args.flags.port}` : `the review UI cannot start: no free port from ${UI_PORT} to ${UI_PORT + UI_PORTS - 1}, or the server failed` });
+}
+
 function feedbackOf(p: Proposal, useCases: UseCase[]): string {
   const text = proposalFeedback(p, useCases);
   return isBootstrap(p) && p.lastRun && !p.lastRun.ok ? `${BOOTSTRAP_FEEDBACK_NOTE}\n\n${text}` : text;
@@ -629,6 +688,15 @@ export async function main(argv: string[], emit?: Emit): Promise<{ code: number;
         const useCases = ws.useCases();
         const run = await regress(useCases, { subjects: await loadSubjects(ws, cfg, args, rest[0]), models: cfg.models, rust: await rustProver(), ...smtOf(cfg) });
         return { code: run.ok ? 0 : 1, body: { status: run.ok ? "no-regressions" : "regressions", ...runBody(run) } };
+      }
+      case "ui": {
+        if (!ws.exists()) throw new Exit(2, { error: `no workspace at ${ws.dir}: run \`lastro init\` first` });
+        if (args.flags.serve) return await serveUi(ws.dir, args);
+        // The proposal's page: the one named, else the latest open proposal, else the list.
+        const open = ws.proposals().filter((p) => p.status !== "applied" && p.status !== "closed");
+        const pid = rest[0] ? ws.proposal(rest[0]).id : open.at(-1)?.id;
+        const ui = await startUi(ws.dir, args);
+        return { code: 0, body: { status: "ui", url: uiUrl(ui.port, pid), pid: ui.pid, port: ui.port, reused: ui.reused, ...(pid ? { proposal: pid } : {}) } };
       }
       default:
         throw new Exit(2, { error: cmd ? `unknown command ${cmd}` : "no command", usage: USAGE });

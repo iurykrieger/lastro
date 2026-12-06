@@ -388,3 +388,45 @@ for await (const line of createInterface({ input: process.stdin })) process.stdo
 		t.Fatalf("a proven use case is refused: %v", body)
 	}
 }
+
+// TestUIThroughTheTSCLI: `lastro-go ui` starts the review UI through the TypeScript CLI, on the same workspace, and
+// says how to start it when Node.js is missing.
+func TestUIThroughTheTSCLI(t *testing.T) {
+	cli := must(filepath.Abs(filepath.Join("..", "..", "..", "typescript", "dist", "src", "cli.js")))
+	if _, err := os.Stat(cli); err != nil {
+		t.Skip("TS SDK not built: run `npm run build -w lastro`")
+	}
+	node, err := exec.LookPath("node")
+	if err != nil {
+		t.Skip("node not found")
+	}
+	dir := filepath.Join(t.TempDir(), ".lastro")
+	ws := []string{"--dir", dir}
+	if code, body := goCLI(t, ws, "init"); code != 0 {
+		t.Fatal(body)
+	}
+	app := t.TempDir()
+	write(t, filepath.Join(app, "index.html"), "<!doctype html>")
+	t.Setenv("LASTRO_NODE_CLI", "node "+cli)
+	t.Setenv("LASTRO_REVIEW_APP", app)
+	t.Setenv("LASTRO_UI_IDLE_MS", "5000")
+	code, body := goCLI(t, ws, "ui")
+	if code != 0 || body["status"] != "ui" || !strings.HasPrefix(body["url"].(string), "http://127.0.0.1:") {
+		t.Fatal(body)
+	}
+	if p, err := os.FindProcess(int(body["pid"].(float64))); err == nil {
+		defer p.Kill()
+	}
+	again, body2 := goCLI(t, ws, "ui")
+	if again != 0 || body2["reused"] != true || body2["pid"] != body["pid"] {
+		t.Fatal(body2)
+	}
+	t.Setenv("PATH", filepath.Dir(filepath.Dir(node))+string(os.PathListSeparator)+t.TempDir())
+	if _, err := exec.LookPath("node"); err == nil {
+		t.Skip("node is still on PATH")
+	}
+	code, body = goCLI(t, ws, "ui")
+	if code != 2 || !strings.Contains(body["error"].(string), "needs Node.js") || !strings.HasPrefix(body["hint"].(string), "npx lastro ui --dir ") {
+		t.Fatal(code, body)
+	}
+}

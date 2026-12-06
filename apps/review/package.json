@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
+    "build:ui": "tsc -b && vite build --outDir ../../sdks/typescript/review --emptyOutDir",
     "serve": "vite build && vite preview",
     "preview": "vite preview",
     "typecheck": "tsc -b",

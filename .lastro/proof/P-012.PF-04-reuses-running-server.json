@@ -1,0 +1,36 @@
+{
+  "id": "P-012.PF-04",
+  "slug": "reuses-running-server",
+  "name": "A second lastro ui reuses the running server",
+  "description": "lastro ui reuses the server exactly when ui.json names one and it answers for this workspace.",
+  "intent": "P-012.I-03",
+  "useCase": "UC-076",
+  "model": "ui_reuse",
+  "subject": "ui_reuse",
+  "check": {
+    "kind": "clause",
+    "ensures": {
+      "op": "iff",
+      "args": [
+        {
+          "var": "out.reused"
+        },
+        {
+          "op": "and",
+          "args": [
+            {
+              "var": "in.recorded"
+            },
+            {
+              "var": "in.answers"
+            }
+          ]
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

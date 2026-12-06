@@ -1,0 +1,9 @@
+{
+  "id": "UC-076",
+  "slug": "serve-review-ui",
+  "name": "Serve the review UI from the CLI",
+  "description": "The lastro npm package ships the review app as a built static site. lastro ui [<P>] serves it with the review API over the workspace in .lastro/, on 127.0.0.1 only, on the first free port from 5175, and prints {url, pid} as JSON with the proposal page's address. One server runs per workspace: a second lastro ui reuses it through .lastro/plugin/ui.json. The server stops after 30 minutes without a request. The Go and .NET CLIs start the same server through the TS CLI when Node is installed and otherwise print how to start it.",
+  "history": [
+    "P-012"
+  ]
+}

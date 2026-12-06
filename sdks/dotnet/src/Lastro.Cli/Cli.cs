@@ -536,6 +536,8 @@ public static class Cli
                     if (previous is not null)
                     {
                         p = Proposals.CarryReview(previous, p);
+                        // Every review carried over and nothing waits: the reviewer's approval stands, bound to the current use cases.
+                        if (Proposals.Pending(p).Count == 0 && string.IsNullOrEmpty(p.Hash)) p = Proposals.Approve(p, useCases);
                         p.Slug = previous.Slug; // slugs are stable
                     }
                     else if (named.Success) p.Slug = named.Groups[2].Value;

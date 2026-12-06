@@ -30,6 +30,10 @@ import {
   type ProposeOut,
   type Subject,
   type UseCase,
+  type ViewOut,
+  checkView,
+  checkViews,
+  hashOf,
 } from "../src/index.js";
 
 const MODEL: Model = {
@@ -352,6 +356,88 @@ test("a re-extraction request shows the reviewed intents and asks to repeat them
   // A first extraction asks exactly what it asked before.
   assert.equal(proposeUserPrompt(PROSE_1, []), proposeUserPrompt(PROSE_1, [], reviewProposal(first, "ana").done() && undefined));
   assert.ok(!proposeUserPrompt(PROSE_1, []).includes("reviewed-intents"));
+});
+
+// ---------------------------------------------------------------------------
+// Views extracted with the intents (P-009)
+// ---------------------------------------------------------------------------
+
+const EMPTY_VIEW: ViewOut = { kind: "table", title: "", model: "", fields: [], rows: [], blocks: [], nodes: [], edges: [] };
+const FEE_TABLE: ViewOut = { ...EMPTY_VIEW, title: "Fee by subtotal", model: "shipping_fee", fields: ["subtotal", "member", "fee"], rows: [["99", "false", "15"], ["100", "false", "0"]] };
+const CHECKOUT_LAYOUT: ViewOut = {
+  ...EMPTY_VIEW,
+  kind: "layout",
+  title: "Checkout after the change",
+  blocks: [
+    { id: "page", block: "page", label: "Checkout", mark: "same", parent: "" },
+    { id: "fee", block: "text", label: "Free shipping from 100", mark: "add", parent: "page" },
+  ],
+};
+
+test("views: extraction keeps valid views on their intent and drops the others with a warning", async () => {
+  const out = structuredClone(EXTRACT_1);
+  out.intents[0]!.views = [
+    FEE_TABLE,
+    CHECKOUT_LAYOUT,
+    { ...EMPTY_VIEW, kind: "pie", title: "A pie" },
+    { ...FEE_TABLE, title: "Unknown field", fields: ["subtotal", "discount"], rows: [] },
+    { ...CHECKOUT_LAYOUT, title: "Unknown block", blocks: [{ id: "x", block: "carousel" as never, label: "", mark: "add", parent: "" }] },
+    { ...EMPTY_VIEW, kind: "statechart", title: "Dangling edge", nodes: [{ id: "cart", label: "Cart" }], edges: [{ from: "cart", to: "paid", label: "pay" }] },
+  ];
+  const warnings: string[] = [];
+  const p = await extractProposal(answers(out, DERIVE_1), { id: "P-001", prose: PROSE_1, submittedBy: "ana", useCases: [], policy, models, warnings });
+  assert.deepEqual(p.intents[0]!.views, [
+    { kind: "table", title: "Fee by subtotal", model: "shipping_fee", fields: ["subtotal", "member", "fee"], rows: [["99", "false", "15"], ["100", "false", "0"]] },
+    { kind: "layout", title: "Checkout after the change", blocks: CHECKOUT_LAYOUT.blocks },
+  ]);
+  assert.equal(p.intents[1]!.views, undefined);
+  assert.deepEqual(warnings, [
+    'P-001.I-01: dropped view 3 ("A pie"): unknown kind "pie"',
+    'P-001.I-01: dropped view 4 ("Unknown field"): unknown field "discount" in model "shipping_fee"',
+    'P-001.I-01: dropped view 5 ("Unknown block"): unknown block "carousel"',
+    'P-001.I-01: dropped view 6 ("Dangling edge"): edge cart -> paid names unknown node "paid"',
+  ]);
+  // The catalog and the shapes it checks.
+  assert.deepEqual(checkView({ ...EMPTY_VIEW, kind: "heatmap", title: "h", fields: ["a", "b"] }).problems, ["a heatmap needs exactly 3 fields"]);
+  assert.deepEqual(checkView({ ...EMPTY_VIEW, kind: "line", title: "l", fields: ["x", "y"], rows: [["1"]] }).problems, ["row 1 has 1 values for 2 fields"]);
+  assert.deepEqual(checkView({ ...FEE_TABLE, model: "billing" }).problems, ['unknown model "billing"']);
+  assert.deepEqual(checkView({ ...EMPTY_VIEW, kind: "flow", title: "f", nodes: [{ id: "a", label: "A" }, { id: "b", label: "B" }], edges: [{ from: "a", to: "b", label: "" }] }).view, {
+    kind: "flow",
+    title: "f",
+    nodes: [{ id: "a", label: "A" }, { id: "b", label: "B" }],
+    edges: [{ from: "a", to: "b", label: "" }],
+  });
+});
+
+test("views: the shared fixture (also read by the Go and .NET SDKs) checks out the same", () => {
+  const fx = JSON.parse(readFileSync(new URL("../../test/views.fixture.json", import.meta.url), "utf8"));
+  const out = checkViews("P-001.I-01", fx.views, fx.models);
+  assert.deepEqual({ ...out, hash: hashOf(out.views) }, fx.expected);
+});
+
+test("views: the hash covers them, and a re-extraction that changes them sends the intent back to review", async () => {
+  const out = structuredClone(EXTRACT_1);
+  out.intents[0]!.views = [FEE_TABLE];
+  const first = approveProposal(reviewProposal(await extractProposal(answers(out, DERIVE_1), { id: "P-001", prose: PROSE_1, submittedBy: "ana", useCases: [], policy, models }), "ana").approveAll().done(), []);
+  assert.ok(isProposalApproved(first));
+  const tampered = structuredClone(first);
+  tampered.intents[0]!.views![0]!.rows![0]![2] = "0";
+  assert.equal(isProposalApproved(tampered), false);
+  // Same views: the review carries over.
+  const same = carryProposalReview(first, await extractProposal(answers(out, DERIVE_1), { id: "P-001", prose: PROSE_1, submittedBy: "ana", useCases: [], policy, models }));
+  assert.deepEqual(same.intents.map((i) => i.status), ["approved", "approved", "approved"]);
+  // Changed views: back to review, with what was approved.
+  const changed = structuredClone(out);
+  changed.intents[0]!.views = [{ ...FEE_TABLE, rows: [["100", "false", "0"]] }];
+  const again = carryProposalReview(first, await extractProposal(answers(changed, DERIVE_1), { id: "P-001", prose: PROSE_1, submittedBy: "ana", useCases: [], policy, models }));
+  assert.deepEqual(again.intents.map((i) => i.status), ["proposed", "approved", "approved"]);
+  assert.deepEqual(again.intents[0]!.previous?.views, first.intents[0]!.views);
+  // The re-extraction request repeats the approved views, and names the models views may use.
+  let seen = "";
+  await extractProposal(async (req) => ((seen = req.user), structuredClone(out)), { id: "P-001", prose: PROSE_1, submittedBy: "ana", useCases: [], policy, models, previous: first });
+  assert.deepEqual(previousReviewedIntents(first)[0]!.views, first.intents[0]!.views);
+  assert.ok(seen.includes(`<models>\n${JSON.stringify([{ name: "shipping_fee", inputs: ["subtotal", "member"], outputs: ["fee"] }], null, 2)}\n</models>`));
+  assert.ok(!proposeUserPrompt(PROSE_1, []).includes("<models>"));
 });
 
 // ---------------------------------------------------------------------------

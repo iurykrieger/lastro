@@ -104,10 +104,73 @@ func TestCarryReviewBySlugAndPrevious(t *testing.T) {
 	if cleared.Intents[0].Previous != nil {
 		t.Fatal("approving clears the previous wording")
 	}
-	if p := ProposeUserPrompt("x", nil, &reviewed); len(p) < len(ReviewedIntentsRule) || p[:len(ReviewedIntentsRule)] != ReviewedIntentsRule {
+	if p := ProposeUserPrompt("x", nil, &reviewed, nil); len(p) < len(ReviewedIntentsRule) || p[:len(ReviewedIntentsRule)] != ReviewedIntentsRule {
 		t.Fatal("a re-extraction request starts with the reviewed-intents rule")
 	}
-	if ProposeUserPrompt("x", nil) != ProposeUserPrompt("x", nil, nil) {
+	if ProposeUserPrompt("x", nil, nil, nil) != ProposeUserPrompt("x", nil, nil, map[string]Model{}) {
 		t.Fatal("a first extraction asks what it asked before")
 	}
+}
+
+// P-009: the views fixture the TS SDK writes and checks: same kept views, same warnings, same hash.
+func TestViewsFixture(t *testing.T) {
+	b, err := os.ReadFile(filepath.Join("..", "typescript", "test", "views.fixture.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	var fx struct {
+		Models   map[string]Model `json:"models"`
+		Views    []ViewOut        `json:"views"`
+		Expected struct {
+			Views    json.RawMessage `json:"views"`
+			Warnings []string        `json:"warnings"`
+			Hash     string          `json:"hash"`
+		} `json:"expected"`
+	}
+	if err := json.Unmarshal(b, &fx); err != nil {
+		t.Fatal(err)
+	}
+	views, warnings := CheckViews("P-001.I-01", fx.Views, fx.Models)
+	if !reflect.DeepEqual(warnings, fx.Expected.Warnings) {
+		t.Fatalf("warnings:\n%q\nwant\n%q", warnings, fx.Expected.Warnings)
+	}
+	got, _ := json.Marshal(views)
+	var want any
+	_ = json.Unmarshal(fx.Expected.Views, &want)
+	if g, w := string(got), mustCanon(want); mustCanon(json.RawMessage(got)) != w {
+		t.Fatalf("views:\n%s\nwant\n%s", g, w)
+	}
+	if h, _ := HashOf(views); h != fx.Expected.Hash {
+		t.Fatalf("hash %s, want %s", h, fx.Expected.Hash)
+	}
+	// Changed views send an approved intent back to review, with the approved views as Previous.
+	in, out := shippingExtraction(t)
+	in.Models = fx.Models
+	out.Intents[0].Views = fx.Views[:1]
+	first, err := ProposalFromExtraction(in, out)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(first.Intents[0].Views) != 1 {
+		t.Fatal(first.Intents[0].Views)
+	}
+	if first, err = ReviewProposal(first, "ana").ApproveAll().Done(); err != nil {
+		t.Fatal(err)
+	}
+	out.Intents[0].Views = fx.Views[1:2]
+	next, _ := ProposalFromExtraction(in, out)
+	again := CarryProposalReview(first, next)
+	if again.Intents[0].Status != "proposed" || again.Intents[0].Previous == nil || len(again.Intents[0].Previous.Views) != 1 || again.Intents[0].Previous.Views[0].Kind != "table" {
+		t.Fatal(again.Intents[0])
+	}
+}
+
+func mustCanon(v any) string {
+	if raw, ok := v.(json.RawMessage); ok {
+		var x any
+		_ = json.Unmarshal(raw, &x)
+		v = x
+	}
+	s, _ := CanonicalJSON(v)
+	return s
 }

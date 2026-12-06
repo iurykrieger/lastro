@@ -212,15 +212,11 @@ test("proofs live in .lastro/proof, and the CLI page shows how to derive them fr
   await expect(page.locator("figure[data-code]", { hasText: "lastro prove --usecases" }).first()).toBeVisible();
 });
 
-test("the runtime pages cover the feature map, state machines, drivers and evidence, linked from the CLI", async ({ page }) => {
-  await page.goto("#/runtime/state-machines");
-  await expect(page.locator("figure[data-code]", { hasText: '"method": "bfs"' })).toContainText('"actor": 2');
-  await page.goto("#/runtime/drivers");
-  for (const h of ["Web", "Android and iOS with Appium", "HTTP, commands and data", "JSON lines"]) await expect(page.getByRole("heading", { name: h, exact: true })).toBeVisible();
-  await page.goto("#/runtime/evidence");
-  await expect(page.locator("figure[data-code]", { hasText: "waiting-for-review" })).toContainText('"signoffsDue"');
+test("the intents page explains the views extracted with each intent, and the CLI page links to it", async ({ page }) => {
+  await page.goto("#/concepts/intents");
+  await expect(page.getByRole("heading", { level: 2, name: "Views beside each intent" })).toBeVisible();
+  await expect(page.locator("main")).toContainText("never code and never an expression");
   await page.goto("#/cli/overview");
-  await expect(page.getByRole("heading", { name: "map, snapshot and explore", exact: true })).toBeVisible();
-  await page.locator("main").getByRole("link", { name: "feature map", exact: true }).first().click();
-  await expect(page.getByRole("heading", { level: 1, name: "Features and the feature map" })).toBeVisible();
+  await page.locator("main").getByRole("link", { name: "views", exact: true }).click();
+  await expect(page).toHaveURL(/#\/concepts\/intents$/);
 });

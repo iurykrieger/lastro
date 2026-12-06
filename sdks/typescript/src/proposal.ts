@@ -12,6 +12,7 @@
  */
 import type { SmtSolver } from "./smt.js";
 import { canonicalJson, hashOf } from "./artifact.js";
+import { checkViews, type IntentView, type ViewOut } from "./views.js";
 import { show, validateExpr, type Expr } from "./spec/expr.js";
 import { sha256Hex } from "./sha256.js";
 import type { RustMachineReport, RustProver, StepRow } from "./rust.js";
@@ -131,6 +132,8 @@ export interface ProposalIntent {
   previous?: PreviousWording;
   /** Bootstrap: the files, tests and commits the behavior was read from. */
   grounds?: Grounds;
+  /** Pictures extracted with the intent (P-009). Covered by the proposal's hash, so approving the intent approves them. */
+  views?: IntentView[];
 }
 
 /** The wording a reviewer approved before a re-extraction sent the intent back to review. */
@@ -139,6 +142,8 @@ export interface PreviousWording {
   /** The slug of the use case the approved intent changed. */
   useCase: string;
   approvals: string[];
+  /** The views the reviewer approved, when the approved intent had any. */
+  views?: IntentView[];
 }
 
 export interface UseCaseChange {
@@ -320,6 +325,8 @@ export interface ProposeOut {
     beyondProofReason: string; // "none" unless beyond-proof
     quote: string;
     replaces: ProofReplacement[];
+    /** Views bound to the intent; optional so that answers without them (bootstrap) still read. */
+    views?: ViewOut[];
   }[];
   useCases: { slug: string; change: ChangeKind; name: string; after: string; links?: LinksOut }[];
   decisions: { slug: string; name: string; question: string; options: DecisionOption[]; recommended: number; intents: string[] }[];
@@ -344,6 +351,10 @@ export interface ProposeInput {
   reserved?: string[];
   /** On a re-extraction: the proposal as reviewed so far. Its reviewed intents go into the request so the AI keeps their wording. */
   previous?: Proposal;
+  /** The models views may name; a view naming another model or an unknown field is dropped. */
+  models?: Record<string, Model>;
+  /** Filled with one line per dropped view. */
+  warnings?: string[];
 }
 
 /** Use-case ids reserved by the adds of proposals that are not applied or closed (excluding `except`). */
@@ -430,6 +441,8 @@ export function proposalFromExtraction(input: ProposeInput, out: ProposeOut): Pr
         if (!owner) problems.push(`${iid}: replaces unknown proof ${r.proof}`);
         else if (owner.id !== useCase) problems.push(`${iid}: replaces ${r.proof}, which belongs to ${owner.id}, not ${useCase}`);
       }
+    const checked = checkViews(iid, d.views, input.models);
+    input.warnings?.push(...checked.warnings);
     return {
       id: iid,
       slug: d.slug,
@@ -443,6 +456,7 @@ export function proposalFromExtraction(input: ProposeInput, out: ProposeOut): Pr
       replaces,
       status: "proposed" as const,
       approvals: [],
+      ...(checked.views.length ? { views: checked.views } : {}),
     };
   });
 
@@ -533,14 +547,14 @@ export function useCaseSlugOf(p: Proposal, useCase: string): string {
  * request keeps the approvals of untouched files. An intent with the same change,
  * use case slug and description (ignoring case and spacing) keeps its status and approvals;
  * an amended one is reapplied when the LLM repeats its original reading of the same
- * quote. Everything else needs review; an intent that was approved or amended before
+ * quote. A change to an intent's views counts like a change to its text. Everything else needs review; an intent that was approved or amended before
  * (same slug, or same quote) comes back with the wording the reviewer approved as
  * `previous`. Decisions with the same question keep their answer, and threads carry over.
  */
 export function carryProposalReview(previous: Proposal, next: Proposal): Proposal {
   const out = structuredClone(next);
   const norm = (s: string) => s.replace(/\s+/g, " ").trim().toLowerCase();
-  const key = (p: Proposal, i: ProposalIntent, d: string) => `${i.change}|${useCaseSlugOf(p, i.useCase)}|${norm(d)}`;
+  const key = (p: Proposal, i: ProposalIntent, d: string) => `${i.change}|${useCaseSlugOf(p, i.useCase)}|${norm(d)}|${canonicalJson(i.views ?? [])}`;
   const reviewed = previous.intents.filter((i) => i.status !== "proposed" || i.approvals.length);
   for (const it of out.intents) {
     const same = reviewed.find((p) => key(previous, p, p.description) === key(out, it, it.description));
@@ -549,7 +563,7 @@ export function carryProposalReview(previous: Proposal, next: Proposal): Proposa
     if (!from) {
       const before = previous.intents.find((p) => p.slug === it.slug) ?? previous.intents.find((p) => norm(p.source.quote) === norm(it.source.quote));
       if (before && (before.status === "approved" || before.status === "amended"))
-        it.previous = { description: before.description, useCase: useCaseSlugOf(previous, before.useCase), approvals: [...before.approvals] };
+        it.previous = { description: before.description, useCase: useCaseSlugOf(previous, before.useCase), approvals: [...before.approvals], ...(before.views?.length ? { views: structuredClone(before.views) } : {}) };
       else if (before?.previous && before.status === "proposed") it.previous = structuredClone(before.previous);
       continue;
     }

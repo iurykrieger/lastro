@@ -285,6 +285,9 @@ for await (const line of createInterface({ input: process.stdin })) process.stdo
 	if req := string(must(os.ReadFile(tsBody["request"].(string)))); !strings.Contains(req, "<reviewed-intents>") {
 		t.Fatal("the re-extraction request lists the reviewed intents")
 	}
+	if req := string(must(os.ReadFile(tsBody["request"].(string)))); !strings.Contains(req, "<models>") {
+		t.Fatal("the extraction request names the models views may use (P-009)")
+	}
 
 	// Both ask the same derive question; the TS CLI derives, the Go CLI proves.
 	_, tsBody = ts("derive", "P-001")

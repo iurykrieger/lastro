@@ -216,6 +216,7 @@ export function summary(p: Proposal, useCases: UseCase[]) {
       replaces: i.replaces.map((r) => ({ ...r, description: proofs.find((x) => x.id === r.proof)?.description ?? null })),
       ...(i.grounds ? { grounds: i.grounds } : {}),
       ...(i.previous ? { previous: i.previous } : {}),
+      ...(i.views?.length ? { views: i.views.map((v) => ({ kind: v.kind, title: v.title })) } : {}),
     })),
     decisions: p.decisions.map((d) => ({ id: d.id, origin: d.origin, question: d.question, options: d.options.map((o) => o.label), chosen: d.chosen ?? null, recommended: d.recommended })),
     threads: p.threads.filter((t) => !t.resolved).map((t) => ({ id: t.id, on: t.on, by: t.by, comments: t.comments })),
@@ -390,7 +391,8 @@ export async function main(argv: string[], emit?: Emit): Promise<{ code: number;
         const previous = args.flags.proposal ? ws.proposal(args.flags.proposal) : existing;
         const id = previous?.id ?? named?.[1] ?? ws.nextProposalId();
         const submittedBy = args.flags.as ?? previous?.submittedBy ?? process.env.LASTRO_USER ?? "submitter";
-        let p = await extractProposal(await pickAsk(args, ws.dir), { id, prose, submittedBy, useCases, policy: cfg.review, reserved: reservedUseCaseIds(ws.proposals(), id), previous });
+        const warnings: string[] = [];
+        let p = await extractProposal(await pickAsk(args, ws.dir), { id, prose, submittedBy, useCases, policy: cfg.review, reserved: reservedUseCaseIds(ws.proposals(), id), previous, models: cfg.models, warnings });
         if (previous) p = carryProposalReview(previous, p);
         const slug = previous?.slug ?? named?.[2];
         if (slug) p.slug = slug; // slugs are stable
@@ -403,51 +405,7 @@ export async function main(argv: string[], emit?: Emit): Promise<{ code: number;
         p = await snapshotSide(ws, cfg, args, p, useCases, "before");
         ws.writeProposal(p);
         const s = summary(p, useCases);
-        return { code: s.ready ? 0 : 1, body: { status: "proposed", file: ws.proposalPath(p), ...s, ...(p.snapshots?.length ? { snapshots: p.snapshots.length } : {}) } };
-      }
-      case "map": {
-        const useCases = ws.useCases();
-        const p = rest[0] ? ws.proposal(rest[0]) : undefined;
-        const live = p ? p.useCases : [];
-        const features = [
-          ...useCases.map((u) => {
-            const c = live.find((x) => x.useCase === u.id && x.change === "modify");
-            return c ? { ...u, surfaces: c.surfaces, dependsOn: c.dependsOn } : u;
-          }),
-          ...live.filter((c) => c.change === "add").map((c) => ({ id: c.useCase, slug: c.slug, name: c.name, surfaces: c.surfaces, dependsOn: c.dependsOn })),
-        ];
-        try {
-          const map = featureMap(features, live.filter((c) => c.change === "remove").map((c) => c.useCase));
-          const affected = p ? affectedBy(map, live.map((c) => c.useCase)) : [];
-          return { code: 0, body: { status: "map", ...(p ? { proposal: p.id, changed: live.map((c) => c.useCase), affected } : {}), features: map.features, unreachable: map.features.filter((f) => !f.reachable).map((f) => f.id), text: renderFeatureMap(map, affected) } };
-        } catch (e) {
-          if (e instanceof FeatureMapError) return { code: 1, body: { status: "invalid-map", error: e.message, cycle: e.cycle } };
-          throw e;
-        }
-      }
-      case "explore": {
-        // A state machine over a recorded step table, as the Rust prover takes it: the cross-check of the engines.
-        const text = rest[0] ? readFileSync(rest[0], "utf8") : readFileSync(0, "utf8");
-        let req: { machine: MachineModel; clauses?: MachineClause[]; table?: { input: Env; output: Env | null }[]; limit?: number; path?: MachineEvent[] };
-        try {
-          req = JSON.parse(text);
-        } catch (e) {
-          return { code: 2, body: { error: `explore needs {machine, clauses, table}: ${(e as Error).message}` } };
-        }
-        const step = tableStep(req.table ?? []);
-        const limit = req.limit ? { limit: req.limit } : {};
-        const report = await exploreMachine(req.machine, step, req.clauses ?? [], limit);
-        const chart = await statechart(req.machine, step, req.clauses ?? [], req.path ?? [], limit);
-        return { code: 0, body: { status: "explored", report, statechart: chart, mermaid: mermaidStatechart(chart) } };
-      }
-      case "snapshot": {
-        const cfg = ws.config();
-        const useCases = ws.useCases();
-        const p0 = ws.proposal(rest[0]);
-        const side = rest[1] === "after" ? "after" : "before";
-        const p = await snapshotSide(ws, withSetup(cfg, p0), args, p0, useCases, side, true);
-        ws.writeProposal(p);
-        return { code: 0, body: { status: "snapshots", proposal: p.id, side, snapshots: (p.snapshots ?? []).filter((x) => x.side === side), ...(side === "after" ? { comparisons: p.comparisons ?? [], unexpected: p.unexpected ?? [] } : {}) } };
+        return { code: s.ready ? 0 : 1, body: { status: "proposed", file: ws.proposalPath(p), ...s, ...(warnings.length ? { warnings } : {}) } };
       }
       case "scan": {
         const digest = scanRepo(ws.root, scanOptions(args));

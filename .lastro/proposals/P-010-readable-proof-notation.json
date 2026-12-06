@@ -15,7 +15,7 @@
       "name": "Clauses render as when and ensures blocks",
       "description": "renderProof(proof, model) renders a clause as `proof <id> on <model>`, a `when` block with its requires (left out when there is none) and an `ensures` block, each top-level `and` split into one condition per line and nested expressions kept on their line, in parentheses only where precedence needs them.",
       "change": "add",
-      "useCase": "UC-072",
+      "useCase": "UC-074",
       "provability": "formal",
       "source": {
         "quote": "`renderProof(proof, model)` renders one proof as text. A clause opens with `proof <id> on <model>`, then a `when` block\nwith its requires (omitted when there is none) and an `ensures` block.",
@@ -32,7 +32,7 @@
       "name": "Scenarios render as given and expect",
       "description": "A scenario renders as `given` with each field of its input on its own line, then `expect` with its expression.",
       "change": "add",
-      "useCase": "UC-072",
+      "useCase": "UC-074",
       "provability": "formal",
       "source": {
         "quote": "A scenario renders as `given` with the\ninput's fields one per line and `expect` with its expression.",
@@ -49,7 +49,7 @@
       "name": "Operators print as words or plain ASCII signs",
       "description": "Operators print as and, or, not, if … then … else …, implies, exactly when (iff), =, !=, <, <=, >, >=, +, -, *, is one of {…} (in), and a def call as name(args); inputs print as input.<name> and outputs as output.<name>.",
       "change": "add",
-      "useCase": "UC-072",
+      "useCase": "UC-074",
       "provability": "formal",
       "source": {
         "quote": "Operators are words or ASCII signs a reader knows",
@@ -151,7 +151,7 @@
       "name": "Each condition shows its quote above it",
       "description": "The notation prints each condition's quote as a comment line above it (-- \"...\"); proofs derived before this change, which have no quotes, render without comments.",
       "change": "add",
-      "useCase": "UC-072",
+      "useCase": "UC-074",
       "provability": "formal",
       "source": {
         "quote": "The\nnotation prints each quote as a comment above its condition",
@@ -168,7 +168,7 @@
       "name": "The review app shows proofs as rules next to the intent",
       "description": "The review app shows each proof in the notation under the intent it checks; hovering or focusing a condition highlights its quote in the intent's text, and a toggle shows the raw LSL JSON instead.",
       "change": "add",
-      "useCase": "UC-073",
+      "useCase": "UC-075",
       "provability": "empirical",
       "source": {
         "quote": "The review app shows each proof in the notation, under the intent it checks; hovering or focusing a condition\n  highlights its quote in the intent's text, and a toggle shows the raw LSL JSON instead.",
@@ -253,7 +253,7 @@
       "name": "The docs explain how to read the notation",
       "description": "The docs gain a page on reading the notation, with the operators table, whose examples run through the SDKs.",
       "change": "add",
-      "useCase": "UC-072",
+      "useCase": "UC-074",
       "provability": "empirical",
       "source": {
         "quote": "The docs gain a page on reading the notation, with the operators table, and their examples run through the SDKs.",
@@ -284,7 +284,7 @@
   ],
   "useCases": [
     {
-      "useCase": "UC-072",
+      "useCase": "UC-074",
       "slug": "read-proofs-as-rules",
       "change": "add",
       "name": "Read proofs as rules",
@@ -354,7 +354,7 @@
       ]
     },
     {
-      "useCase": "UC-073",
+      "useCase": "UC-075",
       "slug": "see-proofs-next-to-their-words",
       "change": "add",
       "name": "See each proof next to the words it checks",

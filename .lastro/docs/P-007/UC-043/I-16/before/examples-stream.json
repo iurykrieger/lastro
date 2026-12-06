@@ -1,0 +1,39 @@
+{
+  "model": "stream",
+  "subject": "stream",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "codeOk": false
+      },
+      "before": {
+        "sameExit": true,
+        "oneObjectPerLine": true,
+        "startFirst": true,
+        "resultLast": true,
+        "sameResult": true,
+        "clauseEvents": 0,
+        "proofEvents": 1,
+        "startNamesProofs": true,
+        "proofs": 1
+      }
+    },
+    {
+      "input": {
+        "codeOk": true
+      },
+      "before": {
+        "sameExit": true,
+        "oneObjectPerLine": true,
+        "startFirst": true,
+        "resultLast": true,
+        "sameResult": true,
+        "clauseEvents": 0,
+        "proofEvents": 1,
+        "startNamesProofs": true,
+        "proofs": 1
+      }
+    }
+  ]
+}

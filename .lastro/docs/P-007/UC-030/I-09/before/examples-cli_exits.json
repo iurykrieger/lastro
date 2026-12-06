@@ -1,0 +1,84 @@
+{
+  "model": "cli_exits",
+  "subject": "cli_exits",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "situation": "no-command"
+      },
+      "before": {
+        "exit": 2,
+        "json": true,
+        "refusedPending": false,
+        "approvalsWritten": true
+      }
+    },
+    {
+      "input": {
+        "situation": "unknown-command"
+      },
+      "before": {
+        "exit": 2,
+        "json": true,
+        "refusedPending": false,
+        "approvalsWritten": true
+      }
+    },
+    {
+      "input": {
+        "situation": "status-empty"
+      },
+      "before": {
+        "exit": 0,
+        "json": true,
+        "refusedPending": false,
+        "approvalsWritten": true
+      }
+    },
+    {
+      "input": {
+        "situation": "propose-unanswered"
+      },
+      "before": {
+        "exit": 3,
+        "json": true,
+        "refusedPending": false,
+        "approvalsWritten": true
+      }
+    },
+    {
+      "input": {
+        "situation": "review-without-as"
+      },
+      "before": {
+        "exit": 2,
+        "json": true,
+        "refusedPending": false,
+        "approvalsWritten": true
+      }
+    },
+    {
+      "input": {
+        "situation": "derive-pending"
+      },
+      "before": {
+        "exit": 1,
+        "json": true,
+        "refusedPending": true,
+        "approvalsWritten": true
+      }
+    },
+    {
+      "input": {
+        "situation": "status-open"
+      },
+      "before": {
+        "exit": 1,
+        "json": true,
+        "refusedPending": false,
+        "approvalsWritten": true
+      }
+    }
+  ]
+}

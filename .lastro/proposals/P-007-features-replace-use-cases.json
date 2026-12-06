@@ -7,7 +7,7 @@
   "status": "approved",
   "submittedBy": "iury",
   "prose": "# Features replace use cases\n\nThe application is its list of features. \"Feature\" is the word the business already uses for what a product does\nfor its users, so Lastro uses it everywhere it said \"use case\": in the files, the ids, the CLI, the SDKs' public\nAPI, the prompts, the review app, the plugin, the board, the receipt and the docs. A feature has the same fields, the\nsame history and the same proofs a use case had, and every rule that held for use cases holds for features.\n\n## What a feature is\n\nA feature is broader than a use case and is written around the functionality itself: what the product lets its users\ndo, in the business's words, with the complete behavior of that functionality as the code implements it. The\nextraction and survey prompts write and group features that way.\n\nAn intent is the intention to change the application: it modifies one or more existing features, adds a new one or\nremoves one. A modify intent names every feature it changes, and each of those features' new description combines all\nthe intents that change it.\n\n## Files and ids\n\nEach feature lives in `.lastro/features/<id>-<slug>.json` and is numbered F-001, F-002... with the next free\nnumber, never reused. Proofs derived straight from a feature are numbered inside it (F-003.PF-01); proofs that came\nfrom a proposal keep their proposal id. A proof file names its feature in a `feature` field. A proposal's intents\nname the features they add, modify or remove, and its baseline is the hash over the canonical features.\n\nThis repository's own use cases are migrated once, as part of this change: each use case becomes the feature with\nthe same number (UC-003 becomes F-003), every proof and proposal that names it is rewritten with the new id, and\n`.lastro/usecases/` is removed. Lastro keeps no reader for the old layout and no old names: the framework has no\nusers yet.\n\n## Commands and API\n\n`lastro derive --features`, `lastro prove --features` and every other option that took use cases take features;\n`--usecases` no longer exists. In the TypeScript, Go and .NET SDKs every public type, function and field that said\nuse case says feature, with no aliases. The extraction and derivation prompts and their schemas say feature, and\nthe .NET and Go prompts are generated from the TypeScript ones as before.\n\n## What people see\n\nThe review app, the plugin's review, the progress board and the receipt say feature and show F- ids. The docs\nexplain features as what the product does for its users, in the user's words, and nothing in the repository says use\ncase any more.",
-  "baseline": "sha256:e1df572be471d7f3a5c74a900afa64c438ffb7d13755a66229196de4ecbc7c07",
+  "baseline": "sha256:2443f196b30614500f4fdf88ec53d83ceb52a1c3704c0bee0b31696067466a25",
   "intents": [
     {
       "id": "P-007.I-01",
@@ -529,8 +529,8 @@
       "slug": "extract-intents",
       "change": "modify",
       "name": "Extract intents from prose",
-      "before": "propose(prose, { submittedBy }) creates the next proposal file in .lastro/proposals/ with status open and sends the prose and the current use cases to an LLM through an AskJson transport with a fixed system prompt and JSON Schema (step \"extract\"). The answer lists intents, each the addition, removal or change of exactly one use case: id (P-n.I-nn), slug, name, a natural-language description of the change, change (add, modify or remove), the use case (an existing id, or a newly reserved id and slug for an add), a provability (formal, empirical, beyond-proof), a beyondProofReason (\"none\" or one of the five reasons) and a verbatim quote, and replaces: the existing proofs of that use case the new behavior contradicts, each with a reason (extraction receives every touched use case with its proofs in readable notation; for a remove the SDK lists every proof of the use case itself); one resulting use case per touched use case with its name and, for add and modify, the complete new description (after), all its intents combined, and the intents that produce it; decisions that reference intents by zero-based index; and notPromised items. The SDK fills each modify and remove with the use case's current description (before); the LLM never supplies it. The proposal (lastro: proposal/v1) records the baseline (sha256 over the canonical use cases without their proofs), the submitter, every intent proposed with no approvals, decisions D1, D2... with origin extraction, and the review policy. Intents have no kind. Without an LLM transport or a custom extractor, propose() throws.",
-      "after": "propose(prose, { submittedBy }) creates the next proposal file in .lastro/proposals/ with status open and sends the prose and the current features to an LLM through an AskJson transport with a fixed system prompt and JSON Schema (step \"extract\"). The answer lists intents, each the addition, removal or change of exactly one feature: id (P-n.I-nn), slug, name, a natural-language description of the change, change (add, modify or remove), the feature (an existing id, or a newly reserved id and slug for an add), a provability (formal, empirical, beyond-proof), a beyondProofReason (\"none\" or one of the five reasons) and a verbatim quote, and replaces: the existing proofs of that feature the new behavior contradicts, each with a reason (extraction receives every touched feature with its proofs in readable notation; for a remove the SDK lists every proof of the feature itself); one resulting feature per touched feature with its name and, for add and modify, the complete new description (after), all its intents combined, and the intents that produce it; decisions that reference intents by zero-based index; and notPromised items. The SDK fills each modify and remove with the feature's current description (before); the LLM never supplies it. The proposal (lastro: proposal/v1) records the baseline (sha256 over the canonical features without their proofs), the submitter, every intent proposed with no approvals, decisions D1, D2... with origin extraction, and the review policy. Intents have no kind. Without an LLM transport or a custom extractor, propose() throws. Features are written and grouped at the level of a functionality: what the product lets its users do, in the business's words, with its complete behavior. An intent modifies one or more existing features, adds a new one or removes one; a modify intent names every feature it changes, and each changed feature's after combines all the intents that change it.",
+      "before": "propose(prose, { submittedBy }) creates the next proposal file in .lastro/proposals/ with status open and sends the prose and the current use cases to an LLM through an AskJson transport with a fixed system prompt and JSON Schema (step \"extract\"). The answer lists intents, each the addition, removal or change of exactly one use case: id (P-n.I-nn), slug, name, a natural-language description of the change, change (add, modify or remove), the use case (an existing id, or a newly reserved id and slug for an add), a provability (formal, empirical, beyond-proof), a beyondProofReason (\"none\" or one of the five reasons) and a verbatim quote, and replaces: the existing proofs of that use case the new behavior contradicts, each with a reason (extraction receives every touched use case with its proofs in readable notation; for a remove the SDK lists every proof of the use case itself); one resulting use case per touched use case with its name and, for add and modify, the complete new description (after), all its intents combined, and the intents that produce it; decisions that reference intents by zero-based index; and notPromised items. The SDK fills each modify and remove with the use case's current description (before); the LLM never supplies it. The proposal (lastro: proposal/v1) records the baseline (sha256 over the canonical use cases without their proofs), the submitter, every intent proposed with no approvals, decisions D1, D2... with origin extraction, and the review policy. Intents have no kind. Without an LLM transport or a custom extractor, propose() throws. A re-extraction request also includes every reviewed intent of the previous extraction with its status, use case slug, description and quote, and the prompt tells the model to repeat an approved or amended intent word for word, on the same use case slug, unless the edited prose changed what it promises; the request and prompt are the same in every SDK, the .NET and Go prompts generated from TypeScript.",
+      "after": "propose(prose, { submittedBy }) creates the next proposal file in .lastro/proposals/ with status open and sends the prose and the current features to an LLM through an AskJson transport with a fixed system prompt and JSON Schema (step \"extract\"). The answer lists intents, each the addition, removal or change of exactly one feature: id (P-n.I-nn), slug, name, a natural-language description of the change, change (add, modify or remove), the feature (an existing id, or a newly reserved id and slug for an add), a provability (formal, empirical, beyond-proof), a beyondProofReason (\"none\" or one of the five reasons) and a verbatim quote, and replaces: the existing proofs of that feature the new behavior contradicts, each with a reason (extraction receives every touched feature with its proofs in readable notation; for a remove the SDK lists every proof of the feature itself); one resulting feature per touched feature with its name and, for add and modify, the complete new description (after), all its intents combined, and the intents that produce it; decisions that reference intents by zero-based index; and notPromised items. The SDK fills each modify and remove with the feature's current description (before); the LLM never supplies it. The proposal (lastro: proposal/v1) records the baseline (sha256 over the canonical features without their proofs), the submitter, every intent proposed with no approvals, decisions D1, D2... with origin extraction, and the review policy. Intents have no kind. Without an LLM transport or a custom extractor, propose() throws. A re-extraction request also includes every reviewed intent of the previous extraction with its status, feature slug, description and quote, and the prompt tells the model to repeat an approved or amended intent word for word, on the same feature slug, unless the edited prose changed what it promises; the request and prompt are the same in every SDK, the .NET and Go prompts generated from TypeScript. Features are written and grouped at the level of a functionality: what the product lets its users do, in the business's words, with its complete behavior. An intent modifies one or more existing features, adds a new one or removes one; a modify intent names every feature it changes, and each changed feature's after combines all the intents that change it.",
       "intents": [
         "P-007.I-01",
         "P-007.I-26",
@@ -585,9 +585,9 @@
       "useCase": "UC-010",
       "slug": "carry-review-on-re-extraction",
       "change": "modify",
-      "name": "Keep the review when the prose changes",
-      "before": "Extracting a proposal's edited prose again carries the previous review over. A new intent with the same change, use case and description, ignoring case and whitespace, as a previously reviewed (non-proposed) intent takes its status, approvals, review note and original description. If instead the AI repeats the original reading of an amended intent for the same use case and quote, the amendment is reapplied with its approvals. Everything else stays proposed, so intents that changed lose their approvals. Decisions with the same question keep their answer when the option still exists, threads are kept, and the policy is kept. Decisions raised by the consistency check, and their intents, are not carried.",
-      "after": "Extracting a proposal's edited prose again carries the previous review over. A new intent with the same change, feature and description, ignoring case and whitespace, as a previously reviewed (non-proposed) intent takes its status, approvals, review note and original description. If instead the AI repeats the original reading of an amended intent for the same feature and quote, the amendment is reapplied with its approvals. Everything else stays proposed, so intents that changed lose their approvals. Decisions with the same question keep their answer when the option still exists, threads are kept, and the policy is kept. Decisions raised by the consistency check, and their intents, are not carried.",
+      "name": "Carry the review on re-extraction",
+      "before": "Extracting a proposal's edited prose again carries the previous review over. A new intent with the same change, use case slug (not id, so an intent on a use case the proposal adds keeps its review when that use case's reserved id changes) and description, ignoring case and whitespace, as a previously reviewed (non-proposed) intent takes its status, approvals, review note and original description. If instead the AI repeats the original reading of an amended intent for the same use case and quote, the amendment is reapplied with its approvals. Everything else stays proposed, so intents that changed lose their approvals. Decisions with the same question keep their answer when the option still exists, threads are kept, and the policy is kept. Decisions raised by the consistency check, and their intents, are not carried. When an approved or amended intent comes back to review, the proposal keeps the wording the reviewer had approved on it as previous (description, use case slug and approvers) until it is reviewed again. Matching by slug and previous are the same in the TypeScript, Go and .NET SDKs.",
+      "after": "Extracting a proposal's edited prose again carries the previous review over. A new intent with the same change, feature slug (not id, so an intent on a feature the proposal adds keeps its review when that feature's reserved id changes) and description, ignoring case and whitespace, as a previously reviewed (non-proposed) intent takes its status, approvals, review note and original description. If instead the AI repeats the original reading of an amended intent for the same feature and quote, the amendment is reapplied with its approvals. Everything else stays proposed, so intents that changed lose their approvals. Decisions with the same question keep their answer when the option still exists, threads are kept, and the policy is kept. Decisions raised by the consistency check, and their intents, are not carried. When an approved or amended intent comes back to review, the proposal keeps the wording the reviewer had approved on it as previous (description, feature slug and approvers) until it is reviewed again. Matching by slug and previous are the same in the TypeScript, Go and .NET SDKs.",
       "intents": [
         "P-007.I-06"
       ]
@@ -730,9 +730,9 @@
       "useCase": "UC-048",
       "slug": "track-proposal-status",
       "change": "modify",
-      "name": "Track a proposal's status",
-      "before": "A proposal has one status: open while its review is pending; changes-requested while a reviewer has an open thread; approved once approval succeeds; proving once its proofs are derived; proved when every proof, new and regression, passes; applied once apply has synced the use cases; closed when it is abandoned. status lists the proposals with their status, and status <proposal> its pending items.",
-      "after": "A proposal has one status: open while its review is pending; changes-requested while a reviewer has an open thread; approved once approval succeeds; proving once its proofs are derived; proved when every proof, new and regression, passes; applied once apply has synced the features; closed when it is abandoned. status lists the proposals with their status, and status <proposal> its pending items.",
+      "name": "Track proposal status",
+      "before": "A proposal has one status: open while its review is pending; changes-requested while a reviewer has an open thread; approved once approval succeeds; proving once its proofs are derived; proved when every proof, new and regression, passes; applied once apply has synced the use cases; closed when it is abandoned. status lists the proposals with their status, and status <proposal> its pending items. status <proposal> lists each intent that came back to review with its previous wording.",
+      "after": "A proposal has one status: open while its review is pending; changes-requested while a reviewer has an open thread; approved once approval succeeds; proving once its proofs are derived; proved when every proof, new and regression, passes; applied once apply has synced the features; closed when it is abandoned. status lists the proposals with their status, and status <proposal> its pending items. status <proposal> lists each intent that came back to review with its previous wording.",
       "intents": [
         "P-007.I-19"
       ]
@@ -775,30 +775,6 @@
   "decisions": [
     {
       "id": "D1",
-      "slug": "alias-lifetime",
-      "name": "How long old names live",
-      "origin": "extraction",
-      "question": "How long do --usecases and the old SDK names keep working?",
-      "options": [
-        {
-          "label": "One release, with a notice",
-          "consequence": "Callers get a release to move; then the aliases are removed."
-        },
-        {
-          "label": "Remove now",
-          "consequence": "Cleaner, but every script and integration that uses the old names breaks at once."
-        }
-      ],
-      "recommended": 0,
-      "intents": [
-        "P-007.I-24",
-        "P-007.I-25"
-      ],
-      "chosen": 1,
-      "answeredBy": "iury"
-    },
-    {
-      "id": "D2",
       "slug": "rename-ids",
       "name": "Rename the ids too",
       "origin": "extraction",
@@ -819,6 +795,30 @@
         "P-007.I-18"
       ],
       "chosen": 0,
+      "answeredBy": "iury"
+    },
+    {
+      "id": "D2",
+      "slug": "alias-lifetime",
+      "name": "How long old names live",
+      "origin": "extraction",
+      "question": "How long do --usecases and the old SDK names keep working?",
+      "options": [
+        {
+          "label": "One release, with a notice",
+          "consequence": "Callers get a release to move; then the aliases are removed."
+        },
+        {
+          "label": "Remove now",
+          "consequence": "Cleaner, but every script and integration that uses the old names breaks at once."
+        }
+      ],
+      "recommended": 0,
+      "intents": [
+        "P-007.I-24",
+        "P-007.I-25"
+      ],
+      "chosen": 1,
       "answeredBy": "iury"
     }
   ],
@@ -921,5 +921,663 @@
   },
   "proofs": [],
   "supersedes": [],
-  "hash": "sha256:fd1614093eb85b68f09df569d7c804925590ffd1e2f834aff5c0073b4bbd422a"
+  "hash": "sha256:e6cf996ea580e13fc12eea0bec1d21bd81b1e2caab888425390426b0bfb96ffa",
+  "snapshots": [
+    {
+      "intent": "P-007.I-01",
+      "feature": "UC-001",
+      "kind": "examples",
+      "side": "before",
+      "path": "docs/P-007/UC-001/I-01/before/examples-extraction_rules.json",
+      "sha256": "6d137aba6c40a25a4d50bb5565f0062dea9ec5983eb96fbdd74b7426bb93cd26"
+    },
+    {
+      "intent": "P-007.I-01",
+      "feature": "UC-001",
+      "kind": "examples",
+      "side": "before",
+      "path": "docs/P-007/UC-001/I-01/before/examples-reextraction_request.json",
+      "sha256": "f5ac9534fbbf27a1b842c170c5c88f5f408d5132c9010eaf4da1b967c2e0708b"
+    },
+    {
+      "intent": "P-007.I-01",
+      "feature": "UC-001",
+      "kind": "contract",
+      "side": "before",
+      "path": "docs/P-007/UC-001/I-01/before/model-extraction_rules.json",
+      "sha256": "1c951ef34d72dd1b3d0d35ba95521a6d021c5970b182ac068d1ca4887bbceee1"
+    },
+    {
+      "intent": "P-007.I-01",
+      "feature": "UC-001",
+      "kind": "contract",
+      "side": "before",
+      "path": "docs/P-007/UC-001/I-01/before/model-reextraction_request.json",
+      "sha256": "3078f87ca9e5ecac02e1487eb277abeaf6ec6fe736865c10e238fd63339e1507"
+    },
+    {
+      "intent": "P-007.I-26",
+      "feature": "UC-001",
+      "kind": "examples",
+      "side": "before",
+      "path": "docs/P-007/UC-001/I-26/before/examples-extraction_rules.json",
+      "sha256": "6d137aba6c40a25a4d50bb5565f0062dea9ec5983eb96fbdd74b7426bb93cd26"
+    },
+    {
+      "intent": "P-007.I-26",
+      "feature": "UC-001",
+      "kind": "examples",
+      "side": "before",
+      "path": "docs/P-007/UC-001/I-26/before/examples-reextraction_request.json",
+      "sha256": "f5ac9534fbbf27a1b842c170c5c88f5f408d5132c9010eaf4da1b967c2e0708b"
+    },
+    {
+      "intent": "P-007.I-26",
+      "feature": "UC-001",
+      "kind": "contract",
+      "side": "before",
+      "path": "docs/P-007/UC-001/I-26/before/model-extraction_rules.json",
+      "sha256": "1c951ef34d72dd1b3d0d35ba95521a6d021c5970b182ac068d1ca4887bbceee1"
+    },
+    {
+      "intent": "P-007.I-26",
+      "feature": "UC-001",
+      "kind": "contract",
+      "side": "before",
+      "path": "docs/P-007/UC-001/I-26/before/model-reextraction_request.json",
+      "sha256": "3078f87ca9e5ecac02e1487eb277abeaf6ec6fe736865c10e238fd63339e1507"
+    },
+    {
+      "intent": "P-007.I-27",
+      "feature": "UC-001",
+      "kind": "examples",
+      "side": "before",
+      "path": "docs/P-007/UC-001/I-27/before/examples-extraction_rules.json",
+      "sha256": "6d137aba6c40a25a4d50bb5565f0062dea9ec5983eb96fbdd74b7426bb93cd26"
+    },
+    {
+      "intent": "P-007.I-27",
+      "feature": "UC-001",
+      "kind": "examples",
+      "side": "before",
+      "path": "docs/P-007/UC-001/I-27/before/examples-reextraction_request.json",
+      "sha256": "f5ac9534fbbf27a1b842c170c5c88f5f408d5132c9010eaf4da1b967c2e0708b"
+    },
+    {
+      "intent": "P-007.I-27",
+      "feature": "UC-001",
+      "kind": "contract",
+      "side": "before",
+      "path": "docs/P-007/UC-001/I-27/before/model-extraction_rules.json",
+      "sha256": "1c951ef34d72dd1b3d0d35ba95521a6d021c5970b182ac068d1ca4887bbceee1"
+    },
+    {
+      "intent": "P-007.I-27",
+      "feature": "UC-001",
+      "kind": "contract",
+      "side": "before",
+      "path": "docs/P-007/UC-001/I-27/before/model-reextraction_request.json",
+      "sha256": "3078f87ca9e5ecac02e1487eb277abeaf6ec6fe736865c10e238fd63339e1507"
+    },
+    {
+      "intent": "P-007.I-02",
+      "feature": "UC-002",
+      "kind": "examples",
+      "side": "before",
+      "path": "docs/P-007/UC-002/I-02/before/examples-extraction_rules.json",
+      "sha256": "6d137aba6c40a25a4d50bb5565f0062dea9ec5983eb96fbdd74b7426bb93cd26"
+    },
+    {
+      "intent": "P-007.I-02",
+      "feature": "UC-002",
+      "kind": "contract",
+      "side": "before",
+      "path": "docs/P-007/UC-002/I-02/before/model-extraction_rules.json",
+      "sha256": "1c951ef34d72dd1b3d0d35ba95521a6d021c5970b182ac068d1ca4887bbceee1"
+    },
+    {
+      "intent": "P-007.I-03",
+      "feature": "UC-003",
+      "kind": "examples",
+      "side": "before",
+      "path": "docs/P-007/UC-003/I-03/before/examples-change_kinds.json",
+      "sha256": "935c9dbd0c85b4f4429dd767bc0d164b5ff639abb2288d977c216aac1e7bb0a4"
+    },
+    {
+      "intent": "P-007.I-03",
+      "feature": "UC-003",
+      "kind": "examples",
+      "side": "before",
+      "path": "docs/P-007/UC-003/I-03/before/examples-decision_answer.json",
+      "sha256": "64f739148c2dcbc0a284566e6c6d502f49db88d9128ae736bd36e8d20d62f31b"
+    },
+    {
+      "intent": "P-007.I-03",
+      "feature": "UC-003",
+      "kind": "contract",
+      "side": "before",
+      "path": "docs/P-007/UC-003/I-03/before/model-change_kinds.json",
+      "sha256": "0cf9cf07e6c0b2ade5bfb645c1bfbb7956fd71b5582521b06039594c7f310aa3"
+    },
+    {
+      "intent": "P-007.I-03",
+      "feature": "UC-003",
+      "kind": "contract",
+      "side": "before",
+      "path": "docs/P-007/UC-003/I-03/before/model-decision_answer.json",
+      "sha256": "cef5cf49eeb5258cfd180fae9c2fb9239dfebe3cec656d166b9947469725e676"
+    },
+    {
+      "intent": "P-007.I-04",
+      "feature": "UC-005",
+      "kind": "examples",
+      "side": "before",
+      "path": "docs/P-007/UC-005/I-04/before/examples-stale_after.json",
+      "sha256": "440e70de19d578fe9d017beb39680d6736ddb8f2f2f4ef5d9cc51feaa5fb989b"
+    },
+    {
+      "intent": "P-007.I-04",
+      "feature": "UC-005",
+      "kind": "contract",
+      "side": "before",
+      "path": "docs/P-007/UC-005/I-04/before/model-stale_after.json",
+      "sha256": "41eeac0becd39f5f53e99d71788da3ecd1389987446cac065349821f699e952d"
+    },
+    {
+      "intent": "P-007.I-05",
+      "feature": "UC-009",
+      "kind": "examples",
+      "side": "before",
+      "path": "docs/P-007/UC-009/I-05/before/examples-approval_policy.json",
+      "sha256": "926e51359915457439e19b884822211d7584317af2df351c1a78cad4123d90b9"
+    },
+    {
+      "intent": "P-007.I-05",
+      "feature": "UC-009",
+      "kind": "examples",
+      "side": "before",
+      "path": "docs/P-007/UC-009/I-05/before/examples-baseline_binding.json",
+      "sha256": "d118af01af5298dcd451457e312fe34274fdab6426c16a267459bcad7380e24f"
+    },
+    {
+      "intent": "P-007.I-05",
+      "feature": "UC-009",
+      "kind": "contract",
+      "side": "before",
+      "path": "docs/P-007/UC-009/I-05/before/model-approval_policy.json",
+      "sha256": "dfc708dcb57bcbdba4030ca747a395496df841ed064eb5e470638db24cee782c"
+    },
+    {
+      "intent": "P-007.I-05",
+      "feature": "UC-009",
+      "kind": "contract",
+      "side": "before",
+      "path": "docs/P-007/UC-009/I-05/before/model-baseline_binding.json",
+      "sha256": "a92ce66f5123cb185b18a4601110a59cd25d48ea14a24cecd4c983e33a6b030c"
+    },
+    {
+      "intent": "P-007.I-06",
+      "feature": "UC-010",
+      "kind": "examples",
+      "side": "before",
+      "path": "docs/P-007/UC-010/I-06/before/examples-carry_by_slug.json",
+      "sha256": "303d4a6617a0f228b28e1f45c0d8919f8fe12cce027ea3acb4f1e52fd06effb6"
+    },
+    {
+      "intent": "P-007.I-06",
+      "feature": "UC-010",
+      "kind": "examples",
+      "side": "before",
+      "path": "docs/P-007/UC-010/I-06/before/examples-carry_review.json",
+      "sha256": "24be517cd908c95cb350ea7cf4e07f77fbe951430628812a85a3412207b91b3e"
+    },
+    {
+      "intent": "P-007.I-06",
+      "feature": "UC-010",
+      "kind": "examples",
+      "side": "before",
+      "path": "docs/P-007/UC-010/I-06/before/examples-previous_everywhere.json",
+      "sha256": "a51fda12830609e5ec9a49695ee6d91a254f708e831dc1aa0fa3e56012e8004a"
+    },
+    {
+      "intent": "P-007.I-06",
+      "feature": "UC-010",
+      "kind": "examples",
+      "side": "before",
+      "path": "docs/P-007/UC-010/I-06/before/examples-previous_wording.json",
+      "sha256": "416bf8d454b4f906c82d0a33df376c9487492fca5fcaa0c4b3d83d724f82dc05"
+    },
+    {
+      "intent": "P-007.I-06",
+      "feature": "UC-010",
+      "kind": "contract",
+      "side": "before",
+      "path": "docs/P-007/UC-010/I-06/before/model-carry_by_slug.json",
+      "sha256": "818f810cd5743236cbe434a345859e0afd2dfa8abe95033982f4f9e2d3389890"
+    },
+    {
+      "intent": "P-007.I-06",
+      "feature": "UC-010",
+      "kind": "contract",
+      "side": "before",
+      "path": "docs/P-007/UC-010/I-06/before/model-carry_review.json",
+      "sha256": "b8b70bd1a7b013bc2e716b6d8524aaad403a7922b2395be8f0555bde64b9fe5b"
+    },
+    {
+      "intent": "P-007.I-06",
+      "feature": "UC-010",
+      "kind": "contract",
+      "side": "before",
+      "path": "docs/P-007/UC-010/I-06/before/model-previous_everywhere.json",
+      "sha256": "e441de8e347ad3f47691a574bd68222dc15af0be5b8d953b913efb71bd0c970b"
+    },
+    {
+      "intent": "P-007.I-06",
+      "feature": "UC-010",
+      "kind": "contract",
+      "side": "before",
+      "path": "docs/P-007/UC-010/I-06/before/model-previous_wording.json",
+      "sha256": "576a80ae10c5506709276cd63fed5b01eae840d1c12bbdafcaa67033788218bd"
+    },
+    {
+      "intent": "P-007.I-07",
+      "feature": "UC-013",
+      "kind": "examples",
+      "side": "before",
+      "path": "docs/P-007/UC-013/I-07/before/examples-supersedes.json",
+      "sha256": "385cf0bcf6197646e977a7d23f948b802ad68bb62f42317b2058de4921162136"
+    },
+    {
+      "intent": "P-007.I-07",
+      "feature": "UC-013",
+      "kind": "contract",
+      "side": "before",
+      "path": "docs/P-007/UC-013/I-07/before/model-supersedes.json",
+      "sha256": "cfaf69deab351c511bdbc9e2543fe1336dd0190710ee2e0f6a0c8fe14e8875dd"
+    },
+    {
+      "intent": "P-007.I-08",
+      "feature": "UC-026",
+      "kind": "examples",
+      "side": "before",
+      "path": "docs/P-007/UC-026/I-08/before/examples-receipt_sections.json",
+      "sha256": "5bbf7c96c0c6f19c0ea2a95f52d285f5a8b87d6c0badc1ef14b8456f39006d46"
+    },
+    {
+      "intent": "P-007.I-08",
+      "feature": "UC-026",
+      "kind": "contract",
+      "side": "before",
+      "path": "docs/P-007/UC-026/I-08/before/model-receipt_sections.json",
+      "sha256": "1f69f9e9efa7a4dbf15339e3ef04f159036a4cf9a8390c1f709207a678339542"
+    },
+    {
+      "intent": "P-007.I-09",
+      "feature": "UC-030",
+      "kind": "examples",
+      "side": "before",
+      "path": "docs/P-007/UC-030/I-09/before/examples-cli_exits.json",
+      "sha256": "f40453d095a36e12479354815e7c939bd1446cea93c96465c49b3e1984dcd621"
+    },
+    {
+      "intent": "P-007.I-09",
+      "feature": "UC-030",
+      "kind": "contract",
+      "side": "before",
+      "path": "docs/P-007/UC-030/I-09/before/model-cli_exits.json",
+      "sha256": "89bf97cbbf9e229ec40456e4d22829578facad36bb47bb2c9ffd4721b6615d57"
+    },
+    {
+      "intent": "P-007.I-11",
+      "feature": "UC-036",
+      "kind": "examples",
+      "side": "before",
+      "path": "docs/P-007/UC-036/I-11/before/examples-proof_files.json",
+      "sha256": "3478a5846a82f82aa46b36aaeb650725c422f8ef6196d466f258763588434684"
+    },
+    {
+      "intent": "P-007.I-11",
+      "feature": "UC-036",
+      "kind": "contract",
+      "side": "before",
+      "path": "docs/P-007/UC-036/I-11/before/model-proof_files.json",
+      "sha256": "84d405bac87f027e31a625f211d12e1e1359c27b2ad7b79f9df2604d0fad81c5"
+    },
+    {
+      "intent": "P-007.I-13",
+      "feature": "UC-039",
+      "kind": "examples",
+      "side": "before",
+      "path": "docs/P-007/UC-039/I-13/before/examples-edit_gate.json",
+      "sha256": "9773d446eb569fa8bb9067bae4e72b3e6a0af155dc89947289b7f3914d890c40"
+    },
+    {
+      "intent": "P-007.I-13",
+      "feature": "UC-039",
+      "kind": "contract",
+      "side": "before",
+      "path": "docs/P-007/UC-039/I-13/before/model-edit_gate.json",
+      "sha256": "bc3171cca261aaedd03644e57f3d9f788d2b4f230551b45fb62b1700462d9901"
+    },
+    {
+      "intent": "P-007.I-14",
+      "feature": "UC-041",
+      "kind": "examples",
+      "side": "before",
+      "path": "docs/P-007/UC-041/I-14/before/examples-edit_marks_stale.json",
+      "sha256": "4020a0cf3a9da811208f30ad9c0040157a1e9d9ca19387003f697fcac750caa1"
+    },
+    {
+      "intent": "P-007.I-14",
+      "feature": "UC-041",
+      "kind": "examples",
+      "side": "before",
+      "path": "docs/P-007/UC-041/I-14/before/examples-stop_hook.json",
+      "sha256": "881c620deb1fd366800a3aaa1476949ff4447ba31faaafb9f67db01400fe3774"
+    },
+    {
+      "intent": "P-007.I-14",
+      "feature": "UC-041",
+      "kind": "contract",
+      "side": "before",
+      "path": "docs/P-007/UC-041/I-14/before/model-edit_marks_stale.json",
+      "sha256": "7c4d985959c9c7e8a9b06541ae33f8212eef38755fecb4fbaa54105fce2bef73"
+    },
+    {
+      "intent": "P-007.I-14",
+      "feature": "UC-041",
+      "kind": "contract",
+      "side": "before",
+      "path": "docs/P-007/UC-041/I-14/before/model-stop_hook.json",
+      "sha256": "ae8b96676ddba6d0ab7679922a279dafcf5c960998a7007fd8216cb2f82d005e"
+    },
+    {
+      "intent": "P-007.I-15",
+      "feature": "UC-042",
+      "kind": "examples",
+      "side": "before",
+      "path": "docs/P-007/UC-042/I-15/before/examples-board_mark.json",
+      "sha256": "fb0806d56b6fa4ab266c8e5c9fc28e8fc8be59454518811fadfc97a6861ac7fb"
+    },
+    {
+      "intent": "P-007.I-15",
+      "feature": "UC-042",
+      "kind": "contract",
+      "side": "before",
+      "path": "docs/P-007/UC-042/I-15/before/model-board_mark.json",
+      "sha256": "1d3cca33d916eacebddc60e92765a92b37e582428ec4a821a0c63d557a97e92a"
+    },
+    {
+      "intent": "P-007.I-16",
+      "feature": "UC-043",
+      "kind": "examples",
+      "side": "before",
+      "path": "docs/P-007/UC-043/I-16/before/examples-stream.json",
+      "sha256": "bed3fd4214a73abe46d7aef6ad52c10a58379e0d0e78af56304263010e5f432e"
+    },
+    {
+      "intent": "P-007.I-16",
+      "feature": "UC-043",
+      "kind": "contract",
+      "side": "before",
+      "path": "docs/P-007/UC-043/I-16/before/model-stream.json",
+      "sha256": "8dc68a11dccab1df40b841abfa06d13c6a938b2635037e911e70e5143798d033"
+    },
+    {
+      "intent": "P-007.I-18",
+      "feature": "UC-046",
+      "kind": "examples",
+      "side": "before",
+      "path": "docs/P-007/UC-046/I-18/before/examples-next_use_case_id.json",
+      "sha256": "c150233673d89012b59f8cd8c3cc990143792c0e76016bc7c0724b3b5fdd8fba"
+    },
+    {
+      "intent": "P-007.I-18",
+      "feature": "UC-046",
+      "kind": "examples",
+      "side": "before",
+      "path": "docs/P-007/UC-046/I-18/before/examples-proof_files.json",
+      "sha256": "3478a5846a82f82aa46b36aaeb650725c422f8ef6196d466f258763588434684"
+    },
+    {
+      "intent": "P-007.I-18",
+      "feature": "UC-046",
+      "kind": "examples",
+      "side": "before",
+      "path": "docs/P-007/UC-046/I-18/before/examples-slug_check.json",
+      "sha256": "b172ef03a050dd900a593aa72f12efe8fce56baa814a2dce86871fff5157e306"
+    },
+    {
+      "intent": "P-007.I-18",
+      "feature": "UC-046",
+      "kind": "contract",
+      "side": "before",
+      "path": "docs/P-007/UC-046/I-18/before/model-next_use_case_id.json",
+      "sha256": "5107c0822786c29b610d9e0b01a7cc1bd576ba2ce173faccd1f58cc9595101ae"
+    },
+    {
+      "intent": "P-007.I-18",
+      "feature": "UC-046",
+      "kind": "contract",
+      "side": "before",
+      "path": "docs/P-007/UC-046/I-18/before/model-proof_files.json",
+      "sha256": "84d405bac87f027e31a625f211d12e1e1359c27b2ad7b79f9df2604d0fad81c5"
+    },
+    {
+      "intent": "P-007.I-18",
+      "feature": "UC-046",
+      "kind": "contract",
+      "side": "before",
+      "path": "docs/P-007/UC-046/I-18/before/model-slug_check.json",
+      "sha256": "92aabcfe103e382885ca17b70a3afc75bcc47ba1b061905cfb23973d73d983e1"
+    },
+    {
+      "intent": "P-007.I-23",
+      "feature": "UC-046",
+      "kind": "examples",
+      "side": "before",
+      "path": "docs/P-007/UC-046/I-23/before/examples-next_use_case_id.json",
+      "sha256": "c150233673d89012b59f8cd8c3cc990143792c0e76016bc7c0724b3b5fdd8fba"
+    },
+    {
+      "intent": "P-007.I-23",
+      "feature": "UC-046",
+      "kind": "examples",
+      "side": "before",
+      "path": "docs/P-007/UC-046/I-23/before/examples-proof_files.json",
+      "sha256": "3478a5846a82f82aa46b36aaeb650725c422f8ef6196d466f258763588434684"
+    },
+    {
+      "intent": "P-007.I-23",
+      "feature": "UC-046",
+      "kind": "examples",
+      "side": "before",
+      "path": "docs/P-007/UC-046/I-23/before/examples-slug_check.json",
+      "sha256": "b172ef03a050dd900a593aa72f12efe8fce56baa814a2dce86871fff5157e306"
+    },
+    {
+      "intent": "P-007.I-23",
+      "feature": "UC-046",
+      "kind": "contract",
+      "side": "before",
+      "path": "docs/P-007/UC-046/I-23/before/model-next_use_case_id.json",
+      "sha256": "5107c0822786c29b610d9e0b01a7cc1bd576ba2ce173faccd1f58cc9595101ae"
+    },
+    {
+      "intent": "P-007.I-23",
+      "feature": "UC-046",
+      "kind": "contract",
+      "side": "before",
+      "path": "docs/P-007/UC-046/I-23/before/model-proof_files.json",
+      "sha256": "84d405bac87f027e31a625f211d12e1e1359c27b2ad7b79f9df2604d0fad81c5"
+    },
+    {
+      "intent": "P-007.I-23",
+      "feature": "UC-046",
+      "kind": "contract",
+      "side": "before",
+      "path": "docs/P-007/UC-046/I-23/before/model-slug_check.json",
+      "sha256": "92aabcfe103e382885ca17b70a3afc75bcc47ba1b061905cfb23973d73d983e1"
+    },
+    {
+      "intent": "P-007.I-19",
+      "feature": "UC-048",
+      "kind": "examples",
+      "side": "before",
+      "path": "docs/P-007/UC-048/I-19/before/examples-previous_everywhere.json",
+      "sha256": "6fa7fd80d134a72445a28b1e8515a9a248935f8de2f4782ea746af1035d9b2b6"
+    },
+    {
+      "intent": "P-007.I-19",
+      "feature": "UC-048",
+      "kind": "examples",
+      "side": "before",
+      "path": "docs/P-007/UC-048/I-19/before/examples-proposal_status.json",
+      "sha256": "e49160e0b0fdd2e41e61ce46373e1796c997ba798cbbae3f96f3c0077c7c0e33"
+    },
+    {
+      "intent": "P-007.I-19",
+      "feature": "UC-048",
+      "kind": "contract",
+      "side": "before",
+      "path": "docs/P-007/UC-048/I-19/before/model-previous_everywhere.json",
+      "sha256": "e441de8e347ad3f47691a574bd68222dc15af0be5b8d953b913efb71bd0c970b"
+    },
+    {
+      "intent": "P-007.I-19",
+      "feature": "UC-048",
+      "kind": "contract",
+      "side": "before",
+      "path": "docs/P-007/UC-048/I-19/before/model-proposal_status.json",
+      "sha256": "5c46a9c69997af8d49289a5b0a88a8634ba6c05015ca98bb08a9048ae9f5000b"
+    },
+    {
+      "intent": "P-007.I-20",
+      "feature": "UC-049",
+      "kind": "examples",
+      "side": "before",
+      "path": "docs/P-007/UC-049/I-20/before/examples-proof_files.json",
+      "sha256": "3478a5846a82f82aa46b36aaeb650725c422f8ef6196d466f258763588434684"
+    },
+    {
+      "intent": "P-007.I-20",
+      "feature": "UC-049",
+      "kind": "examples",
+      "side": "before",
+      "path": "docs/P-007/UC-049/I-20/before/examples-prove_run.json",
+      "sha256": "c39bad2eeb25e6c2216a1a5a9a86f021b0df37c3531f971aec89e01c242bcc15"
+    },
+    {
+      "intent": "P-007.I-20",
+      "feature": "UC-049",
+      "kind": "contract",
+      "side": "before",
+      "path": "docs/P-007/UC-049/I-20/before/model-proof_files.json",
+      "sha256": "84d405bac87f027e31a625f211d12e1e1359c27b2ad7b79f9df2604d0fad81c5"
+    },
+    {
+      "intent": "P-007.I-20",
+      "feature": "UC-049",
+      "kind": "contract",
+      "side": "before",
+      "path": "docs/P-007/UC-049/I-20/before/model-prove_run.json",
+      "sha256": "36f776697b16a792da00f001a307eb547a57c962a20c2a2b19fa8c6da171f82c"
+    },
+    {
+      "intent": "P-007.I-21",
+      "feature": "UC-050",
+      "kind": "examples",
+      "side": "before",
+      "path": "docs/P-007/UC-050/I-21/before/examples-apply_proof_files.json",
+      "sha256": "71257a1795420882671b8e9279ac65b235fc888d37c2e0835d0614aa1224611f"
+    },
+    {
+      "intent": "P-007.I-21",
+      "feature": "UC-050",
+      "kind": "examples",
+      "side": "before",
+      "path": "docs/P-007/UC-050/I-21/before/examples-apply_rules.json",
+      "sha256": "07c955b31bae42205f6bd5cdf41d4c1dd867e2032860be7ce648299c76fe7da0"
+    },
+    {
+      "intent": "P-007.I-21",
+      "feature": "UC-050",
+      "kind": "contract",
+      "side": "before",
+      "path": "docs/P-007/UC-050/I-21/before/model-apply_proof_files.json",
+      "sha256": "873a31b4cb4e4cd6059d0240758478d40bc4ec9acb34a0ee2a719056500f5772"
+    },
+    {
+      "intent": "P-007.I-21",
+      "feature": "UC-050",
+      "kind": "contract",
+      "side": "before",
+      "path": "docs/P-007/UC-050/I-21/before/model-apply_rules.json",
+      "sha256": "ccc13425d09be27c3c96b1fdc02b3f31deb68b96cb76ec7a4012a94dc97b571d"
+    },
+    {
+      "intent": "P-007.I-22",
+      "feature": "UC-054",
+      "kind": "examples",
+      "side": "before",
+      "path": "docs/P-007/UC-054/I-22/before/examples-usecase_derive.json",
+      "sha256": "8d47f7a070afb2ed0d3cb0c8aa96f10bd54a69424259f9e0c5cae139fe694def"
+    },
+    {
+      "intent": "P-007.I-22",
+      "feature": "UC-054",
+      "kind": "examples",
+      "side": "before",
+      "path": "docs/P-007/UC-054/I-22/before/examples-usecase_prove.json",
+      "sha256": "d7ad964ce02f6d8da03f2049fc1058dfe951762c247fd117a3b83f821117a352"
+    },
+    {
+      "intent": "P-007.I-22",
+      "feature": "UC-054",
+      "kind": "contract",
+      "side": "before",
+      "path": "docs/P-007/UC-054/I-22/before/model-usecase_derive.json",
+      "sha256": "6535a558f1a1ac01577f5cb50a4b0d4c3468859731b3dec067a1e9a9005e5f0c"
+    },
+    {
+      "intent": "P-007.I-22",
+      "feature": "UC-054",
+      "kind": "contract",
+      "side": "before",
+      "path": "docs/P-007/UC-054/I-22/before/model-usecase_prove.json",
+      "sha256": "51162912cd688ee1dde842147ada1893ea4812a7ee04bc9ee10e6391bce72cd1"
+    },
+    {
+      "intent": "P-007.I-24",
+      "feature": "UC-054",
+      "kind": "examples",
+      "side": "before",
+      "path": "docs/P-007/UC-054/I-24/before/examples-usecase_derive.json",
+      "sha256": "8d47f7a070afb2ed0d3cb0c8aa96f10bd54a69424259f9e0c5cae139fe694def"
+    },
+    {
+      "intent": "P-007.I-24",
+      "feature": "UC-054",
+      "kind": "examples",
+      "side": "before",
+      "path": "docs/P-007/UC-054/I-24/before/examples-usecase_prove.json",
+      "sha256": "d7ad964ce02f6d8da03f2049fc1058dfe951762c247fd117a3b83f821117a352"
+    },
+    {
+      "intent": "P-007.I-24",
+      "feature": "UC-054",
+      "kind": "contract",
+      "side": "before",
+      "path": "docs/P-007/UC-054/I-24/before/model-usecase_derive.json",
+      "sha256": "6535a558f1a1ac01577f5cb50a4b0d4c3468859731b3dec067a1e9a9005e5f0c"
+    },
+    {
+      "intent": "P-007.I-24",
+      "feature": "UC-054",
+      "kind": "contract",
+      "side": "before",
+      "path": "docs/P-007/UC-054/I-24/before/model-usecase_prove.json",
+      "sha256": "51162912cd688ee1dde842147ada1893ea4812a7ee04bc9ee10e6391bce72cd1"
+    }
+  ]
 }

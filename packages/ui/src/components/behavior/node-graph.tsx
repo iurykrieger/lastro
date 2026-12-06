@@ -110,8 +110,8 @@ export function NodeGraph({ kind, nodes, edges }: { kind: "statechart" | "flow" 
         deleteKeyCode={null}
         selectionOnDrag={false}
         proOptions={{ hideAttribution: true }}
-        fitViewOptions={{ padding: "24px" }}
-        onInit={(flow) => void requestAnimationFrame(() => void flow.fitView({ padding: "24px" }))}
+        fitViewOptions={{ padding: "24px", maxZoom: 1 }}
+        onInit={(flow) => void requestAnimationFrame(() => void flow.fitView({ padding: "24px", maxZoom: 1 }))}
       />
       <figcaption className="sr-only">{edges.map((e) => `${e.from} to ${e.to}${e.label ? ` on ${e.label}` : ""}`).join("; ")}</figcaption>
     </figure>

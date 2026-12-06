@@ -32,7 +32,10 @@ export function BehaviorPanel({ p, it, behavior: given }: { p: Proposal; it: Pro
       {behavior.pending && (
         <div className="grid gap-2 rounded-lg border border-dashed p-3 text-sm" data-testid="behavior-pending">
           <p className="flex items-center gap-1.5 text-muted-foreground">
-            <Hourglass className="size-4" aria-hidden /> The picture of the decided behavior appears once the proofs are derived (<code>lastro derive</code>).
+            <Hourglass className="size-4 shrink-0" aria-hidden />
+            <span>
+              The picture of the decided behavior appears once the proofs are derived (<code>lastro derive</code>).
+            </span>
           </p>
           {change && (
             <dl className="grid gap-1 text-xs">

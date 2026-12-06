@@ -49,8 +49,9 @@ test("proposals list, proposal and use cases render without errors or horizontal
     ["#/proposals/P-002/proofs", "Raise the free shipping threshold"],
     ["#/proposals/P-002/timeline", "Raise the free shipping threshold"],
     ["#/proposals/P-003/timeline", "Discount codes"],
-    ["#/proposals/P-004/behavior", "Express fee"],
+    ["#/proposals/P-005/behavior", "Express fee"],
     ["#/proposals/P-002/behavior", "Raise the free shipping threshold"],
+    ["#/proposals/P-004", "Order counter"],
     ["#/usecases", "Use cases"],
     ["#/usecases/UC-001", "Free shipping over a threshold"],
   ] as const) {
@@ -65,9 +66,8 @@ test("proposals list, proposal and use cases render without errors or horizontal
 test("the proposals list shows status and progress, and opens a proposal", async ({ page }) => {
   await page.goto("./");
   const rows = page.getByTestId("proposal-row");
-  await expect(rows).toHaveCount(4);
-  await expect(rows.nth(1)).toContainText("P-003");
-  await expect(rows.nth(1)).toContainText("Proving");
+  await expect(rows).toHaveCount(5);
+  await expect(rows.filter({ hasText: "P-003" })).toContainText("Proving");
   const p2 = rows.filter({ hasText: "P-002" });
   await expect(p2).toContainText("In review");
   await expect(p2).toContainText("0/3 intents settled");
@@ -317,9 +317,9 @@ test.describe("proof time-lapse", () => {
 test.describe("behavior", () => {
   test("the Behavior tab draws what each intent decides as a heat map and a decision table over the whole input space, with the rule beside it", async ({ page }) => {
     const errors = watchErrors(page);
-    await page.goto("#/proposals/P-004/behavior");
+    await page.goto("#/proposals/P-005/behavior");
     await expect(page.getByRole("tab", { name: "Behavior" })).toHaveAttribute("aria-selected", "true");
-    const decides = page.locator('[data-testid="behavior-intent"][data-intent="P-004.I-01"]').getByRole("region", { name: "What I-01 decides over shipping" });
+    const decides = page.locator('[data-testid="behavior-intent"][data-intent="P-005.I-01"]').getByRole("region", { name: "What I-01 decides over shipping" });
     // Runs of totals with the same outcome merge into ranges: up to 150 pays, above 150 is free unless express.
     await expect(decides.getByTestId("heat-cell")).toHaveCount(4);
     await expect(decides.getByRole("columnheader", { name: "0–150" })).toBeVisible();
@@ -331,17 +331,17 @@ test.describe("behavior", () => {
     await expect(decides.getByTestId("decision-row")).toHaveCount(4);
     await expect(decides.getByTestId("space")).toHaveText("Covers all 402 input combinations, the whole space the proof checks.");
     await expect(decides.getByTestId("legend")).toContainText("any output");
-    await expect(decides.getByTestId("rule")).toHaveText("P-004.PF-01: (in.total > 150) ∧ ¬in.express ⇒ out.fee = 0\nP-004.PF-02: in.total ≤ 150 ⇒ out.fee = 9.9");
+    await expect(decides.getByTestId("rule")).toHaveText("P-005.PF-01: (in.total > 150) ∧ ¬in.express ⇒ out.fee = 0\nP-005.PF-02: in.total ≤ 150 ⇒ out.fee = 9.9");
     await expect(decides).toHaveAttribute("data-origin", "computed");
     expect(errors).toEqual([]);
   });
 
   test("a modified use case shows the same picture before and after, side by side", async ({ page }) => {
-    await page.goto("#/proposals/P-004/behavior");
-    const pair = page.locator('[data-intent="P-004.I-02"]').getByTestId("before-after");
+    await page.goto("#/proposals/P-005/behavior");
+    const pair = page.locator('[data-intent="P-005.I-02"]').getByTestId("before-after");
     const before = pair.getByRole("region", { name: "Free shipping over a threshold: before" });
     const after = pair.getByRole("region", { name: "Free shipping over a threshold: after" });
-    // Before: only P-001.PF-01 (over 100 is free); after: P-004's three proofs take its place.
+    // Before: only P-001.PF-01 (over 100 is free); after: P-005's three proofs take its place.
     await expect(before.getByLabel("total 101–200, express true: 0")).toBeVisible();
     await expect(before.getByLabel("total 0–100, express false: any output")).toBeVisible();
     await expect(before.getByTestId("rule")).toHaveText("P-001.PF-01: in.total > 100 ⇒ out.fee = 0");
@@ -387,7 +387,7 @@ test.describe("behavior", () => {
   });
 
   test("the same files always give the same pictures", async ({ page }) => {
-    await page.goto("#/proposals/P-004/behavior");
+    await page.goto("#/proposals/P-005/behavior");
     const panels = page.getByTestId("behavior");
     await expect(panels).toHaveCount(2);
     const first = await panels.allInnerTexts();
@@ -473,7 +473,7 @@ test.describe("AI transcript", () => {
   });
 
   test("derivation shows the proofs the AI proposed", async ({ page }) => {
-    await page.goto("#/proposals/P-004");
+    await page.goto("#/proposals/P-005");
     const transcript = page.getByTestId("transcript");
     await expect(transcript.getByTestId("transcript-request")).toContainText("Derive the proofs");
     await expect(transcript.getByTestId("transcript-proof")).toHaveCount(3);
@@ -484,5 +484,57 @@ test.describe("AI transcript", () => {
     await page.goto("#/proposals/P-003");
     await expect(page.getByTestId("transcript-absent")).toContainText("stay in .lastro/llm/ on the machine that ran the proposal");
     await expect(page.getByTestId("transcript")).toHaveCount(0);
+  });
+});
+
+test.describe("evidence", () => {
+  test("during review an intent shows its place in the feature map and only its before snapshots", async ({ page }) => {
+    await page.goto("#/proposals/P-002/changes");
+    const ev = page.locator('[data-intent="P-002.I-01"]').getByTestId("evidence");
+    await expect(ev.getByTestId("evidence-map")).toContainText("UC-001");
+    await expect(ev.getByTestId("snapshots")).toContainText("the after snapshots come with the proof run");
+    await expect(ev.getByTestId("snapshots")).toContainText("before/model-shipping.json");
+    await expect(ev.getByTestId("comparison")).toHaveCount(0);
+    await expect(ev.getByTestId("statechart")).toHaveCount(0);
+  });
+
+  test("after the run an intent shows its statechart, the comparisons for each kind and the counterexample", async ({ page }) => {
+    await page.goto("#/proposals/P-004/changes");
+    const i1 = page.locator('[data-intent="P-004.I-01"]').getByTestId("evidence");
+    await expect(i1.getByTestId("evidence-map")).toContainText("Orders page");
+    await expect(i1.getByTestId("evidence-map")).toContainText("Depends on: UC-001");
+    const chart = i1.getByTestId("statechart");
+    await expect(chart).toContainText("Statechart · counter");
+    await expect(chart.locator("[data-counterexample]")).toHaveCount(3);
+    await expect(i1.locator('[data-view="diff"]')).toContainText("out.total");
+    await expect(i1.locator('[data-view="diff"]')).toContainText("breaking");
+    await expect(i1.locator('[data-view="rows"]')).toContainText('{"total":"1"}');
+    await expect(i1.getByTestId("counterexample")).toContainText('{"n":1}');
+    const i2 = page.locator('[data-intent="P-004.I-02"]').getByTestId("evidence");
+    const images = i2.locator('[data-view="images"]');
+    await expect(images).toContainText("100.00% of pixels changed");
+    await expect(images.getByRole("img")).toHaveCount(2);
+    const loaded = await images.getByRole("img").evaluateAll((imgs) => imgs.every((i) => (i as HTMLImageElement).naturalWidth === 40));
+    expect(loaded).toBe(true);
+  });
+
+  test("a reviewer accepts the unexpected change and signs off the intent beyond proof", async ({ page }) => {
+    await page.goto("#/proposals/P-004/changes");
+    await reviewAs(page, "carla");
+    const i1 = page.locator('[data-intent="P-004.I-01"]');
+    await i1.getByTestId("unexpected").getByRole("button", { name: "Accept" }).click();
+    await expect(i1.getByTestId("unexpected")).toContainText("accepted");
+    const signoff = page.locator('[data-intent="P-004.I-02"]').getByTestId("signoff");
+    await expect(signoff).toHaveAttribute("data-state", "due");
+    await signoff.getByRole("button", { name: "Sign off" }).click();
+    await expect(signoff).toHaveAttribute("data-state", "signed-off");
+    await expect(signoff).toContainText("signed off");
+    expect(existsSync(join(WORK_DIR, "docs/P-004/UC-002/I-02/reference/orders-header-1.png"))).toBe(true);
+  });
+
+  test("snapshot files are served from docs/ only", async ({ request }) => {
+    expect((await request.get("/api/files?path=docs/P-004/UC-002/I-02/after/orders-header-1.png")).headers()["content-type"]).toBe("image/png");
+    expect((await request.get("/api/files?path=config.json")).status()).toBe(404);
+    expect((await request.get("/api/files?path=docs/../config.json")).status()).toBe(404);
   });
 });

@@ -37,7 +37,11 @@ const envLabel = (keys: string[], env: Env) => (keys.length === 1 ? text(env[key
 /** The rule a proof states, in the SDK's readable infix notation. */
 export function ruleOf(pf: ProofEntry): string {
   if (pf.check.kind === "clause") return `${pf.id}: ${pf.check.requires ? `${show(pf.check.requires)} ⇒ ` : ""}${show(pf.check.ensures)}`;
-  return `${pf.id}: given ${JSON.stringify(pf.check.input)}, expect ${show(pf.check.expect)}`;
+  const c = pf.check;
+  if (c.kind === "scenario") return `${pf.id}: given ${JSON.stringify(c.input)}, expect ${show(c.expect)}`;
+  if (c.kind === "machine") return `${pf.id}: ${c.clause} ${c.requires ? `${show(c.requires)} ⇒ ` : ""}${show(c.ensures)}`;
+  if (c.kind === "property") return `${pf.id}: on ${c.surface.locator}, always ${show(c.invariant)}`;
+  return `${pf.id}: on ${c.surface.locator}, ${c.steps.length} driven steps`;
 }
 
 /** Why a model cannot be drawn as a decision table, or undefined when it can. */

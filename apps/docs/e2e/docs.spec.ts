@@ -220,3 +220,20 @@ test("the intents page explains the views extracted with each intent, and the CL
   await page.locator("main").getByRole("link", { name: "views", exact: true }).click();
   await expect(page).toHaveURL(/#\/concepts\/intents$/);
 });
+
+test("the reading-proofs page shows a proof line by line, the operators and labels, and the CLI page shows lastro show", async ({ page }) => {
+  await page.goto("#/concepts/notation");
+  await expect(page.getByRole("heading", { level: 1, name: "Reading proofs" })).toBeVisible();
+  const shown = page.locator("figure[data-code]").filter({ has: page.locator("figcaption", { hasText: /^lastro show P-001\.PF-03$/ }) });
+  await expect(shown).toContainText('-- "non-member"');
+  await expect(shown).toContainText("and input.subtotal < 100");
+  const ops = page.getByRole("table").first();
+  await expect(ops.getByRole("row", { name: /iff/ })).toContainText("a exactly when b");
+  await expect(ops.getByRole("row", { name: /^in / })).toContainText("a is one of {x, y}");
+  await expect(page.locator("figure[data-code]", { hasText: 'output "shipping fee" = (if input.member then 0 else 25 - 10)' })).toBeVisible();
+  await page.getByRole("tab", { name: "LSL" }).click();
+  await expect(page.locator("figure[data-code]", { hasText: '"op": "ite"' })).toBeVisible();
+  await page.goto("#/cli/overview");
+  await expect(page.getByRole("heading", { name: "show", exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "derive --quotes", exact: true })).toBeVisible();
+});

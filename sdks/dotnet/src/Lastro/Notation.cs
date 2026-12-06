@@ -149,7 +149,10 @@ public static class Notation
         {
             output.Add(head);
             var conds = ConditionsOf(e);
-            for (var i = 0; i < conds.Count; i++) Cond((i == 0 ? "  " : "  and ") + ExprText(conds[i], model));
+            // With several conditions, each one is an operand of the block's `and`: an `or`, an implication or an `if`
+            // is parenthesized so the line cannot be misread. A single condition needs no parentheses.
+            var many = conds.Count > 1;
+            for (var i = 0; i < conds.Count; i++) Cond((i == 0 ? "  " : "  and ") + ExprText(conds[i], model, many ? Prec["and"] : 0, many ? "and" : null));
         }
         if (check.Kind == "clause")
         {

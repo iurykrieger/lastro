@@ -52,6 +52,18 @@ test("a clause renders as a when block and an ensures block, one condition per l
   assert.equal(conditionCount(pr.check), 4);
 });
 
+test("with several conditions in a block, an or, an implication or an if on a line is parenthesized; alone it is not", () => {
+  const either = op("or", v("in.member"), op("ge", v("in.subtotal"), c(100)));
+  const pr = clause(op("eq", v("out.fee"), c(0)), op("and", op("in", v("in.tier"), c("gold"), c("basic")), either, op("implies", v("in.member"), op("lt", v("in.subtotal"), c(5)))));
+  assert.deepEqual(renderProof(pr, MODEL).text.split("\n").slice(1, 5), [
+    "when",
+    '  input.tier is one of {"gold", "basic"}',
+    "  and (input.member or input.subtotal >= 100)",
+    "  and (input.member implies input.subtotal < 5)",
+  ]);
+  assert.equal(renderProof(clause(op("eq", v("out.fee"), c(0)), either), MODEL).text.split("\n")[2], "  input.member or input.subtotal >= 100");
+});
+
 test("operators print as words or plain signs, with parentheses only where they are needed", () => {
   const r = (e: Expr) => renderProof(clause(e), MODEL).text.split("\n").slice(2).join("\n");
   assert.equal(r(FREE), "  output.fee = 0 exactly when input.member or input.subtotal >= 100");

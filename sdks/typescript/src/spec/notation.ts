@@ -160,9 +160,13 @@ export function renderProof(proof: RenderableProof, model?: Model): RenderedProo
     out.push(text);
     if (q && q.trim()) lines.push({ line: out.length, quote: q });
   };
+  // With several conditions, each one is an operand of the block's `and`: an `or`, an implication or an `if` is
+  // parenthesized so the line cannot be misread. A single condition needs no parentheses.
   const block = (head: string, e: Expr) => {
     out.push(head);
-    conditionsOf(e).forEach((c, i) => cond(`  ${i === 0 ? "" : "and "}${notationExpr(c, model)}`));
+    const conds = conditionsOf(e);
+    const parent = conds.length > 1 ? PREC.and! : 0;
+    conds.forEach((c, i) => cond(`  ${i === 0 ? "" : "and "}${notationExpr(c, model, parent, conds.length > 1 ? "and" : undefined)}`));
   };
   const c = proof.check;
   if (c.kind === "clause") {

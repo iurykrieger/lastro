@@ -139,7 +139,8 @@ export function PluginAgents() {
       <H2>The live board in Claude Code</H2>
       <P>
         The <C>lastro-board</C> mod draws the same board in a pane beside the chat: each decision, each intent with its approvals out of the policy's count, and
-        each proof, updated as <C>lastro prove --stream</C> reports it (<C>…</C> while it runs). A one-line summary sits above the prompt, and a toast says when
+        each proof, updated as <C>lastro prove --stream</C> reports it (<C>…</C> while it runs). A proof's <strong>Rule</strong> button opens its{" "}
+        <A to="concepts/notation">readable notation</A> under its verdict and counterexample. A one-line summary sits above the prompt, and a toast says when
         every intent is approved and when a run ends. It reads <C>.lastro/</C> and decides nothing. Mods are a Claude Code feature; Codex shows the text
         board.
       </P>
@@ -193,7 +194,7 @@ $ LASTRO_DIR=../shop/.lastro npm run review   # any other workspace`} />
           ["Conversation", "The prose, the decisions to answer, the threads, and what the proposal does not promise."],
           [
             "Use cases changed",
-            "One block per touched use case, like a changed file: its description before and after as a word diff, then its intents. Each intent shows the quote it came from and the proofs approving it replaces. Filter by all, not settled, or waiting for me.",
+            "One block per touched use case, like a changed file: its description before and after as a word diff, then its intents. Each intent shows the quote it came from, the proofs approving it replaces, and, once derived, its proofs as rules in the readable notation: hovering or focusing a condition highlights the words it comes from, and a toggle shows the LSL JSON. Filter by all, not settled, or waiting for me.",
           ],
           ["Proofs", "The proofs derived for the proposal, the ones it supersedes, and the last run."],
           [

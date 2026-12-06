@@ -13,6 +13,10 @@
       "assumptions": [],
       "inputJson": "",
       "expect": "",
+      "because": [
+        "subtotal of 100 or more",
+        "pays no shipping"
+      ],
       "replaces": []
     },
     {
@@ -28,6 +32,10 @@
       "assumptions": [],
       "inputJson": "",
       "expect": "",
+      "because": [
+        "A member",
+        "never pays shipping"
+      ],
       "replaces": []
     },
     {
@@ -43,6 +51,11 @@
       "assumptions": [],
       "inputJson": "",
       "expect": "",
+      "because": [
+        "non-member",
+        "under 100",
+        "pays a shipping fee of exactly 15"
+      ],
       "replaces": []
     },
     {
@@ -58,6 +71,9 @@
       "assumptions": [],
       "inputJson": "{\"subtotal\":40,\"member\":false}",
       "expect": "{\"op\":\"eq\",\"args\":[{\"var\":\"out.fee\"},{\"const\":15}]}",
+      "because": [
+        "A non-member order under 100 pays a shipping fee of exactly 15."
+      ],
       "replaces": []
     }
   ],

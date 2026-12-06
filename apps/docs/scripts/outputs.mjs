@@ -37,6 +37,9 @@ r = run("derive", "P-001");
 OUT.deriveNeedsLlm = r.text;
 copyFileSync(join(example, "answers", "proofs.json"), r.body.answer);
 OUT.derived = run("derive", "P-001").text;
+// `lastro show` prints plain text; --json is the same with the map from each line to its quote.
+const SHOW = short(spawnSync(process.execPath, [cli, "show", "P-001.PF-03"], { cwd: dir, env, encoding: "utf8" }).stdout.trimEnd());
+OUT.showJson = run("show", "P-001.PF-03", "--json").text;
 OUT.notProved = run("prove", "P-001", "./shipping-buggy.mjs").text;
 const streamed = spawnSync(process.execPath, [cli, "prove", "P-001", "./shipping-buggy.mjs", "--stream"], { cwd: dir, env, encoding: "utf8" });
 const STREAM = short(streamed.stdout.trim());
@@ -81,6 +84,9 @@ export const RECEIPT = ${JSON.stringify(RECEIPT)};
 export const USECASE = ${JSON.stringify(USECASE)};
 
 export const PROOF = ${JSON.stringify(PROOF)};
+
+// \`lastro show P-001.PF-03\` on the same example: one proof in the readable notation.
+export const SHOW = ${JSON.stringify(SHOW)};
 
 export const DERIVE_REQUEST_KEYS = ${JSON.stringify(DERIVE_REQUEST_KEYS)};
 

@@ -222,14 +222,21 @@ func RenderProof(id, modelName string, check ProofCheck, because []string, model
 			lines = append(lines, QuotedLine{Line: len(out), Quote: q})
 		}
 	}
+	// With several conditions, each one is an operand of the block's `and`: an `or`, an implication or an `if` is
+	// parenthesized so the line cannot be misread. A single condition needs no parentheses.
 	block := func(head string, e Expr) {
 		out = append(out, head)
-		for i, c := range ConditionsOf(e) {
+		conds := ConditionsOf(e)
+		parent, parentOp := 0.0, ""
+		if len(conds) > 1 {
+			parent, parentOp = notationPrec["and"], "and"
+		}
+		for i, c := range conds {
 			prefix := "  "
 			if i > 0 {
 				prefix = "  and "
 			}
-			cond(prefix + NotationExpr(c, model))
+			cond(prefix + notationExpr(c, model, parent, parentOp))
 		}
 	}
 	if check.Kind == "clause" {

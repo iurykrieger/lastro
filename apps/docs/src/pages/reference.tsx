@@ -46,7 +46,10 @@ export function RefLsl() {
       />
 
       <H2>A clause, three ways</H2>
-      <P>"A non-member under 100 pays exactly 15", as the derivation returns it, as the builders write it, and as the receipt shows it.</P>
+      <P>
+        "A non-member under 100 pays exactly 15", as the derivation returns it, as the builders write it, as reviewers and the receipt read it (the{" "}
+        <A to="concepts/notation">readable notation</A>), and as the LLM prompts write it.
+      </P>
       <CodeTabs
         variants={[
           {
@@ -63,7 +66,8 @@ export function RefLsl() {
           { label: "TypeScript", lang: "ts", code: `import { L } from "lastro";\n\nconst requires = L.and(L.not(L.in("member")), L.lt(L.in("subtotal"), 100));\nconst ensures = L.eq(L.out("fee"), 15);` },
           { label: "Go", lang: "go", code: `requires := lastro.And(lastro.Not(lastro.In("member")), lastro.Lt(lastro.In("subtotal"), 100))\nensures := lastro.Eq(lastro.Out("fee"), 15)` },
           { label: ".NET", lang: "csharp", code: `var requires = L.And(L.Not(L.In("member")), L.Lt(L.In("subtotal"), 100));\nvar ensures = L.Eq(L.Out("fee"), 15);` },
-          { label: "Receipt", lang: "text", code: `¬in.member ∧ (in.subtotal < 100) ⇒ out.fee = 15` },
+          { label: "Notation", lang: "text", code: `when\n  not input.member\n  and input.subtotal < 100\nensures\n  output.fee = 15` },
+          { label: "Prompts", lang: "text", code: `¬in.member ∧ (in.subtotal < 100) ⇒ out.fee = 15` },
         ]}
       />
       <P>

@@ -42,6 +42,7 @@ export const NAV: NavSection[] = [
       { slug: "concepts/review", title: "Review and approval policy", description: "Approve, amend, reject; how many approvals an intent needs; approval by hash.", keywords: "approve amend reject policy requiredApprovals approve hash carry review" },
       { slug: "concepts/decisions", title: "Decisions", description: "Ambiguities and contradictions come back as decision cards; answers become intents.", keywords: "decision card contradiction consistency question" },
       { slug: "concepts/spec", title: "Model and formal spec", description: "The model, LSL clauses, trusted pieces, scenarios and what is beyond proof.", keywords: "model domain lsl clause assumption scenario trusted beyond proof plan" },
+      { slug: "concepts/notation", title: "Reading proofs", description: "The readable notation: each proof as a rule, one condition per line, under the words it comes from.", keywords: "notation show render readable rule because quote label operators precedence" },
       { slug: "concepts/verdicts", title: "Proved, trusted, evidenced", description: "What each verdict promises, and where proof stops.", keywords: "proved evidenced trusted assumptions violated vacuous weak mutants gap rule of three" },
       { slug: "concepts/receipts", title: "Receipts and feedback", description: "The receipt for a pull request and the failure brief for whoever writes the code.", keywords: "receipt markdown agent feedback failures counterexample two engines" },
     ],

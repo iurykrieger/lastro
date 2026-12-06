@@ -522,7 +522,7 @@ const CLAUSE = `{
   ensures: L.and(L.eq(L.out("status"), 401), L.not(L.out("token")), L.eq(L.out("role"), "none")),
   assumes: ["T2"],
 }
-// receipt: named() ∧ (in.password = "wrong") ⇒ (out.status = 401) ∧ ¬out.token ∧ (out.role = "none")`;
+// in LLM prompts: named() ∧ (in.password = "wrong") ⇒ (out.status = 401) ∧ ¬out.token ∧ (out.role = "none")`;
 
 const TRUST = `{
   id: "T2",
@@ -702,7 +702,9 @@ export function ConceptReceipts() {
         <li>the result and a count per verdict;</li>
         <li>the hashes of the approved intents and of the plan, and the Rust prover's coverage and table hash;</li>
         <li>every intent with its verdict, evidence, confidence and what backs it;</li>
-        <li>every clause with its verdict, method, mutants killed, and its formal statement;</li>
+        <li>
+          every clause with its verdict, method, mutants killed, and its formal statement in the <A to="concepts/notation">readable notation</A>;
+        </li>
         <li>scenarios, trusted pieces (with their trust cards), where proof stops, and what is not promised.</li>
       </Ol>
       <P>

@@ -10,4 +10,8 @@ for (const [cs, ts, step] of [["ProposeSystem", "PROPOSE_SYSTEM", "propose (extr
 out += `    /// <summary>Told to the model, with the reviewed intents, when a proposal is extracted again.</summary>\n    public const string ReviewedIntentsRule = ${q(L.REVIEWED_INTENTS_RULE)};\n\n`;
 for (const [cs, ts, step] of [["ProposeSchemaJson", "PROPOSE_SCHEMA", "propose (extract)"], ["RecombineSchemaJson", "RECOMBINE_SCHEMA", "recombine (extract)"], ["DeriveProofsSchemaJson", "DERIVE_PROOFS_SCHEMA", "derive (proposal/v1)"], ["DeriveUseCaseProofsSchemaJson", "DERIVE_USECASE_PROOFS_SCHEMA", "derive (established use cases)"], ["QuoteProofsSchemaJson", "QUOTE_PROOFS_SCHEMA", "derive (quotes for established proofs)"]])
   out += `    /// <summary>The JSON Schema of the ${step} answer, with the TS key order.</summary>\n    public const string ${cs} = ${q(JSON.stringify(L[ts]))};\n\n`;
+out += `    /// <summary>Appended to every AI step's system prompt when the project's language is not en-US.</summary>\n    public const string LanguageRule = ${q(L.LANGUAGE_RULE)};\n\n`;
+out += `    /// <summary>The CLI's human-readable messages in the shipped languages other than en-US, in the TS table's order.</summary>\n    public static readonly IReadOnlyList<(string Language, string English, string Translation)> CliMessages =\n    [\n`;
+for (const [lang, table] of Object.entries(L.CLI_MESSAGES)) for (const [en, tr] of Object.entries(table)) out += `        (${q(lang)}, ${q(en)}, ${q(tr)}),\n`;
+out += `    ];\n\n`;
 writeFileSync(fileURLToPath(new URL("../src/Lastro/ProposalPrompts.g.cs", import.meta.url)), out.trimEnd() + "\n}\n");

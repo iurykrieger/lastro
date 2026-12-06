@@ -1,0 +1,10 @@
+{
+  "model": "carry_review",
+  "fields": {
+    "in.reviewed": "bool",
+    "in.sameChange": "bool",
+    "in.sameUseCase": "bool",
+    "in.wording": "enum[\"same\",\"case\",\"spacing\",\"different\"]",
+    "out.carried": "bool"
+  }
+}

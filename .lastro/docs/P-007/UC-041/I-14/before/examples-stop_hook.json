@@ -1,0 +1,3463 @@
+{
+  "model": "stop_hook",
+  "subject": "stop_hook",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "attempts": 3,
+        "buildFails": false,
+        "derived": false,
+        "dirty": false,
+        "lastRun": "none",
+        "proves": false
+      },
+      "before": {
+        "block": false,
+        "attempt": 0,
+        "max": 0,
+        "proved": false,
+        "buildFirst": true,
+        "failuresSent": false
+      }
+    },
+    {
+      "input": {
+        "attempts": 3,
+        "buildFails": false,
+        "derived": false,
+        "dirty": false,
+        "lastRun": "none",
+        "proves": true
+      },
+      "before": {
+        "block": false,
+        "attempt": 0,
+        "max": 0,
+        "proved": false,
+        "buildFirst": true,
+        "failuresSent": false
+      }
+    },
+    {
+      "input": {
+        "attempts": 3,
+        "buildFails": false,
+        "derived": false,
+        "dirty": false,
+        "lastRun": "passed",
+        "proves": false
+      },
+      "before": {
+        "block": false,
+        "attempt": 0,
+        "max": 0,
+        "proved": false,
+        "buildFirst": true,
+        "failuresSent": false
+      }
+    },
+    {
+      "input": {
+        "attempts": 3,
+        "buildFails": false,
+        "derived": false,
+        "dirty": false,
+        "lastRun": "passed",
+        "proves": true
+      },
+      "before": {
+        "block": false,
+        "attempt": 0,
+        "max": 0,
+        "proved": false,
+        "buildFirst": true,
+        "failuresSent": false
+      }
+    },
+    {
+      "input": {
+        "attempts": 3,
+        "buildFails": false,
+        "derived": false,
+        "dirty": false,
+        "lastRun": "failed",
+        "proves": false
+      },
+      "before": {
+        "block": false,
+        "attempt": 0,
+        "max": 0,
+        "proved": false,
+        "buildFirst": true,
+        "failuresSent": false
+      }
+    },
+    {
+      "input": {
+        "attempts": 3,
+        "buildFails": false,
+        "derived": false,
+        "dirty": false,
+        "lastRun": "failed",
+        "proves": true
+      },
+      "before": {
+        "block": false,
+        "attempt": 0,
+        "max": 0,
+        "proved": false,
+        "buildFirst": true,
+        "failuresSent": false
+      }
+    },
+    {
+      "input": {
+        "attempts": 3,
+        "buildFails": false,
+        "derived": false,
+        "dirty": true,
+        "lastRun": "none",
+        "proves": false
+      },
+      "before": {
+        "block": false,
+        "attempt": 0,
+        "max": 0,
+        "proved": false,
+        "buildFirst": true,
+        "failuresSent": false
+      }
+    },
+    {
+      "input": {
+        "attempts": 3,
+        "buildFails": false,
+        "derived": false,
+        "dirty": true,
+        "lastRun": "none",
+        "proves": true
+      },
+      "before": {
+        "block": false,
+        "attempt": 0,
+        "max": 0,
+        "proved": false,
+        "buildFirst": true,
+        "failuresSent": false
+      }
+    },
+    {
+      "input": {
+        "attempts": 3,
+        "buildFails": false,
+        "derived": false,
+        "dirty": true,
+        "lastRun": "passed",
+        "proves": false
+      },
+      "before": {
+        "block": false,
+        "attempt": 0,
+        "max": 0,
+        "proved": false,
+        "buildFirst": true,
+        "failuresSent": false
+      }
+    },
+    {
+      "input": {
+        "attempts": 3,
+        "buildFails": false,
+        "derived": false,
+        "dirty": true,
+        "lastRun": "passed",
+        "proves": true
+      },
+      "before": {
+        "block": false,
+        "attempt": 0,
+        "max": 0,
+        "proved": false,
+        "buildFirst": true,
+        "failuresSent": false
+      }
+    },
+    {
+      "input": {
+        "attempts": 3,
+        "buildFails": false,
+        "derived": false,
+        "dirty": true,
+        "lastRun": "failed",
+        "proves": false
+      },
+      "before": {
+        "block": false,
+        "attempt": 0,
+        "max": 0,
+        "proved": false,
+        "buildFirst": true,
+        "failuresSent": false
+      }
+    },
+    {
+      "input": {
+        "attempts": 3,
+        "buildFails": false,
+        "derived": false,
+        "dirty": true,
+        "lastRun": "failed",
+        "proves": true
+      },
+      "before": {
+        "block": false,
+        "attempt": 0,
+        "max": 0,
+        "proved": false,
+        "buildFirst": true,
+        "failuresSent": false
+      }
+    },
+    {
+      "input": {
+        "attempts": 3,
+        "buildFails": false,
+        "derived": true,
+        "dirty": false,
+        "lastRun": "none",
+        "proves": false
+      },
+      "before": {
+        "block": true,
+        "attempt": 4,
+        "max": 5,
+        "proved": true,
+        "buildFirst": true,
+        "failuresSent": true
+      }
+    },
+    {
+      "input": {
+        "attempts": 3,
+        "buildFails": false,
+        "derived": true,
+        "dirty": false,
+        "lastRun": "none",
+        "proves": true
+      },
+      "before": {
+        "block": false,
+        "attempt": 0,
+        "max": 0,
+        "proved": true,
+        "buildFirst": true,
+        "failuresSent": false
+      }
+    },
+    {
+      "input": {
+        "attempts": 3,
+        "buildFails": false,
+        "derived": true,
+        "dirty": false,
+        "lastRun": "passed",
+        "proves": false
+      },
+      "before": {
+        "block": false,
+        "attempt": 0,
+        "max": 0,
+        "proved": false,
+        "buildFirst": true,
+        "failuresSent": false
+      }
+    },
+    {
+      "input": {
+        "attempts": 3,
+        "buildFails": false,
+        "derived": true,
+        "dirty": false,
+        "lastRun": "passed",
+        "proves": true
+      },
+      "before": {
+        "block": false,
+        "attempt": 0,
+        "max": 0,
+        "proved": false,
+        "buildFirst": true,
+        "failuresSent": false
+      }
+    },
+    {
+      "input": {
+        "attempts": 3,
+        "buildFails": false,
+        "derived": true,
+        "dirty": false,
+        "lastRun": "failed",
+        "proves": false
+      },
+      "before": {
+        "block": true,
+        "attempt": 4,
+        "max": 5,
+        "proved": true,
+        "buildFirst": true,
+        "failuresSent": true
+      }
+    },
+    {
+      "input": {
+        "attempts": 3,
+        "buildFails": false,
+        "derived": true,
+        "dirty": false,
+        "lastRun": "failed",
+        "proves": true
+      },
+      "before": {
+        "block": false,
+        "attempt": 0,
+        "max": 0,
+        "proved": true,
+        "buildFirst": true,
+        "failuresSent": false
+      }
+    },
+    {
+      "input": {
+        "attempts": 3,
+        "buildFails": false,
+        "derived": true,
+        "dirty": true,
+        "lastRun": "none",
+        "proves": false
+      },
+      "before": {
+        "block": true,
+        "attempt": 4,
+        "max": 5,
+        "proved": true,
+        "buildFirst": true,
+        "failuresSent": true
+      }
+    },
+    {
+      "input": {
+        "attempts": 3,
+        "buildFails": false,
+        "derived": true,
+        "dirty": true,
+        "lastRun": "none",
+        "proves": true
+      },
+      "before": {
+        "block": false,
+        "attempt": 0,
+        "max": 0,
+        "proved": true,
+        "buildFirst": true,
+        "failuresSent": false
+      }
+    },
+    {
+      "input": {
+        "attempts": 3,
+        "buildFails": false,
+        "derived": true,
+        "dirty": true,
+        "lastRun": "passed",
+        "proves": false
+      },
+      "before": {
+        "block": true,
+        "attempt": 4,
+        "max": 5,
+        "proved": true,
+        "buildFirst": true,
+        "failuresSent": true
+      }
+    },
+    {
+      "input": {
+        "attempts": 3,
+        "buildFails": false,
+        "derived": true,
+        "dirty": true,
+        "lastRun": "passed",
+        "proves": true
+      },
+      "before": {
+        "block": false,
+        "attempt": 0,
+        "max": 0,
+        "proved": true,
+        "buildFirst": true,
+        "failuresSent": false
+      }
+    },
+    {
+      "input": {
+        "attempts": 3,
+        "buildFails": false,
+        "derived": true,
+        "dirty": true,
+        "lastRun": "failed",
+        "proves": false
+      },
+      "before": {
+        "block": true,
+        "attempt": 4,
+        "max": 5,
+        "proved": true,
+        "buildFirst": true,
+        "failuresSent": true
+      }
+    },
+    {
+      "input": {
+        "attempts": 3,
+        "buildFails": false,
+        "derived": true,
+        "dirty": true,
+        "lastRun": "failed",
+        "proves": true
+      },
+      "before": {
+        "block": false,
+        "attempt": 0,
+        "max": 0,
+        "proved": true,
+        "buildFirst": true,
+        "failuresSent": false
+      }
+    },
+    {
+      "input": {
+        "attempts": 3,
+        "buildFails": true,
+        "derived": false,
+        "dirty": false,
+        "lastRun": "none",
+        "proves": false
+      },
+      "before": {
+        "block": false,
+        "attempt": 0,
+        "max": 0,
+        "proved": false,
+        "buildFirst": true,
+        "failuresSent": false
+      }
+    },
+    {
+      "input": {
+        "attempts": 3,
+        "buildFails": true,
+        "derived": false,
+        "dirty": false,
+        "lastRun": "none",
+        "proves": true
+      },
+      "before": {
+        "block": false,
+        "attempt": 0,
+        "max": 0,
+        "proved": false,
+        "buildFirst": true,
+        "failuresSent": false
+      }
+    },
+    {
+      "input": {
+        "attempts": 3,
+        "buildFails": true,
+        "derived": false,
+        "dirty": false,
+        "lastRun": "passed",
+        "proves": false
+      },
+      "before": {
+        "block": false,
+        "attempt": 0,
+        "max": 0,
+        "proved": false,
+        "buildFirst": true,
+        "failuresSent": false
+      }
+    },
+    {
+      "input": {
+        "attempts": 3,
+        "buildFails": true,
+        "derived": false,
+        "dirty": false,
+        "lastRun": "passed",
+        "proves": true
+      },
+      "before": {
+        "block": false,
+        "attempt": 0,
+        "max": 0,
+        "proved": false,
+        "buildFirst": true,
+        "failuresSent": false
+      }
+    },
+    {
+      "input": {
+        "attempts": 3,
+        "buildFails": true,
+        "derived": false,
+        "dirty": false,
+        "lastRun": "failed",
+        "proves": false
+      },
+      "before": {
+        "block": false,
+        "attempt": 0,
+        "max": 0,
+        "proved": false,
+        "buildFirst": true,
+        "failuresSent": false
+      }
+    },
+    {
+      "input": {
+        "attempts": 3,
+        "buildFails": true,
+        "derived": false,
+        "dirty": false,
+        "lastRun": "failed",
+        "proves": true
+      },
+      "before": {
+        "block": false,
+        "attempt": 0,
+        "max": 0,
+        "proved": false,
+        "buildFirst": true,
+        "failuresSent": false
+      }
+    },
+    {
+      "input": {
+        "attempts": 3,
+        "buildFails": true,
+        "derived": false,
+        "dirty": true,
+        "lastRun": "none",
+        "proves": false
+      },
+      "before": {
+        "block": false,
+        "attempt": 0,
+        "max": 0,
+        "proved": false,
+        "buildFirst": true,
+        "failuresSent": false
+      }
+    },
+    {
+      "input": {
+        "attempts": 3,
+        "buildFails": true,
+        "derived": false,
+        "dirty": true,
+        "lastRun": "none",
+        "proves": true
+      },
+      "before": {
+        "block": false,
+        "attempt": 0,
+        "max": 0,
+        "proved": false,
+        "buildFirst": true,
+        "failuresSent": false
+      }
+    },
+    {
+      "input": {
+        "attempts": 3,
+        "buildFails": true,
+        "derived": false,
+        "dirty": true,
+        "lastRun": "passed",
+        "proves": false
+      },
+      "before": {
+        "block": false,
+        "attempt": 0,
+        "max": 0,
+        "proved": false,
+        "buildFirst": true,
+        "failuresSent": false
+      }
+    },
+    {
+      "input": {
+        "attempts": 3,
+        "buildFails": true,
+        "derived": false,
+        "dirty": true,
+        "lastRun": "passed",
+        "proves": true
+      },
+      "before": {
+        "block": false,
+        "attempt": 0,
+        "max": 0,
+        "proved": false,
+        "buildFirst": true,
+        "failuresSent": false
+      }
+    },
+    {
+      "input": {
+        "attempts": 3,
+        "buildFails": true,
+        "derived": false,
+        "dirty": true,
+        "lastRun": "failed",
+        "proves": false
+      },
+      "before": {
+        "block": false,
+        "attempt": 0,
+        "max": 0,
+        "proved": false,
+        "buildFirst": true,
+        "failuresSent": false
+      }
+    },
+    {
+      "input": {
+        "attempts": 3,
+        "buildFails": true,
+        "derived": false,
+        "dirty": true,
+        "lastRun": "failed",
+        "proves": true
+      },
+      "before": {
+        "block": false,
+        "attempt": 0,
+        "max": 0,
+        "proved": false,
+        "buildFirst": true,
+        "failuresSent": false
+      }
+    },
+    {
+      "input": {
+        "attempts": 3,
+        "buildFails": true,
+        "derived": true,
+        "dirty": false,
+        "lastRun": "none",
+        "proves": false
+      },
+      "before": {
+        "block": true,
+        "attempt": 4,
+        "max": 5,
+        "proved": true,
+        "buildFirst": true,
+        "failuresSent": true
+      }
+    },
+    {
+      "input": {
+        "attempts": 3,
+        "buildFails": true,
+        "derived": true,
+        "dirty": false,
+        "lastRun": "none",
+        "proves": true
+      },
+      "before": {
+        "block": true,
+        "attempt": 4,
+        "max": 5,
+        "proved": true,
+        "buildFirst": true,
+        "failuresSent": true
+      }
+    },
+    {
+      "input": {
+        "attempts": 3,
+        "buildFails": true,
+        "derived": true,
+        "dirty": false,
+        "lastRun": "passed",
+        "proves": false
+      },
+      "before": {
+        "block": false,
+        "attempt": 0,
+        "max": 0,
+        "proved": false,
+        "buildFirst": true,
+        "failuresSent": false
+      }
+    },
+    {
+      "input": {
+        "attempts": 3,
+        "buildFails": true,
+        "derived": true,
+        "dirty": false,
+        "lastRun": "passed",
+        "proves": true
+      },
+      "before": {
+        "block": false,
+        "attempt": 0,
+        "max": 0,
+        "proved": false,
+        "buildFirst": true,
+        "failuresSent": false
+      }
+    },
+    {
+      "input": {
+        "attempts": 3,
+        "buildFails": true,
+        "derived": true,
+        "dirty": false,
+        "lastRun": "failed",
+        "proves": false
+      },
+      "before": {
+        "block": true,
+        "attempt": 4,
+        "max": 5,
+        "proved": true,
+        "buildFirst": true,
+        "failuresSent": true
+      }
+    },
+    {
+      "input": {
+        "attempts": 3,
+        "buildFails": true,
+        "derived": true,
+        "dirty": false,
+        "lastRun": "failed",
+        "proves": true
+      },
+      "before": {
+        "block": true,
+        "attempt": 4,
+        "max": 5,
+        "proved": true,
+        "buildFirst": true,
+        "failuresSent": true
+      }
+    },
+    {
+      "input": {
+        "attempts": 3,
+        "buildFails": true,
+        "derived": true,
+        "dirty": true,
+        "lastRun": "none",
+        "proves": false
+      },
+      "before": {
+        "block": true,
+        "attempt": 4,
+        "max": 5,
+        "proved": true,
+        "buildFirst": true,
+        "failuresSent": true
+      }
+    },
+    {
+      "input": {
+        "attempts": 3,
+        "buildFails": true,
+        "derived": true,
+        "dirty": true,
+        "lastRun": "none",
+        "proves": true
+      },
+      "before": {
+        "block": true,
+        "attempt": 4,
+        "max": 5,
+        "proved": true,
+        "buildFirst": true,
+        "failuresSent": true
+      }
+    },
+    {
+      "input": {
+        "attempts": 3,
+        "buildFails": true,
+        "derived": true,
+        "dirty": true,
+        "lastRun": "passed",
+        "proves": false
+      },
+      "before": {
+        "block": true,
+        "attempt": 4,
+        "max": 5,
+        "proved": true,
+        "buildFirst": true,
+        "failuresSent": true
+      }
+    },
+    {
+      "input": {
+        "attempts": 3,
+        "buildFails": true,
+        "derived": true,
+        "dirty": true,
+        "lastRun": "passed",
+        "proves": true
+      },
+      "before": {
+        "block": true,
+        "attempt": 4,
+        "max": 5,
+        "proved": true,
+        "buildFirst": true,
+        "failuresSent": true
+      }
+    },
+    {
+      "input": {
+        "attempts": 3,
+        "buildFails": true,
+        "derived": true,
+        "dirty": true,
+        "lastRun": "failed",
+        "proves": false
+      },
+      "before": {
+        "block": true,
+        "attempt": 4,
+        "max": 5,
+        "proved": true,
+        "buildFirst": true,
+        "failuresSent": true
+      }
+    },
+    {
+      "input": {
+        "attempts": 3,
+        "buildFails": true,
+        "derived": true,
+        "dirty": true,
+        "lastRun": "failed",
+        "proves": true
+      },
+      "before": {
+        "block": true,
+        "attempt": 4,
+        "max": 5,
+        "proved": true,
+        "buildFirst": true,
+        "failuresSent": true
+      }
+    },
+    {
+      "input": {
+        "attempts": 4,
+        "buildFails": false,
+        "derived": false,
+        "dirty": false,
+        "lastRun": "none",
+        "proves": false
+      },
+      "before": {
+        "block": false,
+        "attempt": 0,
+        "max": 0,
+        "proved": false,
+        "buildFirst": true,
+        "failuresSent": false
+      }
+    },
+    {
+      "input": {
+        "attempts": 4,
+        "buildFails": false,
+        "derived": false,
+        "dirty": false,
+        "lastRun": "none",
+        "proves": true
+      },
+      "before": {
+        "block": false,
+        "attempt": 0,
+        "max": 0,
+        "proved": false,
+        "buildFirst": true,
+        "failuresSent": false
+      }
+    },
+    {
+      "input": {
+        "attempts": 4,
+        "buildFails": false,
+        "derived": false,
+        "dirty": false,
+        "lastRun": "passed",
+        "proves": false
+      },
+      "before": {
+        "block": false,
+        "attempt": 0,
+        "max": 0,
+        "proved": false,
+        "buildFirst": true,
+        "failuresSent": false
+      }
+    },
+    {
+      "input": {
+        "attempts": 4,
+        "buildFails": false,
+        "derived": false,
+        "dirty": false,
+        "lastRun": "passed",
+        "proves": true
+      },
+      "before": {
+        "block": false,
+        "attempt": 0,
+        "max": 0,
+        "proved": false,
+        "buildFirst": true,
+        "failuresSent": false
+      }
+    },
+    {
+      "input": {
+        "attempts": 4,
+        "buildFails": false,
+        "derived": false,
+        "dirty": false,
+        "lastRun": "failed",
+        "proves": false
+      },
+      "before": {
+        "block": false,
+        "attempt": 0,
+        "max": 0,
+        "proved": false,
+        "buildFirst": true,
+        "failuresSent": false
+      }
+    },
+    {
+      "input": {
+        "attempts": 4,
+        "buildFails": false,
+        "derived": false,
+        "dirty": false,
+        "lastRun": "failed",
+        "proves": true
+      },
+      "before": {
+        "block": false,
+        "attempt": 0,
+        "max": 0,
+        "proved": false,
+        "buildFirst": true,
+        "failuresSent": false
+      }
+    },
+    {
+      "input": {
+        "attempts": 4,
+        "buildFails": false,
+        "derived": false,
+        "dirty": true,
+        "lastRun": "none",
+        "proves": false
+      },
+      "before": {
+        "block": false,
+        "attempt": 0,
+        "max": 0,
+        "proved": false,
+        "buildFirst": true,
+        "failuresSent": false
+      }
+    },
+    {
+      "input": {
+        "attempts": 4,
+        "buildFails": false,
+        "derived": false,
+        "dirty": true,
+        "lastRun": "none",
+        "proves": true
+      },
+      "before": {
+        "block": false,
+        "attempt": 0,
+        "max": 0,
+        "proved": false,
+        "buildFirst": true,
+        "failuresSent": false
+      }
+    },
+    {
+      "input": {
+        "attempts": 4,
+        "buildFails": false,
+        "derived": false,
+        "dirty": true,
+        "lastRun": "passed",
+        "proves": false
+      },
+      "before": {
+        "block": false,
+        "attempt": 0,
+        "max": 0,
+        "proved": false,
+        "buildFirst": true,
+        "failuresSent": false
+      }
+    },
+    {
+      "input": {
+        "attempts": 4,
+        "buildFails": false,
+        "derived": false,
+        "dirty": true,
+        "lastRun": "passed",
+        "proves": true
+      },
+      "before": {
+        "block": false,
+        "attempt": 0,
+        "max": 0,
+        "proved": false,
+        "buildFirst": true,
+        "failuresSent": false
+      }
+    },
+    {
+      "input": {
+        "attempts": 4,
+        "buildFails": false,
+        "derived": false,
+        "dirty": true,
+        "lastRun": "failed",
+        "proves": false
+      },
+      "before": {
+        "block": false,
+        "attempt": 0,
+        "max": 0,
+        "proved": false,
+        "buildFirst": true,
+        "failuresSent": false
+      }
+    },
+    {
+      "input": {
+        "attempts": 4,
+        "buildFails": false,
+        "derived": false,
+        "dirty": true,
+        "lastRun": "failed",
+        "proves": true
+      },
+      "before": {
+        "block": false,
+        "attempt": 0,
+        "max": 0,
+        "proved": false,
+        "buildFirst": true,
+        "failuresSent": false
+      }
+    },
+    {
+      "input": {
+        "attempts": 4,
+        "buildFails": false,
+        "derived": true,
+        "dirty": false,
+        "lastRun": "none",
+        "proves": false
+      },
+      "before": {
+        "block": true,
+        "attempt": 5,
+        "max": 5,
+        "proved": true,
+        "buildFirst": true,
+        "failuresSent": true
+      }
+    },
+    {
+      "input": {
+        "attempts": 4,
+        "buildFails": false,
+        "derived": true,
+        "dirty": false,
+        "lastRun": "none",
+        "proves": true
+      },
+      "before": {
+        "block": false,
+        "attempt": 0,
+        "max": 0,
+        "proved": true,
+        "buildFirst": true,
+        "failuresSent": false
+      }
+    },
+    {
+      "input": {
+        "attempts": 4,
+        "buildFails": false,
+        "derived": true,
+        "dirty": false,
+        "lastRun": "passed",
+        "proves": false
+      },
+      "before": {
+        "block": false,
+        "attempt": 0,
+        "max": 0,
+        "proved": false,
+        "buildFirst": true,
+        "failuresSent": false
+      }
+    },
+    {
+      "input": {
+        "attempts": 4,
+        "buildFails": false,
+        "derived": true,
+        "dirty": false,
+        "lastRun": "passed",
+        "proves": true
+      },
+      "before": {
+        "block": false,
+        "attempt": 0,
+        "max": 0,
+        "proved": false,
+        "buildFirst": true,
+        "failuresSent": false
+      }
+    },
+    {
+      "input": {
+        "attempts": 4,
+        "buildFails": false,
+        "derived": true,
+        "dirty": false,
+        "lastRun": "failed",
+        "proves": false
+      },
+      "before": {
+        "block": true,
+        "attempt": 5,
+        "max": 5,
+        "proved": true,
+        "buildFirst": true,
+        "failuresSent": true
+      }
+    },
+    {
+      "input": {
+        "attempts": 4,
+        "buildFails": false,
+        "derived": true,
+        "dirty": false,
+        "lastRun": "failed",
+        "proves": true
+      },
+      "before": {
+        "block": false,
+        "attempt": 0,
+        "max": 0,
+        "proved": true,
+        "buildFirst": true,
+        "failuresSent": false
+      }
+    },
+    {
+      "input": {
+        "attempts": 4,
+        "buildFails": false,
+        "derived": true,
+        "dirty": true,
+        "lastRun": "none",
+        "proves": false
+      },
+      "before": {
+        "block": true,
+        "attempt": 5,
+        "max": 5,
+        "proved": true,
+        "buildFirst": true,
+        "failuresSent": true
+      }
+    },
+    {
+      "input": {
+        "attempts": 4,
+        "buildFails": false,
+        "derived": true,
+        "dirty": true,
+        "lastRun": "none",
+        "proves": true
+      },
+      "before": {
+        "block": false,
+        "attempt": 0,
+        "max": 0,
+        "proved": true,
+        "buildFirst": true,
+        "failuresSent": false
+      }
+    },
+    {
+      "input": {
+        "attempts": 4,
+        "buildFails": false,
+        "derived": true,
+        "dirty": true,
+        "lastRun": "passed",
+        "proves": false
+      },
+      "before": {
+        "block": true,
+        "attempt": 5,
+        "max": 5,
+        "proved": true,
+        "buildFirst": true,
+        "failuresSent": true
+      }
+    },
+    {
+      "input": {
+        "attempts": 4,
+        "buildFails": false,
+        "derived": true,
+        "dirty": true,
+        "lastRun": "passed",
+        "proves": true
+      },
+      "before": {
+        "block": false,
+        "attempt": 0,
+        "max": 0,
+        "proved": true,
+        "buildFirst": true,
+        "failuresSent": false
+      }
+    },
+    {
+      "input": {
+        "attempts": 4,
+        "buildFails": false,
+        "derived": true,
+        "dirty": true,
+        "lastRun": "failed",
+        "proves": false
+      },
+      "before": {
+        "block": true,
+        "attempt": 5,
+        "max": 5,
+        "proved": true,
+        "buildFirst": true,
+        "failuresSent": true
+      }
+    },
+    {
+      "input": {
+        "attempts": 4,
+        "buildFails": false,
+        "derived": true,
+        "dirty": true,
+        "lastRun": "failed",
+        "proves": true
+      },
+      "before": {
+        "block": false,
+        "attempt": 0,
+        "max": 0,
+        "proved": true,
+        "buildFirst": true,
+        "failuresSent": false
+      }
+    },
+    {
+      "input": {
+        "attempts": 4,
+        "buildFails": true,
+        "derived": false,
+        "dirty": false,
+        "lastRun": "none",
+        "proves": false
+      },
+      "before": {
+        "block": false,
+        "attempt": 0,
+        "max": 0,
+        "proved": false,
+        "buildFirst": true,
+        "failuresSent": false
+      }
+    },
+    {
+      "input": {
+        "attempts": 4,
+        "buildFails": true,
+        "derived": false,
+        "dirty": false,
+        "lastRun": "none",
+        "proves": true
+      },
+      "before": {
+        "block": false,
+        "attempt": 0,
+        "max": 0,
+        "proved": false,
+        "buildFirst": true,
+        "failuresSent": false
+      }
+    },
+    {
+      "input": {
+        "attempts": 4,
+        "buildFails": true,
+        "derived": false,
+        "dirty": false,
+        "lastRun": "passed",
+        "proves": false
+      },
+      "before": {
+        "block": false,
+        "attempt": 0,
+        "max": 0,
+        "proved": false,
+        "buildFirst": true,
+        "failuresSent": false
+      }
+    },
+    {
+      "input": {
+        "attempts": 4,
+        "buildFails": true,
+        "derived": false,
+        "dirty": false,
+        "lastRun": "passed",
+        "proves": true
+      },
+      "before": {
+        "block": false,
+        "attempt": 0,
+        "max": 0,
+        "proved": false,
+        "buildFirst": true,
+        "failuresSent": false
+      }
+    },
+    {
+      "input": {
+        "attempts": 4,
+        "buildFails": true,
+        "derived": false,
+        "dirty": false,
+        "lastRun": "failed",
+        "proves": false
+      },
+      "before": {
+        "block": false,
+        "attempt": 0,
+        "max": 0,
+        "proved": false,
+        "buildFirst": true,
+        "failuresSent": false
+      }
+    },
+    {
+      "input": {
+        "attempts": 4,
+        "buildFails": true,
+        "derived": false,
+        "dirty": false,
+        "lastRun": "failed",
+        "proves": true
+      },
+      "before": {
+        "block": false,
+        "attempt": 0,
+        "max": 0,
+        "proved": false,
+        "buildFirst": true,
+        "failuresSent": false
+      }
+    },
+    {
+      "input": {
+        "attempts": 4,
+        "buildFails": true,
+        "derived": false,
+        "dirty": true,
+        "lastRun": "none",
+        "proves": false
+      },
+      "before": {
+        "block": false,
+        "attempt": 0,
+        "max": 0,
+        "proved": false,
+        "buildFirst": true,
+        "failuresSent": false
+      }
+    },
+    {
+      "input": {
+        "attempts": 4,
+        "buildFails": true,
+        "derived": false,
+        "dirty": true,
+        "lastRun": "none",
+        "proves": true
+      },
+      "before": {
+        "block": false,
+        "attempt": 0,
+        "max": 0,
+        "proved": false,
+        "buildFirst": true,
+        "failuresSent": false
+      }
+    },
+    {
+      "input": {
+        "attempts": 4,
+        "buildFails": true,
+        "derived": false,
+        "dirty": true,
+        "lastRun": "passed",
+        "proves": false
+      },
+      "before": {
+        "block": false,
+        "attempt": 0,
+        "max": 0,
+        "proved": false,
+        "buildFirst": true,
+        "failuresSent": false
+      }
+    },
+    {
+      "input": {
+        "attempts": 4,
+        "buildFails": true,
+        "derived": false,
+        "dirty": true,
+        "lastRun": "passed",
+        "proves": true
+      },
+      "before": {
+        "block": false,
+        "attempt": 0,
+        "max": 0,
+        "proved": false,
+        "buildFirst": true,
+        "failuresSent": false
+      }
+    },
+    {
+      "input": {
+        "attempts": 4,
+        "buildFails": true,
+        "derived": false,
+        "dirty": true,
+        "lastRun": "failed",
+        "proves": false
+      },
+      "before": {
+        "block": false,
+        "attempt": 0,
+        "max": 0,
+        "proved": false,
+        "buildFirst": true,
+        "failuresSent": false
+      }
+    },
+    {
+      "input": {
+        "attempts": 4,
+        "buildFails": true,
+        "derived": false,
+        "dirty": true,
+        "lastRun": "failed",
+        "proves": true
+      },
+      "before": {
+        "block": false,
+        "attempt": 0,
+        "max": 0,
+        "proved": false,
+        "buildFirst": true,
+        "failuresSent": false
+      }
+    },
+    {
+      "input": {
+        "attempts": 4,
+        "buildFails": true,
+        "derived": true,
+        "dirty": false,
+        "lastRun": "none",
+        "proves": false
+      },
+      "before": {
+        "block": true,
+        "attempt": 5,
+        "max": 5,
+        "proved": true,
+        "buildFirst": true,
+        "failuresSent": true
+      }
+    },
+    {
+      "input": {
+        "attempts": 4,
+        "buildFails": true,
+        "derived": true,
+        "dirty": false,
+        "lastRun": "none",
+        "proves": true
+      },
+      "before": {
+        "block": true,
+        "attempt": 5,
+        "max": 5,
+        "proved": true,
+        "buildFirst": true,
+        "failuresSent": true
+      }
+    },
+    {
+      "input": {
+        "attempts": 4,
+        "buildFails": true,
+        "derived": true,
+        "dirty": false,
+        "lastRun": "passed",
+        "proves": false
+      },
+      "before": {
+        "block": false,
+        "attempt": 0,
+        "max": 0,
+        "proved": false,
+        "buildFirst": true,
+        "failuresSent": false
+      }
+    },
+    {
+      "input": {
+        "attempts": 4,
+        "buildFails": true,
+        "derived": true,
+        "dirty": false,
+        "lastRun": "passed",
+        "proves": true
+      },
+      "before": {
+        "block": false,
+        "attempt": 0,
+        "max": 0,
+        "proved": false,
+        "buildFirst": true,
+        "failuresSent": false
+      }
+    },
+    {
+      "input": {
+        "attempts": 4,
+        "buildFails": true,
+        "derived": true,
+        "dirty": false,
+        "lastRun": "failed",
+        "proves": false
+      },
+      "before": {
+        "block": true,
+        "attempt": 5,
+        "max": 5,
+        "proved": true,
+        "buildFirst": true,
+        "failuresSent": true
+      }
+    },
+    {
+      "input": {
+        "attempts": 4,
+        "buildFails": true,
+        "derived": true,
+        "dirty": false,
+        "lastRun": "failed",
+        "proves": true
+      },
+      "before": {
+        "block": true,
+        "attempt": 5,
+        "max": 5,
+        "proved": true,
+        "buildFirst": true,
+        "failuresSent": true
+      }
+    },
+    {
+      "input": {
+        "attempts": 4,
+        "buildFails": true,
+        "derived": true,
+        "dirty": true,
+        "lastRun": "none",
+        "proves": false
+      },
+      "before": {
+        "block": true,
+        "attempt": 5,
+        "max": 5,
+        "proved": true,
+        "buildFirst": true,
+        "failuresSent": true
+      }
+    },
+    {
+      "input": {
+        "attempts": 4,
+        "buildFails": true,
+        "derived": true,
+        "dirty": true,
+        "lastRun": "none",
+        "proves": true
+      },
+      "before": {
+        "block": true,
+        "attempt": 5,
+        "max": 5,
+        "proved": true,
+        "buildFirst": true,
+        "failuresSent": true
+      }
+    },
+    {
+      "input": {
+        "attempts": 4,
+        "buildFails": true,
+        "derived": true,
+        "dirty": true,
+        "lastRun": "passed",
+        "proves": false
+      },
+      "before": {
+        "block": true,
+        "attempt": 5,
+        "max": 5,
+        "proved": true,
+        "buildFirst": true,
+        "failuresSent": true
+      }
+    },
+    {
+      "input": {
+        "attempts": 4,
+        "buildFails": true,
+        "derived": true,
+        "dirty": true,
+        "lastRun": "passed",
+        "proves": true
+      },
+      "before": {
+        "block": true,
+        "attempt": 5,
+        "max": 5,
+        "proved": true,
+        "buildFirst": true,
+        "failuresSent": true
+      }
+    },
+    {
+      "input": {
+        "attempts": 4,
+        "buildFails": true,
+        "derived": true,
+        "dirty": true,
+        "lastRun": "failed",
+        "proves": false
+      },
+      "before": {
+        "block": true,
+        "attempt": 5,
+        "max": 5,
+        "proved": true,
+        "buildFirst": true,
+        "failuresSent": true
+      }
+    },
+    {
+      "input": {
+        "attempts": 4,
+        "buildFails": true,
+        "derived": true,
+        "dirty": true,
+        "lastRun": "failed",
+        "proves": true
+      },
+      "before": {
+        "block": true,
+        "attempt": 5,
+        "max": 5,
+        "proved": true,
+        "buildFirst": true,
+        "failuresSent": true
+      }
+    },
+    {
+      "input": {
+        "attempts": 5,
+        "buildFails": false,
+        "derived": false,
+        "dirty": false,
+        "lastRun": "none",
+        "proves": false
+      },
+      "before": {
+        "block": false,
+        "attempt": 0,
+        "max": 0,
+        "proved": false,
+        "buildFirst": true,
+        "failuresSent": false
+      }
+    },
+    {
+      "input": {
+        "attempts": 5,
+        "buildFails": false,
+        "derived": false,
+        "dirty": false,
+        "lastRun": "none",
+        "proves": true
+      },
+      "before": {
+        "block": false,
+        "attempt": 0,
+        "max": 0,
+        "proved": false,
+        "buildFirst": true,
+        "failuresSent": false
+      }
+    },
+    {
+      "input": {
+        "attempts": 5,
+        "buildFails": false,
+        "derived": false,
+        "dirty": false,
+        "lastRun": "passed",
+        "proves": false
+      },
+      "before": {
+        "block": false,
+        "attempt": 0,
+        "max": 0,
+        "proved": false,
+        "buildFirst": true,
+        "failuresSent": false
+      }
+    },
+    {
+      "input": {
+        "attempts": 5,
+        "buildFails": false,
+        "derived": false,
+        "dirty": false,
+        "lastRun": "passed",
+        "proves": true
+      },
+      "before": {
+        "block": false,
+        "attempt": 0,
+        "max": 0,
+        "proved": false,
+        "buildFirst": true,
+        "failuresSent": false
+      }
+    },
+    {
+      "input": {
+        "attempts": 5,
+        "buildFails": false,
+        "derived": false,
+        "dirty": false,
+        "lastRun": "failed",
+        "proves": false
+      },
+      "before": {
+        "block": false,
+        "attempt": 0,
+        "max": 0,
+        "proved": false,
+        "buildFirst": true,
+        "failuresSent": false
+      }
+    },
+    {
+      "input": {
+        "attempts": 5,
+        "buildFails": false,
+        "derived": false,
+        "dirty": false,
+        "lastRun": "failed",
+        "proves": true
+      },
+      "before": {
+        "block": false,
+        "attempt": 0,
+        "max": 0,
+        "proved": false,
+        "buildFirst": true,
+        "failuresSent": false
+      }
+    },
+    {
+      "input": {
+        "attempts": 5,
+        "buildFails": false,
+        "derived": false,
+        "dirty": true,
+        "lastRun": "none",
+        "proves": false
+      },
+      "before": {
+        "block": false,
+        "attempt": 0,
+        "max": 0,
+        "proved": false,
+        "buildFirst": true,
+        "failuresSent": false
+      }
+    },
+    {
+      "input": {
+        "attempts": 5,
+        "buildFails": false,
+        "derived": false,
+        "dirty": true,
+        "lastRun": "none",
+        "proves": true
+      },
+      "before": {
+        "block": false,
+        "attempt": 0,
+        "max": 0,
+        "proved": false,
+        "buildFirst": true,
+        "failuresSent": false
+      }
+    },
+    {
+      "input": {
+        "attempts": 5,
+        "buildFails": false,
+        "derived": false,
+        "dirty": true,
+        "lastRun": "passed",
+        "proves": false
+      },
+      "before": {
+        "block": false,
+        "attempt": 0,
+        "max": 0,
+        "proved": false,
+        "buildFirst": true,
+        "failuresSent": false
+      }
+    },
+    {
+      "input": {
+        "attempts": 5,
+        "buildFails": false,
+        "derived": false,
+        "dirty": true,
+        "lastRun": "passed",
+        "proves": true
+      },
+      "before": {
+        "block": false,
+        "attempt": 0,
+        "max": 0,
+        "proved": false,
+        "buildFirst": true,
+        "failuresSent": false
+      }
+    },
+    {
+      "input": {
+        "attempts": 5,
+        "buildFails": false,
+        "derived": false,
+        "dirty": true,
+        "lastRun": "failed",
+        "proves": false
+      },
+      "before": {
+        "block": false,
+        "attempt": 0,
+        "max": 0,
+        "proved": false,
+        "buildFirst": true,
+        "failuresSent": false
+      }
+    },
+    {
+      "input": {
+        "attempts": 5,
+        "buildFails": false,
+        "derived": false,
+        "dirty": true,
+        "lastRun": "failed",
+        "proves": true
+      },
+      "before": {
+        "block": false,
+        "attempt": 0,
+        "max": 0,
+        "proved": false,
+        "buildFirst": true,
+        "failuresSent": false
+      }
+    },
+    {
+      "input": {
+        "attempts": 5,
+        "buildFails": false,
+        "derived": true,
+        "dirty": false,
+        "lastRun": "none",
+        "proves": false
+      },
+      "before": {
+        "block": false,
+        "attempt": 0,
+        "max": 0,
+        "proved": true,
+        "buildFirst": true,
+        "failuresSent": false
+      }
+    },
+    {
+      "input": {
+        "attempts": 5,
+        "buildFails": false,
+        "derived": true,
+        "dirty": false,
+        "lastRun": "none",
+        "proves": true
+      },
+      "before": {
+        "block": false,
+        "attempt": 0,
+        "max": 0,
+        "proved": true,
+        "buildFirst": true,
+        "failuresSent": false
+      }
+    },
+    {
+      "input": {
+        "attempts": 5,
+        "buildFails": false,
+        "derived": true,
+        "dirty": false,
+        "lastRun": "passed",
+        "proves": false
+      },
+      "before": {
+        "block": false,
+        "attempt": 0,
+        "max": 0,
+        "proved": false,
+        "buildFirst": true,
+        "failuresSent": false
+      }
+    },
+    {
+      "input": {
+        "attempts": 5,
+        "buildFails": false,
+        "derived": true,
+        "dirty": false,
+        "lastRun": "passed",
+        "proves": true
+      },
+      "before": {
+        "block": false,
+        "attempt": 0,
+        "max": 0,
+        "proved": false,
+        "buildFirst": true,
+        "failuresSent": false
+      }
+    },
+    {
+      "input": {
+        "attempts": 5,
+        "buildFails": false,
+        "derived": true,
+        "dirty": false,
+        "lastRun": "failed",
+        "proves": false
+      },
+      "before": {
+        "block": false,
+        "attempt": 0,
+        "max": 0,
+        "proved": true,
+        "buildFirst": true,
+        "failuresSent": false
+      }
+    },
+    {
+      "input": {
+        "attempts": 5,
+        "buildFails": false,
+        "derived": true,
+        "dirty": false,
+        "lastRun": "failed",
+        "proves": true
+      },
+      "before": {
+        "block": false,
+        "attempt": 0,
+        "max": 0,
+        "proved": true,
+        "buildFirst": true,
+        "failuresSent": false
+      }
+    },
+    {
+      "input": {
+        "attempts": 5,
+        "buildFails": false,
+        "derived": true,
+        "dirty": true,
+        "lastRun": "none",
+        "proves": false
+      },
+      "before": {
+        "block": false,
+        "attempt": 0,
+        "max": 0,
+        "proved": true,
+        "buildFirst": true,
+        "failuresSent": false
+      }
+    },
+    {
+      "input": {
+        "attempts": 5,
+        "buildFails": false,
+        "derived": true,
+        "dirty": true,
+        "lastRun": "none",
+        "proves": true
+      },
+      "before": {
+        "block": false,
+        "attempt": 0,
+        "max": 0,
+        "proved": true,
+        "buildFirst": true,
+        "failuresSent": false
+      }
+    },
+    {
+      "input": {
+        "attempts": 5,
+        "buildFails": false,
+        "derived": true,
+        "dirty": true,
+        "lastRun": "passed",
+        "proves": false
+      },
+      "before": {
+        "block": false,
+        "attempt": 0,
+        "max": 0,
+        "proved": true,
+        "buildFirst": true,
+        "failuresSent": false
+      }
+    },
+    {
+      "input": {
+        "attempts": 5,
+        "buildFails": false,
+        "derived": true,
+        "dirty": true,
+        "lastRun": "passed",
+        "proves": true
+      },
+      "before": {
+        "block": false,
+        "attempt": 0,
+        "max": 0,
+        "proved": true,
+        "buildFirst": true,
+        "failuresSent": false
+      }
+    },
+    {
+      "input": {
+        "attempts": 5,
+        "buildFails": false,
+        "derived": true,
+        "dirty": true,
+        "lastRun": "failed",
+        "proves": false
+      },
+      "before": {
+        "block": false,
+        "attempt": 0,
+        "max": 0,
+        "proved": true,
+        "buildFirst": true,
+        "failuresSent": false
+      }
+    },
+    {
+      "input": {
+        "attempts": 5,
+        "buildFails": false,
+        "derived": true,
+        "dirty": true,
+        "lastRun": "failed",
+        "proves": true
+      },
+      "before": {
+        "block": false,
+        "attempt": 0,
+        "max": 0,
+        "proved": true,
+        "buildFirst": true,
+        "failuresSent": false
+      }
+    },
+    {
+      "input": {
+        "attempts": 5,
+        "buildFails": true,
+        "derived": false,
+        "dirty": false,
+        "lastRun": "none",
+        "proves": false
+      },
+      "before": {
+        "block": false,
+        "attempt": 0,
+        "max": 0,
+        "proved": false,
+        "buildFirst": true,
+        "failuresSent": false
+      }
+    },
+    {
+      "input": {
+        "attempts": 5,
+        "buildFails": true,
+        "derived": false,
+        "dirty": false,
+        "lastRun": "none",
+        "proves": true
+      },
+      "before": {
+        "block": false,
+        "attempt": 0,
+        "max": 0,
+        "proved": false,
+        "buildFirst": true,
+        "failuresSent": false
+      }
+    },
+    {
+      "input": {
+        "attempts": 5,
+        "buildFails": true,
+        "derived": false,
+        "dirty": false,
+        "lastRun": "passed",
+        "proves": false
+      },
+      "before": {
+        "block": false,
+        "attempt": 0,
+        "max": 0,
+        "proved": false,
+        "buildFirst": true,
+        "failuresSent": false
+      }
+    },
+    {
+      "input": {
+        "attempts": 5,
+        "buildFails": true,
+        "derived": false,
+        "dirty": false,
+        "lastRun": "passed",
+        "proves": true
+      },
+      "before": {
+        "block": false,
+        "attempt": 0,
+        "max": 0,
+        "proved": false,
+        "buildFirst": true,
+        "failuresSent": false
+      }
+    },
+    {
+      "input": {
+        "attempts": 5,
+        "buildFails": true,
+        "derived": false,
+        "dirty": false,
+        "lastRun": "failed",
+        "proves": false
+      },
+      "before": {
+        "block": false,
+        "attempt": 0,
+        "max": 0,
+        "proved": false,
+        "buildFirst": true,
+        "failuresSent": false
+      }
+    },
+    {
+      "input": {
+        "attempts": 5,
+        "buildFails": true,
+        "derived": false,
+        "dirty": false,
+        "lastRun": "failed",
+        "proves": true
+      },
+      "before": {
+        "block": false,
+        "attempt": 0,
+        "max": 0,
+        "proved": false,
+        "buildFirst": true,
+        "failuresSent": false
+      }
+    },
+    {
+      "input": {
+        "attempts": 5,
+        "buildFails": true,
+        "derived": false,
+        "dirty": true,
+        "lastRun": "none",
+        "proves": false
+      },
+      "before": {
+        "block": false,
+        "attempt": 0,
+        "max": 0,
+        "proved": false,
+        "buildFirst": true,
+        "failuresSent": false
+      }
+    },
+    {
+      "input": {
+        "attempts": 5,
+        "buildFails": true,
+        "derived": false,
+        "dirty": true,
+        "lastRun": "none",
+        "proves": true
+      },
+      "before": {
+        "block": false,
+        "attempt": 0,
+        "max": 0,
+        "proved": false,
+        "buildFirst": true,
+        "failuresSent": false
+      }
+    },
+    {
+      "input": {
+        "attempts": 5,
+        "buildFails": true,
+        "derived": false,
+        "dirty": true,
+        "lastRun": "passed",
+        "proves": false
+      },
+      "before": {
+        "block": false,
+        "attempt": 0,
+        "max": 0,
+        "proved": false,
+        "buildFirst": true,
+        "failuresSent": false
+      }
+    },
+    {
+      "input": {
+        "attempts": 5,
+        "buildFails": true,
+        "derived": false,
+        "dirty": true,
+        "lastRun": "passed",
+        "proves": true
+      },
+      "before": {
+        "block": false,
+        "attempt": 0,
+        "max": 0,
+        "proved": false,
+        "buildFirst": true,
+        "failuresSent": false
+      }
+    },
+    {
+      "input": {
+        "attempts": 5,
+        "buildFails": true,
+        "derived": false,
+        "dirty": true,
+        "lastRun": "failed",
+        "proves": false
+      },
+      "before": {
+        "block": false,
+        "attempt": 0,
+        "max": 0,
+        "proved": false,
+        "buildFirst": true,
+        "failuresSent": false
+      }
+    },
+    {
+      "input": {
+        "attempts": 5,
+        "buildFails": true,
+        "derived": false,
+        "dirty": true,
+        "lastRun": "failed",
+        "proves": true
+      },
+      "before": {
+        "block": false,
+        "attempt": 0,
+        "max": 0,
+        "proved": false,
+        "buildFirst": true,
+        "failuresSent": false
+      }
+    },
+    {
+      "input": {
+        "attempts": 5,
+        "buildFails": true,
+        "derived": true,
+        "dirty": false,
+        "lastRun": "none",
+        "proves": false
+      },
+      "before": {
+        "block": false,
+        "attempt": 0,
+        "max": 0,
+        "proved": true,
+        "buildFirst": true,
+        "failuresSent": false
+      }
+    },
+    {
+      "input": {
+        "attempts": 5,
+        "buildFails": true,
+        "derived": true,
+        "dirty": false,
+        "lastRun": "none",
+        "proves": true
+      },
+      "before": {
+        "block": false,
+        "attempt": 0,
+        "max": 0,
+        "proved": true,
+        "buildFirst": true,
+        "failuresSent": false
+      }
+    },
+    {
+      "input": {
+        "attempts": 5,
+        "buildFails": true,
+        "derived": true,
+        "dirty": false,
+        "lastRun": "passed",
+        "proves": false
+      },
+      "before": {
+        "block": false,
+        "attempt": 0,
+        "max": 0,
+        "proved": false,
+        "buildFirst": true,
+        "failuresSent": false
+      }
+    },
+    {
+      "input": {
+        "attempts": 5,
+        "buildFails": true,
+        "derived": true,
+        "dirty": false,
+        "lastRun": "passed",
+        "proves": true
+      },
+      "before": {
+        "block": false,
+        "attempt": 0,
+        "max": 0,
+        "proved": false,
+        "buildFirst": true,
+        "failuresSent": false
+      }
+    },
+    {
+      "input": {
+        "attempts": 5,
+        "buildFails": true,
+        "derived": true,
+        "dirty": false,
+        "lastRun": "failed",
+        "proves": false
+      },
+      "before": {
+        "block": false,
+        "attempt": 0,
+        "max": 0,
+        "proved": true,
+        "buildFirst": true,
+        "failuresSent": false
+      }
+    },
+    {
+      "input": {
+        "attempts": 5,
+        "buildFails": true,
+        "derived": true,
+        "dirty": false,
+        "lastRun": "failed",
+        "proves": true
+      },
+      "before": {
+        "block": false,
+        "attempt": 0,
+        "max": 0,
+        "proved": true,
+        "buildFirst": true,
+        "failuresSent": false
+      }
+    },
+    {
+      "input": {
+        "attempts": 5,
+        "buildFails": true,
+        "derived": true,
+        "dirty": true,
+        "lastRun": "none",
+        "proves": false
+      },
+      "before": {
+        "block": false,
+        "attempt": 0,
+        "max": 0,
+        "proved": true,
+        "buildFirst": true,
+        "failuresSent": false
+      }
+    },
+    {
+      "input": {
+        "attempts": 5,
+        "buildFails": true,
+        "derived": true,
+        "dirty": true,
+        "lastRun": "none",
+        "proves": true
+      },
+      "before": {
+        "block": false,
+        "attempt": 0,
+        "max": 0,
+        "proved": true,
+        "buildFirst": true,
+        "failuresSent": false
+      }
+    },
+    {
+      "input": {
+        "attempts": 5,
+        "buildFails": true,
+        "derived": true,
+        "dirty": true,
+        "lastRun": "passed",
+        "proves": false
+      },
+      "before": {
+        "block": false,
+        "attempt": 0,
+        "max": 0,
+        "proved": true,
+        "buildFirst": true,
+        "failuresSent": false
+      }
+    },
+    {
+      "input": {
+        "attempts": 5,
+        "buildFails": true,
+        "derived": true,
+        "dirty": true,
+        "lastRun": "passed",
+        "proves": true
+      },
+      "before": {
+        "block": false,
+        "attempt": 0,
+        "max": 0,
+        "proved": true,
+        "buildFirst": true,
+        "failuresSent": false
+      }
+    },
+    {
+      "input": {
+        "attempts": 5,
+        "buildFails": true,
+        "derived": true,
+        "dirty": true,
+        "lastRun": "failed",
+        "proves": false
+      },
+      "before": {
+        "block": false,
+        "attempt": 0,
+        "max": 0,
+        "proved": true,
+        "buildFirst": true,
+        "failuresSent": false
+      }
+    },
+    {
+      "input": {
+        "attempts": 5,
+        "buildFails": true,
+        "derived": true,
+        "dirty": true,
+        "lastRun": "failed",
+        "proves": true
+      },
+      "before": {
+        "block": false,
+        "attempt": 0,
+        "max": 0,
+        "proved": true,
+        "buildFirst": true,
+        "failuresSent": false
+      }
+    },
+    {
+      "input": {
+        "attempts": 6,
+        "buildFails": false,
+        "derived": false,
+        "dirty": false,
+        "lastRun": "none",
+        "proves": false
+      },
+      "before": {
+        "block": false,
+        "attempt": 0,
+        "max": 0,
+        "proved": false,
+        "buildFirst": true,
+        "failuresSent": false
+      }
+    },
+    {
+      "input": {
+        "attempts": 6,
+        "buildFails": false,
+        "derived": false,
+        "dirty": false,
+        "lastRun": "none",
+        "proves": true
+      },
+      "before": {
+        "block": false,
+        "attempt": 0,
+        "max": 0,
+        "proved": false,
+        "buildFirst": true,
+        "failuresSent": false
+      }
+    },
+    {
+      "input": {
+        "attempts": 6,
+        "buildFails": false,
+        "derived": false,
+        "dirty": false,
+        "lastRun": "passed",
+        "proves": false
+      },
+      "before": {
+        "block": false,
+        "attempt": 0,
+        "max": 0,
+        "proved": false,
+        "buildFirst": true,
+        "failuresSent": false
+      }
+    },
+    {
+      "input": {
+        "attempts": 6,
+        "buildFails": false,
+        "derived": false,
+        "dirty": false,
+        "lastRun": "passed",
+        "proves": true
+      },
+      "before": {
+        "block": false,
+        "attempt": 0,
+        "max": 0,
+        "proved": false,
+        "buildFirst": true,
+        "failuresSent": false
+      }
+    },
+    {
+      "input": {
+        "attempts": 6,
+        "buildFails": false,
+        "derived": false,
+        "dirty": false,
+        "lastRun": "failed",
+        "proves": false
+      },
+      "before": {
+        "block": false,
+        "attempt": 0,
+        "max": 0,
+        "proved": false,
+        "buildFirst": true,
+        "failuresSent": false
+      }
+    },
+    {
+      "input": {
+        "attempts": 6,
+        "buildFails": false,
+        "derived": false,
+        "dirty": false,
+        "lastRun": "failed",
+        "proves": true
+      },
+      "before": {
+        "block": false,
+        "attempt": 0,
+        "max": 0,
+        "proved": false,
+        "buildFirst": true,
+        "failuresSent": false
+      }
+    },
+    {
+      "input": {
+        "attempts": 6,
+        "buildFails": false,
+        "derived": false,
+        "dirty": true,
+        "lastRun": "none",
+        "proves": false
+      },
+      "before": {
+        "block": false,
+        "attempt": 0,
+        "max": 0,
+        "proved": false,
+        "buildFirst": true,
+        "failuresSent": false
+      }
+    },
+    {
+      "input": {
+        "attempts": 6,
+        "buildFails": false,
+        "derived": false,
+        "dirty": true,
+        "lastRun": "none",
+        "proves": true
+      },
+      "before": {
+        "block": false,
+        "attempt": 0,
+        "max": 0,
+        "proved": false,
+        "buildFirst": true,
+        "failuresSent": false
+      }
+    },
+    {
+      "input": {
+        "attempts": 6,
+        "buildFails": false,
+        "derived": false,
+        "dirty": true,
+        "lastRun": "passed",
+        "proves": false
+      },
+      "before": {
+        "block": false,
+        "attempt": 0,
+        "max": 0,
+        "proved": false,
+        "buildFirst": true,
+        "failuresSent": false
+      }
+    },
+    {
+      "input": {
+        "attempts": 6,
+        "buildFails": false,
+        "derived": false,
+        "dirty": true,
+        "lastRun": "passed",
+        "proves": true
+      },
+      "before": {
+        "block": false,
+        "attempt": 0,
+        "max": 0,
+        "proved": false,
+        "buildFirst": true,
+        "failuresSent": false
+      }
+    },
+    {
+      "input": {
+        "attempts": 6,
+        "buildFails": false,
+        "derived": false,
+        "dirty": true,
+        "lastRun": "failed",
+        "proves": false
+      },
+      "before": {
+        "block": false,
+        "attempt": 0,
+        "max": 0,
+        "proved": false,
+        "buildFirst": true,
+        "failuresSent": false
+      }
+    },
+    {
+      "input": {
+        "attempts": 6,
+        "buildFails": false,
+        "derived": false,
+        "dirty": true,
+        "lastRun": "failed",
+        "proves": true
+      },
+      "before": {
+        "block": false,
+        "attempt": 0,
+        "max": 0,
+        "proved": false,
+        "buildFirst": true,
+        "failuresSent": false
+      }
+    },
+    {
+      "input": {
+        "attempts": 6,
+        "buildFails": false,
+        "derived": true,
+        "dirty": false,
+        "lastRun": "none",
+        "proves": false
+      },
+      "before": {
+        "block": false,
+        "attempt": 0,
+        "max": 0,
+        "proved": true,
+        "buildFirst": true,
+        "failuresSent": false
+      }
+    },
+    {
+      "input": {
+        "attempts": 6,
+        "buildFails": false,
+        "derived": true,
+        "dirty": false,
+        "lastRun": "none",
+        "proves": true
+      },
+      "before": {
+        "block": false,
+        "attempt": 0,
+        "max": 0,
+        "proved": true,
+        "buildFirst": true,
+        "failuresSent": false
+      }
+    },
+    {
+      "input": {
+        "attempts": 6,
+        "buildFails": false,
+        "derived": true,
+        "dirty": false,
+        "lastRun": "passed",
+        "proves": false
+      },
+      "before": {
+        "block": false,
+        "attempt": 0,
+        "max": 0,
+        "proved": false,
+        "buildFirst": true,
+        "failuresSent": false
+      }
+    },
+    {
+      "input": {
+        "attempts": 6,
+        "buildFails": false,
+        "derived": true,
+        "dirty": false,
+        "lastRun": "passed",
+        "proves": true
+      },
+      "before": {
+        "block": false,
+        "attempt": 0,
+        "max": 0,
+        "proved": false,
+        "buildFirst": true,
+        "failuresSent": false
+      }
+    },
+    {
+      "input": {
+        "attempts": 6,
+        "buildFails": false,
+        "derived": true,
+        "dirty": false,
+        "lastRun": "failed",
+        "proves": false
+      },
+      "before": {
+        "block": false,
+        "attempt": 0,
+        "max": 0,
+        "proved": true,
+        "buildFirst": true,
+        "failuresSent": false
+      }
+    },
+    {
+      "input": {
+        "attempts": 6,
+        "buildFails": false,
+        "derived": true,
+        "dirty": false,
+        "lastRun": "failed",
+        "proves": true
+      },
+      "before": {
+        "block": false,
+        "attempt": 0,
+        "max": 0,
+        "proved": true,
+        "buildFirst": true,
+        "failuresSent": false
+      }
+    },
+    {
+      "input": {
+        "attempts": 6,
+        "buildFails": false,
+        "derived": true,
+        "dirty": true,
+        "lastRun": "none",
+        "proves": false
+      },
+      "before": {
+        "block": false,
+        "attempt": 0,
+        "max": 0,
+        "proved": true,
+        "buildFirst": true,
+        "failuresSent": false
+      }
+    },
+    {
+      "input": {
+        "attempts": 6,
+        "buildFails": false,
+        "derived": true,
+        "dirty": true,
+        "lastRun": "none",
+        "proves": true
+      },
+      "before": {
+        "block": false,
+        "attempt": 0,
+        "max": 0,
+        "proved": true,
+        "buildFirst": true,
+        "failuresSent": false
+      }
+    },
+    {
+      "input": {
+        "attempts": 6,
+        "buildFails": false,
+        "derived": true,
+        "dirty": true,
+        "lastRun": "passed",
+        "proves": false
+      },
+      "before": {
+        "block": false,
+        "attempt": 0,
+        "max": 0,
+        "proved": true,
+        "buildFirst": true,
+        "failuresSent": false
+      }
+    },
+    {
+      "input": {
+        "attempts": 6,
+        "buildFails": false,
+        "derived": true,
+        "dirty": true,
+        "lastRun": "passed",
+        "proves": true
+      },
+      "before": {
+        "block": false,
+        "attempt": 0,
+        "max": 0,
+        "proved": true,
+        "buildFirst": true,
+        "failuresSent": false
+      }
+    },
+    {
+      "input": {
+        "attempts": 6,
+        "buildFails": false,
+        "derived": true,
+        "dirty": true,
+        "lastRun": "failed",
+        "proves": false
+      },
+      "before": {
+        "block": false,
+        "attempt": 0,
+        "max": 0,
+        "proved": true,
+        "buildFirst": true,
+        "failuresSent": false
+      }
+    },
+    {
+      "input": {
+        "attempts": 6,
+        "buildFails": false,
+        "derived": true,
+        "dirty": true,
+        "lastRun": "failed",
+        "proves": true
+      },
+      "before": {
+        "block": false,
+        "attempt": 0,
+        "max": 0,
+        "proved": true,
+        "buildFirst": true,
+        "failuresSent": false
+      }
+    },
+    {
+      "input": {
+        "attempts": 6,
+        "buildFails": true,
+        "derived": false,
+        "dirty": false,
+        "lastRun": "none",
+        "proves": false
+      },
+      "before": {
+        "block": false,
+        "attempt": 0,
+        "max": 0,
+        "proved": false,
+        "buildFirst": true,
+        "failuresSent": false
+      }
+    },
+    {
+      "input": {
+        "attempts": 6,
+        "buildFails": true,
+        "derived": false,
+        "dirty": false,
+        "lastRun": "none",
+        "proves": true
+      },
+      "before": {
+        "block": false,
+        "attempt": 0,
+        "max": 0,
+        "proved": false,
+        "buildFirst": true,
+        "failuresSent": false
+      }
+    },
+    {
+      "input": {
+        "attempts": 6,
+        "buildFails": true,
+        "derived": false,
+        "dirty": false,
+        "lastRun": "passed",
+        "proves": false
+      },
+      "before": {
+        "block": false,
+        "attempt": 0,
+        "max": 0,
+        "proved": false,
+        "buildFirst": true,
+        "failuresSent": false
+      }
+    },
+    {
+      "input": {
+        "attempts": 6,
+        "buildFails": true,
+        "derived": false,
+        "dirty": false,
+        "lastRun": "passed",
+        "proves": true
+      },
+      "before": {
+        "block": false,
+        "attempt": 0,
+        "max": 0,
+        "proved": false,
+        "buildFirst": true,
+        "failuresSent": false
+      }
+    },
+    {
+      "input": {
+        "attempts": 6,
+        "buildFails": true,
+        "derived": false,
+        "dirty": false,
+        "lastRun": "failed",
+        "proves": false
+      },
+      "before": {
+        "block": false,
+        "attempt": 0,
+        "max": 0,
+        "proved": false,
+        "buildFirst": true,
+        "failuresSent": false
+      }
+    },
+    {
+      "input": {
+        "attempts": 6,
+        "buildFails": true,
+        "derived": false,
+        "dirty": false,
+        "lastRun": "failed",
+        "proves": true
+      },
+      "before": {
+        "block": false,
+        "attempt": 0,
+        "max": 0,
+        "proved": false,
+        "buildFirst": true,
+        "failuresSent": false
+      }
+    },
+    {
+      "input": {
+        "attempts": 6,
+        "buildFails": true,
+        "derived": false,
+        "dirty": true,
+        "lastRun": "none",
+        "proves": false
+      },
+      "before": {
+        "block": false,
+        "attempt": 0,
+        "max": 0,
+        "proved": false,
+        "buildFirst": true,
+        "failuresSent": false
+      }
+    },
+    {
+      "input": {
+        "attempts": 6,
+        "buildFails": true,
+        "derived": false,
+        "dirty": true,
+        "lastRun": "none",
+        "proves": true
+      },
+      "before": {
+        "block": false,
+        "attempt": 0,
+        "max": 0,
+        "proved": false,
+        "buildFirst": true,
+        "failuresSent": false
+      }
+    },
+    {
+      "input": {
+        "attempts": 6,
+        "buildFails": true,
+        "derived": false,
+        "dirty": true,
+        "lastRun": "passed",
+        "proves": false
+      },
+      "before": {
+        "block": false,
+        "attempt": 0,
+        "max": 0,
+        "proved": false,
+        "buildFirst": true,
+        "failuresSent": false
+      }
+    },
+    {
+      "input": {
+        "attempts": 6,
+        "buildFails": true,
+        "derived": false,
+        "dirty": true,
+        "lastRun": "passed",
+        "proves": true
+      },
+      "before": {
+        "block": false,
+        "attempt": 0,
+        "max": 0,
+        "proved": false,
+        "buildFirst": true,
+        "failuresSent": false
+      }
+    },
+    {
+      "input": {
+        "attempts": 6,
+        "buildFails": true,
+        "derived": false,
+        "dirty": true,
+        "lastRun": "failed",
+        "proves": false
+      },
+      "before": {
+        "block": false,
+        "attempt": 0,
+        "max": 0,
+        "proved": false,
+        "buildFirst": true,
+        "failuresSent": false
+      }
+    },
+    {
+      "input": {
+        "attempts": 6,
+        "buildFails": true,
+        "derived": false,
+        "dirty": true,
+        "lastRun": "failed",
+        "proves": true
+      },
+      "before": {
+        "block": false,
+        "attempt": 0,
+        "max": 0,
+        "proved": false,
+        "buildFirst": true,
+        "failuresSent": false
+      }
+    },
+    {
+      "input": {
+        "attempts": 6,
+        "buildFails": true,
+        "derived": true,
+        "dirty": false,
+        "lastRun": "none",
+        "proves": false
+      },
+      "before": {
+        "block": false,
+        "attempt": 0,
+        "max": 0,
+        "proved": true,
+        "buildFirst": true,
+        "failuresSent": false
+      }
+    },
+    {
+      "input": {
+        "attempts": 6,
+        "buildFails": true,
+        "derived": true,
+        "dirty": false,
+        "lastRun": "none",
+        "proves": true
+      },
+      "before": {
+        "block": false,
+        "attempt": 0,
+        "max": 0,
+        "proved": true,
+        "buildFirst": true,
+        "failuresSent": false
+      }
+    },
+    {
+      "input": {
+        "attempts": 6,
+        "buildFails": true,
+        "derived": true,
+        "dirty": false,
+        "lastRun": "passed",
+        "proves": false
+      },
+      "before": {
+        "block": false,
+        "attempt": 0,
+        "max": 0,
+        "proved": false,
+        "buildFirst": true,
+        "failuresSent": false
+      }
+    },
+    {
+      "input": {
+        "attempts": 6,
+        "buildFails": true,
+        "derived": true,
+        "dirty": false,
+        "lastRun": "passed",
+        "proves": true
+      },
+      "before": {
+        "block": false,
+        "attempt": 0,
+        "max": 0,
+        "proved": false,
+        "buildFirst": true,
+        "failuresSent": false
+      }
+    },
+    {
+      "input": {
+        "attempts": 6,
+        "buildFails": true,
+        "derived": true,
+        "dirty": false,
+        "lastRun": "failed",
+        "proves": false
+      },
+      "before": {
+        "block": false,
+        "attempt": 0,
+        "max": 0,
+        "proved": true,
+        "buildFirst": true,
+        "failuresSent": false
+      }
+    },
+    {
+      "input": {
+        "attempts": 6,
+        "buildFails": true,
+        "derived": true,
+        "dirty": false,
+        "lastRun": "failed",
+        "proves": true
+      },
+      "before": {
+        "block": false,
+        "attempt": 0,
+        "max": 0,
+        "proved": true,
+        "buildFirst": true,
+        "failuresSent": false
+      }
+    },
+    {
+      "input": {
+        "attempts": 6,
+        "buildFails": true,
+        "derived": true,
+        "dirty": true,
+        "lastRun": "none",
+        "proves": false
+      },
+      "before": {
+        "block": false,
+        "attempt": 0,
+        "max": 0,
+        "proved": true,
+        "buildFirst": true,
+        "failuresSent": false
+      }
+    },
+    {
+      "input": {
+        "attempts": 6,
+        "buildFails": true,
+        "derived": true,
+        "dirty": true,
+        "lastRun": "none",
+        "proves": true
+      },
+      "before": {
+        "block": false,
+        "attempt": 0,
+        "max": 0,
+        "proved": true,
+        "buildFirst": true,
+        "failuresSent": false
+      }
+    },
+    {
+      "input": {
+        "attempts": 6,
+        "buildFails": true,
+        "derived": true,
+        "dirty": true,
+        "lastRun": "passed",
+        "proves": false
+      },
+      "before": {
+        "block": false,
+        "attempt": 0,
+        "max": 0,
+        "proved": true,
+        "buildFirst": true,
+        "failuresSent": false
+      }
+    },
+    {
+      "input": {
+        "attempts": 6,
+        "buildFails": true,
+        "derived": true,
+        "dirty": true,
+        "lastRun": "passed",
+        "proves": true
+      },
+      "before": {
+        "block": false,
+        "attempt": 0,
+        "max": 0,
+        "proved": true,
+        "buildFirst": true,
+        "failuresSent": false
+      }
+    },
+    {
+      "input": {
+        "attempts": 6,
+        "buildFails": true,
+        "derived": true,
+        "dirty": true,
+        "lastRun": "failed",
+        "proves": false
+      },
+      "before": {
+        "block": false,
+        "attempt": 0,
+        "max": 0,
+        "proved": true,
+        "buildFirst": true,
+        "failuresSent": false
+      }
+    },
+    {
+      "input": {
+        "attempts": 6,
+        "buildFails": true,
+        "derived": true,
+        "dirty": true,
+        "lastRun": "failed",
+        "proves": true
+      },
+      "before": {
+        "block": false,
+        "attempt": 0,
+        "max": 0,
+        "proved": true,
+        "buildFirst": true,
+        "failuresSent": false
+      }
+    }
+  ]
+}

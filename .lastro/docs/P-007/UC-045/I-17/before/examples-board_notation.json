@@ -1,0 +1,47 @@
+{
+  "model": "board_notation",
+  "subject": "board_notation",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "sameProposal": false,
+        "written": false
+      },
+      "before": {
+        "opensNotation": false,
+        "oneRowPerProof": true
+      }
+    },
+    {
+      "input": {
+        "sameProposal": false,
+        "written": true
+      },
+      "before": {
+        "opensNotation": false,
+        "oneRowPerProof": true
+      }
+    },
+    {
+      "input": {
+        "sameProposal": true,
+        "written": false
+      },
+      "before": {
+        "opensNotation": false,
+        "oneRowPerProof": true
+      }
+    },
+    {
+      "input": {
+        "sameProposal": true,
+        "written": true
+      },
+      "before": {
+        "opensNotation": true,
+        "oneRowPerProof": true
+      }
+    }
+  ]
+}

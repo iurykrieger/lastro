@@ -1,0 +1,85 @@
+{
+  "model": "usecase_prove",
+  "subject": "usecase_prove",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "codeOk": false,
+        "status": "pending"
+      },
+      "before": {
+        "status": "failed",
+        "regression": false,
+        "feedback": false,
+        "note": true,
+        "ok": false
+      }
+    },
+    {
+      "input": {
+        "codeOk": false,
+        "status": "passed"
+      },
+      "before": {
+        "status": "passed",
+        "regression": true,
+        "feedback": false,
+        "note": false,
+        "ok": false
+      }
+    },
+    {
+      "input": {
+        "codeOk": false,
+        "status": "failed"
+      },
+      "before": {
+        "status": "failed",
+        "regression": false,
+        "feedback": false,
+        "note": true,
+        "ok": false
+      }
+    },
+    {
+      "input": {
+        "codeOk": true,
+        "status": "pending"
+      },
+      "before": {
+        "status": "passed",
+        "regression": true,
+        "feedback": false,
+        "note": false,
+        "ok": true
+      }
+    },
+    {
+      "input": {
+        "codeOk": true,
+        "status": "passed"
+      },
+      "before": {
+        "status": "passed",
+        "regression": true,
+        "feedback": false,
+        "note": false,
+        "ok": true
+      }
+    },
+    {
+      "input": {
+        "codeOk": true,
+        "status": "failed"
+      },
+      "before": {
+        "status": "passed",
+        "regression": true,
+        "feedback": false,
+        "note": false,
+        "ok": true
+      }
+    }
+  ]
+}

@@ -8,6 +8,8 @@
  */
 import { conditionCount, conditionsOf, notationValue } from "./spec/notation.js";
 import { show } from "./spec/expr.js";
+import { canonicalJson } from "./artifact.js";
+import type { MachineModel } from "./machine.js";
 import type { Model } from "./types.js";
 import type { Proposal } from "./proposal.js";
 import { becauseFromAnswer, checkFromAnswer, pad, passedProofs, ProposalError, runProofs, type ProofEntry, type ProofOutcome, type ProofSetup, type RunOptions, type UseCase } from "./proposal.js";
@@ -205,10 +207,12 @@ export interface QuoteBackfill {
 }
 
 /** The condition lines of a proof in the readable notation, in the order its quotes follow. */
-export function conditionLines(proof: ProofEntry, _model?: Model): string[] {
+export function conditionLines(proof: ProofEntry, _model?: Model | MachineModel): string[] {
   // A prompt, so the one-line symbol notation (`show`) the other prompts use, not the readable notation.
   const c = proof.check;
   if (c.kind === "scenario") return [`given ${Object.keys(c.input).sort().map((k) => `in.${k} = ${notationValue(c.input[k]!)}`).join(", ")}; expect ${show(c.expect)}`];
+  if (c.kind === "driven") return c.steps.map((s, i) => `step ${i + 1}: given ${canonicalJson(s.input ?? {})}; expect ${canonicalJson(s.expect ?? {})}`);
+  if (c.kind === "property") return conditionsOf(c.invariant).map((e) => show(e));
   return [...(c.requires ? conditionsOf(c.requires) : []), ...conditionsOf(c.ensures)].map((e) => show(e));
 }
 

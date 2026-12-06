@@ -1,0 +1,7 @@
+{
+  "model": "notation_parity",
+  "fields": {
+    "in.cli": "enum[\"go\",\"dotnet\"]",
+    "out.same": "bool"
+  }
+}

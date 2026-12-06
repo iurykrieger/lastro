@@ -12,6 +12,8 @@
  * The Go and .NET SDKs render the same text byte for byte (cross-checked).
  */
 import type { Model, Value } from "../types.js";
+import type { MachineModel } from "../machine.js";
+import { canonicalJson } from "../artifact.js";
 import type { Expr, Op } from "./expr.js";
 
 /** The parts of a proof the notation reads. */
@@ -20,8 +22,14 @@ export interface RenderableProof {
   model: string;
   check:
     | { kind: "clause"; requires?: Expr; ensures: Expr }
-    | { kind: "scenario"; input: Record<string, Value>; expect: Expr };
-  /** One quote per condition line, in order (requires, then ensures); one for a scenario. */
+    | { kind: "scenario"; input: Record<string, Value>; expect: Expr }
+    | { kind: "machine"; clause: "invariant" | "step" | "reach"; requires?: Expr; ensures: Expr }
+    | { kind: "driven"; surface: { kind: string; locator: string }; steps: { input: Record<string, unknown>; expect: Record<string, unknown> }[]; tolerance?: number }
+    | { kind: "property"; surface: { kind: string; locator: string }; actions: Record<string, unknown>[]; invariant: Expr };
+  /**
+   * One quote per condition line, in order (requires, then ensures; a property's invariant); one for a scenario,
+   * one per step of a driven scenario.
+   */
   because?: string[];
 }
 
@@ -85,10 +93,11 @@ export function notationValue(v: Value): string {
 }
 
 /** An input or output by its label, when the model gives one, else by its name. */
-export function notationVar(name: string, model?: Model): string {
+export function notationVar(name: string, model?: Model | MachineModel): string {
   const [ns, rest] = name.startsWith("in.") ? ["input", name.slice(3)] : name.startsWith("out.") ? ["output", name.slice(4)] : ["", name];
   if (!ns) return name;
-  const domain = (ns === "input" ? model?.inputs : model?.outputs)?.[rest] as { label?: string } | undefined;
+  const m = model as Partial<Model> | undefined;
+  const domain = (ns === "input" ? m?.inputs : m?.outputs)?.[rest] as { label?: string } | undefined;
   return domain?.label ? `${ns} ${str(domain.label)}` : `${ns}.${rest}`;
 }
 
@@ -98,7 +107,7 @@ function precOf(e: Expr): number {
 }
 
 /** One expression on one line. `parent` is the precedence of the operator it sits in (0 at the top). */
-export function notationExpr(e: Expr, model?: Model, parent = 0, parentOp?: Op): string {
+export function notationExpr(e: Expr, model?: Model | MachineModel, parent = 0, parentOp?: Op): string {
   const text = bare(e, model);
   if (!("op" in e)) return text;
   const p = precOf(e);
@@ -107,7 +116,7 @@ export function notationExpr(e: Expr, model?: Model, parent = 0, parentOp?: Op):
   return wrap ? `(${text})` : text;
 }
 
-function bare(e: Expr, model?: Model): string {
+function bare(e: Expr, model?: Model | MachineModel): string {
   if ("const" in e) return notationValue(e.const);
   if ("var" in e) return notationVar(e.var, model);
   if ("call" in e) return `${e.call}(${e.args.map((a) => notationExpr(a, model)).join(", ")})`;
@@ -136,6 +145,8 @@ export function conditionsOf(e: Expr): Expr[] {
 /** How many condition lines a proof has: the number of quotes its `because` holds. */
 export function conditionCount(check: RenderableProof["check"]): number {
   if (check.kind === "scenario") return 1;
+  if (check.kind === "driven") return check.steps.length;
+  if (check.kind === "property") return conditionsOf(check.invariant).length;
   return (check.requires ? conditionsOf(check.requires).length : 0) + conditionsOf(check.ensures).length;
 }
 
@@ -144,12 +155,22 @@ function quoteLine(q: string): string {
 }
 
 /** A scenario on one line: its input, then its expectation. */
-export function scenarioLine(input: Record<string, Value>, expect: Expr, model?: Model): string {
+export function scenarioLine(input: Record<string, Value>, expect: Expr, model?: Model | MachineModel): string {
   return `given ${Object.keys(input).sort().map((k) => `${notationVar(`in.${k}`, model)} = ${notationValue(input[k]!)}`).join(", ")} expect ${notationExpr(expect, model)}`;
 }
 
 /** Render one proof in the readable notation. */
-export function renderProof(proof: RenderableProof, model?: Model): RenderedProof {
+/** A value in a driven step or an action: a constant as the notation prints it, anything else as canonical JSON. */
+function anyValue(v: unknown): string {
+  return v === null || ["string", "number", "boolean"].includes(typeof v) ? notationValue(v as Value) : canonicalJson(v);
+}
+
+/** Fields of a driven step's input or expectation, sorted by name. */
+function fields(o: Record<string, unknown>): string {
+  return Object.keys(o).sort().map((k) => `${k} = ${anyValue(o[k])}`).join(", ");
+}
+
+export function renderProof(proof: RenderableProof, model?: Model | MachineModel): RenderedProof {
   const out: string[] = [`proof ${proof.id} on ${proof.model}`];
   const lines: RenderedProof["lines"] = [];
   const because = proof.because ?? [];
@@ -172,6 +193,24 @@ export function renderProof(proof: RenderableProof, model?: Model): RenderedProo
   if (c.kind === "clause") {
     if (c.requires) block("when", c.requires);
     block("ensures", c.ensures);
+  } else if (c.kind === "machine") {
+    // A state-machine clause: an invariant holds in every reachable state, a step relates a state (input.*) to the
+    // next one (output.*), a reach names a state some interleaving gets to.
+    if (c.clause === "invariant") block("always", c.ensures);
+    else if (c.clause === "reach") block("reachable", c.ensures);
+    else {
+      if (c.requires) block("when", c.requires);
+      block("after each step", c.ensures);
+    }
+  } else if (c.kind === "driven") {
+    out.push(`on ${c.surface.kind} ${str(c.surface.locator)}`);
+    if (c.tolerance) out.push(`within ${num(c.tolerance)} of the reference screen`);
+    out.push("steps");
+    c.steps.forEach((s, i) => cond(`  ${i + 1}. given ${fields(s.input) || "nothing"} expect ${fields(s.expect) || "nothing"}`));
+  } else if (c.kind === "property") {
+    out.push(`on ${c.surface.kind} ${str(c.surface.locator)}`, "actions");
+    for (const a of c.actions) out.push(`  ${canonicalJson(a)}`);
+    block("always", c.invariant);
   } else {
     const q = because[0];
     if (q && q.trim()) out.push(quoteLine(q).slice(2));

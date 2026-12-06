@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"strconv"
 	"strings"
 )
 
@@ -43,7 +44,20 @@ func ConditionLines(p ProofEntry, model *Model) []string {
 		}
 		return []string{"given " + strings.Join(parts, ", ") + "; expect " + Show(*c.Expect)}
 	}
+	if c.Kind == "driven" {
+		steps := drivenSteps(c)
+		out := make([]string, len(steps))
+		for i, s := range steps {
+			in, _ := CanonicalJSON(rawObject(s.Input))
+			ex, _ := CanonicalJSON(rawObject(s.Expect))
+			out[i] = "step " + strconv.Itoa(i+1) + ": given " + in + "; expect " + ex
+		}
+		return out
+	}
 	conds := []Expr{}
+	if c.Kind == "property" && c.Invariant != nil {
+		conds = append(conds, ConditionsOf(*c.Invariant)...)
+	}
 	if c.Requires != nil {
 		conds = append(conds, ConditionsOf(*c.Requires)...)
 	}
@@ -164,4 +178,12 @@ func QuoteProofs(ctx context.Context, ask AskJSON, useCases []UseCase, proposals
 		return QuoteBackfill{}, err
 	}
 	return QuotesFromAnswer(useCases, targets, out)
+}
+
+// rawObject keeps an empty object as {} rather than null.
+func rawObject(o map[string]json.RawMessage) map[string]json.RawMessage {
+	if o == nil {
+		return map[string]json.RawMessage{}
+	}
+	return o
 }

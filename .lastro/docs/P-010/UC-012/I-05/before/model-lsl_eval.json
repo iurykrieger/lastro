@@ -1,0 +1,12 @@
+{
+  "model": "lsl_eval",
+  "fields": {
+    "in.argType": "enum[\"bool\",\"int\",\"string\"]",
+    "in.arity": "int[1..3]",
+    "in.depth": "int[0..70]",
+    "in.op": "enum[\"not\",\"eq\",\"ite\",\"add\",\"in\"]",
+    "in.unbound": "bool",
+    "out.error": "bool",
+    "out.invalid": "bool"
+  }
+}

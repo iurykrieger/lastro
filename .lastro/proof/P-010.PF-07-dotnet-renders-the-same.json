@@ -5,8 +5,8 @@
   "description": "The .NET lastro show prints a labeled, quoted proof byte for byte as the TypeScript CLI does.",
   "intent": "P-010.I-06",
   "useCase": "UC-035",
-  "model": "sdk_parity",
-  "subject": "sdk_parity",
+  "model": "notation_parity",
+  "subject": "notation_parity",
   "check": {
     "kind": "scenario",
     "input": {

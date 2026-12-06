@@ -1,0 +1,391 @@
+{
+  "model": "review_ui_open",
+  "subject": "review_ui_open",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "browser": "agent",
+        "fresh": false,
+        "off": false,
+        "starts": false
+      },
+      "before": {
+        "started": false,
+        "systemOpened": false,
+        "asksAgent": false,
+        "asksInChat": false,
+        "waits": true,
+        "saysFailed": false
+      }
+    },
+    {
+      "input": {
+        "browser": "agent",
+        "fresh": false,
+        "off": false,
+        "starts": true
+      },
+      "before": {
+        "started": false,
+        "systemOpened": false,
+        "asksAgent": false,
+        "asksInChat": false,
+        "waits": true,
+        "saysFailed": false
+      }
+    },
+    {
+      "input": {
+        "browser": "agent",
+        "fresh": false,
+        "off": true,
+        "starts": false
+      },
+      "before": {
+        "started": false,
+        "systemOpened": false,
+        "asksAgent": false,
+        "asksInChat": true,
+        "waits": false,
+        "saysFailed": false
+      }
+    },
+    {
+      "input": {
+        "browser": "agent",
+        "fresh": false,
+        "off": true,
+        "starts": true
+      },
+      "before": {
+        "started": false,
+        "systemOpened": false,
+        "asksAgent": false,
+        "asksInChat": true,
+        "waits": false,
+        "saysFailed": false
+      }
+    },
+    {
+      "input": {
+        "browser": "agent",
+        "fresh": true,
+        "off": false,
+        "starts": false
+      },
+      "before": {
+        "started": true,
+        "systemOpened": false,
+        "asksAgent": false,
+        "asksInChat": true,
+        "waits": false,
+        "saysFailed": true
+      }
+    },
+    {
+      "input": {
+        "browser": "agent",
+        "fresh": true,
+        "off": false,
+        "starts": true
+      },
+      "before": {
+        "started": true,
+        "systemOpened": false,
+        "asksAgent": true,
+        "asksInChat": false,
+        "waits": true,
+        "saysFailed": false
+      }
+    },
+    {
+      "input": {
+        "browser": "agent",
+        "fresh": true,
+        "off": true,
+        "starts": false
+      },
+      "before": {
+        "started": false,
+        "systemOpened": false,
+        "asksAgent": false,
+        "asksInChat": true,
+        "waits": false,
+        "saysFailed": false
+      }
+    },
+    {
+      "input": {
+        "browser": "agent",
+        "fresh": true,
+        "off": true,
+        "starts": true
+      },
+      "before": {
+        "started": false,
+        "systemOpened": false,
+        "asksAgent": false,
+        "asksInChat": true,
+        "waits": false,
+        "saysFailed": false
+      }
+    },
+    {
+      "input": {
+        "browser": "system",
+        "fresh": false,
+        "off": false,
+        "starts": false
+      },
+      "before": {
+        "started": false,
+        "systemOpened": false,
+        "asksAgent": false,
+        "asksInChat": false,
+        "waits": true,
+        "saysFailed": false
+      }
+    },
+    {
+      "input": {
+        "browser": "system",
+        "fresh": false,
+        "off": false,
+        "starts": true
+      },
+      "before": {
+        "started": false,
+        "systemOpened": false,
+        "asksAgent": false,
+        "asksInChat": false,
+        "waits": true,
+        "saysFailed": false
+      }
+    },
+    {
+      "input": {
+        "browser": "system",
+        "fresh": false,
+        "off": true,
+        "starts": false
+      },
+      "before": {
+        "started": false,
+        "systemOpened": false,
+        "asksAgent": false,
+        "asksInChat": true,
+        "waits": false,
+        "saysFailed": false
+      }
+    },
+    {
+      "input": {
+        "browser": "system",
+        "fresh": false,
+        "off": true,
+        "starts": true
+      },
+      "before": {
+        "started": false,
+        "systemOpened": false,
+        "asksAgent": false,
+        "asksInChat": true,
+        "waits": false,
+        "saysFailed": false
+      }
+    },
+    {
+      "input": {
+        "browser": "system",
+        "fresh": true,
+        "off": false,
+        "starts": false
+      },
+      "before": {
+        "started": true,
+        "systemOpened": false,
+        "asksAgent": false,
+        "asksInChat": true,
+        "waits": false,
+        "saysFailed": true
+      }
+    },
+    {
+      "input": {
+        "browser": "system",
+        "fresh": true,
+        "off": false,
+        "starts": true
+      },
+      "before": {
+        "started": true,
+        "systemOpened": true,
+        "asksAgent": false,
+        "asksInChat": false,
+        "waits": true,
+        "saysFailed": false
+      }
+    },
+    {
+      "input": {
+        "browser": "system",
+        "fresh": true,
+        "off": true,
+        "starts": false
+      },
+      "before": {
+        "started": false,
+        "systemOpened": false,
+        "asksAgent": false,
+        "asksInChat": true,
+        "waits": false,
+        "saysFailed": false
+      }
+    },
+    {
+      "input": {
+        "browser": "system",
+        "fresh": true,
+        "off": true,
+        "starts": true
+      },
+      "before": {
+        "started": false,
+        "systemOpened": false,
+        "asksAgent": false,
+        "asksInChat": true,
+        "waits": false,
+        "saysFailed": false
+      }
+    },
+    {
+      "input": {
+        "browser": "none",
+        "fresh": false,
+        "off": false,
+        "starts": false
+      },
+      "before": {
+        "started": false,
+        "systemOpened": false,
+        "asksAgent": false,
+        "asksInChat": false,
+        "waits": true,
+        "saysFailed": false
+      }
+    },
+    {
+      "input": {
+        "browser": "none",
+        "fresh": false,
+        "off": false,
+        "starts": true
+      },
+      "before": {
+        "started": false,
+        "systemOpened": false,
+        "asksAgent": false,
+        "asksInChat": false,
+        "waits": true,
+        "saysFailed": false
+      }
+    },
+    {
+      "input": {
+        "browser": "none",
+        "fresh": false,
+        "off": true,
+        "starts": false
+      },
+      "before": {
+        "started": false,
+        "systemOpened": false,
+        "asksAgent": false,
+        "asksInChat": true,
+        "waits": false,
+        "saysFailed": false
+      }
+    },
+    {
+      "input": {
+        "browser": "none",
+        "fresh": false,
+        "off": true,
+        "starts": true
+      },
+      "before": {
+        "started": false,
+        "systemOpened": false,
+        "asksAgent": false,
+        "asksInChat": true,
+        "waits": false,
+        "saysFailed": false
+      }
+    },
+    {
+      "input": {
+        "browser": "none",
+        "fresh": true,
+        "off": false,
+        "starts": false
+      },
+      "before": {
+        "started": true,
+        "systemOpened": false,
+        "asksAgent": false,
+        "asksInChat": true,
+        "waits": false,
+        "saysFailed": true
+      }
+    },
+    {
+      "input": {
+        "browser": "none",
+        "fresh": true,
+        "off": false,
+        "starts": true
+      },
+      "before": {
+        "started": true,
+        "systemOpened": false,
+        "asksAgent": false,
+        "asksInChat": false,
+        "waits": true,
+        "saysFailed": false
+      }
+    },
+    {
+      "input": {
+        "browser": "none",
+        "fresh": true,
+        "off": true,
+        "starts": false
+      },
+      "before": {
+        "started": false,
+        "systemOpened": false,
+        "asksAgent": false,
+        "asksInChat": true,
+        "waits": false,
+        "saysFailed": false
+      }
+    },
+    {
+      "input": {
+        "browser": "none",
+        "fresh": true,
+        "off": true,
+        "starts": true
+      },
+      "before": {
+        "started": false,
+        "systemOpened": false,
+        "asksAgent": false,
+        "asksInChat": true,
+        "waits": false,
+        "saysFailed": false
+      }
+    }
+  ]
+}

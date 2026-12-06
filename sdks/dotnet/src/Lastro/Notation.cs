@@ -1,3 +1,5 @@
+using System.Text.Json;
+using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
 
 namespace Lastro;
@@ -109,8 +111,36 @@ public static class Notation
     public static IReadOnlyList<Expr> ConditionsOf(Expr e) => e is OpExpr { Op: "and" } o ? o.Args : [e];
 
     /// <summary>How many condition lines a proof has: the number of quotes its <c>Because</c> holds.</summary>
-    public static int ConditionCount(ProofCheck c) =>
-        c.Kind == "scenario" ? 1 : (c.Requires is null ? 0 : ConditionsOf(c.Requires).Count) + (c.Ensures is null ? 0 : ConditionsOf(c.Ensures).Count);
+    public static int ConditionCount(ProofCheck c) => c.Kind switch
+    {
+        "scenario" => 1,
+        "driven" => DrivenSteps(c).Count,
+        "property" => c.Invariant is null ? 0 : ConditionsOf(c.Invariant).Count,
+        _ => (c.Requires is null ? 0 : ConditionsOf(c.Requires).Count) + (c.Ensures is null ? 0 : ConditionsOf(c.Ensures).Count),
+    };
+
+    internal static List<JsonObject> DrivenSteps(ProofCheck c) =>
+        c.Steps is JsonArray a ? a.OfType<JsonObject>().ToList() : new List<JsonObject>();
+
+    /// <summary>A value in a driven step: a constant as the notation prints it, anything else as canonical JSON.</summary>
+    private static string AnyText(JsonNode? v) => v switch
+    {
+        null => "null",
+        JsonValue x when x.GetValueKind() is JsonValueKind.String or JsonValueKind.Number or JsonValueKind.True or JsonValueKind.False => ValueText(Value.From(x)),
+        _ => JsJson.Canonical(v),
+    };
+
+    /// <summary>The fields of a driven step's input or expectation, sorted by name ("nothing" when empty).</summary>
+    private static string Fields(JsonNode? o)
+    {
+        if (o is not JsonObject obj || obj.Count == 0) return "nothing";
+        var keys = obj.Select(kv => kv.Key).ToList();
+        keys.Sort(StringComparer.Ordinal);
+        return string.Join(", ", keys.Select(k => $"{k} = {AnyText(obj[k])}"));
+    }
+
+    private static (string Kind, string Locator) SurfaceOf(ProofCheck c) =>
+        (c.Surface?["kind"]?.GetValue<string>() ?? "", c.Surface?["locator"]?.GetValue<string>() ?? "");
 
     private static readonly Regex Space = new(@"\s+");
 
@@ -158,6 +188,35 @@ public static class Notation
         {
             if (check.Requires is not null) Block("when", check.Requires);
             if (check.Ensures is not null) Block("ensures", check.Ensures);
+        }
+        else if (check.Kind == "machine")
+        {
+            // A state-machine clause: an invariant holds in every reachable state, a step relates a state (input.*)
+            // to the next one (output.*), a reach names a state some interleaving gets to.
+            if (check.Clause == "invariant") Block("always", check.Ensures!);
+            else if (check.Clause == "reach") Block("reachable", check.Ensures!);
+            else
+            {
+                if (check.Requires is not null) Block("when", check.Requires);
+                Block("after each step", check.Ensures!);
+            }
+        }
+        else if (check.Kind == "driven")
+        {
+            var (kind, locator) = SurfaceOf(check);
+            output.Add($"on {kind} {Str(locator)}");
+            if (check.Tolerance is { } t && t != 0) output.Add($"within {ValueText(Value.Of(t))} of the reference screen");
+            output.Add("steps");
+            var steps = DrivenSteps(check);
+            for (var i = 0; i < steps.Count; i++) Cond($"  {i + 1}. given {Fields(steps[i]["input"])} expect {Fields(steps[i]["expect"])}");
+        }
+        else if (check.Kind == "property")
+        {
+            var (kind, locator) = SurfaceOf(check);
+            output.Add($"on {kind} {Str(locator)}");
+            output.Add("actions");
+            if (check.Actions is JsonArray actions) foreach (var a in actions) output.Add("  " + JsJson.Canonical(a));
+            if (check.Invariant is not null) Block("always", check.Invariant);
         }
         else
         {

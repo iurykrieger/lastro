@@ -1,8 +1,11 @@
 package lastro
 
 import (
+	"bytes"
+	"encoding/json"
 	"regexp"
 	"sort"
+	"strconv"
 	"strings"
 )
 
@@ -161,8 +164,16 @@ func ConditionsOf(e Expr) []Expr {
 
 // ConditionCount is how many condition lines a proof has: the number of quotes its Because holds.
 func ConditionCount(c ProofCheck) int {
-	if c.Kind == "scenario" {
+	switch c.Kind {
+	case "scenario":
 		return 1
+	case "driven":
+		return len(drivenSteps(c))
+	case "property":
+		if c.Invariant == nil {
+			return 0
+		}
+		return len(ConditionsOf(*c.Invariant))
 	}
 	n := 0
 	if c.Requires != nil {
@@ -246,6 +257,42 @@ func RenderProof(id, modelName string, check ProofCheck, because []string, model
 		if check.Ensures != nil {
 			block("ensures", *check.Ensures)
 		}
+	} else if check.Kind == "machine" {
+		// A state-machine clause: an invariant holds in every reachable state, a step relates a state (input.*)
+		// to the next one (output.*), a reach names a state some interleaving gets to.
+		switch check.Clause {
+		case "invariant":
+			block("always", *check.Ensures)
+		case "reach":
+			block("reachable", *check.Ensures)
+		default:
+			if check.Requires != nil {
+				block("when", *check.Requires)
+			}
+			block("after each step", *check.Ensures)
+		}
+	} else if check.Kind == "driven" {
+		kind, locator := proofSurface(check)
+		out = append(out, "on "+kind+" "+notationStr(locator))
+		if check.Tolerance != 0 {
+			out = append(out, "within "+NotationValue(check.Tolerance)+" of the reference screen")
+		}
+		out = append(out, "steps")
+		for i, s := range drivenSteps(check) {
+			cond("  " + strconv.Itoa(i+1) + ". given " + notationFields(s.Input) + " expect " + notationFields(s.Expect))
+		}
+	} else if check.Kind == "property" {
+		kind, locator := proofSurface(check)
+		out = append(out, "on "+kind+" "+notationStr(locator), "actions")
+		var actions []json.RawMessage
+		_ = json.Unmarshal(check.Actions, &actions)
+		for _, a := range actions {
+			c, _ := CanonicalJSON(a)
+			out = append(out, "  "+c)
+		}
+		if check.Invariant != nil {
+			block("always", *check.Invariant)
+		}
 	} else {
 		q := quoteAt(0)
 		if q != "" {
@@ -267,4 +314,56 @@ func RenderProof(id, modelName string, check ProofCheck, because []string, model
 // Render renders the proof in the readable notation.
 func (p ProofEntry) Render(model *Model) RenderedProof {
 	return RenderProof(p.ID, p.Model, p.Check, p.Because, model)
+}
+
+type notationStep struct {
+	Input  map[string]json.RawMessage `json:"input"`
+	Expect map[string]json.RawMessage `json:"expect"`
+}
+
+func drivenSteps(c ProofCheck) []notationStep {
+	var steps []notationStep
+	_ = json.Unmarshal(c.Steps, &steps)
+	return steps
+}
+
+func proofSurface(c ProofCheck) (string, string) {
+	var s struct {
+		Kind    string `json:"kind"`
+		Locator string `json:"locator"`
+	}
+	_ = json.Unmarshal(c.Surface, &s)
+	return s.Kind, s.Locator
+}
+
+// notationAny prints a value of a driven step: a constant as the notation prints it, anything else as canonical JSON.
+func notationAny(raw json.RawMessage) string {
+	var v any
+	dec := json.NewDecoder(bytes.NewReader(raw))
+	dec.UseNumber()
+	if dec.Decode(&v) == nil {
+		switch v.(type) {
+		case string, bool, nil, json.Number:
+			return NotationValue(v)
+		}
+	}
+	c, _ := CanonicalJSON(raw)
+	return c
+}
+
+// notationFields prints the fields of a driven step's input or expectation, sorted by name ("nothing" when empty).
+func notationFields(o map[string]json.RawMessage) string {
+	if len(o) == 0 {
+		return "nothing"
+	}
+	keys := make([]string, 0, len(o))
+	for k := range o {
+		keys = append(keys, k)
+	}
+	sort.SliceStable(keys, func(i, j int) bool { return utf16Less(keys[i], keys[j]) })
+	parts := make([]string, len(keys))
+	for i, k := range keys {
+		parts[i] = k + " = " + notationAny(o[k])
+	}
+	return strings.Join(parts, ", ")
 }

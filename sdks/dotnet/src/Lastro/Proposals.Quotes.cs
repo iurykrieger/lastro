@@ -26,7 +26,13 @@ public static partial class Proposals
             var input = c.Input ?? new Env();
             return [$"given {string.Join(", ", Notation.SortedKeys(input).Select(k => $"in.{k} = {Notation.ValueText(input[k])}"))}; expect {Lsl.Show(c.Expect!)}"];
         }
+        if (c.Kind == "driven")
+        {
+            var steps = Notation.DrivenSteps(c);
+            return [.. steps.Select((s, i) => $"step {i + 1}: given {JsJson.Canonical(s["input"] ?? new JsonObject())}; expect {JsJson.Canonical(s["expect"] ?? new JsonObject())}")];
+        }
         var conds = new List<Expr>();
+        if (c.Kind == "property" && c.Invariant is not null) conds.AddRange(Notation.ConditionsOf(c.Invariant));
         if (c.Requires is not null) conds.AddRange(Notation.ConditionsOf(c.Requires));
         if (c.Ensures is not null) conds.AddRange(Notation.ConditionsOf(c.Ensures));
         return [.. conds.Select(Lsl.Show)];

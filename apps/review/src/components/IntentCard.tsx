@@ -10,6 +10,7 @@ import { DescriptionDiff } from "@/components/UseCaseChange";
 import { Highlighted, ProofRule } from "@/components/ProofRule";
 import { Threads } from "@/components/Threads";
 import { href } from "@/lib/router";
+import { Evidence } from "@/components/Evidence";
 import { useWorkspace } from "@/lib/workspace";
 import { mayApprove, need, reviewOpen, settled, shortId } from "@/lib/review";
 import { cn } from "@/lib/utils";
@@ -126,6 +127,8 @@ export function IntentCard({ p, it, proofs, pictures = true }: { p: Proposal; it
           </div>
         )}
       </div>
+
+      <Evidence p={p} it={it} />
 
       <footer className="mt-3 flex flex-wrap items-center gap-3 border-t pt-3">
         <div className="flex items-center gap-2 text-xs text-muted-foreground" data-testid="approvals">

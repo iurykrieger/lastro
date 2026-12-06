@@ -4,6 +4,7 @@
  *
  *   GET  /api/workspace                  use cases, proposals, the default reviewer and the LLM mode
  *   POST /api/proposals/:id/review       { as, action } → the proposal after the action
+ *   GET  /api/files?path=docs/...        a snapshot file (screenshots, contracts, data, examples) under .lastro/docs/
  *   GET  /api/events                     server-sent "change" events when a file in .lastro/ changes
  *   GET  /api/health                     { dir, pid }: which workspace this server serves
  *
@@ -12,9 +13,9 @@
  * open page reloads on change); reviewers on other machines share the files through git.
  */
 import { execFileSync } from "node:child_process";
-import { existsSync, readdirSync, readFileSync, statSync, unlinkSync, watch, type FSWatcher } from "node:fs";
+import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, statSync, unlinkSync, watch, type FSWatcher } from "node:fs";
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from "node:http";
-import { extname, join, normalize, resolve, sep } from "node:path";
+import { dirname, extname, join, normalize, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import type { AskJson } from "../llm/llm.js";
 import { recombineAfter } from "../llm/proposal.js";
@@ -22,6 +23,7 @@ import { approveProposal, baselineOf, pendingProposal, reviewProposal, type Prop
 import { sha256Hex } from "../sha256.js";
 import type { Model } from "../types.js";
 import { openWorkspace, writeJson, type RunRecord } from "../workspace.js";
+import { ioModels } from "../views.js";
 
 /** The first port `lastro ui` tries; it takes the first free one from here. */
 export const UI_PORT = 5175;
@@ -90,7 +92,12 @@ export type ReviewAction =
   | { type: "reply"; thread: string; text: string }
   | { type: "resolve"; thread: string }
   | { type: "rewrite"; useCase: string; after: string }
-  | { type: "recombine"; useCase: string; instructions?: string };
+  | { type: "recombine"; useCase: string; instructions?: string }
+  /** After the proof run: sign off an intent beyond proof (the after screenshots listed become references). */
+  | { type: "signoff"; intent: string; references?: string[] }
+  | { type: "request-changes"; intent: string; note: string }
+  /** Accept an unexpected change (U1, U2...). */
+  | { type: "accept"; change: string };
 
 export interface ReviewResult {
   proposal: Proposal;
@@ -216,7 +223,7 @@ export function createReviewApi(dir: string) {
       llm: process.env.ANTHROPIC_API_KEY ? "anthropic" : "handoff",
       useCases: ws.useCases(),
       // The models the Behavior panel draws proofs over (config.json); none when the workspace has no config yet.
-      models: existsSync(join(dir, "config.json")) ? ws.config().models : {},
+      models: existsSync(join(dir, "config.json")) ? ioModels(ws.config().models) : {},
       proposals,
       transcripts: transcriptsOf(dir, proposals),
       // A proposal's proof-run history, appended by `lastro prove` (ws.runs); tolerant while a run is being written.
@@ -269,11 +276,27 @@ export function createReviewApi(dir: string) {
           r.rewriteAfter(action.useCase, out.after, out.name);
           break;
         }
+        case "signoff":
+          r.signOff(action.intent, action.references ?? []);
+          break;
+        case "request-changes":
+          r.requestChanges(action.intent, action.note.trim() || "changes requested");
+          break;
+        case "accept":
+          r.accept(action.change);
+          break;
         default:
           throw new ApiError(400, `unknown action ${(action as { type: string }).type}`);
       }
       let p = r.done();
       let note: string | undefined;
+      // A signed-off after screenshot is copied to the intent's reference/ folder (as `lastro review signoff` does).
+      if (action.type === "signoff")
+        for (const ref of action.references ?? []) {
+          const to = join(dir, ref.replace("/after/", "/reference/"));
+          mkdirSync(dirname(to), { recursive: true });
+          copyFileSync(join(dir, ref), to);
+        }
       // Fully reviewed: approve it, bound to the current use cases (as `lastro review` does).
       if (!pendingProposal(p).length && !p.hash) {
         const useCases = ws.useCases();
@@ -285,7 +308,16 @@ export function createReviewApi(dir: string) {
     });
   }
 
-  return { dir, snapshot, review };
+  /** A snapshot file under docs/, never anything else in the workspace. */
+  function file(path: string): { body: Buffer; type: string } {
+    const docs = resolve(dir, "docs");
+    const full = resolve(dir, path);
+    if (!full.startsWith(docs + sep) || !existsSync(full)) throw new ApiError(404, `no snapshot ${path}`);
+    const ext = full.slice(full.lastIndexOf(".") + 1).toLowerCase();
+    return { body: readFileSync(full), type: ext === "png" ? "image/png" : ext === "json" ? "application/json; charset=utf-8" : "text/plain; charset=utf-8" };
+  }
+
+  return { dir, snapshot, review, file };
 }
 
 const readBody = (req: IncomingMessage) =>
@@ -381,6 +413,11 @@ export function createReviewHandler(dir: string, opts: ReviewHandlerOptions = {}
     try {
       if (req.method === "GET" && url.pathname === "/api/health") return send(res, 200, { dir, pid: process.pid });
       if (req.method === "GET" && url.pathname === "/api/workspace") return send(res, 200, api.snapshot());
+      if (req.method === "GET" && url.pathname === "/api/files") {
+        const f = api.file(url.searchParams.get("path") ?? "");
+        res.writeHead(200, { "content-type": f.type, "cache-control": "no-store" });
+        return void res.end(f.body);
+      }
       if (req.method === "GET" && url.pathname === "/api/events") {
         startWatching();
         res.writeHead(200, { "content-type": "text/event-stream", "cache-control": "no-store", connection: "keep-alive" });

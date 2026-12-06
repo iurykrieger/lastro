@@ -1,0 +1,16 @@
+{
+  "model": "docs_notation",
+  "subject": "docs_notation",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "page": "concepts/notation"
+      },
+      "after": {
+        "listed": true,
+        "examplesMatch": true
+      }
+    }
+  ]
+}

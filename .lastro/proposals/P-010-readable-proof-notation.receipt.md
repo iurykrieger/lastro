@@ -185,10 +185,10 @@ Renders every proof in a deterministic, readable text notation (keyword style in
     not output.readable
   ```
 
-- **P-010.PF-06** 🟡 evidenced — lastro-go show prints a labeled, quoted proof byte for byte as the TypeScript CLI does. (P-010.I-06, sdk_parity/sdk_parity)
+- **P-010.PF-06** 🟡 evidenced — lastro-go show prints a labeled, quoted proof byte for byte as the TypeScript CLI does. (P-010.I-06, notation_parity/notation_parity)
 
   ```
-  proof P-010.PF-06 on sdk_parity
+  proof P-010.PF-06 on notation_parity
   -- "The TypeScript, Go and .NET SDKs render the same proof to the same text byte for byte"
   given
     input.cli = "go"
@@ -196,10 +196,10 @@ Renders every proof in a deterministic, readable text notation (keyword style in
     output.same
   ```
 
-- **P-010.PF-07** 🟡 evidenced — The .NET lastro show prints a labeled, quoted proof byte for byte as the TypeScript CLI does. (P-010.I-06, sdk_parity/sdk_parity)
+- **P-010.PF-07** 🟡 evidenced — The .NET lastro show prints a labeled, quoted proof byte for byte as the TypeScript CLI does. (P-010.I-06, notation_parity/notation_parity)
 
   ```
-  proof P-010.PF-07 on sdk_parity
+  proof P-010.PF-07 on notation_parity
   -- "The TypeScript, Go and .NET SDKs render the same proof to the same text byte for byte"
   given
     input.cli = "dotnet"
@@ -370,6 +370,169 @@ Renders every proof in a deterministic, readable text notation (keyword style in
 162 use-case proof(s) ran; 0 failed. Engines agree: yes.
 
 - Unproved use cases (no proofs yet): UC-033, UC-038
+
+## Formal coverage
+
+13 intent(s) proved formally, 3 evidenced, 0 beyond proof.
+
+- P-010.I-05 evidenced: P-010.PF-05: a scenario: empirical evidence; P-010.PF-20: a scenario: empirical evidence
+- P-010.I-06 evidenced: P-010.PF-06: a scenario: empirical evidence; P-010.PF-07: a scenario: empirical evidence
+- P-010.I-15 evidenced: P-010.PF-18: a scenario: empirical evidence
+
+## Snapshots
+
+- after examples `docs/P-010/UC-011/I-04/after/examples-domain_kinds.json` sha256:34472ac394855c72264f1b9d4caa82372c24ad43c82b68ff0bf14a50933d8930
+- after examples `docs/P-010/UC-011/I-04/after/examples-label_effect.json` sha256:2b178bca9f78816eaf30e4fbfde32d5ba3aeb4953739c98bfa4fbc8a9d28bf25
+- after contract `docs/P-010/UC-011/I-04/after/model-domain_kinds.json` sha256:18d3fdf8496f1ff3c338c72db3c9fd466b9e9ab496288fffcaa09079b2163927
+- after contract `docs/P-010/UC-011/I-04/after/model-label_effect.json` sha256:efc2106daa2e71e001c5f8c623da980c86a78d512e1cbad2c0f8f5a93ce9769e
+- before examples `docs/P-010/UC-011/I-04/before/examples-domain_kinds.json` sha256:91d17175bd3f8767466ffd92024c7bbb01087c46bb2601a0cad2f5b75e161e2e
+- before contract `docs/P-010/UC-011/I-04/before/model-domain_kinds.json` sha256:18d3fdf8496f1ff3c338c72db3c9fd466b9e9ab496288fffcaa09079b2163927
+- after examples `docs/P-010/UC-012/I-05/after/examples-label_effect.json` sha256:47b36cf6835306c8e71201c9ba3dd409ee79fdac658b376ee9eef11002a4cfb2
+- after examples `docs/P-010/UC-012/I-05/after/examples-lsl_eval.json` sha256:67af1996558da100546db4d0552d3be6150a9f917ec810ce47a394fe72e1e191
+- after examples `docs/P-010/UC-012/I-05/after/examples-prompt_notation.json` sha256:0de27a497759b52364abdaea6d4ee8b8f70a822131acbb7d243358f58e21f031
+- after contract `docs/P-010/UC-012/I-05/after/model-label_effect.json` sha256:efc2106daa2e71e001c5f8c623da980c86a78d512e1cbad2c0f8f5a93ce9769e
+- after contract `docs/P-010/UC-012/I-05/after/model-lsl_eval.json` sha256:ed00056c077ea583e552c2a34f68243f0e0694bb2da709ddf3fa11ae3de21406
+- after contract `docs/P-010/UC-012/I-05/after/model-prompt_notation.json` sha256:55e63d4ec7ab65d8d7196e69024d6961ff12cc9a2e1766da0ef5e34da236d5f9
+- before examples `docs/P-010/UC-012/I-05/before/examples-lsl_eval.json` sha256:4de7154557d3802863aa950fbe3d20805027d909666193e4d12cb7fa8db6fe16
+- before contract `docs/P-010/UC-012/I-05/before/model-lsl_eval.json` sha256:ed00056c077ea583e552c2a34f68243f0e0694bb2da709ddf3fa11ae3de21406
+- after examples `docs/P-010/UC-013/I-07/after/examples-because_check.json` sha256:d81fea72dd69f0e9ea4bd021f93bb40a690f0d57e6ef99fa1b9c7b3d3ec254af
+- after examples `docs/P-010/UC-013/I-07/after/examples-prompt_notation.json` sha256:a5682ffd525b9d8ce8165e38ff3ed9f9394139b78582f31db178b97308ab0962
+- after examples `docs/P-010/UC-013/I-07/after/examples-supersedes.json` sha256:b755b0f39875126ef5bcd9b85c6a7303ab3cf662cd8408aa03ae13815ae49b08
+- after contract `docs/P-010/UC-013/I-07/after/model-because_check.json` sha256:3b98ffc327c53becc50d7d59009f750b3be75ba2a5f202ad97c846f1a4262c2c
+- after contract `docs/P-010/UC-013/I-07/after/model-prompt_notation.json` sha256:55e63d4ec7ab65d8d7196e69024d6961ff12cc9a2e1766da0ef5e34da236d5f9
+- after contract `docs/P-010/UC-013/I-07/after/model-supersedes.json` sha256:cfaf69deab351c511bdbc9e2543fe1336dd0190710ee2e0f6a0c8fe14e8875dd
+- before examples `docs/P-010/UC-013/I-07/before/examples-supersedes.json` sha256:385cf0bcf6197646e977a7d23f948b802ad68bb62f42317b2058de4921162136
+- before contract `docs/P-010/UC-013/I-07/before/model-supersedes.json` sha256:cfaf69deab351c511bdbc9e2543fe1336dd0190710ee2e0f6a0c8fe14e8875dd
+- after examples `docs/P-010/UC-013/I-16/after/examples-because_check.json` sha256:d81fea72dd69f0e9ea4bd021f93bb40a690f0d57e6ef99fa1b9c7b3d3ec254af
+- after examples `docs/P-010/UC-013/I-16/after/examples-prompt_notation.json` sha256:a5682ffd525b9d8ce8165e38ff3ed9f9394139b78582f31db178b97308ab0962
+- after examples `docs/P-010/UC-013/I-16/after/examples-supersedes.json` sha256:b755b0f39875126ef5bcd9b85c6a7303ab3cf662cd8408aa03ae13815ae49b08
+- after contract `docs/P-010/UC-013/I-16/after/model-because_check.json` sha256:3b98ffc327c53becc50d7d59009f750b3be75ba2a5f202ad97c846f1a4262c2c
+- after contract `docs/P-010/UC-013/I-16/after/model-prompt_notation.json` sha256:55e63d4ec7ab65d8d7196e69024d6961ff12cc9a2e1766da0ef5e34da236d5f9
+- after contract `docs/P-010/UC-013/I-16/after/model-supersedes.json` sha256:cfaf69deab351c511bdbc9e2543fe1336dd0190710ee2e0f6a0c8fe14e8875dd
+- before examples `docs/P-010/UC-013/I-16/before/examples-supersedes.json` sha256:385cf0bcf6197646e977a7d23f948b802ad68bb62f42317b2058de4921162136
+- before contract `docs/P-010/UC-013/I-16/before/model-supersedes.json` sha256:cfaf69deab351c511bdbc9e2543fe1336dd0190710ee2e0f6a0c8fe14e8875dd
+- after examples `docs/P-010/UC-026/I-11/after/examples-receipt_notation.json` sha256:8f886debfe9a5d0949605362f84238ede2b2a4155071eddba724481f94676965
+- after examples `docs/P-010/UC-026/I-11/after/examples-receipt_sections.json` sha256:06dc80f770c9695b90e25f0e1eeff72a20783b104e5826b8522413525e906400
+- after contract `docs/P-010/UC-026/I-11/after/model-receipt_notation.json` sha256:d41f3e3c7029d8021435b5d832e52d8eb4090a42be33ef27f575e8d23cdb3017
+- after contract `docs/P-010/UC-026/I-11/after/model-receipt_sections.json` sha256:1f69f9e9efa7a4dbf15339e3ef04f159036a4cf9a8390c1f709207a678339542
+- before examples `docs/P-010/UC-026/I-11/before/examples-receipt_sections.json` sha256:5bbf7c96c0c6f19c0ea2a95f52d285f5a8b87d6c0badc1ef14b8456f39006d46
+- before contract `docs/P-010/UC-026/I-11/before/model-receipt_sections.json` sha256:1f69f9e9efa7a4dbf15339e3ef04f159036a4cf9a8390c1f709207a678339542
+- after examples `docs/P-010/UC-030/I-14/after/examples-cli_exits.json` sha256:5357e57b0e6277daabdcc24a75fd6e68acd8af1577977258209ce0362474b91f
+- after examples `docs/P-010/UC-030/I-14/after/examples-show_command.json` sha256:9612ce371864d9386e140e07e63ed5597f20213eb1c32eebb50a4f07f7fdbf56
+- after contract `docs/P-010/UC-030/I-14/after/model-cli_exits.json` sha256:89bf97cbbf9e229ec40456e4d22829578facad36bb47bb2c9ffd4721b6615d57
+- after contract `docs/P-010/UC-030/I-14/after/model-show_command.json` sha256:913ec9192944a6764070a1baac8cc506b529b0d3393d6e4e42d11c1453880999
+- before examples `docs/P-010/UC-030/I-14/before/examples-cli_exits.json` sha256:f40453d095a36e12479354815e7c939bd1446cea93c96465c49b3e1984dcd621
+- before contract `docs/P-010/UC-030/I-14/before/model-cli_exits.json` sha256:89bf97cbbf9e229ec40456e4d22829578facad36bb47bb2c9ffd4721b6615d57
+- after examples `docs/P-010/UC-035/I-06/after/examples-notation_parity.json` sha256:34a5b122b84b5371e02dc9d9c3ad839fdd3390e7512c4723ee1fe97ce4878f64
+- after contract `docs/P-010/UC-035/I-06/after/model-notation_parity.json` sha256:f90b9c05f39f1776d96fdef57382def7a64ee2d91cff00db0826806a765ce942
+- after examples `docs/P-010/UC-040/I-12/after/examples-came_back.json` sha256:5b01f53f8268311a1b087c311c39eb8700ebe7d4a64866de572e1eb806ee4d33
+- after examples `docs/P-010/UC-040/I-12/after/examples-edit_gate.json` sha256:be32bdab600ef292389d632608a61fc50a677546a9e99212579b2b0dfe6411d4
+- after examples `docs/P-010/UC-040/I-12/after/examples-plugin_review_notation.json` sha256:ab7b5fb79ba5aae8208372de12807062b9a368ff4a0dc4ba5251af89dd734ead
+- after examples `docs/P-010/UC-040/I-12/after/examples-review_guard.json` sha256:75135bbfca5c65640ffc610ae6054ad1fb720bfccec415deb29b35f170e553bc
+- after examples `docs/P-010/UC-040/I-12/after/examples-review_ui_open.json` sha256:2f05342b121fd37a7f790cd3788ae87e7f424d22406ab9083c57d513b33690c2
+- after examples `docs/P-010/UC-040/I-12/after/examples-ui_reviewer.json` sha256:e859bd87eab91a2752a2e0c7323ab3c3a651d394a06bf8c82d89d1e556238c33
+- after examples `docs/P-010/UC-040/I-12/after/examples-ui_tests.json` sha256:129fa52ff47d803801750bdc79dfd972c187c4217937d4e4efb73e5db622f01a
+- after contract `docs/P-010/UC-040/I-12/after/model-came_back.json` sha256:db6ab658b6b11a5a45d961402a9206ce23b3389302060681382320e1732506f4
+- after contract `docs/P-010/UC-040/I-12/after/model-edit_gate.json` sha256:bc3171cca261aaedd03644e57f3d9f788d2b4f230551b45fb62b1700462d9901
+- after contract `docs/P-010/UC-040/I-12/after/model-plugin_review_notation.json` sha256:9368d8b84cc70eaf2e77fd20fddc0207e027ad18d81d6edfddf0e8dee53b3f49
+- after contract `docs/P-010/UC-040/I-12/after/model-review_guard.json` sha256:7814070f052492a22c7040acba8a7b3f87950d33ff0110e8aa2135306bbaa7d1
+- after contract `docs/P-010/UC-040/I-12/after/model-review_ui_open.json` sha256:22f35fc26ab1ce16dec00676e4f80c32140468bec56bbcba4f425946a270749f
+- after contract `docs/P-010/UC-040/I-12/after/model-ui_reviewer.json` sha256:f2e11e349c12733b6a06e121812b1442b1471fa0948b4ddcb55206248dc318b9
+- after contract `docs/P-010/UC-040/I-12/after/model-ui_tests.json` sha256:0460ce6173d3d27157c8b97efe2199d70c8c82729a56781ab0c9943f7d79d0cb
+- before examples `docs/P-010/UC-040/I-12/before/examples-came_back.json` sha256:c6a89a597b6976235f47c566344be265f12d84b24f0639b2b46af8b2bdd32a52
+- before examples `docs/P-010/UC-040/I-12/before/examples-edit_gate.json` sha256:9773d446eb569fa8bb9067bae4e72b3e6a0af155dc89947289b7f3914d890c40
+- before examples `docs/P-010/UC-040/I-12/before/examples-review_guard.json` sha256:4eb69c890f63085b9d82cadac62222859bc21f4a1737485e268c6ada5b59535e
+- before examples `docs/P-010/UC-040/I-12/before/examples-review_ui_open.json` sha256:8b663a6afcf498d92d08f2f0b68298a43dd11456af4af93632fdbbf5cdc61a71
+- before examples `docs/P-010/UC-040/I-12/before/examples-ui_reviewer.json` sha256:57294e3133cc24471cd65bf664830ec6673f776d5117b0e55c116e09dfcf6b2f
+- before examples `docs/P-010/UC-040/I-12/before/examples-ui_tests.json` sha256:c8426cf8ac4b31545d48f9fd18b956976b3e23ea50c3784fa08cb331ffa7f5b0
+- before contract `docs/P-010/UC-040/I-12/before/model-came_back.json` sha256:db6ab658b6b11a5a45d961402a9206ce23b3389302060681382320e1732506f4
+- before contract `docs/P-010/UC-040/I-12/before/model-edit_gate.json` sha256:bc3171cca261aaedd03644e57f3d9f788d2b4f230551b45fb62b1700462d9901
+- before contract `docs/P-010/UC-040/I-12/before/model-review_guard.json` sha256:7814070f052492a22c7040acba8a7b3f87950d33ff0110e8aa2135306bbaa7d1
+- before contract `docs/P-010/UC-040/I-12/before/model-review_ui_open.json` sha256:22f35fc26ab1ce16dec00676e4f80c32140468bec56bbcba4f425946a270749f
+- before contract `docs/P-010/UC-040/I-12/before/model-ui_reviewer.json` sha256:f2e11e349c12733b6a06e121812b1442b1471fa0948b4ddcb55206248dc318b9
+- before contract `docs/P-010/UC-040/I-12/before/model-ui_tests.json` sha256:0460ce6173d3d27157c8b97efe2199d70c8c82729a56781ab0c9943f7d79d0cb
+- after examples `docs/P-010/UC-045/I-13/after/examples-board_notation.json` sha256:9aae6f88bfe68570b3037e57fb1b824b1041007d384468e701eb9ea9f2098567
+- after contract `docs/P-010/UC-045/I-13/after/model-board_notation.json` sha256:aa469a1f1fdabe722e221fe122a974eb6cd4adc1fbed4938b7ac97d41c6dce8d
+- after examples `docs/P-010/UC-054/I-08/after/examples-because_check.json` sha256:d81fea72dd69f0e9ea4bd021f93bb40a690f0d57e6ef99fa1b9c7b3d3ec254af
+- after examples `docs/P-010/UC-054/I-08/after/examples-usecase_derive.json` sha256:0cac6fa2cb905f4031d40653fba40321edb62645daf01b744dd1846ec94779f9
+- after examples `docs/P-010/UC-054/I-08/after/examples-usecase_prove.json` sha256:347c267e1485d9c6e09fba8e2d15129fbaba6e784da560cd9283a1ee121674e7
+- after contract `docs/P-010/UC-054/I-08/after/model-because_check.json` sha256:3b98ffc327c53becc50d7d59009f750b3be75ba2a5f202ad97c846f1a4262c2c
+- after contract `docs/P-010/UC-054/I-08/after/model-usecase_derive.json` sha256:6535a558f1a1ac01577f5cb50a4b0d4c3468859731b3dec067a1e9a9005e5f0c
+- after contract `docs/P-010/UC-054/I-08/after/model-usecase_prove.json` sha256:51162912cd688ee1dde842147ada1893ea4812a7ee04bc9ee10e6391bce72cd1
+- before examples `docs/P-010/UC-054/I-08/before/examples-usecase_derive.json` sha256:8d47f7a070afb2ed0d3cb0c8aa96f10bd54a69424259f9e0c5cae139fe694def
+- before examples `docs/P-010/UC-054/I-08/before/examples-usecase_prove.json` sha256:d7ad964ce02f6d8da03f2049fc1058dfe951762c247fd117a3b83f821117a352
+- before contract `docs/P-010/UC-054/I-08/before/model-usecase_derive.json` sha256:6535a558f1a1ac01577f5cb50a4b0d4c3468859731b3dec067a1e9a9005e5f0c
+- before contract `docs/P-010/UC-054/I-08/before/model-usecase_prove.json` sha256:51162912cd688ee1dde842147ada1893ea4812a7ee04bc9ee10e6391bce72cd1
+- after examples `docs/P-010/UC-077/I-01/after/examples-docs_notation.json` sha256:e72f15964dd9af4c5967f01dfeed2ea7f0bd5822d831130f62d78b672f7755ab
+- after examples `docs/P-010/UC-077/I-01/after/examples-notation_layout.json` sha256:3bf081e6f28573933aa1678402d51eba84cdd8ef947d488f67a4652a2d5ed593
+- after examples `docs/P-010/UC-077/I-01/after/examples-notation_operator.json` sha256:f640e9b0dddfffcad4af4a697da853aa8ec4a1b32038af01e65fa1fd0febf144
+- after examples `docs/P-010/UC-077/I-01/after/examples-notation_scenario.json` sha256:a2a0f675da0aebdf99a0147c9fed4855c1845a3662105a2d7412e9c995b0082c
+- after contract `docs/P-010/UC-077/I-01/after/model-docs_notation.json` sha256:603574fcb84a6cc8ceb56f37512457b03a913bf690cbe2ea887d604d02219189
+- after contract `docs/P-010/UC-077/I-01/after/model-notation_layout.json` sha256:cad748e77446fdaa9edbff36f5376284b8f84e186502635e2f0de9e0c3afee1c
+- after contract `docs/P-010/UC-077/I-01/after/model-notation_operator.json` sha256:a1641b89c2c26aaf195764c7f716e95c1b51ce6eb76d973c71eef010957c8994
+- after contract `docs/P-010/UC-077/I-01/after/model-notation_scenario.json` sha256:a77cc324a0805a644bb9dd791a61b26af4d00a694aa54dbb7be6802938a88a21
+- after examples `docs/P-010/UC-077/I-02/after/examples-docs_notation.json` sha256:e72f15964dd9af4c5967f01dfeed2ea7f0bd5822d831130f62d78b672f7755ab
+- after examples `docs/P-010/UC-077/I-02/after/examples-notation_layout.json` sha256:3bf081e6f28573933aa1678402d51eba84cdd8ef947d488f67a4652a2d5ed593
+- after examples `docs/P-010/UC-077/I-02/after/examples-notation_operator.json` sha256:f640e9b0dddfffcad4af4a697da853aa8ec4a1b32038af01e65fa1fd0febf144
+- after examples `docs/P-010/UC-077/I-02/after/examples-notation_scenario.json` sha256:a2a0f675da0aebdf99a0147c9fed4855c1845a3662105a2d7412e9c995b0082c
+- after contract `docs/P-010/UC-077/I-02/after/model-docs_notation.json` sha256:603574fcb84a6cc8ceb56f37512457b03a913bf690cbe2ea887d604d02219189
+- after contract `docs/P-010/UC-077/I-02/after/model-notation_layout.json` sha256:cad748e77446fdaa9edbff36f5376284b8f84e186502635e2f0de9e0c3afee1c
+- after contract `docs/P-010/UC-077/I-02/after/model-notation_operator.json` sha256:a1641b89c2c26aaf195764c7f716e95c1b51ce6eb76d973c71eef010957c8994
+- after contract `docs/P-010/UC-077/I-02/after/model-notation_scenario.json` sha256:a77cc324a0805a644bb9dd791a61b26af4d00a694aa54dbb7be6802938a88a21
+- after examples `docs/P-010/UC-077/I-03/after/examples-docs_notation.json` sha256:e72f15964dd9af4c5967f01dfeed2ea7f0bd5822d831130f62d78b672f7755ab
+- after examples `docs/P-010/UC-077/I-03/after/examples-notation_layout.json` sha256:3bf081e6f28573933aa1678402d51eba84cdd8ef947d488f67a4652a2d5ed593
+- after examples `docs/P-010/UC-077/I-03/after/examples-notation_operator.json` sha256:f640e9b0dddfffcad4af4a697da853aa8ec4a1b32038af01e65fa1fd0febf144
+- after examples `docs/P-010/UC-077/I-03/after/examples-notation_scenario.json` sha256:a2a0f675da0aebdf99a0147c9fed4855c1845a3662105a2d7412e9c995b0082c
+- after contract `docs/P-010/UC-077/I-03/after/model-docs_notation.json` sha256:603574fcb84a6cc8ceb56f37512457b03a913bf690cbe2ea887d604d02219189
+- after contract `docs/P-010/UC-077/I-03/after/model-notation_layout.json` sha256:cad748e77446fdaa9edbff36f5376284b8f84e186502635e2f0de9e0c3afee1c
+- after contract `docs/P-010/UC-077/I-03/after/model-notation_operator.json` sha256:a1641b89c2c26aaf195764c7f716e95c1b51ce6eb76d973c71eef010957c8994
+- after contract `docs/P-010/UC-077/I-03/after/model-notation_scenario.json` sha256:a77cc324a0805a644bb9dd791a61b26af4d00a694aa54dbb7be6802938a88a21
+- after examples `docs/P-010/UC-077/I-09/after/examples-docs_notation.json` sha256:e72f15964dd9af4c5967f01dfeed2ea7f0bd5822d831130f62d78b672f7755ab
+- after examples `docs/P-010/UC-077/I-09/after/examples-notation_layout.json` sha256:3bf081e6f28573933aa1678402d51eba84cdd8ef947d488f67a4652a2d5ed593
+- after examples `docs/P-010/UC-077/I-09/after/examples-notation_operator.json` sha256:f640e9b0dddfffcad4af4a697da853aa8ec4a1b32038af01e65fa1fd0febf144
+- after examples `docs/P-010/UC-077/I-09/after/examples-notation_scenario.json` sha256:a2a0f675da0aebdf99a0147c9fed4855c1845a3662105a2d7412e9c995b0082c
+- after contract `docs/P-010/UC-077/I-09/after/model-docs_notation.json` sha256:603574fcb84a6cc8ceb56f37512457b03a913bf690cbe2ea887d604d02219189
+- after contract `docs/P-010/UC-077/I-09/after/model-notation_layout.json` sha256:cad748e77446fdaa9edbff36f5376284b8f84e186502635e2f0de9e0c3afee1c
+- after contract `docs/P-010/UC-077/I-09/after/model-notation_operator.json` sha256:a1641b89c2c26aaf195764c7f716e95c1b51ce6eb76d973c71eef010957c8994
+- after contract `docs/P-010/UC-077/I-09/after/model-notation_scenario.json` sha256:a77cc324a0805a644bb9dd791a61b26af4d00a694aa54dbb7be6802938a88a21
+- after examples `docs/P-010/UC-077/I-15/after/examples-docs_notation.json` sha256:e72f15964dd9af4c5967f01dfeed2ea7f0bd5822d831130f62d78b672f7755ab
+- after examples `docs/P-010/UC-077/I-15/after/examples-notation_layout.json` sha256:3bf081e6f28573933aa1678402d51eba84cdd8ef947d488f67a4652a2d5ed593
+- after examples `docs/P-010/UC-077/I-15/after/examples-notation_operator.json` sha256:f640e9b0dddfffcad4af4a697da853aa8ec4a1b32038af01e65fa1fd0febf144
+- after examples `docs/P-010/UC-077/I-15/after/examples-notation_scenario.json` sha256:a2a0f675da0aebdf99a0147c9fed4855c1845a3662105a2d7412e9c995b0082c
+- after contract `docs/P-010/UC-077/I-15/after/model-docs_notation.json` sha256:603574fcb84a6cc8ceb56f37512457b03a913bf690cbe2ea887d604d02219189
+- after contract `docs/P-010/UC-077/I-15/after/model-notation_layout.json` sha256:cad748e77446fdaa9edbff36f5376284b8f84e186502635e2f0de9e0c3afee1c
+- after contract `docs/P-010/UC-077/I-15/after/model-notation_operator.json` sha256:a1641b89c2c26aaf195764c7f716e95c1b51ce6eb76d973c71eef010957c8994
+- after contract `docs/P-010/UC-077/I-15/after/model-notation_scenario.json` sha256:a77cc324a0805a644bb9dd791a61b26af4d00a694aa54dbb7be6802938a88a21
+- after examples `docs/P-010/UC-078/I-10/after/examples-review_quote.json` sha256:d827afc95a0b20938cf7afd875d7409bcb0ddd88720b30574b158c8a980f07ca
+- after contract `docs/P-010/UC-078/I-10/after/model-review_quote.json` sha256:70d412664d942641a0067213131fdfa5a0255734160ccb1437a51ecf1499c67d
+- P-010.I-04 UC-011 examples examples-domain_kinds.json: 0 row(s) changed
+- P-010.I-04 UC-011 contract model-domain_kinds.json: 0 field change(s)
+- P-010.I-05 UC-012 examples examples-lsl_eval.json: 0 row(s) changed
+- P-010.I-05 UC-012 contract model-lsl_eval.json: 0 field change(s)
+- P-010.I-07 UC-013 examples examples-supersedes.json: 0 row(s) changed
+- P-010.I-07 UC-013 contract model-supersedes.json: 0 field change(s)
+- P-010.I-16 UC-013 examples examples-supersedes.json: 0 row(s) changed
+- P-010.I-16 UC-013 contract model-supersedes.json: 0 field change(s)
+- P-010.I-11 UC-026 examples examples-receipt_sections.json: 0 row(s) changed
+- P-010.I-11 UC-026 contract model-receipt_sections.json: 0 field change(s)
+- P-010.I-14 UC-030 examples examples-cli_exits.json: 0 row(s) changed
+- P-010.I-14 UC-030 contract model-cli_exits.json: 0 field change(s)
+- P-010.I-12 UC-040 examples examples-came_back.json: 0 row(s) changed
+- P-010.I-12 UC-040 examples examples-edit_gate.json: 0 row(s) changed
+- P-010.I-12 UC-040 examples examples-review_guard.json: 0 row(s) changed
+- P-010.I-12 UC-040 examples examples-review_ui_open.json: 0 row(s) changed
+- P-010.I-12 UC-040 examples examples-ui_reviewer.json: 0 row(s) changed
+- P-010.I-12 UC-040 examples examples-ui_tests.json: 0 row(s) changed
+- P-010.I-12 UC-040 contract model-came_back.json: 0 field change(s)
+- P-010.I-12 UC-040 contract model-edit_gate.json: 0 field change(s)
+- P-010.I-12 UC-040 contract model-review_guard.json: 0 field change(s)
+- P-010.I-12 UC-040 contract model-review_ui_open.json: 0 field change(s)
+- P-010.I-12 UC-040 contract model-ui_reviewer.json: 0 field change(s)
+- P-010.I-12 UC-040 contract model-ui_tests.json: 0 field change(s)
+- P-010.I-08 UC-054 examples examples-usecase_derive.json: 0 row(s) changed
+- P-010.I-08 UC-054 examples examples-usecase_prove.json: 0 row(s) changed
+- P-010.I-08 UC-054 contract model-usecase_derive.json: 0 field change(s)
+- P-010.I-08 UC-054 contract model-usecase_prove.json: 0 field change(s)
 
 ## Decisions
 

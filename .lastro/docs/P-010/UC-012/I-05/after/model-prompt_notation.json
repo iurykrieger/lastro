@@ -1,0 +1,8 @@
+{
+  "model": "prompt_notation",
+  "fields": {
+    "in.step": "enum[\"extract\",\"derive\",\"derive-usecases\",\"quotes\"]",
+    "out.asksQuotes": "bool",
+    "out.readable": "bool"
+  }
+}

@@ -38,6 +38,8 @@ export type Board = {
   /** Runs of the code under proof in the run under way (from the `progress` events). */
   runs: number
   error?: string
+  /** The project's language (`.lastro/config.json` `language`) when Lastro ships it and it is not en-US: the labels follow it. */
+  language?: 'pt-BR'
 }
 
 declare module 'claude-code' {

@@ -114,6 +114,23 @@ test('opening a proof shows its rule under its verdict and counterexample; the l
   await ui.unmount()
 })
 
+test("the board's labels follow the project's language; an unshipped one stays in English (P-013)", async ($, on) => {
+  const inLanguage = (files: Files, language: string) => ({ ...files, config: JSON.stringify({ ...JSON.parse(files.config!), language }) })
+  const review = readBoard(inLanguage(REVIEW, 'pt-BR'))!
+  expect(review.language).toBe('pt-BR')
+  expect(summary(review)).toBe('Lastro P-001 · revisão: 0/4 intents aprovados · 1/1 decisões respondidas')
+  expect(summary(readBoard(inLanguage(FAILED, 'pt-BR'))!)).toBe('Lastro P-001 · 3/4 provas passaram · 1 falharam')
+  expect(toastFor(readBoard(inLanguage(RUNNING, 'pt-BR')), readBoard(inLanguage(FAILED, 'pt-BR')))).toBe('Lastro: 1 de 4 provas falharam')
+  expect(summary(readBoard(inLanguage(REVIEW, 'es-ES'))!)).toBe('Lastro P-001 · review: 0/4 intents approved · 1/1 decisions answered')
+
+  const files = { current: inLanguage(REVIEW, 'pt-BR') as Files }
+  world(on, files)
+  await $.session.start({ cwd: '/repo', surface: 'terminal', isInteractive: true })
+  const ui = await $.ui.mount({ ...PANE, surface: 'terminal' })
+  expect((await ui.find({ type: 'Text', text: /^Revisão/ }))?.text).toBe('Revisão · 0/4 intents aprovados')
+  await ui.unmount()
+})
+
 test('toasts: every intent approved, and the end of a proof run', () => {
   expect(toastFor(readBoard(REVIEW), readBoard(SPECIFIED))).toBe('Lastro: all 4 intents approved')
   expect(toastFor(readBoard(RUNNING), readBoard(FAILED))).toBe('Lastro: 1 of 4 proofs failed')

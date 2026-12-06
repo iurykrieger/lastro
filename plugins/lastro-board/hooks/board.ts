@@ -30,10 +30,55 @@ const PASSING = new Set(['proved', 'evidenced'])
 
 const json = (v: unknown) => JSON.stringify(v)
 
+// The board's labels in the project's language (P-013): English is the key, `{name}` holes come from vars. What people
+// and the AI wrote (titles, intents, decisions, proofs) stays as it is.
+const PT_BR: Record<string, string> = {
+  'Lastro · no proposal yet': 'Lastro · nenhuma proposta ainda',
+  'review: {approved}/{intents} intents approved · {answered}/{decisions} decisions answered':
+    'revisão: {approved}/{intents} intents aprovados · {answered}/{decisions} decisões respondidas',
+  '{approved}/{intents} intents approved · proofs not derived yet': '{approved}/{intents} intents aprovados · provas ainda não derivadas',
+  '{n} proofs pending': '{n} provas pendentes',
+  'proving… {checked}/{n} checked': 'provando… {checked}/{n} verificadas',
+  ' · {n} runs': ' · {n} execuções',
+  '{passed}/{n} proofs passed': '{passed}/{n} provas passaram',
+  ' · {n} failed': ' · {n} falharam',
+  ' · {n} regressions': ' · {n} regressões',
+  'the proof run failed': 'a execução das provas falhou',
+  'Lastro: all {n} intents approved': 'Lastro: todos os {n} intents aprovados',
+  'Lastro: the proof run failed': 'Lastro: a execução das provas falhou',
+  'Lastro: all {n} proofs passed': 'Lastro: todas as {n} provas passaram',
+  'Lastro: {failed} of {n} proofs failed': 'Lastro: {failed} de {n} provas falharam',
+  'No Lastro workspace in this folder.': 'Nenhum workspace Lastro nesta pasta.',
+  'Review · {approved}/{n} intents approved': 'Revisão · {approved}/{n} intents aprovados',
+  ' (replaces {ids})': ' (substitui {ids})',
+  'Proofs · {passed}/{n} passed': 'Provas · {passed}/{n} passaram',
+  Rule: 'Regra',
+  'Hide rule': 'Ocultar regra',
+  '    counterexample {x}': '    contraexemplo {x}',
+  '– {x} beyond proof: needs a human sign-off': '– {x} além da prova: precisa do aceite de uma pessoa',
+  "✗ {x} regression: a use case's proof this change broke": '✗ {x} regressão: uma prova de caso de uso que esta mudança quebrou',
+  Open: 'Abrir',
+  Hide: 'Ocultar',
+}
+
+/** The project's language when Lastro ships it and it is not en-US (BCP 47 tags compare without case). */
+export function boardLanguage(config: Json): Board['language'] {
+  const tag = typeof config?.language === 'string' ? config.language.toLowerCase() : ''
+  return tag === 'pt-br' ? 'pt-BR' : undefined
+}
+
+/** A label of the board in its language. */
+export function tr(b: { language?: Board['language'] } | null | undefined, en: string, vars: Record<string, string | number> = {}): string {
+  const text = (b?.language === 'pt-BR' ? PT_BR[en] : undefined) ?? en
+  return text.replace(/\{(\w+)\}/g, (m, k: string) => (k in vars ? String(vars[k]) : m))
+}
+
 export function readBoard(files: Files): Board | null {
-  if (!parse(files.config)) return null
+  const config = parse(files.config)
+  if (!config) return null
   const p = parse(files.proposal)
-  const empty: Board = { title: '', phase: 'no-proposal', intents: [], decisions: [], proofs: [], beyondProof: [], regressions: [], runs: 0 }
+  const language = boardLanguage(config)
+  const empty: Board = { title: '', phase: 'no-proposal', intents: [], decisions: [], proofs: [], beyondProof: [], regressions: [], runs: 0, ...(language ? { language } : {}) }
   if (!isOpen(p)) return empty
 
   const short = (id: string) => (id.startsWith(`${p.id}.`) ? id.slice(p.id.length + 1) : id)
@@ -120,22 +165,26 @@ export function summary(b: Board): string {
   const passed = b.proofs.filter(isPassing).length
   const failed = b.proofs.filter((p) => ['violated', 'weak', 'vacuous', 'not-run'].includes(p.status)).length
   const head = b.title ? `Lastro ${b.title.split(' ')[0]}` : 'Lastro'
-  const reg = b.regressions.length ? ` · ${b.regressions.length} regressions` : ''
+  const reg = b.regressions.length ? tr(b, ' · {n} regressions', { n: b.regressions.length }) : ''
+  const n = b.proofs.length
+  const counts = { approved, answered, intents: b.intents.length, decisions: b.decisions.length }
   switch (b.phase) {
     case 'none':
     case 'no-proposal':
-      return 'Lastro · no proposal yet'
+      return tr(b, 'Lastro · no proposal yet')
     case 'review-pending':
-      return `${head} · review: ${approved}/${b.intents.length} intents approved · ${answered}/${b.decisions.length} decisions answered`
+      return `${head} · ${tr(b, 'review: {approved}/{intents} intents approved · {answered}/{decisions} decisions answered', counts)}`
     case 'needs-proofs':
-      return `${head} · ${approved}/${b.intents.length} intents approved · proofs not derived yet`
+      return `${head} · ${tr(b, '{approved}/{intents} intents approved · proofs not derived yet', counts)}`
     case 'implementing':
-      return `${head} · ${b.proofs.length} proofs pending`
+      return `${head} · ${tr(b, '{n} proofs pending', { n })}`
     case 'running':
-      return `${head} · proving… ${passed + failed}/${b.proofs.length} checked${b.runs ? ` · ${b.runs} runs` : ''}`
+      return `${head} · ${tr(b, 'proving… {checked}/{n} checked', { checked: passed + failed, n })}${b.runs ? tr(b, ' · {n} runs', { n: b.runs }) : ''}`
     case 'passed':
-      return `${head} · ${passed}/${b.proofs.length} proofs passed`
+      return `${head} · ${tr(b, '{passed}/{n} proofs passed', { passed, n })}`
     case 'failed':
-      return b.error ? `${head} · the proof run failed` : `${head} · ${passed}/${b.proofs.length} proofs passed · ${failed} failed${reg}`
+      return b.error
+        ? `${head} · ${tr(b, 'the proof run failed')}`
+        : `${head} · ${tr(b, '{passed}/{n} proofs passed', { passed, n })}${tr(b, ' · {n} failed', { n: failed })}${reg}`
   }
 }

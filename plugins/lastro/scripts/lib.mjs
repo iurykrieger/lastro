@@ -225,6 +225,85 @@ export function tally(s) {
   };
 }
 
+// ---------------------------------------------------------------------------
+// The project's language (P-013): `.lastro/config.json` `language`. The board, the status line and the Markdown
+// review show their labels in it when Lastro ships it (en-US, pt-BR), in en-US otherwise. What people and the AI
+// wrote (names, descriptions, quotes), ids and commands stay as they are; so do the instructions to the agent.
+// ---------------------------------------------------------------------------
+
+const PT_BR = {
+  "not set up": "não configurado",
+  "no proposal yet": "nenhuma proposta ainda",
+  "waiting for the user's review": "esperando a revisão do usuário",
+  "reviewed, proofs not derived yet": "revisada, provas ainda não derivadas",
+  "proofs ready, implementation in progress": "provas prontas, implementação em andamento",
+  "proofs FAILED": "provas FALHARAM",
+  "all proofs PASSED": "todas as provas PASSARAM",
+  new: "novo",
+  changed: "alterado",
+  removed: "removido",
+  "review {approved}/{intents} intents approved · {answered}/{decisions} decisions answered": "revisão {approved}/{intents} intents aprovados · {answered}/{decisions} decisões respondidas",
+  "{approved}/{intents} intents approved · proofs not derived yet": "{approved}/{intents} intents aprovados · provas ainda não derivadas",
+  "{n} proofs pending": "{n} provas pendentes",
+  "proofs {passed}/{proofs} passed": "provas {passed}/{proofs} passaram",
+  "{n} failed": "{n} falharam",
+  "{n} regressions": "{n} regressões",
+  PASSED: "PASSOU",
+  FAILED: "FALHOU",
+  "{n} intent": "{n} intent",
+  "{n} intents": "{n} intents",
+  "{n} use case": "{n} caso de uso",
+  "{n} use cases": "{n} casos de uso",
+  "{id} {name}, for review:": "{id} {name}, para revisão:",
+  "{intents} on {useCases}, {approved} approved · {open} of {decisions} decisions open": "{intents} em {useCases}, {approved} aprovados · {open} de {decisions} decisões abertas",
+  Decisions: "Decisões",
+  "(recommended)": "(recomendada)",
+  amended: "emendado",
+  approved: "aprovado",
+  rejected: "rejeitado",
+  "{n}/{required} approvals": "{n}/{required} aprovações",
+  "to review": "a revisar",
+  "description stale": "descrição desatualizada",
+  "Derived proofs": "Provas derivadas",
+  "Open threads": "Threads abertas",
+  "on {target}": "em {target}",
+  "Intents      {n} extracted on {useCases}": "Intents      {n} extraídos em {useCases}",
+  "Intents      none yet": "Intents      nenhum ainda",
+  "Decisions    {answered}/{decisions} answered": "Decisões     {answered}/{decisions} respondidas",
+  "Approval     {approved}/{intents} intents approved": "Aprovação    {approved}/{intents} intents aprovados",
+  ", {n} rejected": ", {n} rejeitados",
+  "Proofs       {n} derived": "Provas       {n} derivadas",
+  "Proofs       not derived": "Provas       não derivadas",
+  "Verification {passed}/{proofs} passed": "Verificação  {passed}/{proofs} passaram",
+  ", {n} failed": ", {n} falharam",
+  ", {n} regressions": ", {n} regressões",
+  "Verification not run": "Verificação  não executada",
+  "Decisions to make": "Decisões a tomar",
+  Proofs: "Provas",
+  "Regressions (use cases' proofs this change broke)": "Regressões (provas de casos de uso que esta mudança quebrou)",
+  "{id} is replaced by this change but still passes: the behavior may not have changed": "{id} é substituída por esta mudança mas ainda passa: o comportamento pode não ter mudado",
+  "The TypeScript engine and the Rust prover disagree.": "O motor TypeScript e o provador Rust discordam.",
+  "Next:": "Próximo passo:",
+  "{id} beyond proof ({reason}): needs a human sign-off": "{id} além da prova ({reason}): precisa do aceite de uma pessoa",
+  "no proposal to review.": "nenhuma proposta para revisar.",
+};
+const TEXTS = { "pt-BR": PT_BR };
+
+/** The language the plugin's labels are shown in: the project's, when Lastro ships it; en-US otherwise. */
+export function textLanguage(ws) {
+  const tag = ws ? readJson(join(ws.dir, "config.json"))?.language : undefined;
+  if (typeof tag !== "string") return "en-US";
+  const [l, ...r] = tag.split("-");
+  const norm = [l.toLowerCase(), ...r.map((x) => (x.length === 2 ? x.toUpperCase() : x))].join("-");
+  return TEXTS[norm] ? norm : "en-US";
+}
+
+/** A label in the project's language (the English text is the key; `{name}` holes come from vars). */
+function tr(s, en, vars) {
+  const text = TEXTS[textLanguage(s?.ws)]?.[en] ?? en;
+  return vars ? text.replace(/\{(\w+)\}/g, (m, k) => (k in vars ? String(vars[k]) : m)) : text;
+}
+
 const PHASE_LABEL = {
   "no-workspace": "not set up",
   "no-proposal": "no proposal yet",
@@ -234,6 +313,7 @@ const PHASE_LABEL = {
   failed: "proofs FAILED",
   passed: "all proofs PASSED",
 };
+const phaseLabel = (s) => tr(s, PHASE_LABEL[s.phase]);
 
 /** One line, for a status line or a short system message. */
 export function renderLine(s) {
@@ -242,15 +322,15 @@ export function renderLine(s) {
   switch (s.phase) {
     case "no-workspace":
     case "no-proposal":
-      return `${head} · ${PHASE_LABEL[s.phase]}`;
+      return `${head} · ${phaseLabel(s)}`;
     case "review-pending":
-      return `${head} · review ${t.approved}/${t.intents} intents approved · ${t.answered}/${t.decisions} decisions answered`;
+      return `${head} · ${tr(s, "review {approved}/{intents} intents approved · {answered}/{decisions} decisions answered", t)}`;
     case "needs-proofs":
-      return `${head} · ${t.approved}/${t.intents} intents approved · proofs not derived yet`;
+      return `${head} · ${tr(s, "{approved}/{intents} intents approved · proofs not derived yet", t)}`;
     case "implementing":
-      return `${head} · ${t.proofs} proofs pending · ○ ${t.proofs}`;
+      return `${head} · ${tr(s, "{n} proofs pending", { n: t.proofs })} · ○ ${t.proofs}`;
     default:
-      return `${head} · proofs ${t.passed}/${t.proofs} passed${t.failed ? ` · ✗ ${t.failed} failed` : ""}${t.regressions ? ` · ✗ ${t.regressions} regressions` : ""} · ${s.phase === "passed" ? "PASSED" : "FAILED"}`;
+      return `${head} · ${tr(s, "proofs {passed}/{proofs} passed", t)}${t.failed ? ` · ✗ ${tr(s, "{n} failed", { n: t.failed })}` : ""}${t.regressions ? ` · ✗ ${tr(s, "{n} regressions", { n: t.regressions })}` : ""} · ${tr(s, s.phase === "passed" ? "PASSED" : "FAILED")}`;
   }
 }
 
@@ -273,7 +353,7 @@ export function wrap(text, first, rest, width = BOARD_WIDTH) {
   return lines;
 }
 
-const plural = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
+const plural = (n, word, s) => tr(s, n === 1 ? `{n} ${word}` : `{n} ${word}s`, { n });
 
 const CHANGE_LABEL = { add: "new", modify: "changed", remove: "removed" };
 
@@ -350,24 +430,26 @@ function previousLines(p, i) {
 
 export function renderReview(s) {
   const p = s.proposal;
-  if (!p) return `Lastro: no proposal to review. ${nextStep(s)}`;
+  if (!p) return `Lastro: ${tr(s, "no proposal to review.")} ${nextStep(s)}`;
   const required = requiredOf(p);
   const open = p.decisions.filter((d) => d.chosen === undefined || d.chosen === null);
   const t = tally(s);
-  const out = [`**${p.id} ${p.name}, for review:** ${plural(t.intents, "intent")} on ${plural(p.useCases.length, "use case")}, ${t.approved} approved · ${open.length} of ${t.decisions} decisions open`];
+  const out = [
+    `**${tr(s, "{id} {name}, for review:", { id: p.id, name: p.name })}** ${tr(s, "{intents} on {useCases}, {approved} approved · {open} of {decisions} decisions open", { intents: plural(t.intents, "intent", s), useCases: plural(p.useCases.length, "use case", s), approved: t.approved, open: open.length, decisions: t.decisions })}`,
+  ];
   if (p.origin?.kind === "bootstrap")
     out.push("", `_Bootstrap: read from ${p.origin.head ? `commit ${p.origin.head.slice(0, 12)}` : "the working tree"}${p.origin.scope?.length ? `, scope ${p.origin.scope.join(", ")}` : ""}. Each intent is what the code does today; check its grounds._`);
   if (open.length) {
-    out.push("", "**Decisions**", "");
+    out.push("", `**${tr(s, "Decisions")}**`, "");
     for (const d of open) {
       out.push(`- **${d.id}** ${d.question}`);
-      d.options.forEach((o, n) => out.push(`  ${n}. ${o.label ?? o}${o.consequence ? `: ${o.consequence}` : ""}${n === d.recommended ? " _(recommended)_" : ""}`));
+      d.options.forEach((o, n) => out.push(`  ${n}. ${o.label ?? o}${o.consequence ? `: ${o.consequence}` : ""}${n === d.recommended ? ` _${tr(s, "(recommended)")}_` : ""}`));
     }
   }
   const status = (i) =>
-    isApproved(p, i) ? (i.status === "amended" ? "amended" : "approved") : i.status === "rejected" ? "rejected" : required > 1 ? `${approvalsOf(p, i)}/${required} approvals` : "to review";
+    tr(s, isApproved(p, i) ? (i.status === "amended" ? "amended" : "approved") : i.status === "rejected" ? "rejected" : required > 1 ? "{n}/{required} approvals" : "to review", { n: approvalsOf(p, i), required });
   for (const { change, intents } of groupByUseCase(p)) {
-    out.push("", `**${change.useCase} ${change.name}** (${CHANGE_LABEL[change.change]}${change.stale ? ", description stale" : ""})`, "");
+    out.push("", `**${change.useCase} ${change.name}** (${tr(s, CHANGE_LABEL[change.change])}${change.stale ? `, ${tr(s, "description stale")}` : ""})`, "");
     for (const i of intents) {
       out.push(`- **${short(s, i.id)}** ${i.description} _(${status(i)})_`);
       for (const l of previousLines(p, i)) out.push(`  ${l}`);
@@ -377,13 +459,13 @@ export function renderReview(s) {
     }
   }
   if (p.proofs?.length) {
-    out.push("", "**Derived proofs**", "");
+    out.push("", `**${tr(s, "Derived proofs")}**`, "");
     for (const pr of p.proofs) out.push(`- **${short(s, pr.id)}** ${pr.description} _(${short(s, pr.intent ?? pr.useCase)})_`, ...notationBlock(s, pr.id, "  "));
   }
   const threads = (p.threads ?? []).filter((x) => !x.resolved);
   if (threads.length) {
-    out.push("", "**Open threads**", "");
-    for (const x of threads) out.push(`- **${x.id}** on ${short(s, x.on)}, ${x.by}: ${x.comments.at(-1)?.text ?? ""}`);
+    out.push("", `**${tr(s, "Open threads")}**`, "");
+    for (const x of threads) out.push(`- **${x.id}** ${tr(s, "on {target}", { target: short(s, x.on) })}, ${x.by}: ${x.comments.at(-1)?.text ?? ""}`);
   }
   out.push(...evidenceLines(s));
   return out.join("\n");
@@ -418,31 +500,35 @@ export function evidenceLines(s) {
 
 /** The full board: stages, the review while it is open, and one line per proof. */
 export function renderBoard(s) {
-  if (s.phase === "no-workspace") return `Lastro · ${PHASE_LABEL[s.phase]}\n${nextStep(s)}`;
+  if (s.phase === "no-workspace") return `Lastro · ${phaseLabel(s)}\n${nextStep(s)}`;
   const p = s.proposal;
   const t = tally(s);
-  const out = [`Lastro${p ? ` · ${p.id} ${p.name}` : ""} · ${PHASE_LABEL[s.phase]}`, ""];
+  const out = [`Lastro${p ? ` · ${p.id} ${p.name}` : ""} · ${phaseLabel(s)}`, ""];
   const reviewDone = !!p?.hash;
   const stage = (done, current, label) => out.push(`  ${done ? "✓" : current ? "▸" : "○"} ${label}`);
-  stage(!!p, s.phase === "no-proposal", `Intents      ${t.intents ? `${t.intents} extracted on ${plural(p.useCases.length, "use case")}` : "none yet"}`);
-  stage(!!p && t.decisions === t.answered, s.phase === "review-pending", `Decisions    ${t.answered}/${t.decisions} answered`);
-  stage(reviewDone, s.phase === "review-pending", `Approval     ${t.approved}/${t.intents} intents approved${t.rejected ? `, ${t.rejected} rejected` : ""}`);
-  stage(!!t.proofs, s.phase === "needs-proofs", `Proofs       ${t.proofs ? `${t.proofs} derived` : "not derived"}`);
-  stage(s.phase === "passed", ["implementing", "failed"].includes(s.phase), `Verification ${s.run ? `${t.passed}/${t.proofs} passed${t.failed ? `, ${t.failed} failed` : ""}${t.regressions ? `, ${t.regressions} regressions` : ""}` : "not run"}`);
+  stage(!!p, s.phase === "no-proposal", t.intents ? tr(s, "Intents      {n} extracted on {useCases}", { n: t.intents, useCases: plural(p.useCases.length, "use case", s) }) : tr(s, "Intents      none yet"));
+  stage(!!p && t.decisions === t.answered, s.phase === "review-pending", tr(s, "Decisions    {answered}/{decisions} answered", t));
+  stage(reviewDone, s.phase === "review-pending", `${tr(s, "Approval     {approved}/{intents} intents approved", t)}${t.rejected ? tr(s, ", {n} rejected", { n: t.rejected }) : ""}`);
+  stage(!!t.proofs, s.phase === "needs-proofs", t.proofs ? tr(s, "Proofs       {n} derived", { n: t.proofs }) : tr(s, "Proofs       not derived"));
+  stage(
+    s.phase === "passed",
+    ["implementing", "failed"].includes(s.phase),
+    s.run ? `${tr(s, "Verification {passed}/{proofs} passed", t)}${t.failed ? tr(s, ", {n} failed", { n: t.failed }) : ""}${t.regressions ? tr(s, ", {n} regressions", { n: t.regressions }) : ""}` : tr(s, "Verification not run"),
+  );
 
   if (s.phase === "review-pending") {
     const open = p.decisions.filter((d) => d.chosen === undefined || d.chosen === null);
     if (open.length) {
-      out.push("", "  Decisions to make");
-      for (const d of open) out.push(`    ? ${d.id} ${d.question}`, ...d.options.map((o, i) => `        ${i}. ${o.label ?? o}${i === d.recommended ? " (recommended)" : ""}`));
+      out.push("", `  ${tr(s, "Decisions to make")}`);
+      for (const d of open) out.push(`    ? ${d.id} ${d.question}`, ...d.options.map((o, i) => `        ${i}. ${o.label ?? o}${i === d.recommended ? ` ${tr(s, "(recommended)")}` : ""}`));
     }
     const required = requiredOf(p);
     for (const { change, intents } of groupByUseCase(p)) {
-      out.push("", `  ${change.useCase} ${change.name} (${CHANGE_LABEL[change.change]})`);
+      out.push("", `  ${change.useCase} ${change.name} (${tr(s, CHANGE_LABEL[change.change])})`);
       for (const i of intents) {
         const id = short(s, i.id);
         const mark = isApproved(p, i) ? "✓" : i.status === "rejected" ? "✗" : "○";
-        const votes = required > 1 && i.status !== "rejected" ? ` (${approvalsOf(p, i)}/${required} approvals)` : "";
+        const votes = required > 1 && i.status !== "rejected" ? ` (${tr(s, "{n}/{required} approvals", { n: approvalsOf(p, i), required })})` : "";
         const indent = `    ${" ".repeat(mark.length + id.length + 2)}`;
         out.push(...wrap(`${mark} ${id}${votes} ${i.description}`, "    ", indent));
         for (const r of replacedLines(s, i)) out.push(...wrap(`⚠ ${r.line}`, indent, `${indent}  `));
@@ -451,7 +537,7 @@ export function renderBoard(s) {
   }
 
   if (t.proofs) {
-    out.push("", "  Proofs");
+    out.push("", `  ${tr(s, "Proofs")}`);
     const results = new Map((s.run?.outcomes ?? []).filter((o) => o.role === "proposal").map((o) => [o.proof, o]));
     for (const x of p.proofs) {
       const r = results.get(x.id);
@@ -462,18 +548,18 @@ export function renderBoard(s) {
       if (r?.counterexample) out.push(`        counterexample ${JSON.stringify(r.counterexample.input)} → ${JSON.stringify(r.counterexample.output)}`);
     }
     for (const i of p.intents.filter((i) => i.provability === "beyond-proof" && i.status !== "rejected"))
-      out.push(`    – ${short(s, i.id)} beyond proof (${i.beyondProofReason}): needs a human sign-off`);
+      out.push(`    – ${tr(s, "{id} beyond proof ({reason}): needs a human sign-off", { id: short(s, i.id), reason: i.beyondProofReason })}`);
   }
   if (s.run) {
     const regressions = s.run.outcomes.filter((o) => o.role === "regression" && !o.passed);
     if (regressions.length) {
-      out.push("", "  Regressions (use cases' proofs this change broke)");
+      out.push("", `  ${tr(s, "Regressions (use cases' proofs this change broke)")}`);
       for (const r of regressions) out.push(`    ✗ ${r.proof} ${r.useCase}${r.counterexample ? ` counterexample ${JSON.stringify(r.counterexample.input)} → ${JSON.stringify(r.counterexample.output)}` : ""}`);
     }
-    for (const id of s.run.replacedStillPass ?? []) out.push(`    ! ${id} is replaced by this change but still passes: the behavior may not have changed`);
-    if (s.run.enginesAgree === false) out.push("", "  ✗ The TypeScript engine and the Rust prover disagree.");
+    for (const id of s.run.replacedStillPass ?? []) out.push(`    ! ${tr(s, "{id} is replaced by this change but still passes: the behavior may not have changed", { id })}`);
+    if (s.run.enginesAgree === false) out.push("", `  ✗ ${tr(s, "The TypeScript engine and the Rust prover disagree.")}`);
   }
-  if (s.phase !== "passed" || p) out.push("", `Next: ${nextStep(s)}`);
+  if (s.phase !== "passed" || p) out.push("", `${tr(s, "Next:")} ${nextStep(s)}`);
   return out.join("\n");
 }
 

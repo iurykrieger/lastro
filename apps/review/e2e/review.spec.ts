@@ -622,7 +622,7 @@ test.describe("evidence", () => {
 });
 
 test.describe("project language (P-013)", () => {
-  // The header's dropdown, or on a phone the one under the page.
+  // The header's dropdown, or on a phone the one just under the header.
   const languageTrigger = (page: Page) => page.locator('[data-testid="language"]:visible, [data-testid="language-mobile"]:visible');
   const configOnDisk = () => JSON.parse(readFileSync(join(WORK_DIR, "config.json"), "utf8"));
 

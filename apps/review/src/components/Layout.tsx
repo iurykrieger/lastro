@@ -153,16 +153,17 @@ export function Layout({ section, children }: { section: "proposals" | "usecases
           </nav>
           <div className="ml-auto flex items-center gap-2">
             <CommandPalette />
-            {/* On a phone the header has no room beside the reviewer's name: the dropdown sits under the page instead. */}
+            {/* On a phone the header has no room beside the reviewer's name: the dropdown sits just under the header instead. */}
             <LanguagePicker className="hidden sm:inline-flex" />
             <ReviewerPicker />
           </div>
         </div>
       </header>
-      <main className="mx-auto max-w-7xl px-4 py-6">{children}</main>
-      <footer className="mx-auto flex max-w-7xl justify-end px-4 pb-6 sm:hidden">
+      {/* Above the page, not under it: a page that grows as it loads never moves it. */}
+      <div className="mx-auto flex max-w-7xl justify-end px-4 pt-3 sm:hidden">
         <LanguagePicker testId="language-mobile" />
-      </footer>
+      </div>
+      <main className="mx-auto max-w-7xl px-4 py-6">{children}</main>
       <FlashBar />
     </div>
   );

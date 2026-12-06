@@ -8,6 +8,7 @@ import { ChangeBadge, IntentStatusBadge, Person } from "@/components/bits";
 import { BehaviorPanel, useBehavior } from "@/components/BehaviorPanel";
 import { DescriptionDiff } from "@/components/UseCaseChange";
 import { Threads } from "@/components/Threads";
+import { href } from "@/lib/router";
 import { useWorkspace } from "@/lib/workspace";
 import { mayApprove, need, reviewOpen, settled, shortId } from "@/lib/review";
 import { cn } from "@/lib/utils";
@@ -18,7 +19,7 @@ type Mode = "idle" | "amend" | "reject";
  * One intent, reviewed like a comment on a pull request: approve it, amend its wording, or reject it.
  * Approving accepts the replacement of the proofs it lists.
  */
-export function IntentCard({ p, it, proofs }: { p: Proposal; it: ProposalIntent; proofs: Map<string, ProofEntry> }) {
+export function IntentCard({ p, it, proofs, pictures = true }: { p: Proposal; it: ProposalIntent; proofs: Map<string, ProofEntry>; pictures?: boolean }) {
   const { act, busy, reviewer } = useWorkspace();
   const [mode, setMode] = useState<Mode>("idle");
   const [description, setDescription] = useState(it.description);
@@ -29,7 +30,7 @@ export function IntentCard({ p, it, proofs }: { p: Proposal; it: ProposalIntent;
   const approvable = open && it.status !== "rejected" && mayApprove(p, reviewer) && !mine;
   const done = settled(p, it);
   const behavior = useBehavior(p, it);
-  const pictured = behavior.figures.length > 0;
+  const pictured = pictures && behavior.figures.length > 0;
 
   const close = () => {
     setMode("idle");
@@ -38,16 +39,23 @@ export function IntentCard({ p, it, proofs }: { p: Proposal; it: ProposalIntent;
 
   return (
     <article
-      id={it.id}
+      id={pictures ? it.id : undefined}
       className={cn("scroll-mt-24 rounded-lg border bg-card p-4", it.status === "rejected" && "opacity-75", !done && "border-l-4 border-l-evidence")}
       data-testid="intent"
-      data-intent={it.id}
-      aria-labelledby={`${it.id}-name`}
+      data-intent={pictures ? it.id : undefined}
+      data-sheet-intent={pictures ? undefined : it.id}
+      aria-labelledby={`${it.id}-name${pictures ? "" : "-sheet"}`}
     >
       <header className="flex flex-wrap items-center gap-2">
         <span className="font-mono text-xs text-muted-foreground">{shortId(it.id)}</span>
-        <h4 id={`${it.id}-name`} className="font-semibold">
-          {it.name}
+        <h4 id={`${it.id}-name${pictures ? "" : "-sheet"}`} className="font-semibold">
+          {pictures ? (
+            <a className="hover:underline" href={href(`proposals/${p.id}/changes?intent=${it.id}`)} title="Open beside the list">
+              {it.name}
+            </a>
+          ) : (
+            it.name
+          )}
         </h4>
         <ChangeBadge change={it.change} />
         <Badge variant={it.provability === "formal" ? "proved" : it.provability === "empirical" ? "evidence" : "beyond"} title={it.beyondProofReason ?? undefined}>

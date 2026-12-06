@@ -37,5 +37,13 @@ export default {
       animation: { "accordion-down": "accordion-down 0.2s ease-out", "accordion-up": "accordion-up 0.2s ease-out" },
     },
   },
-  plugins: [animate],
+  plugins: [
+    animate,
+    // Tailwind v4 names used by the copied shadcn/ui (new-york-v4) sources.
+    ({ addUtilities }) =>
+      addUtilities({
+        ".outline-hidden": { outline: "2px solid transparent", "outline-offset": "2px" },
+        ".rounded-xs": { "border-radius": "0.125rem" },
+      }),
+  ],
 };

@@ -7,6 +7,7 @@ import { ToggleGroup, ToggleGroupItem } from "@lastro/ui/components/ui/toggle-gr
 import { BehaviorPanel } from "@/components/BehaviorPanel";
 import { ChangeBadge, Empty, IntentStatusBadge, ProposalStatusBadge } from "@/components/bits";
 import { DecisionView } from "@/components/Decision";
+import { IntentSheet } from "@/components/IntentSheet";
 import { Markdown } from "@/components/Markdown";
 import { ReviewBox } from "@/components/ReviewBox";
 import { ThreadView, Threads } from "@/components/Threads";
@@ -71,7 +72,7 @@ function Conversation({ p }: { p: Proposal }) {
   );
 }
 
-function Changes({ p, focus }: { p: Proposal; focus?: string }) {
+function Changes({ p, focus, open }: { p: Proposal; focus?: string; open?: string }) {
   const { data, reviewer } = useWorkspace();
   const [filter, setFilter] = useState<Filter>("all");
   const proofs = useMemo(() => proofIndex(data?.useCases ?? [], data?.proposals), [data]);
@@ -120,6 +121,7 @@ function Changes({ p, focus }: { p: Proposal; focus?: string }) {
           <UseCaseChangeView key={c.useCase} p={p} c={c} proofs={proofs} exists={known.has(c.useCase)} filter={filter === "all" ? undefined : keep} />
         ))}
       </div>
+      <IntentSheet p={p} id={open} proofs={proofs} />
     </div>
   );
 }
@@ -258,7 +260,7 @@ export function ProposalPage({ route }: { route: Route }) {
             <Conversation p={p} />
           </TabsContent>
           <TabsContent value="changes">
-            <Changes p={p} focus={route.query.get("uc") ?? undefined} />
+            <Changes p={p} focus={route.query.get("uc") ?? undefined} open={route.query.get("intent") ?? undefined} />
           </TabsContent>
           <TabsContent value="behavior">
             <BehaviorTab p={p} />

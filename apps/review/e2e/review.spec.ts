@@ -394,3 +394,52 @@ test.describe("behavior", () => {
     await expect.poll(() => panels.allInnerTexts()).toEqual(first);
   });
 });
+
+test.describe("navigation", () => {
+  test("Ctrl+K opens a palette that finds a proposal, an intent, a use case or a proof by id or name and goes to it", async ({ page }) => {
+    const errors = watchErrors(page);
+    await page.goto("#/proposals");
+    await expect(page.getByTestId("proposal-row").first()).toBeVisible();
+    await page.keyboard.press("Control+k");
+    const dialog = page.getByRole("dialog", { name: "Go to" });
+    await expect(dialog).toBeVisible();
+    await dialog.getByPlaceholder("Type an id or a name…").fill("P-001.PF-01");
+    await expect(dialog.getByTestId("palette-item")).toHaveCount(1);
+    await page.keyboard.press("Enter");
+    await expect(page).toHaveURL(/#\/usecases\/UC-001$/);
+    await page.keyboard.press("Meta+k");
+    await page.getByPlaceholder("Type an id or a name…").fill("express is never");
+    await expect(page.getByTestId("palette-item").first()).toContainText("P-002.I-02");
+    await page.keyboard.press("Enter");
+    await expect(page).toHaveURL(/#\/proposals\/P-002\/changes\?intent=P-002\.I-02$/);
+    await expect(page.getByTestId("intent-sheet")).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(page.getByTestId("intent-sheet")).toHaveCount(0);
+    await page.keyboard.press("Control+k");
+    await expect(page.getByRole("dialog", { name: "Go to" })).toBeVisible();
+    await page.getByPlaceholder("Type an id or a name…").fill("discount");
+    await expect(page.getByTestId("palette-item").filter({ hasText: "P-003" }).first()).toBeVisible();
+    await page.keyboard.press("Escape");
+    expect(errors).toEqual([]);
+  });
+
+  test("selecting an intent opens it beside the list, with its use case before and after, and review works from there", async ({ page }) => {
+    await openChanges(page, "carol");
+    await intent(page, "I-01").getByRole("link", { name: "Threshold at 150" }).click();
+    await expect(page).toHaveURL(/#\/proposals\/P-002\/changes\?intent=P-002\.I-01$/);
+    const sheet = page.getByTestId("intent-sheet");
+    await expect(sheet.getByRole("heading", { name: /P-002\.I-01\s*Threshold at 150/ })).toBeVisible();
+    await expect(sheet.getByTestId("sheet-usecase")).toContainText("150");
+    await expect(sheet.getByTestId("replaces")).toContainText("P-001.PF-01");
+    await expect(sheet.getByTestId("behavior-pending")).toBeVisible();
+    // Still the same page: the list is behind the panel.
+    await expect(page.locator("main h1")).toContainText("Raise the free shipping threshold");
+    await sheet.getByRole("button", { name: "Approve" }).click();
+    await expect(sheet.locator('[data-sheet-intent="P-002.I-01"]').getByTestId("approvals")).toContainText("1 of 2 approvals");
+    expect(proposalOnDisk().intents[0].approvals).toEqual(["carol"]);
+    await page.keyboard.press("Escape");
+    await expect(sheet).toHaveCount(0);
+    await expect(page).toHaveURL(/#\/proposals\/P-002\/changes$/);
+    await expect(intent(page, "I-01").getByTestId("approvals")).toContainText("1 of 2 approvals");
+  });
+});

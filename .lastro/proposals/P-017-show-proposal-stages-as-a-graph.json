@@ -23,8 +23,10 @@
         "end": 463
       },
       "replaces": [],
-      "status": "proposed",
-      "approvals": [],
+      "status": "approved",
+      "approvals": [
+        "Iury"
+      ],
       "views": [
         {
           "kind": "statechart",
@@ -165,8 +167,10 @@
         "end": 1034
       },
       "replaces": [],
-      "status": "proposed",
-      "approvals": []
+      "status": "approved",
+      "approvals": [
+        "Iury"
+      ]
     },
     {
       "id": "P-017.I-03",
@@ -182,8 +186,10 @@
         "end": 1171
       },
       "replaces": [],
-      "status": "proposed",
-      "approvals": []
+      "status": "approved",
+      "approvals": [
+        "Iury"
+      ]
     },
     {
       "id": "P-017.I-04",
@@ -199,8 +205,10 @@
         "end": 1291
       },
       "replaces": [],
-      "status": "proposed",
-      "approvals": []
+      "status": "approved",
+      "approvals": [
+        "Iury"
+      ]
     },
     {
       "id": "P-017.I-05",
@@ -216,8 +224,10 @@
         "end": 1408
       },
       "replaces": [],
-      "status": "proposed",
-      "approvals": []
+      "status": "approved",
+      "approvals": [
+        "Iury"
+      ]
     },
     {
       "id": "P-017.I-06",
@@ -233,8 +243,10 @@
         "end": 1610
       },
       "replaces": [],
-      "status": "proposed",
-      "approvals": [],
+      "status": "approved",
+      "approvals": [
+        "Iury"
+      ],
       "views": [
         {
           "kind": "layout",
@@ -279,8 +291,10 @@
         "end": 1926
       },
       "replaces": [],
-      "status": "proposed",
-      "approvals": []
+      "status": "approved",
+      "approvals": [
+        "Iury"
+      ]
     },
     {
       "id": "P-017.I-08",
@@ -296,8 +310,10 @@
         "end": 1998
       },
       "replaces": [],
-      "status": "proposed",
-      "approvals": []
+      "status": "approved",
+      "approvals": [
+        "Iury"
+      ]
     },
     {
       "id": "P-017.I-09",
@@ -313,8 +329,10 @@
         "end": 2076
       },
       "replaces": [],
-      "status": "proposed",
-      "approvals": []
+      "status": "approved",
+      "approvals": [
+        "Iury"
+      ]
     }
   ],
   "useCases": [

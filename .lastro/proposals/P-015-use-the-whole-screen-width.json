@@ -23,8 +23,10 @@
         "end": 656
       },
       "replaces": [],
-      "status": "proposed",
-      "approvals": [],
+      "status": "approved",
+      "approvals": [
+        "Iury"
+      ],
       "views": [
         {
           "kind": "layout",
@@ -76,8 +78,10 @@
         "end": 761
       },
       "replaces": [],
-      "status": "proposed",
-      "approvals": [],
+      "status": "approved",
+      "approvals": [
+        "Iury"
+      ],
       "views": [
         {
           "kind": "table",
@@ -158,8 +162,10 @@
         "end": 1153
       },
       "replaces": [],
-      "status": "proposed",
-      "approvals": []
+      "status": "approved",
+      "approvals": [
+        "Iury"
+      ]
     },
     {
       "id": "P-015.I-04",
@@ -175,8 +181,10 @@
         "end": 1337
       },
       "replaces": [],
-      "status": "proposed",
-      "approvals": []
+      "status": "approved",
+      "approvals": [
+        "Iury"
+      ]
     },
     {
       "id": "P-015.I-05",
@@ -192,8 +200,10 @@
         "end": 1490
       },
       "replaces": [],
-      "status": "proposed",
-      "approvals": []
+      "status": "approved",
+      "approvals": [
+        "Iury"
+      ]
     },
     {
       "id": "P-015.I-06",
@@ -209,8 +219,10 @@
         "end": 1624
       },
       "replaces": [],
-      "status": "proposed",
-      "approvals": []
+      "status": "approved",
+      "approvals": [
+        "Iury"
+      ]
     },
     {
       "id": "P-015.I-07",
@@ -226,8 +238,10 @@
         "end": 1740
       },
       "replaces": [],
-      "status": "proposed",
-      "approvals": []
+      "status": "approved",
+      "approvals": [
+        "Iury"
+      ]
     },
     {
       "id": "P-015.I-08",
@@ -243,8 +257,10 @@
         "end": 1903
       },
       "replaces": [],
-      "status": "proposed",
-      "approvals": []
+      "status": "approved",
+      "approvals": [
+        "Iury"
+      ]
     },
     {
       "id": "P-015.I-09",
@@ -260,8 +276,10 @@
         "end": 1971
       },
       "replaces": [],
-      "status": "proposed",
-      "approvals": []
+      "status": "approved",
+      "approvals": [
+        "Iury"
+      ]
     }
   ],
   "useCases": [
@@ -294,7 +312,20 @@
     }
   ],
   "decisions": [],
-  "threads": [],
+  "threads": [
+    {
+      "id": "T1",
+      "on": "prose",
+      "by": "Iury",
+      "comments": [
+        {
+          "by": "Iury",
+          "text": "Faltou adicionar resize com drag em todas as colunas renderizadas."
+        }
+      ],
+      "resolved": false
+    }
+  ],
   "notPromised": [
     "Changing the Lastro pane in Claude Code, which keeps its own text views.",
     "Changing the colors or the themes themselves.",

@@ -1,0 +1,228 @@
+{
+  "lastro": "proposal/v1",
+  "id": "P-016",
+  "slug": "search-and-filter-proposals-and-features",
+  "name": "Find proposals and features with search and filters",
+  "description": "Search fields and combinable filters (stage, waiting for me, submitter, feature; proofs, changing, proposal) on the proposals and features pages, kept in the address, with counts, clear and / to focus.",
+  "status": "open",
+  "submittedBy": "Iury",
+  "prose": "# Find proposals and features with search and filters\n\nA workspace soon holds dozens of proposals and features. The proposals page lists them all with no way to narrow the\nlist, and the features page has only a text filter over ids, names and descriptions. Both pages get a search field and\nfilters, so a reviewer finds what waits for them or what touched a feature in a few keystrokes.\n\n## Proposals\n\nThe proposals page has a search field that matches a proposal's id, name, description and prose, and the names and\ndescriptions of its intents. Next to it are filters that can be combined:\n\n- stage: proposed, in review, implementing, testing, done or closed (the stages of the proposal's progress graph);\n- waiting for me: only proposals with an intent or decision waiting for the current reviewer;\n- submitted by: one or more submitters;\n- feature: proposals whose intents add, modify or remove a chosen feature.\n\n## Features\n\nThe features page keeps its search field, which also matches the feature's proofs' names, and adds filters:\n\n- proofs: proved, without proofs, or with a failing proof in the last run;\n- changing: only features that an open proposal adds, modifies or removes;\n- proposal: features touched by a chosen proposal.\n\n## How search and filters behave\n\nResults update as the reviewer types. Each filter shows how many items each of its choices would give. The search\ntext and the filters are kept in the page's address, so reloading the page or sharing the link shows the same list,\nand the back button undoes a change of filter. A button clears everything at once. When nothing matches, the page\nsays which search and filters gave no result. Pressing `/` puts the cursor in the search field; the command palette\n(Ctrl+K) keeps jumping to any single item. Search and filters run in the browser over the workspace the app already\nloaded, and change nothing in `.lastro/`.\n\n## Tests\n\nThe review app's Playwright tests on the fixture workspace search and filter both pages, combine filters, check the\ncounts, reload and go back with the filters in the address, clear them, and check the empty message.",
+  "baseline": "sha256:b56f9d36a93a3e8763fa6a8fb91ca2a084c9a04885d1a3de71b69b26a8afa5d0",
+  "intents": [
+    {
+      "id": "P-016.I-01",
+      "slug": "proposal-search",
+      "name": "Search proposals by their text and their intents",
+      "description": "The proposals page has a search field matching a proposal's id, name, description and prose, and the names and descriptions of its intents.",
+      "change": "add",
+      "useCase": "UC-083",
+      "provability": "formal",
+      "source": {
+        "quote": "The proposals page has a search field that matches a proposal's id, name, description and prose, and the names and",
+        "start": 402,
+        "end": 516
+      },
+      "replaces": [],
+      "status": "proposed",
+      "approvals": []
+    },
+    {
+      "id": "P-016.I-02",
+      "slug": "proposal-filters",
+      "name": "Filter proposals by stage, waiting for me, submitter and feature",
+      "description": "Next to the search are combinable filters: stage (proposed, in review, implementing, testing, done or closed), waiting for me (an intent or decision waits for the current reviewer), submitted by (one or more submitters), and feature (proposals whose intents add, modify or remove a chosen feature).",
+      "change": "add",
+      "useCase": "UC-083",
+      "provability": "formal",
+      "source": {
+        "quote": "Next to it are filters that can be combined:",
+        "start": 546,
+        "end": 590
+      },
+      "replaces": [],
+      "status": "proposed",
+      "approvals": [],
+      "views": [
+        {
+          "kind": "layout",
+          "title": "Proposals page with search and filters",
+          "blocks": [
+            {
+              "id": "page",
+              "block": "page",
+              "label": "Proposals",
+              "mark": "same",
+              "parent": ""
+            },
+            {
+              "id": "bar",
+              "block": "form",
+              "label": "Search · Stage · Waiting for me · Submitted by · Feature · Clear",
+              "mark": "add",
+              "parent": "page"
+            },
+            {
+              "id": "list",
+              "block": "table",
+              "label": "Proposals that match",
+              "mark": "change",
+              "parent": "page"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "P-016.I-03",
+      "slug": "feature-search",
+      "name": "Feature search also matches proof names",
+      "description": "The features page's search field also matches the names of the feature's proofs.",
+      "change": "add",
+      "useCase": "UC-083",
+      "provability": "formal",
+      "source": {
+        "quote": "The features page keeps its search field, which also matches the feature's proofs' names, and adds filters:",
+        "start": 930,
+        "end": 1037
+      },
+      "replaces": [],
+      "status": "proposed",
+      "approvals": []
+    },
+    {
+      "id": "P-016.I-04",
+      "slug": "feature-filters",
+      "name": "Filter features by proofs, changing and proposal",
+      "description": "The features page has combinable filters: proofs (proved, without proofs, or with a failing proof in the last run), changing (only features an open proposal adds, modifies or removes), and proposal (features touched by a chosen proposal).",
+      "change": "add",
+      "useCase": "UC-083",
+      "provability": "formal",
+      "source": {
+        "quote": "only features that an open proposal adds, modifies or removes",
+        "start": 1126,
+        "end": 1187
+      },
+      "replaces": [],
+      "status": "proposed",
+      "approvals": []
+    },
+    {
+      "id": "P-016.I-05",
+      "slug": "live-results-counts",
+      "name": "Results update as you type and each choice shows its count",
+      "description": "Results update as the reviewer types, and each filter shows how many items each of its choices would give.",
+      "change": "add",
+      "useCase": "UC-083",
+      "provability": "formal",
+      "source": {
+        "quote": "Each filter shows how many items each of its choices would give.",
+        "start": 1313,
+        "end": 1377
+      },
+      "replaces": [],
+      "status": "proposed",
+      "approvals": []
+    },
+    {
+      "id": "P-016.I-06",
+      "slug": "filters-in-address",
+      "name": "Search and filters live in the page's address",
+      "description": "The search text and the filters are kept in the page's address, so reloading or sharing the link shows the same list, and the back button undoes a change of filter.",
+      "change": "add",
+      "useCase": "UC-083",
+      "provability": "empirical",
+      "source": {
+        "quote": "so reloading the page or sharing the link shows the same list,",
+        "start": 1442,
+        "end": 1504
+      },
+      "replaces": [],
+      "status": "proposed",
+      "approvals": []
+    },
+    {
+      "id": "P-016.I-07",
+      "slug": "clear-and-empty",
+      "name": "Clear everything at once and explain an empty result",
+      "description": "A button clears the search and every filter at once; when nothing matches, the page says which search and filters gave no result.",
+      "change": "add",
+      "useCase": "UC-083",
+      "provability": "empirical",
+      "source": {
+        "quote": "When nothing matches, the page",
+        "start": 1588,
+        "end": 1618
+      },
+      "replaces": [],
+      "status": "proposed",
+      "approvals": []
+    },
+    {
+      "id": "P-016.I-08",
+      "slug": "slash-focus",
+      "name": "Pressing / focuses the search",
+      "description": "Pressing / puts the cursor in the page's search field; Ctrl+K keeps opening the command palette that jumps to a single item.",
+      "change": "add",
+      "useCase": "UC-083",
+      "provability": "empirical",
+      "source": {
+        "quote": "Pressing `/` puts the cursor in the search field",
+        "start": 1665,
+        "end": 1713
+      },
+      "replaces": [],
+      "status": "proposed",
+      "approvals": []
+    },
+    {
+      "id": "P-016.I-09",
+      "slug": "read-only",
+      "name": "Search and filters run in the browser and change nothing",
+      "description": "Search and filters run in the browser over the workspace the app already loaded and change nothing in .lastro/.",
+      "change": "add",
+      "useCase": "UC-083",
+      "provability": "formal",
+      "source": {
+        "quote": "Search and filters run in the browser over the workspace the app already",
+        "start": 1778,
+        "end": 1850
+      },
+      "replaces": [],
+      "status": "proposed",
+      "approvals": []
+    }
+  ],
+  "useCases": [
+    {
+      "useCase": "UC-083",
+      "slug": "find-proposals-and-features",
+      "change": "add",
+      "name": "Find proposals and features",
+      "after": "The review app's proposals page has a search field over each proposal's id, name, description, prose and its intents' names and descriptions, with combinable filters by stage (proposed, in review, implementing, testing, done, closed), waiting for the current reviewer, submitter and touched feature. The features page searches ids, names, descriptions and proof names, with combinable filters by proofs (proved, without proofs, failing in the last run), changing (touched by an open proposal) and proposal. Results update as the reviewer types; each filter choice shows its count; search and filters live in the page's address (reload, share and back keep them); one button clears them; an empty result names the search and filters that gave it; / focuses the search while Ctrl+K keeps the command palette. Everything runs in the browser over the loaded workspace and writes nothing to .lastro/.",
+      "intents": [
+        "P-016.I-01",
+        "P-016.I-02",
+        "P-016.I-03",
+        "P-016.I-04",
+        "P-016.I-05",
+        "P-016.I-06",
+        "P-016.I-07",
+        "P-016.I-08",
+        "P-016.I-09"
+      ]
+    }
+  ],
+  "decisions": [],
+  "threads": [],
+  "notPromised": [
+    "Saved searches or filters stored in .lastro/.",
+    "Search over the code or the proofs' expressions.",
+    "Search and filters in the plugin's board or the Lastro pane."
+  ],
+  "policy": {
+    "approvals": 1,
+    "submitterCanApprove": true
+  },
+  "proofs": [],
+  "supersedes": []
+}

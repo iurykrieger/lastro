@@ -1,5 +1,5 @@
 import { PROPOSAL_STAGES, STAGE_LABELS, proposalStage, type Proposal, type ProposalStageName } from "@lastro/sdk";
-import type { StageStep, StepBack } from "@lastro/ui/components/stage-graph";
+import type { StageStep, StepBack } from "@lastro/ui/components/stage-steps";
 import type { ProofRunRecord, WorkspaceSnapshot } from "./api-types";
 import { counts } from "./review";
 
@@ -36,7 +36,7 @@ function detailOf(stage: ProposalStageName, p: Proposal): string | undefined {
   }
 }
 
-/** The proposal's stages as the kit's StageGraph draws them, with the latest step back to review. */
+/** The proposal's stages as the kit's StageSteps draws them, with the latest step back to review. */
 export function stagesOf(p: Proposal, log: StageRecords = [], runs: ProofRunRecord[] = []) {
   const now = proposalStage(p);
   const k = PROPOSAL_STAGES.indexOf(now.stage);
@@ -52,7 +52,7 @@ export function stagesOf(p: Proposal, log: StageRecords = [], runs: ProofRunReco
     const i = log.length - 1 - last;
     const to = log[i]!;
     const from = log[i - 1];
-    if (from && to.stage === now.stage) back = { from: from.stage, to: to.stage, label: `sent back ${day(to.at)}` };
+    if (from && to.stage === now.stage) back = { from: from.stage, to: to.stage, label: `Sent back from ${STAGE_LABELS[from.stage as ProposalStageName] ?? from.stage} on ${day(to.at)}: intents need review again.` };
   }
   return { stage: now, steps, back, label: `Stages of ${p.id}: ${steps.map((s) => `${s.label} ${s.state}`).join(", ")}${now.closed ? ", closed" : ""}` };
 }

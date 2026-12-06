@@ -4,7 +4,6 @@ import type { Proposal } from "@lastro/sdk";
 import { Badge } from "@lastro/ui/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@lastro/ui/components/ui/tabs";
 import { ToggleGroup, ToggleGroupItem } from "@lastro/ui/components/ui/toggle-group";
-import { StageGraph } from "@lastro/ui/components/stage-graph";
 import { BehaviorPanel } from "@/components/BehaviorPanel";
 import { ChangeBadge, Empty, IntentStatusBadge, ProposalStatusBadge } from "@/components/bits";
 import { DecisionView } from "@/components/Decision";
@@ -246,19 +245,6 @@ export function ProposalPage({ route }: { route: Route }) {
           Submitted by <strong className="text-foreground">{p.submittedBy}</strong> · intents by the LLM · {p.intents.length} intents over {p.useCases.length} use cases
           {mine > 0 && <span className="ml-2 rounded-full bg-evidence-soft px-2 py-0.5 font-medium text-evidence">{mine} waiting for you</span>}
         </p>
-        <section aria-label="Stages" className="grid gap-1" data-testid="stages">
-          <StageGraph steps={stages.steps} back={stages.back} closed={stages.stage.closed} label={stages.label} onSelect={(s) => (location.hash = href(stageTarget(p, s, !!receipt)))} />
-          {stages.stage.closed && (
-            <p className="text-xs text-muted-foreground" data-testid="stage-closed">
-              Closed at {stages.steps.find((s) => s.state === "current")?.label}.
-            </p>
-          )}
-          {stages.back && (
-            <p className="text-xs text-evidence" data-testid="stage-back">
-              Sent back to {stages.steps.find((s) => s.id === stages.back!.to)?.label} from {stages.steps.find((s) => s.id === stages.back!.from)?.label}: intents need review again.
-            </p>
-          )}
-        </section>
       </header>
       <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_18rem]">
         <Tabs value={tab} onValueChange={(v) => (location.hash = href(`proposals/${p.id}${v === "conversation" ? "" : `/${v}`}`))} className="min-w-0">
@@ -311,7 +297,7 @@ export function ProposalPage({ route }: { route: Route }) {
           </TabsContent>
         </Tabs>
         <div className="xl:sticky xl:top-20 xl:self-start">
-          <ReviewBox p={p} />
+          <ReviewBox p={p} stages={stages} onSelect={(s) => (location.hash = href(stageTarget(p, s, !!receipt)))} />
         </div>
       </div>
     </div>

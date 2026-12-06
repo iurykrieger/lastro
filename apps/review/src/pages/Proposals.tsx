@@ -8,7 +8,7 @@ import { counts, waitingFor, waitsFor } from "@/lib/review";
 import { href, type Route } from "@/lib/router";
 import { useWorkspace } from "@/lib/workspace";
 import { stagesOf } from "@/lib/stages";
-import { StageGraphCompact } from "@lastro/ui/components/stage-graph";
+import { StageStepsCompact } from "@lastro/ui/components/stage-steps";
 
 export function ProposalsPage({ route }: { route: Route }) {
   const { data, reviewer } = useWorkspace();
@@ -75,7 +75,7 @@ export function ProposalsPage({ route }: { route: Route }) {
                   <ProposalStatusBadge status={p.status} />
                   {mine > 0 && <span className="rounded-full bg-evidence-soft px-2 py-0.5 text-xs font-medium text-evidence">{mine} waiting for you</span>}
                 </span>
-                <StageGraphCompact steps={stages.steps} closed={stages.stage.closed} label={stages.label} />
+                <StageStepsCompact steps={stages.steps} closed={stages.stage.closed} label={stages.label} />
                 <span className="line-clamp-2 text-sm text-muted-foreground">{p.description}</span>
                 <span className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">
                   <span>submitted by {p.submittedBy}</span>

@@ -1,0 +1,4615 @@
+{
+  "model": "find_feature_filters",
+  "subject": "find_feature_filters",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "changing": false,
+        "proofs": "proved",
+        "proofsFilter": "any",
+        "proposalFilter": "any",
+        "touchedBy": "none"
+      },
+      "after": {
+        "shown": true
+      }
+    },
+    {
+      "input": {
+        "changing": false,
+        "proofs": "proved",
+        "proofsFilter": "any",
+        "proposalFilter": "any",
+        "touchedBy": "open"
+      },
+      "after": {
+        "shown": true
+      }
+    },
+    {
+      "input": {
+        "changing": false,
+        "proofs": "proved",
+        "proofsFilter": "any",
+        "proposalFilter": "any",
+        "touchedBy": "applied"
+      },
+      "after": {
+        "shown": true
+      }
+    },
+    {
+      "input": {
+        "changing": false,
+        "proofs": "proved",
+        "proofsFilter": "any",
+        "proposalFilter": "any",
+        "touchedBy": "closed"
+      },
+      "after": {
+        "shown": true
+      }
+    },
+    {
+      "input": {
+        "changing": false,
+        "proofs": "proved",
+        "proofsFilter": "any",
+        "proposalFilter": "touching",
+        "touchedBy": "none"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": false,
+        "proofs": "proved",
+        "proofsFilter": "any",
+        "proposalFilter": "touching",
+        "touchedBy": "open"
+      },
+      "after": {
+        "shown": true
+      }
+    },
+    {
+      "input": {
+        "changing": false,
+        "proofs": "proved",
+        "proofsFilter": "any",
+        "proposalFilter": "touching",
+        "touchedBy": "applied"
+      },
+      "after": {
+        "shown": true
+      }
+    },
+    {
+      "input": {
+        "changing": false,
+        "proofs": "proved",
+        "proofsFilter": "any",
+        "proposalFilter": "touching",
+        "touchedBy": "closed"
+      },
+      "after": {
+        "shown": true
+      }
+    },
+    {
+      "input": {
+        "changing": false,
+        "proofs": "proved",
+        "proofsFilter": "any",
+        "proposalFilter": "other",
+        "touchedBy": "none"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": false,
+        "proofs": "proved",
+        "proofsFilter": "any",
+        "proposalFilter": "other",
+        "touchedBy": "open"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": false,
+        "proofs": "proved",
+        "proofsFilter": "any",
+        "proposalFilter": "other",
+        "touchedBy": "applied"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": false,
+        "proofs": "proved",
+        "proofsFilter": "any",
+        "proposalFilter": "other",
+        "touchedBy": "closed"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": false,
+        "proofs": "proved",
+        "proofsFilter": "proved",
+        "proposalFilter": "any",
+        "touchedBy": "none"
+      },
+      "after": {
+        "shown": true
+      }
+    },
+    {
+      "input": {
+        "changing": false,
+        "proofs": "proved",
+        "proofsFilter": "proved",
+        "proposalFilter": "any",
+        "touchedBy": "open"
+      },
+      "after": {
+        "shown": true
+      }
+    },
+    {
+      "input": {
+        "changing": false,
+        "proofs": "proved",
+        "proofsFilter": "proved",
+        "proposalFilter": "any",
+        "touchedBy": "applied"
+      },
+      "after": {
+        "shown": true
+      }
+    },
+    {
+      "input": {
+        "changing": false,
+        "proofs": "proved",
+        "proofsFilter": "proved",
+        "proposalFilter": "any",
+        "touchedBy": "closed"
+      },
+      "after": {
+        "shown": true
+      }
+    },
+    {
+      "input": {
+        "changing": false,
+        "proofs": "proved",
+        "proofsFilter": "proved",
+        "proposalFilter": "touching",
+        "touchedBy": "none"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": false,
+        "proofs": "proved",
+        "proofsFilter": "proved",
+        "proposalFilter": "touching",
+        "touchedBy": "open"
+      },
+      "after": {
+        "shown": true
+      }
+    },
+    {
+      "input": {
+        "changing": false,
+        "proofs": "proved",
+        "proofsFilter": "proved",
+        "proposalFilter": "touching",
+        "touchedBy": "applied"
+      },
+      "after": {
+        "shown": true
+      }
+    },
+    {
+      "input": {
+        "changing": false,
+        "proofs": "proved",
+        "proofsFilter": "proved",
+        "proposalFilter": "touching",
+        "touchedBy": "closed"
+      },
+      "after": {
+        "shown": true
+      }
+    },
+    {
+      "input": {
+        "changing": false,
+        "proofs": "proved",
+        "proofsFilter": "proved",
+        "proposalFilter": "other",
+        "touchedBy": "none"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": false,
+        "proofs": "proved",
+        "proofsFilter": "proved",
+        "proposalFilter": "other",
+        "touchedBy": "open"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": false,
+        "proofs": "proved",
+        "proofsFilter": "proved",
+        "proposalFilter": "other",
+        "touchedBy": "applied"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": false,
+        "proofs": "proved",
+        "proofsFilter": "proved",
+        "proposalFilter": "other",
+        "touchedBy": "closed"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": false,
+        "proofs": "proved",
+        "proofsFilter": "none",
+        "proposalFilter": "any",
+        "touchedBy": "none"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": false,
+        "proofs": "proved",
+        "proofsFilter": "none",
+        "proposalFilter": "any",
+        "touchedBy": "open"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": false,
+        "proofs": "proved",
+        "proofsFilter": "none",
+        "proposalFilter": "any",
+        "touchedBy": "applied"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": false,
+        "proofs": "proved",
+        "proofsFilter": "none",
+        "proposalFilter": "any",
+        "touchedBy": "closed"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": false,
+        "proofs": "proved",
+        "proofsFilter": "none",
+        "proposalFilter": "touching",
+        "touchedBy": "none"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": false,
+        "proofs": "proved",
+        "proofsFilter": "none",
+        "proposalFilter": "touching",
+        "touchedBy": "open"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": false,
+        "proofs": "proved",
+        "proofsFilter": "none",
+        "proposalFilter": "touching",
+        "touchedBy": "applied"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": false,
+        "proofs": "proved",
+        "proofsFilter": "none",
+        "proposalFilter": "touching",
+        "touchedBy": "closed"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": false,
+        "proofs": "proved",
+        "proofsFilter": "none",
+        "proposalFilter": "other",
+        "touchedBy": "none"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": false,
+        "proofs": "proved",
+        "proofsFilter": "none",
+        "proposalFilter": "other",
+        "touchedBy": "open"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": false,
+        "proofs": "proved",
+        "proofsFilter": "none",
+        "proposalFilter": "other",
+        "touchedBy": "applied"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": false,
+        "proofs": "proved",
+        "proofsFilter": "none",
+        "proposalFilter": "other",
+        "touchedBy": "closed"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": false,
+        "proofs": "proved",
+        "proofsFilter": "failing",
+        "proposalFilter": "any",
+        "touchedBy": "none"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": false,
+        "proofs": "proved",
+        "proofsFilter": "failing",
+        "proposalFilter": "any",
+        "touchedBy": "open"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": false,
+        "proofs": "proved",
+        "proofsFilter": "failing",
+        "proposalFilter": "any",
+        "touchedBy": "applied"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": false,
+        "proofs": "proved",
+        "proofsFilter": "failing",
+        "proposalFilter": "any",
+        "touchedBy": "closed"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": false,
+        "proofs": "proved",
+        "proofsFilter": "failing",
+        "proposalFilter": "touching",
+        "touchedBy": "none"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": false,
+        "proofs": "proved",
+        "proofsFilter": "failing",
+        "proposalFilter": "touching",
+        "touchedBy": "open"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": false,
+        "proofs": "proved",
+        "proofsFilter": "failing",
+        "proposalFilter": "touching",
+        "touchedBy": "applied"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": false,
+        "proofs": "proved",
+        "proofsFilter": "failing",
+        "proposalFilter": "touching",
+        "touchedBy": "closed"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": false,
+        "proofs": "proved",
+        "proofsFilter": "failing",
+        "proposalFilter": "other",
+        "touchedBy": "none"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": false,
+        "proofs": "proved",
+        "proofsFilter": "failing",
+        "proposalFilter": "other",
+        "touchedBy": "open"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": false,
+        "proofs": "proved",
+        "proofsFilter": "failing",
+        "proposalFilter": "other",
+        "touchedBy": "applied"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": false,
+        "proofs": "proved",
+        "proofsFilter": "failing",
+        "proposalFilter": "other",
+        "touchedBy": "closed"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": false,
+        "proofs": "none",
+        "proofsFilter": "any",
+        "proposalFilter": "any",
+        "touchedBy": "none"
+      },
+      "after": {
+        "shown": true
+      }
+    },
+    {
+      "input": {
+        "changing": false,
+        "proofs": "none",
+        "proofsFilter": "any",
+        "proposalFilter": "any",
+        "touchedBy": "open"
+      },
+      "after": {
+        "shown": true
+      }
+    },
+    {
+      "input": {
+        "changing": false,
+        "proofs": "none",
+        "proofsFilter": "any",
+        "proposalFilter": "any",
+        "touchedBy": "applied"
+      },
+      "after": {
+        "shown": true
+      }
+    },
+    {
+      "input": {
+        "changing": false,
+        "proofs": "none",
+        "proofsFilter": "any",
+        "proposalFilter": "any",
+        "touchedBy": "closed"
+      },
+      "after": {
+        "shown": true
+      }
+    },
+    {
+      "input": {
+        "changing": false,
+        "proofs": "none",
+        "proofsFilter": "any",
+        "proposalFilter": "touching",
+        "touchedBy": "none"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": false,
+        "proofs": "none",
+        "proofsFilter": "any",
+        "proposalFilter": "touching",
+        "touchedBy": "open"
+      },
+      "after": {
+        "shown": true
+      }
+    },
+    {
+      "input": {
+        "changing": false,
+        "proofs": "none",
+        "proofsFilter": "any",
+        "proposalFilter": "touching",
+        "touchedBy": "applied"
+      },
+      "after": {
+        "shown": true
+      }
+    },
+    {
+      "input": {
+        "changing": false,
+        "proofs": "none",
+        "proofsFilter": "any",
+        "proposalFilter": "touching",
+        "touchedBy": "closed"
+      },
+      "after": {
+        "shown": true
+      }
+    },
+    {
+      "input": {
+        "changing": false,
+        "proofs": "none",
+        "proofsFilter": "any",
+        "proposalFilter": "other",
+        "touchedBy": "none"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": false,
+        "proofs": "none",
+        "proofsFilter": "any",
+        "proposalFilter": "other",
+        "touchedBy": "open"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": false,
+        "proofs": "none",
+        "proofsFilter": "any",
+        "proposalFilter": "other",
+        "touchedBy": "applied"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": false,
+        "proofs": "none",
+        "proofsFilter": "any",
+        "proposalFilter": "other",
+        "touchedBy": "closed"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": false,
+        "proofs": "none",
+        "proofsFilter": "proved",
+        "proposalFilter": "any",
+        "touchedBy": "none"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": false,
+        "proofs": "none",
+        "proofsFilter": "proved",
+        "proposalFilter": "any",
+        "touchedBy": "open"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": false,
+        "proofs": "none",
+        "proofsFilter": "proved",
+        "proposalFilter": "any",
+        "touchedBy": "applied"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": false,
+        "proofs": "none",
+        "proofsFilter": "proved",
+        "proposalFilter": "any",
+        "touchedBy": "closed"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": false,
+        "proofs": "none",
+        "proofsFilter": "proved",
+        "proposalFilter": "touching",
+        "touchedBy": "none"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": false,
+        "proofs": "none",
+        "proofsFilter": "proved",
+        "proposalFilter": "touching",
+        "touchedBy": "open"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": false,
+        "proofs": "none",
+        "proofsFilter": "proved",
+        "proposalFilter": "touching",
+        "touchedBy": "applied"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": false,
+        "proofs": "none",
+        "proofsFilter": "proved",
+        "proposalFilter": "touching",
+        "touchedBy": "closed"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": false,
+        "proofs": "none",
+        "proofsFilter": "proved",
+        "proposalFilter": "other",
+        "touchedBy": "none"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": false,
+        "proofs": "none",
+        "proofsFilter": "proved",
+        "proposalFilter": "other",
+        "touchedBy": "open"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": false,
+        "proofs": "none",
+        "proofsFilter": "proved",
+        "proposalFilter": "other",
+        "touchedBy": "applied"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": false,
+        "proofs": "none",
+        "proofsFilter": "proved",
+        "proposalFilter": "other",
+        "touchedBy": "closed"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": false,
+        "proofs": "none",
+        "proofsFilter": "none",
+        "proposalFilter": "any",
+        "touchedBy": "none"
+      },
+      "after": {
+        "shown": true
+      }
+    },
+    {
+      "input": {
+        "changing": false,
+        "proofs": "none",
+        "proofsFilter": "none",
+        "proposalFilter": "any",
+        "touchedBy": "open"
+      },
+      "after": {
+        "shown": true
+      }
+    },
+    {
+      "input": {
+        "changing": false,
+        "proofs": "none",
+        "proofsFilter": "none",
+        "proposalFilter": "any",
+        "touchedBy": "applied"
+      },
+      "after": {
+        "shown": true
+      }
+    },
+    {
+      "input": {
+        "changing": false,
+        "proofs": "none",
+        "proofsFilter": "none",
+        "proposalFilter": "any",
+        "touchedBy": "closed"
+      },
+      "after": {
+        "shown": true
+      }
+    },
+    {
+      "input": {
+        "changing": false,
+        "proofs": "none",
+        "proofsFilter": "none",
+        "proposalFilter": "touching",
+        "touchedBy": "none"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": false,
+        "proofs": "none",
+        "proofsFilter": "none",
+        "proposalFilter": "touching",
+        "touchedBy": "open"
+      },
+      "after": {
+        "shown": true
+      }
+    },
+    {
+      "input": {
+        "changing": false,
+        "proofs": "none",
+        "proofsFilter": "none",
+        "proposalFilter": "touching",
+        "touchedBy": "applied"
+      },
+      "after": {
+        "shown": true
+      }
+    },
+    {
+      "input": {
+        "changing": false,
+        "proofs": "none",
+        "proofsFilter": "none",
+        "proposalFilter": "touching",
+        "touchedBy": "closed"
+      },
+      "after": {
+        "shown": true
+      }
+    },
+    {
+      "input": {
+        "changing": false,
+        "proofs": "none",
+        "proofsFilter": "none",
+        "proposalFilter": "other",
+        "touchedBy": "none"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": false,
+        "proofs": "none",
+        "proofsFilter": "none",
+        "proposalFilter": "other",
+        "touchedBy": "open"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": false,
+        "proofs": "none",
+        "proofsFilter": "none",
+        "proposalFilter": "other",
+        "touchedBy": "applied"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": false,
+        "proofs": "none",
+        "proofsFilter": "none",
+        "proposalFilter": "other",
+        "touchedBy": "closed"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": false,
+        "proofs": "none",
+        "proofsFilter": "failing",
+        "proposalFilter": "any",
+        "touchedBy": "none"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": false,
+        "proofs": "none",
+        "proofsFilter": "failing",
+        "proposalFilter": "any",
+        "touchedBy": "open"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": false,
+        "proofs": "none",
+        "proofsFilter": "failing",
+        "proposalFilter": "any",
+        "touchedBy": "applied"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": false,
+        "proofs": "none",
+        "proofsFilter": "failing",
+        "proposalFilter": "any",
+        "touchedBy": "closed"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": false,
+        "proofs": "none",
+        "proofsFilter": "failing",
+        "proposalFilter": "touching",
+        "touchedBy": "none"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": false,
+        "proofs": "none",
+        "proofsFilter": "failing",
+        "proposalFilter": "touching",
+        "touchedBy": "open"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": false,
+        "proofs": "none",
+        "proofsFilter": "failing",
+        "proposalFilter": "touching",
+        "touchedBy": "applied"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": false,
+        "proofs": "none",
+        "proofsFilter": "failing",
+        "proposalFilter": "touching",
+        "touchedBy": "closed"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": false,
+        "proofs": "none",
+        "proofsFilter": "failing",
+        "proposalFilter": "other",
+        "touchedBy": "none"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": false,
+        "proofs": "none",
+        "proofsFilter": "failing",
+        "proposalFilter": "other",
+        "touchedBy": "open"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": false,
+        "proofs": "none",
+        "proofsFilter": "failing",
+        "proposalFilter": "other",
+        "touchedBy": "applied"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": false,
+        "proofs": "none",
+        "proofsFilter": "failing",
+        "proposalFilter": "other",
+        "touchedBy": "closed"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": false,
+        "proofs": "failing",
+        "proofsFilter": "any",
+        "proposalFilter": "any",
+        "touchedBy": "none"
+      },
+      "after": {
+        "shown": true
+      }
+    },
+    {
+      "input": {
+        "changing": false,
+        "proofs": "failing",
+        "proofsFilter": "any",
+        "proposalFilter": "any",
+        "touchedBy": "open"
+      },
+      "after": {
+        "shown": true
+      }
+    },
+    {
+      "input": {
+        "changing": false,
+        "proofs": "failing",
+        "proofsFilter": "any",
+        "proposalFilter": "any",
+        "touchedBy": "applied"
+      },
+      "after": {
+        "shown": true
+      }
+    },
+    {
+      "input": {
+        "changing": false,
+        "proofs": "failing",
+        "proofsFilter": "any",
+        "proposalFilter": "any",
+        "touchedBy": "closed"
+      },
+      "after": {
+        "shown": true
+      }
+    },
+    {
+      "input": {
+        "changing": false,
+        "proofs": "failing",
+        "proofsFilter": "any",
+        "proposalFilter": "touching",
+        "touchedBy": "none"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": false,
+        "proofs": "failing",
+        "proofsFilter": "any",
+        "proposalFilter": "touching",
+        "touchedBy": "open"
+      },
+      "after": {
+        "shown": true
+      }
+    },
+    {
+      "input": {
+        "changing": false,
+        "proofs": "failing",
+        "proofsFilter": "any",
+        "proposalFilter": "touching",
+        "touchedBy": "applied"
+      },
+      "after": {
+        "shown": true
+      }
+    },
+    {
+      "input": {
+        "changing": false,
+        "proofs": "failing",
+        "proofsFilter": "any",
+        "proposalFilter": "touching",
+        "touchedBy": "closed"
+      },
+      "after": {
+        "shown": true
+      }
+    },
+    {
+      "input": {
+        "changing": false,
+        "proofs": "failing",
+        "proofsFilter": "any",
+        "proposalFilter": "other",
+        "touchedBy": "none"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": false,
+        "proofs": "failing",
+        "proofsFilter": "any",
+        "proposalFilter": "other",
+        "touchedBy": "open"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": false,
+        "proofs": "failing",
+        "proofsFilter": "any",
+        "proposalFilter": "other",
+        "touchedBy": "applied"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": false,
+        "proofs": "failing",
+        "proofsFilter": "any",
+        "proposalFilter": "other",
+        "touchedBy": "closed"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": false,
+        "proofs": "failing",
+        "proofsFilter": "proved",
+        "proposalFilter": "any",
+        "touchedBy": "none"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": false,
+        "proofs": "failing",
+        "proofsFilter": "proved",
+        "proposalFilter": "any",
+        "touchedBy": "open"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": false,
+        "proofs": "failing",
+        "proofsFilter": "proved",
+        "proposalFilter": "any",
+        "touchedBy": "applied"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": false,
+        "proofs": "failing",
+        "proofsFilter": "proved",
+        "proposalFilter": "any",
+        "touchedBy": "closed"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": false,
+        "proofs": "failing",
+        "proofsFilter": "proved",
+        "proposalFilter": "touching",
+        "touchedBy": "none"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": false,
+        "proofs": "failing",
+        "proofsFilter": "proved",
+        "proposalFilter": "touching",
+        "touchedBy": "open"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": false,
+        "proofs": "failing",
+        "proofsFilter": "proved",
+        "proposalFilter": "touching",
+        "touchedBy": "applied"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": false,
+        "proofs": "failing",
+        "proofsFilter": "proved",
+        "proposalFilter": "touching",
+        "touchedBy": "closed"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": false,
+        "proofs": "failing",
+        "proofsFilter": "proved",
+        "proposalFilter": "other",
+        "touchedBy": "none"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": false,
+        "proofs": "failing",
+        "proofsFilter": "proved",
+        "proposalFilter": "other",
+        "touchedBy": "open"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": false,
+        "proofs": "failing",
+        "proofsFilter": "proved",
+        "proposalFilter": "other",
+        "touchedBy": "applied"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": false,
+        "proofs": "failing",
+        "proofsFilter": "proved",
+        "proposalFilter": "other",
+        "touchedBy": "closed"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": false,
+        "proofs": "failing",
+        "proofsFilter": "none",
+        "proposalFilter": "any",
+        "touchedBy": "none"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": false,
+        "proofs": "failing",
+        "proofsFilter": "none",
+        "proposalFilter": "any",
+        "touchedBy": "open"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": false,
+        "proofs": "failing",
+        "proofsFilter": "none",
+        "proposalFilter": "any",
+        "touchedBy": "applied"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": false,
+        "proofs": "failing",
+        "proofsFilter": "none",
+        "proposalFilter": "any",
+        "touchedBy": "closed"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": false,
+        "proofs": "failing",
+        "proofsFilter": "none",
+        "proposalFilter": "touching",
+        "touchedBy": "none"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": false,
+        "proofs": "failing",
+        "proofsFilter": "none",
+        "proposalFilter": "touching",
+        "touchedBy": "open"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": false,
+        "proofs": "failing",
+        "proofsFilter": "none",
+        "proposalFilter": "touching",
+        "touchedBy": "applied"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": false,
+        "proofs": "failing",
+        "proofsFilter": "none",
+        "proposalFilter": "touching",
+        "touchedBy": "closed"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": false,
+        "proofs": "failing",
+        "proofsFilter": "none",
+        "proposalFilter": "other",
+        "touchedBy": "none"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": false,
+        "proofs": "failing",
+        "proofsFilter": "none",
+        "proposalFilter": "other",
+        "touchedBy": "open"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": false,
+        "proofs": "failing",
+        "proofsFilter": "none",
+        "proposalFilter": "other",
+        "touchedBy": "applied"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": false,
+        "proofs": "failing",
+        "proofsFilter": "none",
+        "proposalFilter": "other",
+        "touchedBy": "closed"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": false,
+        "proofs": "failing",
+        "proofsFilter": "failing",
+        "proposalFilter": "any",
+        "touchedBy": "none"
+      },
+      "after": {
+        "shown": true
+      }
+    },
+    {
+      "input": {
+        "changing": false,
+        "proofs": "failing",
+        "proofsFilter": "failing",
+        "proposalFilter": "any",
+        "touchedBy": "open"
+      },
+      "after": {
+        "shown": true
+      }
+    },
+    {
+      "input": {
+        "changing": false,
+        "proofs": "failing",
+        "proofsFilter": "failing",
+        "proposalFilter": "any",
+        "touchedBy": "applied"
+      },
+      "after": {
+        "shown": true
+      }
+    },
+    {
+      "input": {
+        "changing": false,
+        "proofs": "failing",
+        "proofsFilter": "failing",
+        "proposalFilter": "any",
+        "touchedBy": "closed"
+      },
+      "after": {
+        "shown": true
+      }
+    },
+    {
+      "input": {
+        "changing": false,
+        "proofs": "failing",
+        "proofsFilter": "failing",
+        "proposalFilter": "touching",
+        "touchedBy": "none"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": false,
+        "proofs": "failing",
+        "proofsFilter": "failing",
+        "proposalFilter": "touching",
+        "touchedBy": "open"
+      },
+      "after": {
+        "shown": true
+      }
+    },
+    {
+      "input": {
+        "changing": false,
+        "proofs": "failing",
+        "proofsFilter": "failing",
+        "proposalFilter": "touching",
+        "touchedBy": "applied"
+      },
+      "after": {
+        "shown": true
+      }
+    },
+    {
+      "input": {
+        "changing": false,
+        "proofs": "failing",
+        "proofsFilter": "failing",
+        "proposalFilter": "touching",
+        "touchedBy": "closed"
+      },
+      "after": {
+        "shown": true
+      }
+    },
+    {
+      "input": {
+        "changing": false,
+        "proofs": "failing",
+        "proofsFilter": "failing",
+        "proposalFilter": "other",
+        "touchedBy": "none"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": false,
+        "proofs": "failing",
+        "proofsFilter": "failing",
+        "proposalFilter": "other",
+        "touchedBy": "open"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": false,
+        "proofs": "failing",
+        "proofsFilter": "failing",
+        "proposalFilter": "other",
+        "touchedBy": "applied"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": false,
+        "proofs": "failing",
+        "proofsFilter": "failing",
+        "proposalFilter": "other",
+        "touchedBy": "closed"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": false,
+        "proofs": "pending",
+        "proofsFilter": "any",
+        "proposalFilter": "any",
+        "touchedBy": "none"
+      },
+      "after": {
+        "shown": true
+      }
+    },
+    {
+      "input": {
+        "changing": false,
+        "proofs": "pending",
+        "proofsFilter": "any",
+        "proposalFilter": "any",
+        "touchedBy": "open"
+      },
+      "after": {
+        "shown": true
+      }
+    },
+    {
+      "input": {
+        "changing": false,
+        "proofs": "pending",
+        "proofsFilter": "any",
+        "proposalFilter": "any",
+        "touchedBy": "applied"
+      },
+      "after": {
+        "shown": true
+      }
+    },
+    {
+      "input": {
+        "changing": false,
+        "proofs": "pending",
+        "proofsFilter": "any",
+        "proposalFilter": "any",
+        "touchedBy": "closed"
+      },
+      "after": {
+        "shown": true
+      }
+    },
+    {
+      "input": {
+        "changing": false,
+        "proofs": "pending",
+        "proofsFilter": "any",
+        "proposalFilter": "touching",
+        "touchedBy": "none"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": false,
+        "proofs": "pending",
+        "proofsFilter": "any",
+        "proposalFilter": "touching",
+        "touchedBy": "open"
+      },
+      "after": {
+        "shown": true
+      }
+    },
+    {
+      "input": {
+        "changing": false,
+        "proofs": "pending",
+        "proofsFilter": "any",
+        "proposalFilter": "touching",
+        "touchedBy": "applied"
+      },
+      "after": {
+        "shown": true
+      }
+    },
+    {
+      "input": {
+        "changing": false,
+        "proofs": "pending",
+        "proofsFilter": "any",
+        "proposalFilter": "touching",
+        "touchedBy": "closed"
+      },
+      "after": {
+        "shown": true
+      }
+    },
+    {
+      "input": {
+        "changing": false,
+        "proofs": "pending",
+        "proofsFilter": "any",
+        "proposalFilter": "other",
+        "touchedBy": "none"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": false,
+        "proofs": "pending",
+        "proofsFilter": "any",
+        "proposalFilter": "other",
+        "touchedBy": "open"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": false,
+        "proofs": "pending",
+        "proofsFilter": "any",
+        "proposalFilter": "other",
+        "touchedBy": "applied"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": false,
+        "proofs": "pending",
+        "proofsFilter": "any",
+        "proposalFilter": "other",
+        "touchedBy": "closed"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": false,
+        "proofs": "pending",
+        "proofsFilter": "proved",
+        "proposalFilter": "any",
+        "touchedBy": "none"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": false,
+        "proofs": "pending",
+        "proofsFilter": "proved",
+        "proposalFilter": "any",
+        "touchedBy": "open"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": false,
+        "proofs": "pending",
+        "proofsFilter": "proved",
+        "proposalFilter": "any",
+        "touchedBy": "applied"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": false,
+        "proofs": "pending",
+        "proofsFilter": "proved",
+        "proposalFilter": "any",
+        "touchedBy": "closed"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": false,
+        "proofs": "pending",
+        "proofsFilter": "proved",
+        "proposalFilter": "touching",
+        "touchedBy": "none"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": false,
+        "proofs": "pending",
+        "proofsFilter": "proved",
+        "proposalFilter": "touching",
+        "touchedBy": "open"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": false,
+        "proofs": "pending",
+        "proofsFilter": "proved",
+        "proposalFilter": "touching",
+        "touchedBy": "applied"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": false,
+        "proofs": "pending",
+        "proofsFilter": "proved",
+        "proposalFilter": "touching",
+        "touchedBy": "closed"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": false,
+        "proofs": "pending",
+        "proofsFilter": "proved",
+        "proposalFilter": "other",
+        "touchedBy": "none"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": false,
+        "proofs": "pending",
+        "proofsFilter": "proved",
+        "proposalFilter": "other",
+        "touchedBy": "open"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": false,
+        "proofs": "pending",
+        "proofsFilter": "proved",
+        "proposalFilter": "other",
+        "touchedBy": "applied"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": false,
+        "proofs": "pending",
+        "proofsFilter": "proved",
+        "proposalFilter": "other",
+        "touchedBy": "closed"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": false,
+        "proofs": "pending",
+        "proofsFilter": "none",
+        "proposalFilter": "any",
+        "touchedBy": "none"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": false,
+        "proofs": "pending",
+        "proofsFilter": "none",
+        "proposalFilter": "any",
+        "touchedBy": "open"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": false,
+        "proofs": "pending",
+        "proofsFilter": "none",
+        "proposalFilter": "any",
+        "touchedBy": "applied"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": false,
+        "proofs": "pending",
+        "proofsFilter": "none",
+        "proposalFilter": "any",
+        "touchedBy": "closed"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": false,
+        "proofs": "pending",
+        "proofsFilter": "none",
+        "proposalFilter": "touching",
+        "touchedBy": "none"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": false,
+        "proofs": "pending",
+        "proofsFilter": "none",
+        "proposalFilter": "touching",
+        "touchedBy": "open"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": false,
+        "proofs": "pending",
+        "proofsFilter": "none",
+        "proposalFilter": "touching",
+        "touchedBy": "applied"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": false,
+        "proofs": "pending",
+        "proofsFilter": "none",
+        "proposalFilter": "touching",
+        "touchedBy": "closed"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": false,
+        "proofs": "pending",
+        "proofsFilter": "none",
+        "proposalFilter": "other",
+        "touchedBy": "none"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": false,
+        "proofs": "pending",
+        "proofsFilter": "none",
+        "proposalFilter": "other",
+        "touchedBy": "open"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": false,
+        "proofs": "pending",
+        "proofsFilter": "none",
+        "proposalFilter": "other",
+        "touchedBy": "applied"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": false,
+        "proofs": "pending",
+        "proofsFilter": "none",
+        "proposalFilter": "other",
+        "touchedBy": "closed"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": false,
+        "proofs": "pending",
+        "proofsFilter": "failing",
+        "proposalFilter": "any",
+        "touchedBy": "none"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": false,
+        "proofs": "pending",
+        "proofsFilter": "failing",
+        "proposalFilter": "any",
+        "touchedBy": "open"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": false,
+        "proofs": "pending",
+        "proofsFilter": "failing",
+        "proposalFilter": "any",
+        "touchedBy": "applied"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": false,
+        "proofs": "pending",
+        "proofsFilter": "failing",
+        "proposalFilter": "any",
+        "touchedBy": "closed"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": false,
+        "proofs": "pending",
+        "proofsFilter": "failing",
+        "proposalFilter": "touching",
+        "touchedBy": "none"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": false,
+        "proofs": "pending",
+        "proofsFilter": "failing",
+        "proposalFilter": "touching",
+        "touchedBy": "open"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": false,
+        "proofs": "pending",
+        "proofsFilter": "failing",
+        "proposalFilter": "touching",
+        "touchedBy": "applied"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": false,
+        "proofs": "pending",
+        "proofsFilter": "failing",
+        "proposalFilter": "touching",
+        "touchedBy": "closed"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": false,
+        "proofs": "pending",
+        "proofsFilter": "failing",
+        "proposalFilter": "other",
+        "touchedBy": "none"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": false,
+        "proofs": "pending",
+        "proofsFilter": "failing",
+        "proposalFilter": "other",
+        "touchedBy": "open"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": false,
+        "proofs": "pending",
+        "proofsFilter": "failing",
+        "proposalFilter": "other",
+        "touchedBy": "applied"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": false,
+        "proofs": "pending",
+        "proofsFilter": "failing",
+        "proposalFilter": "other",
+        "touchedBy": "closed"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": true,
+        "proofs": "proved",
+        "proofsFilter": "any",
+        "proposalFilter": "any",
+        "touchedBy": "none"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": true,
+        "proofs": "proved",
+        "proofsFilter": "any",
+        "proposalFilter": "any",
+        "touchedBy": "open"
+      },
+      "after": {
+        "shown": true
+      }
+    },
+    {
+      "input": {
+        "changing": true,
+        "proofs": "proved",
+        "proofsFilter": "any",
+        "proposalFilter": "any",
+        "touchedBy": "applied"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": true,
+        "proofs": "proved",
+        "proofsFilter": "any",
+        "proposalFilter": "any",
+        "touchedBy": "closed"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": true,
+        "proofs": "proved",
+        "proofsFilter": "any",
+        "proposalFilter": "touching",
+        "touchedBy": "none"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": true,
+        "proofs": "proved",
+        "proofsFilter": "any",
+        "proposalFilter": "touching",
+        "touchedBy": "open"
+      },
+      "after": {
+        "shown": true
+      }
+    },
+    {
+      "input": {
+        "changing": true,
+        "proofs": "proved",
+        "proofsFilter": "any",
+        "proposalFilter": "touching",
+        "touchedBy": "applied"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": true,
+        "proofs": "proved",
+        "proofsFilter": "any",
+        "proposalFilter": "touching",
+        "touchedBy": "closed"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": true,
+        "proofs": "proved",
+        "proofsFilter": "any",
+        "proposalFilter": "other",
+        "touchedBy": "none"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": true,
+        "proofs": "proved",
+        "proofsFilter": "any",
+        "proposalFilter": "other",
+        "touchedBy": "open"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": true,
+        "proofs": "proved",
+        "proofsFilter": "any",
+        "proposalFilter": "other",
+        "touchedBy": "applied"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": true,
+        "proofs": "proved",
+        "proofsFilter": "any",
+        "proposalFilter": "other",
+        "touchedBy": "closed"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": true,
+        "proofs": "proved",
+        "proofsFilter": "proved",
+        "proposalFilter": "any",
+        "touchedBy": "none"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": true,
+        "proofs": "proved",
+        "proofsFilter": "proved",
+        "proposalFilter": "any",
+        "touchedBy": "open"
+      },
+      "after": {
+        "shown": true
+      }
+    },
+    {
+      "input": {
+        "changing": true,
+        "proofs": "proved",
+        "proofsFilter": "proved",
+        "proposalFilter": "any",
+        "touchedBy": "applied"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": true,
+        "proofs": "proved",
+        "proofsFilter": "proved",
+        "proposalFilter": "any",
+        "touchedBy": "closed"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": true,
+        "proofs": "proved",
+        "proofsFilter": "proved",
+        "proposalFilter": "touching",
+        "touchedBy": "none"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": true,
+        "proofs": "proved",
+        "proofsFilter": "proved",
+        "proposalFilter": "touching",
+        "touchedBy": "open"
+      },
+      "after": {
+        "shown": true
+      }
+    },
+    {
+      "input": {
+        "changing": true,
+        "proofs": "proved",
+        "proofsFilter": "proved",
+        "proposalFilter": "touching",
+        "touchedBy": "applied"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": true,
+        "proofs": "proved",
+        "proofsFilter": "proved",
+        "proposalFilter": "touching",
+        "touchedBy": "closed"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": true,
+        "proofs": "proved",
+        "proofsFilter": "proved",
+        "proposalFilter": "other",
+        "touchedBy": "none"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": true,
+        "proofs": "proved",
+        "proofsFilter": "proved",
+        "proposalFilter": "other",
+        "touchedBy": "open"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": true,
+        "proofs": "proved",
+        "proofsFilter": "proved",
+        "proposalFilter": "other",
+        "touchedBy": "applied"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": true,
+        "proofs": "proved",
+        "proofsFilter": "proved",
+        "proposalFilter": "other",
+        "touchedBy": "closed"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": true,
+        "proofs": "proved",
+        "proofsFilter": "none",
+        "proposalFilter": "any",
+        "touchedBy": "none"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": true,
+        "proofs": "proved",
+        "proofsFilter": "none",
+        "proposalFilter": "any",
+        "touchedBy": "open"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": true,
+        "proofs": "proved",
+        "proofsFilter": "none",
+        "proposalFilter": "any",
+        "touchedBy": "applied"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": true,
+        "proofs": "proved",
+        "proofsFilter": "none",
+        "proposalFilter": "any",
+        "touchedBy": "closed"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": true,
+        "proofs": "proved",
+        "proofsFilter": "none",
+        "proposalFilter": "touching",
+        "touchedBy": "none"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": true,
+        "proofs": "proved",
+        "proofsFilter": "none",
+        "proposalFilter": "touching",
+        "touchedBy": "open"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": true,
+        "proofs": "proved",
+        "proofsFilter": "none",
+        "proposalFilter": "touching",
+        "touchedBy": "applied"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": true,
+        "proofs": "proved",
+        "proofsFilter": "none",
+        "proposalFilter": "touching",
+        "touchedBy": "closed"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": true,
+        "proofs": "proved",
+        "proofsFilter": "none",
+        "proposalFilter": "other",
+        "touchedBy": "none"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": true,
+        "proofs": "proved",
+        "proofsFilter": "none",
+        "proposalFilter": "other",
+        "touchedBy": "open"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": true,
+        "proofs": "proved",
+        "proofsFilter": "none",
+        "proposalFilter": "other",
+        "touchedBy": "applied"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": true,
+        "proofs": "proved",
+        "proofsFilter": "none",
+        "proposalFilter": "other",
+        "touchedBy": "closed"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": true,
+        "proofs": "proved",
+        "proofsFilter": "failing",
+        "proposalFilter": "any",
+        "touchedBy": "none"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": true,
+        "proofs": "proved",
+        "proofsFilter": "failing",
+        "proposalFilter": "any",
+        "touchedBy": "open"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": true,
+        "proofs": "proved",
+        "proofsFilter": "failing",
+        "proposalFilter": "any",
+        "touchedBy": "applied"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": true,
+        "proofs": "proved",
+        "proofsFilter": "failing",
+        "proposalFilter": "any",
+        "touchedBy": "closed"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": true,
+        "proofs": "proved",
+        "proofsFilter": "failing",
+        "proposalFilter": "touching",
+        "touchedBy": "none"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": true,
+        "proofs": "proved",
+        "proofsFilter": "failing",
+        "proposalFilter": "touching",
+        "touchedBy": "open"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": true,
+        "proofs": "proved",
+        "proofsFilter": "failing",
+        "proposalFilter": "touching",
+        "touchedBy": "applied"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": true,
+        "proofs": "proved",
+        "proofsFilter": "failing",
+        "proposalFilter": "touching",
+        "touchedBy": "closed"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": true,
+        "proofs": "proved",
+        "proofsFilter": "failing",
+        "proposalFilter": "other",
+        "touchedBy": "none"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": true,
+        "proofs": "proved",
+        "proofsFilter": "failing",
+        "proposalFilter": "other",
+        "touchedBy": "open"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": true,
+        "proofs": "proved",
+        "proofsFilter": "failing",
+        "proposalFilter": "other",
+        "touchedBy": "applied"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": true,
+        "proofs": "proved",
+        "proofsFilter": "failing",
+        "proposalFilter": "other",
+        "touchedBy": "closed"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": true,
+        "proofs": "none",
+        "proofsFilter": "any",
+        "proposalFilter": "any",
+        "touchedBy": "none"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": true,
+        "proofs": "none",
+        "proofsFilter": "any",
+        "proposalFilter": "any",
+        "touchedBy": "open"
+      },
+      "after": {
+        "shown": true
+      }
+    },
+    {
+      "input": {
+        "changing": true,
+        "proofs": "none",
+        "proofsFilter": "any",
+        "proposalFilter": "any",
+        "touchedBy": "applied"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": true,
+        "proofs": "none",
+        "proofsFilter": "any",
+        "proposalFilter": "any",
+        "touchedBy": "closed"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": true,
+        "proofs": "none",
+        "proofsFilter": "any",
+        "proposalFilter": "touching",
+        "touchedBy": "none"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": true,
+        "proofs": "none",
+        "proofsFilter": "any",
+        "proposalFilter": "touching",
+        "touchedBy": "open"
+      },
+      "after": {
+        "shown": true
+      }
+    },
+    {
+      "input": {
+        "changing": true,
+        "proofs": "none",
+        "proofsFilter": "any",
+        "proposalFilter": "touching",
+        "touchedBy": "applied"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": true,
+        "proofs": "none",
+        "proofsFilter": "any",
+        "proposalFilter": "touching",
+        "touchedBy": "closed"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": true,
+        "proofs": "none",
+        "proofsFilter": "any",
+        "proposalFilter": "other",
+        "touchedBy": "none"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": true,
+        "proofs": "none",
+        "proofsFilter": "any",
+        "proposalFilter": "other",
+        "touchedBy": "open"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": true,
+        "proofs": "none",
+        "proofsFilter": "any",
+        "proposalFilter": "other",
+        "touchedBy": "applied"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": true,
+        "proofs": "none",
+        "proofsFilter": "any",
+        "proposalFilter": "other",
+        "touchedBy": "closed"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": true,
+        "proofs": "none",
+        "proofsFilter": "proved",
+        "proposalFilter": "any",
+        "touchedBy": "none"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": true,
+        "proofs": "none",
+        "proofsFilter": "proved",
+        "proposalFilter": "any",
+        "touchedBy": "open"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": true,
+        "proofs": "none",
+        "proofsFilter": "proved",
+        "proposalFilter": "any",
+        "touchedBy": "applied"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": true,
+        "proofs": "none",
+        "proofsFilter": "proved",
+        "proposalFilter": "any",
+        "touchedBy": "closed"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": true,
+        "proofs": "none",
+        "proofsFilter": "proved",
+        "proposalFilter": "touching",
+        "touchedBy": "none"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": true,
+        "proofs": "none",
+        "proofsFilter": "proved",
+        "proposalFilter": "touching",
+        "touchedBy": "open"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": true,
+        "proofs": "none",
+        "proofsFilter": "proved",
+        "proposalFilter": "touching",
+        "touchedBy": "applied"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": true,
+        "proofs": "none",
+        "proofsFilter": "proved",
+        "proposalFilter": "touching",
+        "touchedBy": "closed"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": true,
+        "proofs": "none",
+        "proofsFilter": "proved",
+        "proposalFilter": "other",
+        "touchedBy": "none"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": true,
+        "proofs": "none",
+        "proofsFilter": "proved",
+        "proposalFilter": "other",
+        "touchedBy": "open"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": true,
+        "proofs": "none",
+        "proofsFilter": "proved",
+        "proposalFilter": "other",
+        "touchedBy": "applied"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": true,
+        "proofs": "none",
+        "proofsFilter": "proved",
+        "proposalFilter": "other",
+        "touchedBy": "closed"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": true,
+        "proofs": "none",
+        "proofsFilter": "none",
+        "proposalFilter": "any",
+        "touchedBy": "none"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": true,
+        "proofs": "none",
+        "proofsFilter": "none",
+        "proposalFilter": "any",
+        "touchedBy": "open"
+      },
+      "after": {
+        "shown": true
+      }
+    },
+    {
+      "input": {
+        "changing": true,
+        "proofs": "none",
+        "proofsFilter": "none",
+        "proposalFilter": "any",
+        "touchedBy": "applied"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": true,
+        "proofs": "none",
+        "proofsFilter": "none",
+        "proposalFilter": "any",
+        "touchedBy": "closed"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": true,
+        "proofs": "none",
+        "proofsFilter": "none",
+        "proposalFilter": "touching",
+        "touchedBy": "none"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": true,
+        "proofs": "none",
+        "proofsFilter": "none",
+        "proposalFilter": "touching",
+        "touchedBy": "open"
+      },
+      "after": {
+        "shown": true
+      }
+    },
+    {
+      "input": {
+        "changing": true,
+        "proofs": "none",
+        "proofsFilter": "none",
+        "proposalFilter": "touching",
+        "touchedBy": "applied"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": true,
+        "proofs": "none",
+        "proofsFilter": "none",
+        "proposalFilter": "touching",
+        "touchedBy": "closed"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": true,
+        "proofs": "none",
+        "proofsFilter": "none",
+        "proposalFilter": "other",
+        "touchedBy": "none"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": true,
+        "proofs": "none",
+        "proofsFilter": "none",
+        "proposalFilter": "other",
+        "touchedBy": "open"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": true,
+        "proofs": "none",
+        "proofsFilter": "none",
+        "proposalFilter": "other",
+        "touchedBy": "applied"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": true,
+        "proofs": "none",
+        "proofsFilter": "none",
+        "proposalFilter": "other",
+        "touchedBy": "closed"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": true,
+        "proofs": "none",
+        "proofsFilter": "failing",
+        "proposalFilter": "any",
+        "touchedBy": "none"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": true,
+        "proofs": "none",
+        "proofsFilter": "failing",
+        "proposalFilter": "any",
+        "touchedBy": "open"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": true,
+        "proofs": "none",
+        "proofsFilter": "failing",
+        "proposalFilter": "any",
+        "touchedBy": "applied"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": true,
+        "proofs": "none",
+        "proofsFilter": "failing",
+        "proposalFilter": "any",
+        "touchedBy": "closed"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": true,
+        "proofs": "none",
+        "proofsFilter": "failing",
+        "proposalFilter": "touching",
+        "touchedBy": "none"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": true,
+        "proofs": "none",
+        "proofsFilter": "failing",
+        "proposalFilter": "touching",
+        "touchedBy": "open"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": true,
+        "proofs": "none",
+        "proofsFilter": "failing",
+        "proposalFilter": "touching",
+        "touchedBy": "applied"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": true,
+        "proofs": "none",
+        "proofsFilter": "failing",
+        "proposalFilter": "touching",
+        "touchedBy": "closed"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": true,
+        "proofs": "none",
+        "proofsFilter": "failing",
+        "proposalFilter": "other",
+        "touchedBy": "none"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": true,
+        "proofs": "none",
+        "proofsFilter": "failing",
+        "proposalFilter": "other",
+        "touchedBy": "open"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": true,
+        "proofs": "none",
+        "proofsFilter": "failing",
+        "proposalFilter": "other",
+        "touchedBy": "applied"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": true,
+        "proofs": "none",
+        "proofsFilter": "failing",
+        "proposalFilter": "other",
+        "touchedBy": "closed"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": true,
+        "proofs": "failing",
+        "proofsFilter": "any",
+        "proposalFilter": "any",
+        "touchedBy": "none"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": true,
+        "proofs": "failing",
+        "proofsFilter": "any",
+        "proposalFilter": "any",
+        "touchedBy": "open"
+      },
+      "after": {
+        "shown": true
+      }
+    },
+    {
+      "input": {
+        "changing": true,
+        "proofs": "failing",
+        "proofsFilter": "any",
+        "proposalFilter": "any",
+        "touchedBy": "applied"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": true,
+        "proofs": "failing",
+        "proofsFilter": "any",
+        "proposalFilter": "any",
+        "touchedBy": "closed"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": true,
+        "proofs": "failing",
+        "proofsFilter": "any",
+        "proposalFilter": "touching",
+        "touchedBy": "none"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": true,
+        "proofs": "failing",
+        "proofsFilter": "any",
+        "proposalFilter": "touching",
+        "touchedBy": "open"
+      },
+      "after": {
+        "shown": true
+      }
+    },
+    {
+      "input": {
+        "changing": true,
+        "proofs": "failing",
+        "proofsFilter": "any",
+        "proposalFilter": "touching",
+        "touchedBy": "applied"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": true,
+        "proofs": "failing",
+        "proofsFilter": "any",
+        "proposalFilter": "touching",
+        "touchedBy": "closed"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": true,
+        "proofs": "failing",
+        "proofsFilter": "any",
+        "proposalFilter": "other",
+        "touchedBy": "none"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": true,
+        "proofs": "failing",
+        "proofsFilter": "any",
+        "proposalFilter": "other",
+        "touchedBy": "open"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": true,
+        "proofs": "failing",
+        "proofsFilter": "any",
+        "proposalFilter": "other",
+        "touchedBy": "applied"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": true,
+        "proofs": "failing",
+        "proofsFilter": "any",
+        "proposalFilter": "other",
+        "touchedBy": "closed"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": true,
+        "proofs": "failing",
+        "proofsFilter": "proved",
+        "proposalFilter": "any",
+        "touchedBy": "none"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": true,
+        "proofs": "failing",
+        "proofsFilter": "proved",
+        "proposalFilter": "any",
+        "touchedBy": "open"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": true,
+        "proofs": "failing",
+        "proofsFilter": "proved",
+        "proposalFilter": "any",
+        "touchedBy": "applied"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": true,
+        "proofs": "failing",
+        "proofsFilter": "proved",
+        "proposalFilter": "any",
+        "touchedBy": "closed"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": true,
+        "proofs": "failing",
+        "proofsFilter": "proved",
+        "proposalFilter": "touching",
+        "touchedBy": "none"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": true,
+        "proofs": "failing",
+        "proofsFilter": "proved",
+        "proposalFilter": "touching",
+        "touchedBy": "open"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": true,
+        "proofs": "failing",
+        "proofsFilter": "proved",
+        "proposalFilter": "touching",
+        "touchedBy": "applied"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": true,
+        "proofs": "failing",
+        "proofsFilter": "proved",
+        "proposalFilter": "touching",
+        "touchedBy": "closed"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": true,
+        "proofs": "failing",
+        "proofsFilter": "proved",
+        "proposalFilter": "other",
+        "touchedBy": "none"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": true,
+        "proofs": "failing",
+        "proofsFilter": "proved",
+        "proposalFilter": "other",
+        "touchedBy": "open"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": true,
+        "proofs": "failing",
+        "proofsFilter": "proved",
+        "proposalFilter": "other",
+        "touchedBy": "applied"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": true,
+        "proofs": "failing",
+        "proofsFilter": "proved",
+        "proposalFilter": "other",
+        "touchedBy": "closed"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": true,
+        "proofs": "failing",
+        "proofsFilter": "none",
+        "proposalFilter": "any",
+        "touchedBy": "none"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": true,
+        "proofs": "failing",
+        "proofsFilter": "none",
+        "proposalFilter": "any",
+        "touchedBy": "open"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": true,
+        "proofs": "failing",
+        "proofsFilter": "none",
+        "proposalFilter": "any",
+        "touchedBy": "applied"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": true,
+        "proofs": "failing",
+        "proofsFilter": "none",
+        "proposalFilter": "any",
+        "touchedBy": "closed"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": true,
+        "proofs": "failing",
+        "proofsFilter": "none",
+        "proposalFilter": "touching",
+        "touchedBy": "none"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": true,
+        "proofs": "failing",
+        "proofsFilter": "none",
+        "proposalFilter": "touching",
+        "touchedBy": "open"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": true,
+        "proofs": "failing",
+        "proofsFilter": "none",
+        "proposalFilter": "touching",
+        "touchedBy": "applied"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": true,
+        "proofs": "failing",
+        "proofsFilter": "none",
+        "proposalFilter": "touching",
+        "touchedBy": "closed"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": true,
+        "proofs": "failing",
+        "proofsFilter": "none",
+        "proposalFilter": "other",
+        "touchedBy": "none"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": true,
+        "proofs": "failing",
+        "proofsFilter": "none",
+        "proposalFilter": "other",
+        "touchedBy": "open"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": true,
+        "proofs": "failing",
+        "proofsFilter": "none",
+        "proposalFilter": "other",
+        "touchedBy": "applied"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": true,
+        "proofs": "failing",
+        "proofsFilter": "none",
+        "proposalFilter": "other",
+        "touchedBy": "closed"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": true,
+        "proofs": "failing",
+        "proofsFilter": "failing",
+        "proposalFilter": "any",
+        "touchedBy": "none"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": true,
+        "proofs": "failing",
+        "proofsFilter": "failing",
+        "proposalFilter": "any",
+        "touchedBy": "open"
+      },
+      "after": {
+        "shown": true
+      }
+    },
+    {
+      "input": {
+        "changing": true,
+        "proofs": "failing",
+        "proofsFilter": "failing",
+        "proposalFilter": "any",
+        "touchedBy": "applied"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": true,
+        "proofs": "failing",
+        "proofsFilter": "failing",
+        "proposalFilter": "any",
+        "touchedBy": "closed"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": true,
+        "proofs": "failing",
+        "proofsFilter": "failing",
+        "proposalFilter": "touching",
+        "touchedBy": "none"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": true,
+        "proofs": "failing",
+        "proofsFilter": "failing",
+        "proposalFilter": "touching",
+        "touchedBy": "open"
+      },
+      "after": {
+        "shown": true
+      }
+    },
+    {
+      "input": {
+        "changing": true,
+        "proofs": "failing",
+        "proofsFilter": "failing",
+        "proposalFilter": "touching",
+        "touchedBy": "applied"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": true,
+        "proofs": "failing",
+        "proofsFilter": "failing",
+        "proposalFilter": "touching",
+        "touchedBy": "closed"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": true,
+        "proofs": "failing",
+        "proofsFilter": "failing",
+        "proposalFilter": "other",
+        "touchedBy": "none"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": true,
+        "proofs": "failing",
+        "proofsFilter": "failing",
+        "proposalFilter": "other",
+        "touchedBy": "open"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": true,
+        "proofs": "failing",
+        "proofsFilter": "failing",
+        "proposalFilter": "other",
+        "touchedBy": "applied"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": true,
+        "proofs": "failing",
+        "proofsFilter": "failing",
+        "proposalFilter": "other",
+        "touchedBy": "closed"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": true,
+        "proofs": "pending",
+        "proofsFilter": "any",
+        "proposalFilter": "any",
+        "touchedBy": "none"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": true,
+        "proofs": "pending",
+        "proofsFilter": "any",
+        "proposalFilter": "any",
+        "touchedBy": "open"
+      },
+      "after": {
+        "shown": true
+      }
+    },
+    {
+      "input": {
+        "changing": true,
+        "proofs": "pending",
+        "proofsFilter": "any",
+        "proposalFilter": "any",
+        "touchedBy": "applied"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": true,
+        "proofs": "pending",
+        "proofsFilter": "any",
+        "proposalFilter": "any",
+        "touchedBy": "closed"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": true,
+        "proofs": "pending",
+        "proofsFilter": "any",
+        "proposalFilter": "touching",
+        "touchedBy": "none"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": true,
+        "proofs": "pending",
+        "proofsFilter": "any",
+        "proposalFilter": "touching",
+        "touchedBy": "open"
+      },
+      "after": {
+        "shown": true
+      }
+    },
+    {
+      "input": {
+        "changing": true,
+        "proofs": "pending",
+        "proofsFilter": "any",
+        "proposalFilter": "touching",
+        "touchedBy": "applied"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": true,
+        "proofs": "pending",
+        "proofsFilter": "any",
+        "proposalFilter": "touching",
+        "touchedBy": "closed"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": true,
+        "proofs": "pending",
+        "proofsFilter": "any",
+        "proposalFilter": "other",
+        "touchedBy": "none"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": true,
+        "proofs": "pending",
+        "proofsFilter": "any",
+        "proposalFilter": "other",
+        "touchedBy": "open"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": true,
+        "proofs": "pending",
+        "proofsFilter": "any",
+        "proposalFilter": "other",
+        "touchedBy": "applied"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": true,
+        "proofs": "pending",
+        "proofsFilter": "any",
+        "proposalFilter": "other",
+        "touchedBy": "closed"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": true,
+        "proofs": "pending",
+        "proofsFilter": "proved",
+        "proposalFilter": "any",
+        "touchedBy": "none"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": true,
+        "proofs": "pending",
+        "proofsFilter": "proved",
+        "proposalFilter": "any",
+        "touchedBy": "open"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": true,
+        "proofs": "pending",
+        "proofsFilter": "proved",
+        "proposalFilter": "any",
+        "touchedBy": "applied"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": true,
+        "proofs": "pending",
+        "proofsFilter": "proved",
+        "proposalFilter": "any",
+        "touchedBy": "closed"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": true,
+        "proofs": "pending",
+        "proofsFilter": "proved",
+        "proposalFilter": "touching",
+        "touchedBy": "none"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": true,
+        "proofs": "pending",
+        "proofsFilter": "proved",
+        "proposalFilter": "touching",
+        "touchedBy": "open"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": true,
+        "proofs": "pending",
+        "proofsFilter": "proved",
+        "proposalFilter": "touching",
+        "touchedBy": "applied"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": true,
+        "proofs": "pending",
+        "proofsFilter": "proved",
+        "proposalFilter": "touching",
+        "touchedBy": "closed"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": true,
+        "proofs": "pending",
+        "proofsFilter": "proved",
+        "proposalFilter": "other",
+        "touchedBy": "none"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": true,
+        "proofs": "pending",
+        "proofsFilter": "proved",
+        "proposalFilter": "other",
+        "touchedBy": "open"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": true,
+        "proofs": "pending",
+        "proofsFilter": "proved",
+        "proposalFilter": "other",
+        "touchedBy": "applied"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": true,
+        "proofs": "pending",
+        "proofsFilter": "proved",
+        "proposalFilter": "other",
+        "touchedBy": "closed"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": true,
+        "proofs": "pending",
+        "proofsFilter": "none",
+        "proposalFilter": "any",
+        "touchedBy": "none"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": true,
+        "proofs": "pending",
+        "proofsFilter": "none",
+        "proposalFilter": "any",
+        "touchedBy": "open"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": true,
+        "proofs": "pending",
+        "proofsFilter": "none",
+        "proposalFilter": "any",
+        "touchedBy": "applied"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": true,
+        "proofs": "pending",
+        "proofsFilter": "none",
+        "proposalFilter": "any",
+        "touchedBy": "closed"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": true,
+        "proofs": "pending",
+        "proofsFilter": "none",
+        "proposalFilter": "touching",
+        "touchedBy": "none"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": true,
+        "proofs": "pending",
+        "proofsFilter": "none",
+        "proposalFilter": "touching",
+        "touchedBy": "open"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": true,
+        "proofs": "pending",
+        "proofsFilter": "none",
+        "proposalFilter": "touching",
+        "touchedBy": "applied"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": true,
+        "proofs": "pending",
+        "proofsFilter": "none",
+        "proposalFilter": "touching",
+        "touchedBy": "closed"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": true,
+        "proofs": "pending",
+        "proofsFilter": "none",
+        "proposalFilter": "other",
+        "touchedBy": "none"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": true,
+        "proofs": "pending",
+        "proofsFilter": "none",
+        "proposalFilter": "other",
+        "touchedBy": "open"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": true,
+        "proofs": "pending",
+        "proofsFilter": "none",
+        "proposalFilter": "other",
+        "touchedBy": "applied"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": true,
+        "proofs": "pending",
+        "proofsFilter": "none",
+        "proposalFilter": "other",
+        "touchedBy": "closed"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": true,
+        "proofs": "pending",
+        "proofsFilter": "failing",
+        "proposalFilter": "any",
+        "touchedBy": "none"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": true,
+        "proofs": "pending",
+        "proofsFilter": "failing",
+        "proposalFilter": "any",
+        "touchedBy": "open"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": true,
+        "proofs": "pending",
+        "proofsFilter": "failing",
+        "proposalFilter": "any",
+        "touchedBy": "applied"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": true,
+        "proofs": "pending",
+        "proofsFilter": "failing",
+        "proposalFilter": "any",
+        "touchedBy": "closed"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": true,
+        "proofs": "pending",
+        "proofsFilter": "failing",
+        "proposalFilter": "touching",
+        "touchedBy": "none"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": true,
+        "proofs": "pending",
+        "proofsFilter": "failing",
+        "proposalFilter": "touching",
+        "touchedBy": "open"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": true,
+        "proofs": "pending",
+        "proofsFilter": "failing",
+        "proposalFilter": "touching",
+        "touchedBy": "applied"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": true,
+        "proofs": "pending",
+        "proofsFilter": "failing",
+        "proposalFilter": "touching",
+        "touchedBy": "closed"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": true,
+        "proofs": "pending",
+        "proofsFilter": "failing",
+        "proposalFilter": "other",
+        "touchedBy": "none"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": true,
+        "proofs": "pending",
+        "proofsFilter": "failing",
+        "proposalFilter": "other",
+        "touchedBy": "open"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": true,
+        "proofs": "pending",
+        "proofsFilter": "failing",
+        "proposalFilter": "other",
+        "touchedBy": "applied"
+      },
+      "after": {
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "changing": true,
+        "proofs": "pending",
+        "proofsFilter": "failing",
+        "proposalFilter": "other",
+        "touchedBy": "closed"
+      },
+      "after": {
+        "shown": false
+      }
+    }
+  ]
+}

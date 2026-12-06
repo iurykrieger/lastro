@@ -199,6 +199,16 @@ export function openInBrowser(url, env = process.env) {
   }
 }
 
+const SOURCES = { env: "LASTRO_REVIEWER", claude: "the Claude account signed in on this machine", codex: "the Codex account signed in on this machine", git: "git's user.email" };
+
+/** One line on who will be recorded as the reviewer (`lastro whoami`): the name and where it came from. */
+export function reviewerLine(ws) {
+  const r = runCli(ws, "whoami", { timeout: 30_000 });
+  const who = typeof r.body.reviewer === "string" ? r.body.reviewer : "";
+  if (r.code !== 0 || !who) return "No reviewer name was found: the review UI asks the user for theirs.";
+  return `Reviewer: ${who} (from ${SOURCES[r.body.source] ?? r.body.source}); each answer is recorded as theirs.`;
+}
+
 /** The review in the chat: when the review UI is off (`"ui": false`) or cannot start. */
 function chatReview(ws, input, s, line, uiError) {
   const key = proposalKey(s);
@@ -214,7 +224,7 @@ function chatReview(ws, input, s, line, uiError) {
     systemMessage: uiError ? `${renderBoard(s)}\n\nThe review UI could not start: ${uiError}` : renderBoard(s),
     hookSpecificOutput: {
       hookEventName: "PostToolUse",
-      additionalContext: `Show the user this review exactly as written (Markdown), then ask for the open decisions and each intent:\n\n${renderReview(s)}${why}`,
+      additionalContext: `Show the user this review exactly as written (Markdown), then ask for the open decisions and each intent:\n\n${renderReview(s)}\n\n${reviewerLine(ws)}${why}`,
     },
   };
 }
@@ -324,14 +334,16 @@ export function handle(event, input, env = process.env) {
             : opened
               ? `Lastro opened ${ui.url} in the user's default browser.`
               : `Ask the user to open ${ui.url} in a browser.`;
+        const reviewer = reviewerLine(ws);
         return {
-          systemMessage: `${renderBoard(s)}\n\nReview ${s.proposal.id} in the review UI: ${ui.url}`,
+          systemMessage: `${renderBoard(s)}\n\nReview ${s.proposal.id} in the review UI: ${ui.url}\n${reviewer}`,
           hookSpecificOutput: {
             hookEventName: "PostToolUse",
             additionalContext: [
               `Lastro started the review UI for ${s.proposal.id}: ${ui.url}`,
+              reviewer,
               where,
-              `Then tell the user in one line that the review of ${s.proposal.id} is open in the review UI, with the address, and wait. Do not ask the decisions or the intents in the chat: the user answers them in the UI, which records each one as theirs.`,
+              `Then tell the user in one line that the review of ${s.proposal.id} is open in the review UI, with the address and who will be recorded as the reviewer, and wait. Do not ask the decisions or the intents in the chat: the user answers them in the UI, which records each one as theirs.`,
               `When they say they are done, run \`${ws.config.cli} status ${s.proposal.id}\`: once it is approved, derive the proofs. Until then source edits stay blocked.`,
             ].join("\n"),
           },

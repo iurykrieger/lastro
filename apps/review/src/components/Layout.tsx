@@ -7,19 +7,38 @@ import { href } from "@/lib/router";
 import { knownPeople, useWorkspace } from "@/lib/workspace";
 import { cn } from "@/lib/utils";
 
-/** Who is reviewing. Remembered in this browser; the server's default is LASTRO_REVIEWER or `git config user.name`. */
+/** Where the server's default reviewer came from, as the header says it. */
+const SOURCE_LABEL: Record<string, string> = { env: "LASTRO_REVIEWER", claude: "Claude account", codex: "Codex account", git: "git email" };
+
+/**
+ * Who is reviewing. Remembered in this browser; the server's default is the first name found among LASTRO_REVIEWER,
+ * the Claude account, the Codex account and git's email, and the header says which one it came from.
+ */
 function ReviewerPicker() {
   const { reviewer, setReviewer, data } = useWorkspace();
+  const source = data && reviewer === data.reviewer ? SOURCE_LABEL[data.reviewerSource] : undefined;
   const [editing, setEditing] = useState(false);
   const [name, setName] = useState(reviewer);
   const people = knownPeople(data);
   if (!editing && reviewer)
     return (
-      <button type="button" className="flex items-center gap-2 rounded-md px-2 py-1 text-sm hover:bg-accent" onClick={() => (setName(reviewer), setEditing(true))} aria-label={`Reviewing as ${reviewer}. Change reviewer`}>
+      <button
+        type="button"
+        className="flex items-center gap-2 rounded-md px-2 py-1 text-sm hover:bg-accent"
+        onClick={() => (setName(reviewer), setEditing(true))}
+        aria-label={`Reviewing as ${reviewer}. Change reviewer`}
+        title={source ? `Reviewing as ${reviewer}, from ${source}. Click to change it.` : `Reviewing as ${reviewer}. Click to change it.`}
+      >
         <Person name={reviewer} />
         <span className="hidden sm:inline">
           <span className="text-muted-foreground">Reviewing as </span>
           <strong data-testid="reviewer">{reviewer}</strong>
+          {source && (
+            <span className="text-muted-foreground" data-testid="reviewer-source">
+              {" "}
+              · from {source}
+            </span>
+          )}
         </span>
       </button>
     );

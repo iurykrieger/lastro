@@ -66,6 +66,8 @@ export function CliOverview() {
                                                 from .lastro/proof/); --json adds each line's quote
   apply <P>                                     write the proofs to .lastro/proof/ and sync .lastro/usecases/
   regress [<module.js>] [--export name]         run every use case's passed proofs alone
+  whoami                                        the reviewer Lastro would use on this machine and its source
+                                                (env, claude, codex, git or none), as JSON
   ui [<P>] [--port N]                           serve the review UI on 127.0.0.1 (first free port from 5175, or
                                                 the running one: .lastro/plugin/ui.json) and print the proposal's
                                                 page as { url, pid }; it stops after 30 minutes without a request
@@ -264,6 +266,19 @@ $ lastro-go prove P-001 --cmd "python3 decide.py" --prover ./target/release/last
       <H2>regress</H2>
       <P>Runs every use case's passed proofs alone, against the declared subjects or one module. Exit 1 on any regression. Pending and failed proofs derived from a use case are not regression tests yet.</P>
       <Code lang="json" title="lastro regress ./shipping.mjs · stdout" code={OUT.regress} />
+
+      <H2>whoami</H2>
+      <P>
+        Prints the reviewer Lastro would use on this machine and where the name came from, as <C>{"{ reviewer, source }"}</C>. The first source that gives a
+        person's name wins: <C>LASTRO_REVIEWER</C> (<C>env</C>; set but empty, every reviewer types their name), the Claude account signed in on this machine
+        (<C>claude</C>: the display name in Claude Code's <C>.claude.json</C>, or the Claude desktop app's record), the Codex account signed in on this machine
+        (<C>codex</C>: the name in Codex's <C>auth.json</C>), and the part before the <C>@</C> of git's <C>user.email</C> (<C>git</C>). With none, the source is{" "}
+        <C>none</C> and the review UI asks for a name. An account without a display name gives the part of its email before the <C>@</C>; the full email is never
+        printed. Only the name and email are read from a record, never a token or API key, and nothing goes over the network. An agent's name (claude, codex,
+        agent, assistant, ai, bot) is refused from any source, and the next one is tried. <C>lastro ui</C> starts the review app with this reviewer;{" "}
+        <C>lastro review --as</C> still records the name it is given.
+      </P>
+      <Code lang="json" title="lastro whoami · stdout" code={`{\n  "reviewer": "Iury",\n  "source": "claude"\n}`} />
 
       <H2>Global flags</H2>
       <DataTable

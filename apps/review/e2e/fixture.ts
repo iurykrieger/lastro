@@ -15,6 +15,21 @@ import { DERIVE_PROOFS_SCHEMA, DERIVE_PROOFS_SYSTEM, PROPOSE_SCHEMA, PROPOSE_SYS
 
 export const WORK_DIR = join(dirname(fileURLToPath(import.meta.url)), ".work", ".lastro");
 
+/**
+ * A home folder where a Claude account is signed in, for the server that finds its reviewer from the account
+ * (port 4177): Claude Code's account record, with a token next to the name that must never reach the page.
+ */
+export const ACCOUNT_HOME = join(dirname(fileURLToPath(import.meta.url)), ".work", "home");
+export const ACCOUNT_SECRET = "sk-ant-api03-never-shown";
+
+export function writeAccountHome() {
+  mkdirSync(ACCOUNT_HOME, { recursive: true });
+  writeJson(join(ACCOUNT_HOME, ".claude.json"), {
+    primaryApiKey: ACCOUNT_SECRET,
+    oauthAccount: { accountUuid: "00000000-0000-0000-0000-000000000000", displayName: "Iury", emailAddress: "iury@example.com", organizationName: "Acme" },
+  });
+}
+
 const PROSE = `# Raise the free shipping threshold
 
 Free shipping now starts at 150 instead of 100, because margins on small orders went negative.

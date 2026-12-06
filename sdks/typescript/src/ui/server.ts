@@ -12,8 +12,8 @@
  * its own. Reviewers on one machine share this server (actions are applied one at a time to the latest file, and every
  * open page reloads on change); reviewers on other machines share the files through git.
  */
-import { execFileSync } from "node:child_process";
 import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, statSync, unlinkSync, watch, type FSWatcher } from "node:fs";
+import { AGENT_NAMES, findReviewer, type ReviewerSource } from "../reviewer.js";
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from "node:http";
 import { dirname, extname, join, normalize, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -68,8 +68,10 @@ export interface HandoffTurn {
 export interface WorkspaceSnapshot {
   /** The `.lastro/` folder the server reads and writes. */
   dir: string;
-  /** The default reviewer: LASTRO_REVIEWER, else `git config user.name`. */
+  /** The default reviewer (see findReviewer): LASTRO_REVIEWER, the Claude account, the Codex account, git's email. */
   reviewer: string;
+  /** Where the default reviewer's name came from: "env", "claude", "codex", "git" or "none". */
+  reviewerSource: ReviewerSource;
   /** How "recombine" reaches the LLM: Claude (ANTHROPIC_API_KEY set) or a handoff file an agent answers. */
   llm: "anthropic" | "handoff";
   useCases: UseCase[];
@@ -104,8 +106,7 @@ export interface ReviewResult {
   note?: string;
 }
 
-/** Names an agent would use. Intents are reviewed by people; the agent is their author, never a reviewer. */
-export const AGENT_NAMES = /^(claude|codex|agent|assistant|ai|bot)$/i;
+export { AGENT_NAMES };
 
 export class ApiError extends Error {
   constructor(
@@ -152,14 +153,9 @@ export function transcriptsOf(dir: string, proposals: Proposal[]): Record<string
   return out;
 }
 
-/** The reviewer the page starts with: LASTRO_REVIEWER (even empty, which makes every reviewer say who they are), else git's user.name. */
+/** The reviewer the page starts with: the name findReviewer gives (empty, every reviewer says who they are). */
 export function defaultReviewer(): string {
-  if (process.env.LASTRO_REVIEWER !== undefined) return process.env.LASTRO_REVIEWER.trim();
-  try {
-    return execFileSync("git", ["config", "user.name"], { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }).trim();
-  } catch {
-    return "";
-  }
+  return findReviewer().reviewer;
 }
 
 /** The same handoff the CLI uses (`--llm handoff`): one request file per question, the answer next to it. */
@@ -219,7 +215,7 @@ export function createReviewApi(dir: string) {
     const proposals = ws.proposals();
     return {
       dir,
-      reviewer: defaultReviewer(),
+      ...((r) => ({ reviewer: r.reviewer, reviewerSource: r.source }))(findReviewer()),
       llm: process.env.ANTHROPIC_API_KEY ? "anthropic" : "handoff",
       useCases: ws.useCases(),
       // The models the Behavior panel draws proofs over (config.json); none when the workspace has no config yet.

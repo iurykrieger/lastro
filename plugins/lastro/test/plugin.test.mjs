@@ -7,7 +7,7 @@ import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFile
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { browserOf, handle } from "../scripts/lastro-plugin.mjs";
+import { browserOf, handle, reviewerLine } from "../scripts/lastro-plugin.mjs";
 import { classify, editedPaths, globToRegExp, isReviewCommand, loadWorkspace, renderBoard, renderLine, renderReview, snapshot, tally, wordDiff, wrap } from "../scripts/lib.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -216,6 +216,9 @@ test("a new proposal opens in the review UI once; another command does not open 
     assert.match(first.hookSpecificOutput.additionalContext, /Do not ask the decisions or the intents in the chat/);
     assert.doesNotMatch(first.hookSpecificOutput.additionalContext, /Show the user this review/);
     assert.match(first.systemMessage, /Review P-001 in the review UI: http:\/\/127\.0\.0\.1:/);
+    // One line on who will be recorded as the reviewer, in the user's message and the agent's.
+    assert.match(first.systemMessage, /\n(Reviewer: .+ \(from .+\); each answer is recorded as theirs\.|No reviewer name was found: the review UI asks the user for theirs\.)$/);
+    assert.match(first.hookSpecificOutput.additionalContext, /^(Reviewer: |No reviewer name was found)/m);
     // The same proposal, nothing new: one line, no second server, in this session or another.
     assert.equal(bash("lastro status P-001").hookSpecificOutput.additionalContext, "Lastro P-001 · review 0/4 intents approved · 0/1 decisions answered. The review is open in the review UI; wait for the user.");
     assert.match(bash("lastro status", "s2").hookSpecificOutput.additionalContext, /open in the review UI; wait/);
@@ -418,7 +421,9 @@ test("the review reads one item per line, grouped by use case, with the quote ea
 
   // After a lastro command, while the review is open, the agent gets it to show as-is.
   const out = handle("PostToolUse", { cwd: dir, tool_name: "Bash", tool_input: { command: "lastro status" } }, claude);
-  assert.ok(out.hookSpecificOutput.additionalContext.endsWith(review));
+  assert.ok(out.hookSpecificOutput.additionalContext.includes(review));
+  // Then one line on who will be recorded as the reviewer.
+  assert.ok(out.hookSpecificOutput.additionalContext.endsWith(`${review}\n\n${reviewerLine(loadWorkspace(dir))}`));
 
   lastro(dir, "review", "P-001", "--as", "ana", "answer", "D1", "1");
   lastro(dir, "review", "P-001", "--as", "ana", "approve", "I-01");
@@ -566,4 +571,30 @@ test("after the run, the review lists the snapshots, the unexpected changes and 
   assert.match(settled, /accepted by bob/);
   assert.doesNotMatch(settled, /Sign-offs due/);
   assert.ok(isReviewCommand("lastro review P-009 --as ana signoff I-01"));
+});
+
+/** Runs f with these environment variables (undefined unsets one), then puts the old values back. */
+function withEnv(vars, f) {
+  const saved = Object.fromEntries(Object.keys(vars).map((k) => [k, process.env[k]]));
+  for (const [k, v] of Object.entries(vars)) v === undefined ? delete process.env[k] : (process.env[k] = v);
+  try {
+    return f();
+  } finally {
+    for (const [k, v] of Object.entries(saved)) v === undefined ? delete process.env[k] : (process.env[k] = v);
+  }
+}
+
+test("the plugin says in one line who will be recorded as the reviewer, and where the name came from", { skip }, () => {
+  const ws = loadWorkspace(planned());
+  const home = mkdtempSync(join(tmpdir(), "lastro-home-"));
+  const account = { HOME: home, USERPROFILE: home, APPDATA: join(home, "AppData"), CLAUDE_CONFIG_DIR: home, CODEX_HOME: join(home, ".codex"), GIT_CONFIG_GLOBAL: join(home, "gitconfig"), GIT_CONFIG_NOSYSTEM: "1" };
+  writeFileSync(join(home, "gitconfig"), "");
+  writeFileSync(join(home, ".claude.json"), JSON.stringify({ primaryApiKey: "sk-secret", oauthAccount: { displayName: "Iury", emailAddress: "iury@example.com" } }));
+  withEnv({ ...account, LASTRO_REVIEWER: undefined }, () => {
+    const line = reviewerLine(ws);
+    assert.equal(line, "Reviewer: Iury (from the Claude account signed in on this machine); each answer is recorded as theirs.");
+    assert.doesNotMatch(line, /sk-secret|example\.com/);
+  });
+  withEnv({ ...account, LASTRO_REVIEWER: "Ana" }, () => assert.equal(reviewerLine(ws), "Reviewer: Ana (from LASTRO_REVIEWER); each answer is recorded as theirs."));
+  withEnv({ ...account, LASTRO_REVIEWER: "" }, () => assert.equal(reviewerLine(ws), "No reviewer name was found: the review UI asks the user for theirs."));
 });

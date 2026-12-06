@@ -116,7 +116,7 @@ public static class Notation
 
     private static string QuoteLine(string q) => $"-- \"{Space.Replace(q, " ").Trim()}\"";
 
-    private static List<string> SortedKeys(Env input)
+    internal static List<string> SortedKeys(Env input)
     {
         var keys = input.Keys.ToList();
         keys.Sort(StringComparer.Ordinal);

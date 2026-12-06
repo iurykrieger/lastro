@@ -20,11 +20,16 @@ public static partial class Proposals
     public static List<string> ConditionLines(ProofEntry p, Model? model)
     {
         var c = p.Check;
-        if (c.Kind == "scenario") return [Notation.ScenarioLine(c, model)];
+        // A prompt, so the one-line symbol notation (Show) the other prompts use, not the readable notation.
+        if (c.Kind == "scenario")
+        {
+            var input = c.Input ?? new Env();
+            return [$"given {string.Join(", ", Notation.SortedKeys(input).Select(k => $"in.{k} = {Notation.ValueText(input[k])}"))}; expect {Lsl.Show(c.Expect!)}"];
+        }
         var conds = new List<Expr>();
         if (c.Requires is not null) conds.AddRange(Notation.ConditionsOf(c.Requires));
         if (c.Ensures is not null) conds.AddRange(Notation.ConditionsOf(c.Ensures));
-        return [.. conds.Select(e => Notation.ExprText(e, model))];
+        return [.. conds.Select(Lsl.Show)];
     }
 
     /// <summary>

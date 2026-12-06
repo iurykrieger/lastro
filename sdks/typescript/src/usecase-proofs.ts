@@ -6,7 +6,8 @@
  * regression tests once they pass against the code (`lastro prove --usecases`). A failing one goes to the user:
  * the code is the reference, so either the description is wrong (a proposal fixes it) or the code has a bug.
  */
-import { conditionCount, conditionsOf, notationExpr, scenarioLine } from "./spec/notation.js";
+import { conditionCount, conditionsOf, notationValue } from "./spec/notation.js";
+import { show } from "./spec/expr.js";
 import type { Model } from "./types.js";
 import type { Proposal } from "./proposal.js";
 import { becauseFromAnswer, checkFromAnswer, pad, passedProofs, ProposalError, runProofs, type ProofEntry, type ProofOutcome, type ProofSetup, type RunOptions, type UseCase } from "./proposal.js";
@@ -204,10 +205,11 @@ export interface QuoteBackfill {
 }
 
 /** The condition lines of a proof in the readable notation, in the order its quotes follow. */
-export function conditionLines(proof: ProofEntry, model?: Model): string[] {
+export function conditionLines(proof: ProofEntry, _model?: Model): string[] {
+  // A prompt, so the one-line symbol notation (`show`) the other prompts use, not the readable notation.
   const c = proof.check;
-  if (c.kind === "scenario") return [scenarioLine(c.input, c.expect, model)];
-  return [...(c.requires ? conditionsOf(c.requires) : []), ...conditionsOf(c.ensures)].map((e) => notationExpr(e, model));
+  if (c.kind === "scenario") return [`given ${Object.keys(c.input).sort().map((k) => `in.${k} = ${notationValue(c.input[k]!)}`).join(", ")}; expect ${show(c.expect)}`];
+  return [...(c.requires ? conditionsOf(c.requires) : []), ...conditionsOf(c.ensures)].map((e) => show(e));
 }
 
 /**

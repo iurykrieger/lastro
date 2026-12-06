@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"strings"
 )
 
 // Quotes for established proofs (lastro derive --quotes, P-010): link every proof with no quotes
@@ -33,8 +34,14 @@ type QuoteBackfill struct {
 // quotes follow.
 func ConditionLines(p ProofEntry, model *Model) []string {
 	c := p.Check
+	// A prompt, so the one-line symbol notation (Show) the other prompts use, not the readable notation.
 	if c.Kind == "scenario" {
-		return []string{ScenarioLine(c, model)}
+		keys, env := scenarioInputs(c)
+		parts := make([]string, len(keys))
+		for i, k := range keys {
+			parts[i] = "in." + k + " = " + NotationValue(env[k])
+		}
+		return []string{"given " + strings.Join(parts, ", ") + "; expect " + Show(*c.Expect)}
 	}
 	conds := []Expr{}
 	if c.Requires != nil {
@@ -45,7 +52,7 @@ func ConditionLines(p ProofEntry, model *Model) []string {
 	}
 	out := make([]string, len(conds))
 	for i, e := range conds {
-		out[i] = NotationExpr(e, model)
+		out[i] = Show(e)
 	}
 	return out
 }

@@ -4,7 +4,7 @@
   "slug": "visual-review-with-shadcn",
   "name": "Rebuild the review app on shadcn/ui and AI Elements, and show each intent's behavior as a picture",
   "description": "Moves the review app to copied shadcn/ui components and AI Elements patterns with a sidebar layout and command palette, adds a Behavior view per intent and proposal (heat maps over the domain, statecharts, flows, before and after), adds a third AI step, lastro visualize, that proposes views from a fixed catalog, and moves the three apps onto one shared kit, and shows how the AI reached the intents.",
-  "status": "open",
+  "status": "changes-requested",
   "submittedBy": "Iury",
   "prose": "# Rebuild the review app on shadcn/ui and AI Elements, and show each intent's behavior as a picture\n\nA reviewer approves intents before any code exists, so the review app has to make the behavior an intent decides\neasy to see, not only easy to read. Today every screen is prose, badges and tables drawn with a handful of\nhand-written components. This change rebuilds the review app's layout on the current shadcn/ui components and its\nAI Elements patterns, and gives every proposal and every intent a Behavior view: graphs, charts and statecharts that\nshow what the approved behavior will be. Nothing here judges code: proofs stay the only verdicts, and every picture\nis evidence drawn from the same files the proofs are drawn from.\n\n## One component kit, shared by the three apps\n\nThe review app, the sandbox and the docs site use one component kit, the workspace package `@lastro/ui` in\n`packages/ui`, instead of each keeping its own hand-written components. The kit holds the shadcn/ui components\n(sidebar, sheet, dialog, command palette, data table, chart, tooltip and the ones the apps already use) under\n`packages/ui/src/components/ui`, and the AI Elements patterns under `packages/ui/src/components/ai-elements`: Trace\nfor steps, Code Block for code, proof expressions and diffs, Plan for a proposal's outline, Tool for a proof run,\nQuestionnaire for decisions, and the workflow Canvas, Node and Edge for graphs. It also holds the Behavior pictures\ndescribed below, so the sandbox can show them too. The components are copied as source, in the repository's existing\nstyle, so every app builds offline with no registry call; the shadcn CLI's registry is only a convenience for whoever\nadds a component later. Each copied component says in a header comment which shadcn or AI Elements page it came from,\nso a person or a coding agent can add the next one from the same page. Charts use Recharts through the shadcn Chart\ncomponent, and graphs use React Flow through the Canvas pattern; nothing else new is added. The sandbox and the docs\nsite move to the kit with their pages, routes and behavior unchanged, and their Playwright tests keep passing.\n\n## The new layout\n\nThe app opens on a sidebar with the inbox of what waits for the reviewer, the proposals, the features and the map\n(from proposal P-008). The proposal page keeps its tabs (Intents, Decisions, Proofs, Timeline, Code) and adds a\nBehavior tab. Selecting an intent opens it beside the list instead of on a new page, with its feature before and\nafter, its quote, the proofs it replaces and the review buttons, as today. A command palette (Ctrl+K or Cmd+K) jumps\nto any proposal, intent, feature or proof by id or name. Every action keeps the keys P-008 gives it, and every screen\nkeeps the explanation P-008 adds. The review still goes through the TS SDK's `reviewProposal`; the layout changes\nnothing in how a review is recorded.\n\n## The Behavior view\n\nEach intent gets a Behavior panel and each proposal a Behavior tab that put together the panels of its intents. A\npanel shows the decided behavior with the picture that fits the model the intent's proofs run over:\n\n- a decision table and a heat map of the verdict over the finite domain, when the clause ranges over declared\n  inputs: each cell is one input combination, colored by what the rule says the output is, so the reviewer sees the\n  whole space the proof will cover;\n- a statechart drawn with nodes and edges, when the feature has a state-machine model (proposal P-006): states,\n  events on the edges, the initial state, and the transitions the intent adds, changes or removes highlighted;\n- a flow of steps, when the intent changes the order of actions in a scenario;\n- a before and after pair of the same picture, when the intent modifies a feature that already has a model.\n\nBefore proofs are derived, the panel shows the feature's description before and after and says that the picture\nappears once the proofs are derived. Next to each picture sits the rule in text, in the readable notation Lastro\nuses to show proofs (`renderProof`, from proposal P-010), so the picture never stands alone. A picture is computed by the app from the proposal, the\nmodels and the proofs; the same files always give the same picture.\n\n## Views proposed by the AI\n\nProposing views becomes Lastro's third AI step, next to intent extraction and proof derivation: `lastro visualize <P>\n[<intent>]` (and `visualize()` in the SDKs) asks the LLM, through the same transports and handoff files as the other\nsteps (step \"visualize\"), for views of a proposal's intents. It runs on demand, at any time after extraction, and\nnever during extraction or derivation. A view is a small JSON document that names one picture from a fixed catalog\n(table, heat map, line or bar chart, statechart, flow, before and after) and the model fields it plots, never code\nand never an expression to evaluate. The SDK validates each view against the catalog and the model, drops one that\nnames an unknown kind or field with a warning in the command's output, and stores the valid ones in the proposal\nunder `views`, each with the SHA-256 of its canonical JSON. Running it again replaces the proposal's proposed views\nfor the intents it covers. Views decide no verdict, change no proof and need no approval. The review app draws a\nproposed view with the same components as the computed ones and labels it as proposed by the AI; a proposed view\nnever replaces a computed one, it only adds. The step, its prompt, its schema, the catalog, the validation and the\nstored views are the same in the TypeScript, Go and .NET SDKs, and the repository's rules and docs list three AI\nsteps instead of two.\n\n## How the AI reached the intents\n\nWhen the workspace has the LLM handoff files of a proposal (they are local and never committed), the proposal page\nshows the extraction and the derivation as a conversation: each request and answer as a message, the quote each\nintent came from linked to the intent, rendered with the AI Elements message and Trace patterns from AI SDK message\nparts. Without those files the section says that the transcript stays on the machine that ran the proposal.\n\n## Tests\n\nThe review app's Playwright tests cover the new layout on the fixture workspace: the sidebar and inbox, the intent\nopened beside the list, the command palette, the review keys, the Behavior tab with a heat map, a statechart and a\nbefore and after pair, a proposed view and a dropped invalid one, and the conversation built from handoff files. The\nconversation tests script the messages with the `@shadcn/helpers` AI SDK helper, so they need no model and no\nnetwork. No test writes a screenshot to the repository.\n\n## Not promised\n\nThe Lastro pane in Claude Code keeps its own text views; it does not use these components. The Behavior view never decides a verdict and never replaces a\nproof. Proposing views is the only new AI step; it never writes proofs or code. Lastro still never generates implementation code: a proposed view is data for the review app, not code.",
   "baseline": "sha256:e1df572be471d7f3a5c74a900afa64c438ffb7d13755a66229196de4ecbc7c07",
@@ -251,8 +251,10 @@
         "end": 4090
       },
       "replaces": [],
-      "status": "proposed",
-      "approvals": []
+      "status": "approved",
+      "approvals": [
+        "Iury"
+      ]
     },
     {
       "id": "P-009.I-14",
@@ -287,8 +289,10 @@
         "end": 5412
       },
       "replaces": [],
-      "status": "proposed",
-      "approvals": []
+      "status": "approved",
+      "approvals": [
+        "Iury"
+      ]
     },
     {
       "id": "P-009.I-16",
@@ -361,8 +365,10 @@
         "end": 885
       },
       "replaces": [],
-      "status": "proposed",
-      "approvals": []
+      "status": "approved",
+      "approvals": [
+        "Iury"
+      ]
     },
     {
       "id": "P-009.I-20",
@@ -378,8 +384,10 @@
         "end": 1629
       },
       "replaces": [],
-      "status": "proposed",
-      "approvals": []
+      "status": "approved",
+      "approvals": [
+        "Iury"
+      ]
     },
     {
       "id": "P-009.I-21",
@@ -395,8 +403,10 @@
         "end": 1807
       },
       "replaces": [],
-      "status": "proposed",
-      "approvals": []
+      "status": "approved",
+      "approvals": [
+        "Iury"
+      ]
     },
     {
       "id": "P-009.I-22",
@@ -412,8 +422,10 @@
         "end": 2016
       },
       "replaces": [],
-      "status": "proposed",
-      "approvals": []
+      "status": "approved",
+      "approvals": [
+        "Iury"
+      ]
     },
     {
       "id": "P-009.I-23",
@@ -429,14 +441,16 @@
         "end": 2110
       },
       "replaces": [],
-      "status": "proposed",
-      "approvals": []
+      "status": "approved",
+      "approvals": [
+        "Iury"
+      ]
     },
     {
       "id": "P-009.I-24",
       "slug": "visualize-step",
       "name": "Proposing views is a third AI step",
-      "description": "lastro visualize <P> [<intent>] and visualize() in the SDKs ask the LLM (step visualize, same transports and handoff files) for views of a proposal's intents, on demand at any time after extraction, never during extraction or derivation.",
+      "description": "Na verdade, a geração de proposing views, ela é, no fim das contas, parte da geração de intents, da extração de intents. Porque a diferença é só que eu estou mostrando o intent de um jeito gráfico e não via notação formal. Inclusive, eu posso ter as duas coisas, né? Eu posso gerar uma imagem e eu posso gerar o intent, né? A prosa textual, e as duas estarem bindadas, né? Correlacionadas. Para cenários onde eu tenho modificação gráfica, como no cenário de front-end, aplicativos, etc., tudo que tem uma visão gráfica, é interessante que eu tenha, por exemplo, uma foto de antes e depois do layout, seguido do intent que eu extraí do comportamento que vai ser implementado. E para os cenários não gráficos, eu posso utilizar de grafos, gráficos, e outros mecanismos de composição de layout para conseguir mostrar para o usuário de maneira mais palatável o comportamento detectado no intent",
       "change": "add",
       "useCase": "UC-073",
       "provability": "empirical",
@@ -446,14 +460,18 @@
         "end": 4375
       },
       "replaces": [],
-      "status": "proposed",
-      "approvals": []
+      "status": "amended",
+      "approvals": [
+        "Iury"
+      ],
+      "originalDescription": "lastro visualize <P> [<intent>] and visualize() in the SDKs ask the LLM (step visualize, same transports and handoff files) for views of a proposal's intents, on demand at any time after extraction, never during extraction or derivation.",
+      "reviewNote": "amended by reviewer (Iury)"
     },
     {
       "id": "P-009.I-25",
       "slug": "views-from-fixed-catalog",
       "name": "A view names one picture from a fixed catalog",
-      "description": "A view is a JSON document naming one picture from a fixed catalog (table, heat map, line or bar chart, statechart, flow, before and after) and the model fields it plots, never code and never an expression to evaluate.",
+      "description": "Também pode ser um print de antes/depois",
       "change": "add",
       "useCase": "UC-073",
       "provability": "formal",
@@ -463,8 +481,12 @@
         "end": 4744
       },
       "replaces": [],
-      "status": "proposed",
-      "approvals": []
+      "status": "amended",
+      "approvals": [
+        "Iury"
+      ],
+      "originalDescription": "A view is a JSON document naming one picture from a fixed catalog (table, heat map, line or bar chart, statechart, flow, before and after) and the model fields it plots, never code and never an expression to evaluate.",
+      "reviewNote": "amended by reviewer (Iury)"
     },
     {
       "id": "P-009.I-26",
@@ -480,8 +502,10 @@
         "end": 5044
       },
       "replaces": [],
-      "status": "proposed",
-      "approvals": []
+      "status": "approved",
+      "approvals": [
+        "Iury"
+      ]
     },
     {
       "id": "P-009.I-27",
@@ -497,8 +521,10 @@
         "end": 5146
       },
       "replaces": [],
-      "status": "proposed",
-      "approvals": []
+      "status": "approved",
+      "approvals": [
+        "Iury"
+      ]
     },
     {
       "id": "P-009.I-28",
@@ -514,8 +540,10 @@
         "end": 5230
       },
       "replaces": [],
-      "status": "proposed",
-      "approvals": []
+      "status": "approved",
+      "approvals": [
+        "Iury"
+      ]
     },
     {
       "id": "P-009.I-29",
@@ -531,8 +559,10 @@
         "end": 5293
       },
       "replaces": [],
-      "status": "proposed",
-      "approvals": []
+      "status": "approved",
+      "approvals": [
+        "Iury"
+      ]
     },
     {
       "id": "P-009.I-30",
@@ -548,8 +578,10 @@
         "end": 5473
       },
       "replaces": [],
-      "status": "proposed",
-      "approvals": []
+      "status": "approved",
+      "approvals": [
+        "Iury"
+      ]
     },
     {
       "id": "P-009.I-31",
@@ -565,8 +597,10 @@
         "end": 5606
       },
       "replaces": [],
-      "status": "proposed",
-      "approvals": []
+      "status": "approved",
+      "approvals": [
+        "Iury"
+      ]
     },
     {
       "id": "P-009.I-32",
@@ -582,8 +616,10 @@
         "end": 5678
       },
       "replaces": [],
-      "status": "proposed",
-      "approvals": []
+      "status": "approved",
+      "approvals": [
+        "Iury"
+      ]
     }
   ],
   "useCases": [
@@ -662,7 +698,8 @@
         "P-009.I-30",
         "P-009.I-31",
         "P-009.I-32"
-      ]
+      ],
+      "stale": true
     }
   ],
   "decisions": [

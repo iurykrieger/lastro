@@ -4,7 +4,7 @@
   "slug": "features-replace-use-cases",
   "name": "Features replace use cases",
   "description": "Lastro says feature wherever it said use case, in files, ids, CLI, SDKs, prompts, UIs and docs; features are broader and functionality-oriented, an intent may change one or more features, and this repository migrates once with no backward compatibility.",
-  "status": "open",
+  "status": "approved",
   "submittedBy": "iury",
   "prose": "# Features replace use cases\n\nThe application is its list of features. \"Feature\" is the word the business already uses for what a product does\nfor its users, so Lastro uses it everywhere it said \"use case\": in the files, the ids, the CLI, the SDKs' public\nAPI, the prompts, the review app, the plugin, the board, the receipt and the docs. A feature has the same fields, the\nsame history and the same proofs a use case had, and every rule that held for use cases holds for features.\n\n## What a feature is\n\nA feature is broader than a use case and is written around the functionality itself: what the product lets its users\ndo, in the business's words, with the complete behavior of that functionality as the code implements it. The\nextraction and survey prompts write and group features that way.\n\nAn intent is the intention to change the application: it modifies one or more existing features, adds a new one or\nremoves one. A modify intent names every feature it changes, and each of those features' new description combines all\nthe intents that change it.\n\n## Files and ids\n\nEach feature lives in `.lastro/features/<id>-<slug>.json` and is numbered F-001, F-002... with the next free\nnumber, never reused. Proofs derived straight from a feature are numbered inside it (F-003.PF-01); proofs that came\nfrom a proposal keep their proposal id. A proof file names its feature in a `feature` field. A proposal's intents\nname the features they add, modify or remove, and its baseline is the hash over the canonical features.\n\nThis repository's own use cases are migrated once, as part of this change: each use case becomes the feature with\nthe same number (UC-003 becomes F-003), every proof and proposal that names it is rewritten with the new id, and\n`.lastro/usecases/` is removed. Lastro keeps no reader for the old layout and no old names: the framework has no\nusers yet.\n\n## Commands and API\n\n`lastro derive --features`, `lastro prove --features` and every other option that took use cases take features;\n`--usecases` no longer exists. In the TypeScript, Go and .NET SDKs every public type, function and field that said\nuse case says feature, with no aliases. The extraction and derivation prompts and their schemas say feature, and\nthe .NET and Go prompts are generated from the TypeScript ones as before.\n\n## What people see\n\nThe review app, the plugin's review, the progress board and the receipt say feature and show F- ids. The docs\nexplain features as what the product does for its users, in the user's words, and nothing in the repository says use\ncase any more.",
   "baseline": "sha256:e1df572be471d7f3a5c74a900afa64c438ffb7d13755a66229196de4ecbc7c07",
@@ -42,8 +42,10 @@
         "end": 205
       },
       "replaces": [],
-      "status": "proposed",
-      "approvals": []
+      "status": "approved",
+      "approvals": [
+        "iury"
+      ]
     },
     {
       "id": "P-007.I-03",
@@ -78,8 +80,10 @@
         "end": 205
       },
       "replaces": [],
-      "status": "proposed",
-      "approvals": []
+      "status": "approved",
+      "approvals": [
+        "iury"
+      ]
     },
     {
       "id": "P-007.I-05",
@@ -437,8 +441,10 @@
         "end": 1594
       },
       "replaces": [],
-      "status": "proposed",
-      "approvals": []
+      "status": "approved",
+      "approvals": [
+        "iury"
+      ]
     },
     {
       "id": "P-007.I-24",
@@ -454,8 +460,10 @@
         "end": 2036
       },
       "replaces": [],
-      "status": "proposed",
-      "approvals": []
+      "status": "approved",
+      "approvals": [
+        "iury"
+      ]
     },
     {
       "id": "P-007.I-25",
@@ -471,8 +479,10 @@
         "end": 2160
       },
       "replaces": [],
-      "status": "proposed",
-      "approvals": []
+      "status": "approved",
+      "approvals": [
+        "iury"
+      ]
     },
     {
       "id": "P-007.I-26",
@@ -488,8 +498,10 @@
         "end": 588
       },
       "replaces": [],
-      "status": "proposed",
-      "approvals": []
+      "status": "approved",
+      "approvals": [
+        "iury"
+      ]
     },
     {
       "id": "P-007.I-27",
@@ -505,8 +517,10 @@
         "end": 924
       },
       "replaces": [],
-      "status": "proposed",
-      "approvals": []
+      "status": "approved",
+      "approvals": [
+        "iury"
+      ]
     }
   ],
   "useCases": [
@@ -823,7 +837,8 @@
           "text": "Changed: features are broader and written around the functionality, in the business's words; the extraction and survey prompts write and group them that way (I-26)."
         }
       ],
-      "resolved": false
+      "resolved": true,
+      "resolvedBy": "iury"
     },
     {
       "id": "T2",
@@ -839,7 +854,8 @@
           "text": "Changed: an intent modifies one or more features, adds one or removes one; each changed feature's after combines all its intents (I-27)."
         }
       ],
-      "resolved": false
+      "resolved": true,
+      "resolvedBy": "iury"
     },
     {
       "id": "T3",
@@ -855,7 +871,8 @@
           "text": "Changed: each use case becomes the feature with the same number, ids are rewritten and .lastro/usecases/ is removed, with no reader for the old layout (I-23)."
         }
       ],
-      "resolved": false
+      "resolved": true,
+      "resolvedBy": "iury"
     },
     {
       "id": "T4",
@@ -871,7 +888,8 @@
           "text": "Changed: --usecases is removed with no notice or alias (I-24)."
         }
       ],
-      "resolved": false
+      "resolved": true,
+      "resolvedBy": "iury"
     },
     {
       "id": "T5",
@@ -887,7 +905,8 @@
           "text": "Changed: no deprecated aliases; nothing in the repository says use case any more (I-25)."
         }
       ],
-      "resolved": false
+      "resolved": true,
+      "resolvedBy": "iury"
     }
   ],
   "notPromised": [
@@ -901,5 +920,6 @@
     "submitterCanApprove": true
   },
   "proofs": [],
-  "supersedes": []
+  "supersedes": [],
+  "hash": "sha256:fd1614093eb85b68f09df569d7c804925590ffd1e2f834aff5c0073b4bbd422a"
 }

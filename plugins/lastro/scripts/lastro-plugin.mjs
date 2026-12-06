@@ -14,6 +14,7 @@ import { fileURLToPath } from "node:url";
 import { spawnSync } from "node:child_process";
 import {
   allowsCodeEdits,
+  runCli,
   classify,
   editedPaths,
   isLastroCommand,
@@ -48,7 +49,7 @@ export function gateReason(ws, s, paths) {
     `Before editing ${paths.join(", ")}, Lastro needs the intents of this change, reviewed by the user:`,
     `1. Write the change you are about to make as prose in .lastro/proposals/<slug>.md: the behavior that must hold after it, from the user's request and your plan (formal or not). No code.`,
     `2. Run \`${cli} propose .lastro/proposals/<slug>.md\` (exit 3: answer the handoff request with your own model and run it again). It becomes proposal <id>-<slug>, its intents changing the use cases in .lastro/usecases/.`,
-    `3. Start the review: ask the user each decision, then approve / request changes / reject per intent, showing the proofs each one replaces (lastro \`propose\` skill). Then \`${cli} derive <id>\`.`,
+    `3. The plugin then opens the proposal in the review UI, where the user answers each decision and approves, requests changes or rejects each intent; tell the user and wait. If the UI cannot start, ask them in the chat instead (lastro \`propose\` skill). Then \`${cli} derive <id>\`.`,
   ];
   switch (s.phase) {
     case "no-workspace":
@@ -153,6 +154,71 @@ function proposalKey(s) {
   return JSON.stringify([p.id, (p.intents ?? []).map((i) => [i.id, i.description]), (p.decisions ?? []).map((d) => d.id)]);
 }
 
+/** What waits for the reviewer: each open decision and each intent not yet approved or rejected, with its wording. */
+export function waitingItems(p) {
+  const required = Math.max(1, Number(p?.policy?.approvals ?? 1));
+  const approvals = (i) => (i.approvals ?? []).filter((a) => p.policy?.submitterCanApprove !== false || a !== p.submittedBy).length;
+  return [
+    ...(p?.decisions ?? []).filter((d) => d.chosen === undefined || d.chosen === null).map((d) => `${d.id}|${d.question}`),
+    ...(p?.intents ?? []).filter((i) => i.status !== "rejected" && !((i.status === "approved" || i.status === "amended") && approvals(i) >= required)).map((i) => `${i.id}|${i.description}`),
+  ];
+}
+
+/** `lastro ui <P>`: the review UI's address (a running server is reused), or why it cannot start. */
+export function startReviewUi(ws, id) {
+  const r = runCli(ws, `ui ${id}`, { timeout: 30_000 });
+  if (r.code === 0 && typeof r.body.url === "string") return { url: r.body.url, pid: r.body.pid };
+  return { error: r.body.error ?? `\`${r.command}\` exited ${r.code}` };
+}
+
+/**
+ * Who opens the page: "agent" (the browser built into the agent's app, such as the Claude Desktop app's), "system"
+ * (the hook opens the system's default browser) or "none" (the user opens the address). LASTRO_BROWSER or `browser`
+ * in .lastro/plugin.json; by default "agent" in the Claude Desktop app and "system" everywhere else.
+ */
+export function browserOf(ws, env = process.env) {
+  const v = env.LASTRO_BROWSER ?? ws.config.browser;
+  if (v === "agent" || v === "system" || v === "none") return v;
+  return /desktop/i.test(env.CLAUDE_CODE_ENTRYPOINT ?? "") ? "agent" : "system";
+}
+
+/** Opens the address in the system's default browser (or with LASTRO_OPEN, a command that gets the address as its argument). */
+export function openInBrowser(url, env = process.env) {
+  const [cmd, ...args] = env.LASTRO_OPEN
+    ? ["sh", "-c", `${env.LASTRO_OPEN} "$0"`, url]
+    : process.platform === "darwin"
+      ? ["open", url]
+      : process.platform === "win32"
+        ? ["cmd", "/c", "start", "", url]
+        : ["xdg-open", url];
+  try {
+    const r = spawnSync(cmd, args, { stdio: "ignore", timeout: 10_000, windowsHide: true });
+    return r.status === 0;
+  } catch {
+    return false;
+  }
+}
+
+/** The review in the chat: when the review UI is off (`"ui": false`) or cannot start. */
+function chatReview(ws, input, s, line, uiError) {
+  const key = proposalKey(s);
+  const why = uiError ? `\n\n(The review UI could not start: ${uiError}. The review goes through the chat instead.)` : "";
+  if (seen(ws, input).review === key) {
+    // The same proposal, one more answer recorded: a one-line update, not the whole review again.
+    remember(ws, input, { line });
+    return { systemMessage: renderBoard(s), hookSpecificOutput: { hookEventName: "PostToolUse", additionalContext: `${line}.` } };
+  }
+  // A new or re-extracted proposal: the review goes to the user as the plugin renders it, once.
+  remember(ws, input, { line, review: key });
+  return {
+    systemMessage: uiError ? `${renderBoard(s)}\n\nThe review UI could not start: ${uiError}` : renderBoard(s),
+    hookSpecificOutput: {
+      hookEventName: "PostToolUse",
+      additionalContext: `Show the user this review exactly as written (Markdown), then ask for the open decisions and each intent:\n\n${renderReview(s)}${why}`,
+    },
+  };
+}
+
 export function handle(event, input, env = process.env) {
   const ws = loadWorkspace(input.cwd ?? process.cwd(), env);
   if (!ws || !ws.config.enabled) return {}; // the repository does not use the plugin, or turned it off
@@ -231,19 +297,43 @@ export function handle(event, input, env = process.env) {
         // systemMessage is shown to the user only; additionalContext is what costs the agent tokens.
         if (s.phase !== "review-pending") return { systemMessage: renderBoard(s) };
         const line = renderLine(s);
-        const key = proposalKey(s);
-        if (seen(ws, input).review === key) {
-          // The same proposal, one more answer recorded: a one-line update, not the whole review again.
-          remember(ws, input, { line });
-          return { systemMessage: renderBoard(s), hookSpecificOutput: { hookEventName: "PostToolUse", additionalContext: `${line}.` } };
+        // Something new waits for review (a new proposal, a re-extraction, intents sent back): open it in the review UI.
+        const waiting = waitingItems(s.proposal);
+        const before = readState(ws).reviewUi;
+        const fresh = before?.proposal !== s.proposal.id || waiting.some((k) => !(before.waiting ?? []).includes(k));
+        const keep = (mode) => writeState(ws, { ...readState(ws), reviewUi: { proposal: s.proposal.id, waiting, mode } });
+        if (ws.config.ui === false) {
+          keep("chat");
+          return chatReview(ws, input, s, line);
         }
-        // A new or re-extracted proposal: the review goes to the user as the plugin renders it, once.
-        remember(ws, input, { line, review: key });
+        if (!fresh) {
+          keep(before.mode);
+          if (before.mode !== "ui") return chatReview(ws, input, s, line);
+          remember(ws, input, { line });
+          return { systemMessage: renderBoard(s), hookSpecificOutput: { hookEventName: "PostToolUse", additionalContext: `${line}. The review is open in the review UI; wait for the user.` } };
+        }
+        const ui = startReviewUi(ws, s.proposal.id);
+        keep(ui.error ? "chat" : "ui");
+        if (ui.error) return chatReview(ws, input, s, line, ui.error);
+        remember(ws, input, { line, review: proposalKey(s) });
+        const browser = browserOf(ws, env);
+        const opened = browser === "system" && openInBrowser(ui.url, env);
+        const where =
+          browser === "agent"
+            ? `Open ${ui.url} in the browser built into your app (the Claude Desktop app's browser, for example) so the user sees it.`
+            : opened
+              ? `Lastro opened ${ui.url} in the user's default browser.`
+              : `Ask the user to open ${ui.url} in a browser.`;
         return {
-          systemMessage: renderBoard(s),
+          systemMessage: `${renderBoard(s)}\n\nReview ${s.proposal.id} in the review UI: ${ui.url}`,
           hookSpecificOutput: {
             hookEventName: "PostToolUse",
-            additionalContext: `Show the user this review exactly as written (Markdown), then ask for the open decisions and each intent:\n\n${renderReview(s)}`,
+            additionalContext: [
+              `Lastro started the review UI for ${s.proposal.id}: ${ui.url}`,
+              where,
+              `Then tell the user in one line that the review of ${s.proposal.id} is open in the review UI, with the address, and wait. Do not ask the decisions or the intents in the chat: the user answers them in the UI, which records each one as theirs.`,
+              `When they say they are done, run \`${ws.config.cli} status ${s.proposal.id}\`: once it is approved, derive the proofs. Until then source edits stay blocked.`,
+            ].join("\n"),
           },
         };
       }

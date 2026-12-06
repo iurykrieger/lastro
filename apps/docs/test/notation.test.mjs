@@ -4,13 +4,13 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
 import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const sdk = join(here, "..", "..", "..", "sdks", "typescript", "dist", "src", "index.js");
 
 test("the notation page shows what renderProof prints", { skip: !existsSync(sdk) && "build the TS SDK first: npm run build -w lastro" }, async () => {
-  const { renderProof } = await import(sdk);
+  const { renderProof } = await import(pathToFileURL(sdk).href);
   const N = await import("../src/content/notation.ts");
   assert.equal(renderProof(N.REGIONAL_PROOF, N.LABELED_MODEL).text, N.REGIONAL_TEXT);
   const { because, ...plain } = N.REGIONAL_PROOF;

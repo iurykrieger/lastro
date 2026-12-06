@@ -62,10 +62,13 @@ export function PluginAgents() {
         </Step>
         <Step title="You review, like a pull request">
           <P>
-            The intents are the code review. The agent is the author and never approves. It asks you each open decision, then asks you to approve, request changes
-            to (amend) or reject each intent, and records only your answers with <C>lastro review P-001 --as you</C>. An intent that replaces an existing proof is marked{" "}
-            <C>⚠ replaces</C>, so you see which regression tests the change drops. In Claude Code every review command also shows a
-            permission prompt: that click is your approval. With <C>--approvals 2</C>, the proposal waits for a second reviewer.
+            The intents are the code review. The agent is the author and never approves. Once the proposal is extracted, the plugin starts the{" "}
+            <A to="plugins/review-app">review app</A> with <C>lastro ui</C> and opens the proposal's page: in the agent app's own browser (the Claude Desktop app's,
+            for example) or in your default browser. You answer each open decision there and approve, request changes to (amend) or reject each intent; the agent says
+            where the review is and waits. An intent that replaces an existing proof is marked <C>⚠ replaces</C>, so you see which regression tests the change drops.
+            With <C>--approvals 2</C>, the proposal waits for a second reviewer. When the UI cannot start (no Node.js, no free port), the agent asks you in the chat
+            instead and records only your answers with <C>lastro review P-001 --as you</C>; in Claude Code each of those commands shows a permission prompt, and that
+            click is your approval.
           </P>
           <Code lang="text" title="the board, review pending" code={BOARDS.review} />
         </Step>
@@ -97,7 +100,7 @@ export function PluginAgents() {
           [<C>SessionStart</C>, "Adds the board and the rules (the agent is the author, the user reviews) to the agent's context."],
           [<C>UserPromptSubmit</C>, "One short line (the board's summary and the rule) when the board changed since the agent last saw it in this session; nothing otherwise, since every prompt's context stays in the conversation."],
           [<C>PreToolUse</C>, "Denies the first source edit of a change, in any mode, with the steps to extract its intents; lets edits through only while the approved proposal's proofs have not passed yet. Denies edits to files only the CLI writes. Asks you before each review command; refuses --as with an agent's name."],
-          [<C>PostToolUse</C>, "Shows the board after each lastro command; while the review is open, hands the agent the review as Markdown (one list item per decision and intent, grouped, with its quote) to show the user as-is, once per proposal and session; later answers add one line. Marks the last proof stale after a code edit. Saves Claude Code's plan (ExitPlanMode) as a proposal draft; reminds Codex after update_plan."],
+          [<C>PostToolUse</C>, "Shows the board after each lastro command. When something new waits for review (a new proposal, a re-extraction, intents a derivation sent back), starts lastro ui and opens the proposal's page once, in the agent app's browser or the default one; the agent says where the review is and waits. When the UI cannot start, hands the agent the review as Markdown (one list item per decision and intent, grouped, with its quote) to ask in the chat. Marks the last proof stale after a code edit. Saves Claude Code's plan (ExitPlanMode) as a proposal draft; reminds Codex after update_plan."],
           [<C>Stop</C>, "Builds, runs lastro prove --stream into .lastro/plugin/progress.jsonl, and sends failing proofs back to the agent; shows the board either way."],
         ]}
       />
@@ -129,6 +132,8 @@ export function PluginAgents() {
           [<C>enabled</C>, <C>true</C>, <><C>false</C> turns the plugin off in this repository: no gate, no proofs on Stop, no board.</>],
           [<C>allow</C>, <C>[]</C>, "Paths (globs) the gate never blocks."],
           [<C>maxIterations</C>, <C>5</C>, "How many failing proofs the Stop hook sends back before handing over to you."],
+          [<C>ui</C>, <C>true</C>, "false reviews in the chat instead of the review app."],
+          [<C>browser</C>, "by app", "Who opens the review app: agent (the agent app's own browser, the default in the Claude Desktop app), system (the hook opens your default browser, the default elsewhere) or none. LASTRO_BROWSER overrides it."],
         ]}
       />
       <Callout kind="note" title="What to commit">
@@ -177,13 +182,29 @@ export function PluginReviewApp() {
       </Lead>
 
       <H2>Run it</H2>
-      <Code lang="bash" title="from the repository" code={`$ npm install
+      <Code lang="bash" title="from any repository with a .lastro/ workspace" code={`$ npx lastro ui P-001
+{
+  "status": "ui",
+  "url": "http://127.0.0.1:5175/#/proposals/P-001",
+  "pid": 41302,
+  "port": 5175,
+  "reused": false,
+  "proposal": "P-001"
+}`} />
+      <P>
+        <C>lastro ui [&lt;P&gt;]</C> serves the app, built into the <C>lastro</C> package, on <C>127.0.0.1</C> only, on the first free port from 5175, and prints the
+        proposal's page. One server runs per workspace: a second <C>lastro ui</C> finds it through <C>.lastro/plugin/ui.json</C> and prints its address. It stops by
+        itself after 30 minutes without a request. <C>lastro-go ui</C> and the .NET CLI start the same server through the TypeScript CLI when Node.js is installed
+        (<C>LASTRO_NODE_CLI</C>, default <C>npx --yes lastro</C>), and otherwise say how to start it. The <A to="plugins/agents">plugin</A> runs it for you whenever
+        intents wait for review.
+      </P>
+      <Code lang="bash" title="from this repository, while working on the app" code={`$ npm install
 $ npm run review                              # this repository's .lastro/, at http://localhost:5175
 $ LASTRO_DIR=../shop/.lastro npm run review   # any other workspace`} />
       <P>
         The app lives in <C>apps/review</C>. It reads and writes the <A to="cli/workspace">workspace</A> through the TypeScript SDK (<C>reviewProposal</C>,{" "}
-        <C>approveProposal</C>, <C>recombineAfter</C>), so every action means exactly what <C>lastro review</C> means. It runs on a small server (Vite's dev
-        server, or <C>vite preview</C> after a build), never as a static page, because it writes files.
+        <C>approveProposal</C>, <C>recombineAfter</C>), so every action means exactly what <C>lastro review</C> means. It runs on a small server (<C>lastro ui</C>, or
+        Vite's dev server while working on the app), never as a static page, because it writes files.
       </P>
 
       <H2>What you see</H2>

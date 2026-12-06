@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import type { Proposal } from "@lastro/sdk";
 import type { ReviewAction, ReviewResult, WorkspaceSnapshot } from "./api-types";
+import { setTextLanguage, t } from "./i18n";
 
 const REVIEWER_KEY = "lastro-review:reviewer";
 
@@ -21,6 +22,8 @@ interface WorkspaceState {
   flash?: Flash;
   dismissFlash: () => void;
   reload: () => Promise<void>;
+  /** Change the project's language for every reviewer (writes `.lastro/config.json` through the API). */
+  setLanguage: (tag: string) => Promise<void>;
 }
 
 const Ctx = createContext<WorkspaceState | null>(null);
@@ -68,6 +71,9 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
     return () => es?.close();
   }, [reload]);
 
+  // Draw every label in the project's language before the pages render.
+  setTextLanguage(data?.language?.texts ?? "en-US");
+
   const reviewer = stored || data?.reviewer || "";
 
   const setReviewer = useCallback((name: string) => {
@@ -92,7 +98,7 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
         });
         const body = await r.json();
         if (r.status === 202) {
-          setFlash({ kind: "info", text: body.error, detail: body.request ? `Request: ${body.request}\nAnswer: ${body.answer}` : undefined });
+          setFlash({ kind: "info", text: body.error, detail: body.request ? `${t("Request")}: ${body.request}\n${t("Answer")}: ${body.answer}` : undefined });
           return undefined;
         }
         if (!r.ok) {
@@ -101,7 +107,7 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
         }
         const res = body as ReviewResult;
         setData((d) => (d ? { ...d, proposals: d.proposals.map((p) => (p.id === res.proposal.id ? res.proposal : p)) } : d));
-        setFlash(res.note ? { kind: "info", text: res.note } : res.proposal.hash && res.proposal.status === "approved" ? { kind: "ok", text: `${res.proposal.id} is approved: every intent is reviewed, and its proofs can be derived.` } : undefined);
+        setFlash(res.note ? { kind: "info", text: res.note } : res.proposal.hash && res.proposal.status === "approved" ? { kind: "ok", text: t("{id} is approved: every intent is reviewed, and its proofs can be derived.", { id: res.proposal.id }) } : undefined);
         return res.proposal;
       } catch (e) {
         setFlash({ kind: "error", text: (e as Error).message });
@@ -113,9 +119,20 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
     [reviewer],
   );
 
+  const setLanguage = useCallback(async (tag: string) => {
+    try {
+      const r = await fetch("api/language", { method: "PUT", headers: { "content-type": "application/json" }, body: JSON.stringify({ language: tag }) });
+      const body = await r.json();
+      if (!r.ok) throw new Error(body.error ?? r.statusText);
+      setData((d) => (d ? { ...d, language: body } : d));
+    } catch (e) {
+      setFlash({ kind: "error", text: (e as Error).message });
+    }
+  }, []);
+
   const value = useMemo<WorkspaceState>(
-    () => ({ data, error, reviewer, setReviewer, act, busy, flash, dismissFlash: () => setFlash(undefined), reload }),
-    [data, error, reviewer, setReviewer, act, busy, flash, reload],
+    () => ({ data, error, reviewer, setReviewer, act, busy, flash, dismissFlash: () => setFlash(undefined), reload, setLanguage }),
+    [data, error, reviewer, setReviewer, act, busy, flash, reload, setLanguage],
   );
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

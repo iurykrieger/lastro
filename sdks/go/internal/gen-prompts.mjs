@@ -10,4 +10,12 @@ for (const [go, ts, step] of [["ExtractSystem", "EXTRACT_SYSTEM", "extract"], ["
 out += `// ReviewedIntentsRule is told to the model, with the reviewed intents, when a proposal is extracted again.\nconst ReviewedIntentsRule = ${q(L.REVIEWED_INTENTS_RULE)}\n\n`;
 for (const [go, ts, step] of [["ExtractSchema", "EXTRACT_SCHEMA", "extract"], ["DeriveSchema", "DERIVE_SCHEMA", "derive"], ["GapReviewSchema", "GAP_REVIEW_SCHEMA", "gap-review"], ["ProposeSchema", "PROPOSE_SCHEMA", "propose (extract)"], ["RecombineSchema", "RECOMBINE_SCHEMA", "recombine (extract)"], ["DeriveProofsSchema", "DERIVE_PROOFS_SCHEMA", "derive (proposal/v1)"], ["DeriveUseCaseProofsSchema", "DERIVE_USECASE_PROOFS_SCHEMA", "derive (established use cases)"], ["QuoteProofsSchema", "QUOTE_PROOFS_SCHEMA", "derive (quotes for established proofs)"]])
   out += `// ${go} is the JSON Schema of the ${step} answer, with the TS key order.\nconst ${go} = ${q(JSON.stringify(L[ts]))}\n\n`;
+out += `// LanguageRule is appended to every AI step's system prompt when the project's language is not en-US.\nconst LanguageRule = ${q(L.LANGUAGE_RULE)}\n\n`;
+out += `// CLIMessages are the CLI's human-readable messages in the shipped languages other than en-US: [English, translation]\n// pairs, in the TS table's order, with the same {name} holes.\nvar CLIMessages = map[string][][2]string{\n`;
+for (const [lang, table] of Object.entries(L.CLI_MESSAGES)) {
+  out += `\t${q(lang)}: {\n`;
+  for (const [en, tr] of Object.entries(table)) out += `\t\t{${q(en)}, ${q(tr)}},\n`;
+  out += `\t},\n`;
+}
+out += `}\n\n`;
 writeFileSync(fileURLToPath(new URL("../prompts.go", import.meta.url)), out.trimEnd() + "\n");

@@ -7,6 +7,7 @@ import { DescriptionDiff } from "@/components/UseCaseChange";
 import { href, type Route } from "@/lib/router";
 import { reviewOpen } from "@/lib/review";
 import { useWorkspace } from "@/lib/workspace";
+import { plural, t } from "@/lib/i18n";
 
 /** Proposals that are not applied or closed and touch this use case. */
 function pendingFor(id: string, proposals: Proposal[]) {
@@ -25,29 +26,29 @@ export function UseCasesPage() {
   const proofs = all.reduce((n, u) => n + u.proofs.length, 0);
   const unproved = all.filter((u) => !u.proofs.length).length;
   useEffect(() => {
-    document.title = "Use cases · Lastro Review";
+    document.title = `${t("Use cases")} · Lastro Review`;
   }, []);
 
   return (
     <div className="grid gap-4">
       <div>
-        <h1 className="text-2xl font-semibold">Use cases</h1>
+        <h1 className="text-2xl font-semibold">{t("Use cases")}</h1>
         <p className="text-sm text-muted-foreground">
-          The application as it is today: {all.length} use cases, {proofs} regression proof{proofs === 1 ? "" : "s"}, {unproved} without proofs yet.
+          {t("The application as it is today: {useCases} use cases, {proofs} regression proofs, {unproved} without proofs yet.", { useCases: all.length, proofs, unproved })}
         </p>
       </div>
       <label className="relative max-w-md">
-        <span className="sr-only">Filter use cases</span>
+        <span className="sr-only">{t("Filter use cases")}</span>
         <Search className="pointer-events-none absolute left-2.5 top-2.5 size-4 text-muted-foreground" aria-hidden />
         <input
           type="search"
           value={q}
           onChange={(e) => setQ(e.target.value)}
-          placeholder="Filter by id, name or behavior"
+          placeholder={t("Filter by id, name or behavior")}
           className="h-9 w-full rounded-md border border-input bg-card pl-8 pr-3 text-sm shadow-sm focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
         />
       </label>
-      {!shown.length && <Empty>No use case matches “{q}”.</Empty>}
+      {!shown.length && <Empty>{t("No use case matches “{q}”.", { q })}</Empty>}
       <ul className="grid divide-y rounded-xl border bg-card">
         {shown.map((u) => {
           const pending = pendingFor(u.id, proposals);
@@ -57,10 +58,10 @@ export function UseCasesPage() {
                 <span className="flex flex-wrap items-center gap-2">
                   <span className="font-mono text-xs text-muted-foreground">{u.id}</span>
                   <span className="font-semibold">{u.name}</span>
-                  <Badge variant={u.proofs.length ? "proved" : "outline"}>{u.proofs.length ? `${u.proofs.length} proof${u.proofs.length > 1 ? "s" : ""}` : "unproved"}</Badge>
+                  <Badge variant={u.proofs.length ? "proved" : "outline"}>{u.proofs.length ? plural(u.proofs.length, "{n} proof", "{n} proofs") : t("unproved")}</Badge>
                   {pending.map(({ p, c }) => (
                     <span key={p.id} className="inline-flex items-center gap-1 text-xs text-muted-foreground">
-                      <ChangeBadge change={c.change} /> in {p.id}
+                      <ChangeBadge change={c.change} /> {t("in {id}", { id: p.id })}
                     </span>
                   ))}
                 </span>
@@ -81,11 +82,11 @@ function ProofItem({ pf }: { pf: UseCase["proofs"][number] }) {
         <span className="font-mono text-xs text-muted-foreground">{pf.id}</span>
         <span className="font-semibold">{pf.name}</span>
         <Badge variant={pf.status === "passed" ? "proved" : pf.status === "failed" ? "fail" : "outline"}>{pf.verdict ?? pf.status}</Badge>
-        <span className="ml-auto text-xs text-muted-foreground">from {pf.intent}</span>
+        <span className="ml-auto text-xs text-muted-foreground">{t("from {intent}", { intent: pf.intent ?? "" })}</span>
       </div>
       <p className="mt-1 text-sm">{pf.description}</p>
       <details className="mt-2">
-        <summary className="cursor-pointer text-xs text-muted-foreground">Check ({pf.check.kind}, model {pf.model}, subject {pf.subject})</summary>
+        <summary className="cursor-pointer text-xs text-muted-foreground">{t("Check ({kind}, model {model}, subject {subject})", { kind: pf.check.kind, model: pf.model ?? "", subject: pf.subject ?? "" })}</summary>
         <pre className="mt-2 overflow-x-auto rounded-md bg-muted p-3 font-mono text-xs">{JSON.stringify(pf.check, null, 2)}</pre>
       </details>
     </li>
@@ -102,7 +103,7 @@ export function UseCasePage({ route }: { route: Route }) {
   if (!u)
     return (
       <Empty>
-        No use case {id}. <a className="underline" href={href("usecases")}>See every use case</a>.
+        {t("No use case {id}.", { id })} <a className="underline" href={href("usecases")}>{t("See every use case")}</a>.
       </Empty>
     );
   const pending = pendingFor(u.id, data?.proposals ?? []);
@@ -111,7 +112,7 @@ export function UseCasePage({ route }: { route: Route }) {
       <header className="grid gap-2">
         <div className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
           <a href={href("usecases")} className="hover:underline">
-            Use cases
+            {t("Use cases")}
           </a>
           <span aria-hidden>/</span>
           <span className="font-mono">{u.id}</span>
@@ -121,14 +122,14 @@ export function UseCasePage({ route }: { route: Route }) {
       </header>
       <section className="grid gap-2" aria-labelledby="behavior">
         <h2 id="behavior" className="text-lg font-semibold">
-          Behavior
+          {t("Behavior")}
         </h2>
         <p className="rounded-xl border bg-card p-4 text-sm leading-relaxed">{u.description}</p>
       </section>
       {pending.length > 0 && (
         <section className="grid gap-3" aria-labelledby="pending">
           <h2 id="pending" className="text-lg font-semibold">
-            Proposed changes
+            {t("Proposed changes")}
           </h2>
           {pending.map(({ p, c }) => (
             <div key={p.id} className="grid gap-2 rounded-xl border bg-card p-4">
@@ -138,7 +139,7 @@ export function UseCasePage({ route }: { route: Route }) {
                   {p.id} {p.name}
                 </a>
                 <ProposalStatusBadge status={p.status} />
-                {reviewOpen(p) && <span className="text-xs text-muted-foreground">{c.intents.length} intent(s) in review</span>}
+                {reviewOpen(p) && <span className="text-xs text-muted-foreground">{t("{n} intent(s) in review", { n: c.intents.length })}</span>}
               </div>
               <DescriptionDiff before={c.change === "add" ? undefined : c.before ?? u.description} after={c.change === "remove" ? undefined : c.after} />
             </div>
@@ -147,7 +148,7 @@ export function UseCasePage({ route }: { route: Route }) {
       )}
       <section className="grid gap-3" aria-labelledby="proofs">
         <h2 id="proofs" className="text-lg font-semibold">
-          Regression proofs
+          {t("Regression proofs")}
         </h2>
         {u.proofs.length ? (
           <ul className="grid gap-3">
@@ -156,12 +157,12 @@ export function UseCasePage({ route }: { route: Route }) {
             ))}
           </ul>
         ) : (
-          <Empty>No proofs yet. A use case gains proofs when a proposal that changes it is proved and applied; until then it is reported as unproved.</Empty>
+          <Empty>{t("No proofs yet. A use case gains proofs when a proposal that changes it is proved and applied; until then it is reported as unproved.")}</Empty>
         )}
       </section>
       <section className="grid gap-2" aria-labelledby="history">
         <h2 id="history" className="text-lg font-semibold">
-          History
+          {t("History")}
         </h2>
         {u.history.length ? (
           <ul className="grid gap-1 text-sm">
@@ -177,7 +178,7 @@ export function UseCasePage({ route }: { route: Route }) {
             })}
           </ul>
         ) : (
-          <p className="text-sm text-muted-foreground">No applied proposal has changed it yet.</p>
+          <p className="text-sm text-muted-foreground">{t("No applied proposal has changed it yet.")}</p>
         )}
       </section>
     </div>

@@ -1,13 +1,14 @@
 import { CheckCircle2, CircleDashed, Lock } from "lucide-react";
-import { countedApprovals, isProposalApproved, pendingProposal, type Proposal } from "@lastro/sdk";
+import { countedApprovals, isProposalApproved, localizeMessage, pendingProposal, type Proposal } from "@lastro/sdk";
 import { Person } from "@/components/bits";
 import { counts, need } from "@/lib/review";
 import { cn } from "@/lib/utils";
+import { plural, t, textLanguage } from "@/lib/i18n";
 
 function Row({ ok, children }: { ok: boolean; children: React.ReactNode }) {
   return (
     <li className="flex items-start gap-2">
-      {ok ? <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-proved" aria-label="done" /> : <CircleDashed className="mt-0.5 size-4 shrink-0 text-evidence" aria-label="pending" />}
+      {ok ? <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-proved" aria-label={t("done")} /> : <CircleDashed className="mt-0.5 size-4 shrink-0 text-evidence" aria-label={t("pending")} />}
       <span>{children}</span>
     </li>
   );
@@ -25,51 +26,60 @@ export function ReviewBox({ p }: { p: Proposal }) {
   for (const it of p.intents) for (const a of countedApprovals(p, it)) people.set(a, (people.get(a) ?? 0) + 1);
 
   return (
-    <aside className="grid gap-4 rounded-xl border bg-card p-4 text-sm" aria-label="Review status" data-testid="review-box">
+    <aside className="grid gap-4 rounded-xl border bg-card p-4 text-sm" aria-label={t("Review status")} data-testid="review-box">
       <div className={cn("flex items-center gap-2 font-semibold", approved ? "text-proved" : "text-foreground")}>
         {approved ? <Lock className="size-4" aria-hidden /> : <CircleDashed className="size-4 text-evidence" aria-hidden />}
-        {approved ? "Approved: the intents are the brief" : pending.length ? `${pending.length} item${pending.length > 1 ? "s" : ""} block approval` : "Ready to approve"}
+        {approved ? t("Approved: the intents are the brief") : pending.length ? plural(pending.length, "{n} item blocks approval", "{n} items block approval") : t("Ready to approve")}
       </div>
       <ul className="grid gap-1.5">
         <Row ok={c.settled === p.intents.length}>
-          {c.settled} of {p.intents.length} intents settled
+          {t("{settled} of {total} intents settled", { settled: c.settled, total: p.intents.length })}
           <span className="block text-xs text-muted-foreground">
-            {c.approved} approved · {c.amended} amended · {c.rejected} rejected · {c.proposed} to review
+            {t("{approved} approved · {amended} amended · {rejected} rejected · {proposed} to review", { approved: c.approved, amended: c.amended, rejected: c.rejected, proposed: c.proposed })}
           </span>
         </Row>
-        <Row ok={openDecisions === 0}>{openDecisions ? `${openDecisions} decision${openDecisions > 1 ? "s" : ""} to answer` : "Every decision answered"}</Row>
-        <Row ok={openThreads === 0}>{openThreads ? `${openThreads} open thread${openThreads > 1 ? "s" : ""}` : "No open threads"}</Row>
-        <Row ok={stale === 0}>{stale ? `${stale} use case${stale > 1 ? "s" : ""} with a stale after` : "Every after is current"}</Row>
+        <Row ok={openDecisions === 0}>{openDecisions ? plural(openDecisions, "{n} decision to answer", "{n} decisions to answer") : t("Every decision answered")}</Row>
+        <Row ok={openThreads === 0}>{openThreads ? plural(openThreads, "{n} open thread", "{n} open threads") : t("No open threads")}</Row>
+        <Row ok={stale === 0}>{stale ? plural(stale, "{n} use case with a stale after", "{n} use cases with a stale after") : t("Every after is current")}</Row>
       </ul>
       <div className="grid gap-1 border-t pt-3 text-xs text-muted-foreground">
         <span>
-          Policy: <strong className="text-foreground">{need(p)}</strong> approval{need(p) > 1 ? "s" : ""} per intent; the submitter ({p.submittedBy}) {p.policy.submitterCanApprove ? "counts" : "does not count"} as a reviewer.
+          {t(
+            need(p) > 1
+              ? p.policy.submitterCanApprove
+                ? "Policy: {n} approvals per intent; the submitter ({name}) counts as a reviewer."
+                : "Policy: {n} approvals per intent; the submitter ({name}) does not count as a reviewer."
+              : p.policy.submitterCanApprove
+                ? "Policy: {n} approval per intent; the submitter ({name}) counts as a reviewer."
+                : "Policy: {n} approval per intent; the submitter ({name}) does not count as a reviewer.",
+            { n: need(p), name: p.submittedBy },
+          )}
         </span>
-        <span>Intents were written by the LLM; every person is a reviewer.</span>
+        <span>{t("Intents were written by the LLM; every person is a reviewer.")}</span>
       </div>
       {people.size > 0 && (
         <div className="grid gap-2 border-t pt-3">
-          <span className="text-xs font-medium uppercase tracking-wide text-muted-foreground">Reviewers</span>
+          <span className="text-xs font-medium uppercase tracking-wide text-muted-foreground">{t("Reviewers")}</span>
           {[...people].map(([name, n]) => (
             <div key={name} className="flex items-center gap-2">
               <Person name={name} />
               <span className="flex-1">{name}</span>
-              <span className="text-xs text-muted-foreground">{n} approved</span>
+              <span className="text-xs text-muted-foreground">{t("{n} approved", { n })}</span>
             </div>
           ))}
         </div>
       )}
       {pending.length > 0 && (
         <details className="border-t pt-3">
-          <summary className="cursor-pointer text-xs font-medium uppercase tracking-wide text-muted-foreground">What blocks it</summary>
+          <summary className="cursor-pointer text-xs font-medium uppercase tracking-wide text-muted-foreground">{t("What blocks it")}</summary>
           <ul className="mt-2 grid max-h-64 gap-1 overflow-y-auto font-mono text-[11px] text-muted-foreground">
             {pending.map((x) => (
-              <li key={x}>{x}</li>
+              <li key={x}>{localizeMessage(textLanguage(), x)}</li>
             ))}
           </ul>
         </details>
       )}
-      {approved && <p className="break-all border-t pt-3 font-mono text-[11px] text-muted-foreground">hash {p.hash}</p>}
+      {approved && <p className="break-all border-t pt-3 font-mono text-[11px] text-muted-foreground">{t("hash")} {p.hash}</p>}
     </aside>
   );
 }

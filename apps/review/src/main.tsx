@@ -8,6 +8,7 @@ import { UseCasePage, UseCasesPage } from "@/pages/UseCases";
 import { useRoute } from "@/lib/router";
 import { WorkspaceProvider, useWorkspace } from "@/lib/workspace";
 import "./index.css";
+import { plural, t } from "@/lib/i18n";
 
 function Pages() {
   const route = useRoute();
@@ -15,15 +16,15 @@ function Pages() {
   const [top = "proposals", sub] = route.path;
   const section = top === "usecases" ? "usecases" : "proposals";
   useEffect(() => {
-    if (!sub) document.title = `${section === "usecases" ? "Use cases" : "Proposals"} · Lastro Review`;
+    if (!sub) document.title = `${section === "usecases" ? t("Use cases") : t("Proposals")} · Lastro Review`;
   }, [section, sub]);
 
   let page;
-  if (error && !data) page = <Empty>Could not read the workspace: {error}</Empty>;
-  else if (!data) page = <p className="text-sm text-muted-foreground">Loading the workspace…</p>;
+  if (error && !data) page = <Empty>{t("Could not read the workspace: {error}", { error })}</Empty>;
+  else if (!data) page = <p className="text-sm text-muted-foreground">{t("Loading the workspace…")}</p>;
   else if (top === "usecases") page = sub ? <UseCasePage route={route} /> : <UseCasesPage />;
   else if (top === "proposals") page = sub ? <ProposalPage route={route} /> : <ProposalsPage />;
-  else page = <Empty>There is nothing at this address.</Empty>;
+  else page = <Empty>{t("There is nothing at this address.")}</Empty>;
   return <Layout section={section}>{page}</Layout>;
 }
 

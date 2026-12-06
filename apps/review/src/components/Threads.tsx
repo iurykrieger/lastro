@@ -3,6 +3,7 @@ import { CheckCircle2, MessageSquare, MessageSquarePlus } from "lucide-react";
 import type { Proposal, Thread } from "@lastro/sdk";
 import { Button } from "@lastro/ui/components/ui/button";
 import { Textarea } from "@lastro/ui/components/ui/textarea";
+import { plural, t as tr } from "@/lib/i18n";
 import { Person } from "@/components/bits";
 import { inline } from "@/components/Markdown";
 import { useWorkspace } from "@/lib/workspace";
@@ -24,7 +25,7 @@ function Composer({ placeholder, submit, onCancel, label }: { placeholder: strin
       <div className="flex justify-end gap-2">
         {onCancel && (
           <Button type="button" variant="ghost" size="sm" onClick={onCancel}>
-            Cancel
+            {tr("Cancel")}
           </Button>
         )}
         <Button type="submit" size="sm" disabled={busy || !text.trim()}>
@@ -44,13 +45,13 @@ export function ThreadView({ p, t, showTarget }: { p: Proposal; t: Thread; showT
       <button type="button" className="flex w-full items-center gap-2 px-3 py-2 text-left text-xs text-muted-foreground" onClick={() => setOpen((o) => !o)} aria-expanded={open}>
         <MessageSquare className="size-3.5" aria-hidden />
         <span className="font-mono">{t.id}</span>
-        {showTarget && <span>on {t.on === "prose" ? "the prose" : <span className="font-mono">{t.on}</span>}</span>}
+        {showTarget && <span>{tr("on")} {t.on === "prose" ? tr("the prose") : <span className="font-mono">{t.on}</span>}</span>}
         <span>
-          · {t.comments.length} comment{t.comments.length === 1 ? "" : "s"}
+          · {plural(t.comments.length, "{n} comment", "{n} comments")}
         </span>
         {t.resolved && (
           <span className="ml-auto inline-flex items-center gap-1 text-proved">
-            <CheckCircle2 className="size-3.5" aria-hidden /> Resolved{t.resolvedBy ? ` by ${t.resolvedBy}` : ""}
+            <CheckCircle2 className="size-3.5" aria-hidden /> {t.resolvedBy ? tr("Resolved by {name}", { name: t.resolvedBy }) : tr("Resolved")}
           </span>
         )}
       </button>
@@ -67,15 +68,15 @@ export function ThreadView({ p, t, showTarget }: { p: Proposal; t: Thread; showT
           ))}
           {reviewOpen(p) && (
             <div className="grid gap-2">
-              {!t.resolved && <Composer label="Reply" placeholder="Reply…" submit={async (text) => !!(await act(p.id, { type: "reply", thread: t.id, text }))} />}
+              {!t.resolved && <Composer label={tr("Reply")} placeholder={tr("Reply…")} submit={async (text) => !!(await act(p.id, { type: "reply", thread: t.id, text }))} />}
               {!t.resolved && canResolve && (
                 <div>
                   <Button size="sm" variant="outline" onClick={() => act(p.id, { type: "resolve", thread: t.id })}>
-                    <CheckCircle2 aria-hidden /> Resolve thread
+                    <CheckCircle2 aria-hidden /> {tr("Resolve thread")}
                   </Button>
                 </div>
               )}
-              {!t.resolved && !canResolve && <p className="text-xs text-muted-foreground">Only {t.by === p.submittedBy ? t.by : `${t.by} or ${p.submittedBy}`} can resolve this thread.</p>}
+              {!t.resolved && !canResolve && <p className="text-xs text-muted-foreground">{t.by === p.submittedBy ? tr("Only {a} can resolve this thread.", { a: t.by }) : tr("Only {a} or {b} can resolve this thread.", { a: t.by, b: p.submittedBy })}</p>}
             </div>
           )}
         </div>
@@ -85,7 +86,7 @@ export function ThreadView({ p, t, showTarget }: { p: Proposal; t: Thread; showT
 }
 
 /** The threads on one thing (an intent, a use case, the prose), and a button to start one. */
-export function Threads({ p, on, startLabel = "Comment" }: { p: Proposal; on: string; startLabel?: string }) {
+export function Threads({ p, on, startLabel }: { p: Proposal; on: string; startLabel?: string }) {
   const { act, reviewer } = useWorkspace();
   const [composing, setComposing] = useState(false);
   const threads = p.threads.filter((t) => t.on === on);
@@ -97,8 +98,8 @@ export function Threads({ p, on, startLabel = "Comment" }: { p: Proposal; on: st
       {reviewOpen(p) &&
         (composing ? (
           <Composer
-            label="Start thread"
-            placeholder={`Comment on ${on === "prose" ? "the prose" : on}…`}
+            label={tr("Start thread")}
+            placeholder={tr("Comment on {target}…", { target: on === "prose" ? tr("the prose") : on })}
             onCancel={() => setComposing(false)}
             submit={async (text) => {
               const ok = !!(await act(p.id, { type: "comment", on, text }));
@@ -109,7 +110,7 @@ export function Threads({ p, on, startLabel = "Comment" }: { p: Proposal; on: st
         ) : (
           <div>
             <Button size="sm" variant="ghost" className="text-muted-foreground" onClick={() => setComposing(true)} disabled={!reviewer}>
-              <MessageSquarePlus aria-hidden /> {startLabel}
+              <MessageSquarePlus aria-hidden /> {startLabel ?? tr("Comment")}
             </Button>
           </div>
         ))}

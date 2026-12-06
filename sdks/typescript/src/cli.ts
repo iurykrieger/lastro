@@ -55,6 +55,7 @@ import { proposalFromSurfaces, SURFACES_SCHEMA, SURFACES_SYSTEM, surfacesUserPro
 import { copyFileSync, mkdirSync } from "node:fs";
 import { dueOf, judgmentIntents, withStatus } from "./proposal.js";
 import type { Env, Model, Subject } from "./types.js";
+import { SHIPPED_LANGUAGES, isLanguageTag, languageAsk, localizeBody, normalizeLanguage, resolveLanguage } from "./language.js";
 import { exploreMachine, mermaidStatechart, statechart, tableStep, type MachineClause, type MachineEvent, type MachineModel } from "./machine.js";
 import { commandSolver } from "./solver.js";
 
@@ -69,7 +70,7 @@ class Exit extends Error {
 
 const USAGE = `lastro <command> [options]
 
-  init [--model <model.json>] [--subject <module.js>[#export]] [--approvals N] [--submitter-cannot-approve]
+  init [--model <model.json>] [--subject <module.js>[#export]] [--approvals N] [--submitter-cannot-approve] [--language <tag>]
                                                 start a .lastro/ workspace (or add a model to it)
   propose <prose-file> [--section <heading>] [--as <submitter>] [--proposal <P>]
                                                 create a proposal and extract its intents against the use cases;
@@ -171,8 +172,10 @@ async function anthropicAsk(): Promise<AskJson> {
 
 async function pickAsk(args: Args, dir: string): Promise<AskJson> {
   const mode = args.flags.llm ?? (process.env.ANTHROPIC_API_KEY ? "anthropic" : "handoff");
-  if (mode === "anthropic") return anthropicAsk();
-  if (mode === "handoff") return handoffAsk(dir);
+  // Every AI step writes in the project's language (P-013): the system prompt names it.
+  const language = openWorkspace(dir).language().ai;
+  if (mode === "anthropic") return languageAsk(await anthropicAsk(), language);
+  if (mode === "handoff") return languageAsk(handoffAsk(dir), language);
   throw new Exit(2, { error: `unknown --llm ${mode}` });
 }
 
@@ -413,7 +416,19 @@ function writeReceipt(ws: Workspace, p: Proposal, useCases: UseCase[]): string {
   return path;
 }
 
+/**
+ * Run one command. The human-readable fields of the answer (error, note, warnings, pending) come in the project's
+ * language; everything else (statuses, ids, keys) is the same in every language. A language Lastro does not ship
+ * adds a warning saying its texts fell back to en-US.
+ */
 export async function main(argv: string[], emit?: Emit): Promise<{ code: number; body: Record<string, unknown> }> {
+  const { code, body } = await run(argv, emit);
+  const lang = openWorkspace(resolve(parse(argv).flags.dir ?? ".lastro")).language();
+  const warned = lang.warning ? { ...body, warnings: [...(Array.isArray(body.warnings) ? (body.warnings as unknown[]) : []), lang.warning] } : body;
+  return { code, body: localizeBody(lang.texts, warned) };
+}
+
+async function run(argv: string[], emit?: Emit): Promise<{ code: number; body: Record<string, unknown> }> {
   const args = parse(argv);
   const [cmd, ...rest] = args._;
   const ws = openWorkspace(resolve(args.flags.dir ?? ".lastro"));
@@ -439,8 +454,20 @@ export async function main(argv: string[], emit?: Emit): Promise<{ code: number;
         }
         if (args.flags.approvals) cfg.review.approvals = Math.max(1, Number(args.flags.approvals));
         if (args.flags["submitter-cannot-approve"]) cfg.review.submitterCanApprove = false;
+        if (args.flags.language !== undefined) {
+          if (!isLanguageTag(args.flags.language)) throw new Exit(2, { error: args.flags.language === "true" ? "language needs a BCP 47 tag, such as en-US or pt-BR" : `${args.flags.language} is not a BCP 47 tag, such as en-US or pt-BR` });
+          cfg.language = normalizeLanguage(args.flags.language);
+        }
         ws.writeConfig(cfg);
-        return { code: 0, body: { status: "initialized", dir: ws.dir, models: Object.keys(cfg.models), subjects: Object.keys(cfg.subjects), review: cfg.review } };
+        return { code: 0, body: { status: "initialized", dir: ws.dir, models: Object.keys(cfg.models), subjects: Object.keys(cfg.subjects), review: cfg.review, language: resolveLanguage(cfg.language).language } };
+      }
+      case "config": {
+        // lastro config language [<tag>]: print or change the project's language.
+        if (!ws.exists()) throw new Exit(2, { error: `no workspace at ${ws.dir}: run \`lastro init\` first` });
+        const [key, value] = rest;
+        if (key !== "language") throw new Exit(2, { error: `unknown config key ${key ?? ""}: use \`lastro config language <tag>\``, usage: USAGE });
+        const lang = value === undefined ? ws.language() : ws.setLanguage(value);
+        return { code: 0, body: { status: value === undefined ? "config" : "configured", language: lang.language, texts: lang.texts, shipped: [...SHIPPED_LANGUAGES] } };
       }
       case "propose": {
         const cfg = ws.config();

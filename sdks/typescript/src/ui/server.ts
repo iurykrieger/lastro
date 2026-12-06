@@ -7,6 +7,7 @@
  *   GET  /api/files?path=docs/...        a snapshot file (screenshots, contracts, data, examples) under .lastro/docs/
  *   GET  /api/events                     server-sent "change" events when a file in .lastro/ changes
  *   GET  /api/health                     { dir, pid }: which workspace this server serves
+ *   PUT  /api/language                   { language } → writes the project's language to config.json (P-013)
  *
  * Every write goes through the SDK (reviewProposal, approveProposal, recombineAfter): the app holds no review logic of
  * its own. Reviewers on one machine share this server (actions are applied one at a time to the latest file, and every
@@ -24,6 +25,7 @@ import { sha256Hex } from "../sha256.js";
 import type { Model } from "../types.js";
 import { openWorkspace, writeJson, type RunRecord } from "../workspace.js";
 import { ioModels } from "../views.js";
+import { LANGUAGE_NAMES, SHIPPED_LANGUAGES, isLanguageTag, localizeMessage, type LanguageChoice, type ShippedLanguage } from "../language.js";
 
 /** The first port `lastro ui` tries; it takes the first free one from here. */
 export const UI_PORT = 5175;
@@ -80,6 +82,16 @@ export interface WorkspaceSnapshot {
   transcripts: Record<string, HandoffTurn[]>;
   /** Each proposal's proof-run history (`<id>-<slug>.runs.jsonl`), oldest first. */
   runs: Record<string, RunRecord[]>;
+  /** The project's language (config.json `language`), the language the app's texts use, and the shipped ones. */
+  language: WorkspaceLanguage;
+}
+
+export interface WorkspaceLanguage extends LanguageChoice {
+  shipped: { tag: ShippedLanguage; name: string }[];
+}
+
+function languageOf(choice: LanguageChoice): WorkspaceLanguage {
+  return { ...choice, shipped: SHIPPED_LANGUAGES.map((tag) => ({ tag, name: LANGUAGE_NAMES[tag] })) };
 }
 
 /** One review action, applied by the SDK's ProposalReview on the server. */
@@ -227,6 +239,7 @@ export function createReviewApi(dir: string) {
       proposals,
       transcripts: transcriptsOf(dir, proposals),
       // A proposal's proof-run history, appended by `lastro prove` (ws.runs); tolerant while a run is being written.
+      language: languageOf(ws.language()),
       runs: Object.fromEntries(
         proposals.map((p) => {
           try {
@@ -317,7 +330,14 @@ export function createReviewApi(dir: string) {
     return { body: readFileSync(full), type: ext === "png" ? "image/png" : ext === "json" ? "application/json; charset=utf-8" : "text/plain; charset=utf-8" };
   }
 
-  return { dir, snapshot, review, file };
+  /** Change the project's language for everyone: the app, the CLI and the AI steps read it from config.json. */
+  function setLanguage(tag: string): WorkspaceLanguage {
+    if (!existsSync(dir)) throw new ApiError(404, `no .lastro workspace at ${dir}`);
+    if (typeof tag !== "string" || !isLanguageTag(tag)) throw new ApiError(400, `${String(tag)} is not a BCP 47 tag, such as en-US or pt-BR`);
+    return languageOf(ws.setLanguage(tag));
+  }
+
+  return { dir, snapshot, review, file, setLanguage };
 }
 
 const readBody = (req: IncomingMessage) =>
@@ -426,6 +446,12 @@ export function createReviewHandler(dir: string, opts: ReviewHandlerOptions = {}
         req.on("close", () => clients.delete(res));
         return;
       }
+      if (req.method === "PUT" && url.pathname === "/api/language") {
+        const body = JSON.parse((await readBody(req)) || "{}") as { language?: string };
+        const out = api.setLanguage(body.language ?? "");
+        notify();
+        return send(res, 200, out);
+      }
       const m = url.pathname.match(/^\/api\/proposals\/([^/]+)\/review$/);
       if (req.method === "POST" && m) {
         const body = JSON.parse((await readBody(req)) || "{}") as { as?: string; action?: ReviewAction };
@@ -434,8 +460,10 @@ export function createReviewHandler(dir: string, opts: ReviewHandlerOptions = {}
       }
       return send(res, 404, { error: `no route ${req.method} ${url.pathname}` });
     } catch (e) {
-      if (e instanceof ApiError) return send(res, e.status, { error: e.message, ...e.extra });
-      return send(res, 400, { error: (e as Error).message });
+      // Errors read by people come in the project's language (P-013); unknown messages stay as they are.
+      const lang = openWorkspace(dir).language().texts;
+      if (e instanceof ApiError) return send(res, e.status, { error: localizeMessage(lang, e.message), ...e.extra });
+      return send(res, 400, { error: localizeMessage(lang, (e as Error).message) });
     }
   }
 

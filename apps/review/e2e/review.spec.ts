@@ -1,4 +1,4 @@
-import { appendFileSync, existsSync, readdirSync, readFileSync } from "node:fs";
+import { appendFileSync, existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect, test, type Browser, type Page } from "@playwright/test";
 import { createChat } from "@shadcn/helpers/ai-sdk";
@@ -618,5 +618,70 @@ test.describe("evidence", () => {
     expect((await request.get("/api/files?path=docs/P-004/UC-002/I-02/after/orders-header-1.png")).headers()["content-type"]).toBe("image/png");
     expect((await request.get("/api/files?path=config.json")).status()).toBe(404);
     expect((await request.get("/api/files?path=docs/../config.json")).status()).toBe(404);
+  });
+});
+
+test.describe("project language (P-013)", () => {
+  // The header's dropdown, or on a phone the one under the page.
+  const languageTrigger = (page: Page) => page.locator('[data-testid="language"]:visible, [data-testid="language-mobile"]:visible');
+  const configOnDisk = () => JSON.parse(readFileSync(join(WORK_DIR, "config.json"), "utf8"));
+
+  test("the header dropdown shows the current language, opens the others on click, and switches the project for every reviewer", async ({ page, browser }) => {
+    const errors = watchErrors(page);
+    await page.goto("#/proposals/P-002");
+    const trigger = languageTrigger(page);
+    await expect(trigger).toHaveAccessibleName(/Project language: English \(US\)/);
+    await expect(page.getByRole("menuitemradio")).toHaveCount(0);
+    await trigger.click();
+    const options = page.getByRole("menuitemradio");
+    await expect(options).toHaveCount(2);
+    await expect(page.getByRole("menuitemradio", { name: /English \(US\)/ })).toHaveAttribute("aria-checked", "true");
+    await page.getByRole("menuitemradio", { name: /Português \(Brasil\)/ }).click();
+
+    // The app redraws in pt-BR at once, and the setting is written for everyone.
+    await expect(page.getByRole("tab", { name: /Conversa/ })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Propostas" }).first()).toBeVisible();
+    await expect(page.getByTestId("review-box")).toContainText("0 de 3 intents resolvidos");
+    await expect(page.getByTestId("proposal-status").first()).toHaveText("Em revisão");
+    await expect(page.locator("html")).toHaveAttribute("lang", "pt-BR");
+    await expect(trigger).toHaveAccessibleName(/Idioma do projeto: Português \(Brasil\)/);
+    expect(configOnDisk().language).toBe("pt-BR");
+    expect(configOnDisk().models.shipping).toBeTruthy();
+
+    // What people and the AI wrote is never translated.
+    await expect(page.getByTestId("prose")).toContainText("Free shipping now starts at 150");
+
+    // Another reviewer opening the workspace sees the project's language.
+    const ctx = await browser.newContext();
+    const other = await ctx.newPage();
+    await other.goto("#/proposals");
+    await expect(other.getByRole("heading", { level: 1 })).toHaveText("Propostas");
+    await ctx.close();
+
+    // And back, from the keyboard.
+    await trigger.focus();
+    await page.keyboard.press("Enter");
+    await page.getByRole("menuitemradio", { name: /English \(US\)/ }).click();
+    await expect(page.getByRole("tab", { name: /Conversation/ })).toBeVisible();
+    await expect(page.locator("html")).toHaveAttribute("lang", "en-US");
+    expect(configOnDisk().language).toBe("en-US");
+    expect(errors).toEqual([]);
+  });
+
+  test("a language Lastro does not ship keeps the app's texts in en-US and shows the tag in the dropdown", async ({ page }) => {
+    const cfg = configOnDisk();
+    writeFileSync(join(WORK_DIR, "config.json"), JSON.stringify({ ...cfg, language: "es-ES" }, null, 2));
+    await page.goto("#/proposals");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Proposals");
+    await expect(languageTrigger(page)).toHaveAccessibleName(/es-ES/);
+    await languageTrigger(page).click();
+    await expect(page.getByRole("menuitemradio", { name: /es-ES/ })).toHaveAttribute("aria-checked", "true");
+    await expect(page.getByRole("menuitemradio", { name: /es-ES/ })).toContainText("texts in en-US");
+  });
+
+  test("the language API refuses a tag that is not BCP 47", async ({ request }) => {
+    const r = await request.put("api/language", { data: { language: "not a tag" } });
+    expect(r.status()).toBe(400);
+    expect(configOnDisk().language).toBeUndefined();
   });
 });

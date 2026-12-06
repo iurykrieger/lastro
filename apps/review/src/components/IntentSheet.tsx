@@ -4,6 +4,7 @@ import { BehaviorPanel } from "@/components/BehaviorPanel";
 import { IntentCard } from "@/components/IntentCard";
 import { DescriptionDiff } from "@/components/UseCaseChange";
 import { href } from "@/lib/router";
+import { plural, t } from "@/lib/i18n";
 
 /**
  * The selected intent, opened in a side panel next to the list instead of a new page: its use case before and
@@ -25,13 +26,13 @@ export function IntentSheet({ p, id, proofs }: { p: Proposal; id?: string; proof
                 {it.name}
               </SheetTitle>
               <SheetDescription>
-                {it.change === "add" ? "Adds" : it.change === "remove" ? "Removes" : "Changes"} use case {change?.name ?? it.useCase} ({it.useCase}).
+                {t(it.change === "add" ? "Adds use case {name} ({id})." : it.change === "remove" ? "Removes use case {name} ({id})." : "Changes use case {name} ({id}).", { name: change?.name ?? it.useCase, id: it.useCase })}
               </SheetDescription>
             </SheetHeader>
             <div className="grid gap-4 px-4 pb-6">
               {change && (
-                <section className="grid gap-1 rounded-lg border p-3" aria-label="Use case before and after" data-testid="sheet-usecase">
-                  <h3 className="text-xs font-medium uppercase tracking-wide text-muted-foreground">Use case before and after</h3>
+                <section className="grid gap-1 rounded-lg border p-3" aria-label={t("Use case before and after")} data-testid="sheet-usecase">
+                  <h3 className="text-xs font-medium uppercase tracking-wide text-muted-foreground">{t("Use case before and after")}</h3>
                   <DescriptionDiff before={change.before} after={change.after} />
                 </section>
               )}

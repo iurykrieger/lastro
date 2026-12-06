@@ -162,3 +162,4 @@ export { proposalFromSurfaces, featuresWithoutSurfaces, SURFACES_SYSTEM, SURFACE
 export type { SurfacesOut, SurfacesInput } from "./surfaces.js";
 export { formalOf, machineClauseOf } from "./proposal.js";
 export type { DrivenStep, DriveRunner, DrivenOutcome } from "./proposal.js";
+export { DEFAULT_LANGUAGE, SHIPPED_LANGUAGES, LANGUAGE_NAMES, LANGUAGE_RULE, CLI_MESSAGES, isLanguageTag, normalizeLanguage, resolveLanguage, languageSystem, languageAsk, localizeMessage, localizeBody, type LanguageChoice, type ShippedLanguage } from "./language.js";

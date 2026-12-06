@@ -1,0 +1,49 @@
+{
+  "id": "P-011.PF-07",
+  "slug": "review-says-moved",
+  "name": "The review says when an intent only moved",
+  "description": "When only the use case changed, the review says the intent came back only because it moved, and shows no text change.",
+  "intent": "P-011.I-06",
+  "useCase": "UC-040",
+  "model": "came_back",
+  "subject": "came_back",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "and",
+      "args": [
+        {
+          "op": "not",
+          "args": [
+            {
+              "var": "in.textChanged"
+            }
+          ]
+        },
+        {
+          "var": "in.moved"
+        }
+      ]
+    },
+    "ensures": {
+      "op": "and",
+      "args": [
+        {
+          "var": "out.saysMoved"
+        },
+        {
+          "op": "not",
+          "args": [
+            {
+              "var": "out.showsDiff"
+            }
+          ]
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

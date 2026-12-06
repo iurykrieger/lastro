@@ -250,6 +250,32 @@ public class CoreTests
         Assert.Equal(Proposals.ProposeUserPrompt("x", []), Proposals.ProposeUserPrompt("x", [], null));
     }
 
+    /// <summary>P-009: the views fixture the TS SDK writes and checks: same kept views, same warnings, same hash;
+    /// and changed views send an approved intent back to review with the approved views as Previous.</summary>
+    [Fact]
+    public void ViewsMatchTheSharedFixture()
+    {
+        var fx = JsonNode.Parse(File.ReadAllText(Path.Combine(RepoRoot, "sdks", "typescript", "test", "views.fixture.json")))!;
+        var models = LastroJson.FromNode<Dictionary<string, Model>>(fx["models"]);
+        var (views, warnings) = Views.CheckAll("P-001.I-01", fx["views"], models);
+        Assert.Equal(fx["expected"]!["warnings"]!.AsArray().Select(w => w!.GetValue<string>()), warnings);
+        Assert.Equal(JsJson.Canonical(fx["expected"]!["views"]), JsJson.Canonical(LastroJson.ToNode(views)));
+        Assert.Equal(fx["expected"]!["hash"]!.GetValue<string>(), Canonical.HashOf(views));
+
+        var shipping = Path.Combine(RepoRoot, "apps", "docs", "examples", "shipping");
+        var answer = JsonNode.Parse(File.ReadAllText(Path.Combine(shipping, "answers", "propose.json")))!;
+        answer["intents"]![0]!["views"] = new JsonArray(fx["views"]![0]!.DeepClone());
+        var input = new ProposeInput("P-001", File.ReadAllText(Path.Combine(shipping, "prose.md")), "ana", [], new ProposalPolicy(), Models: models);
+        var reviewed = Proposals.Review(Proposals.FromExtraction(input, answer), "ana").ApproveAll().Done();
+        Assert.Single(reviewed.Intents[0].Views!);
+        Assert.Equal("approved", Proposals.CarryReview(reviewed, Proposals.FromExtraction(input, answer)).Intents[0].Status);
+        answer["intents"]![0]!["views"] = new JsonArray(fx["views"]![1]!.DeepClone());
+        var back = Proposals.CarryReview(reviewed, Proposals.FromExtraction(input, answer));
+        Assert.Equal("proposed", back.Intents[0].Status);
+        Assert.Equal("table", back.Intents[0].Previous!.Views![0].Kind);
+        Assert.Contains("<models>", Proposals.ProposeUserPrompt("x", [], null, models));
+    }
+
     [Fact]
     public void CarryReviewKeepsVerdictsForUnchangedIntentsAndReappliesAmendments()
     {

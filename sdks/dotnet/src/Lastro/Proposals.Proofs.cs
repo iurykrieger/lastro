@@ -536,7 +536,7 @@ public static partial class Proposals
     })]);
 
     /// <summary>The user turn of the propose step: the use cases and the prose.</summary>
-    public static string ProposeUserPrompt(string prose, IReadOnlyList<UseCase> useCases, Proposal? previous = null)
+    public static string ProposeUserPrompt(string prose, IReadOnlyList<UseCase> useCases, Proposal? previous = null, IReadOnlyDictionary<string, Model>? models = null)
     {
         var cases = new JsonArray();
         foreach (var u in useCases)
@@ -547,21 +547,25 @@ public static partial class Proposals
         }
         var reviewed = previous is null ? new JsonArray() : PreviousReviewedIntents(previous);
         var head = reviewed.Count > 0 ? $"{LlmPrompts.ReviewedIntentsRule}\n\n<reviewed-intents>\n{JsJson.Stringify(reviewed, 2)}\n</reviewed-intents>\n\n" : "";
-        return $"{head}<use-cases>\n{JsJson.Stringify(cases, 2)}\n</use-cases>\n\n<prose>\n{prose}\n</prose>";
+        var fields = Views.ModelFields(models);
+        var tail = fields.Count > 0 ? $"\n\n<models>\n{JsJson.Stringify(fields, 2)}\n</models>" : "";
+        return $"{head}<use-cases>\n{JsJson.Stringify(cases, 2)}\n</use-cases>{tail}\n\n<prose>\n{prose}\n</prose>";
     }
 
     /// <summary>The reviewed (not merely proposed) intents of a proposal, as a re-extraction request shows them.</summary>
-    public static JsonArray PreviousReviewedIntents(Proposal p) => new([.. p.Intents.Where(i => i.Status != "proposed").Select(i => (JsonNode)new JsonObject
+    public static JsonArray PreviousReviewedIntents(Proposal p) => new([.. p.Intents.Where(i => i.Status != "proposed").Select(i =>
     {
-        ["slug"] = i.Slug, ["status"] = i.Status, ["change"] = i.Change, ["useCase"] = UseCaseSlugOf(p, i.UseCase), ["description"] = i.Description, ["quote"] = i.Source.Quote,
+        var o = new JsonObject { ["slug"] = i.Slug, ["status"] = i.Status, ["change"] = i.Change, ["useCase"] = UseCaseSlugOf(p, i.UseCase), ["description"] = i.Description, ["quote"] = i.Source.Quote };
+        if (i.Views is { Count: > 0 }) o["views"] = LastroJson.ToNode(i.Views);
+        return (JsonNode)o;
     })]);
 
-    public static LlmRequest ProposeRequest(string prose, IReadOnlyList<UseCase> useCases, Proposal? previous = null) =>
-        new("extract", LlmPrompts.ProposeSystem, ProposeUserPrompt(prose, useCases, previous), (JsonObject)JsonNode.Parse(LlmPrompts.ProposeSchemaJson)!);
+    public static LlmRequest ProposeRequest(string prose, IReadOnlyList<UseCase> useCases, Proposal? previous = null, IReadOnlyDictionary<string, Model>? models = null) =>
+        new("extract", LlmPrompts.ProposeSystem, ProposeUserPrompt(prose, useCases, previous, models), (JsonObject)JsonNode.Parse(LlmPrompts.ProposeSchemaJson)!);
 
     /// <summary>Asks the LLM for a proposal and checks its answer.</summary>
     public static async Task<Proposal> ExtractAsync(AskJson ask, ProposeInput input, CancellationToken cancellationToken = default) =>
-        FromExtraction(input, await ask(ProposeRequest(input.Prose, input.UseCases, input.Previous), cancellationToken).ConfigureAwait(false));
+        FromExtraction(input, await ask(ProposeRequest(input.Prose, input.UseCases, input.Previous, input.Models), cancellationToken).ConfigureAwait(false));
 
     /// <summary>The user turn of a recombination: the use case, its remaining intents and the reviewer's instructions.</summary>
     public static string RecombineUserPrompt(Proposal p, string useCase, string? instructions = null)

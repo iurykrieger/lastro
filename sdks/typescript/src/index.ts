@@ -118,6 +118,7 @@ export {
   deriveUseCaseProofs,
   proposeUserPrompt,
   previousReviewedIntents,
+  viewModels,
   REVIEWED_INTENTS_RULE,
   recombineUserPrompt,
   deriveProofsUserPrompt,
@@ -133,3 +134,4 @@ export { proposalFromSurvey, renderSurveyReport, modelProblems, digestHash, isBo
 export type { RepoDigest, RepoFile, RepoTest, RepoCommit, RepoManifest, RepoArea, ProposalOrigin, Grounds, ProposalSetup, SubjectDecl, SurveyOut, SurveyInput } from "./bootstrap.js";
 export { SURVEY_SYSTEM, SURVEY_SCHEMA, surveyUserPrompt, surveyProposal } from "./llm/bootstrap.js";
 export type { Excerpt } from "./llm/bootstrap.js";
+export { BLOCK_MARKS, checkView, checkViews, LAYOUT_BLOCKS, VIEW_KINDS, VIEW_SCHEMA, type BlockMark, type IntentView, type LayoutBlock, type LayoutBlockKind, type ViewEdge, type ViewKind, type ViewNode, type ViewOut } from "./views.js";

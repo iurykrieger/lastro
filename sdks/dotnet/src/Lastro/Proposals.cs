@@ -93,6 +93,8 @@ public sealed class ProposalIntent
     public string? OriginalDescription { get; set; }
     /// <summary>Kept as written (the TS SDK's bootstrap sets it), so hashes match.</summary>
     public JsonNode? Grounds { get; set; }
+    /// <summary>Pictures extracted with the intent (P-009). The proposal's hash covers them, so approving the intent approves them.</summary>
+    public List<IntentView>? Views { get; set; }
     /// <summary>Set when an approved or amended intent came back to review after a re-extraction: what the reviewer had approved. The next review of the intent clears it.</summary>
     public PreviousWording? Previous { get; set; }
 }
@@ -104,6 +106,8 @@ public sealed class PreviousWording
     /// <summary>The slug of the use case the approved intent changed.</summary>
     public string UseCase { get; set; } = "";
     public List<string> Approvals { get; set; } = [];
+    /// <summary>The views the reviewer approved, when the approved intent had any.</summary>
+    public List<IntentView>? Views { get; set; }
 }
 
 /// <summary>What a proposal does to one use case.</summary>
@@ -225,7 +229,9 @@ public sealed class ProposalException(IReadOnlyList<string> problems) : Exceptio
 }
 
 /// <summary>The input of a proposal's extraction.</summary>
-public sealed record ProposeInput(string Id, string Prose, string SubmittedBy, IReadOnlyList<UseCase> UseCases, ProposalPolicy Policy, IReadOnlyList<string>? Reserved = null, Proposal? Previous = null);
+/// <remarks><paramref name="Models"/> are the models views may name; <paramref name="Warnings"/>, when given, receives one line per dropped view.</remarks>
+public sealed record ProposeInput(string Id, string Prose, string SubmittedBy, IReadOnlyList<UseCase> UseCases, ProposalPolicy Policy, IReadOnlyList<string>? Reserved = null, Proposal? Previous = null,
+    IReadOnlyDictionary<string, Model>? Models = null, List<string>? Warnings = null);
 
 /// <summary>What proofs may name: the declared models (in config order) and subjects.</summary>
 public sealed record ProofSetup(IReadOnlyDictionary<string, Model> Models, IReadOnlyList<string> Subjects);
@@ -346,10 +352,13 @@ public static partial class Proposals
                     if (owner is null) problems.Add($"{iid}: replaces unknown proof {r.Proof}");
                     else if (owner.Id != useCase) problems.Add($"{iid}: replaces {r.Proof}, which belongs to {owner.Id}, not {useCase}");
                 }
+            var (views, warnings) = Views.CheckAll(iid, d?["views"], input.Models);
+            input.Warnings?.AddRange(warnings);
             intents.Add(new ProposalIntent
             {
                 Id = iid, Slug = slug, Name = S(d?["name"]), Description = S(d?["description"]), Change = change, UseCase = useCase, Provability = provability,
                 BeyondProofReason = reason, Source = source ?? new SourceSpan { Quote = quote, Start = 0, End = 0 }, Replaces = replaces,
+                Views = views.Count > 0 ? views : null,
             });
         }
 
@@ -439,12 +448,12 @@ public static partial class Proposals
     /// <summary>
     /// Carries a previous review over to a fresh extraction of edited prose, like a pull request keeps the
     /// approvals of untouched files. Same rules as the TS SDK's carryProposalReview: intents match on change,
-    /// use case slug and description; an approved or amended intent that comes back keeps the approved wording as Previous.
+    /// use case slug, description and views; an approved or amended intent that comes back keeps the approved wording as Previous.
     /// </summary>
     public static Proposal CarryReview(Proposal previous, Proposal next)
     {
         var o = LastroJson.Clone(next);
-        string Key(Proposal p, ProposalIntent i, string d) => $"{i.Change}|{UseCaseSlugOf(p, i.UseCase)}|{Norm(d)}";
+        string Key(Proposal p, ProposalIntent i, string d) => $"{i.Change}|{UseCaseSlugOf(p, i.UseCase)}|{Norm(d)}|{JsJson.Canonical(LastroJson.ToNode(i.Views ?? []))}";
         var reviewed = previous.Intents.Where(i => i.Status != "proposed" || i.Approvals.Count > 0).ToList();
         foreach (var it in o.Intents)
         {
@@ -455,7 +464,7 @@ public static partial class Proposals
             {
                 var before = previous.Intents.FirstOrDefault(p => p.Slug == it.Slug) ?? previous.Intents.FirstOrDefault(p => Norm(p.Source.Quote) == Norm(it.Source.Quote));
                 if (before is not null && before.Status is "approved" or "amended")
-                    it.Previous = new PreviousWording { Description = before.Description, UseCase = UseCaseSlugOf(previous, before.UseCase), Approvals = [.. before.Approvals] };
+                    it.Previous = new PreviousWording { Description = before.Description, UseCase = UseCaseSlugOf(previous, before.UseCase), Approvals = [.. before.Approvals], Views = before.Views is { Count: > 0 } ? LastroJson.Clone(before.Views) : null };
                 else if (before?.Previous is { } pw && before.Status == "proposed")
                     it.Previous = LastroJson.Clone(pw);
                 continue;

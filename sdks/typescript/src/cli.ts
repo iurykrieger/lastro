@@ -200,6 +200,7 @@ export function summary(p: Proposal, useCases: UseCase[]) {
       replaces: i.replaces.map((r) => ({ ...r, description: proofs.find((x) => x.id === r.proof)?.description ?? null })),
       ...(i.grounds ? { grounds: i.grounds } : {}),
       ...(i.previous ? { previous: i.previous } : {}),
+      ...(i.views?.length ? { views: i.views.map((v) => ({ kind: v.kind, title: v.title })) } : {}),
     })),
     decisions: p.decisions.map((d) => ({ id: d.id, origin: d.origin, question: d.question, options: d.options.map((o) => o.label), chosen: d.chosen ?? null, recommended: d.recommended })),
     threads: p.threads.filter((t) => !t.resolved).map((t) => ({ id: t.id, on: t.on, by: t.by, comments: t.comments })),
@@ -340,7 +341,8 @@ export async function main(argv: string[], emit?: Emit): Promise<{ code: number;
         const previous = args.flags.proposal ? ws.proposal(args.flags.proposal) : existing;
         const id = previous?.id ?? named?.[1] ?? ws.nextProposalId();
         const submittedBy = args.flags.as ?? previous?.submittedBy ?? process.env.LASTRO_USER ?? "submitter";
-        let p = await extractProposal(await pickAsk(args, ws.dir), { id, prose, submittedBy, useCases, policy: cfg.review, reserved: reservedUseCaseIds(ws.proposals(), id), previous });
+        const warnings: string[] = [];
+        let p = await extractProposal(await pickAsk(args, ws.dir), { id, prose, submittedBy, useCases, policy: cfg.review, reserved: reservedUseCaseIds(ws.proposals(), id), previous, models: cfg.models, warnings });
         if (previous) p = carryProposalReview(previous, p);
         const slug = previous?.slug ?? named?.[2];
         if (slug) p.slug = slug; // slugs are stable
@@ -351,7 +353,7 @@ export async function main(argv: string[], emit?: Emit): Promise<{ code: number;
           if (inProposals && !named) unlinkSync(proseFile); // a draft in .lastro/proposals/ becomes <id>-<slug>.md
         }
         const s = summary(p, useCases);
-        return { code: s.ready ? 0 : 1, body: { status: "proposed", file: ws.proposalPath(p), ...s } };
+        return { code: s.ready ? 0 : 1, body: { status: "proposed", file: ws.proposalPath(p), ...s, ...(warnings.length ? { warnings } : {}) } };
       }
       case "scan": {
         const digest = scanRepo(ws.root, scanOptions(args));

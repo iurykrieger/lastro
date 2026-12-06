@@ -136,6 +136,8 @@ type ProposalIntent struct {
 	OriginalDescription string             `json:"originalDescription,omitempty"`
 	// Grounds is kept as written (set by the TS SDK's bootstrap), so hashes match.
 	Grounds json.RawMessage `json:"grounds,omitempty"`
+	// Views are the pictures extracted with the intent (P-009). The proposal's hash covers them.
+	Views []IntentView `json:"views,omitempty"`
 	// Previous is set when an approved or amended intent came back to review after a re-extraction: what the
 	// reviewer had approved. The next review of the intent clears it.
 	Previous *PreviousWording `json:"previous,omitempty"`
@@ -147,6 +149,8 @@ type PreviousWording struct {
 	// UseCase is the slug of the use case the approved intent changed.
 	UseCase   string   `json:"useCase"`
 	Approvals []string `json:"approvals"`
+	// Views are the views the reviewer approved, when the approved intent had any.
+	Views []IntentView `json:"views,omitempty"`
 }
 
 func (i ProposalIntent) MarshalJSON() ([]byte, error) {
@@ -421,6 +425,8 @@ type ProposeOut struct {
 		BeyondProofReason string             `json:"beyondProofReason"`
 		Quote             string             `json:"quote"`
 		Replaces          []ProofReplacement `json:"replaces"`
+		// Views are optional so that answers without them (bootstrap) still read.
+		Views []ViewOut `json:"views"`
 	} `json:"intents"`
 	UseCases []struct {
 		Slug   string `json:"slug"`
@@ -450,6 +456,10 @@ type ProposeInput struct {
 	Reserved []string
 	// Previous is, on a re-extraction, the proposal as reviewed so far: its reviewed intents go into the request.
 	Previous *Proposal
+	// Models are the models views may name; a view naming another model or an unknown field is dropped.
+	Models map[string]Model
+	// Warnings, when set, receives one line per dropped view.
+	Warnings *[]string
 }
 
 // ReservedUseCaseIDs are the use-case ids reserved by the adds of proposals that are not applied or closed (excluding except).
@@ -587,8 +597,15 @@ func ProposalFromExtraction(in ProposeInput, out ProposeOut) (Proposal, error) {
 		if source != nil {
 			src = *source
 		}
+		views, warnings := CheckViews(iid, d.Views, in.Models)
+		if in.Warnings != nil {
+			*in.Warnings = append(*in.Warnings, warnings...)
+		}
+		if len(views) == 0 {
+			views = nil
+		}
 		intents = append(intents, ProposalIntent{ID: iid, Slug: d.Slug, Name: d.Name, Description: d.Description, Change: d.Change, UseCase: useCase,
-			Provability: d.Provability, BeyondProofReason: reason, Source: src, Replaces: replaces, Status: "proposed", Approvals: []string{}})
+			Provability: d.Provability, BeyondProofReason: reason, Source: src, Replaces: replaces, Status: "proposed", Approvals: []string{}, Views: views})
 	}
 
 	// Exactly one UseCaseChange per touched use case; kinds must fit together.
@@ -758,12 +775,13 @@ func UseCaseSlugOf(p Proposal, useCase string) string {
 
 // CarryProposalReview carries a previous review over to a fresh extraction of edited prose, like a
 // pull request keeps the approvals of untouched files. Same rules as the TS SDK's carryProposalReview:
-// intents match on change, use case slug and description; an approved or amended intent that comes back
+// intents match on change, use case slug, description and views; an approved or amended intent that comes back
 // keeps the approved wording as Previous.
 func CarryProposalReview(previous, next Proposal) Proposal {
 	out := clone(next)
 	keyIn := func(p Proposal, i ProposalIntent, d string) string {
-		return i.Change + "|" + UseCaseSlugOf(p, i.UseCase) + "|" + normWS(d)
+		views, _ := CanonicalJSON(nonNil(i.Views))
+		return i.Change + "|" + UseCaseSlugOf(p, i.UseCase) + "|" + normWS(d) + "|" + views
 	}
 	reviewed := []ProposalIntent{}
 	for _, i := range previous.Intents {
@@ -805,6 +823,9 @@ func CarryProposalReview(previous, next Proposal) Proposal {
 			}
 			if before != nil && (before.Status == "approved" || before.Status == "amended") {
 				it.Previous = &PreviousWording{Description: before.Description, UseCase: UseCaseSlugOf(previous, before.UseCase), Approvals: append([]string{}, before.Approvals...)}
+				if len(before.Views) > 0 {
+					it.Previous.Views = clone(before.Views)
+				}
 			} else if before != nil && before.Previous != nil && before.Status == "proposed" {
 				pw := *before.Previous
 				pw.Approvals = append([]string{}, pw.Approvals...)

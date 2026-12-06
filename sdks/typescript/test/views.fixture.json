@@ -1,0 +1,520 @@
+{
+  "models": {
+    "shipping_fee": {
+      "name": "shipping_fee",
+      "inputs": {
+        "subtotal": {
+          "type": "int",
+          "min": 0,
+          "max": 200
+        },
+        "member": {
+          "type": "bool"
+        }
+      },
+      "outputs": {
+        "fee": {
+          "type": "enum",
+          "values": [
+            0,
+            15
+          ]
+        }
+      }
+    }
+  },
+  "views": [
+    {
+      "kind": "table",
+      "title": "Fee by subtotal",
+      "model": "shipping_fee",
+      "fields": [
+        "subtotal",
+        "member",
+        "fee"
+      ],
+      "rows": [
+        [
+          "99",
+          "false",
+          "15"
+        ],
+        [
+          "100",
+          "false",
+          "0"
+        ]
+      ],
+      "blocks": [],
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "kind": "layout",
+      "title": "Checkout after the change",
+      "model": "",
+      "fields": [],
+      "rows": [],
+      "blocks": [
+        {
+          "id": "page",
+          "block": "page",
+          "label": "Checkout",
+          "mark": "same",
+          "parent": ""
+        },
+        {
+          "id": "fee",
+          "block": "text",
+          "label": "Free shipping from 100",
+          "mark": "add",
+          "parent": "page"
+        }
+      ],
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "kind": "heatmap",
+      "title": "Fee map",
+      "model": "",
+      "fields": [
+        "subtotal",
+        "member",
+        "fee"
+      ],
+      "rows": [
+        [
+          "0",
+          "false",
+          "15"
+        ],
+        [
+          "0",
+          "true",
+          "0"
+        ]
+      ],
+      "blocks": [],
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "kind": "line",
+      "title": "Fee over subtotal",
+      "model": "",
+      "fields": [
+        "subtotal",
+        "fee"
+      ],
+      "rows": [],
+      "blocks": [],
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "kind": "bar",
+      "title": "  Padded title  ",
+      "model": "",
+      "fields": [
+        "plan",
+        "price"
+      ],
+      "rows": [
+        [
+          "free",
+          "0"
+        ]
+      ],
+      "blocks": [],
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "kind": "statechart",
+      "title": "Order",
+      "model": "",
+      "fields": [],
+      "rows": [],
+      "blocks": [],
+      "nodes": [
+        {
+          "id": "cart",
+          "label": "Cart"
+        },
+        {
+          "id": "paid",
+          "label": "Paid"
+        }
+      ],
+      "edges": [
+        {
+          "from": "cart",
+          "to": "paid",
+          "label": "pay"
+        }
+      ]
+    },
+    {
+      "kind": "flow",
+      "title": "Checkout flow",
+      "model": "shipping_fee",
+      "fields": [],
+      "rows": [],
+      "blocks": [],
+      "nodes": [
+        {
+          "id": "a",
+          "label": "A"
+        }
+      ],
+      "edges": []
+    },
+    {
+      "kind": "graph",
+      "title": "Deps",
+      "model": "",
+      "fields": [],
+      "rows": [],
+      "blocks": [],
+      "nodes": [
+        {
+          "id": "a",
+          "label": "A"
+        },
+        {
+          "id": "b",
+          "label": "B"
+        }
+      ],
+      "edges": [
+        {
+          "from": "a",
+          "to": "b",
+          "label": ""
+        }
+      ]
+    },
+    {
+      "kind": "pie",
+      "title": "A pie",
+      "model": "",
+      "fields": [],
+      "rows": [],
+      "blocks": [],
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "kind": "table",
+      "title": "Unknown field",
+      "model": "shipping_fee",
+      "fields": [
+        "subtotal",
+        "discount"
+      ],
+      "rows": [],
+      "blocks": [],
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "kind": "layout",
+      "title": "Unknown block",
+      "model": "",
+      "fields": [],
+      "rows": [],
+      "blocks": [
+        {
+          "id": "x",
+          "block": "carousel",
+          "label": "",
+          "mark": "add",
+          "parent": ""
+        }
+      ],
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "kind": "layout",
+      "title": "Bad parent",
+      "model": "",
+      "fields": [],
+      "rows": [],
+      "blocks": [
+        {
+          "id": "x",
+          "block": "card",
+          "label": "",
+          "mark": "moved",
+          "parent": "y"
+        },
+        {
+          "id": "x",
+          "block": "card",
+          "label": "",
+          "mark": "add",
+          "parent": "x"
+        }
+      ],
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "kind": "statechart",
+      "title": "Dangling edge",
+      "model": "",
+      "fields": [],
+      "rows": [],
+      "blocks": [],
+      "nodes": [
+        {
+          "id": "cart",
+          "label": "Cart"
+        }
+      ],
+      "edges": [
+        {
+          "from": "cart",
+          "to": "paid",
+          "label": "pay"
+        }
+      ]
+    },
+    {
+      "kind": "heatmap",
+      "title": "h",
+      "model": "",
+      "fields": [
+        "a",
+        "b"
+      ],
+      "rows": [],
+      "blocks": [],
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "kind": "line",
+      "title": "l",
+      "model": "",
+      "fields": [
+        "x",
+        "y"
+      ],
+      "rows": [
+        [
+          "1"
+        ]
+      ],
+      "blocks": [],
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "kind": "table",
+      "title": "Other model",
+      "model": "billing",
+      "fields": [
+        "a"
+      ],
+      "rows": [],
+      "blocks": [],
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "kind": "table",
+      "title": "",
+      "model": "",
+      "fields": [
+        "a",
+        "a",
+        " "
+      ],
+      "rows": [],
+      "blocks": [],
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "kind": "graph",
+      "title": "Empty",
+      "model": "",
+      "fields": [],
+      "rows": [],
+      "blocks": [],
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "kind": "table",
+      "title": "No fields",
+      "model": "",
+      "fields": [],
+      "rows": [],
+      "blocks": [],
+      "nodes": [],
+      "edges": []
+    }
+  ],
+  "expected": {
+    "views": [
+      {
+        "kind": "table",
+        "title": "Fee by subtotal",
+        "model": "shipping_fee",
+        "fields": [
+          "subtotal",
+          "member",
+          "fee"
+        ],
+        "rows": [
+          [
+            "99",
+            "false",
+            "15"
+          ],
+          [
+            "100",
+            "false",
+            "0"
+          ]
+        ]
+      },
+      {
+        "kind": "layout",
+        "title": "Checkout after the change",
+        "blocks": [
+          {
+            "id": "page",
+            "block": "page",
+            "label": "Checkout",
+            "mark": "same",
+            "parent": ""
+          },
+          {
+            "id": "fee",
+            "block": "text",
+            "label": "Free shipping from 100",
+            "mark": "add",
+            "parent": "page"
+          }
+        ]
+      },
+      {
+        "kind": "heatmap",
+        "title": "Fee map",
+        "fields": [
+          "subtotal",
+          "member",
+          "fee"
+        ],
+        "rows": [
+          [
+            "0",
+            "false",
+            "15"
+          ],
+          [
+            "0",
+            "true",
+            "0"
+          ]
+        ]
+      },
+      {
+        "kind": "line",
+        "title": "Fee over subtotal",
+        "fields": [
+          "subtotal",
+          "fee"
+        ],
+        "rows": []
+      },
+      {
+        "kind": "bar",
+        "title": "Padded title",
+        "fields": [
+          "plan",
+          "price"
+        ],
+        "rows": [
+          [
+            "free",
+            "0"
+          ]
+        ]
+      },
+      {
+        "kind": "statechart",
+        "title": "Order",
+        "nodes": [
+          {
+            "id": "cart",
+            "label": "Cart"
+          },
+          {
+            "id": "paid",
+            "label": "Paid"
+          }
+        ],
+        "edges": [
+          {
+            "from": "cart",
+            "to": "paid",
+            "label": "pay"
+          }
+        ]
+      },
+      {
+        "kind": "flow",
+        "title": "Checkout flow",
+        "model": "shipping_fee",
+        "nodes": [
+          {
+            "id": "a",
+            "label": "A"
+          }
+        ],
+        "edges": []
+      },
+      {
+        "kind": "graph",
+        "title": "Deps",
+        "nodes": [
+          {
+            "id": "a",
+            "label": "A"
+          },
+          {
+            "id": "b",
+            "label": "B"
+          }
+        ],
+        "edges": [
+          {
+            "from": "a",
+            "to": "b",
+            "label": ""
+          }
+        ]
+      }
+    ],
+    "warnings": [
+      "P-001.I-01: dropped view 9 (\"A pie\"): unknown kind \"pie\"",
+      "P-001.I-01: dropped view 10 (\"Unknown field\"): unknown field \"discount\" in model \"shipping_fee\"",
+      "P-001.I-01: dropped view 11 (\"Unknown block\"): unknown block \"carousel\"",
+      "P-001.I-01: dropped view 12 (\"Bad parent\"): unknown mark \"moved\"; duplicate block id \"x\"; block \"x\" names unknown parent \"y\"; block \"x\" names unknown parent \"x\"",
+      "P-001.I-01: dropped view 13 (\"Dangling edge\"): edge cart -> paid names unknown node \"paid\"",
+      "P-001.I-01: dropped view 14 (\"h\"): a heatmap needs exactly 3 fields",
+      "P-001.I-01: dropped view 15 (\"l\"): row 1 has 1 values for 2 fields",
+      "P-001.I-01: dropped view 16 (\"Other model\"): unknown model \"billing\"",
+      "P-001.I-01: dropped view 17: a view needs a title; duplicate field; a field needs a name",
+      "P-001.I-01: dropped view 18 (\"Empty\"): a graph needs nodes",
+      "P-001.I-01: dropped view 19 (\"No fields\"): a table needs at least 1 field"
+    ],
+    "hash": "sha256:30db97e59b6fff107c320ffd1a209caea0fd98c56f1e155a1965a602bf356873"
+  }
+}

@@ -556,6 +556,13 @@ func summary(p lastro.Proposal, useCases []lastro.UseCase) []kv {
 		if i.Previous != nil {
 			entry = append(entry, kv{"previous", i.Previous})
 		}
+		if len(i.Views) > 0 {
+			views := []obj{}
+			for _, v := range i.Views {
+				views = append(views, obj{{"kind", v.Kind}, {"title", v.Title}})
+			}
+			entry = append(entry, kv{"views", views})
+		}
 		intents = append(intents, entry)
 	}
 	decisions := []obj{}
@@ -856,7 +863,8 @@ func dispatch(ctx context.Context, a args, emit emitter) (int, obj, error) {
 		if err != nil {
 			return 0, nil, err
 		}
-		p, err := lastro.ExtractProposal(ctx, ask, lastro.ProposeInput{ID: id, Prose: prose, SubmittedBy: submittedBy, UseCases: useCases, Policy: cfg.review, Reserved: lastro.ReservedUseCaseIDs(all, id), Previous: previous})
+		warnings := []string{}
+		p, err := lastro.ExtractProposal(ctx, ask, lastro.ProposeInput{ID: id, Prose: prose, SubmittedBy: submittedBy, UseCases: useCases, Policy: cfg.review, Reserved: lastro.ReservedUseCaseIDs(all, id), Previous: previous, Models: cfg.models, Warnings: &warnings})
 		if err != nil {
 			return 0, nil, err
 		}
@@ -884,7 +892,11 @@ func dispatch(ctx context.Context, a args, emit emitter) (int, obj, error) {
 		if len(lastro.PendingProposal(p)) == 0 {
 			code = 0
 		}
-		return code, append(obj{{"status", "proposed"}, {"file", ws.proposalPath(p, ".json")}}, s...), nil
+		body := append(obj{{"status", "proposed"}, {"file", ws.proposalPath(p, ".json")}}, s...)
+		if len(warnings) > 0 {
+			body = append(body, kv{"warnings", warnings})
+		}
+		return code, body, nil
 
 	case "status":
 		useCases, err := ws.useCases()

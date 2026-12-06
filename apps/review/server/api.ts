@@ -12,7 +12,7 @@
  * reviewers on other machines share the files through git, like any other change to the repository.
  */
 import { execFileSync } from "node:child_process";
-import { copyFileSync, existsSync, mkdirSync, readFileSync, watch, type FSWatcher } from "node:fs";
+import { existsSync, readdirSync, readFileSync, statSync, watch, type FSWatcher } from "node:fs";
 import type { IncomingMessage, ServerResponse } from "node:http";
 import { dirname, join, resolve, sep } from "node:path";
 import type { Connect, Plugin } from "vite";
@@ -27,7 +27,7 @@ import {
 } from "../../../sdks/typescript/src/index.ts";
 import { sha256Hex } from "../../../sdks/typescript/src/sha256.ts";
 import { openWorkspace, writeJson, type RunRecord } from "../../../sdks/typescript/src/workspace.ts";
-import type { ReviewAction, WorkspaceSnapshot } from "../src/lib/api-types.ts";
+import type { HandoffTurn, ReviewAction, WorkspaceSnapshot } from "../src/lib/api-types.ts";
 
 /** Names an agent would use. Intents are reviewed by people; the agent is their author, never a reviewer. */
 export const AGENT_NAMES = /^(claude|codex|agent|assistant|ai|bot)$/i;
@@ -40,6 +40,41 @@ export class ApiError extends Error {
   ) {
     super(message);
   }
+}
+
+/**
+ * The proposal's AI steps, from the LLM handoff files on this machine (`.lastro/llm/`, never committed): each
+ * request, and its answer once written. A request belongs to a proposal when it carries its prose (extract) or
+ * names its intents (derive, recombine). Oldest first.
+ */
+export function transcriptsOf(dir: string, proposals: Proposal[]): Record<string, HandoffTurn[]> {
+  const llm = join(dir, "llm");
+  const out: Record<string, HandoffTurn[]> = {};
+  if (!existsSync(llm)) return out;
+  const turns = readdirSync(llm)
+    .filter((f) => f.endsWith(".request.json"))
+    .flatMap((f): (HandoffTurn & { mtime: number })[] => {
+      try {
+        const req = JSON.parse(readFileSync(join(llm, f), "utf8")) as { step?: string; system?: string; user?: string };
+        const id = f.replace(/\.request\.json$/, "");
+        const answerFile = join(llm, `${id}.answer.json`);
+        let answer: unknown;
+        try {
+          answer = existsSync(answerFile) ? JSON.parse(readFileSync(answerFile, "utf8")) : undefined;
+        } catch {
+          answer = undefined; // being written
+        }
+        return [{ id, step: req.step ?? "", system: req.system ?? "", user: req.user ?? "", ...(answer !== undefined ? { answer } : {}), mtime: statSync(join(llm, f)).mtimeMs }];
+      } catch {
+        return [];
+      }
+    })
+    .sort((a, b) => a.mtime - b.mtime || a.id.localeCompare(b.id));
+  for (const p of proposals) {
+    const mine = turns.filter((t) => t.user.includes(`<prose>\n${p.prose.trim()}\n</prose>`) || t.user.includes(`"${p.id}.I-`));
+    if (mine.length) out[p.id] = mine.map(({ mtime: _, ...t }) => t);
+  }
+  return out;
 }
 
 function defaultReviewer(): string {
@@ -114,6 +149,7 @@ export function createApi(dir: string) {
       // The models the Behavior panel draws proofs over (config.json); none when the workspace has no config yet.
       models: existsSync(join(dir, "config.json")) ? ws.config().models : {},
       proposals,
+      transcripts: transcriptsOf(dir, proposals),
       // A proposal's proof-run history, appended by `lastro prove` (ws.runs); tolerant while a run is being written.
       runs: Object.fromEntries(
         proposals.map((p) => {

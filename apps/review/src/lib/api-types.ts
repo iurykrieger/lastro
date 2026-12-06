@@ -13,6 +13,8 @@ export interface WorkspaceSnapshot {
   /** The models in config.json, by name. */
   models: Record<string, Model>;
   proposals: Proposal[];
+  /** Each proposal's AI steps, from this machine's LLM handoff files; absent for a proposal run elsewhere. */
+  transcripts: Record<string, HandoffTurn[]>;
   /** Each proposal's proof-run history (`<id>-<slug>.runs.jsonl`), oldest first. */
   runs: Record<string, ProofRunRecord[]>;
 }
@@ -40,4 +42,14 @@ export type ReviewAction =
 export interface ReviewResult {
   proposal: Proposal;
   note?: string;
+}
+
+/** One AI step of a proposal, as the handoff files keep it: the request and, once written, the answer. */
+export interface HandoffTurn {
+  /** The handoff id: `<step>-<hash of the request>`. */
+  id: string;
+  step: string;
+  system: string;
+  user: string;
+  answer?: unknown;
 }

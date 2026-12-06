@@ -12,6 +12,7 @@ import { Markdown } from "@/components/Markdown";
 import { ReviewBox } from "@/components/ReviewBox";
 import { ThreadView, Threads } from "@/components/Threads";
 import { Timeline } from "@/components/Timeline";
+import { Transcript } from "@/components/Transcript";
 import { UseCaseChangeView } from "@/components/UseCaseChange";
 import { proofIndex, settled, waitsFor } from "@/lib/review";
 import { href, type Route } from "@/lib/router";
@@ -56,6 +57,12 @@ function Conversation({ p }: { p: Proposal }) {
           ))}
         </section>
       )}
+      <section className="grid gap-3" aria-labelledby="ai-transcript">
+        <h2 id="ai-transcript" className="text-lg font-semibold">
+          AI transcript
+        </h2>
+        <Transcript p={p} />
+      </section>
       {p.notPromised.length > 0 && (
         <section className="grid gap-2" aria-labelledby="not-promised">
           <h2 id="not-promised" className="text-lg font-semibold">

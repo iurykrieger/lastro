@@ -4,7 +4,7 @@
   "slug": "keep-approved-intents",
   "name": "Keep approvals across re-extraction, and show what changed since an approval",
   "description": "Carries a re-extraction's review by use case slug instead of id, asks the AI to repeat approved wording verbatim, and keeps and shows the wording the reviewer approved when an intent comes back.",
-  "status": "open",
+  "status": "approved",
   "submittedBy": "Iury",
   "prose": "# Keep approvals across re-extraction, and show what changed since an approval\n\nA re-extraction should send back to review only the intents whose meaning changed, and the reviewer should see what\nchanged. Today an intent whose text is identical loses its approval when it moves to a use case the same proposal adds,\nbecause a new use case's id is reserved again on every extraction; and an intent that did change comes back with no\ntrace of the wording the reviewer approved, so it looks unchanged.\n\n## Matching by use case slug\n\nWhen a proposal is extracted again, an intent keeps its status, approvals and review note when its change, the slug\nof the use case it touches and its description (ignoring case and whitespace) match a reviewed intent of the previous\nextraction. The use case is compared by slug, not by id: a use case the proposal adds keeps its slug across\nextractions even when its reserved id changes. Everything else about carrying the review stays as it is.\n\n## Asking the AI to keep approved wording\n\nThe extraction request for a re-extraction includes every reviewed intent of the previous extraction with its status,\nits use case slug, its description and its quote, and the extraction prompt tells the model to repeat an approved or\namended intent word for word, on the same use case slug, whenever the edited prose does not change what that intent\npromises, and to change it only where the prose changed its meaning.\n\n## Showing what changed since an approval\n\nWhen an intent that was approved or amended comes back to review, the proposal keeps the wording the reviewer had\napproved on the intent, as `previous` (its description, its use case slug and who had approved it), until the intent\nis reviewed again. The Markdown review the plugin renders, `lastro status` and the review app show that wording next\nto the new one, with the words added and removed marked, and say that the intent came back because its text changed.\nAn intent that comes back only because it moved to another use case says so instead.\n\n## The three SDKs\n\nMatching by slug, the re-extraction request, the prompt and `previous` are the same in the TypeScript, Go and .NET\nSDKs, and the .NET and Go prompts are generated again from the TypeScript ones.",
   "baseline": "sha256:e1df572be471d7f3a5c74a900afa64c438ffb7d13755a66229196de4ecbc7c07",
@@ -23,8 +23,10 @@
         "end": 819
       },
       "replaces": [],
-      "status": "proposed",
-      "approvals": []
+      "status": "approved",
+      "approvals": [
+        "Iury"
+      ]
     },
     {
       "id": "P-011.I-02",
@@ -40,8 +42,10 @@
         "end": 1121
       },
       "replaces": [],
-      "status": "proposed",
-      "approvals": []
+      "status": "approved",
+      "approvals": [
+        "Iury"
+      ]
     },
     {
       "id": "P-011.I-03",
@@ -57,8 +61,10 @@
         "end": 1284
       },
       "replaces": [],
-      "status": "proposed",
-      "approvals": []
+      "status": "approved",
+      "approvals": [
+        "Iury"
+      ]
     },
     {
       "id": "P-011.I-04",
@@ -74,8 +80,10 @@
         "end": 1636
       },
       "replaces": [],
-      "status": "proposed",
-      "approvals": []
+      "status": "approved",
+      "approvals": [
+        "Iury"
+      ]
     },
     {
       "id": "P-011.I-05",
@@ -91,8 +99,10 @@
         "end": 1888
       },
       "replaces": [],
-      "status": "proposed",
-      "approvals": []
+      "status": "approved",
+      "approvals": [
+        "Iury"
+      ]
     },
     {
       "id": "P-011.I-06",
@@ -108,8 +118,10 @@
         "end": 2034
       },
       "replaces": [],
-      "status": "proposed",
-      "approvals": []
+      "status": "approved",
+      "approvals": [
+        "Iury"
+      ]
     },
     {
       "id": "P-011.I-07",
@@ -125,8 +137,10 @@
         "end": 1827
       },
       "replaces": [],
-      "status": "proposed",
-      "approvals": []
+      "status": "approved",
+      "approvals": [
+        "Iury"
+      ]
     },
     {
       "id": "P-011.I-08",
@@ -142,8 +156,10 @@
         "end": 2174
       },
       "replaces": [],
-      "status": "proposed",
-      "approvals": []
+      "status": "approved",
+      "approvals": [
+        "Iury"
+      ]
     }
   ],
   "useCases": [
@@ -207,5 +223,6 @@
     "submitterCanApprove": true
   },
   "proofs": [],
-  "supersedes": []
+  "supersedes": [],
+  "hash": "sha256:98d487a6c47a3ed0e6293e2838ff70657693a6d3c3b64a055526e22cf5e13cbf"
 }

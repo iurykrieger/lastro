@@ -7,17 +7,20 @@ AI Elements patterns, and gives every proposal and every intent a Behavior view:
 show what the approved behavior will be. Nothing here judges code: proofs stay the only verdicts, and every picture
 is evidence drawn from the same files the proofs are drawn from.
 
-## One component kit, owned by the repository
+## One component kit, shared by the three apps
 
-The review app uses shadcn/ui components copied into `apps/review/src/components/ui` (sidebar, sheet, dialog,
-command palette, data table, chart, tooltip and the existing ones), and the AI Elements patterns copied into
-`apps/review/src/components/ai-elements`: Trace for steps, Code Block for code, proof expressions and diffs, Plan for
-a proposal's outline, Tool for a proof run, Questionnaire for decisions, and the workflow Canvas, Node and Edge for
-graphs. They are copied as source, in the repository's existing style, so the app builds offline with no registry
-call; the shadcn CLI's registry is only a convenience for whoever adds a component later. Each copied component says
-in a header comment which shadcn or AI Elements page it came from, so a person or a coding agent can add the next one
-from the same page. Charts use Recharts through the shadcn Chart component, and graphs use React Flow through the
-Canvas pattern; nothing else new is added.
+The review app, the sandbox and the docs site use one component kit, the workspace package `@lastro/ui` in
+`packages/ui`, instead of each keeping its own hand-written components. The kit holds the shadcn/ui components
+(sidebar, sheet, dialog, command palette, data table, chart, tooltip and the ones the apps already use) under
+`packages/ui/src/components/ui`, and the AI Elements patterns under `packages/ui/src/components/ai-elements`: Trace
+for steps, Code Block for code, proof expressions and diffs, Plan for a proposal's outline, Tool for a proof run,
+Questionnaire for decisions, and the workflow Canvas, Node and Edge for graphs. It also holds the Behavior pictures
+described below, so the sandbox can show them too. The components are copied as source, in the repository's existing
+style, so every app builds offline with no registry call; the shadcn CLI's registry is only a convenience for whoever
+adds a component later. Each copied component says in a header comment which shadcn or AI Elements page it came from,
+so a person or a coding agent can add the next one from the same page. Charts use Recharts through the shadcn Chart
+component, and graphs use React Flow through the Canvas pattern; nothing else new is added. The sandbox and the docs
+site move to the kit with their pages, routes and behavior unchanged, and their Playwright tests keep passing.
 
 ## The new layout
 
@@ -44,19 +47,24 @@ panel shows the decided behavior with the picture that fits the model the intent
 
 Before proofs are derived, the panel shows the feature's description before and after and says that the picture
 appears once the proofs are derived. Next to each picture sits the rule in text, in the readable notation Lastro
-uses to show proofs, so the picture never stands alone. A picture is computed by the app from the proposal, the
+uses to show proofs (`renderProof`, from proposal P-010), so the picture never stands alone. A picture is computed by the app from the proposal, the
 models and the proofs; the same files always give the same picture.
 
 ## Views proposed by the AI
 
-Proof derivation, one of Lastro's two AI steps, may also propose views for an intent: a small JSON document that names
-one picture from a fixed catalog (table, heat map, line or bar chart, statechart, flow, before and after) and the
-model fields it plots, never code and never an expression to evaluate. The SDK validates each view against the
-catalog and the model, drops one that names an unknown kind or field with a warning in the derivation's output, and
-stores the valid ones with the proposal's proofs, hashed with them. The review app draws a proposed view with the
-same components as the computed ones and labels it as proposed by the AI. Derivation never writes a view that
-replaces a computed one; it only adds. The catalog, its validation and the stored views are the same in the
-TypeScript, Go and .NET SDKs, like the rest of derivation.
+Proposing views becomes Lastro's third AI step, next to intent extraction and proof derivation: `lastro visualize <P>
+[<intent>]` (and `visualize()` in the SDKs) asks the LLM, through the same transports and handoff files as the other
+steps (step "visualize"), for views of a proposal's intents. It runs on demand, at any time after extraction, and
+never during extraction or derivation. A view is a small JSON document that names one picture from a fixed catalog
+(table, heat map, line or bar chart, statechart, flow, before and after) and the model fields it plots, never code
+and never an expression to evaluate. The SDK validates each view against the catalog and the model, drops one that
+names an unknown kind or field with a warning in the command's output, and stores the valid ones in the proposal
+under `views`, each with the SHA-256 of its canonical JSON. Running it again replaces the proposal's proposed views
+for the intents it covers. Views decide no verdict, change no proof and need no approval. The review app draws a
+proposed view with the same components as the computed ones and labels it as proposed by the AI; a proposed view
+never replaces a computed one, it only adds. The step, its prompt, its schema, the catalog, the validation and the
+stored views are the same in the TypeScript, Go and .NET SDKs, and the repository's rules and docs list three AI
+steps instead of two.
 
 ## How the AI reached the intents
 
@@ -75,6 +83,5 @@ network. No test writes a screenshot to the repository.
 
 ## Not promised
 
-The Lastro pane in Claude Code keeps its own text views; it does not use these components. The sandbox and the docs
-site keep their current components in this change. The Behavior view never decides a verdict and never replaces a
-proof. Lastro still never generates implementation code: a proposed view is data for the review app, not code.
+The Lastro pane in Claude Code keeps its own text views; it does not use these components. The Behavior view never decides a verdict and never replaces a
+proof. Proposing views is the only new AI step; it never writes proofs or code. Lastro still never generates implementation code: a proposed view is data for the review app, not code.

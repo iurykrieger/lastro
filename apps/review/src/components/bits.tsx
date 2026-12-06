@@ -1,5 +1,5 @@
 import type { ChangeKind, ProposalIntentStatus, ProposalStatus } from "@lastro/sdk";
-import { Badge, type BadgeProps } from "@/components/ui/badge";
+import { Badge, type BadgeProps } from "@lastro/ui/components/ui/badge";
 import { cn } from "@/lib/utils";
 
 const STATUS: Record<ProposalStatus, { label: string; variant: BadgeProps["variant"] }> = {

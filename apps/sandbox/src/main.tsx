@@ -1,7 +1,7 @@
 import { StrictMode, useState } from "react";
 import { createRoot } from "react-dom/client";
-import { TooltipProvider } from "@/components/ui/tooltip";
-import { Badge } from "@/components/ui/badge";
+import { TooltipProvider } from "@lastro/ui/components/ui/tooltip";
+import { Badge } from "@lastro/ui/components/ui/badge";
 import { ProsePanel } from "@/components/ProsePanel";
 import { CodePanel } from "@/components/CodePanel";
 import { ContrastPanel } from "@/components/ContrastPanel";

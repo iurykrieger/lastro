@@ -6,7 +6,7 @@ import { useMemo, useState } from "react";
 import { ArrowRight, CircleDot, CircleSlash, CircleCheck } from "lucide-react";
 import { agentFeedback, explainRun, failuresOf, specGapsOf, type Env } from "@lastro/sdk";
 import { BUGS, STEPS, makeLogin, type Step } from "@lastro/example-login";
-import { Badge } from "@/components/ui/badge";
+import { Badge } from "@lastro/ui/components/ui/badge";
 import { Code } from "@/components/doc";
 import { cn } from "@/lib/utils";
 import { ClauseRows, Choice, Engines, Outcome, Playground, Select, Toggle, json } from "./kit";

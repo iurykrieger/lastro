@@ -17,6 +17,9 @@ Every SDK lives in `sdks/<language>`; a new language port goes there too.
   This repository enables both plugins for itself in `.claude/settings.json`; `.lastro/plugin.json` turns the plugin on
   (`"enabled": true`): code edits wait for an approved proposal, as for any user of the plugin.
 - `plugins/lastro-board`: a Claude Code mod (pane, band, toasts) that draws the same board live from `.lastro/`.
+- `packages/ui`: `@lastro/ui`, the component kit the three apps share (shadcn/ui components, AI Elements patterns and
+  Behavior pictures, copied as source with a header naming the page each came from; Tailwind preset and tokens).
+  Add a component here, never inside one app.
 - `apps/sandbox`: Vite + React + shadcn/ui sandbox (prose, code, contrast) running the real SDK and the WASM prover.
 - `apps/review`: Vite + React + shadcn/ui web app to browse use cases, proofs and proposals and review intents together
   (approve, amend, reject, decisions, threads, after rewrites). A Vite plugin (`server/api.ts`) serves `.lastro/` (or `LASTRO_DIR`)

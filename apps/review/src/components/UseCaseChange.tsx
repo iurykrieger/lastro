@@ -1,9 +1,9 @@
 import { useMemo, useState } from "react";
 import { AlertTriangle, Pencil, Sparkles } from "lucide-react";
 import type { ProofEntry, Proposal, UseCaseChange } from "@lastro/sdk";
-import { Button } from "@/components/ui/button";
-import { Textarea } from "@/components/ui/textarea";
-import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
+import { Button } from "@lastro/ui/components/ui/button";
+import { Textarea } from "@lastro/ui/components/ui/textarea";
+import { ToggleGroup, ToggleGroupItem } from "@lastro/ui/components/ui/toggle-group";
 import { ChangeBadge } from "@/components/bits";
 import { IntentCard } from "@/components/IntentCard";
 import { Threads } from "@/components/Threads";

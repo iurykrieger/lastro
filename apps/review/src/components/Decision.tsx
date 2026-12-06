@@ -1,10 +1,10 @@
 import { useState } from "react";
 import { CircleHelp } from "lucide-react";
 import type { Proposal, ProposalDecision } from "@lastro/sdk";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { Label } from "@/components/ui/label";
-import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import { Badge } from "@lastro/ui/components/ui/badge";
+import { Button } from "@lastro/ui/components/ui/button";
+import { Label } from "@lastro/ui/components/ui/label";
+import { RadioGroup, RadioGroupItem } from "@lastro/ui/components/ui/radio-group";
 import { useWorkspace } from "@/lib/workspace";
 import { reviewOpen, shortId } from "@/lib/review";
 import { cn } from "@/lib/utils";

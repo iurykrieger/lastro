@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useState } from "react";
 import { Activity, FileDiff, FlaskConical, MessagesSquare } from "lucide-react";
 import type { Proposal } from "@lastro/sdk";
-import { Badge } from "@/components/ui/badge";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
+import { Badge } from "@lastro/ui/components/ui/badge";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@lastro/ui/components/ui/tabs";
+import { ToggleGroup, ToggleGroupItem } from "@lastro/ui/components/ui/toggle-group";
 import { ChangeBadge, Empty, ProposalStatusBadge } from "@/components/bits";
 import { DecisionView } from "@/components/Decision";
 import { Markdown } from "@/components/Markdown";

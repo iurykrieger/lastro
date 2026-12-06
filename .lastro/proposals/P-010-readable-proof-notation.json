@@ -4,10 +4,10 @@
   "slug": "readable-proof-notation",
   "name": "Show every proof as a readable rule next to the words it came from",
   "description": "Renders every proof in a deterministic, readable text notation (keyword style inspired by Cedar and Dogwood), with each condition next to a quote from the intent or feature it checks, in the review app, receipts, the chat review, the Lastro pane and lastro show; LSL stays the only stored format.",
-  "status": "approved",
+  "status": "applied",
   "submittedBy": "claude",
   "prose": "# Show every proof as a readable rule next to the words it came from\n\nA reviewer approves intents in prose, and Lastro then derives the proofs that will judge the code. Today the reviewer\nsees each proof only as its LSL JSON or as a one-line string of symbols (`(out.next > in.a) ∧ (out.next > in.b)`),\nwith no link back to the sentence it checks. The reviewer cannot tell, without reading JSON, whether the rule Lastro\nwill check is the rule they asked for. Lastro therefore shows every proof in a readable text notation, inspired by\nthe keyword style of policy languages such as Cedar and Dogwood, with each condition next to the words of the intent\nit comes from. LSL stays the only format the engines read, prove, hash and store: the notation is a view of it,\ngenerated deterministically, and it is never parsed back.\n\n## The notation\n\n`renderProof(proof, model)` renders one proof as text. A clause opens with `proof <id> on <model>`, then a `when` block\nwith its requires (omitted when there is none) and an `ensures` block. A scenario renders as `given` with the\ninput's fields one per line and `expect` with its expression. Every top-level `and` of a block is split into one\ncondition per line; nested expressions stay on their line, in parentheses only where precedence needs them.\nOperators are words or ASCII signs a reader knows: `and`, `or`, `not`, `if … then … else …`, `implies`,\n`exactly when` (for iff), `=`, `!=`, `<`, `<=`, `>`, `>=`, `+`, `-`, `*`, `is one of {…}` (for in), and a call of a\ndef prints as `name(args)`. Inputs print as `input.<name>` and outputs as `output.<name>`; when the model gives an\ninput or output a `label`, the label prints instead, as `input \"highest existing number\"`. Labels are optional and\ndisplay-only: they never change a domain, a verdict or a proof's hash, and models without labels render as before.\nThe same proof always renders to the same text, byte for byte, in the TypeScript, Go and .NET SDKs; their\ncross-check tests compare the notation for every proof in this repository.\n\n## Each condition next to its words\n\nWhen Lastro derives proofs, the derive step also writes, for each condition line of a clause (each top-level part of\nrequires and ensures) and for a scenario as a whole, `because`: a quote from the intent's text or, for proofs\nderived from established features, from the feature's description. Lastro checks that each quote occurs in that\ntext verbatim, as it checks the quotes of intents in the prose, and rejects the derivation when one does not, as it\nrejects any other invalid answer. The\nnotation prints each quote as a comment above its condition (`-- \"above every existing and reserved number\"`).\nProofs derived before this change have no quotes and render without comments.\n\n## Where the notation shows\n\n- The review app shows each proof in the notation, under the intent it checks; hovering or focusing a condition\n  highlights its quote in the intent's text, and a toggle shows the raw LSL JSON instead.\n- The receipt prints each proof's formal statement in the notation, in a code block, instead of the symbol line.\n- The plugin's review in the chat shows the notation for the proofs an intent replaces and for the proofs derived\n  after approval.\n- The Lastro pane in Claude Code shows the notation when the reviewer opens a proof, below its verdict and\n  counterexample; the board keeps one line per proof.\n- `lastro show <proof-id>` prints one proof's notation (from the open proposal or from .lastro/proof/), and\n  `--json` returns the text with the line-to-quote map.\n- The docs gain a page on reading the notation, with the operators table, and their examples run through the SDKs.\n\nThe prompts sent to the LLM keep the current symbol line, so this change does not alter extraction or derivation\nbeyond asking derive for the quotes.",
-  "baseline": "sha256:e1df572be471d7f3a5c74a900afa64c438ffb7d13755a66229196de4ecbc7c07",
+  "baseline": "sha256:6720a01fec868f0a954688195aa26d7aaf4eaf3df2406a06b2bed726a50a15a4",
   "intents": [
     {
       "id": "P-010.I-01",
@@ -15,7 +15,7 @@
       "name": "Clauses render as when and ensures blocks",
       "description": "renderProof(proof, model) renders a clause as `proof <id> on <model>`, a `when` block with its requires (left out when there is none) and an `ensures` block, each top-level `and` split into one condition per line and nested expressions kept on their line, in parentheses only where precedence needs them.",
       "change": "add",
-      "useCase": "UC-074",
+      "useCase": "UC-077",
       "provability": "formal",
       "source": {
         "quote": "`renderProof(proof, model)` renders one proof as text. A clause opens with `proof <id> on <model>`, then a `when` block\nwith its requires (omitted when there is none) and an `ensures` block.",
@@ -34,7 +34,7 @@
       "name": "Scenarios render as given and expect",
       "description": "A scenario renders as `given` with each field of its input on its own line, then `expect` with its expression.",
       "change": "add",
-      "useCase": "UC-074",
+      "useCase": "UC-077",
       "provability": "formal",
       "source": {
         "quote": "A scenario renders as `given` with the\ninput's fields one per line and `expect` with its expression.",
@@ -53,7 +53,7 @@
       "name": "Operators print as words or plain ASCII signs",
       "description": "Operators print as and, or, not, if … then … else …, implies, exactly when (iff), =, !=, <, <=, >, >=, +, -, *, is one of {…} (in), and a def call as name(args); inputs print as input.<name> and outputs as output.<name>.",
       "change": "add",
-      "useCase": "UC-074",
+      "useCase": "UC-077",
       "provability": "formal",
       "source": {
         "quote": "Operators are words or ASCII signs a reader knows",
@@ -167,7 +167,7 @@
       "name": "Each condition shows its quote above it",
       "description": "The notation prints each condition's quote as a comment line above it (-- \"...\"); proofs derived before this change, which have no quotes, render without comments.",
       "change": "add",
-      "useCase": "UC-074",
+      "useCase": "UC-077",
       "provability": "formal",
       "source": {
         "quote": "The\nnotation prints each quote as a comment above its condition",
@@ -186,7 +186,7 @@
       "name": "The review app shows proofs as rules next to the intent",
       "description": "The review app shows each proof in the notation under the intent it checks; hovering or focusing a condition highlights its quote in the intent's text, and a toggle shows the raw LSL JSON instead.",
       "change": "add",
-      "useCase": "UC-075",
+      "useCase": "UC-078",
       "provability": "empirical",
       "source": {
         "quote": "The review app shows each proof in the notation, under the intent it checks; hovering or focusing a condition\n  highlights its quote in the intent's text, and a toggle shows the raw LSL JSON instead.",
@@ -281,7 +281,7 @@
       "name": "The docs explain how to read the notation",
       "description": "The docs gain a page on reading the notation, with the operators table, whose examples run through the SDKs.",
       "change": "add",
-      "useCase": "UC-074",
+      "useCase": "UC-077",
       "provability": "empirical",
       "source": {
         "quote": "The docs gain a page on reading the notation, with the operators table, and their examples run through the SDKs.",
@@ -316,7 +316,7 @@
   ],
   "useCases": [
     {
-      "useCase": "UC-074",
+      "useCase": "UC-077",
       "slug": "read-proofs-as-rules",
       "change": "add",
       "name": "Read proofs as rules",
@@ -386,7 +386,7 @@
       ]
     },
     {
-      "useCase": "UC-075",
+      "useCase": "UC-078",
       "slug": "see-proofs-next-to-their-words",
       "change": "add",
       "name": "See each proof next to the words it checks",
@@ -411,7 +411,7 @@
       "slug": "review-intents-like-a-pull-request",
       "change": "modify",
       "name": "Review an agent's proposal like a pull request",
-      "before": "The plugin's propose skill has the agent write the change as prose in .lastro/proposals/<id>-<slug>.md, run lastro propose (answering handoffs itself), show the user the review the plugin renders as Markdown (the PostToolUse hook adds it to the agent's context after the first lastro command that shows a new or re-extracted proposal in a session, and a one-line summary after later ones; lastro-plugin.mjs review prints it), then ask the user every open decision and, per intent, shown with the existing proofs it replaces, approve, request changes (amend) or reject, recording only the user's answers with lastro review --as <user>, until lastro status is ready; then lastro derive writes the proposal's proofs. The PreToolUse hook makes every lastro review command that approves, answers, amends or rejects show a Claude Code permission prompt, and denies it in both harnesses when --as names an agent (claude, codex, agent, assistant, ai, bot). With a policy above one approval the board shows each intent's approvals out of the required number and the proposal waits for the other reviewers.",
+      "before": "The plugin's propose skill has the agent write the change as prose in .lastro/proposals/<id>-<slug>.md, run lastro propose (answering handoffs itself), show the user the review the plugin renders as Markdown (the PostToolUse hook adds it to the agent's context after the first lastro command that shows a new or re-extracted proposal in a session, and a one-line summary after later ones; lastro-plugin.mjs review prints it), then ask the user every open decision and, per intent, shown with the existing proofs it replaces, approve, request changes (amend) or reject, recording only the user's answers with lastro review --as <user>, until lastro status is ready; then lastro derive writes the proposal's proofs. The PreToolUse hook makes every lastro review command that approves, answers, amends or rejects show a Claude Code permission prompt, and denies it in both harnesses when --as names an agent (claude, codex, agent, assistant, ai, bot). With a policy above one approval the board shows each intent's approvals out of the required number and the proposal waits for the other reviewers. An intent that came back to review after an approval is shown with its previous wording next to the new one, added and removed words marked and the reason (its text changed, or it only moved to another use case), in the plugin's Markdown review and in the review app.",
       "after": "The plugin's propose skill has the agent write the change as prose in .lastro/proposals/<id>-<slug>.md, run lastro propose (answering handoffs itself), show the user the review the plugin renders as Markdown (the PostToolUse hook adds it to the agent's context after the first lastro command that shows a new or re-extracted proposal in a session, and a one-line summary after later ones; lastro-plugin.mjs review prints it), then ask the user every open decision and, per intent, shown with the existing proofs it replaces, approve, request changes (amend) or reject, recording only the user's answers with lastro review --as <user>, until lastro status is ready; then lastro derive writes the proposal's proofs. The PreToolUse hook makes every lastro review command that approves, answers, amends or rejects show a Claude Code permission prompt, and denies it in both harnesses when --as names an agent (claude, codex, agent, assistant, ai, bot). With a policy above one approval the board shows each intent's approvals out of the required number and the proposal waits for the other reviewers. The rendered review shows each replaced proof, and after derivation each derived proof, in the readable notation with its quotes.",
       "intents": [
         "P-010.I-12"
@@ -466,7 +466,21 @@
       "answeredBy": "Iury Krieger"
     }
   ],
-  "threads": [],
+  "threads": [
+    {
+      "id": "T1",
+      "on": "prose",
+      "by": "claude",
+      "comments": [
+        {
+          "by": "claude",
+          "text": "Re-extracted because P-011 changed the use cases after P-010 was extracted (baseline). Every intent came back word for word and kept its approval; the new use cases are now UC-077 and UC-078."
+        }
+      ],
+      "resolved": true,
+      "resolvedBy": "claude"
+    }
+  ],
   "notPromised": [
     "The Rust prover does not render the notation; it only reads LSL.",
     "The notation cannot be edited or parsed back into a proof.",
@@ -477,7 +491,2762 @@
     "approvals": 1,
     "submitterCanApprove": true
   },
-  "proofs": [],
+  "proofs": [
+    {
+      "id": "P-010.PF-01",
+      "slug": "clause-layout",
+      "name": "A clause renders as blocks, one condition per line",
+      "description": "Every clause starts with its header, has a when block exactly when it has requires, then an ensures block, with one line per top-level condition.",
+      "intent": "P-010.I-01",
+      "useCase": "UC-077",
+      "model": "notation_layout",
+      "subject": "notation_layout",
+      "check": {
+        "kind": "clause",
+        "ensures": {
+          "op": "and",
+          "args": [
+            {
+              "var": "out.header"
+            },
+            {
+              "op": "iff",
+              "args": [
+                {
+                  "var": "out.whenLine"
+                },
+                {
+                  "var": "in.hasRequires"
+                }
+              ]
+            },
+            {
+              "var": "out.ensuresLine"
+            },
+            {
+              "op": "eq",
+              "args": [
+                {
+                  "var": "out.conditionLines"
+                },
+                {
+                  "op": "add",
+                  "args": [
+                    {
+                      "op": "ite",
+                      "args": [
+                        {
+                          "var": "in.hasRequires"
+                        },
+                        {
+                          "var": "in.requiresParts"
+                        },
+                        {
+                          "const": 0
+                        }
+                      ]
+                    },
+                    {
+                      "var": "in.ensuresParts"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "assumptions": []
+      },
+      "because": [
+        "renders a clause as `proof <id> on <model>`",
+        "a `when` block with its requires (left out when there is none)",
+        "an `ensures` block",
+        "each top-level `and` split into one condition per line"
+      ],
+      "status": "passed",
+      "verdict": "proved",
+      "evidence": "formal"
+    },
+    {
+      "id": "P-010.PF-02",
+      "slug": "scenario-layout",
+      "name": "A scenario renders as given and expect",
+      "description": "A scenario prints given, then one line per input field, then expect with its expression.",
+      "intent": "P-010.I-02",
+      "useCase": "UC-077",
+      "model": "notation_scenario",
+      "subject": "notation_scenario",
+      "check": {
+        "kind": "clause",
+        "ensures": {
+          "op": "and",
+          "args": [
+            {
+              "var": "out.givenLine"
+            },
+            {
+              "op": "eq",
+              "args": [
+                {
+                  "var": "out.fieldLines"
+                },
+                {
+                  "var": "in.fields"
+                }
+              ]
+            },
+            {
+              "var": "out.expectLine"
+            }
+          ]
+        },
+        "assumptions": []
+      },
+      "because": [
+        "A scenario renders as `given`",
+        "with each field of its input on its own line",
+        "then `expect` with its expression"
+      ],
+      "status": "passed",
+      "verdict": "proved",
+      "evidence": "formal"
+    },
+    {
+      "id": "P-010.PF-03",
+      "slug": "operator-forms",
+      "name": "Each operator prints in its listed form",
+      "description": "Every LSL operator, a def call, an input and an output print in the form the intent lists.",
+      "intent": "P-010.I-03",
+      "useCase": "UC-077",
+      "model": "notation_operator",
+      "subject": "notation_operator",
+      "check": {
+        "kind": "clause",
+        "ensures": {
+          "op": "and",
+          "args": [
+            {
+              "op": "implies",
+              "args": [
+                {
+                  "op": "eq",
+                  "args": [
+                    {
+                      "var": "in.op"
+                    },
+                    {
+                      "const": "and"
+                    }
+                  ]
+                },
+                {
+                  "op": "eq",
+                  "args": [
+                    {
+                      "var": "out.form"
+                    },
+                    {
+                      "const": "and"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "op": "implies",
+              "args": [
+                {
+                  "op": "eq",
+                  "args": [
+                    {
+                      "var": "in.op"
+                    },
+                    {
+                      "const": "or"
+                    }
+                  ]
+                },
+                {
+                  "op": "eq",
+                  "args": [
+                    {
+                      "var": "out.form"
+                    },
+                    {
+                      "const": "or"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "op": "implies",
+              "args": [
+                {
+                  "op": "eq",
+                  "args": [
+                    {
+                      "var": "in.op"
+                    },
+                    {
+                      "const": "not"
+                    }
+                  ]
+                },
+                {
+                  "op": "eq",
+                  "args": [
+                    {
+                      "var": "out.form"
+                    },
+                    {
+                      "const": "not"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "op": "implies",
+              "args": [
+                {
+                  "op": "eq",
+                  "args": [
+                    {
+                      "var": "in.op"
+                    },
+                    {
+                      "const": "ite"
+                    }
+                  ]
+                },
+                {
+                  "op": "eq",
+                  "args": [
+                    {
+                      "var": "out.form"
+                    },
+                    {
+                      "const": "if then else"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "op": "implies",
+              "args": [
+                {
+                  "op": "eq",
+                  "args": [
+                    {
+                      "var": "in.op"
+                    },
+                    {
+                      "const": "implies"
+                    }
+                  ]
+                },
+                {
+                  "op": "eq",
+                  "args": [
+                    {
+                      "var": "out.form"
+                    },
+                    {
+                      "const": "implies"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "op": "implies",
+              "args": [
+                {
+                  "op": "eq",
+                  "args": [
+                    {
+                      "var": "in.op"
+                    },
+                    {
+                      "const": "iff"
+                    }
+                  ]
+                },
+                {
+                  "op": "eq",
+                  "args": [
+                    {
+                      "var": "out.form"
+                    },
+                    {
+                      "const": "exactly when"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "op": "implies",
+              "args": [
+                {
+                  "op": "eq",
+                  "args": [
+                    {
+                      "var": "in.op"
+                    },
+                    {
+                      "const": "eq"
+                    }
+                  ]
+                },
+                {
+                  "op": "eq",
+                  "args": [
+                    {
+                      "var": "out.form"
+                    },
+                    {
+                      "const": "="
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "op": "implies",
+              "args": [
+                {
+                  "op": "eq",
+                  "args": [
+                    {
+                      "var": "in.op"
+                    },
+                    {
+                      "const": "neq"
+                    }
+                  ]
+                },
+                {
+                  "op": "eq",
+                  "args": [
+                    {
+                      "var": "out.form"
+                    },
+                    {
+                      "const": "!="
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "op": "implies",
+              "args": [
+                {
+                  "op": "eq",
+                  "args": [
+                    {
+                      "var": "in.op"
+                    },
+                    {
+                      "const": "lt"
+                    }
+                  ]
+                },
+                {
+                  "op": "eq",
+                  "args": [
+                    {
+                      "var": "out.form"
+                    },
+                    {
+                      "const": "<"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "op": "implies",
+              "args": [
+                {
+                  "op": "eq",
+                  "args": [
+                    {
+                      "var": "in.op"
+                    },
+                    {
+                      "const": "le"
+                    }
+                  ]
+                },
+                {
+                  "op": "eq",
+                  "args": [
+                    {
+                      "var": "out.form"
+                    },
+                    {
+                      "const": "<="
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "op": "implies",
+              "args": [
+                {
+                  "op": "eq",
+                  "args": [
+                    {
+                      "var": "in.op"
+                    },
+                    {
+                      "const": "gt"
+                    }
+                  ]
+                },
+                {
+                  "op": "eq",
+                  "args": [
+                    {
+                      "var": "out.form"
+                    },
+                    {
+                      "const": ">"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "op": "implies",
+              "args": [
+                {
+                  "op": "eq",
+                  "args": [
+                    {
+                      "var": "in.op"
+                    },
+                    {
+                      "const": "ge"
+                    }
+                  ]
+                },
+                {
+                  "op": "eq",
+                  "args": [
+                    {
+                      "var": "out.form"
+                    },
+                    {
+                      "const": ">="
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "op": "implies",
+              "args": [
+                {
+                  "op": "eq",
+                  "args": [
+                    {
+                      "var": "in.op"
+                    },
+                    {
+                      "const": "add"
+                    }
+                  ]
+                },
+                {
+                  "op": "eq",
+                  "args": [
+                    {
+                      "var": "out.form"
+                    },
+                    {
+                      "const": "+"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "op": "implies",
+              "args": [
+                {
+                  "op": "eq",
+                  "args": [
+                    {
+                      "var": "in.op"
+                    },
+                    {
+                      "const": "sub"
+                    }
+                  ]
+                },
+                {
+                  "op": "eq",
+                  "args": [
+                    {
+                      "var": "out.form"
+                    },
+                    {
+                      "const": "-"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "op": "implies",
+              "args": [
+                {
+                  "op": "eq",
+                  "args": [
+                    {
+                      "var": "in.op"
+                    },
+                    {
+                      "const": "mul"
+                    }
+                  ]
+                },
+                {
+                  "op": "eq",
+                  "args": [
+                    {
+                      "var": "out.form"
+                    },
+                    {
+                      "const": "*"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "op": "implies",
+              "args": [
+                {
+                  "op": "eq",
+                  "args": [
+                    {
+                      "var": "in.op"
+                    },
+                    {
+                      "const": "in"
+                    }
+                  ]
+                },
+                {
+                  "op": "eq",
+                  "args": [
+                    {
+                      "var": "out.form"
+                    },
+                    {
+                      "const": "is one of"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "op": "implies",
+              "args": [
+                {
+                  "op": "eq",
+                  "args": [
+                    {
+                      "var": "in.op"
+                    },
+                    {
+                      "const": "call"
+                    }
+                  ]
+                },
+                {
+                  "op": "eq",
+                  "args": [
+                    {
+                      "var": "out.form"
+                    },
+                    {
+                      "const": "name(args)"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "op": "implies",
+              "args": [
+                {
+                  "op": "eq",
+                  "args": [
+                    {
+                      "var": "in.op"
+                    },
+                    {
+                      "const": "input"
+                    }
+                  ]
+                },
+                {
+                  "op": "eq",
+                  "args": [
+                    {
+                      "var": "out.form"
+                    },
+                    {
+                      "const": "input.<name>"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "op": "implies",
+              "args": [
+                {
+                  "op": "eq",
+                  "args": [
+                    {
+                      "var": "in.op"
+                    },
+                    {
+                      "const": "output"
+                    }
+                  ]
+                },
+                {
+                  "op": "eq",
+                  "args": [
+                    {
+                      "var": "out.form"
+                    },
+                    {
+                      "const": "output.<name>"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "assumptions": []
+      },
+      "because": [
+        "Operators print as and",
+        "or",
+        "not",
+        "if … then … else …",
+        "implies",
+        "exactly when (iff)",
+        "=",
+        "!=",
+        "<",
+        "<=",
+        ">",
+        ">=",
+        "+",
+        "-",
+        "*",
+        "is one of {…} (in)",
+        "a def call as name(args)",
+        "inputs print as input.<name>",
+        "outputs as output.<name>"
+      ],
+      "status": "passed",
+      "verdict": "proved",
+      "evidence": "formal"
+    },
+    {
+      "id": "P-010.PF-04",
+      "slug": "labels-print-only",
+      "name": "Labels print and change nothing else",
+      "description": "A label prints in place of the name exactly when the model gives one, and the plan hash and the verdict stay the same.",
+      "intent": "P-010.I-04",
+      "useCase": "UC-011",
+      "model": "label_effect",
+      "subject": "label_effect",
+      "check": {
+        "kind": "clause",
+        "ensures": {
+          "op": "and",
+          "args": [
+            {
+              "op": "iff",
+              "args": [
+                {
+                  "var": "out.printsLabel"
+                },
+                {
+                  "var": "in.labeled"
+                }
+              ]
+            },
+            {
+              "var": "out.sameHash"
+            },
+            {
+              "var": "out.sameVerdict"
+            }
+          ]
+        },
+        "assumptions": []
+      },
+      "because": [
+        "the notation prints the label (input \"highest existing number\") instead of the name",
+        "Labels never change a domain, a verdict or a proof's hash",
+        "Labels never change a domain, a verdict or a proof's hash"
+      ],
+      "status": "passed",
+      "verdict": "proved",
+      "evidence": "formal"
+    },
+    {
+      "id": "P-010.PF-05",
+      "slug": "prompts-keep-lsl-symbols",
+      "name": "Prompts never carry the readable notation",
+      "description": "The derive prompt, which shows existing proofs, writes them in the symbol notation, not the readable one.",
+      "intent": "P-010.I-05",
+      "useCase": "UC-012",
+      "model": "prompt_notation",
+      "subject": "prompt_notation",
+      "check": {
+        "kind": "scenario",
+        "input": {
+          "step": "derive"
+        },
+        "expect": {
+          "op": "not",
+          "args": [
+            {
+              "var": "out.readable"
+            }
+          ]
+        }
+      },
+      "because": [
+        "show keeps the one-line symbol notation used in LLM prompts"
+      ],
+      "status": "passed",
+      "verdict": "evidenced",
+      "evidence": "empirical"
+    },
+    {
+      "id": "P-010.PF-06",
+      "slug": "go-renders-the-same",
+      "name": "Go prints the same notation",
+      "description": "lastro-go show prints a labeled, quoted proof byte for byte as the TypeScript CLI does.",
+      "intent": "P-010.I-06",
+      "useCase": "UC-035",
+      "model": "sdk_parity",
+      "subject": "sdk_parity",
+      "check": {
+        "kind": "scenario",
+        "input": {
+          "cli": "go"
+        },
+        "expect": {
+          "var": "out.same"
+        }
+      },
+      "because": [
+        "The TypeScript, Go and .NET SDKs render the same proof to the same text byte for byte"
+      ],
+      "status": "passed",
+      "verdict": "evidenced",
+      "evidence": "empirical"
+    },
+    {
+      "id": "P-010.PF-07",
+      "slug": "dotnet-renders-the-same",
+      "name": ".NET prints the same notation",
+      "description": "The .NET lastro show prints a labeled, quoted proof byte for byte as the TypeScript CLI does.",
+      "intent": "P-010.I-06",
+      "useCase": "UC-035",
+      "model": "sdk_parity",
+      "subject": "sdk_parity",
+      "check": {
+        "kind": "scenario",
+        "input": {
+          "cli": "dotnet"
+        },
+        "expect": {
+          "var": "out.same"
+        }
+      },
+      "because": [
+        "The TypeScript, Go and .NET SDKs render the same proof to the same text byte for byte"
+      ],
+      "status": "passed",
+      "verdict": "evidenced",
+      "evidence": "empirical"
+    },
+    {
+      "id": "P-010.PF-08",
+      "slug": "derive-quotes-verbatim",
+      "name": "Derive keeps verbatim quotes and rejects the rest",
+      "description": "When derive's answer has quotes, it is accepted exactly when there is one per condition and each is found verbatim in the intent's text, and the accepted quotes are kept.",
+      "intent": "P-010.I-07",
+      "useCase": "UC-013",
+      "model": "because_check",
+      "subject": "because_check",
+      "check": {
+        "kind": "clause",
+        "requires": {
+          "op": "and",
+          "args": [
+            {
+              "op": "eq",
+              "args": [
+                {
+                  "var": "in.source"
+                },
+                {
+                  "const": "intent"
+                }
+              ]
+            },
+            {
+              "op": "neq",
+              "args": [
+                {
+                  "var": "in.quote"
+                },
+                {
+                  "const": "none"
+                }
+              ]
+            }
+          ]
+        },
+        "ensures": {
+          "op": "and",
+          "args": [
+            {
+              "op": "iff",
+              "args": [
+                {
+                  "var": "out.accepted"
+                },
+                {
+                  "op": "and",
+                  "args": [
+                    {
+                      "op": "eq",
+                      "args": [
+                        {
+                          "var": "in.quote"
+                        },
+                        {
+                          "const": "verbatim"
+                        }
+                      ]
+                    },
+                    {
+                      "op": "eq",
+                      "args": [
+                        {
+                          "var": "in.count"
+                        },
+                        {
+                          "const": "exact"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "op": "implies",
+              "args": [
+                {
+                  "var": "out.accepted"
+                },
+                {
+                  "var": "out.quotesKept"
+                }
+              ]
+            }
+          ]
+        },
+        "assumptions": []
+      },
+      "because": [
+        "When deriving a proposal's proofs",
+        "the derive step writes `because`",
+        "A quote that is not found verbatim in that text rejects the derivation like any other invalid answer",
+        "a quote from the intent's text"
+      ],
+      "status": "passed",
+      "verdict": "proved",
+      "evidence": "formal"
+    },
+    {
+      "id": "P-010.PF-09",
+      "slug": "usecase-quotes-verbatim",
+      "name": "derive --usecases keeps verbatim quotes and rejects the rest",
+      "description": "When derive --usecases' answer has quotes, it is accepted exactly when there is one per condition and each is found verbatim in the use case's description, and the accepted quotes are kept.",
+      "intent": "P-010.I-08",
+      "useCase": "UC-054",
+      "model": "because_check",
+      "subject": "because_check",
+      "check": {
+        "kind": "clause",
+        "requires": {
+          "op": "and",
+          "args": [
+            {
+              "op": "eq",
+              "args": [
+                {
+                  "var": "in.source"
+                },
+                {
+                  "const": "usecase"
+                }
+              ]
+            },
+            {
+              "op": "neq",
+              "args": [
+                {
+                  "var": "in.quote"
+                },
+                {
+                  "const": "none"
+                }
+              ]
+            }
+          ]
+        },
+        "ensures": {
+          "op": "and",
+          "args": [
+            {
+              "op": "iff",
+              "args": [
+                {
+                  "var": "out.accepted"
+                },
+                {
+                  "op": "and",
+                  "args": [
+                    {
+                      "op": "eq",
+                      "args": [
+                        {
+                          "var": "in.quote"
+                        },
+                        {
+                          "const": "verbatim"
+                        }
+                      ]
+                    },
+                    {
+                      "op": "eq",
+                      "args": [
+                        {
+                          "var": "in.count"
+                        },
+                        {
+                          "const": "exact"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "op": "implies",
+              "args": [
+                {
+                  "var": "out.accepted"
+                },
+                {
+                  "var": "out.quotesKept"
+                }
+              ]
+            }
+          ]
+        },
+        "assumptions": []
+      },
+      "because": [
+        "lastro derive --usecases",
+        "writes the same `because` quotes",
+        "rejects the answer when a quote is not found verbatim in it",
+        "taken from the feature's description"
+      ],
+      "status": "passed",
+      "verdict": "proved",
+      "evidence": "formal"
+    },
+    {
+      "id": "P-010.PF-10",
+      "slug": "quotes-as-comments",
+      "name": "Each quote prints as a comment above its condition",
+      "description": "With quotes, every condition line of a clause has one comment line.",
+      "intent": "P-010.I-09",
+      "useCase": "UC-077",
+      "model": "notation_layout",
+      "subject": "notation_layout",
+      "check": {
+        "kind": "clause",
+        "requires": {
+          "var": "in.quoted"
+        },
+        "ensures": {
+          "op": "eq",
+          "args": [
+            {
+              "var": "out.commentLines"
+            },
+            {
+              "var": "out.conditionLines"
+            }
+          ]
+        },
+        "assumptions": []
+      },
+      "because": [
+        "The notation prints each condition's quote",
+        "as a comment line above it (-- \"...\")"
+      ],
+      "status": "passed",
+      "verdict": "proved",
+      "evidence": "formal"
+    },
+    {
+      "id": "P-010.PF-11",
+      "slug": "no-quotes-no-comments",
+      "name": "Proofs without quotes render without comments",
+      "description": "A clause without quotes prints no comment line.",
+      "intent": "P-010.I-09",
+      "useCase": "UC-077",
+      "model": "notation_layout",
+      "subject": "notation_layout",
+      "check": {
+        "kind": "clause",
+        "requires": {
+          "op": "not",
+          "args": [
+            {
+              "var": "in.quoted"
+            }
+          ]
+        },
+        "ensures": {
+          "op": "eq",
+          "args": [
+            {
+              "var": "out.commentLines"
+            },
+            {
+              "const": 0
+            }
+          ]
+        },
+        "assumptions": []
+      },
+      "because": [
+        "proofs derived before this change, which have no quotes",
+        "render without comments"
+      ],
+      "status": "passed",
+      "verdict": "proved",
+      "evidence": "formal"
+    },
+    {
+      "id": "P-010.PF-12",
+      "slug": "scenario-quote-on-top",
+      "name": "A scenario's quote prints above given",
+      "description": "A quoted scenario prints its quote as a comment line right above given.",
+      "intent": "P-010.I-09",
+      "useCase": "UC-077",
+      "model": "notation_scenario",
+      "subject": "notation_scenario",
+      "check": {
+        "kind": "clause",
+        "requires": {
+          "var": "in.quoted"
+        },
+        "ensures": {
+          "var": "out.commentAboveGiven"
+        },
+        "assumptions": []
+      },
+      "because": [
+        "The notation prints each condition's quote",
+        "as a comment line above it (-- \"...\")"
+      ],
+      "status": "passed",
+      "verdict": "proved",
+      "evidence": "formal"
+    },
+    {
+      "id": "P-010.PF-13",
+      "slug": "highlight-the-quote",
+      "name": "The review app finds the quote to highlight",
+      "description": "The review app highlights a condition's quote in the intent's text exactly when the quote is there, however the text is spaced.",
+      "intent": "P-010.I-10",
+      "useCase": "UC-078",
+      "model": "review_quote",
+      "subject": "review_quote",
+      "check": {
+        "kind": "clause",
+        "ensures": {
+          "op": "iff",
+          "args": [
+            {
+              "var": "out.highlighted"
+            },
+            {
+              "var": "in.present"
+            }
+          ]
+        },
+        "assumptions": []
+      },
+      "because": [
+        "hovering or focusing a condition highlights its quote in the intent's text"
+      ],
+      "status": "passed",
+      "verdict": "proved",
+      "evidence": "formal"
+    },
+    {
+      "id": "P-010.PF-14",
+      "slug": "receipt-prints-notation",
+      "name": "The receipt prints the notation in a code block",
+      "description": "For a clause or a scenario, the receipt prints the proof's notation in a code block and no symbol statement.",
+      "intent": "P-010.I-11",
+      "useCase": "UC-026",
+      "model": "receipt_notation",
+      "subject": "receipt_notation",
+      "check": {
+        "kind": "clause",
+        "ensures": {
+          "op": "and",
+          "args": [
+            {
+              "var": "out.codeBlock"
+            },
+            {
+              "op": "not",
+              "args": [
+                {
+                  "var": "out.symbolLine"
+                }
+              ]
+            }
+          ]
+        },
+        "assumptions": []
+      },
+      "because": [
+        "prints each proof's formal statement in the readable notation inside a code block",
+        "instead of the one-line symbol statement"
+      ],
+      "status": "passed",
+      "verdict": "proved",
+      "evidence": "formal"
+    },
+    {
+      "id": "P-010.PF-15",
+      "slug": "chat-review-notation",
+      "name": "The chat review shows the notation",
+      "description": "The plugin's review shows the notation of a replaced proof exactly when the intent replaces one, and of the derived proofs exactly when they are derived.",
+      "intent": "P-010.I-12",
+      "useCase": "UC-040",
+      "model": "plugin_review_notation",
+      "subject": "plugin_review_notation",
+      "check": {
+        "kind": "clause",
+        "ensures": {
+          "op": "and",
+          "args": [
+            {
+              "op": "iff",
+              "args": [
+                {
+                  "var": "out.showsReplaced"
+                },
+                {
+                  "var": "in.replaces"
+                }
+              ]
+            },
+            {
+              "op": "iff",
+              "args": [
+                {
+                  "var": "out.showsDerived"
+                },
+                {
+                  "var": "in.derived"
+                }
+              ]
+            }
+          ]
+        },
+        "assumptions": []
+      },
+      "because": [
+        "shows the notation for the proofs an intent replaces",
+        "after derivation, for the proofs derived from the approved intents"
+      ],
+      "status": "passed",
+      "verdict": "proved",
+      "evidence": "formal"
+    },
+    {
+      "id": "P-010.PF-16",
+      "slug": "pane-opens-notation",
+      "name": "The pane opens a proof's notation",
+      "description": "The board carries a proof's notation exactly when the plugin wrote it for the current proposal, and keeps one row per proof.",
+      "intent": "P-010.I-13",
+      "useCase": "UC-045",
+      "model": "board_notation",
+      "subject": "board_notation",
+      "check": {
+        "kind": "clause",
+        "ensures": {
+          "op": "and",
+          "args": [
+            {
+              "op": "iff",
+              "args": [
+                {
+                  "var": "out.opensNotation"
+                },
+                {
+                  "op": "and",
+                  "args": [
+                    {
+                      "var": "in.written"
+                    },
+                    {
+                      "var": "in.sameProposal"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "var": "out.oneRowPerProof"
+            }
+          ]
+        },
+        "assumptions": []
+      },
+      "because": [
+        "opening a proof shows its notation",
+        "the board keeps one line per proof"
+      ],
+      "status": "passed",
+      "verdict": "proved",
+      "evidence": "formal"
+    },
+    {
+      "id": "P-010.PF-17",
+      "slug": "show-prints-notation",
+      "name": "lastro show prints the notation",
+      "description": "For a proof in .lastro/proof/ or in a proposal, show exits 0 with the notation, and adds the line-to-quote map exactly with --json; an unknown id exits 1.",
+      "intent": "P-010.I-14",
+      "useCase": "UC-030",
+      "model": "show_command",
+      "subject": "show_command",
+      "check": {
+        "kind": "clause",
+        "ensures": {
+          "op": "and",
+          "args": [
+            {
+              "op": "iff",
+              "args": [
+                {
+                  "op": "eq",
+                  "args": [
+                    {
+                      "var": "out.code"
+                    },
+                    {
+                      "const": 0
+                    }
+                  ]
+                },
+                {
+                  "op": "neq",
+                  "args": [
+                    {
+                      "var": "in.where"
+                    },
+                    {
+                      "const": "missing"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "op": "implies",
+              "args": [
+                {
+                  "op": "eq",
+                  "args": [
+                    {
+                      "var": "in.where"
+                    },
+                    {
+                      "const": "missing"
+                    }
+                  ]
+                },
+                {
+                  "op": "eq",
+                  "args": [
+                    {
+                      "var": "out.code"
+                    },
+                    {
+                      "const": 1
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "op": "implies",
+              "args": [
+                {
+                  "op": "neq",
+                  "args": [
+                    {
+                      "var": "in.where"
+                    },
+                    {
+                      "const": "missing"
+                    }
+                  ]
+                },
+                {
+                  "op": "and",
+                  "args": [
+                    {
+                      "var": "out.printsNotation"
+                    },
+                    {
+                      "op": "iff",
+                      "args": [
+                        {
+                          "var": "out.hasLines"
+                        },
+                        {
+                          "var": "in.json"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "assumptions": []
+      },
+      "because": [
+        "lastro show <proof-id> prints one proof's notation",
+        "lastro show <proof-id> prints one proof's notation",
+        "from the open proposal or from .lastro/proof/, and --json returns the text with the map from each line to its quote"
+      ],
+      "status": "passed",
+      "verdict": "proved",
+      "evidence": "formal"
+    },
+    {
+      "id": "P-010.PF-18",
+      "slug": "docs-page",
+      "name": "The docs explain the notation",
+      "description": "The reading-proofs page is in the docs and its examples are what the SDK renders.",
+      "intent": "P-010.I-15",
+      "useCase": "UC-077",
+      "model": "docs_notation",
+      "subject": "docs_notation",
+      "check": {
+        "kind": "scenario",
+        "input": {
+          "page": "concepts/notation"
+        },
+        "expect": {
+          "op": "and",
+          "args": [
+            {
+              "var": "out.listed"
+            },
+            {
+              "var": "out.examplesMatch"
+            }
+          ]
+        }
+      },
+      "because": [
+        "The docs gain a page on reading the notation, with the operators table, whose examples run through the SDKs"
+      ],
+      "status": "passed",
+      "verdict": "evidenced",
+      "evidence": "empirical"
+    },
+    {
+      "id": "P-010.PF-19",
+      "slug": "only-derive-asks-quotes",
+      "name": "Only derive asks for quotes, and no prompt is readable notation",
+      "description": "No prompt carries the readable notation, and a prompt asks for quotes exactly when it is a derive step.",
+      "intent": "P-010.I-16",
+      "useCase": "UC-013",
+      "model": "prompt_notation",
+      "subject": "prompt_notation",
+      "check": {
+        "kind": "clause",
+        "ensures": {
+          "op": "and",
+          "args": [
+            {
+              "op": "not",
+              "args": [
+                {
+                  "var": "out.readable"
+                }
+              ]
+            },
+            {
+              "op": "iff",
+              "args": [
+                {
+                  "var": "out.asksQuotes"
+                },
+                {
+                  "op": "neq",
+                  "args": [
+                    {
+                      "var": "in.step"
+                    },
+                    {
+                      "const": "extract"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "assumptions": []
+      },
+      "because": [
+        "The prompts sent to the LLM keep the one-line symbol notation",
+        "the only prompt change is derive asking for the quotes"
+      ],
+      "status": "passed",
+      "verdict": "proved",
+      "evidence": "formal"
+    },
+    {
+      "id": "P-010.PF-20",
+      "slug": "lsl-stays-the-source",
+      "name": "The engines read LSL only",
+      "description": "Every SDK reads, proves and hashes the proof's LSL; a label changes nothing the engines see.",
+      "intent": "P-010.I-05",
+      "useCase": "UC-012",
+      "model": "label_effect",
+      "subject": "label_effect",
+      "check": {
+        "kind": "scenario",
+        "input": {
+          "labeled": true,
+          "where": "input"
+        },
+        "expect": {
+          "op": "and",
+          "args": [
+            {
+              "var": "out.sameHash"
+            },
+            {
+              "var": "out.sameVerdict"
+            }
+          ]
+        }
+      },
+      "because": [
+        "LSL remains the only format the engines read, prove, hash and store"
+      ],
+      "status": "passed",
+      "verdict": "evidenced",
+      "evidence": "empirical"
+    }
+  ],
   "supersedes": [],
-  "hash": "sha256:203094fdbd5e691f9702714134b990f3878551886a0c181634847fc0d17cf1f3"
+  "hash": "sha256:8ccb4a9b941d46cadb5a54922d1c2502a2244e331279d2cb7354ac16c63f00ed",
+  "lastRun": {
+    "ok": true,
+    "outcomes": [
+      {
+        "proof": "P-010.PF-01",
+        "useCase": "UC-077",
+        "intent": "P-010.I-01",
+        "role": "proposal",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-010.PF-02",
+        "useCase": "UC-077",
+        "intent": "P-010.I-02",
+        "role": "proposal",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-010.PF-03",
+        "useCase": "UC-077",
+        "intent": "P-010.I-03",
+        "role": "proposal",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-010.PF-04",
+        "useCase": "UC-011",
+        "intent": "P-010.I-04",
+        "role": "proposal",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-010.PF-05",
+        "useCase": "UC-012",
+        "intent": "P-010.I-05",
+        "role": "proposal",
+        "verdict": "evidenced",
+        "passed": true
+      },
+      {
+        "proof": "P-010.PF-06",
+        "useCase": "UC-035",
+        "intent": "P-010.I-06",
+        "role": "proposal",
+        "verdict": "evidenced",
+        "passed": true
+      },
+      {
+        "proof": "P-010.PF-07",
+        "useCase": "UC-035",
+        "intent": "P-010.I-06",
+        "role": "proposal",
+        "verdict": "evidenced",
+        "passed": true
+      },
+      {
+        "proof": "P-010.PF-08",
+        "useCase": "UC-013",
+        "intent": "P-010.I-07",
+        "role": "proposal",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-010.PF-09",
+        "useCase": "UC-054",
+        "intent": "P-010.I-08",
+        "role": "proposal",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-010.PF-10",
+        "useCase": "UC-077",
+        "intent": "P-010.I-09",
+        "role": "proposal",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-010.PF-11",
+        "useCase": "UC-077",
+        "intent": "P-010.I-09",
+        "role": "proposal",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-010.PF-12",
+        "useCase": "UC-077",
+        "intent": "P-010.I-09",
+        "role": "proposal",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-010.PF-13",
+        "useCase": "UC-078",
+        "intent": "P-010.I-10",
+        "role": "proposal",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-010.PF-14",
+        "useCase": "UC-026",
+        "intent": "P-010.I-11",
+        "role": "proposal",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-010.PF-15",
+        "useCase": "UC-040",
+        "intent": "P-010.I-12",
+        "role": "proposal",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-010.PF-16",
+        "useCase": "UC-045",
+        "intent": "P-010.I-13",
+        "role": "proposal",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-010.PF-17",
+        "useCase": "UC-030",
+        "intent": "P-010.I-14",
+        "role": "proposal",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-010.PF-18",
+        "useCase": "UC-077",
+        "intent": "P-010.I-15",
+        "role": "proposal",
+        "verdict": "evidenced",
+        "passed": true
+      },
+      {
+        "proof": "P-010.PF-19",
+        "useCase": "UC-013",
+        "intent": "P-010.I-16",
+        "role": "proposal",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-010.PF-20",
+        "useCase": "UC-012",
+        "intent": "P-010.I-05",
+        "role": "proposal",
+        "verdict": "evidenced",
+        "passed": true
+      },
+      {
+        "proof": "P-001.PF-04",
+        "useCase": "UC-001",
+        "intent": "P-001.I-08",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-001.PF-05",
+        "useCase": "UC-001",
+        "intent": "P-001.I-10",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-011.PF-02",
+        "useCase": "UC-001",
+        "intent": "P-011.I-02",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-011.PF-03",
+        "useCase": "UC-001",
+        "intent": "P-011.I-02",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-011.PF-04",
+        "useCase": "UC-001",
+        "intent": "P-011.I-03",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-001.PF-06",
+        "useCase": "UC-002",
+        "intent": "P-001.I-12",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-001.PF-07",
+        "useCase": "UC-002",
+        "intent": "P-001.I-13",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "UC-003.PF-01",
+        "useCase": "UC-003",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "UC-003.PF-02",
+        "useCase": "UC-003",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "UC-003.PF-03",
+        "useCase": "UC-003",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "UC-003.PF-04",
+        "useCase": "UC-003",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "UC-003.PF-05",
+        "useCase": "UC-003",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "UC-004.PF-01",
+        "useCase": "UC-004",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "UC-004.PF-02",
+        "useCase": "UC-004",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "UC-004.PF-03",
+        "useCase": "UC-004",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "UC-004.PF-04",
+        "useCase": "UC-004",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-001.PF-08",
+        "useCase": "UC-005",
+        "intent": "P-001.I-15",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "UC-006.PF-01",
+        "useCase": "UC-006",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "UC-006.PF-02",
+        "useCase": "UC-006",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "UC-006.PF-03",
+        "useCase": "UC-006",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-001.PF-11",
+        "useCase": "UC-007",
+        "intent": "P-001.I-21",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-001.PF-13",
+        "useCase": "UC-007",
+        "intent": "P-001.I-20",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-001.PF-14",
+        "useCase": "UC-007",
+        "intent": "P-001.I-22",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "UC-008.PF-01",
+        "useCase": "UC-008",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "UC-008.PF-02",
+        "useCase": "UC-008",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "UC-008.PF-03",
+        "useCase": "UC-008",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "UC-008.PF-04",
+        "useCase": "UC-008",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-001.PF-12",
+        "useCase": "UC-009",
+        "intent": "P-001.I-23",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-001.PF-16",
+        "useCase": "UC-009",
+        "intent": "P-001.I-24",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-001.PF-17",
+        "useCase": "UC-010",
+        "intent": "P-001.I-25",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-011.PF-01",
+        "useCase": "UC-010",
+        "intent": "P-011.I-01",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-011.PF-05",
+        "useCase": "UC-010",
+        "intent": "P-011.I-04",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-011.PF-09",
+        "useCase": "UC-010",
+        "intent": "P-011.I-08",
+        "role": "regression",
+        "verdict": "evidenced",
+        "passed": true
+      },
+      {
+        "proof": "UC-011.PF-01",
+        "useCase": "UC-011",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "UC-011.PF-02",
+        "useCase": "UC-011",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "UC-011.PF-03",
+        "useCase": "UC-011",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "UC-011.PF-04",
+        "useCase": "UC-011",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "UC-012.PF-01",
+        "useCase": "UC-012",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "UC-012.PF-02",
+        "useCase": "UC-012",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "UC-012.PF-03",
+        "useCase": "UC-012",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "UC-012.PF-04",
+        "useCase": "UC-012",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-001.PF-18",
+        "useCase": "UC-013",
+        "intent": "P-001.I-28",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "UC-014.PF-01",
+        "useCase": "UC-014",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "UC-014.PF-02",
+        "useCase": "UC-014",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-005.PF-01",
+        "useCase": "UC-015",
+        "intent": "P-005.I-01",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "UC-015.PF-01",
+        "useCase": "UC-015",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "UC-015.PF-02",
+        "useCase": "UC-015",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "UC-015.PF-03",
+        "useCase": "UC-015",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "UC-015.PF-04",
+        "useCase": "UC-015",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "UC-016.PF-01",
+        "useCase": "UC-016",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "UC-016.PF-02",
+        "useCase": "UC-016",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "UC-017.PF-01",
+        "useCase": "UC-017",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "UC-017.PF-02",
+        "useCase": "UC-017",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "UC-018.PF-01",
+        "useCase": "UC-018",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "UC-018.PF-02",
+        "useCase": "UC-018",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "UC-019.PF-01",
+        "useCase": "UC-019",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "UC-019.PF-02",
+        "useCase": "UC-019",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "UC-020.PF-01",
+        "useCase": "UC-020",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "UC-020.PF-02",
+        "useCase": "UC-020",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "UC-020.PF-03",
+        "useCase": "UC-020",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "UC-021.PF-01",
+        "useCase": "UC-021",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "UC-021.PF-02",
+        "useCase": "UC-021",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "UC-021.PF-03",
+        "useCase": "UC-021",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "UC-022.PF-01",
+        "useCase": "UC-022",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "UC-022.PF-02",
+        "useCase": "UC-022",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "UC-023.PF-01",
+        "useCase": "UC-023",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "UC-024.PF-01",
+        "useCase": "UC-024",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "UC-024.PF-02",
+        "useCase": "UC-024",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "UC-024.PF-03",
+        "useCase": "UC-024",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "UC-024.PF-04",
+        "useCase": "UC-024",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "UC-024.PF-05",
+        "useCase": "UC-024",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "UC-024.PF-06",
+        "useCase": "UC-024",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "UC-024.PF-07",
+        "useCase": "UC-024",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-005.PF-02",
+        "useCase": "UC-025",
+        "intent": "P-005.I-02",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "UC-025.PF-02",
+        "useCase": "UC-025",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "UC-025.PF-03",
+        "useCase": "UC-025",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "UC-025.PF-04",
+        "useCase": "UC-025",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "UC-025.PF-05",
+        "useCase": "UC-025",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "UC-026.PF-01",
+        "useCase": "UC-026",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "UC-026.PF-02",
+        "useCase": "UC-026",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "UC-026.PF-03",
+        "useCase": "UC-026",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "UC-026.PF-04",
+        "useCase": "UC-026",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "UC-026.PF-05",
+        "useCase": "UC-026",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "UC-027.PF-01",
+        "useCase": "UC-027",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "UC-027.PF-02",
+        "useCase": "UC-027",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "UC-027.PF-03",
+        "useCase": "UC-027",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "UC-028.PF-01",
+        "useCase": "UC-028",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "UC-029.PF-01",
+        "useCase": "UC-029",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "UC-029.PF-02",
+        "useCase": "UC-029",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "UC-030.PF-01",
+        "useCase": "UC-030",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "UC-030.PF-02",
+        "useCase": "UC-030",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "UC-030.PF-03",
+        "useCase": "UC-030",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "UC-030.PF-04",
+        "useCase": "UC-030",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "UC-031.PF-01",
+        "useCase": "UC-031",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "UC-031.PF-02",
+        "useCase": "UC-031",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "UC-031.PF-03",
+        "useCase": "UC-031",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "UC-032.PF-01",
+        "useCase": "UC-032",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "UC-032.PF-02",
+        "useCase": "UC-032",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "UC-034.PF-01",
+        "useCase": "UC-034",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "UC-034.PF-02",
+        "useCase": "UC-034",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-004.PF-05",
+        "useCase": "UC-036",
+        "intent": "P-004.I-05",
+        "role": "regression",
+        "verdict": "evidenced",
+        "passed": true
+      },
+      {
+        "proof": "UC-037.PF-01",
+        "useCase": "UC-037",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-001.PF-26",
+        "useCase": "UC-039",
+        "intent": "P-001.I-40",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-011.PF-06",
+        "useCase": "UC-040",
+        "intent": "P-011.I-05",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-011.PF-07",
+        "useCase": "UC-040",
+        "intent": "P-011.I-06",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "UC-040.PF-01",
+        "useCase": "UC-040",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "UC-040.PF-02",
+        "useCase": "UC-040",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "UC-041.PF-01",
+        "useCase": "UC-041",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "UC-041.PF-02",
+        "useCase": "UC-041",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "UC-041.PF-03",
+        "useCase": "UC-041",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "UC-041.PF-04",
+        "useCase": "UC-041",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "UC-041.PF-05",
+        "useCase": "UC-041",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "UC-041.PF-06",
+        "useCase": "UC-041",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "UC-041.PF-07",
+        "useCase": "UC-041",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "UC-042.PF-01",
+        "useCase": "UC-042",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "UC-042.PF-02",
+        "useCase": "UC-042",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-005.PF-03",
+        "useCase": "UC-043",
+        "intent": "P-005.I-03",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-005.PF-04",
+        "useCase": "UC-043",
+        "intent": "P-005.I-04",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "UC-043.PF-01",
+        "useCase": "UC-043",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "UC-044.PF-01",
+        "useCase": "UC-044",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "UC-044.PF-02",
+        "useCase": "UC-044",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "UC-044.PF-03",
+        "useCase": "UC-044",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "UC-044.PF-04",
+        "useCase": "UC-044",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-001.PF-01",
+        "useCase": "UC-046",
+        "intent": "P-001.I-03",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-001.PF-02",
+        "useCase": "UC-046",
+        "intent": "P-001.I-03",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-001.PF-03",
+        "useCase": "UC-046",
+        "intent": "P-001.I-04",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-004.PF-02",
+        "useCase": "UC-046",
+        "intent": "P-004.I-02",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-004.PF-03",
+        "useCase": "UC-046",
+        "intent": "P-004.I-03",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-001.PF-09",
+        "useCase": "UC-047",
+        "intent": "P-001.I-17",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-001.PF-10",
+        "useCase": "UC-047",
+        "intent": "P-001.I-18",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-001.PF-15",
+        "useCase": "UC-048",
+        "intent": "P-001.I-19",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-011.PF-08",
+        "useCase": "UC-048",
+        "intent": "P-011.I-07",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-001.PF-19",
+        "useCase": "UC-049",
+        "intent": "P-001.I-30",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-001.PF-20",
+        "useCase": "UC-049",
+        "intent": "P-001.I-31",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-001.PF-21",
+        "useCase": "UC-049",
+        "intent": "P-001.I-32",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-001.PF-22",
+        "useCase": "UC-049",
+        "intent": "P-001.I-33",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-004.PF-01",
+        "useCase": "UC-049",
+        "intent": "P-004.I-01",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-001.PF-23",
+        "useCase": "UC-050",
+        "intent": "P-001.I-34",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-001.PF-24",
+        "useCase": "UC-050",
+        "intent": "P-001.I-35",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-001.PF-25",
+        "useCase": "UC-050",
+        "intent": "P-001.I-36",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-004.PF-04",
+        "useCase": "UC-050",
+        "intent": "P-004.I-04",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-004.PF-06",
+        "useCase": "UC-054",
+        "intent": "P-004.I-06",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-004.PF-07",
+        "useCase": "UC-054",
+        "intent": "P-004.I-07",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-004.PF-08",
+        "useCase": "UC-054",
+        "intent": "P-004.I-08",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-004.PF-09",
+        "useCase": "UC-054",
+        "intent": "P-004.I-09",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-004.PF-10",
+        "useCase": "UC-054",
+        "intent": "P-004.I-10",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      },
+      {
+        "proof": "P-004.PF-11",
+        "useCase": "UC-054",
+        "intent": "P-004.I-11",
+        "role": "regression",
+        "verdict": "proved",
+        "passed": true
+      }
+    ],
+    "regressions": [],
+    "replacedStillPass": [],
+    "unproved": [
+      "UC-033",
+      "UC-038"
+    ],
+    "enginesAgree": true
+  }
 }

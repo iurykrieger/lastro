@@ -1,0 +1,25 @@
+{
+  "id": "P-010.PF-07",
+  "slug": "dotnet-renders-the-same",
+  "name": ".NET prints the same notation",
+  "description": "The .NET lastro show prints a labeled, quoted proof byte for byte as the TypeScript CLI does.",
+  "intent": "P-010.I-06",
+  "useCase": "UC-035",
+  "model": "sdk_parity",
+  "subject": "sdk_parity",
+  "check": {
+    "kind": "scenario",
+    "input": {
+      "cli": "dotnet"
+    },
+    "expect": {
+      "var": "out.same"
+    }
+  },
+  "because": [
+    "The TypeScript, Go and .NET SDKs render the same proof to the same text byte for byte"
+  ],
+  "status": "passed",
+  "verdict": "evidenced",
+  "evidence": "empirical"
+}

@@ -1,0 +1,1 @@
+{ "name": "sdk_parity", "inputs": { "cli": { "type": "enum", "values": ["go", "dotnet"] } }, "outputs": { "same": { "type": "bool" } } }

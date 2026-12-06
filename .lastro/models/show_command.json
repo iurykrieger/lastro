@@ -1,0 +1,1 @@
+{ "name": "show_command", "inputs": { "where": { "type": "enum", "values": ["established", "proposal", "missing"] }, "json": { "type": "bool" } }, "outputs": { "code": { "type": "int", "min": 0, "max": 3, "label": "exit code" }, "printsNotation": { "type": "bool" }, "hasLines": { "type": "bool" } } }

@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Braces, ScrollText } from "lucide-react";
 import { renderProof, type Model, type ProofEntry } from "@lastro/sdk";
 import { Button } from "@lastro/ui/components/ui/button";
+import { quoteRange } from "@/lib/quote";
 import { cn } from "@/lib/utils";
 
 /**
@@ -66,19 +67,17 @@ export function ProofRule({ proof, model, onQuote }: { proof: ProofEntry; model?
   );
 }
 
-/** `text` with the first occurrence of `quote` marked; whitespace in the quote matches any run of whitespace. */
+/** `text` with the first occurrence of `quote` marked (see quoteRange). */
 export function Highlighted({ text, quote }: { text: string; quote?: string }) {
-  if (!quote) return <>{text}</>;
-  const pattern = quote.trim().split(/\s+/).map((w) => w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("\\s+");
-  const m = pattern ? new RegExp(pattern).exec(text) : null;
-  if (!m) return <>{text}</>;
+  const at = quoteRange(text, quote);
+  if (!at) return <>{text}</>;
   return (
     <>
-      {text.slice(0, m.index)}
+      {text.slice(0, at.start)}
       <mark className="rounded-sm bg-brass/30 px-0.5 text-foreground" data-testid="quote-highlight">
-        {m[0]}
+        {text.slice(at.start, at.end)}
       </mark>
-      {text.slice(m.index + m[0].length)}
+      {text.slice(at.end)}
     </>
   );
 }

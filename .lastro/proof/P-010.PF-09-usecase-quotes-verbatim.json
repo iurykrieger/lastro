@@ -1,0 +1,101 @@
+{
+  "id": "P-010.PF-09",
+  "slug": "usecase-quotes-verbatim",
+  "name": "derive --usecases keeps verbatim quotes and rejects the rest",
+  "description": "When derive --usecases' answer has quotes, it is accepted exactly when there is one per condition and each is found verbatim in the use case's description, and the accepted quotes are kept.",
+  "intent": "P-010.I-08",
+  "useCase": "UC-054",
+  "model": "because_check",
+  "subject": "because_check",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "and",
+      "args": [
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "in.source"
+            },
+            {
+              "const": "usecase"
+            }
+          ]
+        },
+        {
+          "op": "neq",
+          "args": [
+            {
+              "var": "in.quote"
+            },
+            {
+              "const": "none"
+            }
+          ]
+        }
+      ]
+    },
+    "ensures": {
+      "op": "and",
+      "args": [
+        {
+          "op": "iff",
+          "args": [
+            {
+              "var": "out.accepted"
+            },
+            {
+              "op": "and",
+              "args": [
+                {
+                  "op": "eq",
+                  "args": [
+                    {
+                      "var": "in.quote"
+                    },
+                    {
+                      "const": "verbatim"
+                    }
+                  ]
+                },
+                {
+                  "op": "eq",
+                  "args": [
+                    {
+                      "var": "in.count"
+                    },
+                    {
+                      "const": "exact"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "op": "implies",
+          "args": [
+            {
+              "var": "out.accepted"
+            },
+            {
+              "var": "out.quotesKept"
+            }
+          ]
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "lastro derive --usecases",
+    "writes the same `because` quotes",
+    "rejects the answer when a quote is not found verbatim in it",
+    "taken from the feature's description"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

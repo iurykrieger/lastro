@@ -29,7 +29,7 @@ export type SnapshotSide = "before" | "after";
 export interface SnapshotRecord {
   /** The intent that changed the feature, or "repository" for a whole-repository snapshot. */
   intent: string;
-  /** The feature (use case) id; absent on a repository snapshot. */
+  /** The feature (feature) id; absent on a repository snapshot. */
   feature?: string;
   kind: SnapshotKind;
   side: SnapshotSide;

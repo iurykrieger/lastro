@@ -4,7 +4,7 @@
   "name": "The UI records the person's name, never an agent's",
   "description": "A review action from the UI, as the default reviewer from LASTRO_REVIEWER, is recorded exactly when that name is not an agent's.",
   "intent": "P-012.I-10",
-  "useCase": "UC-040",
+  "feature": "F-040",
   "model": "ui_reviewer",
   "subject": "ui_reviewer",
   "check": {

@@ -18,11 +18,11 @@ else if (a[0] === "ui") {
 else console.log("{}");
 `;
 
-const intent = { id: "P-001.I-01", description: "y is x", useCase: "UC-001", status: "proposed", approvals: [], provability: "formal", source: { quote: "y is x" }, replaces: [] };
+const intent = { id: "P-001.I-01", description: "y is x", feature: "F-001", status: "proposed", approvals: [], provability: "formal", source: { quote: "y is x" }, replaces: [] };
 const proposal = {
   id: "P-001", slug: "change", name: "Change", status: "open", policy: { approvals: 1, submitterCanApprove: true }, submittedBy: "ana",
   intents: [intent], decisions: [], threads: [], proofs: [], notPromised: [],
-  useCases: [{ useCase: "UC-001", slug: "rule", change: "add", name: "Rule", intents: [intent.id] }],
+  features: [{ feature: "F-001", slug: "rule", change: "add", name: "Rule", intents: [intent.id] }],
 };
 
 export function reviewUiOpen({ fresh, starts, browser, off }) {

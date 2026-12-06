@@ -29,7 +29,7 @@ jobs:
         run: npm test -w lastro
         env:
           LASTRO_REQUIRE_SMT: 1
-      - name: Lastro's own use-case proofs (regression run on the real SDK and plugin)
+      - name: Lastro's own feature proofs (regression run on the real SDK and plugin)
         run: npm run build -w lastro && node sdks/typescript/dist/src/cli.js regress
       - name: Plugin tests (Claude Code and Codex hooks, through the real CLI)
         run: npm test -w @lastro/plugin

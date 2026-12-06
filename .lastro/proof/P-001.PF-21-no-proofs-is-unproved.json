@@ -1,10 +1,10 @@
 {
   "id": "P-001.PF-21",
   "slug": "no-proofs-is-unproved",
-  "name": "A use case with no proofs is unproved",
-  "description": "A use case with no proofs is reported as unproved and does not fail the run.",
+  "name": "A feature with no proofs is unproved",
+  "description": "A feature with no proofs is reported as unproved and does not fail the run.",
   "intent": "P-001.I-32",
-  "useCase": "UC-049",
+  "feature": "F-049",
   "model": "prove_run",
   "subject": "prove_run",
   "check": {
@@ -19,7 +19,7 @@
               "var": "out.unproved"
             },
             {
-              "var": "in.emptyUseCase"
+              "var": "in.emptyFeature"
             }
           ]
         },

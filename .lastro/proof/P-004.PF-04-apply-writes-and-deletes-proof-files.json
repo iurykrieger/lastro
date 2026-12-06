@@ -4,7 +4,7 @@
   "name": "Apply writes and deletes proof files",
   "description": "Apply writes the new passing proof's file and deletes the superseded proof's file, and only it.",
   "intent": "P-004.I-04",
-  "useCase": "UC-050",
+  "feature": "F-050",
   "model": "apply_proof_files",
   "subject": "apply_proof_files",
   "check": {

@@ -10,7 +10,7 @@
     "supersededPasses": {
       "type": "bool"
     },
-    "emptyUseCase": {
+    "emptyFeature": {
       "type": "bool"
     }
   },

@@ -1,12 +1,12 @@
 {
   "id": "P-004.PF-11",
   "slug": "failing-use-case-proof-goes-to-user",
-  "name": "A failing use case proof goes to the user",
-  "description": "A pending or failed use case proof that fails ends failed, with the note, without feedback to the code.",
+  "name": "A failing feature proof goes to the user",
+  "description": "A pending or failed feature proof that fails ends failed, with the note, without feedback to the code.",
   "intent": "P-004.I-11",
-  "useCase": "UC-054",
-  "model": "usecase_prove",
-  "subject": "usecase_prove",
+  "feature": "F-054",
+  "model": "feature_prove",
+  "subject": "feature_prove",
   "check": {
     "kind": "clause",
     "requires": {

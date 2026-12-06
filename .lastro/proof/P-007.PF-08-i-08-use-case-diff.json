@@ -1,0 +1,20 @@
+{
+  "id": "P-007.PF-08",
+  "slug": "i-08-use-case-diff",
+  "name": "The receipt shows the feature diff (as features)",
+  "description": "After the rename to features, this still holds: The receipt shows each modified feature before and after.",
+  "intent": "P-007.I-08",
+  "feature": "F-026",
+  "model": "receipt_sections",
+  "subject": "receipt_sections",
+  "check": {
+    "kind": "clause",
+    "ensures": {
+      "var": "out.showsDiff"
+    },
+    "assumptions": []
+  },
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

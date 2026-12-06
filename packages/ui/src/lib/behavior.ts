@@ -1,5 +1,5 @@
 /**
- * Behavior pictures: plain data the kit draws (P-009, UC-070 and UC-073). The review app computes them from a
+ * Behavior pictures: plain data the kit draws (P-009, F-070 and F-073). The review app computes them from a
  * proposal, its models and its proofs, or reads them from the views extracted with an intent; the kit never
  * evaluates anything, it only draws.
  */

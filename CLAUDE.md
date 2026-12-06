@@ -21,7 +21,7 @@ Every SDK lives in `sdks/<language>`; a new language port goes there too.
   Behavior pictures, copied as source with a header naming the page each came from; Tailwind preset and tokens).
   Add a component here, never inside one app.
 - `apps/sandbox`: Vite + React + shadcn/ui sandbox (prose, code, contrast) running the real SDK and the WASM prover.
-- `apps/review`: Vite + React + shadcn/ui web app to browse use cases, proofs and proposals and review intents together
+- `apps/review`: Vite + React + shadcn/ui web app to browse features, proofs and proposals and review intents together
   (approve, amend, reject, decisions, threads, after rewrites). A Vite plugin (`server/api.ts`) serves `.lastro/` (or `LASTRO_DIR`)
   through the TS SDK's `reviewProposal`; no review logic of its own. Playwright tests in `e2e/` run on a fixture workspace.
 - `apps/docs`: Vite + React + shadcn/ui developer docs. Pages live in `src/pages`, the sidebar in `src/content/nav.ts`.
@@ -43,14 +43,14 @@ Every SDK lives in `sdks/<language>`; a new language port goes there too.
 - Verification is deterministic: fixed seeds, canonical JSON, hashes over frozen artifacts.
 - Lastro's only AI steps are intent extraction and proof derivation. Never add code generation to the SDK:
   implementations come from any agent or person, and Lastro judges them.
-- Everything the framework generates or keeps (use cases, proposals, intents, proofs, receipts, LLM handoff
+- Everything the framework generates or keeps (features, proposals, intents, proofs, receipts, LLM handoff
   files) lives in the `.lastro/` folder. Never write framework files elsewhere.
-- Lastro's own use cases live in `.lastro/usecases/<id>-<slug>.json` (`id`, `slug`, `name`, `description`, `history`),
+- Lastro's own features live in `.lastro/features/<id>-<slug>.json` (`id`, `slug`, `name`, `description`, `history`),
   each description stating the complete behavior as the source implements it; their proofs live one per file in
-  `.lastro/proof/<proof-id>-<slug>.json`, and only the CLI writes them (`apply`, `derive --usecases`, `prove --usecases`). When a change adds, alters
-  or removes behavior, update those files in the same change. Ids (`UC-001`...) are never reused; slugs are stable
+  `.lastro/proof/<proof-id>-<slug>.json`, and only the CLI writes them (`apply`, `derive --features`, `prove --features`). When a change adds, alters
+  or removes behavior, update those files in the same change. Ids (`F-001`...) are never reused; slugs are stable
   kebab-case. Changes are written as proposals in `.lastro/proposals/<id>-<slug>.json` (see
-  `docs/proposals/intents-as-use-case-changes.md` for the four entities).
+  `docs/proposals/intents-as-feature-changes.md` for the four entities).
 - Stay harness-agnostic: no dependency on a specific agent product. New surfaces wrap `createLastro`.
 - When you change the CLI, an SDK's public API or a verdict, update `apps/docs` in the same change
   (`npm run test:examples -w @lastro/docs` catches drift in the quickstart and the library examples).

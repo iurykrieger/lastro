@@ -58,7 +58,7 @@ export {
   approveProposal,
   baselineOf,
   carryProposalReview,
-  useCaseSlugOf,
+  featureSlugOf,
   countedApprovals,
   fileNameOf,
   forwardIntents,
@@ -70,7 +70,7 @@ export {
   proofsFromDerivation,
   proposalFeedback,
   proposalFromExtraction,
-  reservedUseCaseIds,
+  reservedFeatureIds,
   proveProposal,
   readPolicy,
   regress,
@@ -103,8 +103,8 @@ export type {
   RunOptions,
   Thread,
   ThreadComment,
-  UseCase,
-  UseCaseChange,
+  Feature,
+  FeatureChange,
 } from "./proposal.js";
 export {
   PROPOSE_SYSTEM,
@@ -113,10 +113,10 @@ export {
   RECOMBINE_SCHEMA,
   DERIVE_PROOFS_SYSTEM,
   DERIVE_PROOFS_SCHEMA,
-  DERIVE_USECASE_PROOFS_SYSTEM,
-  DERIVE_USECASE_PROOFS_SCHEMA,
-  deriveUseCaseProofsUserPrompt,
-  deriveUseCaseProofs,
+  DERIVE_FEATURE_PROOFS_SYSTEM,
+  DERIVE_FEATURE_PROOFS_SCHEMA,
+  deriveFeatureProofsUserPrompt,
+  deriveFeatureProofs,
   proposeUserPrompt,
   previousReviewedIntents,
   viewModels,
@@ -127,9 +127,9 @@ export {
   recombineAfter,
   deriveProofs,
 } from "./llm/proposal.js";
-// Proofs derived straight from the established use cases.
-export { useCaseTargets, proofsFromUseCases, proveUseCases, isUseCaseList, USECASE_FEEDBACK_NOTE } from "./usecase-proofs.js";
-export type { UseCaseDeriveOut, UseCaseDerivation, UseCaseRun } from "./usecase-proofs.js";
+// Proofs derived straight from the established features.
+export { featureTargets, proofsFromFeatures, proveFeatures, isFeatureList, FEATURE_FEEDBACK_NOTE } from "./feature-proofs.js";
+export type { FeatureDeriveOut, FeatureDerivation, FeatureRun } from "./feature-proofs.js";
 // Bootstrap (pure). Reading the repository from disk is Node-only: import it from "lastro/scan".
 export { proposalFromSurvey, renderSurveyReport, modelProblems, digestHash, isBootstrap, setupOf, suggestScopes, BOOTSTRAP_FEEDBACK_NOTE } from "./bootstrap.js";
 export type { RepoDigest, RepoFile, RepoTest, RepoCommit, RepoManifest, RepoArea, ProposalOrigin, Grounds, ProposalSetup, SubjectDecl, SurveyOut, SurveyInput } from "./bootstrap.js";

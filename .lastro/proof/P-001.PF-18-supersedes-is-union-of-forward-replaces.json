@@ -4,7 +4,7 @@
   "name": "Supersedes follows the forward intents",
   "description": "A proof is superseded exactly when an approved or amended intent replaces it.",
   "intent": "P-001.I-28",
-  "useCase": "UC-013",
+  "feature": "F-013",
   "model": "supersedes",
   "subject": "supersedes",
   "check": {

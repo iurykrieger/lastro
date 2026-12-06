@@ -4,7 +4,7 @@
   "name": "Source edits wait until the review is complete",
   "description": "While the proposal is not approved, the gate is in review and refuses source edits.",
   "intent": "P-012.I-11",
-  "useCase": "UC-040",
+  "feature": "F-040",
   "model": "edit_gate",
   "subject": "edit_gate",
   "check": {

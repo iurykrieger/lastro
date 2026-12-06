@@ -4,7 +4,7 @@
   "name": "Go and .NET send the same rule",
   "description": "The Go and .NET SDKs carry the TypeScript reviewed-intents rule byte for byte.",
   "intent": "P-011.I-08",
-  "useCase": "UC-010",
+  "feature": "F-010",
   "model": "previous_everywhere",
   "subject": "previous_everywhere",
   "check": {

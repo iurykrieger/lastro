@@ -4,7 +4,7 @@
   "name": "The package ships the built review app",
   "description": "The lastro package's files include the built review app and the CLI, and none of the sources, tests or subjects.",
   "intent": "P-012.I-01",
-  "useCase": "UC-076",
+  "feature": "F-076",
   "model": "package_files",
   "subject": "package_files",
   "check": {

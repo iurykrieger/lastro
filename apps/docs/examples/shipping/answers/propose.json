@@ -8,7 +8,7 @@
       "name": "Free shipping from 100",
       "description": "An order with a subtotal of 100 or more pays no shipping.",
       "change": "add",
-      "useCase": "charge-shipping",
+      "feature": "charge-shipping",
       "provability": "formal",
       "beyondProofReason": "none",
       "quote": "Orders of 100 or more ship free.",
@@ -19,7 +19,7 @@
       "name": "Members ship free",
       "description": "A member never pays shipping, whatever the subtotal.",
       "change": "add",
-      "useCase": "charge-shipping",
+      "feature": "charge-shipping",
       "provability": "formal",
       "beyondProofReason": "none",
       "quote": "Members always ship free.",
@@ -30,7 +30,7 @@
       "name": "Flat fee of 15",
       "description": "A non-member order under 100 pays a shipping fee of exactly 15.",
       "change": "add",
-      "useCase": "charge-shipping",
+      "feature": "charge-shipping",
       "provability": "formal",
       "beyondProofReason": "none",
       "quote": "Every other order pays a flat shipping fee of 15.",
@@ -41,14 +41,14 @@
       "name": "Fee shown instantly",
       "description": "The fee is shown instantly at checkout.",
       "change": "add",
-      "useCase": "charge-shipping",
+      "feature": "charge-shipping",
       "provability": "beyond-proof",
       "beyondProofReason": "termination-timing",
       "quote": "The fee must show up instantly at checkout.",
       "replaces": []
     }
   ],
-  "useCases": [
+  "features": [
     {
       "slug": "charge-shipping",
       "change": "add",

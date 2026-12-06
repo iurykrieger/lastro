@@ -1,0 +1,60 @@
+{
+  "id": "P-007.PF-02",
+  "slug": "i-02-use-case-must-fit-the-change",
+  "name": "The named feature must fit the change (as features)",
+  "description": "After the rename to features, this still holds: Without replaced proofs, extraction accepts an add only for a new feature and a modify or remove only for an existing one.",
+  "intent": "P-007.I-02",
+  "feature": "F-002",
+  "model": "extraction_rules",
+  "subject": "extraction_rules",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "in.replaces"
+        },
+        {
+          "const": "none"
+        }
+      ]
+    },
+    "ensures": {
+      "op": "iff",
+      "args": [
+        {
+          "var": "out.accepted"
+        },
+        {
+          "op": "iff",
+          "args": [
+            {
+              "op": "eq",
+              "args": [
+                {
+                  "var": "in.change"
+                },
+                {
+                  "const": "add"
+                }
+              ]
+            },
+            {
+              "op": "not",
+              "args": [
+                {
+                  "var": "in.known"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

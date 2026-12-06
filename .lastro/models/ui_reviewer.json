@@ -1,1 +1,24 @@
-{"name":"ui_reviewer","inputs":{"name":{"type":"enum","values":["Iury","ana","claude","Codex","agent","bot"]}},"outputs":{"recorded":{"type":"bool"},"defaultFromEnv":{"type":"bool"}}}
+{
+  "name": "ui_reviewer",
+  "inputs": {
+    "name": {
+      "type": "enum",
+      "values": [
+        "Iury",
+        "ana",
+        "claude",
+        "Codex",
+        "agent",
+        "bot"
+      ]
+    }
+  },
+  "outputs": {
+    "recorded": {
+      "type": "bool"
+    },
+    "defaultFromEnv": {
+      "type": "bool"
+    }
+  }
+}

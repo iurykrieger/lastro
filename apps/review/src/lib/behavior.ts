@@ -1,5 +1,5 @@
 /**
- * The Behavior panel's pictures (P-009, UC-070), computed from the proposal, the models and the proofs only:
+ * The Behavior panel's pictures (P-009, F-070), computed from the proposal, the models and the proofs only:
  * the same files always give the same pictures. Expressions are interpreted by the SDK (`holds`), never
  * evaluated as code. Views extracted with an intent are added after the computed pictures, labeled as
  * proposed by the AI; they never replace one.
@@ -16,7 +16,7 @@ import {
   type ProofEntry,
   type Proposal,
   type ProposalIntent,
-  type UseCase,
+  type Feature,
   type Value,
 } from "@lastro/sdk";
 import { ANY, CONFLICT, type Figure, type HeatGrid, type Picture } from "@lastro/ui/lib/behavior";
@@ -151,14 +151,14 @@ export function pictureOfView(v: NonNullable<ProposalIntent["views"]>[number]): 
 
 export interface Behavior {
   figures: Figure[];
-  /** Set before proofs exist: the panel shows the use case's description before and after instead. */
+  /** Set before proofs exist: the panel shows the feature's description before and after instead. */
   pending: boolean;
   /** Why a computed picture could not be drawn. */
   notes: string[];
 }
 
-/** Every picture of one intent: the decision its proofs make, the use case before and after, then the AI's views. */
-export function behaviorOf(p: Proposal, it: ProposalIntent, useCases: UseCase[], models: Record<string, Model>): Behavior {
+/** Every picture of one intent: the decision its proofs make, the feature before and after, then the AI's views. */
+export function behaviorOf(p: Proposal, it: ProposalIntent, features: Feature[], models: Record<string, Model>): Behavior {
   const figures: Figure[] = [];
   const notes: string[] = [];
   const own = p.proofs.filter((x) => x.intent === it.id);
@@ -208,8 +208,8 @@ export function behaviorOf(p: Proposal, it: ProposalIntent, useCases: UseCase[],
     }
   }
 
-  // A modified use case with a model: the same picture before and after, side by side.
-  const u = useCases.find((x) => x.id === it.useCase);
+  // A modified feature with a model: the same picture before and after, side by side.
+  const u = features.find((x) => x.id === it.feature);
   if (it.change === "modify" && u && own.length) {
     const retired = new Set(
       p.supersedes.length ? p.supersedes : p.intents.flatMap((i) => (i.status === "approved" || i.status === "amended" ? i.replaces.map((r) => r.proof) : [])),
@@ -217,7 +217,7 @@ export function behaviorOf(p: Proposal, it: ProposalIntent, useCases: UseCase[],
     for (const name of byModel.keys()) {
       const before = u.proofs.filter((x) => x.model === name && x.status === "passed").filter(isClause);
       if (!before.length) continue;
-      const after = [...before.filter((x) => !retired.has(x.id)), ...p.proofs.filter((x) => x.useCase === u.id && x.model === name).filter(isClause)];
+      const after = [...before.filter((x) => !retired.has(x.id)), ...p.proofs.filter((x) => x.feature === u.id && x.model === name).filter(isClause)];
       draw(`${u.id}:${name}:before`, `${u.name}: before`, models[name], before);
       draw(`${u.id}:${name}:after`, `${u.name}: after`, models[name], after);
     }

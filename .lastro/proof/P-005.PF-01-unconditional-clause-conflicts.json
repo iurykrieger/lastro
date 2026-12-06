@@ -4,7 +4,7 @@
   "name": "A clause with no if-part conflicts with a conditional one",
   "description": "A clause with no if-part (y is a) and a clause that demands y is b when x holds come back as a contradiction when a differs from b, whether or not the first has an if-part.",
   "intent": "P-005.I-01",
-  "useCase": "UC-015",
+  "feature": "F-015",
   "model": "contradictions",
   "subject": "contradictions",
   "check": {

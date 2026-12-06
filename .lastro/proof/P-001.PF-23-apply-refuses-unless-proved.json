@@ -4,7 +4,7 @@
   "name": "Apply refuses unless proved",
   "description": "apply goes through exactly when the proposal is approved, its baseline still matches and its last run passed.",
   "intent": "P-001.I-34",
-  "useCase": "UC-050",
+  "feature": "F-050",
   "model": "apply_rules",
   "subject": "apply_rules",
   "check": {

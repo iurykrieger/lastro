@@ -1,10 +1,10 @@
 {
   "id": "P-004.PF-02",
   "slug": "use-case-file-without-proofs",
-  "name": "Use case files carry no proofs",
-  "description": "A use case file written by the workspace has no proofs list.",
+  "name": "Feature files carry no proofs",
+  "description": "A feature file written by the workspace has no proofs list.",
   "intent": "P-004.I-02",
-  "useCase": "UC-046",
+  "feature": "F-046",
   "model": "proof_files",
   "subject": "proof_files",
   "check": {

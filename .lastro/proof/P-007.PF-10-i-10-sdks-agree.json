@@ -1,0 +1,20 @@
+{
+  "id": "P-007.PF-10",
+  "slug": "i-10-sdks-agree",
+  "name": "The Go and .NET SDKs agree with TypeScript",
+  "description": "Renamed to features, the Go and .NET SDKs still produce the same artifacts as the TypeScript SDK.",
+  "intent": "P-007.I-10",
+  "feature": "F-035",
+  "model": "sdk_parity",
+  "subject": "sdk_parity",
+  "check": {
+    "kind": "clause",
+    "ensures": {
+      "var": "out.same"
+    },
+    "assumptions": []
+  },
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

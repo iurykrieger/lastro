@@ -2,9 +2,9 @@
   "id": "P-001.PF-08",
   "slug": "amend-or-reject-stales-after",
   "name": "Amend or reject makes after stale",
-  "description": "Amending an intent makes its use case's after stale, and so does rejecting it while another intent of that use case remains.",
+  "description": "Amending an intent makes its feature's after stale, and so does rejecting it while another intent of that feature remains.",
   "intent": "P-001.I-15",
-  "useCase": "UC-005",
+  "feature": "F-005",
   "model": "stale_after",
   "subject": "stale_after",
   "check": {

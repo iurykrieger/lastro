@@ -15,7 +15,7 @@
       "name": "Find the reviewer's name in a fixed order",
       "description": "Sempre pegar ou do CLAUDE ACCOUNT ou do CODEX ACCOUNT, ou do GITHUB_EMAIL. Se não encontrar nenhum, perguntar",
       "change": "add",
-      "useCase": "UC-080",
+      "feature": "F-080",
       "provability": "formal",
       "source": {
         "quote": "The reviewer is found in this order, and the first one that gives a name wins:",
@@ -80,7 +80,7 @@
       "name": "Read the name of the Claude account signed in on this machine",
       "description": "Lastro reads the account's display name from Claude Code's own account record on this machine, or from the Claude desktop app's when Claude Code has none.",
       "change": "add",
-      "useCase": "UC-080",
+      "feature": "F-080",
       "provability": "empirical",
       "source": {
         "quote": "the account's display name, read from Claude Code's own account",
@@ -99,7 +99,7 @@
       "name": "Read only the name and email, offline",
       "description": "From the account record Lastro reads only the name and the email address, never a token, and never calls the network to find them.",
       "change": "add",
-      "useCase": "UC-080",
+      "feature": "F-080",
       "provability": "formal",
       "source": {
         "quote": "Lastro reads only the name and the",
@@ -118,7 +118,7 @@
       "name": "Use the email's local part when the account has no display name, never the full email",
       "description": "When the account has no display name Lastro uses the part of its email address before the @, and it never records or shows the full email address.",
       "change": "add",
-      "useCase": "UC-080",
+      "feature": "F-080",
       "provability": "formal",
       "source": {
         "quote": "Lastro uses the part of its email address before the `@`, and it never records or",
@@ -137,7 +137,7 @@
       "name": "An agent's name is refused wherever it comes from",
       "description": "The account is the human signed in to Claude, not the agent; an agent's name (claude, codex, agent, assistant, ai, bot) is refused as the reviewer whatever its source.",
       "change": "add",
-      "useCase": "UC-080",
+      "feature": "F-080",
       "provability": "formal",
       "source": {
         "quote": "name that belongs to an agent (claude, codex, agent, assistant, ai, bot) is still refused wherever it comes from",
@@ -156,7 +156,7 @@
       "name": "Show the reviewer and its source in the review app",
       "description": "The review app's header shows the reviewer's name and where it came from (environment, Claude account or git), and the reviewer can still change it for the session.",
       "change": "add",
-      "useCase": "UC-080",
+      "feature": "F-080",
       "provability": "empirical",
       "source": {
         "quote": "The review app's header shows the reviewer's name and where it came from (environment, Claude account or git), and the",
@@ -211,7 +211,7 @@
       "name": "lastro ui and the plugin start the app with that reviewer",
       "description": "`lastro ui` and the plugin's hooks start the review app with the reviewer found this way, and the plugin's review says in one line who will be recorded as the reviewer.",
       "change": "add",
-      "useCase": "UC-080",
+      "feature": "F-080",
       "provability": "empirical",
       "source": {
         "quote": "the plugin's review says in one line who will be recorded as the reviewer",
@@ -230,7 +230,7 @@
       "name": "lastro whoami prints the reviewer and its source",
       "description": "`lastro whoami` prints the reviewer Lastro would use and its source as JSON; `lastro review --as <name>` keeps taking the name it is given; the Go and .NET CLIs find the reviewer the same way.",
       "change": "add",
-      "useCase": "UC-080",
+      "feature": "F-080",
       "provability": "empirical",
       "source": {
         "quote": "prints the reviewer Lastro would use and its source as",
@@ -244,9 +244,9 @@
       ]
     }
   ],
-  "useCases": [
+  "features": [
     {
-      "useCase": "UC-080",
+      "feature": "F-080",
       "slug": "identify-the-reviewer",
       "change": "add",
       "name": "Identify the reviewer",

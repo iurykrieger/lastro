@@ -5,7 +5,7 @@
  */
 import { canonicalJson } from "./artifact.js";
 import { surfaceProblems, type Surface } from "./features.js";
-import { baselineOf, SLUG, type Proposal, type ProposalIntent, type ProposalPolicy, type UseCase, type UseCaseChange } from "./proposal.js";
+import { baselineOf, SLUG, type Proposal, type ProposalIntent, type ProposalPolicy, type Feature, type FeatureChange } from "./proposal.js";
 import type { RepoDigest } from "./bootstrap.js";
 import { ProposalError } from "./proposal.js";
 
@@ -25,23 +25,23 @@ export interface SurfacesOut {
 export interface SurfacesInput {
   id: string;
   submittedBy: string;
-  useCases: UseCase[];
+  features: Feature[];
   policy: ProposalPolicy;
   digest: RepoDigest;
 }
 
 /** The features a surfaces bootstrap proposes for: the ones with no surface yet. */
-export const featuresWithoutSurfaces = (useCases: UseCase[]) => useCases.filter((u) => !u.surfaces?.length);
+export const featuresWithoutSurfaces = (features: Feature[]) => features.filter((u) => !u.surfaces?.length);
 
 /** Build the bootstrap proposal. Throws ProposalError with every problem found. */
 export function proposalFromSurfaces(input: SurfacesInput, out: SurfacesOut): Proposal {
-  const { id, useCases, digest } = input;
+  const { id, features, digest } = input;
   const problems: string[] = [];
-  const bySlug = new Map(useCases.map((u) => [u.slug, u]));
-  const open = new Set(featuresWithoutSurfaces(useCases).map((u) => u.slug));
+  const bySlug = new Map(features.map((u) => [u.slug, u]));
+  const open = new Set(featuresWithoutSurfaces(features).map((u) => u.slug));
   const files = new Set(digest.files.map((f) => f.path));
   const intents: ProposalIntent[] = [];
-  const changes: UseCaseChange[] = [];
+  const changes: FeatureChange[] = [];
   for (const f of out.features ?? []) {
     const u = bySlug.get(f.slug);
     const at = `feature "${f.slug}"`;
@@ -79,7 +79,7 @@ export function proposalFromSurfaces(input: SurfacesInput, out: SurfacesOut): Pr
       name: `Surfaces of ${u.name}`,
       description: `${u.id} is reached through: ${what}.`,
       change: "modify",
-      useCase: u.id,
+      feature: u.id,
       provability: "empirical",
       source: { quote: "", start: 0, end: 0 },
       replaces: [],
@@ -88,7 +88,7 @@ export function proposalFromSurfaces(input: SurfacesInput, out: SurfacesOut): Pr
       grounds: { files: [...(f.files ?? [])], tests: [], commits: [], confidence: "medium" },
     });
     changes.push({
-      useCase: u.id,
+      feature: u.id,
       slug: u.slug,
       change: "modify",
       name: u.name,
@@ -112,9 +112,9 @@ export function proposalFromSurfaces(input: SurfacesInput, out: SurfacesOut): Pr
     status: "open",
     submittedBy: input.submittedBy,
     prose,
-    baseline: baselineOf(useCases),
+    baseline: baselineOf(features),
     intents,
-    useCases: changes,
+    features: changes,
     decisions: [],
     threads: [],
     notPromised: ["A surfaces bootstrap does not change what any feature does."],
@@ -163,9 +163,9 @@ export const SURFACES_SCHEMA = {
   },
 };
 
-export function surfacesUserPrompt(digest: RepoDigest, excerpts: { path: string; text: string; truncated: boolean }[], useCases: UseCase[]): string {
-  const open = featuresWithoutSurfaces(useCases).map((u) => ({ slug: u.slug, name: u.name, description: u.description }));
-  const recorded = useCases.filter((u) => u.surfaces?.length).map((u) => ({ slug: u.slug, name: u.name }));
+export function surfacesUserPrompt(digest: RepoDigest, excerpts: { path: string; text: string; truncated: boolean }[], features: Feature[]): string {
+  const open = featuresWithoutSurfaces(features).map((u) => ({ slug: u.slug, name: u.name, description: u.description }));
+  const recorded = features.filter((u) => u.surfaces?.length).map((u) => ({ slug: u.slug, name: u.name }));
   const source = excerpts.map((e) => `<file path="${e.path}"${e.truncated ? ' truncated="true"' : ""}>\n${e.text}\n</file>`).join("\n");
   return [
     `<features-without-surfaces>\n${JSON.stringify(open, null, 2)}\n</features-without-surfaces>`,

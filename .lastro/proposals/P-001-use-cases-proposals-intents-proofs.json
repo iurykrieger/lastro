@@ -15,7 +15,7 @@
       "name": "One file per use case",
       "description": "Each use case lives in .lastro/usecases/<id>-<slug>.json with id, slug, name, description, its proofs and the history of proposals that changed it.",
       "change": "add",
-      "useCase": "UC-046",
+      "feature": "F-046",
       "provability": "beyond-proof",
       "beyondProofReason": "external-code",
       "source": {
@@ -35,7 +35,7 @@
       "name": "One file per proposal",
       "description": "Each proposal lives in .lastro/proposals/<id>-<slug>.json with its prose, intents, review, proofs and status.",
       "change": "add",
-      "useCase": "UC-046",
+      "feature": "F-046",
       "provability": "beyond-proof",
       "beyondProofReason": "external-code",
       "source": {
@@ -55,7 +55,7 @@
       "name": "Ids that are never reused",
       "description": "Use cases are numbered UC-001... and proposals P-001... with the next free number, never reused; intents and proofs are numbered inside their proposal (P-007.I-03, P-007.PF-05) and keep that id forever.",
       "change": "add",
-      "useCase": "UC-046",
+      "feature": "F-046",
       "provability": "formal",
       "source": {
         "quote": "A number is never reused, even after a use case is removed.",
@@ -74,7 +74,7 @@
       "name": "Stable slugs",
       "description": "Slugs are kebab-case and never change; a rename changes only the name.",
       "change": "add",
-      "useCase": "UC-046",
+      "feature": "F-046",
       "provability": "formal",
       "source": {
         "quote": "A\n  rename changes `name`, never the slug or the id.",
@@ -93,7 +93,7 @@
       "name": "Retire intents.json, spec.json and proof.json",
       "description": "The workspace no longer writes intents.json, spec.json and proof.json; their content lives in the proposal.",
       "change": "add",
-      "useCase": "UC-046",
+      "feature": "F-046",
       "provability": "beyond-proof",
       "beyondProofReason": "external-code",
       "source": {
@@ -113,7 +113,7 @@
       "name": "propose creates a proposal",
       "description": "propose(prose, { submittedBy }) creates the next proposal file and extracts its intents against the current use cases, with status open.",
       "change": "modify",
-      "useCase": "UC-001",
+      "feature": "F-001",
       "provability": "beyond-proof",
       "beyondProofReason": "external-code",
       "source": {
@@ -133,7 +133,7 @@
       "name": "An intent changes one use case",
       "description": "Each intent has id, slug, name and a natural-language description of the addition, removal or change of exactly one use case, and its provability (formal, empirical or beyond-proof with a reason); the old kind (behavior, invariant, preserve, non-functional) goes away.",
       "change": "modify",
-      "useCase": "UC-001",
+      "feature": "F-001",
       "provability": "beyond-proof",
       "beyondProofReason": "external-code",
       "source": {
@@ -153,7 +153,7 @@
       "name": "Resulting use cases",
       "description": "Extraction returns, for each touched use case, the combined after description; the SDK copies before from the use case, never the LLM.",
       "change": "modify",
-      "useCase": "UC-001",
+      "feature": "F-001",
       "provability": "formal",
       "source": {
         "quote": "before?: string;             // modify/remove: copied from the use case by the SDK, never by the LLM",
@@ -172,7 +172,7 @@
       "name": "Intents list the proofs they replace",
       "description": "Extraction receives every touched use case with its proofs and lists on each intent the existing proofs its new behavior contradicts, with a reason.",
       "change": "modify",
-      "useCase": "UC-001",
+      "feature": "F-001",
       "provability": "beyond-proof",
       "beyondProofReason": "external-code",
       "source": {
@@ -192,7 +192,7 @@
       "name": "A removal replaces every proof",
       "description": "For a remove, the SDK fills replaces with every proof of the use case without asking the LLM.",
       "change": "modify",
-      "useCase": "UC-001",
+      "feature": "F-001",
       "provability": "formal",
       "source": {
         "quote": "For a `remove`, the SDK fills `replaces` with every proof of the use case",
@@ -211,7 +211,7 @@
       "name": "Bind the baseline",
       "description": "The proposal records the baseline, a sha256 over the canonical use cases without their proofs, and who submitted the prose.",
       "change": "modify",
-      "useCase": "UC-001",
+      "feature": "F-001",
       "provability": "beyond-proof",
       "beyondProofReason": "external-code",
       "source": {
@@ -231,7 +231,7 @@
       "name": "Check use-case references",
       "description": "Extraction is rejected when a modify or remove names an unknown use case, an add does not reserve a new id and kebab-case slug, an add or modify has no after, or a touched use case does not have exactly one change listing at least one intent.",
       "change": "modify",
-      "useCase": "UC-002",
+      "feature": "F-002",
       "provability": "formal",
       "source": {
         "quote": "A `modify` or `remove` names an existing use case; an `add` reserves a new id and a new kebab-case slug.",
@@ -250,7 +250,7 @@
       "name": "Check replaced proofs",
       "description": "Extraction is rejected when an intent replaces a proof that does not exist or belongs to another use case.",
       "change": "modify",
-      "useCase": "UC-002",
+      "feature": "F-002",
       "provability": "formal",
       "source": {
         "quote": "The SDK checks that every replaced proof exists and belongs to the intent's use case",
@@ -269,7 +269,7 @@
       "name": "Conflicting changes become decisions",
       "description": "Change kinds that do not fit together on one use case, and intents that contradict each other on one use case, come back as decisions.",
       "change": "modify",
-      "useCase": "UC-003",
+      "feature": "F-003",
       "provability": "beyond-proof",
       "beyondProofReason": "external-code",
       "source": {
@@ -289,7 +289,7 @@
       "name": "Rewrite after on reject or amend",
       "description": "Rejecting or amending an intent marks its use case's after stale; the reviewer writes the new after by hand or has the LLM recombine it from the remaining intents through the extract step, and that use case's intents need review again.",
       "change": "modify",
-      "useCase": "UC-005",
+      "feature": "F-005",
       "provability": "formal",
       "source": {
         "quote": "The reviewer either writes the new `after`\n   by hand or has the LLM recombine it",
@@ -308,7 +308,7 @@
       "name": "Show what an intent replaces",
       "description": "Review shows each intent with the proofs it replaces, their statements and reasons; approving the intent accepts the replacement and a reviewer who disagrees amends the list.",
       "change": "modify",
-      "useCase": "UC-005",
+      "feature": "F-005",
       "provability": "beyond-proof",
       "beyondProofReason": "external-code",
       "source": {
@@ -328,7 +328,7 @@
       "name": "Review threads",
       "description": "Reviewers comment on an intent, a proof or the prose, starting a thread resolved by the commenter or the submitter.",
       "change": "add",
-      "useCase": "UC-047",
+      "feature": "F-047",
       "provability": "formal",
       "source": {
         "quote": "A comment on one intent, one proof or the prose, starting a thread.",
@@ -347,7 +347,7 @@
       "name": "Open threads block approval",
       "description": "Open threads, like unresolved intents and unanswered decisions, block approval.",
       "change": "add",
-      "useCase": "UC-047",
+      "feature": "F-047",
       "provability": "formal",
       "source": {
         "quote": "Open threads, unresolved intents and unanswered decisions block approval.",
@@ -366,7 +366,7 @@
       "name": "Proposal status",
       "description": "A proposal moves through open, changes-requested, approved, proving, proved, applied and closed.",
       "change": "add",
-      "useCase": "UC-048",
+      "feature": "F-048",
       "provability": "formal",
       "source": {
         "quote": "\"open\" | \"changes-requested\" | \"approved\" | \"proving\" | \"proved\" | \"applied\" | \"closed\"",
@@ -385,7 +385,7 @@
       "name": "Review policy in config.json",
       "description": "The review policy is read from the review block of .lastro/config.json (approvals default 1, submitterCanApprove default true); the legacy requiredApprovals key is still read.",
       "change": "modify",
-      "useCase": "UC-007",
+      "feature": "F-007",
       "provability": "formal",
       "source": {
         "quote": "`approvals` defaults to 1 and `submitterCanApprove` to true.",
@@ -404,7 +404,7 @@
       "name": "The submitter is a reviewer",
       "description": "The LLM is the author of the intents and the submitter is a reviewer whose approvals count unless submitterCanApprove is false.",
       "change": "modify",
-      "useCase": "UC-007",
+      "feature": "F-007",
       "provability": "formal",
       "source": {
         "quote": "A repository that wants a second pair of eyes sets `submitterCanApprove: false`.",
@@ -423,7 +423,7 @@
       "name": "Record the policy reviewed under",
       "description": "A proposal records the policy it was reviewed under, so a later config change never flips its approval.",
       "change": "modify",
-      "useCase": "UC-007",
+      "feature": "F-007",
       "provability": "formal",
       "source": {
         "quote": "A proposal records the policy it\nwas reviewed under",
@@ -442,7 +442,7 @@
       "name": "Approve when everything is resolved",
       "description": "A proposal is approved when every intent is approved, amended or rejected and every decision and thread is resolved.",
       "change": "modify",
-      "useCase": "UC-009",
+      "feature": "F-009",
       "provability": "formal",
       "source": {
         "quote": "The proposal is approved when every intent is approved, amended or rejected, and every decision and\n   thread is resolved",
@@ -461,7 +461,7 @@
       "name": "Stale approval on a changed baseline",
       "description": "The approval hash binds the baseline; if the use cases changed since extraction, the approval is stale and the prose must be extracted again.",
       "change": "modify",
-      "useCase": "UC-009",
+      "feature": "F-009",
       "provability": "formal",
       "source": {
         "quote": "if the use\n   cases changed since extraction, the approval is stale and the prose must be extracted again.",
@@ -480,7 +480,7 @@
       "name": "Carry review by change",
       "description": "Re-extraction carries a review by change, use case and description, ignoring case and spacing; intents that changed lose their approvals.",
       "change": "modify",
-      "useCase": "UC-010",
+      "feature": "F-010",
       "provability": "formal",
       "source": {
         "quote": "Intents that changed lose their approvals (stale review dismissed); untouched intents keep them.",
@@ -499,7 +499,7 @@
       "name": "Derive proofs from approved intents",
       "description": "derive(proposal) writes pending proofs, each a clause or a scenario tied to one approved or amended intent and its use case, naming its model and subject.",
       "change": "modify",
-      "useCase": "UC-013",
+      "feature": "F-013",
       "provability": "beyond-proof",
       "beyondProofReason": "external-code",
       "source": {
@@ -519,7 +519,7 @@
       "name": "A proof for every removal",
       "description": "Every remove intent gets a proof that the old behavior no longer happens, or a decision when the model cannot express it.",
       "change": "modify",
-      "useCase": "UC-013",
+      "feature": "F-013",
       "provability": "beyond-proof",
       "beyondProofReason": "external-code",
       "source": {
@@ -539,7 +539,7 @@
       "name": "No proof retired without review",
       "description": "Derivation never retires a proof: supersedes is the union of replaces over approved and amended intents, and a broken proof that no approved intent replaces comes back as a decision sending the intent back to review.",
       "change": "modify",
-      "useCase": "UC-013",
+      "feature": "F-013",
       "provability": "formal",
       "source": {
         "quote": "derivation never adds to it",
@@ -558,7 +558,7 @@
       "name": "New proofs name what they replace",
       "description": "Each new proof that takes the place of a replaced proof lists it, so the old guarantee can be shown next to the new one.",
       "change": "modify",
-      "useCase": "UC-013",
+      "feature": "F-013",
       "provability": "beyond-proof",
       "beyondProofReason": "external-code",
       "source": {
@@ -578,7 +578,7 @@
       "name": "Run every use case's proofs",
       "description": "prove(proposal) runs the proposal's proofs and the proofs of every use case except the superseded ones; a failing use-case proof is a regression.",
       "change": "add",
-      "useCase": "UC-049",
+      "feature": "F-049",
       "provability": "formal",
       "source": {
         "quote": "runs the proposal's proofs and the proofs of every use case (except the superseded\n   ones)",
@@ -597,7 +597,7 @@
       "name": "Regression run on its own",
       "description": "lastro regress runs every use case's proofs alone.",
       "change": "add",
-      "useCase": "UC-049",
+      "feature": "F-049",
       "provability": "formal",
       "source": {
         "quote": "run every use case's proofs alone",
@@ -616,7 +616,7 @@
       "name": "Use cases without proofs",
       "description": "A use case with no proofs yet is reported as unproved rather than failing.",
       "change": "add",
-      "useCase": "UC-049",
+      "feature": "F-049",
       "provability": "formal",
       "source": {
         "quote": "Until a use case has proofs, verification reports\nit as unproved rather than failing",
@@ -635,7 +635,7 @@
       "name": "Replaced proof that still passes",
       "description": "A superseded proof that still passes against the new code is noted in the receipt, since the behavior may not have changed.",
       "change": "add",
-      "useCase": "UC-049",
+      "feature": "F-049",
       "provability": "formal",
       "source": {
         "quote": "A superseded proof that still passes against the new code is noted in the receipt",
@@ -654,7 +654,7 @@
       "name": "Apply only when every proof passes",
       "description": "apply(proposal) refuses unless the proposal is approved and every proof, new and regression, passes.",
       "change": "add",
-      "useCase": "UC-050",
+      "feature": "F-050",
       "provability": "formal",
       "source": {
         "quote": "`apply(proposal)` runs only when every proof passes.",
@@ -673,7 +673,7 @@
       "name": "Proofs join their use cases",
       "description": "apply moves each proof to its use case as a regression test, removes superseded proofs and appends the proposal id to history.",
       "change": "add",
-      "useCase": "UC-050",
+      "feature": "F-050",
       "provability": "formal",
       "source": {
         "quote": "moves each proof to its use case\n   as a regression test, removes the superseded proofs, appends the proposal id to `history`",
@@ -692,7 +692,7 @@
       "name": "Sync the use cases",
       "description": "apply writes each resulting use case: adds the file, replaces description and name, or deletes the file of a removed use case, and records the new baseline in the receipt.",
       "change": "add",
-      "useCase": "UC-050",
+      "feature": "F-050",
       "provability": "formal",
       "source": {
         "quote": "It writes each `UseCaseChange` (adds the file,\n   replaces the description and name, or deletes the file of a removed use case)",
@@ -711,7 +711,7 @@
       "name": "Use-case diff in the receipt",
       "description": "The receipt shows each use case added, modified (before and after) or removed with its intents, each replaced proof next to the proofs that take its place, each regression, and each replaced proof that still passes.",
       "change": "modify",
-      "useCase": "UC-026",
+      "feature": "F-026",
       "provability": "beyond-proof",
       "beyondProofReason": "external-code",
       "source": {
@@ -731,7 +731,7 @@
       "name": "CLI around proposals",
       "description": "The CLIs offer propose, status, review (approve, amend, reject, answer, comment, resolve), derive, prove, feedback, apply and regress, each taking a proposal.",
       "change": "modify",
-      "useCase": "UC-030",
+      "feature": "F-030",
       "provability": "beyond-proof",
       "beyondProofReason": "external-code",
       "source": {
@@ -751,7 +751,7 @@
       "name": "Shared entity files",
       "description": "The TypeScript, .NET and Go CLIs read and write the same usecases/ and proposals/ files.",
       "change": "modify",
-      "useCase": "UC-036",
+      "feature": "F-036",
       "provability": "beyond-proof",
       "beyondProofReason": "external-code",
       "source": {
@@ -771,7 +771,7 @@
       "name": "The gate reads the proposal",
       "description": "The plugin's gate allows source edits only while the current proposal is approved, its proofs are derived and its last run has not passed, and tells the agent to write prose and run lastro propose otherwise.",
       "change": "modify",
-      "useCase": "UC-039",
+      "feature": "F-039",
       "provability": "formal",
       "source": {
         "quote": "The agent plugin\n(`plugins/lastro`) and the live board (`plugins/lastro-board`) follow",
@@ -790,7 +790,7 @@
       "name": "The review skill works on proposals",
       "description": "The propose skill writes the prose as a proposal, runs lastro propose, asks the user each decision and each intent with the proofs it replaces, and runs lastro derive once the proposal is approved.",
       "change": "modify",
-      "useCase": "UC-040",
+      "feature": "F-040",
       "provability": "beyond-proof",
       "beyondProofReason": "external-code",
       "source": {
@@ -810,7 +810,7 @@
       "name": "The stop hook proves the proposal",
       "description": "The stop hook proves the current proposal with the regression run and hands failures and regressions back to the agent.",
       "change": "modify",
-      "useCase": "UC-041",
+      "feature": "F-041",
       "provability": "beyond-proof",
       "beyondProofReason": "external-code",
       "source": {
@@ -830,7 +830,7 @@
       "name": "The board shows the proposal",
       "description": "The progress board shows the current proposal's stages, its proofs, the proofs its intents replace and any regressions.",
       "change": "modify",
-      "useCase": "UC-042",
+      "feature": "F-042",
       "provability": "beyond-proof",
       "beyondProofReason": "external-code",
       "source": {
@@ -850,7 +850,7 @@
       "name": "The live board reads the proposal",
       "description": "The live board reads the current proposal and the use cases instead of intents.json, spec.json and proof.json.",
       "change": "modify",
-      "useCase": "UC-045",
+      "feature": "F-045",
       "provability": "beyond-proof",
       "beyondProofReason": "external-code",
       "source": {
@@ -870,7 +870,7 @@
       "name": "A plan becomes a proposal's prose",
       "description": "An agent's approved plan is saved as the prose of a new proposal (.lastro/proposals/<id>-<slug>.md) and the agent is told to run lastro propose on it.",
       "change": "modify",
-      "useCase": "UC-044",
+      "feature": "F-044",
       "provability": "beyond-proof",
       "beyondProofReason": "external-code",
       "source": {
@@ -890,7 +890,7 @@
       "name": "All three SDKs",
       "description": "The TypeScript, .NET and Go SDKs implement the four entities and the flow with matching hashes, checked by the cross-check tests.",
       "change": "modify",
-      "useCase": "UC-035",
+      "feature": "F-035",
       "provability": "beyond-proof",
       "beyondProofReason": "external-code",
       "source": {
@@ -910,7 +910,7 @@
       "name": "The sandbox shows a proposal",
       "description": "The sandbox shows the example as a proposal: intents grouped by use case with a before and after diff, proofs and regressions.",
       "change": "modify",
-      "useCase": "UC-038",
+      "feature": "F-038",
       "provability": "beyond-proof",
       "beyondProofReason": "human-judgment",
       "source": {
@@ -925,9 +925,9 @@
       ]
     }
   ],
-  "useCases": [
+  "features": [
     {
-      "useCase": "UC-046",
+      "feature": "F-046",
       "slug": "store-use-cases-and-proposals",
       "change": "add",
       "name": "Store use cases and proposals",
@@ -941,7 +941,7 @@
       ]
     },
     {
-      "useCase": "UC-001",
+      "feature": "F-001",
       "slug": "extract-intents",
       "change": "modify",
       "name": "Extract intents from prose",
@@ -957,7 +957,7 @@
       ]
     },
     {
-      "useCase": "UC-002",
+      "feature": "F-002",
       "slug": "anchor-intents-to-prose",
       "change": "modify",
       "name": "Anchor every intent to the prose",
@@ -969,7 +969,7 @@
       ]
     },
     {
-      "useCase": "UC-003",
+      "feature": "F-003",
       "slug": "raise-ambiguity-as-decisions",
       "change": "modify",
       "name": "Turn ambiguity into decision cards",
@@ -980,7 +980,7 @@
       ]
     },
     {
-      "useCase": "UC-005",
+      "feature": "F-005",
       "slug": "review-intents",
       "change": "modify",
       "name": "Review intents",
@@ -992,7 +992,7 @@
       ]
     },
     {
-      "useCase": "UC-047",
+      "feature": "F-047",
       "slug": "comment-on-intents",
       "change": "add",
       "name": "Comment on intents and proofs",
@@ -1003,7 +1003,7 @@
       ]
     },
     {
-      "useCase": "UC-048",
+      "feature": "F-048",
       "slug": "track-proposal-status",
       "change": "add",
       "name": "Track a proposal's status",
@@ -1013,7 +1013,7 @@
       ]
     },
     {
-      "useCase": "UC-007",
+      "feature": "F-007",
       "slug": "enforce-approval-policy",
       "change": "modify",
       "name": "Enforce the team's approval policy",
@@ -1026,7 +1026,7 @@
       ]
     },
     {
-      "useCase": "UC-009",
+      "feature": "F-009",
       "slug": "approve-reviewed-intents",
       "change": "modify",
       "name": "Approve the reviewed intents",
@@ -1038,7 +1038,7 @@
       ]
     },
     {
-      "useCase": "UC-010",
+      "feature": "F-010",
       "slug": "carry-review-on-re-extraction",
       "change": "modify",
       "name": "Keep the review when the prose changes",
@@ -1049,7 +1049,7 @@
       ]
     },
     {
-      "useCase": "UC-013",
+      "feature": "F-013",
       "slug": "derive-proof-plan",
       "change": "modify",
       "name": "Derive the proof plan",
@@ -1063,7 +1063,7 @@
       ]
     },
     {
-      "useCase": "UC-049",
+      "feature": "F-049",
       "slug": "keep-proofs-in-use-cases",
       "change": "add",
       "name": "Keep proofs as regression tests",
@@ -1076,7 +1076,7 @@
       ]
     },
     {
-      "useCase": "UC-050",
+      "feature": "F-050",
       "slug": "apply-proposal",
       "change": "add",
       "name": "Apply a proposal",
@@ -1088,7 +1088,7 @@
       ]
     },
     {
-      "useCase": "UC-026",
+      "feature": "F-026",
       "slug": "render-receipt",
       "change": "modify",
       "name": "Render a receipt",
@@ -1099,7 +1099,7 @@
       ]
     },
     {
-      "useCase": "UC-030",
+      "feature": "F-030",
       "slug": "run-pipeline-from-cli",
       "change": "modify",
       "name": "Run the pipeline from a CLI",
@@ -1110,7 +1110,7 @@
       ]
     },
     {
-      "useCase": "UC-036",
+      "feature": "F-036",
       "slug": "share-workspace-across-sdks",
       "change": "modify",
       "name": "Share one workspace across CLIs",
@@ -1121,7 +1121,7 @@
       ]
     },
     {
-      "useCase": "UC-039",
+      "feature": "F-039",
       "slug": "gate-agent-edits-on-review",
       "change": "modify",
       "name": "Gate an agent's code edits on reviewed intents",
@@ -1132,7 +1132,7 @@
       ]
     },
     {
-      "useCase": "UC-040",
+      "feature": "F-040",
       "slug": "review-intents-like-a-pull-request",
       "change": "modify",
       "name": "Review an agent's proposal like a pull request",
@@ -1143,7 +1143,7 @@
       ]
     },
     {
-      "useCase": "UC-041",
+      "feature": "F-041",
       "slug": "prove-when-the-agent-stops",
       "change": "modify",
       "name": "Prove the agent's implementation when it stops",
@@ -1154,7 +1154,7 @@
       ]
     },
     {
-      "useCase": "UC-042",
+      "feature": "F-042",
       "slug": "show-proof-progress-board",
       "change": "modify",
       "name": "Show the proposal's progress board",
@@ -1165,7 +1165,7 @@
       ]
     },
     {
-      "useCase": "UC-045",
+      "feature": "F-045",
       "slug": "show-live-board-in-claude-code",
       "change": "modify",
       "name": "Show approvals and proofs live beside the chat",
@@ -1176,7 +1176,7 @@
       ]
     },
     {
-      "useCase": "UC-044",
+      "feature": "F-044",
       "slug": "capture-plan-as-proposal",
       "change": "modify",
       "name": "Turn an agent's plan into a proposal",
@@ -1187,7 +1187,7 @@
       ]
     },
     {
-      "useCase": "UC-035",
+      "feature": "F-035",
       "slug": "use-sdk-in-typescript-dotnet-go",
       "change": "modify",
       "name": "Use Lastro from TypeScript, .NET or Go",
@@ -1198,7 +1198,7 @@
       ]
     },
     {
-      "useCase": "UC-038",
+      "feature": "F-038",
       "slug": "explore-in-sandbox",
       "change": "modify",
       "name": "Explore the pipeline in the sandbox",
@@ -1276,9 +1276,9 @@
       "name": "Next id above every id",
       "description": "The new use case's number is above every existing and reserved number.",
       "intent": "P-001.I-03",
-      "useCase": "UC-046",
-      "model": "next_use_case_id",
-      "subject": "next_use_case_id",
+      "feature": "F-046",
+      "model": "next_feature_id",
+      "subject": "next_feature_id",
       "check": {
         "kind": "clause",
         "ensures": {
@@ -1342,9 +1342,9 @@
       "name": "Next id is the next free one",
       "description": "The new use case takes the first number after the highest one in use, so no number is skipped.",
       "intent": "P-001.I-03",
-      "useCase": "UC-046",
-      "model": "next_use_case_id",
-      "subject": "next_use_case_id",
+      "feature": "F-046",
+      "model": "next_feature_id",
+      "subject": "next_feature_id",
       "check": {
         "kind": "clause",
         "ensures": {
@@ -1443,7 +1443,7 @@
       "name": "Slugs are kebab-case",
       "description": "An intent slug is accepted exactly when it is lowercase kebab-case.",
       "intent": "P-001.I-04",
-      "useCase": "UC-046",
+      "feature": "F-046",
       "model": "slug_check",
       "subject": "slug_check",
       "check": {
@@ -1488,7 +1488,7 @@
       "name": "Before is the use case's text",
       "description": "For an accepted modify or remove, before is the use case's own description, copied by the SDK.",
       "intent": "P-001.I-08",
-      "useCase": "UC-001",
+      "feature": "F-001",
       "model": "extraction_rules",
       "subject": "extraction_rules",
       "check": {
@@ -1513,7 +1513,7 @@
           ]
         },
         "ensures": {
-          "var": "out.beforeFromUseCase"
+          "var": "out.beforeFromFeature"
         },
         "assumptions": []
       },
@@ -1527,7 +1527,7 @@
       "name": "A remove replaces every proof",
       "description": "A remove of a known use case lists every proof of that use case as replaced, whatever the LLM wrote.",
       "intent": "P-001.I-10",
-      "useCase": "UC-001",
+      "feature": "F-001",
       "model": "extraction_rules",
       "subject": "extraction_rules",
       "check": {
@@ -1574,7 +1574,7 @@
       "name": "The named use case must fit the change",
       "description": "Without replaced proofs, extraction accepts an add only for a new use case and a modify or remove only for an existing one.",
       "intent": "P-001.I-12",
-      "useCase": "UC-002",
+      "feature": "F-002",
       "model": "extraction_rules",
       "subject": "extraction_rules",
       "check": {
@@ -1634,7 +1634,7 @@
       "name": "Replaced proofs must belong to the use case",
       "description": "A modify is accepted only when the proof it replaces exists and belongs to the use case it modifies.",
       "intent": "P-001.I-13",
-      "useCase": "UC-002",
+      "feature": "F-002",
       "model": "extraction_rules",
       "subject": "extraction_rules",
       "check": {
@@ -1692,7 +1692,7 @@
       "name": "Amend or reject makes after stale",
       "description": "Amending an intent makes its use case's after stale, and so does rejecting it while another intent of that use case remains.",
       "intent": "P-001.I-15",
-      "useCase": "UC-005",
+      "feature": "F-005",
       "model": "stale_after",
       "subject": "stale_after",
       "check": {
@@ -1752,7 +1752,7 @@
       "name": "Who resolves a thread",
       "description": "A thread is resolved by the person who started it or by the submitter, and by no one else.",
       "intent": "P-001.I-17",
-      "useCase": "UC-047",
+      "feature": "F-047",
       "model": "thread_resolve",
       "subject": "thread_resolve",
       "check": {
@@ -1788,7 +1788,7 @@
       "name": "An open thread blocks approval",
       "description": "While a thread is open the proposal is not ready to approve.",
       "intent": "P-001.I-18",
-      "useCase": "UC-047",
+      "feature": "F-047",
       "model": "approval_policy",
       "subject": "approval_policy",
       "check": {
@@ -1816,7 +1816,7 @@
       "name": "Which approvals count",
       "description": "An approved or amended intent counts every reviewer's approval, and the submitter's only when submitterCanApprove is true; other intents count none.",
       "intent": "P-001.I-21",
-      "useCase": "UC-007",
+      "feature": "F-007",
       "model": "approval_policy",
       "subject": "approval_policy",
       "check": {
@@ -1893,7 +1893,7 @@
       "name": "Ready to approve",
       "description": "A proposal is ready exactly when every decision is answered, no thread is open, and each intent is rejected or approved or amended with the required approvals.",
       "intent": "P-001.I-23",
-      "useCase": "UC-009",
+      "feature": "F-009",
       "model": "approval_policy",
       "subject": "approval_policy",
       "check": {
@@ -1980,7 +1980,7 @@
       "name": "Policy read from config",
       "description": "approvals comes from review.approvals, else the legacy requiredApprovals, else 1, and is at least 1; submitterCanApprove defaults to true.",
       "intent": "P-001.I-20",
-      "useCase": "UC-007",
+      "feature": "F-007",
       "model": "config_policy",
       "subject": "config_policy",
       "check": {
@@ -2098,7 +2098,7 @@
       "name": "The recorded policy decides",
       "description": "A proposal is ready once it has the approvals of the policy it was extracted under, whatever the config says later.",
       "intent": "P-001.I-22",
-      "useCase": "UC-007",
+      "feature": "F-007",
       "model": "recorded_policy",
       "subject": "recorded_policy",
       "check": {
@@ -2134,7 +2134,7 @@
       "name": "Status lifecycle",
       "description": "A proposal is open or changes-requested until approved, then approved, proving and proved as its proofs pass; applied and closed are kept.",
       "intent": "P-001.I-19",
-      "useCase": "UC-048",
+      "feature": "F-048",
       "model": "proposal_status",
       "subject": "proposal_status",
       "check": {
@@ -2273,7 +2273,7 @@
       "name": "Approval bound to the baseline",
       "description": "A reviewed proposal is approved only while the use cases' ids, slugs, names and descriptions are what it was extracted against; proofs do not count.",
       "intent": "P-001.I-24",
-      "useCase": "UC-009",
+      "feature": "F-009",
       "model": "baseline_binding",
       "subject": "baseline_binding",
       "check": {
@@ -2339,7 +2339,7 @@
       "name": "Re-extraction carries the review",
       "description": "An intent keeps its approvals across re-extraction exactly when its change, use case and description (ignoring case and spacing) are unchanged.",
       "intent": "P-001.I-25",
-      "useCase": "UC-010",
+      "feature": "F-010",
       "model": "carry_review",
       "subject": "carry_review",
       "check": {
@@ -2360,7 +2360,7 @@
                   "var": "in.sameChange"
                 },
                 {
-                  "var": "in.sameUseCase"
+                  "var": "in.sameFeature"
                 },
                 {
                   "op": "neq",
@@ -2389,7 +2389,7 @@
       "name": "Supersedes follows the forward intents",
       "description": "A proof is superseded exactly when an approved or amended intent replaces it.",
       "intent": "P-001.I-28",
-      "useCase": "UC-013",
+      "feature": "F-013",
       "model": "supersedes",
       "subject": "supersedes",
       "check": {
@@ -2455,7 +2455,7 @@
       "name": "Prove runs the regression",
       "description": "A run is ok exactly when the proposal's proofs and the use cases' kept proofs pass; a failing kept proof is a regression.",
       "intent": "P-001.I-30",
-      "useCase": "UC-049",
+      "feature": "F-049",
       "model": "prove_run",
       "subject": "prove_run",
       "check": {
@@ -2512,7 +2512,7 @@
       "name": "Regress runs every proof",
       "description": "lastro regress passes exactly when every use case's proofs pass, superseded or not.",
       "intent": "P-001.I-31",
-      "useCase": "UC-049",
+      "feature": "F-049",
       "model": "prove_run",
       "subject": "prove_run",
       "check": {
@@ -2548,7 +2548,7 @@
       "name": "A use case with no proofs is unproved",
       "description": "A use case with no proofs is reported as unproved and does not fail the run.",
       "intent": "P-001.I-32",
-      "useCase": "UC-049",
+      "feature": "F-049",
       "model": "prove_run",
       "subject": "prove_run",
       "check": {
@@ -2563,7 +2563,7 @@
                   "var": "out.unproved"
                 },
                 {
-                  "var": "in.emptyUseCase"
+                  "var": "in.emptyFeature"
                 }
               ]
             },
@@ -2600,7 +2600,7 @@
       "name": "Superseded proof that still passes",
       "description": "A superseded proof that still passes is noted, and never fails the run.",
       "intent": "P-001.I-33",
-      "useCase": "UC-049",
+      "feature": "F-049",
       "model": "prove_run",
       "subject": "prove_run",
       "check": {
@@ -2628,7 +2628,7 @@
       "name": "Apply refuses unless proved",
       "description": "apply goes through exactly when the proposal is approved, its baseline still matches and its last run passed.",
       "intent": "P-001.I-34",
-      "useCase": "UC-050",
+      "feature": "F-050",
       "model": "apply_rules",
       "subject": "apply_rules",
       "check": {
@@ -2675,7 +2675,7 @@
       "name": "Apply moves proofs and history",
       "description": "After apply, a modified use case keeps its other proofs, drops the superseded one and gains the new one, an added one holds the new proof, and both record the proposal in history.",
       "intent": "P-001.I-35",
-      "useCase": "UC-050",
+      "feature": "F-050",
       "model": "apply_rules",
       "subject": "apply_rules",
       "check": {
@@ -2749,7 +2749,7 @@
       "name": "Apply writes or removes the use case",
       "description": "apply deletes the use case exactly when the change removes it.",
       "intent": "P-001.I-36",
-      "useCase": "UC-050",
+      "feature": "F-050",
       "model": "apply_rules",
       "subject": "apply_rules",
       "check": {
@@ -2788,7 +2788,7 @@
       "name": "Edits only while implementing",
       "description": "The gate allows source edits exactly when the proposal is approved, has proofs and its last run has not passed (or is stale).",
       "intent": "P-001.I-40",
-      "useCase": "UC-039",
+      "feature": "F-039",
       "model": "edit_gate",
       "subject": "edit_gate",
       "check": {
@@ -2849,13 +2849,13 @@
     }
   ],
   "supersedes": [],
-  "hash": "sha256:28f7780bb6f05a56d503460a904a2f17064fae4e9a4a87a614eb1e210507b1e6",
+  "hash": "sha256:4e27be8e7cd99258fe0fe628beb94a73b9646feb90d166b008147d70d13eeca5",
   "lastRun": {
     "ok": true,
     "outcomes": [
       {
         "proof": "P-001.PF-01",
-        "useCase": "UC-046",
+        "feature": "F-046",
         "intent": "P-001.I-03",
         "role": "proposal",
         "verdict": "proved",
@@ -2863,7 +2863,7 @@
       },
       {
         "proof": "P-001.PF-02",
-        "useCase": "UC-046",
+        "feature": "F-046",
         "intent": "P-001.I-03",
         "role": "proposal",
         "verdict": "proved",
@@ -2871,7 +2871,7 @@
       },
       {
         "proof": "P-001.PF-03",
-        "useCase": "UC-046",
+        "feature": "F-046",
         "intent": "P-001.I-04",
         "role": "proposal",
         "verdict": "proved",
@@ -2879,7 +2879,7 @@
       },
       {
         "proof": "P-001.PF-04",
-        "useCase": "UC-001",
+        "feature": "F-001",
         "intent": "P-001.I-08",
         "role": "proposal",
         "verdict": "proved",
@@ -2887,7 +2887,7 @@
       },
       {
         "proof": "P-001.PF-05",
-        "useCase": "UC-001",
+        "feature": "F-001",
         "intent": "P-001.I-10",
         "role": "proposal",
         "verdict": "proved",
@@ -2895,7 +2895,7 @@
       },
       {
         "proof": "P-001.PF-06",
-        "useCase": "UC-002",
+        "feature": "F-002",
         "intent": "P-001.I-12",
         "role": "proposal",
         "verdict": "proved",
@@ -2903,7 +2903,7 @@
       },
       {
         "proof": "P-001.PF-07",
-        "useCase": "UC-002",
+        "feature": "F-002",
         "intent": "P-001.I-13",
         "role": "proposal",
         "verdict": "proved",
@@ -2911,7 +2911,7 @@
       },
       {
         "proof": "P-001.PF-08",
-        "useCase": "UC-005",
+        "feature": "F-005",
         "intent": "P-001.I-15",
         "role": "proposal",
         "verdict": "proved",
@@ -2919,7 +2919,7 @@
       },
       {
         "proof": "P-001.PF-09",
-        "useCase": "UC-047",
+        "feature": "F-047",
         "intent": "P-001.I-17",
         "role": "proposal",
         "verdict": "proved",
@@ -2927,7 +2927,7 @@
       },
       {
         "proof": "P-001.PF-10",
-        "useCase": "UC-047",
+        "feature": "F-047",
         "intent": "P-001.I-18",
         "role": "proposal",
         "verdict": "proved",
@@ -2935,7 +2935,7 @@
       },
       {
         "proof": "P-001.PF-11",
-        "useCase": "UC-007",
+        "feature": "F-007",
         "intent": "P-001.I-21",
         "role": "proposal",
         "verdict": "proved",
@@ -2943,7 +2943,7 @@
       },
       {
         "proof": "P-001.PF-12",
-        "useCase": "UC-009",
+        "feature": "F-009",
         "intent": "P-001.I-23",
         "role": "proposal",
         "verdict": "proved",
@@ -2951,7 +2951,7 @@
       },
       {
         "proof": "P-001.PF-13",
-        "useCase": "UC-007",
+        "feature": "F-007",
         "intent": "P-001.I-20",
         "role": "proposal",
         "verdict": "proved",
@@ -2959,7 +2959,7 @@
       },
       {
         "proof": "P-001.PF-14",
-        "useCase": "UC-007",
+        "feature": "F-007",
         "intent": "P-001.I-22",
         "role": "proposal",
         "verdict": "proved",
@@ -2967,7 +2967,7 @@
       },
       {
         "proof": "P-001.PF-15",
-        "useCase": "UC-048",
+        "feature": "F-048",
         "intent": "P-001.I-19",
         "role": "proposal",
         "verdict": "proved",
@@ -2975,7 +2975,7 @@
       },
       {
         "proof": "P-001.PF-16",
-        "useCase": "UC-009",
+        "feature": "F-009",
         "intent": "P-001.I-24",
         "role": "proposal",
         "verdict": "proved",
@@ -2983,7 +2983,7 @@
       },
       {
         "proof": "P-001.PF-17",
-        "useCase": "UC-010",
+        "feature": "F-010",
         "intent": "P-001.I-25",
         "role": "proposal",
         "verdict": "proved",
@@ -2991,7 +2991,7 @@
       },
       {
         "proof": "P-001.PF-18",
-        "useCase": "UC-013",
+        "feature": "F-013",
         "intent": "P-001.I-28",
         "role": "proposal",
         "verdict": "proved",
@@ -2999,7 +2999,7 @@
       },
       {
         "proof": "P-001.PF-19",
-        "useCase": "UC-049",
+        "feature": "F-049",
         "intent": "P-001.I-30",
         "role": "proposal",
         "verdict": "proved",
@@ -3007,7 +3007,7 @@
       },
       {
         "proof": "P-001.PF-20",
-        "useCase": "UC-049",
+        "feature": "F-049",
         "intent": "P-001.I-31",
         "role": "proposal",
         "verdict": "proved",
@@ -3015,7 +3015,7 @@
       },
       {
         "proof": "P-001.PF-21",
-        "useCase": "UC-049",
+        "feature": "F-049",
         "intent": "P-001.I-32",
         "role": "proposal",
         "verdict": "proved",
@@ -3023,7 +3023,7 @@
       },
       {
         "proof": "P-001.PF-22",
-        "useCase": "UC-049",
+        "feature": "F-049",
         "intent": "P-001.I-33",
         "role": "proposal",
         "verdict": "proved",
@@ -3031,7 +3031,7 @@
       },
       {
         "proof": "P-001.PF-23",
-        "useCase": "UC-050",
+        "feature": "F-050",
         "intent": "P-001.I-34",
         "role": "proposal",
         "verdict": "proved",
@@ -3039,7 +3039,7 @@
       },
       {
         "proof": "P-001.PF-24",
-        "useCase": "UC-050",
+        "feature": "F-050",
         "intent": "P-001.I-35",
         "role": "proposal",
         "verdict": "proved",
@@ -3047,7 +3047,7 @@
       },
       {
         "proof": "P-001.PF-25",
-        "useCase": "UC-050",
+        "feature": "F-050",
         "intent": "P-001.I-36",
         "role": "proposal",
         "verdict": "proved",
@@ -3055,7 +3055,7 @@
       },
       {
         "proof": "P-001.PF-26",
-        "useCase": "UC-039",
+        "feature": "F-039",
         "intent": "P-001.I-40",
         "role": "proposal",
         "verdict": "proved",
@@ -3065,43 +3065,43 @@
     "regressions": [],
     "replacedStillPass": [],
     "unproved": [
-      "UC-003",
-      "UC-004",
-      "UC-006",
-      "UC-008",
-      "UC-011",
-      "UC-012",
-      "UC-014",
-      "UC-015",
-      "UC-016",
-      "UC-017",
-      "UC-018",
-      "UC-019",
-      "UC-020",
-      "UC-021",
-      "UC-022",
-      "UC-023",
-      "UC-024",
-      "UC-025",
-      "UC-026",
-      "UC-027",
-      "UC-028",
-      "UC-029",
-      "UC-030",
-      "UC-031",
-      "UC-032",
-      "UC-033",
-      "UC-034",
-      "UC-035",
-      "UC-036",
-      "UC-037",
-      "UC-038",
-      "UC-040",
-      "UC-041",
-      "UC-042",
-      "UC-043",
-      "UC-044",
-      "UC-045"
+      "F-003",
+      "F-004",
+      "F-006",
+      "F-008",
+      "F-011",
+      "F-012",
+      "F-014",
+      "F-015",
+      "F-016",
+      "F-017",
+      "F-018",
+      "F-019",
+      "F-020",
+      "F-021",
+      "F-022",
+      "F-023",
+      "F-024",
+      "F-025",
+      "F-026",
+      "F-027",
+      "F-028",
+      "F-029",
+      "F-030",
+      "F-031",
+      "F-032",
+      "F-033",
+      "F-034",
+      "F-035",
+      "F-036",
+      "F-037",
+      "F-038",
+      "F-040",
+      "F-041",
+      "F-042",
+      "F-043",
+      "F-044",
+      "F-045"
     ],
     "enginesAgree": true
   }

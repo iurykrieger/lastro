@@ -1,0 +1,359 @@
+{
+  "model": "carry_review",
+  "subject": "carry_review",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "reviewed": false,
+        "sameChange": false,
+        "sameFeature": false,
+        "wording": "same"
+      },
+      "before": {
+        "carried": false
+      }
+    },
+    {
+      "input": {
+        "reviewed": false,
+        "sameChange": false,
+        "sameFeature": false,
+        "wording": "case"
+      },
+      "before": {
+        "carried": false
+      }
+    },
+    {
+      "input": {
+        "reviewed": false,
+        "sameChange": false,
+        "sameFeature": false,
+        "wording": "spacing"
+      },
+      "before": {
+        "carried": false
+      }
+    },
+    {
+      "input": {
+        "reviewed": false,
+        "sameChange": false,
+        "sameFeature": false,
+        "wording": "different"
+      },
+      "before": {
+        "carried": false
+      }
+    },
+    {
+      "input": {
+        "reviewed": false,
+        "sameChange": false,
+        "sameFeature": true,
+        "wording": "same"
+      },
+      "before": {
+        "carried": false
+      }
+    },
+    {
+      "input": {
+        "reviewed": false,
+        "sameChange": false,
+        "sameFeature": true,
+        "wording": "case"
+      },
+      "before": {
+        "carried": false
+      }
+    },
+    {
+      "input": {
+        "reviewed": false,
+        "sameChange": false,
+        "sameFeature": true,
+        "wording": "spacing"
+      },
+      "before": {
+        "carried": false
+      }
+    },
+    {
+      "input": {
+        "reviewed": false,
+        "sameChange": false,
+        "sameFeature": true,
+        "wording": "different"
+      },
+      "before": {
+        "carried": false
+      }
+    },
+    {
+      "input": {
+        "reviewed": false,
+        "sameChange": true,
+        "sameFeature": false,
+        "wording": "same"
+      },
+      "before": {
+        "carried": false
+      }
+    },
+    {
+      "input": {
+        "reviewed": false,
+        "sameChange": true,
+        "sameFeature": false,
+        "wording": "case"
+      },
+      "before": {
+        "carried": false
+      }
+    },
+    {
+      "input": {
+        "reviewed": false,
+        "sameChange": true,
+        "sameFeature": false,
+        "wording": "spacing"
+      },
+      "before": {
+        "carried": false
+      }
+    },
+    {
+      "input": {
+        "reviewed": false,
+        "sameChange": true,
+        "sameFeature": false,
+        "wording": "different"
+      },
+      "before": {
+        "carried": false
+      }
+    },
+    {
+      "input": {
+        "reviewed": false,
+        "sameChange": true,
+        "sameFeature": true,
+        "wording": "same"
+      },
+      "before": {
+        "carried": false
+      }
+    },
+    {
+      "input": {
+        "reviewed": false,
+        "sameChange": true,
+        "sameFeature": true,
+        "wording": "case"
+      },
+      "before": {
+        "carried": false
+      }
+    },
+    {
+      "input": {
+        "reviewed": false,
+        "sameChange": true,
+        "sameFeature": true,
+        "wording": "spacing"
+      },
+      "before": {
+        "carried": false
+      }
+    },
+    {
+      "input": {
+        "reviewed": false,
+        "sameChange": true,
+        "sameFeature": true,
+        "wording": "different"
+      },
+      "before": {
+        "carried": false
+      }
+    },
+    {
+      "input": {
+        "reviewed": true,
+        "sameChange": false,
+        "sameFeature": false,
+        "wording": "same"
+      },
+      "before": {
+        "carried": false
+      }
+    },
+    {
+      "input": {
+        "reviewed": true,
+        "sameChange": false,
+        "sameFeature": false,
+        "wording": "case"
+      },
+      "before": {
+        "carried": false
+      }
+    },
+    {
+      "input": {
+        "reviewed": true,
+        "sameChange": false,
+        "sameFeature": false,
+        "wording": "spacing"
+      },
+      "before": {
+        "carried": false
+      }
+    },
+    {
+      "input": {
+        "reviewed": true,
+        "sameChange": false,
+        "sameFeature": false,
+        "wording": "different"
+      },
+      "before": {
+        "carried": false
+      }
+    },
+    {
+      "input": {
+        "reviewed": true,
+        "sameChange": false,
+        "sameFeature": true,
+        "wording": "same"
+      },
+      "before": {
+        "carried": false
+      }
+    },
+    {
+      "input": {
+        "reviewed": true,
+        "sameChange": false,
+        "sameFeature": true,
+        "wording": "case"
+      },
+      "before": {
+        "carried": false
+      }
+    },
+    {
+      "input": {
+        "reviewed": true,
+        "sameChange": false,
+        "sameFeature": true,
+        "wording": "spacing"
+      },
+      "before": {
+        "carried": false
+      }
+    },
+    {
+      "input": {
+        "reviewed": true,
+        "sameChange": false,
+        "sameFeature": true,
+        "wording": "different"
+      },
+      "before": {
+        "carried": false
+      }
+    },
+    {
+      "input": {
+        "reviewed": true,
+        "sameChange": true,
+        "sameFeature": false,
+        "wording": "same"
+      },
+      "before": {
+        "carried": false
+      }
+    },
+    {
+      "input": {
+        "reviewed": true,
+        "sameChange": true,
+        "sameFeature": false,
+        "wording": "case"
+      },
+      "before": {
+        "carried": false
+      }
+    },
+    {
+      "input": {
+        "reviewed": true,
+        "sameChange": true,
+        "sameFeature": false,
+        "wording": "spacing"
+      },
+      "before": {
+        "carried": false
+      }
+    },
+    {
+      "input": {
+        "reviewed": true,
+        "sameChange": true,
+        "sameFeature": false,
+        "wording": "different"
+      },
+      "before": {
+        "carried": false
+      }
+    },
+    {
+      "input": {
+        "reviewed": true,
+        "sameChange": true,
+        "sameFeature": true,
+        "wording": "same"
+      },
+      "before": {
+        "carried": true
+      }
+    },
+    {
+      "input": {
+        "reviewed": true,
+        "sameChange": true,
+        "sameFeature": true,
+        "wording": "case"
+      },
+      "before": {
+        "carried": true
+      }
+    },
+    {
+      "input": {
+        "reviewed": true,
+        "sameChange": true,
+        "sameFeature": true,
+        "wording": "spacing"
+      },
+      "before": {
+        "carried": true
+      }
+    },
+    {
+      "input": {
+        "reviewed": true,
+        "sameChange": true,
+        "sameFeature": true,
+        "wording": "different"
+      },
+      "before": {
+        "carried": false
+      }
+    }
+  ]
+}

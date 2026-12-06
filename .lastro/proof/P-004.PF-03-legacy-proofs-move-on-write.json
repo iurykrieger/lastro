@@ -2,9 +2,9 @@
   "id": "P-004.PF-03",
   "slug": "legacy-proofs-move-on-write",
   "name": "Old files keep their proofs and move them",
-  "description": "A use case file with a proofs list is read with its proof, which moves to .lastro/proof/ when the use case is written.",
+  "description": "A feature file with a proofs list is read with its proof, which moves to .lastro/proof/ when the feature is written.",
   "intent": "P-004.I-03",
-  "useCase": "UC-046",
+  "feature": "F-046",
   "model": "proof_files",
   "subject": "proof_files",
   "check": {

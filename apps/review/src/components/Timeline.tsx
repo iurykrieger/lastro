@@ -55,7 +55,7 @@ function verdictVariant(o: ProofOutcome) {
   return !o.passed ? "fail" : o.verdict === "proved" ? "proved" : o.verdict === "not-run" ? "beyond" : "evidence";
 }
 
-/** The rows of the time-lapse: one group per intent (its proofs), then the use cases' regression proofs, then superseded ones. */
+/** The rows of the time-lapse: one group per intent (its proofs), then the features' regression proofs, then superseded ones. */
 function groupsOf(p: Proposal, runs: ProofRunRecord[]): Group[] {
   const seen = new Map<string, ProofOutcome>();
   for (const r of runs) for (const o of r.outcomes) if (!seen.has(o.proof)) seen.set(o.proof, o);
@@ -75,12 +75,12 @@ function groupsOf(p: Proposal, runs: ProofRunRecord[]): Group[] {
   }
   const regression = all.filter((o) => o.role === "regression");
   if (regression.length) {
-    const byUc = [...new Set(regression.map((o) => o.useCase))];
+    const byUc = [...new Set(regression.map((o) => o.feature))];
     groups.push({
       key: "regression",
       title: "Regression",
-      hint: "proofs the use cases already had",
-      rows: byUc.map((uc) => ({ key: `uc:${uc}`, label: uc, sub: `${regression.filter((o) => o.useCase === uc).length} proof(s)`, proofs: regression.filter((o) => o.useCase === uc).map((o) => o.proof) })),
+      hint: "proofs the features already had",
+      rows: byUc.map((uc) => ({ key: `uc:${uc}`, label: uc, sub: `${regression.filter((o) => o.feature === uc).length} proof(s)`, proofs: regression.filter((o) => o.feature === uc).map((o) => o.proof) })),
       bar: false,
     });
   }
@@ -142,7 +142,7 @@ function ProofDetail({ id, runs, at, proofs, onPick }: { id: string; runs: Proof
         <span className="font-mono text-xs text-muted-foreground">{id}</span>
         <span className="font-semibold">{pf?.name ?? id}</span>
         {o ? <Badge variant={verdictVariant(o)}>{o.verdict}</Badge> : <Badge variant="outline">not in this run</Badge>}
-        {o && <span className="text-xs text-muted-foreground">{o.role === "proposal" ? `proves ${shortId(o.intent ?? "")}` : o.role === "regression" ? `regression of ${o.useCase}` : `superseded (${o.useCase})`}</span>}
+        {o && <span className="text-xs text-muted-foreground">{o.role === "proposal" ? `proves ${shortId(o.intent ?? "")}` : o.role === "regression" ? `regression of ${o.feature}` : `superseded (${o.feature})`}</span>}
       </div>
       {pf?.description && <p className="text-sm">{pf.description}</p>}
       {pf && (

@@ -4,7 +4,7 @@
  * with their comparison and every proof's verdict with its counterexample. Pure: the app's server calls it.
  */
 import { affectedBy, featureMap, type MapEntry } from "./features.js";
-import type { Proposal, UseCase } from "./proposal.js";
+import type { Proposal, Feature } from "./proposal.js";
 import type { Comparison, SnapshotKind, SnapshotRecord } from "./snapshots.js";
 
 export interface IntentEvidence {
@@ -25,24 +25,24 @@ export interface IntentEvidence {
 
 export const comparisonView = (kind: SnapshotKind): "images" | "diff" | "rows" => (kind === "screen" ? "images" : kind === "examples" ? "rows" : "diff");
 
-export function intentEvidence(p: Proposal, intentId: string, useCases: UseCase[]): IntentEvidence {
+export function intentEvidence(p: Proposal, intentId: string, features: Feature[]): IntentEvidence {
   const it = p.intents.find((i) => i.id === intentId || i.id === `${p.id}.${intentId}`);
   if (!it) throw new Error(`Unknown intent ${intentId}`);
-  const live = p.useCases;
-  const features = [
-    ...useCases.map((u) => {
-      const c = live.find((x) => x.useCase === u.id && x.change === "modify");
+  const live = p.features;
+  const linked = [
+    ...features.map((u) => {
+      const c = live.find((x) => x.feature === u.id && x.change === "modify");
       return c ? { ...u, surfaces: c.surfaces, dependsOn: c.dependsOn } : u;
     }),
-    ...live.filter((c) => c.change === "add").map((c) => ({ id: c.useCase, slug: c.slug, name: c.name, surfaces: c.surfaces, dependsOn: c.dependsOn })),
+    ...live.filter((c) => c.change === "add").map((c) => ({ id: c.feature, slug: c.slug, name: c.name, surfaces: c.surfaces, dependsOn: c.dependsOn })),
   ];
   let map: IntentEvidence["map"] = null;
   let mapError: string | undefined;
   try {
-    const m = featureMap(features, live.filter((c) => c.change === "remove").map((c) => c.useCase));
-    const entry = m.features.find((f) => f.id === it.useCase);
-    if (entry) map = { entry, affected: affectedBy(m, [it.useCase]) };
-    else mapError = `${it.useCase} is removed by ${p.id}`;
+    const m = featureMap(linked, live.filter((c) => c.change === "remove").map((c) => c.feature));
+    const entry = m.features.find((f) => f.id === it.feature);
+    if (entry) map = { entry, affected: affectedBy(m, [it.feature]) };
+    else mapError = `${it.feature} is removed by ${p.id}`;
   } catch (e) {
     mapError = (e as Error).message;
   }
@@ -51,7 +51,7 @@ export function intentEvidence(p: Proposal, intentId: string, useCases: UseCase[
   const run = p.lastRun;
   return {
     intent: it.id,
-    feature: it.useCase,
+    feature: it.feature,
     map,
     ...(mapError ? { mapError } : {}),
     statecharts: models.filter((m) => p.statecharts?.[m]).map((m) => ({ model: m, mermaid: p.statecharts![m]! })),

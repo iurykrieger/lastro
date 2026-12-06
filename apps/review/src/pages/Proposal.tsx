@@ -13,7 +13,7 @@ import { ReviewBox } from "@/components/ReviewBox";
 import { ThreadView, Threads } from "@/components/Threads";
 import { Timeline } from "@/components/Timeline";
 import { Transcript } from "@/components/Transcript";
-import { UseCaseChangeView } from "@/components/UseCaseChange";
+import { FeatureChangeView } from "@/components/FeatureChange";
 import { proofIndex, settled, waitsFor } from "@/lib/review";
 import { href, type Route } from "@/lib/router";
 import { useWorkspace } from "@/lib/workspace";
@@ -50,7 +50,7 @@ function Conversation({ p }: { p: Proposal }) {
       {elsewhere.length > 0 && (
         <section className="grid gap-3" aria-labelledby="threads">
           <h2 id="threads" className="text-lg font-semibold">
-            Threads on intents and use cases
+            Threads on intents and features
           </h2>
           {elsewhere.map((t) => (
             <ThreadView key={t.id} p={p} t={t} showTarget />
@@ -82,13 +82,13 @@ function Conversation({ p }: { p: Proposal }) {
 function Changes({ p, focus, open }: { p: Proposal; focus?: string; open?: string }) {
   const { data, reviewer } = useWorkspace();
   const [filter, setFilter] = useState<Filter>("all");
-  const proofs = useMemo(() => proofIndex(data?.useCases ?? [], data?.proposals), [data]);
-  const known = new Set((data?.useCases ?? []).map((u) => u.id));
+  const proofs = useMemo(() => proofIndex(data?.features ?? [], data?.proposals), [data]);
+  const known = new Set((data?.features ?? []).map((u) => u.id));
   const keep = (id: string) => {
     const it = p.intents.find((i) => i.id === id)!;
     return filter === "all" || (filter === "mine" ? waitsFor(p, it, reviewer) : !settled(p, it));
   };
-  const changes = p.useCases.filter((c) => filter === "all" || c.intents.some(keep));
+  const changes = p.features.filter((c) => filter === "all" || c.intents.some(keep));
 
   useEffect(() => {
     if (focus) document.getElementById(focus)?.scrollIntoView({ block: "start" });
@@ -96,14 +96,14 @@ function Changes({ p, focus, open }: { p: Proposal; focus?: string; open?: strin
 
   return (
     <div className="grid gap-4 lg:grid-cols-[14rem_minmax(0,1fr)]">
-      <nav aria-label="Use cases touched" className="lg:sticky lg:top-20 lg:max-h-[calc(100vh-6rem)] lg:self-start lg:overflow-y-auto">
+      <nav aria-label="Features touched" className="lg:sticky lg:top-20 lg:max-h-[calc(100vh-6rem)] lg:self-start lg:overflow-y-auto">
         <ul className="grid gap-0.5 text-sm">
-          {p.useCases.map((c) => {
+          {p.features.map((c) => {
             const its = c.intents.map((id) => p.intents.find((i) => i.id === id)!).filter(Boolean);
             const open = its.filter((i) => !settled(p, i)).length;
             return (
-              <li key={c.useCase}>
-                <a href={href(`proposals/${p.id}/changes?uc=${c.useCase}`)} className={cn("flex items-center gap-2 rounded-md px-2 py-1 hover:bg-accent", focus === c.useCase && "bg-accent")}>
+              <li key={c.feature}>
+                <a href={href(`proposals/${p.id}/changes?uc=${c.feature}`)} className={cn("flex items-center gap-2 rounded-md px-2 py-1 hover:bg-accent", focus === c.feature && "bg-accent")}>
                   <ChangeBadge change={c.change} compact />
                   <span className="min-w-0 flex-1 truncate" title={c.name}>
                     {c.name}
@@ -125,7 +125,7 @@ function Changes({ p, focus, open }: { p: Proposal; focus?: string; open?: strin
         </div>
         {!changes.length && <Empty>Nothing here: every intent in this view is settled.</Empty>}
         {changes.map((c) => (
-          <UseCaseChangeView key={c.useCase} p={p} c={c} proofs={proofs} exists={known.has(c.useCase)} filter={filter === "all" ? undefined : keep} />
+          <FeatureChangeView key={c.feature} p={p} c={c} proofs={proofs} exists={known.has(c.feature)} filter={filter === "all" ? undefined : keep} />
         ))}
       </div>
       <IntentSheet p={p} id={open} proofs={proofs} />
@@ -148,7 +148,7 @@ function BehaviorTab({ p }: { p: Proposal }) {
             <header className="flex flex-wrap items-center gap-2">
               <span className="font-mono text-xs text-muted-foreground">{it.id}</span>
               <h3 id={`${it.id}-behavior`} className="font-semibold">
-                <a className="hover:underline" href={href(`proposals/${p.id}/changes?uc=${it.useCase}`)}>
+                <a className="hover:underline" href={href(`proposals/${p.id}/changes?uc=${it.feature}`)}>
                   {it.name}
                 </a>
               </h3>
@@ -185,7 +185,7 @@ function Proofs({ p }: { p: Proposal }) {
                 <span className="font-semibold">{pf.name}</span>
                 <Badge variant={pf.status === "passed" ? "proved" : pf.status === "failed" ? "fail" : "outline"}>{pf.verdict ?? pf.status}</Badge>
                 <span className="ml-auto text-xs text-muted-foreground">
-                  {pf.intent} → <a className="hover:underline" href={href(`usecases/${pf.useCase}`)}>{pf.useCase}</a>
+                  {pf.intent} → <a className="hover:underline" href={href(`features/${pf.feature}`)}>{pf.feature}</a>
                 </span>
               </div>
               <p className="mt-1 text-sm">{pf.description}</p>
@@ -198,7 +198,7 @@ function Proofs({ p }: { p: Proposal }) {
         <div className="rounded-xl border bg-card p-4 text-sm">
           <p className="font-medium">Last run: {p.lastRun.ok ? "every proof passed" : `${p.lastRun.outcomes.filter((o) => !o.passed).length} failed`}</p>
           {p.lastRun.regressions.length > 0 && <p className="mt-1 text-fail">Regressions: {p.lastRun.regressions.join(", ")}</p>}
-          {p.lastRun.unproved.length > 0 && <p className="mt-1 text-xs text-muted-foreground">Unproved use cases: {p.lastRun.unproved.join(", ")}</p>}
+          {p.lastRun.unproved.length > 0 && <p className="mt-1 text-xs text-muted-foreground">Unproved features: {p.lastRun.unproved.join(", ")}</p>}
         </div>
       )}
     </div>
@@ -211,7 +211,7 @@ export function ProposalPage({ route }: { route: Route }) {
   const p = data?.proposals.find((x) => x.id === id || x.slug === id);
   const tab: Tab = TABS.find((t) => t === route.path[2]) ?? "conversation";
   const runs = data?.runs?.[p?.id ?? ""] ?? [];
-  const proofs = useMemo(() => proofIndex(data?.useCases ?? [], data?.proposals), [data]);
+  const proofs = useMemo(() => proofIndex(data?.features ?? [], data?.proposals), [data]);
   useEffect(() => {
     if (p) document.title = `${p.id} ${p.name} · Lastro Review`;
   }, [p]);
@@ -239,7 +239,7 @@ export function ProposalPage({ route }: { route: Route }) {
         </h1>
         <p className="max-w-3xl text-sm text-muted-foreground">{p.description}</p>
         <p className="text-xs text-muted-foreground">
-          Submitted by <strong className="text-foreground">{p.submittedBy}</strong> · intents by the LLM · {p.intents.length} intents over {p.useCases.length} use cases
+          Submitted by <strong className="text-foreground">{p.submittedBy}</strong> · intents by the LLM · {p.intents.length} intents over {p.features.length} features
           {mine > 0 && <span className="ml-2 rounded-full bg-evidence-soft px-2 py-0.5 font-medium text-evidence">{mine} waiting for you</span>}
         </p>
       </header>
@@ -251,7 +251,7 @@ export function ProposalPage({ route }: { route: Route }) {
               {openDecisions > 0 && <span className="rounded-full bg-evidence-soft px-1.5 text-[11px] text-evidence">{openDecisions}</span>}
             </TabsTrigger>
             <TabsTrigger value="changes">
-              <FileDiff className="size-4" aria-hidden /> Use cases changed <span className="text-xs text-muted-foreground">{p.useCases.length}</span>
+              <FileDiff className="size-4" aria-hidden /> Features changed <span className="text-xs text-muted-foreground">{p.features.length}</span>
             </TabsTrigger>
             <TabsTrigger value="behavior">
               <Shapes className="size-4" aria-hidden /> Behavior

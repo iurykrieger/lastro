@@ -1,4 +1,4 @@
-import { countedApprovals, type Proposal, type ProposalIntent, type ProofEntry, type UseCase } from "@lastro/sdk";
+import { countedApprovals, type Proposal, type ProposalIntent, type ProofEntry, type Feature } from "@lastro/sdk";
 
 export const need = (p: Proposal) => Math.max(1, p.policy.approvals);
 
@@ -19,10 +19,10 @@ export function waitsFor(p: Proposal, it: ProposalIntent, reviewer: string): boo
 
 export const reviewOpen = (p: Proposal) => p.status === "open" || p.status === "changes-requested";
 
-/** Every proof in the workspace by id: regression proofs of use cases, then the proposal's own. */
-export function proofIndex(useCases: UseCase[], proposals: Proposal[] = []): Map<string, ProofEntry> {
+/** Every proof in the workspace by id: regression proofs of features, then the proposal's own. */
+export function proofIndex(features: Feature[], proposals: Proposal[] = []): Map<string, ProofEntry> {
   const m = new Map<string, ProofEntry>();
-  for (const u of useCases) for (const pf of u.proofs) m.set(pf.id, pf);
+  for (const u of features) for (const pf of u.proofs) m.set(pf.id, pf);
   for (const p of proposals) for (const pf of p.proofs) if (!m.has(pf.id)) m.set(pf.id, pf);
   return m;
 }

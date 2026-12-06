@@ -5,7 +5,7 @@ Lastro before any code is written:
 
 1. **Before the first source edit, in any mode** (plan mode, auto mode, an informal plan or none), the agent writes
    the change as prose in `.lastro/proposals/<slug>.md` and runs `lastro propose`: a new proposal whose intents add,
-   change or remove the application's use cases (`.lastro/usecases/`). The gate enforces it: the first edit is denied
+   change or remove the application's features (`.lastro/features/`). The gate enforces it: the first edit is denied
    with these steps. Leaving Claude Code's plan mode saves the plan as the prose of the next proposal.
 2. **The user reviews the intents like a pull request, in the review UI**: the plugin starts `lastro ui` and opens the
    proposal's page (in the agent app's own browser, such as the Claude Desktop app's, or in the system's default
@@ -16,12 +16,12 @@ Lastro before any code is written:
 3. Once the proposal is approved, `lastro derive` writes its pending proofs into the proposal, in the repository
    being changed.
 4. The agent implements from the approved intents. When it stops, the plugin builds and runs `lastro prove` on the
-   proposal and every use case's proofs; if a proof fails (or a use case regresses), the failures go back to the
+   proposal and every feature's proofs; if a proof fails (or a feature regresses), the failures go back to the
    agent and it keeps going (up to `maxIterations`).
 5. A progress board shows where the change stands: review, approvals, proofs `✓` passed, `✗` failed, `○` pending,
    and regressions. In Claude Code, the [lastro-board](../lastro-board) mod shows it in a pane beside the chat, with
    each proof updating live as `lastro prove --stream` reports it.
-6. Once every proof passes, the user runs `lastro apply`: the proofs join their use cases. The next source edit is
+6. Once every proof passes, the user runs `lastro apply`: the proofs join their features. The next source edit is
    a new change and starts again at step 1.
 
 ```
@@ -72,9 +72,9 @@ Then ask the agent to "set up Lastro" (the `setup` skill), or write `.lastro/plu
 |---|---|
 | `.claude-plugin/plugin.json`, `.codex-plugin/plugin.json` | The manifests. Both harnesses load the same skills and hooks. |
 | `skills/setup` | Draft the model with the user, `lastro init`, write `.lastro/plugin.json`. |
-| `skills/bootstrap` | For a repository that already has code: `lastro scan` sizes it, `lastro bootstrap` reads its code, tests and commits into a bootstrap proposal of the use cases it implements today, the user reviews it, its proofs are checked against the code as it is, and `lastro apply` records them as the baseline. |
+| `skills/bootstrap` | For a repository that already has code: `lastro scan` sizes it, `lastro bootstrap` reads its code, tests and commits into a bootstrap proposal of the features it implements today, the user reviews it, its proofs are checked against the code as it is, and `lastro apply` records them as the baseline. |
 | `skills/propose` | Prose → proposal and its intents → the user's review (decisions, approve / request changes / reject, threads, the proofs each intent replaces) → `lastro derive`. |
-| `skills/verify` | Prove on demand, read counterexamples and regressions, fix the code, never touch proposals, use cases or proofs. |
+| `skills/verify` | Prove on demand, read counterexamples and regressions, fix the code, never touch proposals, features or proofs. |
 | `hooks/hooks.json` | `SessionStart` adds the board and the rules; `UserPromptSubmit` adds one short line, only when the board changed; `PreToolUse` gates code edits and review commands; `PostToolUse` shows the board after each `lastro` command and marks proofs stale after an edit; `Stop` proves and sends failures back. |
 | `scripts/lastro-plugin.mjs` | The hook entry point (it starts the review UI with `lastro ui` when intents wait), plus `board [--line]`, `review` and `prove` for people and status lines. |
 
@@ -82,10 +82,10 @@ Then ask the agent to "set up Lastro" (the `setup` skill), or write `.lastro/plu
 
 | Event | What happens |
 |---|---|
-| `PreToolUse` on edits | The first source edit of a change, in any mode, is denied with the steps to write a proposal and start the review. Edits go through only while the current proposal is approved, its proofs are derived and its last run has not passed yet; after it passes, the next edit is a new change. Proposal prose (`.lastro/proposals/*.md`), handoff answers and the `allow` globs are always allowed. `.lastro/usecases/`, the proposal files (`.json`, `.receipt.md`) and `config.json` are written only by the CLI. |
+| `PreToolUse` on edits | The first source edit of a change, in any mode, is denied with the steps to write a proposal and start the review. Edits go through only while the current proposal is approved, its proofs are derived and its last run has not passed yet; after it passes, the next edit is a new change. Proposal prose (`.lastro/proposals/*.md`), handoff answers and the `allow` globs are always allowed. `.lastro/features/`, the proposal files (`.json`, `.receipt.md`) and `config.json` are written only by the CLI. |
 | `PreToolUse` on `lastro review` | Claude Code shows a permission prompt: that click is the user's review. `--as claude` (or any agent name) is refused in both harnesses. |
 | `PostToolUse` | After a `lastro` command, the board is shown to the user. When the command leaves something new waiting for review (a new proposal, a re-extraction, intents sent back by a derivation), the hook runs `lastro ui <P>` and asks the agent to open the page in its app's own browser, or opens it in the system's default browser (`browser`), once; the agent says where the review is and waits. If the UI cannot start, the agent gets the review as Markdown to ask in the chat. After a code edit, the last proof is marked stale. After `ExitPlanMode` (Claude Code), the plan is saved as the next proposal's prose, `.lastro/proposals/<id>-<slug>.md`; after `update_plan` (Codex), a reminder. |
-| `Stop` | With derived proofs: build, then `lastro prove <proposal> --stream` (the proposal's proofs and every use case's) into `.lastro/plugin/progress.jsonl` (what the mod draws). Failing proofs block the stop and the feedback goes back to the agent, up to `maxIterations`; then the user takes over. The board is shown either way. |
+| `Stop` | With derived proofs: build, then `lastro prove <proposal> --stream` (the proposal's proofs and every feature's) into `.lastro/plugin/progress.jsonl` (what the mod draws). Failing proofs block the stop and the feedback goes back to the agent, up to `maxIterations`; then the user takes over. The board is shown either way. |
 
 Both harnesses send the same hook input and read the same output (`permissionDecision`, `additionalContext`,
 `decision: "block"`, `systemMessage`), and Codex sets `CLAUDE_PLUGIN_ROOT` for plugin hooks, so one script serves

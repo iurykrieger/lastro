@@ -4,7 +4,7 @@
   "name": "The page opens only for something new",
   "description": "When nothing new waits for review, the hook neither starts the UI nor opens a browser, and the review is not asked again.",
   "intent": "P-012.I-08",
-  "useCase": "UC-040",
+  "feature": "F-040",
   "model": "review_ui_open",
   "subject": "review_ui_open",
   "check": {

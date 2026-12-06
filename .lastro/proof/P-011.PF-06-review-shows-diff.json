@@ -4,7 +4,7 @@
   "name": "The review marks what changed since the approval",
   "description": "When the text changed, the plugin's review says the intent came back because its text changed, with removed and added words marked.",
   "intent": "P-011.I-05",
-  "useCase": "UC-040",
+  "feature": "F-040",
   "model": "came_back",
   "subject": "came_back",
   "check": {

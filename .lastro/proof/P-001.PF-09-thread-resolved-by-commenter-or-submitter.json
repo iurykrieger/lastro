@@ -4,7 +4,7 @@
   "name": "Who resolves a thread",
   "description": "A thread is resolved by the person who started it or by the submitter, and by no one else.",
   "intent": "P-001.I-17",
-  "useCase": "UC-047",
+  "feature": "F-047",
   "model": "thread_resolve",
   "subject": "thread_resolve",
   "check": {

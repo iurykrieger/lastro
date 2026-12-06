@@ -2,15 +2,15 @@
  * The two AI steps of proposal/v1, transport-free: prompts, JSON Schemas and
  * the calls that check the answers (see ../proposal.ts).
  *
- *   extract  prose + use cases (with their proofs) ─▶ intents, resulting use cases, decisions
- *            (also: recombine one use case's `after` from its remaining intents)
+ *   extract  prose + features (with their proofs) ─▶ intents, resulting features, decisions
+ *            (also: recombine one feature's `after` from its remaining intents)
  *   derive   approved intents + models ─▶ pending proofs, or decisions
- *            (also: established use cases + models ─▶ pending proofs per use case, or why one is unprovable)
+ *            (also: established features + models ─▶ pending proofs per feature, or why one is unprovable)
  */
 import { show } from "../spec/expr.js";
 import { BEYOND_PROOF_REASONS, type Model } from "../types.js";
 import type { MachineModel } from "../machine.js";
-import { proofsFromUseCases, useCaseTargets, type UseCaseDerivation, type UseCaseDeriveOut } from "../usecase-proofs.js";
+import { proofsFromFeatures, featureTargets, type FeatureDerivation, type FeatureDeriveOut } from "../feature-proofs.js";
 import {
   formalOf,
   forwardIntents,
@@ -22,8 +22,8 @@ import {
   type Proposal,
   type ProposeInput,
   type ProposeOut,
-  type UseCase,
-  useCaseSlugOf,
+  type Feature,
+  featureSlugOf,
 } from "../proposal.js";
 import type { AskJson } from "./llm.js";
 import { VIEW_SCHEMA, ioModels } from "../views.js";
@@ -40,20 +40,20 @@ const OPTIONS = {
 // Extract
 // ---------------------------------------------------------------------------
 
-export const PROPOSE_SYSTEM = `You read a change request, written as prose, against an application's current use cases, and write it as reviewable intents.
+export const PROPOSE_SYSTEM = `You read a change request, written as prose, against an application's current features, and write it as reviewable intents.
 
-The application is its list of use cases. Each has a slug, a name, a description of its complete current behavior, and the proofs that keep it working.
+The application is its list of features. Each has a slug, a name, a description of its complete current behavior, and the proofs that keep it working.
 
 Rules:
-- An intent is one change to exactly one use case: "add" a new use case, "modify" an existing one, or "remove" one. One intent = one checkable promise; several intents may change the same use case.
-- "useCase" is a use-case slug: an existing slug for modify and remove, a new kebab-case slug for add.
+- An intent is one change to exactly one feature: "add" a new feature, "modify" an existing one, or "remove" one. One intent = one checkable promise; several intents may change the same feature.
+- "feature" is a feature slug: an existing slug for modify and remove, a new kebab-case slug for add.
 - "slug" (kebab-case, unique in this answer), "name" and "description" describe the intent; the description states the change in plain language.
 - "quote" is copied verbatim from the prose and anchors the intent. Never paraphrase it.
 - provability: "formal" for a pure input-to-output fact about the program's decisions, "empirical" when only running tests can check it, "beyond-proof" where proof stops. beyondProofReason is "none" unless beyond-proof: external-code, world-facts, termination-timing, human-judgment or unstated.
-- replaces: for a modify, list each existing proof of that use case whose guarantee the new behavior contradicts, with the reason in plain words. List only proofs of the same use case; leave it empty when nothing breaks. For an add or a remove, leave it empty (the SDK fills it for a remove).
-- useCases: exactly one entry per touched use case, with the same change as its intents, its name, and "after": the complete new description with every intent combined (empty for a remove). Write the whole behavior, not a diff.
-- links, on every useCases entry: the surfaces (how a user or client reaches the use case: kind screen, route, command or api; a name in the user's words; a locator the driver understands, such as a URL path, a CLI command, an HTTP method and path, or a selector) and the dependencies (slugs of the use cases it needs to work). For an add, put every surface and dependency it has in addSurfaces and addDependsOn. For a modify, the use case keeps the ones it has: list only those the change adds, and in removeSurfaces (by locator) and removeDependsOn (by slug) only those it removes. For a remove, leave every list empty.
-- When the prose is ambiguous, or two intents on one use case contradict each other, do not guess: add a decision (one question, 2-4 options each with its consequence, the recommended index, and the slugs of the intents it concerns).
+- replaces: for a modify, list each existing proof of that feature whose guarantee the new behavior contradicts, with the reason in plain words. List only proofs of the same feature; leave it empty when nothing breaks. For an add or a remove, leave it empty (the SDK fills it for a remove).
+- features: exactly one entry per touched feature, with the same change as its intents, its name, and "after": the complete new description with every intent combined (empty for a remove). Write the whole behavior, not a diff.
+- links, on every features entry: the surfaces (how a user or client reaches the feature: kind screen, route, command or api; a name in the user's words; a locator the driver understands, such as a URL path, a CLI command, an HTTP method and path, or a selector) and the dependencies (slugs of the features it needs to work). For an add, put every surface and dependency it has in addSurfaces and addDependsOn. For a modify, the feature keeps the ones it has: list only those the change adds, and in removeSurfaces (by locator) and removeDependsOn (by slug) only those it removes. For a remove, leave every list empty.
+- When the prose is ambiguous, or two intents on one feature contradict each other, do not guess: add a decision (one question, 2-4 options each with its consequence, the recommended index, and the slugs of the intents it concerns).
 - notPromised: what a reader might assume but the prose does not promise.
 - views: pictures that show the reviewer what the intent decides, shown beside its description. A view names one kind from a fixed catalog and the fields it shows; it is data, never code and never an expression. Set every key; leave the keys its kind does not use empty ("" or []).
   - "layout" for a change with something to see: the screen after the change as blocks (page, sidebar, header, card, table, form, button, chart, graph, text), each with an id, a label, its parent block's id ("" at the top) and a mark: "add", "change", "remove" or "same".
@@ -79,7 +79,7 @@ const LINKS = {
 export const PROPOSE_SCHEMA = {
   type: "object",
   additionalProperties: false,
-  required: ["name", "slug", "description", "intents", "useCases", "decisions", "notPromised"],
+  required: ["name", "slug", "description", "intents", "features", "decisions", "notPromised"],
   properties: {
     name: STR,
     slug: STR,
@@ -89,13 +89,13 @@ export const PROPOSE_SCHEMA = {
       items: {
         type: "object",
         additionalProperties: false,
-        required: ["slug", "name", "description", "change", "useCase", "provability", "beyondProofReason", "quote", "replaces", "views"],
+        required: ["slug", "name", "description", "change", "feature", "provability", "beyondProofReason", "quote", "replaces", "views"],
         properties: {
           slug: STR,
           name: STR,
           description: STR,
           change: { type: "string", enum: ["add", "modify", "remove"] },
-          useCase: STR,
+          feature: STR,
           provability: { type: "string", enum: ["formal", "empirical", "beyond-proof"] },
           beyondProofReason: { type: "string", enum: ["none", ...BEYOND_PROOF_REASONS] },
           quote: STR,
@@ -107,7 +107,7 @@ export const PROPOSE_SCHEMA = {
         },
       },
     },
-    useCases: {
+    features: {
       type: "array",
       items: {
         type: "object",
@@ -129,7 +129,7 @@ export const PROPOSE_SCHEMA = {
   },
 };
 
-function proofView(u: UseCase) {
+function proofView(u: Feature) {
   return u.proofs.map((p) => ({
     id: p.id,
     name: p.name,
@@ -139,11 +139,11 @@ function proofView(u: UseCase) {
 }
 
 /** Told to the model, with the reviewed intents, only when a proposal is extracted again. */
-export const REVIEWED_INTENTS_RULE = `<reviewed-intents> lists the intents of the previous extraction that a reviewer already reviewed. Repeat each approved or amended intent word for word (same slug, name, description, change, useCase slug, quote and views) whenever the edited prose does not change what it promises; change it only where the prose changed its meaning. Keep the use cases in the same order as before.`;
+export const REVIEWED_INTENTS_RULE = `<reviewed-intents> lists the intents of the previous extraction that a reviewer already reviewed. Repeat each approved or amended intent word for word (same slug, name, description, change, feature slug, quote and views) whenever the edited prose does not change what it promises; change it only where the prose changed its meaning. Keep the features in the same order as before.`;
 
-export function proposeUserPrompt(prose: string, useCases: UseCase[], previous?: Proposal, models?: Record<string, Model | MachineModel>): string {
-  const slugOf = (id: string) => useCases.find((u) => u.id === id)?.slug ?? id;
-  const cases = useCases.map((u) => ({
+export function proposeUserPrompt(prose: string, features: Feature[], previous?: Proposal, models?: Record<string, Model | MachineModel>): string {
+  const slugOf = (id: string) => features.find((u) => u.id === id)?.slug ?? id;
+  const cases = features.map((u) => ({
     slug: u.slug,
     name: u.name,
     description: u.description,
@@ -155,7 +155,7 @@ export function proposeUserPrompt(prose: string, useCases: UseCase[], previous?:
   const head = reviewed.length ? `${REVIEWED_INTENTS_RULE}\n\n<reviewed-intents>\n${JSON.stringify(reviewed, null, 2)}\n</reviewed-intents>\n\n` : "";
   const fields = viewModels(models);
   const tail = fields.length ? `\n\n<models>\n${JSON.stringify(fields, null, 2)}\n</models>` : "";
-  return `${head}<use-cases>\n${JSON.stringify(cases, null, 2)}\n</use-cases>${tail}\n\n<prose>\n${prose}\n</prose>`;
+  return `${head}<features>\n${JSON.stringify(cases, null, 2)}\n</features>${tail}\n\n<prose>\n${prose}\n</prose>`;
 }
 
 /** The models a view may name (input-to-output models; state machines are drawn from their proofs), with their fields, sorted by name. */
@@ -170,19 +170,19 @@ export function viewModels(models?: Record<string, Model | MachineModel>) {
 export function previousReviewedIntents(p: Proposal) {
   return p.intents
     .filter((i) => i.status !== "proposed")
-    .map((i) => ({ slug: i.slug, status: i.status, change: i.change, useCase: useCaseSlugOf(p, i.useCase), description: i.description, quote: i.source.quote, ...(i.views?.length ? { views: i.views } : {}) }));
+    .map((i) => ({ slug: i.slug, status: i.status, change: i.change, feature: featureSlugOf(p, i.feature), description: i.description, quote: i.source.quote, ...(i.views?.length ? { views: i.views } : {}) }));
 }
 
-/** The extract step: prose against the use cases, checked into an open proposal. */
+/** The extract step: prose against the features, checked into an open proposal. */
 export async function extractProposal(ask: AskJson, input: ProposeInput): Promise<Proposal> {
-  const out = (await ask({ step: "extract", system: PROPOSE_SYSTEM, user: proposeUserPrompt(input.prose, input.useCases, input.previous, input.models), schema: PROPOSE_SCHEMA })) as ProposeOut;
+  const out = (await ask({ step: "extract", system: PROPOSE_SYSTEM, user: proposeUserPrompt(input.prose, input.features, input.previous, input.models), schema: PROPOSE_SCHEMA })) as ProposeOut;
   return proposalFromExtraction(input, out);
 }
 
-export const RECOMBINE_SYSTEM = `You rewrite one use case's description after its review changed.
+export const RECOMBINE_SYSTEM = `You rewrite one feature's description after its review changed.
 
-You get the use case's current description (empty for a new one), the intents that still apply to it (approved, amended or still proposed; rejected ones are gone), and optionally the reviewer's instructions.
-Write "after": the complete new description of the use case with every remaining intent combined and nothing from the rejected ones. Write the whole behavior, not a diff. Keep "name" unless the intents rename it.`;
+You get the feature's current description (empty for a new one), the intents that still apply to it (approved, amended or still proposed; rejected ones are gone), and optionally the reviewer's instructions.
+Write "after": the complete new description of the feature with every remaining intent combined and nothing from the rejected ones. Write the whole behavior, not a diff. Keep "name" unless the intents rename it.`;
 
 export const RECOMBINE_SCHEMA = {
   type: "object",
@@ -191,16 +191,16 @@ export const RECOMBINE_SCHEMA = {
   properties: { name: STR, after: STR },
 };
 
-export function recombineUserPrompt(p: Proposal, useCase: string, instructions?: string): string {
-  const c = p.useCases.find((x) => x.useCase === useCase || x.slug === useCase);
-  if (!c) throw new Error(`${useCase} is not touched by ${p.id}`);
+export function recombineUserPrompt(p: Proposal, feature: string, instructions?: string): string {
+  const c = p.features.find((x) => x.feature === feature || x.slug === feature);
+  if (!c) throw new Error(`${feature} is not touched by ${p.id}`);
   const intents = p.intents.filter((i) => c.intents.includes(i.id) && i.status !== "rejected").map((i) => ({ id: i.id, change: i.change, description: i.description }));
-  return JSON.stringify({ useCase: c.useCase, name: c.name, before: c.before ?? "", intents, ...(instructions ? { instructions } : {}) }, null, 2);
+  return JSON.stringify({ feature: c.feature, name: c.name, before: c.before ?? "", intents, ...(instructions ? { instructions } : {}) }, null, 2);
 }
 
 /** Part of the extract step: the LLM recombines a stale `after`. Pass the result to ProposalReview.rewriteAfter. */
-export async function recombineAfter(ask: AskJson, p: Proposal, useCase: string, instructions?: string): Promise<{ name: string; after: string }> {
-  return (await ask({ step: "extract", system: RECOMBINE_SYSTEM, user: recombineUserPrompt(p, useCase, instructions), schema: RECOMBINE_SCHEMA })) as { name: string; after: string };
+export async function recombineAfter(ask: AskJson, p: Proposal, feature: string, instructions?: string): Promise<{ name: string; after: string }> {
+  return (await ask({ step: "extract", system: RECOMBINE_SYSTEM, user: recombineUserPrompt(p, feature, instructions), schema: RECOMBINE_SCHEMA })) as { name: string; after: string };
 }
 
 // ---------------------------------------------------------------------------
@@ -219,13 +219,13 @@ Each proof checks one intent and names its model and subject (from the ones decl
 - kind "clause": a formal if-then promise "for every input: requires => ensures" (requires is "" when there is no if-part). Prefer both directions (the right password ALWAYS gets a token AND a wrong one NEVER does). inputJson and expect are "".
 - kind "scenario": a concrete input (inputJson, a JSON object with every model input) and an LSL "expect" over in.* and out.*. requires and ensures are "".
 - kind "machine", for a state-machine model ("kind": "machine"): clauseKind "invariant" (ensures holds in every reachable state; in.<shared> and in.<local>_<actor>), "step" (for every transition: requires => ensures, over the state before as in.<var>, in.actor, in.event and the event inputs, and the state after as out.<var>) or "reach" (ensures describes a state that must be reachable; add one so the other clauses cannot prove nothing). Prefer a machine proof whenever a state-machine model can express the intent: it is proved over every interleaving of the actors.
-- kind "driven", for behavior only the running application shows: surfaceJson {"kind": screen|route|command|api, "locator": ...} names one of the use case's surfaces, stepsJson is a list of {"input": action, "expect": observed fields}, and tolerance is the share of pixels a screenshot may change (0 unless a reference screenshot is meant). It is evidence, never proof: use it only when no model can express the intent.
+- kind "driven", for behavior only the running application shows: surfaceJson {"kind": screen|route|command|api, "locator": ...} names one of the feature's surfaces, stepsJson is a list of {"input": action, "expect": observed fields}, and tolerance is the share of pixels a screenshot may change (0 unless a reference screenshot is meant). It is evidence, never proof: use it only when no model can express the intent.
 - kind "property": surfaceJson as for driven, actionsJson the actions a user or client can take there, and ensures an LSL invariant over the observed state (out.<field>) that must hold after every action of fixed-seed sequences.
 - Fields a kind does not use are "" (tolerance 0). Prefer the most formal kind that can express the intent: clause or machine over a finite model, then scenario, then driven or property.
 - Never weaken a proof to make it pass. An intent that is beyond proof needs no proof.
-- A "remove" intent always gets a proof that the old behavior (the use case's "before") no longer happens. When the model cannot express it, return a decision instead.
+- A "remove" intent always gets a proof that the old behavior (the feature's "before") no longer happens. When the model cannot express it, return a decision instead.
 - When a new proof takes the place of a proof its intent replaces, list that proof in "replaces". Never list a proof the intent does not replace.
-- If the approved behavior breaks an existing proof of the use case that no intent replaces, do not drop it: return a decision with "breaks" set to that proof's id and the intents concerned. Otherwise "breaks" is "".
+- If the approved behavior breaks an existing proof of the feature that no intent replaces, do not drop it: return a decision with "breaks" set to that proof's id and the intents concerned. Otherwise "breaks" is "".
 - Every approved intent that is not beyond proof needs at least one proof or a decision. Slugs are kebab-case and unique.`;
 
 export const DERIVE_PROOFS_SCHEMA = {
@@ -273,16 +273,16 @@ export const DERIVE_PROOFS_SCHEMA = {
   },
 };
 
-export function deriveProofsUserPrompt(p: Proposal, useCases: UseCase[], models: Record<string, Model | MachineModel>, subjects: string[]): string {
-  const touched = new Set(forwardIntents(p).map((i) => i.useCase));
+export function deriveProofsUserPrompt(p: Proposal, features: Feature[], models: Record<string, Model | MachineModel>, subjects: string[]): string {
+  const touched = new Set(forwardIntents(p).map((i) => i.feature));
   return JSON.stringify(
     {
       models,
       subjects,
-      approvedIntents: forwardIntents(p).map((i) => ({ id: i.id, change: i.change, useCase: i.useCase, description: i.description, provability: i.provability, ...(i.beyondProofReason ? { beyondProofReason: i.beyondProofReason } : {}), replaces: i.replaces })),
-      useCases: p.useCases
-        .filter((c) => touched.has(c.useCase))
-        .map((c) => ({ id: c.useCase, change: c.change, name: c.name, before: c.before ?? "", after: c.after ?? "", proofs: proofView(useCases.find((u) => u.id === c.useCase) ?? { proofs: [] } as unknown as UseCase) })),
+      approvedIntents: forwardIntents(p).map((i) => ({ id: i.id, change: i.change, feature: i.feature, description: i.description, provability: i.provability, ...(i.beyondProofReason ? { beyondProofReason: i.beyondProofReason } : {}), replaces: i.replaces })),
+      features: p.features
+        .filter((c) => touched.has(c.feature))
+        .map((c) => ({ id: c.feature, change: c.change, name: c.name, before: c.before ?? "", after: c.after ?? "", proofs: proofView(features.find((u) => u.id === c.feature) ?? { proofs: [] } as unknown as Feature) })),
       decisions: p.decisions.map((d) => ({ question: d.question, answer: d.options[d.chosen ?? d.recommended]?.label })),
       notPromised: p.notPromised,
     },
@@ -292,18 +292,18 @@ export function deriveProofsUserPrompt(p: Proposal, useCases: UseCase[], models:
 }
 
 /** The derive step: pending proofs for the approved intents, or decisions that send the proposal back to review. */
-export async function deriveProofs(ask: AskJson, p: Proposal, useCases: UseCase[], setup: ProofSetup, opts: VerifyOptions = {}): Promise<Proposal> {
-  const out = (await ask({ step: "derive", system: DERIVE_PROOFS_SYSTEM, user: deriveProofsUserPrompt(p, useCases, setup.models, setup.subjects), schema: DERIVE_PROOFS_SCHEMA })) as DeriveV1Out;
-  return proofsFromDerivation(p, useCases, setup, out, opts);
+export async function deriveProofs(ask: AskJson, p: Proposal, features: Feature[], setup: ProofSetup, opts: VerifyOptions = {}): Promise<Proposal> {
+  const out = (await ask({ step: "derive", system: DERIVE_PROOFS_SYSTEM, user: deriveProofsUserPrompt(p, features, setup.models, setup.subjects), schema: DERIVE_PROOFS_SCHEMA })) as DeriveV1Out;
+  return proofsFromDerivation(p, features, setup, out, opts);
 }
 
 // ---------------------------------------------------------------------------
-// Derive from use cases: proofs straight from the established use cases
+// Derive from features: proofs straight from the established features
 // ---------------------------------------------------------------------------
 
-export const DERIVE_USECASE_PROOFS_SYSTEM = `You derive proofs for an application's ESTABLISHED use cases, in LSL (Lastro Spec Language).
+export const DERIVE_FEATURE_PROOFS_SYSTEM = `You derive proofs for an application's ESTABLISHED features, in LSL (Lastro Spec Language).
 
-Each use case's description was reviewed by people and states what the code does today. You are not changing anything: write deterministic checks that the code does what the description says.
+Each feature's description was reviewed by people and states what the code does today. You are not changing anything: write deterministic checks that the code does what the description says.
 
 LSL expressions are JSON:
   {"var":"in.<input>"} | {"var":"out.<output>"} | {"const": true|1|"admin"}
@@ -311,14 +311,14 @@ LSL expressions are JSON:
   {"call":"<def>", "args":[...]}
 Only use the variables and defs of the model the proof names. Each expression is returned as a JSON STRING.
 
-Each proof checks one use case ("useCase" is its id) and names its model and subject (from the ones declared):
+Each proof checks one feature ("feature" is its id) and names its model and subject (from the ones declared):
 - kind "clause": a formal if-then promise "for every input: requires => ensures" (requires is "" when there is no if-part). Prefer both directions. inputJson and expect are "".
 - kind "scenario": a concrete input (inputJson, a JSON object with every model input) and an LSL "expect" over in.* and out.*. requires and ensures are "".
 - Check only what the description states. Never weaken a proof to make it pass, and never assert behavior the description does not state.
-- Every use case to prove gets at least one proof, or goes in "unprovable" with the reason (no declared model expresses it, or what it states is beyond proof: external code, world facts, timing, human judgment). Never both.
-- Slugs are kebab-case and unique within a use case.`;
+- Every feature to prove gets at least one proof, or goes in "unprovable" with the reason (no declared model expresses it, or what it states is beyond proof: external code, world facts, timing, human judgment). Never both.
+- Slugs are kebab-case and unique within a feature.`;
 
-export const DERIVE_USECASE_PROOFS_SCHEMA = {
+export const DERIVE_FEATURE_PROOFS_SCHEMA = {
   type: "object",
   additionalProperties: false,
   required: ["proofs", "unprovable"],
@@ -328,9 +328,9 @@ export const DERIVE_USECASE_PROOFS_SCHEMA = {
       items: {
         type: "object",
         additionalProperties: false,
-        required: ["useCase", "slug", "name", "description", "model", "subject", "kind", "requires", "ensures", "assumptions", "inputJson", "expect"],
+        required: ["feature", "slug", "name", "description", "model", "subject", "kind", "requires", "ensures", "assumptions", "inputJson", "expect"],
         properties: {
-          useCase: STR,
+          feature: STR,
           slug: STR,
           name: STR,
           description: STR,
@@ -347,34 +347,34 @@ export const DERIVE_USECASE_PROOFS_SCHEMA = {
     },
     unprovable: {
       type: "array",
-      items: { type: "object", additionalProperties: false, required: ["useCase", "reason"], properties: { useCase: STR, reason: STR } },
+      items: { type: "object", additionalProperties: false, required: ["feature", "reason"], properties: { feature: STR, reason: STR } },
     },
   },
 };
 
-export function deriveUseCaseProofsUserPrompt(targets: UseCase[], useCases: UseCase[], models: Record<string, Model | MachineModel>, subjects: string[]): string {
+export function deriveFeatureProofsUserPrompt(targets: Feature[], features: Feature[], models: Record<string, Model | MachineModel>, subjects: string[]): string {
   const wanted = new Set(targets.map((u) => u.id));
   return JSON.stringify(
     {
       models,
       subjects,
-      useCasesToProve: targets.map((u) => ({ id: u.id, name: u.name, description: u.description })),
-      provenUseCases: useCases.filter((u) => !wanted.has(u.id) && passedProofs(u).length).map((u) => ({ id: u.id, name: u.name, proofs: proofView({ ...u, proofs: passedProofs(u) }) })),
+      featuresToProve: targets.map((u) => ({ id: u.id, name: u.name, description: u.description })),
+      provenFeatures: features.filter((u) => !wanted.has(u.id) && passedProofs(u).length).map((u) => ({ id: u.id, name: u.name, proofs: proofView({ ...u, proofs: passedProofs(u) }) })),
     },
     null,
     2,
   );
 }
 
-/** The derive step for established use cases: pending proofs, numbered inside each use case, or the reason it cannot be proved. */
-export async function deriveUseCaseProofs(ask: AskJson, useCases: UseCase[], ids: string[] | undefined, setup: ProofSetup): Promise<UseCaseDerivation> {
-  const targets = useCaseTargets(useCases, ids);
-  if (!targets.length) return { useCases: [], derived: [], unprovable: [] };
+/** The derive step for established features: pending proofs, numbered inside each feature, or the reason it cannot be proved. */
+export async function deriveFeatureProofs(ask: AskJson, features: Feature[], ids: string[] | undefined, setup: ProofSetup): Promise<FeatureDerivation> {
+  const targets = featureTargets(features, ids);
+  if (!targets.length) return { features: [], derived: [], unprovable: [] };
   const out = (await ask({
     step: "derive",
-    system: DERIVE_USECASE_PROOFS_SYSTEM,
-    user: deriveUseCaseProofsUserPrompt(targets, useCases, setup.models, setup.subjects),
-    schema: DERIVE_USECASE_PROOFS_SCHEMA,
-  })) as UseCaseDeriveOut;
-  return proofsFromUseCases(useCases, targets.map((u) => u.id), setup, out);
+    system: DERIVE_FEATURE_PROOFS_SYSTEM,
+    user: deriveFeatureProofsUserPrompt(targets, features, setup.models, setup.subjects),
+    schema: DERIVE_FEATURE_PROOFS_SCHEMA,
+  })) as FeatureDeriveOut;
+  return proofsFromFeatures(features, targets.map((u) => u.id), setup, out);
 }

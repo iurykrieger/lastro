@@ -4,7 +4,7 @@
   "name": "The recorded policy decides",
   "description": "A proposal is ready once it has the approvals of the policy it was extracted under, whatever the config says later.",
   "intent": "P-001.I-22",
-  "useCase": "UC-007",
+  "feature": "F-007",
   "model": "recorded_policy",
   "subject": "recorded_policy",
   "check": {

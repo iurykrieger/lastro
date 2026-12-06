@@ -4,7 +4,7 @@
   "name": "Status lifecycle",
   "description": "A proposal is open or changes-requested until approved, then approved, proving and proved as its proofs pass; applied and closed are kept.",
   "intent": "P-001.I-19",
-  "useCase": "UC-048",
+  "feature": "F-048",
   "model": "proposal_status",
   "subject": "proposal_status",
   "check": {

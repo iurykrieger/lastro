@@ -46,7 +46,7 @@ const RECEIPT = short(readFileSync(join(dir, ".lastro", "proposals", "P-001-ship
 OUT.applied = run("apply", "P-001").text;
 OUT.status = run("status").text;
 OUT.regress = run("regress", "./shipping.mjs").text;
-const USECASE = readFileSync(join(dir, ".lastro", "usecases", "UC-001-charge-shipping.json"), "utf8").trim();
+const FEATURE = readFileSync(join(dir, ".lastro", "features", "F-001-charge-shipping.json"), "utf8").trim();
 const PROOF = readFileSync(join(dir, ".lastro", "proof", "P-001.PF-01-free-from-100.json"), "utf8").trim();
 const DERIVE_REQUEST_KEYS = Object.keys(JSON.parse(readFileSync(r.body.request, "utf8")));
 
@@ -78,7 +78,7 @@ export const OUT = ${JSON.stringify(OUT, null, 2)};
 
 export const RECEIPT = ${JSON.stringify(RECEIPT)};
 
-export const USECASE = ${JSON.stringify(USECASE)};
+export const FEATURE = ${JSON.stringify(FEATURE)};
 
 export const PROOF = ${JSON.stringify(PROOF)};
 

@@ -4,7 +4,7 @@
   "name": "Policy read from config",
   "description": "approvals comes from review.approvals, else the legacy requiredApprovals, else 1, and is at least 1; submitterCanApprove defaults to true.",
   "intent": "P-001.I-20",
-  "useCase": "UC-007",
+  "feature": "F-007",
   "model": "config_policy",
   "subject": "config_policy",
   "check": {

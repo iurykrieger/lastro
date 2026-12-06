@@ -1,10 +1,10 @@
 {
   "id": "P-001.PF-07",
   "slug": "replaced-proof-must-be-the-use-cases",
-  "name": "Replaced proofs must belong to the use case",
-  "description": "A modify is accepted only when the proof it replaces exists and belongs to the use case it modifies.",
+  "name": "Replaced proofs must belong to the feature",
+  "description": "A modify is accepted only when the proof it replaces exists and belongs to the feature it modifies.",
   "intent": "P-001.I-13",
-  "useCase": "UC-002",
+  "feature": "F-002",
   "model": "extraction_rules",
   "subject": "extraction_rules",
   "check": {

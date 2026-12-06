@@ -86,8 +86,8 @@ public sealed class SignOff
 /// <summary>What still blocks "proved" after a run.</summary>
 public sealed record Due(List<string> Signoffs, List<string> Unexpected, List<string> ChangesRequested);
 
-/// <summary>What taking snapshots needs: the workspace folder, models, subjects and use cases.</summary>
-public sealed record SnapshotContext(string Dir, IReadOnlyDictionary<string, Model> Models, IReadOnlyDictionary<string, Subject> Subjects, IReadOnlyList<UseCase> UseCases);
+/// <summary>What taking snapshots needs: the workspace folder, models, subjects and features.</summary>
+public sealed record SnapshotContext(string Dir, IReadOnlyDictionary<string, Model> Models, IReadOnlyDictionary<string, Subject> Subjects, IReadOnlyList<Feature> Features);
 
 public static class Snapshots
 {
@@ -237,19 +237,19 @@ public static class Snapshots
         }
         foreach (var it in intents)
         {
-            var change = p.UseCases.FirstOrDefault(c => c.UseCase == it.UseCase);
-            var u = ctx.UseCases.FirstOrDefault(x => x.Id == it.UseCase);
+            var change = p.Features.FirstOrDefault(c => c.Feature == it.Feature);
+            var u = ctx.Features.FirstOrDefault(x => x.Id == it.Feature);
             if (side == "before" && u is null) continue; // a new feature has no before
             if (side == "after" && change?.Change == "remove") continue; // a removed one has no after
-            var proofs = (u?.Proofs ?? []).Concat(p.Proofs.Where(x => x.UseCase == it.UseCase)).ToList();
+            var proofs = (u?.Proofs ?? []).Concat(p.Proofs.Where(x => x.Feature == it.Feature)).ToList();
             var surfaces = (side == "after" ? change?.Surfaces : u?.Surfaces) ?? u?.Surfaces ?? change?.Surfaces ?? [];
             var io = proofs.Where(x => x.Check.Kind is "clause" or "scenario").Select(x => (x.Model, x.Subject)).Distinct()
                 .Where(k => ctx.Models.ContainsKey(k.Model) && ctx.Subjects.ContainsKey(k.Subject)).ToList();
             var kinds = Kinds(surfaces, io.Count > 0, false);
-            SnapshotRecord Rec(string kind) => new() { Intent = it.Id, Feature = it.UseCase, Kind = kind, Side = side };
+            SnapshotRecord Rec(string kind) => new() { Intent = it.Id, Feature = it.Feature, Kind = kind, Side = side };
             if (kinds.Contains("contract"))
                 foreach (var (m, _) in io)
-                    Write(PathOf(p.Id, side, $"model-{m}.json", it.UseCase, it.Id), Json2(new JsonObject { ["model"] = m, ["fields"] = ModelContract(ctx.Models[m]) }), Rec("contract"));
+                    Write(PathOf(p.Id, side, $"model-{m}.json", it.Feature, it.Id), Json2(new JsonObject { ["model"] = m, ["fields"] = ModelContract(ctx.Models[m]) }), Rec("contract"));
             if (kinds.Contains("examples"))
                 foreach (var (m, s) in io)
                 {
@@ -264,7 +264,7 @@ public static class Snapshots
                         catch (Exception e) { output = new JsonObject { ["error"] = e.Message }; }
                         rows.Add(new JsonObject { ["input"] = input.DeepClone(), [side] = output });
                     }
-                    Write(PathOf(p.Id, side, $"examples-{m}.json", it.UseCase, it.Id), Json2(new JsonObject { ["model"] = m, ["subject"] = s, ["wholeSpace"] = whole, ["rows"] = rows }), Rec("examples"));
+                    Write(PathOf(p.Id, side, $"examples-{m}.json", it.Feature, it.Id), Json2(new JsonObject { ["model"] = m, ["subject"] = s, ["wholeSpace"] = whole, ["rows"] = rows }), Rec("examples"));
                 }
         }
         foreach (var (rec, content) in taken)
@@ -338,21 +338,21 @@ public static class Snapshots
     }
 
     /// <summary>The receipt's map of the features the proposal changes and of the ones depending on them.</summary>
-    internal static List<string> FeatureMapSection(Proposal p, IReadOnlyList<UseCase> useCases)
+    internal static List<string> FeatureMapSection(Proposal p, IReadOnlyList<Feature> features)
     {
-        var features = useCases.Select(u =>
+        var linked = features.Select(u =>
         {
-            var c = p.UseCases.FirstOrDefault(x => x.UseCase == u.Id && x.Change == "modify");
+            var c = p.Features.FirstOrDefault(x => x.Feature == u.Id && x.Change == "modify");
             return c is null ? new Linked(u.Id, u.Slug, u.Name, u.Surfaces, u.DependsOn) : new Linked(u.Id, u.Slug, u.Name, c.Surfaces, c.DependsOn);
-        }).Concat(p.UseCases.Where(c => c.Change == "add").Select(c => new Linked(c.UseCase, c.Slug, c.Name, c.Surfaces, c.DependsOn))).ToList();
-        var removed = p.UseCases.Where(c => c.Change == "remove").Select(c => c.UseCase).ToList();
-        if (!features.Any(f => f.Surfaces is { Count: > 0 } || f.DependsOn is { Count: > 0 })) return [];
+        }).Concat(p.Features.Where(c => c.Change == "add").Select(c => new Linked(c.Feature, c.Slug, c.Name, c.Surfaces, c.DependsOn))).ToList();
+        var removed = p.Features.Where(c => c.Change == "remove").Select(c => c.Feature).ToList();
+        if (!linked.Any(f => f.Surfaces is { Count: > 0 } || f.DependsOn is { Count: > 0 })) return [];
         var L = new List<string> { "## Feature map", "" };
         try
         {
-            var map = Features.Build(features, removed);
-            var changed = p.UseCases.Select(c => c.UseCase).ToList();
-            var affected = Features.AffectedBy(map, changed);
+            var map = FeatureMaps.Build(linked, removed);
+            var changed = p.Features.Select(c => c.Feature).ToList();
+            var affected = FeatureMaps.AffectedBy(map, changed);
             L.Add(affected.Count > 0 ? $"Affected: {string.Join(", ", affected)} (their proofs and snapshots run again with this proposal's)." : "No other feature depends on the ones this proposal changes.");
             L.Add("");
             foreach (var f in map.Features.Where(x => changed.Contains(x.Id) || affected.Contains(x.Id)))

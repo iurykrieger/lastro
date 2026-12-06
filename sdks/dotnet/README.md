@@ -54,12 +54,12 @@ Feedback.AgentFeedback(proof);                         // failures with countere
 Proposals (the flow the CLI runs) are in `Proposals`, with the same rules and hashes as the TypeScript SDK:
 
 ```csharp
-var p = await Proposals.ExtractAsync(ask, new ProposeInput("P-001", prose, "ana", useCases, new ProposalPolicy()));
+var p = await Proposals.ExtractAsync(ask, new ProposeInput("P-001", prose, "ana", features, new ProposalPolicy()));
 p = Proposals.Review(p, "ana").Answer("D1", 1).ApproveAll().Done();
-p = Proposals.Approve(p, useCases);                                      // bound to the use cases' baseline
-p = await Proposals.DeriveAsync(ask, p, useCases, new ProofSetup(models, ["shipping_fee"]));
-var (proved, run) = await Proposals.ProveAsync(p, useCases, new RunOptions(subjects, models, RustProver.Locate()));
-var applied = Proposals.Apply(proved, useCases);                         // the use cases after the change
+p = Proposals.Approve(p, features);                                      // bound to the features' baseline
+p = await Proposals.DeriveAsync(ask, p, features, new ProofSetup(models, ["shipping_fee"]));
+var (proved, run) = await Proposals.ProveAsync(p, features, new RunOptions(subjects, models, RustProver.Locate()));
+var applied = Proposals.Apply(proved, features);                         // the features after the change
 ```
 
 The building blocks are public too: `Artifacts` (create, review, approve, carry a review over), `Plans`
@@ -71,13 +71,13 @@ The building blocks are public too: `Artifacts` (create, review, approve, carry 
 ```sh
 dotnet tool install --global --add-source ./nupkg Lastro.Cli   # after `dotnet pack`
 lastro init --model model.json --subject ./bin/MyApp.dll#MyApp.Shipping.Fee --approvals 1
-lastro propose prose.md --as ana             # a proposal (P-001) and its intents, against .lastro/usecases/
+lastro propose prose.md --as ana             # a proposal (P-001) and its intents, against .lastro/features/
 lastro review P-001 --as ana approve-all     # or amend / reject / answer / comment / reply / resolve / rewrite / recombine
 lastro derive P-001                          # the proofs of the approved intents
-lastro prove P-001                           # its proofs plus every use case's (regression); appends to runs.jsonl
+lastro prove P-001                           # its proofs plus every feature's (regression); appends to runs.jsonl
 lastro feedback P-001
-lastro apply P-001                           # attach the proofs to their use cases
-lastro regress                               # every use case's proofs alone
+lastro apply P-001                           # attach the proofs to their features
+lastro regress                               # every feature's proofs alone
 ```
 
 Every command prints one JSON object and keeps state in `.lastro/`. Exit codes: 0 ok, 1 not ok, 2 error,

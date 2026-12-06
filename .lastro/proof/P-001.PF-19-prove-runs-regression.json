@@ -2,9 +2,9 @@
   "id": "P-001.PF-19",
   "slug": "prove-runs-regression",
   "name": "Prove runs the regression",
-  "description": "A run is ok exactly when the proposal's proofs and the use cases' kept proofs pass; a failing kept proof is a regression.",
+  "description": "A run is ok exactly when the proposal's proofs and the features' kept proofs pass; a failing kept proof is a regression.",
   "intent": "P-001.I-30",
-  "useCase": "UC-049",
+  "feature": "F-049",
   "model": "prove_run",
   "subject": "prove_run",
   "check": {

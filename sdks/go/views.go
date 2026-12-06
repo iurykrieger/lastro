@@ -5,7 +5,7 @@ import (
 	"strings"
 )
 
-// Behavior views: pictures extracted with an intent (P-009, UC-073). A port of the TS SDK's views.ts:
+// Behavior views: pictures extracted with an intent (P-009, F-073). A port of the TS SDK's views.ts:
 // the same catalog, checks, warnings and stored shape, so hashes match.
 //
 // A view is a JSON document naming one picture from a fixed catalog and the fields it shows; it is never

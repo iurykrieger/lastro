@@ -8,7 +8,7 @@ import prose from "../../examples/shipping/prose.md?raw";
 import model from "../../examples/shipping/model.json?raw";
 import buggy from "../../examples/shipping/shipping-buggy.mjs?raw";
 import proposeAnswer from "../../examples/shipping/answers/propose.json?raw";
-import { RECEIPT, OUT, PROOF, USECASE } from "@/content/outputs";
+import { RECEIPT, OUT, PROOF, FEATURE } from "@/content/outputs";
 
 // ---------------------------------------------------------------------------
 // Introduction
@@ -66,18 +66,18 @@ export function Introduction() {
 
       <H2>What Lastro does</H2>
       <P>
-        Your application is a list of <A to="concepts/proposals">use cases</A>, each described as the code implements it and guarded by the proofs earlier
+        Your application is a list of <A to="concepts/proposals">features</A>, each described as the code implements it and guarded by the proofs earlier
         changes left behind. Every change starts as a proposal.
       </P>
       <Ol>
         <li>
-          <strong>Propose.</strong> An LLM reads your prose against the use cases and writes <A to="concepts/intents">intents</A>: each one adds, changes or removes
-          one use case, anchored to the words it came from, and lists the existing proofs it replaces on purpose. Ambiguities come back as{" "}
+          <strong>Propose.</strong> An LLM reads your prose against the features and writes <A to="concepts/intents">intents</A>: each one adds, changes or removes
+          one feature, anchored to the words it came from, and lists the existing proofs it replaces on purpose. Ambiguities come back as{" "}
           <A to="concepts/decisions">decision cards</A>, never as silent guesses.
         </li>
         <li>
           <strong>Review.</strong> People approve, amend or reject each intent, like the comments of a pull request. Your team's{" "}
-          <A to="concepts/review">policy</A> sets how many approvals an intent needs. The reviewed proposal is approved under a SHA-256 hash, bound to the use cases
+          <A to="concepts/review">policy</A> sets how many approvals an intent needs. The reviewed proposal is approved under a SHA-256 hash, bound to the features
           it was read against.
         </li>
         <li>
@@ -85,12 +85,12 @@ export function Introduction() {
           Lastro validates them and checks them for contradictions, which go back to the team as decisions.
         </li>
         <li>
-          <strong>Prove.</strong> Lastro checks the proposal's proofs and every use case's proofs against your code, deterministically, in two independent engines
+          <strong>Prove.</strong> Lastro checks the proposal's proofs and every feature's proofs against your code, deterministically, in two independent engines
           (TypeScript and Rust), and writes a <A to="concepts/receipts">receipt</A>. Failures and regressions come with counterexamples, as a brief for whoever
           writes the code.
         </li>
         <li>
-          <strong>Apply.</strong> When every proof passes, the proofs join their use cases as regression tests and the use cases take their new descriptions.
+          <strong>Apply.</strong> When every proof passes, the proofs join their features as regression tests and the features take their new descriptions.
         </li>
       </Ol>
 
@@ -267,8 +267,8 @@ export function Quickstart() {
           </P>
           <Code lang="json" title="stdout · exit 3" code={OUT.proposeNeedsLlm} />
           <P>
-            The request file holds the system prompt, the prose with the current use cases (none yet) and a JSON Schema. An agent answers it with its own model
-            and writes the answer to the path given. Ours adds one use case through four intents, and asks one question the prose leaves open:
+            The request file holds the system prompt, the prose with the current features (none yet) and a JSON Schema. An agent answers it with its own model
+            and writes the answer to the path given. Ours adds one feature through four intents, and asks one question the prose leaves open:
           </P>
           <Code lang="json" title=".lastro/llm/extract-….answer.json" code={proposeAnswer} />
           <P>Run the same command again. The proposal is <C>P-001</C>, in <C>.lastro/proposals/</C>:</P>
@@ -318,8 +318,8 @@ $ lastro review P-001 --as ana approve-all`}
         <Step title="Apply it">
           <Code lang="bash" code={`$ lastro apply P-001`} />
           <Code lang="json" title="stdout · exit 0" code={OUT.applied} />
-          <P>The use case now exists, and its four proofs, each in its own file in <C>.lastro/proof/</C>, are what every later change is checked against:</P>
-          <Code lang="json" title=".lastro/usecases/UC-001-charge-shipping.json" code={USECASE} />
+          <P>The feature now exists, and its four proofs, each in its own file in <C>.lastro/proof/</C>, are what every later change is checked against:</P>
+          <Code lang="json" title=".lastro/features/F-001-charge-shipping.json" code={FEATURE} />
           <Code lang="json" title=".lastro/proof/P-001.PF-01-free-from-100.json" code={PROOF} />
         </Step>
       </Steps>
@@ -337,8 +337,8 @@ $ lastro review P-001 --as ana approve-all`}
           The decision about discounts did not become code. It became a fact the team chose, recorded in the approved proposal.
         </li>
         <li>
-          The next change to shipping starts from <C>UC-001</C>: an intent that changes the threshold must list PF-01 as a proof it replaces, and every other proof
-          of the use case keeps running as a regression test.
+          The next change to shipping starts from <C>F-001</C>: an intent that changes the threshold must list PF-01 as a proof it replaces, and every other proof
+          of the feature keeps running as a regression test.
         </li>
       </Ul>
       <P>

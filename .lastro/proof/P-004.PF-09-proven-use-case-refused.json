@@ -1,12 +1,12 @@
 {
   "id": "P-004.PF-09",
   "slug": "proven-use-case-refused",
-  "name": "A use case with proofs is refused",
-  "description": "Naming a use case that has passed proofs is refused and derives nothing.",
+  "name": "A feature with proofs is refused",
+  "description": "Naming a feature that has passed proofs is refused and derives nothing.",
   "intent": "P-004.I-09",
-  "useCase": "UC-054",
-  "model": "usecase_derive",
-  "subject": "usecase_derive",
+  "feature": "F-054",
+  "model": "feature_derive",
+  "subject": "feature_derive",
   "check": {
     "kind": "clause",
     "ensures": {

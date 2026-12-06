@@ -1,7 +1,7 @@
 {
   "models": {
-    "next_use_case_id": {
-      "name": "next_use_case_id",
+    "next_feature_id": {
+      "name": "next_feature_id",
       "inputs": {
         "a": {
           "type": "int",
@@ -88,7 +88,7 @@
         "replacesAll": {
           "type": "bool"
         },
-        "beforeFromUseCase": {
+        "beforeFromFeature": {
           "type": "bool"
         }
       }
@@ -320,7 +320,7 @@
         "sameChange": {
           "type": "bool"
         },
-        "sameUseCase": {
+        "sameFeature": {
           "type": "bool"
         },
         "wording": {
@@ -385,7 +385,7 @@
         "supersededPasses": {
           "type": "bool"
         },
-        "emptyUseCase": {
+        "emptyFeature": {
           "type": "bool"
         }
       },
@@ -535,8 +535,8 @@
         }
       }
     },
-    "usecase_derive": {
-      "name": "usecase_derive",
+    "feature_derive": {
+      "name": "feature_derive",
       "inputs": {
         "hasPassed": {
           "type": "bool"
@@ -574,8 +574,8 @@
         }
       }
     },
-    "usecase_prove": {
-      "name": "usecase_prove",
+    "feature_prove": {
+      "name": "feature_prove",
       "inputs": {
         "status": {
           "type": "enum",
@@ -3027,9 +3027,9 @@
     }
   },
   "subjects": {
-    "next_use_case_id": {
+    "next_feature_id": {
       "module": "./sdks/typescript/subjects/proposals.mjs",
-      "export": "nextUseCaseId"
+      "export": "nextFeatureId"
     },
     "slug_check": {
       "module": "./sdks/typescript/subjects/proposals.mjs",
@@ -3088,20 +3088,20 @@
       "export": "applyRules"
     },
     "proof_files": {
-      "module": "./sdks/typescript/subjects/usecase-proofs.mjs",
+      "module": "./sdks/typescript/subjects/feature-proofs.mjs",
       "export": "proofFiles"
     },
     "apply_proof_files": {
-      "module": "./sdks/typescript/subjects/usecase-proofs.mjs",
+      "module": "./sdks/typescript/subjects/feature-proofs.mjs",
       "export": "applyProofFiles"
     },
-    "usecase_derive": {
-      "module": "./sdks/typescript/subjects/usecase-proofs.mjs",
-      "export": "usecaseDerive"
+    "feature_derive": {
+      "module": "./sdks/typescript/subjects/feature-proofs.mjs",
+      "export": "featureDerive"
     },
-    "usecase_prove": {
-      "module": "./sdks/typescript/subjects/usecase-proofs.mjs",
-      "export": "usecaseProve"
+    "feature_prove": {
+      "module": "./sdks/typescript/subjects/feature-proofs.mjs",
+      "export": "featureProve"
     },
     "change_kinds": {
       "module": "./sdks/typescript/subjects/pipeline.mjs",

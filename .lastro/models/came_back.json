@@ -1,1 +1,19 @@
-{ "name": "came_back", "inputs": { "textChanged": { "type": "bool" }, "moved": { "type": "bool" } }, "outputs": { "showsDiff": { "type": "bool" }, "saysMoved": { "type": "bool" } } }
+{
+  "name": "came_back",
+  "inputs": {
+    "textChanged": {
+      "type": "bool"
+    },
+    "moved": {
+      "type": "bool"
+    }
+  },
+  "outputs": {
+    "showsDiff": {
+      "type": "bool"
+    },
+    "saysMoved": {
+      "type": "bool"
+    }
+  }
+}

@@ -4,7 +4,7 @@
   "name": "The stream starts with the proposal and its proof ids",
   "description": "The first streamed event is start, naming the proposal and the ids of the proofs it runs.",
   "intent": "P-005.I-03",
-  "useCase": "UC-043",
+  "feature": "F-043",
   "model": "stream",
   "subject": "stream",
   "check": {

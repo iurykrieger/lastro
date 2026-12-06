@@ -1,12 +1,12 @@
 {
   "id": "P-004.PF-08",
   "slug": "inexpressible-use-case-listed",
-  "name": "A use case the models cannot express is listed",
-  "description": "A target use case the models cannot express gets no proof and is listed as unprovable.",
+  "name": "A feature the models cannot express is listed",
+  "description": "A target feature the models cannot express gets no proof and is listed as unprovable.",
   "intent": "P-004.I-08",
-  "useCase": "UC-054",
-  "model": "usecase_derive",
-  "subject": "usecase_derive",
+  "feature": "F-054",
+  "model": "feature_derive",
+  "subject": "feature_derive",
   "check": {
     "kind": "clause",
     "ensures": {

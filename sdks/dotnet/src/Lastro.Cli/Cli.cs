@@ -23,12 +23,12 @@ public static class Cli
           init [--model <model.json>] [--subject <assembly.dll>#<Namespace.Type.Method>] [--approvals N] [--submitter-cannot-approve]
                                                         start a .lastro/ workspace (or add a model to it)
           propose <prose-file> [--section <heading>] [--as <submitter>] [--proposal <P>]
-                                                        create a proposal and extract its intents against the use cases;
+                                                        create a proposal and extract its intents against the features;
                                                         --proposal re-extracts an existing one and keeps its review
           status [<P>]                                  proposals, or one proposal's intents and pending items
           review <P> --as <name> <action> ...           approve <I..> | approve-all | amend <I> <text> | reject <I> <note>
-                                                        answer <D> <option> | comment <I|PF|UC|prose> <text> | reply <T> <text>
-                                                        resolve <T> | rewrite <UC> <after> | recombine <UC> [instructions]
+                                                        answer <D> <option> | comment <I|PF|F|prose> <text> | reply <T> <text>
+                                                        resolve <T> | rewrite <F> <after> | recombine <F> [instructions]
                                                         after the proof run: signoff <I> | request-changes <I> <note>
                                                         accept <U>
           explore [<request.json>]                      explore a state machine over a recorded step table (stdin without a
@@ -36,18 +36,18 @@ public static class Cli
           map [<P>]                                     the feature map (surfaces and dependencies); with a proposal, the
                                                         features it changes and the ones affected
           derive <P>                                    derive the pending proofs of the approved intents
-          derive --usecases [UC-003,UC-016]             derive proofs straight from the established use cases (default:
-                                                        every use case with no passed proof) into .lastro/proof/
+          derive --features [F-003,F-016]             derive proofs straight from the established features (default:
+                                                        every feature with no passed proof) into .lastro/proof/
           prove [<P>] [<assembly.dll> --export <Namespace.Type.Method>] [--stream]
-                                                        run its proofs and every use case's proofs (regression);
+                                                        run its proofs and every feature's proofs (regression);
                                                         writes the receipt next to the proposal
-          prove --usecases [<assembly.dll> --export <Namespace.Type.Method>]
-                                                        run the use cases' pending proofs with every passed one; a pending
+          prove --features [<assembly.dll> --export <Namespace.Type.Method>]
+                                                        run the features' pending proofs with every passed one; a pending
                                                         proof that passes becomes a regression test
           feedback <P>                                  the last run's failures, as a brief for whoever writes the code
-          apply <P>                                     write the proofs to .lastro/proof/ and sync .lastro/usecases/
+          apply <P>                                     write the proofs to .lastro/proof/ and sync .lastro/features/
           regress [<assembly.dll> --export <Namespace.Type.Method>]
-                                                        run every use case's passed proofs alone
+                                                        run every feature's passed proofs alone
           ui [<P>] [--port N]                           the review UI, served by the TypeScript CLI (Node.js): prints the
                                                         proposal's page as { url, pid } (see lastro ui)
 
@@ -205,26 +205,26 @@ public static class Cli
             JsonFiles(File("proof")).Select(f => (File("proof", f), ReadJson<ProofEntry>(File("proof", f)))).ToList();
 
         /// <summary>
-        /// The use cases, each with its proofs from .lastro/proof/. A use case file that still carries a <c>proofs</c>
+        /// The features, each with its proofs from .lastro/proof/. A feature file that still carries a <c>proofs</c>
         /// list (written before proofs had their own files) is read as before; a proof file with the same id wins.
         /// </summary>
-        public List<UseCase> UseCases()
+        public List<Feature> Features()
         {
             var files = ProofFiles().Select(x => x.Proof).ToList();
-            return JsonFiles(File("usecases")).Select(f =>
+            return JsonFiles(File("features")).Select(f =>
             {
-                var u = ReadJson<UseCase>(File("usecases", f));
-                var own = files.Where(x => x.UseCase == u.Id).ToList();
+                var u = ReadJson<Feature>(File("features", f));
+                var own = files.Where(x => x.Feature == u.Id).ToList();
                 var ids = own.Select(x => x.Id).ToHashSet(StringComparer.Ordinal);
                 u.Proofs = [.. u.Proofs.Where(x => !ids.Contains(x.Id)), .. own];
                 return u;
             }).ToList();
         }
 
-        /// <summary>Writes a use case without its proofs, each proof to its own file, and deletes the files of proofs it no longer has.</summary>
-        public void WriteUseCase(UseCase u)
+        /// <summary>Writes a feature without its proofs, each proof to its own file, and deletes the files of proofs it no longer has.</summary>
+        public void WriteFeature(Feature u)
         {
-            WriteJson(File("usecases", Proposals.FileNameOf(u.Id, u.Slug)), Obj(("id", u.Id), ("slug", u.Slug), ("name", u.Name), ("description", u.Description),
+            WriteJson(File("features", Proposals.FileNameOf(u.Id, u.Slug)), Obj(("id", u.Id), ("slug", u.Slug), ("name", u.Name), ("description", u.Description),
                 ("history", LastroJson.ToNode(u.History))));
             var keep = new HashSet<string>(StringComparer.Ordinal);
             foreach (var pr in u.Proofs)
@@ -233,13 +233,13 @@ public static class Cli
                 keep.Add(path);
                 WriteJson(path, pr);
             }
-            foreach (var x in ProofFiles().Where(x => x.Proof.UseCase == u.Id && !keep.Contains(x.File))) System.IO.File.Delete(x.File);
+            foreach (var x in ProofFiles().Where(x => x.Proof.Feature == u.Id && !keep.Contains(x.File))) System.IO.File.Delete(x.File);
         }
 
-        public void RemoveUseCase(UseCase u)
+        public void RemoveFeature(Feature u)
         {
-            System.IO.File.Delete(File("usecases", Proposals.FileNameOf(u.Id, u.Slug)));
-            foreach (var x in ProofFiles().Where(x => x.Proof.UseCase == u.Id)) System.IO.File.Delete(x.File);
+            System.IO.File.Delete(File("features", Proposals.FileNameOf(u.Id, u.Slug)));
+            foreach (var x in ProofFiles().Where(x => x.Proof.Feature == u.Id)) System.IO.File.Delete(x.File);
         }
 
         public List<Proposal> All() => JsonFiles(File("proposals")).Select(f => ReadJson<Proposal>(File("proposals", f))).ToList();
@@ -353,15 +353,15 @@ public static class Cli
     }
 
     /// <summary>One proposal as the CLI prints it, key for key the TS CLI's summary().</summary>
-    private static JsonObject Summary(Proposal p, IReadOnlyList<UseCase> useCases)
+    private static JsonObject Summary(Proposal p, IReadOnlyList<Feature> features)
     {
         var described = new Dictionary<string, string>(StringComparer.Ordinal);
-        foreach (var x in useCases.SelectMany(u => u.Proofs)) described[x.Id] = x.Description;
+        foreach (var x in features.SelectMany(u => u.Proofs)) described[x.Id] = x.Description;
         var pending = Proposals.Pending(p);
         var changes = new JsonArray();
-        foreach (var c in p.UseCases)
+        foreach (var c in p.Features)
         {
-            var o = Obj(("useCase", c.UseCase), ("slug", c.Slug), ("change", c.Change), ("name", c.Name));
+            var o = Obj(("feature", c.Feature), ("slug", c.Slug), ("change", c.Change), ("name", c.Name));
             if (c.Stale == true) o["stale"] = true;
             o["intents"] = Strings(c.Intents);
             changes.Add(o);
@@ -369,12 +369,12 @@ public static class Cli
         var intents = new JsonArray();
         foreach (var i in p.Intents)
         {
-            var entry = Obj(("id", i.Id), ("change", i.Change), ("useCase", i.UseCase), ("status", i.Status), ("approvals", Strings(i.Approvals)),
+            var entry = Obj(("id", i.Id), ("change", i.Change), ("feature", i.Feature), ("status", i.Status), ("approvals", Strings(i.Approvals)),
                 ("name", i.Name), ("description", i.Description), ("provability", i.Provability),
                 ("replaces", new JsonArray([.. i.Replaces.Select(r => (JsonNode)Obj(("proof", r.Proof), ("reason", r.Reason), ("description", described.TryGetValue(r.Proof, out var d) ? d : null)))])));
             if (i.Previous is { } pw)
             {
-                entry["previous"] = Obj(("description", pw.Description), ("useCase", pw.UseCase), ("approvals", Strings(pw.Approvals)));
+                entry["previous"] = Obj(("description", pw.Description), ("feature", pw.Feature), ("approvals", Strings(pw.Approvals)));
                 if (pw.Views is { Count: > 0 }) entry["previous"]!["views"] = LastroJson.ToNode(pw.Views);
             }
             if (i.Views is { Count: > 0 }) entry["views"] = new JsonArray([.. i.Views.Select(v => (JsonNode)Obj(("kind", v.Kind), ("title", v.Title)))]);
@@ -390,13 +390,13 @@ public static class Cli
         var proofs = new JsonArray();
         foreach (var x in p.Proofs)
         {
-            var o = Obj(("id", x.Id), ("intent", x.Intent), ("useCase", x.UseCase), ("kind", x.Check.Kind), ("description", x.Description), ("status", x.Status));
+            var o = Obj(("id", x.Id), ("intent", x.Intent), ("feature", x.Feature), ("kind", x.Check.Kind), ("description", x.Description), ("status", x.Status));
             if (x.Replaces is { Count: > 0 }) o["replaces"] = Strings(x.Replaces);
             proofs.Add(o);
         }
         return With(Obj(
             ("proposal", Obj(("id", p.Id), ("slug", p.Slug), ("name", p.Name), ("status", p.Status), ("submittedBy", p.SubmittedBy), ("policy", LastroJson.ToNode(p.Policy)), ("approved", p.Hash is not null))),
-            ("useCases", changes), ("intents", intents), ("decisions", decisions), ("threads", threads), ("supersedes", Strings(p.Supersedes)),
+            ("features", changes), ("intents", intents), ("decisions", decisions), ("threads", threads), ("supersedes", Strings(p.Supersedes)),
             ("proofs", proofs), ("pending", Strings(pending)), ("ready", pending.Count == 0)), EvidenceOf(p));
     }
 
@@ -423,10 +423,10 @@ public static class Cli
         return new ProofSetup(cfg.Models, subjects.Count > 0 ? subjects : [.. cfg.Order], cfg.Machines);
     }
 
-    private static string WriteReceipt(Workspace ws, Proposal p, IReadOnlyList<UseCase> useCases)
+    private static string WriteReceipt(Workspace ws, Proposal p, IReadOnlyList<Feature> features)
     {
         var path = ws.ProposalPath(p, ".receipt.md");
-        File.WriteAllText(path, Proposals.RenderReceipt(p, useCases) + "\n");
+        File.WriteAllText(path, Proposals.RenderReceipt(p, features) + "\n");
         return path;
     }
 
@@ -575,7 +575,7 @@ public static class Cli
                     var text = File.ReadAllText(proseFile);
                     if (args.Flags.TryGetValue("section", out var section)) text = Section(text, section);
                     var prose = text.Trim();
-                    var useCases = ws.UseCases();
+                    var features = ws.Features();
                     // A prose file already in .lastro/proposals/ named <id>-<slug>.md names its proposal: re-extract it if it exists.
                     var inProposals = Path.GetDirectoryName(proseFile) == ws.File("proposals");
                     var named = inProposals ? Regex.Match(Path.GetFileName(proseFile), "^(P-\\d+)-([a-z0-9]+(?:-[a-z0-9]+)*)\\.md$") : Match.Empty;
@@ -587,12 +587,12 @@ public static class Cli
                     if (string.IsNullOrEmpty(submittedBy)) submittedBy = Environment.GetEnvironmentVariable("LASTRO_USER");
                     if (string.IsNullOrEmpty(submittedBy)) submittedBy = "submitter";
                     var warnings = new List<string>();
-                    var p = await Proposals.ExtractAsync(PickAsk(args, ws.Dir), new ProposeInput(id, prose, submittedBy, useCases, cfg.Review, Proposals.ReservedUseCaseIds(all, id), previous, cfg.Models, warnings)).ConfigureAwait(false);
+                    var p = await Proposals.ExtractAsync(PickAsk(args, ws.Dir), new ProposeInput(id, prose, submittedBy, features, cfg.Review, Proposals.ReservedFeatureIds(all, id), previous, cfg.Models, warnings)).ConfigureAwait(false);
                     if (previous is not null)
                     {
                         p = Proposals.CarryReview(previous, p);
-                        // Every review carried over and nothing waits: the reviewer's approval stands, bound to the current use cases.
-                        if (Proposals.Pending(p).Count == 0 && string.IsNullOrEmpty(p.Hash)) p = Proposals.Approve(p, useCases);
+                        // Every review carried over and nothing waits: the reviewer's approval stands, bound to the current features.
+                        if (Proposals.Pending(p).Count == 0 && string.IsNullOrEmpty(p.Hash)) p = Proposals.Approve(p, features);
                         p.Slug = previous.Slug; // slugs are stable
                     }
                     else if (named.Success) p.Slug = named.Groups[2].Value;
@@ -603,7 +603,7 @@ public static class Cli
                         File.WriteAllText(md, prose + "\n");
                         if (inProposals && !named.Success) File.Delete(proseFile); // a draft in .lastro/proposals/ becomes <id>-<slug>.md
                     }
-                    var body = With(Obj(("status", "proposed"), ("file", ws.ProposalPath(p, ".json"))), Summary(p, useCases));
+                    var body = With(Obj(("status", "proposed"), ("file", ws.ProposalPath(p, ".json"))), Summary(p, features));
                     if (warnings.Count > 0) body["warnings"] = Strings(warnings);
                     return (Proposals.Pending(p).Count == 0 ? 0 : 1, body);
                 }
@@ -622,21 +622,21 @@ public static class Cli
                 }
                 case "map":
                 {
-                    var useCases = ws.UseCases();
+                    var features = ws.Features();
                     var p = rest.Count > 0 ? ws.Proposal(rest[0]) : null;
-                    var live = p?.UseCases ?? [];
-                    var features = useCases.Select(u => live.FirstOrDefault(x => x.UseCase == u.Id && x.Change == "modify") is { } c
+                    var live = p?.Features ?? [];
+                    var linked = features.Select(u => live.FirstOrDefault(x => x.Feature == u.Id && x.Change == "modify") is { } c
                             ? new Linked(u.Id, u.Slug, u.Name, c.Surfaces, c.DependsOn) : new Linked(u.Id, u.Slug, u.Name, u.Surfaces, u.DependsOn))
-                        .Concat(live.Where(c => c.Change == "add").Select(c => new Linked(c.UseCase, c.Slug, c.Name, c.Surfaces, c.DependsOn))).ToList();
+                        .Concat(live.Where(c => c.Change == "add").Select(c => new Linked(c.Feature, c.Slug, c.Name, c.Surfaces, c.DependsOn))).ToList();
                     try
                     {
-                        var map = Features.Build(features, live.Where(c => c.Change == "remove").Select(c => c.UseCase).ToList());
-                        var changed = live.Select(c => c.UseCase).ToList();
-                        var affected = p is not null ? Features.AffectedBy(map, changed) : [];
+                        var map = FeatureMaps.Build(linked, live.Where(c => c.Change == "remove").Select(c => c.Feature).ToList());
+                        var changed = live.Select(c => c.Feature).ToList();
+                        var affected = p is not null ? FeatureMaps.AffectedBy(map, changed) : [];
                         var body = Obj(("status", "map"));
                         if (p is not null) With(body, Obj(("proposal", p.Id), ("changed", Strings(changed)), ("affected", Strings(affected))));
                         return (0, With(body, Obj(("features", LastroJson.ToNode(map.Features)), ("unreachable", Strings(map.Features.Where(f => !f.Reachable).Select(f => f.Id))),
-                            ("text", Features.Render(map, affected)))));
+                            ("text", FeatureMaps.Render(map, affected)))));
                     }
                     catch (FeatureMapException e)
                     {
@@ -645,30 +645,30 @@ public static class Cli
                 }
                 case "status":
                 {
-                    var useCases = ws.UseCases();
+                    var features = ws.Features();
                     var reference = Arg(rest, 0) is { Length: > 0 } r0 ? r0 : args.Flags.GetValueOrDefault("proposal");
                     if (string.IsNullOrEmpty(reference))
                     {
                         var all = ws.All();
                         var list = new JsonArray([.. all.Select(p => (JsonNode)Obj(("id", p.Id), ("slug", p.Slug), ("name", p.Name), ("status", p.Status), ("pending", Proposals.Pending(p).Count)))]);
                         var open = all.Count(p => p.Status is not ("applied" or "closed"));
-                        var body = Obj(("status", "status"), ("useCases", useCases.Count), ("proofs", useCases.Sum(u => Proposals.PassedProofs(u).Count)));
-                        var proofs = useCases.SelectMany(u => u.Proofs).ToList();
+                        var body = Obj(("status", "status"), ("features", features.Count), ("proofs", features.Sum(u => Proposals.PassedProofs(u).Count)));
+                        var proofs = features.SelectMany(u => u.Proofs).ToList();
                         if (proofs.Where(x => x.Status == "pending").Select(x => x.Id).ToList() is { Count: > 0 } pending) body["pendingProofs"] = Strings(pending);
                         if (proofs.Where(x => x.Status == "failed").Select(x => x.Id).ToList() is { Count: > 0 } failed) body["failedProofs"] = Strings(failed);
-                        body["unproved"] = Strings(useCases.Where(u => Proposals.PassedProofs(u).Count == 0).Select(u => u.Id));
+                        body["unproved"] = Strings(features.Where(u => Proposals.PassedProofs(u).Count == 0).Select(u => u.Id));
                         body["proposals"] = list;
                         return (open > 0 ? 1 : 0, body);
                     }
                     var one = ws.Proposal(reference);
-                    return (Proposals.Pending(one).Count == 0 ? 0 : 1, With(Obj(("status", "status")), Summary(one, useCases)));
+                    return (Proposals.Pending(one).Count == 0 ? 0 : 1, With(Obj(("status", "status")), Summary(one, features)));
                 }
                 case "review":
                 {
                     if (!args.Flags.TryGetValue("as", out var who) || who == "true") throw new ExitException(2, Obj(("error", "review needs --as <name>")));
                     if (rest.Count < 2) throw new ExitException(2, Obj(("error", "review needs a proposal and an action"), ("usage", Usage)));
                     var (reference, action, xs) = (rest[0], rest[1], rest.Skip(2).ToList());
-                    var useCases = ws.UseCases();
+                    var features = ws.Features();
                     var r = Proposals.Review(ws.Proposal(reference), who);
                     var tail = string.Join(" ", xs.Skip(1));
                     switch (action)
@@ -696,45 +696,45 @@ public static class Cli
                         default: throw new ExitException(2, Obj(("error", $"unknown review action {action}"), ("usage", Usage)));
                     }
                     var p = r.Done();
-                    // Fully reviewed: approve it, bound to the current use cases.
+                    // Fully reviewed: approve it, bound to the current features.
                     if (Proposals.Pending(p).Count == 0 && p.Hash is null)
                     {
-                        if (Proposals.BaselineOf(useCases) != p.Baseline)
+                        if (Proposals.BaselineOf(features) != p.Baseline)
                         {
                             ws.WriteProposal(p);
-                            throw new ExitException(1, Obj(("status", "stale"), ("error", $"the use cases changed since {p.Id} was extracted: run `lastro propose <prose-file> --proposal {p.Id}` again")));
+                            throw new ExitException(1, Obj(("status", "stale"), ("error", $"the features changed since {p.Id} was extracted: run `lastro propose <prose-file> --proposal {p.Id}` again")));
                         }
-                        p = Proposals.Approve(p, useCases);
+                        p = Proposals.Approve(p, features);
                     }
                     ws.WriteProposal(p);
-                    return (0, With(Obj(("status", "reviewed"), ("reviewer", who)), Summary(p, useCases)));
+                    return (0, With(Obj(("status", "reviewed"), ("reviewer", who)), Summary(p, features)));
                 }
-                case "derive" when args.Flags.TryGetValue("usecases", out var ucFlag):
+                case "derive" when args.Flags.TryGetValue("features", out var ucFlag):
                 {
                     var cfg = ws.Config();
-                    var useCases = ws.UseCases();
-                    var ids = Proposals.IsUseCaseList(ucFlag) ? ucFlag.Split(',').Select(x => x.Trim()).ToList() : null;
-                    var d = await Proposals.DeriveUseCasesAsync(PickAsk(args, ws.Dir), useCases, ids, Setup(cfg)).ConfigureAwait(false);
-                    foreach (var u in d.UseCases) ws.WriteUseCase(u);
-                    if (d.UseCases.Count == 0) return (0, Obj(("status", "nothing-to-derive"), ("note", "every use case has passed proofs")));
+                    var features = ws.Features();
+                    var ids = Proposals.IsFeatureList(ucFlag) ? ucFlag.Split(',').Select(x => x.Trim()).ToList() : null;
+                    var d = await Proposals.DeriveFeaturesAsync(PickAsk(args, ws.Dir), features, ids, Setup(cfg)).ConfigureAwait(false);
+                    foreach (var u in d.Features) ws.WriteFeature(u);
+                    if (d.Features.Count == 0) return (0, Obj(("status", "nothing-to-derive"), ("note", "every feature has passed proofs")));
                     var list = new JsonArray();
-                    foreach (var u in d.UseCases)
+                    foreach (var u in d.Features)
                     {
-                        var mine = d.Derived.Where(x => x.UseCase == u.Id).ToList();
+                        var mine = d.Derived.Where(x => x.Feature == u.Id).ToList();
                         if (mine.Count == 0) continue;
                         list.Add(Obj(("id", u.Id), ("name", u.Name), ("proofs", new JsonArray([.. mine.Select(x => (JsonNode)Obj(("id", x.Id), ("description", x.Description), ("kind", x.Check.Kind)))]))));
                     }
-                    var unprovable = new JsonArray([.. d.Unprovable.Select(x => (JsonNode)Obj(("useCase", x.UseCase), ("reason", x.Reason)))]);
-                    return (0, Obj(("status", "derived"), ("useCases", list), ("unprovable", unprovable), ("next", "lastro prove --usecases")));
+                    var unprovable = new JsonArray([.. d.Unprovable.Select(x => (JsonNode)Obj(("feature", x.Feature), ("reason", x.Reason)))]);
+                    return (0, Obj(("status", "derived"), ("features", list), ("unprovable", unprovable), ("next", "lastro prove --features")));
                 }
-                case "prove" when args.Flags.TryGetValue("usecases", out var ucFlag):
+                case "prove" when args.Flags.TryGetValue("features", out var ucFlag):
                 {
                     var cfg = ws.Config();
                     var files = ucFlag.EndsWith(".dll", StringComparison.OrdinalIgnoreCase) ? [ucFlag, .. rest] : rest;
-                    var (changed, run) = await Proposals.ProveUseCasesAsync(ws.UseCases(), new RunOptions(SubjectsOf(args, files, cfg, ws, null), cfg.Models, RustProver.Locate(), Machines: cfg.Machines, Drive: ws.Drive(cfg))).ConfigureAwait(false);
-                    foreach (var u in changed) ws.WriteUseCase(u);
+                    var (changed, run) = await Proposals.ProveFeaturesAsync(ws.Features(), new RunOptions(SubjectsOf(args, files, cfg, ws, null), cfg.Models, RustProver.Locate(), Machines: cfg.Machines, Drive: ws.Drive(cfg))).ConfigureAwait(false);
+                    foreach (var u in changed) ws.WriteFeature(u);
                     var body = Obj(("status", run.Ok ? "passed" : "failed"), ("ok", run.Ok), ("enginesAgree", run.EnginesAgree is { } ea ? JsonValue.Create(ea) : null),
-                        ("passed", Strings(run.Outcomes.Where(x => x.Role == "usecase" && x.Passed).Select(x => x.Proof))),
+                        ("passed", Strings(run.Outcomes.Where(x => x.Role == "feature" && x.Passed).Select(x => x.Proof))),
                         ("failed", Strings(run.Failed)), ("regressions", Strings(run.Regressions)),
                         ("failures", new JsonArray([.. run.Outcomes.Where(x => !x.Passed).Select(x => LastroJson.ToNode(x))])),
                         ("unproved", Strings(run.Unproved)));
@@ -744,25 +744,25 @@ public static class Cli
                 case "derive":
                 {
                     var cfg = ws.Config();
-                    var useCases = ws.UseCases();
+                    var features = ws.Features();
                     var p = ws.Proposal(Arg(rest, 0));
                     if (p.Hash is null) throw new ExitException(1, Obj(("status", "review-pending"), ("pending", Strings(Proposals.Pending(p)))));
-                    var next = await Proposals.DeriveAsync(PickAsk(args, ws.Dir), p, useCases, Setup(cfg)).ConfigureAwait(false);
+                    var next = await Proposals.DeriveAsync(PickAsk(args, ws.Dir), p, features, Setup(cfg)).ConfigureAwait(false);
                     ws.WriteProposal(next);
                     if (next.Hash is null)
                         return (1, With(Obj(("status", "back-to-review"), ("note", $"Derivation raised decisions. Answer them with `lastro review {next.Id} --as <name> answer <D> <option>`, review the intents they reopened, and run `lastro derive {next.Id}` again.")),
-                            Summary(next, useCases)));
-                    return (0, With(Obj(("status", "derived")), Summary(next, useCases)));
+                            Summary(next, features)));
+                    return (0, With(Obj(("status", "derived")), Summary(next, features)));
                 }
                 case "prove":
                 {
                     var cfg = ws.Config();
-                    var useCases = ws.UseCases();
+                    var features = ws.Features();
                     var p = ws.Proposal(rest.FirstOrDefault(x => !x.EndsWith(".dll", StringComparison.OrdinalIgnoreCase)));
                     var stream = args.Flags.ContainsKey("stream") ? emit : null;
                     var subjects = SubjectsOf(args, rest, cfg, ws, stream);
                     stream?.Invoke(Obj(("event", "start"), ("proposal", p.Id), ("proofs", Strings(p.Proofs.Select(x => x.Id)))));
-                    var (proposal, run) = await Proposals.ProveAsync(p, useCases, new RunOptions(subjects, cfg.Models, RustProver.Locate(), Machines: cfg.Machines, Drive: ws.Drive(cfg))).ConfigureAwait(false);
+                    var (proposal, run) = await Proposals.ProveAsync(p, features, new RunOptions(subjects, cfg.Models, RustProver.Locate(), Machines: cfg.Machines, Drive: ws.Drive(cfg))).ConfigureAwait(false);
                     if (stream is not null)
                     {
                         foreach (var o in run.Outcomes)
@@ -778,13 +778,13 @@ public static class Cli
                         // As in the TS CLI, a failure to take snapshots never fails the run; the receipt shows what was taken.
                         try
                         {
-                            proposal = Proposals.WithStatus(await Snapshots.Take(proposal, "after", new SnapshotContext(ws.Dir, cfg.Models, subjects, useCases)).ConfigureAwait(false));
+                            proposal = Proposals.WithStatus(await Snapshots.Take(proposal, "after", new SnapshotContext(ws.Dir, cfg.Models, subjects, features)).ConfigureAwait(false));
                         }
                         catch (Exception e) when (e is IOException or InvalidOperationException or System.Text.Json.JsonException or ProposalException) { }
                     }
                     ws.WriteProposal(proposal);
                     ws.AppendRun(proposal, run);
-                    var receipt = WriteReceipt(ws, proposal, useCases);
+                    var receipt = WriteReceipt(ws, proposal, features);
                     var due = Proposals.DueOf(proposal);
                     var waiting = new JsonObject();
                     if (due.Signoffs.Count > 0) waiting["signoffsDue"] = Strings(due.Signoffs);
@@ -792,23 +792,23 @@ public static class Cli
                     if (due.ChangesRequested.Count > 0) waiting["changesRequested"] = Strings(due.ChangesRequested);
                     var status = !run.Ok ? "not-proved" : proposal.Status == "proved" ? "proved" : "waiting-for-review";
                     return (run.Ok ? 0 : 1, With(With(With(Obj(("status", status), ("proposal", proposal.Id)), RunBody(run)), waiting),
-                        Obj(("receipt", receipt), ("feedback", Proposals.Feedback(proposal, useCases)))));
+                        Obj(("receipt", receipt), ("feedback", Proposals.Feedback(proposal, features)))));
                 }
                 case "feedback":
                 {
-                    var useCases = ws.UseCases();
+                    var features = ws.Features();
                     var p = ws.Proposal(Arg(rest, 0));
-                    return (p.LastRun is { Ok: true } ? 0 : 1, Obj(("status", "feedback"), ("proposal", p.Id), ("feedback", Proposals.Feedback(p, useCases))));
+                    return (p.LastRun is { Ok: true } ? 0 : 1, Obj(("status", "feedback"), ("proposal", p.Id), ("feedback", Proposals.Feedback(p, features))));
                 }
                 case "apply":
                 {
-                    var useCases = ws.UseCases();
+                    var features = ws.Features();
                     var p = ws.Proposal(Arg(rest, 0));
-                    var applied = Proposals.Apply(p, useCases);
-                    foreach (var u in useCases.Where(u => applied.Removed.Contains(u.Id))) ws.RemoveUseCase(u);
-                    foreach (var u in applied.UseCases.Where(u => applied.Written.Contains(u.Id))) ws.WriteUseCase(u);
+                    var applied = Proposals.Apply(p, features);
+                    foreach (var u in features.Where(u => applied.Removed.Contains(u.Id))) ws.RemoveFeature(u);
+                    foreach (var u in applied.Features.Where(u => applied.Written.Contains(u.Id))) ws.WriteFeature(u);
                     ws.WriteProposal(applied.Proposal);
-                    var receipt = WriteReceipt(ws, applied.Proposal, useCases);
+                    var receipt = WriteReceipt(ws, applied.Proposal, features);
                     return (0, Obj(("status", "applied"), ("proposal", p.Id), ("written", Strings(applied.Written)), ("removed", Strings(applied.Removed)),
                         ("baseline", applied.Baseline), ("unproved", Strings(p.LastRun?.Unproved ?? [])), ("receipt", receipt)));
                 }
@@ -817,8 +817,8 @@ public static class Cli
                 case "regress":
                 {
                     var cfg = ws.Config();
-                    var useCases = ws.UseCases();
-                    var run = await Proposals.RegressAsync(useCases, new RunOptions(SubjectsOf(args, rest, cfg, ws, null), cfg.Models, RustProver.Locate(), Machines: cfg.Machines, Drive: ws.Drive(cfg))).ConfigureAwait(false);
+                    var features = ws.Features();
+                    var run = await Proposals.RegressAsync(features, new RunOptions(SubjectsOf(args, rest, cfg, ws, null), cfg.Models, RustProver.Locate(), Machines: cfg.Machines, Drive: ws.Drive(cfg))).ConfigureAwait(false);
                     return (run.Ok ? 0 : 1, With(Obj(("status", run.Ok ? "no-regressions" : "regressions")), RunBody(run)));
                 }
                 default:

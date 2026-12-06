@@ -43,7 +43,7 @@ export function readBoard(files: Files): Board | null {
   const intents: IntentRow[] = (p.intents ?? []).map((i: Json) => {
     const approvals = counts(i)
     const status = i.status === 'rejected' ? 'rejected' : approvals >= required ? 'approved' : 'pending'
-    return { id: short(i.id), useCase: i.useCase, statement: i.description, status, approvals, required, replaces: (i.replaces ?? []).map((r: Json) => r.proof) }
+    return { id: short(i.id), feature: i.feature, statement: i.description, status, approvals, required, replaces: (i.replaces ?? []).map((r: Json) => r.proof) }
   })
   const decisions = (p.decisions ?? []).map((d: Json) => ({ id: d.id, question: d.question, answered: d.chosen !== undefined && d.chosen !== null }))
   const board: Board = {

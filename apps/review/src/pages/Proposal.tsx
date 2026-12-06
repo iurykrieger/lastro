@@ -83,71 +83,32 @@ function Conversation({ p }: { p: Proposal }) {
   );
 }
 
-/** The proofs derived for an intent, and the existing proofs it replaces. */
-function IntentProofs({ p, it, proofs }: { p: Proposal; it: ProposalIntent; proofs: Map<string, ProofEntry> }) {
-  const mine = p.proofs.filter((pf) => pf.intent === it.id);
-  return (
-    <section className="grid gap-2" aria-labelledby={`${it.id}-proofs`} data-testid="intent-proofs">
-      <h3 id={`${it.id}-proofs`} className="type-name">
-        Proofs{" "}
-        <span className="text-xs tabular-nums text-muted-foreground" data-count>
-          {mine.length}
-        </span>
-      </h3>
-      {!mine.length && (
-        <p className="measure type-meta">
-          No proofs yet: they are derived from this intent once the proposal is approved (<code>lastro derive</code>).
-        </p>
-      )}
-      <ul className="grid gap-2">
-        {mine.map((pf) => (
-          <li key={pf.id} className="rounded-lg border bg-card p-3" data-testid="proof">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="type-id text-muted-foreground">{pf.id}</span>
-              <span className="type-name">{pf.name}</span>
-              <Badge variant={pf.status === "passed" ? "proved" : pf.status === "failed" ? "fail" : "outline"}>{pf.verdict ?? pf.status}</Badge>
-            </div>
-            <p className="measure mt-1 type-body">{pf.description}</p>
-          </li>
-        ))}
-      </ul>
-      {it.replaces.length > 0 && (
-        <p className="type-meta">
-          Replaces{" "}
-          {it.replaces.map((r) => (
-            <span key={r.proof} className="type-id" title={proofs.get(r.proof)?.name}>
-              {r.proof}{" "}
-            </span>
-          ))}
-        </p>
-      )}
-    </section>
-  );
-}
-
-/** The selected intent in its own column: its use case before and after, and the intent with its review buttons. */
-function IntentDetail({ p, it, proofs, behavior }: { p: Proposal; it: ProposalIntent; proofs: Map<string, ProofEntry>; behavior: boolean }) {
+/**
+ * The selected intent's detail, everything about it in one column (P-020): its feature before and after, the intent
+ * with its quote, proofs and review buttons, its place in the feature map and the features it depends on, its
+ * threads, and its Behavior pictures.
+ */
+function IntentDetail({ p, it, proofs }: { p: Proposal; it: ProposalIntent; proofs: Map<string, ProofEntry> }) {
   const change = p.useCases.find((c) => c.useCase === it.useCase);
   return (
     <div className="grid gap-4" data-testid="intent-detail" data-intent-detail={it.id}>
-      <header className="grid gap-1">
-        <p className="type-meta">
-          Selected intent · {it.change === "add" ? "adds" : it.change === "remove" ? "removes" : "changes"} use case <span className="type-id">{it.useCase}</span>
-        </p>
-      </header>
+      <p className="type-meta">
+        Selected intent · {it.change === "add" ? "adds" : it.change === "remove" ? "removes" : "changes"} feature <span className="type-id">{it.useCase}</span>
+        {change ? ` ${change.name}` : ""}
+      </p>
       {change && (
-        <section className="grid gap-1 rounded-lg border bg-card p-3" aria-label="Use case before and after">
-          <h3 className="type-label uppercase tracking-wide">Use case before and after</h3>
+        <section className="grid gap-1 rounded-lg border bg-card p-3" aria-label="Feature before and after" data-testid="detail-feature">
+          <h3 className="type-label uppercase tracking-wide">Feature before and after</h3>
           <DescriptionDiff before={change.before} after={change.after} />
         </section>
       )}
       <IntentCard p={p} it={it} proofs={proofs} pictures={false} />
-      {behavior && (
-        <>
-          <BehaviorPanel p={p} it={it} />
-          <IntentProofs p={p} it={it} proofs={proofs} />
-        </>
-      )}
+      <section className="grid gap-2" aria-labelledby={`${it.id}-detail-behavior`} data-testid="detail-behavior">
+        <h3 id={`${it.id}-detail-behavior`} className="type-name">
+          Behavior
+        </h3>
+        <BehaviorPanel p={p} it={it} />
+      </section>
     </div>
   );
 }
@@ -166,7 +127,7 @@ function Changes({ p, focus, open }: { p: Proposal; focus?: string; open?: strin
     return filter === "all" || (filter === "mine" ? waitsFor(p, it, reviewer) : !settled(p, it));
   };
   const changes = p.useCases.filter((c) => filter === "all" || c.intents.some(keep));
-  // From 1024 px an intent is always open beside the list: the one asked for, else the first that is not settled.
+  // From 1024 px (two columns at most, P-020) an intent is always open beside the list: the one asked for, else the first that is not settled.
   const selected = columns > 1 ? (p.intents.find((i) => i.id === open) ?? p.intents.find((i) => !settled(p, i)) ?? p.intents[0]) : undefined;
 
   useEffect(() => {
@@ -184,7 +145,7 @@ function Changes({ p, focus, open }: { p: Proposal; focus?: string; open?: strin
       </div>
       {!changes.length && <Empty>Nothing here: every intent in this view is settled.</Empty>}
       {changes.map((c) => (
-        <UseCaseChangeView key={c.useCase} p={p} c={c} proofs={proofs} exists={known.has(c.useCase)} filter={filter === "all" ? undefined : keep} selected={selected?.id} inline={columns < 3} />
+        <UseCaseChangeView key={c.useCase} p={p} c={c} proofs={proofs} exists={known.has(c.useCase)} filter={filter === "all" ? undefined : keep} selected={selected?.id} inline={columns === 1} />
       ))}
     </div>
   );
@@ -220,33 +181,17 @@ function Changes({ p, focus, open }: { p: Proposal; focus?: string; open?: strin
     <ResizableColumns
       storageKey="proposal"
       columns={[
-        { id: "list", label: "the intent list", weight: columns === 3 ? 1.15 : 1.1, children: list },
+        { id: "list", label: "the intent list", weight: 1, children: list },
         {
           id: "intent",
           label: "the selected intent",
           weight: 1,
           children: (
             <div className={SIDE_COLUMN}>
-              <IntentDetail p={p} it={selected} proofs={proofs} behavior={columns === 2} />
+              <IntentDetail p={p} it={selected} proofs={proofs} />
             </div>
           ),
         },
-        ...(columns === 3
-          ? [
-              {
-                id: "behavior",
-                label: "the Behavior panel and proofs",
-                weight: 1,
-                children: (
-                  <div className={cn(SIDE_COLUMN, "grid content-start gap-4")} data-testid="behavior-column">
-                    <h2 className="type-heading">Behavior of {shortId(selected.id)}</h2>
-                    <BehaviorPanel p={p} it={selected} />
-                    <IntentProofs p={p} it={selected} proofs={proofs} />
-                  </div>
-                ),
-              },
-            ]
-          : []),
       ]}
     />
   );
@@ -352,8 +297,8 @@ export function ProposalPage({ route }: { route: Route }) {
 
   return (
     <div className="grid gap-5">
-      <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(16rem,22rem)] lg:items-start">
-        <header className="grid content-start gap-2">
+      <div className="grid gap-4 lg:grid-cols-2 lg:items-stretch" data-testid="proposal-header">
+        <header className="grid content-start gap-2" data-testid="proposal-heading">
           <div className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
             <a href={href("proposals")} className="hover:underline">
               Proposals

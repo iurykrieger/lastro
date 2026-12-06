@@ -25,7 +25,7 @@ function load(key: string, defaults: number[]): number[] {
 }
 
 /** The number of columns for the current window width (`columnsFor`), following resizes. */
-export function useColumnCount(): 1 | 2 | 3 {
+export function useColumnCount(): 1 | 2 {
   const [count, setCount] = useState(() => (typeof window === "undefined" ? 1 : columnsFor(window.innerWidth)));
   useEffect(() => {
     const update = () => setCount(columnsFor(window.innerWidth));

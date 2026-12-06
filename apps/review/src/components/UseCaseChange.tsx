@@ -5,7 +5,7 @@ import { Button } from "@lastro/ui/components/ui/button";
 import { Textarea } from "@lastro/ui/components/ui/textarea";
 import { ToggleGroup, ToggleGroupItem } from "@lastro/ui/components/ui/toggle-group";
 import { ChangeBadge } from "@/components/bits";
-import { IntentCard } from "@/components/IntentCard";
+import { IntentCard, IntentRow } from "@/components/IntentCard";
 import { Threads } from "@/components/Threads";
 import { wordDiff } from "@/lib/diff";
 import { href } from "@/lib/router";
@@ -55,7 +55,7 @@ export function UseCaseChangeView({
   filter?: (id: string) => boolean;
   /** The intent open in the column beside the list. */
   selected?: string;
-  /** Draws each intent's pictures in its card (no Behavior column beside the list). */
+  /** Each intent as its full card (one column); otherwise as a compact entry whose detail opens beside the list. */
   inline?: boolean;
 }) {
   const { act, busy, reviewer, data } = useWorkspace();
@@ -177,9 +177,9 @@ export function UseCaseChangeView({
 
         <Threads p={p} on={c.useCase} startLabel={`Comment on ${c.useCase}`} />
 
-        <div className="grid gap-3">
+        <div className={inline ? "grid gap-3" : "grid gap-2"}>
           {shown.map((it) => (
-            <IntentCard key={it.id} p={p} it={it} proofs={proofs} inline={inline} selected={selected === it.id} />
+            inline ? <IntentCard key={it.id} p={p} it={it} proofs={proofs} selected={selected === it.id} /> : <IntentRow key={it.id} p={p} it={it} selected={selected === it.id} />
           ))}
         </div>
       </div>

@@ -1,4 +1,4 @@
-// P-015: the review app across the screen's width (UC-085) and its typography (UC-086). No test writes a screenshot.
+// P-015 and P-020: the review app across the screen's width (UC-085) and its typography (UC-086). No test writes a screenshot.
 import { expect, test, type Page } from "@playwright/test";
 import { resetWorkspace } from "./fixture";
 
@@ -19,7 +19,7 @@ const overflow = (page: Page) => page.evaluate(() => document.documentElement.sc
 /** Each rendered column's width in px, in order. */
 const widths = (page: Page) => page.getByTestId("column").evaluateAll((cols) => cols.map((c) => Math.round(c.getBoundingClientRect().width)));
 
-test("the proposal page shows one column at 390 px, two at 1280 px and three at 1920 px, and never scrolls sideways", async ({ page }) => {
+test("the proposal page shows one column at 390 px and two at 1280 and 1920 px, never three, and never scrolls sideways", async ({ page }) => {
   await at(page, 390);
   await expect(page.getByTestId("columns")).toHaveAttribute("data-columns", "1");
   await expect(page.getByTestId("column-border")).toHaveCount(0);
@@ -28,26 +28,56 @@ test("the proposal page shows one column at 390 px, two at 1280 px and three at 
   await page.locator('[data-intent="P-002.I-01"]').getByRole("link", { name: "Threshold at 150" }).click();
   await expect(page.getByTestId("intent-sheet")).toBeVisible();
 
-  await at(page, 1280);
-  await expect(page.getByTestId("columns")).toHaveAttribute("data-columns", "2");
-  await expect(page.getByTestId("column")).toHaveCount(2);
-  await expect(page.getByTestId("column-border")).toHaveCount(1);
-  // The first intent that is not settled is open beside the list, with its Behavior panel under it.
-  const detail = page.getByTestId("intent-detail");
-  await expect(detail).toHaveAttribute("data-intent-detail", "P-002.I-01");
-  await expect(detail.getByTestId("behavior")).toBeVisible();
-  await expect(page.getByTestId("behavior-column")).toHaveCount(0);
-  expect(await overflow(page)).toBeLessThanOrEqual(0);
+  for (const width of [1280, 1920]) {
+    await at(page, width);
+    await expect(page.getByTestId("columns")).toHaveAttribute("data-columns", "2");
+    await expect(page.getByTestId("column")).toHaveCount(2);
+    await expect(page.getByTestId("column-border")).toHaveCount(1);
+    // The first intent that is not settled is open beside the list.
+    await expect(page.getByTestId("intent-detail")).toHaveAttribute("data-intent-detail", "P-002.I-01");
+    expect(await overflow(page), `${width} px`).toBeLessThanOrEqual(0);
+  }
+});
 
-  await at(page, 1920);
-  await expect(page.getByTestId("columns")).toHaveAttribute("data-columns", "3");
-  await expect(page.getByTestId("column")).toHaveCount(3);
-  await expect(page.getByTestId("column-border")).toHaveCount(2);
-  const third = page.getByTestId("behavior-column");
-  await expect(third.getByTestId("behavior")).toBeVisible();
-  await expect(third.getByTestId("intent-proofs")).toBeVisible();
-  await expect(page.getByTestId("intent-detail").getByTestId("behavior")).toHaveCount(0);
-  expect(await overflow(page)).toBeLessThanOrEqual(0);
+test("the selected intent's detail holds everything about it, and the list keeps one compact entry per intent", async ({ page }) => {
+  await at(page, 1920, "#/proposals/P-004/changes?intent=P-004.I-01");
+  const detail = page.locator('[data-intent-detail="P-004.I-01"]');
+  await expect(detail.getByTestId("detail-feature")).toBeVisible();
+  await expect(detail.locator('[data-sheet-intent="P-004.I-01"]')).toBeVisible();
+  await expect(detail.getByTestId("evidence").getByTestId("evidence-map")).toContainText("Orders page");
+  await expect(detail.getByTestId("evidence-map")).toContainText("Depends on: UC-001");
+  await expect(detail.getByTestId("detail-behavior")).toBeVisible();
+  await expect(detail.getByTestId("detail-behavior").getByTestId("behavior")).toHaveCount(1);
+  await expect(detail.getByTestId("intent-proofs")).toBeVisible();
+  // The list entry is compact: no description, quote, pictures or evidence of its own.
+  const entry = page.locator('[data-intent="P-004.I-01"]');
+  await expect(entry).toHaveAttribute("aria-current", "true");
+  await expect(entry.getByTestId("evidence")).toHaveCount(0);
+  await expect(entry.getByTestId("behavior")).toHaveCount(0);
+  await expect(entry.getByTestId("approvals")).toBeVisible();
+  // Threads and comments on the intent are in the detail too, while the proposal is in review.
+  await at(page, 1920, "#/proposals/P-002/changes?intent=P-002.I-01");
+  await expect(page.locator('[data-intent-detail="P-002.I-01"]').getByRole("button", { name: "Comment" })).toBeVisible();
+});
+
+test("the review status card is wider than tall and no taller than the header beside it", async ({ page }) => {
+  for (const [width, url] of [
+    [1920, "#/proposals/P-002"],
+    [1280, "#/proposals/P-002/changes"],
+    [1920, "#/proposals/P-001"],
+  ] as const) {
+    await at(page, width, url);
+    const card = (await page.getByTestId("review-box").boundingBox())!;
+    const heading = (await page.getByTestId("proposal-heading").boundingBox())!;
+    expect(card.width, `${width} ${url}`).toBeGreaterThan(card.height);
+    expect(card.height, `${width} ${url}`).toBeLessThanOrEqual(heading.height + 2);
+    expect(Math.abs(card.y - heading.y)).toBeLessThanOrEqual(2);
+  }
+  // Below 1024 px it sits under the header, across the width.
+  await at(page, 390, "#/proposals/P-002");
+  const card = (await page.getByTestId("review-box").boundingBox())!;
+  const heading = (await page.getByTestId("proposal-heading").boundingBox())!;
+  expect(card.y).toBeGreaterThanOrEqual(heading.y + heading.height - 1);
 });
 
 test("pages fill the window's width beside a sidebar on the left, instead of a centered column", async ({ page }) => {
@@ -73,7 +103,7 @@ test("a selected intent opens in the column beside the list, and review works fr
   await page.getByRole("button", { name: /Change reviewer/ }).or(page.getByLabel("Your name")).first().click();
   await page.getByLabel("Your name").fill("carol");
   await page.getByRole("button", { name: "Review as" }).click();
-  await page.locator('[data-intent="P-002.I-02"]').getByRole("link", { name: /Express/ }).click();
+  await page.locator('[data-intent="P-002.I-02"]').click();
   await expect(page).toHaveURL(/intent=P-002\.I-02$/);
   const detail = page.locator('[data-intent-detail="P-002.I-02"]');
   await expect(detail).toBeVisible();
@@ -83,47 +113,32 @@ test("a selected intent opens in the column beside the list, and review works fr
   await expect(page.locator('[data-intent="P-002.I-02"]').getByTestId("approvals")).toContainText("1 of 2 approvals");
 });
 
-test("every border between rendered columns can be dragged, and the widths survive a reload", async ({ page }) => {
-  await at(page, 1920);
-  await page.evaluate(() => localStorage.clear());
-  await page.reload();
-  const borders = page.getByTestId("column-border");
-  await expect(borders).toHaveCount(2);
-  const before = await widths(page);
-  for (const [i, dx] of [
-    [0, 120],
-    [1, -90],
-  ] as const) {
-    const box = (await borders.nth(i).boundingBox())!;
+test("the border between the list and the detail can be dragged, and its width survives a reload", async ({ page }) => {
+  for (const width of [1920, 1280]) {
+    await at(page, width);
+    await page.evaluate(() => localStorage.clear());
+    await page.reload();
+    const border = page.getByTestId("column-border");
+    await expect(border).toHaveCount(1);
+    const before = await widths(page);
+    const box = (await border.boundingBox())!;
     await page.mouse.move(box.x + box.width / 2, box.y + 40);
     await page.mouse.down();
-    await page.mouse.move(box.x + box.width / 2 + dx / 2, box.y + 40, { steps: 4 });
-    await page.mouse.move(box.x + box.width / 2 + dx, box.y + 40, { steps: 4 });
+    await page.mouse.move(box.x + box.width / 2 - 60, box.y + 40, { steps: 4 });
+    await page.mouse.move(box.x + box.width / 2 - 120, box.y + 40, { steps: 4 });
     await page.mouse.up();
+    const after = await widths(page);
+    expect(before[0]! - after[0]!).toBeGreaterThan(100);
+    expect(after[1]! - before[1]!).toBeGreaterThan(100);
+    // The keyboard moves it too.
+    await border.focus();
+    await page.keyboard.press("ArrowRight");
+    const keyed = await widths(page);
+    expect(keyed[0]!).toBeGreaterThan(after[0]!);
+    await page.reload();
+    await expect(page.getByTestId("column")).toHaveCount(2);
+    (await widths(page)).forEach((w, i) => expect(Math.abs(w - keyed[i]!)).toBeLessThanOrEqual(2));
   }
-  const after = await widths(page);
-  expect(after[0]! - before[0]!).toBeGreaterThan(100);
-  expect(after[2]! - before[2]!).toBeGreaterThan(70);
-  // The keyboard moves a border too.
-  await borders.nth(0).focus();
-  await page.keyboard.press("ArrowLeft");
-  const keyed = await widths(page);
-  expect(keyed[0]!).toBeLessThan(after[0]!);
-  await page.reload();
-  await expect(page.getByTestId("column")).toHaveCount(3);
-  const reloaded = await widths(page);
-  reloaded.forEach((w, i) => expect(Math.abs(w - keyed[i]!)).toBeLessThanOrEqual(2));
-  // Two columns keep their own widths, also across a reload.
-  await at(page, 1280);
-  const b = (await borders.first().boundingBox())!;
-  await page.mouse.move(b.x + 4, b.y + 40);
-  await page.mouse.down();
-  await page.mouse.move(b.x - 100, b.y + 40, { steps: 5 });
-  await page.mouse.up();
-  const two = await widths(page);
-  await page.reload();
-  await expect(page.getByTestId("column")).toHaveCount(2);
-  (await widths(page)).forEach((w, i) => expect(Math.abs(w - two[i]!)).toBeLessThanOrEqual(2));
 });
 
 test("prose keeps a line length of about 75 characters, whatever the column's width", async ({ page }) => {
@@ -144,7 +159,7 @@ test("prose keeps a line length of about 75 characters, whatever the column's wi
   expect(checks).toHaveLength(2);
   for (const c of checks) expect(c.width).toBeLessThanOrEqual(c.limit + 1);
   await at(page, 1920);
-  const intent = await page.locator('[data-intent="P-002.I-01"] p.measure').first().evaluate((el) => {
+  const intent = await page.locator('[data-sheet-intent="P-002.I-01"] p.measure').first().evaluate((el) => {
     const em = parseFloat(getComputedStyle(el).fontSize);
     return { width: el.getBoundingClientRect().width, em, maxWidth: getComputedStyle(el).maxWidth };
   });
@@ -217,7 +232,8 @@ test("each role of the type scale has one size and weight", async ({ page }) => 
       ]),
     ),
   );
-  for (const [role, styles] of Object.entries(roles)) expect(styles, role).toHaveLength(1);
+  for (const [role, styles] of Object.entries(roles)) expect(styles.length, role).toBeLessThanOrEqual(1);
+  for (const role of ["type-title", "type-name", "type-meta", "type-id"]) expect(roles[role], role).toHaveLength(1);
   const size = (s: string) => parseFloat(s);
   expect(size(roles["type-title"]![0]!)).toBeGreaterThan(size(roles["type-name"]![0]!));
   expect(size(roles["type-name"]![0]!)).toBeGreaterThan(size(roles["type-meta"]![0]!));

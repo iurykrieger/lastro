@@ -1,23 +1,19 @@
 /**
- * How wide pages split into columns (UC-085, P-015). Pure functions, so the rules can be proved over their whole
+ * How wide pages split into columns (UC-085, P-015 and P-020). Pure functions, so the rules can be proved over their whole
  * domain without a browser: `columnsFor` decides how many columns the proposal page shows for a window width, and
  * `resizeBorder` moves the border between two neighboring columns.
  */
 
 /** From this window width (px) the proposal page shows two columns: the intent list and the selected intent. */
 export const TWO_COLUMNS_FROM = 1024;
-/** From this window width (px) a third column shows the selected intent's Behavior panel and proofs. */
-export const THREE_COLUMNS_FROM = 1536;
 /** No column is dragged narrower than this share of the row. */
 export const MIN_COLUMN_SHARE = 0.15;
 /** One arrow-key press on a column border moves it by this share of the row. */
 export const KEYBOARD_STEP = 0.02;
 
-/** The number of columns the proposal page shows in a window this wide. */
-export function columnsFor(width: number): 1 | 2 | 3 {
-  if (width >= THREE_COLUMNS_FROM) return 3;
-  if (width >= TWO_COLUMNS_FROM) return 2;
-  return 1;
+/** The number of columns the proposal page shows in a window this wide: two at most (P-020), the list and the selected intent's detail. */
+export function columnsFor(width: number): 1 | 2 {
+  return width >= TWO_COLUMNS_FROM ? 2 : 1;
 }
 
 /** Shares that add up to 1, from any positive weights. */

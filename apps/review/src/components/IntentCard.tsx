@@ -34,7 +34,7 @@ export function IntentCard({
   proofs: Map<string, ProofEntry>;
   /** The card in the list (true) or in the selected intent's panel (false). */
   pictures?: boolean;
-  /** Draws the Behavior pictures inside the card; off when a column beside the list shows them. */
+  /** Draws the Behavior pictures and the evidence inside the card; off when the detail column beside the list shows them. */
   inline?: boolean;
   selected?: boolean;
 }) {
@@ -145,7 +145,7 @@ export function IntentCard({
         )}
       </div>
 
-      <Evidence p={p} it={it} />
+      {inline && <Evidence p={p} it={it} />}
 
       <footer className="mt-3 flex flex-wrap items-center gap-3 border-t pt-3">
         <div className="flex items-center gap-2 text-xs text-muted-foreground" data-testid="approvals">
@@ -262,5 +262,43 @@ function CameBack({ p, it }: { p: Proposal; it: ProposalIntent }) {
         </>
       )}
     </div>
+  );
+}
+
+/**
+ * One intent as a compact entry of the list (P-020), when its detail opens in the column beside the list: id, name,
+ * change, provability, status and approvals. Selecting it opens its detail; the selected one is highlighted.
+ */
+export function IntentRow({ p, it, selected }: { p: Proposal; it: ProposalIntent; selected: boolean }) {
+  const counted = countedApprovals(p, it);
+  const done = settled(p, it);
+  return (
+    <a
+      id={it.id}
+      href={href(`proposals/${p.id}/changes?intent=${it.id}`)}
+      className={cn(
+        "grid scroll-mt-24 gap-1 rounded-lg border bg-card px-3 py-2 hover:bg-accent/50",
+        !done && "border-l-4 border-l-evidence",
+        selected && "bg-accent ring-2 ring-ring/60",
+        it.status === "rejected" && "opacity-75",
+      )}
+      data-testid="intent"
+      data-intent={it.id}
+      aria-current={selected ? "true" : undefined}
+      title="Open its detail beside the list"
+    >
+      <span className="flex flex-wrap items-center gap-2">
+        <span className="type-id text-muted-foreground">{shortId(it.id)}</span>
+        <span className={cn("type-name", it.status === "rejected" && "line-through decoration-muted-foreground/60")}>{it.name}</span>
+      </span>
+      <span className="flex flex-wrap items-center gap-2">
+        <ChangeBadge change={it.change} />
+        <Badge variant={it.provability === "formal" ? "proved" : it.provability === "empirical" ? "evidence" : "beyond"}>{it.provability}</Badge>
+        <IntentStatusBadge status={it.status} />
+        <span className="ml-auto text-xs tabular-nums text-muted-foreground" data-testid="approvals" data-count>
+          {it.status === "rejected" ? "Rejected" : `${counted.length} of ${need(p)} approval${need(p) > 1 ? "s" : ""}`}
+        </span>
+      </span>
+    </a>
   );
 }

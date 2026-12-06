@@ -51,7 +51,9 @@ func ProposalStageOf(p Proposal) ProposalStage {
 		q.Status = "open"
 		status = WithStatus(q).Status
 	}
-	at := func(stage, outcome string) ProposalStage { return ProposalStage{Stage: stage, Outcome: outcome, Closed: closed} }
+	at := func(stage, outcome string) ProposalStage {
+		return ProposalStage{Stage: stage, Outcome: outcome, Closed: closed}
+	}
 	switch status {
 	case "applied":
 		return at("done", "applied")

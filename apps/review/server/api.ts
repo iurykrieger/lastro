@@ -110,6 +110,8 @@ export function createApi(dir: string) {
       reviewer: defaultReviewer(),
       llm: process.env.ANTHROPIC_API_KEY ? "anthropic" : "handoff",
       useCases: ws.useCases(),
+      // The models the Behavior panel draws proofs over (config.json); none when the workspace has no config yet.
+      models: existsSync(join(dir, "config.json")) ? ws.config().models : {},
       proposals,
       // A proposal's proof-run history, appended by `lastro prove` (ws.runs); tolerant while a run is being written.
       runs: Object.fromEntries(

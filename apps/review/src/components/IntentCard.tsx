@@ -5,6 +5,7 @@ import { Badge } from "@lastro/ui/components/ui/badge";
 import { Button } from "@lastro/ui/components/ui/button";
 import { Textarea } from "@lastro/ui/components/ui/textarea";
 import { ChangeBadge, IntentStatusBadge, Person } from "@/components/bits";
+import { BehaviorPanel, useBehavior } from "@/components/BehaviorPanel";
 import { DescriptionDiff } from "@/components/UseCaseChange";
 import { Threads } from "@/components/Threads";
 import { useWorkspace } from "@/lib/workspace";
@@ -27,6 +28,8 @@ export function IntentCard({ p, it, proofs }: { p: Proposal; it: ProposalIntent;
   const mine = it.approvals.includes(reviewer);
   const approvable = open && it.status !== "rejected" && mayApprove(p, reviewer) && !mine;
   const done = settled(p, it);
+  const behavior = useBehavior(p, it);
+  const pictured = behavior.figures.length > 0;
 
   const close = () => {
     setMode("idle");
@@ -55,41 +58,50 @@ export function IntentCard({ p, it, proofs }: { p: Proposal; it: ProposalIntent;
         </span>
       </header>
 
-      <p className={cn("mt-2 text-sm leading-relaxed", it.status === "rejected" && "line-through decoration-muted-foreground/60")}>{it.description}</p>
-      {it.originalDescription && it.originalDescription !== it.description && (
-        <p className="mt-1 text-xs text-muted-foreground">
-          <span className="font-medium">Extracted as:</span> {it.originalDescription}
-        </p>
-      )}
-      {it.reviewNote && <p className="mt-1 text-xs text-muted-foreground">Note: {it.reviewNote}</p>}
-      {it.previous && <CameBack p={p} it={it} />}
+      <div className={cn(pictured && "grid gap-4 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]")}>
+        <div className="min-w-0">
+          <p className={cn("mt-2 text-sm leading-relaxed", it.status === "rejected" && "line-through decoration-muted-foreground/60")}>{it.description}</p>
+          {it.originalDescription && it.originalDescription !== it.description && (
+            <p className="mt-1 text-xs text-muted-foreground">
+              <span className="font-medium">Extracted as:</span> {it.originalDescription}
+            </p>
+          )}
+          {it.reviewNote && <p className="mt-1 text-xs text-muted-foreground">Note: {it.reviewNote}</p>}
+          {it.previous && <CameBack p={p} it={it} />}
 
-      {it.source.quote && (
-        <blockquote className="mt-3 flex gap-2 border-l-2 border-brass/60 pl-3 text-xs text-muted-foreground">
-          <Quote className="mt-0.5 size-3 shrink-0" aria-hidden />
-          <span className="whitespace-pre-wrap">{it.source.quote}</span>
-        </blockquote>
-      )}
+          {it.source.quote && (
+            <blockquote className="mt-3 flex gap-2 border-l-2 border-brass/60 pl-3 text-xs text-muted-foreground">
+              <Quote className="mt-0.5 size-3 shrink-0" aria-hidden />
+              <span className="whitespace-pre-wrap">{it.source.quote}</span>
+            </blockquote>
+          )}
 
-      {it.replaces.length > 0 && (
-        <div className="mt-3 grid gap-2 rounded-md border border-fail/40 bg-fail-soft/40 p-3 text-sm" data-testid="replaces">
-          <p className="flex items-center gap-1.5 font-medium text-fail">
-            <ShieldAlert className="size-4" aria-hidden /> Approving {shortId(it.id)} replaces {it.replaces.length} existing proof{it.replaces.length > 1 ? "s" : ""}
-          </p>
-          {it.replaces.map((r) => {
-            const pf = proofs.get(r.proof);
-            return (
-              <div key={r.proof} className="grid gap-0.5">
-                <span>
-                  <span className="font-mono text-xs">{r.proof}</span> {pf ? <span className="font-medium">{pf.name}</span> : <span className="text-muted-foreground">(not found in the use cases)</span>}
-                </span>
-                {pf && <span className="text-xs text-muted-foreground">Guarantees today: {pf.description}</span>}
-                <span className="text-xs">Why: {r.reason}</span>
-              </div>
-            );
-          })}
+          {it.replaces.length > 0 && (
+            <div className="mt-3 grid gap-2 rounded-md border border-fail/40 bg-fail-soft/40 p-3 text-sm" data-testid="replaces">
+              <p className="flex items-center gap-1.5 font-medium text-fail">
+                <ShieldAlert className="size-4" aria-hidden /> Approving {shortId(it.id)} replaces {it.replaces.length} existing proof{it.replaces.length > 1 ? "s" : ""}
+              </p>
+              {it.replaces.map((r) => {
+                const pf = proofs.get(r.proof);
+                return (
+                  <div key={r.proof} className="grid gap-0.5">
+                    <span>
+                      <span className="font-mono text-xs">{r.proof}</span> {pf ? <span className="font-medium">{pf.name}</span> : <span className="text-muted-foreground">(not found in the use cases)</span>}
+                    </span>
+                    {pf && <span className="text-xs text-muted-foreground">Guarantees today: {pf.description}</span>}
+                    <span className="text-xs">Why: {r.reason}</span>
+                  </div>
+                );
+              })}
+            </div>
+          )}
         </div>
-      )}
+        {pictured && (
+          <div className="mt-2 min-w-0">
+            <BehaviorPanel p={p} it={it} behavior={{ ...behavior, pending: false }} />
+          </div>
+        )}
+      </div>
 
       <footer className="mt-3 flex flex-wrap items-center gap-3 border-t pt-3">
         <div className="flex items-center gap-2 text-xs text-muted-foreground" data-testid="approvals">
@@ -193,7 +205,9 @@ function CameBack({ p, it }: { p: Proposal; it: ProposalIntent }) {
   const who = prev.approvals.join(", ") || "a reviewer";
   return (
     <div className="mt-3 grid gap-1.5 rounded-md border border-evidence/40 bg-evidence-soft/40 p-3 text-sm" data-testid="previous">
-      {norm(prev.description) === norm(it.description) ? (
+      {norm(prev.description) === norm(it.description) && prev.useCase === slug ? (
+        <p className="font-medium text-evidence">Back for review because its views changed since {who} approved them. The text is the same.</p>
+      ) : norm(prev.description) === norm(it.description) ? (
         <p className="font-medium text-evidence">
           Back for review only because it moved from use case <code>{prev.useCase}</code> to <code>{slug}</code>. The text is what {who} approved.
         </p>

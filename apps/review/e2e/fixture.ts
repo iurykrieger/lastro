@@ -6,7 +6,7 @@
 import { mkdirSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { L, approveProposal, baselineOf, withStatus, type ProofEntry, type ProofOutcome, type Proposal, type UseCase } from "../../../sdks/typescript/src/index.ts";
+import { L, approveProposal, baselineOf, withStatus, type Expr, type Model, type ProofEntry, type ProofOutcome, type Proposal, type UseCase } from "../../../sdks/typescript/src/index.ts";
 import type { ProofRunRecord } from "../src/lib/api-types.ts";
 import { writeJson } from "../../../sdks/typescript/src/workspace.ts";
 
@@ -121,6 +121,33 @@ export function proposals(): Proposal[] {
         approvals: [],
         // Bruno approved an earlier extraction's wording; the prose changed and the intent came back.
         previous: { description: "Express shipping always pays its fee.", useCase: "free-shipping", approvals: ["bruno"] },
+        // Views extracted with the intent (P-009): drawn beside it and labeled as proposed by the AI.
+        views: [
+          {
+            kind: "statechart",
+            title: "Shipping choice at checkout",
+            nodes: [
+              { id: "standard", label: "Standard" },
+              { id: "express", label: "Express" },
+              { id: "paid", label: "Fee charged" },
+            ],
+            edges: [
+              { from: "standard", to: "express", label: "choose express" },
+              { from: "express", to: "paid", label: "pay 9.90" },
+              { from: "standard", to: "paid", label: "pay" },
+            ],
+          },
+          {
+            kind: "layout",
+            title: "Checkout after the change",
+            blocks: [
+              { id: "page", block: "page", label: "Checkout", mark: "same", parent: "" },
+              { id: "summary", block: "card", label: "Order summary", mark: "same", parent: "page" },
+              { id: "express-fee", block: "text", label: "Express: 9.90, never free", mark: "add", parent: "summary" },
+              { id: "free-banner", block: "text", label: "Free shipping over 100", mark: "change", parent: "summary" },
+            ],
+          },
+        ],
       },
       {
         id: "P-002.I-03",
@@ -176,7 +203,56 @@ export function proposals(): Proposal[] {
     proofs: [],
     supersedes: [],
   };
-  return [applied, open, proving()];
+  return [applied, open, proving(), expressFee()];
+}
+
+/** The shipping model the Behavior panel draws: every total from 0 to 200, standard or express. */
+export const SHIPPING_MODEL: Model = {
+  name: "shipping",
+  inputs: { total: { type: "int", min: 0, max: 200 }, express: { type: "bool" } },
+  outputs: { fee: { type: "enum", values: [0, 9.9] } },
+};
+
+const EXPRESS_PROSE = "Free shipping starts above 150. Express always pays 9.90.";
+
+function feeProof(n: number, intent: string, name: string, description: string, requires: Expr, ensures: Expr): ProofEntry {
+  const slug = name.toLowerCase().replace(/[^a-z0-9]+/g, "-");
+  return { id: `P-004.PF-0${n}`, slug, name, description, intent, useCase: "UC-001", model: "shipping", subject: "shipping", check: { kind: "clause", requires, ensures, assumptions: [] }, status: "pending" };
+}
+
+/** P-004: approved, with clause proofs over the shipping model that replace P-001.PF-01 (Behavior: heat map, before and after). */
+export function expressFee(): Proposal {
+  const ucs = useCases();
+  const draft: Proposal = {
+    lastro: "proposal/v1",
+    id: "P-004",
+    slug: "express-fee",
+    name: "Express fee",
+    description: "Free shipping starts above 150 and express always pays.",
+    status: "open",
+    submittedBy: "bruno",
+    prose: EXPRESS_PROSE,
+    baseline: baselineOf(ucs),
+    intents: [
+      { id: "P-004.I-01", slug: "free-above-150", name: "Free above 150", description: "Standard orders above 150 ship free; orders up to 150 pay 9.90.", change: "modify", useCase: "UC-001", provability: "formal", source: at(EXPRESS_PROSE, "Free shipping starts above 150."), replaces: [{ proof: "P-001.PF-01", reason: "orders from 101 to 150 now pay" }], status: "approved", approvals: ["ana"] },
+      { id: "P-004.I-02", slug: "express-pays", name: "Express pays", description: "Express orders always pay 9.90.", change: "modify", useCase: "UC-001", provability: "formal", source: at(EXPRESS_PROSE, "Express always pays 9.90."), replaces: [], status: "approved", approvals: ["ana"] },
+    ],
+    useCases: [{ useCase: "UC-001", slug: "free-shipping", change: "modify", name: "Free shipping over a threshold", before: ucs[0]!.description, after: "Standard orders above 150 ship free; every other order, and every express order, pays 9.90.", intents: ["P-004.I-01", "P-004.I-02"] }],
+    decisions: [],
+    threads: [],
+    notPromised: [],
+    policy: { approvals: 1, submitterCanApprove: true },
+    proofs: [],
+    supersedes: [],
+  };
+  const p = approveProposal(draft, ucs);
+  p.proofs = [
+    feeProof(1, "P-004.I-01", "Free above 150", "A standard order above 150 pays no fee.", L.and(L.gt(L.in("total"), 150), L.not(L.in("express"))), L.eq(L.out("fee"), 0)),
+    feeProof(2, "P-004.I-01", "Pays up to 150", "An order of 150 or less pays 9.90.", L.le(L.in("total"), 150), L.eq(L.out("fee"), 9.9)),
+    feeProof(3, "P-004.I-02", "Express pays", "An express order pays 9.90.", L.in("express"), L.eq(L.out("fee"), 9.9)),
+  ];
+  p.supersedes = ["P-001.PF-01"];
+  return withStatus(p);
 }
 
 const DISCOUNT_PROSE = "A discount code takes 10% off the items. Expired codes are refused.";
@@ -272,6 +348,7 @@ export function resetWorkspace() {
     mkdirSync(d, { recursive: true });
     for (const f of readdirSync(d)) rmSync(join(d, f), { recursive: true, force: true });
   }
+  writeJson(join(WORK_DIR, "config.json"), { models: { shipping: SHIPPING_MODEL }, subjects: {}, review: { approvals: 1, submitterCanApprove: true } });
   for (const u of useCases()) writeJson(join(WORK_DIR, "usecases", `${u.id}-${u.slug}.json`), u);
   for (const p of proposals()) writeJson(join(WORK_DIR, "proposals", `${p.id}-${p.slug}.json`), p);
   writeFileSync(join(WORK_DIR, "proposals", "P-003-discount-codes.runs.jsonl"), provingRuns().map((r) => JSON.stringify(r)).join("\n") + "\n");

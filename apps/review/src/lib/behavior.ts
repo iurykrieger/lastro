@@ -8,6 +8,7 @@ import {
   domainSize,
   enumerateSpace,
   holds,
+  renderProof,
   show,
   spaceSize,
   type Domain,
@@ -34,10 +35,9 @@ const text = (v: Value) => (typeof v === "string" ? v : JSON.stringify(v));
 const values = (d: Domain) => [...enumerateSpace({ v: d })].map((e) => e.v!);
 const envLabel = (keys: string[], env: Env) => (keys.length === 1 ? text(env[keys[0]!]!) : keys.map((k) => `${k}=${text(env[k]!)}`).join(", "));
 
-/** The rule a proof states, in the SDK's readable infix notation. */
-export function ruleOf(pf: ProofEntry): string {
-  if (pf.check.kind === "clause") return `${pf.id}: ${pf.check.requires ? `${show(pf.check.requires)} ⇒ ` : ""}${show(pf.check.ensures)}`;
-  return `${pf.id}: given ${JSON.stringify(pf.check.input)}, expect ${show(pf.check.expect)}`;
+/** The rule a proof states, in Lastro's readable notation (the SDK's renderProof). */
+export function ruleOf(pf: ProofEntry, model?: Model): string {
+  return renderProof(pf, model).text;
 }
 
 /** Why a model cannot be drawn as a decision table, or undefined when it can. */
@@ -173,7 +173,7 @@ export function behaviorOf(p: Proposal, it: ProposalIntent, useCases: UseCase[],
           model,
           proofs.map((x) => x.check),
         ),
-        rule: proofs.map(ruleOf),
+        rule: proofs.map((x) => ruleOf(x, model)),
       });
     } catch (e) {
       notes.push(`${title}: the rule names something the model does not declare (${(e as Error).message})`);
@@ -199,7 +199,7 @@ export function behaviorOf(p: Proposal, it: ProposalIntent, useCases: UseCase[],
             x.check.kind === "scenario" ? [...keys.map((k) => text((x.check as { input: Env }).input[k] ?? "")), show(x.check.expect)] : [],
           ),
         },
-        rule: scenarios.map(ruleOf),
+        rule: scenarios.map((x) => ruleOf(x, models[name])),
       });
     }
   }

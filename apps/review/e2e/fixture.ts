@@ -217,9 +217,9 @@ export const SHIPPING_MODEL: Model = {
 
 const EXPRESS_PROSE = "Free shipping starts above 150. Express always pays 9.90.";
 
-function feeProof(n: number, intent: string, name: string, description: string, requires: Expr, ensures: Expr): ProofEntry {
+function feeProof(n: number, intent: string, name: string, description: string, requires: Expr, ensures: Expr, because?: string[]): ProofEntry {
   const slug = name.toLowerCase().replace(/[^a-z0-9]+/g, "-");
-  return { id: `P-004.PF-0${n}`, slug, name, description, intent, useCase: "UC-001", model: "shipping", subject: "shipping", check: { kind: "clause", requires, ensures, assumptions: [] }, status: "pending" };
+  return { id: `P-004.PF-0${n}`, slug, name, description, intent, useCase: "UC-001", model: "shipping", subject: "shipping", check: { kind: "clause", requires, ensures, assumptions: [] }, ...(because ? { because } : {}), status: "pending" };
 }
 
 /** P-004: approved, with clause proofs over the shipping model that replace P-001.PF-01 (Behavior: heat map, before and after). */
@@ -249,8 +249,12 @@ export function expressFee(): Proposal {
   };
   const p = approveProposal(draft, ucs);
   p.proofs = [
-    feeProof(1, "P-004.I-01", "Free above 150", "A standard order above 150 pays no fee.", L.and(L.gt(L.in("total"), 150), L.not(L.in("express"))), L.eq(L.out("fee"), 0)),
-    feeProof(2, "P-004.I-01", "Pays up to 150", "An order of 150 or less pays 9.90.", L.le(L.in("total"), 150), L.eq(L.out("fee"), 9.9)),
+    feeProof(1, "P-004.I-01", "Free above 150", "A standard order above 150 pays no fee.", L.and(L.gt(L.in("total"), 150), L.not(L.in("express"))), L.eq(L.out("fee"), 0), [
+      "above 150",
+      "Standard orders",
+      "ship free",
+    ]),
+    feeProof(2, "P-004.I-01", "Pays up to 150", "An order of 150 or less pays 9.90.", L.le(L.in("total"), 150), L.eq(L.out("fee"), 9.9), ["orders up to 150", "pay 9.90"]),
     feeProof(3, "P-004.I-02", "Express pays", "An express order pays 9.90.", L.in("express"), L.eq(L.out("fee"), 9.9)),
   ];
   p.supersedes = ["P-001.PF-01"];

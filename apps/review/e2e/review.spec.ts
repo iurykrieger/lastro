@@ -85,9 +85,9 @@ test("the proposals list shows status and progress, and opens a proposal", async
 test("use cases show their proofs, history and the changes proposed to them", async ({ page }) => {
   await page.goto("#/usecases");
   await expect(page.getByTestId("usecase-row")).toHaveCount(2);
-  await page.getByLabel("Filter use cases").fill("checkout");
+  await page.getByLabel("Search use cases").fill("checkout");
   await expect(page.getByTestId("usecase-row")).toHaveCount(1);
-  await page.getByLabel("Filter use cases").fill("");
+  await page.getByLabel("Search use cases").fill("");
   await page.getByRole("link", { name: /UC-001/ }).click();
   await expect(page.getByTestId("proof")).toContainText("Free over 100");
   await expect(page.getByRole("region", { name: "Proposed changes" })).toContainText("P-002 Raise the free shipping threshold");
@@ -702,5 +702,151 @@ test.describe("stages (P-017)", () => {
     await expect(row("P-001").locator('[data-state="current"]')).toHaveAttribute("data-stage", "done");
     await expect(row("P-007")).toHaveAttribute("data-closed", "true");
     await expect(row("P-007")).toContainText("Testing closed here");
+  });
+});
+
+test.describe("search and filters (P-016)", () => {
+  const rows = (page: Page) => page.getByTestId("proposal-row");
+  const ucRows = (page: Page) => page.getByTestId("usecase-row");
+  const stage = (page: Page, name: string) => page.getByRole("group", { name: "Stage" }).getByRole("button", { name: new RegExp(`^${name} \\d+$`) });
+  const snapshot = () => {
+    const files: Record<string, string> = {};
+    const walk = (d: string) => {
+      for (const e of readdirSync(d, { withFileTypes: true })) {
+        const p = join(d, e.name);
+        if (e.isDirectory()) walk(p);
+        else files[p] = readFileSync(p, "utf8");
+      }
+    };
+    walk(WORK_DIR);
+    return files;
+  };
+
+  test("the proposals search matches text and intents, filters combine, and each choice shows its count", async ({ page }) => {
+    const errors = watchErrors(page);
+    const before = snapshot();
+    await page.goto("#/proposals");
+    await expect(rows(page)).toHaveCount(5);
+    const search = page.getByLabel("Search proposals", { exact: true });
+    await search.fill("discount");
+    await expect(rows(page)).toHaveCount(1);
+    await expect(rows(page)).toContainText("P-003");
+    await expect(page.getByTestId("find-count")).toHaveText("1 of 5 proposals");
+    // An intent's name: "Express is never free" belongs to P-002.I-02.
+    await search.fill("never free");
+    await expect(rows(page)).toHaveCount(1);
+    await expect(rows(page)).toContainText("P-002");
+    await search.fill("");
+    await expect(rows(page)).toHaveCount(5);
+
+    // Counts per stage over the whole list; choosing one keeps the other stages' counts.
+    await expect(stage(page, "Proposed")).toHaveText(/Proposed\s*1/);
+    await expect(stage(page, "Implementing")).toHaveText(/Implementing\s*2/);
+    await expect(stage(page, "Done")).toHaveText(/Done\s*1/);
+    await stage(page, "Implementing").click();
+    await expect(stage(page, "Implementing")).toHaveAttribute("aria-pressed", "true");
+    await expect(rows(page)).toHaveCount(2);
+    await expect(stage(page, "Done")).toHaveText(/Done\s*1/);
+    // Two stages: either one.
+    await stage(page, "Proposed").click();
+    await expect(rows(page)).toHaveCount(3);
+    // With the submitter: every filter must hold. The submitter counts follow the chosen stages.
+    const by = page.getByRole("group", { name: "Submitted by" });
+    await expect(by.getByRole("button", { name: /^ana/ })).toHaveText(/ana\s*1/);
+    await by.getByRole("button", { name: /^ana/ }).click();
+    await expect(rows(page)).toHaveCount(1);
+    await expect(rows(page)).toContainText("P-002");
+    // With a use case and the search.
+    await page.getByRole("button", { name: "Clear search and filters" }).first().click();
+    await page.getByLabel("Use case", { exact: true }).selectOption("UC-001");
+    await expect(rows(page)).toHaveCount(2);
+    await expect(page.getByLabel("Use case", { exact: true })).toContainText("UC-001 Free shipping over a threshold (2)");
+    await search.fill("above 150");
+    await expect(rows(page)).toHaveCount(1);
+    await expect(rows(page)).toContainText("P-005");
+    // Nothing here wrote to the workspace.
+    expect(snapshot()).toEqual(before);
+    expect(errors).toEqual([]);
+  });
+
+  test("waiting for me lists the proposals with an intent or a decision waiting for the current reviewer", async ({ page }) => {
+    await page.goto("#/proposals");
+    await expect(page.getByRole("button", { name: /^Waiting for me/ })).toHaveCount(0);
+    await reviewAs(page, "carla");
+    const mine = page.getByRole("button", { name: /^Waiting for me/ });
+    await expect(mine).toHaveText(/Waiting for me\s*1/);
+    await mine.click();
+    await expect(rows(page)).toHaveCount(1);
+    await expect(rows(page)).toContainText("P-002");
+    await expect(page).toHaveURL(/mine=on/);
+  });
+
+  test("search and filters live in the address: reload keeps them, back undoes a filter, a link shows the same list", async ({ page, browser }) => {
+    await page.goto("#/proposals");
+    await page.getByLabel("Search proposals", { exact: true }).fill("ship");
+    await stage(page, "Implementing").click();
+    await expect(page).toHaveURL(/#\/proposals\?q=ship&stage=implementing$/);
+    await expect(page.getByTestId("find-count")).toHaveText("2 of 5 proposals");
+    const count = 2;
+    await page.getByRole("group", { name: "Submitted by" }).getByRole("button", { name: /^bruno/ }).click();
+    await expect(page).toHaveURL(/stage=implementing&by=bruno$/);
+    await page.reload();
+    await expect(page.getByLabel("Search proposals", { exact: true })).toHaveValue("ship");
+    await expect(stage(page, "Implementing")).toHaveAttribute("aria-pressed", "true");
+    await page.goBack();
+    await expect(page).toHaveURL(/#\/proposals\?q=ship&stage=implementing$/);
+    await expect(rows(page)).toHaveCount(count);
+    const other = await browser.newPage();
+    await other.goto(page.url());
+    await expect(other.getByLabel("Search proposals", { exact: true })).toHaveValue("ship");
+    await expect(other.getByTestId("proposal-row")).toHaveCount(count);
+    await other.close();
+  });
+
+  test("an empty result names the search and filters, and one button clears them", async ({ page }) => {
+    await page.goto("#/proposals?q=zebra&stage=done");
+    await expect(rows(page)).toHaveCount(0);
+    await expect(page.getByTestId("find-empty")).toContainText("No proposal matches “zebra”, Stage: Done.");
+    await page.getByTestId("find-empty").getByRole("button", { name: "Clear search and filters" }).click();
+    await expect(rows(page)).toHaveCount(5);
+    await expect(page).toHaveURL(/#\/proposals$/);
+    await expect(page.getByLabel("Search proposals", { exact: true })).toHaveValue("");
+  });
+
+  test("pressing / focuses the search, and Ctrl+K still opens the palette", async ({ page, isMobile }) => {
+    test.skip(isMobile, "keyboard shortcuts");
+    await page.goto("#/usecases");
+    await expect(ucRows(page)).toHaveCount(2);
+    await page.locator("body").click({ position: { x: 5, y: 5 } });
+    await page.keyboard.press("/");
+    await expect(page.getByLabel("Search use cases")).toBeFocused();
+    await page.keyboard.type("checkout");
+    await expect(ucRows(page)).toHaveCount(1);
+    await page.keyboard.press("Control+k");
+    await expect(page.getByRole("dialog", { name: "Go to" })).toBeVisible();
+  });
+
+  test("the use cases page filters by proofs, changing and proposal, and searches proof names", async ({ page }) => {
+    await page.goto("#/usecases");
+    await expect(ucRows(page)).toHaveCount(2);
+    const proofs = page.getByRole("group", { name: "Proofs" });
+    await expect(proofs.getByRole("button", { name: /^Proved/ })).toHaveText(/Proved\s*1/);
+    await expect(proofs.getByRole("button", { name: /^Without proofs/ })).toHaveText(/Without proofs\s*1/);
+    await expect(proofs.getByRole("button", { name: /^Failing in the last run/ })).toHaveText(/Failing in the last run\s*0/);
+    await proofs.getByRole("button", { name: /^Without proofs/ }).click();
+    await expect(ucRows(page)).toHaveCount(1);
+    await expect(ucRows(page)).toContainText("UC-002");
+    await proofs.getByRole("button", { name: /^Without proofs/ }).click();
+    await expect(page.getByRole("button", { name: /^Changing/ })).toHaveText(/Changing\s*2/);
+    await page.getByLabel("Proposal", { exact: true }).selectOption("P-004");
+    await expect(ucRows(page)).toHaveCount(1);
+    await expect(ucRows(page)).toContainText("UC-002");
+    await expect(page).toHaveURL(/#\/usecases\?proposal=P-004$/);
+    await page.getByLabel("Proposal", { exact: true }).selectOption("");
+    await page.getByLabel("Search use cases").fill("free over 100");
+    await expect(ucRows(page)).toHaveCount(1);
+    await expect(ucRows(page)).toContainText("UC-001");
+    await page.getByLabel("Search use cases").fill("nothing like this");
+    await expect(page.getByTestId("find-empty")).toContainText("No use case matches “nothing like this”.");
   });
 });

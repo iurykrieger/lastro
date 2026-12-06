@@ -521,7 +521,11 @@ test("cli: propose → review → derive → prove → apply → regress, LLM st
   assert.equal(r.code, 1);
   assert.deepEqual(r.body.regressions, ["P-001.PF-01"]);
   r = await cli(["status", ...ws]);
-  assert.deepEqual(r.body.proposals, [{ id: "P-001", slug: "shipping-fee", name: "Shipping fee", status: "applied", pending: 0 }]);
+  assert.deepEqual(r.body.proposals, [{ id: "P-001", slug: "shipping-fee", name: "Shipping fee", status: "applied", stage: { stage: "done", outcome: "applied", closed: false }, pending: 0 }]);
+  // P-017: every change of stage was logged as the commands wrote the proposal.
+  const stages = readFileSync(join(dir, ".lastro", "proposals", "P-001-shipping-fee.stages.jsonl"), "utf8").trim().split("\n").map((l) => JSON.parse(l));
+  assert.deepEqual(stages.map((x) => [x.stage, x.outcome ?? null]), STAGE_LOG);
+  assert.ok(stages.every((x) => !Number.isNaN(Date.parse(x.at)) && x.closed === false && !x.back));
 });
 
 test("cli: old workspaces and commands are refused", async () => {
@@ -559,6 +563,15 @@ async function stageCases(): Promise<{ name: string; proposal: Proposal; stage: 
   add("a derivation raised a decision", await deriveProofs(answers(EXTRACT_1, { proofs: DERIVE_1.proofs.filter((x) => x.intent !== "P-001.I-02"), decisions: [{ slug: "which", name: "Which", question: "Which members?", options: [{ label: "All", consequence: "a" }, { label: "Gold", consequence: "b" }], recommended: 0, intents: ["P-001.I-02"], breaks: "" }] }), raised, [], setup));
   return out.map((c) => ({ ...c, stage: proposalStage(c.proposal) }));
 }
+
+const STAGE_LOG = [
+  ["proposed", null],
+  ["in-review", null],
+  ["implementing", null],
+  ["testing", null],
+  ["done", "proved"],
+  ["done", "applied"],
+];
 
 /** Pairs of case indexes (before, after; -1 for a new proposal) and the stage record a write between them logs. */
 const STAGE_STEPS: [number, number][] = [[-1, 0], [0, 1], [1, 4], [4, 5], [5, 6], [6, 6], [6, 7], [7, 8], [6, 11], [5, 12], [6, 9]];

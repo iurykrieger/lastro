@@ -4,11 +4,13 @@ Once a project picks a language (P-013), every new extraction and derivation wri
 
 The files stay the source of truth, in the language they were written in. Lastro never rewrites them to translate them, so their hashes, approvals and proofs never change because of a translation.
 
-The review app gets a Translate button on every proposal, use case and proof page, and one on the proposals and use cases lists that translates everything shown. When the project's language is not the language a text was written in, the button translates it into the project's language. The page then shows the translation, with a mark saying it is a translation and a toggle back to the original. The CLI does the same with `lastro translate [<P>|<UC>|--all]`.
+Translation is not part of the Lastro framework: it is a feature of the review app that helps people understand the documents. Lastro has no translate command and no translation API in its SDKs.
 
-Translations are kept in `.lastro/translations/<language>/`, one file per proposal or use case, keyed by a hash of the original text, and committed like the rest of `.lastro/`, so every reviewer sees them without translating again. When an original text changes, its translation is stale: the app shows the original with a note until it is translated again.
+The review app gets a Translate button on every proposal, use case and proof page, and one on the proposals and use cases lists that translates everything shown. When the project's language is not the language a text was written in, the button translates it into the project's language. Lastro records that language when a text is written (en-US for everything written before), so the app knows what to translate.
 
-Translating is a third AI step, next to extraction and derivation. It never writes or changes what is reviewed or proved: it only produces another way to read it. Ids, slugs, quotes copied from the prose, LSL and code stay untranslated. It runs through the same transport as the other AI steps (the Anthropic API or the calling agent's handoff); when the app has none, the button says which command to run.
+Translation is done on the fly, in the reviewer's browser, by a local translation model: no text leaves the reviewer's machine. Ids, slugs, quotes copied from the prose, LSL and code stay untranslated.
+
+Translations are kept only on the reviewer's machine, in the browser's storage, keyed by a hash of the original text, so a page translated once opens translated the next time. Nothing is written to `.lastro/` or committed. When an original text changes, its hash no longer matches and the app translates it again.
 
 An approval, amendment or answer given while reading a translation counts for the original text, as always. The proposal records that the reviewer read it in translation, and the review box says so.
 

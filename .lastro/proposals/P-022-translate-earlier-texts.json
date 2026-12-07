@@ -1,0 +1,404 @@
+{
+  "lastro": "proposal/v1",
+  "id": "P-022",
+  "slug": "translate-earlier-texts",
+  "name": "Translate earlier texts into the project's language",
+  "description": "Keep every file in the language it was written in and translate earlier proposals, use cases and proofs on demand, from the review app or the CLI, into the project's language.",
+  "status": "open",
+  "submittedBy": "Iury",
+  "prose": "# Translate earlier texts into the project's language\n\nOnce a project picks a language (P-013), every new extraction and derivation writes its names and descriptions in it. Everything written before stays as it was, usually in English: proposals and their prose, intents, decisions, threads, use cases and proofs. A Portuguese-speaking reviewer then reads half the workspace in English.\n\nThe files stay the source of truth, in the language they were written in. Lastro never rewrites them to translate them, so their hashes, approvals and proofs never change because of a translation.\n\nThe review app gets a Translate button on every proposal, use case and proof page, and one on the proposals and use cases lists that translates everything shown. When the project's language is not the language a text was written in, the button translates it into the project's language. The page then shows the translation, with a mark saying it is a translation and a toggle back to the original. The CLI does the same with `lastro translate [<P>|<UC>|--all]`.\n\nTranslations are kept in `.lastro/translations/<language>/`, one file per proposal or use case, keyed by a hash of the original text, and committed like the rest of `.lastro/`, so every reviewer sees them without translating again. When an original text changes, its translation is stale: the app shows the original with a note until it is translated again.\n\nTranslating is a third AI step, next to extraction and derivation. It never writes or changes what is reviewed or proved: it only produces another way to read it. Ids, slugs, quotes copied from the prose, LSL and code stay untranslated. It runs through the same transport as the other AI steps (the Anthropic API or the calling agent's handoff); when the app has none, the button says which command to run.\n\nAn approval, amendment or answer given while reading a translation counts for the original text, as always. The proposal records that the reviewer read it in translation, and the review box says so.\n\nNew texts keep following P-013: extraction and derivation write in the language selected at that moment. A proposal extracted in Portuguese can also be translated into English the same way, for a reviewer who reads English.",
+  "baseline": "sha256:19e31e6f260644fd99b29aa659ce59f6d6cb0a4b760e9089af17b84c56791503",
+  "intents": [
+    {
+      "id": "P-022.I-01",
+      "slug": "originals-never-rewritten",
+      "name": "Originals are never rewritten",
+      "description": "Translating never writes proposals, use cases or proofs: they stay in the language they were written in, so their hashes, approvals and proofs are the same before and after a translation.",
+      "change": "add",
+      "useCase": "UC-087",
+      "provability": "formal",
+      "source": {
+        "quote": "Lastro never rewrites them to translate them, so their hashes, approvals and proofs never change because of a translation.",
+        "start": 462,
+        "end": 584
+      },
+      "replaces": [],
+      "status": "proposed",
+      "approvals": []
+    },
+    {
+      "id": "P-022.I-02",
+      "slug": "translate-button",
+      "name": "A Translate button in the review app",
+      "description": "Every proposal, use case and proof page has a Translate button, and the proposals and use cases lists have one that translates everything shown. After translating, the page shows the translation with a mark saying it is a translation and a toggle back to the original.",
+      "change": "add",
+      "useCase": "UC-087",
+      "provability": "empirical",
+      "source": {
+        "quote": "The review app gets a Translate button on every proposal, use case and proof page, and one on the proposals and use cases lists that translates everything shown.",
+        "start": 586,
+        "end": 747
+      },
+      "replaces": [],
+      "status": "proposed",
+      "approvals": [],
+      "views": [
+        {
+          "kind": "layout",
+          "title": "A proposal page in a pt-BR project, translated",
+          "blocks": [
+            {
+              "id": "page",
+              "block": "page",
+              "label": "Proposal P-005",
+              "mark": "same",
+              "parent": ""
+            },
+            {
+              "id": "head",
+              "block": "header",
+              "label": "Title and status",
+              "mark": "same",
+              "parent": "page"
+            },
+            {
+              "id": "tr",
+              "block": "button",
+              "label": "Traduzir (Translate)",
+              "mark": "add",
+              "parent": "head"
+            },
+            {
+              "id": "mark",
+              "block": "text",
+              "label": "Tradução de en-US · Ver original",
+              "mark": "add",
+              "parent": "head"
+            },
+            {
+              "id": "intents",
+              "block": "card",
+              "label": "Intents, in the translation",
+              "mark": "change",
+              "parent": "page"
+            },
+            {
+              "id": "stale",
+              "block": "text",
+              "label": "Original changed since the translation: translate again",
+              "mark": "add",
+              "parent": "intents"
+            },
+            {
+              "id": "box",
+              "block": "card",
+              "label": "Review box: reviewed in translation",
+              "mark": "change",
+              "parent": "page"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "P-022.I-03",
+      "slug": "translate-into-project-language",
+      "name": "Translate only what is in another language",
+      "description": "The button and the command translate a text only when it was written in a language other than the project's, and they translate it into the project's language; a text already in the project's language has nothing to translate. This works both ways, so a proposal extracted in Portuguese can be translated into English.",
+      "change": "add",
+      "useCase": "UC-087",
+      "provability": "formal",
+      "source": {
+        "quote": "When the project's language is not the language a text was written in, the button translates it into the project's language.",
+        "start": 748,
+        "end": 872
+      },
+      "replaces": [],
+      "status": "proposed",
+      "approvals": []
+    },
+    {
+      "id": "P-022.I-04",
+      "slug": "translate-command",
+      "name": "lastro translate",
+      "description": "`lastro translate [<P>|<UC>|--all]` translates one proposal, one use case or everything into the project's language, with the same results as the button, in the TypeScript, Go and .NET CLIs.",
+      "change": "add",
+      "useCase": "UC-087",
+      "provability": "empirical",
+      "source": {
+        "quote": "The CLI does the same with `lastro translate [<P>|<UC>|--all]`.",
+        "start": 984,
+        "end": 1047
+      },
+      "replaces": [],
+      "status": "proposed",
+      "approvals": []
+    },
+    {
+      "id": "P-022.I-05",
+      "slug": "translations-kept-by-hash",
+      "name": "Translations kept by the original's hash",
+      "description": "Translations are written to `.lastro/translations/<language>/`, one file per proposal or use case, each entry keyed by a hash of the original text it translates, and are committed with the rest of `.lastro/`, so every reviewer sees them without translating again.",
+      "change": "add",
+      "useCase": "UC-087",
+      "provability": "formal",
+      "source": {
+        "quote": "Translations are kept in `.lastro/translations/<language>/`, one file per proposal or use case, keyed by a hash of the original text, and committed like the rest of `.lastro/`, so every reviewer sees them without translating again.",
+        "start": 1049,
+        "end": 1280
+      },
+      "replaces": [],
+      "status": "proposed",
+      "approvals": [],
+      "views": [
+        {
+          "kind": "flow",
+          "title": "A translation and its original",
+          "nodes": [
+            {
+              "id": "orig",
+              "label": "Original file (.lastro/proposals, usecases, proof)"
+            },
+            {
+              "id": "ai",
+              "label": "translate (AI step)"
+            },
+            {
+              "id": "cache",
+              "label": ".lastro/translations/<language>/ keyed by the original's hash"
+            },
+            {
+              "id": "app",
+              "label": "Review app / CLI shows the translation"
+            },
+            {
+              "id": "stale",
+              "label": "Original changed: hash differs, shown as stale"
+            }
+          ],
+          "edges": [
+            {
+              "from": "orig",
+              "to": "ai",
+              "label": "read only"
+            },
+            {
+              "from": "ai",
+              "to": "cache",
+              "label": "writes"
+            },
+            {
+              "from": "cache",
+              "to": "app",
+              "label": "hash matches"
+            },
+            {
+              "from": "orig",
+              "to": "stale",
+              "label": "edited after"
+            },
+            {
+              "from": "stale",
+              "to": "ai",
+              "label": "translate again"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "P-022.I-06",
+      "slug": "stale-translations",
+      "name": "Stale translations show the original",
+      "description": "When an original text changes after it was translated, its translation no longer matches the original's hash: the app and the CLI show the original with a note that the translation is out of date until it is translated again.",
+      "change": "add",
+      "useCase": "UC-087",
+      "provability": "formal",
+      "source": {
+        "quote": "When an original text changes, its translation is stale: the app shows the original with a note until it is translated again.",
+        "start": 1281,
+        "end": 1406
+      },
+      "replaces": [],
+      "status": "proposed",
+      "approvals": []
+    },
+    {
+      "id": "P-022.I-07",
+      "slug": "translation-ai-step",
+      "name": "Translation is a read-only AI step",
+      "description": "Translation is an AI step next to extraction and derivation that only produces another way to read a text: it never changes what is reviewed or proved, and it leaves ids, slugs, quotes copied from the prose, LSL and code untranslated.",
+      "change": "add",
+      "useCase": "UC-087",
+      "provability": "formal",
+      "source": {
+        "quote": "Translating is a third AI step, next to extraction and derivation. It never writes or changes what is reviewed or proved: it only produces another way to read it.",
+        "start": 1408,
+        "end": 1570
+      },
+      "replaces": [],
+      "status": "proposed",
+      "approvals": []
+    },
+    {
+      "id": "P-022.I-08",
+      "slug": "translation-transport",
+      "name": "Same transport as the other AI steps",
+      "description": "Translation runs through the same transport as extraction and derivation (the Anthropic API or the calling agent's handoff); when the review app has no transport, the button tells the reviewer which command to run.",
+      "change": "add",
+      "useCase": "UC-087",
+      "provability": "empirical",
+      "source": {
+        "quote": "It runs through the same transport as the other AI steps (the Anthropic API or the calling agent's handoff); when the app has none, the button says which command to run.",
+        "start": 1645,
+        "end": 1814
+      },
+      "replaces": [],
+      "status": "proposed",
+      "approvals": []
+    },
+    {
+      "id": "P-022.I-09",
+      "slug": "review-in-translation",
+      "name": "Reviewing in translation counts for the original",
+      "description": "An approval, amendment or answer given while reading a translation is recorded for the original text, exactly as without a translation; the proposal records that the reviewer read it in translation, without changing its hash, and the review box says so.",
+      "change": "add",
+      "useCase": "UC-087",
+      "provability": "formal",
+      "source": {
+        "quote": "An approval, amendment or answer given while reading a translation counts for the original text, as always. The proposal records that the reviewer read it in translation, and the review box says so.",
+        "start": 1816,
+        "end": 2014
+      },
+      "replaces": [],
+      "status": "proposed",
+      "approvals": []
+    }
+  ],
+  "useCases": [
+    {
+      "useCase": "UC-087",
+      "slug": "translate-earlier-texts",
+      "change": "add",
+      "name": "Translate earlier texts into the project's language",
+      "after": "Proposals (with their prose, intents, decisions and threads), use cases and proofs stay in the language they were written in; Lastro never rewrites them to translate them, so their hashes, approvals and proofs never change because of a translation. When a text was written in a language other than the project's, a Translate button on each proposal, use case and proof page of the review app, one on the proposals and use cases lists, and `lastro translate [<P>|<UC>|--all]` in the TypeScript, Go and .NET CLIs translate it into the project's language, in either direction. The page then shows the translation, marked as a translation, with a toggle back to the original. Translations are written to `.lastro/translations/<language>/`, one file per proposal or use case, each entry keyed by a hash of the original text, and are committed with the rest of `.lastro/`; when an original changes, its translation is stale and the original is shown with a note until it is translated again. Translation is a read-only AI step next to extraction and derivation, run through the same transport (the Anthropic API or the calling agent's handoff); without one, the button says which command to run. Ids, slugs, quotes copied from the prose, LSL and code are never translated. An approval, amendment or answer given while reading a translation counts for the original text; the proposal records that the reviewer read it in translation without changing its hash, and the review box says so.",
+      "intents": [
+        "P-022.I-01",
+        "P-022.I-02",
+        "P-022.I-03",
+        "P-022.I-04",
+        "P-022.I-05",
+        "P-022.I-06",
+        "P-022.I-07",
+        "P-022.I-08",
+        "P-022.I-09"
+      ],
+      "surfaces": [
+        {
+          "kind": "screen",
+          "name": "Translate button on a proposal page",
+          "locator": "#/proposals/:id"
+        },
+        {
+          "kind": "screen",
+          "name": "Translate button on the use cases list",
+          "locator": "#/usecases"
+        },
+        {
+          "kind": "command",
+          "name": "lastro translate",
+          "locator": "lastro translate"
+        }
+      ],
+      "dependsOn": [
+        "UC-079",
+        "UC-076"
+      ]
+    }
+  ],
+  "decisions": [
+    {
+      "id": "D1",
+      "slug": "keep-translations",
+      "name": "Keeping translations",
+      "origin": "extraction",
+      "question": "Should translations be committed with .lastro/, kept only on the reviewer's machine, or not kept at all?",
+      "options": [
+        {
+          "label": "Commit them",
+          "consequence": "Every reviewer reads the same translation without calling the model again; translations show up in pull requests."
+        },
+        {
+          "label": "Keep them locally",
+          "consequence": ".lastro/translations/ is git-ignored; each machine translates once and keeps its own copy."
+        },
+        {
+          "label": "Translate on the fly, keep nothing",
+          "consequence": "Every page view in translation calls the model again; nothing is written."
+        }
+      ],
+      "recommended": 0,
+      "intents": [
+        "P-022.I-05",
+        "P-022.I-06"
+      ]
+    },
+    {
+      "id": "D2",
+      "slug": "source-language",
+      "name": "Knowing a text's language",
+      "origin": "extraction",
+      "question": "How does Lastro know which language a text was written in?",
+      "options": [
+        {
+          "label": "Record it when the text is written",
+          "consequence": "Extraction, derivation and apply record the project's language on the proposal, use case or proof (en-US when absent, as for every file written before)."
+        },
+        {
+          "label": "Ask the model each time",
+          "consequence": "No new field; the translate step detects the language, which costs a call and can be wrong for short texts."
+        }
+      ],
+      "recommended": 0,
+      "intents": [
+        "P-022.I-03"
+      ]
+    },
+    {
+      "id": "D3",
+      "slug": "third-ai-step",
+      "name": "A third AI step",
+      "origin": "extraction",
+      "question": "The rules say Lastro's only AI steps are extraction and derivation. Should translation become a third one?",
+      "options": [
+        {
+          "label": "Yes, a read-only third step",
+          "consequence": "Lastro calls the model to translate (API or handoff); the rule in CLAUDE.md and DESIGN.md is changed to name it, and it may never touch what is reviewed or proved."
+        },
+        {
+          "label": "No, translations come from outside",
+          "consequence": "Lastro only stores and shows translation files; an agent or a person writes them, and the Translate button only says which agent command to run."
+        }
+      ],
+      "recommended": 0,
+      "intents": [
+        "P-022.I-07",
+        "P-022.I-08"
+      ]
+    }
+  ],
+  "threads": [],
+  "notPromised": [
+    "Translating code, comments, the docs site or Lastro's own interface texts (P-013 covers those for shipped languages).",
+    "Translating receipts, run logs or the CLI's JSON output.",
+    "That a translation is checked for accuracy: it is a reading aid, and the original stays authoritative.",
+    "Translating automatically when the project's language changes, without pressing the button or running the command."
+  ],
+  "policy": {
+    "approvals": 1,
+    "submitterCanApprove": true
+  },
+  "proofs": [],
+  "supersedes": [],
+  "snapshots": []
+}

@@ -246,7 +246,7 @@ export function Timeline({ p, runs, proofs }: { p: Proposal; runs: ProofRunRecor
   const cols = `minmax(8rem, 16rem) repeat(${sorted.length}, minmax(1.75rem, 1fr))`;
 
   return (
-    <div className="grid gap-4" data-testid="timeline">
+    <div className="grid min-w-0 grid-cols-1 gap-4" data-testid="timeline">
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
         <span>
           <strong>{sorted.length}</strong> run{sorted.length > 1 ? "s" : ""}
@@ -406,7 +406,7 @@ export function Timeline({ p, runs, proofs }: { p: Proposal; runs: ProofRunRecor
         </div>
       </div>
 
-      <div className="grid gap-4 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         <div className="grid content-start gap-3 rounded-lg border bg-card p-4" data-testid="run-detail">
           <div className="flex flex-wrap items-center gap-2">
             <span className="font-semibold">Run {run.run}</span>

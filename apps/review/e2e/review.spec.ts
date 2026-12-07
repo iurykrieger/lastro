@@ -59,6 +59,9 @@ test("proposals list, proposal and features render without errors or horizontal 
     await expect(page.getByRole("heading", { level: 1 })).toContainText(heading);
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
     expect(overflow, `${url} must not scroll sideways`).toBeLessThanOrEqual(0);
+    // A phone browser zooms out to fit a page wider than its screen, so the layout must fit the screen itself.
+    const width = await page.evaluate(() => document.documentElement.scrollWidth);
+    expect(width, `${url} must fit the screen`).toBeLessThanOrEqual(page.viewportSize()!.width);
   }
   expect(errors).toEqual([]);
 });

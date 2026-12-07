@@ -3942,6 +3942,70 @@
           "type": "bool"
         }
       }
+    },
+    "stage_look": {
+      "name": "stage_look",
+      "inputs": {
+        "state": {
+          "type": "enum",
+          "values": [
+            "done",
+            "current",
+            "todo"
+          ]
+        },
+        "next": {
+          "type": "enum",
+          "values": [
+            "done",
+            "current",
+            "todo",
+            "none"
+          ]
+        },
+        "closed": {
+          "type": "bool"
+        }
+      },
+      "outputs": {
+        "look": {
+          "type": "enum",
+          "values": [
+            "passed",
+            "running",
+            "waiting",
+            "stopped"
+          ]
+        },
+        "line": {
+          "type": "enum",
+          "values": [
+            "green",
+            "gray",
+            "none"
+          ]
+        }
+      }
+    },
+    "stage_checklist_tests": {
+      "name": "stage_checklist_tests",
+      "inputs": {
+        "test": {
+          "type": "enum",
+          "values": [
+            "checklist",
+            "colors",
+            "review-checks",
+            "sent-back",
+            "dots"
+          ]
+        }
+      },
+      "outputs": {
+        "present": {
+          "type": "bool"
+        }
+      }
     }
   },
   "subjects": {
@@ -4400,6 +4464,14 @@
     "find_ui_tests": {
       "module": "./apps/review/subjects/find.mjs",
       "export": "findUiTests"
+    },
+    "stage_look": {
+      "module": "./sdks/typescript/subjects/stages.mjs",
+      "export": "stageLook"
+    },
+    "stage_checklist_tests": {
+      "module": "./sdks/typescript/subjects/stages.mjs",
+      "export": "stageChecklistTests"
     }
   },
   "review": {

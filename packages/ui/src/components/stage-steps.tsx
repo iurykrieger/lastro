@@ -5,7 +5,9 @@
 import { Check, CircleDashed } from "lucide-react";
 import { cn } from "../lib/utils";
 
-export type StepState = "done" | "current" | "todo";
+import { lineBelow, lookOf, type StepLook, type StepState } from "../lib/stage-look";
+
+export type { StepLook, StepState };
 
 /** One check inside a step, e.g. "9 of 9 intents settled". */
 export interface StageCheck {
@@ -32,16 +34,9 @@ export interface StepBack {
   label: string;
 }
 
-/** How a step looks: passed (green), running (yellow), not reached (gray), or where a closed subject stopped. */
-export type StepLook = "passed" | "running" | "waiting" | "stopped";
-
-/** The last step, once reached, has passed: nothing runs after it. A closed subject stopped at its current step. */
+/** How step i looks, among its steps. */
 export function stepLook(steps: StageStep[], i: number, closed: boolean): StepLook {
-  const s = steps[i]!;
-  if (s.state === "done") return "passed";
-  if (s.state === "todo") return "waiting";
-  if (closed) return "stopped";
-  return i === steps.length - 1 ? "passed" : "running";
+  return lookOf(steps[i]!.state, i === steps.length - 1, closed);
 }
 
 const LOOK_WORD: Record<StepLook, string> = { passed: "passed", running: "in progress", waiting: "not started", stopped: "closed here" };
@@ -83,11 +78,11 @@ export function StageSteps({
         const look = stepLook(steps, i, closed);
         const next = steps[i + 1];
         // The line to the next step is green once the next step is reached.
-        const line = next && next.state !== "todo" ? "bg-proved" : "bg-border";
+        const line = lineBelow(next?.state) === "green" ? "bg-proved" : "bg-border";
         const sentBack = back?.to === s.id;
         return (
           <li key={s.id} className="relative flex gap-3 pb-3 last:pb-0" data-testid="stage-node" data-stage={s.id} data-state={s.state} data-look={look} aria-current={s.state === "current" ? "step" : undefined}>
-            {next && <span aria-hidden data-testid="stage-line" data-reached={next.state !== "todo"} className={cn("absolute left-[9px] top-5 bottom-0 w-0.5", line)} />}
+            {next && <span aria-hidden data-testid="stage-line" data-reached={lineBelow(next.state) === "green"} className={cn("absolute left-[9px] top-5 bottom-0 w-0.5", line)} />}
             <Marker look={look} />
             <div className="grid min-w-0 flex-1 gap-0.5">
               <button

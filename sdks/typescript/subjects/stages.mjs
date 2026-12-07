@@ -5,7 +5,7 @@
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import { main } from "../dist/src/cli.js";
 import { applyProposal, approveProposal, carryProposalReview, deriveProofs, extractProposal, proposalStage, proveProposal, reviewProposal, stageLine } from "../dist/src/index.js";
 import { stageRecord } from "../dist/src/workspace.js";
@@ -146,4 +146,27 @@ const TESTS = {
 export function stageUiTests({ test }) {
   const [file, pattern] = TESTS[test];
   return { present: existsSync(file) && pattern.test(readFileSync(file, "utf8")) };
+}
+
+// ---------------------------------------------------------------------------
+// P-021: the stages as a vertical checklist in the review card
+// ---------------------------------------------------------------------------
+
+// I-02: how a stage and the line below it look, from the real kit module (no JSX, so Node loads it as is).
+const LOOK = await import(pathToFileURL(join(REPO, "packages", "ui", "src", "lib", "stage-look.ts")).href);
+export function stageLook({ state, next, closed }) {
+  const last = next === "none";
+  return { look: LOOK.lookOf(state, last, closed), line: LOOK.lineBelow(last ? undefined : next) };
+}
+
+// I-01..I-05: the review app's Playwright tests that keep the checklist exist.
+const CHECKLIST_TESTS = {
+  checklist: /test\("the review card lists the stages vertically, joined by a line: passed green, running yellow, not started gray"[\s\S]*?getByTestId\("review-box"\)\.getByTestId\("stage-steps"\)[\s\S]*?\.react-flow/,
+  colors: /expect\(await looks\(page\)\)\.toEqual\(\["passed", "passed", "passed", "running", "waiting"\]\)[\s\S]*?expect\(await lines\(page\)\)\.toEqual\(\["true", "true", "true", "false"\]\)/,
+  "review-checks": /toContainText\("2 of 2 intents settled"\)[\s\S]*?toContainText\("Every decision answered"\)/,
+  "sent-back": /node\(page, "in-review"\)\.getByTestId\("stage-back"\)\)\.toHaveText\(\/\^Sent back from Testing on/,
+  dots: /row\("P-003"\)\.locator\('\[data-look="running"\]'\)\)\.toHaveAttribute\("data-stage", "testing"\)/,
+};
+export function stageChecklistTests({ test }) {
+  return { present: existsSync(REVIEW_SPEC) && CHECKLIST_TESTS[test].test(readFileSync(REVIEW_SPEC, "utf8")) };
 }

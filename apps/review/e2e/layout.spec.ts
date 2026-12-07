@@ -60,7 +60,9 @@ test("the selected intent's detail holds everything about it, and the list keeps
   await expect(page.locator('[data-intent-detail="P-002.I-01"]').getByRole("button", { name: "Comment" })).toBeVisible();
 });
 
-test("the review status card is wider than tall and no taller than the header beside it", async ({ page }) => {
+// Iury (P-021, D1): the card grows with the stage checklist, so it may be taller than the heading; it still sits
+// beside the heading, starts at its top and is wider than tall.
+test("the review status card sits beside the header, wider than tall", async ({ page }) => {
   for (const [width, url] of [
     [1920, "#/proposals/P-002"],
     [1280, "#/proposals/P-002/changes"],
@@ -70,7 +72,6 @@ test("the review status card is wider than tall and no taller than the header be
     const card = (await page.getByTestId("review-box").boundingBox())!;
     const heading = (await page.getByTestId("proposal-heading").boundingBox())!;
     expect(card.width, `${width} ${url}`).toBeGreaterThan(card.height);
-    expect(card.height, `${width} ${url}`).toBeLessThanOrEqual(heading.height + 2);
     expect(Math.abs(card.y - heading.y)).toBeLessThanOrEqual(2);
   }
   // Below 1024 px it sits under the header, across the width.

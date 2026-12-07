@@ -4,7 +4,7 @@
   "slug": "show-stages-as-a-vertical-checklist",
   "name": "Show a proposal's stages as a vertical checklist in its review card",
   "description": "The large horizontal stage graph goes away; the review card lists the stages top to bottom joined by a line, green when passed, yellow while current, gray when not reached, with the review's checks under In review.",
-  "status": "open",
+  "status": "approved",
   "submittedBy": "Iury",
   "prose": "# Show a proposal's stages as a vertical checklist in its review card\n\nP-017 drew a proposal's stages as a large horizontal graph at the top of its page. The review status card beside it\n(\"Approved: the intents are the brief\") already lists the review's checks the way a pull request lists its checks.\nThe stages move into that card as a vertical checklist, and the large graph goes away. Vertical, because more stages\nmay come later and a column grows downward without crowding the page.\n\n## The checklist\n\nThe review card lists the stages from top to bottom: Proposed, In review, Implementing, Testing, Done. Each stage is a\nrow with an icon, its name, what it holds (the intents settled out of all, the proofs derived, the proofs passing out of\nall, whether it was only proved or also applied) and when the proposal entered it. A vertical line joins each stage's\nicon to the next one.\n\nA stage the proposal has passed is green, and so is the line below it. The current stage is yellow, like a check\nthat is still running, and the line below it is gray. Done is green once the proposal reaches it, since nothing runs\nafter it. A stage not reached yet is gray. On a closed proposal, the stage where it was closed is gray and says \"closed\nhere\".\n\nThe checks the card shows today (intents settled, every decision answered, no open threads, every after current)\nbecome In review's own items, listed under it. When intents are sent back to review, In review says from which stage\nand when. Selecting a stage still opens what belongs to it: the review, the proofs or the receipt.\n\nThe proposals list keeps its small line of dots on each row, in the same colors: green for passed, yellow for the\ncurrent stage, gray for the rest.\n\n## The card's height\n\nThe review card is also being reshaped to be wider than tall and no taller than the proposal's title, description\nand details beside it. Five stages in a column, with In review's checks under it, do not fit in that height. Either the\ncard grows to fit the stages, or the card stays that short and its list of stages scrolls inside it with In review's\nchecks folded, or the stages get a card of their own under the review card.\n\n## Tests\n\nThe review app's Playwright tests check the checklist on fixture proposals in each stage: the order top to bottom, the\ncolors of each stage and line, In review's checks, a proposal sent back to review, a closed one, selecting a stage, and\nthe dots on each row of the list. They replace the tests of the large graph.",
   "baseline": "sha256:301c974e68cf78ca0ca7710eff4d22e18647f178ea76203cb9882c6f95caf424",
@@ -28,8 +28,10 @@
           "reason": "The horizontal graph it tested is replaced by the vertical checklist in the review card."
         }
       ],
-      "status": "proposed",
-      "approvals": [],
+      "status": "approved",
+      "approvals": [
+        "Iury"
+      ],
       "views": [
         {
           "kind": "layout",
@@ -93,8 +95,10 @@
           "reason": "The closed stage is now shown in the checklist, gray and marked closed here."
         }
       ],
-      "status": "proposed",
-      "approvals": [],
+      "status": "approved",
+      "approvals": [
+        "Iury"
+      ],
       "views": [
         {
           "kind": "table",
@@ -148,8 +152,10 @@
         "end": 1406
       },
       "replaces": [],
-      "status": "proposed",
-      "approvals": []
+      "status": "approved",
+      "approvals": [
+        "Iury"
+      ]
     },
     {
       "id": "P-021.I-04",
@@ -170,8 +176,10 @@
           "reason": "The step back is now noted on In review instead of drawn as an edge of the graph."
         }
       ],
-      "status": "proposed",
-      "approvals": []
+      "status": "approved",
+      "approvals": [
+        "Iury"
+      ]
     },
     {
       "id": "P-021.I-05",
@@ -192,8 +200,10 @@
           "reason": "The dots keep their place and take the checklist's colors."
         }
       ],
-      "status": "proposed",
-      "approvals": []
+      "status": "approved",
+      "approvals": [
+        "Iury"
+      ]
     }
   ],
   "useCases": [
@@ -237,7 +247,9 @@
       "recommended": 0,
       "intents": [
         "P-021.I-01"
-      ]
+      ],
+      "chosen": 0,
+      "answeredBy": "Iury"
     }
   ],
   "threads": [],
@@ -247,7 +259,12 @@
     "submitterCanApprove": true
   },
   "proofs": [],
-  "supersedes": [],
+  "supersedes": [
+    "P-017.PF-09",
+    "P-017.PF-11",
+    "P-017.PF-15",
+    "P-017.PF-17"
+  ],
   "snapshots": [
     {
       "intent": "P-021.I-01",
@@ -569,5 +586,6 @@
       "path": "docs/P-021/UC-084/I-05/before/model-stage_ui_tests.json",
       "sha256": "c9571ca53ab7aac25022c9eb7b32b98aef1150f43cccd3a28b700a6ac4ade05a"
     }
-  ]
+  ],
+  "hash": "sha256:3a74246648398eef5b28d76dcc96f01da969526222bf63d4e600aacba8f29994"
 }

@@ -1,0 +1,39 @@
+{
+  "model": "reviewer_header_tests",
+  "subject": "reviewer_header_tests",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "test": "github-header"
+      },
+      "after": {
+        "present": true
+      }
+    },
+    {
+      "input": {
+        "test": "git-initials"
+      },
+      "after": {
+        "present": true
+      }
+    },
+    {
+      "input": {
+        "test": "server-records"
+      },
+      "after": {
+        "present": true
+      }
+    },
+    {
+      "input": {
+        "test": "no-reviewer"
+      },
+      "after": {
+        "present": true
+      }
+    }
+  ]
+}

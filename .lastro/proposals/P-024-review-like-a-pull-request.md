@@ -71,12 +71,20 @@ setup is kept in `.lastro/`.
 
 ## Proofs
 
-The Proofs tab lists what will check the proposal, grouped by feature and intent, in plain words rather than formulas.
-Each proof says in one sentence what it guarantees, how it was checked (proved over every input, or tested on chosen
-examples), its status, and the intent and words it comes from. A small picture shows its domain or cases, and the
-formal rule stays folded under "The rule, as Lastro checks it". The tests generated for each intent (proofs, UI tests,
-unit tests, command tests, each with its file) live here, not in the intent. An intent with no proofs yet says they
-are derived once it is approved.
+The Proofs tab has the same layout as Features changed: a side menu on the left and the selected item's details on the
+right. In the menu the intents are the top-level items, and each intent lists its proofs under it, each with a dot for
+its result: green passing, red failing, gray not run yet. An intent with no proofs yet says they are derived once it is
+approved.
+
+Selecting an intent shows its words and its proofs with their results. Selecting a proof shows only that proof: its
+name, a tag for its kind (Formal for a proof over every input of a finite domain, Sampled for one checked on generated
+inputs of a domain too large to cover, Scenario for a Given/When/Then example, End-to-end for a test that drives the
+app or the command line, Empirical for a check only running the code can make), one sentence in plain words of what
+it guarantees, the intent and words it comes from, and its result in the last run: passing, failing or not run. Under
+it come the proof's demonstrations: the payloads it was checked with, the domain it covers or the cases that were
+generated, each input with the output expected and the output observed, failing cases first. The formal rule stays
+folded under "The rule, as Lastro checks it". The tests generated for each intent (proofs, UI tests, unit tests,
+command tests, each with its file) live here, not in the intent.
 
 ## Runs
 
@@ -90,5 +98,6 @@ history across runs and the log, with actions to run it again, open the brief an
 The review app's Playwright tests cover, on the fixture workspace: the four tabs and their addresses; the side menu,
 feature view, line diff that opens an intent, and one intent at a time with Next intent; each demonstration kind and
 its views; the viewer's zoom, pan, fit and maximize; a demonstration that could not be built, its steps and the setup
-panel; the Proofs and Runs tabs with a failing proof's troubleshooting; the language switch and the reviewer's avatar;
+panel; the Proofs tab's menu of intents and proofs, a proof's kind tag, result and payloads; the Runs tab with a failing
+proof's troubleshooting; the language switch and the reviewer's avatar;
 and no "use case" left in the app's words.

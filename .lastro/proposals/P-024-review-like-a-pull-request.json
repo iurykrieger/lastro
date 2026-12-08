@@ -6,7 +6,7 @@
   "description": "Rebuilds the review app's proposal page on the GitHub pull request layout: four tabs with their own addresses, a side menu of features and intents reviewed one at a time, each feature's text as a line diff with a global demonstration, demonstrations per intent by kind with view modes and a canvas viewer, Proofs in plain words and a Runs history with troubleshooting; the app says feature, never use case.",
   "status": "open",
   "submittedBy": "Iury",
-  "prose": "# Review a proposal the way GitHub reviews a pull request, with demonstrations for every intent\n\nThe review app shows the same facts in several places: counts in the header, in the status card and in each intent\ncard, and every intent's text again next to its use case. A reviewer loses track of which sentence belongs to which\nintent, and nothing shows how a change looks or behaves: no screenshots, no recordings, no diagrams of a new flow. The\nproposal page is rebuilt on the layout developers already know from GitHub pull requests, reviewing intents instead of\ncode, and every intent carries demonstrations of what it changes. The design was agreed on the Claude Design canvas\n\"Lastro Review — intent review like a GitHub pull request\" (2026-12-08).\n\n## Words\n\nThe app says \"feature\" everywhere, never \"use case\". Feature and intent ids appear only as a small pill in the corner of\ntheir card, not inside sentences or headings.\n\n## The proposal page\n\nThe top bar shows a language switch (English, Português) and the signed-in reviewer's avatar, name and GitHub login.\nSwitching the language changes the app's own words; the text of intents, features and proofs stays in the language it\nwas written in.\n\nUnder the proposal's title, status and one line of who wants to change how many features with how many intents, the\npage has four tabs like a pull request: Conversation, Features changed, Proofs and Runs. Each tab has its own address,\nso a link or a reload opens the same tab.\n\n## Features changed\n\nA side menu lists the features the proposal changes. Selecting a feature shows its intents under it in the menu, each\nwith a dot for its status: green approved, red changes requested, amber waiting for the current reviewer. Above the\nlist, the menu shows how many intents the reviewer has reviewed out of all, and a \"Finish your review\" button.\n\nSelecting a feature shows the feature itself: its whole text before and after, as a line diff, and under it one global\ndemonstration of the whole feature, composed from all its intents (a walkthrough for screens, a combined flow for\nrules, the whole state machine for lifecycles). The global demonstration is the costliest to build, so it is made once\nevery intent's own demonstrations exist and made again when one of them changes. Selecting a changed line of the text\nopens the intent behind it.\n\nSelecting an intent shows only that intent: the sentence of the feature before and after, the words of the prose it\ncame from, its demonstrations and the review actions (Comment, Amend, Request changes, Approve, and Next intent, which\nopens the following intent of the proposal). One intent is reviewed at a time.\n\n## Demonstrations\n\nA demonstration shows an intent's behavior before and after. An intent has as many as fit what it changes, more for a\ncomplex intent, each in a tab named by its kind:\n\n- Screenshot: the screen before and after, for a change to how a screen looks; at least this one for a layout change.\n- Recording: a GIF or MP4 of the screen behaving today, and a rough motion mockup of the change, generated from the\n  original layout, for a change to how part of a screen behaves.\n- Flowchart: the rule before and after, for a business rule.\n- Sequence: who talks to whom before and after, for a new dependency or an integration with another API.\n- State machine: the states and transitions before and after, for a lifecycle.\n- Data: the structure before and after, as JSON and as a schema table, for a change to stored or exchanged data.\n- Examples: a table of inputs with the value before and after, for a change to specific values; it shows the rows that\n  change and, on request, the edges around them.\n- Terminal and API contract: what a command prints or an endpoint answers, before and after.\n\nEach kind offers the views that fit it, as a small switch on the right of the tabs: side by side, a slider that\nuncovers the after over the before, onion skin, after only, unified or changed rows only.\n\nEvery demonstration that can be explored opens in a viewer like a design canvas: drag to pan, zoom with buttons or\nCtrl and the wheel, double-click to fit, and maximize to the whole window (Esc closes it). The dotted background\nfollows the zoom.\n\nBuilding a demonstration needs tools in the repository: reading the code, starting the app, a browser driver for\nscreenshots, a video encoder for recordings, a signed-in GitHub CLI, a staging address. When the AI could not build a\ndemonstration, its tab carries a warning and shows, in place of the picture, each step it tried with whether it worked,\nwhat is missing, and three buttons: set up this demonstration, try again and skip. Setting up opens a panel listing the\ndemonstration tools of the repository, each with its status and which demonstrations use it, and a button to ask the\nagent to set them up. The side menu shows how many demonstrations still need setup. The repository's demonstration\nsetup is kept in `.lastro/`.\n\n## Proofs\n\nThe Proofs tab lists what will check the proposal, grouped by feature and intent, in plain words rather than formulas.\nEach proof says in one sentence what it guarantees, how it was checked (proved over every input, or tested on chosen\nexamples), its status, and the intent and words it comes from. A small picture shows its domain or cases, and the\nformal rule stays folded under \"The rule, as Lastro checks it\". The tests generated for each intent (proofs, UI tests,\nunit tests, command tests, each with its file) live here, not in the intent. An intent with no proofs yet says they\nare derived once it is approved.\n\n## Runs\n\nThe Runs tab shows the history of proof runs: each run with its time, how many proofs passed and failed, and a grid of\nproofs by run that shows in which run each proof first passed and how many attempts it took. Selecting a failing proof\nopens its troubleshooting: the smallest failing case, what was expected and what happened, the likely cause, its\nhistory across runs and the log, with actions to run it again, open the brief and comment.\n\n## Tests\n\nThe review app's Playwright tests cover, on the fixture workspace: the four tabs and their addresses; the side menu,\nfeature view, line diff that opens an intent, and one intent at a time with Next intent; each demonstration kind and\nits views; the viewer's zoom, pan, fit and maximize; a demonstration that could not be built, its steps and the setup\npanel; the Proofs and Runs tabs with a failing proof's troubleshooting; the language switch and the reviewer's avatar;\nand no \"use case\" left in the app's words.",
+  "prose": "# Review a proposal the way GitHub reviews a pull request, with demonstrations for every intent\n\nThe review app shows the same facts in several places: counts in the header, in the status card and in each intent\ncard, and every intent's text again next to its use case. A reviewer loses track of which sentence belongs to which\nintent, and nothing shows how a change looks or behaves: no screenshots, no recordings, no diagrams of a new flow. The\nproposal page is rebuilt on the layout developers already know from GitHub pull requests, reviewing intents instead of\ncode, and every intent carries demonstrations of what it changes. The design was agreed on the Claude Design canvas\n\"Lastro Review — intent review like a GitHub pull request\" (2026-12-08).\n\n## Words\n\nThe app says \"feature\" everywhere, never \"use case\". Feature and intent ids appear only as a small pill in the corner of\ntheir card, not inside sentences or headings.\n\n## The proposal page\n\nThe top bar shows a language switch (English, Português) and the signed-in reviewer's avatar, name and GitHub login.\nSwitching the language changes the app's own words; the text of intents, features and proofs stays in the language it\nwas written in.\n\nUnder the proposal's title, status and one line of who wants to change how many features with how many intents, the\npage has four tabs like a pull request: Conversation, Features changed, Proofs and Runs. Each tab has its own address,\nso a link or a reload opens the same tab.\n\n## Features changed\n\nA side menu lists the features the proposal changes. Selecting a feature shows its intents under it in the menu, each\nwith a dot for its status: green approved, red changes requested, amber waiting for the current reviewer. Above the\nlist, the menu shows how many intents the reviewer has reviewed out of all, and a \"Finish your review\" button.\n\nSelecting a feature shows the feature itself: its whole text before and after, as a line diff, and under it one global\ndemonstration of the whole feature, composed from all its intents (a walkthrough for screens, a combined flow for\nrules, the whole state machine for lifecycles). The global demonstration is the costliest to build, so it is made once\nevery intent's own demonstrations exist and made again when one of them changes. Selecting a changed line of the text\nopens the intent behind it.\n\nSelecting an intent shows only that intent: the sentence of the feature before and after, the words of the prose it\ncame from, its demonstrations and the review actions (Comment, Amend, Request changes, Approve, and Next intent, which\nopens the following intent of the proposal). One intent is reviewed at a time.\n\n## Demonstrations\n\nA demonstration shows an intent's behavior before and after. An intent has as many as fit what it changes, more for a\ncomplex intent, each in a tab named by its kind:\n\n- Screenshot: the screen before and after, for a change to how a screen looks; at least this one for a layout change.\n- Recording: a GIF or MP4 of the screen behaving today, and a rough motion mockup of the change, generated from the\n  original layout, for a change to how part of a screen behaves.\n- Flowchart: the rule before and after, for a business rule.\n- Sequence: who talks to whom before and after, for a new dependency or an integration with another API.\n- State machine: the states and transitions before and after, for a lifecycle.\n- Data: the structure before and after, as JSON and as a schema table, for a change to stored or exchanged data.\n- Examples: a table of inputs with the value before and after, for a change to specific values; it shows the rows that\n  change and, on request, the edges around them.\n- Terminal and API contract: what a command prints or an endpoint answers, before and after.\n\nEach kind offers the views that fit it, as a small switch on the right of the tabs: side by side, a slider that\nuncovers the after over the before, onion skin, after only, unified or changed rows only.\n\nEvery demonstration that can be explored opens in a viewer like a design canvas: drag to pan, zoom with buttons or\nCtrl and the wheel, double-click to fit, and maximize to the whole window (Esc closes it). The dotted background\nfollows the zoom.\n\nBuilding a demonstration needs tools in the repository: reading the code, starting the app, a browser driver for\nscreenshots, a video encoder for recordings, a signed-in GitHub CLI, a staging address. When the AI could not build a\ndemonstration, its tab carries a warning and shows, in place of the picture, each step it tried with whether it worked,\nwhat is missing, and three buttons: set up this demonstration, try again and skip. Setting up opens a panel listing the\ndemonstration tools of the repository, each with its status and which demonstrations use it, and a button to ask the\nagent to set them up. The side menu shows how many demonstrations still need setup. The repository's demonstration\nsetup is kept in `.lastro/`.\n\n## Proofs\n\nThe Proofs tab has the same layout as Features changed: a side menu on the left and the selected item's details on the\nright. In the menu the intents are the top-level items, and each intent lists its proofs under it, each with a dot for\nits result: green passing, red failing, gray not run yet. An intent with no proofs yet says they are derived once it is\napproved.\n\nSelecting an intent shows its words and its proofs with their results. Selecting a proof shows only that proof: its\nname, a tag for its kind (Formal for a proof over every input of a finite domain, Sampled for one checked on generated\ninputs of a domain too large to cover, Scenario for a Given/When/Then example, End-to-end for a test that drives the\napp or the command line, Empirical for a check only running the code can make), one sentence in plain words of what\nit guarantees, the intent and words it comes from, and its result in the last run: passing, failing or not run. Under\nit come the proof's demonstrations: the payloads it was checked with, the domain it covers or the cases that were\ngenerated, each input with the output expected and the output observed, failing cases first. The formal rule stays\nfolded under \"The rule, as Lastro checks it\". The tests generated for each intent (proofs, UI tests, unit tests,\ncommand tests, each with its file) live here, not in the intent.\n\n## Runs\n\nThe Runs tab shows the history of proof runs: each run with its time, how many proofs passed and failed, and a grid of\nproofs by run that shows in which run each proof first passed and how many attempts it took. Selecting a failing proof\nopens its troubleshooting: the smallest failing case, what was expected and what happened, the likely cause, its\nhistory across runs and the log, with actions to run it again, open the brief and comment.\n\n## Tests\n\nThe review app's Playwright tests cover, on the fixture workspace: the four tabs and their addresses; the side menu,\nfeature view, line diff that opens an intent, and one intent at a time with Next intent; each demonstration kind and\nits views; the viewer's zoom, pan, fit and maximize; a demonstration that could not be built, its steps and the setup\npanel; the Proofs tab's menu of intents and proofs, a proof's kind tag, result and payloads; the Runs tab with a failing\nproof's troubleshooting; the language switch and the reviewer's avatar;\nand no \"use case\" left in the app's words.",
   "baseline": "sha256:ee6e1b8a8ba29aa9e643e00d24b59819635e5edc668ef577280c4b34c504861c",
   "intents": [
     {
@@ -273,8 +273,8 @@
       "provability": "empirical",
       "source": {
         "quote": "the four tabs and their addresses",
-        "start": 6115,
-        "end": 6148
+        "start": 6859,
+        "end": 6892
       },
       "replaces": [],
       "status": "proposed",
@@ -587,8 +587,8 @@
       "provability": "empirical",
       "source": {
         "quote": "the side menu,\nfeature view, line diff that opens an intent, and one intent at a time with Next intent",
-        "start": 6150,
-        "end": 6252
+        "start": 6894,
+        "end": 6996
       },
       "replaces": [],
       "status": "proposed",
@@ -846,8 +846,8 @@
       "provability": "empirical",
       "source": {
         "quote": "each demonstration kind and\nits views; the viewer's zoom, pan, fit and maximize",
-        "start": 6254,
-        "end": 6333
+        "start": 6998,
+        "end": 7077
       },
       "replaces": [],
       "status": "proposed",
@@ -855,74 +855,74 @@
     },
     {
       "id": "P-024.I-28",
-      "slug": "proofs-tab-in-plain-words",
-      "name": "Proofs in plain words, by feature and intent",
-      "description": "The Proofs tab lists the proposal's proofs grouped by feature and intent; each says in one sentence what it guarantees, how it was checked, its status, and the intent and the words it comes from, with a small picture of its domain or cases.",
-      "change": "modify",
-      "useCase": "UC-078",
-      "provability": "empirical",
-      "source": {
-        "quote": "The Proofs tab lists what will check the proposal, grouped by feature and intent, in plain words rather than formulas.",
-        "start": 4967,
-        "end": 5085
-      },
-      "replaces": [],
-      "status": "proposed",
-      "approvals": []
-    },
-    {
-      "id": "P-024.I-29",
-      "slug": "how-it-was-checked",
-      "name": "Proved over every input, or tested on chosen examples",
-      "description": "A proof says \"proved over every input\" exactly when it is checked exhaustively over a finite domain; any other proof says \"tested on chosen examples\".",
+      "slug": "proofs-menu-of-intents",
+      "name": "Proofs: a side menu of intents and their proofs",
+      "description": "The Proofs tab has the layout of Features changed: a side menu on the left with the proposal's intents as top-level items and each intent's proofs under it, each proof with a dot for its result in the last run (green passing, red failing, gray not run yet), and the selected item's details on the right.",
       "change": "modify",
       "useCase": "UC-078",
       "provability": "formal",
       "source": {
-        "quote": "how it was checked (proved over every input, or tested on chosen\nexamples)",
-        "start": 5138,
-        "end": 5212
+        "quote": "In the menu the intents are the top-level items, and each intent lists its proofs under it, each with a dot for\nits result: green passing, red failing, gray not run yet.",
+        "start": 5093,
+        "end": 5262
       },
       "replaces": [],
       "status": "proposed",
-      "approvals": []
+      "approvals": [],
+      "views": [
+        {
+          "kind": "layout",
+          "title": "The Proofs tab",
+          "blocks": [
+            {
+              "id": "menu",
+              "block": "sidebar",
+              "label": "Intents, each with its proofs and a result dot",
+              "mark": "add",
+              "parent": ""
+            },
+            {
+              "id": "detail",
+              "block": "card",
+              "label": "The selected intent or proof",
+              "mark": "add",
+              "parent": ""
+            },
+            {
+              "id": "rule",
+              "block": "text",
+              "label": "The rule, as Lastro checks it (folded)",
+              "mark": "change",
+              "parent": "detail"
+            }
+          ]
+        },
+        {
+          "kind": "table",
+          "title": "Result dot of a proof",
+          "fields": [
+            "Last run",
+            "Dot"
+          ],
+          "rows": [
+            [
+              "passed",
+              "green"
+            ],
+            [
+              "failed",
+              "red"
+            ],
+            [
+              "not run",
+              "gray"
+            ]
+          ]
+        }
+      ]
     },
     {
-      "id": "P-024.I-30",
-      "slug": "rule-folded",
-      "name": "The rule stays folded",
-      "description": "The proof's readable notation (with its toggle to raw LSL and its quote highlighting) is folded under \"The rule, as Lastro checks it\" and opens on request; intents no longer show their proofs.",
-      "change": "modify",
-      "useCase": "UC-078",
-      "provability": "empirical",
-      "source": {
-        "quote": "the\nformal rule stays folded under \"The rule, as Lastro checks it\"",
-        "start": 5313,
-        "end": 5379
-      },
-      "replaces": [],
-      "status": "proposed",
-      "approvals": []
-    },
-    {
-      "id": "P-024.I-31",
-      "slug": "generated-tests-in-proofs",
-      "name": "Tests generated for an intent live with its proofs",
-      "description": "Under each intent, the Proofs tab lists the tests generated for it (proofs, UI tests, unit tests, command tests), each with its file; the intent view does not list them.",
-      "change": "modify",
-      "useCase": "UC-078",
-      "provability": "empirical",
-      "source": {
-        "quote": "The tests generated for each intent (proofs, UI tests,\nunit tests, command tests, each with its file) live here, not in the intent.",
-        "start": 5381,
-        "end": 5512
-      },
-      "replaces": [],
-      "status": "proposed",
-      "approvals": []
-    },
-    {
-      "id": "P-024.I-32",
+      "id": "P-024.I-29",
       "slug": "no-proofs-yet",
       "name": "An intent without proofs says when they come",
       "description": "An intent with no proofs yet says its proofs are derived once it is approved.",
@@ -930,33 +930,193 @@
       "useCase": "UC-078",
       "provability": "formal",
       "source": {
-        "quote": "An intent with no proofs yet says they\nare derived once it is approved.",
-        "start": 5513,
-        "end": 5584
+        "quote": "An intent with no proofs yet says they are derived once it is\napproved.",
+        "start": 5263,
+        "end": 5334
       },
       "replaces": [],
       "status": "proposed",
       "approvals": []
     },
     {
-      "id": "P-024.I-33",
-      "slug": "proofs-tab-tests",
-      "name": "The Proofs tab's tests",
-      "description": "The review app's Playwright tests open the Proofs tab, check a proof's sentence, how it was checked and its status, unfold its rule, and check an intent without proofs.",
+      "id": "P-024.I-30",
+      "slug": "intent-in-proofs",
+      "name": "A selected intent lists its proofs",
+      "description": "Selecting an intent in the Proofs tab shows its words and its proofs with their results.",
       "change": "modify",
       "useCase": "UC-078",
       "provability": "empirical",
       "source": {
-        "quote": "the Proofs and Runs tabs",
-        "start": 6407,
-        "end": 6431
+        "quote": "Selecting an intent shows its words and its proofs with their results.",
+        "start": 5336,
+        "end": 5406
       },
       "replaces": [],
       "status": "proposed",
       "approvals": []
     },
     {
+      "id": "P-024.I-31",
+      "slug": "proof-detail",
+      "name": "A selected proof shows its name, words and result",
+      "description": "Selecting a proof shows only that proof: its name, one sentence in plain words of what it guarantees, the intent and the words it comes from, and its result in the last run: passing, failing or not run.",
+      "change": "modify",
+      "useCase": "UC-078",
+      "provability": "empirical",
+      "source": {
+        "quote": "Selecting a proof shows only that proof",
+        "start": 5407,
+        "end": 5446
+      },
+      "replaces": [],
+      "status": "proposed",
+      "approvals": []
+    },
+    {
+      "id": "P-024.I-32",
+      "slug": "proof-kind-tag",
+      "name": "A tag names the proof's kind",
+      "description": "Each proof carries one tag for its kind: Formal when it is checked over every input of a finite domain, Sampled when it is checked on generated inputs of a domain too large to cover, Scenario for a Given/When/Then example, End-to-end for a test that drives the app or the command line, and Empirical for any other check only running the code can make. Only Formal says proved.",
+      "change": "modify",
+      "useCase": "UC-078",
+      "provability": "formal",
+      "source": {
+        "quote": "a tag for its kind (Formal for a proof over every input of a finite domain, Sampled for one checked on generated\ninputs of a domain too large to cover",
+        "start": 5458,
+        "end": 5608
+      },
+      "replaces": [],
+      "status": "proposed",
+      "approvals": [],
+      "views": [
+        {
+          "kind": "table",
+          "title": "Kind tag",
+          "fields": [
+            "Proof",
+            "Tag"
+          ],
+          "rows": [
+            [
+              "Clause over a finite domain, every input checked",
+              "Formal"
+            ],
+            [
+              "Clause over a large domain, generated inputs",
+              "Sampled"
+            ],
+            [
+              "Given/When/Then",
+              "Scenario"
+            ],
+            [
+              "Playwright or command-line test",
+              "End-to-end"
+            ],
+            [
+              "Other check by running the code",
+              "Empirical"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "P-024.I-33",
+      "slug": "proof-payloads",
+      "name": "A proof shows the payloads it was checked with",
+      "description": "Under a selected proof come its demonstrations: the domain it covers or the cases that were generated, each input with the output expected and the output observed, failing cases first.",
+      "change": "modify",
+      "useCase": "UC-078",
+      "provability": "formal",
+      "source": {
+        "quote": "the payloads it was checked with, the domain it covers or the cases that were\ngenerated, each input with the output expected and the output observed, failing cases first.",
+        "start": 5958,
+        "end": 6128
+      },
+      "replaces": [],
+      "status": "proposed",
+      "approvals": [],
+      "views": [
+        {
+          "kind": "table",
+          "title": "Payloads of a proof",
+          "fields": [
+            "Input",
+            "Expected",
+            "Observed",
+            "Result"
+          ],
+          "rows": [
+            [
+              "width = 1023",
+              "1 column",
+              "2 columns",
+              "failing"
+            ],
+            [
+              "width = 1024",
+              "2 columns",
+              "2 columns",
+              "passing"
+            ]
+          ]
+        }
+      ]
+    },
+    {
       "id": "P-024.I-34",
+      "slug": "rule-folded",
+      "name": "The rule stays folded",
+      "description": "The proof's readable notation (with its toggle to raw LSL and its quote highlighting) is folded under \"The rule, as Lastro checks it\" and opens on request; intents in Features changed no longer show their proofs.",
+      "change": "modify",
+      "useCase": "UC-078",
+      "provability": "empirical",
+      "source": {
+        "quote": "The formal rule stays\nfolded under \"The rule, as Lastro checks it\".",
+        "start": 6129,
+        "end": 6196
+      },
+      "replaces": [],
+      "status": "proposed",
+      "approvals": []
+    },
+    {
+      "id": "P-024.I-35",
+      "slug": "generated-tests-in-proofs",
+      "name": "Tests generated for an intent live with its proofs",
+      "description": "Under each intent, the Proofs tab lists the tests generated for it (proofs, UI tests, unit tests, command tests), each with its file; the intent view in Features changed does not list them.",
+      "change": "modify",
+      "useCase": "UC-078",
+      "provability": "empirical",
+      "source": {
+        "quote": "The tests generated for each intent (proofs, UI tests, unit tests,\ncommand tests, each with its file) live here, not in the intent.",
+        "start": 6197,
+        "end": 6328
+      },
+      "replaces": [],
+      "status": "proposed",
+      "approvals": []
+    },
+    {
+      "id": "P-024.I-36",
+      "slug": "proofs-tab-tests",
+      "name": "The Proofs tab's tests",
+      "description": "The review app's Playwright tests select intents and proofs in the Proofs tab's menu, check the result dots, a proof's kind tag, result and payloads with the failing case first, unfold its rule, and check an intent without proofs.",
+      "change": "modify",
+      "useCase": "UC-078",
+      "provability": "empirical",
+      "source": {
+        "quote": "the Proofs tab's menu of intents and proofs, a proof's kind tag, result and payloads",
+        "start": 7151,
+        "end": 7235
+      },
+      "replaces": [],
+      "status": "proposed",
+      "approvals": []
+    },
+    {
+      "id": "P-024.I-37",
       "slug": "run-history",
       "name": "The history of proof runs",
       "description": "The Runs tab lists the proposal's proof runs, newest first, each with its time and how many proofs passed and failed.",
@@ -965,8 +1125,8 @@
       "provability": "formal",
       "source": {
         "quote": "The Runs tab shows the history of proof runs: each run with its time, how many proofs passed and failed",
-        "start": 5595,
-        "end": 5698
+        "start": 6339,
+        "end": 6442
       },
       "replaces": [],
       "status": "proposed",
@@ -1001,7 +1161,7 @@
       ]
     },
     {
-      "id": "P-024.I-35",
+      "id": "P-024.I-38",
       "slug": "first-pass-and-attempts",
       "name": "When each proof first passed, and after how many attempts",
       "description": "A grid of proofs by run marks each proof's result in each run, the run in which it first passed, and how many runs it took (the runs up to and including that one, or every run so far when it never passed).",
@@ -1010,8 +1170,8 @@
       "provability": "formal",
       "source": {
         "quote": "a grid of\nproofs by run that shows in which run each proof first passed and how many attempts it took",
-        "start": 5704,
-        "end": 5805
+        "start": 6448,
+        "end": 6549
       },
       "replaces": [],
       "status": "proposed",
@@ -1051,7 +1211,7 @@
       ]
     },
     {
-      "id": "P-024.I-36",
+      "id": "P-024.I-39",
       "slug": "troubleshoot-a-failing-proof",
       "name": "Troubleshoot a failing proof",
       "description": "Selecting a failing proof opens its troubleshooting: the smallest failing case, what was expected and what happened, the likely cause from the run's report, its history across runs and the log, with Run again, Open the brief and Comment.",
@@ -1060,15 +1220,15 @@
       "provability": "empirical",
       "source": {
         "quote": "Selecting a failing proof\nopens its troubleshooting",
-        "start": 5807,
-        "end": 5858
+        "start": 6551,
+        "end": 6602
       },
       "replaces": [],
       "status": "proposed",
       "approvals": []
     },
     {
-      "id": "P-024.I-37",
+      "id": "P-024.I-40",
       "slug": "runs-tab-tests",
       "name": "The Runs tab's tests",
       "description": "The review app's Playwright tests open the Runs tab, check the run history and the grid, and open a failing proof's troubleshooting.",
@@ -1076,16 +1236,16 @@
       "useCase": "UC-099",
       "provability": "empirical",
       "source": {
-        "quote": "a failing proof's troubleshooting",
-        "start": 6437,
-        "end": 6470
+        "quote": "a failing\nproof's troubleshooting",
+        "start": 7255,
+        "end": 7288
       },
       "replaces": [],
       "status": "proposed",
       "approvals": []
     },
     {
-      "id": "P-024.I-38",
+      "id": "P-024.I-41",
       "slug": "page-is-menu-and-content",
       "name": "The proposal page is a side menu and one selected item",
       "description": "From 1024 px the Features changed tab shows the side menu and the selected feature or intent side by side; below 1024 px the menu sits above the content. The one, two and three columns of intent list, selected intent and Behavior panel are gone, the reviewer can drag the border between the menu and the content and the width is remembered on that machine, and nothing scrolls sideways at any width.",
@@ -1115,7 +1275,7 @@
       "approvals": []
     },
     {
-      "id": "P-024.I-39",
+      "id": "P-024.I-42",
       "slug": "intent-carries-its-sentence",
       "name": "Each intent carries its sentence of the feature",
       "description": "Extraction records, for each intent, the sentence of its feature's description before the change and the sentence after it (empty for a sentence it adds or removes), each copied verbatim from the feature's description before and its after; the intent's hash covers them, identically in the TypeScript, Go and .NET SDKs.",
@@ -1231,14 +1391,17 @@
       "change": "modify",
       "name": "See each proof next to the words it checks",
       "before": "The review app shows each proof in the readable notation under the intent it checks. Hovering or focusing a condition highlights its `because` quote in the intent's text (or in the feature's description for a proof derived from a feature), and a toggle switches the proof between the notation and its raw LSL JSON.",
-      "after": "The review app's Proofs tab lists the proposal's proofs grouped by feature and intent, in plain words: each says in one sentence what it guarantees, how it was checked (\"proved over every input\" exactly when it is checked exhaustively over a finite domain, otherwise \"tested on chosen examples\"), its status, and the intent and words it comes from, with a small picture of its domain or cases. Its readable notation is folded under \"The rule, as Lastro checks it\"; there, hovering or focusing a condition highlights its `because` quote in the intent's text (or in the feature's description for a proof derived from a feature), and a toggle switches between the notation and its raw LSL JSON. Under each intent the tab lists the tests generated for it (proofs, UI tests, unit tests, command tests), each with its file; an intent with no proofs yet says they are derived once it is approved. The intent view does not show proofs or tests. Playwright tests cover the Proofs tab.",
+      "after": "The review app's Proofs tab has the layout of Features changed: a side menu with the proposal's intents as top-level items and each intent's proofs under it, each proof with a dot for its result in the last run (green passing, red failing, gray not run yet), and the selected item's details on the right. An intent with no proofs yet says they are derived once it is approved. Selecting an intent shows its words and its proofs with their results, and the tests generated for it (proofs, UI tests, unit tests, command tests), each with its file. Selecting a proof shows only that proof: its name; a tag for its kind (Formal when checked over every input of a finite domain, Sampled when checked on generated inputs of a larger domain, Scenario for a Given/When/Then example, End-to-end for a test that drives the app or the command line, Empirical for any other check by running the code; only Formal says proved); one sentence in plain words of what it guarantees; the intent and words it comes from; its result in the last run; and its demonstrations, the payloads it was checked with (the domain it covers or the generated cases, each input with the expected and observed output, failing cases first). Its readable notation is folded under \"The rule, as Lastro checks it\"; there, hovering or focusing a condition highlights its `because` quote in the intent's text (or in the feature's description for a proof derived from a feature), and a toggle switches between the notation and its raw LSL JSON. Intents in Features changed do not show proofs or tests. Playwright tests cover the Proofs tab.",
       "intents": [
         "P-024.I-28",
         "P-024.I-29",
         "P-024.I-30",
         "P-024.I-31",
         "P-024.I-32",
-        "P-024.I-33"
+        "P-024.I-33",
+        "P-024.I-34",
+        "P-024.I-35",
+        "P-024.I-36"
       ],
       "surfaces": [
         {
@@ -1255,10 +1418,10 @@
       "name": "Follow proof runs and troubleshoot a failing proof",
       "after": "The review app's Runs tab lists the proposal's proof runs, newest first, each with its time and how many proofs passed and failed, and a grid of proofs by run that marks each proof's result per run, the run in which it first passed and how many runs it took (up to and including that run, or every run so far when it never passed). Selecting a failing proof opens its troubleshooting: the smallest failing case, what was expected and what happened, the likely cause from the run's report, its history across runs and the log, with Run again, Open the brief and Comment. Playwright tests cover the history, the grid and a failing proof's troubleshooting.",
       "intents": [
-        "P-024.I-34",
-        "P-024.I-35",
-        "P-024.I-36",
-        "P-024.I-37"
+        "P-024.I-37",
+        "P-024.I-38",
+        "P-024.I-39",
+        "P-024.I-40"
       ],
       "surfaces": [
         {
@@ -1280,7 +1443,7 @@
       "before": "The review app's pages fill the window's width with a fixed side margin and the sidebar on the left. The proposal page is one column below 1024 px (the intent opens on top of the list), the intent list and the selected intent side by side from 1024 px, and a third column with the selected intent's Behavior panel and proofs from 1536 px; the reviewer can drag every border between two rendered columns (both borders with three columns) and the widths are remembered on that machine. The proposals and features lists show status, stage, counts and dates as columns of each row. Descriptions, quotes and prose keep a line length of about 75 characters inside their column. Nothing scrolls sideways at any width.",
       "after": "The review app's pages fill the window's width with a fixed side margin and the sidebar on the left. On the proposal page, from 1024 px the Features changed tab shows its side menu and the selected feature or intent side by side, and below 1024 px the menu sits above the content; the reviewer can drag the border between the menu and the content and the width is remembered on that machine. The proposals and features lists show status, stage, counts and dates as columns of each row. Descriptions, quotes and prose keep a line length of about 75 characters inside their column. Nothing scrolls sideways at any width.",
       "intents": [
-        "P-024.I-38"
+        "P-024.I-41"
       ]
     },
     {
@@ -1291,7 +1454,7 @@
       "before": "propose(prose, { submittedBy }) creates the next proposal file in .lastro/proposals/ with status open and sends the prose and the current use cases to an LLM through an AskJson transport with a fixed system prompt and JSON Schema (step \"extract\"). The answer lists intents, each the addition, removal or change of exactly one use case: id (P-n.I-nn), slug, name, a natural-language description of the change, change (add, modify or remove), the use case (an existing id, or a newly reserved id and slug for an add), a provability (formal, empirical, beyond-proof), a beyondProofReason (\"none\" or one of the five reasons) and a verbatim quote, and replaces: the existing proofs of that use case the new behavior contradicts, each with a reason (extraction receives every touched use case with its proofs in readable notation; for a remove the SDK lists every proof of the use case itself); one resulting use case per touched use case with its name and, for add and modify, the complete new description (after), all its intents combined, and the intents that produce it; decisions that reference intents by zero-based index; and notPromised items. The SDK fills each modify and remove with the use case's current description (before); the LLM never supplies it. The proposal (lastro: proposal/v1) records the baseline (sha256 over the canonical use cases without their proofs), the submitter, every intent proposed with no approvals, decisions D1, D2... with origin extraction, and the review policy. Intents have no kind. Without an LLM transport or a custom extractor, propose() throws. A re-extraction request also includes every reviewed intent of the previous extraction with its status, use case slug, description and quote, and the prompt tells the model to repeat an approved or amended intent word for word, on the same use case slug, unless the edited prose changed what it promises; the request and prompt are the same in every SDK, the .NET and Go prompts generated from TypeScript.",
       "after": "propose(prose, { submittedBy }) creates the next proposal file in .lastro/proposals/ with status open and sends the prose and the current use cases to an LLM through an AskJson transport with a fixed system prompt and JSON Schema (step \"extract\"). The answer lists intents, each the addition, removal or change of exactly one use case: id (P-n.I-nn), slug, name, a natural-language description of the change, change (add, modify or remove), the use case (an existing id, or a newly reserved id and slug for an add), a provability (formal, empirical, beyond-proof), a beyondProofReason (\"none\" or one of the five reasons) and a verbatim quote, and replaces: the existing proofs of that use case the new behavior contradicts, each with a reason (extraction receives every touched use case with its proofs in readable notation; for a remove the SDK lists every proof of the use case itself); one resulting use case per touched use case with its name and, for add and modify, the complete new description (after), all its intents combined, and the intents that produce it; decisions that reference intents by zero-based index; and notPromised items. The SDK fills each modify and remove with the use case's current description (before); the LLM never supplies it. The proposal (lastro: proposal/v1) records the baseline (sha256 over the canonical use cases without their proofs), the submitter, every intent proposed with no approvals, decisions D1, D2... with origin extraction, and the review policy. Intents have no kind. Without an LLM transport or a custom extractor, propose() throws. A re-extraction request also includes every reviewed intent of the previous extraction with its status, use case slug, description and quote, and the prompt tells the model to repeat an approved or amended intent word for word, on the same use case slug, unless the edited prose changed what it promises; the request and prompt are the same in every SDK, the .NET and Go prompts generated from TypeScript. Each intent also records the sentence of its feature's description before the change and the sentence after it (empty for a sentence it adds or removes), copied verbatim, and its hash covers them.",
       "intents": [
-        "P-024.I-39"
+        "P-024.I-42"
       ]
     }
   ],
@@ -1314,7 +1477,7 @@
       ],
       "recommended": 0,
       "intents": [
-        "P-024.I-39",
+        "P-024.I-42",
         "P-024.I-11",
         "P-024.I-14"
       ]
@@ -1359,7 +1522,7 @@
       ],
       "recommended": 0,
       "intents": [
-        "P-024.I-38"
+        "P-024.I-41"
       ]
     },
     {
@@ -1430,35 +1593,35 @@
   "supersedes": [],
   "snapshots": [
     {
-      "intent": "P-024.I-39",
+      "intent": "P-024.I-42",
       "feature": "UC-001",
       "kind": "examples",
       "side": "before",
-      "path": "docs/P-024/UC-001/I-39/before/examples-extraction_rules.json",
+      "path": "docs/P-024/UC-001/I-42/before/examples-extraction_rules.json",
       "sha256": "6d137aba6c40a25a4d50bb5565f0062dea9ec5983eb96fbdd74b7426bb93cd26"
     },
     {
-      "intent": "P-024.I-39",
+      "intent": "P-024.I-42",
       "feature": "UC-001",
       "kind": "examples",
       "side": "before",
-      "path": "docs/P-024/UC-001/I-39/before/examples-reextraction_request.json",
+      "path": "docs/P-024/UC-001/I-42/before/examples-reextraction_request.json",
       "sha256": "f5ac9534fbbf27a1b842c170c5c88f5f408d5132c9010eaf4da1b967c2e0708b"
     },
     {
-      "intent": "P-024.I-39",
+      "intent": "P-024.I-42",
       "feature": "UC-001",
       "kind": "contract",
       "side": "before",
-      "path": "docs/P-024/UC-001/I-39/before/model-extraction_rules.json",
+      "path": "docs/P-024/UC-001/I-42/before/model-extraction_rules.json",
       "sha256": "1c951ef34d72dd1b3d0d35ba95521a6d021c5970b182ac068d1ca4887bbceee1"
     },
     {
-      "intent": "P-024.I-39",
+      "intent": "P-024.I-42",
       "feature": "UC-001",
       "kind": "contract",
       "side": "before",
-      "path": "docs/P-024/UC-001/I-39/before/model-reextraction_request.json",
+      "path": "docs/P-024/UC-001/I-42/before/model-reextraction_request.json",
       "sha256": "3078f87ca9e5ecac02e1487eb277abeaf6ec6fe736865c10e238fd63339e1507"
     },
     {
@@ -1558,51 +1721,99 @@
       "sha256": "70d412664d942641a0067213131fdfa5a0255734160ccb1437a51ecf1499c67d"
     },
     {
-      "intent": "P-024.I-38",
+      "intent": "P-024.I-34",
+      "feature": "UC-078",
+      "kind": "examples",
+      "side": "before",
+      "path": "docs/P-024/UC-078/I-34/before/examples-review_quote.json",
+      "sha256": "f0a7df0b74aa8d4adf2055117b9d165a1fe9feb4a7706627d37d004c1ffb28c0"
+    },
+    {
+      "intent": "P-024.I-34",
+      "feature": "UC-078",
+      "kind": "contract",
+      "side": "before",
+      "path": "docs/P-024/UC-078/I-34/before/model-review_quote.json",
+      "sha256": "70d412664d942641a0067213131fdfa5a0255734160ccb1437a51ecf1499c67d"
+    },
+    {
+      "intent": "P-024.I-35",
+      "feature": "UC-078",
+      "kind": "examples",
+      "side": "before",
+      "path": "docs/P-024/UC-078/I-35/before/examples-review_quote.json",
+      "sha256": "f0a7df0b74aa8d4adf2055117b9d165a1fe9feb4a7706627d37d004c1ffb28c0"
+    },
+    {
+      "intent": "P-024.I-35",
+      "feature": "UC-078",
+      "kind": "contract",
+      "side": "before",
+      "path": "docs/P-024/UC-078/I-35/before/model-review_quote.json",
+      "sha256": "70d412664d942641a0067213131fdfa5a0255734160ccb1437a51ecf1499c67d"
+    },
+    {
+      "intent": "P-024.I-36",
+      "feature": "UC-078",
+      "kind": "examples",
+      "side": "before",
+      "path": "docs/P-024/UC-078/I-36/before/examples-review_quote.json",
+      "sha256": "f0a7df0b74aa8d4adf2055117b9d165a1fe9feb4a7706627d37d004c1ffb28c0"
+    },
+    {
+      "intent": "P-024.I-36",
+      "feature": "UC-078",
+      "kind": "contract",
+      "side": "before",
+      "path": "docs/P-024/UC-078/I-36/before/model-review_quote.json",
+      "sha256": "70d412664d942641a0067213131fdfa5a0255734160ccb1437a51ecf1499c67d"
+    },
+    {
+      "intent": "P-024.I-41",
       "feature": "UC-085",
       "kind": "examples",
       "side": "before",
-      "path": "docs/P-024/UC-085/I-38/before/examples-column_resize.json",
+      "path": "docs/P-024/UC-085/I-41/before/examples-column_resize.json",
       "sha256": "79222a721998702ede13cddb809c8e13a6f346aac464dd6181187a46d9ae9818"
     },
     {
-      "intent": "P-024.I-38",
+      "intent": "P-024.I-41",
       "feature": "UC-085",
       "kind": "examples",
       "side": "before",
-      "path": "docs/P-024/UC-085/I-38/before/examples-layout_tests.json",
+      "path": "docs/P-024/UC-085/I-41/before/examples-layout_tests.json",
       "sha256": "8163722b5a1729e1806ac5744b461afb2312a71c2b89a841733b8e1a4775e302"
     },
     {
-      "intent": "P-024.I-38",
+      "intent": "P-024.I-41",
       "feature": "UC-085",
       "kind": "examples",
       "side": "before",
-      "path": "docs/P-024/UC-085/I-38/before/examples-proposal_columns.json",
+      "path": "docs/P-024/UC-085/I-41/before/examples-proposal_columns.json",
       "sha256": "5cd42af185b58aac0e9a1ce608dcd06eaae9e52b473673a34a0501b18c77a008"
     },
     {
-      "intent": "P-024.I-38",
+      "intent": "P-024.I-41",
       "feature": "UC-085",
       "kind": "contract",
       "side": "before",
-      "path": "docs/P-024/UC-085/I-38/before/model-column_resize.json",
+      "path": "docs/P-024/UC-085/I-41/before/model-column_resize.json",
       "sha256": "36119a45dd78bcc45a64ffe66654b291c3c9420bba23c91e596cec957a8b7f3c"
     },
     {
-      "intent": "P-024.I-38",
+      "intent": "P-024.I-41",
       "feature": "UC-085",
       "kind": "contract",
       "side": "before",
-      "path": "docs/P-024/UC-085/I-38/before/model-layout_tests.json",
+      "path": "docs/P-024/UC-085/I-41/before/model-layout_tests.json",
       "sha256": "38fec2752d4575aa9f1b0bd3c450acd7f71ca50aecd5d296b10b63de32f8a344"
     },
     {
-      "intent": "P-024.I-38",
+      "intent": "P-024.I-41",
       "feature": "UC-085",
       "kind": "contract",
       "side": "before",
-      "path": "docs/P-024/UC-085/I-38/before/model-proposal_columns.json",
+      "path": "docs/P-024/UC-085/I-41/before/model-proposal_columns.json",
       "sha256": "85da906c9397502d4f7e893eb62195370c4e91fad16e8ba1a51f09057faa16b2"
     }
   ]

@@ -29,7 +29,7 @@ const TESTS = {
   "columns-by-width": [LAYOUT, /test\("the proposal page shows one column at 390 px, two at 1280 px and three at 1920 px, and never scrolls sideways"/],
   "full-width": [LAYOUT, /test\("pages fill the window's width beside a sidebar on the left, instead of a centered column"/],
   "intent-beside-list": [LAYOUT, /test\("a selected intent opens in the column beside the list, and review works from there"/],
-  "list-columns": [LAYOUT, /test\("the proposals and use cases lists show their facts as columns of each row"/],
+  "list-columns": [LAYOUT, /test\("the proposals and (use cases|features) lists show their facts as columns of each row"/],
   "prose-measure": [LAYOUT, /test\("prose keeps a line length of about 75 characters, whatever the column's width"/],
   "resize-every-border": [LAYOUT, /test\("every border between rendered columns can be dragged, and the widths survive a reload"/],
   "bundled-fonts": [LAYOUT, /test\("text is set in the bundled Inter, ids in the bundled JetBrains Mono, and counts in tabular figures, with no font from the network"/],

@@ -31,7 +31,7 @@ export default defineConfig({
   webServer: [
     ...Object.entries(REVIEWER_PORTS).map(([name, port], n) => ({
       // The first server builds; the others wait for it (Playwright starts them in order).
-      command: `${n === 0 ? "npm run build -w lastro && npm run build:ui && " : ""}${serve(port)}`,
+      command: `${n === 0 ? "npm run build -w lastro && npm run build:ui && " : ""}node ../../sdks/typescript/dist/src/cli.js ui --serve --port ${port} --idle 0 --dir ${JSON.stringify(WORK_DIR)}`,
       url: `http://localhost:${port}/`,
       env: { LASTRO_DIR: WORK_DIR, LASTRO_REVIEWER: name },
       reuseExistingServer: !process.env.CI,

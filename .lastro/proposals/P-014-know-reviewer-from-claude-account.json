@@ -4,7 +4,7 @@
   "slug": "know-reviewer-from-claude-account",
   "name": "Know the reviewer from GitHub",
   "description": "The reviewer is the GitHub CLI's signed-in account (login and avatar), else git's user.name; the review app's header shows only the avatar and name, not interactive; agents are still refused.",
-  "status": "open",
+  "status": "approved",
   "submittedBy": "Iury",
   "prose": "# Know the reviewer from GitHub\n\nThe review app and the plugin need the reviewer's name to record each approval, amendment, rejection and answer.\nThe GitHub CLI (`gh`) is a required dependency of Lastro, so every reviewer's machine already has a GitHub account\nsigned in to it. Lastro uses that account as the reviewer: its login, and its avatar in the review app.\n\n## Where the reviewer comes from\n\nThe reviewer is the GitHub account signed in to the GitHub CLI on this machine (`gh auth status`, the active account\non github.com): its login is the reviewer's name, and its avatar is the account's picture on GitHub.\n\nWhen the GitHub CLI has no signed-in account, the reviewer is git's identity on this machine: `user.name` is the\nreviewer's name, and the picture is the name's initials, because git has no picture. When neither gives a name, the\nheader says that no reviewer was found and how to sign in (`gh auth login`), and review actions are refused until then.\n\n`LASTRO_REVIEWER` stays only as an override for tests and CI: when it is set, its value is the reviewer, with the\ninitials as the picture.\n\n## The reviewer is a person, never the agent\n\nThe agent never reviews: a name that belongs to an agent (claude, codex, agent, assistant, ai, bot) is still refused\nwherever it comes from. Lastro never shows or records an email address or a token.\n\n## Where people see it\n\nThe review app's header shows only the reviewer's avatar and name, at the top, and nothing else: no \"Reviewing as\", no\nsource. It is not interactive: the reviewer cannot change who is reviewing from the page, and every action is recorded\nas the reviewer the server found. `lastro ui` and the plugin's hooks start the review app with that reviewer, and the\nplugin's review says in one line who will be recorded as the reviewer. The CLI's `lastro review --as <name>` keeps\ntaking the name it is given; `lastro whoami` prints the reviewer Lastro would use (name, avatar and where it came from)\nas JSON. The Go and .NET CLIs find the reviewer the same way.\n\n## Tests\n\nThe SDK and plugin tests run with a fake GitHub CLI that has a signed-in account, one with none, and a git identity,\nand check the order above, that no email or token reaches the output, and that an agent's name is refused. The review\napp's Playwright tests check the header shows only the avatar and the name, and that it offers no way to change them.",
   "baseline": "sha256:819aca0949fd7cee7e4b194ef3de30263dac78c5afc5a3829d3e1e167d62a8fe",
@@ -23,8 +23,10 @@
         "end": 478
       },
       "replaces": [],
-      "status": "proposed",
-      "approvals": [],
+      "status": "approved",
+      "approvals": [
+        "Iury"
+      ],
       "views": [
         {
           "kind": "table",
@@ -62,58 +64,7 @@
             ]
           ]
         }
-      ],
-      "previous": {
-        "description": "Sempre pegar ou do CLAUDE ACCOUNT ou do CODEX ACCOUNT, ou do GITHUB_EMAIL. Se não encontrar nenhum, perguntar",
-        "useCase": "identify-the-reviewer",
-        "approvals": [
-          "Iury"
-        ],
-        "views": [
-          {
-            "kind": "table",
-            "title": "Which name is used",
-            "fields": [
-              "LASTRO_REVIEWER",
-              "Claude account",
-              "git user.name",
-              "reviewer"
-            ],
-            "rows": [
-              [
-                "Ana",
-                "Iury",
-                "iury-k",
-                "Ana"
-              ],
-              [
-                "(empty)",
-                "Iury",
-                "iury-k",
-                "(asks)"
-              ],
-              [
-                "(unset)",
-                "Iury",
-                "iury-k",
-                "Iury"
-              ],
-              [
-                "(unset)",
-                "(none)",
-                "iury-k",
-                "iury-k"
-              ],
-              [
-                "(unset)",
-                "(none)",
-                "(none)",
-                "(asks)"
-              ]
-            ]
-          }
-        ]
-      }
+      ]
     },
     {
       "id": "P-014.I-02",
@@ -129,8 +80,10 @@
         "end": 616
       },
       "replaces": [],
-      "status": "proposed",
-      "approvals": []
+      "status": "approved",
+      "approvals": [
+        "Iury"
+      ]
     },
     {
       "id": "P-014.I-03",
@@ -146,8 +99,10 @@
         "end": 711
       },
       "replaces": [],
-      "status": "proposed",
-      "approvals": []
+      "status": "approved",
+      "approvals": [
+        "Iury"
+      ]
     },
     {
       "id": "P-014.I-04",
@@ -163,8 +118,10 @@
         "end": 847
       },
       "replaces": [],
-      "status": "proposed",
-      "approvals": []
+      "status": "approved",
+      "approvals": [
+        "Iury"
+      ]
     },
     {
       "id": "P-014.I-05",
@@ -180,15 +137,10 @@
         "end": 1354
       },
       "replaces": [],
-      "status": "proposed",
-      "approvals": [],
-      "previous": {
-        "description": "From the account record Lastro reads only the name and the email address, never a token, and never calls the network to find them.",
-        "useCase": "identify-the-reviewer",
-        "approvals": [
-          "Iury"
-        ]
-      }
+      "status": "approved",
+      "approvals": [
+        "Iury"
+      ]
     },
     {
       "id": "P-014.I-06",
@@ -204,8 +156,10 @@
         "end": 1271
       },
       "replaces": [],
-      "status": "proposed",
-      "approvals": []
+      "status": "approved",
+      "approvals": [
+        "Iury"
+      ]
     },
     {
       "id": "P-014.I-07",
@@ -221,8 +175,10 @@
         "end": 1475
       },
       "replaces": [],
-      "status": "proposed",
-      "approvals": [],
+      "status": "approved",
+      "approvals": [
+        "Iury"
+      ],
       "views": [
         {
           "kind": "layout",
@@ -265,50 +221,7 @@
             }
           ]
         }
-      ],
-      "previous": {
-        "description": "The review app's header shows the reviewer's name and where it came from (environment, Claude account or git), and the reviewer can still change it for the session.",
-        "useCase": "identify-the-reviewer",
-        "approvals": [
-          "Iury"
-        ],
-        "views": [
-          {
-            "kind": "layout",
-            "title": "Header with the reviewer and its source",
-            "blocks": [
-              {
-                "id": "page",
-                "block": "page",
-                "label": "Review app",
-                "mark": "same",
-                "parent": ""
-              },
-              {
-                "id": "header",
-                "block": "header",
-                "label": "Header",
-                "mark": "same",
-                "parent": "page"
-              },
-              {
-                "id": "who",
-                "block": "text",
-                "label": "Reviewing as Iury · from Claude account",
-                "mark": "add",
-                "parent": "header"
-              },
-              {
-                "id": "change",
-                "block": "button",
-                "label": "Change",
-                "mark": "same",
-                "parent": "header"
-              }
-            ]
-          }
-        ]
-      }
+      ]
     },
     {
       "id": "P-014.I-08",
@@ -343,15 +256,10 @@
         "end": 1970
       },
       "replaces": [],
-      "status": "proposed",
-      "approvals": [],
-      "previous": {
-        "description": "`lastro whoami` prints the reviewer Lastro would use and its source as JSON; `lastro review --as <name>` keeps taking the name it is given; the Go and .NET CLIs find the reviewer the same way.",
-        "useCase": "identify-the-reviewer",
-        "approvals": [
-          "Iury"
-        ]
-      }
+      "status": "approved",
+      "approvals": [
+        "Iury"
+      ]
     }
   ],
   "useCases": [
@@ -388,5 +296,6 @@
   },
   "proofs": [],
   "supersedes": [],
-  "snapshots": []
+  "snapshots": [],
+  "hash": "sha256:684c25da24ce44e8b3fdfa2a6d6572adcc413fc06f7cd1276f9dd131243513a5"
 }

@@ -93,6 +93,16 @@ proofs by run that shows in which run each proof first passed and how many attem
 opens its troubleshooting: the smallest failing case, what was expected and what happened, the likely cause, its
 history across runs and the log, with actions to run it again, open the brief and comment.
 
+## Pull requests
+
+Once the proposal is implemented, the Conversation tab's right sidebar lists the pull requests that implement it, under
+the stage, as a stack in GitHub's stacked pull request pattern: the base branch at the bottom and each pull request on
+top of the one it merges into, joined by a line. Each pull request shows its number and title, which link to it on
+GitHub, its branch and the branch it merges into, the intents it implements (each opens that intent), and its checks:
+passing, failing or pending, with how many checks passed and the proofs that failed or did not run. A count over the
+stack says how many pull requests pass, fail and are pending. The list comes from the pull requests the proposal links;
+with none linked, the section says no pull request implements the proposal yet.
+
 ## Tests
 
 The review app's Playwright tests cover, on the fixture workspace: the four tabs and their addresses; the side menu,
@@ -100,4 +110,4 @@ feature view, line diff that opens an intent, and one intent at a time with Next
 its views; the viewer's zoom, pan, fit and maximize; a demonstration that could not be built, its steps and the setup
 panel; the Proofs tab's menu of intents and proofs, a proof's kind tag, result and payloads; the Runs tab with a failing
 proof's troubleshooting; the language switch and the reviewer's avatar;
-and no "use case" left in the app's words.
+the pull request stack and each pull request's checks; and no "use case" left in the app's words.

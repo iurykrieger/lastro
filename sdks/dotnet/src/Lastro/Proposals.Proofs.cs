@@ -553,7 +553,7 @@ public static partial class Proposals
                     removed.Add(c.UseCase);
                     break;
                 case "add":
-                    var nu = new UseCase { Id = c.UseCase, Slug = c.Slug, Name = c.Name, Description = c.After ?? "", Surfaces = LinksCopy(c.Surfaces), DependsOn = LinksCopy(c.DependsOn) };
+                    var nu = new UseCase { Id = c.UseCase, Slug = c.Slug, Name = c.Name, Description = c.After ?? "", Surfaces = LinksCopy(c.Surfaces), DependsOn = LinksCopy(c.DependsOn), Language = Languages.Recorded(p.Language) };
                     Attach(nu);
                     o.Add(nu);
                     break;
@@ -562,6 +562,7 @@ public static partial class Proposals
                     u.Description = c.After ?? "";
                     u.Surfaces = LinksCopy(c.Surfaces);
                     u.DependsOn = LinksCopy(c.DependsOn);
+                    u.Language = Languages.Recorded(p.Language);
                     Attach(u);
                     break;
             }

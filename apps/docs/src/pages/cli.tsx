@@ -111,7 +111,9 @@ export function CliOverview() {
         CLI's errors, warnings and next steps, the review app, the plugin's review, the board and the pane) ship in <C>en-US</C> and <C>pt-BR</C>; the extraction and
         derivation prompts ask the model to write names and descriptions in the language. Any other tag keeps Lastro's texts in <C>en-US</C>, with a warning, while
         the AI steps still write in it. Ids, slugs, statuses, verdicts, JSON keys, commands, flags, LSL and hashes never change with the language, and changing it
-        does not translate or reopen earlier proposals. The review app's header has the same choice, for every reviewer of the workspace.
+        does not translate or reopen earlier proposals. Proposals, proofs and use cases written in a language other than <C>en-US</C> record it under{" "}
+        <C>language</C>; the <A to="plugins/review-app">review app</A> translates earlier texts on demand, in the browser. The review app's header has the same
+        choice, for every reviewer of the workspace.
       </P>
       <Code
         lang="json"

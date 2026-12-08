@@ -15,6 +15,7 @@ import { useWorkspace } from "@/lib/workspace";
 import { mayApprove, need, reviewOpen, settled, shortId } from "@/lib/review";
 import { cn } from "@/lib/utils";
 import { plural, t } from "@/lib/i18n";
+import { useTx } from "@/lib/translation";
 
 type Mode = "idle" | "amend" | "reject";
 
@@ -23,6 +24,7 @@ type Mode = "idle" | "amend" | "reject";
  * Approving accepts the replacement of the proofs it lists.
  */
 export function IntentCard({ p, it, proofs, pictures = true }: { p: Proposal; it: ProposalIntent; proofs: Map<string, ProofEntry>; pictures?: boolean }) {
+  const tx = useTx();
   const { act, busy, reviewer, data } = useWorkspace();
   const [quote, setQuote] = useState<string>();
   const checks = p.proofs.filter((x) => x.intent === it.id);
@@ -56,10 +58,10 @@ export function IntentCard({ p, it, proofs, pictures = true }: { p: Proposal; it
         <h4 id={`${it.id}-name${pictures ? "" : "-sheet"}`} className="font-semibold">
           {pictures ? (
             <a className="hover:underline" href={href(`proposals/${p.id}/changes?intent=${it.id}`)} title={t("Open beside the list")}>
-              {it.name}
+              {tx(it.name)}
             </a>
           ) : (
-            it.name
+            tx(it.name)
           )}
         </h4>
         <ChangeBadge change={it.change} />
@@ -74,7 +76,7 @@ export function IntentCard({ p, it, proofs, pictures = true }: { p: Proposal; it
       <div className={cn(pictured && "grid gap-4 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]")}>
         <div className="min-w-0">
           <p className={cn("mt-2 text-sm leading-relaxed", it.status === "rejected" && "line-through decoration-muted-foreground/60")} data-testid="intent-text">
-            <Highlighted text={it.description} quote={quote} />
+            <Highlighted text={tx(it.description)} quote={quote} />
           </p>
           {it.originalDescription && it.originalDescription !== it.description && (
             <p className="mt-1 text-xs text-muted-foreground">
@@ -227,6 +229,7 @@ export function IntentCard({ p, it, proofs, pictures = true }: { p: Proposal; it
 
 /** An intent a re-extraction sent back to review after an approval: what was approved, and what changed since. */
 function CameBack({ p, it }: { p: Proposal; it: ProposalIntent }) {
+  const tx = useTx();
   const prev = it.previous!;
   const slug = p.useCases.find((c) => c.useCase === it.useCase)?.slug ?? it.useCase;
   const norm = (s: string) => s.replace(/\s+/g, " ").trim().toLowerCase();
@@ -242,7 +245,7 @@ function CameBack({ p, it }: { p: Proposal; it: ProposalIntent }) {
       ) : (
         <>
           <p className="font-medium text-evidence">{t("Back for review: the text changed since {who} approved it.", { who })}</p>
-          <DescriptionDiff before={prev.description} after={it.description} />
+          <DescriptionDiff before={tx(prev.description)} after={tx(it.description)} />
         </>
       )}
     </div>

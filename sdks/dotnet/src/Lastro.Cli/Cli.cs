@@ -654,6 +654,7 @@ public static class Cli
                         p.Slug = previous.Slug; // slugs are stable
                     }
                     else if (named.Success) p.Slug = named.Groups[2].Value;
+                    p.Language = Languages.Recorded(ws.Language().Ai); // what its texts were written in (P-022)
                     ws.WriteProposal(p);
                     var md = ws.ProposalPath(p, ".md");
                     if (md != proseFile)
@@ -796,6 +797,8 @@ public static class Cli
                     var useCases = ws.UseCases();
                     var ids = Proposals.IsUseCaseList(ucFlag) ? ucFlag.Split(',').Select(x => x.Trim()).ToList() : null;
                     var d = await Proposals.DeriveUseCasesAsync(PickAsk(args, ws.Dir), useCases, ids, Setup(cfg)).ConfigureAwait(false);
+                    var had = useCases.SelectMany(u => u.Proofs).Select(x => x.Id).ToHashSet(StringComparer.Ordinal);
+                    foreach (var x in d.UseCases.SelectMany(u => u.Proofs).Where(x => !had.Contains(x.Id))) x.Language = Languages.Recorded(ws.Language().Ai); // P-022
                     foreach (var u in d.UseCases) ws.WriteUseCase(u);
                     if (d.UseCases.Count == 0) return (0, Obj(("status", "nothing-to-derive"), ("note", "every use case has passed proofs")));
                     var list = new JsonArray();
@@ -829,6 +832,9 @@ public static class Cli
                     var p = ws.Proposal(Arg(rest, 0));
                     if (p.Hash is null) throw new ExitException(1, Obj(("status", "review-pending"), ("pending", Strings(Proposals.Pending(p)))));
                     var next = await Proposals.DeriveAsync(PickAsk(args, ws.Dir), p, useCases, Setup(cfg)).ConfigureAwait(false);
+                    // The proofs derived now are written in the project's language (P-022); earlier ones keep theirs.
+                    var had = p.Proofs.Select(x => x.Id).ToHashSet(StringComparer.Ordinal);
+                    foreach (var x in next.Proofs.Where(x => !had.Contains(x.Id))) x.Language = Languages.Recorded(ws.Language().Ai);
                     ws.WriteProposal(next);
                     if (next.Hash is null)
                         return (1, With(Obj(("status", "back-to-review"), ("note", $"Derivation raised decisions. Answer them with `lastro review {next.Id} --as <name> answer <D> <option>`, review the intents they reopened, and run `lastro derive {next.Id}` again.")),

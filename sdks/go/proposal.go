@@ -141,6 +141,8 @@ type ProofEntry struct {
 	Status   string   `json:"status"` // pending | passed | failed
 	Verdict  string   `json:"verdict,omitempty"`
 	Evidence string   `json:"evidence,omitempty"`
+	// Language is what its name and description were written in (P-022); empty means en-US.
+	Language string `json:"language,omitempty"`
 }
 
 // UseCase is one thing the application does, as the code implements it, with the proofs that keep it working.
@@ -156,6 +158,8 @@ type UseCase struct {
 	Surfaces []Surface `json:"surfaces,omitempty"`
 	// DependsOn lists the ids of the use cases it needs to work.
 	DependsOn []string `json:"dependsOn,omitempty"`
+	// Language is what its name and description were written in (P-022); empty means en-US.
+	Language string `json:"language,omitempty"`
 }
 
 func (u UseCase) MarshalJSON() ([]byte, error) {
@@ -359,6 +363,10 @@ type Proposal struct {
 	Signoffs []SignOff `json:"signoffs,omitempty"`
 	// Statecharts are the Mermaid drawings of the state-machine models the proofs use, by model name.
 	Statecharts map[string]string `json:"statecharts,omitempty"`
+	// Language is what its texts were written in (P-022); empty means en-US. Outside the reviewed core.
+	Language string `json:"language,omitempty"`
+	// ReadInTranslation lists the reviewers who read it in translation (P-022). Outside the reviewed core.
+	ReadInTranslation []TranslatedRead `json:"readInTranslation,omitempty"`
 }
 
 func (p Proposal) MarshalJSON() ([]byte, error) {
@@ -2287,12 +2295,14 @@ func ApplyProposal(p Proposal, useCases []UseCase) (Applied, error) {
 		case "add":
 			u := UseCase{ID: c.UseCase, Slug: c.Slug, Name: c.Name, Description: c.after(), Proofs: []ProofEntry{}, History: []string{}}
 			u.Surfaces, u.DependsOn = linksOfChange(c)
+			u.Language = RecordedLanguage(p.Language)
 			attach(&u)
 			out = append(out, u)
 		default:
 			out[i].Name = c.Name
 			out[i].Description = c.after()
 			out[i].Surfaces, out[i].DependsOn = linksOfChange(c)
+			out[i].Language = RecordedLanguage(p.Language)
 			attach(&out[i])
 		}
 	}

@@ -3,7 +3,7 @@
  * over a `.lastro/` workspace. `lastro ui` runs it; the review app's Vite plugin mounts the same handler in development.
  *
  *   GET  /api/workspace                  use cases, proposals, the default reviewer and the LLM mode
- *   POST /api/proposals/:id/review       { as, action } → the proposal after the action
+ *   POST /api/proposals/:id/review       { as, action, translated? } → the proposal after the action
  *   GET  /api/files?path=docs/...        a snapshot file (screenshots, contracts, data, examples) under .lastro/docs/
  *   GET  /api/events                     server-sent "change" events when a file in .lastro/ changes
  *   GET  /api/health                     { dir, pid }: which workspace this server serves
@@ -25,7 +25,7 @@ import { sha256Hex } from "../sha256.js";
 import type { Model } from "../types.js";
 import { openWorkspace, writeJson, type RunRecord } from "../workspace.js";
 import { ioModels } from "../views.js";
-import { LANGUAGE_NAMES, SHIPPED_LANGUAGES, isLanguageTag, localizeMessage, type LanguageChoice, type ShippedLanguage } from "../language.js";
+import { LANGUAGE_NAMES, SHIPPED_LANGUAGES, isLanguageTag, localizeMessage, recordTranslatedRead, type LanguageChoice, type ShippedLanguage } from "../language.js";
 
 /** The first port `lastro ui` tries; it takes the first free one from here. */
 export const UI_PORT = 5175;
@@ -252,8 +252,13 @@ export function createReviewApi(dir: string) {
     };
   }
 
-  async function review(ref: string, reviewer: string, action: ReviewAction): Promise<ReviewResult> {
+  /**
+   * `translated`: the reviewer read the proposal in translation (P-022). The action is recorded for the original text
+   * as always, and the proposal notes the translated read outside its hash.
+   */
+  async function review(ref: string, reviewer: string, action: ReviewAction, translated?: { from: string; to: string }): Promise<ReviewResult> {
     const who = (reviewer ?? "").trim();
+    if (translated && !(isLanguageTag(String(translated.from)) && isLanguageTag(String(translated.to)))) throw new ApiError(400, "translated needs two BCP 47 tags, from and to");
     if (!who) throw new ApiError(400, "Say who you are before reviewing.");
     if (AGENT_NAMES.test(who)) throw new ApiError(403, `"${who}" is an agent's name: intents are reviewed by people.`);
     return serial(async () => {
@@ -302,6 +307,7 @@ export function createReviewApi(dir: string) {
           throw new ApiError(400, `unknown action ${(action as { type: string }).type}`);
       }
       let p = r.done();
+      if (translated) p = recordTranslatedRead(p, { by: who, from: translated.from, to: translated.to });
       let note: string | undefined;
       // A signed-off after screenshot is copied to the intent's reference/ folder (as `lastro review signoff` does).
       if (action.type === "signoff")
@@ -454,9 +460,9 @@ export function createReviewHandler(dir: string, opts: ReviewHandlerOptions = {}
       }
       const m = url.pathname.match(/^\/api\/proposals\/([^/]+)\/review$/);
       if (req.method === "POST" && m) {
-        const body = JSON.parse((await readBody(req)) || "{}") as { as?: string; action?: ReviewAction };
+        const body = JSON.parse((await readBody(req)) || "{}") as { as?: string; action?: ReviewAction; translated?: { from: string; to: string } };
         if (!body.action) throw new ApiError(400, "missing action");
-        return send(res, 200, await api.review(decodeURIComponent(m[1]!), body.as ?? "", body.action));
+        return send(res, 200, await api.review(decodeURIComponent(m[1]!), body.as ?? "", body.action, body.translated));
       }
       return send(res, 404, { error: `no route ${req.method} ${url.pathname}` });
     } catch (e) {

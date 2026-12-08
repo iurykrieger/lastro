@@ -7,6 +7,7 @@ import { ProposalsPage } from "@/pages/Proposals";
 import { UseCasePage, UseCasesPage } from "@/pages/UseCases";
 import { useRoute } from "@/lib/router";
 import { WorkspaceProvider, useWorkspace } from "@/lib/workspace";
+import { TranslationProvider } from "@/lib/translation";
 import "./index.css";
 import { plural, t } from "@/lib/i18n";
 
@@ -25,7 +26,11 @@ function Pages() {
   else if (top === "usecases") page = sub ? <UseCasePage route={route} /> : <UseCasesPage route={route} />;
   else if (top === "proposals") page = sub ? <ProposalPage route={route} /> : <ProposalsPage route={route} />;
   else page = <Empty>{t("There is nothing at this address.")}</Empty>;
-  return <Layout section={section}>{page}</Layout>;
+  return (
+    <TranslationProvider to={data?.language?.language ?? "en-US"}>
+      <Layout section={section}>{page}</Layout>
+    </TranslationProvider>
+  );
 }
 
 createRoot(document.getElementById("root")!).render(

@@ -1141,6 +1141,7 @@ func dispatch(ctx context.Context, a args, emit emitter) (int, obj, error) {
 		} else if named != nil {
 			p.Slug = named[2]
 		}
+		p.Language = lastro.RecordedLanguage(ws.language().AI) // what its texts were written in (P-022)
 		if err := ws.writeProposal(p); err != nil {
 			return 0, nil, err
 		}
@@ -1449,6 +1450,19 @@ func dispatch(ctx context.Context, a args, emit emitter) (int, obj, error) {
 			if err != nil {
 				return 0, nil, err
 			}
+			had := map[string]bool{}
+			for _, u := range useCases {
+				for _, x := range u.Proofs {
+					had[x.ID] = true
+				}
+			}
+			for i := range d.UseCases {
+				for k := range d.UseCases[i].Proofs {
+					if !had[d.UseCases[i].Proofs[k].ID] {
+						d.UseCases[i].Proofs[k].Language = lastro.RecordedLanguage(ws.language().AI) // P-022
+					}
+				}
+			}
 			for _, u := range d.UseCases {
 				if err := ws.writeUseCase(u); err != nil {
 					return 0, nil, err
@@ -1485,6 +1499,16 @@ func dispatch(ctx context.Context, a args, emit emitter) (int, obj, error) {
 		next, err := lastro.DeriveProofs(ctx, ask, p, useCases, setup(cfg), lastro.VerifyOptions{})
 		if err != nil {
 			return 0, nil, err
+		}
+		// The proofs derived now are written in the project's language (P-022); earlier ones keep theirs.
+		had := map[string]bool{}
+		for _, x := range p.Proofs {
+			had[x.ID] = true
+		}
+		for k := range next.Proofs {
+			if !had[next.Proofs[k].ID] {
+				next.Proofs[k].Language = lastro.RecordedLanguage(ws.language().AI)
+			}
 		}
 		if err := ws.writeProposal(next); err != nil {
 			return 0, nil, err

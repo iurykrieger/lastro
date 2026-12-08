@@ -56,6 +56,25 @@ public static class Languages
         return tag == Default ? system : $"{system}\n\n{LlmPrompts.LanguageRule.Replace("{language}", tag, StringComparison.Ordinal)}";
     }
 
+    /// <summary>What a text was written in: its recorded language, or en-US when it has none (P-022).</summary>
+    public static string Of(string? recorded) => string.IsNullOrEmpty(recorded) ? Default : Normalize(recorded);
+
+    /// <summary>
+    /// The value a file records for a text written in <paramref name="tag"/> (P-022): the tag, or null for en-US, so
+    /// that everything written before (and every en-US workspace) stays byte for byte the same. Never part of a hash.
+    /// </summary>
+    public static string? Recorded(string? tag) => string.IsNullOrEmpty(tag) || Normalize(tag) == Default ? null : Normalize(tag);
+
+    /// <summary>Notes that a reviewer read <paramref name="p"/> in translation, outside the reviewed core; each reviewer and pair once.</summary>
+    public static Proposal RecordTranslatedRead(Proposal p, TranslatedRead read)
+    {
+        var r = new TranslatedRead(read.By, Normalize(read.From), Normalize(read.To));
+        var all = p.ReadInTranslation ?? [];
+        if (all.Contains(r)) return p;
+        p.ReadInTranslation = [.. all, r];
+        return p;
+    }
+
     /// <summary>An AskJson that asks every AI step to write in <paramref name="language"/>.</summary>
     public static AskJson Ask(AskJson ask, string? language) => (request, ct) => ask(request with { System = System(request.System, language) }, ct);
 
@@ -101,3 +120,6 @@ public static class Languages
         return body;
     }
 }
+
+/// <summary>A reviewer who read a proposal in translation, from one language into another (P-022).</summary>
+public sealed record TranslatedRead(string By, string From, string To);

@@ -17,7 +17,10 @@ import { UseCaseChangeView } from "@/components/UseCaseChange";
 import { proofIndex, settled, waitsFor } from "@/lib/review";
 import { href, type Route } from "@/lib/router";
 import { useWorkspace } from "@/lib/workspace";
+import type { ProofRunRecord } from "@/lib/api-types";
 import { cn } from "@/lib/utils";
+import { TranslateBar, proposalTexts } from "@/components/Translate";
+import { TranslationScope, useTx } from "@/lib/translation";
 import { plural, t } from "@/lib/i18n";
 
 type Tab = "conversation" | "changes" | "behavior" | "proofs" | "timeline";
@@ -25,6 +28,7 @@ const TABS: Tab[] = ["changes", "behavior", "proofs", "timeline"];
 type Filter = "all" | "mine" | "open";
 
 function Conversation({ p }: { p: Proposal }) {
+  const tx = useTx();
   const decisions = p.decisions;
   const elsewhere = p.threads.filter((t) => t.on !== "prose");
   return (
@@ -44,7 +48,7 @@ function Conversation({ p }: { p: Proposal }) {
           {t("Prose")}
         </h2>
         <div className="max-h-[70vh] overflow-y-auto rounded-xl border bg-card p-5" data-testid="prose">
-          <Markdown text={p.prose} />
+          <Markdown text={tx(p.prose)} />
         </div>
         <Threads p={p} on="prose" startLabel={t("Comment on the prose")} />
       </section>
@@ -71,7 +75,7 @@ function Conversation({ p }: { p: Proposal }) {
           </h2>
           <ul className="grid list-disc gap-1 pl-5 text-sm text-muted-foreground">
             {p.notPromised.map((n) => (
-              <li key={n}>{n}</li>
+              <li key={n}>{tx(n)}</li>
             ))}
           </ul>
         </section>
@@ -136,6 +140,7 @@ function Changes({ p, focus, open }: { p: Proposal; focus?: string; open?: strin
 
 /** Every intent's Behavior panel, in the proposal's order, each next to the intent it pictures. */
 function BehaviorTab({ p }: { p: Proposal }) {
+  const tx = useTx();
   return (
     <div className="grid gap-4">
       <p className="text-sm text-muted-foreground">
@@ -149,7 +154,7 @@ function BehaviorTab({ p }: { p: Proposal }) {
               <span className="font-mono text-xs text-muted-foreground">{it.id}</span>
               <h3 id={`${it.id}-behavior`} className="font-semibold">
                 <a className="hover:underline" href={href(`proposals/${p.id}/changes?uc=${it.useCase}`)}>
-                  {it.name}
+                  {tx(it.name)}
                 </a>
               </h3>
               <ChangeBadge change={it.change} />
@@ -157,7 +162,7 @@ function BehaviorTab({ p }: { p: Proposal }) {
                 <IntentStatusBadge status={it.status} />
               </span>
             </header>
-            <p className="text-sm text-muted-foreground">{it.description}</p>
+            <p className="text-sm text-muted-foreground">{tx(it.description)}</p>
             <BehaviorPanel p={p} it={it} />
           </article>
         ))}
@@ -166,6 +171,7 @@ function BehaviorTab({ p }: { p: Proposal }) {
 }
 
 function Proofs({ p }: { p: Proposal }) {
+  const tx = useTx();
   return (
     <div className="grid gap-4">
       {p.supersedes.length > 0 && (
@@ -182,13 +188,13 @@ function Proofs({ p }: { p: Proposal }) {
             <li key={pf.id} className="rounded-lg border bg-card p-4" data-testid="proof">
               <div className="flex flex-wrap items-center gap-2">
                 <span className="font-mono text-xs text-muted-foreground">{pf.id}</span>
-                <span className="font-semibold">{pf.name}</span>
+                <span className="font-semibold">{tx(pf.name)}</span>
                 <Badge variant={pf.status === "passed" ? "proved" : pf.status === "failed" ? "fail" : "outline"}>{pf.verdict ?? pf.status}</Badge>
                 <span className="ml-auto text-xs text-muted-foreground">
                   {pf.intent} → <a className="hover:underline" href={href(`usecases/${pf.useCase}`)}>{pf.useCase}</a>
                 </span>
               </div>
-              <p className="mt-1 text-sm">{pf.description}</p>
+              <p className="mt-1 text-sm">{tx(pf.description)}</p>
               {pf.replaces?.length ? <p className="mt-1 text-xs text-muted-foreground">{t("Takes the place of {ids}", { ids: pf.replaces.join(", ") })}</p> : null}
             </li>
           ))}
@@ -221,6 +227,15 @@ export function ProposalPage({ route }: { route: Route }) {
         {t("No proposal {id}.", { id })} <a className="underline" href={href("proposals")}>{t("See every proposal")}</a>.
       </Empty>
     );
+  return (
+    <TranslationScope id={`proposal:${p.id}`} proposal={p.id} items={proposalTexts(p, data?.useCases)}>
+      <ProposalView p={p} route={route} tab={tab} runs={runs} proofs={proofs} reviewer={reviewer} />
+    </TranslationScope>
+  );
+}
+
+function ProposalView({ p, route, tab, runs, proofs, reviewer }: { p: Proposal; route: Route; tab: Tab; runs: ProofRunRecord[]; proofs: ReturnType<typeof proofIndex>; reviewer: string }) {
+  const tx = useTx();
   const mine = p.intents.filter((i) => waitsFor(p, i, reviewer)).length;
   const openDecisions = p.decisions.filter((d) => d.chosen === undefined).length;
 
@@ -235,9 +250,10 @@ export function ProposalPage({ route }: { route: Route }) {
           <span className="font-mono">{p.id}</span>
         </div>
         <h1 className="flex flex-wrap items-center gap-3 text-2xl font-semibold">
-          {p.name} <ProposalStatusBadge status={p.status} />
+          {tx(p.name)} <ProposalStatusBadge status={p.status} />
         </h1>
-        <p className="max-w-3xl text-sm text-muted-foreground">{p.description}</p>
+        <p className="max-w-3xl text-sm text-muted-foreground">{tx(p.description)}</p>
+        <TranslateBar />
         <p className="text-xs text-muted-foreground">
           {t("Submitted by")} <strong className="text-foreground">{p.submittedBy}</strong> · {t("intents by the LLM")} · {t("{intents} intents over {useCases} use cases", { intents: p.intents.length, useCases: p.useCases.length })}
           {mine > 0 && <span className="ml-2 rounded-full bg-evidence-soft px-2 py-0.5 font-medium text-evidence">{t("{n} waiting for you", { n: mine })}</span>}

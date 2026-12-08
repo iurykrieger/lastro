@@ -7,6 +7,7 @@ import { behaviorOf, type Behavior } from "@/lib/behavior";
 import { shortId } from "@/lib/review";
 import { useWorkspace } from "@/lib/workspace";
 import { plural, t } from "@/lib/i18n";
+import { useTx } from "@/lib/translation";
 
 /** Pairs a use case's "before" and "after" figures so they sit side by side. */
 function arrange(figures: Figure[]): (Figure | [Figure, Figure])[] {
@@ -25,6 +26,7 @@ function arrange(figures: Figure[]): (Figure | [Figure, Figure])[] {
  */
 export function BehaviorPanel({ p, it, behavior: given }: { p: Proposal; it: ProposalIntent; behavior?: Behavior }) {
   const { data } = useWorkspace();
+  const tx = useTx();
   const computed = useMemo(() => given ?? behaviorOf(p, it, data?.useCases ?? [], data?.models ?? {}), [given, p, it, data]);
   const behavior = computed;
   const change = p.useCases.find((c) => c.useCase === it.useCase);
@@ -43,13 +45,13 @@ export function BehaviorPanel({ p, it, behavior: given }: { p: Proposal; it: Pro
               {change.before && (
                 <>
                   <dt className="font-medium">{t("Before")}</dt>
-                  <dd className="text-muted-foreground">{change.before}</dd>
+                  <dd className="text-muted-foreground">{tx(change.before)}</dd>
                 </>
               )}
               {change.after && (
                 <>
                   <dt className="font-medium">{t("After")}</dt>
-                  <dd className="text-muted-foreground">{change.after}</dd>
+                  <dd className="text-muted-foreground">{tx(change.after)}</dd>
                 </>
               )}
             </dl>

@@ -53,6 +53,40 @@ export function resolveLanguage(tag?: string | null): LanguageChoice {
   };
 }
 
+/** What a proposal, use case or proof was written in: its `language`, or en-US when it has none (P-022). */
+export function languageOf(x: { language?: string } | undefined | null): string {
+  return x?.language ? normalizeLanguage(x.language) : DEFAULT_LANGUAGE;
+}
+
+/**
+ * Records the language a text was written in (P-022): the tag, or no field for en-US, so that everything written
+ * before (and every en-US workspace) stays byte for byte the same. Never part of a hash.
+ */
+export function withLanguage<T extends { language?: string }>(x: T, tag?: string | null): T {
+  const language = tag ? normalizeLanguage(tag) : DEFAULT_LANGUAGE;
+  if (language === DEFAULT_LANGUAGE) delete x.language;
+  else x.language = language;
+  return x;
+}
+
+/** A reviewer who read a proposal in translation, from the language it was written in into another (P-022). */
+export interface TranslatedRead {
+  by: string;
+  from: string;
+  to: string;
+}
+
+/**
+ * Notes that `read.by` reviewed `p` in translation. The review itself is recorded as always, for the original text;
+ * this note sits outside the reviewed core, so it never changes the proposal's hash. Each reviewer and pair once.
+ */
+export function recordTranslatedRead<T extends { readInTranslation?: TranslatedRead[] }>(p: T, read: TranslatedRead): T {
+  const r = { by: read.by, from: normalizeLanguage(read.from), to: normalizeLanguage(read.to) };
+  const all = p.readInTranslation ?? [];
+  if (all.some((x) => x.by === r.by && x.from === r.from && x.to === r.to)) return p;
+  return { ...p, readInTranslation: [...all, r] };
+}
+
 /**
  * Appended to every AI step's system prompt when the language is not en-US (the prompts are written in English, so
  * en-US needs no rule and keeps the prompts byte-identical). `{language}` is replaced with the tag.

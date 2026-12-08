@@ -44,3 +44,36 @@ func TestLanguagePromptAndMessages(t *testing.T) {
 		t.Fatal("unknown messages stay")
 	}
 }
+
+func TestRecordedLanguageAndTranslatedReads(t *testing.T) {
+	if RecordedLanguage("pt-br") != "pt-BR" || RecordedLanguage("en-US") != "" || RecordedLanguage("") != "" {
+		t.Fatal("recorded language")
+	}
+	if LanguageOf("") != "en-US" || LanguageOf("pt-BR") != "pt-BR" {
+		t.Fatal("language of")
+	}
+	in, out := shippingExtraction(t)
+	p, err := ProposalFromExtraction(in, out)
+	if err != nil {
+		t.Fatal(err)
+	}
+	p.Language = RecordedLanguage("pt-BR")
+	if p, err = ReviewProposal(p, "ana").ApproveAll().Answer("D1", 0).Done(); err != nil {
+		t.Fatal(err)
+	}
+	if p, err = ApproveProposal(p, nil); err != nil {
+		t.Fatal(err)
+	}
+	hash := p.Hash
+	p = RecordTranslatedRead(p, TranslatedRead{By: "ana", From: "pt-br", To: "en-us"})
+	p = RecordTranslatedRead(p, TranslatedRead{By: "ana", From: "pt-BR", To: "en-US"})
+	p = RecordTranslatedRead(p, TranslatedRead{By: "carla", From: "pt-BR", To: "en-US"})
+	want := []TranslatedRead{{By: "ana", From: "pt-BR", To: "en-US"}, {By: "carla", From: "pt-BR", To: "en-US"}}
+	if len(p.ReadInTranslation) != 2 || p.ReadInTranslation[0] != want[0] || p.ReadInTranslation[1] != want[1] {
+		t.Fatal(p.ReadInTranslation)
+	}
+	p.Language = ""
+	if p.Hash != hash || !IsProposalApproved(p) {
+		t.Fatal("the language and the reads in translation must stay outside the hash")
+	}
+}

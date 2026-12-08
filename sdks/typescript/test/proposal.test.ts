@@ -512,6 +512,10 @@ test("cli: propose → review → derive → prove → apply → regress, LLM st
   assert.deepEqual(proofFiles.map((f) => f.match(/^P-\d+\.PF-\d+/)![0]), ["P-001.PF-01", "P-001.PF-02", "P-001.PF-03", "P-001.PF-04"]);
   assert.match(readFileSync(join(dir, ".lastro", "proposals", "P-001-shipping-fee.receipt.md"), "utf8"), /Status: \*\*applied\*\*/);
 
+  // An en-US workspace records no language anywhere (P-022): files stay as they were.
+  assert.equal("language" in uc, false);
+  assert.equal("language" in JSON.parse(readFileSync(join(dir, ".lastro", "proposals", "P-001-shipping-fee.json"), "utf8")), false);
+
   assert.equal((await cli(["regress", ...ws])).code, 0);
   r = await cli(["regress", join(dir, "buggy.mjs"), ...ws]);
   assert.equal(r.code, 1);
@@ -531,4 +535,29 @@ test("cli: old workspaces and commands are refused", async () => {
   const r = await cli(["status", ...ws]);
   assert.equal(r.code, 2);
   assert.match(String(r.body.error), /old workspace format.*run `lastro propose <prose-file>` again/);
+});
+
+test("cli: in a pt-BR workspace the proposal, its proofs and the use cases it writes record pt-BR (P-022)", async () => {
+  const dir = mkdtempSync(join(tmpdir(), "lastro-"));
+  const ws = ["--dir", join(dir, ".lastro"), "--llm", "handoff"];
+  writeFileSync(join(dir, "model.json"), JSON.stringify(MODEL));
+  writeFileSync(join(dir, "prose.md"), `# Shipping\n\n${PROSE_1}\n`);
+  writeFileSync(join(dir, "shipping.mjs"), "export default ({ subtotal, member }) => ({ fee: member || subtotal >= 100 ? 0 : 15 });\n");
+  assert.equal((await cli(["init", "--language", "pt-BR", "--model", join(dir, "model.json"), "--subject", "shipping.mjs", "--subject-name", "shipping", ...ws])).code, 0);
+  let r = await cli(["propose", join(dir, "prose.md"), "--as", "ana", ...ws]);
+  writeFileSync(r.body.answer as string, JSON.stringify(EXTRACT_1));
+  r = await cli(["propose", join(dir, "prose.md"), "--as", "ana", ...ws]);
+  const file = join(dir, ".lastro", "proposals", "P-001-shipping-fee.json");
+  assert.equal(JSON.parse(readFileSync(file, "utf8")).language, "pt-BR");
+  await cli(["review", "P-001", "--as", "ana", "approve-all", ...ws]);
+  r = await cli(["derive", "P-001", ...ws]);
+  writeFileSync(r.body.answer as string, JSON.stringify(DERIVE_1));
+  assert.equal((await cli(["derive", "P-001", ...ws])).code, 0);
+  assert.deepEqual((JSON.parse(readFileSync(file, "utf8")) as Proposal).proofs.map((x) => x.language), ["pt-BR", "pt-BR", "pt-BR", "pt-BR"]);
+  assert.equal((await cli(["prove", "P-001", ...ws])).code, 0);
+  assert.equal((await cli(["apply", "P-001", ...ws])).code, 0);
+  assert.equal(JSON.parse(readFileSync(join(dir, ".lastro", "usecases", "UC-001-charge-shipping.json"), "utf8")).language, "pt-BR");
+  // Switching back to en-US changes nothing already written.
+  await cli(["config", "language", "en-US", ...ws]);
+  assert.equal(JSON.parse(readFileSync(file, "utf8")).language, "pt-BR");
 });

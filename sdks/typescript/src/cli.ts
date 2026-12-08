@@ -55,7 +55,7 @@ import { proposalFromSurfaces, SURFACES_SCHEMA, SURFACES_SYSTEM, surfacesUserPro
 import { copyFileSync, mkdirSync } from "node:fs";
 import { dueOf, judgmentIntents, withStatus } from "./proposal.js";
 import type { Env, Model, Subject } from "./types.js";
-import { SHIPPED_LANGUAGES, isLanguageTag, languageAsk, localizeBody, normalizeLanguage, resolveLanguage } from "./language.js";
+import { SHIPPED_LANGUAGES, isLanguageTag, languageAsk, localizeBody, normalizeLanguage, resolveLanguage, withLanguage } from "./language.js";
 import { exploreMachine, mermaidStatechart, statechart, tableStep, type MachineClause, type MachineEvent, type MachineModel } from "./machine.js";
 import { commandSolver } from "./solver.js";
 
@@ -492,6 +492,7 @@ async function run(argv: string[], emit?: Emit): Promise<{ code: number; body: R
         if (previous && !pendingProposal(p).length && !p.hash) p = approveProposal(p, useCases);
         const slug = previous?.slug ?? named?.[2];
         if (slug) p.slug = slug; // slugs are stable
+        withLanguage(p, ws.language().ai); // what its texts were written in (P-022)
         ws.writeProposal(p);
         const md = ws.proposalPath(p, ".md");
         if (md !== proseFile) {
@@ -596,6 +597,7 @@ async function run(argv: string[], emit?: Emit): Promise<{ code: number; body: R
           p = carryProposalReview(previous, p);
           p.slug = previous.slug; // slugs are stable
         }
+        withLanguage(p, ws.language().ai); // what its texts were written in (P-022)
         ws.writeProposal(p);
         writeFileSync(ws.proposalPath(p, ".md"), p.prose);
         const s = summary(p, useCases);
@@ -683,6 +685,8 @@ async function run(argv: string[], emit?: Emit): Promise<{ code: number; body: R
           const useCases = ws.useCases();
           const ids = isUseCaseList(args.flags.usecases) ? args.flags.usecases.split(",").map((x) => x.trim()) : undefined;
           const d = await deriveUseCaseProofs(await pickAsk(args, ws.dir), useCases, ids, { models: cfg.models, subjects: Object.keys(cfg.subjects).length ? Object.keys(cfg.subjects) : Object.keys(cfg.models) });
+          const had = new Set(useCases.flatMap((u) => u.proofs.map((x) => x.id)));
+          for (const u of d.useCases) for (const x of u.proofs) if (!had.has(x.id)) withLanguage(x, ws.language().ai); // P-022
           for (const u of d.useCases) ws.writeUseCase(u);
           if (!d.useCases.length) return { code: 0, body: { status: "nothing-to-derive", note: "every use case has passed proofs" } };
           return {
@@ -701,6 +705,9 @@ async function run(argv: string[], emit?: Emit): Promise<{ code: number; body: R
         if (!p.hash) throw new Exit(1, { status: "review-pending", pending: pendingProposal(p) });
         const all = withSetup(cfg, p);
         const next = await deriveProofs(await pickAsk(args, ws.dir), p, useCases, { models: all.models, subjects: Object.keys(all.subjects).length ? Object.keys(all.subjects) : Object.keys(all.models) });
+        // The proofs derived now are written in the project's language (P-022); earlier ones keep theirs.
+        const had = new Set(p.proofs.map((x) => x.id));
+        for (const x of next.proofs) if (!had.has(x.id)) withLanguage(x, ws.language().ai);
         ws.writeProposal(next);
         if (!next.hash)
           return { code: 1, body: { status: "back-to-review", note: `Derivation raised decisions. Answer them with \`lastro review ${next.id} --as <name> answer <D> <option>\`, review the intents they reopened, and run \`lastro derive ${next.id}\` again.`, ...summary(next, useCases) } };

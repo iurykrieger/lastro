@@ -9,9 +9,11 @@ import { useWorkspace } from "@/lib/workspace";
 import { reviewOpen, shortId } from "@/lib/review";
 import { cn } from "@/lib/utils";
 import { plural, t } from "@/lib/i18n";
+import { useTx } from "@/lib/translation";
 
 /** A question the extraction (or derivation) could not settle from the prose. The team answers it. */
 export function DecisionView({ p, d }: { p: Proposal; d: ProposalDecision }) {
+  const tx = useTx();
   const { act, busy, reviewer } = useWorkspace();
   const [editing, setEditing] = useState(d.chosen === undefined);
   const [choice, setChoice] = useState<string>(String(d.chosen ?? d.recommended ?? 0));
@@ -23,17 +25,17 @@ export function DecisionView({ p, d }: { p: Proposal; d: ProposalDecision }) {
       <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
         <CircleHelp className="size-4 text-evidence" aria-hidden />
         <span className="font-mono">{d.id}</span>
-        {d.name && <span className="font-medium text-foreground">{d.name}</span>}
+        {d.name && <span className="font-medium text-foreground">{tx(d.name)}</span>}
         <span>· {t("from {origin}", { origin: t(d.origin) })}</span>
         {d.intents.length > 0 && <span>· {t("affects {ids}", { ids: d.intents.map(shortId).join(", ") })}</span>}
         {answered ? <Badge variant="proved">{d.answeredBy ? t("Answered by {name}", { name: d.answeredBy }) : t("Answered")}</Badge> : <Badge variant="evidence">{t("Needs an answer")}</Badge>}
       </div>
-      <p className="mt-2 font-medium">{d.question}</p>
+      <p className="mt-2 font-medium">{tx(d.question)}</p>
       {answered && !editing ? (
         <div className="mt-2 flex flex-wrap items-center gap-3 text-sm">
           <span>
-            → <strong>{chosen?.label}</strong>
-            {chosen?.consequence ? <span className="text-muted-foreground">: {chosen.consequence}</span> : null}
+            → <strong>{tx(chosen?.label)}</strong>
+            {chosen?.consequence ? <span className="text-muted-foreground">: {tx(chosen.consequence)}</span> : null}
           </span>
           {reviewOpen(p) && (
             <Button size="sm" variant="ghost" onClick={() => setEditing(true)} disabled={!reviewer}>
@@ -55,9 +57,9 @@ export function DecisionView({ p, d }: { p: Proposal; d: ProposalDecision }) {
                 <RadioGroupItem value={String(k)} id={`${name}-${k}`} className="mt-0.5" />
                 <Label htmlFor={`${name}-${k}`} className="grid gap-0.5 font-normal leading-snug">
                   <span className="font-medium">
-                    {o.label} {k === d.recommended && <Badge variant="outline" className="ml-1 align-middle">{t("Recommended")}</Badge>}
+                    {tx(o.label)} {k === d.recommended && <Badge variant="outline" className="ml-1 align-middle">{t("Recommended")}</Badge>}
                   </span>
-                  {o.consequence && <span className="text-muted-foreground">{o.consequence}</span>}
+                  {o.consequence && <span className="text-muted-foreground">{tx(o.consequence)}</span>}
                 </Label>
               </div>
             ))}

@@ -13,6 +13,7 @@ import { reviewOpen } from "@/lib/review";
 import { useWorkspace } from "@/lib/workspace";
 import { cn } from "@/lib/utils";
 import { plural, t } from "@/lib/i18n";
+import { useTx } from "@/lib/translation";
 
 type View = "diff" | "before" | "after";
 
@@ -42,6 +43,7 @@ export function DescriptionDiff({ before, after, view = "diff" }: { before?: str
 
 export function UseCaseChangeView({ p, c, proofs, exists, filter }: { p: Proposal; c: UseCaseChange; proofs: Map<string, ProofEntry>; exists: boolean; filter?: (id: string) => boolean }) {
   const { act, busy, reviewer, data } = useWorkspace();
+  const tx = useTx();
   const [view, setView] = useState<View>("diff");
   const [editing, setEditing] = useState(false);
   const [after, setAfter] = useState(c.after ?? "");
@@ -64,7 +66,7 @@ export function UseCaseChangeView({ p, c, proofs, exists, filter }: { p: Proposa
           ) : (
             <span className="font-mono text-sm text-muted-foreground">{c.useCase}</span>
           )}
-          <span>{c.name}</span>
+          <span>{tx(c.name)}</span>
         </h3>
         <span className="font-mono text-xs text-muted-foreground">{c.slug}</span>
         <span className="ml-auto text-xs text-muted-foreground">
@@ -123,7 +125,7 @@ export function UseCaseChangeView({ p, c, proofs, exists, filter }: { p: Proposa
           </form>
         ) : (
           <div className={cn("rounded-md border bg-card p-3", c.stale && live && "opacity-80")}>
-            <DescriptionDiff before={c.change === "add" ? undefined : c.before} after={c.change === "remove" ? undefined : c.after} view={c.change === "modify" ? view : "diff"} />
+            <DescriptionDiff before={c.change === "add" || c.before === undefined ? undefined : tx(c.before)} after={c.change === "remove" || c.after === undefined ? undefined : tx(c.after)} view={c.change === "modify" ? view : "diff"} />
           </div>
         )}
 

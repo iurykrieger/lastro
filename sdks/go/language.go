@@ -139,3 +139,40 @@ func LocalizeMessage(language, text string) string {
 	}
 	return text
 }
+
+// LanguageOf is what a text was written in: its recorded language, or en-US when it has none (P-022).
+func LanguageOf(recorded string) string {
+	if recorded == "" {
+		return DefaultLanguage
+	}
+	return NormalizeLanguage(recorded)
+}
+
+// RecordedLanguage is the value a file records for a text written in tag (P-022): the tag, or "" for en-US, so that
+// everything written before (and every en-US workspace) stays byte for byte the same. Never part of a hash.
+func RecordedLanguage(tag string) string {
+	if tag == "" || NormalizeLanguage(tag) == DefaultLanguage {
+		return ""
+	}
+	return NormalizeLanguage(tag)
+}
+
+// TranslatedRead notes a reviewer who read a proposal in translation, from one language into another (P-022).
+type TranslatedRead struct {
+	By   string `json:"by"`
+	From string `json:"from"`
+	To   string `json:"to"`
+}
+
+// RecordTranslatedRead notes that read.By reviewed p in translation, outside the reviewed core (the hash never
+// changes); each reviewer and pair once.
+func RecordTranslatedRead(p Proposal, read TranslatedRead) Proposal {
+	r := TranslatedRead{By: read.By, From: NormalizeLanguage(read.From), To: NormalizeLanguage(read.To)}
+	for _, x := range p.ReadInTranslation {
+		if x == r {
+			return p
+		}
+	}
+	p.ReadInTranslation = append(append([]TranslatedRead{}, p.ReadInTranslation...), r)
+	return p
+}

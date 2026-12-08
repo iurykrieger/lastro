@@ -4,7 +4,7 @@ import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { main as cli } from "../src/cli.js";
-import { CLI_MESSAGES, LANGUAGE_RULE, isLanguageTag, languageAsk, languageSystem, localizeMessage, normalizeLanguage, resolveLanguage } from "../src/language.js";
+import { CLI_MESSAGES, LANGUAGE_RULE, languageOf, recordTranslatedRead, withLanguage, isLanguageTag, languageAsk, languageSystem, localizeMessage, normalizeLanguage, resolveLanguage } from "../src/language.js";
 import { openWorkspace } from "../src/workspace.js";
 import type { AskJson } from "../src/llm/llm.js";
 
@@ -81,4 +81,40 @@ test("setting the language keeps every other key of config.json, and the workspa
   assert.equal(raw.review.approvals, 2);
   assert.equal(ws.config().language, "pt-BR");
   assert.equal(ws.language().texts, "pt-BR");
+});
+
+test("a text's language is recorded only when it is not en-US, and read back as en-US when absent (P-022)", () => {
+  const x = (language?: string): { name: string; language?: string } => (language ? { name: "x", language } : { name: "x" });
+  assert.deepEqual(withLanguage(x(), "pt-br"), { name: "x", language: "pt-BR" });
+  assert.deepEqual(withLanguage(x("pt-BR"), "en-US"), { name: "x" });
+  assert.deepEqual(withLanguage(x(), undefined), { name: "x" });
+  assert.equal(languageOf({}), "en-US");
+  assert.equal(languageOf(undefined), "en-US");
+  assert.equal(languageOf({ language: "pt-BR" }), "pt-BR");
+});
+
+test("a read in translation is noted once per reviewer and language pair, outside the proposal's hash (P-022)", async () => {
+  const { approveProposal, extractProposal, isProposalApproved, reviewProposal } = await import("../src/index.js");
+  const ask: AskJson = async () => ({
+    name: "Fee",
+    slug: "fee",
+    description: "A fee.",
+    intents: [{ slug: "flat", name: "Flat", description: "Every order pays 15.", change: "add", useCase: "fee", provability: "formal", beyondProofReason: "none", quote: "Every order pays 15.", replaces: [] }],
+    useCases: [{ slug: "fee", change: "add", name: "Fee", after: "Every order pays 15." }],
+    decisions: [],
+    notPromised: [],
+  });
+  let p = await extractProposal(ask, { id: "P-001", prose: "Every order pays 15.", submittedBy: "ana", useCases: [], policy: { approvals: 1, submitterCanApprove: true } });
+  p = approveProposal(reviewProposal(withLanguage(p, "pt-BR"), "ana").approveAll().done(), []);
+  const hash = p.hash;
+  let read = recordTranslatedRead(p, { by: "ana", from: "pt-br", to: "en-us" });
+  read = recordTranslatedRead(read, { by: "ana", from: "pt-BR", to: "en-US" });
+  read = recordTranslatedRead(read, { by: "carla", from: "pt-BR", to: "en-US" });
+  assert.deepEqual(read.readInTranslation, [
+    { by: "ana", from: "pt-BR", to: "en-US" },
+    { by: "carla", from: "pt-BR", to: "en-US" },
+  ]);
+  assert.equal(read.hash, hash);
+  assert.ok(isProposalApproved(read));
+  assert.ok(isProposalApproved(withLanguage(structuredClone(read), "en-US")), "the language is outside the hash too");
 });

@@ -310,4 +310,11 @@ export const PT_BR: Record<string, string> = {
   "No proof changed state.": "Nenhuma prova mudou de estado.",
   Outcomes: "Resultados",
   "Click a cell, a proof or an outcome to see what it checks and what came back in this run.": "Clique numa célula, prova ou resultado para ver o que ela checa e o que voltou nesta execução.",
+  "Machine translation from {from} into {to}": "Tradução automática de {from} para {to}",
+  "Show original": "Mostrar original",
+  "Translating…": "Traduzindo…",
+  "Translate into {to}": "Traduzir para {to}",
+  "Could not translate: {error}": "Não foi possível traduzir: {error}",
+  "Read in translation": "Lido em tradução",
+  "{name} reviewed it in a machine translation from {from} into {to}": "{name} revisou numa tradução automática de {from} para {to}",
 };

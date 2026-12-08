@@ -5,6 +5,7 @@ import { IntentCard } from "@/components/IntentCard";
 import { DescriptionDiff } from "@/components/UseCaseChange";
 import { href } from "@/lib/router";
 import { plural, t } from "@/lib/i18n";
+import { useTx } from "@/lib/translation";
 
 /**
  * The selected intent, opened in a side panel next to the list instead of a new page: its use case before and
@@ -12,6 +13,7 @@ import { plural, t } from "@/lib/i18n";
  * the list where it was.
  */
 export function IntentSheet({ p, id, proofs }: { p: Proposal; id?: string; proofs: Map<string, ProofEntry> }) {
+  const tx = useTx();
   const it = p.intents.find((i) => i.id === id);
   const change = it && p.useCases.find((c) => c.useCase === it.useCase);
   const close = () => (location.hash = href(`proposals/${p.id}/changes`));
@@ -23,7 +25,7 @@ export function IntentSheet({ p, id, proofs }: { p: Proposal; id?: string; proof
             <SheetHeader>
               <SheetTitle>
                 <span className="mr-2 font-mono text-xs text-muted-foreground">{it.id}</span>
-                {it.name}
+                {tx(it.name)}
               </SheetTitle>
               <SheetDescription>
                 {t(it.change === "add" ? "Adds use case {name} ({id})." : it.change === "remove" ? "Removes use case {name} ({id})." : "Changes use case {name} ({id}).", { name: change?.name ?? it.useCase, id: it.useCase })}
@@ -33,7 +35,7 @@ export function IntentSheet({ p, id, proofs }: { p: Proposal; id?: string; proof
               {change && (
                 <section className="grid gap-1 rounded-lg border p-3" aria-label={t("Use case before and after")} data-testid="sheet-usecase">
                   <h3 className="text-xs font-medium uppercase tracking-wide text-muted-foreground">{t("Use case before and after")}</h3>
-                  <DescriptionDiff before={change.before} after={change.after} />
+                  <DescriptionDiff before={change.before && tx(change.before)} after={change.after && tx(change.after)} />
                 </section>
               )}
               <IntentCard p={p} it={it} proofs={proofs} pictures={false} />

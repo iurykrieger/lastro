@@ -686,6 +686,124 @@ test.describe("project language (P-013)", () => {
   });
 });
 
+test.describe("translate earlier texts (P-022)", () => {
+  const configOnDisk = () => JSON.parse(readFileSync(join(WORK_DIR, "config.json"), "utf8"));
+  const setLanguage = (language: string) => writeFileSync(join(WORK_DIR, "config.json"), JSON.stringify({ ...configOnDisk(), language }, null, 2));
+  const P002 = join(WORK_DIR, "proposals", "P-002-raise-free-shipping-threshold.json");
+  const snapshot = () => {
+    const files: Record<string, string> = {};
+    const walk = (d: string) => {
+      for (const e of readdirSync(d, { withFileTypes: true })) {
+        const p = join(d, e.name);
+        if (e.isDirectory()) walk(p);
+        else files[p] = readFileSync(p, "utf8");
+      }
+    };
+    walk(WORK_DIR);
+    return files;
+  };
+  /** The browser's built-in translator, stood in for by one that marks each text with the target language. */
+  const mockTranslator = (page: Page) =>
+    page.addInitScript(() => {
+      const w = window as unknown as { Translator: unknown; __translated: string[] };
+      w.__translated = [];
+      w.Translator = {
+        availability: async () => "available",
+        create: async ({ targetLanguage }: { targetLanguage: string }) => ({
+          translate: async (text: string) => {
+            w.__translated.push(text);
+            return `«${targetLanguage}» ${text}`;
+          },
+        }),
+      };
+    });
+  const engineCalls = (page: Page) => page.evaluate(() => (window as unknown as { __translated: string[] }).__translated);
+  /** Every request the page makes, to check none leaves this machine. */
+  const watchRequests = (page: Page) => {
+    const urls: string[] = [];
+    page.on("request", (r) => urls.push(r.url()));
+    return urls;
+  };
+
+  test("the button translates a page written in another language, marks it, keeps ids, and offers the original back", async ({ page }) => {
+    const errors = watchErrors(page);
+    await mockTranslator(page);
+    setLanguage("pt-BR");
+    const before = snapshot();
+    await page.goto("#/proposals/P-002");
+    await expect(page.getByRole("heading", { level: 1 })).toContainText("Raise the free shipping threshold");
+    await expect(page.getByTestId("translated-mark")).toHaveCount(0);
+    const urls = watchRequests(page);
+    await page.getByTestId("translate").filter({ visible: true }).first().click();
+
+    await expect(page.getByTestId("translated-mark").first()).toHaveText("Tradução automática de en-US para pt-BR");
+    await expect(page.getByRole("heading", { level: 1 })).toContainText("«pt» Raise the free shipping threshold");
+    await expect(page.getByTestId("prose")).toContainText("«pt»");
+    // Ids and code never reach the engine, and come back as they were.
+    const sent = await engineCalls(page);
+    expect(sent.length).toBeGreaterThan(0);
+    expect(sent.join("\n")).not.toMatch(/\bP-002\.I-0\d\b|\bUC-00\d\b/);
+    await expect(page.locator("body")).not.toContainText("⟦");
+
+    await page.getByTestId("show-original").filter({ visible: true }).first().click();
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(/^(?!«).*Raise the free shipping threshold/);
+    await expect(page.getByTestId("translate").first()).toBeVisible();
+
+    // Nothing was written to .lastro, and translating sent nothing off this machine.
+    expect(snapshot()).toEqual(before);
+    expect(urls.filter((u) => !u.startsWith("http://localhost:4176/"))).toEqual([]);
+    expect(errors).toEqual([]);
+  });
+
+  test("a page shown translated opens translated again from this browser's cache, without the engine", async ({ page }) => {
+    await mockTranslator(page);
+    setLanguage("pt-BR");
+    await page.goto("#/proposals");
+    await page.getByTestId("translate").click();
+    await expect(page.getByTestId("proposal-row").filter({ hasText: "P-002" })).toContainText("«pt» Raise the free shipping threshold");
+    await page.reload();
+    await expect(page.getByTestId("translated-mark")).toBeVisible();
+    await expect(page.getByTestId("proposal-row").filter({ hasText: "P-002" })).toContainText("«pt» Raise the free shipping threshold");
+    expect(await engineCalls(page)).toEqual([]);
+    // A page in the project's language has nothing to translate.
+    setLanguage("en-US");
+    await page.reload();
+    await expect(page.getByTestId("proposal-row").first()).toBeVisible();
+    await expect(page.getByTestId("translate-bar")).toHaveCount(0);
+  });
+
+  test("a review sent from a translated page is recorded on the original, and the proposal notes the read in translation", async ({ page }) => {
+    await mockTranslator(page);
+    const p = JSON.parse(readFileSync(P002, "utf8"));
+    writeFileSync(P002, JSON.stringify({ ...p, language: "pt-BR" }, null, 2));
+    await openChanges(page, "carla");
+    await page.getByTestId("translate").filter({ visible: true }).first().click();
+    await expect(page.getByTestId("translated-mark").filter({ visible: true }).first()).toHaveText("Machine translation from pt-BR into en-US");
+    await expect(intent(page, "I-01")).toContainText("«en»");
+    await intent(page, "I-01").getByRole("button", { name: "Approve" }).click();
+    await expect(page.getByTestId("read-in-translation")).toContainText("carla reviewed it in a machine translation from pt-BR into en-US");
+
+    const after = proposalOnDisk();
+    expect(after.readInTranslation).toEqual([{ by: "carla", from: "pt-BR", to: "en-US" }]);
+    const i01 = after.intents.find((i: { id: string }) => i.id === "P-002.I-01");
+    expect(i01.description).toBe(p.intents.find((i: { id: string }) => i.id === "P-002.I-01").description);
+    expect(i01.approvals).toContain("carla");
+    expect(JSON.stringify(after)).not.toContain("«");
+  });
+
+  test("with no local engine the page says so and stays in the original", async ({ page }) => {
+    // No built-in translator, and the bundled model cannot be fetched.
+    await page.addInitScript(() => delete (window as { Translator?: unknown }).Translator);
+    await page.route(/^(?!http:\/\/localhost:4176\/).*/, (r) => r.abort());
+    setLanguage("pt-BR");
+    await page.goto("#/proposals/P-002");
+    await page.getByTestId("translate").filter({ visible: true }).first().click();
+    await expect(page.getByTestId("translate-error").filter({ visible: true }).first()).toContainText("Não foi possível traduzir: the local translation model could not load", { timeout: 15_000 });
+    await expect(page.getByRole("heading", { level: 1 })).not.toContainText("«");
+    await expect(page.getByTestId("translated-mark")).toHaveCount(0);
+  });
+});
+
 test.describe("search and filters (P-016)", () => {
   const rows = (page: Page) => page.getByTestId("proposal-row");
   const ucRows = (page: Page) => page.getByTestId("usecase-row");

@@ -8,9 +8,25 @@ import { counts, waitingFor, waitsFor } from "@/lib/review";
 import { href, type Route } from "@/lib/router";
 import { useWorkspace } from "@/lib/workspace";
 import { plural, t } from "@/lib/i18n";
+import { TranslationScope, useTx, type SourceText } from "@/lib/translation";
+import { TranslateBar } from "@/components/Translate";
 
 export function ProposalsPage({ route }: { route: Route }) {
+  const { data } = useWorkspace();
+  const items = useMemo(
+    (): SourceText[] => (data?.proposals ?? []).flatMap((p) => [p.name, p.description].map((text) => ({ text, from: p.language ?? "en-US" }))),
+    [data],
+  );
+  return (
+    <TranslationScope id="proposals" items={items}>
+      <ProposalsView route={route} />
+    </TranslationScope>
+  );
+}
+
+function ProposalsView({ route }: { route: Route }) {
   const { data, reviewer } = useWorkspace();
+  const tx = useTx();
   const all = useMemo(() => [...(data?.proposals ?? [])].reverse(), [data]);
   const items = useMemo(() => all.map((p) => proposalItem(p, waitingFor(p, reviewer))), [all, reviewer]);
   const find = useFind(route, PROPOSAL_FILTERS);
@@ -41,6 +57,7 @@ export function ProposalsPage({ route }: { route: Route }) {
       <div>
         <h1 className="text-2xl font-semibold">{t("Proposals")}</h1>
         <p className="text-sm text-muted-foreground">{t("Every change starts as prose. Lastro reads it into intents, and you review the intents instead of the code.")}</p>
+        <TranslateBar className="mt-2" />
       </div>
       {!all.length && (
         <Empty>
@@ -69,11 +86,11 @@ export function ProposalsPage({ route }: { route: Route }) {
               <a href={href(`proposals/${p.id}`)} className="grid gap-1 px-4 py-3 hover:bg-accent/50">
                 <span className="flex flex-wrap items-center gap-2">
                   <span className="font-mono text-xs text-muted-foreground">{p.id}</span>
-                  <span className="font-semibold">{p.name}</span>
+                  <span className="font-semibold">{tx(p.name)}</span>
                   <ProposalStatusBadge status={p.status} />
                   {mine > 0 && <span className="rounded-full bg-evidence-soft px-2 py-0.5 text-xs font-medium text-evidence">{t("{n} waiting for you", { n: mine })}</span>}
                 </span>
-                <span className="line-clamp-2 text-sm text-muted-foreground">{p.description}</span>
+                <span className="line-clamp-2 text-sm text-muted-foreground">{tx(p.description)}</span>
                 <span className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">
                   <span>{t("submitted by {name}", { name: p.submittedBy })}</span>
                   <span>

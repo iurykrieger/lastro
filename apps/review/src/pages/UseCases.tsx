@@ -9,6 +9,8 @@ import { href, type Route } from "@/lib/router";
 import { reviewOpen } from "@/lib/review";
 import { useWorkspace } from "@/lib/workspace";
 import { plural, t } from "@/lib/i18n";
+import { TranslationScope, useTx, type SourceText } from "@/lib/translation";
+import { TranslateBar, useCaseTexts } from "@/components/Translate";
 
 /** Proposals that are not applied or closed and touch this use case. */
 function pendingFor(id: string, proposals: Proposal[]) {
@@ -17,6 +19,20 @@ function pendingFor(id: string, proposals: Proposal[]) {
 
 export function UseCasesPage({ route }: { route: Route }) {
   const { data } = useWorkspace();
+  const items = useMemo(
+    (): SourceText[] => (data?.useCases ?? []).flatMap((u) => [u.name, u.description].map((text) => ({ text, from: u.language ?? "en-US" }))),
+    [data],
+  );
+  return (
+    <TranslationScope id="usecases" items={items}>
+      <UseCasesView route={route} />
+    </TranslationScope>
+  );
+}
+
+function UseCasesView({ route }: { route: Route }) {
+  const { data } = useWorkspace();
+  const tx = useTx();
   const all = useMemo(() => data?.useCases ?? [], [data]);
   const proposals = useMemo(() => data?.proposals ?? [], [data]);
   const items = useMemo(() => all.map((u) => featureItem(u, proposals)), [all, proposals]);
@@ -50,6 +66,7 @@ export function UseCasesPage({ route }: { route: Route }) {
         <p className="text-sm text-muted-foreground">
           {t("The application as it is today: {useCases} use cases, {proofs} regression proofs, {unproved} without proofs yet.", { useCases: all.length, proofs, unproved })}
         </p>
+        <TranslateBar className="mt-2" />
       </div>
       <FindBar what="use cases" placeholder="Search ids, names, behavior and proof names" find={find} filters={filters} shown={shown.length} total={all.length} />
       {!shown.length && (
@@ -70,7 +87,7 @@ export function UseCasesPage({ route }: { route: Route }) {
               <a href={href(`usecases/${u.id}`)} className="grid gap-1 px-4 py-3 hover:bg-accent/50">
                 <span className="flex flex-wrap items-center gap-2">
                   <span className="font-mono text-xs text-muted-foreground">{u.id}</span>
-                  <span className="font-semibold">{u.name}</span>
+                  <span className="font-semibold">{tx(u.name)}</span>
                   <Badge variant={u.proofs.length ? "proved" : "outline"}>{u.proofs.length ? plural(u.proofs.length, "{n} proof", "{n} proofs") : t("unproved")}</Badge>
                   {pending.map(({ p, c }) => (
                     <span key={p.id} className="inline-flex items-center gap-1 text-xs text-muted-foreground">
@@ -78,7 +95,7 @@ export function UseCasesPage({ route }: { route: Route }) {
                     </span>
                   ))}
                 </span>
-                <span className="line-clamp-2 text-sm text-muted-foreground">{u.description}</span>
+                <span className="line-clamp-2 text-sm text-muted-foreground">{tx(u.description)}</span>
               </a>
             </li>
           );
@@ -89,15 +106,16 @@ export function UseCasesPage({ route }: { route: Route }) {
 }
 
 function ProofItem({ pf }: { pf: UseCase["proofs"][number] }) {
+  const tx = useTx();
   return (
     <li className="rounded-lg border bg-card p-4" data-testid="proof">
       <div className="flex flex-wrap items-center gap-2">
         <span className="font-mono text-xs text-muted-foreground">{pf.id}</span>
-        <span className="font-semibold">{pf.name}</span>
+        <span className="font-semibold">{tx(pf.name)}</span>
         <Badge variant={pf.status === "passed" ? "proved" : pf.status === "failed" ? "fail" : "outline"}>{pf.verdict ?? pf.status}</Badge>
         <span className="ml-auto text-xs text-muted-foreground">{t("from {intent}", { intent: pf.intent ?? "" })}</span>
       </div>
-      <p className="mt-1 text-sm">{pf.description}</p>
+      <p className="mt-1 text-sm">{tx(pf.description)}</p>
       <details className="mt-2">
         <summary className="cursor-pointer text-xs text-muted-foreground">{t("Check ({kind}, model {model}, subject {subject})", { kind: pf.check.kind, model: pf.model ?? "", subject: pf.subject ?? "" })}</summary>
         <pre className="mt-2 overflow-x-auto rounded-md bg-muted p-3 font-mono text-xs">{JSON.stringify(pf.check, null, 2)}</pre>
@@ -119,7 +137,36 @@ export function UseCasePage({ route }: { route: Route }) {
         {t("No use case {id}.", { id })} <a className="underline" href={href("usecases")}>{t("See every use case")}</a>.
       </Empty>
     );
+  return <UseCaseScope u={u} />;
+}
+
+function UseCaseScope({ u }: { u: UseCase }) {
+  const { data } = useWorkspace();
   const pending = pendingFor(u.id, data?.proposals ?? []);
+  const items = useMemo((): SourceText[] => {
+    const out = useCaseTexts(u);
+    for (const { p, c } of pendingFor(u.id, data?.proposals ?? [])) {
+      const from = p.language ?? "en-US";
+      out.push({ text: p.name, from });
+      if (c.before) out.push({ text: c.before, from: u.language ?? "en-US" });
+      if (c.after) out.push({ text: c.after, from });
+    }
+    for (const h of u.history) {
+      const p = data?.proposals.find((x) => x.id === h);
+      if (p) out.push({ text: p.name, from: p.language ?? "en-US" });
+    }
+    return out;
+  }, [u, data]);
+  return (
+    <TranslationScope id={`usecase:${u.id}`} items={items}>
+      <UseCaseView u={u} pending={pending} />
+    </TranslationScope>
+  );
+}
+
+function UseCaseView({ u, pending }: { u: UseCase; pending: ReturnType<typeof pendingFor> }) {
+  const { data } = useWorkspace();
+  const tx = useTx();
   return (
     <div className="grid max-w-4xl gap-6">
       <header className="grid gap-2">
@@ -130,14 +177,15 @@ export function UseCasePage({ route }: { route: Route }) {
           <span aria-hidden>/</span>
           <span className="font-mono">{u.id}</span>
         </div>
-        <h1 className="text-2xl font-semibold">{u.name}</h1>
+        <h1 className="text-2xl font-semibold">{tx(u.name)}</h1>
+        <TranslateBar />
         <p className="font-mono text-xs text-muted-foreground">{u.slug}</p>
       </header>
       <section className="grid gap-2" aria-labelledby="behavior">
         <h2 id="behavior" className="text-lg font-semibold">
           {t("Behavior")}
         </h2>
-        <p className="rounded-xl border bg-card p-4 text-sm leading-relaxed">{u.description}</p>
+        <p className="rounded-xl border bg-card p-4 text-sm leading-relaxed">{tx(u.description)}</p>
       </section>
       {pending.length > 0 && (
         <section className="grid gap-3" aria-labelledby="pending">
@@ -149,12 +197,12 @@ export function UseCasePage({ route }: { route: Route }) {
               <div className="flex flex-wrap items-center gap-2 text-sm">
                 <ChangeBadge change={c.change} />
                 <a className="font-medium hover:underline" href={href(`proposals/${p.id}/changes?uc=${c.useCase}`)}>
-                  {p.id} {p.name}
+                  {p.id} {tx(p.name)}
                 </a>
                 <ProposalStatusBadge status={p.status} />
                 {reviewOpen(p) && <span className="text-xs text-muted-foreground">{t("{n} intent(s) in review", { n: c.intents.length })}</span>}
               </div>
-              <DescriptionDiff before={c.change === "add" ? undefined : c.before ?? u.description} after={c.change === "remove" ? undefined : c.after} />
+              <DescriptionDiff before={c.change === "add" ? undefined : tx(c.before ?? u.description)} after={c.change === "remove" || c.after === undefined ? undefined : tx(c.after)} />
             </div>
           ))}
         </section>
@@ -184,7 +232,7 @@ export function UseCasePage({ route }: { route: Route }) {
               return (
                 <li key={h}>
                   <a className="hover:underline" href={href(`proposals/${h}`)}>
-                    <span className="font-mono text-xs text-muted-foreground">{h}</span> {p?.name ?? ""}
+                    <span className="font-mono text-xs text-muted-foreground">{h}</span> {p ? tx(p.name) : ""}
                   </a>
                 </li>
               );

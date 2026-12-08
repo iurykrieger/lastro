@@ -57,4 +57,31 @@ public class LanguageTests
         var (_, es) = await Cli.Cli.RunAsync(["config", "language", "es-ES", "--dir", dir]);
         Assert.Contains("does not ship es-ES", es["warnings"]![0]!.GetValue<string>());
     }
+    /// <summary>P-022: a text's language is recorded only when it is not en-US, and the language and the reads in
+    /// translation stay outside the proposal's hash.</summary>
+    [Fact]
+    public void RecordsLanguageAndReadsInTranslationOutsideTheHash()
+    {
+        Assert.Equal("pt-BR", Languages.Recorded("pt-br"));
+        Assert.Null(Languages.Recorded("en-US"));
+        Assert.Null(Languages.Recorded(null));
+        Assert.Equal("en-US", Languages.Of(null));
+
+        var shipping = Path.Combine(Support.RepoRoot, "apps", "docs", "examples", "shipping");
+        var answer = JsonNode.Parse(File.ReadAllText(Path.Combine(shipping, "answers", "propose.json")))!;
+        var input = new ProposeInput("P-001", File.ReadAllText(Path.Combine(shipping, "prose.md")), "ana", [], new ProposalPolicy());
+        var p = Proposals.FromExtraction(input, answer);
+        p.Language = Languages.Recorded("pt-BR");
+        var review = Proposals.Review(p, "ana").ApproveAll();
+        foreach (var d in p.Decisions) review = review.Answer(d.Id, 0);
+        p = Proposals.Approve(review.Done(), []);
+        var hash = p.Hash;
+        p = Languages.RecordTranslatedRead(p, new TranslatedRead("ana", "pt-br", "en-us"));
+        p = Languages.RecordTranslatedRead(p, new TranslatedRead("ana", "pt-BR", "en-US"));
+        p = Languages.RecordTranslatedRead(p, new TranslatedRead("carla", "pt-BR", "en-US"));
+        Assert.Equal([new TranslatedRead("ana", "pt-BR", "en-US"), new TranslatedRead("carla", "pt-BR", "en-US")], p.ReadInTranslation!);
+        p.Language = null;
+        Assert.Equal(hash, p.Hash);
+        Assert.True(Proposals.IsApproved(p));
+    }
 }

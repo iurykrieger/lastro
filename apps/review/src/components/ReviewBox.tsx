@@ -69,6 +69,14 @@ export function ReviewBox({ p }: { p: Proposal }) {
           ))}
         </div>
       )}
+      {(p.readInTranslation?.length ?? 0) > 0 && (
+        <div className="grid gap-1 border-t pt-3 text-xs text-muted-foreground" data-testid="read-in-translation">
+          <span className="font-medium uppercase tracking-wide">{t("Read in translation")}</span>
+          {p.readInTranslation!.map((r) => (
+            <span key={`${r.by}:${r.from}:${r.to}`}>{t("{name} reviewed it in a machine translation from {from} into {to}", { name: r.by, from: r.from, to: r.to })}</span>
+          ))}
+        </div>
+      )}
       {pending.length > 0 && (
         <details className="border-t pt-3">
           <summary className="cursor-pointer text-xs font-medium uppercase tracking-wide text-muted-foreground">{t("What blocks it")}</summary>

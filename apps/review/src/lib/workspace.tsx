@@ -2,6 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import type { Proposal } from "@lastro/sdk";
 import type { ReviewAction, ReviewResult, WorkspaceSnapshot } from "./api-types";
 import { setTextLanguage, t } from "./i18n";
+import { translatedRead } from "./translation";
 
 const REVIEWER_KEY = "lastro-review:reviewer";
 
@@ -94,7 +95,8 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
         const r = await fetch(`api/proposals/${encodeURIComponent(proposal)}/review`, {
           method: "POST",
           headers: { "content-type": "application/json" },
-          body: JSON.stringify({ as: reviewer, action }),
+          // Sent from a page shown translated: the action counts for the original, and the read is noted (P-022).
+          body: JSON.stringify({ as: reviewer, action, ...(translatedRead(proposal) ? { translated: translatedRead(proposal) } : {}) }),
         });
         const body = await r.json();
         if (r.status === 202) {

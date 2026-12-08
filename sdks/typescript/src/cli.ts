@@ -112,7 +112,7 @@ const USAGE = `lastro <command> [options]
                                                 from .lastro/proof/); --json adds each line's quote
   apply <P>                                     write the proofs to .lastro/proof/ and sync .lastro/usecases/
   regress [<module.js>] [--export name]         run every use case's passed proofs alone
-  whoami                                        the reviewer Lastro would use on this machine and its source
+  whoami                                        the reviewer Lastro would use on this machine: name, avatar and source
                                                 (env, claude, codex, git or none), as JSON
   ui [<P>] [--port N]                           serve the review UI on 127.0.0.1 (first free port from 5175, or
                                                 the running one: .lastro/plugin/ui.json) and print the proposal's

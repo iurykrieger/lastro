@@ -199,13 +199,13 @@ export function openInBrowser(url, env = process.env) {
   }
 }
 
-const SOURCES = { env: "LASTRO_REVIEWER", claude: "the Claude account signed in on this machine", codex: "the Codex account signed in on this machine", git: "git's user.email" };
+const SOURCES = { env: "LASTRO_REVIEWER", github: "the GitHub CLI's signed-in account", git: "git's user.name" };
 
 /** One line on who will be recorded as the reviewer (`lastro whoami`): the name and where it came from. */
 export function reviewerLine(ws) {
   const r = runCli(ws, "whoami", { timeout: 30_000 });
   const who = typeof r.body.reviewer === "string" ? r.body.reviewer : "";
-  if (r.code !== 0 || !who) return "No reviewer name was found: the review UI asks the user for theirs.";
+  if (r.code !== 0 || !who) return "No reviewer was found on this machine: the user signs in to the GitHub CLI (`gh auth login`), or sets git's user.name, before reviewing.";
   return `Reviewer: ${who} (from ${SOURCES[r.body.source] ?? r.body.source}); each answer is recorded as theirs.`;
 }
 

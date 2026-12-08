@@ -2,7 +2,7 @@ import { appendFileSync, existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect, test, type Browser, type Page } from "@playwright/test";
 import { createChat } from "@shadcn/helpers/ai-sdk";
-import { WORK_DIR, handoffs, resetWorkspace } from "./fixture";
+import { MACHINE_PORTS, REVIEWER_PORTS, WORK_DIR, handoffs, resetWorkspace } from "./fixture";
 import { reviewProposal } from "../../../sdks/typescript/src/index.ts";
 import { openWorkspace } from "../../../sdks/typescript/src/workspace.ts";
 
@@ -16,20 +16,20 @@ function watchErrors(page: Page) {
   return errors;
 }
 
+/** Review as `name`: the same page on that reviewer's own server (the page itself cannot change who reviews). */
 async function reviewAs(page: Page, name: string) {
-  const change = page.getByRole("button", { name: /Change reviewer/ });
-  if (await change.isVisible()) await change.click();
-  await page.getByLabel("Your name").fill(name);
-  await page.getByRole("button", { name: "Review as" }).click();
-  await expect(page.getByRole("button", { name: `Reviewing as ${name}. Change reviewer` })).toBeVisible();
+  const url = new URL(page.url());
+  url.port = String(REVIEWER_PORTS[name]);
+  await page.goto(url.toString());
+  await expect(page.getByTestId("reviewer")).toHaveText(name);
 }
 
 const intent = (page: Page, id: string) => page.locator(`[data-intent="P-002.${id}"]`);
 const proposalOnDisk = () => JSON.parse(readFileSync(join(WORK_DIR, "proposals", "P-002-raise-free-shipping-threshold.json"), "utf8"));
 
 async function openChanges(page: Page, name: string) {
-  await page.goto("#/proposals/P-002/changes");
-  await reviewAs(page, name);
+  await page.goto(`http://localhost:${REVIEWER_PORTS[name]}/#/proposals/P-002/changes`);
+  await expect(page.getByTestId("reviewer")).toHaveText(name);
   await expect(intent(page, "I-01")).toBeVisible();
 }
 
@@ -791,7 +791,9 @@ test.describe("search and filters (P-016)", () => {
   });
 
   test("waiting for me lists the proposals with an intent or a decision waiting for the current reviewer", async ({ page }) => {
-    await page.goto("#/proposals");
+    // With no reviewer on the machine, nothing waits for anyone.
+    await page.goto(`http://localhost:${MACHINE_PORTS.none}/#/proposals`);
+    await expect(rows(page).first()).toBeVisible();
     await expect(page.getByRole("button", { name: /^Waiting for me/ })).toHaveCount(0);
     await reviewAs(page, "carla");
     const mine = page.getByRole("button", { name: /^Waiting for me/ });

@@ -76,7 +76,7 @@ const usage = `lastro-go <command> [options]
   apply <P>                                     write the proofs to .lastro/proof/ and sync .lastro/usecases/
   regress --cmd "<command>" | --table rows.json run every use case's passed proofs alone
 
-  whoami                                        the reviewer Lastro would use on this machine and its source
+  whoami                                        the reviewer Lastro would use on this machine: name, avatar and source
                                                 (env, claude, codex, git or none), as JSON
   ui [<P>] [--port N]                           the review UI, served by the TypeScript CLI (Node.js): prints the
                                                 proposal's page as { url, pid } (see lastro ui)
@@ -1632,7 +1632,7 @@ func dispatch(ctx context.Context, a args, emit emitter) (int, obj, error) {
 
 	case "whoami":
 		r := lastro.FindReviewer(lastro.ReviewerContext{})
-		return 0, obj{{"reviewer", r.Reviewer}, {"source", r.Source}}, nil
+		return 0, obj{{"reviewer", r.Reviewer}, {"avatar", r.Avatar}, {"source", r.Source}}, nil
 
 	case "ui":
 		return uiThroughNode(ctx, ws.dir, rest, a.flags["port"])

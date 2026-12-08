@@ -1,12 +1,15 @@
-import { join } from "node:path";
+import { delimiter } from "node:path";
 import { defineConfig, devices } from "@playwright/test";
-import { ACCOUNT_HOME, WORK_DIR, resetWorkspace, writeAccountHome } from "./e2e/fixture";
+import { MACHINE_PORTS, REVIEWER_PORTS, WORK_DIR, resetWorkspace, writeMachine, type MachineCase } from "./e2e/fixture";
 
 // UI tests against the server `lastro ui` starts: the production build, shipped in the lastro package, and the SDK's
 // review API, serving a fixture workspace (e2e/fixture.ts) copied to e2e/.work/.lastro. The tests write to it, so they
 // run one at a time.
 resetWorkspace();
-writeAccountHome();
+
+const serve = (port: number) => `node ../../sdks/typescript/dist/src/cli.js ui --serve --port ${port} --idle 0 --dir ${JSON.stringify(WORK_DIR)}`;
+/** PATH is spelled Path on Windows: extend the variable the way this process spells it. */
+const PATH_KEY = Object.keys(process.env).find((k) => k.toUpperCase() === "PATH") ?? "PATH";
 
 export default defineConfig({
   testDir: "e2e",
@@ -22,22 +25,28 @@ export default defineConfig({
     { name: "desktop", use: { ...devices["Desktop Chrome"], viewport: { width: 1440, height: 900 } } },
     { name: "mobile", use: { ...devices["Pixel 7"] } },
   ],
+  // The review app records every action as the reviewer its server found, and the page cannot change it (P-014). So
+  // each reviewer a test plays has a server of their own on the same workspace (LASTRO_REVIEWER, the override for tests),
+  // and three more find theirs from a fake machine: a GitHub CLI account, git's user.name, or nothing.
   webServer: [
-    {
-      command: `npm run build -w lastro && npm run build:ui && node ../../sdks/typescript/dist/src/cli.js ui --serve --port 4176 --idle 0 --dir ${JSON.stringify(WORK_DIR)}`,
-      url: "http://localhost:4176/",
-      env: { LASTRO_DIR: WORK_DIR, LASTRO_REVIEWER: "" },
+    ...Object.entries(REVIEWER_PORTS).map(([name, port], n) => ({
+      // The first server builds; the others wait for it (Playwright starts them in order).
+      command: `${n === 0 ? "npm run build -w lastro && npm run build:ui && " : ""}${serve(port)}`,
+      url: `http://localhost:${port}/`,
+      env: { LASTRO_DIR: WORK_DIR, LASTRO_REVIEWER: name },
       reuseExistingServer: !process.env.CI,
       timeout: 120_000,
-    },
-    {
-      // The same workspace, with no LASTRO_REVIEWER and a home folder where a Claude account is signed in: the reviewer
-      // comes from the account (reviewer.spec.ts). It waits for the first server's build.
-      command: `node ../../sdks/typescript/dist/src/cli.js ui --serve --port 4177 --idle 0 --dir ${JSON.stringify(WORK_DIR)}`,
-      url: "http://localhost:4177/",
-      env: { LASTRO_DIR: WORK_DIR, HOME: ACCOUNT_HOME, USERPROFILE: ACCOUNT_HOME, APPDATA: join(ACCOUNT_HOME, "AppData"), CLAUDE_CONFIG_DIR: ACCOUNT_HOME, CODEX_HOME: join(ACCOUNT_HOME, ".codex") },
-      reuseExistingServer: !process.env.CI,
-      timeout: 120_000,
-    },
+    })),
+    ...(Object.keys(MACHINE_PORTS) as MachineCase[]).map((c) => {
+      const { bin, gitconfig } = writeMachine(c);
+      return {
+        command: serve(MACHINE_PORTS[c]),
+        url: `http://localhost:${MACHINE_PORTS[c]}/`,
+        // No LASTRO_REVIEWER (empty overrides nothing); git reads only this global config, outside any repository.
+        env: { LASTRO_DIR: WORK_DIR, LASTRO_REVIEWER: "", [PATH_KEY]: `${bin}${delimiter}${process.env[PATH_KEY] ?? ""}`, GIT_CONFIG_GLOBAL: gitconfig, GIT_CONFIG_NOSYSTEM: "1", GIT_DIR: `${bin}-no-repository` },
+        reuseExistingServer: !process.env.CI,
+        timeout: 120_000,
+      };
+    }),
   ],
 });

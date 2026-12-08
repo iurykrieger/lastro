@@ -1,107 +1,80 @@
 package lastro
 
 import (
-	"encoding/base64"
-	"encoding/json"
 	"os"
 	"path/filepath"
-	"strings"
+	"runtime"
 	"testing"
 )
 
-const reviewerSecret = "sk-ant-oat01-SECRET"
-
-// fakeHome writes files (relative path → JSON value or raw string) into a new home folder.
-func fakeHome(t *testing.T, files map[string]any) string {
-	t.Helper()
-	dir := t.TempDir()
-	for rel, body := range files {
-		p := filepath.Join(dir, filepath.FromSlash(rel))
-		if err := os.MkdirAll(filepath.Dir(p), 0o755); err != nil {
-			t.Fatal(err)
-		}
-		b, ok := body.(string)
-		if !ok {
-			j, _ := json.Marshal(body)
-			b = string(j)
-		}
-		if err := os.WriteFile(p, []byte(b), 0o644); err != nil {
-			t.Fatal(err)
-		}
+func reviewerCtx(login, name string, env map[string]string) ReviewerContext {
+	return ReviewerContext{
+		Getenv:      func(k string) (string, bool) { v, ok := env[k]; return v, ok },
+		GithubLogin: func() string { return login },
+		GitName:     func() string { return name },
 	}
-	return dir
 }
 
-func fakeJWT(claims map[string]any) string {
-	j, _ := json.Marshal(claims)
-	return "e30." + base64.RawURLEncoding.EncodeToString(j) + ".c2ln"
-}
-
-func claudeRecord(account map[string]any) map[string]any {
-	account["accountUuid"] = "a"
-	return map[string]any{".claude.json": map[string]any{"oauthAccount": account, "primaryApiKey": reviewerSecret}}
-}
-
-func codexRecord(claims map[string]any) map[string]any {
-	return map[string]any{".codex/auth.json": map[string]any{"OPENAI_API_KEY": reviewerSecret, "tokens": map[string]any{"id_token": fakeJWT(claims), "access_token": reviewerSecret}}}
-}
-
-func merge(ms ...map[string]any) map[string]any {
-	out := map[string]any{}
-	for _, m := range ms {
-		for k, v := range m {
-			out[k] = v
-		}
-	}
-	return out
-}
-
-func reviewerIn(home string, env map[string]string, email string) FoundReviewer {
-	return FindReviewer(ReviewerContext{
-		Getenv:   func(k string) (string, bool) { v, ok := env[k]; return v, ok },
-		Home:     home,
-		Platform: "linux",
-		GitEmail: func() string { return email },
-	})
-}
-
-func TestReviewerOrder(t *testing.T) {
-	both := fakeHome(t, merge(claudeRecord(map[string]any{"displayName": "Iury"}), codexRecord(map[string]any{"name": "Iury K"})))
+func TestReviewerIsTheGitHubAccountElseGitUserName(t *testing.T) {
 	cases := []struct {
-		home  string
-		env   map[string]string
-		email string
-		want  FoundReviewer
+		login, name string
+		env         map[string]string
+		want        FoundReviewer
 	}{
-		{both, map[string]string{"LASTRO_REVIEWER": "Ana"}, "iury-k@example.com", FoundReviewer{"Ana", "env"}},
-		{both, map[string]string{"LASTRO_REVIEWER": ""}, "iury-k@example.com", FoundReviewer{"", "env"}},
-		{both, nil, "iury-k@example.com", FoundReviewer{"Iury", "claude"}},
-		{fakeHome(t, codexRecord(map[string]any{"name": "Iury K"})), nil, "iury-k@example.com", FoundReviewer{"Iury K", "codex"}},
-		{fakeHome(t, nil), nil, "iury-k@example.com", FoundReviewer{"iury-k", "git"}},
-		{fakeHome(t, nil), nil, "", FoundReviewer{"", "none"}},
-		{fakeHome(t, claudeRecord(map[string]any{"emailAddress": "iury.k@example.com"})), nil, "", FoundReviewer{"iury.k", "claude"}},
-		{fakeHome(t, codexRecord(map[string]any{"email": "iury@example.com"})), nil, "", FoundReviewer{"iury", "codex"}},
-		{fakeHome(t, merge(claudeRecord(map[string]any{"displayName": "Claude"}), codexRecord(map[string]any{"name": "codex"}))), map[string]string{"LASTRO_REVIEWER": "agent"}, "iury@example.com", FoundReviewer{"iury", "git"}},
-		{fakeHome(t, map[string]any{".claude.json": "{not json", ".codex/auth.json": map[string]any{"tokens": map[string]any{"id_token": "nope"}}}), nil, "ana@example.com", FoundReviewer{"ana", "git"}},
-		{fakeHome(t, map[string]any{".config/Claude/config.json": map[string]any{"oauthAccount": map[string]any{"displayName": "Desktop"}}}), nil, "", FoundReviewer{"Desktop", "claude"}},
+		{"iurykrieger", "Iury K", nil, FoundReviewer{"iurykrieger", "https://github.com/iurykrieger.png", "github"}},
+		{"", "Iury K", nil, FoundReviewer{"Iury K", "", "git"}},
+		{"iurykrieger", "Iury K", map[string]string{"LASTRO_REVIEWER": "ana"}, FoundReviewer{"ana", "", "env"}},
+		// Set but empty, LASTRO_REVIEWER overrides nothing.
+		{"iurykrieger", "Iury K", map[string]string{"LASTRO_REVIEWER": " "}, FoundReviewer{"iurykrieger", GithubAvatar("iurykrieger"), "github"}},
+		{"", "", nil, FoundReviewer{"", "", "none"}},
+		// An email address is never the reviewer.
+		{"", "iury@example.com", nil, FoundReviewer{"", "", "none"}},
+		// An agent's name is found as it is: the review server refuses every action under it.
+		{"", "claude", nil, FoundReviewer{"claude", "", "git"}},
 	}
-	for i, c := range cases {
-		if got := reviewerIn(c.home, c.env, c.email); got != c.want {
-			t.Errorf("case %d: got %+v, want %+v", i, got, c.want)
+	for _, c := range cases {
+		if got := FindReviewer(reviewerCtx(c.login, c.name, c.env)); got != c.want {
+			t.Errorf("FindReviewer(%q, %q, %v) = %+v, want %+v", c.login, c.name, c.env, got, c.want)
 		}
 	}
 }
 
-func TestReviewerNeverLeaks(t *testing.T) {
-	for _, h := range []string{
-		fakeHome(t, claudeRecord(map[string]any{"displayName": "iury@example.com", "emailAddress": "iury@example.com", "organizationName": "Acme"})),
-		fakeHome(t, codexRecord(map[string]any{"name": "iury@example.com", "email": "iury@example.com"})),
-	} {
-		out, _ := json.Marshal(reviewerIn(h, nil, ""))
-		for _, leak := range []string{reviewerSecret, "Acme", "example.com", "@"} {
-			if strings.Contains(string(out), leak) {
-				t.Errorf("%s leaks %q", out, leak)
-			}
-		}
+// fakeGh puts a `gh` first on PATH that runs the given shell script body.
+func fakeGh(t *testing.T, body string) {
+	t.Helper()
+	if runtime.GOOS == "windows" {
+		t.Skip("the fake gh is a shell script")
+	}
+	dir := t.TempDir()
+	if err := os.WriteFile(filepath.Join(dir, "gh"), []byte("#!/bin/sh\n"+body), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	t.Setenv("PATH", dir+string(os.PathListSeparator)+os.Getenv("PATH"))
+}
+
+func TestGHLoginReadsTheActiveAccountWithoutAToken(t *testing.T) {
+	fakeGh(t, `for a in "$@"; do [ "$a" = "--show-token" ] && { echo ghp_SECRET; exit 0; }; done
+for a in "$@"; do [ "$a" = "--json" ] && { echo '{"hosts":{"github.com":[{"login":"other","active":false},{"login":"iurykrieger","active":true}]}}'; exit 1; }; done
+exit 1
+`)
+	if got := GHLogin(); got != "iurykrieger" {
+		t.Fatalf("GHLogin() = %q", got)
+	}
+}
+
+func TestGHLoginFallsBackToTheTextOfOlderCLIs(t *testing.T) {
+	fakeGh(t, `for a in "$@"; do [ "$a" = "--json" ] && { echo "unknown flag: --json" >&2; exit 1; }; done
+printf 'github.com\n  ✓ Logged in to github.com account iurykrieger (keyring)\n'
+`)
+	if got := GHLogin(); got != "iurykrieger" {
+		t.Fatalf("GHLogin() = %q", got)
+	}
+}
+
+func TestGHLoginGivesNothingWhenNoOneIsSignedIn(t *testing.T) {
+	fakeGh(t, `echo "You are not logged into any GitHub hosts. To log in, run: gh auth login" >&2; exit 1
+`)
+	if got := GHLogin(); got != "" {
+		t.Fatalf("GHLogin() = %q", got)
 	}
 }

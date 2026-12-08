@@ -15,19 +15,36 @@ import { DERIVE_PROOFS_SCHEMA, DERIVE_PROOFS_SYSTEM, PROPOSE_SCHEMA, PROPOSE_SYS
 
 export const WORK_DIR = join(dirname(fileURLToPath(import.meta.url)), ".work", ".lastro");
 
-/**
- * A home folder where a Claude account is signed in, for the server that finds its reviewer from the account
- * (port 4177): Claude Code's account record, with a token next to the name that must never reach the page.
- */
-export const ACCOUNT_HOME = join(dirname(fileURLToPath(import.meta.url)), ".work", "home");
-export const ACCOUNT_SECRET = "sk-ant-api03-never-shown";
+/** Each reviewer the tests use has a server of their own (LASTRO_REVIEWER), all on the same workspace (P-014). */
+export const REVIEWER_PORTS: Record<string, number> = { dana: 4176, ana: 4181, bruno: 4182, carla: 4183, carol: 4184, claude: 4185 };
 
-export function writeAccountHome() {
-  mkdirSync(ACCOUNT_HOME, { recursive: true });
-  writeJson(join(ACCOUNT_HOME, ".claude.json"), {
-    primaryApiKey: ACCOUNT_SECRET,
-    oauthAccount: { accountUuid: "00000000-0000-0000-0000-000000000000", displayName: "Iury", emailAddress: "iury@example.com", organizationName: "Acme" },
-  });
+/** Servers whose reviewer comes from the machine (reviewer.spec.ts): a GitHub CLI account, git's name, or nothing. */
+export const MACHINE_PORTS = { github: 4177, git: 4178, none: 4179 } as const;
+export type MachineCase = keyof typeof MACHINE_PORTS;
+const MACHINES = join(dirname(fileURLToPath(import.meta.url)), ".work", "machines");
+
+/**
+ * A machine's folders for one case: a fake `gh` first on PATH (signed in as iurykrieger, or not signed in), and a git
+ * global config (with a user.name, or empty). The fake gh prints a token only if one is asked for, which must never happen.
+ */
+export function writeMachine(c: MachineCase): { bin: string; gitconfig: string } {
+  const dir = join(MACHINES, c);
+  const bin = join(dir, "bin");
+  mkdirSync(bin, { recursive: true });
+  const status = c === "github" ? { hosts: { "github.com": [{ login: "iurykrieger", active: true, state: "success", host: "github.com" }] } } : { hosts: {} };
+  writeFileSync(
+    join(bin, "gh.js"),
+    `const a = process.argv.slice(2);
+if (a.includes("--show-token") || (a[0] === "auth" && a[1] === "token")) { console.log("ghp_NEVER_SHOWN"); process.exit(0); }
+if (a[0] === "auth" && a[1] === "status" && a.includes("--json")) { console.log(${JSON.stringify(JSON.stringify(status))}); process.exit(${c === "github" ? 0 : 1}); }
+process.exit(1);
+`,
+  );
+  writeFileSync(join(bin, "gh"), `#!/bin/sh\nexec "${process.execPath}" "${join(bin, "gh.js")}" "$@"\n`, { mode: 0o755 });
+  writeFileSync(join(bin, "gh.cmd"), `@"${process.execPath}" "${join(bin, "gh.js")}" %*\r\n`);
+  const gitconfig = join(dir, "gitconfig");
+  writeFileSync(gitconfig, c === "git" ? "[user]\n\tname = Iury K\n\temail = iury@example.com\n" : "");
+  return { bin, gitconfig };
 }
 
 const PROSE = `# Raise the free shipping threshold

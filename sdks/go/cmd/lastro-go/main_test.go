@@ -2,13 +2,13 @@ package main
 
 import (
 	"context"
-	"encoding/base64"
 	"encoding/json"
 	"os"
 	"os/exec"
 	"path/filepath"
 	"reflect"
 	"regexp"
+	"runtime"
 	"strings"
 	"testing"
 
@@ -443,8 +443,8 @@ func TestUIThroughTheTSCLI(t *testing.T) {
 	}
 }
 
-// TestWhoamiMatchesTheTSCLI: on the same machine (a fake home folder), lastro-go whoami and lastro whoami print the
-// same reviewer and source, for each source in the order (P-014).
+// TestWhoamiMatchesTheTSCLI: on the same machine (a fake gh and a fake git config), lastro-go whoami and lastro whoami
+// print the same reviewer, avatar and source, for each source in the order (P-014).
 func TestWhoamiMatchesTheTSCLI(t *testing.T) {
 	cli := must(filepath.Abs(filepath.Join("..", "..", "..", "typescript", "dist", "src", "cli.js")))
 	if _, err := os.Stat(cli); err != nil {
@@ -453,36 +453,36 @@ func TestWhoamiMatchesTheTSCLI(t *testing.T) {
 	if _, err := exec.LookPath("node"); err != nil {
 		t.Skip("node not found")
 	}
-	jwt := func(claims string) string {
-		return "e30." + base64.RawURLEncoding.EncodeToString([]byte(claims)) + ".c2ln"
+	if runtime.GOOS == "windows" {
+		t.Skip("the fake gh is a shell script")
 	}
-	homes := map[string]map[string]string{
-		"claude":       {".claude.json": `{"primaryApiKey":"sk-secret","oauthAccount":{"displayName":"Iury","emailAddress":"iury@example.com"}}`},
-		"claude-email": {".claude.json": `{"oauthAccount":{"emailAddress":"iury.k@example.com"}}`},
-		"codex":        {".codex/auth.json": `{"tokens":{"id_token":"` + jwt(`{"name":"Iury K","email":"iury@example.com"}`) + `","access_token":"sk-secret"}}`},
-		"agent":        {".claude.json": `{"oauthAccount":{"displayName":"Claude"}}`, ".codex/auth.json": `{"tokens":{"id_token":"` + jwt(`{"email":"codex@example.com"}`) + `"}}`},
-		"git":          {".gitconfig": "[user]\n\temail = ana.b@example.com\n"},
-		"none":         {},
+	signedIn := `for a in "$@"; do [ "$a" = "--show-token" ] && { echo ghp_SECRET; exit 0; }; done
+echo '{"hosts":{"github.com":[{"login":"iurykrieger","active":true}]}}'
+`
+	signedOut := "echo 'You are not logged into any GitHub hosts.' >&2; exit 1\n"
+	machines := map[string]struct{ gh, gitconfig, env string }{
+		"github": {signedIn, "[user]\n\tname = Iury K\n\temail = iury@example.com\n", ""},
+		"git":    {signedOut, "[user]\n\tname = Iury K\n\temail = iury@example.com\n", ""},
+		"email":  {signedOut, "[user]\n\tname = iury@example.com\n", ""},
+		"env":    {signedIn, "", "ana"},
+		"none":   {signedOut, "", ""},
 	}
-	for name, files := range homes {
+	for name, m := range machines {
 		t.Run(name, func(t *testing.T) {
 			home := t.TempDir()
-			for rel, body := range files {
-				p := filepath.Join(home, filepath.FromSlash(rel))
-				_ = os.MkdirAll(filepath.Dir(p), 0o755)
-				if err := os.WriteFile(p, []byte(body), 0o644); err != nil {
-					t.Fatal(err)
-				}
+			bin := filepath.Join(home, "bin")
+			_ = os.MkdirAll(bin, 0o755)
+			if err := os.WriteFile(filepath.Join(bin, "gh"), []byte("#!/bin/sh\n"+m.gh), 0o755); err != nil {
+				t.Fatal(err)
 			}
-			env := map[string]string{"HOME": home, "USERPROFILE": home, "APPDATA": filepath.Join(home, "AppData"), "XDG_CONFIG_HOME": filepath.Join(home, ".config"),
-				"CLAUDE_CONFIG_DIR": "", "CODEX_HOME": "", "GIT_CONFIG_GLOBAL": filepath.Join(home, ".gitconfig"), "GIT_CONFIG_NOSYSTEM": "1"}
-			for k, v := range env {
-				t.Setenv(k, v)
+			if err := os.WriteFile(filepath.Join(home, ".gitconfig"), []byte(m.gitconfig), 0o644); err != nil {
+				t.Fatal(err)
 			}
-			if old, ok := os.LookupEnv("LASTRO_REVIEWER"); ok {
-				os.Unsetenv("LASTRO_REVIEWER")
-				t.Cleanup(func() { os.Setenv("LASTRO_REVIEWER", old) })
-			}
+			t.Setenv("PATH", bin+string(os.PathListSeparator)+os.Getenv("PATH"))
+			t.Setenv("HOME", home)
+			t.Setenv("GIT_CONFIG_GLOBAL", filepath.Join(home, ".gitconfig"))
+			t.Setenv("GIT_CONFIG_NOSYSTEM", "1")
+			t.Setenv("LASTRO_REVIEWER", m.env)
 			cmd := exec.Command("node", cli, "whoami")
 			cmd.Dir = home // outside any repository: git reads only the fake global config
 			out, err := cmd.Output()
@@ -500,7 +500,7 @@ func TestWhoamiMatchesTheTSCLI(t *testing.T) {
 			if !reflect.DeepEqual(tsBody, goBody) {
 				t.Fatalf("whoami differs:\nTS %s\nGo %s", out, must(json.Marshal(goBody)))
 			}
-			if strings.Contains(string(out), "sk-secret") || strings.Contains(string(out), "@") {
+			if strings.Contains(string(out), "ghp_SECRET") || strings.Contains(string(out), "@") {
 				t.Fatalf("whoami leaks: %s", out)
 			}
 		})

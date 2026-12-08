@@ -3,9 +3,9 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { chmodSync, copyFileSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { dirname, join } from "node:path";
+import { delimiter, dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { browserOf, handle, reviewerLine } from "../scripts/lastro-plugin.mjs";
 import { classify, editedPaths, globToRegExp, isReviewCommand, loadWorkspace, renderBoard, renderLine, renderReview, snapshot, tally, wordDiff, wrap } from "../scripts/lib.mjs";
@@ -588,17 +588,34 @@ function withEnv(vars, f) {
   }
 }
 
+/** A machine for `lastro whoami`: a fake GitHub CLI first on PATH (signed in as iurykrieger, or not) and a git config. */
+function fakeMachine({ signedIn, gitName = "" }) {
+  const home = mkdtempSync(join(tmpdir(), "lastro-home-"));
+  const bin = join(home, "bin");
+  mkdirSync(bin);
+  const hosts = JSON.stringify({ hosts: { "github.com": [{ login: "iurykrieger", active: true }] } });
+  writeFileSync(join(bin, "gh.js"), signedIn
+    ? `if (process.argv.includes("--show-token")) console.log("ghp_SECRET"); else console.log(${JSON.stringify(hosts)});`
+    : `console.error("You are not logged into any GitHub hosts."); process.exit(1);`);
+  if (process.platform === "win32") writeFileSync(join(bin, "gh.cmd"), `@"${process.execPath}" "${join(bin, "gh.js")}" %*\r\n`);
+  else {
+    writeFileSync(join(bin, "gh"), `#!/bin/sh\nexec "${process.execPath}" "${join(bin, "gh.js")}" "$@"\n`);
+    chmodSync(join(bin, "gh"), 0o755);
+  }
+  writeFileSync(join(home, "gitconfig"), gitName ? `[user]\n\tname = ${gitName}\n\temail = iury@example.com\n` : "");
+  const pathKey = Object.keys(process.env).find((k) => k.toUpperCase() === "PATH") ?? "PATH";
+  return { HOME: home, USERPROFILE: home, [pathKey]: `${bin}${delimiter}${process.env[pathKey] ?? ""}`, GIT_CONFIG_GLOBAL: join(home, "gitconfig"), GIT_CONFIG_NOSYSTEM: "1" };
+}
+
 test("the plugin says in one line who will be recorded as the reviewer, and where the name came from", { skip }, () => {
   const ws = loadWorkspace(planned());
-  const home = mkdtempSync(join(tmpdir(), "lastro-home-"));
-  const account = { HOME: home, USERPROFILE: home, APPDATA: join(home, "AppData"), CLAUDE_CONFIG_DIR: home, CODEX_HOME: join(home, ".codex"), GIT_CONFIG_GLOBAL: join(home, "gitconfig"), GIT_CONFIG_NOSYSTEM: "1" };
-  writeFileSync(join(home, "gitconfig"), "");
-  writeFileSync(join(home, ".claude.json"), JSON.stringify({ primaryApiKey: "sk-secret", oauthAccount: { displayName: "Iury", emailAddress: "iury@example.com" } }));
-  withEnv({ ...account, LASTRO_REVIEWER: undefined }, () => {
+  withEnv({ ...fakeMachine({ signedIn: true, gitName: "Iury K" }), LASTRO_REVIEWER: undefined }, () => {
     const line = reviewerLine(ws);
-    assert.equal(line, "Reviewer: Iury (from the Claude account signed in on this machine); each answer is recorded as theirs.");
-    assert.doesNotMatch(line, /sk-secret|example\.com/);
+    assert.equal(line, "Reviewer: iurykrieger (from the GitHub CLI's signed-in account); each answer is recorded as theirs.");
+    assert.doesNotMatch(line, /ghp_SECRET|example\.com/);
   });
-  withEnv({ ...account, LASTRO_REVIEWER: "Ana" }, () => assert.equal(reviewerLine(ws), "Reviewer: Ana (from LASTRO_REVIEWER); each answer is recorded as theirs."));
-  withEnv({ ...account, LASTRO_REVIEWER: "" }, () => assert.equal(reviewerLine(ws), "No reviewer name was found: the review UI asks the user for theirs."));
+  withEnv({ ...fakeMachine({ signedIn: false, gitName: "Iury K" }), LASTRO_REVIEWER: undefined }, () =>
+    assert.equal(reviewerLine(ws), "Reviewer: Iury K (from git's user.name); each answer is recorded as theirs."));
+  withEnv({ ...fakeMachine({ signedIn: true }), LASTRO_REVIEWER: "Ana" }, () => assert.equal(reviewerLine(ws), "Reviewer: Ana (from LASTRO_REVIEWER); each answer is recorded as theirs."));
+  withEnv({ ...fakeMachine({ signedIn: false }), LASTRO_REVIEWER: "" }, () => assert.match(reviewerLine(ws), /^No reviewer was found on this machine: .*`gh auth login`/));
 });

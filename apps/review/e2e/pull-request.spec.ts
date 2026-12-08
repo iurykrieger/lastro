@@ -1,0 +1,122 @@
+// P-024: a proposal reviewed like a GitHub pull request (UC-096 to UC-099). No test writes a screenshot.
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { expect, test } from "@playwright/test";
+import { REVIEWER_PORTS, WORK_DIR, resetWorkspace } from "./fixture";
+
+test.beforeEach(() => resetWorkspace());
+
+const onDisk = () => JSON.parse(readFileSync(join(WORK_DIR, "proposals", "P-002-raise-free-shipping-threshold.json"), "utf8"));
+
+test("four tabs, each at its own address, and a header that says who wants to change what", async ({ page }) => {
+  await page.goto("#/proposals/P-002");
+  await expect(page.getByTestId("proposal-summary")).toHaveText(/ana wants to change 2 features with 3 intents/);
+  const tabs = page.getByRole("tab");
+  await expect(tabs).toHaveText([/Conversation/, /Features changed/, /Proofs/, /Runs/]);
+  for (const [name, path] of [
+    ["Features changed", "features"],
+    ["Proofs", "proofs"],
+    ["Runs", "runs"],
+    ["Conversation", "conversation"],
+  ] as const) {
+    await page.getByRole("tab", { name: new RegExp(`^${name}`) }).click();
+    await expect(page).toHaveURL(new RegExp(`#/proposals/P-002/${path}$`));
+  }
+  // Old addresses still open their tab.
+  await page.goto("#/proposals/P-003/timeline");
+  await expect(page.getByRole("tab", { name: /^Runs/ })).toHaveAttribute("aria-selected", "true");
+});
+
+test("the side menu lists the features with their intents and dots, and counts what this reviewer reviewed", async ({ page }) => {
+  await page.goto(`http://localhost:${REVIEWER_PORTS.bruno}/#/proposals/P-002/features`);
+  await expect(page.getByTestId("reviewer")).toHaveText("bruno");
+  await expect(page.getByTestId("menu-feature")).toHaveCount(2);
+  await expect(page.getByTestId("reviewed-count")).toContainText("You reviewed 0 of 3 intents");
+  const entry = page.locator('[data-testid="menu-intent"][data-intent="P-002.I-01"]');
+  await expect(entry.getByRole("img")).toHaveAttribute("data-tone", "amber");
+  await entry.getByRole("link").click();
+
+  // Request changes: a thread on the intent that blocks approval; the dot turns red.
+  const view = page.locator('[data-testid="intent-view"][data-intent="P-002.I-01"]');
+  await view.getByRole("button", { name: "Request changes" }).click();
+  await view.getByLabel(/What should change\?/).fill("Say whether 150 is before or after discounts.");
+  await view.getByRole("button", { name: "Request changes" }).click();
+  await expect(entry.getByRole("img")).toHaveAttribute("data-tone", "red");
+  await expect(page.getByTestId("reviewed-count")).toContainText("You reviewed 1 of 3 intents");
+  expect(onDisk().threads.some((t: { on: string }) => t.on === "P-002.I-01")).toBe(true);
+  await page.getByRole("link", { name: "Finish your review" }).click();
+  await expect(page).toHaveURL(/#\/proposals\/P-002\/conversation$/);
+});
+
+test("an intent shows only the feature's sentences it changes, and the feature view waits for every demonstration", async ({ page }) => {
+  await page.goto("#/proposals/P-002/features/UC-001");
+  const feature = page.getByTestId("feature-view");
+  await expect(feature.getByTestId("global-waits")).toBeVisible();
+  const lines = feature.getByTestId("diff-line");
+  expect(await lines.count()).toBeGreaterThan(0);
+  const target = await lines.first().getAttribute("href");
+  await lines.first().click();
+  await expect(page).toHaveURL(new RegExp(`${target!.replace(/[.?]/g, "\\$&")}$`));
+  const view = page.getByTestId("intent-view");
+  const id = await view.getAttribute("data-intent");
+  // Every changed line in the intent's own view belongs to it.
+  const own = view.locator('[data-testid="line-diff"] li');
+  for (const li of await own.all()) await expect(li).toHaveAttribute("data-intent", id!);
+  await expect(view.getByTestId("from-prose")).toBeVisible();
+});
+
+test("the Proofs tab lists intents with their proofs, and a proof shows its kind, result and what it was checked with", async ({ page }) => {
+  await page.goto("#/proposals/P-004/proofs");
+  await expect(page.getByTestId("menu-proof-intent")).toHaveCount(2);
+  const overview = page.getByTestId("proofs-intent");
+  await expect(overview).toHaveAttribute("data-intent", "P-004.I-01");
+  await expect(overview.getByTestId("proof-counts")).toContainText("Failing");
+  await expect(overview.getByTestId("generated-tests").getByRole("listitem").first()).toContainText(".lastro/proof/PF-01-");
+
+  await page.locator('[data-testid="menu-proof"][data-proof="P-004.PF-01"]').getByRole("link").click();
+  await expect(page).toHaveURL(/#\/proposals\/P-004\/proofs\/I-01\/PF-01$/);
+  const detail = page.getByTestId("proof-detail");
+  await expect(detail.getByTestId("proof-kind")).toHaveAttribute("data-kind", /.+/);
+  await expect(detail.getByTestId("proof-result")).toHaveAttribute("data-result", "failing");
+  const failing = detail.locator('[data-testid="payload"][data-ok="false"]').first();
+  await expect(failing).toContainText('"actor": 2');
+  await expect(failing).toContainText('"n": 1');
+  // The rule is folded until asked for.
+  await expect(detail.getByTestId("proof-rule")).toBeHidden();
+  await detail.getByTestId("proof-rule-fold").locator("summary").click();
+  await expect(detail.getByTestId("proof-rule")).toBeVisible();
+
+  // Before derivation the intent says when its proofs come.
+  await page.goto("#/proposals/P-002/proofs/I-01");
+  await expect(page.getByTestId("no-proofs")).toBeVisible();
+});
+
+test("the conversation shows the stack of pull requests with their checks and intents, never a branch name", async ({ page }) => {
+  await page.goto("#/proposals/P-003/conversation");
+  const stack = page.getByTestId("pr-stack");
+  const prs = stack.getByTestId("pr");
+  await expect(prs).toHaveCount(2);
+  await expect(prs.nth(0)).toHaveAttribute("data-checks", "passing");
+  await expect(prs.nth(1)).toHaveAttribute("data-checks", "failing");
+  await expect(prs.nth(0).getByRole("link").first()).toHaveAttribute("href", "https://github.com/acme/shop/pull/41");
+  await expect(prs.nth(0)).toContainText("#41");
+  await prs.nth(1).getByText("I-02").click();
+  await expect(page).toHaveURL(/#\/proposals\/P-003\/features\/UC-004\/I-02$/);
+
+  await page.goto("#/proposals/P-002/conversation");
+  await expect(page.getByTestId("pr-stack-empty")).toBeVisible();
+});
+
+test("the language switch shows the app's own words in Portuguese, keeps the choice, and leaves what people wrote as it is", async ({ page }) => {
+  await page.goto("#/proposals/P-002/features");
+  await page.getByLabel("Language").selectOption("pt");
+  await expect(page.getByRole("tab", { name: /^Features alteradas/ })).toBeVisible();
+  await expect(page.getByRole("tab", { name: /^Conversa/ })).toBeVisible();
+  await expect(page.locator("html")).toHaveAttribute("lang", "pt-BR");
+  await page.reload();
+  await expect(page.getByRole("tab", { name: /^Provas/ })).toBeVisible();
+  // The proposal's own text is not translated.
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("Raise the free shipping threshold");
+  await page.getByLabel("Language").selectOption("en");
+  await expect(page.getByRole("tab", { name: /^Proofs/ })).toBeVisible();
+});

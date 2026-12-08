@@ -375,6 +375,13 @@ export function proving(): Proposal {
   ];
   const { run: _run, at: _at, commit: _commit, dirty: _dirty, ...third } = provingRuns()[2]!;
   p.lastRun = third;
+  // P-024: the stack of pull requests that implement it, bottom first.
+  Object.assign(p, {
+    pullRequests: [
+      { number: 41, title: "Discount codes: take 10% off the items", url: "https://github.com/acme/shop/pull/41", checks: "passing", intents: ["P-003.I-01"] },
+      { number: 42, title: "Discount codes: refuse expired codes", url: "https://github.com/acme/shop/pull/42", checks: "failing", intents: ["P-003.I-02"] },
+    ],
+  });
   return withStatus(p);
 }
 

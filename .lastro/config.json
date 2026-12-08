@@ -4286,6 +4286,163 @@
           "type": "bool"
         }
       }
+    },
+    "translate_cache": {
+      "name": "translate_cache",
+      "inputs": {
+        "visit": {
+          "type": "enum",
+          "values": [
+            "first",
+            "again",
+            "changed"
+          ]
+        },
+        "storage": {
+          "type": "enum",
+          "values": [
+            "kept",
+            "refused"
+          ]
+        },
+        "scope": {
+          "type": "enum",
+          "values": [
+            "proposal",
+            "usecase",
+            "proposals",
+            "usecases"
+          ]
+        }
+      },
+      "outputs": {
+        "engineCalls": {
+          "type": "int",
+          "min": 0,
+          "max": 9
+        },
+        "translated": {
+          "type": "bool"
+        },
+        "filesSame": {
+          "type": "bool"
+        },
+        "sent": {
+          "type": "int",
+          "min": 0,
+          "max": 9
+        },
+        "keptOutsideBrowser": {
+          "type": "bool"
+        }
+      }
+    },
+    "translate_keeps": {
+      "name": "translate_keeps",
+      "inputs": {
+        "part": {
+          "type": "enum",
+          "values": [
+            "intent-id",
+            "proposal-id",
+            "use-case-id",
+            "proof-id",
+            "short-id",
+            "decision",
+            "thread",
+            "code-span",
+            "code-block",
+            "url",
+            "slug",
+            "quote",
+            "lsl",
+            "words"
+          ]
+        }
+      },
+      "outputs": {
+        "reachesEngine": {
+          "type": "bool"
+        },
+        "keptAsIs": {
+          "type": "bool"
+        }
+      }
+    },
+    "translate_ui_tests": {
+      "name": "translate_ui_tests",
+      "inputs": {
+        "test": {
+          "type": "enum",
+          "values": [
+            "button-mark-original",
+            "lists-and-cache",
+            "review-in-translation",
+            "no-engine"
+          ]
+        }
+      },
+      "outputs": {
+        "present": {
+          "type": "bool"
+        }
+      }
+    },
+    "translated_review": {
+      "name": "translated_review",
+      "inputs": {
+        "action": {
+          "type": "enum",
+          "values": [
+            "approve",
+            "answer",
+            "amend"
+          ]
+        },
+        "translated": {
+          "type": "bool"
+        }
+      },
+      "outputs": {
+        "sameAsWithout": {
+          "type": "bool"
+        },
+        "noted": {
+          "type": "int",
+          "min": 0,
+          "max": 2
+        },
+        "notedRight": {
+          "type": "bool"
+        },
+        "approved": {
+          "type": "bool"
+        }
+      }
+    },
+    "no_translate_step": {
+      "name": "no_translate_step",
+      "inputs": {
+        "sdk": {
+          "type": "enum",
+          "values": [
+            "typescript",
+            "go",
+            "dotnet"
+          ]
+        }
+      },
+      "outputs": {
+        "translateApi": {
+          "type": "bool"
+        },
+        "translateCommand": {
+          "type": "bool"
+        },
+        "translateStep": {
+          "type": "bool"
+        }
+      }
     }
   },
   "subjects": {
@@ -4784,6 +4941,26 @@
     "language_labels": {
       "module": "./plugins/lastro/subjects/language.mjs",
       "export": "languageLabels"
+    },
+    "translate_cache": {
+      "module": "./apps/review/subjects/translate.mjs",
+      "export": "translateCache"
+    },
+    "translate_keeps": {
+      "module": "./apps/review/subjects/translate.mjs",
+      "export": "translateKeeps"
+    },
+    "translate_ui_tests": {
+      "module": "./apps/review/subjects/translate.mjs",
+      "export": "translateUiTests"
+    },
+    "translated_review": {
+      "module": "./sdks/typescript/subjects/translation.mjs",
+      "export": "translatedReview"
+    },
+    "no_translate_step": {
+      "module": "./sdks/typescript/subjects/translation.mjs",
+      "export": "noTranslateStep"
     }
   },
   "review": {

@@ -5,11 +5,8 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { sameLanguage, translateTexts } from "./translate";
 
-/** A text to translate and the language it was written in. */
-export interface SourceText {
-  text: string;
-  from: string;
-}
+import type { SourceText } from "./translation-types";
+export type { SourceText };
 
 const ON_KEY = "lastro-review:translated";
 

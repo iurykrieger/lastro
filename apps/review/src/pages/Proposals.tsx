@@ -8,6 +8,7 @@ import { counts, waitingFor, waitsFor } from "@/lib/review";
 import { href, type Route } from "@/lib/router";
 import { useWorkspace } from "@/lib/workspace";
 import { plural, t } from "@/lib/i18n";
+import { proposalsListTexts } from "@/lib/texts";
 import { TranslationScope, useTx, type SourceText } from "@/lib/translation";
 import { TranslateBar } from "@/components/Translate";
 import { stagesOf } from "@/lib/stages";
@@ -16,7 +17,7 @@ import { StageStepsCompact } from "@lastro/ui/components/stage-steps";
 export function ProposalsPage({ route }: { route: Route }) {
   const { data } = useWorkspace();
   const items = useMemo(
-    (): SourceText[] => (data?.proposals ?? []).flatMap((p) => [p.name, p.description].map((text) => ({ text, from: p.language ?? "en-US" }))),
+    (): SourceText[] => proposalsListTexts(data?.proposals ?? []),
     [data],
   );
   return (

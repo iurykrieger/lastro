@@ -1,0 +1,96 @@
+// Translation of earlier texts (P-022, UC-087), the part outside the browser, as subjects Lastro can prove: a review
+// sent while reading a translation, run through the real review API (dist/src/ui/server.js) on a throwaway workspace,
+// and the framework's surface (SDKs, CLIs and AI steps) checked for a translate step. Build first with
+// `npm run build -w lastro`. The models are in .lastro/models/translated_review.json and no_translate_step.json.
+import { mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
+import * as sdk from "../dist/src/index.js";
+import { main } from "../dist/src/cli.js";
+import { createReviewApi } from "../dist/src/ui/server.js";
+
+const MODEL = { name: "toy", inputs: { x: { type: "int", min: 0, max: 9 } }, outputs: { y: { type: "int", min: 0, max: 9 } } };
+const PROSE = "Devolva a entrada sem mudar. Números acima de 5 também.";
+const EXTRACTION = {
+  name: "Eco", slug: "eco", description: "O código devolve a entrada.", notPromised: [],
+  intents: [{ slug: "echo-input", name: "Devolver a entrada", description: "y é sempre x.", change: "add", useCase: "echo", provability: "formal", beyondProofReason: "none", quote: "Devolva a entrada sem mudar.", replaces: [] }],
+  useCases: [{ slug: "echo", change: "add", name: "Eco", after: "O código devolve a entrada sem mudar." }],
+  decisions: [{ slug: "above-five", name: "Acima de 5", question: "Números acima de 5 também?", options: [{ label: "Sim", consequence: "Todos." }, { label: "Não", consequence: "Só até 5." }], recommended: 0, intents: ["echo-input"] }],
+};
+
+async function workspace(f) {
+  const root = mkdtempSync(join(tmpdir(), "lastro-translation-subject-"));
+  try {
+    writeFileSync(join(root, "model.json"), JSON.stringify(MODEL));
+    writeFileSync(join(root, "echo.mjs"), "export default ({ x }) => ({ y: x });\n");
+    writeFileSync(join(root, "prose.md"), PROSE + "\n");
+    const dir = join(root, ".lastro");
+    const cli = (...argv) => main([...argv, "--dir", dir, "--llm", "handoff"]);
+    await cli("init", "--model", join(root, "model.json"), "--subject", "./echo.mjs", "--language", "pt-BR");
+    let r = await cli("propose", join(root, "prose.md"), "--as", "ana");
+    writeFileSync(r.body.answer, JSON.stringify(EXTRACTION));
+    r = await cli("propose", join(root, "prose.md"), "--as", "ana");
+    if (r.code !== 1) throw new Error(`propose: ${JSON.stringify(r.body)}`);
+    const file = () => join(dir, "proposals", readdirSync(join(dir, "proposals")).find((n) => n.endsWith(".json")));
+    return await f({ dir, read: () => JSON.parse(readFileSync(file(), "utf8")) });
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+}
+
+const FIRST = { approve: { type: "answer", decision: "D1", option: 0 }, answer: { type: "approve", intent: "P-001.I-01" }, amend: { type: "answer", decision: "D1", option: 0 } };
+const LAST = {
+  approve: { type: "approve", intent: "P-001.I-01" },
+  answer: { type: "answer", decision: "D1", option: 0 },
+  amend: { type: "amend", intent: "P-001.I-01", description: "y é sempre igual a x." },
+};
+
+/** The proposal after `action` (the last one of two), sent by ana reading it in translation or not. */
+async function reviewed(action, translated) {
+  return workspace(async ({ dir, read }) => {
+    const api = createReviewApi(dir);
+    await api.review("P-001", "ana", FIRST[action]);
+    await api.review("P-001", "ana", LAST[action], translated ? { from: "pt-BR", to: "en-US" } : undefined);
+    return read();
+  });
+}
+
+// I-09: an approval, amendment or answer given while reading a translation is recorded for the original text,
+// exactly as without one; the proposal notes the read in translation, outside its hash.
+export async function translatedReview({ action, translated }) {
+  const [here, plain] = await Promise.all([reviewed(action, translated), reviewed(action, false)]);
+  const notes = here.readInTranslation ?? [];
+  const { readInTranslation: _, ...rest } = here;
+  return {
+    sameAsWithout: JSON.stringify(rest) === JSON.stringify(plain),
+    noted: notes.length,
+    notedRight: notes.every((n) => n.by === "ana" && n.from === "pt-BR" && n.to === "en-US"),
+    approved: sdk.isProposalApproved(here),
+  };
+}
+
+// I-02, I-03, I-06 (and D4): translation is not part of the framework. No SDK exports a way to translate a text, no
+// CLI has a translate command, and the AI steps are extraction and derivation only.
+const REPO = fileURLToPath(new URL("../../../", import.meta.url));
+const src = (p) => readFileSync(join(REPO, p), "utf8");
+const filesUnder = (d, ext) => readdirSync(join(REPO, d), { recursive: true }).filter((n) => String(n).endsWith(ext)).map((n) => join(d, String(n)));
+const TRANSLATES = /\b(?:export\s+(?:async\s+)?function|func|public\s+static\s+[\w<>?, ]+)\s+[Tt]ranslate\w*\s*[(<]/;
+
+export async function noTranslateStep({ sdk: which }) {
+  if (which === "typescript") {
+    const names = Object.keys(sdk).filter((k) => /^translate/i.test(k));
+    const r = await main(["translate", "P-001", "--dir", join(tmpdir(), "lastro-no-such-workspace")]);
+    const usage = String((await main(["help"])).body.usage ?? (await main(["--help"])).body.usage ?? "");
+    const steps = filesUnder("sdks/typescript/src", ".ts").some((f) => /step:\s*"translate"/.test(src(f)));
+    return { translateApi: names.length > 0, translateCommand: r.code !== 2 || /\btranslate\b/.test(usage), translateStep: steps };
+  }
+  const dir = which === "go" ? "sdks/go" : "sdks/dotnet/src";
+  const files = filesUnder(dir, which === "go" ? ".go" : ".cs").filter((f) => !/_test\.go$|[\\/](bin|obj)[\\/]/.test(f));
+  const cli = which === "go" ? src("sdks/go/cmd/lastro-go/main.go") : src("sdks/dotnet/src/Lastro.Cli/Cli.cs");
+  return {
+    translateApi: files.some((f) => TRANSLATES.test(src(f))),
+    translateCommand: /case\s+"translate"|\n\s+translate\b/.test(cli),
+    translateStep: files.some((f) => /Step\s*[:=]\s*"translate"|"translate"\s*=>/.test(src(f))),
+  };
+}

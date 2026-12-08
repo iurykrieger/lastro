@@ -1,0 +1,1 @@
+{"name":"no_translate_step","inputs":{"sdk":{"type":"enum","values":["typescript","go","dotnet"]}},"outputs":{"translateApi":{"type":"bool"},"translateCommand":{"type":"bool"},"translateStep":{"type":"bool"}}}

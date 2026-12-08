@@ -9,6 +9,7 @@ import { href, type Route } from "@/lib/router";
 import { reviewOpen } from "@/lib/review";
 import { useWorkspace } from "@/lib/workspace";
 import { plural, t } from "@/lib/i18n";
+import { useCasesListTexts } from "@/lib/texts";
 import { TranslationScope, useTx, type SourceText } from "@/lib/translation";
 import { TranslateBar, useCaseTexts } from "@/components/Translate";
 
@@ -20,7 +21,7 @@ function pendingFor(id: string, proposals: Proposal[]) {
 export function UseCasesPage({ route }: { route: Route }) {
   const { data } = useWorkspace();
   const items = useMemo(
-    (): SourceText[] => (data?.useCases ?? []).flatMap((u) => [u.name, u.description].map((text) => ({ text, from: u.language ?? "en-US" }))),
+    (): SourceText[] => useCasesListTexts(data?.useCases ?? []),
     [data],
   );
   return (

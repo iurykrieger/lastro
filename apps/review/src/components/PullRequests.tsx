@@ -47,6 +47,10 @@ export function PullRequests({ p }: { p: Proposal }) {
                   {c && <Dot tone={c.tone} label={t(c.en, c.pt)} />}
                   <span className="font-mono text-xs text-muted-foreground">#{pr.number}</span>
                   <span className="min-w-0 flex-1 truncate">{pr.title}</span>
+                  <span aria-hidden>↗</span>
+                </a>
+                <a href={pr.url} target="_blank" rel="noreferrer" className="truncate font-mono text-xs text-muted-foreground hover:underline" data-testid="pr-url">
+                  {pr.url.replace(/^https?:\/\//, "")}
                 </a>
                 {pr.intents?.length ? (
                   <span className="flex flex-wrap gap-1">

@@ -100,6 +100,8 @@ test("the conversation shows the stack of pull requests with their checks and in
   await expect(prs.nth(1)).toHaveAttribute("data-checks", "failing");
   await expect(prs.nth(0).getByRole("link").first()).toHaveAttribute("href", "https://github.com/acme/shop/pull/41");
   await expect(prs.nth(0)).toContainText("#41");
+  await expect(prs.nth(1).getByTestId("pr-url")).toHaveAttribute("href", "https://github.com/acme/shop/pull/42");
+  await expect(prs.nth(1).getByTestId("pr-url")).toHaveText("github.com/acme/shop/pull/42");
   await prs.nth(1).getByText("I-02").click();
   await expect(page).toHaveURL(/#\/proposals\/P-003\/features\/UC-004\/I-02$/);
 

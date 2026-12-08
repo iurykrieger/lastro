@@ -185,8 +185,9 @@ $ lastro review P-002 --as bruno approve I-01`}
       <H2>Stages</H2>
       <P>
         Beside its status, every proposal is at one of five stages, computed from its status, its review and its proof runs by <C>proposalStage</C> (the same in
-        the TypeScript, Go and .NET SDKs). The status itself does not change. <C>lastro status</C> shows each proposal's stage, the review app draws the stages as a
-        graph at the top of the proposal page and on each row of the list, and the plugin's board and the Lastro pane show them as a line of text.
+        the TypeScript, Go and .NET SDKs). The status itself does not change. <C>lastro status</C> shows each proposal's stage, the review app lists the stages top to bottom in the
+        proposal's review card, joined by a line (green once passed, yellow while current, gray before), with a line of dots in the same colors on each row
+        of the list, and the plugin's board and the Lastro pane show them as a line of text.
       </P>
       <DataTable
         head={["stage", "When"]}

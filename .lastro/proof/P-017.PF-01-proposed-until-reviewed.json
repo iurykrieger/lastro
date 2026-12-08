@@ -1,0 +1,60 @@
+{
+  "id": "P-017.PF-01",
+  "slug": "proposed-until-reviewed",
+  "name": "Proposed until someone reviews",
+  "description": "A proposal is Proposed exactly when it is open and nobody reviewed anything.",
+  "intent": "P-017.I-01",
+  "feature": "F-084",
+  "model": "proposal_stage",
+  "subject": "proposal_stage",
+  "check": {
+    "kind": "clause",
+    "ensures": {
+      "op": "iff",
+      "args": [
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "out.stage"
+            },
+            {
+              "const": "proposed"
+            }
+          ]
+        },
+        {
+          "op": "and",
+          "args": [
+            {
+              "op": "eq",
+              "args": [
+                {
+                  "var": "in.reached"
+                },
+                {
+                  "const": "open"
+                }
+              ]
+            },
+            {
+              "op": "not",
+              "args": [
+                {
+                  "var": "in.reviewed"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "Proposed (intents extracted, none reviewed)"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

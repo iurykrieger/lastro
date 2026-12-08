@@ -1,0 +1,8 @@
+{
+  "model": "previous_everywhere",
+  "fields": {
+    "in.hasPrevious": "bool",
+    "out.listed": "bool",
+    "out.sameRuleEverywhere": "bool"
+  }
+}

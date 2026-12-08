@@ -1,0 +1,43 @@
+{
+  "id": "P-021.PF-02",
+  "slug": "passed-stage-is-green",
+  "name": "A passed stage is green",
+  "description": "A stage the proposal has passed looks passed (green).",
+  "intent": "P-021.I-02",
+  "feature": "F-084",
+  "model": "stage_look",
+  "subject": "stage_look",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "in.state"
+        },
+        {
+          "const": "done"
+        }
+      ]
+    },
+    "ensures": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "out.look"
+        },
+        {
+          "const": "passed"
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "A stage the proposal has passed",
+    "is green"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

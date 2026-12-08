@@ -1,0 +1,2400 @@
+{
+  "cases": [
+    {
+      "name": "extracted, nobody reviewed it",
+      "proposal": {
+        "lastro": "proposal/v1",
+        "id": "P-001",
+        "slug": "shipping-fee",
+        "name": "Shipping fee",
+        "description": "Charge shipping at checkout.",
+        "status": "open",
+        "submittedBy": "ana",
+        "prose": "Orders of 100 or more ship free. Members always ship free. Every other order pays a flat shipping fee of 15.",
+        "baseline": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "intents": [
+          {
+            "id": "P-001.I-01",
+            "slug": "free-over-100",
+            "name": "Free over 100",
+            "description": "Orders of 100 or more ship free.",
+            "change": "add",
+            "feature": "F-001",
+            "provability": "formal",
+            "source": {
+              "quote": "Orders of 100 or more ship free.",
+              "start": 0,
+              "end": 32
+            },
+            "replaces": [],
+            "status": "proposed",
+            "approvals": []
+          },
+          {
+            "id": "P-001.I-02",
+            "slug": "members-free",
+            "name": "Members ship free",
+            "description": "Members always ship free.",
+            "change": "add",
+            "feature": "F-001",
+            "provability": "formal",
+            "source": {
+              "quote": "Members always ship free.",
+              "start": 33,
+              "end": 58
+            },
+            "replaces": [],
+            "status": "proposed",
+            "approvals": []
+          },
+          {
+            "id": "P-001.I-03",
+            "slug": "flat-fee",
+            "name": "Flat fee",
+            "description": "Every other order pays 15.",
+            "change": "add",
+            "feature": "F-001",
+            "provability": "formal",
+            "source": {
+              "quote": "Every other order pays a flat shipping fee of 15.",
+              "start": 59,
+              "end": 108
+            },
+            "replaces": [],
+            "status": "proposed",
+            "approvals": []
+          }
+        ],
+        "features": [
+          {
+            "feature": "F-001",
+            "slug": "charge-shipping",
+            "change": "add",
+            "name": "Charge shipping",
+            "after": "Orders of 100 or more and members ship free; every other order pays 15.",
+            "intents": [
+              "P-001.I-01",
+              "P-001.I-02",
+              "P-001.I-03"
+            ]
+          }
+        ],
+        "decisions": [],
+        "threads": [],
+        "notPromised": [
+          "How fast the fee renders."
+        ],
+        "policy": {
+          "approvals": 1,
+          "submitterCanApprove": true
+        },
+        "proofs": [],
+        "supersedes": []
+      },
+      "stage": {
+        "stage": "proposed",
+        "closed": false
+      },
+      "line": "● Proposed › ○ In review › ○ Implementing › ○ Testing › ○ Done"
+    },
+    {
+      "name": "one intent approved",
+      "proposal": {
+        "lastro": "proposal/v1",
+        "id": "P-001",
+        "slug": "shipping-fee",
+        "name": "Shipping fee",
+        "description": "Charge shipping at checkout.",
+        "status": "open",
+        "submittedBy": "ana",
+        "prose": "Orders of 100 or more ship free. Members always ship free. Every other order pays a flat shipping fee of 15.",
+        "baseline": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "intents": [
+          {
+            "id": "P-001.I-01",
+            "slug": "free-over-100",
+            "name": "Free over 100",
+            "description": "Orders of 100 or more ship free.",
+            "change": "add",
+            "feature": "F-001",
+            "provability": "formal",
+            "source": {
+              "quote": "Orders of 100 or more ship free.",
+              "start": 0,
+              "end": 32
+            },
+            "replaces": [],
+            "status": "approved",
+            "approvals": [
+              "ana"
+            ]
+          },
+          {
+            "id": "P-001.I-02",
+            "slug": "members-free",
+            "name": "Members ship free",
+            "description": "Members always ship free.",
+            "change": "add",
+            "feature": "F-001",
+            "provability": "formal",
+            "source": {
+              "quote": "Members always ship free.",
+              "start": 33,
+              "end": 58
+            },
+            "replaces": [],
+            "status": "proposed",
+            "approvals": []
+          },
+          {
+            "id": "P-001.I-03",
+            "slug": "flat-fee",
+            "name": "Flat fee",
+            "description": "Every other order pays 15.",
+            "change": "add",
+            "feature": "F-001",
+            "provability": "formal",
+            "source": {
+              "quote": "Every other order pays a flat shipping fee of 15.",
+              "start": 59,
+              "end": 108
+            },
+            "replaces": [],
+            "status": "proposed",
+            "approvals": []
+          }
+        ],
+        "features": [
+          {
+            "feature": "F-001",
+            "slug": "charge-shipping",
+            "change": "add",
+            "name": "Charge shipping",
+            "after": "Orders of 100 or more and members ship free; every other order pays 15.",
+            "intents": [
+              "P-001.I-01",
+              "P-001.I-02",
+              "P-001.I-03"
+            ]
+          }
+        ],
+        "decisions": [],
+        "threads": [],
+        "notPromised": [
+          "How fast the fee renders."
+        ],
+        "policy": {
+          "approvals": 1,
+          "submitterCanApprove": true
+        },
+        "proofs": [],
+        "supersedes": []
+      },
+      "stage": {
+        "stage": "in-review",
+        "closed": false
+      },
+      "line": "✓ Proposed › ● In review › ○ Implementing › ○ Testing › ○ Done"
+    },
+    {
+      "name": "changes requested",
+      "proposal": {
+        "lastro": "proposal/v1",
+        "id": "P-001",
+        "slug": "shipping-fee",
+        "name": "Shipping fee",
+        "description": "Charge shipping at checkout.",
+        "status": "changes-requested",
+        "submittedBy": "ana",
+        "prose": "Orders of 100 or more ship free. Members always ship free. Every other order pays a flat shipping fee of 15.",
+        "baseline": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "intents": [
+          {
+            "id": "P-001.I-01",
+            "slug": "free-over-100",
+            "name": "Free over 100",
+            "description": "Orders of 100 or more ship free.",
+            "change": "add",
+            "feature": "F-001",
+            "provability": "formal",
+            "source": {
+              "quote": "Orders of 100 or more ship free.",
+              "start": 0,
+              "end": 32
+            },
+            "replaces": [],
+            "status": "proposed",
+            "approvals": []
+          },
+          {
+            "id": "P-001.I-02",
+            "slug": "members-free",
+            "name": "Members ship free",
+            "description": "Every member ships free.",
+            "change": "add",
+            "feature": "F-001",
+            "provability": "formal",
+            "source": {
+              "quote": "Members always ship free.",
+              "start": 33,
+              "end": 58
+            },
+            "replaces": [],
+            "status": "amended",
+            "approvals": [
+              "ana"
+            ],
+            "originalDescription": "Members always ship free.",
+            "reviewNote": "amended by reviewer (ana)"
+          },
+          {
+            "id": "P-001.I-03",
+            "slug": "flat-fee",
+            "name": "Flat fee",
+            "description": "Every other order pays 15.",
+            "change": "add",
+            "feature": "F-001",
+            "provability": "formal",
+            "source": {
+              "quote": "Every other order pays a flat shipping fee of 15.",
+              "start": 59,
+              "end": 108
+            },
+            "replaces": [],
+            "status": "proposed",
+            "approvals": []
+          }
+        ],
+        "features": [
+          {
+            "feature": "F-001",
+            "slug": "charge-shipping",
+            "change": "add",
+            "name": "Charge shipping",
+            "after": "Orders of 100 or more and members ship free; every other order pays 15.",
+            "intents": [
+              "P-001.I-01",
+              "P-001.I-02",
+              "P-001.I-03"
+            ],
+            "stale": true
+          }
+        ],
+        "decisions": [],
+        "threads": [],
+        "notPromised": [
+          "How fast the fee renders."
+        ],
+        "policy": {
+          "approvals": 1,
+          "submitterCanApprove": true
+        },
+        "proofs": [],
+        "supersedes": []
+      },
+      "stage": {
+        "stage": "in-review",
+        "closed": false
+      },
+      "line": "✓ Proposed › ● In review › ○ Implementing › ○ Testing › ○ Done"
+    },
+    {
+      "name": "only a thread started",
+      "proposal": {
+        "lastro": "proposal/v1",
+        "id": "P-001",
+        "slug": "shipping-fee",
+        "name": "Shipping fee",
+        "description": "Charge shipping at checkout.",
+        "status": "open",
+        "submittedBy": "ana",
+        "prose": "Orders of 100 or more ship free. Members always ship free. Every other order pays a flat shipping fee of 15.",
+        "baseline": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "intents": [
+          {
+            "id": "P-001.I-01",
+            "slug": "free-over-100",
+            "name": "Free over 100",
+            "description": "Orders of 100 or more ship free.",
+            "change": "add",
+            "feature": "F-001",
+            "provability": "formal",
+            "source": {
+              "quote": "Orders of 100 or more ship free.",
+              "start": 0,
+              "end": 32
+            },
+            "replaces": [],
+            "status": "proposed",
+            "approvals": []
+          },
+          {
+            "id": "P-001.I-02",
+            "slug": "members-free",
+            "name": "Members ship free",
+            "description": "Members always ship free.",
+            "change": "add",
+            "feature": "F-001",
+            "provability": "formal",
+            "source": {
+              "quote": "Members always ship free.",
+              "start": 33,
+              "end": 58
+            },
+            "replaces": [],
+            "status": "proposed",
+            "approvals": []
+          },
+          {
+            "id": "P-001.I-03",
+            "slug": "flat-fee",
+            "name": "Flat fee",
+            "description": "Every other order pays 15.",
+            "change": "add",
+            "feature": "F-001",
+            "provability": "formal",
+            "source": {
+              "quote": "Every other order pays a flat shipping fee of 15.",
+              "start": 59,
+              "end": 108
+            },
+            "replaces": [],
+            "status": "proposed",
+            "approvals": []
+          }
+        ],
+        "features": [
+          {
+            "feature": "F-001",
+            "slug": "charge-shipping",
+            "change": "add",
+            "name": "Charge shipping",
+            "after": "Orders of 100 or more and members ship free; every other order pays 15.",
+            "intents": [
+              "P-001.I-01",
+              "P-001.I-02",
+              "P-001.I-03"
+            ]
+          }
+        ],
+        "decisions": [],
+        "threads": [
+          {
+            "id": "T1",
+            "on": "prose",
+            "by": "bia",
+            "comments": [
+              {
+                "by": "bia",
+                "text": "Which members?"
+              }
+            ],
+            "resolved": false
+          }
+        ],
+        "notPromised": [
+          "How fast the fee renders."
+        ],
+        "policy": {
+          "approvals": 1,
+          "submitterCanApprove": true
+        },
+        "proofs": [],
+        "supersedes": []
+      },
+      "stage": {
+        "stage": "in-review",
+        "closed": false
+      },
+      "line": "✓ Proposed › ● In review › ○ Implementing › ○ Testing › ○ Done"
+    },
+    {
+      "name": "approved, nothing derived",
+      "proposal": {
+        "lastro": "proposal/v1",
+        "id": "P-001",
+        "slug": "shipping-fee",
+        "name": "Shipping fee",
+        "description": "Charge shipping at checkout.",
+        "status": "approved",
+        "submittedBy": "ana",
+        "prose": "Orders of 100 or more ship free. Members always ship free. Every other order pays a flat shipping fee of 15.",
+        "baseline": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "intents": [
+          {
+            "id": "P-001.I-01",
+            "slug": "free-over-100",
+            "name": "Free over 100",
+            "description": "Orders of 100 or more ship free.",
+            "change": "add",
+            "feature": "F-001",
+            "provability": "formal",
+            "source": {
+              "quote": "Orders of 100 or more ship free.",
+              "start": 0,
+              "end": 32
+            },
+            "replaces": [],
+            "status": "approved",
+            "approvals": [
+              "ana"
+            ]
+          },
+          {
+            "id": "P-001.I-02",
+            "slug": "members-free",
+            "name": "Members ship free",
+            "description": "Members always ship free.",
+            "change": "add",
+            "feature": "F-001",
+            "provability": "formal",
+            "source": {
+              "quote": "Members always ship free.",
+              "start": 33,
+              "end": 58
+            },
+            "replaces": [],
+            "status": "approved",
+            "approvals": [
+              "ana"
+            ]
+          },
+          {
+            "id": "P-001.I-03",
+            "slug": "flat-fee",
+            "name": "Flat fee",
+            "description": "Every other order pays 15.",
+            "change": "add",
+            "feature": "F-001",
+            "provability": "formal",
+            "source": {
+              "quote": "Every other order pays a flat shipping fee of 15.",
+              "start": 59,
+              "end": 108
+            },
+            "replaces": [],
+            "status": "approved",
+            "approvals": [
+              "ana"
+            ]
+          }
+        ],
+        "features": [
+          {
+            "feature": "F-001",
+            "slug": "charge-shipping",
+            "change": "add",
+            "name": "Charge shipping",
+            "after": "Orders of 100 or more and members ship free; every other order pays 15.",
+            "intents": [
+              "P-001.I-01",
+              "P-001.I-02",
+              "P-001.I-03"
+            ]
+          }
+        ],
+        "decisions": [],
+        "threads": [],
+        "notPromised": [
+          "How fast the fee renders."
+        ],
+        "policy": {
+          "approvals": 1,
+          "submitterCanApprove": true
+        },
+        "proofs": [],
+        "supersedes": [],
+        "hash": "sha256:e50673df6a52b990963ca1051599f953241f7dddc27f6b49587abff74e7cba40"
+      },
+      "stage": {
+        "stage": "implementing",
+        "closed": false
+      },
+      "line": "✓ Proposed › ✓ In review › ● Implementing › ○ Testing › ○ Done"
+    },
+    {
+      "name": "derived, never proved",
+      "proposal": {
+        "lastro": "proposal/v1",
+        "id": "P-001",
+        "slug": "shipping-fee",
+        "name": "Shipping fee",
+        "description": "Charge shipping at checkout.",
+        "status": "proving",
+        "submittedBy": "ana",
+        "prose": "Orders of 100 or more ship free. Members always ship free. Every other order pays a flat shipping fee of 15.",
+        "baseline": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "intents": [
+          {
+            "id": "P-001.I-01",
+            "slug": "free-over-100",
+            "name": "Free over 100",
+            "description": "Orders of 100 or more ship free.",
+            "change": "add",
+            "feature": "F-001",
+            "provability": "formal",
+            "source": {
+              "quote": "Orders of 100 or more ship free.",
+              "start": 0,
+              "end": 32
+            },
+            "replaces": [],
+            "status": "approved",
+            "approvals": [
+              "ana"
+            ]
+          },
+          {
+            "id": "P-001.I-02",
+            "slug": "members-free",
+            "name": "Members ship free",
+            "description": "Members always ship free.",
+            "change": "add",
+            "feature": "F-001",
+            "provability": "formal",
+            "source": {
+              "quote": "Members always ship free.",
+              "start": 33,
+              "end": 58
+            },
+            "replaces": [],
+            "status": "approved",
+            "approvals": [
+              "ana"
+            ]
+          },
+          {
+            "id": "P-001.I-03",
+            "slug": "flat-fee",
+            "name": "Flat fee",
+            "description": "Every other order pays 15.",
+            "change": "add",
+            "feature": "F-001",
+            "provability": "formal",
+            "source": {
+              "quote": "Every other order pays a flat shipping fee of 15.",
+              "start": 59,
+              "end": 108
+            },
+            "replaces": [],
+            "status": "approved",
+            "approvals": [
+              "ana"
+            ]
+          }
+        ],
+        "features": [
+          {
+            "feature": "F-001",
+            "slug": "charge-shipping",
+            "change": "add",
+            "name": "Charge shipping",
+            "after": "Orders of 100 or more and members ship free; every other order pays 15.",
+            "intents": [
+              "P-001.I-01",
+              "P-001.I-02",
+              "P-001.I-03"
+            ]
+          }
+        ],
+        "decisions": [],
+        "threads": [],
+        "notPromised": [
+          "How fast the fee renders."
+        ],
+        "policy": {
+          "approvals": 1,
+          "submitterCanApprove": true
+        },
+        "proofs": [
+          {
+            "id": "P-001.PF-01",
+            "slug": "free-at-100",
+            "name": "Free at 100",
+            "description": "A subtotal of 100 or more ships free.",
+            "intent": "P-001.I-01",
+            "feature": "F-001",
+            "model": "shipping_fee",
+            "subject": "shipping",
+            "check": {
+              "kind": "clause",
+              "requires": {
+                "op": "ge",
+                "args": [
+                  {
+                    "var": "in.subtotal"
+                  },
+                  {
+                    "const": 100
+                  }
+                ]
+              },
+              "ensures": {
+                "op": "eq",
+                "args": [
+                  {
+                    "var": "out.fee"
+                  },
+                  {
+                    "const": 0
+                  }
+                ]
+              },
+              "assumptions": []
+            },
+            "status": "pending"
+          },
+          {
+            "id": "P-001.PF-02",
+            "slug": "members-free",
+            "name": "Members free",
+            "description": "Members always ship free.",
+            "intent": "P-001.I-02",
+            "feature": "F-001",
+            "model": "shipping_fee",
+            "subject": "shipping",
+            "check": {
+              "kind": "clause",
+              "requires": {
+                "var": "in.member"
+              },
+              "ensures": {
+                "op": "eq",
+                "args": [
+                  {
+                    "var": "out.fee"
+                  },
+                  {
+                    "const": 0
+                  }
+                ]
+              },
+              "assumptions": []
+            },
+            "status": "pending"
+          },
+          {
+            "id": "P-001.PF-03",
+            "slug": "pays-15",
+            "name": "Pays 15",
+            "description": "A non-member under 100 pays 15.",
+            "intent": "P-001.I-03",
+            "feature": "F-001",
+            "model": "shipping_fee",
+            "subject": "shipping",
+            "check": {
+              "kind": "clause",
+              "requires": {
+                "op": "and",
+                "args": [
+                  {
+                    "op": "not",
+                    "args": [
+                      {
+                        "var": "in.member"
+                      }
+                    ]
+                  },
+                  {
+                    "op": "lt",
+                    "args": [
+                      {
+                        "var": "in.subtotal"
+                      },
+                      {
+                        "const": 100
+                      }
+                    ]
+                  }
+                ]
+              },
+              "ensures": {
+                "op": "eq",
+                "args": [
+                  {
+                    "var": "out.fee"
+                  },
+                  {
+                    "const": 15
+                  }
+                ]
+              },
+              "assumptions": []
+            },
+            "status": "pending"
+          },
+          {
+            "id": "P-001.PF-04",
+            "slug": "guest-40",
+            "name": "A guest with 40",
+            "description": "A guest with a 40 cart pays 15.",
+            "intent": "P-001.I-03",
+            "feature": "F-001",
+            "model": "shipping_fee",
+            "subject": "shipping",
+            "check": {
+              "kind": "scenario",
+              "input": {
+                "subtotal": 40,
+                "member": false
+              },
+              "expect": {
+                "op": "eq",
+                "args": [
+                  {
+                    "var": "out.fee"
+                  },
+                  {
+                    "const": 15
+                  }
+                ]
+              }
+            },
+            "status": "pending"
+          }
+        ],
+        "supersedes": [],
+        "hash": "sha256:e50673df6a52b990963ca1051599f953241f7dddc27f6b49587abff74e7cba40"
+      },
+      "stage": {
+        "stage": "implementing",
+        "closed": false
+      },
+      "line": "✓ Proposed › ✓ In review › ● Implementing › ○ Testing › ○ Done"
+    },
+    {
+      "name": "proved once, a proof fails",
+      "proposal": {
+        "lastro": "proposal/v1",
+        "id": "P-001",
+        "slug": "shipping-fee",
+        "name": "Shipping fee",
+        "description": "Charge shipping at checkout.",
+        "status": "proving",
+        "submittedBy": "ana",
+        "prose": "Orders of 100 or more ship free. Members always ship free. Every other order pays a flat shipping fee of 15.",
+        "baseline": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "intents": [
+          {
+            "id": "P-001.I-01",
+            "slug": "free-over-100",
+            "name": "Free over 100",
+            "description": "Orders of 100 or more ship free.",
+            "change": "add",
+            "feature": "F-001",
+            "provability": "formal",
+            "source": {
+              "quote": "Orders of 100 or more ship free.",
+              "start": 0,
+              "end": 32
+            },
+            "replaces": [],
+            "status": "approved",
+            "approvals": [
+              "ana"
+            ]
+          },
+          {
+            "id": "P-001.I-02",
+            "slug": "members-free",
+            "name": "Members ship free",
+            "description": "Members always ship free.",
+            "change": "add",
+            "feature": "F-001",
+            "provability": "formal",
+            "source": {
+              "quote": "Members always ship free.",
+              "start": 33,
+              "end": 58
+            },
+            "replaces": [],
+            "status": "approved",
+            "approvals": [
+              "ana"
+            ]
+          },
+          {
+            "id": "P-001.I-03",
+            "slug": "flat-fee",
+            "name": "Flat fee",
+            "description": "Every other order pays 15.",
+            "change": "add",
+            "feature": "F-001",
+            "provability": "formal",
+            "source": {
+              "quote": "Every other order pays a flat shipping fee of 15.",
+              "start": 59,
+              "end": 108
+            },
+            "replaces": [],
+            "status": "approved",
+            "approvals": [
+              "ana"
+            ]
+          }
+        ],
+        "features": [
+          {
+            "feature": "F-001",
+            "slug": "charge-shipping",
+            "change": "add",
+            "name": "Charge shipping",
+            "after": "Orders of 100 or more and members ship free; every other order pays 15.",
+            "intents": [
+              "P-001.I-01",
+              "P-001.I-02",
+              "P-001.I-03"
+            ]
+          }
+        ],
+        "decisions": [],
+        "threads": [],
+        "notPromised": [
+          "How fast the fee renders."
+        ],
+        "policy": {
+          "approvals": 1,
+          "submitterCanApprove": true
+        },
+        "proofs": [
+          {
+            "id": "P-001.PF-01",
+            "slug": "free-at-100",
+            "name": "Free at 100",
+            "description": "A subtotal of 100 or more ships free.",
+            "intent": "P-001.I-01",
+            "feature": "F-001",
+            "model": "shipping_fee",
+            "subject": "shipping",
+            "check": {
+              "kind": "clause",
+              "requires": {
+                "op": "ge",
+                "args": [
+                  {
+                    "var": "in.subtotal"
+                  },
+                  {
+                    "const": 100
+                  }
+                ]
+              },
+              "ensures": {
+                "op": "eq",
+                "args": [
+                  {
+                    "var": "out.fee"
+                  },
+                  {
+                    "const": 0
+                  }
+                ]
+              },
+              "assumptions": []
+            },
+            "status": "failed",
+            "verdict": "violated",
+            "evidence": "empirical"
+          },
+          {
+            "id": "P-001.PF-02",
+            "slug": "members-free",
+            "name": "Members free",
+            "description": "Members always ship free.",
+            "intent": "P-001.I-02",
+            "feature": "F-001",
+            "model": "shipping_fee",
+            "subject": "shipping",
+            "check": {
+              "kind": "clause",
+              "requires": {
+                "var": "in.member"
+              },
+              "ensures": {
+                "op": "eq",
+                "args": [
+                  {
+                    "var": "out.fee"
+                  },
+                  {
+                    "const": 0
+                  }
+                ]
+              },
+              "assumptions": []
+            },
+            "status": "passed",
+            "verdict": "proved",
+            "evidence": "formal"
+          },
+          {
+            "id": "P-001.PF-03",
+            "slug": "pays-15",
+            "name": "Pays 15",
+            "description": "A non-member under 100 pays 15.",
+            "intent": "P-001.I-03",
+            "feature": "F-001",
+            "model": "shipping_fee",
+            "subject": "shipping",
+            "check": {
+              "kind": "clause",
+              "requires": {
+                "op": "and",
+                "args": [
+                  {
+                    "op": "not",
+                    "args": [
+                      {
+                        "var": "in.member"
+                      }
+                    ]
+                  },
+                  {
+                    "op": "lt",
+                    "args": [
+                      {
+                        "var": "in.subtotal"
+                      },
+                      {
+                        "const": 100
+                      }
+                    ]
+                  }
+                ]
+              },
+              "ensures": {
+                "op": "eq",
+                "args": [
+                  {
+                    "var": "out.fee"
+                  },
+                  {
+                    "const": 15
+                  }
+                ]
+              },
+              "assumptions": []
+            },
+            "status": "passed",
+            "verdict": "proved",
+            "evidence": "formal"
+          },
+          {
+            "id": "P-001.PF-04",
+            "slug": "guest-40",
+            "name": "A guest with 40",
+            "description": "A guest with a 40 cart pays 15.",
+            "intent": "P-001.I-03",
+            "feature": "F-001",
+            "model": "shipping_fee",
+            "subject": "shipping",
+            "check": {
+              "kind": "scenario",
+              "input": {
+                "subtotal": 40,
+                "member": false
+              },
+              "expect": {
+                "op": "eq",
+                "args": [
+                  {
+                    "var": "out.fee"
+                  },
+                  {
+                    "const": 15
+                  }
+                ]
+              }
+            },
+            "status": "passed",
+            "verdict": "evidenced",
+            "evidence": "empirical"
+          }
+        ],
+        "supersedes": [],
+        "hash": "sha256:e50673df6a52b990963ca1051599f953241f7dddc27f6b49587abff74e7cba40",
+        "lastRun": {
+          "ok": false,
+          "outcomes": [
+            {
+              "proof": "P-001.PF-01",
+              "feature": "F-001",
+              "intent": "P-001.I-01",
+              "role": "proposal",
+              "verdict": "violated",
+              "passed": false,
+              "counterexample": {
+                "input": {
+                  "member": false,
+                  "subtotal": 100
+                },
+                "output": {
+                  "fee": 15
+                }
+              }
+            },
+            {
+              "proof": "P-001.PF-02",
+              "feature": "F-001",
+              "intent": "P-001.I-02",
+              "role": "proposal",
+              "verdict": "proved",
+              "passed": true
+            },
+            {
+              "proof": "P-001.PF-03",
+              "feature": "F-001",
+              "intent": "P-001.I-03",
+              "role": "proposal",
+              "verdict": "proved",
+              "passed": true
+            },
+            {
+              "proof": "P-001.PF-04",
+              "feature": "F-001",
+              "intent": "P-001.I-03",
+              "role": "proposal",
+              "verdict": "evidenced",
+              "passed": true
+            }
+          ],
+          "regressions": [],
+          "replacedStillPass": [],
+          "unproved": []
+        }
+      },
+      "stage": {
+        "stage": "testing",
+        "closed": false
+      },
+      "line": "✓ Proposed › ✓ In review › ✓ Implementing › ● Testing › ○ Done"
+    },
+    {
+      "name": "every proof passes",
+      "proposal": {
+        "lastro": "proposal/v1",
+        "id": "P-001",
+        "slug": "shipping-fee",
+        "name": "Shipping fee",
+        "description": "Charge shipping at checkout.",
+        "status": "proved",
+        "submittedBy": "ana",
+        "prose": "Orders of 100 or more ship free. Members always ship free. Every other order pays a flat shipping fee of 15.",
+        "baseline": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "intents": [
+          {
+            "id": "P-001.I-01",
+            "slug": "free-over-100",
+            "name": "Free over 100",
+            "description": "Orders of 100 or more ship free.",
+            "change": "add",
+            "feature": "F-001",
+            "provability": "formal",
+            "source": {
+              "quote": "Orders of 100 or more ship free.",
+              "start": 0,
+              "end": 32
+            },
+            "replaces": [],
+            "status": "approved",
+            "approvals": [
+              "ana"
+            ]
+          },
+          {
+            "id": "P-001.I-02",
+            "slug": "members-free",
+            "name": "Members ship free",
+            "description": "Members always ship free.",
+            "change": "add",
+            "feature": "F-001",
+            "provability": "formal",
+            "source": {
+              "quote": "Members always ship free.",
+              "start": 33,
+              "end": 58
+            },
+            "replaces": [],
+            "status": "approved",
+            "approvals": [
+              "ana"
+            ]
+          },
+          {
+            "id": "P-001.I-03",
+            "slug": "flat-fee",
+            "name": "Flat fee",
+            "description": "Every other order pays 15.",
+            "change": "add",
+            "feature": "F-001",
+            "provability": "formal",
+            "source": {
+              "quote": "Every other order pays a flat shipping fee of 15.",
+              "start": 59,
+              "end": 108
+            },
+            "replaces": [],
+            "status": "approved",
+            "approvals": [
+              "ana"
+            ]
+          }
+        ],
+        "features": [
+          {
+            "feature": "F-001",
+            "slug": "charge-shipping",
+            "change": "add",
+            "name": "Charge shipping",
+            "after": "Orders of 100 or more and members ship free; every other order pays 15.",
+            "intents": [
+              "P-001.I-01",
+              "P-001.I-02",
+              "P-001.I-03"
+            ]
+          }
+        ],
+        "decisions": [],
+        "threads": [],
+        "notPromised": [
+          "How fast the fee renders."
+        ],
+        "policy": {
+          "approvals": 1,
+          "submitterCanApprove": true
+        },
+        "proofs": [
+          {
+            "id": "P-001.PF-01",
+            "slug": "free-at-100",
+            "name": "Free at 100",
+            "description": "A subtotal of 100 or more ships free.",
+            "intent": "P-001.I-01",
+            "feature": "F-001",
+            "model": "shipping_fee",
+            "subject": "shipping",
+            "check": {
+              "kind": "clause",
+              "requires": {
+                "op": "ge",
+                "args": [
+                  {
+                    "var": "in.subtotal"
+                  },
+                  {
+                    "const": 100
+                  }
+                ]
+              },
+              "ensures": {
+                "op": "eq",
+                "args": [
+                  {
+                    "var": "out.fee"
+                  },
+                  {
+                    "const": 0
+                  }
+                ]
+              },
+              "assumptions": []
+            },
+            "status": "passed",
+            "verdict": "proved",
+            "evidence": "formal"
+          },
+          {
+            "id": "P-001.PF-02",
+            "slug": "members-free",
+            "name": "Members free",
+            "description": "Members always ship free.",
+            "intent": "P-001.I-02",
+            "feature": "F-001",
+            "model": "shipping_fee",
+            "subject": "shipping",
+            "check": {
+              "kind": "clause",
+              "requires": {
+                "var": "in.member"
+              },
+              "ensures": {
+                "op": "eq",
+                "args": [
+                  {
+                    "var": "out.fee"
+                  },
+                  {
+                    "const": 0
+                  }
+                ]
+              },
+              "assumptions": []
+            },
+            "status": "passed",
+            "verdict": "proved",
+            "evidence": "formal"
+          },
+          {
+            "id": "P-001.PF-03",
+            "slug": "pays-15",
+            "name": "Pays 15",
+            "description": "A non-member under 100 pays 15.",
+            "intent": "P-001.I-03",
+            "feature": "F-001",
+            "model": "shipping_fee",
+            "subject": "shipping",
+            "check": {
+              "kind": "clause",
+              "requires": {
+                "op": "and",
+                "args": [
+                  {
+                    "op": "not",
+                    "args": [
+                      {
+                        "var": "in.member"
+                      }
+                    ]
+                  },
+                  {
+                    "op": "lt",
+                    "args": [
+                      {
+                        "var": "in.subtotal"
+                      },
+                      {
+                        "const": 100
+                      }
+                    ]
+                  }
+                ]
+              },
+              "ensures": {
+                "op": "eq",
+                "args": [
+                  {
+                    "var": "out.fee"
+                  },
+                  {
+                    "const": 15
+                  }
+                ]
+              },
+              "assumptions": []
+            },
+            "status": "passed",
+            "verdict": "proved",
+            "evidence": "formal"
+          },
+          {
+            "id": "P-001.PF-04",
+            "slug": "guest-40",
+            "name": "A guest with 40",
+            "description": "A guest with a 40 cart pays 15.",
+            "intent": "P-001.I-03",
+            "feature": "F-001",
+            "model": "shipping_fee",
+            "subject": "shipping",
+            "check": {
+              "kind": "scenario",
+              "input": {
+                "subtotal": 40,
+                "member": false
+              },
+              "expect": {
+                "op": "eq",
+                "args": [
+                  {
+                    "var": "out.fee"
+                  },
+                  {
+                    "const": 15
+                  }
+                ]
+              }
+            },
+            "status": "passed",
+            "verdict": "evidenced",
+            "evidence": "empirical"
+          }
+        ],
+        "supersedes": [],
+        "hash": "sha256:e50673df6a52b990963ca1051599f953241f7dddc27f6b49587abff74e7cba40",
+        "lastRun": {
+          "ok": true,
+          "outcomes": [
+            {
+              "proof": "P-001.PF-01",
+              "feature": "F-001",
+              "intent": "P-001.I-01",
+              "role": "proposal",
+              "verdict": "proved",
+              "passed": true
+            },
+            {
+              "proof": "P-001.PF-02",
+              "feature": "F-001",
+              "intent": "P-001.I-02",
+              "role": "proposal",
+              "verdict": "proved",
+              "passed": true
+            },
+            {
+              "proof": "P-001.PF-03",
+              "feature": "F-001",
+              "intent": "P-001.I-03",
+              "role": "proposal",
+              "verdict": "proved",
+              "passed": true
+            },
+            {
+              "proof": "P-001.PF-04",
+              "feature": "F-001",
+              "intent": "P-001.I-03",
+              "role": "proposal",
+              "verdict": "evidenced",
+              "passed": true
+            }
+          ],
+          "regressions": [],
+          "replacedStillPass": [],
+          "unproved": []
+        }
+      },
+      "stage": {
+        "stage": "done",
+        "outcome": "proved",
+        "closed": false
+      },
+      "line": "✓ Proposed › ✓ In review › ✓ Implementing › ✓ Testing › ● Done (proved)"
+    },
+    {
+      "name": "applied",
+      "proposal": {
+        "lastro": "proposal/v1",
+        "id": "P-001",
+        "slug": "shipping-fee",
+        "name": "Shipping fee",
+        "description": "Charge shipping at checkout.",
+        "status": "applied",
+        "submittedBy": "ana",
+        "prose": "Orders of 100 or more ship free. Members always ship free. Every other order pays a flat shipping fee of 15.",
+        "baseline": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "intents": [
+          {
+            "id": "P-001.I-01",
+            "slug": "free-over-100",
+            "name": "Free over 100",
+            "description": "Orders of 100 or more ship free.",
+            "change": "add",
+            "feature": "F-001",
+            "provability": "formal",
+            "source": {
+              "quote": "Orders of 100 or more ship free.",
+              "start": 0,
+              "end": 32
+            },
+            "replaces": [],
+            "status": "approved",
+            "approvals": [
+              "ana"
+            ]
+          },
+          {
+            "id": "P-001.I-02",
+            "slug": "members-free",
+            "name": "Members ship free",
+            "description": "Members always ship free.",
+            "change": "add",
+            "feature": "F-001",
+            "provability": "formal",
+            "source": {
+              "quote": "Members always ship free.",
+              "start": 33,
+              "end": 58
+            },
+            "replaces": [],
+            "status": "approved",
+            "approvals": [
+              "ana"
+            ]
+          },
+          {
+            "id": "P-001.I-03",
+            "slug": "flat-fee",
+            "name": "Flat fee",
+            "description": "Every other order pays 15.",
+            "change": "add",
+            "feature": "F-001",
+            "provability": "formal",
+            "source": {
+              "quote": "Every other order pays a flat shipping fee of 15.",
+              "start": 59,
+              "end": 108
+            },
+            "replaces": [],
+            "status": "approved",
+            "approvals": [
+              "ana"
+            ]
+          }
+        ],
+        "features": [
+          {
+            "feature": "F-001",
+            "slug": "charge-shipping",
+            "change": "add",
+            "name": "Charge shipping",
+            "after": "Orders of 100 or more and members ship free; every other order pays 15.",
+            "intents": [
+              "P-001.I-01",
+              "P-001.I-02",
+              "P-001.I-03"
+            ]
+          }
+        ],
+        "decisions": [],
+        "threads": [],
+        "notPromised": [
+          "How fast the fee renders."
+        ],
+        "policy": {
+          "approvals": 1,
+          "submitterCanApprove": true
+        },
+        "proofs": [
+          {
+            "id": "P-001.PF-01",
+            "slug": "free-at-100",
+            "name": "Free at 100",
+            "description": "A subtotal of 100 or more ships free.",
+            "intent": "P-001.I-01",
+            "feature": "F-001",
+            "model": "shipping_fee",
+            "subject": "shipping",
+            "check": {
+              "kind": "clause",
+              "requires": {
+                "op": "ge",
+                "args": [
+                  {
+                    "var": "in.subtotal"
+                  },
+                  {
+                    "const": 100
+                  }
+                ]
+              },
+              "ensures": {
+                "op": "eq",
+                "args": [
+                  {
+                    "var": "out.fee"
+                  },
+                  {
+                    "const": 0
+                  }
+                ]
+              },
+              "assumptions": []
+            },
+            "status": "passed",
+            "verdict": "proved",
+            "evidence": "formal"
+          },
+          {
+            "id": "P-001.PF-02",
+            "slug": "members-free",
+            "name": "Members free",
+            "description": "Members always ship free.",
+            "intent": "P-001.I-02",
+            "feature": "F-001",
+            "model": "shipping_fee",
+            "subject": "shipping",
+            "check": {
+              "kind": "clause",
+              "requires": {
+                "var": "in.member"
+              },
+              "ensures": {
+                "op": "eq",
+                "args": [
+                  {
+                    "var": "out.fee"
+                  },
+                  {
+                    "const": 0
+                  }
+                ]
+              },
+              "assumptions": []
+            },
+            "status": "passed",
+            "verdict": "proved",
+            "evidence": "formal"
+          },
+          {
+            "id": "P-001.PF-03",
+            "slug": "pays-15",
+            "name": "Pays 15",
+            "description": "A non-member under 100 pays 15.",
+            "intent": "P-001.I-03",
+            "feature": "F-001",
+            "model": "shipping_fee",
+            "subject": "shipping",
+            "check": {
+              "kind": "clause",
+              "requires": {
+                "op": "and",
+                "args": [
+                  {
+                    "op": "not",
+                    "args": [
+                      {
+                        "var": "in.member"
+                      }
+                    ]
+                  },
+                  {
+                    "op": "lt",
+                    "args": [
+                      {
+                        "var": "in.subtotal"
+                      },
+                      {
+                        "const": 100
+                      }
+                    ]
+                  }
+                ]
+              },
+              "ensures": {
+                "op": "eq",
+                "args": [
+                  {
+                    "var": "out.fee"
+                  },
+                  {
+                    "const": 15
+                  }
+                ]
+              },
+              "assumptions": []
+            },
+            "status": "passed",
+            "verdict": "proved",
+            "evidence": "formal"
+          },
+          {
+            "id": "P-001.PF-04",
+            "slug": "guest-40",
+            "name": "A guest with 40",
+            "description": "A guest with a 40 cart pays 15.",
+            "intent": "P-001.I-03",
+            "feature": "F-001",
+            "model": "shipping_fee",
+            "subject": "shipping",
+            "check": {
+              "kind": "scenario",
+              "input": {
+                "subtotal": 40,
+                "member": false
+              },
+              "expect": {
+                "op": "eq",
+                "args": [
+                  {
+                    "var": "out.fee"
+                  },
+                  {
+                    "const": 15
+                  }
+                ]
+              }
+            },
+            "status": "passed",
+            "verdict": "evidenced",
+            "evidence": "empirical"
+          }
+        ],
+        "supersedes": [],
+        "hash": "sha256:e50673df6a52b990963ca1051599f953241f7dddc27f6b49587abff74e7cba40",
+        "lastRun": {
+          "ok": true,
+          "outcomes": [
+            {
+              "proof": "P-001.PF-01",
+              "feature": "F-001",
+              "intent": "P-001.I-01",
+              "role": "proposal",
+              "verdict": "proved",
+              "passed": true
+            },
+            {
+              "proof": "P-001.PF-02",
+              "feature": "F-001",
+              "intent": "P-001.I-02",
+              "role": "proposal",
+              "verdict": "proved",
+              "passed": true
+            },
+            {
+              "proof": "P-001.PF-03",
+              "feature": "F-001",
+              "intent": "P-001.I-03",
+              "role": "proposal",
+              "verdict": "proved",
+              "passed": true
+            },
+            {
+              "proof": "P-001.PF-04",
+              "feature": "F-001",
+              "intent": "P-001.I-03",
+              "role": "proposal",
+              "verdict": "evidenced",
+              "passed": true
+            }
+          ],
+          "regressions": [],
+          "replacedStillPass": [],
+          "unproved": []
+        }
+      },
+      "stage": {
+        "stage": "done",
+        "outcome": "applied",
+        "closed": false
+      },
+      "line": "✓ Proposed › ✓ In review › ✓ Implementing › ✓ Testing › ● Done (applied)"
+    },
+    {
+      "name": "closed while testing",
+      "proposal": {
+        "lastro": "proposal/v1",
+        "id": "P-001",
+        "slug": "shipping-fee",
+        "name": "Shipping fee",
+        "description": "Charge shipping at checkout.",
+        "status": "closed",
+        "submittedBy": "ana",
+        "prose": "Orders of 100 or more ship free. Members always ship free. Every other order pays a flat shipping fee of 15.",
+        "baseline": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "intents": [
+          {
+            "id": "P-001.I-01",
+            "slug": "free-over-100",
+            "name": "Free over 100",
+            "description": "Orders of 100 or more ship free.",
+            "change": "add",
+            "feature": "F-001",
+            "provability": "formal",
+            "source": {
+              "quote": "Orders of 100 or more ship free.",
+              "start": 0,
+              "end": 32
+            },
+            "replaces": [],
+            "status": "approved",
+            "approvals": [
+              "ana"
+            ]
+          },
+          {
+            "id": "P-001.I-02",
+            "slug": "members-free",
+            "name": "Members ship free",
+            "description": "Members always ship free.",
+            "change": "add",
+            "feature": "F-001",
+            "provability": "formal",
+            "source": {
+              "quote": "Members always ship free.",
+              "start": 33,
+              "end": 58
+            },
+            "replaces": [],
+            "status": "approved",
+            "approvals": [
+              "ana"
+            ]
+          },
+          {
+            "id": "P-001.I-03",
+            "slug": "flat-fee",
+            "name": "Flat fee",
+            "description": "Every other order pays 15.",
+            "change": "add",
+            "feature": "F-001",
+            "provability": "formal",
+            "source": {
+              "quote": "Every other order pays a flat shipping fee of 15.",
+              "start": 59,
+              "end": 108
+            },
+            "replaces": [],
+            "status": "approved",
+            "approvals": [
+              "ana"
+            ]
+          }
+        ],
+        "features": [
+          {
+            "feature": "F-001",
+            "slug": "charge-shipping",
+            "change": "add",
+            "name": "Charge shipping",
+            "after": "Orders of 100 or more and members ship free; every other order pays 15.",
+            "intents": [
+              "P-001.I-01",
+              "P-001.I-02",
+              "P-001.I-03"
+            ]
+          }
+        ],
+        "decisions": [],
+        "threads": [],
+        "notPromised": [
+          "How fast the fee renders."
+        ],
+        "policy": {
+          "approvals": 1,
+          "submitterCanApprove": true
+        },
+        "proofs": [
+          {
+            "id": "P-001.PF-01",
+            "slug": "free-at-100",
+            "name": "Free at 100",
+            "description": "A subtotal of 100 or more ships free.",
+            "intent": "P-001.I-01",
+            "feature": "F-001",
+            "model": "shipping_fee",
+            "subject": "shipping",
+            "check": {
+              "kind": "clause",
+              "requires": {
+                "op": "ge",
+                "args": [
+                  {
+                    "var": "in.subtotal"
+                  },
+                  {
+                    "const": 100
+                  }
+                ]
+              },
+              "ensures": {
+                "op": "eq",
+                "args": [
+                  {
+                    "var": "out.fee"
+                  },
+                  {
+                    "const": 0
+                  }
+                ]
+              },
+              "assumptions": []
+            },
+            "status": "failed",
+            "verdict": "violated",
+            "evidence": "empirical"
+          },
+          {
+            "id": "P-001.PF-02",
+            "slug": "members-free",
+            "name": "Members free",
+            "description": "Members always ship free.",
+            "intent": "P-001.I-02",
+            "feature": "F-001",
+            "model": "shipping_fee",
+            "subject": "shipping",
+            "check": {
+              "kind": "clause",
+              "requires": {
+                "var": "in.member"
+              },
+              "ensures": {
+                "op": "eq",
+                "args": [
+                  {
+                    "var": "out.fee"
+                  },
+                  {
+                    "const": 0
+                  }
+                ]
+              },
+              "assumptions": []
+            },
+            "status": "passed",
+            "verdict": "proved",
+            "evidence": "formal"
+          },
+          {
+            "id": "P-001.PF-03",
+            "slug": "pays-15",
+            "name": "Pays 15",
+            "description": "A non-member under 100 pays 15.",
+            "intent": "P-001.I-03",
+            "feature": "F-001",
+            "model": "shipping_fee",
+            "subject": "shipping",
+            "check": {
+              "kind": "clause",
+              "requires": {
+                "op": "and",
+                "args": [
+                  {
+                    "op": "not",
+                    "args": [
+                      {
+                        "var": "in.member"
+                      }
+                    ]
+                  },
+                  {
+                    "op": "lt",
+                    "args": [
+                      {
+                        "var": "in.subtotal"
+                      },
+                      {
+                        "const": 100
+                      }
+                    ]
+                  }
+                ]
+              },
+              "ensures": {
+                "op": "eq",
+                "args": [
+                  {
+                    "var": "out.fee"
+                  },
+                  {
+                    "const": 15
+                  }
+                ]
+              },
+              "assumptions": []
+            },
+            "status": "passed",
+            "verdict": "proved",
+            "evidence": "formal"
+          },
+          {
+            "id": "P-001.PF-04",
+            "slug": "guest-40",
+            "name": "A guest with 40",
+            "description": "A guest with a 40 cart pays 15.",
+            "intent": "P-001.I-03",
+            "feature": "F-001",
+            "model": "shipping_fee",
+            "subject": "shipping",
+            "check": {
+              "kind": "scenario",
+              "input": {
+                "subtotal": 40,
+                "member": false
+              },
+              "expect": {
+                "op": "eq",
+                "args": [
+                  {
+                    "var": "out.fee"
+                  },
+                  {
+                    "const": 15
+                  }
+                ]
+              }
+            },
+            "status": "passed",
+            "verdict": "evidenced",
+            "evidence": "empirical"
+          }
+        ],
+        "supersedes": [],
+        "hash": "sha256:e50673df6a52b990963ca1051599f953241f7dddc27f6b49587abff74e7cba40",
+        "lastRun": {
+          "ok": false,
+          "outcomes": [
+            {
+              "proof": "P-001.PF-01",
+              "feature": "F-001",
+              "intent": "P-001.I-01",
+              "role": "proposal",
+              "verdict": "violated",
+              "passed": false,
+              "counterexample": {
+                "input": {
+                  "member": false,
+                  "subtotal": 100
+                },
+                "output": {
+                  "fee": 15
+                }
+              }
+            },
+            {
+              "proof": "P-001.PF-02",
+              "feature": "F-001",
+              "intent": "P-001.I-02",
+              "role": "proposal",
+              "verdict": "proved",
+              "passed": true
+            },
+            {
+              "proof": "P-001.PF-03",
+              "feature": "F-001",
+              "intent": "P-001.I-03",
+              "role": "proposal",
+              "verdict": "proved",
+              "passed": true
+            },
+            {
+              "proof": "P-001.PF-04",
+              "feature": "F-001",
+              "intent": "P-001.I-03",
+              "role": "proposal",
+              "verdict": "evidenced",
+              "passed": true
+            }
+          ],
+          "regressions": [],
+          "replacedStillPass": [],
+          "unproved": []
+        }
+      },
+      "stage": {
+        "stage": "testing",
+        "closed": true
+      },
+      "line": "✓ Proposed › ✓ In review › ✓ Implementing › ● Testing › ○ Done · closed"
+    },
+    {
+      "name": "closed before any review",
+      "proposal": {
+        "lastro": "proposal/v1",
+        "id": "P-001",
+        "slug": "shipping-fee",
+        "name": "Shipping fee",
+        "description": "Charge shipping at checkout.",
+        "status": "closed",
+        "submittedBy": "ana",
+        "prose": "Orders of 100 or more ship free. Members always ship free. Every other order pays a flat shipping fee of 15.",
+        "baseline": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "intents": [
+          {
+            "id": "P-001.I-01",
+            "slug": "free-over-100",
+            "name": "Free over 100",
+            "description": "Orders of 100 or more ship free.",
+            "change": "add",
+            "feature": "F-001",
+            "provability": "formal",
+            "source": {
+              "quote": "Orders of 100 or more ship free.",
+              "start": 0,
+              "end": 32
+            },
+            "replaces": [],
+            "status": "proposed",
+            "approvals": []
+          },
+          {
+            "id": "P-001.I-02",
+            "slug": "members-free",
+            "name": "Members ship free",
+            "description": "Members always ship free.",
+            "change": "add",
+            "feature": "F-001",
+            "provability": "formal",
+            "source": {
+              "quote": "Members always ship free.",
+              "start": 33,
+              "end": 58
+            },
+            "replaces": [],
+            "status": "proposed",
+            "approvals": []
+          },
+          {
+            "id": "P-001.I-03",
+            "slug": "flat-fee",
+            "name": "Flat fee",
+            "description": "Every other order pays 15.",
+            "change": "add",
+            "feature": "F-001",
+            "provability": "formal",
+            "source": {
+              "quote": "Every other order pays a flat shipping fee of 15.",
+              "start": 59,
+              "end": 108
+            },
+            "replaces": [],
+            "status": "proposed",
+            "approvals": []
+          }
+        ],
+        "features": [
+          {
+            "feature": "F-001",
+            "slug": "charge-shipping",
+            "change": "add",
+            "name": "Charge shipping",
+            "after": "Orders of 100 or more and members ship free; every other order pays 15.",
+            "intents": [
+              "P-001.I-01",
+              "P-001.I-02",
+              "P-001.I-03"
+            ]
+          }
+        ],
+        "decisions": [],
+        "threads": [],
+        "notPromised": [
+          "How fast the fee renders."
+        ],
+        "policy": {
+          "approvals": 1,
+          "submitterCanApprove": true
+        },
+        "proofs": [],
+        "supersedes": []
+      },
+      "stage": {
+        "stage": "proposed",
+        "closed": true
+      },
+      "line": "● Proposed › ○ In review › ○ Implementing › ○ Testing › ○ Done · closed"
+    },
+    {
+      "name": "sent back to review after a run",
+      "proposal": {
+        "lastro": "proposal/v1",
+        "id": "P-001",
+        "slug": "shipping-fee",
+        "name": "Shipping fee",
+        "description": "Charge shipping at checkout.",
+        "status": "changes-requested",
+        "submittedBy": "ana",
+        "prose": "Orders of 100 or more ship free. Members always ship free. Every other order pays a flat shipping fee of 15.",
+        "baseline": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "intents": [
+          {
+            "id": "P-001.I-01",
+            "slug": "free-over-100",
+            "name": "Free over 100",
+            "description": "Orders of 100 or more ship free.",
+            "change": "add",
+            "feature": "F-001",
+            "provability": "formal",
+            "source": {
+              "quote": "Orders of 100 or more ship free.",
+              "start": 0,
+              "end": 32
+            },
+            "replaces": [],
+            "status": "approved",
+            "approvals": [
+              "ana"
+            ]
+          },
+          {
+            "id": "P-001.I-02",
+            "slug": "members-free",
+            "name": "Members ship free",
+            "description": "Members always ship free.",
+            "change": "add",
+            "feature": "F-001",
+            "provability": "formal",
+            "source": {
+              "quote": "Members always ship free.",
+              "start": 33,
+              "end": 58
+            },
+            "replaces": [],
+            "status": "approved",
+            "approvals": [
+              "ana"
+            ]
+          },
+          {
+            "id": "P-001.I-03",
+            "slug": "flat-fee",
+            "name": "Flat fee",
+            "description": "Every other order pays 15.",
+            "change": "add",
+            "feature": "F-001",
+            "provability": "formal",
+            "source": {
+              "quote": "Every other order pays a flat shipping fee of 15.",
+              "start": 59,
+              "end": 108
+            },
+            "replaces": [],
+            "status": "rejected",
+            "approvals": [],
+            "reviewNote": "not now (ana)"
+          }
+        ],
+        "features": [
+          {
+            "feature": "F-001",
+            "slug": "charge-shipping",
+            "change": "add",
+            "name": "Charge shipping",
+            "after": "Orders of 100 or more and members ship free; every other order pays 15.",
+            "intents": [
+              "P-001.I-01",
+              "P-001.I-02",
+              "P-001.I-03"
+            ],
+            "stale": true
+          }
+        ],
+        "decisions": [],
+        "threads": [],
+        "notPromised": [
+          "How fast the fee renders."
+        ],
+        "policy": {
+          "approvals": 1,
+          "submitterCanApprove": true
+        },
+        "proofs": [],
+        "supersedes": []
+      },
+      "stage": {
+        "stage": "in-review",
+        "closed": false
+      },
+      "line": "✓ Proposed › ● In review › ○ Implementing › ○ Testing › ○ Done"
+    },
+    {
+      "name": "a derivation raised a decision",
+      "proposal": {
+        "lastro": "proposal/v1",
+        "id": "P-001",
+        "slug": "shipping-fee",
+        "name": "Shipping fee",
+        "description": "Charge shipping at checkout.",
+        "status": "changes-requested",
+        "submittedBy": "ana",
+        "prose": "Orders of 100 or more ship free. Members always ship free. Every other order pays a flat shipping fee of 15.",
+        "baseline": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "intents": [
+          {
+            "id": "P-001.I-01",
+            "slug": "free-over-100",
+            "name": "Free over 100",
+            "description": "Orders of 100 or more ship free.",
+            "change": "add",
+            "feature": "F-001",
+            "provability": "formal",
+            "source": {
+              "quote": "Orders of 100 or more ship free.",
+              "start": 0,
+              "end": 32
+            },
+            "replaces": [],
+            "status": "approved",
+            "approvals": [
+              "ana"
+            ]
+          },
+          {
+            "id": "P-001.I-02",
+            "slug": "members-free",
+            "name": "Members ship free",
+            "description": "Members always ship free.",
+            "change": "add",
+            "feature": "F-001",
+            "provability": "formal",
+            "source": {
+              "quote": "Members always ship free.",
+              "start": 33,
+              "end": 58
+            },
+            "replaces": [],
+            "status": "approved",
+            "approvals": [
+              "ana"
+            ]
+          },
+          {
+            "id": "P-001.I-03",
+            "slug": "flat-fee",
+            "name": "Flat fee",
+            "description": "Every other order pays 15.",
+            "change": "add",
+            "feature": "F-001",
+            "provability": "formal",
+            "source": {
+              "quote": "Every other order pays a flat shipping fee of 15.",
+              "start": 59,
+              "end": 108
+            },
+            "replaces": [],
+            "status": "approved",
+            "approvals": [
+              "ana"
+            ]
+          }
+        ],
+        "features": [
+          {
+            "feature": "F-001",
+            "slug": "charge-shipping",
+            "change": "add",
+            "name": "Charge shipping",
+            "after": "Orders of 100 or more and members ship free; every other order pays 15.",
+            "intents": [
+              "P-001.I-01",
+              "P-001.I-02",
+              "P-001.I-03"
+            ]
+          }
+        ],
+        "decisions": [
+          {
+            "id": "D1",
+            "slug": "which",
+            "name": "Which",
+            "origin": "derivation",
+            "question": "Which members?",
+            "options": [
+              {
+                "label": "All",
+                "consequence": "a"
+              },
+              {
+                "label": "Gold",
+                "consequence": "b"
+              }
+            ],
+            "recommended": 0,
+            "intents": [
+              "P-001.I-02"
+            ]
+          }
+        ],
+        "threads": [],
+        "notPromised": [
+          "How fast the fee renders."
+        ],
+        "policy": {
+          "approvals": 1,
+          "submitterCanApprove": true
+        },
+        "proofs": [],
+        "supersedes": []
+      },
+      "stage": {
+        "stage": "in-review",
+        "closed": false
+      },
+      "line": "✓ Proposed › ● In review › ○ Implementing › ○ Testing › ○ Done"
+    }
+  ],
+  "steps": [
+    {
+      "before": -1,
+      "after": 0,
+      "record": {
+        "stage": "proposed",
+        "closed": false,
+        "at": "T"
+      }
+    },
+    {
+      "before": 0,
+      "after": 1,
+      "record": {
+        "stage": "in-review",
+        "closed": false,
+        "at": "T"
+      }
+    },
+    {
+      "before": 1,
+      "after": 4,
+      "record": {
+        "stage": "implementing",
+        "closed": false,
+        "at": "T"
+      }
+    },
+    {
+      "before": 4,
+      "after": 5,
+      "record": null
+    },
+    {
+      "before": 5,
+      "after": 6,
+      "record": {
+        "stage": "testing",
+        "closed": false,
+        "at": "T"
+      }
+    },
+    {
+      "before": 6,
+      "after": 6,
+      "record": null
+    },
+    {
+      "before": 6,
+      "after": 7,
+      "record": {
+        "stage": "done",
+        "outcome": "proved",
+        "closed": false,
+        "at": "T"
+      }
+    },
+    {
+      "before": 7,
+      "after": 8,
+      "record": {
+        "stage": "done",
+        "outcome": "applied",
+        "closed": false,
+        "at": "T"
+      }
+    },
+    {
+      "before": 6,
+      "after": 11,
+      "record": {
+        "stage": "in-review",
+        "closed": false,
+        "at": "T",
+        "back": true
+      }
+    },
+    {
+      "before": 5,
+      "after": 12,
+      "record": {
+        "stage": "in-review",
+        "closed": false,
+        "at": "T",
+        "back": true
+      }
+    },
+    {
+      "before": 6,
+      "after": 9,
+      "record": {
+        "stage": "testing",
+        "closed": true,
+        "at": "T"
+      }
+    }
+  ]
+}

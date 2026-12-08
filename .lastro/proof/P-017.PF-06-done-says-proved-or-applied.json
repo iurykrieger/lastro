@@ -1,0 +1,82 @@
+{
+  "id": "P-017.PF-06",
+  "slug": "done-says-proved-or-applied",
+  "name": "Done says proved or applied",
+  "description": "An open proposal's outcome is applied when applied, proved when proved, and none before.",
+  "intent": "P-017.I-01",
+  "feature": "F-084",
+  "model": "proposal_stage",
+  "subject": "proposal_stage",
+  "check": {
+    "kind": "clause",
+    "ensures": {
+      "op": "implies",
+      "args": [
+        {
+          "op": "not",
+          "args": [
+            {
+              "var": "in.closed"
+            }
+          ]
+        },
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "out.outcome"
+            },
+            {
+              "op": "ite",
+              "args": [
+                {
+                  "op": "eq",
+                  "args": [
+                    {
+                      "var": "in.reached"
+                    },
+                    {
+                      "const": "applied"
+                    }
+                  ]
+                },
+                {
+                  "const": "applied"
+                },
+                {
+                  "op": "ite",
+                  "args": [
+                    {
+                      "op": "eq",
+                      "args": [
+                        {
+                          "var": "in.reached"
+                        },
+                        {
+                          "const": "proved"
+                        }
+                      ]
+                    },
+                    {
+                      "const": "proved"
+                    },
+                    {
+                      "const": "none"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "says whether only proved or also applied"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

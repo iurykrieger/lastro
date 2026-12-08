@@ -1,0 +1,48 @@
+{
+  "id": "P-017.PF-10",
+  "slug": "sent-back-to-in-review",
+  "name": "Sent back to In review",
+  "description": "A re-extraction or a derivation that sends intents back, from Implementing or Testing, moves the proposal to In review and logs a step back.",
+  "intent": "P-017.I-03",
+  "feature": "F-084",
+  "model": "stage_step_back",
+  "subject": "stage_step_back",
+  "check": {
+    "kind": "clause",
+    "ensures": {
+      "op": "and",
+      "args": [
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "out.stage"
+            },
+            {
+              "const": "in-review"
+            }
+          ]
+        },
+        {
+          "op": "and",
+          "args": [
+            {
+              "var": "out.back"
+            },
+            {
+              "var": "out.logged"
+            }
+          ]
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "the proposal's stage goes back to In review",
+    "the graph shows the step back"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

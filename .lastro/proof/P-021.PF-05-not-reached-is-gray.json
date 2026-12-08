@@ -1,0 +1,43 @@
+{
+  "id": "P-021.PF-05",
+  "slug": "not-reached-is-gray",
+  "name": "A stage not reached is gray",
+  "description": "A stage not reached yet looks waiting (gray).",
+  "intent": "P-021.I-02",
+  "feature": "F-084",
+  "model": "stage_look",
+  "subject": "stage_look",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "in.state"
+        },
+        {
+          "const": "todo"
+        }
+      ]
+    },
+    "ensures": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "out.look"
+        },
+        {
+          "const": "waiting"
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "a stage not reached yet",
+    "is gray"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

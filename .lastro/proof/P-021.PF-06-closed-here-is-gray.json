@@ -1,0 +1,55 @@
+{
+  "id": "P-021.PF-06",
+  "slug": "closed-here-is-gray",
+  "name": "The stage where it closed is gray",
+  "description": "On a closed proposal, the current stage looks stopped (gray, closed here).",
+  "intent": "P-021.I-02",
+  "feature": "F-084",
+  "model": "stage_look",
+  "subject": "stage_look",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "and",
+      "args": [
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "in.state"
+            },
+            {
+              "const": "current"
+            }
+          ]
+        },
+        {
+          "var": "in.closed"
+        }
+      ]
+    },
+    "ensures": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "out.look"
+        },
+        {
+          "const": "stopped"
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "on a closed proposal",
+    "the stage where it was closed",
+    "is gray and says \"closed here\""
+  ],
+  "replaces": [
+    "P-017.PF-09"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

@@ -82,6 +82,11 @@ export {
   machinesAgree,
   supersedesOf,
   withStatus,
+  PROPOSAL_STAGES,
+  STAGE_LABELS,
+  isReviewStarted,
+  proposalStage,
+  stageLine,
 } from "./proposal.js";
 export type {
   Applied,
@@ -100,6 +105,8 @@ export type {
   ProposalPolicy,
   ProposalRun,
   ProposalStatus,
+  ProposalStage,
+  ProposalStageName,
   ProposeInput,
   ProposeOut,
   RunOptions,

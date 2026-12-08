@@ -1,0 +1,63 @@
+{
+  "model": "stage_ui_tests",
+  "subject": "stage_ui_tests",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "test": "graph"
+      },
+      "after": {
+        "present": false
+      }
+    },
+    {
+      "input": {
+        "test": "step-back"
+      },
+      "after": {
+        "present": true
+      }
+    },
+    {
+      "input": {
+        "test": "closed"
+      },
+      "after": {
+        "present": true
+      }
+    },
+    {
+      "input": {
+        "test": "select"
+      },
+      "after": {
+        "present": true
+      }
+    },
+    {
+      "input": {
+        "test": "list"
+      },
+      "after": {
+        "present": true
+      }
+    },
+    {
+      "input": {
+        "test": "board"
+      },
+      "after": {
+        "present": true
+      }
+    },
+    {
+      "input": {
+        "test": "pane"
+      },
+      "after": {
+        "present": true
+      }
+    }
+  ]
+}

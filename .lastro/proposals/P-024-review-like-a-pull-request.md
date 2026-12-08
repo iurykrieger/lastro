@@ -19,10 +19,10 @@ Switching the language changes the app's own words; the text of intents, feature
 was written in.
 
 Under the proposal's title, status and one line of who wants to change how many features with how many intents, the
-page has four tabs like a pull request: Conversation, Features changed, Proofs and Runs. Each tab has its own address,
+page has four tabs like a pull request: Conversation, Changes, Proofs and Runs. Each tab has its own address,
 so a link or a reload opens the same tab.
 
-## Features changed
+## Changes
 
 A side menu lists the features the proposal changes. Selecting a feature shows its intents under it in the menu, each
 with a dot for its status: green approved, red changes requested, amber waiting for the current reviewer. Above the
@@ -71,7 +71,7 @@ setup is kept in `.lastro/`.
 
 ## Proofs
 
-The Proofs tab has the same layout as Features changed: a side menu on the left and the selected item's details on the
+The Proofs tab has the same layout as Changes: a side menu on the left and the selected item's details on the
 right. In the menu the intents are the top-level items, and each intent lists its proofs under it, each with a dot for
 its result: green passing, red failing, gray not run yet. An intent with no proofs yet says they are derived once it is
 approved.
@@ -96,9 +96,9 @@ history across runs and the log, with actions to run it again, open the brief an
 ## Pull requests
 
 Once the proposal is implemented, the Conversation tab's right sidebar lists the pull requests that implement it, under
-the stage, as a stack in GitHub's stacked pull request pattern: the base branch at the bottom and each pull request on
-top of the one it merges into, joined by a line. Each pull request shows its number and title, which link to it on
-GitHub, its branch and the branch it merges into, the intents it implements (each opens that intent), and its checks:
+the stage, as a stack in GitHub's stacked pull request pattern: the pull request that merges first at the bottom and each
+pull request on top of the one it builds on, joined by a line, with no branch names. Each pull request shows its
+number and title, which open its page on GitHub, the intents it implements (each opens that intent), and its checks:
 passing, failing or pending, with how many checks passed and the proofs that failed or did not run. A count over the
 stack says how many pull requests pass, fail and are pending. The list comes from the pull requests the proposal links;
 with none linked, the section says no pull request implements the proposal yet.

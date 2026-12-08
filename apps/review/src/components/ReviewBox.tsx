@@ -1,21 +1,17 @@
-import { CheckCircle2, CircleDashed, Lock } from "lucide-react";
+import { CircleDashed, Lock } from "lucide-react";
+import { StageSteps, type StageCheck } from "@lastro/ui/components/stage-steps";
 import { countedApprovals, isProposalApproved, localizeMessage, pendingProposal, type Proposal } from "@lastro/sdk";
 import { Person } from "@/components/bits";
 import { counts, need } from "@/lib/review";
+import type { stagesOf } from "@/lib/stages";
 import { cn } from "@/lib/utils";
 import { plural, t, textLanguage } from "@/lib/i18n";
 
-function Row({ ok, children }: { ok: boolean; children: React.ReactNode }) {
-  return (
-    <li className="flex items-start gap-2">
-      {ok ? <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-proved" aria-label={t("done")} /> : <CircleDashed className="mt-0.5 size-4 shrink-0 text-evidence" aria-label={t("pending")} />}
-      <span>{children}</span>
-    </li>
-  );
-}
-
-/** The merge box: what still blocks the proposal's approval, under its policy, and who reviewed what. */
-export function ReviewBox({ p }: { p: Proposal }) {
+/**
+ * The merge box: the proposal's stages as a vertical checklist (P-017), with what still blocks the approval as the
+ * checks of In review, then the policy and who reviewed what.
+ */
+export function ReviewBox({ p, stages, onSelect }: { p: Proposal; stages: ReturnType<typeof stagesOf>; onSelect?: (stage: string) => void }) {
   const pending = pendingProposal(p);
   const c = counts(p);
   const approved = isProposalApproved(p);
@@ -25,23 +21,35 @@ export function ReviewBox({ p }: { p: Proposal }) {
   const people = new Map<string, number>();
   for (const it of p.intents) for (const a of countedApprovals(p, it)) people.set(a, (people.get(a) ?? 0) + 1);
 
+  const review: StageCheck[] = [
+    {
+      ok: c.settled === p.intents.length,
+      text: t("{settled} of {total} intents settled", { settled: c.settled, total: p.intents.length }),
+      note: t("{approved} approved · {amended} amended · {rejected} rejected · {proposed} to review", { approved: c.approved, amended: c.amended, rejected: c.rejected, proposed: c.proposed }),
+    },
+    { ok: openDecisions === 0, text: openDecisions ? plural(openDecisions, "{n} decision to answer", "{n} decisions to answer") : t("Every decision answered") },
+    { ok: openThreads === 0, text: openThreads ? plural(openThreads, "{n} open thread", "{n} open threads") : t("No open threads") },
+    { ok: stale === 0, text: stale ? plural(stale, "{n} use case with a stale after", "{n} use cases with a stale after") : t("Every after is current") },
+  ];
+
   return (
     <aside className="grid gap-4 rounded-xl border bg-card p-4 text-sm" aria-label={t("Review status")} data-testid="review-box">
       <div className={cn("flex items-center gap-2 font-semibold", approved ? "text-proved" : "text-foreground")}>
         {approved ? <Lock className="size-4" aria-hidden /> : <CircleDashed className="size-4 text-evidence" aria-hidden />}
         {approved ? t("Approved: the intents are the brief") : pending.length ? plural(pending.length, "{n} item blocks approval", "{n} items block approval") : t("Ready to approve")}
       </div>
-      <ul className="grid gap-1.5">
-        <Row ok={c.settled === p.intents.length}>
-          {t("{settled} of {total} intents settled", { settled: c.settled, total: p.intents.length })}
-          <span className="block text-xs text-muted-foreground">
-            {t("{approved} approved · {amended} amended · {rejected} rejected · {proposed} to review", { approved: c.approved, amended: c.amended, rejected: c.rejected, proposed: c.proposed })}
-          </span>
-        </Row>
-        <Row ok={openDecisions === 0}>{openDecisions ? plural(openDecisions, "{n} decision to answer", "{n} decisions to answer") : t("Every decision answered")}</Row>
-        <Row ok={openThreads === 0}>{openThreads ? plural(openThreads, "{n} open thread", "{n} open threads") : t("No open threads")}</Row>
-        <Row ok={stale === 0}>{stale ? plural(stale, "{n} use case with a stale after", "{n} use cases with a stale after") : t("Every after is current")}</Row>
-      </ul>
+      <StageSteps
+        steps={stages.steps.map((st) => (st.id === "in-review" ? { ...st, detail: undefined, checks: review } : st))}
+        back={stages.back}
+        closed={stages.stage.closed}
+        label={stages.label}
+        onSelect={onSelect}
+      />
+      {stages.stage.closed && (
+        <p className="text-xs text-muted-foreground" data-testid="stage-closed">
+          Closed at {stages.steps.find((st) => st.state === "current")?.label}.
+        </p>
+      )}
       <div className="grid gap-1 border-t pt-3 text-xs text-muted-foreground">
         <span>
           {t(

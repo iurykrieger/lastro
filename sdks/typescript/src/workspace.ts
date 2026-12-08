@@ -8,12 +8,13 @@
  *   .lastro/proposals/<id>-<slug>.json        a proposal
  *   .lastro/proposals/<id>-<slug>.receipt.md  its last receipt
  *   .lastro/proposals/<id>-<slug>.runs.jsonl  every prove run, one JSON line each (time, commit, outcomes)
+ *   .lastro/proposals/<id>-<slug>.stages.jsonl  every change of stage, one JSON line each (stage, time)
  *   .lastro/llm/                              LLM handoff requests and answers
  */
 import { execFileSync } from "node:child_process";
 import { appendFileSync, existsSync, mkdirSync, readdirSync, readFileSync, unlinkSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
-import { fileNameOf, nextId, readPolicy, type ProofEntry, type Proposal, type ProposalPolicy, type ProposalRun, type UseCase } from "./proposal.js";
+import { PROPOSAL_STAGES, fileNameOf, nextId, proposalStage, readPolicy, type ProposalStage, type ProofEntry, type Proposal, type ProposalPolicy, type ProposalRun, type UseCase } from "./proposal.js";
 import type { Model } from "./types.js";
 import { isLanguageTag, normalizeLanguage, resolveLanguage, type LanguageChoice } from "./language.js";
 import type { MachineModel } from "./machine.js";
@@ -53,6 +54,28 @@ export interface RunRecord extends ProposalRun {
   commit?: string;
   /** True when the tree had uncommitted changes. */
   dirty?: boolean;
+}
+
+/** One line of `<id>-<slug>.stages.jsonl`: the proposal entered a stage (P-017). */
+export interface StageRecord extends ProposalStage {
+  /** ISO time. */
+  at: string;
+  /** True when it came back from a later stage (intents sent back to review). */
+  back?: boolean;
+}
+
+/**
+ * The stage record to append when a proposal is written: one for a new proposal and one for each change of stage,
+ * none when the stage is the same. Pure, so the three SDKs keep the same log.
+ */
+export function stageRecord(before: Proposal | undefined, after: Proposal, at: string): StageRecord | undefined {
+  const next = proposalStage(after);
+  if (before) {
+    const prev = proposalStage(before);
+    if (prev.stage === next.stage && prev.outcome === next.outcome && prev.closed === next.closed) return undefined;
+    if (PROPOSAL_STAGES.indexOf(next.stage) < PROPOSAL_STAGES.indexOf(prev.stage)) return { ...next, at, back: true };
+  }
+  return { ...next, at };
 }
 
 function git(cwd: string, ...args: string[]): string | undefined {
@@ -180,8 +203,23 @@ export function openWorkspace(dir: string) {
 
     proposalPath: (p: { id: string; slug: string }, ext = ".json") => file("proposals", `${p.id}-${p.slug}${ext}`),
 
+    /** Write a proposal, and log its stage in `<id>-<slug>.stages.jsonl` when the stage changed. */
     writeProposal(p: Proposal) {
-      writeJson(ws.proposalPath(p), p);
+      const path = ws.proposalPath(p);
+      const before = existsSync(path) ? readJson<Proposal>(path) : undefined;
+      writeJson(path, p);
+      const record = stageRecord(before, p, new Date().toISOString());
+      if (record) appendFileSync(ws.proposalPath(p, ".stages.jsonl"), JSON.stringify(record) + "\n");
+    },
+
+    /** Every stage a proposal entered since its stages were logged, oldest first. */
+    stages(p: { id: string; slug: string }): StageRecord[] {
+      const path = ws.proposalPath(p, ".stages.jsonl");
+      if (!existsSync(path)) return [];
+      return readFileSync(path, "utf8")
+        .split("\n")
+        .filter((l) => l.trim())
+        .map((l) => JSON.parse(l) as StageRecord);
     },
 
     /** Every prove run of a proposal, oldest first. */

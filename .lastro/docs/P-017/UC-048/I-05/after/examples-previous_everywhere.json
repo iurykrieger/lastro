@@ -1,0 +1,25 @@
+{
+  "model": "previous_everywhere",
+  "subject": "previous_everywhere",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "hasPrevious": false
+      },
+      "after": {
+        "listed": false,
+        "sameRuleEverywhere": true
+      }
+    },
+    {
+      "input": {
+        "hasPrevious": true
+      },
+      "after": {
+        "listed": true,
+        "sameRuleEverywhere": true
+      }
+    }
+  ]
+}

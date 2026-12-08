@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { Activity, FileDiff, FlaskConical, MessagesSquare, Shapes } from "lucide-react";
+import { Activity, FileCheck2, FileDiff, FlaskConical, MessagesSquare, Shapes } from "lucide-react";
 import type { Proposal } from "@lastro/sdk";
 import { Badge } from "@lastro/ui/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@lastro/ui/components/ui/tabs";
@@ -18,13 +18,14 @@ import { proofIndex, settled, waitsFor } from "@/lib/review";
 import { href, type Route } from "@/lib/router";
 import { useWorkspace } from "@/lib/workspace";
 import type { ProofRunRecord } from "@/lib/api-types";
+import { stagesOf, stageTarget } from "@/lib/stages";
 import { cn } from "@/lib/utils";
 import { TranslateBar, proposalTexts } from "@/components/Translate";
 import { TranslationScope, useTx } from "@/lib/translation";
 import { plural, t } from "@/lib/i18n";
 
-type Tab = "conversation" | "changes" | "behavior" | "proofs" | "timeline";
-const TABS: Tab[] = ["changes", "behavior", "proofs", "timeline"];
+type Tab = "conversation" | "changes" | "behavior" | "proofs" | "timeline" | "receipt";
+const TABS: Tab[] = ["changes", "behavior", "proofs", "timeline", "receipt"];
 type Filter = "all" | "mine" | "open";
 
 function Conversation({ p }: { p: Proposal }) {
@@ -235,8 +236,11 @@ export function ProposalPage({ route }: { route: Route }) {
 }
 
 function ProposalView({ p, route, tab, runs, proofs, reviewer }: { p: Proposal; route: Route; tab: Tab; runs: ProofRunRecord[]; proofs: ReturnType<typeof proofIndex>; reviewer: string }) {
+  const { data } = useWorkspace();
   const tx = useTx();
   const mine = p.intents.filter((i) => waitsFor(p, i, reviewer)).length;
+  const receipt = data?.receipts?.[p.id];
+  const stages = stagesOf(p, data?.stages?.[p.id] ?? [], runs);
   const openDecisions = p.decisions.filter((d) => d.chosen === undefined).length;
 
   return (
@@ -278,6 +282,11 @@ function ProposalView({ p, route, tab, runs, proofs, reviewer }: { p: Proposal; 
             <TabsTrigger value="timeline">
               <Activity className="size-4" aria-hidden /> {t("Time-lapse")} <span className="text-xs text-muted-foreground">{runs.length}</span>
             </TabsTrigger>
+            {receipt && (
+              <TabsTrigger value="receipt">
+                <FileCheck2 className="size-4" aria-hidden /> Receipt
+              </TabsTrigger>
+            )}
           </TabsList>
           <TabsContent value="conversation">
             <Conversation p={p} />
@@ -294,9 +303,18 @@ function ProposalView({ p, route, tab, runs, proofs, reviewer }: { p: Proposal; 
           <TabsContent value="timeline">
             <Timeline key={p.id} p={p} runs={runs} proofs={proofs} />
           </TabsContent>
+          <TabsContent value="receipt">
+            {receipt ? (
+              <div className="rounded-xl border bg-card p-5" data-testid="receipt">
+                <Markdown text={receipt} />
+              </div>
+            ) : (
+              <Empty>No receipt yet. `lastro prove` writes one after each run.</Empty>
+            )}
+          </TabsContent>
         </Tabs>
         <div className="xl:sticky xl:top-20 xl:self-start">
-          <ReviewBox p={p} />
+          <ReviewBox p={p} stages={stages} onSelect={(s) => (location.hash = href(stageTarget(p, s, !!receipt)))} />
         </div>
       </div>
     </div>

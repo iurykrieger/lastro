@@ -685,6 +685,62 @@ export function withStatus(p: Proposal): Proposal {
   return p;
 }
 
+/** The five stages every proposal goes through, in order (P-017). */
+export const PROPOSAL_STAGES = ["proposed", "in-review", "implementing", "testing", "done"] as const;
+export type ProposalStageName = (typeof PROPOSAL_STAGES)[number];
+
+/** Where a proposal is: its stage, how a Done proposal ended, and whether it was closed at that stage. */
+export interface ProposalStage {
+  stage: ProposalStageName;
+  /** Done only: every proof passed ("proved"), and the use cases were synced too ("applied"). */
+  outcome?: "proved" | "applied";
+  closed: boolean;
+}
+
+/** True once anyone reviewed the proposal: an intent reviewed (or sent back after a review), a decision answered, a thread started. */
+export function isReviewStarted(p: Proposal): boolean {
+  return (
+    p.intents.some((i) => i.status !== "proposed" || i.approvals.length > 0 || !!i.previous) ||
+    p.decisions.some((d) => d.chosen !== undefined) ||
+    p.threads.length > 0
+  );
+}
+
+/**
+ * The stage of a proposal, from its status, its review and its proof runs; the status itself does not change.
+ * Proposed: none of it reviewed. In review: reviewed, not approved (changes requested included). Implementing:
+ * approved, no proof run since. Testing: proofs run, not every one passed. Done: every proof, new and regression,
+ * passed. A closed proposal keeps the stage its content reached.
+ */
+export function proposalStage(p: Proposal): ProposalStage {
+  const closed = p.status === "closed";
+  const status = closed ? withStatus({ ...p, status: "open" }).status : p.status;
+  const at = (stage: ProposalStageName, outcome?: "proved" | "applied"): ProposalStage => ({ stage, ...(outcome ? { outcome } : {}), closed });
+  switch (status) {
+    case "applied":
+      return at("done", "applied");
+    case "proved":
+      return at("done", "proved");
+    case "proving":
+      return at(p.lastRun ? "testing" : "implementing");
+    case "approved":
+      return at("implementing");
+    case "changes-requested":
+      return at("in-review");
+    default:
+      return at(isReviewStarted(p) ? "in-review" : "proposed");
+  }
+}
+
+export const STAGE_LABELS: Record<ProposalStageName, string> = { proposed: "Proposed", "in-review": "In review", implementing: "Implementing", testing: "Testing", done: "Done" };
+
+/** The stage as one line of text, the current stage marked: "✓ Proposed › ● In review › ○ Implementing › ○ Testing › ○ Done". */
+export function stageLine(s: ProposalStage): string {
+  const k = PROPOSAL_STAGES.indexOf(s.stage);
+  const line = PROPOSAL_STAGES.map((x, i) => `${i < k ? "✓" : i === k ? "●" : "○"} ${STAGE_LABELS[x]}${i === k && s.outcome ? ` (${s.outcome})` : ""}`).join(" › ");
+  return s.closed ? `${line} · closed` : line;
+}
+
 export class ProposalReview {
   private p: Proposal;
 

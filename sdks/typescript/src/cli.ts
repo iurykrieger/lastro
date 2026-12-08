@@ -38,6 +38,7 @@ import {
   passedProofs,
   pendingProposal,
   proposalFeedback,
+  proposalStage,
   reservedUseCaseIds,
   proveProposal,
   regress,
@@ -91,7 +92,7 @@ const USAGE = `lastro <command> [options]
   snapshot <P> [before|after]                   take the before (or after) snapshots of the intents' features
   explore [<request.json>]                      explore a state machine over a recorded step table (stdin without a
                                                 file), as the Rust prover does: the engines' cross-check
-  status [<P>]                                  proposals, or one proposal's intents and pending items
+  status [<P>]                                  proposals with their status and stage, or one proposal's intents and pending items
   review <P> --as <name> <action> ...           approve <I..> | approve-all | amend <I> <text> | reject <I> <note>
                                                 answer <D> <option> | comment <I|PF|UC|prose> <text> | reply <T> <text>
                                                 resolve <T> | rewrite <UC> <after> | recombine <UC> [instructions]
@@ -218,7 +219,7 @@ export function summary(p: Proposal, useCases: UseCase[]) {
   const proofs = useCases.flatMap((u) => u.proofs);
   const pending = pendingProposal(p);
   return {
-    proposal: { id: p.id, slug: p.slug, name: p.name, status: p.status, submittedBy: p.submittedBy, policy: p.policy, approved: !!p.hash },
+    proposal: { id: p.id, slug: p.slug, name: p.name, status: p.status, stage: proposalStage(p), submittedBy: p.submittedBy, policy: p.policy, approved: !!p.hash },
     useCases: p.useCases.map((c) => ({ useCase: c.useCase, slug: c.slug, change: c.change, name: c.name, ...(c.stale ? { stale: true } : {}), intents: c.intents })),
     intents: p.intents.map((i) => ({
       id: i.id,
@@ -619,7 +620,7 @@ async function run(argv: string[], emit?: Emit): Promise<{ code: number; body: R
       case "status": {
         const useCases = ws.useCases();
         if (!rest[0] && !args.flags.proposal) {
-          const all = ws.proposals().map((p) => ({ id: p.id, slug: p.slug, name: p.name, status: p.status, pending: pendingProposal(p).length }));
+          const all = ws.proposals().map((p) => ({ id: p.id, slug: p.slug, name: p.name, status: p.status, stage: proposalStage(p), pending: pendingProposal(p).length }));
           const open = all.filter((p) => p.status !== "applied" && p.status !== "closed");
           return { code: open.length ? 1 : 0, body: { status: "status", useCases: useCases.length, proofs: useCases.reduce((n, u) => n + passedProofs(u).length, 0), ...pendingUseCaseProofs(useCases), unproved: useCases.filter((u) => !passedProofs(u).length).map((u) => u.id), proposals: all } };
         }

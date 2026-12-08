@@ -1,7 +1,7 @@
 import type { On } from 'claude-code'
 import { expect, mock, test } from 'claude-code/testing'
 
-import { readBoard, summary } from '../hooks/board'
+import { readBoard, stageLine, summary } from '../hooks/board'
 import { toastFor } from '../hooks/register'
 import { FAILED, NOTATION, REVIEW, RUNNING, SPECIFIED } from './fixtures'
 
@@ -25,6 +25,7 @@ const NAMES: Record<string, string> = {
   '.lastro/proposals/P-001-shipping-fee.json': 'proposal',
   '.lastro/plugin/progress.jsonl': 'progress',
   '.lastro/plugin/notation.json': 'notation',
+  '.lastro/proposals/P-001-shipping-fee.stages.jsonl': 'stages',
 }
 
 /** The engine beneath the mod: a workspace whose files the test swaps, and a mocked clock. */
@@ -39,7 +40,7 @@ function world(on: On, files: { current: Files }) {
   })
   on('fs.list', (_, e) => {
     if (!e.path.endsWith('.lastro/proposals') || files.current.proposal === undefined) throw new Error(`ENOENT ${e.path}`)
-    return { value: ['P-001-shipping-fee.json', 'P-001-shipping-fee.md'] }
+    return { value: ['P-001-shipping-fee.json', 'P-001-shipping-fee.md', ...(files.current.stages === undefined ? [] : ['P-001-shipping-fee.stages.jsonl'])] }
   })
   on('command.register', () => ({ value: { command: 'lastro-board' } }))
   on('ui.open', () => ({ value: { isPlaced: true } }))
@@ -80,6 +81,21 @@ test('the board reads the real workspace at each stage', () => {
   expect(failed.proofs.map(p => `${p.id} ${p.status}`)).toEqual(['PF-01 violated', 'PF-02 proved', 'PF-03 proved', 'PF-04 evidenced'])
   expect(failed.proofs[0]?.counterexample).toBe('{"member":false,"subtotal":100} → {"fee":15}')
   expect(summary(failed)).toBe('Lastro P-001 · 3/4 proofs passed · 1 failed')
+
+  // P-017: the stage, read from the phase when the workspace has no stage log.
+  expect([review, specified, running, failed].map(b => stageLine(b.stage!))).toEqual([
+    '✓ Proposed › ● In review › ○ Implementing › ○ Testing › ○ Done',
+    '✓ Proposed › ✓ In review › ● Implementing › ○ Testing › ○ Done',
+    '✓ Proposed › ✓ In review › ✓ Implementing › ● Testing › ○ Done',
+    '✓ Proposed › ✓ In review › ✓ Implementing › ● Testing › ○ Done',
+  ])
+})
+
+test("the SDK's stage log wins over the phase: a step back to review", () => {
+  const log = ['{"stage":"testing","closed":false,"at":"2026-12-06T10:00:00.000Z"}', '{"stage":"in-review","closed":false,"at":"2026-12-06T11:00:00.000Z","back":true}', ''].join('\n')
+  expect(readBoard({ ...FAILED, stages: log })!.stage).toEqual({ stage: 'in-review', closed: false })
+  expect(stageLine({ stage: 'done', outcome: 'applied', closed: false })).toBe('✓ Proposed › ✓ In review › ✓ Implementing › ✓ Testing › ● Done (applied)')
+  expect(stageLine({ stage: 'testing', closed: true })).toBe('✓ Proposed › ✓ In review › ✓ Implementing › ● Testing › ○ Done · closed')
 })
 
 test('each proof carries its notation from the plugin, for the current proposal only', () => {
@@ -146,6 +162,7 @@ test('the pane shows approvals, then each proof as the run reports it, on every 
     const ui = await $.ui.mount({ ...PANE, surface })
     expect((await ui.find({ type: 'Text', text: /^Review/ }))?.text).toBe('Review · 0/4 intents approved')
     expect((await ui.find({ type: 'Text', text: /I-01/ }))?.text).toContain('(1/2)')
+    expect((await ui.find({ type: 'Text', text: /^Stage:/ }))?.text).toBe('Stage: ✓ Proposed › ● In review › ○ Implementing › ○ Testing › ○ Done')
     await ui.unmount()
   }
 
@@ -169,6 +186,13 @@ test('the pane shows approvals, then each proof as the run reports it, on every 
   ui = await $.ui.mount({ ...PANE, surface: 'desktop' })
   expect((await ui.find({ type: 'Text', text: /PF-02/ }))?.text).toContain('✓ PF-02')
   expect((await ui.find({ type: 'Text', text: /^Proofs/ }))?.text).toBe('Proofs · 3/4 passed')
+  await ui.unmount()
+
+  // The SDK logged the stage: the pane shows the logged one.
+  files.current = { ...FAILED, stages: '{"stage":"testing","closed":false,"at":"2026-12-06T10:00:00.000Z"}\n' }
+  await clock.advance(1000)
+  ui = await $.ui.mount({ ...PANE, surface: 'desktop' })
+  expect((await ui.find({ type: 'Text', text: /^Stage:/ }))?.text).toBe('Stage: ✓ Proposed › ✓ In review › ✓ Implementing › ● Testing › ○ Done')
   await ui.unmount()
   expect(toasts).toEqual(['Lastro: all 4 intents approved', 'Lastro: 1 of 4 proofs failed'])
 

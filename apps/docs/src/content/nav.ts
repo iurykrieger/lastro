@@ -37,7 +37,7 @@ export const NAV: NavSection[] = [
     title: "Concepts",
     pages: [
       { slug: "concepts/pipeline", title: "The pipeline", description: "Propose, review, derive, prove, apply: what is AI, what is deterministic, and who writes the code.", keywords: "flow stages harness agnostic" },
-      { slug: "concepts/proposals", title: "Use cases and proposals", description: "Use cases with their regression proofs, and proposals whose intents add, change or remove them.", keywords: "use case proposal intent proof replaces baseline apply regression threads" },
+      { slug: "concepts/proposals", title: "Use cases and proposals", description: "Use cases with their regression proofs, and proposals whose intents add, change or remove them.", keywords: "use case proposal intent proof replaces baseline apply regression threads stage stages graph" },
       { slug: "concepts/intents", title: "Prose and intents", description: "How prose becomes reviewable intents, each anchored to the words it came from.", keywords: "extract intent map quote kind provability" },
       { slug: "concepts/review", title: "Review and approval policy", description: "Approve, amend, reject; how many approvals an intent needs; approval by hash.", keywords: "approve amend reject policy requiredApprovals approve hash carry review" },
       { slug: "concepts/decisions", title: "Decisions", description: "Ambiguities and contradictions come back as decision cards; answers become intents.", keywords: "decision card contradiction consistency question" },

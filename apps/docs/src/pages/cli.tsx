@@ -46,7 +46,7 @@ export function CliOverview() {
   snapshot <P> [before|after]                   take the before (or after) snapshots of the intents' features
   explore [<request.json>]                      explore a state machine over a recorded step table (stdin without a
                                                 file), as the Rust prover does: the engines' cross-check
-  status [<P>]                                  proposals, or one proposal's intents and pending items
+  status [<P>]                                  proposals with their status and stage, or one proposal's intents and pending items
   review <P> --as <name> <action> ...           approve <I..> | approve-all | amend <I> <text> | reject <I> <note>
                                                 answer <D> <option> | comment <I|PF|UC|prose> <text> | reply <T> <text>
                                                 resolve <T> | rewrite <UC> <after> | recombine <UC> [instructions]
@@ -140,7 +140,7 @@ export function CliOverview() {
       <Code lang="bash" code={`$ lastro propose docs/shipping.md --as ana`} />
 
       <H2>status</H2>
-      <P>Without a proposal: the use cases, their proofs, the unproved ones and every proposal with its status. With one: its intents, approvals, decisions, threads and what is pending. Exit 0 means nothing is pending.</P>
+      <P>Without a proposal: the use cases, their proofs, the unproved ones and every proposal with its status and its <A to="concepts/proposals">stage</A>. With one: its stage, its intents, approvals, decisions, threads and what is pending. Exit 0 means nothing is pending.</P>
       <Code lang="json" title="lastro status · stdout" code={OUT.status} />
 
       <H2>review</H2>
@@ -327,7 +327,8 @@ export function CliWorkspace() {
 │   ├── P-001-shipping-fee.md           the prose (propose)
 │   ├── P-001-shipping-fee.json         the proposal: intents, review, proofs, last run (propose … prove)
 │   ├── P-001-shipping-fee.receipt.md   the receipt for the pull request (prove, apply)
-│   └── P-001-shipping-fee.runs.jsonl   every prove run, one JSON line each (prove)
+│   ├── P-001-shipping-fee.runs.jsonl   every prove run, one JSON line each (prove)
+│   └── P-001-shipping-fee.stages.jsonl every change of stage, one JSON line each
 ├── docs/
 │   └── P-001/UC-001/I-01/before/…      the before and after snapshots of each intent (propose, prove, snapshot)
 └── llm/
@@ -345,7 +346,8 @@ export function CliWorkspace() {
           [<C>proposals/&lt;id&gt;-&lt;slug&gt;.json</C>, <><C>propose</C>, <C>review</C>, <C>derive</C>, <C>prove</C>, <C>apply</C></>, <>a <A to="concepts/proposals">proposal</A>: prose, intents, use-case changes, decisions, threads, policy, proofs, last run</>],
           [<C>proposals/&lt;id&gt;-&lt;slug&gt;.md</C>, <><C>propose</C>, or you</>, "the prose; edit it and run propose on it again"],
           [<C>proposals/&lt;id&gt;-&lt;slug&gt;.receipt.md</C>, <><C>prove</C>, <C>apply</C></>, "the Markdown receipt"],
-          [<C>proposals/&lt;id&gt;-&lt;slug&gt;.runs.jsonl</C>, <C>prove</C>, <>one line per run: <C>{`{ run, at, commit?, dirty?, ok, outcomes, regressions, replacedStillPass, unproved, enginesAgree? }`}</C>. The only file with timestamps; nothing hashes it</>],
+          [<C>proposals/&lt;id&gt;-&lt;slug&gt;.runs.jsonl</C>, <C>prove</C>, <>one line per run: <C>{`{ run, at, commit?, dirty?, ok, outcomes, regressions, replacedStillPass, unproved, enginesAgree? }`}</C>. Nothing hashes it</>],
+          [<C>proposals/&lt;id&gt;-&lt;slug&gt;.stages.jsonl</C>, <>any command that writes the proposal</>, <>one line each time its <A to="concepts/proposals">stage</A> changes: <C>{`{ stage, outcome?, closed, at, back? }`}</C>. Nothing hashes it</>],
           [<C>docs/&lt;P&gt;/&lt;feature&gt;/&lt;intent&gt;/before|after/</C>, <><C>propose</C>, <C>prove</C>, <C>snapshot</C></>, <>screenshots, contracts, data structure and examples, hashed in the proposal; committed with it (see <A to="runtime/evidence">evidence</A>)</>],
           [<C>llm/*.json</C>, <>handoff, and the calling agent</>, "AI requests and their answers"],
         ]}

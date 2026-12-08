@@ -276,6 +276,28 @@ public class CoreTests
         Assert.Contains("<models>", Proposals.ProposeUserPrompt("x", [], null, models));
     }
 
+    /// <summary>P-017: the stages fixture the TS SDK writes and checks: same stage, same line, same stage records,
+    /// and the status itself unchanged.</summary>
+    [Fact]
+    public void StagesMatchTheSharedFixture()
+    {
+        var fx = JsonNode.Parse(File.ReadAllText(Path.Combine(RepoRoot, "sdks", "typescript", "test", "stages.fixture.json")))!;
+        var cases = fx["cases"]!.AsArray().Select(c => (Name: c!["name"]!.GetValue<string>(), Proposal: LastroJson.FromNode<Proposal>(c["proposal"]), Stage: LastroJson.FromNode<ProposalStage>(c["stage"]), Line: c["line"]!.GetValue<string>())).ToList();
+        foreach (var c in cases)
+        {
+            var status = c.Proposal.Status;
+            Assert.Equal(c.Stage, ProposalStages.Of(c.Proposal));
+            Assert.Equal(status, c.Proposal.Status);
+            Assert.Equal(c.Line, ProposalStages.Line(c.Stage));
+        }
+        foreach (var s in fx["steps"]!.AsArray())
+        {
+            var before = s!["before"]!.GetValue<int>();
+            var record = ProposalStages.RecordOf(before < 0 ? null : cases[before].Proposal, cases[s["after"]!.GetValue<int>()].Proposal, "T");
+            Assert.Equal(JsJson.Canonical(s["record"]), JsJson.Canonical(record is null ? null : LastroJson.ToNode(record)));
+        }
+    }
+
     [Fact]
     public void CarryReviewKeepsVerdictsForUnchangedIntentsAndReappliesAmendments()
     {

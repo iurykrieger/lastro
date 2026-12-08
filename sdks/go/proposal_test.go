@@ -174,3 +174,49 @@ func mustCanon(v any) string {
 	s, _ := CanonicalJSON(v)
 	return s
 }
+
+// P-017: the stages fixture the TS SDK writes and checks: same stage, same line and same stage records.
+func TestStagesFixture(t *testing.T) {
+	b, err := os.ReadFile(filepath.Join("..", "typescript", "test", "stages.fixture.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	var fx struct {
+		Cases []struct {
+			Name     string        `json:"name"`
+			Proposal Proposal      `json:"proposal"`
+			Stage    ProposalStage `json:"stage"`
+			Line     string        `json:"line"`
+		} `json:"cases"`
+		Steps []struct {
+			Before int          `json:"before"`
+			After  int          `json:"after"`
+			Record *StageRecord `json:"record"`
+		} `json:"steps"`
+	}
+	if err := json.Unmarshal(b, &fx); err != nil {
+		t.Fatal(err)
+	}
+	for _, c := range fx.Cases {
+		status := c.Proposal.Status
+		if got := ProposalStageOf(c.Proposal); got != c.Stage {
+			t.Errorf("%s: stage %+v, want %+v", c.Name, got, c.Stage)
+		}
+		if c.Proposal.Status != status {
+			t.Errorf("%s: the status changed", c.Name)
+		}
+		if got := StageLine(c.Stage); got != c.Line {
+			t.Errorf("%s: line %q, want %q", c.Name, got, c.Line)
+		}
+	}
+	for _, s := range fx.Steps {
+		var before *Proposal
+		if s.Before >= 0 {
+			before = &fx.Cases[s.Before].Proposal
+		}
+		got := StageRecordOf(before, fx.Cases[s.After].Proposal, "T")
+		if !reflect.DeepEqual(got, s.Record) {
+			t.Errorf("step %d→%d: record %+v, want %+v", s.Before, s.After, got, s.Record)
+		}
+	}
+}

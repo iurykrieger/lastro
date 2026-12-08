@@ -12,9 +12,9 @@ test("four tabs, each at its own address, and a header that says who wants to ch
   await page.goto("#/proposals/P-002");
   await expect(page.getByTestId("proposal-summary")).toHaveText(/ana wants to change 2 features with 3 intents/);
   const tabs = page.getByRole("tab");
-  await expect(tabs).toHaveText([/Conversation/, /Features changed/, /Proofs/, /Runs/]);
+  await expect(tabs).toHaveText([/Conversation/, /Changes/, /Proofs/, /Runs/]);
   for (const [name, path] of [
-    ["Features changed", "features"],
+    ["Changes", "features"],
     ["Proofs", "proofs"],
     ["Runs", "runs"],
     ["Conversation", "conversation"],
@@ -112,7 +112,7 @@ test("the conversation shows the stack of pull requests with their checks and in
 test("the language switch shows the app's own words in Portuguese, keeps the choice, and leaves what people wrote as it is", async ({ page }) => {
   await page.goto("#/proposals/P-002/features");
   await page.getByLabel("Language").selectOption("pt");
-  await expect(page.getByRole("tab", { name: /^Features alteradas/ })).toBeVisible();
+  await expect(page.getByRole("tab", { name: /Mudanças/ })).toBeVisible();
   await expect(page.getByRole("tab", { name: /^Conversa/ })).toBeVisible();
   await expect(page.locator("html")).toHaveAttribute("lang", "pt-BR");
   await page.reload();

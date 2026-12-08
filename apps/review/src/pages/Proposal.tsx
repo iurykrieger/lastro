@@ -152,7 +152,7 @@ export function ProposalPage({ route }: { route: Route }) {
             {openDecisions > 0 && <span className="rounded-full bg-evidence-soft px-1.5 text-[11px] text-evidence">{openDecisions}</span>}
           </TabsTrigger>
           <TabsTrigger value="features">
-            <FileDiff className="size-4" aria-hidden /> {t("Features changed", "Features alteradas")} <span className="text-xs text-muted-foreground">{p.useCases.length}</span>
+            <FileDiff className="size-4" aria-hidden /> {t("Changes", "Mudanças")} <span className="text-xs text-muted-foreground">{p.useCases.length}</span>
           </TabsTrigger>
           <TabsTrigger value="proofs">
             <FlaskConical className="size-4" aria-hidden /> {t("Proofs", "Provas")} <span className="text-xs text-muted-foreground">{p.proofs.length}</span>

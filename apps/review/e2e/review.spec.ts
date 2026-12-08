@@ -247,7 +247,7 @@ test("once every intent, decision and thread is settled, the proposal is approve
   await reviewAs(page, "bruno");
   await page.getByTestId("decision").getByRole("button", { name: "Answer" }).click();
   await page.locator('[data-thread="T1"]').getByRole("button", { name: "Resolve thread" }).click();
-  await page.getByRole("tab", { name: /Features changed/ }).click();
+  await page.getByRole("tab", { name: /^Changes/ }).click();
   await expect(page).toHaveURL(/#\/proposals\/P-002\/features$/);
   for (const id of ["I-01", "I-02", "I-03"]) await (await openIntent(page, id)).getByRole("button", { name: "Approve" }).click();
   await expect(page.getByTestId("review-box")).toContainText("3 items block approval");
@@ -422,7 +422,7 @@ test.describe("behavior", () => {
   test("an intent's demonstrations draw what it decides as a heat map and a decision table over the whole input space, with the rule beside it", async ({ page }) => {
     const errors = watchErrors(page);
     await page.goto("#/proposals/P-005/behavior");
-    await expect(page.getByRole("tab", { name: /Features changed/ })).toHaveAttribute("aria-selected", "true");
+    await expect(page.getByRole("tab", { name: /^Changes/ })).toHaveAttribute("aria-selected", "true");
     await page.goto("#/proposals/P-005/features/I-01");
     const decides = intent(page, "I-01", "P-005").getByTestId("demonstrations").getByRole("region", { name: "What I-01 decides over shipping" });
     // Runs of totals with the same outcome merge into ranges: up to 150 pays, above 150 is free unless express.

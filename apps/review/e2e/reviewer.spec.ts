@@ -1,36 +1,54 @@
 import { expect, test } from "@playwright/test";
-import { ACCOUNT_SECRET } from "./fixture";
+import { MACHINE_PORTS } from "./fixture";
 
-// The server on 4177 runs with a home folder where a Claude account is signed in, and no LASTRO_REVIEWER (P-014).
-const ACCOUNT = "http://localhost:4177/";
+// Who reviews (P-014): the server finds the reviewer on its machine, the header shows only the avatar and the name, and
+// the page offers no way to change them. Each server here runs on a fake machine (fixture.ts writeMachine).
+const at = (c: keyof typeof MACHINE_PORTS, path = "") => `http://localhost:${MACHINE_PORTS[c]}/${path}`;
 
-test.skip(process.env.LASTRO_REVIEWER !== undefined, "LASTRO_REVIEWER is set in this shell, and it wins over the account");
-
-test("the header shows the reviewer found from the Claude account and where it came from", async ({ page, isMobile }) => {
-  await page.goto(ACCOUNT);
-  const who = page.getByRole("button", { name: "Reviewing as Iury. Change reviewer" });
-  await expect(who).toBeVisible();
-  await expect(who).toHaveAttribute("title", "Reviewing as Iury, from Claude account. Click to change it.");
-  if (!isMobile) await expect(page.getByTestId("reviewer-source")).toHaveText("· from Claude account");
-  // Only the name: neither the token nor the email nor the organization reaches the page.
-  const workspace = await (await page.request.get(`${ACCOUNT}api/workspace`)).text();
-  for (const leak of [ACCOUNT_SECRET, "iury@example.com", "Acme"]) expect(workspace).not.toContain(leak);
-  expect(JSON.parse(workspace)).toMatchObject({ reviewer: "Iury", reviewerSource: "claude" });
+test("with a GitHub CLI account, the header shows its avatar and login, and nothing else", async ({ page }) => {
+  await page.goto(at("github", "#/proposals/P-002/changes"));
+  const badge = page.getByTestId("reviewer-badge");
+  await expect(badge.getByTestId("reviewer")).toHaveText("iurykrieger");
+  // The avatar is the account's picture on GitHub; offline, the initials stand in.
+  const avatar = badge.getByTestId("reviewer-avatar");
+  if (await avatar.count()) await expect(avatar).toHaveAttribute("src", "https://github.com/iurykrieger.png");
+  await expect(badge).toHaveText("iurykrieger");
+  await expect(page.getByText(/Reviewing as/)).toHaveCount(0);
+  await expect(page.getByText(/from (LASTRO_REVIEWER|GitHub|git)/)).toHaveCount(0);
+  // Not interactive: no button, no input, no way to pick another reviewer.
+  await expect(badge.locator("button, input, a")).toHaveCount(0);
+  await expect(page.getByRole("button", { name: /Change reviewer|Review as/ })).toHaveCount(0);
+  await expect(page.getByLabel("Your name")).toHaveCount(0);
+  // No token and no email reaches the page.
+  const workspace = await (await page.request.get(at("github", "api/workspace"))).text();
+  expect(workspace).not.toContain("ghp_NEVER_SHOWN");
+  expect(JSON.parse(workspace)).toMatchObject({ reviewer: "iurykrieger", reviewerAvatar: "https://github.com/iurykrieger.png", reviewerSource: "github" });
 });
 
-test("the reviewer can still change the name for the session, and the source goes away", async ({ page, isMobile }) => {
-  await page.goto(ACCOUNT);
-  await page.getByRole("button", { name: "Reviewing as Iury. Change reviewer" }).click();
-  await page.getByLabel("Your name").fill("Ana");
-  await page.getByRole("button", { name: "Review as" }).click();
-  const who = page.getByRole("button", { name: "Reviewing as Ana. Change reviewer" });
-  await expect(who).toBeVisible();
-  await expect(who).toHaveAttribute("title", "Reviewing as Ana. Click to change it.");
-  if (!isMobile) await expect(page.getByTestId("reviewer-source")).toHaveCount(0);
+test("without a GitHub CLI account, git's user.name with its initials, and never the email", async ({ page }) => {
+  await page.goto(at("git", "#/proposals/P-002/changes"));
+  const badge = page.getByTestId("reviewer-badge");
+  await expect(badge.getByTestId("reviewer")).toHaveText("Iury K");
+  await expect(badge.getByTestId("reviewer-avatar")).toHaveCount(0);
+  await expect(badge).toContainText("IK");
+  const workspace = await (await page.request.get(at("git", "api/workspace"))).text();
+  expect(workspace).not.toContain("iury@example.com");
+  expect(JSON.parse(workspace)).toMatchObject({ reviewer: "Iury K", reviewerAvatar: "", reviewerSource: "git" });
 });
 
-test("the server started with an empty LASTRO_REVIEWER asks every reviewer for a name", async ({ page }) => {
-  await page.goto("/");
-  await expect(page.getByLabel("Your name")).toBeVisible();
-  expect(await (await page.request.get("api/workspace")).json()).toMatchObject({ reviewer: "", reviewerSource: "env" });
+test("a review action is recorded as the server's reviewer, whatever the page sends", async ({ page }) => {
+  await page.goto(at("git", "#/proposals/P-002/changes"));
+  const r = await page.request.post(at("git", "api/proposals/P-002/review"), { data: { as: "mallory", action: { type: "comment", on: "prose", text: "Who am I?" } } });
+  expect(r.ok()).toBeTruthy();
+  const p = (await r.json()).proposal;
+  expect(p.threads.at(-1).by).toBe("Iury K");
+});
+
+test("with no reviewer on the machine, the header says how to sign in and actions are refused", async ({ page }) => {
+  await page.goto(at("none", "#/proposals/P-002/changes"));
+  await expect(page.getByTestId("no-reviewer")).toContainText("gh auth login");
+  await expect(page.locator('[data-intent="P-002.I-02"]').getByRole("button", { name: "Approve" })).toBeDisabled();
+  const r = await page.request.post(at("none", "api/proposals/P-002/review"), { data: { action: { type: "approve", intent: "P-002.I-02" } } });
+  expect(r.status()).toBe(400);
+  expect((await r.json()).error).toContain("gh auth login");
 });

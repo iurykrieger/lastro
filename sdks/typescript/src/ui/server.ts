@@ -22,7 +22,7 @@ import { recombineAfter } from "../llm/proposal.js";
 import { approveProposal, baselineOf, pendingProposal, reviewProposal, type Proposal, type UseCase } from "../proposal.js";
 import { sha256Hex } from "../sha256.js";
 import type { Model } from "../types.js";
-import { openWorkspace, writeJson, type RunRecord } from "../workspace.js";
+import { openWorkspace, writeJson, type RunRecord, type StageRecord } from "../workspace.js";
 import { ioModels } from "../views.js";
 
 /** The first port `lastro ui` tries; it takes the first free one from here. */
@@ -80,6 +80,10 @@ export interface WorkspaceSnapshot {
   transcripts: Record<string, HandoffTurn[]>;
   /** Each proposal's proof-run history (`<id>-<slug>.runs.jsonl`), oldest first. */
   runs: Record<string, RunRecord[]>;
+  /** Each proposal's stage log (`<id>-<slug>.stages.jsonl`), oldest first: when it entered each stage (P-017). */
+  stages: Record<string, StageRecord[]>;
+  /** Each proposal's last receipt (`<id>-<slug>.receipt.md`), when it has one. */
+  receipts: Record<string, string>;
 }
 
 /** One review action, applied by the SDK's ProposalReview on the server. */
@@ -236,6 +240,16 @@ export function createReviewApi(dir: string) {
           }
         }),
       ),
+      stages: Object.fromEntries(
+        proposals.map((p) => {
+          try {
+            return [p.id, ws.stages(p)];
+          } catch {
+            return [p.id, []];
+          }
+        }),
+      ),
+      receipts: Object.fromEntries(proposals.flatMap((p) => (existsSync(ws.proposalPath(p, ".receipt.md")) ? [[p.id, readFileSync(ws.proposalPath(p, ".receipt.md"), "utf8")]] : []))),
     };
   }
 

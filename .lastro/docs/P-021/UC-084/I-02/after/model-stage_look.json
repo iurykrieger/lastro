@@ -1,0 +1,10 @@
+{
+  "model": "stage_look",
+  "fields": {
+    "in.closed": "bool",
+    "in.next": "enum[\"done\",\"current\",\"todo\",\"none\"]",
+    "in.state": "enum[\"done\",\"current\",\"todo\"]",
+    "out.line": "enum[\"green\",\"gray\",\"none\"]",
+    "out.look": "enum[\"passed\",\"running\",\"waiting\",\"stopped\"]"
+  }
+}

@@ -52,7 +52,7 @@ public static class Cli
           apply <P>                                     write the proofs to .lastro/proof/ and sync .lastro/usecases/
           regress [<assembly.dll> --export <Namespace.Type.Method>]
                                                         run every use case's passed proofs alone
-          whoami                                        the reviewer Lastro would use on this machine and its source
+          whoami                                        the reviewer Lastro would use on this machine: name, avatar and source
                                                         (env, claude, codex, git or none), as JSON
           ui [<P>] [--port N]                           the review UI, served by the TypeScript CLI (Node.js): prints the
                                                         proposal's page as { url, pid } (see lastro ui)
@@ -856,7 +856,7 @@ public static class Cli
                 case "whoami":
                 {
                     var r = Reviewer.Find();
-                    return (0, Obj(("reviewer", r.Reviewer), ("source", r.Source)));
+                    return (0, Obj(("reviewer", r.Reviewer), ("avatar", r.Avatar), ("source", r.Source)));
                 }
                 case "ui":
                     return await UiThroughNodeAsync(ws.Dir, rest, args.Flags.GetValueOrDefault("port")).ConfigureAwait(false);

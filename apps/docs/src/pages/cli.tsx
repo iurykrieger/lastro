@@ -66,7 +66,7 @@ export function CliOverview() {
                                                 from .lastro/proof/); --json adds each line's quote
   apply <P>                                     write the proofs to .lastro/proof/ and sync .lastro/usecases/
   regress [<module.js>] [--export name]         run every use case's passed proofs alone
-  whoami                                        the reviewer Lastro would use on this machine and its source
+  whoami                                        the reviewer Lastro would use on this machine: name, avatar and source
                                                 (env, claude, codex, git or none), as JSON
   ui [<P>] [--port N]                           serve the review UI on 127.0.0.1 (first free port from 5175, or
                                                 the running one: .lastro/plugin/ui.json) and print the proposal's
@@ -269,16 +269,16 @@ $ lastro-go prove P-001 --cmd "python3 decide.py" --prover ./target/release/last
 
       <H2>whoami</H2>
       <P>
-        Prints the reviewer Lastro would use on this machine and where the name came from, as <C>{"{ reviewer, source }"}</C>. The first source that gives a
-        person's name wins: <C>LASTRO_REVIEWER</C> (<C>env</C>; set but empty, every reviewer types their name), the Claude account signed in on this machine
-        (<C>claude</C>: the display name in Claude Code's <C>.claude.json</C>, or the Claude desktop app's record), the Codex account signed in on this machine
-        (<C>codex</C>: the name in Codex's <C>auth.json</C>), and the part before the <C>@</C> of git's <C>user.email</C> (<C>git</C>). With none, the source is{" "}
-        <C>none</C> and the review UI asks for a name. An account without a display name gives the part of its email before the <C>@</C>; the full email is never
-        printed. Only the name and email are read from a record, never a token or API key, and nothing goes over the network. An agent's name (claude, codex,
-        agent, assistant, ai, bot) is refused from any source, and the next one is tried. <C>lastro ui</C> starts the review app with this reviewer;{" "}
-        <C>lastro review --as</C> still records the name it is given.
+        Prints the reviewer Lastro would use on this machine, its picture and where the name came from, as <C>{"{ reviewer, avatar, source }"}</C>. The
+        GitHub CLI is a required dependency, so the reviewer is the account signed in to it: the active github.com account in <C>gh auth status</C>{" "}
+        (<C>github</C>), with its login as the name and its GitHub avatar as the picture. Without one, the reviewer is git's <C>user.name</C> (<C>git</C>),
+        and the review app draws the name's initials. <C>LASTRO_REVIEWER</C>, when set, overrides both (<C>env</C>), for tests and CI only. With none, the
+        source is <C>none</C>: the review app says to run <C>gh auth login</C> and refuses review actions. No email address and no token is ever asked for,
+        printed or recorded. An agent's name (claude, codex, agent, assistant, ai, bot) is printed as found, and the review app refuses every action under it.{" "}
+        <C>lastro ui</C> starts the review app with this reviewer; <C>lastro review --as</C> still records the name it is given. <C>lastro-go</C> and the .NET
+        CLI print the same.
       </P>
-      <Code lang="json" title="lastro whoami · stdout" code={`{\n  "reviewer": "Iury",\n  "source": "claude"\n}`} />
+      <Code lang="json" title="lastro whoami · stdout" code={`{\n  "reviewer": "iurykrieger",\n  "avatar": "https://github.com/iurykrieger.png",\n  "source": "github"\n}`} />
 
       <H2>Global flags</H2>
       <DataTable

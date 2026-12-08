@@ -8,6 +8,7 @@ import (
 	"path/filepath"
 	"reflect"
 	"regexp"
+	"runtime"
 	"strings"
 	"testing"
 
@@ -439,5 +440,69 @@ func TestUIThroughTheTSCLI(t *testing.T) {
 	code, body = goCLI(t, ws, "ui")
 	if code != 2 || !strings.Contains(body["error"].(string), "needs Node.js") || !strings.HasPrefix(body["hint"].(string), "npx lastro ui --dir ") {
 		t.Fatal(code, body)
+	}
+}
+
+// TestWhoamiMatchesTheTSCLI: on the same machine (a fake gh and a fake git config), lastro-go whoami and lastro whoami
+// print the same reviewer, avatar and source, for each source in the order (P-014).
+func TestWhoamiMatchesTheTSCLI(t *testing.T) {
+	cli := must(filepath.Abs(filepath.Join("..", "..", "..", "typescript", "dist", "src", "cli.js")))
+	if _, err := os.Stat(cli); err != nil {
+		t.Skip("TS SDK not built: run `npm run build -w lastro`")
+	}
+	if _, err := exec.LookPath("node"); err != nil {
+		t.Skip("node not found")
+	}
+	if runtime.GOOS == "windows" {
+		t.Skip("the fake gh is a shell script")
+	}
+	signedIn := `for a in "$@"; do [ "$a" = "--show-token" ] && { echo ghp_SECRET; exit 0; }; done
+echo '{"hosts":{"github.com":[{"login":"iurykrieger","active":true}]}}'
+`
+	signedOut := "echo 'You are not logged into any GitHub hosts.' >&2; exit 1\n"
+	machines := map[string]struct{ gh, gitconfig, env string }{
+		"github": {signedIn, "[user]\n\tname = Iury K\n\temail = iury@example.com\n", ""},
+		"git":    {signedOut, "[user]\n\tname = Iury K\n\temail = iury@example.com\n", ""},
+		"email":  {signedOut, "[user]\n\tname = iury@example.com\n", ""},
+		"env":    {signedIn, "", "ana"},
+		"none":   {signedOut, "", ""},
+	}
+	for name, m := range machines {
+		t.Run(name, func(t *testing.T) {
+			home := t.TempDir()
+			bin := filepath.Join(home, "bin")
+			_ = os.MkdirAll(bin, 0o755)
+			if err := os.WriteFile(filepath.Join(bin, "gh"), []byte("#!/bin/sh\n"+m.gh), 0o755); err != nil {
+				t.Fatal(err)
+			}
+			if err := os.WriteFile(filepath.Join(home, ".gitconfig"), []byte(m.gitconfig), 0o644); err != nil {
+				t.Fatal(err)
+			}
+			t.Setenv("PATH", bin+string(os.PathListSeparator)+os.Getenv("PATH"))
+			t.Setenv("HOME", home)
+			t.Setenv("GIT_CONFIG_GLOBAL", filepath.Join(home, ".gitconfig"))
+			t.Setenv("GIT_CONFIG_NOSYSTEM", "1")
+			t.Setenv("LASTRO_REVIEWER", m.env)
+			cmd := exec.Command("node", cli, "whoami")
+			cmd.Dir = home // outside any repository: git reads only the fake global config
+			out, err := cmd.Output()
+			if err != nil {
+				t.Fatal(err)
+			}
+			var tsBody map[string]any
+			if err := json.Unmarshal(out, &tsBody); err != nil {
+				t.Fatalf("%v: %s", err, out)
+			}
+			wd, _ := os.Getwd()
+			_ = os.Chdir(home)
+			defer os.Chdir(wd)
+			_, goBody := goCLI(t, nil, "whoami")
+			if !reflect.DeepEqual(tsBody, goBody) {
+				t.Fatalf("whoami differs:\nTS %s\nGo %s", out, must(json.Marshal(goBody)))
+			}
+			if strings.Contains(string(out), "ghp_SECRET") || strings.Contains(string(out), "@") {
+				t.Fatalf("whoami leaks: %s", out)
+			}
+		})
 	}
 }

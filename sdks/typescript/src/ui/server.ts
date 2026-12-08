@@ -3,7 +3,7 @@
  * over a `.lastro/` workspace. `lastro ui` runs it; the review app's Vite plugin mounts the same handler in development.
  *
  *   GET  /api/workspace                  use cases, proposals, the default reviewer and the LLM mode
- *   POST /api/proposals/:id/review       { as, action, translated? } → the proposal after the action
+ *   POST /api/proposals/:id/review       { action, translated? } → the proposal after the action
  *   GET  /api/files?path=docs/...        a snapshot file (screenshots, contracts, data, examples) under .lastro/docs/
  *   GET  /api/events                     server-sent "change" events when a file in .lastro/ changes
  *   GET  /api/health                     { dir, pid }: which workspace this server serves
@@ -13,8 +13,8 @@
  * its own. Reviewers on one machine share this server (actions are applied one at a time to the latest file, and every
  * open page reloads on change); reviewers on other machines share the files through git.
  */
-import { execFileSync } from "node:child_process";
 import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, statSync, unlinkSync, watch, type FSWatcher } from "node:fs";
+import { AGENT_NAMES, findReviewer, type FoundReviewer, type ReviewerSource } from "../reviewer.js";
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from "node:http";
 import { dirname, extname, join, normalize, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -70,8 +70,12 @@ export interface HandoffTurn {
 export interface WorkspaceSnapshot {
   /** The `.lastro/` folder the server reads and writes. */
   dir: string;
-  /** The default reviewer: LASTRO_REVIEWER, else `git config user.name`. */
+  /** The reviewer (see findReviewer): the GitHub CLI's account, else git's user.name (LASTRO_REVIEWER for tests and CI). */
   reviewer: string;
+  /** The reviewer's GitHub avatar, or "" (the app draws the name's initials). */
+  reviewerAvatar: string;
+  /** Where the reviewer's name came from: "env", "github", "git" or "none". */
+  reviewerSource: ReviewerSource;
   /** How "recombine" reaches the LLM: Claude (ANTHROPIC_API_KEY set) or a handoff file an agent answers. */
   llm: "anthropic" | "handoff";
   useCases: UseCase[];
@@ -120,8 +124,7 @@ export interface ReviewResult {
   note?: string;
 }
 
-/** Names an agent would use. Intents are reviewed by people; the agent is their author, never a reviewer. */
-export const AGENT_NAMES = /^(claude|codex|agent|assistant|ai|bot)$/i;
+export { AGENT_NAMES };
 
 export class ApiError extends Error {
   constructor(
@@ -168,14 +171,9 @@ export function transcriptsOf(dir: string, proposals: Proposal[]): Record<string
   return out;
 }
 
-/** The reviewer the page starts with: LASTRO_REVIEWER (even empty, which makes every reviewer say who they are), else git's user.name. */
+/** The reviewer this machine records actions under (see findReviewer); "" when none was found. */
 export function defaultReviewer(): string {
-  if (process.env.LASTRO_REVIEWER !== undefined) return process.env.LASTRO_REVIEWER.trim();
-  try {
-    return execFileSync("git", ["config", "user.name"], { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }).trim();
-  } catch {
-    return "";
-  }
+  return findReviewer().reviewer;
 }
 
 /** The same handoff the CLI uses (`--llm handoff`): one request file per question, the answer next to it. */
@@ -220,8 +218,10 @@ function readRunsTolerant(file: string): RunRecord[] {
 }
 
 /** The review API over one workspace: a snapshot to read, and review actions applied through the SDK. */
-export function createReviewApi(dir: string) {
+export function createReviewApi(dir: string, opts: { reviewer?: FoundReviewer } = {}) {
   const ws = openWorkspace(dir);
+  // Who reviews through this server: found once, when it starts. The page cannot change it.
+  const reviewer = opts.reviewer ?? findReviewer();
   let queue: Promise<unknown> = Promise.resolve();
   /** Actions are applied one at a time, each to the latest file on disk. */
   const serial = <T>(f: () => Promise<T>): Promise<T> => {
@@ -235,7 +235,9 @@ export function createReviewApi(dir: string) {
     const proposals = ws.proposals();
     return {
       dir,
-      reviewer: defaultReviewer(),
+      reviewer: reviewer.reviewer,
+      reviewerAvatar: reviewer.avatar,
+      reviewerSource: reviewer.source,
       llm: process.env.ANTHROPIC_API_KEY ? "anthropic" : "handoff",
       useCases: ws.useCases(),
       // The models the Behavior panel draws proofs over (config.json); none when the workspace has no config yet.
@@ -270,10 +272,10 @@ export function createReviewApi(dir: string) {
    * `translated`: the reviewer read the proposal in translation (P-022). The action is recorded for the original text
    * as always, and the proposal notes the translated read outside its hash.
    */
-  async function review(ref: string, reviewer: string, action: ReviewAction, translated?: { from: string; to: string }): Promise<ReviewResult> {
-    const who = (reviewer ?? "").trim();
+  async function review(ref: string, reviewerName: string, action: ReviewAction, translated?: { from: string; to: string }): Promise<ReviewResult> {
+    const who = (reviewerName ?? "").trim();
     if (translated && !(isLanguageTag(String(translated.from)) && isLanguageTag(String(translated.to)))) throw new ApiError(400, "translated needs two BCP 47 tags, from and to");
-    if (!who) throw new ApiError(400, "Say who you are before reviewing.");
+    if (!who) throw new ApiError(400, "No reviewer was found on this machine: sign in to the GitHub CLI (`gh auth login`) or set git's user.name, then restart the review app.");
     if (AGENT_NAMES.test(who)) throw new ApiError(403, `"${who}" is an agent's name: intents are reviewed by people.`);
     return serial(async () => {
       const before = ws.proposal(ref);
@@ -357,7 +359,7 @@ export function createReviewApi(dir: string) {
     return languageOf(ws.setLanguage(tag));
   }
 
-  return { dir, snapshot, review, file, setLanguage };
+  return { dir, reviewer, snapshot, review, file, setLanguage };
 }
 
 const readBody = (req: IncomingMessage) =>
@@ -474,9 +476,10 @@ export function createReviewHandler(dir: string, opts: ReviewHandlerOptions = {}
       }
       const m = url.pathname.match(/^\/api\/proposals\/([^/]+)\/review$/);
       if (req.method === "POST" && m) {
-        const body = JSON.parse((await readBody(req)) || "{}") as { as?: string; action?: ReviewAction; translated?: { from: string; to: string } };
+        const body = JSON.parse((await readBody(req)) || "{}") as { action?: ReviewAction; translated?: { from: string; to: string } };
         if (!body.action) throw new ApiError(400, "missing action");
-        return send(res, 200, await api.review(decodeURIComponent(m[1]!), body.as ?? "", body.action, body.translated));
+        // Every action is recorded as the reviewer this server found: the page does not say who it is.
+        return send(res, 200, await api.review(decodeURIComponent(m[1]!), api.reviewer.reviewer, body.action, body.translated));
       }
       return send(res, 404, { error: `no route ${req.method} ${url.pathname}` });
     } catch (e) {

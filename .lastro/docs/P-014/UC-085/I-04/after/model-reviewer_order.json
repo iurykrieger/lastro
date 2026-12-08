@@ -1,0 +1,12 @@
+{
+  "model": "reviewer_order",
+  "fields": {
+    "in.env": "enum[\"unset\",\"empty\",\"Ana\",\"claude\"]",
+    "in.gh": "enum[\"none\",\"iurykrieger\"]",
+    "in.git": "enum[\"none\",\"Iury K\",\"email\",\"claude\"]",
+    "out.avatar": "enum[\"github\",\"initials\",\"other\"]",
+    "out.leaked": "bool",
+    "out.reviewer": "enum[\"Ana\",\"claude\",\"iurykrieger\",\"Iury K\",\"(none)\"]",
+    "out.source": "enum[\"env\",\"github\",\"git\",\"none\"]"
+  }
+}

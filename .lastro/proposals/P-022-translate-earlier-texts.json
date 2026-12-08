@@ -4,7 +4,7 @@
   "slug": "translate-earlier-texts",
   "name": "Translate earlier texts into the project's language",
   "description": "Keep every file in the language it was written in, and let the review app translate earlier proposals, use cases and proofs on the fly into the project's language with a local model, outside the Lastro framework.",
-  "status": "open",
+  "status": "approved",
   "submittedBy": "Iury",
   "prose": "# Translate earlier texts into the project's language\n\nOnce a project picks a language (P-013), every new extraction and derivation writes its names and descriptions in it. Everything written before stays as it was, usually in English: proposals and their prose, intents, decisions, threads, use cases and proofs. A Portuguese-speaking reviewer then reads half the workspace in English.\n\nThe files stay the source of truth, in the language they were written in. Lastro never rewrites them to translate them, so their hashes, approvals and proofs never change because of a translation.\n\nTranslation is not part of the Lastro framework: it is a feature of the review app that helps people understand the documents. Lastro has no translate command and no translation API in its SDKs.\n\nThe review app gets a Translate button on every proposal, use case and proof page, and one on the proposals and use cases lists that translates everything shown. When the project's language is not the language a text was written in, the button translates it into the project's language. Lastro records that language when a text is written (en-US for everything written before), so the app knows what to translate.\n\nTranslation is done on the fly, in the reviewer's browser, by a local translation model: no text leaves the reviewer's machine. Ids, slugs, quotes copied from the prose, LSL and code stay untranslated.\n\nTranslations are kept only on the reviewer's machine, in the browser's storage, keyed by a hash of the original text, so a page translated once opens translated the next time. Nothing is written to `.lastro/` or committed. When an original text changes, its hash no longer matches and the app translates it again.\n\nAn approval, amendment or answer given while reading a translation counts for the original text, as always. The proposal records that the reviewer read it in translation, and the review box says so.\n\nNew texts keep following P-013: extraction and derivation write in the language selected at that moment. A proposal extracted in Portuguese can also be translated into English the same way, for a reviewer who reads English.",
   "baseline": "sha256:19e31e6f260644fd99b29aa659ce59f6d6cb0a4b760e9089af17b84c56791503",
@@ -172,15 +172,10 @@
         "end": 1324
       },
       "replaces": [],
-      "status": "proposed",
-      "approvals": [],
-      "previous": {
-        "description": "Translation is not part of the lastro framework, is just a UI feature to help understand the documents",
-        "useCase": "translate-earlier-texts",
-        "approvals": [
-          "Iury"
-        ]
-      }
+      "status": "approved",
+      "approvals": [
+        "Iury"
+      ]
     },
     {
       "id": "P-022.I-07",
@@ -392,5 +387,6 @@
   },
   "proofs": [],
   "supersedes": [],
-  "snapshots": []
+  "snapshots": [],
+  "hash": "sha256:dc1bf998e020f9a660f60e682a868089a6c92ca2f833d664a8a2a443d945effb"
 }

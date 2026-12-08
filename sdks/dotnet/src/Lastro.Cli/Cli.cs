@@ -25,7 +25,7 @@ public static class Cli
           propose <prose-file> [--section <heading>] [--as <submitter>] [--proposal <P>]
                                                         create a proposal and extract its intents against the use cases;
                                                         --proposal re-extracts an existing one and keeps its review
-          status [<P>]                                  proposals, or one proposal's intents and pending items
+          status [<P>]                                  proposals with their status and stage, or one proposal's intents and pending items
           review <P> --as <name> <action> ...           approve <I..> | approve-all | amend <I> <text> | reject <I> <note>
                                                         answer <D> <option> | comment <I|PF|UC|prose> <text> | reply <T> <text>
                                                         resolve <T> | rewrite <UC> <after> | recombine <UC> [instructions]
@@ -266,7 +266,17 @@ public static class Cli
 
         public string ProposalPath(Proposal p, string ext) => File("proposals", $"{p.Id}-{p.Slug}{ext}");
 
-        public void WriteProposal(Proposal p) => WriteJson(ProposalPath(p, ".json"), p);
+        /// <summary>Writes a proposal, and logs its stage in <c>&lt;id&gt;-&lt;slug&gt;.stages.jsonl</c> when the stage changed (P-017).</summary>
+        public void WriteProposal(Proposal p)
+        {
+            var path = ProposalPath(p, ".json");
+            Proposal? before = null;
+            if (System.IO.File.Exists(path))
+                try { before = ReadJson<Proposal>(path); } catch (System.Text.Json.JsonException) { }
+            WriteJson(path, p);
+            var record = ProposalStages.RecordOf(before, p, DateTime.UtcNow.ToString("yyyy-MM-dd'T'HH:mm:ss.fff'Z'", CultureInfo.InvariantCulture));
+            if (record is not null) System.IO.File.AppendAllText(ProposalPath(p, ".stages.jsonl"), LastroJson.Serialize(record) + "\n");
+        }
 
         /// <summary>Adds one line to <c>&lt;id&gt;-&lt;slug&gt;.runs.jsonl</c>: every prove run, with its time and commit.</summary>
         public void AppendRun(Proposal p, ProposalRun run)
@@ -401,7 +411,7 @@ public static class Cli
             proofs.Add(o);
         }
         return With(Obj(
-            ("proposal", Obj(("id", p.Id), ("slug", p.Slug), ("name", p.Name), ("status", p.Status), ("submittedBy", p.SubmittedBy), ("policy", LastroJson.ToNode(p.Policy)), ("approved", p.Hash is not null))),
+            ("proposal", Obj(("id", p.Id), ("slug", p.Slug), ("name", p.Name), ("status", p.Status), ("stage", LastroJson.ToNode(ProposalStages.Of(p))), ("submittedBy", p.SubmittedBy), ("policy", LastroJson.ToNode(p.Policy)), ("approved", p.Hash is not null))),
             ("useCases", changes), ("intents", intents), ("decisions", decisions), ("threads", threads), ("supersedes", Strings(p.Supersedes)),
             ("proofs", proofs), ("pending", Strings(pending)), ("ready", pending.Count == 0)), EvidenceOf(p));
     }
@@ -658,7 +668,7 @@ public static class Cli
                     if (string.IsNullOrEmpty(reference))
                     {
                         var all = ws.All();
-                        var list = new JsonArray([.. all.Select(p => (JsonNode)Obj(("id", p.Id), ("slug", p.Slug), ("name", p.Name), ("status", p.Status), ("pending", Proposals.Pending(p).Count)))]);
+                        var list = new JsonArray([.. all.Select(p => (JsonNode)Obj(("id", p.Id), ("slug", p.Slug), ("name", p.Name), ("status", p.Status), ("stage", LastroJson.ToNode(ProposalStages.Of(p))), ("pending", Proposals.Pending(p).Count)))]);
                         var open = all.Count(p => p.Status is not ("applied" or "closed"));
                         var body = Obj(("status", "status"), ("useCases", useCases.Count), ("proofs", useCases.Sum(u => Proposals.PassedProofs(u).Count)));
                         var proofs = useCases.SelectMany(u => u.Proofs).ToList();

@@ -1,0 +1,273 @@
+{
+  "lastro": "proposal/v1",
+  "id": "P-020",
+  "slug": "release-plugin-on-merge",
+  "name": "Release the plugin on every merge to main",
+  "description": "Each merge into main publishes a new plugin version: the bump comes from the merged pull request's release labels, every manifest gets the new version, and the commit is tagged and released on GitHub with notes.",
+  "status": "open",
+  "submittedBy": "Iury",
+  "prose": "# Release the plugin on every merge to main\n\nEvery time a pull request is merged into main, the repository publishes a new version of the Lastro plugin on its own,\nwith no one bumping numbers by hand.\n\nThe size of the bump comes from the labels of the merged pull request: `release:major`, `release:minor` or\n`release:patch`. When it has more than one, the largest wins. A pull request with `release:skip` publishes nothing.\nA merge with no release label, or a push to main that came from no pull request, is a patch. Labels are used rather\nthan commit messages because merges into main are squashed with free-form titles, and a label can be fixed on the\npull request before merging without rewriting history.\n\nThe new version is the plugin's current version with that part increased (major resets minor and patch, minor resets\npatch). It is written to every manifest that carries the plugin's version: the Claude Code plugin, the Codex plugin and\nthe plugin's package, and the Lastro board mod, so the marketplace always offers one version. The change is committed\nto main by the release automation with a message that names the new version, and that commit does not start another\nrelease.\n\nThe commit is tagged `v<version>`, and a GitHub release with the same name is created from the tag. Its notes list the\nmerged pull request with its title, link and author, followed by the notes GitHub generates since the previous tag.\nIf the tag already exists, nothing is published and the run fails, so a version is never released twice.",
+  "baseline": "sha256:bb0aef4a3cdc2431c21e74ccd29165b7f5be62533eb64e7840ae932c16ca623a",
+  "intents": [
+    {
+      "id": "P-020.I-01",
+      "slug": "bump-from-pr-labels",
+      "name": "Choose the bump from the pull request's labels",
+      "description": "The bump is the largest of release:major, release:minor and release:patch on the merged pull request; release:skip publishes nothing; no release label, or a push from no pull request, is a patch.",
+      "change": "add",
+      "useCase": "UC-085",
+      "provability": "formal",
+      "source": {
+        "quote": "The size of the bump comes from the labels of the merged pull request: `release:major`, `release:minor` or\n`release:patch`. When it has more than one, the largest wins. A pull request with `release:skip` publishes nothing.\nA merge with no release label, or a push to main that came from no pull request, is a patch.",
+        "start": 202,
+        "end": 517
+      },
+      "replaces": [],
+      "status": "proposed",
+      "approvals": [],
+      "views": [
+        {
+          "kind": "table",
+          "title": "Labels to bump",
+          "fields": [
+            "labels on the merged pull request",
+            "release"
+          ],
+          "rows": [
+            [
+              "release:major",
+              "major"
+            ],
+            [
+              "release:minor",
+              "minor"
+            ],
+            [
+              "release:patch",
+              "patch"
+            ],
+            [
+              "release:minor + release:patch",
+              "minor"
+            ],
+            [
+              "release:skip",
+              "nothing"
+            ],
+            [
+              "no release label",
+              "patch"
+            ],
+            [
+              "push with no pull request",
+              "patch"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "P-020.I-02",
+      "slug": "increase-the-chosen-part",
+      "name": "Increase the chosen part of the version",
+      "description": "The new version is the current one with the chosen part increased; a major bump resets minor and patch to zero, a minor bump resets patch to zero.",
+      "change": "add",
+      "useCase": "UC-085",
+      "provability": "formal",
+      "source": {
+        "quote": "The new version is the plugin's current version with that part increased (major resets minor and patch, minor resets\npatch).",
+        "start": 711,
+        "end": 835
+      },
+      "replaces": [],
+      "status": "proposed",
+      "approvals": [],
+      "views": [
+        {
+          "kind": "table",
+          "title": "From 0.1.0",
+          "fields": [
+            "bump",
+            "new version"
+          ],
+          "rows": [
+            [
+              "patch",
+              "0.1.1"
+            ],
+            [
+              "minor",
+              "0.2.0"
+            ],
+            [
+              "major",
+              "1.0.0"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "P-020.I-03",
+      "slug": "one-version-in-every-manifest",
+      "name": "Write the version to every manifest and commit it",
+      "description": "The new version is written to the Claude Code plugin, the Codex plugin, the plugin's package and the Lastro board mod, and committed to main with a message naming the version; that commit does not start another release.",
+      "change": "add",
+      "useCase": "UC-085",
+      "provability": "empirical",
+      "source": {
+        "quote": "It is written to every manifest that carries the plugin's version: the Claude Code plugin, the Codex plugin and\nthe plugin's package, and the Lastro board mod, so the marketplace always offers one version. The change is committed\nto main by the release automation with a message that names the new version, and that commit does not start another\nrelease.",
+        "start": 836,
+        "end": 1190
+      },
+      "replaces": [],
+      "status": "proposed",
+      "approvals": []
+    },
+    {
+      "id": "P-020.I-04",
+      "slug": "tag-and-github-release",
+      "name": "Tag the commit and publish a GitHub release",
+      "description": "The version commit is tagged v<version> and a GitHub release of that name is created, its notes listing the merged pull request (title, link, author) followed by GitHub's generated notes since the previous tag.",
+      "change": "add",
+      "useCase": "UC-085",
+      "provability": "beyond-proof",
+      "beyondProofReason": "external-code",
+      "source": {
+        "quote": "The commit is tagged `v<version>`, and a GitHub release with the same name is created from the tag. Its notes list the\nmerged pull request with its title, link and author, followed by the notes GitHub generates since the previous tag.",
+        "start": 1192,
+        "end": 1426
+      },
+      "replaces": [],
+      "status": "proposed",
+      "approvals": [],
+      "views": [
+        {
+          "kind": "flow",
+          "title": "One merge, one release",
+          "nodes": [
+            {
+              "id": "merge",
+              "label": "PR merged into main"
+            },
+            {
+              "id": "bump",
+              "label": "bump from labels"
+            },
+            {
+              "id": "commit",
+              "label": "commit manifests"
+            },
+            {
+              "id": "tag",
+              "label": "tag v<version>"
+            },
+            {
+              "id": "release",
+              "label": "GitHub release with notes"
+            }
+          ],
+          "edges": [
+            {
+              "from": "merge",
+              "to": "bump",
+              "label": "not release:skip"
+            },
+            {
+              "from": "bump",
+              "to": "commit",
+              "label": "new version"
+            },
+            {
+              "from": "commit",
+              "to": "tag",
+              "label": "tag is new"
+            },
+            {
+              "from": "tag",
+              "to": "release",
+              "label": ""
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "P-020.I-05",
+      "slug": "never-release-twice",
+      "name": "Never release a version twice",
+      "description": "When the tag for the new version already exists, nothing is published and the run fails.",
+      "change": "add",
+      "useCase": "UC-085",
+      "provability": "empirical",
+      "source": {
+        "quote": "If the tag already exists, nothing is published and the run fails, so a version is never released twice.",
+        "start": 1427,
+        "end": 1531
+      },
+      "replaces": [],
+      "status": "proposed",
+      "approvals": []
+    }
+  ],
+  "useCases": [
+    {
+      "useCase": "UC-085",
+      "slug": "release-plugin-on-merge",
+      "change": "add",
+      "name": "Release the plugin on every merge to main",
+      "after": "Every push to main (a merged pull request) publishes a new version of the Lastro plugin with no manual bump. The bump comes from the labels of the merged pull request: release:major, release:minor or release:patch, the largest winning when there are several; release:skip publishes nothing; no release label, or a push to main that came from no pull request, is a patch. The new version is the plugin's current version with that part increased (major resets minor and patch, minor resets patch). It is written to the Claude Code plugin manifest, the Codex plugin manifest, the plugin's package and the Lastro board mod's manifest, and committed to main by the release automation with a message naming the version; that commit starts no other release. The commit is tagged v<version> and a GitHub release of that name is created from the tag, its notes listing the merged pull request with its title, link and author, followed by the notes GitHub generates since the previous tag. If the tag already exists, nothing is published and the run fails.",
+      "intents": [
+        "P-020.I-01",
+        "P-020.I-02",
+        "P-020.I-03",
+        "P-020.I-04",
+        "P-020.I-05"
+      ],
+      "surfaces": [
+        {
+          "kind": "command",
+          "name": "Release workflow on push to main",
+          "locator": ".github/workflows/release.yml"
+        }
+      ]
+    }
+  ],
+  "decisions": [
+    {
+      "id": "D1",
+      "slug": "unlabeled-merge",
+      "name": "What an unlabeled merge releases",
+      "origin": "extraction",
+      "question": "A merged pull request with no release label: what does it publish?",
+      "options": [
+        {
+          "label": "A patch release",
+          "consequence": "Every merge ships; forgetting a label at worst under-sizes the bump, which the next labeled merge can correct."
+        },
+        {
+          "label": "Nothing",
+          "consequence": "Only labeled merges ship; docs-only or CI-only merges cost no version, but a forgotten label silently ships nothing."
+        }
+      ],
+      "recommended": 0,
+      "intents": [
+        "P-020.I-01"
+      ]
+    }
+  ],
+  "threads": [],
+  "notPromised": [
+    "Commit messages are not read to choose the bump (no Conventional Commits).",
+    "The SDK packages (npm, NuGet, Go) are not versioned or published by this release.",
+    "Nothing is published to any package registry; the marketplace reads the plugin from the repository.",
+    "Release labels are not created automatically; they must exist in the repository."
+  ],
+  "policy": {
+    "approvals": 1,
+    "submitterCanApprove": true
+  },
+  "proofs": [],
+  "supersedes": [],
+  "snapshots": []
+}

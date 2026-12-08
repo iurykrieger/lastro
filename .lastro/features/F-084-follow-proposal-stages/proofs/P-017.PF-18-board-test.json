@@ -1,0 +1,34 @@
+{
+  "id": "P-017.PF-18",
+  "slug": "board-test",
+  "name": "The plugin's board shows the stages",
+  "description": "The plugin's test checks the board's stage line.",
+  "intent": "P-017.I-09",
+  "model": "stage_ui_tests",
+  "subject": "stage_ui_tests",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "in.test"
+        },
+        {
+          "const": "board"
+        }
+      ]
+    },
+    "ensures": {
+      "var": "out.present"
+    },
+    "assumptions": []
+  },
+  "because": [
+    "The plugin's board",
+    "show the stages as a line of text with the current one marked"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

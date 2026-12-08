@@ -157,12 +157,23 @@ test("the proposals page explains the four entities and links from the pipeline"
   await expect(page.getByText('"replaces": [{ "proof": "P-001.PF-01"')).toBeAttached();
 });
 
+test("the proposals page explains the five stages, and lastro status shows them", async ({ page }) => {
+  await page.goto("#/concepts/proposals");
+  await expect(page.getByRole("heading", { level: 2, name: "Stages" })).toBeVisible();
+  const table = page.locator("main table").filter({ hasText: "implementing" });
+  for (const stage of ["proposed", "in-review", "implementing", "testing", "done"]) await expect(table).toContainText(stage);
+  await expect(page.getByText(".stages.jsonl").first()).toBeVisible();
+  await page.goto("#/cli/overview");
+  await expect(page.locator("figure[data-code]").filter({ has: page.locator("figcaption", { hasText: "lastro status · stdout" }) })).toContainText('"outcome": "applied"');
+});
+
 test("the plugin page shows the progress board at each stage", async ({ page }) => {
   await page.goto("#/plugins/agents");
   await expect(page.getByRole("heading", { level: 1, name: "Claude Code and Codex" })).toBeVisible();
   const board = (title: string) => page.locator("figure[data-code]").filter({ has: page.locator("figcaption", { hasText: title }) });
   await expect(board("the board, review pending")).toContainText("? D1 Is the 100 threshold measured before or after discounts?");
   await expect(board("the board, implementing")).toContainText("○ PF-01 pending");
+  await expect(board("the board, implementing")).toContainText("Stage: ✓ Proposed › ✓ In review › ● Implementing › ○ Testing › ○ Done");
   const failed = board("the board, a proof failed");
   await expect(failed).toContainText("✗ PF-01 violated");
   await expect(failed).toContainText("Verification 3/4 passed, 1 failed");

@@ -1,0 +1,37 @@
+{
+  "id": "P-021.PF-01",
+  "slug": "checklist-ui-test",
+  "name": "The checklist in the review card is tested in the review app",
+  "description": "The review app's Playwright tests check that the stages are listed top to bottom in the review card, joined by a line, and that the large graph is gone.",
+  "intent": "P-021.I-01",
+  "model": "stage_checklist_tests",
+  "subject": "stage_checklist_tests",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "in.test"
+        },
+        {
+          "const": "checklist"
+        }
+      ]
+    },
+    "ensures": {
+      "var": "out.present"
+    },
+    "assumptions": []
+  },
+  "because": [
+    "The review card lists the stages from top to bottom",
+    "a vertical line joins each stage's icon to the next"
+  ],
+  "replaces": [
+    "P-017.PF-15"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

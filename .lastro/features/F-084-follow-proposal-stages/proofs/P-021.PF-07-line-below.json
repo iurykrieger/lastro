@@ -1,0 +1,84 @@
+{
+  "id": "P-021.PF-07",
+  "slug": "line-below",
+  "name": "The line below turns green once the next stage is reached",
+  "description": "The line below a stage is green once the next stage is reached, gray before, and there is none under the last.",
+  "intent": "P-021.I-02",
+  "model": "stage_look",
+  "subject": "stage_look",
+  "check": {
+    "kind": "clause",
+    "ensures": {
+      "op": "ite",
+      "args": [
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "in.next"
+            },
+            {
+              "const": "none"
+            }
+          ]
+        },
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "out.line"
+            },
+            {
+              "const": "none"
+            }
+          ]
+        },
+        {
+          "op": "ite",
+          "args": [
+            {
+              "op": "eq",
+              "args": [
+                {
+                  "var": "in.next"
+                },
+                {
+                  "const": "todo"
+                }
+              ]
+            },
+            {
+              "op": "eq",
+              "args": [
+                {
+                  "var": "out.line"
+                },
+                {
+                  "const": "gray"
+                }
+              ]
+            },
+            {
+              "op": "eq",
+              "args": [
+                {
+                  "var": "out.line"
+                },
+                {
+                  "const": "green"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "and so is the line below it"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

@@ -1,0 +1,37 @@
+{
+  "id": "P-021.PF-10",
+  "slug": "dots-ui-test",
+  "name": "The list's dots are tested in the review app",
+  "description": "The Playwright tests check the dots on each row of the proposals list, yellow for the current stage.",
+  "intent": "P-021.I-05",
+  "model": "stage_checklist_tests",
+  "subject": "stage_checklist_tests",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "in.test"
+        },
+        {
+          "const": "dots"
+        }
+      ]
+    },
+    "ensures": {
+      "var": "out.present"
+    },
+    "assumptions": []
+  },
+  "because": [
+    "keeps its small line of dots on each row",
+    "green for passed stages, yellow for the current one and gray for the rest"
+  ],
+  "replaces": [
+    "P-017.PF-17"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

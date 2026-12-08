@@ -1,0 +1,34 @@
+{
+  "id": "P-021.PF-08",
+  "slug": "review-checks-ui-test",
+  "name": "In review's checks are tested in the review app",
+  "description": "The Playwright tests check that In review lists the review's checks.",
+  "intent": "P-021.I-03",
+  "model": "stage_checklist_tests",
+  "subject": "stage_checklist_tests",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "in.test"
+        },
+        {
+          "const": "review-checks"
+        }
+      ]
+    },
+    "ensures": {
+      "var": "out.present"
+    },
+    "assumptions": []
+  },
+  "because": [
+    "The checks the card shows today",
+    "are listed under In review as its own items"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

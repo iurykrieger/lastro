@@ -8,7 +8,7 @@ import { atom, read, update } from 'claude-code'
 import type { EngineInterface, Register } from 'claude-code'
 
 import type { Board, ProofRow } from '../types'
-import { isOpen, isPassing, parse, readBoard, summary } from './board'
+import { isOpen, isPassing, parse, readBoard, stageLine, summary } from './board'
 import type { Files } from './board'
 
 const PANE = 'lastro-board'
@@ -48,21 +48,21 @@ async function readFile($: EngineInterface, dir: string, name: string): Promise<
   }
 }
 
-/** The current proposal's file: the latest P-<n>-<slug>.json that is not applied or closed. */
-async function currentProposal($: EngineInterface, dir: string): Promise<string | undefined> {
+/** The current proposal's file and its stage log: the latest P-<n>-<slug>.json that is not applied or closed. */
+async function currentProposal($: EngineInterface, dir: string): Promise<{ proposal?: string; stages?: string }> {
   let names: string[]
   try {
     const entries = (await $.fs.list(`${dir}/proposals`)) as unknown as (string | { name: string })[]
     names = entries.map(e => (typeof e === 'string' ? e : e.name))
   } catch {
-    return undefined
+    return {}
   }
   const files = names.filter(n => /^P-\d+-.+\.json$/.test(n)).sort()
   for (const f of files.reverse()) {
     const text = await readFile($, dir, `proposals/${f}`)
-    if (isOpen(parse(text))) return text
+    if (isOpen(parse(text))) return { proposal: text, stages: names.includes(f.replace(/\.json$/, '.stages.jsonl')) ? await readFile($, dir, `proposals/${f.replace(/\.json$/, '.stages.jsonl')}`) : undefined }
   }
-  return undefined
+  return {}
 }
 
 /** What changed enough to say out loud. */
@@ -97,7 +97,7 @@ export const register: Register = on => {
     const poll = async () => {
       const files: Files = {
         config: await readFile($, dir, 'config.json'),
-        proposal: await currentProposal($, dir),
+        ...(await currentProposal($, dir)),
         progress: await readFile($, dir, 'plugin/progress.jsonl'),
         notation: await readFile($, dir, 'plugin/notation.json'),
       }
@@ -136,6 +136,7 @@ export const register: Register = on => {
       <Box flexDirection="column">
         <Text bold>{summary(b)}</Text>
         {b.title !== '' && <Text dimColor>{b.title}</Text>}
+        {b.stage !== undefined && b.title !== '' && <Text>Stage: {stageLine(b.stage)}</Text>}
 
         <Text> </Text>
         <Text bold>

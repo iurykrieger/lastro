@@ -1,0 +1,73 @@
+{
+  "id": "P-021.PF-03",
+  "slug": "current-stage-is-yellow",
+  "name": "The current stage is yellow",
+  "description": "The current stage, before the last and not closed, looks running (yellow).",
+  "intent": "P-021.I-02",
+  "model": "stage_look",
+  "subject": "stage_look",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "and",
+      "args": [
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "in.state"
+            },
+            {
+              "const": "current"
+            }
+          ]
+        },
+        {
+          "op": "not",
+          "args": [
+            {
+              "op": "eq",
+              "args": [
+                {
+                  "var": "in.next"
+                },
+                {
+                  "const": "none"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "op": "not",
+          "args": [
+            {
+              "var": "in.closed"
+            }
+          ]
+        }
+      ]
+    },
+    "ensures": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "out.look"
+        },
+        {
+          "const": "running"
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "the current stage",
+    "is yellow, like a running check",
+    "Done is green once reached",
+    "on a closed proposal the stage where it was closed is gray"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

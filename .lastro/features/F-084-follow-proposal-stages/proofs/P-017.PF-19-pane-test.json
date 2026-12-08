@@ -1,0 +1,34 @@
+{
+  "id": "P-017.PF-19",
+  "slug": "pane-test",
+  "name": "The Lastro pane shows the stages",
+  "description": "The lastro-board mod's test checks the pane's stage line.",
+  "intent": "P-017.I-09",
+  "model": "stage_ui_tests",
+  "subject": "stage_ui_tests",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "in.test"
+        },
+        {
+          "const": "pane"
+        }
+      ]
+    },
+    "ensures": {
+      "var": "out.present"
+    },
+    "assumptions": []
+  },
+  "because": [
+    "the Lastro pane",
+    "show the stages as a line of text with the current one marked"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

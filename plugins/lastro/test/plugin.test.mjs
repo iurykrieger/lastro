@@ -220,8 +220,8 @@ test("a new proposal opens in the review UI once; another command does not open 
     assert.doesNotMatch(first.hookSpecificOutput.additionalContext, /Show the user this review/);
     assert.match(first.systemMessage, /Review P-001 in the review UI: http:\/\/127\.0\.0\.1:/);
     // One line on who will be recorded as the reviewer, in the user's message and the agent's.
-    assert.match(first.systemMessage, /\n(Reviewer: .+ \(from .+\); each answer is recorded as theirs\.|No reviewer name was found: the review UI asks the user for theirs\.)$/);
-    assert.match(first.hookSpecificOutput.additionalContext, /^(Reviewer: |No reviewer name was found)/m);
+    assert.match(first.systemMessage, /\n(Reviewer: .+ \(from .+\); each answer is recorded as theirs\.|No reviewer was found on this machine: .*`gh auth login`.*)$/);
+    assert.match(first.hookSpecificOutput.additionalContext, /^(Reviewer: |No reviewer was found on this machine)/m);
     // The same proposal, nothing new: one line, no second server, in this session or another.
     assert.equal(bash("lastro status P-001").hookSpecificOutput.additionalContext, "Lastro P-001 · review 0/4 intents approved · 0/1 decisions answered. The review is open in the review UI; wait for the user.");
     assert.match(bash("lastro status", "s2").hookSpecificOutput.additionalContext, /open in the review UI; wait/);

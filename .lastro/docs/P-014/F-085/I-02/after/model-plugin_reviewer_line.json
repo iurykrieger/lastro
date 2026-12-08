@@ -1,0 +1,11 @@
+{
+  "model": "plugin_reviewer_line",
+  "fields": {
+    "in.source": "enum[\"env\",\"github\",\"git\",\"none\"]",
+    "out.leaked": "bool",
+    "out.namesReviewer": "bool",
+    "out.namesSource": "bool",
+    "out.oneLine": "bool",
+    "out.saysSignIn": "bool"
+  }
+}

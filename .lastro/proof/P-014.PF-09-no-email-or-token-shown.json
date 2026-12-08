@@ -1,0 +1,33 @@
+{
+  "id": "P-014.PF-09",
+  "slug": "no-email-or-token-shown",
+  "name": "The review app is given nothing but the name, avatar and source",
+  "description": "On every machine, the review server's snapshot carries the reviewer, its avatar and its source and nothing else about the reviewer, with no email address or token.",
+  "intent": "P-014.I-05",
+  "feature": "F-085",
+  "model": "reviewer_snapshot",
+  "subject": "reviewer_snapshot",
+  "check": {
+    "kind": "clause",
+    "ensures": {
+      "op": "and",
+      "args": [
+        {
+          "var": "out.exposes"
+        },
+        {
+          "op": "not",
+          "args": [
+            {
+              "var": "out.leaked"
+            }
+          ]
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

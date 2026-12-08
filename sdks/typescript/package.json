@@ -21,6 +21,10 @@
       "types": "./dist/src/workspace.d.ts",
       "default": "./dist/src/workspace.js"
     },
+    "./reviewer": {
+      "types": "./dist/src/reviewer.d.ts",
+      "default": "./dist/src/reviewer.js"
+    },
     "./ui": {
       "types": "./dist/src/ui/server.d.ts",
       "default": "./dist/src/ui/server.js"

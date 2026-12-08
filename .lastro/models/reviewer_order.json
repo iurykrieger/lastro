@@ -1,0 +1,62 @@
+{
+  "name": "reviewer_order",
+  "inputs": {
+    "env": {
+      "type": "enum",
+      "values": [
+        "unset",
+        "empty",
+        "Ana",
+        "claude"
+      ]
+    },
+    "gh": {
+      "type": "enum",
+      "values": [
+        "none",
+        "iurykrieger"
+      ]
+    },
+    "git": {
+      "type": "enum",
+      "values": [
+        "none",
+        "Iury K",
+        "email",
+        "claude"
+      ]
+    }
+  },
+  "outputs": {
+    "reviewer": {
+      "type": "enum",
+      "values": [
+        "Ana",
+        "claude",
+        "iurykrieger",
+        "Iury K",
+        "(none)"
+      ]
+    },
+    "avatar": {
+      "type": "enum",
+      "values": [
+        "github",
+        "initials",
+        "other"
+      ]
+    },
+    "source": {
+      "type": "enum",
+      "values": [
+        "env",
+        "github",
+        "git",
+        "none"
+      ]
+    },
+    "leaked": {
+      "type": "bool"
+    }
+  }
+}

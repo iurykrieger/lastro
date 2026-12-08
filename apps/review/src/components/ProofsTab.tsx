@@ -103,7 +103,21 @@ function IntentOverview({ p, it, outcomes, runs }: { p: Proposal; it: ProposalIn
                       <td className="px-3 py-2">
                         <ResultBadge r={resultOf(pf, o)} />
                       </td>
-                      <td className="px-3 py-2 tabular-nums text-muted-foreground">{runs.filter((r) => r.outcomes.some((x) => x.proof === pf.id)).length}</td>
+                      <td className="px-3 py-2">
+                        <span className="flex flex-wrap items-center gap-1" data-testid="proof-runs">
+                          {runs.map((r) => {
+                            const x = r.outcomes.find((y) => y.proof === pf.id);
+                            if (!x) return null;
+                            const label = `#${r.run} ${x.passed ? t("passing", "passando") : t("failing", "falhando")}`;
+                            return (
+                              <span key={r.run} className="flex items-center gap-0.5 text-xs tabular-nums text-muted-foreground" title={label} data-run={r.run} data-passed={String(x.passed)}>
+                                <Dot tone={x.passed ? "green" : "red"} label={label} />#{r.run}
+                              </span>
+                            );
+                          })}
+                          {!runs.some((r) => r.outcomes.some((y) => y.proof === pf.id)) && <span className="text-xs text-muted-foreground">—</span>}
+                        </span>
+                      </td>
                     </tr>
                   );
                 })}

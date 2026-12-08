@@ -86,6 +86,13 @@ test("the Proofs tab lists intents with their proofs, and a proof shows its kind
   await detail.getByTestId("proof-rule-fold").locator("summary").click();
   await expect(detail.getByTestId("proof-rule")).toBeVisible();
 
+  // Each proof's row shows its state in every run.
+  await page.goto("#/proposals/P-003/proofs/I-01");
+  const runs = page.getByTestId("proofs-table").getByTestId("proof-runs").first();
+  await expect(runs.locator("[data-run]")).toHaveCount(5);
+  await expect(runs.locator('[data-run="1"]')).toHaveAttribute("data-passed", "false");
+  await expect(runs.locator('[data-run="5"]')).toHaveAttribute("data-passed", "true");
+
   // Before derivation the intent says when its proofs come.
   await page.goto("#/proposals/P-002/proofs/I-01");
   await expect(page.getByTestId("no-proofs")).toBeVisible();

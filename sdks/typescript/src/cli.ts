@@ -15,6 +15,7 @@
  *                    runs the same command again.
  * The default is anthropic when ANTHROPIC_API_KEY is set, handoff otherwise.
  */
+import { findReviewer } from "./reviewer.js";
 import { spawn } from "node:child_process";
 import { existsSync, readFileSync, realpathSync, unlinkSync, writeFileSync } from "node:fs";
 import { basename, dirname, join, resolve } from "node:path";
@@ -111,6 +112,8 @@ const USAGE = `lastro <command> [options]
                                                 from .lastro/proof/); --json adds each line's quote
   apply <P>                                     write the proofs to .lastro/proof/ and sync .lastro/usecases/
   regress [<module.js>] [--export name]         run every use case's passed proofs alone
+  whoami                                        the reviewer Lastro would use on this machine: name, avatar and source
+                                                (env, claude, codex, git or none), as JSON
   ui [<P>] [--port N]                           serve the review UI on 127.0.0.1 (first free port from 5175, or
                                                 the running one: .lastro/plugin/ui.json) and print the proposal's
                                                 page as { url, pid }; it stops after 30 minutes without a request
@@ -765,6 +768,8 @@ export async function main(argv: string[], emit?: Emit): Promise<{ code: number;
         const run = await regress(useCases, { subjects: await loadSubjects(ws, cfg, args, rest[0]), models: cfg.models, rust: await rustProver(), ...smtOf(cfg) });
         return { code: run.ok ? 0 : 1, body: { status: run.ok ? "no-regressions" : "regressions", ...runBody(run) } };
       }
+      case "whoami":
+        return { code: 0, body: { ...findReviewer() } };
       case "ui": {
         if (!ws.exists()) throw new Exit(2, { error: `no workspace at ${ws.dir}: run \`lastro init\` first` });
         if (args.flags.serve) return await serveUi(ws.dir, args);

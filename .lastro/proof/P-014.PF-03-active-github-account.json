@@ -1,0 +1,91 @@
+{
+  "id": "P-014.PF-03",
+  "slug": "active-github-account",
+  "name": "The active github.com account of `gh auth status`, on any GitHub CLI",
+  "description": "Lastro reads the login of the active github.com account from `gh auth status --json hosts`, or from the text of older GitHub CLIs, also when the token fails to validate; signed out, there is none; it never asks gh for a token.",
+  "intent": "P-014.I-02",
+  "useCase": "UC-085",
+  "model": "gh_account",
+  "subject": "gh_account",
+  "check": {
+    "kind": "clause",
+    "ensures": {
+      "op": "and",
+      "args": [
+        {
+          "op": "not",
+          "args": [
+            {
+              "var": "out.askedToken"
+            }
+          ]
+        },
+        {
+          "op": "implies",
+          "args": [
+            {
+              "op": "eq",
+              "args": [
+                {
+                  "var": "in.gh"
+                },
+                {
+                  "const": "signed-out"
+                }
+              ]
+            },
+            {
+              "op": "eq",
+              "args": [
+                {
+                  "var": "out.login"
+                },
+                {
+                  "const": "(none)"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "op": "implies",
+          "args": [
+            {
+              "op": "not",
+              "args": [
+                {
+                  "op": "eq",
+                  "args": [
+                    {
+                      "var": "in.gh"
+                    },
+                    {
+                      "const": "signed-out"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "op": "eq",
+              "args": [
+                {
+                  "var": "out.login"
+                },
+                {
+                  "const": "iurykrieger"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "assumptions": [
+      "The fake GitHub CLI prints what gh 2.x prints for `gh auth status` (JSON hosts with an active flag; older text \"Logged in to github.com account <login>\"); checked against fixtures, not a live gh."
+    ]
+  },
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

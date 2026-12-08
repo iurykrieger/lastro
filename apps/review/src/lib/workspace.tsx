@@ -2,8 +2,6 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import type { Proposal } from "@lastro/sdk";
 import type { ReviewAction, ReviewResult, WorkspaceSnapshot } from "./api-types";
 
-const REVIEWER_KEY = "lastro-review:reviewer";
-
 export interface Flash {
   kind: "ok" | "error" | "info";
   text: string;
@@ -13,8 +11,8 @@ export interface Flash {
 interface WorkspaceState {
   data?: WorkspaceSnapshot;
   error?: string;
+  /** Who reviews through this server: the GitHub CLI's account, else git's user.name. The page cannot change it. */
   reviewer: string;
-  setReviewer: (name: string) => void;
   /** Apply a review action as the current reviewer. Resolves to the updated proposal, or undefined on failure. */
   act: (proposal: string, action: ReviewAction) => Promise<Proposal | undefined>;
   busy: boolean;
@@ -25,18 +23,9 @@ interface WorkspaceState {
 
 const Ctx = createContext<WorkspaceState | null>(null);
 
-function readStoredReviewer(): string {
-  try {
-    return localStorage.getItem(REVIEWER_KEY) ?? "";
-  } catch {
-    return "";
-  }
-}
-
 export function WorkspaceProvider({ children }: { children: ReactNode }) {
   const [data, setData] = useState<WorkspaceSnapshot>();
   const [error, setError] = useState<string>();
-  const [stored, setStored] = useState(readStoredReviewer);
   const [busy, setBusy] = useState(false);
   const [flash, setFlash] = useState<Flash>();
   const loading = useRef<Promise<void>>();
@@ -68,18 +57,7 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
     return () => es?.close();
   }, [reload]);
 
-  const reviewer = stored || data?.reviewer || "";
-
-  const setReviewer = useCallback((name: string) => {
-    const v = name.trim();
-    setStored(v);
-    try {
-      if (v) localStorage.setItem(REVIEWER_KEY, v);
-      else localStorage.removeItem(REVIEWER_KEY);
-    } catch {
-      // Private windows may refuse storage; the name still holds for this visit.
-    }
-  }, []);
+  const reviewer = data?.reviewer ?? "";
 
   const act = useCallback(
     async (proposal: string, action: ReviewAction) => {
@@ -88,7 +66,7 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
         const r = await fetch(`api/proposals/${encodeURIComponent(proposal)}/review`, {
           method: "POST",
           headers: { "content-type": "application/json" },
-          body: JSON.stringify({ as: reviewer, action }),
+          body: JSON.stringify({ action }),
         });
         const body = await r.json();
         if (r.status === 202) {
@@ -110,12 +88,12 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
         setBusy(false);
       }
     },
-    [reviewer],
+    [],
   );
 
   const value = useMemo<WorkspaceState>(
-    () => ({ data, error, reviewer, setReviewer, act, busy, flash, dismissFlash: () => setFlash(undefined), reload }),
-    [data, error, reviewer, setReviewer, act, busy, flash, reload],
+    () => ({ data, error, reviewer, act, busy, flash, dismissFlash: () => setFlash(undefined), reload }),
+    [data, error, reviewer, act, busy, flash, reload],
   );
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }
@@ -124,17 +102,4 @@ export function useWorkspace(): WorkspaceState {
   const v = useContext(Ctx);
   if (!v) throw new Error("useWorkspace outside WorkspaceProvider");
   return v;
-}
-
-/** Everyone who appears in the workspace's reviews, for the reviewer picker. */
-export function knownPeople(data: WorkspaceSnapshot | undefined): string[] {
-  const s = new Set<string>();
-  if (data?.reviewer) s.add(data.reviewer);
-  for (const p of data?.proposals ?? []) {
-    if (p.submittedBy) s.add(p.submittedBy);
-    for (const i of p.intents) i.approvals.forEach((a) => s.add(a));
-    for (const d of p.decisions) if (d.answeredBy) s.add(d.answeredBy);
-    for (const t of p.threads) t.comments.forEach((c) => s.add(c.by));
-  }
-  return [...s].filter(Boolean).sort((a, b) => a.localeCompare(b));
 }

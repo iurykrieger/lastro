@@ -267,8 +267,9 @@ $ LASTRO_DIR=../shop/.lastro npm run review   # any other workspace`} />
 
       <H2>Reviewing together</H2>
       <P>
-        Collaboration is file-backed, like the rest of Lastro. Who you are is the name in the header: <C>LASTRO_REVIEWER</C> or <C>git config user.name</C> by
-        default, changeable per browser. Everyone who opens the same server reviews the same files: actions are applied one at a time to the latest file, and every
+        Collaboration is file-backed, like the rest of Lastro. Who you are is the avatar and name in the header: the
+        account signed in to the GitHub CLI, else git's <C>user.name</C> with its initials (see <C>lastro whoami</C>). The page cannot change it, and every
+        action is recorded as the reviewer the server found; with neither, the header says to run <C>gh auth login</C> and actions are refused. Everyone who opens the same server reviews the same files: actions are applied one at a time to the latest file, and every
         open page updates as soon as a file in <C>.lastro/</C> changes, whether a reviewer, an agent running the CLI, or a <C>git pull</C> changed it. Reviewers on
         other machines run the app on their own checkout and share the proposal file through git, like any other change.
       </P>

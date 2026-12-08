@@ -3,11 +3,11 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { chmodSync, copyFileSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { dirname, join } from "node:path";
+import { delimiter, dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { browserOf, handle } from "../scripts/lastro-plugin.mjs";
+import { browserOf, handle, reviewerLine } from "../scripts/lastro-plugin.mjs";
 import { classify, editedPaths, globToRegExp, isReviewCommand, loadWorkspace, renderBoard, renderLine, renderReview, snapshot, tally, wordDiff, wrap } from "../scripts/lib.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -219,6 +219,9 @@ test("a new proposal opens in the review UI once; another command does not open 
     assert.match(first.hookSpecificOutput.additionalContext, /Do not ask the decisions or the intents in the chat/);
     assert.doesNotMatch(first.hookSpecificOutput.additionalContext, /Show the user this review/);
     assert.match(first.systemMessage, /Review P-001 in the review UI: http:\/\/127\.0\.0\.1:/);
+    // One line on who will be recorded as the reviewer, in the user's message and the agent's.
+    assert.match(first.systemMessage, /\n(Reviewer: .+ \(from .+\); each answer is recorded as theirs\.|No reviewer was found on this machine: .*`gh auth login`.*)$/);
+    assert.match(first.hookSpecificOutput.additionalContext, /^(Reviewer: |No reviewer was found on this machine)/m);
     // The same proposal, nothing new: one line, no second server, in this session or another.
     assert.equal(bash("lastro status P-001").hookSpecificOutput.additionalContext, "Lastro P-001 · review 0/4 intents approved · 0/1 decisions answered. The review is open in the review UI; wait for the user.");
     assert.match(bash("lastro status", "s2").hookSpecificOutput.additionalContext, /open in the review UI; wait/);
@@ -421,7 +424,9 @@ test("the review reads one item per line, grouped by use case, with the quote ea
 
   // After a lastro command, while the review is open, the agent gets it to show as-is.
   const out = handle("PostToolUse", { cwd: dir, tool_name: "Bash", tool_input: { command: "lastro status" } }, claude);
-  assert.ok(out.hookSpecificOutput.additionalContext.endsWith(review));
+  assert.ok(out.hookSpecificOutput.additionalContext.includes(review));
+  // Then one line on who will be recorded as the reviewer.
+  assert.ok(out.hookSpecificOutput.additionalContext.endsWith(`${review}\n\n${reviewerLine(loadWorkspace(dir))}`));
 
   lastro(dir, "review", "P-001", "--as", "ana", "answer", "D1", "1");
   lastro(dir, "review", "P-001", "--as", "ana", "approve", "I-01");
@@ -570,4 +575,47 @@ test("after the run, the review lists the snapshots, the unexpected changes and 
   assert.match(settled, /accepted by bob/);
   assert.doesNotMatch(settled, /Sign-offs due/);
   assert.ok(isReviewCommand("lastro review P-009 --as ana signoff I-01"));
+});
+
+/** Runs f with these environment variables (undefined unsets one), then puts the old values back. */
+function withEnv(vars, f) {
+  const saved = Object.fromEntries(Object.keys(vars).map((k) => [k, process.env[k]]));
+  for (const [k, v] of Object.entries(vars)) v === undefined ? delete process.env[k] : (process.env[k] = v);
+  try {
+    return f();
+  } finally {
+    for (const [k, v] of Object.entries(saved)) v === undefined ? delete process.env[k] : (process.env[k] = v);
+  }
+}
+
+/** A machine for `lastro whoami`: a fake GitHub CLI first on PATH (signed in as iurykrieger, or not) and a git config. */
+function fakeMachine({ signedIn, gitName = "" }) {
+  const home = mkdtempSync(join(tmpdir(), "lastro-home-"));
+  const bin = join(home, "bin");
+  mkdirSync(bin);
+  const hosts = JSON.stringify({ hosts: { "github.com": [{ login: "iurykrieger", active: true }] } });
+  writeFileSync(join(bin, "gh.js"), signedIn
+    ? `if (process.argv.includes("--show-token")) console.log("ghp_SECRET"); else console.log(${JSON.stringify(hosts)});`
+    : `console.error("You are not logged into any GitHub hosts."); process.exit(1);`);
+  if (process.platform === "win32") writeFileSync(join(bin, "gh.cmd"), `@"${process.execPath}" "${join(bin, "gh.js")}" %*\r\n`);
+  else {
+    writeFileSync(join(bin, "gh"), `#!/bin/sh\nexec "${process.execPath}" "${join(bin, "gh.js")}" "$@"\n`);
+    chmodSync(join(bin, "gh"), 0o755);
+  }
+  writeFileSync(join(home, "gitconfig"), gitName ? `[user]\n\tname = ${gitName}\n\temail = iury@example.com\n` : "");
+  const pathKey = Object.keys(process.env).find((k) => k.toUpperCase() === "PATH") ?? "PATH";
+  return { HOME: home, USERPROFILE: home, [pathKey]: `${bin}${delimiter}${process.env[pathKey] ?? ""}`, GIT_CONFIG_GLOBAL: join(home, "gitconfig"), GIT_CONFIG_NOSYSTEM: "1" };
+}
+
+test("the plugin says in one line who will be recorded as the reviewer, and where the name came from", { skip }, () => {
+  const ws = loadWorkspace(planned());
+  withEnv({ ...fakeMachine({ signedIn: true, gitName: "Iury K" }), LASTRO_REVIEWER: undefined }, () => {
+    const line = reviewerLine(ws);
+    assert.equal(line, "Reviewer: iurykrieger (from the GitHub CLI's signed-in account); each answer is recorded as theirs.");
+    assert.doesNotMatch(line, /ghp_SECRET|example\.com/);
+  });
+  withEnv({ ...fakeMachine({ signedIn: false, gitName: "Iury K" }), LASTRO_REVIEWER: undefined }, () =>
+    assert.equal(reviewerLine(ws), "Reviewer: Iury K (from git's user.name); each answer is recorded as theirs."));
+  withEnv({ ...fakeMachine({ signedIn: true }), LASTRO_REVIEWER: "Ana" }, () => assert.equal(reviewerLine(ws), "Reviewer: Ana (from LASTRO_REVIEWER); each answer is recorded as theirs."));
+  withEnv({ ...fakeMachine({ signedIn: false }), LASTRO_REVIEWER: "" }, () => assert.match(reviewerLine(ws), /^No reviewer was found on this machine: .*`gh auth login`/));
 });

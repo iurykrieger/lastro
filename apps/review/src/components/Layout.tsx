@@ -1,57 +1,37 @@
 import { CommandPalette } from "@/components/CommandPalette";
 import { useState, type ReactNode } from "react";
 import { AlertCircle, CheckCircle2, Info, UserRound, X } from "lucide-react";
-import { Button } from "@lastro/ui/components/ui/button";
 import { Person } from "@/components/bits";
 import { href } from "@/lib/router";
-import { knownPeople, useWorkspace } from "@/lib/workspace";
+import { useWorkspace } from "@/lib/workspace";
 import { cn } from "@/lib/utils";
 
-/** Who is reviewing. Remembered in this browser; the server's default is LASTRO_REVIEWER or `git config user.name`. */
-function ReviewerPicker() {
-  const { reviewer, setReviewer, data } = useWorkspace();
-  const [editing, setEditing] = useState(false);
-  const [name, setName] = useState(reviewer);
-  const people = knownPeople(data);
-  if (!editing && reviewer)
+/**
+ * Who reviews: the avatar and the name of the reviewer the server found (the GitHub CLI's account, else git's
+ * user.name), and nothing else. It is not interactive: every action is recorded as this reviewer.
+ */
+function Reviewer() {
+  const { reviewer, data } = useWorkspace();
+  const [broken, setBroken] = useState(false);
+  if (!data) return null;
+  if (!reviewer)
     return (
-      <button type="button" className="flex items-center gap-2 rounded-md px-2 py-1 text-sm hover:bg-accent" onClick={() => (setName(reviewer), setEditing(true))} aria-label={`Reviewing as ${reviewer}. Change reviewer`}>
-        <Person name={reviewer} />
-        <span className="hidden sm:inline">
-          <span className="text-muted-foreground">Reviewing as </span>
-          <strong data-testid="reviewer">{reviewer}</strong>
-        </span>
-      </button>
+      <span role="status" data-testid="no-reviewer" className="flex items-center gap-1.5 text-xs text-muted-foreground">
+        <UserRound className="size-4" aria-hidden />
+        No reviewer found: run <code className="font-mono">gh auth login</code>
+      </span>
     );
   return (
-    <form
-      className="flex items-center gap-2"
-      onSubmit={(e) => {
-        e.preventDefault();
-        if (!name.trim()) return;
-        setReviewer(name);
-        setEditing(false);
-      }}
-    >
-      <UserRound className="hidden size-4 text-muted-foreground sm:block" aria-hidden />
-      <input
-        aria-label="Your name"
-        list="lastro-people"
-        value={name}
-        onChange={(e) => setName(e.target.value)}
-        placeholder="Your name"
-        autoFocus={editing}
-        className="h-8 w-20 rounded-md border border-input bg-card px-2 text-sm focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring sm:w-40"
-      />
-      <datalist id="lastro-people">
-        {people.map((p) => (
-          <option key={p} value={p} />
-        ))}
-      </datalist>
-      <Button type="submit" size="sm" disabled={!name.trim()}>
-        Review as
-      </Button>
-    </form>
+    <span className="flex items-center gap-2 px-1 text-sm" data-testid="reviewer-badge">
+      {data.reviewerAvatar && !broken ? (
+        <img src={data.reviewerAvatar} alt="" aria-hidden className="size-6 rounded-full ring-2 ring-background" onError={() => setBroken(true)} data-testid="reviewer-avatar" />
+      ) : (
+        <Person name={reviewer} />
+      )}
+      <span className="font-medium" data-testid="reviewer">
+        {reviewer}
+      </span>
+    </span>
   );
 }
 
@@ -112,7 +92,7 @@ export function Layout({ section, children }: { section: "proposals" | "usecases
           </nav>
           <div className="ml-auto flex items-center gap-2">
             <CommandPalette />
-            <ReviewerPicker />
+            <Reviewer />
           </div>
         </div>
       </header>

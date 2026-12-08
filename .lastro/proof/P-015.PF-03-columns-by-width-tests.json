@@ -4,7 +4,7 @@
   "name": "The columns are tested at 390, 1280 and 1920 px",
   "description": "The Playwright tests that open the proposal page at 390, 1280 and 1920 px, count its columns, check nothing scrolls sideways and review from the intent column exist.",
   "intent": "P-015.I-02",
-  "useCase": "UC-085",
+  "useCase": "UC-100",
   "model": "layout_tests",
   "subject": "layout_tests",
   "check": {

@@ -4,7 +4,7 @@
   "name": "One, two or three columns by window width",
   "description": "For every window width from 0 to 3999 px the proposal page shows 1 column below 1024 px, 2 from 1024 px and 3 from 1536 px.",
   "intent": "P-015.I-02",
-  "useCase": "UC-085",
+  "useCase": "UC-100",
   "model": "proposal_columns",
   "subject": "proposal_columns",
   "check": {

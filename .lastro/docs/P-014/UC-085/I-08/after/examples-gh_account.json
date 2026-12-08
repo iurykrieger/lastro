@@ -1,0 +1,52 @@
+{
+  "model": "gh_account",
+  "subject": "gh_account",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "gh": "json-active"
+      },
+      "after": {
+        "login": "iurykrieger",
+        "askedToken": false
+      }
+    },
+    {
+      "input": {
+        "gh": "json-first"
+      },
+      "after": {
+        "login": "iurykrieger",
+        "askedToken": false
+      }
+    },
+    {
+      "input": {
+        "gh": "old-text"
+      },
+      "after": {
+        "login": "iurykrieger",
+        "askedToken": false
+      }
+    },
+    {
+      "input": {
+        "gh": "token-invalid"
+      },
+      "after": {
+        "login": "iurykrieger",
+        "askedToken": false
+      }
+    },
+    {
+      "input": {
+        "gh": "signed-out"
+      },
+      "after": {
+        "login": "(none)",
+        "askedToken": false
+      }
+    }
+  ]
+}

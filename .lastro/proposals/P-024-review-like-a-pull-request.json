@@ -1250,7 +1250,7 @@
       "name": "The proposal page is a side menu and one selected item",
       "description": "From 1024 px the Features changed tab shows the side menu and the selected feature or intent side by side; below 1024 px the menu sits above the content. The one, two and three columns of intent list, selected intent and Behavior panel are gone, the reviewer can drag the border between the menu and the content and the width is remembered on that machine, and nothing scrolls sideways at any width.",
       "change": "modify",
-      "useCase": "UC-085",
+      "useCase": "UC-100",
       "provability": "empirical",
       "source": {
         "quote": "A side menu lists the features the proposal changes.",
@@ -1436,7 +1436,7 @@
       ]
     },
     {
-      "useCase": "UC-085",
+      "useCase": "UC-100",
       "slug": "lay-out-the-review-app-across-the-screen",
       "change": "modify",
       "name": "Lay out the review app across the screen",
@@ -1770,50 +1770,50 @@
     },
     {
       "intent": "P-024.I-41",
-      "feature": "UC-085",
+      "feature": "UC-100",
       "kind": "examples",
       "side": "before",
-      "path": "docs/P-024/UC-085/I-41/before/examples-column_resize.json",
+      "path": "docs/P-024/UC-100/I-41/before/examples-column_resize.json",
       "sha256": "79222a721998702ede13cddb809c8e13a6f346aac464dd6181187a46d9ae9818"
     },
     {
       "intent": "P-024.I-41",
-      "feature": "UC-085",
+      "feature": "UC-100",
       "kind": "examples",
       "side": "before",
-      "path": "docs/P-024/UC-085/I-41/before/examples-layout_tests.json",
+      "path": "docs/P-024/UC-100/I-41/before/examples-layout_tests.json",
       "sha256": "8163722b5a1729e1806ac5744b461afb2312a71c2b89a841733b8e1a4775e302"
     },
     {
       "intent": "P-024.I-41",
-      "feature": "UC-085",
+      "feature": "UC-100",
       "kind": "examples",
       "side": "before",
-      "path": "docs/P-024/UC-085/I-41/before/examples-proposal_columns.json",
+      "path": "docs/P-024/UC-100/I-41/before/examples-proposal_columns.json",
       "sha256": "5cd42af185b58aac0e9a1ce608dcd06eaae9e52b473673a34a0501b18c77a008"
     },
     {
       "intent": "P-024.I-41",
-      "feature": "UC-085",
+      "feature": "UC-100",
       "kind": "contract",
       "side": "before",
-      "path": "docs/P-024/UC-085/I-41/before/model-column_resize.json",
+      "path": "docs/P-024/UC-100/I-41/before/model-column_resize.json",
       "sha256": "36119a45dd78bcc45a64ffe66654b291c3c9420bba23c91e596cec957a8b7f3c"
     },
     {
       "intent": "P-024.I-41",
-      "feature": "UC-085",
+      "feature": "UC-100",
       "kind": "contract",
       "side": "before",
-      "path": "docs/P-024/UC-085/I-41/before/model-layout_tests.json",
+      "path": "docs/P-024/UC-100/I-41/before/model-layout_tests.json",
       "sha256": "38fec2752d4575aa9f1b0bd3c450acd7f71ca50aecd5d296b10b63de32f8a344"
     },
     {
       "intent": "P-024.I-41",
-      "feature": "UC-085",
+      "feature": "UC-100",
       "kind": "contract",
       "side": "before",
-      "path": "docs/P-024/UC-085/I-41/before/model-proposal_columns.json",
+      "path": "docs/P-024/UC-100/I-41/before/model-proposal_columns.json",
       "sha256": "85da906c9397502d4f7e893eb62195370c4e91fad16e8ba1a51f09057faa16b2"
     }
   ]

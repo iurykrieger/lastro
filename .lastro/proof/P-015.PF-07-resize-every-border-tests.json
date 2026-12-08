@@ -4,7 +4,7 @@
   "name": "Every border drags and the widths survive a reload",
   "description": "The Playwright test that drags both borders of three columns and the border of two columns, moves one with the keyboard, and checks the widths after a reload exists.",
   "intent": "P-015.I-05",
-  "useCase": "UC-085",
+  "useCase": "UC-100",
   "model": "layout_tests",
   "subject": "layout_tests",
   "check": {

@@ -1,0 +1,11 @@
+{
+  "model": "reviewer_snapshot",
+  "fields": {
+    "in.machine": "enum[\"env\",\"github\",\"git\",\"email\",\"agent\",\"none\"]",
+    "out.avatar": "enum[\"github\",\"initials\",\"other\"]",
+    "out.exposes": "bool",
+    "out.leaked": "bool",
+    "out.reviewer": "enum[\"Ana\",\"iurykrieger\",\"Iury K\",\"claude\",\"(none)\"]",
+    "out.source": "enum[\"env\",\"github\",\"git\",\"none\"]"
+  }
+}

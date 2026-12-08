@@ -1,0 +1,152 @@
+{
+  "id": "P-014.PF-11",
+  "slug": "recorded-as-server-reviewer",
+  "name": "Every action is recorded as the reviewer the server found",
+  "description": "With a reviewer found, a review action through the server's route is recorded under that reviewer, whatever name the page sends (none, another person's, an agent's).",
+  "intent": "P-014.I-07",
+  "useCase": "UC-085",
+  "model": "reviewer_action",
+  "subject": "reviewer_action",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "or",
+      "args": [
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "in.machine"
+            },
+            {
+              "const": "env"
+            }
+          ]
+        },
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "in.machine"
+            },
+            {
+              "const": "github"
+            }
+          ]
+        },
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "in.machine"
+            },
+            {
+              "const": "git"
+            }
+          ]
+        }
+      ]
+    },
+    "ensures": {
+      "op": "and",
+      "args": [
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "out.status"
+            },
+            {
+              "const": 200
+            }
+          ]
+        },
+        {
+          "op": "implies",
+          "args": [
+            {
+              "op": "eq",
+              "args": [
+                {
+                  "var": "in.machine"
+                },
+                {
+                  "const": "env"
+                }
+              ]
+            },
+            {
+              "op": "eq",
+              "args": [
+                {
+                  "var": "out.recordedAs"
+                },
+                {
+                  "const": "Ana"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "op": "implies",
+          "args": [
+            {
+              "op": "eq",
+              "args": [
+                {
+                  "var": "in.machine"
+                },
+                {
+                  "const": "github"
+                }
+              ]
+            },
+            {
+              "op": "eq",
+              "args": [
+                {
+                  "var": "out.recordedAs"
+                },
+                {
+                  "const": "iurykrieger"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "op": "implies",
+          "args": [
+            {
+              "op": "eq",
+              "args": [
+                {
+                  "var": "in.machine"
+                },
+                {
+                  "const": "git"
+                }
+              ]
+            },
+            {
+              "op": "eq",
+              "args": [
+                {
+                  "var": "out.recordedAs"
+                },
+                {
+                  "const": "Iury K"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

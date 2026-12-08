@@ -15,7 +15,7 @@
       "name": "Pages fill the window's width",
       "description": "Every page fills the window's width with a fixed side margin instead of a centered column at most 80 rem wide; the sidebar stays on the left.",
       "change": "add",
-      "useCase": "UC-085",
+      "useCase": "UC-100",
       "provability": "empirical",
       "source": {
         "quote": "The pages fill the window's width with a fixed side margin instead of a centered column.",
@@ -70,7 +70,7 @@
       "name": "The proposal page splits into columns as the window grows",
       "description": "Below 1024 px the proposal page is one column with the intent opening on top of the list; from 1024 px the intent list and the selected intent sit side by side; from 1536 px a third column shows the selected intent's Behavior panel and proofs.",
       "change": "add",
-      "useCase": "UC-085",
+      "useCase": "UC-100",
       "provability": "formal",
       "source": {
         "quote": "On the proposal page the content splits into columns as the window grows:",
@@ -154,7 +154,7 @@
       "name": "List pages use the width for more columns",
       "description": "The proposals and features lists show status, stage, counts and dates as columns of the row instead of wrapping them under the name.",
       "change": "add",
-      "useCase": "UC-085",
+      "useCase": "UC-100",
       "provability": "empirical",
       "source": {
         "quote": "The list pages (proposals and features) use the width for more columns of information per row (status, stage,",
@@ -173,7 +173,7 @@
       "name": "Prose keeps a readable line length",
       "description": "Descriptions, quotes and the proposal's text keep a line length of about 75 characters inside their column, whatever the window's width.",
       "change": "add",
-      "useCase": "UC-085",
+      "useCase": "UC-100",
       "provability": "empirical",
       "source": {
         "quote": "keeps a readable line length of about 75 characters inside its column",
@@ -192,7 +192,7 @@
       "name": "Every rendered column can be resized and is remembered",
       "description": "The reviewer can drag every border between two rendered columns (one border with two columns, both borders with three) to resize them, and the app remembers the widths on that machine across reloads.",
       "change": "add",
-      "useCase": "UC-085",
+      "useCase": "UC-100",
       "provability": "empirical",
       "source": {
         "quote": "Every column on screen can be resized: the reviewer drags any border between two rendered columns (both",
@@ -284,7 +284,7 @@
   ],
   "useCases": [
     {
-      "useCase": "UC-085",
+      "useCase": "UC-100",
       "slug": "lay-out-the-review-app-across-the-screen",
       "change": "add",
       "name": "Lay out the review app across the screen",
@@ -324,7 +324,7 @@
         },
         {
           "by": "Claude",
-          "text": "Done: the prose now says every border between two rendered columns can be dragged (both borders with three columns). I-05 was re-extracted with that wording and waits for your approval; the use cases were renumbered UC-085/UC-086 by the re-extraction."
+          "text": "Done: the prose now says every border between two rendered columns can be dragged (both borders with three columns). I-05 was re-extracted with that wording and waits for your approval; the use cases were renumbered UC-100/UC-086 by the re-extraction."
         }
       ],
       "resolved": true,
@@ -347,7 +347,7 @@
       "name": "Pages fill the window beside the sidebar",
       "description": "The Playwright tests that check every page fills the window's width beside a left sidebar, instead of a centered column, exist, and no review app test writes a screenshot.",
       "intent": "P-015.I-01",
-      "useCase": "UC-085",
+      "useCase": "UC-100",
       "model": "layout_tests",
       "subject": "layout_tests",
       "check": {
@@ -389,7 +389,7 @@
       "name": "One, two or three columns by window width",
       "description": "For every window width from 0 to 3999 px the proposal page shows 1 column below 1024 px, 2 from 1024 px and 3 from 1536 px.",
       "intent": "P-015.I-02",
-      "useCase": "UC-085",
+      "useCase": "UC-100",
       "model": "proposal_columns",
       "subject": "proposal_columns",
       "check": {
@@ -455,7 +455,7 @@
       "name": "The columns are tested at 390, 1280 and 1920 px",
       "description": "The Playwright tests that open the proposal page at 390, 1280 and 1920 px, count its columns, check nothing scrolls sideways and review from the intent column exist.",
       "intent": "P-015.I-02",
-      "useCase": "UC-085",
+      "useCase": "UC-100",
       "model": "layout_tests",
       "subject": "layout_tests",
       "check": {
@@ -497,7 +497,7 @@
       "name": "List rows show their facts as columns",
       "description": "The Playwright test that checks the proposals and use cases lists show status, counts and dates as columns of one row exists.",
       "intent": "P-015.I-03",
-      "useCase": "UC-085",
+      "useCase": "UC-100",
       "model": "layout_tests",
       "subject": "layout_tests",
       "check": {
@@ -536,7 +536,7 @@
       "name": "Prose keeps about 75 characters per line",
       "description": "The Playwright test that checks descriptions and the proposal's text stay within 75 characters per line at 1920 px exists.",
       "intent": "P-015.I-04",
-      "useCase": "UC-085",
+      "useCase": "UC-100",
       "model": "layout_tests",
       "subject": "layout_tests",
       "check": {
@@ -575,7 +575,7 @@
       "name": "Dragging a border moves width between its two columns only",
       "description": "For every pair of column shares from 15% to 50% and every drag from -35 to +35 points, the left column becomes the dragged share clamped so neither column goes under 15%, and the two shares still add up to the same total.",
       "intent": "P-015.I-05",
-      "useCase": "UC-085",
+      "useCase": "UC-100",
       "model": "column_resize",
       "subject": "column_resize",
       "check": {
@@ -751,7 +751,7 @@
       "name": "Every border drags and the widths survive a reload",
       "description": "The Playwright test that drags both borders of three columns and the border of two columns, moves one with the keyboard, and checks the widths after a reload exists.",
       "intent": "P-015.I-05",
-      "useCase": "UC-085",
+      "useCase": "UC-100",
       "model": "layout_tests",
       "subject": "layout_tests",
       "check": {
@@ -1036,242 +1036,242 @@
   "snapshots": [
     {
       "intent": "P-015.I-01",
-      "feature": "UC-085",
+      "feature": "UC-100",
       "kind": "examples",
       "side": "after",
-      "path": "docs/P-015/UC-085/I-01/after/examples-column_resize.json",
+      "path": "docs/P-015/UC-100/I-01/after/examples-column_resize.json",
       "sha256": "4a275d2d275f48da0ea99436352ae4699bfab863e90e80b97a854465ac60abc4"
     },
     {
       "intent": "P-015.I-01",
-      "feature": "UC-085",
+      "feature": "UC-100",
       "kind": "examples",
       "side": "after",
-      "path": "docs/P-015/UC-085/I-01/after/examples-layout_tests.json",
+      "path": "docs/P-015/UC-100/I-01/after/examples-layout_tests.json",
       "sha256": "d3cf92aa3f474b91ddef3c89cb87b557b472e15adba75e483ad8701227a96221"
     },
     {
       "intent": "P-015.I-01",
-      "feature": "UC-085",
+      "feature": "UC-100",
       "kind": "examples",
       "side": "after",
-      "path": "docs/P-015/UC-085/I-01/after/examples-proposal_columns.json",
+      "path": "docs/P-015/UC-100/I-01/after/examples-proposal_columns.json",
       "sha256": "e90d78bd1bcef458e854d94c79ace0ff0c741e3a5ce9e2ad39cf6a22cbbe1285"
     },
     {
       "intent": "P-015.I-01",
-      "feature": "UC-085",
+      "feature": "UC-100",
       "kind": "contract",
       "side": "after",
-      "path": "docs/P-015/UC-085/I-01/after/model-column_resize.json",
+      "path": "docs/P-015/UC-100/I-01/after/model-column_resize.json",
       "sha256": "36119a45dd78bcc45a64ffe66654b291c3c9420bba23c91e596cec957a8b7f3c"
     },
     {
       "intent": "P-015.I-01",
-      "feature": "UC-085",
+      "feature": "UC-100",
       "kind": "contract",
       "side": "after",
-      "path": "docs/P-015/UC-085/I-01/after/model-layout_tests.json",
+      "path": "docs/P-015/UC-100/I-01/after/model-layout_tests.json",
       "sha256": "38fec2752d4575aa9f1b0bd3c450acd7f71ca50aecd5d296b10b63de32f8a344"
     },
     {
       "intent": "P-015.I-01",
-      "feature": "UC-085",
+      "feature": "UC-100",
       "kind": "contract",
       "side": "after",
-      "path": "docs/P-015/UC-085/I-01/after/model-proposal_columns.json",
+      "path": "docs/P-015/UC-100/I-01/after/model-proposal_columns.json",
       "sha256": "85da906c9397502d4f7e893eb62195370c4e91fad16e8ba1a51f09057faa16b2"
     },
     {
       "intent": "P-015.I-02",
-      "feature": "UC-085",
+      "feature": "UC-100",
       "kind": "examples",
       "side": "after",
-      "path": "docs/P-015/UC-085/I-02/after/examples-column_resize.json",
+      "path": "docs/P-015/UC-100/I-02/after/examples-column_resize.json",
       "sha256": "4a275d2d275f48da0ea99436352ae4699bfab863e90e80b97a854465ac60abc4"
     },
     {
       "intent": "P-015.I-02",
-      "feature": "UC-085",
+      "feature": "UC-100",
       "kind": "examples",
       "side": "after",
-      "path": "docs/P-015/UC-085/I-02/after/examples-layout_tests.json",
+      "path": "docs/P-015/UC-100/I-02/after/examples-layout_tests.json",
       "sha256": "d3cf92aa3f474b91ddef3c89cb87b557b472e15adba75e483ad8701227a96221"
     },
     {
       "intent": "P-015.I-02",
-      "feature": "UC-085",
+      "feature": "UC-100",
       "kind": "examples",
       "side": "after",
-      "path": "docs/P-015/UC-085/I-02/after/examples-proposal_columns.json",
+      "path": "docs/P-015/UC-100/I-02/after/examples-proposal_columns.json",
       "sha256": "e90d78bd1bcef458e854d94c79ace0ff0c741e3a5ce9e2ad39cf6a22cbbe1285"
     },
     {
       "intent": "P-015.I-02",
-      "feature": "UC-085",
+      "feature": "UC-100",
       "kind": "contract",
       "side": "after",
-      "path": "docs/P-015/UC-085/I-02/after/model-column_resize.json",
+      "path": "docs/P-015/UC-100/I-02/after/model-column_resize.json",
       "sha256": "36119a45dd78bcc45a64ffe66654b291c3c9420bba23c91e596cec957a8b7f3c"
     },
     {
       "intent": "P-015.I-02",
-      "feature": "UC-085",
+      "feature": "UC-100",
       "kind": "contract",
       "side": "after",
-      "path": "docs/P-015/UC-085/I-02/after/model-layout_tests.json",
+      "path": "docs/P-015/UC-100/I-02/after/model-layout_tests.json",
       "sha256": "38fec2752d4575aa9f1b0bd3c450acd7f71ca50aecd5d296b10b63de32f8a344"
     },
     {
       "intent": "P-015.I-02",
-      "feature": "UC-085",
+      "feature": "UC-100",
       "kind": "contract",
       "side": "after",
-      "path": "docs/P-015/UC-085/I-02/after/model-proposal_columns.json",
+      "path": "docs/P-015/UC-100/I-02/after/model-proposal_columns.json",
       "sha256": "85da906c9397502d4f7e893eb62195370c4e91fad16e8ba1a51f09057faa16b2"
     },
     {
       "intent": "P-015.I-03",
-      "feature": "UC-085",
+      "feature": "UC-100",
       "kind": "examples",
       "side": "after",
-      "path": "docs/P-015/UC-085/I-03/after/examples-column_resize.json",
+      "path": "docs/P-015/UC-100/I-03/after/examples-column_resize.json",
       "sha256": "4a275d2d275f48da0ea99436352ae4699bfab863e90e80b97a854465ac60abc4"
     },
     {
       "intent": "P-015.I-03",
-      "feature": "UC-085",
+      "feature": "UC-100",
       "kind": "examples",
       "side": "after",
-      "path": "docs/P-015/UC-085/I-03/after/examples-layout_tests.json",
+      "path": "docs/P-015/UC-100/I-03/after/examples-layout_tests.json",
       "sha256": "d3cf92aa3f474b91ddef3c89cb87b557b472e15adba75e483ad8701227a96221"
     },
     {
       "intent": "P-015.I-03",
-      "feature": "UC-085",
+      "feature": "UC-100",
       "kind": "examples",
       "side": "after",
-      "path": "docs/P-015/UC-085/I-03/after/examples-proposal_columns.json",
+      "path": "docs/P-015/UC-100/I-03/after/examples-proposal_columns.json",
       "sha256": "e90d78bd1bcef458e854d94c79ace0ff0c741e3a5ce9e2ad39cf6a22cbbe1285"
     },
     {
       "intent": "P-015.I-03",
-      "feature": "UC-085",
+      "feature": "UC-100",
       "kind": "contract",
       "side": "after",
-      "path": "docs/P-015/UC-085/I-03/after/model-column_resize.json",
+      "path": "docs/P-015/UC-100/I-03/after/model-column_resize.json",
       "sha256": "36119a45dd78bcc45a64ffe66654b291c3c9420bba23c91e596cec957a8b7f3c"
     },
     {
       "intent": "P-015.I-03",
-      "feature": "UC-085",
+      "feature": "UC-100",
       "kind": "contract",
       "side": "after",
-      "path": "docs/P-015/UC-085/I-03/after/model-layout_tests.json",
+      "path": "docs/P-015/UC-100/I-03/after/model-layout_tests.json",
       "sha256": "38fec2752d4575aa9f1b0bd3c450acd7f71ca50aecd5d296b10b63de32f8a344"
     },
     {
       "intent": "P-015.I-03",
-      "feature": "UC-085",
+      "feature": "UC-100",
       "kind": "contract",
       "side": "after",
-      "path": "docs/P-015/UC-085/I-03/after/model-proposal_columns.json",
+      "path": "docs/P-015/UC-100/I-03/after/model-proposal_columns.json",
       "sha256": "85da906c9397502d4f7e893eb62195370c4e91fad16e8ba1a51f09057faa16b2"
     },
     {
       "intent": "P-015.I-04",
-      "feature": "UC-085",
+      "feature": "UC-100",
       "kind": "examples",
       "side": "after",
-      "path": "docs/P-015/UC-085/I-04/after/examples-column_resize.json",
+      "path": "docs/P-015/UC-100/I-04/after/examples-column_resize.json",
       "sha256": "4a275d2d275f48da0ea99436352ae4699bfab863e90e80b97a854465ac60abc4"
     },
     {
       "intent": "P-015.I-04",
-      "feature": "UC-085",
+      "feature": "UC-100",
       "kind": "examples",
       "side": "after",
-      "path": "docs/P-015/UC-085/I-04/after/examples-layout_tests.json",
+      "path": "docs/P-015/UC-100/I-04/after/examples-layout_tests.json",
       "sha256": "d3cf92aa3f474b91ddef3c89cb87b557b472e15adba75e483ad8701227a96221"
     },
     {
       "intent": "P-015.I-04",
-      "feature": "UC-085",
+      "feature": "UC-100",
       "kind": "examples",
       "side": "after",
-      "path": "docs/P-015/UC-085/I-04/after/examples-proposal_columns.json",
+      "path": "docs/P-015/UC-100/I-04/after/examples-proposal_columns.json",
       "sha256": "e90d78bd1bcef458e854d94c79ace0ff0c741e3a5ce9e2ad39cf6a22cbbe1285"
     },
     {
       "intent": "P-015.I-04",
-      "feature": "UC-085",
+      "feature": "UC-100",
       "kind": "contract",
       "side": "after",
-      "path": "docs/P-015/UC-085/I-04/after/model-column_resize.json",
+      "path": "docs/P-015/UC-100/I-04/after/model-column_resize.json",
       "sha256": "36119a45dd78bcc45a64ffe66654b291c3c9420bba23c91e596cec957a8b7f3c"
     },
     {
       "intent": "P-015.I-04",
-      "feature": "UC-085",
+      "feature": "UC-100",
       "kind": "contract",
       "side": "after",
-      "path": "docs/P-015/UC-085/I-04/after/model-layout_tests.json",
+      "path": "docs/P-015/UC-100/I-04/after/model-layout_tests.json",
       "sha256": "38fec2752d4575aa9f1b0bd3c450acd7f71ca50aecd5d296b10b63de32f8a344"
     },
     {
       "intent": "P-015.I-04",
-      "feature": "UC-085",
+      "feature": "UC-100",
       "kind": "contract",
       "side": "after",
-      "path": "docs/P-015/UC-085/I-04/after/model-proposal_columns.json",
+      "path": "docs/P-015/UC-100/I-04/after/model-proposal_columns.json",
       "sha256": "85da906c9397502d4f7e893eb62195370c4e91fad16e8ba1a51f09057faa16b2"
     },
     {
       "intent": "P-015.I-05",
-      "feature": "UC-085",
+      "feature": "UC-100",
       "kind": "examples",
       "side": "after",
-      "path": "docs/P-015/UC-085/I-05/after/examples-column_resize.json",
+      "path": "docs/P-015/UC-100/I-05/after/examples-column_resize.json",
       "sha256": "4a275d2d275f48da0ea99436352ae4699bfab863e90e80b97a854465ac60abc4"
     },
     {
       "intent": "P-015.I-05",
-      "feature": "UC-085",
+      "feature": "UC-100",
       "kind": "examples",
       "side": "after",
-      "path": "docs/P-015/UC-085/I-05/after/examples-layout_tests.json",
+      "path": "docs/P-015/UC-100/I-05/after/examples-layout_tests.json",
       "sha256": "d3cf92aa3f474b91ddef3c89cb87b557b472e15adba75e483ad8701227a96221"
     },
     {
       "intent": "P-015.I-05",
-      "feature": "UC-085",
+      "feature": "UC-100",
       "kind": "examples",
       "side": "after",
-      "path": "docs/P-015/UC-085/I-05/after/examples-proposal_columns.json",
+      "path": "docs/P-015/UC-100/I-05/after/examples-proposal_columns.json",
       "sha256": "e90d78bd1bcef458e854d94c79ace0ff0c741e3a5ce9e2ad39cf6a22cbbe1285"
     },
     {
       "intent": "P-015.I-05",
-      "feature": "UC-085",
+      "feature": "UC-100",
       "kind": "contract",
       "side": "after",
-      "path": "docs/P-015/UC-085/I-05/after/model-column_resize.json",
+      "path": "docs/P-015/UC-100/I-05/after/model-column_resize.json",
       "sha256": "36119a45dd78bcc45a64ffe66654b291c3c9420bba23c91e596cec957a8b7f3c"
     },
     {
       "intent": "P-015.I-05",
-      "feature": "UC-085",
+      "feature": "UC-100",
       "kind": "contract",
       "side": "after",
-      "path": "docs/P-015/UC-085/I-05/after/model-layout_tests.json",
+      "path": "docs/P-015/UC-100/I-05/after/model-layout_tests.json",
       "sha256": "38fec2752d4575aa9f1b0bd3c450acd7f71ca50aecd5d296b10b63de32f8a344"
     },
     {
       "intent": "P-015.I-05",
-      "feature": "UC-085",
+      "feature": "UC-100",
       "kind": "contract",
       "side": "after",
-      "path": "docs/P-015/UC-085/I-05/after/model-proposal_columns.json",
+      "path": "docs/P-015/UC-100/I-05/after/model-proposal_columns.json",
       "sha256": "85da906c9397502d4f7e893eb62195370c4e91fad16e8ba1a51f09057faa16b2"
     },
     {
@@ -1408,7 +1408,7 @@
     "outcomes": [
       {
         "proof": "P-015.PF-01",
-        "useCase": "UC-085",
+        "useCase": "UC-100",
         "intent": "P-015.I-01",
         "role": "proposal",
         "verdict": "proved",
@@ -1416,7 +1416,7 @@
       },
       {
         "proof": "P-015.PF-02",
-        "useCase": "UC-085",
+        "useCase": "UC-100",
         "intent": "P-015.I-02",
         "role": "proposal",
         "verdict": "proved",
@@ -1424,7 +1424,7 @@
       },
       {
         "proof": "P-015.PF-03",
-        "useCase": "UC-085",
+        "useCase": "UC-100",
         "intent": "P-015.I-02",
         "role": "proposal",
         "verdict": "proved",
@@ -1432,7 +1432,7 @@
       },
       {
         "proof": "P-015.PF-04",
-        "useCase": "UC-085",
+        "useCase": "UC-100",
         "intent": "P-015.I-03",
         "role": "proposal",
         "verdict": "proved",
@@ -1440,7 +1440,7 @@
       },
       {
         "proof": "P-015.PF-05",
-        "useCase": "UC-085",
+        "useCase": "UC-100",
         "intent": "P-015.I-04",
         "role": "proposal",
         "verdict": "proved",
@@ -1448,7 +1448,7 @@
       },
       {
         "proof": "P-015.PF-06",
-        "useCase": "UC-085",
+        "useCase": "UC-100",
         "intent": "P-015.I-05",
         "role": "proposal",
         "verdict": "proved",
@@ -1456,7 +1456,7 @@
       },
       {
         "proof": "P-015.PF-07",
-        "useCase": "UC-085",
+        "useCase": "UC-100",
         "intent": "P-015.I-05",
         "role": "proposal",
         "verdict": "proved",

@@ -4,7 +4,9 @@
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { handle, waitingItems } from "../scripts/lastro-plugin.mjs";
+import { fileURLToPath } from "node:url";
+import { handle, reviewerLine, waitingItems } from "../scripts/lastro-plugin.mjs";
+import { loadWorkspace } from "../scripts/lib.mjs";
 
 const STUB = `const fs = require("fs");
 const a = process.argv.slice(2);
@@ -57,6 +59,39 @@ export function reviewUiOpen({ fresh, starts, browser, off }) {
       saysFailed: context.includes("The review UI could not start: the review UI cannot start: no free port") && (out.systemMessage ?? "").includes("The review UI could not start"),
     };
   } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+}
+
+// P-014.I-08: the plugin's review says in one line who will be recorded as the reviewer, through the real `lastro
+// whoami`, on a machine with a GitHub CLI account, only git's user.name, or nothing, with LASTRO_REVIEWER set or not.
+const CLI_JS = join(fileURLToPath(new URL("../../..", import.meta.url)), "sdks", "typescript", "dist", "src", "cli.js");
+const LINE_MACHINES = {
+  env: { gh: "json-active", gitName: "Iury K", reviewer: "Ana", name: "Ana", from: "(from LASTRO_REVIEWER)" },
+  github: { gh: "json-active", gitName: "Iury K", name: "iurykrieger", from: "(from the GitHub CLI's signed-in account)" },
+  git: { gh: "signed-out", gitName: "Iury K", name: "Iury K", from: "(from git's user.name)" },
+  none: { gh: "signed-out" },
+};
+export async function pluginReviewerLine({ source }) {
+  const { fakeMachine } = await import("../../../sdks/typescript/subjects/reviewer.mjs");
+  const root = mkdtempSync(join(tmpdir(), "lastro-reviewer-line-"));
+  const m = LINE_MACHINES[source];
+  const vars = { ...fakeMachine(root, m).vars, LASTRO_REVIEWER: m.reviewer };
+  const saved = Object.fromEntries(Object.keys(vars).map((k) => [k, process.env[k]]));
+  try {
+    mkdirSync(join(root, ".lastro"), { recursive: true });
+    writeFileSync(join(root, ".lastro", "plugin.json"), JSON.stringify({ enabled: true, cli: `"${process.execPath}" "${CLI_JS}"` }));
+    for (const [k, v] of Object.entries(vars)) v === undefined ? delete process.env[k] : (process.env[k] = v);
+    const line = reviewerLine(loadWorkspace(root));
+    return {
+      oneLine: !line.includes("\n") && line.length > 0,
+      namesReviewer: m.name !== undefined && line.startsWith(`Reviewer: ${m.name} (`),
+      namesSource: m.from !== undefined && line.includes(m.from),
+      saysSignIn: line.startsWith("No reviewer was found on this machine") && line.includes("gh auth login"),
+      leaked: /ghp_|@|example\.com/.test(line),
+    };
+  } finally {
+    for (const [k, v] of Object.entries(saved)) v === undefined ? delete process.env[k] : (process.env[k] = v);
     rmSync(root, { recursive: true, force: true });
   }
 }

@@ -59,7 +59,7 @@ export function stagesOf(p: Proposal, log: StageRecords = [], runs: ProofRunReco
 
 /** Where selecting a stage leads: the review, the proofs or the receipt. */
 export function stageTarget(p: Proposal, stage: string, hasReceipt: boolean): string {
-  if (stage === "proposed" || stage === "in-review") return `proposals/${p.id}/changes`;
+  if (stage === "proposed" || stage === "in-review") return `proposals/${p.id}/features`;
   if (stage === "done" && hasReceipt) return `proposals/${p.id}/receipt`;
   return `proposals/${p.id}/proofs`;
 }

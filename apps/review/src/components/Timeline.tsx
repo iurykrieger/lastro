@@ -79,7 +79,7 @@ function groupsOf(p: Proposal, runs: ProofRunRecord[]): Group[] {
     groups.push({
       key: "regression",
       title: "Regression",
-      hint: "proofs the use cases already had",
+      hint: "proofs the features already had",
       rows: byUc.map((uc) => ({ key: `uc:${uc}`, label: uc, sub: `${regression.filter((o) => o.useCase === uc).length} proof(s)`, proofs: regression.filter((o) => o.useCase === uc).map((o) => o.proof) })),
       bar: false,
     });

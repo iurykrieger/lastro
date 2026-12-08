@@ -30,7 +30,7 @@ export function ReviewBox({ p, stages, onSelect }: { p: Proposal; stages: Return
     },
     { ok: openDecisions === 0, text: openDecisions ? `${openDecisions} decision${openDecisions > 1 ? "s" : ""} to answer` : "Every decision answered" },
     { ok: openThreads === 0, text: openThreads ? `${openThreads} open thread${openThreads > 1 ? "s" : ""}` : "No open threads" },
-    { ok: stale === 0, text: stale ? `${stale} use case${stale > 1 ? "s" : ""} with a stale after` : "Every after is current" },
+    { ok: stale === 0, text: stale ? `${stale} feature${stale > 1 ? "s" : ""} with a stale after` : "Every after is current" },
   ];
 
   return (

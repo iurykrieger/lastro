@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Check, Pencil, Quote, ShieldAlert, X } from "lucide-react";
+import { Check, MessageSquareWarning, Pencil, Quote, ShieldAlert, X } from "lucide-react";
 import { countedApprovals, type ProofEntry, type Proposal, type ProposalIntent } from "@lastro/sdk";
 import { Badge } from "@lastro/ui/components/ui/badge";
 import { Button } from "@lastro/ui/components/ui/button";
@@ -12,10 +12,11 @@ import { Threads } from "@/components/Threads";
 import { href } from "@/lib/router";
 import { Evidence } from "@/components/Evidence";
 import { useWorkspace } from "@/lib/workspace";
+import { useT } from "@/lib/i18n";
 import { mayApprove, need, reviewOpen, settled, shortId } from "@/lib/review";
 import { cn } from "@/lib/utils";
 
-type Mode = "idle" | "amend" | "reject";
+type Mode = "idle" | "amend" | "reject" | "changes";
 
 /**
  * One intent, reviewed like a comment on a pull request: approve it, amend its wording, or reject it.
@@ -28,6 +29,7 @@ export function IntentCard({
   pictures = true,
   inline = true,
   selected = false,
+  bare = false,
 }: {
   p: Proposal;
   it: ProposalIntent;
@@ -37,8 +39,11 @@ export function IntentCard({
   /** Draws the Behavior pictures and the evidence inside the card; off when the detail column beside the list shows them. */
   inline?: boolean;
   selected?: boolean;
+  /** In the Changes tab (P-024): no proofs and no evidence (they live in the Proofs tab), and Request changes beside Reject. */
+  bare?: boolean;
 }) {
   const { act, busy, reviewer, data } = useWorkspace();
+  const t = useT();
   const [quote, setQuote] = useState<string>();
   const checks = p.proofs.filter((x) => x.intent === it.id);
   const [mode, setMode] = useState<Mode>("idle");
@@ -71,7 +76,7 @@ export function IntentCard({
         <span className="type-id text-muted-foreground">{shortId(it.id)}</span>
         <h4 id={`${it.id}-name${pictures ? "" : "-sheet"}`} className="type-name">
           {pictures ? (
-            <a className="hover:underline" href={href(`proposals/${p.id}/changes?intent=${it.id}`)} title="Open beside the list">
+            <a className="hover:underline" href={href(`proposals/${p.id}/features/${it.id}`)} title="Open the intent">
               {it.name}
             </a>
           ) : (
@@ -107,7 +112,7 @@ export function IntentCard({
             </blockquote>
           )}
 
-          {checks.length > 0 && (
+          {!bare && checks.length > 0 && (
             <section className="mt-3 grid gap-3" aria-label={`Proofs of ${shortId(it.id)}`} data-testid="intent-proofs">
               <p className="text-xs font-medium text-muted-foreground">
                 Checked by {checks.length} proof{checks.length > 1 ? "s" : ""}. Hover or focus a condition to see the words it comes from.
@@ -128,7 +133,7 @@ export function IntentCard({
                 return (
                   <div key={r.proof} className="grid gap-0.5">
                     <span>
-                      <span className="font-mono text-xs">{r.proof}</span> {pf ? <span className="font-medium">{pf.name}</span> : <span className="text-muted-foreground">(not found in the use cases)</span>}
+                      <span className="font-mono text-xs">{r.proof}</span> {pf ? <span className="font-medium">{pf.name}</span> : <span className="text-muted-foreground">(not found in the features)</span>}
                     </span>
                     {pf && <span className="text-xs text-muted-foreground">Guarantees today: {pf.description}</span>}
                     <span className="text-xs">Why: {r.reason}</span>
@@ -145,7 +150,7 @@ export function IntentCard({
         )}
       </div>
 
-      {inline && <Evidence p={p} it={it} />}
+      {inline && !bare && <Evidence p={p} it={it} />}
 
       <footer className="mt-3 flex flex-wrap items-center gap-3 border-t pt-3">
         <div className="flex items-center gap-2 text-xs text-muted-foreground" data-testid="approvals">
@@ -178,6 +183,11 @@ export function IntentCard({
             <Button size="sm" variant="outline" onClick={() => (setDescription(it.description), setMode("amend"))} disabled={busy || !reviewer}>
               <Pencil aria-hidden /> {it.status === "rejected" ? "Amend to restore" : "Amend"}
             </Button>
+            {bare && it.status !== "rejected" && (
+              <Button size="sm" variant="outline" onClick={() => setMode("changes")} disabled={busy || !reviewer}>
+                <MessageSquareWarning aria-hidden /> {t("Request changes", "Pedir mudanças")}
+              </Button>
+            )}
             {it.status !== "rejected" && (
               <Button size="sm" variant="outline" className="text-fail hover:text-fail" onClick={() => setMode("reject")} disabled={busy || !reviewer}>
                 <X aria-hidden /> Reject
@@ -206,6 +216,29 @@ export function IntentCard({
             </Button>
             <Button type="submit" size="sm" disabled={busy || !description.trim() || description.trim() === it.description}>
               Save amendment
+            </Button>
+          </div>
+        </form>
+      )}
+
+      {mode === "changes" && (
+        <form
+          className="mt-3 grid gap-2"
+          onSubmit={async (e) => {
+            e.preventDefault();
+            if (await act(p.id, { type: "comment", on: it.id, text: note })) close();
+          }}
+        >
+          <label className="text-xs font-medium" htmlFor={`${it.id}-changes`}>
+            {t("What should change? The thread blocks approval until it is resolved.", "O que deve mudar? A thread bloqueia a aprovação até ser resolvida.")}
+          </label>
+          <Textarea id={`${it.id}-changes`} value={note} onChange={(e) => setNote(e.target.value)} rows={2} />
+          <div className="flex justify-end gap-2">
+            <Button type="button" size="sm" variant="ghost" onClick={close}>
+              {t("Cancel", "Cancelar")}
+            </Button>
+            <Button type="submit" size="sm" disabled={busy || !note.trim()}>
+              {t("Request changes", "Pedir mudanças")}
             </Button>
           </div>
         </form>
@@ -253,7 +286,7 @@ function CameBack({ p, it }: { p: Proposal; it: ProposalIntent }) {
         <p className="font-medium text-evidence">Back for review because its views changed since {who} approved them. The text is the same.</p>
       ) : norm(prev.description) === norm(it.description) ? (
         <p className="font-medium text-evidence">
-          Back for review only because it moved from use case <code>{prev.useCase}</code> to <code>{slug}</code>. The text is what {who} approved.
+          Back for review only because it moved from feature <code>{prev.useCase}</code> to <code>{slug}</code>. The text is what {who} approved.
         </p>
       ) : (
         <>
@@ -262,43 +295,5 @@ function CameBack({ p, it }: { p: Proposal; it: ProposalIntent }) {
         </>
       )}
     </div>
-  );
-}
-
-/**
- * One intent as a compact entry of the list (P-020), when its detail opens in the column beside the list: id, name,
- * change, provability, status and approvals. Selecting it opens its detail; the selected one is highlighted.
- */
-export function IntentRow({ p, it, selected }: { p: Proposal; it: ProposalIntent; selected: boolean }) {
-  const counted = countedApprovals(p, it);
-  const done = settled(p, it);
-  return (
-    <a
-      id={it.id}
-      href={href(`proposals/${p.id}/changes?intent=${it.id}`)}
-      className={cn(
-        "grid scroll-mt-24 gap-1 rounded-lg border bg-card px-3 py-2 hover:bg-accent/50",
-        !done && "border-l-4 border-l-evidence",
-        selected && "bg-accent ring-2 ring-ring/60",
-        it.status === "rejected" && "opacity-75",
-      )}
-      data-testid="intent"
-      data-intent={it.id}
-      aria-current={selected ? "true" : undefined}
-      title="Open its detail beside the list"
-    >
-      <span className="flex flex-wrap items-center gap-2">
-        <span className="type-id text-muted-foreground">{shortId(it.id)}</span>
-        <span className={cn("type-name", it.status === "rejected" && "line-through decoration-muted-foreground/60")}>{it.name}</span>
-      </span>
-      <span className="flex flex-wrap items-center gap-2">
-        <ChangeBadge change={it.change} />
-        <Badge variant={it.provability === "formal" ? "proved" : it.provability === "empirical" ? "evidence" : "beyond"}>{it.provability}</Badge>
-        <IntentStatusBadge status={it.status} />
-        <span className="ml-auto text-xs tabular-nums text-muted-foreground" data-testid="approvals" data-count>
-          {it.status === "rejected" ? "Rejected" : `${counted.length} of ${need(p)} approval${need(p) > 1 ? "s" : ""}`}
-        </span>
-      </span>
-    </a>
   );
 }

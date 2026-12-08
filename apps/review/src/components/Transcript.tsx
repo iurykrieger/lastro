@@ -75,7 +75,7 @@ export function Transcript({ p }: { p: Proposal }) {
                             <span className="grid min-w-0 gap-0.5">
                               <TraceTitle className="font-medium">
                                 {it ? (
-                                  <a className="hover:underline" href={href(`proposals/${p.id}/changes?intent=${it.id}`)}>
+                                  <a className="hover:underline" href={href(`proposals/${p.id}/features/${it.id}`)}>
                                     {it.id} {i.name}
                                   </a>
                                 ) : (
@@ -85,7 +85,7 @@ export function Transcript({ p }: { p: Proposal }) {
                               <span className="flex gap-1.5 text-xs">
                                 <Quote className="mt-0.5 size-3 shrink-0" aria-hidden />
                                 {it ? (
-                                  <a className="italic hover:underline" href={href(`proposals/${p.id}/changes?intent=${it.id}`)} data-testid="transcript-quote">
+                                  <a className="italic hover:underline" href={href(`proposals/${p.id}/features/${it.id}`)} data-testid="transcript-quote">
                                     {i.quote}
                                   </a>
                                 ) : (

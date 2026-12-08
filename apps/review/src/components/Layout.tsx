@@ -2,6 +2,7 @@ import { CommandPalette } from "@/components/CommandPalette";
 import { useState, type ReactNode } from "react";
 import { AlertCircle, CheckCircle2, Info, UserRound, X } from "lucide-react";
 import { Person } from "@/components/bits";
+import { useI18n, useT, type Lang } from "@/lib/i18n";
 import { href } from "@/lib/router";
 import { useWorkspace } from "@/lib/workspace";
 import { cn } from "@/lib/utils";
@@ -60,10 +61,28 @@ function FlashBar() {
   );
 }
 
+/** English or Português for the app's own words, kept in this browser (P-024). */
+function LangSwitch() {
+  const { lang, setLang } = useI18n();
+  return (
+    <select
+      aria-label="Language"
+      data-testid="lang-switch"
+      value={lang}
+      onChange={(e) => setLang(e.target.value as Lang)}
+      className="h-8 rounded-md border bg-background px-2 text-sm"
+    >
+      <option value="en">EN</option>
+      <option value="pt">PT</option>
+    </select>
+  );
+}
+
 export function Layout({ section, children }: { section: "proposals" | "usecases"; children: ReactNode }) {
+  const t = useT();
   const nav = [
-    { key: "proposals", label: "Proposals" },
-    { key: "usecases", label: "Use cases" },
+    { key: "proposals", label: t("Proposals", "Propostas") },
+    { key: "usecases", label: t("Features", "Features") },
   ] as const;
   const link = (n: (typeof nav)[number], extra?: string) => (
     <a
@@ -92,6 +111,7 @@ export function Layout({ section, children }: { section: "proposals" | "usecases
           </nav>
           <div className="ml-auto flex items-center gap-2">
             <CommandPalette />
+            <LangSwitch />
             <Reviewer />
           </div>
         </div>

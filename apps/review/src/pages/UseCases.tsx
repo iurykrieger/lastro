@@ -43,22 +43,22 @@ export function UseCasesPage({ route }: { route: Route }) {
   const proofs = all.reduce((n, u) => n + u.proofs.length, 0);
   const unproved = all.filter((u) => !u.proofs.length).length;
   useEffect(() => {
-    document.title = "Use cases · Lastro Review";
+    document.title = "Features · Lastro Review";
   }, []);
 
   return (
     <div className="grid gap-4">
       <div>
-        <h1 className="type-title">Use cases</h1>
+        <h1 className="type-title">Features</h1>
         <p className="measure type-body text-muted-foreground">
-          The application as it is today: {all.length} use cases, {proofs} regression proof{proofs === 1 ? "" : "s"}, {unproved} without proofs yet.
+          The application as it is today: {all.length} features, {proofs} regression proof{proofs === 1 ? "" : "s"}, {unproved} without proofs yet.
         </p>
       </div>
-      <FindBar what="use cases" placeholder="Search ids, names, behavior and proof names" find={find} filters={filters} shown={shown.length} total={all.length} />
+      <FindBar what="features" placeholder="Search ids, names, behavior and proof names" find={find} filters={filters} shown={shown.length} total={all.length} />
       {!shown.length && (
         <Empty>
           <span data-testid="find-empty">
-            No use case matches {describeFind(state, FEATURE_FILTERS, (k, v) => (k === "proofs" ? PROOF_LABEL[v as (typeof PROOF_CHOICES)[number]] ?? v : v))}.{" "}
+            No feature matches {describeFind(state, FEATURE_FILTERS, (k, v) => (k === "proofs" ? PROOF_LABEL[v as (typeof PROOF_CHOICES)[number]] ?? v : v))}.{" "}
             <button type="button" className="underline" onClick={find.clear}>
               Clear search and filters
             </button>
@@ -66,10 +66,10 @@ export function UseCasesPage({ route }: { route: Route }) {
         </Empty>
       )}
       {shown.length > 0 && (
-        <div className="rounded-xl border bg-card" role="table" aria-label="Use cases" data-testid="usecases-table">
+        <div className="rounded-xl border bg-card" role="table" aria-label="Features" data-testid="usecases-table">
           <div role="row" className={cn(ROW, "hidden border-b py-2 type-label md:grid")}>
             <span role="columnheader">Id</span>
-            <span role="columnheader">Use case</span>
+            <span role="columnheader">Feature</span>
             <span role="columnheader" className="text-right">Proofs</span>
             <span role="columnheader">Changes in review</span>
             <span role="columnheader">Last changed by</span>
@@ -147,7 +147,7 @@ export function UseCasePage({ route }: { route: Route }) {
   if (!u)
     return (
       <Empty>
-        No use case {id}. <a className="underline" href={href("usecases")}>See every use case</a>.
+        No feature {id}. <a className="underline" href={href("usecases")}>See every feature</a>.
       </Empty>
     );
   const pending = pendingFor(u.id, data?.proposals ?? []);
@@ -156,7 +156,7 @@ export function UseCasePage({ route }: { route: Route }) {
       <header className="grid gap-2">
         <div className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
           <a href={href("usecases")} className="hover:underline">
-            Use cases
+            Features
           </a>
           <span aria-hidden>/</span>
           <span className="font-mono">{u.id}</span>
@@ -181,7 +181,7 @@ export function UseCasePage({ route }: { route: Route }) {
             <div key={p.id} className="grid gap-2 rounded-xl border bg-card p-4">
               <div className="flex flex-wrap items-center gap-2 text-sm">
                 <ChangeBadge change={c.change} />
-                <a className="font-medium hover:underline" href={href(`proposals/${p.id}/changes?uc=${c.useCase}`)}>
+                <a className="font-medium hover:underline" href={href(`proposals/${p.id}/features/${c.useCase}`)}>
                   {p.id} {p.name}
                 </a>
                 <ProposalStatusBadge status={p.status} />
@@ -203,7 +203,7 @@ export function UseCasePage({ route }: { route: Route }) {
             ))}
           </ul>
         ) : (
-          <Empty>No proofs yet. A use case gains proofs when a proposal that changes it is proved and applied; until then it is reported as unproved.</Empty>
+          <Empty>No proofs yet. A feature gains proofs when a proposal that changes it is proved and applied; until then it is reported as unproved.</Empty>
         )}
       </section>
       <section className="grid gap-2" aria-labelledby="history">

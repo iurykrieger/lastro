@@ -1,4 +1,4 @@
-// P-015 and P-020: the review app across the screen's width (UC-100) and its typography (UC-086). No test writes a screenshot.
+// P-015, P-020 and P-024: the review app across the screen's width (UC-100) and its typography (UC-086). No test writes a screenshot.
 import { expect, test, type Page } from "@playwright/test";
 import { REVIEWER_PORTS, resetWorkspace } from "./fixture";
 
@@ -6,7 +6,7 @@ test.beforeEach(() => resetWorkspace());
 // The widths are set by each test; the phone project already runs the rest of the suite at its own width.
 test.skip(({ isMobile }) => isMobile, "sets its own window widths");
 
-const CHANGES = "#/proposals/P-002/changes";
+const CHANGES = "#/proposals/P-002/features";
 
 async function at(page: Page, width: number, url = CHANGES) {
   await page.setViewportSize({ width, height: 1000 });
@@ -19,45 +19,44 @@ const overflow = (page: Page) => page.evaluate(() => document.documentElement.sc
 /** Each rendered column's width in px, in order. */
 const widths = (page: Page) => page.getByTestId("column").evaluateAll((cols) => cols.map((c) => Math.round(c.getBoundingClientRect().width)));
 
-test("the proposal page shows one column at 390 px and two at 1280 and 1920 px, never three, and never scrolls sideways", async ({ page }) => {
+test("the features tab stacks its side menu above the content at 390 px and puts it beside the content at 1280 and 1920 px, never scrolling sideways", async ({ page }) => {
   await at(page, 390);
-  await expect(page.getByTestId("columns")).toHaveAttribute("data-columns", "1");
+  await expect(page.getByTestId("menu-layout")).toHaveAttribute("data-columns", "1");
   await expect(page.getByTestId("column-border")).toHaveCount(0);
   expect(await overflow(page)).toBeLessThanOrEqual(0);
-  // The intent opens on top of the list.
-  await page.locator('[data-intent="P-002.I-01"]').getByRole("link", { name: "Threshold at 150" }).click();
-  await expect(page.getByTestId("intent-sheet")).toBeVisible();
+  await page.getByTestId("menu-intent").filter({ hasText: "Threshold at 150" }).getByRole("link").click();
+  await expect(page.getByTestId("intent-view")).toHaveAttribute("data-intent", "P-002.I-01");
+  expect(await overflow(page)).toBeLessThanOrEqual(0);
 
   for (const width of [1280, 1920]) {
     await at(page, width);
-    await expect(page.getByTestId("columns")).toHaveAttribute("data-columns", "2");
+    await expect(page.getByTestId("menu-layout")).toHaveAttribute("data-columns", "2");
     await expect(page.getByTestId("column")).toHaveCount(2);
     await expect(page.getByTestId("column-border")).toHaveCount(1);
-    // The first intent that is not settled is open beside the list.
-    await expect(page.getByTestId("intent-detail")).toHaveAttribute("data-intent-detail", "P-002.I-01");
+    // The menu is the narrower column; the first feature is open beside it.
+    const [menu, content] = await widths(page);
+    expect(menu!).toBeLessThan(content!);
+    await expect(page.getByTestId("feature-view")).toHaveAttribute("data-feature", "UC-001");
     expect(await overflow(page), `${width} px`).toBeLessThanOrEqual(0);
   }
 });
 
-test("the selected intent's detail holds everything about it, and the list keeps one compact entry per intent", async ({ page }) => {
-  await at(page, 1920, "#/proposals/P-004/changes?intent=P-004.I-01");
-  const detail = page.locator('[data-intent-detail="P-004.I-01"]');
-  await expect(detail.getByTestId("detail-feature")).toBeVisible();
-  await expect(detail.locator('[data-sheet-intent="P-004.I-01"]')).toBeVisible();
-  await expect(detail.getByTestId("evidence").getByTestId("evidence-map")).toContainText("Orders page");
-  await expect(detail.getByTestId("evidence-map")).toContainText("Depends on: UC-001");
-  await expect(detail.getByTestId("detail-behavior")).toBeVisible();
-  await expect(detail.getByTestId("detail-behavior").getByTestId("behavior")).toHaveCount(1);
-  await expect(detail.getByTestId("intent-proofs")).toBeVisible();
-  // The list entry is compact: no description, quote, pictures or evidence of its own.
-  const entry = page.locator('[data-intent="P-004.I-01"]');
-  await expect(entry).toHaveAttribute("aria-current", "true");
-  await expect(entry.getByTestId("evidence")).toHaveCount(0);
-  await expect(entry.getByTestId("behavior")).toHaveCount(0);
-  await expect(entry.getByTestId("approvals")).toBeVisible();
-  // Threads and comments on the intent are in the detail too, while the proposal is in review.
-  await at(page, 1920, "#/proposals/P-002/changes?intent=P-002.I-01");
-  await expect(page.locator('[data-intent-detail="P-002.I-01"]').getByRole("button", { name: "Comment" })).toBeVisible();
+test("an intent's view holds its sentence, quote, demonstrations and review; its proofs and evidence are in the Proofs tab", async ({ page }) => {
+  await at(page, 1920, "#/proposals/P-004/features/I-01");
+  const view = page.locator('[data-testid="intent-view"][data-intent="P-004.I-01"]');
+  await expect(view.getByTestId("demonstrations").getByTestId("behavior")).toHaveCount(1);
+  await expect(view.getByTestId("approvals")).toBeVisible();
+  await expect(view.getByTestId("evidence")).toHaveCount(0);
+  await expect(view.getByTestId("intent-proofs")).toHaveCount(0);
+  await at(page, 1920, "#/proposals/P-004/proofs/I-01");
+  const overview = page.locator('[data-testid="proofs-intent"][data-intent="P-004.I-01"]');
+  await expect(overview.getByTestId("proof-counts")).toBeVisible();
+  await expect(overview.getByTestId("proofs-table")).toBeVisible();
+  await expect(overview.getByTestId("evidence").getByTestId("evidence-map")).toContainText("Orders page");
+  await expect(overview.getByTestId("evidence-map")).toContainText("Depends on: UC-001");
+  // Threads and comments on the intent are in its view, while the proposal is in review.
+  await at(page, 1920, "#/proposals/P-002/features/I-01");
+  await expect(page.getByTestId("intent-view").getByRole("button", { name: "Comment" })).toBeVisible();
 });
 
 // Iury (P-021, D1): the card grows with the stage checklist, so it may be taller than the heading; it still sits
@@ -99,20 +98,22 @@ test("pages fill the window's width beside a sidebar on the left, instead of a c
   }
 });
 
-test("a selected intent opens in the column beside the list, and review works from there", async ({ page }) => {
+test("an intent selected in the side menu opens beside it, review works from there, and its dot follows", async ({ page }) => {
   // carol's own server (P-014): the page cannot switch reviewer.
   await at(page, 1280, `http://localhost:${REVIEWER_PORTS.carol}/${CHANGES}`);
-  await page.locator('[data-intent="P-002.I-02"]').click();
-  await expect(page).toHaveURL(/intent=P-002\.I-02$/);
-  const detail = page.locator('[data-intent-detail="P-002.I-02"]');
-  await expect(detail).toBeVisible();
-  await expect(page.locator('[data-intent="P-002.I-02"]')).toHaveAttribute("aria-current", "true");
-  await detail.getByRole("button", { name: "Approve" }).click();
-  await expect(detail.locator('[data-sheet-intent="P-002.I-02"]').getByTestId("approvals")).toContainText("1 of 2 approvals");
-  await expect(page.locator('[data-intent="P-002.I-02"]').getByTestId("approvals")).toContainText("1 of 2 approvals");
+  const entry = page.locator('[data-testid="menu-intent"][data-intent="P-002.I-02"]');
+  await expect(entry.getByRole("img")).toHaveAttribute("data-tone", "amber");
+  await entry.getByRole("link").click();
+  await expect(page).toHaveURL(/features\/UC-001\/I-02$/);
+  await expect(entry.getByRole("link")).toHaveAttribute("aria-current", "page");
+  const view = page.locator('[data-testid="intent-view"][data-intent="P-002.I-02"]');
+  await view.getByRole("button", { name: "Approve" }).click();
+  await expect(view.getByTestId("approvals")).toContainText("1 of 2 approvals");
+  // Approved by carol, still waiting for a second reviewer.
+  await expect(entry.getByRole("img")).toHaveAttribute("data-tone", "gray");
 });
 
-test("the border between the list and the detail can be dragged, and its width survives a reload", async ({ page }) => {
+test("the border between the side menu and the content can be dragged, and its width survives a reload", async ({ page }) => {
   for (const width of [1920, 1280]) {
     await at(page, width);
     await page.evaluate(() => localStorage.clear());
@@ -157,8 +158,8 @@ test("prose keeps a line length of about 75 characters, whatever the column's wi
   });
   expect(checks).toHaveLength(2);
   for (const c of checks) expect(c.width).toBeLessThanOrEqual(c.limit + 1);
-  await at(page, 1920);
-  const intent = await page.locator('[data-sheet-intent="P-002.I-01"] p.measure').first().evaluate((el) => {
+  await at(page, 1920, "#/proposals/P-002/features/I-01");
+  const intent = await page.getByTestId("intent-view").getByTestId("intent-text").evaluate((el) => {
     const em = parseFloat(getComputedStyle(el).fontSize);
     return { width: el.getBoundingClientRect().width, em, maxWidth: getComputedStyle(el).maxWidth };
   });
@@ -166,11 +167,11 @@ test("prose keeps a line length of about 75 characters, whatever the column's wi
   expect(intent.width / intent.em).toBeLessThan(75);
 });
 
-test("the proposals and use cases lists show their facts as columns of each row", async ({ page }) => {
+test("the proposals and features lists show their facts as columns of each row", async ({ page }) => {
   // Nine columns need a wide window beside the sidebar; below 1536 px the rows stack.
   await at(page, 1600, "#/proposals");
   const headers = page.getByTestId("proposals-table").getByRole("columnheader");
-  await expect(headers).toHaveText(["Id", "Proposal", "Status", "Stage", "Intents settled", "Use cases", "Open threads", "Submitted by", "Last proof run"]);
+  await expect(headers).toHaveText(["Id", "Proposal", "Status", "Stage", "Intents settled", "Features", "Open threads", "Submitted by", "Last proof run"]);
   const row = page.getByTestId("proposal-row").filter({ hasText: "P-002" });
   const cells = row.getByRole("cell");
   await expect(cells).toHaveCount(9);
@@ -190,7 +191,7 @@ test("the proposals and use cases lists show their facts as columns of each row"
   expect(await overflow(page)).toBeLessThanOrEqual(0);
 
   await at(page, 1280, "#/usecases");
-  await expect(page.getByTestId("usecases-table").getByRole("columnheader")).toHaveText(["Id", "Use case", "Proofs", "Changes in review", "Last changed by"]);
+  await expect(page.getByTestId("usecases-table").getByRole("columnheader")).toHaveText(["Id", "Feature", "Proofs", "Changes in review", "Last changed by"]);
   const uc = page.getByTestId("usecase-row").filter({ hasText: "UC-001" });
   await expect(uc.getByRole("cell")).toHaveCount(5);
   await expect(uc.getByRole("cell").nth(2)).toContainText("proof");

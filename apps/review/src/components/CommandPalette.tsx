@@ -10,7 +10,7 @@ interface Entry {
   to: string;
 }
 
-/** Ctrl+K or Cmd+K: find any proposal, intent, use case or proof by id or name, and go to it. */
+/** Ctrl+K or Cmd+K: find any proposal, intent, feature or proof by id or name, and go to it. */
 export function CommandPalette() {
   const { data } = useWorkspace();
   const [open, setOpen] = useState(false);
@@ -31,8 +31,8 @@ export function CommandPalette() {
     const useCases = data?.useCases ?? [];
     return [
       { heading: "Proposals", icon: FileText, entries: proposals.map((p): Entry => ({ id: p.id, name: p.name, to: `proposals/${p.id}` })) },
-      { heading: "Intents", icon: ListChecks, entries: proposals.flatMap((p) => p.intents.map((i): Entry => ({ id: i.id, name: i.name, to: `proposals/${p.id}/changes?intent=${i.id}` }))) },
-      { heading: "Use cases", icon: SquareStack, entries: useCases.map((u): Entry => ({ id: u.id, name: u.name, to: `usecases/${u.id}` })) },
+      { heading: "Intents", icon: ListChecks, entries: proposals.flatMap((p) => p.intents.map((i): Entry => ({ id: i.id, name: i.name, to: `proposals/${p.id}/features/${i.id}` }))) },
+      { heading: "Features", icon: SquareStack, entries: useCases.map((u): Entry => ({ id: u.id, name: u.name, to: `usecases/${u.id}` })) },
       {
         heading: "Proofs",
         icon: FlaskConical,
@@ -55,12 +55,12 @@ export function CommandPalette() {
         type="button"
         onClick={() => setOpen(true)}
         className="hidden items-center gap-2 rounded-md border bg-background px-2.5 py-1.5 text-sm text-muted-foreground hover:bg-accent md:flex"
-        aria-label="Search proposals, intents, use cases and proofs"
+        aria-label="Search proposals, intents, features and proofs"
       >
         <Search className="size-4" aria-hidden /> Search
         <kbd className="rounded border bg-muted px-1.5 font-mono text-[10px]">Ctrl K</kbd>
       </button>
-      <CommandDialog open={open} onOpenChange={setOpen} showCloseButton={false} title="Go to" description="Find a proposal, intent, use case or proof by id or name">
+      <CommandDialog open={open} onOpenChange={setOpen} showCloseButton={false} title="Go to" description="Find a proposal, intent, feature or proof by id or name">
         <CommandInput placeholder="Type an id or a name…" />
         <CommandList>
           <CommandEmpty>Nothing matches.</CommandEmpty>

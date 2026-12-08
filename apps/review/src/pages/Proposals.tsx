@@ -82,7 +82,7 @@ export function ProposalsPage({ route }: { route: Route }) {
             <span role="columnheader">Status</span>
             <span role="columnheader">Stage</span>
             <span role="columnheader" className="text-right">Intents settled</span>
-            <span role="columnheader" className="text-right">Use cases</span>
+            <span role="columnheader" className="text-right">Features</span>
             <span role="columnheader" className="text-right">Open threads</span>
             <span role="columnheader">Submitted by</span>
             <span role="columnheader">Last proof run</span>
@@ -119,7 +119,7 @@ export function ProposalsPage({ route }: { route: Route }) {
                       {c.settled}/{p.intents.length}
                       {pending > 0 && <span className="ml-1 text-evidence">({pending} blocking)</span>}
                     </Cell>
-                    <Cell label="use cases touched">{p.useCases.length}</Cell>
+                    <Cell label="features touched">{p.useCases.length}</Cell>
                     <Cell label="open threads">
                       <span className="inline-flex items-center gap-1">
                         {threads > 0 && <MessageSquare className="size-3" aria-hidden />} {threads}

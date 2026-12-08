@@ -106,7 +106,7 @@ export const PROPOSAL_FILTERS: FilterSpec<ProposalItem>[] = [
   { key: "stage", label: "Stage", kind: "many", values: (i) => [i.stage] },
   { key: "mine", label: "Waiting for me", kind: "flag", values: (i) => (i.waiting ? ["on"] : []) },
   { key: "by", label: "Submitted by", kind: "many", values: (i) => [i.submitter] },
-  { key: "feature", label: "Use case", kind: "one", values: (i) => i.features },
+  { key: "feature", label: "Feature", kind: "one", values: (i) => i.features },
 ];
 
 export const PROOF_CHOICES = ["proved", "none", "failing"] as const;

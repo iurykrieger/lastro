@@ -1,0 +1,25 @@
+{
+  "id": "P-020.PF-11",
+  "slug": "commit-names-version",
+  "name": "The commit names the version",
+  "description": "The workflow commits the manifests to main with a message naming the new version.",
+  "intent": "P-020.I-03",
+  "useCase": "UC-085",
+  "model": "release_workflow",
+  "subject": "release_workflow",
+  "check": {
+    "kind": "scenario",
+    "input": {
+      "step": "commit-names-version"
+    },
+    "expect": {
+      "var": "out.present"
+    }
+  },
+  "because": [
+    "committed to main with a message naming the version"
+  ],
+  "status": "passed",
+  "verdict": "evidenced",
+  "evidence": "empirical"
+}

@@ -4,7 +4,7 @@
   "slug": "release-plugin-on-merge",
   "name": "Release the plugin on every merge to main",
   "description": "Each merge into main publishes a new plugin version: the bump comes from the merged pull request's release labels, every manifest gets the new version, and the commit is tagged and released on GitHub with notes.",
-  "status": "proving",
+  "status": "applied",
   "submittedBy": "Iury",
   "prose": "# Release the plugin on every merge to main\n\nEvery time a pull request is merged into main, the repository publishes a new version of the Lastro plugin on its own,\nwith no one bumping numbers by hand.\n\nThe size of the bump comes from the labels of the merged pull request: `release:major`, `release:minor` or\n`release:patch`. When it has more than one, the largest wins. A pull request with `release:skip` publishes nothing.\nA merge with no release label, or a push to main that came from no pull request, is a patch. Labels are used rather\nthan commit messages because merges into main are squashed with free-form titles, and a label can be fixed on the\npull request before merging without rewriting history.\n\nThe new version is the plugin's current version with that part increased (major resets minor and patch, minor resets\npatch). It is written to every manifest that carries the plugin's version: the Claude Code plugin, the Codex plugin and\nthe plugin's package, and the Lastro board mod, so the marketplace always offers one version. The change is committed\nto main by the release automation with a message that names the new version, and that commit does not start another\nrelease.\n\nThe commit is tagged `v<version>`, and a GitHub release with the same name is created from the tag. Its notes list the\nmerged pull request with its title, link and author, followed by the notes GitHub generates since the previous tag.\nIf the tag already exists, nothing is published and the run fails, so a version is never released twice.",
   "baseline": "sha256:bb0aef4a3cdc2431c21e74ccd29165b7f5be62533eb64e7840ae932c16ca623a",
@@ -1313,7 +1313,7 @@
   ],
   "hash": "sha256:632692e00b6b9039ac9d1b62f0e76a2d03d70171c83db8dea79a47fdae91f033",
   "lastRun": {
-    "ok": false,
+    "ok": true,
     "outcomes": [
       {
         "proof": "P-020.PF-01",
@@ -2208,32 +2208,16 @@
         "useCase": "UC-035",
         "intent": "P-010.I-06",
         "role": "regression",
-        "verdict": "violated",
-        "passed": false,
-        "counterexample": {
-          "input": {
-            "cli": "go"
-          },
-          "output": {
-            "same": false
-          }
-        }
+        "verdict": "evidenced",
+        "passed": true
       },
       {
         "proof": "P-010.PF-07",
         "useCase": "UC-035",
         "intent": "P-010.I-06",
         "role": "regression",
-        "verdict": "violated",
-        "passed": false,
-        "counterexample": {
-          "input": {
-            "cli": "dotnet"
-          },
-          "output": {
-            "same": false
-          }
-        }
+        "verdict": "evidenced",
+        "passed": true
       },
       {
         "proof": "P-004.PF-05",
@@ -2263,18 +2247,8 @@
         "useCase": "UC-040",
         "intent": "P-010.I-12",
         "role": "regression",
-        "verdict": "violated",
-        "passed": false,
-        "counterexample": {
-          "input": {
-            "derived": false,
-            "replaces": true
-          },
-          "output": {
-            "showsReplaced": false,
-            "showsDerived": false
-          }
-        }
+        "verdict": "proved",
+        "passed": true
       },
       {
         "proof": "P-011.PF-06",
@@ -2730,8 +2704,7 @@
         "intent": "P-012.I-02",
         "role": "regression",
         "verdict": "proved",
-        "passed": true,
-        "note": "1 invalid runs (e.g. subject threw for {\"taken\":3}: listen EACCES: permission denied 127.0.0.1:50715)"
+        "passed": true
       },
       {
         "proof": "P-012.PF-03",
@@ -2762,19 +2735,8 @@
         "useCase": "UC-076",
         "intent": "P-012.I-05",
         "role": "regression",
-        "verdict": "violated",
-        "passed": false,
-        "counterexample": {
-          "input": {
-            "cli": "go",
-            "node": true
-          },
-          "output": {
-            "delegated": false,
-            "hint": false
-          }
-        },
-        "note": "1 invalid runs (e.g. subject threw for {\"cli\":\"go\",\"node\":false}: go build failed: undefined)"
+        "verdict": "proved",
+        "passed": true
       },
       {
         "proof": "P-010.PF-01",
@@ -2985,12 +2947,7 @@
         "passed": true
       }
     ],
-    "regressions": [
-      "P-010.PF-06",
-      "P-010.PF-07",
-      "P-010.PF-15",
-      "P-012.PF-06"
-    ],
+    "regressions": [],
     "replacedStillPass": [],
     "unproved": [
       "UC-033",

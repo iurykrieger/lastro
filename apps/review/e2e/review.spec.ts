@@ -3,6 +3,8 @@ import { join } from "node:path";
 import { expect, test, type Browser, type Page } from "@playwright/test";
 import { createChat } from "@shadcn/helpers/ai-sdk";
 import { WORK_DIR, handoffs, resetWorkspace } from "./fixture";
+import { reviewProposal } from "../../../sdks/typescript/src/index.ts";
+import { openWorkspace } from "../../../sdks/typescript/src/workspace.ts";
 
 /** Fails the test on any uncaught error, and on console errors other than the API's expected 4xx answers. */
 function watchErrors(page: Page) {
@@ -73,7 +75,7 @@ test("proposals list, proposal and use cases render without errors or horizontal
 test("the proposals list shows status and progress, and opens a proposal", async ({ page }) => {
   await page.goto("./");
   const rows = page.getByTestId("proposal-row");
-  await expect(rows).toHaveCount(5);
+  await expect(rows).toHaveCount(7);
   await expect(rows.filter({ hasText: "P-003" })).toContainText("Proving");
   const p2 = rows.filter({ hasText: "P-002" });
   await expect(p2).toContainText("In review");
@@ -629,6 +631,108 @@ test.describe("evidence", () => {
   });
 });
 
+test.describe("stages (P-017)", () => {
+  const node = (page: Page, stage: string) => page.getByTestId("stage-steps").locator(`[data-testid="stage-node"][data-stage="${stage}"]`);
+  const looks = async (page: Page) => page.getByTestId("stage-steps").getByTestId("stage-node").evaluateAll((ns) => ns.map((n) => n.getAttribute("data-look")));
+  const lines = async (page: Page) => page.getByTestId("stage-steps").getByTestId("stage-line").evaluateAll((ls) => ls.map((l) => l.getAttribute("data-reached")));
+  const states = async (page: Page) => page.getByTestId("stage-steps").getByTestId("stage-node").evaluateAll((ns) => ns.map((n) => `${n.getAttribute("data-stage")}:${n.getAttribute("data-state")}`));
+
+  test("the review card lists the stages vertically, joined by a line: passed green, running yellow, not started gray", async ({ page }) => {
+    const errors = watchErrors(page);
+    const want: [string, string, string[]][] = [
+      ["P-001", "done", ["proposed:done", "in-review:done", "implementing:done", "testing:done", "done:current"]],
+      ["P-002", "in-review", ["proposed:done", "in-review:current", "implementing:todo", "testing:todo", "done:todo"]],
+      ["P-005", "implementing", ["proposed:done", "in-review:done", "implementing:current", "testing:todo", "done:todo"]],
+      ["P-003", "testing", ["proposed:done", "in-review:done", "implementing:done", "testing:current", "done:todo"]],
+    ];
+    for (const [id, current, all] of want) {
+      await page.goto(`#/proposals/${id}`);
+      await expect(page.getByTestId("review-box").getByTestId("stage-steps")).toBeVisible();
+      await expect(node(page, current)).toHaveAttribute("aria-current", "step");
+      expect(await states(page)).toEqual(all);
+    }
+    // The big graph is gone: the stages live in the review card, one under the other.
+    await expect(page.locator(".react-flow").filter({ has: page.getByTestId("stage-node") })).toHaveCount(0);
+    const boxes = await page.getByTestId("stage-node").evaluateAll((ns) => ns.map((n) => n.getBoundingClientRect().top));
+    expect(boxes).toEqual([...boxes].sort((x, y) => x - y));
+    expect(new Set(boxes).size).toBe(5);
+    // P-003 is testing: three passed, the running one yellow, the rest gray; the line is green up to Testing.
+    expect(await looks(page)).toEqual(["passed", "passed", "passed", "running", "waiting"]);
+    expect(await lines(page)).toEqual(["true", "true", "true", "false"]);
+    await expect(node(page, "testing").getByTestId("stage-marker")).toHaveClass(/border-evidence/);
+    await expect(node(page, "done").getByTestId("stage-marker")).toHaveClass(/border-border/);
+    await expect(node(page, "proposed").getByTestId("stage-marker")).toHaveClass(/border-proved/);
+    // In review holds the review's own checks.
+    await expect(node(page, "in-review")).toContainText("2 of 2 intents settled");
+    await expect(node(page, "in-review")).toContainText("Every decision answered");
+    // What each stage holds, and when the proposal entered it (from its stage log).
+    await expect(node(page, "testing")).toContainText("2/4 proofs passing");
+    await expect(node(page, "testing")).toContainText(/in progress · \w+ \d+/);
+    await page.goto("#/proposals/P-002");
+    await expect(node(page, "in-review")).toContainText("0 of 3 intents settled");
+    await page.goto("#/proposals/P-001");
+    await expect(node(page, "done")).toContainText("applied");
+    // Done, once reached, has passed: every step and every line is green.
+    expect(await looks(page)).toEqual(["passed", "passed", "passed", "passed", "passed"]);
+    expect(await lines(page)).toEqual(["true", "true", "true", "true"]);
+    expect(errors).toEqual([]);
+  });
+
+  test("selecting a stage opens the review, the proofs or the receipt", async ({ page }) => {
+    await page.goto("#/proposals/P-003");
+    await node(page, "in-review").getByRole("button").first().click();
+    await expect(page).toHaveURL(/#\/proposals\/P-003\/changes$/);
+    await node(page, "testing").getByRole("button").first().click();
+    await expect(page).toHaveURL(/#\/proposals\/P-003\/proofs$/);
+    await expect(page.getByTestId("proof").first()).toBeVisible();
+    await page.goto("#/proposals/P-001");
+    await node(page, "done").getByRole("button").first().click();
+    await expect(page).toHaveURL(/#\/proposals\/P-001\/receipt$/);
+    await expect(page.getByTestId("receipt")).toContainText("Receipt: P-001 Free shipping");
+  });
+
+  test("a proposal sent back to review shows the step back", async ({ page }) => {
+    await page.goto("#/proposals/P-006");
+    await expect(node(page, "in-review")).toHaveAttribute("data-state", "current");
+    // The step back is noted on the stage the proposal came back to.
+    await expect(node(page, "in-review").getByTestId("stage-back")).toHaveText(/^Sent back from Testing on .+: intents need review again\.$/);
+  });
+
+  test("an intent rejected while the proofs run sends the proposal back to In review, live, and the step is logged", async ({ page }) => {
+    await page.goto("#/proposals/P-003");
+    await expect(node(page, "testing")).toHaveAttribute("data-state", "current");
+    await expect(page.getByTestId("stage-back")).toHaveCount(0);
+    // What `lastro review P-003 --as carla reject I-02 ...` does, through the SDK and its workspace.
+    const ws = openWorkspace(WORK_DIR);
+    ws.writeProposal(reviewProposal(ws.proposal("P-003"), "carla").reject("P-003.I-02", "Not this release.").done());
+    await expect(node(page, "in-review")).toHaveAttribute("data-state", "current");
+    await expect(node(page, "in-review").getByTestId("stage-back")).toContainText("Sent back from Testing");
+    const log = readFileSync(join(WORK_DIR, "proposals", "P-003-discount-codes.stages.jsonl"), "utf8").trim().split("\n").map((l) => JSON.parse(l));
+    expect(log.at(-1)).toMatchObject({ stage: "in-review", closed: false, back: true });
+  });
+
+  test("a closed proposal shows the stage it reached and that it was closed there", async ({ page }) => {
+    await page.goto("#/proposals/P-007");
+    await expect(page.getByTestId("stage-steps")).toHaveAttribute("data-closed", "true");
+    await expect(node(page, "testing")).toHaveAttribute("data-state", "current");
+    await expect(node(page, "testing")).toContainText("closed here");
+    await expect(node(page, "testing")).toHaveAttribute("data-look", "stopped");
+    await expect(page.getByTestId("stage-closed")).toHaveText("Closed at Testing.");
+  });
+
+  test("each row of the proposals list shows a small graph of the same stages", async ({ page }) => {
+    await page.goto("#/proposals");
+    const row = (id: string) => page.getByTestId("proposal-row").filter({ hasText: id }).getByTestId("stage-steps-compact");
+    await expect(row("P-003").locator('[data-state="current"]')).toHaveAttribute("data-stage", "testing");
+    await expect(row("P-003").locator('[data-state="done"]')).toHaveCount(3);
+    await expect(row("P-003").locator('[data-look="running"]')).toHaveAttribute("data-stage", "testing");
+    await expect(row("P-002").locator('[data-state="current"]')).toHaveAttribute("data-stage", "in-review");
+    await expect(row("P-001").locator('[data-state="current"]')).toHaveAttribute("data-stage", "done");
+    await expect(row("P-007")).toHaveAttribute("data-closed", "true");
+    await expect(row("P-007")).toContainText("Testing closed here");
+  });
+});
+
 test.describe("search and filters (P-016)", () => {
   const rows = (page: Page) => page.getByTestId("proposal-row");
   const ucRows = (page: Page) => page.getByTestId("usecase-row");
@@ -650,25 +754,26 @@ test.describe("search and filters (P-016)", () => {
     const errors = watchErrors(page);
     const before = snapshot();
     await page.goto("#/proposals");
-    await expect(rows(page)).toHaveCount(5);
+    await expect(rows(page)).toHaveCount(7);
     const search = page.getByLabel("Search proposals", { exact: true });
+    // P-003 and its two later takes (P-006, P-007) are the discount-code proposals.
     await search.fill("discount");
-    await expect(rows(page)).toHaveCount(1);
-    await expect(rows(page)).toContainText("P-003");
-    await expect(page.getByTestId("find-count")).toHaveText("1 of 5 proposals");
+    await expect(rows(page)).toHaveCount(3);
+    await expect(rows(page).filter({ hasText: "P-003" })).toHaveCount(1);
+    await expect(page.getByTestId("find-count")).toHaveText("3 of 7 proposals");
     // An intent's name: "Express is never free" belongs to P-002.I-02.
     await search.fill("never free");
     await expect(rows(page)).toHaveCount(1);
     await expect(rows(page)).toContainText("P-002");
     await search.fill("");
-    await expect(rows(page)).toHaveCount(5);
+    await expect(rows(page)).toHaveCount(7);
 
     // Counts per stage over the whole list; choosing one keeps the other stages' counts.
     await expect(stage(page, "Proposed")).toHaveText(/Proposed\s*1/);
-    await expect(stage(page, "Implementing")).toHaveText(/Implementing\s*2/);
+    await expect(stage(page, "Testing")).toHaveText(/Testing\s*2/);
     await expect(stage(page, "Done")).toHaveText(/Done\s*1/);
-    await stage(page, "Implementing").click();
-    await expect(stage(page, "Implementing")).toHaveAttribute("aria-pressed", "true");
+    await stage(page, "Testing").click();
+    await expect(stage(page, "Testing")).toHaveAttribute("aria-pressed", "true");
     await expect(rows(page)).toHaveCount(2);
     await expect(stage(page, "Done")).toHaveText(/Done\s*1/);
     // Two stages: either one.
@@ -708,17 +813,17 @@ test.describe("search and filters (P-016)", () => {
   test("search and filters live in the address: reload keeps them, back undoes a filter, a link shows the same list", async ({ page, browser }) => {
     await page.goto("#/proposals");
     await page.getByLabel("Search proposals", { exact: true }).fill("ship");
-    await stage(page, "Implementing").click();
-    await expect(page).toHaveURL(/#\/proposals\?q=ship&stage=implementing$/);
-    await expect(page.getByTestId("find-count")).toHaveText("2 of 5 proposals");
-    const count = 2;
+    await stage(page, "Testing").click();
+    await expect(page).toHaveURL(/#\/proposals\?q=ship&stage=testing$/);
+    await expect(page.getByTestId("find-count")).toHaveText("1 of 7 proposals");
+    const count = 1;
     await page.getByRole("group", { name: "Submitted by" }).getByRole("button", { name: /^bruno/ }).click();
-    await expect(page).toHaveURL(/stage=implementing&by=bruno$/);
+    await expect(page).toHaveURL(/stage=testing&by=bruno$/);
     await page.reload();
     await expect(page.getByLabel("Search proposals", { exact: true })).toHaveValue("ship");
-    await expect(stage(page, "Implementing")).toHaveAttribute("aria-pressed", "true");
+    await expect(stage(page, "Testing")).toHaveAttribute("aria-pressed", "true");
     await page.goBack();
-    await expect(page).toHaveURL(/#\/proposals\?q=ship&stage=implementing$/);
+    await expect(page).toHaveURL(/#\/proposals\?q=ship&stage=testing$/);
     await expect(rows(page)).toHaveCount(count);
     const other = await browser.newPage();
     await other.goto(page.url());
@@ -732,7 +837,7 @@ test.describe("search and filters (P-016)", () => {
     await expect(rows(page)).toHaveCount(0);
     await expect(page.getByTestId("find-empty")).toContainText("No proposal matches “zebra”, Stage: Done.");
     await page.getByTestId("find-empty").getByRole("button", { name: "Clear search and filters" }).click();
-    await expect(rows(page)).toHaveCount(5);
+    await expect(rows(page)).toHaveCount(7);
     await expect(page).toHaveURL(/#\/proposals$/);
     await expect(page.getByLabel("Search proposals", { exact: true })).toHaveValue("");
   });

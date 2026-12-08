@@ -1,20 +1,16 @@
-import { CheckCircle2, CircleDashed, Lock } from "lucide-react";
+import { CircleDashed, Lock } from "lucide-react";
+import { StageSteps, type StageCheck } from "@lastro/ui/components/stage-steps";
 import { countedApprovals, isProposalApproved, pendingProposal, type Proposal } from "@lastro/sdk";
 import { Person } from "@/components/bits";
 import { counts, need } from "@/lib/review";
+import type { stagesOf } from "@/lib/stages";
 import { cn } from "@/lib/utils";
 
-function Row({ ok, children }: { ok: boolean; children: React.ReactNode }) {
-  return (
-    <li className="flex items-start gap-2">
-      {ok ? <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-proved" aria-label="done" /> : <CircleDashed className="mt-0.5 size-4 shrink-0 text-evidence" aria-label="pending" />}
-      <span>{children}</span>
-    </li>
-  );
-}
-
-/** The merge box: what still blocks the proposal's approval, under its policy, and who reviewed what. */
-export function ReviewBox({ p }: { p: Proposal }) {
+/**
+ * The merge box: the proposal's stages as a vertical checklist (P-017), with what still blocks the approval as the
+ * checks of In review, then the policy and who reviewed what.
+ */
+export function ReviewBox({ p, stages, onSelect }: { p: Proposal; stages: ReturnType<typeof stagesOf>; onSelect?: (stage: string) => void }) {
   const pending = pendingProposal(p);
   const c = counts(p);
   const approved = isProposalApproved(p);
@@ -24,8 +20,19 @@ export function ReviewBox({ p }: { p: Proposal }) {
   const people = new Map<string, number>();
   for (const it of p.intents) for (const a of countedApprovals(p, it)) people.set(a, (people.get(a) ?? 0) + 1);
 
-  // A rectangle wider than tall that takes the header's height (P-020): the status and the four checks across its
-  // width, then the policy, the reviewers and the hash on one line each.
+  // A wide card beside the header (P-020) that grows with its contents (P-021 D1): the status and the reviewers on
+  // one line, the stages checklist, then the policy, what blocks it and the hash.
+  const review: StageCheck[] = [
+    {
+      ok: c.settled === p.intents.length,
+      text: `${c.settled} of ${p.intents.length} intents settled`,
+      note: `${c.approved} approved · ${c.amended} amended · ${c.rejected} rejected · ${c.proposed} to review`,
+    },
+    { ok: openDecisions === 0, text: openDecisions ? `${openDecisions} decision${openDecisions > 1 ? "s" : ""} to answer` : "Every decision answered" },
+    { ok: openThreads === 0, text: openThreads ? `${openThreads} open thread${openThreads > 1 ? "s" : ""}` : "No open threads" },
+    { ok: stale === 0, text: stale ? `${stale} use case${stale > 1 ? "s" : ""} with a stale after` : "Every after is current" },
+  ];
+
   return (
     <aside className="grid content-start gap-2 rounded-xl border bg-card px-4 py-3 text-sm" aria-label="Review status" data-testid="review-box">
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
@@ -49,16 +56,18 @@ export function ReviewBox({ p }: { p: Proposal }) {
           </span>
         )}
       </div>
-      <ul className="grid gap-x-6 gap-y-1 sm:grid-cols-2 2xl:grid-cols-4">
-        <Row ok={c.settled === p.intents.length}>
-          <span className="tabular-nums" title={`${c.approved} approved · ${c.amended} amended · ${c.rejected} rejected · ${c.proposed} to review`}>
-            {c.settled} of {p.intents.length} intents settled
-          </span>
-        </Row>
-        <Row ok={openDecisions === 0}>{openDecisions ? `${openDecisions} decision${openDecisions > 1 ? "s" : ""} to answer` : "Every decision answered"}</Row>
-        <Row ok={openThreads === 0}>{openThreads ? `${openThreads} open thread${openThreads > 1 ? "s" : ""}` : "No open threads"}</Row>
-        <Row ok={stale === 0}>{stale ? `${stale} use case${stale > 1 ? "s" : ""} with a stale after` : "Every after is current"}</Row>
-      </ul>
+      <StageSteps
+        steps={stages.steps.map((st) => (st.id === "in-review" ? { ...st, detail: undefined, checks: review } : st))}
+        back={stages.back}
+        closed={stages.stage.closed}
+        label={stages.label}
+        onSelect={onSelect}
+      />
+      {stages.stage.closed && (
+        <p className="text-xs text-muted-foreground" data-testid="stage-closed">
+          Closed at {stages.steps.find((st) => st.state === "current")?.label}.
+        </p>
+      )}
       <p className="border-t pt-2 text-xs text-muted-foreground">
         Policy: <strong className="text-foreground">{need(p)}</strong> approval{need(p) > 1 ? "s" : ""} per intent; the submitter ({p.submittedBy}) {p.policy.submitterCanApprove ? "counts" : "does not count"} as a reviewer.{" "}
         Intents were written by the LLM; every person is a reviewer.

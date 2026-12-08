@@ -1,6 +1,6 @@
 // Reads the Lastro workspace files into the board the pane draws. Pure: the files come in as text, so the
 // tests feed it what the CLI and the plugin's Stop hook write. The phases match plugins/lastro/scripts/lib.mjs.
-import type { Board, IntentRow, Phase, ProofRow } from '../types'
+import type { Board, IntentRow, Phase, ProofRow, Stage } from '../types'
 
 export type Files = {
   config?: string
@@ -10,6 +10,38 @@ export type Files = {
   progress?: string
   /** .lastro/plugin/notation.json: each proof of the proposal in the readable notation, written by the plugin. */
   notation?: string
+  /** The current proposal's stage log, <id>-<slug>.stages.jsonl, which the SDK appends to when its stage changes. */
+  stages?: string
+}
+
+const STAGES: [Stage['stage'], string][] = [
+  ['proposed', 'Proposed'],
+  ['in-review', 'In review'],
+  ['implementing', 'Implementing'],
+  ['testing', 'Testing'],
+  ['done', 'Done'],
+]
+
+/** The stage as one line of text, the current stage marked, like the SDK's stageLine. */
+export function stageLine(s: Stage): string {
+  const k = STAGES.findIndex(([id]) => id === s.stage)
+  const line = STAGES.map(([, label], i) => `${i < k ? '✓' : i === k ? '●' : '○'} ${label}${i === k && s.outcome ? ` (${s.outcome})` : ''}`).join(' › ')
+  return s.closed ? `${line} · closed` : line
+}
+
+/** The stage the SDK logged last, when the log has one for this proposal's current state. */
+function loggedStage(text: string | undefined): Stage | undefined {
+  const lines = (text ?? '').split('\n').map((l) => parse(l)).filter(Boolean)
+  const last = lines[lines.length - 1]
+  return last && STAGES.some(([id]) => id === last.stage) ? { stage: last.stage, ...(last.outcome ? { outcome: last.outcome } : {}), closed: !!last.closed } : undefined
+}
+
+/** Without a log (written before P-017), the stage the board's phase implies. */
+function stageOfPhase(phase: Phase, p: Json): Stage {
+  const reviewed = (p.intents ?? []).some((i: Json) => i.status !== 'proposed' || (i.approvals ?? []).length || i.previous) || (p.decisions ?? []).some((d: Json) => d.chosen !== undefined && d.chosen !== null) || (p.threads ?? []).length > 0
+  const stage: Stage['stage'] =
+    phase === 'review-pending' ? (reviewed ? 'in-review' : 'proposed') : phase === 'needs-proofs' || phase === 'implementing' ? 'implementing' : phase === 'passed' ? 'done' : 'testing'
+  return { stage, ...(stage === 'done' ? { outcome: 'proved' as const } : {}), closed: false }
 }
 
 type Json = any // eslint-disable-line @typescript-eslint/no-explicit-any
@@ -55,8 +87,9 @@ export function readBoard(files: Files): Board | null {
     decisions,
     beyondProof: (p.intents ?? []).filter((i: Json) => i.provability === 'beyond-proof' && i.status !== 'rejected').map((i: Json) => `${short(i.id)} (${i.beyondProofReason})`),
   }
-  if (!p.hash) return { ...board, phase: 'review-pending' }
-  if (!(p.proofs ?? []).length) return { ...board, phase: 'needs-proofs' }
+  const withStage = (b: Board): Board => ({ ...b, stage: loggedStage(files.stages) ?? stageOfPhase(b.phase, p) })
+  if (!p.hash) return withStage({ ...board, phase: 'review-pending' })
+  if (!(p.proofs ?? []).length) return withStage({ ...board, phase: 'needs-proofs' })
 
   const notes = parse(files.notation)
   const notationOf = (id: string) => {
@@ -101,7 +134,7 @@ export function readBoard(files: Files): Board | null {
       phase = 'failed'
     } else if (result) phase = result.ok ? 'passed' : 'failed'
   }
-  return { ...board, phase, proofs: [...rows.values()] }
+  return withStage({ ...board, phase, proofs: [...rows.values()] })
 }
 
 function setVerdict(rows: Map<string, ProofRow>, r: Json) {

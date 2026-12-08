@@ -7,17 +7,19 @@ import { PROPOSAL_FILTERS, STAGES, STAGE_HINT, STAGE_LABEL, applyFind, choiceCou
 import { counts, waitingFor, waitsFor } from "@/lib/review";
 import { href, type Route } from "@/lib/router";
 import { useWorkspace } from "@/lib/workspace";
+import { stagesOf } from "@/lib/stages";
+import { StageStepsCompact } from "@lastro/ui/components/stage-steps";
 import { cn } from "@/lib/utils";
 
-/** One row of the list: stacked below 1280 px (the sidebar leaves too little room for nine columns), the proposal's facts as columns from there (P-015). */
-const ROW = "px-4 xl:grid-cols-[4.5rem_minmax(0,1fr)_7rem_7rem_7.5rem_5.5rem_6rem_7rem_9.5rem] xl:items-center xl:gap-x-4";
+/** One row of the list: stacked below 1536 px (the sidebar leaves too little room for nine columns), the proposal's facts as columns from there (P-015). */
+const ROW = "px-4 2xl:grid-cols-[4.5rem_minmax(0,1fr)_7rem_8.5rem_6.5rem_5rem_5.5rem_7rem_8.5rem] 2xl:items-center 2xl:gap-x-3";
 
 /** A number column: right-aligned with tabular figures; when stacked it carries its own label. */
 function Cell({ label, children, ...rest }: { label: string; children: React.ReactNode; "data-testid"?: string }) {
   return (
-    <span role="cell" className="type-body tabular-nums xl:text-right" data-count {...rest}>
+    <span role="cell" className="type-body tabular-nums 2xl:text-right" data-count {...rest}>
       {children}
-      <span className="xl:hidden"> {label}</span>
+      <span className="2xl:hidden"> {label}</span>
     </span>
   );
 }
@@ -74,7 +76,7 @@ export function ProposalsPage({ route }: { route: Route }) {
       )}
       {proposals.length > 0 && (
         <div className="rounded-xl border bg-card" role="table" aria-label="Proposals" data-testid="proposals-table">
-          <div role="row" className={cn(ROW, "hidden border-b py-2 type-label xl:grid")}>
+          <div role="row" className={cn(ROW, "hidden border-b py-2 type-label 2xl:grid")}>
             <span role="columnheader">Id</span>
             <span role="columnheader">Proposal</span>
             <span role="columnheader">Status</span>
@@ -93,9 +95,10 @@ export function ProposalsPage({ route }: { route: Route }) {
               const threads = p.threads.filter((t) => !t.resolved).length;
               const runs = data?.runs?.[p.id] ?? [];
               const last = runs[runs.length - 1];
+              const stages = stagesOf(p, data?.stages?.[p.id] ?? [], runs);
               return (
                 <li key={p.id} data-testid="proposal-row" role="row">
-                  <a href={href(`proposals/${p.id}`)} className={cn(ROW, "grid gap-1 py-3 hover:bg-accent/50 xl:gap-y-0")}>
+                  <a href={href(`proposals/${p.id}`)} className={cn(ROW, "grid gap-1 py-3 hover:bg-accent/50 2xl:gap-y-0")}>
                     <span role="cell" className="type-id text-muted-foreground">
                       {p.id}
                     </span>
@@ -104,14 +107,13 @@ export function ProposalsPage({ route }: { route: Route }) {
                         {p.name}
                         {mine > 0 && <span className="rounded-full bg-evidence-soft px-2 py-0.5 text-xs font-medium tabular-nums text-evidence">{mine} waiting for you</span>}
                       </span>
-                      <span className="line-clamp-2 type-meta xl:line-clamp-1">{p.description}</span>
+                      <span className="line-clamp-2 type-meta 2xl:line-clamp-1">{p.description}</span>
                     </span>
                     <span role="cell">
                       <ProposalStatusBadge status={p.status} />
                     </span>
-                    <span role="cell" className="type-meta" data-testid="cell-stage" title={STAGE_HINT[stageOf.get(p.id)!]}>
-                      <span className="xl:hidden">stage </span>
-                      {STAGE_LABEL[stageOf.get(p.id)!]}
+                    <span role="cell" className="type-meta" data-testid="cell-stage">
+                      <StageStepsCompact steps={stages.steps} closed={stages.stage.closed} label={stages.label} className="flex-wrap gap-y-0.5" />
                     </span>
                     <Cell label="intents settled" data-testid="cell-intents">
                       {c.settled}/{p.intents.length}
@@ -124,17 +126,17 @@ export function ProposalsPage({ route }: { route: Route }) {
                       </span>
                     </Cell>
                     <span role="cell" className="type-meta">
-                      <span className="xl:hidden">submitted by </span>
+                      <span className="2xl:hidden">submitted by </span>
                       {p.submittedBy}
                     </span>
                     <span role="cell" className="type-meta tabular-nums">
                       {last ? (
                         <time dateTime={last.at} title={last.at}>
-                          <span className="xl:hidden">last proof run </span>
+                          <span className="2xl:hidden">last proof run </span>
                           {new Date(last.at).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" })}
                         </time>
                       ) : (
-                        <span className="hidden xl:inline">never proved</span>
+                        <span className="hidden 2xl:inline">never proved</span>
                       )}
                     </span>
                   </a>

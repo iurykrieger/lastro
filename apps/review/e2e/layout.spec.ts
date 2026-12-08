@@ -169,7 +169,8 @@ test("prose keeps a line length of about 75 characters, whatever the column's wi
 });
 
 test("the proposals and use cases lists show their facts as columns of each row", async ({ page }) => {
-  await at(page, 1280, "#/proposals");
+  // Nine columns need a wide window beside the sidebar; below 1536 px the rows stack.
+  await at(page, 1600, "#/proposals");
   const headers = page.getByTestId("proposals-table").getByRole("columnheader");
   await expect(headers).toHaveText(["Id", "Proposal", "Status", "Stage", "Intents settled", "Use cases", "Open threads", "Submitted by", "Last proof run"]);
   const row = page.getByTestId("proposal-row").filter({ hasText: "P-002" });
@@ -182,6 +183,12 @@ test("the proposals and use cases lists show their facts as columns of each row"
   for (const b of boxes) expect(b.top).toBeLessThan(bottom);
   await expect(row.getByTestId("cell-intents")).toContainText("0/3");
   await expect(page.getByTestId("proposal-row").filter({ hasText: "P-003" }).getByRole("cell").last().locator("time")).toBeVisible();
+  expect(await overflow(page)).toBeLessThanOrEqual(0);
+  // The name keeps room to read.
+  expect(boxes[1]!.width).toBeGreaterThan(200);
+
+  await at(page, 1280, "#/proposals");
+  await expect(page.getByTestId("proposals-table").getByRole("columnheader").first()).toBeHidden();
   expect(await overflow(page)).toBeLessThanOrEqual(0);
 
   await at(page, 1280, "#/usecases");

@@ -1,0 +1,61 @@
+{
+  "model": "review_quote",
+  "subject": "review_quote",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "present": false,
+        "spacing": "none"
+      },
+      "before": {
+        "highlighted": false
+      }
+    },
+    {
+      "input": {
+        "present": false,
+        "spacing": "wrapped"
+      },
+      "before": {
+        "highlighted": false
+      }
+    },
+    {
+      "input": {
+        "present": false,
+        "spacing": "double"
+      },
+      "before": {
+        "highlighted": false
+      }
+    },
+    {
+      "input": {
+        "present": true,
+        "spacing": "none"
+      },
+      "before": {
+        "highlighted": true
+      }
+    },
+    {
+      "input": {
+        "present": true,
+        "spacing": "wrapped"
+      },
+      "before": {
+        "highlighted": true
+      }
+    },
+    {
+      "input": {
+        "present": true,
+        "spacing": "double"
+      },
+      "before": {
+        "highlighted": true
+      }
+    }
+  ]
+}

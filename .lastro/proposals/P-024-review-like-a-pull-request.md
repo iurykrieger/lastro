@@ -76,7 +76,9 @@ right. In the menu the intents are the top-level items, and each intent lists it
 its result: green passing, red failing, gray not run yet. An intent with no proofs yet says they are derived once it is
 approved.
 
-Selecting an intent shows its words and its proofs with their results. Selecting a proof shows only that proof: its
+In the side menu the intent's name is a button: selecting it shows the intent's overview on the right, with its words, how
+many of its proofs pass, fail and have not run and how many tests were generated for it, a table of every proof with
+its kind, result and runs, and every generated test with the proof it comes from; selecting a proof opens that proof. Selecting a proof shows only that proof: its
 name, a tag for its kind (Formal for a proof over every input of a finite domain, Sampled for one checked on generated
 inputs of a domain too large to cover, Scenario for a Given/When/Then example, End-to-end for a test that drives the
 app or the command line, Empirical for a check only running the code can make), one sentence in plain words of what

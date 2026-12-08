@@ -4007,6 +4007,277 @@
         }
       }
     },
+    "reviewer_order": {
+      "name": "reviewer_order",
+      "inputs": {
+        "env": {
+          "type": "enum",
+          "values": [
+            "unset",
+            "empty",
+            "Ana",
+            "claude"
+          ]
+        },
+        "gh": {
+          "type": "enum",
+          "values": [
+            "none",
+            "iurykrieger"
+          ]
+        },
+        "git": {
+          "type": "enum",
+          "values": [
+            "none",
+            "Iury K",
+            "email",
+            "claude"
+          ]
+        }
+      },
+      "outputs": {
+        "reviewer": {
+          "type": "enum",
+          "values": [
+            "Ana",
+            "claude",
+            "iurykrieger",
+            "Iury K",
+            "(none)"
+          ]
+        },
+        "avatar": {
+          "type": "enum",
+          "values": [
+            "github",
+            "initials",
+            "other"
+          ]
+        },
+        "source": {
+          "type": "enum",
+          "values": [
+            "env",
+            "github",
+            "git",
+            "none"
+          ]
+        },
+        "leaked": {
+          "type": "bool"
+        }
+      }
+    },
+    "reviewer_snapshot": {
+      "name": "reviewer_snapshot",
+      "inputs": {
+        "machine": {
+          "type": "enum",
+          "values": [
+            "env",
+            "github",
+            "git",
+            "email",
+            "agent",
+            "none"
+          ]
+        }
+      },
+      "outputs": {
+        "reviewer": {
+          "type": "enum",
+          "values": [
+            "Ana",
+            "iurykrieger",
+            "Iury K",
+            "claude",
+            "(none)"
+          ]
+        },
+        "avatar": {
+          "type": "enum",
+          "values": [
+            "github",
+            "initials",
+            "other"
+          ]
+        },
+        "source": {
+          "type": "enum",
+          "values": [
+            "env",
+            "github",
+            "git",
+            "none"
+          ]
+        },
+        "leaked": {
+          "type": "bool"
+        },
+        "exposes": {
+          "type": "bool"
+        }
+      }
+    },
+    "plugin_reviewer_line": {
+      "name": "plugin_reviewer_line",
+      "inputs": {
+        "source": {
+          "type": "enum",
+          "values": [
+            "env",
+            "github",
+            "git",
+            "none"
+          ]
+        }
+      },
+      "outputs": {
+        "oneLine": {
+          "type": "bool"
+        },
+        "namesReviewer": {
+          "type": "bool"
+        },
+        "namesSource": {
+          "type": "bool"
+        },
+        "saysSignIn": {
+          "type": "bool"
+        },
+        "leaked": {
+          "type": "bool"
+        }
+      }
+    },
+    "whoami_parity": {
+      "name": "whoami_parity",
+      "inputs": {
+        "cli": {
+          "type": "enum",
+          "values": [
+            "ts",
+            "go",
+            "dotnet"
+          ]
+        },
+        "machine": {
+          "type": "enum",
+          "values": [
+            "env",
+            "github",
+            "git",
+            "email",
+            "none"
+          ]
+        }
+      },
+      "outputs": {
+        "json": {
+          "type": "bool"
+        },
+        "same": {
+          "type": "bool"
+        },
+        "leaked": {
+          "type": "bool"
+        }
+      }
+    },
+    "gh_account": {
+      "name": "gh_account",
+      "inputs": {
+        "gh": {
+          "type": "enum",
+          "values": [
+            "json-active",
+            "json-first",
+            "old-text",
+            "token-invalid",
+            "signed-out"
+          ]
+        }
+      },
+      "outputs": {
+        "login": {
+          "type": "enum",
+          "values": [
+            "iurykrieger",
+            "other-account",
+            "(none)"
+          ]
+        },
+        "askedToken": {
+          "type": "bool"
+        }
+      }
+    },
+    "reviewer_action": {
+      "name": "reviewer_action",
+      "inputs": {
+        "machine": {
+          "type": "enum",
+          "values": [
+            "env",
+            "github",
+            "git",
+            "email",
+            "agent",
+            "none"
+          ]
+        },
+        "sends": {
+          "type": "enum",
+          "values": [
+            "nothing",
+            "mallory",
+            "claude"
+          ]
+        }
+      },
+      "outputs": {
+        "status": {
+          "type": "int",
+          "min": 0,
+          "max": 599
+        },
+        "recordedAs": {
+          "type": "enum",
+          "values": [
+            "Ana",
+            "iurykrieger",
+            "Iury K",
+            "mallory",
+            "claude",
+            "(refused)",
+            "(none)"
+          ]
+        },
+        "saysSignIn": {
+          "type": "bool"
+        }
+      }
+    },
+    "reviewer_header_tests": {
+      "name": "reviewer_header_tests",
+      "inputs": {
+        "test": {
+          "type": "enum",
+          "values": [
+            "github-header",
+            "git-initials",
+            "server-records",
+            "no-reviewer"
+          ]
+        }
+      },
+      "outputs": {
+        "present": {
+          "type": "bool"
+        }
+      }
+    },
     "feature_folder": {
       "name": "feature_folder",
       "inputs": {
@@ -4633,6 +4904,34 @@
     "stage_checklist_tests": {
       "module": "./sdks/typescript/subjects/stages.mjs",
       "export": "stageChecklistTests"
+    },
+    "reviewer_order": {
+      "module": "./sdks/typescript/subjects/reviewer.mjs",
+      "export": "reviewerOrder"
+    },
+    "reviewer_snapshot": {
+      "module": "./sdks/typescript/subjects/reviewer.mjs",
+      "export": "reviewerSnapshot"
+    },
+    "plugin_reviewer_line": {
+      "module": "./plugins/lastro/subjects/review-ui.mjs",
+      "export": "pluginReviewerLine"
+    },
+    "whoami_parity": {
+      "module": "./sdks/typescript/subjects/reviewer.mjs",
+      "export": "whoami"
+    },
+    "gh_account": {
+      "module": "./sdks/typescript/subjects/reviewer.mjs",
+      "export": "ghAccount"
+    },
+    "reviewer_action": {
+      "module": "./sdks/typescript/subjects/reviewer.mjs",
+      "export": "reviewerAction"
+    },
+    "reviewer_header_tests": {
+      "module": "./sdks/typescript/subjects/reviewer.mjs",
+      "export": "reviewerHeaderTests"
     },
     "feature_folder": {
       "module": "./sdks/typescript/subjects/feature-proofs.mjs",

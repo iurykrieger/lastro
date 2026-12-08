@@ -1,0 +1,65 @@
+{
+  "id": "P-014.PF-05",
+  "slug": "git-name-with-initials",
+  "name": "Without a GitHub account, git's user.name with initials",
+  "description": "On a machine where the GitHub CLI is signed out, the reviewer is git's user.name and the picture is drawn from its initials (no avatar address).",
+  "intent": "P-014.I-03",
+  "model": "reviewer_snapshot",
+  "subject": "reviewer_snapshot",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "in.machine"
+        },
+        {
+          "const": "git"
+        }
+      ]
+    },
+    "ensures": {
+      "op": "and",
+      "args": [
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "out.reviewer"
+            },
+            {
+              "const": "Iury K"
+            }
+          ]
+        },
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "out.avatar"
+            },
+            {
+              "const": "initials"
+            }
+          ]
+        },
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "out.source"
+            },
+            {
+              "const": "git"
+            }
+          ]
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

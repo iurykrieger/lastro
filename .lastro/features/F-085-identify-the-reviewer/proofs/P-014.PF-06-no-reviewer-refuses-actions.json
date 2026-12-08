@@ -1,0 +1,73 @@
+{
+  "id": "P-014.PF-06",
+  "slug": "no-reviewer-refuses-actions",
+  "name": "With no reviewer, actions are refused and say how to sign in",
+  "description": "When neither the GitHub CLI nor git gives a name (git's user.name an email or empty), the server has no reviewer and refuses every review action with 400, saying to run `gh auth login`.",
+  "intent": "P-014.I-04",
+  "model": "reviewer_action",
+  "subject": "reviewer_action",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "or",
+      "args": [
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "in.machine"
+            },
+            {
+              "const": "none"
+            }
+          ]
+        },
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "in.machine"
+            },
+            {
+              "const": "email"
+            }
+          ]
+        }
+      ]
+    },
+    "ensures": {
+      "op": "and",
+      "args": [
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "out.status"
+            },
+            {
+              "const": 400
+            }
+          ]
+        },
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "out.recordedAs"
+            },
+            {
+              "const": "(refused)"
+            }
+          ]
+        },
+        {
+          "var": "out.saysSignIn"
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

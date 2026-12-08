@@ -52,6 +52,8 @@ public static class Cli
           apply <P>                                     sync .lastro/features/ and write the proofs into each feature's proofs/
           regress [<assembly.dll> --export <Namespace.Type.Method>]
                                                         run every feature's passed proofs alone
+          whoami                                        the reviewer Lastro would use on this machine: name, avatar and source
+                                                        (env, claude, codex, git or none), as JSON
           ui [<P>] [--port N]                           the review UI, served by the TypeScript CLI (Node.js): prints the
                                                         proposal's page as { url, pid } (see lastro ui)
 
@@ -888,6 +890,11 @@ public static class Cli
                     var receipt = WriteReceipt(ws, applied.Proposal, features);
                     return (0, Obj(("status", "applied"), ("proposal", p.Id), ("written", Strings(applied.Written)), ("removed", Strings(applied.Removed)),
                         ("baseline", applied.Baseline), ("unproved", Strings(p.LastRun?.Unproved ?? [])), ("receipt", receipt)));
+                }
+                case "whoami":
+                {
+                    var r = Reviewer.Find();
+                    return (0, Obj(("reviewer", r.Reviewer), ("avatar", r.Avatar), ("source", r.Source)));
                 }
                 case "ui":
                     return await UiThroughNodeAsync(ws.Dir, rest, args.Flags.GetValueOrDefault("port")).ConfigureAwait(false);

@@ -45,9 +45,10 @@ hands you the address of the proposal's page:
 
 - If your app has a browser of its own (the Claude Desktop app's browser, for example), open the address there.
   Otherwise the plugin already opened it in the user's default browser.
-- Tell the user in one line that the review of `<P>` is open in the review UI, with the address, and wait. Do not ask
-  the decisions or the intents in the chat: the UI records each answer as the user's (`LASTRO_REVIEWER` or git's
-  `user.name`), never yours.
+- Tell the user in one line that the review of `<P>` is open in the review UI, with the address and the reviewer the
+  hook names, and wait. Do not ask the decisions or the intents in the chat: the UI records each answer as the user's
+  (`lastro whoami`: the account signed in to the GitHub CLI, else git's user.name),
+  never yours.
 - When the user says they are done, run `<cli> status <P>`. Once it says `"ready": true`, go on to step 4; until then
   source edits stay blocked. The page opens again only when something new waits for review.
 

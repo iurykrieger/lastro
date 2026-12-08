@@ -1,6 +1,6 @@
 // P-015 and P-020: the review app across the screen's width (UC-100) and its typography (UC-086). No test writes a screenshot.
 import { expect, test, type Page } from "@playwright/test";
-import { resetWorkspace } from "./fixture";
+import { REVIEWER_PORTS, resetWorkspace } from "./fixture";
 
 test.beforeEach(() => resetWorkspace());
 // The widths are set by each test; the phone project already runs the rest of the suite at its own width.
@@ -100,10 +100,8 @@ test("pages fill the window's width beside a sidebar on the left, instead of a c
 });
 
 test("a selected intent opens in the column beside the list, and review works from there", async ({ page }) => {
-  await at(page, 1280);
-  await page.getByRole("button", { name: /Change reviewer/ }).or(page.getByLabel("Your name")).first().click();
-  await page.getByLabel("Your name").fill("carol");
-  await page.getByRole("button", { name: "Review as" }).click();
+  // carol's own server (P-014): the page cannot switch reviewer.
+  await at(page, 1280, `http://localhost:${REVIEWER_PORTS.carol}/${CHANGES}`);
   await page.locator('[data-intent="P-002.I-02"]').click();
   await expect(page).toHaveURL(/intent=P-002\.I-02$/);
   const detail = page.locator('[data-intent-detail="P-002.I-02"]');

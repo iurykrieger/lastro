@@ -360,6 +360,8 @@ test.describe("proof notation", () => {
     await expect(page.locator('[data-testid="menu-proof-intent"][data-intent="P-005.I-01"]').getByTestId("menu-proof")).toHaveCount(2);
     const card = page.getByTestId("proof-detail");
     await card.getByTestId("proof-rule-fold").locator("summary").click();
+    // This part is about focus: the pointer leaves the rule it just unfolded.
+    await page.mouse.move(0, 0);
     const rule = card.locator('[data-testid="proof-rule"][data-proof="P-005.PF-01"]');
     // One block per line, so the text reads (and copies) as the notation.
     await expect.poll(() => rule.getByTestId("proof-notation").innerText()).toBe(

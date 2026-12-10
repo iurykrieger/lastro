@@ -141,3 +141,39 @@ test("an intent's lines follow the sentence extraction recorded for it, not the 
   await expect(first).toHaveCount(1);
   await expect(first).toHaveAttribute("data-kind", "removed");
 });
+
+test("the Runs tab lists the runs newest first, marks when each proof first passed, and troubleshoots a failing proof", async ({ page }) => {
+  await page.goto("#/proposals/P-003/runs");
+  const history = page.getByTestId("run-history").getByRole("button");
+  await expect(history).toHaveCount(5);
+  await expect(history.first()).toHaveAttribute("data-run", "5");
+  await expect(history.first().getByTestId("run-counts")).toHaveText("4 passed · 0 failed");
+  await expect(history.last().getByTestId("run-counts")).toHaveText("1 passed · 3 failed");
+
+  for (const [proof, first, attempts] of [["P-003.PF-01", "2", "2"], ["P-003.PF-02", "3", "3"], ["P-003.PF-03", "4", "4"]]) {
+    // An evidenced result passes: PF-03 first passes at run 4.
+    const a = page.locator(`[data-testid="attempts"][data-proof="${proof}"]`);
+    await expect(a).toHaveAttribute("data-first-passed", first);
+    await expect(a).toHaveAttribute("data-attempts", attempts);
+  }
+  await expect(page.locator('[data-testid="attempts"][data-proof="P-003.PF-01"]')).toHaveText("passed at run 2, 2 runs");
+  await expect(page.locator('[data-first-pass="true"]')).toHaveCount(4);
+
+  // Run 1: the first proof fails; its troubleshooting shows the smallest case and what to do.
+  await history.last().click();
+  await page.getByTestId("run-detail").getByRole("button", { name: /P-003\.PF-01/ }).click();
+  const t = page.getByTestId("troubleshooting");
+  await expect(t.getByTestId("smallest-case")).toHaveText('{"code":"valid","items":80}');
+  await expect(t.getByTestId("happened")).toHaveText('{"discount":10}');
+  await expect(t.getByTestId("expected")).not.toBeEmpty();
+  await expect(t.getByTestId("likely-cause")).toContainText("Likely cause");
+  await t.getByRole("button", { name: "Run again" }).click();
+  await expect(t.getByTestId("troubleshoot-command")).toHaveText("lastro prove P-003");
+  await t.getByRole("button", { name: "Open the brief" }).click();
+  await expect(t.getByTestId("troubleshoot-command")).toHaveText("lastro feedback P-003");
+  await t.getByTestId("troubleshoot-log").locator("summary").click();
+  await expect(t.getByTestId("troubleshoot-log")).toContainText('"verdict": "violated"');
+  // A passing proof has no troubleshooting.
+  await history.first().click();
+  await expect(page.getByTestId("troubleshooting")).toHaveCount(0);
+});

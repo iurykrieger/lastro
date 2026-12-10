@@ -4,6 +4,7 @@ import { show, type ProofEntry, type ProofOutcome, type Proposal } from "@lastro
 import { Badge } from "@lastro/ui/components/ui/badge";
 import { Button } from "@lastro/ui/components/ui/button";
 import { Empty } from "@/components/bits";
+import { Threads } from "@/components/Threads";
 import type { ProofRunRecord } from "@/lib/api-types";
 import { shortId } from "@/lib/review";
 import { cn } from "@/lib/utils";
@@ -133,7 +134,60 @@ function formalOf(pf: ProofEntry): string {
   }
 }
 
-function ProofDetail({ id, runs, at, proofs, onPick }: { id: string; runs: ProofRunRecord[]; at: number; proofs: Map<string, ProofEntry>; onPick: (run: number) => void }) {
+/** The run a proof first passed in (an index into the runs), and how many runs it took: up to that one, or every run so far. */
+export function attemptsOf(id: string, runs: ProofRunRecord[]): { first?: number; attempts: number } {
+  const first = runs.findIndex((r) => r.outcomes.some((o) => o.proof === id && o.passed));
+  return first >= 0 ? { first, attempts: first + 1 } : { attempts: runs.length };
+}
+
+/** A command the reviewer copies into the agent's session. */
+function CommandLine({ cmd }: { cmd: string }) {
+  return <code className="block overflow-x-auto rounded-md border bg-muted/40 px-2 py-1 font-mono text-xs" data-testid="troubleshoot-command">{cmd}</code>;
+}
+
+/** Troubleshooting a failing proof: the smallest failing case, what was expected and what happened, the likely cause, the log. */
+function Troubleshooting({ p, id, o, pf }: { p: Proposal; id: string; o: ProofOutcome; pf?: ProofEntry }) {
+  const [open, setOpen] = useState<"again" | "brief" | "comment">();
+  return (
+    <section className="grid gap-2 rounded-md border border-fail/40 bg-fail-soft/40 p-3" aria-label="Troubleshooting" data-testid="troubleshooting">
+      <span className="text-xs font-medium uppercase tracking-wide text-fail">Troubleshooting</span>
+      {o.counterexample && (
+        <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-sm">
+          <dt className="text-muted-foreground">Smallest failing case</dt>
+          <dd className="font-mono text-xs" data-testid="smallest-case">{JSON.stringify(o.counterexample.input)}</dd>
+          <dt className="text-muted-foreground">Expected</dt>
+          <dd className="font-mono text-xs" data-testid="expected">{pf ? formalOf(pf) : "the proof's check"}</dd>
+          <dt className="text-muted-foreground">What happened</dt>
+          <dd className="font-mono text-xs" data-testid="happened">{JSON.stringify(o.counterexample.output)}</dd>
+        </dl>
+      )}
+      <p className="text-sm" data-testid="likely-cause">
+        <span className="text-muted-foreground">Likely cause: </span>
+        {o.note ?? (o.counterexample ? "the code returns this output for this input, which the check does not allow." : `the run reported ${o.verdict}.`)}
+      </p>
+      <details className="text-xs" data-testid="troubleshoot-log">
+        <summary className="cursor-pointer text-muted-foreground">Log</summary>
+        <pre className="mt-1 overflow-x-auto rounded-md bg-muted p-2 font-mono">{JSON.stringify(o, null, 2)}</pre>
+      </details>
+      <div className="flex flex-wrap gap-2">
+        <Button size="sm" variant="outline" onClick={() => setOpen("again")}>
+          Run again
+        </Button>
+        <Button size="sm" variant="outline" onClick={() => setOpen("brief")}>
+          Open the brief
+        </Button>
+        <Button size="sm" variant="ghost" onClick={() => setOpen("comment")}>
+          Comment
+        </Button>
+      </div>
+      {open === "again" && <CommandLine cmd={`lastro prove ${p.id}`} />}
+      {open === "brief" && <CommandLine cmd={`lastro feedback ${p.id}`} />}
+      {open === "comment" && <Threads p={p} on={id} startLabel="Comment on this proof" />}
+    </section>
+  );
+}
+
+function ProofDetail({ p, id, runs, at, proofs, onPick }: { p: Proposal; id: string; runs: ProofRunRecord[]; at: number; proofs: Map<string, ProofEntry>; onPick: (run: number) => void }) {
   const pf = proofs.get(id);
   const o = runs[at]!.outcomes.find((x) => x.proof === id);
   return (
@@ -162,6 +216,7 @@ function ProofDetail({ id, runs, at, proofs, onPick }: { id: string; runs: Proof
         </div>
       )}
       {o?.note && <p className="text-sm text-muted-foreground">{o.note}</p>}
+      {o && !o.passed && <Troubleshooting p={p} id={id} o={o} pf={pf} />}
       <div className="grid gap-1">
         <span className="text-xs font-medium uppercase tracking-wide text-muted-foreground">Across runs</span>
         <div className="flex flex-wrap gap-1">
@@ -292,6 +347,33 @@ export function Timeline({ p, runs, proofs }: { p: Proposal; runs: ProofRunRecor
         <input type="range" min={0} max={sorted.length - 1} value={at} onChange={(e) => pick(Number(e.target.value))} aria-label="Run" className="w-full accent-[hsl(var(--brass))]" />
       </label>
 
+      <ol className="flex gap-2 overflow-x-auto pb-1" aria-label="Run history" data-testid="run-history">
+        {[...sorted].reverse().map((r) => {
+          const i = sorted.indexOf(r);
+          const passed = r.outcomes.filter((o) => o.passed).length;
+          return (
+            <li key={r.run}>
+              <button
+                type="button"
+                onClick={() => pick(i)}
+                aria-pressed={i === at}
+                data-run={r.run}
+                className={cn("grid min-w-28 gap-0.5 rounded-lg border bg-card px-3 py-2 text-left text-xs hover:bg-accent", i === at && "ring-2 ring-ring")}
+              >
+                <span className="flex items-center gap-1.5 font-medium">
+                  <span className={cn("size-2 rounded-full", r.ok ? "bg-proved" : "bg-fail")} aria-hidden />
+                  Run {r.run}
+                </span>
+                <span className="text-muted-foreground">{dateTime(r.at)}</span>
+                <span data-testid="run-counts">
+                  {passed} passed · {r.outcomes.length - passed} failed
+                </span>
+              </button>
+            </li>
+          );
+        })}
+      </ol>
+
       <div className="overflow-x-auto rounded-xl border bg-card" data-testid="gantt">
         <div className="grid min-w-max gap-y-0.5 py-3 pr-3 text-xs" style={{ gridTemplateColumns: cols }} role="grid" aria-label="Proof runs by intent">
           <div role="row" className="contents">
@@ -362,6 +444,15 @@ export function Timeline({ p, runs, proofs }: { p: Proposal; runs: ProofRunRecor
                     >
                       {row.label}
                       {row.sub && row.sub !== row.label && <span className="ml-1 font-mono text-[10px] text-muted-foreground">{row.sub}</span>}
+                      {row.proofs.length === 1 &&
+                        (() => {
+                          const a = attemptsOf(row.proofs[0]!, sorted);
+                          return (
+                            <span className="ml-1 text-[10px] text-muted-foreground" data-testid="attempts" data-proof={row.proofs[0]} data-first-passed={a.first !== undefined ? sorted[a.first]!.run : ""} data-attempts={a.attempts}>
+                              {a.first !== undefined ? `passed at run ${sorted[a.first]!.run}, ${a.attempts} ${a.attempts === 1 ? "run" : "runs"}` : `never passed, ${a.attempts} ${a.attempts === 1 ? "run" : "runs"}`}
+                            </span>
+                          );
+                        })()}
                     </button>
                     {sorted.map((r, i) => {
                       const os = row.proofs.map((id) => r.outcomes.find((o) => o.proof === id));
@@ -378,9 +469,11 @@ export function Timeline({ p, runs, proofs }: { p: Proposal; runs: ProofRunRecor
                             cellClass(shown),
                             i > at && "opacity-25",
                             i === at && row.proofs.includes(proof ?? "") && "ring-2 ring-ring ring-offset-1 ring-offset-card",
+                            row.proofs.length === 1 && attemptsOf(row.proofs[0]!, sorted).first === i && "outline outline-2 outline-offset-1 outline-proved",
                           )}
                           aria-label={`${row.label}, run ${r.run}: ${shown ? (failing ? `failed (${failing.verdict})` : shown.verdict) : "not run"}`}
                           data-state={stateOf(shown)}
+                          data-first-pass={row.proofs.length === 1 && attemptsOf(row.proofs[0]!, sorted).first === i ? "true" : undefined}
                         />
                       );
                     })}
@@ -458,7 +551,7 @@ export function Timeline({ p, runs, proofs }: { p: Proposal; runs: ProofRunRecor
           </div>
         </div>
         {proof ? (
-          <ProofDetail id={proof} runs={sorted} at={at} proofs={proofs} onPick={(i) => pick(i)} />
+          <ProofDetail p={p} id={proof} runs={sorted} at={at} proofs={proofs} onPick={(i) => pick(i)} />
         ) : (
           <Empty>Click a cell, a proof or an outcome to see what it checks and what came back in this run.</Empty>
         )}

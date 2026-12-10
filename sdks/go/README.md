@@ -63,6 +63,7 @@ go install github.com/iurykrieger/lastro/sdks/go/cmd/lastro-go@latest
 lastro-go init --model model.json --approvals 1
 lastro-go propose prose.md --as ana             # a proposal: intents that add, change or remove use cases
 lastro-go review P-001 --as ana approve-all     # approve | amend | reject | answer | comment | reply | resolve
+lastro-go demonstrate P-001                     # the calling agent builds each intent's demonstrations (always a handoff)
 lastro-go derive P-001                          # derive the proofs; contradictions become decisions
 lastro-go prove P-001 --cmd "./decide"          # JSON lines in, JSON lines out; or --table rows.json
 lastro-go feedback P-001                        # the failures as a brief for the coding agent

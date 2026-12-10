@@ -449,6 +449,10 @@ func (w workspace) removeUseCase(u lastro.UseCase) {
 func (w workspace) proposals() ([]lastro.Proposal, error) {
 	out := []lastro.Proposal{}
 	for _, f := range listJSON(w.file("proposals")) {
+		// A proposal's demonstrations sit next to it, but are not a proposal.
+		if strings.HasSuffix(f, ".demonstrations.json") {
+			continue
+		}
 		var p lastro.Proposal
 		if err := readJSON(w.file("proposals", f), &p); err != nil {
 			return nil, fmt.Errorf("%s: %w", f, err)

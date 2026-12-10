@@ -1,4 +1,4 @@
-// An intent's demonstrations (P-024, UC-098), as `lastro demonstrate` stored them: one tab per demonstration named by
+// An intent's demonstrations (P-024, UC-104), as `lastro demonstrate` stored them: one tab per demonstration named by
 // its kind, a switch of the views that fit the kind, the canvas viewer, and for one that could not be built the steps
 // tried with the repository's demonstration tools.
 import { useEffect, useState, type ReactNode } from "react";

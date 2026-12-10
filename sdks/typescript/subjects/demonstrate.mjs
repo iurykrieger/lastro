@@ -1,0 +1,150 @@
+// P-024's SDK side as subjects Lastro can prove: which demonstrations `lastro demonstrate` asks for (D1), where it
+// keeps them, how Request changes blocks approval (D4), and the feature sentence extraction records (D5), through the
+// real SDK and CLI; plus the facts that keep the Go and .NET SDKs in step. The models are in .lastro/models/pr_*.json.
+import { existsSync, mkdtempSync, readFileSync, readdirSync, statSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join, relative } from "node:path";
+import { fileURLToPath } from "node:url";
+import { main } from "../dist/src/cli.js";
+import { DEFAULT_POLICY, approveProposal, checkDemonstrations, demonstrateTargets, mergeDemonstrations, pendingProposal, proposalFromExtraction, reviewProposal } from "../dist/src/index.js";
+
+const REPO = join(fileURLToPath(new URL("..", import.meta.url)), "..", "..");
+const read = (...p) => {
+  const f = join(REPO, ...p);
+  return existsSync(f) ? readFileSync(f, "utf8") : "";
+};
+const SHIPPING = join(REPO, "apps", "docs", "examples", "shipping");
+const answer = () => JSON.parse(readFileSync(join(SHIPPING, "answers", "propose.json"), "utf8"));
+const prose = () => readFileSync(join(SHIPPING, "prose.md"), "utf8");
+
+/** A proposal of one feature (UC-001) with n intents, all approved. */
+function proposal(n) {
+  const intents = Array.from({ length: n }, (_, i) => ({ id: `P-001.I-0${i + 1}`, useCase: "UC-001", status: "approved", change: "modify" }));
+  return { id: "P-001", intents, useCases: [{ useCase: "UC-001", change: "modify", intents: intents.map((i) => i.id) }, { useCase: "UC-002", change: "modify", intents: [] }] };
+}
+const demo = (intent, status, extra = {}) => ({ intent, useCase: "UC-001", kind: "examples", title: "t", status, before: [], after: [], rows: [], tools: [], steps: [], ...extra });
+
+// I-13: a feature's global demonstration is asked for only once each of its n intents has a built demonstration, and
+// while the global one is missing or stale.
+export function globalTarget({ n, built1, built2, built3, hasGlobal, stale }) {
+  const p = proposal(n);
+  const built = [built1, built2, built3];
+  const demonstrations = p.intents.map((i, k) => demo(i.id, built[k] ? "built" : "failed"));
+  if (hasGlobal) demonstrations.push(demo("", "built", stale ? { stale: true } : {}));
+  const targets = demonstrateTargets(p, { proposal: p.id, demonstrations });
+  return { target: targets.some((t) => t.intent === "" && t.useCase === "UC-001") };
+}
+
+// I-13: trying one demonstration again marks its feature's global demonstration stale, so the next round builds it again.
+export function globalStale({ retry }) {
+  const p = proposal(2);
+  const set = { proposal: p.id, demonstrations: [demo("P-001.I-01", "built"), demo("P-001.I-02", "built"), demo("", "built")] };
+  const targets = retry === "none" ? [] : [{ intent: retry === "same-feature" ? "P-001.I-01" : "P-001.I-09", useCase: retry === "same-feature" ? "UC-001" : "UC-002" }];
+  const out = { demonstrations: targets.map((t) => ({ ...demo(t.intent, "built"), useCase: t.useCase, rows: [{ input: "a", before: "1", after: "2", changed: true }] })), tools: [] };
+  const merged = mergeDemonstrations(set, { tools: [] }, targets, checkDemonstrations(p, targets, out));
+  const global = merged.set.demonstrations.find((d) => d.intent === "");
+  return { stale: !!global?.stale, rebuilt: demonstrateTargets(p, merged.set).some((t) => t.intent === "") };
+}
+
+// I-26: a demonstration's file is accepted only under .lastro/demonstrations/<proposal>/.
+const PATHS = {
+  "own-folder": ".lastro/demonstrations/P-001/i-01.png",
+  "own-folder-backslashes": ".lastro\\demonstrations\\P-001\\i-01.png",
+  "other-proposal": ".lastro/demonstrations/P-002/i-01.png",
+  "climbs-out": ".lastro/demonstrations/P-001/../../docs/i-01.png",
+  "repository-file": "docs/i-01.png",
+  "absolute": "/tmp/i-01.png",
+};
+export function demonstrationFile({ path }) {
+  const p = proposal(1);
+  const targets = [{ intent: "P-001.I-01", useCase: "UC-001" }];
+  try {
+    checkDemonstrations(p, targets, { demonstrations: [demo("P-001.I-01", "built", { after: [PATHS[path]] })], tools: [] });
+    return { accepted: true };
+  } catch {
+    return { accepted: false };
+  }
+}
+
+// I-26: a whole `lastro demonstrate` round, from the handoff to the stored answer, writes nothing outside .lastro/.
+function files(dir) {
+  return readdirSync(dir).flatMap((f) => (statSync(join(dir, f)).isDirectory() ? files(join(dir, f)) : [join(dir, f)]));
+}
+export async function demonstrationStore({ round }) {
+  const dir = mkdtempSync(join(tmpdir(), "lastro-demo-"));
+  const ws = ["--dir", join(dir, ".lastro"), "--llm", "handoff"];
+  writeFileSync(join(dir, "prose.md"), prose());
+  await main(["init", ...ws]);
+  let r = await main(["propose", join(dir, "prose.md"), "--as", "ana", ...ws]);
+  writeFileSync(r.body.answer, readFileSync(join(SHIPPING, "answers", "propose.json")));
+  await main(["propose", join(dir, "prose.md"), "--as", "ana", ...ws]);
+  r = await main(["demonstrate", "P-001", ...(round === "setup" ? ["--setup"] : []), ...ws]);
+  const ask = JSON.parse(JSON.parse(readFileSync(r.body.request, "utf8")).user);
+  const out = {
+    demonstrations: ask.targets.map((t, k) => ({ ...demo(t.intent, k === 0 && round === "failed" ? "failed" : "built"), useCase: t.useCase, after: k === 0 && round === "failed" ? [] : [`${ask.folder}/${k}.png`], steps: [{ step: "s", ok: !(k === 0 && round === "failed"), missing: "" }] })),
+    tools: [{ id: "browser", name: "A browser driver", status: round === "failed" ? "missing" : "ready", note: "" }],
+  };
+  writeFileSync(r.body.answer, JSON.stringify(out));
+  await main(["demonstrate", "P-001", ...(round === "setup" ? ["--setup"] : []), ...ws]);
+  const outside = files(dir).filter((f) => !relative(dir, f).startsWith(".lastro") && relative(dir, f) !== "prose.md").length;
+  return { outside, set: existsSync(join(dir, ".lastro", "proposals", "P-001-shipping-fee.demonstrations.json")) || readdirSync(join(dir, ".lastro", "proposals")).some((f) => f.endsWith(".demonstrations.json")), setup: existsSync(join(dir, ".lastro", "demonstrations", "setup.json")) };
+}
+
+// I-16: Request changes opens a thread on the intent; every intent approved, the proposal is approved only once the
+// thread is resolved, and the intent stays.
+export function requestChanges({ requested, resolved }) {
+  const p0 = proposalFromExtraction({ id: "P-001", prose: prose(), submittedBy: "ana", useCases: [], policy: DEFAULT_POLICY }, answer());
+  let r = reviewProposal(p0, "bruno").approveAll();
+  for (const d of p0.decisions) r = r.answer(d.id, d.recommended);
+  if (requested) r = r.comment("P-001.I-01", "Say whether the threshold is before or after discounts.");
+  let p = r.done();
+  if (requested && resolved) p = reviewProposal(p, "bruno").resolve(p.threads[0].id).done();
+  let approved = false;
+  if (!pendingProposal(p).length) approved = !!approveProposal(p, []).hash;
+  const it = p.intents.find((i) => i.id === "P-001.I-01");
+  return { approved, kept: !!it && it.status !== "rejected" };
+}
+
+// I-42: extraction records an intent's sentence of its feature before and after, verbatim, or refuses the answer.
+const USE_CASE = {
+  id: "UC-001",
+  slug: "charge-shipping",
+  name: "Charge shipping",
+  description: "Orders of 100 or more ship free. Every other order pays 15.",
+  history: [],
+  proofs: [],
+};
+const AFTER = "Orders of 150 or more ship free. Every other order pays 15.";
+export function intentSentence({ before, after }) {
+  const out = answer();
+  out.intents = [{ ...out.intents[0], change: "modify", useCase: "charge-shipping", replaces: [] }];
+  out.useCases = [{ slug: "charge-shipping", change: "modify", name: "Charge shipping", after: AFTER }];
+  out.decisions = [];
+  if (before !== "absent") out.intents[0].sentenceBefore = { quoted: "Orders of 100 or more ship free.", other: "Members pay double.", empty: "" }[before];
+  if (after !== "absent") out.intents[0].sentenceAfter = { quoted: "Orders of 150 or more ship free.", other: "Gold ships free.", empty: "" }[after];
+  try {
+    const p = proposalFromExtraction({ id: "P-002", prose: prose(), submittedBy: "ana", useCases: [USE_CASE], policy: DEFAULT_POLICY }, out);
+    const s = p.intents[0].sentence;
+    const hash = approveProposal(reviewProposal(p, "ana").approveAll().done(), [USE_CASE]).hash;
+    const without = { ...p, intents: p.intents.map(({ sentence, ...i }) => i) };
+    const other = approveProposal(reviewProposal(without, "ana").approveAll().done(), [USE_CASE]).hash;
+    return { accepted: true, recorded: !!s && s.before === (out.intents[0].sentenceBefore ?? "") && s.after === (out.intents[0].sentenceAfter ?? ""), hashed: !s || hash !== other };
+  } catch {
+    return { accepted: false, recorded: false, hashed: false };
+  }
+}
+
+// Facts that keep the three SDKs in step on P-024, and the rule each SDK gives the agent about screenshots.
+const SCREENSHOT_RULE = "an intent that changes how a screen looks always has one";
+const FACTS = {
+  "screenshot-rule-ts": () => read("sdks", "typescript", "src", "demonstrate.ts").includes(SCREENSHOT_RULE),
+  "screenshot-rule-go": () => read("sdks", "go", "prompts.go").includes(SCREENSHOT_RULE),
+  "screenshot-rule-dotnet": () => readdirSync(join(REPO, "sdks", "dotnet", "src", "Lastro")).some((f) => f.endsWith(".cs") && read("sdks", "dotnet", "src", "Lastro", f).includes(SCREENSHOT_RULE)),
+  "sentences-go": () => /func TestIntentSentencesMatchTS\(/.test(read("sdks", "go", "sentence_crosscheck_test.go")),
+  "sentences-dotnet": () => /public void BothSdksHashSentencesAndAskTheSameDemonstrateQuestion\(\)/.test(read("sdks", "dotnet", "tests", "Lastro.Tests", "InteropTests.cs")),
+  "demonstrate-go": () => /func TestDemonstrateMatchesTheTSCLI\(/.test(read("sdks", "go", "cmd", "lastro-go", "demonstrate_test.go")),
+  "demonstrate-dotnet": () => /public async Task BothClisDemonstrateTheSameWay\(\)/.test(read("sdks", "dotnet", "tests", "Lastro.Tests", "InteropTests.cs")),
+};
+export function sdkFacts({ fact }) {
+  return { holds: FACTS[fact]() };
+}

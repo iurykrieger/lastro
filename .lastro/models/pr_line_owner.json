@@ -1,0 +1,1 @@
+{"name":"pr_line_owner","inputs":{"kind":{"type":"enum","values":["removed","added"]},"holder":{"type":"enum","values":["I-01","I-02","none"]},"wordsOf":{"type":"enum","values":["I-01","I-02"]}},"outputs":{"owner":{"type":"enum","values":["I-01","I-02","none"]}}}

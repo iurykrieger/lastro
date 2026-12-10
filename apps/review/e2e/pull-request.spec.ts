@@ -1,4 +1,4 @@
-// P-024: a proposal reviewed like a GitHub pull request (UC-096 to UC-099). No test writes a screenshot.
+// P-024: a proposal reviewed like a GitHub pull request (UC-102 to UC-105). No test writes a screenshot.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect, test } from "@playwright/test";
@@ -176,4 +176,40 @@ test("the Runs tab lists the runs newest first, marks when each proof first pass
   // A passing proof has no troubleshooting.
   await history.first().click();
   await expect(page.getByTestId("troubleshooting")).toHaveCount(0);
+});
+
+test("no page says use case, in English or Portuguese, and ids are small pills beside names", async ({ page }) => {
+  const pages = ["#/proposals", "#/usecases", "#/usecases/UC-001", "#/proposals/P-002/conversation", "#/proposals/P-002/features", "#/proposals/P-002/features/UC-001", "#/proposals/P-002/features/UC-001/I-01", "#/proposals/P-002/proofs", "#/proposals/P-003/runs"];
+  for (const lang of ["en", "pt"]) {
+    await page.goto(pages[0]!);
+    await page.getByLabel(/Language|Idioma/).selectOption(lang);
+    for (const at of pages) {
+      await page.goto(at);
+      await expect(page.getByRole("heading").first()).toBeVisible();
+      // The app's own words: the AI transcript quotes Lastro's prompts as they were sent, so it is left out.
+      const own = await page.locator("body").evaluate((b) => {
+        const copy = b.cloneNode(true) as HTMLElement;
+        copy.querySelectorAll('[data-testid="transcript"]').forEach((t) => t.remove());
+        return copy.innerText;
+      });
+      expect(own, `${lang} ${at}`).not.toMatch(/use cases?\b|casos? de uso/i);
+    }
+  }
+  await page.getByLabel(/Language|Idioma/).selectOption("en");
+  // A feature's and an intent's id is a pill in the corner of its menu row and card, never in a heading.
+  await page.goto("#/proposals/P-002/features/UC-001/I-01");
+  const row = page.getByTestId("menu-feature").first();
+  await expect(row.getByTestId("id-pill").first()).toHaveText("UC-001");
+  await expect(page.locator('[data-testid="menu-intent"][data-intent="P-002.I-01"]').getByTestId("id-pill")).toHaveText("I-01");
+  const view = page.getByTestId("intent-view");
+  await expect(view.getByTestId("id-pill").first()).toHaveText("I-01");
+  await expect(view.getByTestId("id-pill").first()).toHaveClass(/type-id/);
+  for (const h of await page.getByRole("heading").all()) await expect(h).not.toContainText(/\b(UC|I|P)-\d{2,3}\b/);
+});
+
+test("Next intent crosses from a feature's last intent to the next feature's first", async ({ page }) => {
+  await page.goto("#/proposals/P-002/features/UC-001/I-02");
+  await page.getByTestId("intent-view").getByTestId("next-intent").click();
+  await expect(page).toHaveURL(/#\/proposals\/P-002\/features\/UC-003\/I-03$/);
+  await expect(page.getByTestId("intent-view")).toHaveAttribute("data-intent", "P-002.I-03");
 });

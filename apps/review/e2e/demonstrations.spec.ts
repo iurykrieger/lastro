@@ -1,4 +1,4 @@
-// P-024 (UC-098): each intent's demonstrations as `lastro demonstrate` stored them. No test writes a screenshot.
+// P-024 (UC-104): each intent's demonstrations as `lastro demonstrate` stored them. No test writes a screenshot.
 import { expect, test, type Page } from "@playwright/test";
 import { resetWorkspace } from "./fixture";
 

@@ -1,0 +1,1 @@
+{"name":"pr_payload_order","inputs":{"check":{"type":"enum","values":["scenario","driven"]},"steps":{"type":"int","min":1,"max":3},"counterexample":{"type":"bool"},"ran":{"type":"enum","values":["no","passed","failed"]}},"outputs":{"first":{"type":"enum","values":["ok","failing","unknown"]},"count":{"type":"int","min":0,"max":4}}}

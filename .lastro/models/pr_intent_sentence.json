@@ -1,0 +1,1 @@
+{"name":"pr_intent_sentence","inputs":{"before":{"type":"enum","values":["quoted","other","empty","absent"]},"after":{"type":"enum","values":["quoted","other","empty","absent"]}},"outputs":{"accepted":{"type":"bool"},"recorded":{"type":"bool"},"hashed":{"type":"bool"}}}

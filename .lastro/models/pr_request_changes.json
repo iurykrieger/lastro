@@ -1,0 +1,1 @@
+{"name":"pr_request_changes","inputs":{"requested":{"type":"bool"},"resolved":{"type":"bool"}},"outputs":{"approved":{"type":"bool"},"kept":{"type":"bool"}}}

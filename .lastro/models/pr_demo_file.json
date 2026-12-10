@@ -1,0 +1,1 @@
+{"name":"pr_demo_file","inputs":{"path":{"type":"enum","values":["own-folder","own-folder-backslashes","other-proposal","climbs-out","repository-file","absolute"]}},"outputs":{"accepted":{"type":"bool"}}}

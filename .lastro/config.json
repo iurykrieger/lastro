@@ -4503,6 +4503,495 @@
           "type": "bool"
         }
       }
+    },
+    "pr_intent_tone": {
+      "name": "pr_intent_tone",
+      "inputs": {
+        "status": {
+          "type": "enum",
+          "values": [
+            "proposed",
+            "approved",
+            "amended",
+            "rejected"
+          ]
+        },
+        "openThread": {
+          "type": "bool"
+        },
+        "others": {
+          "type": "int",
+          "min": 0,
+          "max": 2
+        },
+        "mine": {
+          "type": "bool"
+        },
+        "need": {
+          "type": "int",
+          "min": 1,
+          "max": 2
+        },
+        "reviewerIsSubmitter": {
+          "type": "bool"
+        },
+        "submitterCanApprove": {
+          "type": "bool"
+        }
+      },
+      "outputs": {
+        "tone": {
+          "type": "enum",
+          "values": [
+            "red",
+            "green",
+            "amber",
+            "gray"
+          ]
+        }
+      }
+    },
+    "pr_reviewed": {
+      "name": "pr_reviewed",
+      "inputs": {
+        "status": {
+          "type": "enum",
+          "values": [
+            "proposed",
+            "approved",
+            "amended",
+            "rejected"
+          ]
+        },
+        "mine": {
+          "type": "bool"
+        },
+        "others": {
+          "type": "int",
+          "min": 0,
+          "max": 1
+        },
+        "myThread": {
+          "type": "bool"
+        },
+        "myComment": {
+          "type": "bool"
+        }
+      },
+      "outputs": {
+        "acted": {
+          "type": "bool"
+        }
+      }
+    },
+    "pr_line_owner": {
+      "name": "pr_line_owner",
+      "inputs": {
+        "kind": {
+          "type": "enum",
+          "values": [
+            "removed",
+            "added"
+          ]
+        },
+        "holder": {
+          "type": "enum",
+          "values": [
+            "I-01",
+            "I-02",
+            "none"
+          ]
+        },
+        "wordsOf": {
+          "type": "enum",
+          "values": [
+            "I-01",
+            "I-02"
+          ]
+        }
+      },
+      "outputs": {
+        "owner": {
+          "type": "enum",
+          "values": [
+            "I-01",
+            "I-02",
+            "none"
+          ]
+        }
+      }
+    },
+    "pr_proof_result": {
+      "name": "pr_proof_result",
+      "inputs": {
+        "outcome": {
+          "type": "enum",
+          "values": [
+            "none",
+            "passed",
+            "failed",
+            "not-run"
+          ]
+        },
+        "status": {
+          "type": "enum",
+          "values": [
+            "passed",
+            "failed",
+            "pending"
+          ]
+        }
+      },
+      "outputs": {
+        "result": {
+          "type": "enum",
+          "values": [
+            "passing",
+            "failing",
+            "not-run"
+          ]
+        }
+      }
+    },
+    "pr_proof_kind": {
+      "name": "pr_proof_kind",
+      "inputs": {
+        "check": {
+          "type": "enum",
+          "values": [
+            "clause",
+            "machine",
+            "scenario",
+            "driven",
+            "property"
+          ]
+        },
+        "verdict": {
+          "type": "enum",
+          "values": [
+            "none",
+            "proved",
+            "evidenced",
+            "weak",
+            "violated"
+          ]
+        },
+        "evidence": {
+          "type": "enum",
+          "values": [
+            "formal",
+            "empirical"
+          ]
+        }
+      },
+      "outputs": {
+        "kind": {
+          "type": "enum",
+          "values": [
+            "formal",
+            "sampled",
+            "scenario",
+            "e2e",
+            "empirical"
+          ]
+        }
+      }
+    },
+    "pr_payload_order": {
+      "name": "pr_payload_order",
+      "inputs": {
+        "check": {
+          "type": "enum",
+          "values": [
+            "scenario",
+            "driven"
+          ]
+        },
+        "steps": {
+          "type": "int",
+          "min": 1,
+          "max": 3
+        },
+        "counterexample": {
+          "type": "bool"
+        },
+        "ran": {
+          "type": "enum",
+          "values": [
+            "no",
+            "passed",
+            "failed"
+          ]
+        }
+      },
+      "outputs": {
+        "first": {
+          "type": "enum",
+          "values": [
+            "ok",
+            "failing",
+            "unknown"
+          ]
+        },
+        "count": {
+          "type": "int",
+          "min": 0,
+          "max": 4
+        }
+      }
+    },
+    "pr_first_pass": {
+      "name": "pr_first_pass",
+      "inputs": {
+        "r1": {
+          "type": "enum",
+          "values": [
+            "absent",
+            "failed",
+            "passed"
+          ]
+        },
+        "r2": {
+          "type": "enum",
+          "values": [
+            "absent",
+            "failed",
+            "passed"
+          ]
+        },
+        "r3": {
+          "type": "enum",
+          "values": [
+            "absent",
+            "failed",
+            "passed"
+          ]
+        }
+      },
+      "outputs": {
+        "run": {
+          "type": "int",
+          "min": 0,
+          "max": 3
+        },
+        "tries": {
+          "type": "int",
+          "min": 0,
+          "max": 3
+        }
+      }
+    },
+    "pr_ui_tests": {
+      "name": "pr_ui_tests",
+      "inputs": {
+        "test": {
+          "type": "enum",
+          "values": [
+            "tabs-and-addresses",
+            "language-switch",
+            "reviewer-header",
+            "feature-words-and-pills",
+            "menu-dots-and-count",
+            "line-opens-intent",
+            "intent-alone",
+            "intent-view-holds",
+            "next-intent-across",
+            "next-intent",
+            "global-demonstration",
+            "demonstration-tabs",
+            "screenshot-views",
+            "examples-rows",
+            "viewer",
+            "could-not-build",
+            "proofs-tab",
+            "proofs-out-of-changes",
+            "runs-tab",
+            "pr-stack",
+            "menu-beside-content",
+            "drag-menu-border",
+            "sentence-lines",
+            "no-screenshots"
+          ]
+        }
+      },
+      "outputs": {
+        "present": {
+          "type": "bool"
+        }
+      }
+    },
+    "pr_global_target": {
+      "name": "pr_global_target",
+      "inputs": {
+        "n": {
+          "type": "int",
+          "min": 1,
+          "max": 3
+        },
+        "built1": {
+          "type": "bool"
+        },
+        "built2": {
+          "type": "bool"
+        },
+        "built3": {
+          "type": "bool"
+        },
+        "hasGlobal": {
+          "type": "bool"
+        },
+        "stale": {
+          "type": "bool"
+        }
+      },
+      "outputs": {
+        "target": {
+          "type": "bool"
+        }
+      }
+    },
+    "pr_global_stale": {
+      "name": "pr_global_stale",
+      "inputs": {
+        "retry": {
+          "type": "enum",
+          "values": [
+            "same-feature",
+            "other-feature",
+            "none"
+          ]
+        }
+      },
+      "outputs": {
+        "stale": {
+          "type": "bool"
+        },
+        "rebuilt": {
+          "type": "bool"
+        }
+      }
+    },
+    "pr_demo_file": {
+      "name": "pr_demo_file",
+      "inputs": {
+        "path": {
+          "type": "enum",
+          "values": [
+            "own-folder",
+            "own-folder-backslashes",
+            "other-proposal",
+            "climbs-out",
+            "repository-file",
+            "absolute"
+          ]
+        }
+      },
+      "outputs": {
+        "accepted": {
+          "type": "bool"
+        }
+      }
+    },
+    "pr_demo_store": {
+      "name": "pr_demo_store",
+      "inputs": {
+        "round": {
+          "type": "enum",
+          "values": [
+            "built",
+            "failed",
+            "setup"
+          ]
+        }
+      },
+      "outputs": {
+        "outside": {
+          "type": "int",
+          "min": 0,
+          "max": 50
+        },
+        "set": {
+          "type": "bool"
+        },
+        "setup": {
+          "type": "bool"
+        }
+      }
+    },
+    "pr_request_changes": {
+      "name": "pr_request_changes",
+      "inputs": {
+        "requested": {
+          "type": "bool"
+        },
+        "resolved": {
+          "type": "bool"
+        }
+      },
+      "outputs": {
+        "approved": {
+          "type": "bool"
+        },
+        "kept": {
+          "type": "bool"
+        }
+      }
+    },
+    "pr_intent_sentence": {
+      "name": "pr_intent_sentence",
+      "inputs": {
+        "before": {
+          "type": "enum",
+          "values": [
+            "quoted",
+            "other",
+            "empty",
+            "absent"
+          ]
+        },
+        "after": {
+          "type": "enum",
+          "values": [
+            "quoted",
+            "other",
+            "empty",
+            "absent"
+          ]
+        }
+      },
+      "outputs": {
+        "accepted": {
+          "type": "bool"
+        },
+        "recorded": {
+          "type": "bool"
+        },
+        "hashed": {
+          "type": "bool"
+        }
+      }
+    },
+    "pr_sdk_facts": {
+      "name": "pr_sdk_facts",
+      "inputs": {
+        "fact": {
+          "type": "enum",
+          "values": [
+            "screenshot-rule-ts",
+            "screenshot-rule-go",
+            "screenshot-rule-dotnet",
+            "sentences-go",
+            "sentences-dotnet",
+            "demonstrate-go",
+            "demonstrate-dotnet"
+          ]
+        }
+      },
+      "outputs": {
+        "holds": {
+          "type": "bool"
+        }
+      }
     }
   },
   "subjects": {
@@ -5029,6 +5518,66 @@
     "release_workflow": {
       "module": "./plugins/lastro/subjects/release.mjs",
       "export": "releaseWorkflow"
+    },
+    "pr_intent_tone": {
+      "module": "./apps/review/subjects/pull-request.mjs",
+      "export": "intentTone"
+    },
+    "pr_reviewed": {
+      "module": "./apps/review/subjects/pull-request.mjs",
+      "export": "reviewedCount"
+    },
+    "pr_line_owner": {
+      "module": "./apps/review/subjects/pull-request.mjs",
+      "export": "lineOwner"
+    },
+    "pr_proof_result": {
+      "module": "./apps/review/subjects/pull-request.mjs",
+      "export": "proofResult"
+    },
+    "pr_proof_kind": {
+      "module": "./apps/review/subjects/pull-request.mjs",
+      "export": "proofKind"
+    },
+    "pr_payload_order": {
+      "module": "./apps/review/subjects/pull-request.mjs",
+      "export": "payloadOrder"
+    },
+    "pr_first_pass": {
+      "module": "./apps/review/subjects/pull-request.mjs",
+      "export": "firstPassed"
+    },
+    "pr_ui_tests": {
+      "module": "./apps/review/subjects/pull-request.mjs",
+      "export": "prTests"
+    },
+    "pr_global_target": {
+      "module": "./sdks/typescript/subjects/demonstrate.mjs",
+      "export": "globalTarget"
+    },
+    "pr_global_stale": {
+      "module": "./sdks/typescript/subjects/demonstrate.mjs",
+      "export": "globalStale"
+    },
+    "pr_demo_file": {
+      "module": "./sdks/typescript/subjects/demonstrate.mjs",
+      "export": "demonstrationFile"
+    },
+    "pr_demo_store": {
+      "module": "./sdks/typescript/subjects/demonstrate.mjs",
+      "export": "demonstrationStore"
+    },
+    "pr_request_changes": {
+      "module": "./sdks/typescript/subjects/demonstrate.mjs",
+      "export": "requestChanges"
+    },
+    "pr_intent_sentence": {
+      "module": "./sdks/typescript/subjects/demonstrate.mjs",
+      "export": "intentSentence"
+    },
+    "pr_sdk_facts": {
+      "module": "./sdks/typescript/subjects/demonstrate.mjs",
+      "export": "sdkFacts"
     }
   },
   "review": {

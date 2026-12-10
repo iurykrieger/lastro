@@ -1,0 +1,1 @@
+{"name":"pr_sdk_facts","inputs":{"fact":{"type":"enum","values":["screenshot-rule-ts","screenshot-rule-go","screenshot-rule-dotnet","sentences-go","sentences-dotnet","demonstrate-go","demonstrate-dotnet"]}},"outputs":{"holds":{"type":"bool"}}}

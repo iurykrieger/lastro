@@ -1,0 +1,1 @@
+{"name":"pr_proof_result","inputs":{"outcome":{"type":"enum","values":["none","passed","failed","not-run"]},"status":{"type":"enum","values":["passed","failed","pending"]}},"outputs":{"result":{"type":"enum","values":["passing","failing","not-run"]}}}

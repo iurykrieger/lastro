@@ -1,0 +1,1 @@
+{"name":"pr_reviewed","inputs":{"status":{"type":"enum","values":["proposed","approved","amended","rejected"]},"mine":{"type":"bool"},"others":{"type":"int","min":0,"max":1},"myThread":{"type":"bool"},"myComment":{"type":"bool"}},"outputs":{"acted":{"type":"bool"}}}

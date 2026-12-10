@@ -409,7 +409,8 @@ test(".lastro/usecases, .lastro/proof and .lastro/proposals: Lastro's own use ca
     assert.ok(!proofIds.has(pr.id), `${f}: duplicate proof id`);
     proofIds.add(pr.id);
   }
-  for (const f of readdirSync(joinPath(lastro, "proposals")).filter((f) => f.endsWith(".json"))) {
+  // A proposal's demonstrations (<id>-<slug>.demonstrations.json, P-024) sit beside it and are not proposals.
+  for (const f of readdirSync(joinPath(lastro, "proposals")).filter((f) => f.endsWith(".json") && !f.endsWith(".demonstrations.json"))) {
     const p = JSON.parse(readFile(joinPath(lastro, "proposals", f), "utf8")) as {
       id: string; slug: string; status: string; prose: string; useCases: { useCase: string; change: string }[];
       intents: { id: string; slug: string; name: string; description: string; useCase: string; change: string; source: { quote: string; start: number; end: number } }[];

@@ -1,12 +1,12 @@
 # Receipt: P-020 Release the plugin on every merge to main
 
-Status: **proving** · submitted by Iury · baseline `sha256:bb0aef4a3cdc2431c21e74ccd29165b7f5be62533eb64e7840ae932c16ca623a` · approval `sha256:632692e00b6b9039ac9d1b62f0e76a2d03d70171c83db8dea79a47fdae91f033`
+Status: **applied** · submitted by Iury · baseline `sha256:bb0aef4a3cdc2431c21e74ccd29165b7f5be62533eb64e7840ae932c16ca623a` · approval `sha256:58885dbce61a52dc444044e16ae1ce84f454ff033fcd432719b6da34655cdb53`
 
 Each merge into main publishes a new plugin version: the bump comes from the merged pull request's release labels, every manifest gets the new version, and the commit is tagged and released on GitHub with notes.
 
 ## Use cases
 
-### ➕ UC-085 Release the plugin on every merge to main (add)
+### ➕ UC-100 Release the plugin on every merge to main (add)
 
 - After: Every push to main (a merged pull request) publishes a new version of the Lastro plugin with no manual bump. The bump comes from the labels of the merged pull request: release:major, release:minor or release:patch, the largest winning when there are several; release:skip publishes nothing; no release label, or a push to main that came from no pull request, is a patch. The new version is the plugin's current version with that part increased (major resets minor and patch, minor resets patch). It is written to the Claude Code plugin manifest, the Codex plugin manifest, the plugin's package and the Lastro board mod's manifest, and committed to main by the release automation with a message naming the version; that commit starts no other release. The commit is tagged v<version> and a GitHub release of that name is created from the tag, its notes listing the merged pull request with its title, link and author, followed by the notes GitHub generates since the previous tag. If the tag already exists, nothing is published and the run fails.
 - **P-020.I-01** `approved` The bump is the largest of release:major, release:minor and release:patch on the merged pull request; release:skip publishes nothing; no release label, or a push from no pull request, is a patch.
@@ -217,62 +217,66 @@ Each merge into main publishes a new plugin version: the bump comes from the mer
 
 ## Regression
 
-202 use-case proof(s) ran; 4 failed. Engines agree: yes.
+202 use-case proof(s) ran; 0 failed. Engines agree: yes.
 
-- ❌ **P-010.PF-06** (UC-035): `{"cli":"go"}` → `{"same":false}`
-- ❌ **P-010.PF-07** (UC-035): `{"cli":"dotnet"}` → `{"same":false}`
-- ❌ **P-010.PF-15** (UC-040): `{"derived":false,"replaces":true}` → `{"showsReplaced":false,"showsDerived":false}`
-- ❌ **P-012.PF-06** (UC-076): `{"cli":"go","node":true}` → `{"delegated":false,"hint":false}`
 - Unproved use cases (no proofs yet): UC-033, UC-038
+
+## Formal coverage
+
+2 intent(s) proved formally, 2 evidenced, 1 beyond proof.
+
+- P-020.I-03 evidenced: P-020.PF-10: a scenario: empirical evidence; P-020.PF-11: a scenario: empirical evidence; P-020.PF-12: a scenario: empirical evidence
+- P-020.I-05 evidenced: P-020.PF-14: a scenario: empirical evidence
+- P-020.I-04 beyond proof: external-code
 
 ## Feature map
 
 No other feature depends on the ones this proposal changes.
 
-- UC-085 Release the plugin on every merge to main: command `.github/workflows/release.yml`
+- UC-100 Release the plugin on every merge to main: command `.github/workflows/release.yml`
 
 ## Snapshots
 
-- after examples `docs/P-020/UC-085/I-01/after/examples-release_bump.json` sha256:381d07e945f4c072ae2c6cb14835b82122e4e8ba8db303c75b1ba66e4c204147
-- after examples `docs/P-020/UC-085/I-01/after/examples-release_run.json` sha256:7f12a2f00b8eddcd0c11deb305668ca2f95fee31737e99cec631f519d6b0b81b
-- after examples `docs/P-020/UC-085/I-01/after/examples-release_version.json` sha256:0d709808f6569e1d0b6a5697c75489d3529d8687274d2f7fd7e38046638acfd7
-- after examples `docs/P-020/UC-085/I-01/after/examples-release_workflow.json` sha256:a28eeb81e61d0273ad6871c92d208d1f782179d4b961bf16a3455ea4d2f0b494
-- after contract `docs/P-020/UC-085/I-01/after/model-release_bump.json` sha256:a7289baabd8b8b0e92ca3e1ae32b6fc8a8310a55690331c112425c185c7a40be
-- after contract `docs/P-020/UC-085/I-01/after/model-release_run.json` sha256:10f76785f909be37790c571cfe9ff737a87305583add0787613d1fdd6b7f7e50
-- after contract `docs/P-020/UC-085/I-01/after/model-release_version.json` sha256:07eb5f623d453a6f563f13a38ba54ac686600c4f617cd0d0bb258b4a5c6b1464
-- after contract `docs/P-020/UC-085/I-01/after/model-release_workflow.json` sha256:f4a6be4141cbac6b315d184a68a376f327ccd72301527343e249172384ec6209
-- after examples `docs/P-020/UC-085/I-02/after/examples-release_bump.json` sha256:381d07e945f4c072ae2c6cb14835b82122e4e8ba8db303c75b1ba66e4c204147
-- after examples `docs/P-020/UC-085/I-02/after/examples-release_run.json` sha256:7f12a2f00b8eddcd0c11deb305668ca2f95fee31737e99cec631f519d6b0b81b
-- after examples `docs/P-020/UC-085/I-02/after/examples-release_version.json` sha256:0d709808f6569e1d0b6a5697c75489d3529d8687274d2f7fd7e38046638acfd7
-- after examples `docs/P-020/UC-085/I-02/after/examples-release_workflow.json` sha256:a28eeb81e61d0273ad6871c92d208d1f782179d4b961bf16a3455ea4d2f0b494
-- after contract `docs/P-020/UC-085/I-02/after/model-release_bump.json` sha256:a7289baabd8b8b0e92ca3e1ae32b6fc8a8310a55690331c112425c185c7a40be
-- after contract `docs/P-020/UC-085/I-02/after/model-release_run.json` sha256:10f76785f909be37790c571cfe9ff737a87305583add0787613d1fdd6b7f7e50
-- after contract `docs/P-020/UC-085/I-02/after/model-release_version.json` sha256:07eb5f623d453a6f563f13a38ba54ac686600c4f617cd0d0bb258b4a5c6b1464
-- after contract `docs/P-020/UC-085/I-02/after/model-release_workflow.json` sha256:f4a6be4141cbac6b315d184a68a376f327ccd72301527343e249172384ec6209
-- after examples `docs/P-020/UC-085/I-03/after/examples-release_bump.json` sha256:381d07e945f4c072ae2c6cb14835b82122e4e8ba8db303c75b1ba66e4c204147
-- after examples `docs/P-020/UC-085/I-03/after/examples-release_run.json` sha256:7f12a2f00b8eddcd0c11deb305668ca2f95fee31737e99cec631f519d6b0b81b
-- after examples `docs/P-020/UC-085/I-03/after/examples-release_version.json` sha256:0d709808f6569e1d0b6a5697c75489d3529d8687274d2f7fd7e38046638acfd7
-- after examples `docs/P-020/UC-085/I-03/after/examples-release_workflow.json` sha256:a28eeb81e61d0273ad6871c92d208d1f782179d4b961bf16a3455ea4d2f0b494
-- after contract `docs/P-020/UC-085/I-03/after/model-release_bump.json` sha256:a7289baabd8b8b0e92ca3e1ae32b6fc8a8310a55690331c112425c185c7a40be
-- after contract `docs/P-020/UC-085/I-03/after/model-release_run.json` sha256:10f76785f909be37790c571cfe9ff737a87305583add0787613d1fdd6b7f7e50
-- after contract `docs/P-020/UC-085/I-03/after/model-release_version.json` sha256:07eb5f623d453a6f563f13a38ba54ac686600c4f617cd0d0bb258b4a5c6b1464
-- after contract `docs/P-020/UC-085/I-03/after/model-release_workflow.json` sha256:f4a6be4141cbac6b315d184a68a376f327ccd72301527343e249172384ec6209
-- after examples `docs/P-020/UC-085/I-04/after/examples-release_bump.json` sha256:381d07e945f4c072ae2c6cb14835b82122e4e8ba8db303c75b1ba66e4c204147
-- after examples `docs/P-020/UC-085/I-04/after/examples-release_run.json` sha256:7f12a2f00b8eddcd0c11deb305668ca2f95fee31737e99cec631f519d6b0b81b
-- after examples `docs/P-020/UC-085/I-04/after/examples-release_version.json` sha256:0d709808f6569e1d0b6a5697c75489d3529d8687274d2f7fd7e38046638acfd7
-- after examples `docs/P-020/UC-085/I-04/after/examples-release_workflow.json` sha256:a28eeb81e61d0273ad6871c92d208d1f782179d4b961bf16a3455ea4d2f0b494
-- after contract `docs/P-020/UC-085/I-04/after/model-release_bump.json` sha256:a7289baabd8b8b0e92ca3e1ae32b6fc8a8310a55690331c112425c185c7a40be
-- after contract `docs/P-020/UC-085/I-04/after/model-release_run.json` sha256:10f76785f909be37790c571cfe9ff737a87305583add0787613d1fdd6b7f7e50
-- after contract `docs/P-020/UC-085/I-04/after/model-release_version.json` sha256:07eb5f623d453a6f563f13a38ba54ac686600c4f617cd0d0bb258b4a5c6b1464
-- after contract `docs/P-020/UC-085/I-04/after/model-release_workflow.json` sha256:f4a6be4141cbac6b315d184a68a376f327ccd72301527343e249172384ec6209
-- after examples `docs/P-020/UC-085/I-05/after/examples-release_bump.json` sha256:381d07e945f4c072ae2c6cb14835b82122e4e8ba8db303c75b1ba66e4c204147
-- after examples `docs/P-020/UC-085/I-05/after/examples-release_run.json` sha256:7f12a2f00b8eddcd0c11deb305668ca2f95fee31737e99cec631f519d6b0b81b
-- after examples `docs/P-020/UC-085/I-05/after/examples-release_version.json` sha256:0d709808f6569e1d0b6a5697c75489d3529d8687274d2f7fd7e38046638acfd7
-- after examples `docs/P-020/UC-085/I-05/after/examples-release_workflow.json` sha256:a28eeb81e61d0273ad6871c92d208d1f782179d4b961bf16a3455ea4d2f0b494
-- after contract `docs/P-020/UC-085/I-05/after/model-release_bump.json` sha256:a7289baabd8b8b0e92ca3e1ae32b6fc8a8310a55690331c112425c185c7a40be
-- after contract `docs/P-020/UC-085/I-05/after/model-release_run.json` sha256:10f76785f909be37790c571cfe9ff737a87305583add0787613d1fdd6b7f7e50
-- after contract `docs/P-020/UC-085/I-05/after/model-release_version.json` sha256:07eb5f623d453a6f563f13a38ba54ac686600c4f617cd0d0bb258b4a5c6b1464
-- after contract `docs/P-020/UC-085/I-05/after/model-release_workflow.json` sha256:f4a6be4141cbac6b315d184a68a376f327ccd72301527343e249172384ec6209
+- after examples `docs/P-020/UC-100/I-01/after/examples-release_bump.json` sha256:381d07e945f4c072ae2c6cb14835b82122e4e8ba8db303c75b1ba66e4c204147
+- after examples `docs/P-020/UC-100/I-01/after/examples-release_run.json` sha256:7f12a2f00b8eddcd0c11deb305668ca2f95fee31737e99cec631f519d6b0b81b
+- after examples `docs/P-020/UC-100/I-01/after/examples-release_version.json` sha256:0d709808f6569e1d0b6a5697c75489d3529d8687274d2f7fd7e38046638acfd7
+- after examples `docs/P-020/UC-100/I-01/after/examples-release_workflow.json` sha256:a28eeb81e61d0273ad6871c92d208d1f782179d4b961bf16a3455ea4d2f0b494
+- after contract `docs/P-020/UC-100/I-01/after/model-release_bump.json` sha256:a7289baabd8b8b0e92ca3e1ae32b6fc8a8310a55690331c112425c185c7a40be
+- after contract `docs/P-020/UC-100/I-01/after/model-release_run.json` sha256:10f76785f909be37790c571cfe9ff737a87305583add0787613d1fdd6b7f7e50
+- after contract `docs/P-020/UC-100/I-01/after/model-release_version.json` sha256:07eb5f623d453a6f563f13a38ba54ac686600c4f617cd0d0bb258b4a5c6b1464
+- after contract `docs/P-020/UC-100/I-01/after/model-release_workflow.json` sha256:f4a6be4141cbac6b315d184a68a376f327ccd72301527343e249172384ec6209
+- after examples `docs/P-020/UC-100/I-02/after/examples-release_bump.json` sha256:381d07e945f4c072ae2c6cb14835b82122e4e8ba8db303c75b1ba66e4c204147
+- after examples `docs/P-020/UC-100/I-02/after/examples-release_run.json` sha256:7f12a2f00b8eddcd0c11deb305668ca2f95fee31737e99cec631f519d6b0b81b
+- after examples `docs/P-020/UC-100/I-02/after/examples-release_version.json` sha256:0d709808f6569e1d0b6a5697c75489d3529d8687274d2f7fd7e38046638acfd7
+- after examples `docs/P-020/UC-100/I-02/after/examples-release_workflow.json` sha256:a28eeb81e61d0273ad6871c92d208d1f782179d4b961bf16a3455ea4d2f0b494
+- after contract `docs/P-020/UC-100/I-02/after/model-release_bump.json` sha256:a7289baabd8b8b0e92ca3e1ae32b6fc8a8310a55690331c112425c185c7a40be
+- after contract `docs/P-020/UC-100/I-02/after/model-release_run.json` sha256:10f76785f909be37790c571cfe9ff737a87305583add0787613d1fdd6b7f7e50
+- after contract `docs/P-020/UC-100/I-02/after/model-release_version.json` sha256:07eb5f623d453a6f563f13a38ba54ac686600c4f617cd0d0bb258b4a5c6b1464
+- after contract `docs/P-020/UC-100/I-02/after/model-release_workflow.json` sha256:f4a6be4141cbac6b315d184a68a376f327ccd72301527343e249172384ec6209
+- after examples `docs/P-020/UC-100/I-03/after/examples-release_bump.json` sha256:381d07e945f4c072ae2c6cb14835b82122e4e8ba8db303c75b1ba66e4c204147
+- after examples `docs/P-020/UC-100/I-03/after/examples-release_run.json` sha256:7f12a2f00b8eddcd0c11deb305668ca2f95fee31737e99cec631f519d6b0b81b
+- after examples `docs/P-020/UC-100/I-03/after/examples-release_version.json` sha256:0d709808f6569e1d0b6a5697c75489d3529d8687274d2f7fd7e38046638acfd7
+- after examples `docs/P-020/UC-100/I-03/after/examples-release_workflow.json` sha256:a28eeb81e61d0273ad6871c92d208d1f782179d4b961bf16a3455ea4d2f0b494
+- after contract `docs/P-020/UC-100/I-03/after/model-release_bump.json` sha256:a7289baabd8b8b0e92ca3e1ae32b6fc8a8310a55690331c112425c185c7a40be
+- after contract `docs/P-020/UC-100/I-03/after/model-release_run.json` sha256:10f76785f909be37790c571cfe9ff737a87305583add0787613d1fdd6b7f7e50
+- after contract `docs/P-020/UC-100/I-03/after/model-release_version.json` sha256:07eb5f623d453a6f563f13a38ba54ac686600c4f617cd0d0bb258b4a5c6b1464
+- after contract `docs/P-020/UC-100/I-03/after/model-release_workflow.json` sha256:f4a6be4141cbac6b315d184a68a376f327ccd72301527343e249172384ec6209
+- after examples `docs/P-020/UC-100/I-04/after/examples-release_bump.json` sha256:381d07e945f4c072ae2c6cb14835b82122e4e8ba8db303c75b1ba66e4c204147
+- after examples `docs/P-020/UC-100/I-04/after/examples-release_run.json` sha256:7f12a2f00b8eddcd0c11deb305668ca2f95fee31737e99cec631f519d6b0b81b
+- after examples `docs/P-020/UC-100/I-04/after/examples-release_version.json` sha256:0d709808f6569e1d0b6a5697c75489d3529d8687274d2f7fd7e38046638acfd7
+- after examples `docs/P-020/UC-100/I-04/after/examples-release_workflow.json` sha256:a28eeb81e61d0273ad6871c92d208d1f782179d4b961bf16a3455ea4d2f0b494
+- after contract `docs/P-020/UC-100/I-04/after/model-release_bump.json` sha256:a7289baabd8b8b0e92ca3e1ae32b6fc8a8310a55690331c112425c185c7a40be
+- after contract `docs/P-020/UC-100/I-04/after/model-release_run.json` sha256:10f76785f909be37790c571cfe9ff737a87305583add0787613d1fdd6b7f7e50
+- after contract `docs/P-020/UC-100/I-04/after/model-release_version.json` sha256:07eb5f623d453a6f563f13a38ba54ac686600c4f617cd0d0bb258b4a5c6b1464
+- after contract `docs/P-020/UC-100/I-04/after/model-release_workflow.json` sha256:f4a6be4141cbac6b315d184a68a376f327ccd72301527343e249172384ec6209
+- after examples `docs/P-020/UC-100/I-05/after/examples-release_bump.json` sha256:381d07e945f4c072ae2c6cb14835b82122e4e8ba8db303c75b1ba66e4c204147
+- after examples `docs/P-020/UC-100/I-05/after/examples-release_run.json` sha256:7f12a2f00b8eddcd0c11deb305668ca2f95fee31737e99cec631f519d6b0b81b
+- after examples `docs/P-020/UC-100/I-05/after/examples-release_version.json` sha256:0d709808f6569e1d0b6a5697c75489d3529d8687274d2f7fd7e38046638acfd7
+- after examples `docs/P-020/UC-100/I-05/after/examples-release_workflow.json` sha256:a28eeb81e61d0273ad6871c92d208d1f782179d4b961bf16a3455ea4d2f0b494
+- after contract `docs/P-020/UC-100/I-05/after/model-release_bump.json` sha256:a7289baabd8b8b0e92ca3e1ae32b6fc8a8310a55690331c112425c185c7a40be
+- after contract `docs/P-020/UC-100/I-05/after/model-release_run.json` sha256:10f76785f909be37790c571cfe9ff737a87305583add0787613d1fdd6b7f7e50
+- after contract `docs/P-020/UC-100/I-05/after/model-release_version.json` sha256:07eb5f623d453a6f563f13a38ba54ac686600c4f617cd0d0bb258b4a5c6b1464
+- after contract `docs/P-020/UC-100/I-05/after/model-release_workflow.json` sha256:f4a6be4141cbac6b315d184a68a376f327ccd72301527343e249172384ec6209
 
 ## Decisions
 

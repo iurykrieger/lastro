@@ -1,0 +1,1 @@
+{"name":"release_run","inputs":{"bump":{"type":"enum","values":["none","patch","minor","major"]},"tagExists":{"type":"bool"}},"outputs":{"written":{"type":"int","min":0,"max":4},"sameVersion":{"type":"bool"},"failed":{"type":"bool"},"unchanged":{"type":"bool"}}}

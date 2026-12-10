@@ -1,0 +1,80 @@
+{
+  "id": "P-020.PF-07",
+  "slug": "minor-resets-patch",
+  "name": "Minor resets patch",
+  "description": "A minor bump keeps major, increases minor and resets patch to zero.",
+  "intent": "P-020.I-02",
+  "useCase": "UC-100",
+  "model": "release_version",
+  "subject": "release_version",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "in.bump"
+        },
+        {
+          "const": "minor"
+        }
+      ]
+    },
+    "ensures": {
+      "op": "and",
+      "args": [
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "out.major"
+            },
+            {
+              "var": "in.major"
+            }
+          ]
+        },
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "out.minor"
+            },
+            {
+              "op": "add",
+              "args": [
+                {
+                  "var": "in.minor"
+                },
+                {
+                  "const": 1
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "out.patch"
+            },
+            {
+              "const": 0
+            }
+          ]
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "a minor bump",
+    "The new version is the current one",
+    "the chosen part increased",
+    "a minor bump resets patch to zero"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

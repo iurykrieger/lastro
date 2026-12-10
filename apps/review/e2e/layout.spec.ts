@@ -1,4 +1,4 @@
-// P-015, P-020 and P-024: the review app across the screen's width (UC-100) and its typography (UC-086). No test writes a screenshot.
+// P-015, P-020 and P-024: the review app across the screen's width (UC-101) and its typography (UC-086). No test writes a screenshot.
 import { expect, test, type Page } from "@playwright/test";
 import { REVIEWER_PORTS, resetWorkspace } from "./fixture";
 

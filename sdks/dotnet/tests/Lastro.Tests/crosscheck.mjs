@@ -83,4 +83,33 @@ out.notation = {
   quotes: sdk.quoteProofsUserPrompt(sdk.quoteTargets([{ id: "UC-1", slug: "x", name: "x", description: "Gold members never pay.", proofs: extra.map(({ because, ...p }) => p), history: [] }], []), { shipping: labeled }),
 };
 
+// P-024: an intent's sentence of its feature is under the proposal's hash (D5), and the demonstrate handoff (D1).
+{
+  const after = "Orders of 150 or more and members ship free; every other order pays 15.";
+  const useCases = [{ id: "UC-001", slug: "charge-shipping", name: "Charge shipping", description: "Orders of 100 or more and members ship free; every other order pays 15.", proofs: [], history: ["P-001"] }];
+  const answer = {
+    name: "Raise the threshold", slug: "raise-threshold", description: "",
+    intents: [
+      { slug: "free-over-150", name: "Free over 150", description: "Orders of 150 or more ship free.", change: "modify", useCase: "charge-shipping", provability: "formal", beyondProofReason: "none", quote: "Orders of 150 or more ship free.", sentenceBefore: useCases[0].description, sentenceAfter: after, replaces: [] },
+      { slug: "members", name: "Members", description: "Members ship free.", change: "modify", useCase: "charge-shipping", provability: "formal", beyondProofReason: "none", quote: "Members ship free.", replaces: [] },
+    ],
+    useCases: [{ slug: "charge-shipping", change: "modify", name: "Charge shipping", after }],
+    decisions: [], notPromised: [],
+  };
+  const input = { id: "P-002", prose: "Orders of 150 or more ship free. Members ship free.", submittedBy: "ana", useCases, policy: { approvals: 1, submitterCanApprove: true } };
+  const approved = sdk.approveProposal(sdk.reviewProposal(sdk.proposalFromExtraction(input, answer), "ana").approveAll().done(), useCases);
+  const empty = { proposal: "P-002", demonstrations: [] };
+  const built = { proposal: "P-002", demonstrations: approved.intents.map((i) => ({ intent: i.id, useCase: i.useCase, kind: "examples", title: "t", status: "built", before: [], after: [], rows: [{ input: "a", before: "b", after: "c", changed: true }], tools: [], steps: [] })) };
+  const setup = { tools: [{ id: "code", name: "Reading the code", status: "ready", note: "" }] };
+  const request = (set, s, task) => {
+    const req = { step: "demonstrate", system: sdk.DEMONSTRATE_SYSTEM, user: sdk.demonstrateUserPrompt(approved, sdk.demonstrateTargets(approved, set), s, task), schema: sdk.DEMONSTRATE_SCHEMA };
+    return { set, setup: s, task, user: req.user, id: handoffId(req) };
+  };
+  out.p024 = {
+    input, answer, approved,
+    reextract: sdk.proposeUserPrompt(input.prose, useCases, approved),
+    demonstrate: [request(empty, { tools: [] }, "build"), request(built, setup, "setup")],
+  };
+}
+
 process.stdout.write(JSON.stringify(out));

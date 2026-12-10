@@ -669,6 +669,9 @@ test("cli: demonstrate hands each intent's demonstrations to the agent, then the
   writeFileSync(r.body.answer as string, JSON.stringify({ demonstrations: [demo("P-001.I-01", "built")], tools: [] }));
   r = await cli(["demonstrate", "P-001", "--intents", "I-01", ...ws]);
   assert.deepEqual((r.body.demonstrations as { intent: string | null; stale?: boolean }[]).find((d) => d.intent === null)?.stale, true);
+  // The demonstrations file beside the proposal is not a proposal.
+  r = await cli(["status", ...ws]);
+  assert.deepEqual((r.body.proposals as { id: string }[]).map((p) => p.id), ["P-001"]);
 });
 
 test("propose: each intent records its feature's sentence before and after, verbatim, under the proposal's hash (P-024, D5)", async () => {

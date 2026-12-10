@@ -740,6 +740,7 @@ public static partial class Proposals
     public static JsonArray PreviousReviewedIntents(Proposal p) => new([.. p.Intents.Where(i => i.Status != "proposed").Select(i =>
     {
         var o = new JsonObject { ["slug"] = i.Slug, ["status"] = i.Status, ["change"] = i.Change, ["useCase"] = UseCaseSlugOf(p, i.UseCase), ["description"] = i.Description, ["quote"] = i.Source.Quote };
+        if (i.Sentence is { } st) { o["sentenceBefore"] = st.Before; o["sentenceAfter"] = st.After; }
         if (i.Views is { Count: > 0 }) o["views"] = LastroJson.ToNode(i.Views);
         return (JsonNode)o;
     })]);

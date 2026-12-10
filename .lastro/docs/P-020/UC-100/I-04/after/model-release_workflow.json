@@ -1,0 +1,7 @@
+{
+  "model": "release_workflow",
+  "fields": {
+    "in.step": "enum[\"on-push-main\",\"no-loop\",\"commit-names-version\",\"tag-and-release\",\"notes-pr-then-generated\",\"fails-before-publishing\"]",
+    "out.present": "bool"
+  }
+}

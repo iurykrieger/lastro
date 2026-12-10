@@ -1,0 +1,55 @@
+{
+  "model": "release_workflow",
+  "subject": "release_workflow",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "step": "commit-names-version"
+      },
+      "after": {
+        "present": true
+      }
+    },
+    {
+      "input": {
+        "step": "no-loop"
+      },
+      "after": {
+        "present": true
+      }
+    },
+    {
+      "input": {
+        "step": "fails-before-publishing"
+      },
+      "after": {
+        "present": true
+      }
+    },
+    {
+      "input": {
+        "step": "on-push-main"
+      },
+      "after": {
+        "present": true
+      }
+    },
+    {
+      "input": {
+        "step": "tag-and-release"
+      },
+      "after": {
+        "present": true
+      }
+    },
+    {
+      "input": {
+        "step": "notes-pr-then-generated"
+      },
+      "after": {
+        "present": true
+      }
+    }
+  ]
+}

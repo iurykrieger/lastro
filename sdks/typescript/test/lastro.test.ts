@@ -390,7 +390,9 @@ test(".lastro/features and .lastro/proposals: Lastro's own features, proofs and 
   for (const d of folders) {
     assert.deepEqual(readdirSync(joinPath(lastro, "features", d)).filter((x) => x !== "proofs"), ["feature.json"], `${d}: holds feature.json and proofs/ only`);
     const u = JSON.parse(readFile(joinPath(lastro, "features", d, "feature.json"), "utf8")) as Record<string, unknown>;
-    assert.deepEqual(Object.keys(u).sort(), ["description", "history", "id", "name", "slug"], d);
+    // surfaces and dependsOn are the feature map's links (P-006): optional, written by apply when the proposal declares them.
+    const keys = Object.keys(u).filter((k) => k !== "surfaces" && k !== "dependsOn").sort();
+    assert.deepEqual(keys, ["description", "history", "id", "name", "slug"], d);
     assert.match(String(u.id), /^F-\d{3,}$/, `${d}: bad id`);
     assert.match(String(u.slug), kebab, `${d}: slug is not kebab-case`);
     assert.equal(d, `${u.id}-${u.slug}`, `${d}: folder name must be <id>-<slug>`);

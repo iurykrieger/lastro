@@ -609,3 +609,64 @@ test("proposalStage: the stage of every status, review and run history, as in th
   if (process.env.LASTRO_WRITE_FIXTURES) writeFileSync(url, JSON.stringify(fixture, null, 2) + "\n");
   assert.deepEqual(JSON.parse(readFileSync(url, "utf8")), JSON.parse(JSON.stringify(fixture)));
 });
+
+test("cli: demonstrate hands each intent's demonstrations to the agent, then the feature's global one, and keeps them in .lastro/", async () => {
+  const dir = mkdtempSync(join(tmpdir(), "lastro-"));
+  const ws = ["--dir", join(dir, ".lastro"), "--llm", "handoff"];
+  writeFileSync(join(dir, "prose.md"), `# Shipping\n\n${PROSE_1}\n`);
+  await cli(["init", ...ws]);
+  let r = await cli(["propose", join(dir, "prose.md"), "--section", "Shipping", "--as", "ana", ...ws]);
+  writeFileSync(r.body.answer as string, JSON.stringify(EXTRACT_1));
+  await cli(["propose", join(dir, "prose.md"), "--section", "Shipping", "--as", "ana", ...ws]);
+
+  // --llm anthropic is ignored: building evidence is always the calling agent's work.
+  r = await cli(["demonstrate", "P-001", "--dir", join(dir, ".lastro"), "--llm", "anthropic"]);
+  assert.equal(r.code, 3);
+  assert.equal(r.body.step, "demonstrate");
+  const req = JSON.parse(readFileSync(r.body.request as string, "utf8")) as { user: string };
+  const user = JSON.parse(req.user) as { folder: string; targets: { intent: string }[] };
+  assert.equal(user.folder, ".lastro/demonstrations/P-001");
+  assert.deepEqual(user.targets.map((t) => t.intent), ["P-001.I-01", "P-001.I-02", "P-001.I-03"]);
+
+  const demo = (intent: string, status: string, files: string[] = []) => ({
+    intent, useCase: "UC-001", kind: "examples", title: "Fee by subtotal", status, before: [], after: files,
+    rows: status === "built" ? [{ input: "subtotal 100", before: "15", after: "0", changed: true }] : [],
+    tools: ["code"], steps: [{ step: "read the fee rule", ok: status === "built", missing: status === "built" ? "" : "a running app" }],
+  });
+  writeFileSync(r.body.answer as string, JSON.stringify({ demonstrations: [demo("I-01", "built"), demo("P-001.I-02", "built"), demo("P-001.I-03", "failed")], tools: [{ id: "code", name: "Reading the code", status: "ready", note: "" }] }));
+  r = await cli(["demonstrate", "P-001", ...ws]);
+  assert.equal(r.code, 1, JSON.stringify(r.body));
+  assert.equal(r.body.status, "needs-setup");
+  const saved = JSON.parse(readFileSync(join(dir, ".lastro", "proposals", "P-001-shipping-fee.demonstrations.json"), "utf8")) as { demonstrations: { intent: string; status: string }[] };
+  assert.deepEqual(saved.demonstrations.map((d) => [d.intent, d.status]), [["P-001.I-01", "built"], ["P-001.I-02", "built"], ["P-001.I-03", "failed"]]);
+  assert.deepEqual((JSON.parse(readFileSync(join(dir, ".lastro", "demonstrations", "setup.json"), "utf8")) as { tools: { id: string }[] }).tools.map((t) => t.id), ["code"]);
+
+  // A failed demonstration waits for "Try again": the global one waits for every intent to have one.
+  r = await cli(["demonstrate", "P-001", ...ws]);
+  assert.equal(r.code, 1);
+  r = await cli(["demonstrate", "P-001", "--intents", "I-03", ...ws]);
+  assert.equal(r.code, 3);
+  // Files must live under the proposal's folder.
+  writeFileSync(r.body.answer as string, JSON.stringify({ demonstrations: [demo("P-001.I-03", "built", ["docs/fee.png"])], tools: [] }));
+  r = await cli(["demonstrate", "P-001", "--intents", "I-03", ...ws]);
+  assert.equal(r.code, 2);
+  assert.match(String(r.body.error), /docs\/fee\.png is not under \.lastro\/demonstrations\/P-001\//);
+  const answers = readdirSync(join(dir, ".lastro", "llm")).filter((f) => f.endsWith(".answer.json"));
+  writeFileSync(join(dir, ".lastro", "llm", answers.find((f) => readFileSync(join(dir, ".lastro", "llm", f), "utf8").includes("docs/fee.png"))!), JSON.stringify({ demonstrations: [demo("P-001.I-03", "built", [".lastro/demonstrations/P-001/fee.png"])], tools: [] }));
+  r = await cli(["demonstrate", "P-001", "--intents", "I-03", ...ws]);
+  assert.equal(r.code, 0, JSON.stringify(r.body));
+
+  r = await cli(["demonstrate", "P-001", ...ws]);
+  assert.equal(r.code, 3, "now the global demonstration");
+  assert.deepEqual((JSON.parse(JSON.parse(readFileSync(r.body.request as string, "utf8")).user) as { targets: unknown[] }).targets, [{ intent: "", useCase: "UC-001" }]);
+  writeFileSync(r.body.answer as string, JSON.stringify({ demonstrations: [{ ...demo("", "built"), kind: "flowchart", after: [".lastro/demonstrations/P-001/flow.mmd"], rows: [] }], tools: [] }));
+  r = await cli(["demonstrate", "P-001", ...ws]);
+  assert.equal(r.code, 0);
+  assert.equal(r.body.status, "demonstrated");
+
+  // Trying an intent again marks the global one stale, and the next round rebuilds it.
+  r = await cli(["demonstrate", "P-001", "--intents", "I-01", ...ws]);
+  writeFileSync(r.body.answer as string, JSON.stringify({ demonstrations: [demo("P-001.I-01", "built")], tools: [] }));
+  r = await cli(["demonstrate", "P-001", "--intents", "I-01", ...ws]);
+  assert.deepEqual((r.body.demonstrations as { intent: string | null; stale?: boolean }[]).find((d) => d.intent === null)?.stale, true);
+});

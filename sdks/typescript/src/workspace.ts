@@ -9,6 +9,9 @@
  *   .lastro/proposals/<id>-<slug>.receipt.md  its last receipt
  *   .lastro/proposals/<id>-<slug>.runs.jsonl  every prove run, one JSON line each (time, commit, outcomes)
  *   .lastro/proposals/<id>-<slug>.stages.jsonl  every change of stage, one JSON line each (stage, time)
+ *   .lastro/proposals/<id>-<slug>.demonstrations.json  its demonstrations and the steps tried (see demonstrate.ts)
+ *   .lastro/demonstrations/setup.json         the repository's demonstration tools and their status
+ *   .lastro/demonstrations/<P>/               the files of a proposal's demonstrations
  *   .lastro/llm/                              LLM handoff requests and answers
  */
 import { execFileSync } from "node:child_process";
@@ -18,6 +21,7 @@ import { PROPOSAL_STAGES, fileNameOf, nextId, proposalStage, readPolicy, type Pr
 import type { Model } from "./types.js";
 import type { MachineModel } from "./machine.js";
 import type { DriverConfig } from "./drive.js";
+import type { DemonstrationSet, DemonstrationSetup } from "./demonstrate.js";
 
 export interface SubjectRef {
   /** Module path, relative to the folder that holds the workspace. */
@@ -197,6 +201,23 @@ export function openWorkspace(dir: string) {
         .split("\n")
         .filter((l) => l.trim())
         .map((l) => JSON.parse(l) as StageRecord);
+    },
+
+    /** A proposal's demonstrations (none yet: an empty set). */
+    demonstrations(p: { id: string; slug: string }): DemonstrationSet {
+      const path = ws.proposalPath(p, ".demonstrations.json");
+      return existsSync(path) ? readJson<DemonstrationSet>(path) : { proposal: p.id, demonstrations: [] };
+    },
+    writeDemonstrations(p: { id: string; slug: string }, set: DemonstrationSet) {
+      writeJson(ws.proposalPath(p, ".demonstrations.json"), set);
+    },
+    /** The repository's demonstration tools and their status. */
+    demonstrationSetup(): DemonstrationSetup {
+      const path = file("demonstrations", "setup.json");
+      return existsSync(path) ? readJson<DemonstrationSetup>(path) : { tools: [] };
+    },
+    writeDemonstrationSetup(setup: DemonstrationSetup) {
+      writeJson(file("demonstrations", "setup.json"), setup);
     },
 
     /** Every prove run of a proposal, oldest first. */

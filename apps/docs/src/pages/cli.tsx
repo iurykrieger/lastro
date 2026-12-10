@@ -50,6 +50,12 @@ export function CliOverview() {
                                                 resolve <T> | rewrite <UC> <after> | recombine <UC> [instructions]
                                                 after the proof run: signoff <I> [<screenshot>..] | request-changes <I> <note>
                                                 accept <U> | reference <screenshot>
+  demonstrate <P> [--intents I-05,I-07] [--setup] [--skip I-05,..]
+                                                ask the calling agent (always by handoff) to build each intent's
+                                                demonstrations and each feature's global one under
+                                                .lastro/demonstrations/<P>/, with the steps it tried; --intents tries
+                                                those again, --setup sets the repository's tools up first, --skip
+                                                marks failed ones as skipped
   derive <P>                                    derive the pending proofs of the approved intents
   derive --usecases [UC-003,UC-016]             derive proofs straight from the established use cases (default:
                                                 every use case with no passed proof) into .lastro/proof/
@@ -139,6 +145,21 @@ $ lastro review P-001 --as ana recombine UC-001 "keep the wording short"`}
         After the proof run, four more actions settle the <A to="runtime/evidence">before and after evidence</A>: <C>signoff</C> an intent beyond proof (naming
         the after screenshots that become references), <C>request-changes</C> on it, <C>accept</C> an unexpected change (<C>U1</C>...), and make one screenshot
         a <C>reference</C>. Until every sign-off and acceptance is in, the proposal is not proved.
+      </P>
+
+      <H2>demonstrate</H2>
+      <P>
+        Asks the calling agent to build demonstrations of the proposal's intents, so that reviewers see each change before and after: a Screenshot, a Recording,
+        a Flowchart, a Sequence, a State machine, Data, Examples, Terminal output or an API contract. It is no AI step of Lastro and never runs on{" "}
+        <C>--llm anthropic</C>: like a handoff, it writes a <C>demonstrate</C> request and exits 3; the agent builds the files under{" "}
+        <C>.lastro/demonstrations/&lt;P&gt;/</C> with the repository's own means, answers with each demonstration's kind, files and every step it tried (whether it
+        worked and what was missing), and runs the command again. Lastro checks the answer (a file outside that folder is refused) and keeps it. Once every
+        intent of a feature has a built demonstration, the next round asks for the feature's global one; trying an intent again marks that global one stale.
+      </P>
+      <P>
+        Exit 0 when every demonstration is built (status <C>demonstrated</C>), 1 when one could not be built (<C>needs-setup</C>, with the command that sets the
+        tools up). <C>--intents</C> tries those intents again, <C>--setup</C> asks the agent to set the missing tools up first, <C>--skip</C> marks the failed ones
+        as skipped. The review app shows them on each intent.
       </P>
 
       <H2>derive</H2>
@@ -316,7 +337,11 @@ export function CliWorkspace() {
 │   ├── P-001-shipping-fee.json         the proposal: intents, review, proofs, last run (propose … prove)
 │   ├── P-001-shipping-fee.receipt.md   the receipt for the pull request (prove, apply)
 │   ├── P-001-shipping-fee.runs.jsonl   every prove run, one JSON line each (prove)
-│   └── P-001-shipping-fee.stages.jsonl every change of stage, one JSON line each
+│   ├── P-001-shipping-fee.stages.jsonl every change of stage, one JSON line each
+│   └── P-001-shipping-fee.demonstrations.json  its demonstrations and the steps tried (demonstrate)
+├── demonstrations/
+│   ├── setup.json                      the repository's demonstration tools and their status (demonstrate)
+│   └── P-001/…                         the files the agent built for P-001's demonstrations
 ├── docs/
 │   └── P-001/UC-001/I-01/before/…      the before and after snapshots of each intent (propose, prove, snapshot)
 └── llm/
@@ -336,6 +361,8 @@ export function CliWorkspace() {
           [<C>proposals/&lt;id&gt;-&lt;slug&gt;.receipt.md</C>, <><C>prove</C>, <C>apply</C></>, "the Markdown receipt"],
           [<C>proposals/&lt;id&gt;-&lt;slug&gt;.runs.jsonl</C>, <C>prove</C>, <>one line per run: <C>{`{ run, at, commit?, dirty?, ok, outcomes, regressions, replacedStillPass, unproved, enginesAgree? }`}</C>. Nothing hashes it</>],
           [<C>proposals/&lt;id&gt;-&lt;slug&gt;.stages.jsonl</C>, <>any command that writes the proposal</>, <>one line each time its <A to="concepts/proposals">stage</A> changes: <C>{`{ stage, outcome?, closed, at, back? }`}</C>. Nothing hashes it</>],
+          [<C>proposals/&lt;id&gt;-&lt;slug&gt;.demonstrations.json</C>, <C>demonstrate</C>, <><C>{`{ proposal, demonstrations: [{ intent, useCase, kind, title, status, before, after, rows, tools, steps, stale? }] }`}</C>; <C>intent</C> is empty for a feature's global demonstration. Nothing hashes it</>],
+          [<C>demonstrations/setup.json</C>, <C>demonstrate</C>, <><C>{`{ tools: [{ id, name, status, note }] }`}</C>: the repository's demonstration tools (ready, missing or unknown)</>],
           [<C>docs/&lt;P&gt;/&lt;feature&gt;/&lt;intent&gt;/before|after/</C>, <><C>propose</C>, <C>prove</C>, <C>snapshot</C></>, <>screenshots, contracts, data structure and examples, hashed in the proposal; committed with it (see <A to="runtime/evidence">evidence</A>)</>],
           [<C>llm/*.json</C>, <>handoff, and the calling agent</>, "AI requests and their answers"],
         ]}
@@ -409,7 +436,7 @@ export function CliLlm() {
         head={["Field", "Contents"]}
         rows={[
           [<C>instructions</C>, "What to do: act as the system, read the user message, write only a JSON value matching the schema to the answer path, then run the same command again."],
-          [<C>step</C>, <><C>extract</C> (intents from prose, or recombining a use case's description) or <C>derive</C> (proofs)</>],
+          [<C>step</C>, <><C>extract</C> (intents from prose, or recombining a use case's description), <C>derive</C> (proofs), or <C>demonstrate</C> (the calling agent builds demonstrations; no AI step of Lastro)</>],
           [<C>system</C>, "The step's system prompt, identical in every SDK."],
           [<C>user</C>, "The data: the prose and the use cases with their proofs, or the models and the approved intents."],
           [<C>schema</C>, "The JSON Schema the answer must match."],

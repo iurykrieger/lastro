@@ -14,6 +14,9 @@
  *                    the agent writes its JSON answer to the named path and
  *                    runs the same command again.
  * The default is anthropic when ANTHROPIC_API_KEY is set, handoff otherwise.
+ *
+ * `demonstrate` is no AI step of Lastro: it always hands the work to the calling agent, which builds each intent's
+ * demonstrations with the repository's tools; Lastro checks and keeps what it built (see demonstrate.ts).
  */
 import { findReviewer } from "./reviewer.js";
 import { spawn } from "node:child_process";
@@ -59,6 +62,7 @@ import { dueOf, judgmentIntents, withStatus } from "./proposal.js";
 import type { Env, Model, Subject } from "./types.js";
 import { exploreMachine, mermaidStatechart, statechart, tableStep, type MachineClause, type MachineEvent, type MachineModel } from "./machine.js";
 import { commandSolver } from "./solver.js";
+import { demonstrate, demonstrationFolder, skipDemonstrations } from "./demonstrate.js";
 
 class Exit extends Error {
   constructor(
@@ -96,6 +100,12 @@ const USAGE = `lastro <command> [options]
                                                 resolve <T> | rewrite <UC> <after> | recombine <UC> [instructions]
                                                 after the proof run: signoff <I> [<screenshot>..] | request-changes <I> <note>
                                                 accept <U> | reference <screenshot>
+  demonstrate <P> [--intents I-05,I-07] [--setup] [--skip I-05,..]
+                                                ask the calling agent (always by handoff) to build each intent's
+                                                demonstrations and each feature's global one under
+                                                .lastro/demonstrations/<P>/, with the steps it tried; --intents tries
+                                                those again, --setup sets the repository's tools up first, --skip
+                                                marks failed ones as skipped
   derive <P>                                    derive the pending proofs of the approved intents
   derive --usecases [UC-003,UC-016]             derive proofs straight from the established use cases (default:
                                                 every use case with no passed proof) into .lastro/proof/
@@ -241,6 +251,11 @@ export function summary(p: Proposal, useCases: UseCase[]) {
     ready: pending.length === 0,
     ...evidenceOf(p),
   };
+}
+
+/** A proposal's demonstrations as the CLI prints them. */
+function demoSummary(set: { demonstrations: { intent: string; useCase: string; kind: string; status: string; stale?: boolean }[] }) {
+  return { demonstrations: set.demonstrations.map((d) => ({ intent: d.intent || null, useCase: d.useCase, kind: d.kind, status: d.status, ...(d.stale ? { stale: true } : {}) })) };
 }
 
 /** After a proof run: the snapshots taken, the sign-offs still due and the unexpected changes to accept. */
@@ -643,6 +658,23 @@ export async function main(argv: string[], emit?: Emit): Promise<{ code: number;
         }
         ws.writeProposal(p);
         return { code: 0, body: { status: "reviewed", reviewer: who, ...summary(p, useCases) } };
+      }
+      case "demonstrate": {
+        const p = ws.proposal(rest[0]);
+        let set = ws.demonstrations(p);
+        if (args.flags.skip) {
+          set = skipDemonstrations(p, set, args.flags.skip.split(","));
+          ws.writeDemonstrations(p, set);
+          if (!args.flags.intents && !args.flags.setup) return { code: 0, body: { status: "skipped", proposal: p.id, ...demoSummary(set) } };
+        }
+        const r = await demonstrate(handoffAsk(ws.dir), p, set, ws.demonstrationSetup(), { ...(args.flags.intents ? { only: args.flags.intents.split(",") } : {}), ...(args.flags.setup ? { task: "setup" as const } : {}) });
+        if (r.targets.length || args.flags.setup) {
+          ws.writeDemonstrations(p, r.set);
+          ws.writeDemonstrationSetup(r.setup);
+        }
+        const body = { proposal: p.id, folder: demonstrationFolder(p), ...demoSummary(r.set), tools: r.setup.tools };
+        const failed = r.set.demonstrations.some((d) => d.status === "failed");
+        return { code: failed ? 1 : 0, body: { status: failed ? "needs-setup" : "demonstrated", ...body, ...(failed ? { next: `lastro demonstrate ${p.id} --setup` } : {}) } };
       }
       case "derive": {
         if (args.flags.quotes !== undefined) {

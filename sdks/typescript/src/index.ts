@@ -168,4 +168,5 @@ export type { IntentEvidence } from "./review-evidence.js";
 export { proposalFromSurfaces, featuresWithoutSurfaces, SURFACES_SYSTEM, SURFACES_SCHEMA, surfacesUserPrompt } from "./surfaces.js";
 export type { SurfacesOut, SurfacesInput } from "./surfaces.js";
 export { formalOf, machineClauseOf } from "./proposal.js";
+export { DEMONSTRATE_SYSTEM, DEMONSTRATE_SCHEMA, DEMONSTRATION_KINDS, demonstrate, demonstrateTargets, demonstrateUserPrompt, checkDemonstrations, mergeDemonstrations, skipDemonstrations, demonstrationFolder, type Demonstration, type DemonstrationKind, type DemonstrationSet, type DemonstrationSetup, type DemonstrationStep, type DemonstrationTool, type DemonstrateOut, type DemonstrateTarget, type ExampleRow as DemonstrationExampleRow } from "./demonstrate.js";
 export type { DrivenStep, DriveRunner, DrivenOutcome } from "./proposal.js";

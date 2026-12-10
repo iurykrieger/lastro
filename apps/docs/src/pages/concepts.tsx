@@ -182,6 +182,36 @@ $ lastro review P-002 --as bruno approve I-01`}
         ]}
       />
 
+      <H2>Stages</H2>
+      <P>
+        Beside its status, every proposal is at one of five stages, computed from its status, its review and its proof runs by <C>proposalStage</C> (the same in
+        the TypeScript, Go and .NET SDKs). The status itself does not change. <C>lastro status</C> shows each proposal's stage, the review app lists the stages top to bottom in the
+        proposal's review card, joined by a line (green once passed, yellow while current, gray before), with a line of dots in the same colors on each row
+        of the list, and the plugin's board and the Lastro pane show them as a line of text.
+      </P>
+      <DataTable
+        head={["stage", "When"]}
+        rows={[
+          [<C>proposed</C>, "The prose was read into intents and nobody reviewed any of them yet."],
+          [<C>in-review</C>, "Someone reviewed an intent, answered a decision or started a thread, and the review is not approved yet (changes requested included)."],
+          [<C>implementing</C>, "The review is approved and no proof run happened since."],
+          [<C>testing</C>, "Proofs ran at least once and not every proof, new and regression, has passed yet."],
+          [<C>done</C>, "Every proof passed; outcome proved, or applied once the use cases were synced."],
+        ]}
+      />
+      <P>
+        A closed proposal keeps the stage it reached, with <C>closed: true</C>. When a re-extraction or a derivation sends intents back to review, the stage goes back
+        to In review. Each write of a proposal that changes its stage appends a line to <C>.lastro/proposals/&lt;id&gt;-&lt;slug&gt;.stages.jsonl</C> (the stage
+        and when, with <C>back: true</C> for a step back), which the review app uses to say when the proposal entered each stage.
+      </P>
+      <Code
+        lang="ts"
+        code={`import { proposalStage, stageLine } from "lastro";
+
+proposalStage(p); // { stage: "testing", closed: false }
+stageLine(proposalStage(p)); // "✓ Proposed › ✓ In review › ✓ Implementing › ● Testing › ○ Done"`}
+      />
+
       <H2>Proving and applying</H2>
       <P>
         <C>lastro prove P-001 ./code.js</C> runs the proposal's proofs and every proof of every use case, except the ones an intent replaces. A replaced proof still

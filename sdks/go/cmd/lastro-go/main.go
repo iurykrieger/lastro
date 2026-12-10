@@ -49,7 +49,7 @@ const usage = `lastro-go <command> [options]
   propose <prose-file> [--section <heading>] [--as <submitter>] [--proposal <P>]
                                                 create a proposal and extract its intents against the use cases;
                                                 --proposal re-extracts an existing one and keeps its review
-  status [<P>]                                  proposals, or one proposal's intents and pending items
+  status [<P>]                                  proposals with their status and stage, or one proposal's intents and pending items
   review <P> --as <name> <action> ...           approve <I..> | approve-all | amend <I> <text> | reject <I> <note>
                                                 answer <D> <option> | comment <I|PF|UC|prose> <text> | reply <T> <text>
                                                 resolve <T> | rewrite <UC> <after> | recombine <UC> [instructions]
@@ -76,6 +76,8 @@ const usage = `lastro-go <command> [options]
   apply <P>                                     write the proofs to .lastro/proof/ and sync .lastro/usecases/
   regress --cmd "<command>" | --table rows.json run every use case's passed proofs alone
 
+  whoami                                        the reviewer Lastro would use on this machine: name, avatar and source
+                                                (env, claude, codex, git or none), as JSON
   ui [<P>] [--port N]                           the review UI, served by the TypeScript CLI (Node.js): prints the
                                                 proposal's page as { url, pid } (see lastro ui)
 
@@ -492,8 +494,32 @@ func (w workspace) proposalPath(p lastro.Proposal, ext string) string {
 	return w.file("proposals", p.ID+"-"+p.Slug+ext)
 }
 
+// writeProposal writes a proposal, and logs its stage in <id>-<slug>.stages.jsonl when the stage changed (P-017).
 func (w workspace) writeProposal(p lastro.Proposal) error {
-	return writeJSON(w.proposalPath(p, ".json"), p)
+	path := w.proposalPath(p, ".json")
+	var before *lastro.Proposal
+	var prev lastro.Proposal
+	if _, err := os.Stat(path); err == nil && readJSON(path, &prev) == nil {
+		before = &prev
+	}
+	if err := writeJSON(path, p); err != nil {
+		return err
+	}
+	rec := lastro.StageRecordOf(before, p, time.Now().UTC().Format("2006-01-02T15:04:05.000Z"))
+	if rec == nil {
+		return nil
+	}
+	b, err := json.Marshal(rec)
+	if err != nil {
+		return err
+	}
+	f, err := os.OpenFile(w.proposalPath(p, ".stages.jsonl"), os.O_APPEND|os.O_CREATE|os.O_WRONLY, 0o644)
+	if err != nil {
+		return err
+	}
+	defer f.Close()
+	_, err = f.Write(append(b, '\n'))
+	return err
 }
 
 // appendRun adds one line to <id>-<slug>.runs.jsonl: every prove run, with its time and commit.
@@ -675,7 +701,7 @@ func summary(p lastro.Proposal, useCases []lastro.UseCase) []kv {
 		proofs = append(proofs, o)
 	}
 	return append([]kv{
-		{"proposal", obj{{"id", p.ID}, {"slug", p.Slug}, {"name", p.Name}, {"status", p.Status}, {"submittedBy", p.SubmittedBy}, {"policy", p.Policy}, {"approved", p.Hash != ""}}},
+		{"proposal", obj{{"id", p.ID}, {"slug", p.Slug}, {"name", p.Name}, {"status", p.Status}, {"stage", lastro.ProposalStageOf(p)}, {"submittedBy", p.SubmittedBy}, {"policy", p.Policy}, {"approved", p.Hash != ""}}},
 		{"useCases", changes}, {"intents", intents}, {"decisions", decisions}, {"threads", threads}, {"supersedes", nonNil(p.Supersedes)},
 		{"proofs", proofs}, {"pending", nonNil(pending)}, {"ready", len(pending) == 0},
 	}, evidenceOf(p)...)
@@ -1147,7 +1173,7 @@ func dispatch(ctx context.Context, a args, emit emitter) (int, obj, error) {
 			}
 			list, open := []obj{}, 0
 			for _, p := range all {
-				list = append(list, obj{{"id", p.ID}, {"slug", p.Slug}, {"name", p.Name}, {"status", p.Status}, {"pending", len(lastro.PendingProposal(p))}})
+				list = append(list, obj{{"id", p.ID}, {"slug", p.Slug}, {"name", p.Name}, {"status", p.Status}, {"stage", lastro.ProposalStageOf(p)}, {"pending", len(lastro.PendingProposal(p))}})
 				if p.Status != "applied" && p.Status != "closed" {
 					open++
 				}
@@ -1603,6 +1629,10 @@ func dispatch(ctx context.Context, a args, emit emitter) (int, obj, error) {
 		}
 		return 0, obj{{"status", "applied"}, {"proposal", p.ID}, {"written", nonNil(applied.Written)}, {"removed", nonNil(applied.Removed)},
 			{"baseline", applied.Baseline}, {"unproved", unproved}, {"receipt", receipt}}, nil
+
+	case "whoami":
+		r := lastro.FindReviewer(lastro.ReviewerContext{})
+		return 0, obj{{"reviewer", r.Reviewer}, {"avatar", r.Avatar}, {"source", r.Source}}, nil
 
 	case "ui":
 		return uiThroughNode(ctx, ws.dir, rest, a.flags["port"])

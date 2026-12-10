@@ -1,0 +1,10 @@
+{
+  "model": "reviewer_action",
+  "fields": {
+    "in.machine": "enum[\"env\",\"github\",\"git\",\"email\",\"agent\",\"none\"]",
+    "in.sends": "enum[\"nothing\",\"mallory\",\"claude\"]",
+    "out.recordedAs": "enum[\"Ana\",\"iurykrieger\",\"Iury K\",\"mallory\",\"claude\",\"(refused)\",\"(none)\"]",
+    "out.saysSignIn": "bool",
+    "out.status": "int[0..599]"
+  }
+}

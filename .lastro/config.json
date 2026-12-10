@@ -3400,6 +3400,165 @@
         }
       }
     },
+    "proposal_stage": {
+      "name": "proposal_stage",
+      "inputs": {
+        "reached": {
+          "type": "enum",
+          "values": [
+            "open",
+            "changes-requested",
+            "approved",
+            "proving",
+            "proved",
+            "applied"
+          ]
+        },
+        "reviewed": {
+          "type": "bool"
+        },
+        "ran": {
+          "type": "bool"
+        },
+        "closed": {
+          "type": "bool"
+        }
+      },
+      "outputs": {
+        "stage": {
+          "type": "enum",
+          "values": [
+            "proposed",
+            "in-review",
+            "implementing",
+            "testing",
+            "done"
+          ]
+        },
+        "outcome": {
+          "type": "enum",
+          "values": [
+            "none",
+            "proved",
+            "applied"
+          ]
+        },
+        "closed": {
+          "type": "bool"
+        },
+        "statusKept": {
+          "type": "bool"
+        },
+        "sameAsOpen": {
+          "type": "bool"
+        }
+      }
+    },
+    "stage_step_back": {
+      "name": "stage_step_back",
+      "inputs": {
+        "from": {
+          "type": "enum",
+          "values": [
+            "implementing",
+            "testing"
+          ]
+        },
+        "via": {
+          "type": "enum",
+          "values": [
+            "re-extraction",
+            "derivation"
+          ]
+        }
+      },
+      "outputs": {
+        "stage": {
+          "type": "enum",
+          "values": [
+            "proposed",
+            "in-review",
+            "implementing",
+            "testing",
+            "done"
+          ]
+        },
+        "back": {
+          "type": "bool"
+        },
+        "logged": {
+          "type": "bool"
+        }
+      }
+    },
+    "stage_sdks": {
+      "name": "stage_sdks",
+      "inputs": {
+        "sdk": {
+          "type": "enum",
+          "values": [
+            "typescript",
+            "go",
+            "dotnet"
+          ]
+        },
+        "at": {
+          "type": "int",
+          "min": 0,
+          "max": 12
+        }
+      },
+      "outputs": {
+        "agrees": {
+          "type": "bool"
+        }
+      }
+    },
+    "status_stage": {
+      "name": "status_stage",
+      "inputs": {
+        "stage": {
+          "type": "enum",
+          "values": [
+            "proposed",
+            "in-review",
+            "implementing",
+            "testing",
+            "done"
+          ]
+        },
+        "one": {
+          "type": "bool"
+        }
+      },
+      "outputs": {
+        "shows": {
+          "type": "bool"
+        }
+      }
+    },
+    "stage_ui_tests": {
+      "name": "stage_ui_tests",
+      "inputs": {
+        "test": {
+          "type": "enum",
+          "values": [
+            "graph",
+            "step-back",
+            "closed",
+            "select",
+            "list",
+            "board",
+            "pane"
+          ]
+        }
+      },
+      "outputs": {
+        "present": {
+          "type": "bool"
+        }
+      }
+    },
     "find_proposal_search": {
       "name": "find_proposal_search",
       "inputs": {
@@ -3775,6 +3934,341 @@
             "empty-and-clear",
             "slash-focus",
             "feature-filters"
+          ]
+        }
+      },
+      "outputs": {
+        "present": {
+          "type": "bool"
+        }
+      }
+    },
+    "stage_look": {
+      "name": "stage_look",
+      "inputs": {
+        "state": {
+          "type": "enum",
+          "values": [
+            "done",
+            "current",
+            "todo"
+          ]
+        },
+        "next": {
+          "type": "enum",
+          "values": [
+            "done",
+            "current",
+            "todo",
+            "none"
+          ]
+        },
+        "closed": {
+          "type": "bool"
+        }
+      },
+      "outputs": {
+        "look": {
+          "type": "enum",
+          "values": [
+            "passed",
+            "running",
+            "waiting",
+            "stopped"
+          ]
+        },
+        "line": {
+          "type": "enum",
+          "values": [
+            "green",
+            "gray",
+            "none"
+          ]
+        }
+      }
+    },
+    "stage_checklist_tests": {
+      "name": "stage_checklist_tests",
+      "inputs": {
+        "test": {
+          "type": "enum",
+          "values": [
+            "checklist",
+            "colors",
+            "review-checks",
+            "sent-back",
+            "dots"
+          ]
+        }
+      },
+      "outputs": {
+        "present": {
+          "type": "bool"
+        }
+      }
+    },
+    "reviewer_order": {
+      "name": "reviewer_order",
+      "inputs": {
+        "env": {
+          "type": "enum",
+          "values": [
+            "unset",
+            "empty",
+            "Ana",
+            "claude"
+          ]
+        },
+        "gh": {
+          "type": "enum",
+          "values": [
+            "none",
+            "iurykrieger"
+          ]
+        },
+        "git": {
+          "type": "enum",
+          "values": [
+            "none",
+            "Iury K",
+            "email",
+            "claude"
+          ]
+        }
+      },
+      "outputs": {
+        "reviewer": {
+          "type": "enum",
+          "values": [
+            "Ana",
+            "claude",
+            "iurykrieger",
+            "Iury K",
+            "(none)"
+          ]
+        },
+        "avatar": {
+          "type": "enum",
+          "values": [
+            "github",
+            "initials",
+            "other"
+          ]
+        },
+        "source": {
+          "type": "enum",
+          "values": [
+            "env",
+            "github",
+            "git",
+            "none"
+          ]
+        },
+        "leaked": {
+          "type": "bool"
+        }
+      }
+    },
+    "reviewer_snapshot": {
+      "name": "reviewer_snapshot",
+      "inputs": {
+        "machine": {
+          "type": "enum",
+          "values": [
+            "env",
+            "github",
+            "git",
+            "email",
+            "agent",
+            "none"
+          ]
+        }
+      },
+      "outputs": {
+        "reviewer": {
+          "type": "enum",
+          "values": [
+            "Ana",
+            "iurykrieger",
+            "Iury K",
+            "claude",
+            "(none)"
+          ]
+        },
+        "avatar": {
+          "type": "enum",
+          "values": [
+            "github",
+            "initials",
+            "other"
+          ]
+        },
+        "source": {
+          "type": "enum",
+          "values": [
+            "env",
+            "github",
+            "git",
+            "none"
+          ]
+        },
+        "leaked": {
+          "type": "bool"
+        },
+        "exposes": {
+          "type": "bool"
+        }
+      }
+    },
+    "plugin_reviewer_line": {
+      "name": "plugin_reviewer_line",
+      "inputs": {
+        "source": {
+          "type": "enum",
+          "values": [
+            "env",
+            "github",
+            "git",
+            "none"
+          ]
+        }
+      },
+      "outputs": {
+        "oneLine": {
+          "type": "bool"
+        },
+        "namesReviewer": {
+          "type": "bool"
+        },
+        "namesSource": {
+          "type": "bool"
+        },
+        "saysSignIn": {
+          "type": "bool"
+        },
+        "leaked": {
+          "type": "bool"
+        }
+      }
+    },
+    "whoami_parity": {
+      "name": "whoami_parity",
+      "inputs": {
+        "cli": {
+          "type": "enum",
+          "values": [
+            "ts",
+            "go",
+            "dotnet"
+          ]
+        },
+        "machine": {
+          "type": "enum",
+          "values": [
+            "env",
+            "github",
+            "git",
+            "email",
+            "none"
+          ]
+        }
+      },
+      "outputs": {
+        "json": {
+          "type": "bool"
+        },
+        "same": {
+          "type": "bool"
+        },
+        "leaked": {
+          "type": "bool"
+        }
+      }
+    },
+    "gh_account": {
+      "name": "gh_account",
+      "inputs": {
+        "gh": {
+          "type": "enum",
+          "values": [
+            "json-active",
+            "json-first",
+            "old-text",
+            "token-invalid",
+            "signed-out"
+          ]
+        }
+      },
+      "outputs": {
+        "login": {
+          "type": "enum",
+          "values": [
+            "iurykrieger",
+            "other-account",
+            "(none)"
+          ]
+        },
+        "askedToken": {
+          "type": "bool"
+        }
+      }
+    },
+    "reviewer_action": {
+      "name": "reviewer_action",
+      "inputs": {
+        "machine": {
+          "type": "enum",
+          "values": [
+            "env",
+            "github",
+            "git",
+            "email",
+            "agent",
+            "none"
+          ]
+        },
+        "sends": {
+          "type": "enum",
+          "values": [
+            "nothing",
+            "mallory",
+            "claude"
+          ]
+        }
+      },
+      "outputs": {
+        "status": {
+          "type": "int",
+          "min": 0,
+          "max": 599
+        },
+        "recordedAs": {
+          "type": "enum",
+          "values": [
+            "Ana",
+            "iurykrieger",
+            "Iury K",
+            "mallory",
+            "claude",
+            "(refused)",
+            "(none)"
+          ]
+        },
+        "saysSignIn": {
+          "type": "bool"
+        }
+      }
+    },
+    "reviewer_header_tests": {
+      "name": "reviewer_header_tests",
+      "inputs": {
+        "test": {
+          "type": "enum",
+          "values": [
+            "github-header",
+            "git-initials",
+            "server-records",
+            "no-reviewer"
           ]
         }
       },
@@ -4312,6 +4806,26 @@
       "module": "./sdks/typescript/subjects/notation.mjs",
       "export": "docsNotation"
     },
+    "proposal_stage": {
+      "module": "./sdks/typescript/subjects/stages.mjs",
+      "export": "proposalStageOf"
+    },
+    "stage_step_back": {
+      "module": "./sdks/typescript/subjects/stages.mjs",
+      "export": "stageStepBack"
+    },
+    "stage_sdks": {
+      "module": "./sdks/typescript/subjects/stages.mjs",
+      "export": "stageSdks"
+    },
+    "status_stage": {
+      "module": "./sdks/typescript/subjects/stages.mjs",
+      "export": "statusStage"
+    },
+    "stage_ui_tests": {
+      "module": "./sdks/typescript/subjects/stages.mjs",
+      "export": "stageUiTests"
+    },
     "find_proposal_search": {
       "module": "./apps/review/subjects/find.mjs",
       "export": "findProposalSearch"
@@ -4351,6 +4865,42 @@
     "find_ui_tests": {
       "module": "./apps/review/subjects/find.mjs",
       "export": "findUiTests"
+    },
+    "stage_look": {
+      "module": "./sdks/typescript/subjects/stages.mjs",
+      "export": "stageLook"
+    },
+    "stage_checklist_tests": {
+      "module": "./sdks/typescript/subjects/stages.mjs",
+      "export": "stageChecklistTests"
+    },
+    "reviewer_order": {
+      "module": "./sdks/typescript/subjects/reviewer.mjs",
+      "export": "reviewerOrder"
+    },
+    "reviewer_snapshot": {
+      "module": "./sdks/typescript/subjects/reviewer.mjs",
+      "export": "reviewerSnapshot"
+    },
+    "plugin_reviewer_line": {
+      "module": "./plugins/lastro/subjects/review-ui.mjs",
+      "export": "pluginReviewerLine"
+    },
+    "whoami_parity": {
+      "module": "./sdks/typescript/subjects/reviewer.mjs",
+      "export": "whoami"
+    },
+    "gh_account": {
+      "module": "./sdks/typescript/subjects/reviewer.mjs",
+      "export": "ghAccount"
+    },
+    "reviewer_action": {
+      "module": "./sdks/typescript/subjects/reviewer.mjs",
+      "export": "reviewerAction"
+    },
+    "reviewer_header_tests": {
+      "module": "./sdks/typescript/subjects/reviewer.mjs",
+      "export": "reviewerHeaderTests"
     },
     "release_bump": {
       "module": "./plugins/lastro/subjects/release.mjs",

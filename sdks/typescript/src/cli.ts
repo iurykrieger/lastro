@@ -15,6 +15,7 @@
  *                    runs the same command again.
  * The default is anthropic when ANTHROPIC_API_KEY is set, handoff otherwise.
  */
+import { findReviewer } from "./reviewer.js";
 import { spawn } from "node:child_process";
 import { existsSync, readFileSync, realpathSync, unlinkSync, writeFileSync } from "node:fs";
 import { basename, dirname, join, resolve } from "node:path";
@@ -38,6 +39,7 @@ import {
   passedProofs,
   pendingProposal,
   proposalFeedback,
+  proposalStage,
   reservedUseCaseIds,
   proveProposal,
   regress,
@@ -88,7 +90,7 @@ const USAGE = `lastro <command> [options]
   snapshot <P> [before|after]                   take the before (or after) snapshots of the intents' features
   explore [<request.json>]                      explore a state machine over a recorded step table (stdin without a
                                                 file), as the Rust prover does: the engines' cross-check
-  status [<P>]                                  proposals, or one proposal's intents and pending items
+  status [<P>]                                  proposals with their status and stage, or one proposal's intents and pending items
   review <P> --as <name> <action> ...           approve <I..> | approve-all | amend <I> <text> | reject <I> <note>
                                                 answer <D> <option> | comment <I|PF|UC|prose> <text> | reply <T> <text>
                                                 resolve <T> | rewrite <UC> <after> | recombine <UC> [instructions]
@@ -110,6 +112,8 @@ const USAGE = `lastro <command> [options]
                                                 from .lastro/proof/); --json adds each line's quote
   apply <P>                                     write the proofs to .lastro/proof/ and sync .lastro/usecases/
   regress [<module.js>] [--export name]         run every use case's passed proofs alone
+  whoami                                        the reviewer Lastro would use on this machine: name, avatar and source
+                                                (env, claude, codex, git or none), as JSON
   ui [<P>] [--port N]                           serve the review UI on 127.0.0.1 (first free port from 5175, or
                                                 the running one: .lastro/plugin/ui.json) and print the proposal's
                                                 page as { url, pid }; it stops after 30 minutes without a request
@@ -213,7 +217,7 @@ export function summary(p: Proposal, useCases: UseCase[]) {
   const proofs = useCases.flatMap((u) => u.proofs);
   const pending = pendingProposal(p);
   return {
-    proposal: { id: p.id, slug: p.slug, name: p.name, status: p.status, submittedBy: p.submittedBy, policy: p.policy, approved: !!p.hash },
+    proposal: { id: p.id, slug: p.slug, name: p.name, status: p.status, stage: proposalStage(p), submittedBy: p.submittedBy, policy: p.policy, approved: !!p.hash },
     useCases: p.useCases.map((c) => ({ useCase: c.useCase, slug: c.slug, change: c.change, name: c.name, ...(c.stale ? { stale: true } : {}), intents: c.intents })),
     intents: p.intents.map((i) => ({
       id: i.id,
@@ -588,7 +592,7 @@ export async function main(argv: string[], emit?: Emit): Promise<{ code: number;
       case "status": {
         const useCases = ws.useCases();
         if (!rest[0] && !args.flags.proposal) {
-          const all = ws.proposals().map((p) => ({ id: p.id, slug: p.slug, name: p.name, status: p.status, pending: pendingProposal(p).length }));
+          const all = ws.proposals().map((p) => ({ id: p.id, slug: p.slug, name: p.name, status: p.status, stage: proposalStage(p), pending: pendingProposal(p).length }));
           const open = all.filter((p) => p.status !== "applied" && p.status !== "closed");
           return { code: open.length ? 1 : 0, body: { status: "status", useCases: useCases.length, proofs: useCases.reduce((n, u) => n + passedProofs(u).length, 0), ...pendingUseCaseProofs(useCases), unproved: useCases.filter((u) => !passedProofs(u).length).map((u) => u.id), proposals: all } };
         }
@@ -764,6 +768,8 @@ export async function main(argv: string[], emit?: Emit): Promise<{ code: number;
         const run = await regress(useCases, { subjects: await loadSubjects(ws, cfg, args, rest[0]), models: cfg.models, rust: await rustProver(), ...smtOf(cfg) });
         return { code: run.ok ? 0 : 1, body: { status: run.ok ? "no-regressions" : "regressions", ...runBody(run) } };
       }
+      case "whoami":
+        return { code: 0, body: { ...findReviewer() } };
       case "ui": {
         if (!ws.exists()) throw new Exit(2, { error: `no workspace at ${ws.dir}: run \`lastro init\` first` });
         if (args.flags.serve) return await serveUi(ws.dir, args);

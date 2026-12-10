@@ -1,0 +1,71 @@
+{
+  "id": "P-017.PF-02",
+  "slug": "in-review-until-approved",
+  "name": "In review until approved",
+  "description": "A proposal is In review exactly when it is open with a review started, or changes are requested.",
+  "intent": "P-017.I-01",
+  "useCase": "UC-084",
+  "model": "proposal_stage",
+  "subject": "proposal_stage",
+  "check": {
+    "kind": "clause",
+    "ensures": {
+      "op": "iff",
+      "args": [
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "out.stage"
+            },
+            {
+              "const": "in-review"
+            }
+          ]
+        },
+        {
+          "op": "or",
+          "args": [
+            {
+              "op": "and",
+              "args": [
+                {
+                  "op": "eq",
+                  "args": [
+                    {
+                      "var": "in.reached"
+                    },
+                    {
+                      "const": "open"
+                    }
+                  ]
+                },
+                {
+                  "var": "in.reviewed"
+                }
+              ]
+            },
+            {
+              "op": "eq",
+              "args": [
+                {
+                  "var": "in.reached"
+                },
+                {
+                  "const": "changes-requested"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "In review (at least one intent or decision reviewed and not approved yet, including while changes are requested)"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

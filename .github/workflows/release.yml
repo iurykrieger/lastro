@@ -1,0 +1,73 @@
+name: Release
+# Publishes a new version of the Lastro plugin on every push to main (P-020, UC-100). The bump comes from the merged
+# pull request's labels: release:major, release:minor or release:patch (the largest wins), release:skip publishes
+# nothing, and no label (or a push from no pull request) is a patch. The version goes to every plugin manifest in one
+# commit on main, tagged v<version>, with a GitHub release.
+# One-time setup: create the four release:* labels; Settings → Actions → General → Workflow permissions: Read and write;
+# if main is protected, let github-actions[bot] bypass it (or the push of the version commit is refused).
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+  pull-requests: read
+
+# Releases run one after another, never side by side, so two merges never compute the same version.
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    # The version commit itself starts no release (a push with the GITHUB_TOKEN starts no workflow anyway).
+    if: ${{ !startsWith(github.event.head_commit.message, 'Release plugin v') }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Find the merged pull request
+        id: pr
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          pr=$(gh api "repos/${{ github.repository }}/commits/${{ github.sha }}/pulls" --jq '[.[] | select(.merged_at != null and .base.ref == "main")][0] // empty')
+          if [ -z "$pr" ]; then
+            echo "from=false" >> "$GITHUB_OUTPUT"
+            echo "labels=[]" >> "$GITHUB_OUTPUT"
+            echo "notes=Pushed to main without a pull request: ${{ github.sha }}" >> "$GITHUB_OUTPUT"
+          else
+            echo "from=true" >> "$GITHUB_OUTPUT"
+            echo "labels=$(jq -c '[.labels[].name]' <<<"$pr")" >> "$GITHUB_OUTPUT"
+            echo "notes=$(jq -r '"Merged: \(.title) (\(.html_url)) by @\(.user.login)"' <<<"$pr")" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Bump the version in every manifest
+        id: version
+        env:
+          LABELS: ${{ steps.pr.outputs.labels }}
+          FROM_PR: ${{ steps.pr.outputs.from }}
+        # The assignment fails the step when the script does (tag already there), before anything is published.
+        run: |
+          version=$(node .github/scripts/release-plugin.mjs "$LABELS" "$FROM_PR")
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+      - name: Commit, tag and push
+        if: steps.version.outputs.version != ''
+        run: |
+          v="v${{ steps.version.outputs.version }}"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -am "Release plugin $v"
+          git tag "$v"
+          git push --atomic origin HEAD:main "refs/tags/$v"
+      - name: Create the GitHub release
+        if: steps.version.outputs.version != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NOTES: ${{ steps.pr.outputs.notes }}
+        run: |
+          v="v${{ steps.version.outputs.version }}"
+          gh release create "$v" --title "$v" --notes "$NOTES" --generate-notes

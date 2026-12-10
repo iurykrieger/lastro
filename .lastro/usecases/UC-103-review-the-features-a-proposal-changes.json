@@ -1,0 +1,22 @@
+{
+  "id": "UC-103",
+  "slug": "review-the-features-a-proposal-changes",
+  "name": "Review the features a proposal changes",
+  "description": "The Changes tab has a side menu listing the features the proposal changes; selecting a feature opens its intents under it, each with a status dot: red when changes are requested or it is rejected, else green when approved, else amber when it waits for the current reviewer, else gray. Above the list the menu shows how many intents the current reviewer has acted on out of all, and a \"Finish your review\" button that opens the Conversation tab. Selecting a feature shows its name and its whole description before and after as a line diff, one sentence per line, and under it one global demonstration of the whole feature composed from its intents (a walkthrough for screens, a combined flow for rules, the whole state machine for lifecycles); the global demonstration is built once every intent of the feature has its demonstrations and built again when one changes, and until then the feature says it waits for them. Each changed line belongs to the intent that changed it, and selecting it opens that intent. Selecting an intent shows only that intent: the feature's sentence before and after, the prose words it came from, its demonstrations, and the actions Comment, Amend, Request changes (a thread on the intent that blocks approval until resolved), Approve and Next intent, which opens the following intent in the proposal's order, crossing to the next feature; Reject stays available. Playwright tests cover the side menu, dots and count, the feature view, a line that opens its intent and Next intent.",
+  "history": [
+    "P-024"
+  ],
+  "surfaces": [
+    {
+      "kind": "route",
+      "name": "Changes",
+      "locator": "#/proposals/<id>/features"
+    }
+  ],
+  "dependsOn": [
+    "UC-102",
+    "UC-005",
+    "UC-047",
+    "UC-104"
+  ]
+}

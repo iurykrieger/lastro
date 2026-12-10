@@ -1,0 +1,43 @@
+{
+  "id": "P-024.PF-32",
+  "slug": "examples-rows-tests",
+  "name": "Examples show only the changed inputs, edges on demand",
+  "description": "The Playwright test that counts the changed rows and the rows around them after the toggle exists.",
+  "intent": "P-024.I-20",
+  "useCase": "UC-104",
+  "model": "pr_ui_tests",
+  "subject": "pr_ui_tests",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "in",
+      "args": [
+        {
+          "var": "in.test"
+        },
+        {
+          "const": "examples-rows"
+        }
+      ]
+    },
+    "ensures": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "out.present"
+        },
+        {
+          "const": true
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "shows only the inputs whose value changes",
+    "a toggle adds the rows around each change"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

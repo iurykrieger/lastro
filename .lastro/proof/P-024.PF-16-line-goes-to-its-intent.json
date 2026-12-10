@@ -1,0 +1,43 @@
+{
+  "id": "P-024.PF-16",
+  "slug": "line-goes-to-its-intent",
+  "name": "A changed line belongs to the intent whose sentence holds it",
+  "description": "Whether the changed line is removed or added, and whichever intent shares more of its words, it goes to the intent whose recorded sentence holds it.",
+  "intent": "P-024.I-11",
+  "useCase": "UC-103",
+  "model": "pr_line_owner",
+  "subject": "pr_line_owner",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "neq",
+      "args": [
+        {
+          "var": "in.holder"
+        },
+        {
+          "const": "none"
+        }
+      ]
+    },
+    "ensures": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "out.owner"
+        },
+        {
+          "var": "in.holder"
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "the intent that changed it",
+    "belongs to the intent that changed it"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

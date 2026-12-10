@@ -1,0 +1,43 @@
+{
+  "id": "P-024.PF-12",
+  "slug": "menu-dots-tests",
+  "name": "The side menu shows features, intents and their dots",
+  "description": "The Playwright test that lists the features and their intents in the side menu and checks an amber dot turning red, exists.",
+  "intent": "P-024.I-08",
+  "useCase": "UC-103",
+  "model": "pr_ui_tests",
+  "subject": "pr_ui_tests",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "in",
+      "args": [
+        {
+          "var": "in.test"
+        },
+        {
+          "const": "menu-dots-and-count"
+        }
+      ]
+    },
+    "ensures": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "out.present"
+        },
+        {
+          "const": true
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "Changes has a side menu listing the features the proposal changes",
+    "each with a dot for its status"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

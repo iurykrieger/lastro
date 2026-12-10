@@ -1,0 +1,43 @@
+{
+  "id": "P-024.PF-34",
+  "slug": "viewer-tests",
+  "name": "The viewer pans, zooms, fits, maximizes and closes",
+  "description": "The Playwright test that drags, zooms, fits, maximizes and closes the viewer with Esc, and checks the dots follow the zoom, exists.",
+  "intent": "P-024.I-22",
+  "useCase": "UC-104",
+  "model": "pr_ui_tests",
+  "subject": "pr_ui_tests",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "in",
+      "args": [
+        {
+          "var": "in.test"
+        },
+        {
+          "const": "viewer"
+        }
+      ]
+    },
+    "ensures": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "out.present"
+        },
+        {
+          "const": true
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "drag to pan, zoom with buttons or Ctrl and the wheel, double-click to fit",
+    "the dotted background follows the zoom"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

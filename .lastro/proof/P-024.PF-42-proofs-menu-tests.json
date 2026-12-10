@@ -1,0 +1,43 @@
+{
+  "id": "P-024.PF-42",
+  "slug": "proofs-menu-tests",
+  "name": "The Proofs tab has the layout of Changes",
+  "description": "The Playwright test that lists intents with their proofs in the Proofs tab's side menu and opens a proof beside it exists.",
+  "intent": "P-024.I-28",
+  "useCase": "UC-078",
+  "model": "pr_ui_tests",
+  "subject": "pr_ui_tests",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "in",
+      "args": [
+        {
+          "var": "in.test"
+        },
+        {
+          "const": "proofs-tab"
+        }
+      ]
+    },
+    "ensures": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "out.present"
+        },
+        {
+          "const": true
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "The Proofs tab has the layout of Changes",
+    "each intent's proofs under it"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

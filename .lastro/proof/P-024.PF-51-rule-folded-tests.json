@@ -1,0 +1,46 @@
+{
+  "id": "P-024.PF-51",
+  "slug": "rule-folded-tests",
+  "name": "The rule is folded, and Changes shows no proofs",
+  "description": "The Playwright tests that unfold a proof's rule on request and find no proofs in an intent's Changes view exist.",
+  "intent": "P-024.I-34",
+  "useCase": "UC-078",
+  "model": "pr_ui_tests",
+  "subject": "pr_ui_tests",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "in",
+      "args": [
+        {
+          "var": "in.test"
+        },
+        {
+          "const": "proofs-tab"
+        },
+        {
+          "const": "proofs-out-of-changes"
+        }
+      ]
+    },
+    "ensures": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "out.present"
+        },
+        {
+          "const": true
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "is folded under \"The rule, as Lastro checks it\" and opens on request",
+    "intents in Changes no longer show their proofs"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

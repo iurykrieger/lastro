@@ -1,0 +1,19 @@
+{
+  "id": "UC-104",
+  "slug": "demonstrate-each-intent",
+  "name": "Demonstrate what each intent changes",
+  "description": "Each intent shows its behavior before and after in demonstrations, one tab per demonstration named by its kind: Screenshot (how a screen looks; at least this one for a layout change), Recording (a GIF or MP4 of the screen today and a rough motion mockup of the change), Flowchart (a business rule), Sequence (a new dependency or API integration), State machine (a lifecycle), Data (stored or exchanged data, as JSON and as a schema table), Examples (inputs with the value before and after, showing only the rows that change and, on request, the rows around them) and Terminal and API contract (what a command prints or an endpoint answers). A switch on the right of the tabs offers the views that fit the kind: side by side, slider, onion skin, after only, unified or changed rows only. A demonstration that can be explored opens in a canvas viewer: drag to pan, zoom with buttons or Ctrl and the wheel, double-click to fit, maximize to the whole window, Esc to close; the dotted background follows the zoom. A demonstration that could not be built carries a warning and shows each step tried with whether it worked, what is missing, and Set up this demonstration, Try again and Skip; setting up opens a panel of the repository's demonstration tools, each with its status and the demonstrations that use it, and a button that asks the agent to set them up. The side menu shows how many demonstrations need setup. Demonstrations and the repository's demonstration setup are files under .lastro/. Playwright tests cover each kind and its views, the viewer, a demonstration that could not be built and the setup panel.",
+  "history": [
+    "P-024"
+  ],
+  "surfaces": [
+    {
+      "kind": "screen",
+      "name": "Intent demonstrations",
+      "locator": "#/proposals/<id>/features/<feature>/<intent>"
+    }
+  ],
+  "dependsOn": [
+    "UC-046"
+  ]
+}

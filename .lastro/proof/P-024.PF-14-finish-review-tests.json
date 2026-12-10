@@ -1,0 +1,43 @@
+{
+  "id": "P-024.PF-14",
+  "slug": "finish-review-tests",
+  "name": "The reviewed count and Finish your review",
+  "description": "The Playwright test that reads \"You reviewed n of m intents\" before and after an action and follows Finish your review to the Conversation tab, exists.",
+  "intent": "P-024.I-09",
+  "useCase": "UC-103",
+  "model": "pr_ui_tests",
+  "subject": "pr_ui_tests",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "in",
+      "args": [
+        {
+          "var": "in.test"
+        },
+        {
+          "const": "menu-dots-and-count"
+        }
+      ]
+    },
+    "ensures": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "out.present"
+        },
+        {
+          "const": true
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "out of all of them",
+    "a \"Finish your review\" button that opens the Conversation tab"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

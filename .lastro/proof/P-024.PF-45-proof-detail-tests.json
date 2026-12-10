@@ -1,0 +1,43 @@
+{
+  "id": "P-024.PF-45",
+  "slug": "proof-detail-tests",
+  "name": "A proof shown alone",
+  "description": "The Playwright test that opens one proof and reads its result exists.",
+  "intent": "P-024.I-31",
+  "useCase": "UC-078",
+  "model": "pr_ui_tests",
+  "subject": "pr_ui_tests",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "in",
+      "args": [
+        {
+          "var": "in.test"
+        },
+        {
+          "const": "proofs-tab"
+        }
+      ]
+    },
+    "ensures": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "out.present"
+        },
+        {
+          "const": true
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "Selecting a proof shows only that proof",
+    "its result in the last run: passing, failing or not run"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

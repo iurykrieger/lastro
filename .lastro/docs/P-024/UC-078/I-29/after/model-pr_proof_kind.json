@@ -1,0 +1,9 @@
+{
+  "model": "pr_proof_kind",
+  "fields": {
+    "in.check": "enum[\"clause\",\"machine\",\"scenario\",\"driven\",\"property\"]",
+    "in.evidence": "enum[\"formal\",\"empirical\"]",
+    "in.verdict": "enum[\"none\",\"proved\",\"evidenced\",\"weak\",\"violated\"]",
+    "out.kind": "enum[\"formal\",\"sampled\",\"scenario\",\"e2e\",\"empirical\"]"
+  }
+}

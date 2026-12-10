@@ -1,0 +1,57 @@
+{
+  "id": "P-024.PF-49",
+  "slug": "observed-when-passed",
+  "name": "A passing run shows what was observed",
+  "description": "After a passing run with no counterexample, the first payload is a case whose observed output matched.",
+  "intent": "P-024.I-33",
+  "useCase": "UC-078",
+  "model": "pr_payload_order",
+  "subject": "pr_payload_order",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "and",
+      "args": [
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "in.ran"
+            },
+            {
+              "const": "passed"
+            }
+          ]
+        },
+        {
+          "op": "not",
+          "args": [
+            {
+              "var": "in.counterexample"
+            }
+          ]
+        }
+      ]
+    },
+    "ensures": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "out.first"
+        },
+        {
+          "const": "ok"
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "each input with the output expected and the output observed",
+    "each input with the output expected and the output observed",
+    "the output observed"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

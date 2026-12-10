@@ -1,0 +1,47 @@
+{
+  "model": "pr_request_changes",
+  "subject": "pr_request_changes",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "requested": false,
+        "resolved": false
+      },
+      "after": {
+        "approved": true,
+        "kept": true
+      }
+    },
+    {
+      "input": {
+        "requested": false,
+        "resolved": true
+      },
+      "after": {
+        "approved": true,
+        "kept": true
+      }
+    },
+    {
+      "input": {
+        "requested": true,
+        "resolved": false
+      },
+      "after": {
+        "approved": false,
+        "kept": true
+      }
+    },
+    {
+      "input": {
+        "requested": true,
+        "resolved": true
+      },
+      "after": {
+        "approved": true,
+        "kept": true
+      }
+    }
+  ]
+}

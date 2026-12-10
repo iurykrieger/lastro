@@ -1,0 +1,93 @@
+{
+  "id": "P-024.PF-20",
+  "slug": "global-once-every-intent",
+  "name": "The global demonstration is asked for once every intent has one",
+  "description": "Once every intent of a feature has a built demonstration, Lastro asks for the global one when it is missing or stale, and only then.",
+  "intent": "P-024.I-13",
+  "useCase": "UC-103",
+  "model": "pr_global_target",
+  "subject": "pr_global_target",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "and",
+      "args": [
+        {
+          "var": "in.built1"
+        },
+        {
+          "op": "or",
+          "args": [
+            {
+              "op": "lt",
+              "args": [
+                {
+                  "var": "in.n"
+                },
+                {
+                  "const": 2
+                }
+              ]
+            },
+            {
+              "var": "in.built2"
+            }
+          ]
+        },
+        {
+          "op": "or",
+          "args": [
+            {
+              "op": "lt",
+              "args": [
+                {
+                  "var": "in.n"
+                },
+                {
+                  "const": 3
+                }
+              ]
+            },
+            {
+              "var": "in.built3"
+            }
+          ]
+        }
+      ]
+    },
+    "ensures": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "out.target"
+        },
+        {
+          "op": "or",
+          "args": [
+            {
+              "op": "not",
+              "args": [
+                {
+                  "var": "in.hasGlobal"
+                }
+              ]
+            },
+            {
+              "var": "in.stale"
+            }
+          ]
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "once every intent of the feature has its own demonstrations",
+    "once every intent of the feature has its own demonstrations",
+    "once every intent of the feature has its own demonstrations",
+    "is built again whenever one of them changes"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

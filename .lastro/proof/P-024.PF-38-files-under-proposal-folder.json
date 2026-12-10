@@ -1,0 +1,42 @@
+{
+  "id": "P-024.PF-38",
+  "slug": "files-under-proposal-folder",
+  "name": "Demonstration files are accepted only under the proposal's folder",
+  "description": "An answer naming a file is accepted exactly when the file is under .lastro/demonstrations/<proposal>/, in either slash style.",
+  "intent": "P-024.I-26",
+  "useCase": "UC-104",
+  "model": "pr_demo_file",
+  "subject": "pr_demo_file",
+  "check": {
+    "kind": "clause",
+    "ensures": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "out.accepted"
+        },
+        {
+          "op": "in",
+          "args": [
+            {
+              "var": "in.path"
+            },
+            {
+              "const": "own-folder"
+            },
+            {
+              "const": "own-folder-backslashes"
+            }
+          ]
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "the demonstrations themselves are files under .lastro/"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

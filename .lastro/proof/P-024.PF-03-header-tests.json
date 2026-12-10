@@ -1,0 +1,46 @@
+{
+  "id": "P-024.PF-03",
+  "slug": "header-tests",
+  "name": "The header shows the language switch and the reviewer",
+  "description": "The Playwright tests that switch the language from the top bar and check the reviewer's avatar and GitHub login exist.",
+  "intent": "P-024.I-03",
+  "useCase": "UC-102",
+  "model": "pr_ui_tests",
+  "subject": "pr_ui_tests",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "in",
+      "args": [
+        {
+          "var": "in.test"
+        },
+        {
+          "const": "language-switch"
+        },
+        {
+          "const": "reviewer-header"
+        }
+      ]
+    },
+    "ensures": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "out.present"
+        },
+        {
+          "const": true
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "shows a language switch with English and Português",
+    "the signed-in reviewer's avatar, name and GitHub login"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

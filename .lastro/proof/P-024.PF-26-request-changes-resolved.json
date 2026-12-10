@@ -1,0 +1,48 @@
+{
+  "id": "P-024.PF-26",
+  "slug": "request-changes-resolved",
+  "name": "A resolved thread no longer blocks",
+  "description": "With every intent approved, the proposal is approved when no Request changes thread is open.",
+  "intent": "P-024.I-16",
+  "useCase": "UC-103",
+  "model": "pr_request_changes",
+  "subject": "pr_request_changes",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "or",
+      "args": [
+        {
+          "op": "not",
+          "args": [
+            {
+              "var": "in.requested"
+            }
+          ]
+        },
+        {
+          "var": "in.resolved"
+        }
+      ]
+    },
+    "ensures": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "out.approved"
+        },
+        {
+          "const": true
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "like any open thread it blocks approval until it is resolved",
+    "it blocks approval until it is resolved"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

@@ -1,0 +1,43 @@
+{
+  "id": "P-024.PF-58",
+  "slug": "troubleshooting-tests",
+  "name": "A failing proof's troubleshooting",
+  "description": "The Playwright test that opens a failing proof's troubleshooting with its smallest case, expectation, outcome, likely cause, log and actions exists.",
+  "intent": "P-024.I-39",
+  "useCase": "UC-105",
+  "model": "pr_ui_tests",
+  "subject": "pr_ui_tests",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "in",
+      "args": [
+        {
+          "var": "in.test"
+        },
+        {
+          "const": "runs-tab"
+        }
+      ]
+    },
+    "ensures": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "out.present"
+        },
+        {
+          "const": true
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "Selecting a failing proof opens its troubleshooting",
+    "the smallest failing case, what was expected and what happened"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

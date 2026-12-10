@@ -1,0 +1,43 @@
+{
+  "id": "P-024.PF-04",
+  "slug": "language-keeps-content-tests",
+  "name": "The language switch translates only the app's words",
+  "description": "The Playwright test that switches to Portuguese, sees the app's own words translated at once and the proposal's text unchanged, exists.",
+  "intent": "P-024.I-04",
+  "useCase": "UC-102",
+  "model": "pr_ui_tests",
+  "subject": "pr_ui_tests",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "in",
+      "args": [
+        {
+          "var": "in.test"
+        },
+        {
+          "const": "language-switch"
+        }
+      ]
+    },
+    "ensures": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "out.present"
+        },
+        {
+          "const": true
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "Switching the language translates the app's own words at once",
+    "the text of intents, features, decisions and proofs is shown as it was written"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

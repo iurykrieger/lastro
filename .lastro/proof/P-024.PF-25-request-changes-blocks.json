@@ -1,0 +1,49 @@
+{
+  "id": "P-024.PF-25",
+  "slug": "request-changes-blocks",
+  "name": "Request changes blocks approval until resolved",
+  "description": "With every intent approved, a Request changes thread that is still open keeps the proposal from being approved.",
+  "intent": "P-024.I-16",
+  "useCase": "UC-103",
+  "model": "pr_request_changes",
+  "subject": "pr_request_changes",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "and",
+      "args": [
+        {
+          "var": "in.requested"
+        },
+        {
+          "op": "not",
+          "args": [
+            {
+              "var": "in.resolved"
+            }
+          ]
+        }
+      ]
+    },
+    "ensures": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "out.approved"
+        },
+        {
+          "const": false
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "Request changes opens a thread on the intent with the reviewer's note",
+    "until it is resolved",
+    "it blocks approval until it is resolved"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

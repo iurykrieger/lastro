@@ -1,0 +1,69 @@
+{
+  "id": "P-024.PF-13",
+  "slug": "reviewed-count",
+  "name": "An intent counts once this reviewer acted on it",
+  "description": "An intent counts toward the reviewer's count exactly when they approved or amended it, it was rejected, or they opened or answered a thread on it.",
+  "intent": "P-024.I-09",
+  "useCase": "UC-103",
+  "model": "pr_reviewed",
+  "subject": "pr_reviewed",
+  "check": {
+    "kind": "clause",
+    "ensures": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "out.acted"
+        },
+        {
+          "op": "or",
+          "args": [
+            {
+              "var": "in.mine"
+            },
+            {
+              "op": "and",
+              "args": [
+                {
+                  "op": "eq",
+                  "args": [
+                    {
+                      "var": "in.status"
+                    },
+                    {
+                      "const": "rejected"
+                    }
+                  ]
+                },
+                {
+                  "op": "eq",
+                  "args": [
+                    {
+                      "var": "in.others"
+                    },
+                    {
+                      "const": 0
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "var": "in.myThread"
+            },
+            {
+              "var": "in.myComment"
+            }
+          ]
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "how many of the proposal's intents the current reviewer has acted on (approved, amended, rejected or requested changes)"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

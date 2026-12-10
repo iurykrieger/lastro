@@ -1,0 +1,43 @@
+{
+  "id": "P-024.PF-18",
+  "slug": "global-demonstration-tests",
+  "name": "A feature shows its global demonstration",
+  "description": "The Playwright test that opens a feature and finds its global demonstration under the diff exists.",
+  "intent": "P-024.I-12",
+  "useCase": "UC-103",
+  "model": "pr_ui_tests",
+  "subject": "pr_ui_tests",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "in",
+      "args": [
+        {
+          "var": "in.test"
+        },
+        {
+          "const": "global-demonstration"
+        }
+      ]
+    },
+    "ensures": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "out.present"
+        },
+        {
+          "const": true
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "Under the diff, the feature shows one demonstration of the whole feature",
+    "composed from all its intents"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

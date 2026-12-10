@@ -1,0 +1,115 @@
+{
+  "model": "pr_proof_result",
+  "subject": "pr_proof_result",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "outcome": "none",
+        "status": "passed"
+      },
+      "after": {
+        "result": "passing"
+      }
+    },
+    {
+      "input": {
+        "outcome": "none",
+        "status": "failed"
+      },
+      "after": {
+        "result": "failing"
+      }
+    },
+    {
+      "input": {
+        "outcome": "none",
+        "status": "pending"
+      },
+      "after": {
+        "result": "not-run"
+      }
+    },
+    {
+      "input": {
+        "outcome": "passed",
+        "status": "passed"
+      },
+      "after": {
+        "result": "passing"
+      }
+    },
+    {
+      "input": {
+        "outcome": "passed",
+        "status": "failed"
+      },
+      "after": {
+        "result": "passing"
+      }
+    },
+    {
+      "input": {
+        "outcome": "passed",
+        "status": "pending"
+      },
+      "after": {
+        "result": "passing"
+      }
+    },
+    {
+      "input": {
+        "outcome": "failed",
+        "status": "passed"
+      },
+      "after": {
+        "result": "failing"
+      }
+    },
+    {
+      "input": {
+        "outcome": "failed",
+        "status": "failed"
+      },
+      "after": {
+        "result": "failing"
+      }
+    },
+    {
+      "input": {
+        "outcome": "failed",
+        "status": "pending"
+      },
+      "after": {
+        "result": "failing"
+      }
+    },
+    {
+      "input": {
+        "outcome": "not-run",
+        "status": "passed"
+      },
+      "after": {
+        "result": "not-run"
+      }
+    },
+    {
+      "input": {
+        "outcome": "not-run",
+        "status": "failed"
+      },
+      "after": {
+        "result": "not-run"
+      }
+    },
+    {
+      "input": {
+        "outcome": "not-run",
+        "status": "pending"
+      },
+      "after": {
+        "result": "not-run"
+      }
+    }
+  ]
+}

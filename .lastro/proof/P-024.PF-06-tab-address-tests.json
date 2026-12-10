@@ -1,0 +1,46 @@
+{
+  "id": "P-024.PF-06",
+  "slug": "tab-address-tests",
+  "name": "Each tab has its own address",
+  "description": "The Playwright tests that open each tab by clicking and land on its address, and open an intent from its address, exist.",
+  "intent": "P-024.I-06",
+  "useCase": "UC-102",
+  "model": "pr_ui_tests",
+  "subject": "pr_ui_tests",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "in",
+      "args": [
+        {
+          "var": "in.test"
+        },
+        {
+          "const": "tabs-and-addresses"
+        },
+        {
+          "const": "line-opens-intent"
+        }
+      ]
+    },
+    "ensures": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "out.present"
+        },
+        {
+          "const": true
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "Each tab has its own address",
+    "selecting a tab or an item changes the address"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

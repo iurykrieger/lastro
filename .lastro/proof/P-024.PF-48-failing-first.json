@@ -1,0 +1,43 @@
+{
+  "id": "P-024.PF-48",
+  "slug": "failing-first",
+  "name": "Failing cases come first",
+  "description": "After a failing run, the first payload under the proof is a failing case.",
+  "intent": "P-024.I-33",
+  "useCase": "UC-078",
+  "model": "pr_payload_order",
+  "subject": "pr_payload_order",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "in.ran"
+        },
+        {
+          "const": "failed"
+        }
+      ]
+    },
+    "ensures": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "out.first"
+        },
+        {
+          "const": "failing"
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "failing cases first",
+    "failing cases first"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

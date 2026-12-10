@@ -75,6 +75,9 @@ func PreviousReviewedIntents(p Proposal) []obj {
 			continue
 		}
 		o := obj{{"slug", i.Slug}, {"status", i.Status}, {"change", i.Change}, {"useCase", UseCaseSlugOf(p, i.UseCase)}, {"description", i.Description}, {"quote", i.Source.Quote}}
+		if i.Sentence != nil {
+			o = append(o, kv{"sentenceBefore", i.Sentence.Before}, kv{"sentenceAfter", i.Sentence.After})
+		}
 		if len(i.Views) > 0 {
 			o = append(o, kv{"views", i.Views})
 		}

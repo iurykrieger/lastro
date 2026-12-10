@@ -142,6 +142,16 @@ export interface ProposalIntent {
   grounds?: Grounds;
   /** Pictures extracted with the intent (P-009). Covered by the proposal's hash, so approving the intent approves them. */
   views?: IntentView[];
+  /**
+   * The sentence of its feature's description the intent changes, before and after, copied verbatim ("" for a sentence
+   * it adds or removes). Covered by the proposal's hash. Absent on intents extracted before P-024 (D5).
+   */
+  sentence?: IntentSentence;
+}
+
+export interface IntentSentence {
+  before: string;
+  after: string;
 }
 
 /** The wording a reviewer approved before a re-extraction sent the intent back to review. */
@@ -332,6 +342,9 @@ export interface ProposeOut {
     provability: Provability;
     beyondProofReason: string; // "none" unless beyond-proof
     quote: string;
+    /** The feature's sentence before and after, verbatim; optional so that answers without them (bootstrap, older handoffs) still read. */
+    sentenceBefore?: string;
+    sentenceAfter?: string;
     replaces: ProofReplacement[];
     /** Views bound to the intent; optional so that answers without them (bootstrap) still read. */
     views?: ViewOut[];
@@ -465,6 +478,7 @@ export function proposalFromExtraction(input: ProposeInput, out: ProposeOut): Pr
       status: "proposed" as const,
       approvals: [],
       ...(checked.views.length ? { views: checked.views } : {}),
+      ...(d.sentenceBefore !== undefined || d.sentenceAfter !== undefined ? { sentence: { before: d.sentenceBefore ?? "", after: d.sentenceAfter ?? "" } } : {}),
     };
   });
 
@@ -496,6 +510,12 @@ export function proposalFromExtraction(input: ProposeInput, out: ProposeOut): Pr
     } else if (entry.change !== kinds[0]) problems.push(`${uc} (${slug}): the use-case change says ${entry.change} but its intents say ${kinds[0]}`);
     const existing = useCases.find((u) => u.id === uc);
     if (entry.change !== "remove" && !entry.after?.trim()) problems.push(`${uc} (${slug}): ${entry.change} needs the complete after description`);
+    for (const i of its.filter((x) => x.sentence)) {
+      const { before, after } = i.sentence!;
+      if (before && !(existing?.description ?? "").includes(before)) problems.push(`${i.id}: sentenceBefore is not in ${uc}'s description: "${before}"`);
+      if (after && !(entry.after ?? "").includes(after)) problems.push(`${i.id}: sentenceAfter is not in ${uc}'s after: "${after}"`);
+      if (!before && !after) problems.push(`${i.id}: sentenceBefore and sentenceAfter are both empty`);
+    }
     const links = linksOf(entry, existing, (s) => [...reserved].find(([k]) => k === s)?.[1] ?? bySlug.get(s)?.id, problems, `${uc} (${slug})`);
     changes.push({
       useCase: uc,

@@ -129,3 +129,15 @@ test("the language switch shows the app's own words in Portuguese, keeps the cho
   await page.getByLabel("Language").selectOption("en");
   await expect(page.getByRole("tab", { name: /^Proofs/ })).toBeVisible();
 });
+
+test("an intent's lines follow the sentence extraction recorded for it, not the words it shares (D5)", async ({ page }) => {
+  await page.goto("#/proposals/P-005/features/UC-001/I-02");
+  const own = page.locator('[data-testid="intent-view"][data-intent="P-005.I-02"] [data-testid="line-diff"] li');
+  await expect(own).toHaveCount(1);
+  await expect(own).toHaveAttribute("data-kind", "added");
+  await expect(own).toContainText("every express order, pays 9.90");
+  await page.goto("#/proposals/P-005/features/UC-001/I-01");
+  const first = page.locator('[data-testid="intent-view"][data-intent="P-005.I-01"] [data-testid="line-diff"] li');
+  await expect(first).toHaveCount(1);
+  await expect(first).toHaveAttribute("data-kind", "removed");
+});

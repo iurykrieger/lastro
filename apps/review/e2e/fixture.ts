@@ -297,6 +297,9 @@ function feeProof(n: number, intent: string, name: string, description: string, 
 }
 
 /** P-005: approved, with clause proofs over the shipping model that replace P-001.PF-01 (Behavior: heat map, before and after). */
+// P-005 records each intent's sentence (D5): the added line belongs to I-02 although its words are closer to I-01's.
+const EXPRESS_AFTER = "Standard orders above 150 ship free; every other order, and every express order, pays 9.90.";
+
 export function expressFee(): Proposal {
   const ucs = useCases();
   const draft: Proposal = {
@@ -310,10 +313,10 @@ export function expressFee(): Proposal {
     prose: EXPRESS_PROSE,
     baseline: baselineOf(ucs),
     intents: [
-      { id: "P-005.I-01", slug: "free-above-150", name: "Free above 150", description: "Standard orders above 150 ship free; orders up to 150 pay 9.90.", change: "modify", useCase: "UC-001", provability: "formal", source: at(EXPRESS_PROSE, "Free shipping starts above 150."), replaces: [{ proof: "P-001.PF-01", reason: "orders from 101 to 150 now pay" }], status: "approved", approvals: ["ana"] },
-      { id: "P-005.I-02", slug: "express-pays", name: "Express pays", description: "Express orders always pay 9.90.", change: "modify", useCase: "UC-001", provability: "formal", source: at(EXPRESS_PROSE, "Express always pays 9.90."), replaces: [], status: "approved", approvals: ["ana"] },
+      { id: "P-005.I-01", slug: "free-above-150", name: "Free above 150", description: "Standard orders above 150 ship free; orders up to 150 pay 9.90.", change: "modify", useCase: "UC-001", provability: "formal", source: at(EXPRESS_PROSE, "Free shipping starts above 150."), replaces: [{ proof: "P-001.PF-01", reason: "orders from 101 to 150 now pay" }], status: "approved", approvals: ["ana"], sentence: { before: ucs[0]!.description, after: "" } },
+      { id: "P-005.I-02", slug: "express-pays", name: "Express pays", description: "Express orders always pay 9.90.", change: "modify", useCase: "UC-001", provability: "formal", source: at(EXPRESS_PROSE, "Express always pays 9.90."), replaces: [], status: "approved", approvals: ["ana"], sentence: { before: "", after: EXPRESS_AFTER } },
     ],
-    useCases: [{ useCase: "UC-001", slug: "free-shipping", change: "modify", name: "Free shipping over a threshold", before: ucs[0]!.description, after: "Standard orders above 150 ship free; every other order, and every express order, pays 9.90.", intents: ["P-005.I-01", "P-005.I-02"] }],
+    useCases: [{ useCase: "UC-001", slug: "free-shipping", change: "modify", name: "Free shipping over a threshold", before: ucs[0]!.description, after: EXPRESS_AFTER, intents: ["P-005.I-01", "P-005.I-02"] }],
     decisions: [],
     threads: [],
     notPromised: [],

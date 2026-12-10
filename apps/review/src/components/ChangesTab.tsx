@@ -72,7 +72,7 @@ function Lines({ p, c, lines, mark }: { p: Proposal; c: UseCaseChange; lines: Li
 
 function useDiff(p: Proposal, c: UseCaseChange) {
   return useMemo(
-    () => featureDiff(c.change === "add" ? undefined : c.before, c.change === "remove" ? undefined : c.after, intentsOf(p, c).map((i) => ({ id: i.id, text: `${i.description} ${i.source.quote}` }))),
+    () => featureDiff(c.change === "add" ? undefined : c.before, c.change === "remove" ? undefined : c.after, intentsOf(p, c).map((i) => ({ id: i.id, text: `${i.description} ${i.source.quote}`, ...(i.sentence ? { sentence: i.sentence } : {}) }))),
     [p, c],
   );
 }

@@ -49,6 +49,7 @@ Rules:
 - "useCase" is a use-case slug: an existing slug for modify and remove, a new kebab-case slug for add.
 - "slug" (kebab-case, unique in this answer), "name" and "description" describe the intent; the description states the change in plain language.
 - "quote" is copied verbatim from the prose and anchors the intent. Never paraphrase it.
+- "sentenceBefore" is the sentence of the use case's current description that the intent changes, and "sentenceAfter" the sentence of its new description ("after") that states the change, each copied verbatim. Leave sentenceBefore empty for a sentence the intent adds (always for an add) and sentenceAfter empty for one it removes (always for a remove).
 - provability: "formal" for a pure input-to-output fact about the program's decisions, "empirical" when only running tests can check it, "beyond-proof" where proof stops. beyondProofReason is "none" unless beyond-proof: external-code, world-facts, termination-timing, human-judgment or unstated.
 - replaces: for a modify, list each existing proof of that use case whose guarantee the new behavior contradicts, with the reason in plain words. List only proofs of the same use case; leave it empty when nothing breaks. For an add or a remove, leave it empty (the SDK fills it for a remove).
 - useCases: exactly one entry per touched use case, with the same change as its intents, its name, and "after": the complete new description with every intent combined (empty for a remove). Write the whole behavior, not a diff.
@@ -89,7 +90,7 @@ export const PROPOSE_SCHEMA = {
       items: {
         type: "object",
         additionalProperties: false,
-        required: ["slug", "name", "description", "change", "useCase", "provability", "beyondProofReason", "quote", "replaces", "views"],
+        required: ["slug", "name", "description", "change", "useCase", "provability", "beyondProofReason", "quote", "sentenceBefore", "sentenceAfter", "replaces", "views"],
         properties: {
           slug: STR,
           name: STR,
@@ -99,6 +100,8 @@ export const PROPOSE_SCHEMA = {
           provability: { type: "string", enum: ["formal", "empirical", "beyond-proof"] },
           beyondProofReason: { type: "string", enum: ["none", ...BEYOND_PROOF_REASONS] },
           quote: STR,
+          sentenceBefore: STR,
+          sentenceAfter: STR,
           replaces: {
             type: "array",
             items: { type: "object", additionalProperties: false, required: ["proof", "reason"], properties: { proof: STR, reason: STR } },
@@ -170,7 +173,7 @@ export function viewModels(models?: Record<string, Model | MachineModel>) {
 export function previousReviewedIntents(p: Proposal) {
   return p.intents
     .filter((i) => i.status !== "proposed")
-    .map((i) => ({ slug: i.slug, status: i.status, change: i.change, useCase: useCaseSlugOf(p, i.useCase), description: i.description, quote: i.source.quote, ...(i.views?.length ? { views: i.views } : {}) }));
+    .map((i) => ({ slug: i.slug, status: i.status, change: i.change, useCase: useCaseSlugOf(p, i.useCase), description: i.description, quote: i.source.quote, ...(i.sentence ? { sentenceBefore: i.sentence.before, sentenceAfter: i.sentence.after } : {}), ...(i.views?.length ? { views: i.views } : {}) }));
 }
 
 /** The extract step: prose against the use cases, checked into an open proposal. */

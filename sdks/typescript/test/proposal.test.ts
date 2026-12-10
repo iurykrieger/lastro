@@ -670,3 +670,29 @@ test("cli: demonstrate hands each intent's demonstrations to the agent, then the
   r = await cli(["demonstrate", "P-001", "--intents", "I-01", ...ws]);
   assert.deepEqual((r.body.demonstrations as { intent: string | null; stale?: boolean }[]).find((d) => d.intent === null)?.stale, true);
 });
+
+test("propose: each intent records its feature's sentence before and after, verbatim, under the proposal's hash (P-024, D5)", async () => {
+  const useCases = await appliedP1();
+  const before = useCases[0]!.description;
+  const base = { id: "P-002", prose: "Orders of 150 or more ship free.", submittedBy: "ana", useCases, policy };
+  const after = "Orders of 150 or more and members ship free; every other order pays 15.";
+  const intent = { slug: "x", name: "x", description: "x", change: "modify" as const, useCase: "charge-shipping", provability: "formal" as const, beyondProofReason: "none", quote: "Orders of 150 or more ship free.", replaces: [] as { proof: string; reason: string }[] };
+  const out = (i: object): ProposeOut => ({ name: "n", slug: "n", description: "", intents: [{ ...intent, ...i }], useCases: [{ slug: "charge-shipping", change: "modify", name: "Charge shipping", after }], decisions: [], notPromised: [] });
+  const p = proposalFromExtraction(base, out({ sentenceBefore: before, sentenceAfter: after }));
+  assert.deepEqual(p.intents[0]!.sentence, { before, after });
+  const older = proposalFromExtraction(base, out({}));
+  assert.equal(older.intents[0]!.sentence, undefined, "an answer without sentences reads as before");
+  const approved = (x: Proposal) => approveProposal(reviewProposal(x, "ana").approveAll().done(), useCases).hash;
+  assert.notEqual(approved(p), approved(older), "the hash covers the sentences");
+  const problems = (i: object) => {
+    try {
+      proposalFromExtraction(base, out(i));
+      return "";
+    } catch (e) {
+      return (e as ProposalError).problems.join();
+    }
+  };
+  assert.match(problems({ sentenceBefore: "Members pay double.", sentenceAfter: after }), /sentenceBefore is not in UC-001's description/);
+  assert.match(problems({ sentenceBefore: "", sentenceAfter: "Gold ships free." }), /sentenceAfter is not in UC-001's after/);
+  assert.match(problems({ sentenceBefore: "", sentenceAfter: "" }), /both empty/);
+});

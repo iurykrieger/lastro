@@ -100,6 +100,7 @@ export type {
   Proposal,
   ProposalDecision,
   ProposalIntent,
+  IntentSentence,
   PreviousWording,
   ProposalIntentStatus,
   ProposalPolicy,

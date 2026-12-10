@@ -49,16 +49,33 @@ function overlap(a: Set<string>, b: Set<string>): number {
   return n / a.size;
 }
 
+/** An intent as the diff needs it: its words, and the sentence extraction recorded for it when there is one (D5). */
+export interface DiffIntent {
+  id: string;
+  text: string;
+  sentence?: { before: string; after: string };
+}
+
+const flat = (s: string) => s.replace(/\s+/g, " ").trim();
+
 /**
- * Each changed line goes to the intent whose words it shares most (decision D5's fallback until extraction records
- * each intent's sentence). With one intent, every changed line is its own.
+ * Each changed line goes to the intent whose recorded sentence holds it (decision D5): a removed line to the intent
+ * whose sentence before holds it, an added one to the intent whose sentence after does. A line no recorded sentence
+ * holds (and every line of a proposal extracted before D5) goes to the intent whose words it shares most. With one
+ * intent, every changed line is its own.
  */
-export function assign(lines: Line[], intents: { id: string; text: string }[]): Line[] {
+export function assign(lines: Line[], intents: DiffIntent[]): Line[] {
   if (!intents.length) return lines;
   const bags = intents.map((i) => ({ id: i.id, bag: words(i.text) }));
   return lines.map((l) => {
     if (l.kind === "same") return l;
     if (bags.length === 1) return { ...l, intent: bags[0]!.id };
+    const text = flat(l.text);
+    const owner = intents.find((i) => {
+      const s = flat((l.kind === "removed" ? i.sentence?.before : i.sentence?.after) ?? "");
+      return !!s && (s.includes(text) || text.includes(s));
+    });
+    if (owner) return { ...l, intent: owner.id };
     const w = words(l.text);
     let best = bags[0]!;
     let score = -1;
@@ -74,6 +91,6 @@ export function assign(lines: Line[], intents: { id: string; text: string }[]): 
 }
 
 /** A feature's diff, each changed line with its intent. */
-export function featureDiff(before: string | undefined, after: string | undefined, intents: { id: string; text: string }[]): Line[] {
+export function featureDiff(before: string | undefined, after: string | undefined, intents: DiffIntent[]): Line[] {
   return assign(lineDiff(sentences(before), sentences(after)), intents);
 }

@@ -1,0 +1,40 @@
+{
+  "tools": [
+    {
+      "id": "app",
+      "name": "Starting the app",
+      "status": "ready",
+      "note": "npm install, npm run build -w lastro and build:ui -w @lastro/review, then lastro ui --serve on the review app's fixture workspace (before: port 5242, after: port 5241)."
+    },
+    {
+      "id": "browser",
+      "name": "A browser driver",
+      "status": "ready",
+      "note": "Playwright with Chromium, from apps/review's dev dependencies."
+    },
+    {
+      "id": "code",
+      "name": "Reading the code",
+      "status": "ready",
+      "note": "The repository and its git history; a second worktree at 6f6d7d8 holds the app before P-024."
+    },
+    {
+      "id": "gh",
+      "name": "A signed-in GitHub CLI",
+      "status": "unknown",
+      "note": "Not used: no demonstration needed GitHub."
+    },
+    {
+      "id": "staging",
+      "name": "A staging address",
+      "status": "missing",
+      "note": "The review app has no staging deployment; the local fixture workspace stands in."
+    },
+    {
+      "id": "video",
+      "name": "A video encoder",
+      "status": "ready",
+      "note": "Playwright's own recorder writes WebM; ffmpeg is not installed and was not needed."
+    }
+  ]
+}

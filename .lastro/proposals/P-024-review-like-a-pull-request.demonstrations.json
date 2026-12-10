@@ -1,0 +1,2320 @@
+{
+  "proposal": "P-024",
+  "demonstrations": [
+    {
+      "intent": "P-024.I-01",
+      "useCase": "UC-102",
+      "kind": "screenshot",
+      "title": "Say feature, never use case",
+      "status": "built",
+      "before": [
+        ".lastro/demonstrations/P-024/before-usecases.png"
+      ],
+      "after": [
+        ".lastro/demonstrations/P-024/I-01-after.png"
+      ],
+      "rows": [],
+      "tools": [
+        "app",
+        "browser"
+      ],
+      "steps": [
+        {
+          "step": "Check out the commit before P-024's app changes (6f6d7d8) in a separate worktree, install and build it",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Serve the review app's fixture workspace with that build (lastro ui --serve)",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Take the screenshot before-usecases.png of the same page before the change",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Serve the review app's fixture workspace with the current build",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Open #/usecases in the review app after P-024",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Take the screenshot I-01-after.png",
+          "ok": true,
+          "missing": ""
+        }
+      ]
+    },
+    {
+      "intent": "P-024.I-02",
+      "useCase": "UC-102",
+      "kind": "screenshot",
+      "title": "Ids only as pills in a card's corner",
+      "status": "built",
+      "before": [
+        ".lastro/demonstrations/P-024/before-changes.png"
+      ],
+      "after": [
+        ".lastro/demonstrations/P-024/I-02-after.png"
+      ],
+      "rows": [],
+      "tools": [
+        "app",
+        "browser"
+      ],
+      "steps": [
+        {
+          "step": "Check out the commit before P-024's app changes (6f6d7d8) in a separate worktree, install and build it",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Serve the review app's fixture workspace with that build (lastro ui --serve)",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Take the screenshot before-changes.png of the same page before the change",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Serve the review app's fixture workspace with the current build",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Open #/proposals/P-002/features/UC-001/I-01 in the review app after P-024",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Take the screenshot I-02-after.png",
+          "ok": true,
+          "missing": ""
+        }
+      ]
+    },
+    {
+      "intent": "P-024.I-03",
+      "useCase": "UC-102",
+      "kind": "screenshot",
+      "title": "Language switch and reviewer in the top bar",
+      "status": "built",
+      "before": [
+        ".lastro/demonstrations/P-024/before-topbar.png"
+      ],
+      "after": [
+        ".lastro/demonstrations/P-024/I-03-after.png"
+      ],
+      "rows": [],
+      "tools": [
+        "app",
+        "browser"
+      ],
+      "steps": [
+        {
+          "step": "Check out the commit before P-024's app changes (6f6d7d8) in a separate worktree, install and build it",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Serve the review app's fixture workspace with that build (lastro ui --serve)",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Take the screenshot before-topbar.png of the same page before the change",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Serve the review app's fixture workspace with the current build",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Open #/proposals/P-002 in the review app after P-024",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Take the screenshot I-03-after.png",
+          "ok": true,
+          "missing": ""
+        }
+      ]
+    },
+    {
+      "intent": "P-024.I-04",
+      "useCase": "UC-102",
+      "kind": "screenshot",
+      "title": "The switch changes only the app's words",
+      "status": "built",
+      "before": [
+        ".lastro/demonstrations/P-024/before-changes.png"
+      ],
+      "after": [
+        ".lastro/demonstrations/P-024/I-04-after.png"
+      ],
+      "rows": [],
+      "tools": [
+        "app",
+        "browser"
+      ],
+      "steps": [
+        {
+          "step": "Check out the commit before P-024's app changes (6f6d7d8) in a separate worktree, install and build it",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Serve the review app's fixture workspace with that build (lastro ui --serve)",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Take the screenshot before-changes.png of the same page before the change",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Serve the review app's fixture workspace with the current build",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Open #/proposals/P-002/features/UC-001/I-01 in the review app after P-024",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Switch the language to Português",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Take the screenshot I-04-after.png",
+          "ok": true,
+          "missing": ""
+        }
+      ]
+    },
+    {
+      "intent": "P-024.I-05",
+      "useCase": "UC-102",
+      "kind": "screenshot",
+      "title": "One header line and four tabs",
+      "status": "built",
+      "before": [
+        ".lastro/demonstrations/P-024/before-conversation.png"
+      ],
+      "after": [
+        ".lastro/demonstrations/P-024/I-05-after.png"
+      ],
+      "rows": [],
+      "tools": [
+        "app",
+        "browser"
+      ],
+      "steps": [
+        {
+          "step": "Check out the commit before P-024's app changes (6f6d7d8) in a separate worktree, install and build it",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Serve the review app's fixture workspace with that build (lastro ui --serve)",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Take the screenshot before-conversation.png of the same page before the change",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Serve the review app's fixture workspace with the current build",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Open #/proposals/P-002 in the review app after P-024",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Take the screenshot I-05-after.png",
+          "ok": true,
+          "missing": ""
+        }
+      ]
+    },
+    {
+      "intent": "P-024.I-06",
+      "useCase": "UC-102",
+      "kind": "examples",
+      "title": "What each address opens",
+      "status": "built",
+      "before": [],
+      "after": [],
+      "tools": [
+        "app",
+        "browser"
+      ],
+      "rows": [
+        {
+          "input": "#/proposals/P-002/conversation",
+          "before": "tab Conversation, \"Raise the free shipping threshold In review\"",
+          "after": "tab Conversation, \"Raise the free shipping threshold In review\"",
+          "changed": false
+        },
+        {
+          "input": "#/proposals/P-002/features",
+          "before": "tab Conversation, \"Raise the free shipping threshold In review\"",
+          "after": "tab Changes, \"Raise the free shipping threshold In review\"",
+          "changed": true
+        },
+        {
+          "input": "#/proposals/P-002/features/UC-001/I-02",
+          "before": "tab Conversation, \"Raise the free shipping threshold In review\"",
+          "after": "tab Changes, intent \"Express is never free\"",
+          "changed": true
+        },
+        {
+          "input": "#/proposals/P-002/proofs",
+          "before": "tab Proofs, \"Raise the free shipping threshold In review\"",
+          "after": "tab Proofs, \"Raise the free shipping threshold In review\"",
+          "changed": false
+        },
+        {
+          "input": "#/proposals/P-003/runs",
+          "before": "tab Conversation, \"Discount codes Proving\"",
+          "after": "tab Runs, \"Discount codes Proving\"",
+          "changed": true
+        }
+      ],
+      "steps": [
+        {
+          "step": "Open each address in the old app (6f6d7d8) and read the selected tab and heading",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Open each address in the current app and read the same",
+          "ok": true,
+          "missing": ""
+        }
+      ]
+    },
+    {
+      "intent": "P-024.I-07",
+      "useCase": "UC-102",
+      "kind": "terminal",
+      "title": "The page's Playwright tests",
+      "status": "built",
+      "before": [
+        ".lastro/demonstrations/P-024/I-07-tests-before.txt"
+      ],
+      "after": [
+        ".lastro/demonstrations/P-024/I-07-tests-after.txt"
+      ],
+      "rows": [],
+      "tools": [
+        "code"
+      ],
+      "steps": [
+        {
+          "step": "Run the command in the worktree before P-024 (6f6d7d8)",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Run the same command on the current tree",
+          "ok": true,
+          "missing": ""
+        }
+      ]
+    },
+    {
+      "intent": "P-024.I-08",
+      "useCase": "UC-103",
+      "kind": "screenshot",
+      "title": "A side menu of features and their intents",
+      "status": "built",
+      "before": [
+        ".lastro/demonstrations/P-024/before-changes.png"
+      ],
+      "after": [
+        ".lastro/demonstrations/P-024/I-08-after.png"
+      ],
+      "rows": [],
+      "tools": [
+        "app",
+        "browser"
+      ],
+      "steps": [
+        {
+          "step": "Check out the commit before P-024's app changes (6f6d7d8) in a separate worktree, install and build it",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Serve the review app's fixture workspace with that build (lastro ui --serve)",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Take the screenshot before-changes.png of the same page before the change",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Serve the review app's fixture workspace with the current build",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Open #/proposals/P-002/features/UC-001 in the review app after P-024",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Take the screenshot I-08-after.png",
+          "ok": true,
+          "missing": ""
+        }
+      ]
+    },
+    {
+      "intent": "P-024.I-09",
+      "useCase": "UC-103",
+      "kind": "screenshot",
+      "title": "How many intents you reviewed",
+      "status": "built",
+      "before": [
+        ".lastro/demonstrations/P-024/before-changes.png"
+      ],
+      "after": [
+        ".lastro/demonstrations/P-024/I-09-after.png"
+      ],
+      "rows": [],
+      "tools": [
+        "app",
+        "browser"
+      ],
+      "steps": [
+        {
+          "step": "Check out the commit before P-024's app changes (6f6d7d8) in a separate worktree, install and build it",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Serve the review app's fixture workspace with that build (lastro ui --serve)",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Take the screenshot before-changes.png of the same page before the change",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Serve the review app's fixture workspace with the current build",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Open #/proposals/P-002/features in the review app after P-024",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Take the screenshot I-09-after.png",
+          "ok": true,
+          "missing": ""
+        }
+      ]
+    },
+    {
+      "intent": "P-024.I-10",
+      "useCase": "UC-103",
+      "kind": "screenshot",
+      "title": "A feature shows its text as a line diff",
+      "status": "built",
+      "before": [
+        ".lastro/demonstrations/P-024/before-changes.png"
+      ],
+      "after": [
+        ".lastro/demonstrations/P-024/I-10-after.png"
+      ],
+      "rows": [],
+      "tools": [
+        "app",
+        "browser"
+      ],
+      "steps": [
+        {
+          "step": "Check out the commit before P-024's app changes (6f6d7d8) in a separate worktree, install and build it",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Serve the review app's fixture workspace with that build (lastro ui --serve)",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Take the screenshot before-changes.png of the same page before the change",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Serve the review app's fixture workspace with the current build",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Open #/proposals/P-002/features/UC-001 in the review app after P-024",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Take the screenshot I-10-after.png",
+          "ok": true,
+          "missing": ""
+        }
+      ]
+    },
+    {
+      "intent": "P-024.I-11",
+      "useCase": "UC-103",
+      "kind": "screenshot",
+      "title": "A changed line opens its intent",
+      "status": "built",
+      "before": [
+        ".lastro/demonstrations/P-024/before-changes.png"
+      ],
+      "after": [
+        ".lastro/demonstrations/P-024/I-11-after.png"
+      ],
+      "rows": [],
+      "tools": [
+        "app",
+        "browser"
+      ],
+      "steps": [
+        {
+          "step": "Check out the commit before P-024's app changes (6f6d7d8) in a separate worktree, install and build it",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Serve the review app's fixture workspace with that build (lastro ui --serve)",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Take the screenshot before-changes.png of the same page before the change",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Serve the review app's fixture workspace with the current build",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Open #/proposals/P-002/features/UC-001 in the review app after P-024",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Select the feature's first changed line",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Take the screenshot I-11-after.png",
+          "ok": true,
+          "missing": ""
+        }
+      ]
+    },
+    {
+      "intent": "P-024.I-12",
+      "useCase": "UC-103",
+      "kind": "screenshot",
+      "title": "One global demonstration per feature",
+      "status": "built",
+      "before": [
+        ".lastro/demonstrations/P-024/before-changes-uc003.png"
+      ],
+      "after": [
+        ".lastro/demonstrations/P-024/I-12-after.png"
+      ],
+      "rows": [],
+      "tools": [
+        "app",
+        "browser"
+      ],
+      "steps": [
+        {
+          "step": "Check out the commit before P-024's app changes (6f6d7d8) in a separate worktree, install and build it",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Serve the review app's fixture workspace with that build (lastro ui --serve)",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Take the screenshot before-changes-uc003.png of the same page before the change",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Serve the review app's fixture workspace with the current build",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Open #/proposals/P-002/features/UC-003 in the review app after P-024",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Take the screenshot I-12-after.png",
+          "ok": true,
+          "missing": ""
+        }
+      ]
+    },
+    {
+      "intent": "P-024.I-13",
+      "useCase": "UC-103",
+      "kind": "screenshot",
+      "title": "The global demonstration waits for its intents",
+      "status": "built",
+      "before": [
+        ".lastro/demonstrations/P-024/before-changes-uc003.png"
+      ],
+      "after": [
+        ".lastro/demonstrations/P-024/I-13-after.png"
+      ],
+      "rows": [],
+      "tools": [
+        "app",
+        "browser"
+      ],
+      "steps": [
+        {
+          "step": "Check out the commit before P-024's app changes (6f6d7d8) in a separate worktree, install and build it",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Serve the review app's fixture workspace with that build (lastro ui --serve)",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Take the screenshot before-changes-uc003.png of the same page before the change",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Serve the review app's fixture workspace with the current build",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Open #/proposals/P-002/features/UC-001 in the review app after P-024",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Take the screenshot I-13-after.png",
+          "ok": true,
+          "missing": ""
+        }
+      ]
+    },
+    {
+      "intent": "P-024.I-14",
+      "useCase": "UC-103",
+      "kind": "screenshot",
+      "title": "One intent at a time",
+      "status": "built",
+      "before": [
+        ".lastro/demonstrations/P-024/before-changes.png"
+      ],
+      "after": [
+        ".lastro/demonstrations/P-024/I-14-after.png"
+      ],
+      "rows": [],
+      "tools": [
+        "app",
+        "browser"
+      ],
+      "steps": [
+        {
+          "step": "Check out the commit before P-024's app changes (6f6d7d8) in a separate worktree, install and build it",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Serve the review app's fixture workspace with that build (lastro ui --serve)",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Take the screenshot before-changes.png of the same page before the change",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Serve the review app's fixture workspace with the current build",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Open #/proposals/P-002/features/UC-001/I-01 in the review app after P-024",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Take the screenshot I-14-after.png",
+          "ok": true,
+          "missing": ""
+        }
+      ]
+    },
+    {
+      "intent": "P-024.I-15",
+      "useCase": "UC-103",
+      "kind": "examples",
+      "title": "Where Next intent goes, through P-002",
+      "status": "built",
+      "before": [],
+      "after": [],
+      "tools": [
+        "app",
+        "browser"
+      ],
+      "rows": [
+        {
+          "input": "Next intent on /proposals/P-002/features/UC-001/I-01",
+          "before": "no Next intent button",
+          "after": "/proposals/P-002/features/UC-001/I-02",
+          "changed": true
+        },
+        {
+          "input": "Next intent on /proposals/P-002/features/UC-001/I-02",
+          "before": "no Next intent button",
+          "after": "/proposals/P-002/features/UC-003/I-03",
+          "changed": true
+        },
+        {
+          "input": "Next intent on /proposals/P-002/features/UC-003/I-03",
+          "before": "no Next intent button",
+          "after": "no Next intent: the last intent",
+          "changed": true
+        }
+      ],
+      "steps": [
+        {
+          "step": "Open P-002's first intent and select Next intent until the last one",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Look for Next intent in the old app (6f6d7d8): there is none",
+          "ok": true,
+          "missing": ""
+        }
+      ]
+    },
+    {
+      "intent": "P-024.I-16",
+      "useCase": "UC-103",
+      "kind": "screenshot",
+      "title": "Request changes",
+      "status": "built",
+      "before": [
+        ".lastro/demonstrations/P-024/before-changes.png"
+      ],
+      "after": [
+        ".lastro/demonstrations/P-024/I-16-after.png"
+      ],
+      "rows": [],
+      "tools": [
+        "app",
+        "browser"
+      ],
+      "steps": [
+        {
+          "step": "Check out the commit before P-024's app changes (6f6d7d8) in a separate worktree, install and build it",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Serve the review app's fixture workspace with that build (lastro ui --serve)",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Take the screenshot before-changes.png of the same page before the change",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Serve the review app's fixture workspace with the current build",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Open #/proposals/P-002/features/UC-001/I-01 in the review app after P-024",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Select Request changes",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Take the screenshot I-16-after.png",
+          "ok": true,
+          "missing": ""
+        }
+      ]
+    },
+    {
+      "intent": "P-024.I-17",
+      "useCase": "UC-103",
+      "kind": "terminal",
+      "title": "The Changes tab's Playwright tests",
+      "status": "built",
+      "before": [
+        ".lastro/demonstrations/P-024/I-17-tests-before.txt"
+      ],
+      "after": [
+        ".lastro/demonstrations/P-024/I-17-tests-after.txt"
+      ],
+      "rows": [],
+      "tools": [
+        "code"
+      ],
+      "steps": [
+        {
+          "step": "Run the command in the worktree before P-024 (6f6d7d8)",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Run the same command on the current tree",
+          "ok": true,
+          "missing": ""
+        }
+      ]
+    },
+    {
+      "intent": "P-024.I-18",
+      "useCase": "UC-104",
+      "kind": "screenshot",
+      "title": "Demonstrations in tabs named by kind",
+      "status": "built",
+      "before": [
+        ".lastro/demonstrations/P-024/before-changes.png"
+      ],
+      "after": [
+        ".lastro/demonstrations/P-024/I-18-after.png"
+      ],
+      "rows": [],
+      "tools": [
+        "app",
+        "browser"
+      ],
+      "steps": [
+        {
+          "step": "Check out the commit before P-024's app changes (6f6d7d8) in a separate worktree, install and build it",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Serve the review app's fixture workspace with that build (lastro ui --serve)",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Take the screenshot before-changes.png of the same page before the change",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Serve the review app's fixture workspace with the current build",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Open #/proposals/P-002/features/UC-003/I-03 in the review app after P-024",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Take the screenshot I-18-after.png",
+          "ok": true,
+          "missing": ""
+        }
+      ]
+    },
+    {
+      "intent": "P-024.I-19",
+      "useCase": "UC-104",
+      "kind": "screenshot",
+      "title": "A layout change always has a Screenshot",
+      "status": "built",
+      "before": [
+        ".lastro/demonstrations/P-024/before-changes.png"
+      ],
+      "after": [
+        ".lastro/demonstrations/P-024/I-19-after.png"
+      ],
+      "rows": [],
+      "tools": [
+        "app",
+        "browser"
+      ],
+      "steps": [
+        {
+          "step": "Check out the commit before P-024's app changes (6f6d7d8) in a separate worktree, install and build it",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Serve the review app's fixture workspace with that build (lastro ui --serve)",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Take the screenshot before-changes.png of the same page before the change",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Serve the review app's fixture workspace with the current build",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Open #/proposals/P-002/features/UC-001/I-01 in the review app after P-024",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Take the screenshot I-19-after.png",
+          "ok": true,
+          "missing": ""
+        }
+      ]
+    },
+    {
+      "intent": "P-024.I-20",
+      "useCase": "UC-104",
+      "kind": "screenshot",
+      "title": "Examples show the rows that change",
+      "status": "built",
+      "before": [
+        ".lastro/demonstrations/P-024/before-changes.png"
+      ],
+      "after": [
+        ".lastro/demonstrations/P-024/I-20-after.png"
+      ],
+      "rows": [],
+      "tools": [
+        "app",
+        "browser"
+      ],
+      "steps": [
+        {
+          "step": "Check out the commit before P-024's app changes (6f6d7d8) in a separate worktree, install and build it",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Serve the review app's fixture workspace with that build (lastro ui --serve)",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Take the screenshot before-changes.png of the same page before the change",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Serve the review app's fixture workspace with the current build",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Open #/proposals/P-002/features/UC-001/I-01 in the review app after P-024",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Open the Examples tab and turn on the edges",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Take the screenshot I-20-after.png",
+          "ok": true,
+          "missing": ""
+        }
+      ]
+    },
+    {
+      "intent": "P-024.I-21",
+      "useCase": "UC-104",
+      "kind": "screenshot",
+      "title": "Each kind has its view modes",
+      "status": "built",
+      "before": [
+        ".lastro/demonstrations/P-024/before-changes.png"
+      ],
+      "after": [
+        ".lastro/demonstrations/P-024/I-21-after.png"
+      ],
+      "rows": [],
+      "tools": [
+        "app",
+        "browser"
+      ],
+      "steps": [
+        {
+          "step": "Check out the commit before P-024's app changes (6f6d7d8) in a separate worktree, install and build it",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Serve the review app's fixture workspace with that build (lastro ui --serve)",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Take the screenshot before-changes.png of the same page before the change",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Serve the review app's fixture workspace with the current build",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Open #/proposals/P-002/features/UC-001/I-01 in the review app after P-024",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Switch the view to Onion skin",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Take the screenshot I-21-after.png",
+          "ok": true,
+          "missing": ""
+        }
+      ]
+    },
+    {
+      "intent": "P-024.I-22",
+      "useCase": "UC-104",
+      "kind": "screenshot",
+      "title": "Explore a demonstration like a design canvas",
+      "status": "built",
+      "before": [
+        ".lastro/demonstrations/P-024/before-changes.png"
+      ],
+      "after": [
+        ".lastro/demonstrations/P-024/I-22-after.png"
+      ],
+      "rows": [],
+      "tools": [
+        "app",
+        "browser"
+      ],
+      "steps": [
+        {
+          "step": "Check out the commit before P-024's app changes (6f6d7d8) in a separate worktree, install and build it",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Serve the review app's fixture workspace with that build (lastro ui --serve)",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Take the screenshot before-changes.png of the same page before the change",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Serve the review app's fixture workspace with the current build",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Open #/proposals/P-002/features/UC-001/I-01 in the review app after P-024",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Explore the screenshot, maximize the viewer and zoom in",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Take the screenshot I-22-after.png",
+          "ok": true,
+          "missing": ""
+        }
+      ]
+    },
+    {
+      "intent": "P-024.I-23",
+      "useCase": "UC-104",
+      "kind": "screenshot",
+      "title": "A demonstration that could not be built says why",
+      "status": "built",
+      "before": [
+        ".lastro/demonstrations/P-024/before-changes.png"
+      ],
+      "after": [
+        ".lastro/demonstrations/P-024/I-23-after.png"
+      ],
+      "rows": [],
+      "tools": [
+        "app",
+        "browser"
+      ],
+      "steps": [
+        {
+          "step": "Check out the commit before P-024's app changes (6f6d7d8) in a separate worktree, install and build it",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Serve the review app's fixture workspace with that build (lastro ui --serve)",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Take the screenshot before-changes.png of the same page before the change",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Serve the review app's fixture workspace with the current build",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Open #/proposals/P-002/features/UC-001/I-02 in the review app after P-024",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Take the screenshot I-23-after.png",
+          "ok": true,
+          "missing": ""
+        }
+      ]
+    },
+    {
+      "intent": "P-024.I-24",
+      "useCase": "UC-104",
+      "kind": "screenshot",
+      "title": "A panel of the repository's demonstration tools",
+      "status": "built",
+      "before": [
+        ".lastro/demonstrations/P-024/before-changes.png"
+      ],
+      "after": [
+        ".lastro/demonstrations/P-024/I-24-after.png"
+      ],
+      "rows": [],
+      "tools": [
+        "app",
+        "browser"
+      ],
+      "steps": [
+        {
+          "step": "Check out the commit before P-024's app changes (6f6d7d8) in a separate worktree, install and build it",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Serve the review app's fixture workspace with that build (lastro ui --serve)",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Take the screenshot before-changes.png of the same page before the change",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Serve the review app's fixture workspace with the current build",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Open #/proposals/P-002/features/UC-001/I-02 in the review app after P-024",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Select Set up this demonstration",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Take the screenshot I-24-after.png",
+          "ok": true,
+          "missing": ""
+        }
+      ]
+    },
+    {
+      "intent": "P-024.I-25",
+      "useCase": "UC-104",
+      "kind": "screenshot",
+      "title": "How many demonstrations need setup",
+      "status": "built",
+      "before": [
+        ".lastro/demonstrations/P-024/before-changes.png"
+      ],
+      "after": [
+        ".lastro/demonstrations/P-024/I-25-after.png"
+      ],
+      "rows": [],
+      "tools": [
+        "app",
+        "browser"
+      ],
+      "steps": [
+        {
+          "step": "Check out the commit before P-024's app changes (6f6d7d8) in a separate worktree, install and build it",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Serve the review app's fixture workspace with that build (lastro ui --serve)",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Take the screenshot before-changes.png of the same page before the change",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Serve the review app's fixture workspace with the current build",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Open #/proposals/P-002/features in the review app after P-024",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Take the screenshot I-25-after.png",
+          "ok": true,
+          "missing": ""
+        }
+      ]
+    },
+    {
+      "intent": "P-024.I-26",
+      "useCase": "UC-104",
+      "kind": "terminal",
+      "title": "Where demonstrations are kept",
+      "status": "built",
+      "before": [
+        ".lastro/demonstrations/P-024/I-26-files-before.txt"
+      ],
+      "after": [
+        ".lastro/demonstrations/P-024/I-26-files-after.txt"
+      ],
+      "rows": [],
+      "tools": [
+        "code"
+      ],
+      "steps": [
+        {
+          "step": "Run the command in the worktree before P-024 (6f6d7d8)",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Run the same command on the current tree",
+          "ok": true,
+          "missing": ""
+        }
+      ]
+    },
+    {
+      "intent": "P-024.I-27",
+      "useCase": "UC-104",
+      "kind": "terminal",
+      "title": "The demonstrations' Playwright tests",
+      "status": "built",
+      "before": [
+        ".lastro/demonstrations/P-024/I-27-tests-before.txt"
+      ],
+      "after": [
+        ".lastro/demonstrations/P-024/I-27-tests-after.txt"
+      ],
+      "rows": [],
+      "tools": [
+        "code"
+      ],
+      "steps": [
+        {
+          "step": "Run the command in the worktree before P-024 (6f6d7d8)",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Run the same command on the current tree",
+          "ok": true,
+          "missing": ""
+        }
+      ]
+    },
+    {
+      "intent": "P-024.I-28",
+      "useCase": "UC-078",
+      "kind": "screenshot",
+      "title": "Proofs: a side menu of intents and their proofs",
+      "status": "built",
+      "before": [
+        ".lastro/demonstrations/P-024/before-proofs-p005.png"
+      ],
+      "after": [
+        ".lastro/demonstrations/P-024/I-28-after.png"
+      ],
+      "rows": [],
+      "tools": [
+        "app",
+        "browser"
+      ],
+      "steps": [
+        {
+          "step": "Check out the commit before P-024's app changes (6f6d7d8) in a separate worktree, install and build it",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Serve the review app's fixture workspace with that build (lastro ui --serve)",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Take the screenshot before-proofs-p005.png of the same page before the change",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Serve the review app's fixture workspace with the current build",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Open #/proposals/P-005/proofs in the review app after P-024",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Take the screenshot I-28-after.png",
+          "ok": true,
+          "missing": ""
+        }
+      ]
+    },
+    {
+      "intent": "P-024.I-29",
+      "useCase": "UC-078",
+      "kind": "screenshot",
+      "title": "An intent without proofs says when they come",
+      "status": "built",
+      "before": [
+        ".lastro/demonstrations/P-024/before-proofs-p002.png"
+      ],
+      "after": [
+        ".lastro/demonstrations/P-024/I-29-after.png"
+      ],
+      "rows": [],
+      "tools": [
+        "app",
+        "browser"
+      ],
+      "steps": [
+        {
+          "step": "Check out the commit before P-024's app changes (6f6d7d8) in a separate worktree, install and build it",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Serve the review app's fixture workspace with that build (lastro ui --serve)",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Take the screenshot before-proofs-p002.png of the same page before the change",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Serve the review app's fixture workspace with the current build",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Open #/proposals/P-002/proofs/I-01 in the review app after P-024",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Take the screenshot I-29-after.png",
+          "ok": true,
+          "missing": ""
+        }
+      ]
+    },
+    {
+      "intent": "P-024.I-30",
+      "useCase": "UC-078",
+      "kind": "screenshot",
+      "title": "A selected intent lists its proofs",
+      "status": "built",
+      "before": [
+        ".lastro/demonstrations/P-024/before-proofs-p005.png"
+      ],
+      "after": [
+        ".lastro/demonstrations/P-024/I-30-after.png"
+      ],
+      "rows": [],
+      "tools": [
+        "app",
+        "browser"
+      ],
+      "steps": [
+        {
+          "step": "Check out the commit before P-024's app changes (6f6d7d8) in a separate worktree, install and build it",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Serve the review app's fixture workspace with that build (lastro ui --serve)",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Take the screenshot before-proofs-p005.png of the same page before the change",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Serve the review app's fixture workspace with the current build",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Open #/proposals/P-005/proofs/I-01 in the review app after P-024",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Take the screenshot I-30-after.png",
+          "ok": true,
+          "missing": ""
+        }
+      ]
+    },
+    {
+      "intent": "P-024.I-31",
+      "useCase": "UC-078",
+      "kind": "screenshot",
+      "title": "A selected proof shows its name, words and result",
+      "status": "built",
+      "before": [
+        ".lastro/demonstrations/P-024/before-proofs-p005.png"
+      ],
+      "after": [
+        ".lastro/demonstrations/P-024/I-31-after.png"
+      ],
+      "rows": [],
+      "tools": [
+        "app",
+        "browser"
+      ],
+      "steps": [
+        {
+          "step": "Check out the commit before P-024's app changes (6f6d7d8) in a separate worktree, install and build it",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Serve the review app's fixture workspace with that build (lastro ui --serve)",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Take the screenshot before-proofs-p005.png of the same page before the change",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Serve the review app's fixture workspace with the current build",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Open #/proposals/P-005/proofs/I-01/PF-01 in the review app after P-024",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Take the screenshot I-31-after.png",
+          "ok": true,
+          "missing": ""
+        }
+      ]
+    },
+    {
+      "intent": "P-024.I-32",
+      "useCase": "UC-078",
+      "kind": "screenshot",
+      "title": "A tag names the proof's kind",
+      "status": "built",
+      "before": [
+        ".lastro/demonstrations/P-024/before-proofs-p005.png"
+      ],
+      "after": [
+        ".lastro/demonstrations/P-024/I-32-after.png"
+      ],
+      "rows": [],
+      "tools": [
+        "app",
+        "browser"
+      ],
+      "steps": [
+        {
+          "step": "Check out the commit before P-024's app changes (6f6d7d8) in a separate worktree, install and build it",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Serve the review app's fixture workspace with that build (lastro ui --serve)",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Take the screenshot before-proofs-p005.png of the same page before the change",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Serve the review app's fixture workspace with the current build",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Open #/proposals/P-005/proofs/I-01/PF-01 in the review app after P-024",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Take the screenshot I-32-after.png",
+          "ok": true,
+          "missing": ""
+        }
+      ]
+    },
+    {
+      "intent": "P-024.I-33",
+      "useCase": "UC-078",
+      "kind": "screenshot",
+      "title": "A proof shows the payloads it was checked with",
+      "status": "built",
+      "before": [
+        ".lastro/demonstrations/P-024/before-proofs-p004.png"
+      ],
+      "after": [
+        ".lastro/demonstrations/P-024/I-33-after.png"
+      ],
+      "rows": [],
+      "tools": [
+        "app",
+        "browser"
+      ],
+      "steps": [
+        {
+          "step": "Check out the commit before P-024's app changes (6f6d7d8) in a separate worktree, install and build it",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Serve the review app's fixture workspace with that build (lastro ui --serve)",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Take the screenshot before-proofs-p004.png of the same page before the change",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Serve the review app's fixture workspace with the current build",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Open #/proposals/P-005/proofs/I-01/PF-02 in the review app after P-024",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Take the screenshot I-33-after.png",
+          "ok": false,
+          "missing": "locator.scrollIntoViewIfNeeded: Timeout 30000ms exceeded."
+        }
+      ]
+    },
+    {
+      "intent": "P-024.I-34",
+      "useCase": "UC-078",
+      "kind": "screenshot",
+      "title": "The rule stays folded",
+      "status": "built",
+      "before": [
+        ".lastro/demonstrations/P-024/before-proofs-p005.png"
+      ],
+      "after": [
+        ".lastro/demonstrations/P-024/I-34-after.png"
+      ],
+      "rows": [],
+      "tools": [
+        "app",
+        "browser"
+      ],
+      "steps": [
+        {
+          "step": "Check out the commit before P-024's app changes (6f6d7d8) in a separate worktree, install and build it",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Serve the review app's fixture workspace with that build (lastro ui --serve)",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Take the screenshot before-proofs-p005.png of the same page before the change",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Serve the review app's fixture workspace with the current build",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Open #/proposals/P-005/proofs/I-01/PF-01 in the review app after P-024",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Unfold The rule, as Lastro checks it",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Take the screenshot I-34-after.png",
+          "ok": true,
+          "missing": ""
+        }
+      ]
+    },
+    {
+      "intent": "P-024.I-35",
+      "useCase": "UC-078",
+      "kind": "screenshot",
+      "title": "Tests generated for an intent live with its proofs",
+      "status": "built",
+      "before": [
+        ".lastro/demonstrations/P-024/before-proofs-p005.png"
+      ],
+      "after": [
+        ".lastro/demonstrations/P-024/I-35-after.png"
+      ],
+      "rows": [],
+      "tools": [
+        "app",
+        "browser"
+      ],
+      "steps": [
+        {
+          "step": "Check out the commit before P-024's app changes (6f6d7d8) in a separate worktree, install and build it",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Serve the review app's fixture workspace with that build (lastro ui --serve)",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Take the screenshot before-proofs-p005.png of the same page before the change",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Serve the review app's fixture workspace with the current build",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Open #/proposals/P-005/proofs/I-01 in the review app after P-024",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Take the screenshot I-35-after.png",
+          "ok": true,
+          "missing": ""
+        }
+      ]
+    },
+    {
+      "intent": "P-024.I-36",
+      "useCase": "UC-078",
+      "kind": "terminal",
+      "title": "The Proofs tab's Playwright tests",
+      "status": "built",
+      "before": [
+        ".lastro/demonstrations/P-024/I-36-tests-before.txt"
+      ],
+      "after": [
+        ".lastro/demonstrations/P-024/I-36-tests-after.txt"
+      ],
+      "rows": [],
+      "tools": [
+        "code"
+      ],
+      "steps": [
+        {
+          "step": "Run the command in the worktree before P-024 (6f6d7d8)",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Run the same command on the current tree",
+          "ok": true,
+          "missing": ""
+        }
+      ]
+    },
+    {
+      "intent": "P-024.I-37",
+      "useCase": "UC-105",
+      "kind": "screenshot",
+      "title": "The history of proof runs",
+      "status": "built",
+      "before": [
+        ".lastro/demonstrations/P-024/before-timeline-p003.png"
+      ],
+      "after": [
+        ".lastro/demonstrations/P-024/I-37-after.png"
+      ],
+      "rows": [],
+      "tools": [
+        "app",
+        "browser"
+      ],
+      "steps": [
+        {
+          "step": "Check out the commit before P-024's app changes (6f6d7d8) in a separate worktree, install and build it",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Serve the review app's fixture workspace with that build (lastro ui --serve)",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Take the screenshot before-timeline-p003.png of the same page before the change",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Serve the review app's fixture workspace with the current build",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Open #/proposals/P-003/runs in the review app after P-024",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Take the screenshot I-37-after.png",
+          "ok": true,
+          "missing": ""
+        }
+      ]
+    },
+    {
+      "intent": "P-024.I-38",
+      "useCase": "UC-105",
+      "kind": "screenshot",
+      "title": "When each proof first passed, and after how many attempts",
+      "status": "built",
+      "before": [
+        ".lastro/demonstrations/P-024/before-timeline-p003.png"
+      ],
+      "after": [
+        ".lastro/demonstrations/P-024/I-38-after.png"
+      ],
+      "rows": [],
+      "tools": [
+        "app",
+        "browser"
+      ],
+      "steps": [
+        {
+          "step": "Check out the commit before P-024's app changes (6f6d7d8) in a separate worktree, install and build it",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Serve the review app's fixture workspace with that build (lastro ui --serve)",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Take the screenshot before-timeline-p003.png of the same page before the change",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Serve the review app's fixture workspace with the current build",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Open #/proposals/P-003/runs in the review app after P-024",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Take the screenshot I-38-after.png",
+          "ok": true,
+          "missing": ""
+        }
+      ]
+    },
+    {
+      "intent": "P-024.I-39",
+      "useCase": "UC-105",
+      "kind": "screenshot",
+      "title": "Troubleshoot a failing proof",
+      "status": "built",
+      "before": [
+        ".lastro/demonstrations/P-024/before-timeline-p003.png"
+      ],
+      "after": [
+        ".lastro/demonstrations/P-024/I-39-after.png"
+      ],
+      "rows": [],
+      "tools": [
+        "app",
+        "browser"
+      ],
+      "steps": [
+        {
+          "step": "Check out the commit before P-024's app changes (6f6d7d8) in a separate worktree, install and build it",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Serve the review app's fixture workspace with that build (lastro ui --serve)",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Take the screenshot before-timeline-p003.png of the same page before the change",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Serve the review app's fixture workspace with the current build",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Open #/proposals/P-003/runs in the review app after P-024",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Select run 1 and its failing proof P-003.PF-01",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Take the screenshot I-39-after.png",
+          "ok": true,
+          "missing": ""
+        }
+      ]
+    },
+    {
+      "intent": "P-024.I-40",
+      "useCase": "UC-105",
+      "kind": "terminal",
+      "title": "The Runs tab's Playwright tests",
+      "status": "built",
+      "before": [
+        ".lastro/demonstrations/P-024/I-40-tests-before.txt"
+      ],
+      "after": [
+        ".lastro/demonstrations/P-024/I-40-tests-after.txt"
+      ],
+      "rows": [],
+      "tools": [
+        "code"
+      ],
+      "steps": [
+        {
+          "step": "Run the command in the worktree before P-024 (6f6d7d8)",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Run the same command on the current tree",
+          "ok": true,
+          "missing": ""
+        }
+      ]
+    },
+    {
+      "intent": "P-024.I-41",
+      "useCase": "UC-101",
+      "kind": "screenshot",
+      "title": "Changes at 1440 px: the menu beside the selected intent",
+      "status": "built",
+      "before": [
+        ".lastro/demonstrations/P-024/before-changes.png"
+      ],
+      "after": [
+        ".lastro/demonstrations/P-024/I-41-after-wide.png"
+      ],
+      "rows": [],
+      "tools": [
+        "app",
+        "browser"
+      ],
+      "steps": [
+        {
+          "step": "Check out the commit before P-024's app changes (6f6d7d8) in a separate worktree, install and build it",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Serve the review app's fixture workspace with that build (lastro ui --serve)",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Take the screenshot before-changes.png of the same page before the change",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Serve the review app's fixture workspace with the current build",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Open #/proposals/P-002/features/UC-001/I-01 in the review app after P-024",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Take the screenshot I-41-after-wide.png",
+          "ok": true,
+          "missing": ""
+        }
+      ]
+    },
+    {
+      "intent": "P-024.I-41",
+      "useCase": "UC-101",
+      "kind": "screenshot",
+      "title": "Changes at 800 px: the menu above the content",
+      "status": "built",
+      "before": [
+        ".lastro/demonstrations/P-024/before-changes-narrow.png"
+      ],
+      "after": [
+        ".lastro/demonstrations/P-024/I-41-after-narrow.png"
+      ],
+      "rows": [],
+      "tools": [
+        "app",
+        "browser"
+      ],
+      "steps": [
+        {
+          "step": "Check out the commit before P-024's app changes (6f6d7d8) in a separate worktree, install and build it",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Serve the review app's fixture workspace with that build (lastro ui --serve)",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Take the screenshot before-changes-narrow.png of the same page before the change",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Serve the review app's fixture workspace with the current build",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Open #/proposals/P-002/features/UC-001/I-01 in the review app after P-024",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Take the screenshot I-41-after-narrow.png",
+          "ok": true,
+          "missing": ""
+        }
+      ]
+    },
+    {
+      "intent": "P-024.I-42",
+      "useCase": "UC-001",
+      "kind": "data",
+      "title": "An extracted intent's fields in the extraction schema",
+      "status": "built",
+      "before": [
+        ".lastro/demonstrations/P-024/I-42-schema-before.json"
+      ],
+      "after": [
+        ".lastro/demonstrations/P-024/I-42-schema-after.json"
+      ],
+      "rows": [],
+      "tools": [
+        "code"
+      ],
+      "steps": [
+        {
+          "step": "Read PROPOSE_SCHEMA's intent fields from the SDK built at 6f6d7d8",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Read the same from the current SDK build",
+          "ok": true,
+          "missing": ""
+        }
+      ]
+    },
+    {
+      "intent": "P-024.I-43",
+      "useCase": "UC-102",
+      "kind": "screenshot",
+      "title": "Show the pull requests that implement the proposal as a stack",
+      "status": "built",
+      "before": [
+        ".lastro/demonstrations/P-024/before-conversation.png"
+      ],
+      "after": [
+        ".lastro/demonstrations/P-024/I-43-after.png"
+      ],
+      "rows": [],
+      "tools": [
+        "app",
+        "browser"
+      ],
+      "steps": [
+        {
+          "step": "Check out the commit before P-024's app changes (6f6d7d8) in a separate worktree, install and build it",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Serve the review app's fixture workspace with that build (lastro ui --serve)",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Take the screenshot before-conversation.png of the same page before the change",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Serve the review app's fixture workspace with the current build",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Open #/proposals/P-003 in the review app after P-024",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Take the screenshot I-43-after.png",
+          "ok": true,
+          "missing": ""
+        }
+      ]
+    },
+    {
+      "intent": "",
+      "useCase": "UC-102",
+      "kind": "recording",
+      "title": "A walkthrough of the feature's screens",
+      "status": "built",
+      "before": [
+        ".lastro/demonstrations/P-024/UC-102-walkthrough-before.webm"
+      ],
+      "after": [
+        ".lastro/demonstrations/P-024/UC-102-walkthrough-after.webm"
+      ],
+      "rows": [],
+      "tools": [
+        "app",
+        "browser",
+        "video"
+      ],
+      "steps": [
+        {
+          "step": "Record the old app (6f6d7d8) through #/proposals/P-002, #/proposals/P-002/changes, #/proposals/P-002/proofs",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Record the current app through #/proposals/P-002/conversation, #/proposals/P-002/features, #/proposals/P-002/proofs, #/proposals/P-002/runs",
+          "ok": true,
+          "missing": ""
+        }
+      ]
+    },
+    {
+      "intent": "",
+      "useCase": "UC-103",
+      "kind": "recording",
+      "title": "A walkthrough of the feature's screens",
+      "status": "built",
+      "before": [
+        ".lastro/demonstrations/P-024/UC-103-walkthrough-before.webm"
+      ],
+      "after": [
+        ".lastro/demonstrations/P-024/UC-103-walkthrough-after.webm"
+      ],
+      "rows": [],
+      "tools": [
+        "app",
+        "browser",
+        "video"
+      ],
+      "steps": [
+        {
+          "step": "Record the old app (6f6d7d8) through #/proposals/P-002/changes, #/proposals/P-002/changes?uc=UC-003",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Record the current app through #/proposals/P-002/features/UC-001, #/proposals/P-002/features/UC-001/I-01, #/proposals/P-002/features/UC-001/I-02, #/proposals/P-002/features/UC-003",
+          "ok": true,
+          "missing": ""
+        }
+      ]
+    },
+    {
+      "intent": "",
+      "useCase": "UC-104",
+      "kind": "recording",
+      "title": "A walkthrough of the feature's screens",
+      "status": "built",
+      "before": [
+        ".lastro/demonstrations/P-024/UC-104-walkthrough-before.webm"
+      ],
+      "after": [
+        ".lastro/demonstrations/P-024/UC-104-walkthrough-after.webm"
+      ],
+      "rows": [],
+      "tools": [
+        "app",
+        "browser",
+        "video"
+      ],
+      "steps": [
+        {
+          "step": "Record the old app (6f6d7d8) through #/proposals/P-002/changes",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Record the current app through #/proposals/P-002/features/UC-001/I-01, #/proposals/P-002/features/UC-001/I-02, #/proposals/P-002/features/UC-003/I-03",
+          "ok": true,
+          "missing": ""
+        }
+      ]
+    },
+    {
+      "intent": "",
+      "useCase": "UC-078",
+      "kind": "recording",
+      "title": "A walkthrough of the feature's screens",
+      "status": "built",
+      "before": [
+        ".lastro/demonstrations/P-024/UC-078-walkthrough-before.webm"
+      ],
+      "after": [
+        ".lastro/demonstrations/P-024/UC-078-walkthrough-after.webm"
+      ],
+      "rows": [],
+      "tools": [
+        "app",
+        "browser",
+        "video"
+      ],
+      "steps": [
+        {
+          "step": "Record the old app (6f6d7d8) through #/proposals/P-005/proofs",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Record the current app through #/proposals/P-005/proofs, #/proposals/P-005/proofs/I-01, #/proposals/P-005/proofs/I-01/PF-01, #/proposals/P-002/proofs/I-01",
+          "ok": true,
+          "missing": ""
+        }
+      ]
+    },
+    {
+      "intent": "",
+      "useCase": "UC-105",
+      "kind": "recording",
+      "title": "A walkthrough of the feature's screens",
+      "status": "built",
+      "before": [
+        ".lastro/demonstrations/P-024/UC-105-walkthrough-before.webm"
+      ],
+      "after": [
+        ".lastro/demonstrations/P-024/UC-105-walkthrough-after.webm"
+      ],
+      "rows": [],
+      "tools": [
+        "app",
+        "browser",
+        "video"
+      ],
+      "steps": [
+        {
+          "step": "Record the old app (6f6d7d8) through #/proposals/P-003/timeline",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Record the current app through #/proposals/P-003/runs",
+          "ok": true,
+          "missing": ""
+        }
+      ]
+    },
+    {
+      "intent": "",
+      "useCase": "UC-101",
+      "kind": "recording",
+      "title": "A walkthrough of the feature's screens",
+      "status": "built",
+      "before": [
+        ".lastro/demonstrations/P-024/UC-101-walkthrough-before.webm"
+      ],
+      "after": [
+        ".lastro/demonstrations/P-024/UC-101-walkthrough-after.webm"
+      ],
+      "rows": [],
+      "tools": [
+        "app",
+        "browser",
+        "video"
+      ],
+      "steps": [
+        {
+          "step": "Record the old app (6f6d7d8) through #/proposals/P-002/changes",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Record the current app through #/proposals/P-002/features/UC-001/I-01",
+          "ok": true,
+          "missing": ""
+        }
+      ]
+    },
+    {
+      "intent": "",
+      "useCase": "UC-001",
+      "kind": "flowchart",
+      "title": "Extraction records each intent's sentence of the feature",
+      "status": "built",
+      "before": [
+        ".lastro/demonstrations/P-024/UC-001-extraction-before.mmd"
+      ],
+      "after": [
+        ".lastro/demonstrations/P-024/UC-001-extraction-after.mmd"
+      ],
+      "rows": [],
+      "tools": [
+        "code"
+      ],
+      "steps": [
+        {
+          "step": "Read the extraction prompt and schema before (6f6d7d8) and now",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Draw the extraction flow as Mermaid, before and after",
+          "ok": true,
+          "missing": ""
+        }
+      ]
+    }
+  ]
+}

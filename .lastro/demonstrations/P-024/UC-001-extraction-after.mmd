@@ -1,0 +1,10 @@
+flowchart LR
+  prose["Proposal prose"] --> extract["Extraction (LLM)"]
+  before["Feature description before"] --> extract
+  after["Feature after"] --> extract
+  extract --> intent["Intent: name, description, quote, use case"]
+  extract --> sentence["sentenceBefore / sentenceAfter, copied verbatim"]
+  sentence --> check{"In the description before / the after?"}
+  check -- no --> reject["Answer refused"]
+  check -- yes --> intent
+  intent --> hash["Intent hash, same in TS, Go and .NET"]

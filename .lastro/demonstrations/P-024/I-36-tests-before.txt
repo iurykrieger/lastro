@@ -1,0 +1,4 @@
+$ npx playwright test --list --project desktop -g "Proofs tab lists"
+Error: No tests found
+Listing tests:
+Total: 0 tests in 0 files

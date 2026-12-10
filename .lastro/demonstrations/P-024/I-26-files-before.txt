@@ -1,0 +1,2 @@
+$ git ls-tree -r --name-only 6f6d7d8 .lastro | grep demonstration
+(no files)

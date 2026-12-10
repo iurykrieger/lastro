@@ -1,0 +1,9 @@
+$ npx playwright test --list --project desktop -g "one tab per demonstration|screenshot compares|examples table|viewer pans|could not be built|global demonstration waits"
+Listing tests:
+  demonstrations.spec.ts:11:1 › an intent shows one tab per demonstration, named by its kind, and each kind offers its own views
+  demonstrations.spec.ts:27:1 › a screenshot compares side by side, with a slider, as onion skin or after only
+  demonstrations.spec.ts:43:1 › the examples table shows only the inputs whose value changes, and a toggle adds their edges
+  demonstrations.spec.ts:54:1 › the viewer pans, zooms, fits, maximizes and closes with Esc, its dots following the zoom
+  demonstrations.spec.ts:91:1 › a demonstration that could not be built shows its steps, what is missing, and the setup panel
+  demonstrations.spec.ts:119:1 › a feature's global demonstration waits for its intents, then shows the whole feature
+Total: 6 tests in 1 file

@@ -1,0 +1,4 @@
+flowchart LR
+  prose["Proposal prose"] --> extract["Extraction (LLM)"]
+  extract --> intent["Intent: name, description, quote, use case"]
+  intent --> hash["Intent hash"]

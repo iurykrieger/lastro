@@ -1,0 +1,6 @@
+$ npx playwright test --list --project desktop -g "side menu lists|line diff whose changed lines|Next intent crosses"
+Listing tests:
+  pull-request.spec.ts:30:1 › the side menu lists the features with their intents and dots, and counts what this reviewer reviewed
+  pull-request.spec.ts:210:1 › Next intent crosses from a feature's last intent to the next feature's first
+  review.spec.ts:129:1 › a feature shows its text as a line diff whose changed lines open their intent, and an intent the proofs it replaces
+Total: 3 tests in 2 files

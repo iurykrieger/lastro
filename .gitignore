@@ -15,6 +15,8 @@ playwright-report/
 *.png
 # Before and after snapshots are committed with their proposal (P-006)
 !.lastro/docs/**
+# Demonstrations are committed with their proposal, like the before/after snapshots.
+!.lastro/demonstrations/**
 
 # Local state of the Lastro plugin (hooks)
 .lastro/plugin/

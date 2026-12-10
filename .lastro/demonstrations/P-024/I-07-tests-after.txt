@@ -1,0 +1,6 @@
+$ npx playwright test --list --project desktop -g "four tabs|language switch|no page says use case"
+Listing tests:
+  pull-request.spec.ts:11:1 › four tabs, each at its own address, and a header that says who wants to change what
+  pull-request.spec.ts:119:1 › the language switch shows the app's own words in Portuguese, keeps the choice, and leaves what people wrote as it is
+  pull-request.spec.ts:181:1 › no page says use case, in English or Portuguese, and ids are small pills beside names
+Total: 3 tests in 1 file

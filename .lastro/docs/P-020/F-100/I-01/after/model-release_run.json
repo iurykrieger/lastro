@@ -1,0 +1,11 @@
+{
+  "model": "release_run",
+  "fields": {
+    "in.bump": "enum[\"none\",\"patch\",\"minor\",\"major\"]",
+    "in.tagExists": "bool",
+    "out.failed": "bool",
+    "out.sameVersion": "bool",
+    "out.unchanged": "bool",
+    "out.written": "int[0..4]"
+  }
+}

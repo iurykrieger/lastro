@@ -1,0 +1,12 @@
+{
+  "model": "release_version",
+  "fields": {
+    "in.bump": "enum[\"patch\",\"minor\",\"major\"]",
+    "in.major": "int[0..3]",
+    "in.minor": "int[0..3]",
+    "in.patch": "int[0..3]",
+    "out.major": "int[0..4]",
+    "out.minor": "int[0..4]",
+    "out.patch": "int[0..4]"
+  }
+}

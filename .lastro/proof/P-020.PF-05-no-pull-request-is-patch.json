@@ -1,0 +1,40 @@
+{
+  "id": "P-020.PF-05",
+  "slug": "no-pull-request-is-patch",
+  "name": "A push from no pull request is a patch",
+  "description": "A push to main that came from no pull request is a patch, whatever the labels.",
+  "intent": "P-020.I-01",
+  "feature": "F-100",
+  "model": "release_bump",
+  "subject": "release_bump",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "not",
+      "args": [
+        {
+          "var": "in.fromPr"
+        }
+      ]
+    },
+    "ensures": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "out.bump"
+        },
+        {
+          "const": "patch"
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "a push from no pull request",
+    "is a patch"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

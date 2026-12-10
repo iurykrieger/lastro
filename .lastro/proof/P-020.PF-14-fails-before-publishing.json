@@ -1,0 +1,25 @@
+{
+  "id": "P-020.PF-14",
+  "slug": "fails-before-publishing",
+  "name": "The workflow stops before publishing",
+  "description": "The workflow takes the version from the release script, so its failure ends the run before the commit, tag and release.",
+  "intent": "P-020.I-05",
+  "feature": "F-100",
+  "model": "release_workflow",
+  "subject": "release_workflow",
+  "check": {
+    "kind": "scenario",
+    "input": {
+      "step": "fails-before-publishing"
+    },
+    "expect": {
+      "var": "out.present"
+    }
+  },
+  "because": [
+    "nothing is published and the run fails"
+  ],
+  "status": "passed",
+  "verdict": "evidenced",
+  "evidence": "empirical"
+}

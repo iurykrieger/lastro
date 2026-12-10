@@ -1,0 +1,50 @@
+{
+  "id": "P-020.PF-10",
+  "slug": "every-manifest-written",
+  "name": "Every manifest gets the new version",
+  "description": "A minor release with a free tag writes the new version to all four manifests.",
+  "intent": "P-020.I-03",
+  "feature": "F-100",
+  "model": "release_run",
+  "subject": "release_run",
+  "check": {
+    "kind": "scenario",
+    "input": {
+      "bump": "minor",
+      "tagExists": false
+    },
+    "expect": {
+      "op": "and",
+      "args": [
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "out.written"
+            },
+            {
+              "const": 4
+            }
+          ]
+        },
+        {
+          "var": "out.sameVersion"
+        },
+        {
+          "op": "not",
+          "args": [
+            {
+              "var": "out.failed"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "because": [
+    "The new version is written to the Claude Code plugin, the Codex plugin, the plugin's package and the Lastro board mod"
+  ],
+  "status": "passed",
+  "verdict": "evidenced",
+  "evidence": "empirical"
+}

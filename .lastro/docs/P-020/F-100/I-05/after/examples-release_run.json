@@ -1,0 +1,103 @@
+{
+  "model": "release_run",
+  "subject": "release_run",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "bump": "minor",
+        "tagExists": false
+      },
+      "after": {
+        "written": 4,
+        "sameVersion": true,
+        "failed": false,
+        "unchanged": false
+      }
+    },
+    {
+      "input": {
+        "bump": "none",
+        "tagExists": false
+      },
+      "after": {
+        "written": 0,
+        "sameVersion": true,
+        "failed": false,
+        "unchanged": true
+      }
+    },
+    {
+      "input": {
+        "bump": "none",
+        "tagExists": true
+      },
+      "after": {
+        "written": 0,
+        "sameVersion": true,
+        "failed": false,
+        "unchanged": true
+      }
+    },
+    {
+      "input": {
+        "bump": "patch",
+        "tagExists": false
+      },
+      "after": {
+        "written": 4,
+        "sameVersion": true,
+        "failed": false,
+        "unchanged": false
+      }
+    },
+    {
+      "input": {
+        "bump": "patch",
+        "tagExists": true
+      },
+      "after": {
+        "written": 0,
+        "sameVersion": true,
+        "failed": true,
+        "unchanged": true
+      }
+    },
+    {
+      "input": {
+        "bump": "minor",
+        "tagExists": true
+      },
+      "after": {
+        "written": 0,
+        "sameVersion": true,
+        "failed": true,
+        "unchanged": true
+      }
+    },
+    {
+      "input": {
+        "bump": "major",
+        "tagExists": false
+      },
+      "after": {
+        "written": 4,
+        "sameVersion": true,
+        "failed": false,
+        "unchanged": false
+      }
+    },
+    {
+      "input": {
+        "bump": "major",
+        "tagExists": true
+      },
+      "after": {
+        "written": 0,
+        "sameVersion": true,
+        "failed": true,
+        "unchanged": true
+      }
+    }
+  ]
+}

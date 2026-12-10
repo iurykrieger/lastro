@@ -1,6 +1,6 @@
 {
   "name": "lastro",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Proof-driven changes: every implementation proposal becomes intents the user reviews like a pull request; approved intents become proofs in the repository, and the code is checked against them before the agent stops.",
   "author": { "name": "Iury Krieger" },
   "homepage": "https://github.com/iurykrieger/lastro",

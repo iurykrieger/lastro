@@ -1,0 +1,96 @@
+# Building demonstrations in this repository
+
+`lastro demonstrate <P>` hands the calling agent the work of showing each intent before and after. These files say how
+to do that in this repository: one file per demonstration kind, and this one for what they share.
+
+| Kind | File | Use it when the intent |
+| --- | --- | --- |
+| Screenshot | [screenshot.md](screenshot.md) | changes how a screen looks |
+| Recording | [recording.md](recording.md) | changes a flow across screens, or is a feature's global walkthrough |
+| Flowchart | [flowchart.md](flowchart.md) | changes a rule with branches or a pipeline of steps |
+| Sequence | [sequence.md](sequence.md) | changes an exchange between parts (CLI, agent, server, app) |
+| State machine | [statechart.md](statechart.md) | changes the states something goes through |
+| Data | [data.md](data.md) | changes the shape of a file, schema or payload |
+| Examples | [examples.md](examples.md) | changes an output for given inputs |
+| Terminal | [terminal.md](terminal.md) | changes what a command prints, or adds tests |
+| API contract | [api.md](api.md) | changes a request or response |
+
+## Where files go
+
+Everything goes under `.lastro/demonstrations/<P>/`, and nowhere else. Name files `<intent>-<what>-before.<ext>` and
+`<intent>-<what>-after.<ext>`; a feature's global demonstration uses the feature id (`UC-102-walkthrough-after.webm`).
+List the paths, relative to the repository root, in the answer's `before` and `after`. A side that does not exist (the
+before of a new feature) stays empty. `.gitignore` lets these files in (`!.lastro/demonstrations/**`): commit them
+with the proposal.
+
+## Before and after
+
+- **After** is the working tree as the proposal leaves it.
+- **Before** is the last commit without the proposal's changes. Find it with
+  `git log --oneline -- <paths the change touches>` and take the parent of the first commit of the change. Check it out
+  in a separate worktree, never in place: `git worktree add --detach ../lastro-before <commit>`. Then run
+  `npm install` and the same build as for the after.
+- Remove that worktree when you are done: `git worktree remove ../lastro-before`.
+
+## Starting the apps
+
+Each app is built from the repository root:
+
+| App | Build | Serve |
+| --- | --- | --- |
+| Review app | `npm run build -w lastro && npm run build:ui -w @lastro/review` | `node sdks/typescript/dist/src/cli.js ui --serve --port <N> --idle 0 --dir <workspace>` |
+| Docs | `npm run wasm && npm run build -w @lastro/docs` | `npm run docs` (dev server) |
+| Sandbox | `npm run wasm && npm run build:sandbox` | `npm run sandbox` (dev server) |
+
+- Set `LASTRO_REVIEWER=<name>` for the review app, or actions are refused.
+- Use a different port for the before and the after (for example 5242 and 5241), and leave any running review on 5240
+  alone.
+- There is no staging deployment. Everything runs locally.
+
+## Data to show
+
+The real `.lastro/` rarely has what a screen needs: failing runs, demonstrations, threads, several reviewers. Use the
+review app's fixture workspace, `apps/review/e2e/.work/.lastro`. Running `npm run test:e2e -w @lastro/review` once
+writes it (`resetWorkspace` in `apps/review/e2e/fixture.ts`). Its proposals cover the usual cases:
+
+- P-002: in review, with demonstrations;
+- P-003: proof runs with failures;
+- P-004: payloads;
+- P-005: proofs and sentences.
+
+For the before app, use a copy of that workspace without `*.demonstrations.json` and `demonstrations/`: builds older
+than P-024 read those files as proposals and fail.
+
+## Tools
+
+The tools file `.lastro/demonstrations/setup.json` records what this repository has. Check each tool before
+answering.
+
+| Id | Tool | Here |
+| --- | --- | --- |
+| `code` | Reading the code | always ready |
+| `app` | Starting the app | ready: see the table above |
+| `browser` | A browser driver | ready: Playwright with Chromium, from `apps/review`'s dev dependencies |
+| `video` | A video encoder | ready: Playwright's `recordVideo` writes WebM; ffmpeg is not needed |
+| `gh` | A signed-in GitHub CLI | check with `gh auth status` |
+| `staging` | A staging address | missing: there is none |
+
+A demonstration you cannot build is answered as `failed`, with every step you tried and what was missing. Never
+answer it with a picture of something else.
+
+## Pitfalls learned on P-024
+
+1. **Shared befores.** Each intent's before shows the same part of the screen as its after. One shared generic
+   page shows nothing ([screenshot.md](screenshot.md)).
+2. **Page tours.** A feature's global walkthrough interacts: it clicks the menu, opens intents, switches view
+   modes and opens the viewer ([recording.md](recording.md)).
+3. **Old servers and new files.** Servers older than P-024 fail on `*.demonstrations.json`. Serve the before on a
+   copy of the workspace without them.
+4. **Files outside the folder.** Demonstration files go only under `.lastro/demonstrations/<P>/`. Keep scripts,
+   manifests and scratch output out of the repository.
+
+## Scripts
+
+Node scripts that use Playwright resolve it from the review app:
+`createRequire("<repo>/apps/review/package.json")("@playwright/test")`. Keep them in your scratch space, never in
+the repository.

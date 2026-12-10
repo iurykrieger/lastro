@@ -5486,5 +5486,6 @@
   "review": {
     "approvals": 1,
     "submitterCanApprove": true
-  }
+  },
+  "language": "pt-BR"
 }

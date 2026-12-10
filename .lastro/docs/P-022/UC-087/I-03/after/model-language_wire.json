@@ -1,0 +1,11 @@
+{
+  "model": "language_wire",
+  "fields": {
+    "in.language": "enum[\"en-US\",\"pt-BR\",\"es-ES\"]",
+    "out.sameApartFromLanguage": "bool",
+    "out.sameExits": "bool",
+    "out.sameHash": "bool",
+    "out.sameProposal": "bool",
+    "out.sameVerdicts": "bool"
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "id": "P-022.PF-06",
+  "slug": "ui-button-tested",
+  "name": "The UI button is tested",
+  "description": "The review app's Translate button, its mark and the toggle back are covered by a Playwright test.",
+  "intent": "P-022.I-03",
+  "useCase": "UC-087",
+  "model": "translate_ui_tests",
+  "subject": "translate_ui_tests",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "in.test"
+        },
+        {
+          "const": "button-mark-original"
+        }
+      ]
+    },
+    "ensures": {
+      "var": "out.present"
+    },
+    "assumptions": []
+  },
+  "because": [
+    "It should be handled by the UI button",
+    "It should be handled by the UI button + translation local model"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

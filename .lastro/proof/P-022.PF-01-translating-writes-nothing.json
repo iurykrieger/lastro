@@ -1,0 +1,23 @@
+{
+  "id": "P-022.PF-01",
+  "slug": "translating-writes-nothing",
+  "name": "Translating writes nothing",
+  "description": "Translating any page, on any visit, leaves the workspace's files as they were.",
+  "intent": "P-022.I-01",
+  "useCase": "UC-087",
+  "model": "translate_cache",
+  "subject": "translate_cache",
+  "check": {
+    "kind": "clause",
+    "ensures": {
+      "var": "out.filesSame"
+    },
+    "assumptions": []
+  },
+  "because": [
+    "Translating never writes proposals, use cases or proofs"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

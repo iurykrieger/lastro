@@ -2306,6 +2306,28 @@ func ApplyProposal(p Proposal, useCases []UseCase) (Applied, error) {
 			attach(&out[i])
 		}
 	}
+	// A superseded proof of a use case the proposal does not otherwise change is deleted too (UC-050).
+	for k := range out {
+		u := &out[k]
+		has := false
+		for _, x := range u.Proofs {
+			has = has || sup[x.ID]
+		}
+		if contains(written, u.ID) || !has {
+			continue
+		}
+		kept := []ProofEntry{}
+		for _, x := range u.Proofs {
+			if !sup[x.ID] {
+				kept = append(kept, x)
+			}
+		}
+		u.Proofs = kept
+		if !contains(u.History, p.ID) {
+			u.History = append(u.History, p.ID)
+		}
+		written = append(written, u.ID)
+	}
 	sort.SliceStable(out, func(i, j int) bool { return out[i].ID < out[j].ID })
 	if _, err := BuildFeatureMap(LinkedOf(out), nil); err != nil {
 		return Applied{}, &ProposalError{[]string{fmt.Sprintf("the feature map after %s is invalid: %s", p.ID, err.Error())}}

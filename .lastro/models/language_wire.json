@@ -22,6 +22,9 @@
     },
     "sameExits": {
       "type": "bool"
+    },
+    "sameApartFromLanguage": {
+      "type": "bool"
     }
   }
 }

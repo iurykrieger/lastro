@@ -1,0 +1,121 @@
+{
+  "id": "P-022.PF-21",
+  "slug": "same-language-not-translated",
+  "name": "A text in the project's language is not translated",
+  "description": "A text written in the project's language (en-GB reads as en-US) is shown as it is, without asking the engine.",
+  "intent": "P-022.I-05",
+  "useCase": "UC-087",
+  "model": "translate_need",
+  "subject": "translate_need",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "or",
+      "args": [
+        {
+          "op": "and",
+          "args": [
+            {
+              "op": "or",
+              "args": [
+                {
+                  "op": "eq",
+                  "args": [
+                    {
+                      "var": "in.from"
+                    },
+                    {
+                      "const": "en-US"
+                    }
+                  ]
+                },
+                {
+                  "op": "eq",
+                  "args": [
+                    {
+                      "var": "in.from"
+                    },
+                    {
+                      "const": "en-GB"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "op": "eq",
+              "args": [
+                {
+                  "var": "in.to"
+                },
+                {
+                  "const": "en-US"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "op": "and",
+          "args": [
+            {
+              "op": "eq",
+              "args": [
+                {
+                  "var": "in.from"
+                },
+                {
+                  "const": "pt-BR"
+                }
+              ]
+            },
+            {
+              "op": "eq",
+              "args": [
+                {
+                  "var": "in.to"
+                },
+                {
+                  "const": "pt-BR"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "ensures": {
+      "op": "and",
+      "args": [
+        {
+          "op": "not",
+          "args": [
+            {
+              "var": "out.translated"
+            }
+          ]
+        },
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "out.engineCalls"
+            },
+            {
+              "const": 0
+            }
+          ]
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "a text already in the project's language",
+    "has nothing to translate",
+    "has nothing to translate"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

@@ -1,0 +1,8 @@
+{
+  "model": "language_recorded",
+  "fields": {
+    "in.file": "enum[\"proposal\",\"proof\",\"usecase\"]",
+    "in.language": "enum[\"none\",\"en-US\",\"pt-BR\",\"es-ES\"]",
+    "out.recorded": "enum[\"none\",\"en-US\",\"pt-BR\",\"es-ES\"]"
+  }
+}

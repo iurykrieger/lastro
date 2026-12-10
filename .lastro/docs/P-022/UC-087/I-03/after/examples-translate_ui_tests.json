@@ -1,0 +1,39 @@
+{
+  "model": "translate_ui_tests",
+  "subject": "translate_ui_tests",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "test": "button-mark-original"
+      },
+      "after": {
+        "present": true
+      }
+    },
+    {
+      "input": {
+        "test": "lists-and-cache"
+      },
+      "after": {
+        "present": true
+      }
+    },
+    {
+      "input": {
+        "test": "review-in-translation"
+      },
+      "after": {
+        "present": true
+      }
+    },
+    {
+      "input": {
+        "test": "no-engine"
+      },
+      "after": {
+        "present": true
+      }
+    }
+  ]
+}

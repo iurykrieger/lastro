@@ -1,0 +1,43 @@
+{
+  "id": "P-022.PF-26",
+  "slug": "same-wire-apart-from-language",
+  "name": "The same wire format apart from the language",
+  "description": "The same change, answered the same way, gives the same proposal file apart from its language field, and the same hash, verdicts and exit codes, in every language.",
+  "intent": "P-022.I-05",
+  "useCase": "UC-087",
+  "model": "language_wire",
+  "subject": "language_wire",
+  "check": {
+    "kind": "clause",
+    "ensures": {
+      "op": "and",
+      "args": [
+        {
+          "var": "out.sameApartFromLanguage"
+        },
+        {
+          "var": "out.sameHash"
+        },
+        {
+          "var": "out.sameVerdicts"
+        },
+        {
+          "var": "out.sameExits"
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "Lastro records the project's language on each proposal, use case and proof when it is written",
+    "Lastro records the project's language on each proposal, use case and proof when it is written",
+    "Lastro records the project's language on each proposal, use case and proof when it is written",
+    "Lastro records the project's language on each proposal, use case and proof when it is written"
+  ],
+  "replaces": [
+    "P-013.PF-14"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

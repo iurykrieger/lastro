@@ -94,3 +94,50 @@ export async function noTranslateStep({ sdk: which }) {
     translateStep: files.some((f) => /Step\s*[:=]\s*"translate"|"translate"\s*=>/.test(src(f))),
   };
 }
+
+// I-05: Lastro records the project's language on each proposal, use case and proof when it writes them; en-US (and a
+// project with no language set) records nothing, so everything written before reads as en-US.
+const RECORD_EXTRACTION = {
+  name: "Echo", slug: "echo", description: "The code echoes its input.", decisions: [], notPromised: [],
+  intents: [{ slug: "echo-input", name: "Echo the input", description: "y is always x.", change: "add", useCase: "echo", provability: "formal", beyondProofReason: "none", quote: "Return the input unchanged.", replaces: [] }],
+  useCases: [{ slug: "echo", change: "add", name: "Echo", after: "The code returns its input unchanged." }],
+};
+const RECORD_PROOFS = {
+  decisions: [],
+  proofs: [{ intent: "P-001.I-01", slug: "y-is-x", name: "y is x", description: "y is always x.", model: "toy", subject: "toy", kind: "clause", requires: "", ensures: JSON.stringify({ op: "eq", args: [{ var: "out.y" }, { var: "in.x" }] }), assumptions: [], inputJson: "", expect: "", replaces: [] }],
+};
+
+export async function languageRecorded({ language, file }) {
+  const root = mkdtempSync(join(tmpdir(), "lastro-language-recorded-"));
+  try {
+    writeFileSync(join(root, "model.json"), JSON.stringify(MODEL));
+    writeFileSync(join(root, "echo.mjs"), "export default ({ x }) => ({ y: x });\n");
+    writeFileSync(join(root, "prose.md"), "Return the input unchanged.\n");
+    const dir = join(root, ".lastro");
+    const cli = (...argv) => main([...argv, "--dir", dir, "--llm", "handoff"]);
+    const answering = async (argv, answer) => {
+      for (let k = 0; k < 5; k++) {
+        const r = await cli(...argv);
+        if (r.code !== 3) return r;
+        writeFileSync(r.body.answer, JSON.stringify(answer));
+      }
+      throw new Error("the CLI kept asking");
+    };
+    await cli("init", "--model", join(root, "model.json"), "--subject", "./echo.mjs", "--subject-name", "toy");
+    if (language !== "none") await cli("config", "language", language);
+    await answering(["propose", join(root, "prose.md"), "--as", "ana"], RECORD_EXTRACTION);
+    await cli("review", "P-001", "--as", "ana", "approve-all");
+    await answering(["derive", "P-001"], RECORD_PROOFS);
+    await cli("prove", "P-001");
+    await cli("apply", "P-001");
+    const read = (...p) => JSON.parse(readFileSync(join(dir, ...p), "utf8"));
+    const proofDir = readdirSync(dir).includes("proof") ? "proof" : undefined;
+    const value =
+      file === "proposal" ? read("proposals", "P-001-echo.json").language
+      : file === "proof" ? (proofDir ? read(proofDir, readdirSync(join(dir, proofDir))[0]) : read("proposals", "P-001-echo.json").proofs[0]).language
+      : read("usecases", readdirSync(join(dir, "usecases"))[0]).language;
+    return { recorded: value ?? "none" };
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+}

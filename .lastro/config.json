@@ -4413,6 +4413,9 @@
         },
         "sameExits": {
           "type": "bool"
+        },
+        "sameApartFromLanguage": {
+          "type": "bool"
         }
       }
     },
@@ -4712,6 +4715,70 @@
         },
         "translateStep": {
           "type": "bool"
+        }
+      }
+    },
+    "language_recorded": {
+      "name": "language_recorded",
+      "inputs": {
+        "language": {
+          "type": "enum",
+          "values": [
+            "none",
+            "en-US",
+            "pt-BR",
+            "es-ES"
+          ]
+        },
+        "file": {
+          "type": "enum",
+          "values": [
+            "proposal",
+            "proof",
+            "usecase"
+          ]
+        }
+      },
+      "outputs": {
+        "recorded": {
+          "type": "enum",
+          "values": [
+            "none",
+            "en-US",
+            "pt-BR",
+            "es-ES"
+          ]
+        }
+      }
+    },
+    "translate_need": {
+      "name": "translate_need",
+      "inputs": {
+        "from": {
+          "type": "enum",
+          "values": [
+            "en-US",
+            "en-GB",
+            "pt-BR",
+            "es-ES"
+          ]
+        },
+        "to": {
+          "type": "enum",
+          "values": [
+            "en-US",
+            "pt-BR"
+          ]
+        }
+      },
+      "outputs": {
+        "translated": {
+          "type": "bool"
+        },
+        "engineCalls": {
+          "type": "int",
+          "min": 0,
+          "max": 9
         }
       }
     }
@@ -5260,6 +5327,14 @@
     "no_translate_step": {
       "module": "./sdks/typescript/subjects/translation.mjs",
       "export": "noTranslateStep"
+    },
+    "language_recorded": {
+      "module": "./sdks/typescript/subjects/translation.mjs",
+      "export": "languageRecorded"
+    },
+    "translate_need": {
+      "module": "./apps/review/subjects/translate.mjs",
+      "export": "translateNeed"
     }
   },
   "review": {

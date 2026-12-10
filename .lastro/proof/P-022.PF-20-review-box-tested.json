@@ -1,0 +1,35 @@
+{
+  "id": "P-022.PF-20",
+  "slug": "review-box-tested",
+  "name": "The review box says so",
+  "description": "A Playwright test covers the review box naming who read the proposal in translation.",
+  "intent": "P-022.I-09",
+  "useCase": "UC-087",
+  "model": "translate_ui_tests",
+  "subject": "translate_ui_tests",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "in.test"
+        },
+        {
+          "const": "review-in-translation"
+        }
+      ]
+    },
+    "ensures": {
+      "var": "out.present"
+    },
+    "assumptions": []
+  },
+  "because": [
+    "the review box says so",
+    "the review box says so"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

@@ -1,0 +1,59 @@
+{
+  "id": "P-022.PF-24",
+  "slug": "en-us-records-nothing",
+  "name": "en-US records nothing",
+  "description": "A project in en-US (or with no language set) writes no language field, so everything written before reads as en-US.",
+  "intent": "P-022.I-05",
+  "useCase": "UC-087",
+  "model": "language_recorded",
+  "subject": "language_recorded",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "or",
+      "args": [
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "in.language"
+            },
+            {
+              "const": "none"
+            }
+          ]
+        },
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "in.language"
+            },
+            {
+              "const": "en-US"
+            }
+          ]
+        }
+      ]
+    },
+    "ensures": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "out.recorded"
+        },
+        {
+          "const": "none"
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "en-US for everything written before",
+    "en-US for everything written before"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

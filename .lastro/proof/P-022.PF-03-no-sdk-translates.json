@@ -1,0 +1,28 @@
+{
+  "id": "P-022.PF-03",
+  "slug": "no-sdk-translates",
+  "name": "No SDK translates",
+  "description": "No SDK (TypeScript, Go, .NET) exports a function that translates text.",
+  "intent": "P-022.I-02",
+  "useCase": "UC-087",
+  "model": "no_translate_step",
+  "subject": "no_translate_step",
+  "check": {
+    "kind": "clause",
+    "ensures": {
+      "op": "not",
+      "args": [
+        {
+          "var": "out.translateApi"
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "Translation is not part of the lastro framework"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

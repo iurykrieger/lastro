@@ -1,0 +1,28 @@
+{
+  "id": "P-022.PF-04",
+  "slug": "no-translation-ai-step",
+  "name": "No translation AI step",
+  "description": "No SDK has a translation AI step: the AI steps stay extraction and derivation.",
+  "intent": "P-022.I-02",
+  "useCase": "UC-087",
+  "model": "no_translate_step",
+  "subject": "no_translate_step",
+  "check": {
+    "kind": "clause",
+    "ensures": {
+      "op": "not",
+      "args": [
+        {
+          "var": "out.translateStep"
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "is just a UI feature"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

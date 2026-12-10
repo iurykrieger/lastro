@@ -1544,6 +1544,13 @@ export function applyProposal(p: Proposal, useCases: UseCase[]): Applied {
       attach(u);
     }
   }
+  // A superseded proof of a use case the proposal does not otherwise change is deleted too (UC-050).
+  for (const u of out) {
+    if (written.includes(u.id) || !u.proofs.some((x) => sup.has(x.id))) continue;
+    u.proofs = u.proofs.filter((x) => !sup.has(x.id));
+    if (!u.history.includes(p.id)) u.history.push(p.id);
+    written.push(u.id);
+  }
   out.sort((a, b) => a.id.localeCompare(b.id));
   try {
     featureMap(out);

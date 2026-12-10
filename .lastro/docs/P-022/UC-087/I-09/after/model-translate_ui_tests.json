@@ -1,0 +1,7 @@
+{
+  "model": "translate_ui_tests",
+  "fields": {
+    "in.test": "enum[\"button-mark-original\",\"lists-and-cache\",\"review-in-translation\",\"no-engine\"]",
+    "out.present": "bool"
+  }
+}

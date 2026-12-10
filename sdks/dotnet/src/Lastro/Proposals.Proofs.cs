@@ -567,6 +567,14 @@ public static partial class Proposals
                     break;
             }
         }
+        // A superseded proof of a use case the proposal does not otherwise change is deleted too (UC-050).
+        foreach (var u in o)
+        {
+            if (written.Contains(u.Id) || !u.Proofs.Any(x => sup.Contains(x.Id))) continue;
+            u.Proofs = u.Proofs.Where(x => !sup.Contains(x.Id)).ToList();
+            if (!u.History.Contains(p.Id)) u.History.Add(p.Id);
+            written.Add(u.Id);
+        }
         o = o.OrderBy(x => x.Id, StringComparer.Ordinal).ToList();
         try
         {

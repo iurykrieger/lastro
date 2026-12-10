@@ -1,0 +1,52 @@
+{
+  "id": "P-022.PF-09",
+  "slug": "translated-on-the-fly",
+  "name": "Translated on the fly",
+  "description": "Whatever the visit and the storage, the texts are translated when asked, from nothing prepared in advance.",
+  "intent": "P-022.I-06",
+  "useCase": "UC-087",
+  "model": "translate_cache",
+  "subject": "translate_cache",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "in.visit"
+        },
+        {
+          "const": "first"
+        }
+      ]
+    },
+    "ensures": {
+      "op": "and",
+      "args": [
+        {
+          "var": "out.translated"
+        },
+        {
+          "op": "ge",
+          "args": [
+            {
+              "var": "out.engineCalls"
+            },
+            {
+              "const": 1
+            }
+          ]
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "Translation should be done on the fly",
+    "Translation should be done on the fly",
+    "Translation should be done on the fly"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

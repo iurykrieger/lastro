@@ -1,0 +1,23 @@
+{
+  "id": "P-022.PF-12",
+  "slug": "kept-parts-shown-as-they-are",
+  "name": "Kept parts shown as they are",
+  "description": "After translating, ids, code, links, slugs, quotes and LSL read exactly as in the original.",
+  "intent": "P-022.I-07",
+  "useCase": "UC-087",
+  "model": "translate_keeps",
+  "subject": "translate_keeps",
+  "check": {
+    "kind": "clause",
+    "ensures": {
+      "var": "out.keptAsIs"
+    },
+    "assumptions": []
+  },
+  "because": [
+    "leaves ids, slugs, quotes copied from the prose, LSL and code untranslated"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

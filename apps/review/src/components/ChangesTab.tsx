@@ -4,6 +4,7 @@ import type { ProofEntry, Proposal, ProposalIntent, UseCaseChange } from "@lastr
 import { Button } from "@lastro/ui/components/ui/button";
 import { BehaviorPanel, useBehavior } from "@/components/BehaviorPanel";
 import { IntentCard } from "@/components/IntentCard";
+import { DemonstrationTabs, needingSetup, useDemonstrations } from "@/components/Demonstrations";
 import { Dot, IdPill, MenuAndContent, MenuLink } from "@/components/Menu";
 import { FeatureTools } from "@/components/UseCaseChange";
 import { useT, plural } from "@/lib/i18n";
@@ -81,8 +82,14 @@ function useDiff(p: Proposal, c: UseCaseChange) {
 function GlobalDemonstration({ p, c }: { p: Proposal; c: UseCaseChange }) {
   const t = useT();
   const { data } = useWorkspace();
+  const { set } = useDemonstrations(p);
   const its = intentsOf(p, c).filter((i) => i.status !== "rejected");
-  const missing = its.filter((i) => !(i.views?.length ?? 0) && !p.proofs.some((pf) => pf.intent === i.id));
+  // With stored demonstrations, an intent waits until one of its own is built; before `lastro demonstrate` ran, the
+  // feature waits for intents with no picture and no proof.
+  const missing = set
+    ? its.filter((i) => !set.demonstrations.some((d) => d.intent === i.id && d.status === "built"))
+    : its.filter((i) => !(i.views?.length ?? 0) && !p.proofs.some((pf) => pf.intent === i.id));
+  const globals = (set?.demonstrations ?? []).filter((d) => d.intent === "" && d.useCase === c.useCase);
   return (
     <section className="grid gap-2 rounded-lg border bg-card p-4" aria-labelledby={`${c.useCase}-demo`} data-testid="global-demonstration">
       <h3 id={`${c.useCase}-demo`} className="type-name">
@@ -97,7 +104,15 @@ function GlobalDemonstration({ p, c }: { p: Proposal; c: UseCaseChange }) {
           )}
         </p>
       ) : (
-        <div className="grid gap-3">{data && its.map((i) => <BehaviorPanel key={i.id} p={p} it={i} />)}</div>
+        globals.length ? (
+          <DemonstrationTabs p={p} demos={globals} />
+        ) : set ? (
+          <p className="text-sm text-muted-foreground" data-testid="global-pending">
+            {t("Every intent has its demonstrations: the next `lastro demonstrate` builds this one.", "Toda intent tem suas demonstrações: o próximo `lastro demonstrate` constrói esta.")}
+          </p>
+        ) : (
+          <div className="grid gap-3">{data && its.map((i) => <BehaviorPanel key={i.id} p={p} it={i} />)}</div>
+        )
       )}
     </section>
   );
@@ -143,6 +158,7 @@ function IntentView({ p, c, it, proofs }: { p: Proposal; c: UseCaseChange; it: P
   const order = menuOrder(p);
   const next = order[order.findIndex((i) => i.id === it.id) + 1];
   const behavior = useBehavior(p, it);
+  const demos = (useDemonstrations(p).set?.demonstrations ?? []).filter((d) => d.intent === it.id);
   return (
     <div className="grid gap-4" data-testid="intent-view" data-intent={it.id}>
       <div className="flex flex-wrap items-center gap-2">
@@ -181,6 +197,8 @@ function IntentView({ p, c, it, proofs }: { p: Proposal; c: UseCaseChange; it: P
         <h3 id="demonstrations" className="type-name">
           {t("Demonstrations", "Demonstrações")}
         </h3>
+        {/* What the agent built (lastro demonstrate), then the pictures computed from the proposal and its proofs. */}
+        {demos.length > 0 && <DemonstrationTabs p={p} demos={demos} />}
         <BehaviorPanel p={p} it={it} behavior={behavior} />
       </section>
       <IntentCard p={p} it={it} proofs={proofs} pictures={false} bare />
@@ -195,6 +213,7 @@ export function ChangesTab({ p, uc, intent, proofs }: { p: Proposal; uc?: string
   const it = intent ? p.intents.find((i) => i.id === intent || shortId(i.id) === intent) : undefined;
   const c = p.useCases.find((x) => x.useCase === (it?.useCase ?? uc)) ?? p.useCases[0];
   const acted = p.intents.filter((i) => actedOn(p, i, reviewer)).length;
+  const setupCount = needingSetup(useDemonstrations(p).set).length;
 
   const menu = (
     <>
@@ -206,6 +225,15 @@ export function ChangesTab({ p, uc, intent, proofs }: { p: Proposal; uc?: string
           <a href={href(`proposals/${p.id}/conversation`)}>{t("Finish your review", "Concluir sua revisão")}</a>
         </Button>
       </div>
+      {setupCount > 0 && (
+        <p className="flex items-center gap-2 rounded-lg border border-amber-500/40 bg-amber-500/5 p-2 text-xs" data-testid="demos-need-setup">
+          <span className="size-2 rounded-full bg-amber-500" aria-hidden />
+          {t(
+            `${setupCount} ${setupCount === 1 ? "demonstration needs" : "demonstrations need"} setup`,
+            `${setupCount} ${setupCount === 1 ? "demonstração precisa" : "demonstrações precisam"} de configuração`,
+          )}
+        </p>
+      )}
       <ul className="grid gap-1">
         {p.useCases.map((f) => {
           const open = f.useCase === c?.useCase;

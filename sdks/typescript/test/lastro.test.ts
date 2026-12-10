@@ -386,7 +386,9 @@ test(".lastro/usecases, .lastro/proof and .lastro/proposals: Lastro's own use ca
   assert.ok(files.length > 0);
   for (const f of files) {
     const u = JSON.parse(readFile(joinPath(lastro, "usecases", f), "utf8")) as Record<string, unknown>;
-    assert.deepEqual(Object.keys(u).sort(), ["description", "history", "id", "name", "slug"], f);
+    // surfaces and dependsOn are the feature map's links (P-006): optional, written by apply when the proposal declares them.
+    const keys = Object.keys(u).filter((k) => k !== "surfaces" && k !== "dependsOn").sort();
+    assert.deepEqual(keys, ["description", "history", "id", "name", "slug"], f);
     assert.match(String(u.id), /^UC-\d{3,}$/, `${f}: bad id`);
     assert.match(String(u.slug), kebab, `${f}: slug is not kebab-case`);
     assert.equal(f, `${u.id}-${u.slug}.json`, `${f}: file name must be <id>-<slug>.json`);

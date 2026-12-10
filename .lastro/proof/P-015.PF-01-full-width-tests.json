@@ -4,7 +4,7 @@
   "name": "Pages fill the window beside the sidebar",
   "description": "The Playwright tests that check every page fills the window's width beside a left sidebar, instead of a centered column, exist, and no review app test writes a screenshot.",
   "intent": "P-015.I-01",
-  "useCase": "UC-100",
+  "useCase": "UC-101",
   "model": "layout_tests",
   "subject": "layout_tests",
   "check": {

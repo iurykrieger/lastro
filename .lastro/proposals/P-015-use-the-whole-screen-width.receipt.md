@@ -6,7 +6,7 @@ The review app fills the window's width, splits the proposal page into up to thr
 
 ## Use cases
 
-### ➕ UC-100 Lay out the review app across the screen (add)
+### ➕ UC-101 Lay out the review app across the screen (add)
 
 - After: The review app's pages fill the window's width with a fixed side margin and the sidebar on the left. The proposal page is one column below 1024 px (the intent opens on top of the list), the intent list and the selected intent side by side from 1024 px, and a third column with the selected intent's Behavior panel and proofs from 1536 px; the reviewer can drag every border between two rendered columns (both borders with three columns) and the widths are remembered on that machine. The proposals and features lists show status, stage, counts and dates as columns of each row. Descriptions, quotes and prose keep a line length of about 75 characters inside their column. Nothing scrolls sideways at any width.
 - **P-015.I-01** `approved` Every page fills the window's width with a fixed side margin instead of a centered column at most 80 rem wide; the sidebar stays on the left.
@@ -169,36 +169,36 @@ The review app fills the window's width, splits the proposal page into up to thr
 
 ## Snapshots
 
-- after examples `docs/P-015/UC-100/I-01/after/examples-column_resize.json` sha256:4a275d2d275f48da0ea99436352ae4699bfab863e90e80b97a854465ac60abc4
-- after examples `docs/P-015/UC-100/I-01/after/examples-layout_tests.json` sha256:d3cf92aa3f474b91ddef3c89cb87b557b472e15adba75e483ad8701227a96221
-- after examples `docs/P-015/UC-100/I-01/after/examples-proposal_columns.json` sha256:e90d78bd1bcef458e854d94c79ace0ff0c741e3a5ce9e2ad39cf6a22cbbe1285
-- after contract `docs/P-015/UC-100/I-01/after/model-column_resize.json` sha256:36119a45dd78bcc45a64ffe66654b291c3c9420bba23c91e596cec957a8b7f3c
-- after contract `docs/P-015/UC-100/I-01/after/model-layout_tests.json` sha256:38fec2752d4575aa9f1b0bd3c450acd7f71ca50aecd5d296b10b63de32f8a344
-- after contract `docs/P-015/UC-100/I-01/after/model-proposal_columns.json` sha256:85da906c9397502d4f7e893eb62195370c4e91fad16e8ba1a51f09057faa16b2
-- after examples `docs/P-015/UC-100/I-02/after/examples-column_resize.json` sha256:4a275d2d275f48da0ea99436352ae4699bfab863e90e80b97a854465ac60abc4
-- after examples `docs/P-015/UC-100/I-02/after/examples-layout_tests.json` sha256:d3cf92aa3f474b91ddef3c89cb87b557b472e15adba75e483ad8701227a96221
-- after examples `docs/P-015/UC-100/I-02/after/examples-proposal_columns.json` sha256:e90d78bd1bcef458e854d94c79ace0ff0c741e3a5ce9e2ad39cf6a22cbbe1285
-- after contract `docs/P-015/UC-100/I-02/after/model-column_resize.json` sha256:36119a45dd78bcc45a64ffe66654b291c3c9420bba23c91e596cec957a8b7f3c
-- after contract `docs/P-015/UC-100/I-02/after/model-layout_tests.json` sha256:38fec2752d4575aa9f1b0bd3c450acd7f71ca50aecd5d296b10b63de32f8a344
-- after contract `docs/P-015/UC-100/I-02/after/model-proposal_columns.json` sha256:85da906c9397502d4f7e893eb62195370c4e91fad16e8ba1a51f09057faa16b2
-- after examples `docs/P-015/UC-100/I-03/after/examples-column_resize.json` sha256:4a275d2d275f48da0ea99436352ae4699bfab863e90e80b97a854465ac60abc4
-- after examples `docs/P-015/UC-100/I-03/after/examples-layout_tests.json` sha256:d3cf92aa3f474b91ddef3c89cb87b557b472e15adba75e483ad8701227a96221
-- after examples `docs/P-015/UC-100/I-03/after/examples-proposal_columns.json` sha256:e90d78bd1bcef458e854d94c79ace0ff0c741e3a5ce9e2ad39cf6a22cbbe1285
-- after contract `docs/P-015/UC-100/I-03/after/model-column_resize.json` sha256:36119a45dd78bcc45a64ffe66654b291c3c9420bba23c91e596cec957a8b7f3c
-- after contract `docs/P-015/UC-100/I-03/after/model-layout_tests.json` sha256:38fec2752d4575aa9f1b0bd3c450acd7f71ca50aecd5d296b10b63de32f8a344
-- after contract `docs/P-015/UC-100/I-03/after/model-proposal_columns.json` sha256:85da906c9397502d4f7e893eb62195370c4e91fad16e8ba1a51f09057faa16b2
-- after examples `docs/P-015/UC-100/I-04/after/examples-column_resize.json` sha256:4a275d2d275f48da0ea99436352ae4699bfab863e90e80b97a854465ac60abc4
-- after examples `docs/P-015/UC-100/I-04/after/examples-layout_tests.json` sha256:d3cf92aa3f474b91ddef3c89cb87b557b472e15adba75e483ad8701227a96221
-- after examples `docs/P-015/UC-100/I-04/after/examples-proposal_columns.json` sha256:e90d78bd1bcef458e854d94c79ace0ff0c741e3a5ce9e2ad39cf6a22cbbe1285
-- after contract `docs/P-015/UC-100/I-04/after/model-column_resize.json` sha256:36119a45dd78bcc45a64ffe66654b291c3c9420bba23c91e596cec957a8b7f3c
-- after contract `docs/P-015/UC-100/I-04/after/model-layout_tests.json` sha256:38fec2752d4575aa9f1b0bd3c450acd7f71ca50aecd5d296b10b63de32f8a344
-- after contract `docs/P-015/UC-100/I-04/after/model-proposal_columns.json` sha256:85da906c9397502d4f7e893eb62195370c4e91fad16e8ba1a51f09057faa16b2
-- after examples `docs/P-015/UC-100/I-05/after/examples-column_resize.json` sha256:4a275d2d275f48da0ea99436352ae4699bfab863e90e80b97a854465ac60abc4
-- after examples `docs/P-015/UC-100/I-05/after/examples-layout_tests.json` sha256:d3cf92aa3f474b91ddef3c89cb87b557b472e15adba75e483ad8701227a96221
-- after examples `docs/P-015/UC-100/I-05/after/examples-proposal_columns.json` sha256:e90d78bd1bcef458e854d94c79ace0ff0c741e3a5ce9e2ad39cf6a22cbbe1285
-- after contract `docs/P-015/UC-100/I-05/after/model-column_resize.json` sha256:36119a45dd78bcc45a64ffe66654b291c3c9420bba23c91e596cec957a8b7f3c
-- after contract `docs/P-015/UC-100/I-05/after/model-layout_tests.json` sha256:38fec2752d4575aa9f1b0bd3c450acd7f71ca50aecd5d296b10b63de32f8a344
-- after contract `docs/P-015/UC-100/I-05/after/model-proposal_columns.json` sha256:85da906c9397502d4f7e893eb62195370c4e91fad16e8ba1a51f09057faa16b2
+- after examples `docs/P-015/UC-101/I-01/after/examples-column_resize.json` sha256:4a275d2d275f48da0ea99436352ae4699bfab863e90e80b97a854465ac60abc4
+- after examples `docs/P-015/UC-101/I-01/after/examples-layout_tests.json` sha256:d3cf92aa3f474b91ddef3c89cb87b557b472e15adba75e483ad8701227a96221
+- after examples `docs/P-015/UC-101/I-01/after/examples-proposal_columns.json` sha256:e90d78bd1bcef458e854d94c79ace0ff0c741e3a5ce9e2ad39cf6a22cbbe1285
+- after contract `docs/P-015/UC-101/I-01/after/model-column_resize.json` sha256:36119a45dd78bcc45a64ffe66654b291c3c9420bba23c91e596cec957a8b7f3c
+- after contract `docs/P-015/UC-101/I-01/after/model-layout_tests.json` sha256:38fec2752d4575aa9f1b0bd3c450acd7f71ca50aecd5d296b10b63de32f8a344
+- after contract `docs/P-015/UC-101/I-01/after/model-proposal_columns.json` sha256:85da906c9397502d4f7e893eb62195370c4e91fad16e8ba1a51f09057faa16b2
+- after examples `docs/P-015/UC-101/I-02/after/examples-column_resize.json` sha256:4a275d2d275f48da0ea99436352ae4699bfab863e90e80b97a854465ac60abc4
+- after examples `docs/P-015/UC-101/I-02/after/examples-layout_tests.json` sha256:d3cf92aa3f474b91ddef3c89cb87b557b472e15adba75e483ad8701227a96221
+- after examples `docs/P-015/UC-101/I-02/after/examples-proposal_columns.json` sha256:e90d78bd1bcef458e854d94c79ace0ff0c741e3a5ce9e2ad39cf6a22cbbe1285
+- after contract `docs/P-015/UC-101/I-02/after/model-column_resize.json` sha256:36119a45dd78bcc45a64ffe66654b291c3c9420bba23c91e596cec957a8b7f3c
+- after contract `docs/P-015/UC-101/I-02/after/model-layout_tests.json` sha256:38fec2752d4575aa9f1b0bd3c450acd7f71ca50aecd5d296b10b63de32f8a344
+- after contract `docs/P-015/UC-101/I-02/after/model-proposal_columns.json` sha256:85da906c9397502d4f7e893eb62195370c4e91fad16e8ba1a51f09057faa16b2
+- after examples `docs/P-015/UC-101/I-03/after/examples-column_resize.json` sha256:4a275d2d275f48da0ea99436352ae4699bfab863e90e80b97a854465ac60abc4
+- after examples `docs/P-015/UC-101/I-03/after/examples-layout_tests.json` sha256:d3cf92aa3f474b91ddef3c89cb87b557b472e15adba75e483ad8701227a96221
+- after examples `docs/P-015/UC-101/I-03/after/examples-proposal_columns.json` sha256:e90d78bd1bcef458e854d94c79ace0ff0c741e3a5ce9e2ad39cf6a22cbbe1285
+- after contract `docs/P-015/UC-101/I-03/after/model-column_resize.json` sha256:36119a45dd78bcc45a64ffe66654b291c3c9420bba23c91e596cec957a8b7f3c
+- after contract `docs/P-015/UC-101/I-03/after/model-layout_tests.json` sha256:38fec2752d4575aa9f1b0bd3c450acd7f71ca50aecd5d296b10b63de32f8a344
+- after contract `docs/P-015/UC-101/I-03/after/model-proposal_columns.json` sha256:85da906c9397502d4f7e893eb62195370c4e91fad16e8ba1a51f09057faa16b2
+- after examples `docs/P-015/UC-101/I-04/after/examples-column_resize.json` sha256:4a275d2d275f48da0ea99436352ae4699bfab863e90e80b97a854465ac60abc4
+- after examples `docs/P-015/UC-101/I-04/after/examples-layout_tests.json` sha256:d3cf92aa3f474b91ddef3c89cb87b557b472e15adba75e483ad8701227a96221
+- after examples `docs/P-015/UC-101/I-04/after/examples-proposal_columns.json` sha256:e90d78bd1bcef458e854d94c79ace0ff0c741e3a5ce9e2ad39cf6a22cbbe1285
+- after contract `docs/P-015/UC-101/I-04/after/model-column_resize.json` sha256:36119a45dd78bcc45a64ffe66654b291c3c9420bba23c91e596cec957a8b7f3c
+- after contract `docs/P-015/UC-101/I-04/after/model-layout_tests.json` sha256:38fec2752d4575aa9f1b0bd3c450acd7f71ca50aecd5d296b10b63de32f8a344
+- after contract `docs/P-015/UC-101/I-04/after/model-proposal_columns.json` sha256:85da906c9397502d4f7e893eb62195370c4e91fad16e8ba1a51f09057faa16b2
+- after examples `docs/P-015/UC-101/I-05/after/examples-column_resize.json` sha256:4a275d2d275f48da0ea99436352ae4699bfab863e90e80b97a854465ac60abc4
+- after examples `docs/P-015/UC-101/I-05/after/examples-layout_tests.json` sha256:d3cf92aa3f474b91ddef3c89cb87b557b472e15adba75e483ad8701227a96221
+- after examples `docs/P-015/UC-101/I-05/after/examples-proposal_columns.json` sha256:e90d78bd1bcef458e854d94c79ace0ff0c741e3a5ce9e2ad39cf6a22cbbe1285
+- after contract `docs/P-015/UC-101/I-05/after/model-column_resize.json` sha256:36119a45dd78bcc45a64ffe66654b291c3c9420bba23c91e596cec957a8b7f3c
+- after contract `docs/P-015/UC-101/I-05/after/model-layout_tests.json` sha256:38fec2752d4575aa9f1b0bd3c450acd7f71ca50aecd5d296b10b63de32f8a344
+- after contract `docs/P-015/UC-101/I-05/after/model-proposal_columns.json` sha256:85da906c9397502d4f7e893eb62195370c4e91fad16e8ba1a51f09057faa16b2
 - after examples `docs/P-015/UC-086/I-06/after/examples-kit_typography.json` sha256:7117a97a86371f266c08edef3d8ebdd58341d3f26096fd297b289231e85e74e4
 - after examples `docs/P-015/UC-086/I-06/after/examples-layout_tests.json` sha256:d3cf92aa3f474b91ddef3c89cb87b557b472e15adba75e483ad8701227a96221
 - after contract `docs/P-015/UC-086/I-06/after/model-kit_typography.json` sha256:9397fcd15cef16f9dd925b9a64a5f6700a6163b6c866910d8226a769f4021b41

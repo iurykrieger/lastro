@@ -1,0 +1,1 @@
+{"name":"release_workflow","inputs":{"step":{"type":"enum","values":["on-push-main","no-loop","commit-names-version","tag-and-release","notes-pr-then-generated","fails-before-publishing"]}},"outputs":{"present":{"type":"bool"}}}

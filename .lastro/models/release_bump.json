@@ -1,0 +1,1 @@
+{"name":"release_bump","inputs":{"major":{"type":"bool"},"minor":{"type":"bool"},"patch":{"type":"bool"},"skip":{"type":"bool"},"fromPr":{"type":"bool"}},"outputs":{"bump":{"type":"enum","values":["none","patch","minor","major"]}}}

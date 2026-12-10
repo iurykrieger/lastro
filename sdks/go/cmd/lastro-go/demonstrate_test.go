@@ -143,6 +143,13 @@ func TestDemonstrateMatchesTheTSCLI(t *testing.T) {
 	if code, body = both("demonstrate", "P-001"); code != 1 || body["status"] != "needs-setup" {
 		t.Fatalf("a failed demonstration needs setup: %d %v", code, body)
 	}
+	// The demonstrations file sits next to the proposal, and is not read as one.
+	if code, body = both("status"); len(body["proposals"].([]any)) != 1 {
+		t.Fatalf("status lists only the proposal: %d %v", code, body)
+	}
+	if _, body = both("status", "P-001"); body["proposal"].(map[string]any)["id"] != "P-001" {
+		t.Fatalf("status P-001: %v", body)
+	}
 	both("demonstrate", "P-001", "--skip", "I-03")
 
 	_, ask := both("demonstrate", "P-001", "--intents", "I-03")

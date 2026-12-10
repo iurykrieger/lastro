@@ -4373,6 +4373,136 @@
           "type": "bool"
         }
       }
+    },
+    "release_bump": {
+      "name": "release_bump",
+      "inputs": {
+        "major": {
+          "type": "bool"
+        },
+        "minor": {
+          "type": "bool"
+        },
+        "patch": {
+          "type": "bool"
+        },
+        "skip": {
+          "type": "bool"
+        },
+        "fromPr": {
+          "type": "bool"
+        }
+      },
+      "outputs": {
+        "bump": {
+          "type": "enum",
+          "values": [
+            "none",
+            "patch",
+            "minor",
+            "major"
+          ]
+        }
+      }
+    },
+    "release_version": {
+      "name": "release_version",
+      "inputs": {
+        "major": {
+          "type": "int",
+          "min": 0,
+          "max": 3
+        },
+        "minor": {
+          "type": "int",
+          "min": 0,
+          "max": 3
+        },
+        "patch": {
+          "type": "int",
+          "min": 0,
+          "max": 3
+        },
+        "bump": {
+          "type": "enum",
+          "values": [
+            "patch",
+            "minor",
+            "major"
+          ]
+        }
+      },
+      "outputs": {
+        "major": {
+          "type": "int",
+          "min": 0,
+          "max": 4
+        },
+        "minor": {
+          "type": "int",
+          "min": 0,
+          "max": 4
+        },
+        "patch": {
+          "type": "int",
+          "min": 0,
+          "max": 4
+        }
+      }
+    },
+    "release_run": {
+      "name": "release_run",
+      "inputs": {
+        "bump": {
+          "type": "enum",
+          "values": [
+            "none",
+            "patch",
+            "minor",
+            "major"
+          ]
+        },
+        "tagExists": {
+          "type": "bool"
+        }
+      },
+      "outputs": {
+        "written": {
+          "type": "int",
+          "min": 0,
+          "max": 4
+        },
+        "sameVersion": {
+          "type": "bool"
+        },
+        "failed": {
+          "type": "bool"
+        },
+        "unchanged": {
+          "type": "bool"
+        }
+      }
+    },
+    "release_workflow": {
+      "name": "release_workflow",
+      "inputs": {
+        "step": {
+          "type": "enum",
+          "values": [
+            "on-push-main",
+            "no-loop",
+            "commit-names-version",
+            "tag-and-release",
+            "notes-pr-then-generated",
+            "fails-before-publishing"
+          ]
+        }
+      },
+      "outputs": {
+        "present": {
+          "type": "bool"
+        }
+      }
     }
   },
   "subjects": {
@@ -4883,6 +5013,22 @@
     "kit_typography": {
       "module": "./apps/review/subjects/layout.mjs",
       "export": "kitTypography"
+    },
+    "release_bump": {
+      "module": "./plugins/lastro/subjects/release.mjs",
+      "export": "releaseBump"
+    },
+    "release_version": {
+      "module": "./plugins/lastro/subjects/release.mjs",
+      "export": "releaseVersion"
+    },
+    "release_run": {
+      "module": "./plugins/lastro/subjects/release.mjs",
+      "export": "releaseRun"
+    },
+    "release_workflow": {
+      "module": "./plugins/lastro/subjects/release.mjs",
+      "export": "releaseWorkflow"
     }
   },
   "review": {

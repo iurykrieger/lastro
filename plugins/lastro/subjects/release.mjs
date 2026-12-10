@@ -1,4 +1,4 @@
-// The plugin's release on every merge to main (P-020, UC-085) as subjects Lastro can prove: the real
+// The plugin's release on every merge to main (P-020, UC-100) as subjects Lastro can prove: the real
 // .github/scripts/release-plugin.mjs the release workflow runs, on a throwaway copy of the four manifests, and the
 // workflow's own steps (the git commit, tag and GitHub release only run on GitHub). Models: .lastro/models/release_*.json.
 import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync } from "node:fs";

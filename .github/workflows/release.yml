@@ -1,5 +1,5 @@
 name: Release
-# Publishes a new version of the Lastro plugin on every push to main (P-020, UC-085). The bump comes from the merged
+# Publishes a new version of the Lastro plugin on every push to main (P-020, UC-100). The bump comes from the merged
 # pull request's labels: release:major, release:minor or release:patch (the largest wins), release:skip publishes
 # nothing, and no label (or a push from no pull request) is a patch. The version goes to every plugin manifest in one
 # commit on main, tagged v<version>, with a GitHub release.

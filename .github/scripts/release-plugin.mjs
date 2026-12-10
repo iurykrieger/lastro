@@ -1,4 +1,4 @@
-// Release the Lastro plugin on a push to main (P-020, UC-085): the bump from the merged pull request's labels, the next
+// Release the Lastro plugin on a push to main (P-020, UC-100): the bump from the merged pull request's labels, the next
 // version, and that version written to every manifest. The release workflow runs it; the git commit, tag and GitHub
 // release are the workflow's steps. Usage: node release-plugin.mjs '<labels JSON>' <from-pr: true|false>
 // Prints the new version ("" when release:skip publishes nothing); exits 1 if its tag already exists.

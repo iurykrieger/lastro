@@ -1,6 +1,6 @@
 # Receipt: P-020 Release the plugin on every merge to main
 
-Status: **applied** · submitted by Iury · baseline `sha256:bb0aef4a3cdc2431c21e74ccd29165b7f5be62533eb64e7840ae932c16ca623a` · approval `sha256:632692e00b6b9039ac9d1b62f0e76a2d03d70171c83db8dea79a47fdae91f033`
+Status: **proving** · submitted by Iury · baseline `sha256:bb0aef4a3cdc2431c21e74ccd29165b7f5be62533eb64e7840ae932c16ca623a` · approval `sha256:632692e00b6b9039ac9d1b62f0e76a2d03d70171c83db8dea79a47fdae91f033`
 
 Each merge into main publishes a new plugin version: the bump comes from the merged pull request's release labels, every manifest gets the new version, and the commit is tagged and released on GitHub with notes.
 
@@ -217,17 +217,13 @@ Each merge into main publishes a new plugin version: the bump comes from the mer
 
 ## Regression
 
-202 use-case proof(s) ran; 0 failed. Engines agree: yes.
+202 use-case proof(s) ran; 4 failed. Engines agree: yes.
 
+- ❌ **P-010.PF-06** (UC-035): `{"cli":"go"}` → `{"same":false}`
+- ❌ **P-010.PF-07** (UC-035): `{"cli":"dotnet"}` → `{"same":false}`
+- ❌ **P-010.PF-15** (UC-040): `{"derived":false,"replaces":true}` → `{"showsReplaced":false,"showsDerived":false}`
+- ❌ **P-012.PF-06** (UC-076): `{"cli":"go","node":true}` → `{"delegated":false,"hint":false}`
 - Unproved use cases (no proofs yet): UC-033, UC-038
-
-## Formal coverage
-
-2 intent(s) proved formally, 2 evidenced, 1 beyond proof.
-
-- P-020.I-03 evidenced: P-020.PF-10: a scenario: empirical evidence; P-020.PF-11: a scenario: empirical evidence; P-020.PF-12: a scenario: empirical evidence
-- P-020.I-05 evidenced: P-020.PF-14: a scenario: empirical evidence
-- P-020.I-04 beyond proof: external-code
 
 ## Feature map
 

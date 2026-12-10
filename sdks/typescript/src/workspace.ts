@@ -159,7 +159,10 @@ export function openWorkspace(dir: string) {
     },
 
     proposals(): Proposal[] {
-      return listJson("proposals").map((f) => readJson<Proposal>(file("proposals", f)));
+      // A proposal is <id>-<slug>.json; <id>-<slug>.demonstrations.json beside it is not one.
+      return listJson("proposals")
+        .filter((f) => !f.endsWith(".demonstrations.json"))
+        .map((f) => readJson<Proposal>(file("proposals", f)));
     },
 
     nextProposalId(): string {

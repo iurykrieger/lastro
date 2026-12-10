@@ -35,7 +35,13 @@ public static class Cli
                                                         file), as the Rust prover does: the engines' cross-check
           map [<P>]                                     the feature map (surfaces and dependencies); with a proposal, the
                                                         features it changes and the ones affected
-          derive <P>                                    derive the pending proofs of the approved intents
+          demonstrate <P> [--intents I-05,I-07] [--setup] [--skip I-05,..]
+                                                        ask the calling agent (always by handoff) to build each intent's
+                                                        demonstrations and each feature's global one under
+                                                        .lastro/demonstrations/<P>/, with the steps it tried; --intents tries
+                                                        those again, --setup sets the repository's tools up first, --skip
+                                                        marks failed ones as skipped
+          derive <P>                                   derive the pending proofs of the approved intents
           derive --usecases [UC-003,UC-016]             derive proofs straight from the established use cases (default:
                                                         every use case with no passed proof) into .lastro/proof/
           prove [<P>] [<assembly.dll> --export <Namespace.Type.Method>] [--stream]
@@ -248,7 +254,8 @@ public static class Cli
             foreach (var x in ProofFiles().Where(x => x.Proof.UseCase == u.Id)) System.IO.File.Delete(x.File);
         }
 
-        public List<Proposal> All() => JsonFiles(File("proposals")).Select(f => ReadJson<Proposal>(File("proposals", f))).ToList();
+        /// <summary>Every proposal; <c>&lt;id&gt;-&lt;slug&gt;.demonstrations.json</c> sits next to them and is not one.</summary>
+        public List<Proposal> All() => JsonFiles(File("proposals")).Where(f => !f.EndsWith(".demonstrations.json", StringComparison.Ordinal)).Select(f => ReadJson<Proposal>(File("proposals", f))).ToList();
 
         public string NextProposalId() => Proposals.NextId("P", Directory.Exists(File("proposals"))
             ? Directory.GetFiles(File("proposals")).Select(f => Regex.Match(Path.GetFileName(f), "^(P-\\d+)-")).Where(m => m.Success).Select(m => m.Groups[1].Value)
@@ -265,6 +272,18 @@ public static class Cli
         }
 
         public string ProposalPath(Proposal p, string ext) => File("proposals", $"{p.Id}-{p.Slug}{ext}");
+
+        /// <summary>A proposal's demonstrations (none yet: an empty set), as written.</summary>
+        public JsonObject Demonstrations(Proposal p) =>
+            System.IO.File.Exists(ProposalPath(p, ".demonstrations.json")) ? JsonNode.Parse(System.IO.File.ReadAllText(ProposalPath(p, ".demonstrations.json")))!.AsObject() : Lastro.Demonstrations.EmptySet(p);
+
+        public void WriteDemonstrations(Proposal p, JsonObject set) => WriteJson(ProposalPath(p, ".demonstrations.json"), set);
+
+        /// <summary>The repository's demonstration tools and their status.</summary>
+        public JsonObject DemonstrationSetup() =>
+            System.IO.File.Exists(File("demonstrations", "setup.json")) ? JsonNode.Parse(System.IO.File.ReadAllText(File("demonstrations", "setup.json")))!.AsObject() : Lastro.Demonstrations.EmptySetup();
+
+        public void WriteDemonstrationSetup(JsonObject setup) => WriteJson(File("demonstrations", "setup.json"), setup);
 
         /// <summary>Writes a proposal, and logs its stage in <c>&lt;id&gt;-&lt;slug&gt;.stages.jsonl</c> when the stage changed (P-017).</summary>
         public void WriteProposal(Proposal p)
@@ -781,6 +800,32 @@ public static class Cli
                         ("unproved", Strings(run.Unproved)));
                     if (run.Note is { } note) body["note"] = note;
                     return (run.Ok ? 0 : 1, body);
+                }
+                case "demonstrate":
+                {
+                    // No AI step of Lastro: always the calling agent, by handoff, whatever --llm says.
+                    var p = ws.Proposal(Arg(rest, 0));
+                    var set = ws.Demonstrations(p);
+                    if (args.Flags.TryGetValue("skip", out var skip))
+                    {
+                        set = Demonstrations.Skip(p, set, skip.Split(','));
+                        ws.WriteDemonstrations(p, set);
+                        if (!args.Flags.ContainsKey("intents") && !args.Flags.ContainsKey("setup"))
+                            return (0, With(Obj(("status", "skipped"), ("proposal", p.Id)), Lastro.Demonstrations.Summary(set)));
+                    }
+                    var setup = args.Flags.ContainsKey("setup");
+                    var r = await Demonstrations.DemonstrateAsync(HandoffAsk(ws.Dir), p, set, ws.DemonstrationSetup(),
+                        args.Flags.TryGetValue("intents", out var only) ? only.Split(',') : null, setup ? "setup" : "build").ConfigureAwait(false);
+                    if (r.Targets.Count > 0 || setup)
+                    {
+                        ws.WriteDemonstrations(p, r.Set);
+                        ws.WriteDemonstrationSetup(r.Setup);
+                    }
+                    var failed = Lastro.Demonstrations.Failed(r.Set);
+                    var body = With(Obj(("status", failed ? "needs-setup" : "demonstrated"), ("proposal", p.Id), ("folder", Demonstrations.Folder(p))), Lastro.Demonstrations.Summary(r.Set));
+                    body["tools"] = (r.Setup["tools"] ?? new JsonArray()).DeepClone();
+                    if (failed) body["next"] = $"lastro demonstrate {p.Id} --setup";
+                    return (failed ? 1 : 0, body);
                 }
                 case "derive":
                 {

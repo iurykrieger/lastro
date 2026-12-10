@@ -73,6 +73,7 @@ dotnet tool install --global --add-source ./nupkg Lastro.Cli   # after `dotnet p
 lastro init --model model.json --subject ./bin/MyApp.dll#MyApp.Shipping.Fee --approvals 1
 lastro propose prose.md --as ana             # a proposal (P-001) and its intents, against .lastro/usecases/
 lastro review P-001 --as ana approve-all     # or amend / reject / answer / comment / reply / resolve / rewrite / recombine
+lastro demonstrate P-001                     # the calling agent builds each intent's demonstrations (always a handoff)
 lastro derive P-001                          # the proofs of the approved intents
 lastro prove P-001                           # its proofs plus every use case's (regression); appends to runs.jsonl
 lastro feedback P-001

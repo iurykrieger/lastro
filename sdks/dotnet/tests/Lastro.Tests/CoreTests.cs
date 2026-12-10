@@ -250,6 +250,53 @@ public class CoreTests
         Assert.Equal(Proposals.ProposeUserPrompt("x", []), Proposals.ProposeUserPrompt("x", [], null));
     }
 
+    /// <summary>P-024 (D5): each intent records its feature's sentence before and after, verbatim, under the proposal's hash.</summary>
+    [Fact]
+    public void IntentsRecordTheirSentenceUnderTheHash()
+    {
+        const string before = "Orders of 100 or more and members ship free; every other order pays 15.";
+        const string after = "Orders of 150 or more and members ship free; every other order pays 15.";
+        List<UseCase> useCases = [new() { Id = "UC-001", Slug = "charge-shipping", Name = "Charge shipping", Description = before, History = ["P-001"] }];
+        var input = new ProposeInput("P-002", "Orders of 150 or more ship free.", "ana", useCases, new ProposalPolicy());
+        JsonNode Out(JsonObject extra)
+        {
+            var intent = new JsonObject
+            {
+                ["slug"] = "x", ["name"] = "x", ["description"] = "x", ["change"] = "modify", ["useCase"] = "charge-shipping", ["provability"] = "formal",
+                ["beyondProofReason"] = "none", ["quote"] = "Orders of 150 or more ship free.", ["replaces"] = new JsonArray(),
+            };
+            foreach (var (k, v) in extra) intent[k] = v?.DeepClone();
+            return new JsonObject
+            {
+                ["name"] = "n", ["slug"] = "n", ["description"] = "", ["intents"] = new JsonArray(intent),
+                ["useCases"] = new JsonArray(new JsonObject { ["slug"] = "charge-shipping", ["change"] = "modify", ["name"] = "Charge shipping", ["after"] = after }),
+                ["decisions"] = new JsonArray(), ["notPromised"] = new JsonArray(),
+            };
+        }
+        JsonObject Sentence(string b, string a) => new() { ["sentenceBefore"] = b, ["sentenceAfter"] = a };
+        var p = Proposals.FromExtraction(input, Out(Sentence(before, after)));
+        Assert.Equal((before, after), (p.Intents[0].Sentence!.Before, p.Intents[0].Sentence!.After));
+        var older = Proposals.FromExtraction(input, Out([]));
+        Assert.Null(older.Intents[0].Sentence); // an answer without sentences reads as before
+        string? Approved(Proposal x) => Proposals.Approve(Proposals.Review(x, "ana").ApproveAll().Done(), useCases).Hash;
+        Assert.NotEqual(Approved(p), Approved(older)); // the hash covers the sentences
+        string Problems(JsonObject extra)
+        {
+            try
+            {
+                Proposals.FromExtraction(input, Out(extra));
+                return "";
+            }
+            catch (ProposalException e)
+            {
+                return string.Join(",", e.Problems);
+            }
+        }
+        Assert.Contains("sentenceBefore is not in UC-001's description", Problems(Sentence("Members pay double.", after)));
+        Assert.Contains("sentenceAfter is not in UC-001's after", Problems(Sentence("", "Gold ships free.")));
+        Assert.Contains("both empty", Problems(Sentence("", "")));
+    }
+
     /// <summary>P-009: the views fixture the TS SDK writes and checks: same kept views, same warnings, same hash;
     /// and changed views send an approved intent back to review with the approved views as Previous.</summary>
     [Fact]

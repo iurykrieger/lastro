@@ -24,6 +24,9 @@ renameSync(await video.path(), OUT + "UC-103-walkthrough-after.webm");
 
 - **Show the interaction, not just pages.** Click the side menu, select an intent, switch the view mode, open the
   viewer. A walkthrough that only loads addresses one after another shows the screens but not how they connect.
+- **Open on a title card.** The recording starts with the page, and its first frame is the video's cover. Before the
+  first step, show a card with the side and the feature for about 2 s (`page.setContent(...)`), so the cover is not
+  the app loading. Check every video's first frame: the card's text can miss it.
 - **Pause between steps** (about 1 s) so a person can follow, and keep it under about 30 s.
 - **Record the before** with the same steps in the old app, as far as its screens allow. Leave out a step the old app
   has no screen for, and say so in the answer's `steps`.

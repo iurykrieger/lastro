@@ -1,0 +1,127 @@
+{
+  "model": "pr_line_owner",
+  "subject": "pr_line_owner",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "holder": "I-01",
+        "kind": "removed",
+        "wordsOf": "I-01"
+      },
+      "before": {
+        "owner": "I-01"
+      }
+    },
+    {
+      "input": {
+        "holder": "I-01",
+        "kind": "removed",
+        "wordsOf": "I-02"
+      },
+      "before": {
+        "owner": "I-01"
+      }
+    },
+    {
+      "input": {
+        "holder": "I-01",
+        "kind": "added",
+        "wordsOf": "I-01"
+      },
+      "before": {
+        "owner": "I-01"
+      }
+    },
+    {
+      "input": {
+        "holder": "I-01",
+        "kind": "added",
+        "wordsOf": "I-02"
+      },
+      "before": {
+        "owner": "I-01"
+      }
+    },
+    {
+      "input": {
+        "holder": "I-02",
+        "kind": "removed",
+        "wordsOf": "I-01"
+      },
+      "before": {
+        "owner": "I-02"
+      }
+    },
+    {
+      "input": {
+        "holder": "I-02",
+        "kind": "removed",
+        "wordsOf": "I-02"
+      },
+      "before": {
+        "owner": "I-02"
+      }
+    },
+    {
+      "input": {
+        "holder": "I-02",
+        "kind": "added",
+        "wordsOf": "I-01"
+      },
+      "before": {
+        "owner": "I-02"
+      }
+    },
+    {
+      "input": {
+        "holder": "I-02",
+        "kind": "added",
+        "wordsOf": "I-02"
+      },
+      "before": {
+        "owner": "I-02"
+      }
+    },
+    {
+      "input": {
+        "holder": "none",
+        "kind": "removed",
+        "wordsOf": "I-01"
+      },
+      "before": {
+        "owner": "I-01"
+      }
+    },
+    {
+      "input": {
+        "holder": "none",
+        "kind": "removed",
+        "wordsOf": "I-02"
+      },
+      "before": {
+        "owner": "I-02"
+      }
+    },
+    {
+      "input": {
+        "holder": "none",
+        "kind": "added",
+        "wordsOf": "I-01"
+      },
+      "before": {
+        "owner": "I-01"
+      }
+    },
+    {
+      "input": {
+        "holder": "none",
+        "kind": "added",
+        "wordsOf": "I-02"
+      },
+      "before": {
+        "owner": "I-02"
+      }
+    }
+  ]
+}

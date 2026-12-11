@@ -1,0 +1,55 @@
+{
+  "model": "pr_demo_file",
+  "subject": "pr_demo_file",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "path": "own-folder"
+      },
+      "before": {
+        "accepted": true
+      }
+    },
+    {
+      "input": {
+        "path": "own-folder-backslashes"
+      },
+      "before": {
+        "accepted": true
+      }
+    },
+    {
+      "input": {
+        "path": "other-proposal"
+      },
+      "before": {
+        "accepted": false
+      }
+    },
+    {
+      "input": {
+        "path": "climbs-out"
+      },
+      "before": {
+        "accepted": false
+      }
+    },
+    {
+      "input": {
+        "path": "repository-file"
+      },
+      "before": {
+        "accepted": false
+      }
+    },
+    {
+      "input": {
+        "path": "absolute"
+      },
+      "before": {
+        "accepted": false
+      }
+    }
+  ]
+}

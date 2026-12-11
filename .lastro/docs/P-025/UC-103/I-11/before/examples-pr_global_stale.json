@@ -1,0 +1,34 @@
+{
+  "model": "pr_global_stale",
+  "subject": "pr_global_stale",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "retry": "same-feature"
+      },
+      "before": {
+        "stale": true,
+        "rebuilt": true
+      }
+    },
+    {
+      "input": {
+        "retry": "other-feature"
+      },
+      "before": {
+        "stale": false,
+        "rebuilt": false
+      }
+    },
+    {
+      "input": {
+        "retry": "none"
+      },
+      "before": {
+        "stale": false,
+        "rebuilt": false
+      }
+    }
+  ]
+}

@@ -1,0 +1,43 @@
+{
+  "id": "P-skip-publishes-nothing.F-release-plugin-on-merge",
+  "slug": "skip-publishes-nothing",
+  "name": "release:skip publishes nothing",
+  "description": "A merged pull request with release:skip publishes nothing, whatever other labels it has.",
+  "intent": "P-release-plugin-on-merge.I-01",
+  "model": "release_bump",
+  "subject": "release_bump",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "and",
+      "args": [
+        {
+          "var": "in.fromPr"
+        },
+        {
+          "var": "in.skip"
+        }
+      ]
+    },
+    "ensures": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "out.bump"
+        },
+        {
+          "const": "none"
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "on the merged pull request",
+    "release:skip publishes nothing",
+    "publishes nothing"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

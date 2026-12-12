@@ -1,0 +1,12 @@
+{
+  "id": "F-store-use-cases-and-proposals",
+  "slug": "store-use-cases-and-proposals",
+  "name": "Store features and proposals",
+  "description": "The workspace keeps each feature in its own folder, .lastro/features/<id>-<slug>/, holding feature.json (id, slug, name, description, history) and a proofs/ folder with one file per proof of that feature, proofs/<proof-id>-<slug>.json; features are flat (a feature folder never holds another feature). Each proposal lives in .lastro/proposals/<id>-<slug>.json with its receipt next to it. Features are numbered F-001, F-002... and proposals P-001, P-002... with the next free number, never reused even after a removal; intents and proofs are numbered inside their proposal (P-007.I-03, P-007.PF-05) and keep that id when a proof moves into its feature; proofs derived straight from a feature are numbered inside it (F-003.PF-01). Slugs are kebab-case and stable: a rename changes only the name. .lastro/proof/ is not used and there is no reader for the old layout: this repository's workspace was moved once. Every SDK, the CLIs, the review app, the plugin and the docs read and write this layout, and the TypeScript, Go and .NET SDKs write identical files and hashes.",
+  "history": [
+    "P-use-cases-proposals-intents-proofs",
+    "P-proofs-folder",
+    "P-features-replace-use-cases",
+    "P-keep-each-feature-in-a-folder"
+  ]
+}

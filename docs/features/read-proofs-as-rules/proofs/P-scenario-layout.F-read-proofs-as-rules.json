@@ -1,0 +1,43 @@
+{
+  "id": "P-scenario-layout.F-read-proofs-as-rules",
+  "slug": "scenario-layout",
+  "name": "A scenario renders as given and expect",
+  "description": "A scenario prints given, then one line per input field, then expect with its expression.",
+  "intent": "P-readable-proof-notation.I-02",
+  "model": "notation_scenario",
+  "subject": "notation_scenario",
+  "check": {
+    "kind": "clause",
+    "ensures": {
+      "op": "and",
+      "args": [
+        {
+          "var": "out.givenLine"
+        },
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "out.fieldLines"
+            },
+            {
+              "var": "in.fields"
+            }
+          ]
+        },
+        {
+          "var": "out.expectLine"
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "A scenario renders as `given`",
+    "with each field of its input on its own line",
+    "then `expect` with its expression"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

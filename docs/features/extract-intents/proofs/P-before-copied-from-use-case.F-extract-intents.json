@@ -1,0 +1,43 @@
+{
+  "id": "P-before-copied-from-use-case.F-extract-intents",
+  "slug": "before-copied-from-use-case",
+  "name": "Before is the feature's text",
+  "description": "For an accepted modify or remove, before is the feature's own description, copied by the SDK.",
+  "intent": "P-use-cases-proposals-intents-proofs.I-08",
+  "model": "extraction_rules",
+  "subject": "extraction_rules",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "and",
+      "args": [
+        {
+          "var": "out.accepted"
+        },
+        {
+          "op": "neq",
+          "args": [
+            {
+              "var": "in.change"
+            },
+            {
+              "const": "add"
+            }
+          ]
+        }
+      ]
+    },
+    "ensures": {
+      "var": "out.beforeFromFeature"
+    },
+    "assumptions": []
+  },
+  "because": [
+    "Extraction returns, for each touched feature, the combined after description",
+    "the SDK copies before from the feature",
+    "the SDK copies before from the feature, never the LLM"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

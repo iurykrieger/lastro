@@ -123,7 +123,7 @@ export async function statusStage({ stage, one }) {
     await main(["init", "--dir", lastro]);
     const p = fixture().cases[CASE_OF[stage]].proposal;
     mkdirSync(join(lastro, "proposals"), { recursive: true });
-    writeFileSync(join(lastro, "proposals", `${p.id}-${p.slug}.json`), JSON.stringify(p));
+    writeFileSync(join(lastro, "proposals", `${p.id}.json`), JSON.stringify(p));
     const r = await main(one ? ["status", p.id, "--dir", lastro] : ["status", "--dir", lastro]);
     const entry = one ? r.body.proposal : r.body.proposals?.[0];
     return { shows: entry?.status === p.status && entry?.stage?.stage === stage };

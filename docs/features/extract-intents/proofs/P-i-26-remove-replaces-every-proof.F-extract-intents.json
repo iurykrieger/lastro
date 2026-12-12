@@ -1,0 +1,52 @@
+{
+  "id": "P-i-26-remove-replaces-every-proof.F-extract-intents",
+  "slug": "i-26-remove-replaces-every-proof",
+  "name": "A remove replaces every proof (as features)",
+  "description": "After the rename to features, this still holds: A remove of a known feature lists every proof of that feature as replaced, whatever the LLM wrote.",
+  "intent": "P-features-replace-use-cases.I-26",
+  "model": "extraction_rules",
+  "subject": "extraction_rules",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "and",
+      "args": [
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "in.change"
+            },
+            {
+              "const": "remove"
+            }
+          ]
+        },
+        {
+          "var": "in.known"
+        }
+      ]
+    },
+    "ensures": {
+      "op": "and",
+      "args": [
+        {
+          "var": "out.accepted"
+        },
+        {
+          "var": "out.replacesAll"
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "The extraction and survey prompts write and group features at the level of a functionality: what the product lets its users do, in the business's words, with its complete behavior as the code implements it.",
+    "The extraction and survey prompts write and group features at the level of a functionality: what the product lets its users do, in the business's words, with its complete behavior as the code implements it.",
+    "The extraction and survey prompts write and group features at the level of a functionality: what the product lets its users do, in the business's words, with its complete behavior as the code implements it.",
+    "The extraction and survey prompts write and group features at the level of a functionality: what the product lets its users do, in the business's words, with its complete behavior as the code implements it."
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

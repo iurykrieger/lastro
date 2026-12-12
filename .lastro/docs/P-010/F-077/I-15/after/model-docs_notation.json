@@ -1,8 +1,0 @@
-{
-  "model": "docs_notation",
-  "fields": {
-    "in.page": "enum[\"concepts/notation\"]",
-    "out.examplesMatch": "bool",
-    "out.listed": "bool"
-  }
-}

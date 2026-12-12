@@ -1,0 +1,75 @@
+{
+  "id": "P-derive-unproved-without-proposal.F-derive-proofs-from-use-cases",
+  "slug": "derive-unproved-without-proposal",
+  "name": "Unproved features get proofs without a proposal",
+  "description": "Without ids, every feature with no passed proof that the models express gets a proof, with no proposal.",
+  "intent": "P-proofs-folder.I-06",
+  "model": "feature_derive",
+  "subject": "feature_derive",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "not",
+      "args": [
+        {
+          "var": "in.explicit"
+        }
+      ]
+    },
+    "ensures": {
+      "op": "and",
+      "args": [
+        {
+          "op": "not",
+          "args": [
+            {
+              "var": "out.needsProposal"
+            }
+          ]
+        },
+        {
+          "op": "not",
+          "args": [
+            {
+              "var": "out.refused"
+            }
+          ]
+        },
+        {
+          "op": "iff",
+          "args": [
+            {
+              "var": "out.derived"
+            },
+            {
+              "op": "and",
+              "args": [
+                {
+                  "op": "not",
+                  "args": [
+                    {
+                      "var": "in.hasPassed"
+                    }
+                  ]
+                },
+                {
+                  "var": "in.expressible"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "for every feature without proofs or for the ids given",
+    "with no proposal and no intents",
+    "derives proofs from feature descriptions",
+    "for every feature without proofs"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

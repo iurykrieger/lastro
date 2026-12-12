@@ -1,0 +1,34 @@
+{
+  "id": "P-quotes-as-comments.F-read-proofs-as-rules",
+  "slug": "quotes-as-comments",
+  "name": "Each quote prints as a comment above its condition",
+  "description": "With quotes, every condition line of a clause has one comment line.",
+  "intent": "P-readable-proof-notation.I-09",
+  "model": "notation_layout",
+  "subject": "notation_layout",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "var": "in.quoted"
+    },
+    "ensures": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "out.commentLines"
+        },
+        {
+          "var": "out.conditionLines"
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "The notation prints each condition's quote",
+    "as a comment line above it (-- \"...\")"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

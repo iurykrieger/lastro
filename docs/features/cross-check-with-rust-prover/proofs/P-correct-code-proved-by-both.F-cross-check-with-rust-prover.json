@@ -1,0 +1,64 @@
+{
+  "id": "P-correct-code-proved-by-both.F-cross-check-with-rust-prover",
+  "slug": "correct-code-proved-by-both",
+  "name": "Correct code on a complete table is proved by both engines",
+  "description": "Correct code tabulated over the whole space is proved by the prover, and both engines agree.",
+  "model": "crosscheck",
+  "subject": "crosscheck",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "and",
+      "args": [
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "in.table"
+            },
+            {
+              "const": "complete"
+            }
+          ]
+        },
+        {
+          "op": "not",
+          "args": [
+            {
+              "var": "in.bug"
+            }
+          ]
+        }
+      ]
+    },
+    "ensures": {
+      "op": "and",
+      "args": [
+        {
+          "var": "out.proved"
+        },
+        {
+          "var": "out.rustOk"
+        },
+        {
+          "var": "out.agree"
+        },
+        {
+          "var": "out.ok"
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "It calls coverage complete when every input of the space has a row",
+    "the prover re-checks every clause from that table",
+    "It says proved only with complete coverage",
+    "the prover is ok",
+    "both engines give every clause the same verdict",
+    "The proof is ok only if the SDK report is ok, the prover is ok and both engines give every clause the same verdict"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

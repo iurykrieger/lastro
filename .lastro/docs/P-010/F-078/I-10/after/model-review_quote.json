@@ -1,8 +1,0 @@
-{
-  "model": "review_quote",
-  "fields": {
-    "in.present": "bool",
-    "in.spacing": "enum[\"none\",\"wrapped\",\"double\"]",
-    "out.highlighted": "bool"
-  }
-}

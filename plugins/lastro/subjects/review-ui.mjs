@@ -36,7 +36,7 @@ export function reviewUiOpen({ fresh, starts, browser, off }) {
     writeFileSync(join(root, "stub.cjs"), STUB);
     writeFileSync(join(dir, "plugin.json"), JSON.stringify({ enabled: true, cli: `"${process.execPath}" "${join(root, "stub.cjs")}"`, ...(off ? { ui: false } : {}) }));
     writeFileSync(join(dir, "config.json"), JSON.stringify({ models: {}, subjects: {}, review: { approvals: 1, submitterCanApprove: true } }));
-    writeFileSync(join(dir, "proposals", "P-001-change.json"), JSON.stringify(proposal));
+    writeFileSync(join(dir, "proposals", "P-001.json"), JSON.stringify(proposal));
     // Not fresh: the page was already opened for exactly what waits now.
     if (!fresh) writeFileSync(join(dir, "plugin", "state.json"), JSON.stringify({ attempts: 0, dirty: false, proposalHash: null, reviewUi: { proposal: "P-001", waiting: waitingItems(proposal), mode: "ui" } }));
     const log = join(root, "ui.log");

@@ -1,0 +1,30 @@
+{
+  "id": "P-highlight-the-quote.F-see-proofs-next-to-their-words",
+  "slug": "highlight-the-quote",
+  "name": "The review app finds the quote to highlight",
+  "description": "The review app highlights a condition's quote in the intent's text exactly when the quote is there, however the text is spaced.",
+  "intent": "P-readable-proof-notation.I-10",
+  "model": "review_quote",
+  "subject": "review_quote",
+  "check": {
+    "kind": "clause",
+    "ensures": {
+      "op": "iff",
+      "args": [
+        {
+          "var": "out.highlighted"
+        },
+        {
+          "var": "in.present"
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "hovering or focusing a condition highlights its quote in the intent's text"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

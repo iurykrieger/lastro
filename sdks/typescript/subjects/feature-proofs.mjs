@@ -1,6 +1,6 @@
 // Where proofs live and how they come from the established features (P-004, P-018), as subjects Lastro can prove: each
 // export takes a model's inputs and runs the real SDK and workspace (dist/, so build it first with
-// `npm run build -w lastro`) on a throwaway .lastro/ folder. The models are in .lastro/models/.
+// `npm run build -w lastro`) on a throwaway repository with its .lastro/ and docs/ folders (P-026). The models are in docs/models/.
 import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -11,56 +11,70 @@ import { openWorkspace } from "../dist/src/workspace.js";
 const TOY = { name: "toy", inputs: { x: { type: "bool" } }, outputs: { y: { type: "bool" } } };
 const ensuresY = { op: "eq", args: [{ var: "out.y" }, { var: "in.x" }] };
 const proofOf = (id, feature, status = "passed", extra = {}) => ({
-  id, slug: id.toLowerCase().replace(/[^a-z0-9]+/g, "-"), name: id, description: `${id} holds`, feature,
+  id, slug: id.includes(".F-") ? id.slice(2, id.indexOf(".F-")) : id.toLowerCase().replace(/[^a-z0-9]+/g, "-"), name: id, description: `${id} holds`, feature,
   model: "toy", subject: "toy", check: { kind: "clause", ensures: ensuresY, assumptions: [] }, status, ...extra,
 });
 const feature = (id, slug, proofs = []) => ({ id, slug, name: slug, description: `What ${slug} does.`, proofs, history: [] });
 const FIELDS = ["id", "slug", "name", "description", "model", "subject", "check", "status"];
 
+// Runs f on a throwaway workspace and deletes it once f is done (f may be async).
 function withWorkspace(f) {
   const root = mkdtempSync(join(tmpdir(), "lastro-subject-"));
+  const clean = () => rmSync(root, { recursive: true, force: true });
+  let out;
   try {
     const dir = join(root, ".lastro");
-    mkdirSync(join(dir, "features"), { recursive: true });
-    writeFileSync(join(dir, "config.json"), JSON.stringify({ models: { toy: TOY }, subjects: {}, review: { approvals: 1, submitterCanApprove: true } }));
-    return f(openWorkspace(dir), dir);
-  } finally {
-    rmSync(root, { recursive: true, force: true });
+    mkdirSync(dir, { recursive: true });
+    const ws = openWorkspace(dir);
+    ws.writeConfig({ models: { toy: TOY }, subjects: {}, review: { approvals: 1, submitterCanApprove: true } });
+    mkdirSync(ws.doc("features"), { recursive: true });
+    out = f(ws, dir);
+  } catch (e) {
+    clean();
+    throw e;
   }
+  if (out && typeof out.then === "function") return out.finally(clean);
+  clean();
+  return out;
 }
+// The versioned features folder of a workspace: docs/features/ next to .lastro/.
+const featuresOf = (dir) => join(dir, "..", "docs", "features");
 // Every proof file under the feature folders, as <feature-folder>/proofs/<file>.
 const proofDir = (dir) =>
-  readdirSync(join(dir, "features"))
-    .filter((d) => existsSync(join(dir, "features", d, "proofs")))
-    .flatMap((d) => readdirSync(join(dir, "features", d, "proofs")).filter((f) => f.endsWith(".json")).map((f) => `${d}/proofs/${f}`));
+  readdirSync(featuresOf(dir))
+    .filter((d) => existsSync(join(featuresOf(dir), d, "proofs")))
+    .flatMap((d) => readdirSync(join(featuresOf(dir), d, "proofs")).filter((f) => f.endsWith(".json")).map((f) => `${d}/proofs/${f}`));
 const proofName = (x) => x.split("/").pop();
 const readJson = (p) => JSON.parse(readFileSync(p, "utf8"));
 
-// P-004 I-02, I-05 and P-018 I-01, I-02, I-07: each feature is a folder with feature.json and proofs/; a feature
-// file in the old layout (legacy: a flat <id>-<slug>.json carrying its proofs) has no reader any more.
+// P-004 I-02, I-05, P-018 I-01, I-02, I-07 and P-026 I-02, I-11: each feature is a folder docs/features/<slug>/ with
+// F-<slug>.json and proofs/; a feature file in the old layout (legacy: a flat .lastro/features/<id>-<slug>.json carrying
+// its proofs) has no reader any more.
 export function proofFiles({ legacy, rewrite }) {
   return withWorkspace((ws, dir) => {
-    const proof = proofOf("P-001.PF-01", "F-001", "passed", { intent: "P-001.I-01", verdict: "proved", evidence: "formal" });
-    const folder = join(dir, "features", "F-001-checkout");
-    const ucFile = legacy ? join(dir, "features", "F-001-checkout.json") : join(folder, "feature.json");
-    if (legacy) writeFileSync(ucFile, JSON.stringify({ ...feature("F-001", "checkout"), proofs: [proof] }));
-    else {
+    const proof = proofOf("P-free.F-checkout", "F-checkout", "passed", { intent: "P-change.I-01", verdict: "proved", evidence: "formal" });
+    const folder = join(featuresOf(dir), "checkout");
+    const ucFile = legacy ? join(dir, "features", "F-001-checkout.json") : join(folder, "F-checkout.json");
+    if (legacy) {
+      mkdirSync(join(dir, "features"), { recursive: true });
+      writeFileSync(ucFile, JSON.stringify({ ...feature("F-checkout", "checkout"), proofs: [proof] }));
+    } else {
       // The shared layout, written by hand: any SDK that follows it is read the same way.
       mkdirSync(join(folder, "proofs"), { recursive: true });
-      writeFileSync(ucFile, JSON.stringify({ id: "F-001", slug: "checkout", name: "checkout", description: "What checkout does.", history: [] }));
+      writeFileSync(ucFile, JSON.stringify({ id: "F-checkout", slug: "checkout", name: "checkout", description: "What checkout does.", history: [] }));
       const { feature: _f, ...stored } = proof;
-      writeFileSync(join(folder, "proofs", "P-001.PF-01-p-001-pf-01.json"), JSON.stringify(stored));
+      writeFileSync(join(folder, "proofs", `${proof.id}.json`), JSON.stringify(stored));
     }
     if (rewrite) for (const u of ws.features()) ws.writeFeature(u);
-    const read = ws.features().find((u) => u.id === "F-001");
-    const loaded = read ? read.proofs.filter((x) => x.id === proof.id && x.feature === "F-001").length : 0;
+    const read = ws.features().find((u) => u.id === "F-checkout");
+    const loaded = read ? read.proofs.filter((x) => x.id === proof.id && x.feature === "F-checkout").length : 0;
     const files = proofDir(dir);
-    const first = files[0] ? readJson(join(dir, "features", files[0])) : undefined;
+    const first = files[0] ? readJson(join(featuresOf(dir), files[0])) : undefined;
     return {
       loaded,
       proofFiles: files.length,
-      // Whether the feature file the workspace keeps carries a proofs list: after a write, the feature.json it wrote.
-      embedded: rewrite ? existsSync(join(folder, "feature.json")) && "proofs" in readJson(join(folder, "feature.json")) : "proofs" in readJson(ucFile),
+      // Whether the feature file the workspace keeps carries a proofs list: after a write, the F-<slug>.json it wrote.
+      embedded: rewrite ? existsSync(join(folder, "F-checkout.json")) && "proofs" in readJson(join(folder, "F-checkout.json")) : "proofs" in readJson(ucFile),
       fileComplete: !!first && FIELDS.every((k) => k in first),
     };
   });
@@ -69,26 +83,26 @@ export function proofFiles({ legacy, rewrite }) {
 // P-004 I-04: apply writes the new passing proof's file and deletes the superseded one's, as `lastro apply` does.
 export function applyProofFiles({ supersede }) {
   return withWorkspace((ws, dir) => {
-    ws.writeFeature(feature("F-001", "checkout", [proofOf("P-000.PF-01", "F-001", "passed", { intent: "P-000.I-01" })]));
+    ws.writeFeature(feature("F-checkout", "checkout", [proofOf("P-old.F-checkout", "F-checkout", "passed", { intent: "P-before.I-01" })]));
     const out = {
       name: "Change", slug: "change", description: "A change.", decisions: [], notPromised: [],
-      intents: [{ slug: "the-change", name: "The change", description: "It changes.", change: "modify", feature: "checkout", provability: "formal", beyondProofReason: "none", quote: "Change the checkout.", replaces: supersede ? [{ proof: "P-000.PF-01", reason: "changed" }] : [] }],
+      intents: [{ slug: "the-change", name: "The change", description: "It changes.", change: "modify", feature: "checkout", provability: "formal", beyondProofReason: "none", quote: "Change the checkout.", replaces: supersede ? [{ proof: "P-old.F-checkout", reason: "changed" }] : [] }],
       features: [{ slug: "checkout", change: "modify", name: "Checkout", after: "The new checkout." }],
     };
     const before = ws.features();
-    let p = Lastro.proposalFromExtraction({ id: "P-001", prose: "Change the checkout.", submittedBy: "ana", features: before, policy: { approvals: 1, submitterCanApprove: true } }, out);
+    let p = Lastro.proposalFromExtraction({ prose: "Change the checkout.", submittedBy: "ana", features: before, policy: { approvals: 1, submitterCanApprove: true } }, out);
     p = Lastro.approveProposal(Lastro.reviewProposal(p, "ana").approveAll().done(), before);
-    p.proofs = [{ ...proofOf("P-001.PF-01", "F-001", "passed", { intent: p.intents[0].id }), ...(supersede ? { replaces: ["P-000.PF-01"] } : {}) }];
+    p.proofs = [{ ...proofOf("P-new.F-checkout", "F-checkout", "passed", { intent: p.intents[0].id }), ...(supersede ? { replaces: ["P-old.F-checkout"] } : {}) }];
     p.lastRun = { ok: true, outcomes: [], regressions: [], replacedStillPass: [], unproved: [] };
     let applied;
     try {
       applied = Lastro.applyProposal(p, before);
     } catch {
-      return { applied: false, newFile: false, oldFile: proofDir(dir).some((f) => proofName(f).startsWith("P-000.PF-01-")) };
+      return { applied: false, newFile: false, oldFile: proofDir(dir).some((f) => proofName(f) === "P-old.F-checkout.json") };
     }
     for (const id of applied.written) ws.writeFeature(applied.features.find((u) => u.id === id));
     const files = proofDir(dir);
-    return { applied: true, newFile: files.some((f) => f === "F-001-checkout/proofs/P-001.PF-01-p-001-pf-01.json"), oldFile: files.some((f) => proofName(f).startsWith("P-000.PF-01-")) };
+    return { applied: true, newFile: files.some((f) => f === "checkout/proofs/P-new.F-checkout.json"), oldFile: files.some((f) => proofName(f) === "P-old.F-checkout.json") };
   });
 }
 
@@ -114,7 +128,8 @@ export function featureDerive({ hasPassed, hasPending, explicit, listed, express
     refused: false,
     derived: !!mine,
     unprovable: d.unprovable.some((x) => x.feature === "F-001"),
-    number: mine ? Number(mine.id.split(".PF-")[1]) : 0,
+    // Derived proofs are no longer numbered (P-026 I-13): their id is the proof's slug and the feature's.
+    number: 0,
     // Proofs derived from features carry no intent and need no proposal.
     needsProposal: !!mine?.intent,
   };
@@ -138,66 +153,67 @@ export async function featureProve({ status, codeOk }) {
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
-// P-018: each feature is a folder, `.lastro/features/<id>-<slug>/feature.json` with its proofs in `proofs/`.
+// P-018 and P-026: each feature is a folder, `docs/features/<slug>/F-<slug>.json` with its proofs in `proofs/`.
 
 const FEATURE_KEYS = ["id", "slug", "name", "description", "history"];
 const sameKeys = (o, keys) => !!o && JSON.stringify(Object.keys(o)) === JSON.stringify(keys);
 
 // I-01, I-02, I-03, I-07: a feature folder written by hand (folder), the same folder with a second feature nested in
-// it (nested), or the old layout (old-file: a flat <id>-<slug>.json carrying its proofs, and the proof in
-// .lastro/proof/), read by the workspace and, with rewrite, written back by it.
+// it (nested), or the old layout (old-file: a flat .lastro/features/<id>-<slug>.json carrying its proofs, and the proof
+// in .lastro/proof/), read by the workspace and, with rewrite, written back by it.
 export function featureFolder({ layout, rewrite }) {
   return withWorkspace((ws, dir) => {
-    const proof = proofOf("P-001.PF-01", "F-001", "passed", { intent: "P-001.I-01", verdict: "proved", evidence: "formal" });
+    const proof = proofOf("P-free.F-checkout", "F-checkout", "passed", { intent: "P-change.I-01", verdict: "proved", evidence: "formal" });
     const { feature: _f, ...stored } = proof;
-    const folder = join(dir, "features", "F-001-checkout");
-    const fileName = "P-001.PF-01-p-001-pf-01.json";
+    const folder = join(featuresOf(dir), "checkout");
+    const fileName = `${proof.id}.json`;
     if (layout === "old-file") {
+      mkdirSync(join(dir, "features"), { recursive: true });
       writeFileSync(join(dir, "features", "F-001-checkout.json"), JSON.stringify({ ...feature("F-001", "checkout"), proofs: [proof] }));
       mkdirSync(join(dir, "proof"), { recursive: true });
       writeFileSync(join(dir, "proof", fileName), JSON.stringify(proof));
     } else {
       mkdirSync(join(folder, "proofs"), { recursive: true });
-      writeFileSync(join(folder, "feature.json"), JSON.stringify({ id: "F-001", slug: "checkout", name: "checkout", description: "What checkout does.", history: [] }));
+      writeFileSync(join(folder, "F-checkout.json"), JSON.stringify({ id: "F-checkout", slug: "checkout", name: "checkout", description: "What checkout does.", history: [] }));
       writeFileSync(join(folder, "proofs", fileName), JSON.stringify(stored));
       if (layout === "nested") {
-        mkdirSync(join(folder, "F-002-coupons", "proofs"), { recursive: true });
-        writeFileSync(join(folder, "F-002-coupons", "feature.json"), JSON.stringify({ id: "F-002", slug: "coupons", name: "coupons", description: "What coupons does.", history: [] }));
+        mkdirSync(join(folder, "coupons", "proofs"), { recursive: true });
+        writeFileSync(join(folder, "coupons", "F-coupons.json"), JSON.stringify({ id: "F-coupons", slug: "coupons", name: "coupons", description: "What coupons does.", history: [] }));
       }
     }
     if (rewrite) for (const u of ws.features()) ws.writeFeature(u);
     const read = ws.features();
-    const mine = read.find((u) => u.id === "F-001");
+    const mine = read.find((u) => u.id === "F-checkout");
     const files = proofDir(dir);
     const file = join(folder, "proofs", fileName);
     const onDisk = existsSync(file) ? readJson(file) : undefined;
     return {
       features: read.length,
-      loaded: mine ? mine.proofs.filter((x) => x.id === proof.id && x.feature === "F-001").length : 0,
-      featureJson: existsSync(join(folder, "feature.json")) && sameKeys(readJson(join(folder, "feature.json")), FEATURE_KEYS),
+      loaded: mine ? mine.proofs.filter((x) => x.id === proof.id && x.feature === "F-checkout").length : 0,
+      featureJson: existsSync(join(folder, "F-checkout.json")) && sameKeys(readJson(join(folder, "F-checkout.json")), FEATURE_KEYS),
       // The one proof file is the feature's, under its proofs/ folder, with every field of a proof but the feature.
-      proofInFolder: files.length === 1 && files[0] === `F-001-checkout/proofs/${fileName}` && !!onDisk && onDisk.id === proof.id && FIELDS.every((k) => k in onDisk),
+      proofInFolder: files.length === 1 && files[0] === `checkout/proofs/${fileName}` && !!onDisk && onDisk.id === proof.id && FIELDS.every((k) => k in onDisk),
       proofHasFeature: !!onDisk && "feature" in onDisk,
       oldDir: existsSync(join(dir, "proof")),
     };
   });
 }
 
-// An approved proposal P-001 with one intent per change and its proof, over the checkout feature F-001 (which has
-// the passed proof P-000.PF-01), the way `lastro propose`, `review` and `derive` leave it.
+// An approved proposal P-change with one intent per change and its proof, over the checkout feature F-checkout (which
+// has the passed proof P-old.F-checkout), the way `lastro propose`, `review` and `derive` leave it.
 function changeProposal(ws, change, supersede) {
-  ws.writeFeature(feature("F-001", "checkout", [proofOf("P-000.PF-01", "F-001", "passed", { intent: "P-000.I-01" })]));
+  ws.writeFeature(feature("F-checkout", "checkout", [proofOf("P-old.F-checkout", "F-checkout", "passed", { intent: "P-before.I-01" })]));
   const slug = change === "add" ? "coupons" : "checkout";
   const out = {
     name: "Change", slug: "change", description: "A change.", decisions: [], notPromised: [],
-    intents: [{ slug: "the-change", name: "The change", description: "It changes.", change, feature: slug, provability: "formal", beyondProofReason: "none", quote: "Change the checkout.", replaces: supersede ? [{ proof: "P-000.PF-01", reason: "changed" }] : [], views: [] }],
+    intents: [{ slug: "the-change", name: "The change", description: "It changes.", change, feature: slug, provability: "formal", beyondProofReason: "none", quote: "Change the checkout.", replaces: supersede ? [{ proof: "P-old.F-checkout", reason: "changed" }] : [], views: [] }],
     features: [{ slug, change, name: slug === "coupons" ? "Coupons" : "Checkout", after: change === "remove" ? "" : "The new behavior." }],
   };
   const before = ws.features();
-  let p = Lastro.proposalFromExtraction({ id: "P-001", prose: "Change the checkout.", submittedBy: "ana", features: before, policy: { approvals: 1, submitterCanApprove: true } }, out);
+  let p = Lastro.proposalFromExtraction({ prose: "Change the checkout.", submittedBy: "ana", features: before, policy: { approvals: 1, submitterCanApprove: true } }, out);
   p = Lastro.approveProposal(Lastro.reviewProposal(p, "ana").approveAll().done(), before);
   const target = p.features[0].feature;
-  p.proofs = [{ ...proofOf("P-001.PF-01", target, "pending", { intent: p.intents[0].id }), ...(supersede ? { replaces: ["P-000.PF-01"] } : {}) }];
+  p.proofs = [{ ...proofOf(`P-new.${target}`, target, "pending", { intent: p.intents[0].id }), ...(supersede ? { replaces: ["P-old.F-checkout"] } : {}) }];
   return { p, before, target };
 }
 // What `lastro apply` does with the workspace (cli.ts): delete the removed features' folders, write the changed ones.
@@ -211,40 +227,34 @@ function applyToWorkspace(ws, p, before) {
   ws.writeProposal(applied.proposal);
   return applied;
 }
-const proofFileOf = (dir, id) => proofDir(dir).find((f) => proofName(f).startsWith(`${id}-`));
+const proofFileOf = (dir, id) => proofDir(dir).find((f) => proofName(f) === `${id}.json`);
 
 // I-04: a proposal's proof joins its feature's folder only through apply, and apply only takes a proposal whose last
 // run passed; before that the proof stays in the proposal and regress does not run it.
 export async function proofJoin({ run, apply }) {
-  const root = mkdtempSync(join(tmpdir(), "lastro-subject-"));
-  try {
-    const dir = join(root, ".lastro");
-    mkdirSync(join(dir, "features"), { recursive: true });
-    writeFileSync(join(dir, "config.json"), JSON.stringify({ models: { toy: TOY }, subjects: {}, review: { approvals: 1, submitterCanApprove: true } }));
-    const ws = openWorkspace(dir);
+  return withWorkspace(async (ws, dir) => {
     const { p, before } = changeProposal(ws, "modify", false);
+    const id = p.proofs[0].id;
     if (run !== "none") {
       p.proofs = p.proofs.map((x) => ({ ...x, status: run }));
-      p.lastRun = { ok: run === "passed", outcomes: [{ proof: "P-001.PF-01", role: "proposal", passed: run === "passed" }], regressions: [], replacedStillPass: [], unproved: [] };
+      p.lastRun = { ok: run === "passed", outcomes: [{ proof: id, role: "proposal", passed: run === "passed" }], regressions: [], replacedStillPass: [], unproved: [] };
     }
     ws.writeProposal(p);
     if (apply) {
       try {
-        applyToWorkspace(ws, ws.proposal("P-001"), before);
+        applyToWorkspace(ws, ws.proposal(p.id), before);
       } catch {
         // refused: nothing is written
       }
     }
     const regress = await Lastro.regress(ws.features(), { subjects: { toy: ({ x }) => ({ y: x }) }, models: { toy: TOY } });
-    const file = proofFileOf(dir, "P-001.PF-01");
+    const file = proofFileOf(dir, id);
     return {
-      inFolder: !!file && file.startsWith("F-001-checkout/proofs/"),
-      regression: regress.outcomes.some((x) => x.proof === "P-001.PF-01"),
-      inProposal: ws.proposal("P-001").proofs.some((x) => x.id === "P-001.PF-01"),
+      inFolder: !!file && file.startsWith("checkout/proofs/"),
+      regression: regress.outcomes.some((x) => x.proof === id),
+      inProposal: ws.proposal(p.id).proofs.some((x) => x.id === id),
     };
-  } finally {
-    rmSync(root, { recursive: true, force: true });
-  }
+  });
 }
 
 // I-05: apply writes the new proof into its feature's proofs/ folder, deletes the superseded proof's file, creates the
@@ -261,13 +271,14 @@ export function applyFolders({ change, supersede }) {
     } catch {
       applied = false;
     }
-    const folder = readdirSync(join(dir, "features")).find((d) => d.startsWith(`${target}-`));
-    const file = proofFileOf(dir, "P-001.PF-01");
+    const slug = target.slice(2);
+    const folder = readdirSync(featuresOf(dir)).find((d) => d === slug);
+    const file = proofFileOf(dir, p.proofs[0].id);
     return {
       applied,
-      folder: !!folder && existsSync(join(dir, "features", folder, "feature.json")),
+      folder: !!folder && existsSync(join(featuresOf(dir), folder, `F-${folder}.json`)),
       newFile: !!folder && !!file && file.startsWith(`${folder}/proofs/`),
-      oldFile: !!proofFileOf(dir, "P-000.PF-01"),
+      oldFile: !!proofFileOf(dir, "P-old.F-checkout"),
     };
   });
 }
@@ -275,31 +286,26 @@ export function applyFolders({ change, supersede }) {
 // I-06: `lastro derive --features` writes its proofs into the feature's proofs/ folder as pending (cli.ts), and they
 // run as regression tests only once `lastro prove --features` passes them.
 export async function deriveIntoFolder({ proved, codeOk }) {
-  const root = mkdtempSync(join(tmpdir(), "lastro-subject-"));
-  try {
-    const dir = join(root, ".lastro");
-    mkdirSync(join(dir, "features"), { recursive: true });
-    const ws = openWorkspace(dir);
-    ws.writeFeature(feature("F-001", "checkout"));
-    const answer = { proofs: [{ feature: "F-001", slug: "it-holds", name: "It holds", description: "It holds.", model: "toy", subject: "toy", kind: "clause", requires: "", ensures: JSON.stringify(ensuresY), assumptions: [], inputJson: "", expect: "" }], unprovable: [] };
-    const d = Lastro.proofsFromFeatures(ws.features(), ["F-001"], { models: { toy: TOY }, subjects: ["toy"] }, answer);
+  return withWorkspace(async (ws, dir) => {
+    ws.writeFeature(feature("F-checkout", "checkout"));
+    const answer = { proofs: [{ feature: "F-checkout", slug: "it-holds", name: "It holds", description: "It holds.", model: "toy", subject: "toy", kind: "clause", requires: "", ensures: JSON.stringify(ensuresY), assumptions: [], inputJson: "", expect: "" }], unprovable: [] };
+    const d = Lastro.proofsFromFeatures(ws.features(), ["F-checkout"], { models: { toy: TOY }, subjects: ["toy"] }, answer);
     for (const u of d.features) ws.writeFeature(u);
     const code = ({ x }) => ({ y: codeOk ? x : !x });
     if (proved) {
       const r = await Lastro.proveFeatures(ws.features(), { subjects: { toy: code }, models: { toy: TOY } });
       for (const u of r.features) ws.writeFeature(u);
     }
-    const file = proofFileOf(dir, "F-001.PF-01");
-    const stored = file ? readJson(join(dir, "features", file)) : undefined;
+    const id = "P-it-holds.F-checkout";
+    const file = proofFileOf(dir, id);
+    const stored = file ? readJson(join(featuresOf(dir), file)) : undefined;
     const regress = await Lastro.regress(ws.features(), { subjects: { toy: code }, models: { toy: TOY } });
     return {
-      inFolder: !!file && file.startsWith("F-001-checkout/proofs/"),
+      inFolder: !!file && file.startsWith("checkout/proofs/"),
       status: stored?.status ?? "pending",
-      regression: regress.outcomes.some((x) => x.proof === "F-001.PF-01"),
+      regression: regress.outcomes.some((x) => x.proof === id),
     };
-  } finally {
-    rmSync(root, { recursive: true, force: true });
-  }
+  });
 }
 
 // I-08: the other readers of the folder layout: the Go and .NET CLIs write the same feature.json and proof files,
@@ -311,9 +317,9 @@ export async function layoutReaders({ reader }) {
   if (reader === "review-app") {
     const { createReviewApi } = await import("../dist/src/ui/server.js");
     return withWorkspace((ws, dir) => {
-      ws.writeFeature(feature("F-001", "checkout", [proofOf("P-001.PF-01", "F-001", "passed", { intent: "P-001.I-01" })]));
+      ws.writeFeature(feature("F-checkout", "checkout", [proofOf("P-free.F-checkout", "F-checkout", "passed", { intent: "P-change.I-01" })]));
       const api = createReviewApi(dir).snapshot();
-      return { same: api.features.length === 1 && JSON.stringify(api.features) === JSON.stringify(ws.features()) && api.features[0].proofs[0]?.feature === "F-001" };
+      return { same: api.features.length === 1 && JSON.stringify(api.features) === JSON.stringify(ws.features()) && api.features[0].proofs[0]?.feature === "F-checkout" };
     });
   }
   if (!layoutRuns.has(reader)) {
@@ -330,22 +336,23 @@ export async function layoutReaders({ reader }) {
   return { same: layoutRuns.get(reader) };
 }
 
-// I-07: this repository's own workspace, moved once: every entry of .lastro/features/ is a <id>-<slug> folder whose
-// feature.json names that id and slug, every proof is a <proof-id>-<slug>.json file in a feature's proofs/ without
-// a feature field, and .lastro/proof/ is gone.
+// I-07 and P-026 I-10: this repository's own workspace, moved once to docs/: every entry of docs/features/ but the map
+// is a <slug> folder whose F-<slug>.json names F-<slug> and that slug, every proof is a P-<proof-slug>.F-<slug>.json file
+// in a feature's proofs/ without a feature field, and neither .lastro/proof/ nor .lastro/features/ is left.
 export function repoLayout({ part }) {
   const dir = join(ROOT, ".lastro");
-  const entries = readdirSync(join(dir, "features"));
-  const folders = entries.filter((d) => /^F-\d+-[a-z0-9]+(-[a-z0-9]+)*$/.test(d) && existsSync(join(dir, "features", d, "feature.json")));
+  const features = featuresOf(dir);
+  const entries = readdirSync(features).filter((d) => d !== "index.json");
+  const folders = entries.filter((d) => /^[a-z0-9]+(-[a-z0-9]+)*$/.test(d) && existsSync(join(features, d, `F-${d}.json`)));
   switch (part) {
     case "folders":
-      return { holds: folders.length > 0 && folders.every((d) => { const u = readJson(join(dir, "features", d, "feature.json")); return d === `${u.id}-${u.slug}` && sameKeys(Object.fromEntries(Object.entries(u).filter(([k]) => FEATURE_KEYS.includes(k))), FEATURE_KEYS) && !("proofs" in u); }) };
+      return { holds: folders.length > 0 && folders.every((d) => { const u = readJson(join(features, d, `F-${d}.json`)); return u.id === `F-${d}` && u.slug === d && sameKeys(u, FEATURE_KEYS); }) };
     case "proofs":
       return {
-        holds: proofDir(dir).length > 0 && proofDir(dir).every((f) => { const pr = readJson(join(dir, "features", f)); return proofName(f) === `${pr.id}-${pr.slug}.json` && !("feature" in pr); }),
+        holds: proofDir(dir).length > 0 && proofDir(dir).every((f) => { const pr = readJson(join(features, f)); return proofName(f) === `${pr.id}.json` && pr.id === `P-${pr.slug}.F-${f.split("/")[0]}` && !("feature" in pr); }),
       };
     case "no-old-dir":
-      return { holds: !existsSync(join(dir, "proof")) };
+      return { holds: !existsSync(join(dir, "proof")) && !existsSync(join(dir, "features")) };
     case "no-flat-files":
       return { holds: entries.every((d) => folders.includes(d)) };
   }

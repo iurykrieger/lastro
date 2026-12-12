@@ -1,0 +1,103 @@
+{
+  "id": "P-i-23-next-id-is-the-next-free.F-store-use-cases-and-proposals",
+  "slug": "i-23-next-id-is-the-next-free",
+  "name": "Next id is the next free one (as features)",
+  "description": "After the rename to features, this still holds: The new feature takes the first number after the highest one in use, so no number is skipped.",
+  "intent": "P-features-replace-use-cases.I-23",
+  "model": "next_feature_id",
+  "subject": "next_feature_id",
+  "check": {
+    "kind": "clause",
+    "ensures": {
+      "op": "or",
+      "args": [
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "out.next"
+            },
+            {
+              "op": "add",
+              "args": [
+                {
+                  "var": "in.a"
+                },
+                {
+                  "const": 1
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "out.next"
+            },
+            {
+              "op": "add",
+              "args": [
+                {
+                  "var": "in.b"
+                },
+                {
+                  "const": 1
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "out.next"
+            },
+            {
+              "op": "add",
+              "args": [
+                {
+                  "op": "ite",
+                  "args": [
+                    {
+                      "var": "in.hasReserved"
+                    },
+                    {
+                      "var": "in.reserved"
+                    },
+                    {
+                      "const": 0
+                    }
+                  ]
+                },
+                {
+                  "const": 1
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "out.next"
+            },
+            {
+              "const": 1
+            }
+          ]
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "Each of this repository's use cases becomes the feature with the same number (UC-003 becomes F-003), every proof and proposal that names it is rewritten with the new id, and .lastro/usecases/ is removed; Lastro keeps no reader for the old layout."
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

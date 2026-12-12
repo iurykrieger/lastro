@@ -1,0 +1,25 @@
+{
+  "id": "P-build-event-first.F-prove-when-the-agent-stops",
+  "slug": "build-event-first",
+  "name": "The build event comes first",
+  "description": "A proof run's progress starts with a build event.",
+  "model": "stop_hook",
+  "subject": "stop_hook",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "var": "out.proved"
+    },
+    "ensures": {
+      "var": "out.buildFirst"
+    },
+    "assumptions": []
+  },
+  "because": [
+    "lastro prove --stream",
+    "appending the events to .lastro/plugin/progress.jsonl after a build event"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

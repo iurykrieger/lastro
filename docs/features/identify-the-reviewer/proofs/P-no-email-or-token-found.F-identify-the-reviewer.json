@@ -1,0 +1,24 @@
+{
+  "id": "P-no-email-or-token-found.F-identify-the-reviewer",
+  "slug": "no-email-or-token-found",
+  "name": "No email or token in the reviewer found",
+  "description": "Whatever LASTRO_REVIEWER, the GitHub CLI and git say, the reviewer found carries no email address and no token.",
+  "intent": "P-know-reviewer-from-claude-account.I-05",
+  "model": "reviewer_order",
+  "subject": "reviewer_order",
+  "check": {
+    "kind": "clause",
+    "ensures": {
+      "op": "not",
+      "args": [
+        {
+          "var": "out.leaked"
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

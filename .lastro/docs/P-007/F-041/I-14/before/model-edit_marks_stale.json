@@ -1,7 +1,0 @@
-{
-  "model": "edit_marks_stale",
-  "fields": {
-    "in.path": "enum[\"code\",\"proposal\"]",
-    "out.dirty": "bool"
-  }
-}

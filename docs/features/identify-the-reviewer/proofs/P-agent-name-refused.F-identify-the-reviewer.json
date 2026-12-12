@@ -1,0 +1,56 @@
+{
+  "id": "P-agent-name-refused.F-identify-the-reviewer",
+  "slug": "agent-name-refused",
+  "name": "A review action under an agent's name is refused",
+  "description": "When the reviewer found is an agent's name (here from git's user.name), every review action is refused with 403, whatever the page sends.",
+  "intent": "P-know-reviewer-from-claude-account.I-06",
+  "model": "reviewer_action",
+  "subject": "reviewer_action",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "in.machine"
+        },
+        {
+          "const": "agent"
+        }
+      ]
+    },
+    "ensures": {
+      "op": "and",
+      "args": [
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "out.status"
+            },
+            {
+              "const": 403
+            }
+          ]
+        },
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "out.recordedAs"
+            },
+            {
+              "const": "(refused)"
+            }
+          ]
+        }
+      ]
+    },
+    "assumptions": [
+      "The same check refuses an agent's name from LASTRO_REVIEWER: P-012.PF-12 proves it."
+    ]
+  },
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

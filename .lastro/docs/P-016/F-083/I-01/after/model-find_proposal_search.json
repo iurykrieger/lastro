@@ -1,9 +1,0 @@
-{
-  "model": "find_proposal_search",
-  "fields": {
-    "in.field": "enum[\"id\",\"name\",\"description\",\"prose\",\"intentName\",\"intentDescription\"]",
-    "in.upper": "bool",
-    "out.matched": "bool",
-    "out.othersHidden": "bool"
-  }
-}

@@ -1,0 +1,60 @@
+{
+  "id": "P-stage-of-applied-and-closed.F-find-proposals-and-features",
+  "slug": "stage-of-applied-and-closed",
+  "name": "Applied proposals are Done and closed ones Closed",
+  "description": "An applied proposal is Done and a closed one is Closed, whatever its review and runs.",
+  "intent": "P-search-and-filter-proposals-and-features.I-02",
+  "model": "proposal_stage_of",
+  "subject": "proposal_stage_of",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "in",
+      "args": [
+        {
+          "var": "in.status"
+        },
+        {
+          "const": "applied"
+        },
+        {
+          "const": "closed"
+        }
+      ]
+    },
+    "ensures": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "out.stage"
+        },
+        {
+          "op": "ite",
+          "args": [
+            {
+              "op": "eq",
+              "args": [
+                {
+                  "var": "in.status"
+                },
+                {
+                  "const": "applied"
+                }
+              ]
+            },
+            {
+              "const": "done"
+            },
+            {
+              "const": "closed"
+            }
+          ]
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

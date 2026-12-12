@@ -64,8 +64,8 @@ out.contradictions = checkConsistency(contradictionPlan);
 
 // The readable notation (P-010): every proof of this repository, plus labeled and quoted cases, and the quotes prompt.
 const { existsSync, readFileSync, readdirSync } = await import("node:fs");
-const lastroDir = join(root, ".lastro");
-const cfg = JSON.parse(readFileSync(join(lastroDir, "config.json"), "utf8"));
+const docsDir = join(root, "docs");
+const models = Object.fromEntries(readdirSync(join(docsDir, "models")).map((f) => JSON.parse(readFileSync(join(docsDir, "models", f), "utf8"))).map((m) => [m.name, m]));
 const labeled = { name: "shipping", inputs: { subtotal: { type: "int", min: 0, max: 200, label: 'order "subtotal"' }, member: { type: "bool" }, tier: { type: "enum", values: ["gold", "basic"] } }, outputs: { fee: { type: "int", min: 0, max: 50, label: "fee" } } };
 const extra = [
   { id: "X-1", slug: "x", name: "", description: "", model: "shipping", subject: "s", feature: "F-1", status: "passed", check: { kind: "clause", requires: { op: "and", args: [{ op: "not", args: [{ var: "in.member" }] }, { op: "lt", args: [{ var: "in.subtotal" }, { const: 100.5 }] }] }, ensures: { op: "eq", args: [{ var: "out.fee" }, { op: "sub", args: [{ op: "sub", args: [{ var: "in.subtotal" }, { const: 1 }] }, { op: "mul", args: [{ const: 2 }, { op: "add", args: [{ const: 1 }, { const: 2 }] }] }] }] }, assumptions: [] }, because: ["not  a member", "under 100", "the fee is computed"] },
@@ -75,15 +75,15 @@ const extra = [
   { id: "X-5", slug: "w", name: "", description: "", model: "shipping", subject: "s", feature: "F-1", status: "passed", check: { kind: "driven", surface: { kind: "screen", locator: "/cart \"main\"" }, steps: [{ input: { click: "pay", qty: 2 }, expect: { total: 2.5, banner: null, items: [1, "a"] } }, { input: {}, expect: { done: true } }], tolerance: 0.25 }, because: ["pays", "done"] },
   { id: "X-6", slug: "w", name: "", description: "", model: "shipping", subject: "s", feature: "F-1", status: "passed", check: { kind: "property", surface: { kind: "api", locator: "POST /cart" }, actions: [{ type: "add", qty: 1 }, { b: 2, a: { z: 1, y: [true] } }], invariant: { op: "and", args: [{ op: "ge", args: [{ var: "out.fee" }, { const: 0 }] }, { op: "le", args: [{ var: "out.fee" }, { const: 50 }] }] } } },
 ];
-const repoProofs = readdirSync(join(lastroDir, "features")).flatMap((d) => {
-  const dir = join(lastroDir, "features", d, "proofs");
+const repoProofs = readdirSync(join(docsDir, "features")).filter((d) => d !== "index.json").flatMap((d) => {
+  const dir = join(docsDir, "features", d, "proofs");
   if (!existsSync(dir)) return [];
-  const feature = JSON.parse(readFileSync(join(lastroDir, "features", d, "feature.json"), "utf8")).id;
+  const feature = `F-${d}`;
   return readdirSync(dir).filter((f) => f.endsWith(".json")).map((f) => ({ ...JSON.parse(readFileSync(join(dir, f), "utf8")), feature }));
 });
 out.notation = {
   labeled,
-  proofs: [...repoProofs.map((p) => ({ proof: p, text: sdk.renderProof(p, cfg.models[p.model]).text, lines: sdk.renderProof(p, cfg.models[p.model]).lines })),
+  proofs: [...repoProofs.map((p) => ({ proof: p, model: models[p.model], text: sdk.renderProof(p, models[p.model]).text, lines: sdk.renderProof(p, models[p.model]).lines })),
            ...extra.map((p) => ({ proof: p, labeled: true, text: sdk.renderProof(p, labeled).text, lines: sdk.renderProof(p, labeled).lines }))],
   quotes: sdk.quoteProofsUserPrompt(sdk.quoteTargets([{ id: "F-1", slug: "x", name: "x", description: "Gold members never pay.", proofs: extra.map(({ because, ...p }) => p), history: [] }], []), { shipping: labeled }),
 };

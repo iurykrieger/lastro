@@ -1,0 +1,30 @@
+{
+  "id": "P-ui-test-waiting-for-me.F-find-proposals-and-features",
+  "slug": "ui-test-waiting-for-me",
+  "name": "A browser test filters what waits for me",
+  "description": "The review app's Playwright tests filter the proposals waiting for the current reviewer.",
+  "intent": "P-search-and-filter-proposals-and-features.I-02",
+  "model": "find_ui_tests",
+  "subject": "find_ui_tests",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "in.test"
+        },
+        {
+          "const": "waiting-for-me"
+        }
+      ]
+    },
+    "ensures": {
+      "var": "out.present"
+    },
+    "assumptions": []
+  },
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

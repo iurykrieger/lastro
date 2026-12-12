@@ -1,0 +1,12 @@
+{
+  "id": "F-apply-proposal",
+  "slug": "apply-proposal",
+  "name": "Apply a proposal",
+  "description": "apply(proposal), in the library and as lastro apply <proposal>, refuses unless the proposal is approved, unchanged since approval, has no open decision, and every proof, new and regression, passes. It then writes each resulting feature (creates the folder and feature.json of an added feature, replaces the description and name, or deletes the whole folder of a removed feature), writes each passing proof into its feature's proofs/ folder as a regression test, deletes the files of the superseded proofs, appends the proposal id to each touched feature's history, records the new baseline hash in the receipt and sets the proposal's status to applied. Until apply, a proposal's proofs stay inside the proposal and never run as regression tests.",
+  "history": [
+    "P-use-cases-proposals-intents-proofs",
+    "P-proofs-folder",
+    "P-features-replace-use-cases",
+    "P-keep-each-feature-in-a-folder"
+  ]
+}

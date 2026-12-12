@@ -1,0 +1,52 @@
+{
+  "id": "P-major-wins.F-release-plugin-on-merge",
+  "slug": "major-wins",
+  "name": "release:major wins",
+  "description": "Without release:skip, a release:major label makes a major bump, whatever other labels it has.",
+  "intent": "P-release-plugin-on-merge.I-01",
+  "model": "release_bump",
+  "subject": "release_bump",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "and",
+      "args": [
+        {
+          "var": "in.fromPr"
+        },
+        {
+          "op": "not",
+          "args": [
+            {
+              "var": "in.skip"
+            }
+          ]
+        },
+        {
+          "var": "in.major"
+        }
+      ]
+    },
+    "ensures": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "out.bump"
+        },
+        {
+          "const": "major"
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "on the merged pull request",
+    "release:skip publishes nothing",
+    "release:major",
+    "The bump is the largest"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

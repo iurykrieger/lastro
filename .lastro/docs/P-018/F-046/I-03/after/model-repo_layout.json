@@ -1,7 +1,0 @@
-{
-  "model": "repo_layout",
-  "fields": {
-    "in.part": "enum[\"folders\",\"proofs\",\"no-old-dir\",\"no-flat-files\"]",
-    "out.holds": "bool"
-  }
-}

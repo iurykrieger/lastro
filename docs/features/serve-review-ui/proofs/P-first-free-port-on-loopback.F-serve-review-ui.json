@@ -1,0 +1,43 @@
+{
+  "id": "P-first-free-port-on-loopback.F-serve-review-ui",
+  "slug": "first-free-port-on-loopback",
+  "name": "The first free port from 5175, on 127.0.0.1",
+  "description": "With the first N ports from 5175 taken, the server listens on port 5175 + N, on 127.0.0.1 only.",
+  "intent": "P-open-review-ui.I-02",
+  "model": "ui_port",
+  "subject": "ui_port",
+  "check": {
+    "kind": "clause",
+    "ensures": {
+      "op": "and",
+      "args": [
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "out.port"
+            },
+            {
+              "op": "add",
+              "args": [
+                {
+                  "const": 5175
+                },
+                {
+                  "var": "in.taken"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "var": "out.loopback"
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

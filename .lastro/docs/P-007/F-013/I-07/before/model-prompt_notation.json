@@ -1,8 +1,0 @@
-{
-  "model": "prompt_notation",
-  "fields": {
-    "in.step": "enum[\"extract\",\"derive\",\"derive-features\",\"quotes\"]",
-    "out.asksQuotes": "bool",
-    "out.readable": "bool"
-  }
-}

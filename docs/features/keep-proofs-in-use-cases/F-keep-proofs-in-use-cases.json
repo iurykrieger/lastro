@@ -1,0 +1,12 @@
+{
+  "id": "F-keep-proofs-in-use-cases",
+  "slug": "keep-proofs-in-use-cases",
+  "name": "Keep proofs as regression tests",
+  "description": "A proof that passed belongs to its feature and is stored in that feature's folder, .lastro/features/<id>-<slug>/proofs/<proof-id>-<slug>.json, with its id, slug, name, description, model, subject, check, status and verdict, and the intent and proposal it came from when it came from one; the folder that holds a proof names its feature. Only passed proofs run as regression tests; a pending or failed proof does not, and a proposal's proofs stay in the proposal until apply. prove(proposal) runs the proposal's pending proofs and the proofs of every feature except the ones the proposal supersedes, so a change that breaks any feature fails as a regression, on a touched feature or not; a superseded proof that still passes is noted, since the behavior may not have changed; failures go back to the implementer through feedback. lastro regress runs every feature's proofs alone, for example in CI. A feature with no proofs yet is reported as unproved rather than failing.",
+  "history": [
+    "P-use-cases-proposals-intents-proofs",
+    "P-proofs-folder",
+    "P-features-replace-use-cases",
+    "P-keep-each-feature-in-a-folder"
+  ]
+}

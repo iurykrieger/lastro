@@ -1,0 +1,34 @@
+{
+  "id": "P-review-app-reads-the-folders.F-store-use-cases-and-proposals",
+  "slug": "review-app-reads-the-folders",
+  "name": "The review app reads the folders",
+  "description": "The review app's API reads the features and their proofs from the folder layout exactly as the SDK does.",
+  "intent": "P-keep-each-feature-in-a-folder.I-08",
+  "model": "layout_readers",
+  "subject": "layout_readers",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "in.reader"
+        },
+        {
+          "const": "review-app"
+        }
+      ]
+    },
+    "ensures": {
+      "var": "out.same"
+    },
+    "assumptions": []
+  },
+  "because": [
+    "the review app",
+    "read and write the folder layout"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

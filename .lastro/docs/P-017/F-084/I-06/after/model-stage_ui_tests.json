@@ -1,7 +1,0 @@
-{
-  "model": "stage_ui_tests",
-  "fields": {
-    "in.test": "enum[\"graph\",\"step-back\",\"closed\",\"select\",\"list\",\"board\",\"pane\"]",
-    "out.present": "bool"
-  }
-}

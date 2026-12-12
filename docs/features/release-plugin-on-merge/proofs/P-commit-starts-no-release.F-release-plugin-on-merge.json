@@ -1,0 +1,24 @@
+{
+  "id": "P-commit-starts-no-release.F-release-plugin-on-merge",
+  "slug": "commit-starts-no-release",
+  "name": "The version commit starts no release",
+  "description": "The workflow skips a push whose commit is the release commit.",
+  "intent": "P-release-plugin-on-merge.I-03",
+  "model": "release_workflow",
+  "subject": "release_workflow",
+  "check": {
+    "kind": "scenario",
+    "input": {
+      "step": "no-loop"
+    },
+    "expect": {
+      "var": "out.present"
+    }
+  },
+  "because": [
+    "that commit does not start another release"
+  ],
+  "status": "passed",
+  "verdict": "evidenced",
+  "evidence": "empirical"
+}

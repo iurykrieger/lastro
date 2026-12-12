@@ -564,6 +564,58 @@ public class InteropTests
         }
     }
 
+    /// <summary>P-025: intent kinds hash the same in both SDKs, Amend edits them the same way, wrong kinds are refused with
+    /// the same words, and both ask the same demonstrate question (kinds, required types, guides) and refuse the same answer.</summary>
+    [SkippableFact]
+    public void BothSdksAgreeOnIntentKindsAndRequiredDemonstrations()
+    {
+        Require(TsBuilt, TsMissing);
+        var x = Ts.Value["p025"]!;
+        var input = x["input"]!;
+        var useCases = LastroJson.FromNode<List<UseCase>>(input["useCases"]);
+        var prose = input["prose"]!.GetValue<string>();
+        var pin = new ProposeInput("P-003", prose, "ana", useCases, new ProposalPolicy());
+        var approved = Proposals.Approve(Proposals.Review(Proposals.FromExtraction(pin, x["answer"]), "ana").ApproveAll().Done(), useCases);
+        Assert.Equal(JsJson.Stringify(x["approved"]), JsJson.Stringify(LastroJson.ToNode(approved)));
+        Assert.Equal(x["approved"]!["hash"]!.GetValue<string>(), approved.Hash);
+        var amended = Proposals.Review(approved, "bia").Amend("I-01", "Orders of 150 or more ship free.", ["flow", "logic"]).Done();
+        // Key order of an amended intent differs between the SDKs (as before P-025); its content does not.
+        Assert.Equal(JsJson.Canonical(x["amended"]), JsJson.Canonical(LastroJson.ToNode(amended)));
+        Assert.Equal(x["reextract"]!.GetValue<string>(), Proposals.ProposeUserPrompt(prose, useCases, approved));
+        var n = 0;
+        foreach (var bad in new[] { new JsonArray(), new JsonArray("ui", "pixels") })
+        {
+            var answer = x["answer"]!.DeepClone();
+            answer["intents"]![0]!["kinds"] = bad;
+            var e = Assert.Throws<ProposalException>(() => Proposals.FromExtraction(pin, answer));
+            Assert.Equal(x["refusals"]![n++]!.GetValue<string>(), e.Message);
+        }
+        var guides = x["guides"]!.AsObject();
+        string? Read(string path) => guides[path]?.GetValue<string>();
+        foreach (var d in x["demonstrate"]!.AsArray())
+        {
+            var targets = Demonstrations.Targets(approved, d!["set"]!.AsObject());
+            Assert.Equal(d["targets"]!.GetValue<int>(), targets.Count);
+            var req = Demonstrations.Request(approved, targets, new JsonObject { ["tools"] = new JsonArray() }, d["task"]!.GetValue<string>(),
+                Demonstrations.Guides(targets, "docs/demonstrations/", Read));
+            Assert.Equal(d["user"]!.GetValue<string>(), req.User);
+            Assert.Equal(d["id"]!.GetValue<string>(), req.Id);
+        }
+        static JsonObject Shot(string intent, string kind, string status = "built") => new()
+        {
+            ["intent"] = intent, ["useCase"] = "UC-001", ["kind"] = kind, ["title"] = "t", ["status"] = status, ["before"] = new JsonArray(), ["after"] = new JsonArray(),
+            ["rows"] = new JsonArray(new JsonObject { ["input"] = "a", ["before"] = "b", ["after"] = "c", ["changed"] = true }), ["tools"] = new JsonArray(),
+            ["steps"] = status == "failed" ? new JsonArray(new JsonObject { ["step"] = "s", ["ok"] = false }) : new JsonArray(),
+        };
+        var empty = new JsonObject { ["proposal"] = "P-003", ["demonstrations"] = new JsonArray() };
+        var refused = Assert.Throws<InvalidOperationException>(() => Demonstrations.Check(approved, Demonstrations.Targets(approved, empty), new JsonObject
+        {
+            ["demonstrations"] = new JsonArray(Shot("I-01", "examples"), Shot("I-02", "data"), Shot("I-02", "terminal", "failed")), ["tools"] = new JsonArray(),
+        }));
+        Assert.Equal(x["refused"]!.GetValue<string>(), refused.Message);
+        Assert.Equal(["screenshot", "data", "examples", "terminal"], IntentKinds.RequiredDemonstrations(["tests", "logic", "ui", "data", "command"]));
+    }
+
     /// <summary>P-024: the TS and .NET CLIs run the same demonstrate rounds on copies of one workspace: same handoffs,
     /// same bodies, same .demonstrations.json and setup.json, byte for byte.</summary>
     [SkippableFact]
@@ -630,6 +682,55 @@ public class InteropTests
         var last = await Both(null, "--intents", "I-01", "--setup");
         Assert.Equal(0, last.Code);
         Assert.True(last.Body["demonstrations"]!.AsArray().First(d => d!["intent"] is null)!["stale"]!.GetValue<bool>());
+    }
+
+    /// <summary>P-025: the .NET CLI amends an intent's kinds (D1), and both CLIs hand the agent the same kinds, required
+    /// demonstrations and guides, read from the folder .lastro/config.json names.</summary>
+    [SkippableFact]
+    public async Task BothClisHandOverKindsAndGuides()
+    {
+        Require(TsBuilt, TsMissing);
+        var a = Workspace();
+        Assert.Equal(0, Node(a, "init", "--model", Path.Combine(a, "model.json")).Code);
+        var n = Node(a, "propose", Path.Combine(a, "prose.md"), "--as", "ana");
+        var answer = JsonNode.Parse(File.ReadAllText(Path.Combine(Example, "answers", "propose.json")))!;
+        foreach (var i in answer["intents"]!.AsArray()) i!["kinds"] = new JsonArray("logic");
+        File.WriteAllText(Text(n.Body, "answer"), answer.ToJsonString());
+        Assert.Equal(1, Node(a, "propose", Path.Combine(a, "prose.md"), "--as", "ana").Code);
+        await DotNet(a, "review", "P-001", "--as", "ana", "answer", "D1", "1");
+        var desc = JsonNode.Parse(File.ReadAllText(Path.Combine(a, ".lastro", "proposals", "P-001-shipping-fee.json")))!["intents"]![0]!["description"]!.GetValue<string>();
+        Assert.NotEqual(0, (await DotNet(a, "review", "P-001", "--as", "ana", "amend", "I-01", desc, "--kinds", "ui,pixels")).Code);
+        await DotNet(a, "review", "P-001", "--as", "ana", "amend", "I-01", desc, "--kinds", "logic,ui");
+        var uc = JsonNode.Parse(File.ReadAllText(Path.Combine(a, ".lastro", "proposals", "P-001-shipping-fee.json")))!["useCases"]![0]!;
+        await DotNet(a, "review", "P-001", "--as", "ana", "rewrite", uc["useCase"]!.GetValue<string>(), uc["after"]!.GetValue<string>());
+        Assert.True((await DotNet(a, "review", "P-001", "--as", "ana", "approve-all")).Body["proposal"]!["approved"]!.GetValue<bool>());
+        var saved = JsonNode.Parse(File.ReadAllText(Path.Combine(a, ".lastro", "proposals", "P-001-shipping-fee.json")))!;
+        Assert.Equal("""["ui","logic"]""", saved["intents"]![0]!["kinds"]!.ToJsonString());
+        Assert.Equal("approved", Text(Node(a, "status", "P-001").Body["proposal"]!.AsObject(), "status"));
+        var config = JsonNode.Parse(File.ReadAllText(Path.Combine(a, ".lastro", "config.json")))!;
+        config["demonstrations"] = new JsonObject { ["guides"] = "guides" };
+        File.WriteAllText(Path.Combine(a, ".lastro", "config.json"), config.ToJsonString());
+        Directory.CreateDirectory(Path.Combine(a, "guides"));
+        File.WriteAllText(Path.Combine(a, "guides", "examples.md"), "# Examples\nA table of inputs.");
+        var b = Workspace();
+        foreach (var f in Directory.GetFiles(a, "*", SearchOption.AllDirectories).Where(f => f.Contains(".lastro") || f.Contains("guides")))
+        {
+            var to = Path.Combine(b, Path.GetRelativePath(a, f));
+            Directory.CreateDirectory(Path.GetDirectoryName(to)!);
+            File.Copy(f, to, true);
+        }
+        string Esc(string s) => JsonValue.Create(s)!.ToJsonString()[1..^1];
+        var ts = Node(a, "demonstrate", "P-001", "--setup");
+        var net = await DotNet(b, "demonstrate", "P-001", "--setup");
+        Assert.Equal(3, ts.Code);
+        Assert.Equal(3, net.Code);
+        var request = File.ReadAllText(Text(net.Body, "request"));
+        Assert.Equal(File.ReadAllText(Text(ts.Body, "request")).Replace(Esc(a), Esc(b), StringComparison.Ordinal), request);
+        Assert.Contains("guides/screenshot.md", request, StringComparison.Ordinal);
+        Assert.Contains("# Examples", request, StringComparison.Ordinal);
+        // Every intent answered with examples, but no screenshot for I-01, whose kinds now include ui: refused.
+        File.WriteAllText(Text(net.Body, "answer"), DemoAnswer(CodeTool, Demo("P-001.I-01", "built"), Demo("P-001.I-02", "built"), Demo("P-001.I-03", "built"), Demo("P-001.I-04", "built")));
+        Assert.Contains("P-001.I-01: no screenshot demonstration, which its kinds require", Text((await DotNet(b, "demonstrate", "P-001", "--setup")).Body, "error"), StringComparison.Ordinal);
     }
 
     private static JsonObject With(JsonObject head, JsonObject tail)

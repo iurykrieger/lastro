@@ -741,6 +741,7 @@ public static partial class Proposals
     {
         var o = new JsonObject { ["slug"] = i.Slug, ["status"] = i.Status, ["change"] = i.Change, ["useCase"] = UseCaseSlugOf(p, i.UseCase), ["description"] = i.Description, ["quote"] = i.Source.Quote };
         if (i.Sentence is { } st) { o["sentenceBefore"] = st.Before; o["sentenceAfter"] = st.After; }
+        if (i.Kinds is { Count: > 0 }) o["kinds"] = new JsonArray([.. i.Kinds.Select(k => (JsonNode)JsonValue.Create(k)!)]);
         if (i.Views is { Count: > 0 }) o["views"] = LastroJson.ToNode(i.Views);
         return (JsonNode)o;
     })]);

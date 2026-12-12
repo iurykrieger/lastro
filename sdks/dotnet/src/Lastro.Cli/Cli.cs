@@ -26,7 +26,7 @@ public static class Cli
                                                         create a proposal and extract its intents against the use cases;
                                                         --proposal re-extracts an existing one and keeps its review
           status [<P>]                                  proposals with their status and stage, or one proposal's intents and pending items
-          review <P> --as <name> <action> ...           approve <I..> | approve-all | amend <I> <text> | reject <I> <note>
+          review <P> --as <name> <action> ...           approve <I..> | approve-all | amend <I> <text> [--kinds ui,logic] | reject <I> <note>
                                                         answer <D> <option> | comment <I|PF|UC|prose> <text> | reply <T> <text>
                                                         resolve <T> | rewrite <UC> <after> | recombine <UC> [instructions]
                                                         after the proof run: signoff <I> | request-changes <I> <note>
@@ -149,6 +149,8 @@ public static class Cli
         /// <summary>The config's other keys (drivers, smt...) as written.</summary>
         public JsonObject Rest { get; } = [];
         public JsonObject? Drivers => Rest["drivers"] as JsonObject;
+        /// <summary>The folder of the repository's demonstration guides (P-025), relative to its root.</summary>
+        public string GuidesFolder => Rest["demonstrations"]?["guides"] is JsonValue g && g.TryGetValue<string>(out var s) ? s : IntentKinds.DefaultGuidesFolder;
         /// <summary>The TS CLI's <c>{module, export}</c> entries, as written.</summary>
         public JsonObject Subjects { get; set; } = [];
         public ProposalPolicy Review { get; set; } = new();
@@ -712,7 +714,10 @@ public static class Cli
                     {
                         case "approve": r.Approve([.. xs]); break;
                         case "approve-all": r.ApproveAll(); break;
-                        case "amend": r.Amend(Arg(xs, 0), tail); break;
+                        case "amend":
+                            r.Amend(Arg(xs, 0), tail, args.Flags.TryGetValue("kinds", out var kinds)
+                                ? [.. kinds.Split(',').Select(k => k.Trim()).Where(k => k != "")] : null);
+                            break;
                         case "reject": r.Reject(Arg(xs, 0), tail == "" ? "rejected" : tail); break;
                         case "answer":
                             if (!int.TryParse(Arg(xs, 1), NumberStyles.Integer, CultureInfo.InvariantCulture, out var option)) throw new ExitException(2, Obj(("error", "answer needs <decision> <option-index>")));
@@ -814,8 +819,13 @@ public static class Cli
                             return (0, With(Obj(("status", "skipped"), ("proposal", p.Id)), Lastro.Demonstrations.Summary(set)));
                     }
                     var setup = args.Flags.ContainsKey("setup");
+                    // The repository's guides (P-025): <root>/<guides folder>/<kind>.md, the folder from .lastro/config.json.
+                    var root = Path.GetDirectoryName(Path.GetFullPath(ws.Dir))!;
+                    var guidesFolder = ws.Exists ? ws.Config().GuidesFolder : IntentKinds.DefaultGuidesFolder;
+                    string? ReadGuide(string path) => System.IO.File.Exists(Path.Combine(root, path)) ? System.IO.File.ReadAllText(Path.Combine(root, path)) : null;
                     var r = await Demonstrations.DemonstrateAsync(HandoffAsk(ws.Dir), p, set, ws.DemonstrationSetup(),
-                        args.Flags.TryGetValue("intents", out var only) ? only.Split(',') : null, setup ? "setup" : "build").ConfigureAwait(false);
+                        args.Flags.TryGetValue("intents", out var only) ? only.Split(',') : null, setup ? "setup" : "build",
+                        guidesFolder: guidesFolder, readGuide: ReadGuide).ConfigureAwait(false);
                     if (r.Targets.Count > 0 || setup)
                     {
                         ws.WriteDemonstrations(p, r.Set);

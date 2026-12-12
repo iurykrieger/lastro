@@ -122,6 +122,11 @@ public sealed class ProposalIntent
     /// it adds or removes). Covered by the proposal's hash. Absent on intents extracted before P-024 (D5).
     /// </summary>
     public IntentSentence? Sentence { get; set; }
+    /// <summary>
+    /// What the intent changes, from Lastro's fixed list (P-025): they decide its required demonstrations. Covered by the
+    /// proposal's hash. Absent on intents extracted before P-025, which require none.
+    /// </summary>
+    public List<string>? Kinds { get; set; }
     /// <summary>Set when an approved or amended intent came back to review after a re-extraction: what the reviewer had approved. The next review of the intent clears it.</summary>
     public PreviousWording? Previous { get; set; }
 }
@@ -405,6 +410,17 @@ public static partial class Proposals
                 }
             var (views, warnings) = Views.CheckAll(iid, d?["views"], input.Models);
             input.Warnings?.AddRange(warnings);
+            List<string>? kinds = null;
+            if (d is JsonObject dk && dk.ContainsKey("kinds"))
+            {
+                if (dk["kinds"] is not JsonArray { Count: > 0 } ka) problems.Add($"{iid}: an intent has at least one kind");
+                else
+                {
+                    foreach (var k in ka.Where(k => !IntentKinds.IsKind(S(k))))
+                        problems.Add($"{iid}: unknown kind \"{(k is JsonValue kv && kv.TryGetValue<string>(out var ks) ? ks : k?.ToJsonString() ?? "null")}\" (kinds: {string.Join(", ", IntentKinds.All)})");
+                    kinds = IntentKinds.Ordered(ka.Select(S));
+                }
+            }
             intents.Add(new ProposalIntent
             {
                 Id = iid, Slug = slug, Name = S(d?["name"]), Description = S(d?["description"]), Change = change, UseCase = useCase, Provability = provability,
@@ -412,6 +428,7 @@ public static partial class Proposals
                 Views = views.Count > 0 ? views : null,
                 Sentence = d is JsonObject dn && (dn.ContainsKey("sentenceBefore") || dn.ContainsKey("sentenceAfter"))
                     ? new IntentSentence { Before = S(d["sentenceBefore"]), After = S(d["sentenceAfter"]) } : null,
+                Kinds = kinds is { Count: > 0 } ? kinds : null,
             });
         }
 
@@ -514,12 +531,12 @@ public static partial class Proposals
     /// <summary>
     /// Carries a previous review over to a fresh extraction of edited prose, like a pull request keeps the
     /// approvals of untouched files. Same rules as the TS SDK's carryProposalReview: intents match on change,
-    /// use case slug, description and views; an approved or amended intent that comes back keeps the approved wording as Previous.
+    /// use case slug, description, views and kinds; an approved or amended intent that comes back keeps the approved wording as Previous.
     /// </summary>
     public static Proposal CarryReview(Proposal previous, Proposal next)
     {
         var o = LastroJson.Clone(next);
-        string Key(Proposal p, ProposalIntent i, string d) => $"{i.Change}|{UseCaseSlugOf(p, i.UseCase)}|{Norm(d)}|{JsJson.Canonical(LastroJson.ToNode(i.Views ?? []))}";
+        string Key(Proposal p, ProposalIntent i, string d) => $"{i.Change}|{UseCaseSlugOf(p, i.UseCase)}|{Norm(d)}|{JsJson.Canonical(LastroJson.ToNode(i.Views ?? []))}|{JsJson.Canonical(LastroJson.ToNode(i.Kinds ?? []))}";
         var reviewed = previous.Intents.Where(i => i.Status != "proposed" || i.Approvals.Count > 0).ToList();
         foreach (var it in o.Intents)
         {
@@ -703,10 +720,19 @@ public sealed class ProposalReview
     /// <summary>Approves every intent that is not rejected.</summary>
     public ProposalReview ApproveAll() => Approve([.. _p.Intents.Where(i => i.Status != "rejected").Select(i => i.Id)]);
 
-    /// <summary>Rewrites an intent. It needs approval again; its use case's after becomes stale.</summary>
-    public ProposalReview Amend(string id, string description)
+    /// <summary>
+    /// Rewrites an intent, and its kinds when given (P-025, D1). It needs approval again; its use case's after becomes stale.
+    /// </summary>
+    public ProposalReview Amend(string id, string description, IReadOnlyList<string>? kinds = null)
     {
         var it = Intent(id);
+        if (kinds is not null)
+        {
+            var bad = kinds.Where(k => !IntentKinds.IsKind(k)).ToList();
+            if (bad.Count > 0) throw new InvalidOperationException($"unknown kind {string.Join(", ", bad.Select(k => $"\"{k}\""))} (kinds: {string.Join(", ", IntentKinds.All)})");
+            if (kinds.Count == 0) throw new InvalidOperationException($"{it.Id}: an intent has at least one kind");
+            it.Kinds = IntentKinds.Ordered(kinds);
+        }
         it.OriginalDescription ??= it.Description;
         it.Description = description;
         it.Status = "amended";

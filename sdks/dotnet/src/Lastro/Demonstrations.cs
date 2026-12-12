@@ -2,8 +2,14 @@ using System.Text.Json.Nodes;
 
 namespace Lastro;
 
-/// <summary>A target of <c>lastro demonstrate</c>: an intent, or a feature's global demonstration (intent "").</summary>
-public sealed record DemonstrateTarget(string Intent, string UseCase);
+/// <summary>
+/// A target of <c>lastro demonstrate</c>: an intent, or a feature's global demonstration (intent ""). An intent with
+/// kinds (P-025) carries them and the demonstrations they require.
+/// </summary>
+public sealed record DemonstrateTarget(string Intent, string UseCase, IReadOnlyList<string>? Kinds = null, IReadOnlyList<string>? Required = null);
+
+/// <summary>The repository's guide for building one type of demonstration: <c>&lt;guides folder&gt;/&lt;kind&gt;.md</c>.</summary>
+public sealed record DemonstrationGuide(string Kind, string Path, string Content, bool Missing = false);
 
 /// <summary>
 /// Demonstrations (P-024, decision D1 "Agent handoff now"), as the TS SDK's demonstrate.ts: pictures, recordings,
@@ -49,24 +55,58 @@ public static class Demonstrations
     {
         var demos = Objs(set["demonstrations"]).ToList();
         bool Built(string id) => demos.Any(d => S(d["intent"]) == id && S(d["status"]) == "built");
+        bool Ready(ProposalIntent i) => Built(i.Id) && IntentKinds.RequiredDemonstrations(i.Kinds)
+            .All(k => demos.Any(d => S(d["intent"]) == i.Id && S(d["kind"]) == k && S(d["status"]) == "built"));
         bool Settled(string id) => demos.Any(d => S(d["intent"]) == id);
         var live = p.Intents.Where(i => i.Status != "rejected").ToList();
         var ids = only?.Select(x => FullId(p, x)).ToList();
-        var intents = live.Where(i => ids is not null ? ids.Contains(i.Id) : !Settled(i.Id)).Select(i => new DemonstrateTarget(i.Id, i.UseCase)).ToList();
+        var intents = live.Where(i => ids is not null ? ids.Contains(i.Id) : !Settled(i.Id)).Select(TargetOf).ToList();
         if (ids is not null) return intents;
         var globals = p.UseCases.Where(c => c.Change != "remove").Where(c =>
         {
             var mine = live.Where(i => i.UseCase == c.UseCase).ToList();
-            if (mine.Count == 0 || !mine.All(i => Built(i.Id))) return false;
+            if (mine.Count == 0 || !mine.All(Ready)) return false;
             var g = demos.Where(d => S(d["intent"]) == "" && S(d["useCase"]) == c.UseCase).ToList();
             return g.Count == 0 || g.Any(d => Truthy(d["stale"]));
         }).Select(c => new DemonstrateTarget("", c.UseCase));
         return [.. intents, .. globals];
     }
 
-    /// <summary>The user prompt: <c>JSON.stringify(…, null, 2)</c> of the TS SDK, key for key.</summary>
-    public static string UserPrompt(Proposal p, IReadOnlyList<DemonstrateTarget> targets, JsonObject setup, string task = "build")
+    private static DemonstrateTarget TargetOf(ProposalIntent i) =>
+        i.Kinds is { Count: > 0 } ? new(i.Id, i.UseCase, [.. i.Kinds], IntentKinds.RequiredDemonstrations(i.Kinds)) : new(i.Id, i.UseCase);
+
+    /// <summary>
+    /// The repository's guides for the demonstrations the targets require, one per type in <see cref="Kinds"/> order:
+    /// <c>&lt;folder&gt;/&lt;kind&gt;.md</c>, read through <paramref name="read"/> (null when the file does not exist, which marks the guide missing).
+    /// </summary>
+    public static List<DemonstrationGuide> Guides(IReadOnlyList<DemonstrateTarget> targets, string folder, Func<string, string?> read)
     {
+        var want = targets.SelectMany(t => t.Required ?? []).ToHashSet(StringComparer.Ordinal);
+        var dir = folder.Replace('\\', '/').TrimEnd('/');
+        return [.. Kinds.Where(want.Contains).Select(kind =>
+        {
+            var path = $"{dir}/{kind}.md";
+            return read(path) is { } content ? new DemonstrationGuide(kind, path, content) : new DemonstrationGuide(kind, path, "", true);
+        })];
+    }
+
+
+    private static JsonObject TargetNode(DemonstrateTarget t)
+    {
+        var o = new JsonObject { ["intent"] = t.Intent, ["useCase"] = t.UseCase };
+        if (t.Kinds is not null) o["kinds"] = Strings(t.Kinds);
+        if (t.Required is not null) o["required"] = Strings(t.Required);
+        return o;
+    }
+
+    /// <summary>The user prompt: <c>JSON.stringify(…, null, 2)</c> of the TS SDK, key for key.</summary>
+    public static string UserPrompt(Proposal p, IReadOnlyList<DemonstrateTarget> targets, JsonObject setup, string task = "build", IReadOnlyList<DemonstrationGuide>? guides = null)
+    {
+        guides ??= [];
+        var missing = guides.Where(g => g.Missing).ToList();
+        var setupTask = missing.Count > 0
+            ? $"Set up the repository's demonstration tools that are missing, write each guide marked missing in \"guides\" ({string.Join(", ", missing.Select(g => g.Path))}) with how this repository builds that type of demonstration, check each one, then build the targets."
+            : "Set up the repository's demonstration tools that are missing, check each one, then build the targets.";
         var features = new JsonArray();
         foreach (var c in p.UseCases.Where(c => targets.Any(t => t.UseCase == c.UseCase)))
         {
@@ -79,19 +119,26 @@ public static class Demonstrations
             intents.Add(new JsonObject { ["id"] = i.Id, ["useCase"] = i.UseCase, ["change"] = i.Change, ["name"] = i.Name, ["description"] = i.Description });
         var body = new JsonObject
         {
-            ["task"] = task == "setup" ? "Set up the repository's demonstration tools that are missing, check each one, then build the targets." : "Build the targets.",
+            ["task"] = task == "setup" ? setupTask : "Build the targets.",
             ["proposal"] = new JsonObject { ["id"] = p.Id, ["name"] = p.Name },
             ["folder"] = Folder(p),
-            ["targets"] = new JsonArray([.. targets.Select(t => (JsonNode)new JsonObject { ["intent"] = t.Intent, ["useCase"] = t.UseCase })]),
+            ["targets"] = new JsonArray([.. targets.Select(t => (JsonNode)TargetNode(t))]),
             ["features"] = features,
             ["intents"] = intents,
             ["tools"] = (setup["tools"] ?? new JsonArray()).DeepClone(),
         };
+        if (guides.Count > 0)
+            body["guides"] = new JsonArray([.. guides.Select(g =>
+            {
+                var o = new JsonObject { ["kind"] = g.Kind, ["path"] = g.Path, ["content"] = g.Content };
+                if (g.Missing) o["missing"] = true;
+                return (JsonNode)o;
+            })]);
         return JsJson.Stringify(body, 2);
     }
 
-    public static LlmRequest Request(Proposal p, IReadOnlyList<DemonstrateTarget> targets, JsonObject setup, string task = "build") =>
-        new("demonstrate", LlmPrompts.DemonstrateSystem, UserPrompt(p, targets, setup, task), (JsonObject)JsonNode.Parse(LlmPrompts.DemonstrateSchemaJson)!);
+    public static LlmRequest Request(Proposal p, IReadOnlyList<DemonstrateTarget> targets, JsonObject setup, string task = "build", IReadOnlyList<DemonstrationGuide>? guides = null) =>
+        new("demonstrate", LlmPrompts.DemonstrateSystem, UserPrompt(p, targets, setup, task, guides), (JsonObject)JsonNode.Parse(LlmPrompts.DemonstrateSchemaJson)!);
 
     /// <summary>Checks the agent's answer and returns it with full intent ids and forward slashes. Throws with every problem found.</summary>
     public static JsonObject Check(Proposal p, IReadOnlyList<DemonstrateTarget> targets, JsonNode? answer)
@@ -124,6 +171,10 @@ public static class Demonstrations
         foreach (var t in targets)
             if (!demos.Any(d => S(d["intent"]) == t.Intent && S(d["useCase"]) == t.UseCase))
                 problems.Add($"no demonstration for {(t.Intent == "" ? $"the global demonstration of {t.UseCase}" : t.Intent)}");
+        foreach (var t in targets)
+            foreach (var kind in t.Required ?? [])
+                if (!demos.Any(d => S(d["intent"]) == t.Intent && S(d["useCase"]) == t.UseCase && S(d["kind"]) == kind && S(d["status"]) is "built" or "failed"))
+                    problems.Add($"{t.Intent}: no {kind} demonstration, which its kinds require");
         if (problems.Count > 0) throw new InvalidOperationException($"Invalid demonstrations:\n - {string.Join("\n - ", problems)}");
         foreach (var d in demos)
             foreach (var k in new[] { "before", "after" })
@@ -179,13 +230,18 @@ public static class Demonstrations
     /// <summary>True when a demonstration of the set failed: the repository's tools need setting up.</summary>
     public static bool Failed(JsonObject set) => Objs(set["demonstrations"]).Any(d => S(d["status"]) == "failed");
 
-    /// <summary>One round of <c>demonstrate</c>: asks the agent for the targets and merges its answer.</summary>
+    /// <summary>
+    /// One round of <c>demonstrate</c>: asks the agent for the targets and merges its answer. The repository's guides are
+    /// read from <paramref name="guidesFolder"/> (default <c>docs/demonstrations</c>) through <paramref name="readGuide"/>.
+    /// </summary>
     public static async Task<(List<DemonstrateTarget> Targets, JsonObject Set, JsonObject Setup)> DemonstrateAsync(AskJson ask, Proposal p, JsonObject set, JsonObject setup,
-        IReadOnlyList<string>? only = null, string task = "build", CancellationToken cancellationToken = default)
+        IReadOnlyList<string>? only = null, string task = "build", CancellationToken cancellationToken = default,
+        string? guidesFolder = null, Func<string, string?>? readGuide = null)
     {
         var targets = Targets(p, set, only);
         if (targets.Count == 0 && task != "setup") return (targets, set, setup);
-        var answer = await ask(Request(p, targets, setup, task), cancellationToken).ConfigureAwait(false);
+        var guides = Guides(targets, guidesFolder ?? IntentKinds.DefaultGuidesFolder, readGuide ?? (_ => null));
+        var answer = await ask(Request(p, targets, setup, task, guides), cancellationToken).ConfigureAwait(false);
         var (s, su) = Merge(set, setup, targets, Check(p, targets, answer));
         return (targets, s, su);
     }

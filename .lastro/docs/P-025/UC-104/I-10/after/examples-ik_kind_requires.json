@@ -1,0 +1,79 @@
+{
+  "model": "ik_kind_requires",
+  "subject": "ik_kind_requires",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "kind": "ui"
+      },
+      "after": {
+        "requires": "screenshot"
+      }
+    },
+    {
+      "input": {
+        "kind": "flow"
+      },
+      "after": {
+        "requires": "recording"
+      }
+    },
+    {
+      "input": {
+        "kind": "data"
+      },
+      "after": {
+        "requires": "data"
+      }
+    },
+    {
+      "input": {
+        "kind": "logic"
+      },
+      "after": {
+        "requires": "examples"
+      }
+    },
+    {
+      "input": {
+        "kind": "lifecycle"
+      },
+      "after": {
+        "requires": "statechart"
+      }
+    },
+    {
+      "input": {
+        "kind": "integration"
+      },
+      "after": {
+        "requires": "sequence"
+      }
+    },
+    {
+      "input": {
+        "kind": "api"
+      },
+      "after": {
+        "requires": "api"
+      }
+    },
+    {
+      "input": {
+        "kind": "command"
+      },
+      "after": {
+        "requires": "terminal"
+      }
+    },
+    {
+      "input": {
+        "kind": "tests"
+      },
+      "after": {
+        "requires": "terminal"
+      }
+    }
+  ]
+}

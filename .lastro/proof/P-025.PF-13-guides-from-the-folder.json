@@ -1,0 +1,35 @@
+{
+  "id": "P-025.PF-13",
+  "slug": "guides-from-the-folder",
+  "name": "Guides come from the guides folder",
+  "description": "Each guide is <type>.md of the guides folder, docs/demonstrations/ by default or the one .lastro/config.json names, with that file's content.",
+  "intent": "P-025.I-04",
+  "useCase": "UC-104",
+  "model": "ik_request",
+  "subject": "ik_request",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "or",
+      "args": [
+        {
+          "var": "in.ui"
+        },
+        {
+          "var": "in.logic"
+        }
+      ]
+    },
+    "ensures": {
+      "var": "out.fromFolder"
+    },
+    "assumptions": []
+  },
+  "because": [
+    "para cada obrigatória",
+    "da pasta de guias do repositório (docs/demonstrations/ por padrão, ou a pasta configurada em .lastro/config.json)"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

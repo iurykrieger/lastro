@@ -1,0 +1,1 @@
+{"name":"ik_extract_kinds","inputs":{"kinds":{"type":"enum","values":["one","several","unknown","empty","absent"]}},"outputs":{"accepted":{"type":"bool"},"recorded":{"type":"bool"},"hashed":{"type":"bool"},"none":{"type":"bool"}}}

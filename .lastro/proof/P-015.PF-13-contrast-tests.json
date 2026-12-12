@@ -1,0 +1,39 @@
+{
+  "id": "P-015.PF-13",
+  "slug": "contrast-tests",
+  "name": "Text keeps 4.5:1 contrast in both themes",
+  "description": "The Playwright tests that check text and muted text keep a contrast of at least 4.5:1 on the background, card and muted surfaces in the light and dark themes exist.",
+  "intent": "P-015.I-09",
+  "useCase": "UC-086",
+  "model": "layout_tests",
+  "subject": "layout_tests",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "in",
+      "args": [
+        {
+          "var": "in.test"
+        },
+        {
+          "const": "contrast"
+        }
+      ]
+    },
+    "ensures": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "out.present"
+        },
+        {
+          "const": true
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

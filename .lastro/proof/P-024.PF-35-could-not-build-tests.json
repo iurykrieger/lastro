@@ -1,0 +1,43 @@
+{
+  "id": "P-024.PF-35",
+  "slug": "could-not-build-tests",
+  "name": "A demonstration that could not be built shows its steps",
+  "description": "The Playwright test that opens a failed demonstration, reads its steps and what is missing, and uses Try again and Skip, exists.",
+  "intent": "P-024.I-23",
+  "useCase": "UC-104",
+  "model": "pr_ui_tests",
+  "subject": "pr_ui_tests",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "in",
+      "args": [
+        {
+          "var": "in.test"
+        },
+        {
+          "const": "could-not-build"
+        }
+      ]
+    },
+    "ensures": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "out.present"
+        },
+        {
+          "const": true
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "When a demonstration could not be built",
+    "each step that was tried with whether it worked, what is missing"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

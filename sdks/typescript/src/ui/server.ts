@@ -4,7 +4,8 @@
  *
  *   GET  /api/workspace                  use cases, proposals, the default reviewer and the LLM mode
  *   POST /api/proposals/:id/review       { as, action } → the proposal after the action
- *   GET  /api/files?path=docs/...        a snapshot file (screenshots, contracts, data, examples) under .lastro/docs/
+ *   GET  /api/files?path=docs/...        a snapshot file (screenshots, contracts, data, examples) under .lastro/docs/,
+ *                                        or a demonstration file under .lastro/demonstrations/
  *   GET  /api/events                     server-sent "change" events when a file in .lastro/ changes
  *   GET  /api/health                     { dir, pid }: which workspace this server serves
  *
@@ -24,6 +25,8 @@ import { sha256Hex } from "../sha256.js";
 import type { Model } from "../types.js";
 import { openWorkspace, writeJson, type RunRecord, type StageRecord } from "../workspace.js";
 import { ioModels } from "../views.js";
+import type { DemonstrationSet, DemonstrationSetup } from "../demonstrate.js";
+import { DEFAULT_GUIDES_FOLDER } from "../kinds.js";
 
 /** The first port `lastro ui` tries; it takes the first free one from here. */
 export const UI_PORT = 5175;
@@ -88,12 +91,18 @@ export interface WorkspaceSnapshot {
   stages: Record<string, StageRecord[]>;
   /** Each proposal's last receipt (`<id>-<slug>.receipt.md`), when it has one. */
   receipts: Record<string, string>;
+  /** Each proposal's demonstrations (`lastro demonstrate`), when it has any. */
+  demonstrations: Record<string, DemonstrationSet>;
+  /** The repository's demonstration tools and their status (`.lastro/demonstrations/setup.json`). */
+  demonstrationSetup: DemonstrationSetup;
+  /** The folder of the repository's demonstration guides, relative to its root (P-025; .lastro/config.json demonstrations.guides). */
+  guidesFolder: string;
 }
 
 /** One review action, applied by the SDK's ProposalReview on the server. */
 export type ReviewAction =
   | { type: "approve"; intent: string }
-  | { type: "amend"; intent: string; description: string; note?: string }
+  | { type: "amend"; intent: string; description: string; note?: string; kinds?: string[] }
   | { type: "reject"; intent: string; note: string }
   | { type: "answer"; decision: string; option: number }
   | { type: "comment"; on: string; text: string }
@@ -252,6 +261,9 @@ export function createReviewApi(dir: string, opts: { reviewer?: FoundReviewer } 
         }),
       ),
       receipts: Object.fromEntries(proposals.flatMap((p) => (existsSync(ws.proposalPath(p, ".receipt.md")) ? [[p.id, readFileSync(ws.proposalPath(p, ".receipt.md"), "utf8")]] : []))),
+      demonstrations: Object.fromEntries(proposals.flatMap((p) => (existsSync(ws.proposalPath(p, ".demonstrations.json")) ? [[p.id, ws.demonstrations(p)]] : []))),
+      demonstrationSetup: ws.demonstrationSetup(),
+      guidesFolder: (existsSync(join(dir, "config.json")) ? ws.config().demonstrations?.guides : undefined) ?? DEFAULT_GUIDES_FOLDER,
     };
   }
 
@@ -267,7 +279,7 @@ export function createReviewApi(dir: string, opts: { reviewer?: FoundReviewer } 
           r.approve(action.intent);
           break;
         case "amend":
-          r.amend(action.intent, action.description.trim(), {}, action.note?.trim() || "amended by reviewer");
+          r.amend(action.intent, action.description.trim(), action.kinds ? { kinds: action.kinds } : {}, action.note?.trim() || "amended by reviewer");
           break;
         case "reject":
           r.reject(action.intent, action.note.trim() || "rejected");
@@ -324,13 +336,13 @@ export function createReviewApi(dir: string, opts: { reviewer?: FoundReviewer } 
     });
   }
 
-  /** A snapshot file under docs/, never anything else in the workspace. */
+  /** A snapshot file under docs/ or a demonstration file under demonstrations/, never anything else in the workspace. */
   function file(path: string): { body: Buffer; type: string } {
-    const docs = resolve(dir, "docs");
     const full = resolve(dir, path);
-    if (!full.startsWith(docs + sep) || !existsSync(full)) throw new ApiError(404, `no snapshot ${path}`);
+    if (!["docs", "demonstrations"].some((d) => full.startsWith(resolve(dir, d) + sep)) || !existsSync(full)) throw new ApiError(404, `no snapshot ${path}`);
     const ext = full.slice(full.lastIndexOf(".") + 1).toLowerCase();
-    return { body: readFileSync(full), type: ext === "png" ? "image/png" : ext === "json" ? "application/json; charset=utf-8" : "text/plain; charset=utf-8" };
+    const types: Record<string, string> = { png: "image/png", jpg: "image/jpeg", jpeg: "image/jpeg", gif: "image/gif", webp: "image/webp", svg: "image/svg+xml", mp4: "video/mp4", webm: "video/webm", json: "application/json; charset=utf-8" };
+    return { body: readFileSync(full), type: types[ext] ?? "text/plain; charset=utf-8" };
   }
 
   return { dir, reviewer, snapshot, review, file };

@@ -1,0 +1,1 @@
+{"name":"pr_global_stale","inputs":{"retry":{"type":"enum","values":["same-feature","other-feature","none"]}},"outputs":{"stale":{"type":"bool"},"rebuilt":{"type":"bool"}}}

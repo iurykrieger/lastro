@@ -1,0 +1,1 @@
+{"name":"ik_kind_requires","inputs":{"kind":{"type":"enum","values":["ui","flow","data","logic","lifecycle","integration","api","command","tests"]}},"outputs":{"requires":{"type":"enum","values":["screenshot","recording","flowchart","sequence","statechart","data","examples","terminal","api"]}}}

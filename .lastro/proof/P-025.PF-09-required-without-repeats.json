@@ -1,0 +1,159 @@
+{
+  "id": "P-025.PF-09",
+  "slug": "required-without-repeats",
+  "name": "No required type twice",
+  "description": "The list of required demonstrations names each type once: its length is the number of required types.",
+  "intent": "P-025.I-03",
+  "useCase": "UC-104",
+  "model": "ik_required",
+  "subject": "ik_required",
+  "check": {
+    "kind": "clause",
+    "ensures": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "out.count"
+        },
+        {
+          "op": "add",
+          "args": [
+            {
+              "op": "ite",
+              "args": [
+                {
+                  "var": "out.screenshot"
+                },
+                {
+                  "const": 1
+                },
+                {
+                  "const": 0
+                }
+              ]
+            },
+            {
+              "op": "ite",
+              "args": [
+                {
+                  "var": "out.recording"
+                },
+                {
+                  "const": 1
+                },
+                {
+                  "const": 0
+                }
+              ]
+            },
+            {
+              "op": "ite",
+              "args": [
+                {
+                  "var": "out.flowchart"
+                },
+                {
+                  "const": 1
+                },
+                {
+                  "const": 0
+                }
+              ]
+            },
+            {
+              "op": "ite",
+              "args": [
+                {
+                  "var": "out.sequence"
+                },
+                {
+                  "const": 1
+                },
+                {
+                  "const": 0
+                }
+              ]
+            },
+            {
+              "op": "ite",
+              "args": [
+                {
+                  "var": "out.statechart"
+                },
+                {
+                  "const": 1
+                },
+                {
+                  "const": 0
+                }
+              ]
+            },
+            {
+              "op": "ite",
+              "args": [
+                {
+                  "var": "out.data"
+                },
+                {
+                  "const": 1
+                },
+                {
+                  "const": 0
+                }
+              ]
+            },
+            {
+              "op": "ite",
+              "args": [
+                {
+                  "var": "out.examples"
+                },
+                {
+                  "const": 1
+                },
+                {
+                  "const": 0
+                }
+              ]
+            },
+            {
+              "op": "ite",
+              "args": [
+                {
+                  "var": "out.terminal"
+                },
+                {
+                  "const": 1
+                },
+                {
+                  "const": 0
+                }
+              ]
+            },
+            {
+              "op": "ite",
+              "args": [
+                {
+                  "var": "out.api"
+                },
+                {
+                  "const": 1
+                },
+                {
+                  "const": 0
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "sem repetição"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

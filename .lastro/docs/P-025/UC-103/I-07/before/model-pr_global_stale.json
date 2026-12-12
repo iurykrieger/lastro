@@ -1,0 +1,8 @@
+{
+  "model": "pr_global_stale",
+  "fields": {
+    "in.retry": "enum[\"same-feature\",\"other-feature\",\"none\"]",
+    "out.rebuilt": "bool",
+    "out.stale": "bool"
+  }
+}

@@ -1,0 +1,199 @@
+{
+  "model": "pr_ui_tests",
+  "subject": "pr_ui_tests",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "test": "tabs-and-addresses"
+      },
+      "before": {
+        "present": true
+      }
+    },
+    {
+      "input": {
+        "test": "language-switch"
+      },
+      "before": {
+        "present": true
+      }
+    },
+    {
+      "input": {
+        "test": "reviewer-header"
+      },
+      "before": {
+        "present": true
+      }
+    },
+    {
+      "input": {
+        "test": "feature-words-and-pills"
+      },
+      "before": {
+        "present": true
+      }
+    },
+    {
+      "input": {
+        "test": "menu-dots-and-count"
+      },
+      "before": {
+        "present": true
+      }
+    },
+    {
+      "input": {
+        "test": "line-opens-intent"
+      },
+      "before": {
+        "present": true
+      }
+    },
+    {
+      "input": {
+        "test": "intent-alone"
+      },
+      "before": {
+        "present": true
+      }
+    },
+    {
+      "input": {
+        "test": "intent-view-holds"
+      },
+      "before": {
+        "present": true
+      }
+    },
+    {
+      "input": {
+        "test": "next-intent-across"
+      },
+      "before": {
+        "present": true
+      }
+    },
+    {
+      "input": {
+        "test": "next-intent"
+      },
+      "before": {
+        "present": true
+      }
+    },
+    {
+      "input": {
+        "test": "global-demonstration"
+      },
+      "before": {
+        "present": true
+      }
+    },
+    {
+      "input": {
+        "test": "demonstration-tabs"
+      },
+      "before": {
+        "present": true
+      }
+    },
+    {
+      "input": {
+        "test": "screenshot-views"
+      },
+      "before": {
+        "present": true
+      }
+    },
+    {
+      "input": {
+        "test": "examples-rows"
+      },
+      "before": {
+        "present": true
+      }
+    },
+    {
+      "input": {
+        "test": "viewer"
+      },
+      "before": {
+        "present": true
+      }
+    },
+    {
+      "input": {
+        "test": "could-not-build"
+      },
+      "before": {
+        "present": true
+      }
+    },
+    {
+      "input": {
+        "test": "proofs-tab"
+      },
+      "before": {
+        "present": true
+      }
+    },
+    {
+      "input": {
+        "test": "proofs-out-of-changes"
+      },
+      "before": {
+        "present": true
+      }
+    },
+    {
+      "input": {
+        "test": "runs-tab"
+      },
+      "before": {
+        "present": true
+      }
+    },
+    {
+      "input": {
+        "test": "pr-stack"
+      },
+      "before": {
+        "present": true
+      }
+    },
+    {
+      "input": {
+        "test": "menu-beside-content"
+      },
+      "before": {
+        "present": true
+      }
+    },
+    {
+      "input": {
+        "test": "drag-menu-border"
+      },
+      "before": {
+        "present": true
+      }
+    },
+    {
+      "input": {
+        "test": "sentence-lines"
+      },
+      "before": {
+        "present": true
+      }
+    },
+    {
+      "input": {
+        "test": "no-screenshots"
+      },
+      "before": {
+        "present": true
+      }
+    }
+  ]
+}

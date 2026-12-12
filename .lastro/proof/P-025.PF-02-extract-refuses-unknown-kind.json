@@ -1,0 +1,40 @@
+{
+  "id": "P-025.PF-02",
+  "slug": "extract-refuses-unknown-kind",
+  "name": "A kind outside the fixed list is refused",
+  "description": "Extraction refuses an intent whose kinds name one outside Lastro's fixed list.",
+  "intent": "P-025.I-01",
+  "useCase": "UC-001",
+  "model": "ik_extract_kinds",
+  "subject": "ik_extract_kinds",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "in.kinds"
+        },
+        {
+          "const": "unknown"
+        }
+      ]
+    },
+    "ensures": {
+      "op": "not",
+      "args": [
+        {
+          "var": "out.accepted"
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "da lista fixa do Lastro",
+    "A extração dá a cada intent um ou mais kinds da lista fixa do Lastro"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

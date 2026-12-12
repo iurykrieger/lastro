@@ -1,0 +1,46 @@
+{
+  "id": "P-024.PF-61",
+  "slug": "drag-menu-border-tests",
+  "name": "The menu's border is dragged and remembered",
+  "description": "The Playwright test that drags the border between the side menu and the content and finds the width after a reload exists.",
+  "intent": "P-024.I-41",
+  "useCase": "UC-101",
+  "model": "pr_ui_tests",
+  "subject": "pr_ui_tests",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "in",
+      "args": [
+        {
+          "var": "in.test"
+        },
+        {
+          "const": "drag-menu-border"
+        }
+      ]
+    },
+    "ensures": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "out.present"
+        },
+        {
+          "const": true
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "the reviewer can drag the border between the menu and the content",
+    "the width is remembered on that machine"
+  ],
+  "replaces": [
+    "P-015.PF-07"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

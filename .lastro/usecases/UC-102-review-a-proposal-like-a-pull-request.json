@@ -1,0 +1,24 @@
+{
+  "id": "UC-102",
+  "slug": "review-a-proposal-like-a-pull-request",
+  "name": "Review a proposal like a pull request",
+  "description": "The review app's proposal page follows a GitHub pull request, reviewing intents instead of code. The app's own words, in English and Portuguese, say \"feature\" for a use case and never \"use case\"; feature and intent ids appear only as a small mono pill in the corner of their card or row, never in sentences or headings. The top bar shows a language switch (English, Português) and the signed-in reviewer's avatar, name and GitHub login; switching the language translates the app's own words and leaves the text of intents, features, decisions and proofs as written. Under the proposal's title and status, one line says who wants to change how many features with how many intents, and four tabs follow, each with its count: Conversation, Changes, Proofs and Runs. Each tab and selection has its own address (#/proposals/<id>/conversation, /features, /features/<feature>/<intent>, /proofs, /runs), so a link, a reload or the back button opens the same tab and selection. Once the proposal is implemented, the Conversation tab's right sidebar lists, under the stage, the pull requests the proposal links as a stack in GitHub's stacked pull request pattern: the pull request that merges first at the bottom and each pull request above the one it builds on, joined by a line, with no branch names; each shows its number and title, which open its page on GitHub, the intents it implements (each opens that intent) and its checks, passing, failing or pending, with how many checks passed and the proofs that failed or did not run; a count over the stack says how many pass, fail and are pending, and with none linked the section says no pull request implements the proposal yet. Playwright tests on the fixture workspace cover the tabs and their addresses, the language switch, the reviewer's avatar and the absence of \"use case\".",
+  "history": [
+    "P-024"
+  ],
+  "surfaces": [
+    {
+      "kind": "screen",
+      "name": "Proposal page",
+      "locator": "#/proposals/<id>"
+    },
+    {
+      "kind": "route",
+      "name": "Proposal tab",
+      "locator": "#/proposals/<id>/<tab>"
+    }
+  ],
+  "dependsOn": [
+    "UC-076"
+  ]
+}

@@ -1,0 +1,1 @@
+{"name":"pr_proof_kind","inputs":{"check":{"type":"enum","values":["clause","machine","scenario","driven","property"]},"verdict":{"type":"enum","values":["none","proved","evidenced","weak","violated"]},"evidence":{"type":"enum","values":["formal","empirical"]}},"outputs":{"kind":{"type":"enum","values":["formal","sampled","scenario","e2e","empirical"]}}}

@@ -1,0 +1,129 @@
+{
+  "id": "P-024.PF-46",
+  "slug": "kind-tag",
+  "name": "Each proof carries one kind tag",
+  "description": "A proof's tag follows its check: a scenario is Scenario, a driven test End-to-end, a property Sampled, a clause or machine evidenced on samples Sampled, an empirical one Empirical, and any other Formal.",
+  "intent": "P-024.I-32",
+  "useCase": "UC-078",
+  "model": "pr_proof_kind",
+  "subject": "pr_proof_kind",
+  "check": {
+    "kind": "clause",
+    "ensures": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "out.kind"
+        },
+        {
+          "op": "ite",
+          "args": [
+            {
+              "op": "eq",
+              "args": [
+                {
+                  "var": "in.check"
+                },
+                {
+                  "const": "scenario"
+                }
+              ]
+            },
+            {
+              "const": "scenario"
+            },
+            {
+              "op": "ite",
+              "args": [
+                {
+                  "op": "eq",
+                  "args": [
+                    {
+                      "var": "in.check"
+                    },
+                    {
+                      "const": "driven"
+                    }
+                  ]
+                },
+                {
+                  "const": "e2e"
+                },
+                {
+                  "op": "ite",
+                  "args": [
+                    {
+                      "op": "eq",
+                      "args": [
+                        {
+                          "var": "in.check"
+                        },
+                        {
+                          "const": "property"
+                        }
+                      ]
+                    },
+                    {
+                      "const": "sampled"
+                    },
+                    {
+                      "op": "ite",
+                      "args": [
+                        {
+                          "op": "in",
+                          "args": [
+                            {
+                              "var": "in.verdict"
+                            },
+                            {
+                              "const": "evidenced"
+                            },
+                            {
+                              "const": "weak"
+                            }
+                          ]
+                        },
+                        {
+                          "const": "sampled"
+                        },
+                        {
+                          "op": "ite",
+                          "args": [
+                            {
+                              "op": "eq",
+                              "args": [
+                                {
+                                  "var": "in.evidence"
+                                },
+                                {
+                                  "const": "empirical"
+                                }
+                              ]
+                            },
+                            {
+                              "const": "empirical"
+                            },
+                            {
+                              "const": "formal"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "Each proof carries one tag for its kind"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

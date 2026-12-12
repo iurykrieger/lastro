@@ -1,0 +1,31 @@
+{
+  "id": "P-024.PF-27",
+  "slug": "request-changes-keeps-intent",
+  "name": "The intent stays in the proposal",
+  "description": "Requesting changes never rejects or removes the intent.",
+  "intent": "P-024.I-16",
+  "useCase": "UC-103",
+  "model": "pr_request_changes",
+  "subject": "pr_request_changes",
+  "check": {
+    "kind": "clause",
+    "ensures": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "out.kept"
+        },
+        {
+          "const": true
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "the intent stays in the proposal"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

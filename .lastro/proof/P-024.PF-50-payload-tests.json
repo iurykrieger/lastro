@@ -1,0 +1,43 @@
+{
+  "id": "P-024.PF-50",
+  "slug": "payload-tests",
+  "name": "A proof's payloads in the Proofs tab",
+  "description": "The Playwright test that finds a proof's failing payload with its input exists.",
+  "intent": "P-024.I-33",
+  "useCase": "UC-078",
+  "model": "pr_ui_tests",
+  "subject": "pr_ui_tests",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "in",
+      "args": [
+        {
+          "var": "in.test"
+        },
+        {
+          "const": "proofs-tab"
+        }
+      ]
+    },
+    "ensures": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "out.present"
+        },
+        {
+          "const": true
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "Under a selected proof come its demonstrations",
+    "failing cases first"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

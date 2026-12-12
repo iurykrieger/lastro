@@ -42,7 +42,8 @@ Every SDK lives in `sdks/<language>`; a new language port goes there too.
   Its prompts are generated from the TS SDK: after changing a prompt or schema, run `go generate ./...` in `sdks/go`.
 - Verification is deterministic: fixed seeds, canonical JSON, hashes over frozen artifacts.
 - Lastro's only AI steps are intent extraction and proof derivation. Never add code generation to the SDK:
-  implementations come from any agent or person, and Lastro judges them.
+  implementations come from any agent or person, and Lastro judges them. `lastro demonstrate` is no AI step: it always
+  hands the calling agent the work of building evidence (demonstrations), and only checks and keeps what it built.
 - Everything the framework generates or keeps (use cases, proposals, intents, proofs, receipts, LLM handoff
   files) lives in the `.lastro/` folder. Never write framework files elsewhere.
 - Lastro's own use cases live in `.lastro/usecases/<id>-<slug>.json` (`id`, `slug`, `name`, `description`, `history`, and the optional

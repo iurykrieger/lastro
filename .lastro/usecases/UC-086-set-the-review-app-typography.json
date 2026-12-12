@@ -1,0 +1,9 @@
+{
+  "id": "UC-086",
+  "slug": "set-the-review-app-typography",
+  "name": "Set the review app's typography",
+  "description": "The `@lastro/ui` kit holds one type scale used by the review app, the sandbox and the docs: Inter for text and JetBrains Mono for ids, code, rules and hashes, both bundled so the apps work offline; page titles, section headings, intent names, body and secondary text each have one size and weight; ids are always in the mono font; numbers in tables and counts use tabular figures; colors keep their contrast in the light and dark themes.",
+  "history": [
+    "P-015"
+  ]
+}

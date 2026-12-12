@@ -1,0 +1,47 @@
+{
+  "model": "ik_missing_guide",
+  "subject": "ik_missing_guide",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "present": false,
+        "task": "build"
+      },
+      "after": {
+        "missing": true,
+        "asksToWrite": false
+      }
+    },
+    {
+      "input": {
+        "present": false,
+        "task": "setup"
+      },
+      "after": {
+        "missing": true,
+        "asksToWrite": true
+      }
+    },
+    {
+      "input": {
+        "present": true,
+        "task": "build"
+      },
+      "after": {
+        "missing": false,
+        "asksToWrite": false
+      }
+    },
+    {
+      "input": {
+        "present": true,
+        "task": "setup"
+      },
+      "after": {
+        "missing": false,
+        "asksToWrite": false
+      }
+    }
+  ]
+}

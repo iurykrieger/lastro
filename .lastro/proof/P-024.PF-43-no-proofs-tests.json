@@ -1,0 +1,43 @@
+{
+  "id": "P-024.PF-43",
+  "slug": "no-proofs-tests",
+  "name": "An intent without proofs says when they come",
+  "description": "The Playwright test that opens an intent with no proofs and finds the message exists.",
+  "intent": "P-024.I-29",
+  "useCase": "UC-078",
+  "model": "pr_ui_tests",
+  "subject": "pr_ui_tests",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "in",
+      "args": [
+        {
+          "var": "in.test"
+        },
+        {
+          "const": "proofs-tab"
+        }
+      ]
+    },
+    "ensures": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "out.present"
+        },
+        {
+          "const": true
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "An intent with no proofs yet",
+    "says its proofs are derived once it is approved"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

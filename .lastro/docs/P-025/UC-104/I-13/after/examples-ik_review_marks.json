@@ -1,0 +1,775 @@
+{
+  "model": "ik_review_marks",
+  "subject": "ik_review_marks",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "examples": "none",
+        "logic": false,
+        "shot": "none",
+        "ui": false
+      },
+      "after": {
+        "tabs": 0,
+        "mark": false
+      }
+    },
+    {
+      "input": {
+        "examples": "none",
+        "logic": false,
+        "shot": "none",
+        "ui": true
+      },
+      "after": {
+        "tabs": 1,
+        "mark": true
+      }
+    },
+    {
+      "input": {
+        "examples": "none",
+        "logic": false,
+        "shot": "built",
+        "ui": false
+      },
+      "after": {
+        "tabs": 0,
+        "mark": false
+      }
+    },
+    {
+      "input": {
+        "examples": "none",
+        "logic": false,
+        "shot": "built",
+        "ui": true
+      },
+      "after": {
+        "tabs": 0,
+        "mark": false
+      }
+    },
+    {
+      "input": {
+        "examples": "none",
+        "logic": false,
+        "shot": "failed",
+        "ui": false
+      },
+      "after": {
+        "tabs": 0,
+        "mark": false
+      }
+    },
+    {
+      "input": {
+        "examples": "none",
+        "logic": false,
+        "shot": "failed",
+        "ui": true
+      },
+      "after": {
+        "tabs": 0,
+        "mark": true
+      }
+    },
+    {
+      "input": {
+        "examples": "none",
+        "logic": false,
+        "shot": "skipped",
+        "ui": false
+      },
+      "after": {
+        "tabs": 0,
+        "mark": false
+      }
+    },
+    {
+      "input": {
+        "examples": "none",
+        "logic": false,
+        "shot": "skipped",
+        "ui": true
+      },
+      "after": {
+        "tabs": 0,
+        "mark": true
+      }
+    },
+    {
+      "input": {
+        "examples": "none",
+        "logic": true,
+        "shot": "none",
+        "ui": false
+      },
+      "after": {
+        "tabs": 1,
+        "mark": true
+      }
+    },
+    {
+      "input": {
+        "examples": "none",
+        "logic": true,
+        "shot": "none",
+        "ui": true
+      },
+      "after": {
+        "tabs": 2,
+        "mark": true
+      }
+    },
+    {
+      "input": {
+        "examples": "none",
+        "logic": true,
+        "shot": "built",
+        "ui": false
+      },
+      "after": {
+        "tabs": 1,
+        "mark": true
+      }
+    },
+    {
+      "input": {
+        "examples": "none",
+        "logic": true,
+        "shot": "built",
+        "ui": true
+      },
+      "after": {
+        "tabs": 1,
+        "mark": true
+      }
+    },
+    {
+      "input": {
+        "examples": "none",
+        "logic": true,
+        "shot": "failed",
+        "ui": false
+      },
+      "after": {
+        "tabs": 1,
+        "mark": true
+      }
+    },
+    {
+      "input": {
+        "examples": "none",
+        "logic": true,
+        "shot": "failed",
+        "ui": true
+      },
+      "after": {
+        "tabs": 1,
+        "mark": true
+      }
+    },
+    {
+      "input": {
+        "examples": "none",
+        "logic": true,
+        "shot": "skipped",
+        "ui": false
+      },
+      "after": {
+        "tabs": 1,
+        "mark": true
+      }
+    },
+    {
+      "input": {
+        "examples": "none",
+        "logic": true,
+        "shot": "skipped",
+        "ui": true
+      },
+      "after": {
+        "tabs": 1,
+        "mark": true
+      }
+    },
+    {
+      "input": {
+        "examples": "built",
+        "logic": false,
+        "shot": "none",
+        "ui": false
+      },
+      "after": {
+        "tabs": 0,
+        "mark": false
+      }
+    },
+    {
+      "input": {
+        "examples": "built",
+        "logic": false,
+        "shot": "none",
+        "ui": true
+      },
+      "after": {
+        "tabs": 1,
+        "mark": true
+      }
+    },
+    {
+      "input": {
+        "examples": "built",
+        "logic": false,
+        "shot": "built",
+        "ui": false
+      },
+      "after": {
+        "tabs": 0,
+        "mark": false
+      }
+    },
+    {
+      "input": {
+        "examples": "built",
+        "logic": false,
+        "shot": "built",
+        "ui": true
+      },
+      "after": {
+        "tabs": 0,
+        "mark": false
+      }
+    },
+    {
+      "input": {
+        "examples": "built",
+        "logic": false,
+        "shot": "failed",
+        "ui": false
+      },
+      "after": {
+        "tabs": 0,
+        "mark": false
+      }
+    },
+    {
+      "input": {
+        "examples": "built",
+        "logic": false,
+        "shot": "failed",
+        "ui": true
+      },
+      "after": {
+        "tabs": 0,
+        "mark": true
+      }
+    },
+    {
+      "input": {
+        "examples": "built",
+        "logic": false,
+        "shot": "skipped",
+        "ui": false
+      },
+      "after": {
+        "tabs": 0,
+        "mark": false
+      }
+    },
+    {
+      "input": {
+        "examples": "built",
+        "logic": false,
+        "shot": "skipped",
+        "ui": true
+      },
+      "after": {
+        "tabs": 0,
+        "mark": true
+      }
+    },
+    {
+      "input": {
+        "examples": "built",
+        "logic": true,
+        "shot": "none",
+        "ui": false
+      },
+      "after": {
+        "tabs": 0,
+        "mark": false
+      }
+    },
+    {
+      "input": {
+        "examples": "built",
+        "logic": true,
+        "shot": "none",
+        "ui": true
+      },
+      "after": {
+        "tabs": 1,
+        "mark": true
+      }
+    },
+    {
+      "input": {
+        "examples": "built",
+        "logic": true,
+        "shot": "built",
+        "ui": false
+      },
+      "after": {
+        "tabs": 0,
+        "mark": false
+      }
+    },
+    {
+      "input": {
+        "examples": "built",
+        "logic": true,
+        "shot": "built",
+        "ui": true
+      },
+      "after": {
+        "tabs": 0,
+        "mark": false
+      }
+    },
+    {
+      "input": {
+        "examples": "built",
+        "logic": true,
+        "shot": "failed",
+        "ui": false
+      },
+      "after": {
+        "tabs": 0,
+        "mark": false
+      }
+    },
+    {
+      "input": {
+        "examples": "built",
+        "logic": true,
+        "shot": "failed",
+        "ui": true
+      },
+      "after": {
+        "tabs": 0,
+        "mark": true
+      }
+    },
+    {
+      "input": {
+        "examples": "built",
+        "logic": true,
+        "shot": "skipped",
+        "ui": false
+      },
+      "after": {
+        "tabs": 0,
+        "mark": false
+      }
+    },
+    {
+      "input": {
+        "examples": "built",
+        "logic": true,
+        "shot": "skipped",
+        "ui": true
+      },
+      "after": {
+        "tabs": 0,
+        "mark": true
+      }
+    },
+    {
+      "input": {
+        "examples": "failed",
+        "logic": false,
+        "shot": "none",
+        "ui": false
+      },
+      "after": {
+        "tabs": 0,
+        "mark": false
+      }
+    },
+    {
+      "input": {
+        "examples": "failed",
+        "logic": false,
+        "shot": "none",
+        "ui": true
+      },
+      "after": {
+        "tabs": 1,
+        "mark": true
+      }
+    },
+    {
+      "input": {
+        "examples": "failed",
+        "logic": false,
+        "shot": "built",
+        "ui": false
+      },
+      "after": {
+        "tabs": 0,
+        "mark": false
+      }
+    },
+    {
+      "input": {
+        "examples": "failed",
+        "logic": false,
+        "shot": "built",
+        "ui": true
+      },
+      "after": {
+        "tabs": 0,
+        "mark": false
+      }
+    },
+    {
+      "input": {
+        "examples": "failed",
+        "logic": false,
+        "shot": "failed",
+        "ui": false
+      },
+      "after": {
+        "tabs": 0,
+        "mark": false
+      }
+    },
+    {
+      "input": {
+        "examples": "failed",
+        "logic": false,
+        "shot": "failed",
+        "ui": true
+      },
+      "after": {
+        "tabs": 0,
+        "mark": true
+      }
+    },
+    {
+      "input": {
+        "examples": "failed",
+        "logic": false,
+        "shot": "skipped",
+        "ui": false
+      },
+      "after": {
+        "tabs": 0,
+        "mark": false
+      }
+    },
+    {
+      "input": {
+        "examples": "failed",
+        "logic": false,
+        "shot": "skipped",
+        "ui": true
+      },
+      "after": {
+        "tabs": 0,
+        "mark": true
+      }
+    },
+    {
+      "input": {
+        "examples": "failed",
+        "logic": true,
+        "shot": "none",
+        "ui": false
+      },
+      "after": {
+        "tabs": 0,
+        "mark": true
+      }
+    },
+    {
+      "input": {
+        "examples": "failed",
+        "logic": true,
+        "shot": "none",
+        "ui": true
+      },
+      "after": {
+        "tabs": 1,
+        "mark": true
+      }
+    },
+    {
+      "input": {
+        "examples": "failed",
+        "logic": true,
+        "shot": "built",
+        "ui": false
+      },
+      "after": {
+        "tabs": 0,
+        "mark": true
+      }
+    },
+    {
+      "input": {
+        "examples": "failed",
+        "logic": true,
+        "shot": "built",
+        "ui": true
+      },
+      "after": {
+        "tabs": 0,
+        "mark": true
+      }
+    },
+    {
+      "input": {
+        "examples": "failed",
+        "logic": true,
+        "shot": "failed",
+        "ui": false
+      },
+      "after": {
+        "tabs": 0,
+        "mark": true
+      }
+    },
+    {
+      "input": {
+        "examples": "failed",
+        "logic": true,
+        "shot": "failed",
+        "ui": true
+      },
+      "after": {
+        "tabs": 0,
+        "mark": true
+      }
+    },
+    {
+      "input": {
+        "examples": "failed",
+        "logic": true,
+        "shot": "skipped",
+        "ui": false
+      },
+      "after": {
+        "tabs": 0,
+        "mark": true
+      }
+    },
+    {
+      "input": {
+        "examples": "failed",
+        "logic": true,
+        "shot": "skipped",
+        "ui": true
+      },
+      "after": {
+        "tabs": 0,
+        "mark": true
+      }
+    },
+    {
+      "input": {
+        "examples": "skipped",
+        "logic": false,
+        "shot": "none",
+        "ui": false
+      },
+      "after": {
+        "tabs": 0,
+        "mark": false
+      }
+    },
+    {
+      "input": {
+        "examples": "skipped",
+        "logic": false,
+        "shot": "none",
+        "ui": true
+      },
+      "after": {
+        "tabs": 1,
+        "mark": true
+      }
+    },
+    {
+      "input": {
+        "examples": "skipped",
+        "logic": false,
+        "shot": "built",
+        "ui": false
+      },
+      "after": {
+        "tabs": 0,
+        "mark": false
+      }
+    },
+    {
+      "input": {
+        "examples": "skipped",
+        "logic": false,
+        "shot": "built",
+        "ui": true
+      },
+      "after": {
+        "tabs": 0,
+        "mark": false
+      }
+    },
+    {
+      "input": {
+        "examples": "skipped",
+        "logic": false,
+        "shot": "failed",
+        "ui": false
+      },
+      "after": {
+        "tabs": 0,
+        "mark": false
+      }
+    },
+    {
+      "input": {
+        "examples": "skipped",
+        "logic": false,
+        "shot": "failed",
+        "ui": true
+      },
+      "after": {
+        "tabs": 0,
+        "mark": true
+      }
+    },
+    {
+      "input": {
+        "examples": "skipped",
+        "logic": false,
+        "shot": "skipped",
+        "ui": false
+      },
+      "after": {
+        "tabs": 0,
+        "mark": false
+      }
+    },
+    {
+      "input": {
+        "examples": "skipped",
+        "logic": false,
+        "shot": "skipped",
+        "ui": true
+      },
+      "after": {
+        "tabs": 0,
+        "mark": true
+      }
+    },
+    {
+      "input": {
+        "examples": "skipped",
+        "logic": true,
+        "shot": "none",
+        "ui": false
+      },
+      "after": {
+        "tabs": 0,
+        "mark": true
+      }
+    },
+    {
+      "input": {
+        "examples": "skipped",
+        "logic": true,
+        "shot": "none",
+        "ui": true
+      },
+      "after": {
+        "tabs": 1,
+        "mark": true
+      }
+    },
+    {
+      "input": {
+        "examples": "skipped",
+        "logic": true,
+        "shot": "built",
+        "ui": false
+      },
+      "after": {
+        "tabs": 0,
+        "mark": true
+      }
+    },
+    {
+      "input": {
+        "examples": "skipped",
+        "logic": true,
+        "shot": "built",
+        "ui": true
+      },
+      "after": {
+        "tabs": 0,
+        "mark": true
+      }
+    },
+    {
+      "input": {
+        "examples": "skipped",
+        "logic": true,
+        "shot": "failed",
+        "ui": false
+      },
+      "after": {
+        "tabs": 0,
+        "mark": true
+      }
+    },
+    {
+      "input": {
+        "examples": "skipped",
+        "logic": true,
+        "shot": "failed",
+        "ui": true
+      },
+      "after": {
+        "tabs": 0,
+        "mark": true
+      }
+    },
+    {
+      "input": {
+        "examples": "skipped",
+        "logic": true,
+        "shot": "skipped",
+        "ui": false
+      },
+      "after": {
+        "tabs": 0,
+        "mark": true
+      }
+    },
+    {
+      "input": {
+        "examples": "skipped",
+        "logic": true,
+        "shot": "skipped",
+        "ui": true
+      },
+      "after": {
+        "tabs": 0,
+        "mark": true
+      }
+    }
+  ]
+}

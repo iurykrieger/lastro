@@ -1,0 +1,5383 @@
+{
+  "model": "pr_intent_tone",
+  "subject": "pr_intent_tone",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "mine": false,
+        "need": 1,
+        "openThread": false,
+        "others": 0,
+        "reviewerIsSubmitter": false,
+        "status": "proposed",
+        "submitterCanApprove": false
+      },
+      "before": {
+        "tone": "amber"
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "need": 1,
+        "openThread": false,
+        "others": 0,
+        "reviewerIsSubmitter": false,
+        "status": "proposed",
+        "submitterCanApprove": true
+      },
+      "before": {
+        "tone": "amber"
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "need": 1,
+        "openThread": false,
+        "others": 0,
+        "reviewerIsSubmitter": false,
+        "status": "approved",
+        "submitterCanApprove": false
+      },
+      "before": {
+        "tone": "amber"
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "need": 1,
+        "openThread": false,
+        "others": 0,
+        "reviewerIsSubmitter": false,
+        "status": "approved",
+        "submitterCanApprove": true
+      },
+      "before": {
+        "tone": "amber"
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "need": 1,
+        "openThread": false,
+        "others": 0,
+        "reviewerIsSubmitter": false,
+        "status": "amended",
+        "submitterCanApprove": false
+      },
+      "before": {
+        "tone": "amber"
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "need": 1,
+        "openThread": false,
+        "others": 0,
+        "reviewerIsSubmitter": false,
+        "status": "amended",
+        "submitterCanApprove": true
+      },
+      "before": {
+        "tone": "amber"
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "need": 1,
+        "openThread": false,
+        "others": 0,
+        "reviewerIsSubmitter": false,
+        "status": "rejected",
+        "submitterCanApprove": false
+      },
+      "before": {
+        "tone": "red"
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "need": 1,
+        "openThread": false,
+        "others": 0,
+        "reviewerIsSubmitter": false,
+        "status": "rejected",
+        "submitterCanApprove": true
+      },
+      "before": {
+        "tone": "red"
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "need": 1,
+        "openThread": false,
+        "others": 0,
+        "reviewerIsSubmitter": true,
+        "status": "proposed",
+        "submitterCanApprove": false
+      },
+      "before": {
+        "tone": "gray"
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "need": 1,
+        "openThread": false,
+        "others": 0,
+        "reviewerIsSubmitter": true,
+        "status": "proposed",
+        "submitterCanApprove": true
+      },
+      "before": {
+        "tone": "amber"
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "need": 1,
+        "openThread": false,
+        "others": 0,
+        "reviewerIsSubmitter": true,
+        "status": "approved",
+        "submitterCanApprove": false
+      },
+      "before": {
+        "tone": "gray"
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "need": 1,
+        "openThread": false,
+        "others": 0,
+        "reviewerIsSubmitter": true,
+        "status": "approved",
+        "submitterCanApprove": true
+      },
+      "before": {
+        "tone": "amber"
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "need": 1,
+        "openThread": false,
+        "others": 0,
+        "reviewerIsSubmitter": true,
+        "status": "amended",
+        "submitterCanApprove": false
+      },
+      "before": {
+        "tone": "gray"
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "need": 1,
+        "openThread": false,
+        "others": 0,
+        "reviewerIsSubmitter": true,
+        "status": "amended",
+        "submitterCanApprove": true
+      },
+      "before": {
+        "tone": "amber"
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "need": 1,
+        "openThread": false,
+        "others": 0,
+        "reviewerIsSubmitter": true,
+        "status": "rejected",
+        "submitterCanApprove": false
+      },
+      "before": {
+        "tone": "red"
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "need": 1,
+        "openThread": false,
+        "others": 0,
+        "reviewerIsSubmitter": true,
+        "status": "rejected",
+        "submitterCanApprove": true
+      },
+      "before": {
+        "tone": "red"
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "need": 1,
+        "openThread": false,
+        "others": 1,
+        "reviewerIsSubmitter": false,
+        "status": "proposed",
+        "submitterCanApprove": false
+      },
+      "before": {
+        "tone": "amber"
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "need": 1,
+        "openThread": false,
+        "others": 1,
+        "reviewerIsSubmitter": false,
+        "status": "proposed",
+        "submitterCanApprove": true
+      },
+      "before": {
+        "tone": "amber"
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "need": 1,
+        "openThread": false,
+        "others": 1,
+        "reviewerIsSubmitter": false,
+        "status": "approved",
+        "submitterCanApprove": false
+      },
+      "before": {
+        "tone": "green"
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "need": 1,
+        "openThread": false,
+        "others": 1,
+        "reviewerIsSubmitter": false,
+        "status": "approved",
+        "submitterCanApprove": true
+      },
+      "before": {
+        "tone": "green"
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "need": 1,
+        "openThread": false,
+        "others": 1,
+        "reviewerIsSubmitter": false,
+        "status": "amended",
+        "submitterCanApprove": false
+      },
+      "before": {
+        "tone": "green"
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "need": 1,
+        "openThread": false,
+        "others": 1,
+        "reviewerIsSubmitter": false,
+        "status": "amended",
+        "submitterCanApprove": true
+      },
+      "before": {
+        "tone": "green"
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "need": 1,
+        "openThread": false,
+        "others": 1,
+        "reviewerIsSubmitter": false,
+        "status": "rejected",
+        "submitterCanApprove": false
+      },
+      "before": {
+        "tone": "red"
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "need": 1,
+        "openThread": false,
+        "others": 1,
+        "reviewerIsSubmitter": false,
+        "status": "rejected",
+        "submitterCanApprove": true
+      },
+      "before": {
+        "tone": "red"
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "need": 1,
+        "openThread": false,
+        "others": 1,
+        "reviewerIsSubmitter": true,
+        "status": "proposed",
+        "submitterCanApprove": false
+      },
+      "before": {
+        "tone": "gray"
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "need": 1,
+        "openThread": false,
+        "others": 1,
+        "reviewerIsSubmitter": true,
+        "status": "proposed",
+        "submitterCanApprove": true
+      },
+      "before": {
+        "tone": "amber"
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "need": 1,
+        "openThread": false,
+        "others": 1,
+        "reviewerIsSubmitter": true,
+        "status": "approved",
+        "submitterCanApprove": false
+      },
+      "before": {
+        "tone": "green"
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "need": 1,
+        "openThread": false,
+        "others": 1,
+        "reviewerIsSubmitter": true,
+        "status": "approved",
+        "submitterCanApprove": true
+      },
+      "before": {
+        "tone": "green"
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "need": 1,
+        "openThread": false,
+        "others": 1,
+        "reviewerIsSubmitter": true,
+        "status": "amended",
+        "submitterCanApprove": false
+      },
+      "before": {
+        "tone": "green"
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "need": 1,
+        "openThread": false,
+        "others": 1,
+        "reviewerIsSubmitter": true,
+        "status": "amended",
+        "submitterCanApprove": true
+      },
+      "before": {
+        "tone": "green"
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "need": 1,
+        "openThread": false,
+        "others": 1,
+        "reviewerIsSubmitter": true,
+        "status": "rejected",
+        "submitterCanApprove": false
+      },
+      "before": {
+        "tone": "red"
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "need": 1,
+        "openThread": false,
+        "others": 1,
+        "reviewerIsSubmitter": true,
+        "status": "rejected",
+        "submitterCanApprove": true
+      },
+      "before": {
+        "tone": "red"
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "need": 1,
+        "openThread": false,
+        "others": 2,
+        "reviewerIsSubmitter": false,
+        "status": "proposed",
+        "submitterCanApprove": false
+      },
+      "before": {
+        "tone": "amber"
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "need": 1,
+        "openThread": false,
+        "others": 2,
+        "reviewerIsSubmitter": false,
+        "status": "proposed",
+        "submitterCanApprove": true
+      },
+      "before": {
+        "tone": "amber"
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "need": 1,
+        "openThread": false,
+        "others": 2,
+        "reviewerIsSubmitter": false,
+        "status": "approved",
+        "submitterCanApprove": false
+      },
+      "before": {
+        "tone": "green"
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "need": 1,
+        "openThread": false,
+        "others": 2,
+        "reviewerIsSubmitter": false,
+        "status": "approved",
+        "submitterCanApprove": true
+      },
+      "before": {
+        "tone": "green"
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "need": 1,
+        "openThread": false,
+        "others": 2,
+        "reviewerIsSubmitter": false,
+        "status": "amended",
+        "submitterCanApprove": false
+      },
+      "before": {
+        "tone": "green"
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "need": 1,
+        "openThread": false,
+        "others": 2,
+        "reviewerIsSubmitter": false,
+        "status": "amended",
+        "submitterCanApprove": true
+      },
+      "before": {
+        "tone": "green"
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "need": 1,
+        "openThread": false,
+        "others": 2,
+        "reviewerIsSubmitter": false,
+        "status": "rejected",
+        "submitterCanApprove": false
+      },
+      "before": {
+        "tone": "red"
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "need": 1,
+        "openThread": false,
+        "others": 2,
+        "reviewerIsSubmitter": false,
+        "status": "rejected",
+        "submitterCanApprove": true
+      },
+      "before": {
+        "tone": "red"
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "need": 1,
+        "openThread": false,
+        "others": 2,
+        "reviewerIsSubmitter": true,
+        "status": "proposed",
+        "submitterCanApprove": false
+      },
+      "before": {
+        "tone": "gray"
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "need": 1,
+        "openThread": false,
+        "others": 2,
+        "reviewerIsSubmitter": true,
+        "status": "proposed",
+        "submitterCanApprove": true
+      },
+      "before": {
+        "tone": "amber"
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "need": 1,
+        "openThread": false,
+        "others": 2,
+        "reviewerIsSubmitter": true,
+        "status": "approved",
+        "submitterCanApprove": false
+      },
+      "before": {
+        "tone": "green"
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "need": 1,
+        "openThread": false,
+        "others": 2,
+        "reviewerIsSubmitter": true,
+        "status": "approved",
+        "submitterCanApprove": true
+      },
+      "before": {
+        "tone": "green"
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "need": 1,
+        "openThread": false,
+        "others": 2,
+        "reviewerIsSubmitter": true,
+        "status": "amended",
+        "submitterCanApprove": false
+      },
+      "before": {
+        "tone": "green"
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "need": 1,
+        "openThread": false,
+        "others": 2,
+        "reviewerIsSubmitter": true,
+        "status": "amended",
+        "submitterCanApprove": true
+      },
+      "before": {
+        "tone": "green"
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "need": 1,
+        "openThread": false,
+        "others": 2,
+        "reviewerIsSubmitter": true,
+        "status": "rejected",
+        "submitterCanApprove": false
+      },
+      "before": {
+        "tone": "red"
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "need": 1,
+        "openThread": false,
+        "others": 2,
+        "reviewerIsSubmitter": true,
+        "status": "rejected",
+        "submitterCanApprove": true
+      },
+      "before": {
+        "tone": "red"
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "need": 1,
+        "openThread": true,
+        "others": 0,
+        "reviewerIsSubmitter": false,
+        "status": "proposed",
+        "submitterCanApprove": false
+      },
+      "before": {
+        "tone": "red"
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "need": 1,
+        "openThread": true,
+        "others": 0,
+        "reviewerIsSubmitter": false,
+        "status": "proposed",
+        "submitterCanApprove": true
+      },
+      "before": {
+        "tone": "red"
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "need": 1,
+        "openThread": true,
+        "others": 0,
+        "reviewerIsSubmitter": false,
+        "status": "approved",
+        "submitterCanApprove": false
+      },
+      "before": {
+        "tone": "red"
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "need": 1,
+        "openThread": true,
+        "others": 0,
+        "reviewerIsSubmitter": false,
+        "status": "approved",
+        "submitterCanApprove": true
+      },
+      "before": {
+        "tone": "red"
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "need": 1,
+        "openThread": true,
+        "others": 0,
+        "reviewerIsSubmitter": false,
+        "status": "amended",
+        "submitterCanApprove": false
+      },
+      "before": {
+        "tone": "red"
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "need": 1,
+        "openThread": true,
+        "others": 0,
+        "reviewerIsSubmitter": false,
+        "status": "amended",
+        "submitterCanApprove": true
+      },
+      "before": {
+        "tone": "red"
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "need": 1,
+        "openThread": true,
+        "others": 0,
+        "reviewerIsSubmitter": false,
+        "status": "rejected",
+        "submitterCanApprove": false
+      },
+      "before": {
+        "tone": "red"
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "need": 1,
+        "openThread": true,
+        "others": 0,
+        "reviewerIsSubmitter": false,
+        "status": "rejected",
+        "submitterCanApprove": true
+      },
+      "before": {
+        "tone": "red"
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "need": 1,
+        "openThread": true,
+        "others": 0,
+        "reviewerIsSubmitter": true,
+        "status": "proposed",
+        "submitterCanApprove": false
+      },
+      "before": {
+        "tone": "red"
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "need": 1,
+        "openThread": true,
+        "others": 0,
+        "reviewerIsSubmitter": true,
+        "status": "proposed",
+        "submitterCanApprove": true
+      },
+      "before": {
+        "tone": "red"
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "need": 1,
+        "openThread": true,
+        "others": 0,
+        "reviewerIsSubmitter": true,
+        "status": "approved",
+        "submitterCanApprove": false
+      },
+      "before": {
+        "tone": "red"
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "need": 1,
+        "openThread": true,
+        "others": 0,
+        "reviewerIsSubmitter": true,
+        "status": "approved",
+        "submitterCanApprove": true
+      },
+      "before": {
+        "tone": "red"
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "need": 1,
+        "openThread": true,
+        "others": 0,
+        "reviewerIsSubmitter": true,
+        "status": "amended",
+        "submitterCanApprove": false
+      },
+      "before": {
+        "tone": "red"
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "need": 1,
+        "openThread": true,
+        "others": 0,
+        "reviewerIsSubmitter": true,
+        "status": "amended",
+        "submitterCanApprove": true
+      },
+      "before": {
+        "tone": "red"
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "need": 1,
+        "openThread": true,
+        "others": 0,
+        "reviewerIsSubmitter": true,
+        "status": "rejected",
+        "submitterCanApprove": false
+      },
+      "before": {
+        "tone": "red"
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "need": 1,
+        "openThread": true,
+        "others": 0,
+        "reviewerIsSubmitter": true,
+        "status": "rejected",
+        "submitterCanApprove": true
+      },
+      "before": {
+        "tone": "red"
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "need": 1,
+        "openThread": true,
+        "others": 1,
+        "reviewerIsSubmitter": false,
+        "status": "proposed",
+        "submitterCanApprove": false
+      },
+      "before": {
+        "tone": "red"
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "need": 1,
+        "openThread": true,
+        "others": 1,
+        "reviewerIsSubmitter": false,
+        "status": "proposed",
+        "submitterCanApprove": true
+      },
+      "before": {
+        "tone": "red"
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "need": 1,
+        "openThread": true,
+        "others": 1,
+        "reviewerIsSubmitter": false,
+        "status": "approved",
+        "submitterCanApprove": false
+      },
+      "before": {
+        "tone": "red"
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "need": 1,
+        "openThread": true,
+        "others": 1,
+        "reviewerIsSubmitter": false,
+        "status": "approved",
+        "submitterCanApprove": true
+      },
+      "before": {
+        "tone": "red"
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "need": 1,
+        "openThread": true,
+        "others": 1,
+        "reviewerIsSubmitter": false,
+        "status": "amended",
+        "submitterCanApprove": false
+      },
+      "before": {
+        "tone": "red"
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "need": 1,
+        "openThread": true,
+        "others": 1,
+        "reviewerIsSubmitter": false,
+        "status": "amended",
+        "submitterCanApprove": true
+      },
+      "before": {
+        "tone": "red"
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "need": 1,
+        "openThread": true,
+        "others": 1,
+        "reviewerIsSubmitter": false,
+        "status": "rejected",
+        "submitterCanApprove": false
+      },
+      "before": {
+        "tone": "red"
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "need": 1,
+        "openThread": true,
+        "others": 1,
+        "reviewerIsSubmitter": false,
+        "status": "rejected",
+        "submitterCanApprove": true
+      },
+      "before": {
+        "tone": "red"
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "need": 1,
+        "openThread": true,
+        "others": 1,
+        "reviewerIsSubmitter": true,
+        "status": "proposed",
+        "submitterCanApprove": false
+      },
+      "before": {
+        "tone": "red"
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "need": 1,
+        "openThread": true,
+        "others": 1,
+        "reviewerIsSubmitter": true,
+        "status": "proposed",
+        "submitterCanApprove": true
+      },
+      "before": {
+        "tone": "red"
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "need": 1,
+        "openThread": true,
+        "others": 1,
+        "reviewerIsSubmitter": true,
+        "status": "approved",
+        "submitterCanApprove": false
+      },
+      "before": {
+        "tone": "red"
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "need": 1,
+        "openThread": true,
+        "others": 1,
+        "reviewerIsSubmitter": true,
+        "status": "approved",
+        "submitterCanApprove": true
+      },
+      "before": {
+        "tone": "red"
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "need": 1,
+        "openThread": true,
+        "others": 1,
+        "reviewerIsSubmitter": true,
+        "status": "amended",
+        "submitterCanApprove": false
+      },
+      "before": {
+        "tone": "red"
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "need": 1,
+        "openThread": true,
+        "others": 1,
+        "reviewerIsSubmitter": true,
+        "status": "amended",
+        "submitterCanApprove": true
+      },
+      "before": {
+        "tone": "red"
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "need": 1,
+        "openThread": true,
+        "others": 1,
+        "reviewerIsSubmitter": true,
+        "status": "rejected",
+        "submitterCanApprove": false
+      },
+      "before": {
+        "tone": "red"
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "need": 1,
+        "openThread": true,
+        "others": 1,
+        "reviewerIsSubmitter": true,
+        "status": "rejected",
+        "submitterCanApprove": true
+      },
+      "before": {
+        "tone": "red"
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "need": 1,
+        "openThread": true,
+        "others": 2,
+        "reviewerIsSubmitter": false,
+        "status": "proposed",
+        "submitterCanApprove": false
+      },
+      "before": {
+        "tone": "red"
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "need": 1,
+        "openThread": true,
+        "others": 2,
+        "reviewerIsSubmitter": false,
+        "status": "proposed",
+        "submitterCanApprove": true
+      },
+      "before": {
+        "tone": "red"
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "need": 1,
+        "openThread": true,
+        "others": 2,
+        "reviewerIsSubmitter": false,
+        "status": "approved",
+        "submitterCanApprove": false
+      },
+      "before": {
+        "tone": "red"
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "need": 1,
+        "openThread": true,
+        "others": 2,
+        "reviewerIsSubmitter": false,
+        "status": "approved",
+        "submitterCanApprove": true
+      },
+      "before": {
+        "tone": "red"
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "need": 1,
+        "openThread": true,
+        "others": 2,
+        "reviewerIsSubmitter": false,
+        "status": "amended",
+        "submitterCanApprove": false
+      },
+      "before": {
+        "tone": "red"
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "need": 1,
+        "openThread": true,
+        "others": 2,
+        "reviewerIsSubmitter": false,
+        "status": "amended",
+        "submitterCanApprove": true
+      },
+      "before": {
+        "tone": "red"
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "need": 1,
+        "openThread": true,
+        "others": 2,
+        "reviewerIsSubmitter": false,
+        "status": "rejected",
+        "submitterCanApprove": false
+      },
+      "before": {
+        "tone": "red"
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "need": 1,
+        "openThread": true,
+        "others": 2,
+        "reviewerIsSubmitter": false,
+        "status": "rejected",
+        "submitterCanApprove": true
+      },
+      "before": {
+        "tone": "red"
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "need": 1,
+        "openThread": true,
+        "others": 2,
+        "reviewerIsSubmitter": true,
+        "status": "proposed",
+        "submitterCanApprove": false
+      },
+      "before": {
+        "tone": "red"
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "need": 1,
+        "openThread": true,
+        "others": 2,
+        "reviewerIsSubmitter": true,
+        "status": "proposed",
+        "submitterCanApprove": true
+      },
+      "before": {
+        "tone": "red"
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "need": 1,
+        "openThread": true,
+        "others": 2,
+        "reviewerIsSubmitter": true,
+        "status": "approved",
+        "submitterCanApprove": false
+      },
+      "before": {
+        "tone": "red"
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "need": 1,
+        "openThread": true,
+        "others": 2,
+        "reviewerIsSubmitter": true,
+        "status": "approved",
+        "submitterCanApprove": true
+      },
+      "before": {
+        "tone": "red"
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "need": 1,
+        "openThread": true,
+        "others": 2,
+        "reviewerIsSubmitter": true,
+        "status": "amended",
+        "submitterCanApprove": false
+      },
+      "before": {
+        "tone": "red"
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "need": 1,
+        "openThread": true,
+        "others": 2,
+        "reviewerIsSubmitter": true,
+        "status": "amended",
+        "submitterCanApprove": true
+      },
+      "before": {
+        "tone": "red"
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "need": 1,
+        "openThread": true,
+        "others": 2,
+        "reviewerIsSubmitter": true,
+        "status": "rejected",
+        "submitterCanApprove": false
+      },
+      "before": {
+        "tone": "red"
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "need": 1,
+        "openThread": true,
+        "others": 2,
+        "reviewerIsSubmitter": true,
+        "status": "rejected",
+        "submitterCanApprove": true
+      },
+      "before": {
+        "tone": "red"
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "need": 2,
+        "openThread": false,
+        "others": 0,
+        "reviewerIsSubmitter": false,
+        "status": "proposed",
+        "submitterCanApprove": false
+      },
+      "before": {
+        "tone": "amber"
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "need": 2,
+        "openThread": false,
+        "others": 0,
+        "reviewerIsSubmitter": false,
+        "status": "proposed",
+        "submitterCanApprove": true
+      },
+      "before": {
+        "tone": "amber"
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "need": 2,
+        "openThread": false,
+        "others": 0,
+        "reviewerIsSubmitter": false,
+        "status": "approved",
+        "submitterCanApprove": false
+      },
+      "before": {
+        "tone": "amber"
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "need": 2,
+        "openThread": false,
+        "others": 0,
+        "reviewerIsSubmitter": false,
+        "status": "approved",
+        "submitterCanApprove": true
+      },
+      "before": {
+        "tone": "amber"
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "need": 2,
+        "openThread": false,
+        "others": 0,
+        "reviewerIsSubmitter": false,
+        "status": "amended",
+        "submitterCanApprove": false
+      },
+      "before": {
+        "tone": "amber"
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "need": 2,
+        "openThread": false,
+        "others": 0,
+        "reviewerIsSubmitter": false,
+        "status": "amended",
+        "submitterCanApprove": true
+      },
+      "before": {
+        "tone": "amber"
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "need": 2,
+        "openThread": false,
+        "others": 0,
+        "reviewerIsSubmitter": false,
+        "status": "rejected",
+        "submitterCanApprove": false
+      },
+      "before": {
+        "tone": "red"
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "need": 2,
+        "openThread": false,
+        "others": 0,
+        "reviewerIsSubmitter": false,
+        "status": "rejected",
+        "submitterCanApprove": true
+      },
+      "before": {
+        "tone": "red"
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "need": 2,
+        "openThread": false,
+        "others": 0,
+        "reviewerIsSubmitter": true,
+        "status": "proposed",
+        "submitterCanApprove": false
+      },
+      "before": {
+        "tone": "gray"
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "need": 2,
+        "openThread": false,
+        "others": 0,
+        "reviewerIsSubmitter": true,
+        "status": "proposed",
+        "submitterCanApprove": true
+      },
+      "before": {
+        "tone": "amber"
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "need": 2,
+        "openThread": false,
+        "others": 0,
+        "reviewerIsSubmitter": true,
+        "status": "approved",
+        "submitterCanApprove": false
+      },
+      "before": {
+        "tone": "gray"
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "need": 2,
+        "openThread": false,
+        "others": 0,
+        "reviewerIsSubmitter": true,
+        "status": "approved",
+        "submitterCanApprove": true
+      },
+      "before": {
+        "tone": "amber"
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "need": 2,
+        "openThread": false,
+        "others": 0,
+        "reviewerIsSubmitter": true,
+        "status": "amended",
+        "submitterCanApprove": false
+      },
+      "before": {
+        "tone": "gray"
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "need": 2,
+        "openThread": false,
+        "others": 0,
+        "reviewerIsSubmitter": true,
+        "status": "amended",
+        "submitterCanApprove": true
+      },
+      "before": {
+        "tone": "amber"
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "need": 2,
+        "openThread": false,
+        "others": 0,
+        "reviewerIsSubmitter": true,
+        "status": "rejected",
+        "submitterCanApprove": false
+      },
+      "before": {
+        "tone": "red"
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "need": 2,
+        "openThread": false,
+        "others": 0,
+        "reviewerIsSubmitter": true,
+        "status": "rejected",
+        "submitterCanApprove": true
+      },
+      "before": {
+        "tone": "red"
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "need": 2,
+        "openThread": false,
+        "others": 1,
+        "reviewerIsSubmitter": false,
+        "status": "proposed",
+        "submitterCanApprove": false
+      },
+      "before": {
+        "tone": "amber"
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "need": 2,
+        "openThread": false,
+        "others": 1,
+        "reviewerIsSubmitter": false,
+        "status": "proposed",
+        "submitterCanApprove": true
+      },
+      "before": {
+        "tone": "amber"
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "need": 2,
+        "openThread": false,
+        "others": 1,
+        "reviewerIsSubmitter": false,
+        "status": "approved",
+        "submitterCanApprove": false
+      },
+      "before": {
+        "tone": "amber"
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "need": 2,
+        "openThread": false,
+        "others": 1,
+        "reviewerIsSubmitter": false,
+        "status": "approved",
+        "submitterCanApprove": true
+      },
+      "before": {
+        "tone": "amber"
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "need": 2,
+        "openThread": false,
+        "others": 1,
+        "reviewerIsSubmitter": false,
+        "status": "amended",
+        "submitterCanApprove": false
+      },
+      "before": {
+        "tone": "amber"
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "need": 2,
+        "openThread": false,
+        "others": 1,
+        "reviewerIsSubmitter": false,
+        "status": "amended",
+        "submitterCanApprove": true
+      },
+      "before": {
+        "tone": "amber"
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "need": 2,
+        "openThread": false,
+        "others": 1,
+        "reviewerIsSubmitter": false,
+        "status": "rejected",
+        "submitterCanApprove": false
+      },
+      "before": {
+        "tone": "red"
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "need": 2,
+        "openThread": false,
+        "others": 1,
+        "reviewerIsSubmitter": false,
+        "status": "rejected",
+        "submitterCanApprove": true
+      },
+      "before": {
+        "tone": "red"
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "need": 2,
+        "openThread": false,
+        "others": 1,
+        "reviewerIsSubmitter": true,
+        "status": "proposed",
+        "submitterCanApprove": false
+      },
+      "before": {
+        "tone": "gray"
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "need": 2,
+        "openThread": false,
+        "others": 1,
+        "reviewerIsSubmitter": true,
+        "status": "proposed",
+        "submitterCanApprove": true
+      },
+      "before": {
+        "tone": "amber"
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "need": 2,
+        "openThread": false,
+        "others": 1,
+        "reviewerIsSubmitter": true,
+        "status": "approved",
+        "submitterCanApprove": false
+      },
+      "before": {
+        "tone": "gray"
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "need": 2,
+        "openThread": false,
+        "others": 1,
+        "reviewerIsSubmitter": true,
+        "status": "approved",
+        "submitterCanApprove": true
+      },
+      "before": {
+        "tone": "amber"
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "need": 2,
+        "openThread": false,
+        "others": 1,
+        "reviewerIsSubmitter": true,
+        "status": "amended",
+        "submitterCanApprove": false
+      },
+      "before": {
+        "tone": "gray"
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "need": 2,
+        "openThread": false,
+        "others": 1,
+        "reviewerIsSubmitter": true,
+        "status": "amended",
+        "submitterCanApprove": true
+      },
+      "before": {
+        "tone": "amber"
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "need": 2,
+        "openThread": false,
+        "others": 1,
+        "reviewerIsSubmitter": true,
+        "status": "rejected",
+        "submitterCanApprove": false
+      },
+      "before": {
+        "tone": "red"
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "need": 2,
+        "openThread": false,
+        "others": 1,
+        "reviewerIsSubmitter": true,
+        "status": "rejected",
+        "submitterCanApprove": true
+      },
+      "before": {
+        "tone": "red"
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "need": 2,
+        "openThread": false,
+        "others": 2,
+        "reviewerIsSubmitter": false,
+        "status": "proposed",
+        "submitterCanApprove": false
+      },
+      "before": {
+        "tone": "amber"
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "need": 2,
+        "openThread": false,
+        "others": 2,
+        "reviewerIsSubmitter": false,
+        "status": "proposed",
+        "submitterCanApprove": true
+      },
+      "before": {
+        "tone": "amber"
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "need": 2,
+        "openThread": false,
+        "others": 2,
+        "reviewerIsSubmitter": false,
+        "status": "approved",
+        "submitterCanApprove": false
+      },
+      "before": {
+        "tone": "green"
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "need": 2,
+        "openThread": false,
+        "others": 2,
+        "reviewerIsSubmitter": false,
+        "status": "approved",
+        "submitterCanApprove": true
+      },
+      "before": {
+        "tone": "green"
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "need": 2,
+        "openThread": false,
+        "others": 2,
+        "reviewerIsSubmitter": false,
+        "status": "amended",
+        "submitterCanApprove": false
+      },
+      "before": {
+        "tone": "green"
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "need": 2,
+        "openThread": false,
+        "others": 2,
+        "reviewerIsSubmitter": false,
+        "status": "amended",
+        "submitterCanApprove": true
+      },
+      "before": {
+        "tone": "green"
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "need": 2,
+        "openThread": false,
+        "others": 2,
+        "reviewerIsSubmitter": false,
+        "status": "rejected",
+        "submitterCanApprove": false
+      },
+      "before": {
+        "tone": "red"
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "need": 2,
+        "openThread": false,
+        "others": 2,
+        "reviewerIsSubmitter": false,
+        "status": "rejected",
+        "submitterCanApprove": true
+      },
+      "before": {
+        "tone": "red"
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "need": 2,
+        "openThread": false,
+        "others": 2,
+        "reviewerIsSubmitter": true,
+        "status": "proposed",
+        "submitterCanApprove": false
+      },
+      "before": {
+        "tone": "gray"
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "need": 2,
+        "openThread": false,
+        "others": 2,
+        "reviewerIsSubmitter": true,
+        "status": "proposed",
+        "submitterCanApprove": true
+      },
+      "before": {
+        "tone": "amber"
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "need": 2,
+        "openThread": false,
+        "others": 2,
+        "reviewerIsSubmitter": true,
+        "status": "approved",
+        "submitterCanApprove": false
+      },
+      "before": {
+        "tone": "green"
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "need": 2,
+        "openThread": false,
+        "others": 2,
+        "reviewerIsSubmitter": true,
+        "status": "approved",
+        "submitterCanApprove": true
+      },
+      "before": {
+        "tone": "green"
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "need": 2,
+        "openThread": false,
+        "others": 2,
+        "reviewerIsSubmitter": true,
+        "status": "amended",
+        "submitterCanApprove": false
+      },
+      "before": {
+        "tone": "green"
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "need": 2,
+        "openThread": false,
+        "others": 2,
+        "reviewerIsSubmitter": true,
+        "status": "amended",
+        "submitterCanApprove": true
+      },
+      "before": {
+        "tone": "green"
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "need": 2,
+        "openThread": false,
+        "others": 2,
+        "reviewerIsSubmitter": true,
+        "status": "rejected",
+        "submitterCanApprove": false
+      },
+      "before": {
+        "tone": "red"
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "need": 2,
+        "openThread": false,
+        "others": 2,
+        "reviewerIsSubmitter": true,
+        "status": "rejected",
+        "submitterCanApprove": true
+      },
+      "before": {
+        "tone": "red"
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "need": 2,
+        "openThread": true,
+        "others": 0,
+        "reviewerIsSubmitter": false,
+        "status": "proposed",
+        "submitterCanApprove": false
+      },
+      "before": {
+        "tone": "red"
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "need": 2,
+        "openThread": true,
+        "others": 0,
+        "reviewerIsSubmitter": false,
+        "status": "proposed",
+        "submitterCanApprove": true
+      },
+      "before": {
+        "tone": "red"
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "need": 2,
+        "openThread": true,
+        "others": 0,
+        "reviewerIsSubmitter": false,
+        "status": "approved",
+        "submitterCanApprove": false
+      },
+      "before": {
+        "tone": "red"
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "need": 2,
+        "openThread": true,
+        "others": 0,
+        "reviewerIsSubmitter": false,
+        "status": "approved",
+        "submitterCanApprove": true
+      },
+      "before": {
+        "tone": "red"
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "need": 2,
+        "openThread": true,
+        "others": 0,
+        "reviewerIsSubmitter": false,
+        "status": "amended",
+        "submitterCanApprove": false
+      },
+      "before": {
+        "tone": "red"
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "need": 2,
+        "openThread": true,
+        "others": 0,
+        "reviewerIsSubmitter": false,
+        "status": "amended",
+        "submitterCanApprove": true
+      },
+      "before": {
+        "tone": "red"
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "need": 2,
+        "openThread": true,
+        "others": 0,
+        "reviewerIsSubmitter": false,
+        "status": "rejected",
+        "submitterCanApprove": false
+      },
+      "before": {
+        "tone": "red"
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "need": 2,
+        "openThread": true,
+        "others": 0,
+        "reviewerIsSubmitter": false,
+        "status": "rejected",
+        "submitterCanApprove": true
+      },
+      "before": {
+        "tone": "red"
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "need": 2,
+        "openThread": true,
+        "others": 0,
+        "reviewerIsSubmitter": true,
+        "status": "proposed",
+        "submitterCanApprove": false
+      },
+      "before": {
+        "tone": "red"
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "need": 2,
+        "openThread": true,
+        "others": 0,
+        "reviewerIsSubmitter": true,
+        "status": "proposed",
+        "submitterCanApprove": true
+      },
+      "before": {
+        "tone": "red"
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "need": 2,
+        "openThread": true,
+        "others": 0,
+        "reviewerIsSubmitter": true,
+        "status": "approved",
+        "submitterCanApprove": false
+      },
+      "before": {
+        "tone": "red"
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "need": 2,
+        "openThread": true,
+        "others": 0,
+        "reviewerIsSubmitter": true,
+        "status": "approved",
+        "submitterCanApprove": true
+      },
+      "before": {
+        "tone": "red"
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "need": 2,
+        "openThread": true,
+        "others": 0,
+        "reviewerIsSubmitter": true,
+        "status": "amended",
+        "submitterCanApprove": false
+      },
+      "before": {
+        "tone": "red"
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "need": 2,
+        "openThread": true,
+        "others": 0,
+        "reviewerIsSubmitter": true,
+        "status": "amended",
+        "submitterCanApprove": true
+      },
+      "before": {
+        "tone": "red"
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "need": 2,
+        "openThread": true,
+        "others": 0,
+        "reviewerIsSubmitter": true,
+        "status": "rejected",
+        "submitterCanApprove": false
+      },
+      "before": {
+        "tone": "red"
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "need": 2,
+        "openThread": true,
+        "others": 0,
+        "reviewerIsSubmitter": true,
+        "status": "rejected",
+        "submitterCanApprove": true
+      },
+      "before": {
+        "tone": "red"
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "need": 2,
+        "openThread": true,
+        "others": 1,
+        "reviewerIsSubmitter": false,
+        "status": "proposed",
+        "submitterCanApprove": false
+      },
+      "before": {
+        "tone": "red"
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "need": 2,
+        "openThread": true,
+        "others": 1,
+        "reviewerIsSubmitter": false,
+        "status": "proposed",
+        "submitterCanApprove": true
+      },
+      "before": {
+        "tone": "red"
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "need": 2,
+        "openThread": true,
+        "others": 1,
+        "reviewerIsSubmitter": false,
+        "status": "approved",
+        "submitterCanApprove": false
+      },
+      "before": {
+        "tone": "red"
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "need": 2,
+        "openThread": true,
+        "others": 1,
+        "reviewerIsSubmitter": false,
+        "status": "approved",
+        "submitterCanApprove": true
+      },
+      "before": {
+        "tone": "red"
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "need": 2,
+        "openThread": true,
+        "others": 1,
+        "reviewerIsSubmitter": false,
+        "status": "amended",
+        "submitterCanApprove": false
+      },
+      "before": {
+        "tone": "red"
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "need": 2,
+        "openThread": true,
+        "others": 1,
+        "reviewerIsSubmitter": false,
+        "status": "amended",
+        "submitterCanApprove": true
+      },
+      "before": {
+        "tone": "red"
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "need": 2,
+        "openThread": true,
+        "others": 1,
+        "reviewerIsSubmitter": false,
+        "status": "rejected",
+        "submitterCanApprove": false
+      },
+      "before": {
+        "tone": "red"
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "need": 2,
+        "openThread": true,
+        "others": 1,
+        "reviewerIsSubmitter": false,
+        "status": "rejected",
+        "submitterCanApprove": true
+      },
+      "before": {
+        "tone": "red"
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "need": 2,
+        "openThread": true,
+        "others": 1,
+        "reviewerIsSubmitter": true,
+        "status": "proposed",
+        "submitterCanApprove": false
+      },
+      "before": {
+        "tone": "red"
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "need": 2,
+        "openThread": true,
+        "others": 1,
+        "reviewerIsSubmitter": true,
+        "status": "proposed",
+        "submitterCanApprove": true
+      },
+      "before": {
+        "tone": "red"
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "need": 2,
+        "openThread": true,
+        "others": 1,
+        "reviewerIsSubmitter": true,
+        "status": "approved",
+        "submitterCanApprove": false
+      },
+      "before": {
+        "tone": "red"
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "need": 2,
+        "openThread": true,
+        "others": 1,
+        "reviewerIsSubmitter": true,
+        "status": "approved",
+        "submitterCanApprove": true
+      },
+      "before": {
+        "tone": "red"
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "need": 2,
+        "openThread": true,
+        "others": 1,
+        "reviewerIsSubmitter": true,
+        "status": "amended",
+        "submitterCanApprove": false
+      },
+      "before": {
+        "tone": "red"
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "need": 2,
+        "openThread": true,
+        "others": 1,
+        "reviewerIsSubmitter": true,
+        "status": "amended",
+        "submitterCanApprove": true
+      },
+      "before": {
+        "tone": "red"
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "need": 2,
+        "openThread": true,
+        "others": 1,
+        "reviewerIsSubmitter": true,
+        "status": "rejected",
+        "submitterCanApprove": false
+      },
+      "before": {
+        "tone": "red"
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "need": 2,
+        "openThread": true,
+        "others": 1,
+        "reviewerIsSubmitter": true,
+        "status": "rejected",
+        "submitterCanApprove": true
+      },
+      "before": {
+        "tone": "red"
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "need": 2,
+        "openThread": true,
+        "others": 2,
+        "reviewerIsSubmitter": false,
+        "status": "proposed",
+        "submitterCanApprove": false
+      },
+      "before": {
+        "tone": "red"
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "need": 2,
+        "openThread": true,
+        "others": 2,
+        "reviewerIsSubmitter": false,
+        "status": "proposed",
+        "submitterCanApprove": true
+      },
+      "before": {
+        "tone": "red"
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "need": 2,
+        "openThread": true,
+        "others": 2,
+        "reviewerIsSubmitter": false,
+        "status": "approved",
+        "submitterCanApprove": false
+      },
+      "before": {
+        "tone": "red"
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "need": 2,
+        "openThread": true,
+        "others": 2,
+        "reviewerIsSubmitter": false,
+        "status": "approved",
+        "submitterCanApprove": true
+      },
+      "before": {
+        "tone": "red"
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "need": 2,
+        "openThread": true,
+        "others": 2,
+        "reviewerIsSubmitter": false,
+        "status": "amended",
+        "submitterCanApprove": false
+      },
+      "before": {
+        "tone": "red"
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "need": 2,
+        "openThread": true,
+        "others": 2,
+        "reviewerIsSubmitter": false,
+        "status": "amended",
+        "submitterCanApprove": true
+      },
+      "before": {
+        "tone": "red"
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "need": 2,
+        "openThread": true,
+        "others": 2,
+        "reviewerIsSubmitter": false,
+        "status": "rejected",
+        "submitterCanApprove": false
+      },
+      "before": {
+        "tone": "red"
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "need": 2,
+        "openThread": true,
+        "others": 2,
+        "reviewerIsSubmitter": false,
+        "status": "rejected",
+        "submitterCanApprove": true
+      },
+      "before": {
+        "tone": "red"
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "need": 2,
+        "openThread": true,
+        "others": 2,
+        "reviewerIsSubmitter": true,
+        "status": "proposed",
+        "submitterCanApprove": false
+      },
+      "before": {
+        "tone": "red"
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "need": 2,
+        "openThread": true,
+        "others": 2,
+        "reviewerIsSubmitter": true,
+        "status": "proposed",
+        "submitterCanApprove": true
+      },
+      "before": {
+        "tone": "red"
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "need": 2,
+        "openThread": true,
+        "others": 2,
+        "reviewerIsSubmitter": true,
+        "status": "approved",
+        "submitterCanApprove": false
+      },
+      "before": {
+        "tone": "red"
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "need": 2,
+        "openThread": true,
+        "others": 2,
+        "reviewerIsSubmitter": true,
+        "status": "approved",
+        "submitterCanApprove": true
+      },
+      "before": {
+        "tone": "red"
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "need": 2,
+        "openThread": true,
+        "others": 2,
+        "reviewerIsSubmitter": true,
+        "status": "amended",
+        "submitterCanApprove": false
+      },
+      "before": {
+        "tone": "red"
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "need": 2,
+        "openThread": true,
+        "others": 2,
+        "reviewerIsSubmitter": true,
+        "status": "amended",
+        "submitterCanApprove": true
+      },
+      "before": {
+        "tone": "red"
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "need": 2,
+        "openThread": true,
+        "others": 2,
+        "reviewerIsSubmitter": true,
+        "status": "rejected",
+        "submitterCanApprove": false
+      },
+      "before": {
+        "tone": "red"
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "need": 2,
+        "openThread": true,
+        "others": 2,
+        "reviewerIsSubmitter": true,
+        "status": "rejected",
+        "submitterCanApprove": true
+      },
+      "before": {
+        "tone": "red"
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "need": 1,
+        "openThread": false,
+        "others": 0,
+        "reviewerIsSubmitter": false,
+        "status": "proposed",
+        "submitterCanApprove": false
+      },
+      "before": {
+        "tone": "gray"
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "need": 1,
+        "openThread": false,
+        "others": 0,
+        "reviewerIsSubmitter": false,
+        "status": "proposed",
+        "submitterCanApprove": true
+      },
+      "before": {
+        "tone": "gray"
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "need": 1,
+        "openThread": false,
+        "others": 0,
+        "reviewerIsSubmitter": false,
+        "status": "approved",
+        "submitterCanApprove": false
+      },
+      "before": {
+        "tone": "green"
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "need": 1,
+        "openThread": false,
+        "others": 0,
+        "reviewerIsSubmitter": false,
+        "status": "approved",
+        "submitterCanApprove": true
+      },
+      "before": {
+        "tone": "green"
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "need": 1,
+        "openThread": false,
+        "others": 0,
+        "reviewerIsSubmitter": false,
+        "status": "amended",
+        "submitterCanApprove": false
+      },
+      "before": {
+        "tone": "green"
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "need": 1,
+        "openThread": false,
+        "others": 0,
+        "reviewerIsSubmitter": false,
+        "status": "amended",
+        "submitterCanApprove": true
+      },
+      "before": {
+        "tone": "green"
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "need": 1,
+        "openThread": false,
+        "others": 0,
+        "reviewerIsSubmitter": false,
+        "status": "rejected",
+        "submitterCanApprove": false
+      },
+      "before": {
+        "tone": "red"
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "need": 1,
+        "openThread": false,
+        "others": 0,
+        "reviewerIsSubmitter": false,
+        "status": "rejected",
+        "submitterCanApprove": true
+      },
+      "before": {
+        "tone": "red"
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "need": 1,
+        "openThread": false,
+        "others": 0,
+        "reviewerIsSubmitter": true,
+        "status": "proposed",
+        "submitterCanApprove": false
+      },
+      "before": {
+        "tone": "gray"
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "need": 1,
+        "openThread": false,
+        "others": 0,
+        "reviewerIsSubmitter": true,
+        "status": "proposed",
+        "submitterCanApprove": true
+      },
+      "before": {
+        "tone": "gray"
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "need": 1,
+        "openThread": false,
+        "others": 0,
+        "reviewerIsSubmitter": true,
+        "status": "approved",
+        "submitterCanApprove": false
+      },
+      "before": {
+        "tone": "gray"
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "need": 1,
+        "openThread": false,
+        "others": 0,
+        "reviewerIsSubmitter": true,
+        "status": "approved",
+        "submitterCanApprove": true
+      },
+      "before": {
+        "tone": "green"
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "need": 1,
+        "openThread": false,
+        "others": 0,
+        "reviewerIsSubmitter": true,
+        "status": "amended",
+        "submitterCanApprove": false
+      },
+      "before": {
+        "tone": "gray"
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "need": 1,
+        "openThread": false,
+        "others": 0,
+        "reviewerIsSubmitter": true,
+        "status": "amended",
+        "submitterCanApprove": true
+      },
+      "before": {
+        "tone": "green"
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "need": 1,
+        "openThread": false,
+        "others": 0,
+        "reviewerIsSubmitter": true,
+        "status": "rejected",
+        "submitterCanApprove": false
+      },
+      "before": {
+        "tone": "red"
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "need": 1,
+        "openThread": false,
+        "others": 0,
+        "reviewerIsSubmitter": true,
+        "status": "rejected",
+        "submitterCanApprove": true
+      },
+      "before": {
+        "tone": "red"
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "need": 1,
+        "openThread": false,
+        "others": 1,
+        "reviewerIsSubmitter": false,
+        "status": "proposed",
+        "submitterCanApprove": false
+      },
+      "before": {
+        "tone": "gray"
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "need": 1,
+        "openThread": false,
+        "others": 1,
+        "reviewerIsSubmitter": false,
+        "status": "proposed",
+        "submitterCanApprove": true
+      },
+      "before": {
+        "tone": "gray"
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "need": 1,
+        "openThread": false,
+        "others": 1,
+        "reviewerIsSubmitter": false,
+        "status": "approved",
+        "submitterCanApprove": false
+      },
+      "before": {
+        "tone": "green"
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "need": 1,
+        "openThread": false,
+        "others": 1,
+        "reviewerIsSubmitter": false,
+        "status": "approved",
+        "submitterCanApprove": true
+      },
+      "before": {
+        "tone": "green"
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "need": 1,
+        "openThread": false,
+        "others": 1,
+        "reviewerIsSubmitter": false,
+        "status": "amended",
+        "submitterCanApprove": false
+      },
+      "before": {
+        "tone": "green"
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "need": 1,
+        "openThread": false,
+        "others": 1,
+        "reviewerIsSubmitter": false,
+        "status": "amended",
+        "submitterCanApprove": true
+      },
+      "before": {
+        "tone": "green"
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "need": 1,
+        "openThread": false,
+        "others": 1,
+        "reviewerIsSubmitter": false,
+        "status": "rejected",
+        "submitterCanApprove": false
+      },
+      "before": {
+        "tone": "red"
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "need": 1,
+        "openThread": false,
+        "others": 1,
+        "reviewerIsSubmitter": false,
+        "status": "rejected",
+        "submitterCanApprove": true
+      },
+      "before": {
+        "tone": "red"
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "need": 1,
+        "openThread": false,
+        "others": 1,
+        "reviewerIsSubmitter": true,
+        "status": "proposed",
+        "submitterCanApprove": false
+      },
+      "before": {
+        "tone": "gray"
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "need": 1,
+        "openThread": false,
+        "others": 1,
+        "reviewerIsSubmitter": true,
+        "status": "proposed",
+        "submitterCanApprove": true
+      },
+      "before": {
+        "tone": "gray"
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "need": 1,
+        "openThread": false,
+        "others": 1,
+        "reviewerIsSubmitter": true,
+        "status": "approved",
+        "submitterCanApprove": false
+      },
+      "before": {
+        "tone": "green"
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "need": 1,
+        "openThread": false,
+        "others": 1,
+        "reviewerIsSubmitter": true,
+        "status": "approved",
+        "submitterCanApprove": true
+      },
+      "before": {
+        "tone": "green"
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "need": 1,
+        "openThread": false,
+        "others": 1,
+        "reviewerIsSubmitter": true,
+        "status": "amended",
+        "submitterCanApprove": false
+      },
+      "before": {
+        "tone": "green"
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "need": 1,
+        "openThread": false,
+        "others": 1,
+        "reviewerIsSubmitter": true,
+        "status": "amended",
+        "submitterCanApprove": true
+      },
+      "before": {
+        "tone": "green"
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "need": 1,
+        "openThread": false,
+        "others": 1,
+        "reviewerIsSubmitter": true,
+        "status": "rejected",
+        "submitterCanApprove": false
+      },
+      "before": {
+        "tone": "red"
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "need": 1,
+        "openThread": false,
+        "others": 1,
+        "reviewerIsSubmitter": true,
+        "status": "rejected",
+        "submitterCanApprove": true
+      },
+      "before": {
+        "tone": "red"
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "need": 1,
+        "openThread": false,
+        "others": 2,
+        "reviewerIsSubmitter": false,
+        "status": "proposed",
+        "submitterCanApprove": false
+      },
+      "before": {
+        "tone": "gray"
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "need": 1,
+        "openThread": false,
+        "others": 2,
+        "reviewerIsSubmitter": false,
+        "status": "proposed",
+        "submitterCanApprove": true
+      },
+      "before": {
+        "tone": "gray"
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "need": 1,
+        "openThread": false,
+        "others": 2,
+        "reviewerIsSubmitter": false,
+        "status": "approved",
+        "submitterCanApprove": false
+      },
+      "before": {
+        "tone": "green"
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "need": 1,
+        "openThread": false,
+        "others": 2,
+        "reviewerIsSubmitter": false,
+        "status": "approved",
+        "submitterCanApprove": true
+      },
+      "before": {
+        "tone": "green"
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "need": 1,
+        "openThread": false,
+        "others": 2,
+        "reviewerIsSubmitter": false,
+        "status": "amended",
+        "submitterCanApprove": false
+      },
+      "before": {
+        "tone": "green"
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "need": 1,
+        "openThread": false,
+        "others": 2,
+        "reviewerIsSubmitter": false,
+        "status": "amended",
+        "submitterCanApprove": true
+      },
+      "before": {
+        "tone": "green"
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "need": 1,
+        "openThread": false,
+        "others": 2,
+        "reviewerIsSubmitter": false,
+        "status": "rejected",
+        "submitterCanApprove": false
+      },
+      "before": {
+        "tone": "red"
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "need": 1,
+        "openThread": false,
+        "others": 2,
+        "reviewerIsSubmitter": false,
+        "status": "rejected",
+        "submitterCanApprove": true
+      },
+      "before": {
+        "tone": "red"
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "need": 1,
+        "openThread": false,
+        "others": 2,
+        "reviewerIsSubmitter": true,
+        "status": "proposed",
+        "submitterCanApprove": false
+      },
+      "before": {
+        "tone": "gray"
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "need": 1,
+        "openThread": false,
+        "others": 2,
+        "reviewerIsSubmitter": true,
+        "status": "proposed",
+        "submitterCanApprove": true
+      },
+      "before": {
+        "tone": "gray"
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "need": 1,
+        "openThread": false,
+        "others": 2,
+        "reviewerIsSubmitter": true,
+        "status": "approved",
+        "submitterCanApprove": false
+      },
+      "before": {
+        "tone": "green"
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "need": 1,
+        "openThread": false,
+        "others": 2,
+        "reviewerIsSubmitter": true,
+        "status": "approved",
+        "submitterCanApprove": true
+      },
+      "before": {
+        "tone": "green"
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "need": 1,
+        "openThread": false,
+        "others": 2,
+        "reviewerIsSubmitter": true,
+        "status": "amended",
+        "submitterCanApprove": false
+      },
+      "before": {
+        "tone": "green"
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "need": 1,
+        "openThread": false,
+        "others": 2,
+        "reviewerIsSubmitter": true,
+        "status": "amended",
+        "submitterCanApprove": true
+      },
+      "before": {
+        "tone": "green"
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "need": 1,
+        "openThread": false,
+        "others": 2,
+        "reviewerIsSubmitter": true,
+        "status": "rejected",
+        "submitterCanApprove": false
+      },
+      "before": {
+        "tone": "red"
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "need": 1,
+        "openThread": false,
+        "others": 2,
+        "reviewerIsSubmitter": true,
+        "status": "rejected",
+        "submitterCanApprove": true
+      },
+      "before": {
+        "tone": "red"
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "need": 1,
+        "openThread": true,
+        "others": 0,
+        "reviewerIsSubmitter": false,
+        "status": "proposed",
+        "submitterCanApprove": false
+      },
+      "before": {
+        "tone": "red"
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "need": 1,
+        "openThread": true,
+        "others": 0,
+        "reviewerIsSubmitter": false,
+        "status": "proposed",
+        "submitterCanApprove": true
+      },
+      "before": {
+        "tone": "red"
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "need": 1,
+        "openThread": true,
+        "others": 0,
+        "reviewerIsSubmitter": false,
+        "status": "approved",
+        "submitterCanApprove": false
+      },
+      "before": {
+        "tone": "red"
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "need": 1,
+        "openThread": true,
+        "others": 0,
+        "reviewerIsSubmitter": false,
+        "status": "approved",
+        "submitterCanApprove": true
+      },
+      "before": {
+        "tone": "red"
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "need": 1,
+        "openThread": true,
+        "others": 0,
+        "reviewerIsSubmitter": false,
+        "status": "amended",
+        "submitterCanApprove": false
+      },
+      "before": {
+        "tone": "red"
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "need": 1,
+        "openThread": true,
+        "others": 0,
+        "reviewerIsSubmitter": false,
+        "status": "amended",
+        "submitterCanApprove": true
+      },
+      "before": {
+        "tone": "red"
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "need": 1,
+        "openThread": true,
+        "others": 0,
+        "reviewerIsSubmitter": false,
+        "status": "rejected",
+        "submitterCanApprove": false
+      },
+      "before": {
+        "tone": "red"
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "need": 1,
+        "openThread": true,
+        "others": 0,
+        "reviewerIsSubmitter": false,
+        "status": "rejected",
+        "submitterCanApprove": true
+      },
+      "before": {
+        "tone": "red"
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "need": 1,
+        "openThread": true,
+        "others": 0,
+        "reviewerIsSubmitter": true,
+        "status": "proposed",
+        "submitterCanApprove": false
+      },
+      "before": {
+        "tone": "red"
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "need": 1,
+        "openThread": true,
+        "others": 0,
+        "reviewerIsSubmitter": true,
+        "status": "proposed",
+        "submitterCanApprove": true
+      },
+      "before": {
+        "tone": "red"
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "need": 1,
+        "openThread": true,
+        "others": 0,
+        "reviewerIsSubmitter": true,
+        "status": "approved",
+        "submitterCanApprove": false
+      },
+      "before": {
+        "tone": "red"
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "need": 1,
+        "openThread": true,
+        "others": 0,
+        "reviewerIsSubmitter": true,
+        "status": "approved",
+        "submitterCanApprove": true
+      },
+      "before": {
+        "tone": "red"
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "need": 1,
+        "openThread": true,
+        "others": 0,
+        "reviewerIsSubmitter": true,
+        "status": "amended",
+        "submitterCanApprove": false
+      },
+      "before": {
+        "tone": "red"
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "need": 1,
+        "openThread": true,
+        "others": 0,
+        "reviewerIsSubmitter": true,
+        "status": "amended",
+        "submitterCanApprove": true
+      },
+      "before": {
+        "tone": "red"
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "need": 1,
+        "openThread": true,
+        "others": 0,
+        "reviewerIsSubmitter": true,
+        "status": "rejected",
+        "submitterCanApprove": false
+      },
+      "before": {
+        "tone": "red"
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "need": 1,
+        "openThread": true,
+        "others": 0,
+        "reviewerIsSubmitter": true,
+        "status": "rejected",
+        "submitterCanApprove": true
+      },
+      "before": {
+        "tone": "red"
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "need": 1,
+        "openThread": true,
+        "others": 1,
+        "reviewerIsSubmitter": false,
+        "status": "proposed",
+        "submitterCanApprove": false
+      },
+      "before": {
+        "tone": "red"
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "need": 1,
+        "openThread": true,
+        "others": 1,
+        "reviewerIsSubmitter": false,
+        "status": "proposed",
+        "submitterCanApprove": true
+      },
+      "before": {
+        "tone": "red"
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "need": 1,
+        "openThread": true,
+        "others": 1,
+        "reviewerIsSubmitter": false,
+        "status": "approved",
+        "submitterCanApprove": false
+      },
+      "before": {
+        "tone": "red"
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "need": 1,
+        "openThread": true,
+        "others": 1,
+        "reviewerIsSubmitter": false,
+        "status": "approved",
+        "submitterCanApprove": true
+      },
+      "before": {
+        "tone": "red"
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "need": 1,
+        "openThread": true,
+        "others": 1,
+        "reviewerIsSubmitter": false,
+        "status": "amended",
+        "submitterCanApprove": false
+      },
+      "before": {
+        "tone": "red"
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "need": 1,
+        "openThread": true,
+        "others": 1,
+        "reviewerIsSubmitter": false,
+        "status": "amended",
+        "submitterCanApprove": true
+      },
+      "before": {
+        "tone": "red"
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "need": 1,
+        "openThread": true,
+        "others": 1,
+        "reviewerIsSubmitter": false,
+        "status": "rejected",
+        "submitterCanApprove": false
+      },
+      "before": {
+        "tone": "red"
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "need": 1,
+        "openThread": true,
+        "others": 1,
+        "reviewerIsSubmitter": false,
+        "status": "rejected",
+        "submitterCanApprove": true
+      },
+      "before": {
+        "tone": "red"
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "need": 1,
+        "openThread": true,
+        "others": 1,
+        "reviewerIsSubmitter": true,
+        "status": "proposed",
+        "submitterCanApprove": false
+      },
+      "before": {
+        "tone": "red"
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "need": 1,
+        "openThread": true,
+        "others": 1,
+        "reviewerIsSubmitter": true,
+        "status": "proposed",
+        "submitterCanApprove": true
+      },
+      "before": {
+        "tone": "red"
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "need": 1,
+        "openThread": true,
+        "others": 1,
+        "reviewerIsSubmitter": true,
+        "status": "approved",
+        "submitterCanApprove": false
+      },
+      "before": {
+        "tone": "red"
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "need": 1,
+        "openThread": true,
+        "others": 1,
+        "reviewerIsSubmitter": true,
+        "status": "approved",
+        "submitterCanApprove": true
+      },
+      "before": {
+        "tone": "red"
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "need": 1,
+        "openThread": true,
+        "others": 1,
+        "reviewerIsSubmitter": true,
+        "status": "amended",
+        "submitterCanApprove": false
+      },
+      "before": {
+        "tone": "red"
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "need": 1,
+        "openThread": true,
+        "others": 1,
+        "reviewerIsSubmitter": true,
+        "status": "amended",
+        "submitterCanApprove": true
+      },
+      "before": {
+        "tone": "red"
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "need": 1,
+        "openThread": true,
+        "others": 1,
+        "reviewerIsSubmitter": true,
+        "status": "rejected",
+        "submitterCanApprove": false
+      },
+      "before": {
+        "tone": "red"
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "need": 1,
+        "openThread": true,
+        "others": 1,
+        "reviewerIsSubmitter": true,
+        "status": "rejected",
+        "submitterCanApprove": true
+      },
+      "before": {
+        "tone": "red"
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "need": 1,
+        "openThread": true,
+        "others": 2,
+        "reviewerIsSubmitter": false,
+        "status": "proposed",
+        "submitterCanApprove": false
+      },
+      "before": {
+        "tone": "red"
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "need": 1,
+        "openThread": true,
+        "others": 2,
+        "reviewerIsSubmitter": false,
+        "status": "proposed",
+        "submitterCanApprove": true
+      },
+      "before": {
+        "tone": "red"
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "need": 1,
+        "openThread": true,
+        "others": 2,
+        "reviewerIsSubmitter": false,
+        "status": "approved",
+        "submitterCanApprove": false
+      },
+      "before": {
+        "tone": "red"
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "need": 1,
+        "openThread": true,
+        "others": 2,
+        "reviewerIsSubmitter": false,
+        "status": "approved",
+        "submitterCanApprove": true
+      },
+      "before": {
+        "tone": "red"
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "need": 1,
+        "openThread": true,
+        "others": 2,
+        "reviewerIsSubmitter": false,
+        "status": "amended",
+        "submitterCanApprove": false
+      },
+      "before": {
+        "tone": "red"
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "need": 1,
+        "openThread": true,
+        "others": 2,
+        "reviewerIsSubmitter": false,
+        "status": "amended",
+        "submitterCanApprove": true
+      },
+      "before": {
+        "tone": "red"
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "need": 1,
+        "openThread": true,
+        "others": 2,
+        "reviewerIsSubmitter": false,
+        "status": "rejected",
+        "submitterCanApprove": false
+      },
+      "before": {
+        "tone": "red"
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "need": 1,
+        "openThread": true,
+        "others": 2,
+        "reviewerIsSubmitter": false,
+        "status": "rejected",
+        "submitterCanApprove": true
+      },
+      "before": {
+        "tone": "red"
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "need": 1,
+        "openThread": true,
+        "others": 2,
+        "reviewerIsSubmitter": true,
+        "status": "proposed",
+        "submitterCanApprove": false
+      },
+      "before": {
+        "tone": "red"
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "need": 1,
+        "openThread": true,
+        "others": 2,
+        "reviewerIsSubmitter": true,
+        "status": "proposed",
+        "submitterCanApprove": true
+      },
+      "before": {
+        "tone": "red"
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "need": 1,
+        "openThread": true,
+        "others": 2,
+        "reviewerIsSubmitter": true,
+        "status": "approved",
+        "submitterCanApprove": false
+      },
+      "before": {
+        "tone": "red"
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "need": 1,
+        "openThread": true,
+        "others": 2,
+        "reviewerIsSubmitter": true,
+        "status": "approved",
+        "submitterCanApprove": true
+      },
+      "before": {
+        "tone": "red"
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "need": 1,
+        "openThread": true,
+        "others": 2,
+        "reviewerIsSubmitter": true,
+        "status": "amended",
+        "submitterCanApprove": false
+      },
+      "before": {
+        "tone": "red"
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "need": 1,
+        "openThread": true,
+        "others": 2,
+        "reviewerIsSubmitter": true,
+        "status": "amended",
+        "submitterCanApprove": true
+      },
+      "before": {
+        "tone": "red"
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "need": 1,
+        "openThread": true,
+        "others": 2,
+        "reviewerIsSubmitter": true,
+        "status": "rejected",
+        "submitterCanApprove": false
+      },
+      "before": {
+        "tone": "red"
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "need": 1,
+        "openThread": true,
+        "others": 2,
+        "reviewerIsSubmitter": true,
+        "status": "rejected",
+        "submitterCanApprove": true
+      },
+      "before": {
+        "tone": "red"
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "need": 2,
+        "openThread": false,
+        "others": 0,
+        "reviewerIsSubmitter": false,
+        "status": "proposed",
+        "submitterCanApprove": false
+      },
+      "before": {
+        "tone": "gray"
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "need": 2,
+        "openThread": false,
+        "others": 0,
+        "reviewerIsSubmitter": false,
+        "status": "proposed",
+        "submitterCanApprove": true
+      },
+      "before": {
+        "tone": "gray"
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "need": 2,
+        "openThread": false,
+        "others": 0,
+        "reviewerIsSubmitter": false,
+        "status": "approved",
+        "submitterCanApprove": false
+      },
+      "before": {
+        "tone": "gray"
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "need": 2,
+        "openThread": false,
+        "others": 0,
+        "reviewerIsSubmitter": false,
+        "status": "approved",
+        "submitterCanApprove": true
+      },
+      "before": {
+        "tone": "gray"
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "need": 2,
+        "openThread": false,
+        "others": 0,
+        "reviewerIsSubmitter": false,
+        "status": "amended",
+        "submitterCanApprove": false
+      },
+      "before": {
+        "tone": "gray"
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "need": 2,
+        "openThread": false,
+        "others": 0,
+        "reviewerIsSubmitter": false,
+        "status": "amended",
+        "submitterCanApprove": true
+      },
+      "before": {
+        "tone": "gray"
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "need": 2,
+        "openThread": false,
+        "others": 0,
+        "reviewerIsSubmitter": false,
+        "status": "rejected",
+        "submitterCanApprove": false
+      },
+      "before": {
+        "tone": "red"
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "need": 2,
+        "openThread": false,
+        "others": 0,
+        "reviewerIsSubmitter": false,
+        "status": "rejected",
+        "submitterCanApprove": true
+      },
+      "before": {
+        "tone": "red"
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "need": 2,
+        "openThread": false,
+        "others": 0,
+        "reviewerIsSubmitter": true,
+        "status": "proposed",
+        "submitterCanApprove": false
+      },
+      "before": {
+        "tone": "gray"
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "need": 2,
+        "openThread": false,
+        "others": 0,
+        "reviewerIsSubmitter": true,
+        "status": "proposed",
+        "submitterCanApprove": true
+      },
+      "before": {
+        "tone": "gray"
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "need": 2,
+        "openThread": false,
+        "others": 0,
+        "reviewerIsSubmitter": true,
+        "status": "approved",
+        "submitterCanApprove": false
+      },
+      "before": {
+        "tone": "gray"
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "need": 2,
+        "openThread": false,
+        "others": 0,
+        "reviewerIsSubmitter": true,
+        "status": "approved",
+        "submitterCanApprove": true
+      },
+      "before": {
+        "tone": "gray"
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "need": 2,
+        "openThread": false,
+        "others": 0,
+        "reviewerIsSubmitter": true,
+        "status": "amended",
+        "submitterCanApprove": false
+      },
+      "before": {
+        "tone": "gray"
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "need": 2,
+        "openThread": false,
+        "others": 0,
+        "reviewerIsSubmitter": true,
+        "status": "amended",
+        "submitterCanApprove": true
+      },
+      "before": {
+        "tone": "gray"
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "need": 2,
+        "openThread": false,
+        "others": 0,
+        "reviewerIsSubmitter": true,
+        "status": "rejected",
+        "submitterCanApprove": false
+      },
+      "before": {
+        "tone": "red"
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "need": 2,
+        "openThread": false,
+        "others": 0,
+        "reviewerIsSubmitter": true,
+        "status": "rejected",
+        "submitterCanApprove": true
+      },
+      "before": {
+        "tone": "red"
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "need": 2,
+        "openThread": false,
+        "others": 1,
+        "reviewerIsSubmitter": false,
+        "status": "proposed",
+        "submitterCanApprove": false
+      },
+      "before": {
+        "tone": "gray"
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "need": 2,
+        "openThread": false,
+        "others": 1,
+        "reviewerIsSubmitter": false,
+        "status": "proposed",
+        "submitterCanApprove": true
+      },
+      "before": {
+        "tone": "gray"
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "need": 2,
+        "openThread": false,
+        "others": 1,
+        "reviewerIsSubmitter": false,
+        "status": "approved",
+        "submitterCanApprove": false
+      },
+      "before": {
+        "tone": "green"
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "need": 2,
+        "openThread": false,
+        "others": 1,
+        "reviewerIsSubmitter": false,
+        "status": "approved",
+        "submitterCanApprove": true
+      },
+      "before": {
+        "tone": "green"
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "need": 2,
+        "openThread": false,
+        "others": 1,
+        "reviewerIsSubmitter": false,
+        "status": "amended",
+        "submitterCanApprove": false
+      },
+      "before": {
+        "tone": "green"
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "need": 2,
+        "openThread": false,
+        "others": 1,
+        "reviewerIsSubmitter": false,
+        "status": "amended",
+        "submitterCanApprove": true
+      },
+      "before": {
+        "tone": "green"
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "need": 2,
+        "openThread": false,
+        "others": 1,
+        "reviewerIsSubmitter": false,
+        "status": "rejected",
+        "submitterCanApprove": false
+      },
+      "before": {
+        "tone": "red"
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "need": 2,
+        "openThread": false,
+        "others": 1,
+        "reviewerIsSubmitter": false,
+        "status": "rejected",
+        "submitterCanApprove": true
+      },
+      "before": {
+        "tone": "red"
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "need": 2,
+        "openThread": false,
+        "others": 1,
+        "reviewerIsSubmitter": true,
+        "status": "proposed",
+        "submitterCanApprove": false
+      },
+      "before": {
+        "tone": "gray"
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "need": 2,
+        "openThread": false,
+        "others": 1,
+        "reviewerIsSubmitter": true,
+        "status": "proposed",
+        "submitterCanApprove": true
+      },
+      "before": {
+        "tone": "gray"
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "need": 2,
+        "openThread": false,
+        "others": 1,
+        "reviewerIsSubmitter": true,
+        "status": "approved",
+        "submitterCanApprove": false
+      },
+      "before": {
+        "tone": "gray"
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "need": 2,
+        "openThread": false,
+        "others": 1,
+        "reviewerIsSubmitter": true,
+        "status": "approved",
+        "submitterCanApprove": true
+      },
+      "before": {
+        "tone": "green"
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "need": 2,
+        "openThread": false,
+        "others": 1,
+        "reviewerIsSubmitter": true,
+        "status": "amended",
+        "submitterCanApprove": false
+      },
+      "before": {
+        "tone": "gray"
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "need": 2,
+        "openThread": false,
+        "others": 1,
+        "reviewerIsSubmitter": true,
+        "status": "amended",
+        "submitterCanApprove": true
+      },
+      "before": {
+        "tone": "green"
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "need": 2,
+        "openThread": false,
+        "others": 1,
+        "reviewerIsSubmitter": true,
+        "status": "rejected",
+        "submitterCanApprove": false
+      },
+      "before": {
+        "tone": "red"
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "need": 2,
+        "openThread": false,
+        "others": 1,
+        "reviewerIsSubmitter": true,
+        "status": "rejected",
+        "submitterCanApprove": true
+      },
+      "before": {
+        "tone": "red"
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "need": 2,
+        "openThread": false,
+        "others": 2,
+        "reviewerIsSubmitter": false,
+        "status": "proposed",
+        "submitterCanApprove": false
+      },
+      "before": {
+        "tone": "gray"
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "need": 2,
+        "openThread": false,
+        "others": 2,
+        "reviewerIsSubmitter": false,
+        "status": "proposed",
+        "submitterCanApprove": true
+      },
+      "before": {
+        "tone": "gray"
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "need": 2,
+        "openThread": false,
+        "others": 2,
+        "reviewerIsSubmitter": false,
+        "status": "approved",
+        "submitterCanApprove": false
+      },
+      "before": {
+        "tone": "green"
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "need": 2,
+        "openThread": false,
+        "others": 2,
+        "reviewerIsSubmitter": false,
+        "status": "approved",
+        "submitterCanApprove": true
+      },
+      "before": {
+        "tone": "green"
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "need": 2,
+        "openThread": false,
+        "others": 2,
+        "reviewerIsSubmitter": false,
+        "status": "amended",
+        "submitterCanApprove": false
+      },
+      "before": {
+        "tone": "green"
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "need": 2,
+        "openThread": false,
+        "others": 2,
+        "reviewerIsSubmitter": false,
+        "status": "amended",
+        "submitterCanApprove": true
+      },
+      "before": {
+        "tone": "green"
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "need": 2,
+        "openThread": false,
+        "others": 2,
+        "reviewerIsSubmitter": false,
+        "status": "rejected",
+        "submitterCanApprove": false
+      },
+      "before": {
+        "tone": "red"
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "need": 2,
+        "openThread": false,
+        "others": 2,
+        "reviewerIsSubmitter": false,
+        "status": "rejected",
+        "submitterCanApprove": true
+      },
+      "before": {
+        "tone": "red"
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "need": 2,
+        "openThread": false,
+        "others": 2,
+        "reviewerIsSubmitter": true,
+        "status": "proposed",
+        "submitterCanApprove": false
+      },
+      "before": {
+        "tone": "gray"
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "need": 2,
+        "openThread": false,
+        "others": 2,
+        "reviewerIsSubmitter": true,
+        "status": "proposed",
+        "submitterCanApprove": true
+      },
+      "before": {
+        "tone": "gray"
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "need": 2,
+        "openThread": false,
+        "others": 2,
+        "reviewerIsSubmitter": true,
+        "status": "approved",
+        "submitterCanApprove": false
+      },
+      "before": {
+        "tone": "green"
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "need": 2,
+        "openThread": false,
+        "others": 2,
+        "reviewerIsSubmitter": true,
+        "status": "approved",
+        "submitterCanApprove": true
+      },
+      "before": {
+        "tone": "green"
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "need": 2,
+        "openThread": false,
+        "others": 2,
+        "reviewerIsSubmitter": true,
+        "status": "amended",
+        "submitterCanApprove": false
+      },
+      "before": {
+        "tone": "green"
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "need": 2,
+        "openThread": false,
+        "others": 2,
+        "reviewerIsSubmitter": true,
+        "status": "amended",
+        "submitterCanApprove": true
+      },
+      "before": {
+        "tone": "green"
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "need": 2,
+        "openThread": false,
+        "others": 2,
+        "reviewerIsSubmitter": true,
+        "status": "rejected",
+        "submitterCanApprove": false
+      },
+      "before": {
+        "tone": "red"
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "need": 2,
+        "openThread": false,
+        "others": 2,
+        "reviewerIsSubmitter": true,
+        "status": "rejected",
+        "submitterCanApprove": true
+      },
+      "before": {
+        "tone": "red"
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "need": 2,
+        "openThread": true,
+        "others": 0,
+        "reviewerIsSubmitter": false,
+        "status": "proposed",
+        "submitterCanApprove": false
+      },
+      "before": {
+        "tone": "red"
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "need": 2,
+        "openThread": true,
+        "others": 0,
+        "reviewerIsSubmitter": false,
+        "status": "proposed",
+        "submitterCanApprove": true
+      },
+      "before": {
+        "tone": "red"
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "need": 2,
+        "openThread": true,
+        "others": 0,
+        "reviewerIsSubmitter": false,
+        "status": "approved",
+        "submitterCanApprove": false
+      },
+      "before": {
+        "tone": "red"
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "need": 2,
+        "openThread": true,
+        "others": 0,
+        "reviewerIsSubmitter": false,
+        "status": "approved",
+        "submitterCanApprove": true
+      },
+      "before": {
+        "tone": "red"
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "need": 2,
+        "openThread": true,
+        "others": 0,
+        "reviewerIsSubmitter": false,
+        "status": "amended",
+        "submitterCanApprove": false
+      },
+      "before": {
+        "tone": "red"
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "need": 2,
+        "openThread": true,
+        "others": 0,
+        "reviewerIsSubmitter": false,
+        "status": "amended",
+        "submitterCanApprove": true
+      },
+      "before": {
+        "tone": "red"
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "need": 2,
+        "openThread": true,
+        "others": 0,
+        "reviewerIsSubmitter": false,
+        "status": "rejected",
+        "submitterCanApprove": false
+      },
+      "before": {
+        "tone": "red"
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "need": 2,
+        "openThread": true,
+        "others": 0,
+        "reviewerIsSubmitter": false,
+        "status": "rejected",
+        "submitterCanApprove": true
+      },
+      "before": {
+        "tone": "red"
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "need": 2,
+        "openThread": true,
+        "others": 0,
+        "reviewerIsSubmitter": true,
+        "status": "proposed",
+        "submitterCanApprove": false
+      },
+      "before": {
+        "tone": "red"
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "need": 2,
+        "openThread": true,
+        "others": 0,
+        "reviewerIsSubmitter": true,
+        "status": "proposed",
+        "submitterCanApprove": true
+      },
+      "before": {
+        "tone": "red"
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "need": 2,
+        "openThread": true,
+        "others": 0,
+        "reviewerIsSubmitter": true,
+        "status": "approved",
+        "submitterCanApprove": false
+      },
+      "before": {
+        "tone": "red"
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "need": 2,
+        "openThread": true,
+        "others": 0,
+        "reviewerIsSubmitter": true,
+        "status": "approved",
+        "submitterCanApprove": true
+      },
+      "before": {
+        "tone": "red"
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "need": 2,
+        "openThread": true,
+        "others": 0,
+        "reviewerIsSubmitter": true,
+        "status": "amended",
+        "submitterCanApprove": false
+      },
+      "before": {
+        "tone": "red"
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "need": 2,
+        "openThread": true,
+        "others": 0,
+        "reviewerIsSubmitter": true,
+        "status": "amended",
+        "submitterCanApprove": true
+      },
+      "before": {
+        "tone": "red"
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "need": 2,
+        "openThread": true,
+        "others": 0,
+        "reviewerIsSubmitter": true,
+        "status": "rejected",
+        "submitterCanApprove": false
+      },
+      "before": {
+        "tone": "red"
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "need": 2,
+        "openThread": true,
+        "others": 0,
+        "reviewerIsSubmitter": true,
+        "status": "rejected",
+        "submitterCanApprove": true
+      },
+      "before": {
+        "tone": "red"
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "need": 2,
+        "openThread": true,
+        "others": 1,
+        "reviewerIsSubmitter": false,
+        "status": "proposed",
+        "submitterCanApprove": false
+      },
+      "before": {
+        "tone": "red"
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "need": 2,
+        "openThread": true,
+        "others": 1,
+        "reviewerIsSubmitter": false,
+        "status": "proposed",
+        "submitterCanApprove": true
+      },
+      "before": {
+        "tone": "red"
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "need": 2,
+        "openThread": true,
+        "others": 1,
+        "reviewerIsSubmitter": false,
+        "status": "approved",
+        "submitterCanApprove": false
+      },
+      "before": {
+        "tone": "red"
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "need": 2,
+        "openThread": true,
+        "others": 1,
+        "reviewerIsSubmitter": false,
+        "status": "approved",
+        "submitterCanApprove": true
+      },
+      "before": {
+        "tone": "red"
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "need": 2,
+        "openThread": true,
+        "others": 1,
+        "reviewerIsSubmitter": false,
+        "status": "amended",
+        "submitterCanApprove": false
+      },
+      "before": {
+        "tone": "red"
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "need": 2,
+        "openThread": true,
+        "others": 1,
+        "reviewerIsSubmitter": false,
+        "status": "amended",
+        "submitterCanApprove": true
+      },
+      "before": {
+        "tone": "red"
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "need": 2,
+        "openThread": true,
+        "others": 1,
+        "reviewerIsSubmitter": false,
+        "status": "rejected",
+        "submitterCanApprove": false
+      },
+      "before": {
+        "tone": "red"
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "need": 2,
+        "openThread": true,
+        "others": 1,
+        "reviewerIsSubmitter": false,
+        "status": "rejected",
+        "submitterCanApprove": true
+      },
+      "before": {
+        "tone": "red"
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "need": 2,
+        "openThread": true,
+        "others": 1,
+        "reviewerIsSubmitter": true,
+        "status": "proposed",
+        "submitterCanApprove": false
+      },
+      "before": {
+        "tone": "red"
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "need": 2,
+        "openThread": true,
+        "others": 1,
+        "reviewerIsSubmitter": true,
+        "status": "proposed",
+        "submitterCanApprove": true
+      },
+      "before": {
+        "tone": "red"
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "need": 2,
+        "openThread": true,
+        "others": 1,
+        "reviewerIsSubmitter": true,
+        "status": "approved",
+        "submitterCanApprove": false
+      },
+      "before": {
+        "tone": "red"
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "need": 2,
+        "openThread": true,
+        "others": 1,
+        "reviewerIsSubmitter": true,
+        "status": "approved",
+        "submitterCanApprove": true
+      },
+      "before": {
+        "tone": "red"
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "need": 2,
+        "openThread": true,
+        "others": 1,
+        "reviewerIsSubmitter": true,
+        "status": "amended",
+        "submitterCanApprove": false
+      },
+      "before": {
+        "tone": "red"
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "need": 2,
+        "openThread": true,
+        "others": 1,
+        "reviewerIsSubmitter": true,
+        "status": "amended",
+        "submitterCanApprove": true
+      },
+      "before": {
+        "tone": "red"
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "need": 2,
+        "openThread": true,
+        "others": 1,
+        "reviewerIsSubmitter": true,
+        "status": "rejected",
+        "submitterCanApprove": false
+      },
+      "before": {
+        "tone": "red"
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "need": 2,
+        "openThread": true,
+        "others": 1,
+        "reviewerIsSubmitter": true,
+        "status": "rejected",
+        "submitterCanApprove": true
+      },
+      "before": {
+        "tone": "red"
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "need": 2,
+        "openThread": true,
+        "others": 2,
+        "reviewerIsSubmitter": false,
+        "status": "proposed",
+        "submitterCanApprove": false
+      },
+      "before": {
+        "tone": "red"
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "need": 2,
+        "openThread": true,
+        "others": 2,
+        "reviewerIsSubmitter": false,
+        "status": "proposed",
+        "submitterCanApprove": true
+      },
+      "before": {
+        "tone": "red"
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "need": 2,
+        "openThread": true,
+        "others": 2,
+        "reviewerIsSubmitter": false,
+        "status": "approved",
+        "submitterCanApprove": false
+      },
+      "before": {
+        "tone": "red"
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "need": 2,
+        "openThread": true,
+        "others": 2,
+        "reviewerIsSubmitter": false,
+        "status": "approved",
+        "submitterCanApprove": true
+      },
+      "before": {
+        "tone": "red"
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "need": 2,
+        "openThread": true,
+        "others": 2,
+        "reviewerIsSubmitter": false,
+        "status": "amended",
+        "submitterCanApprove": false
+      },
+      "before": {
+        "tone": "red"
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "need": 2,
+        "openThread": true,
+        "others": 2,
+        "reviewerIsSubmitter": false,
+        "status": "amended",
+        "submitterCanApprove": true
+      },
+      "before": {
+        "tone": "red"
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "need": 2,
+        "openThread": true,
+        "others": 2,
+        "reviewerIsSubmitter": false,
+        "status": "rejected",
+        "submitterCanApprove": false
+      },
+      "before": {
+        "tone": "red"
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "need": 2,
+        "openThread": true,
+        "others": 2,
+        "reviewerIsSubmitter": false,
+        "status": "rejected",
+        "submitterCanApprove": true
+      },
+      "before": {
+        "tone": "red"
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "need": 2,
+        "openThread": true,
+        "others": 2,
+        "reviewerIsSubmitter": true,
+        "status": "proposed",
+        "submitterCanApprove": false
+      },
+      "before": {
+        "tone": "red"
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "need": 2,
+        "openThread": true,
+        "others": 2,
+        "reviewerIsSubmitter": true,
+        "status": "proposed",
+        "submitterCanApprove": true
+      },
+      "before": {
+        "tone": "red"
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "need": 2,
+        "openThread": true,
+        "others": 2,
+        "reviewerIsSubmitter": true,
+        "status": "approved",
+        "submitterCanApprove": false
+      },
+      "before": {
+        "tone": "red"
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "need": 2,
+        "openThread": true,
+        "others": 2,
+        "reviewerIsSubmitter": true,
+        "status": "approved",
+        "submitterCanApprove": true
+      },
+      "before": {
+        "tone": "red"
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "need": 2,
+        "openThread": true,
+        "others": 2,
+        "reviewerIsSubmitter": true,
+        "status": "amended",
+        "submitterCanApprove": false
+      },
+      "before": {
+        "tone": "red"
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "need": 2,
+        "openThread": true,
+        "others": 2,
+        "reviewerIsSubmitter": true,
+        "status": "amended",
+        "submitterCanApprove": true
+      },
+      "before": {
+        "tone": "red"
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "need": 2,
+        "openThread": true,
+        "others": 2,
+        "reviewerIsSubmitter": true,
+        "status": "rejected",
+        "submitterCanApprove": false
+      },
+      "before": {
+        "tone": "red"
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "need": 2,
+        "openThread": true,
+        "others": 2,
+        "reviewerIsSubmitter": true,
+        "status": "rejected",
+        "submitterCanApprove": true
+      },
+      "before": {
+        "tone": "red"
+      }
+    }
+  ]
+}

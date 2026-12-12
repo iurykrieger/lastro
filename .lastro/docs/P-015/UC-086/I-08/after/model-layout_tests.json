@@ -1,0 +1,7 @@
+{
+  "model": "layout_tests",
+  "fields": {
+    "in.test": "enum[\"columns-by-width\",\"full-width\",\"intent-beside-list\",\"list-columns\",\"prose-measure\",\"resize-every-border\",\"bundled-fonts\",\"type-scale\",\"contrast\",\"no-screenshots\"]",
+    "out.present": "bool"
+  }
+}

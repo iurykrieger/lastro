@@ -1,0 +1,42 @@
+{
+  "id": "P-015.PF-01",
+  "slug": "full-width-tests",
+  "name": "Pages fill the window beside the sidebar",
+  "description": "The Playwright tests that check every page fills the window's width beside a left sidebar, instead of a centered column, exist, and no review app test writes a screenshot.",
+  "intent": "P-015.I-01",
+  "useCase": "UC-101",
+  "model": "layout_tests",
+  "subject": "layout_tests",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "in",
+      "args": [
+        {
+          "var": "in.test"
+        },
+        {
+          "const": "full-width"
+        },
+        {
+          "const": "no-screenshots"
+        }
+      ]
+    },
+    "ensures": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "out.present"
+        },
+        {
+          "const": true
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

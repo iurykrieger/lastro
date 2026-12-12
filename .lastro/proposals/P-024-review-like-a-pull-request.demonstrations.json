@@ -1,0 +1,2715 @@
+{
+  "proposal": "P-024",
+  "demonstrations": [
+    {
+      "intent": "P-024.I-06",
+      "useCase": "UC-102",
+      "kind": "examples",
+      "title": "What each address opens",
+      "status": "built",
+      "before": [],
+      "after": [],
+      "tools": [
+        "app",
+        "browser"
+      ],
+      "rows": [
+        {
+          "input": "#/proposals/P-002/conversation",
+          "before": "tab Conversation, \"Raise the free shipping threshold In review\"",
+          "after": "tab Conversation, \"Raise the free shipping threshold In review\"",
+          "changed": false
+        },
+        {
+          "input": "#/proposals/P-002/features",
+          "before": "tab Conversation, \"Raise the free shipping threshold In review\"",
+          "after": "tab Changes, \"Raise the free shipping threshold In review\"",
+          "changed": true
+        },
+        {
+          "input": "#/proposals/P-002/features/UC-001/I-02",
+          "before": "tab Conversation, \"Raise the free shipping threshold In review\"",
+          "after": "tab Changes, intent \"Express is never free\"",
+          "changed": true
+        },
+        {
+          "input": "#/proposals/P-002/proofs",
+          "before": "tab Proofs, \"Raise the free shipping threshold In review\"",
+          "after": "tab Proofs, \"Raise the free shipping threshold In review\"",
+          "changed": false
+        },
+        {
+          "input": "#/proposals/P-003/runs",
+          "before": "tab Conversation, \"Discount codes Proving\"",
+          "after": "tab Runs, \"Discount codes Proving\"",
+          "changed": true
+        }
+      ],
+      "steps": [
+        {
+          "step": "Open each address in the old app (6f6d7d8) and read the selected tab and heading",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Open each address in the current app and read the same",
+          "ok": true,
+          "missing": ""
+        }
+      ]
+    },
+    {
+      "intent": "P-024.I-07",
+      "useCase": "UC-102",
+      "kind": "terminal",
+      "title": "The page's Playwright tests",
+      "status": "built",
+      "before": [
+        ".lastro/demonstrations/P-024/I-07-tests-before.txt"
+      ],
+      "after": [
+        ".lastro/demonstrations/P-024/I-07-tests-after.txt"
+      ],
+      "rows": [],
+      "tools": [
+        "code"
+      ],
+      "steps": [
+        {
+          "step": "Run the command in the worktree before P-024 (6f6d7d8)",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Run the same command on the current tree",
+          "ok": true,
+          "missing": ""
+        }
+      ]
+    },
+    {
+      "intent": "P-024.I-15",
+      "useCase": "UC-103",
+      "kind": "examples",
+      "title": "Where Next intent goes, through P-002",
+      "status": "built",
+      "before": [],
+      "after": [],
+      "tools": [
+        "app",
+        "browser"
+      ],
+      "rows": [
+        {
+          "input": "Next intent on /proposals/P-002/features/UC-001/I-01",
+          "before": "no Next intent button",
+          "after": "/proposals/P-002/features/UC-001/I-02",
+          "changed": true
+        },
+        {
+          "input": "Next intent on /proposals/P-002/features/UC-001/I-02",
+          "before": "no Next intent button",
+          "after": "/proposals/P-002/features/UC-003/I-03",
+          "changed": true
+        },
+        {
+          "input": "Next intent on /proposals/P-002/features/UC-003/I-03",
+          "before": "no Next intent button",
+          "after": "no Next intent: the last intent",
+          "changed": true
+        }
+      ],
+      "steps": [
+        {
+          "step": "Open P-002's first intent and select Next intent until the last one",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Look for Next intent in the old app (6f6d7d8): there is none",
+          "ok": true,
+          "missing": ""
+        }
+      ]
+    },
+    {
+      "intent": "P-024.I-17",
+      "useCase": "UC-103",
+      "kind": "terminal",
+      "title": "The Changes tab's Playwright tests",
+      "status": "built",
+      "before": [
+        ".lastro/demonstrations/P-024/I-17-tests-before.txt"
+      ],
+      "after": [
+        ".lastro/demonstrations/P-024/I-17-tests-after.txt"
+      ],
+      "rows": [],
+      "tools": [
+        "code"
+      ],
+      "steps": [
+        {
+          "step": "Run the command in the worktree before P-024 (6f6d7d8)",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Run the same command on the current tree",
+          "ok": true,
+          "missing": ""
+        }
+      ]
+    },
+    {
+      "intent": "P-024.I-26",
+      "useCase": "UC-104",
+      "kind": "terminal",
+      "title": "Where demonstrations are kept",
+      "status": "built",
+      "before": [
+        ".lastro/demonstrations/P-024/I-26-files-before.txt"
+      ],
+      "after": [
+        ".lastro/demonstrations/P-024/I-26-files-after.txt"
+      ],
+      "rows": [],
+      "tools": [
+        "code"
+      ],
+      "steps": [
+        {
+          "step": "Run the command in the worktree before P-024 (6f6d7d8)",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Run the same command on the current tree",
+          "ok": true,
+          "missing": ""
+        }
+      ]
+    },
+    {
+      "intent": "P-024.I-27",
+      "useCase": "UC-104",
+      "kind": "terminal",
+      "title": "The demonstrations' Playwright tests",
+      "status": "built",
+      "before": [
+        ".lastro/demonstrations/P-024/I-27-tests-before.txt"
+      ],
+      "after": [
+        ".lastro/demonstrations/P-024/I-27-tests-after.txt"
+      ],
+      "rows": [],
+      "tools": [
+        "code"
+      ],
+      "steps": [
+        {
+          "step": "Run the command in the worktree before P-024 (6f6d7d8)",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Run the same command on the current tree",
+          "ok": true,
+          "missing": ""
+        }
+      ]
+    },
+    {
+      "intent": "P-024.I-36",
+      "useCase": "UC-078",
+      "kind": "terminal",
+      "title": "The Proofs tab's Playwright tests",
+      "status": "built",
+      "before": [
+        ".lastro/demonstrations/P-024/I-36-tests-before.txt"
+      ],
+      "after": [
+        ".lastro/demonstrations/P-024/I-36-tests-after.txt"
+      ],
+      "rows": [],
+      "tools": [
+        "code"
+      ],
+      "steps": [
+        {
+          "step": "Run the command in the worktree before P-024 (6f6d7d8)",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Run the same command on the current tree",
+          "ok": true,
+          "missing": ""
+        }
+      ]
+    },
+    {
+      "intent": "P-024.I-40",
+      "useCase": "UC-105",
+      "kind": "terminal",
+      "title": "The Runs tab's Playwright tests",
+      "status": "built",
+      "before": [
+        ".lastro/demonstrations/P-024/I-40-tests-before.txt"
+      ],
+      "after": [
+        ".lastro/demonstrations/P-024/I-40-tests-after.txt"
+      ],
+      "rows": [],
+      "tools": [
+        "code"
+      ],
+      "steps": [
+        {
+          "step": "Run the command in the worktree before P-024 (6f6d7d8)",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Run the same command on the current tree",
+          "ok": true,
+          "missing": ""
+        }
+      ]
+    },
+    {
+      "intent": "P-024.I-42",
+      "useCase": "UC-001",
+      "kind": "data",
+      "title": "An extracted intent's fields in the extraction schema",
+      "status": "built",
+      "before": [
+        ".lastro/demonstrations/P-024/I-42-schema-before.json"
+      ],
+      "after": [
+        ".lastro/demonstrations/P-024/I-42-schema-after.json"
+      ],
+      "rows": [],
+      "tools": [
+        "code"
+      ],
+      "steps": [
+        {
+          "step": "Read PROPOSE_SCHEMA's intent fields from the SDK built at 6f6d7d8",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Read the same from the current SDK build",
+          "ok": true,
+          "missing": ""
+        }
+      ]
+    },
+    {
+      "intent": "",
+      "useCase": "UC-001",
+      "kind": "flowchart",
+      "title": "Extraction records each intent's sentence of the feature",
+      "status": "built",
+      "before": [
+        ".lastro/demonstrations/P-024/UC-001-extraction-before.mmd"
+      ],
+      "after": [
+        ".lastro/demonstrations/P-024/UC-001-extraction-after.mmd"
+      ],
+      "rows": [],
+      "tools": [
+        "code"
+      ],
+      "steps": [
+        {
+          "step": "Read the extraction prompt and schema before (6f6d7d8) and now",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Draw the extraction flow as Mermaid, before and after",
+          "ok": true,
+          "missing": ""
+        }
+      ]
+    },
+    {
+      "intent": "P-024.I-01",
+      "useCase": "UC-102",
+      "kind": "screenshot",
+      "title": "The Features page says feature, never use case",
+      "status": "built",
+      "before": [
+        ".lastro/demonstrations/P-024/I-01-before.png"
+      ],
+      "after": [
+        ".lastro/demonstrations/P-024/I-01-after.png"
+      ],
+      "rows": [],
+      "tools": [
+        "app",
+        "browser"
+      ],
+      "steps": [
+        {
+          "step": "Check out 6f6d7d8, the commit before P-024's app changes, in a separate worktree; install and build it; serve it on port 5242",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Build the current tree and serve it on port 5241, both on the review app's fixture workspace",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Open #/usecases in the app before P-024 (6f6d7d8)",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Shoot I-01-before.png",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Open #/usecases in the current app",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Shoot I-01-after.png",
+          "ok": true,
+          "missing": ""
+        }
+      ]
+    },
+    {
+      "intent": "P-024.I-02",
+      "useCase": "UC-102",
+      "kind": "screenshot",
+      "title": "Ids as small pills beside the selected intent's name",
+      "status": "built",
+      "before": [
+        ".lastro/demonstrations/P-024/I-02-before.png"
+      ],
+      "after": [
+        ".lastro/demonstrations/P-024/I-02-after.png"
+      ],
+      "rows": [],
+      "tools": [
+        "app",
+        "browser"
+      ],
+      "steps": [
+        {
+          "step": "Check out 6f6d7d8, the commit before P-024's app changes, in a separate worktree; install and build it; serve it on port 5242",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Build the current tree and serve it on port 5241, both on the review app's fixture workspace",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Open #/proposals/P-002/changes in the app before P-024 (6f6d7d8)",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Shoot I-02-before.png",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Open #/proposals/P-002/features/UC-001/I-01 in the current app",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Shoot I-02-after.png",
+          "ok": true,
+          "missing": ""
+        }
+      ]
+    },
+    {
+      "intent": "P-024.I-03",
+      "useCase": "UC-102",
+      "kind": "screenshot",
+      "title": "The top bar: language switch and the reviewer",
+      "status": "built",
+      "before": [
+        ".lastro/demonstrations/P-024/I-03-before.png"
+      ],
+      "after": [
+        ".lastro/demonstrations/P-024/I-03-after.png"
+      ],
+      "rows": [],
+      "tools": [
+        "app",
+        "browser"
+      ],
+      "steps": [
+        {
+          "step": "Check out 6f6d7d8, the commit before P-024's app changes, in a separate worktree; install and build it; serve it on port 5242",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Build the current tree and serve it on port 5241, both on the review app's fixture workspace",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Open #/proposals/P-002 in the app before P-024 (6f6d7d8)",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Shoot I-03-before.png",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Open #/proposals/P-002 in the current app",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Shoot I-03-after.png",
+          "ok": true,
+          "missing": ""
+        }
+      ]
+    },
+    {
+      "intent": "P-024.I-04",
+      "useCase": "UC-102",
+      "kind": "screenshot",
+      "title": "The intent view in Portuguese: the app's words change, the intent's text does not",
+      "status": "built",
+      "before": [
+        ".lastro/demonstrations/P-024/I-04-before.png"
+      ],
+      "after": [
+        ".lastro/demonstrations/P-024/I-04-after.png"
+      ],
+      "rows": [],
+      "tools": [
+        "app",
+        "browser"
+      ],
+      "steps": [
+        {
+          "step": "Check out 6f6d7d8, the commit before P-024's app changes, in a separate worktree; install and build it; serve it on port 5242",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Build the current tree and serve it on port 5241, both on the review app's fixture workspace",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Open #/proposals/P-002/changes in the app before P-024 (6f6d7d8)",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Shoot I-04-before.png",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Open #/proposals/P-002/features/UC-001/I-01 in the current app",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Switch the language to Português (after)",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Shoot I-04-after.png",
+          "ok": true,
+          "missing": ""
+        }
+      ]
+    },
+    {
+      "intent": "P-024.I-05",
+      "useCase": "UC-102",
+      "kind": "screenshot",
+      "title": "The proposal's header line and its tabs",
+      "status": "built",
+      "before": [
+        ".lastro/demonstrations/P-024/I-05-before.png"
+      ],
+      "after": [
+        ".lastro/demonstrations/P-024/I-05-after.png"
+      ],
+      "rows": [],
+      "tools": [
+        "app",
+        "browser"
+      ],
+      "steps": [
+        {
+          "step": "Check out 6f6d7d8, the commit before P-024's app changes, in a separate worktree; install and build it; serve it on port 5242",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Build the current tree and serve it on port 5241, both on the review app's fixture workspace",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Open #/proposals/P-002 in the app before P-024 (6f6d7d8)",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Shoot I-05-before.png",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Open #/proposals/P-002 in the current app",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Shoot I-05-after.png",
+          "ok": true,
+          "missing": ""
+        }
+      ]
+    },
+    {
+      "intent": "P-024.I-08",
+      "useCase": "UC-103",
+      "kind": "screenshot",
+      "title": "The list of features and intents",
+      "status": "built",
+      "before": [
+        ".lastro/demonstrations/P-024/I-08-before.png"
+      ],
+      "after": [
+        ".lastro/demonstrations/P-024/I-08-after.png"
+      ],
+      "rows": [],
+      "tools": [
+        "app",
+        "browser"
+      ],
+      "steps": [
+        {
+          "step": "Check out 6f6d7d8, the commit before P-024's app changes, in a separate worktree; install and build it; serve it on port 5242",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Build the current tree and serve it on port 5241, both on the review app's fixture workspace",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Open #/proposals/P-002/changes in the app before P-024 (6f6d7d8)",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Shoot I-08-before.png",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Open #/proposals/P-002/features/UC-001 in the current app",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Shoot I-08-after.png",
+          "ok": true,
+          "missing": ""
+        }
+      ]
+    },
+    {
+      "intent": "P-024.I-09",
+      "useCase": "UC-103",
+      "kind": "screenshot",
+      "title": "How much of the review is done, and what is left",
+      "status": "built",
+      "before": [
+        ".lastro/demonstrations/P-024/I-09-before.png"
+      ],
+      "after": [
+        ".lastro/demonstrations/P-024/I-09-after.png"
+      ],
+      "rows": [],
+      "tools": [
+        "app",
+        "browser"
+      ],
+      "steps": [
+        {
+          "step": "Check out 6f6d7d8, the commit before P-024's app changes, in a separate worktree; install and build it; serve it on port 5242",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Build the current tree and serve it on port 5241, both on the review app's fixture workspace",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Open #/proposals/P-002 in the app before P-024 (6f6d7d8)",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Shoot I-09-before.png",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Open #/proposals/P-002/features in the current app",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Shoot I-09-after.png",
+          "ok": true,
+          "missing": ""
+        }
+      ]
+    },
+    {
+      "intent": "P-024.I-10",
+      "useCase": "UC-103",
+      "kind": "screenshot",
+      "title": "A feature's text before and after",
+      "status": "built",
+      "before": [
+        ".lastro/demonstrations/P-024/I-10-before.png"
+      ],
+      "after": [
+        ".lastro/demonstrations/P-024/I-10-after.png"
+      ],
+      "rows": [],
+      "tools": [
+        "app",
+        "browser"
+      ],
+      "steps": [
+        {
+          "step": "Check out 6f6d7d8, the commit before P-024's app changes, in a separate worktree; install and build it; serve it on port 5242",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Build the current tree and serve it on port 5241, both on the review app's fixture workspace",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Open #/proposals/P-002/changes in the app before P-024 (6f6d7d8)",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Shoot I-10-before.png",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Open #/proposals/P-002/features/UC-001 in the current app",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Shoot I-10-after.png",
+          "ok": true,
+          "missing": ""
+        }
+      ]
+    },
+    {
+      "intent": "P-024.I-11",
+      "useCase": "UC-103",
+      "kind": "screenshot",
+      "title": "From a changed line to its intent",
+      "status": "built",
+      "before": [
+        ".lastro/demonstrations/P-024/I-11-before.png"
+      ],
+      "after": [
+        ".lastro/demonstrations/P-024/I-11-after.png"
+      ],
+      "rows": [],
+      "tools": [
+        "app",
+        "browser"
+      ],
+      "steps": [
+        {
+          "step": "Check out 6f6d7d8, the commit before P-024's app changes, in a separate worktree; install and build it; serve it on port 5242",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Build the current tree and serve it on port 5241, both on the review app's fixture workspace",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Open #/proposals/P-002/changes in the app before P-024 (6f6d7d8)",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Select the second intent card (before)",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Shoot I-11-before.png",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Open #/proposals/P-002/features/UC-001 in the current app",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Select the feature's last changed line (after)",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Shoot I-11-after.png",
+          "ok": true,
+          "missing": ""
+        }
+      ]
+    },
+    {
+      "intent": "P-024.I-12",
+      "useCase": "UC-103",
+      "kind": "screenshot",
+      "title": "The checkout estimate feature, as a whole",
+      "status": "built",
+      "before": [
+        ".lastro/demonstrations/P-024/I-12-before.png"
+      ],
+      "after": [
+        ".lastro/demonstrations/P-024/I-12-after.png"
+      ],
+      "rows": [],
+      "tools": [
+        "app",
+        "browser"
+      ],
+      "steps": [
+        {
+          "step": "Check out 6f6d7d8, the commit before P-024's app changes, in a separate worktree; install and build it; serve it on port 5242",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Build the current tree and serve it on port 5241, both on the review app's fixture workspace",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Open #/proposals/P-002/changes?uc=UC-003 in the app before P-024 (6f6d7d8)",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Shoot I-12-before.png",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Open #/proposals/P-002/features/UC-003 in the current app",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Shoot I-12-after.png",
+          "ok": true,
+          "missing": ""
+        }
+      ]
+    },
+    {
+      "intent": "P-024.I-13",
+      "useCase": "UC-103",
+      "kind": "screenshot",
+      "title": "A feature whose intents still miss demonstrations",
+      "status": "built",
+      "before": [
+        ".lastro/demonstrations/P-024/I-13-before.png"
+      ],
+      "after": [
+        ".lastro/demonstrations/P-024/I-13-after.png"
+      ],
+      "rows": [],
+      "tools": [
+        "app",
+        "browser"
+      ],
+      "steps": [
+        {
+          "step": "Check out 6f6d7d8, the commit before P-024's app changes, in a separate worktree; install and build it; serve it on port 5242",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Build the current tree and serve it on port 5241, both on the review app's fixture workspace",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Open #/proposals/P-002/changes in the app before P-024 (6f6d7d8)",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Shoot I-13-before.png",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Open #/proposals/P-002/features/UC-001 in the current app",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Shoot I-13-after.png",
+          "ok": true,
+          "missing": ""
+        }
+      ]
+    },
+    {
+      "intent": "P-024.I-14",
+      "useCase": "UC-103",
+      "kind": "screenshot",
+      "title": "The selected intent",
+      "status": "built",
+      "before": [
+        ".lastro/demonstrations/P-024/I-14-before.png"
+      ],
+      "after": [
+        ".lastro/demonstrations/P-024/I-14-after.png"
+      ],
+      "rows": [],
+      "tools": [
+        "app",
+        "browser"
+      ],
+      "steps": [
+        {
+          "step": "Check out 6f6d7d8, the commit before P-024's app changes, in a separate worktree; install and build it; serve it on port 5242",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Build the current tree and serve it on port 5241, both on the review app's fixture workspace",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Open #/proposals/P-002/changes in the app before P-024 (6f6d7d8)",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Shoot I-14-before.png",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Open #/proposals/P-002/features/UC-001/I-01 in the current app",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Shoot I-14-after.png",
+          "ok": true,
+          "missing": ""
+        }
+      ]
+    },
+    {
+      "intent": "P-024.I-16",
+      "useCase": "UC-103",
+      "kind": "screenshot",
+      "title": "Asking for changes on an intent",
+      "status": "built",
+      "before": [
+        ".lastro/demonstrations/P-024/I-16-before.png"
+      ],
+      "after": [
+        ".lastro/demonstrations/P-024/I-16-after.png"
+      ],
+      "rows": [],
+      "tools": [
+        "app",
+        "browser"
+      ],
+      "steps": [
+        {
+          "step": "Check out 6f6d7d8, the commit before P-024's app changes, in a separate worktree; install and build it; serve it on port 5242",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Build the current tree and serve it on port 5241, both on the review app's fixture workspace",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Open #/proposals/P-002/changes in the app before P-024 (6f6d7d8)",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Shoot I-16-before.png",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Open #/proposals/P-002/features/UC-001/I-01 in the current app",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Select Request changes (after)",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Shoot I-16-after.png",
+          "ok": true,
+          "missing": ""
+        }
+      ]
+    },
+    {
+      "intent": "P-024.I-18",
+      "useCase": "UC-104",
+      "kind": "screenshot",
+      "title": "What the reviewer sees of the estimate intent's behavior",
+      "status": "built",
+      "before": [
+        ".lastro/demonstrations/P-024/I-18-before.png"
+      ],
+      "after": [
+        ".lastro/demonstrations/P-024/I-18-after.png"
+      ],
+      "rows": [],
+      "tools": [
+        "app",
+        "browser"
+      ],
+      "steps": [
+        {
+          "step": "Check out 6f6d7d8, the commit before P-024's app changes, in a separate worktree; install and build it; serve it on port 5242",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Build the current tree and serve it on port 5241, both on the review app's fixture workspace",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Open #/proposals/P-002/changes in the app before P-024 (6f6d7d8)",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Select the intent card (before)",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Shoot I-18-before.png",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Open #/proposals/P-002/features/UC-003/I-03 in the current app",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Shoot I-18-after.png",
+          "ok": true,
+          "missing": ""
+        }
+      ]
+    },
+    {
+      "intent": "P-024.I-19",
+      "useCase": "UC-104",
+      "kind": "screenshot",
+      "title": "The threshold intent's screen",
+      "status": "built",
+      "before": [
+        ".lastro/demonstrations/P-024/I-19-before.png"
+      ],
+      "after": [
+        ".lastro/demonstrations/P-024/I-19-after.png"
+      ],
+      "rows": [],
+      "tools": [
+        "app",
+        "browser"
+      ],
+      "steps": [
+        {
+          "step": "Check out 6f6d7d8, the commit before P-024's app changes, in a separate worktree; install and build it; serve it on port 5242",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Build the current tree and serve it on port 5241, both on the review app's fixture workspace",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Open #/proposals/P-002/changes in the app before P-024 (6f6d7d8)",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Select the intent card (before)",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Shoot I-19-before.png",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Open #/proposals/P-002/features/UC-001/I-01 in the current app",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Shoot I-19-after.png",
+          "ok": true,
+          "missing": ""
+        }
+      ]
+    },
+    {
+      "intent": "P-024.I-20",
+      "useCase": "UC-104",
+      "kind": "screenshot",
+      "title": "The threshold intent's examples",
+      "status": "built",
+      "before": [
+        ".lastro/demonstrations/P-024/I-20-before.png"
+      ],
+      "after": [
+        ".lastro/demonstrations/P-024/I-20-after.png"
+      ],
+      "rows": [],
+      "tools": [
+        "app",
+        "browser"
+      ],
+      "steps": [
+        {
+          "step": "Check out 6f6d7d8, the commit before P-024's app changes, in a separate worktree; install and build it; serve it on port 5242",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Build the current tree and serve it on port 5241, both on the review app's fixture workspace",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Open #/proposals/P-002/changes in the app before P-024 (6f6d7d8)",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Select the intent card (before)",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Shoot I-20-before.png",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Open #/proposals/P-002/features/UC-001/I-01 in the current app",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Open Examples and show the rows around each change (after)",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Shoot I-20-after.png",
+          "ok": true,
+          "missing": ""
+        }
+      ]
+    },
+    {
+      "intent": "P-024.I-21",
+      "useCase": "UC-104",
+      "kind": "screenshot",
+      "title": "The views of a screenshot",
+      "status": "built",
+      "before": [
+        ".lastro/demonstrations/P-024/I-21-before.png"
+      ],
+      "after": [
+        ".lastro/demonstrations/P-024/I-21-after.png"
+      ],
+      "rows": [],
+      "tools": [
+        "app",
+        "browser"
+      ],
+      "steps": [
+        {
+          "step": "Check out 6f6d7d8, the commit before P-024's app changes, in a separate worktree; install and build it; serve it on port 5242",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Build the current tree and serve it on port 5241, both on the review app's fixture workspace",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Open #/proposals/P-002/changes in the app before P-024 (6f6d7d8)",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Select the intent card (before)",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Shoot I-21-before.png",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Open #/proposals/P-002/features/UC-001/I-01 in the current app",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Switch to Onion skin (after)",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Shoot I-21-after.png",
+          "ok": true,
+          "missing": ""
+        }
+      ]
+    },
+    {
+      "intent": "P-024.I-22",
+      "useCase": "UC-104",
+      "kind": "screenshot",
+      "title": "Exploring a demonstration",
+      "status": "built",
+      "before": [
+        ".lastro/demonstrations/P-024/I-22-before.png"
+      ],
+      "after": [
+        ".lastro/demonstrations/P-024/I-22-after.png"
+      ],
+      "rows": [],
+      "tools": [
+        "app",
+        "browser"
+      ],
+      "steps": [
+        {
+          "step": "Check out 6f6d7d8, the commit before P-024's app changes, in a separate worktree; install and build it; serve it on port 5242",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Build the current tree and serve it on port 5241, both on the review app's fixture workspace",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Open #/proposals/P-002/changes in the app before P-024 (6f6d7d8)",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Select the intent card (before)",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Shoot I-22-before.png",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Open #/proposals/P-002/features/UC-001/I-01 in the current app",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Explore, maximize and fit (after)",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Shoot I-22-after.png",
+          "ok": true,
+          "missing": ""
+        }
+      ]
+    },
+    {
+      "intent": "P-024.I-23",
+      "useCase": "UC-104",
+      "kind": "screenshot",
+      "title": "The express intent, whose recording could not be built",
+      "status": "built",
+      "before": [
+        ".lastro/demonstrations/P-024/I-23-before.png"
+      ],
+      "after": [
+        ".lastro/demonstrations/P-024/I-23-after.png"
+      ],
+      "rows": [],
+      "tools": [
+        "app",
+        "browser"
+      ],
+      "steps": [
+        {
+          "step": "Check out 6f6d7d8, the commit before P-024's app changes, in a separate worktree; install and build it; serve it on port 5242",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Build the current tree and serve it on port 5241, both on the review app's fixture workspace",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Open #/proposals/P-002/changes in the app before P-024 (6f6d7d8)",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Select the intent card (before)",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Shoot I-23-before.png",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Open #/proposals/P-002/features/UC-001/I-02 in the current app",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Shoot I-23-after.png",
+          "ok": true,
+          "missing": ""
+        }
+      ]
+    },
+    {
+      "intent": "P-024.I-24",
+      "useCase": "UC-104",
+      "kind": "screenshot",
+      "title": "Setting up the tools a demonstration needs",
+      "status": "built",
+      "before": [
+        ".lastro/demonstrations/P-024/I-24-before.png"
+      ],
+      "after": [
+        ".lastro/demonstrations/P-024/I-24-after.png"
+      ],
+      "rows": [],
+      "tools": [
+        "app",
+        "browser"
+      ],
+      "steps": [
+        {
+          "step": "Check out 6f6d7d8, the commit before P-024's app changes, in a separate worktree; install and build it; serve it on port 5242",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Build the current tree and serve it on port 5241, both on the review app's fixture workspace",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Open #/proposals/P-002/changes in the app before P-024 (6f6d7d8)",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Select the intent card (before)",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Shoot I-24-before.png",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Open #/proposals/P-002/features/UC-001/I-02 in the current app",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Select Set up this demonstration (after)",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Shoot I-24-after.png",
+          "ok": true,
+          "missing": ""
+        }
+      ]
+    },
+    {
+      "intent": "P-024.I-25",
+      "useCase": "UC-104",
+      "kind": "screenshot",
+      "title": "The top of the intent list",
+      "status": "built",
+      "before": [
+        ".lastro/demonstrations/P-024/I-25-before.png"
+      ],
+      "after": [
+        ".lastro/demonstrations/P-024/I-25-after.png"
+      ],
+      "rows": [],
+      "tools": [
+        "app",
+        "browser"
+      ],
+      "steps": [
+        {
+          "step": "Check out 6f6d7d8, the commit before P-024's app changes, in a separate worktree; install and build it; serve it on port 5242",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Build the current tree and serve it on port 5241, both on the review app's fixture workspace",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Open #/proposals/P-002/changes in the app before P-024 (6f6d7d8)",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Shoot I-25-before.png",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Open #/proposals/P-002/features in the current app",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Shoot I-25-after.png",
+          "ok": true,
+          "missing": ""
+        }
+      ]
+    },
+    {
+      "intent": "P-024.I-28",
+      "useCase": "UC-078",
+      "kind": "screenshot",
+      "title": "The Proofs tab",
+      "status": "built",
+      "before": [
+        ".lastro/demonstrations/P-024/I-28-before.png"
+      ],
+      "after": [
+        ".lastro/demonstrations/P-024/I-28-after.png"
+      ],
+      "rows": [],
+      "tools": [
+        "app",
+        "browser"
+      ],
+      "steps": [
+        {
+          "step": "Check out 6f6d7d8, the commit before P-024's app changes, in a separate worktree; install and build it; serve it on port 5242",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Build the current tree and serve it on port 5241, both on the review app's fixture workspace",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Open #/proposals/P-005/proofs in the app before P-024 (6f6d7d8)",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Scroll to the Proofs tab (before)",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Shoot I-28-before.png",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Open #/proposals/P-005/proofs in the current app",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Scroll to the Proofs tab (after)",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Shoot I-28-after.png",
+          "ok": true,
+          "missing": ""
+        }
+      ]
+    },
+    {
+      "intent": "P-024.I-29",
+      "useCase": "UC-078",
+      "kind": "screenshot",
+      "title": "An intent without proofs yet",
+      "status": "built",
+      "before": [
+        ".lastro/demonstrations/P-024/I-29-before.png"
+      ],
+      "after": [
+        ".lastro/demonstrations/P-024/I-29-after.png"
+      ],
+      "rows": [],
+      "tools": [
+        "app",
+        "browser"
+      ],
+      "steps": [
+        {
+          "step": "Check out 6f6d7d8, the commit before P-024's app changes, in a separate worktree; install and build it; serve it on port 5242",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Build the current tree and serve it on port 5241, both on the review app's fixture workspace",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Open #/proposals/P-002/proofs in the app before P-024 (6f6d7d8)",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Scroll to the Proofs tab (before)",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Shoot I-29-before.png",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Open #/proposals/P-002/proofs/I-01 in the current app",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Scroll to the Proofs tab (after)",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Shoot I-29-after.png",
+          "ok": true,
+          "missing": ""
+        }
+      ]
+    },
+    {
+      "intent": "P-024.I-30",
+      "useCase": "UC-078",
+      "kind": "screenshot",
+      "title": "An intent's proofs",
+      "status": "built",
+      "before": [
+        ".lastro/demonstrations/P-024/I-30-before.png"
+      ],
+      "after": [
+        ".lastro/demonstrations/P-024/I-30-after.png"
+      ],
+      "rows": [],
+      "tools": [
+        "app",
+        "browser"
+      ],
+      "steps": [
+        {
+          "step": "Check out 6f6d7d8, the commit before P-024's app changes, in a separate worktree; install and build it; serve it on port 5242",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Build the current tree and serve it on port 5241, both on the review app's fixture workspace",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Open #/proposals/P-005/proofs in the app before P-024 (6f6d7d8)",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Scroll to the Proofs tab (before)",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Shoot I-30-before.png",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Open #/proposals/P-005/proofs/I-01 in the current app",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Scroll to the Proofs tab (after)",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Shoot I-30-after.png",
+          "ok": true,
+          "missing": ""
+        }
+      ]
+    },
+    {
+      "intent": "P-024.I-31",
+      "useCase": "UC-078",
+      "kind": "screenshot",
+      "title": "One proof",
+      "status": "built",
+      "before": [
+        ".lastro/demonstrations/P-024/I-31-before.png"
+      ],
+      "after": [
+        ".lastro/demonstrations/P-024/I-31-after.png"
+      ],
+      "rows": [],
+      "tools": [
+        "app",
+        "browser"
+      ],
+      "steps": [
+        {
+          "step": "Check out 6f6d7d8, the commit before P-024's app changes, in a separate worktree; install and build it; serve it on port 5242",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Build the current tree and serve it on port 5241, both on the review app's fixture workspace",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Open #/proposals/P-005/proofs in the app before P-024 (6f6d7d8)",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Shoot I-31-before.png",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Open #/proposals/P-005/proofs/I-01/PF-01 in the current app",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Shoot I-31-after.png",
+          "ok": true,
+          "missing": ""
+        }
+      ]
+    },
+    {
+      "intent": "P-024.I-32",
+      "useCase": "UC-078",
+      "kind": "screenshot",
+      "title": "A proof's kind",
+      "status": "built",
+      "before": [
+        ".lastro/demonstrations/P-024/I-32-before.png"
+      ],
+      "after": [
+        ".lastro/demonstrations/P-024/I-32-after.png"
+      ],
+      "rows": [],
+      "tools": [
+        "app",
+        "browser"
+      ],
+      "steps": [
+        {
+          "step": "Check out 6f6d7d8, the commit before P-024's app changes, in a separate worktree; install and build it; serve it on port 5242",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Build the current tree and serve it on port 5241, both on the review app's fixture workspace",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Open #/proposals/P-005/proofs in the app before P-024 (6f6d7d8)",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Shoot I-32-before.png",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Open #/proposals/P-005/proofs/I-01/PF-01 in the current app",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Shoot I-32-after.png",
+          "ok": true,
+          "missing": ""
+        }
+      ]
+    },
+    {
+      "intent": "P-024.I-33",
+      "useCase": "UC-078",
+      "kind": "screenshot",
+      "title": "What a proof was checked with",
+      "status": "built",
+      "before": [
+        ".lastro/demonstrations/P-024/I-33-before.png"
+      ],
+      "after": [
+        ".lastro/demonstrations/P-024/I-33-after.png"
+      ],
+      "rows": [],
+      "tools": [
+        "app",
+        "browser"
+      ],
+      "steps": [
+        {
+          "step": "Check out 6f6d7d8, the commit before P-024's app changes, in a separate worktree; install and build it; serve it on port 5242",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Build the current tree and serve it on port 5241, both on the review app's fixture workspace",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Open #/proposals/P-004/proofs in the app before P-024 (6f6d7d8)",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Shoot I-33-before.png",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Open #/proposals/P-004/proofs/I-01/PF-01 in the current app",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Shoot I-33-after.png",
+          "ok": true,
+          "missing": ""
+        }
+      ]
+    },
+    {
+      "intent": "P-024.I-34",
+      "useCase": "UC-078",
+      "kind": "screenshot",
+      "title": "A proof's rule",
+      "status": "built",
+      "before": [
+        ".lastro/demonstrations/P-024/I-34-before.png"
+      ],
+      "after": [
+        ".lastro/demonstrations/P-024/I-34-after.png"
+      ],
+      "rows": [],
+      "tools": [
+        "app",
+        "browser"
+      ],
+      "steps": [
+        {
+          "step": "Check out 6f6d7d8, the commit before P-024's app changes, in a separate worktree; install and build it; serve it on port 5242",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Build the current tree and serve it on port 5241, both on the review app's fixture workspace",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Open #/proposals/P-005/proofs in the app before P-024 (6f6d7d8)",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Shoot I-34-before.png",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Open #/proposals/P-005/proofs/I-01/PF-01 in the current app",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Unfold The rule, as Lastro checks it (after)",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Shoot I-34-after.png",
+          "ok": true,
+          "missing": ""
+        }
+      ]
+    },
+    {
+      "intent": "P-024.I-35",
+      "useCase": "UC-078",
+      "kind": "screenshot",
+      "title": "The tests generated for an intent",
+      "status": "built",
+      "before": [
+        ".lastro/demonstrations/P-024/I-35-before.png"
+      ],
+      "after": [
+        ".lastro/demonstrations/P-024/I-35-after.png"
+      ],
+      "rows": [],
+      "tools": [
+        "app",
+        "browser"
+      ],
+      "steps": [
+        {
+          "step": "Check out 6f6d7d8, the commit before P-024's app changes, in a separate worktree; install and build it; serve it on port 5242",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Build the current tree and serve it on port 5241, both on the review app's fixture workspace",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Open #/proposals/P-005/proofs in the app before P-024 (6f6d7d8)",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Scroll to the Proofs tab (before)",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Shoot I-35-before.png",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Open #/proposals/P-005/proofs/I-01 in the current app",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Shoot I-35-after.png",
+          "ok": true,
+          "missing": ""
+        }
+      ]
+    },
+    {
+      "intent": "P-024.I-37",
+      "useCase": "UC-105",
+      "kind": "screenshot",
+      "title": "The proof runs",
+      "status": "built",
+      "before": [
+        ".lastro/demonstrations/P-024/I-37-before.png"
+      ],
+      "after": [
+        ".lastro/demonstrations/P-024/I-37-after.png"
+      ],
+      "rows": [],
+      "tools": [
+        "app",
+        "browser"
+      ],
+      "steps": [
+        {
+          "step": "Check out 6f6d7d8, the commit before P-024's app changes, in a separate worktree; install and build it; serve it on port 5242",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Build the current tree and serve it on port 5241, both on the review app's fixture workspace",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Open #/proposals/P-003/timeline in the app before P-024 (6f6d7d8)",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Shoot I-37-before.png",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Open #/proposals/P-003/runs in the current app",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Shoot I-37-after.png",
+          "ok": true,
+          "missing": ""
+        }
+      ]
+    },
+    {
+      "intent": "P-024.I-38",
+      "useCase": "UC-105",
+      "kind": "screenshot",
+      "title": "Proofs by run",
+      "status": "built",
+      "before": [
+        ".lastro/demonstrations/P-024/I-38-before.png"
+      ],
+      "after": [
+        ".lastro/demonstrations/P-024/I-38-after.png"
+      ],
+      "rows": [],
+      "tools": [
+        "app",
+        "browser"
+      ],
+      "steps": [
+        {
+          "step": "Check out 6f6d7d8, the commit before P-024's app changes, in a separate worktree; install and build it; serve it on port 5242",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Build the current tree and serve it on port 5241, both on the review app's fixture workspace",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Open #/proposals/P-003/timeline in the app before P-024 (6f6d7d8)",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Shoot I-38-before.png",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Open #/proposals/P-003/runs in the current app",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Shoot I-38-after.png",
+          "ok": true,
+          "missing": ""
+        }
+      ]
+    },
+    {
+      "intent": "P-024.I-39",
+      "useCase": "UC-105",
+      "kind": "screenshot",
+      "title": "A failing proof in run 1",
+      "status": "built",
+      "before": [
+        ".lastro/demonstrations/P-024/I-39-before.png"
+      ],
+      "after": [
+        ".lastro/demonstrations/P-024/I-39-after.png"
+      ],
+      "rows": [],
+      "tools": [
+        "app",
+        "browser"
+      ],
+      "steps": [
+        {
+          "step": "Check out 6f6d7d8, the commit before P-024's app changes, in a separate worktree; install and build it; serve it on port 5242",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Build the current tree and serve it on port 5241, both on the review app's fixture workspace",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Open #/proposals/P-003/timeline in the app before P-024 (6f6d7d8)",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Select run 1 and P-003.PF-01 (before)",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Shoot I-39-before.png",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Open #/proposals/P-003/runs in the current app",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Select run 1 and P-003.PF-01 (after)",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Shoot I-39-after.png",
+          "ok": true,
+          "missing": ""
+        }
+      ]
+    },
+    {
+      "intent": "P-024.I-41",
+      "useCase": "UC-101",
+      "kind": "screenshot",
+      "title": "Changes at 1440 px",
+      "status": "built",
+      "before": [
+        ".lastro/demonstrations/P-024/I-41-wide-before.png"
+      ],
+      "after": [
+        ".lastro/demonstrations/P-024/I-41-wide-after.png"
+      ],
+      "rows": [],
+      "tools": [
+        "app",
+        "browser"
+      ],
+      "steps": [
+        {
+          "step": "Check out 6f6d7d8, the commit before P-024's app changes, in a separate worktree; install and build it; serve it on port 5242",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Build the current tree and serve it on port 5241, both on the review app's fixture workspace",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Open #/proposals/P-002/changes in the app before P-024 (6f6d7d8)",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Shoot I-41-wide-before.png",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Open #/proposals/P-002/features/UC-001/I-01 in the current app",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Shoot I-41-wide-after.png",
+          "ok": true,
+          "missing": ""
+        }
+      ]
+    },
+    {
+      "intent": "P-024.I-41",
+      "useCase": "UC-101",
+      "kind": "screenshot",
+      "title": "Changes at 800 px",
+      "status": "built",
+      "before": [
+        ".lastro/demonstrations/P-024/I-41-narrow-before.png"
+      ],
+      "after": [
+        ".lastro/demonstrations/P-024/I-41-narrow-after.png"
+      ],
+      "rows": [],
+      "tools": [
+        "app",
+        "browser"
+      ],
+      "steps": [
+        {
+          "step": "Check out 6f6d7d8, the commit before P-024's app changes, in a separate worktree; install and build it; serve it on port 5242",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Build the current tree and serve it on port 5241, both on the review app's fixture workspace",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Open #/proposals/P-002/changes in the app before P-024 (6f6d7d8)",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Shoot I-41-narrow-before.png",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Open #/proposals/P-002/features/UC-001/I-01 in the current app",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Shoot I-41-narrow-after.png",
+          "ok": true,
+          "missing": ""
+        }
+      ]
+    },
+    {
+      "intent": "P-024.I-43",
+      "useCase": "UC-102",
+      "kind": "screenshot",
+      "title": "The review sidebar of a proposal being implemented",
+      "status": "built",
+      "before": [
+        ".lastro/demonstrations/P-024/I-43-before.png"
+      ],
+      "after": [
+        ".lastro/demonstrations/P-024/I-43-after.png"
+      ],
+      "rows": [],
+      "tools": [
+        "app",
+        "browser"
+      ],
+      "steps": [
+        {
+          "step": "Check out 6f6d7d8, the commit before P-024's app changes, in a separate worktree; install and build it; serve it on port 5242",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Build the current tree and serve it on port 5241, both on the review app's fixture workspace",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Open #/proposals/P-003 in the app before P-024 (6f6d7d8)",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Shoot I-43-before.png",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Open #/proposals/P-003 in the current app",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Shoot I-43-after.png",
+          "ok": true,
+          "missing": ""
+        }
+      ]
+    },
+    {
+      "intent": "",
+      "useCase": "UC-102",
+      "kind": "recording",
+      "title": "A walkthrough of the feature, step by step",
+      "status": "built",
+      "before": [
+        ".lastro/demonstrations/P-024/UC-102-walkthrough-before.webm"
+      ],
+      "after": [
+        ".lastro/demonstrations/P-024/UC-102-walkthrough-after.webm"
+      ],
+      "rows": [],
+      "tools": [
+        "app",
+        "browser",
+        "video"
+      ],
+      "steps": [
+        {
+          "step": "Check out 6f6d7d8, the commit before P-024's app changes, in a separate worktree; install and build it; serve it on port 5242",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Build the current tree and serve it on port 5241, both on the review app's fixture workspace",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Before: The proposal page before P-024",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Before: Use cases changed",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Before: Behavior",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Before: Proofs",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Before: Time-lapse",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "After: The proposal as a pull request: one header line, four tabs",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "After: Changes",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "After: Proofs",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "After: Runs",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "After: Conversation",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "After: Switch the language to Português",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "After: Back to English",
+          "ok": true,
+          "missing": ""
+        }
+      ]
+    },
+    {
+      "intent": "",
+      "useCase": "UC-103",
+      "kind": "recording",
+      "title": "A walkthrough of the feature, step by step",
+      "status": "built",
+      "before": [
+        ".lastro/demonstrations/P-024/UC-103-walkthrough-before.webm"
+      ],
+      "after": [
+        ".lastro/demonstrations/P-024/UC-103-walkthrough-after.webm"
+      ],
+      "rows": [],
+      "tools": [
+        "app",
+        "browser",
+        "video"
+      ],
+      "steps": [
+        {
+          "step": "Check out 6f6d7d8, the commit before P-024's app changes, in a separate worktree; install and build it; serve it on port 5242",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Build the current tree and serve it on port 5241, both on the review app's fixture workspace",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Before: The changes before P-024: every intent card in one list",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Before: Select the second intent",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Before: Select the third intent",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Before: Filter: Waiting for me",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "After: Changes: a side menu of features and intents",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "After: Open a feature: its text as a line diff",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "After: Select a changed line: it opens its intent",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "After: Next intent",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "After: Next intent crosses to the next feature",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "After: Request changes opens a thread",
+          "ok": true,
+          "missing": ""
+        }
+      ]
+    },
+    {
+      "intent": "",
+      "useCase": "UC-104",
+      "kind": "recording",
+      "title": "A walkthrough of the feature, step by step",
+      "status": "built",
+      "before": [
+        ".lastro/demonstrations/P-024/UC-104-walkthrough-before.webm"
+      ],
+      "after": [
+        ".lastro/demonstrations/P-024/UC-104-walkthrough-after.webm"
+      ],
+      "rows": [],
+      "tools": [
+        "app",
+        "browser",
+        "video"
+      ],
+      "steps": [
+        {
+          "step": "Check out 6f6d7d8, the commit before P-024's app changes, in a separate worktree; install and build it; serve it on port 5242",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Build the current tree and serve it on port 5241, both on the review app's fixture workspace",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Before: Before P-024: an intent's evidence under its card",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Before: The first intent's behavior",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Before: The second intent's behavior",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "After: An intent's demonstrations, in tabs by kind",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "After: Slider",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "After: Onion skin",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "After: Examples: only the rows that change",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "After: …and the rows around them",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "After: Explore in the viewer",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "After: Zoom in",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "After: Maximize",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "After: Esc closes it",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "After: A demonstration that could not be built says why",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "After: Set up this demonstration",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "After: Several kinds for one intent",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "After: Flowchart",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "After: Sequence",
+          "ok": true,
+          "missing": ""
+        }
+      ]
+    },
+    {
+      "intent": "",
+      "useCase": "UC-078",
+      "kind": "recording",
+      "title": "A walkthrough of the feature, step by step",
+      "status": "built",
+      "before": [
+        ".lastro/demonstrations/P-024/UC-078-walkthrough-before.webm"
+      ],
+      "after": [
+        ".lastro/demonstrations/P-024/UC-078-walkthrough-after.webm"
+      ],
+      "rows": [],
+      "tools": [
+        "app",
+        "browser",
+        "video"
+      ],
+      "steps": [
+        {
+          "step": "Check out 6f6d7d8, the commit before P-024's app changes, in a separate worktree; install and build it; serve it on port 5242",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Build the current tree and serve it on port 5241, both on the review app's fixture workspace",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Before: Proofs before P-024: one list of cards",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Before: Scroll the proofs",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Before: Another proposal",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "After: Proofs: intents and their proofs in a side menu",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "After: An intent's overview",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "After: One proof: its kind, result and words",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "After: Unfold the rule",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "After: What a proof was checked with",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "After: An intent without proofs yet",
+          "ok": true,
+          "missing": ""
+        }
+      ]
+    },
+    {
+      "intent": "",
+      "useCase": "UC-105",
+      "kind": "recording",
+      "title": "A walkthrough of the feature, step by step",
+      "status": "built",
+      "before": [
+        ".lastro/demonstrations/P-024/UC-105-walkthrough-before.webm"
+      ],
+      "after": [
+        ".lastro/demonstrations/P-024/UC-105-walkthrough-after.webm"
+      ],
+      "rows": [],
+      "tools": [
+        "app",
+        "browser",
+        "video"
+      ],
+      "steps": [
+        {
+          "step": "Check out 6f6d7d8, the commit before P-024's app changes, in a separate worktree; install and build it; serve it on port 5242",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Build the current tree and serve it on port 5241, both on the review app's fixture workspace",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Before: Proof runs before P-024: the time-lapse",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Before: Run 1",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Before: A failing proof",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "After: Runs: the history, newest first",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "After: When each proof first passed",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "After: Run 1",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "After: A failing proof's troubleshooting",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "After: Run again",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "After: The log",
+          "ok": true,
+          "missing": ""
+        }
+      ]
+    },
+    {
+      "intent": "",
+      "useCase": "UC-101",
+      "kind": "recording",
+      "title": "A walkthrough of the feature, step by step",
+      "status": "built",
+      "before": [
+        ".lastro/demonstrations/P-024/UC-101-walkthrough-before.webm"
+      ],
+      "after": [
+        ".lastro/demonstrations/P-024/UC-101-walkthrough-after.webm"
+      ],
+      "rows": [],
+      "tools": [
+        "app",
+        "browser",
+        "video"
+      ],
+      "steps": [
+        {
+          "step": "Check out 6f6d7d8, the commit before P-024's app changes, in a separate worktree; install and build it; serve it on port 5242",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Build the current tree and serve it on port 5241, both on the review app's fixture workspace",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Before: The changes before P-024, at 1280 px",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "Before: At 800 px",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "After: Changes: the menu beside the selected intent",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "After: Drag the border to widen the menu",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "After: At 800 px the menu sits above",
+          "ok": true,
+          "missing": ""
+        },
+        {
+          "step": "After: Nothing scrolls sideways",
+          "ok": true,
+          "missing": ""
+        }
+      ]
+    }
+  ]
+}

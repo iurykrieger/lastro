@@ -1,0 +1,183 @@
+{
+  "model": "pr_intent_sentence",
+  "subject": "pr_intent_sentence",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "after": "quoted",
+        "before": "quoted"
+      },
+      "after": {
+        "accepted": true,
+        "recorded": true,
+        "hashed": true
+      }
+    },
+    {
+      "input": {
+        "after": "quoted",
+        "before": "other"
+      },
+      "after": {
+        "accepted": false,
+        "recorded": false,
+        "hashed": false
+      }
+    },
+    {
+      "input": {
+        "after": "quoted",
+        "before": "empty"
+      },
+      "after": {
+        "accepted": true,
+        "recorded": true,
+        "hashed": true
+      }
+    },
+    {
+      "input": {
+        "after": "quoted",
+        "before": "absent"
+      },
+      "after": {
+        "accepted": true,
+        "recorded": true,
+        "hashed": true
+      }
+    },
+    {
+      "input": {
+        "after": "other",
+        "before": "quoted"
+      },
+      "after": {
+        "accepted": false,
+        "recorded": false,
+        "hashed": false
+      }
+    },
+    {
+      "input": {
+        "after": "other",
+        "before": "other"
+      },
+      "after": {
+        "accepted": false,
+        "recorded": false,
+        "hashed": false
+      }
+    },
+    {
+      "input": {
+        "after": "other",
+        "before": "empty"
+      },
+      "after": {
+        "accepted": false,
+        "recorded": false,
+        "hashed": false
+      }
+    },
+    {
+      "input": {
+        "after": "other",
+        "before": "absent"
+      },
+      "after": {
+        "accepted": false,
+        "recorded": false,
+        "hashed": false
+      }
+    },
+    {
+      "input": {
+        "after": "empty",
+        "before": "quoted"
+      },
+      "after": {
+        "accepted": true,
+        "recorded": true,
+        "hashed": true
+      }
+    },
+    {
+      "input": {
+        "after": "empty",
+        "before": "other"
+      },
+      "after": {
+        "accepted": false,
+        "recorded": false,
+        "hashed": false
+      }
+    },
+    {
+      "input": {
+        "after": "empty",
+        "before": "empty"
+      },
+      "after": {
+        "accepted": false,
+        "recorded": false,
+        "hashed": false
+      }
+    },
+    {
+      "input": {
+        "after": "empty",
+        "before": "absent"
+      },
+      "after": {
+        "accepted": false,
+        "recorded": false,
+        "hashed": false
+      }
+    },
+    {
+      "input": {
+        "after": "absent",
+        "before": "quoted"
+      },
+      "after": {
+        "accepted": true,
+        "recorded": true,
+        "hashed": true
+      }
+    },
+    {
+      "input": {
+        "after": "absent",
+        "before": "other"
+      },
+      "after": {
+        "accepted": false,
+        "recorded": false,
+        "hashed": false
+      }
+    },
+    {
+      "input": {
+        "after": "absent",
+        "before": "empty"
+      },
+      "after": {
+        "accepted": false,
+        "recorded": false,
+        "hashed": false
+      }
+    },
+    {
+      "input": {
+        "after": "absent",
+        "before": "absent"
+      },
+      "after": {
+        "accepted": true,
+        "recorded": false,
+        "hashed": true
+      }
+    }
+  ]
+}

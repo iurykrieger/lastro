@@ -1,0 +1,52 @@
+{
+  "id": "P-025.PF-18",
+  "slug": "other-kinds-still-accepted",
+  "name": "Demonstrations of other types are still accepted",
+  "description": "An intent with nothing required may answer with demonstrations of any type, as before.",
+  "intent": "P-025.I-06",
+  "useCase": "UC-104",
+  "model": "ik_refuse",
+  "subject": "ik_refuse",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "and",
+      "args": [
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "in.required"
+            },
+            {
+              "const": "none"
+            }
+          ]
+        },
+        {
+          "op": "neq",
+          "args": [
+            {
+              "var": "in.answer"
+            },
+            {
+              "const": "failed-without-step"
+            }
+          ]
+        }
+      ]
+    },
+    "ensures": {
+      "var": "out.accepted"
+    },
+    "assumptions": []
+  },
+  "because": [
+    "demonstrações de tipos não obrigatórios",
+    "demonstrações de tipos não obrigatórios",
+    "continuam aceitas"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

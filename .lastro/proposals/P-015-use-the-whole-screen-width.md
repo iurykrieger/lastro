@@ -17,7 +17,8 @@ left. On the proposal page the content splits into columns as the window grows:
 The list pages (proposals and features) use the width for more columns of information per row (status, stage,
 counts and dates) instead of wrapping them under the name. Long prose (descriptions, quotes, the proposal's text)
 keeps a readable line length of about 75 characters inside its column, so wide screens never make paragraphs hard to
-read. The reviewer can drag the border between columns, and the app remembers the widths on that machine.
+read. Every column on screen can be resized: the reviewer drags any border between two rendered columns (both
+borders when three columns show), and the app remembers the widths on that machine.
 
 ## Typography
 

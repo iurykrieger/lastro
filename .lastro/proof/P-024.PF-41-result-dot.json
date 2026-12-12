@@ -1,0 +1,126 @@
+{
+  "id": "P-024.PF-41",
+  "slug": "result-dot",
+  "name": "Each proof's dot is its result in the last run",
+  "description": "A proof's result is passing, failing or not run from its last run's outcome, or from its own status when no run has one.",
+  "intent": "P-024.I-28",
+  "useCase": "UC-078",
+  "model": "pr_proof_result",
+  "subject": "pr_proof_result",
+  "check": {
+    "kind": "clause",
+    "ensures": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "out.result"
+        },
+        {
+          "op": "ite",
+          "args": [
+            {
+              "op": "eq",
+              "args": [
+                {
+                  "var": "in.outcome"
+                },
+                {
+                  "const": "none"
+                }
+              ]
+            },
+            {
+              "op": "ite",
+              "args": [
+                {
+                  "op": "eq",
+                  "args": [
+                    {
+                      "var": "in.status"
+                    },
+                    {
+                      "const": "passed"
+                    }
+                  ]
+                },
+                {
+                  "const": "passing"
+                },
+                {
+                  "op": "ite",
+                  "args": [
+                    {
+                      "op": "eq",
+                      "args": [
+                        {
+                          "var": "in.status"
+                        },
+                        {
+                          "const": "failed"
+                        }
+                      ]
+                    },
+                    {
+                      "const": "failing"
+                    },
+                    {
+                      "const": "not-run"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "op": "ite",
+              "args": [
+                {
+                  "op": "eq",
+                  "args": [
+                    {
+                      "var": "in.outcome"
+                    },
+                    {
+                      "const": "not-run"
+                    }
+                  ]
+                },
+                {
+                  "const": "not-run"
+                },
+                {
+                  "op": "ite",
+                  "args": [
+                    {
+                      "op": "eq",
+                      "args": [
+                        {
+                          "var": "in.outcome"
+                        },
+                        {
+                          "const": "passed"
+                        }
+                      ]
+                    },
+                    {
+                      "const": "passing"
+                    },
+                    {
+                      "const": "failing"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "each proof with a dot for its result in the last run (green passing, red failing, gray not run yet)"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

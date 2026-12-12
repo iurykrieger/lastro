@@ -1,0 +1,20 @@
+{
+  "id": "UC-105",
+  "slug": "follow-proof-runs",
+  "name": "Follow proof runs and troubleshoot a failing proof",
+  "description": "The review app's Runs tab lists the proposal's proof runs, newest first, each with its time and how many proofs passed and failed, and a grid of proofs by run that marks each proof's result per run, the run in which it first passed and how many runs it took (up to and including that run, or every run so far when it never passed). Selecting a failing proof opens its troubleshooting: the smallest failing case, what was expected and what happened, the likely cause from the run's report, its history across runs and the log, with Run again, Open the brief and Comment. Playwright tests cover the history, the grid and a failing proof's troubleshooting.",
+  "history": [
+    "P-024"
+  ],
+  "surfaces": [
+    {
+      "kind": "route",
+      "name": "Runs tab",
+      "locator": "#/proposals/<id>/runs"
+    }
+  ],
+  "dependsOn": [
+    "UC-026",
+    "UC-027"
+  ]
+}

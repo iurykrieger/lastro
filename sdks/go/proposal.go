@@ -190,9 +190,22 @@ type ProposalIntent struct {
 	Grounds json.RawMessage `json:"grounds,omitempty"`
 	// Views are the pictures extracted with the intent (P-009). The proposal's hash covers them.
 	Views []IntentView `json:"views,omitempty"`
+	// Sentence is the sentence of its feature's description the intent changes, before and after, copied verbatim
+	// ("" for a sentence it adds or removes). Covered by the proposal's hash. Nil on intents extracted before
+	// P-024 (D5).
+	Sentence *IntentSentence `json:"sentence,omitempty"`
+	// Kinds say what the intent changes, from Lastro's fixed list (P-025); they decide its required demonstrations.
+	// Covered by the proposal's hash. Nil on intents extracted before P-025, which require none.
+	Kinds []string `json:"kinds,omitempty"`
 	// Previous is set when an approved or amended intent came back to review after a re-extraction: what the
 	// reviewer had approved. The next review of the intent clears it.
 	Previous *PreviousWording `json:"previous,omitempty"`
+}
+
+// IntentSentence is an intent's sentence of its feature, before and after.
+type IntentSentence struct {
+	Before string `json:"before"`
+	After  string `json:"after"`
 }
 
 // PreviousWording is the wording a reviewer approved before a re-extraction sent the intent back to review.
@@ -481,15 +494,21 @@ type ProposeOut struct {
 	Slug        string `json:"slug"`
 	Description string `json:"description"`
 	Intents     []struct {
-		Slug              string             `json:"slug"`
-		Name              string             `json:"name"`
-		Description       string             `json:"description"`
-		Change            string             `json:"change"`
-		UseCase           string             `json:"useCase"`
-		Provability       string             `json:"provability"`
-		BeyondProofReason string             `json:"beyondProofReason"`
-		Quote             string             `json:"quote"`
-		Replaces          []ProofReplacement `json:"replaces"`
+		Slug              string `json:"slug"`
+		Name              string `json:"name"`
+		Description       string `json:"description"`
+		Change            string `json:"change"`
+		UseCase           string `json:"useCase"`
+		Provability       string `json:"provability"`
+		BeyondProofReason string `json:"beyondProofReason"`
+		Quote             string `json:"quote"`
+		// SentenceBefore and SentenceAfter are the feature's sentence before and after, verbatim; optional so that
+		// answers without them (bootstrap, older handoffs) still read.
+		SentenceBefore *string `json:"sentenceBefore"`
+		SentenceAfter  *string `json:"sentenceAfter"`
+		// Kinds are the intent's kinds (P-025); nil when the answer has none (bootstrap, older handoffs).
+		Kinds    []string           `json:"kinds"`
+		Replaces []ProofReplacement `json:"replaces"`
 		// Views are optional so that answers without them (bootstrap) still read.
 		Views []ViewOut `json:"views"`
 	} `json:"intents"`
@@ -671,8 +690,32 @@ func ProposalFromExtraction(in ProposeInput, out ProposeOut) (Proposal, error) {
 		if len(views) == 0 {
 			views = nil
 		}
+		var kinds []string
+		if d.Kinds != nil {
+			if len(d.Kinds) == 0 {
+				problems = append(problems, iid+": an intent has at least one kind")
+			}
+			for _, k := range d.Kinds {
+				if !IsIntentKind(k) {
+					problems = append(problems, fmt.Sprintf("%s: unknown kind %q (kinds: %s)", iid, k, strings.Join(IntentKinds, ", ")))
+				}
+			}
+			if kinds = orderKinds(d.Kinds); len(kinds) == 0 {
+				kinds = nil
+			}
+		}
+		var sentence *IntentSentence
+		if d.SentenceBefore != nil || d.SentenceAfter != nil {
+			sentence = &IntentSentence{}
+			if d.SentenceBefore != nil {
+				sentence.Before = *d.SentenceBefore
+			}
+			if d.SentenceAfter != nil {
+				sentence.After = *d.SentenceAfter
+			}
+		}
 		intents = append(intents, ProposalIntent{ID: iid, Slug: d.Slug, Name: d.Name, Description: d.Description, Change: d.Change, UseCase: useCase,
-			Provability: d.Provability, BeyondProofReason: reason, Source: src, Replaces: replaces, Status: "proposed", Approvals: []string{}, Views: views})
+			Provability: d.Provability, BeyondProofReason: reason, Source: src, Replaces: replaces, Status: "proposed", Approvals: []string{}, Views: views, Sentence: sentence, Kinds: kinds})
 	}
 
 	// Exactly one UseCaseChange per touched use case; kinds must fit together.
@@ -738,6 +781,25 @@ func ProposalFromExtraction(in ProposeInput, out ProposeOut) (Proposal, error) {
 		existing := findUseCase(useCases, func(u UseCase) bool { return u.ID == uc })
 		if entry.Change != "remove" && strings.TrimSpace(entry.After) == "" {
 			problems = append(problems, fmt.Sprintf("%s (%s): %s needs the complete after description", uc, slug, entry.Change))
+		}
+		for _, i := range its {
+			if i.Sentence == nil {
+				continue
+			}
+			before, after := i.Sentence.Before, i.Sentence.After
+			description := ""
+			if existing != nil {
+				description = existing.Description
+			}
+			if before != "" && !strings.Contains(description, before) {
+				problems = append(problems, fmt.Sprintf("%s: sentenceBefore is not in %s's description: \"%s\"", i.ID, uc, before))
+			}
+			if after != "" && !strings.Contains(entry.After, after) {
+				problems = append(problems, fmt.Sprintf("%s: sentenceAfter is not in %s's after: \"%s\"", i.ID, uc, after))
+			}
+			if before == "" && after == "" {
+				problems = append(problems, fmt.Sprintf("%s: sentenceBefore and sentenceAfter are both empty", i.ID))
+			}
 		}
 		name := entry.Name
 		if name == "" && existing != nil {
@@ -858,7 +920,8 @@ func CarryProposalReview(previous, next Proposal) Proposal {
 	out := clone(next)
 	keyIn := func(p Proposal, i ProposalIntent, d string) string {
 		views, _ := CanonicalJSON(nonNil(i.Views))
-		return i.Change + "|" + UseCaseSlugOf(p, i.UseCase) + "|" + normWS(d) + "|" + views
+		kinds, _ := CanonicalJSON(nonNil(i.Kinds))
+		return i.Change + "|" + UseCaseSlugOf(p, i.UseCase) + "|" + normWS(d) + "|" + views + "|" + kinds
 	}
 	reviewed := []ProposalIntent{}
 	for _, i := range previous.Intents {
@@ -1211,11 +1274,25 @@ func (r *ProposalReview) ApproveAll() *ProposalReview {
 	return r.Approve(ids...)
 }
 
-// Amend rewrites an intent. It needs approval again; its use case's after becomes stale.
-func (r *ProposalReview) Amend(id, description string) *ProposalReview {
+// Amend rewrites an intent, and its kinds when any are given (P-025, D1). It needs approval again; its use case's
+// after becomes stale.
+func (r *ProposalReview) Amend(id, description string, kinds ...string) *ProposalReview {
 	it := r.intent(id)
 	if r.err != nil {
 		return r
+	}
+	bad := []string{}
+	for _, k := range kinds {
+		if !IsIntentKind(k) {
+			bad = append(bad, fmt.Sprintf("%q", k))
+		}
+	}
+	if len(bad) > 0 {
+		r.err = fmt.Errorf("unknown kind %s (kinds: %s)", strings.Join(bad, ", "), strings.Join(IntentKinds, ", "))
+		return r
+	}
+	if len(kinds) > 0 {
+		it.Kinds = orderKinds(kinds)
 	}
 	if it.OriginalDescription == "" {
 		it.OriginalDescription = it.Description

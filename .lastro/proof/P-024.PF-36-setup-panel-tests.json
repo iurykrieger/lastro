@@ -1,0 +1,43 @@
+{
+  "id": "P-024.PF-36",
+  "slug": "setup-panel-tests",
+  "name": "The setup panel lists the tools",
+  "description": "The Playwright test that opens Set up this demonstration and reads each tool's status and users exists.",
+  "intent": "P-024.I-24",
+  "useCase": "UC-104",
+  "model": "pr_ui_tests",
+  "subject": "pr_ui_tests",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "in",
+      "args": [
+        {
+          "var": "in.test"
+        },
+        {
+          "const": "could-not-build"
+        }
+      ]
+    },
+    "ensures": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "out.present"
+        },
+        {
+          "const": true
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "Set up this demonstration opens a panel listing the repository's demonstration tools",
+    "each with its status and the demonstrations that use it"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

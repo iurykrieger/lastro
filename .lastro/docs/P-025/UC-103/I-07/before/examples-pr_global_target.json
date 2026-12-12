@@ -1,0 +1,1255 @@
+{
+  "model": "pr_global_target",
+  "subject": "pr_global_target",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "built1": false,
+        "built2": false,
+        "built3": false,
+        "hasGlobal": false,
+        "n": 1,
+        "stale": false
+      },
+      "before": {
+        "target": false
+      }
+    },
+    {
+      "input": {
+        "built1": false,
+        "built2": false,
+        "built3": false,
+        "hasGlobal": false,
+        "n": 1,
+        "stale": true
+      },
+      "before": {
+        "target": false
+      }
+    },
+    {
+      "input": {
+        "built1": false,
+        "built2": false,
+        "built3": false,
+        "hasGlobal": false,
+        "n": 2,
+        "stale": false
+      },
+      "before": {
+        "target": false
+      }
+    },
+    {
+      "input": {
+        "built1": false,
+        "built2": false,
+        "built3": false,
+        "hasGlobal": false,
+        "n": 2,
+        "stale": true
+      },
+      "before": {
+        "target": false
+      }
+    },
+    {
+      "input": {
+        "built1": false,
+        "built2": false,
+        "built3": false,
+        "hasGlobal": false,
+        "n": 3,
+        "stale": false
+      },
+      "before": {
+        "target": false
+      }
+    },
+    {
+      "input": {
+        "built1": false,
+        "built2": false,
+        "built3": false,
+        "hasGlobal": false,
+        "n": 3,
+        "stale": true
+      },
+      "before": {
+        "target": false
+      }
+    },
+    {
+      "input": {
+        "built1": false,
+        "built2": false,
+        "built3": false,
+        "hasGlobal": true,
+        "n": 1,
+        "stale": false
+      },
+      "before": {
+        "target": false
+      }
+    },
+    {
+      "input": {
+        "built1": false,
+        "built2": false,
+        "built3": false,
+        "hasGlobal": true,
+        "n": 1,
+        "stale": true
+      },
+      "before": {
+        "target": false
+      }
+    },
+    {
+      "input": {
+        "built1": false,
+        "built2": false,
+        "built3": false,
+        "hasGlobal": true,
+        "n": 2,
+        "stale": false
+      },
+      "before": {
+        "target": false
+      }
+    },
+    {
+      "input": {
+        "built1": false,
+        "built2": false,
+        "built3": false,
+        "hasGlobal": true,
+        "n": 2,
+        "stale": true
+      },
+      "before": {
+        "target": false
+      }
+    },
+    {
+      "input": {
+        "built1": false,
+        "built2": false,
+        "built3": false,
+        "hasGlobal": true,
+        "n": 3,
+        "stale": false
+      },
+      "before": {
+        "target": false
+      }
+    },
+    {
+      "input": {
+        "built1": false,
+        "built2": false,
+        "built3": false,
+        "hasGlobal": true,
+        "n": 3,
+        "stale": true
+      },
+      "before": {
+        "target": false
+      }
+    },
+    {
+      "input": {
+        "built1": false,
+        "built2": false,
+        "built3": true,
+        "hasGlobal": false,
+        "n": 1,
+        "stale": false
+      },
+      "before": {
+        "target": false
+      }
+    },
+    {
+      "input": {
+        "built1": false,
+        "built2": false,
+        "built3": true,
+        "hasGlobal": false,
+        "n": 1,
+        "stale": true
+      },
+      "before": {
+        "target": false
+      }
+    },
+    {
+      "input": {
+        "built1": false,
+        "built2": false,
+        "built3": true,
+        "hasGlobal": false,
+        "n": 2,
+        "stale": false
+      },
+      "before": {
+        "target": false
+      }
+    },
+    {
+      "input": {
+        "built1": false,
+        "built2": false,
+        "built3": true,
+        "hasGlobal": false,
+        "n": 2,
+        "stale": true
+      },
+      "before": {
+        "target": false
+      }
+    },
+    {
+      "input": {
+        "built1": false,
+        "built2": false,
+        "built3": true,
+        "hasGlobal": false,
+        "n": 3,
+        "stale": false
+      },
+      "before": {
+        "target": false
+      }
+    },
+    {
+      "input": {
+        "built1": false,
+        "built2": false,
+        "built3": true,
+        "hasGlobal": false,
+        "n": 3,
+        "stale": true
+      },
+      "before": {
+        "target": false
+      }
+    },
+    {
+      "input": {
+        "built1": false,
+        "built2": false,
+        "built3": true,
+        "hasGlobal": true,
+        "n": 1,
+        "stale": false
+      },
+      "before": {
+        "target": false
+      }
+    },
+    {
+      "input": {
+        "built1": false,
+        "built2": false,
+        "built3": true,
+        "hasGlobal": true,
+        "n": 1,
+        "stale": true
+      },
+      "before": {
+        "target": false
+      }
+    },
+    {
+      "input": {
+        "built1": false,
+        "built2": false,
+        "built3": true,
+        "hasGlobal": true,
+        "n": 2,
+        "stale": false
+      },
+      "before": {
+        "target": false
+      }
+    },
+    {
+      "input": {
+        "built1": false,
+        "built2": false,
+        "built3": true,
+        "hasGlobal": true,
+        "n": 2,
+        "stale": true
+      },
+      "before": {
+        "target": false
+      }
+    },
+    {
+      "input": {
+        "built1": false,
+        "built2": false,
+        "built3": true,
+        "hasGlobal": true,
+        "n": 3,
+        "stale": false
+      },
+      "before": {
+        "target": false
+      }
+    },
+    {
+      "input": {
+        "built1": false,
+        "built2": false,
+        "built3": true,
+        "hasGlobal": true,
+        "n": 3,
+        "stale": true
+      },
+      "before": {
+        "target": false
+      }
+    },
+    {
+      "input": {
+        "built1": false,
+        "built2": true,
+        "built3": false,
+        "hasGlobal": false,
+        "n": 1,
+        "stale": false
+      },
+      "before": {
+        "target": false
+      }
+    },
+    {
+      "input": {
+        "built1": false,
+        "built2": true,
+        "built3": false,
+        "hasGlobal": false,
+        "n": 1,
+        "stale": true
+      },
+      "before": {
+        "target": false
+      }
+    },
+    {
+      "input": {
+        "built1": false,
+        "built2": true,
+        "built3": false,
+        "hasGlobal": false,
+        "n": 2,
+        "stale": false
+      },
+      "before": {
+        "target": false
+      }
+    },
+    {
+      "input": {
+        "built1": false,
+        "built2": true,
+        "built3": false,
+        "hasGlobal": false,
+        "n": 2,
+        "stale": true
+      },
+      "before": {
+        "target": false
+      }
+    },
+    {
+      "input": {
+        "built1": false,
+        "built2": true,
+        "built3": false,
+        "hasGlobal": false,
+        "n": 3,
+        "stale": false
+      },
+      "before": {
+        "target": false
+      }
+    },
+    {
+      "input": {
+        "built1": false,
+        "built2": true,
+        "built3": false,
+        "hasGlobal": false,
+        "n": 3,
+        "stale": true
+      },
+      "before": {
+        "target": false
+      }
+    },
+    {
+      "input": {
+        "built1": false,
+        "built2": true,
+        "built3": false,
+        "hasGlobal": true,
+        "n": 1,
+        "stale": false
+      },
+      "before": {
+        "target": false
+      }
+    },
+    {
+      "input": {
+        "built1": false,
+        "built2": true,
+        "built3": false,
+        "hasGlobal": true,
+        "n": 1,
+        "stale": true
+      },
+      "before": {
+        "target": false
+      }
+    },
+    {
+      "input": {
+        "built1": false,
+        "built2": true,
+        "built3": false,
+        "hasGlobal": true,
+        "n": 2,
+        "stale": false
+      },
+      "before": {
+        "target": false
+      }
+    },
+    {
+      "input": {
+        "built1": false,
+        "built2": true,
+        "built3": false,
+        "hasGlobal": true,
+        "n": 2,
+        "stale": true
+      },
+      "before": {
+        "target": false
+      }
+    },
+    {
+      "input": {
+        "built1": false,
+        "built2": true,
+        "built3": false,
+        "hasGlobal": true,
+        "n": 3,
+        "stale": false
+      },
+      "before": {
+        "target": false
+      }
+    },
+    {
+      "input": {
+        "built1": false,
+        "built2": true,
+        "built3": false,
+        "hasGlobal": true,
+        "n": 3,
+        "stale": true
+      },
+      "before": {
+        "target": false
+      }
+    },
+    {
+      "input": {
+        "built1": false,
+        "built2": true,
+        "built3": true,
+        "hasGlobal": false,
+        "n": 1,
+        "stale": false
+      },
+      "before": {
+        "target": false
+      }
+    },
+    {
+      "input": {
+        "built1": false,
+        "built2": true,
+        "built3": true,
+        "hasGlobal": false,
+        "n": 1,
+        "stale": true
+      },
+      "before": {
+        "target": false
+      }
+    },
+    {
+      "input": {
+        "built1": false,
+        "built2": true,
+        "built3": true,
+        "hasGlobal": false,
+        "n": 2,
+        "stale": false
+      },
+      "before": {
+        "target": false
+      }
+    },
+    {
+      "input": {
+        "built1": false,
+        "built2": true,
+        "built3": true,
+        "hasGlobal": false,
+        "n": 2,
+        "stale": true
+      },
+      "before": {
+        "target": false
+      }
+    },
+    {
+      "input": {
+        "built1": false,
+        "built2": true,
+        "built3": true,
+        "hasGlobal": false,
+        "n": 3,
+        "stale": false
+      },
+      "before": {
+        "target": false
+      }
+    },
+    {
+      "input": {
+        "built1": false,
+        "built2": true,
+        "built3": true,
+        "hasGlobal": false,
+        "n": 3,
+        "stale": true
+      },
+      "before": {
+        "target": false
+      }
+    },
+    {
+      "input": {
+        "built1": false,
+        "built2": true,
+        "built3": true,
+        "hasGlobal": true,
+        "n": 1,
+        "stale": false
+      },
+      "before": {
+        "target": false
+      }
+    },
+    {
+      "input": {
+        "built1": false,
+        "built2": true,
+        "built3": true,
+        "hasGlobal": true,
+        "n": 1,
+        "stale": true
+      },
+      "before": {
+        "target": false
+      }
+    },
+    {
+      "input": {
+        "built1": false,
+        "built2": true,
+        "built3": true,
+        "hasGlobal": true,
+        "n": 2,
+        "stale": false
+      },
+      "before": {
+        "target": false
+      }
+    },
+    {
+      "input": {
+        "built1": false,
+        "built2": true,
+        "built3": true,
+        "hasGlobal": true,
+        "n": 2,
+        "stale": true
+      },
+      "before": {
+        "target": false
+      }
+    },
+    {
+      "input": {
+        "built1": false,
+        "built2": true,
+        "built3": true,
+        "hasGlobal": true,
+        "n": 3,
+        "stale": false
+      },
+      "before": {
+        "target": false
+      }
+    },
+    {
+      "input": {
+        "built1": false,
+        "built2": true,
+        "built3": true,
+        "hasGlobal": true,
+        "n": 3,
+        "stale": true
+      },
+      "before": {
+        "target": false
+      }
+    },
+    {
+      "input": {
+        "built1": true,
+        "built2": false,
+        "built3": false,
+        "hasGlobal": false,
+        "n": 1,
+        "stale": false
+      },
+      "before": {
+        "target": true
+      }
+    },
+    {
+      "input": {
+        "built1": true,
+        "built2": false,
+        "built3": false,
+        "hasGlobal": false,
+        "n": 1,
+        "stale": true
+      },
+      "before": {
+        "target": true
+      }
+    },
+    {
+      "input": {
+        "built1": true,
+        "built2": false,
+        "built3": false,
+        "hasGlobal": false,
+        "n": 2,
+        "stale": false
+      },
+      "before": {
+        "target": false
+      }
+    },
+    {
+      "input": {
+        "built1": true,
+        "built2": false,
+        "built3": false,
+        "hasGlobal": false,
+        "n": 2,
+        "stale": true
+      },
+      "before": {
+        "target": false
+      }
+    },
+    {
+      "input": {
+        "built1": true,
+        "built2": false,
+        "built3": false,
+        "hasGlobal": false,
+        "n": 3,
+        "stale": false
+      },
+      "before": {
+        "target": false
+      }
+    },
+    {
+      "input": {
+        "built1": true,
+        "built2": false,
+        "built3": false,
+        "hasGlobal": false,
+        "n": 3,
+        "stale": true
+      },
+      "before": {
+        "target": false
+      }
+    },
+    {
+      "input": {
+        "built1": true,
+        "built2": false,
+        "built3": false,
+        "hasGlobal": true,
+        "n": 1,
+        "stale": false
+      },
+      "before": {
+        "target": false
+      }
+    },
+    {
+      "input": {
+        "built1": true,
+        "built2": false,
+        "built3": false,
+        "hasGlobal": true,
+        "n": 1,
+        "stale": true
+      },
+      "before": {
+        "target": true
+      }
+    },
+    {
+      "input": {
+        "built1": true,
+        "built2": false,
+        "built3": false,
+        "hasGlobal": true,
+        "n": 2,
+        "stale": false
+      },
+      "before": {
+        "target": false
+      }
+    },
+    {
+      "input": {
+        "built1": true,
+        "built2": false,
+        "built3": false,
+        "hasGlobal": true,
+        "n": 2,
+        "stale": true
+      },
+      "before": {
+        "target": false
+      }
+    },
+    {
+      "input": {
+        "built1": true,
+        "built2": false,
+        "built3": false,
+        "hasGlobal": true,
+        "n": 3,
+        "stale": false
+      },
+      "before": {
+        "target": false
+      }
+    },
+    {
+      "input": {
+        "built1": true,
+        "built2": false,
+        "built3": false,
+        "hasGlobal": true,
+        "n": 3,
+        "stale": true
+      },
+      "before": {
+        "target": false
+      }
+    },
+    {
+      "input": {
+        "built1": true,
+        "built2": false,
+        "built3": true,
+        "hasGlobal": false,
+        "n": 1,
+        "stale": false
+      },
+      "before": {
+        "target": true
+      }
+    },
+    {
+      "input": {
+        "built1": true,
+        "built2": false,
+        "built3": true,
+        "hasGlobal": false,
+        "n": 1,
+        "stale": true
+      },
+      "before": {
+        "target": true
+      }
+    },
+    {
+      "input": {
+        "built1": true,
+        "built2": false,
+        "built3": true,
+        "hasGlobal": false,
+        "n": 2,
+        "stale": false
+      },
+      "before": {
+        "target": false
+      }
+    },
+    {
+      "input": {
+        "built1": true,
+        "built2": false,
+        "built3": true,
+        "hasGlobal": false,
+        "n": 2,
+        "stale": true
+      },
+      "before": {
+        "target": false
+      }
+    },
+    {
+      "input": {
+        "built1": true,
+        "built2": false,
+        "built3": true,
+        "hasGlobal": false,
+        "n": 3,
+        "stale": false
+      },
+      "before": {
+        "target": false
+      }
+    },
+    {
+      "input": {
+        "built1": true,
+        "built2": false,
+        "built3": true,
+        "hasGlobal": false,
+        "n": 3,
+        "stale": true
+      },
+      "before": {
+        "target": false
+      }
+    },
+    {
+      "input": {
+        "built1": true,
+        "built2": false,
+        "built3": true,
+        "hasGlobal": true,
+        "n": 1,
+        "stale": false
+      },
+      "before": {
+        "target": false
+      }
+    },
+    {
+      "input": {
+        "built1": true,
+        "built2": false,
+        "built3": true,
+        "hasGlobal": true,
+        "n": 1,
+        "stale": true
+      },
+      "before": {
+        "target": true
+      }
+    },
+    {
+      "input": {
+        "built1": true,
+        "built2": false,
+        "built3": true,
+        "hasGlobal": true,
+        "n": 2,
+        "stale": false
+      },
+      "before": {
+        "target": false
+      }
+    },
+    {
+      "input": {
+        "built1": true,
+        "built2": false,
+        "built3": true,
+        "hasGlobal": true,
+        "n": 2,
+        "stale": true
+      },
+      "before": {
+        "target": false
+      }
+    },
+    {
+      "input": {
+        "built1": true,
+        "built2": false,
+        "built3": true,
+        "hasGlobal": true,
+        "n": 3,
+        "stale": false
+      },
+      "before": {
+        "target": false
+      }
+    },
+    {
+      "input": {
+        "built1": true,
+        "built2": false,
+        "built3": true,
+        "hasGlobal": true,
+        "n": 3,
+        "stale": true
+      },
+      "before": {
+        "target": false
+      }
+    },
+    {
+      "input": {
+        "built1": true,
+        "built2": true,
+        "built3": false,
+        "hasGlobal": false,
+        "n": 1,
+        "stale": false
+      },
+      "before": {
+        "target": true
+      }
+    },
+    {
+      "input": {
+        "built1": true,
+        "built2": true,
+        "built3": false,
+        "hasGlobal": false,
+        "n": 1,
+        "stale": true
+      },
+      "before": {
+        "target": true
+      }
+    },
+    {
+      "input": {
+        "built1": true,
+        "built2": true,
+        "built3": false,
+        "hasGlobal": false,
+        "n": 2,
+        "stale": false
+      },
+      "before": {
+        "target": true
+      }
+    },
+    {
+      "input": {
+        "built1": true,
+        "built2": true,
+        "built3": false,
+        "hasGlobal": false,
+        "n": 2,
+        "stale": true
+      },
+      "before": {
+        "target": true
+      }
+    },
+    {
+      "input": {
+        "built1": true,
+        "built2": true,
+        "built3": false,
+        "hasGlobal": false,
+        "n": 3,
+        "stale": false
+      },
+      "before": {
+        "target": false
+      }
+    },
+    {
+      "input": {
+        "built1": true,
+        "built2": true,
+        "built3": false,
+        "hasGlobal": false,
+        "n": 3,
+        "stale": true
+      },
+      "before": {
+        "target": false
+      }
+    },
+    {
+      "input": {
+        "built1": true,
+        "built2": true,
+        "built3": false,
+        "hasGlobal": true,
+        "n": 1,
+        "stale": false
+      },
+      "before": {
+        "target": false
+      }
+    },
+    {
+      "input": {
+        "built1": true,
+        "built2": true,
+        "built3": false,
+        "hasGlobal": true,
+        "n": 1,
+        "stale": true
+      },
+      "before": {
+        "target": true
+      }
+    },
+    {
+      "input": {
+        "built1": true,
+        "built2": true,
+        "built3": false,
+        "hasGlobal": true,
+        "n": 2,
+        "stale": false
+      },
+      "before": {
+        "target": false
+      }
+    },
+    {
+      "input": {
+        "built1": true,
+        "built2": true,
+        "built3": false,
+        "hasGlobal": true,
+        "n": 2,
+        "stale": true
+      },
+      "before": {
+        "target": true
+      }
+    },
+    {
+      "input": {
+        "built1": true,
+        "built2": true,
+        "built3": false,
+        "hasGlobal": true,
+        "n": 3,
+        "stale": false
+      },
+      "before": {
+        "target": false
+      }
+    },
+    {
+      "input": {
+        "built1": true,
+        "built2": true,
+        "built3": false,
+        "hasGlobal": true,
+        "n": 3,
+        "stale": true
+      },
+      "before": {
+        "target": false
+      }
+    },
+    {
+      "input": {
+        "built1": true,
+        "built2": true,
+        "built3": true,
+        "hasGlobal": false,
+        "n": 1,
+        "stale": false
+      },
+      "before": {
+        "target": true
+      }
+    },
+    {
+      "input": {
+        "built1": true,
+        "built2": true,
+        "built3": true,
+        "hasGlobal": false,
+        "n": 1,
+        "stale": true
+      },
+      "before": {
+        "target": true
+      }
+    },
+    {
+      "input": {
+        "built1": true,
+        "built2": true,
+        "built3": true,
+        "hasGlobal": false,
+        "n": 2,
+        "stale": false
+      },
+      "before": {
+        "target": true
+      }
+    },
+    {
+      "input": {
+        "built1": true,
+        "built2": true,
+        "built3": true,
+        "hasGlobal": false,
+        "n": 2,
+        "stale": true
+      },
+      "before": {
+        "target": true
+      }
+    },
+    {
+      "input": {
+        "built1": true,
+        "built2": true,
+        "built3": true,
+        "hasGlobal": false,
+        "n": 3,
+        "stale": false
+      },
+      "before": {
+        "target": true
+      }
+    },
+    {
+      "input": {
+        "built1": true,
+        "built2": true,
+        "built3": true,
+        "hasGlobal": false,
+        "n": 3,
+        "stale": true
+      },
+      "before": {
+        "target": true
+      }
+    },
+    {
+      "input": {
+        "built1": true,
+        "built2": true,
+        "built3": true,
+        "hasGlobal": true,
+        "n": 1,
+        "stale": false
+      },
+      "before": {
+        "target": false
+      }
+    },
+    {
+      "input": {
+        "built1": true,
+        "built2": true,
+        "built3": true,
+        "hasGlobal": true,
+        "n": 1,
+        "stale": true
+      },
+      "before": {
+        "target": true
+      }
+    },
+    {
+      "input": {
+        "built1": true,
+        "built2": true,
+        "built3": true,
+        "hasGlobal": true,
+        "n": 2,
+        "stale": false
+      },
+      "before": {
+        "target": false
+      }
+    },
+    {
+      "input": {
+        "built1": true,
+        "built2": true,
+        "built3": true,
+        "hasGlobal": true,
+        "n": 2,
+        "stale": true
+      },
+      "before": {
+        "target": true
+      }
+    },
+    {
+      "input": {
+        "built1": true,
+        "built2": true,
+        "built3": true,
+        "hasGlobal": true,
+        "n": 3,
+        "stale": false
+      },
+      "before": {
+        "target": false
+      }
+    },
+    {
+      "input": {
+        "built1": true,
+        "built2": true,
+        "built3": true,
+        "hasGlobal": true,
+        "n": 3,
+        "stale": true
+      },
+      "before": {
+        "target": true
+      }
+    }
+  ]
+}

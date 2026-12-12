@@ -140,6 +140,17 @@ test("a deep link scrolls to its section", async ({ page }) => {
   await expect(page.locator("#exit-codes")).toBeInViewport();
 });
 
+test("the commands page explains intent kinds, their required demonstrations and the guides folder", async ({ page }) => {
+  await page.goto("#/cli/overview~intent-kinds");
+  await expect(page.locator("#intent-kinds")).toBeInViewport();
+  const table = page.locator("#intent-kinds ~ div table").first();
+  await expect(table.getByRole("row")).toHaveCount(10);
+  await expect(table.getByRole("row").filter({ hasText: "lifecycle" })).toContainText("State machine");
+  await expect(page.getByText("docs/demonstrations/", { exact: true }).first()).toBeAttached();
+  await expect(page.locator("figure[data-code]").filter({ has: page.locator("figcaption", { hasText: "kinds.ts" }) })).toContainText("requiredDemonstrations");
+  await expect(page.locator("figure[data-code]").filter({ has: page.locator("figcaption", { hasText: "guidesFor" }) })).toContainText('"missing": true');
+});
+
 test("the quickstart shows the real counterexample and receipt", async ({ page }) => {
   await page.goto("#/quickstart");
   await expect(page.getByText('"status": "not-proved"')).toBeVisible();

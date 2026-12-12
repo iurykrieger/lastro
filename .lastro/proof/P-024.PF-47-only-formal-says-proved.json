@@ -1,0 +1,85 @@
+{
+  "id": "P-024.PF-47",
+  "slug": "only-formal-says-proved",
+  "name": "Only Formal says proved",
+  "description": "The Formal tag goes only to a clause or a machine checked over every input of its domain, never to one evidenced on samples or to an empirical check.",
+  "intent": "P-024.I-32",
+  "useCase": "UC-078",
+  "model": "pr_proof_kind",
+  "subject": "pr_proof_kind",
+  "check": {
+    "kind": "clause",
+    "ensures": {
+      "op": "implies",
+      "args": [
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "out.kind"
+            },
+            {
+              "const": "formal"
+            }
+          ]
+        },
+        {
+          "op": "and",
+          "args": [
+            {
+              "op": "in",
+              "args": [
+                {
+                  "var": "in.check"
+                },
+                {
+                  "const": "clause"
+                },
+                {
+                  "const": "machine"
+                }
+              ]
+            },
+            {
+              "op": "not",
+              "args": [
+                {
+                  "op": "in",
+                  "args": [
+                    {
+                      "var": "in.verdict"
+                    },
+                    {
+                      "const": "evidenced"
+                    },
+                    {
+                      "const": "weak"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "op": "eq",
+              "args": [
+                {
+                  "var": "in.evidence"
+                },
+                {
+                  "const": "formal"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "Only Formal says proved"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

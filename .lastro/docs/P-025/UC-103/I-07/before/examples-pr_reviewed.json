@@ -1,0 +1,775 @@
+{
+  "model": "pr_reviewed",
+  "subject": "pr_reviewed",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "mine": false,
+        "myComment": false,
+        "myThread": false,
+        "others": 0,
+        "status": "proposed"
+      },
+      "before": {
+        "acted": false
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "myComment": false,
+        "myThread": false,
+        "others": 0,
+        "status": "approved"
+      },
+      "before": {
+        "acted": false
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "myComment": false,
+        "myThread": false,
+        "others": 0,
+        "status": "amended"
+      },
+      "before": {
+        "acted": false
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "myComment": false,
+        "myThread": false,
+        "others": 0,
+        "status": "rejected"
+      },
+      "before": {
+        "acted": true
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "myComment": false,
+        "myThread": false,
+        "others": 1,
+        "status": "proposed"
+      },
+      "before": {
+        "acted": false
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "myComment": false,
+        "myThread": false,
+        "others": 1,
+        "status": "approved"
+      },
+      "before": {
+        "acted": false
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "myComment": false,
+        "myThread": false,
+        "others": 1,
+        "status": "amended"
+      },
+      "before": {
+        "acted": false
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "myComment": false,
+        "myThread": false,
+        "others": 1,
+        "status": "rejected"
+      },
+      "before": {
+        "acted": false
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "myComment": false,
+        "myThread": true,
+        "others": 0,
+        "status": "proposed"
+      },
+      "before": {
+        "acted": true
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "myComment": false,
+        "myThread": true,
+        "others": 0,
+        "status": "approved"
+      },
+      "before": {
+        "acted": true
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "myComment": false,
+        "myThread": true,
+        "others": 0,
+        "status": "amended"
+      },
+      "before": {
+        "acted": true
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "myComment": false,
+        "myThread": true,
+        "others": 0,
+        "status": "rejected"
+      },
+      "before": {
+        "acted": true
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "myComment": false,
+        "myThread": true,
+        "others": 1,
+        "status": "proposed"
+      },
+      "before": {
+        "acted": true
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "myComment": false,
+        "myThread": true,
+        "others": 1,
+        "status": "approved"
+      },
+      "before": {
+        "acted": true
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "myComment": false,
+        "myThread": true,
+        "others": 1,
+        "status": "amended"
+      },
+      "before": {
+        "acted": true
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "myComment": false,
+        "myThread": true,
+        "others": 1,
+        "status": "rejected"
+      },
+      "before": {
+        "acted": true
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "myComment": true,
+        "myThread": false,
+        "others": 0,
+        "status": "proposed"
+      },
+      "before": {
+        "acted": true
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "myComment": true,
+        "myThread": false,
+        "others": 0,
+        "status": "approved"
+      },
+      "before": {
+        "acted": true
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "myComment": true,
+        "myThread": false,
+        "others": 0,
+        "status": "amended"
+      },
+      "before": {
+        "acted": true
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "myComment": true,
+        "myThread": false,
+        "others": 0,
+        "status": "rejected"
+      },
+      "before": {
+        "acted": true
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "myComment": true,
+        "myThread": false,
+        "others": 1,
+        "status": "proposed"
+      },
+      "before": {
+        "acted": true
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "myComment": true,
+        "myThread": false,
+        "others": 1,
+        "status": "approved"
+      },
+      "before": {
+        "acted": true
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "myComment": true,
+        "myThread": false,
+        "others": 1,
+        "status": "amended"
+      },
+      "before": {
+        "acted": true
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "myComment": true,
+        "myThread": false,
+        "others": 1,
+        "status": "rejected"
+      },
+      "before": {
+        "acted": true
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "myComment": true,
+        "myThread": true,
+        "others": 0,
+        "status": "proposed"
+      },
+      "before": {
+        "acted": true
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "myComment": true,
+        "myThread": true,
+        "others": 0,
+        "status": "approved"
+      },
+      "before": {
+        "acted": true
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "myComment": true,
+        "myThread": true,
+        "others": 0,
+        "status": "amended"
+      },
+      "before": {
+        "acted": true
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "myComment": true,
+        "myThread": true,
+        "others": 0,
+        "status": "rejected"
+      },
+      "before": {
+        "acted": true
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "myComment": true,
+        "myThread": true,
+        "others": 1,
+        "status": "proposed"
+      },
+      "before": {
+        "acted": true
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "myComment": true,
+        "myThread": true,
+        "others": 1,
+        "status": "approved"
+      },
+      "before": {
+        "acted": true
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "myComment": true,
+        "myThread": true,
+        "others": 1,
+        "status": "amended"
+      },
+      "before": {
+        "acted": true
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "myComment": true,
+        "myThread": true,
+        "others": 1,
+        "status": "rejected"
+      },
+      "before": {
+        "acted": true
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "myComment": false,
+        "myThread": false,
+        "others": 0,
+        "status": "proposed"
+      },
+      "before": {
+        "acted": true
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "myComment": false,
+        "myThread": false,
+        "others": 0,
+        "status": "approved"
+      },
+      "before": {
+        "acted": true
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "myComment": false,
+        "myThread": false,
+        "others": 0,
+        "status": "amended"
+      },
+      "before": {
+        "acted": true
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "myComment": false,
+        "myThread": false,
+        "others": 0,
+        "status": "rejected"
+      },
+      "before": {
+        "acted": true
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "myComment": false,
+        "myThread": false,
+        "others": 1,
+        "status": "proposed"
+      },
+      "before": {
+        "acted": true
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "myComment": false,
+        "myThread": false,
+        "others": 1,
+        "status": "approved"
+      },
+      "before": {
+        "acted": true
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "myComment": false,
+        "myThread": false,
+        "others": 1,
+        "status": "amended"
+      },
+      "before": {
+        "acted": true
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "myComment": false,
+        "myThread": false,
+        "others": 1,
+        "status": "rejected"
+      },
+      "before": {
+        "acted": true
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "myComment": false,
+        "myThread": true,
+        "others": 0,
+        "status": "proposed"
+      },
+      "before": {
+        "acted": true
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "myComment": false,
+        "myThread": true,
+        "others": 0,
+        "status": "approved"
+      },
+      "before": {
+        "acted": true
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "myComment": false,
+        "myThread": true,
+        "others": 0,
+        "status": "amended"
+      },
+      "before": {
+        "acted": true
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "myComment": false,
+        "myThread": true,
+        "others": 0,
+        "status": "rejected"
+      },
+      "before": {
+        "acted": true
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "myComment": false,
+        "myThread": true,
+        "others": 1,
+        "status": "proposed"
+      },
+      "before": {
+        "acted": true
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "myComment": false,
+        "myThread": true,
+        "others": 1,
+        "status": "approved"
+      },
+      "before": {
+        "acted": true
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "myComment": false,
+        "myThread": true,
+        "others": 1,
+        "status": "amended"
+      },
+      "before": {
+        "acted": true
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "myComment": false,
+        "myThread": true,
+        "others": 1,
+        "status": "rejected"
+      },
+      "before": {
+        "acted": true
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "myComment": true,
+        "myThread": false,
+        "others": 0,
+        "status": "proposed"
+      },
+      "before": {
+        "acted": true
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "myComment": true,
+        "myThread": false,
+        "others": 0,
+        "status": "approved"
+      },
+      "before": {
+        "acted": true
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "myComment": true,
+        "myThread": false,
+        "others": 0,
+        "status": "amended"
+      },
+      "before": {
+        "acted": true
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "myComment": true,
+        "myThread": false,
+        "others": 0,
+        "status": "rejected"
+      },
+      "before": {
+        "acted": true
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "myComment": true,
+        "myThread": false,
+        "others": 1,
+        "status": "proposed"
+      },
+      "before": {
+        "acted": true
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "myComment": true,
+        "myThread": false,
+        "others": 1,
+        "status": "approved"
+      },
+      "before": {
+        "acted": true
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "myComment": true,
+        "myThread": false,
+        "others": 1,
+        "status": "amended"
+      },
+      "before": {
+        "acted": true
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "myComment": true,
+        "myThread": false,
+        "others": 1,
+        "status": "rejected"
+      },
+      "before": {
+        "acted": true
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "myComment": true,
+        "myThread": true,
+        "others": 0,
+        "status": "proposed"
+      },
+      "before": {
+        "acted": true
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "myComment": true,
+        "myThread": true,
+        "others": 0,
+        "status": "approved"
+      },
+      "before": {
+        "acted": true
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "myComment": true,
+        "myThread": true,
+        "others": 0,
+        "status": "amended"
+      },
+      "before": {
+        "acted": true
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "myComment": true,
+        "myThread": true,
+        "others": 0,
+        "status": "rejected"
+      },
+      "before": {
+        "acted": true
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "myComment": true,
+        "myThread": true,
+        "others": 1,
+        "status": "proposed"
+      },
+      "before": {
+        "acted": true
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "myComment": true,
+        "myThread": true,
+        "others": 1,
+        "status": "approved"
+      },
+      "before": {
+        "acted": true
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "myComment": true,
+        "myThread": true,
+        "others": 1,
+        "status": "amended"
+      },
+      "before": {
+        "acted": true
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "myComment": true,
+        "myThread": true,
+        "others": 1,
+        "status": "rejected"
+      },
+      "before": {
+        "acted": true
+      }
+    }
+  ]
+}

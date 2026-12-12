@@ -1,0 +1,71 @@
+{
+  "id": "P-025.PF-27",
+  "slug": "menu-mark",
+  "name": "The menu marks an intent missing a required demonstration",
+  "description": "An intent gets the red mark in the side menu exactly when one of its required types has no built demonstration.",
+  "intent": "P-025.I-11",
+  "useCase": "UC-103",
+  "model": "ik_review_marks",
+  "subject": "ik_review_marks",
+  "check": {
+    "kind": "clause",
+    "ensures": {
+      "op": "iff",
+      "args": [
+        {
+          "var": "out.mark"
+        },
+        {
+          "op": "or",
+          "args": [
+            {
+              "op": "and",
+              "args": [
+                {
+                  "var": "in.ui"
+                },
+                {
+                  "op": "neq",
+                  "args": [
+                    {
+                      "var": "in.shot"
+                    },
+                    {
+                      "const": "built"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "op": "and",
+              "args": [
+                {
+                  "var": "in.logic"
+                },
+                {
+                  "op": "neq",
+                  "args": [
+                    {
+                      "var": "in.examples"
+                    },
+                    {
+                      "const": "built"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "uma intent que não tem construídas todas as suas demonstrações obrigatórias leva uma marca vermelha"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

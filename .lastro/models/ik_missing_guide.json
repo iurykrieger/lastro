@@ -1,0 +1,1 @@
+{"name":"ik_missing_guide","inputs":{"present":{"type":"bool"},"task":{"type":"enum","values":["build","setup"]}},"outputs":{"missing":{"type":"bool"},"asksToWrite":{"type":"bool"}}}

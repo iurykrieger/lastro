@@ -1,0 +1,43 @@
+{
+  "id": "P-024.PF-02",
+  "slug": "id-pill-tests",
+  "name": "Ids are small pills, headings show names",
+  "description": "The Playwright test that finds feature and intent ids as mono pills in menu rows and cards, and no id in any heading, exists.",
+  "intent": "P-024.I-02",
+  "useCase": "UC-102",
+  "model": "pr_ui_tests",
+  "subject": "pr_ui_tests",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "in",
+      "args": [
+        {
+          "var": "in.test"
+        },
+        {
+          "const": "feature-words-and-pills"
+        }
+      ]
+    },
+    "ensures": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "out.present"
+        },
+        {
+          "const": true
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "shown only as a small mono pill",
+    "headings and sentences show the name alone"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

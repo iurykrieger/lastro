@@ -1,0 +1,30 @@
+{
+  "required": [
+    "slug",
+    "name",
+    "description",
+    "change",
+    "useCase",
+    "provability",
+    "beyondProofReason",
+    "quote",
+    "sentenceBefore",
+    "sentenceAfter",
+    "replaces",
+    "views"
+  ],
+  "properties": {
+    "slug": "string",
+    "name": "string",
+    "description": "string",
+    "change": "string",
+    "useCase": "string",
+    "provability": "string",
+    "beyondProofReason": "string",
+    "quote": "string",
+    "sentenceBefore": "string",
+    "sentenceAfter": "string",
+    "replaces": "array",
+    "views": "array"
+  }
+}

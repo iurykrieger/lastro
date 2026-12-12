@@ -1,0 +1,10 @@
+{
+  "id": "UC-101",
+  "slug": "lay-out-the-review-app-across-the-screen",
+  "name": "Lay out the review app across the screen",
+  "description": "The review app's pages fill the window's width with a fixed side margin and the sidebar on the left. On the proposal page, from 1024 px the Changes tab shows its side menu and the selected feature or intent side by side, and below 1024 px the menu sits above the content; the reviewer can drag the border between the menu and the content and the width is remembered on that machine. The proposals and features lists show status, stage, counts and dates as columns of each row. Descriptions, quotes and prose keep a line length of about 75 characters inside their column. Nothing scrolls sideways at any width.",
+  "history": [
+    "P-015",
+    "P-024"
+  ]
+}

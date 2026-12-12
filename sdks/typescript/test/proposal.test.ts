@@ -609,3 +609,93 @@ test("proposalStage: the stage of every status, review and run history, as in th
   if (process.env.LASTRO_WRITE_FIXTURES) writeFileSync(url, JSON.stringify(fixture, null, 2) + "\n");
   assert.deepEqual(JSON.parse(readFileSync(url, "utf8")), JSON.parse(JSON.stringify(fixture)));
 });
+
+test("cli: demonstrate hands each intent's demonstrations to the agent, then the feature's global one, and keeps them in .lastro/", async () => {
+  const dir = mkdtempSync(join(tmpdir(), "lastro-"));
+  const ws = ["--dir", join(dir, ".lastro"), "--llm", "handoff"];
+  writeFileSync(join(dir, "prose.md"), `# Shipping\n\n${PROSE_1}\n`);
+  await cli(["init", ...ws]);
+  let r = await cli(["propose", join(dir, "prose.md"), "--section", "Shipping", "--as", "ana", ...ws]);
+  writeFileSync(r.body.answer as string, JSON.stringify(EXTRACT_1));
+  await cli(["propose", join(dir, "prose.md"), "--section", "Shipping", "--as", "ana", ...ws]);
+
+  // --llm anthropic is ignored: building evidence is always the calling agent's work.
+  r = await cli(["demonstrate", "P-001", "--dir", join(dir, ".lastro"), "--llm", "anthropic"]);
+  assert.equal(r.code, 3);
+  assert.equal(r.body.step, "demonstrate");
+  const req = JSON.parse(readFileSync(r.body.request as string, "utf8")) as { user: string };
+  const user = JSON.parse(req.user) as { folder: string; targets: { intent: string }[] };
+  assert.equal(user.folder, ".lastro/demonstrations/P-001");
+  assert.deepEqual(user.targets.map((t) => t.intent), ["P-001.I-01", "P-001.I-02", "P-001.I-03"]);
+
+  const demo = (intent: string, status: string, files: string[] = []) => ({
+    intent, useCase: "UC-001", kind: "examples", title: "Fee by subtotal", status, before: [], after: files,
+    rows: status === "built" ? [{ input: "subtotal 100", before: "15", after: "0", changed: true }] : [],
+    tools: ["code"], steps: [{ step: "read the fee rule", ok: status === "built", missing: status === "built" ? "" : "a running app" }],
+  });
+  writeFileSync(r.body.answer as string, JSON.stringify({ demonstrations: [demo("I-01", "built"), demo("P-001.I-02", "built"), demo("P-001.I-03", "failed")], tools: [{ id: "code", name: "Reading the code", status: "ready", note: "" }] }));
+  r = await cli(["demonstrate", "P-001", ...ws]);
+  assert.equal(r.code, 1, JSON.stringify(r.body));
+  assert.equal(r.body.status, "needs-setup");
+  const saved = JSON.parse(readFileSync(join(dir, ".lastro", "proposals", "P-001-shipping-fee.demonstrations.json"), "utf8")) as { demonstrations: { intent: string; status: string }[] };
+  assert.deepEqual(saved.demonstrations.map((d) => [d.intent, d.status]), [["P-001.I-01", "built"], ["P-001.I-02", "built"], ["P-001.I-03", "failed"]]);
+  assert.deepEqual((JSON.parse(readFileSync(join(dir, ".lastro", "demonstrations", "setup.json"), "utf8")) as { tools: { id: string }[] }).tools.map((t) => t.id), ["code"]);
+
+  // A failed demonstration waits for "Try again": the global one waits for every intent to have one.
+  r = await cli(["demonstrate", "P-001", ...ws]);
+  assert.equal(r.code, 1);
+  r = await cli(["demonstrate", "P-001", "--intents", "I-03", ...ws]);
+  assert.equal(r.code, 3);
+  // Files must live under the proposal's folder.
+  writeFileSync(r.body.answer as string, JSON.stringify({ demonstrations: [demo("P-001.I-03", "built", ["docs/fee.png"])], tools: [] }));
+  r = await cli(["demonstrate", "P-001", "--intents", "I-03", ...ws]);
+  assert.equal(r.code, 2);
+  assert.match(String(r.body.error), /docs\/fee\.png is not under \.lastro\/demonstrations\/P-001\//);
+  const answers = readdirSync(join(dir, ".lastro", "llm")).filter((f) => f.endsWith(".answer.json"));
+  writeFileSync(join(dir, ".lastro", "llm", answers.find((f) => readFileSync(join(dir, ".lastro", "llm", f), "utf8").includes("docs/fee.png"))!), JSON.stringify({ demonstrations: [demo("P-001.I-03", "built", [".lastro/demonstrations/P-001/fee.png"])], tools: [] }));
+  r = await cli(["demonstrate", "P-001", "--intents", "I-03", ...ws]);
+  assert.equal(r.code, 0, JSON.stringify(r.body));
+
+  r = await cli(["demonstrate", "P-001", ...ws]);
+  assert.equal(r.code, 3, "now the global demonstration");
+  assert.deepEqual((JSON.parse(JSON.parse(readFileSync(r.body.request as string, "utf8")).user) as { targets: unknown[] }).targets, [{ intent: "", useCase: "UC-001" }]);
+  writeFileSync(r.body.answer as string, JSON.stringify({ demonstrations: [{ ...demo("", "built"), kind: "flowchart", after: [".lastro/demonstrations/P-001/flow.mmd"], rows: [] }], tools: [] }));
+  r = await cli(["demonstrate", "P-001", ...ws]);
+  assert.equal(r.code, 0);
+  assert.equal(r.body.status, "demonstrated");
+
+  // Trying an intent again marks the global one stale, and the next round rebuilds it.
+  r = await cli(["demonstrate", "P-001", "--intents", "I-01", ...ws]);
+  writeFileSync(r.body.answer as string, JSON.stringify({ demonstrations: [demo("P-001.I-01", "built")], tools: [] }));
+  r = await cli(["demonstrate", "P-001", "--intents", "I-01", ...ws]);
+  assert.deepEqual((r.body.demonstrations as { intent: string | null; stale?: boolean }[]).find((d) => d.intent === null)?.stale, true);
+  // The demonstrations file beside the proposal is not a proposal.
+  r = await cli(["status", ...ws]);
+  assert.deepEqual((r.body.proposals as { id: string }[]).map((p) => p.id), ["P-001"]);
+});
+
+test("propose: each intent records its feature's sentence before and after, verbatim, under the proposal's hash (P-024, D5)", async () => {
+  const useCases = await appliedP1();
+  const before = useCases[0]!.description;
+  const base = { id: "P-002", prose: "Orders of 150 or more ship free.", submittedBy: "ana", useCases, policy };
+  const after = "Orders of 150 or more and members ship free; every other order pays 15.";
+  const intent = { slug: "x", name: "x", description: "x", change: "modify" as const, useCase: "charge-shipping", provability: "formal" as const, beyondProofReason: "none", quote: "Orders of 150 or more ship free.", replaces: [] as { proof: string; reason: string }[] };
+  const out = (i: object): ProposeOut => ({ name: "n", slug: "n", description: "", intents: [{ ...intent, ...i }], useCases: [{ slug: "charge-shipping", change: "modify", name: "Charge shipping", after }], decisions: [], notPromised: [] });
+  const p = proposalFromExtraction(base, out({ sentenceBefore: before, sentenceAfter: after }));
+  assert.deepEqual(p.intents[0]!.sentence, { before, after });
+  const older = proposalFromExtraction(base, out({}));
+  assert.equal(older.intents[0]!.sentence, undefined, "an answer without sentences reads as before");
+  const approved = (x: Proposal) => approveProposal(reviewProposal(x, "ana").approveAll().done(), useCases).hash;
+  assert.notEqual(approved(p), approved(older), "the hash covers the sentences");
+  const problems = (i: object) => {
+    try {
+      proposalFromExtraction(base, out(i));
+      return "";
+    } catch (e) {
+      return (e as ProposalError).problems.join();
+    }
+  };
+  assert.match(problems({ sentenceBefore: "Members pay double.", sentenceAfter: after }), /sentenceBefore is not in UC-001's description/);
+  assert.match(problems({ sentenceBefore: "", sentenceAfter: "Gold ships free." }), /sentenceAfter is not in UC-001's after/);
+  assert.match(problems({ sentenceBefore: "", sentenceAfter: "" }), /both empty/);
+});

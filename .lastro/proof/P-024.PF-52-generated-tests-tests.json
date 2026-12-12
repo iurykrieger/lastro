@@ -1,0 +1,46 @@
+{
+  "id": "P-024.PF-52",
+  "slug": "generated-tests-tests",
+  "name": "Generated tests live in the Proofs tab",
+  "description": "The Playwright tests that list an intent's generated tests in the Proofs tab and none in its Changes view exist.",
+  "intent": "P-024.I-35",
+  "useCase": "UC-078",
+  "model": "pr_ui_tests",
+  "subject": "pr_ui_tests",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "in",
+      "args": [
+        {
+          "var": "in.test"
+        },
+        {
+          "const": "proofs-tab"
+        },
+        {
+          "const": "proofs-out-of-changes"
+        }
+      ]
+    },
+    "ensures": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "out.present"
+        },
+        {
+          "const": true
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "the Proofs tab lists the tests generated for it",
+    "the intent view in Changes does not list them"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

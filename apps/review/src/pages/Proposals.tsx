@@ -9,6 +9,20 @@ import { href, type Route } from "@/lib/router";
 import { useWorkspace } from "@/lib/workspace";
 import { stagesOf } from "@/lib/stages";
 import { StageStepsCompact } from "@lastro/ui/components/stage-steps";
+import { cn } from "@/lib/utils";
+
+/** One row of the list: stacked below 1536 px (the sidebar leaves too little room for nine columns), the proposal's facts as columns from there (P-015). */
+const ROW = "px-4 2xl:grid-cols-[4.5rem_minmax(0,1fr)_7rem_8.5rem_6.5rem_5rem_5.5rem_7rem_8.5rem] 2xl:items-center 2xl:gap-x-3";
+
+/** A number column: right-aligned with tabular figures; when stacked it carries its own label. */
+function Cell({ label, children, ...rest }: { label: string; children: React.ReactNode; "data-testid"?: string }) {
+  return (
+    <span role="cell" className="type-body tabular-nums 2xl:text-right" data-count {...rest}>
+      {children}
+      <span className="2xl:hidden"> {label}</span>
+    </span>
+  );
+}
 
 export function ProposalsPage({ route }: { route: Route }) {
   const { data, reviewer } = useWorkspace();
@@ -37,11 +51,12 @@ export function ProposalsPage({ route }: { route: Route }) {
   }, [items, state, reviewer, featureName]);
   const keep = new Set(applyFind(items, PROPOSAL_FILTERS, state).map((i) => i.id));
   const proposals = all.filter((p) => keep.has(p.id));
+  const stageOf = new Map(items.map((i) => [i.id, i.stage as Stage]));
   return (
     <div className="grid gap-4">
       <div>
-        <h1 className="text-2xl font-semibold">Proposals</h1>
-        <p className="text-sm text-muted-foreground">Every change starts as prose. Lastro reads it into intents, and you review the intents instead of the code.</p>
+        <h1 className="type-title">Proposals</h1>
+        <p className="measure type-body text-muted-foreground">Every change starts as prose. Lastro reads it into intents, and you review the intents instead of the code.</p>
       </div>
       {!all.length && (
         <Empty>
@@ -59,42 +74,78 @@ export function ProposalsPage({ route }: { route: Route }) {
           </span>
         </Empty>
       )}
-      <ul className={proposals.length ? "grid divide-y rounded-xl border bg-card" : "hidden"}>
-        {proposals.map((p) => {
-          const c = counts(p);
-          const mine = p.intents.filter((i) => waitsFor(p, i, reviewer)).length;
-          const pending = pendingProposal(p).length;
-          const threads = p.threads.filter((t) => !t.resolved).length;
-          const stages = stagesOf(p, data?.stages?.[p.id] ?? [], data?.runs?.[p.id] ?? []);
-          return (
-            <li key={p.id} data-testid="proposal-row">
-              <a href={href(`proposals/${p.id}`)} className="grid gap-1 px-4 py-3 hover:bg-accent/50">
-                <span className="flex flex-wrap items-center gap-2">
-                  <span className="font-mono text-xs text-muted-foreground">{p.id}</span>
-                  <span className="font-semibold">{p.name}</span>
-                  <ProposalStatusBadge status={p.status} />
-                  {mine > 0 && <span className="rounded-full bg-evidence-soft px-2 py-0.5 text-xs font-medium text-evidence">{mine} waiting for you</span>}
-                </span>
-                <StageStepsCompact steps={stages.steps} closed={stages.stage.closed} label={stages.label} />
-                <span className="line-clamp-2 text-sm text-muted-foreground">{p.description}</span>
-                <span className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">
-                  <span>submitted by {p.submittedBy}</span>
-                  <span>
-                    {c.settled}/{p.intents.length} intents settled
-                  </span>
-                  <span>{p.useCases.length} use cases touched</span>
-                  {pending > 0 && <span>{pending} blocking</span>}
-                  {threads > 0 && (
-                    <span className="inline-flex items-center gap-1">
-                      <MessageSquare className="size-3" aria-hidden /> {threads} open
+      {proposals.length > 0 && (
+        <div className="rounded-xl border bg-card" role="table" aria-label="Proposals" data-testid="proposals-table">
+          <div role="row" className={cn(ROW, "hidden border-b py-2 type-label 2xl:grid")}>
+            <span role="columnheader">Id</span>
+            <span role="columnheader">Proposal</span>
+            <span role="columnheader">Status</span>
+            <span role="columnheader">Stage</span>
+            <span role="columnheader" className="text-right">Intents settled</span>
+            <span role="columnheader" className="text-right">Features</span>
+            <span role="columnheader" className="text-right">Open threads</span>
+            <span role="columnheader">Submitted by</span>
+            <span role="columnheader">Last proof run</span>
+          </div>
+          <ul className="grid divide-y" role="rowgroup">
+            {proposals.map((p) => {
+              const c = counts(p);
+              const mine = p.intents.filter((i) => waitsFor(p, i, reviewer)).length;
+              const pending = pendingProposal(p).length;
+              const threads = p.threads.filter((t) => !t.resolved).length;
+              const runs = data?.runs?.[p.id] ?? [];
+              const last = runs[runs.length - 1];
+              const stages = stagesOf(p, data?.stages?.[p.id] ?? [], runs);
+              return (
+                <li key={p.id} data-testid="proposal-row" role="row">
+                  <a href={href(`proposals/${p.id}`)} className={cn(ROW, "grid gap-1 py-3 hover:bg-accent/50 2xl:gap-y-0")}>
+                    <span role="cell" className="type-id text-muted-foreground">
+                      {p.id}
                     </span>
-                  )}
-                </span>
-              </a>
-            </li>
-          );
-        })}
-      </ul>
+                    <span role="cell" className="grid min-w-0 gap-0.5">
+                      <span className="type-name flex flex-wrap items-center gap-2">
+                        {p.name}
+                        {mine > 0 && <span className="rounded-full bg-evidence-soft px-2 py-0.5 text-xs font-medium tabular-nums text-evidence">{mine} waiting for you</span>}
+                      </span>
+                      <span className="line-clamp-2 type-meta 2xl:line-clamp-1">{p.description}</span>
+                    </span>
+                    <span role="cell">
+                      <ProposalStatusBadge status={p.status} />
+                    </span>
+                    <span role="cell" className="type-meta" data-testid="cell-stage">
+                      <StageStepsCompact steps={stages.steps} closed={stages.stage.closed} label={stages.label} className="flex-wrap gap-y-0.5" />
+                    </span>
+                    <Cell label="intents settled" data-testid="cell-intents">
+                      {c.settled}/{p.intents.length}
+                      {pending > 0 && <span className="ml-1 text-evidence">({pending} blocking)</span>}
+                    </Cell>
+                    <Cell label="features touched">{p.useCases.length}</Cell>
+                    <Cell label="open threads">
+                      <span className="inline-flex items-center gap-1">
+                        {threads > 0 && <MessageSquare className="size-3" aria-hidden />} {threads}
+                      </span>
+                    </Cell>
+                    <span role="cell" className="type-meta">
+                      <span className="2xl:hidden">submitted by </span>
+                      {p.submittedBy}
+                    </span>
+                    <span role="cell" className="type-meta tabular-nums">
+                      {last ? (
+                        <time dateTime={last.at} title={last.at}>
+                          <span className="2xl:hidden">last proof run </span>
+                          {new Date(last.at).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" })}
+                        </time>
+                      ) : (
+                        <span className="hidden 2xl:inline">never proved</span>
+                      )}
+                    </span>
+                  </a>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      )}
     </div>
   );
 }

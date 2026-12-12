@@ -1,0 +1,50 @@
+{
+  "id": "P-024.PF-60",
+  "slug": "menu-beside-content-tests",
+  "name": "The side menu beside the content from 1024 px",
+  "description": "The Playwright test that finds the side menu above the content at 390 px and beside it at 1280 and 1920 px, never scrolling sideways, exists, and no test writes a screenshot.",
+  "intent": "P-024.I-41",
+  "useCase": "UC-101",
+  "model": "pr_ui_tests",
+  "subject": "pr_ui_tests",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "in",
+      "args": [
+        {
+          "var": "in.test"
+        },
+        {
+          "const": "menu-beside-content"
+        },
+        {
+          "const": "no-screenshots"
+        }
+      ]
+    },
+    "ensures": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "out.present"
+        },
+        {
+          "const": true
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "From 1024 px the Changes tab shows the side menu and the selected feature or intent side by side",
+    "nothing scrolls sideways at any width"
+  ],
+  "replaces": [
+    "P-015.PF-02",
+    "P-015.PF-03"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

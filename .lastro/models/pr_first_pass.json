@@ -1,0 +1,1 @@
+{"name":"pr_first_pass","inputs":{"r1":{"type":"enum","values":["absent","failed","passed"]},"r2":{"type":"enum","values":["absent","failed","passed"]},"r3":{"type":"enum","values":["absent","failed","passed"]}},"outputs":{"run":{"type":"int","min":0,"max":3},"tries":{"type":"int","min":0,"max":3}}}

@@ -1,0 +1,52 @@
+{
+  "id": "P-025.PF-33",
+  "slug": "review-app-kinds-tests",
+  "name": "The review app's tests cover kinds",
+  "description": "The fixture-workspace Playwright tests for kind chips, the missing tab with its text and command, and the side-menu mark exist.",
+  "intent": "P-025.I-15",
+  "useCase": "UC-104",
+  "model": "ik_ui_tests",
+  "subject": "ik_ui_tests",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "in",
+      "args": [
+        {
+          "var": "in.test"
+        },
+        {
+          "const": "kind-chips"
+        },
+        {
+          "const": "missing-required-tab"
+        },
+        {
+          "const": "missing-tab-command"
+        },
+        {
+          "const": "menu-mark"
+        }
+      ]
+    },
+    "ensures": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "out.present"
+        },
+        {
+          "const": true
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "cobrem as etiquetas de kind, a aba de uma obrigatória que falta com o seu texto e o botão que pede ao agente que a gere, e a marca no menu lateral",
+    "Os testes Playwright do app de revisão"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

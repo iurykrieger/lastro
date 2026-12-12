@@ -13,6 +13,7 @@
 import type { SmtSolver } from "./smt.js";
 import { canonicalJson, hashOf } from "./artifact.js";
 import { checkViews, ioModels, type IntentView, type ViewOut } from "./views.js";
+import { INTENT_KINDS, isIntentKind, type IntentKind } from "./kinds.js";
 import { show, validateExpr, type Expr } from "./spec/expr.js";
 import { conditionCount, renderProof } from "./spec/notation.js";
 import { sha256Hex } from "./sha256.js";
@@ -142,6 +143,21 @@ export interface ProposalIntent {
   grounds?: Grounds;
   /** Pictures extracted with the intent (P-009). Covered by the proposal's hash, so approving the intent approves them. */
   views?: IntentView[];
+  /**
+   * The sentence of its feature's description the intent changes, before and after, copied verbatim ("" for a sentence
+   * it adds or removes). Covered by the proposal's hash. Absent on intents extracted before P-024 (D5).
+   */
+  sentence?: IntentSentence;
+  /**
+   * What the intent changes, from Lastro's fixed list (P-025): they decide its required demonstrations. Covered by the
+   * proposal's hash. Absent on intents extracted before P-025, which require none.
+   */
+  kinds?: IntentKind[];
+}
+
+export interface IntentSentence {
+  before: string;
+  after: string;
 }
 
 /** The wording a reviewer approved before a re-extraction sent the intent back to review. */
@@ -332,6 +348,11 @@ export interface ProposeOut {
     provability: Provability;
     beyondProofReason: string; // "none" unless beyond-proof
     quote: string;
+    /** The feature's sentence before and after, verbatim; optional so that answers without them (bootstrap, older handoffs) still read. */
+    sentenceBefore?: string;
+    sentenceAfter?: string;
+    /** The intent's kinds (P-025); optional so that answers without them (bootstrap, older handoffs) still read. */
+    kinds?: string[];
     replaces: ProofReplacement[];
     /** Views bound to the intent; optional so that answers without them (bootstrap) still read. */
     views?: ViewOut[];
@@ -451,6 +472,11 @@ export function proposalFromExtraction(input: ProposeInput, out: ProposeOut): Pr
       }
     const checked = checkViews(iid, d.views, ioModels(input.models));
     input.warnings?.push(...checked.warnings);
+    if (d.kinds !== undefined) {
+      if (!Array.isArray(d.kinds) || !d.kinds.length) problems.push(`${iid}: an intent has at least one kind`);
+      else for (const k of d.kinds) if (!isIntentKind(k)) problems.push(`${iid}: unknown kind "${k}" (kinds: ${INTENT_KINDS.join(", ")})`);
+    }
+    const kinds = Array.isArray(d.kinds) ? INTENT_KINDS.filter((k) => d.kinds!.includes(k)) : undefined;
     return {
       id: iid,
       slug: d.slug,
@@ -465,6 +491,8 @@ export function proposalFromExtraction(input: ProposeInput, out: ProposeOut): Pr
       status: "proposed" as const,
       approvals: [],
       ...(checked.views.length ? { views: checked.views } : {}),
+      ...(d.sentenceBefore !== undefined || d.sentenceAfter !== undefined ? { sentence: { before: d.sentenceBefore ?? "", after: d.sentenceAfter ?? "" } } : {}),
+      ...(kinds?.length ? { kinds } : {}),
     };
   });
 
@@ -496,6 +524,12 @@ export function proposalFromExtraction(input: ProposeInput, out: ProposeOut): Pr
     } else if (entry.change !== kinds[0]) problems.push(`${uc} (${slug}): the use-case change says ${entry.change} but its intents say ${kinds[0]}`);
     const existing = useCases.find((u) => u.id === uc);
     if (entry.change !== "remove" && !entry.after?.trim()) problems.push(`${uc} (${slug}): ${entry.change} needs the complete after description`);
+    for (const i of its.filter((x) => x.sentence)) {
+      const { before, after } = i.sentence!;
+      if (before && !(existing?.description ?? "").includes(before)) problems.push(`${i.id}: sentenceBefore is not in ${uc}'s description: "${before}"`);
+      if (after && !(entry.after ?? "").includes(after)) problems.push(`${i.id}: sentenceAfter is not in ${uc}'s after: "${after}"`);
+      if (!before && !after) problems.push(`${i.id}: sentenceBefore and sentenceAfter are both empty`);
+    }
     const links = linksOf(entry, existing, (s) => [...reserved].find(([k]) => k === s)?.[1] ?? bySlug.get(s)?.id, problems, `${uc} (${slug})`);
     changes.push({
       useCase: uc,
@@ -562,7 +596,7 @@ export function useCaseSlugOf(p: Proposal, useCase: string): string {
 export function carryProposalReview(previous: Proposal, next: Proposal): Proposal {
   const out = structuredClone(next);
   const norm = (s: string) => s.replace(/\s+/g, " ").trim().toLowerCase();
-  const key = (p: Proposal, i: ProposalIntent, d: string) => `${i.change}|${useCaseSlugOf(p, i.useCase)}|${norm(d)}|${canonicalJson(i.views ?? [])}`;
+  const key = (p: Proposal, i: ProposalIntent, d: string) => `${i.change}|${useCaseSlugOf(p, i.useCase)}|${norm(d)}|${canonicalJson(i.views ?? [])}|${canonicalJson(i.kinds ?? [])}`;
   const reviewed = previous.intents.filter((i) => i.status !== "proposed" || i.approvals.length);
   for (const it of out.intents) {
     const same = reviewed.find((p) => key(previous, p, p.description) === key(out, it, it.description));
@@ -776,8 +810,13 @@ export class ProposalReview {
   }
 
   /** Rewrite an intent. It needs approval again; its use case's after becomes stale. */
-  amend(id: string, description: string, patch: { replaces?: ProofReplacement[]; provability?: Provability; beyondProofReason?: BeyondProofReason } = {}, note = "amended by reviewer"): this {
+  amend(id: string, description: string, patch: { replaces?: ProofReplacement[]; provability?: Provability; beyondProofReason?: BeyondProofReason; kinds?: string[] } = {}, note = "amended by reviewer"): this {
     const it = this.intent(id);
+    if (patch.kinds) {
+      const bad = patch.kinds.filter((k) => !isIntentKind(k));
+      if (bad.length) throw new Error(`unknown kind ${bad.map((k) => `"${k}"`).join(", ")} (kinds: ${INTENT_KINDS.join(", ")})`);
+      if (!patch.kinds.length) throw new Error(`${it.id}: an intent has at least one kind`);
+    }
     if (patch.replaces) {
       const uc = this.p.useCases.find((c) => c.useCase === it.useCase);
       if (!uc) throw new Error(`${it.useCase} is not touched by ${this.p.id}`);
@@ -787,6 +826,7 @@ export class ProposalReview {
     if (patch.replaces) it.replaces = patch.replaces;
     if (patch.provability) it.provability = patch.provability;
     if (patch.beyondProofReason) it.beyondProofReason = patch.beyondProofReason;
+    if (patch.kinds) it.kinds = INTENT_KINDS.filter((k) => patch.kinds!.includes(k));
     it.status = "amended";
     it.reviewNote = `${note} (${this.reviewer})`;
     it.approvals = [this.reviewer];

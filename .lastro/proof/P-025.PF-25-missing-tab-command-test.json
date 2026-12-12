@@ -1,0 +1,43 @@
+{
+  "id": "P-025.PF-25",
+  "slug": "missing-tab-command-test",
+  "name": "The missing tab asks the agent with --setup",
+  "description": "The Playwright test that opens a missing tab and finds its explanation and the lastro demonstrate --setup command that asks the agent exists.",
+  "intent": "P-025.I-09",
+  "useCase": "UC-104",
+  "model": "ik_ui_tests",
+  "subject": "ik_ui_tests",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "in.test"
+        },
+        {
+          "const": "missing-tab-command"
+        }
+      ]
+    },
+    "ensures": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "out.present"
+        },
+        {
+          "const": true
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "Ao clicar na aba",
+    "um botão para requisitar ao agente a geração da demonstration (com --setup)"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

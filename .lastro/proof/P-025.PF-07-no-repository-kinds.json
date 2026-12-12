@@ -1,0 +1,40 @@
+{
+  "id": "P-025.PF-07",
+  "slug": "no-repository-kinds",
+  "name": "A repository adds no kinds",
+  "description": "An answer that gives an intent a kind outside the fixed list is refused, so a repository cannot add one.",
+  "intent": "P-025.I-02",
+  "useCase": "UC-104",
+  "model": "ik_extract_kinds",
+  "subject": "ik_extract_kinds",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "in.kinds"
+        },
+        {
+          "const": "unknown"
+        }
+      ]
+    },
+    "ensures": {
+      "op": "not",
+      "args": [
+        {
+          "var": "out.accepted"
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "um repositório não acrescenta kinds",
+    "a mesma lista fixa de nove kinds de intent"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

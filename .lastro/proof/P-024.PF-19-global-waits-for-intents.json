@@ -1,0 +1,83 @@
+{
+  "id": "P-024.PF-19",
+  "slug": "global-waits-for-intents",
+  "name": "No global demonstration before every intent has one",
+  "description": "Lastro never asks for a feature's global demonstration while one of its intents has no built demonstration.",
+  "intent": "P-024.I-13",
+  "useCase": "UC-103",
+  "model": "pr_global_target",
+  "subject": "pr_global_target",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "not",
+      "args": [
+        {
+          "op": "and",
+          "args": [
+            {
+              "var": "in.built1"
+            },
+            {
+              "op": "or",
+              "args": [
+                {
+                  "op": "lt",
+                  "args": [
+                    {
+                      "var": "in.n"
+                    },
+                    {
+                      "const": 2
+                    }
+                  ]
+                },
+                {
+                  "var": "in.built2"
+                }
+              ]
+            },
+            {
+              "op": "or",
+              "args": [
+                {
+                  "op": "lt",
+                  "args": [
+                    {
+                      "var": "in.n"
+                    },
+                    {
+                      "const": 3
+                    }
+                  ]
+                },
+                {
+                  "var": "in.built3"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "ensures": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "out.target"
+        },
+        {
+          "const": false
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "once every intent of the feature has its own demonstrations",
+    "is built only once every intent of the feature has its own demonstrations"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

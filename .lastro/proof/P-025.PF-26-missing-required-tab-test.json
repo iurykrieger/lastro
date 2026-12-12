@@ -1,0 +1,43 @@
+{
+  "id": "P-025.PF-26",
+  "slug": "missing-required-tab-test",
+  "name": "A missing required type is a red-X tab naming its guide",
+  "description": "The Playwright test that finds a tab with a red X for a required type with no demonstration, whose panel says it is missing and names the guide, exists.",
+  "intent": "P-025.I-10",
+  "useCase": "UC-104",
+  "model": "ik_ui_tests",
+  "subject": "ik_ui_tests",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "in.test"
+        },
+        {
+          "const": "missing-required-tab"
+        }
+      ]
+    },
+    "ensures": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "out.present"
+        },
+        {
+          "const": true
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "Cada demonstração obrigatória sem nenhuma demonstração do seu tipo",
+    "aparece como uma aba com um X vermelho, cujo painel diz que ela falta e nomeia o guia do repositório"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

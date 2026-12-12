@@ -1,0 +1,232 @@
+{
+  "id": "P-024.PF-56",
+  "slug": "runs-it-took",
+  "name": "How many runs it took",
+  "description": "The runs a proof took count every run it ran in up to and including its first pass, or every run so far when it never passed.",
+  "intent": "P-024.I-38",
+  "useCase": "UC-105",
+  "model": "pr_first_pass",
+  "subject": "pr_first_pass",
+  "check": {
+    "kind": "clause",
+    "ensures": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "out.tries"
+        },
+        {
+          "op": "ite",
+          "args": [
+            {
+              "op": "eq",
+              "args": [
+                {
+                  "var": "in.r1"
+                },
+                {
+                  "const": "passed"
+                }
+              ]
+            },
+            {
+              "const": 1
+            },
+            {
+              "op": "ite",
+              "args": [
+                {
+                  "op": "eq",
+                  "args": [
+                    {
+                      "var": "in.r2"
+                    },
+                    {
+                      "const": "passed"
+                    }
+                  ]
+                },
+                {
+                  "op": "add",
+                  "args": [
+                    {
+                      "op": "ite",
+                      "args": [
+                        {
+                          "op": "eq",
+                          "args": [
+                            {
+                              "var": "in.r1"
+                            },
+                            {
+                              "const": "absent"
+                            }
+                          ]
+                        },
+                        {
+                          "const": 0
+                        },
+                        {
+                          "const": 1
+                        }
+                      ]
+                    },
+                    {
+                      "const": 1
+                    }
+                  ]
+                },
+                {
+                  "op": "ite",
+                  "args": [
+                    {
+                      "op": "eq",
+                      "args": [
+                        {
+                          "var": "in.r3"
+                        },
+                        {
+                          "const": "passed"
+                        }
+                      ]
+                    },
+                    {
+                      "op": "add",
+                      "args": [
+                        {
+                          "op": "ite",
+                          "args": [
+                            {
+                              "op": "eq",
+                              "args": [
+                                {
+                                  "var": "in.r1"
+                                },
+                                {
+                                  "const": "absent"
+                                }
+                              ]
+                            },
+                            {
+                              "const": 0
+                            },
+                            {
+                              "const": 1
+                            }
+                          ]
+                        },
+                        {
+                          "op": "ite",
+                          "args": [
+                            {
+                              "op": "eq",
+                              "args": [
+                                {
+                                  "var": "in.r2"
+                                },
+                                {
+                                  "const": "absent"
+                                }
+                              ]
+                            },
+                            {
+                              "const": 0
+                            },
+                            {
+                              "const": 1
+                            }
+                          ]
+                        },
+                        {
+                          "const": 1
+                        }
+                      ]
+                    },
+                    {
+                      "op": "add",
+                      "args": [
+                        {
+                          "op": "ite",
+                          "args": [
+                            {
+                              "op": "eq",
+                              "args": [
+                                {
+                                  "var": "in.r1"
+                                },
+                                {
+                                  "const": "absent"
+                                }
+                              ]
+                            },
+                            {
+                              "const": 0
+                            },
+                            {
+                              "const": 1
+                            }
+                          ]
+                        },
+                        {
+                          "op": "ite",
+                          "args": [
+                            {
+                              "op": "eq",
+                              "args": [
+                                {
+                                  "var": "in.r2"
+                                },
+                                {
+                                  "const": "absent"
+                                }
+                              ]
+                            },
+                            {
+                              "const": 0
+                            },
+                            {
+                              "const": 1
+                            }
+                          ]
+                        },
+                        {
+                          "op": "ite",
+                          "args": [
+                            {
+                              "op": "eq",
+                              "args": [
+                                {
+                                  "var": "in.r3"
+                                },
+                                {
+                                  "const": "absent"
+                                }
+                              ]
+                            },
+                            {
+                              "const": 0
+                            },
+                            {
+                              "const": 1
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "how many runs it took (the runs up to and including that one, or every run so far when it never passed)"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

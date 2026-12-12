@@ -141,6 +141,8 @@ export function proposals(): Proposal[] {
         replaces: [{ proof: "P-001.PF-01", reason: "orders between 100 and 150 now pay the fee" }],
         status: "proposed",
         approvals: [],
+        // P-025: its kinds require a screenshot and examples, and both are built.
+        kinds: ["ui", "logic"],
       },
       {
         id: "P-002.I-02",
@@ -154,6 +156,8 @@ export function proposals(): Proposal[] {
         replaces: [],
         status: "proposed",
         approvals: [],
+        // P-025: its kinds require a recording (it failed) and examples (none was generated).
+        kinds: ["flow", "logic"],
         // Bruno approved an earlier extraction's wording; the prose changed and the intent came back.
         previous: { description: "Express shipping always pays its fee.", useCase: "free-shipping", approvals: ["bruno"] },
         // Views extracted with the intent (P-009): drawn beside it and labeled as proposed by the AI.
@@ -297,6 +301,9 @@ function feeProof(n: number, intent: string, name: string, description: string, 
 }
 
 /** P-005: approved, with clause proofs over the shipping model that replace P-001.PF-01 (Behavior: heat map, before and after). */
+// P-005 records each intent's sentence (D5): the added line belongs to I-02 although its words are closer to I-01's.
+const EXPRESS_AFTER = "Standard orders above 150 ship free; every other order, and every express order, pays 9.90.";
+
 export function expressFee(): Proposal {
   const ucs = useCases();
   const draft: Proposal = {
@@ -310,10 +317,10 @@ export function expressFee(): Proposal {
     prose: EXPRESS_PROSE,
     baseline: baselineOf(ucs),
     intents: [
-      { id: "P-005.I-01", slug: "free-above-150", name: "Free above 150", description: "Standard orders above 150 ship free; orders up to 150 pay 9.90.", change: "modify", useCase: "UC-001", provability: "formal", source: at(EXPRESS_PROSE, "Free shipping starts above 150."), replaces: [{ proof: "P-001.PF-01", reason: "orders from 101 to 150 now pay" }], status: "approved", approvals: ["ana"] },
-      { id: "P-005.I-02", slug: "express-pays", name: "Express pays", description: "Express orders always pay 9.90.", change: "modify", useCase: "UC-001", provability: "formal", source: at(EXPRESS_PROSE, "Express always pays 9.90."), replaces: [], status: "approved", approvals: ["ana"] },
+      { id: "P-005.I-01", slug: "free-above-150", name: "Free above 150", description: "Standard orders above 150 ship free; orders up to 150 pay 9.90.", change: "modify", useCase: "UC-001", provability: "formal", source: at(EXPRESS_PROSE, "Free shipping starts above 150."), replaces: [{ proof: "P-001.PF-01", reason: "orders from 101 to 150 now pay" }], status: "approved", approvals: ["ana"], sentence: { before: ucs[0]!.description, after: "" } },
+      { id: "P-005.I-02", slug: "express-pays", name: "Express pays", description: "Express orders always pay 9.90.", change: "modify", useCase: "UC-001", provability: "formal", source: at(EXPRESS_PROSE, "Express always pays 9.90."), replaces: [], status: "approved", approvals: ["ana"], sentence: { before: "", after: EXPRESS_AFTER } },
     ],
-    useCases: [{ useCase: "UC-001", slug: "free-shipping", change: "modify", name: "Free shipping over a threshold", before: ucs[0]!.description, after: "Standard orders above 150 ship free; every other order, and every express order, pays 9.90.", intents: ["P-005.I-01", "P-005.I-02"] }],
+    useCases: [{ useCase: "UC-001", slug: "free-shipping", change: "modify", name: "Free shipping over a threshold", before: ucs[0]!.description, after: EXPRESS_AFTER, intents: ["P-005.I-01", "P-005.I-02"] }],
     decisions: [],
     threads: [],
     notPromised: [],
@@ -375,6 +382,13 @@ export function proving(): Proposal {
   ];
   const { run: _run, at: _at, commit: _commit, dirty: _dirty, ...third } = provingRuns()[2]!;
   p.lastRun = third;
+  // P-024: the stack of pull requests that implement it, bottom first.
+  Object.assign(p, {
+    pullRequests: [
+      { number: 41, title: "Discount codes: take 10% off the items", url: "https://github.com/acme/shop/pull/41", checks: "passing", intents: ["P-003.I-01"] },
+      { number: 42, title: "Discount codes: refuse expired codes", url: "https://github.com/acme/shop/pull/42", checks: "failing", intents: ["P-003.I-02"] },
+    ],
+  });
   return withStatus(p);
 }
 
@@ -480,6 +494,81 @@ function png(w: number, h: number, rgb: [number, number, number]): Buffer {
   return Buffer.concat([Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]), chunk("IHDR", ihdr), chunk("IDAT", deflateSync(raw)), chunk("IEND", Buffer.alloc(0))]);
 }
 
+/**
+ * P-002's demonstrations, as `lastro demonstrate` keeps them (P-024): I-01 has a screenshot pair and an examples table,
+ * I-02's could not be built (no running app), I-03 has a terminal output and a flowchart, and UC-003 its global flowchart.
+ * UC-001's global one waits for I-02.
+ */
+const DEMO = "demonstrations/P-002";
+const DEMO_FILES: Record<string, Buffer | string> = {
+  [`${DEMO}/UC-001/I-01/before/checkout.png`]: png(160, 90, [230, 230, 230]),
+  [`${DEMO}/UC-001/I-01/after/checkout.png`]: png(160, 90, [40, 120, 200]),
+  [`${DEMO}/UC-003/I-03/after/estimate.txt`]: "$ shop estimate --total 120\nshipping: 9.90\n",
+  [`${DEMO}/UC-003/I-03/before/flow.mmd`]: "flowchart LR\n  cart --> pay\n",
+  [`${DEMO}/UC-003/I-03/after/flow.mmd`]: "flowchart LR\n  cart --> estimate\n  estimate --> pay\n",
+  ...Object.fromEntries(([["sequence", "mmd"], ["statechart", "mmd"], ["data", "json"], ["api", "txt"]] as const).flatMap(([k, ext]) => [
+      [`${DEMO}/UC-003/I-03/before/${k}.${ext}`, `${k} before\nline two\n`],
+      [`${DEMO}/UC-003/I-03/after/${k}.${ext}`, `${k} after\nline two\n`],
+    ]),
+  ),
+  [`${DEMO}/UC-003/global/after/walkthrough.mmd`]: "flowchart LR\n  cart --> estimate --> pay\n",
+};
+const at_ = (p: string) => `.lastro/${p}`;
+export function demonstrations() {
+  const base = { rows: [] as { input: string; before: string; after: string; changed: boolean }[], tools: ["code"], steps: [{ step: "Read the shipping rule", ok: true, missing: "" }] };
+  return {
+    proposal: "P-002",
+    demonstrations: [
+      { ...base, intent: "P-002.I-01", useCase: "UC-001", kind: "screenshot", title: "Checkout with a total of 120", status: "built", before: [at_(`${DEMO}/UC-001/I-01/before/checkout.png`)], after: [at_(`${DEMO}/UC-001/I-01/after/checkout.png`)], tools: ["app", "browser"] },
+      {
+        ...base,
+        intent: "P-002.I-01",
+        useCase: "UC-001",
+        kind: "examples",
+        title: "Fee by order total",
+        status: "built",
+        before: [],
+        after: [],
+        rows: [
+          { input: "total 99", before: "9.90", after: "9.90", changed: false },
+          { input: "total 120", before: "0", after: "9.90", changed: true },
+          { input: "total 150", before: "0", after: "9.90", changed: true },
+          { input: "total 151", before: "0", after: "0", changed: false },
+          { input: "total 200", before: "0", after: "0", changed: false },
+        ],
+      },
+      {
+        ...base,
+        intent: "P-002.I-02",
+        useCase: "UC-001",
+        kind: "recording",
+        title: "Express checkout",
+        status: "failed",
+        before: [],
+        after: [],
+        tools: ["app", "video"],
+        steps: [
+          { step: "Read the express fee rule", ok: true, missing: "" },
+          { step: "Start the shop", ok: false, missing: "a command that starts the app (none in package.json)" },
+          { step: "Record the express checkout", ok: false, missing: "a video encoder (ffmpeg)" },
+        ],
+      },
+      { ...base, intent: "P-002.I-03", useCase: "UC-003", kind: "terminal", title: "The estimate on the command line", status: "built", before: [], after: [at_(`${DEMO}/UC-003/I-03/after/estimate.txt`)] },
+      { ...base, intent: "P-002.I-03", useCase: "UC-003", kind: "flowchart", title: "Checkout steps", status: "built", before: [at_(`${DEMO}/UC-003/I-03/before/flow.mmd`)], after: [at_(`${DEMO}/UC-003/I-03/after/flow.mmd`)] },
+      ...([["sequence", "Estimate request", "mmd"], ["statechart", "Checkout states", "mmd"], ["data", "Estimate record", "json"], ["api", "GET /estimate", "txt"]] as const).map(([kind, title, ext]) => ({ ...base, intent: "P-002.I-03", useCase: "UC-003", kind, title, status: "built", before: [at_(`${DEMO}/UC-003/I-03/before/${kind}.${ext}`)], after: [at_(`${DEMO}/UC-003/I-03/after/${kind}.${ext}`)] })),
+      { ...base, intent: "", useCase: "UC-003", kind: "flowchart", title: "The whole checkout", status: "built", before: [], after: [at_(`${DEMO}/UC-003/global/after/walkthrough.mmd`)] },
+    ],
+  };
+}
+const DEMO_SETUP = {
+  tools: [
+    { id: "app", name: "Starting the app", status: "missing", note: "No start command in package.json." },
+    { id: "browser", name: "A browser driver", status: "ready", note: "Playwright with Chromium." },
+    { id: "code", name: "Reading the code", status: "ready", note: "" },
+    { id: "video", name: "A video encoder", status: "missing", note: "ffmpeg is not installed." },
+  ],
+};
+
 const EVIDENCE_FILES: Record<string, Buffer | string> = {
   "docs/P-004/UC-002/I-02/before/orders-header-1.png": png(40, 24, [230, 230, 230]),
   "docs/P-004/UC-002/I-02/after/orders-header-1.png": png(40, 24, [40, 120, 200]),
@@ -558,7 +647,7 @@ export function evidenced(): Proposal {
 
 /** Write a fresh copy of the workspace. Files are replaced in place, so the server's file watcher keeps working. */
 export function resetWorkspace() {
-  for (const sub of ["usecases", "proposals", "llm", "docs"]) {
+  for (const sub of ["usecases", "proposals", "llm", "docs", "demonstrations"]) {
     const d = join(WORK_DIR, sub);
     mkdirSync(d, { recursive: true });
     for (const f of readdirSync(d)) rmSync(join(d, f), { recursive: true, force: true });
@@ -574,6 +663,12 @@ export function resetWorkspace() {
     mkdirSync(dirname(join(WORK_DIR, path)), { recursive: true });
     writeFileSync(join(WORK_DIR, path), content);
   }
+  for (const [path, content] of Object.entries(DEMO_FILES)) {
+    mkdirSync(dirname(join(WORK_DIR, path)), { recursive: true });
+    writeFileSync(join(WORK_DIR, path), content);
+  }
+  writeJson(join(WORK_DIR, "proposals", "P-002-raise-free-shipping-threshold.demonstrations.json"), demonstrations());
+  writeJson(join(WORK_DIR, "demonstrations", "setup.json"), DEMO_SETUP);
   writeFileSync(join(WORK_DIR, "proposals", "P-003-discount-codes.runs.jsonl"), provingRuns().map((r) => JSON.stringify(r)).join("\n") + "\n");
   for (const [name, log] of Object.entries(stageLogs())) writeFileSync(join(WORK_DIR, "proposals", `${name}.stages.jsonl`), log.map((r) => JSON.stringify(r)).join("\n") + "\n");
   writeFileSync(join(WORK_DIR, "proposals", "P-001-free-shipping.receipt.md"), "# Receipt: P-001 Free shipping\n\nStatus: **applied**\n\nEvery proof passed.\n");

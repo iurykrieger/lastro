@@ -2,6 +2,7 @@ import { CommandPalette } from "@/components/CommandPalette";
 import { useState, type ReactNode } from "react";
 import { AlertCircle, CheckCircle2, Info, UserRound, X } from "lucide-react";
 import { Person } from "@/components/bits";
+import { useI18n, useT, type Lang } from "@/lib/i18n";
 import { href } from "@/lib/router";
 import { useWorkspace } from "@/lib/workspace";
 import { cn } from "@/lib/utils";
@@ -60,40 +61,71 @@ function FlashBar() {
   );
 }
 
+/** English or Português for the app's own words, kept in this browser (P-024). */
+function LangSwitch() {
+  const { lang, setLang } = useI18n();
+  return (
+    <select
+      aria-label="Language"
+      data-testid="lang-switch"
+      value={lang}
+      onChange={(e) => setLang(e.target.value as Lang)}
+      className="h-8 rounded-md border bg-background px-2 text-sm"
+    >
+      <option value="en">EN</option>
+      <option value="pt">PT</option>
+    </select>
+  );
+}
+
 export function Layout({ section, children }: { section: "proposals" | "usecases"; children: ReactNode }) {
+  const t = useT();
   const nav = [
-    { key: "proposals", label: "Proposals" },
-    { key: "usecases", label: "Use cases" },
+    { key: "proposals", label: t("Proposals", "Propostas") },
+    { key: "usecases", label: t("Features", "Features") },
   ] as const;
+  const link = (n: (typeof nav)[number], extra?: string) => (
+    <a
+      key={n.key}
+      href={href(n.key)}
+      aria-current={section === n.key ? "page" : undefined}
+      className={cn("rounded-md px-2.5 py-1.5 text-sm text-muted-foreground hover:bg-accent hover:text-foreground", section === n.key && "bg-accent font-medium text-foreground", extra)}
+    >
+      {n.label}
+    </a>
+  );
+  // The whole window's width with a fixed side margin (P-015): the sidebar on the left from 1024 px, the main
+  // navigation in the header below that.
   return (
     <div className="min-h-screen">
       <header className="sticky top-0 z-40 border-b bg-background/90 backdrop-blur">
-        <div className="mx-auto flex h-14 max-w-7xl items-center gap-3 px-4">
+        <div className="flex h-14 items-center gap-2 px-4 sm:gap-3 lg:px-6">
           <a href={href("proposals")} className="flex items-center gap-2 font-semibold">
             <span className="flex size-6 items-center justify-center rounded bg-brass text-[11px] font-bold text-white" aria-hidden>
               L
             </span>
             <span className="hidden sm:inline">Lastro Review</span>
           </a>
-          <nav aria-label="Main" className="flex gap-1">
-            {nav.map((n) => (
-              <a
-                key={n.key}
-                href={href(n.key)}
-                aria-current={section === n.key ? "page" : undefined}
-                className={cn("rounded-md px-2.5 py-1.5 text-sm text-muted-foreground hover:bg-accent hover:text-foreground", section === n.key && "bg-accent font-medium text-foreground")}
-              >
-                {n.label}
-              </a>
-            ))}
+          <nav aria-label="Main" className="flex gap-1 lg:hidden">
+            {nav.map((n) => link(n))}
           </nav>
           <div className="ml-auto flex items-center gap-2">
             <CommandPalette />
+            <LangSwitch />
             <Reviewer />
           </div>
         </div>
       </header>
-      <main className="mx-auto max-w-7xl px-4 py-6">{children}</main>
+      <div className="flex">
+        <aside className="hidden w-48 shrink-0 border-r lg:block" data-testid="sidebar" aria-label="Sidebar">
+          <nav aria-label="Sections" className="sticky top-14 grid gap-0.5 p-3">
+            {nav.map((n) => link(n, "block"))}
+          </nav>
+        </aside>
+        <main className="min-w-0 flex-1 px-4 py-6 lg:px-6" data-testid="main">
+          {children}
+        </main>
+      </div>
       <FlashBar />
     </div>
   );

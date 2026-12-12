@@ -1,0 +1,43 @@
+{
+  "id": "P-024.PF-15",
+  "slug": "feature-diff-tests",
+  "name": "A feature shows its description as a line diff",
+  "description": "The Playwright test that reads a feature's removed and added lines exists.",
+  "intent": "P-024.I-10",
+  "useCase": "UC-103",
+  "model": "pr_ui_tests",
+  "subject": "pr_ui_tests",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "in",
+      "args": [
+        {
+          "var": "in.test"
+        },
+        {
+          "const": "line-opens-intent"
+        }
+      ]
+    },
+    "ensures": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "out.present"
+        },
+        {
+          "const": true
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "as a line diff, one sentence per line",
+    "removed lines in red and added lines in green"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

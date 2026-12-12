@@ -1,0 +1,132 @@
+{
+  "id": "P-024.PF-09",
+  "slug": "green-dot",
+  "name": "Else green when approved",
+  "description": "An intent that is not red and has enough counted approvals shows a green dot.",
+  "intent": "P-024.I-08",
+  "useCase": "UC-103",
+  "model": "pr_intent_tone",
+  "subject": "pr_intent_tone",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "and",
+      "args": [
+        {
+          "op": "not",
+          "args": [
+            {
+              "op": "or",
+              "args": [
+                {
+                  "op": "eq",
+                  "args": [
+                    {
+                      "var": "in.status"
+                    },
+                    {
+                      "const": "rejected"
+                    }
+                  ]
+                },
+                {
+                  "var": "in.openThread"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "op": "and",
+          "args": [
+            {
+              "op": "in",
+              "args": [
+                {
+                  "var": "in.status"
+                },
+                {
+                  "const": "approved"
+                },
+                {
+                  "const": "amended"
+                }
+              ]
+            },
+            {
+              "op": "ge",
+              "args": [
+                {
+                  "op": "add",
+                  "args": [
+                    {
+                      "var": "in.others"
+                    },
+                    {
+                      "op": "ite",
+                      "args": [
+                        {
+                          "op": "and",
+                          "args": [
+                            {
+                              "var": "in.mine"
+                            },
+                            {
+                              "op": "or",
+                              "args": [
+                                {
+                                  "var": "in.submitterCanApprove"
+                                },
+                                {
+                                  "op": "not",
+                                  "args": [
+                                    {
+                                      "var": "in.reviewerIsSubmitter"
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "const": 1
+                        },
+                        {
+                          "const": 0
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "var": "in.need"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "ensures": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "out.tone"
+        },
+        {
+          "const": "green"
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "else green",
+    "green when approved",
+    "green when approved"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

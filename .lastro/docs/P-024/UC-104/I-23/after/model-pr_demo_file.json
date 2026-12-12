@@ -1,0 +1,7 @@
+{
+  "model": "pr_demo_file",
+  "fields": {
+    "in.path": "enum[\"own-folder\",\"own-folder-backslashes\",\"other-proposal\",\"climbs-out\",\"repository-file\",\"absolute\"]",
+    "out.accepted": "bool"
+  }
+}

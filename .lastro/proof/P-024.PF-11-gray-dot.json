@@ -1,0 +1,172 @@
+{
+  "id": "P-024.PF-11",
+  "slug": "gray-dot",
+  "name": "Else gray",
+  "description": "An intent that is neither red nor settled and does not wait for this reviewer shows a gray dot.",
+  "intent": "P-024.I-08",
+  "useCase": "UC-103",
+  "model": "pr_intent_tone",
+  "subject": "pr_intent_tone",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "and",
+      "args": [
+        {
+          "op": "not",
+          "args": [
+            {
+              "op": "or",
+              "args": [
+                {
+                  "op": "eq",
+                  "args": [
+                    {
+                      "var": "in.status"
+                    },
+                    {
+                      "const": "rejected"
+                    }
+                  ]
+                },
+                {
+                  "var": "in.openThread"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "op": "not",
+          "args": [
+            {
+              "op": "and",
+              "args": [
+                {
+                  "op": "in",
+                  "args": [
+                    {
+                      "var": "in.status"
+                    },
+                    {
+                      "const": "approved"
+                    },
+                    {
+                      "const": "amended"
+                    }
+                  ]
+                },
+                {
+                  "op": "ge",
+                  "args": [
+                    {
+                      "op": "add",
+                      "args": [
+                        {
+                          "var": "in.others"
+                        },
+                        {
+                          "op": "ite",
+                          "args": [
+                            {
+                              "op": "and",
+                              "args": [
+                                {
+                                  "var": "in.mine"
+                                },
+                                {
+                                  "op": "or",
+                                  "args": [
+                                    {
+                                      "var": "in.submitterCanApprove"
+                                    },
+                                    {
+                                      "op": "not",
+                                      "args": [
+                                        {
+                                          "var": "in.reviewerIsSubmitter"
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "const": 1
+                            },
+                            {
+                              "const": 0
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "var": "in.need"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "op": "not",
+          "args": [
+            {
+              "op": "and",
+              "args": [
+                {
+                  "op": "or",
+                  "args": [
+                    {
+                      "var": "in.submitterCanApprove"
+                    },
+                    {
+                      "op": "not",
+                      "args": [
+                        {
+                          "var": "in.reviewerIsSubmitter"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "op": "not",
+                  "args": [
+                    {
+                      "var": "in.mine"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "ensures": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "out.tone"
+        },
+        {
+          "const": "gray"
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "else green",
+    "else amber",
+    "when it waits for the current reviewer",
+    "else gray"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

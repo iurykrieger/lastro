@@ -1,0 +1,59 @@
+{
+  "id": "P-024.PF-62",
+  "slug": "sentence-not-in-feature-refused",
+  "name": "A sentence not in the feature is refused",
+  "description": "An extraction answer whose sentence before is not in the feature's description, or whose sentence after is not in its after, is refused.",
+  "intent": "P-024.I-42",
+  "useCase": "UC-001",
+  "model": "pr_intent_sentence",
+  "subject": "pr_intent_sentence",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "or",
+      "args": [
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "in.before"
+            },
+            {
+              "const": "other"
+            }
+          ]
+        },
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "in.after"
+            },
+            {
+              "const": "other"
+            }
+          ]
+        }
+      ]
+    },
+    "ensures": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "out.accepted"
+        },
+        {
+          "const": false
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "each copied verbatim from the feature's description before and its after",
+    "copied verbatim"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

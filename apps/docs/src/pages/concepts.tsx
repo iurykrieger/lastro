@@ -308,6 +308,13 @@ export function ConceptIntents() {
         share the prompt, schema, catalog and checks.
       </P>
 
+      <H2>The sentence each intent changes</H2>
+      <P>
+        Extraction also records, on each intent, the sentence of its feature's description that it changes, before and after, copied verbatim (<C>sentence: {"{ before, after }"}</C>; empty for a sentence it adds or removes). The SDK refuses a sentence that is not in the description before or in the
+        <C>after</C>. The approval hash covers it, and the review app uses it to show the intent next to its line of the feature; intents extracted before it
+        existed have no <C>sentence</C>, and the app matches their words instead.
+      </P>
+
       <H2>Editing the prose</H2>
       <P>
         Prose changes. Pass the previous artifact to <C>plan</C> (the CLI does it for you) and the review carries over: an intent whose statement matches one already

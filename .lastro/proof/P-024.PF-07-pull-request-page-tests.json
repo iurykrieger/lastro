@@ -1,0 +1,55 @@
+{
+  "id": "P-024.PF-07",
+  "slug": "pull-request-page-tests",
+  "name": "The pull-request page has its Playwright tests",
+  "description": "The Playwright tests for tabs and addresses, the language switch, the reviewer's avatar and the feature wording exist, and none writes a screenshot.",
+  "intent": "P-024.I-07",
+  "useCase": "UC-102",
+  "model": "pr_ui_tests",
+  "subject": "pr_ui_tests",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "in",
+      "args": [
+        {
+          "var": "in.test"
+        },
+        {
+          "const": "tabs-and-addresses"
+        },
+        {
+          "const": "language-switch"
+        },
+        {
+          "const": "reviewer-header"
+        },
+        {
+          "const": "feature-words-and-pills"
+        },
+        {
+          "const": "no-screenshots"
+        }
+      ]
+    },
+    "ensures": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "out.present"
+        },
+        {
+          "const": true
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "open each tab by clicking and by address, reload, switch the language",
+    "check that no page says \"use case\""
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

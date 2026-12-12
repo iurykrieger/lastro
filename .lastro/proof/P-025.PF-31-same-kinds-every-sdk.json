@@ -1,0 +1,55 @@
+{
+  "id": "P-025.PF-31",
+  "slug": "same-kinds-every-sdk",
+  "name": "The same kinds, prompt and schema in every SDK",
+  "description": "The TypeScript, Go and .NET SDKs define the same kinds and table, and the Go and .NET prompts are generated from TypeScript's.",
+  "intent": "P-025.I-14",
+  "useCase": "UC-104",
+  "model": "ik_facts",
+  "subject": "ik_facts",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "in",
+      "args": [
+        {
+          "var": "in.fact"
+        },
+        {
+          "const": "ts-kinds"
+        },
+        {
+          "const": "dotnet-kinds"
+        },
+        {
+          "const": "go-kinds"
+        },
+        {
+          "const": "dotnet-prompts-generated"
+        },
+        {
+          "const": "go-prompts-generated"
+        }
+      ]
+    },
+    "ensures": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "out.holds"
+        },
+        {
+          "const": true
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "Os SDKs TypeScript, Go e .NET têm a mesma lista de kinds, o mesmo prompt e o mesmo esquema",
+    "(os prompts de Go e .NET gerados do TypeScript)"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

@@ -1,0 +1,43 @@
+{
+  "id": "P-024.PF-65",
+  "slug": "pull-request-stack-tests",
+  "name": "The stack of pull requests in the conversation",
+  "description": "The Playwright test that reads the stack of pull requests with their links, checks and intents, and the message when none is linked, exists.",
+  "intent": "P-024.I-43",
+  "useCase": "UC-102",
+  "model": "pr_ui_tests",
+  "subject": "pr_ui_tests",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "in",
+      "args": [
+        {
+          "var": "in.test"
+        },
+        {
+          "const": "pr-stack"
+        }
+      ]
+    },
+    "ensures": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "out.present"
+        },
+        {
+          "const": true
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "the pull requests the proposal links, as a stack",
+    "with no pull request linked, the section says none implements the proposal yet"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

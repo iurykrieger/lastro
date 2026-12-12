@@ -1,0 +1,88 @@
+{
+  "id": "P-024.PF-55",
+  "slug": "first-passed-run",
+  "name": "The run in which a proof first passed",
+  "description": "The grid marks the first run in which the proof passed, or none when it never passed.",
+  "intent": "P-024.I-38",
+  "useCase": "UC-105",
+  "model": "pr_first_pass",
+  "subject": "pr_first_pass",
+  "check": {
+    "kind": "clause",
+    "ensures": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "out.run"
+        },
+        {
+          "op": "ite",
+          "args": [
+            {
+              "op": "eq",
+              "args": [
+                {
+                  "var": "in.r1"
+                },
+                {
+                  "const": "passed"
+                }
+              ]
+            },
+            {
+              "const": 1
+            },
+            {
+              "op": "ite",
+              "args": [
+                {
+                  "op": "eq",
+                  "args": [
+                    {
+                      "var": "in.r2"
+                    },
+                    {
+                      "const": "passed"
+                    }
+                  ]
+                },
+                {
+                  "const": 2
+                },
+                {
+                  "op": "ite",
+                  "args": [
+                    {
+                      "op": "eq",
+                      "args": [
+                        {
+                          "var": "in.r3"
+                        },
+                        {
+                          "const": "passed"
+                        }
+                      ]
+                    },
+                    {
+                      "const": 3
+                    },
+                    {
+                      "const": 0
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "the run in which it first passed"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

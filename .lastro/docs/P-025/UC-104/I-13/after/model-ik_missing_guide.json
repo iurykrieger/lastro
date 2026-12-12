@@ -1,0 +1,9 @@
+{
+  "model": "ik_missing_guide",
+  "fields": {
+    "in.present": "bool",
+    "in.task": "enum[\"build\",\"setup\"]",
+    "out.asksToWrite": "bool",
+    "out.missing": "bool"
+  }
+}

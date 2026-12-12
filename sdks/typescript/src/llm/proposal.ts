@@ -27,6 +27,7 @@ import {
 } from "../proposal.js";
 import type { AskJson } from "./llm.js";
 import { VIEW_SCHEMA, ioModels } from "../views.js";
+import { INTENT_KINDS } from "../kinds.js";
 import type { VerifyOptions } from "../verify/engine.js";
 
 const STR = { type: "string" };
@@ -49,6 +50,8 @@ Rules:
 - "useCase" is a use-case slug: an existing slug for modify and remove, a new kebab-case slug for add.
 - "slug" (kebab-case, unique in this answer), "name" and "description" describe the intent; the description states the change in plain language.
 - "quote" is copied verbatim from the prose and anchors the intent. Never paraphrase it.
+- "sentenceBefore" is the sentence of the use case's current description that the intent changes, and "sentenceAfter" the sentence of its new description ("after") that states the change, each copied verbatim. Leave sentenceBefore empty for a sentence the intent adds (always for an add) and sentenceAfter empty for one it removes (always for a remove).
+- kinds: what the intent changes, from this fixed list; give every kind that fits, at least one. "ui" changes how a screen looks; "flow" changes how a person moves from one step or screen to another; "data" changes the shape of a file, schema or payload; "logic" changes a rule or the output for given inputs; "lifecycle" changes the states something goes through; "integration" adds a dependency or changes an exchange with another part or system; "api" changes a request or a response; "command" changes what a command prints; "tests" adds or changes tests. Each kind decides a demonstration the intent must have.
 - provability: "formal" for a pure input-to-output fact about the program's decisions, "empirical" when only running tests can check it, "beyond-proof" where proof stops. beyondProofReason is "none" unless beyond-proof: external-code, world-facts, termination-timing, human-judgment or unstated.
 - replaces: for a modify, list each existing proof of that use case whose guarantee the new behavior contradicts, with the reason in plain words. List only proofs of the same use case; leave it empty when nothing breaks. For an add or a remove, leave it empty (the SDK fills it for a remove).
 - useCases: exactly one entry per touched use case, with the same change as its intents, its name, and "after": the complete new description with every intent combined (empty for a remove). Write the whole behavior, not a diff.
@@ -89,7 +92,7 @@ export const PROPOSE_SCHEMA = {
       items: {
         type: "object",
         additionalProperties: false,
-        required: ["slug", "name", "description", "change", "useCase", "provability", "beyondProofReason", "quote", "replaces", "views"],
+        required: ["slug", "name", "description", "change", "useCase", "provability", "beyondProofReason", "quote", "sentenceBefore", "sentenceAfter", "kinds", "replaces", "views"],
         properties: {
           slug: STR,
           name: STR,
@@ -99,6 +102,9 @@ export const PROPOSE_SCHEMA = {
           provability: { type: "string", enum: ["formal", "empirical", "beyond-proof"] },
           beyondProofReason: { type: "string", enum: ["none", ...BEYOND_PROOF_REASONS] },
           quote: STR,
+          sentenceBefore: STR,
+          sentenceAfter: STR,
+          kinds: { type: "array", minItems: 1, items: { type: "string", enum: [...INTENT_KINDS] } },
           replaces: {
             type: "array",
             items: { type: "object", additionalProperties: false, required: ["proof", "reason"], properties: { proof: STR, reason: STR } },
@@ -139,7 +145,7 @@ function proofView(u: UseCase) {
 }
 
 /** Told to the model, with the reviewed intents, only when a proposal is extracted again. */
-export const REVIEWED_INTENTS_RULE = `<reviewed-intents> lists the intents of the previous extraction that a reviewer already reviewed. Repeat each approved or amended intent word for word (same slug, name, description, change, useCase slug, quote and views) whenever the edited prose does not change what it promises; change it only where the prose changed its meaning. Keep the use cases in the same order as before.`;
+export const REVIEWED_INTENTS_RULE = `<reviewed-intents> lists the intents of the previous extraction that a reviewer already reviewed. Repeat each approved or amended intent word for word (same slug, name, description, change, useCase slug, quote, kinds and views) whenever the edited prose does not change what it promises; change it only where the prose changed its meaning. Keep the use cases in the same order as before.`;
 
 export function proposeUserPrompt(prose: string, useCases: UseCase[], previous?: Proposal, models?: Record<string, Model | MachineModel>): string {
   const slugOf = (id: string) => useCases.find((u) => u.id === id)?.slug ?? id;
@@ -170,7 +176,7 @@ export function viewModels(models?: Record<string, Model | MachineModel>) {
 export function previousReviewedIntents(p: Proposal) {
   return p.intents
     .filter((i) => i.status !== "proposed")
-    .map((i) => ({ slug: i.slug, status: i.status, change: i.change, useCase: useCaseSlugOf(p, i.useCase), description: i.description, quote: i.source.quote, ...(i.views?.length ? { views: i.views } : {}) }));
+    .map((i) => ({ slug: i.slug, status: i.status, change: i.change, useCase: useCaseSlugOf(p, i.useCase), description: i.description, quote: i.source.quote, ...(i.sentence ? { sentenceBefore: i.sentence.before, sentenceAfter: i.sentence.after } : {}), ...(i.kinds?.length ? { kinds: i.kinds } : {}), ...(i.views?.length ? { views: i.views } : {}) }));
 }
 
 /** The extract step: prose against the use cases, checked into an open proposal. */

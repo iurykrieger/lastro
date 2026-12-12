@@ -1,0 +1,43 @@
+{
+  "id": "P-024.PF-54",
+  "slug": "run-history-tests",
+  "name": "Runs newest first, with their counts",
+  "description": "The Playwright test that reads the run history newest first with each run's passed and failed counts exists.",
+  "intent": "P-024.I-37",
+  "useCase": "UC-105",
+  "model": "pr_ui_tests",
+  "subject": "pr_ui_tests",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "in",
+      "args": [
+        {
+          "var": "in.test"
+        },
+        {
+          "const": "runs-tab"
+        }
+      ]
+    },
+    "ensures": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "out.present"
+        },
+        {
+          "const": true
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "The Runs tab lists the proposal's proof runs, newest first",
+    "how many proofs passed and failed"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

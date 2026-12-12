@@ -1,0 +1,43 @@
+{
+  "id": "P-024.PF-28",
+  "slug": "request-changes-tests",
+  "name": "Request changes from the intent view",
+  "description": "The Playwright test that requests changes on an intent with a note and finds the thread on it exists.",
+  "intent": "P-024.I-16",
+  "useCase": "UC-103",
+  "model": "pr_ui_tests",
+  "subject": "pr_ui_tests",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "in",
+      "args": [
+        {
+          "var": "in.test"
+        },
+        {
+          "const": "menu-dots-and-count"
+        }
+      ]
+    },
+    "ensures": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "out.present"
+        },
+        {
+          "const": true
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "Request changes opens a thread on the intent",
+    "with the reviewer's note"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

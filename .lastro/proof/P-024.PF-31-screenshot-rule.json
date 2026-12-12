@@ -1,0 +1,49 @@
+{
+  "id": "P-024.PF-31",
+  "slug": "screenshot-rule",
+  "name": "Every SDK tells the agent a screen change has a screenshot",
+  "description": "The demonstrate request of the TypeScript, Go and .NET SDKs tells the agent that an intent that changes how a screen looks always has a Screenshot demonstration; the agent builds it, Lastro does not.",
+  "intent": "P-024.I-19",
+  "useCase": "UC-104",
+  "model": "pr_sdk_facts",
+  "subject": "pr_sdk_facts",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "in",
+      "args": [
+        {
+          "var": "in.fact"
+        },
+        {
+          "const": "screenshot-rule-ts"
+        },
+        {
+          "const": "screenshot-rule-go"
+        },
+        {
+          "const": "screenshot-rule-dotnet"
+        }
+      ]
+    },
+    "ensures": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "out.holds"
+        },
+        {
+          "const": true
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "An intent that changes how a screen looks",
+    "has at least a Screenshot demonstration"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

@@ -221,13 +221,16 @@ $ LASTRO_DIR=../shop/.lastro npm run review   # any other workspace`} />
           ],
           ["Conversation", "The prose, the decisions to answer, the threads, and what the proposal does not promise."],
           [
-            "Use cases changed",
-            "One block per touched use case, like a changed file: its description before and after as a word diff, then its intents. Each intent shows the quote it came from, the proofs approving it replaces, and, once derived, its proofs as rules in the readable notation: hovering or focusing a condition highlights the words it comes from, and a toggle shows the LSL JSON. Filter by all, not settled, or waiting for me.",
+            "Changes",
+            "Like a pull request's files: a side menu of the features the proposal changes, each with its intents and a dot for where its review stands. A feature shows its description before and after as a line diff, one sentence per line, and one demonstration of the whole feature once every intent has its own. An intent shows only its sentence of the feature before and after, the words of the prose it came from, its demonstrations and the actions Comment, Amend, Request changes and Approve.",
           ],
-          ["Proofs", "The proofs derived for the proposal, the ones it supersedes, and the last run."],
           [
-            "Time-lapse",
-            "Every lastro prove run of the proposal while the code is written, as a Gantt: one bar per intent (failing, then passing since run n) and one row per proof, plus the use cases' regression proofs. Play it, scrub it, or click a run or a cell to see what the proof checks, its verdict, the counterexample, and what changed since the run before.",
+            "Proofs",
+            "Each intent with its proofs and their state in every run; a proof shows its kind, its result in the last run, the rule in the readable notation (hovering or focusing a condition highlights the words it comes from) and the payloads it was checked with, failing cases first.",
+          ],
+          [
+            "Runs",
+            "Every lastro prove run, newest first, with its time and how many proofs passed and failed; a grid of proofs by run that marks the run each proof first passed in and how many runs it took; and for a failing proof, its troubleshooting: the smallest failing case, what was expected and what happened, the likely cause, its history and the log, with Run again, Open the brief and Comment.",
           ],
           [
             "Use cases",
@@ -257,11 +260,27 @@ $ LASTRO_DIR=../shop/.lastro npm run review   # any other workspace`} />
         accepted there, and an intent beyond proof is signed off (its after screenshots become the references) or sent back with a request for changes.
       </P>
 
+      <H2>Demonstrations</H2>
+      <P>
+        <C>lastro demonstrate</C> asks the calling agent to build each intent's demonstrations, and the app shows them on the intent in tabs named by their kind
+        (Screenshot, Recording, Flowchart, Sequence, State machine, Data, Examples, Terminal, API contract). A switch on the right offers the views that fit
+        the kind: side by side, a slider that uncovers the after over the before, onion skin, after only, unified, or the changed rows of an examples table
+        (a toggle adds the rows around each change). A screenshot or a diagram opens in a viewer like a design canvas: drag to pan, zoom with the buttons or
+        Ctrl and the wheel, double-click to fit, maximize to the whole window and Esc to close it. A demonstration that could not be built shows the steps the
+        agent tried, whether each worked and what is missing, with Set up this demonstration (the repository's tools and their status, from{" "}
+        <C>.lastro/demonstrations/setup.json</C>), Try again and Skip; the side menu counts them. The buttons give the command to run in the agent's session.
+      </P>
+      <P>
+        An intent's <A to="cli/overview~intent-kinds">kinds</A> show as chips under its name. Each demonstration its kinds require that was never generated is
+        one more tab, with a red X: it says the demonstration was not generated, names the repository's guide for it, and Ask the agent to generate it gives{" "}
+        <C>lastro demonstrate &lt;P&gt; --intents &lt;I&gt; --setup</C>. Such an intent has a red mark in the Changes menu. Amend edits the kinds too.
+      </P>
+
       <H2>Following the implementation</H2>
       <P>
         Once a proposal is approved and its proofs derived, each <C>lastro prove</C> appends its run to{" "}
         <C>.lastro/proposals/&lt;id&gt;-&lt;slug&gt;.runs.jsonl</C>: when it ran, the commit and whether the tree had uncommitted changes, and every proof's
-        outcome. The time-lapse tab draws that history and updates as new runs land, so you can watch an agent's implementation converge, see which intent
+        outcome. The Runs tab draws that history and updates as new runs land, so you can watch an agent's implementation converge, see which intent
         started passing when, spot a regression the moment it appears, and open the counterexample of any run to troubleshoot.
       </P>
 

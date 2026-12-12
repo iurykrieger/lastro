@@ -1,0 +1,39 @@
+{
+  "id": "P-015.PF-04",
+  "slug": "list-columns-tests",
+  "name": "List rows show their facts as columns",
+  "description": "The Playwright test that checks the proposals and use cases lists show status, counts and dates as columns of one row exists.",
+  "intent": "P-015.I-03",
+  "useCase": "UC-101",
+  "model": "layout_tests",
+  "subject": "layout_tests",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "in",
+      "args": [
+        {
+          "var": "in.test"
+        },
+        {
+          "const": "list-columns"
+        }
+      ]
+    },
+    "ensures": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "out.present"
+        },
+        {
+          "const": true
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

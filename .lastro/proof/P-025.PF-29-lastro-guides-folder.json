@@ -1,0 +1,46 @@
+{
+  "id": "P-025.PF-29",
+  "slug": "lastro-guides-folder",
+  "name": "Lastro keeps its own guides",
+  "description": "docs/demonstrations/ has one guide per demonstration type, and its README has the intent-kinds table with what each requires.",
+  "intent": "P-025.I-12",
+  "useCase": "UC-104",
+  "model": "ik_facts",
+  "subject": "ik_facts",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "in",
+      "args": [
+        {
+          "var": "in.fact"
+        },
+        {
+          "const": "readme-kinds-table"
+        },
+        {
+          "const": "guide-per-demonstration-kind"
+        }
+      ]
+    },
+    "ensures": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "out.holds"
+        },
+        {
+          "const": true
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "Este repositório mantém docs/demonstrations/ como a sua pasta de guias",
+    "com um arquivo por tipo de demonstração, e o README dela traz a tabela dos kinds de intent"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

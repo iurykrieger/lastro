@@ -1,0 +1,10 @@
+{
+  "model": "column_resize",
+  "fields": {
+    "in.delta": "int[-35..35]",
+    "in.left": "int[15..50]",
+    "in.right": "int[15..50]",
+    "out.left": "int[0..100]",
+    "out.right": "int[0..100]"
+  }
+}

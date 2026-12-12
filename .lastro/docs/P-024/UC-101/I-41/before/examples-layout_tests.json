@@ -1,0 +1,87 @@
+{
+  "model": "layout_tests",
+  "subject": "layout_tests",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "test": "columns-by-width"
+      },
+      "before": {
+        "present": false
+      }
+    },
+    {
+      "input": {
+        "test": "full-width"
+      },
+      "before": {
+        "present": true
+      }
+    },
+    {
+      "input": {
+        "test": "intent-beside-list"
+      },
+      "before": {
+        "present": true
+      }
+    },
+    {
+      "input": {
+        "test": "list-columns"
+      },
+      "before": {
+        "present": true
+      }
+    },
+    {
+      "input": {
+        "test": "prose-measure"
+      },
+      "before": {
+        "present": true
+      }
+    },
+    {
+      "input": {
+        "test": "resize-every-border"
+      },
+      "before": {
+        "present": false
+      }
+    },
+    {
+      "input": {
+        "test": "bundled-fonts"
+      },
+      "before": {
+        "present": true
+      }
+    },
+    {
+      "input": {
+        "test": "type-scale"
+      },
+      "before": {
+        "present": true
+      }
+    },
+    {
+      "input": {
+        "test": "contrast"
+      },
+      "before": {
+        "present": true
+      }
+    },
+    {
+      "input": {
+        "test": "no-screenshots"
+      },
+      "before": {
+        "present": true
+      }
+    }
+  ]
+}

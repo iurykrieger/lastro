@@ -1,0 +1,43 @@
+{
+  "id": "P-024.PF-01",
+  "slug": "feature-wording-tests",
+  "name": "The app says feature, never use case",
+  "description": "The Playwright test that reads every page in English and Portuguese and finds no \"use case\" or \"caso de uso\" in the app's own words exists.",
+  "intent": "P-024.I-01",
+  "useCase": "UC-102",
+  "model": "pr_ui_tests",
+  "subject": "pr_ui_tests",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "in",
+      "args": [
+        {
+          "var": "in.test"
+        },
+        {
+          "const": "feature-words-and-pills"
+        }
+      ]
+    },
+    "ensures": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "out.present"
+        },
+        {
+          "const": true
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "calls a use case a feature",
+    "none says \"use case\" or \"caso de uso\""
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

@@ -1,0 +1,176 @@
+{
+  "id": "P-015.PF-06",
+  "slug": "resize-keeps-the-row",
+  "name": "Dragging a border moves width between its two columns only",
+  "description": "For every pair of column shares from 15% to 50% and every drag from -35 to +35 points, the left column becomes the dragged share clamped so neither column goes under 15%, and the two shares still add up to the same total.",
+  "intent": "P-015.I-05",
+  "useCase": "UC-101",
+  "model": "column_resize",
+  "subject": "column_resize",
+  "check": {
+    "kind": "clause",
+    "ensures": {
+      "op": "and",
+      "args": [
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "out.left"
+            },
+            {
+              "op": "ite",
+              "args": [
+                {
+                  "op": "lt",
+                  "args": [
+                    {
+                      "op": "add",
+                      "args": [
+                        {
+                          "var": "in.left"
+                        },
+                        {
+                          "var": "in.delta"
+                        }
+                      ]
+                    },
+                    {
+                      "const": 15
+                    }
+                  ]
+                },
+                {
+                  "const": 15
+                },
+                {
+                  "op": "ite",
+                  "args": [
+                    {
+                      "op": "gt",
+                      "args": [
+                        {
+                          "op": "add",
+                          "args": [
+                            {
+                              "var": "in.left"
+                            },
+                            {
+                              "var": "in.delta"
+                            }
+                          ]
+                        },
+                        {
+                          "op": "sub",
+                          "args": [
+                            {
+                              "op": "add",
+                              "args": [
+                                {
+                                  "var": "in.left"
+                                },
+                                {
+                                  "var": "in.right"
+                                }
+                              ]
+                            },
+                            {
+                              "const": 15
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "op": "sub",
+                      "args": [
+                        {
+                          "op": "add",
+                          "args": [
+                            {
+                              "var": "in.left"
+                            },
+                            {
+                              "var": "in.right"
+                            }
+                          ]
+                        },
+                        {
+                          "const": 15
+                        }
+                      ]
+                    },
+                    {
+                      "op": "add",
+                      "args": [
+                        {
+                          "var": "in.left"
+                        },
+                        {
+                          "var": "in.delta"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "op": "eq",
+          "args": [
+            {
+              "op": "add",
+              "args": [
+                {
+                  "var": "out.left"
+                },
+                {
+                  "var": "out.right"
+                }
+              ]
+            },
+            {
+              "op": "add",
+              "args": [
+                {
+                  "var": "in.left"
+                },
+                {
+                  "var": "in.right"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "op": "ge",
+          "args": [
+            {
+              "var": "out.left"
+            },
+            {
+              "const": 15
+            }
+          ]
+        },
+        {
+          "op": "ge",
+          "args": [
+            {
+              "var": "out.right"
+            },
+            {
+              "const": 15
+            }
+          ]
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

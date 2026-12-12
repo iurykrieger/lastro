@@ -5,6 +5,7 @@ import { Empty } from "@/components/bits";
 import { ProposalPage } from "@/pages/Proposal";
 import { ProposalsPage } from "@/pages/Proposals";
 import { UseCasePage, UseCasesPage } from "@/pages/UseCases";
+import { LangProvider } from "@/lib/i18n";
 import { useRoute } from "@/lib/router";
 import { WorkspaceProvider, useWorkspace } from "@/lib/workspace";
 import "./index.css";
@@ -15,7 +16,7 @@ function Pages() {
   const [top = "proposals", sub] = route.path;
   const section = top === "usecases" ? "usecases" : "proposals";
   useEffect(() => {
-    if (!sub) document.title = `${section === "usecases" ? "Use cases" : "Proposals"} · Lastro Review`;
+    if (!sub) document.title = `${section === "usecases" ? "Features" : "Proposals"} · Lastro Review`;
   }, [section, sub]);
 
   let page;
@@ -29,8 +30,10 @@ function Pages() {
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
-    <WorkspaceProvider>
-      <Pages />
-    </WorkspaceProvider>
+    <LangProvider>
+      <WorkspaceProvider>
+        <Pages />
+      </WorkspaceProvider>
+    </LangProvider>
   </StrictMode>,
 );

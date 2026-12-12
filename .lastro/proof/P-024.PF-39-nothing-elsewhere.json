@@ -1,0 +1,44 @@
+{
+  "id": "P-024.PF-39",
+  "slug": "nothing-elsewhere",
+  "name": "A demonstrate round writes only under .lastro/",
+  "description": "A whole round of lastro demonstrate (built, failed or with --setup) keeps the demonstrations and the setup under .lastro/ and writes nothing else.",
+  "intent": "P-024.I-26",
+  "useCase": "UC-104",
+  "model": "pr_demo_store",
+  "subject": "pr_demo_store",
+  "check": {
+    "kind": "clause",
+    "ensures": {
+      "op": "and",
+      "args": [
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "out.outside"
+            },
+            {
+              "const": 0
+            }
+          ]
+        },
+        {
+          "var": "out.set"
+        },
+        {
+          "var": "out.setup"
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "nothing about demonstrations is written elsewhere",
+    "the demonstrations themselves are files under .lastro/",
+    "The repository's demonstration setup (its tools and their status)"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

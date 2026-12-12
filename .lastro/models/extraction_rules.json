@@ -29,7 +29,7 @@
     "replacesAll": {
       "type": "bool"
     },
-    "beforeFromUseCase": {
+    "beforeFromFeature": {
       "type": "bool"
     }
   }

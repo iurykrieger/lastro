@@ -4,7 +4,7 @@
   "name": "Superseded proof that still passes",
   "description": "A superseded proof that still passes is noted, and never fails the run.",
   "intent": "P-001.I-33",
-  "useCase": "UC-049",
+  "feature": "F-049",
   "model": "prove_run",
   "subject": "prove_run",
   "check": {

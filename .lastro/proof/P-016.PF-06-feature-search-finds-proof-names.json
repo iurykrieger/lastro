@@ -1,10 +1,10 @@
 {
   "id": "P-016.PF-06",
   "slug": "feature-search-finds-proof-names",
-  "name": "The use case search finds proof names too",
-  "description": "Whatever field holds the word (id, slug, name, description or a proof's name) and whatever its case, the use case is listed and one without the word is not.",
+  "name": "The feature search finds proof names too",
+  "description": "Whatever field holds the word (id, slug, name, description or a proof's name) and whatever its case, the feature is listed and one without the word is not.",
   "intent": "P-016.I-03",
-  "useCase": "UC-083",
+  "feature": "F-083",
   "model": "find_feature_search",
   "subject": "find_feature_search",
   "check": {

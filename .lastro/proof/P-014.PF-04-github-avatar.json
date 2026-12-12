@@ -4,7 +4,7 @@
   "name": "The GitHub login comes with its avatar",
   "description": "On a machine signed in to the GitHub CLI, the review server gives the page the login and the address of its avatar on GitHub.",
   "intent": "P-014.I-02",
-  "useCase": "UC-085",
+  "feature": "F-085",
   "model": "reviewer_snapshot",
   "subject": "reviewer_snapshot",
   "check": {

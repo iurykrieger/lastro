@@ -11,7 +11,7 @@ import {
   review,
   conditionCount,
   hashOf,
-  proofsFromUseCases,
+  proofsFromFeatures,
   quoteTargets,
   quotesFromAnswer,
   renderProof,
@@ -19,8 +19,8 @@ import {
   type Model,
   type ProofEntry,
   type ProofPlan,
-  type UseCase,
-  type UseCaseDeriveOut,
+  type Feature,
+  type FeatureDeriveOut,
 } from "../src/index.js";
 import type { Expr } from "../src/spec/expr.js";
 import { withoutLabels } from "../src/verify/engine.js";
@@ -39,7 +39,7 @@ const op = (o: string, ...args: Expr[]): Expr => ({ op: o, args }) as Expr;
 
 const FREE: Expr = op("iff", op("eq", v("out.fee"), c(0)), op("or", v("in.member"), op("ge", v("in.subtotal"), c(100))));
 const clause = (ensures: Expr, requires?: Expr, because?: string[]): ProofEntry => ({
-  id: "P-001.PF-01", slug: "free", name: "Free", description: "Free shipping.", intent: "P-001.I-01", useCase: "UC-001", model: "shipping", subject: "shipping",
+  id: "P-001.PF-01", slug: "free", name: "Free", description: "Free shipping.", intent: "P-001.I-01", feature: "F-001", model: "shipping", subject: "shipping",
   check: { kind: "clause", ...(requires ? { requires } : {}), ensures, assumptions: [] }, ...(because ? { because } : {}), status: "pending",
 });
 
@@ -98,36 +98,36 @@ test("a scenario renders as given (inputs sorted) and expect, with its one quote
   assert.deepEqual(r.lines, [{ line: 3, quote: "orders of 100 or more ship free" }]);
 });
 
-const UC: UseCase = { id: "UC-001", slug: "fee", name: "Fee", description: "Members ship free. Orders of 100 or more ship free too.", proofs: [], history: [] };
-const ans = (because: string[]): UseCaseDeriveOut["proofs"][number] => ({
-  useCase: "UC-001", slug: "free", name: "Free", description: "Free.", model: "shipping", subject: "shipping", kind: "clause", requires: "", ensures: JSON.stringify(FREE), assumptions: [], inputJson: "", expect: "", because,
+const UC: Feature = { id: "F-001", slug: "fee", name: "Fee", description: "Members ship free. Orders of 100 or more ship free too.", proofs: [], history: [] };
+const ans = (because: string[]): FeatureDeriveOut["proofs"][number] => ({
+  feature: "F-001", slug: "free", name: "Free", description: "Free.", model: "shipping", subject: "shipping", kind: "clause", requires: "", ensures: JSON.stringify(FREE), assumptions: [], inputJson: "", expect: "", because,
 });
 const setup = { models: { shipping: MODEL }, subjects: ["shipping"] };
 
 test("derive keeps quotes found in the text (as written there), and rejects a wrong count or a quote not in it", () => {
-  const ok = proofsFromUseCases([UC], ["UC-001"], setup, { proofs: [ans(["members  SHIP free"])], unprovable: [] });
+  const ok = proofsFromFeatures([UC], ["F-001"], setup, { proofs: [ans(["members  SHIP free"])], unprovable: [] });
   assert.deepEqual(ok.derived[0]!.because, ["Members ship free"]);
-  assert.throws(() => proofsFromUseCases([UC], ["UC-001"], setup, { proofs: [ans(["Members ship free", "extra"])], unprovable: [] }), (e: unknown) => e instanceof ProposalError && /needs 1 quote/.test(e.problems[0]!));
-  assert.throws(() => proofsFromUseCases([UC], ["UC-001"], setup, { proofs: [ans(["Everyone ships free"])], unprovable: [] }), (e: unknown) => e instanceof ProposalError && /is not in the text/.test(e.problems[0]!));
+  assert.throws(() => proofsFromFeatures([UC], ["F-001"], setup, { proofs: [ans(["Members ship free", "extra"])], unprovable: [] }), (e: unknown) => e instanceof ProposalError && /needs 1 quote/.test(e.problems[0]!));
+  assert.throws(() => proofsFromFeatures([UC], ["F-001"], setup, { proofs: [ans(["Everyone ships free"])], unprovable: [] }), (e: unknown) => e instanceof ProposalError && /is not in the text/.test(e.problems[0]!));
   // An answer from before quotes existed derives a proof without them.
   const { because: _b, ...old } = ans([]);
-  assert.equal(proofsFromUseCases([UC], ["UC-001"], setup, { proofs: [old as UseCaseDeriveOut["proofs"][number]], unprovable: [] }).derived[0]!.because, undefined);
+  assert.equal(proofsFromFeatures([UC], ["F-001"], setup, { proofs: [old as FeatureDeriveOut["proofs"][number]], unprovable: [] }).derived[0]!.because, undefined);
 });
 
-test("derive --quotes: only proofs with no quotes, quoted from their intent (else the use case), and only because changes", () => {
-  const quoted = { ...clause(FREE, undefined, ["x"]), id: "UC-001.PF-01" };
-  const bare = { ...clause(FREE), id: "UC-001.PF-02", intent: "P-001.I-01", status: "passed" as const };
-  const own = { ...clause(FREE), id: "UC-001.PF-03", intent: undefined, status: "passed" as const };
+test("derive --quotes: only proofs with no quotes, quoted from their intent (else the feature), and only because changes", () => {
+  const quoted = { ...clause(FREE, undefined, ["x"]), id: "F-001.PF-01" };
+  const bare = { ...clause(FREE), id: "F-001.PF-02", intent: "P-001.I-01", status: "passed" as const };
+  const own = { ...clause(FREE), id: "F-001.PF-03", intent: undefined, status: "passed" as const };
   const cases = [{ ...UC, proofs: [quoted, bare, own] }];
   const proposals = [{ intents: [{ id: "P-001.I-01", description: "Gold members never pay shipping." }] }] as never;
   const targets = quoteTargets(cases, proposals);
-  assert.deepEqual(targets.map((t) => [t.proof.id, t.text]), [["UC-001.PF-02", "Gold members never pay shipping."], ["UC-001.PF-03", UC.description]]);
-  const out = quotesFromAnswer(cases, targets, { proofs: [{ proof: "UC-001.PF-02", because: ["never pay shipping"] }, { proof: "UC-001.PF-03", because: ["ship free too"] }] });
-  assert.deepEqual(out.quoted, ["UC-001.PF-02", "UC-001.PF-03"]);
-  const after = out.useCases[0]!.proofs;
+  assert.deepEqual(targets.map((t) => [t.proof.id, t.text]), [["F-001.PF-02", "Gold members never pay shipping."], ["F-001.PF-03", UC.description]]);
+  const out = quotesFromAnswer(cases, targets, { proofs: [{ proof: "F-001.PF-02", because: ["never pay shipping"] }, { proof: "F-001.PF-03", because: ["ship free too"] }] });
+  assert.deepEqual(out.quoted, ["F-001.PF-02", "F-001.PF-03"]);
+  const after = out.features[0]!.proofs;
   assert.deepEqual(after.map((x) => x.because), [["x"], ["never pay shipping"], ["ship free too"]]);
   assert.deepEqual(after.map((x) => x.check), cases[0]!.proofs.map((x) => x.check));
-  assert.throws(() => quotesFromAnswer(cases, targets, { proofs: [{ proof: "UC-001.PF-02", because: ["nope"] }] }), (e: unknown) => e instanceof ProposalError && e.problems.length === 2);
+  assert.throws(() => quotesFromAnswer(cases, targets, { proofs: [{ proof: "F-001.PF-02", because: ["nope"] }] }), (e: unknown) => e instanceof ProposalError && e.problems.length === 2);
 });
 
 test("the verdict does not depend on labels", async () => {
@@ -146,14 +146,14 @@ test("lastro show prints the notation, from .lastro/proof/ or a proposal; --json
   const ws = openWorkspace(join(dir, ".lastro"));
   mkdirSync(join(dir, ".lastro"), { recursive: true });
   writeFileSync(join(dir, ".lastro", "config.json"), JSON.stringify({ models: { shipping: LABELED }, subjects: {}, review: { approvals: 1 } }));
-  ws.writeUseCase({ ...UC, proofs: [{ ...clause(FREE, undefined, ["Members ship free"]), id: "UC-001.PF-01", intent: undefined, status: "passed" }] });
-  const out = await cli(["show", "UC-001.PF-01", "--dir", join(dir, ".lastro")]);
+  ws.writeFeature({ ...UC, proofs: [{ ...clause(FREE, undefined, ["Members ship free"]), id: "F-001.PF-01", intent: undefined, status: "passed" }] });
+  const out = await cli(["show", "F-001.PF-01", "--dir", join(dir, ".lastro")]);
   assert.equal(out.code, 0);
-  assert.equal(out.body.text, ["proof UC-001.PF-01 on shipping", "ensures", '  -- "Members ship free"', '  output "shipping fee" = 0 exactly when input.member or input "order subtotal" >= 100'].join("\n"));
+  assert.equal(out.body.text, ["proof F-001.PF-01 on shipping", "ensures", '  -- "Members ship free"', '  output "shipping fee" = 0 exactly when input.member or input "order subtotal" >= 100'].join("\n"));
   assert.equal(out.body.lines, undefined);
-  const json = await cli(["show", "UC-001.PF-01", "--json", "--dir", join(dir, ".lastro")]);
+  const json = await cli(["show", "F-001.PF-01", "--json", "--dir", join(dir, ".lastro")]);
   assert.deepEqual(json.body.lines, [{ line: 4, quote: "Members ship free" }]);
-  const missing = await cli(["show", "UC-009.PF-01", "--dir", join(dir, ".lastro")]);
+  const missing = await cli(["show", "F-009.PF-01", "--dir", join(dir, ".lastro")]);
   assert.equal(missing.code, 1);
   assert.ok(readFileSync(join(dir, ".lastro", "config.json"), "utf8").includes("order subtotal"));
 });

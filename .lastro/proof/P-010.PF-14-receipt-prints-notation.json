@@ -4,7 +4,7 @@
   "name": "The receipt prints the notation in a code block",
   "description": "For a clause or a scenario, the receipt prints the proof's notation in a code block and no symbol statement.",
   "intent": "P-010.I-11",
-  "useCase": "UC-026",
+  "feature": "F-026",
   "model": "receipt_notation",
   "subject": "receipt_notation",
   "check": {

@@ -15,7 +15,7 @@
       "name": "Each feature is a folder with feature.json",
       "description": "Each feature lives in `.lastro/features/<id>-<slug>/`, which holds `feature.json` with the id, slug, name, description and history the feature file holds today.",
       "change": "modify",
-      "useCase": "UC-046",
+      "feature": "F-046",
       "provability": "formal",
       "source": {
         "quote": "Each feature lives in `.lastro/features/<id>-<slug>/`. The folder holds `feature.json` (id, slug, name, description",
@@ -84,7 +84,7 @@
       "name": "A feature's regression proofs live inside its folder",
       "description": "Each regression proof of a feature is one file in the feature's `proofs/` folder, `proofs/<proof-id>-<slug>.json`, with the same fields a proof file has today; a proof belongs to the feature whose folder holds it, and `.lastro/proof/` is no longer used.",
       "change": "modify",
-      "useCase": "UC-049",
+      "feature": "F-049",
       "provability": "formal",
       "source": {
         "quote": "`proofs/<proof-id>-<slug>.json`, with the same fields a proof file has today. A proof belongs to the feature whose",
@@ -108,7 +108,7 @@
       "name": "Features never nest",
       "description": "A feature folder never holds another feature: features stay flat.",
       "change": "modify",
-      "useCase": "UC-046",
+      "feature": "F-046",
       "provability": "formal",
       "source": {
         "quote": "Features stay flat: a feature folder never holds another feature.",
@@ -127,7 +127,7 @@
       "name": "Proofs join the feature only when apply runs on a fully passing proposal",
       "description": "A proof joins its feature's folder only when its intent was approved and implemented, that is when `lastro apply` runs on a proposal whose proofs, new and regression, all pass; until then the proposal's proofs stay inside the proposal and never run as regression tests.",
       "change": "modify",
-      "useCase": "UC-050",
+      "feature": "F-050",
       "provability": "formal",
       "source": {
         "quote": "A proof joins its feature's folder only when the intent it came from was approved and implemented: when `lastro apply`",
@@ -189,7 +189,7 @@
       "name": "Apply writes and deletes feature folders and proof files",
       "description": "Apply writes each new proof into its feature's `proofs/` folder, deletes the files of the proofs the proposal supersedes, creates the folder of an added feature and deletes the folder of a removed one.",
       "change": "modify",
-      "useCase": "UC-050",
+      "feature": "F-050",
       "provability": "formal",
       "source": {
         "quote": "Apply writes each new proof into its feature's `proofs/`",
@@ -208,7 +208,7 @@
       "name": "Proofs derived straight from a feature go into its folder as pending",
       "description": "`lastro derive --features` writes the proofs it derives straight from a feature into that feature's `proofs/` folder as pending; they run as regression tests only once they pass.",
       "change": "modify",
-      "useCase": "UC-054",
+      "feature": "F-054",
       "provability": "formal",
       "source": {
         "quote": "Proofs derived straight from a feature (`lastro derive --features`) are written into its",
@@ -227,7 +227,7 @@
       "name": "Move this repository's workspace once, with no reader for the old layout",
       "description": "This repository's workspace is moved once in this change: each feature file becomes its folder's feature.json and each proof in .lastro/proof/ moves into the folder of the feature it names; Lastro keeps no reader for the old layout.",
       "change": "modify",
-      "useCase": "UC-046",
+      "feature": "F-046",
       "provability": "empirical",
       "source": {
         "quote": "This repository's workspace is moved once, as part of this change: every feature file becomes its folder's",
@@ -251,7 +251,7 @@
       "name": "Every SDK, CLI, the review app, the plugin and the docs use the new layout",
       "description": "Every SDK, the CLIs, the review app, the plugin and the docs read and write the folder layout, and the three SDKs keep producing identical files and hashes.",
       "change": "modify",
-      "useCase": "UC-046",
+      "feature": "F-046",
       "provability": "empirical",
       "source": {
         "quote": "Every SDK, the CLIs, the review app, the plugin and",
@@ -265,9 +265,9 @@
       ]
     }
   ],
-  "useCases": [
+  "features": [
     {
-      "useCase": "UC-046",
+      "feature": "F-046",
       "slug": "store-use-cases-and-proposals",
       "change": "modify",
       "name": "Store use cases and proposals",
@@ -281,7 +281,7 @@
       ]
     },
     {
-      "useCase": "UC-049",
+      "feature": "F-049",
       "slug": "keep-proofs-in-use-cases",
       "change": "modify",
       "name": "Keep proofs as regression tests",
@@ -292,7 +292,7 @@
       ]
     },
     {
-      "useCase": "UC-050",
+      "feature": "F-050",
       "slug": "apply-proposal",
       "change": "modify",
       "name": "Apply a proposal",
@@ -304,7 +304,7 @@
       ]
     },
     {
-      "useCase": "UC-054",
+      "feature": "F-054",
       "slug": "derive-proofs-from-use-cases",
       "change": "modify",
       "name": "Derive proofs from the established use cases",

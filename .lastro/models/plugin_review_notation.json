@@ -1,1 +1,21 @@
-{ "name": "plugin_review_notation", "inputs": { "replaces": { "type": "bool", "label": "the intent replaces a proof" }, "derived": { "type": "bool", "label": "the proofs are derived" } }, "outputs": { "showsReplaced": { "type": "bool" }, "showsDerived": { "type": "bool" } } }
+{
+  "name": "plugin_review_notation",
+  "inputs": {
+    "replaces": {
+      "type": "bool",
+      "label": "the intent replaces a proof"
+    },
+    "derived": {
+      "type": "bool",
+      "label": "the proofs are derived"
+    }
+  },
+  "outputs": {
+    "showsReplaced": {
+      "type": "bool"
+    },
+    "showsDerived": {
+      "type": "bool"
+    }
+  }
+}

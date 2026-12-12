@@ -4,7 +4,7 @@
   "name": "The address keeps the search and the filters",
   "description": "Writing the search and the filters into the address and reading them back gives the same search and filters, even with &, = or % in the text.",
   "intent": "P-016.I-06",
-  "useCase": "UC-083",
+  "feature": "F-083",
   "model": "find_address",
   "subject": "find_address",
   "check": {

@@ -4,7 +4,7 @@
   "name": "The search finds a word in any of a proposal's texts",
   "description": "Whatever field holds the word (id, name, description, prose, an intent's name or description) and whatever its case, the proposal is listed and a proposal without the word is not.",
   "intent": "P-016.I-01",
-  "useCase": "UC-083",
+  "feature": "F-083",
   "model": "find_proposal_search",
   "subject": "find_proposal_search",
   "check": {

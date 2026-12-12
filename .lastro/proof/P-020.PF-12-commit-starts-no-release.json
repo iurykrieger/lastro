@@ -4,7 +4,7 @@
   "name": "The version commit starts no release",
   "description": "The workflow skips a push whose commit is the release commit.",
   "intent": "P-020.I-03",
-  "useCase": "UC-100",
+  "feature": "F-100",
   "model": "release_workflow",
   "subject": "release_workflow",
   "check": {

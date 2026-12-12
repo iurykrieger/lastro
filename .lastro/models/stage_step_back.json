@@ -1,1 +1,37 @@
-{"name": "stage_step_back", "inputs": {"from": {"type": "enum", "values": ["implementing", "testing"]}, "via": {"type": "enum", "values": ["re-extraction", "derivation"]}}, "outputs": {"stage": {"type": "enum", "values": ["proposed", "in-review", "implementing", "testing", "done"]}, "back": {"type": "bool"}, "logged": {"type": "bool"}}}
+{
+  "name": "stage_step_back",
+  "inputs": {
+    "from": {
+      "type": "enum",
+      "values": [
+        "implementing",
+        "testing"
+      ]
+    },
+    "via": {
+      "type": "enum",
+      "values": [
+        "re-extraction",
+        "derivation"
+      ]
+    }
+  },
+  "outputs": {
+    "stage": {
+      "type": "enum",
+      "values": [
+        "proposed",
+        "in-review",
+        "implementing",
+        "testing",
+        "done"
+      ]
+    },
+    "back": {
+      "type": "bool"
+    },
+    "logged": {
+      "type": "bool"
+    }
+  }
+}

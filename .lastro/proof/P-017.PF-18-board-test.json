@@ -4,7 +4,7 @@
   "name": "The plugin's board shows the stages",
   "description": "The plugin's test checks the board's stage line.",
   "intent": "P-017.I-09",
-  "useCase": "UC-084",
+  "feature": "F-084",
   "model": "stage_ui_tests",
   "subject": "stage_ui_tests",
   "check": {

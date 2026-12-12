@@ -15,7 +15,7 @@
       "name": "enabled true runs every hook",
       "description": "With \"enabled\" true in .lastro/plugin.json, or with no \"enabled\" key, every hook runs: the gate, the proofs on Stop and the board.",
       "change": "modify",
-      "useCase": "UC-039",
+      "feature": "F-039",
       "provability": "empirical",
       "source": {
         "quote": "With `enabled` true (the default when the key is absent), every hook runs",
@@ -32,7 +32,7 @@
       "name": "enabled false turns every hook off",
       "description": "With \"enabled\" false every hook returns nothing: no gate, no proofs on Stop, no board.",
       "change": "modify",
-      "useCase": "UC-039",
+      "feature": "F-039",
       "provability": "empirical",
       "source": {
         "quote": "With `enabled` false, every\nhook does nothing: no gate, no proofs on Stop, no board.",
@@ -49,7 +49,7 @@
       "name": "An older gate off still turns the plugin off",
       "description": "A plugin.json with \"gate\": \"off\" and no \"enabled\" key reads as enabled false; gate is otherwise ignored.",
       "change": "modify",
-      "useCase": "UC-039",
+      "feature": "F-039",
       "provability": "empirical",
       "source": {
         "quote": "a\n`\"gate\": \"off\"` with no `enabled` key reads as `enabled` false",
@@ -66,7 +66,7 @@
       "name": "init works without a model",
       "description": "lastro init without --model writes a config with no models and no subjects and the review policy; --subject without --model exits 2. The TypeScript, Go and .NET CLIs print the same result.",
       "change": "modify",
-      "useCase": "UC-030",
+      "feature": "F-030",
       "provability": "empirical",
       "source": {
         "quote": "`lastro init` no longer requires `--model`.",
@@ -78,9 +78,9 @@
       "approvals": []
     }
   ],
-  "useCases": [
+  "features": [
     {
-      "useCase": "UC-039",
+      "feature": "F-039",
       "slug": "gate-agent-edits-on-review",
       "change": "modify",
       "name": "Gate an agent's code edits on reviewed intents",
@@ -93,7 +93,7 @@
       ]
     },
     {
-      "useCase": "UC-030",
+      "feature": "F-030",
       "slug": "run-pipeline-from-cli",
       "change": "modify",
       "name": "Run the pipeline from a CLI",

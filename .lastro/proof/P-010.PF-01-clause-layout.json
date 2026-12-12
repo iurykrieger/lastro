@@ -4,7 +4,7 @@
   "name": "A clause renders as blocks, one condition per line",
   "description": "Every clause starts with its header, has a when block exactly when it has requires, then an ensures block, with one line per top-level condition.",
   "intent": "P-010.I-01",
-  "useCase": "UC-077",
+  "feature": "F-077",
   "model": "notation_layout",
   "subject": "notation_layout",
   "check": {

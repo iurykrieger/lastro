@@ -5,7 +5,7 @@ import { A, C, Callout, Code, DataTable, H1, H2, H3, Lead, P, Ul } from "@/compo
 // ---------------------------------------------------------------------------
 
 const FEATURE = `{
-  "id": "UC-003",
+  "id": "F-003",
   "slug": "checkout",
   "name": "Checkout",
   "description": "...",
@@ -13,7 +13,7 @@ const FEATURE = `{
     { "kind": "screen", "name": "Checkout page", "locator": "/checkout" },
     { "kind": "api", "name": "Pay", "locator": "POST /pay" }
   ],
-  "dependsOn": ["UC-001", "UC-002"],
+  "dependsOn": ["F-001", "F-002"],
   "history": []
 }`;
 
@@ -21,11 +21,11 @@ const MAP = `$ lastro map P-004
 {
   "status": "map",
   "proposal": "P-004",
-  "changed": ["UC-001"],
-  "affected": ["UC-002", "UC-003", "UC-004"],
+  "changed": ["F-001"],
+  "affected": ["F-002", "F-003", "F-004"],
   "features": [ ... ],
-  "unreachable": ["UC-002", "UC-004"],
-  "text": "UC-001 login\\n  surfaces: route Login (/login)\\n  dependents: UC-002, UC-003\\n..."
+  "unreachable": ["F-002", "F-004"],
+  "text": "F-001 login\\n  surfaces: route Login (/login)\\n  dependents: F-002, F-003\\n..."
 }`;
 
 export function RuntimeFeatureMap() {
@@ -33,7 +33,7 @@ export function RuntimeFeatureMap() {
     <>
       <H1>Features and the feature map</H1>
       <Lead>
-        A feature (a use case file) can say where a person or a client reaches it, its <em>surfaces</em>, and which other features it needs. Together they form
+        A feature (a feature file) can say where a person or a client reaches it, its <em>surfaces</em>, and which other features it needs. Together they form
         the feature map: what a change touches, and what it may break.
       </Lead>
 
@@ -41,9 +41,9 @@ export function RuntimeFeatureMap() {
       <P>
         A surface has a <C>kind</C> (<C>screen</C>, <C>route</C>, <C>command</C> or <C>api</C>), a <C>name</C> in the user's words and a <C>locator</C> the
         driver understands: a URL path, a CLI command, an HTTP method and path, or a selector. <C>dependsOn</C> lists the ids of the features it needs to work.
-        Both are optional, and both live in the feature's own file in <C>.lastro/usecases/</C>.
+        Both are optional, and both live in the feature's own file in <C>.lastro/features/</C>.
       </P>
-      <Code lang="json" title=".lastro/usecases/UC-003-checkout.json" code={FEATURE} />
+      <Code lang="json" title=".lastro/features/F-003-checkout.json" code={FEATURE} />
       <P>
         When an intent adds a feature, the extract step proposes its surfaces and dependencies; when it modifies one, it keeps the existing ones and only adds or
         removes what the change calls for. They are stored with the after and reviewed with the intent, and <C>apply</C> writes them to the feature's file.
@@ -305,12 +305,12 @@ export function RuntimeDrivers() {
 // ---------------------------------------------------------------------------
 
 const TREE = `.lastro/docs/P-006/
-  UC-003/I-07/before/checkout-1.png
-  UC-003/I-07/after/checkout-1.png
-  UC-003/I-07/before/contract-pay.json
-  UC-003/I-07/after/contract-pay.json
-  UC-003/I-08/before/examples-shipping.json
-  UC-003/I-08/after/examples-shipping.json
+  F-003/I-07/before/checkout-1.png
+  F-003/I-07/after/checkout-1.png
+  F-003/I-07/before/contract-pay.json
+  F-003/I-07/after/contract-pay.json
+  F-003/I-08/before/examples-shipping.json
+  F-003/I-08/after/examples-shipping.json
   before/data.json
   after/data.json`;
 
@@ -322,10 +322,10 @@ const PROVE = `$ lastro prove P-006
   ...
 }`;
 
-const REVIEW = `$ lastro review P-006 --as ana signoff I-07 docs/P-006/UC-003/I-07/after/checkout-1.png
+const REVIEW = `$ lastro review P-006 --as ana signoff I-07 docs/P-006/F-003/I-07/after/checkout-1.png
 $ lastro review P-006 --as ana request-changes I-07 "The total moved below the fold"
 $ lastro review P-006 --as ana accept U1
-$ lastro review P-006 --as ana reference docs/P-006/UC-003/I-07/after/checkout-1.png`;
+$ lastro review P-006 --as ana reference docs/P-006/F-003/I-07/after/checkout-1.png`;
 
 export function RuntimeEvidence() {
   return (

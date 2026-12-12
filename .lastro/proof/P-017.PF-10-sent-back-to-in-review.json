@@ -4,7 +4,7 @@
   "name": "Sent back to In review",
   "description": "A re-extraction or a derivation that sends intents back, from Implementing or Testing, moves the proposal to In review and logs a step back.",
   "intent": "P-017.I-03",
-  "useCase": "UC-084",
+  "feature": "F-084",
   "model": "stage_step_back",
   "subject": "stage_step_back",
   "check": {

@@ -4,7 +4,7 @@
   "name": "The manifests never disagree",
   "description": "Whatever the bump and the tags, the four manifests carry one version after the release script runs.",
   "intent": "P-020.I-03",
-  "useCase": "UC-100",
+  "feature": "F-100",
   "model": "release_run",
   "subject": "release_run",
   "check": {

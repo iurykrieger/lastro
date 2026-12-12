@@ -4,7 +4,7 @@
   "name": "The workflow stops before publishing",
   "description": "The workflow takes the version from the release script, so its failure ends the run before the commit, tag and release.",
   "intent": "P-020.I-05",
-  "useCase": "UC-100",
+  "feature": "F-100",
   "model": "release_workflow",
   "subject": "release_workflow",
   "check": {

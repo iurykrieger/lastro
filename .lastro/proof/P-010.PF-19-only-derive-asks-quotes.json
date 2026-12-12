@@ -4,7 +4,7 @@
   "name": "Only derive asks for quotes, and no prompt is readable notation",
   "description": "No prompt carries the readable notation, and a prompt asks for quotes exactly when it is a derive step.",
   "intent": "P-010.I-16",
-  "useCase": "UC-013",
+  "feature": "F-013",
   "model": "prompt_notation",
   "subject": "prompt_notation",
   "check": {

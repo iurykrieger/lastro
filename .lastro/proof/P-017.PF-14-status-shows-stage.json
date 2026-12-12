@@ -4,7 +4,7 @@
   "name": "lastro status shows the stage",
   "description": "lastro status, with and without a proposal, shows each proposal's stage next to its status.",
   "intent": "P-017.I-05",
-  "useCase": "UC-048",
+  "feature": "F-048",
   "model": "status_stage",
   "subject": "status_stage",
   "check": {

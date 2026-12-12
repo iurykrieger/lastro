@@ -1,0 +1,607 @@
+{
+  "model": "decision_answer",
+  "subject": "decision_answer",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "again": false,
+        "known": false,
+        "option": -1,
+        "origin": "extraction"
+      },
+      "after": {
+        "throws": true,
+        "chosen": -1,
+        "linked": 0,
+        "status": "none",
+        "approvals": 0
+      }
+    },
+    {
+      "input": {
+        "again": false,
+        "known": false,
+        "option": -1,
+        "origin": "consistency-check"
+      },
+      "after": {
+        "throws": true,
+        "chosen": -1,
+        "linked": 0,
+        "status": "none",
+        "approvals": 0
+      }
+    },
+    {
+      "input": {
+        "again": false,
+        "known": false,
+        "option": 0,
+        "origin": "extraction"
+      },
+      "after": {
+        "throws": true,
+        "chosen": -1,
+        "linked": 0,
+        "status": "none",
+        "approvals": 0
+      }
+    },
+    {
+      "input": {
+        "again": false,
+        "known": false,
+        "option": 0,
+        "origin": "consistency-check"
+      },
+      "after": {
+        "throws": true,
+        "chosen": -1,
+        "linked": 0,
+        "status": "none",
+        "approvals": 0
+      }
+    },
+    {
+      "input": {
+        "again": false,
+        "known": false,
+        "option": 1,
+        "origin": "extraction"
+      },
+      "after": {
+        "throws": true,
+        "chosen": -1,
+        "linked": 0,
+        "status": "none",
+        "approvals": 0
+      }
+    },
+    {
+      "input": {
+        "again": false,
+        "known": false,
+        "option": 1,
+        "origin": "consistency-check"
+      },
+      "after": {
+        "throws": true,
+        "chosen": -1,
+        "linked": 0,
+        "status": "none",
+        "approvals": 0
+      }
+    },
+    {
+      "input": {
+        "again": false,
+        "known": false,
+        "option": 2,
+        "origin": "extraction"
+      },
+      "after": {
+        "throws": true,
+        "chosen": -1,
+        "linked": 0,
+        "status": "none",
+        "approvals": 0
+      }
+    },
+    {
+      "input": {
+        "again": false,
+        "known": false,
+        "option": 2,
+        "origin": "consistency-check"
+      },
+      "after": {
+        "throws": true,
+        "chosen": -1,
+        "linked": 0,
+        "status": "none",
+        "approvals": 0
+      }
+    },
+    {
+      "input": {
+        "again": false,
+        "known": false,
+        "option": 3,
+        "origin": "extraction"
+      },
+      "after": {
+        "throws": true,
+        "chosen": -1,
+        "linked": 0,
+        "status": "none",
+        "approvals": 0
+      }
+    },
+    {
+      "input": {
+        "again": false,
+        "known": false,
+        "option": 3,
+        "origin": "consistency-check"
+      },
+      "after": {
+        "throws": true,
+        "chosen": -1,
+        "linked": 0,
+        "status": "none",
+        "approvals": 0
+      }
+    },
+    {
+      "input": {
+        "again": false,
+        "known": true,
+        "option": -1,
+        "origin": "extraction"
+      },
+      "after": {
+        "throws": true,
+        "chosen": -1,
+        "linked": 0,
+        "status": "none",
+        "approvals": 0
+      }
+    },
+    {
+      "input": {
+        "again": false,
+        "known": true,
+        "option": -1,
+        "origin": "consistency-check"
+      },
+      "after": {
+        "throws": true,
+        "chosen": -1,
+        "linked": 0,
+        "status": "none",
+        "approvals": 0
+      }
+    },
+    {
+      "input": {
+        "again": false,
+        "known": true,
+        "option": 0,
+        "origin": "extraction"
+      },
+      "after": {
+        "throws": false,
+        "chosen": 0,
+        "linked": 0,
+        "status": "none",
+        "approvals": 0
+      }
+    },
+    {
+      "input": {
+        "again": false,
+        "known": true,
+        "option": 0,
+        "origin": "consistency-check"
+      },
+      "after": {
+        "throws": false,
+        "chosen": 0,
+        "linked": 1,
+        "status": "proposed",
+        "approvals": 0
+      }
+    },
+    {
+      "input": {
+        "again": false,
+        "known": true,
+        "option": 1,
+        "origin": "extraction"
+      },
+      "after": {
+        "throws": false,
+        "chosen": 1,
+        "linked": 0,
+        "status": "none",
+        "approvals": 0
+      }
+    },
+    {
+      "input": {
+        "again": false,
+        "known": true,
+        "option": 1,
+        "origin": "consistency-check"
+      },
+      "after": {
+        "throws": false,
+        "chosen": 1,
+        "linked": 1,
+        "status": "proposed",
+        "approvals": 0
+      }
+    },
+    {
+      "input": {
+        "again": false,
+        "known": true,
+        "option": 2,
+        "origin": "extraction"
+      },
+      "after": {
+        "throws": true,
+        "chosen": -1,
+        "linked": 0,
+        "status": "none",
+        "approvals": 0
+      }
+    },
+    {
+      "input": {
+        "again": false,
+        "known": true,
+        "option": 2,
+        "origin": "consistency-check"
+      },
+      "after": {
+        "throws": true,
+        "chosen": -1,
+        "linked": 0,
+        "status": "none",
+        "approvals": 0
+      }
+    },
+    {
+      "input": {
+        "again": false,
+        "known": true,
+        "option": 3,
+        "origin": "extraction"
+      },
+      "after": {
+        "throws": true,
+        "chosen": -1,
+        "linked": 0,
+        "status": "none",
+        "approvals": 0
+      }
+    },
+    {
+      "input": {
+        "again": false,
+        "known": true,
+        "option": 3,
+        "origin": "consistency-check"
+      },
+      "after": {
+        "throws": true,
+        "chosen": -1,
+        "linked": 0,
+        "status": "none",
+        "approvals": 0
+      }
+    },
+    {
+      "input": {
+        "again": true,
+        "known": false,
+        "option": -1,
+        "origin": "extraction"
+      },
+      "after": {
+        "throws": true,
+        "chosen": -1,
+        "linked": 0,
+        "status": "none",
+        "approvals": 0
+      }
+    },
+    {
+      "input": {
+        "again": true,
+        "known": false,
+        "option": -1,
+        "origin": "consistency-check"
+      },
+      "after": {
+        "throws": true,
+        "chosen": -1,
+        "linked": 0,
+        "status": "none",
+        "approvals": 0
+      }
+    },
+    {
+      "input": {
+        "again": true,
+        "known": false,
+        "option": 0,
+        "origin": "extraction"
+      },
+      "after": {
+        "throws": true,
+        "chosen": -1,
+        "linked": 0,
+        "status": "none",
+        "approvals": 0
+      }
+    },
+    {
+      "input": {
+        "again": true,
+        "known": false,
+        "option": 0,
+        "origin": "consistency-check"
+      },
+      "after": {
+        "throws": true,
+        "chosen": -1,
+        "linked": 0,
+        "status": "none",
+        "approvals": 0
+      }
+    },
+    {
+      "input": {
+        "again": true,
+        "known": false,
+        "option": 1,
+        "origin": "extraction"
+      },
+      "after": {
+        "throws": true,
+        "chosen": -1,
+        "linked": 0,
+        "status": "none",
+        "approvals": 0
+      }
+    },
+    {
+      "input": {
+        "again": true,
+        "known": false,
+        "option": 1,
+        "origin": "consistency-check"
+      },
+      "after": {
+        "throws": true,
+        "chosen": -1,
+        "linked": 0,
+        "status": "none",
+        "approvals": 0
+      }
+    },
+    {
+      "input": {
+        "again": true,
+        "known": false,
+        "option": 2,
+        "origin": "extraction"
+      },
+      "after": {
+        "throws": true,
+        "chosen": -1,
+        "linked": 0,
+        "status": "none",
+        "approvals": 0
+      }
+    },
+    {
+      "input": {
+        "again": true,
+        "known": false,
+        "option": 2,
+        "origin": "consistency-check"
+      },
+      "after": {
+        "throws": true,
+        "chosen": -1,
+        "linked": 0,
+        "status": "none",
+        "approvals": 0
+      }
+    },
+    {
+      "input": {
+        "again": true,
+        "known": false,
+        "option": 3,
+        "origin": "extraction"
+      },
+      "after": {
+        "throws": true,
+        "chosen": -1,
+        "linked": 0,
+        "status": "none",
+        "approvals": 0
+      }
+    },
+    {
+      "input": {
+        "again": true,
+        "known": false,
+        "option": 3,
+        "origin": "consistency-check"
+      },
+      "after": {
+        "throws": true,
+        "chosen": -1,
+        "linked": 0,
+        "status": "none",
+        "approvals": 0
+      }
+    },
+    {
+      "input": {
+        "again": true,
+        "known": true,
+        "option": -1,
+        "origin": "extraction"
+      },
+      "after": {
+        "throws": true,
+        "chosen": -1,
+        "linked": 0,
+        "status": "none",
+        "approvals": 0
+      }
+    },
+    {
+      "input": {
+        "again": true,
+        "known": true,
+        "option": -1,
+        "origin": "consistency-check"
+      },
+      "after": {
+        "throws": true,
+        "chosen": -1,
+        "linked": 0,
+        "status": "none",
+        "approvals": 0
+      }
+    },
+    {
+      "input": {
+        "again": true,
+        "known": true,
+        "option": 0,
+        "origin": "extraction"
+      },
+      "after": {
+        "throws": false,
+        "chosen": 0,
+        "linked": 0,
+        "status": "none",
+        "approvals": 0
+      }
+    },
+    {
+      "input": {
+        "again": true,
+        "known": true,
+        "option": 0,
+        "origin": "consistency-check"
+      },
+      "after": {
+        "throws": false,
+        "chosen": 0,
+        "linked": 1,
+        "status": "proposed",
+        "approvals": 0
+      }
+    },
+    {
+      "input": {
+        "again": true,
+        "known": true,
+        "option": 1,
+        "origin": "extraction"
+      },
+      "after": {
+        "throws": false,
+        "chosen": 1,
+        "linked": 0,
+        "status": "none",
+        "approvals": 0
+      }
+    },
+    {
+      "input": {
+        "again": true,
+        "known": true,
+        "option": 1,
+        "origin": "consistency-check"
+      },
+      "after": {
+        "throws": false,
+        "chosen": 1,
+        "linked": 1,
+        "status": "proposed",
+        "approvals": 0
+      }
+    },
+    {
+      "input": {
+        "again": true,
+        "known": true,
+        "option": 2,
+        "origin": "extraction"
+      },
+      "after": {
+        "throws": true,
+        "chosen": -1,
+        "linked": 0,
+        "status": "none",
+        "approvals": 0
+      }
+    },
+    {
+      "input": {
+        "again": true,
+        "known": true,
+        "option": 2,
+        "origin": "consistency-check"
+      },
+      "after": {
+        "throws": true,
+        "chosen": -1,
+        "linked": 0,
+        "status": "none",
+        "approvals": 0
+      }
+    },
+    {
+      "input": {
+        "again": true,
+        "known": true,
+        "option": 3,
+        "origin": "extraction"
+      },
+      "after": {
+        "throws": true,
+        "chosen": -1,
+        "linked": 0,
+        "status": "none",
+        "approvals": 0
+      }
+    },
+    {
+      "input": {
+        "again": true,
+        "known": true,
+        "option": 3,
+        "origin": "consistency-check"
+      },
+      "after": {
+        "throws": true,
+        "chosen": -1,
+        "linked": 0,
+        "status": "none",
+        "approvals": 0
+      }
+    }
+  ]
+}

@@ -1,0 +1,50 @@
+{
+  "id": "P-007.PF-11",
+  "slug": "i-11-shared-proof-layout-is-read",
+  "name": "The shared layout is read back (as features)",
+  "description": "After the rename to features, this still holds: Proof files in the shared .lastro/proof/ layout are read as the feature's proofs.",
+  "intent": "P-007.I-11",
+  "feature": "F-036",
+  "model": "proof_files",
+  "subject": "proof_files",
+  "check": {
+    "kind": "scenario",
+    "input": {
+      "legacy": false,
+      "rewrite": false
+    },
+    "expect": {
+      "op": "and",
+      "args": [
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "out.loaded"
+            },
+            {
+              "const": 1
+            }
+          ]
+        },
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "out.proofFiles"
+            },
+            {
+              "const": 1
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "because": [
+    "the behavior itself does not change"
+  ],
+  "status": "passed",
+  "verdict": "evidenced",
+  "evidence": "empirical"
+}

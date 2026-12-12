@@ -4,7 +4,7 @@
   "name": "A push from no pull request is a patch",
   "description": "A push to main that came from no pull request is a patch, whatever the labels.",
   "intent": "P-020.I-01",
-  "useCase": "UC-100",
+  "feature": "F-100",
   "model": "release_bump",
   "subject": "release_bump",
   "check": {

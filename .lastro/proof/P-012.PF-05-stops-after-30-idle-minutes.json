@@ -4,7 +4,7 @@
   "name": "The server stops after 30 idle minutes",
   "description": "The server stops exactly when 30 minutes or more passed since its last request.",
   "intent": "P-012.I-04",
-  "useCase": "UC-076",
+  "feature": "F-076",
   "model": "ui_idle",
   "subject": "ui_idle",
   "check": {

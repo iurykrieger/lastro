@@ -19,7 +19,7 @@ export const NAV: NavSection[] = [
       { slug: "introduction", title: "Introduction", description: "What Lastro is, what it is not, and how the pieces fit.", keywords: "overview pdd proof driven development" },
       { slug: "installation", title: "Installation", description: "Build the SDKs, the CLIs and the Rust prover from the repository.", keywords: "install setup npm go dotnet cargo wasm" },
       { slug: "quickstart", title: "Quickstart", description: "From a paragraph of prose to a proved, applied change in nine commands.", keywords: "tutorial walkthrough shipping example cli" },
-      { slug: "bootstrap", title: "Existing repositories", description: "Read an existing codebase and its history into use cases and proofs you review.", keywords: "bootstrap scan survey existing repository legacy codebase commit history baseline brownfield" },
+      { slug: "bootstrap", title: "Existing repositories", description: "Read an existing codebase and its history into features and proofs you review.", keywords: "bootstrap scan survey existing repository legacy codebase commit history baseline brownfield" },
     ],
   },
   {
@@ -37,7 +37,7 @@ export const NAV: NavSection[] = [
     title: "Concepts",
     pages: [
       { slug: "concepts/pipeline", title: "The pipeline", description: "Propose, review, derive, prove, apply: what is AI, what is deterministic, and who writes the code.", keywords: "flow stages harness agnostic" },
-      { slug: "concepts/proposals", title: "Use cases and proposals", description: "Use cases with their regression proofs, and proposals whose intents add, change or remove them.", keywords: "use case proposal intent proof replaces baseline apply regression threads stage stages graph" },
+      { slug: "concepts/proposals", title: "Features and proposals", description: "Features with their regression proofs, and proposals whose intents add, change or remove them.", keywords: "feature proposal intent proof replaces baseline apply regression threads stage stages graph" },
       { slug: "concepts/intents", title: "Prose and intents", description: "How prose becomes reviewable intents, each anchored to the words it came from.", keywords: "extract intent map quote kind provability" },
       { slug: "concepts/review", title: "Review and approval policy", description: "Approve, amend, reject; how many approvals an intent needs; approval by hash.", keywords: "approve amend reject policy requiredApprovals approve hash carry review" },
       { slug: "concepts/decisions", title: "Decisions", description: "Ambiguities and contradictions come back as decision cards; answers become intents.", keywords: "decision card contradiction consistency question" },
@@ -59,8 +59,8 @@ export const NAV: NavSection[] = [
   {
     title: "CLI",
     pages: [
-      { slug: "cli/overview", title: "Commands", description: "init, propose, status, review, derive, prove, feedback, apply and regress, with their JSON and exit codes.", keywords: "commands flags exit codes json derive usecases" },
-      { slug: "cli/workspace", title: "The .lastro/ workspace", description: "Every file the CLI writes, and how the three CLIs share one workspace.", keywords: "workspace files config usecases proposals proofs receipt" },
+      { slug: "cli/overview", title: "Commands", description: "init, propose, status, review, derive, prove, feedback, apply and regress, with their JSON and exit codes.", keywords: "commands flags exit codes json derive features" },
+      { slug: "cli/workspace", title: "The .lastro/ workspace", description: "Every file the CLI writes, and how the three CLIs share one workspace.", keywords: "workspace files config features proposals proofs receipt" },
       { slug: "cli/llm", title: "LLM handoff", description: "Run the two AI steps on the Anthropic API, or hand them to the calling agent's own model.", keywords: "handoff anthropic api key agent harness claude code codex exit 3" },
     ],
   },
@@ -68,7 +68,7 @@ export const NAV: NavSection[] = [
     title: "Plugins and apps",
     pages: [
       { slug: "plugins/agents", title: "Claude Code and Codex", description: "Review the agent's proposal as intents, then check its code against the proofs before it stops.", keywords: "plugin claude code codex hooks skills gate stop progress board pull request review agent" },
-      { slug: "plugins/review-app", title: "Review app", description: "Browse use cases, proofs and proposals, and review intents together like a pull request.", keywords: "web app ui review collaborative reviewers approve amend reject threads diff use cases proposals" },
+      { slug: "plugins/review-app", title: "Review app", description: "Browse features, proofs and proposals, and review intents together like a pull request.", keywords: "web app ui review collaborative reviewers approve amend reject threads diff features proposals" },
     ],
   },
   {

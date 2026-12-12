@@ -4,7 +4,7 @@
   "name": "release:minor over release:patch",
   "description": "Without release:skip or release:major, release:minor makes a minor bump.",
   "intent": "P-020.I-01",
-  "useCase": "UC-100",
+  "feature": "F-100",
   "model": "release_bump",
   "subject": "release_bump",
   "check": {

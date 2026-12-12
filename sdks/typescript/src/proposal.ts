@@ -1,8 +1,8 @@
 /**
- * Use cases, proposals, intents and proofs (proposal/v1).
+ * Features, proposals, intents and proofs (proposal/v1).
  *
- *   prose ─▶ PROPOSAL ─extract─▶ INTENTS (add / modify / remove one use case) ─▶ review ─▶ approve
- *         ─derive─▶ PROOFS (pending) ─▶ code (anyone) ─▶ prove (+ every use case's proofs) ─▶ apply
+ *   prose ─▶ PROPOSAL ─extract─▶ INTENTS (add / modify / remove one feature) ─▶ review ─▶ approve
+ *         ─derive─▶ PROOFS (pending) ─▶ code (anyone) ─▶ prove (+ every feature's proofs) ─▶ apply
  *
  * Everything here is pure and deterministic: no file system, no LLM. The LLM
  * answers come in through `proposalFromExtraction` and `proofsFromDerivation`
@@ -73,23 +73,23 @@ export interface DrivenStep {
   reference?: string;
 }
 
-/** A deterministic check of one intent. After it passes, it belongs to its use case as a regression test. */
+/** A deterministic check of one intent. After it passes, it belongs to its feature as a regression test. */
 export interface ProofEntry {
   id: string; // "P-007.PF-05"
   slug: string;
   name: string;
   description: string;
-  /** The intent it checks; absent on a proof derived straight from its use case (`UC-012.PF-01`). */
+  /** The intent it checks; absent on a proof derived straight from its feature (`F-012.PF-01`). */
   intent?: string; // "P-007.I-03"
-  useCase: string; // "UC-012"
+  feature: string; // "F-012"
   model: string;
   subject: string;
   check: ProofCheck;
   /**
    * The words each condition comes from: one quote per condition line of the
    * readable notation (each top-level part of requires, then of ensures; one for
-   * a scenario), copied from the intent's text or, for a proof derived from a use
-   * case, from its description. Display-only: never part of a check or a verdict.
+   * a scenario), copied from the intent's text or, for a proof derived from a feature
+   * , from its description. Display-only: never part of a check or a verdict.
    */
   because?: string[];
   /** The superseded proofs this one takes the place of. */
@@ -100,8 +100,8 @@ export interface ProofEntry {
 }
 
 /** One thing the application does, as the code implements it, with the proofs that keep it working. */
-export interface UseCase {
-  id: string; // "UC-012"
+export interface Feature {
+  id: string; // "F-012"
   slug: string;
   name: string;
   description: string;
@@ -110,7 +110,7 @@ export interface UseCase {
   history: string[];
   /** How a user or client reaches it (see features.ts). Optional: files written before surfaces stay valid. */
   surfaces?: Surface[];
-  /** The ids of the use cases it needs to work. */
+  /** The ids of the features it needs to work. */
   dependsOn?: string[];
 }
 
@@ -127,7 +127,7 @@ export interface ProposalIntent {
   name: string;
   description: string;
   change: ChangeKind;
-  useCase: string;
+  feature: string;
   provability: Provability;
   beyondProofReason?: BeyondProofReason;
   source: SourceSpan;
@@ -147,24 +147,24 @@ export interface ProposalIntent {
 /** The wording a reviewer approved before a re-extraction sent the intent back to review. */
 export interface PreviousWording {
   description: string;
-  /** The slug of the use case the approved intent changed. */
-  useCase: string;
+  /** The slug of the feature the approved intent changed. */
+  feature: string;
   approvals: string[];
   /** The views the reviewer approved, when the approved intent had any. */
   views?: IntentView[];
 }
 
-export interface UseCaseChange {
-  useCase: string;
+export interface FeatureChange {
+  feature: string;
   slug: string;
   change: ChangeKind;
   name: string;
-  /** modify/remove: copied from the use case by the SDK, never by the LLM. */
+  /** modify/remove: copied from the feature by the SDK, never by the LLM. */
   before?: string;
   /** add/modify: the complete new description, every intent combined. */
   after?: string;
   intents: string[];
-  /** Set when an intent of this use case was amended or rejected: `after` must be rewritten. */
+  /** Set when an intent of this feature was amended or rejected: `after` must be rewritten. */
   stale?: boolean;
   /** add/modify: the surfaces and dependencies after the change (a modify keeps the existing ones it does not remove). */
   surfaces?: Surface[];
@@ -204,13 +204,13 @@ export type ProposalStatus = "open" | "changes-requested" | "approved" | "provin
 /** One proof's outcome in the last run. */
 export interface ProofOutcome {
   proof: string;
-  useCase: string;
+  feature: string;
   intent?: string;
   /**
-   * "proposal": derived for this proposal; "regression": a use case's passed proof; "superseded": replaced by this
-   * proposal; "usecase": a use case's pending or failed proof, derived from its description (`lastro prove --usecases`).
+   * "proposal": derived for this proposal; "regression": a feature's passed proof; "superseded": replaced by this
+   * proposal; "feature": a feature's pending or failed proof, derived from its description (`lastro prove --features`).
    */
-  role: "proposal" | "regression" | "superseded" | "usecase";
+  role: "proposal" | "regression" | "superseded" | "feature";
   verdict: ClauseVerdict;
   passed: boolean;
   counterexample?: { input: Env; output: Env | null };
@@ -220,11 +220,11 @@ export interface ProofOutcome {
 export interface ProposalRun {
   ok: boolean;
   outcomes: ProofOutcome[];
-  /** Use-case proofs (not superseded) that failed. */
+  /** Feature proofs (not superseded) that failed. */
   regressions: string[];
   /** Superseded proofs that still pass: the behavior they guarded may not have changed. */
   replacedStillPass: string[];
-  /** Use cases that would have no proofs after apply. Reported, never blocking. */
+  /** Features that would have no proofs after apply. Reported, never blocking. */
   unproved: string[];
   enginesAgree?: boolean;
 }
@@ -240,7 +240,7 @@ export interface Proposal {
   prose: string;
   baseline: string;
   intents: ProposalIntent[];
-  useCases: UseCaseChange[];
+  features: FeatureChange[];
   decisions: ProposalDecision[];
   threads: Thread[];
   notPromised: string[];
@@ -279,20 +279,20 @@ export const SLUG = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 
 export const pad = (n: number, width: number) => String(n).padStart(width, "0");
 
-/** The next free number after every id in `ids` ("UC-001" style). Numbers are never reused. */
-export function nextId(prefix: "UC" | "P", ids: string[]): string {
+/** The next free number after every id in `ids` ("F-001" style). Numbers are never reused. */
+export function nextId(prefix: "F" | "P", ids: string[]): string {
   const max = ids.reduce((m, id) => Math.max(m, Number(id.match(new RegExp(`^${prefix}-(\\d+)$`))?.[1] ?? 0)), 0);
   return `${prefix}-${pad(max + 1, 3)}`;
 }
 
 export const fileNameOf = (e: { id: string; slug: string }) => `${e.id}-${e.slug}.json`;
 
-/** A use case's passed proofs: its regression tests. Pending and failed ones (derived from its description) are not. */
-export const passedProofs = (u: Pick<UseCase, "proofs">): ProofEntry[] => u.proofs.filter((x) => x.status === "passed");
+/** A feature's passed proofs: its regression tests. Pending and failed ones (derived from its description) are not. */
+export const passedProofs = (u: Pick<Feature, "proofs">): ProofEntry[] => u.proofs.filter((x) => x.status === "passed");
 
-/** sha256 over the canonical use cases without their proofs: what the prose was read against. */
-export function baselineOf(useCases: UseCase[]): string {
-  const core = [...useCases].sort((a, b) => a.id.localeCompare(b.id)).map(({ id, slug, name, description }) => ({ id, slug, name, description }));
+/** sha256 over the canonical features without their proofs: what the prose was read against. */
+export function baselineOf(features: Feature[]): string {
+  const core = [...features].sort((a, b) => a.id.localeCompare(b.id)).map(({ id, slug, name, description }) => ({ id, slug, name, description }));
   return "sha256:" + sha256Hex(canonicalJson(core));
 }
 
@@ -318,7 +318,7 @@ export function anchor(prose: string, quote: string): SourceSpan | undefined {
 // Extraction: the LLM's answer, checked
 // ---------------------------------------------------------------------------
 
-/** What the extract step returns. Use cases are named by slug; the SDK assigns ids. */
+/** What the extract step returns. Features are named by slug; the SDK assigns ids. */
 export interface ProposeOut {
   name: string;
   slug: string;
@@ -328,7 +328,7 @@ export interface ProposeOut {
     name: string;
     description: string;
     change: ChangeKind;
-    useCase: string; // a use-case slug: existing for modify/remove, new for add
+    feature: string; // a feature slug: existing for modify/remove, new for add
     provability: Provability;
     beyondProofReason: string; // "none" unless beyond-proof
     quote: string;
@@ -336,12 +336,12 @@ export interface ProposeOut {
     /** Views bound to the intent; optional so that answers without them (bootstrap) still read. */
     views?: ViewOut[];
   }[];
-  useCases: { slug: string; change: ChangeKind; name: string; after: string; links?: LinksOut }[];
+  features: { slug: string; change: ChangeKind; name: string; after: string; links?: LinksOut }[];
   decisions: { slug: string; name: string; question: string; options: DecisionOption[]; recommended: number; intents: string[] }[];
   notPromised: string[];
 }
 
-/** The surfaces and dependencies an extracted use-case change adds or removes. Dependencies name use-case slugs. */
+/** The surfaces and dependencies an extracted feature change adds or removes. Dependencies name feature slugs. */
 export interface LinksOut {
   addSurfaces: Surface[];
   removeSurfaces: string[];
@@ -353,9 +353,9 @@ export interface ProposeInput {
   id: string;
   prose: string;
   submittedBy: string;
-  useCases: UseCase[];
+  features: Feature[];
   policy: ProposalPolicy;
-  /** Use-case ids other open proposals already reserved for their adds; new adds number after them too. */
+  /** Feature ids other open proposals already reserved for their adds; new adds number after them too. */
   reserved?: string[];
   /** On a re-extraction: the proposal as reviewed so far. Its reviewed intents go into the request so the AI keeps their wording. */
   previous?: Proposal;
@@ -365,16 +365,16 @@ export interface ProposeInput {
   warnings?: string[];
 }
 
-/** Use-case ids reserved by the adds of proposals that are not applied or closed (excluding `except`). */
-export function reservedUseCaseIds(proposals: Proposal[], except?: string): string[] {
-  return proposals.filter((p) => p.id !== except && p.status !== "applied" && p.status !== "closed").flatMap((p) => p.useCases.filter((c) => c.change === "add").map((c) => c.useCase));
+/** Feature ids reserved by the adds of proposals that are not applied or closed (excluding `except`). */
+export function reservedFeatureIds(proposals: Proposal[], except?: string): string[] {
+  return proposals.filter((p) => p.id !== except && p.status !== "applied" && p.status !== "closed").flatMap((p) => p.features.filter((c) => c.change === "add").map((c) => c.feature));
 }
 
 /**
- * The surfaces and dependencies of one extracted change. An add takes the ones proposed; a modify keeps the use case's
+ * The surfaces and dependencies of one extracted change. An add takes the ones proposed; a modify keeps the feature's
  * own and only adds or removes those the change names; a remove has none. Problems are collected, never thrown.
  */
-function linksOf(entry: ProposeOut["useCases"][number], existing: UseCase | undefined, idOf: (slug: string) => string | undefined, problems: string[], at: string): { surfaces?: Surface[]; dependsOn?: string[] } {
+function linksOf(entry: ProposeOut["features"][number], existing: Feature | undefined, idOf: (slug: string) => string | undefined, problems: string[], at: string): { surfaces?: Surface[]; dependsOn?: string[] } {
   const l = entry.links;
   if (!l || entry.change === "remove") return entry.change === "remove" || !existing ? {} : pickLinks(existing);
   if (entry.change === "add" && (l.removeSurfaces.length || l.removeDependsOn.length)) {
@@ -384,11 +384,11 @@ function linksOf(entry: ProposeOut["useCases"][number], existing: UseCase | unde
   const ids = (slugs: string[]) =>
     slugs.map((s) => {
       const id = idOf(s);
-      if (!id) problems.push(`${at}: depends on unknown use case "${s}"`);
+      if (!id) problems.push(`${at}: depends on unknown feature "${s}"`);
       return id ?? s;
     });
   try {
-    const merged = mergeLinks(entry.change === "add" ? {} : pickLinks(existing ?? ({} as UseCase)), {
+    const merged = mergeLinks(entry.change === "add" ? {} : pickLinks(existing ?? ({} as Feature)), {
       addSurfaces: l.addSurfaces,
       removeSurfaces: l.removeSurfaces,
       addDependsOn: ids(l.addDependsOn),
@@ -403,22 +403,22 @@ function linksOf(entry: ProposeOut["useCases"][number], existing: UseCase | unde
   }
 }
 
-function pickLinks(u: Pick<UseCase, "surfaces" | "dependsOn">): { surfaces?: Surface[]; dependsOn?: string[] } {
+function pickLinks(u: Pick<Feature, "surfaces" | "dependsOn">): { surfaces?: Surface[]; dependsOn?: string[] } {
   return { ...(u.surfaces?.length ? { surfaces: u.surfaces } : {}), ...(u.dependsOn?.length ? { dependsOn: u.dependsOn } : {}) };
 }
 
 /** Build a proposal from the extract step's answer. Throws ProposalError with every problem found. */
 export function proposalFromExtraction(input: ProposeInput, out: ProposeOut): Proposal {
-  const { id, prose, useCases } = input;
+  const { id, prose, features } = input;
   const problems: string[] = [];
-  const bySlug = new Map(useCases.map((u) => [u.slug, u]));
+  const bySlug = new Map(features.map((u) => [u.slug, u]));
   const reserved = new Map<string, string>();
-  let next = Number(nextId("UC", [...useCases.map((u) => u.id), ...(input.reserved ?? [])]).slice(3));
+  let next = Number(nextId("F", [...features.map((u) => u.id), ...(input.reserved ?? [])]).slice(2));
   const ucId = (slug: string, change: ChangeKind): string | undefined => {
     const existing = bySlug.get(slug);
     if (existing) return existing.id;
     if (change !== "add") return undefined;
-    if (!reserved.has(slug)) reserved.set(slug, `UC-${pad(next++, 3)}`);
+    if (!reserved.has(slug)) reserved.set(slug, `F-${pad(next++, 3)}`);
     return reserved.get(slug);
   };
 
@@ -430,24 +430,24 @@ export function proposalFromExtraction(input: ProposeInput, out: ProposeOut): Pr
     if (seen.has(d.slug)) problems.push(`${iid}: duplicate intent slug "${d.slug}"`);
     seen.add(d.slug);
     if (!CHANGE_KINDS.includes(d.change)) problems.push(`${iid}: unknown change "${d.change}"`);
-    const existing = bySlug.get(d.useCase);
-    if (d.change === "add" && existing) problems.push(`${iid}: add names existing use case ${existing.id} (${d.useCase}); an add reserves a new slug`);
-    if (d.change !== "add" && !existing) problems.push(`${iid}: ${d.change} names unknown use case "${d.useCase}"`);
-    if (d.change === "add" && !SLUG.test(d.useCase)) problems.push(`${iid}: new use-case slug "${d.useCase}" is not kebab-case`);
+    const existing = bySlug.get(d.feature);
+    if (d.change === "add" && existing) problems.push(`${iid}: add names existing feature ${existing.id} (${d.feature}); an add reserves a new slug`);
+    if (d.change !== "add" && !existing) problems.push(`${iid}: ${d.change} names unknown feature "${d.feature}"`);
+    if (d.change === "add" && !SLUG.test(d.feature)) problems.push(`${iid}: new feature slug "${d.feature}" is not kebab-case`);
     const source = anchor(prose, d.quote);
     if (!source) problems.push(`${iid}: quote not found in prose: "${d.quote}"`);
     const reason = d.beyondProofReason && d.beyondProofReason !== "none" ? (d.beyondProofReason as BeyondProofReason) : undefined;
     if (d.provability === "beyond-proof" && !reason) problems.push(`${iid}: beyond-proof intent needs a beyondProofReason`);
     if (reason && !BEYOND_PROOF_REASONS.includes(reason)) problems.push(`${iid}: unknown beyondProofReason "${reason}"`);
-    const useCase = ucId(d.useCase, d.change) ?? d.useCase;
+    const feature = ucId(d.feature, d.change) ?? d.feature;
     let replaces = d.replaces ?? [];
-    if (d.change === "remove" && existing) replaces = existing.proofs.map((p) => ({ proof: p.id, reason: "the use case is removed" }));
+    if (d.change === "remove" && existing) replaces = existing.proofs.map((p) => ({ proof: p.id, reason: "the feature is removed" }));
     else if (d.change === "add" && replaces.length) problems.push(`${iid}: an add cannot replace proofs`);
     else
       for (const r of replaces) {
-        const owner = useCases.find((u) => u.proofs.some((p) => p.id === r.proof));
+        const owner = features.find((u) => u.proofs.some((p) => p.id === r.proof));
         if (!owner) problems.push(`${iid}: replaces unknown proof ${r.proof}`);
-        else if (owner.id !== useCase) problems.push(`${iid}: replaces ${r.proof}, which belongs to ${owner.id}, not ${useCase}`);
+        else if (owner.id !== feature) problems.push(`${iid}: replaces ${r.proof}, which belongs to ${owner.id}, not ${feature}`);
       }
     const checked = checkViews(iid, d.views, ioModels(input.models));
     input.warnings?.push(...checked.warnings);
@@ -457,7 +457,7 @@ export function proposalFromExtraction(input: ProposeInput, out: ProposeOut): Pr
       name: d.name,
       description: d.description,
       change: d.change,
-      useCase,
+      feature,
       provability: d.provability,
       ...(reason ? { beyondProofReason: reason } : {}),
       source: source ?? { quote: d.quote, start: 0, end: 0 },
@@ -468,16 +468,16 @@ export function proposalFromExtraction(input: ProposeInput, out: ProposeOut): Pr
     };
   });
 
-  // Exactly one UseCaseChange per touched use case; kinds must fit together.
+  // Exactly one FeatureChange per touched feature; kinds must fit together.
   const decisions: ProposalDecision[] = [];
-  const changes: UseCaseChange[] = [];
-  const touched = [...new Set(intents.map((i) => i.useCase))];
+  const changes: FeatureChange[] = [];
+  const touched = [...new Set(intents.map((i) => i.feature))];
   for (const uc of touched) {
-    const its = intents.filter((i) => i.useCase === uc);
-    const slug = [...reserved].find(([, v]) => v === uc)?.[0] ?? useCases.find((u) => u.id === uc)?.slug ?? uc;
-    const entries = (out.useCases ?? []).filter((c) => c.slug === slug);
+    const its = intents.filter((i) => i.feature === uc);
+    const slug = [...reserved].find(([, v]) => v === uc)?.[0] ?? features.find((u) => u.id === uc)?.slug ?? uc;
+    const entries = (out.features ?? []).filter((c) => c.slug === slug);
     if (entries.length !== 1) {
-      problems.push(`${uc} (${slug}): expected exactly one use-case change, got ${entries.length}`);
+      problems.push(`${uc} (${slug}): expected exactly one feature change, got ${entries.length}`);
       continue;
     }
     const entry = entries[0]!;
@@ -493,12 +493,12 @@ export function proposalFromExtraction(input: ProposeInput, out: ProposeOut): Pr
         recommended: 0,
         intents: its.map((i) => i.id),
       });
-    } else if (entry.change !== kinds[0]) problems.push(`${uc} (${slug}): the use-case change says ${entry.change} but its intents say ${kinds[0]}`);
-    const existing = useCases.find((u) => u.id === uc);
+    } else if (entry.change !== kinds[0]) problems.push(`${uc} (${slug}): the feature change says ${entry.change} but its intents say ${kinds[0]}`);
+    const existing = features.find((u) => u.id === uc);
     if (entry.change !== "remove" && !entry.after?.trim()) problems.push(`${uc} (${slug}): ${entry.change} needs the complete after description`);
     const links = linksOf(entry, existing, (s) => [...reserved].find(([k]) => k === s)?.[1] ?? bySlug.get(s)?.id, problems, `${uc} (${slug})`);
     changes.push({
-      useCase: uc,
+      feature: uc,
       slug,
       change: entry.change,
       name: entry.name || existing?.name || slug,
@@ -508,7 +508,7 @@ export function proposalFromExtraction(input: ProposeInput, out: ProposeOut): Pr
       ...links,
     });
   }
-  for (const c of out.useCases ?? []) if (!changes.some((x) => x.slug === c.slug) && !problems.some((p) => p.includes(`(${c.slug})`))) problems.push(`use-case change "${c.slug}" has no intent`);
+  for (const c of out.features ?? []) if (!changes.some((x) => x.slug === c.slug) && !problems.some((p) => p.includes(`(${c.slug})`))) problems.push(`feature change "${c.slug}" has no intent`);
 
   const intentBySlug = new Map(intents.map((i) => [i.slug, i.id]));
   for (const d of out.decisions ?? []) {
@@ -532,9 +532,9 @@ export function proposalFromExtraction(input: ProposeInput, out: ProposeOut): Pr
     status: "open",
     submittedBy: input.submittedBy,
     prose,
-    baseline: baselineOf(useCases),
+    baseline: baselineOf(features),
     intents,
-    useCases: changes,
+    features: changes,
     decisions,
     threads: [],
     notPromised: out.notPromised ?? [],
@@ -545,15 +545,15 @@ export function proposalFromExtraction(input: ProposeInput, out: ProposeOut): Pr
   return p;
 }
 
-/** The slug of the use case an intent changes (ids of added use cases are reserved again on every extraction; slugs are stable). */
-export function useCaseSlugOf(p: Proposal, useCase: string): string {
-  return p.useCases.find((c) => c.useCase === useCase)?.slug ?? useCase;
+/** The slug of the feature an intent changes (ids of added features are reserved again on every extraction; slugs are stable). */
+export function featureSlugOf(p: Proposal, feature: string): string {
+  return p.features.find((c) => c.feature === feature)?.slug ?? feature;
 }
 
 /**
  * Carry a previous review over to a fresh extraction of edited prose, like a pull
  * request keeps the approvals of untouched files. An intent with the same change,
- * use case slug and description (ignoring case and spacing) keeps its status and approvals;
+ * feature slug and description (ignoring case and spacing) keeps its status and approvals;
  * an amended one is reapplied when the LLM repeats its original reading of the same
  * quote. A change to an intent's views counts like a change to its text. Everything else needs review; an intent that was approved or amended before
  * (same slug, or same quote) comes back with the wording the reviewer approved as
@@ -562,7 +562,7 @@ export function useCaseSlugOf(p: Proposal, useCase: string): string {
 export function carryProposalReview(previous: Proposal, next: Proposal): Proposal {
   const out = structuredClone(next);
   const norm = (s: string) => s.replace(/\s+/g, " ").trim().toLowerCase();
-  const key = (p: Proposal, i: ProposalIntent, d: string) => `${i.change}|${useCaseSlugOf(p, i.useCase)}|${norm(d)}|${canonicalJson(i.views ?? [])}`;
+  const key = (p: Proposal, i: ProposalIntent, d: string) => `${i.change}|${featureSlugOf(p, i.feature)}|${norm(d)}|${canonicalJson(i.views ?? [])}`;
   const reviewed = previous.intents.filter((i) => i.status !== "proposed" || i.approvals.length);
   for (const it of out.intents) {
     const same = reviewed.find((p) => key(previous, p, p.description) === key(out, it, it.description));
@@ -571,7 +571,7 @@ export function carryProposalReview(previous: Proposal, next: Proposal): Proposa
     if (!from) {
       const before = previous.intents.find((p) => p.slug === it.slug) ?? previous.intents.find((p) => norm(p.source.quote) === norm(it.source.quote));
       if (before && (before.status === "approved" || before.status === "amended"))
-        it.previous = { description: before.description, useCase: useCaseSlugOf(previous, before.useCase), approvals: [...before.approvals], ...(before.views?.length ? { views: structuredClone(before.views) } : {}) };
+        it.previous = { description: before.description, feature: featureSlugOf(previous, before.feature), approvals: [...before.approvals], ...(before.views?.length ? { views: structuredClone(before.views) } : {}) };
       else if (before?.previous && before.status === "proposed") it.previous = structuredClone(before.previous);
       continue;
     }
@@ -612,13 +612,13 @@ export function forwardIntents(p: Proposal): ProposalIntent[] {
   return p.intents.filter((i) => i.status === "approved" || i.status === "amended");
 }
 
-/** Use-case changes that still apply (at least one intent not rejected). */
-export function liveChanges(p: Proposal): UseCaseChange[] {
+/** Feature changes that still apply (at least one intent not rejected). */
+export function liveChanges(p: Proposal): FeatureChange[] {
   const live = new Set(forwardIntents(p).map((i) => i.id));
-  return p.useCases.filter((c) => c.intents.some((i) => live.has(i)));
+  return p.features.filter((c) => c.intents.some((i) => live.has(i)));
 }
 
-/** What blocks approval: unreviewed intents, missing approvals, stale use cases, open decisions and threads. */
+/** What blocks approval: unreviewed intents, missing approvals, stale features, open decisions and threads. */
 export function pendingProposal(p: Proposal): string[] {
   const out: string[] = [];
   const need = Math.max(1, p.policy.approvals);
@@ -628,7 +628,7 @@ export function pendingProposal(p: Proposal): string[] {
     if (it.status === "proposed" && !it.approvals.length) out.push(`${it.id} not reviewed`);
     else if (n < need) out.push(`${it.id} needs ${need - n} more approval(s)${!p.policy.submitterCanApprove ? " from someone other than the submitter" : ""}`);
   }
-  for (const c of p.useCases) if (c.stale && c.intents.some((i) => p.intents.find((x) => x.id === i)?.status !== "rejected")) out.push(`${c.useCase} after is stale: rewrite it or recombine it`);
+  for (const c of p.features) if (c.stale && c.intents.some((i) => p.intents.find((x) => x.id === i)?.status !== "rejected")) out.push(`${c.feature} after is stale: rewrite it or recombine it`);
   for (const d of p.decisions) if (d.chosen === undefined) out.push(`${d.id} unanswered: ${d.question}`);
   for (const t of p.threads) if (!t.resolved) out.push(`${t.id} open thread on ${t.on}`);
   return out;
@@ -636,8 +636,8 @@ export function pendingProposal(p: Proposal): string[] {
 
 /** The part of a proposal that approval binds. */
 function reviewCore(p: Proposal) {
-  const { id, slug, name, description, submittedBy, prose, baseline, intents, useCases, decisions, threads, notPromised, policy, supersedes } = p;
-  return { lastro: p.lastro, id, slug, name, description, submittedBy, prose, baseline, intents, useCases, decisions, threads, notPromised, policy, supersedes, ...(p.origin ? { origin: p.origin } : {}), ...(p.setup ? { setup: p.setup } : {}) };
+  const { id, slug, name, description, submittedBy, prose, baseline, intents, features, decisions, threads, notPromised, policy, supersedes } = p;
+  return { lastro: p.lastro, id, slug, name, description, submittedBy, prose, baseline, intents, features, decisions, threads, notPromised, policy, supersedes, ...(p.origin ? { origin: p.origin } : {}), ...(p.setup ? { setup: p.setup } : {}) };
 }
 
 export function supersedesOf(p: Proposal): string[] {
@@ -669,7 +669,7 @@ export function withStatus(p: Proposal): Proposal {
     p.status = due.changesRequested.length ? "changes-requested" : !p.proofs.length ? "approved" : passed && !due.signoffs.length && !due.unexpected.length ? "proved" : "proving";
   } else {
     delete p.hash;
-    const stale = p.useCases.some((c) => c.stale);
+    const stale = p.features.some((c) => c.stale);
     const raised = p.decisions.some((d) => d.origin !== "extraction" && d.chosen === undefined);
     p.status = stale || raised ? "changes-requested" : "open";
   }
@@ -683,7 +683,7 @@ export type ProposalStageName = (typeof PROPOSAL_STAGES)[number];
 /** Where a proposal is: its stage, how a Done proposal ended, and whether it was closed at that stage. */
 export interface ProposalStage {
   stage: ProposalStageName;
-  /** Done only: every proof passed ("proved"), and the use cases were synced too ("applied"). */
+  /** Done only: every proof passed ("proved"), and the features were synced too ("applied"). */
   outcome?: "proved" | "applied";
   closed: boolean;
 }
@@ -750,9 +750,9 @@ export class ProposalReview {
     return it;
   }
 
-  private change(useCase: string): UseCaseChange {
-    const c = this.p.useCases.find((x) => x.useCase === useCase || x.slug === useCase);
-    if (!c) throw new Error(`${useCase} is not touched by ${this.p.id}`);
+  private change(feature: string): FeatureChange {
+    const c = this.p.features.find((x) => x.feature === feature || x.slug === feature);
+    if (!c) throw new Error(`${feature} is not touched by ${this.p.id}`);
     return c;
   }
 
@@ -775,12 +775,12 @@ export class ProposalReview {
     return this.approve(...this.p.intents.filter((i) => i.status !== "rejected").map((i) => i.id));
   }
 
-  /** Rewrite an intent. It needs approval again; its use case's after becomes stale. */
+  /** Rewrite an intent. It needs approval again; its feature's after becomes stale. */
   amend(id: string, description: string, patch: { replaces?: ProofReplacement[]; provability?: Provability; beyondProofReason?: BeyondProofReason } = {}, note = "amended by reviewer"): this {
     const it = this.intent(id);
     if (patch.replaces) {
-      const uc = this.p.useCases.find((c) => c.useCase === it.useCase);
-      if (!uc) throw new Error(`${it.useCase} is not touched by ${this.p.id}`);
+      const uc = this.p.features.find((c) => c.feature === it.feature);
+      if (!uc) throw new Error(`${it.feature} is not touched by ${this.p.id}`);
     }
     it.originalDescription ??= it.description;
     it.description = description;
@@ -791,26 +791,26 @@ export class ProposalReview {
     it.reviewNote = `${note} (${this.reviewer})`;
     it.approvals = [this.reviewer];
     delete it.previous;
-    this.change(it.useCase).stale = true;
+    this.change(it.feature).stale = true;
     return this;
   }
 
-  /** The intent should not be built. Its use case's after becomes stale. */
+  /** The intent should not be built. Its feature's after becomes stale. */
   reject(id: string, note: string): this {
     const it = this.intent(id);
     it.status = "rejected";
     it.reviewNote = `${note} (${this.reviewer})`;
     it.approvals = [];
     delete it.previous;
-    const c = this.change(it.useCase);
+    const c = this.change(it.feature);
     c.stale = c.intents.some((i) => this.p.intents.find((x) => x.id === i)?.status !== "rejected");
     return this;
   }
 
-  /** Write a use case's after by hand (or pass the LLM's recombination). Its intents need review again. */
-  rewriteAfter(useCase: string, after: string, name?: string): this {
-    const c = this.change(useCase);
-    if (c.change === "remove") throw new Error(`${c.useCase} is removed; it has no after`);
+  /** Write a feature's after by hand (or pass the LLM's recombination). Its intents need review again. */
+  rewriteAfter(feature: string, after: string, name?: string): this {
+    const c = this.change(feature);
+    if (c.change === "remove") throw new Error(`${c.feature} is removed; it has no after`);
     c.after = after;
     if (name) c.name = name;
     delete c.stale;
@@ -832,10 +832,10 @@ export class ProposalReview {
     return this;
   }
 
-  /** Start a thread on an intent, a proof, a use case or the prose. */
+  /** Start a thread on an intent, a proof, a feature or the prose. */
   comment(on: string, text: string): this {
     const full = `${this.p.id}.${on}`;
-    const target = on === "prose" ? on : (this.p.intents.find((i) => i.id === on || i.id === full || i.slug === on)?.id ?? this.p.proofs.find((x) => x.id === on || x.id === full || x.slug === on)?.id ?? this.p.useCases.find((c) => c.useCase === on || c.slug === on)?.useCase);
+    const target = on === "prose" ? on : (this.p.intents.find((i) => i.id === on || i.id === full || i.slug === on)?.id ?? this.p.proofs.find((x) => x.id === on || x.id === full || x.slug === on)?.id ?? this.p.features.find((c) => c.feature === on || c.slug === on)?.feature);
     if (!target) throw new Error(`Nothing called ${on} in ${this.p.id}`);
     this.p.threads.push({ id: `T${this.p.threads.length + 1}`, on: target, by: this.reviewer, comments: [{ by: this.reviewer, text }], resolved: false });
     return this;
@@ -929,14 +929,14 @@ export class ProposalReview {
 export const reviewProposal = (p: Proposal, reviewer: string) => new ProposalReview(p, reviewer);
 
 /**
- * Approve a fully reviewed proposal. The hash binds the baseline: if the use
- * cases changed since extraction, the approval is refused and the prose must be
+ * Approve a fully reviewed proposal. The hash binds the baseline: if the features
+ * changed since extraction, the approval is refused and the prose must be
  * extracted again.
  */
-export function approveProposal(p: Proposal, useCases: UseCase[]): Proposal {
+export function approveProposal(p: Proposal, features: Feature[]): Proposal {
   if (isProposalApproved(p)) return p;
   const pending = pendingProposal(p);
-  if (baselineOf(useCases) !== p.baseline) pending.push(`the use cases changed since ${p.id} was extracted: run propose again`);
+  if (baselineOf(features) !== p.baseline) pending.push(`the features changed since ${p.id} was extracted: run propose again`);
   if (pending.length) throw new ProposalError(pending);
   const out = structuredClone(p);
   delete out.hash;
@@ -1112,7 +1112,7 @@ export function checkFromAnswer(
  * review: a broken proof is added to its intent's `replaces` and that intent
  * needs approval again. Derivation never retires a proof by itself.
  */
-export function proofsFromDerivation(p: Proposal, useCases: UseCase[], setup: ProofSetup, out: DeriveV1Out, opts: VerifyOptions = {}): Proposal {
+export function proofsFromDerivation(p: Proposal, features: Feature[], setup: ProofSetup, out: DeriveV1Out, opts: VerifyOptions = {}): Proposal {
   if (!isProposalApproved(p)) throw new ProposalError([`${p.id} is not approved`]);
   const problems: string[] = [];
   const forward = forwardIntents(p);
@@ -1141,7 +1141,7 @@ export function proofsFromDerivation(p: Proposal, useCases: UseCase[], setup: Pr
       name: d.name,
       description: d.description,
       intent: it.id,
-      useCase: it.useCase,
+      feature: it.feature,
       model: d.model,
       subject: d.subject,
       check,
@@ -1156,7 +1156,7 @@ export function proofsFromDerivation(p: Proposal, useCases: UseCase[], setup: Pr
     for (const x of d.intents) if (!byId.has(x)) problems.push(`decision "${d.slug}": unknown or rejected intent ${x}`);
     if (d.options.length < 2) problems.push(`decision "${d.slug}" needs at least two options`);
     if (d.breaks) {
-      const owner = useCases.find((u) => u.proofs.some((x) => x.id === d.breaks));
+      const owner = features.find((u) => u.proofs.some((x) => x.id === d.breaks));
       if (!owner) problems.push(`decision "${d.slug}": breaks unknown proof ${d.breaks}`);
     }
   }
@@ -1206,7 +1206,7 @@ export function proofsFromDerivation(p: Proposal, useCases: UseCase[], setup: Pr
 }
 
 // ---------------------------------------------------------------------------
-// Proving: the proposal's proofs plus every use case's (regression)
+// Proving: the proposal's proofs plus every feature's (regression)
 // ---------------------------------------------------------------------------
 
 function plansByGroup(proofs: ProofEntry[], models: Record<string, Model | MachineModel>, key: (p: ProofEntry) => string): Map<string, ProofPlan> {
@@ -1282,8 +1282,8 @@ export async function runProofs(proofs: { proof: ProofEntry; role: ProofOutcome[
   let agree: boolean | undefined;
   const role = new Map(proofs.map((x) => [x.proof.id, x.role]));
   const all = proofs.map((x) => x.proof);
-  const missing = (pr: ProofEntry, note: string): ProofOutcome => ({ proof: pr.id, useCase: pr.useCase, ...(pr.intent ? { intent: pr.intent } : {}), role: role.get(pr.id)!, verdict: "not-run", passed: false, note });
-  const outcome = (pr: ProofEntry, r: DrivenOutcome): ProofOutcome => ({ proof: pr.id, useCase: pr.useCase, ...(pr.intent ? { intent: pr.intent } : {}), role: role.get(pr.id)!, verdict: r.verdict, passed: r.passed, ...(r.counterexample ? { counterexample: r.counterexample } : {}), ...(r.note ? { note: r.note } : {}) });
+  const missing = (pr: ProofEntry, note: string): ProofOutcome => ({ proof: pr.id, feature: pr.feature, ...(pr.intent ? { intent: pr.intent } : {}), role: role.get(pr.id)!, verdict: "not-run", passed: false, note });
+  const outcome = (pr: ProofEntry, r: DrivenOutcome): ProofOutcome => ({ proof: pr.id, feature: pr.feature, ...(pr.intent ? { intent: pr.intent } : {}), role: role.get(pr.id)!, verdict: r.verdict, passed: r.passed, ...(r.counterexample ? { counterexample: r.counterexample } : {}), ...(r.note ? { note: r.note } : {}) });
   const drivenKind = (pr: ProofEntry) => pr.check.kind === "driven" || pr.check.kind === "property";
   for (const pr of all) {
     if (drivenKind(pr)) {
@@ -1356,7 +1356,7 @@ export async function runProofs(proofs: { proof: ProofEntry; role: ProofOutcome[
       const pr = runnable.find((x) => x.id === r.clauseId)!;
       outcomes.push({
         proof: pr.id,
-        useCase: pr.useCase,
+        feature: pr.feature,
         ...(pr.intent ? { intent: pr.intent } : {}),
         role: role.get(pr.id)!,
         verdict: r.verdict,
@@ -1370,7 +1370,7 @@ export async function runProofs(proofs: { proof: ProofEntry; role: ProofOutcome[
       const input = (pr.check as { input: Env }).input;
       outcomes.push({
         proof: pr.id,
-        useCase: pr.useCase,
+        feature: pr.feature,
         ...(pr.intent ? { intent: pr.intent } : {}),
         role: role.get(pr.id)!,
         verdict: r.status === "passed" ? "evidenced" : "violated",
@@ -1385,41 +1385,41 @@ export async function runProofs(proofs: { proof: ProofEntry; role: ProofOutcome[
   return { outcomes, ...(agree !== undefined ? { enginesAgree: agree } : {}) };
 }
 
-/** The use cases as they would be after apply (proofs not yet attached). */
-function resultingUseCases(p: Proposal, useCases: UseCase[]): { id: string; proofs: number }[] {
+/** The features as they would be after apply (proofs not yet attached). */
+function resultingFeatures(p: Proposal, features: Feature[]): { id: string; proofs: number }[] {
   const sup = new Set(p.supersedes);
   const changes = liveChanges(p);
   const out: { id: string; proofs: number }[] = [];
-  for (const u of useCases) {
-    const c = changes.find((x) => x.useCase === u.id);
+  for (const u of features) {
+    const c = changes.find((x) => x.feature === u.id);
     if (c?.change === "remove") continue;
-    out.push({ id: u.id, proofs: passedProofs(u).filter((x) => !sup.has(x.id)).length + p.proofs.filter((x) => x.useCase === u.id).length });
+    out.push({ id: u.id, proofs: passedProofs(u).filter((x) => !sup.has(x.id)).length + p.proofs.filter((x) => x.feature === u.id).length });
   }
-  for (const c of changes) if (c.change === "add") out.push({ id: c.useCase, proofs: p.proofs.filter((x) => x.useCase === c.useCase).length });
+  for (const c of changes) if (c.change === "add") out.push({ id: c.feature, proofs: p.proofs.filter((x) => x.feature === c.feature).length });
   return out;
 }
 
 /**
- * Run the proposal's proofs and every use case's proofs except the superseded
+ * Run the proposal's proofs and every feature's proofs except the superseded
  * ones (a failing one is a regression). Superseded proofs run too, only to note
  * the ones that still pass. Returns the proposal with each proof's verdict and
  * the run.
  */
-export async function proveProposal(p: Proposal, useCases: UseCase[], o: RunOptions): Promise<{ proposal: Proposal; run: ProposalRun }> {
+export async function proveProposal(p: Proposal, features: Feature[], o: RunOptions): Promise<{ proposal: Proposal; run: ProposalRun }> {
   if (!isProposalApproved(p)) throw new ProposalError([`${p.id} is not approved`]);
   if (!p.proofs.length && forwardIntents(p).some((i) => i.provability !== "beyond-proof")) throw new ProposalError([`${p.id} has no proofs: run derive first`]);
   const sup = new Set(p.supersedes);
-  const removed = new Set(liveChanges(p).filter((c) => c.change === "remove").map((c) => c.useCase));
-  const existing = useCases.flatMap(passedProofs);
+  const removed = new Set(liveChanges(p).filter((c) => c.change === "remove").map((c) => c.feature));
+  const existing = features.flatMap(passedProofs);
   const set = [
     ...p.proofs.map((proof) => ({ proof, role: "proposal" as const })),
-    ...existing.filter((x) => !sup.has(x.id) && !removed.has(x.useCase)).map((proof) => ({ proof, role: "regression" as const })),
+    ...existing.filter((x) => !sup.has(x.id) && !removed.has(x.feature)).map((proof) => ({ proof, role: "regression" as const })),
     ...existing.filter((x) => sup.has(x.id)).map((proof) => ({ proof, role: "superseded" as const })),
   ];
   const { outcomes, enginesAgree } = await runProofs(set, o);
   const regressions = outcomes.filter((x) => x.role === "regression" && !x.passed).map((x) => x.proof);
   const replacedStillPass = outcomes.filter((x) => x.role === "superseded" && x.passed).map((x) => x.proof);
-  const unproved = resultingUseCases(p, useCases).filter((u) => !u.proofs).map((u) => u.id);
+  const unproved = resultingFeatures(p, features).filter((u) => !u.proofs).map((u) => u.id);
   const own = outcomes.filter((x) => x.role === "proposal");
   const ok = own.every((x) => x.passed) && !regressions.length && enginesAgree !== false;
   const run: ProposalRun = { ok, outcomes, regressions, replacedStillPass, unproved, ...(enginesAgree !== undefined ? { enginesAgree } : {}) };
@@ -1460,11 +1460,11 @@ function parsePath(s: string): { actor: number; event: string; input: Env }[] {
     });
 }
 
-/** Run every use case's proofs alone (`lastro regress`). */
-export async function regress(useCases: UseCase[], o: RunOptions): Promise<ProposalRun> {
-  const { outcomes, enginesAgree } = await runProofs(useCases.flatMap((u) => passedProofs(u).map((proof) => ({ proof, role: "regression" as const }))), o);
+/** Run every feature's proofs alone (`lastro regress`). */
+export async function regress(features: Feature[], o: RunOptions): Promise<ProposalRun> {
+  const { outcomes, enginesAgree } = await runProofs(features.flatMap((u) => passedProofs(u).map((proof) => ({ proof, role: "regression" as const }))), o);
   const regressions = outcomes.filter((x) => !x.passed).map((x) => x.proof);
-  return { ok: !regressions.length && enginesAgree !== false, outcomes, regressions, replacedStillPass: [], unproved: useCases.filter((u) => !passedProofs(u).length).map((u) => u.id), ...(enginesAgree !== undefined ? { enginesAgree } : {}) };
+  return { ok: !regressions.length && enginesAgree !== false, outcomes, regressions, replacedStillPass: [], unproved: features.filter((u) => !passedProofs(u).length).map((u) => u.id), ...(enginesAgree !== undefined ? { enginesAgree } : {}) };
 }
 
 // ---------------------------------------------------------------------------
@@ -1474,8 +1474,8 @@ export async function regress(useCases: UseCase[], o: RunOptions): Promise<Propo
 export interface Applied {
   proposal: Proposal;
   /** The whole catalog after the change. */
-  useCases: UseCase[];
-  /** Use cases whose files must be written, and ids whose files must be deleted. */
+  features: Feature[];
+  /** Features whose files must be written, and ids whose files must be deleted. */
   written: string[];
   removed: string[];
   baseline: string;
@@ -1484,18 +1484,18 @@ export interface Applied {
 }
 
 /**
- * Attach the proofs and sync the use cases. Refuses unless the proposal is
+ * Attach the proofs and sync the features. Refuses unless the proposal is
  * approved, its baseline still matches and its last run passed every proof,
  * new and regression.
  */
-function linksOfChange(c: UseCaseChange): Pick<UseCase, "surfaces" | "dependsOn"> {
+function linksOfChange(c: FeatureChange): Pick<Feature, "surfaces" | "dependsOn"> {
   return { ...(c.surfaces?.length ? { surfaces: structuredClone(c.surfaces) } : {}), ...(c.dependsOn?.length ? { dependsOn: [...c.dependsOn] } : {}) };
 }
 
-export function applyProposal(p: Proposal, useCases: UseCase[]): Applied {
+export function applyProposal(p: Proposal, features: Feature[]): Applied {
   const problems: string[] = [];
   if (!isProposalApproved(p)) problems.push(`${p.id} is not approved`);
-  if (baselineOf(useCases) !== p.baseline) problems.push(`the use cases changed since ${p.id} was extracted: run propose again`);
+  if (baselineOf(features) !== p.baseline) problems.push(`the features changed since ${p.id} was extracted: run propose again`);
   if (!p.lastRun) problems.push(`${p.id} has not been proved: run prove first`);
   else if (!p.lastRun.ok) problems.push(`${p.id}'s last run failed: ${[...p.lastRun.outcomes.filter((x) => x.role === "proposal" && !x.passed).map((x) => x.proof), ...p.lastRun.regressions].join(", ")}`);
   for (const pr of p.proofs) if (pr.status !== "passed") problems.push(`${pr.id} is ${pr.status}`);
@@ -1506,21 +1506,21 @@ export function applyProposal(p: Proposal, useCases: UseCase[]): Applied {
   if (problems.length) throw new ProposalError(problems);
 
   const sup = new Set(p.supersedes);
-  const out: UseCase[] = structuredClone(useCases);
+  const out: Feature[] = structuredClone(features);
   const written: string[] = [];
   const removed: string[] = [];
-  const attach = (u: UseCase) => {
-    u.proofs = [...u.proofs.filter((x) => !sup.has(x.id)), ...p.proofs.filter((x) => x.useCase === u.id).map((x) => structuredClone(x))];
+  const attach = (u: Feature) => {
+    u.proofs = [...u.proofs.filter((x) => !sup.has(x.id)), ...p.proofs.filter((x) => x.feature === u.id).map((x) => structuredClone(x))];
     if (!u.history.includes(p.id)) u.history.push(p.id);
     written.push(u.id);
   };
   for (const c of liveChanges(p)) {
-    const i = out.findIndex((u) => u.id === c.useCase);
+    const i = out.findIndex((u) => u.id === c.feature);
     if (c.change === "remove") {
       if (i >= 0) out.splice(i, 1);
-      removed.push(c.useCase);
+      removed.push(c.feature);
     } else if (c.change === "add") {
-      const u: UseCase = { id: c.useCase, slug: c.slug, name: c.name, description: c.after!, proofs: [], history: [], ...linksOfChange(c) };
+      const u: Feature = { id: c.feature, slug: c.slug, name: c.name, description: c.after!, proofs: [], history: [], ...linksOfChange(c) };
       attach(u);
       out.push(u);
     } else {
@@ -1541,7 +1541,7 @@ export function applyProposal(p: Proposal, useCases: UseCase[]): Applied {
   }
   const next = structuredClone(p);
   next.status = "applied";
-  return { proposal: next, useCases: out, written, removed, baseline: baselineOf(out), ...(p.setup ? { setup: structuredClone(p.setup) } : {}) };
+  return { proposal: next, features: out, written, removed, baseline: baselineOf(out), ...(p.setup ? { setup: structuredClone(p.setup) } : {}) };
 }
 
 // ---------------------------------------------------------------------------
@@ -1565,17 +1565,17 @@ export function formalOf(pr: Pick<ProofEntry, "check">): string {
 }
 
 /** The last run's failures as a brief for whoever writes the code. */
-export function proposalFeedback(p: Proposal, useCases: UseCase[]): string {
+export function proposalFeedback(p: Proposal, features: Feature[]): string {
   const run = p.lastRun;
   if (!run) return `${p.id} has not been proved yet.`;
-  const all = [...p.proofs, ...useCases.flatMap((u) => u.proofs)];
+  const all = [...p.proofs, ...features.flatMap((u) => u.proofs)];
   const failing = run.outcomes.filter((x) => x.role !== "superseded" && !x.passed);
-  if (!failing.length) return "Every proof passes." + (run.unproved.length ? ` Use cases with no proofs yet: ${run.unproved.join(", ")}.` : "");
+  if (!failing.length) return "Every proof passes." + (run.unproved.length ? ` Features with no proofs yet: ${run.unproved.join(", ")}.` : "");
   return [
     "The implementation breaks these proofs. Fix the code so each holds, without breaking the others:",
     ...failing.map((f) => {
       const pr = all.find((x) => x.id === f.proof);
-      const what = f.role === "regression" ? `regression in ${f.useCase}` : `${f.intent}`;
+      const what = f.role === "regression" ? `regression in ${f.feature}` : `${f.intent}`;
       return `- ${f.proof} (${what}): ${pr?.description ?? ""}\n  ${pr ? formalOf(pr) : ""}${f.counterexample ? `\n  counterexample: ${JSON.stringify(f.counterexample.input)} returned ${JSON.stringify(f.counterexample.output)}` : f.note ? `\n  ${f.note}` : ""}`;
     }),
   ].join("\n");
@@ -1583,7 +1583,7 @@ export function proposalFeedback(p: Proposal, useCases: UseCase[]): string {
 
 const VERDICT_MARK: Record<string, string> = { proved: "✅ proved", evidenced: "🟡 evidenced", violated: "❌ violated", vacuous: "⚠️ vacuous", weak: "⚠️ weak", "not-run": "⏸ not run" };
 
-/** Markdown receipt: the use-case diff, proofs gained and replaced, regressions. */
+/** Markdown receipt: the feature diff, proofs gained and replaced, regressions. */
 /** How each forward intent is covered: proved formally, evidenced, or beyond proof, with the reason when not formal. */
 export function formalCoverage(p: Proposal, run: ProposalRun): { formal: string[]; evidenced: { intent: string; reason: string }[]; beyond: { intent: string; reason: string }[] } {
   const out = { formal: [] as string[], evidenced: [] as { intent: string; reason: string }[], beyond: [] as { intent: string; reason: string }[] };
@@ -1618,18 +1618,18 @@ function coverageSection(p: Proposal, run: ProposalRun): string[] {
   return L;
 }
 
-function featureMapSection(p: Proposal, useCases: UseCase[]): string[] {
-  const after = useCases.map((u) => {
-    const c = p.useCases.find((x) => x.useCase === u.id && x.change === "modify");
+function featureMapSection(p: Proposal, features: Feature[]): string[] {
+  const after = features.map((u) => {
+    const c = p.features.find((x) => x.feature === u.id && x.change === "modify");
     return c ? { ...u, surfaces: c.surfaces, dependsOn: c.dependsOn } : u;
   });
-  const added = p.useCases.filter((c) => c.change === "add").map((c) => ({ id: c.useCase, slug: c.slug, name: c.name, surfaces: c.surfaces, dependsOn: c.dependsOn }));
-  const removed = p.useCases.filter((c) => c.change === "remove").map((c) => c.useCase);
+  const added = p.features.filter((c) => c.change === "add").map((c) => ({ id: c.feature, slug: c.slug, name: c.name, surfaces: c.surfaces, dependsOn: c.dependsOn }));
+  const removed = p.features.filter((c) => c.change === "remove").map((c) => c.feature);
   if (![...after, ...added].some((u) => u.surfaces?.length || u.dependsOn?.length)) return [];
   const L = ["## Feature map", ""];
   try {
     const map = featureMap([...after, ...added], removed);
-    const changed = p.useCases.map((c) => c.useCase);
+    const changed = p.features.map((c) => c.feature);
     const affected = affectedBy(map, changed);
     L.push(affected.length ? `Affected: ${affected.join(", ")} (their proofs and snapshots run again with this proposal's).` : "No other feature depends on the ones this proposal changes.", "");
     for (const f of map.features.filter((x) => changed.includes(x.id) || affected.includes(x.id)))
@@ -1670,15 +1670,15 @@ function evidenceSections(p: Proposal): string[] {
   return L;
 }
 
-export function renderProposalReceipt(p: Proposal, useCases: UseCase[], models: Record<string, Model | MachineModel> = {}): string {
+export function renderProposalReceipt(p: Proposal, features: Feature[], models: Record<string, Model | MachineModel> = {}): string {
   const L: string[] = [`# Receipt: ${p.id} ${p.name}`, "", `Status: **${p.status}** · submitted by ${p.submittedBy} · baseline \`${p.baseline}\`${p.hash ? ` · approval \`${p.hash}\`` : ""}`, "", p.description, ""];
   const run = p.lastRun;
-  const all = [...p.proofs, ...useCases.flatMap((u) => u.proofs)];
-  L.push("## Use cases", "");
-  for (const c of p.useCases) {
+  const all = [...p.proofs, ...features.flatMap((u) => u.proofs)];
+  L.push("## Features", "");
+  for (const c of p.features) {
     const its = p.intents.filter((i) => c.intents.includes(i.id));
     const live = its.filter((i) => i.status !== "rejected");
-    L.push(`### ${c.change === "add" ? "➕" : c.change === "remove" ? "➖" : "✏️"} ${c.useCase} ${c.name} (${c.change}${live.length ? "" : ", every intent rejected"})`, "");
+    L.push(`### ${c.change === "add" ? "➕" : c.change === "remove" ? "➖" : "✏️"} ${c.feature} ${c.name} (${c.change}${live.length ? "" : ", every intent rejected"})`, "");
     if (c.before) L.push(`- Before: ${c.before}`);
     if (c.after && c.change !== "remove") L.push(`- After: ${c.after}`);
     for (const i of its) {
@@ -1689,7 +1689,7 @@ export function renderProposalReceipt(p: Proposal, useCases: UseCase[], models: 
         L.push(`  - replaces ${r.proof}${old ? ` (${old.description})` : ""}: ${r.reason}${by.length ? `; now guarded by ${by.join(", ")}` : ""}`);
       }
     }
-    const gained = p.proofs.filter((x) => x.useCase === c.useCase);
+    const gained = p.proofs.filter((x) => x.feature === c.feature);
     if (gained.length) L.push(`- Gains: ${gained.map((x) => x.id).join(", ")}`);
     L.push("");
   }
@@ -1705,18 +1705,18 @@ export function renderProposalReceipt(p: Proposal, useCases: UseCase[], models: 
   }
   if (run) {
     const reg = run.outcomes.filter((x) => x.role === "regression");
-    L.push("## Regression", "", `${reg.length} use-case proof(s) ran; ${run.regressions.length} failed.${run.enginesAgree !== undefined ? ` Engines agree: ${run.enginesAgree ? "yes" : "NO"}.` : ""}`, "");
+    L.push("## Regression", "", `${reg.length} feature proof(s) ran; ${run.regressions.length} failed.${run.enginesAgree !== undefined ? ` Engines agree: ${run.enginesAgree ? "yes" : "NO"}.` : ""}`, "");
     for (const id of run.regressions) {
       const r = run.outcomes.find((x) => x.proof === id)!;
-      L.push(`- ❌ **${id}** (${r.useCase})${r.counterexample ? `: \`${JSON.stringify(r.counterexample.input)}\` → \`${JSON.stringify(r.counterexample.output)}\`` : r.note ? `: ${r.note}` : ""}`);
+      L.push(`- ❌ **${id}** (${r.feature})${r.counterexample ? `: \`${JSON.stringify(r.counterexample.input)}\` → \`${JSON.stringify(r.counterexample.output)}\`` : r.note ? `: ${r.note}` : ""}`);
     }
     for (const id of run.replacedStillPass) L.push(`- ⚠️ **${id}** is superseded but still passes: the behavior it guarded may not have changed.`);
-    if (run.unproved.length) L.push(`- Unproved use cases (no proofs yet): ${run.unproved.join(", ")}`);
+    if (run.unproved.length) L.push(`- Unproved features (no proofs yet): ${run.unproved.join(", ")}`);
     L.push("");
   }
   // Counted on a passing run: a failing one has no coverage to report yet.
   if (run?.ok) L.push(...coverageSection(p, run));
-  L.push(...featureMapSection(p, useCases));
+  L.push(...featureMapSection(p, features));
   L.push(...evidenceSections(p));
   if (p.decisions.length) {
     L.push("## Decisions", "");

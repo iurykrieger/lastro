@@ -4,7 +4,7 @@
   "name": "Done says proved or applied",
   "description": "An open proposal's outcome is applied when applied, proved when proved, and none before.",
   "intent": "P-017.I-01",
-  "useCase": "UC-084",
+  "feature": "F-084",
   "model": "proposal_stage",
   "subject": "proposal_stage",
   "check": {

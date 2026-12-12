@@ -4,7 +4,7 @@
   "name": "With no reviewer, actions are refused and say how to sign in",
   "description": "When neither the GitHub CLI nor git gives a name (git's user.name an email or empty), the server has no reviewer and refuses every review action with 400, saying to run `gh auth login`.",
   "intent": "P-014.I-04",
-  "useCase": "UC-085",
+  "feature": "F-085",
   "model": "reviewer_action",
   "subject": "reviewer_action",
   "check": {

@@ -25,9 +25,9 @@ type QuoteProofsOut struct {
 	} `json:"proofs"`
 }
 
-// QuoteBackfill is the use cases whose proofs gained quotes, and the proofs quoted.
+// QuoteBackfill is the features whose proofs gained quotes, and the proofs quoted.
 type QuoteBackfill struct {
-	UseCases []UseCase `json:"useCases"`
+	Features []Feature `json:"features"`
 	Quoted   []string  `json:"quoted"`
 }
 
@@ -69,9 +69,9 @@ func ConditionLines(p ProofEntry, model *Model) []string {
 	return out
 }
 
-// QuoteTargets lists every proof of the use cases with no quotes, with its text: the description of
-// the intent it checks (from the proposal that derived it), or else its use case's.
-func QuoteTargets(useCases []UseCase, proposals []Proposal) []QuoteTarget {
+// QuoteTargets lists every proof of the features with no quotes, with its text: the description of
+// the intent it checks (from the proposal that derived it), or else its feature's.
+func QuoteTargets(features []Feature, proposals []Proposal) []QuoteTarget {
 	intents := map[string]string{}
 	for _, p := range proposals {
 		for _, i := range p.Intents {
@@ -79,7 +79,7 @@ func QuoteTargets(useCases []UseCase, proposals []Proposal) []QuoteTarget {
 		}
 	}
 	out := []QuoteTarget{}
-	for _, u := range useCases {
+	for _, u := range features {
 		for _, pr := range u.Proofs {
 			if len(pr.Because) > 0 {
 				continue
@@ -95,7 +95,7 @@ func QuoteTargets(useCases []UseCase, proposals []Proposal) []QuoteTarget {
 }
 
 // QuotesFromAnswer checks the quotes and attaches them. The checks themselves never change.
-func QuotesFromAnswer(useCases []UseCase, targets []QuoteTarget, out QuoteProofsOut) (QuoteBackfill, error) {
+func QuotesFromAnswer(features []Feature, targets []QuoteTarget, out QuoteProofsOut) (QuoteBackfill, error) {
 	problems := []string{}
 	byID := map[string]QuoteTarget{}
 	for _, t := range targets {
@@ -126,8 +126,8 @@ func QuotesFromAnswer(useCases []UseCase, targets []QuoteTarget, out QuoteProofs
 	if len(problems) > 0 {
 		return QuoteBackfill{}, &ProposalError{Problems: problems}
 	}
-	changed := []UseCase{}
-	for _, u := range useCases {
+	changed := []Feature{}
+	for _, u := range features {
 		touched := false
 		v := u
 		v.Proofs = make([]ProofEntry, len(u.Proofs))
@@ -149,7 +149,7 @@ func QuotesFromAnswer(useCases []UseCase, targets []QuoteTarget, out QuoteProofs
 			ordered = append(ordered, t.Proof.ID)
 		}
 	}
-	return QuoteBackfill{UseCases: changed, Quoted: ordered}, nil
+	return QuoteBackfill{Features: changed, Quoted: ordered}, nil
 }
 
 // QuoteProofsUserPrompt is the user prompt of the quotes step.
@@ -166,14 +166,14 @@ func QuoteProofsUserPrompt(targets []QuoteTarget, models map[string]Model) strin
 }
 
 // QuoteProofs asks the LLM (step "derive") for the quotes of every established proof with none.
-func QuoteProofs(ctx context.Context, ask AskJSON, useCases []UseCase, proposals []Proposal, models map[string]Model) (QuoteBackfill, error) {
-	targets := QuoteTargets(useCases, proposals)
+func QuoteProofs(ctx context.Context, ask AskJSON, features []Feature, proposals []Proposal, models map[string]Model) (QuoteBackfill, error) {
+	targets := QuoteTargets(features, proposals)
 	if len(targets) == 0 {
-		return QuoteBackfill{UseCases: []UseCase{}, Quoted: []string{}}, nil
+		return QuoteBackfill{Features: []Feature{}, Quoted: []string{}}, nil
 	}
 	var out QuoteProofsOut
 	if err := askInto(ctx, ask, AskRequest{Step: "derive", System: QuoteProofsSystem, User: QuoteProofsUserPrompt(targets, models), Schema: json.RawMessage(QuoteProofsSchema)}, &out); err != nil {
 		return QuoteBackfill{}, err
 	}
-	return QuotesFromAnswer(useCases, targets, out)
+	return QuotesFromAnswer(features, targets, out)
 }

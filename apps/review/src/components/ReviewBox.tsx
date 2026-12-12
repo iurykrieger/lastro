@@ -16,7 +16,7 @@ export function ReviewBox({ p, stages, onSelect }: { p: Proposal; stages: Return
   const approved = isProposalApproved(p);
   const openDecisions = p.decisions.filter((d) => d.chosen === undefined).length;
   const openThreads = p.threads.filter((t) => !t.resolved).length;
-  const stale = p.useCases.filter((u) => u.stale && u.intents.some((i) => p.intents.find((x) => x.id === i)?.status !== "rejected")).length;
+  const stale = p.features.filter((u) => u.stale && u.intents.some((i) => p.intents.find((x) => x.id === i)?.status !== "rejected")).length;
   const people = new Map<string, number>();
   for (const it of p.intents) for (const a of countedApprovals(p, it)) people.set(a, (people.get(a) ?? 0) + 1);
 
@@ -28,7 +28,7 @@ export function ReviewBox({ p, stages, onSelect }: { p: Proposal; stages: Return
     },
     { ok: openDecisions === 0, text: openDecisions ? `${openDecisions} decision${openDecisions > 1 ? "s" : ""} to answer` : "Every decision answered" },
     { ok: openThreads === 0, text: openThreads ? `${openThreads} open thread${openThreads > 1 ? "s" : ""}` : "No open threads" },
-    { ok: stale === 0, text: stale ? `${stale} use case${stale > 1 ? "s" : ""} with a stale after` : "Every after is current" },
+    { ok: stale === 0, text: stale ? `${stale} feature${stale > 1 ? "s" : ""} with a stale after` : "Every after is current" },
   ];
 
   return (

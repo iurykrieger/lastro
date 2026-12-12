@@ -46,7 +46,7 @@ public sealed class IntentView
 }
 
 /// <summary>
-/// Behavior views: pictures extracted with an intent (P-009, UC-073). A port of the TS SDK's views.ts:
+/// Behavior views: pictures extracted with an intent (P-009, F-073). A port of the TS SDK's views.ts:
 /// the same catalog, checks, warnings and stored shape. A view is a JSON document naming one picture from a
 /// fixed catalog and the fields it shows; never code and never an expression to evaluate. Views decide no
 /// verdict and change no proof.

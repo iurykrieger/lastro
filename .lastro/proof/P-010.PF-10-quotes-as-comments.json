@@ -4,7 +4,7 @@
   "name": "Each quote prints as a comment above its condition",
   "description": "With quotes, every condition line of a clause has one comment line.",
   "intent": "P-010.I-09",
-  "useCase": "UC-077",
+  "feature": "F-077",
   "model": "notation_layout",
   "subject": "notation_layout",
   "check": {

@@ -1,0 +1,51 @@
+{
+  "model": "reextraction_request",
+  "subject": "reextraction_request",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "anyReviewed": false,
+        "reextract": false
+      },
+      "before": {
+        "listsReviewed": false,
+        "asksVerbatim": false,
+        "asBefore": true
+      }
+    },
+    {
+      "input": {
+        "anyReviewed": false,
+        "reextract": true
+      },
+      "before": {
+        "listsReviewed": false,
+        "asksVerbatim": false,
+        "asBefore": true
+      }
+    },
+    {
+      "input": {
+        "anyReviewed": true,
+        "reextract": false
+      },
+      "before": {
+        "listsReviewed": false,
+        "asksVerbatim": false,
+        "asBefore": true
+      }
+    },
+    {
+      "input": {
+        "anyReviewed": true,
+        "reextract": true
+      },
+      "before": {
+        "listsReviewed": true,
+        "asksVerbatim": true,
+        "asBefore": false
+      }
+    }
+  ]
+}

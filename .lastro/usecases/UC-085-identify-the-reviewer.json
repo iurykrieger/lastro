@@ -1,9 +1,0 @@
-{
-  "id": "UC-085",
-  "slug": "identify-the-reviewer",
-  "name": "Identify the reviewer",
-  "description": "The reviewer whose name records each approval, amendment, rejection and answer is the GitHub account signed in to the GitHub CLI on this machine (the active github.com account in `gh auth status`): its login is the name and its GitHub avatar the picture. Without a signed-in GitHub CLI account, the reviewer is git's user.name, with the name's initials as the picture. LASTRO_REVIEWER, when set, overrides both, only for tests and CI, with initials as the picture. When none gives a name, the review app's header says no reviewer was found and how to sign in (`gh auth login`), and review actions are refused. Lastro never shows or records an email address or a token. A review action under an agent's name (claude, codex, agent, assistant, ai, bot) is refused whatever source gave it. The review app's header shows only the reviewer's avatar and name, with no \"Reviewing as\" and no source, and is not interactive: the reviewer cannot change who is reviewing from the page, and every action is recorded as the reviewer the server found. `lastro ui` and the plugin's hooks start the app with that reviewer, and the plugin's review names it in one line; `lastro whoami` prints the reviewer, its avatar and its source as JSON; `lastro review --as <name>` keeps using the given name. The TypeScript, Go and .NET CLIs find the reviewer the same way.",
-  "history": [
-    "P-014"
-  ]
-}

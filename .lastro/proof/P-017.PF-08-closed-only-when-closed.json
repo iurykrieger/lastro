@@ -4,7 +4,7 @@
   "name": "Closed only when closed",
   "description": "The stage says closed exactly when the proposal is closed.",
   "intent": "P-017.I-02",
-  "useCase": "UC-084",
+  "feature": "F-084",
   "model": "proposal_stage",
   "subject": "proposal_stage",
   "check": {

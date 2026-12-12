@@ -1,5 +1,5 @@
 import { A, C, Callout, Code, CodeTabs, DataTable, H1, H2, H3, Lead, P, Ul } from "@/components/doc";
-import { OUT, PROOF, SHOW, STREAM, USECASE } from "@/content/outputs";
+import { OUT, PROOF, SHOW, STREAM, FEATURE } from "@/content/outputs";
 
 // ---------------------------------------------------------------------------
 // Commands
@@ -28,14 +28,14 @@ export function CliOverview() {
   init [--model <model.json>] [--subject <module.js>[#export]] [--approvals N] [--submitter-cannot-approve]
                                                 start a .lastro/ workspace (or add a model to it)
   propose <prose-file> [--section <heading>] [--as <submitter>] [--proposal <P>]
-                                                create a proposal and extract its intents against the use cases;
+                                                create a proposal and extract its intents against the features;
                                                 --proposal re-extracts an existing one and keeps its review
   scan [--scope <paths>] [--max-commits N] [--since <date>]
                                                 read the repository (files, tests, commits) without an LLM:
                                                 its size, areas and the scopes a bootstrap can be split into
   bootstrap [--scope <paths>] [--max-commits N] [--since <date>] [--budget <chars>] [--as <name>] [--proposal <P>]
                                                 for an existing repository: survey the code and its history into
-                                                a bootstrap proposal of the use cases it implements today, to
+                                                a bootstrap proposal of the features it implements today, to
                                                 review, derive, prove against the code as it is, and apply
   bootstrap --surfaces [--as <name>]            survey how each feature without surfaces is reached (screens, routes,
                                                 commands, apis) and what it depends on, into a bootstrap proposal
@@ -46,26 +46,26 @@ export function CliOverview() {
                                                 file), as the Rust prover does: the engines' cross-check
   status [<P>]                                  proposals with their status and stage, or one proposal's intents and pending items
   review <P> --as <name> <action> ...           approve <I..> | approve-all | amend <I> <text> | reject <I> <note>
-                                                answer <D> <option> | comment <I|PF|UC|prose> <text> | reply <T> <text>
-                                                resolve <T> | rewrite <UC> <after> | recombine <UC> [instructions]
+                                                answer <D> <option> | comment <I|PF|F|prose> <text> | reply <T> <text>
+                                                resolve <T> | rewrite <F> <after> | recombine <F> [instructions]
                                                 after the proof run: signoff <I> [<screenshot>..] | request-changes <I> <note>
                                                 accept <U> | reference <screenshot>
   derive <P>                                    derive the pending proofs of the approved intents
-  derive --usecases [UC-003,UC-016]             derive proofs straight from the established use cases (default:
-                                                every use case with no passed proof) into .lastro/proof/
+  derive --features [F-003,F-016]             derive proofs straight from the established features (default:
+                                                every feature with no passed proof) into .lastro/proof/
   prove <P> [<module.js>] [--export name] [--stream]
-                                                run its proofs and every use case's proofs (regression);
+                                                run its proofs and every feature's proofs (regression);
                                                 writes the receipt next to the proposal
-  prove --usecases [<module.js>] [--export name]
-                                                run the use cases' pending proofs with every passed one; a pending
+  prove --features [<module.js>] [--export name]
+                                                run the features' pending proofs with every passed one; a pending
                                                 proof that passes becomes a regression test
   feedback <P>                                  the last run's failures, as a brief for whoever writes the code
   derive --quotes                               link every established proof with no quotes to the words it checks
                                                 (only the quotes change; checks and verdicts stay)
   show <proof-id> [--json]                      print one proof in the readable notation (from a proposal or
                                                 from .lastro/proof/); --json adds each line's quote
-  apply <P>                                     write the proofs to .lastro/proof/ and sync .lastro/usecases/
-  regress [<module.js>] [--export name]         run every use case's passed proofs alone
+  apply <P>                                     write the proofs to .lastro/proof/ and sync .lastro/features/
+  regress [<module.js>] [--export name]         run every feature's passed proofs alone
   whoami                                        the reviewer Lastro would use on this machine: name, avatar and source
                                                 (env, claude, codex, git or none), as JSON
   ui [<P>] [--port N]                           serve the review UI on 127.0.0.1 (first free port from 5175, or
@@ -78,9 +78,9 @@ export function CliOverview() {
       />
 
       <P>
-        Everything lives in the workspace: <C>.lastro/config.json</C> (models, subjects, review policy), one file per use case in <C>.lastro/usecases/</C>, one file per proof in <C>.lastro/proof/</C>, and
+        Everything lives in the workspace: <C>.lastro/config.json</C> (models, subjects, review policy), one file per feature in <C>.lastro/features/</C>, one file per proof in <C>.lastro/proof/</C>, and
         one file per proposal in <C>.lastro/proposals/</C> with its prose (<C>.md</C>) and its last receipt (<C>.receipt.md</C>). See{" "}
-        <A to="concepts/proposals">use cases and proposals</A>. A workspace from an older version (<C>intents.json</C>, <C>spec.json</C>, <C>proof.json</C>) is
+        <A to="concepts/proposals">features and proposals</A>. A workspace from an older version (<C>intents.json</C>, <C>spec.json</C>, <C>proof.json</C>) is
         refused: delete those files and run <C>propose</C> again.
       </P>
 
@@ -106,8 +106,8 @@ export function CliOverview() {
 
       <H2>propose</H2>
       <P>
-        Creates the next proposal (<C>P-001</C>, <C>P-002</C>...) from a prose file and extracts its intents against the current use cases and their proofs (AI
-        step). <C>--as</C> records who submitted the prose. Each intent adds, changes or removes one use case and lists the existing proofs it replaces on purpose.
+        Creates the next proposal (<C>P-001</C>, <C>P-002</C>...) from a prose file and extracts its intents against the current features and their proofs (AI
+        step). <C>--as</C> records who submitted the prose. Each intent adds, changes or removes one feature and lists the existing proofs it replaces on purpose.
         Exits 1 while the review is pending. To change the prose, edit <C>.lastro/proposals/P-001-&lt;slug&gt;.md</C> and run <C>propose</C> on it again (or pass{" "}
         <C>--proposal P-001</C>): intents that did not change keep their review, and when every review carries over and nothing waits, the proposal stays approved. Intents may come with <A to="concepts/intents">views</A>; the request lists the
         workspace's models and their fields, and a view the SDK drops is reported under <C>warnings</C>.
@@ -115,14 +115,14 @@ export function CliOverview() {
       <Code lang="bash" code={`$ lastro propose docs/shipping.md --as ana`} />
 
       <H2>status</H2>
-      <P>Without a proposal: the use cases, their proofs, the unproved ones and every proposal with its status and its <A to="concepts/proposals">stage</A>. With one: its stage, its intents, approvals, decisions, threads and what is pending. Exit 0 means nothing is pending.</P>
+      <P>Without a proposal: the features, their proofs, the unproved ones and every proposal with its status and its <A to="concepts/proposals">stage</A>. With one: its stage, its intents, approvals, decisions, threads and what is pending. Exit 0 means nothing is pending.</P>
       <Code lang="json" title="lastro status · stdout" code={OUT.status} />
 
       <H2>review</H2>
       <P>
         Reviews a proposal as one person. <C>--as</C> is required, so every approval is signed. Intent ids can be short (<C>I-01</C>). Amending or rejecting an
-        intent makes its use case's description stale: <C>rewrite</C> it by hand or <C>recombine</C> it (AI, part of the extract step); either way that use
-        case's intents need review again. When nothing is pending, the proposal is approved, bound to the current use cases.
+        intent makes its feature's description stale: <C>rewrite</C> it by hand or <C>recombine</C> it (AI, part of the extract step); either way that feature's
+        intents need review again. When nothing is pending, the proposal is approved, bound to the current features.
       </P>
       <Code
         lang="bash"
@@ -133,7 +133,7 @@ $ lastro review P-001 --as ana reject I-04 "Out of scope for this change"
 $ lastro review P-001 --as ana answer D1 1          # option index, from 0
 $ lastro review P-001 --as bob comment I-02 "Gold members only?"
 $ lastro review P-001 --as bob resolve T1
-$ lastro review P-001 --as ana recombine UC-001 "keep the wording short"`}
+$ lastro review P-001 --as ana recombine F-001 "keep the wording short"`}
       />
       <P>
         After the proof run, four more actions settle the <A to="runtime/evidence">before and after evidence</A>: <C>signoff</C> an intent beyond proof (naming
@@ -148,21 +148,21 @@ $ lastro review P-001 --as ana recombine UC-001 "keep the wording short"`}
         intent replacing it come back as decisions: the proposal goes back to review (status <C>back-to-review</C>, exit 1).
       </P>
 
-      <H3>derive --usecases</H3>
+      <H3>derive --features</H3>
       <P>
-        Derives proofs straight from the use cases' descriptions, with no proposal and no intents: they were already reviewed, and they state what the code does
-        today. By default it takes every use case with no passed proof; <C>--usecases UC-003,UC-016</C> names them, and a named use case that already has passed
-        proofs is refused (exit 1), since its proofs change only through a proposal. Each proof is numbered inside its use case (<C>UC-003.PF-01</C>), written to{" "}
-        <C>.lastro/proof/</C> as <C>pending</C>, and replaces that use case's earlier pending or failed ones. A use case no declared model can express gets no proof
+        Derives proofs straight from the features' descriptions, with no proposal and no intents: they were already reviewed, and they state what the code does
+        today. By default it takes every feature with no passed proof; <C>--features F-003,F-016</C> names them, and a named feature that already has passed
+        proofs is refused (exit 1), since its proofs change only through a proposal. Each proof is numbered inside its feature (<C>F-003.PF-01</C>), written to{" "}
+        <C>.lastro/proof/</C> as <C>pending</C>, and replaces that feature's earlier pending or failed ones. A feature no declared model can express gets no proof
         and comes back under <C>unprovable</C> with the reason: declare a model for it with <C>lastro init --model</C> and derive again.
       </P>
       <Code
         lang="bash"
-        code={`$ lastro derive --usecases          # exit 3: answer the handoff request, then run it again
-$ lastro prove --usecases           # exit 0 when every pending proof passes; they are regression tests from now on`}
+        code={`$ lastro derive --features          # exit 3: answer the handoff request, then run it again
+$ lastro prove --features           # exit 0 when every pending proof passes; they are regression tests from now on`}
       />
       <P>
-        <C>prove --usecases</C> runs every pending or failed use-case proof together with every passed one. A pending proof that passes becomes <C>passed</C> and
+        <C>prove --features</C> runs every pending or failed feature proof together with every passed one. A pending proof that passes becomes <C>passed</C> and
         from then on runs in <C>prove</C> and <C>regress</C>. One that fails becomes <C>failed</C>, and the output carries a <C>note</C>: the code is the reference,
         so either the description is wrong (change it with a proposal) or the code has a bug for you to decide about. It is never sent back to the code as feedback.
       </P>
@@ -170,7 +170,7 @@ $ lastro prove --usecases           # exit 0 when every pending proof passes; th
       <H3>derive --quotes</H3>
       <P>
         Links every established proof that has no <C>because</C> quotes (one derived before quotes existed) to the words it checks: an AI step that sends each
-        such proof with its intent's text (or, without an intent, its use case's description) and asks for one verbatim quote per condition. Only{" "}
+        such proof with its intent's text (or, without an intent, its feature's description) and asks for one verbatim quote per condition. Only{" "}
         <C>because</C> changes; checks, hashes and verdicts stay. A quote not found in the text rejects the answer. With nothing to quote it answers{" "}
         <C>nothing-to-quote</C>. See <A to="concepts/notation">reading proofs</A>.
       </P>
@@ -185,8 +185,8 @@ $ lastro prove --usecases           # exit 0 when every pending proof passes; th
 
       <H2>prove</H2>
       <P>
-        Runs the proposal's proofs and every use case's proofs (a failing one is a regression) against the code, and writes the receipt next to the proposal.
-        Exits 1 when anything fails. Its output includes the failures, the regressions, the replaced proofs that still pass, the unproved use cases and the
+        Runs the proposal's proofs and every feature's proofs (a failing one is a regression) against the code, and writes the receipt next to the proposal.
+        Exits 1 when anything fails. Its output includes the failures, the regressions, the replaced proofs that still pass, the unproved features and the
         feedback brief.
       </P>
       <CodeTabs
@@ -251,9 +251,9 @@ $ lastro-go prove P-001 --cmd "python3 decide.py" --prover ./target/release/last
 
       <H2>apply</H2>
       <P>
-        Runs only when the proposal is approved, its baseline still matches the use cases, and its last run passed every proof, new and regression. It writes
-        each use case the proposal adds or changes, deletes the removed ones, writes each proof to <C>.lastro/proof/</C> as a regression test of its use case, deletes the superseded proofs' files
-        and records the proposal in each use case's <C>history</C>. Use cases still without proofs are reported as <C>unproved</C>; they do not block it.
+        Runs only when the proposal is approved, its baseline still matches the features, and its last run passed every proof, new and regression. It writes
+        each feature the proposal adds or changes, deletes the removed ones, writes each proof to <C>.lastro/proof/</C> as a regression test of its feature, deletes the superseded proofs' files
+        and records the proposal in each feature's <C>history</C>. Features still without proofs are reported as <C>unproved</C>; they do not block it.
       </P>
       <Code lang="json" title="lastro apply P-001 · stdout" code={OUT.applied} />
 
@@ -264,7 +264,7 @@ $ lastro-go prove P-001 --cmd "python3 decide.py" --prover ./target/release/last
       </P>
 
       <H2>regress</H2>
-      <P>Runs every use case's passed proofs alone, against the declared subjects or one module. Exit 1 on any regression. Pending and failed proofs derived from a use case are not regression tests yet.</P>
+      <P>Runs every feature's passed proofs alone, against the declared subjects or one module. Exit 1 on any regression. Pending and failed proofs derived from a feature are not regression tests yet.</P>
       <Code lang="json" title="lastro regress ./shipping.mjs · stdout" code={OUT.regress} />
 
       <H2>whoami</H2>
@@ -306,11 +306,11 @@ export function CliWorkspace() {
         title=".lastro/"
         code={`.lastro/
 ├── config.json                         models, subjects, review policy, drivers and SMT solver (init)
-├── usecases/
-│   └── UC-001-charge-shipping.json     one use case: its description and its history (apply)
+├── features/
+│   └── F-001-charge-shipping.json     one feature: its description and its history (apply)
 ├── proof/
-│   ├── P-001.PF-01-free-from-100.json  one proof of a use case, found by its useCase (apply)
-│   └── UC-003.PF-01-<slug>.json        a proof derived straight from a use case (derive --usecases)
+│   ├── P-001.PF-01-free-from-100.json  one proof of a feature, found by its feature (apply)
+│   └── F-003.PF-01-<slug>.json        a proof derived straight from a feature (derive --features)
 ├── proposals/
 │   ├── P-001-shipping-fee.md           the prose (propose)
 │   ├── P-001-shipping-fee.json         the proposal: intents, review, proofs, last run (propose … prove)
@@ -318,7 +318,7 @@ export function CliWorkspace() {
 │   ├── P-001-shipping-fee.runs.jsonl   every prove run, one JSON line each (prove)
 │   └── P-001-shipping-fee.stages.jsonl every change of stage, one JSON line each
 ├── docs/
-│   └── P-001/UC-001/I-01/before/…      the before and after snapshots of each intent (propose, prove, snapshot)
+│   └── P-001/F-001/I-01/before/…      the before and after snapshots of each intent (propose, prove, snapshot)
 └── llm/
     ├── extract-<id>.request.json       what an AI step needs (handoff)
     ├── extract-<id>.answer.json        the answer the calling agent wrote
@@ -329,9 +329,9 @@ export function CliWorkspace() {
         head={["File", "Written by", "Contents"]}
         rows={[
           [<C>config.json</C>, <C>init</C>, <><C>{`{ models, subjects, review: { approvals, submitterCanApprove }, drivers?, smt?: { command, timeoutMs } }`}</C>; see <A to="runtime/drivers">drivers</A> (the older <C>model</C> and <C>requiredApprovals</C> keys are still read)</>],
-          [<C>usecases/&lt;id&gt;-&lt;slug&gt;.json</C>, <C>apply</C>, <><C>{`{ id, slug, name, description, history }`}</C>: the application, one use case per file. An older file that still has a <C>proofs</C> list is read as before, and its proofs move to <C>proof/</C> the next time the use case is written</>],
-          [<C>proof/&lt;proof-id&gt;-&lt;slug&gt;.json</C>, <><C>apply</C>, <C>derive --usecases</C>, <C>prove --usecases</C></>, <><C>{`{ id, slug, name, description, intent?, useCase, model, subject, check, replaces?, status, verdict?, evidence? }`}</C>: one proof of a use case. Passed ones are its regression tests</>],
-          [<C>proposals/&lt;id&gt;-&lt;slug&gt;.json</C>, <><C>propose</C>, <C>review</C>, <C>derive</C>, <C>prove</C>, <C>apply</C></>, <>a <A to="concepts/proposals">proposal</A>: prose, intents, use-case changes, decisions, threads, policy, proofs, last run</>],
+          [<C>features/&lt;id&gt;-&lt;slug&gt;.json</C>, <C>apply</C>, <><C>{`{ id, slug, name, description, history }`}</C>: the application, one feature per file. An older file that still has a <C>proofs</C> list is read as before, and its proofs move to <C>proof/</C> the next time the feature is written</>],
+          [<C>proof/&lt;proof-id&gt;-&lt;slug&gt;.json</C>, <><C>apply</C>, <C>derive --features</C>, <C>prove --features</C></>, <><C>{`{ id, slug, name, description, intent?, feature, model, subject, check, replaces?, status, verdict?, evidence? }`}</C>: one proof of a feature. Passed ones are its regression tests</>],
+          [<C>proposals/&lt;id&gt;-&lt;slug&gt;.json</C>, <><C>propose</C>, <C>review</C>, <C>derive</C>, <C>prove</C>, <C>apply</C></>, <>a <A to="concepts/proposals">proposal</A>: prose, intents, feature changes, decisions, threads, policy, proofs, last run</>],
           [<C>proposals/&lt;id&gt;-&lt;slug&gt;.md</C>, <><C>propose</C>, or you</>, "the prose; edit it and run propose on it again"],
           [<C>proposals/&lt;id&gt;-&lt;slug&gt;.receipt.md</C>, <><C>prove</C>, <C>apply</C></>, "the Markdown receipt"],
           [<C>proposals/&lt;id&gt;-&lt;slug&gt;.runs.jsonl</C>, <C>prove</C>, <>one line per run: <C>{`{ run, at, commit?, dirty?, ok, outcomes, regressions, replacedStillPass, unproved, enginesAgree? }`}</C>. Nothing hashes it</>],
@@ -340,8 +340,8 @@ export function CliWorkspace() {
           [<C>llm/*.json</C>, <>handoff, and the calling agent</>, "AI requests and their answers"],
         ]}
       />
-      <P>A use case after <C>apply</C>, and one of the four proofs that now guard it:</P>
-      <Code lang="json" title=".lastro/usecases/UC-001-charge-shipping.json" code={USECASE} />
+      <P>A feature after <C>apply</C>, and one of the four proofs that now guard it:</P>
+      <Code lang="json" title=".lastro/features/F-001-charge-shipping.json" code={FEATURE} />
       <Code lang="json" title=".lastro/proof/P-001.PF-01-free-from-100.json" code={PROOF} />
 
       <H2>What to commit</H2>
@@ -409,9 +409,9 @@ export function CliLlm() {
         head={["Field", "Contents"]}
         rows={[
           [<C>instructions</C>, "What to do: act as the system, read the user message, write only a JSON value matching the schema to the answer path, then run the same command again."],
-          [<C>step</C>, <><C>extract</C> (intents from prose, or recombining a use case's description) or <C>derive</C> (proofs)</>],
+          [<C>step</C>, <><C>extract</C> (intents from prose, or recombining a feature's description) or <C>derive</C> (proofs)</>],
           [<C>system</C>, "The step's system prompt, identical in every SDK."],
-          [<C>user</C>, "The data: the prose and the use cases with their proofs, or the models and the approved intents."],
+          [<C>user</C>, "The data: the prose and the features with their proofs, or the models and the approved intents."],
           [<C>schema</C>, "The JSON Schema the answer must match."],
         ]}
       />
@@ -419,7 +419,7 @@ export function CliLlm() {
         The id is the step plus the first 12 hex digits of a SHA-256 over the request, so the same question always gets the same file name, in every CLI. When the
         answer file exists, the CLI reads it instead of asking. Answers are never trusted blindly: quotes are anchored in the prose, and LSL is validated against
         the model.
-        Use-case references, replaced proofs and coverage are checked too, and every problem comes back at once.
+        Feature references, replaced proofs and coverage are checked too, and every problem comes back at once.
       </P>
 
       <H2>Wiring it into an agent</H2>
@@ -454,7 +454,7 @@ run prove P-001 ./decide.js || lastro feedback P-001
         title="AGENTS.md / CLAUDE.md"
         code={`When a \`lastro\` command exits with code 3, open the \`request\` file it printed. Act as the
 system prompt in \`system\`, read \`user\`, and write ONLY a JSON value matching \`schema\` to the
-\`answer\` path. Then run the same command again. Never edit .lastro/usecases/ or
+\`answer\` path. Then run the same command again. Never edit .lastro/features/ or
 .lastro/proposals/*.json by hand: use \`lastro review\`.`}
       />
       <Callout kind="warning" title="The agent answers, people review">

@@ -4,7 +4,7 @@
   "name": "A closed proposal keeps its stage",
   "description": "A closed proposal that was not applied has the stage it had before it was closed, and says it is closed.",
   "intent": "P-017.I-02",
-  "useCase": "UC-084",
+  "feature": "F-084",
   "model": "proposal_stage",
   "subject": "proposal_stage",
   "check": {

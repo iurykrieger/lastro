@@ -4,7 +4,7 @@
   "name": "The checklist in the review card is tested in the review app",
   "description": "The review app's Playwright tests check that the stages are listed top to bottom in the review card, joined by a line, and that the large graph is gone.",
   "intent": "P-021.I-01",
-  "useCase": "UC-084",
+  "feature": "F-084",
   "model": "stage_checklist_tests",
   "subject": "stage_checklist_tests",
   "check": {

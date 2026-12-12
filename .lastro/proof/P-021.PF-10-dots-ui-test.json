@@ -4,7 +4,7 @@
   "name": "The list's dots are tested in the review app",
   "description": "The Playwright tests check the dots on each row of the proposals list, yellow for the current stage.",
   "intent": "P-021.I-05",
-  "useCase": "UC-084",
+  "feature": "F-084",
   "model": "stage_checklist_tests",
   "subject": "stage_checklist_tests",
   "check": {

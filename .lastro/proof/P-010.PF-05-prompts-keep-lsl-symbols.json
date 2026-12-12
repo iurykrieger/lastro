@@ -4,7 +4,7 @@
   "name": "Prompts never carry the readable notation",
   "description": "The derive prompt, which shows existing proofs, writes them in the symbol notation, not the readable one.",
   "intent": "P-010.I-05",
-  "useCase": "UC-012",
+  "feature": "F-012",
   "model": "prompt_notation",
   "subject": "prompt_notation",
   "check": {

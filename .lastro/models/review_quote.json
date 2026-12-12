@@ -1,1 +1,23 @@
-{ "name": "review_quote", "inputs": { "spacing": { "type": "enum", "values": ["none", "wrapped", "double"], "label": "how the intent's text is spaced" }, "present": { "type": "bool", "label": "the quote is in the intent's text" } }, "outputs": { "highlighted": { "type": "bool" } } }
+{
+  "name": "review_quote",
+  "inputs": {
+    "spacing": {
+      "type": "enum",
+      "values": [
+        "none",
+        "wrapped",
+        "double"
+      ],
+      "label": "how the intent's text is spaced"
+    },
+    "present": {
+      "type": "bool",
+      "label": "the quote is in the intent's text"
+    }
+  },
+  "outputs": {
+    "highlighted": {
+      "type": "bool"
+    }
+  }
+}

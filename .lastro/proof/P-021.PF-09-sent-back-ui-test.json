@@ -4,7 +4,7 @@
   "name": "The step back on In review is tested in the review app",
   "description": "The Playwright tests check that In review says from which stage and when it was sent back.",
   "intent": "P-021.I-04",
-  "useCase": "UC-084",
+  "feature": "F-084",
   "model": "stage_checklist_tests",
   "subject": "stage_checklist_tests",
   "check": {

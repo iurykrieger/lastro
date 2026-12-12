@@ -20,17 +20,17 @@ const cfg = JSON.parse(readFileSync(dir + "/config.json", "utf8"));
 const proofs = readdirSync(dir + "/proof").filter((f) => f.endsWith(".json")).map((f) => JSON.parse(readFileSync(dir + "/proof/" + f, "utf8")));
 const labeled = { name: "shipping", inputs: { subtotal: { type: "int", min: 0, max: 200, label: "order \"subtotal\"" }, member: { type: "bool" }, tier: { type: "enum", values: ["gold", "basic"] } }, outputs: { fee: { type: "int", min: 0, max: 50, label: "fee" } } };
 const extra = [
-  { id: "X-1", model: "shipping", subject: "s", useCase: "UC-1", check: { kind: "clause", requires: { op: "and", args: [{ op: "not", args: [{ var: "in.member" }] }, { op: "lt", args: [{ var: "in.subtotal" }, { const: 100.5 }] }] }, ensures: { op: "eq", args: [{ var: "out.fee" }, { op: "sub", args: [{ op: "sub", args: [{ var: "in.subtotal" }, { const: 1 }] }, { op: "mul", args: [{ const: 2 }, { op: "add", args: [{ const: 1 }, { const: 2 }] }] }] }] }, assumptions: [] }, because: ["not  a member", "under 100", "the fee is computed"] },
-  { id: "X-2", model: "shipping", subject: "s", useCase: "UC-1", check: { kind: "scenario", input: { tier: "gold", subtotal: 120, member: false }, expect: { op: "in", args: [{ var: "in.tier" }, { const: "gold" }, { const: "basic" }] } }, because: ["gold ships"] },
-  { id: "X-3", model: "shipping", subject: "s", useCase: "UC-1", check: { kind: "clause", requires: { op: "and", args: [{ op: "or", args: [{ var: "in.member" }, { op: "ge", args: [{ var: "in.subtotal" }, { const: 100 }] }] }, { op: "implies", args: [{ var: "in.member" }, { op: "lt", args: [{ var: "in.subtotal" }, { const: 5 }] }] }] }, ensures: { op: "and", args: [{ op: "ge", args: [{ var: "out.fee" }, { const: 0 }] }, { op: "eq", args: [{ var: "out.fee" }, { op: "ite", args: [{ var: "in.member" }, { const: 0 }, { const: 15 }] }] }] }, assumptions: [] } },
-  { id: "X-4", model: "shipping", subject: "s", useCase: "UC-1", check: { kind: "machine", clause: "step", requires: { op: "eq", args: [{ var: "in.event" }, { const: "pay" }] }, ensures: { op: "and", args: [{ op: "ge", args: [{ var: "out.fee" }, { const: 0 }] }, { op: "or", args: [{ var: "in.member" }, { var: "out.paid" }] }] } }, because: ["paying", "never negative", "members or paid"] },
-  { id: "X-5", model: "shipping", subject: "s", useCase: "UC-1", check: { kind: "driven", surface: { kind: "screen", locator: "/cart \"main\"" }, steps: [{ input: { click: "pay", qty: 2 }, expect: { total: 2.5, banner: null, items: [1, "a"] } }, { input: {}, expect: { done: true } }], tolerance: 0.25 }, because: ["pays", "done"] },
-  { id: "X-6", model: "shipping", subject: "s", useCase: "UC-1", check: { kind: "property", surface: { kind: "api", locator: "POST /cart" }, actions: [{ type: "add", qty: 1 }, { b: 2, a: { z: 1, y: [true] } }], invariant: { op: "and", args: [{ op: "ge", args: [{ var: "out.fee" }, { const: 0 }] }, { op: "le", args: [{ var: "out.fee" }, { const: 50 }] }] } } },
+  { id: "X-1", model: "shipping", subject: "s", feature: "F-1", check: { kind: "clause", requires: { op: "and", args: [{ op: "not", args: [{ var: "in.member" }] }, { op: "lt", args: [{ var: "in.subtotal" }, { const: 100.5 }] }] }, ensures: { op: "eq", args: [{ var: "out.fee" }, { op: "sub", args: [{ op: "sub", args: [{ var: "in.subtotal" }, { const: 1 }] }, { op: "mul", args: [{ const: 2 }, { op: "add", args: [{ const: 1 }, { const: 2 }] }] }] }] }, assumptions: [] }, because: ["not  a member", "under 100", "the fee is computed"] },
+  { id: "X-2", model: "shipping", subject: "s", feature: "F-1", check: { kind: "scenario", input: { tier: "gold", subtotal: 120, member: false }, expect: { op: "in", args: [{ var: "in.tier" }, { const: "gold" }, { const: "basic" }] } }, because: ["gold ships"] },
+  { id: "X-3", model: "shipping", subject: "s", feature: "F-1", check: { kind: "clause", requires: { op: "and", args: [{ op: "or", args: [{ var: "in.member" }, { op: "ge", args: [{ var: "in.subtotal" }, { const: 100 }] }] }, { op: "implies", args: [{ var: "in.member" }, { op: "lt", args: [{ var: "in.subtotal" }, { const: 5 }] }] }] }, ensures: { op: "and", args: [{ op: "ge", args: [{ var: "out.fee" }, { const: 0 }] }, { op: "eq", args: [{ var: "out.fee" }, { op: "ite", args: [{ var: "in.member" }, { const: 0 }, { const: 15 }] }] }] }, assumptions: [] } },
+  { id: "X-4", model: "shipping", subject: "s", feature: "F-1", check: { kind: "machine", clause: "step", requires: { op: "eq", args: [{ var: "in.event" }, { const: "pay" }] }, ensures: { op: "and", args: [{ op: "ge", args: [{ var: "out.fee" }, { const: 0 }] }, { op: "or", args: [{ var: "in.member" }, { var: "out.paid" }] }] } }, because: ["paying", "never negative", "members or paid"] },
+  { id: "X-5", model: "shipping", subject: "s", feature: "F-1", check: { kind: "driven", surface: { kind: "screen", locator: "/cart \"main\"" }, steps: [{ input: { click: "pay", qty: 2 }, expect: { total: 2.5, banner: null, items: [1, "a"] } }, { input: {}, expect: { done: true } }], tolerance: 0.25 }, because: ["pays", "done"] },
+  { id: "X-6", model: "shipping", subject: "s", feature: "F-1", check: { kind: "property", surface: { kind: "api", locator: "POST /cart" }, actions: [{ type: "add", qty: 1 }, { b: 2, a: { z: 1, y: [true] } }], invariant: { op: "and", args: [{ op: "ge", args: [{ var: "out.fee" }, { const: 0 }] }, { op: "le", args: [{ var: "out.fee" }, { const: 50 }] }] } } },
 ];
 const out = { proofs: [], quotes: "" };
 for (const p of proofs) out.proofs.push({ proof: p, rendered: L.renderProof(p, cfg.models[p.model]) });
 for (const p of extra) out.proofs.push({ proof: p, rendered: L.renderProof(p, labeled), labeled: true });
-const uc = [{ id: "UC-1", slug: "x", name: "x", description: "Gold members never pay.", proofs: extra.map((p) => ({ ...p, because: undefined, name: "", slug: "x", description: "", status: "passed" })), history: [] }];
+const uc = [{ id: "F-1", slug: "x", name: "x", description: "Gold members never pay.", proofs: extra.map((p) => ({ ...p, because: undefined, name: "", slug: "x", description: "", status: "passed" })), history: [] }];
 out.quotes = L.quoteProofsUserPrompt(L.quoteTargets(uc, []), { shipping: labeled });
 out.labeled = labeled;
 process.stdout.write(JSON.stringify(out));
@@ -90,7 +90,7 @@ func TestNotationMatchesTS(t *testing.T) {
 		}
 	}
 	// The quotes prompt is the same, so a handoff answer works in either CLI.
-	uc := lastro.UseCase{ID: "UC-1", Slug: "x", Name: "x", Description: "Gold members never pay."}
+	uc := lastro.Feature{ID: "F-1", Slug: "x", Name: "x", Description: "Gold members never pay."}
 	for _, x := range ts.Proofs {
 		if x.Labeled {
 			p := x.Proof
@@ -98,7 +98,7 @@ func TestNotationMatchesTS(t *testing.T) {
 			uc.Proofs = append(uc.Proofs, p)
 		}
 	}
-	if got := lastro.QuoteProofsUserPrompt(lastro.QuoteTargets([]lastro.UseCase{uc}, nil), map[string]lastro.Model{"shipping": ts.Labeled}); got != ts.Quotes {
+	if got := lastro.QuoteProofsUserPrompt(lastro.QuoteTargets([]lastro.Feature{uc}, nil), map[string]lastro.Model{"shipping": ts.Labeled}); got != ts.Quotes {
 		t.Fatalf("quotes prompt differs.\nGo:\n%s\nTS:\n%s", got, ts.Quotes)
 	}
 }

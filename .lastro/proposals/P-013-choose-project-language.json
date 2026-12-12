@@ -15,7 +15,7 @@
       "name": "Store the project's language in config.json",
       "description": "`.lastro/config.json` holds the project's language as a BCP 47 tag under `language` (such as en-US or pt-BR); without it the language is en-US. The TypeScript, Go and .NET SDKs read, default and write the setting the same way.",
       "change": "add",
-      "useCase": "UC-079",
+      "feature": "F-079",
       "provability": "formal",
       "source": {
         "quote": "holds the project's language as a BCP 47 tag under `language`",
@@ -34,7 +34,7 @@
       "name": "Set the language from the CLI",
       "description": "`lastro init --language <tag>` sets the language in a new workspace and `lastro config language <tag>` changes it in an existing one.",
       "change": "add",
-      "useCase": "UC-079",
+      "feature": "F-079",
       "provability": "empirical",
       "source": {
         "quote": "`lastro config language <tag>` changes it in an existing one",
@@ -53,7 +53,7 @@
       "name": "Choose the language in the review app's header",
       "description": "Ao invés de um form, utilize um componente de dropdown selector que renderiza a linguagem selecionada e abre as demais opções ao clicar",
       "change": "add",
-      "useCase": "UC-079",
+      "feature": "F-079",
       "provability": "empirical",
       "source": {
         "quote": "The review app's header has a language selector",
@@ -117,7 +117,7 @@
       "name": "Show Lastro's own texts in the project's language",
       "description": "The review app, the plugin's Markdown review, the progress board and the Lastro pane show their labels, buttons, explanations and messages in the project's language.",
       "change": "add",
-      "useCase": "UC-079",
+      "feature": "F-079",
       "provability": "empirical",
       "source": {
         "quote": "show their labels, buttons,",
@@ -136,7 +136,7 @@
       "name": "Write the CLI's human-readable messages in the project's language",
       "description": "The CLI's errors, warnings and suggested next steps are written in the project's language.",
       "change": "add",
-      "useCase": "UC-079",
+      "feature": "F-079",
       "provability": "empirical",
       "source": {
         "quote": "The CLI's human-readable messages (errors, warnings and the next step it suggests) are written in the project's",
@@ -155,7 +155,7 @@
       "name": "AI steps write in the project's language",
       "description": "Extraction and derivation write the names and descriptions of intents, features, decisions and proofs in the project's language; the prompt tells the model which language to use.",
       "change": "add",
-      "useCase": "UC-079",
+      "feature": "F-079",
       "provability": "formal",
       "source": {
         "quote": "The prompt tells the model which language to write in.",
@@ -174,7 +174,7 @@
       "name": "Fall back to en-US for a language Lastro does not ship",
       "description": "For a language Lastro does not ship, everything Lastro writes itself falls back to en-US with a warning saying so, while the AI steps still write in the requested language.",
       "change": "add",
-      "useCase": "UC-079",
+      "feature": "F-079",
       "provability": "formal",
       "source": {
         "quote": "A language Lastro does not ship falls back to en-US for everything Lastro writes itself, with a warning saying so,",
@@ -231,7 +231,7 @@
       "name": "Ids, statuses and the wire format never depend on the language",
       "description": "Ids, slugs, statuses, verdicts, JSON keys, CLI commands and flags, LSL and the proofs' expressions are the same in every language, so the wire format, the hashes and the SDKs' cross-checks do not depend on it.",
       "change": "add",
-      "useCase": "UC-079",
+      "feature": "F-079",
       "provability": "formal",
       "source": {
         "quote": "Ids, slugs, statuses, verdicts, JSON keys, CLI commands and flags, LSL and the proofs' expressions stay the same in",
@@ -250,7 +250,7 @@
       "name": "Changing the language never sends approved work back to review",
       "description": "Changing the language does not translate earlier proposals, features or proofs: only later extractions and derivations use it, so nothing already approved comes back to review because of it.",
       "change": "add",
-      "useCase": "UC-079",
+      "feature": "F-079",
       "provability": "formal",
       "source": {
         "quote": "Changing the",
@@ -264,9 +264,9 @@
       ]
     }
   ],
-  "useCases": [
+  "features": [
     {
-      "useCase": "UC-079",
+      "feature": "F-079",
       "slug": "choose-project-language",
       "change": "add",
       "name": "Choose the project's language",

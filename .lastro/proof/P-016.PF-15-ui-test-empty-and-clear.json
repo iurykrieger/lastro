@@ -4,7 +4,7 @@
   "name": "A browser test checks the empty message and clears",
   "description": "The review app's Playwright tests check the empty message and clear the search and filters with one button.",
   "intent": "P-016.I-07",
-  "useCase": "UC-083",
+  "feature": "F-083",
   "model": "find_ui_tests",
   "subject": "find_ui_tests",
   "check": {

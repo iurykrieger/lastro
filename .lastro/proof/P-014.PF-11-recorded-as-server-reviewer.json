@@ -4,7 +4,7 @@
   "name": "Every action is recorded as the reviewer the server found",
   "description": "With a reviewer found, a review action through the server's route is recorded under that reviewer, whatever name the page sends (none, another person's, an agent's).",
   "intent": "P-014.I-07",
-  "useCase": "UC-085",
+  "feature": "F-085",
   "model": "reviewer_action",
   "subject": "reviewer_action",
   "check": {

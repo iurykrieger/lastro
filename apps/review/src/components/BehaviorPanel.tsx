@@ -7,7 +7,7 @@ import { behaviorOf, type Behavior } from "@/lib/behavior";
 import { shortId } from "@/lib/review";
 import { useWorkspace } from "@/lib/workspace";
 
-/** Pairs a use case's "before" and "after" figures so they sit side by side. */
+/** Pairs a feature's "before" and "after" figures so they sit side by side. */
 function arrange(figures: Figure[]): (Figure | [Figure, Figure])[] {
   const out: (Figure | [Figure, Figure])[] = [];
   for (const f of figures) {
@@ -24,9 +24,9 @@ function arrange(figures: Figure[]): (Figure | [Figure, Figure])[] {
  */
 export function BehaviorPanel({ p, it, behavior: given }: { p: Proposal; it: ProposalIntent; behavior?: Behavior }) {
   const { data } = useWorkspace();
-  const computed = useMemo(() => given ?? behaviorOf(p, it, data?.useCases ?? [], data?.models ?? {}), [given, p, it, data]);
+  const computed = useMemo(() => given ?? behaviorOf(p, it, data?.features ?? [], data?.models ?? {}), [given, p, it, data]);
   const behavior = computed;
-  const change = p.useCases.find((c) => c.useCase === it.useCase);
+  const change = p.features.find((c) => c.feature === it.feature);
   return (
     <section className="grid min-w-0 content-start gap-3" data-testid="behavior" aria-label={`Behavior of ${shortId(it.id)}`}>
       {behavior.pending && (
@@ -77,5 +77,5 @@ export function BehaviorPanel({ p, it, behavior: given }: { p: Proposal; it: Pro
 /** The intent's pictures, computed once for the card (which shows the panel only when there is a picture). */
 export function useBehavior(p: Proposal, it: ProposalIntent): Behavior {
   const { data } = useWorkspace();
-  return useMemo(() => behaviorOf(p, it, data?.useCases ?? [], data?.models ?? {}), [p, it, data]);
+  return useMemo(() => behaviorOf(p, it, data?.features ?? [], data?.models ?? {}), [p, it, data]);
 }

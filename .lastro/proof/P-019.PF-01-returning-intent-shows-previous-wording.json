@@ -4,7 +4,7 @@
   "name": "A returning intent shows its previous wording",
   "description": "When an approved intent comes back with changed text, the review shows its previous wording next to the new one with added and removed words marked.",
   "intent": "P-019.I-01",
-  "useCase": "UC-040",
+  "feature": "F-040",
   "model": "came_back",
   "subject": "came_back",
   "check": {

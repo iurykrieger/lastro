@@ -4,7 +4,7 @@
   "name": "Proposed until someone reviews",
   "description": "A proposal is Proposed exactly when it is open and nobody reviewed anything.",
   "intent": "P-017.I-01",
-  "useCase": "UC-084",
+  "feature": "F-084",
   "model": "proposal_stage",
   "subject": "proposal_stage",
   "check": {

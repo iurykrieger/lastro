@@ -7,7 +7,7 @@ import answer from "../../examples/shipping/answers/bootstrap.json?raw";
 
 const REPORT = `# Bootstrap the checkout
 
-The use cases the checkout implements today, read from its code.
+The features the checkout implements today, read from its code.
 
 Read from commit c0d1f9a7534d: 3 files, 0 tests, 1 of 1 commits.
 
@@ -31,12 +31,12 @@ export function Bootstrap() {
     <>
       <H1>Existing repositories</H1>
       <Lead>
-        A repository with thousands of commits already has behavior. Before the first proposal, Lastro needs the use cases the code implements today, each with
+        A repository with thousands of commits already has behavior. Before the first proposal, Lastro needs the features the code implements today, each with
         proofs that pass against that code. <C>lastro bootstrap</C> reads the code, the tests and the commit history into a proposal you review like any other.
       </Lead>
 
       <P>
-        Proposals change use cases, so they need use cases to read against. In a new repository the first proposal adds them. In an existing one, the behavior is
+        Proposals change features, so they need features to read against. In a new repository the first proposal adds them. In an existing one, the behavior is
         already there, written in code, tests and commit messages, and nobody wants to retype it as prose. A bootstrap writes it down for you, as a{" "}
         <strong>bootstrap proposal</strong>: one intent per behavior the code shows, each grounded in the files, tests and commits it was read from. Nothing in it
         is trusted until you approved it, its proofs passed against today's code, and it was applied.
@@ -63,12 +63,12 @@ export function Bootstrap() {
 $ lastro bootstrap --as ana`} />
           <P>
             The answer is checked before anything is kept: every file, test and commit it cites must be in the digest, every behavior needs a file or a test, a
-            use case that already has proofs cannot be touched, and a proposed model must be well formed. The CLI lists every problem at once.
+            feature that already has proofs cannot be touched, and a proposed model must be well formed. The CLI lists every problem at once.
           </P>
         </Step>
         <Step title="Review the reading">
           <P>
-            The proposal's prose is a generated report: one section per use case, one line per behavior with its grounds. You review its intents like any{" "}
+            The proposal's prose is a generated report: one section per feature, one line per behavior with its grounds. You review its intents like any{" "}
             <A to="concepts/review">review</A>: answer the decisions (where code, tests and commits disagree), approve what the code really does, amend a misreading,
             reject what you do not want recorded. Each intent carries its <C>grounds</C> and a confidence (high when tests or a commit confirm it).
           </P>
@@ -82,7 +82,7 @@ $ lastro bootstrap --as ana`} />
         </Step>
         <Step title="Apply">
           <P>
-            <C>lastro apply</C> writes the use cases to <C>.lastro/usecases/</C> and their proofs to <C>.lastro/proof/</C> as regression tests, and adds the proposal's models and subjects
+            <C>lastro apply</C> writes the features to <C>.lastro/features/</C> and their proofs to <C>.lastro/proof/</C> as regression tests, and adds the proposal's models and subjects
             to <C>.lastro/config.json</C>. From then on, every proposal is read against them and every change re-runs their proofs.
           </P>
         </Step>
@@ -118,17 +118,17 @@ $ lastro bootstrap --as ana`} />
         ]}
       />
 
-      <H2>Use cases without proofs</H2>
+      <H2>Features without proofs</H2>
       <P>
-        When the use cases are already written and reviewed (by a bootstrap, or by hand) but some have no proofs yet, derive them straight from the descriptions,
-        with no proposal: <C>lastro derive --usecases</C>, then <C>lastro prove --usecases</C>. Each proof is numbered inside its use case (<C>UC-003.PF-01</C>) and
+        When the features are already written and reviewed (by a bootstrap, or by hand) but some have no proofs yet, derive them straight from the descriptions,
+        with no proposal: <C>lastro derive --features</C>, then <C>lastro prove --features</C>. Each proof is numbered inside its feature (<C>F-003.PF-01</C>) and
         kept in <C>.lastro/proof/</C>; once it passes, it is a regression test. As in a bootstrap, the code is the reference: a failing proof goes to you, never back
-        to the code. See <A to="cli/overview">derive --usecases</A>.
+        to the code. See <A to="cli/overview">derive --features</A>.
       </P>
       <Code
         lang="bash"
-        code={`$ lastro derive --usecases           # every use case with no passed proof; or --usecases UC-003,UC-016
-$ lastro prove --usecases            # pending proofs that pass become regression tests`}
+        code={`$ lastro derive --features           # every feature with no passed proof; or --features F-003,F-016
+$ lastro prove --features            # pending proofs that pass become regression tests`}
       />
 
       <Callout kind="note" title="Still two AI steps">

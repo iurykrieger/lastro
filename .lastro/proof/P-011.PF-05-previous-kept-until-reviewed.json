@@ -4,7 +4,7 @@
   "name": "The approved wording comes back with the intent",
   "description": "An intent has a previous wording exactly when it was approved or amended, its text changed and it was not reviewed again; that wording is the one the reviewer approved.",
   "intent": "P-011.I-04",
-  "useCase": "UC-010",
+  "feature": "F-010",
   "model": "previous_wording",
   "subject": "previous_wording",
   "check": {

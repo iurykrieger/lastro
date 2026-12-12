@@ -4,7 +4,7 @@
   "name": "Labels print and change nothing else",
   "description": "A label prints in place of the name exactly when the model gives one, and the plan hash and the verdict stay the same.",
   "intent": "P-010.I-04",
-  "useCase": "UC-011",
+  "feature": "F-011",
   "model": "label_effect",
   "subject": "label_effect",
   "check": {

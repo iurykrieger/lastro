@@ -4,7 +4,7 @@
   "name": "The re-extraction asks to repeat approved wording",
   "description": "Whenever the request lists reviewed intents, it starts with the rule asking the model to repeat them word for word.",
   "intent": "P-011.I-03",
-  "useCase": "UC-001",
+  "feature": "F-001",
   "model": "reextraction_request",
   "subject": "reextraction_request",
   "check": {

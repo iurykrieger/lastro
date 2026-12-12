@@ -4,7 +4,7 @@
   "name": "release:skip publishes nothing",
   "description": "A merged pull request with release:skip publishes nothing, whatever other labels it has.",
   "intent": "P-020.I-01",
-  "useCase": "UC-100",
+  "feature": "F-100",
   "model": "release_bump",
   "subject": "release_bump",
   "check": {

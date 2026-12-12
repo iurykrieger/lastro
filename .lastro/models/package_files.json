@@ -1,1 +1,22 @@
-{"name":"package_files","inputs":{"file":{"type":"enum","values":["review/index.html","review/assets/index.js","dist/src/cli.js","dist/src/ui/server.js","src/ui/server.ts","test/proposal.test.ts","subjects/ui.mjs"]}},"outputs":{"shipped":{"type":"bool"}}}
+{
+  "name": "package_files",
+  "inputs": {
+    "file": {
+      "type": "enum",
+      "values": [
+        "review/index.html",
+        "review/assets/index.js",
+        "dist/src/cli.js",
+        "dist/src/ui/server.js",
+        "src/ui/server.ts",
+        "test/proposal.test.ts",
+        "subjects/ui.mjs"
+      ]
+    }
+  },
+  "outputs": {
+    "shipped": {
+      "type": "bool"
+    }
+  }
+}

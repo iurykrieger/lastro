@@ -4,7 +4,7 @@
   "name": "Patch increases patch only",
   "description": "A patch bump keeps major and minor and increases patch.",
   "intent": "P-020.I-02",
-  "useCase": "UC-100",
+  "feature": "F-100",
   "model": "release_version",
   "subject": "release_version",
   "check": {

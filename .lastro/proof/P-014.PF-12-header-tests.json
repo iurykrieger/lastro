@@ -4,7 +4,7 @@
   "name": "The header's tests: avatar and name only, not interactive",
   "description": "The review app's Playwright tests check the header shows only the avatar and login (no \"Reviewing as\", no source, no control), git's name with initials and no email, and that an action is recorded as the server's reviewer whatever the page sends.",
   "intent": "P-014.I-07",
-  "useCase": "UC-085",
+  "feature": "F-085",
   "model": "reviewer_header_tests",
   "subject": "reviewer_header_tests",
   "check": {

@@ -1,1 +1,22 @@
-{"name": "stage_ui_tests", "inputs": {"test": {"type": "enum", "values": ["graph", "step-back", "closed", "select", "list", "board", "pane"]}}, "outputs": {"present": {"type": "bool"}}}
+{
+  "name": "stage_ui_tests",
+  "inputs": {
+    "test": {
+      "type": "enum",
+      "values": [
+        "graph",
+        "step-back",
+        "closed",
+        "select",
+        "list",
+        "board",
+        "pane"
+      ]
+    }
+  },
+  "outputs": {
+    "present": {
+      "type": "bool"
+    }
+  }
+}

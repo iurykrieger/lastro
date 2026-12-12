@@ -1,0 +1,27 @@
+{
+  "model": "apply_proof_files",
+  "subject": "apply_proof_files",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "supersede": false
+      },
+      "after": {
+        "applied": true,
+        "newFile": true,
+        "oldFile": true
+      }
+    },
+    {
+      "input": {
+        "supersede": true
+      },
+      "after": {
+        "applied": true,
+        "newFile": true,
+        "oldFile": false
+      }
+    }
+  ]
+}

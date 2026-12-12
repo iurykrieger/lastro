@@ -1,1 +1,23 @@
-{ "name": "receipt_notation", "inputs": { "kind": { "type": "enum", "values": ["clause", "scenario"] }, "quoted": { "type": "bool" } }, "outputs": { "codeBlock": { "type": "bool" }, "symbolLine": { "type": "bool" } } }
+{
+  "name": "receipt_notation",
+  "inputs": {
+    "kind": {
+      "type": "enum",
+      "values": [
+        "clause",
+        "scenario"
+      ]
+    },
+    "quoted": {
+      "type": "bool"
+    }
+  },
+  "outputs": {
+    "codeBlock": {
+      "type": "bool"
+    },
+    "symbolLine": {
+      "type": "bool"
+    }
+  }
+}

@@ -371,25 +371,25 @@ import { fileURLToPath as toPath } from "node:url";
 import { main as cli, section } from "../src/cli.js";
 
 test("cli: --section reads one Markdown section, up to the next heading of the same level", () => {
-  const md = "# Use cases\n\nIntro.\n\n## Review gate\n\nOne rule.\n\n### Detail\n\nStill in.\n\n## Clause verdicts\n\nOther rule.\n";
+  const md = "# Features\n\nIntro.\n\n## Review gate\n\nOne rule.\n\n### Detail\n\nStill in.\n\n## Clause verdicts\n\nOther rule.\n";
   assert.equal(section(md, "review gate").trim(), "One rule.\n\n### Detail\n\nStill in.");
   assert.equal(section(md, "Clause verdicts").trim(), "Other rule.");
   assert.throws(() => section(md, "Missing"));
 });
 
-test(".lastro/usecases, .lastro/proof and .lastro/proposals: Lastro's own use cases, proofs and proposals are well formed", () => {
+test(".lastro/features, .lastro/proof and .lastro/proposals: Lastro's own features, proofs and proposals are well formed", () => {
   const lastro = joinPath(toPath(new URL(".", import.meta.url)), "..", "..", "..", "..", ".lastro");
   const kebab = /^[a-z0-9]+(-[a-z0-9]+)*$/;
   const ids = new Set<string>();
   const slugs = new Set<string>();
-  const files = readdirSync(joinPath(lastro, "usecases")).sort();
+  const files = readdirSync(joinPath(lastro, "features")).sort();
   assert.ok(files.length > 0);
   for (const f of files) {
-    const u = JSON.parse(readFile(joinPath(lastro, "usecases", f), "utf8")) as Record<string, unknown>;
+    const u = JSON.parse(readFile(joinPath(lastro, "features", f), "utf8")) as Record<string, unknown>;
     // surfaces and dependsOn are the feature map's links (P-006): optional, written by apply when the proposal declares them.
     const keys = Object.keys(u).filter((k) => k !== "surfaces" && k !== "dependsOn").sort();
     assert.deepEqual(keys, ["description", "history", "id", "name", "slug"], f);
-    assert.match(String(u.id), /^UC-\d{3,}$/, `${f}: bad id`);
+    assert.match(String(u.id), /^F-\d{3,}$/, `${f}: bad id`);
     assert.match(String(u.slug), kebab, `${f}: slug is not kebab-case`);
     assert.equal(f, `${u.id}-${u.slug}.json`, `${f}: file name must be <id>-<slug>.json`);
     assert.ok(!ids.has(u.id as string) && !slugs.has(u.slug as string), `${f}: duplicate id or slug`);
@@ -398,29 +398,29 @@ test(".lastro/usecases, .lastro/proof and .lastro/proposals: Lastro's own use ca
     assert.ok(String(u.name).trim() && String(u.description).trim(), `${f}: needs a name and a description`);
     assert.ok(Array.isArray(u.history), `${f}: history is a list`);
   }
-  // Each proof of a use case has its own file in .lastro/proof/, named <proof-id>-<slug>.json.
+  // Each proof of a feature has its own file in .lastro/proof/, named <proof-id>-<slug>.json.
   const proofIds = new Set<string>();
   for (const f of readdirSync(joinPath(lastro, "proof")).filter((f) => f.endsWith(".json"))) {
-    const pr = JSON.parse(readFile(joinPath(lastro, "proof", f), "utf8")) as { id: string; slug: string; useCase: string; status: string; check: { kind: string } };
+    const pr = JSON.parse(readFile(joinPath(lastro, "proof", f), "utf8")) as { id: string; slug: string; feature: string; status: string; check: { kind: string } };
     assert.equal(f, `${pr.id}-${pr.slug}.json`, `${f}: file name must be <proof-id>-<slug>.json`);
-    assert.ok(ids.has(pr.useCase), `${f}: unknown use case ${pr.useCase}`);
-    assert.ok(/^(P|UC)-\d{3,}\.PF-\d{2,}$/.test(pr.id) && kebab.test(pr.slug), `${f}: bad id or slug`);
+    assert.ok(ids.has(pr.feature), `${f}: unknown feature ${pr.feature}`);
+    assert.ok(/^(P|F)-\d{3,}\.PF-\d{2,}$/.test(pr.id) && kebab.test(pr.slug), `${f}: bad id or slug`);
     assert.ok(["pending", "passed", "failed"].includes(pr.status) && ["clause", "scenario"].includes(pr.check.kind), `${f}: bad status or check`);
     assert.ok(!proofIds.has(pr.id), `${f}: duplicate proof id`);
     proofIds.add(pr.id);
   }
   for (const f of readdirSync(joinPath(lastro, "proposals")).filter((f) => f.endsWith(".json"))) {
     const p = JSON.parse(readFile(joinPath(lastro, "proposals", f), "utf8")) as {
-      id: string; slug: string; status: string; prose: string; useCases: { useCase: string; change: string }[];
-      intents: { id: string; slug: string; name: string; description: string; useCase: string; change: string; source: { quote: string; start: number; end: number } }[];
+      id: string; slug: string; status: string; prose: string; features: { feature: string; change: string }[];
+      intents: { id: string; slug: string; name: string; description: string; feature: string; change: string; source: { quote: string; start: number; end: number } }[];
     };
     assert.equal(f, `${p.id}-${p.slug}.json`, `${f}: file name must be <id>-<slug>.json`);
     for (const i of p.intents) {
       assert.ok(i.id.startsWith(`${p.id}.I-`) && kebab.test(i.slug) && i.name && i.description, `${f}: ${i.id} is incomplete`);
       assert.equal(p.prose.slice(i.source.start, i.source.end), i.source.quote, `${f}: ${i.id} quote is not anchored`);
-      const change = p.useCases.find((c) => c.useCase === i.useCase);
-      assert.ok(change && change.change === i.change, `${f}: ${i.id} has no matching use-case change`);
-      if (p.status !== "applied") assert.equal(ids.has(i.useCase), i.change !== "add", `${f}: ${i.id} ${i.change} must ${i.change === "add" ? "reserve a new" : "name an existing"} use case`);
+      const change = p.features.find((c) => c.feature === i.feature);
+      assert.ok(change && change.change === i.change, `${f}: ${i.id} has no matching feature change`);
+      if (p.status !== "applied") assert.equal(ids.has(i.feature), i.change !== "add", `${f}: ${i.id} ${i.change} must ${i.change === "add" ? "reserve a new" : "name an existing"} feature`);
     }
   }
 });

@@ -4,7 +4,7 @@
   "name": "The status does not change",
   "description": "Computing the stage leaves the proposal and its status as they were.",
   "intent": "P-017.I-04",
-  "useCase": "UC-084",
+  "feature": "F-084",
   "model": "proposal_stage",
   "subject": "proposal_stage",
   "check": {

@@ -1,1 +1,34 @@
-{"name":"whoami_parity","inputs":{"cli":{"type":"enum","values":["ts","go","dotnet"]},"machine":{"type":"enum","values":["env","github","git","email","none"]}},"outputs":{"json":{"type":"bool"},"same":{"type":"bool"},"leaked":{"type":"bool"}}}
+{
+  "name": "whoami_parity",
+  "inputs": {
+    "cli": {
+      "type": "enum",
+      "values": [
+        "ts",
+        "go",
+        "dotnet"
+      ]
+    },
+    "machine": {
+      "type": "enum",
+      "values": [
+        "env",
+        "github",
+        "git",
+        "email",
+        "none"
+      ]
+    }
+  },
+  "outputs": {
+    "json": {
+      "type": "bool"
+    },
+    "same": {
+      "type": "bool"
+    },
+    "leaked": {
+      "type": "bool"
+    }
+  }
+}

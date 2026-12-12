@@ -29,7 +29,7 @@ public class FeaturesTests
           examples: { big: L.exampleInputs(big, [{ b: 1, a: 2 }]), small: L.exampleInputs(small, [{ subtotal: 2, member: true }]) },
           contracts: { big: L.modelContract(big), small: L.modelContract(small) },
           diff: L.structuralDiff({ a: "int", b: "string", c: "bool" }, { a: "int", b: "number", d: "string" }),
-          path: [L.snapshotPath("P-006", "after", "examples-a b.json", { feature: "UC-001", intent: "P-006.I-03" }), L.snapshotPath("P-006", "before", "data.json")],
+          path: [L.snapshotPath("P-006", "after", "examples-a b.json", { feature: "F-001", intent: "P-006.I-03" }), L.snapshotPath("P-006", "before", "data.json")],
         }));
         """;
 
@@ -38,18 +38,18 @@ public class FeaturesTests
     private static readonly (List<Linked> Features, List<string> Removed, List<string> Changed)[] Cases =
     [
         ([
-            new("UC-003", "checkout", "Checkout", [S("screen", "Checkout", "/checkout"), S("api", "Pay", "POST /pay")], ["UC-001", "UC-002"]),
-            new("UC-001", "login", "Login", [S("route", "Login", "/login")]),
-            new("UC-002", "cart", "Cart", null, ["UC-001"]),
-            new("UC-004", "receipt", "Receipt", null, ["UC-003"]),
-        ], [], ["UC-001"]),
+            new("F-003", "checkout", "Checkout", [S("screen", "Checkout", "/checkout"), S("api", "Pay", "POST /pay")], ["F-001", "F-002"]),
+            new("F-001", "login", "Login", [S("route", "Login", "/login")]),
+            new("F-002", "cart", "Cart", null, ["F-001"]),
+            new("F-004", "receipt", "Receipt", null, ["F-003"]),
+        ], [], ["F-001"]),
         ([
-            new("UC-001", "a", "A", null, ["UC-002"]),
-            new("UC-002", "b", "B", null, ["UC-003"]),
-            new("UC-003", "c", "C", null, ["UC-002", "UC-009"]),
+            new("F-001", "a", "A", null, ["F-002"]),
+            new("F-002", "b", "B", null, ["F-003"]),
+            new("F-003", "c", "C", null, ["F-002", "F-009"]),
         ], [], []),
-        ([new("UC-001", "a", "A", [S("page", "", "")])], [], []),
-        ([new("UC-001", "a", "A", null, ["UC-002"]), new("UC-002", "b", "B")], ["UC-002"], ["UC-002"]),
+        ([new("F-001", "a", "A", [S("page", "", "")])], [], []),
+        ([new("F-001", "a", "A", null, ["F-002"]), new("F-002", "b", "B")], ["F-002"], ["F-002"]),
         ([], [], []),
     ];
 
@@ -75,9 +75,9 @@ public class FeaturesTests
             JsonNode got;
             try
             {
-                var m = Features.Build(features, removed);
-                var affected = Features.AffectedBy(m, changed);
-                got = new JsonObject { ["map"] = LastroJson.ToNode(m), ["affected"] = LastroJson.ToNode(affected), ["text"] = Features.Render(m, affected) };
+                var m = FeatureMaps.Build(features, removed);
+                var affected = FeatureMaps.AffectedBy(m, changed);
+                got = new JsonObject { ["map"] = LastroJson.ToNode(m), ["affected"] = LastroJson.ToNode(affected), ["text"] = FeatureMaps.Render(m, affected) };
             }
             catch (FeatureMapException e)
             {
@@ -98,6 +98,6 @@ public class FeaturesTests
         }
         var diff = Snapshots.StructuralDiff(new Dictionary<string, string> { ["a"] = "int", ["b"] = "string", ["c"] = "bool" }, new Dictionary<string, string> { ["a"] = "int", ["b"] = "number", ["d"] = "string" });
         Assert.Equal(Canon(ts["diff"]), Canon(LastroJson.ToNode(diff)));
-        Assert.Equal(Canon(ts["path"]), Canon(new JsonArray(Snapshots.PathOf("P-006", "after", "examples-a b.json", "UC-001", "P-006.I-03"), Snapshots.PathOf("P-006", "before", "data.json"))));
+        Assert.Equal(Canon(ts["path"]), Canon(new JsonArray(Snapshots.PathOf("P-006", "after", "examples-a b.json", "F-001", "P-006.I-03"), Snapshots.PathOf("P-006", "before", "data.json"))));
     }
 }

@@ -15,7 +15,7 @@
       "name": "The app opens on a sidebar",
       "description": "The app opens on a sidebar listing the inbox of what waits for the reviewer, the proposals, the features and the map from P-008.",
       "change": "add",
-      "useCase": "UC-069",
+      "feature": "F-069",
       "provability": "empirical",
       "source": {
         "quote": "The app opens on a sidebar with the inbox of what waits for the reviewer, the proposals, the features and the map",
@@ -34,7 +34,7 @@
       "name": "An intent opens beside the list",
       "description": "Selecting an intent opens it in a side panel next to the list, with its feature before and after, its quote, the proofs it replaces and the review buttons, instead of navigating to a new page.",
       "change": "add",
-      "useCase": "UC-069",
+      "feature": "F-069",
       "provability": "empirical",
       "source": {
         "quote": "Selecting an intent opens it beside the list instead of on a new page",
@@ -53,7 +53,7 @@
       "name": "A command palette jumps anywhere",
       "description": "Ctrl+K or Cmd+K opens a command palette that finds any proposal, intent, feature or proof by id or name and goes to it.",
       "change": "add",
-      "useCase": "UC-069",
+      "feature": "F-069",
       "provability": "empirical",
       "source": {
         "quote": "A command palette (Ctrl+K or Cmd+K) jumps\nto any proposal, intent, feature or proof by id or name.",
@@ -72,7 +72,7 @@
       "name": "Keys and explanations stay",
       "description": "Every review action keeps the keyboard shortcut P-008 gives it and every screen keeps the explanation P-008 adds.",
       "change": "add",
-      "useCase": "UC-069",
+      "feature": "F-069",
       "provability": "empirical",
       "source": {
         "quote": "Every action keeps the keys P-008 gives it, and every screen\nkeeps the explanation P-008 adds.",
@@ -91,7 +91,7 @@
       "name": "Recording a review does not change",
       "description": "The review is still recorded through the TS SDK's reviewProposal; the same action on the same proposal writes the same proposal file as before the new layout.",
       "change": "add",
-      "useCase": "UC-069",
+      "feature": "F-069",
       "provability": "formal",
       "source": {
         "quote": "the layout changes\nnothing in how a review is recorded",
@@ -110,7 +110,7 @@
       "name": "Each intent has a Behavior panel",
       "description": "Each intent gets a Behavior panel showing the decided behavior with the picture that fits the model its proofs run over.",
       "change": "add",
-      "useCase": "UC-070",
+      "feature": "F-070",
       "provability": "empirical",
       "source": {
         "quote": "Each intent gets a Behavior panel",
@@ -129,7 +129,7 @@
       "name": "A proposal has a Behavior tab",
       "description": "A proposal page gets a Behavior tab that puts together the Behavior panels of its intents.",
       "change": "add",
-      "useCase": "UC-070",
+      "feature": "F-070",
       "provability": "empirical",
       "source": {
         "quote": "each proposal a Behavior tab",
@@ -148,7 +148,7 @@
       "name": "Decision table and heat map over the domain",
       "description": "When a clause ranges over declared finite inputs, the panel shows a decision table and a heat map with one cell per input combination, colored by the output the rule gives, covering the whole space the proof will cover.",
       "change": "add",
-      "useCase": "UC-070",
+      "feature": "F-070",
       "provability": "formal",
       "source": {
         "quote": "a decision table and a heat map of the verdict over the finite domain",
@@ -167,7 +167,7 @@
       "name": "Statechart for state-machine features",
       "description": "When the feature has a state-machine model, the panel draws its states as nodes and events as edges, marks the initial state, and highlights the transitions the intent adds, changes or removes.",
       "change": "add",
-      "useCase": "UC-070",
+      "feature": "F-070",
       "provability": "empirical",
       "source": {
         "quote": "a statechart drawn with nodes and edges, when the feature has a state-machine model",
@@ -186,7 +186,7 @@
       "name": "Flow of steps for reordered actions",
       "description": "When the intent changes the order of actions in a scenario, the panel draws the steps as a flow.",
       "change": "add",
-      "useCase": "UC-070",
+      "feature": "F-070",
       "provability": "empirical",
       "source": {
         "quote": "a flow of steps, when the intent changes the order of actions in a scenario",
@@ -205,7 +205,7 @@
       "name": "Before and after of the same picture",
       "description": "When the intent modifies a feature that already has a model, the panel shows the same picture before and after side by side.",
       "change": "add",
-      "useCase": "UC-070",
+      "feature": "F-070",
       "provability": "empirical",
       "source": {
         "quote": "a before and after pair of the same picture, when the intent modifies a feature that already has a model",
@@ -224,7 +224,7 @@
       "name": "The picture waits for derivation",
       "description": "Before proofs are derived, the panel shows the feature's description before and after and says the picture appears once the proofs are derived.",
       "change": "add",
-      "useCase": "UC-070",
+      "feature": "F-070",
       "provability": "empirical",
       "source": {
         "quote": "says that the picture\nappears once the proofs are derived",
@@ -243,7 +243,7 @@
       "name": "The rule in text beside every picture",
       "description": "Next to each picture the panel shows the rule in Lastro's readable proof notation (renderProof from P-010), so no picture stands alone.",
       "change": "add",
-      "useCase": "UC-070",
+      "feature": "F-070",
       "provability": "empirical",
       "source": {
         "quote": "Next to each picture sits the rule in text, in the readable notation Lastro\nuses to show proofs (`renderProof`, from proposal P-010)",
@@ -262,7 +262,7 @@
       "name": "Same files, same picture",
       "description": "A picture is computed by the app from the proposal, the models and the proofs only; the same files always give the same picture.",
       "change": "add",
-      "useCase": "UC-070",
+      "feature": "F-070",
       "provability": "formal",
       "source": {
         "quote": "the same files always give the same picture",
@@ -281,7 +281,7 @@
       "name": "AI-proposed views are labeled",
       "description": "The app draws a view extracted with the intent with the same components as computed ones and labels it as proposed by the AI.",
       "change": "add",
-      "useCase": "UC-070",
+      "feature": "F-070",
       "provability": "empirical",
       "source": {
         "quote": "labels it as\ndrawn by the AI",
@@ -300,7 +300,7 @@
       "name": "Extraction and derivation as a conversation",
       "description": "When the workspace has a proposal's local LLM handoff files, the proposal page shows extraction and derivation as a conversation of requests and answers, each intent's quote linked to the intent, rendered with the AI Elements message and Trace patterns from AI SDK message parts.",
       "change": "add",
-      "useCase": "UC-071",
+      "feature": "F-071",
       "provability": "empirical",
       "source": {
         "quote": "shows the extraction and the derivation as a conversation",
@@ -319,7 +319,7 @@
       "name": "Say where the transcript is when it is missing",
       "description": "Without the handoff files, the section says the transcript stays on the machine that ran the proposal.",
       "change": "add",
-      "useCase": "UC-071",
+      "feature": "F-071",
       "provability": "empirical",
       "source": {
         "quote": "Without those files the section says that the transcript stays on the machine that ran the proposal.",
@@ -338,7 +338,7 @@
       "name": "Conversation tests need no model",
       "description": "The conversation's Playwright tests script the messages with the @shadcn/helpers AI SDK helper, needing no model and no network.",
       "change": "add",
-      "useCase": "UC-071",
+      "feature": "F-071",
       "provability": "empirical",
       "source": {
         "quote": "script the messages with the `@shadcn/helpers` AI SDK helper, so they need no model and no\nnetwork",
@@ -357,7 +357,7 @@
       "name": "One kit for the three apps",
       "description": "The review app, the sandbox and the docs site use one workspace package, @lastro/ui in packages/ui, holding the shadcn/ui components, the AI Elements patterns and the Behavior pictures, instead of each app's own hand-written components.",
       "change": "add",
-      "useCase": "UC-072",
+      "feature": "F-072",
       "provability": "empirical",
       "source": {
         "quote": "The review app, the sandbox and the docs site use one component kit, the workspace package `@lastro/ui`",
@@ -376,7 +376,7 @@
       "name": "Components are copied into the repository",
       "description": "The kit's shadcn/ui components and AI Elements patterns are source files in packages/ui, so every app builds offline with no registry call.",
       "change": "add",
-      "useCase": "UC-072",
+      "feature": "F-072",
       "provability": "empirical",
       "source": {
         "quote": "so every app builds offline with no registry call",
@@ -395,7 +395,7 @@
       "name": "Each component names the page it came from",
       "description": "Every copied component carries a header comment naming the shadcn or AI Elements page it came from.",
       "change": "add",
-      "useCase": "UC-072",
+      "feature": "F-072",
       "provability": "empirical",
       "source": {
         "quote": "Each copied component says in a header comment which shadcn or AI Elements page it came from",
@@ -414,7 +414,7 @@
       "name": "Only Recharts and React Flow are new",
       "description": "Charts are drawn with Recharts through the shadcn Chart component and graphs with React Flow through the Canvas pattern; no other new dependency is added.",
       "change": "add",
-      "useCase": "UC-072",
+      "feature": "F-072",
       "provability": "empirical",
       "source": {
         "quote": "Charts use Recharts through the shadcn Chart\ncomponent, and graphs use React Flow through the Canvas pattern; nothing else new is added.",
@@ -433,7 +433,7 @@
       "name": "Sandbox and docs keep their behavior",
       "description": "The sandbox and the docs site move to the kit with their pages, routes and behavior unchanged, and their Playwright tests keep passing.",
       "change": "add",
-      "useCase": "UC-072",
+      "feature": "F-072",
       "provability": "empirical",
       "source": {
         "quote": "The sandbox and the docs\nsite move to the kit with their pages, routes and behavior unchanged",
@@ -452,7 +452,7 @@
       "name": "Views come with the intents",
       "description": "Views are returned by intent extraction itself (propose and re-extraction), bound to each intent; there is no separate step for them.",
       "change": "add",
-      "useCase": "UC-073",
+      "feature": "F-073",
       "provability": "empirical",
       "source": {
         "quote": "so it is extracted with the intent, not by a step\nof its own",
@@ -471,7 +471,7 @@
       "name": "Lastro keeps two AI steps",
       "description": "Intent extraction and proof derivation stay Lastro's only AI steps.",
       "change": "add",
-      "useCase": "UC-073",
+      "feature": "F-073",
       "provability": "empirical",
       "source": {
         "quote": "Lastro keeps two AI steps, intent extraction and proof derivation",
@@ -490,7 +490,7 @@
       "name": "Prose and picture side by side",
       "description": "The review shows each intent's prose and its views together, side by side and linked to each other.",
       "change": "add",
-      "useCase": "UC-073",
+      "feature": "F-073",
       "provability": "empirical",
       "source": {
         "quote": "the review\nshows each intent's prose and its views together",
@@ -509,7 +509,7 @@
       "name": "A view names one picture from a fixed catalog",
       "description": "A view is a JSON document naming one picture from a fixed catalog and the fields it shows, never code and never an expression to evaluate.",
       "change": "add",
-      "useCase": "UC-073",
+      "feature": "F-073",
       "provability": "formal",
       "source": {
         "quote": "names one picture from a fixed catalog and the fields it shows, never code and\nnever an expression to evaluate",
@@ -528,7 +528,7 @@
       "name": "The before of a layout is a real capture",
       "description": "For a change with something to see, the before is the screen capture P-006 takes at extraction through the surface's driver.",
       "change": "add",
-      "useCase": "UC-073",
+      "feature": "F-073",
       "provability": "empirical",
       "source": {
         "quote": "the before is the screen capture P-006 takes at extraction through the surface's driver",
@@ -547,7 +547,7 @@
       "name": "The after of a layout is a wireframe",
       "description": "Before implementation, the after is a wireframe composed from the kit's layout blocks (page, sidebar, header, card, table, form, button, chart, graph, text), with the parts the intent adds, changes or removes marked.",
       "change": "add",
-      "useCase": "UC-073",
+      "feature": "F-073",
       "provability": "empirical",
       "source": {
         "quote": "the after is a\n  wireframe the view composes from the kit's layout blocks",
@@ -566,7 +566,7 @@
       "name": "The real capture replaces the wireframe",
       "description": "Once the proposal is proved, the screen captured on the new code takes the wireframe's place beside the before.",
       "change": "add",
-      "useCase": "UC-073",
+      "feature": "F-073",
       "provability": "empirical",
       "source": {
         "quote": "once the proposal is proved, the screen\n  captured on the new code takes the wireframe's place beside the before",
@@ -585,7 +585,7 @@
       "name": "Charts and graphs for changes with nothing to see",
       "description": "For a change with nothing to see, a view is a table, heat map, line or bar chart, statechart, flow or graph, over the model's fields or, before a model exists, over the values the intent names.",
       "change": "add",
-      "useCase": "UC-073",
+      "feature": "F-073",
       "provability": "empirical",
       "source": {
         "quote": "for a change with nothing to see: a table, a heat map, a line or bar chart, a statechart, a flow of steps or a\n  graph of nodes and edges",
@@ -604,7 +604,7 @@
       "name": "Invalid views are dropped with a warning",
       "description": "The SDK validates each view against the catalog and the model and drops one naming an unknown kind, block or field, with a warning in the command's output.",
       "change": "add",
-      "useCase": "UC-073",
+      "feature": "F-073",
       "provability": "formal",
       "source": {
         "quote": "drops one that names an unknown\nkind, block or field with a warning in the command's output",
@@ -623,7 +623,7 @@
       "name": "The intent's hash covers its views",
       "description": "Valid views are stored on their intent and covered by the intent's hash, so approving the intent approves its views.",
       "change": "add",
-      "useCase": "UC-073",
+      "feature": "F-073",
       "provability": "formal",
       "source": {
         "quote": "the intent's hash covers its views",
@@ -642,7 +642,7 @@
       "name": "A changed view sends the intent back to review",
       "description": "A re-extraction that changes an intent's views sends that intent back to review, like a change to its text.",
       "change": "add",
-      "useCase": "UC-073",
+      "feature": "F-073",
       "provability": "formal",
       "source": {
         "quote": "a re-extraction that changes an\nintent's views sends that intent back to review",
@@ -661,7 +661,7 @@
       "name": "Views decide nothing",
       "description": "Views decide no verdict and change no proof.",
       "change": "add",
-      "useCase": "UC-073",
+      "feature": "F-073",
       "provability": "formal",
       "source": {
         "quote": "Views decide no verdict and change no\nproof.",
@@ -680,7 +680,7 @@
       "name": "Extracted views never replace computed ones",
       "description": "An extracted view never replaces a picture the review app computes; it only adds.",
       "change": "add",
-      "useCase": "UC-073",
+      "feature": "F-073",
       "provability": "formal",
       "source": {
         "quote": "an extracted view never replaces a computed one, it only adds",
@@ -699,7 +699,7 @@
       "name": "Same views in every SDK",
       "description": "The extraction prompt, its schema, the catalog, the validation and the stored views are identical in the TypeScript, Go and .NET SDKs.",
       "change": "add",
-      "useCase": "UC-073",
+      "feature": "F-073",
       "provability": "empirical",
       "source": {
         "quote": "The extraction prompt, its schema,\nthe catalog, the validation and the stored views are the same in the TypeScript, Go and .NET SDKs",
@@ -713,9 +713,9 @@
       ]
     }
   ],
-  "useCases": [
+  "features": [
     {
-      "useCase": "UC-069",
+      "feature": "F-069",
       "slug": "review-in-shadcn-layout",
       "change": "add",
       "name": "Review in a sidebar layout built on shadcn/ui and AI Elements",
@@ -729,7 +729,7 @@
       ]
     },
     {
-      "useCase": "UC-070",
+      "feature": "F-070",
       "slug": "show-intent-behavior",
       "change": "add",
       "name": "Show each intent's behavior as a picture",
@@ -748,7 +748,7 @@
       ]
     },
     {
-      "useCase": "UC-071",
+      "feature": "F-071",
       "slug": "show-ai-transcript",
       "change": "add",
       "name": "Show how the AI reached the intents",
@@ -760,7 +760,7 @@
       ]
     },
     {
-      "useCase": "UC-072",
+      "feature": "F-072",
       "slug": "share-ui-kit",
       "change": "add",
       "name": "Share one component kit across the apps",
@@ -774,7 +774,7 @@
       ]
     },
     {
-      "useCase": "UC-073",
+      "feature": "F-073",
       "slug": "propose-behavior-views",
       "change": "add",
       "name": "Show each intent as a picture extracted with it",
@@ -861,5 +861,5 @@
   },
   "proofs": [],
   "supersedes": [],
-  "hash": "sha256:99e195446f04a819f90814df4dcb03ad8613cec8c77ee264ddaf49a8f579e982"
+  "hash": "sha256:92bf729a0c4d166e58f01a7b4c0869d4e3f0b3956baac6028d2d22b52bfab286"
 }

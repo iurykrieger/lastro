@@ -6,7 +6,7 @@ The large horizontal stage graph goes away; the review card lists the stages top
 
 ## Use cases
 
-### ✏️ UC-084 Follow a proposal through its stages (modify)
+### ✏️ F-084 Follow a proposal through its stages (modify)
 
 - Before: Every proposal is at one of five stages, computed by proposalStage (identical in the TypeScript, Go and .NET SDKs) from its status, review and proof runs, without changing the status: Proposed (intents extracted, none reviewed), In review (some review done, not approved, including changes requested), Implementing (approved, no proof run yet), Testing (proofs run at least once, not all passed), Done (every proof, new and regression, passed; proved or also applied). A closed proposal keeps the stage it reached and shows it was closed there; intents sent back by a re-extraction or a derivation move it back to In review. The review app's proposal page shows the stages as a horizontal graph at its top, drawn with the kit's graph components (done filled, current highlighted, later empty), each stage with when it was entered and what it holds (intents settled in review, proofs passing in testing); selecting a stage opens the review, the proofs or the receipt. The proposals list shows a small graph per row, and the plugin's board and the Lastro pane show the stages as a line of text with the current one marked.
 - After: Every proposal is at one of five stages, computed by proposalStage (identical in the TypeScript, Go and .NET SDKs) from its status, review and proof runs, without changing the status: Proposed (intents extracted, none reviewed), In review (some review done, not approved, including changes requested), Implementing (approved, no proof run yet), Testing (proofs run at least once, not all passed), Done (every proof, new and regression, passed; proved or also applied). A closed proposal keeps the stage it reached and shows it was closed there; intents sent back by a re-extraction or a derivation move it back to In review. The review app's proposal page lists the stages in its review card as a vertical checklist, top to bottom, each with an icon, its name, what it holds (intents settled, proofs derived, proofs passing, proved or applied) and when it was entered, joined by a vertical line: passed stages and the line below them green, the current stage yellow with a gray line below, Done green once reached, stages not reached gray, and the stage where a closed proposal stopped gray and marked closed here. The review's checks (intents settled, decisions answered, open threads, stale afters) are In review's items, and In review says from which stage and when it was sent back. Selecting a stage opens the review, the proofs or the receipt. The proposals list shows a small line of dots per row in the same colors, and the plugin's board and the Lastro pane show the stages as a line of text with the current one marked.
@@ -158,7 +158,7 @@ The large horizontal stage graph goes away; the review card lists the stages top
 - ⚠️ **P-017.PF-09** is superseded but still passes: the behavior it guarded may not have changed.
 - ⚠️ **P-017.PF-11** is superseded but still passes: the behavior it guarded may not have changed.
 - ⚠️ **P-017.PF-17** is superseded but still passes: the behavior it guarded may not have changed.
-- Unproved use cases (no proofs yet): UC-033, UC-038
+- Unproved use cases (no proofs yet): F-033, F-038
 
 ## Formal coverage
 
@@ -166,146 +166,146 @@ The large horizontal stage graph goes away; the review card lists the stages top
 
 ## Snapshots
 
-- after examples `docs/P-021/UC-084/I-01/after/examples-proposal_stage.json` sha256:8af856f9ae7f7c6d1a53ee9bb9b8434614b09ae5c5c97bae5ecc7b207d1641a9
-- after examples `docs/P-021/UC-084/I-01/after/examples-stage_checklist_tests.json` sha256:de14b3c29dcef89eff898cf386f46e36fab9b01d5ca90039371f4ae9c82c824e
-- after examples `docs/P-021/UC-084/I-01/after/examples-stage_look.json` sha256:be5bdf4a80f3fb41f8d4fe5cbeafaac7f3f899f264d067d0a38113dbc7e7cd07
-- after examples `docs/P-021/UC-084/I-01/after/examples-stage_sdks.json` sha256:bf5535d6da3f9048d55c57c57dd1d93c0eda8492769862e36f8871794a31dab4
-- after examples `docs/P-021/UC-084/I-01/after/examples-stage_step_back.json` sha256:4c2e2f012450f8ad6f2073a4719982a1e2bb0844769e1dbc399de792f2c7739c
-- after examples `docs/P-021/UC-084/I-01/after/examples-stage_ui_tests.json` sha256:7b9a97b2dd5f6955a98045781e00b6d7e9686427bac2601b2ce525a05bd82d25
-- after contract `docs/P-021/UC-084/I-01/after/model-proposal_stage.json` sha256:874a67c0c5509173aff511059abb81e87cee9d073c627edc53e52da408df92d6
-- after contract `docs/P-021/UC-084/I-01/after/model-stage_checklist_tests.json` sha256:372c1c17c7c01efafab757beac4284449d8f82b753570d618c8a4dea0c59a6bb
-- after contract `docs/P-021/UC-084/I-01/after/model-stage_look.json` sha256:e6309817ecc6b51c73859b287b7380332905456b06d58623e4fe440d5c30cc4c
-- after contract `docs/P-021/UC-084/I-01/after/model-stage_sdks.json` sha256:bebfa467521295f297ca74a63913e8c81699ec34821c8c6eb748a0c5132621ff
-- after contract `docs/P-021/UC-084/I-01/after/model-stage_step_back.json` sha256:225989a5e542964b6c4abb6bf23782006c5c2f511666b7814ba02488c1f733d8
-- after contract `docs/P-021/UC-084/I-01/after/model-stage_ui_tests.json` sha256:c9571ca53ab7aac25022c9eb7b32b98aef1150f43cccd3a28b700a6ac4ade05a
-- before examples `docs/P-021/UC-084/I-01/before/examples-proposal_stage.json` sha256:a2cb0137114e75d200691bb7bc908b3cc1c40c640e0dadf7f3c0babfd7b4a6e0
-- before examples `docs/P-021/UC-084/I-01/before/examples-stage_sdks.json` sha256:0c55c860fa8af27e423b469219fba6c219ce2ae5d440fc6a548ac6db9fb1b5c9
-- before examples `docs/P-021/UC-084/I-01/before/examples-stage_step_back.json` sha256:7bb6cffed2b3fe11e98ad0feb82ea19e0f5682685fedbe674a4f84468ae4d945
-- before examples `docs/P-021/UC-084/I-01/before/examples-stage_ui_tests.json` sha256:b00f3643ace22bd4743738e9ebd5438ecba60827b31b57d57e085d62308d41a5
-- before contract `docs/P-021/UC-084/I-01/before/model-proposal_stage.json` sha256:874a67c0c5509173aff511059abb81e87cee9d073c627edc53e52da408df92d6
-- before contract `docs/P-021/UC-084/I-01/before/model-stage_sdks.json` sha256:bebfa467521295f297ca74a63913e8c81699ec34821c8c6eb748a0c5132621ff
-- before contract `docs/P-021/UC-084/I-01/before/model-stage_step_back.json` sha256:225989a5e542964b6c4abb6bf23782006c5c2f511666b7814ba02488c1f733d8
-- before contract `docs/P-021/UC-084/I-01/before/model-stage_ui_tests.json` sha256:c9571ca53ab7aac25022c9eb7b32b98aef1150f43cccd3a28b700a6ac4ade05a
-- after examples `docs/P-021/UC-084/I-02/after/examples-proposal_stage.json` sha256:8af856f9ae7f7c6d1a53ee9bb9b8434614b09ae5c5c97bae5ecc7b207d1641a9
-- after examples `docs/P-021/UC-084/I-02/after/examples-stage_checklist_tests.json` sha256:de14b3c29dcef89eff898cf386f46e36fab9b01d5ca90039371f4ae9c82c824e
-- after examples `docs/P-021/UC-084/I-02/after/examples-stage_look.json` sha256:be5bdf4a80f3fb41f8d4fe5cbeafaac7f3f899f264d067d0a38113dbc7e7cd07
-- after examples `docs/P-021/UC-084/I-02/after/examples-stage_sdks.json` sha256:bf5535d6da3f9048d55c57c57dd1d93c0eda8492769862e36f8871794a31dab4
-- after examples `docs/P-021/UC-084/I-02/after/examples-stage_step_back.json` sha256:4c2e2f012450f8ad6f2073a4719982a1e2bb0844769e1dbc399de792f2c7739c
-- after examples `docs/P-021/UC-084/I-02/after/examples-stage_ui_tests.json` sha256:7b9a97b2dd5f6955a98045781e00b6d7e9686427bac2601b2ce525a05bd82d25
-- after contract `docs/P-021/UC-084/I-02/after/model-proposal_stage.json` sha256:874a67c0c5509173aff511059abb81e87cee9d073c627edc53e52da408df92d6
-- after contract `docs/P-021/UC-084/I-02/after/model-stage_checklist_tests.json` sha256:372c1c17c7c01efafab757beac4284449d8f82b753570d618c8a4dea0c59a6bb
-- after contract `docs/P-021/UC-084/I-02/after/model-stage_look.json` sha256:e6309817ecc6b51c73859b287b7380332905456b06d58623e4fe440d5c30cc4c
-- after contract `docs/P-021/UC-084/I-02/after/model-stage_sdks.json` sha256:bebfa467521295f297ca74a63913e8c81699ec34821c8c6eb748a0c5132621ff
-- after contract `docs/P-021/UC-084/I-02/after/model-stage_step_back.json` sha256:225989a5e542964b6c4abb6bf23782006c5c2f511666b7814ba02488c1f733d8
-- after contract `docs/P-021/UC-084/I-02/after/model-stage_ui_tests.json` sha256:c9571ca53ab7aac25022c9eb7b32b98aef1150f43cccd3a28b700a6ac4ade05a
-- before examples `docs/P-021/UC-084/I-02/before/examples-proposal_stage.json` sha256:a2cb0137114e75d200691bb7bc908b3cc1c40c640e0dadf7f3c0babfd7b4a6e0
-- before examples `docs/P-021/UC-084/I-02/before/examples-stage_sdks.json` sha256:0c55c860fa8af27e423b469219fba6c219ce2ae5d440fc6a548ac6db9fb1b5c9
-- before examples `docs/P-021/UC-084/I-02/before/examples-stage_step_back.json` sha256:7bb6cffed2b3fe11e98ad0feb82ea19e0f5682685fedbe674a4f84468ae4d945
-- before examples `docs/P-021/UC-084/I-02/before/examples-stage_ui_tests.json` sha256:b00f3643ace22bd4743738e9ebd5438ecba60827b31b57d57e085d62308d41a5
-- before contract `docs/P-021/UC-084/I-02/before/model-proposal_stage.json` sha256:874a67c0c5509173aff511059abb81e87cee9d073c627edc53e52da408df92d6
-- before contract `docs/P-021/UC-084/I-02/before/model-stage_sdks.json` sha256:bebfa467521295f297ca74a63913e8c81699ec34821c8c6eb748a0c5132621ff
-- before contract `docs/P-021/UC-084/I-02/before/model-stage_step_back.json` sha256:225989a5e542964b6c4abb6bf23782006c5c2f511666b7814ba02488c1f733d8
-- before contract `docs/P-021/UC-084/I-02/before/model-stage_ui_tests.json` sha256:c9571ca53ab7aac25022c9eb7b32b98aef1150f43cccd3a28b700a6ac4ade05a
-- after examples `docs/P-021/UC-084/I-03/after/examples-proposal_stage.json` sha256:8af856f9ae7f7c6d1a53ee9bb9b8434614b09ae5c5c97bae5ecc7b207d1641a9
-- after examples `docs/P-021/UC-084/I-03/after/examples-stage_checklist_tests.json` sha256:de14b3c29dcef89eff898cf386f46e36fab9b01d5ca90039371f4ae9c82c824e
-- after examples `docs/P-021/UC-084/I-03/after/examples-stage_look.json` sha256:be5bdf4a80f3fb41f8d4fe5cbeafaac7f3f899f264d067d0a38113dbc7e7cd07
-- after examples `docs/P-021/UC-084/I-03/after/examples-stage_sdks.json` sha256:bf5535d6da3f9048d55c57c57dd1d93c0eda8492769862e36f8871794a31dab4
-- after examples `docs/P-021/UC-084/I-03/after/examples-stage_step_back.json` sha256:4c2e2f012450f8ad6f2073a4719982a1e2bb0844769e1dbc399de792f2c7739c
-- after examples `docs/P-021/UC-084/I-03/after/examples-stage_ui_tests.json` sha256:7b9a97b2dd5f6955a98045781e00b6d7e9686427bac2601b2ce525a05bd82d25
-- after contract `docs/P-021/UC-084/I-03/after/model-proposal_stage.json` sha256:874a67c0c5509173aff511059abb81e87cee9d073c627edc53e52da408df92d6
-- after contract `docs/P-021/UC-084/I-03/after/model-stage_checklist_tests.json` sha256:372c1c17c7c01efafab757beac4284449d8f82b753570d618c8a4dea0c59a6bb
-- after contract `docs/P-021/UC-084/I-03/after/model-stage_look.json` sha256:e6309817ecc6b51c73859b287b7380332905456b06d58623e4fe440d5c30cc4c
-- after contract `docs/P-021/UC-084/I-03/after/model-stage_sdks.json` sha256:bebfa467521295f297ca74a63913e8c81699ec34821c8c6eb748a0c5132621ff
-- after contract `docs/P-021/UC-084/I-03/after/model-stage_step_back.json` sha256:225989a5e542964b6c4abb6bf23782006c5c2f511666b7814ba02488c1f733d8
-- after contract `docs/P-021/UC-084/I-03/after/model-stage_ui_tests.json` sha256:c9571ca53ab7aac25022c9eb7b32b98aef1150f43cccd3a28b700a6ac4ade05a
-- before examples `docs/P-021/UC-084/I-03/before/examples-proposal_stage.json` sha256:a2cb0137114e75d200691bb7bc908b3cc1c40c640e0dadf7f3c0babfd7b4a6e0
-- before examples `docs/P-021/UC-084/I-03/before/examples-stage_sdks.json` sha256:0c55c860fa8af27e423b469219fba6c219ce2ae5d440fc6a548ac6db9fb1b5c9
-- before examples `docs/P-021/UC-084/I-03/before/examples-stage_step_back.json` sha256:7bb6cffed2b3fe11e98ad0feb82ea19e0f5682685fedbe674a4f84468ae4d945
-- before examples `docs/P-021/UC-084/I-03/before/examples-stage_ui_tests.json` sha256:b00f3643ace22bd4743738e9ebd5438ecba60827b31b57d57e085d62308d41a5
-- before contract `docs/P-021/UC-084/I-03/before/model-proposal_stage.json` sha256:874a67c0c5509173aff511059abb81e87cee9d073c627edc53e52da408df92d6
-- before contract `docs/P-021/UC-084/I-03/before/model-stage_sdks.json` sha256:bebfa467521295f297ca74a63913e8c81699ec34821c8c6eb748a0c5132621ff
-- before contract `docs/P-021/UC-084/I-03/before/model-stage_step_back.json` sha256:225989a5e542964b6c4abb6bf23782006c5c2f511666b7814ba02488c1f733d8
-- before contract `docs/P-021/UC-084/I-03/before/model-stage_ui_tests.json` sha256:c9571ca53ab7aac25022c9eb7b32b98aef1150f43cccd3a28b700a6ac4ade05a
-- after examples `docs/P-021/UC-084/I-04/after/examples-proposal_stage.json` sha256:8af856f9ae7f7c6d1a53ee9bb9b8434614b09ae5c5c97bae5ecc7b207d1641a9
-- after examples `docs/P-021/UC-084/I-04/after/examples-stage_checklist_tests.json` sha256:de14b3c29dcef89eff898cf386f46e36fab9b01d5ca90039371f4ae9c82c824e
-- after examples `docs/P-021/UC-084/I-04/after/examples-stage_look.json` sha256:be5bdf4a80f3fb41f8d4fe5cbeafaac7f3f899f264d067d0a38113dbc7e7cd07
-- after examples `docs/P-021/UC-084/I-04/after/examples-stage_sdks.json` sha256:bf5535d6da3f9048d55c57c57dd1d93c0eda8492769862e36f8871794a31dab4
-- after examples `docs/P-021/UC-084/I-04/after/examples-stage_step_back.json` sha256:4c2e2f012450f8ad6f2073a4719982a1e2bb0844769e1dbc399de792f2c7739c
-- after examples `docs/P-021/UC-084/I-04/after/examples-stage_ui_tests.json` sha256:7b9a97b2dd5f6955a98045781e00b6d7e9686427bac2601b2ce525a05bd82d25
-- after contract `docs/P-021/UC-084/I-04/after/model-proposal_stage.json` sha256:874a67c0c5509173aff511059abb81e87cee9d073c627edc53e52da408df92d6
-- after contract `docs/P-021/UC-084/I-04/after/model-stage_checklist_tests.json` sha256:372c1c17c7c01efafab757beac4284449d8f82b753570d618c8a4dea0c59a6bb
-- after contract `docs/P-021/UC-084/I-04/after/model-stage_look.json` sha256:e6309817ecc6b51c73859b287b7380332905456b06d58623e4fe440d5c30cc4c
-- after contract `docs/P-021/UC-084/I-04/after/model-stage_sdks.json` sha256:bebfa467521295f297ca74a63913e8c81699ec34821c8c6eb748a0c5132621ff
-- after contract `docs/P-021/UC-084/I-04/after/model-stage_step_back.json` sha256:225989a5e542964b6c4abb6bf23782006c5c2f511666b7814ba02488c1f733d8
-- after contract `docs/P-021/UC-084/I-04/after/model-stage_ui_tests.json` sha256:c9571ca53ab7aac25022c9eb7b32b98aef1150f43cccd3a28b700a6ac4ade05a
-- before examples `docs/P-021/UC-084/I-04/before/examples-proposal_stage.json` sha256:a2cb0137114e75d200691bb7bc908b3cc1c40c640e0dadf7f3c0babfd7b4a6e0
-- before examples `docs/P-021/UC-084/I-04/before/examples-stage_sdks.json` sha256:0c55c860fa8af27e423b469219fba6c219ce2ae5d440fc6a548ac6db9fb1b5c9
-- before examples `docs/P-021/UC-084/I-04/before/examples-stage_step_back.json` sha256:7bb6cffed2b3fe11e98ad0feb82ea19e0f5682685fedbe674a4f84468ae4d945
-- before examples `docs/P-021/UC-084/I-04/before/examples-stage_ui_tests.json` sha256:b00f3643ace22bd4743738e9ebd5438ecba60827b31b57d57e085d62308d41a5
-- before contract `docs/P-021/UC-084/I-04/before/model-proposal_stage.json` sha256:874a67c0c5509173aff511059abb81e87cee9d073c627edc53e52da408df92d6
-- before contract `docs/P-021/UC-084/I-04/before/model-stage_sdks.json` sha256:bebfa467521295f297ca74a63913e8c81699ec34821c8c6eb748a0c5132621ff
-- before contract `docs/P-021/UC-084/I-04/before/model-stage_step_back.json` sha256:225989a5e542964b6c4abb6bf23782006c5c2f511666b7814ba02488c1f733d8
-- before contract `docs/P-021/UC-084/I-04/before/model-stage_ui_tests.json` sha256:c9571ca53ab7aac25022c9eb7b32b98aef1150f43cccd3a28b700a6ac4ade05a
-- after examples `docs/P-021/UC-084/I-05/after/examples-proposal_stage.json` sha256:8af856f9ae7f7c6d1a53ee9bb9b8434614b09ae5c5c97bae5ecc7b207d1641a9
-- after examples `docs/P-021/UC-084/I-05/after/examples-stage_checklist_tests.json` sha256:de14b3c29dcef89eff898cf386f46e36fab9b01d5ca90039371f4ae9c82c824e
-- after examples `docs/P-021/UC-084/I-05/after/examples-stage_look.json` sha256:be5bdf4a80f3fb41f8d4fe5cbeafaac7f3f899f264d067d0a38113dbc7e7cd07
-- after examples `docs/P-021/UC-084/I-05/after/examples-stage_sdks.json` sha256:bf5535d6da3f9048d55c57c57dd1d93c0eda8492769862e36f8871794a31dab4
-- after examples `docs/P-021/UC-084/I-05/after/examples-stage_step_back.json` sha256:4c2e2f012450f8ad6f2073a4719982a1e2bb0844769e1dbc399de792f2c7739c
-- after examples `docs/P-021/UC-084/I-05/after/examples-stage_ui_tests.json` sha256:7b9a97b2dd5f6955a98045781e00b6d7e9686427bac2601b2ce525a05bd82d25
-- after contract `docs/P-021/UC-084/I-05/after/model-proposal_stage.json` sha256:874a67c0c5509173aff511059abb81e87cee9d073c627edc53e52da408df92d6
-- after contract `docs/P-021/UC-084/I-05/after/model-stage_checklist_tests.json` sha256:372c1c17c7c01efafab757beac4284449d8f82b753570d618c8a4dea0c59a6bb
-- after contract `docs/P-021/UC-084/I-05/after/model-stage_look.json` sha256:e6309817ecc6b51c73859b287b7380332905456b06d58623e4fe440d5c30cc4c
-- after contract `docs/P-021/UC-084/I-05/after/model-stage_sdks.json` sha256:bebfa467521295f297ca74a63913e8c81699ec34821c8c6eb748a0c5132621ff
-- after contract `docs/P-021/UC-084/I-05/after/model-stage_step_back.json` sha256:225989a5e542964b6c4abb6bf23782006c5c2f511666b7814ba02488c1f733d8
-- after contract `docs/P-021/UC-084/I-05/after/model-stage_ui_tests.json` sha256:c9571ca53ab7aac25022c9eb7b32b98aef1150f43cccd3a28b700a6ac4ade05a
-- before examples `docs/P-021/UC-084/I-05/before/examples-proposal_stage.json` sha256:a2cb0137114e75d200691bb7bc908b3cc1c40c640e0dadf7f3c0babfd7b4a6e0
-- before examples `docs/P-021/UC-084/I-05/before/examples-stage_sdks.json` sha256:0c55c860fa8af27e423b469219fba6c219ce2ae5d440fc6a548ac6db9fb1b5c9
-- before examples `docs/P-021/UC-084/I-05/before/examples-stage_step_back.json` sha256:7bb6cffed2b3fe11e98ad0feb82ea19e0f5682685fedbe674a4f84468ae4d945
-- before examples `docs/P-021/UC-084/I-05/before/examples-stage_ui_tests.json` sha256:b00f3643ace22bd4743738e9ebd5438ecba60827b31b57d57e085d62308d41a5
-- before contract `docs/P-021/UC-084/I-05/before/model-proposal_stage.json` sha256:874a67c0c5509173aff511059abb81e87cee9d073c627edc53e52da408df92d6
-- before contract `docs/P-021/UC-084/I-05/before/model-stage_sdks.json` sha256:bebfa467521295f297ca74a63913e8c81699ec34821c8c6eb748a0c5132621ff
-- before contract `docs/P-021/UC-084/I-05/before/model-stage_step_back.json` sha256:225989a5e542964b6c4abb6bf23782006c5c2f511666b7814ba02488c1f733d8
-- before contract `docs/P-021/UC-084/I-05/before/model-stage_ui_tests.json` sha256:c9571ca53ab7aac25022c9eb7b32b98aef1150f43cccd3a28b700a6ac4ade05a
-- P-021.I-01 UC-084 examples examples-proposal_stage.json: 0 row(s) changed
-- P-021.I-01 UC-084 examples examples-stage_sdks.json: 0 row(s) changed
-- P-021.I-01 UC-084 examples examples-stage_step_back.json: 0 row(s) changed
-- P-021.I-01 UC-084 examples examples-stage_ui_tests.json: 0 row(s) changed
-- P-021.I-01 UC-084 contract model-proposal_stage.json: 0 field change(s)
-- P-021.I-01 UC-084 contract model-stage_sdks.json: 0 field change(s)
-- P-021.I-01 UC-084 contract model-stage_step_back.json: 0 field change(s)
-- P-021.I-01 UC-084 contract model-stage_ui_tests.json: 0 field change(s)
-- P-021.I-02 UC-084 examples examples-proposal_stage.json: 0 row(s) changed
-- P-021.I-02 UC-084 examples examples-stage_sdks.json: 0 row(s) changed
-- P-021.I-02 UC-084 examples examples-stage_step_back.json: 0 row(s) changed
-- P-021.I-02 UC-084 examples examples-stage_ui_tests.json: 0 row(s) changed
-- P-021.I-02 UC-084 contract model-proposal_stage.json: 0 field change(s)
-- P-021.I-02 UC-084 contract model-stage_sdks.json: 0 field change(s)
-- P-021.I-02 UC-084 contract model-stage_step_back.json: 0 field change(s)
-- P-021.I-02 UC-084 contract model-stage_ui_tests.json: 0 field change(s)
-- P-021.I-03 UC-084 examples examples-proposal_stage.json: 0 row(s) changed
-- P-021.I-03 UC-084 examples examples-stage_sdks.json: 0 row(s) changed
-- P-021.I-03 UC-084 examples examples-stage_step_back.json: 0 row(s) changed
-- P-021.I-03 UC-084 examples examples-stage_ui_tests.json: 0 row(s) changed
-- P-021.I-03 UC-084 contract model-proposal_stage.json: 0 field change(s)
-- P-021.I-03 UC-084 contract model-stage_sdks.json: 0 field change(s)
-- P-021.I-03 UC-084 contract model-stage_step_back.json: 0 field change(s)
-- P-021.I-03 UC-084 contract model-stage_ui_tests.json: 0 field change(s)
-- P-021.I-04 UC-084 examples examples-proposal_stage.json: 0 row(s) changed
-- P-021.I-04 UC-084 examples examples-stage_sdks.json: 0 row(s) changed
-- P-021.I-04 UC-084 examples examples-stage_step_back.json: 0 row(s) changed
-- P-021.I-04 UC-084 examples examples-stage_ui_tests.json: 0 row(s) changed
-- P-021.I-04 UC-084 contract model-proposal_stage.json: 0 field change(s)
-- P-021.I-04 UC-084 contract model-stage_sdks.json: 0 field change(s)
-- P-021.I-04 UC-084 contract model-stage_step_back.json: 0 field change(s)
-- P-021.I-04 UC-084 contract model-stage_ui_tests.json: 0 field change(s)
-- P-021.I-05 UC-084 examples examples-proposal_stage.json: 0 row(s) changed
-- P-021.I-05 UC-084 examples examples-stage_sdks.json: 0 row(s) changed
-- P-021.I-05 UC-084 examples examples-stage_step_back.json: 0 row(s) changed
-- P-021.I-05 UC-084 examples examples-stage_ui_tests.json: 0 row(s) changed
-- P-021.I-05 UC-084 contract model-proposal_stage.json: 0 field change(s)
-- P-021.I-05 UC-084 contract model-stage_sdks.json: 0 field change(s)
-- P-021.I-05 UC-084 contract model-stage_step_back.json: 0 field change(s)
-- P-021.I-05 UC-084 contract model-stage_ui_tests.json: 0 field change(s)
+- after examples `docs/P-021/F-084/I-01/after/examples-proposal_stage.json` sha256:8af856f9ae7f7c6d1a53ee9bb9b8434614b09ae5c5c97bae5ecc7b207d1641a9
+- after examples `docs/P-021/F-084/I-01/after/examples-stage_checklist_tests.json` sha256:de14b3c29dcef89eff898cf386f46e36fab9b01d5ca90039371f4ae9c82c824e
+- after examples `docs/P-021/F-084/I-01/after/examples-stage_look.json` sha256:be5bdf4a80f3fb41f8d4fe5cbeafaac7f3f899f264d067d0a38113dbc7e7cd07
+- after examples `docs/P-021/F-084/I-01/after/examples-stage_sdks.json` sha256:bf5535d6da3f9048d55c57c57dd1d93c0eda8492769862e36f8871794a31dab4
+- after examples `docs/P-021/F-084/I-01/after/examples-stage_step_back.json` sha256:4c2e2f012450f8ad6f2073a4719982a1e2bb0844769e1dbc399de792f2c7739c
+- after examples `docs/P-021/F-084/I-01/after/examples-stage_ui_tests.json` sha256:7b9a97b2dd5f6955a98045781e00b6d7e9686427bac2601b2ce525a05bd82d25
+- after contract `docs/P-021/F-084/I-01/after/model-proposal_stage.json` sha256:874a67c0c5509173aff511059abb81e87cee9d073c627edc53e52da408df92d6
+- after contract `docs/P-021/F-084/I-01/after/model-stage_checklist_tests.json` sha256:372c1c17c7c01efafab757beac4284449d8f82b753570d618c8a4dea0c59a6bb
+- after contract `docs/P-021/F-084/I-01/after/model-stage_look.json` sha256:e6309817ecc6b51c73859b287b7380332905456b06d58623e4fe440d5c30cc4c
+- after contract `docs/P-021/F-084/I-01/after/model-stage_sdks.json` sha256:bebfa467521295f297ca74a63913e8c81699ec34821c8c6eb748a0c5132621ff
+- after contract `docs/P-021/F-084/I-01/after/model-stage_step_back.json` sha256:225989a5e542964b6c4abb6bf23782006c5c2f511666b7814ba02488c1f733d8
+- after contract `docs/P-021/F-084/I-01/after/model-stage_ui_tests.json` sha256:c9571ca53ab7aac25022c9eb7b32b98aef1150f43cccd3a28b700a6ac4ade05a
+- before examples `docs/P-021/F-084/I-01/before/examples-proposal_stage.json` sha256:a2cb0137114e75d200691bb7bc908b3cc1c40c640e0dadf7f3c0babfd7b4a6e0
+- before examples `docs/P-021/F-084/I-01/before/examples-stage_sdks.json` sha256:0c55c860fa8af27e423b469219fba6c219ce2ae5d440fc6a548ac6db9fb1b5c9
+- before examples `docs/P-021/F-084/I-01/before/examples-stage_step_back.json` sha256:7bb6cffed2b3fe11e98ad0feb82ea19e0f5682685fedbe674a4f84468ae4d945
+- before examples `docs/P-021/F-084/I-01/before/examples-stage_ui_tests.json` sha256:b00f3643ace22bd4743738e9ebd5438ecba60827b31b57d57e085d62308d41a5
+- before contract `docs/P-021/F-084/I-01/before/model-proposal_stage.json` sha256:874a67c0c5509173aff511059abb81e87cee9d073c627edc53e52da408df92d6
+- before contract `docs/P-021/F-084/I-01/before/model-stage_sdks.json` sha256:bebfa467521295f297ca74a63913e8c81699ec34821c8c6eb748a0c5132621ff
+- before contract `docs/P-021/F-084/I-01/before/model-stage_step_back.json` sha256:225989a5e542964b6c4abb6bf23782006c5c2f511666b7814ba02488c1f733d8
+- before contract `docs/P-021/F-084/I-01/before/model-stage_ui_tests.json` sha256:c9571ca53ab7aac25022c9eb7b32b98aef1150f43cccd3a28b700a6ac4ade05a
+- after examples `docs/P-021/F-084/I-02/after/examples-proposal_stage.json` sha256:8af856f9ae7f7c6d1a53ee9bb9b8434614b09ae5c5c97bae5ecc7b207d1641a9
+- after examples `docs/P-021/F-084/I-02/after/examples-stage_checklist_tests.json` sha256:de14b3c29dcef89eff898cf386f46e36fab9b01d5ca90039371f4ae9c82c824e
+- after examples `docs/P-021/F-084/I-02/after/examples-stage_look.json` sha256:be5bdf4a80f3fb41f8d4fe5cbeafaac7f3f899f264d067d0a38113dbc7e7cd07
+- after examples `docs/P-021/F-084/I-02/after/examples-stage_sdks.json` sha256:bf5535d6da3f9048d55c57c57dd1d93c0eda8492769862e36f8871794a31dab4
+- after examples `docs/P-021/F-084/I-02/after/examples-stage_step_back.json` sha256:4c2e2f012450f8ad6f2073a4719982a1e2bb0844769e1dbc399de792f2c7739c
+- after examples `docs/P-021/F-084/I-02/after/examples-stage_ui_tests.json` sha256:7b9a97b2dd5f6955a98045781e00b6d7e9686427bac2601b2ce525a05bd82d25
+- after contract `docs/P-021/F-084/I-02/after/model-proposal_stage.json` sha256:874a67c0c5509173aff511059abb81e87cee9d073c627edc53e52da408df92d6
+- after contract `docs/P-021/F-084/I-02/after/model-stage_checklist_tests.json` sha256:372c1c17c7c01efafab757beac4284449d8f82b753570d618c8a4dea0c59a6bb
+- after contract `docs/P-021/F-084/I-02/after/model-stage_look.json` sha256:e6309817ecc6b51c73859b287b7380332905456b06d58623e4fe440d5c30cc4c
+- after contract `docs/P-021/F-084/I-02/after/model-stage_sdks.json` sha256:bebfa467521295f297ca74a63913e8c81699ec34821c8c6eb748a0c5132621ff
+- after contract `docs/P-021/F-084/I-02/after/model-stage_step_back.json` sha256:225989a5e542964b6c4abb6bf23782006c5c2f511666b7814ba02488c1f733d8
+- after contract `docs/P-021/F-084/I-02/after/model-stage_ui_tests.json` sha256:c9571ca53ab7aac25022c9eb7b32b98aef1150f43cccd3a28b700a6ac4ade05a
+- before examples `docs/P-021/F-084/I-02/before/examples-proposal_stage.json` sha256:a2cb0137114e75d200691bb7bc908b3cc1c40c640e0dadf7f3c0babfd7b4a6e0
+- before examples `docs/P-021/F-084/I-02/before/examples-stage_sdks.json` sha256:0c55c860fa8af27e423b469219fba6c219ce2ae5d440fc6a548ac6db9fb1b5c9
+- before examples `docs/P-021/F-084/I-02/before/examples-stage_step_back.json` sha256:7bb6cffed2b3fe11e98ad0feb82ea19e0f5682685fedbe674a4f84468ae4d945
+- before examples `docs/P-021/F-084/I-02/before/examples-stage_ui_tests.json` sha256:b00f3643ace22bd4743738e9ebd5438ecba60827b31b57d57e085d62308d41a5
+- before contract `docs/P-021/F-084/I-02/before/model-proposal_stage.json` sha256:874a67c0c5509173aff511059abb81e87cee9d073c627edc53e52da408df92d6
+- before contract `docs/P-021/F-084/I-02/before/model-stage_sdks.json` sha256:bebfa467521295f297ca74a63913e8c81699ec34821c8c6eb748a0c5132621ff
+- before contract `docs/P-021/F-084/I-02/before/model-stage_step_back.json` sha256:225989a5e542964b6c4abb6bf23782006c5c2f511666b7814ba02488c1f733d8
+- before contract `docs/P-021/F-084/I-02/before/model-stage_ui_tests.json` sha256:c9571ca53ab7aac25022c9eb7b32b98aef1150f43cccd3a28b700a6ac4ade05a
+- after examples `docs/P-021/F-084/I-03/after/examples-proposal_stage.json` sha256:8af856f9ae7f7c6d1a53ee9bb9b8434614b09ae5c5c97bae5ecc7b207d1641a9
+- after examples `docs/P-021/F-084/I-03/after/examples-stage_checklist_tests.json` sha256:de14b3c29dcef89eff898cf386f46e36fab9b01d5ca90039371f4ae9c82c824e
+- after examples `docs/P-021/F-084/I-03/after/examples-stage_look.json` sha256:be5bdf4a80f3fb41f8d4fe5cbeafaac7f3f899f264d067d0a38113dbc7e7cd07
+- after examples `docs/P-021/F-084/I-03/after/examples-stage_sdks.json` sha256:bf5535d6da3f9048d55c57c57dd1d93c0eda8492769862e36f8871794a31dab4
+- after examples `docs/P-021/F-084/I-03/after/examples-stage_step_back.json` sha256:4c2e2f012450f8ad6f2073a4719982a1e2bb0844769e1dbc399de792f2c7739c
+- after examples `docs/P-021/F-084/I-03/after/examples-stage_ui_tests.json` sha256:7b9a97b2dd5f6955a98045781e00b6d7e9686427bac2601b2ce525a05bd82d25
+- after contract `docs/P-021/F-084/I-03/after/model-proposal_stage.json` sha256:874a67c0c5509173aff511059abb81e87cee9d073c627edc53e52da408df92d6
+- after contract `docs/P-021/F-084/I-03/after/model-stage_checklist_tests.json` sha256:372c1c17c7c01efafab757beac4284449d8f82b753570d618c8a4dea0c59a6bb
+- after contract `docs/P-021/F-084/I-03/after/model-stage_look.json` sha256:e6309817ecc6b51c73859b287b7380332905456b06d58623e4fe440d5c30cc4c
+- after contract `docs/P-021/F-084/I-03/after/model-stage_sdks.json` sha256:bebfa467521295f297ca74a63913e8c81699ec34821c8c6eb748a0c5132621ff
+- after contract `docs/P-021/F-084/I-03/after/model-stage_step_back.json` sha256:225989a5e542964b6c4abb6bf23782006c5c2f511666b7814ba02488c1f733d8
+- after contract `docs/P-021/F-084/I-03/after/model-stage_ui_tests.json` sha256:c9571ca53ab7aac25022c9eb7b32b98aef1150f43cccd3a28b700a6ac4ade05a
+- before examples `docs/P-021/F-084/I-03/before/examples-proposal_stage.json` sha256:a2cb0137114e75d200691bb7bc908b3cc1c40c640e0dadf7f3c0babfd7b4a6e0
+- before examples `docs/P-021/F-084/I-03/before/examples-stage_sdks.json` sha256:0c55c860fa8af27e423b469219fba6c219ce2ae5d440fc6a548ac6db9fb1b5c9
+- before examples `docs/P-021/F-084/I-03/before/examples-stage_step_back.json` sha256:7bb6cffed2b3fe11e98ad0feb82ea19e0f5682685fedbe674a4f84468ae4d945
+- before examples `docs/P-021/F-084/I-03/before/examples-stage_ui_tests.json` sha256:b00f3643ace22bd4743738e9ebd5438ecba60827b31b57d57e085d62308d41a5
+- before contract `docs/P-021/F-084/I-03/before/model-proposal_stage.json` sha256:874a67c0c5509173aff511059abb81e87cee9d073c627edc53e52da408df92d6
+- before contract `docs/P-021/F-084/I-03/before/model-stage_sdks.json` sha256:bebfa467521295f297ca74a63913e8c81699ec34821c8c6eb748a0c5132621ff
+- before contract `docs/P-021/F-084/I-03/before/model-stage_step_back.json` sha256:225989a5e542964b6c4abb6bf23782006c5c2f511666b7814ba02488c1f733d8
+- before contract `docs/P-021/F-084/I-03/before/model-stage_ui_tests.json` sha256:c9571ca53ab7aac25022c9eb7b32b98aef1150f43cccd3a28b700a6ac4ade05a
+- after examples `docs/P-021/F-084/I-04/after/examples-proposal_stage.json` sha256:8af856f9ae7f7c6d1a53ee9bb9b8434614b09ae5c5c97bae5ecc7b207d1641a9
+- after examples `docs/P-021/F-084/I-04/after/examples-stage_checklist_tests.json` sha256:de14b3c29dcef89eff898cf386f46e36fab9b01d5ca90039371f4ae9c82c824e
+- after examples `docs/P-021/F-084/I-04/after/examples-stage_look.json` sha256:be5bdf4a80f3fb41f8d4fe5cbeafaac7f3f899f264d067d0a38113dbc7e7cd07
+- after examples `docs/P-021/F-084/I-04/after/examples-stage_sdks.json` sha256:bf5535d6da3f9048d55c57c57dd1d93c0eda8492769862e36f8871794a31dab4
+- after examples `docs/P-021/F-084/I-04/after/examples-stage_step_back.json` sha256:4c2e2f012450f8ad6f2073a4719982a1e2bb0844769e1dbc399de792f2c7739c
+- after examples `docs/P-021/F-084/I-04/after/examples-stage_ui_tests.json` sha256:7b9a97b2dd5f6955a98045781e00b6d7e9686427bac2601b2ce525a05bd82d25
+- after contract `docs/P-021/F-084/I-04/after/model-proposal_stage.json` sha256:874a67c0c5509173aff511059abb81e87cee9d073c627edc53e52da408df92d6
+- after contract `docs/P-021/F-084/I-04/after/model-stage_checklist_tests.json` sha256:372c1c17c7c01efafab757beac4284449d8f82b753570d618c8a4dea0c59a6bb
+- after contract `docs/P-021/F-084/I-04/after/model-stage_look.json` sha256:e6309817ecc6b51c73859b287b7380332905456b06d58623e4fe440d5c30cc4c
+- after contract `docs/P-021/F-084/I-04/after/model-stage_sdks.json` sha256:bebfa467521295f297ca74a63913e8c81699ec34821c8c6eb748a0c5132621ff
+- after contract `docs/P-021/F-084/I-04/after/model-stage_step_back.json` sha256:225989a5e542964b6c4abb6bf23782006c5c2f511666b7814ba02488c1f733d8
+- after contract `docs/P-021/F-084/I-04/after/model-stage_ui_tests.json` sha256:c9571ca53ab7aac25022c9eb7b32b98aef1150f43cccd3a28b700a6ac4ade05a
+- before examples `docs/P-021/F-084/I-04/before/examples-proposal_stage.json` sha256:a2cb0137114e75d200691bb7bc908b3cc1c40c640e0dadf7f3c0babfd7b4a6e0
+- before examples `docs/P-021/F-084/I-04/before/examples-stage_sdks.json` sha256:0c55c860fa8af27e423b469219fba6c219ce2ae5d440fc6a548ac6db9fb1b5c9
+- before examples `docs/P-021/F-084/I-04/before/examples-stage_step_back.json` sha256:7bb6cffed2b3fe11e98ad0feb82ea19e0f5682685fedbe674a4f84468ae4d945
+- before examples `docs/P-021/F-084/I-04/before/examples-stage_ui_tests.json` sha256:b00f3643ace22bd4743738e9ebd5438ecba60827b31b57d57e085d62308d41a5
+- before contract `docs/P-021/F-084/I-04/before/model-proposal_stage.json` sha256:874a67c0c5509173aff511059abb81e87cee9d073c627edc53e52da408df92d6
+- before contract `docs/P-021/F-084/I-04/before/model-stage_sdks.json` sha256:bebfa467521295f297ca74a63913e8c81699ec34821c8c6eb748a0c5132621ff
+- before contract `docs/P-021/F-084/I-04/before/model-stage_step_back.json` sha256:225989a5e542964b6c4abb6bf23782006c5c2f511666b7814ba02488c1f733d8
+- before contract `docs/P-021/F-084/I-04/before/model-stage_ui_tests.json` sha256:c9571ca53ab7aac25022c9eb7b32b98aef1150f43cccd3a28b700a6ac4ade05a
+- after examples `docs/P-021/F-084/I-05/after/examples-proposal_stage.json` sha256:8af856f9ae7f7c6d1a53ee9bb9b8434614b09ae5c5c97bae5ecc7b207d1641a9
+- after examples `docs/P-021/F-084/I-05/after/examples-stage_checklist_tests.json` sha256:de14b3c29dcef89eff898cf386f46e36fab9b01d5ca90039371f4ae9c82c824e
+- after examples `docs/P-021/F-084/I-05/after/examples-stage_look.json` sha256:be5bdf4a80f3fb41f8d4fe5cbeafaac7f3f899f264d067d0a38113dbc7e7cd07
+- after examples `docs/P-021/F-084/I-05/after/examples-stage_sdks.json` sha256:bf5535d6da3f9048d55c57c57dd1d93c0eda8492769862e36f8871794a31dab4
+- after examples `docs/P-021/F-084/I-05/after/examples-stage_step_back.json` sha256:4c2e2f012450f8ad6f2073a4719982a1e2bb0844769e1dbc399de792f2c7739c
+- after examples `docs/P-021/F-084/I-05/after/examples-stage_ui_tests.json` sha256:7b9a97b2dd5f6955a98045781e00b6d7e9686427bac2601b2ce525a05bd82d25
+- after contract `docs/P-021/F-084/I-05/after/model-proposal_stage.json` sha256:874a67c0c5509173aff511059abb81e87cee9d073c627edc53e52da408df92d6
+- after contract `docs/P-021/F-084/I-05/after/model-stage_checklist_tests.json` sha256:372c1c17c7c01efafab757beac4284449d8f82b753570d618c8a4dea0c59a6bb
+- after contract `docs/P-021/F-084/I-05/after/model-stage_look.json` sha256:e6309817ecc6b51c73859b287b7380332905456b06d58623e4fe440d5c30cc4c
+- after contract `docs/P-021/F-084/I-05/after/model-stage_sdks.json` sha256:bebfa467521295f297ca74a63913e8c81699ec34821c8c6eb748a0c5132621ff
+- after contract `docs/P-021/F-084/I-05/after/model-stage_step_back.json` sha256:225989a5e542964b6c4abb6bf23782006c5c2f511666b7814ba02488c1f733d8
+- after contract `docs/P-021/F-084/I-05/after/model-stage_ui_tests.json` sha256:c9571ca53ab7aac25022c9eb7b32b98aef1150f43cccd3a28b700a6ac4ade05a
+- before examples `docs/P-021/F-084/I-05/before/examples-proposal_stage.json` sha256:a2cb0137114e75d200691bb7bc908b3cc1c40c640e0dadf7f3c0babfd7b4a6e0
+- before examples `docs/P-021/F-084/I-05/before/examples-stage_sdks.json` sha256:0c55c860fa8af27e423b469219fba6c219ce2ae5d440fc6a548ac6db9fb1b5c9
+- before examples `docs/P-021/F-084/I-05/before/examples-stage_step_back.json` sha256:7bb6cffed2b3fe11e98ad0feb82ea19e0f5682685fedbe674a4f84468ae4d945
+- before examples `docs/P-021/F-084/I-05/before/examples-stage_ui_tests.json` sha256:b00f3643ace22bd4743738e9ebd5438ecba60827b31b57d57e085d62308d41a5
+- before contract `docs/P-021/F-084/I-05/before/model-proposal_stage.json` sha256:874a67c0c5509173aff511059abb81e87cee9d073c627edc53e52da408df92d6
+- before contract `docs/P-021/F-084/I-05/before/model-stage_sdks.json` sha256:bebfa467521295f297ca74a63913e8c81699ec34821c8c6eb748a0c5132621ff
+- before contract `docs/P-021/F-084/I-05/before/model-stage_step_back.json` sha256:225989a5e542964b6c4abb6bf23782006c5c2f511666b7814ba02488c1f733d8
+- before contract `docs/P-021/F-084/I-05/before/model-stage_ui_tests.json` sha256:c9571ca53ab7aac25022c9eb7b32b98aef1150f43cccd3a28b700a6ac4ade05a
+- P-021.I-01 F-084 examples examples-proposal_stage.json: 0 row(s) changed
+- P-021.I-01 F-084 examples examples-stage_sdks.json: 0 row(s) changed
+- P-021.I-01 F-084 examples examples-stage_step_back.json: 0 row(s) changed
+- P-021.I-01 F-084 examples examples-stage_ui_tests.json: 0 row(s) changed
+- P-021.I-01 F-084 contract model-proposal_stage.json: 0 field change(s)
+- P-021.I-01 F-084 contract model-stage_sdks.json: 0 field change(s)
+- P-021.I-01 F-084 contract model-stage_step_back.json: 0 field change(s)
+- P-021.I-01 F-084 contract model-stage_ui_tests.json: 0 field change(s)
+- P-021.I-02 F-084 examples examples-proposal_stage.json: 0 row(s) changed
+- P-021.I-02 F-084 examples examples-stage_sdks.json: 0 row(s) changed
+- P-021.I-02 F-084 examples examples-stage_step_back.json: 0 row(s) changed
+- P-021.I-02 F-084 examples examples-stage_ui_tests.json: 0 row(s) changed
+- P-021.I-02 F-084 contract model-proposal_stage.json: 0 field change(s)
+- P-021.I-02 F-084 contract model-stage_sdks.json: 0 field change(s)
+- P-021.I-02 F-084 contract model-stage_step_back.json: 0 field change(s)
+- P-021.I-02 F-084 contract model-stage_ui_tests.json: 0 field change(s)
+- P-021.I-03 F-084 examples examples-proposal_stage.json: 0 row(s) changed
+- P-021.I-03 F-084 examples examples-stage_sdks.json: 0 row(s) changed
+- P-021.I-03 F-084 examples examples-stage_step_back.json: 0 row(s) changed
+- P-021.I-03 F-084 examples examples-stage_ui_tests.json: 0 row(s) changed
+- P-021.I-03 F-084 contract model-proposal_stage.json: 0 field change(s)
+- P-021.I-03 F-084 contract model-stage_sdks.json: 0 field change(s)
+- P-021.I-03 F-084 contract model-stage_step_back.json: 0 field change(s)
+- P-021.I-03 F-084 contract model-stage_ui_tests.json: 0 field change(s)
+- P-021.I-04 F-084 examples examples-proposal_stage.json: 0 row(s) changed
+- P-021.I-04 F-084 examples examples-stage_sdks.json: 0 row(s) changed
+- P-021.I-04 F-084 examples examples-stage_step_back.json: 0 row(s) changed
+- P-021.I-04 F-084 examples examples-stage_ui_tests.json: 0 row(s) changed
+- P-021.I-04 F-084 contract model-proposal_stage.json: 0 field change(s)
+- P-021.I-04 F-084 contract model-stage_sdks.json: 0 field change(s)
+- P-021.I-04 F-084 contract model-stage_step_back.json: 0 field change(s)
+- P-021.I-04 F-084 contract model-stage_ui_tests.json: 0 field change(s)
+- P-021.I-05 F-084 examples examples-proposal_stage.json: 0 row(s) changed
+- P-021.I-05 F-084 examples examples-stage_sdks.json: 0 row(s) changed
+- P-021.I-05 F-084 examples examples-stage_step_back.json: 0 row(s) changed
+- P-021.I-05 F-084 examples examples-stage_ui_tests.json: 0 row(s) changed
+- P-021.I-05 F-084 contract model-proposal_stage.json: 0 field change(s)
+- P-021.I-05 F-084 contract model-stage_sdks.json: 0 field change(s)
+- P-021.I-05 F-084 contract model-stage_step_back.json: 0 field change(s)
+- P-021.I-05 F-084 contract model-stage_ui_tests.json: 0 field change(s)
 
 ## Decisions
 

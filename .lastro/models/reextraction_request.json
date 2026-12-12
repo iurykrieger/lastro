@@ -1,1 +1,22 @@
-{ "name": "reextraction_request", "inputs": { "reextract": { "type": "bool" }, "anyReviewed": { "type": "bool" } }, "outputs": { "listsReviewed": { "type": "bool" }, "asksVerbatim": { "type": "bool" }, "asBefore": { "type": "bool" } } }
+{
+  "name": "reextraction_request",
+  "inputs": {
+    "reextract": {
+      "type": "bool"
+    },
+    "anyReviewed": {
+      "type": "bool"
+    }
+  },
+  "outputs": {
+    "listsReviewed": {
+      "type": "bool"
+    },
+    "asksVerbatim": {
+      "type": "bool"
+    },
+    "asBefore": {
+      "type": "bool"
+    }
+  }
+}

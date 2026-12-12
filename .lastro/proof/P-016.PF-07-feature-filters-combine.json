@@ -1,10 +1,10 @@
 {
   "id": "P-016.PF-07",
   "slug": "feature-filters-combine",
-  "name": "Use case filters combine",
-  "description": "A use case is listed exactly when every set filter holds: its proofs are in the chosen state (pending proofs are none of them), an open proposal touches it when changing is on, and the chosen proposal touches it.",
+  "name": "Feature filters combine",
+  "description": "A feature is listed exactly when every set filter holds: its proofs are in the chosen state (pending proofs are none of them), an open proposal touches it when changing is on, and the chosen proposal touches it.",
   "intent": "P-016.I-04",
-  "useCase": "UC-083",
+  "feature": "F-083",
   "model": "find_feature_filters",
   "subject": "find_feature_filters",
   "check": {

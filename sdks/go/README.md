@@ -7,7 +7,7 @@ hashes and `.lastro/` workspace, so the two interoperate:
 - an artifact approved by one SDK is intact for the other, and both compute the same plan hash;
 - both engines produce the same verification report, field for field, on the reference login and every planted bug
   (`crosscheck_test.go` runs the TS SDK and compares);
-- `lastro-go` and the TS `lastro` CLI share a workspace of use cases and proposals: one can propose, the other
+- `lastro-go` and the TS `lastro` CLI share a workspace of features and proposals: one can propose, the other
   review, derive, prove and apply, and both print the same JSON and write the same receipts (`cmd/lastro-go/main_test.go`);
 - the Rust prover (`crates/lastro-core`) checks the same tables through its native `lastro-prove` binary.
 
@@ -61,13 +61,13 @@ and `lastro.TableSubject` answers from a recorded input/output table.
 go install github.com/iurykrieger/lastro/sdks/go/cmd/lastro-go@latest
 
 lastro-go init --model model.json --approvals 1
-lastro-go propose prose.md --as ana             # a proposal: intents that add, change or remove use cases
+lastro-go propose prose.md --as ana             # a proposal: intents that add, change or remove features
 lastro-go review P-001 --as ana approve-all     # approve | amend | reject | answer | comment | reply | resolve
 lastro-go derive P-001                          # derive the proofs; contradictions become decisions
 lastro-go prove P-001 --cmd "./decide"          # JSON lines in, JSON lines out; or --table rows.json
 lastro-go feedback P-001                        # the failures as a brief for the coding agent
-lastro-go apply P-001                           # the proofs join their use cases as regression tests
-lastro-go regress --cmd "./decide"              # every use case's proofs, for CI
+lastro-go apply P-001                           # the proofs join their features as regression tests
+lastro-go regress --cmd "./decide"              # every feature's proofs, for CI
 ```
 
 The library API (`proposal.go`) is the same as the TS SDK's: `ProposalFromExtraction`, `ReviewProposal`,

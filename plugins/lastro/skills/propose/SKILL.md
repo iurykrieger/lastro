@@ -1,13 +1,13 @@
 ---
 name: propose
-description: Turn a requested change into a Lastro proposal the user reviews like a pull request - write the prose, extract intents that add, change or remove use cases, open it in the review UI, where the user answers every decision and approves, amends or rejects every intent (in the chat when the UI cannot start), then derive the proofs. Use before the first source edit of any change, in any mode (plan mode, auto mode, a quick fix), in a repository that has .lastro/plugin.json, and whenever a Lastro hook denies an edit.
+description: Turn a requested change into a Lastro proposal the user reviews like a pull request - write the prose, extract intents that add, change or remove features, open it in the review UI, where the user answers every decision and approves, amends or rejects every intent (in the chat when the UI cannot start), then derive the proofs. Use before the first source edit of any change, in any mode (plan mode, auto mode, a quick fix), in a repository that has .lastro/plugin.json, and whenever a Lastro hook denies an edit.
 ---
 
 # Propose a change through Lastro
 
-In this repository **the intents are the code review**. The application is its list of use cases
-(`.lastro/usecases/`), each with the proofs that keep it working (`.lastro/proof/`). Every change is a **proposal**: prose whose
-**intents** add, change or remove use cases. You write the proposal; the LLM that extracts the intents is their
+In this repository **the intents are the code review**. The application is its list of features
+(`.lastro/features/`), each with the proofs that keep it working (`.lastro/proof/`). Every change is a **proposal**: prose whose
+**intents** add, change or remove features. You write the proposal; the LLM that extracts the intents is their
 author; the user is the reviewer. They review intents the way they would review a pull request, before any code
 exists. You never approve, answer or amend on their behalf. Code edits stay blocked until the proposal is approved
 and its proofs are derived.
@@ -29,10 +29,10 @@ the user's words plus what you would implement. Behavior only, no code, no file 
 Run `<cli> propose .lastro/proposals/<slug>.md --as <user>` (`--as` names who asked for the change: the submitter).
 
 - **Exit 3 (`needs-llm`)**: the extraction is yours. Read the `request` file: act as its `system`, read its `user`
-  (the prose and the current use cases with their proofs), and write ONLY a JSON value matching its `schema` to the
+  (the prose and the current features with their proofs), and write ONLY a JSON value matching its `schema` to the
   `answer` path. Run the same command again.
 - **Exit 1 or 0**: the proposal `<P>` is created as `.lastro/proposals/<P>-<slug>.json` (the prose moves to
-  `<P>-<slug>.md`). Its intents, the use cases they touch and its decisions come back.
+  `<P>-<slug>.md`). Its intents, the features they touch and its decisions come back.
 
 To change the prose later, edit `.lastro/proposals/<P>-<slug>.md` and run `<cli> propose` on it again: intents that
 did not change keep their review.
@@ -55,7 +55,7 @@ hands you the address of the proposal's page:
 **Without the UI.** When the plugin says the review UI could not start (no Node.js, no free port, the app not built),
 or `"ui": false` is set in `.lastro/plugin.json`, it hands you the review as Markdown instead (also printed by
 `node "${CLAUDE_PLUGIN_ROOT}/scripts/lastro-plugin.mjs" review`): show it to the user exactly as written. It puts every
-decision and every intent on its own list item, grouped by the use case it changes, with the quote it came from and,
+decision and every intent on its own list item, grouped by the feature it changes, with the quote it came from and,
 marked ⚠, each existing proof the intent replaces on purpose. Never retype it as bare lines, which chat apps join into
 one paragraph. Then:
 
@@ -69,10 +69,10 @@ one paragraph. Then:
   - Request changes: ask what should change, then `<cli> review <P> --as <reviewer> amend <I> <new description>`
   - Reject: `<cli> review <P> --as <reviewer> reject <I> <their reason>`
   - Only when the user explicitly says to approve everything: `<cli> review <P> --as <reviewer> approve-all`.
-- **Rewrite the use case after an amend or a reject.** Its description is then stale. Ask the user whether to write
-  it themselves (`<cli> review <P> --as <reviewer> rewrite <UC> <description>`) or have it recombined
-  (`<cli> review <P> --as <reviewer> recombine <UC> [instructions]`, exit 3 means you answer it). Either way that use
-  case's intents need the user's review again.
+- **Rewrite the feature after an amend or a reject.** Its description is then stale. Ask the user whether to write
+  it themselves (`<cli> review <P> --as <reviewer> rewrite <F> <description>`) or have it recombined
+  (`<cli> review <P> --as <reviewer> recombine <F> [instructions]`, exit 3 means you answer it). Either way that feature's
+  intents need the user's review again.
 - **Threads.** A user's comment on an intent goes in a thread: `<cli> review <P> --as <reviewer> comment <I> <text>`;
   `reply <T> <text>` and `resolve <T>` (by whoever opened it or the submitter). Open threads block approval.
 - `<reviewer>` is the user's name (ask once). Never `claude`, `codex` or another agent name: an author cannot
@@ -93,7 +93,7 @@ proofs are pending in `.lastro/proposals/<P>-<slug>.json`.
 
 ## 5. Implement
 
-Implement from the approved intents and the resulting use-case descriptions in the proposal; there is no other
-brief. Then end your turn: the Stop hook builds, proves the proposal together with every use case's proofs
+Implement from the approved intents and the resulting feature descriptions in the proposal; there is no other
+brief. Then end your turn: the Stop hook builds, proves the proposal together with every feature's proofs
 (regressions), and sends the failures back if any proof fails. Use the `verify` skill to prove on demand. When every
-proof passes, the user applies the proposal with `<cli> apply <P>`: the proofs join their use cases.
+proof passes, the user applies the proposal with `<cli> apply <P>`: the proofs join their features.

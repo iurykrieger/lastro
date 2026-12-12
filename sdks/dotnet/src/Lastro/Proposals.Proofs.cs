@@ -163,7 +163,7 @@ public static partial class Proposals
     /// Checks the derive step's answer and attaches the pending proofs. When derivation returns decisions
     /// (or the new clauses contradict each other), the proposal goes back to review with no proof kept.
     /// </summary>
-    public static Proposal FromDerivation(Proposal p, IReadOnlyList<UseCase> useCases, ProofSetup setup, JsonNode? answer, VerifyOptions? opts = null)
+    public static Proposal FromDerivation(Proposal p, IReadOnlyList<Feature> features, ProofSetup setup, JsonNode? answer, VerifyOptions? opts = null)
     {
         if (!IsApproved(p)) throw new ProposalException([$"{p.Id} is not approved"]);
         var problems = new List<string>();
@@ -193,7 +193,7 @@ public static partial class Proposals
             if (check is null || !hasIt) continue;
             proofs.Add(new ProofEntry
             {
-                Id = pid, Slug = slug, Name = S(d?["name"]), Description = S(d?["description"]), Intent = it!.Id, UseCase = it.UseCase, Model = modelName, Subject = subject,
+                Id = pid, Slug = slug, Name = S(d?["name"]), Description = S(d?["description"]), Intent = it!.Id, Feature = it.Feature, Model = modelName, Subject = subject,
                 Check = check, Because = BecauseFromAnswer(pid, A(d?["because"]).Select(S).ToList(), check, it.Description, problems),
                 Replaces = replaces.Count > 0 ? replaces : null, Status = "pending",
             });
@@ -212,7 +212,7 @@ public static partial class Proposals
             var options = Options(d?["options"]);
             if (options.Count < 2) problems.Add($"decision \"{dslug}\" needs at least two options");
             var breaks = S(d?["breaks"]);
-            if (breaks != "" && !useCases.Any(u => u.Proofs.Any(x => x.Id == breaks))) problems.Add($"decision \"{dslug}\": breaks unknown proof {breaks}");
+            if (breaks != "" && !features.Any(u => u.Proofs.Any(x => x.Id == breaks))) problems.Add($"decision \"{dslug}\": breaks unknown proof {breaks}");
             decided.Add(new Raised(new ProposalDecision
             {
                 Slug = dslug, Name = S(d?["name"]), Origin = "derivation", Question = S(d?["question"]), Options = options, Recommended = I(d?["recommended"]), Intents = kept,
@@ -268,7 +268,7 @@ public static partial class Proposals
     }
 
     // -----------------------------------------------------------------------
-    // Proving: the proposal's proofs plus every use case's (regression)
+    // Proving: the proposal's proofs plus every feature's (regression)
     // -----------------------------------------------------------------------
 
     private static List<(string Key, ProofPlan Plan)> PlansByGroup(IEnumerable<ProofEntry> proofs, IReadOnlyDictionary<string, Model> models, Func<ProofEntry, string> key)
@@ -325,7 +325,7 @@ public static partial class Proposals
         var runnable = new List<ProofEntry>();
         var machines = new Dictionary<string, List<ProofEntry>>(StringComparer.Ordinal);
         var machineKeys = new List<string>();
-        ProofOutcome NotRun(ProofEntry pr, string note) => new() { Proof = pr.Id, UseCase = pr.UseCase, Intent = pr.Intent, Role = role[pr.Id], Verdict = "not-run", Note = note };
+        ProofOutcome NotRun(ProofEntry pr, string note) => new() { Proof = pr.Id, Feature = pr.Feature, Intent = pr.Intent, Role = role[pr.Id], Verdict = "not-run", Note = note };
         foreach (var (pr, _) in proofs)
         {
             var isMachine = o.Machines?.ContainsKey(pr.Model) == true;
@@ -338,11 +338,11 @@ public static partial class Proposals
                     try
                     {
                         var r = await o.Drive.RunAsync(pr).ConfigureAwait(false);
-                        outcomes.Add(new ProofOutcome { Proof = pr.Id, UseCase = pr.UseCase, Intent = pr.Intent, Role = role[pr.Id], Verdict = r.Verdict, Passed = r.Passed, Counterexample = r.Counterexample, Note = r.Note });
+                        outcomes.Add(new ProofOutcome { Proof = pr.Id, Feature = pr.Feature, Intent = pr.Intent, Role = role[pr.Id], Verdict = r.Verdict, Passed = r.Passed, Counterexample = r.Counterexample, Note = r.Note });
                     }
                     catch (Exception e)
                     {
-                        outcomes.Add(new ProofOutcome { Proof = pr.Id, UseCase = pr.UseCase, Intent = pr.Intent, Role = role[pr.Id], Verdict = "violated", Note = e.Message });
+                        outcomes.Add(new ProofOutcome { Proof = pr.Id, Feature = pr.Feature, Intent = pr.Intent, Role = role[pr.Id], Verdict = "violated", Note = e.Message });
                     }
                 }
             }
@@ -372,7 +372,7 @@ public static partial class Proposals
             foreach (var r in report.Clauses)
             {
                 var pr = prs.Last(x => x.Id == r.ClauseId);
-                var oc = new ProofOutcome { Proof = pr.Id, UseCase = pr.UseCase, Intent = pr.Intent, Role = role[pr.Id], Verdict = r.Verdict, Passed = r.Verdict is "proved" or "evidenced" };
+                var oc = new ProofOutcome { Proof = pr.Id, Feature = pr.Feature, Intent = pr.Intent, Role = role[pr.Id], Verdict = r.Verdict, Passed = r.Verdict is "proved" or "evidenced" };
                 if (r.Path is not null && r.Verdict == "violated")
                     oc.Counterexample = new ProofCounterexample { Input = new JsonObject { ["path"] = Machines.PathText(r.Path) }, Output = ProofCounterexample.Of(r.State is null ? null : Ordered(r.State, Machines.StateOrder(m))) };
                 var unit = r.Method == "random-walk" ? "steps" : r.Kind == "step" ? "steps checked" : "states";
@@ -402,7 +402,7 @@ public static partial class Proposals
                 var pr = runnable.First(x => x.Id == r.ClauseId);
                 outcomes.Add(new ProofOutcome
                 {
-                    Proof = pr.Id, UseCase = pr.UseCase, Intent = pr.Intent, Role = role[pr.Id], Verdict = VerdictOf(r.Verdict),
+                    Proof = pr.Id, Feature = pr.Feature, Intent = pr.Intent, Role = role[pr.Id], Verdict = VerdictOf(r.Verdict),
                     Passed = r.Verdict is ClauseVerdict.Proved or ClauseVerdict.Evidenced, Note = r.Note,
                     Counterexample = r.Counterexample is { } cx ? new ProofCounterexample { Input = ProofCounterexample.Of(Ordered(cx.Input, []))!, Output = ProofCounterexample.Of(Ordered(cx.Output, outputs)) } : null,
                 });
@@ -413,7 +413,7 @@ public static partial class Proposals
                 var passed = r.Status == ScenarioStatus.Passed;
                 outcomes.Add(new ProofOutcome
                 {
-                    Proof = pr.Id, UseCase = pr.UseCase, Intent = pr.Intent, Role = role[pr.Id], Verdict = passed ? "evidenced" : "violated", Passed = passed, Note = r.Error,
+                    Proof = pr.Id, Feature = pr.Feature, Intent = pr.Intent, Role = role[pr.Id], Verdict = passed ? "evidenced" : "violated", Passed = passed, Note = r.Error,
                     Counterexample = passed ? null : new ProofCounterexample { Input = ProofCounterexample.Of(pr.Check.Input ?? new Env())!, Output = r.Output is { } ro ? ProofCounterexample.Of(Ordered(ro, outputs)) : null },
                 });
             }
@@ -422,35 +422,35 @@ public static partial class Proposals
         return (outcomes.OrderBy(x => order[x.Proof]).ToList(), agree);
     }
 
-    private static List<(string Id, int Proofs)> ResultingUseCases(Proposal p, IReadOnlyList<UseCase> useCases)
+    private static List<(string Id, int Proofs)> ResultingFeatures(Proposal p, IReadOnlyList<Feature> features)
     {
         var sup = p.Supersedes.ToHashSet(StringComparer.Ordinal);
         var changes = LiveChanges(p);
-        int Own(string id) => p.Proofs.Count(x => x.UseCase == id);
+        int Own(string id) => p.Proofs.Count(x => x.Feature == id);
         var o = new List<(string, int)>();
-        foreach (var u in useCases)
+        foreach (var u in features)
         {
-            if (changes.Any(c => c.UseCase == u.Id && c.Change == "remove")) continue;
+            if (changes.Any(c => c.Feature == u.Id && c.Change == "remove")) continue;
             o.Add((u.Id, Own(u.Id) + PassedProofs(u).Count(x => !sup.Contains(x.Id))));
         }
-        foreach (var c in changes.Where(c => c.Change == "add")) o.Add((c.UseCase, Own(c.UseCase)));
+        foreach (var c in changes.Where(c => c.Change == "add")) o.Add((c.Feature, Own(c.Feature)));
         return o;
     }
 
     /// <summary>
-    /// Runs the proposal's proofs and every use case's proofs except the superseded ones (a failing one is
+    /// Runs the proposal's proofs and every feature's proofs except the superseded ones (a failing one is
     /// a regression). Superseded proofs run too, only to note the ones that still pass.
     /// </summary>
-    public static async Task<(Proposal Proposal, ProposalRun Run)> ProveAsync(Proposal p, IReadOnlyList<UseCase> useCases, RunOptions o)
+    public static async Task<(Proposal Proposal, ProposalRun Run)> ProveAsync(Proposal p, IReadOnlyList<Feature> features, RunOptions o)
     {
         if (!IsApproved(p)) throw new ProposalException([$"{p.Id} is not approved"]);
         if (p.Proofs.Count == 0 && ForwardIntents(p).Any(i => i.Provability != "beyond-proof")) throw new ProposalException([$"{p.Id} has no proofs: run derive first"]);
         var sup = p.Supersedes.ToHashSet(StringComparer.Ordinal);
-        var removed = LiveChanges(p).Where(c => c.Change == "remove").Select(c => c.UseCase).ToHashSet(StringComparer.Ordinal);
+        var removed = LiveChanges(p).Where(c => c.Change == "remove").Select(c => c.Feature).ToHashSet(StringComparer.Ordinal);
         var set = new List<(ProofEntry, string)>();
         set.AddRange(p.Proofs.Select(x => (x, "proposal")));
-        set.AddRange(useCases.SelectMany(PassedProofs).Where(x => !sup.Contains(x.Id) && !removed.Contains(x.UseCase)).Select(x => (x, "regression")));
-        set.AddRange(useCases.SelectMany(PassedProofs).Where(x => sup.Contains(x.Id)).Select(x => (x, "superseded")));
+        set.AddRange(features.SelectMany(PassedProofs).Where(x => !sup.Contains(x.Id) && !removed.Contains(x.Feature)).Select(x => (x, "regression")));
+        set.AddRange(features.SelectMany(PassedProofs).Where(x => sup.Contains(x.Id)).Select(x => (x, "superseded")));
         var (outcomes, agree) = await RunProofsAsync(set, o).ConfigureAwait(false);
         var run = new ProposalRun { Outcomes = outcomes, EnginesAgree = agree };
         var ok = true;
@@ -460,7 +460,7 @@ public static partial class Proposals
             else if (x.Role == "superseded" && x.Passed) run.ReplacedStillPass.Add(x.Proof);
             else if (x.Role == "proposal" && !x.Passed) ok = false;
         }
-        run.Unproved = ResultingUseCases(p, useCases).Where(u => u.Proofs == 0).Select(u => u.Id).ToList();
+        run.Unproved = ResultingFeatures(p, features).Where(u => u.Proofs == 0).Select(u => u.Id).ToList();
         run.Ok = ok && run.Regressions.Count == 0 && agree != false;
         var next = LastroJson.Clone(p);
         foreach (var pr in next.Proofs)
@@ -496,15 +496,15 @@ public static partial class Proposals
         return charts.Count == 0 ? null : charts;
     }
 
-    /// <summary>Runs every use case's passed proofs alone (<c>regress</c>).</summary>
-    public static async Task<ProposalRun> RegressAsync(IReadOnlyList<UseCase> useCases, RunOptions o)
+    /// <summary>Runs every feature's passed proofs alone (<c>regress</c>).</summary>
+    public static async Task<ProposalRun> RegressAsync(IReadOnlyList<Feature> features, RunOptions o)
     {
-        var (outcomes, agree) = await RunProofsAsync(useCases.SelectMany(PassedProofs).Select(x => (x, "regression")).ToList(), o).ConfigureAwait(false);
+        var (outcomes, agree) = await RunProofsAsync(features.SelectMany(PassedProofs).Select(x => (x, "regression")).ToList(), o).ConfigureAwait(false);
         var run = new ProposalRun
         {
             Outcomes = outcomes, EnginesAgree = agree,
             Regressions = outcomes.Where(x => !x.Passed).Select(x => x.Proof).ToList(),
-            Unproved = useCases.Where(u => PassedProofs(u).Count == 0).Select(u => u.Id).ToList(),
+            Unproved = features.Where(u => PassedProofs(u).Count == 0).Select(u => u.Id).ToList(),
         };
         run.Ok = run.Regressions.Count == 0 && agree != false;
         return run;
@@ -515,14 +515,14 @@ public static partial class Proposals
     // -----------------------------------------------------------------------
 
     /// <summary>
-    /// Attaches the proofs and syncs the use cases. Refuses unless the proposal is approved, its baseline
+    /// Attaches the proofs and syncs the features. Refuses unless the proposal is approved, its baseline
     /// still matches and its last run passed every proof, new and regression.
     /// </summary>
-    public static Applied Apply(Proposal p, IReadOnlyList<UseCase> useCases)
+    public static Applied Apply(Proposal p, IReadOnlyList<Feature> features)
     {
         var problems = new List<string>();
         if (!IsApproved(p)) problems.Add($"{p.Id} is not approved");
-        if (BaselineOf(useCases) != p.Baseline) problems.Add($"the use cases changed since {p.Id} was extracted: run propose again");
+        if (BaselineOf(features) != p.Baseline) problems.Add($"the features changed since {p.Id} was extracted: run propose again");
         if (p.LastRun is null) problems.Add($"{p.Id} has not been proved: run prove first");
         else if (!p.LastRun.Ok)
             problems.Add($"{p.Id}'s last run failed: {string.Join(", ", p.LastRun.Outcomes.Where(x => x.Role == "proposal" && !x.Passed).Select(x => x.Proof).Concat(p.LastRun.Regressions))}");
@@ -534,26 +534,26 @@ public static partial class Proposals
         foreach (var u in due.Unexpected) problems.Add($"unexpected change {u} is not accepted");
         if (problems.Count > 0) throw new ProposalException(problems);
         var sup = p.Supersedes.ToHashSet(StringComparer.Ordinal);
-        var o = LastroJson.Clone(useCases.ToList());
+        var o = LastroJson.Clone(features.ToList());
         var written = new List<string>();
         var removed = new List<string>();
-        void Attach(UseCase u)
+        void Attach(Feature u)
         {
-            u.Proofs = u.Proofs.Where(x => !sup.Contains(x.Id)).Concat(p.Proofs.Where(x => x.UseCase == u.Id).Select(LastroJson.Clone)).ToList();
+            u.Proofs = u.Proofs.Where(x => !sup.Contains(x.Id)).Concat(p.Proofs.Where(x => x.Feature == u.Id).Select(LastroJson.Clone)).ToList();
             if (!u.History.Contains(p.Id)) u.History.Add(p.Id);
             written.Add(u.Id);
         }
         foreach (var c in LiveChanges(p))
         {
-            var u = o.FirstOrDefault(x => x.Id == c.UseCase);
+            var u = o.FirstOrDefault(x => x.Id == c.Feature);
             switch (c.Change)
             {
                 case "remove":
                     if (u is not null) o.Remove(u);
-                    removed.Add(c.UseCase);
+                    removed.Add(c.Feature);
                     break;
                 case "add":
-                    var nu = new UseCase { Id = c.UseCase, Slug = c.Slug, Name = c.Name, Description = c.After ?? "", Surfaces = LinksCopy(c.Surfaces), DependsOn = LinksCopy(c.DependsOn) };
+                    var nu = new Feature { Id = c.Feature, Slug = c.Slug, Name = c.Name, Description = c.After ?? "", Surfaces = LinksCopy(c.Surfaces), DependsOn = LinksCopy(c.DependsOn) };
                     Attach(nu);
                     o.Add(nu);
                     break;
@@ -569,7 +569,7 @@ public static partial class Proposals
         o = o.OrderBy(x => x.Id, StringComparer.Ordinal).ToList();
         try
         {
-            Features.Build(Features.LinkedOf(o));
+            FeatureMaps.Build(FeatureMaps.LinkedOf(o));
         }
         catch (FeatureMapException e)
         {
@@ -593,21 +593,21 @@ public static partial class Proposals
         ? (pr.Check.Requires is { } r ? $"requires {Lsl.Show(r)}; " : "") + $"ensures {Lsl.Show(pr.Check.Ensures!)}"
         : $"input {Js(pr.Check.Input)}; expect {Lsl.Show(pr.Check.Expect!)}";
 
-    private static List<ProofEntry> AllProofs(Proposal p, IReadOnlyList<UseCase> useCases) => [.. p.Proofs, .. useCases.SelectMany(u => u.Proofs)];
+    private static List<ProofEntry> AllProofs(Proposal p, IReadOnlyList<Feature> features) => [.. p.Proofs, .. features.SelectMany(u => u.Proofs)];
 
     /// <summary>The last run's failures as a brief for whoever writes the code.</summary>
-    public static string Feedback(Proposal p, IReadOnlyList<UseCase> useCases)
+    public static string Feedback(Proposal p, IReadOnlyList<Feature> features)
     {
         if (p.LastRun is not { } run) return $"{p.Id} has not been proved yet.";
-        var all = AllProofs(p, useCases);
+        var all = AllProofs(p, features);
         var failing = run.Outcomes.Where(x => x.Role != "superseded" && !x.Passed).ToList();
         if (failing.Count == 0)
-            return "Every proof passes." + (run.Unproved.Count > 0 ? $" Use cases with no proofs yet: {string.Join(", ", run.Unproved)}." : "");
+            return "Every proof passes." + (run.Unproved.Count > 0 ? $" Features with no proofs yet: {string.Join(", ", run.Unproved)}." : "");
         var lines = new List<string> { "The implementation breaks these proofs. Fix the code so each holds, without breaking the others:" };
         foreach (var f in failing)
         {
             var pr = all.FirstOrDefault(x => x.Id == f.Proof);
-            var what = f.Role == "regression" ? $"regression in {f.UseCase}" : f.Intent;
+            var what = f.Role == "regression" ? $"regression in {f.Feature}" : f.Intent;
             var line = $"- {f.Proof} ({what}): {pr?.Description ?? ""}\n  {(pr is null ? "" : FormalOf(pr))}";
             if (f.Counterexample is { } cx) line += $"\n  counterexample: {Js(cx.Input)} returned {Js(cx.Output)}";
             else if (!string.IsNullOrEmpty(f.Note)) line += $"\n  {f.Note}";
@@ -621,8 +621,8 @@ public static partial class Proposals
         ["proved"] = "✅ proved", ["evidenced"] = "🟡 evidenced", ["violated"] = "❌ violated", ["vacuous"] = "⚠️ vacuous", ["weak"] = "⚠️ weak", ["not-run"] = "⏸ not run",
     };
 
-    /// <summary>The Markdown receipt: the use-case diff, proofs gained and replaced, regressions. Same text as the TS SDK's.</summary>
-    public static string RenderReceipt(Proposal p, IReadOnlyList<UseCase> useCases, IReadOnlyDictionary<string, Model>? models = null)
+    /// <summary>The Markdown receipt: the feature diff, proofs gained and replaced, regressions. Same text as the TS SDK's.</summary>
+    public static string RenderReceipt(Proposal p, IReadOnlyList<Feature> features, IReadOnlyDictionary<string, Model>? models = null)
     {
         var L = new List<string>
         {
@@ -631,14 +631,14 @@ public static partial class Proposals
             p.Description, "",
         };
         var run = p.LastRun;
-        var all = AllProofs(p, useCases);
-        L.AddRange(["## Use cases", ""]);
-        foreach (var c in p.UseCases)
+        var all = AllProofs(p, features);
+        L.AddRange(["## Features", ""]);
+        foreach (var c in p.Features)
         {
             var its = p.Intents.Where(i => c.Intents.Contains(i.Id)).ToList();
             var live = its.Count(i => i.Status != "rejected");
             var mark = c.Change == "add" ? "➕" : c.Change == "remove" ? "➖" : "✏️";
-            L.AddRange([$"### {mark} {c.UseCase} {c.Name} ({c.Change}{(live == 0 ? ", every intent rejected" : "")})", ""]);
+            L.AddRange([$"### {mark} {c.Feature} {c.Name} ({c.Change}{(live == 0 ? ", every intent rejected" : "")})", ""]);
             if (!string.IsNullOrEmpty(c.Before)) L.Add($"- Before: {c.Before}");
             if (!string.IsNullOrEmpty(c.After) && c.Change != "remove") L.Add($"- After: {c.After}");
             foreach (var i in its)
@@ -651,7 +651,7 @@ public static partial class Proposals
                     L.Add($"  - replaces {r.Proof}{(old is not null ? $" ({old.Description})" : "")}: {r.Reason}{(by.Count > 0 ? $"; now guarded by {string.Join(", ", by)}" : "")}");
                 }
             }
-            var gained = p.Proofs.Where(x => x.UseCase == c.UseCase).Select(x => x.Id).ToList();
+            var gained = p.Proofs.Where(x => x.Feature == c.Feature).Select(x => x.Id).ToList();
             if (gained.Count > 0) L.Add($"- Gains: {string.Join(", ", gained)}");
             L.Add("");
         }
@@ -674,19 +674,19 @@ public static partial class Proposals
         if (run is not null)
         {
             var engines = run.EnginesAgree is { } ea ? ea ? " Engines agree: yes." : " Engines agree: NO." : "";
-            L.AddRange(["## Regression", "", $"{run.Outcomes.Count(x => x.Role == "regression")} use-case proof(s) ran; {run.Regressions.Count} failed.{engines}", ""]);
+            L.AddRange(["## Regression", "", $"{run.Outcomes.Count(x => x.Role == "regression")} feature proof(s) ran; {run.Regressions.Count} failed.{engines}", ""]);
             foreach (var id in run.Regressions)
             {
                 var r = Outcome(id)!;
                 var detail = r.Counterexample is { } cx ? $": `{Js(cx.Input)}` → `{Js(cx.Output)}`" : !string.IsNullOrEmpty(r.Note) ? $": {r.Note}" : "";
-                L.Add($"- ❌ **{id}** ({r.UseCase}){detail}");
+                L.Add($"- ❌ **{id}** ({r.Feature}){detail}");
             }
             foreach (var id in run.ReplacedStillPass) L.Add($"- ⚠️ **{id}** is superseded but still passes: the behavior it guarded may not have changed.");
-            if (run.Unproved.Count > 0) L.Add($"- Unproved use cases (no proofs yet): {string.Join(", ", run.Unproved)}");
+            if (run.Unproved.Count > 0) L.Add($"- Unproved features (no proofs yet): {string.Join(", ", run.Unproved)}");
             L.Add("");
         }
         if (run is { Ok: true }) L.AddRange(CoverageSection(p, run)); // a failing run has no coverage to report yet
-        L.AddRange(Snapshots.FeatureMapSection(p, useCases));
+        L.AddRange(Snapshots.FeatureMapSection(p, features));
         L.AddRange(Snapshots.EvidenceSections(p));
         if (p.Decisions.Count > 0)
         {
@@ -711,7 +711,7 @@ public static partial class Proposals
     // LLM steps: extract (propose, recombine) and derive
     // -----------------------------------------------------------------------
 
-    private static JsonArray ProofView(UseCase? u) => new([.. (u?.Proofs ?? []).Select(p => (JsonNode)new JsonObject
+    private static JsonArray ProofView(Feature? u) => new([.. (u?.Proofs ?? []).Select(p => (JsonNode)new JsonObject
     {
         ["id"] = p.Id, ["name"] = p.Name, ["description"] = p.Description,
         ["formal"] = p.Check.Kind == "clause"
@@ -719,11 +719,11 @@ public static partial class Proposals
             : Js(p.Check.Input) + " => " + Lsl.Show(p.Check.Expect!),
     })]);
 
-    /// <summary>The user turn of the propose step: the use cases and the prose.</summary>
-    public static string ProposeUserPrompt(string prose, IReadOnlyList<UseCase> useCases, Proposal? previous = null, IReadOnlyDictionary<string, Model>? models = null)
+    /// <summary>The user turn of the propose step: the features and the prose.</summary>
+    public static string ProposeUserPrompt(string prose, IReadOnlyList<Feature> features, Proposal? previous = null, IReadOnlyDictionary<string, Model>? models = null)
     {
         var cases = new JsonArray();
-        foreach (var u in useCases)
+        foreach (var u in features)
         {
             var o = new JsonObject { ["slug"] = u.Slug, ["name"] = u.Name, ["description"] = u.Description };
             if (u.Proofs.Count > 0) o["proofs"] = ProofView(u);
@@ -733,65 +733,65 @@ public static partial class Proposals
         var head = reviewed.Count > 0 ? $"{LlmPrompts.ReviewedIntentsRule}\n\n<reviewed-intents>\n{JsJson.Stringify(reviewed, 2)}\n</reviewed-intents>\n\n" : "";
         var fields = Views.ModelFields(models);
         var tail = fields.Count > 0 ? $"\n\n<models>\n{JsJson.Stringify(fields, 2)}\n</models>" : "";
-        return $"{head}<use-cases>\n{JsJson.Stringify(cases, 2)}\n</use-cases>{tail}\n\n<prose>\n{prose}\n</prose>";
+        return $"{head}<features>\n{JsJson.Stringify(cases, 2)}\n</features>{tail}\n\n<prose>\n{prose}\n</prose>";
     }
 
     /// <summary>The reviewed (not merely proposed) intents of a proposal, as a re-extraction request shows them.</summary>
     public static JsonArray PreviousReviewedIntents(Proposal p) => new([.. p.Intents.Where(i => i.Status != "proposed").Select(i =>
     {
-        var o = new JsonObject { ["slug"] = i.Slug, ["status"] = i.Status, ["change"] = i.Change, ["useCase"] = UseCaseSlugOf(p, i.UseCase), ["description"] = i.Description, ["quote"] = i.Source.Quote };
+        var o = new JsonObject { ["slug"] = i.Slug, ["status"] = i.Status, ["change"] = i.Change, ["feature"] = FeatureSlugOf(p, i.Feature), ["description"] = i.Description, ["quote"] = i.Source.Quote };
         if (i.Views is { Count: > 0 }) o["views"] = LastroJson.ToNode(i.Views);
         return (JsonNode)o;
     })]);
 
-    public static LlmRequest ProposeRequest(string prose, IReadOnlyList<UseCase> useCases, Proposal? previous = null, IReadOnlyDictionary<string, Model>? models = null) =>
-        new("extract", LlmPrompts.ProposeSystem, ProposeUserPrompt(prose, useCases, previous, models), (JsonObject)JsonNode.Parse(LlmPrompts.ProposeSchemaJson)!);
+    public static LlmRequest ProposeRequest(string prose, IReadOnlyList<Feature> features, Proposal? previous = null, IReadOnlyDictionary<string, Model>? models = null) =>
+        new("extract", LlmPrompts.ProposeSystem, ProposeUserPrompt(prose, features, previous, models), (JsonObject)JsonNode.Parse(LlmPrompts.ProposeSchemaJson)!);
 
     /// <summary>Asks the LLM for a proposal and checks its answer.</summary>
     public static async Task<Proposal> ExtractAsync(AskJson ask, ProposeInput input, CancellationToken cancellationToken = default) =>
-        FromExtraction(input, await ask(ProposeRequest(input.Prose, input.UseCases, input.Previous, input.Models), cancellationToken).ConfigureAwait(false));
+        FromExtraction(input, await ask(ProposeRequest(input.Prose, input.Features, input.Previous, input.Models), cancellationToken).ConfigureAwait(false));
 
-    /// <summary>The user turn of a recombination: the use case, its remaining intents and the reviewer's instructions.</summary>
-    public static string RecombineUserPrompt(Proposal p, string useCase, string? instructions = null)
+    /// <summary>The user turn of a recombination: the feature, its remaining intents and the reviewer's instructions.</summary>
+    public static string RecombineUserPrompt(Proposal p, string feature, string? instructions = null)
     {
-        var c = p.UseCases.FirstOrDefault(x => x.UseCase == useCase || x.Slug == useCase) ?? throw new InvalidOperationException($"{useCase} is not touched by {p.Id}");
+        var c = p.Features.FirstOrDefault(x => x.Feature == feature || x.Slug == feature) ?? throw new InvalidOperationException($"{feature} is not touched by {p.Id}");
         var intents = new JsonArray([.. p.Intents.Where(i => c.Intents.Contains(i.Id) && i.Status != "rejected")
             .Select(i => (JsonNode)new JsonObject { ["id"] = i.Id, ["change"] = i.Change, ["description"] = i.Description })]);
-        var o = new JsonObject { ["useCase"] = c.UseCase, ["name"] = c.Name, ["before"] = c.Before ?? "", ["intents"] = intents };
+        var o = new JsonObject { ["feature"] = c.Feature, ["name"] = c.Name, ["before"] = c.Before ?? "", ["intents"] = intents };
         if (!string.IsNullOrEmpty(instructions)) o["instructions"] = instructions;
         return JsJson.Stringify(o, 2);
     }
 
-    public static LlmRequest RecombineRequest(Proposal p, string useCase, string? instructions = null) =>
-        new("extract", LlmPrompts.RecombineSystem, RecombineUserPrompt(p, useCase, instructions), (JsonObject)JsonNode.Parse(LlmPrompts.RecombineSchemaJson)!);
+    public static LlmRequest RecombineRequest(Proposal p, string feature, string? instructions = null) =>
+        new("extract", LlmPrompts.RecombineSystem, RecombineUserPrompt(p, feature, instructions), (JsonObject)JsonNode.Parse(LlmPrompts.RecombineSchemaJson)!);
 
-    /// <summary>Asks the LLM to rewrite a use case's description from its remaining intents.</summary>
-    public static async Task<(string Name, string After)> RecombineAsync(AskJson ask, Proposal p, string useCase, string? instructions = null, CancellationToken cancellationToken = default)
+    /// <summary>Asks the LLM to rewrite a feature's description from its remaining intents.</summary>
+    public static async Task<(string Name, string After)> RecombineAsync(AskJson ask, Proposal p, string feature, string? instructions = null, CancellationToken cancellationToken = default)
     {
-        var a = await ask(RecombineRequest(p, useCase, instructions), cancellationToken).ConfigureAwait(false);
+        var a = await ask(RecombineRequest(p, feature, instructions), cancellationToken).ConfigureAwait(false);
         return (S(a?["name"]), S(a?["after"]));
     }
 
     /// <summary>
-    /// The user turn of the derive step: models, subjects, the approved intents, the use cases they touch with
+    /// The user turn of the derive step: models, subjects, the approved intents, the features they touch with
     /// their proofs, the decisions and what is not promised.
     /// </summary>
-    public static string DeriveProofsUserPrompt(Proposal p, IReadOnlyList<UseCase> useCases, ProofSetup setup)
+    public static string DeriveProofsUserPrompt(Proposal p, IReadOnlyList<Feature> features, ProofSetup setup)
     {
         var forward = ForwardIntents(p);
-        var touched = forward.Select(i => i.UseCase).ToHashSet(StringComparer.Ordinal);
+        var touched = forward.Select(i => i.Feature).ToHashSet(StringComparer.Ordinal);
         var approved = new JsonArray();
         foreach (var i in forward)
         {
-            var o = new JsonObject { ["id"] = i.Id, ["change"] = i.Change, ["useCase"] = i.UseCase, ["description"] = i.Description, ["provability"] = i.Provability };
+            var o = new JsonObject { ["id"] = i.Id, ["change"] = i.Change, ["feature"] = i.Feature, ["description"] = i.Description, ["provability"] = i.Provability };
             if (i.BeyondProofReason is not null) o["beyondProofReason"] = i.BeyondProofReason;
             o["replaces"] = LastroJson.ToNode(i.Replaces);
             approved.Add(o);
         }
-        var cases = new JsonArray([.. p.UseCases.Where(c => touched.Contains(c.UseCase)).Select(c => (JsonNode)new JsonObject
+        var cases = new JsonArray([.. p.Features.Where(c => touched.Contains(c.Feature)).Select(c => (JsonNode)new JsonObject
         {
-            ["id"] = c.UseCase, ["change"] = c.Change, ["name"] = c.Name, ["before"] = c.Before ?? "", ["after"] = c.After ?? "",
-            ["proofs"] = ProofView(useCases.FirstOrDefault(u => u.Id == c.UseCase)),
+            ["id"] = c.Feature, ["change"] = c.Change, ["name"] = c.Name, ["before"] = c.Before ?? "", ["after"] = c.After ?? "",
+            ["proofs"] = ProofView(features.FirstOrDefault(u => u.Id == c.Feature)),
         })]);
         var decisions = new JsonArray();
         foreach (var d in p.Decisions)
@@ -806,16 +806,16 @@ public static partial class Proposals
         return JsJson.Stringify(new JsonObject
         {
             ["models"] = models, ["subjects"] = new JsonArray([.. setup.Subjects.Select(s => (JsonNode)JsonValue.Create(s)!)]), ["approvedIntents"] = approved,
-            ["useCases"] = cases, ["decisions"] = decisions, ["notPromised"] = new JsonArray([.. p.NotPromised.Select(s => (JsonNode)JsonValue.Create(s)!)]),
+            ["features"] = cases, ["decisions"] = decisions, ["notPromised"] = new JsonArray([.. p.NotPromised.Select(s => (JsonNode)JsonValue.Create(s)!)]),
         }, 2);
     }
 
-    public static LlmRequest DeriveProofsRequest(Proposal p, IReadOnlyList<UseCase> useCases, ProofSetup setup) =>
-        new("derive", LlmPrompts.DeriveProofsSystem, DeriveProofsUserPrompt(p, useCases, setup), (JsonObject)JsonNode.Parse(LlmPrompts.DeriveProofsSchemaJson)!);
+    public static LlmRequest DeriveProofsRequest(Proposal p, IReadOnlyList<Feature> features, ProofSetup setup) =>
+        new("derive", LlmPrompts.DeriveProofsSystem, DeriveProofsUserPrompt(p, features, setup), (JsonObject)JsonNode.Parse(LlmPrompts.DeriveProofsSchemaJson)!);
 
     /// <summary>Asks the LLM for the proofs of the approved intents and checks its answer.</summary>
-    public static async Task<Proposal> DeriveAsync(AskJson ask, Proposal p, IReadOnlyList<UseCase> useCases, ProofSetup setup, VerifyOptions? opts = null, CancellationToken cancellationToken = default) =>
-        FromDerivation(p, useCases, setup, await ask(DeriveProofsRequest(p, useCases, setup), cancellationToken).ConfigureAwait(false), opts);
+    public static async Task<Proposal> DeriveAsync(AskJson ask, Proposal p, IReadOnlyList<Feature> features, ProofSetup setup, VerifyOptions? opts = null, CancellationToken cancellationToken = default) =>
+        FromDerivation(p, features, setup, await ask(DeriveProofsRequest(p, features, setup), cancellationToken).ConfigureAwait(false), opts);
 
     /// <summary>The forward intents sorted by how their proofs came out in a run: formal, evidenced (with why), beyond proof.</summary>
     public static (List<string> Formal, List<(string Intent, string Reason)> Evidenced, List<(string Intent, string Reason)> Beyond) FormalCoverage(Proposal p, ProposalRun run)

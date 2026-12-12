@@ -1,1 +1,33 @@
-{"name":"find_empty_message","inputs":{"q":{"type":"bool"},"stage":{"type":"enum","values":["none","one","two"]},"mine":{"type":"bool"}},"outputs":{"namesSearch":{"type":"bool"},"namesStage":{"type":"bool"},"namesMine":{"type":"bool"},"clearedEmpty":{"type":"bool"}}}
+{
+  "name": "find_empty_message",
+  "inputs": {
+    "q": {
+      "type": "bool"
+    },
+    "stage": {
+      "type": "enum",
+      "values": [
+        "none",
+        "one",
+        "two"
+      ]
+    },
+    "mine": {
+      "type": "bool"
+    }
+  },
+  "outputs": {
+    "namesSearch": {
+      "type": "bool"
+    },
+    "namesStage": {
+      "type": "bool"
+    },
+    "namesMine": {
+      "type": "bool"
+    },
+    "clearedEmpty": {
+      "type": "bool"
+    }
+  }
+}

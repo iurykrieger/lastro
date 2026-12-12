@@ -4,7 +4,7 @@
   "name": "The GitHub CLI's account first, then git's user.name",
   "description": "Without LASTRO_REVIEWER (unset or empty), the reviewer is the GitHub CLI's login with its GitHub avatar; without a login, git's user.name with initials; with neither, no reviewer.",
   "intent": "P-014.I-01",
-  "useCase": "UC-085",
+  "feature": "F-085",
   "model": "reviewer_order",
   "subject": "reviewer_order",
   "check": {

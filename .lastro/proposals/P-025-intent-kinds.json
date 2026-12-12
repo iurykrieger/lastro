@@ -4,7 +4,7 @@
   "slug": "intent-kinds",
   "name": "Kinds de intent decidem as demonstrações obrigatórias",
   "description": "Cada intent passa a ter kinds de uma lista fixa definida pelo Lastro, e os kinds dizem quais demonstrações são obrigatórias; o lastro demonstrate envia ao agente os guias do repositório para cada uma e recusa uma resposta incompleta, e o app de revisão mostra os kinds, as obrigatórias e as que faltam.",
-  "status": "open",
+  "status": "approved",
   "submittedBy": "Iury",
   "prose": "# Kinds de intent decidem as demonstrações obrigatórias\n\nHoje o agente que constrói as demonstrações escolhe sozinho de que tipo elas são, e o Lastro só confere a forma da\nresposta. A regra \"toda mudança de layout tem uma captura de tela\" é só uma frase no prompt: nada a confere, e na P-024\nninguém conseguiu demonstrá-la. Cada intent passa a ter kinds, e os kinds dizem quais demonstrações são obrigatórias.\nOs kinds são fixos e o Lastro os define; como cada demonstração é construída é particular de cada repositório, que\ndocumenta isso nos seus próprios arquivos. O próprio Lastro adota o framework como qualquer repositório.\n\n## Os kinds\n\nO Lastro define uma lista fixa de kinds de intent, igual em todos os SDKs, e cada kind exige um tipo de demonstração:\n\n- UI (`ui`), para uma intent que muda como uma tela aparece: exige uma Captura de tela.\n- Fluxo (`flow`), para uma intent que muda como a pessoa passa de um passo ou de uma tela para outra: exige uma Gravação.\n- Estrutura de dados (`data`), para uma intent que muda a forma de um arquivo, esquema ou payload: exige Dados.\n- Lógica (`logic`), para uma intent que muda uma regra ou a saída para certas entradas: exige Exemplos.\n- Ciclo de vida (`lifecycle`), para uma intent que muda os estados pelos quais algo passa: exige uma Máquina de estados.\n- Integração (`integration`), para uma intent que adiciona uma dependência ou muda uma troca com outra parte ou\n  sistema: exige uma Sequência.\n- API (`api`), para uma intent que muda um request ou uma resposta: exige um Contrato de API.\n- Comando (`command`), para uma intent que muda o que um comando imprime: exige um Terminal.\n- Testes (`tests`), para uma intent que adiciona ou muda testes: exige um Terminal com a lista dos testes.\n\nUm repositório não cria kinds nem muda o que cada um exige.\n\n## Extração\n\nCada intent extraída traz um ou mais kinds da lista, escolhidos pela extração conforme o que a intent muda, e o hash da\nintent cobre os kinds. A revisão mostra os kinds com a intent, e quem revisa corrige um kind errado como corrige o resto\nda intent. As intents de propostas anteriores não têm kinds: nada é obrigatório para elas.\n\n## Demonstrações obrigatórias\n\nAs demonstrações obrigatórias de uma intent são a união do que os seus kinds exigem. O `lastro demonstrate` envia ao\nagente, com cada intent, os seus kinds e as demonstrações obrigatórias, e para cada demonstração obrigatória o guia do\nrepositório que diz como construí-la: o arquivo `<kind>.md` da pasta de guias, `docs/demonstrations/` por padrão,\nconfigurável em `.lastro/config.json`. Um guia que falta é listado como faltando, e `lastro demonstrate --setup` pede ao\nagente que escreva os guias que faltam antes de construir. O Lastro recusa uma resposta em que uma intent fica sem uma\ndemonstração de cada tipo obrigatório, construída ou que não pôde ser construída com os passos que mostram por quê, e\ndiz quais faltam. Demonstrações de outros tipos continuam permitidas. A demonstração global de uma feature espera até\nque toda intent dela tenha construídas todas as suas demonstrações obrigatórias.\n\n## O app de revisão\n\nDebaixo do nome da intent, os seus kinds aparecem como etiquetas. As abas de demonstração bastam, sem um quadro de\nobrigatórias: ao clicar na aba de uma demonstração obrigatória que não foi gerada, a pessoa vê um texto explicando que a\ndemonstração não foi gerada e um botão que pede ao agente que a gere (com `--setup`). Uma demonstração obrigatória que\nnão foi construída vira uma aba marcada com um X vermelho, que diz que ela falta e qual guia do repositório explica\ncomo construí-la. No menu lateral, uma intent sem todas as suas demonstrações obrigatórias tem uma marca vermelha.\n\n## O próprio Lastro\n\nO Lastro adota os seus próprios kinds: `docs/demonstrations/` é a pasta de guias deste repositório, um arquivo por tipo\nde demonstração, e o README dela ganha a tabela dos kinds de intent com o que cada um exige. A documentação para\ndesenvolvedores (`apps/docs`) explica os kinds, as demonstrações obrigatórias e a pasta de guias.\n\n## Testes\n\nOs SDKs TypeScript, Go e .NET têm a mesma lista de kinds, o mesmo prompt e o mesmo esquema, e os seus testes conferem\nos kinds na extração, as demonstrações obrigatórias, a recusa de uma resposta incompleta e os guias que faltam. Os\ntestes Playwright do app de revisão cobrem as etiquetas de kind, a aba de uma obrigatória que falta com o seu botão e a\nmarca no menu lateral.",
   "baseline": "sha256:4b7294593a57858b662fb8c6841d25849b3b84a8b20ae040c8a1864b362bf741",
@@ -232,8 +232,10 @@
         "end": 3181
       },
       "replaces": [],
-      "status": "proposed",
-      "approvals": [],
+      "status": "approved",
+      "approvals": [
+        "Iury"
+      ],
       "views": [
         {
           "kind": "layout",
@@ -280,56 +282,6 @@
       "sentence": {
         "before": "",
         "after": "Debaixo do nome da intent, os seus kinds aparecem como etiquetas."
-      },
-      "previous": {
-        "description": "A visão da intent mostra os seus kinds como etiquetas logo abaixo do nome, no idioma do app; uma intent sem kinds não mostra nenhuma.",
-        "useCase": "demonstrate-each-intent",
-        "approvals": [
-          "Iury"
-        ],
-        "views": [
-          {
-            "kind": "layout",
-            "title": "A intent com os seus kinds e as obrigatórias",
-            "blocks": [
-              {
-                "id": "intent",
-                "block": "card",
-                "label": "Intent",
-                "mark": "same",
-                "parent": ""
-              },
-              {
-                "id": "chips",
-                "block": "text",
-                "label": "Kinds: UI, Lógica",
-                "mark": "add",
-                "parent": "intent"
-              },
-              {
-                "id": "req",
-                "block": "card",
-                "label": "Obrigatórias pelos kinds 1/2",
-                "mark": "add",
-                "parent": ""
-              },
-              {
-                "id": "tabs",
-                "block": "header",
-                "label": "Captura de tela · ✗ Exemplos",
-                "mark": "change",
-                "parent": ""
-              },
-              {
-                "id": "miss",
-                "block": "text",
-                "label": "Faltando: docs/demonstrations/examples.md",
-                "mark": "add",
-                "parent": "tabs"
-              }
-            ]
-          }
-        ]
       }
     },
     {
@@ -486,18 +438,13 @@
         "end": 4415
       },
       "replaces": [],
-      "status": "proposed",
-      "approvals": [],
+      "status": "approved",
+      "approvals": [
+        "Iury"
+      ],
       "sentence": {
         "before": "",
         "after": "Os testes Playwright do app de revisão também cobrem as etiquetas de kind, a aba de uma obrigatória que falta com o seu botão e a marca no menu lateral."
-      },
-      "previous": {
-        "description": "Os testes Playwright do app de revisão, na workspace de fixture, cobrem as etiquetas de kind, o quadro de obrigatórias, a aba de uma obrigatória que falta e a marca no menu lateral.",
-        "useCase": "demonstrate-each-intent",
-        "approvals": [
-          "Iury"
-        ]
       }
     }
   ],
@@ -1667,5 +1614,6 @@
       "path": "docs/P-025/UC-104/I-15/before/model-pr_ui_tests.json",
       "sha256": "baa8f6982585d4e8468e996d7b2988d0d58d619aa776f865014f949c4bd09cd6"
     }
-  ]
+  ],
+  "hash": "sha256:27b71eceb4523e5bedda5cd935692d73aa5a98798308a654e6964516eb046dee"
 }

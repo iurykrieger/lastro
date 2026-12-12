@@ -81,10 +81,54 @@ type DemonstrateOut struct {
 	Tools          []DemonstrationTool `json:"tools"`
 }
 
-// DemonstrateTarget is one demonstration to build: an intent's, or with Intent "" a feature's global one.
+// DemonstrateTarget is one demonstration to build: an intent's, or with Intent "" a feature's global one. Kinds and
+// Required are set for an intent that has kinds (P-025).
 type DemonstrateTarget struct {
-	Intent  string `json:"intent"`
-	UseCase string `json:"useCase"`
+	Intent   string   `json:"intent"`
+	UseCase  string   `json:"useCase"`
+	Kinds    []string `json:"kinds,omitempty"`
+	Required []string `json:"required,omitempty"`
+}
+
+// DemonstrationGuide is the repository's guide for building one type of demonstration: <guides folder>/<kind>.md.
+type DemonstrationGuide struct {
+	Kind    string `json:"kind"`
+	Path    string `json:"path"`
+	Content string `json:"content"`
+	Missing bool   `json:"missing,omitempty"`
+}
+
+func targetOf(i ProposalIntent) DemonstrateTarget {
+	if len(i.Kinds) == 0 {
+		return DemonstrateTarget{Intent: i.ID, UseCase: i.UseCase}
+	}
+	return DemonstrateTarget{Intent: i.ID, UseCase: i.UseCase, Kinds: append([]string{}, i.Kinds...), Required: RequiredDemonstrations(i.Kinds)}
+}
+
+// DemonstrationGuides are the repository's guides for the demonstrations the targets require, one per type in
+// DemonstrationKinds order: <folder>/<kind>.md, read through read (ok false when the file does not exist, which
+// marks the guide missing).
+func DemonstrationGuides(targets []DemonstrateTarget, folder string, read func(path string) (string, bool)) []DemonstrationGuide {
+	want := map[string]bool{}
+	for _, t := range targets {
+		for _, k := range t.Required {
+			want[k] = true
+		}
+	}
+	dir := strings.TrimRight(strings.ReplaceAll(folder, "\\", "/"), "/")
+	out := []DemonstrationGuide{}
+	for _, kind := range DemonstrationKinds {
+		if !want[kind] {
+			continue
+		}
+		path := dir + "/" + kind + ".md"
+		if content, ok := read(path); ok {
+			out = append(out, DemonstrationGuide{Kind: kind, Path: path, Content: content})
+		} else {
+			out = append(out, DemonstrationGuide{Kind: kind, Path: path, Content: "", Missing: true})
+		}
+	}
+	return out
 }
 
 // DemonstrationFolder is where the agent writes a proposal's files, relative to the repository root.
@@ -133,7 +177,7 @@ func DemonstrateTargets(p Proposal, set DemonstrationSet, only []string) []Demon
 	}
 	for _, i := range live {
 		if (only != nil && slices.Contains(ids, i.ID)) || (only == nil && !has(i.ID, false)) {
-			targets = append(targets, DemonstrateTarget{i.ID, i.UseCase})
+			targets = append(targets, targetOf(i))
 		}
 	}
 	if only != nil {
@@ -148,6 +192,9 @@ func DemonstrateTargets(p Proposal, set DemonstrationSet, only []string) []Demon
 			if i.UseCase == c.UseCase {
 				mine++
 				all = all && has(i.ID, true)
+				for _, k := range RequiredDemonstrations(i.Kinds) {
+					all = all && slices.ContainsFunc(set.Demonstrations, func(d Demonstration) bool { return d.Intent == i.ID && d.Kind == k && d.Status == "built" })
+				}
 			}
 		}
 		if mine == 0 || !all {
@@ -161,7 +208,7 @@ func DemonstrateTargets(p Proposal, set DemonstrationSet, only []string) []Demon
 			}
 		}
 		if globals == 0 || stale {
-			targets = append(targets, DemonstrateTarget{"", c.UseCase})
+			targets = append(targets, DemonstrateTarget{Intent: "", UseCase: c.UseCase})
 		}
 	}
 	return targets
@@ -177,7 +224,7 @@ func hasTarget(targets []DemonstrateTarget, intent, useCase string) bool {
 }
 
 // DemonstrateUserPrompt is the request the agent gets, byte for byte the TS SDK's.
-func DemonstrateUserPrompt(p Proposal, targets []DemonstrateTarget, setup DemonstrationSetup, task string) string {
+func DemonstrateUserPrompt(p Proposal, targets []DemonstrateTarget, setup DemonstrationSetup, task string, guides []DemonstrationGuide) string {
 	feats := []obj{}
 	for _, c := range p.UseCases {
 		in := false
@@ -204,17 +251,34 @@ func DemonstrateUserPrompt(p Proposal, targets []DemonstrateTarget, setup Demons
 	}
 	ts := []obj{}
 	for _, t := range targets {
-		ts = append(ts, obj{{"intent", t.Intent}, {"useCase", t.UseCase}})
+		o := obj{{"intent", t.Intent}, {"useCase", t.UseCase}}
+		if len(t.Kinds) > 0 {
+			o = append(o, kv{"kinds", t.Kinds}, kv{"required", t.Required})
+		}
+		ts = append(ts, o)
 	}
 	tools := []obj{}
 	for _, x := range setup.Tools {
 		tools = append(tools, obj{{"id", x.ID}, {"name", x.Name}, {"status", x.Status}, {"note", x.Note}})
 	}
+	missing := []string{}
+	gs := []obj{}
+	for _, g := range guides {
+		o := obj{{"kind", g.Kind}, {"path", g.Path}, {"content", g.Content}}
+		if g.Missing {
+			missing = append(missing, g.Path)
+			o = append(o, kv{"missing", true})
+		}
+		gs = append(gs, o)
+	}
 	text := "Build the targets."
 	if task == "setup" {
 		text = "Set up the repository's demonstration tools that are missing, check each one, then build the targets."
+		if len(missing) > 0 {
+			text = `Set up the repository's demonstration tools that are missing, write each guide marked missing in "guides" (` + strings.Join(missing, ", ") + `) with how this repository builds that type of demonstration, check each one, then build the targets.`
+		}
 	}
-	return StringifyIndent(obj{
+	o := obj{
 		{"task", text},
 		{"proposal", obj{{"id", p.ID}, {"name", p.Name}}},
 		{"folder", DemonstrationFolder(p)},
@@ -222,7 +286,11 @@ func DemonstrateUserPrompt(p Proposal, targets []DemonstrateTarget, setup Demons
 		{"features", feats},
 		{"intents", intents},
 		{"tools", tools},
-	})
+	}
+	if len(gs) > 0 {
+		o = append(o, kv{"guides", gs})
+	}
+	return StringifyIndent(o)
 }
 
 func orEmpty[T any](xs []T) []T {
@@ -281,6 +349,15 @@ func CheckDemonstrations(p Proposal, targets []DemonstrateTarget, out Demonstrat
 				who = "the global demonstration of " + t.UseCase
 			}
 			problems = append(problems, "no demonstration for "+who)
+		}
+	}
+	for _, t := range targets {
+		for _, kind := range t.Required {
+			if !slices.ContainsFunc(demos, func(d Demonstration) bool {
+				return d.Intent == t.Intent && d.UseCase == t.UseCase && d.Kind == kind && (d.Status == "built" || d.Status == "failed")
+			}) {
+				problems = append(problems, fmt.Sprintf("%s: no %s demonstration, which its kinds require", t.Intent, kind))
+			}
 		}
 	}
 	if len(problems) > 0 {
@@ -370,13 +447,21 @@ func SkipDemonstrations(p Proposal, set DemonstrationSet, intents []string) Demo
 	return out
 }
 
-// Demonstrate runs one round: it asks the agent for the targets and merges its answer.
-func Demonstrate(ctx context.Context, ask AskJSON, p Proposal, set DemonstrationSet, setup DemonstrationSetup, only []string, task string) ([]DemonstrateTarget, DemonstrationSet, DemonstrationSetup, error) {
+// Demonstrate runs one round: it asks the agent for the targets and merges its answer. The repository's guides are
+// read from guidesFolder through readGuide (nil reads none: every guide is missing).
+func Demonstrate(ctx context.Context, ask AskJSON, p Proposal, set DemonstrationSet, setup DemonstrationSetup, only []string, task string, guidesFolder string, readGuide func(string) (string, bool)) ([]DemonstrateTarget, DemonstrationSet, DemonstrationSetup, error) {
 	targets := DemonstrateTargets(p, set, only)
 	if len(targets) == 0 && task != "setup" {
 		return targets, set, setup, nil
 	}
-	raw, err := ask(ctx, AskRequest{Step: "demonstrate", System: DemonstrateSystem, User: DemonstrateUserPrompt(p, targets, setup, task), Schema: json.RawMessage(DemonstrateSchema)})
+	if guidesFolder == "" {
+		guidesFolder = DefaultGuidesFolder
+	}
+	if readGuide == nil {
+		readGuide = func(string) (string, bool) { return "", false }
+	}
+	guides := DemonstrationGuides(targets, guidesFolder, readGuide)
+	raw, err := ask(ctx, AskRequest{Step: "demonstrate", System: DemonstrateSystem, User: DemonstrateUserPrompt(p, targets, setup, task, guides), Schema: json.RawMessage(DemonstrateSchema)})
 	if err != nil {
 		return targets, set, setup, err
 	}

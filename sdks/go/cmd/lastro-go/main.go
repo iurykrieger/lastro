@@ -51,7 +51,7 @@ const usage = `lastro-go <command> [options]
                                                 create a proposal and extract its intents against the use cases;
                                                 --proposal re-extracts an existing one and keeps its review
   status [<P>]                                  proposals with their status and stage, or one proposal's intents and pending items
-  review <P> --as <name> <action> ...           approve <I..> | approve-all | amend <I> <text> | reject <I> <note>
+  review <P> --as <name> <action> ...           approve <I..> | approve-all | amend <I> <text> [--kinds ui,logic] | reject <I> <note>
                                                 answer <D> <option> | comment <I|PF|UC|prose> <text> | reply <T> <text>
                                                 resolve <T> | rewrite <UC> <after> | recombine <UC> [instructions]
                                                 after the proof run: signoff <I> | request-changes <I> <note>
@@ -314,6 +314,32 @@ func (w workspace) config() (config, error) {
 	}
 	c.subjectNames = lastro.ObjectKeys(c.subjects)
 	return c, nil
+}
+
+// guidesFolder is .lastro/config.json's demonstrations.guides (P-025), or the default docs/demonstrations.
+func (w workspace) guidesFolder() string {
+	var raw struct {
+		Demonstrations *struct {
+			Guides string `json:"guides"`
+		} `json:"demonstrations"`
+	}
+	if w.exists() && readJSON(w.file("config.json"), &raw) == nil && raw.Demonstrations != nil && raw.Demonstrations.Guides != "" {
+		return raw.Demonstrations.Guides
+	}
+	return lastro.DefaultGuidesFolder
+}
+
+// readGuide reads a guide by its path relative to the repository root (the folder holding .lastro/).
+func (w workspace) readGuide(path string) (string, bool) {
+	abs, err := filepath.Abs(w.dir)
+	if err != nil {
+		return "", false
+	}
+	b, err := os.ReadFile(filepath.Join(filepath.Dir(abs), filepath.FromSlash(path)))
+	if err != nil {
+		return "", false
+	}
+	return string(b), true
 }
 
 func (w workspace) writeConfig(c config) error {
@@ -1299,7 +1325,15 @@ func dispatch(ctx context.Context, a args, emit emitter) (int, obj, error) {
 		case "approve-all":
 			r.ApproveAll()
 		case "amend":
-			r.Amend(arg(xs, 0), tail)
+			var kinds []string
+			if k := a.flags["kinds"]; k != "" && k != "true" {
+				for _, x := range strings.Split(k, ",") {
+					if x = strings.TrimSpace(x); x != "" {
+						kinds = append(kinds, x)
+					}
+				}
+			}
+			r.Amend(arg(xs, 0), tail, kinds...)
 		case "reject":
 			if tail == "" {
 				tail = "rejected"
@@ -1402,7 +1436,8 @@ func dispatch(ctx context.Context, a args, emit emitter) (int, obj, error) {
 		if setupFlag {
 			task = "setup"
 		}
-		targets, set, setup, err := lastro.Demonstrate(ctx, handoffAsk(ws.dir), p, set, setup, only, task)
+		// The repository's guides (P-025): <root>/<guides folder>/<kind>.md, the folder from .lastro/config.json.
+		targets, set, setup, err := lastro.Demonstrate(ctx, handoffAsk(ws.dir), p, set, setup, only, task, ws.guidesFolder(), ws.readGuide)
 		if err != nil {
 			return 0, nil, err
 		}

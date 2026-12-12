@@ -78,6 +78,9 @@ func PreviousReviewedIntents(p Proposal) []obj {
 		if i.Sentence != nil {
 			o = append(o, kv{"sentenceBefore", i.Sentence.Before}, kv{"sentenceAfter", i.Sentence.After})
 		}
+		if len(i.Kinds) > 0 {
+			o = append(o, kv{"kinds", i.Kinds})
+		}
 		if len(i.Views) > 0 {
 			o = append(o, kv{"views", i.Views})
 		}

@@ -1,0 +1,1619 @@
+{
+  "lastro": "proposal/v1",
+  "id": "P-026",
+  "slug": "version-only-the-regression-in-docs",
+  "name": "Versionar só o que vira regressão, em docs/",
+  "description": "Move o estado aplicado (features com provas e demonstrações, mapa, texto das propostas, guias e modelos) para docs/ na raiz, identifica tudo pelo tipo e pelo slug em vez de números, e deixa o resto do .lastro/ fora do git, menos o config.json.",
+  "status": "open",
+  "submittedBy": "Iury",
+  "prose": "# Versionar só o que vira regressão, em docs/\n\nHoje o `.lastro/` versiona quase tudo o que o Lastro gera. No PR da P-024 e da P-025 isso dá uns 40 MB: 1.796\nsnapshots de antes e depois em `.lastro/docs/`, 99 saídas de demonstração em `.lastro/demonstrations/` (vídeos,\ncapturas, JSON), e as propostas com o JSON da revisão, receipts, runs e stages. A regressão de verdade, as features e\nas suas provas, não chega a 2 MB. E a mesma informação aparece duas vezes: uma feature aplicada fica em\n`.lastro/features/` e de novo, com before e after, em `.lastro/docs/<proposta>/<feature>/`.\n\nO que serve à próxima mudança é o estado aplicado: as features e as provas delas. O after de uma mudança vira o before\nda seguinte, e as provas versionadas são a regressão contra a qual as provas novas são comparadas. Esse estado é a\ndocumentação definitiva da aplicação, e por isso vai para a pasta `docs/` da raiz, ao lado do resto da documentação.\nO `.lastro/` passa a guardar só o trabalho local de cada máquina, fora do git.\n\nEsta proposta vem depois da P-007 (use cases viram features) e da P-018 (uma pasta por feature, com as provas dentro).\n\n## O que fica em docs/\n\nA árvore versionada é esta, e só ela:\n\n```\n.lastro/\n  config.json\ndocs/\n  features/\n    index.json\n    <feature-slug>/\n      F-<feature-slug>.json\n      demonstrations/\n      proofs/\n        P-<proof-slug>.F-<feature-slug>.json\n  proposals/\n    P-<proposal-slug>.md\n  demonstrations/\n    D-<kind>.md\n  models/\n    M-<model-slug>.json\n```\n\n- `docs/features/index.json`: o mapa de features, com cada feature, por onde se chega a ela e do que depende.\n- `docs/features/<feature-slug>/`: uma pasta por feature, com o nome igual ao slug. Dentro dela, `F-<feature-slug>.json`\n  traz a descrição completa do que a feature faz hoje; `demonstrations/` guarda as demonstrações do estado atual da\n  feature, que viram o antes da próxima mudança; e `proofs/` guarda as suas provas, uma por arquivo, com o nome\n  `P-<proof-slug>.F-<feature-slug>.json`. As features com as suas provas são a regressão e, juntas, o catálogo de\n  features da aplicação.\n- `docs/proposals/P-<proposal-slug>.md`: o texto de cada proposta, com a prosa e os seus intents, para embasar as\n  próximas e explicar o que mudou e por quê. A proposta não copia as features: quando é aplicada, ela passa a apontar\n  para as features que mudou e as provas que gerou, que ficam só na pasta da feature.\n- `docs/demonstrations/D-<kind>.md`: um guia por tipo de demonstração, que diz como este repositório demonstra esse tipo.\n- `docs/models/M-<model-slug>.json`: os modelos sobre os quais as provas são escritas, um por arquivo.\n\nUma feature aplicada existe em um só lugar, a sua pasta em `docs/features/`.\n\n## Identificadores pelo slug\n\nFeatures, provas, propostas, modelos e guias de demonstração passam a ser identificados pelo prefixo do seu tipo e pelo\nseu slug, e não mais por um número: `F-<feature-slug>`, `P-<proposal-slug>`, `M-<model-slug>`, `D-<kind>`, e uma prova\npor `P-<proof-slug>.F-<feature-slug>`, que diz também a feature que ela protege. Os números de hoje (`F-046`, `P-018`,\n`P-018.PF-01`) deixam de existir, e toda referência entre arquivos (as dependências do mapa, a feature de uma prova, as\nfeatures e as provas para as quais uma proposta aponta) usa os novos identificadores. Um slug é único entre as coisas\ndo mesmo tipo, e o slug de uma prova é único dentro da sua feature. Os intents continuam numerados dentro da proposta\n(`I-01`, `I-02`...).\n\n## O que fica só no disco\n\nA configuração, `.lastro/config.json` (política de revisão, subjects e a pasta de documentação, `docs/` por padrão),\ncontinua versionada: é o único arquivo versionado do `.lastro/`. O resto do `.lastro/` guarda o trabalho em andamento\nde cada máquina, e o `lastro init` o põe no `.gitignore`:\n\n- o registro de cada proposta em aberto (intents com o estado da revisão, decisões, threads e provas pendentes) e os\n  seus stages, runs e receipts;\n- os snapshots de antes e depois;\n- as saídas das demonstrações;\n- os arquivos de handoff do LLM, como hoje.\n\nA revisão continua no app de revisão local, que lê esses arquivos do disco. Revisar, implementar e aplicar uma\nproposta acontecem na mesma máquina; o PR leva o texto da proposta e a diferença das features e das provas em `docs/`.\n\n## Antes e depois sem versionar\n\nDemonstrar o antes e o depois continua possível sempre que se quiser: o antes é construído a partir do código da\nbranch base, o depois a partir do código da mudança, e o resultado fica no disco. As provas novas de uma proposta são\ncomparadas com as provas versionadas das features, que dizem como a aplicação funciona hoje.\n\n## Migração\n\nUm repositório que já versiona o `.lastro/` move as features, as provas, os modelos e o texto das propostas para\n`docs/`, renomeando cada um para o identificador pelo slug, e tira o resto do git sem apagá-lo do disco. O histórico do git não é reescrito. As propostas já aplicadas\nmantêm a prosa e os intents e passam a apontar para as features e as provas que geraram.\n\n## Fora do escopo\n\n- Reescrever o histórico do git para recuperar o espaço que já foi versionado.\n- Mudar como as provas são derivadas ou provadas.",
+  "baseline": "sha256:434e96fd9ed14b6e8327c8241061ac6981a912cf935a1414e50db2a2f8164d7b",
+  "intents": [
+    {
+      "id": "P-026.I-01",
+      "slug": "versioned-tree",
+      "name": "Só docs/ e o config.json são versionados",
+      "description": "A árvore versionada pelo Lastro passa a ser só `.lastro/config.json` e a pasta `docs/` da raiz, com `features/` (o mapa `index.json` e uma pasta por feature), `proposals/`, `demonstrations/` e `models/`; nenhum outro arquivo do Lastro é versionado.",
+      "change": "modify",
+      "feature": "F-046",
+      "provability": "empirical",
+      "source": {
+        "quote": "A árvore versionada é esta, e só ela:",
+        "start": 1159,
+        "end": 1196
+      },
+      "replaces": [],
+      "status": "proposed",
+      "approvals": []
+    },
+    {
+      "id": "P-026.I-02",
+      "slug": "feature-folder-by-slug",
+      "name": "Uma pasta por feature, com o nome do slug",
+      "description": "Cada feature fica em `docs/features/<feature-slug>/`, com o nome da pasta igual ao slug, e a sua descrição completa em `F-<feature-slug>.json` dentro dela.",
+      "change": "modify",
+      "feature": "F-046",
+      "provability": "formal",
+      "source": {
+        "quote": "uma pasta por feature, com o nome igual ao slug",
+        "start": 1643,
+        "end": 1690
+      },
+      "replaces": [
+        {
+          "proof": "P-018.PF-01",
+          "reason": "A feature deixa de ficar em .lastro/features/<id>-<slug>/feature.json: o arquivo passa a ser docs/features/<slug>/F-<slug>.json."
+        }
+      ],
+      "status": "proposed",
+      "approvals": []
+    },
+    {
+      "id": "P-026.I-03",
+      "slug": "feature-demonstrations-folder",
+      "name": "As demonstrações do estado atual ficam na feature",
+      "description": "A pasta de cada feature tem `demonstrations/`, com as demonstrações do estado atual da feature, que viram o antes da próxima mudança.",
+      "change": "modify",
+      "feature": "F-046",
+      "provability": "empirical",
+      "source": {
+        "quote": "guarda as demonstrações do estado atual da",
+        "start": 1802,
+        "end": 1844
+      },
+      "replaces": [],
+      "status": "proposed",
+      "approvals": []
+    },
+    {
+      "id": "P-026.I-04",
+      "slug": "feature-map-index",
+      "name": "O mapa de features em docs/features/index.json",
+      "description": "`docs/features/index.json` guarda o mapa de features: cada feature, por onde se chega a ela (surfaces) e de quais features depende.",
+      "change": "modify",
+      "feature": "F-046",
+      "provability": "formal",
+      "source": {
+        "quote": "o mapa de features, com cada feature, por onde se chega a ela e do que depende",
+        "start": 1528,
+        "end": 1606
+      },
+      "replaces": [],
+      "status": "proposed",
+      "approvals": []
+    },
+    {
+      "id": "P-026.I-05",
+      "slug": "proposal-text-points-to-ids",
+      "name": "A proposta versionada é só o texto, apontando para os ids",
+      "description": "Cada proposta é versionada como `docs/proposals/P-<proposal-slug>.md`, com a prosa e os seus intents; ela não copia as features e, quando é aplicada, passa a apontar pelos identificadores para as features que mudou e as provas que gerou, que ficam só na pasta da feature.",
+      "change": "modify",
+      "feature": "F-046",
+      "provability": "formal",
+      "source": {
+        "quote": "A proposta não copia as features",
+        "start": 2255,
+        "end": 2287
+      },
+      "replaces": [],
+      "status": "proposed",
+      "approvals": []
+    },
+    {
+      "id": "P-026.I-06",
+      "slug": "models-one-per-file",
+      "name": "Um modelo por arquivo em docs/models/",
+      "description": "Os modelos sobre os quais as provas são escritas ficam um por arquivo em `docs/models/M-<model-slug>.json`, e não mais dentro do `.lastro/config.json`.",
+      "change": "modify",
+      "feature": "F-046",
+      "provability": "formal",
+      "source": {
+        "quote": "os modelos sobre os quais as provas são escritas, um por arquivo",
+        "start": 2573,
+        "end": 2637
+      },
+      "replaces": [],
+      "status": "proposed",
+      "approvals": []
+    },
+    {
+      "id": "P-026.I-07",
+      "slug": "demonstration-guides",
+      "name": "Um guia por tipo de demonstração",
+      "description": "`docs/demonstrations/D-<kind>.md` guarda um guia por tipo de demonstração, que diz como este repositório demonstra esse tipo.",
+      "change": "modify",
+      "feature": "F-046",
+      "provability": "empirical",
+      "source": {
+        "quote": "um guia por tipo de demonstração, que diz como este repositório demonstra esse tipo",
+        "start": 2451,
+        "end": 2534
+      },
+      "replaces": [],
+      "status": "proposed",
+      "approvals": []
+    },
+    {
+      "id": "P-026.I-08",
+      "slug": "ids-by-slug",
+      "name": "Identificadores pelo tipo e pelo slug, sem números",
+      "description": "Features, provas, propostas, modelos e guias passam a ser identificados pelo prefixo do tipo e pelo slug: `F-<feature-slug>`, `P-<proposal-slug>`, `M-<model-slug>`, `D-<kind>` e, para uma prova, `P-<proof-slug>.F-<feature-slug>`. Os números (`F-046`, `P-018`, `P-018.PF-01`) deixam de existir, toda referência entre arquivos usa os novos identificadores, um slug é único entre as coisas do mesmo tipo e o de uma prova é único dentro da sua feature; os intents continuam numerados dentro da proposta (`I-01`).",
+      "change": "modify",
+      "feature": "F-046",
+      "provability": "formal",
+      "source": {
+        "quote": "e não mais por um número",
+        "start": 2878,
+        "end": 2902
+      },
+      "replaces": [
+        {
+          "proof": "P-001.PF-01",
+          "reason": "Uma feature nova não recebe mais um número."
+        },
+        {
+          "proof": "P-001.PF-02",
+          "reason": "Uma feature nova não recebe mais um número."
+        },
+        {
+          "proof": "P-007.PF-18",
+          "reason": "Uma feature nova não recebe mais um número."
+        },
+        {
+          "proof": "P-007.PF-23",
+          "reason": "Uma feature nova não recebe mais um número."
+        }
+      ],
+      "status": "proposed",
+      "approvals": [],
+      "views": [
+        {
+          "kind": "table",
+          "title": "Identificadores antes e depois",
+          "fields": [
+            "hoje",
+            "depois"
+          ],
+          "rows": [
+            [
+              "F-046",
+              "F-store-use-cases-and-proposals"
+            ],
+            [
+              "P-018",
+              "P-keep-each-feature-in-a-folder"
+            ],
+            [
+              "P-018.PF-01",
+              "P-feature-json-in-its-folder.F-store-use-cases-and-proposals"
+            ],
+            [
+              "P-018.I-01",
+              "I-01, dentro de P-keep-each-feature-in-a-folder"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "P-026.I-09",
+      "slug": "local-work-off-git",
+      "name": "O trabalho em andamento fica só no disco",
+      "description": "Fora o `config.json`, o `.lastro/` guarda só o trabalho em andamento de cada máquina, fora do git: o registro de cada proposta em aberto (intents com o estado da revisão, decisões, threads e provas pendentes) com os seus stages, runs e receipts, os snapshots de antes e depois, as saídas das demonstrações e os arquivos de handoff do LLM.",
+      "change": "modify",
+      "feature": "F-046",
+      "provability": "empirical",
+      "source": {
+        "quote": "é o único arquivo versionado do `.lastro/`",
+        "start": 3649,
+        "end": 3691
+      },
+      "replaces": [],
+      "status": "proposed",
+      "approvals": []
+    },
+    {
+      "id": "P-026.I-10",
+      "slug": "migrate-this-repository",
+      "name": "Este repositório migra para docs/ sem reescrever o histórico",
+      "description": "O workspace deste repositório é migrado uma vez: as features, as provas, os modelos e o texto das propostas vão para `docs/` com os identificadores pelo slug, o resto sai do git sem ser apagado do disco, o histórico do git não é reescrito, e as propostas já aplicadas mantêm a prosa e os intents e passam a apontar para as features e as provas que geraram.",
+      "change": "modify",
+      "feature": "F-046",
+      "provability": "empirical",
+      "source": {
+        "quote": "O histórico do git não é reescrito.",
+        "start": 4884,
+        "end": 4919
+      },
+      "replaces": [
+        {
+          "proof": "P-018.PF-09",
+          "reason": "O workspace deste repositório deixa de estar em .lastro/features/<id>-<slug>/ e passa a estar em docs/features/<slug>/."
+        }
+      ],
+      "status": "proposed",
+      "approvals": []
+    },
+    {
+      "id": "P-026.I-11",
+      "slug": "proof-file-by-slug",
+      "name": "Cada prova num arquivo nomeado pelo slug",
+      "description": "Cada prova de uma feature fica em `docs/features/<feature-slug>/proofs/P-<proof-slug>.F-<feature-slug>.json`, e só as provas que passaram rodam como regressão.",
+      "change": "modify",
+      "feature": "F-049",
+      "provability": "formal",
+      "source": {
+        "quote": "`P-<proof-slug>.F-<feature-slug>.json`",
+        "start": 1959,
+        "end": 1997
+      },
+      "replaces": [],
+      "status": "proposed",
+      "approvals": []
+    },
+    {
+      "id": "P-026.I-12",
+      "slug": "apply-writes-docs",
+      "name": "O apply escreve em docs/ e liga a proposta aos ids",
+      "description": "`lastro apply` escreve as features e as provas em `docs/features/`, atualiza `docs/features/index.json` e grava em `docs/proposals/P-<proposal-slug>.md` os identificadores das features que mudou e das provas que gerou; o registro da proposta continua só no disco.",
+      "change": "modify",
+      "feature": "F-050",
+      "provability": "formal",
+      "source": {
+        "quote": "quando é aplicada, ela passa a apontar",
+        "start": 2289,
+        "end": 2327
+      },
+      "replaces": [],
+      "status": "proposed",
+      "approvals": []
+    },
+    {
+      "id": "P-026.I-13",
+      "slug": "derived-proofs-by-slug",
+      "name": "Provas derivadas de uma feature nomeadas pelo slug",
+      "description": "`lastro derive --features` recebe slugs de features e escreve cada prova derivada como `P-<proof-slug>.F-<feature-slug>.json` na pasta `proofs/` da feature, em vez de numerá-la (`F-003.PF-01`).",
+      "change": "modify",
+      "feature": "F-054",
+      "provability": "formal",
+      "source": {
+        "quote": "uma prova\npor `P-<proof-slug>.F-<feature-slug>`",
+        "start": 2977,
+        "end": 3024
+      },
+      "replaces": [
+        {
+          "proof": "P-004.PF-07",
+          "reason": "A prova derivada não é mais numerada depois das existentes: é identificada pelo seu slug."
+        },
+        {
+          "proof": "P-007.PF-24",
+          "reason": "A prova derivada não é mais numerada depois das existentes: é identificada pelo seu slug."
+        }
+      ],
+      "status": "proposed",
+      "approvals": []
+    },
+    {
+      "id": "P-026.I-14",
+      "slug": "sdks-share-docs",
+      "name": "Os três CLIs compartilham docs/ e o .lastro/",
+      "description": "Os CLIs em TypeScript, .NET e Go leem e escrevem a mesma árvore `docs/` e o mesmo `.lastro/`, com os mesmos arquivos e hashes.",
+      "change": "modify",
+      "feature": "F-036",
+      "provability": "formal",
+      "source": {
+        "quote": "Esse estado é a\ndocumentação definitiva da aplicação",
+        "start": 802,
+        "end": 854
+      },
+      "replaces": [],
+      "status": "proposed",
+      "approvals": []
+    },
+    {
+      "id": "P-026.I-15",
+      "slug": "init-ignores-local-work",
+      "name": "O init põe o trabalho local no .gitignore",
+      "description": "`lastro init` cria `docs/` e põe no `.gitignore` tudo o que fica no `.lastro/`, menos o `config.json`.",
+      "change": "modify",
+      "feature": "F-030",
+      "provability": "empirical",
+      "source": {
+        "quote": "o `lastro init` o põe no `.gitignore`",
+        "start": 3765,
+        "end": 3802
+      },
+      "replaces": [],
+      "status": "proposed",
+      "approvals": []
+    }
+  ],
+  "features": [
+    {
+      "feature": "F-046",
+      "slug": "store-use-cases-and-proposals",
+      "change": "modify",
+      "name": "Store features and proposals",
+      "before": "The workspace keeps each feature in its own folder, .lastro/features/<id>-<slug>/, holding feature.json (id, slug, name, description, history) and a proofs/ folder with one file per proof of that feature, proofs/<proof-id>-<slug>.json; features are flat (a feature folder never holds another feature). Each proposal lives in .lastro/proposals/<id>-<slug>.json with its receipt next to it. Features are numbered F-001, F-002... and proposals P-001, P-002... with the next free number, never reused even after a removal; intents and proofs are numbered inside their proposal (P-007.I-03, P-007.PF-05) and keep that id when a proof moves into its feature; proofs derived straight from a feature are numbered inside it (F-003.PF-01). Slugs are kebab-case and stable: a rename changes only the name. .lastro/proof/ is not used and there is no reader for the old layout: this repository's workspace was moved once. Every SDK, the CLIs, the review app, the plugin and the docs read and write this layout, and the TypeScript, Go and .NET SDKs write identical files and hashes.",
+      "after": "O Lastro versiona só `.lastro/config.json` (política de revisão, subjects e a pasta de documentação, `docs/` por padrão) e a pasta `docs/` da raiz. Em `docs/features/`, `index.json` é o mapa de features (cada feature, por onde se chega a ela e de quais features depende) e cada feature tem a sua pasta `docs/features/<feature-slug>/`, com `F-<feature-slug>.json` (slug, nome, descrição completa do que a feature faz hoje e histórico), `demonstrations/` com as demonstrações do seu estado atual, que viram o antes da próxima mudança, e `proofs/` com as suas provas; as features são planas. Cada proposta é versionada como `docs/proposals/P-<proposal-slug>.md`, com a prosa e os intents, sem copiar as features: aplicada, aponta pelos identificadores para as features que mudou e as provas que gerou. `docs/demonstrations/D-<kind>.md` guarda um guia por tipo de demonstração e `docs/models/M-<model-slug>.json` um modelo por arquivo. Tudo é identificado pelo prefixo do tipo e pelo slug (`F-`, `P-`, `M-`, `D-`, e `P-<proof-slug>.F-<feature-slug>` para uma prova), sem números; um slug é único no seu tipo, o de uma prova dentro da sua feature, os slugs são kebab-case e estáveis, e os intents são numerados dentro da proposta (`I-01`). O resto do `.lastro/` é o trabalho local de cada máquina, fora do git: o registro das propostas em aberto com stages, runs e receipts, os snapshots de antes e depois, as saídas das demonstrações e os arquivos de handoff do LLM. Este repositório foi migrado uma vez, sem reescrever o histórico do git, e não há leitor para os layouts antigos. Todos os SDKs, os CLIs, o app de revisão, o plugin e a documentação leem e escrevem esse layout, e os SDKs em TypeScript, Go e .NET escrevem os mesmos arquivos e hashes.",
+      "intents": [
+        "P-026.I-01",
+        "P-026.I-02",
+        "P-026.I-03",
+        "P-026.I-04",
+        "P-026.I-05",
+        "P-026.I-06",
+        "P-026.I-07",
+        "P-026.I-08",
+        "P-026.I-09",
+        "P-026.I-10"
+      ]
+    },
+    {
+      "feature": "F-049",
+      "slug": "keep-proofs-in-use-cases",
+      "change": "modify",
+      "name": "Keep proofs as regression tests",
+      "before": "A proof that passed belongs to its feature and is stored in that feature's folder, .lastro/features/<id>-<slug>/proofs/<proof-id>-<slug>.json, with its id, slug, name, description, model, subject, check, status and verdict, and the intent and proposal it came from when it came from one; the folder that holds a proof names its feature. Only passed proofs run as regression tests; a pending or failed proof does not, and a proposal's proofs stay in the proposal until apply. prove(proposal) runs the proposal's pending proofs and the proofs of every feature except the ones the proposal supersedes, so a change that breaks any feature fails as a regression, on a touched feature or not; a superseded proof that still passes is noted, since the behavior may not have changed; failures go back to the implementer through feedback. lastro regress runs every feature's proofs alone, for example in CI. A feature with no proofs yet is reported as unproved rather than failing.",
+      "after": "Uma prova que passou pertence à sua feature e fica em `docs/features/<feature-slug>/proofs/P-<proof-slug>.F-<feature-slug>.json`, com o seu slug, nome, descrição, modelo, subject, check, status e veredito, e a proposta e o intent de onde veio, quando veio de um; o nome do arquivo e a pasta dizem a feature. Só as provas que passaram rodam como regressão; uma prova pendente ou que falhou não roda, e as provas de uma proposta ficam no registro local da proposta até o apply. prove(proposal) roda as provas pendentes da proposta e as provas de todas as features, menos as que a proposta substitui, de modo que uma mudança que quebre qualquer feature falha como regressão, tocada ou não; uma prova substituída que ainda passa é anotada, porque o comportamento pode não ter mudado; as falhas voltam para quem implementa pelo feedback. `lastro regress` roda sozinho as provas de todas as features, por exemplo no CI. Uma feature ainda sem provas é relatada como não provada, sem falhar.",
+      "intents": [
+        "P-026.I-11"
+      ]
+    },
+    {
+      "feature": "F-050",
+      "slug": "apply-proposal",
+      "change": "modify",
+      "name": "Apply a proposal",
+      "before": "apply(proposal), in the library and as lastro apply <proposal>, refuses unless the proposal is approved, unchanged since approval, has no open decision, and every proof, new and regression, passes. It then writes each resulting feature (creates the folder and feature.json of an added feature, replaces the description and name, or deletes the whole folder of a removed feature), writes each passing proof into its feature's proofs/ folder as a regression test, deletes the files of the superseded proofs, appends the proposal id to each touched feature's history, records the new baseline hash in the receipt and sets the proposal's status to applied. Until apply, a proposal's proofs stay inside the proposal and never run as regression tests.",
+      "after": "apply(proposal), na biblioteca e como `lastro apply <proposal>`, recusa a menos que a proposta esteja aprovada, sem mudança desde a aprovação, sem decisão aberta, e que todas as provas, novas e de regressão, passem. Então escreve cada feature resultante em `docs/features/` (cria a pasta e o `F-<feature-slug>.json` de uma feature adicionada, substitui a descrição e o nome, ou apaga a pasta inteira de uma feature removida), escreve cada prova que passou na pasta `proofs/` da sua feature como teste de regressão, apaga os arquivos das provas substituídas, atualiza `docs/features/index.json`, acrescenta a proposta ao histórico de cada feature tocada, grava em `docs/proposals/P-<proposal-slug>.md` os identificadores das features que mudou e das provas que gerou, registra o novo hash do baseline no receipt local e marca a proposta como aplicada. Até o apply, as provas de uma proposta ficam no seu registro local e nunca rodam como regressão.",
+      "intents": [
+        "P-026.I-12"
+      ]
+    },
+    {
+      "feature": "F-054",
+      "slug": "derive-proofs-from-use-cases",
+      "change": "modify",
+      "name": "Derive proofs from the established features",
+      "before": "lastro derive --features derives proofs straight from the established features, with no proposal and no intents: by default for every feature that has no proofs, or for the ids it is given (--features F-003,F-016). The derive step reads each feature's description, the models and subjects declared in .lastro/config.json and the proofs other features already have, and writes pending proofs numbered inside their feature (F-003.PF-01) into that feature's proofs/ folder, each top-level condition (and each scenario) with a `because` quote copied from the feature's description; a quote not found verbatim rejects the answer. A feature the models cannot express gets no proof and is listed as unprovable with the reason. A feature that already has proofs is refused: its proofs change only through a proposal. lastro prove --features runs the pending proofs of the features together with every passed proof. A pending proof that passes becomes passed and from then on runs as a regression test, in prove and in lastro regress. A pending proof that fails stays failed and is reported with the note that the code is the reference: either the description is wrong, and a proposal fixes it, or the code has a bug the user decides about; it never goes back to the code as feedback. There is no --usecases option.",
+      "after": "`lastro derive --features` deriva provas direto das features estabelecidas, sem proposta e sem intents: por padrão para toda feature sem provas, ou para os slugs que recebe (`--features F-extract-intents,F-prove-exhaustively`). O passo de derivação lê a descrição de cada feature, os modelos de `docs/models/` e os subjects declarados no `.lastro/config.json` e as provas que as outras features já têm, e escreve provas pendentes, cada uma identificada pelo seu slug, como `P-<proof-slug>.F-<feature-slug>.json` na pasta `proofs/` da feature, cada condição de topo (e cada cenário) com uma citação `because` copiada da descrição da feature; uma citação que não é encontrada literalmente rejeita a resposta. Uma feature que os modelos não conseguem expressar não ganha prova e é listada como não provável, com o motivo. Uma feature que já tem provas é recusada: as provas dela só mudam por uma proposta. `lastro prove --features` roda as provas pendentes das features junto com todas as que passaram. Uma prova pendente que passa vira passada e daí em diante roda como regressão, no prove e no `lastro regress`. Uma prova pendente que falha fica como falha e é relatada com a nota de que o código é a referência: ou a descrição está errada, e uma proposta a corrige, ou o código tem um bug sobre o qual o usuário decide; ela nunca volta para o código como feedback. Não há opção --usecases.",
+      "intents": [
+        "P-026.I-13"
+      ]
+    },
+    {
+      "feature": "F-036",
+      "slug": "share-workspace-across-sdks",
+      "change": "modify",
+      "name": "Share one workspace across CLIs",
+      "before": "The TypeScript, .NET and Go CLIs read and write the same .lastro/ files (config.json, features/, proof/, proposals/ and llm/), so one can propose, another review, and a third derive, prove and apply. A proposal approved by one SDK has a valid approval hash for the others, and proofs and baselines hash the same in all three.",
+      "after": "Os CLIs em TypeScript, .NET e Go leem e escrevem os mesmos arquivos: em `docs/`, as features com as suas provas, o mapa, as propostas, os guias e os modelos; em `.lastro/`, o `config.json`, o registro local das propostas e o `llm/`. Assim um pode propor, outro revisar e um terceiro derivar, provar e aplicar. Uma proposta aprovada por um SDK tem um hash de aprovação válido nos outros, e provas e baselines têm o mesmo hash nos três.",
+      "intents": [
+        "P-026.I-14"
+      ]
+    },
+    {
+      "feature": "F-030",
+      "slug": "run-pipeline-from-cli",
+      "change": "modify",
+      "name": "Run the pipeline from a CLI",
+      "before": "The CLIs (lastro in TypeScript and .NET, lastro-go in Go) run init --model model.json [--approvals N], propose <prose-file> [--section <heading>] [--as <submitter>], status [<proposal>], review <proposal> --as <name> approve|approve-all|amend|reject|answer|comment|resolve, derive <proposal>, prove <proposal>, feedback <proposal>, apply <proposal>, regress and show <proof-id> [--json], which prints one proof's readable notation from the open proposal or from .lastro/proof/ (with --json, the text and the map from each line to its quote). Each prints one JSON object and keeps state in a workspace directory (default .lastro, --dir to change): config.json (models, subjects and the review block), features/, proposals/ with each proposal's receipt, and llm/. init --approvals writes review.approvals. Exit codes: 0 ok, 1 not ok (review pending, contradictions, failing proofs or regressions, apply refused), 2 usage or error, 3 an LLM answer is needed. derive refuses while review is pending and, on contradictions, writes the returned decisions into the proposal.",
+      "after": "Os CLIs (lastro em TypeScript e .NET, lastro-go em Go) rodam init --model model.json [--approvals N], propose <prose-file> [--section <heading>] [--as <submitter>], status [<proposal>], review <proposal> --as <name> approve|approve-all|amend|reject|answer|comment|resolve, derive <proposal>, prove <proposal>, feedback <proposal>, apply <proposal>, regress e show <proof-id> [--json], que imprime a notação legível de uma prova da proposta aberta ou da pasta `proofs/` de uma feature em `docs/features/` (com --json, o texto e o mapa de cada linha para a sua citação). Cada um imprime um objeto JSON. O estado versionado fica em `docs/` (features com provas, mapa, propostas, guias e modelos) e em `.lastro/config.json` (subjects e o bloco de revisão); o trabalho local fica no resto do diretório do workspace (padrão .lastro, --dir para mudar): o registro das propostas com os seus receipts, e `llm/`. init cria `docs/`, põe no `.gitignore` tudo o que fica no `.lastro/` menos o `config.json`, e com --approvals escreve review.approvals. Códigos de saída: 0 ok, 1 não ok (revisão pendente, contradições, provas ou regressões falhando, apply recusado), 2 uso ou erro, 3 uma resposta do LLM é necessária. derive recusa enquanto a revisão está pendente e, em contradições, escreve as decisões devolvidas na proposta.",
+      "intents": [
+        "P-026.I-15"
+      ]
+    }
+  ],
+  "decisions": [
+    {
+      "id": "D1",
+      "slug": "feature-demonstrations",
+      "name": "O que fica nas demonstrações da feature",
+      "origin": "extraction",
+      "question": "O que a pasta demonstrations/ de cada feature guarda, se os snapshots de antes e depois não são versionados?",
+      "options": [
+        {
+          "label": "O after aplicado",
+          "consequence": "O apply copia as demonstrações do after de cada feature tocada para a pasta dela, e elas viram o antes da próxima mudança."
+        },
+        {
+          "label": "Só o que se gera à mão",
+          "consequence": "A pasta existe, mas o Lastro não escreve nela; quem quiser guarda ali demonstrações geradas pelos guias."
+        },
+        {
+          "label": "Nada versionado",
+          "consequence": "A pasta sai da árvore: toda demonstração, inclusive a do estado atual, fica só no disco."
+        }
+      ],
+      "recommended": 0,
+      "intents": [
+        "P-026.I-03"
+      ]
+    }
+  ],
+  "threads": [],
+  "notPromised": [
+    "Provas e propostas usam o mesmo prefixo P-; uma prova se distingue por carregar .F-<feature-slug> no identificador.",
+    "O nome de um modelo em M-<model-slug> segue o nome que o modelo já tem.",
+    "Os tipos de demonstração e os seus guias vêm com a proposta de tipos de intent; esta só define onde os guias ficam.",
+    "Recuperar o espaço que já está no histórico do git."
+  ],
+  "policy": {
+    "approvals": 1,
+    "submitterCanApprove": true
+  },
+  "proofs": [],
+  "supersedes": [],
+  "snapshots": [
+    {
+      "intent": "P-026.I-15",
+      "feature": "F-030",
+      "kind": "examples",
+      "side": "before",
+      "path": "docs/P-026/F-030/I-15/before/examples-cli_exits.json",
+      "sha256": "f40453d095a36e12479354815e7c939bd1446cea93c96465c49b3e1984dcd621"
+    },
+    {
+      "intent": "P-026.I-15",
+      "feature": "F-030",
+      "kind": "examples",
+      "side": "before",
+      "path": "docs/P-026/F-030/I-15/before/examples-show_command.json",
+      "sha256": "de55d1de910b868bda4872515e2a23ca73434241bf40f865e32a058a46ace4e7"
+    },
+    {
+      "intent": "P-026.I-15",
+      "feature": "F-030",
+      "kind": "contract",
+      "side": "before",
+      "path": "docs/P-026/F-030/I-15/before/model-cli_exits.json",
+      "sha256": "89bf97cbbf9e229ec40456e4d22829578facad36bb47bb2c9ffd4721b6615d57"
+    },
+    {
+      "intent": "P-026.I-15",
+      "feature": "F-030",
+      "kind": "contract",
+      "side": "before",
+      "path": "docs/P-026/F-030/I-15/before/model-show_command.json",
+      "sha256": "913ec9192944a6764070a1baac8cc506b529b0d3393d6e4e42d11c1453880999"
+    },
+    {
+      "intent": "P-026.I-14",
+      "feature": "F-036",
+      "kind": "examples",
+      "side": "before",
+      "path": "docs/P-026/F-036/I-14/before/examples-proof_files.json",
+      "sha256": "37780b003a080aa4ee337fd350a08e7331a1d83cc076957278de5024c8837ca8"
+    },
+    {
+      "intent": "P-026.I-14",
+      "feature": "F-036",
+      "kind": "contract",
+      "side": "before",
+      "path": "docs/P-026/F-036/I-14/before/model-proof_files.json",
+      "sha256": "84d405bac87f027e31a625f211d12e1e1359c27b2ad7b79f9df2604d0fad81c5"
+    },
+    {
+      "intent": "P-026.I-01",
+      "feature": "F-046",
+      "kind": "examples",
+      "side": "before",
+      "path": "docs/P-026/F-046/I-01/before/examples-feature_folder.json",
+      "sha256": "7e00178143ee5f022d998ba65c46489688e1b4210fd47ff2c3a93f97156040f5"
+    },
+    {
+      "intent": "P-026.I-01",
+      "feature": "F-046",
+      "kind": "examples",
+      "side": "before",
+      "path": "docs/P-026/F-046/I-01/before/examples-layout_readers.json",
+      "sha256": "6e70a68a21fb98989e239ae117f7c5e9059fbd2e6baec5a93ab28c0cabb6a144"
+    },
+    {
+      "intent": "P-026.I-01",
+      "feature": "F-046",
+      "kind": "examples",
+      "side": "before",
+      "path": "docs/P-026/F-046/I-01/before/examples-next_feature_id.json",
+      "sha256": "c5d9018ad0223b722cab58141491a2d4fc2d291c80b4893da7420099e9903252"
+    },
+    {
+      "intent": "P-026.I-01",
+      "feature": "F-046",
+      "kind": "examples",
+      "side": "before",
+      "path": "docs/P-026/F-046/I-01/before/examples-proof_files.json",
+      "sha256": "37780b003a080aa4ee337fd350a08e7331a1d83cc076957278de5024c8837ca8"
+    },
+    {
+      "intent": "P-026.I-01",
+      "feature": "F-046",
+      "kind": "examples",
+      "side": "before",
+      "path": "docs/P-026/F-046/I-01/before/examples-repo_layout.json",
+      "sha256": "fdcc6462a526a267c240046b61d76fdaa3e91f8af047b0905a479f4619a20b4d"
+    },
+    {
+      "intent": "P-026.I-01",
+      "feature": "F-046",
+      "kind": "examples",
+      "side": "before",
+      "path": "docs/P-026/F-046/I-01/before/examples-slug_check.json",
+      "sha256": "b172ef03a050dd900a593aa72f12efe8fce56baa814a2dce86871fff5157e306"
+    },
+    {
+      "intent": "P-026.I-01",
+      "feature": "F-046",
+      "kind": "contract",
+      "side": "before",
+      "path": "docs/P-026/F-046/I-01/before/model-feature_folder.json",
+      "sha256": "b9295c9722defd0ef1aca348bda10f11b3d31fb243c7bf289f9ef3befeabf5da"
+    },
+    {
+      "intent": "P-026.I-01",
+      "feature": "F-046",
+      "kind": "contract",
+      "side": "before",
+      "path": "docs/P-026/F-046/I-01/before/model-layout_readers.json",
+      "sha256": "7162f8b1ca94365c9c8d2cdd0eef09e1b145a6269b27cc7564dc588992f16ae7"
+    },
+    {
+      "intent": "P-026.I-01",
+      "feature": "F-046",
+      "kind": "contract",
+      "side": "before",
+      "path": "docs/P-026/F-046/I-01/before/model-next_feature_id.json",
+      "sha256": "4357eea8232bbf885859e5ee638035e4b2df3a9398988aececbda5bf42aa3d60"
+    },
+    {
+      "intent": "P-026.I-01",
+      "feature": "F-046",
+      "kind": "contract",
+      "side": "before",
+      "path": "docs/P-026/F-046/I-01/before/model-proof_files.json",
+      "sha256": "84d405bac87f027e31a625f211d12e1e1359c27b2ad7b79f9df2604d0fad81c5"
+    },
+    {
+      "intent": "P-026.I-01",
+      "feature": "F-046",
+      "kind": "contract",
+      "side": "before",
+      "path": "docs/P-026/F-046/I-01/before/model-repo_layout.json",
+      "sha256": "5fafbec32871962577755f93b69cda54c6c9e66ef6074e7383410cefedc34a5d"
+    },
+    {
+      "intent": "P-026.I-01",
+      "feature": "F-046",
+      "kind": "contract",
+      "side": "before",
+      "path": "docs/P-026/F-046/I-01/before/model-slug_check.json",
+      "sha256": "92aabcfe103e382885ca17b70a3afc75bcc47ba1b061905cfb23973d73d983e1"
+    },
+    {
+      "intent": "P-026.I-02",
+      "feature": "F-046",
+      "kind": "examples",
+      "side": "before",
+      "path": "docs/P-026/F-046/I-02/before/examples-feature_folder.json",
+      "sha256": "7e00178143ee5f022d998ba65c46489688e1b4210fd47ff2c3a93f97156040f5"
+    },
+    {
+      "intent": "P-026.I-02",
+      "feature": "F-046",
+      "kind": "examples",
+      "side": "before",
+      "path": "docs/P-026/F-046/I-02/before/examples-layout_readers.json",
+      "sha256": "6e70a68a21fb98989e239ae117f7c5e9059fbd2e6baec5a93ab28c0cabb6a144"
+    },
+    {
+      "intent": "P-026.I-02",
+      "feature": "F-046",
+      "kind": "examples",
+      "side": "before",
+      "path": "docs/P-026/F-046/I-02/before/examples-next_feature_id.json",
+      "sha256": "c5d9018ad0223b722cab58141491a2d4fc2d291c80b4893da7420099e9903252"
+    },
+    {
+      "intent": "P-026.I-02",
+      "feature": "F-046",
+      "kind": "examples",
+      "side": "before",
+      "path": "docs/P-026/F-046/I-02/before/examples-proof_files.json",
+      "sha256": "37780b003a080aa4ee337fd350a08e7331a1d83cc076957278de5024c8837ca8"
+    },
+    {
+      "intent": "P-026.I-02",
+      "feature": "F-046",
+      "kind": "examples",
+      "side": "before",
+      "path": "docs/P-026/F-046/I-02/before/examples-repo_layout.json",
+      "sha256": "fdcc6462a526a267c240046b61d76fdaa3e91f8af047b0905a479f4619a20b4d"
+    },
+    {
+      "intent": "P-026.I-02",
+      "feature": "F-046",
+      "kind": "examples",
+      "side": "before",
+      "path": "docs/P-026/F-046/I-02/before/examples-slug_check.json",
+      "sha256": "b172ef03a050dd900a593aa72f12efe8fce56baa814a2dce86871fff5157e306"
+    },
+    {
+      "intent": "P-026.I-02",
+      "feature": "F-046",
+      "kind": "contract",
+      "side": "before",
+      "path": "docs/P-026/F-046/I-02/before/model-feature_folder.json",
+      "sha256": "b9295c9722defd0ef1aca348bda10f11b3d31fb243c7bf289f9ef3befeabf5da"
+    },
+    {
+      "intent": "P-026.I-02",
+      "feature": "F-046",
+      "kind": "contract",
+      "side": "before",
+      "path": "docs/P-026/F-046/I-02/before/model-layout_readers.json",
+      "sha256": "7162f8b1ca94365c9c8d2cdd0eef09e1b145a6269b27cc7564dc588992f16ae7"
+    },
+    {
+      "intent": "P-026.I-02",
+      "feature": "F-046",
+      "kind": "contract",
+      "side": "before",
+      "path": "docs/P-026/F-046/I-02/before/model-next_feature_id.json",
+      "sha256": "4357eea8232bbf885859e5ee638035e4b2df3a9398988aececbda5bf42aa3d60"
+    },
+    {
+      "intent": "P-026.I-02",
+      "feature": "F-046",
+      "kind": "contract",
+      "side": "before",
+      "path": "docs/P-026/F-046/I-02/before/model-proof_files.json",
+      "sha256": "84d405bac87f027e31a625f211d12e1e1359c27b2ad7b79f9df2604d0fad81c5"
+    },
+    {
+      "intent": "P-026.I-02",
+      "feature": "F-046",
+      "kind": "contract",
+      "side": "before",
+      "path": "docs/P-026/F-046/I-02/before/model-repo_layout.json",
+      "sha256": "5fafbec32871962577755f93b69cda54c6c9e66ef6074e7383410cefedc34a5d"
+    },
+    {
+      "intent": "P-026.I-02",
+      "feature": "F-046",
+      "kind": "contract",
+      "side": "before",
+      "path": "docs/P-026/F-046/I-02/before/model-slug_check.json",
+      "sha256": "92aabcfe103e382885ca17b70a3afc75bcc47ba1b061905cfb23973d73d983e1"
+    },
+    {
+      "intent": "P-026.I-03",
+      "feature": "F-046",
+      "kind": "examples",
+      "side": "before",
+      "path": "docs/P-026/F-046/I-03/before/examples-feature_folder.json",
+      "sha256": "7e00178143ee5f022d998ba65c46489688e1b4210fd47ff2c3a93f97156040f5"
+    },
+    {
+      "intent": "P-026.I-03",
+      "feature": "F-046",
+      "kind": "examples",
+      "side": "before",
+      "path": "docs/P-026/F-046/I-03/before/examples-layout_readers.json",
+      "sha256": "6e70a68a21fb98989e239ae117f7c5e9059fbd2e6baec5a93ab28c0cabb6a144"
+    },
+    {
+      "intent": "P-026.I-03",
+      "feature": "F-046",
+      "kind": "examples",
+      "side": "before",
+      "path": "docs/P-026/F-046/I-03/before/examples-next_feature_id.json",
+      "sha256": "c5d9018ad0223b722cab58141491a2d4fc2d291c80b4893da7420099e9903252"
+    },
+    {
+      "intent": "P-026.I-03",
+      "feature": "F-046",
+      "kind": "examples",
+      "side": "before",
+      "path": "docs/P-026/F-046/I-03/before/examples-proof_files.json",
+      "sha256": "37780b003a080aa4ee337fd350a08e7331a1d83cc076957278de5024c8837ca8"
+    },
+    {
+      "intent": "P-026.I-03",
+      "feature": "F-046",
+      "kind": "examples",
+      "side": "before",
+      "path": "docs/P-026/F-046/I-03/before/examples-repo_layout.json",
+      "sha256": "fdcc6462a526a267c240046b61d76fdaa3e91f8af047b0905a479f4619a20b4d"
+    },
+    {
+      "intent": "P-026.I-03",
+      "feature": "F-046",
+      "kind": "examples",
+      "side": "before",
+      "path": "docs/P-026/F-046/I-03/before/examples-slug_check.json",
+      "sha256": "b172ef03a050dd900a593aa72f12efe8fce56baa814a2dce86871fff5157e306"
+    },
+    {
+      "intent": "P-026.I-03",
+      "feature": "F-046",
+      "kind": "contract",
+      "side": "before",
+      "path": "docs/P-026/F-046/I-03/before/model-feature_folder.json",
+      "sha256": "b9295c9722defd0ef1aca348bda10f11b3d31fb243c7bf289f9ef3befeabf5da"
+    },
+    {
+      "intent": "P-026.I-03",
+      "feature": "F-046",
+      "kind": "contract",
+      "side": "before",
+      "path": "docs/P-026/F-046/I-03/before/model-layout_readers.json",
+      "sha256": "7162f8b1ca94365c9c8d2cdd0eef09e1b145a6269b27cc7564dc588992f16ae7"
+    },
+    {
+      "intent": "P-026.I-03",
+      "feature": "F-046",
+      "kind": "contract",
+      "side": "before",
+      "path": "docs/P-026/F-046/I-03/before/model-next_feature_id.json",
+      "sha256": "4357eea8232bbf885859e5ee638035e4b2df3a9398988aececbda5bf42aa3d60"
+    },
+    {
+      "intent": "P-026.I-03",
+      "feature": "F-046",
+      "kind": "contract",
+      "side": "before",
+      "path": "docs/P-026/F-046/I-03/before/model-proof_files.json",
+      "sha256": "84d405bac87f027e31a625f211d12e1e1359c27b2ad7b79f9df2604d0fad81c5"
+    },
+    {
+      "intent": "P-026.I-03",
+      "feature": "F-046",
+      "kind": "contract",
+      "side": "before",
+      "path": "docs/P-026/F-046/I-03/before/model-repo_layout.json",
+      "sha256": "5fafbec32871962577755f93b69cda54c6c9e66ef6074e7383410cefedc34a5d"
+    },
+    {
+      "intent": "P-026.I-03",
+      "feature": "F-046",
+      "kind": "contract",
+      "side": "before",
+      "path": "docs/P-026/F-046/I-03/before/model-slug_check.json",
+      "sha256": "92aabcfe103e382885ca17b70a3afc75bcc47ba1b061905cfb23973d73d983e1"
+    },
+    {
+      "intent": "P-026.I-04",
+      "feature": "F-046",
+      "kind": "examples",
+      "side": "before",
+      "path": "docs/P-026/F-046/I-04/before/examples-feature_folder.json",
+      "sha256": "7e00178143ee5f022d998ba65c46489688e1b4210fd47ff2c3a93f97156040f5"
+    },
+    {
+      "intent": "P-026.I-04",
+      "feature": "F-046",
+      "kind": "examples",
+      "side": "before",
+      "path": "docs/P-026/F-046/I-04/before/examples-layout_readers.json",
+      "sha256": "6e70a68a21fb98989e239ae117f7c5e9059fbd2e6baec5a93ab28c0cabb6a144"
+    },
+    {
+      "intent": "P-026.I-04",
+      "feature": "F-046",
+      "kind": "examples",
+      "side": "before",
+      "path": "docs/P-026/F-046/I-04/before/examples-next_feature_id.json",
+      "sha256": "c5d9018ad0223b722cab58141491a2d4fc2d291c80b4893da7420099e9903252"
+    },
+    {
+      "intent": "P-026.I-04",
+      "feature": "F-046",
+      "kind": "examples",
+      "side": "before",
+      "path": "docs/P-026/F-046/I-04/before/examples-proof_files.json",
+      "sha256": "37780b003a080aa4ee337fd350a08e7331a1d83cc076957278de5024c8837ca8"
+    },
+    {
+      "intent": "P-026.I-04",
+      "feature": "F-046",
+      "kind": "examples",
+      "side": "before",
+      "path": "docs/P-026/F-046/I-04/before/examples-repo_layout.json",
+      "sha256": "fdcc6462a526a267c240046b61d76fdaa3e91f8af047b0905a479f4619a20b4d"
+    },
+    {
+      "intent": "P-026.I-04",
+      "feature": "F-046",
+      "kind": "examples",
+      "side": "before",
+      "path": "docs/P-026/F-046/I-04/before/examples-slug_check.json",
+      "sha256": "b172ef03a050dd900a593aa72f12efe8fce56baa814a2dce86871fff5157e306"
+    },
+    {
+      "intent": "P-026.I-04",
+      "feature": "F-046",
+      "kind": "contract",
+      "side": "before",
+      "path": "docs/P-026/F-046/I-04/before/model-feature_folder.json",
+      "sha256": "b9295c9722defd0ef1aca348bda10f11b3d31fb243c7bf289f9ef3befeabf5da"
+    },
+    {
+      "intent": "P-026.I-04",
+      "feature": "F-046",
+      "kind": "contract",
+      "side": "before",
+      "path": "docs/P-026/F-046/I-04/before/model-layout_readers.json",
+      "sha256": "7162f8b1ca94365c9c8d2cdd0eef09e1b145a6269b27cc7564dc588992f16ae7"
+    },
+    {
+      "intent": "P-026.I-04",
+      "feature": "F-046",
+      "kind": "contract",
+      "side": "before",
+      "path": "docs/P-026/F-046/I-04/before/model-next_feature_id.json",
+      "sha256": "4357eea8232bbf885859e5ee638035e4b2df3a9398988aececbda5bf42aa3d60"
+    },
+    {
+      "intent": "P-026.I-04",
+      "feature": "F-046",
+      "kind": "contract",
+      "side": "before",
+      "path": "docs/P-026/F-046/I-04/before/model-proof_files.json",
+      "sha256": "84d405bac87f027e31a625f211d12e1e1359c27b2ad7b79f9df2604d0fad81c5"
+    },
+    {
+      "intent": "P-026.I-04",
+      "feature": "F-046",
+      "kind": "contract",
+      "side": "before",
+      "path": "docs/P-026/F-046/I-04/before/model-repo_layout.json",
+      "sha256": "5fafbec32871962577755f93b69cda54c6c9e66ef6074e7383410cefedc34a5d"
+    },
+    {
+      "intent": "P-026.I-04",
+      "feature": "F-046",
+      "kind": "contract",
+      "side": "before",
+      "path": "docs/P-026/F-046/I-04/before/model-slug_check.json",
+      "sha256": "92aabcfe103e382885ca17b70a3afc75bcc47ba1b061905cfb23973d73d983e1"
+    },
+    {
+      "intent": "P-026.I-05",
+      "feature": "F-046",
+      "kind": "examples",
+      "side": "before",
+      "path": "docs/P-026/F-046/I-05/before/examples-feature_folder.json",
+      "sha256": "7e00178143ee5f022d998ba65c46489688e1b4210fd47ff2c3a93f97156040f5"
+    },
+    {
+      "intent": "P-026.I-05",
+      "feature": "F-046",
+      "kind": "examples",
+      "side": "before",
+      "path": "docs/P-026/F-046/I-05/before/examples-layout_readers.json",
+      "sha256": "6e70a68a21fb98989e239ae117f7c5e9059fbd2e6baec5a93ab28c0cabb6a144"
+    },
+    {
+      "intent": "P-026.I-05",
+      "feature": "F-046",
+      "kind": "examples",
+      "side": "before",
+      "path": "docs/P-026/F-046/I-05/before/examples-next_feature_id.json",
+      "sha256": "c5d9018ad0223b722cab58141491a2d4fc2d291c80b4893da7420099e9903252"
+    },
+    {
+      "intent": "P-026.I-05",
+      "feature": "F-046",
+      "kind": "examples",
+      "side": "before",
+      "path": "docs/P-026/F-046/I-05/before/examples-proof_files.json",
+      "sha256": "37780b003a080aa4ee337fd350a08e7331a1d83cc076957278de5024c8837ca8"
+    },
+    {
+      "intent": "P-026.I-05",
+      "feature": "F-046",
+      "kind": "examples",
+      "side": "before",
+      "path": "docs/P-026/F-046/I-05/before/examples-repo_layout.json",
+      "sha256": "fdcc6462a526a267c240046b61d76fdaa3e91f8af047b0905a479f4619a20b4d"
+    },
+    {
+      "intent": "P-026.I-05",
+      "feature": "F-046",
+      "kind": "examples",
+      "side": "before",
+      "path": "docs/P-026/F-046/I-05/before/examples-slug_check.json",
+      "sha256": "b172ef03a050dd900a593aa72f12efe8fce56baa814a2dce86871fff5157e306"
+    },
+    {
+      "intent": "P-026.I-05",
+      "feature": "F-046",
+      "kind": "contract",
+      "side": "before",
+      "path": "docs/P-026/F-046/I-05/before/model-feature_folder.json",
+      "sha256": "b9295c9722defd0ef1aca348bda10f11b3d31fb243c7bf289f9ef3befeabf5da"
+    },
+    {
+      "intent": "P-026.I-05",
+      "feature": "F-046",
+      "kind": "contract",
+      "side": "before",
+      "path": "docs/P-026/F-046/I-05/before/model-layout_readers.json",
+      "sha256": "7162f8b1ca94365c9c8d2cdd0eef09e1b145a6269b27cc7564dc588992f16ae7"
+    },
+    {
+      "intent": "P-026.I-05",
+      "feature": "F-046",
+      "kind": "contract",
+      "side": "before",
+      "path": "docs/P-026/F-046/I-05/before/model-next_feature_id.json",
+      "sha256": "4357eea8232bbf885859e5ee638035e4b2df3a9398988aececbda5bf42aa3d60"
+    },
+    {
+      "intent": "P-026.I-05",
+      "feature": "F-046",
+      "kind": "contract",
+      "side": "before",
+      "path": "docs/P-026/F-046/I-05/before/model-proof_files.json",
+      "sha256": "84d405bac87f027e31a625f211d12e1e1359c27b2ad7b79f9df2604d0fad81c5"
+    },
+    {
+      "intent": "P-026.I-05",
+      "feature": "F-046",
+      "kind": "contract",
+      "side": "before",
+      "path": "docs/P-026/F-046/I-05/before/model-repo_layout.json",
+      "sha256": "5fafbec32871962577755f93b69cda54c6c9e66ef6074e7383410cefedc34a5d"
+    },
+    {
+      "intent": "P-026.I-05",
+      "feature": "F-046",
+      "kind": "contract",
+      "side": "before",
+      "path": "docs/P-026/F-046/I-05/before/model-slug_check.json",
+      "sha256": "92aabcfe103e382885ca17b70a3afc75bcc47ba1b061905cfb23973d73d983e1"
+    },
+    {
+      "intent": "P-026.I-06",
+      "feature": "F-046",
+      "kind": "examples",
+      "side": "before",
+      "path": "docs/P-026/F-046/I-06/before/examples-feature_folder.json",
+      "sha256": "7e00178143ee5f022d998ba65c46489688e1b4210fd47ff2c3a93f97156040f5"
+    },
+    {
+      "intent": "P-026.I-06",
+      "feature": "F-046",
+      "kind": "examples",
+      "side": "before",
+      "path": "docs/P-026/F-046/I-06/before/examples-layout_readers.json",
+      "sha256": "6e70a68a21fb98989e239ae117f7c5e9059fbd2e6baec5a93ab28c0cabb6a144"
+    },
+    {
+      "intent": "P-026.I-06",
+      "feature": "F-046",
+      "kind": "examples",
+      "side": "before",
+      "path": "docs/P-026/F-046/I-06/before/examples-next_feature_id.json",
+      "sha256": "c5d9018ad0223b722cab58141491a2d4fc2d291c80b4893da7420099e9903252"
+    },
+    {
+      "intent": "P-026.I-06",
+      "feature": "F-046",
+      "kind": "examples",
+      "side": "before",
+      "path": "docs/P-026/F-046/I-06/before/examples-proof_files.json",
+      "sha256": "37780b003a080aa4ee337fd350a08e7331a1d83cc076957278de5024c8837ca8"
+    },
+    {
+      "intent": "P-026.I-06",
+      "feature": "F-046",
+      "kind": "examples",
+      "side": "before",
+      "path": "docs/P-026/F-046/I-06/before/examples-repo_layout.json",
+      "sha256": "fdcc6462a526a267c240046b61d76fdaa3e91f8af047b0905a479f4619a20b4d"
+    },
+    {
+      "intent": "P-026.I-06",
+      "feature": "F-046",
+      "kind": "examples",
+      "side": "before",
+      "path": "docs/P-026/F-046/I-06/before/examples-slug_check.json",
+      "sha256": "b172ef03a050dd900a593aa72f12efe8fce56baa814a2dce86871fff5157e306"
+    },
+    {
+      "intent": "P-026.I-06",
+      "feature": "F-046",
+      "kind": "contract",
+      "side": "before",
+      "path": "docs/P-026/F-046/I-06/before/model-feature_folder.json",
+      "sha256": "b9295c9722defd0ef1aca348bda10f11b3d31fb243c7bf289f9ef3befeabf5da"
+    },
+    {
+      "intent": "P-026.I-06",
+      "feature": "F-046",
+      "kind": "contract",
+      "side": "before",
+      "path": "docs/P-026/F-046/I-06/before/model-layout_readers.json",
+      "sha256": "7162f8b1ca94365c9c8d2cdd0eef09e1b145a6269b27cc7564dc588992f16ae7"
+    },
+    {
+      "intent": "P-026.I-06",
+      "feature": "F-046",
+      "kind": "contract",
+      "side": "before",
+      "path": "docs/P-026/F-046/I-06/before/model-next_feature_id.json",
+      "sha256": "4357eea8232bbf885859e5ee638035e4b2df3a9398988aececbda5bf42aa3d60"
+    },
+    {
+      "intent": "P-026.I-06",
+      "feature": "F-046",
+      "kind": "contract",
+      "side": "before",
+      "path": "docs/P-026/F-046/I-06/before/model-proof_files.json",
+      "sha256": "84d405bac87f027e31a625f211d12e1e1359c27b2ad7b79f9df2604d0fad81c5"
+    },
+    {
+      "intent": "P-026.I-06",
+      "feature": "F-046",
+      "kind": "contract",
+      "side": "before",
+      "path": "docs/P-026/F-046/I-06/before/model-repo_layout.json",
+      "sha256": "5fafbec32871962577755f93b69cda54c6c9e66ef6074e7383410cefedc34a5d"
+    },
+    {
+      "intent": "P-026.I-06",
+      "feature": "F-046",
+      "kind": "contract",
+      "side": "before",
+      "path": "docs/P-026/F-046/I-06/before/model-slug_check.json",
+      "sha256": "92aabcfe103e382885ca17b70a3afc75bcc47ba1b061905cfb23973d73d983e1"
+    },
+    {
+      "intent": "P-026.I-07",
+      "feature": "F-046",
+      "kind": "examples",
+      "side": "before",
+      "path": "docs/P-026/F-046/I-07/before/examples-feature_folder.json",
+      "sha256": "7e00178143ee5f022d998ba65c46489688e1b4210fd47ff2c3a93f97156040f5"
+    },
+    {
+      "intent": "P-026.I-07",
+      "feature": "F-046",
+      "kind": "examples",
+      "side": "before",
+      "path": "docs/P-026/F-046/I-07/before/examples-layout_readers.json",
+      "sha256": "6e70a68a21fb98989e239ae117f7c5e9059fbd2e6baec5a93ab28c0cabb6a144"
+    },
+    {
+      "intent": "P-026.I-07",
+      "feature": "F-046",
+      "kind": "examples",
+      "side": "before",
+      "path": "docs/P-026/F-046/I-07/before/examples-next_feature_id.json",
+      "sha256": "c5d9018ad0223b722cab58141491a2d4fc2d291c80b4893da7420099e9903252"
+    },
+    {
+      "intent": "P-026.I-07",
+      "feature": "F-046",
+      "kind": "examples",
+      "side": "before",
+      "path": "docs/P-026/F-046/I-07/before/examples-proof_files.json",
+      "sha256": "37780b003a080aa4ee337fd350a08e7331a1d83cc076957278de5024c8837ca8"
+    },
+    {
+      "intent": "P-026.I-07",
+      "feature": "F-046",
+      "kind": "examples",
+      "side": "before",
+      "path": "docs/P-026/F-046/I-07/before/examples-repo_layout.json",
+      "sha256": "fdcc6462a526a267c240046b61d76fdaa3e91f8af047b0905a479f4619a20b4d"
+    },
+    {
+      "intent": "P-026.I-07",
+      "feature": "F-046",
+      "kind": "examples",
+      "side": "before",
+      "path": "docs/P-026/F-046/I-07/before/examples-slug_check.json",
+      "sha256": "b172ef03a050dd900a593aa72f12efe8fce56baa814a2dce86871fff5157e306"
+    },
+    {
+      "intent": "P-026.I-07",
+      "feature": "F-046",
+      "kind": "contract",
+      "side": "before",
+      "path": "docs/P-026/F-046/I-07/before/model-feature_folder.json",
+      "sha256": "b9295c9722defd0ef1aca348bda10f11b3d31fb243c7bf289f9ef3befeabf5da"
+    },
+    {
+      "intent": "P-026.I-07",
+      "feature": "F-046",
+      "kind": "contract",
+      "side": "before",
+      "path": "docs/P-026/F-046/I-07/before/model-layout_readers.json",
+      "sha256": "7162f8b1ca94365c9c8d2cdd0eef09e1b145a6269b27cc7564dc588992f16ae7"
+    },
+    {
+      "intent": "P-026.I-07",
+      "feature": "F-046",
+      "kind": "contract",
+      "side": "before",
+      "path": "docs/P-026/F-046/I-07/before/model-next_feature_id.json",
+      "sha256": "4357eea8232bbf885859e5ee638035e4b2df3a9398988aececbda5bf42aa3d60"
+    },
+    {
+      "intent": "P-026.I-07",
+      "feature": "F-046",
+      "kind": "contract",
+      "side": "before",
+      "path": "docs/P-026/F-046/I-07/before/model-proof_files.json",
+      "sha256": "84d405bac87f027e31a625f211d12e1e1359c27b2ad7b79f9df2604d0fad81c5"
+    },
+    {
+      "intent": "P-026.I-07",
+      "feature": "F-046",
+      "kind": "contract",
+      "side": "before",
+      "path": "docs/P-026/F-046/I-07/before/model-repo_layout.json",
+      "sha256": "5fafbec32871962577755f93b69cda54c6c9e66ef6074e7383410cefedc34a5d"
+    },
+    {
+      "intent": "P-026.I-07",
+      "feature": "F-046",
+      "kind": "contract",
+      "side": "before",
+      "path": "docs/P-026/F-046/I-07/before/model-slug_check.json",
+      "sha256": "92aabcfe103e382885ca17b70a3afc75bcc47ba1b061905cfb23973d73d983e1"
+    },
+    {
+      "intent": "P-026.I-08",
+      "feature": "F-046",
+      "kind": "examples",
+      "side": "before",
+      "path": "docs/P-026/F-046/I-08/before/examples-feature_folder.json",
+      "sha256": "7e00178143ee5f022d998ba65c46489688e1b4210fd47ff2c3a93f97156040f5"
+    },
+    {
+      "intent": "P-026.I-08",
+      "feature": "F-046",
+      "kind": "examples",
+      "side": "before",
+      "path": "docs/P-026/F-046/I-08/before/examples-layout_readers.json",
+      "sha256": "6e70a68a21fb98989e239ae117f7c5e9059fbd2e6baec5a93ab28c0cabb6a144"
+    },
+    {
+      "intent": "P-026.I-08",
+      "feature": "F-046",
+      "kind": "examples",
+      "side": "before",
+      "path": "docs/P-026/F-046/I-08/before/examples-next_feature_id.json",
+      "sha256": "c5d9018ad0223b722cab58141491a2d4fc2d291c80b4893da7420099e9903252"
+    },
+    {
+      "intent": "P-026.I-08",
+      "feature": "F-046",
+      "kind": "examples",
+      "side": "before",
+      "path": "docs/P-026/F-046/I-08/before/examples-proof_files.json",
+      "sha256": "37780b003a080aa4ee337fd350a08e7331a1d83cc076957278de5024c8837ca8"
+    },
+    {
+      "intent": "P-026.I-08",
+      "feature": "F-046",
+      "kind": "examples",
+      "side": "before",
+      "path": "docs/P-026/F-046/I-08/before/examples-repo_layout.json",
+      "sha256": "fdcc6462a526a267c240046b61d76fdaa3e91f8af047b0905a479f4619a20b4d"
+    },
+    {
+      "intent": "P-026.I-08",
+      "feature": "F-046",
+      "kind": "examples",
+      "side": "before",
+      "path": "docs/P-026/F-046/I-08/before/examples-slug_check.json",
+      "sha256": "b172ef03a050dd900a593aa72f12efe8fce56baa814a2dce86871fff5157e306"
+    },
+    {
+      "intent": "P-026.I-08",
+      "feature": "F-046",
+      "kind": "contract",
+      "side": "before",
+      "path": "docs/P-026/F-046/I-08/before/model-feature_folder.json",
+      "sha256": "b9295c9722defd0ef1aca348bda10f11b3d31fb243c7bf289f9ef3befeabf5da"
+    },
+    {
+      "intent": "P-026.I-08",
+      "feature": "F-046",
+      "kind": "contract",
+      "side": "before",
+      "path": "docs/P-026/F-046/I-08/before/model-layout_readers.json",
+      "sha256": "7162f8b1ca94365c9c8d2cdd0eef09e1b145a6269b27cc7564dc588992f16ae7"
+    },
+    {
+      "intent": "P-026.I-08",
+      "feature": "F-046",
+      "kind": "contract",
+      "side": "before",
+      "path": "docs/P-026/F-046/I-08/before/model-next_feature_id.json",
+      "sha256": "4357eea8232bbf885859e5ee638035e4b2df3a9398988aececbda5bf42aa3d60"
+    },
+    {
+      "intent": "P-026.I-08",
+      "feature": "F-046",
+      "kind": "contract",
+      "side": "before",
+      "path": "docs/P-026/F-046/I-08/before/model-proof_files.json",
+      "sha256": "84d405bac87f027e31a625f211d12e1e1359c27b2ad7b79f9df2604d0fad81c5"
+    },
+    {
+      "intent": "P-026.I-08",
+      "feature": "F-046",
+      "kind": "contract",
+      "side": "before",
+      "path": "docs/P-026/F-046/I-08/before/model-repo_layout.json",
+      "sha256": "5fafbec32871962577755f93b69cda54c6c9e66ef6074e7383410cefedc34a5d"
+    },
+    {
+      "intent": "P-026.I-08",
+      "feature": "F-046",
+      "kind": "contract",
+      "side": "before",
+      "path": "docs/P-026/F-046/I-08/before/model-slug_check.json",
+      "sha256": "92aabcfe103e382885ca17b70a3afc75bcc47ba1b061905cfb23973d73d983e1"
+    },
+    {
+      "intent": "P-026.I-09",
+      "feature": "F-046",
+      "kind": "examples",
+      "side": "before",
+      "path": "docs/P-026/F-046/I-09/before/examples-feature_folder.json",
+      "sha256": "7e00178143ee5f022d998ba65c46489688e1b4210fd47ff2c3a93f97156040f5"
+    },
+    {
+      "intent": "P-026.I-09",
+      "feature": "F-046",
+      "kind": "examples",
+      "side": "before",
+      "path": "docs/P-026/F-046/I-09/before/examples-layout_readers.json",
+      "sha256": "6e70a68a21fb98989e239ae117f7c5e9059fbd2e6baec5a93ab28c0cabb6a144"
+    },
+    {
+      "intent": "P-026.I-09",
+      "feature": "F-046",
+      "kind": "examples",
+      "side": "before",
+      "path": "docs/P-026/F-046/I-09/before/examples-next_feature_id.json",
+      "sha256": "c5d9018ad0223b722cab58141491a2d4fc2d291c80b4893da7420099e9903252"
+    },
+    {
+      "intent": "P-026.I-09",
+      "feature": "F-046",
+      "kind": "examples",
+      "side": "before",
+      "path": "docs/P-026/F-046/I-09/before/examples-proof_files.json",
+      "sha256": "37780b003a080aa4ee337fd350a08e7331a1d83cc076957278de5024c8837ca8"
+    },
+    {
+      "intent": "P-026.I-09",
+      "feature": "F-046",
+      "kind": "examples",
+      "side": "before",
+      "path": "docs/P-026/F-046/I-09/before/examples-repo_layout.json",
+      "sha256": "fdcc6462a526a267c240046b61d76fdaa3e91f8af047b0905a479f4619a20b4d"
+    },
+    {
+      "intent": "P-026.I-09",
+      "feature": "F-046",
+      "kind": "examples",
+      "side": "before",
+      "path": "docs/P-026/F-046/I-09/before/examples-slug_check.json",
+      "sha256": "b172ef03a050dd900a593aa72f12efe8fce56baa814a2dce86871fff5157e306"
+    },
+    {
+      "intent": "P-026.I-09",
+      "feature": "F-046",
+      "kind": "contract",
+      "side": "before",
+      "path": "docs/P-026/F-046/I-09/before/model-feature_folder.json",
+      "sha256": "b9295c9722defd0ef1aca348bda10f11b3d31fb243c7bf289f9ef3befeabf5da"
+    },
+    {
+      "intent": "P-026.I-09",
+      "feature": "F-046",
+      "kind": "contract",
+      "side": "before",
+      "path": "docs/P-026/F-046/I-09/before/model-layout_readers.json",
+      "sha256": "7162f8b1ca94365c9c8d2cdd0eef09e1b145a6269b27cc7564dc588992f16ae7"
+    },
+    {
+      "intent": "P-026.I-09",
+      "feature": "F-046",
+      "kind": "contract",
+      "side": "before",
+      "path": "docs/P-026/F-046/I-09/before/model-next_feature_id.json",
+      "sha256": "4357eea8232bbf885859e5ee638035e4b2df3a9398988aececbda5bf42aa3d60"
+    },
+    {
+      "intent": "P-026.I-09",
+      "feature": "F-046",
+      "kind": "contract",
+      "side": "before",
+      "path": "docs/P-026/F-046/I-09/before/model-proof_files.json",
+      "sha256": "84d405bac87f027e31a625f211d12e1e1359c27b2ad7b79f9df2604d0fad81c5"
+    },
+    {
+      "intent": "P-026.I-09",
+      "feature": "F-046",
+      "kind": "contract",
+      "side": "before",
+      "path": "docs/P-026/F-046/I-09/before/model-repo_layout.json",
+      "sha256": "5fafbec32871962577755f93b69cda54c6c9e66ef6074e7383410cefedc34a5d"
+    },
+    {
+      "intent": "P-026.I-09",
+      "feature": "F-046",
+      "kind": "contract",
+      "side": "before",
+      "path": "docs/P-026/F-046/I-09/before/model-slug_check.json",
+      "sha256": "92aabcfe103e382885ca17b70a3afc75bcc47ba1b061905cfb23973d73d983e1"
+    },
+    {
+      "intent": "P-026.I-10",
+      "feature": "F-046",
+      "kind": "examples",
+      "side": "before",
+      "path": "docs/P-026/F-046/I-10/before/examples-feature_folder.json",
+      "sha256": "7e00178143ee5f022d998ba65c46489688e1b4210fd47ff2c3a93f97156040f5"
+    },
+    {
+      "intent": "P-026.I-10",
+      "feature": "F-046",
+      "kind": "examples",
+      "side": "before",
+      "path": "docs/P-026/F-046/I-10/before/examples-layout_readers.json",
+      "sha256": "6e70a68a21fb98989e239ae117f7c5e9059fbd2e6baec5a93ab28c0cabb6a144"
+    },
+    {
+      "intent": "P-026.I-10",
+      "feature": "F-046",
+      "kind": "examples",
+      "side": "before",
+      "path": "docs/P-026/F-046/I-10/before/examples-next_feature_id.json",
+      "sha256": "c5d9018ad0223b722cab58141491a2d4fc2d291c80b4893da7420099e9903252"
+    },
+    {
+      "intent": "P-026.I-10",
+      "feature": "F-046",
+      "kind": "examples",
+      "side": "before",
+      "path": "docs/P-026/F-046/I-10/before/examples-proof_files.json",
+      "sha256": "37780b003a080aa4ee337fd350a08e7331a1d83cc076957278de5024c8837ca8"
+    },
+    {
+      "intent": "P-026.I-10",
+      "feature": "F-046",
+      "kind": "examples",
+      "side": "before",
+      "path": "docs/P-026/F-046/I-10/before/examples-repo_layout.json",
+      "sha256": "fdcc6462a526a267c240046b61d76fdaa3e91f8af047b0905a479f4619a20b4d"
+    },
+    {
+      "intent": "P-026.I-10",
+      "feature": "F-046",
+      "kind": "examples",
+      "side": "before",
+      "path": "docs/P-026/F-046/I-10/before/examples-slug_check.json",
+      "sha256": "b172ef03a050dd900a593aa72f12efe8fce56baa814a2dce86871fff5157e306"
+    },
+    {
+      "intent": "P-026.I-10",
+      "feature": "F-046",
+      "kind": "contract",
+      "side": "before",
+      "path": "docs/P-026/F-046/I-10/before/model-feature_folder.json",
+      "sha256": "b9295c9722defd0ef1aca348bda10f11b3d31fb243c7bf289f9ef3befeabf5da"
+    },
+    {
+      "intent": "P-026.I-10",
+      "feature": "F-046",
+      "kind": "contract",
+      "side": "before",
+      "path": "docs/P-026/F-046/I-10/before/model-layout_readers.json",
+      "sha256": "7162f8b1ca94365c9c8d2cdd0eef09e1b145a6269b27cc7564dc588992f16ae7"
+    },
+    {
+      "intent": "P-026.I-10",
+      "feature": "F-046",
+      "kind": "contract",
+      "side": "before",
+      "path": "docs/P-026/F-046/I-10/before/model-next_feature_id.json",
+      "sha256": "4357eea8232bbf885859e5ee638035e4b2df3a9398988aececbda5bf42aa3d60"
+    },
+    {
+      "intent": "P-026.I-10",
+      "feature": "F-046",
+      "kind": "contract",
+      "side": "before",
+      "path": "docs/P-026/F-046/I-10/before/model-proof_files.json",
+      "sha256": "84d405bac87f027e31a625f211d12e1e1359c27b2ad7b79f9df2604d0fad81c5"
+    },
+    {
+      "intent": "P-026.I-10",
+      "feature": "F-046",
+      "kind": "contract",
+      "side": "before",
+      "path": "docs/P-026/F-046/I-10/before/model-repo_layout.json",
+      "sha256": "5fafbec32871962577755f93b69cda54c6c9e66ef6074e7383410cefedc34a5d"
+    },
+    {
+      "intent": "P-026.I-10",
+      "feature": "F-046",
+      "kind": "contract",
+      "side": "before",
+      "path": "docs/P-026/F-046/I-10/before/model-slug_check.json",
+      "sha256": "92aabcfe103e382885ca17b70a3afc75bcc47ba1b061905cfb23973d73d983e1"
+    },
+    {
+      "intent": "P-026.I-11",
+      "feature": "F-049",
+      "kind": "examples",
+      "side": "before",
+      "path": "docs/P-026/F-049/I-11/before/examples-feature_folder.json",
+      "sha256": "7e00178143ee5f022d998ba65c46489688e1b4210fd47ff2c3a93f97156040f5"
+    },
+    {
+      "intent": "P-026.I-11",
+      "feature": "F-049",
+      "kind": "examples",
+      "side": "before",
+      "path": "docs/P-026/F-049/I-11/before/examples-prove_run.json",
+      "sha256": "af91cce5c5a5577d8cd353d4c51c9362f720f7908cc512b03364cbf6b4b21bc8"
+    },
+    {
+      "intent": "P-026.I-11",
+      "feature": "F-049",
+      "kind": "contract",
+      "side": "before",
+      "path": "docs/P-026/F-049/I-11/before/model-feature_folder.json",
+      "sha256": "b9295c9722defd0ef1aca348bda10f11b3d31fb243c7bf289f9ef3befeabf5da"
+    },
+    {
+      "intent": "P-026.I-11",
+      "feature": "F-049",
+      "kind": "contract",
+      "side": "before",
+      "path": "docs/P-026/F-049/I-11/before/model-prove_run.json",
+      "sha256": "72dcd1670c3e78e0315f267eff36e76bc20f5b2c5d48bb7c607fc737b3c42ae4"
+    },
+    {
+      "intent": "P-026.I-12",
+      "feature": "F-050",
+      "kind": "examples",
+      "side": "before",
+      "path": "docs/P-026/F-050/I-12/before/examples-apply_folders.json",
+      "sha256": "c5a9ed3fea9f2c403bb195f3c3b04e2371b7486f90e713564cd8904078cfd680"
+    },
+    {
+      "intent": "P-026.I-12",
+      "feature": "F-050",
+      "kind": "examples",
+      "side": "before",
+      "path": "docs/P-026/F-050/I-12/before/examples-apply_proof_files.json",
+      "sha256": "71257a1795420882671b8e9279ac65b235fc888d37c2e0835d0614aa1224611f"
+    },
+    {
+      "intent": "P-026.I-12",
+      "feature": "F-050",
+      "kind": "examples",
+      "side": "before",
+      "path": "docs/P-026/F-050/I-12/before/examples-apply_rules.json",
+      "sha256": "07c955b31bae42205f6bd5cdf41d4c1dd867e2032860be7ce648299c76fe7da0"
+    },
+    {
+      "intent": "P-026.I-12",
+      "feature": "F-050",
+      "kind": "examples",
+      "side": "before",
+      "path": "docs/P-026/F-050/I-12/before/examples-proof_join.json",
+      "sha256": "627f0e55f121eca961d147d8fae482885346abbcebee22e528a22444aed187d2"
+    },
+    {
+      "intent": "P-026.I-12",
+      "feature": "F-050",
+      "kind": "contract",
+      "side": "before",
+      "path": "docs/P-026/F-050/I-12/before/model-apply_folders.json",
+      "sha256": "b95788864957eab7cb10f84e73482ebc1d5f3666d6760bfb39a42285556ad660"
+    },
+    {
+      "intent": "P-026.I-12",
+      "feature": "F-050",
+      "kind": "contract",
+      "side": "before",
+      "path": "docs/P-026/F-050/I-12/before/model-apply_proof_files.json",
+      "sha256": "873a31b4cb4e4cd6059d0240758478d40bc4ec9acb34a0ee2a719056500f5772"
+    },
+    {
+      "intent": "P-026.I-12",
+      "feature": "F-050",
+      "kind": "contract",
+      "side": "before",
+      "path": "docs/P-026/F-050/I-12/before/model-apply_rules.json",
+      "sha256": "ccc13425d09be27c3c96b1fdc02b3f31deb68b96cb76ec7a4012a94dc97b571d"
+    },
+    {
+      "intent": "P-026.I-12",
+      "feature": "F-050",
+      "kind": "contract",
+      "side": "before",
+      "path": "docs/P-026/F-050/I-12/before/model-proof_join.json",
+      "sha256": "358393c83294b96663aa840714968e589db5f80652ec3e7e9a00056d01a4a553"
+    },
+    {
+      "intent": "P-026.I-13",
+      "feature": "F-054",
+      "kind": "examples",
+      "side": "before",
+      "path": "docs/P-026/F-054/I-13/before/examples-because_check.json",
+      "sha256": "6eea9b3bfb41926ae128c7df2a9227e0eb9712ead3bdc29383d225be3e040d72"
+    },
+    {
+      "intent": "P-026.I-13",
+      "feature": "F-054",
+      "kind": "examples",
+      "side": "before",
+      "path": "docs/P-026/F-054/I-13/before/examples-derive_into_folder.json",
+      "sha256": "7be781c4f47cac801741a448977325dc5fd60b88f9295e7f078fcf97062979a5"
+    },
+    {
+      "intent": "P-026.I-13",
+      "feature": "F-054",
+      "kind": "examples",
+      "side": "before",
+      "path": "docs/P-026/F-054/I-13/before/examples-feature_derive.json",
+      "sha256": "1108cf592b645edc88b804cb01195857bdceb16880714b7cfcc1da88b4a55d44"
+    },
+    {
+      "intent": "P-026.I-13",
+      "feature": "F-054",
+      "kind": "examples",
+      "side": "before",
+      "path": "docs/P-026/F-054/I-13/before/examples-feature_prove.json",
+      "sha256": "5d6794cc8a223b93f93ebcff050e5dd3a288780418b98c20b806913966c44736"
+    },
+    {
+      "intent": "P-026.I-13",
+      "feature": "F-054",
+      "kind": "contract",
+      "side": "before",
+      "path": "docs/P-026/F-054/I-13/before/model-because_check.json",
+      "sha256": "0489c2ebbeb3d85384e7d93bc6b551a235c6b515e5276ae257092d4abdad782d"
+    },
+    {
+      "intent": "P-026.I-13",
+      "feature": "F-054",
+      "kind": "contract",
+      "side": "before",
+      "path": "docs/P-026/F-054/I-13/before/model-derive_into_folder.json",
+      "sha256": "823fd8b925be1881b27947e754a6371eb0f941a69dce491b7712162e4c67b8d5"
+    },
+    {
+      "intent": "P-026.I-13",
+      "feature": "F-054",
+      "kind": "contract",
+      "side": "before",
+      "path": "docs/P-026/F-054/I-13/before/model-feature_derive.json",
+      "sha256": "e83d1431676a973eb423b35ef2c0fdc4f72fc5b3d6e0879d129b2b97f2a03365"
+    },
+    {
+      "intent": "P-026.I-13",
+      "feature": "F-054",
+      "kind": "contract",
+      "side": "before",
+      "path": "docs/P-026/F-054/I-13/before/model-feature_prove.json",
+      "sha256": "b8eab64c26c71b569e6a5f5e6a46afe24a66d4afd78f123b7e52a4cc2bc9e17d"
+    }
+  ]
+}

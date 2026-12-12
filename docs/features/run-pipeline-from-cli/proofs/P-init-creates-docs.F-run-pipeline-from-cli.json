@@ -1,0 +1,27 @@
+{
+  "id": "P-init-creates-docs.F-run-pipeline-from-cli",
+  "slug": "init-creates-docs",
+  "name": "init cria o docs/",
+  "description": "`lastro init` cria `docs/features/index.json`, `docs/proposals/`, `docs/models/` e `docs/demonstrations/`.",
+  "intent": "P-version-only-the-regression-in-docs.I-15",
+  "model": "docs_init",
+  "subject": "docs_init",
+  "check": {
+    "kind": "clause",
+    "ensures": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "out.docs"
+        },
+        {
+          "const": true
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

@@ -1,0 +1,9 @@
+{
+  "model": "docs_derive",
+  "fields": {
+    "in.by": "enum[\"slug\",\"id\"]",
+    "in.proofSlug": "enum[\"it-holds\",\"total-is-the-sum\"]",
+    "out.named": "bool",
+    "out.numbered": "bool"
+  }
+}

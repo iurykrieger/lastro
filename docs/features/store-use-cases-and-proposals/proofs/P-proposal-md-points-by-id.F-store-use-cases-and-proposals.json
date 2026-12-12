@@ -1,0 +1,43 @@
+{
+  "id": "P-proposal-md-points-by-id.F-store-use-cases-and-proposals",
+  "slug": "proposal-md-points-by-id",
+  "name": "A proposta aplicada aponta pelos ids e não copia a feature",
+  "description": "Depois de aplicada, `docs/proposals/P-<slug>.md` lista os ids da feature que mudou e da prova que gerou, e não contém o texto da feature.",
+  "intent": "P-version-only-the-regression-in-docs.I-05",
+  "model": "docs_apply",
+  "subject": "docs_apply",
+  "check": {
+    "kind": "clause",
+    "ensures": {
+      "op": "and",
+      "args": [
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "out.mdIds"
+            },
+            {
+              "const": true
+            }
+          ]
+        },
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "out.mdCopiesFeature"
+            },
+            {
+              "const": false
+            }
+          ]
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

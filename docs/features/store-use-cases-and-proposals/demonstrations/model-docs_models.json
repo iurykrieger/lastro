@@ -1,0 +1,10 @@
+{
+  "model": "docs_models",
+  "fields": {
+    "in.models": "int[0..2]",
+    "out.files": "int[0..2]",
+    "out.inConfig": "bool",
+    "out.named": "bool",
+    "out.read": "int[0..2]"
+  }
+}

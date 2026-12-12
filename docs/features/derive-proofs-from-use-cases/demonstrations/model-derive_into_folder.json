@@ -1,0 +1,10 @@
+{
+  "model": "derive_into_folder",
+  "fields": {
+    "in.codeOk": "bool",
+    "in.proved": "bool",
+    "out.inFolder": "bool",
+    "out.regression": "bool",
+    "out.status": "enum[\"pending\",\"passed\",\"failed\"]"
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "model": "plan_slug",
+  "fields": {
+    "in.taken": "int[0..3]",
+    "out.kept": "bool",
+    "out.slug": "enum[\"faster-checkout\",\"faster-checkout-2\",\"faster-checkout-3\",\"faster-checkout-4\",\"other\"]"
+  }
+}

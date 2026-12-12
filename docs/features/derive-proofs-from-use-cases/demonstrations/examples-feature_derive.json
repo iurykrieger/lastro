@@ -1,0 +1,519 @@
+{
+  "model": "feature_derive",
+  "subject": "feature_derive",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "explicit": false,
+        "expressible": false,
+        "hasPassed": false,
+        "hasPending": false,
+        "listed": false
+      },
+      "after": {
+        "refused": false,
+        "derived": false,
+        "unprovable": true,
+        "number": 0,
+        "needsProposal": false
+      }
+    },
+    {
+      "input": {
+        "explicit": false,
+        "expressible": false,
+        "hasPassed": false,
+        "hasPending": false,
+        "listed": true
+      },
+      "after": {
+        "refused": false,
+        "derived": false,
+        "unprovable": true,
+        "number": 0,
+        "needsProposal": false
+      }
+    },
+    {
+      "input": {
+        "explicit": false,
+        "expressible": false,
+        "hasPassed": false,
+        "hasPending": true,
+        "listed": false
+      },
+      "after": {
+        "refused": false,
+        "derived": false,
+        "unprovable": true,
+        "number": 0,
+        "needsProposal": false
+      }
+    },
+    {
+      "input": {
+        "explicit": false,
+        "expressible": false,
+        "hasPassed": false,
+        "hasPending": true,
+        "listed": true
+      },
+      "after": {
+        "refused": false,
+        "derived": false,
+        "unprovable": true,
+        "number": 0,
+        "needsProposal": false
+      }
+    },
+    {
+      "input": {
+        "explicit": false,
+        "expressible": false,
+        "hasPassed": true,
+        "hasPending": false,
+        "listed": false
+      },
+      "after": {
+        "refused": false,
+        "derived": false,
+        "unprovable": false,
+        "number": 0,
+        "needsProposal": false
+      }
+    },
+    {
+      "input": {
+        "explicit": false,
+        "expressible": false,
+        "hasPassed": true,
+        "hasPending": false,
+        "listed": true
+      },
+      "after": {
+        "refused": false,
+        "derived": false,
+        "unprovable": false,
+        "number": 0,
+        "needsProposal": false
+      }
+    },
+    {
+      "input": {
+        "explicit": false,
+        "expressible": false,
+        "hasPassed": true,
+        "hasPending": true,
+        "listed": false
+      },
+      "after": {
+        "refused": false,
+        "derived": false,
+        "unprovable": false,
+        "number": 0,
+        "needsProposal": false
+      }
+    },
+    {
+      "input": {
+        "explicit": false,
+        "expressible": false,
+        "hasPassed": true,
+        "hasPending": true,
+        "listed": true
+      },
+      "after": {
+        "refused": false,
+        "derived": false,
+        "unprovable": false,
+        "number": 0,
+        "needsProposal": false
+      }
+    },
+    {
+      "input": {
+        "explicit": false,
+        "expressible": true,
+        "hasPassed": false,
+        "hasPending": false,
+        "listed": false
+      },
+      "after": {
+        "refused": false,
+        "derived": true,
+        "unprovable": false,
+        "number": 0,
+        "needsProposal": false
+      }
+    },
+    {
+      "input": {
+        "explicit": false,
+        "expressible": true,
+        "hasPassed": false,
+        "hasPending": false,
+        "listed": true
+      },
+      "after": {
+        "refused": false,
+        "derived": true,
+        "unprovable": false,
+        "number": 0,
+        "needsProposal": false
+      }
+    },
+    {
+      "input": {
+        "explicit": false,
+        "expressible": true,
+        "hasPassed": false,
+        "hasPending": true,
+        "listed": false
+      },
+      "after": {
+        "refused": false,
+        "derived": true,
+        "unprovable": false,
+        "number": 0,
+        "needsProposal": false
+      }
+    },
+    {
+      "input": {
+        "explicit": false,
+        "expressible": true,
+        "hasPassed": false,
+        "hasPending": true,
+        "listed": true
+      },
+      "after": {
+        "refused": false,
+        "derived": true,
+        "unprovable": false,
+        "number": 0,
+        "needsProposal": false
+      }
+    },
+    {
+      "input": {
+        "explicit": false,
+        "expressible": true,
+        "hasPassed": true,
+        "hasPending": false,
+        "listed": false
+      },
+      "after": {
+        "refused": false,
+        "derived": false,
+        "unprovable": false,
+        "number": 0,
+        "needsProposal": false
+      }
+    },
+    {
+      "input": {
+        "explicit": false,
+        "expressible": true,
+        "hasPassed": true,
+        "hasPending": false,
+        "listed": true
+      },
+      "after": {
+        "refused": false,
+        "derived": false,
+        "unprovable": false,
+        "number": 0,
+        "needsProposal": false
+      }
+    },
+    {
+      "input": {
+        "explicit": false,
+        "expressible": true,
+        "hasPassed": true,
+        "hasPending": true,
+        "listed": false
+      },
+      "after": {
+        "refused": false,
+        "derived": false,
+        "unprovable": false,
+        "number": 0,
+        "needsProposal": false
+      }
+    },
+    {
+      "input": {
+        "explicit": false,
+        "expressible": true,
+        "hasPassed": true,
+        "hasPending": true,
+        "listed": true
+      },
+      "after": {
+        "refused": false,
+        "derived": false,
+        "unprovable": false,
+        "number": 0,
+        "needsProposal": false
+      }
+    },
+    {
+      "input": {
+        "explicit": true,
+        "expressible": false,
+        "hasPassed": false,
+        "hasPending": false,
+        "listed": false
+      },
+      "after": {
+        "refused": false,
+        "derived": false,
+        "unprovable": false,
+        "number": 0,
+        "needsProposal": false
+      }
+    },
+    {
+      "input": {
+        "explicit": true,
+        "expressible": false,
+        "hasPassed": false,
+        "hasPending": false,
+        "listed": true
+      },
+      "after": {
+        "refused": false,
+        "derived": false,
+        "unprovable": true,
+        "number": 0,
+        "needsProposal": false
+      }
+    },
+    {
+      "input": {
+        "explicit": true,
+        "expressible": false,
+        "hasPassed": false,
+        "hasPending": true,
+        "listed": false
+      },
+      "after": {
+        "refused": false,
+        "derived": false,
+        "unprovable": false,
+        "number": 0,
+        "needsProposal": false
+      }
+    },
+    {
+      "input": {
+        "explicit": true,
+        "expressible": false,
+        "hasPassed": false,
+        "hasPending": true,
+        "listed": true
+      },
+      "after": {
+        "refused": false,
+        "derived": false,
+        "unprovable": true,
+        "number": 0,
+        "needsProposal": false
+      }
+    },
+    {
+      "input": {
+        "explicit": true,
+        "expressible": false,
+        "hasPassed": true,
+        "hasPending": false,
+        "listed": false
+      },
+      "after": {
+        "refused": false,
+        "derived": false,
+        "unprovable": false,
+        "number": 0,
+        "needsProposal": false
+      }
+    },
+    {
+      "input": {
+        "explicit": true,
+        "expressible": false,
+        "hasPassed": true,
+        "hasPending": false,
+        "listed": true
+      },
+      "after": {
+        "refused": true,
+        "derived": false,
+        "unprovable": false,
+        "number": 0,
+        "needsProposal": false
+      }
+    },
+    {
+      "input": {
+        "explicit": true,
+        "expressible": false,
+        "hasPassed": true,
+        "hasPending": true,
+        "listed": false
+      },
+      "after": {
+        "refused": false,
+        "derived": false,
+        "unprovable": false,
+        "number": 0,
+        "needsProposal": false
+      }
+    },
+    {
+      "input": {
+        "explicit": true,
+        "expressible": false,
+        "hasPassed": true,
+        "hasPending": true,
+        "listed": true
+      },
+      "after": {
+        "refused": true,
+        "derived": false,
+        "unprovable": false,
+        "number": 0,
+        "needsProposal": false
+      }
+    },
+    {
+      "input": {
+        "explicit": true,
+        "expressible": true,
+        "hasPassed": false,
+        "hasPending": false,
+        "listed": false
+      },
+      "after": {
+        "refused": false,
+        "derived": false,
+        "unprovable": false,
+        "number": 0,
+        "needsProposal": false
+      }
+    },
+    {
+      "input": {
+        "explicit": true,
+        "expressible": true,
+        "hasPassed": false,
+        "hasPending": false,
+        "listed": true
+      },
+      "after": {
+        "refused": false,
+        "derived": true,
+        "unprovable": false,
+        "number": 0,
+        "needsProposal": false
+      }
+    },
+    {
+      "input": {
+        "explicit": true,
+        "expressible": true,
+        "hasPassed": false,
+        "hasPending": true,
+        "listed": false
+      },
+      "after": {
+        "refused": false,
+        "derived": false,
+        "unprovable": false,
+        "number": 0,
+        "needsProposal": false
+      }
+    },
+    {
+      "input": {
+        "explicit": true,
+        "expressible": true,
+        "hasPassed": false,
+        "hasPending": true,
+        "listed": true
+      },
+      "after": {
+        "refused": false,
+        "derived": true,
+        "unprovable": false,
+        "number": 0,
+        "needsProposal": false
+      }
+    },
+    {
+      "input": {
+        "explicit": true,
+        "expressible": true,
+        "hasPassed": true,
+        "hasPending": false,
+        "listed": false
+      },
+      "after": {
+        "refused": false,
+        "derived": false,
+        "unprovable": false,
+        "number": 0,
+        "needsProposal": false
+      }
+    },
+    {
+      "input": {
+        "explicit": true,
+        "expressible": true,
+        "hasPassed": true,
+        "hasPending": false,
+        "listed": true
+      },
+      "after": {
+        "refused": true,
+        "derived": false,
+        "unprovable": false,
+        "number": 0,
+        "needsProposal": false
+      }
+    },
+    {
+      "input": {
+        "explicit": true,
+        "expressible": true,
+        "hasPassed": true,
+        "hasPending": true,
+        "listed": false
+      },
+      "after": {
+        "refused": false,
+        "derived": false,
+        "unprovable": false,
+        "number": 0,
+        "needsProposal": false
+      }
+    },
+    {
+      "input": {
+        "explicit": true,
+        "expressible": true,
+        "hasPassed": true,
+        "hasPending": true,
+        "listed": true
+      },
+      "after": {
+        "refused": true,
+        "derived": false,
+        "unprovable": false,
+        "number": 0,
+        "needsProposal": false
+      }
+    }
+  ]
+}

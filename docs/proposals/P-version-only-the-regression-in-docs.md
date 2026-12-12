@@ -115,4 +115,56 @@ mantêm a prosa e os intents e passam a apontar para as features e as provas que
 - **I-13** modify `F-derive-proofs-from-use-cases` (approved): `lastro derive --features` recebe slugs de features e escreve cada prova derivada como `P-<proof-slug>.F-<feature-slug>.json` na pasta `proofs/` da feature, em vez de numerá-la (`F-003.PF-01`).
 - **I-14** modify `F-share-workspace-across-sdks` (approved): Os CLIs em TypeScript, .NET e Go leem e escrevem a mesma árvore `docs/` e o mesmo `.lastro/`, com os mesmos arquivos e hashes.
 - **I-15** modify `F-run-pipeline-from-cli` (approved): `lastro init` cria `docs/` e põe no `.gitignore` tudo o que fica no `.lastro/`, menos o `config.json`.
-- **I-16** modify `F-capture-plan-as-proposal` (proposed): Ao sair do modo de plano, o plugin salva o plano como a prosa de uma proposta nova em `docs/proposals/P-<slug>.md`, com o slug tirado do primeiro título do plano, e não mais com o próximo número; se esse slug já é de outra proposta, ganha um número no fim (`-2`, `-3`...), uma proposta anterior nunca é sobrescrita, e o agente é orientado a rodar `lastro propose` antes de editar o código.
+- **I-16** modify `F-capture-plan-as-proposal` (approved): Ao sair do modo de plano, o plugin salva o plano como a prosa de uma proposta nova em `docs/proposals/P-<slug>.md`, com o slug tirado do primeiro título do plano, e não mais com o próximo número; se esse slug já é de outra proposta, ganha um número no fim (`-2`, `-3`...), uma proposta anterior nunca é sobrescrita, e o agente é orientado a rodar `lastro propose` antes de editar o código.
+
+## Applied
+
+- modify `F-store-use-cases-and-proposals`
+- modify `F-keep-proofs-in-use-cases`
+- modify `F-apply-proposal`
+- modify `F-derive-proofs-from-use-cases`
+- modify `F-share-workspace-across-sdks`
+- modify `F-run-pipeline-from-cli`
+- modify `F-capture-plan-as-proposal`
+
+Proofs:
+
+- `P-init-versions-only-config-and-docs.F-store-use-cases-and-proposals`
+- `P-repo-tracks-only-config-in-lastro.F-store-use-cases-and-proposals`
+- `P-feature-in-docs-folder.F-store-use-cases-and-proposals`
+- `P-after-becomes-demonstrations.F-store-use-cases-and-proposals`
+- `P-apply-lists-feature-in-map.F-store-use-cases-and-proposals`
+- `P-repo-map-matches-folders.F-store-use-cases-and-proposals`
+- `P-proposal-md-points-by-id.F-store-use-cases-and-proposals`
+- `P-repo-proposals-are-markdown.F-store-use-cases-and-proposals`
+- `P-models-one-file-each.F-store-use-cases-and-proposals`
+- `P-repo-models-in-docs.F-store-use-cases-and-proposals`
+- `P-guide-read-by-kind.F-store-use-cases-and-proposals`
+- `P-apply-names-by-slug.F-store-use-cases-and-proposals`
+- `P-repo-ids-have-no-numbers.F-store-use-cases-and-proposals`
+- `P-record-stays-in-lastro.F-store-use-cases-and-proposals`
+- `P-machine-work-ignored.F-store-use-cases-and-proposals`
+- `P-repo-migrated-to-docs.F-store-use-cases-and-proposals`
+- `P-proof-file-named-by-slug.F-keep-proofs-in-use-cases`
+- `P-only-passed-proofs-regress.F-keep-proofs-in-use-cases`
+- `P-apply-writes-docs.F-apply-proposal`
+- `P-derive-names-proof-by-slug.F-derive-proofs-from-use-cases`
+- `P-sdks-share-docs-tree.F-share-workspace-across-sdks`
+- `P-init-creates-docs.F-run-pipeline-from-cli`
+- `P-init-gitignore-once.F-run-pipeline-from-cli`
+- `P-plan-saved-by-slug.F-capture-plan-as-proposal`
+- `P-new-feature-has-no-number.F-store-use-cases-and-proposals`
+- `P-derived-proof-has-no-number.F-derive-proofs-from-use-cases`
+- `P-plan-saved-without-number.F-capture-plan-as-proposal`
+
+Replaced:
+
+- `P-exit-plan-mode-saves.F-capture-plan-as-proposal`
+- `P-feature-json-in-its-folder.F-store-use-cases-and-proposals`
+- `P-i-18-next-id-above-every-id.F-store-use-cases-and-proposals`
+- `P-i-23-next-id-is-the-next-free.F-store-use-cases-and-proposals`
+- `P-i-24-proofs-numbered-in-use-case.F-derive-proofs-from-use-cases`
+- `P-next-id-above-every-id.F-store-use-cases-and-proposals`
+- `P-next-id-is-the-next-free.F-store-use-cases-and-proposals`
+- `P-proofs-numbered-in-use-case.F-derive-proofs-from-use-cases`
+- `P-repository-workspace-moved.F-store-use-cases-and-proposals`

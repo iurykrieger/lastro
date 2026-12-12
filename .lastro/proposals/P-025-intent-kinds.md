@@ -42,11 +42,11 @@ que toda intent dela tenha construídas todas as suas demonstrações obrigatór
 
 ## O app de revisão
 
-Debaixo do nome da intent, os seus kinds aparecem como etiquetas. Acima das abas de demonstração, um quadro
-"Obrigatórias pelos kinds" lista cada demonstração obrigatória com um sinal de feita ou faltando e os kinds que a exigem,
-e diz quantas estão feitas do total. Uma demonstração obrigatória que não foi construída vira uma aba marcada com um X
-vermelho, que diz que ela falta e qual guia do repositório explica como construí-la. No menu lateral, uma intent sem
-todas as suas demonstrações obrigatórias tem uma marca vermelha.
+Debaixo do nome da intent, os seus kinds aparecem como etiquetas. As abas de demonstração bastam, sem um quadro de
+obrigatórias: ao clicar na aba de uma demonstração obrigatória que não foi gerada, a pessoa vê um texto explicando que a
+demonstração não foi gerada e um botão que pede ao agente que a gere (com `--setup`). Uma demonstração obrigatória que
+não foi construída vira uma aba marcada com um X vermelho, que diz que ela falta e qual guia do repositório explica
+como construí-la. No menu lateral, uma intent sem todas as suas demonstrações obrigatórias tem uma marca vermelha.
 
 ## O próprio Lastro
 
@@ -58,5 +58,5 @@ desenvolvedores (`apps/docs`) explica os kinds, as demonstrações obrigatórias
 
 Os SDKs TypeScript, Go e .NET têm a mesma lista de kinds, o mesmo prompt e o mesmo esquema, e os seus testes conferem
 os kinds na extração, as demonstrações obrigatórias, a recusa de uma resposta incompleta e os guias que faltam. Os
-testes Playwright do app de revisão cobrem as etiquetas de kind, o quadro de obrigatórias, a aba de uma obrigatória que
-falta e a marca no menu lateral.
+testes Playwright do app de revisão cobrem as etiquetas de kind, a aba de uma obrigatória que falta com o seu botão e a
+marca no menu lateral.

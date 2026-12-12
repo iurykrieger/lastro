@@ -31,46 +31,47 @@ let r = run("propose", "prose.md", "--as", "ana");
 OUT.proposeNeedsLlm = r.text;
 copyFileSync(join(example, "answers", "propose.json"), r.body.answer);
 OUT.proposed = run("propose", "prose.md", "--as", "ana").text;
-run("review", "P-001", "--as", "ana", "answer", "D1", "1");
-OUT.reviewed = run("review", "P-001", "--as", "ana", "approve-all").text;
-r = run("derive", "P-001");
+run("review", "P-shipping-fee", "--as", "ana", "answer", "D1", "1");
+OUT.reviewed = run("review", "P-shipping-fee", "--as", "ana", "approve-all").text;
+r = run("derive", "P-shipping-fee");
 OUT.deriveNeedsLlm = r.text;
 copyFileSync(join(example, "answers", "proofs.json"), r.body.answer);
-OUT.derived = run("derive", "P-001").text;
+OUT.derived = run("derive", "P-shipping-fee").text;
 // `lastro show` prints plain text; --json is the same with the map from each line to its quote.
-const SHOW = short(spawnSync(process.execPath, [cli, "show", "P-001.PF-03"], { cwd: dir, env, encoding: "utf8" }).stdout.trimEnd());
-OUT.showJson = run("show", "P-001.PF-03", "--json").text;
-OUT.notProved = run("prove", "P-001", "./shipping-buggy.mjs").text;
-const streamed = spawnSync(process.execPath, [cli, "prove", "P-001", "./shipping-buggy.mjs", "--stream"], { cwd: dir, env, encoding: "utf8" });
+const SHOW = short(spawnSync(process.execPath, [cli, "show", "P-non-member-pays-15.F-charge-shipping"], { cwd: dir, env, encoding: "utf8" }).stdout.trimEnd());
+OUT.showJson = run("show", "P-non-member-pays-15.F-charge-shipping", "--json").text;
+OUT.notProved = run("prove", "P-shipping-fee", "./shipping-buggy.mjs").text;
+const streamed = spawnSync(process.execPath, [cli, "prove", "P-shipping-fee", "./shipping-buggy.mjs", "--stream"], { cwd: dir, env, encoding: "utf8" });
 const STREAM = short(streamed.stdout.trim());
-OUT.feedback = run("feedback", "P-001").text;
-OUT.proved = run("prove", "P-001", "./shipping.mjs").text;
-const RECEIPT = short(readFileSync(join(dir, ".lastro", "proposals", "P-001-shipping-fee.receipt.md"), "utf8").trim());
-OUT.applied = run("apply", "P-001").text;
+OUT.feedback = run("feedback", "P-shipping-fee").text;
+OUT.proved = run("prove", "P-shipping-fee", "./shipping.mjs").text;
+const RECEIPT = short(readFileSync(join(dir, ".lastro", "proposals", "P-shipping-fee.receipt.md"), "utf8").trim());
+OUT.applied = run("apply", "P-shipping-fee").text;
 OUT.status = run("status").text;
 OUT.regress = run("regress", "./shipping.mjs").text;
-const FEATURE = readFileSync(join(dir, ".lastro", "features", "F-001-charge-shipping", "feature.json"), "utf8").trim();
-const PROOF = readFileSync(join(dir, ".lastro", "features", "F-001-charge-shipping", "proofs", "P-001.PF-01-free-from-100.json"), "utf8").trim();
+const FEATURE = readFileSync(join(dir, "docs", "features", "charge-shipping", "F-charge-shipping.json"), "utf8").trim();
+const PROOF = readFileSync(join(dir, "docs", "features", "charge-shipping", "proofs", "P-free-from-100.F-charge-shipping.json"), "utf8").trim();
 const DERIVE_REQUEST_KEYS = Object.keys(JSON.parse(readFileSync(r.body.request, "utf8")));
 
 // The plugin's board on the same example, at three moments.
 const pdir = mkdtempSync(join(tmpdir(), "lastro-docs-plugin-"));
 for (const f of ["model.json", "shipping.mjs", "shipping-buggy.mjs"]) copyFileSync(join(example, f), join(pdir, f));
-mkdirSync(join(pdir, ".lastro", "proposals"), { recursive: true });
-copyFileSync(join(example, "prose.md"), join(pdir, ".lastro", "proposals", "shipping.md"));
+mkdirSync(join(pdir, "docs", "proposals"), { recursive: true });
+copyFileSync(join(example, "prose.md"), join(pdir, "docs", "proposals", "P-shipping-fee.md"));
+mkdirSync(join(pdir, ".lastro"), { recursive: true });
 writeFileSync(join(pdir, ".lastro", "plugin.json"), JSON.stringify({ cli: `node ${cli}`, prove: "./shipping-buggy.mjs" }));
 const prun = (...args) => JSON.parse(spawnSync(process.execPath, [cli, ...args], { cwd: pdir, env, encoding: "utf8" }).stdout);
 prun("init", "--model", "model.json");
-r = prun("propose", ".lastro/proposals/shipping.md", "--as", "ana");
+r = prun("propose", "docs/proposals/P-shipping-fee.md", "--as", "ana");
 copyFileSync(join(example, "answers", "propose.json"), r.answer);
-prun("propose", ".lastro/proposals/shipping.md", "--as", "ana");
+prun("propose", "docs/proposals/P-shipping-fee.md", "--as", "ana");
 const board = () => renderBoard(snapshot(loadWorkspace(pdir))).split(`node ${cli}`).join("lastro");
 const BOARDS = { review: board() };
-prun("review", "P-001", "--as", "ana", "answer", "D1", "1");
-prun("review", "P-001", "--as", "ana", "approve-all");
-r = prun("derive", "P-001");
+prun("review", "P-shipping-fee", "--as", "ana", "answer", "D1", "1");
+prun("review", "P-shipping-fee", "--as", "ana", "approve-all");
+r = prun("derive", "P-shipping-fee");
 copyFileSync(join(example, "answers", "proofs.json"), r.answer);
-prun("derive", "P-001");
+prun("derive", "P-shipping-fee");
 BOARDS.implementing = board();
 BOARDS.failed = handle("Stop", { cwd: pdir }, { LASTRO_HARNESS: "claude" }).systemMessage.split(`node ${cli}`).join("lastro");
 
@@ -85,7 +86,7 @@ export const FEATURE = ${JSON.stringify(FEATURE)};
 
 export const PROOF = ${JSON.stringify(PROOF)};
 
-// \`lastro show P-001.PF-03\` on the same example: one proof in the readable notation.
+// \`lastro show P-non-member-pays-15.F-charge-shipping\` on the same example: one proof in the readable notation.
 export const SHOW = ${JSON.stringify(SHOW)};
 
 export const DERIVE_REQUEST_KEYS = ${JSON.stringify(DERIVE_REQUEST_KEYS)};
@@ -93,7 +94,7 @@ export const DERIVE_REQUEST_KEYS = ${JSON.stringify(DERIVE_REQUEST_KEYS)};
 // The plugin progress board on the same example (plugins/lastro); plugins/lastro/test checks these against the real board.
 export const BOARDS = ${JSON.stringify(BOARDS)};
 
-// \`lastro prove P-001 ./shipping-buggy.mjs --stream\` on the same example; test/walkthrough.test.mjs replays it.
+// \`lastro prove P-shipping-fee ./shipping-buggy.mjs --stream\` on the same example; test/walkthrough.test.mjs replays it.
 export const STREAM = ${JSON.stringify(STREAM)};
 `;
 writeFileSync(join(here, "..", "src", "content", "outputs.ts"), ts);

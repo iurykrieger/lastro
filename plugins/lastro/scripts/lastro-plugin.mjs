@@ -8,7 +8,7 @@
 // Both harnesses send the same hook fields (hook_event_name, cwd, tool_name, tool_input, stop_hook_active)
 // and read the same answers (hookSpecificOutput.permissionDecision, additionalContext, decision/reason,
 // systemMessage), so one script serves both.
-import { appendFileSync, mkdirSync, readFileSync, readdirSync, realpathSync, writeFileSync } from "node:fs";
+import { appendFileSync, existsSync, mkdirSync, readFileSync, readdirSync, realpathSync, writeFileSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 import { spawnSync } from "node:child_process";
@@ -47,8 +47,8 @@ export function gateReason(ws, s, paths) {
   const cli = ws.config.cli;
   const extract = [
     `Before editing ${paths.join(", ")}, Lastro needs the intents of this change, reviewed by the user:`,
-    `1. Write the change you are about to make as prose in .lastro/proposals/<slug>.md: the behavior that must hold after it, from the user's request and your plan (formal or not). No code.`,
-    `2. Run \`${cli} propose .lastro/proposals/<slug>.md\` (exit 3: answer the handoff request with your own model and run it again). It becomes proposal <id>-<slug>, its intents changing the features in .lastro/features/.`,
+    `1. Write the change you are about to make as prose in docs/proposals/P-<slug>.md: the behavior that must hold after it, from the user's request and your plan (formal or not). No code.`,
+    `2. Run \`${cli} propose docs/proposals/P-<slug>.md\` (exit 3: answer the handoff request with your own model and run it again). It becomes proposal P-<slug>, its intents changing the features in docs/features/.`,
     `3. The plugin then opens the proposal in the review UI, where the user answers each decision and approves, requests changes or rejects each intent; tell the user and wait. If the UI cannot start, ask them in the chat instead (lastro \`propose\` skill). Then \`${cli} derive <id>\`.`,
   ];
   switch (s.phase) {
@@ -68,16 +68,19 @@ export function gateReason(ws, s, paths) {
 }
 
 /**
- * Saves a plan as the prose of the next proposal, `.lastro/proposals/<id>-<slug>.md`, the slug taken from its first
- * heading. `lastro propose` on that file keeps its id and slug. An earlier proposal is never overwritten.
+ * Saves a plan as the prose of a new proposal, `docs/proposals/P-<slug>.md`, the slug taken from its first heading.
+ * `lastro propose` on that file names the proposal `P-<slug>`. An earlier proposal is never overwritten: a taken slug
+ * gets a number after it.
  */
 export function saveProposal(ws, plan) {
   const title = (plan.match(/^#+\s*(.+)$/m)?.[1] ?? plan.trim().split("\n")[0]).trim();
   const slug = title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 48).replace(/-$/, "") || "plan";
-  const dir = join(ws.dir, "proposals");
+  const dir = ws.doc("proposals");
   mkdirSync(dir, { recursive: true });
-  const max = readdirSync(dir).reduce((m, f) => Math.max(m, Number(f.match(/^P-(\d+)-/)?.[1] ?? 0)), 0);
-  const file = join(dir, `P-${String(max + 1).padStart(3, "0")}-${slug}.md`);
+  const taken = (s) => existsSync(join(dir, `P-${s}.md`)) || existsSync(join(ws.dir, "proposals", `P-${s}.json`));
+  let free = slug;
+  for (let n = 2; taken(free); n++) free = `${slug}-${n}`;
+  const file = join(dir, `P-${free}.md`);
   writeFileSync(file, plan.trim() + "\n");
   return relative(ws.root, file);
 }
@@ -242,7 +245,7 @@ export function handle(event, input, env = process.env) {
       const context = [
         "This repository uses Lastro: every change in behavior goes through reviewed intents before any code is written.",
         "Intents are the code review. You are the author: write the proposal, never approve it. The user reviews it like a pull request.",
-        "The application is its features (.lastro/features/); every change is a proposal whose intents add, change or remove them.",
+        "The application is its features (docs/features/); every change is a proposal whose intents add, change or remove them.",
         "Before you edit any source file, in any mode (plan mode, auto mode, a quick fix), write the change as a proposal and start the user's review: lastro `propose` skill.",
         "",
         renderBoard(s),
@@ -299,7 +302,7 @@ export function handle(event, input, env = process.env) {
       }
       if (tool === "update_plan") {
         // Codex's step list: a reminder that the plan goes through Lastro before the first edit.
-        return { hookSpecificOutput: { hookEventName: "PostToolUse", additionalContext: `Lastro: before the first source edit of this plan, write the change as prose in .lastro/proposals/<slug>.md, run \`${ws.config.cli} propose\` on it, and start the user's review (lastro \`propose\` skill).` } };
+        return { hookSpecificOutput: { hookEventName: "PostToolUse", additionalContext: `Lastro: before the first source edit of this plan, write the change as prose in docs/proposals/P-<slug>.md, run \`${ws.config.cli} propose\` on it, and start the user's review (lastro \`propose\` skill).` } };
       }
       if (tool === "Bash" || tool === "exec_command" || tool === "shell") {
         if (!isLastroCommand(String(input.tool_input?.command ?? ""))) return {};
@@ -382,7 +385,7 @@ export function handle(event, input, env = process.env) {
       }
       writeState(ws, { ...readState(ws), proposalHash, attempts: attempts + 1 });
       const feedback = r.error ?? r.body.feedback;
-      const file = relative(ws.root, ws.file(join("proposals", `${s.proposal.id}-${s.proposal.slug}.json`)));
+      const file = relative(ws.root, ws.file(join("proposals", `${s.proposal.id}.json`)));
       return {
         decision: "block",
         reason: `Lastro proofs failed (attempt ${attempts + 1} of ${max}). Read the approved intents and the resulting features in ${file} and fix the code; do not change the proposal or the features. A failing feature proof is a regression: behavior this change must keep.\n\n${feedback}`,

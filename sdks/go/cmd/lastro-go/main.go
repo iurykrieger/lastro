@@ -1212,6 +1212,8 @@ func dispatch(ctx context.Context, a args, emit emitter) (int, obj, error) {
 		}
 		if previous != nil {
 			p.Slug = previous.Slug // slugs are stable
+		} else if named != nil {
+			p.Slug = lastro.SlugOfID(named[1]) // the file's name is the proposal's slug
 		}
 		if err := ws.writeProposal(p); err != nil {
 			return 0, nil, err

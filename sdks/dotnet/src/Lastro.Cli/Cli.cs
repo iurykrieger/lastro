@@ -717,6 +717,7 @@ public static class Cli
                         if (Proposals.Pending(p).Count == 0 && string.IsNullOrEmpty(p.Hash)) p = Proposals.Approve(p, features);
                         p.Slug = previous.Slug; // slugs are stable
                     }
+                    else if (named.Success) p.Slug = Proposals.SlugOfId(named.Groups[1].Value); // the file's name is the proposal's slug
                     ws.WriteProposal(p);
                     var body = With(Obj(("status", "proposed"), ("file", ws.ProposalPath(p, ".json"))), Summary(p, features));
                     if (warnings.Count > 0) body["warnings"] = Strings(warnings);

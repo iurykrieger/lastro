@@ -55,7 +55,7 @@ import { affectedBy, featureMap, renderFeatureMap, FeatureMapError } from "./fea
 import { driveRunner, takeSnapshots } from "./evidence.js";
 import { proposalFromSurfaces, SURFACES_SCHEMA, SURFACES_SYSTEM, surfacesUserPrompt, featuresWithoutSurfaces, type SurfacesOut } from "./surfaces.js";
 import { copyFileSync, mkdirSync } from "node:fs";
-import { dueOf, judgmentIntents, withStatus } from "./proposal.js";
+import { dueOf, judgmentIntents, slugOfId, withStatus } from "./proposal.js";
 import type { Env, Model, Subject } from "./types.js";
 import { exploreMachine, mermaidStatechart, statechart, tableStep, type MachineClause, type MachineEvent, type MachineModel } from "./machine.js";
 import { commandSolver } from "./solver.js";
@@ -467,6 +467,7 @@ export async function main(argv: string[], emit?: Emit): Promise<{ code: number;
         // Every review carried over and nothing waits: the reviewer's approval stands, bound to the current features.
         if (previous && !pendingProposal(p).length && !p.hash) p = approveProposal(p, features);
         if (previous) p.slug = previous.slug; // slugs are stable
+        else if (named) p.slug = slugOfId(named[1]!); // the file's name is the proposal's slug
         ws.writeProposal(p);
         p = await snapshotSide(ws, cfg, args, p, features, "before");
         ws.writeProposal(p);

@@ -11,9 +11,12 @@ export const PLUGIN_FILE = join(".lastro", "plugin.json");
 /** Files only the CLI writes (relative to the workspace). The agent never edits them by hand. */
 export const GENERATED = ["config.json", "intents.json", "spec.json", "proof.json", "receipt.md"];
 
-/** Folders whose JSON files only the CLI writes: the features, the proposals and their receipts. */
+/** Files in the workspace only the CLI writes: the open proposals, their runs, stages and receipts, and the plugin's own. */
 const isGenerated = (inWs) =>
-  GENERATED.includes(inWs) || inWs.startsWith("plugin/") || inWs.startsWith("features/") || (inWs.startsWith("proposals/") && (inWs.endsWith(".json") || inWs.endsWith(".receipt.md") || inWs.endsWith(".runs.jsonl") || inWs.endsWith(".stages.jsonl")));
+  GENERATED.includes(inWs) || inWs.startsWith("plugin/") || (inWs.startsWith("proposals/") && (inWs.endsWith(".json") || inWs.endsWith(".receipt.md") || inWs.endsWith(".runs.jsonl") || inWs.endsWith(".stages.jsonl")));
+
+/** Files in docs/ only the CLI writes: the features with their map, proofs and demonstrations, and the models. A proposal's text and the guides are people's. */
+const isGeneratedDoc = (inDocs) => inDocs.startsWith("features/") || inDocs.startsWith("models/");
 
 export const DEFAULTS = {
   /** The command that runs the Lastro CLI: `lastro`, `npx lastro`, `lastro-go`, `node path/to/cli.js`... */
@@ -66,7 +69,9 @@ export function loadWorkspace(cwd, env = process.env) {
   delete config.gate;
   if (env.LASTRO_CLI) config.cli = env.LASTRO_CLI;
   const dir = resolve(root, config.dir);
-  return { root, dir, config, file: (name) => join(dir, name), statePath: join(dir, "plugin", "state.json") };
+  // The versioned folder (docs/ at the root, or the config's `docs`): features, models, proposals' text and guides.
+  const docs = join(root, readJson(join(dir, "config.json"))?.docs ?? "docs");
+  return { root, dir, docs, config, file: (name) => join(dir, name), doc: (...parts) => join(docs, ...parts), statePath: join(dir, "plugin", "state.json") };
 }
 
 /** Runs the CLI in the repository root; every command prints one JSON object. */
@@ -93,24 +98,23 @@ export function writeState(ws, state) {
   writeFileSync(ws.statePath, JSON.stringify(state, null, 2) + "\n");
 }
 
-/** The proposal file the CLI keeps for `id` ("P-001"), read straight from `.lastro/proposals/`. */
+/** The proposal file the CLI keeps for `id` ("P-shipping-fee"), read straight from `.lastro/proposals/<id>.json`. */
 export function readProposal(ws, id) {
-  const dir = ws.file("proposals");
-  if (!id || !existsSync(dir)) return undefined;
-  const f = readdirSync(dir).find((x) => x.startsWith(`${id}-`) && x.endsWith(".json"));
-  return f ? readJson(join(dir, f)) : undefined;
+  if (!id) return undefined;
+  const f = ws.file(join("proposals", `${id}.json`));
+  return existsSync(f) ? readJson(f) : undefined;
 }
 
-/** The features with their proofs, each read from its folder (`.lastro/features/<id>-<slug>/feature.json` and `proofs/`), for the proofs an intent replaces. */
+/** The features with their proofs, each read from its folder (`docs/features/<slug>/F-<slug>.json` and `proofs/`), for the proofs an intent replaces. */
 function readFeatures(ws) {
-  const root = ws.file("features");
+  const root = ws.doc("features");
   if (!existsSync(root)) return [];
   const json = (dir) => (existsSync(dir) ? readdirSync(dir).filter((f) => f.endsWith(".json")).sort().map((f) => readJson(join(dir, f))).filter(Boolean) : []);
   return readdirSync(root)
     .sort()
-    .filter((d) => existsSync(join(root, d, "feature.json")))
+    .filter((d) => existsSync(join(root, d, `F-${d}.json`)))
     .map((d) => {
-      const u = readJson(join(root, d, "feature.json"));
+      const u = readJson(join(root, d, `F-${d}.json`));
       return u && { ...u, proofs: json(join(root, d, "proofs")).map((x) => ({ ...x, feature: u.id })) };
     })
     .filter(Boolean);
@@ -160,8 +164,8 @@ export function nextStep(s) {
       return `Set up the workspace first: draft the model of the decision core with the user, then run \`${cli} init --model <model.json>\`.`;
     case "no-proposal":
       return s.features?.length
-        ? `Write the proposed change as prose in .lastro/proposals/<slug>.md and run \`${cli} propose .lastro/proposals/<slug>.md\`.`
-        : `No feature is recorded yet. If the repository already has code, start with \`${cli} scan\` and \`${cli} bootstrap\` (lastro \`bootstrap\` skill); otherwise write the first change as prose in .lastro/proposals/<slug>.md and run \`${cli} propose\` on it.`;
+        ? `Write the proposed change as prose in docs/proposals/P-<slug>.md and run \`${cli} propose docs/proposals/P-<slug>.md\`.`
+        : `No feature is recorded yet. If the repository already has code, start with \`${cli} scan\` and \`${cli} bootstrap\` (lastro \`bootstrap\` skill); otherwise write the first change as prose in docs/proposals/P-<slug>.md and run \`${cli} propose\` on it.`;
     case "review-pending":
       return `The user reviews the proposal like a pull request, in the review UI (\`${cli} ui ${id}\` prints its address): answer each open decision, then approve, amend or reject each intent. Without the UI, ask in the chat and record only the user's own answers (\`${cli} review ${id} --as <user> ...\`).`;
     case "needs-proofs":
@@ -542,7 +546,12 @@ export function classify(ws, cwd, p) {
   const inWs = relative(ws.dir, abs).split(sep).join("/");
   if (!inWs.startsWith("..")) {
     if (isGenerated(inWs)) return "generated";
-    return "free"; // proposals, handoff answers, notes
+    return "free"; // handoff answers, notes
+  }
+  const inDocs = relative(ws.docs, abs).split(sep).join("/");
+  if (!inDocs.startsWith("..")) {
+    if (isGeneratedDoc(inDocs)) return "generated";
+    return "free"; // proposals' text, demonstration guides
   }
   if (ws.config.allow.some((g) => globToRegExp(g).test(rel))) return "free";
   return "code";

@@ -1,0 +1,1 @@
+{"name":"ik_review_marks","inputs":{"ui":{"type":"bool"},"logic":{"type":"bool"},"shot":{"type":"enum","values":["none","built","failed","skipped"]},"examples":{"type":"enum","values":["none","built","failed","skipped"]}},"outputs":{"tabs":{"type":"int","min":0,"max":2},"mark":{"type":"bool"}}}

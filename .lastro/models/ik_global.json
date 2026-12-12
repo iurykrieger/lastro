@@ -1,0 +1,1 @@
+{"name":"ik_global","inputs":{"n":{"type":"int","min":1,"max":2},"ui1":{"type":"bool"},"shot1":{"type":"bool"},"other1":{"type":"bool"},"ui2":{"type":"bool"},"shot2":{"type":"bool"},"other2":{"type":"bool"},"hasGlobal":{"type":"bool"}},"outputs":{"target":{"type":"bool"}}}

@@ -1,0 +1,1 @@
+{"name":"ik_refuse","inputs":{"required":{"type":"enum","values":["none","screenshot"]},"answer":{"type":"enum","values":["built","failed-with-step","failed-without-step","skipped","absent"]}},"outputs":{"accepted":{"type":"bool"},"namesMissing":{"type":"bool"}}}

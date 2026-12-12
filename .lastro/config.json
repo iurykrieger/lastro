@@ -4992,6 +4992,350 @@
           "type": "bool"
         }
       }
+    },
+    "ik_extract_kinds": {
+      "name": "ik_extract_kinds",
+      "inputs": {
+        "kinds": {
+          "type": "enum",
+          "values": [
+            "one",
+            "several",
+            "unknown",
+            "empty",
+            "absent"
+          ]
+        }
+      },
+      "outputs": {
+        "accepted": {
+          "type": "bool"
+        },
+        "recorded": {
+          "type": "bool"
+        },
+        "hashed": {
+          "type": "bool"
+        },
+        "none": {
+          "type": "bool"
+        }
+      }
+    },
+    "ik_kind_requires": {
+      "name": "ik_kind_requires",
+      "inputs": {
+        "kind": {
+          "type": "enum",
+          "values": [
+            "ui",
+            "flow",
+            "data",
+            "logic",
+            "lifecycle",
+            "integration",
+            "api",
+            "command",
+            "tests"
+          ]
+        }
+      },
+      "outputs": {
+        "requires": {
+          "type": "enum",
+          "values": [
+            "screenshot",
+            "recording",
+            "flowchart",
+            "sequence",
+            "statechart",
+            "data",
+            "examples",
+            "terminal",
+            "api"
+          ]
+        }
+      }
+    },
+    "ik_required": {
+      "name": "ik_required",
+      "inputs": {
+        "ui": {
+          "type": "bool"
+        },
+        "flow": {
+          "type": "bool"
+        },
+        "data": {
+          "type": "bool"
+        },
+        "logic": {
+          "type": "bool"
+        },
+        "lifecycle": {
+          "type": "bool"
+        },
+        "integration": {
+          "type": "bool"
+        },
+        "api": {
+          "type": "bool"
+        },
+        "command": {
+          "type": "bool"
+        },
+        "tests": {
+          "type": "bool"
+        }
+      },
+      "outputs": {
+        "screenshot": {
+          "type": "bool"
+        },
+        "recording": {
+          "type": "bool"
+        },
+        "flowchart": {
+          "type": "bool"
+        },
+        "sequence": {
+          "type": "bool"
+        },
+        "statechart": {
+          "type": "bool"
+        },
+        "data": {
+          "type": "bool"
+        },
+        "examples": {
+          "type": "bool"
+        },
+        "terminal": {
+          "type": "bool"
+        },
+        "api": {
+          "type": "bool"
+        },
+        "count": {
+          "type": "int",
+          "min": 0,
+          "max": 9
+        }
+      }
+    },
+    "ik_request": {
+      "name": "ik_request",
+      "inputs": {
+        "ui": {
+          "type": "bool"
+        },
+        "logic": {
+          "type": "bool"
+        },
+        "folder": {
+          "type": "enum",
+          "values": [
+            "default",
+            "configured"
+          ]
+        },
+        "present": {
+          "type": "bool"
+        }
+      },
+      "outputs": {
+        "kinds": {
+          "type": "bool"
+        },
+        "required": {
+          "type": "bool"
+        },
+        "fromFolder": {
+          "type": "bool"
+        },
+        "guides": {
+          "type": "int",
+          "min": 0,
+          "max": 2
+        }
+      }
+    },
+    "ik_missing_guide": {
+      "name": "ik_missing_guide",
+      "inputs": {
+        "present": {
+          "type": "bool"
+        },
+        "task": {
+          "type": "enum",
+          "values": [
+            "build",
+            "setup"
+          ]
+        }
+      },
+      "outputs": {
+        "missing": {
+          "type": "bool"
+        },
+        "asksToWrite": {
+          "type": "bool"
+        }
+      }
+    },
+    "ik_refuse": {
+      "name": "ik_refuse",
+      "inputs": {
+        "required": {
+          "type": "enum",
+          "values": [
+            "none",
+            "screenshot"
+          ]
+        },
+        "answer": {
+          "type": "enum",
+          "values": [
+            "built",
+            "failed-with-step",
+            "failed-without-step",
+            "skipped",
+            "absent"
+          ]
+        }
+      },
+      "outputs": {
+        "accepted": {
+          "type": "bool"
+        },
+        "namesMissing": {
+          "type": "bool"
+        }
+      }
+    },
+    "ik_global": {
+      "name": "ik_global",
+      "inputs": {
+        "n": {
+          "type": "int",
+          "min": 1,
+          "max": 2
+        },
+        "ui1": {
+          "type": "bool"
+        },
+        "shot1": {
+          "type": "bool"
+        },
+        "other1": {
+          "type": "bool"
+        },
+        "ui2": {
+          "type": "bool"
+        },
+        "shot2": {
+          "type": "bool"
+        },
+        "other2": {
+          "type": "bool"
+        },
+        "hasGlobal": {
+          "type": "bool"
+        }
+      },
+      "outputs": {
+        "target": {
+          "type": "bool"
+        }
+      }
+    },
+    "ik_review_marks": {
+      "name": "ik_review_marks",
+      "inputs": {
+        "ui": {
+          "type": "bool"
+        },
+        "logic": {
+          "type": "bool"
+        },
+        "shot": {
+          "type": "enum",
+          "values": [
+            "none",
+            "built",
+            "failed",
+            "skipped"
+          ]
+        },
+        "examples": {
+          "type": "enum",
+          "values": [
+            "none",
+            "built",
+            "failed",
+            "skipped"
+          ]
+        }
+      },
+      "outputs": {
+        "tabs": {
+          "type": "int",
+          "min": 0,
+          "max": 2
+        },
+        "mark": {
+          "type": "bool"
+        }
+      }
+    },
+    "ik_ui_tests": {
+      "name": "ik_ui_tests",
+      "inputs": {
+        "test": {
+          "type": "enum",
+          "values": [
+            "kind-chips",
+            "no-chips-without-kinds",
+            "missing-required-tab",
+            "missing-tab-command",
+            "menu-mark",
+            "amend-kinds",
+            "no-required-panel"
+          ]
+        }
+      },
+      "outputs": {
+        "present": {
+          "type": "bool"
+        }
+      }
+    },
+    "ik_facts": {
+      "name": "ik_facts",
+      "inputs": {
+        "fact": {
+          "type": "enum",
+          "values": [
+            "readme-kinds-table",
+            "guide-per-demonstration-kind",
+            "docs-kinds",
+            "docs-example-runs",
+            "ts-kinds",
+            "dotnet-kinds",
+            "go-kinds",
+            "dotnet-prompts-generated",
+            "go-prompts-generated",
+            "ts-tests",
+            "dotnet-tests",
+            "go-tests"
+          ]
+        }
+      },
+      "outputs": {
+        "holds": {
+          "type": "bool"
+        }
+      }
     }
   },
   "subjects": {
@@ -5578,6 +5922,46 @@
     "pr_sdk_facts": {
       "module": "./sdks/typescript/subjects/demonstrate.mjs",
       "export": "sdkFacts"
+    },
+    "ik_extract_kinds": {
+      "module": "./sdks/typescript/subjects/kinds.mjs",
+      "export": "extractKinds"
+    },
+    "ik_kind_requires": {
+      "module": "./sdks/typescript/subjects/kinds.mjs",
+      "export": "kindRequires"
+    },
+    "ik_required": {
+      "module": "./sdks/typescript/subjects/kinds.mjs",
+      "export": "required"
+    },
+    "ik_request": {
+      "module": "./sdks/typescript/subjects/kinds.mjs",
+      "export": "request"
+    },
+    "ik_missing_guide": {
+      "module": "./sdks/typescript/subjects/kinds.mjs",
+      "export": "missingGuide"
+    },
+    "ik_refuse": {
+      "module": "./sdks/typescript/subjects/kinds.mjs",
+      "export": "refuse"
+    },
+    "ik_global": {
+      "module": "./sdks/typescript/subjects/kinds.mjs",
+      "export": "globalTarget"
+    },
+    "ik_review_marks": {
+      "module": "./apps/review/subjects/kinds.mjs",
+      "export": "reviewMarks"
+    },
+    "ik_ui_tests": {
+      "module": "./apps/review/subjects/kinds.mjs",
+      "export": "uiTests"
+    },
+    "ik_facts": {
+      "module": "./sdks/typescript/subjects/kinds.mjs",
+      "export": "facts"
     }
   },
   "review": {

@@ -4,7 +4,7 @@
   "slug": "intent-kinds",
   "name": "Kinds de intent decidem as demonstrações obrigatórias",
   "description": "Cada intent passa a ter kinds de uma lista fixa definida pelo Lastro, e os kinds dizem quais demonstrações são obrigatórias; o lastro demonstrate envia ao agente os guias do repositório para cada uma e recusa uma resposta incompleta, e o app de revisão mostra os kinds, as obrigatórias e as que faltam.",
-  "status": "approved",
+  "status": "proving",
   "submittedBy": "Iury",
   "prose": "# Kinds de intent decidem as demonstrações obrigatórias\n\nHoje o agente que constrói as demonstrações escolhe sozinho de que tipo elas são, e o Lastro só confere a forma da\nresposta. A regra \"toda mudança de layout tem uma captura de tela\" é só uma frase no prompt: nada a confere, e na P-024\nninguém conseguiu demonstrá-la. Cada intent passa a ter kinds, e os kinds dizem quais demonstrações são obrigatórias.\nOs kinds são fixos e o Lastro os define; como cada demonstração é construída é particular de cada repositório, que\ndocumenta isso nos seus próprios arquivos. O próprio Lastro adota o framework como qualquer repositório.\n\n## Os kinds\n\nO Lastro define uma lista fixa de kinds de intent, igual em todos os SDKs, e cada kind exige um tipo de demonstração:\n\n- UI (`ui`), para uma intent que muda como uma tela aparece: exige uma Captura de tela.\n- Fluxo (`flow`), para uma intent que muda como a pessoa passa de um passo ou de uma tela para outra: exige uma Gravação.\n- Estrutura de dados (`data`), para uma intent que muda a forma de um arquivo, esquema ou payload: exige Dados.\n- Lógica (`logic`), para uma intent que muda uma regra ou a saída para certas entradas: exige Exemplos.\n- Ciclo de vida (`lifecycle`), para uma intent que muda os estados pelos quais algo passa: exige uma Máquina de estados.\n- Integração (`integration`), para uma intent que adiciona uma dependência ou muda uma troca com outra parte ou\n  sistema: exige uma Sequência.\n- API (`api`), para uma intent que muda um request ou uma resposta: exige um Contrato de API.\n- Comando (`command`), para uma intent que muda o que um comando imprime: exige um Terminal.\n- Testes (`tests`), para uma intent que adiciona ou muda testes: exige um Terminal com a lista dos testes.\n\nUm repositório não cria kinds nem muda o que cada um exige.\n\n## Extração\n\nCada intent extraída traz um ou mais kinds da lista, escolhidos pela extração conforme o que a intent muda, e o hash da\nintent cobre os kinds. A revisão mostra os kinds com a intent, e quem revisa corrige um kind errado como corrige o resto\nda intent. As intents de propostas anteriores não têm kinds: nada é obrigatório para elas.\n\n## Demonstrações obrigatórias\n\nAs demonstrações obrigatórias de uma intent são a união do que os seus kinds exigem. O `lastro demonstrate` envia ao\nagente, com cada intent, os seus kinds e as demonstrações obrigatórias, e para cada demonstração obrigatória o guia do\nrepositório que diz como construí-la: o arquivo `<kind>.md` da pasta de guias, `docs/demonstrations/` por padrão,\nconfigurável em `.lastro/config.json`. Um guia que falta é listado como faltando, e `lastro demonstrate --setup` pede ao\nagente que escreva os guias que faltam antes de construir. O Lastro recusa uma resposta em que uma intent fica sem uma\ndemonstração de cada tipo obrigatório, construída ou que não pôde ser construída com os passos que mostram por quê, e\ndiz quais faltam. Demonstrações de outros tipos continuam permitidas. A demonstração global de uma feature espera até\nque toda intent dela tenha construídas todas as suas demonstrações obrigatórias.\n\n## O app de revisão\n\nDebaixo do nome da intent, os seus kinds aparecem como etiquetas. As abas de demonstração bastam, sem um quadro de\nobrigatórias: ao clicar na aba de uma demonstração obrigatória que não foi gerada, a pessoa vê um texto explicando que a\ndemonstração não foi gerada e um botão que pede ao agente que a gere (com `--setup`). Uma demonstração obrigatória que\nnão foi construída vira uma aba marcada com um X vermelho, que diz que ela falta e qual guia do repositório explica\ncomo construí-la. No menu lateral, uma intent sem todas as suas demonstrações obrigatórias tem uma marca vermelha.\n\n## O próprio Lastro\n\nO Lastro adota os seus próprios kinds: `docs/demonstrations/` é a pasta de guias deste repositório, um arquivo por tipo\nde demonstração, e o README dela ganha a tabela dos kinds de intent com o que cada um exige. A documentação para\ndesenvolvedores (`apps/docs`) explica os kinds, as demonstrações obrigatórias e a pasta de guias.\n\n## Testes\n\nOs SDKs TypeScript, Go e .NET têm a mesma lista de kinds, o mesmo prompt e o mesmo esquema, e os seus testes conferem\nos kinds na extração, as demonstrações obrigatórias, a recusa de uma resposta incompleta e os guias que faltam. Os\ntestes Playwright do app de revisão cobrem as etiquetas de kind, a aba de uma obrigatória que falta com o seu botão e a\nmarca no menu lateral.",
   "baseline": "sha256:4b7294593a57858b662fb8c6841d25849b3b84a8b20ae040c8a1864b362bf741",
@@ -555,7 +555,2055 @@
     "approvals": 1,
     "submitterCanApprove": true
   },
-  "proofs": [],
+  "proofs": [
+    {
+      "id": "P-025.PF-01",
+      "slug": "extract-records-kinds",
+      "name": "Extraction keeps an intent's kinds and hashes them",
+      "description": "An extracted intent with one or more known kinds is accepted, keeps exactly those kinds, and its proposal's approval hash changes with them.",
+      "intent": "P-025.I-01",
+      "useCase": "UC-001",
+      "model": "ik_extract_kinds",
+      "subject": "ik_extract_kinds",
+      "check": {
+        "kind": "clause",
+        "requires": {
+          "op": "in",
+          "args": [
+            {
+              "var": "in.kinds"
+            },
+            {
+              "const": "one"
+            },
+            {
+              "const": "several"
+            }
+          ]
+        },
+        "ensures": {
+          "op": "and",
+          "args": [
+            {
+              "var": "out.accepted"
+            },
+            {
+              "var": "out.recorded"
+            },
+            {
+              "var": "out.hashed"
+            }
+          ]
+        },
+        "assumptions": []
+      },
+      "because": [
+        "um ou mais kinds da lista fixa do Lastro",
+        "A extração dá a cada intent",
+        "dá a cada intent um ou mais kinds",
+        "o hash da intent cobre os kinds"
+      ],
+      "status": "pending"
+    },
+    {
+      "id": "P-025.PF-02",
+      "slug": "extract-refuses-unknown-kind",
+      "name": "A kind outside the fixed list is refused",
+      "description": "Extraction refuses an intent whose kinds name one outside Lastro's fixed list.",
+      "intent": "P-025.I-01",
+      "useCase": "UC-001",
+      "model": "ik_extract_kinds",
+      "subject": "ik_extract_kinds",
+      "check": {
+        "kind": "clause",
+        "requires": {
+          "op": "eq",
+          "args": [
+            {
+              "var": "in.kinds"
+            },
+            {
+              "const": "unknown"
+            }
+          ]
+        },
+        "ensures": {
+          "op": "not",
+          "args": [
+            {
+              "var": "out.accepted"
+            }
+          ]
+        },
+        "assumptions": []
+      },
+      "because": [
+        "da lista fixa do Lastro",
+        "A extração dá a cada intent um ou mais kinds da lista fixa do Lastro"
+      ],
+      "status": "pending"
+    },
+    {
+      "id": "P-025.PF-03",
+      "slug": "extract-refuses-no-kind",
+      "name": "An intent with no kind is refused",
+      "description": "Extraction refuses an intent that comes with an empty list of kinds.",
+      "intent": "P-025.I-01",
+      "useCase": "UC-001",
+      "model": "ik_extract_kinds",
+      "subject": "ik_extract_kinds",
+      "check": {
+        "kind": "clause",
+        "requires": {
+          "op": "eq",
+          "args": [
+            {
+              "var": "in.kinds"
+            },
+            {
+              "const": "empty"
+            }
+          ]
+        },
+        "ensures": {
+          "op": "not",
+          "args": [
+            {
+              "var": "out.accepted"
+            }
+          ]
+        },
+        "assumptions": []
+      },
+      "because": [
+        "um ou mais kinds",
+        "A extração dá a cada intent um ou mais kinds"
+      ],
+      "status": "pending"
+    },
+    {
+      "id": "P-025.PF-04",
+      "slug": "earlier-intents-without-kinds",
+      "name": "Intents without kinds still read",
+      "description": "An intent written without kinds (earlier proposals, older answers) is accepted and has no kinds.",
+      "intent": "P-025.I-01",
+      "useCase": "UC-001",
+      "model": "ik_extract_kinds",
+      "subject": "ik_extract_kinds",
+      "check": {
+        "kind": "clause",
+        "requires": {
+          "op": "eq",
+          "args": [
+            {
+              "var": "in.kinds"
+            },
+            {
+              "const": "absent"
+            }
+          ]
+        },
+        "ensures": {
+          "op": "and",
+          "args": [
+            {
+              "var": "out.accepted"
+            },
+            {
+              "var": "out.none"
+            }
+          ]
+        },
+        "assumptions": []
+      },
+      "because": [
+        "as intents de propostas anteriores",
+        "as intents de propostas anteriores",
+        "ficam sem kinds"
+      ],
+      "status": "pending"
+    },
+    {
+      "id": "P-025.PF-05",
+      "slug": "amend-edits-kinds-test",
+      "name": "The reviewer corrects kinds in Amend",
+      "description": "The Playwright test that changes an intent's kinds through the Amend form, and sees them on the intent, exists.",
+      "intent": "P-025.I-01",
+      "useCase": "UC-001",
+      "model": "ik_ui_tests",
+      "subject": "ik_ui_tests",
+      "check": {
+        "kind": "clause",
+        "requires": {
+          "op": "eq",
+          "args": [
+            {
+              "var": "in.test"
+            },
+            {
+              "const": "amend-kinds"
+            }
+          ]
+        },
+        "ensures": {
+          "op": "eq",
+          "args": [
+            {
+              "var": "out.present"
+            },
+            {
+              "const": true
+            }
+          ]
+        },
+        "assumptions": []
+      },
+      "because": [
+        "a revisão os mostra",
+        "a revisão os mostra"
+      ],
+      "status": "pending"
+    },
+    {
+      "id": "P-025.PF-06",
+      "slug": "kind-requires",
+      "name": "What each kind requires",
+      "description": "Each of the nine intent kinds requires exactly the demonstration of the fixed table: ui a screenshot, flow a recording, data data, logic examples, lifecycle a statechart, integration a sequence, api an API contract, command and tests a terminal.",
+      "intent": "P-025.I-02",
+      "useCase": "UC-104",
+      "model": "ik_kind_requires",
+      "subject": "ik_kind_requires",
+      "check": {
+        "kind": "clause",
+        "ensures": {
+          "op": "eq",
+          "args": [
+            {
+              "var": "out.requires"
+            },
+            {
+              "op": "ite",
+              "args": [
+                {
+                  "op": "eq",
+                  "args": [
+                    {
+                      "var": "in.kind"
+                    },
+                    {
+                      "const": "ui"
+                    }
+                  ]
+                },
+                {
+                  "const": "screenshot"
+                },
+                {
+                  "op": "ite",
+                  "args": [
+                    {
+                      "op": "eq",
+                      "args": [
+                        {
+                          "var": "in.kind"
+                        },
+                        {
+                          "const": "flow"
+                        }
+                      ]
+                    },
+                    {
+                      "const": "recording"
+                    },
+                    {
+                      "op": "ite",
+                      "args": [
+                        {
+                          "op": "eq",
+                          "args": [
+                            {
+                              "var": "in.kind"
+                            },
+                            {
+                              "const": "data"
+                            }
+                          ]
+                        },
+                        {
+                          "const": "data"
+                        },
+                        {
+                          "op": "ite",
+                          "args": [
+                            {
+                              "op": "eq",
+                              "args": [
+                                {
+                                  "var": "in.kind"
+                                },
+                                {
+                                  "const": "logic"
+                                }
+                              ]
+                            },
+                            {
+                              "const": "examples"
+                            },
+                            {
+                              "op": "ite",
+                              "args": [
+                                {
+                                  "op": "eq",
+                                  "args": [
+                                    {
+                                      "var": "in.kind"
+                                    },
+                                    {
+                                      "const": "lifecycle"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "const": "statechart"
+                                },
+                                {
+                                  "op": "ite",
+                                  "args": [
+                                    {
+                                      "op": "eq",
+                                      "args": [
+                                        {
+                                          "var": "in.kind"
+                                        },
+                                        {
+                                          "const": "integration"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "const": "sequence"
+                                    },
+                                    {
+                                      "op": "ite",
+                                      "args": [
+                                        {
+                                          "op": "eq",
+                                          "args": [
+                                            {
+                                              "var": "in.kind"
+                                            },
+                                            {
+                                              "const": "api"
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "const": "api"
+                                        },
+                                        {
+                                          "op": "ite",
+                                          "args": [
+                                            {
+                                              "op": "eq",
+                                              "args": [
+                                                {
+                                                  "var": "in.kind"
+                                                },
+                                                {
+                                                  "const": "command"
+                                                }
+                                              ]
+                                            },
+                                            {
+                                              "const": "terminal"
+                                            },
+                                            {
+                                              "const": "terminal"
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "assumptions": []
+      },
+      "because": [
+        "(ui Captura de tela, flow Gravação, data Dados, logic Exemplos, lifecycle Máquina de estados, integration Sequência, api Contrato de API, command e tests Terminal)"
+      ],
+      "status": "pending"
+    },
+    {
+      "id": "P-025.PF-07",
+      "slug": "no-repository-kinds",
+      "name": "A repository adds no kinds",
+      "description": "An answer that gives an intent a kind outside the fixed list is refused, so a repository cannot add one.",
+      "intent": "P-025.I-02",
+      "useCase": "UC-104",
+      "model": "ik_extract_kinds",
+      "subject": "ik_extract_kinds",
+      "check": {
+        "kind": "clause",
+        "requires": {
+          "op": "eq",
+          "args": [
+            {
+              "var": "in.kinds"
+            },
+            {
+              "const": "unknown"
+            }
+          ]
+        },
+        "ensures": {
+          "op": "not",
+          "args": [
+            {
+              "var": "out.accepted"
+            }
+          ]
+        },
+        "assumptions": []
+      },
+      "because": [
+        "um repositório não acrescenta kinds",
+        "a mesma lista fixa de nove kinds de intent"
+      ],
+      "status": "pending"
+    },
+    {
+      "id": "P-025.PF-08",
+      "slug": "required-is-the-union",
+      "name": "Required demonstrations are the union",
+      "description": "An intent requires a demonstration type exactly when one of its kinds requires it.",
+      "intent": "P-025.I-03",
+      "useCase": "UC-104",
+      "model": "ik_required",
+      "subject": "ik_required",
+      "check": {
+        "kind": "clause",
+        "ensures": {
+          "op": "and",
+          "args": [
+            {
+              "op": "iff",
+              "args": [
+                {
+                  "var": "out.screenshot"
+                },
+                {
+                  "var": "in.ui"
+                }
+              ]
+            },
+            {
+              "op": "iff",
+              "args": [
+                {
+                  "var": "out.recording"
+                },
+                {
+                  "var": "in.flow"
+                }
+              ]
+            },
+            {
+              "op": "iff",
+              "args": [
+                {
+                  "var": "out.flowchart"
+                },
+                {
+                  "const": false
+                }
+              ]
+            },
+            {
+              "op": "iff",
+              "args": [
+                {
+                  "var": "out.sequence"
+                },
+                {
+                  "var": "in.integration"
+                }
+              ]
+            },
+            {
+              "op": "iff",
+              "args": [
+                {
+                  "var": "out.statechart"
+                },
+                {
+                  "var": "in.lifecycle"
+                }
+              ]
+            },
+            {
+              "op": "iff",
+              "args": [
+                {
+                  "var": "out.data"
+                },
+                {
+                  "var": "in.data"
+                }
+              ]
+            },
+            {
+              "op": "iff",
+              "args": [
+                {
+                  "var": "out.examples"
+                },
+                {
+                  "var": "in.logic"
+                }
+              ]
+            },
+            {
+              "op": "iff",
+              "args": [
+                {
+                  "var": "out.terminal"
+                },
+                {
+                  "op": "or",
+                  "args": [
+                    {
+                      "var": "in.command"
+                    },
+                    {
+                      "var": "in.tests"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "op": "iff",
+              "args": [
+                {
+                  "var": "out.api"
+                },
+                {
+                  "var": "in.api"
+                }
+              ]
+            }
+          ]
+        },
+        "assumptions": []
+      },
+      "because": [
+        "a união dos tipos que os seus kinds exigem",
+        "a união dos tipos que os seus kinds exigem",
+        "a união dos tipos que os seus kinds exigem",
+        "a união dos tipos que os seus kinds exigem",
+        "a união dos tipos que os seus kinds exigem",
+        "a união dos tipos que os seus kinds exigem",
+        "a união dos tipos que os seus kinds exigem",
+        "a união dos tipos que os seus kinds exigem",
+        "a união dos tipos que os seus kinds exigem"
+      ],
+      "status": "pending"
+    },
+    {
+      "id": "P-025.PF-09",
+      "slug": "required-without-repeats",
+      "name": "No required type twice",
+      "description": "The list of required demonstrations names each type once: its length is the number of required types.",
+      "intent": "P-025.I-03",
+      "useCase": "UC-104",
+      "model": "ik_required",
+      "subject": "ik_required",
+      "check": {
+        "kind": "clause",
+        "ensures": {
+          "op": "eq",
+          "args": [
+            {
+              "var": "out.count"
+            },
+            {
+              "op": "add",
+              "args": [
+                {
+                  "op": "ite",
+                  "args": [
+                    {
+                      "var": "out.screenshot"
+                    },
+                    {
+                      "const": 1
+                    },
+                    {
+                      "const": 0
+                    }
+                  ]
+                },
+                {
+                  "op": "ite",
+                  "args": [
+                    {
+                      "var": "out.recording"
+                    },
+                    {
+                      "const": 1
+                    },
+                    {
+                      "const": 0
+                    }
+                  ]
+                },
+                {
+                  "op": "ite",
+                  "args": [
+                    {
+                      "var": "out.flowchart"
+                    },
+                    {
+                      "const": 1
+                    },
+                    {
+                      "const": 0
+                    }
+                  ]
+                },
+                {
+                  "op": "ite",
+                  "args": [
+                    {
+                      "var": "out.sequence"
+                    },
+                    {
+                      "const": 1
+                    },
+                    {
+                      "const": 0
+                    }
+                  ]
+                },
+                {
+                  "op": "ite",
+                  "args": [
+                    {
+                      "var": "out.statechart"
+                    },
+                    {
+                      "const": 1
+                    },
+                    {
+                      "const": 0
+                    }
+                  ]
+                },
+                {
+                  "op": "ite",
+                  "args": [
+                    {
+                      "var": "out.data"
+                    },
+                    {
+                      "const": 1
+                    },
+                    {
+                      "const": 0
+                    }
+                  ]
+                },
+                {
+                  "op": "ite",
+                  "args": [
+                    {
+                      "var": "out.examples"
+                    },
+                    {
+                      "const": 1
+                    },
+                    {
+                      "const": 0
+                    }
+                  ]
+                },
+                {
+                  "op": "ite",
+                  "args": [
+                    {
+                      "var": "out.terminal"
+                    },
+                    {
+                      "const": 1
+                    },
+                    {
+                      "const": 0
+                    }
+                  ]
+                },
+                {
+                  "op": "ite",
+                  "args": [
+                    {
+                      "var": "out.api"
+                    },
+                    {
+                      "const": 1
+                    },
+                    {
+                      "const": 0
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "assumptions": []
+      },
+      "because": [
+        "sem repetição"
+      ],
+      "status": "pending"
+    },
+    {
+      "id": "P-025.PF-10",
+      "slug": "no-kinds-nothing-required",
+      "name": "No kinds, nothing required",
+      "description": "An intent without kinds requires no demonstration.",
+      "intent": "P-025.I-03",
+      "useCase": "UC-104",
+      "model": "ik_required",
+      "subject": "ik_required",
+      "check": {
+        "kind": "clause",
+        "requires": {
+          "op": "not",
+          "args": [
+            {
+              "op": "or",
+              "args": [
+                {
+                  "var": "in.ui"
+                },
+                {
+                  "var": "in.flow"
+                },
+                {
+                  "var": "in.data"
+                },
+                {
+                  "var": "in.logic"
+                },
+                {
+                  "var": "in.lifecycle"
+                },
+                {
+                  "var": "in.integration"
+                },
+                {
+                  "var": "in.api"
+                },
+                {
+                  "var": "in.command"
+                },
+                {
+                  "var": "in.tests"
+                }
+              ]
+            }
+          ]
+        },
+        "ensures": {
+          "op": "eq",
+          "args": [
+            {
+              "var": "out.count"
+            },
+            {
+              "const": 0
+            }
+          ]
+        },
+        "assumptions": []
+      },
+      "because": [
+        "uma intent sem kinds",
+        "não tem nenhuma obrigatória"
+      ],
+      "status": "pending"
+    },
+    {
+      "id": "P-025.PF-11",
+      "slug": "request-lists-kinds-and-required",
+      "name": "The request names kinds and required demonstrations",
+      "description": "The demonstrate request gives every intent its kinds and its required demonstrations.",
+      "intent": "P-025.I-04",
+      "useCase": "UC-104",
+      "model": "ik_request",
+      "subject": "ik_request",
+      "check": {
+        "kind": "clause",
+        "ensures": {
+          "op": "and",
+          "args": [
+            {
+              "var": "out.kinds"
+            },
+            {
+              "var": "out.required"
+            }
+          ]
+        },
+        "assumptions": []
+      },
+      "because": [
+        "com cada intent, os seus kinds",
+        "as suas demonstrações obrigatórias"
+      ],
+      "status": "pending"
+    },
+    {
+      "id": "P-025.PF-12",
+      "slug": "one-guide-per-required",
+      "name": "One guide per required type",
+      "description": "The request carries one guide for each required demonstration type of its intents.",
+      "intent": "P-025.I-04",
+      "useCase": "UC-104",
+      "model": "ik_request",
+      "subject": "ik_request",
+      "check": {
+        "kind": "clause",
+        "ensures": {
+          "op": "eq",
+          "args": [
+            {
+              "var": "out.guides"
+            },
+            {
+              "op": "add",
+              "args": [
+                {
+                  "op": "ite",
+                  "args": [
+                    {
+                      "var": "in.ui"
+                    },
+                    {
+                      "const": 1
+                    },
+                    {
+                      "const": 0
+                    }
+                  ]
+                },
+                {
+                  "op": "ite",
+                  "args": [
+                    {
+                      "var": "in.logic"
+                    },
+                    {
+                      "const": 1
+                    },
+                    {
+                      "const": 0
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "assumptions": []
+      },
+      "because": [
+        "para cada obrigatória, o conteúdo do guia <tipo>.md"
+      ],
+      "status": "pending"
+    },
+    {
+      "id": "P-025.PF-13",
+      "slug": "guides-from-the-folder",
+      "name": "Guides come from the guides folder",
+      "description": "Each guide is <type>.md of the guides folder, docs/demonstrations/ by default or the one .lastro/config.json names, with that file's content.",
+      "intent": "P-025.I-04",
+      "useCase": "UC-104",
+      "model": "ik_request",
+      "subject": "ik_request",
+      "check": {
+        "kind": "clause",
+        "requires": {
+          "op": "or",
+          "args": [
+            {
+              "var": "in.ui"
+            },
+            {
+              "var": "in.logic"
+            }
+          ]
+        },
+        "ensures": {
+          "var": "out.fromFolder"
+        },
+        "assumptions": []
+      },
+      "because": [
+        "para cada obrigatória",
+        "da pasta de guias do repositório (docs/demonstrations/ por padrão, ou a pasta configurada em .lastro/config.json)"
+      ],
+      "status": "pending"
+    },
+    {
+      "id": "P-025.PF-14",
+      "slug": "missing-guide-listed",
+      "name": "A missing guide is listed as missing",
+      "description": "A required type whose guide file does not exist is in the request as missing, and only then.",
+      "intent": "P-025.I-05",
+      "useCase": "UC-104",
+      "model": "ik_missing_guide",
+      "subject": "ik_missing_guide",
+      "check": {
+        "kind": "clause",
+        "ensures": {
+          "op": "iff",
+          "args": [
+            {
+              "var": "out.missing"
+            },
+            {
+              "op": "not",
+              "args": [
+                {
+                  "var": "in.present"
+                }
+              ]
+            }
+          ]
+        },
+        "assumptions": []
+      },
+      "because": [
+        "que não existe na pasta de guias aparece no pedido como faltando"
+      ],
+      "status": "pending"
+    },
+    {
+      "id": "P-025.PF-15",
+      "slug": "setup-writes-missing-guides",
+      "name": "Setup asks for the missing guides",
+      "description": "With --setup and a missing guide, the request asks the agent to write the missing guides before building.",
+      "intent": "P-025.I-05",
+      "useCase": "UC-104",
+      "model": "ik_missing_guide",
+      "subject": "ik_missing_guide",
+      "check": {
+        "kind": "clause",
+        "requires": {
+          "op": "and",
+          "args": [
+            {
+              "op": "eq",
+              "args": [
+                {
+                  "var": "in.task"
+                },
+                {
+                  "const": "setup"
+                }
+              ]
+            },
+            {
+              "op": "not",
+              "args": [
+                {
+                  "var": "in.present"
+                }
+              ]
+            }
+          ]
+        },
+        "ensures": {
+          "var": "out.asksToWrite"
+        },
+        "assumptions": []
+      },
+      "because": [
+        "lastro demonstrate --setup",
+        "Um guia de uma demonstração obrigatória que não existe",
+        "pede ao agente que escreva os guias que faltam antes de construir"
+      ],
+      "status": "pending"
+    },
+    {
+      "id": "P-025.PF-16",
+      "slug": "refuse-missing-required",
+      "name": "An answer without a required type is refused",
+      "description": "When an intent requires a screenshot and the answer has none (or only a skipped one), Lastro refuses it and names the missing type for that intent.",
+      "intent": "P-025.I-06",
+      "useCase": "UC-104",
+      "model": "ik_refuse",
+      "subject": "ik_refuse",
+      "check": {
+        "kind": "clause",
+        "requires": {
+          "op": "and",
+          "args": [
+            {
+              "op": "eq",
+              "args": [
+                {
+                  "var": "in.required"
+                },
+                {
+                  "const": "screenshot"
+                }
+              ]
+            },
+            {
+              "op": "in",
+              "args": [
+                {
+                  "var": "in.answer"
+                },
+                {
+                  "const": "skipped"
+                },
+                {
+                  "const": "absent"
+                }
+              ]
+            }
+          ]
+        },
+        "ensures": {
+          "op": "and",
+          "args": [
+            {
+              "op": "not",
+              "args": [
+                {
+                  "var": "out.accepted"
+                }
+              ]
+            },
+            {
+              "var": "out.namesMissing"
+            }
+          ]
+        },
+        "assumptions": []
+      },
+      "because": [
+        "algum tipo obrigatório",
+        "fica sem uma demonstração",
+        "O Lastro recusa a resposta do agente",
+        "lista cada tipo que falta por intent"
+      ],
+      "status": "pending"
+    },
+    {
+      "id": "P-025.PF-17",
+      "slug": "accept-built-or-failed-required",
+      "name": "A built or honestly failed required type is accepted",
+      "description": "A required screenshot that was built, or that failed with at least one failing step, satisfies the requirement.",
+      "intent": "P-025.I-06",
+      "useCase": "UC-104",
+      "model": "ik_refuse",
+      "subject": "ik_refuse",
+      "check": {
+        "kind": "clause",
+        "requires": {
+          "op": "and",
+          "args": [
+            {
+              "op": "eq",
+              "args": [
+                {
+                  "var": "in.required"
+                },
+                {
+                  "const": "screenshot"
+                }
+              ]
+            },
+            {
+              "op": "in",
+              "args": [
+                {
+                  "var": "in.answer"
+                },
+                {
+                  "const": "built"
+                },
+                {
+                  "const": "failed-with-step"
+                }
+              ]
+            }
+          ]
+        },
+        "ensures": {
+          "var": "out.accepted"
+        },
+        "assumptions": []
+      },
+      "because": [
+        "algum tipo obrigatório",
+        "construída, ou que não pôde ser construída com ao menos um passo que falhou",
+        "construída, ou que não pôde ser construída"
+      ],
+      "status": "pending"
+    },
+    {
+      "id": "P-025.PF-18",
+      "slug": "other-kinds-still-accepted",
+      "name": "Demonstrations of other types are still accepted",
+      "description": "An intent with nothing required may answer with demonstrations of any type, as before.",
+      "intent": "P-025.I-06",
+      "useCase": "UC-104",
+      "model": "ik_refuse",
+      "subject": "ik_refuse",
+      "check": {
+        "kind": "clause",
+        "requires": {
+          "op": "and",
+          "args": [
+            {
+              "op": "eq",
+              "args": [
+                {
+                  "var": "in.required"
+                },
+                {
+                  "const": "none"
+                }
+              ]
+            },
+            {
+              "op": "neq",
+              "args": [
+                {
+                  "var": "in.answer"
+                },
+                {
+                  "const": "failed-without-step"
+                }
+              ]
+            }
+          ]
+        },
+        "ensures": {
+          "var": "out.accepted"
+        },
+        "assumptions": []
+      },
+      "because": [
+        "demonstrações de tipos não obrigatórios",
+        "demonstrações de tipos não obrigatórios",
+        "continuam aceitas"
+      ],
+      "status": "pending"
+    },
+    {
+      "id": "P-025.PF-19",
+      "slug": "global-waits-for-required",
+      "name": "No global demonstration before every required one is built",
+      "description": "A feature's global demonstration is not asked for while one of its intents lacks a built demonstration its kinds require, or has none built.",
+      "intent": "P-025.I-07",
+      "useCase": "UC-103",
+      "model": "ik_global",
+      "subject": "ik_global",
+      "check": {
+        "kind": "clause",
+        "requires": {
+          "op": "not",
+          "args": [
+            {
+              "op": "and",
+              "args": [
+                {
+                  "op": "and",
+                  "args": [
+                    {
+                      "op": "or",
+                      "args": [
+                        {
+                          "var": "in.shot1"
+                        },
+                        {
+                          "var": "in.other1"
+                        }
+                      ]
+                    },
+                    {
+                      "op": "or",
+                      "args": [
+                        {
+                          "op": "not",
+                          "args": [
+                            {
+                              "var": "in.ui1"
+                            }
+                          ]
+                        },
+                        {
+                          "var": "in.shot1"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "op": "or",
+                  "args": [
+                    {
+                      "op": "lt",
+                      "args": [
+                        {
+                          "var": "in.n"
+                        },
+                        {
+                          "const": 2
+                        }
+                      ]
+                    },
+                    {
+                      "op": "and",
+                      "args": [
+                        {
+                          "op": "or",
+                          "args": [
+                            {
+                              "var": "in.shot2"
+                            },
+                            {
+                              "var": "in.other2"
+                            }
+                          ]
+                        },
+                        {
+                          "op": "or",
+                          "args": [
+                            {
+                              "op": "not",
+                              "args": [
+                                {
+                                  "var": "in.ui2"
+                                }
+                              ]
+                            },
+                            {
+                              "var": "in.shot2"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "ensures": {
+          "op": "eq",
+          "args": [
+            {
+              "var": "out.target"
+            },
+            {
+              "const": false
+            }
+          ]
+        },
+        "assumptions": []
+      },
+      "because": [
+        "toda intent viva da feature tem construída cada uma das suas demonstrações obrigatórias",
+        "A demonstração global de uma feature só é pedida quando"
+      ],
+      "status": "pending"
+    },
+    {
+      "id": "P-025.PF-20",
+      "slug": "global-asked-when-ready",
+      "name": "The global demonstration is asked for once they are",
+      "description": "Once every intent of the feature has its required demonstrations built (and at least one built), the missing global demonstration is asked for.",
+      "intent": "P-025.I-07",
+      "useCase": "UC-103",
+      "model": "ik_global",
+      "subject": "ik_global",
+      "check": {
+        "kind": "clause",
+        "requires": {
+          "op": "and",
+          "args": [
+            {
+              "op": "and",
+              "args": [
+                {
+                  "op": "and",
+                  "args": [
+                    {
+                      "op": "or",
+                      "args": [
+                        {
+                          "var": "in.shot1"
+                        },
+                        {
+                          "var": "in.other1"
+                        }
+                      ]
+                    },
+                    {
+                      "op": "or",
+                      "args": [
+                        {
+                          "op": "not",
+                          "args": [
+                            {
+                              "var": "in.ui1"
+                            }
+                          ]
+                        },
+                        {
+                          "var": "in.shot1"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "op": "or",
+                  "args": [
+                    {
+                      "op": "lt",
+                      "args": [
+                        {
+                          "var": "in.n"
+                        },
+                        {
+                          "const": 2
+                        }
+                      ]
+                    },
+                    {
+                      "op": "and",
+                      "args": [
+                        {
+                          "op": "or",
+                          "args": [
+                            {
+                              "var": "in.shot2"
+                            },
+                            {
+                              "var": "in.other2"
+                            }
+                          ]
+                        },
+                        {
+                          "op": "or",
+                          "args": [
+                            {
+                              "op": "not",
+                              "args": [
+                                {
+                                  "var": "in.ui2"
+                                }
+                              ]
+                            },
+                            {
+                              "var": "in.shot2"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "op": "not",
+              "args": [
+                {
+                  "var": "in.hasGlobal"
+                }
+              ]
+            }
+          ]
+        },
+        "ensures": {
+          "var": "out.target"
+        },
+        "assumptions": []
+      },
+      "because": [
+        "toda intent viva da feature tem construída cada uma das suas demonstrações obrigatórias",
+        "e ao menos uma construída, como hoje, para intents sem kinds",
+        "A demonstração global de uma feature só é pedida"
+      ],
+      "status": "pending"
+    },
+    {
+      "id": "P-025.PF-21",
+      "slug": "kind-chips-test",
+      "name": "Kinds show as chips under the intent name",
+      "description": "The Playwright test that finds an intent's kinds as chips under its name, in English and Portuguese, exists.",
+      "intent": "P-025.I-08",
+      "useCase": "UC-104",
+      "model": "ik_ui_tests",
+      "subject": "ik_ui_tests",
+      "check": {
+        "kind": "clause",
+        "requires": {
+          "op": "eq",
+          "args": [
+            {
+              "var": "in.test"
+            },
+            {
+              "const": "kind-chips"
+            }
+          ]
+        },
+        "ensures": {
+          "op": "eq",
+          "args": [
+            {
+              "var": "out.present"
+            },
+            {
+              "const": true
+            }
+          ]
+        },
+        "assumptions": []
+      },
+      "because": [
+        "mostra os seus kinds como etiquetas logo abaixo do nome, no idioma do app",
+        "A visão da intent mostra os seus kinds"
+      ],
+      "status": "pending"
+    },
+    {
+      "id": "P-025.PF-22",
+      "slug": "no-chips-without-kinds-test",
+      "name": "No chips without kinds",
+      "description": "The Playwright test that finds no kind chips on an intent without kinds exists.",
+      "intent": "P-025.I-08",
+      "useCase": "UC-104",
+      "model": "ik_ui_tests",
+      "subject": "ik_ui_tests",
+      "check": {
+        "kind": "clause",
+        "requires": {
+          "op": "eq",
+          "args": [
+            {
+              "var": "in.test"
+            },
+            {
+              "const": "no-chips-without-kinds"
+            }
+          ]
+        },
+        "ensures": {
+          "op": "eq",
+          "args": [
+            {
+              "var": "out.present"
+            },
+            {
+              "const": true
+            }
+          ]
+        },
+        "assumptions": []
+      },
+      "because": [
+        "uma intent sem kinds",
+        "não mostra nenhuma"
+      ],
+      "status": "pending"
+    },
+    {
+      "id": "P-025.PF-23",
+      "slug": "missing-tab-per-required-type",
+      "name": "One marked tab per required type never generated",
+      "description": "The app adds a tab marked as not generated for each required type with no demonstration of that type at all, and no other.",
+      "intent": "P-025.I-09",
+      "useCase": "UC-104",
+      "model": "ik_review_marks",
+      "subject": "ik_review_marks",
+      "check": {
+        "kind": "clause",
+        "ensures": {
+          "op": "eq",
+          "args": [
+            {
+              "var": "out.tabs"
+            },
+            {
+              "op": "add",
+              "args": [
+                {
+                  "op": "ite",
+                  "args": [
+                    {
+                      "op": "and",
+                      "args": [
+                        {
+                          "var": "in.ui"
+                        },
+                        {
+                          "op": "eq",
+                          "args": [
+                            {
+                              "var": "in.shot"
+                            },
+                            {
+                              "const": "none"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "const": 1
+                    },
+                    {
+                      "const": 0
+                    }
+                  ]
+                },
+                {
+                  "op": "ite",
+                  "args": [
+                    {
+                      "op": "and",
+                      "args": [
+                        {
+                          "var": "in.logic"
+                        },
+                        {
+                          "op": "eq",
+                          "args": [
+                            {
+                              "var": "in.examples"
+                            },
+                            {
+                              "const": "none"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "const": 1
+                    },
+                    {
+                      "const": 0
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "assumptions": []
+      },
+      "because": [
+        "Os demonstrations obrigatórios que não tiverem preenchidos podem ter um ícone ao lado do nome da aba"
+      ],
+      "status": "pending"
+    },
+    {
+      "id": "P-025.PF-24",
+      "slug": "no-required-panel",
+      "name": "No required panel, only the tabs",
+      "description": "No required-demonstrations panel is drawn above the demonstration tabs; the tabs alone show what is missing.",
+      "intent": "P-025.I-09",
+      "useCase": "UC-104",
+      "model": "ik_ui_tests",
+      "subject": "ik_ui_tests",
+      "check": {
+        "kind": "clause",
+        "requires": {
+          "op": "eq",
+          "args": [
+            {
+              "var": "in.test"
+            },
+            {
+              "const": "no-required-panel"
+            }
+          ]
+        },
+        "ensures": {
+          "op": "eq",
+          "args": [
+            {
+              "var": "out.present"
+            },
+            {
+              "const": true
+            }
+          ]
+        },
+        "assumptions": []
+      },
+      "because": [
+        "não há necessidade de criar um quadro de obrigatoriedade",
+        "Apenas as abas são suficientes"
+      ],
+      "status": "pending"
+    },
+    {
+      "id": "P-025.PF-25",
+      "slug": "missing-tab-command-test",
+      "name": "The missing tab asks the agent with --setup",
+      "description": "The Playwright test that opens a missing tab and finds its explanation and the lastro demonstrate --setup command that asks the agent exists.",
+      "intent": "P-025.I-09",
+      "useCase": "UC-104",
+      "model": "ik_ui_tests",
+      "subject": "ik_ui_tests",
+      "check": {
+        "kind": "clause",
+        "requires": {
+          "op": "eq",
+          "args": [
+            {
+              "var": "in.test"
+            },
+            {
+              "const": "missing-tab-command"
+            }
+          ]
+        },
+        "ensures": {
+          "op": "eq",
+          "args": [
+            {
+              "var": "out.present"
+            },
+            {
+              "const": true
+            }
+          ]
+        },
+        "assumptions": []
+      },
+      "because": [
+        "Ao clicar na aba",
+        "um botão para requisitar ao agente a geração da demonstration (com --setup)"
+      ],
+      "status": "pending"
+    },
+    {
+      "id": "P-025.PF-26",
+      "slug": "missing-required-tab-test",
+      "name": "A missing required type is a red-X tab naming its guide",
+      "description": "The Playwright test that finds a tab with a red X for a required type with no demonstration, whose panel says it is missing and names the guide, exists.",
+      "intent": "P-025.I-10",
+      "useCase": "UC-104",
+      "model": "ik_ui_tests",
+      "subject": "ik_ui_tests",
+      "check": {
+        "kind": "clause",
+        "requires": {
+          "op": "eq",
+          "args": [
+            {
+              "var": "in.test"
+            },
+            {
+              "const": "missing-required-tab"
+            }
+          ]
+        },
+        "ensures": {
+          "op": "eq",
+          "args": [
+            {
+              "var": "out.present"
+            },
+            {
+              "const": true
+            }
+          ]
+        },
+        "assumptions": []
+      },
+      "because": [
+        "Cada demonstração obrigatória sem nenhuma demonstração do seu tipo",
+        "aparece como uma aba com um X vermelho, cujo painel diz que ela falta e nomeia o guia do repositório"
+      ],
+      "status": "pending"
+    },
+    {
+      "id": "P-025.PF-27",
+      "slug": "menu-mark",
+      "name": "The menu marks an intent missing a required demonstration",
+      "description": "An intent gets the red mark in the side menu exactly when one of its required types has no built demonstration.",
+      "intent": "P-025.I-11",
+      "useCase": "UC-103",
+      "model": "ik_review_marks",
+      "subject": "ik_review_marks",
+      "check": {
+        "kind": "clause",
+        "ensures": {
+          "op": "iff",
+          "args": [
+            {
+              "var": "out.mark"
+            },
+            {
+              "op": "or",
+              "args": [
+                {
+                  "op": "and",
+                  "args": [
+                    {
+                      "var": "in.ui"
+                    },
+                    {
+                      "op": "neq",
+                      "args": [
+                        {
+                          "var": "in.shot"
+                        },
+                        {
+                          "const": "built"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "op": "and",
+                  "args": [
+                    {
+                      "var": "in.logic"
+                    },
+                    {
+                      "op": "neq",
+                      "args": [
+                        {
+                          "var": "in.examples"
+                        },
+                        {
+                          "const": "built"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "assumptions": []
+      },
+      "because": [
+        "uma intent que não tem construídas todas as suas demonstrações obrigatórias leva uma marca vermelha"
+      ],
+      "status": "pending"
+    },
+    {
+      "id": "P-025.PF-28",
+      "slug": "menu-mark-test",
+      "name": "The red mark beside the name",
+      "description": "The Playwright test that finds the red mark beside an intent missing a required demonstration in the Changes menu exists.",
+      "intent": "P-025.I-11",
+      "useCase": "UC-103",
+      "model": "ik_ui_tests",
+      "subject": "ik_ui_tests",
+      "check": {
+        "kind": "clause",
+        "requires": {
+          "op": "eq",
+          "args": [
+            {
+              "var": "in.test"
+            },
+            {
+              "const": "menu-mark"
+            }
+          ]
+        },
+        "ensures": {
+          "op": "eq",
+          "args": [
+            {
+              "var": "out.present"
+            },
+            {
+              "const": true
+            }
+          ]
+        },
+        "assumptions": []
+      },
+      "because": [
+        "No menu lateral da aba Mudanças",
+        "leva uma marca vermelha ao lado do nome"
+      ],
+      "status": "pending"
+    },
+    {
+      "id": "P-025.PF-29",
+      "slug": "lastro-guides-folder",
+      "name": "Lastro keeps its own guides",
+      "description": "docs/demonstrations/ has one guide per demonstration type, and its README has the intent-kinds table with what each requires.",
+      "intent": "P-025.I-12",
+      "useCase": "UC-104",
+      "model": "ik_facts",
+      "subject": "ik_facts",
+      "check": {
+        "kind": "clause",
+        "requires": {
+          "op": "in",
+          "args": [
+            {
+              "var": "in.fact"
+            },
+            {
+              "const": "readme-kinds-table"
+            },
+            {
+              "const": "guide-per-demonstration-kind"
+            }
+          ]
+        },
+        "ensures": {
+          "op": "eq",
+          "args": [
+            {
+              "var": "out.holds"
+            },
+            {
+              "const": true
+            }
+          ]
+        },
+        "assumptions": []
+      },
+      "because": [
+        "Este repositório mantém docs/demonstrations/ como a sua pasta de guias",
+        "com um arquivo por tipo de demonstração, e o README dela traz a tabela dos kinds de intent"
+      ],
+      "status": "pending"
+    },
+    {
+      "id": "P-025.PF-30",
+      "slug": "developer-docs-kinds",
+      "name": "The developer docs explain kinds",
+      "description": "apps/docs explains intent kinds, required demonstrations and the guides folder, and its examples run through the real SDK.",
+      "intent": "P-025.I-13",
+      "useCase": "UC-104",
+      "model": "ik_facts",
+      "subject": "ik_facts",
+      "check": {
+        "kind": "clause",
+        "requires": {
+          "op": "in",
+          "args": [
+            {
+              "var": "in.fact"
+            },
+            {
+              "const": "docs-kinds"
+            },
+            {
+              "const": "docs-example-runs"
+            }
+          ]
+        },
+        "ensures": {
+          "op": "eq",
+          "args": [
+            {
+              "var": "out.holds"
+            },
+            {
+              "const": true
+            }
+          ]
+        },
+        "assumptions": []
+      },
+      "because": [
+        "A documentação para desenvolvedores em apps/docs explica os kinds de intent, as demonstrações obrigatórias e a pasta de guias",
+        "com exemplos que rodam pelo SDK real"
+      ],
+      "status": "pending"
+    },
+    {
+      "id": "P-025.PF-31",
+      "slug": "same-kinds-every-sdk",
+      "name": "The same kinds, prompt and schema in every SDK",
+      "description": "The TypeScript, Go and .NET SDKs define the same kinds and table, and the Go and .NET prompts are generated from TypeScript's.",
+      "intent": "P-025.I-14",
+      "useCase": "UC-104",
+      "model": "ik_facts",
+      "subject": "ik_facts",
+      "check": {
+        "kind": "clause",
+        "requires": {
+          "op": "in",
+          "args": [
+            {
+              "var": "in.fact"
+            },
+            {
+              "const": "ts-kinds"
+            },
+            {
+              "const": "dotnet-kinds"
+            },
+            {
+              "const": "go-kinds"
+            },
+            {
+              "const": "dotnet-prompts-generated"
+            },
+            {
+              "const": "go-prompts-generated"
+            }
+          ]
+        },
+        "ensures": {
+          "op": "eq",
+          "args": [
+            {
+              "var": "out.holds"
+            },
+            {
+              "const": true
+            }
+          ]
+        },
+        "assumptions": []
+      },
+      "because": [
+        "Os SDKs TypeScript, Go e .NET têm a mesma lista de kinds, o mesmo prompt e o mesmo esquema",
+        "(os prompts de Go e .NET gerados do TypeScript)"
+      ],
+      "status": "pending"
+    },
+    {
+      "id": "P-025.PF-32",
+      "slug": "kinds-tests-every-sdk",
+      "name": "Every SDK tests kinds",
+      "description": "Each SDK has a test of kinds in extraction, required demonstrations, the refusal of an incomplete answer and missing guides.",
+      "intent": "P-025.I-14",
+      "useCase": "UC-104",
+      "model": "ik_facts",
+      "subject": "ik_facts",
+      "check": {
+        "kind": "clause",
+        "requires": {
+          "op": "in",
+          "args": [
+            {
+              "var": "in.fact"
+            },
+            {
+              "const": "ts-tests"
+            },
+            {
+              "const": "dotnet-tests"
+            },
+            {
+              "const": "go-tests"
+            }
+          ]
+        },
+        "ensures": {
+          "op": "eq",
+          "args": [
+            {
+              "var": "out.holds"
+            },
+            {
+              "const": true
+            }
+          ]
+        },
+        "assumptions": []
+      },
+      "because": [
+        "os seus testes conferem os kinds na extração, as obrigatórias, a recusa de uma resposta incompleta e os guias que faltam",
+        "os seus testes conferem os kinds na extração"
+      ],
+      "status": "pending"
+    },
+    {
+      "id": "P-025.PF-33",
+      "slug": "review-app-kinds-tests",
+      "name": "The review app's tests cover kinds",
+      "description": "The fixture-workspace Playwright tests for kind chips, the missing tab with its text and command, and the side-menu mark exist.",
+      "intent": "P-025.I-15",
+      "useCase": "UC-104",
+      "model": "ik_ui_tests",
+      "subject": "ik_ui_tests",
+      "check": {
+        "kind": "clause",
+        "requires": {
+          "op": "in",
+          "args": [
+            {
+              "var": "in.test"
+            },
+            {
+              "const": "kind-chips"
+            },
+            {
+              "const": "missing-required-tab"
+            },
+            {
+              "const": "missing-tab-command"
+            },
+            {
+              "const": "menu-mark"
+            }
+          ]
+        },
+        "ensures": {
+          "op": "eq",
+          "args": [
+            {
+              "var": "out.present"
+            },
+            {
+              "const": true
+            }
+          ]
+        },
+        "assumptions": []
+      },
+      "because": [
+        "cobrem as etiquetas de kind, a aba de uma obrigatória que falta com o seu texto e o botão que pede ao agente que a gere, e a marca no menu lateral",
+        "Os testes Playwright do app de revisão"
+      ],
+      "status": "pending"
+    }
+  ],
   "supersedes": [],
   "snapshots": [
     {

@@ -1,0 +1,107 @@
+{
+  "model": "ik_refuse",
+  "subject": "ik_refuse",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "answer": "built",
+        "required": "none"
+      },
+      "after": {
+        "accepted": true,
+        "namesMissing": false
+      }
+    },
+    {
+      "input": {
+        "answer": "built",
+        "required": "screenshot"
+      },
+      "after": {
+        "accepted": true,
+        "namesMissing": false
+      }
+    },
+    {
+      "input": {
+        "answer": "failed-with-step",
+        "required": "none"
+      },
+      "after": {
+        "accepted": true,
+        "namesMissing": false
+      }
+    },
+    {
+      "input": {
+        "answer": "failed-with-step",
+        "required": "screenshot"
+      },
+      "after": {
+        "accepted": true,
+        "namesMissing": false
+      }
+    },
+    {
+      "input": {
+        "answer": "failed-without-step",
+        "required": "none"
+      },
+      "after": {
+        "accepted": false,
+        "namesMissing": false
+      }
+    },
+    {
+      "input": {
+        "answer": "failed-without-step",
+        "required": "screenshot"
+      },
+      "after": {
+        "accepted": false,
+        "namesMissing": false
+      }
+    },
+    {
+      "input": {
+        "answer": "skipped",
+        "required": "none"
+      },
+      "after": {
+        "accepted": true,
+        "namesMissing": false
+      }
+    },
+    {
+      "input": {
+        "answer": "skipped",
+        "required": "screenshot"
+      },
+      "after": {
+        "accepted": false,
+        "namesMissing": true
+      }
+    },
+    {
+      "input": {
+        "answer": "absent",
+        "required": "none"
+      },
+      "after": {
+        "accepted": true,
+        "namesMissing": false
+      }
+    },
+    {
+      "input": {
+        "answer": "absent",
+        "required": "screenshot"
+      },
+      "after": {
+        "accepted": false,
+        "namesMissing": true
+      }
+    }
+  ]
+}

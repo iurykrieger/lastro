@@ -1,0 +1,13 @@
+{
+  "model": "pr_intent_tone",
+  "fields": {
+    "in.mine": "bool",
+    "in.need": "int[1..2]",
+    "in.openThread": "bool",
+    "in.others": "int[0..2]",
+    "in.reviewerIsSubmitter": "bool",
+    "in.status": "enum[\"proposed\",\"approved\",\"amended\",\"rejected\"]",
+    "in.submitterCanApprove": "bool",
+    "out.tone": "enum[\"red\",\"green\",\"amber\",\"gray\"]"
+  }
+}

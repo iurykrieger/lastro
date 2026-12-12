@@ -1,0 +1,43 @@
+{
+  "id": "P-025.PF-28",
+  "slug": "menu-mark-test",
+  "name": "The red mark beside the name",
+  "description": "The Playwright test that finds the red mark beside an intent missing a required demonstration in the Changes menu exists.",
+  "intent": "P-025.I-11",
+  "useCase": "UC-103",
+  "model": "ik_ui_tests",
+  "subject": "ik_ui_tests",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "in.test"
+        },
+        {
+          "const": "menu-mark"
+        }
+      ]
+    },
+    "ensures": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "out.present"
+        },
+        {
+          "const": true
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "No menu lateral da aba Mudanças",
+    "leva uma marca vermelha ao lado do nome"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

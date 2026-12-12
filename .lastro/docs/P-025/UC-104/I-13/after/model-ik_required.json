@@ -1,0 +1,24 @@
+{
+  "model": "ik_required",
+  "fields": {
+    "in.api": "bool",
+    "in.command": "bool",
+    "in.data": "bool",
+    "in.flow": "bool",
+    "in.integration": "bool",
+    "in.lifecycle": "bool",
+    "in.logic": "bool",
+    "in.tests": "bool",
+    "in.ui": "bool",
+    "out.api": "bool",
+    "out.count": "int[0..9]",
+    "out.data": "bool",
+    "out.examples": "bool",
+    "out.flowchart": "bool",
+    "out.recording": "bool",
+    "out.screenshot": "bool",
+    "out.sequence": "bool",
+    "out.statechart": "bool",
+    "out.terminal": "bool"
+  }
+}

@@ -1,0 +1,55 @@
+{
+  "id": "P-025.PF-17",
+  "slug": "accept-built-or-failed-required",
+  "name": "A built or honestly failed required type is accepted",
+  "description": "A required screenshot that was built, or that failed with at least one failing step, satisfies the requirement.",
+  "intent": "P-025.I-06",
+  "useCase": "UC-104",
+  "model": "ik_refuse",
+  "subject": "ik_refuse",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "and",
+      "args": [
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "in.required"
+            },
+            {
+              "const": "screenshot"
+            }
+          ]
+        },
+        {
+          "op": "in",
+          "args": [
+            {
+              "var": "in.answer"
+            },
+            {
+              "const": "built"
+            },
+            {
+              "const": "failed-with-step"
+            }
+          ]
+        }
+      ]
+    },
+    "ensures": {
+      "var": "out.accepted"
+    },
+    "assumptions": []
+  },
+  "because": [
+    "algum tipo obrigatório",
+    "construída, ou que não pôde ser construída com ao menos um passo que falhou",
+    "construída, ou que não pôde ser construída"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

@@ -1,0 +1,183 @@
+{
+  "id": "P-025.PF-06",
+  "slug": "kind-requires",
+  "name": "What each kind requires",
+  "description": "Each of the nine intent kinds requires exactly the demonstration of the fixed table: ui a screenshot, flow a recording, data data, logic examples, lifecycle a statechart, integration a sequence, api an API contract, command and tests a terminal.",
+  "intent": "P-025.I-02",
+  "useCase": "UC-104",
+  "model": "ik_kind_requires",
+  "subject": "ik_kind_requires",
+  "check": {
+    "kind": "clause",
+    "ensures": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "out.requires"
+        },
+        {
+          "op": "ite",
+          "args": [
+            {
+              "op": "eq",
+              "args": [
+                {
+                  "var": "in.kind"
+                },
+                {
+                  "const": "ui"
+                }
+              ]
+            },
+            {
+              "const": "screenshot"
+            },
+            {
+              "op": "ite",
+              "args": [
+                {
+                  "op": "eq",
+                  "args": [
+                    {
+                      "var": "in.kind"
+                    },
+                    {
+                      "const": "flow"
+                    }
+                  ]
+                },
+                {
+                  "const": "recording"
+                },
+                {
+                  "op": "ite",
+                  "args": [
+                    {
+                      "op": "eq",
+                      "args": [
+                        {
+                          "var": "in.kind"
+                        },
+                        {
+                          "const": "data"
+                        }
+                      ]
+                    },
+                    {
+                      "const": "data"
+                    },
+                    {
+                      "op": "ite",
+                      "args": [
+                        {
+                          "op": "eq",
+                          "args": [
+                            {
+                              "var": "in.kind"
+                            },
+                            {
+                              "const": "logic"
+                            }
+                          ]
+                        },
+                        {
+                          "const": "examples"
+                        },
+                        {
+                          "op": "ite",
+                          "args": [
+                            {
+                              "op": "eq",
+                              "args": [
+                                {
+                                  "var": "in.kind"
+                                },
+                                {
+                                  "const": "lifecycle"
+                                }
+                              ]
+                            },
+                            {
+                              "const": "statechart"
+                            },
+                            {
+                              "op": "ite",
+                              "args": [
+                                {
+                                  "op": "eq",
+                                  "args": [
+                                    {
+                                      "var": "in.kind"
+                                    },
+                                    {
+                                      "const": "integration"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "const": "sequence"
+                                },
+                                {
+                                  "op": "ite",
+                                  "args": [
+                                    {
+                                      "op": "eq",
+                                      "args": [
+                                        {
+                                          "var": "in.kind"
+                                        },
+                                        {
+                                          "const": "api"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "const": "api"
+                                    },
+                                    {
+                                      "op": "ite",
+                                      "args": [
+                                        {
+                                          "op": "eq",
+                                          "args": [
+                                            {
+                                              "var": "in.kind"
+                                            },
+                                            {
+                                              "const": "command"
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "const": "terminal"
+                                        },
+                                        {
+                                          "const": "terminal"
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "(ui Captura de tela, flow Gravação, data Dados, logic Exemplos, lifecycle Máquina de estados, integration Sequência, api Contrato de API, command e tests Terminal)"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

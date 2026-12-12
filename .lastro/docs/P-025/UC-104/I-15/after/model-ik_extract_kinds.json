@@ -1,0 +1,10 @@
+{
+  "model": "ik_extract_kinds",
+  "fields": {
+    "in.kinds": "enum[\"one\",\"several\",\"unknown\",\"empty\",\"absent\"]",
+    "out.accepted": "bool",
+    "out.hashed": "bool",
+    "out.none": "bool",
+    "out.recorded": "bool"
+  }
+}

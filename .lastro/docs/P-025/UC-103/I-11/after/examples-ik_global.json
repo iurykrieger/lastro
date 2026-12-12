@@ -1,0 +1,3847 @@
+{
+  "model": "ik_global",
+  "subject": "ik_global",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "hasGlobal": false,
+        "n": 1,
+        "other1": false,
+        "other2": false,
+        "shot1": false,
+        "shot2": false,
+        "ui1": false,
+        "ui2": false
+      },
+      "after": {
+        "target": false
+      }
+    },
+    {
+      "input": {
+        "hasGlobal": false,
+        "n": 1,
+        "other1": false,
+        "other2": false,
+        "shot1": false,
+        "shot2": false,
+        "ui1": false,
+        "ui2": true
+      },
+      "after": {
+        "target": false
+      }
+    },
+    {
+      "input": {
+        "hasGlobal": false,
+        "n": 1,
+        "other1": false,
+        "other2": false,
+        "shot1": false,
+        "shot2": false,
+        "ui1": true,
+        "ui2": false
+      },
+      "after": {
+        "target": false
+      }
+    },
+    {
+      "input": {
+        "hasGlobal": false,
+        "n": 1,
+        "other1": false,
+        "other2": false,
+        "shot1": false,
+        "shot2": false,
+        "ui1": true,
+        "ui2": true
+      },
+      "after": {
+        "target": false
+      }
+    },
+    {
+      "input": {
+        "hasGlobal": false,
+        "n": 1,
+        "other1": false,
+        "other2": false,
+        "shot1": false,
+        "shot2": true,
+        "ui1": false,
+        "ui2": false
+      },
+      "after": {
+        "target": false
+      }
+    },
+    {
+      "input": {
+        "hasGlobal": false,
+        "n": 1,
+        "other1": false,
+        "other2": false,
+        "shot1": false,
+        "shot2": true,
+        "ui1": false,
+        "ui2": true
+      },
+      "after": {
+        "target": false
+      }
+    },
+    {
+      "input": {
+        "hasGlobal": false,
+        "n": 1,
+        "other1": false,
+        "other2": false,
+        "shot1": false,
+        "shot2": true,
+        "ui1": true,
+        "ui2": false
+      },
+      "after": {
+        "target": false
+      }
+    },
+    {
+      "input": {
+        "hasGlobal": false,
+        "n": 1,
+        "other1": false,
+        "other2": false,
+        "shot1": false,
+        "shot2": true,
+        "ui1": true,
+        "ui2": true
+      },
+      "after": {
+        "target": false
+      }
+    },
+    {
+      "input": {
+        "hasGlobal": false,
+        "n": 1,
+        "other1": false,
+        "other2": false,
+        "shot1": true,
+        "shot2": false,
+        "ui1": false,
+        "ui2": false
+      },
+      "after": {
+        "target": true
+      }
+    },
+    {
+      "input": {
+        "hasGlobal": false,
+        "n": 1,
+        "other1": false,
+        "other2": false,
+        "shot1": true,
+        "shot2": false,
+        "ui1": false,
+        "ui2": true
+      },
+      "after": {
+        "target": true
+      }
+    },
+    {
+      "input": {
+        "hasGlobal": false,
+        "n": 1,
+        "other1": false,
+        "other2": false,
+        "shot1": true,
+        "shot2": false,
+        "ui1": true,
+        "ui2": false
+      },
+      "after": {
+        "target": true
+      }
+    },
+    {
+      "input": {
+        "hasGlobal": false,
+        "n": 1,
+        "other1": false,
+        "other2": false,
+        "shot1": true,
+        "shot2": false,
+        "ui1": true,
+        "ui2": true
+      },
+      "after": {
+        "target": true
+      }
+    },
+    {
+      "input": {
+        "hasGlobal": false,
+        "n": 1,
+        "other1": false,
+        "other2": false,
+        "shot1": true,
+        "shot2": true,
+        "ui1": false,
+        "ui2": false
+      },
+      "after": {
+        "target": true
+      }
+    },
+    {
+      "input": {
+        "hasGlobal": false,
+        "n": 1,
+        "other1": false,
+        "other2": false,
+        "shot1": true,
+        "shot2": true,
+        "ui1": false,
+        "ui2": true
+      },
+      "after": {
+        "target": true
+      }
+    },
+    {
+      "input": {
+        "hasGlobal": false,
+        "n": 1,
+        "other1": false,
+        "other2": false,
+        "shot1": true,
+        "shot2": true,
+        "ui1": true,
+        "ui2": false
+      },
+      "after": {
+        "target": true
+      }
+    },
+    {
+      "input": {
+        "hasGlobal": false,
+        "n": 1,
+        "other1": false,
+        "other2": false,
+        "shot1": true,
+        "shot2": true,
+        "ui1": true,
+        "ui2": true
+      },
+      "after": {
+        "target": true
+      }
+    },
+    {
+      "input": {
+        "hasGlobal": false,
+        "n": 1,
+        "other1": false,
+        "other2": true,
+        "shot1": false,
+        "shot2": false,
+        "ui1": false,
+        "ui2": false
+      },
+      "after": {
+        "target": false
+      }
+    },
+    {
+      "input": {
+        "hasGlobal": false,
+        "n": 1,
+        "other1": false,
+        "other2": true,
+        "shot1": false,
+        "shot2": false,
+        "ui1": false,
+        "ui2": true
+      },
+      "after": {
+        "target": false
+      }
+    },
+    {
+      "input": {
+        "hasGlobal": false,
+        "n": 1,
+        "other1": false,
+        "other2": true,
+        "shot1": false,
+        "shot2": false,
+        "ui1": true,
+        "ui2": false
+      },
+      "after": {
+        "target": false
+      }
+    },
+    {
+      "input": {
+        "hasGlobal": false,
+        "n": 1,
+        "other1": false,
+        "other2": true,
+        "shot1": false,
+        "shot2": false,
+        "ui1": true,
+        "ui2": true
+      },
+      "after": {
+        "target": false
+      }
+    },
+    {
+      "input": {
+        "hasGlobal": false,
+        "n": 1,
+        "other1": false,
+        "other2": true,
+        "shot1": false,
+        "shot2": true,
+        "ui1": false,
+        "ui2": false
+      },
+      "after": {
+        "target": false
+      }
+    },
+    {
+      "input": {
+        "hasGlobal": false,
+        "n": 1,
+        "other1": false,
+        "other2": true,
+        "shot1": false,
+        "shot2": true,
+        "ui1": false,
+        "ui2": true
+      },
+      "after": {
+        "target": false
+      }
+    },
+    {
+      "input": {
+        "hasGlobal": false,
+        "n": 1,
+        "other1": false,
+        "other2": true,
+        "shot1": false,
+        "shot2": true,
+        "ui1": true,
+        "ui2": false
+      },
+      "after": {
+        "target": false
+      }
+    },
+    {
+      "input": {
+        "hasGlobal": false,
+        "n": 1,
+        "other1": false,
+        "other2": true,
+        "shot1": false,
+        "shot2": true,
+        "ui1": true,
+        "ui2": true
+      },
+      "after": {
+        "target": false
+      }
+    },
+    {
+      "input": {
+        "hasGlobal": false,
+        "n": 1,
+        "other1": false,
+        "other2": true,
+        "shot1": true,
+        "shot2": false,
+        "ui1": false,
+        "ui2": false
+      },
+      "after": {
+        "target": true
+      }
+    },
+    {
+      "input": {
+        "hasGlobal": false,
+        "n": 1,
+        "other1": false,
+        "other2": true,
+        "shot1": true,
+        "shot2": false,
+        "ui1": false,
+        "ui2": true
+      },
+      "after": {
+        "target": true
+      }
+    },
+    {
+      "input": {
+        "hasGlobal": false,
+        "n": 1,
+        "other1": false,
+        "other2": true,
+        "shot1": true,
+        "shot2": false,
+        "ui1": true,
+        "ui2": false
+      },
+      "after": {
+        "target": true
+      }
+    },
+    {
+      "input": {
+        "hasGlobal": false,
+        "n": 1,
+        "other1": false,
+        "other2": true,
+        "shot1": true,
+        "shot2": false,
+        "ui1": true,
+        "ui2": true
+      },
+      "after": {
+        "target": true
+      }
+    },
+    {
+      "input": {
+        "hasGlobal": false,
+        "n": 1,
+        "other1": false,
+        "other2": true,
+        "shot1": true,
+        "shot2": true,
+        "ui1": false,
+        "ui2": false
+      },
+      "after": {
+        "target": true
+      }
+    },
+    {
+      "input": {
+        "hasGlobal": false,
+        "n": 1,
+        "other1": false,
+        "other2": true,
+        "shot1": true,
+        "shot2": true,
+        "ui1": false,
+        "ui2": true
+      },
+      "after": {
+        "target": true
+      }
+    },
+    {
+      "input": {
+        "hasGlobal": false,
+        "n": 1,
+        "other1": false,
+        "other2": true,
+        "shot1": true,
+        "shot2": true,
+        "ui1": true,
+        "ui2": false
+      },
+      "after": {
+        "target": true
+      }
+    },
+    {
+      "input": {
+        "hasGlobal": false,
+        "n": 1,
+        "other1": false,
+        "other2": true,
+        "shot1": true,
+        "shot2": true,
+        "ui1": true,
+        "ui2": true
+      },
+      "after": {
+        "target": true
+      }
+    },
+    {
+      "input": {
+        "hasGlobal": false,
+        "n": 1,
+        "other1": true,
+        "other2": false,
+        "shot1": false,
+        "shot2": false,
+        "ui1": false,
+        "ui2": false
+      },
+      "after": {
+        "target": true
+      }
+    },
+    {
+      "input": {
+        "hasGlobal": false,
+        "n": 1,
+        "other1": true,
+        "other2": false,
+        "shot1": false,
+        "shot2": false,
+        "ui1": false,
+        "ui2": true
+      },
+      "after": {
+        "target": true
+      }
+    },
+    {
+      "input": {
+        "hasGlobal": false,
+        "n": 1,
+        "other1": true,
+        "other2": false,
+        "shot1": false,
+        "shot2": false,
+        "ui1": true,
+        "ui2": false
+      },
+      "after": {
+        "target": false
+      }
+    },
+    {
+      "input": {
+        "hasGlobal": false,
+        "n": 1,
+        "other1": true,
+        "other2": false,
+        "shot1": false,
+        "shot2": false,
+        "ui1": true,
+        "ui2": true
+      },
+      "after": {
+        "target": false
+      }
+    },
+    {
+      "input": {
+        "hasGlobal": false,
+        "n": 1,
+        "other1": true,
+        "other2": false,
+        "shot1": false,
+        "shot2": true,
+        "ui1": false,
+        "ui2": false
+      },
+      "after": {
+        "target": true
+      }
+    },
+    {
+      "input": {
+        "hasGlobal": false,
+        "n": 1,
+        "other1": true,
+        "other2": false,
+        "shot1": false,
+        "shot2": true,
+        "ui1": false,
+        "ui2": true
+      },
+      "after": {
+        "target": true
+      }
+    },
+    {
+      "input": {
+        "hasGlobal": false,
+        "n": 1,
+        "other1": true,
+        "other2": false,
+        "shot1": false,
+        "shot2": true,
+        "ui1": true,
+        "ui2": false
+      },
+      "after": {
+        "target": false
+      }
+    },
+    {
+      "input": {
+        "hasGlobal": false,
+        "n": 1,
+        "other1": true,
+        "other2": false,
+        "shot1": false,
+        "shot2": true,
+        "ui1": true,
+        "ui2": true
+      },
+      "after": {
+        "target": false
+      }
+    },
+    {
+      "input": {
+        "hasGlobal": false,
+        "n": 1,
+        "other1": true,
+        "other2": false,
+        "shot1": true,
+        "shot2": false,
+        "ui1": false,
+        "ui2": false
+      },
+      "after": {
+        "target": true
+      }
+    },
+    {
+      "input": {
+        "hasGlobal": false,
+        "n": 1,
+        "other1": true,
+        "other2": false,
+        "shot1": true,
+        "shot2": false,
+        "ui1": false,
+        "ui2": true
+      },
+      "after": {
+        "target": true
+      }
+    },
+    {
+      "input": {
+        "hasGlobal": false,
+        "n": 1,
+        "other1": true,
+        "other2": false,
+        "shot1": true,
+        "shot2": false,
+        "ui1": true,
+        "ui2": false
+      },
+      "after": {
+        "target": true
+      }
+    },
+    {
+      "input": {
+        "hasGlobal": false,
+        "n": 1,
+        "other1": true,
+        "other2": false,
+        "shot1": true,
+        "shot2": false,
+        "ui1": true,
+        "ui2": true
+      },
+      "after": {
+        "target": true
+      }
+    },
+    {
+      "input": {
+        "hasGlobal": false,
+        "n": 1,
+        "other1": true,
+        "other2": false,
+        "shot1": true,
+        "shot2": true,
+        "ui1": false,
+        "ui2": false
+      },
+      "after": {
+        "target": true
+      }
+    },
+    {
+      "input": {
+        "hasGlobal": false,
+        "n": 1,
+        "other1": true,
+        "other2": false,
+        "shot1": true,
+        "shot2": true,
+        "ui1": false,
+        "ui2": true
+      },
+      "after": {
+        "target": true
+      }
+    },
+    {
+      "input": {
+        "hasGlobal": false,
+        "n": 1,
+        "other1": true,
+        "other2": false,
+        "shot1": true,
+        "shot2": true,
+        "ui1": true,
+        "ui2": false
+      },
+      "after": {
+        "target": true
+      }
+    },
+    {
+      "input": {
+        "hasGlobal": false,
+        "n": 1,
+        "other1": true,
+        "other2": false,
+        "shot1": true,
+        "shot2": true,
+        "ui1": true,
+        "ui2": true
+      },
+      "after": {
+        "target": true
+      }
+    },
+    {
+      "input": {
+        "hasGlobal": false,
+        "n": 1,
+        "other1": true,
+        "other2": true,
+        "shot1": false,
+        "shot2": false,
+        "ui1": false,
+        "ui2": false
+      },
+      "after": {
+        "target": true
+      }
+    },
+    {
+      "input": {
+        "hasGlobal": false,
+        "n": 1,
+        "other1": true,
+        "other2": true,
+        "shot1": false,
+        "shot2": false,
+        "ui1": false,
+        "ui2": true
+      },
+      "after": {
+        "target": true
+      }
+    },
+    {
+      "input": {
+        "hasGlobal": false,
+        "n": 1,
+        "other1": true,
+        "other2": true,
+        "shot1": false,
+        "shot2": false,
+        "ui1": true,
+        "ui2": false
+      },
+      "after": {
+        "target": false
+      }
+    },
+    {
+      "input": {
+        "hasGlobal": false,
+        "n": 1,
+        "other1": true,
+        "other2": true,
+        "shot1": false,
+        "shot2": false,
+        "ui1": true,
+        "ui2": true
+      },
+      "after": {
+        "target": false
+      }
+    },
+    {
+      "input": {
+        "hasGlobal": false,
+        "n": 1,
+        "other1": true,
+        "other2": true,
+        "shot1": false,
+        "shot2": true,
+        "ui1": false,
+        "ui2": false
+      },
+      "after": {
+        "target": true
+      }
+    },
+    {
+      "input": {
+        "hasGlobal": false,
+        "n": 1,
+        "other1": true,
+        "other2": true,
+        "shot1": false,
+        "shot2": true,
+        "ui1": false,
+        "ui2": true
+      },
+      "after": {
+        "target": true
+      }
+    },
+    {
+      "input": {
+        "hasGlobal": false,
+        "n": 1,
+        "other1": true,
+        "other2": true,
+        "shot1": false,
+        "shot2": true,
+        "ui1": true,
+        "ui2": false
+      },
+      "after": {
+        "target": false
+      }
+    },
+    {
+      "input": {
+        "hasGlobal": false,
+        "n": 1,
+        "other1": true,
+        "other2": true,
+        "shot1": false,
+        "shot2": true,
+        "ui1": true,
+        "ui2": true
+      },
+      "after": {
+        "target": false
+      }
+    },
+    {
+      "input": {
+        "hasGlobal": false,
+        "n": 1,
+        "other1": true,
+        "other2": true,
+        "shot1": true,
+        "shot2": false,
+        "ui1": false,
+        "ui2": false
+      },
+      "after": {
+        "target": true
+      }
+    },
+    {
+      "input": {
+        "hasGlobal": false,
+        "n": 1,
+        "other1": true,
+        "other2": true,
+        "shot1": true,
+        "shot2": false,
+        "ui1": false,
+        "ui2": true
+      },
+      "after": {
+        "target": true
+      }
+    },
+    {
+      "input": {
+        "hasGlobal": false,
+        "n": 1,
+        "other1": true,
+        "other2": true,
+        "shot1": true,
+        "shot2": false,
+        "ui1": true,
+        "ui2": false
+      },
+      "after": {
+        "target": true
+      }
+    },
+    {
+      "input": {
+        "hasGlobal": false,
+        "n": 1,
+        "other1": true,
+        "other2": true,
+        "shot1": true,
+        "shot2": false,
+        "ui1": true,
+        "ui2": true
+      },
+      "after": {
+        "target": true
+      }
+    },
+    {
+      "input": {
+        "hasGlobal": false,
+        "n": 1,
+        "other1": true,
+        "other2": true,
+        "shot1": true,
+        "shot2": true,
+        "ui1": false,
+        "ui2": false
+      },
+      "after": {
+        "target": true
+      }
+    },
+    {
+      "input": {
+        "hasGlobal": false,
+        "n": 1,
+        "other1": true,
+        "other2": true,
+        "shot1": true,
+        "shot2": true,
+        "ui1": false,
+        "ui2": true
+      },
+      "after": {
+        "target": true
+      }
+    },
+    {
+      "input": {
+        "hasGlobal": false,
+        "n": 1,
+        "other1": true,
+        "other2": true,
+        "shot1": true,
+        "shot2": true,
+        "ui1": true,
+        "ui2": false
+      },
+      "after": {
+        "target": true
+      }
+    },
+    {
+      "input": {
+        "hasGlobal": false,
+        "n": 1,
+        "other1": true,
+        "other2": true,
+        "shot1": true,
+        "shot2": true,
+        "ui1": true,
+        "ui2": true
+      },
+      "after": {
+        "target": true
+      }
+    },
+    {
+      "input": {
+        "hasGlobal": false,
+        "n": 2,
+        "other1": false,
+        "other2": false,
+        "shot1": false,
+        "shot2": false,
+        "ui1": false,
+        "ui2": false
+      },
+      "after": {
+        "target": false
+      }
+    },
+    {
+      "input": {
+        "hasGlobal": false,
+        "n": 2,
+        "other1": false,
+        "other2": false,
+        "shot1": false,
+        "shot2": false,
+        "ui1": false,
+        "ui2": true
+      },
+      "after": {
+        "target": false
+      }
+    },
+    {
+      "input": {
+        "hasGlobal": false,
+        "n": 2,
+        "other1": false,
+        "other2": false,
+        "shot1": false,
+        "shot2": false,
+        "ui1": true,
+        "ui2": false
+      },
+      "after": {
+        "target": false
+      }
+    },
+    {
+      "input": {
+        "hasGlobal": false,
+        "n": 2,
+        "other1": false,
+        "other2": false,
+        "shot1": false,
+        "shot2": false,
+        "ui1": true,
+        "ui2": true
+      },
+      "after": {
+        "target": false
+      }
+    },
+    {
+      "input": {
+        "hasGlobal": false,
+        "n": 2,
+        "other1": false,
+        "other2": false,
+        "shot1": false,
+        "shot2": true,
+        "ui1": false,
+        "ui2": false
+      },
+      "after": {
+        "target": false
+      }
+    },
+    {
+      "input": {
+        "hasGlobal": false,
+        "n": 2,
+        "other1": false,
+        "other2": false,
+        "shot1": false,
+        "shot2": true,
+        "ui1": false,
+        "ui2": true
+      },
+      "after": {
+        "target": false
+      }
+    },
+    {
+      "input": {
+        "hasGlobal": false,
+        "n": 2,
+        "other1": false,
+        "other2": false,
+        "shot1": false,
+        "shot2": true,
+        "ui1": true,
+        "ui2": false
+      },
+      "after": {
+        "target": false
+      }
+    },
+    {
+      "input": {
+        "hasGlobal": false,
+        "n": 2,
+        "other1": false,
+        "other2": false,
+        "shot1": false,
+        "shot2": true,
+        "ui1": true,
+        "ui2": true
+      },
+      "after": {
+        "target": false
+      }
+    },
+    {
+      "input": {
+        "hasGlobal": false,
+        "n": 2,
+        "other1": false,
+        "other2": false,
+        "shot1": true,
+        "shot2": false,
+        "ui1": false,
+        "ui2": false
+      },
+      "after": {
+        "target": false
+      }
+    },
+    {
+      "input": {
+        "hasGlobal": false,
+        "n": 2,
+        "other1": false,
+        "other2": false,
+        "shot1": true,
+        "shot2": false,
+        "ui1": false,
+        "ui2": true
+      },
+      "after": {
+        "target": false
+      }
+    },
+    {
+      "input": {
+        "hasGlobal": false,
+        "n": 2,
+        "other1": false,
+        "other2": false,
+        "shot1": true,
+        "shot2": false,
+        "ui1": true,
+        "ui2": false
+      },
+      "after": {
+        "target": false
+      }
+    },
+    {
+      "input": {
+        "hasGlobal": false,
+        "n": 2,
+        "other1": false,
+        "other2": false,
+        "shot1": true,
+        "shot2": false,
+        "ui1": true,
+        "ui2": true
+      },
+      "after": {
+        "target": false
+      }
+    },
+    {
+      "input": {
+        "hasGlobal": false,
+        "n": 2,
+        "other1": false,
+        "other2": false,
+        "shot1": true,
+        "shot2": true,
+        "ui1": false,
+        "ui2": false
+      },
+      "after": {
+        "target": true
+      }
+    },
+    {
+      "input": {
+        "hasGlobal": false,
+        "n": 2,
+        "other1": false,
+        "other2": false,
+        "shot1": true,
+        "shot2": true,
+        "ui1": false,
+        "ui2": true
+      },
+      "after": {
+        "target": true
+      }
+    },
+    {
+      "input": {
+        "hasGlobal": false,
+        "n": 2,
+        "other1": false,
+        "other2": false,
+        "shot1": true,
+        "shot2": true,
+        "ui1": true,
+        "ui2": false
+      },
+      "after": {
+        "target": true
+      }
+    },
+    {
+      "input": {
+        "hasGlobal": false,
+        "n": 2,
+        "other1": false,
+        "other2": false,
+        "shot1": true,
+        "shot2": true,
+        "ui1": true,
+        "ui2": true
+      },
+      "after": {
+        "target": true
+      }
+    },
+    {
+      "input": {
+        "hasGlobal": false,
+        "n": 2,
+        "other1": false,
+        "other2": true,
+        "shot1": false,
+        "shot2": false,
+        "ui1": false,
+        "ui2": false
+      },
+      "after": {
+        "target": false
+      }
+    },
+    {
+      "input": {
+        "hasGlobal": false,
+        "n": 2,
+        "other1": false,
+        "other2": true,
+        "shot1": false,
+        "shot2": false,
+        "ui1": false,
+        "ui2": true
+      },
+      "after": {
+        "target": false
+      }
+    },
+    {
+      "input": {
+        "hasGlobal": false,
+        "n": 2,
+        "other1": false,
+        "other2": true,
+        "shot1": false,
+        "shot2": false,
+        "ui1": true,
+        "ui2": false
+      },
+      "after": {
+        "target": false
+      }
+    },
+    {
+      "input": {
+        "hasGlobal": false,
+        "n": 2,
+        "other1": false,
+        "other2": true,
+        "shot1": false,
+        "shot2": false,
+        "ui1": true,
+        "ui2": true
+      },
+      "after": {
+        "target": false
+      }
+    },
+    {
+      "input": {
+        "hasGlobal": false,
+        "n": 2,
+        "other1": false,
+        "other2": true,
+        "shot1": false,
+        "shot2": true,
+        "ui1": false,
+        "ui2": false
+      },
+      "after": {
+        "target": false
+      }
+    },
+    {
+      "input": {
+        "hasGlobal": false,
+        "n": 2,
+        "other1": false,
+        "other2": true,
+        "shot1": false,
+        "shot2": true,
+        "ui1": false,
+        "ui2": true
+      },
+      "after": {
+        "target": false
+      }
+    },
+    {
+      "input": {
+        "hasGlobal": false,
+        "n": 2,
+        "other1": false,
+        "other2": true,
+        "shot1": false,
+        "shot2": true,
+        "ui1": true,
+        "ui2": false
+      },
+      "after": {
+        "target": false
+      }
+    },
+    {
+      "input": {
+        "hasGlobal": false,
+        "n": 2,
+        "other1": false,
+        "other2": true,
+        "shot1": false,
+        "shot2": true,
+        "ui1": true,
+        "ui2": true
+      },
+      "after": {
+        "target": false
+      }
+    },
+    {
+      "input": {
+        "hasGlobal": false,
+        "n": 2,
+        "other1": false,
+        "other2": true,
+        "shot1": true,
+        "shot2": false,
+        "ui1": false,
+        "ui2": false
+      },
+      "after": {
+        "target": true
+      }
+    },
+    {
+      "input": {
+        "hasGlobal": false,
+        "n": 2,
+        "other1": false,
+        "other2": true,
+        "shot1": true,
+        "shot2": false,
+        "ui1": false,
+        "ui2": true
+      },
+      "after": {
+        "target": false
+      }
+    },
+    {
+      "input": {
+        "hasGlobal": false,
+        "n": 2,
+        "other1": false,
+        "other2": true,
+        "shot1": true,
+        "shot2": false,
+        "ui1": true,
+        "ui2": false
+      },
+      "after": {
+        "target": true
+      }
+    },
+    {
+      "input": {
+        "hasGlobal": false,
+        "n": 2,
+        "other1": false,
+        "other2": true,
+        "shot1": true,
+        "shot2": false,
+        "ui1": true,
+        "ui2": true
+      },
+      "after": {
+        "target": false
+      }
+    },
+    {
+      "input": {
+        "hasGlobal": false,
+        "n": 2,
+        "other1": false,
+        "other2": true,
+        "shot1": true,
+        "shot2": true,
+        "ui1": false,
+        "ui2": false
+      },
+      "after": {
+        "target": true
+      }
+    },
+    {
+      "input": {
+        "hasGlobal": false,
+        "n": 2,
+        "other1": false,
+        "other2": true,
+        "shot1": true,
+        "shot2": true,
+        "ui1": false,
+        "ui2": true
+      },
+      "after": {
+        "target": true
+      }
+    },
+    {
+      "input": {
+        "hasGlobal": false,
+        "n": 2,
+        "other1": false,
+        "other2": true,
+        "shot1": true,
+        "shot2": true,
+        "ui1": true,
+        "ui2": false
+      },
+      "after": {
+        "target": true
+      }
+    },
+    {
+      "input": {
+        "hasGlobal": false,
+        "n": 2,
+        "other1": false,
+        "other2": true,
+        "shot1": true,
+        "shot2": true,
+        "ui1": true,
+        "ui2": true
+      },
+      "after": {
+        "target": true
+      }
+    },
+    {
+      "input": {
+        "hasGlobal": false,
+        "n": 2,
+        "other1": true,
+        "other2": false,
+        "shot1": false,
+        "shot2": false,
+        "ui1": false,
+        "ui2": false
+      },
+      "after": {
+        "target": false
+      }
+    },
+    {
+      "input": {
+        "hasGlobal": false,
+        "n": 2,
+        "other1": true,
+        "other2": false,
+        "shot1": false,
+        "shot2": false,
+        "ui1": false,
+        "ui2": true
+      },
+      "after": {
+        "target": false
+      }
+    },
+    {
+      "input": {
+        "hasGlobal": false,
+        "n": 2,
+        "other1": true,
+        "other2": false,
+        "shot1": false,
+        "shot2": false,
+        "ui1": true,
+        "ui2": false
+      },
+      "after": {
+        "target": false
+      }
+    },
+    {
+      "input": {
+        "hasGlobal": false,
+        "n": 2,
+        "other1": true,
+        "other2": false,
+        "shot1": false,
+        "shot2": false,
+        "ui1": true,
+        "ui2": true
+      },
+      "after": {
+        "target": false
+      }
+    },
+    {
+      "input": {
+        "hasGlobal": false,
+        "n": 2,
+        "other1": true,
+        "other2": false,
+        "shot1": false,
+        "shot2": true,
+        "ui1": false,
+        "ui2": false
+      },
+      "after": {
+        "target": true
+      }
+    },
+    {
+      "input": {
+        "hasGlobal": false,
+        "n": 2,
+        "other1": true,
+        "other2": false,
+        "shot1": false,
+        "shot2": true,
+        "ui1": false,
+        "ui2": true
+      },
+      "after": {
+        "target": true
+      }
+    },
+    {
+      "input": {
+        "hasGlobal": false,
+        "n": 2,
+        "other1": true,
+        "other2": false,
+        "shot1": false,
+        "shot2": true,
+        "ui1": true,
+        "ui2": false
+      },
+      "after": {
+        "target": false
+      }
+    },
+    {
+      "input": {
+        "hasGlobal": false,
+        "n": 2,
+        "other1": true,
+        "other2": false,
+        "shot1": false,
+        "shot2": true,
+        "ui1": true,
+        "ui2": true
+      },
+      "after": {
+        "target": false
+      }
+    },
+    {
+      "input": {
+        "hasGlobal": false,
+        "n": 2,
+        "other1": true,
+        "other2": false,
+        "shot1": true,
+        "shot2": false,
+        "ui1": false,
+        "ui2": false
+      },
+      "after": {
+        "target": false
+      }
+    },
+    {
+      "input": {
+        "hasGlobal": false,
+        "n": 2,
+        "other1": true,
+        "other2": false,
+        "shot1": true,
+        "shot2": false,
+        "ui1": false,
+        "ui2": true
+      },
+      "after": {
+        "target": false
+      }
+    },
+    {
+      "input": {
+        "hasGlobal": false,
+        "n": 2,
+        "other1": true,
+        "other2": false,
+        "shot1": true,
+        "shot2": false,
+        "ui1": true,
+        "ui2": false
+      },
+      "after": {
+        "target": false
+      }
+    },
+    {
+      "input": {
+        "hasGlobal": false,
+        "n": 2,
+        "other1": true,
+        "other2": false,
+        "shot1": true,
+        "shot2": false,
+        "ui1": true,
+        "ui2": true
+      },
+      "after": {
+        "target": false
+      }
+    },
+    {
+      "input": {
+        "hasGlobal": false,
+        "n": 2,
+        "other1": true,
+        "other2": false,
+        "shot1": true,
+        "shot2": true,
+        "ui1": false,
+        "ui2": false
+      },
+      "after": {
+        "target": true
+      }
+    },
+    {
+      "input": {
+        "hasGlobal": false,
+        "n": 2,
+        "other1": true,
+        "other2": false,
+        "shot1": true,
+        "shot2": true,
+        "ui1": false,
+        "ui2": true
+      },
+      "after": {
+        "target": true
+      }
+    },
+    {
+      "input": {
+        "hasGlobal": false,
+        "n": 2,
+        "other1": true,
+        "other2": false,
+        "shot1": true,
+        "shot2": true,
+        "ui1": true,
+        "ui2": false
+      },
+      "after": {
+        "target": true
+      }
+    },
+    {
+      "input": {
+        "hasGlobal": false,
+        "n": 2,
+        "other1": true,
+        "other2": false,
+        "shot1": true,
+        "shot2": true,
+        "ui1": true,
+        "ui2": true
+      },
+      "after": {
+        "target": true
+      }
+    },
+    {
+      "input": {
+        "hasGlobal": false,
+        "n": 2,
+        "other1": true,
+        "other2": true,
+        "shot1": false,
+        "shot2": false,
+        "ui1": false,
+        "ui2": false
+      },
+      "after": {
+        "target": true
+      }
+    },
+    {
+      "input": {
+        "hasGlobal": false,
+        "n": 2,
+        "other1": true,
+        "other2": true,
+        "shot1": false,
+        "shot2": false,
+        "ui1": false,
+        "ui2": true
+      },
+      "after": {
+        "target": false
+      }
+    },
+    {
+      "input": {
+        "hasGlobal": false,
+        "n": 2,
+        "other1": true,
+        "other2": true,
+        "shot1": false,
+        "shot2": false,
+        "ui1": true,
+        "ui2": false
+      },
+      "after": {
+        "target": false
+      }
+    },
+    {
+      "input": {
+        "hasGlobal": false,
+        "n": 2,
+        "other1": true,
+        "other2": true,
+        "shot1": false,
+        "shot2": false,
+        "ui1": true,
+        "ui2": true
+      },
+      "after": {
+        "target": false
+      }
+    },
+    {
+      "input": {
+        "hasGlobal": false,
+        "n": 2,
+        "other1": true,
+        "other2": true,
+        "shot1": false,
+        "shot2": true,
+        "ui1": false,
+        "ui2": false
+      },
+      "after": {
+        "target": true
+      }
+    },
+    {
+      "input": {
+        "hasGlobal": false,
+        "n": 2,
+        "other1": true,
+        "other2": true,
+        "shot1": false,
+        "shot2": true,
+        "ui1": false,
+        "ui2": true
+      },
+      "after": {
+        "target": true
+      }
+    },
+    {
+      "input": {
+        "hasGlobal": false,
+        "n": 2,
+        "other1": true,
+        "other2": true,
+        "shot1": false,
+        "shot2": true,
+        "ui1": true,
+        "ui2": false
+      },
+      "after": {
+        "target": false
+      }
+    },
+    {
+      "input": {
+        "hasGlobal": false,
+        "n": 2,
+        "other1": true,
+        "other2": true,
+        "shot1": false,
+        "shot2": true,
+        "ui1": true,
+        "ui2": true
+      },
+      "after": {
+        "target": false
+      }
+    },
+    {
+      "input": {
+        "hasGlobal": false,
+        "n": 2,
+        "other1": true,
+        "other2": true,
+        "shot1": true,
+        "shot2": false,
+        "ui1": false,
+        "ui2": false
+      },
+      "after": {
+        "target": true
+      }
+    },
+    {
+      "input": {
+        "hasGlobal": false,
+        "n": 2,
+        "other1": true,
+        "other2": true,
+        "shot1": true,
+        "shot2": false,
+        "ui1": false,
+        "ui2": true
+      },
+      "after": {
+        "target": false
+      }
+    },
+    {
+      "input": {
+        "hasGlobal": false,
+        "n": 2,
+        "other1": true,
+        "other2": true,
+        "shot1": true,
+        "shot2": false,
+        "ui1": true,
+        "ui2": false
+      },
+      "after": {
+        "target": true
+      }
+    },
+    {
+      "input": {
+        "hasGlobal": false,
+        "n": 2,
+        "other1": true,
+        "other2": true,
+        "shot1": true,
+        "shot2": false,
+        "ui1": true,
+        "ui2": true
+      },
+      "after": {
+        "target": false
+      }
+    },
+    {
+      "input": {
+        "hasGlobal": false,
+        "n": 2,
+        "other1": true,
+        "other2": true,
+        "shot1": true,
+        "shot2": true,
+        "ui1": false,
+        "ui2": false
+      },
+      "after": {
+        "target": true
+      }
+    },
+    {
+      "input": {
+        "hasGlobal": false,
+        "n": 2,
+        "other1": true,
+        "other2": true,
+        "shot1": true,
+        "shot2": true,
+        "ui1": false,
+        "ui2": true
+      },
+      "after": {
+        "target": true
+      }
+    },
+    {
+      "input": {
+        "hasGlobal": false,
+        "n": 2,
+        "other1": true,
+        "other2": true,
+        "shot1": true,
+        "shot2": true,
+        "ui1": true,
+        "ui2": false
+      },
+      "after": {
+        "target": true
+      }
+    },
+    {
+      "input": {
+        "hasGlobal": false,
+        "n": 2,
+        "other1": true,
+        "other2": true,
+        "shot1": true,
+        "shot2": true,
+        "ui1": true,
+        "ui2": true
+      },
+      "after": {
+        "target": true
+      }
+    },
+    {
+      "input": {
+        "hasGlobal": true,
+        "n": 1,
+        "other1": false,
+        "other2": false,
+        "shot1": false,
+        "shot2": false,
+        "ui1": false,
+        "ui2": false
+      },
+      "after": {
+        "target": false
+      }
+    },
+    {
+      "input": {
+        "hasGlobal": true,
+        "n": 1,
+        "other1": false,
+        "other2": false,
+        "shot1": false,
+        "shot2": false,
+        "ui1": false,
+        "ui2": true
+      },
+      "after": {
+        "target": false
+      }
+    },
+    {
+      "input": {
+        "hasGlobal": true,
+        "n": 1,
+        "other1": false,
+        "other2": false,
+        "shot1": false,
+        "shot2": false,
+        "ui1": true,
+        "ui2": false
+      },
+      "after": {
+        "target": false
+      }
+    },
+    {
+      "input": {
+        "hasGlobal": true,
+        "n": 1,
+        "other1": false,
+        "other2": false,
+        "shot1": false,
+        "shot2": false,
+        "ui1": true,
+        "ui2": true
+      },
+      "after": {
+        "target": false
+      }
+    },
+    {
+      "input": {
+        "hasGlobal": true,
+        "n": 1,
+        "other1": false,
+        "other2": false,
+        "shot1": false,
+        "shot2": true,
+        "ui1": false,
+        "ui2": false
+      },
+      "after": {
+        "target": false
+      }
+    },
+    {
+      "input": {
+        "hasGlobal": true,
+        "n": 1,
+        "other1": false,
+        "other2": false,
+        "shot1": false,
+        "shot2": true,
+        "ui1": false,
+        "ui2": true
+      },
+      "after": {
+        "target": false
+      }
+    },
+    {
+      "input": {
+        "hasGlobal": true,
+        "n": 1,
+        "other1": false,
+        "other2": false,
+        "shot1": false,
+        "shot2": true,
+        "ui1": true,
+        "ui2": false
+      },
+      "after": {
+        "target": false
+      }
+    },
+    {
+      "input": {
+        "hasGlobal": true,
+        "n": 1,
+        "other1": false,
+        "other2": false,
+        "shot1": false,
+        "shot2": true,
+        "ui1": true,
+        "ui2": true
+      },
+      "after": {
+        "target": false
+      }
+    },
+    {
+      "input": {
+        "hasGlobal": true,
+        "n": 1,
+        "other1": false,
+        "other2": false,
+        "shot1": true,
+        "shot2": false,
+        "ui1": false,
+        "ui2": false
+      },
+      "after": {
+        "target": false
+      }
+    },
+    {
+      "input": {
+        "hasGlobal": true,
+        "n": 1,
+        "other1": false,
+        "other2": false,
+        "shot1": true,
+        "shot2": false,
+        "ui1": false,
+        "ui2": true
+      },
+      "after": {
+        "target": false
+      }
+    },
+    {
+      "input": {
+        "hasGlobal": true,
+        "n": 1,
+        "other1": false,
+        "other2": false,
+        "shot1": true,
+        "shot2": false,
+        "ui1": true,
+        "ui2": false
+      },
+      "after": {
+        "target": false
+      }
+    },
+    {
+      "input": {
+        "hasGlobal": true,
+        "n": 1,
+        "other1": false,
+        "other2": false,
+        "shot1": true,
+        "shot2": false,
+        "ui1": true,
+        "ui2": true
+      },
+      "after": {
+        "target": false
+      }
+    },
+    {
+      "input": {
+        "hasGlobal": true,
+        "n": 1,
+        "other1": false,
+        "other2": false,
+        "shot1": true,
+        "shot2": true,
+        "ui1": false,
+        "ui2": false
+      },
+      "after": {
+        "target": false
+      }
+    },
+    {
+      "input": {
+        "hasGlobal": true,
+        "n": 1,
+        "other1": false,
+        "other2": false,
+        "shot1": true,
+        "shot2": true,
+        "ui1": false,
+        "ui2": true
+      },
+      "after": {
+        "target": false
+      }
+    },
+    {
+      "input": {
+        "hasGlobal": true,
+        "n": 1,
+        "other1": false,
+        "other2": false,
+        "shot1": true,
+        "shot2": true,
+        "ui1": true,
+        "ui2": false
+      },
+      "after": {
+        "target": false
+      }
+    },
+    {
+      "input": {
+        "hasGlobal": true,
+        "n": 1,
+        "other1": false,
+        "other2": false,
+        "shot1": true,
+        "shot2": true,
+        "ui1": true,
+        "ui2": true
+      },
+      "after": {
+        "target": false
+      }
+    },
+    {
+      "input": {
+        "hasGlobal": true,
+        "n": 1,
+        "other1": false,
+        "other2": true,
+        "shot1": false,
+        "shot2": false,
+        "ui1": false,
+        "ui2": false
+      },
+      "after": {
+        "target": false
+      }
+    },
+    {
+      "input": {
+        "hasGlobal": true,
+        "n": 1,
+        "other1": false,
+        "other2": true,
+        "shot1": false,
+        "shot2": false,
+        "ui1": false,
+        "ui2": true
+      },
+      "after": {
+        "target": false
+      }
+    },
+    {
+      "input": {
+        "hasGlobal": true,
+        "n": 1,
+        "other1": false,
+        "other2": true,
+        "shot1": false,
+        "shot2": false,
+        "ui1": true,
+        "ui2": false
+      },
+      "after": {
+        "target": false
+      }
+    },
+    {
+      "input": {
+        "hasGlobal": true,
+        "n": 1,
+        "other1": false,
+        "other2": true,
+        "shot1": false,
+        "shot2": false,
+        "ui1": true,
+        "ui2": true
+      },
+      "after": {
+        "target": false
+      }
+    },
+    {
+      "input": {
+        "hasGlobal": true,
+        "n": 1,
+        "other1": false,
+        "other2": true,
+        "shot1": false,
+        "shot2": true,
+        "ui1": false,
+        "ui2": false
+      },
+      "after": {
+        "target": false
+      }
+    },
+    {
+      "input": {
+        "hasGlobal": true,
+        "n": 1,
+        "other1": false,
+        "other2": true,
+        "shot1": false,
+        "shot2": true,
+        "ui1": false,
+        "ui2": true
+      },
+      "after": {
+        "target": false
+      }
+    },
+    {
+      "input": {
+        "hasGlobal": true,
+        "n": 1,
+        "other1": false,
+        "other2": true,
+        "shot1": false,
+        "shot2": true,
+        "ui1": true,
+        "ui2": false
+      },
+      "after": {
+        "target": false
+      }
+    },
+    {
+      "input": {
+        "hasGlobal": true,
+        "n": 1,
+        "other1": false,
+        "other2": true,
+        "shot1": false,
+        "shot2": true,
+        "ui1": true,
+        "ui2": true
+      },
+      "after": {
+        "target": false
+      }
+    },
+    {
+      "input": {
+        "hasGlobal": true,
+        "n": 1,
+        "other1": false,
+        "other2": true,
+        "shot1": true,
+        "shot2": false,
+        "ui1": false,
+        "ui2": false
+      },
+      "after": {
+        "target": false
+      }
+    },
+    {
+      "input": {
+        "hasGlobal": true,
+        "n": 1,
+        "other1": false,
+        "other2": true,
+        "shot1": true,
+        "shot2": false,
+        "ui1": false,
+        "ui2": true
+      },
+      "after": {
+        "target": false
+      }
+    },
+    {
+      "input": {
+        "hasGlobal": true,
+        "n": 1,
+        "other1": false,
+        "other2": true,
+        "shot1": true,
+        "shot2": false,
+        "ui1": true,
+        "ui2": false
+      },
+      "after": {
+        "target": false
+      }
+    },
+    {
+      "input": {
+        "hasGlobal": true,
+        "n": 1,
+        "other1": false,
+        "other2": true,
+        "shot1": true,
+        "shot2": false,
+        "ui1": true,
+        "ui2": true
+      },
+      "after": {
+        "target": false
+      }
+    },
+    {
+      "input": {
+        "hasGlobal": true,
+        "n": 1,
+        "other1": false,
+        "other2": true,
+        "shot1": true,
+        "shot2": true,
+        "ui1": false,
+        "ui2": false
+      },
+      "after": {
+        "target": false
+      }
+    },
+    {
+      "input": {
+        "hasGlobal": true,
+        "n": 1,
+        "other1": false,
+        "other2": true,
+        "shot1": true,
+        "shot2": true,
+        "ui1": false,
+        "ui2": true
+      },
+      "after": {
+        "target": false
+      }
+    },
+    {
+      "input": {
+        "hasGlobal": true,
+        "n": 1,
+        "other1": false,
+        "other2": true,
+        "shot1": true,
+        "shot2": true,
+        "ui1": true,
+        "ui2": false
+      },
+      "after": {
+        "target": false
+      }
+    },
+    {
+      "input": {
+        "hasGlobal": true,
+        "n": 1,
+        "other1": false,
+        "other2": true,
+        "shot1": true,
+        "shot2": true,
+        "ui1": true,
+        "ui2": true
+      },
+      "after": {
+        "target": false
+      }
+    },
+    {
+      "input": {
+        "hasGlobal": true,
+        "n": 1,
+        "other1": true,
+        "other2": false,
+        "shot1": false,
+        "shot2": false,
+        "ui1": false,
+        "ui2": false
+      },
+      "after": {
+        "target": false
+      }
+    },
+    {
+      "input": {
+        "hasGlobal": true,
+        "n": 1,
+        "other1": true,
+        "other2": false,
+        "shot1": false,
+        "shot2": false,
+        "ui1": false,
+        "ui2": true
+      },
+      "after": {
+        "target": false
+      }
+    },
+    {
+      "input": {
+        "hasGlobal": true,
+        "n": 1,
+        "other1": true,
+        "other2": false,
+        "shot1": false,
+        "shot2": false,
+        "ui1": true,
+        "ui2": false
+      },
+      "after": {
+        "target": false
+      }
+    },
+    {
+      "input": {
+        "hasGlobal": true,
+        "n": 1,
+        "other1": true,
+        "other2": false,
+        "shot1": false,
+        "shot2": false,
+        "ui1": true,
+        "ui2": true
+      },
+      "after": {
+        "target": false
+      }
+    },
+    {
+      "input": {
+        "hasGlobal": true,
+        "n": 1,
+        "other1": true,
+        "other2": false,
+        "shot1": false,
+        "shot2": true,
+        "ui1": false,
+        "ui2": false
+      },
+      "after": {
+        "target": false
+      }
+    },
+    {
+      "input": {
+        "hasGlobal": true,
+        "n": 1,
+        "other1": true,
+        "other2": false,
+        "shot1": false,
+        "shot2": true,
+        "ui1": false,
+        "ui2": true
+      },
+      "after": {
+        "target": false
+      }
+    },
+    {
+      "input": {
+        "hasGlobal": true,
+        "n": 1,
+        "other1": true,
+        "other2": false,
+        "shot1": false,
+        "shot2": true,
+        "ui1": true,
+        "ui2": false
+      },
+      "after": {
+        "target": false
+      }
+    },
+    {
+      "input": {
+        "hasGlobal": true,
+        "n": 1,
+        "other1": true,
+        "other2": false,
+        "shot1": false,
+        "shot2": true,
+        "ui1": true,
+        "ui2": true
+      },
+      "after": {
+        "target": false
+      }
+    },
+    {
+      "input": {
+        "hasGlobal": true,
+        "n": 1,
+        "other1": true,
+        "other2": false,
+        "shot1": true,
+        "shot2": false,
+        "ui1": false,
+        "ui2": false
+      },
+      "after": {
+        "target": false
+      }
+    },
+    {
+      "input": {
+        "hasGlobal": true,
+        "n": 1,
+        "other1": true,
+        "other2": false,
+        "shot1": true,
+        "shot2": false,
+        "ui1": false,
+        "ui2": true
+      },
+      "after": {
+        "target": false
+      }
+    },
+    {
+      "input": {
+        "hasGlobal": true,
+        "n": 1,
+        "other1": true,
+        "other2": false,
+        "shot1": true,
+        "shot2": false,
+        "ui1": true,
+        "ui2": false
+      },
+      "after": {
+        "target": false
+      }
+    },
+    {
+      "input": {
+        "hasGlobal": true,
+        "n": 1,
+        "other1": true,
+        "other2": false,
+        "shot1": true,
+        "shot2": false,
+        "ui1": true,
+        "ui2": true
+      },
+      "after": {
+        "target": false
+      }
+    },
+    {
+      "input": {
+        "hasGlobal": true,
+        "n": 1,
+        "other1": true,
+        "other2": false,
+        "shot1": true,
+        "shot2": true,
+        "ui1": false,
+        "ui2": false
+      },
+      "after": {
+        "target": false
+      }
+    },
+    {
+      "input": {
+        "hasGlobal": true,
+        "n": 1,
+        "other1": true,
+        "other2": false,
+        "shot1": true,
+        "shot2": true,
+        "ui1": false,
+        "ui2": true
+      },
+      "after": {
+        "target": false
+      }
+    },
+    {
+      "input": {
+        "hasGlobal": true,
+        "n": 1,
+        "other1": true,
+        "other2": false,
+        "shot1": true,
+        "shot2": true,
+        "ui1": true,
+        "ui2": false
+      },
+      "after": {
+        "target": false
+      }
+    },
+    {
+      "input": {
+        "hasGlobal": true,
+        "n": 1,
+        "other1": true,
+        "other2": false,
+        "shot1": true,
+        "shot2": true,
+        "ui1": true,
+        "ui2": true
+      },
+      "after": {
+        "target": false
+      }
+    },
+    {
+      "input": {
+        "hasGlobal": true,
+        "n": 1,
+        "other1": true,
+        "other2": true,
+        "shot1": false,
+        "shot2": false,
+        "ui1": false,
+        "ui2": false
+      },
+      "after": {
+        "target": false
+      }
+    },
+    {
+      "input": {
+        "hasGlobal": true,
+        "n": 1,
+        "other1": true,
+        "other2": true,
+        "shot1": false,
+        "shot2": false,
+        "ui1": false,
+        "ui2": true
+      },
+      "after": {
+        "target": false
+      }
+    },
+    {
+      "input": {
+        "hasGlobal": true,
+        "n": 1,
+        "other1": true,
+        "other2": true,
+        "shot1": false,
+        "shot2": false,
+        "ui1": true,
+        "ui2": false
+      },
+      "after": {
+        "target": false
+      }
+    },
+    {
+      "input": {
+        "hasGlobal": true,
+        "n": 1,
+        "other1": true,
+        "other2": true,
+        "shot1": false,
+        "shot2": false,
+        "ui1": true,
+        "ui2": true
+      },
+      "after": {
+        "target": false
+      }
+    },
+    {
+      "input": {
+        "hasGlobal": true,
+        "n": 1,
+        "other1": true,
+        "other2": true,
+        "shot1": false,
+        "shot2": true,
+        "ui1": false,
+        "ui2": false
+      },
+      "after": {
+        "target": false
+      }
+    },
+    {
+      "input": {
+        "hasGlobal": true,
+        "n": 1,
+        "other1": true,
+        "other2": true,
+        "shot1": false,
+        "shot2": true,
+        "ui1": false,
+        "ui2": true
+      },
+      "after": {
+        "target": false
+      }
+    },
+    {
+      "input": {
+        "hasGlobal": true,
+        "n": 1,
+        "other1": true,
+        "other2": true,
+        "shot1": false,
+        "shot2": true,
+        "ui1": true,
+        "ui2": false
+      },
+      "after": {
+        "target": false
+      }
+    },
+    {
+      "input": {
+        "hasGlobal": true,
+        "n": 1,
+        "other1": true,
+        "other2": true,
+        "shot1": false,
+        "shot2": true,
+        "ui1": true,
+        "ui2": true
+      },
+      "after": {
+        "target": false
+      }
+    },
+    {
+      "input": {
+        "hasGlobal": true,
+        "n": 1,
+        "other1": true,
+        "other2": true,
+        "shot1": true,
+        "shot2": false,
+        "ui1": false,
+        "ui2": false
+      },
+      "after": {
+        "target": false
+      }
+    },
+    {
+      "input": {
+        "hasGlobal": true,
+        "n": 1,
+        "other1": true,
+        "other2": true,
+        "shot1": true,
+        "shot2": false,
+        "ui1": false,
+        "ui2": true
+      },
+      "after": {
+        "target": false
+      }
+    },
+    {
+      "input": {
+        "hasGlobal": true,
+        "n": 1,
+        "other1": true,
+        "other2": true,
+        "shot1": true,
+        "shot2": false,
+        "ui1": true,
+        "ui2": false
+      },
+      "after": {
+        "target": false
+      }
+    },
+    {
+      "input": {
+        "hasGlobal": true,
+        "n": 1,
+        "other1": true,
+        "other2": true,
+        "shot1": true,
+        "shot2": false,
+        "ui1": true,
+        "ui2": true
+      },
+      "after": {
+        "target": false
+      }
+    },
+    {
+      "input": {
+        "hasGlobal": true,
+        "n": 1,
+        "other1": true,
+        "other2": true,
+        "shot1": true,
+        "shot2": true,
+        "ui1": false,
+        "ui2": false
+      },
+      "after": {
+        "target": false
+      }
+    },
+    {
+      "input": {
+        "hasGlobal": true,
+        "n": 1,
+        "other1": true,
+        "other2": true,
+        "shot1": true,
+        "shot2": true,
+        "ui1": false,
+        "ui2": true
+      },
+      "after": {
+        "target": false
+      }
+    },
+    {
+      "input": {
+        "hasGlobal": true,
+        "n": 1,
+        "other1": true,
+        "other2": true,
+        "shot1": true,
+        "shot2": true,
+        "ui1": true,
+        "ui2": false
+      },
+      "after": {
+        "target": false
+      }
+    },
+    {
+      "input": {
+        "hasGlobal": true,
+        "n": 1,
+        "other1": true,
+        "other2": true,
+        "shot1": true,
+        "shot2": true,
+        "ui1": true,
+        "ui2": true
+      },
+      "after": {
+        "target": false
+      }
+    },
+    {
+      "input": {
+        "hasGlobal": true,
+        "n": 2,
+        "other1": false,
+        "other2": false,
+        "shot1": false,
+        "shot2": false,
+        "ui1": false,
+        "ui2": false
+      },
+      "after": {
+        "target": false
+      }
+    },
+    {
+      "input": {
+        "hasGlobal": true,
+        "n": 2,
+        "other1": false,
+        "other2": false,
+        "shot1": false,
+        "shot2": false,
+        "ui1": false,
+        "ui2": true
+      },
+      "after": {
+        "target": false
+      }
+    },
+    {
+      "input": {
+        "hasGlobal": true,
+        "n": 2,
+        "other1": false,
+        "other2": false,
+        "shot1": false,
+        "shot2": false,
+        "ui1": true,
+        "ui2": false
+      },
+      "after": {
+        "target": false
+      }
+    },
+    {
+      "input": {
+        "hasGlobal": true,
+        "n": 2,
+        "other1": false,
+        "other2": false,
+        "shot1": false,
+        "shot2": false,
+        "ui1": true,
+        "ui2": true
+      },
+      "after": {
+        "target": false
+      }
+    },
+    {
+      "input": {
+        "hasGlobal": true,
+        "n": 2,
+        "other1": false,
+        "other2": false,
+        "shot1": false,
+        "shot2": true,
+        "ui1": false,
+        "ui2": false
+      },
+      "after": {
+        "target": false
+      }
+    },
+    {
+      "input": {
+        "hasGlobal": true,
+        "n": 2,
+        "other1": false,
+        "other2": false,
+        "shot1": false,
+        "shot2": true,
+        "ui1": false,
+        "ui2": true
+      },
+      "after": {
+        "target": false
+      }
+    },
+    {
+      "input": {
+        "hasGlobal": true,
+        "n": 2,
+        "other1": false,
+        "other2": false,
+        "shot1": false,
+        "shot2": true,
+        "ui1": true,
+        "ui2": false
+      },
+      "after": {
+        "target": false
+      }
+    },
+    {
+      "input": {
+        "hasGlobal": true,
+        "n": 2,
+        "other1": false,
+        "other2": false,
+        "shot1": false,
+        "shot2": true,
+        "ui1": true,
+        "ui2": true
+      },
+      "after": {
+        "target": false
+      }
+    },
+    {
+      "input": {
+        "hasGlobal": true,
+        "n": 2,
+        "other1": false,
+        "other2": false,
+        "shot1": true,
+        "shot2": false,
+        "ui1": false,
+        "ui2": false
+      },
+      "after": {
+        "target": false
+      }
+    },
+    {
+      "input": {
+        "hasGlobal": true,
+        "n": 2,
+        "other1": false,
+        "other2": false,
+        "shot1": true,
+        "shot2": false,
+        "ui1": false,
+        "ui2": true
+      },
+      "after": {
+        "target": false
+      }
+    },
+    {
+      "input": {
+        "hasGlobal": true,
+        "n": 2,
+        "other1": false,
+        "other2": false,
+        "shot1": true,
+        "shot2": false,
+        "ui1": true,
+        "ui2": false
+      },
+      "after": {
+        "target": false
+      }
+    },
+    {
+      "input": {
+        "hasGlobal": true,
+        "n": 2,
+        "other1": false,
+        "other2": false,
+        "shot1": true,
+        "shot2": false,
+        "ui1": true,
+        "ui2": true
+      },
+      "after": {
+        "target": false
+      }
+    },
+    {
+      "input": {
+        "hasGlobal": true,
+        "n": 2,
+        "other1": false,
+        "other2": false,
+        "shot1": true,
+        "shot2": true,
+        "ui1": false,
+        "ui2": false
+      },
+      "after": {
+        "target": false
+      }
+    },
+    {
+      "input": {
+        "hasGlobal": true,
+        "n": 2,
+        "other1": false,
+        "other2": false,
+        "shot1": true,
+        "shot2": true,
+        "ui1": false,
+        "ui2": true
+      },
+      "after": {
+        "target": false
+      }
+    },
+    {
+      "input": {
+        "hasGlobal": true,
+        "n": 2,
+        "other1": false,
+        "other2": false,
+        "shot1": true,
+        "shot2": true,
+        "ui1": true,
+        "ui2": false
+      },
+      "after": {
+        "target": false
+      }
+    },
+    {
+      "input": {
+        "hasGlobal": true,
+        "n": 2,
+        "other1": false,
+        "other2": false,
+        "shot1": true,
+        "shot2": true,
+        "ui1": true,
+        "ui2": true
+      },
+      "after": {
+        "target": false
+      }
+    },
+    {
+      "input": {
+        "hasGlobal": true,
+        "n": 2,
+        "other1": false,
+        "other2": true,
+        "shot1": false,
+        "shot2": false,
+        "ui1": false,
+        "ui2": false
+      },
+      "after": {
+        "target": false
+      }
+    },
+    {
+      "input": {
+        "hasGlobal": true,
+        "n": 2,
+        "other1": false,
+        "other2": true,
+        "shot1": false,
+        "shot2": false,
+        "ui1": false,
+        "ui2": true
+      },
+      "after": {
+        "target": false
+      }
+    },
+    {
+      "input": {
+        "hasGlobal": true,
+        "n": 2,
+        "other1": false,
+        "other2": true,
+        "shot1": false,
+        "shot2": false,
+        "ui1": true,
+        "ui2": false
+      },
+      "after": {
+        "target": false
+      }
+    },
+    {
+      "input": {
+        "hasGlobal": true,
+        "n": 2,
+        "other1": false,
+        "other2": true,
+        "shot1": false,
+        "shot2": false,
+        "ui1": true,
+        "ui2": true
+      },
+      "after": {
+        "target": false
+      }
+    },
+    {
+      "input": {
+        "hasGlobal": true,
+        "n": 2,
+        "other1": false,
+        "other2": true,
+        "shot1": false,
+        "shot2": true,
+        "ui1": false,
+        "ui2": false
+      },
+      "after": {
+        "target": false
+      }
+    },
+    {
+      "input": {
+        "hasGlobal": true,
+        "n": 2,
+        "other1": false,
+        "other2": true,
+        "shot1": false,
+        "shot2": true,
+        "ui1": false,
+        "ui2": true
+      },
+      "after": {
+        "target": false
+      }
+    },
+    {
+      "input": {
+        "hasGlobal": true,
+        "n": 2,
+        "other1": false,
+        "other2": true,
+        "shot1": false,
+        "shot2": true,
+        "ui1": true,
+        "ui2": false
+      },
+      "after": {
+        "target": false
+      }
+    },
+    {
+      "input": {
+        "hasGlobal": true,
+        "n": 2,
+        "other1": false,
+        "other2": true,
+        "shot1": false,
+        "shot2": true,
+        "ui1": true,
+        "ui2": true
+      },
+      "after": {
+        "target": false
+      }
+    },
+    {
+      "input": {
+        "hasGlobal": true,
+        "n": 2,
+        "other1": false,
+        "other2": true,
+        "shot1": true,
+        "shot2": false,
+        "ui1": false,
+        "ui2": false
+      },
+      "after": {
+        "target": false
+      }
+    },
+    {
+      "input": {
+        "hasGlobal": true,
+        "n": 2,
+        "other1": false,
+        "other2": true,
+        "shot1": true,
+        "shot2": false,
+        "ui1": false,
+        "ui2": true
+      },
+      "after": {
+        "target": false
+      }
+    },
+    {
+      "input": {
+        "hasGlobal": true,
+        "n": 2,
+        "other1": false,
+        "other2": true,
+        "shot1": true,
+        "shot2": false,
+        "ui1": true,
+        "ui2": false
+      },
+      "after": {
+        "target": false
+      }
+    },
+    {
+      "input": {
+        "hasGlobal": true,
+        "n": 2,
+        "other1": false,
+        "other2": true,
+        "shot1": true,
+        "shot2": false,
+        "ui1": true,
+        "ui2": true
+      },
+      "after": {
+        "target": false
+      }
+    },
+    {
+      "input": {
+        "hasGlobal": true,
+        "n": 2,
+        "other1": false,
+        "other2": true,
+        "shot1": true,
+        "shot2": true,
+        "ui1": false,
+        "ui2": false
+      },
+      "after": {
+        "target": false
+      }
+    },
+    {
+      "input": {
+        "hasGlobal": true,
+        "n": 2,
+        "other1": false,
+        "other2": true,
+        "shot1": true,
+        "shot2": true,
+        "ui1": false,
+        "ui2": true
+      },
+      "after": {
+        "target": false
+      }
+    },
+    {
+      "input": {
+        "hasGlobal": true,
+        "n": 2,
+        "other1": false,
+        "other2": true,
+        "shot1": true,
+        "shot2": true,
+        "ui1": true,
+        "ui2": false
+      },
+      "after": {
+        "target": false
+      }
+    },
+    {
+      "input": {
+        "hasGlobal": true,
+        "n": 2,
+        "other1": false,
+        "other2": true,
+        "shot1": true,
+        "shot2": true,
+        "ui1": true,
+        "ui2": true
+      },
+      "after": {
+        "target": false
+      }
+    },
+    {
+      "input": {
+        "hasGlobal": true,
+        "n": 2,
+        "other1": true,
+        "other2": false,
+        "shot1": false,
+        "shot2": false,
+        "ui1": false,
+        "ui2": false
+      },
+      "after": {
+        "target": false
+      }
+    },
+    {
+      "input": {
+        "hasGlobal": true,
+        "n": 2,
+        "other1": true,
+        "other2": false,
+        "shot1": false,
+        "shot2": false,
+        "ui1": false,
+        "ui2": true
+      },
+      "after": {
+        "target": false
+      }
+    },
+    {
+      "input": {
+        "hasGlobal": true,
+        "n": 2,
+        "other1": true,
+        "other2": false,
+        "shot1": false,
+        "shot2": false,
+        "ui1": true,
+        "ui2": false
+      },
+      "after": {
+        "target": false
+      }
+    },
+    {
+      "input": {
+        "hasGlobal": true,
+        "n": 2,
+        "other1": true,
+        "other2": false,
+        "shot1": false,
+        "shot2": false,
+        "ui1": true,
+        "ui2": true
+      },
+      "after": {
+        "target": false
+      }
+    },
+    {
+      "input": {
+        "hasGlobal": true,
+        "n": 2,
+        "other1": true,
+        "other2": false,
+        "shot1": false,
+        "shot2": true,
+        "ui1": false,
+        "ui2": false
+      },
+      "after": {
+        "target": false
+      }
+    },
+    {
+      "input": {
+        "hasGlobal": true,
+        "n": 2,
+        "other1": true,
+        "other2": false,
+        "shot1": false,
+        "shot2": true,
+        "ui1": false,
+        "ui2": true
+      },
+      "after": {
+        "target": false
+      }
+    },
+    {
+      "input": {
+        "hasGlobal": true,
+        "n": 2,
+        "other1": true,
+        "other2": false,
+        "shot1": false,
+        "shot2": true,
+        "ui1": true,
+        "ui2": false
+      },
+      "after": {
+        "target": false
+      }
+    },
+    {
+      "input": {
+        "hasGlobal": true,
+        "n": 2,
+        "other1": true,
+        "other2": false,
+        "shot1": false,
+        "shot2": true,
+        "ui1": true,
+        "ui2": true
+      },
+      "after": {
+        "target": false
+      }
+    },
+    {
+      "input": {
+        "hasGlobal": true,
+        "n": 2,
+        "other1": true,
+        "other2": false,
+        "shot1": true,
+        "shot2": false,
+        "ui1": false,
+        "ui2": false
+      },
+      "after": {
+        "target": false
+      }
+    },
+    {
+      "input": {
+        "hasGlobal": true,
+        "n": 2,
+        "other1": true,
+        "other2": false,
+        "shot1": true,
+        "shot2": false,
+        "ui1": false,
+        "ui2": true
+      },
+      "after": {
+        "target": false
+      }
+    },
+    {
+      "input": {
+        "hasGlobal": true,
+        "n": 2,
+        "other1": true,
+        "other2": false,
+        "shot1": true,
+        "shot2": false,
+        "ui1": true,
+        "ui2": false
+      },
+      "after": {
+        "target": false
+      }
+    },
+    {
+      "input": {
+        "hasGlobal": true,
+        "n": 2,
+        "other1": true,
+        "other2": false,
+        "shot1": true,
+        "shot2": false,
+        "ui1": true,
+        "ui2": true
+      },
+      "after": {
+        "target": false
+      }
+    },
+    {
+      "input": {
+        "hasGlobal": true,
+        "n": 2,
+        "other1": true,
+        "other2": false,
+        "shot1": true,
+        "shot2": true,
+        "ui1": false,
+        "ui2": false
+      },
+      "after": {
+        "target": false
+      }
+    },
+    {
+      "input": {
+        "hasGlobal": true,
+        "n": 2,
+        "other1": true,
+        "other2": false,
+        "shot1": true,
+        "shot2": true,
+        "ui1": false,
+        "ui2": true
+      },
+      "after": {
+        "target": false
+      }
+    },
+    {
+      "input": {
+        "hasGlobal": true,
+        "n": 2,
+        "other1": true,
+        "other2": false,
+        "shot1": true,
+        "shot2": true,
+        "ui1": true,
+        "ui2": false
+      },
+      "after": {
+        "target": false
+      }
+    },
+    {
+      "input": {
+        "hasGlobal": true,
+        "n": 2,
+        "other1": true,
+        "other2": false,
+        "shot1": true,
+        "shot2": true,
+        "ui1": true,
+        "ui2": true
+      },
+      "after": {
+        "target": false
+      }
+    },
+    {
+      "input": {
+        "hasGlobal": true,
+        "n": 2,
+        "other1": true,
+        "other2": true,
+        "shot1": false,
+        "shot2": false,
+        "ui1": false,
+        "ui2": false
+      },
+      "after": {
+        "target": false
+      }
+    },
+    {
+      "input": {
+        "hasGlobal": true,
+        "n": 2,
+        "other1": true,
+        "other2": true,
+        "shot1": false,
+        "shot2": false,
+        "ui1": false,
+        "ui2": true
+      },
+      "after": {
+        "target": false
+      }
+    },
+    {
+      "input": {
+        "hasGlobal": true,
+        "n": 2,
+        "other1": true,
+        "other2": true,
+        "shot1": false,
+        "shot2": false,
+        "ui1": true,
+        "ui2": false
+      },
+      "after": {
+        "target": false
+      }
+    },
+    {
+      "input": {
+        "hasGlobal": true,
+        "n": 2,
+        "other1": true,
+        "other2": true,
+        "shot1": false,
+        "shot2": false,
+        "ui1": true,
+        "ui2": true
+      },
+      "after": {
+        "target": false
+      }
+    },
+    {
+      "input": {
+        "hasGlobal": true,
+        "n": 2,
+        "other1": true,
+        "other2": true,
+        "shot1": false,
+        "shot2": true,
+        "ui1": false,
+        "ui2": false
+      },
+      "after": {
+        "target": false
+      }
+    },
+    {
+      "input": {
+        "hasGlobal": true,
+        "n": 2,
+        "other1": true,
+        "other2": true,
+        "shot1": false,
+        "shot2": true,
+        "ui1": false,
+        "ui2": true
+      },
+      "after": {
+        "target": false
+      }
+    },
+    {
+      "input": {
+        "hasGlobal": true,
+        "n": 2,
+        "other1": true,
+        "other2": true,
+        "shot1": false,
+        "shot2": true,
+        "ui1": true,
+        "ui2": false
+      },
+      "after": {
+        "target": false
+      }
+    },
+    {
+      "input": {
+        "hasGlobal": true,
+        "n": 2,
+        "other1": true,
+        "other2": true,
+        "shot1": false,
+        "shot2": true,
+        "ui1": true,
+        "ui2": true
+      },
+      "after": {
+        "target": false
+      }
+    },
+    {
+      "input": {
+        "hasGlobal": true,
+        "n": 2,
+        "other1": true,
+        "other2": true,
+        "shot1": true,
+        "shot2": false,
+        "ui1": false,
+        "ui2": false
+      },
+      "after": {
+        "target": false
+      }
+    },
+    {
+      "input": {
+        "hasGlobal": true,
+        "n": 2,
+        "other1": true,
+        "other2": true,
+        "shot1": true,
+        "shot2": false,
+        "ui1": false,
+        "ui2": true
+      },
+      "after": {
+        "target": false
+      }
+    },
+    {
+      "input": {
+        "hasGlobal": true,
+        "n": 2,
+        "other1": true,
+        "other2": true,
+        "shot1": true,
+        "shot2": false,
+        "ui1": true,
+        "ui2": false
+      },
+      "after": {
+        "target": false
+      }
+    },
+    {
+      "input": {
+        "hasGlobal": true,
+        "n": 2,
+        "other1": true,
+        "other2": true,
+        "shot1": true,
+        "shot2": false,
+        "ui1": true,
+        "ui2": true
+      },
+      "after": {
+        "target": false
+      }
+    },
+    {
+      "input": {
+        "hasGlobal": true,
+        "n": 2,
+        "other1": true,
+        "other2": true,
+        "shot1": true,
+        "shot2": true,
+        "ui1": false,
+        "ui2": false
+      },
+      "after": {
+        "target": false
+      }
+    },
+    {
+      "input": {
+        "hasGlobal": true,
+        "n": 2,
+        "other1": true,
+        "other2": true,
+        "shot1": true,
+        "shot2": true,
+        "ui1": false,
+        "ui2": true
+      },
+      "after": {
+        "target": false
+      }
+    },
+    {
+      "input": {
+        "hasGlobal": true,
+        "n": 2,
+        "other1": true,
+        "other2": true,
+        "shot1": true,
+        "shot2": true,
+        "ui1": true,
+        "ui2": false
+      },
+      "after": {
+        "target": false
+      }
+    },
+    {
+      "input": {
+        "hasGlobal": true,
+        "n": 2,
+        "other1": true,
+        "other2": true,
+        "shot1": true,
+        "shot2": true,
+        "ui1": true,
+        "ui2": true
+      },
+      "after": {
+        "target": false
+      }
+    }
+  ]
+}

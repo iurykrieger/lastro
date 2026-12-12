@@ -1,0 +1,43 @@
+{
+  "id": "P-025.PF-05",
+  "slug": "amend-edits-kinds-test",
+  "name": "The reviewer corrects kinds in Amend",
+  "description": "The Playwright test that changes an intent's kinds through the Amend form, and sees them on the intent, exists.",
+  "intent": "P-025.I-01",
+  "useCase": "UC-001",
+  "model": "ik_ui_tests",
+  "subject": "ik_ui_tests",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "in.test"
+        },
+        {
+          "const": "amend-kinds"
+        }
+      ]
+    },
+    "ensures": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "out.present"
+        },
+        {
+          "const": true
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "a revisão os mostra",
+    "a revisão os mostra"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

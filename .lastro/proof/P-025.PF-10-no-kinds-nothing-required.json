@@ -1,0 +1,69 @@
+{
+  "id": "P-025.PF-10",
+  "slug": "no-kinds-nothing-required",
+  "name": "No kinds, nothing required",
+  "description": "An intent without kinds requires no demonstration.",
+  "intent": "P-025.I-03",
+  "useCase": "UC-104",
+  "model": "ik_required",
+  "subject": "ik_required",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "not",
+      "args": [
+        {
+          "op": "or",
+          "args": [
+            {
+              "var": "in.ui"
+            },
+            {
+              "var": "in.flow"
+            },
+            {
+              "var": "in.data"
+            },
+            {
+              "var": "in.logic"
+            },
+            {
+              "var": "in.lifecycle"
+            },
+            {
+              "var": "in.integration"
+            },
+            {
+              "var": "in.api"
+            },
+            {
+              "var": "in.command"
+            },
+            {
+              "var": "in.tests"
+            }
+          ]
+        }
+      ]
+    },
+    "ensures": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "out.count"
+        },
+        {
+          "const": 0
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "uma intent sem kinds",
+    "não tem nenhuma obrigatória"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

@@ -1,0 +1,43 @@
+{
+  "id": "P-025.PF-21",
+  "slug": "kind-chips-test",
+  "name": "Kinds show as chips under the intent name",
+  "description": "The Playwright test that finds an intent's kinds as chips under its name, in English and Portuguese, exists.",
+  "intent": "P-025.I-08",
+  "useCase": "UC-104",
+  "model": "ik_ui_tests",
+  "subject": "ik_ui_tests",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "in.test"
+        },
+        {
+          "const": "kind-chips"
+        }
+      ]
+    },
+    "ensures": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "out.present"
+        },
+        {
+          "const": true
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "mostra os seus kinds como etiquetas logo abaixo do nome, no idioma do app",
+    "A visão da intent mostra os seus kinds"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

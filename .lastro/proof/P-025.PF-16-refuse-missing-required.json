@@ -1,0 +1,69 @@
+{
+  "id": "P-025.PF-16",
+  "slug": "refuse-missing-required",
+  "name": "An answer without a required type is refused",
+  "description": "When an intent requires a screenshot and the answer has none (or only a skipped one), Lastro refuses it and names the missing type for that intent.",
+  "intent": "P-025.I-06",
+  "useCase": "UC-104",
+  "model": "ik_refuse",
+  "subject": "ik_refuse",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "and",
+      "args": [
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "in.required"
+            },
+            {
+              "const": "screenshot"
+            }
+          ]
+        },
+        {
+          "op": "in",
+          "args": [
+            {
+              "var": "in.answer"
+            },
+            {
+              "const": "skipped"
+            },
+            {
+              "const": "absent"
+            }
+          ]
+        }
+      ]
+    },
+    "ensures": {
+      "op": "and",
+      "args": [
+        {
+          "op": "not",
+          "args": [
+            {
+              "var": "out.accepted"
+            }
+          ]
+        },
+        {
+          "var": "out.namesMissing"
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "algum tipo obrigatório",
+    "fica sem uma demonstração",
+    "O Lastro recusa a resposta do agente",
+    "lista cada tipo que falta por intent"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

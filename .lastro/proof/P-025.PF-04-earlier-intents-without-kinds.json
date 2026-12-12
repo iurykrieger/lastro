@@ -1,0 +1,44 @@
+{
+  "id": "P-025.PF-04",
+  "slug": "earlier-intents-without-kinds",
+  "name": "Intents without kinds still read",
+  "description": "An intent written without kinds (earlier proposals, older answers) is accepted and has no kinds.",
+  "intent": "P-025.I-01",
+  "useCase": "UC-001",
+  "model": "ik_extract_kinds",
+  "subject": "ik_extract_kinds",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "in.kinds"
+        },
+        {
+          "const": "absent"
+        }
+      ]
+    },
+    "ensures": {
+      "op": "and",
+      "args": [
+        {
+          "var": "out.accepted"
+        },
+        {
+          "var": "out.none"
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "as intents de propostas anteriores",
+    "as intents de propostas anteriores",
+    "ficam sem kinds"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

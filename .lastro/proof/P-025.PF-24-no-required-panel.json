@@ -1,0 +1,43 @@
+{
+  "id": "P-025.PF-24",
+  "slug": "no-required-panel",
+  "name": "No required panel, only the tabs",
+  "description": "No required-demonstrations panel is drawn above the demonstration tabs; the tabs alone show what is missing.",
+  "intent": "P-025.I-09",
+  "useCase": "UC-104",
+  "model": "ik_ui_tests",
+  "subject": "ik_ui_tests",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "in.test"
+        },
+        {
+          "const": "no-required-panel"
+        }
+      ]
+    },
+    "ensures": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "out.present"
+        },
+        {
+          "const": true
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "não há necessidade de criar um quadro de obrigatoriedade",
+    "Apenas as abas são suficientes"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

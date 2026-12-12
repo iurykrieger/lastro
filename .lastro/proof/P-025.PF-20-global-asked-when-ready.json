@@ -1,0 +1,123 @@
+{
+  "id": "P-025.PF-20",
+  "slug": "global-asked-when-ready",
+  "name": "The global demonstration is asked for once they are",
+  "description": "Once every intent of the feature has its required demonstrations built (and at least one built), the missing global demonstration is asked for.",
+  "intent": "P-025.I-07",
+  "useCase": "UC-103",
+  "model": "ik_global",
+  "subject": "ik_global",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "and",
+      "args": [
+        {
+          "op": "and",
+          "args": [
+            {
+              "op": "and",
+              "args": [
+                {
+                  "op": "or",
+                  "args": [
+                    {
+                      "var": "in.shot1"
+                    },
+                    {
+                      "var": "in.other1"
+                    }
+                  ]
+                },
+                {
+                  "op": "or",
+                  "args": [
+                    {
+                      "op": "not",
+                      "args": [
+                        {
+                          "var": "in.ui1"
+                        }
+                      ]
+                    },
+                    {
+                      "var": "in.shot1"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "op": "or",
+              "args": [
+                {
+                  "op": "lt",
+                  "args": [
+                    {
+                      "var": "in.n"
+                    },
+                    {
+                      "const": 2
+                    }
+                  ]
+                },
+                {
+                  "op": "and",
+                  "args": [
+                    {
+                      "op": "or",
+                      "args": [
+                        {
+                          "var": "in.shot2"
+                        },
+                        {
+                          "var": "in.other2"
+                        }
+                      ]
+                    },
+                    {
+                      "op": "or",
+                      "args": [
+                        {
+                          "op": "not",
+                          "args": [
+                            {
+                              "var": "in.ui2"
+                            }
+                          ]
+                        },
+                        {
+                          "var": "in.shot2"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "op": "not",
+          "args": [
+            {
+              "var": "in.hasGlobal"
+            }
+          ]
+        }
+      ]
+    },
+    "ensures": {
+      "var": "out.target"
+    },
+    "assumptions": []
+  },
+  "because": [
+    "toda intent viva da feature tem construída cada uma das suas demonstrações obrigatórias",
+    "e ao menos uma construída, como hoje, para intents sem kinds",
+    "A demonstração global de uma feature só é pedida"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

@@ -1,0 +1,11 @@
+{
+  "model": "ik_review_marks",
+  "fields": {
+    "in.examples": "enum[\"none\",\"built\",\"failed\",\"skipped\"]",
+    "in.logic": "bool",
+    "in.shot": "enum[\"none\",\"built\",\"failed\",\"skipped\"]",
+    "in.ui": "bool",
+    "out.mark": "bool",
+    "out.tabs": "int[0..2]"
+  }
+}

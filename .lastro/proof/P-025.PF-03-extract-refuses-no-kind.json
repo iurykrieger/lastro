@@ -1,0 +1,40 @@
+{
+  "id": "P-025.PF-03",
+  "slug": "extract-refuses-no-kind",
+  "name": "An intent with no kind is refused",
+  "description": "Extraction refuses an intent that comes with an empty list of kinds.",
+  "intent": "P-025.I-01",
+  "useCase": "UC-001",
+  "model": "ik_extract_kinds",
+  "subject": "ik_extract_kinds",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "in.kinds"
+        },
+        {
+          "const": "empty"
+        }
+      ]
+    },
+    "ensures": {
+      "op": "not",
+      "args": [
+        {
+          "var": "out.accepted"
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "um ou mais kinds",
+    "A extração dá a cada intent um ou mais kinds"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

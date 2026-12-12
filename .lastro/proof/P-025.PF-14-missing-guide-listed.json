@@ -1,0 +1,36 @@
+{
+  "id": "P-025.PF-14",
+  "slug": "missing-guide-listed",
+  "name": "A missing guide is listed as missing",
+  "description": "A required type whose guide file does not exist is in the request as missing, and only then.",
+  "intent": "P-025.I-05",
+  "useCase": "UC-104",
+  "model": "ik_missing_guide",
+  "subject": "ik_missing_guide",
+  "check": {
+    "kind": "clause",
+    "ensures": {
+      "op": "iff",
+      "args": [
+        {
+          "var": "out.missing"
+        },
+        {
+          "op": "not",
+          "args": [
+            {
+              "var": "in.present"
+            }
+          ]
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "que não existe na pasta de guias aparece no pedido como faltando"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

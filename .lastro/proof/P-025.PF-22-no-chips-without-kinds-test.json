@@ -1,0 +1,43 @@
+{
+  "id": "P-025.PF-22",
+  "slug": "no-chips-without-kinds-test",
+  "name": "No chips without kinds",
+  "description": "The Playwright test that finds no kind chips on an intent without kinds exists.",
+  "intent": "P-025.I-08",
+  "useCase": "UC-104",
+  "model": "ik_ui_tests",
+  "subject": "ik_ui_tests",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "in.test"
+        },
+        {
+          "const": "no-chips-without-kinds"
+        }
+      ]
+    },
+    "ensures": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "out.present"
+        },
+        {
+          "const": true
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "uma intent sem kinds",
+    "não mostra nenhuma"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

@@ -1,0 +1,49 @@
+{
+  "id": "P-025.PF-15",
+  "slug": "setup-writes-missing-guides",
+  "name": "Setup asks for the missing guides",
+  "description": "With --setup and a missing guide, the request asks the agent to write the missing guides before building.",
+  "intent": "P-025.I-05",
+  "useCase": "UC-104",
+  "model": "ik_missing_guide",
+  "subject": "ik_missing_guide",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "and",
+      "args": [
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "in.task"
+            },
+            {
+              "const": "setup"
+            }
+          ]
+        },
+        {
+          "op": "not",
+          "args": [
+            {
+              "var": "in.present"
+            }
+          ]
+        }
+      ]
+    },
+    "ensures": {
+      "var": "out.asksToWrite"
+    },
+    "assumptions": []
+  },
+  "because": [
+    "lastro demonstrate --setup",
+    "Um guia de uma demonstração obrigatória que não existe",
+    "pede ao agente que escreva os guias que faltam antes de construir"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

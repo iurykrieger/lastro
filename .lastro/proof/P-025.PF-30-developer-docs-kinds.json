@@ -1,0 +1,46 @@
+{
+  "id": "P-025.PF-30",
+  "slug": "developer-docs-kinds",
+  "name": "The developer docs explain kinds",
+  "description": "apps/docs explains intent kinds, required demonstrations and the guides folder, and its examples run through the real SDK.",
+  "intent": "P-025.I-13",
+  "useCase": "UC-104",
+  "model": "ik_facts",
+  "subject": "ik_facts",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "in",
+      "args": [
+        {
+          "var": "in.fact"
+        },
+        {
+          "const": "docs-kinds"
+        },
+        {
+          "const": "docs-example-runs"
+        }
+      ]
+    },
+    "ensures": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "out.holds"
+        },
+        {
+          "const": true
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "A documentação para desenvolvedores em apps/docs explica os kinds de intent, as demonstrações obrigatórias e a pasta de guias",
+    "com exemplos que rodam pelo SDK real"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

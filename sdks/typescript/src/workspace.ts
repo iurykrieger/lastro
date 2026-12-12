@@ -38,6 +38,8 @@ export interface WorkspaceConfig {
   drivers?: DriverConfig;
   /** The SMT solver for spaces too large to enumerate (see solver.ts): a command reading SMT-LIB 2 on stdin. */
   smt?: { command?: string; timeoutMs?: number };
+  /** Demonstrations (P-025): the folder of the repository's guides, relative to its root (default docs/demonstrations). */
+  demonstrations?: { guides?: string };
 }
 
 /** Files of the intent-artifact/v0 workspace, which proposal/v1 refuses. */
@@ -110,10 +112,10 @@ export function openWorkspace(dir: string) {
 
     config(): WorkspaceConfig {
       if (!existsSync(file("config.json"))) throw new WorkspaceError(`no workspace at ${dir}: run \`lastro init --model model.json\``);
-      const raw = readJson<{ models?: Record<string, Model | MachineModel>; model?: Model; subjects?: Record<string, SubjectRef>; review?: Partial<ProposalPolicy>; requiredApprovals?: number; drivers?: DriverConfig; smt?: WorkspaceConfig["smt"] }>(file("config.json"));
+      const raw = readJson<{ models?: Record<string, Model | MachineModel>; model?: Model; subjects?: Record<string, SubjectRef>; review?: Partial<ProposalPolicy>; requiredApprovals?: number; drivers?: DriverConfig; smt?: WorkspaceConfig["smt"]; demonstrations?: WorkspaceConfig["demonstrations"] }>(file("config.json"));
       const models = { ...(raw.models ?? {}) };
       if (raw.model && !models[raw.model.name]) models[raw.model.name] = raw.model; // the v0 `model` key is still read
-      return { models, subjects: raw.subjects ?? {}, review: readPolicy(raw), ...(raw.drivers ? { drivers: raw.drivers } : {}), ...(raw.smt ? { smt: raw.smt } : {}) };
+      return { models, subjects: raw.subjects ?? {}, review: readPolicy(raw), ...(raw.drivers ? { drivers: raw.drivers } : {}), ...(raw.smt ? { smt: raw.smt } : {}), ...(raw.demonstrations ? { demonstrations: raw.demonstrations } : {}) };
     },
 
     writeConfig(c: WorkspaceConfig) {

@@ -99,7 +99,7 @@ export interface WorkspaceSnapshot {
 /** One review action, applied by the SDK's ProposalReview on the server. */
 export type ReviewAction =
   | { type: "approve"; intent: string }
-  | { type: "amend"; intent: string; description: string; note?: string }
+  | { type: "amend"; intent: string; description: string; note?: string; kinds?: string[] }
   | { type: "reject"; intent: string; note: string }
   | { type: "answer"; decision: string; option: number }
   | { type: "comment"; on: string; text: string }
@@ -275,7 +275,7 @@ export function createReviewApi(dir: string, opts: { reviewer?: FoundReviewer } 
           r.approve(action.intent);
           break;
         case "amend":
-          r.amend(action.intent, action.description.trim(), {}, action.note?.trim() || "amended by reviewer");
+          r.amend(action.intent, action.description.trim(), action.kinds ? { kinds: action.kinds } : {}, action.note?.trim() || "amended by reviewer");
           break;
         case "reject":
           r.reject(action.intent, action.note.trim() || "rejected");

@@ -63,6 +63,7 @@ import type { Env, Model, Subject } from "./types.js";
 import { exploreMachine, mermaidStatechart, statechart, tableStep, type MachineClause, type MachineEvent, type MachineModel } from "./machine.js";
 import { commandSolver } from "./solver.js";
 import { demonstrate, demonstrationFolder, skipDemonstrations } from "./demonstrate.js";
+import { DEFAULT_GUIDES_FOLDER } from "./kinds.js";
 
 class Exit extends Error {
   constructor(
@@ -95,7 +96,7 @@ const USAGE = `lastro <command> [options]
   explore [<request.json>]                      explore a state machine over a recorded step table (stdin without a
                                                 file), as the Rust prover does: the engines' cross-check
   status [<P>]                                  proposals with their status and stage, or one proposal's intents and pending items
-  review <P> --as <name> <action> ...           approve <I..> | approve-all | amend <I> <text> | reject <I> <note>
+  review <P> --as <name> <action> ...           approve <I..> | approve-all | amend <I> <text> [--kinds ui,logic] | reject <I> <note>
                                                 answer <D> <option> | comment <I|PF|UC|prose> <text> | reply <T> <text>
                                                 resolve <T> | rewrite <UC> <after> | recombine <UC> [instructions]
                                                 after the proof run: signoff <I> [<screenshot>..] | request-changes <I> <note>
@@ -625,7 +626,7 @@ export async function main(argv: string[], emit?: Emit): Promise<{ code: number;
         const r = reviewProposal(before, who);
         if (action === "approve") r.approve(...xs);
         else if (action === "approve-all") r.approveAll();
-        else if (action === "amend") r.amend(xs[0]!, xs.slice(1).join(" "));
+        else if (action === "amend") r.amend(xs[0]!, xs.slice(1).join(" "), args.flags.kinds ? { kinds: args.flags.kinds.split(",").map((k) => k.trim()).filter(Boolean) } : {});
         else if (action === "reject") r.reject(xs[0]!, xs.slice(1).join(" ") || "rejected");
         else if (action === "answer") r.answer(xs[0]!, Number(xs[1]));
         else if (action === "comment") r.comment(xs[0]!, xs.slice(1).join(" "));
@@ -667,7 +668,11 @@ export async function main(argv: string[], emit?: Emit): Promise<{ code: number;
           ws.writeDemonstrations(p, set);
           if (!args.flags.intents && !args.flags.setup) return { code: 0, body: { status: "skipped", proposal: p.id, ...demoSummary(set) } };
         }
-        const r = await demonstrate(handoffAsk(ws.dir), p, set, ws.demonstrationSetup(), { ...(args.flags.intents ? { only: args.flags.intents.split(",") } : {}), ...(args.flags.setup ? { task: "setup" as const } : {}) });
+        // The repository's guides (P-025): <root>/<guides folder>/<kind>.md, the folder from .lastro/config.json.
+        const root = dirname(resolve(ws.dir));
+        const guidesFolder = (ws.exists() ? ws.config().demonstrations?.guides : undefined) ?? DEFAULT_GUIDES_FOLDER;
+        const readGuide = (path: string) => (existsSync(join(root, path)) ? readFileSync(join(root, path), "utf8") : undefined);
+        const r = await demonstrate(handoffAsk(ws.dir), p, set, ws.demonstrationSetup(), { ...(args.flags.intents ? { only: args.flags.intents.split(",") } : {}), ...(args.flags.setup ? { task: "setup" as const } : {}), guidesFolder, readGuide });
         if (r.targets.length || args.flags.setup) {
           ws.writeDemonstrations(p, r.set);
           ws.writeDemonstrationSetup(r.setup);

@@ -11,6 +11,7 @@
  */
 import type { AskJson } from "./llm/llm.js";
 import type { Proposal } from "./proposal.js";
+import { DEFAULT_GUIDES_FOLDER, requiredDemonstrations, type IntentKind } from "./kinds.js";
 
 export const DEMONSTRATION_KINDS = ["screenshot", "recording", "flowchart", "sequence", "statechart", "data", "examples", "terminal", "api"] as const;
 export type DemonstrationKind = (typeof DEMONSTRATION_KINDS)[number];
@@ -81,6 +82,7 @@ For each target in <targets>, build one or more demonstrations of a kind that fi
 - flowchart, sequence, statechart: a Mermaid diagram (one .mmd file per side) of the flow, the exchange or the state machine;
 - data: a JSON or CSV file per side; examples: inputs with their output before and after, in "rows" (mark "changed" when the output differs);
 - terminal: the command's output per side, as text; api: the request and response contract per side.
+A target may carry the intent's "kinds" and the demonstrations they make "required": answer every intent with a demonstration of each type in its "required" (built, or failed with the steps that show why), built as the repository's guide for that type in <guides> says; demonstrations of other types are still welcome. A guide marked "missing" does not exist yet.
 A target with intent "" is a feature's global demonstration: one picture of the whole feature composed from all its intents (a walkthrough of the screens, a combined flow, the whole state machine).
 
 Write every file under the folder named in <folder> and list it, relative to the repository root, in "before" and "after" (empty for a side that does not exist, such as "before" for a new feature). Record in "steps", in order, every step you tried, whether it worked, and what was missing when it did not. When a demonstration cannot be built, still answer it with status "failed", no files, and the steps that show why. Name in "tools" the ids of the repository tools each demonstration used or needed, and answer "tools" with every tool you checked: its id, name, status (ready, missing or unknown) and a note on how it is set up or what it lacks.`;
@@ -111,12 +113,29 @@ export const DEMONSTRATE_SCHEMA = obj({
 export interface DemonstrateTarget {
   intent: string;
   useCase: string;
+  /** The intent's kinds (P-025), when it has any. */
+  kinds?: IntentKind[];
+  /** The demonstrations its kinds require, when it has kinds. */
+  required?: DemonstrationKind[];
+}
+
+/** The repository's guide for building one type of demonstration: `<guides folder>/<kind>.md`. */
+export interface DemonstrationGuide {
+  kind: DemonstrationKind;
+  path: string;
+  content: string;
+  missing?: boolean;
 }
 
 /** The folder the agent writes a proposal's demonstration files to, relative to the repository root. */
 export const demonstrationFolder = (p: { id: string }) => `.lastro/demonstrations/${p.id}`;
 
 const built = (set: DemonstrationSet, intent: string) => set.demonstrations.some((d) => d.intent === intent && d.status === "built");
+/** Every demonstration the intent's kinds require is built (and, as for any intent, at least one is). */
+const ready = (set: DemonstrationSet, i: { id: string; kinds?: string[] }) =>
+  built(set, i.id) && requiredDemonstrations(i.kinds).every((k) => set.demonstrations.some((d) => d.intent === i.id && d.kind === k && d.status === "built"));
+const target = (i: { id: string; useCase: string; kinds?: IntentKind[] }): DemonstrateTarget =>
+  i.kinds?.length ? { intent: i.id, useCase: i.useCase, kinds: [...i.kinds], required: requiredDemonstrations(i.kinds) } : { intent: i.id, useCase: i.useCase };
 const settled = (set: DemonstrationSet, intent: string) => set.demonstrations.some((d) => d.intent === intent);
 
 /**
@@ -127,13 +146,13 @@ const settled = (set: DemonstrationSet, intent: string) => set.demonstrations.so
 export function demonstrateTargets(p: Proposal, set: DemonstrationSet, only?: string[]): DemonstrateTarget[] {
   const live = p.intents.filter((i) => i.status !== "rejected");
   const ids = only?.map((x) => (x.includes(".") ? x : `${p.id}.${x}`));
-  const intents = live.filter((i) => (ids ? ids.includes(i.id) : !settled(set, i.id))).map((i) => ({ intent: i.id, useCase: i.useCase }));
+  const intents = live.filter((i) => (ids ? ids.includes(i.id) : !settled(set, i.id))).map(target);
   if (ids) return intents;
   const globals = p.useCases
     .filter((c) => c.change !== "remove")
     .filter((c) => {
       const mine = live.filter((i) => i.useCase === c.useCase);
-      if (!mine.length || !mine.every((i) => built(set, i.id))) return false;
+      if (!mine.length || !mine.every((i) => ready(set, i))) return false;
       const g = set.demonstrations.filter((d) => d.intent === "" && d.useCase === c.useCase);
       return !g.length || g.some((d) => d.stale);
     })
@@ -141,17 +160,36 @@ export function demonstrateTargets(p: Proposal, set: DemonstrationSet, only?: st
   return [...intents, ...globals];
 }
 
-export function demonstrateUserPrompt(p: Proposal, targets: DemonstrateTarget[], setup: DemonstrationSetup, task: "build" | "setup" = "build"): string {
+/**
+ * The repository's guides for the demonstrations the targets require, one per type in DEMONSTRATION_KINDS order:
+ * `<folder>/<kind>.md`, read through `read` (undefined when the file does not exist, which marks the guide missing).
+ */
+export function demonstrationGuides(targets: DemonstrateTarget[], folder: string, read: (path: string) => string | undefined): DemonstrationGuide[] {
+  const want = new Set(targets.flatMap((t) => t.required ?? []));
+  const dir = folder.replace(/\\/g, "/").replace(/\/+$/, "");
+  return DEMONSTRATION_KINDS.filter((k) => want.has(k)).map((kind) => {
+    const path = `${dir}/${kind}.md`;
+    const content = read(path);
+    return content === undefined ? { kind, path, content: "", missing: true } : { kind, path, content };
+  });
+}
+
+export function demonstrateUserPrompt(p: Proposal, targets: DemonstrateTarget[], setup: DemonstrationSetup, task: "build" | "setup" = "build", guides: DemonstrationGuide[] = []): string {
   const cases = p.useCases.filter((c) => targets.some((t) => t.useCase === c.useCase));
+  const missing = guides.filter((g) => g.missing);
+  const setupTask = missing.length
+    ? `Set up the repository's demonstration tools that are missing, write each guide marked missing in "guides" (${missing.map((g) => g.path).join(", ")}) with how this repository builds that type of demonstration, check each one, then build the targets.`
+    : "Set up the repository's demonstration tools that are missing, check each one, then build the targets.";
   return JSON.stringify(
     {
-      task: task === "setup" ? "Set up the repository's demonstration tools that are missing, check each one, then build the targets." : "Build the targets.",
+      task: task === "setup" ? setupTask : "Build the targets.",
       proposal: { id: p.id, name: p.name },
       folder: demonstrationFolder(p),
       targets,
       features: cases.map((c) => ({ useCase: c.useCase, name: c.name, before: c.before ?? "", after: c.after })),
       intents: p.intents.filter((i) => targets.some((t) => t.intent === i.id || (t.intent === "" && t.useCase === i.useCase))).map((i) => ({ id: i.id, useCase: i.useCase, change: i.change, name: i.name, description: i.description })),
       tools: setup.tools,
+      ...(guides.length ? { guides } : {}),
     },
     null,
     2,
@@ -175,6 +213,10 @@ export function checkDemonstrations(p: Proposal, targets: DemonstrateTarget[], o
     if (d.status === "failed" && !(d.steps ?? []).some((s) => !s.ok)) problems.push(`${at}: failed with no failing step`);
   });
   for (const t of targets) if (!demos.some((d) => d.intent === t.intent && d.useCase === t.useCase)) problems.push(`no demonstration for ${t.intent || `the global demonstration of ${t.useCase}`}`);
+  for (const t of targets)
+    for (const kind of t.required ?? [])
+      if (!demos.some((d) => d.intent === t.intent && d.useCase === t.useCase && d.kind === kind && (d.status === "built" || d.status === "failed")))
+        problems.push(`${t.intent}: no ${kind} demonstration, which its kinds require`);
   if (problems.length) throw new Error(`Invalid demonstrations:\n - ${problems.join("\n - ")}`);
   return { demonstrations: demos.map((d) => ({ ...d, before: d.before.map((f) => f.replace(/\\/g, "/")), after: d.after.map((f) => f.replace(/\\/g, "/")) })), tools: out.tools ?? [] };
 }
@@ -195,9 +237,16 @@ export function skipDemonstrations(p: Proposal, set: DemonstrationSet, intents: 
 }
 
 /** One round of `demonstrate`: ask the agent for the targets and merge its answer. */
-export async function demonstrate(ask: AskJson, p: Proposal, set: DemonstrationSet, setup: DemonstrationSetup, opts: { only?: string[]; task?: "build" | "setup" } = {}) {
+export async function demonstrate(
+  ask: AskJson,
+  p: Proposal,
+  set: DemonstrationSet,
+  setup: DemonstrationSetup,
+  opts: { only?: string[]; task?: "build" | "setup"; guidesFolder?: string; readGuide?: (path: string) => string | undefined } = {},
+) {
   const targets = demonstrateTargets(p, set, opts.only);
   if (!targets.length && opts.task !== "setup") return { targets, set, setup };
-  const out = (await ask({ step: "demonstrate", system: DEMONSTRATE_SYSTEM, user: demonstrateUserPrompt(p, targets, setup, opts.task), schema: DEMONSTRATE_SCHEMA })) as DemonstrateOut;
+  const guides = demonstrationGuides(targets, opts.guidesFolder ?? DEFAULT_GUIDES_FOLDER, opts.readGuide ?? (() => undefined));
+  const out = (await ask({ step: "demonstrate", system: DEMONSTRATE_SYSTEM, user: demonstrateUserPrompt(p, targets, setup, opts.task, guides), schema: DEMONSTRATE_SCHEMA })) as DemonstrateOut;
   return { targets, ...mergeDemonstrations(set, setup, targets, checkDemonstrations(p, targets, out)) };
 }

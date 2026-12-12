@@ -145,7 +145,7 @@ test("lastro show prints the notation, from a feature's proofs/ or a proposal; -
   const dir = mkdtempSync(join(tmpdir(), "lastro-show-"));
   const ws = openWorkspace(join(dir, ".lastro"));
   mkdirSync(join(dir, ".lastro"), { recursive: true });
-  writeFileSync(join(dir, ".lastro", "config.json"), JSON.stringify({ models: { shipping: LABELED }, subjects: {}, review: { approvals: 1 } }));
+  ws.writeConfig({ models: { shipping: LABELED }, subjects: {}, review: { approvals: 1, submitterCanApprove: true } });
   ws.writeFeature({ ...UC, proofs: [{ ...clause(FREE, undefined, ["Members ship free"]), id: "F-001.PF-01", intent: undefined, status: "passed" }] });
   const out = await cli(["show", "F-001.PF-01", "--dir", join(dir, ".lastro")]);
   assert.equal(out.code, 0);
@@ -155,5 +155,5 @@ test("lastro show prints the notation, from a feature's proofs/ or a proposal; -
   assert.deepEqual(json.body.lines, [{ line: 4, quote: "Members ship free" }]);
   const missing = await cli(["show", "F-009.PF-01", "--dir", join(dir, ".lastro")]);
   assert.equal(missing.code, 1);
-  assert.ok(readFileSync(join(dir, ".lastro", "config.json"), "utf8").includes("order subtotal"));
+  assert.ok(readFileSync(join(dir, "docs", "models", "M-shipping.json"), "utf8").includes("order subtotal"));
 });

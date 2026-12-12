@@ -18,7 +18,6 @@ import {
   proposalFeedback,
   proofsFromDerivation,
   proposalFromExtraction,
-  reservedFeatureIds,
   proveProposal,
   regress,
   renderProposalReceipt,
@@ -100,19 +99,17 @@ test("propose: intents change features, the SDK assigns ids and copies before", 
   assert.equal(p.lastro, "proposal/v1");
   assert.equal(p.status, "open");
   assert.deepEqual(p.intents.map((i) => i.id), ["P-001.I-01", "P-001.I-02", "P-001.I-03"]);
-  assert.deepEqual([...new Set(p.intents.map((i) => i.feature))], ["F-001"]);
-  assert.deepEqual(p.features, [{ feature: "F-001", slug: "charge-shipping", change: "add", name: "Charge shipping", after: EXTRACT_1.features[0]!.after, intents: ["P-001.I-01", "P-001.I-02", "P-001.I-03"] }]);
+  assert.deepEqual([...new Set(p.intents.map((i) => i.feature))], ["F-charge-shipping"]);
+  assert.deepEqual(p.features, [{ feature: "F-charge-shipping", slug: "charge-shipping", change: "add", name: "Charge shipping", after: EXTRACT_1.features[0]!.after, intents: ["P-001.I-01", "P-001.I-02", "P-001.I-03"] }]);
   assert.equal(p.baseline, baselineOf([]));
   assert.deepEqual(p.intents[0]!.source, { quote: "Orders of 100 or more ship free.", start: 0, end: 32 });
 });
 
-test("propose: adds number after the feature ids other open proposals reserved", async () => {
-  const first = await extractProposal(answers(EXTRACT_1, DERIVE_1), { id: "P-001", prose: PROSE_1, submittedBy: "ana", features: [], policy });
-  assert.deepEqual(reservedFeatureIds([first]), ["F-001"]);
-  assert.deepEqual(reservedFeatureIds([first], "P-001"), [], "a proposal does not reserve against itself");
-  assert.deepEqual(reservedFeatureIds([{ ...first, status: "applied" }]), []);
-  const second = await extractProposal(answers(EXTRACT_1, DERIVE_1), { id: "P-002", prose: PROSE_1, submittedBy: "ana", features: [], policy, reserved: reservedFeatureIds([first]) });
-  assert.deepEqual(second.features.map((c) => c.feature), ["F-002"]);
+test("propose: ids are the type prefix and the slug, never a number", async () => {
+  const p = await extractProposal(answers(EXTRACT_1, DERIVE_1), { prose: PROSE_1, submittedBy: "ana", features: [], policy });
+  assert.equal(p.id, `P-${EXTRACT_1.slug}`);
+  assert.deepEqual(p.features.map((c) => c.feature), ["F-charge-shipping"]);
+  assert.deepEqual(p.intents.map((i) => i.id), [1, 2, 3].map((n) => `P-${EXTRACT_1.slug}.I-0${n}`));
 });
 
 test("propose: bad references, kinds and replaced proofs reject the extraction", async () => {
@@ -130,14 +127,14 @@ test("propose: bad references, kinds and replaced proofs reject the extraction",
     }
   };
   assert.match(problems(out({ intents: [{ ...intent, change: "modify", feature: "nope" }], features: [{ slug: "nope", change: "modify", name: "n", after: "a" }] })).join(), /modify names unknown feature "nope"/);
-  assert.match(problems(out({ intents: [{ ...intent, change: "add", feature: "charge-shipping" }], features: [{ slug: "charge-shipping", change: "add", name: "n", after: "a" }] })).join(), /add names existing feature F-001/);
+  assert.match(problems(out({ intents: [{ ...intent, change: "add", feature: "charge-shipping" }], features: [{ slug: "charge-shipping", change: "add", name: "n", after: "a" }] })).join(), /add names existing feature F-charge-shipping/);
   assert.match(problems(out({ intents: [{ ...intent, change: "modify", feature: "charge-shipping" }], features: [] })).join(), /expected exactly one feature change, got 0/);
   assert.match(problems(out({ intents: [{ ...intent, change: "modify", feature: "charge-shipping" }], features: [{ slug: "charge-shipping", change: "modify", name: "n", after: "" }] })).join(), /needs the complete after/);
   assert.match(problems(out({ intents: [{ ...intent, change: "modify", feature: "charge-shipping", replaces: [{ proof: "P-009.PF-01", reason: "r" }] }], features: [{ slug: "charge-shipping", change: "modify", name: "n", after: "a" }] })).join(), /replaces unknown proof P-009.PF-01/);
   assert.match(problems(out({ intents: [{ ...intent, change: "modify", feature: "charge-shipping", quote: "not there" }], features: [{ slug: "charge-shipping", change: "modify", name: "n", after: "a" }] })).join(), /quote not found/);
   // A remove replaces every proof of its feature, without asking the LLM.
   const removed = proposalFromExtraction(base, out({ intents: [{ ...intent, change: "remove", feature: "charge-shipping" }], features: [{ slug: "charge-shipping", change: "remove", name: "n", after: "" }] }));
-  assert.deepEqual(removed.intents[0]!.replaces.map((r) => r.proof), ["P-001.PF-01", "P-001.PF-02", "P-001.PF-03", "P-001.PF-04"]);
+  assert.deepEqual(removed.intents[0]!.replaces.map((r) => r.proof), ["P-free-at-100.F-charge-shipping", "P-members-free.F-charge-shipping", "P-pays-15.F-charge-shipping", "P-guest-40.F-charge-shipping"]);
   assert.equal(removed.features[0]!.before, features[0]!.description);
   // Mixed kinds on one feature come back as a decision.
   const mixed = proposalFromExtraction(base, out({ intents: [{ ...intent, change: "modify", feature: "charge-shipping" }, { ...intent, slug: "y", change: "remove", feature: "charge-shipping" }], features: [{ slug: "charge-shipping", change: "modify", name: "n", after: "a" }] }));
@@ -152,8 +149,8 @@ test("review: per intent, threads and decisions block approval; the policy can e
   assert.throws(() => reviewProposal(p, "caio").resolve("T1"), /resolved by bia or ana/);
   p = reviewProposal(p, "ana").amend("P-001.I-02", "Every member ships free.").resolve("T1").done();
   assert.equal(p.status, "changes-requested");
-  assert.deepEqual(pendingProposal(p), ["P-001.I-02 needs 1 more approval(s) from someone other than the submitter", "F-001 after is stale: rewrite it or recombine it"]);
-  p = reviewProposal(p, "ana").rewriteAfter("F-001", "Orders of 100 or more and every member ship free; others pay 15.").done();
+  assert.deepEqual(pendingProposal(p), ["P-001.I-02 needs 1 more approval(s) from someone other than the submitter", "F-charge-shipping after is stale: rewrite it or recombine it"]);
+  p = reviewProposal(p, "ana").rewriteAfter("F-charge-shipping", "Orders of 100 or more and every member ship free; others pay 15.").done();
   assert.equal(p.intents[0]!.status, "proposed", "rewriting after puts the feature's intents back in review");
   p = reviewProposal(p, "bia").approveAll().done();
   assert.deepEqual(pendingProposal(p), []);
@@ -168,7 +165,7 @@ test("review: per intent, threads and decisions block approval; the policy can e
 
 test("approval binds the baseline", async () => {
   const p = reviewProposal(await extractProposal(answers(EXTRACT_1, DERIVE_1), { id: "P-001", prose: PROSE_1, submittedBy: "ana", features: [], policy }), "ana").approveAll().done();
-  const other: Feature[] = [{ id: "F-001", slug: "x", name: "x", description: "x", proofs: [], history: [] }];
+  const other: Feature[] = [{ id: "F-x", slug: "x", name: "x", description: "x", proofs: [], history: [] }];
   assert.throws(() => approveProposal(p, other), /features changed since P-001 was extracted/);
 });
 
@@ -180,10 +177,10 @@ test("derive, prove with counterexamples, apply: proofs join the feature", async
   p = await deriveProofs(ask, p, [], setup);
   assert.equal(p.status, "proving");
   assert.deepEqual(p.proofs.map((x) => [x.id, x.feature, x.check.kind, x.status]), [
-    ["P-001.PF-01", "F-001", "clause", "pending"],
-    ["P-001.PF-02", "F-001", "clause", "pending"],
-    ["P-001.PF-03", "F-001", "clause", "pending"],
-    ["P-001.PF-04", "F-001", "scenario", "pending"],
+    ["P-free-at-100.F-charge-shipping", "F-charge-shipping", "clause", "pending"],
+    ["P-members-free.F-charge-shipping", "F-charge-shipping", "clause", "pending"],
+    ["P-pays-15.F-charge-shipping", "F-charge-shipping", "clause", "pending"],
+    ["P-guest-40.F-charge-shipping", "F-charge-shipping", "scenario", "pending"],
   ]);
   assert.throws(() => applyProposal(p, []), /has not been proved/);
 
@@ -191,10 +188,10 @@ test("derive, prove with counterexamples, apply: proofs join the feature", async
   const rust = existsSync(wasm) ? await loadRustProver(readFileSync(wasm)) : undefined;
   const bad = await proveProposal(p, [], { subjects: { shipping: offByOne }, models, ...(rust ? { rust } : {}) });
   assert.equal(bad.run.ok, false);
-  assert.deepEqual(bad.run.outcomes.filter((x) => !x.passed).map((x) => [x.proof, x.verdict, x.counterexample?.input]), [["P-001.PF-01", "violated", { member: false, subtotal: 100 }]]);
+  assert.deepEqual(bad.run.outcomes.filter((x) => !x.passed).map((x) => [x.proof, x.verdict, x.counterexample?.input]), [["P-free-at-100.F-charge-shipping", "violated", { member: false, subtotal: 100 }]]);
   if (rust) assert.equal(bad.run.enginesAgree, true);
-  assert.match(proposalFeedback(bad.proposal, []), /P-001.PF-01 \(P-001.I-01\).*\n.*\n  counterexample: \{"member":false,"subtotal":100\} returned \{"fee":15\}/);
-  assert.throws(() => applyProposal(bad.proposal, []), /last run failed: P-001.PF-01/);
+  assert.match(proposalFeedback(bad.proposal, []), /P-free-at-100.F-charge-shipping \(P-001.I-01\).*\n.*\n  counterexample: \{"member":false,"subtotal":100\} returned \{"fee":15\}/);
+  assert.throws(() => applyProposal(bad.proposal, []), /last run failed: P-free-at-100.F-charge-shipping/);
 
   const good = await proveProposal(bad.proposal, [], { subjects: { shipping: fee(100) }, models });
   assert.equal(good.run.ok, true);
@@ -202,13 +199,13 @@ test("derive, prove with counterexamples, apply: proofs join the feature", async
   assert.deepEqual(good.proposal.proofs.map((x) => x.verdict), ["proved", "proved", "proved", "evidenced"]);
   const applied = applyProposal(good.proposal, []);
   assert.equal(applied.proposal.status, "applied");
-  assert.deepEqual(applied.written, ["F-001"]);
+  assert.deepEqual(applied.written, ["F-charge-shipping"]);
   const [uc] = applied.features;
   assert.equal(uc!.description, EXTRACT_1.features[0]!.after);
   assert.deepEqual(uc!.history, ["P-001"]);
-  assert.deepEqual(uc!.proofs.map((x) => x.id), ["P-001.PF-01", "P-001.PF-02", "P-001.PF-03", "P-001.PF-04"]);
+  assert.deepEqual(uc!.proofs.map((x) => x.id), ["P-free-at-100.F-charge-shipping", "P-members-free.F-charge-shipping", "P-pays-15.F-charge-shipping", "P-guest-40.F-charge-shipping"]);
   assert.equal(applied.baseline, baselineOf(applied.features));
-  assert.match(renderProposalReceipt(good.proposal, []), /### ➕ F-001 Charge shipping \(add\)/);
+  assert.match(renderProposalReceipt(good.proposal, []), /### ➕ F-charge-shipping Charge shipping \(add\)/);
 });
 
 test("derive refuses proofs that are malformed, uncovered or replace what the intent does not", async () => {
@@ -225,9 +222,9 @@ test("derive refuses proofs that are malformed, uncovered or replace what the in
   } catch (e) {
     assert.ok(e instanceof ProposalError);
     const all = e.problems.join("\n");
-    assert.match(all, /PF-01: unknown model "other"/);
+    assert.match(all, /P-free-at-100.F-charge-shipping: unknown model "other"/);
     assert.match(all, /out\.nope/);
-    assert.match(all, /PF-03: replaces P-000.PF-01, which its intent does not list/);
+    assert.match(all, /P-pays-15.F-charge-shipping: replaces P-000.PF-01, which its intent does not list/);
     assert.match(all, /P-001.I-01: no proof derived/);
   }
 });
@@ -240,7 +237,7 @@ test("a change that replaces proven behavior: supersedes, regression run, apply"
     slug: "raise-threshold",
     description: "Free shipping starts at 150.",
     intents: [
-      { slug: "free-over-150", name: "Free over 150", description: "Orders of 150 or more ship free; non-members below 150 pay 15.", change: "modify", feature: "charge-shipping", provability: "formal", beyondProofReason: "none", quote: "Orders of 150 or more ship free", replaces: [{ proof: "P-001.PF-01", reason: "orders of 100 to 149 now pay" }, { proof: "P-001.PF-03", reason: "the fee band now ends at 150" }] },
+      { slug: "free-over-150", name: "Free over 150", description: "Orders of 150 or more ship free; non-members below 150 pay 15.", change: "modify", feature: "charge-shipping", provability: "formal", beyondProofReason: "none", quote: "Orders of 150 or more ship free", replaces: [{ proof: "P-free-at-100.F-charge-shipping", reason: "orders of 100 to 149 now pay" }, { proof: "P-pays-15.F-charge-shipping", reason: "the fee band now ends at 150" }] },
     ],
     features: [{ slug: "charge-shipping", change: "modify", name: "Charge shipping", after: "Orders of 150 or more and members ship free; every other order pays 15." }],
     decisions: [],
@@ -248,8 +245,8 @@ test("a change that replaces proven behavior: supersedes, regression run, apply"
   };
   const derive: DeriveV1Out = {
     proofs: [
-      { intent: "P-002.I-01", slug: "free-at-150", name: "Free at 150", description: "A subtotal of 150 or more ships free.", model: "shipping_fee", subject: "shipping", kind: "clause", requires: GE(150), ensures: FREE, assumptions: [], inputJson: "", expect: "", replaces: ["P-001.PF-01"] },
-      { intent: "P-002.I-01", slug: "pays-under-150", name: "Pays under 150", description: "A non-member under 150 pays 15.", model: "shipping_fee", subject: "shipping", kind: "clause", requires: LT_NONMEMBER(150), ensures: PAYS, assumptions: [], inputJson: "", expect: "", replaces: ["P-001.PF-03"] },
+      { intent: "P-002.I-01", slug: "free-at-150", name: "Free at 150", description: "A subtotal of 150 or more ships free.", model: "shipping_fee", subject: "shipping", kind: "clause", requires: GE(150), ensures: FREE, assumptions: [], inputJson: "", expect: "", replaces: ["P-free-at-100.F-charge-shipping"] },
+      { intent: "P-002.I-01", slug: "pays-under-150", name: "Pays under 150", description: "A non-member under 150 pays 15.", model: "shipping_fee", subject: "shipping", kind: "clause", requires: LT_NONMEMBER(150), ensures: PAYS, assumptions: [], inputJson: "", expect: "", replaces: ["P-pays-15.F-charge-shipping"] },
     ],
     decisions: [],
   };
@@ -257,29 +254,29 @@ test("a change that replaces proven behavior: supersedes, regression run, apply"
   let p = await extractProposal(ask, { id: "P-002", prose, submittedBy: "ana", features, policy });
   assert.equal(p.features[0]!.before, features[0]!.description, "before comes from the feature");
   p = approveProposal(reviewProposal(p, "ana").approveAll().done(), features);
-  assert.deepEqual(p.supersedes, ["P-001.PF-01", "P-001.PF-03"]);
+  assert.deepEqual(p.supersedes, ["P-free-at-100.F-charge-shipping", "P-pays-15.F-charge-shipping"]);
   p = await deriveProofs(ask, p, features, setup);
 
   // Old code: the new proofs fail, the superseded ones still pass and are noted.
   const old = await proveProposal(p, features, { subjects: { shipping: fee(100) }, models });
   assert.equal(old.run.ok, false);
-  assert.deepEqual(old.run.replacedStillPass, ["P-001.PF-01", "P-001.PF-03"]);
+  assert.deepEqual(old.run.replacedStillPass, ["P-free-at-100.F-charge-shipping", "P-pays-15.F-charge-shipping"]);
   assert.deepEqual(old.run.regressions, []);
-  assert.deepEqual(old.run.outcomes.filter((x) => x.role === "regression").map((x) => x.proof), ["P-001.PF-02", "P-001.PF-04"]);
+  assert.deepEqual(old.run.outcomes.filter((x) => x.role === "regression").map((x) => x.proof), ["P-members-free.F-charge-shipping", "P-guest-40.F-charge-shipping"]);
 
   // Code that charges members breaks a proof nobody replaced: a regression.
   const charged: Subject = ({ subtotal }) => ({ fee: (subtotal as number) >= 150 ? 0 : 15 });
   const reg = await proveProposal(p, features, { subjects: { shipping: charged }, models });
-  assert.deepEqual(reg.run.regressions, ["P-001.PF-02"]);
-  assert.match(proposalFeedback(reg.proposal, features), /P-001.PF-02 \(regression in F-001\)/);
-  assert.match(renderProposalReceipt(reg.proposal, features), /❌ \*\*P-001.PF-02\*\* \(F-001\)/);
+  assert.deepEqual(reg.run.regressions, ["P-members-free.F-charge-shipping"]);
+  assert.match(proposalFeedback(reg.proposal, features), /P-members-free.F-charge-shipping \(regression in F-charge-shipping\)/);
+  assert.match(renderProposalReceipt(reg.proposal, features), /❌ \*\*P-members-free.F-charge-shipping\*\* \(F-charge-shipping\)/);
 
   const good = await proveProposal(p, features, { subjects: { shipping: fee(150) }, models });
   assert.equal(good.run.ok, true);
   const receipt = renderProposalReceipt(good.proposal, features);
-  assert.match(receipt, /replaces P-001.PF-01 \(A subtotal of 100 or more ships free.\): orders of 100 to 149 now pay; now guarded by P-002.PF-01/);
+  assert.match(receipt, /replaces P-free-at-100.F-charge-shipping \(A subtotal of 100 or more ships free.\): orders of 100 to 149 now pay; now guarded by P-free-at-150.F-charge-shipping/);
   const applied = applyProposal(good.proposal, features);
-  assert.deepEqual(applied.features[0]!.proofs.map((x) => x.id), ["P-001.PF-02", "P-001.PF-04", "P-002.PF-01", "P-002.PF-02"]);
+  assert.deepEqual(applied.features[0]!.proofs.map((x) => x.id), ["P-members-free.F-charge-shipping", "P-guest-40.F-charge-shipping", "P-free-at-150.F-charge-shipping", "P-pays-under-150.F-charge-shipping"]);
   assert.deepEqual(applied.features[0]!.history, ["P-001", "P-002"]);
   const after = await regress(applied.features, { subjects: { shipping: fee(150) }, models });
   assert.equal(after.ok, true);
@@ -299,17 +296,17 @@ test("derivation never retires a proof: an unlisted break sends the intent back 
   };
   const derive: DeriveV1Out = {
     proofs: [],
-    decisions: [{ slug: "members-free-breaks", name: "Members free breaks", question: "P-001.PF-02 guarantees members ship free, which this change breaks. Replace it?", options: [{ label: "Replace it", consequence: "P-001.PF-02 is retired." }, { label: "Keep it", consequence: "Reject the intent." }], recommended: 0, intents: ["P-002.I-01"], breaks: "P-001.PF-02" }],
+    decisions: [{ slug: "members-free-breaks", name: "Members free breaks", question: "P-members-free.F-charge-shipping guarantees members ship free, which this change breaks. Replace it?", options: [{ label: "Replace it", consequence: "P-members-free.F-charge-shipping is retired." }, { label: "Keep it", consequence: "Reject the intent." }], recommended: 0, intents: ["P-002.I-01"], breaks: "P-members-free.F-charge-shipping" }],
   };
   const ask = answers(extract, derive);
   let p = approveProposal(reviewProposal(await extractProposal(ask, { id: "P-002", prose, submittedBy: "ana", features, policy }), "ana").approveAll().done(), features);
   p = await deriveProofs(ask, p, features, setup);
   assert.equal(p.status, "changes-requested");
   assert.equal(isProposalApproved(p), false);
-  assert.deepEqual(p.intents[0]!.replaces.map((r) => r.proof), ["P-001.PF-02"]);
+  assert.deepEqual(p.intents[0]!.replaces.map((r) => r.proof), ["P-members-free.F-charge-shipping"]);
   assert.equal(p.intents[0]!.status, "proposed");
   assert.deepEqual(p.supersedes, []);
-  assert.deepEqual(pendingProposal(p), ["P-002.I-01 not reviewed", "D1 unanswered: P-001.PF-02 guarantees members ship free, which this change breaks. Replace it?"]);
+  assert.deepEqual(pendingProposal(p), ["P-002.I-01 not reviewed", "D1 unanswered: P-members-free.F-charge-shipping guarantees members ship free, which this change breaks. Replace it?"]);
 });
 
 test("re-extraction carries the review of unchanged intents", async () => {
@@ -320,17 +317,6 @@ test("re-extraction carries the review of unchanged intents", async () => {
   const again: Proposal = carryProposalReview(first, await extractProposal(answers(edited, DERIVE_1), { id: "P-001", prose: PROSE_1, submittedBy: "ana", features: [], policy }));
   assert.deepEqual(again.intents.map((i) => [i.status, i.approvals]), [["approved", ["ana"]], ["amended", ["ana"]], ["proposed", []]]);
   assert.equal(again.intents[1]!.description, "Every member ships free.");
-});
-
-test("re-extraction matches the feature by slug, so an added feature renumbered keeps the review", async () => {
-  const ask = answers(EXTRACT_1, DERIVE_1);
-  const first = reviewProposal(await extractProposal(ask, { id: "P-001", prose: PROSE_1, submittedBy: "ana", features: [], policy }), "ana").approveAll().done();
-  assert.equal(first.features[0]!.feature, "F-001");
-  // Another proposal reserved F-001 meanwhile: the same add is now F-002, with the same slug.
-  const again = carryProposalReview(first, await extractProposal(ask, { id: "P-001", prose: PROSE_1, submittedBy: "ana", features: [], policy, reserved: ["F-001"] }));
-  assert.equal(again.features[0]!.feature, "F-002");
-  assert.deepEqual(again.intents.map((i) => i.status), ["approved", "approved", "approved"]);
-  assert.ok(again.intents.every((i) => !i.previous));
 });
 
 test("an approved intent that comes back keeps the approved wording as previous until it is reviewed again", async () => {
@@ -464,6 +450,11 @@ test("cli: propose → review → derive → prove → apply → regress, LLM st
   let r = await cli(["init", "--model", join(dir, "model.json"), "--subject", "shipping.mjs", "--subject-name", "shipping", ...ws]);
   assert.equal(r.code, 0);
   assert.deepEqual(r.body.review, { approvals: 1, submitterCanApprove: true });
+  // Only config.json and docs/ are versioned: the model goes to docs/models/, the rest of .lastro/ to .gitignore.
+  assert.deepEqual(Object.keys(JSON.parse(readFileSync(join(dir, ".lastro", "config.json"), "utf8"))).sort(), ["review", "subjects"]);
+  assert.ok(existsSync(join(dir, "docs", "models", "M-shipping_fee.json")));
+  assert.deepEqual(JSON.parse(readFileSync(join(dir, "docs", "features", "index.json"), "utf8")), { features: [] });
+  assert.deepEqual(readFileSync(join(dir, ".gitignore"), "utf8").trim().split("\n"), [".lastro/*", "!.lastro/config.json"]);
 
   r = await cli(["propose", join(dir, "prose.md"), "--section", "Shipping", "--as", "ana", ...ws]);
   assert.equal(r.code, 3);
@@ -471,59 +462,67 @@ test("cli: propose → review → derive → prove → apply → regress, LLM st
   writeFileSync(r.body.answer as string, JSON.stringify(EXTRACT_1));
   r = await cli(["propose", join(dir, "prose.md"), "--section", "Shipping", "--as", "ana", ...ws]);
   assert.equal(r.code, 1, "proposed, review pending");
-  assert.equal((r.body.proposal as { id: string }).id, "P-001");
-  assert.ok(readdirSync(join(dir, ".lastro", "proposals")).includes("P-001-shipping-fee.md"));
+  assert.equal((r.body.proposal as { id: string }).id, "P-shipping-fee");
+  assert.ok(existsSync(join(dir, "docs", "proposals", "P-shipping-fee.md")), "the prose is versioned in docs/proposals/");
+  assert.ok(!readdirSync(join(dir, ".lastro", "proposals")).some((f) => f.endsWith(".md")), "the workspace keeps only the local record");
 
-  assert.equal((await cli(["derive", "P-001", ...ws])).body.status, "review-pending");
-  r = await cli(["review", "P-001", "--as", "ana", "comment", "I-02", "Gold members only?", ...ws]);
-  assert.deepEqual(r.body.pending, ["P-001.I-01 not reviewed", "P-001.I-02 not reviewed", "P-001.I-03 not reviewed", "T1 open thread on P-001.I-02"]);
-  await cli(["review", "1", "--as", "ana", "resolve", "T1", ...ws]);
+  assert.equal((await cli(["derive", "P-shipping-fee", ...ws])).body.status, "review-pending");
+  r = await cli(["review", "P-shipping-fee", "--as", "ana", "comment", "I-02", "Gold members only?", ...ws]);
+  assert.deepEqual(r.body.pending, ["P-shipping-fee.I-01 not reviewed", "P-shipping-fee.I-02 not reviewed", "P-shipping-fee.I-03 not reviewed", "T1 open thread on P-shipping-fee.I-02"]);
+  await cli(["review", "P-shipping-fee", "--as", "ana", "resolve", "T1", ...ws]);
   r = await cli(["review", "shipping-fee", "--as", "ana", "approve-all", ...ws]);
   assert.equal(r.code, 0);
   assert.equal((r.body.proposal as { status: string }).status, "approved");
 
-  r = await cli(["derive", "P-001", ...ws]);
+  r = await cli(["derive", "P-shipping-fee", ...ws]);
   assert.equal(r.code, 3);
   assert.equal(r.body.step, "derive");
-  writeFileSync(r.body.answer as string, JSON.stringify(DERIVE_1));
-  r = await cli(["derive", "P-001", ...ws]);
+  writeFileSync(r.body.answer as string, JSON.stringify(DERIVE_1).replaceAll("P-001.", "P-shipping-fee."));
+  r = await cli(["derive", "P-shipping-fee", ...ws]);
   assert.equal(r.code, 0, JSON.stringify(r.body));
   assert.equal((r.body.proofs as unknown[]).length, 4);
 
-  r = await cli(["prove", "P-001", join(dir, "buggy.mjs"), ...ws]);
+  r = await cli(["prove", "P-shipping-fee", join(dir, "buggy.mjs"), ...ws]);
   assert.equal(r.code, 1);
-  assert.deepEqual((r.body.failures as { proof: string }[]).map((f) => f.proof), ["P-001.PF-01"]);
+  assert.deepEqual((r.body.failures as { proof: string }[]).map((f) => f.proof), ["P-free-at-100.F-charge-shipping"]);
   assert.match(r.body.feedback as string, /counterexample: \{"member":false,"subtotal":100\} returned \{"fee":15\}/);
-  assert.equal((await cli(["apply", "P-001", ...ws])).code, 1, "apply refuses a failing run");
+  assert.equal((await cli(["apply", "P-shipping-fee", ...ws])).code, 1, "apply refuses a failing run");
 
   const events: Record<string, unknown>[] = [];
-  r = await cli(["prove", "P-001", "--stream", ...ws], (e) => events.push(e));
+  r = await cli(["prove", "P-shipping-fee", "--stream", ...ws], (e) => events.push(e));
   assert.equal(r.code, 0, JSON.stringify(r.body));
-  assert.deepEqual(events[0], { event: "start", proposal: "P-001", proofs: ["P-001.PF-01", "P-001.PF-02", "P-001.PF-03", "P-001.PF-04"] });
-  assert.deepEqual(events.filter((e) => e.event === "proof").map((e) => e.proof), ["P-001.PF-01", "P-001.PF-02", "P-001.PF-03", "P-001.PF-04"]);
+  assert.deepEqual(events[0], { event: "start", proposal: "P-shipping-fee", proofs: ["P-free-at-100.F-charge-shipping", "P-members-free.F-charge-shipping", "P-pays-15.F-charge-shipping", "P-guest-40.F-charge-shipping"] });
+  assert.deepEqual(events.filter((e) => e.event === "proof").map((e) => e.proof), ["P-free-at-100.F-charge-shipping", "P-members-free.F-charge-shipping", "P-pays-15.F-charge-shipping", "P-guest-40.F-charge-shipping"]);
   assert.deepEqual(r.body.unproved, []);
   // Every prove run is kept, one JSON line each, outside the hashed proposal.
-  const runs = readFileSync(join(dir, ".lastro", "proposals", "P-001-shipping-fee.runs.jsonl"), "utf8").trim().split("\n").map((l) => JSON.parse(l) as { run: number; at: string; ok: boolean; outcomes: unknown[] });
+  const runs = readFileSync(join(dir, ".lastro", "proposals", "P-shipping-fee.runs.jsonl"), "utf8").trim().split("\n").map((l) => JSON.parse(l) as { run: number; at: string; ok: boolean; outcomes: unknown[] });
   assert.deepEqual(runs.map((x) => [x.run, x.ok, x.outcomes.length]), [[1, false, 4], [2, true, 4]]);
   assert.ok(!Number.isNaN(Date.parse(runs[0]!.at)));
 
-  r = await cli(["apply", "P-001", ...ws]);
+  r = await cli(["apply", "P-shipping-fee", ...ws]);
   assert.equal(r.code, 0, JSON.stringify(r.body));
-  assert.deepEqual(r.body.written, ["F-001"]);
-  const uc = JSON.parse(readFileSync(join(dir, ".lastro", "features", "F-001-charge-shipping", "feature.json"), "utf8")) as Feature;
+  assert.deepEqual(r.body.written, ["F-charge-shipping"]);
+  const uc = JSON.parse(readFileSync(join(dir, "docs", "features", "charge-shipping", "F-charge-shipping.json"), "utf8")) as Feature;
   assert.equal("proofs" in uc, false);
-  const proofFiles = readdirSync(join(dir, ".lastro", "features", "F-001-charge-shipping", "proofs")).sort();
-  assert.deepEqual(proofFiles.map((f) => f.match(/^P-\d+\.PF-\d+/)![0]), ["P-001.PF-01", "P-001.PF-02", "P-001.PF-03", "P-001.PF-04"]);
-  assert.match(readFileSync(join(dir, ".lastro", "proposals", "P-001-shipping-fee.receipt.md"), "utf8"), /Status: \*\*applied\*\*/);
+  const proofFiles = readdirSync(join(dir, "docs", "features", "charge-shipping", "proofs")).sort();
+  assert.deepEqual(proofFiles.map((f) => f.replace(/\.json$/, "")), ["P-free-at-100.F-charge-shipping", "P-guest-40.F-charge-shipping", "P-members-free.F-charge-shipping", "P-pays-15.F-charge-shipping"]);
+  // The feature map, and the proposal's text pointing to what it changed, by id.
+  assert.deepEqual(JSON.parse(readFileSync(join(dir, "docs", "features", "index.json"), "utf8")), { features: [{ id: "F-charge-shipping", slug: "charge-shipping", name: "Charge shipping", surfaces: [], dependsOn: [] }] });
+  const md = readFileSync(join(dir, "docs", "proposals", "P-shipping-fee.md"), "utf8");
+  assert.ok(md.startsWith(PROSE_1), "the prose comes first, as written");
+  assert.match(md, /## Applied\n\n- add `F-charge-shipping`/);
+  assert.match(md, /- `P-free-at-100.F-charge-shipping`/);
+  assert.ok(!md.includes(EXTRACT_1.features[0]!.after), "the proposal does not copy the feature");
+  assert.match(readFileSync(join(dir, ".lastro", "proposals", "P-shipping-fee.receipt.md"), "utf8"), /Status: \*\*applied\*\*/);
 
   assert.equal((await cli(["regress", ...ws])).code, 0);
   r = await cli(["regress", join(dir, "buggy.mjs"), ...ws]);
   assert.equal(r.code, 1);
-  assert.deepEqual(r.body.regressions, ["P-001.PF-01"]);
+  assert.deepEqual(r.body.regressions, ["P-free-at-100.F-charge-shipping"]);
   r = await cli(["status", ...ws]);
-  assert.deepEqual(r.body.proposals, [{ id: "P-001", slug: "shipping-fee", name: "Shipping fee", status: "applied", stage: { stage: "done", outcome: "applied", closed: false }, pending: 0 }]);
+  assert.deepEqual(r.body.proposals, [{ id: "P-shipping-fee", slug: "shipping-fee", name: "Shipping fee", status: "applied", stage: { stage: "done", outcome: "applied", closed: false }, pending: 0 }]);
   // P-017: every change of stage was logged as the commands wrote the proposal.
-  const stages = readFileSync(join(dir, ".lastro", "proposals", "P-001-shipping-fee.stages.jsonl"), "utf8").trim().split("\n").map((l) => JSON.parse(l));
+  const stages = readFileSync(join(dir, ".lastro", "proposals", "P-shipping-fee.stages.jsonl"), "utf8").trim().split("\n").map((l) => JSON.parse(l));
   assert.deepEqual(stages.map((x) => [x.stage, x.outcome ?? null]), STAGE_LOG);
   assert.ok(stages.every((x) => !Number.isNaN(Date.parse(x.at)) && x.closed === false && !x.back));
 });

@@ -19,7 +19,7 @@
             "name": "Free over 100",
             "description": "Orders of 100 or more ship free.",
             "change": "add",
-            "feature": "F-001",
+            "feature": "F-charge-shipping",
             "provability": "formal",
             "source": {
               "quote": "Orders of 100 or more ship free.",
@@ -36,7 +36,7 @@
             "name": "Members ship free",
             "description": "Members always ship free.",
             "change": "add",
-            "feature": "F-001",
+            "feature": "F-charge-shipping",
             "provability": "formal",
             "source": {
               "quote": "Members always ship free.",
@@ -53,7 +53,7 @@
             "name": "Flat fee",
             "description": "Every other order pays 15.",
             "change": "add",
-            "feature": "F-001",
+            "feature": "F-charge-shipping",
             "provability": "formal",
             "source": {
               "quote": "Every other order pays a flat shipping fee of 15.",
@@ -67,7 +67,7 @@
         ],
         "features": [
           {
-            "feature": "F-001",
+            "feature": "F-charge-shipping",
             "slug": "charge-shipping",
             "change": "add",
             "name": "Charge shipping",
@@ -116,7 +116,7 @@
             "name": "Free over 100",
             "description": "Orders of 100 or more ship free.",
             "change": "add",
-            "feature": "F-001",
+            "feature": "F-charge-shipping",
             "provability": "formal",
             "source": {
               "quote": "Orders of 100 or more ship free.",
@@ -135,7 +135,7 @@
             "name": "Members ship free",
             "description": "Members always ship free.",
             "change": "add",
-            "feature": "F-001",
+            "feature": "F-charge-shipping",
             "provability": "formal",
             "source": {
               "quote": "Members always ship free.",
@@ -152,7 +152,7 @@
             "name": "Flat fee",
             "description": "Every other order pays 15.",
             "change": "add",
-            "feature": "F-001",
+            "feature": "F-charge-shipping",
             "provability": "formal",
             "source": {
               "quote": "Every other order pays a flat shipping fee of 15.",
@@ -166,7 +166,7 @@
         ],
         "features": [
           {
-            "feature": "F-001",
+            "feature": "F-charge-shipping",
             "slug": "charge-shipping",
             "change": "add",
             "name": "Charge shipping",
@@ -215,7 +215,7 @@
             "name": "Free over 100",
             "description": "Orders of 100 or more ship free.",
             "change": "add",
-            "feature": "F-001",
+            "feature": "F-charge-shipping",
             "provability": "formal",
             "source": {
               "quote": "Orders of 100 or more ship free.",
@@ -232,7 +232,7 @@
             "name": "Members ship free",
             "description": "Every member ships free.",
             "change": "add",
-            "feature": "F-001",
+            "feature": "F-charge-shipping",
             "provability": "formal",
             "source": {
               "quote": "Members always ship free.",
@@ -253,7 +253,7 @@
             "name": "Flat fee",
             "description": "Every other order pays 15.",
             "change": "add",
-            "feature": "F-001",
+            "feature": "F-charge-shipping",
             "provability": "formal",
             "source": {
               "quote": "Every other order pays a flat shipping fee of 15.",
@@ -267,7 +267,7 @@
         ],
         "features": [
           {
-            "feature": "F-001",
+            "feature": "F-charge-shipping",
             "slug": "charge-shipping",
             "change": "add",
             "name": "Charge shipping",
@@ -317,7 +317,7 @@
             "name": "Free over 100",
             "description": "Orders of 100 or more ship free.",
             "change": "add",
-            "feature": "F-001",
+            "feature": "F-charge-shipping",
             "provability": "formal",
             "source": {
               "quote": "Orders of 100 or more ship free.",
@@ -334,7 +334,7 @@
             "name": "Members ship free",
             "description": "Members always ship free.",
             "change": "add",
-            "feature": "F-001",
+            "feature": "F-charge-shipping",
             "provability": "formal",
             "source": {
               "quote": "Members always ship free.",
@@ -351,7 +351,7 @@
             "name": "Flat fee",
             "description": "Every other order pays 15.",
             "change": "add",
-            "feature": "F-001",
+            "feature": "F-charge-shipping",
             "provability": "formal",
             "source": {
               "quote": "Every other order pays a flat shipping fee of 15.",
@@ -365,7 +365,7 @@
         ],
         "features": [
           {
-            "feature": "F-001",
+            "feature": "F-charge-shipping",
             "slug": "charge-shipping",
             "change": "add",
             "name": "Charge shipping",
@@ -427,7 +427,7 @@
             "name": "Free over 100",
             "description": "Orders of 100 or more ship free.",
             "change": "add",
-            "feature": "F-001",
+            "feature": "F-charge-shipping",
             "provability": "formal",
             "source": {
               "quote": "Orders of 100 or more ship free.",
@@ -446,7 +446,7 @@
             "name": "Members ship free",
             "description": "Members always ship free.",
             "change": "add",
-            "feature": "F-001",
+            "feature": "F-charge-shipping",
             "provability": "formal",
             "source": {
               "quote": "Members always ship free.",
@@ -465,7 +465,7 @@
             "name": "Flat fee",
             "description": "Every other order pays 15.",
             "change": "add",
-            "feature": "F-001",
+            "feature": "F-charge-shipping",
             "provability": "formal",
             "source": {
               "quote": "Every other order pays a flat shipping fee of 15.",
@@ -481,7 +481,7 @@
         ],
         "features": [
           {
-            "feature": "F-001",
+            "feature": "F-charge-shipping",
             "slug": "charge-shipping",
             "change": "add",
             "name": "Charge shipping",
@@ -504,7 +504,7 @@
         },
         "proofs": [],
         "supersedes": [],
-        "hash": "sha256:e50673df6a52b990963ca1051599f953241f7dddc27f6b49587abff74e7cba40"
+        "hash": "sha256:be91b448c7870eedbd187da99d5c9edd19ddf259589b9054aaa37ad30a527b09"
       },
       "stage": {
         "stage": "implementing",
@@ -531,7 +531,7 @@
             "name": "Free over 100",
             "description": "Orders of 100 or more ship free.",
             "change": "add",
-            "feature": "F-001",
+            "feature": "F-charge-shipping",
             "provability": "formal",
             "source": {
               "quote": "Orders of 100 or more ship free.",
@@ -550,7 +550,7 @@
             "name": "Members ship free",
             "description": "Members always ship free.",
             "change": "add",
-            "feature": "F-001",
+            "feature": "F-charge-shipping",
             "provability": "formal",
             "source": {
               "quote": "Members always ship free.",
@@ -569,7 +569,7 @@
             "name": "Flat fee",
             "description": "Every other order pays 15.",
             "change": "add",
-            "feature": "F-001",
+            "feature": "F-charge-shipping",
             "provability": "formal",
             "source": {
               "quote": "Every other order pays a flat shipping fee of 15.",
@@ -585,7 +585,7 @@
         ],
         "features": [
           {
-            "feature": "F-001",
+            "feature": "F-charge-shipping",
             "slug": "charge-shipping",
             "change": "add",
             "name": "Charge shipping",
@@ -608,12 +608,12 @@
         },
         "proofs": [
           {
-            "id": "P-001.PF-01",
+            "id": "P-free-at-100.F-charge-shipping",
             "slug": "free-at-100",
             "name": "Free at 100",
             "description": "A subtotal of 100 or more ships free.",
             "intent": "P-001.I-01",
-            "feature": "F-001",
+            "feature": "F-charge-shipping",
             "model": "shipping_fee",
             "subject": "shipping",
             "check": {
@@ -645,12 +645,12 @@
             "status": "pending"
           },
           {
-            "id": "P-001.PF-02",
+            "id": "P-members-free.F-charge-shipping",
             "slug": "members-free",
             "name": "Members free",
             "description": "Members always ship free.",
             "intent": "P-001.I-02",
-            "feature": "F-001",
+            "feature": "F-charge-shipping",
             "model": "shipping_fee",
             "subject": "shipping",
             "check": {
@@ -674,12 +674,12 @@
             "status": "pending"
           },
           {
-            "id": "P-001.PF-03",
+            "id": "P-pays-15.F-charge-shipping",
             "slug": "pays-15",
             "name": "Pays 15",
             "description": "A non-member under 100 pays 15.",
             "intent": "P-001.I-03",
-            "feature": "F-001",
+            "feature": "F-charge-shipping",
             "model": "shipping_fee",
             "subject": "shipping",
             "check": {
@@ -724,12 +724,12 @@
             "status": "pending"
           },
           {
-            "id": "P-001.PF-04",
+            "id": "P-guest-40.F-charge-shipping",
             "slug": "guest-40",
             "name": "A guest with 40",
             "description": "A guest with a 40 cart pays 15.",
             "intent": "P-001.I-03",
-            "feature": "F-001",
+            "feature": "F-charge-shipping",
             "model": "shipping_fee",
             "subject": "shipping",
             "check": {
@@ -754,7 +754,7 @@
           }
         ],
         "supersedes": [],
-        "hash": "sha256:e50673df6a52b990963ca1051599f953241f7dddc27f6b49587abff74e7cba40"
+        "hash": "sha256:be91b448c7870eedbd187da99d5c9edd19ddf259589b9054aaa37ad30a527b09"
       },
       "stage": {
         "stage": "implementing",
@@ -781,7 +781,7 @@
             "name": "Free over 100",
             "description": "Orders of 100 or more ship free.",
             "change": "add",
-            "feature": "F-001",
+            "feature": "F-charge-shipping",
             "provability": "formal",
             "source": {
               "quote": "Orders of 100 or more ship free.",
@@ -800,7 +800,7 @@
             "name": "Members ship free",
             "description": "Members always ship free.",
             "change": "add",
-            "feature": "F-001",
+            "feature": "F-charge-shipping",
             "provability": "formal",
             "source": {
               "quote": "Members always ship free.",
@@ -819,7 +819,7 @@
             "name": "Flat fee",
             "description": "Every other order pays 15.",
             "change": "add",
-            "feature": "F-001",
+            "feature": "F-charge-shipping",
             "provability": "formal",
             "source": {
               "quote": "Every other order pays a flat shipping fee of 15.",
@@ -835,7 +835,7 @@
         ],
         "features": [
           {
-            "feature": "F-001",
+            "feature": "F-charge-shipping",
             "slug": "charge-shipping",
             "change": "add",
             "name": "Charge shipping",
@@ -858,12 +858,12 @@
         },
         "proofs": [
           {
-            "id": "P-001.PF-01",
+            "id": "P-free-at-100.F-charge-shipping",
             "slug": "free-at-100",
             "name": "Free at 100",
             "description": "A subtotal of 100 or more ships free.",
             "intent": "P-001.I-01",
-            "feature": "F-001",
+            "feature": "F-charge-shipping",
             "model": "shipping_fee",
             "subject": "shipping",
             "check": {
@@ -897,12 +897,12 @@
             "evidence": "empirical"
           },
           {
-            "id": "P-001.PF-02",
+            "id": "P-members-free.F-charge-shipping",
             "slug": "members-free",
             "name": "Members free",
             "description": "Members always ship free.",
             "intent": "P-001.I-02",
-            "feature": "F-001",
+            "feature": "F-charge-shipping",
             "model": "shipping_fee",
             "subject": "shipping",
             "check": {
@@ -928,12 +928,12 @@
             "evidence": "formal"
           },
           {
-            "id": "P-001.PF-03",
+            "id": "P-pays-15.F-charge-shipping",
             "slug": "pays-15",
             "name": "Pays 15",
             "description": "A non-member under 100 pays 15.",
             "intent": "P-001.I-03",
-            "feature": "F-001",
+            "feature": "F-charge-shipping",
             "model": "shipping_fee",
             "subject": "shipping",
             "check": {
@@ -980,12 +980,12 @@
             "evidence": "formal"
           },
           {
-            "id": "P-001.PF-04",
+            "id": "P-guest-40.F-charge-shipping",
             "slug": "guest-40",
             "name": "A guest with 40",
             "description": "A guest with a 40 cart pays 15.",
             "intent": "P-001.I-03",
-            "feature": "F-001",
+            "feature": "F-charge-shipping",
             "model": "shipping_fee",
             "subject": "shipping",
             "check": {
@@ -1012,13 +1012,13 @@
           }
         ],
         "supersedes": [],
-        "hash": "sha256:e50673df6a52b990963ca1051599f953241f7dddc27f6b49587abff74e7cba40",
+        "hash": "sha256:be91b448c7870eedbd187da99d5c9edd19ddf259589b9054aaa37ad30a527b09",
         "lastRun": {
           "ok": false,
           "outcomes": [
             {
-              "proof": "P-001.PF-01",
-              "feature": "F-001",
+              "proof": "P-free-at-100.F-charge-shipping",
+              "feature": "F-charge-shipping",
               "intent": "P-001.I-01",
               "role": "proposal",
               "verdict": "violated",
@@ -1034,24 +1034,24 @@
               }
             },
             {
-              "proof": "P-001.PF-02",
-              "feature": "F-001",
+              "proof": "P-members-free.F-charge-shipping",
+              "feature": "F-charge-shipping",
               "intent": "P-001.I-02",
               "role": "proposal",
               "verdict": "proved",
               "passed": true
             },
             {
-              "proof": "P-001.PF-03",
-              "feature": "F-001",
+              "proof": "P-pays-15.F-charge-shipping",
+              "feature": "F-charge-shipping",
               "intent": "P-001.I-03",
               "role": "proposal",
               "verdict": "proved",
               "passed": true
             },
             {
-              "proof": "P-001.PF-04",
-              "feature": "F-001",
+              "proof": "P-guest-40.F-charge-shipping",
+              "feature": "F-charge-shipping",
               "intent": "P-001.I-03",
               "role": "proposal",
               "verdict": "evidenced",
@@ -1088,7 +1088,7 @@
             "name": "Free over 100",
             "description": "Orders of 100 or more ship free.",
             "change": "add",
-            "feature": "F-001",
+            "feature": "F-charge-shipping",
             "provability": "formal",
             "source": {
               "quote": "Orders of 100 or more ship free.",
@@ -1107,7 +1107,7 @@
             "name": "Members ship free",
             "description": "Members always ship free.",
             "change": "add",
-            "feature": "F-001",
+            "feature": "F-charge-shipping",
             "provability": "formal",
             "source": {
               "quote": "Members always ship free.",
@@ -1126,7 +1126,7 @@
             "name": "Flat fee",
             "description": "Every other order pays 15.",
             "change": "add",
-            "feature": "F-001",
+            "feature": "F-charge-shipping",
             "provability": "formal",
             "source": {
               "quote": "Every other order pays a flat shipping fee of 15.",
@@ -1142,7 +1142,7 @@
         ],
         "features": [
           {
-            "feature": "F-001",
+            "feature": "F-charge-shipping",
             "slug": "charge-shipping",
             "change": "add",
             "name": "Charge shipping",
@@ -1165,12 +1165,12 @@
         },
         "proofs": [
           {
-            "id": "P-001.PF-01",
+            "id": "P-free-at-100.F-charge-shipping",
             "slug": "free-at-100",
             "name": "Free at 100",
             "description": "A subtotal of 100 or more ships free.",
             "intent": "P-001.I-01",
-            "feature": "F-001",
+            "feature": "F-charge-shipping",
             "model": "shipping_fee",
             "subject": "shipping",
             "check": {
@@ -1204,12 +1204,12 @@
             "evidence": "formal"
           },
           {
-            "id": "P-001.PF-02",
+            "id": "P-members-free.F-charge-shipping",
             "slug": "members-free",
             "name": "Members free",
             "description": "Members always ship free.",
             "intent": "P-001.I-02",
-            "feature": "F-001",
+            "feature": "F-charge-shipping",
             "model": "shipping_fee",
             "subject": "shipping",
             "check": {
@@ -1235,12 +1235,12 @@
             "evidence": "formal"
           },
           {
-            "id": "P-001.PF-03",
+            "id": "P-pays-15.F-charge-shipping",
             "slug": "pays-15",
             "name": "Pays 15",
             "description": "A non-member under 100 pays 15.",
             "intent": "P-001.I-03",
-            "feature": "F-001",
+            "feature": "F-charge-shipping",
             "model": "shipping_fee",
             "subject": "shipping",
             "check": {
@@ -1287,12 +1287,12 @@
             "evidence": "formal"
           },
           {
-            "id": "P-001.PF-04",
+            "id": "P-guest-40.F-charge-shipping",
             "slug": "guest-40",
             "name": "A guest with 40",
             "description": "A guest with a 40 cart pays 15.",
             "intent": "P-001.I-03",
-            "feature": "F-001",
+            "feature": "F-charge-shipping",
             "model": "shipping_fee",
             "subject": "shipping",
             "check": {
@@ -1319,37 +1319,37 @@
           }
         ],
         "supersedes": [],
-        "hash": "sha256:e50673df6a52b990963ca1051599f953241f7dddc27f6b49587abff74e7cba40",
+        "hash": "sha256:be91b448c7870eedbd187da99d5c9edd19ddf259589b9054aaa37ad30a527b09",
         "lastRun": {
           "ok": true,
           "outcomes": [
             {
-              "proof": "P-001.PF-01",
-              "feature": "F-001",
+              "proof": "P-free-at-100.F-charge-shipping",
+              "feature": "F-charge-shipping",
               "intent": "P-001.I-01",
               "role": "proposal",
               "verdict": "proved",
               "passed": true
             },
             {
-              "proof": "P-001.PF-02",
-              "feature": "F-001",
+              "proof": "P-members-free.F-charge-shipping",
+              "feature": "F-charge-shipping",
               "intent": "P-001.I-02",
               "role": "proposal",
               "verdict": "proved",
               "passed": true
             },
             {
-              "proof": "P-001.PF-03",
-              "feature": "F-001",
+              "proof": "P-pays-15.F-charge-shipping",
+              "feature": "F-charge-shipping",
               "intent": "P-001.I-03",
               "role": "proposal",
               "verdict": "proved",
               "passed": true
             },
             {
-              "proof": "P-001.PF-04",
-              "feature": "F-001",
+              "proof": "P-guest-40.F-charge-shipping",
+              "feature": "F-charge-shipping",
               "intent": "P-001.I-03",
               "role": "proposal",
               "verdict": "evidenced",
@@ -1387,7 +1387,7 @@
             "name": "Free over 100",
             "description": "Orders of 100 or more ship free.",
             "change": "add",
-            "feature": "F-001",
+            "feature": "F-charge-shipping",
             "provability": "formal",
             "source": {
               "quote": "Orders of 100 or more ship free.",
@@ -1406,7 +1406,7 @@
             "name": "Members ship free",
             "description": "Members always ship free.",
             "change": "add",
-            "feature": "F-001",
+            "feature": "F-charge-shipping",
             "provability": "formal",
             "source": {
               "quote": "Members always ship free.",
@@ -1425,7 +1425,7 @@
             "name": "Flat fee",
             "description": "Every other order pays 15.",
             "change": "add",
-            "feature": "F-001",
+            "feature": "F-charge-shipping",
             "provability": "formal",
             "source": {
               "quote": "Every other order pays a flat shipping fee of 15.",
@@ -1441,7 +1441,7 @@
         ],
         "features": [
           {
-            "feature": "F-001",
+            "feature": "F-charge-shipping",
             "slug": "charge-shipping",
             "change": "add",
             "name": "Charge shipping",
@@ -1464,12 +1464,12 @@
         },
         "proofs": [
           {
-            "id": "P-001.PF-01",
+            "id": "P-free-at-100.F-charge-shipping",
             "slug": "free-at-100",
             "name": "Free at 100",
             "description": "A subtotal of 100 or more ships free.",
             "intent": "P-001.I-01",
-            "feature": "F-001",
+            "feature": "F-charge-shipping",
             "model": "shipping_fee",
             "subject": "shipping",
             "check": {
@@ -1503,12 +1503,12 @@
             "evidence": "formal"
           },
           {
-            "id": "P-001.PF-02",
+            "id": "P-members-free.F-charge-shipping",
             "slug": "members-free",
             "name": "Members free",
             "description": "Members always ship free.",
             "intent": "P-001.I-02",
-            "feature": "F-001",
+            "feature": "F-charge-shipping",
             "model": "shipping_fee",
             "subject": "shipping",
             "check": {
@@ -1534,12 +1534,12 @@
             "evidence": "formal"
           },
           {
-            "id": "P-001.PF-03",
+            "id": "P-pays-15.F-charge-shipping",
             "slug": "pays-15",
             "name": "Pays 15",
             "description": "A non-member under 100 pays 15.",
             "intent": "P-001.I-03",
-            "feature": "F-001",
+            "feature": "F-charge-shipping",
             "model": "shipping_fee",
             "subject": "shipping",
             "check": {
@@ -1586,12 +1586,12 @@
             "evidence": "formal"
           },
           {
-            "id": "P-001.PF-04",
+            "id": "P-guest-40.F-charge-shipping",
             "slug": "guest-40",
             "name": "A guest with 40",
             "description": "A guest with a 40 cart pays 15.",
             "intent": "P-001.I-03",
-            "feature": "F-001",
+            "feature": "F-charge-shipping",
             "model": "shipping_fee",
             "subject": "shipping",
             "check": {
@@ -1618,37 +1618,37 @@
           }
         ],
         "supersedes": [],
-        "hash": "sha256:e50673df6a52b990963ca1051599f953241f7dddc27f6b49587abff74e7cba40",
+        "hash": "sha256:be91b448c7870eedbd187da99d5c9edd19ddf259589b9054aaa37ad30a527b09",
         "lastRun": {
           "ok": true,
           "outcomes": [
             {
-              "proof": "P-001.PF-01",
-              "feature": "F-001",
+              "proof": "P-free-at-100.F-charge-shipping",
+              "feature": "F-charge-shipping",
               "intent": "P-001.I-01",
               "role": "proposal",
               "verdict": "proved",
               "passed": true
             },
             {
-              "proof": "P-001.PF-02",
-              "feature": "F-001",
+              "proof": "P-members-free.F-charge-shipping",
+              "feature": "F-charge-shipping",
               "intent": "P-001.I-02",
               "role": "proposal",
               "verdict": "proved",
               "passed": true
             },
             {
-              "proof": "P-001.PF-03",
-              "feature": "F-001",
+              "proof": "P-pays-15.F-charge-shipping",
+              "feature": "F-charge-shipping",
               "intent": "P-001.I-03",
               "role": "proposal",
               "verdict": "proved",
               "passed": true
             },
             {
-              "proof": "P-001.PF-04",
-              "feature": "F-001",
+              "proof": "P-guest-40.F-charge-shipping",
+              "feature": "F-charge-shipping",
               "intent": "P-001.I-03",
               "role": "proposal",
               "verdict": "evidenced",
@@ -1686,7 +1686,7 @@
             "name": "Free over 100",
             "description": "Orders of 100 or more ship free.",
             "change": "add",
-            "feature": "F-001",
+            "feature": "F-charge-shipping",
             "provability": "formal",
             "source": {
               "quote": "Orders of 100 or more ship free.",
@@ -1705,7 +1705,7 @@
             "name": "Members ship free",
             "description": "Members always ship free.",
             "change": "add",
-            "feature": "F-001",
+            "feature": "F-charge-shipping",
             "provability": "formal",
             "source": {
               "quote": "Members always ship free.",
@@ -1724,7 +1724,7 @@
             "name": "Flat fee",
             "description": "Every other order pays 15.",
             "change": "add",
-            "feature": "F-001",
+            "feature": "F-charge-shipping",
             "provability": "formal",
             "source": {
               "quote": "Every other order pays a flat shipping fee of 15.",
@@ -1740,7 +1740,7 @@
         ],
         "features": [
           {
-            "feature": "F-001",
+            "feature": "F-charge-shipping",
             "slug": "charge-shipping",
             "change": "add",
             "name": "Charge shipping",
@@ -1763,12 +1763,12 @@
         },
         "proofs": [
           {
-            "id": "P-001.PF-01",
+            "id": "P-free-at-100.F-charge-shipping",
             "slug": "free-at-100",
             "name": "Free at 100",
             "description": "A subtotal of 100 or more ships free.",
             "intent": "P-001.I-01",
-            "feature": "F-001",
+            "feature": "F-charge-shipping",
             "model": "shipping_fee",
             "subject": "shipping",
             "check": {
@@ -1802,12 +1802,12 @@
             "evidence": "empirical"
           },
           {
-            "id": "P-001.PF-02",
+            "id": "P-members-free.F-charge-shipping",
             "slug": "members-free",
             "name": "Members free",
             "description": "Members always ship free.",
             "intent": "P-001.I-02",
-            "feature": "F-001",
+            "feature": "F-charge-shipping",
             "model": "shipping_fee",
             "subject": "shipping",
             "check": {
@@ -1833,12 +1833,12 @@
             "evidence": "formal"
           },
           {
-            "id": "P-001.PF-03",
+            "id": "P-pays-15.F-charge-shipping",
             "slug": "pays-15",
             "name": "Pays 15",
             "description": "A non-member under 100 pays 15.",
             "intent": "P-001.I-03",
-            "feature": "F-001",
+            "feature": "F-charge-shipping",
             "model": "shipping_fee",
             "subject": "shipping",
             "check": {
@@ -1885,12 +1885,12 @@
             "evidence": "formal"
           },
           {
-            "id": "P-001.PF-04",
+            "id": "P-guest-40.F-charge-shipping",
             "slug": "guest-40",
             "name": "A guest with 40",
             "description": "A guest with a 40 cart pays 15.",
             "intent": "P-001.I-03",
-            "feature": "F-001",
+            "feature": "F-charge-shipping",
             "model": "shipping_fee",
             "subject": "shipping",
             "check": {
@@ -1917,13 +1917,13 @@
           }
         ],
         "supersedes": [],
-        "hash": "sha256:e50673df6a52b990963ca1051599f953241f7dddc27f6b49587abff74e7cba40",
+        "hash": "sha256:be91b448c7870eedbd187da99d5c9edd19ddf259589b9054aaa37ad30a527b09",
         "lastRun": {
           "ok": false,
           "outcomes": [
             {
-              "proof": "P-001.PF-01",
-              "feature": "F-001",
+              "proof": "P-free-at-100.F-charge-shipping",
+              "feature": "F-charge-shipping",
               "intent": "P-001.I-01",
               "role": "proposal",
               "verdict": "violated",
@@ -1939,24 +1939,24 @@
               }
             },
             {
-              "proof": "P-001.PF-02",
-              "feature": "F-001",
+              "proof": "P-members-free.F-charge-shipping",
+              "feature": "F-charge-shipping",
               "intent": "P-001.I-02",
               "role": "proposal",
               "verdict": "proved",
               "passed": true
             },
             {
-              "proof": "P-001.PF-03",
-              "feature": "F-001",
+              "proof": "P-pays-15.F-charge-shipping",
+              "feature": "F-charge-shipping",
               "intent": "P-001.I-03",
               "role": "proposal",
               "verdict": "proved",
               "passed": true
             },
             {
-              "proof": "P-001.PF-04",
-              "feature": "F-001",
+              "proof": "P-guest-40.F-charge-shipping",
+              "feature": "F-charge-shipping",
               "intent": "P-001.I-03",
               "role": "proposal",
               "verdict": "evidenced",
@@ -1993,7 +1993,7 @@
             "name": "Free over 100",
             "description": "Orders of 100 or more ship free.",
             "change": "add",
-            "feature": "F-001",
+            "feature": "F-charge-shipping",
             "provability": "formal",
             "source": {
               "quote": "Orders of 100 or more ship free.",
@@ -2010,7 +2010,7 @@
             "name": "Members ship free",
             "description": "Members always ship free.",
             "change": "add",
-            "feature": "F-001",
+            "feature": "F-charge-shipping",
             "provability": "formal",
             "source": {
               "quote": "Members always ship free.",
@@ -2027,7 +2027,7 @@
             "name": "Flat fee",
             "description": "Every other order pays 15.",
             "change": "add",
-            "feature": "F-001",
+            "feature": "F-charge-shipping",
             "provability": "formal",
             "source": {
               "quote": "Every other order pays a flat shipping fee of 15.",
@@ -2041,7 +2041,7 @@
         ],
         "features": [
           {
-            "feature": "F-001",
+            "feature": "F-charge-shipping",
             "slug": "charge-shipping",
             "change": "add",
             "name": "Charge shipping",
@@ -2090,7 +2090,7 @@
             "name": "Free over 100",
             "description": "Orders of 100 or more ship free.",
             "change": "add",
-            "feature": "F-001",
+            "feature": "F-charge-shipping",
             "provability": "formal",
             "source": {
               "quote": "Orders of 100 or more ship free.",
@@ -2109,7 +2109,7 @@
             "name": "Members ship free",
             "description": "Members always ship free.",
             "change": "add",
-            "feature": "F-001",
+            "feature": "F-charge-shipping",
             "provability": "formal",
             "source": {
               "quote": "Members always ship free.",
@@ -2128,7 +2128,7 @@
             "name": "Flat fee",
             "description": "Every other order pays 15.",
             "change": "add",
-            "feature": "F-001",
+            "feature": "F-charge-shipping",
             "provability": "formal",
             "source": {
               "quote": "Every other order pays a flat shipping fee of 15.",
@@ -2143,7 +2143,7 @@
         ],
         "features": [
           {
-            "feature": "F-001",
+            "feature": "F-charge-shipping",
             "slug": "charge-shipping",
             "change": "add",
             "name": "Charge shipping",
@@ -2193,7 +2193,7 @@
             "name": "Free over 100",
             "description": "Orders of 100 or more ship free.",
             "change": "add",
-            "feature": "F-001",
+            "feature": "F-charge-shipping",
             "provability": "formal",
             "source": {
               "quote": "Orders of 100 or more ship free.",
@@ -2212,7 +2212,7 @@
             "name": "Members ship free",
             "description": "Members always ship free.",
             "change": "add",
-            "feature": "F-001",
+            "feature": "F-charge-shipping",
             "provability": "formal",
             "source": {
               "quote": "Members always ship free.",
@@ -2231,7 +2231,7 @@
             "name": "Flat fee",
             "description": "Every other order pays 15.",
             "change": "add",
-            "feature": "F-001",
+            "feature": "F-charge-shipping",
             "provability": "formal",
             "source": {
               "quote": "Every other order pays a flat shipping fee of 15.",
@@ -2247,7 +2247,7 @@
         ],
         "features": [
           {
-            "feature": "F-001",
+            "feature": "F-charge-shipping",
             "slug": "charge-shipping",
             "change": "add",
             "name": "Charge shipping",

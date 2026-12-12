@@ -531,6 +531,34 @@
     "repo_layout": {
       "module": "./sdks/typescript/subjects/feature-proofs.mjs",
       "export": "repoLayout"
+    },
+    "docs_init": {
+      "module": "./sdks/typescript/subjects/docs.mjs",
+      "export": "docsInit"
+    },
+    "docs_models": {
+      "module": "./sdks/typescript/subjects/docs.mjs",
+      "export": "docsModels"
+    },
+    "docs_guides": {
+      "module": "./sdks/typescript/subjects/docs.mjs",
+      "export": "docsGuides"
+    },
+    "docs_apply": {
+      "module": "./sdks/typescript/subjects/docs.mjs",
+      "export": "docsApply"
+    },
+    "docs_derive": {
+      "module": "./sdks/typescript/subjects/docs.mjs",
+      "export": "docsDerive"
+    },
+    "repo_docs": {
+      "module": "./sdks/typescript/subjects/docs.mjs",
+      "export": "repoDocs"
+    },
+    "plan_slug": {
+      "module": "./plugins/lastro/subjects/hooks.mjs",
+      "export": "planSlug"
     }
   },
   "review": {

@@ -119,3 +119,23 @@ export function planToProposal({ tool, existing, heading }) {
     };
   });
 }
+
+// P-026 I-16: leaving plan mode saves the plan as docs/proposals/P-<slug>.md, the slug taken from the plan's first
+// heading; when that slug is already another proposal's (taken: how many of P-faster-checkout.md, -2, -3 exist), it
+// gets the next free suffix, and the earlier proposals are never touched.
+export function planSlug({ taken }) {
+  return withRepo({}, (root) => {
+    const proposals = join(root, "docs", "proposals");
+    mkdirSync(proposals, { recursive: true });
+    const names = ["faster-checkout", "faster-checkout-2", "faster-checkout-3"].slice(0, taken);
+    for (const n of names) writeFileSync(join(proposals, `P-${n}.md`), `Earlier ${n}.\n`);
+    const plan = "# Faster checkout\n\nMake the checkout faster.";
+    handle("PostToolUse", { cwd: root, tool_name: "ExitPlanMode", tool_input: { plan }, tool_response: { plan } }, {});
+    const added = readdirSync(proposals).filter((f) => !names.some((n) => f === `P-${n}.md`));
+    const m = /^P-(.+)\.md$/.exec(added[0] ?? "");
+    return {
+      slug: added.length === 1 && m && ["faster-checkout", "faster-checkout-2", "faster-checkout-3", "faster-checkout-4"].includes(m[1]) ? m[1] : "other",
+      kept: names.every((n) => readFileSync(join(proposals, `P-${n}.md`), "utf8") === `Earlier ${n}.\n`),
+    };
+  });
+}

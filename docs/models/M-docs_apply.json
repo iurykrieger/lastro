@@ -1,0 +1,40 @@
+{
+  "name": "docs_apply",
+  "inputs": {
+    "change": {
+      "type": "enum",
+      "values": [
+        "add",
+        "modify"
+      ]
+    },
+    "demonstrations": {
+      "type": "bool"
+    }
+  },
+  "outputs": {
+    "featureFile": {
+      "type": "bool"
+    },
+    "indexed": {
+      "type": "bool"
+    },
+    "proofFile": {
+      "type": "bool"
+    },
+    "mdIds": {
+      "type": "bool"
+    },
+    "mdCopiesFeature": {
+      "type": "bool"
+    },
+    "recordOutOfDocs": {
+      "type": "bool"
+    },
+    "demonstrations": {
+      "type": "int",
+      "min": 0,
+      "max": 1
+    }
+  }
+}

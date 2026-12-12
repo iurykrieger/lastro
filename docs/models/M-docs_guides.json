@@ -1,0 +1,32 @@
+{
+  "name": "docs_guides",
+  "inputs": {
+    "kind": {
+      "type": "enum",
+      "values": [
+        "ui",
+        "flow",
+        "data",
+        "logic",
+        "lifecycle",
+        "integration",
+        "api",
+        "command",
+        "tests"
+      ]
+    },
+    "named": {
+      "type": "bool"
+    }
+  },
+  "outputs": {
+    "found": {
+      "type": "bool"
+    },
+    "count": {
+      "type": "int",
+      "min": 0,
+      "max": 1
+    }
+  }
+}

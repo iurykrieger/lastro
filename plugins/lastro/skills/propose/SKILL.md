@@ -6,35 +6,35 @@ description: Turn a requested change into a Lastro proposal the user reviews lik
 # Propose a change through Lastro
 
 In this repository **the intents are the code review**. The application is its list of features
-(`.lastro/features/`), each with the proofs that keep it working (`.lastro/proof/`). Every change is a **proposal**: prose whose
+(`docs/features/`), each a folder `<slug>/` holding `F-<slug>.json` and the proofs that keep it working (`proofs/`). Every change is a **proposal**: prose whose
 **intents** add, change or remove features. You write the proposal; the LLM that extracts the intents is their
 author; the user is the reviewer. They review intents the way they would review a pull request, before any code
 exists. You never approve, answer or amend on their behalf. Code edits stay blocked until the proposal is approved
 and its proofs are derived.
 
 `<cli>` is the `cli` in `.lastro/plugin.json` (default `lastro`). Every command prints one JSON object. `<P>` is the
-proposal id the CLI gives (`P-007`; `7` works too).
+proposal id the CLI gives (`P-<slug>`, such as `P-shipping-fee`; the slug alone works too).
 
 This applies to every change, however it was planned: plan mode, auto mode, an informal plan in the chat, or none.
 The first source edit is the trigger; the plugin denies it until this is done. When you left Claude Code's plan
-mode, the plan is already saved as `.lastro/proposals/<id>-<slug>.md`: rewrite it there as behavior.
+mode, the plan is already saved as `docs/proposals/P-<slug>.md`: rewrite it there as behavior.
 
 ## 1. Write the prose
 
-Write the change as plain prose in `.lastro/proposals/<slug>.md`: what the behavior must be after the change, in
+Write the change as plain prose in `docs/proposals/P-<slug>.md` (the file's name names the proposal): what the behavior must be after the change, in
 the user's words plus what you would implement. Behavior only, no code, no file names. One proposal per change.
 
 ## 2. Extract the intents
 
-Run `<cli> propose .lastro/proposals/<slug>.md --as <user>` (`--as` names who asked for the change: the submitter).
+Run `<cli> propose docs/proposals/P-<slug>.md --as <user>` (`--as` names who asked for the change: the submitter).
 
 - **Exit 3 (`needs-llm`)**: the extraction is yours. Read the `request` file: act as its `system`, read its `user`
   (the prose and the current features with their proofs), and write ONLY a JSON value matching its `schema` to the
   `answer` path. Run the same command again.
-- **Exit 1 or 0**: the proposal `<P>` is created as `.lastro/proposals/<P>-<slug>.json` (the prose moves to
-  `<P>-<slug>.md`). Its intents, the features they touch and its decisions come back.
+- **Exit 1 or 0**: the proposal `<P>` is created as `.lastro/proposals/<P>.json`, kept on this machine and out of git;
+  `docs/proposals/<P>.md` keeps the prose with the intents below a marker line. Its intents, the features they touch and its decisions come back.
 
-To change the prose later, edit `.lastro/proposals/<P>-<slug>.md` and run `<cli> propose` on it again: intents that
+To change the prose later, edit the prose of `docs/proposals/<P>.md` (above the marker line) and run `<cli> propose` on it again: intents that
 did not change keep their review.
 
 ## 3. The review (the user's, like a pull request)
@@ -89,7 +89,7 @@ one paragraph. Then:
 Run `<cli> derive <P>` (exit 3 means the derivation is yours: answer it like the extraction). If it comes back
 `back-to-review` (a contradiction, a removal it cannot express, or an existing proof the change breaks but no intent
 replaces), the new decisions and reopened intents go back to the user (step 3). When it succeeds, the proposal's
-proofs are pending in `.lastro/proposals/<P>-<slug>.json`.
+proofs are pending in `.lastro/proposals/<P>.json`.
 
 ## 5. Implement
 

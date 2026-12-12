@@ -1,0 +1,62 @@
+{
+  "id": "P-breaking-trace-violates.F-check-production-traces",
+  "slug": "breaking-trace-violates",
+  "name": "A trace that breaks a clause violates it",
+  "description": "A recorded run that breaks a clause makes it violated, with empirical evidence and the violating trace and its reference in the result.",
+  "model": "trace_check",
+  "subject": "trace_check",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "in.trace"
+        },
+        {
+          "const": "breaks"
+        }
+      ]
+    },
+    "ensures": {
+      "op": "and",
+      "args": [
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "out.verdict"
+            },
+            {
+              "const": "violated"
+            }
+          ]
+        },
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "out.evidence"
+            },
+            {
+              "const": "empirical"
+            }
+          ]
+        },
+        {
+          "var": "out.violatingTrace"
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "A trace that breaks a clause",
+    "makes it violated",
+    "with empirical evidence",
+    "the violating trace (and its reference) in the result"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

@@ -37,8 +37,8 @@ Run `<cli> bootstrap --as <user> [--scope <area>]` (`--as` names who asked for i
   again. Describe what the code **does**, not what it should do; when code, tests and commits disagree, write a
   decision instead of picking. Ground every behavior in files, tests or commits of the digest: the CLI refuses
   anything else and lists every problem, so fix the answer and run again.
-- **Exit 1 or 0**: the proposal `<P>` is created as `.lastro/proposals/<P>-<slug>.json`, and its report (one section per
-  feature, one line per behavior with its grounds) as `<P>-<slug>.md`.
+- **Exit 1 or 0**: the proposal `<P>` is created as `.lastro/proposals/<P>.json` (`<P>` is `P-` and the slug of the answer), and its report (one section per
+  feature, one line per behavior with its grounds) as `docs/proposals/<P>.md`.
 
 ## 3. The review (the user's, like a pull request)
 
@@ -49,7 +49,7 @@ intent deserves a question, not a default approval. Rejecting a behavior that th
 unrecorded, and the proposal says what it does not cover.
 
 The proposal may bring **models and subjects** (`setup` in the JSON): the vocabulary of the proofs and the function
-each one runs. Show them with the intents; they join `.lastro/config.json` only when the proposal is applied.
+each one runs. Show them with the intents; they join `docs/models/` and `.lastro/config.json` only when the proposal is applied.
 
 ## 4. Derive and prove against today's code
 
@@ -65,8 +65,8 @@ The code is the reference here. **Never change the code to make a bootstrap proo
 
 ## 5. Apply
 
-When `<cli> prove <P>` passes, run `<cli> apply <P>`: the features are written to `.lastro/features/`, their proofs
-to `.lastro/proof/` as regression tests, and the proposal's models and subjects join `.lastro/config.json`. Commit
+When `<cli> prove <P>` passes, run `<cli> apply <P>`: each feature is written to its folder in `docs/features/<slug>/`,
+its proofs into the folder's `proofs/` as regression tests, the proposal's models join `docs/models/` and its subjects `.lastro/config.json`. Commit
 `.lastro/`. Bootstrap the next area, or switch to the `propose` skill for the first change.
 
 Features that are already written but have no proofs (`<cli> status` lists them under `unproved`) need no proposal:

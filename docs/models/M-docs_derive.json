@@ -1,0 +1,27 @@
+{
+  "name": "docs_derive",
+  "inputs": {
+    "by": {
+      "type": "enum",
+      "values": [
+        "slug",
+        "id"
+      ]
+    },
+    "proofSlug": {
+      "type": "enum",
+      "values": [
+        "it-holds",
+        "total-is-the-sum"
+      ]
+    }
+  },
+  "outputs": {
+    "named": {
+      "type": "bool"
+    },
+    "numbered": {
+      "type": "bool"
+    }
+  }
+}

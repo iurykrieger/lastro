@@ -9,6 +9,9 @@
     <Description>The lastro command line on .NET: the same commands and .lastro/ workspace as the TypeScript CLI.</Description>
   </PropertyGroup>
   <ItemGroup>
+    <InternalsVisibleTo Include="Lastro.Tests" />
+  </ItemGroup>
+  <ItemGroup>
     <ProjectReference Include="..\Lastro\Lastro.csproj" />
     <ProjectReference Include="..\Lastro.Claude\Lastro.Claude.csproj" />
   </ItemGroup>

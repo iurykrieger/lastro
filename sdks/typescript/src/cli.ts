@@ -40,7 +40,6 @@ import {
   pendingProposal,
   proposalFeedback,
   proposalStage,
-  reservedFeatureIds,
   proveProposal,
   regress,
   renderProposalReceipt,
@@ -50,12 +49,13 @@ import {
   type Feature,
 } from "./proposal.js";
 import { UI_IDLE_MS, UI_PORT, UI_PORTS, forgetUi, reviewAppDir, runningUi, serveReview, uiFile, uiUrl, type UiInfo } from "./ui/server.js";
-import { LEGACY_FILES, WorkspaceError, openWorkspace, writeJson, type Workspace, type WorkspaceConfig } from "./workspace.js";
+import { GITIGNORE_LINES, LEGACY_FILES, WorkspaceError, openWorkspace, writeJson, type Workspace, type WorkspaceConfig } from "./workspace.js";
+import { proseOf } from "./proposal-doc.js";
 import { affectedBy, featureMap, renderFeatureMap, FeatureMapError } from "./features.js";
 import { driveRunner, takeSnapshots } from "./evidence.js";
 import { proposalFromSurfaces, SURFACES_SCHEMA, SURFACES_SYSTEM, surfacesUserPrompt, featuresWithoutSurfaces, type SurfacesOut } from "./surfaces.js";
 import { copyFileSync, mkdirSync } from "node:fs";
-import { dueOf, judgmentIntents, withStatus } from "./proposal.js";
+import { dueOf, judgmentIntents, slugOfId, withStatus } from "./proposal.js";
 import type { Env, Model, Subject } from "./types.js";
 import { exploreMachine, mermaidStatechart, statechart, tableStep, type MachineClause, type MachineEvent, type MachineModel } from "./machine.js";
 import { commandSolver } from "./solver.js";
@@ -97,8 +97,8 @@ const USAGE = `lastro <command> [options]
                                                 after the proof run: signoff <I> [<screenshot>..] | request-changes <I> <note>
                                                 accept <U> | reference <screenshot>
   derive <P>                                    derive the pending proofs of the approved intents
-  derive --features [F-003,F-016]             derive proofs straight from the established features (default:
-                                                every feature with no passed proof) into .lastro/proof/
+  derive --features [F-003,F-016]               derive proofs straight from the established features (default:
+                                                every feature with no passed proof) into each feature's proofs/
   prove <P> [<module.js>] [--export name] [--stream]
                                                 run its proofs and every feature's proofs (regression);
                                                 writes the receipt next to the proposal
@@ -109,8 +109,8 @@ const USAGE = `lastro <command> [options]
   derive --quotes                               link every established proof with no quotes to the words it checks
                                                 (only the quotes change; checks and verdicts stay)
   show <proof-id> [--json]                      print one proof in the readable notation (from a proposal or
-                                                from .lastro/proof/); --json adds each line's quote
-  apply <P>                                     write the proofs to .lastro/proof/ and sync .lastro/features/
+                                                from a feature's proofs/); --json adds each line's quote
+  apply <P>                                     sync .lastro/features/ and write the proofs into each feature's proofs/
   regress [<module.js>] [--export name]         run every feature's passed proofs alone
   whoami                                        the reviewer Lastro would use on this machine: name, avatar and source
                                                 (env, claude, codex, git or none), as JSON
@@ -444,35 +444,31 @@ export async function main(argv: string[], emit?: Emit): Promise<{ code: number;
         if (args.flags.approvals) cfg.review.approvals = Math.max(1, Number(args.flags.approvals));
         if (args.flags["submitter-cannot-approve"]) cfg.review.submitterCanApprove = false;
         ws.writeConfig(cfg);
-        return { code: 0, body: { status: "initialized", dir: ws.dir, models: Object.keys(cfg.models), subjects: Object.keys(cfg.subjects), review: cfg.review } };
+        ws.initDocs();
+        return { code: 0, body: { status: "initialized", dir: ws.dir, docs: ws.doc(), models: Object.keys(cfg.models), subjects: Object.keys(cfg.subjects), review: cfg.review } };
       }
       case "propose": {
         const cfg = ws.config();
         if (!rest[0]) throw new Exit(2, { error: "propose needs a prose file" });
         const text = readFileSync(resolve(rest[0]), "utf8");
-        const prose = (args.flags.section ? section(text, args.flags.section) : text).trim();
+        const prose = proseOf(args.flags.section ? section(text, args.flags.section) : text);
         const features = ws.features();
-        // A prose file already in .lastro/proposals/ named <id>-<slug>.md names its proposal: re-extract it if it exists.
+        // A prose file in docs/proposals/ named P-<slug>.md names its proposal: re-extract it if it exists.
         const proseFile = resolve(rest[0]);
-        const inProposals = dirname(proseFile) === ws.file("proposals");
-        const named = inProposals ? basename(proseFile).match(/^(P-\d+)-([a-z0-9]+(?:-[a-z0-9]+)*)\.md$/) : null;
+        const named = dirname(proseFile) === ws.doc("proposals") ? basename(proseFile).match(/^(P-[a-z0-9]+(?:-[a-z0-9]+)*)\.md$/) : null;
         const existing = named ? ws.proposals().find((p) => p.id === named[1]) : undefined;
         const previous = args.flags.proposal ? ws.proposal(args.flags.proposal) : existing;
-        const id = previous?.id ?? named?.[1] ?? ws.nextProposalId();
+        const id = previous?.id ?? named?.[1];
         const submittedBy = args.flags.as ?? previous?.submittedBy ?? process.env.LASTRO_USER ?? "submitter";
         const warnings: string[] = [];
-        let p = await extractProposal(await pickAsk(args, ws.dir), { id, prose, submittedBy, features, policy: cfg.review, reserved: reservedFeatureIds(ws.proposals(), id), previous, models: cfg.models, warnings });
+        let p = await extractProposal(await pickAsk(args, ws.dir), { ...(id ? { id } : {}), prose, submittedBy, features, policy: cfg.review, previous, models: cfg.models, warnings });
+        if (!previous && ws.proposals().some((x) => x.id === p.id)) throw new Exit(2, { error: `${p.id} already exists: a proposal's slug is unique; re-extract it with --proposal ${p.id} or name this one differently` });
         if (previous) p = carryProposalReview(previous, p);
         // Every review carried over and nothing waits: the reviewer's approval stands, bound to the current features.
         if (previous && !pendingProposal(p).length && !p.hash) p = approveProposal(p, features);
-        const slug = previous?.slug ?? named?.[2];
-        if (slug) p.slug = slug; // slugs are stable
+        if (previous) p.slug = previous.slug; // slugs are stable
+        else if (named) p.slug = slugOfId(named[1]!); // the file's name is the proposal's slug
         ws.writeProposal(p);
-        const md = ws.proposalPath(p, ".md");
-        if (md !== proseFile) {
-          writeFileSync(md, prose + "\n");
-          if (inProposals && !named) unlinkSync(proseFile); // a draft in .lastro/proposals/ becomes <id>-<slug>.md
-        }
         p = await snapshotSide(ws, cfg, args, p, features, "before");
         ws.writeProposal(p);
         const s = summary(p, features);
@@ -550,10 +546,8 @@ export async function main(argv: string[], emit?: Emit): Promise<{ code: number;
           const excerpts = excerptsOf(ws.root, digest, args.flags.budget ? Number(args.flags.budget) : undefined);
           const ask = await pickAsk(args, ws.dir);
           const out = (await ask({ step: "survey", system: SURFACES_SYSTEM, user: surfacesUserPrompt(digest, excerpts, features), schema: SURFACES_SCHEMA })) as SurfacesOut;
-          const id = ws.nextProposalId();
-          const p = proposalFromSurfaces({ id, submittedBy: args.flags.as ?? process.env.LASTRO_USER ?? "submitter", features, policy: cfg.review, digest }, out);
+          const p = proposalFromSurfaces({ submittedBy: args.flags.as ?? process.env.LASTRO_USER ?? "submitter", features, policy: cfg.review, digest }, out);
           ws.writeProposal(p);
-          writeFileSync(ws.proposalPath(p, ".md"), `# ${p.name}\n\n${p.prose}\n`);
           const s = summary(p, features);
           return { code: s.ready ? 0 : 1, body: { status: "proposed", file: ws.proposalPath(p), ...s } };
         }
@@ -563,16 +557,15 @@ export async function main(argv: string[], emit?: Emit): Promise<{ code: number;
         const digest = scanRepo(ws.root, scanOptions(args));
         const previous = args.flags.proposal ? ws.proposal(args.flags.proposal) : undefined;
         if (previous && !isBootstrap(previous)) throw new Exit(2, { error: `${previous.id} was written from prose; re-extract it with \`lastro propose\`` });
-        const id = previous?.id ?? ws.nextProposalId();
+        const id = previous?.id;
         const submittedBy = args.flags.as ?? previous?.submittedBy ?? process.env.LASTRO_USER ?? "submitter";
         const excerpts = excerptsOf(ws.root, digest, args.flags.budget ? Number(args.flags.budget) : undefined);
-        let p = await surveyProposal(await pickAsk(args, ws.dir), { id, digest, submittedBy, features, policy: cfg.review, config: cfg, reserved: reservedFeatureIds(ws.proposals(), id) }, excerpts);
+        let p = await surveyProposal(await pickAsk(args, ws.dir), { ...(id ? { id } : {}), digest, submittedBy, features, policy: cfg.review, config: cfg }, excerpts);
         if (previous) {
           p = carryProposalReview(previous, p);
           p.slug = previous.slug; // slugs are stable
         }
         ws.writeProposal(p);
-        writeFileSync(ws.proposalPath(p, ".md"), p.prose);
         const s = summary(p, features);
         const big = digest.truncated.files || digest.truncated.commits;
         return {
@@ -737,7 +730,7 @@ export async function main(argv: string[], emit?: Emit): Promise<{ code: number;
         }
         const established = ws.features().flatMap((u) => u.proofs).find((x) => x.id === id);
         if (established) found = { proof: established, models: cfg.models };
-        if (!found) throw new Exit(1, { status: "not-found", error: `no proof ${id} in .lastro/proposals or .lastro/proof` });
+        if (!found) throw new Exit(1, { status: "not-found", error: `no proof ${id} in the open proposals or in docs/features` });
         const r = renderProof(found.proof, found.models[found.proof.model]);
         return { code: 0, body: { status: "show", proof: id, text: r.text, ...(args.flags.json ? { lines: r.lines } : {}) } };
       }
@@ -753,7 +746,13 @@ export async function main(argv: string[], emit?: Emit): Promise<{ code: number;
           const u = features.find((x) => x.id === id);
           if (u) ws.removeFeature(u);
         }
-        for (const id of applied.written) ws.writeFeature(applied.features.find((u) => u.id === id)!);
+        for (const id of applied.written) {
+          const u = applied.features.find((x) => x.id === id)!;
+          ws.writeFeature(u);
+          // The after demonstrations become the feature's current ones: the before of its next change.
+          const after = (p.snapshots ?? []).filter((x) => x.feature === id && x.side === "after").map((x) => ws.file(x.path)).filter((f) => existsSync(f));
+          if (after.length) ws.writeDemonstrations(u, after);
+        }
         if (applied.setup) {
           const cfg = configOrEmpty(ws);
           ws.writeConfig({ ...cfg, models: { ...cfg.models, ...applied.setup.models }, subjects: { ...cfg.subjects, ...applied.setup.subjects } });

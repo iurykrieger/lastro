@@ -1,0 +1,12 @@
+{
+  "id": "F-share-workspace-across-sdks",
+  "slug": "share-workspace-across-sdks",
+  "name": "Share one workspace across CLIs",
+  "description": "Os CLIs em TypeScript, .NET e Go leem e escrevem os mesmos arquivos: em `docs/`, as features com as suas provas, o mapa, as propostas, os guias e os modelos; em `.lastro/`, o `config.json`, o registro local das propostas e o `llm/`. Assim um pode propor, outro revisar e um terceiro derivar, provar e aplicar. Uma proposta aprovada por um SDK tem um hash de aprovação válido nos outros, e provas e baselines têm o mesmo hash nos três.",
+  "history": [
+    "P-use-cases-proposals-intents-proofs",
+    "P-proofs-folder",
+    "P-features-replace-use-cases",
+    "P-version-only-the-regression-in-docs"
+  ]
+}

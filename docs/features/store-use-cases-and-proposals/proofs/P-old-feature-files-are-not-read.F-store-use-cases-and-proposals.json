@@ -1,0 +1,54 @@
+{
+  "id": "P-old-feature-files-are-not-read.F-store-use-cases-and-proposals",
+  "slug": "old-feature-files-are-not-read",
+  "name": "Old feature files are not read or moved",
+  "description": "A feature file in the old layout, a flat file carrying its proofs, is not read: its proof is not loaded, and rewriting the workspace moves nothing into a proof file.",
+  "intent": "P-keep-each-feature-in-a-folder.I-07",
+  "model": "proof_files",
+  "subject": "proof_files",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "var": "in.legacy"
+    },
+    "ensures": {
+      "op": "and",
+      "args": [
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "out.loaded"
+            },
+            {
+              "const": 0
+            }
+          ]
+        },
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "out.proofFiles"
+            },
+            {
+              "const": 0
+            }
+          ]
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "the old layout",
+    "Lastro keeps no reader for the old layout",
+    "no reader"
+  ],
+  "replaces": [
+    "P-legacy-proofs-move-on-write.F-store-use-cases-and-proposals"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

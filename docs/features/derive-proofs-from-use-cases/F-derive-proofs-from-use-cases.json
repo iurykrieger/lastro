@@ -1,0 +1,13 @@
+{
+  "id": "F-derive-proofs-from-use-cases",
+  "slug": "derive-proofs-from-use-cases",
+  "name": "Derive proofs from the established features",
+  "description": "`lastro derive --features` deriva provas direto das features estabelecidas, sem proposta e sem intents: por padrão para toda feature sem provas, ou para os slugs que recebe (`--features F-extract-intents,F-prove-exhaustively`). O passo de derivação lê a descrição de cada feature, os modelos de `docs/models/` e os subjects declarados no `.lastro/config.json` e as provas que as outras features já têm, e escreve provas pendentes, cada uma identificada pelo seu slug, como `P-<proof-slug>.F-<feature-slug>.json` na pasta `proofs/` da feature, cada condição de topo (e cada cenário) com uma citação `because` copiada da descrição da feature; uma citação que não é encontrada literalmente rejeita a resposta. Uma feature que os modelos não conseguem expressar não ganha prova e é listada como não provável, com o motivo. Uma feature que já tem provas é recusada: as provas dela só mudam por uma proposta. `lastro prove --features` roda as provas pendentes das features junto com todas as que passaram. Uma prova pendente que passa vira passada e daí em diante roda como regressão, no prove e no `lastro regress`. Uma prova pendente que falha fica como falha e é relatada com a nota de que o código é a referência: ou a descrição está errada, e uma proposta a corrige, ou o código tem um bug sobre o qual o usuário decide; ela nunca volta para o código como feedback. Não há opção --usecases.",
+  "history": [
+    "P-proofs-folder",
+    "P-readable-proof-notation",
+    "P-features-replace-use-cases",
+    "P-keep-each-feature-in-a-folder",
+    "P-version-only-the-regression-in-docs"
+  ]
+}

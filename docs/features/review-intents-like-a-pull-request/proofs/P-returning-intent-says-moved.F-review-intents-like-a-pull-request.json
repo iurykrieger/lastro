@@ -1,0 +1,54 @@
+{
+  "id": "P-returning-intent-says-moved.F-review-intents-like-a-pull-request",
+  "slug": "returning-intent-says-moved",
+  "name": "A returning intent says it only moved",
+  "description": "When an approved intent comes back only because it moved to another feature, the review gives that reason and shows no text change.",
+  "intent": "P-restore-came-back-sentence.I-01",
+  "model": "came_back",
+  "subject": "came_back",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "and",
+      "args": [
+        {
+          "op": "not",
+          "args": [
+            {
+              "var": "in.textChanged"
+            }
+          ]
+        },
+        {
+          "var": "in.moved"
+        }
+      ]
+    },
+    "ensures": {
+      "op": "and",
+      "args": [
+        {
+          "var": "out.saysMoved"
+        },
+        {
+          "op": "not",
+          "args": [
+            {
+              "var": "out.showsDiff"
+            }
+          ]
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "its text changed",
+    "it only moved to another use case",
+    "the reason",
+    "shown with its previous wording next to the new one"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

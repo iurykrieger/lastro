@@ -1,8 +1,0 @@
-{
-  "model": "gh_account",
-  "fields": {
-    "in.gh": "enum[\"json-active\",\"json-first\",\"old-text\",\"token-invalid\",\"signed-out\"]",
-    "out.askedToken": "bool",
-    "out.login": "enum[\"iurykrieger\",\"other-account\",\"(none)\"]"
-  }
-}

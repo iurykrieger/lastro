@@ -1,7 +1,7 @@
 // The decision cores of the intent → spec → proof pipeline (F-003 to F-028) as subjects Lastro can prove: each
 // export takes a model's inputs, runs the real SDK (dist/, so build it first with `npm run build -w lastro`) on a
 // small artifact, plan and code under proof, and reports what the SDK decided. The models are in .lastro/models/; the
-// proofs in .lastro/proof/ were derived from the features' descriptions (`lastro derive --features`).
+// proofs in each feature's proofs/ were derived from the features' descriptions (`lastro derive --features`).
 import { readFileSync } from "node:fs";
 import * as Lastro from "../dist/src/index.js";
 

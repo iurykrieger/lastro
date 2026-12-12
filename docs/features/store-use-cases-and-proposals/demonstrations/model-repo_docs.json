@@ -1,0 +1,7 @@
+{
+  "model": "repo_docs",
+  "fields": {
+    "in.part": "enum[\"tracked\",\"index\",\"proposals\",\"models\",\"ids\"]",
+    "out.holds": "bool"
+  }
+}

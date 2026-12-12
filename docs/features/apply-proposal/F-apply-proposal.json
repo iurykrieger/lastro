@@ -1,0 +1,13 @@
+{
+  "id": "F-apply-proposal",
+  "slug": "apply-proposal",
+  "name": "Apply a proposal",
+  "description": "apply(proposal), na biblioteca e como `lastro apply <proposal>`, recusa a menos que a proposta esteja aprovada, sem mudança desde a aprovação, sem decisão aberta, e que todas as provas, novas e de regressão, passem. Então escreve cada feature resultante em `docs/features/` (cria a pasta e o `F-<feature-slug>.json` de uma feature adicionada, substitui a descrição e o nome, ou apaga a pasta inteira de uma feature removida), escreve cada prova que passou na pasta `proofs/` da sua feature como teste de regressão, apaga os arquivos das provas substituídas, atualiza `docs/features/index.json`, acrescenta a proposta ao histórico de cada feature tocada, grava em `docs/proposals/P-<proposal-slug>.md` os identificadores das features que mudou e das provas que gerou, registra o novo hash do baseline no receipt local e marca a proposta como aplicada. Até o apply, as provas de uma proposta ficam no seu registro local e nunca rodam como regressão.",
+  "history": [
+    "P-use-cases-proposals-intents-proofs",
+    "P-proofs-folder",
+    "P-features-replace-use-cases",
+    "P-keep-each-feature-in-a-folder",
+    "P-version-only-the-regression-in-docs"
+  ]
+}

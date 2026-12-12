@@ -1,0 +1,12 @@
+{
+  "model": "docs_init",
+  "fields": {
+    "in.gitignore": "enum[\"none\",\"existing\",\"twice\"]",
+    "out.configTracked": "bool",
+    "out.docs": "bool",
+    "out.docsTracked": "bool",
+    "out.keptLines": "bool",
+    "out.once": "bool",
+    "out.workIgnored": "bool"
+  }
+}

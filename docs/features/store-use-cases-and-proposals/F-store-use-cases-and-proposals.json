@@ -1,0 +1,13 @@
+{
+  "id": "F-store-use-cases-and-proposals",
+  "slug": "store-use-cases-and-proposals",
+  "name": "Store features and proposals",
+  "description": "O Lastro versiona só `.lastro/config.json` (política de revisão, subjects e a pasta de documentação, `docs/` por padrão) e a pasta `docs/` da raiz. Em `docs/features/`, `index.json` é o mapa de features (cada feature, por onde se chega a ela e de quais features depende) e cada feature tem a sua pasta `docs/features/<feature-slug>/`, com `F-<feature-slug>.json` (slug, nome, descrição completa do que a feature faz hoje e histórico), `demonstrations/` com as demonstrações do seu estado atual, que viram o antes da próxima mudança, e `proofs/` com as suas provas; as features são planas. Cada proposta é versionada como `docs/proposals/P-<proposal-slug>.md`, com a prosa e os intents, sem copiar as features: aplicada, aponta pelos identificadores para as features que mudou e as provas que gerou. `docs/demonstrations/D-<kind>.md` guarda um guia por tipo de demonstração e `docs/models/M-<model-slug>.json` um modelo por arquivo. Tudo é identificado pelo prefixo do tipo e pelo slug (`F-`, `P-`, `M-`, `D-`, e `P-<proof-slug>.F-<feature-slug>` para uma prova), sem números; um slug é único no seu tipo, o de uma prova dentro da sua feature, os slugs são kebab-case e estáveis, e os intents são numerados dentro da proposta (`I-01`). O resto do `.lastro/` é o trabalho local de cada máquina, fora do git: o registro das propostas em aberto com stages, runs e receipts, os snapshots de antes e depois, as saídas das demonstrações e os arquivos de handoff do LLM. Este repositório foi migrado uma vez, sem reescrever o histórico do git, e não há leitor para os layouts antigos. Todos os SDKs, os CLIs, o app de revisão, o plugin e a documentação leem e escrevem esse layout, e os SDKs em TypeScript, Go e .NET escrevem os mesmos arquivos e hashes.",
+  "history": [
+    "P-use-cases-proposals-intents-proofs",
+    "P-proofs-folder",
+    "P-features-replace-use-cases",
+    "P-keep-each-feature-in-a-folder",
+    "P-version-only-the-regression-in-docs"
+  ]
+}

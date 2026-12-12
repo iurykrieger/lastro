@@ -33,8 +33,9 @@ function lastro(dir, ...args) {
 function repoWith(config = {}) {
   const dir = mkdtempSync(join(tmpdir(), "lastro-plugin-"));
   for (const f of ["model.json", "shipping.mjs", "shipping-buggy.mjs"]) copyFileSync(join(example, f), join(dir, f));
-  mkdirSync(join(dir, ".lastro", "proposals"), { recursive: true });
-  copyFileSync(join(example, "prose.md"), join(dir, ".lastro", "proposals", "shipping.md"));
+  mkdirSync(join(dir, ".lastro"), { recursive: true });
+  mkdirSync(join(dir, "docs", "proposals"), { recursive: true });
+  copyFileSync(join(example, "prose.md"), join(dir, "docs", "proposals", "P-shipping-fee.md"));
   writeFileSync(join(dir, ".lastro", "plugin.json"), JSON.stringify({ cli: CLI, prove: "./shipping-buggy.mjs", maxIterations: 2, allow: ["docs/**"], ...config }));
   return dir;
 }
@@ -43,21 +44,21 @@ function repoWith(config = {}) {
 function planned(config, approvals = 1) {
   const dir = repoWith(config);
   assert.equal(lastro(dir, "init", "--model", "model.json", "--approvals", String(approvals)).code, 0);
-  const r = lastro(dir, "propose", ".lastro/proposals/shipping.md", "--as", "ana");
+  const r = lastro(dir, "propose", "docs/proposals/P-shipping-fee.md", "--as", "ana");
   assert.equal(r.code, 3);
   copyFileSync(join(example, "answers", "propose.json"), r.body.answer);
-  assert.equal(lastro(dir, "propose", ".lastro/proposals/shipping.md", "--as", "ana").code, 1);
+  assert.equal(lastro(dir, "propose", "docs/proposals/P-shipping-fee.md", "--as", "ana").code, 1);
   return dir;
 }
 
 /** ... → the user's review → proofs derived. */
 function specified(config) {
   const dir = planned(config);
-  lastro(dir, "review", "P-001", "--as", "ana", "answer", "D1", "1");
-  lastro(dir, "review", "P-001", "--as", "ana", "approve-all");
-  const r = lastro(dir, "derive", "P-001");
+  lastro(dir, "review", "P-shipping-fee", "--as", "ana", "answer", "D1", "1");
+  lastro(dir, "review", "P-shipping-fee", "--as", "ana", "approve-all");
+  const r = lastro(dir, "derive", "P-shipping-fee");
   copyFileSync(join(example, "answers", "proofs.json"), r.body.answer);
-  assert.equal(lastro(dir, "derive", "P-001").code, 0);
+  assert.equal(lastro(dir, "derive", "P-shipping-fee").code, 0);
   return dir;
 }
 
@@ -101,8 +102,8 @@ test("paths: Claude Code edits and Codex patches", () => {
   assert.ok(globToRegExp("docs/**").test("docs/a/b.md"));
   assert.ok(globToRegExp("**/*.md").test("README.md"));
   assert.ok(!globToRegExp("src/*.js").test("src/a/b.js"));
-  assert.ok(isReviewCommand("npx lastro review P-001 --as ana approve I-01"));
-  assert.ok(isReviewCommand("lastro-go review P-001 --as ana answer D1 0"));
+  assert.ok(isReviewCommand("npx lastro review P-shipping-fee --as ana approve I-01"));
+  assert.ok(isReviewCommand("lastro-go review P-shipping-fee --as ana answer D1 0"));
   assert.ok(isReviewCommand("lastro review 1 --as ana resolve T1"));
   assert.ok(!isReviewCommand("lastro status"));
 });
@@ -114,15 +115,19 @@ test("before any review, code edits wait; proposals and allowed paths do not", {
   assert.equal(snapshot(ws).phase, "no-proposal");
   const out = edit(dir, "src/fee.js");
   assert.equal(decision(out), "deny");
-  assert.match(out.hookSpecificOutput.permissionDecisionReason, / propose \.lastro\/proposals/);
-  assert.equal(decision(edit(dir, ".lastro/proposals/next.md")), "allow");
+  assert.match(out.hookSpecificOutput.permissionDecisionReason, / propose docs\/proposals\/P-<slug>\.md/);
+  assert.equal(decision(edit(dir, "docs/proposals/P-next.md")), "allow");
   assert.equal(decision(edit(dir, "docs/notes.md")), "allow");
   assert.equal(classify(ws, dir, join(dir, ".lastro", "llm", "x.answer.json")), "free");
-  assert.equal(classify(ws, dir, join(dir, ".lastro", "features", "F-001-x.json")), "generated");
-  assert.equal(classify(ws, dir, join(dir, ".lastro", "proof", "F-001.PF-01-x.json")), "generated");
-  assert.equal(classify(ws, dir, join(dir, ".lastro", "proposals", "P-001-x.json")), "generated");
-  assert.equal(classify(ws, dir, join(dir, ".lastro", "proposals", "P-001-x.stages.jsonl")), "generated");
-  assert.equal(classify(ws, dir, join(dir, ".lastro", "proposals", "P-001-x.md")), "free");
+  assert.equal(classify(ws, dir, join(dir, "docs", "features", "x", "F-x.json")), "generated");
+  assert.equal(classify(ws, dir, join(dir, "docs", "features", "x", "proofs", "P-y.F-x.json")), "generated");
+  assert.equal(classify(ws, dir, join(dir, "docs", "features", "index.json")), "generated");
+  assert.equal(classify(ws, dir, join(dir, "docs", "models", "M-shipping.json")), "generated");
+  assert.equal(classify(ws, dir, join(dir, "docs", "proposals", "P-x.md")), "free");
+  assert.equal(classify(ws, dir, join(dir, "docs", "demonstrations", "D-ui.md")), "free");
+  assert.equal(classify(ws, dir, join(dir, ".lastro", "proposals", "P-x.json")), "generated");
+  assert.equal(classify(ws, dir, join(dir, ".lastro", "proposals", "P-x.stages.jsonl")), "generated");
+  assert.equal(classify(ws, dir, join(dir, ".lastro", "proposals", "P-x.md")), "free");
 });
 
 test("review pending: the board lists decisions and intents, edits are denied, the CLI files are protected", { skip }, () => {
@@ -131,20 +136,20 @@ test("review pending: the board lists decisions and intents, edits are denied, t
   assert.equal(s.phase, "review-pending");
   assert.deepEqual(tally(s), { intents: 4, approved: 0, rejected: 0, decisions: 1, answered: 0, proofs: 0, passed: 0, failed: 0, regressions: 0 });
   const board = renderBoard(s);
-  assert.match(board, /^Lastro · P-001 Shipping fee at checkout · waiting for the user's review/);
+  assert.match(board, /^Lastro · P-shipping-fee Shipping fee at checkout · waiting for the user's review/);
   // P-017: the stages as a line of text, the current one marked.
   assert.match(board, /^Stage: ● Proposed › ○ In review › ○ Implementing › ○ Testing › ○ Done$/m);
   assert.match(board, /\? D1 Is the 100 threshold measured before or after discounts\?/);
   assert.match(board, /1\. After discounts \(recommended\)/);
-  assert.match(board, /F-001 Charge shipping at checkout \(new\)/);
+  assert.match(board, /F-charge-shipping Charge shipping at checkout \(new\)/);
   assert.match(board, /○ I-01 An order with a subtotal of 100 or more pays no shipping\./);
-  assert.equal(renderLine(s), "Lastro P-001 · review 0/4 intents approved · 0/1 decisions answered");
+  assert.equal(renderLine(s), "Lastro P-shipping-fee · review 0/4 intents approved · 0/1 decisions answered");
 
   const out = edit(dir, "src/fee.js");
   assert.equal(decision(out), "deny");
   assert.match(out.hookSpecificOutput.permissionDecisionReason, /D1 unanswered/);
-  assert.equal(decision(edit(dir, ".lastro/proposals/P-001-shipping-fee.json")), "deny");
-  assert.equal(decision(edit(dir, ".lastro/features/F-001-charge-shipping.json", codex)), "deny");
+  assert.equal(decision(edit(dir, ".lastro/proposals/P-shipping-fee.json")), "deny");
+  assert.equal(decision(edit(dir, "docs/features/charge-shipping/F-charge-shipping.json", codex)), "deny");
   assert.equal(decision(edit(dir, ".lastro/plugin.json")), "ask");
   assert.equal(decision(edit(dir, ".lastro/plugin.json", codex)), "deny");
 
@@ -159,12 +164,12 @@ test("context costs tokens: prompts get one short line, and only when the board 
   const prompt = (session_id) => handle("UserPromptSubmit", { cwd: dir, session_id, prompt: "go" }, claude).hookSpecificOutput?.additionalContext;
   handle("SessionStart", { cwd: dir, session_id: "s1" }, claude);
   assert.equal(prompt("s1"), undefined); // the agent already has this board
-  lastro(dir, "review", "P-001", "--as", "ana", "answer", "D1", "1");
+  lastro(dir, "review", "P-shipping-fee", "--as", "ana", "answer", "D1", "1");
   const line = prompt("s1");
-  assert.match(line, /^Lastro P-001 · review 0\/4 intents approved · 1\/1 decisions answered\. Reminder: you author/);
+  assert.match(line, /^Lastro P-shipping-fee · review 0\/4 intents approved · 1\/1 decisions answered\. Reminder: you author/);
   assert.ok(line.length < 300);
   assert.equal(prompt("s1"), undefined);
-  assert.match(prompt("s2"), /^Lastro P-001 · review/); // another session has not seen it
+  assert.match(prompt("s2"), /^Lastro P-shipping-fee · review/); // another session has not seen it
 });
 
 test("the full review reaches the agent once per proposal; later answers add one line", { skip }, () => {
@@ -172,12 +177,12 @@ test("the full review reaches the agent once per proposal; later answers add one
   const bash = (command) => handle("PostToolUse", { cwd: dir, session_id: "s1", tool_name: "Bash", tool_input: { command } }, claude);
   const first = bash("lastro status");
   assert.match(first.hookSpecificOutput.additionalContext, /^Show the user this review exactly as written/);
-  assert.match(first.systemMessage, /^Lastro · P-001 Shipping fee at checkout/);
-  lastro(dir, "review", "P-001", "--as", "ana", "approve", "I-01");
-  assert.equal(bash("lastro review P-001 --as ana approve I-01").hookSpecificOutput.additionalContext, "Lastro P-001 · review 1/4 intents approved · 0/1 decisions answered.");
+  assert.match(first.systemMessage, /^Lastro · P-shipping-fee Shipping fee at checkout/);
+  lastro(dir, "review", "P-shipping-fee", "--as", "ana", "approve", "I-01");
+  assert.equal(bash("lastro review P-shipping-fee --as ana approve I-01").hookSpecificOutput.additionalContext, "Lastro P-shipping-fee · review 1/4 intents approved · 0/1 decisions answered.");
   // Re-extracting with a changed statement is a new proposal to review: shown in full again.
-  lastro(dir, "review", "P-001", "--as", "ana", "amend", "I-02", "A member never pays shipping.");
-  assert.match(bash("lastro review P-001 --as ana amend I-02 x").hookSpecificOutput.additionalContext, /^Show the user this review/);
+  lastro(dir, "review", "P-shipping-fee", "--as", "ana", "amend", "I-02", "A member never pays shipping.");
+  assert.match(bash("lastro review P-shipping-fee --as ana amend I-02 x").hookSpecificOutput.additionalContext, /^Show the user this review/);
 });
 
 /** A stand-in for the built review app, so `lastro ui` can serve it. */
@@ -213,31 +218,31 @@ test("a new proposal opens in the review UI once; another command does not open 
     const first = bash("lastro status");
     const ui = uiOf(dir);
     pids.add(ui.pid);
-    const url = `http://127.0.0.1:${ui.port}/#/proposals/P-001`;
-    assert.match(first.hookSpecificOutput.additionalContext, new RegExp(`^Lastro started the review UI for P-001: ${url.replace(/[.?*+^$()[\]{}|/\\]/g, "\\$&")}`));
+    const url = `http://127.0.0.1:${ui.port}/#/proposals/P-shipping-fee`;
+    assert.match(first.hookSpecificOutput.additionalContext, new RegExp(`^Lastro started the review UI for P-shipping-fee: ${url.replace(/[.?*+^$()[\]{}|/\\]/g, "\\$&")}`));
     assert.match(first.hookSpecificOutput.additionalContext, /browser built into your app/);
     assert.match(first.hookSpecificOutput.additionalContext, /Do not ask the decisions or the intents in the chat/);
     assert.doesNotMatch(first.hookSpecificOutput.additionalContext, /Show the user this review/);
-    assert.match(first.systemMessage, /Review P-001 in the review UI: http:\/\/127\.0\.0\.1:/);
+    assert.match(first.systemMessage, /Review P-shipping-fee in the review UI: http:\/\/127\.0\.0\.1:/);
     // One line on who will be recorded as the reviewer, in the user's message and the agent's.
     assert.match(first.systemMessage, /\n(Reviewer: .+ \(from .+\); each answer is recorded as theirs\.|No reviewer was found on this machine: .*`gh auth login`.*)$/);
     assert.match(first.hookSpecificOutput.additionalContext, /^(Reviewer: |No reviewer was found on this machine)/m);
     // The same proposal, nothing new: one line, no second server, in this session or another.
-    assert.equal(bash("lastro status P-001").hookSpecificOutput.additionalContext, "Lastro P-001 · review 0/4 intents approved · 0/1 decisions answered. The review is open in the review UI; wait for the user.");
+    assert.equal(bash("lastro status P-shipping-fee").hookSpecificOutput.additionalContext, "Lastro P-shipping-fee · review 0/4 intents approved · 0/1 decisions answered. The review is open in the review UI; wait for the user.");
     assert.match(bash("lastro status", "s2").hookSpecificOutput.additionalContext, /open in the review UI; wait/);
-    lastro(dir, "review", "P-001", "--as", "ana", "approve", "I-01");
-    assert.match(bash("lastro status").hookSpecificOutput.additionalContext, /^Lastro P-001 · review 1\/4 intents approved .* wait for the user\.$/);
+    lastro(dir, "review", "P-shipping-fee", "--as", "ana", "approve", "I-01");
+    assert.match(bash("lastro status").hookSpecificOutput.additionalContext, /^Lastro P-shipping-fee · review 1\/4 intents approved .* wait for the user\.$/);
     assert.equal(uiOf(dir).pid, ui.pid);
     // The reviewer's own amend is not something new to review.
-    lastro(dir, "review", "P-001", "--as", "ana", "amend", "I-02", "A member never pays shipping.");
+    lastro(dir, "review", "P-shipping-fee", "--as", "ana", "amend", "I-02", "A member never pays shipping.");
     assert.match(bash("lastro status").hookSpecificOutput.additionalContext, /open in the review UI; wait for the user\.$/);
     // A re-extraction (new wording waiting for review) opens it again, on the running server.
-    const file = join(dir, ".lastro", "proposals", readdirSync(join(dir, ".lastro", "proposals")).find((f) => /^P-001-.*\.json$/.test(f)));
+    const file = join(dir, ".lastro", "proposals", "P-shipping-fee.json");
     const p = JSON.parse(readFileSync(file, "utf8"));
     p.intents[2].description = "A non-member order under 100 pays a shipping fee of exactly 12.";
     writeFileSync(file, JSON.stringify(p, null, 2));
     const again = bash("lastro status");
-    assert.match(again.hookSpecificOutput.additionalContext, /^Lastro started the review UI for P-001/);
+    assert.match(again.hookSpecificOutput.additionalContext, /^Lastro started the review UI for P-shipping-fee/);
     assert.equal(uiOf(dir).pid, ui.pid);
   }),
 );
@@ -250,7 +255,7 @@ test("without a browser of the agent's own, the hook opens the page in the syste
     const out = handle("PostToolUse", { cwd: dir, session_id: "s1", tool_name: "Bash", tool_input: { command: "lastro status" } }, env);
     const ui = uiOf(dir);
     pids.add(ui.pid);
-    assert.equal(readFileSync(record, "utf8"), `http://127.0.0.1:${ui.port}/#/proposals/P-001\n`);
+    assert.equal(readFileSync(record, "utf8"), `http://127.0.0.1:${ui.port}/#/proposals/P-shipping-fee\n`);
     assert.match(out.hookSpecificOutput.additionalContext, /Lastro opened http:\S+ in the user's default browser/);
   }),
 );
@@ -279,45 +284,45 @@ test("when the review UI cannot start, the review falls back to the chat; \"ui\"
 
 test("with two required approvals, the board shows each intent's approvals, like a pull request", { skip }, () => {
   const dir = planned({}, 2);
-  lastro(dir, "review", "P-001", "--as", "ana", "answer", "D1", "1");
-  lastro(dir, "review", "P-001", "--as", "ana", "approve-all");
+  lastro(dir, "review", "P-shipping-fee", "--as", "ana", "answer", "D1", "1");
+  lastro(dir, "review", "P-shipping-fee", "--as", "ana", "approve-all");
   const s = snapshot(loadWorkspace(dir));
   assert.equal(s.phase, "review-pending", "one reviewer is not enough");
   assert.match(renderBoard(s), /○ I-01 \(1\/2 approvals\) An order/);
   assert.equal(decision(edit(dir, "src/fee.js")), "deny");
-  lastro(dir, "review", "P-001", "--as", "bruno", "approve-all");
+  lastro(dir, "review", "P-shipping-fee", "--as", "bruno", "approve-all");
   assert.equal(snapshot(loadWorkspace(dir)).phase, "needs-proofs");
 });
 
 test("the review is the user's: Claude Code asks, an agent name is refused", { skip }, () => {
   const dir = planned();
   const bash = (command, env = claude) => handle("PreToolUse", { cwd: dir, tool_name: "Bash", tool_input: { command } }, env);
-  assert.equal(decision(bash(`${CLI} review P-001 --as ana approve I-01`)), "ask");
-  assert.equal(decision(bash("lastro review P-001 --as claude approve-all")), "deny");
-  assert.equal(decision(bash("lastro review P-001 --as codex approve I-01", codex)), "deny");
-  assert.equal(decision(bash("lastro review P-001 --as ana approve I-01", codex)), "allow");
+  assert.equal(decision(bash(`${CLI} review P-shipping-fee --as ana approve I-01`)), "ask");
+  assert.equal(decision(bash("lastro review P-shipping-fee --as claude approve-all")), "deny");
+  assert.equal(decision(bash("lastro review P-shipping-fee --as codex approve I-01", codex)), "deny");
+  assert.equal(decision(bash("lastro review P-shipping-fee --as ana approve I-01", codex)), "allow");
   assert.equal(decision(bash("lastro status")), "allow");
   // After a lastro command the board is shown to the user.
-  assert.match(handle("PostToolUse", { cwd: dir, tool_name: "Bash", tool_input: { command: "lastro status" } }, claude).systemMessage, /^Lastro · P-001 Shipping fee at checkout/);
+  assert.match(handle("PostToolUse", { cwd: dir, tool_name: "Bash", tool_input: { command: "lastro status" } }, claude).systemMessage, /^Lastro · P-shipping-fee Shipping fee at checkout/);
 });
 
 test("approved but no proofs: still gated; after derive, edits go through and the proofs are pending", { skip }, () => {
   const dir = planned();
-  lastro(dir, "review", "P-001", "--as", "ana", "answer", "D1", "1");
-  lastro(dir, "review", "P-001", "--as", "ana", "approve-all");
+  lastro(dir, "review", "P-shipping-fee", "--as", "ana", "answer", "D1", "1");
+  lastro(dir, "review", "P-shipping-fee", "--as", "ana", "approve-all");
   assert.equal(snapshot(loadWorkspace(dir)).phase, "needs-proofs");
-  assert.match(edit(dir, "src/fee.js").hookSpecificOutput.permissionDecisionReason, / derive P-001`/);
+  assert.match(edit(dir, "src/fee.js").hookSpecificOutput.permissionDecisionReason, / derive P-shipping-fee`/);
 
-  const r = lastro(dir, "derive", "P-001");
+  const r = lastro(dir, "derive", "P-shipping-fee");
   copyFileSync(join(example, "answers", "proofs.json"), r.body.answer);
-  lastro(dir, "derive", "P-001");
+  lastro(dir, "derive", "P-shipping-fee");
   const s = snapshot(loadWorkspace(dir));
   assert.equal(s.phase, "implementing");
   assert.equal(decision(edit(dir, "src/fee.js")), "allow");
   const board = renderBoard(s);
-  assert.match(board, /○ PF-01 pending/);
+  assert.match(board, /○ P-free-from-100.F-charge-shipping pending/);
   assert.match(board, /– I-04 beyond proof \(termination-timing\)/);
-  assert.equal(renderLine(s), "Lastro P-001 · 4 proofs pending · ○ 4");
+  assert.equal(renderLine(s), "Lastro P-shipping-fee · 4 proofs pending · ○ 4");
 });
 
 test("Stop proves: failures go back to the agent until the attempts run out", { skip }, () => {
@@ -326,14 +331,14 @@ test("Stop proves: failures go back to the agent until the attempts run out", { 
   let out = handle("Stop", { cwd: dir, stop_hook_active: false }, claude);
   assert.equal(out.decision, "block");
   assert.match(out.reason, /attempt 1 of 2/);
-  assert.match(out.reason, /P-001.PF-01 \(P-001.I-01\)/);
-  assert.match(out.reason, /\.lastro\/proposals\/P-001-shipping-fee\.json/);
+  assert.match(out.reason, /P-free-from-100.F-charge-shipping \(P-shipping-fee.I-01\)/);
+  assert.match(out.reason, /\.lastro\/proposals\/P-shipping-fee\.json/);
   assert.match(out.reason, /counterexample: \{"member":false,"subtotal":100\} returned \{"fee":15\}/);
   assert.match(out.systemMessage, /proofs FAILED/);
-  assert.match(out.systemMessage, /✗ PF-01 violated/);
-  assert.match(out.systemMessage, /✓ PF-02 proved/);
+  assert.match(out.systemMessage, /✗ P-free-from-100.F-charge-shipping violated/);
+  assert.match(out.systemMessage, /✓ P-members-free.F-charge-shipping proved/);
   assert.match(out.systemMessage, /Verification 3\/4 passed, 1 failed/);
-  assert.equal(renderLine(snapshot(loadWorkspace(dir))), "Lastro P-001 · proofs 3/4 passed · ✗ 1 failed · FAILED");
+  assert.equal(renderLine(snapshot(loadWorkspace(dir))), "Lastro P-shipping-fee · proofs 3/4 passed · ✗ 1 failed · FAILED");
 
   out = handle("Stop", { cwd: dir, stop_hook_active: true }, claude);
   assert.equal(out.decision, "block");
@@ -348,9 +353,9 @@ test("Stop proves the fixed code: passed, and no block", { skip }, () => {
   const out = handle("Stop", { cwd: dir }, codex);
   assert.equal(out.decision, undefined);
   assert.match(out.systemMessage, /all proofs PASSED/);
-  assert.match(out.systemMessage, /✓ PF-01 proved/);
-  assert.match(out.systemMessage, /apply P-001/);
-  assert.equal(renderLine(snapshot(loadWorkspace(dir))), "Lastro P-001 · proofs 4/4 passed · PASSED");
+  assert.match(out.systemMessage, /✓ P-free-from-100.F-charge-shipping proved/);
+  assert.match(out.systemMessage, /apply P-shipping-fee/);
+  assert.equal(renderLine(snapshot(loadWorkspace(dir))), "Lastro P-shipping-fee · proofs 4/4 passed · PASSED");
   // An edit after the proof makes it stale: pending again until the next Stop.
   handle("PostToolUse", { cwd: dir, tool_name: "apply_patch", tool_input: { command: "*** Begin Patch\n*** Update File: shipping.mjs\n*** End Patch" } }, codex);
   assert.equal(snapshot(loadWorkspace(dir)).phase, "implementing");
@@ -359,7 +364,7 @@ test("Stop proves the fixed code: passed, and no block", { skip }, () => {
 
 test("an amended intent withdraws the approval and gates the code again", { skip }, () => {
   const dir = specified({ prove: "./shipping.mjs" });
-  lastro(dir, "review", "P-001", "--as", "ana", "amend", "I-03", "A non-member order under 100 pays a shipping fee of exactly 20.");
+  lastro(dir, "review", "P-shipping-fee", "--as", "ana", "amend", "I-03", "A non-member order under 100 pays a shipping fee of exactly 20.");
   // The amendment withdraws the approval and the proofs: the feature's description must be rewritten and reviewed again.
   const s = snapshot(loadWorkspace(dir));
   assert.equal(s.phase, "review-pending");
@@ -373,8 +378,8 @@ test("an intent back in review shows what changed since its approval, or that it
     { op: "del", text: "15." },
     { op: "add", text: "15 at checkout." },
   ]);
-  const intent = (description, previous) => ({ id: "P-001.I-01", description, feature: "F-002", status: "proposed", approvals: [], source: { quote: "q" }, previous });
-  const s = (i) => ({ proposal: { id: "P-001", name: "Shipping", status: "open", policy: { approvals: 1 }, decisions: [], threads: [], intents: [i], features: [{ feature: "F-002", slug: "charge-shipping", change: "add", name: "Charge shipping", intents: [i.id] }] }, features: [] });
+  const intent = (description, previous) => ({ id: "P-shipping-fee.I-01", description, feature: "F-002", status: "proposed", approvals: [], source: { quote: "q" }, previous });
+  const s = (i) => ({ proposal: { id: "P-shipping-fee", name: "Shipping", status: "open", policy: { approvals: 1 }, decisions: [], threads: [], intents: [i], features: [{ feature: "F-002", slug: "charge-shipping", change: "add", name: "Charge shipping", intents: [i.id] }] }, features: [] });
   const changed = renderReview(s(intent("Every other order pays 15 at checkout.", { description: "Every other order pays 15.", feature: "charge-shipping", approvals: ["ana"] })));
   assert.match(changed, /↺ came back because its text changed since ana approved it: Every other order pays ~~15\.~~ \*\*15 at checkout\.\*\*/);
   const moved = renderReview(s(intent("Every other order pays 15.", { description: "Every other order pays 15.", feature: "charge-fees", approvals: ["ana"] })));
@@ -390,8 +395,8 @@ test("the script runs as a hook and as a board command", { skip }, () => {
   assert.equal(prove.status, 0, prove.stderr);
   assert.match(prove.stdout, /all proofs PASSED/);
   const line = spawnSync(process.execPath, [plugin, "board", "--line"], { cwd: dir, encoding: "utf8" });
-  assert.equal(line.stdout.trim(), "Lastro P-001 · proofs 4/4 passed · PASSED");
-  assert.ok(existsSync(join(dir, ".lastro", "proposals", "P-001-shipping-fee.receipt.md")));
+  assert.equal(line.stdout.trim(), "Lastro P-shipping-fee · proofs 4/4 passed · PASSED");
+  assert.ok(existsSync(join(dir, ".lastro", "proposals", "P-shipping-fee.receipt.md")));
   assert.ok(readFileSync(join(dir, ".lastro", "plugin", "state.json"), "utf8").includes('"dirty": false'));
 });
 
@@ -412,11 +417,11 @@ test("the review reads one item per line, grouped by feature, with the quote eac
   const dir = planned({ ui: false });
   const review = renderReview(snapshot(loadWorkspace(dir)));
   const lines = review.split("\n");
-  assert.equal(lines[0], "**P-001 Shipping fee at checkout, for review:** 4 intents on 1 feature, 0 approved · 1 of 1 decisions open");
+  assert.equal(lines[0], "**P-shipping-fee Shipping fee at checkout, for review:** 4 intents on 1 feature, 0 approved · 1 of 1 decisions open");
   // Every decision, option and intent is its own list item, so a chat that joins single newlines keeps them apart.
   assert.ok(lines.includes("- **D1** Is the 100 threshold measured before or after discounts?"));
   assert.ok(lines.some((l) => /^  1\. After discounts.*_\(recommended\)_$/.test(l)));
-  assert.deepEqual(lines.filter((l) => /^\*\*[A-Z]/.test(l) && !l.startsWith("**P-001")), ["**Decisions**", "**F-001 Charge shipping at checkout** (new)"]);
+  assert.deepEqual(lines.filter((l) => /^\*\*[A-Z]/.test(l) && !l.startsWith("**P-shipping-fee")), ["**Decisions**", "**F-charge-shipping Charge shipping at checkout** (new)"]);
   const i1 = lines.indexOf("- **I-01** An order with a subtotal of 100 or more pays no shipping. _(to review)_");
   assert.ok(i1 > 0);
   assert.match(lines[i1 + 1], /^  > \S/);
@@ -428,8 +433,8 @@ test("the review reads one item per line, grouped by feature, with the quote eac
   // Then one line on who will be recorded as the reviewer.
   assert.ok(out.hookSpecificOutput.additionalContext.endsWith(`${review}\n\n${reviewerLine(loadWorkspace(dir))}`));
 
-  lastro(dir, "review", "P-001", "--as", "ana", "answer", "D1", "1");
-  lastro(dir, "review", "P-001", "--as", "ana", "approve", "I-01");
+  lastro(dir, "review", "P-shipping-fee", "--as", "ana", "answer", "D1", "1");
+  lastro(dir, "review", "P-shipping-fee", "--as", "ana", "approve", "I-01");
   assert.match(renderReview(snapshot(loadWorkspace(dir))), /^- \*\*I-01\*\* .* _\(approved\)_$/m);
 });
 
@@ -439,12 +444,12 @@ test("after derivation, the review shows each proof in the readable notation", {
   const lines = review.split("\n");
   const at = lines.indexOf("**Derived proofs**");
   assert.ok(at > 0, review);
-  const first = lines.findIndex((l, n) => n > at && l.startsWith("- **PF-01**"));
+  const first = lines.findIndex((l, n) => n > at && l.startsWith("- **P-free-from-100.F-charge-shipping**"));
   assert.ok(first > at);
   assert.equal(lines[first + 1], "  ```");
-  assert.match(lines[first + 2], /^  proof P-001\.PF-01 on \S+$/);
+  assert.match(lines[first + 2], /^  proof P-free-from-100\.F-charge-shipping on \S+$/);
   assert.ok(lines.slice(first + 3).some((l) => /^  (when|ensures|given)$/.test(l)));
-  assert.equal(lines.filter((l) => /^- \*\*PF-\d/.test(l)).length, lines.filter((l) => /^  proof P-001\.PF-\d/.test(l)).length);
+  assert.equal(lines.filter((l) => /^- \*\*P-[a-z0-9-]+\.F-/.test(l)).length, lines.filter((l) => /^  proof P-[a-z0-9-]+\.F-/.test(l)).length);
 });
 
 test("long board lines wrap under their text", () => {
@@ -461,11 +466,11 @@ test("the boards the docs show are the real ones", { skip }, () => {
   const asDocs = (board) => board.split(CLI).join("lastro");
   const dir = planned({ prove: "./shipping-buggy.mjs" });
   assert.equal(asDocs(renderBoard(snapshot(loadWorkspace(dir)))), docs.review);
-  lastro(dir, "review", "P-001", "--as", "ana", "answer", "D1", "1");
-  lastro(dir, "review", "P-001", "--as", "ana", "approve-all");
-  const r = lastro(dir, "derive", "P-001");
+  lastro(dir, "review", "P-shipping-fee", "--as", "ana", "answer", "D1", "1");
+  lastro(dir, "review", "P-shipping-fee", "--as", "ana", "approve-all");
+  const r = lastro(dir, "derive", "P-shipping-fee");
   copyFileSync(join(example, "answers", "proofs.json"), r.body.answer);
-  lastro(dir, "derive", "P-001");
+  lastro(dir, "derive", "P-shipping-fee");
   assert.match(renderBoard(snapshot(loadWorkspace(dir))), /^Stage: ✓ Proposed › ✓ In review › ● Implementing › ○ Testing › ○ Done$/m);
   assert.equal(asDocs(renderBoard(snapshot(loadWorkspace(dir)))), docs.implementing);
   assert.equal(asDocs(handle("Stop", { cwd: dir }, claude).systemMessage), docs.failed);
@@ -477,7 +482,7 @@ test("in any mode, the first source edit triggers the extraction: the reason say
   const reason = edit(dir, "src/fee.js").hookSpecificOutput.permissionDecisionReason;
   assert.match(reason, /^Before editing src\/fee\.js, Lastro needs the intents of this change, reviewed by the user:/);
   assert.match(reason, /formal or not/);
-  assert.match(reason, / propose \.lastro\/proposals\/<slug>\.md/);
+  assert.match(reason, / propose docs\/proposals\/P-<slug>\.md/);
   assert.match(reason, /opens the proposal in the review UI, where the user answers each decision and approves, requests changes or rejects each intent/);
 });
 
@@ -497,11 +502,11 @@ test("plan mode: the approved plan becomes the prose of the next proposal; Codex
   lastro(dir, "init", "--model", "model.json");
   const plan = "# Free shipping for members\n\n1. Members never pay shipping.\n2. Update the fee function.";
   const out = handle("PostToolUse", { cwd: dir, tool_name: "ExitPlanMode", tool_input: {}, tool_response: { plan, filePath: "/home/u/.claude/plans/x.md" } }, claude);
-  assert.match(out.hookSpecificOutput.additionalContext, /new proposal, \.lastro\/proposals\/P-001-free-shipping-for-members\.md/);
-  assert.match(out.hookSpecificOutput.additionalContext, / propose \.lastro\/proposals\/P-001-free-shipping-for-members\.md/);
-  assert.equal(readFileSync(join(dir, ".lastro", "proposals", "P-001-free-shipping-for-members.md"), "utf8"), plan + "\n");
+  assert.match(out.hookSpecificOutput.additionalContext, /new proposal, docs\/proposals\/P-free-shipping-for-members\.md/);
+  assert.match(out.hookSpecificOutput.additionalContext, / propose docs\/proposals\/P-free-shipping-for-members\.md/);
+  assert.equal(readFileSync(join(dir, "docs", "proposals", "P-free-shipping-for-members.md"), "utf8"), plan + "\n");
   const again = handle("PostToolUse", { cwd: dir, tool_name: "ExitPlanMode", tool_input: {}, tool_response: { plan } }, claude);
-  assert.match(again.hookSpecificOutput.additionalContext, /P-002-free-shipping-for-members\.md/, "an earlier proposal is never overwritten");
+  assert.match(again.hookSpecificOutput.additionalContext, /P-free-shipping-for-members-2\.md/, "an earlier proposal is never overwritten");
   const codexPlan = handle("PostToolUse", { cwd: dir, tool_name: "update_plan", tool_input: { plan: [{ step: "edit fee", status: "pending" }] } }, codex);
   assert.match(codexPlan.hookSpecificOutput.additionalContext, /before the first source edit of this plan/);
 });
@@ -512,12 +517,12 @@ test("proving streams its events to .lastro/plugin/progress.jsonl, for the mod t
   const events = readFileSync(join(dir, ".lastro", "plugin", "progress.jsonl"), "utf8").trim().split("\n").map((l) => JSON.parse(l));
   assert.deepEqual(events.map((e) => e.event).filter((e) => e !== "progress"), ["build", "start", "proof", "proof", "proof", "proof", "crosscheck", "result"].filter((e) => e !== "crosscheck" || events.some((x) => x.event === "crosscheck")));
   assert.ok(events.some((e) => e.event === "progress"), "the shipping space has 402 inputs: progress events");
-  assert.deepEqual(events.filter((e) => e.event === "proof").map((e) => [e.proof, e.verdict]), [["P-001.PF-01", "violated"], ["P-001.PF-02", "proved"], ["P-001.PF-03", "proved"], ["P-001.PF-04", "evidenced"]]);
+  assert.deepEqual(events.filter((e) => e.event === "proof").map((e) => [e.proof, e.verdict]), [["P-free-from-100.F-charge-shipping", "violated"], ["P-members-free.F-charge-shipping", "proved"], ["P-non-member-pays-15.F-charge-shipping", "proved"], ["P-guest-with-40.F-charge-shipping", "evidenced"]]);
   assert.equal(events.at(-1).ok, false);
   const notation = JSON.parse(readFileSync(join(dir, ".lastro", "plugin", "notation.json"), "utf8"));
-  assert.equal(notation.proposal, "P-001");
-  assert.deepEqual(Object.keys(notation.proofs), ["P-001.PF-01", "P-001.PF-02", "P-001.PF-03", "P-001.PF-04"]);
-  assert.match(notation.proofs["P-001.PF-01"], /^proof P-001\.PF-01 on \S+\n/);
+  assert.equal(notation.proposal, "P-shipping-fee");
+  assert.deepEqual(Object.keys(notation.proofs), ["P-free-from-100.F-charge-shipping", "P-members-free.F-charge-shipping", "P-non-member-pays-15.F-charge-shipping", "P-guest-with-40.F-charge-shipping"]);
+  assert.match(notation.proofs["P-free-from-100.F-charge-shipping"], /^proof P-free-from-100\.F-charge-shipping on \S+\n/);
 });
 
 test("a failed build is reported in the stream and sent back to the agent", { skip }, () => {
@@ -539,13 +544,14 @@ test("a bootstrap's failing proofs go to the user's review, never back to the co
   copyFileSync(join(example, "answers", "bootstrap.json"), r.body.answer);
   r = lastro(dir, "bootstrap", "--as", "ana");
   assert.equal(r.code, 1, JSON.stringify(r.body));
-  lastro(dir, "review", "P-001", "--as", "ana", "approve-all");
-  r = lastro(dir, "derive", "P-001");
-  copyFileSync(join(example, "answers", "proofs.json"), r.body.answer);
+  lastro(dir, "review", "P-bootstrap-checkout", "--as", "ana", "approve-all");
+  r = lastro(dir, "derive", "P-bootstrap-checkout");
+  // The example's proofs answer is written for P-shipping-fee: the same proofs, for the bootstrap's intents.
+  writeFileSync(r.body.answer, readFileSync(join(example, "answers", "proofs.json"), "utf8").replaceAll("P-shipping-fee.", "P-bootstrap-checkout."));
   const review = renderReview(snapshot(loadWorkspace(dir)));
   assert.match(review, /_Bootstrap: read from the working tree\. Each intent is what the code does today; check its grounds\._/);
   assert.match(review, /- \*\*I-01\*\* An order with a subtotal of 100 or more pays no shipping\. _\(approved\)_\n  ↳ medium confidence; files `shipping\.mjs`/);
-  assert.equal(lastro(dir, "derive", "P-001").code, 0);
+  assert.equal(lastro(dir, "derive", "P-bootstrap-checkout").code, 0);
 
   handle("PostToolUse", { cwd: dir, tool_name: "Write", tool_input: { file_path: join(dir, "notes.txt") } }, claude);
   const out = handle("Stop", { cwd: dir, stop_hook_active: false }, claude);

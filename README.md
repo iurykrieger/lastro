@@ -112,7 +112,7 @@ The AI steps run on the Anthropic API when `ANTHROPIC_API_KEY` is set. Otherwise
 writes the request (instructions, data and JSON Schema) to `.lastro/llm/`, exits 3, and the calling agent
 answers with its own model and runs the command again. No API key or harness-specific plugin is needed.
 
-Every feature of the framework, with its complete current behavior, has its own file in [`.lastro/features/`](.lastro/features), and changes are written as proposals in [`.lastro/proposals/`](.lastro/proposals). Everything the framework generates lives in `.lastro/`.
+Every feature of the framework, with its complete current behavior and the proofs that guard it, has its own folder in [`docs/features/`](docs/features), and each change is written as a proposal in [`docs/proposals/`](docs/proposals). Only `docs/` and `.lastro/config.json` are versioned; the rest of `.lastro/` is each machine's work in progress.
 
 See [`DESIGN.md`](DESIGN.md) for the semantics of each verdict and where proof stops.
 

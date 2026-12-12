@@ -1,8 +1,0 @@
-{
-  "model": "baseline_binding",
-  "fields": {
-    "in.change": "enum[\"none\",\"description\",\"name\",\"slug\",\"proofs\",\"added\"]",
-    "out.approves": "bool",
-    "out.sameBaseline": "bool"
-  }
-}

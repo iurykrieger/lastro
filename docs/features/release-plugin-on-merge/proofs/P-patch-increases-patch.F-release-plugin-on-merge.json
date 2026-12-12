@@ -1,0 +1,79 @@
+{
+  "id": "P-patch-increases-patch.F-release-plugin-on-merge",
+  "slug": "patch-increases-patch",
+  "name": "Patch increases patch only",
+  "description": "A patch bump keeps major and minor and increases patch.",
+  "intent": "P-release-plugin-on-merge.I-02",
+  "model": "release_version",
+  "subject": "release_version",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "in.bump"
+        },
+        {
+          "const": "patch"
+        }
+      ]
+    },
+    "ensures": {
+      "op": "and",
+      "args": [
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "out.major"
+            },
+            {
+              "var": "in.major"
+            }
+          ]
+        },
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "out.minor"
+            },
+            {
+              "var": "in.minor"
+            }
+          ]
+        },
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "out.patch"
+            },
+            {
+              "op": "add",
+              "args": [
+                {
+                  "var": "in.patch"
+                },
+                {
+                  "const": 1
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "the chosen part",
+    "The new version is the current one",
+    "The new version is the current one",
+    "the chosen part increased"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

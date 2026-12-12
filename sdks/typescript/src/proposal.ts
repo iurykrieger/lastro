@@ -279,13 +279,17 @@ export const SLUG = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 
 export const pad = (n: number, width: number) => String(n).padStart(width, "0");
 
-/** The next free number after every id in `ids` ("F-001" style). Numbers are never reused. */
-export function nextId(prefix: "F" | "P", ids: string[]): string {
-  const max = ids.reduce((m, id) => Math.max(m, Number(id.match(new RegExp(`^${prefix}-(\\d+)$`))?.[1] ?? 0)), 0);
-  return `${prefix}-${pad(max + 1, 3)}`;
-}
+/** A feature's id: its type prefix and its slug (`F-extract-intents`). Ids carry no number. */
+export const featureIdOf = (slug: string) => `F-${slug}`;
+/** A proposal's id: `P-<proposal-slug>`. */
+export const proposalIdOf = (slug: string) => `P-${slug}`;
+/** A proof's id: its slug and the feature it guards, `P-<proof-slug>.F-<feature-slug>`. */
+export const proofIdOf = (slug: string, feature: string) => `P-${slug}.${feature}`;
+/** The slug inside a prefixed id (`F-extract-intents` -> `extract-intents`). */
+export const slugOfId = (id: string) => id.replace(/^[A-Z]-/, "");
 
-export const fileNameOf = (e: { id: string; slug: string }) => `${e.id}-${e.slug}.json`;
+/** A proof's file name in its feature's proofs/: `<proof-id>.json`. */
+export const fileNameOf = (e: { id: string }) => `${e.id}.json`;
 
 /** A feature's passed proofs: its regression tests. Pending and failed ones (derived from its description) are not. */
 export const passedProofs = (u: Pick<Feature, "proofs">): ProofEntry[] => u.proofs.filter((x) => x.status === "passed");
@@ -350,24 +354,18 @@ export interface LinksOut {
 }
 
 export interface ProposeInput {
-  id: string;
+  /** The proposal's id; without one, `P-<slug>` from the answer's slug. */
+  id?: string;
   prose: string;
   submittedBy: string;
   features: Feature[];
   policy: ProposalPolicy;
-  /** Feature ids other open proposals already reserved for their adds; new adds number after them too. */
-  reserved?: string[];
   /** On a re-extraction: the proposal as reviewed so far. Its reviewed intents go into the request so the AI keeps their wording. */
   previous?: Proposal;
   /** The models views may name; a view naming another model or an unknown field is dropped. */
   models?: Record<string, Model | MachineModel>;
   /** Filled with one line per dropped view. */
   warnings?: string[];
-}
-
-/** Feature ids reserved by the adds of proposals that are not applied or closed (excluding `except`). */
-export function reservedFeatureIds(proposals: Proposal[], except?: string): string[] {
-  return proposals.filter((p) => p.id !== except && p.status !== "applied" && p.status !== "closed").flatMap((p) => p.features.filter((c) => c.change === "add").map((c) => c.feature));
 }
 
 /**
@@ -409,16 +407,16 @@ function pickLinks(u: Pick<Feature, "surfaces" | "dependsOn">): { surfaces?: Sur
 
 /** Build a proposal from the extract step's answer. Throws ProposalError with every problem found. */
 export function proposalFromExtraction(input: ProposeInput, out: ProposeOut): Proposal {
-  const { id, prose, features } = input;
+  const { prose, features } = input;
+  const id = input.id ?? proposalIdOf(out.slug);
   const problems: string[] = [];
   const bySlug = new Map(features.map((u) => [u.slug, u]));
   const reserved = new Map<string, string>();
-  let next = Number(nextId("F", [...features.map((u) => u.id), ...(input.reserved ?? [])]).slice(2));
   const ucId = (slug: string, change: ChangeKind): string | undefined => {
     const existing = bySlug.get(slug);
     if (existing) return existing.id;
     if (change !== "add") return undefined;
-    if (!reserved.has(slug)) reserved.set(slug, `F-${pad(next++, 3)}`);
+    if (!reserved.has(slug)) reserved.set(slug, featureIdOf(slug));
     return reserved.get(slug);
   };
 
@@ -431,7 +429,7 @@ export function proposalFromExtraction(input: ProposeInput, out: ProposeOut): Pr
     seen.add(d.slug);
     if (!CHANGE_KINDS.includes(d.change)) problems.push(`${iid}: unknown change "${d.change}"`);
     const existing = bySlug.get(d.feature);
-    if (d.change === "add" && existing) problems.push(`${iid}: add names existing feature ${existing.id} (${d.feature}); an add reserves a new slug`);
+    if (d.change === "add" && existing) problems.push(`${iid}: add names existing feature ${existing.id} (${d.feature}); an add names a new slug`);
     if (d.change !== "add" && !existing) problems.push(`${iid}: ${d.change} names unknown feature "${d.feature}"`);
     if (d.change === "add" && !SLUG.test(d.feature)) problems.push(`${iid}: new feature slug "${d.feature}" is not kebab-case`);
     const source = anchor(prose, d.quote);
@@ -1117,15 +1115,19 @@ export function proofsFromDerivation(p: Proposal, features: Feature[], setup: Pr
   const problems: string[] = [];
   const forward = forwardIntents(p);
   const byId = new Map(forward.map((i) => [i.id, i]));
-  const slugs = new Set<string>();
+  const ids = new Set<string>();
   const proofs: ProofEntry[] = [];
   (out.proofs ?? []).forEach((d, n) => {
-    const pid = `${p.id}.PF-${pad(n + 1, 2)}`;
     const it = byId.get(d.intent);
+    const pid = it ? proofIdOf(d.slug, it.feature) : `${p.id}.proof-${n + 1}`;
     if (!it) problems.push(`${pid}: intent ${d.intent} is not an approved or amended intent of ${p.id}`);
     if (!SLUG.test(d.slug ?? "")) problems.push(`${pid}: slug "${d.slug}" is not kebab-case`);
-    if (slugs.has(d.slug)) problems.push(`${pid}: duplicate proof slug "${d.slug}"`);
-    slugs.add(d.slug);
+    if (ids.has(pid)) problems.push(`${pid}: duplicate proof slug "${d.slug}" on ${it?.feature}`);
+    ids.add(pid);
+    // A proof's slug is unique inside its feature: it may only take the slug of a proof this proposal replaces.
+    const owner = it ? features.find((u) => u.id === it.feature) : undefined;
+    if (owner?.proofs.some((x) => x.id === pid) && !it!.replaces.some((r) => r.proof === pid) && !d.replaces?.includes(pid))
+      problems.push(`${pid}: ${owner.id} already has a proof with slug "${d.slug}"`);
     const driven = d.kind === "driven" || d.kind === "property";
     const model = setup.models[d.model];
     if (!model && !driven) problems.push(`${pid}: unknown model "${d.model}" (declared: ${Object.keys(setup.models).join(", ") || "none"})`);

@@ -1,0 +1,19 @@
+{
+  "name": "repo_layout",
+  "inputs": {
+    "part": {
+      "type": "enum",
+      "values": [
+        "folders",
+        "proofs",
+        "no-old-dir",
+        "no-flat-files"
+      ]
+    }
+  },
+  "outputs": {
+    "holds": {
+      "type": "bool"
+    }
+  }
+}

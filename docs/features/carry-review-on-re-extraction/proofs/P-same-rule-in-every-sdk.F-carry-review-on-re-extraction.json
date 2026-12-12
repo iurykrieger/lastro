@@ -1,0 +1,24 @@
+{
+  "id": "P-same-rule-in-every-sdk.F-carry-review-on-re-extraction",
+  "slug": "same-rule-in-every-sdk",
+  "name": "Go and .NET send the same rule",
+  "description": "The Go and .NET SDKs carry the TypeScript reviewed-intents rule byte for byte.",
+  "intent": "P-keep-approved-intents.I-08",
+  "model": "previous_everywhere",
+  "subject": "previous_everywhere",
+  "check": {
+    "kind": "scenario",
+    "input": {
+      "hasPrevious": true
+    },
+    "expect": {
+      "var": "out.sameRuleEverywhere"
+    }
+  },
+  "because": [
+    "the re-extraction request, the prompt and previous are identical in the TypeScript, Go and .NET SDKs"
+  ],
+  "status": "passed",
+  "verdict": "evidenced",
+  "evidence": "empirical"
+}

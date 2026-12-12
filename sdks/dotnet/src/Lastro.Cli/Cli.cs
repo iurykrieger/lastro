@@ -36,8 +36,8 @@ public static class Cli
           map [<P>]                                     the feature map (surfaces and dependencies); with a proposal, the
                                                         features it changes and the ones affected
           derive <P>                                    derive the pending proofs of the approved intents
-          derive --features [F-003,F-016]             derive proofs straight from the established features (default:
-                                                        every feature with no passed proof) into .lastro/proof/
+          derive --features [F-003,F-016]               derive proofs straight from the established features (default:
+                                                        every feature with no passed proof) into each feature's proofs/
           prove [<P>] [<assembly.dll> --export <Namespace.Type.Method>] [--stream]
                                                         run its proofs and every feature's proofs (regression);
                                                         writes the receipt next to the proposal
@@ -47,9 +47,9 @@ public static class Cli
           derive --quotes                               link every established proof with no quotes to the words it checks
                                                         (only the quotes change; checks and verdicts stay)
           show <proof-id> [--json]                      print one proof in the readable notation (from a proposal or
-                                                        from .lastro/proof/); --json adds each line's quote
+                                                        from a feature's proofs/); --json adds each line's quote
           feedback <P>                                  the last run's failures, as a brief for whoever writes the code
-          apply <P>                                     write the proofs to .lastro/proof/ and sync .lastro/features/
+          apply <P>                                     sync .lastro/features/ and write the proofs into each feature's proofs/
           regress [<assembly.dll> --export <Namespace.Type.Method>]
                                                         run every feature's passed proofs alone
           whoami                                        the reviewer Lastro would use on this machine: name, avatar and source
@@ -131,7 +131,7 @@ public static class Cli
     // Workspace (same files as the TS CLI's lastro/workspace)
     // -----------------------------------------------------------------------
 
-    private sealed class Config
+    internal sealed class Config
     {
         /// <summary>Models in config order.</summary>
         public Dictionary<string, Model> Models { get; } = new(StringComparer.Ordinal);
@@ -148,7 +148,7 @@ public static class Cli
         public ProposalPolicy Review { get; set; } = new();
     }
 
-    private sealed class Workspace(string dir)
+    internal sealed class Workspace(string dir)
     {
         public string Dir { get; } = dir;
 
@@ -163,24 +163,21 @@ public static class Cli
             if (!Exists) throw new ExitException(2, Obj(("error", $"no workspace at {Dir}: run `lastro init --model model.json`")));
             var raw = JsonNode.Parse(System.IO.File.ReadAllText(File("config.json"))) as JsonObject ?? [];
             var c = new Config();
-            if (raw["models"] is JsonObject models)
-                foreach (var (name, m) in models)
-                {
-                    c.Order.Add(name);
-                    if (S(m?["kind"]) == "machine")
-                    {
-                        c.Machines[name] = LastroJson.FromNode<MachineModel>(m);
-                        c.Raw[name] = m!.DeepClone();
-                    }
-                    else c.Models[name] = LastroJson.FromNode<Model>(m);
-                }
-            if (raw["model"] is JsonObject legacyModel)
+            // The models live one per file in docs/models/M-<name>.json, in file-name order.
+            foreach (var f in JsonFiles(Doc("models")).Where(f => f.StartsWith("M-", StringComparison.Ordinal)))
             {
-                var m = LastroJson.FromNode<Model>(legacyModel); // the v0 `model` key is still read
-                if (c.Models.TryAdd(m.Name, m)) c.Order.Add(m.Name);
+                var m = JsonNode.Parse(System.IO.File.ReadAllText(Doc("models", f)));
+                var name = S(m?["name"]) ?? f[2..^5];
+                c.Order.Add(name);
+                if (S(m?["kind"]) == "machine")
+                {
+                    c.Machines[name] = LastroJson.FromNode<MachineModel>(m);
+                    c.Raw[name] = m!.DeepClone();
+                }
+                else c.Models[name] = LastroJson.FromNode<Model>(m);
             }
             foreach (var (k, v) in raw)
-                if (k is not ("models" or "model" or "subjects" or "review" or "requiredApprovals")) c.Rest[k] = v?.DeepClone();
+                if (k is "drivers" or "smt" or "docs") c.Rest[k] = v?.DeepClone();
             if (raw["subjects"] is JsonObject subjects) c.Subjects = (JsonObject)subjects.DeepClone();
             var review = raw["review"] as JsonObject;
             var approvals = review?["approvals"] is JsonValue a ? a.GetValue<int>() : raw["requiredApprovals"] is JsonValue r ? r.GetValue<int>() : 1;
@@ -195,78 +192,180 @@ public static class Cli
         /// <summary>Runs driven scenarios and properties through the configured drivers, from the folder that holds .lastro/.</summary>
         public IDriveRunner Drive(Config c) => new Drivers(c.Drivers, Dir, Path.GetDirectoryName(Path.GetFullPath(Dir))!);
 
+        /// <summary>Writes config.json (without the models) and each model to docs/models/M-&lt;name&gt;.json, deleting the model files it no longer has.</summary>
         public void WriteConfig(Config c)
         {
-            var models = new JsonObject();
+            var keep = new HashSet<string>(StringComparer.Ordinal);
             foreach (var name in c.Order)
-                models[name] = c.Models.TryGetValue(name, out var m) ? LastroJson.ToNode(m) : c.Raw[name].DeepClone();
-            WriteJson(File("config.json"), With(Obj(("models", models), ("subjects", c.Subjects.DeepClone()), ("review", LastroJson.ToNode(c.Review))), c.Rest));
+            {
+                keep.Add($"M-{name}.json");
+                WriteJson(Doc("models", $"M-{name}.json"), c.Models.TryGetValue(name, out var m) ? LastroJson.ToNode(m) : c.Raw[name].DeepClone());
+            }
+            foreach (var f in JsonFiles(Doc("models")).Where(f => f.StartsWith("M-", StringComparison.Ordinal) && !keep.Contains(f)).ToList())
+                System.IO.File.Delete(Doc("models", f));
+            WriteJson(File("config.json"), With(Obj(("subjects", c.Subjects.DeepClone()), ("review", LastroJson.ToNode(c.Review))), c.Rest));
+        }
+
+        /// <summary>The folder that holds the workspace; docs/ is next to .lastro/.</summary>
+        public string Root => Path.GetDirectoryName(Path.GetFullPath(Dir))!;
+
+        /// <summary>A path inside the versioned docs folder (docs/, or the one config.json names).</summary>
+        public string Doc(params string[] parts)
+        {
+            var name = "docs";
+            if (Exists && JsonNode.Parse(System.IO.File.ReadAllText(File("config.json")))?["docs"] is JsonValue d && d.TryGetValue<string>(out var x)) name = x;
+            return Path.Combine([Root, name, .. parts]);
+        }
+
+        /// <summary>Starts the docs folder (an empty feature map) and keeps the rest of the workspace out of git: config.json stays versioned.</summary>
+        public void InitDocs()
+        {
+            if (!System.IO.File.Exists(Doc("features", "index.json"))) WriteJson(Doc("features", "index.json"), FeatureIndex([]));
+            foreach (var sub in new[] { "proposals", "models", "demonstrations" }) Directory.CreateDirectory(Doc(sub));
+            var path = Path.Combine(Root, ".gitignore");
+            var have = System.IO.File.Exists(path) ? System.IO.File.ReadAllText(path) : "";
+            var lines = have.Replace("\r\n", "\n").Split('\n');
+            var ws = Path.GetFileName(Path.GetFullPath(Dir).TrimEnd(Path.DirectorySeparatorChar));
+            var missing = new[] { $"{ws}/*", $"!{ws}/config.json" }.Where(l => !lines.Contains(l)).ToList();
+            if (missing.Count == 0) return;
+            System.IO.File.WriteAllText(path, have + (have.Length > 0 && !have.EndsWith('\n') ? "\n" : "") + string.Join("\n", missing) + "\n");
         }
 
         private static IEnumerable<string> JsonFiles(string dir) =>
             Directory.Exists(dir) ? Directory.GetFiles(dir, "*.json").Select(Path.GetFileName).OrderBy(f => f, StringComparer.Ordinal)!.Cast<string>() : [];
 
-        /// <summary>Every proof file in .lastro/proof/, with the file it came from.</summary>
-        public List<(string File, ProofEntry Proof)> ProofFiles() =>
-            JsonFiles(File("proof")).Select(f => (File("proof", f), ReadJson<ProofEntry>(File("proof", f)))).ToList();
+        private static readonly Regex FeatureDirPattern = new("^[a-z0-9]+(-[a-z0-9]+)*$");
 
-        /// <summary>
-        /// The features, each with its proofs from .lastro/proof/. A feature file that still carries a <c>proofs</c>
-        /// list (written before proofs had their own files) is read as before; a proof file with the same id wins.
-        /// </summary>
+        /// <summary>A feature's folder: docs/features/&lt;slug&gt;/.</summary>
+        public string FeatureDir(string slug) => Doc("features", slug);
+
+        /// <summary>The feature folders, in name order. Features are flat: only &lt;slug&gt;/F-&lt;slug&gt;.json directly under features/ counts.</summary>
+        public List<string> FeatureDirs() =>
+            Directory.Exists(Doc("features"))
+                ? Directory.GetDirectories(Doc("features")).Select(d => Path.GetFileName(d)!)
+                    .Where(d => FeatureDirPattern.IsMatch(d) && System.IO.File.Exists(Doc("features", d, $"F-{d}.json")))
+                    .OrderBy(d => d, StringComparer.Ordinal).ToList()
+                : [];
+
+        /// <summary>The feature map, docs/features/index.json: each entry's id, slug, name, surfaces and dependencies.</summary>
+        public List<JsonObject> Map() =>
+            System.IO.File.Exists(Doc("features", "index.json")) && JsonNode.Parse(System.IO.File.ReadAllText(Doc("features", "index.json")))?["features"] is JsonArray a
+                ? a.OfType<JsonObject>().Select(x => (JsonObject)x.DeepClone()).ToList()
+                : [];
+
+        /// <summary>The feature map: every entry in id order.</summary>
+        public static JsonObject FeatureIndex(IEnumerable<JsonObject> entries)
+        {
+            var list = new JsonArray();
+            foreach (var e in entries.OrderBy(e => S(e["id"]), StringComparer.Ordinal))
+                list.Add(Obj(("id", S(e["id"])), ("slug", S(e["slug"])), ("name", S(e["name"])), ("surfaces", e["surfaces"]?.DeepClone() ?? new JsonArray()), ("dependsOn", e["dependsOn"]?.DeepClone() ?? new JsonArray())));
+            return Obj(("features", list));
+        }
+
+        private void WriteMapEntry(string id, JsonObject? entry)
+        {
+            var map = Map().Where(e => S(e["id"]) != id).ToList();
+            if (entry is not null) map.Add(entry);
+            WriteJson(Doc("features", "index.json"), FeatureIndex(map));
+        }
+
+        /// <summary>Every proof file of every feature, with the file it came from. A proof belongs to the feature whose folder holds it.</summary>
+        public List<(string File, ProofEntry Proof)> ProofFiles() =>
+            FeatureDirs().SelectMany(d =>
+            {
+                var id = ReadJson<Feature>(Doc("features", d, $"F-{d}.json")).Id;
+                return JsonFiles(Doc("features", d, "proofs")).Select(f =>
+                {
+                    var pr = ReadJson<ProofEntry>(Doc("features", d, "proofs", f));
+                    pr.Feature = id;
+                    return (Doc("features", d, "proofs", f), pr);
+                });
+            }).ToList();
+
+        /// <summary>The features, each with the proofs in its folder's proofs/ and its surfaces and dependencies from the map.</summary>
         public List<Feature> Features()
         {
             var files = ProofFiles().Select(x => x.Proof).ToList();
-            return JsonFiles(File("features")).Select(f =>
+            var map = Map();
+            return FeatureDirs().Select(d =>
             {
-                var u = ReadJson<Feature>(File("features", f));
-                var own = files.Where(x => x.Feature == u.Id).ToList();
-                var ids = own.Select(x => x.Id).ToHashSet(StringComparer.Ordinal);
-                u.Proofs = [.. u.Proofs.Where(x => !ids.Contains(x.Id)), .. own];
+                var u = ReadJson<Feature>(Doc("features", d, $"F-{d}.json"));
+                if (map.FirstOrDefault(e => S(e["id"]) == u.Id) is { } links)
+                {
+                    if (links["surfaces"] is JsonArray { Count: > 0 } sf) u.Surfaces = LastroJson.FromNode<List<Surface>>(sf);
+                    if (links["dependsOn"] is JsonArray { Count: > 0 } dp) u.DependsOn = LastroJson.FromNode<List<string>>(dp);
+                }
+                u.Proofs = [.. files.Where(x => x.Feature == u.Id)];
                 return u;
             }).ToList();
         }
 
-        /// <summary>Writes a feature without its proofs, each proof to its own file, and deletes the files of proofs it no longer has.</summary>
+        /// <summary>A feature's F-&lt;slug&gt;.json: every field but its proofs (in proofs/) and its links (in the map), in the same order in every SDK.</summary>
+        public static JsonObject FeatureFile(Feature u) =>
+            Obj(("id", u.Id), ("slug", u.Slug), ("name", u.Name), ("description", u.Description), ("history", LastroJson.ToNode(u.History ?? [])));
+
+        /// <summary>A proof as its feature's folder stores it: the folder names the feature, so the file does not.</summary>
+        public static JsonObject ProofFile(ProofEntry pr)
+        {
+            var o = (JsonObject)LastroJson.ToNode(pr)!;
+            o.Remove("feature");
+            if (o["because"] is JsonArray { Count: 0 }) o.Remove("because");
+            if (o["replaces"] is JsonArray { Count: 0 }) o.Remove("replaces");
+            return o;
+        }
+
+        /// <summary>Writes a feature's folder: F-&lt;slug&gt;.json, each proof to proofs/, deleting the proof files it no longer has; then its entry in the map.</summary>
         public void WriteFeature(Feature u)
         {
-            WriteJson(File("features", Proposals.FileNameOf(u.Id, u.Slug)), Obj(("id", u.Id), ("slug", u.Slug), ("name", u.Name), ("description", u.Description),
-                ("history", LastroJson.ToNode(u.History))));
+            var dir = FeatureDir(u.Slug);
+            WriteJson(Path.Combine(dir, $"F-{u.Slug}.json"), FeatureFile(u));
             var keep = new HashSet<string>(StringComparer.Ordinal);
             foreach (var pr in u.Proofs)
             {
-                var path = File("proof", Proposals.FileNameOf(pr.Id, pr.Slug));
+                var path = Path.Combine(dir, "proofs", Proposals.FileNameOf(pr.Id));
                 keep.Add(path);
-                WriteJson(path, pr);
+                WriteJson(path, ProofFile(pr));
             }
-            foreach (var x in ProofFiles().Where(x => x.Proof.Feature == u.Id && !keep.Contains(x.File))) System.IO.File.Delete(x.File);
+            foreach (var f in JsonFiles(Path.Combine(dir, "proofs")).Select(f => Path.Combine(dir, "proofs", f)).Where(f => !keep.Contains(f)).ToList())
+                System.IO.File.Delete(f);
+            WriteMapEntry(u.Id, Obj(("id", u.Id), ("slug", u.Slug), ("name", u.Name), ("surfaces", LastroJson.ToNode(u.Surfaces ?? [])), ("dependsOn", LastroJson.ToNode(u.DependsOn ?? []))));
         }
 
+        /// <summary>Deletes a feature's whole folder, its proofs and demonstrations with it, and its entry in the map.</summary>
         public void RemoveFeature(Feature u)
         {
-            System.IO.File.Delete(File("features", Proposals.FileNameOf(u.Id, u.Slug)));
-            foreach (var x in ProofFiles().Where(x => x.Proof.Feature == u.Id)) System.IO.File.Delete(x.File);
+            var dir = FeatureDir(u.Slug);
+            if (Directory.Exists(dir)) Directory.Delete(dir, recursive: true);
+            WriteMapEntry(u.Id, null);
+        }
+
+        /// <summary>Replaces a feature's demonstrations/ with these files (the after of the proposal that changed it).</summary>
+        public void WriteDemonstrations(string slug, IEnumerable<string> files)
+        {
+            var dir = Path.Combine(FeatureDir(slug), "demonstrations");
+            if (Directory.Exists(dir)) Directory.Delete(dir, recursive: true);
+            foreach (var f in files)
+            {
+                Directory.CreateDirectory(dir);
+                System.IO.File.Copy(f, Path.Combine(dir, Path.GetFileName(f)), overwrite: true);
+            }
         }
 
         public List<Proposal> All() => JsonFiles(File("proposals")).Select(f => ReadJson<Proposal>(File("proposals", f))).ToList();
 
-        public string NextProposalId() => Proposals.NextId("P", Directory.Exists(File("proposals"))
-            ? Directory.GetFiles(File("proposals")).Select(f => Regex.Match(Path.GetFileName(f), "^(P-\\d+)-")).Where(m => m.Success).Select(m => m.Groups[1].Value)
-            : []);
-
-        /// <summary>A proposal by id ("P-001", "1") or slug; without one, the latest that is not applied or closed.</summary>
+        /// <summary>A proposal by id ("P-&lt;slug&gt;") or slug; without one, the latest that is not applied or closed.</summary>
         public Proposal Proposal(string? reference)
         {
             var all = All();
             if (string.IsNullOrEmpty(reference))
                 return all.LastOrDefault(p => p.Status is not ("applied" or "closed")) ?? throw new ExitException(2, Obj(("error", "no open proposal: run `lastro propose <prose-file>`")));
-            var id = int.TryParse(reference, NumberStyles.None, CultureInfo.InvariantCulture, out var n) ? $"P-{n:000}" : reference;
-            return all.FirstOrDefault(p => p.Id == id || p.Slug == reference) ?? throw new ExitException(2, Obj(("error", $"no proposal {reference}")));
+            return all.FirstOrDefault(p => p.Id == reference || p.Slug == reference) ?? throw new ExitException(2, Obj(("error", $"no proposal {reference}")));
         }
 
-        public string ProposalPath(Proposal p, string ext) => File("proposals", $"{p.Id}-{p.Slug}{ext}");
+        /// <summary>A proposal's local file (.lastro/proposals/P-&lt;slug&gt;&lt;ext&gt;); its prose, ".md", is the versioned docs/proposals/P-&lt;slug&gt;.md.</summary>
+        public string ProposalPath(Proposal p, string ext) => ext == ".md" ? Doc("proposals", $"{p.Id}.md") : File("proposals", $"{p.Id}{ext}");
 
-        /// <summary>Writes a proposal, and logs its stage in <c>&lt;id&gt;-&lt;slug&gt;.stages.jsonl</c> when the stage changed (P-017).</summary>
+        /// <summary>Writes a proposal and its Markdown, and logs its stage in <c>P-&lt;slug&gt;.stages.jsonl</c> when the stage changed (P-017).</summary>
         public void WriteProposal(Proposal p)
         {
             var path = ProposalPath(p, ".json");
@@ -274,11 +373,14 @@ public static class Cli
             if (System.IO.File.Exists(path))
                 try { before = ReadJson<Proposal>(path); } catch (System.Text.Json.JsonException) { }
             WriteJson(path, p);
+            var md = ProposalPath(p, ".md");
+            Directory.CreateDirectory(Path.GetDirectoryName(md)!);
+            System.IO.File.WriteAllText(md, ProposalDoc.Markdown(p));
             var record = ProposalStages.RecordOf(before, p, DateTime.UtcNow.ToString("yyyy-MM-dd'T'HH:mm:ss.fff'Z'", CultureInfo.InvariantCulture));
             if (record is not null) System.IO.File.AppendAllText(ProposalPath(p, ".stages.jsonl"), LastroJson.Serialize(record) + "\n");
         }
 
-        /// <summary>Adds one line to <c>&lt;id&gt;-&lt;slug&gt;.runs.jsonl</c>: every prove run, with its time and commit.</summary>
+        /// <summary>Adds one line to <c>P-&lt;slug&gt;.runs.jsonl</c>: every prove run, with its time and commit.</summary>
         public void AppendRun(Proposal p, ProposalRun run)
         {
             var path = ProposalPath(p, ".runs.jsonl");
@@ -582,7 +684,8 @@ public static class Cli
                     }
                     if (args.Flags.ContainsKey("submitter-cannot-approve")) cfg.Review.SubmitterCanApprove = false;
                     ws.WriteConfig(cfg);
-                    return (0, Obj(("status", "initialized"), ("dir", ws.Dir), ("models", Strings(cfg.Order)), ("subjects", Strings(cfg.Subjects.Select(kv => kv.Key))),
+                    ws.InitDocs();
+                    return (0, Obj(("status", "initialized"), ("dir", ws.Dir), ("docs", ws.Doc()), ("models", Strings(cfg.Order)), ("subjects", Strings(cfg.Subjects.Select(kv => kv.Key))),
                         ("review", LastroJson.ToNode(cfg.Review))));
                 }
                 case "propose":
@@ -592,20 +695,21 @@ public static class Cli
                     var proseFile = Path.GetFullPath(rest[0]);
                     var text = File.ReadAllText(proseFile);
                     if (args.Flags.TryGetValue("section", out var section)) text = Section(text, section);
-                    var prose = text.Trim();
+                    var prose = ProposalDoc.ProseOf(text);
                     var features = ws.Features();
-                    // A prose file already in .lastro/proposals/ named <id>-<slug>.md names its proposal: re-extract it if it exists.
-                    var inProposals = Path.GetDirectoryName(proseFile) == ws.File("proposals");
-                    var named = inProposals ? Regex.Match(Path.GetFileName(proseFile), "^(P-\\d+)-([a-z0-9]+(?:-[a-z0-9]+)*)\\.md$") : Match.Empty;
+                    // A prose file in docs/proposals/ named P-<slug>.md names its proposal: re-extract it if it exists.
+                    var named = Path.GetDirectoryName(proseFile) == ws.Doc("proposals") ? Regex.Match(Path.GetFileName(proseFile), "^(P-[a-z0-9]+(?:-[a-z0-9]+)*)\\.md$") : Match.Empty;
                     var all = ws.All();
                     Proposal? previous = args.Flags.TryGetValue("proposal", out var pref) ? ws.Proposal(pref)
                         : named.Success ? all.FirstOrDefault(x => x.Id == named.Groups[1].Value) : null;
-                    var id = previous?.Id ?? (named.Success ? named.Groups[1].Value : ws.NextProposalId());
+                    var id = previous?.Id ?? (named.Success ? named.Groups[1].Value : "");
                     var submittedBy = args.Flags.GetValueOrDefault("as") ?? previous?.SubmittedBy;
                     if (string.IsNullOrEmpty(submittedBy)) submittedBy = Environment.GetEnvironmentVariable("LASTRO_USER");
                     if (string.IsNullOrEmpty(submittedBy)) submittedBy = "submitter";
                     var warnings = new List<string>();
-                    var p = await Proposals.ExtractAsync(PickAsk(args, ws.Dir), new ProposeInput(id, prose, submittedBy, features, cfg.Review, Proposals.ReservedFeatureIds(all, id), previous, cfg.Models, warnings)).ConfigureAwait(false);
+                    var p = await Proposals.ExtractAsync(PickAsk(args, ws.Dir), new ProposeInput(id, prose, submittedBy, features, cfg.Review, previous, cfg.Models, warnings)).ConfigureAwait(false);
+                    if (previous is null && all.Any(x => x.Id == p.Id))
+                        throw new ExitException(2, Obj(("error", $"{p.Id} already exists: a proposal's slug is unique; re-extract it with --proposal {p.Id} or name this one differently")));
                     if (previous is not null)
                     {
                         p = Proposals.CarryReview(previous, p);
@@ -613,14 +717,8 @@ public static class Cli
                         if (Proposals.Pending(p).Count == 0 && string.IsNullOrEmpty(p.Hash)) p = Proposals.Approve(p, features);
                         p.Slug = previous.Slug; // slugs are stable
                     }
-                    else if (named.Success) p.Slug = named.Groups[2].Value;
+                    else if (named.Success) p.Slug = Proposals.SlugOfId(named.Groups[1].Value); // the file's name is the proposal's slug
                     ws.WriteProposal(p);
-                    var md = ws.ProposalPath(p, ".md");
-                    if (md != proseFile)
-                    {
-                        File.WriteAllText(md, prose + "\n");
-                        if (inProposals && !named.Success) File.Delete(proseFile); // a draft in .lastro/proposals/ becomes <id>-<slug>.md
-                    }
                     var body = With(Obj(("status", "proposed"), ("file", ws.ProposalPath(p, ".json"))), Summary(p, features));
                     if (warnings.Count > 0) body["warnings"] = Strings(warnings);
                     return (Proposals.Pending(p).Count == 0 ? 0 : 1, body);
@@ -744,7 +842,7 @@ public static class Cli
                     ProofEntry? found = null;
                     foreach (var p in ws.All()) found = p.Proofs.FirstOrDefault(x => x.Id == id) ?? found;
                     found = ws.Features().SelectMany(u => u.Proofs).FirstOrDefault(x => x.Id == id) ?? found;
-                    if (found is null) throw new ExitException(1, Obj(("status", "not-found"), ("error", $"no proof {id} in .lastro/proposals or .lastro/proof")));
+                    if (found is null) throw new ExitException(1, Obj(("status", "not-found"), ("error", $"no proof {id} in the open proposals or in docs/features")));
                     var r = Notation.Render(found, models.TryGetValue(found.Model, out var m) ? m : null);
                     var body = Obj(("status", "show"), ("proof", id), ("text", r.Text));
                     if (args.Flags.ContainsKey("json")) body["lines"] = new JsonArray([.. r.Lines.Select(l => (JsonNode)Obj(("line", l.Line), ("quote", l.Quote)))]);
@@ -847,7 +945,13 @@ public static class Cli
                     var p = ws.Proposal(Arg(rest, 0));
                     var applied = Proposals.Apply(p, features);
                     foreach (var u in features.Where(u => applied.Removed.Contains(u.Id))) ws.RemoveFeature(u);
-                    foreach (var u in applied.Features.Where(u => applied.Written.Contains(u.Id))) ws.WriteFeature(u);
+                    foreach (var u in applied.Features.Where(u => applied.Written.Contains(u.Id)))
+                    {
+                        ws.WriteFeature(u);
+                        // The after demonstrations become the feature's current ones: the before of its next change.
+                        var after = (p.Snapshots ?? []).Where(x => x.Feature == u.Id && x.Side == "after").Select(x => ws.File(x.Path)).Where(File.Exists).ToList();
+                        if (after.Count > 0) ws.WriteDemonstrations(u.Slug, after);
+                    }
                     ws.WriteProposal(applied.Proposal);
                     var receipt = WriteReceipt(ws, applied.Proposal, features);
                     return (0, Obj(("status", "applied"), ("proposal", p.Id), ("written", Strings(applied.Written)), ("removed", Strings(applied.Removed)),

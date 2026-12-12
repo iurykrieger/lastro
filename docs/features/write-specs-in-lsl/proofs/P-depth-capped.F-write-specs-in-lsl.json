@@ -1,0 +1,33 @@
+{
+  "id": "P-depth-capped.F-write-specs-in-lsl",
+  "slug": "depth-capped",
+  "name": "Recursion is capped at depth 64",
+  "description": "Evaluating an expression nested deeper than 64 levels is an error.",
+  "model": "lsl_eval",
+  "subject": "lsl_eval",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "gt",
+      "args": [
+        {
+          "var": "in.depth"
+        },
+        {
+          "const": 64
+        }
+      ]
+    },
+    "ensures": {
+      "var": "out.error"
+    },
+    "assumptions": []
+  },
+  "because": [
+    "recursion capped at depth 64",
+    "recursion capped at depth 64"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

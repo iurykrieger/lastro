@@ -1,0 +1,14 @@
+{
+  "model": "docs_apply",
+  "fields": {
+    "in.change": "enum[\"add\",\"modify\"]",
+    "in.demonstrations": "bool",
+    "out.demonstrations": "int[0..1]",
+    "out.featureFile": "bool",
+    "out.indexed": "bool",
+    "out.mdCopiesFeature": "bool",
+    "out.mdIds": "bool",
+    "out.proofFile": "bool",
+    "out.recordOutOfDocs": "bool"
+  }
+}

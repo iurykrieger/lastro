@@ -159,13 +159,12 @@ export interface SurveyOut {
 }
 
 export interface SurveyInput {
-  id: string;
+  /** The proposal's id; without one, `P-<slug>` from the survey's slug. */
+  id?: string;
   digest: RepoDigest;
   submittedBy: string;
   features: Feature[];
   policy: ProposalPolicy;
-  /** Feature ids other open proposals reserved (see reservedFeatureIds). */
-  reserved?: string[];
   /** Models and subjects already declared in `.lastro/config.json`. */
   config: { models: Record<string, Model | MachineModel>; subjects: Record<string, SubjectDecl> };
 }
@@ -332,7 +331,7 @@ export function proposalFromSurvey(input: SurveyInput, out: SurveyOut): Proposal
     decisions: (out.decisions ?? []).map((d) => ({ slug: d.slug, name: d.name, question: d.question, options: d.options, recommended: d.recommended, intents: d.behaviors })),
     notPromised: (out.notCovered ?? []).map((n) => `Not covered: ${n.path} (${n.reason})`),
   };
-  const p = proposalFromExtraction({ id: input.id, prose, submittedBy: input.submittedBy, features, policy: input.policy, ...(input.reserved ? { reserved: input.reserved } : {}) }, propose);
+  const p = proposalFromExtraction({ ...(input.id ? { id: input.id } : {}), prose, submittedBy: input.submittedBy, features, policy: input.policy }, propose);
   p.intents.forEach((it, k) => (it.grounds = grounds[k]));
   p.origin = { kind: "bootstrap", head: digest.head, digest: digest.hash, scope: [...digest.scope] };
   if (Object.keys(setup.models).length || Object.keys(setup.subjects).length) p.setup = setup;

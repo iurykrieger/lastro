@@ -271,7 +271,7 @@ export function Quickstart() {
             and writes the answer to the path given. Ours adds one feature through four intents, and asks one question the prose leaves open:
           </P>
           <Code lang="json" title=".lastro/llm/extract-….answer.json" code={proposeAnswer} />
-          <P>Run the same command again. The proposal is <C>P-001</C>, in <C>.lastro/proposals/</C>:</P>
+          <P>Run the same command again. The proposal is <C>P-shipping-fee</C>, named by the slug of the answer: its text goes to <C>docs/proposals/P-shipping-fee.md</C>, and the proposal itself, with its review, to <C>.lastro/proposals/</C>:</P>
           <Code lang="bash" code={`$ lastro propose prose.md --as ana`} />
           <Code lang="json" title="stdout · exit 1 (review pending)" code={OUT.proposed} />
         </Step>
@@ -280,14 +280,14 @@ export function Quickstart() {
           <P>Answer the decision and approve the intents. Each command signs with the reviewer's name; once nothing is pending, the proposal is approved.</P>
           <Code
             lang="bash"
-            code={`$ lastro review P-001 --as ana answer D1 1      # "After discounts"
-$ lastro review P-001 --as ana approve-all`}
+            code={`$ lastro review P-shipping-fee --as ana answer D1 1      # "After discounts"
+$ lastro review P-shipping-fee --as ana approve-all`}
           />
           <Code lang="json" title="stdout · exit 0" code={OUT.reviewed} />
         </Step>
 
         <Step title="Derive the proofs">
-          <Code lang="bash" code={`$ lastro derive P-001`} />
+          <Code lang="bash" code={`$ lastro derive P-shipping-fee`} />
           <P>
             This is the second AI step, so it exits 3 with a <C>derive</C> request. Once answered, the CLI validates the proofs (only approved intents, only model
             variables, every intent covered) and checks them for contradictions:
@@ -298,29 +298,29 @@ $ lastro review P-001 --as ana approve-all`}
         <Step title="Prove the code">
           <P>Someone (a coding agent, or you) wrote this implementation. It has an off-by-one:</P>
           <Code lang="js" title="shipping-buggy.mjs" code={buggy} />
-          <Code lang="bash" code={`$ lastro prove P-001 ./shipping-buggy.mjs`} />
+          <Code lang="bash" code={`$ lastro prove P-shipping-fee ./shipping-buggy.mjs`} />
           <Code lang="json" title="stdout · exit 1" code={OUT.notProved} />
           <P>
-            Lastro checked all 402 inputs in both engines and found the one that breaks PF-01. <C>lastro feedback P-001</C> prints the same failures as a brief you
+            Lastro checked all 402 inputs in both engines and found the one that breaks <C>P-free-from-100.F-charge-shipping</C>. <C>lastro feedback P-shipping-fee</C> prints the same failures as a brief you
             can paste into any coding agent.
           </P>
         </Step>
 
         <Step title="Fix it and prove again">
-          <Code lang="bash" code={`$ lastro prove P-001 ./shipping.mjs`} />
+          <Code lang="bash" code={`$ lastro prove P-shipping-fee ./shipping.mjs`} />
           <Code lang="json" title="stdout · exit 0" code={OUT.proved} />
           <P>
             The receipt next to the proposal is ready for the pull request:
           </P>
-          <Code lang="markdown" title=".lastro/proposals/P-001-shipping-fee.receipt.md" code={RECEIPT} wrap={false} />
+          <Code lang="markdown" title=".lastro/proposals/P-shipping-fee.receipt.md" code={RECEIPT} wrap={false} />
         </Step>
 
         <Step title="Apply it">
-          <Code lang="bash" code={`$ lastro apply P-001`} />
+          <Code lang="bash" code={`$ lastro apply P-shipping-fee`} />
           <Code lang="json" title="stdout · exit 0" code={OUT.applied} />
-          <P>The feature now exists, and its four proofs, each in its own file in <C>.lastro/proof/</C>, are what every later change is checked against:</P>
-          <Code lang="json" title=".lastro/features/F-001-charge-shipping.json" code={FEATURE} />
-          <Code lang="json" title=".lastro/proof/P-001.PF-01-free-from-100.json" code={PROOF} />
+          <P>The feature now exists, and its four proofs, each in its own file in the feature's folder, are what every later change is checked against:</P>
+          <Code lang="json" title="docs/features/charge-shipping/F-charge-shipping.json" code={FEATURE} />
+          <Code lang="json" title="docs/features/charge-shipping/proofs/P-free-from-100.F-charge-shipping.json" code={PROOF} />
         </Step>
       </Steps>
 
@@ -337,7 +337,7 @@ $ lastro review P-001 --as ana approve-all`}
           The decision about discounts did not become code. It became a fact the team chose, recorded in the approved proposal.
         </li>
         <li>
-          The next change to shipping starts from <C>F-001</C>: an intent that changes the threshold must list PF-01 as a proof it replaces, and every other proof
+          The next change to shipping starts from <C>F-charge-shipping</C>: an intent that changes the threshold must list <C>P-free-from-100.F-charge-shipping</C> as a proof it replaces, and every other proof
           of the feature keeps running as a regression test.
         </li>
       </Ul>

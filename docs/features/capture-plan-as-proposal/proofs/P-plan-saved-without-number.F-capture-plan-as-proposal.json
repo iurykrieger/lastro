@@ -1,0 +1,49 @@
+{
+  "id": "P-plan-saved-without-number.F-capture-plan-as-proposal",
+  "slug": "plan-saved-without-number",
+  "name": "O plano salvo não recebe número",
+  "description": "Ao sair do modo de plano com ExitPlanMode, o plano é salvo como proposta sem número, haja ou não propostas anteriores, e o agente é lembrado de propor antes de editar.",
+  "intent": "P-version-only-the-regression-in-docs.I-16",
+  "model": "plan_to_proposal",
+  "subject": "plan_to_proposal",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "in.tool"
+        },
+        {
+          "const": "ExitPlanMode"
+        }
+      ]
+    },
+    "ensures": {
+      "op": "and",
+      "args": [
+        {
+          "var": "out.saved"
+        },
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "out.id"
+            },
+            {
+              "const": 0
+            }
+          ]
+        },
+        {
+          "var": "out.reminder"
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

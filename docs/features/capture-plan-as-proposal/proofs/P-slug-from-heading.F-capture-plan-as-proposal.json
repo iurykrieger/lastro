@@ -1,0 +1,42 @@
+{
+  "id": "P-slug-from-heading.F-capture-plan-as-proposal",
+  "slug": "slug-from-heading",
+  "name": "The slug comes from the first heading",
+  "description": "The saved proposal's slug is taken from the plan's first heading.",
+  "model": "plan_to_proposal",
+  "subject": "plan_to_proposal",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "and",
+      "args": [
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "in.tool"
+            },
+            {
+              "const": "ExitPlanMode"
+            }
+          ]
+        },
+        {
+          "var": "in.heading"
+        }
+      ]
+    },
+    "ensures": {
+      "var": "out.slugFromHeading"
+    },
+    "assumptions": []
+  },
+  "because": [
+    "When Claude Code leaves plan mode (ExitPlanMode)",
+    "its first heading",
+    "the slug taken from its first heading"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

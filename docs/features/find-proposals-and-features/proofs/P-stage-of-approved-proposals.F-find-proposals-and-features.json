@@ -1,0 +1,71 @@
+{
+  "id": "P-stage-of-approved-proposals.F-find-proposals-and-features",
+  "slug": "stage-of-approved-proposals",
+  "name": "Approved proposals are Implementing, Testing or Done",
+  "description": "An approved proposal is Implementing until a proof run, Done when the last run passed every proof, and Testing otherwise.",
+  "intent": "P-search-and-filter-proposals-and-features.I-02",
+  "model": "proposal_stage_of",
+  "subject": "proposal_stage_of",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "in",
+      "args": [
+        {
+          "var": "in.status"
+        },
+        {
+          "const": "approved"
+        },
+        {
+          "const": "proving"
+        },
+        {
+          "const": "proved"
+        }
+      ]
+    },
+    "ensures": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "out.stage"
+        },
+        {
+          "op": "ite",
+          "args": [
+            {
+              "op": "not",
+              "args": [
+                {
+                  "var": "in.ran"
+                }
+              ]
+            },
+            {
+              "const": "implementing"
+            },
+            {
+              "op": "ite",
+              "args": [
+                {
+                  "var": "in.passed"
+                },
+                {
+                  "const": "done"
+                },
+                {
+                  "const": "testing"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

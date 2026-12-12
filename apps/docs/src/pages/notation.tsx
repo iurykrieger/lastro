@@ -13,10 +13,10 @@ export function ConceptNotation() {
 
       <H2>One proof, line by line</H2>
       <P>
-        The quickstart's third proof, as <C>lastro show P-001.PF-03</C> prints it. The intent it checks is "A non-member order under 100 pays a shipping fee of
+        The quickstart's third proof, as <C>lastro show P-non-member-pays-15.F-charge-shipping</C> prints it. The intent it checks is "A non-member order under 100 pays a shipping fee of
         exactly 15."
       </P>
-      <Code lang="text" title="lastro show P-001.PF-03" code={SHOW} />
+      <Code lang="text" title="lastro show P-non-member-pays-15.F-charge-shipping" code={SHOW} />
       <Ul>
         <li>
           <C>proof … on …</C> names the proof and the <A to="concepts/spec">model</A> it talks about.
@@ -41,7 +41,7 @@ export function ConceptNotation() {
         <C>--json</C> returns the same text with the map from each condition line to its quote, which the <A to="plugins/review-app">review app</A> uses to
         highlight the words when you hover or focus a condition:
       </P>
-      <Code lang="json" title="lastro show P-001.PF-03 --json" code={OUT.showJson} />
+      <Code lang="json" title="lastro show P-non-member-pays-15.F-charge-shipping --json" code={OUT.showJson} />
 
       <H2>Operators</H2>
       <P>Operators print as words or plain signs. From loosest to tightest:</P>
@@ -75,24 +75,24 @@ export function ConceptNotation() {
         A scenario is one concrete example: <C>given</C> lists its input, one field per line in alphabetical order, and <C>expect</C> what the output must
         satisfy. It is evidence, never proof. Its one quote sits above <C>given</C>.
       </P>
-      <Code lang="text" title="lastro show P-001.PF-04" code={SCENARIO_TEXT} />
+      <Code lang="text" title="lastro show P-guest-with-40.F-charge-shipping" code={SCENARIO_TEXT} />
 
       <H2>State machines, driven scenarios and properties</H2>
       <P>
         A clause over a state-machine model reads by its kind: an invariant under <C>always</C>, a state that must be reachable under <C>reachable</C>,
         and a step as <C>when</C> (the state before and the event, as <C>input.*</C>) and <C>after each step</C> (the next state, as <C>output.*</C>).
       </P>
-      <Code lang="text" title="lastro show P-006.PF-03" code={MACHINE_TEXT} />
+      <Code lang="text" title="lastro show P-counter-steps.F-order-counter" code={MACHINE_TEXT} />
       <P>
         A driven scenario names the surface it runs on, then its steps, numbered, each with what it does and what must be seen, one quote per step. It is
         evidence, never proof.
       </P>
-      <Code lang="text" title="lastro show P-006.PF-07" code={DRIVEN_TEXT} />
+      <Code lang="text" title="lastro show P-orders-listed.F-orders-page" code={DRIVEN_TEXT} />
       <P>
         A property names its surface, the actions its fixed-seed sequences pick from (as JSON), and under <C>always</C> the invariant that must hold after
         every action.
       </P>
-      <Code lang="text" title="lastro show P-006.PF-09" code={PROPERTY_TEXT} />
+      <Code lang="text" title="lastro show P-cart-round-trip.F-cart-api" code={PROPERTY_TEXT} />
 
       <H2>Where the quotes come from</H2>
       <P>
@@ -113,7 +113,7 @@ export function ConceptNotation() {
       <P>Where you see it:</P>
       <Ul>
         <li>
-          <C>lastro show &lt;proof-id&gt;</C> (the same in the Go and .NET CLIs), for a proof of <C>.lastro/proof/</C> or of a proposal.
+          <C>lastro show &lt;proof-id&gt;</C> (the same in the Go and .NET CLIs), for a proof in a feature's <C>proofs/</C> or in a proposal.
         </li>
         <li>
           The <A to="concepts/receipts">receipt</A>, in a code block under each proof.

@@ -221,8 +221,8 @@ public class CoreTests
         Assert.Equal(json, LastroJson.Serialize(Lsl.Parse(json)));
     }
 
-    /// <summary>P-011: a renumbered added feature keeps the review (matched by slug), and an approved intent whose
-    /// text changed comes back with the approved wording as Previous, cleared by the next review.</summary>
+    /// <summary>P-011: the same extraction keeps the review, and an approved intent whose text changed comes back with
+    /// the approved wording as Previous, cleared by the next review. P-026: ids are the type prefix and the slug.</summary>
     [Fact]
     public void CarriedReviewMatchesBySlugAndKeepsThePreviousWording()
     {
@@ -231,9 +231,12 @@ public class CoreTests
         var input = new ProposeInput("P-001", File.ReadAllText(Path.Combine(shipping, "prose.md")), "ana", [], new ProposalPolicy());
         var reviewed = Proposals.Review(Proposals.FromExtraction(input, answer), "ana").ApproveAll().Done();
 
-        var renumbered = Proposals.CarryReview(reviewed, Proposals.FromExtraction(input with { Reserved = ["F-001"] }, answer));
-        Assert.Equal("F-002", renumbered.Features[0].Feature);
-        Assert.All(renumbered.Intents, i => { Assert.Equal("approved", i.Status); Assert.Null(i.Previous); });
+        var same = Proposals.CarryReview(reviewed, Proposals.FromExtraction(input, answer));
+        Assert.Equal("F-charge-shipping", same.Features[0].Feature);
+        Assert.All(same.Intents, i => { Assert.Equal("approved", i.Status); Assert.Null(i.Previous); });
+        var bySlug = Proposals.FromExtraction(input with { Id = "" }, answer);
+        Assert.Equal("P-shipping-fee", bySlug.Id);
+        Assert.Equal("P-shipping-fee.I-01", bySlug.Intents[0].Id);
 
         var edited = answer.DeepClone();
         var old = edited["intents"]![0]!["description"]!.GetValue<string>();

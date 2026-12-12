@@ -1,9 +1,0 @@
-{
-  "model": "find_read_only",
-  "fields": {
-    "in.op": "enum[\"search\",\"filter\",\"count\",\"address\",\"describe\"]",
-    "in.page": "enum[\"proposals\",\"features\"]",
-    "out.typeOnly": "bool",
-    "out.unchanged": "bool"
-  }
-}

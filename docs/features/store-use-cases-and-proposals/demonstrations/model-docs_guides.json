@@ -1,0 +1,9 @@
+{
+  "model": "docs_guides",
+  "fields": {
+    "in.kind": "enum[\"ui\",\"flow\",\"data\",\"logic\",\"lifecycle\",\"integration\",\"api\",\"command\",\"tests\"]",
+    "in.named": "bool",
+    "out.count": "int[0..1]",
+    "out.found": "bool"
+  }
+}

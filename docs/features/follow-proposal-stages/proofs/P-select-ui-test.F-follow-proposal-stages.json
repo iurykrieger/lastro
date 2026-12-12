@@ -1,0 +1,34 @@
+{
+  "id": "P-select-ui-test.F-follow-proposal-stages",
+  "slug": "select-ui-test",
+  "name": "Selecting a stage is tested in the review app",
+  "description": "The review app's Playwright test selects stages and lands on the review, the proofs and the receipt.",
+  "intent": "P-show-proposal-stages-as-a-graph.I-07",
+  "model": "stage_ui_tests",
+  "subject": "stage_ui_tests",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "in.test"
+        },
+        {
+          "const": "select"
+        }
+      ]
+    },
+    "ensures": {
+      "var": "out.present"
+    },
+    "assumptions": []
+  },
+  "because": [
+    "Selecting a stage",
+    "opens what belongs to it: the review, the proofs or the receipt"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

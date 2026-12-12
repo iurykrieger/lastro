@@ -1,0 +1,27 @@
+{
+  "name": "derive_into_folder",
+  "inputs": {
+    "proved": {
+      "type": "bool"
+    },
+    "codeOk": {
+      "type": "bool"
+    }
+  },
+  "outputs": {
+    "inFolder": {
+      "type": "bool"
+    },
+    "status": {
+      "type": "enum",
+      "values": [
+        "pending",
+        "passed",
+        "failed"
+      ]
+    },
+    "regression": {
+      "type": "bool"
+    }
+  }
+}

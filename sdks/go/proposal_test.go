@@ -8,34 +8,20 @@ import (
 	"testing"
 )
 
-func TestAddsNumberAfterReservedFeatureIDs(t *testing.T) {
-	var out ProposeOut
-	b, err := os.ReadFile(filepath.Join("..", "..", "apps", "docs", "examples", "shipping", "answers", "propose.json"))
+func TestIDsAreTheTypeAndTheSlug(t *testing.T) {
+	in, out := shippingExtraction(t)
+	in.ID = ""
+	p, err := ProposalFromExtraction(in, out)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if err := json.Unmarshal(b, &out); err != nil {
-		t.Fatal(err)
+	if p.ID != "P-"+out.Slug || p.Intents[0].ID != "P-"+out.Slug+".I-01" {
+		t.Fatal(p.ID, p.Intents[0].ID)
 	}
-	prose, _ := os.ReadFile(filepath.Join("..", "..", "apps", "docs", "examples", "shipping", "prose.md"))
-	in := ProposeInput{ID: "P-001", Prose: string(prose), SubmittedBy: "ana", Policy: DefaultPolicy}
-	first, err := ProposalFromExtraction(in, out)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if got := ReservedFeatureIDs([]Proposal{first}, ""); !reflect.DeepEqual(got, []string{"F-001"}) {
-		t.Fatal(got)
-	}
-	if got := ReservedFeatureIDs([]Proposal{first}, "P-001"); len(got) != 0 {
-		t.Fatal("a proposal does not reserve against itself", got)
-	}
-	in.ID, in.Reserved = "P-002", ReservedFeatureIDs([]Proposal{first}, "P-002")
-	second, err := ProposalFromExtraction(in, out)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if second.Features[0].Feature != "F-002" {
-		t.Fatal(second.Features)
+	for _, c := range p.Features {
+		if c.Feature != "F-"+c.Slug {
+			t.Fatal(c.Feature)
+		}
 	}
 }
 
@@ -53,7 +39,7 @@ func shippingExtraction(t *testing.T) (ProposeInput, ProposeOut) {
 	return ProposeInput{ID: "P-001", Prose: string(prose), SubmittedBy: "ana", Policy: DefaultPolicy}, out
 }
 
-// P-011: a renumbered added feature keeps the review (matched by slug), and an approved intent whose text
+// P-011: an approved intent whose text
 // changed comes back with the approved wording as Previous, cleared by the next review.
 func TestCarryReviewBySlugAndPrevious(t *testing.T) {
 	in, out := shippingExtraction(t)
@@ -65,15 +51,11 @@ func TestCarryReviewBySlugAndPrevious(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	in.Reserved = []string{"F-001"}
-	renumbered, err := ProposalFromExtraction(in, out)
+	same, err := ProposalFromExtraction(in, out)
 	if err != nil {
 		t.Fatal(err)
 	}
-	again := CarryProposalReview(reviewed, renumbered)
-	if again.Features[0].Feature != "F-002" {
-		t.Fatal(again.Features[0].Feature)
-	}
+	again := CarryProposalReview(reviewed, same)
 	for _, i := range again.Intents {
 		if i.Status != "approved" || i.Previous != nil {
 			t.Fatalf("%s: %s %v", i.ID, i.Status, i.Previous)
@@ -84,7 +66,6 @@ func TestCarryReviewBySlugAndPrevious(t *testing.T) {
 	_ = json.Unmarshal(raw, &edited)
 	old := edited.Intents[0].Description
 	edited.Intents[0].Description = old + " Always."
-	in.Reserved = nil
 	changed, err := ProposalFromExtraction(in, edited)
 	if err != nil {
 		t.Fatal(err)

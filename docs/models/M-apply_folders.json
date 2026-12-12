@@ -1,0 +1,30 @@
+{
+  "name": "apply_folders",
+  "inputs": {
+    "change": {
+      "type": "enum",
+      "values": [
+        "add",
+        "modify",
+        "remove"
+      ]
+    },
+    "supersede": {
+      "type": "bool"
+    }
+  },
+  "outputs": {
+    "applied": {
+      "type": "bool"
+    },
+    "folder": {
+      "type": "bool"
+    },
+    "newFile": {
+      "type": "bool"
+    },
+    "oldFile": {
+      "type": "bool"
+    }
+  }
+}

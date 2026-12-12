@@ -1,0 +1,34 @@
+{
+  "id": "P-no-outputs-rejected.F-declare-proof-model",
+  "slug": "no-outputs-rejected",
+  "name": "A model with no outputs is rejected",
+  "description": "Plan validation rejects a model with no outputs, and only then.",
+  "model": "domain_kinds",
+  "subject": "domain_kinds",
+  "check": {
+    "kind": "clause",
+    "ensures": {
+      "op": "iff",
+      "args": [
+        {
+          "var": "out.rejected"
+        },
+        {
+          "op": "not",
+          "args": [
+            {
+              "var": "in.hasOutputs"
+            }
+          ]
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "A model with no outputs is rejected by plan validation"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

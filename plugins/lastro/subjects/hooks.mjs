@@ -49,7 +49,7 @@ export function stopHook({ derived, lastRun, dirty, proves, buildFails, attempts
       proofs: derived ? [{ id: "P-001.PF-01", description: "y is x", intent: "P-001.I-01" }] : [],
       ...(lastRun === "none" ? {} : { lastRun: { ok: lastRun === "passed", outcomes: [], regressions: [], replacedStillPass: [], unproved: [] } }),
     };
-    writeFileSync(join(dir, "proposals", "P-001-change.json"), JSON.stringify(proposal));
+    writeFileSync(join(dir, "proposals", "P-001.json"), JSON.stringify(proposal));
     mkdirSync(join(dir, "plugin"), { recursive: true });
     writeFileSync(join(dir, "plugin", "state.json"), JSON.stringify({ attempts, dirty, proposalHash: hash }));
     process.env.LASTRO_STUB_OK = proves ? "1" : "0";
@@ -73,7 +73,7 @@ export function editMarksStale({ path }) {
   return withRepo({}, (root, dir) => {
     mkdirSync(join(dir, "plugin"), { recursive: true });
     writeFileSync(join(dir, "plugin", "state.json"), JSON.stringify({ attempts: 0, dirty: false, proposalHash: null }));
-    const file = { code: join(root, "src", "fee.js"), proposal: join(dir, "proposals", "P-002-next.md") }[path];
+    const file = { code: join(root, "src", "fee.js"), proposal: join(root, "docs", "proposals", "P-next.md") }[path];
     handle("PostToolUse", { cwd: root, tool_name: "Edit", tool_input: { file_path: file } }, {});
     return { dirty: readState({ statePath: join(dir, "plugin", "state.json") }).dirty === true };
   });
@@ -100,18 +100,42 @@ export function boardMark({ verdict, beyond }) {
 
 // F-044: a plan becomes a proposal's prose.
 export function planToProposal({ tool, existing, heading }) {
-  return withRepo({}, (root, dir) => {
-    for (let k = 1; k <= existing; k++) writeFileSync(join(dir, "proposals", `P-00${k}-old-${k}.md`), "Old.\n");
+  return withRepo({}, (root) => {
+    // Proposals are named by their slug in docs/proposals/ (P-026): earlier ones are there already.
+    const proposals = join(root, "docs", "proposals");
+    mkdirSync(proposals, { recursive: true });
+    for (let k = 1; k <= existing; k++) writeFileSync(join(proposals, `P-old-${k}.md`), "Old.\n");
     const plan = heading ? "# Faster checkout\n\nMake the checkout faster." : "Make the checkout faster.\nThen ship it.";
     const out = handle("PostToolUse", { cwd: root, tool_name: tool, tool_input: { plan }, tool_response: { plan } }, {});
-    const added = readdirSync(join(dir, "proposals")).filter((f) => !/^P-00\d-old-/.test(f));
-    const m = /^P-(\d+)-(.+)\.md$/.exec(added[0] ?? "");
+    const added = readdirSync(proposals).filter((f) => !/^P-old-\d+\.md$/.test(f));
+    const m = /^P-(.+)\.md$/.exec(added[0] ?? "");
     const context = out.hookSpecificOutput?.additionalContext ?? "";
     return {
       saved: added.length === 1,
-      id: m ? Number(m[1]) : 0,
-      slugFromHeading: !!m && m[2] === "faster-checkout",
+      // Proposals have no number any more (P-026): the id is the slug, so there is no next number to report.
+      id: 0,
+      slugFromHeading: !!m && m[1] === "faster-checkout",
       reminder: /propose/.test(context) && /before/i.test(context),
+    };
+  });
+}
+
+// P-026 I-16: leaving plan mode saves the plan as docs/proposals/P-<slug>.md, the slug taken from the plan's first
+// heading; when that slug is already another proposal's (taken: how many of P-faster-checkout.md, -2, -3 exist), it
+// gets the next free suffix, and the earlier proposals are never touched.
+export function planSlug({ taken }) {
+  return withRepo({}, (root) => {
+    const proposals = join(root, "docs", "proposals");
+    mkdirSync(proposals, { recursive: true });
+    const names = ["faster-checkout", "faster-checkout-2", "faster-checkout-3"].slice(0, taken);
+    for (const n of names) writeFileSync(join(proposals, `P-${n}.md`), `Earlier ${n}.\n`);
+    const plan = "# Faster checkout\n\nMake the checkout faster.";
+    handle("PostToolUse", { cwd: root, tool_name: "ExitPlanMode", tool_input: { plan }, tool_response: { plan } }, {});
+    const added = readdirSync(proposals).filter((f) => !names.some((n) => f === `P-${n}.md`));
+    const m = /^P-(.+)\.md$/.exec(added[0] ?? "");
+    return {
+      slug: added.length === 1 && m && ["faster-checkout", "faster-checkout-2", "faster-checkout-3", "faster-checkout-4"].includes(m[1]) ? m[1] : "other",
+      kept: names.every((n) => readFileSync(join(proposals, `P-${n}.md`), "utf8") === `Earlier ${n}.\n`),
     };
   });
 }

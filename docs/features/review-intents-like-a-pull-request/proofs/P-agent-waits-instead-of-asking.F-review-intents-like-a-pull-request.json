@@ -1,0 +1,61 @@
+{
+  "id": "P-agent-waits-instead-of-asking.F-review-intents-like-a-pull-request",
+  "slug": "agent-waits-instead-of-asking",
+  "name": "The agent waits instead of asking in the chat",
+  "description": "Whenever the review is in the UI, the agent is told to say where the review is and wait, and never gets the review to ask in the chat.",
+  "intent": "P-open-review-ui.I-09",
+  "model": "review_ui_open",
+  "subject": "review_ui_open",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "and",
+      "args": [
+        {
+          "op": "not",
+          "args": [
+            {
+              "var": "in.off"
+            }
+          ]
+        },
+        {
+          "op": "or",
+          "args": [
+            {
+              "op": "not",
+              "args": [
+                {
+                  "var": "in.fresh"
+                }
+              ]
+            },
+            {
+              "var": "in.starts"
+            }
+          ]
+        }
+      ]
+    },
+    "ensures": {
+      "op": "and",
+      "args": [
+        {
+          "var": "out.waits"
+        },
+        {
+          "op": "not",
+          "args": [
+            {
+              "var": "out.asksInChat"
+            }
+          ]
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

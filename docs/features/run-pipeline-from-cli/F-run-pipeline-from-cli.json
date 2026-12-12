@@ -1,0 +1,12 @@
+{
+  "id": "F-run-pipeline-from-cli",
+  "slug": "run-pipeline-from-cli",
+  "name": "Run the pipeline from a CLI",
+  "description": "Os CLIs (lastro em TypeScript e .NET, lastro-go em Go) rodam init --model model.json [--approvals N], propose <prose-file> [--section <heading>] [--as <submitter>], status [<proposal>], review <proposal> --as <name> approve|approve-all|amend|reject|answer|comment|resolve, derive <proposal>, prove <proposal>, feedback <proposal>, apply <proposal>, regress e show <proof-id> [--json], que imprime a notação legível de uma prova da proposta aberta ou da pasta `proofs/` de uma feature em `docs/features/` (com --json, o texto e o mapa de cada linha para a sua citação). Cada um imprime um objeto JSON. O estado versionado fica em `docs/` (features com provas, mapa, propostas, guias e modelos) e em `.lastro/config.json` (subjects e o bloco de revisão); o trabalho local fica no resto do diretório do workspace (padrão .lastro, --dir para mudar): o registro das propostas com os seus receipts, e `llm/`. init cria `docs/`, põe no `.gitignore` tudo o que fica no `.lastro/` menos o `config.json`, e com --approvals escreve review.approvals. Códigos de saída: 0 ok, 1 não ok (revisão pendente, contradições, provas ou regressões falhando, apply recusado), 2 uso ou erro, 3 uma resposta do LLM é necessária. derive recusa enquanto a revisão está pendente e, em contradições, escreve as decisões devolvidas na proposta.",
+  "history": [
+    "P-use-cases-proposals-intents-proofs",
+    "P-readable-proof-notation",
+    "P-features-replace-use-cases",
+    "P-version-only-the-regression-in-docs"
+  ]
+}

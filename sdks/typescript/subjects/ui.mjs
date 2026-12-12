@@ -128,7 +128,7 @@ export async function uiReviewer({ name }) {
       const defaultFromEnv = api.snapshot().reviewer === name;
       let recorded = false;
       try {
-        const r = await api.review("P-001", api.snapshot().reviewer, { type: "approve", intent: "P-001.I-01" });
+        const r = await api.review("P-echo", api.snapshot().reviewer, { type: "approve", intent: "P-echo.I-01" });
         recorded = (r.proposal.intents[0].approvals ?? []).includes(name);
       } catch {
         recorded = false;

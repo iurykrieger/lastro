@@ -1,0 +1,28 @@
+{
+  "name": "docs_models",
+  "inputs": {
+    "models": {
+      "type": "int",
+      "min": 0,
+      "max": 2
+    }
+  },
+  "outputs": {
+    "files": {
+      "type": "int",
+      "min": 0,
+      "max": 2
+    },
+    "named": {
+      "type": "bool"
+    },
+    "inConfig": {
+      "type": "bool"
+    },
+    "read": {
+      "type": "int",
+      "min": 0,
+      "max": 2
+    }
+  }
+}

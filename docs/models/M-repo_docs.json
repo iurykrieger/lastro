@@ -1,0 +1,20 @@
+{
+  "name": "repo_docs",
+  "inputs": {
+    "part": {
+      "type": "enum",
+      "values": [
+        "tracked",
+        "index",
+        "proposals",
+        "models",
+        "ids"
+      ]
+    }
+  },
+  "outputs": {
+    "holds": {
+      "type": "bool"
+    }
+  }
+}

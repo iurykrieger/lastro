@@ -268,7 +268,8 @@ public sealed class ProposalException(IReadOnlyList<string> problems) : Exceptio
 
 /// <summary>The input of a proposal's extraction.</summary>
 /// <remarks><paramref name="Models"/> are the models views may name; <paramref name="Warnings"/>, when given, receives one line per dropped view.</remarks>
-public sealed record ProposeInput(string Id, string Prose, string SubmittedBy, IReadOnlyList<Feature> Features, ProposalPolicy Policy, IReadOnlyList<string>? Reserved = null, Proposal? Previous = null,
+/// <remarks>An empty <paramref name="Id"/> is <c>P-&lt;slug&gt;</c> from the answer's slug.</remarks>
+public sealed record ProposeInput(string Id, string Prose, string SubmittedBy, IReadOnlyList<Feature> Features, ProposalPolicy Policy, Proposal? Previous = null,
     IReadOnlyDictionary<string, Model>? Models = null, List<string>? Warnings = null);
 
 /// <summary>What proofs may name: the declared models (in config order) and subjects.</summary>
@@ -291,17 +292,20 @@ public static partial class Proposals
 
     private static string Pad(int n, int width) => n.ToString(CultureInfo.InvariantCulture).PadLeft(width, '0');
 
-    /// <summary>The next free number after every id ("F-001" style). Numbers are never reused.</summary>
-    public static string NextId(string prefix, IEnumerable<string> ids)
-    {
-        var re = new Regex($"^{prefix}-(\\d+)$", RegexOptions.CultureInvariant);
-        var max = 0;
-        foreach (var id in ids)
-            if (re.Match(id) is { Success: true } m) max = Math.Max(max, int.Parse(m.Groups[1].Value, CultureInfo.InvariantCulture));
-        return $"{prefix}-{Pad(max + 1, 3)}";
-    }
+    /// <summary>A feature's id: its type prefix and its slug (<c>F-extract-intents</c>). Ids carry no number.</summary>
+    public static string FeatureIdOf(string slug) => $"F-{slug}";
 
-    public static string FileNameOf(string id, string slug) => $"{id}-{slug}.json";
+    /// <summary>A proposal's id: <c>P-&lt;proposal-slug&gt;</c>.</summary>
+    public static string ProposalIdOf(string slug) => $"P-{slug}";
+
+    /// <summary>A proof's id: its slug and the feature it guards, <c>P-&lt;proof-slug&gt;.F-&lt;feature-slug&gt;</c>.</summary>
+    public static string ProofIdOf(string slug, string feature) => $"P-{slug}.{feature}";
+
+    /// <summary>The slug inside a prefixed id (<c>F-extract-intents</c> -> <c>extract-intents</c>).</summary>
+    public static string SlugOfId(string id) => Regex.Replace(id, "^[A-Z]-", "");
+
+    /// <summary>A proof's file name in its feature's proofs/: <c>&lt;proof-id&gt;.json</c>.</summary>
+    public static string FileNameOf(string id) => $"{id}.json";
 
     /// <summary>sha256 over the canonical features without their proofs: what the prose was read against.</summary>
     public static string BaselineOf(IEnumerable<Feature> features)
@@ -323,11 +327,6 @@ public static partial class Proposals
         return m.Success ? new SourceSpan { Quote = m.Value, Start = m.Index, End = m.Index + m.Length } : null;
     }
 
-    /// <summary>Feature ids reserved by the adds of proposals that are not applied or closed (excluding <paramref name="except"/>).</summary>
-    public static List<string> ReservedFeatureIds(IEnumerable<Proposal> proposals, string? except = null) =>
-        proposals.Where(p => p.Id != except && p.Status != "applied" && p.Status != "closed")
-            .SelectMany(p => p.Features.Where(c => c.Change == "add").Select(c => c.Feature)).ToList();
-
     private static string S(JsonNode? n) => n is JsonValue v && v.GetValueKind() == JsonValueKind.String ? v.GetValue<string>() : "";
 
     private static int I(JsonNode? n) => n is JsonValue v && v.GetValueKind() == JsonValueKind.Number ? (int)v.GetValue<double>() : 0;
@@ -343,18 +342,18 @@ public static partial class Proposals
     public static Proposal FromExtraction(ProposeInput input, JsonNode? answer)
     {
         var o = answer as JsonObject ?? throw new ProposalException(["the extraction is not a JSON object"]);
-        var (id, prose, features) = (input.Id, input.Prose, input.Features);
+        var (prose, features) = (input.Prose, input.Features);
+        var id = string.IsNullOrEmpty(input.Id) ? ProposalIdOf(S(o["slug"])) : input.Id;
         var problems = new List<string>();
         Feature? BySlug(string s) => features.FirstOrDefault(u => u.Slug == s);
         var reserved = new List<(string Slug, string Id)>();
-        var next = int.Parse(NextId("F", features.Select(u => u.Id).Concat(input.Reserved ?? []))[2..], CultureInfo.InvariantCulture);
         string? UcId(string slug, string change)
         {
             if (BySlug(slug) is { } e) return e.Id;
             if (change != "add") return null;
             var r = reserved.FirstOrDefault(x => x.Slug == slug);
             if (r.Id is not null) return r.Id;
-            var nid = $"F-{Pad(next++, 3)}";
+            var nid = FeatureIdOf(slug);
             reserved.Add((slug, nid));
             return nid;
         }
@@ -371,7 +370,7 @@ public static partial class Proposals
             if (!seen.Add(slug)) problems.Add($"{iid}: duplicate intent slug \"{slug}\"");
             if (!ChangeKinds.Contains(change)) problems.Add($"{iid}: unknown change \"{change}\"");
             var existing = BySlug(ucSlug);
-            if (change == "add" && existing is not null) problems.Add($"{iid}: add names existing feature {existing.Id} ({ucSlug}); an add reserves a new slug");
+            if (change == "add" && existing is not null) problems.Add($"{iid}: add names existing feature {existing.Id} ({ucSlug}); an add names a new slug");
             if (change != "add" && existing is null) problems.Add($"{iid}: {change} names unknown feature \"{ucSlug}\"");
             if (change == "add" && !Slug.IsMatch(ucSlug)) problems.Add($"{iid}: new feature slug \"{ucSlug}\" is not kebab-case");
             var source = Anchor(prose, quote);

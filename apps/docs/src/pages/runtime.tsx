@@ -5,27 +5,30 @@ import { A, C, Callout, Code, DataTable, H1, H2, H3, Lead, P, Ul } from "@/compo
 // ---------------------------------------------------------------------------
 
 const FEATURE = `{
-  "id": "F-003",
-  "slug": "checkout",
-  "name": "Checkout",
-  "description": "...",
-  "surfaces": [
-    { "kind": "screen", "name": "Checkout page", "locator": "/checkout" },
-    { "kind": "api", "name": "Pay", "locator": "POST /pay" }
-  ],
-  "dependsOn": ["F-001", "F-002"],
-  "history": []
+  "features": [
+    ...
+    {
+      "id": "F-checkout",
+      "slug": "checkout",
+      "name": "Checkout",
+      "surfaces": [
+        { "kind": "screen", "name": "Checkout page", "locator": "/checkout" },
+        { "kind": "api", "name": "Pay", "locator": "POST /pay" }
+      ],
+      "dependsOn": ["F-login", "F-cart"]
+    }
+  ]
 }`;
 
-const MAP = `$ lastro map P-004
+const MAP = `$ lastro map P-passwordless-login
 {
   "status": "map",
-  "proposal": "P-004",
-  "changed": ["F-001"],
-  "affected": ["F-002", "F-003", "F-004"],
+  "proposal": "P-passwordless-login",
+  "changed": ["F-login"],
+  "affected": ["F-cart", "F-checkout", "F-orders"],
   "features": [ ... ],
-  "unreachable": ["F-002", "F-004"],
-  "text": "F-001 login\\n  surfaces: route Login (/login)\\n  dependents: F-002, F-003\\n..."
+  "unreachable": ["F-cart", "F-orders"],
+  "text": "F-login login\\n  surfaces: route Login (/login)\\n  dependents: F-cart, F-checkout\\n..."
 }`;
 
 export function RuntimeFeatureMap() {
@@ -41,9 +44,10 @@ export function RuntimeFeatureMap() {
       <P>
         A surface has a <C>kind</C> (<C>screen</C>, <C>route</C>, <C>command</C> or <C>api</C>), a <C>name</C> in the user's words and a <C>locator</C> the
         driver understands: a URL path, a CLI command, an HTTP method and path, or a selector. <C>dependsOn</C> lists the ids of the features it needs to work.
-        Both are optional, and both live in the feature's <C>feature.json</C>, in its folder in <C>.lastro/features/</C>.
+        Both are optional, and both live in the feature map, <C>docs/features/index.json</C>, next to each feature's id, slug and name; the feature's own{" "}
+        <C>F-&lt;slug&gt;.json</C> keeps only its description and history.
       </P>
-      <Code lang="json" title=".lastro/features/F-003-checkout/feature.json" code={FEATURE} />
+      <Code lang="json" title="docs/features/index.json" code={FEATURE} />
       <P>
         When an intent adds a feature, the extract step proposes its surfaces and dependencies; when it modifies one, it keeps the existing ones and only adds or
         removes what the change calls for. They are stored with the after and reviewed with the intent, and <C>apply</C> writes them to the feature's file.
@@ -304,28 +308,28 @@ export function RuntimeDrivers() {
 // Before and after evidence
 // ---------------------------------------------------------------------------
 
-const TREE = `.lastro/docs/P-006/
-  F-003/I-07/before/checkout-1.png
-  F-003/I-07/after/checkout-1.png
-  F-003/I-07/before/contract-pay.json
-  F-003/I-07/after/contract-pay.json
-  F-003/I-08/before/examples-shipping.json
-  F-003/I-08/after/examples-shipping.json
+const TREE = `.lastro/docs/P-checkout-redesign/
+  F-checkout/I-07/before/checkout-1.png
+  F-checkout/I-07/after/checkout-1.png
+  F-checkout/I-07/before/contract-pay.json
+  F-checkout/I-07/after/contract-pay.json
+  F-checkout/I-08/before/examples-shipping.json
+  F-checkout/I-08/after/examples-shipping.json
   before/data.json
   after/data.json`;
 
-const PROVE = `$ lastro prove P-006
+const PROVE = `$ lastro prove P-checkout-redesign
 {
   "status": "waiting-for-review",
-  "signoffsDue": ["P-006.I-07"],
-  "unexpected": [{ "id": "U1", "intent": "P-006.I-08", "input": { "member": false, "subtotal": 99 }, "before": { "fee": 15 }, "after": { "fee": 0 } }],
+  "signoffsDue": ["P-checkout-redesign.I-07"],
+  "unexpected": [{ "id": "U1", "intent": "P-checkout-redesign.I-08", "input": { "member": false, "subtotal": 99 }, "before": { "fee": 15 }, "after": { "fee": 0 } }],
   ...
 }`;
 
-const REVIEW = `$ lastro review P-006 --as ana signoff I-07 docs/P-006/F-003/I-07/after/checkout-1.png
-$ lastro review P-006 --as ana request-changes I-07 "The total moved below the fold"
-$ lastro review P-006 --as ana accept U1
-$ lastro review P-006 --as ana reference docs/P-006/F-003/I-07/after/checkout-1.png`;
+const REVIEW = `$ lastro review P-checkout-redesign --as ana signoff I-07 docs/P-checkout-redesign/F-checkout/I-07/after/checkout-1.png
+$ lastro review P-checkout-redesign --as ana request-changes I-07 "The total moved below the fold"
+$ lastro review P-checkout-redesign --as ana accept U1
+$ lastro review P-checkout-redesign --as ana reference docs/P-checkout-redesign/F-checkout/I-07/after/checkout-1.png`;
 
 export function RuntimeEvidence() {
   return (
@@ -348,14 +352,16 @@ export function RuntimeEvidence() {
       />
       <P>
         The structural diff lists every field or column added, removed or changed in type, always in the same order; a removal or a type change is marked{" "}
-        <strong>breaking</strong>. The before snapshots are taken at extraction (<C>propose</C>, or <C>lastro snapshot P-006 before</C>), the after ones by{" "}
-        <C>prove</C> (or <C>lastro snapshot P-006 after</C>).
+        <strong>breaking</strong>. The before snapshots are taken at extraction (<C>propose</C>, or <C>lastro snapshot P-checkout-redesign before</C>), the after ones by{" "}
+        <C>prove</C> (or <C>lastro snapshot P-checkout-redesign after</C>).
       </P>
 
       <H2>Where they live</H2>
       <P>
-        Snapshots are kept under <C>.lastro/docs/&lt;proposal&gt;/&lt;feature&gt;/&lt;intent&gt;/before|after/</C> and committed with the proposal, images
-        included. The proposal records the SHA-256 of each file, so anyone can take them again and compare.
+        Snapshots are kept under <C>.lastro/docs/&lt;proposal&gt;/&lt;feature&gt;/&lt;intent&gt;/before|after/</C>, on the machine that works on the proposal, and
+        never committed: they can always be taken again. The proposal records the SHA-256 of each file, so anyone can take them again and compare. When the
+        proposal is applied, the after snapshots of each feature it changed are copied to that feature's <C>docs/features/&lt;slug&gt;/demonstrations/</C>: the
+        before of its next change.
       </P>
       <Code lang="text" code={TREE} />
 

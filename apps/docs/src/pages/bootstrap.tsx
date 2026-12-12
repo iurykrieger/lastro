@@ -82,7 +82,7 @@ $ lastro bootstrap --as ana`} />
         </Step>
         <Step title="Apply">
           <P>
-            <C>lastro apply</C> writes each feature to its folder in <C>.lastro/features/</C> and its proofs into the folder's <C>proofs/</C> as regression tests, and adds the proposal's models and subjects
+            <C>lastro apply</C> writes each feature to its folder in <C>docs/features/</C> and its proofs into the folder's <C>proofs/</C> as regression tests, and adds the proposal's models to <C>docs/models/</C> and its subjects
             to <C>.lastro/config.json</C>. From then on, every proposal is read against them and every change re-runs their proofs.
           </P>
         </Step>
@@ -92,7 +92,7 @@ $ lastro bootstrap --as ana`} />
       <P>The answer from the shipping example, as an agent would write it for the handoff request:</P>
       <Code lang="json" title="answers/bootstrap.json" code={answer} />
       <P>And the report it becomes, the prose of the bootstrap proposal:</P>
-      <Code lang="markdown" title=".lastro/proposals/P-001-bootstrap-checkout.md" code={REPORT} />
+      <Code lang="markdown" title="docs/proposals/P-bootstrap-checkout.md" code={REPORT} />
 
       <H2>Large repositories</H2>
       <Ul>
@@ -114,20 +114,20 @@ $ lastro bootstrap --as ana`} />
         rows={[
           [<C>origin</C>, "proposal", <>{`{ kind: "bootstrap", head, digest, scope }`}: the commit and the digest hash the survey read</>],
           [<C>grounds</C>, "intent", <>files, tests (<C>file::name</C>) and full commit hashes, and a confidence: high, medium or low</>],
-          [<C>setup</C>, "proposal", <>models and subjects added to <C>.lastro/config.json</C> at apply</>],
+          [<C>setup</C>, "proposal", <>models added to <C>docs/models/</C> and subjects to <C>.lastro/config.json</C> at apply</>],
         ]}
       />
 
       <H2>Features without proofs</H2>
       <P>
         When the features are already written and reviewed (by a bootstrap, or by hand) but some have no proofs yet, derive them straight from the descriptions,
-        with no proposal: <C>lastro derive --features</C>, then <C>lastro prove --features</C>. Each proof is numbered inside its feature (<C>F-003.PF-01</C>) and
+        with no proposal: <C>lastro derive --features</C>, then <C>lastro prove --features</C>. Each proof is named by its slug and its feature (<C>P-free-from-100.F-charge-shipping</C>) and
         kept in the feature's <C>proofs/</C>; once it passes, it is a regression test. As in a bootstrap, the code is the reference: a failing proof goes to you, never back
         to the code. See <A to="cli/overview">derive --features</A>.
       </P>
       <Code
         lang="bash"
-        code={`$ lastro derive --features           # every feature with no passed proof; or --features F-003,F-016
+        code={`$ lastro derive --features           # every feature with no passed proof; or --features F-charge-shipping,F-checkout
 $ lastro prove --features            # pending proofs that pass become regression tests`}
       />
 

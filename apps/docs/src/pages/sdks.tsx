@@ -235,7 +235,7 @@ export function SdkDotnet() {
       <Code
         lang="bash"
         code={`$ dotnet tool install --global --add-source ./nupkg Lastro.Cli
-$ lastro prove P-001 ./bin/Release/net8.0/Shop.dll --export Shop.Shipping.Fee`}
+$ lastro prove P-shipping-fee ./bin/Release/net8.0/Shop.dll --export Shop.Shipping.Fee`}
       />
       <P>
         Proposals, intents, proofs and features are in <C>Proposals</C> (<C>FromExtraction</C>, <C>Review</C>, <C>Approve</C>, <C>DeriveAsync</C>,{" "}

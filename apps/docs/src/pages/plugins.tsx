@@ -57,7 +57,7 @@ export function PluginAgents() {
             denied with the steps: write the change as prose in <C>.lastro/proposals/&lt;slug&gt;.md</C>, run <C>lastro propose</C>, start your review (the{" "}
             <C>propose</C> skill). The agent answers the <A to="cli/llm">LLM handoff</A> with its own model. When Claude Code leaves plan mode, the plan is
             saved there as a draft right away. <C>lastro propose</C> turns the draft into a{" "}
-            <A to="concepts/proposals">proposal</A> named <C>P-001-&lt;slug&gt;</C>, with intents grouped by the feature they add, change or remove.
+            <A to="concepts/proposals">proposal</A> named <C>P-&lt;slug&gt;</C>, with intents grouped by the feature they add, change or remove.
           </P>
         </Step>
         <Step title="You review, like a pull request">
@@ -67,7 +67,7 @@ export function PluginAgents() {
             for example) or in your default browser. You answer each open decision there and approve, request changes to (amend) or reject each intent; the agent says
             where the review is and waits. An intent that replaces an existing proof is marked <C>⚠ replaces</C>, so you see which regression tests the change drops.
             With <C>--approvals 2</C>, the proposal waits for a second reviewer. When the UI cannot start (no Node.js, no free port), the agent asks you in the chat
-            instead and records only your answers with <C>lastro review P-001 --as you</C>; in Claude Code each of those commands shows a permission prompt, and that
+            instead and records only your answers with <C>lastro review P-shipping-fee --as you</C>; in Claude Code each of those commands shows a permission prompt, and that
             click is your approval.
           </P>
           <Code lang="text" title="the board, review pending" code={BOARDS.review} />
@@ -186,14 +186,14 @@ export function PluginReviewApp() {
       </Lead>
 
       <H2>Run it</H2>
-      <Code lang="bash" title="from any repository with a .lastro/ workspace" code={`$ npx lastro ui P-001
+      <Code lang="bash" title="from any repository with a .lastro/ workspace" code={`$ npx lastro ui P-shipping-fee
 {
   "status": "ui",
-  "url": "http://127.0.0.1:5175/#/proposals/P-001",
+  "url": "http://127.0.0.1:5175/#/proposals/P-shipping-fee",
   "pid": 41302,
   "port": 5175,
   "reused": false,
-  "proposal": "P-001"
+  "proposal": "P-shipping-fee"
 }`} />
       <P>
         <C>lastro ui [&lt;P&gt;]</C> serves the app, built into the <C>lastro</C> package, on <C>127.0.0.1</C> only, on the first free port from 5175, and prints the
@@ -260,7 +260,7 @@ $ LASTRO_DIR=../shop/.lastro npm run review   # any other workspace`} />
       <H2>Following the implementation</H2>
       <P>
         Once a proposal is approved and its proofs derived, each <C>lastro prove</C> appends its run to{" "}
-        <C>.lastro/proposals/&lt;id&gt;-&lt;slug&gt;.runs.jsonl</C>: when it ran, the commit and whether the tree had uncommitted changes, and every proof's
+        <C>.lastro/proposals/P-&lt;slug&gt;.runs.jsonl</C>: when it ran, the commit and whether the tree had uncommitted changes, and every proof's
         outcome. The time-lapse tab draws that history and updates as new runs land, so you can watch an agent's implementation converge, see which intent
         started passing when, spot a regression the moment it appears, and open the counterexample of any run to troubleshoot.
       </P>

@@ -145,7 +145,7 @@ test("the quickstart shows the real counterexample and receipt", async ({ page }
   await expect(page.getByText('"status": "not-proved"')).toBeVisible();
   await expect(page.getByText('"subtotal": 100').first()).toBeAttached();
   await expect(page.getByText("Engines agree: yes.")).toBeAttached();
-  await expect(page.locator("figure[data-code]").filter({ has: page.locator("figcaption", { hasText: "F-001-charge-shipping/feature.json" }) })).toContainText('"history"');
+  await expect(page.locator("figure[data-code]").filter({ has: page.locator("figcaption", { hasText: "charge-shipping/F-charge-shipping.json" }) })).toContainText('"history"');
 });
 
 test("the proposals page explains the four entities and links from the pipeline", async ({ page }) => {
@@ -153,8 +153,8 @@ test("the proposals page explains the four entities and links from the pipeline"
   await expect(page.getByRole("figure", { name: "The Lastro pipeline" })).toContainText("apply");
   await page.locator("main").getByRole("link", { name: "proposal", exact: true }).first().click();
   await expect(page.getByRole("heading", { level: 1, name: "Features and proposals" })).toBeVisible();
-  for (const id of ["F-001", "P-001", "P-001.I-01", "P-001.PF-01"]) await expect(page.locator("main table").first()).toContainText(id);
-  await expect(page.getByText('"replaces": [{ "proof": "P-001.PF-01"')).toBeAttached();
+  for (const id of ["F-charge-shipping", "P-shipping-fee", "P-shipping-fee.I-01", "P-free-from-100.F-charge-shipping"]) await expect(page.locator("main table").first()).toContainText(id);
+  await expect(page.getByText('"replaces": [{ "proof": "P-free-from-100.F-charge-shipping"')).toBeAttached();
 });
 
 test("the proposals page explains the five stages, and lastro status shows them", async ({ page }) => {
@@ -172,10 +172,10 @@ test("the plugin page shows the progress board at each stage", async ({ page }) 
   await expect(page.getByRole("heading", { level: 1, name: "Claude Code and Codex" })).toBeVisible();
   const board = (title: string) => page.locator("figure[data-code]").filter({ has: page.locator("figcaption", { hasText: title }) });
   await expect(board("the board, review pending")).toContainText("? D1 Is the 100 threshold measured before or after discounts?");
-  await expect(board("the board, implementing")).toContainText("○ PF-01 pending");
+  await expect(board("the board, implementing")).toContainText("○ P-free-from-100.F-charge-shipping pending");
   await expect(board("the board, implementing")).toContainText("Stage: ✓ Proposed › ✓ In review › ● Implementing › ○ Testing › ○ Done");
   const failed = board("the board, a proof failed");
-  await expect(failed).toContainText("✗ PF-01 violated");
+  await expect(failed).toContainText("✗ P-free-from-100.F-charge-shipping violated");
   await expect(failed).toContainText("Verification 3/4 passed, 1 failed");
   await expect(page.getByRole("heading", { level: 3, name: "You review, like a pull request" })).toBeVisible();
   await expect(page.getByRole("heading", { level: 3, name: "The agent proposes, before its first edit" })).toBeVisible();
@@ -187,8 +187,8 @@ test("the CLI page shows a streamed proof run, one event per line", async ({ pag
   await page.goto("#/cli/overview~streaming-a-run");
   const block = page.locator("figure[data-code]").filter({ has: page.locator("figcaption", { hasText: "--stream" }) });
   await expect(block).toBeInViewport();
-  await expect(block).toContainText('{"event":"start","proposal":"P-001"');
-  await expect(block).toContainText('{"event":"proof","proof":"P-001.PF-01","role":"proposal","verdict":"violated"');
+  await expect(block).toContainText('{"event":"start","proposal":"P-shipping-fee"');
+  await expect(block).toContainText('{"event":"proof","proof":"P-free-from-100.F-charge-shipping","role":"proposal","verdict":"violated"');
   await expect(block).toContainText('{"event":"result","status":"not-proved"');
 });
 
@@ -206,7 +206,7 @@ test("the existing-repositories page walks through scan, bootstrap, review, prov
   await expect(page.getByRole("heading", { level: 1, name: "Existing repositories" })).toBeVisible();
   for (const step of ["Size the repository", "Survey the code", "Review the reading", "Prove against today's code", "Apply"]) await expect(page.getByRole("heading", { name: step, exact: true })).toBeVisible();
   await expect(page.locator("figure[data-code]", { hasText: "answers/bootstrap.json" })).toContainText('"change": "add"');
-  await expect(page.locator("figure[data-code]", { hasText: "P-001-bootstrap-checkout.md" })).toContainText("Grounds: files `shipping.mjs`.");
+  await expect(page.locator("figure[data-code]", { hasText: "P-bootstrap-checkout.md" })).toContainText("Grounds: files `shipping.mjs`.");
   await page.getByRole("link", { name: "bootstrap skill" }).click();
   await expect(page).toHaveURL(/#\/plugins\/agents$/);
   await expect(page.getByRole("link", { name: "Existing repositories" }).first()).toBeVisible();
@@ -214,10 +214,10 @@ test("the existing-repositories page walks through scan, bootstrap, review, prov
 
 test("proofs live in their feature's folder, and the CLI page shows how to derive them from the features", async ({ page }) => {
   await page.goto("#/cli/workspace");
-  // Each feature is a folder: feature.json without its proofs, and the proofs in proofs/, where the folder names the feature.
-  await expect(page.locator("figure[data-code]", { hasText: ".lastro/features/F-001-charge-shipping/proofs/P-001.PF-01-free-from-100.json" })).toContainText('"id": "P-001.PF-01"');
-  await expect(page.locator("figure[data-code]", { hasText: ".lastro/features/F-001-charge-shipping/proofs/P-001.PF-01-free-from-100.json" })).not.toContainText('"feature"');
-  await expect(page.locator("figure[data-code]", { hasText: ".lastro/features/F-001-charge-shipping/feature.json" })).not.toContainText('"proofs"');
+  // Each feature is a folder: F-<slug>.json without its proofs, and the proofs in proofs/, where the folder names the feature.
+  await expect(page.locator("figure[data-code]", { hasText: "docs/features/charge-shipping/proofs/P-free-from-100.F-charge-shipping.json" })).toContainText('"id": "P-free-from-100.F-charge-shipping"');
+  await expect(page.locator("figure[data-code]", { hasText: "docs/features/charge-shipping/proofs/P-free-from-100.F-charge-shipping.json" })).not.toContainText('"feature"');
+  await expect(page.locator("figure[data-code]", { hasText: "docs/features/charge-shipping/F-charge-shipping.json" })).not.toContainText('"proofs"');
   await page.goto("#/cli/overview");
   await expect(page.getByRole("heading", { name: "derive --features", exact: true })).toBeVisible();
   await page.goto("#/bootstrap");
@@ -237,7 +237,7 @@ test("the intents page explains the views extracted with each intent, and the CL
 test("the reading-proofs page shows a proof line by line, the operators and labels, and the CLI page shows lastro show", async ({ page }) => {
   await page.goto("#/concepts/notation");
   await expect(page.getByRole("heading", { level: 1, name: "Reading proofs" })).toBeVisible();
-  const shown = page.locator("figure[data-code]").filter({ has: page.locator("figcaption", { hasText: /^lastro show P-001\.PF-03$/ }) });
+  const shown = page.locator("figure[data-code]").filter({ has: page.locator("figcaption", { hasText: /^lastro show P-non-member-pays-15\.F-charge-shipping$/ }) });
   await expect(shown).toContainText('-- "non-member"');
   await expect(shown).toContainText("and input.subtotal < 100");
   const ops = page.getByRole("table").first();
@@ -257,7 +257,7 @@ test("the reading-proofs page shows a proof line by line, the operators and labe
 
 test("the review app page shows lastro ui, and the plugin page says the review opens there", async ({ page }) => {
   await page.goto("#/plugins/review-app");
-  await expect(page.locator("figure[data-code]", { hasText: "npx lastro ui P-001" })).toContainText('"url": "http://127.0.0.1:5175/#/proposals/P-001"');
+  await expect(page.locator("figure[data-code]", { hasText: "npx lastro ui P-shipping-fee" })).toContainText('"url": "http://127.0.0.1:5175/#/proposals/P-shipping-fee"');
   await expect(page.locator("main")).toContainText("stops by itself after 30 minutes without a request");
   await page.goto("#/plugins/agents");
   await expect(page.locator("main")).toContainText("starts the review app with lastro ui");

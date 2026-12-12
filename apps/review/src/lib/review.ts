@@ -34,7 +34,7 @@ export function proofIndex(features: Feature[], proposals: Proposal[] = []): Map
 }
 
 /** The short id of an intent inside its proposal: "P-001.I-07" → "I-07". */
-export const shortId = (id: string) => id.replace(/^P-\d+\./, "");
+export const shortId = (id: string) => id.replace(/^P-[^.]+\./, "");
 
 export function counts(p: Proposal) {
   const c = { proposed: 0, approved: 0, amended: 0, rejected: 0, settled: 0 };

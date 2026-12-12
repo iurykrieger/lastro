@@ -144,9 +144,16 @@ export function openWorkspace(dir: string) {
   const file = (...parts: string[]) => join(dir, ...parts);
   const listJson = (sub: string) => (existsSync(file(sub)) ? readdirSync(file(sub)).filter((f) => f.endsWith(".json")).sort() : []);
   const root = dirname(dir);
+  // The last docs folder read: a config.json caught half-written (another process saving it) keeps the one before.
+  let lastDocs = "docs";
   const docsName = (): string => {
     if (!existsSync(file("config.json"))) return "docs";
-    return readJson<{ docs?: string }>(file("config.json")).docs ?? "docs";
+    try {
+      lastDocs = readJson<{ docs?: string }>(file("config.json")).docs ?? "docs";
+    } catch {
+      /* half-written: keep lastDocs */
+    }
+    return lastDocs;
   };
   /** A path inside the versioned docs folder. */
   const doc = (...parts: string[]) => join(root, docsName(), ...parts);

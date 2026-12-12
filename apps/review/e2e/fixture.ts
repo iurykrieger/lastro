@@ -9,7 +9,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { L, approveProposal, baselineOf, withStatus, type Expr, type Model, type ProofEntry, type ProofOutcome, type Proposal, type Feature } from "../../../sdks/typescript/src/index.ts";
 import type { ProofRunRecord } from "../src/lib/api-types.ts";
-import { featureFile, proofFile, writeJson } from "../../../sdks/typescript/src/workspace.ts";
+import { openWorkspace, writeJson } from "../../../sdks/typescript/src/workspace.ts";
 import { sha256Hex } from "../../../sdks/typescript/src/sha256.ts";
 import { DERIVE_PROOFS_SCHEMA, DERIVE_PROOFS_SYSTEM, PROPOSE_SCHEMA, PROPOSE_SYSTEM, deriveProofsUserPrompt, proposeUserPrompt } from "../../../sdks/typescript/src/llm/proposal.ts";
 
@@ -271,14 +271,14 @@ export function closedWhileTesting(): Proposal {
   return p;
 }
 
-/** Each proposal's stage log (`<id>-<slug>.stages.jsonl`), as the SDK writes it. */
+/** Each proposal's stage log (`<id>.stages.jsonl`), as the SDK writes it. */
 export function stageLogs(): Record<string, { stage: string; outcome?: string; closed: boolean; at: string; back?: boolean }[]> {
   const t = (h: number, m = 0) => new Date(Date.UTC(2026, 10, 11, h, m)).toISOString();
   const upTo = (n: number) => (["proposed", "in-review", "implementing", "testing"] as const).slice(0, n).map((stage, i) => ({ stage, closed: false, at: t(10 + i) }));
   return {
-    "P-003-discount-codes": upTo(4),
-    "P-006-discount-codes-again": [...upTo(4), { stage: "in-review", closed: false, at: t(15, 30), back: true }],
-    "P-007-discount-codes-closed": [...upTo(4), { stage: "testing", closed: true, at: t(16) }],
+    "P-003": upTo(4),
+    "P-006": [...upTo(4), { stage: "in-review", closed: false, at: t(15, 30), back: true }],
+    "P-007": [...upTo(4), { stage: "testing", closed: true, at: t(16) }],
   };
 }
 
@@ -558,18 +558,19 @@ export function evidenced(): Proposal {
 
 /** Write a fresh copy of the workspace. Files are replaced in place, so the server's file watcher keeps working. */
 export function resetWorkspace() {
-  for (const sub of ["features", "proposals", "llm", "docs"]) {
-    const d = join(WORK_DIR, sub);
+  const DOCS = join(WORK_DIR, "..", "docs");
+  for (const d of [join(WORK_DIR, "proposals"), join(WORK_DIR, "llm"), join(WORK_DIR, "docs"), join(DOCS, "features"), join(DOCS, "proposals"), join(DOCS, "models")]) {
     mkdirSync(d, { recursive: true });
     for (const f of readdirSync(d)) rmSync(join(d, f), { recursive: true, force: true });
   }
-  writeJson(join(WORK_DIR, "config.json"), { models: { shipping: SHIPPING_MODEL }, subjects: {}, review: { approvals: 1, submitterCanApprove: true } });
-  // Each feature is a folder: feature.json and its proofs in proofs/.
-  for (const u of features()) {
-    writeJson(join(WORK_DIR, "features", `${u.id}-${u.slug}`, "feature.json"), featureFile(u));
-    for (const pr of u.proofs) writeJson(join(WORK_DIR, "features", `${u.id}-${u.slug}`, "proofs", `${pr.id}-${pr.slug}.json`), proofFile(pr));
+  const ws = openWorkspace(WORK_DIR);
+  ws.writeConfig({ models: { shipping: SHIPPING_MODEL }, subjects: {}, review: { approvals: 1, submitterCanApprove: true } });
+  // Each feature is a folder in docs/features: F-<slug>.json and its proofs in proofs/, its links in the map.
+  for (const u of features()) ws.writeFeature(u);
+  for (const p of proposals()) {
+    writeJson(ws.proposalPath(p), p);
+    writeFileSync(ws.proposalPath(p, ".md"), p.prose);
   }
-  for (const p of proposals()) writeJson(join(WORK_DIR, "proposals", `${p.id}-${p.slug}.json`), p);
   for (const t of handoffs()) {
     writeJson(join(WORK_DIR, "llm", `${t.id}.request.json`), t.request);
     if (t.answer) writeJson(join(WORK_DIR, "llm", `${t.id}.answer.json`), t.answer);
@@ -578,11 +579,9 @@ export function resetWorkspace() {
     mkdirSync(dirname(join(WORK_DIR, path)), { recursive: true });
     writeFileSync(join(WORK_DIR, path), content);
   }
-  writeFileSync(join(WORK_DIR, "proposals", "P-003-discount-codes.runs.jsonl"), provingRuns().map((r) => JSON.stringify(r)).join("\n") + "\n");
+  writeFileSync(join(WORK_DIR, "proposals", "P-003.runs.jsonl"), provingRuns().map((r) => JSON.stringify(r)).join("\n") + "\n");
   for (const [name, log] of Object.entries(stageLogs())) writeFileSync(join(WORK_DIR, "proposals", `${name}.stages.jsonl`), log.map((r) => JSON.stringify(r)).join("\n") + "\n");
-  writeFileSync(join(WORK_DIR, "proposals", "P-001-free-shipping.receipt.md"), "# Receipt: P-001 Free shipping\n\nStatus: **applied**\n\nEvery proof passed.\n");
-  for (const [name, log] of Object.entries(stageLogs())) writeFileSync(join(WORK_DIR, "proposals", `${name}.stages.jsonl`), log.map((r) => JSON.stringify(r)).join("\n") + "\n");
-  writeFileSync(join(WORK_DIR, "proposals", "P-001-free-shipping.receipt.md"), "# Receipt: P-001 Free shipping\n\nStatus: **applied**\n\nEvery proof passed.\n");
+  writeFileSync(join(WORK_DIR, "proposals", "P-001.receipt.md"), "# Receipt: P-001 Free shipping\n\nStatus: **applied**\n\nEvery proof passed.\n");
 }
 
 /**

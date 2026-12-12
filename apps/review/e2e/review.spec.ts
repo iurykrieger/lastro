@@ -25,7 +25,7 @@ async function reviewAs(page: Page, name: string) {
 }
 
 const intent = (page: Page, id: string) => page.locator(`[data-intent="P-002.${id}"]`);
-const proposalOnDisk = () => JSON.parse(readFileSync(join(WORK_DIR, "proposals", "P-002-raise-free-shipping-threshold.json"), "utf8"));
+const proposalOnDisk = () => JSON.parse(readFileSync(join(WORK_DIR, "proposals", "P-002.json"), "utf8"));
 
 async function openChanges(page: Page, name: string) {
   await page.goto(`http://localhost:${REVIEWER_PORTS[name]}/#/proposals/P-002/changes`);
@@ -301,7 +301,7 @@ test.describe("proof time-lapse", () => {
   test("a new run appears live while the code is being written", async ({ page }) => {
     await page.goto("#/proposals/P-003/timeline");
     await expect(page.getByTestId("run-detail")).toContainText("Run 5");
-    const file = join(WORK_DIR, "proposals", "P-003-discount-codes.runs.jsonl");
+    const file = join(WORK_DIR, "proposals", "P-003.runs.jsonl");
     const last = JSON.parse(readFileSync(file, "utf8").trim().split("\n").pop()!);
     appendFileSync(file, JSON.stringify({ ...last, run: 6, at: "2026-11-11T15:00:00.000Z" }) + "\n");
     await expect(page.getByTestId("run-detail")).toContainText("Run 6");
@@ -702,7 +702,7 @@ test.describe("stages (P-017)", () => {
     ws.writeProposal(reviewProposal(ws.proposal("P-003"), "carla").reject("P-003.I-02", "Not this release.").done());
     await expect(node(page, "in-review")).toHaveAttribute("data-state", "current");
     await expect(node(page, "in-review").getByTestId("stage-back")).toContainText("Sent back from Testing");
-    const log = readFileSync(join(WORK_DIR, "proposals", "P-003-discount-codes.stages.jsonl"), "utf8").trim().split("\n").map((l) => JSON.parse(l));
+    const log = readFileSync(join(WORK_DIR, "proposals", "P-003.stages.jsonl"), "utf8").trim().split("\n").map((l) => JSON.parse(l));
     expect(log.at(-1)).toMatchObject({ stage: "in-review", closed: false, back: true });
   });
 

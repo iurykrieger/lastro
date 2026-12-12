@@ -252,8 +252,6 @@ func (w workspace) config() (config, error) {
 		return config{}, fail(2, kv{"error", fmt.Sprintf("no workspace at %s: run `lastro-go init --model model.json`", w.dir)})
 	}
 	var raw struct {
-		Models   json.RawMessage `json:"models"`
-		Model    *lastro.Model   `json:"model"`
 		Subjects json.RawMessage `json:"subjects"`
 		Review   *struct {
 			Approvals           *int  `json:"approvals"`
@@ -265,26 +263,33 @@ func (w workspace) config() (config, error) {
 		return config{}, err
 	}
 	c := config{models: map[string]lastro.Model{}, machines: map[string]lastro.MachineModel{}, modelRaw: map[string]json.RawMessage{}, subjects: raw.Subjects, review: lastro.ReadPolicy(raw.Review, raw.RequiredApprovals)}
-	if len(raw.Models) > 0 {
-		if err := json.Unmarshal(raw.Models, &c.modelRaw); err != nil {
-			return config{}, err
+	// The models live one per file in docs/models/M-<name>.json, in file-name order.
+	for _, f := range listJSON(w.doc("models")) {
+		if !strings.HasPrefix(f, "M-") {
+			continue
 		}
-		for name, m := range c.modelRaw {
-			if lastro.IsMachine(m) {
-				var mm lastro.MachineModel
-				if err := json.Unmarshal(m, &mm); err != nil {
-					return config{}, err
-				}
-				c.machines[name] = mm
-				continue
-			}
-			var mo lastro.Model
-			if err := json.Unmarshal(m, &mo); err != nil {
+		m := mustRaw(w.doc("models", f))
+		var named struct {
+			Name string `json:"name"`
+		}
+		if err := json.Unmarshal(m, &named); err != nil {
+			return config{}, fmt.Errorf("%s: %w", f, err)
+		}
+		c.modelRaw[named.Name] = m
+		c.modelOrder = append(c.modelOrder, named.Name)
+		if lastro.IsMachine(m) {
+			var mm lastro.MachineModel
+			if err := json.Unmarshal(m, &mm); err != nil {
 				return config{}, err
 			}
-			c.models[name] = mo
+			c.machines[named.Name] = mm
+			continue
 		}
-		c.modelOrder = lastro.ObjectKeys(raw.Models)
+		var mo lastro.Model
+		if err := json.Unmarshal(m, &mo); err != nil {
+			return config{}, err
+		}
+		c.models[named.Name] = mo
 	}
 	var all map[string]json.RawMessage
 	if readJSON(w.file("config.json"), &all) == nil {
@@ -293,14 +298,10 @@ func (w workspace) config() (config, error) {
 			_ = json.Unmarshal(d, c.drivers)
 		}
 		for _, k := range lastro.ObjectKeys(mustRaw(w.file("config.json"))) {
-			if k != "models" && k != "model" && k != "subjects" && k != "review" && k != "requiredApprovals" {
+			if k == "drivers" || k == "smt" || k == "docs" {
 				c.rest = append(c.rest, kv{k, all[k]})
 			}
 		}
-	}
-	if raw.Model != nil && c.models[raw.Model.Name].Name == "" {
-		c.models[raw.Model.Name] = *raw.Model // the v0 `model` key is still read
-		c.modelOrder = append(c.modelOrder, raw.Model.Name)
 	}
 	if len(c.subjects) == 0 || string(c.subjects) == "null" {
 		c.subjects = json.RawMessage("{}")
@@ -309,16 +310,81 @@ func (w workspace) config() (config, error) {
 	return c, nil
 }
 
+// writeConfig writes config.json (without the models) and each model to docs/models/M-<name>.json, deleting the
+// model files it no longer has.
 func (w workspace) writeConfig(c config) error {
-	models := obj{}
+	keep := map[string]bool{}
 	for _, n := range c.modelOrder {
-		if m, ok := c.models[n]; ok {
-			models = append(models, kv{n, m})
-		} else {
-			models = append(models, kv{n, c.modelRaw[n]})
+		var m any = c.modelRaw[n]
+		if mo, ok := c.models[n]; ok {
+			m = mo
+		}
+		keep["M-"+n+".json"] = true
+		if err := writeJSON(w.doc("models", "M-"+n+".json"), m); err != nil {
+			return err
 		}
 	}
-	return writeJSON(w.file("config.json"), append(obj{{"models", models}, {"subjects", c.subjects}, {"review", c.review}}, c.rest...))
+	for _, f := range listJSON(w.doc("models")) {
+		if strings.HasPrefix(f, "M-") && !keep[f] {
+			_ = os.Remove(w.doc("models", f))
+		}
+	}
+	return writeJSON(w.file("config.json"), append(obj{{"subjects", c.subjects}, {"review", c.review}}, c.rest...))
+}
+
+// root is the folder that holds the workspace; docs/ is next to .lastro/.
+func (w workspace) root() string {
+	abs, _ := filepath.Abs(w.dir)
+	return filepath.Dir(abs)
+}
+
+// doc is a path inside the versioned docs folder (docs/, or the one config.json names).
+func (w workspace) doc(parts ...string) string {
+	name := "docs"
+	var c struct {
+		Docs string `json:"docs"`
+	}
+	if readJSON(w.file("config.json"), &c) == nil && c.Docs != "" {
+		name = c.Docs
+	}
+	return filepath.Join(append([]string{w.root(), name}, parts...)...)
+}
+
+// initDocs starts the docs folder (an empty feature map) and keeps the rest of the workspace out of git: config.json
+// stays versioned.
+func (w workspace) initDocs() error {
+	if !exists(w.doc("features", "index.json")) {
+		if err := writeJSON(w.doc("features", "index.json"), featureIndex(nil)); err != nil {
+			return err
+		}
+	}
+	for _, sub := range []string{"proposals", "models", "demonstrations"} {
+		if err := os.MkdirAll(w.doc(sub), 0o755); err != nil {
+			return err
+		}
+	}
+	path := filepath.Join(w.root(), ".gitignore")
+	have, _ := os.ReadFile(path)
+	lines := strings.Split(strings.ReplaceAll(string(have), "\r\n", "\n"), "\n")
+	base := filepath.Base(w.dir)
+	missing := []string{}
+	for _, l := range []string{base + "/*", "!" + base + "/config.json"} {
+		found := false
+		for _, x := range lines {
+			found = found || x == l
+		}
+		if !found {
+			missing = append(missing, l)
+		}
+	}
+	if len(missing) == 0 {
+		return nil
+	}
+	text := string(have)
+	if text != "" && !strings.HasSuffix(text, "\n") {
+		text += "\n"
+	}
+	return os.WriteFile(path, []byte(text+strings.Join(missing, "\n")+"\n"), 0o644)
 }
 
 // drivers runs driven scenarios and properties through the configured drivers, from the folder that holds .lastro/.
@@ -353,27 +419,77 @@ type proofFile struct {
 	proof lastro.ProofEntry
 }
 
-// featureDirPattern is a feature folder's name, <id>-<slug>.
-var featureDirPattern = regexp.MustCompile(`^F-\d+-[a-z0-9]+(-[a-z0-9]+)*$`)
+// featureDirPattern is a feature folder's name: its slug.
+var featureDirPattern = regexp.MustCompile(`^[a-z0-9]+(-[a-z0-9]+)*$`)
 
-// featureDir is a feature's folder, .lastro/features/<id>-<slug>/.
-func (w workspace) featureDir(id, slug string) string { return w.file("features", id+"-"+slug) }
+// featureDir is a feature's folder, docs/features/<slug>/.
+func (w workspace) featureDir(slug string) string { return w.doc("features", slug) }
 
-// featureDirs lists the feature folders in name order. Features are flat: only <id>-<slug>/feature.json directly
-// under features/ counts.
+// featureDirs lists the feature folders in name order. Features are flat: only <slug>/F-<slug>.json directly under
+// features/ counts.
 func (w workspace) featureDirs() []string {
-	entries, err := os.ReadDir(w.file("features"))
+	entries, err := os.ReadDir(w.doc("features"))
 	if err != nil {
 		return nil
 	}
 	out := []string{}
 	for _, e := range entries {
-		if e.IsDir() && featureDirPattern.MatchString(e.Name()) && exists(w.file("features", e.Name(), "feature.json")) {
+		if e.IsDir() && featureDirPattern.MatchString(e.Name()) && exists(w.doc("features", e.Name(), "F-"+e.Name()+".json")) {
 			out = append(out, e.Name())
 		}
 	}
 	sort.Strings(out)
 	return out
+}
+
+// mapEntry is one feature in docs/features/index.json, the feature map.
+type mapEntry struct {
+	ID        string           `json:"id"`
+	Slug      string           `json:"slug"`
+	Name      string           `json:"name"`
+	Surfaces  []lastro.Surface `json:"surfaces"`
+	DependsOn []string         `json:"dependsOn"`
+}
+
+// featureIndex is the feature map: every feature in id order with its surfaces and dependencies.
+func featureIndex(entries []mapEntry) obj {
+	sort.Slice(entries, func(i, j int) bool { return entries[i].ID < entries[j].ID })
+	list := []obj{}
+	for _, e := range entries {
+		surfaces := e.Surfaces
+		if surfaces == nil {
+			surfaces = []lastro.Surface{}
+		}
+		deps := e.DependsOn
+		if deps == nil {
+			deps = []string{}
+		}
+		list = append(list, obj{{"id", e.ID}, {"slug", e.Slug}, {"name", e.Name}, {"surfaces", surfaces}, {"dependsOn", deps}})
+	}
+	return obj{{"features", list}}
+}
+
+// featureMap reads docs/features/index.json.
+func (w workspace) featureMap() []mapEntry {
+	var m struct {
+		Features []mapEntry `json:"features"`
+	}
+	_ = readJSON(w.doc("features", "index.json"), &m)
+	return m.Features
+}
+
+// writeMapEntry sets (or, with remove, deletes) one feature's entry in the map.
+func (w workspace) writeMapEntry(e mapEntry, remove bool) error {
+	out := []mapEntry{}
+	for _, x := range w.featureMap() {
+		if x.ID != e.ID {
+			out = append(out, x)
+		}
+	}
+	if !remove {
+		out = append(out, e)
+	}
+	return writeJSON(w.doc("features", "index.json"), featureIndex(out))
 }
 
 // proofFiles is every proof file of every feature, in folder and file-name order. A proof belongs to the feature
@@ -382,32 +498,44 @@ func (w workspace) proofFiles() ([]proofFile, error) {
 	out := []proofFile{}
 	for _, d := range w.featureDirs() {
 		var u lastro.Feature
-		if err := readJSON(w.file("features", d, "feature.json"), &u); err != nil {
+		if err := readJSON(w.doc("features", d, "F-"+d+".json"), &u); err != nil {
 			return nil, fmt.Errorf("%s: %w", d, err)
 		}
-		for _, f := range listJSON(w.file("features", d, "proofs")) {
+		for _, f := range listJSON(w.doc("features", d, "proofs")) {
 			var pr lastro.ProofEntry
-			if err := readJSON(w.file("features", d, "proofs", f), &pr); err != nil {
+			if err := readJSON(w.doc("features", d, "proofs", f), &pr); err != nil {
 				return nil, fmt.Errorf("%s: %w", f, err)
 			}
 			pr.Feature = u.ID
-			out = append(out, proofFile{w.file("features", d, "proofs", f), pr})
+			out = append(out, proofFile{w.doc("features", d, "proofs", f), pr})
 		}
 	}
 	return out, nil
 }
 
-// features reads every feature from its folder, with the proofs in its proofs/.
+// features reads every feature from its folder, with the proofs in its proofs/ and its links from the map.
 func (w workspace) features() ([]lastro.Feature, error) {
 	files, err := w.proofFiles()
 	if err != nil {
 		return nil, err
 	}
+	links := map[string]mapEntry{}
+	for _, e := range w.featureMap() {
+		links[e.ID] = e
+	}
 	out := []lastro.Feature{}
 	for _, d := range w.featureDirs() {
 		var u lastro.Feature
-		if err := readJSON(w.file("features", d, "feature.json"), &u); err != nil {
+		if err := readJSON(w.doc("features", d, "F-"+d+".json"), &u); err != nil {
 			return nil, fmt.Errorf("%s: %w", d, err)
+		}
+		if l, ok := links[u.ID]; ok {
+			if len(l.Surfaces) > 0 {
+				u.Surfaces = l.Surfaces
+			}
+			if len(l.DependsOn) > 0 {
+				u.DependsOn = l.DependsOn
+			}
 		}
 		u.Proofs = []lastro.ProofEntry{}
 		for _, x := range files {
@@ -420,20 +548,20 @@ func (w workspace) features() ([]lastro.Feature, error) {
 	return out, nil
 }
 
-// writeFeature writes a feature's folder: feature.json without its proofs, each proof to proofs/, and deletes the
-// proof files it no longer has.
+// writeFeature writes a feature's folder: F-<slug>.json, each proof to proofs/, deleting the proof files it no
+// longer has; then its entry in the map.
 func (w workspace) writeFeature(u lastro.Feature) error {
 	history := u.History
 	if history == nil {
 		history = []string{}
 	}
-	dir := w.featureDir(u.ID, u.Slug)
-	if err := writeJSON(filepath.Join(dir, "feature.json"), featureFile(u, history)); err != nil {
+	dir := w.featureDir(u.Slug)
+	if err := writeJSON(filepath.Join(dir, "F-"+u.Slug+".json"), featureFile(u, history)); err != nil {
 		return err
 	}
 	keep := map[string]bool{}
 	for _, pr := range u.Proofs {
-		path := filepath.Join(dir, "proofs", lastro.FileNameOf(pr.ID, pr.Slug))
+		path := filepath.Join(dir, "proofs", lastro.FileNameOf(pr.ID))
 		keep[path] = true
 		if err := writeJSON(path, lastro.ProofFile(pr)); err != nil {
 			return err
@@ -444,12 +572,32 @@ func (w workspace) writeFeature(u lastro.Feature) error {
 			_ = os.Remove(path)
 		}
 	}
-	return nil
+	return w.writeMapEntry(mapEntry{u.ID, u.Slug, u.Name, u.Surfaces, u.DependsOn}, false)
 }
 
-// removeFeature deletes a feature's whole folder, its proofs with it.
+// removeFeature deletes a feature's whole folder, its proofs and demonstrations with it, and its entry in the map.
 func (w workspace) removeFeature(u lastro.Feature) {
-	_ = os.RemoveAll(w.featureDir(u.ID, u.Slug))
+	_ = os.RemoveAll(w.featureDir(u.Slug))
+	_ = w.writeMapEntry(mapEntry{ID: u.ID}, true)
+}
+
+// writeDemonstrations replaces a feature's demonstrations/ with these files (the after of the proposal that changed it).
+func (w workspace) writeDemonstrations(slug string, files []string) error {
+	dir := filepath.Join(w.featureDir(slug), "demonstrations")
+	_ = os.RemoveAll(dir)
+	for _, f := range files {
+		b, err := os.ReadFile(f)
+		if err != nil {
+			return err
+		}
+		if err := os.MkdirAll(dir, 0o755); err != nil {
+			return err
+		}
+		if err := os.WriteFile(filepath.Join(dir, filepath.Base(f)), b, 0o644); err != nil {
+			return err
+		}
+	}
+	return nil
 }
 
 func (w workspace) proposals() ([]lastro.Proposal, error) {
@@ -464,20 +612,7 @@ func (w workspace) proposals() ([]lastro.Proposal, error) {
 	return out, nil
 }
 
-var proposalFile = regexp.MustCompile(`^(P-\d+)-`)
-
-func (w workspace) nextProposalID() string {
-	ids := []string{}
-	entries, _ := os.ReadDir(w.file("proposals"))
-	for _, e := range entries {
-		if m := proposalFile.FindStringSubmatch(e.Name()); m != nil {
-			ids = append(ids, m[1])
-		}
-	}
-	return lastro.NextID("P", ids)
-}
-
-// proposal finds a proposal by id ("P-001", "1") or slug; without one, the latest that is not applied or closed.
+// proposal finds a proposal by id ("P-<slug>") or slug; without one, the latest that is not applied or closed.
 func (w workspace) proposal(ref string) (lastro.Proposal, error) {
 	all, err := w.proposals()
 	if err != nil {
@@ -491,23 +626,25 @@ func (w workspace) proposal(ref string) (lastro.Proposal, error) {
 		}
 		return lastro.Proposal{}, fail(2, kv{"error", "no open proposal: run `lastro-go propose <prose-file>`"})
 	}
-	id := ref
-	if n, err := strconv.Atoi(ref); err == nil && n >= 0 {
-		id = fmt.Sprintf("P-%03d", n)
-	}
 	for _, p := range all {
-		if p.ID == id || p.Slug == ref {
+		if p.ID == ref || p.Slug == ref {
 			return p, nil
 		}
 	}
 	return lastro.Proposal{}, fail(2, kv{"error", "no proposal " + ref})
 }
 
+// proposalPath is a proposal's local file (.lastro/proposals/P-<slug><ext>); its prose, ".md", is the versioned
+// docs/proposals/P-<slug>.md.
 func (w workspace) proposalPath(p lastro.Proposal, ext string) string {
-	return w.file("proposals", p.ID+"-"+p.Slug+ext)
+	if ext == ".md" {
+		return w.doc("proposals", p.ID+".md")
+	}
+	return w.file("proposals", p.ID+ext)
 }
 
-// writeProposal writes a proposal, and logs its stage in <id>-<slug>.stages.jsonl when the stage changed (P-017).
+// writeProposal writes a proposal and its Markdown, and logs its stage in P-<slug>.stages.jsonl when the stage
+// changed (P-017).
 func (w workspace) writeProposal(p lastro.Proposal) error {
 	path := w.proposalPath(p, ".json")
 	var before *lastro.Proposal
@@ -516,6 +653,13 @@ func (w workspace) writeProposal(p lastro.Proposal) error {
 		before = &prev
 	}
 	if err := writeJSON(path, p); err != nil {
+		return err
+	}
+	md := w.proposalPath(p, ".md")
+	if err := os.MkdirAll(filepath.Dir(md), 0o755); err != nil {
+		return err
+	}
+	if err := os.WriteFile(md, []byte(lastro.ProposalMarkdown(p)), 0o644); err != nil {
 		return err
 	}
 	rec := lastro.StageRecordOf(before, p, time.Now().UTC().Format("2006-01-02T15:04:05.000Z"))
@@ -535,7 +679,7 @@ func (w workspace) writeProposal(p lastro.Proposal) error {
 	return err
 }
 
-// appendRun adds one line to <id>-<slug>.runs.jsonl: every prove run, with its time and commit.
+// appendRun adds one line to P-<slug>.runs.jsonl: every prove run, with its time and commit.
 func (w workspace) appendRun(p lastro.Proposal, run lastro.ProposalRun) error {
 	path := w.proposalPath(p, ".runs.jsonl")
 	n := 1
@@ -969,7 +1113,10 @@ func dispatch(ctx context.Context, a args, emit emitter) (int, obj, error) {
 		if err := ws.writeConfig(cfg); err != nil {
 			return 0, nil, err
 		}
-		return 0, obj{{"status", "initialized"}, {"dir", ws.dir}, {"models", nonNil(cfg.modelOrder)}, {"subjects", nonNil(cfg.subjectNames)}, {"review", cfg.review}}, nil
+		if err := ws.initDocs(); err != nil {
+			return 0, nil, err
+		}
+		return 0, obj{{"status", "initialized"}, {"dir", ws.dir}, {"docs", ws.doc()}, {"models", nonNil(cfg.modelOrder)}, {"subjects", nonNil(cfg.subjectNames)}, {"review", cfg.review}}, nil
 
 	case "propose":
 		cfg, err := ws.config()
@@ -990,16 +1137,15 @@ func dispatch(ctx context.Context, a args, emit emitter) (int, obj, error) {
 				return 0, nil, err
 			}
 		}
-		prose := strings.TrimSpace(text)
+		prose := lastro.ProseOf(text)
 		features, err := ws.features()
 		if err != nil {
 			return 0, nil, err
 		}
-		// A prose file already in .lastro/proposals/ named <id>-<slug>.md names its proposal: re-extract it if it exists.
-		inProposals := filepath.Dir(proseFile) == ws.file("proposals")
+		// A prose file in docs/proposals/ named P-<slug>.md names its proposal: re-extract it if it exists.
 		var named []string
-		if inProposals {
-			named = regexp.MustCompile(`^(P-\d+)-([a-z0-9]+(?:-[a-z0-9]+)*)\.md$`).FindStringSubmatch(filepath.Base(proseFile))
+		if filepath.Dir(proseFile) == ws.doc("proposals") {
+			named = regexp.MustCompile(`^(P-[a-z0-9]+(?:-[a-z0-9]+)*)\.md$`).FindStringSubmatch(filepath.Base(proseFile))
 		}
 		var previous *lastro.Proposal
 		if ref := a.flags["proposal"]; ref != "" {
@@ -1019,7 +1165,7 @@ func dispatch(ctx context.Context, a args, emit emitter) (int, obj, error) {
 				}
 			}
 		}
-		id := ws.nextProposalID()
+		id := ""
 		if previous != nil {
 			id = previous.ID
 		} else if named != nil {
@@ -1044,9 +1190,16 @@ func dispatch(ctx context.Context, a args, emit emitter) (int, obj, error) {
 			return 0, nil, err
 		}
 		warnings := []string{}
-		p, err := lastro.ExtractProposal(ctx, ask, lastro.ProposeInput{ID: id, Prose: prose, SubmittedBy: submittedBy, Features: features, Policy: cfg.review, Reserved: lastro.ReservedFeatureIDs(all, id), Previous: previous, Models: cfg.models, Warnings: &warnings})
+		p, err := lastro.ExtractProposal(ctx, ask, lastro.ProposeInput{ID: id, Prose: prose, SubmittedBy: submittedBy, Features: features, Policy: cfg.review, Previous: previous, Models: cfg.models, Warnings: &warnings})
 		if err != nil {
 			return 0, nil, err
+		}
+		if previous == nil {
+			for _, x := range all {
+				if x.ID == p.ID {
+					return 0, nil, fail(2, kv{"error", fmt.Sprintf("%s already exists: a proposal's slug is unique; re-extract it with --proposal %s or name this one differently", p.ID, p.ID)})
+				}
+			}
 		}
 		if previous != nil {
 			p = lastro.CarryProposalReview(*previous, p)
@@ -1059,19 +1212,9 @@ func dispatch(ctx context.Context, a args, emit emitter) (int, obj, error) {
 		}
 		if previous != nil {
 			p.Slug = previous.Slug // slugs are stable
-		} else if named != nil {
-			p.Slug = named[2]
 		}
 		if err := ws.writeProposal(p); err != nil {
 			return 0, nil, err
-		}
-		if md := ws.proposalPath(p, ".md"); md != proseFile {
-			if err := os.WriteFile(md, []byte(prose+"\n"), 0o644); err != nil {
-				return 0, nil, err
-			}
-			if inProposals && named == nil {
-				_ = os.Remove(proseFile) // a draft in .lastro/proposals/ becomes <id>-<slug>.md
-			}
 		}
 		s := summary(p, features)
 		code := 1
@@ -1572,7 +1715,7 @@ func dispatch(ctx context.Context, a args, emit emitter) (int, obj, error) {
 			}
 		}
 		if found == nil {
-			return 0, nil, fail(1, kv{"status", "not-found"}, kv{"error", fmt.Sprintf("no proof %s in .lastro/proposals or .lastro/features", id)})
+			return 0, nil, fail(1, kv{"status", "not-found"}, kv{"error", fmt.Sprintf("no proof %s in the open proposals or in docs/features", id)})
 		}
 		var m *lastro.Model
 		if x, ok := foundModels[found.Model]; ok {
@@ -1625,6 +1768,18 @@ func dispatch(ctx context.Context, a args, emit emitter) (int, obj, error) {
 				if u.ID == id {
 					if err := ws.writeFeature(u); err != nil {
 						return 0, nil, err
+					}
+					// The after demonstrations become the feature's current ones: the before of its next change.
+					after := []string{}
+					for _, x := range p.Snapshots {
+						if x.Feature == id && x.Side == "after" && exists(ws.file(x.Path)) {
+							after = append(after, ws.file(x.Path))
+						}
+					}
+					if len(after) > 0 {
+						if err := ws.writeDemonstrations(u.Slug, after); err != nil {
+							return 0, nil, err
+						}
 					}
 				}
 			}
@@ -1748,14 +1903,7 @@ func exists(path string) bool {
 	return err == nil
 }
 
-// featureFile is a feature's feature.json: every field but its proofs, which live in proofs/.
+// featureFile is a feature's F-<slug>.json: every field but its proofs (in proofs/) and its links (in the map).
 func featureFile(u lastro.Feature, history []string) obj {
-	o := obj{{"id", u.ID}, {"slug", u.Slug}, {"name", u.Name}, {"description", u.Description}, {"history", history}}
-	if len(u.Surfaces) > 0 {
-		o = append(o, kv{"surfaces", u.Surfaces})
-	}
-	if len(u.DependsOn) > 0 {
-		o = append(o, kv{"dependsOn", u.DependsOn})
-	}
-	return o
+	return obj{{"id", u.ID}, {"slug", u.Slug}, {"name", u.Name}, {"description", u.Description}, {"history", history}}
 }

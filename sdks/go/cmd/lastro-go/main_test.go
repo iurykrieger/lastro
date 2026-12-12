@@ -112,65 +112,65 @@ func TestGoCLIAlone(t *testing.T) {
 	}
 	copyFile(t, filepath.Join(example, "answers", "propose.json"), body["answer"].(string))
 	code, body = goCLI(t, ws, "propose", filepath.Join(example, "prose.md"), "--as", "ana")
-	if code != 1 || body["proposal"].(map[string]any)["id"] != "P-001" {
+	if code != 1 || body["proposal"].(map[string]any)["id"] != "P-shipping-fee" {
 		t.Fatalf("proposed, review pending: %v", body)
 	}
-	if got := ids(body["intents"]); !reflect.DeepEqual(got, []string{"P-001.I-01", "P-001.I-02", "P-001.I-03", "P-001.I-04"}) {
+	if got := ids(body["intents"]); !reflect.DeepEqual(got, []string{"P-shipping-fee.I-01", "P-shipping-fee.I-02", "P-shipping-fee.I-03", "P-shipping-fee.I-04"}) {
 		t.Fatal(got)
 	}
-	if _, body := goCLI(t, ws, "derive", "P-001"); body["status"] != "review-pending" {
+	if _, body := goCLI(t, ws, "derive", "P-shipping-fee"); body["status"] != "review-pending" {
 		t.Fatal(body)
 	}
-	goCLI(t, ws, "review", "P-001", "--as", "ana", "answer", "D1", "1")
-	goCLI(t, ws, "review", "P-001", "--as", "ana", "comment", "I-03", "Is 15 the final fee?")
-	if _, body := goCLI(t, ws, "review", "P-001", "--as", "bruno", "resolve", "T1"); body["status"] != nil {
+	goCLI(t, ws, "review", "P-shipping-fee", "--as", "ana", "answer", "D1", "1")
+	goCLI(t, ws, "review", "P-shipping-fee", "--as", "ana", "comment", "I-03", "Is 15 the final fee?")
+	if _, body := goCLI(t, ws, "review", "P-shipping-fee", "--as", "bruno", "resolve", "T1"); body["status"] != nil {
 		t.Fatalf("only the opener or the submitter resolves: %v", body)
 	}
-	goCLI(t, ws, "review", "P-001", "--as", "ana", "reply", "T1", "Yes.")
-	goCLI(t, ws, "review", "P-001", "--as", "ana", "resolve", "T1")
-	goCLI(t, ws, "review", "P-001", "--as", "ana", "approve-all")
-	code, body = goCLI(t, ws, "status", "P-001")
-	if code != 1 || !strings.Contains(strings.Join(ids(body["pending"]), ";"), "P-001.I-01 needs 1 more approval(s)") {
+	goCLI(t, ws, "review", "P-shipping-fee", "--as", "ana", "reply", "T1", "Yes.")
+	goCLI(t, ws, "review", "P-shipping-fee", "--as", "ana", "resolve", "T1")
+	goCLI(t, ws, "review", "P-shipping-fee", "--as", "ana", "approve-all")
+	code, body = goCLI(t, ws, "status", "P-shipping-fee")
+	if code != 1 || !strings.Contains(strings.Join(ids(body["pending"]), ";"), "P-shipping-fee.I-01 needs 1 more approval(s)") {
 		t.Fatalf("a policy of two approvals: %v", body["pending"])
 	}
-	if _, body := goCLI(t, ws, "review", "1", "--as", "bruno", "approve-all"); body["proposal"].(map[string]any)["approved"] != true {
+	if _, body := goCLI(t, ws, "review", "shipping-fee", "--as", "bruno", "approve-all"); body["proposal"].(map[string]any)["approved"] != true {
 		t.Fatal(body)
 	}
-	code, body = goCLI(t, ws, "derive", "P-001")
+	code, body = goCLI(t, ws, "derive", "P-shipping-fee")
 	if code != 3 || body["step"] != "derive" {
 		t.Fatal(body)
 	}
 	copyFile(t, filepath.Join(example, "answers", "proofs.json"), body["answer"].(string))
-	if code, body := goCLI(t, ws, "derive", "P-001"); code != 0 || len(ids(body["proofs"])) != 4 {
+	if code, body := goCLI(t, ws, "derive", "P-shipping-fee"); code != 0 || len(ids(body["proofs"])) != 4 {
 		t.Fatal(body)
 	}
 
 	good, bad := tables(t, dir)
-	code, body = goCLI(t, ws, "prove", "P-001", "--table", bad)
-	if code != 1 || !reflect.DeepEqual(ids(body["failures"]), []string{"P-001.PF-01"}) || !strings.Contains(body["feedback"].(string), `counterexample: {"member":false,"subtotal":100} returned {"fee":15}`) {
+	code, body = goCLI(t, ws, "prove", "P-shipping-fee", "--table", bad)
+	if code != 1 || !reflect.DeepEqual(ids(body["failures"]), []string{"P-free-from-100.F-charge-shipping"}) || !strings.Contains(body["feedback"].(string), `counterexample: {"member":false,"subtotal":100} returned {"fee":15}`) {
 		t.Fatal(body)
 	}
-	if code, _ := goCLI(t, ws, "apply", "P-001"); code != 1 {
+	if code, _ := goCLI(t, ws, "apply", "P-shipping-fee"); code != 1 {
 		t.Fatal("apply refuses a failed run")
 	}
-	if code, body := goCLI(t, ws, "prove", "P-001", "--table", good); code != 0 || body["feedback"] != "Every proof passes." {
+	if code, body := goCLI(t, ws, "prove", "P-shipping-fee", "--table", good); code != 0 || body["feedback"] != "Every proof passes." {
 		t.Fatal(body)
 	}
-	runs := strings.Split(strings.TrimSpace(string(must(os.ReadFile(filepath.Join(dir, ".lastro", "proposals", "P-001-shipping-fee.runs.jsonl"))))), "\n")
+	runs := strings.Split(strings.TrimSpace(string(must(os.ReadFile(filepath.Join(dir, ".lastro", "proposals", "P-shipping-fee.runs.jsonl"))))), "\n")
 	if len(runs) != 2 || !strings.HasPrefix(runs[1], `{"run":2,"at":"`) {
 		t.Fatalf("one line per run: %v", runs)
 	}
-	code, body = goCLI(t, ws, "apply", "P-001")
-	if code != 0 || !reflect.DeepEqual(ids(body["written"]), []string{"F-001"}) {
+	code, body = goCLI(t, ws, "apply", "P-shipping-fee")
+	if code != 0 || !reflect.DeepEqual(ids(body["written"]), []string{"F-charge-shipping"}) {
 		t.Fatal(body)
 	}
 	var u lastro.Feature
-	must(0, readJSON(filepath.Join(dir, ".lastro", "features", "F-001-charge-shipping", "feature.json"), &u))
-	if len(u.Proofs) != 0 || !reflect.DeepEqual(u.History, []string{"P-001"}) {
+	must(0, readJSON(filepath.Join(dir, "docs", "features", "charge-shipping", "F-charge-shipping.json"), &u))
+	if len(u.Proofs) != 0 || !reflect.DeepEqual(u.History, []string{"P-shipping-fee"}) {
 		t.Fatal(u)
 	}
 	// Each proof has its own file in its feature's proofs/ folder, which names the feature.
-	files, _ := filepath.Glob(filepath.Join(dir, ".lastro", "features", "F-001-charge-shipping", "proofs", "P-001.PF-0*.json"))
+	files, _ := filepath.Glob(filepath.Join(dir, "docs", "features", "charge-shipping", "proofs", "P-*.F-charge-shipping.json"))
 	if len(files) != 4 {
 		t.Fatal(files)
 	}
@@ -179,7 +179,7 @@ func TestGoCLIAlone(t *testing.T) {
 	if _, ok := stored["feature"]; ok {
 		t.Fatal(stored)
 	}
-	if code, body := goCLI(t, ws, "regress", "--table", bad); code != 1 || !reflect.DeepEqual(ids(body["regressions"]), []string{"P-001.PF-01"}) {
+	if code, body := goCLI(t, ws, "regress", "--table", bad); code != 1 || !reflect.DeepEqual(ids(body["regressions"]), []string{"P-free-from-100.F-charge-shipping"}) {
 		t.Fatal(body)
 	}
 	if code, body := goCLI(t, ws, "status"); code != 0 || body["proofs"] != 4.0 {
@@ -264,20 +264,20 @@ for await (const line of createInterface({ input: process.stdin })) process.stdo
 	if code, _ := ts("propose", filepath.Join(dir, "prose.md"), "--as", "ana"); code != 1 {
 		t.Fatal("TS propose")
 	}
-	_, a := ts("status", "P-001")
-	_, b := goCLI(t, ws, "status", "P-001")
+	_, a := ts("status", "P-shipping-fee")
+	_, b := goCLI(t, ws, "status", "P-shipping-fee")
 	same("status of a TS proposal", a, b)
-	_, a = ts("map", "P-001")
-	_, b = goCLI(t, ws, "map", "P-001")
+	_, a = ts("map", "P-shipping-fee")
+	_, b = goCLI(t, ws, "map", "P-shipping-fee")
 	same("the feature map", a, b)
 
 	// Go reviews what the TS CLI proposed; the TS CLI sees the approval as valid (same hash).
-	goCLI(t, ws, "review", "P-001", "--as", "ana", "answer", "D1", "1")
-	if _, body := goCLI(t, ws, "review", "P-001", "--as", "ana", "approve-all"); body["proposal"].(map[string]any)["approved"] != true {
+	goCLI(t, ws, "review", "P-shipping-fee", "--as", "ana", "answer", "D1", "1")
+	if _, body := goCLI(t, ws, "review", "P-shipping-fee", "--as", "ana", "approve-all"); body["proposal"].(map[string]any)["approved"] != true {
 		t.Fatal(body)
 	}
-	_, a = ts("status", "P-001")
-	_, b = goCLI(t, ws, "status", "P-001")
+	_, a = ts("status", "P-shipping-fee")
+	_, b = goCLI(t, ws, "status", "P-shipping-fee")
 	same("status of a Go-approved proposal", a, b)
 	if a["proposal"].(map[string]any)["status"] != "approved" {
 		t.Fatalf("the TS CLI recomputes the Go hash: %v", a["proposal"])
@@ -286,11 +286,11 @@ for await (const line of createInterface({ input: process.stdin })) process.stdo
 	// P-011: re-extracting a reviewed proposal asks the same question in both CLIs, with the reviewed intents in it.
 	edited := filepath.Join(dir, "prose-edited.md")
 	os.WriteFile(edited, append(must(os.ReadFile(filepath.Join(dir, "prose.md"))), []byte("\nThe fee is shown before payment.\n")...), 0o644)
-	code, tsBody = ts("propose", edited, "--proposal", "P-001", "--as", "ana")
+	code, tsBody = ts("propose", edited, "--proposal", "P-shipping-fee", "--as", "ana")
 	if code != 3 {
 		t.Fatal(tsBody)
 	}
-	_, goBody = goCLI(t, ws, "propose", edited, "--proposal", "P-001", "--as", "ana")
+	_, goBody = goCLI(t, ws, "propose", edited, "--proposal", "P-shipping-fee", "--as", "ana")
 	same("the re-extraction handoff", tsBody, goBody)
 	if req := string(must(os.ReadFile(tsBody["request"].(string)))); !strings.Contains(req, "<reviewed-intents>") {
 		t.Fatal("the re-extraction request lists the reviewed intents")
@@ -300,30 +300,30 @@ for await (const line of createInterface({ input: process.stdin })) process.stdo
 	}
 	// The same intents come back: every review carries over and the proposal stays approved, in both CLIs.
 	copyFile(t, filepath.Join(example, "answers", "propose.json"), tsBody["answer"].(string))
-	if code, body := ts("propose", edited, "--proposal", "P-001", "--as", "ana"); code != 0 || body["proposal"].(map[string]any)["approved"] != true {
+	if code, body := ts("propose", edited, "--proposal", "P-shipping-fee", "--as", "ana"); code != 0 || body["proposal"].(map[string]any)["approved"] != true {
 		t.Fatal("a re-extraction that carries every review stays approved (TS)", body)
 	}
-	if code, body := goCLI(t, ws, "propose", edited, "--proposal", "P-001", "--as", "ana"); code != 0 || body["proposal"].(map[string]any)["approved"] != true {
+	if code, body := goCLI(t, ws, "propose", edited, "--proposal", "P-shipping-fee", "--as", "ana"); code != 0 || body["proposal"].(map[string]any)["approved"] != true {
 		t.Fatal("a re-extraction that carries every review stays approved (Go)", body)
 	}
-	_, a = ts("status", "P-001")
-	_, b = goCLI(t, ws, "status", "P-001")
+	_, a = ts("status", "P-shipping-fee")
+	_, b = goCLI(t, ws, "status", "P-shipping-fee")
 	same("status after a re-extraction that carried every review", a, b)
 
 	// Both ask the same derive question; the TS CLI derives, the Go CLI proves.
-	_, tsBody = ts("derive", "P-001")
-	_, goBody = goCLI(t, ws, "derive", "P-001")
+	_, tsBody = ts("derive", "P-shipping-fee")
+	_, goBody = goCLI(t, ws, "derive", "P-shipping-fee")
 	same("the derive handoff", tsBody, goBody)
 	copyFile(t, filepath.Join(example, "answers", "proofs.json"), tsBody["answer"].(string))
-	if code, body := ts("derive", "P-001"); code != 0 {
+	if code, body := ts("derive", "P-shipping-fee"); code != 0 {
 		t.Fatal(body)
 	}
-	receipt := filepath.Join(lastroDir, "proposals", "P-001-shipping-fee.receipt.md")
+	receipt := filepath.Join(lastroDir, "proposals", "P-shipping-fee.receipt.md")
 	read := func() string { return string(must(os.ReadFile(receipt))) }
 	rust := lastro.FindRustProver() != nil
-	_, tsBody = ts("prove", "P-001", "./shipping-buggy.mjs")
+	_, tsBody = ts("prove", "P-shipping-fee", "./shipping-buggy.mjs")
 	tsReceipt := read()
-	code, goBody = goCLI(t, ws, "prove", "P-001", "--cmd", subject("shipping-buggy.mjs"))
+	code, goBody = goCLI(t, ws, "prove", "P-shipping-fee", "--cmd", subject("shipping-buggy.mjs"))
 	if code != 1 {
 		t.Fatal(goBody)
 	}
@@ -335,17 +335,17 @@ for await (const line of createInterface({ input: process.stdin })) process.stdo
 		}
 	}
 	// Both took the same after snapshots: same files, same SHA-256.
-	if !strings.Contains(read(), "## Snapshots") || !strings.Contains(read(), "after examples `docs/P-001/") {
+	if !strings.Contains(read(), "## Snapshots") || !strings.Contains(read(), "after examples `docs/P-shipping-fee/") {
 		t.Fatalf("the Go receipt has no after snapshots:\n%s", read())
 	}
-	_, a = ts("feedback", "P-001")
-	_, b = goCLI(t, ws, "feedback", "P-001")
+	_, a = ts("feedback", "P-shipping-fee")
+	_, b = goCLI(t, ws, "feedback", "P-shipping-fee")
 	same("feedback", a, b)
 
 	// prove --stream: the same events (progress and crosscheck aside: they depend on the subject and the provers found).
-	tsOut, _ := exec.Command("node", append([]string{cli, "prove", "P-001", filepath.Join(dir, "shipping-buggy.mjs"), "--stream"}, ws...)...).Output()
+	tsOut, _ := exec.Command("node", append([]string{cli, "prove", "P-shipping-fee", filepath.Join(dir, "shipping-buggy.mjs"), "--stream"}, ws...)...).Output()
 	var goLines []string
-	_, goResult := runWith(context.Background(), append([]string{"prove", "P-001", "--stream", "--cmd", subject("shipping-buggy.mjs")}, ws...), func(e obj) { goLines = append(goLines, lastro.Stringify(e)) })
+	_, goResult := runWith(context.Background(), append([]string{"prove", "P-shipping-fee", "--stream", "--cmd", subject("shipping-buggy.mjs")}, ws...), func(e obj) { goLines = append(goLines, lastro.Stringify(e)) })
 	goLines = append(goLines, lastro.Stringify(append(obj{{"event", "result"}}, goResult...)))
 	events := func(lines []string) []map[string]any {
 		out := []map[string]any{}
@@ -365,10 +365,10 @@ for await (const line of createInterface({ input: process.stdin })) process.stdo
 	}
 
 	// Go proves the fixed code; the TS CLI applies what the Go CLI proved.
-	if code, body := goCLI(t, ws, "prove", "P-001", "--cmd", subject("shipping.mjs")); code != 0 {
+	if code, body := goCLI(t, ws, "prove", "P-shipping-fee", "--cmd", subject("shipping.mjs")); code != 0 {
 		t.Fatal(body)
 	}
-	if code, body := ts("apply", "P-001"); code != 0 {
+	if code, body := ts("apply", "P-shipping-fee"); code != 0 {
 		t.Fatalf("TS apply of a Go run: %v", body)
 	}
 	_, a = ts("status")
@@ -377,7 +377,7 @@ for await (const line of createInterface({ input: process.stdin })) process.stdo
 	// The Go workspace writes the feature folders the TS CLI wrote byte for byte.
 	snapshot := func() map[string]string {
 		out := map[string]string{}
-		_ = filepath.WalkDir(filepath.Join(lastroDir, "features"), func(p string, d os.DirEntry, err error) error {
+		_ = filepath.WalkDir(filepath.Join(filepath.Dir(lastroDir), "docs", "features"), func(p string, d os.DirEntry, err error) error {
 			if err == nil && !d.IsDir() {
 				out[p] = string(must(os.ReadFile(p)))
 			}
@@ -401,12 +401,12 @@ for await (const line of createInterface({ input: process.stdin })) process.stdo
 
 	// Proofs straight from an established feature: both CLIs ask the same derive question, the TS CLI writes
 	// the pending proof into the feature's proofs/ folder, and the Go CLI proves it.
-	write(t, filepath.Join(lastroDir, "features", "F-002-members-ship-free", "feature.json"), obj{{"id", "F-002"}, {"slug", "members-ship-free"}, {"name", "Members ship free"}, {"description", "A member never pays shipping."}, {"history", []string{}}})
+	write(t, filepath.Join(filepath.Dir(lastroDir), "docs", "features", "members-ship-free", "F-members-ship-free.json"), obj{{"id", "F-members-ship-free"}, {"slug", "members-ship-free"}, {"name", "Members ship free"}, {"description", "A member never pays shipping."}, {"history", []string{}}})
 	_, tsBody = ts("derive", "--features")
 	_, goBody = goCLI(t, ws, "derive", "--features")
 	same("the derive --features handoff", tsBody, goBody)
 	write(t, tsBody["answer"].(string), map[string]any{
-		"proofs": []map[string]any{{"feature": "F-002", "slug": "members-free", "name": "Members free", "description": "A member never pays shipping.", "model": "shipping_fee", "subject": "shipping_fee",
+		"proofs": []map[string]any{{"feature": "F-members-ship-free", "slug": "members-free", "name": "Members free", "description": "A member never pays shipping.", "model": "shipping_fee", "subject": "shipping_fee",
 			"kind": "clause", "requires": `{"var":"in.member"}`, "ensures": `{"op":"eq","args":[{"var":"out.fee"},{"const":0}]}`, "assumptions": []string{}, "inputJson": "", "expect": ""}},
 		"unprovable": []any{},
 	})
@@ -416,17 +416,17 @@ for await (const line of createInterface({ input: process.stdin })) process.stdo
 	_, a = ts("status")
 	_, b = goCLI(t, ws, "status")
 	same("status with a pending feature proof", a, b)
-	if !reflect.DeepEqual(ids(b["pendingProofs"]), []string{"F-002.PF-01"}) {
+	if !reflect.DeepEqual(ids(b["pendingProofs"]), []string{"P-members-free.F-members-ship-free"}) {
 		t.Fatal(b)
 	}
 	code, goBody = goCLI(t, ws, "prove", "--features", "--cmd", subject("shipping.mjs"))
-	if code != 0 || !reflect.DeepEqual(ids(goBody["passed"]), []string{"F-002.PF-01"}) {
+	if code != 0 || !reflect.DeepEqual(ids(goBody["passed"]), []string{"P-members-free.F-members-ship-free"}) {
 		t.Fatal(goBody)
 	}
 	_, a = ts("status")
 	_, b = goCLI(t, ws, "status")
 	same("status after prove --features", a, b)
-	if code, body := ts("derive", "--features", "F-002"); code != 1 {
+	if code, body := ts("derive", "--features", "F-members-ship-free"); code != 1 {
 		t.Fatalf("a proven feature is refused: %v", body)
 	}
 }

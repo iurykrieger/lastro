@@ -1,0 +1,25 @@
+{
+  "id": "P-022.PF-13",
+  "slug": "words-are-translated",
+  "name": "Words are translated",
+  "description": "The words of a text do reach the engine.",
+  "intent": "P-022.I-07",
+  "feature": "F-087",
+  "model": "translate_keeps",
+  "subject": "translate_keeps",
+  "check": {
+    "kind": "scenario",
+    "input": {
+      "part": "words"
+    },
+    "expect": {
+      "var": "out.reachesEngine"
+    }
+  },
+  "because": [
+    "The review app translates in the reviewer's browser with a local translation model"
+  ],
+  "status": "passed",
+  "verdict": "evidenced",
+  "evidence": "empirical"
+}

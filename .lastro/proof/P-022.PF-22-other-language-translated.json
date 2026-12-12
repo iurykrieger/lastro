@@ -1,0 +1,104 @@
+{
+  "id": "P-022.PF-22",
+  "slug": "other-language-translated",
+  "name": "A text in another language is translated",
+  "description": "A text written in another language than the project's is translated into the project's language.",
+  "intent": "P-022.I-05",
+  "feature": "F-087",
+  "model": "translate_need",
+  "subject": "translate_need",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "not",
+      "args": [
+        {
+          "op": "or",
+          "args": [
+            {
+              "op": "and",
+              "args": [
+                {
+                  "op": "or",
+                  "args": [
+                    {
+                      "op": "eq",
+                      "args": [
+                        {
+                          "var": "in.from"
+                        },
+                        {
+                          "const": "en-US"
+                        }
+                      ]
+                    },
+                    {
+                      "op": "eq",
+                      "args": [
+                        {
+                          "var": "in.from"
+                        },
+                        {
+                          "const": "en-GB"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "op": "eq",
+                  "args": [
+                    {
+                      "var": "in.to"
+                    },
+                    {
+                      "const": "en-US"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "op": "and",
+              "args": [
+                {
+                  "op": "eq",
+                  "args": [
+                    {
+                      "var": "in.from"
+                    },
+                    {
+                      "const": "pt-BR"
+                    }
+                  ]
+                },
+                {
+                  "op": "eq",
+                  "args": [
+                    {
+                      "var": "in.to"
+                    },
+                    {
+                      "const": "pt-BR"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "ensures": {
+      "var": "out.translated"
+    },
+    "assumptions": []
+  },
+  "because": [
+    "written in a language other than the project's",
+    "into the project's language"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

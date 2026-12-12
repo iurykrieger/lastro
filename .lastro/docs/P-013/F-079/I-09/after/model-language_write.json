@@ -1,0 +1,10 @@
+{
+  "model": "language_write",
+  "fields": {
+    "in.tag": "enum[\"pt-BR\",\"en-US\",\"es-ES\",\"pt-br\",\"not a tag\"]",
+    "in.via": "enum[\"init\",\"config\"]",
+    "out.keptPolicy": "bool",
+    "out.refused": "bool",
+    "out.stored": "enum[\"none\",\"en-US\",\"pt-BR\",\"es-ES\"]"
+  }
+}

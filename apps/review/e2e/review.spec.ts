@@ -1,4 +1,4 @@
-import { appendFileSync, existsSync, readdirSync, readFileSync } from "node:fs";
+import { appendFileSync, existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect, test, type Browser, type Page } from "@playwright/test";
 import { createChat } from "@shadcn/helpers/ai-sdk";
@@ -623,6 +623,189 @@ test.describe("evidence", () => {
     expect((await request.get("/api/files?path=docs/P-004/F-002/I-02/after/orders-header-1.png")).headers()["content-type"]).toBe("image/png");
     expect((await request.get("/api/files?path=config.json")).status()).toBe(404);
     expect((await request.get("/api/files?path=docs/../config.json")).status()).toBe(404);
+  });
+});
+
+test.describe("project language (P-013)", () => {
+  // The header's dropdown, or on a phone the one just under the header.
+  const languageTrigger = (page: Page) => page.locator('[data-testid="language"]:visible, [data-testid="language-mobile"]:visible');
+  const configOnDisk = () => JSON.parse(readFileSync(join(WORK_DIR, "config.json"), "utf8"));
+
+  test("the header dropdown shows the current language, opens the others on click, and switches the project for every reviewer", async ({ page, browser }) => {
+    const errors = watchErrors(page);
+    await page.goto("#/proposals/P-002");
+    const trigger = languageTrigger(page);
+    await expect(trigger).toHaveAccessibleName(/Project language: English \(US\)/);
+    await expect(page.getByRole("menuitemradio")).toHaveCount(0);
+    await trigger.click();
+    const options = page.getByRole("menuitemradio");
+    await expect(options).toHaveCount(2);
+    await expect(page.getByRole("menuitemradio", { name: /English \(US\)/ })).toHaveAttribute("aria-checked", "true");
+    await page.getByRole("menuitemradio", { name: /Português \(Brasil\)/ }).click();
+
+    // The app redraws in pt-BR at once, and the setting is written for everyone.
+    await expect(page.getByRole("tab", { name: /Conversa/ })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Propostas" }).first()).toBeVisible();
+    await expect(page.getByTestId("review-box")).toContainText("0 de 3 intents resolvidos");
+    await expect(page.getByTestId("proposal-status").first()).toHaveText("Em revisão");
+    await expect(page.locator("html")).toHaveAttribute("lang", "pt-BR");
+    await expect(trigger).toHaveAccessibleName(/Idioma do projeto: Português \(Brasil\)/);
+    expect(configOnDisk().language).toBe("pt-BR");
+    expect(configOnDisk().models.shipping).toBeTruthy();
+
+    // What people and the AI wrote is never translated.
+    await expect(page.getByTestId("prose")).toContainText("Free shipping now starts at 150");
+
+    // Another reviewer opening the workspace sees the project's language.
+    const ctx = await browser.newContext();
+    const other = await ctx.newPage();
+    await other.goto("#/proposals");
+    await expect(other.getByRole("heading", { level: 1 })).toHaveText("Propostas");
+    await ctx.close();
+
+    // And back, from the keyboard.
+    await trigger.focus();
+    await page.keyboard.press("Enter");
+    await page.getByRole("menuitemradio", { name: /English \(US\)/ }).click();
+    await expect(page.getByRole("tab", { name: /Conversation/ })).toBeVisible();
+    await expect(page.locator("html")).toHaveAttribute("lang", "en-US");
+    expect(configOnDisk().language).toBe("en-US");
+    expect(errors).toEqual([]);
+  });
+
+  test("a language Lastro does not ship keeps the app's texts in en-US and shows the tag in the dropdown", async ({ page }) => {
+    const cfg = configOnDisk();
+    writeFileSync(join(WORK_DIR, "config.json"), JSON.stringify({ ...cfg, language: "es-ES" }, null, 2));
+    await page.goto("#/proposals");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Proposals");
+    await expect(languageTrigger(page)).toHaveAccessibleName(/es-ES/);
+    await languageTrigger(page).click();
+    await expect(page.getByRole("menuitemradio", { name: /es-ES/ })).toHaveAttribute("aria-checked", "true");
+    await expect(page.getByRole("menuitemradio", { name: /es-ES/ })).toContainText("texts in en-US");
+  });
+
+  test("the language API refuses a tag that is not BCP 47", async ({ request }) => {
+    const r = await request.put("api/language", { data: { language: "not a tag" } });
+    expect(r.status()).toBe(400);
+    expect(configOnDisk().language).toBeUndefined();
+  });
+});
+
+test.describe("translate earlier texts (P-022)", () => {
+  const configOnDisk = () => JSON.parse(readFileSync(join(WORK_DIR, "config.json"), "utf8"));
+  const setLanguage = (language: string) => writeFileSync(join(WORK_DIR, "config.json"), JSON.stringify({ ...configOnDisk(), language }, null, 2));
+  const P002 = join(WORK_DIR, "proposals", "P-002-raise-free-shipping-threshold.json");
+  const snapshot = () => {
+    const files: Record<string, string> = {};
+    const walk = (d: string) => {
+      for (const e of readdirSync(d, { withFileTypes: true })) {
+        const p = join(d, e.name);
+        if (e.isDirectory()) walk(p);
+        else files[p] = readFileSync(p, "utf8");
+      }
+    };
+    walk(WORK_DIR);
+    return files;
+  };
+  /** The browser's built-in translator, stood in for by one that marks each text with the target language. */
+  const mockTranslator = (page: Page) =>
+    page.addInitScript(() => {
+      const w = window as unknown as { Translator: unknown; __translated: string[] };
+      w.__translated = [];
+      w.Translator = {
+        availability: async () => "available",
+        create: async ({ targetLanguage }: { targetLanguage: string }) => ({
+          translate: async (text: string) => {
+            w.__translated.push(text);
+            return `«${targetLanguage}» ${text}`;
+          },
+        }),
+      };
+    });
+  const engineCalls = (page: Page) => page.evaluate(() => (window as unknown as { __translated: string[] }).__translated);
+  /** Every request the page makes, to check none leaves this machine. */
+  const watchRequests = (page: Page) => {
+    const urls: string[] = [];
+    page.on("request", (r) => urls.push(r.url()));
+    return urls;
+  };
+
+  test("the button translates a page written in another language, marks it, keeps ids, and offers the original back", async ({ page }) => {
+    const errors = watchErrors(page);
+    await mockTranslator(page);
+    setLanguage("pt-BR");
+    const before = snapshot();
+    await page.goto("#/proposals/P-002");
+    await expect(page.getByRole("heading", { level: 1 })).toContainText("Raise the free shipping threshold");
+    await expect(page.getByTestId("translated-mark")).toHaveCount(0);
+    const urls = watchRequests(page);
+    await page.getByTestId("translate").filter({ visible: true }).first().click();
+
+    await expect(page.getByTestId("translated-mark").first()).toHaveText("Tradução automática de en-US para pt-BR");
+    await expect(page.getByRole("heading", { level: 1 })).toContainText("«pt» Raise the free shipping threshold");
+    await expect(page.getByTestId("prose")).toContainText("«pt»");
+    // Ids and code never reach the engine, and come back as they were.
+    const sent = await engineCalls(page);
+    expect(sent.length).toBeGreaterThan(0);
+    expect(sent.join("\n")).not.toMatch(/\bP-002\.I-0\d\b|\bUC-00\d\b/);
+    await expect(page.locator("body")).not.toContainText("⟦");
+
+    await page.getByTestId("show-original").filter({ visible: true }).first().click();
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(/^(?!«).*Raise the free shipping threshold/);
+    await expect(page.getByTestId("translate").first()).toBeVisible();
+
+    // Nothing was written to .lastro, and translating sent nothing off this machine.
+    expect(snapshot()).toEqual(before);
+    expect(urls.filter((u) => !u.startsWith("http://localhost:4176/"))).toEqual([]);
+    expect(errors).toEqual([]);
+  });
+
+  test("a page shown translated opens translated again from this browser's cache, without the engine", async ({ page }) => {
+    await mockTranslator(page);
+    setLanguage("pt-BR");
+    await page.goto("#/proposals");
+    await page.getByTestId("translate").click();
+    await expect(page.getByTestId("proposal-row").filter({ hasText: "P-002" })).toContainText("«pt» Raise the free shipping threshold");
+    await page.reload();
+    await expect(page.getByTestId("translated-mark")).toBeVisible();
+    await expect(page.getByTestId("proposal-row").filter({ hasText: "P-002" })).toContainText("«pt» Raise the free shipping threshold");
+    expect(await engineCalls(page)).toEqual([]);
+    // A page in the project's language has nothing to translate.
+    setLanguage("en-US");
+    await page.reload();
+    await expect(page.getByTestId("proposal-row").first()).toBeVisible();
+    await expect(page.getByTestId("translate-bar")).toHaveCount(0);
+  });
+
+  test("a review sent from a translated page is recorded on the original, and the proposal notes the read in translation", async ({ page }) => {
+    await mockTranslator(page);
+    const p = JSON.parse(readFileSync(P002, "utf8"));
+    writeFileSync(P002, JSON.stringify({ ...p, language: "pt-BR" }, null, 2));
+    await openChanges(page, "carla");
+    await page.getByTestId("translate").filter({ visible: true }).first().click();
+    await expect(page.getByTestId("translated-mark").filter({ visible: true }).first()).toHaveText("Machine translation from pt-BR into en-US");
+    await expect(intent(page, "I-01")).toContainText("«en»");
+    await intent(page, "I-01").getByRole("button", { name: "Approve" }).click();
+    await expect(page.getByTestId("read-in-translation")).toContainText("carla reviewed it in a machine translation from pt-BR into en-US");
+
+    const after = proposalOnDisk();
+    expect(after.readInTranslation).toEqual([{ by: "carla", from: "pt-BR", to: "en-US" }]);
+    const i01 = after.intents.find((i: { id: string }) => i.id === "P-002.I-01");
+    expect(i01.description).toBe(p.intents.find((i: { id: string }) => i.id === "P-002.I-01").description);
+    expect(i01.approvals).toContain("carla");
+    expect(JSON.stringify(after)).not.toContain("«");
+  });
+
+  test("with no local engine the page says so and stays in the original", async ({ page }) => {
+    // No built-in translator, and the bundled model cannot be fetched.
+    await page.addInitScript(() => delete (window as { Translator?: unknown }).Translator);
+    await page.route(/^(?!http:\/\/localhost:4176\/).*/, (r) => r.abort());
+    setLanguage("pt-BR");
+    await page.goto("#/proposals/P-002");
+    await page.getByTestId("translate").filter({ visible: true }).first().click();
+    await expect(page.getByTestId("translate-error").filter({ visible: true }).first()).toContainText("Não foi possível traduzir: the local translation model could not load", { timeout: 15_000 });
+    await expect(page.getByRole("heading", { level: 1 })).not.toContainText("«");
+    await expect(page.getByTestId("translated-mark")).toHaveCount(0);
   });
 });
 

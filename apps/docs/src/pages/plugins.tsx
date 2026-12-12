@@ -248,6 +248,21 @@ $ LASTRO_DIR=../shop/.lastro npm run review   # any other workspace`} />
         whether the submitter counts.
       </Callout>
 
+      <H2>Reading in your language</H2>
+      <P>
+        Texts keep the language they were written in: an AI step writes in the project's language at the time, and the proposal, its proofs and the features it
+        writes record that language under <C>language</C> (no field means <C>en-US</C>). When a page holds texts in another language than the project's, a{" "}
+        <C>Translate</C> button shows it machine-translated into the project's language, marked as a translation, with <C>Show original</C> to go back.
+        Translation happens in the browser only: the browser's built-in translator (the Translator API in Chrome), else a bundled local model (NLLB-200, downloaded
+        once and kept by the browser). Translations are cached in the browser's storage, keyed by a hash of the original, so a page opens translated again
+        without the engine. Ids, code, links and decision and thread names are never sent to the engine. Nothing is written to <C>.lastro/</C> or git, and Lastro
+        has no translate command: translation is a reading aid, not part of the framework.
+      </P>
+      <P>
+        Reviews sent from a translated page are recorded for the original text as always. The proposal also notes, under <C>readInTranslation</C>, who reviewed
+        it in translation and from which language into which, outside the hash, so approving never depends on a translation. The review box shows that note.
+      </P>
+
       <H2>Evidence for each intent</H2>
       <P>
         Each intent card shows the feature's place in the <A to="runtime/feature-map">feature map</A> (its surfaces, what it depends on, what depends on it and

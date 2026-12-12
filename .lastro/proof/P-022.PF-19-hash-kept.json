@@ -1,0 +1,35 @@
+{
+  "id": "P-022.PF-19",
+  "slug": "hash-kept",
+  "name": "Approval survives the note",
+  "description": "An approval or answer that completes the review approves the proposal even with the read in translation noted.",
+  "intent": "P-022.I-09",
+  "feature": "F-087",
+  "model": "translated_review",
+  "subject": "translated_review",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "neq",
+      "args": [
+        {
+          "var": "in.action"
+        },
+        {
+          "const": "amend"
+        }
+      ]
+    },
+    "ensures": {
+      "var": "out.approved"
+    },
+    "assumptions": []
+  },
+  "because": [
+    "An approval",
+    "without changing its hash"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

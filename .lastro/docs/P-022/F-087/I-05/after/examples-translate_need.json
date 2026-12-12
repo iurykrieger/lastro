@@ -1,0 +1,87 @@
+{
+  "model": "translate_need",
+  "subject": "translate_need",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "from": "pt-BR",
+        "to": "en-US"
+      },
+      "after": {
+        "translated": true,
+        "engineCalls": 1
+      }
+    },
+    {
+      "input": {
+        "from": "en-US",
+        "to": "en-US"
+      },
+      "after": {
+        "translated": false,
+        "engineCalls": 0
+      }
+    },
+    {
+      "input": {
+        "from": "en-US",
+        "to": "pt-BR"
+      },
+      "after": {
+        "translated": true,
+        "engineCalls": 1
+      }
+    },
+    {
+      "input": {
+        "from": "en-GB",
+        "to": "en-US"
+      },
+      "after": {
+        "translated": false,
+        "engineCalls": 0
+      }
+    },
+    {
+      "input": {
+        "from": "en-GB",
+        "to": "pt-BR"
+      },
+      "after": {
+        "translated": true,
+        "engineCalls": 1
+      }
+    },
+    {
+      "input": {
+        "from": "pt-BR",
+        "to": "pt-BR"
+      },
+      "after": {
+        "translated": false,
+        "engineCalls": 0
+      }
+    },
+    {
+      "input": {
+        "from": "es-ES",
+        "to": "en-US"
+      },
+      "after": {
+        "translated": true,
+        "engineCalls": 1
+      }
+    },
+    {
+      "input": {
+        "from": "es-ES",
+        "to": "pt-BR"
+      },
+      "after": {
+        "translated": true,
+        "engineCalls": 1
+      }
+    }
+  ]
+}

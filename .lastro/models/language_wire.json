@@ -1,0 +1,30 @@
+{
+  "name": "language_wire",
+  "inputs": {
+    "language": {
+      "type": "enum",
+      "values": [
+        "en-US",
+        "pt-BR",
+        "es-ES"
+      ]
+    }
+  },
+  "outputs": {
+    "sameProposal": {
+      "type": "bool"
+    },
+    "sameHash": {
+      "type": "bool"
+    },
+    "sameVerdicts": {
+      "type": "bool"
+    },
+    "sameExits": {
+      "type": "bool"
+    },
+    "sameApartFromLanguage": {
+      "type": "bool"
+    }
+  }
+}

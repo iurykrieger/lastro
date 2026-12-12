@@ -23,6 +23,7 @@ import type { Grounds, ProposalOrigin, ProposalSetup } from "./bootstrap.js";
 import { reviewDue, type Comparison, type SignOff, type SnapshotRecord, type UnexpectedChange } from "./snapshots.js";
 import { affectedBy, featureMap, mergeLinks, surfaceProblems, SURFACE_KINDS, type Surface, type SurfaceKind } from "./features.js";
 import { exploreMachine, isMachine, machineClauseProblems, mermaidStatechart, statechart, type MachineClause, type MachineModel, type MachineStep } from "./machine.js";
+import { withLanguage, type TranslatedRead } from "./language.js";
 import {
   BEYOND_PROOF_REASONS,
   type BeyondProofReason,
@@ -97,6 +98,8 @@ export interface ProofEntry {
   status: "pending" | "passed" | "failed";
   verdict?: ClauseVerdict;
   evidence?: Evidence;
+  /** The language its name and description were written in (P-022); absent means en-US. */
+  language?: string;
 }
 
 /** One thing the application does, as the code implements it, with the proofs that keep it working. */
@@ -112,6 +115,8 @@ export interface Feature {
   surfaces?: Surface[];
   /** The ids of the features it needs to work. */
   dependsOn?: string[];
+  /** The language its name and description were written in (P-022); absent means en-US. */
+  language?: string;
 }
 
 export interface ProofReplacement {
@@ -263,6 +268,10 @@ export interface Proposal {
   signoffs?: SignOff[];
   /** The statechart of each state-machine model the proofs use, in Mermaid, from the last proof run. */
   statecharts?: Record<string, string>;
+  /** The language its texts were written in (P-022); absent means en-US. Outside the reviewed core. */
+  language?: string;
+  /** Reviewers who read it in translation (P-022). Outside the reviewed core: it never changes the hash. */
+  readInTranslation?: TranslatedRead[];
 }
 
 export class ProposalError extends Error {
@@ -1521,6 +1530,7 @@ export function applyProposal(p: Proposal, features: Feature[]): Applied {
       removed.push(c.feature);
     } else if (c.change === "add") {
       const u: Feature = { id: c.feature, slug: c.slug, name: c.name, description: c.after!, proofs: [], history: [], ...linksOfChange(c) };
+      withLanguage(u, p.language);
       attach(u);
       out.push(u);
     } else {
@@ -1530,8 +1540,16 @@ export function applyProposal(p: Proposal, features: Feature[]): Applied {
       delete u.surfaces;
       delete u.dependsOn;
       Object.assign(u, linksOfChange(c));
+      withLanguage(u, p.language);
       attach(u);
     }
+  }
+  // A superseded proof of a feature the proposal does not otherwise change is deleted too (F-050).
+  for (const u of out) {
+    if (written.includes(u.id) || !u.proofs.some((x) => sup.has(x.id))) continue;
+    u.proofs = u.proofs.filter((x) => !sup.has(x.id));
+    if (!u.history.includes(p.id)) u.history.push(p.id);
+    written.push(u.id);
   }
   out.sort((a, b) => a.id.localeCompare(b.id));
   try {

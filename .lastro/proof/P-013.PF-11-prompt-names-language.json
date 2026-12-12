@@ -1,0 +1,51 @@
+{
+  "id": "P-013.PF-11",
+  "slug": "prompt-names-language",
+  "name": "The prompt names the language",
+  "description": "When the project's language is not en-US, the system prompt of both extraction and derivation tells the model to write in that language.",
+  "intent": "P-013.I-06",
+  "feature": "F-079",
+  "model": "language_prompt",
+  "subject": "language_prompt",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "or",
+      "args": [
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "in.language"
+            },
+            {
+              "const": "pt-BR"
+            }
+          ]
+        },
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "in.language"
+            },
+            {
+              "const": "es-ES"
+            }
+          ]
+        }
+      ]
+    },
+    "ensures": {
+      "var": "out.asksLanguage"
+    },
+    "assumptions": []
+  },
+  "because": [
+    "in the project's language",
+    "the prompt tells the model which language to use"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

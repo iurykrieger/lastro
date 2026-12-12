@@ -1,0 +1,51 @@
+{
+  "model": "language_api",
+  "subject": "language_api",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "tag": "pt-BR"
+      },
+      "after": {
+        "accepted": true,
+        "stored": "pt-BR",
+        "otherReviewerSees": "pt-BR",
+        "texts": "pt-BR"
+      }
+    },
+    {
+      "input": {
+        "tag": "en-US"
+      },
+      "after": {
+        "accepted": true,
+        "stored": "en-US",
+        "otherReviewerSees": "en-US",
+        "texts": "en-US"
+      }
+    },
+    {
+      "input": {
+        "tag": "es-ES"
+      },
+      "after": {
+        "accepted": true,
+        "stored": "es-ES",
+        "otherReviewerSees": "es-ES",
+        "texts": "en-US"
+      }
+    },
+    {
+      "input": {
+        "tag": "not a tag"
+      },
+      "after": {
+        "accepted": false,
+        "stored": "none",
+        "otherReviewerSees": "en-US",
+        "texts": "en-US"
+      }
+    }
+  ]
+}

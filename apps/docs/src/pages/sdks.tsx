@@ -106,6 +106,13 @@ const tuned = claudeAsk({ model: "claude-opus-5-5", effort: "high", client: new 
         <C>enumerateSpace</C>), the prompts (<C>EXTRACT_SYSTEM</C>, <C>DERIVE_SCHEMA</C>, …), <C>renderReceipt</C> and the Rust bridge (<C>loadRustProver</C>,{" "}
         <C>tabulate</C>).
       </P>
+      <P>
+        The project's language (<C>language</C> in <C>config.json</C>, see <A to="cli/overview">config language</A>): <C>resolveLanguage(tag)</C> gives{" "}
+        <C>{`{ language, texts, ai, warning? }`}</C> (Lastro's texts fall back to <C>en-US</C> for a language it does not ship, the AI steps keep the tag),{" "}
+        <C>languageAsk(ask, tag)</C> wraps an <C>AskJson</C> so every AI step writes in it (en-US prompts stay byte for byte), and <C>localizeMessage</C> /{" "}
+        <C>localizeBody</C> translate the CLI's messages. A workspace exposes <C>language()</C> and <C>setLanguage(tag)</C>. <C>SHIPPED_LANGUAGES</C> lists{" "}
+        <C>en-US</C> and <C>pt-BR</C>.
+      </P>
       <Code lang="ts" title="the pipeline without an LLM" code={OFFLINE} />
       <P>
         <C>sdks/typescript/examples/login</C> does exactly this for a store login with six planted bugs: <C>npm run example -w lastro -- refuse-everyone</C>.
@@ -177,6 +184,7 @@ $ lastro-go prove --cmd ./shipping     # continues the workspace the TypeScript 
       <P>
         Same commands, JSON output, exit codes and workspace as the TypeScript CLI; only <C>prove</C> differs (<C>--cmd</C>, <C>--table</C>, <C>--prover</C>). See{" "}
         <A to="cli/overview">Commands</A>.
+       The project's language works as in TypeScript: <C>ResolveLanguage</C>, <C>LanguageAsk</C>, <C>LocalizeMessage</C>, and <C>lastro-go config language [&lt;tag&gt;]</C>.
       </P>
       <Code lang="bash" code={`$ go install github.com/iurykrieger/lastro/sdks/go/cmd/lastro-go@latest`} />
       <P>
@@ -231,6 +239,7 @@ export function SdkDotnet() {
         dictionary of string to object, where integers arrive as <C>long</C>) and returns the same kinds, optionally as a <C>Task</C>. The assembly does not need
         to reference Lastro. <C>init --subject Shop.dll#Shop.Shipping.Fee</C>
         records the subject so <C>prove</C> and <C>regress</C> need no arguments.
+       The project's language works as in TypeScript: <C>Languages.Resolve</C>, <C>Languages.Ask</C>, <C>Languages.Localize</C>, and <C>config language [&lt;tag&gt;]</C>.
       </P>
       <Code
         lang="bash"

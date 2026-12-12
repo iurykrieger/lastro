@@ -3,10 +3,11 @@
  * over a `.lastro/` workspace. `lastro ui` runs it; the review app's Vite plugin mounts the same handler in development.
  *
  *   GET  /api/workspace                  features, proposals, the default reviewer and the LLM mode
- *   POST /api/proposals/:id/review       { as, action } → the proposal after the action
+ *   POST /api/proposals/:id/review       { action, translated? } → the proposal after the action
  *   GET  /api/files?path=docs/...        a snapshot file (screenshots, contracts, data, examples) under .lastro/docs/
  *   GET  /api/events                     server-sent "change" events when a file in .lastro/ changes
  *   GET  /api/health                     { dir, pid }: which workspace this server serves
+ *   PUT  /api/language                   { language } → writes the project's language to config.json (P-013)
  *
  * Every write goes through the SDK (reviewProposal, approveProposal, recombineAfter): the app holds no review logic of
  * its own. Reviewers on one machine share this server (actions are applied one at a time to the latest file, and every
@@ -24,6 +25,7 @@ import { sha256Hex } from "../sha256.js";
 import type { Model } from "../types.js";
 import { openWorkspace, writeJson, type RunRecord, type StageRecord } from "../workspace.js";
 import { ioModels } from "../views.js";
+import { LANGUAGE_NAMES, SHIPPED_LANGUAGES, isLanguageTag, localizeMessage, recordTranslatedRead, type LanguageChoice, type ShippedLanguage } from "../language.js";
 
 /** The first port `lastro ui` tries; it takes the first free one from here. */
 export const UI_PORT = 5175;
@@ -88,6 +90,16 @@ export interface WorkspaceSnapshot {
   stages: Record<string, StageRecord[]>;
   /** Each proposal's last receipt (`<id>-<slug>.receipt.md`), when it has one. */
   receipts: Record<string, string>;
+  /** The project's language (config.json `language`), the language the app's texts use, and the shipped ones. */
+  language: WorkspaceLanguage;
+}
+
+export interface WorkspaceLanguage extends LanguageChoice {
+  shipped: { tag: ShippedLanguage; name: string }[];
+}
+
+function languageOf(choice: LanguageChoice): WorkspaceLanguage {
+  return { ...choice, shipped: SHIPPED_LANGUAGES.map((tag) => ({ tag, name: LANGUAGE_NAMES[tag] })) };
 }
 
 /** One review action, applied by the SDK's ProposalReview on the server. */
@@ -233,6 +245,7 @@ export function createReviewApi(dir: string, opts: { reviewer?: FoundReviewer } 
       proposals,
       transcripts: transcriptsOf(dir, proposals),
       // A proposal's proof-run history, appended by `lastro prove` (ws.runs); tolerant while a run is being written.
+      language: languageOf(ws.language()),
       runs: Object.fromEntries(
         proposals.map((p) => {
           try {
@@ -255,8 +268,13 @@ export function createReviewApi(dir: string, opts: { reviewer?: FoundReviewer } 
     };
   }
 
-  async function review(ref: string, reviewerName: string, action: ReviewAction): Promise<ReviewResult> {
+  /**
+   * `translated`: the reviewer read the proposal in translation (P-022). The action is recorded for the original text
+   * as always, and the proposal notes the translated read outside its hash.
+   */
+  async function review(ref: string, reviewerName: string, action: ReviewAction, translated?: { from: string; to: string }): Promise<ReviewResult> {
     const who = (reviewerName ?? "").trim();
+    if (translated && !(isLanguageTag(String(translated.from)) && isLanguageTag(String(translated.to)))) throw new ApiError(400, "translated needs two BCP 47 tags, from and to");
     if (!who) throw new ApiError(400, "No reviewer was found on this machine: sign in to the GitHub CLI (`gh auth login`) or set git's user.name, then restart the review app.");
     if (AGENT_NAMES.test(who)) throw new ApiError(403, `"${who}" is an agent's name: intents are reviewed by people.`);
     return serial(async () => {
@@ -305,6 +323,7 @@ export function createReviewApi(dir: string, opts: { reviewer?: FoundReviewer } 
           throw new ApiError(400, `unknown action ${(action as { type: string }).type}`);
       }
       let p = r.done();
+      if (translated) p = recordTranslatedRead(p, { by: who, from: translated.from, to: translated.to });
       let note: string | undefined;
       // A signed-off after screenshot is copied to the intent's reference/ folder (as `lastro review signoff` does).
       if (action.type === "signoff")
@@ -333,7 +352,14 @@ export function createReviewApi(dir: string, opts: { reviewer?: FoundReviewer } 
     return { body: readFileSync(full), type: ext === "png" ? "image/png" : ext === "json" ? "application/json; charset=utf-8" : "text/plain; charset=utf-8" };
   }
 
-  return { dir, reviewer, snapshot, review, file };
+  /** Change the project's language for everyone: the app, the CLI and the AI steps read it from config.json. */
+  function setLanguage(tag: string): WorkspaceLanguage {
+    if (!existsSync(dir)) throw new ApiError(404, `no .lastro workspace at ${dir}`);
+    if (typeof tag !== "string" || !isLanguageTag(tag)) throw new ApiError(400, `${String(tag)} is not a BCP 47 tag, such as en-US or pt-BR`);
+    return languageOf(ws.setLanguage(tag));
+  }
+
+  return { dir, reviewer, snapshot, review, file, setLanguage };
 }
 
 const readBody = (req: IncomingMessage) =>
@@ -442,17 +468,25 @@ export function createReviewHandler(dir: string, opts: ReviewHandlerOptions = {}
         req.on("close", () => clients.delete(res));
         return;
       }
+      if (req.method === "PUT" && url.pathname === "/api/language") {
+        const body = JSON.parse((await readBody(req)) || "{}") as { language?: string };
+        const out = api.setLanguage(body.language ?? "");
+        notify();
+        return send(res, 200, out);
+      }
       const m = url.pathname.match(/^\/api\/proposals\/([^/]+)\/review$/);
       if (req.method === "POST" && m) {
-        const body = JSON.parse((await readBody(req)) || "{}") as { action?: ReviewAction };
+        const body = JSON.parse((await readBody(req)) || "{}") as { action?: ReviewAction; translated?: { from: string; to: string } };
         if (!body.action) throw new ApiError(400, "missing action");
         // Every action is recorded as the reviewer this server found: the page does not say who it is.
-        return send(res, 200, await api.review(decodeURIComponent(m[1]!), api.reviewer.reviewer, body.action));
+        return send(res, 200, await api.review(decodeURIComponent(m[1]!), api.reviewer.reviewer, body.action, body.translated));
       }
       return send(res, 404, { error: `no route ${req.method} ${url.pathname}` });
     } catch (e) {
-      if (e instanceof ApiError) return send(res, e.status, { error: e.message, ...e.extra });
-      return send(res, 400, { error: (e as Error).message });
+      // Errors read by people come in the project's language (P-013); unknown messages stay as they are.
+      const lang = openWorkspace(dir).language().texts;
+      if (e instanceof ApiError) return send(res, e.status, { error: localizeMessage(lang, e.message), ...e.extra });
+      return send(res, 400, { error: localizeMessage(lang, (e as Error).message) });
     }
   }
 

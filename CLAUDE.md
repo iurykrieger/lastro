@@ -30,7 +30,9 @@ Every SDK lives in `sdks/<language>`; a new language port goes there too.
 
 ## Rules
 
-- All repository content (code, comments, docs, commit messages) is in US English.
+- All repository content (code, comments, docs, commit messages) is in US English, except what Lastro writes for this
+  repository: its project language is pt-BR (`.lastro/config.json`), so new proposals, intents, features and proofs
+  under `.lastro/` are written in pt-BR. Earlier ones stay in English; the review app translates them on demand.
 - Never `eval` spec expressions. LSL is a JSON AST; both engines interpret it.
 - "Proved" means exhaustive over a finite declared domain. Anything sampled is "evidenced", never "proved".
 - The TS engine and the Rust prover must agree verdict by verdict. When you change one, change the other

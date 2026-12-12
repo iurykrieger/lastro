@@ -1,0 +1,43 @@
+{
+  "id": "P-022.PF-15",
+  "slug": "changed-original-translated-again",
+  "name": "A changed original is translated again",
+  "description": "When an original text changes, the page translates it again.",
+  "intent": "P-022.I-08",
+  "feature": "F-087",
+  "model": "translate_cache",
+  "subject": "translate_cache",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "in.visit"
+        },
+        {
+          "const": "changed"
+        }
+      ]
+    },
+    "ensures": {
+      "op": "ge",
+      "args": [
+        {
+          "var": "out.engineCalls"
+        },
+        {
+          "const": 1
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "When an original text changes",
+    "the app translates it again"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

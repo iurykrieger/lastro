@@ -1,0 +1,26 @@
+{
+  "id": "P-022.PF-23",
+  "slug": "portuguese-into-english",
+  "name": "Portuguese into English",
+  "description": "A pt-BR text in an en-US project is translated.",
+  "intent": "P-022.I-05",
+  "feature": "F-087",
+  "model": "translate_need",
+  "subject": "translate_need",
+  "check": {
+    "kind": "scenario",
+    "input": {
+      "from": "pt-BR",
+      "to": "en-US"
+    },
+    "expect": {
+      "var": "out.translated"
+    }
+  },
+  "because": [
+    "a proposal extracted in Portuguese can be translated into English"
+  ],
+  "status": "passed",
+  "verdict": "evidenced",
+  "evidence": "empirical"
+}

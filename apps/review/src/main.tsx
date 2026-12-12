@@ -7,7 +7,9 @@ import { ProposalsPage } from "@/pages/Proposals";
 import { FeaturePage, FeaturesPage } from "@/pages/Features";
 import { useRoute } from "@/lib/router";
 import { WorkspaceProvider, useWorkspace } from "@/lib/workspace";
+import { TranslationProvider } from "@/lib/translation";
 import "./index.css";
+import { plural, t } from "@/lib/i18n";
 
 function Pages() {
   const route = useRoute();
@@ -15,16 +17,20 @@ function Pages() {
   const [top = "proposals", sub] = route.path;
   const section = top === "features" ? "features" : "proposals";
   useEffect(() => {
-    if (!sub) document.title = `${section === "features" ? "Features" : "Proposals"} · Lastro Review`;
+    if (!sub) document.title = `${section === "features" ? t("Features") : t("Proposals")} · Lastro Review`;
   }, [section, sub]);
 
   let page;
-  if (error && !data) page = <Empty>Could not read the workspace: {error}</Empty>;
-  else if (!data) page = <p className="text-sm text-muted-foreground">Loading the workspace…</p>;
+  if (error && !data) page = <Empty>{t("Could not read the workspace: {error}", { error })}</Empty>;
+  else if (!data) page = <p className="text-sm text-muted-foreground">{t("Loading the workspace…")}</p>;
   else if (top === "features") page = sub ? <FeaturePage route={route} /> : <FeaturesPage route={route} />;
   else if (top === "proposals") page = sub ? <ProposalPage route={route} /> : <ProposalsPage route={route} />;
-  else page = <Empty>There is nothing at this address.</Empty>;
-  return <Layout section={section}>{page}</Layout>;
+  else page = <Empty>{t("There is nothing at this address.")}</Empty>;
+  return (
+    <TranslationProvider to={data?.language?.language ?? "en-US"}>
+      <Layout section={section}>{page}</Layout>
+    </TranslationProvider>
+  );
 }
 
 createRoot(document.getElementById("root")!).render(

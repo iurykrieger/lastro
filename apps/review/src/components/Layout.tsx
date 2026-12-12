@@ -1,6 +1,9 @@
 import { CommandPalette } from "@/components/CommandPalette";
 import { useState, type ReactNode } from "react";
-import { AlertCircle, CheckCircle2, Info, UserRound, X } from "lucide-react";
+import { AlertCircle, CheckCircle2, ChevronDown, Info, Languages, UserRound, X } from "lucide-react";
+import { Button } from "@lastro/ui/components/ui/button";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuLabel, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@lastro/ui/components/ui/dropdown-menu";
+import { t } from "@/lib/i18n";
 import { Person } from "@/components/bits";
 import { href } from "@/lib/router";
 import { useWorkspace } from "@/lib/workspace";
@@ -35,6 +38,48 @@ function Reviewer() {
   );
 }
 
+/**
+ * The project's language, as a dropdown: the trigger shows the current language and a click opens the shipped ones.
+ * Choosing one writes `.lastro/config.json` through the API, so every reviewer, the CLI and the AI steps switch.
+ */
+function LanguagePicker({ testId = "language", className }: { testId?: string; className?: string }) {
+  const { data, setLanguage } = useWorkspace();
+  const lang = data?.language;
+  if (!lang) return null;
+  const current = lang.shipped.find((s) => s.tag === lang.language);
+  return (
+    <DropdownMenu modal={false}>
+      <DropdownMenuTrigger asChild>
+        <Button variant="ghost" size="sm" className={cn("gap-1.5 px-2", className)} data-testid={testId} aria-label={t("Project language: {name}. Change language", { name: current?.name ?? lang.language })}>
+          <Languages className="size-4" aria-hidden />
+          <span className="hidden md:inline">
+            {current?.name ?? lang.language}
+          </span>
+          <ChevronDown className="hidden size-3.5 opacity-60 sm:block" aria-hidden />
+        </Button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end" className="w-60">
+        <DropdownMenuLabel className="text-xs font-normal text-muted-foreground">{t("Project language, for every reviewer")}</DropdownMenuLabel>
+        <DropdownMenuSeparator />
+        <DropdownMenuRadioGroup value={lang.language} onValueChange={(tag) => tag !== lang.language && void setLanguage(tag)}>
+          {lang.shipped.map((s) => (
+            <DropdownMenuRadioItem key={s.tag} value={s.tag} data-testid={`language-${s.tag}`}>
+              <span className="flex-1">{s.name}</span>
+              <span className="font-mono text-[11px] text-muted-foreground">{s.tag}</span>
+            </DropdownMenuRadioItem>
+          ))}
+          {!current && (
+            <DropdownMenuRadioItem value={lang.language} disabled>
+              <span className="flex-1">{lang.language}</span>
+              <span className="text-[11px] text-muted-foreground">{t("texts in en-US")}</span>
+            </DropdownMenuRadioItem>
+          )}
+        </DropdownMenuRadioGroup>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+}
+
 function FlashBar() {
   const { flash, dismissFlash } = useWorkspace();
   if (!flash) return null;
@@ -53,7 +98,7 @@ function FlashBar() {
         <p>{flash.text}</p>
         {flash.detail && <pre className="mt-1 whitespace-pre-wrap break-all font-mono text-[11px] text-muted-foreground">{flash.detail}</pre>}
       </div>
-      <button type="button" onClick={dismissFlash} aria-label="Dismiss" className="rounded p-0.5 hover:bg-accent">
+      <button type="button" onClick={dismissFlash} aria-label={t("Dismiss")} className="rounded p-0.5 hover:bg-accent">
         <X className="size-4" />
       </button>
     </div>
@@ -62,8 +107,8 @@ function FlashBar() {
 
 export function Layout({ section, children }: { section: "proposals" | "features"; children: ReactNode }) {
   const nav = [
-    { key: "proposals", label: "Proposals" },
-    { key: "features", label: "Features" },
+    { key: "proposals", label: t("Proposals") },
+    { key: "features", label: t("Features") },
   ] as const;
   return (
     <div className="min-h-screen">
@@ -75,7 +120,7 @@ export function Layout({ section, children }: { section: "proposals" | "features
             </span>
             <span className="hidden sm:inline">Lastro Review</span>
           </a>
-          <nav aria-label="Main" className="flex gap-1">
+          <nav aria-label={t("Main")} className="flex gap-1">
             {nav.map((n) => (
               <a
                 key={n.key}
@@ -89,10 +134,16 @@ export function Layout({ section, children }: { section: "proposals" | "features
           </nav>
           <div className="ml-auto flex items-center gap-2">
             <CommandPalette />
+            {/* On a phone the header has no room beside the reviewer's name: the dropdown sits just under the header instead. */}
+            <LanguagePicker className="hidden sm:inline-flex" />
             <Reviewer />
           </div>
         </div>
       </header>
+      {/* Above the page, not under it: a page that grows as it loads never moves it. */}
+      <div className="mx-auto flex max-w-7xl justify-end px-4 pt-3 sm:hidden">
+        <LanguagePicker testId="language-mobile" />
+      </div>
       <main className="mx-auto max-w-7xl px-4 py-6">{children}</main>
       <FlashBar />
     </div>

@@ -1,0 +1,39 @@
+{
+  "name": "language_write",
+  "inputs": {
+    "via": {
+      "type": "enum",
+      "values": [
+        "init",
+        "config"
+      ]
+    },
+    "tag": {
+      "type": "enum",
+      "values": [
+        "pt-BR",
+        "en-US",
+        "es-ES",
+        "pt-br",
+        "not a tag"
+      ]
+    }
+  },
+  "outputs": {
+    "refused": {
+      "type": "bool"
+    },
+    "stored": {
+      "type": "enum",
+      "values": [
+        "none",
+        "en-US",
+        "pt-BR",
+        "es-ES"
+      ]
+    },
+    "keptPolicy": {
+      "type": "bool"
+    }
+  }
+}

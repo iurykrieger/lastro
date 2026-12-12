@@ -1,0 +1,27 @@
+{
+  "id": "P-022.PF-02",
+  "slug": "same-review-after-translation",
+  "name": "The same review after a translation",
+  "description": "A review sent while reading a translation leaves the proposal, its hash and approvals as the same review without one.",
+  "intent": "P-022.I-01",
+  "feature": "F-087",
+  "model": "translated_review",
+  "subject": "translated_review",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "var": "in.translated"
+    },
+    "ensures": {
+      "var": "out.sameAsWithout"
+    },
+    "assumptions": []
+  },
+  "because": [
+    "after a translation",
+    "their hashes, approvals and proofs are the same before and after a translation"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

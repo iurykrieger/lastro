@@ -1,0 +1,51 @@
+{
+  "id": "P-013.PF-08",
+  "slug": "labels-in-english",
+  "name": "Plugin labels in en-US",
+  "description": "In an en-US project (or one with no language) the plugin's status line, board and Markdown review show their labels in English.",
+  "intent": "P-013.I-04",
+  "feature": "F-079",
+  "model": "language_labels",
+  "subject": "language_labels",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "or",
+      "args": [
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "in.language"
+            },
+            {
+              "const": "none"
+            }
+          ]
+        },
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "in.language"
+            },
+            {
+              "const": "en-US"
+            }
+          ]
+        }
+      ]
+    },
+    "ensures": {
+      "var": "out.english"
+    },
+    "assumptions": []
+  },
+  "because": [
+    "in the project's language",
+    "show their labels, buttons, explanations and messages in the project's language"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

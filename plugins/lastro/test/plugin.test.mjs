@@ -154,6 +154,28 @@ test("review pending: the board lists decisions and intents, edits are denied, t
   assert.match(ctx, /Decisions    0\/1 answered/);
 });
 
+test("the board, the status line and the review are in the project's language; an unshipped one stays in English (P-013)", { skip }, () => {
+  const dir = planned();
+  assert.equal(lastro(dir, "config", "language", "pt-BR").code, 0);
+  const s = snapshot(loadWorkspace(dir));
+  const board = renderBoard(s);
+  assert.match(board, /^Lastro · P-001 Shipping fee at checkout · esperando a revisão do usuário/);
+  assert.match(board, /Decisões     0\/1 respondidas/);
+  assert.match(board, /1\. After discounts \(recomendada\)/);
+  assert.match(board, /F-001 Charge shipping at checkout \(novo\)/);
+  assert.match(board, /Próximo passo:/);
+  assert.equal(renderLine(s), "Lastro P-001 · revisão 0/4 intents aprovados · 0/1 decisões respondidas");
+  const review = renderReview(s);
+  assert.match(review, /^\*\*P-001 Shipping fee at checkout, para revisão:\*\* 4 intents em 1 feature, 0 aprovados · 1 de 1 decisões abertas/);
+  assert.match(review, /\*\*Decisões\*\*/);
+  assert.match(review, /_\(recomendada\)_/);
+
+  lastro(dir, "config", "language", "es-ES");
+  const es = snapshot(loadWorkspace(dir));
+  assert.match(renderBoard(es), /waiting for the user's review/);
+  assert.equal(renderLine(es), "Lastro P-001 · review 0/4 intents approved · 0/1 decisions answered");
+});
+
 test("context costs tokens: prompts get one short line, and only when the board moved", { skip }, () => {
   const dir = planned();
   const prompt = (session_id) => handle("UserPromptSubmit", { cwd: dir, session_id, prompt: "go" }, claude).hookSpecificOutput?.additionalContext;

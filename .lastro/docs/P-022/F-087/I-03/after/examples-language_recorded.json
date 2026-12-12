@@ -1,0 +1,115 @@
+{
+  "model": "language_recorded",
+  "subject": "language_recorded",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "file": "proposal",
+        "language": "none"
+      },
+      "after": {
+        "recorded": "none"
+      }
+    },
+    {
+      "input": {
+        "file": "proposal",
+        "language": "en-US"
+      },
+      "after": {
+        "recorded": "none"
+      }
+    },
+    {
+      "input": {
+        "file": "proposal",
+        "language": "pt-BR"
+      },
+      "after": {
+        "recorded": "pt-BR"
+      }
+    },
+    {
+      "input": {
+        "file": "proposal",
+        "language": "es-ES"
+      },
+      "after": {
+        "recorded": "es-ES"
+      }
+    },
+    {
+      "input": {
+        "file": "proof",
+        "language": "none"
+      },
+      "after": {
+        "recorded": "none"
+      }
+    },
+    {
+      "input": {
+        "file": "proof",
+        "language": "en-US"
+      },
+      "after": {
+        "recorded": "none"
+      }
+    },
+    {
+      "input": {
+        "file": "proof",
+        "language": "pt-BR"
+      },
+      "after": {
+        "recorded": "pt-BR"
+      }
+    },
+    {
+      "input": {
+        "file": "proof",
+        "language": "es-ES"
+      },
+      "after": {
+        "recorded": "es-ES"
+      }
+    },
+    {
+      "input": {
+        "file": "feature",
+        "language": "none"
+      },
+      "after": {
+        "recorded": "none"
+      }
+    },
+    {
+      "input": {
+        "file": "feature",
+        "language": "en-US"
+      },
+      "after": {
+        "recorded": "none"
+      }
+    },
+    {
+      "input": {
+        "file": "feature",
+        "language": "pt-BR"
+      },
+      "after": {
+        "recorded": "pt-BR"
+      }
+    },
+    {
+      "input": {
+        "file": "feature",
+        "language": "es-ES"
+      },
+      "after": {
+        "recorded": "es-ES"
+      }
+    }
+  ]
+}

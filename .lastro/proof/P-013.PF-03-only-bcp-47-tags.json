@@ -1,0 +1,39 @@
+{
+  "id": "P-013.PF-03",
+  "slug": "only-bcp-47-tags",
+  "name": "Only BCP 47 tags are written",
+  "description": "Writing the language is refused exactly when the value is not a BCP 47 tag.",
+  "intent": "P-013.I-01",
+  "feature": "F-079",
+  "model": "language_write",
+  "subject": "language_write",
+  "check": {
+    "kind": "clause",
+    "ensures": {
+      "op": "iff",
+      "args": [
+        {
+          "var": "out.refused"
+        },
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "in.tag"
+            },
+            {
+              "const": "not a tag"
+            }
+          ]
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "as a BCP 47 tag"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

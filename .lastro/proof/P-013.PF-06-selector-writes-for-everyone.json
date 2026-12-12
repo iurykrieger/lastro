@@ -1,0 +1,88 @@
+{
+  "id": "P-013.PF-06",
+  "slug": "selector-writes-for-everyone",
+  "name": "The selector writes the language for every reviewer",
+  "description": "Choosing a shipped language through the review API stores it in config.json, every reviewer's snapshot shows it, and the app's texts switch to it.",
+  "intent": "P-013.I-03",
+  "feature": "F-079",
+  "model": "language_api",
+  "subject": "language_api",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "or",
+      "args": [
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "in.tag"
+            },
+            {
+              "const": "en-US"
+            }
+          ]
+        },
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "in.tag"
+            },
+            {
+              "const": "pt-BR"
+            }
+          ]
+        }
+      ]
+    },
+    "ensures": {
+      "op": "and",
+      "args": [
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "out.stored"
+            },
+            {
+              "var": "in.tag"
+            }
+          ]
+        },
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "out.otherReviewerSees"
+            },
+            {
+              "var": "in.tag"
+            }
+          ]
+        },
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "out.texts"
+            },
+            {
+              "var": "in.tag"
+            }
+          ]
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "Choosing one",
+    "writes the tag to `.lastro/config.json` through the review API",
+    "for every reviewer of the workspace",
+    "the app redraws in that language at once"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

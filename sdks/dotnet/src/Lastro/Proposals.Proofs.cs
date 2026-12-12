@@ -553,7 +553,7 @@ public static partial class Proposals
                     removed.Add(c.Feature);
                     break;
                 case "add":
-                    var nu = new Feature { Id = c.Feature, Slug = c.Slug, Name = c.Name, Description = c.After ?? "", Surfaces = LinksCopy(c.Surfaces), DependsOn = LinksCopy(c.DependsOn) };
+                    var nu = new Feature { Id = c.Feature, Slug = c.Slug, Name = c.Name, Description = c.After ?? "", Surfaces = LinksCopy(c.Surfaces), DependsOn = LinksCopy(c.DependsOn), Language = Languages.Recorded(p.Language) };
                     Attach(nu);
                     o.Add(nu);
                     break;
@@ -562,9 +562,18 @@ public static partial class Proposals
                     u.Description = c.After ?? "";
                     u.Surfaces = LinksCopy(c.Surfaces);
                     u.DependsOn = LinksCopy(c.DependsOn);
+                    u.Language = Languages.Recorded(p.Language);
                     Attach(u);
                     break;
             }
+        }
+        // A superseded proof of a feature the proposal does not otherwise change is deleted too (F-050).
+        foreach (var u in o)
+        {
+            if (written.Contains(u.Id) || !u.Proofs.Any(x => sup.Contains(x.Id))) continue;
+            u.Proofs = u.Proofs.Where(x => !sup.Contains(x.Id)).ToList();
+            if (!u.History.Contains(p.Id)) u.History.Add(p.Id);
+            written.Add(u.Id);
         }
         o = o.OrderBy(x => x.Id, StringComparer.Ordinal).ToList();
         try

@@ -1,0 +1,28 @@
+{
+  "id": "P-022.PF-05",
+  "slug": "no-translate-command",
+  "name": "No translate command",
+  "description": "No CLI (lastro, lastro-go, the .NET CLI) has a translate command.",
+  "intent": "P-022.I-03",
+  "feature": "F-087",
+  "model": "no_translate_step",
+  "subject": "no_translate_step",
+  "check": {
+    "kind": "clause",
+    "ensures": {
+      "op": "not",
+      "args": [
+        {
+          "var": "out.translateCommand"
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "Lastro doesnt need to have a translate command"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

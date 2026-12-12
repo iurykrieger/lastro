@@ -1,0 +1,9 @@
+{
+  "model": "language_prompt",
+  "fields": {
+    "in.language": "enum[\"none\",\"en-US\",\"pt-BR\",\"es-ES\"]",
+    "in.step": "enum[\"extract\",\"derive\"]",
+    "out.asksLanguage": "bool",
+    "out.unchanged": "bool"
+  }
+}

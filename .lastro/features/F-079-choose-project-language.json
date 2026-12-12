@@ -1,0 +1,10 @@
+{
+  "id": "F-079",
+  "slug": "choose-project-language",
+  "name": "Choose the project's language",
+  "description": "Each project chooses its language as a BCP 47 tag under `language` in `.lastro/config.json` (default en-US), set with `lastro init --language <tag>` or `lastro config language <tag>`, or from the language dropdown in the review app's header, which shows the current language, opens the other shipped ones (en-US and pt-BR) on click, writes the chosen tag through the review API and redraws the app for every reviewer. The review app, the plugin's Markdown review, the progress board, the Lastro pane and the CLI's human-readable messages use that language, and the extraction and derivation prompts tell the model to write intents, features, decisions and proofs in it. A language Lastro does not ship falls back to en-US for Lastro's own texts with a warning, while the AI steps still write in it. Ids, slugs, statuses, verdicts, JSON keys, CLI commands and flags, LSL and proof expressions never change with the language, so wire format and hashes are the same; changing the language does not translate earlier proposals, features or proofs, so nothing approved comes back to review. The TypeScript, Go and .NET SDKs read and write the setting the same way.",
+  "history": [
+    "P-013",
+    "P-022"
+  ]
+}

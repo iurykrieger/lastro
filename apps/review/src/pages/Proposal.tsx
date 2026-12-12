@@ -17,14 +17,19 @@ import { FeatureChangeView } from "@/components/FeatureChange";
 import { proofIndex, settled, waitsFor } from "@/lib/review";
 import { href, type Route } from "@/lib/router";
 import { useWorkspace } from "@/lib/workspace";
+import type { ProofRunRecord } from "@/lib/api-types";
 import { stagesOf, stageTarget } from "@/lib/stages";
 import { cn } from "@/lib/utils";
+import { TranslateBar, proposalTexts } from "@/components/Translate";
+import { TranslationScope, useTx } from "@/lib/translation";
+import { plural, t } from "@/lib/i18n";
 
 type Tab = "conversation" | "changes" | "behavior" | "proofs" | "timeline" | "receipt";
 const TABS: Tab[] = ["changes", "behavior", "proofs", "timeline", "receipt"];
 type Filter = "all" | "mine" | "open";
 
 function Conversation({ p }: { p: Proposal }) {
+  const tx = useTx();
   const decisions = p.decisions;
   const elsewhere = p.threads.filter((t) => t.on !== "prose");
   return (
@@ -32,7 +37,7 @@ function Conversation({ p }: { p: Proposal }) {
       {decisions.length > 0 && (
         <section className="grid gap-3" aria-labelledby="decisions">
           <h2 id="decisions" className="text-lg font-semibold">
-            Decisions
+            {t("Decisions")}
           </h2>
           {decisions.map((d) => (
             <DecisionView key={d.id} p={p} d={d} />
@@ -41,17 +46,17 @@ function Conversation({ p }: { p: Proposal }) {
       )}
       <section className="grid gap-3" aria-labelledby="prose">
         <h2 id="prose" className="text-lg font-semibold">
-          Prose
+          {t("Prose")}
         </h2>
         <div className="max-h-[70vh] overflow-y-auto rounded-xl border bg-card p-5" data-testid="prose">
-          <Markdown text={p.prose} />
+          <Markdown text={tx(p.prose)} />
         </div>
-        <Threads p={p} on="prose" startLabel="Comment on the prose" />
+        <Threads p={p} on="prose" startLabel={t("Comment on the prose")} />
       </section>
       {elsewhere.length > 0 && (
         <section className="grid gap-3" aria-labelledby="threads">
           <h2 id="threads" className="text-lg font-semibold">
-            Threads on intents and features
+            {t("Threads on intents and features")}
           </h2>
           {elsewhere.map((t) => (
             <ThreadView key={t.id} p={p} t={t} showTarget />
@@ -60,18 +65,18 @@ function Conversation({ p }: { p: Proposal }) {
       )}
       <section className="grid gap-3" aria-labelledby="ai-transcript">
         <h2 id="ai-transcript" className="text-lg font-semibold">
-          AI transcript
+          {t("AI transcript")}
         </h2>
         <Transcript p={p} />
       </section>
       {p.notPromised.length > 0 && (
         <section className="grid gap-2" aria-labelledby="not-promised">
           <h2 id="not-promised" className="text-lg font-semibold">
-            Not promised
+            {t("Not promised")}
           </h2>
           <ul className="grid list-disc gap-1 pl-5 text-sm text-muted-foreground">
             {p.notPromised.map((n) => (
-              <li key={n}>{n}</li>
+              <li key={n}>{tx(n)}</li>
             ))}
           </ul>
         </section>
@@ -97,7 +102,7 @@ function Changes({ p, focus, open }: { p: Proposal; focus?: string; open?: strin
 
   return (
     <div className="grid gap-4 lg:grid-cols-[14rem_minmax(0,1fr)]">
-      <nav aria-label="Features touched" className="lg:sticky lg:top-20 lg:max-h-[calc(100vh-6rem)] lg:self-start lg:overflow-y-auto">
+      <nav aria-label={t("Features touched")} className="lg:sticky lg:top-20 lg:max-h-[calc(100vh-6rem)] lg:self-start lg:overflow-y-auto">
         <ul className="grid gap-0.5 text-sm">
           {p.features.map((c) => {
             const its = c.intents.map((id) => p.intents.find((i) => i.id === id)!).filter(Boolean);
@@ -118,13 +123,13 @@ function Changes({ p, focus, open }: { p: Proposal; focus?: string; open?: strin
       </nav>
       <div className="grid min-w-0 gap-4">
         <div className="flex flex-wrap items-center gap-2">
-          <ToggleGroup type="single" size="sm" variant="outline" value={filter} onValueChange={(v) => v && setFilter(v as Filter)} aria-label="Show intents">
-            <ToggleGroupItem value="all">All intents</ToggleGroupItem>
-            <ToggleGroupItem value="open">Not settled</ToggleGroupItem>
-            <ToggleGroupItem value="mine">Waiting for me</ToggleGroupItem>
+          <ToggleGroup type="single" size="sm" variant="outline" value={filter} onValueChange={(v) => v && setFilter(v as Filter)} aria-label={t("Show intents")}>
+            <ToggleGroupItem value="all">{t("All intents")}</ToggleGroupItem>
+            <ToggleGroupItem value="open">{t("Not settled")}</ToggleGroupItem>
+            <ToggleGroupItem value="mine">{t("Waiting for me")}</ToggleGroupItem>
           </ToggleGroup>
         </div>
-        {!changes.length && <Empty>Nothing here: every intent in this view is settled.</Empty>}
+        {!changes.length && <Empty>{t("Nothing here: every intent in this view is settled.")}</Empty>}
         {changes.map((c) => (
           <FeatureChangeView key={c.feature} p={p} c={c} proofs={proofs} exists={known.has(c.feature)} filter={filter === "all" ? undefined : keep} />
         ))}
@@ -136,11 +141,11 @@ function Changes({ p, focus, open }: { p: Proposal; focus?: string; open?: strin
 
 /** Every intent's Behavior panel, in the proposal's order, each next to the intent it pictures. */
 function BehaviorTab({ p }: { p: Proposal }) {
+  const tx = useTx();
   return (
     <div className="grid gap-4">
       <p className="text-sm text-muted-foreground">
-        What each intent decides, drawn from the proposal, the models and the proofs; views the AI extracted with an intent are added and labeled. Every picture shows
-        the rule beside it, and none decides a verdict.
+        {t("What each intent decides, drawn from the proposal, the models and the proofs; views the AI extracted with an intent are added and labeled. Every picture shows the rule beside it, and none decides a verdict.")}
       </p>
       {p.intents
         .filter((i) => i.status !== "rejected")
@@ -150,7 +155,7 @@ function BehaviorTab({ p }: { p: Proposal }) {
               <span className="font-mono text-xs text-muted-foreground">{it.id}</span>
               <h3 id={`${it.id}-behavior`} className="font-semibold">
                 <a className="hover:underline" href={href(`proposals/${p.id}/changes?feature=${it.feature}`)}>
-                  {it.name}
+                  {tx(it.name)}
                 </a>
               </h3>
               <ChangeBadge change={it.change} />
@@ -158,7 +163,7 @@ function BehaviorTab({ p }: { p: Proposal }) {
                 <IntentStatusBadge status={it.status} />
               </span>
             </header>
-            <p className="text-sm text-muted-foreground">{it.description}</p>
+            <p className="text-sm text-muted-foreground">{tx(it.description)}</p>
             <BehaviorPanel p={p} it={it} />
           </article>
         ))}
@@ -167,39 +172,40 @@ function BehaviorTab({ p }: { p: Proposal }) {
 }
 
 function Proofs({ p }: { p: Proposal }) {
+  const tx = useTx();
   return (
     <div className="grid gap-4">
       {p.supersedes.length > 0 && (
         <div className="rounded-xl border border-fail/40 bg-fail-soft/40 p-4 text-sm">
-          <p className="font-medium text-fail">Supersedes {p.supersedes.length} existing proof(s)</p>
+          <p className="font-medium text-fail">{t("Supersedes {n} existing proof(s)", { n: p.supersedes.length })}</p>
           <p className="mt-1 font-mono text-xs">{p.supersedes.join(", ")}</p>
         </div>
       )}
       {!p.proofs.length ? (
-        <Empty>No proofs yet. Proofs are derived from the approved and amended intents once the proposal is approved (`lastro derive`).</Empty>
+        <Empty>{t("No proofs yet. Proofs are derived from the approved and amended intents once the proposal is approved (`lastro derive`).")}</Empty>
       ) : (
         <ul className="grid gap-3">
           {p.proofs.map((pf) => (
             <li key={pf.id} className="rounded-lg border bg-card p-4" data-testid="proof">
               <div className="flex flex-wrap items-center gap-2">
                 <span className="font-mono text-xs text-muted-foreground">{pf.id}</span>
-                <span className="font-semibold">{pf.name}</span>
+                <span className="font-semibold">{tx(pf.name)}</span>
                 <Badge variant={pf.status === "passed" ? "proved" : pf.status === "failed" ? "fail" : "outline"}>{pf.verdict ?? pf.status}</Badge>
                 <span className="ml-auto text-xs text-muted-foreground">
                   {pf.intent} → <a className="hover:underline" href={href(`features/${pf.feature}`)}>{pf.feature}</a>
                 </span>
               </div>
-              <p className="mt-1 text-sm">{pf.description}</p>
-              {pf.replaces?.length ? <p className="mt-1 text-xs text-muted-foreground">Takes the place of {pf.replaces.join(", ")}</p> : null}
+              <p className="mt-1 text-sm">{tx(pf.description)}</p>
+              {pf.replaces?.length ? <p className="mt-1 text-xs text-muted-foreground">{t("Takes the place of {ids}", { ids: pf.replaces.join(", ") })}</p> : null}
             </li>
           ))}
         </ul>
       )}
       {p.lastRun && (
         <div className="rounded-xl border bg-card p-4 text-sm">
-          <p className="font-medium">Last run: {p.lastRun.ok ? "every proof passed" : `${p.lastRun.outcomes.filter((o) => !o.passed).length} failed`}</p>
-          {p.lastRun.regressions.length > 0 && <p className="mt-1 text-fail">Regressions: {p.lastRun.regressions.join(", ")}</p>}
-          {p.lastRun.unproved.length > 0 && <p className="mt-1 text-xs text-muted-foreground">Unproved features: {p.lastRun.unproved.join(", ")}</p>}
+          <p className="font-medium">{t("Last run:")} {p.lastRun.ok ? t("every proof passed") : t("{n} failed", { n: p.lastRun.outcomes.filter((o) => !o.passed).length })}</p>
+          {p.lastRun.regressions.length > 0 && <p className="mt-1 text-fail">{t("Regressions:")} {p.lastRun.regressions.join(", ")}</p>}
+          {p.lastRun.unproved.length > 0 && <p className="mt-1 text-xs text-muted-foreground">{t("Unproved features:")} {p.lastRun.unproved.join(", ")}</p>}
         </div>
       )}
     </div>
@@ -219,9 +225,19 @@ export function ProposalPage({ route }: { route: Route }) {
   if (!p)
     return (
       <Empty>
-        No proposal {id}. <a className="underline" href={href("proposals")}>See every proposal</a>.
+        {t("No proposal {id}.", { id })} <a className="underline" href={href("proposals")}>{t("See every proposal")}</a>.
       </Empty>
     );
+  return (
+    <TranslationScope id={`proposal:${p.id}`} proposal={p.id} items={proposalTexts(p, data?.features)}>
+      <ProposalView p={p} route={route} tab={tab} runs={runs} proofs={proofs} reviewer={reviewer} />
+    </TranslationScope>
+  );
+}
+
+function ProposalView({ p, route, tab, runs, proofs, reviewer }: { p: Proposal; route: Route; tab: Tab; runs: ProofRunRecord[]; proofs: ReturnType<typeof proofIndex>; reviewer: string }) {
+  const { data } = useWorkspace();
+  const tx = useTx();
   const mine = p.intents.filter((i) => waitsFor(p, i, reviewer)).length;
   const receipt = data?.receipts?.[p.id];
   const stages = stagesOf(p, data?.stages?.[p.id] ?? [], runs);
@@ -232,38 +248,39 @@ export function ProposalPage({ route }: { route: Route }) {
       <header className="grid gap-2">
         <div className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
           <a href={href("proposals")} className="hover:underline">
-            Proposals
+            {t("Proposals")}
           </a>
           <span aria-hidden>/</span>
           <span className="font-mono">{p.id}</span>
         </div>
         <h1 className="flex flex-wrap items-center gap-3 text-2xl font-semibold">
-          {p.name} <ProposalStatusBadge status={p.status} />
+          {tx(p.name)} <ProposalStatusBadge status={p.status} />
         </h1>
-        <p className="max-w-3xl text-sm text-muted-foreground">{p.description}</p>
+        <p className="max-w-3xl text-sm text-muted-foreground">{tx(p.description)}</p>
+        <TranslateBar />
         <p className="text-xs text-muted-foreground">
-          Submitted by <strong className="text-foreground">{p.submittedBy}</strong> · intents by the LLM · {p.intents.length} intents over {p.features.length} features
-          {mine > 0 && <span className="ml-2 rounded-full bg-evidence-soft px-2 py-0.5 font-medium text-evidence">{mine} waiting for you</span>}
+          {t("Submitted by")} <strong className="text-foreground">{p.submittedBy}</strong> · {t("intents by the LLM")} · {t("{intents} intents over {features} features", { intents: p.intents.length, features: p.features.length })}
+          {mine > 0 && <span className="ml-2 rounded-full bg-evidence-soft px-2 py-0.5 font-medium text-evidence">{t("{n} waiting for you", { n: mine })}</span>}
         </p>
       </header>
       <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_18rem]">
         <Tabs value={tab} onValueChange={(v) => (location.hash = href(`proposals/${p.id}${v === "conversation" ? "" : `/${v}`}`))} className="min-w-0">
           <TabsList className="h-auto flex-wrap">
             <TabsTrigger value="conversation">
-              <MessagesSquare className="size-4" aria-hidden /> Conversation
+              <MessagesSquare className="size-4" aria-hidden /> {t("Conversation")}
               {openDecisions > 0 && <span className="rounded-full bg-evidence-soft px-1.5 text-[11px] text-evidence">{openDecisions}</span>}
             </TabsTrigger>
             <TabsTrigger value="changes">
-              <FileDiff className="size-4" aria-hidden /> Features changed <span className="text-xs text-muted-foreground">{p.features.length}</span>
+              <FileDiff className="size-4" aria-hidden /> {t("Features changed")} <span className="text-xs text-muted-foreground">{p.features.length}</span>
             </TabsTrigger>
             <TabsTrigger value="behavior">
-              <Shapes className="size-4" aria-hidden /> Behavior
+              <Shapes className="size-4" aria-hidden /> {t("Behavior")}
             </TabsTrigger>
             <TabsTrigger value="proofs">
-              <FlaskConical className="size-4" aria-hidden /> Proofs <span className="text-xs text-muted-foreground">{p.proofs.length}</span>
+              <FlaskConical className="size-4" aria-hidden /> {t("Proofs")} <span className="text-xs text-muted-foreground">{p.proofs.length}</span>
             </TabsTrigger>
             <TabsTrigger value="timeline">
-              <Activity className="size-4" aria-hidden /> Time-lapse <span className="text-xs text-muted-foreground">{runs.length}</span>
+              <Activity className="size-4" aria-hidden /> {t("Time-lapse")} <span className="text-xs text-muted-foreground">{runs.length}</span>
             </TabsTrigger>
             {receipt && (
               <TabsTrigger value="receipt">

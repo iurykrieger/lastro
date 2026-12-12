@@ -20,8 +20,10 @@ public static class Cli
     public const string Usage = """
         lastro <command> [options]
 
-          init [--model <model.json>] [--subject <assembly.dll>#<Namespace.Type.Method>] [--approvals N] [--submitter-cannot-approve]
+          init [--model <model.json>] [--subject <assembly.dll>#<Namespace.Type.Method>] [--approvals N] [--submitter-cannot-approve] [--language <tag>]
                                                         start a .lastro/ workspace (or add a model to it)
+          config language [<tag>]                       print or set the project's language (BCP 47: en-US, pt-BR...);
+                                                        Lastro's texts and the AI steps use it
           propose <prose-file> [--section <heading>] [--as <submitter>] [--proposal <P>]
                                                         create a proposal and extract its intents against the features;
                                                         --proposal re-extracts an existing one and keeps its review
@@ -192,6 +194,20 @@ public static class Cli
             return c;
         }
 
+        /// <summary>The project's language and what it gives (en-US without a workspace or a setting).</summary>
+        public LanguageChoice Language()
+        {
+            if (!Exists) return Languages.Resolve(null);
+            try
+            {
+                return Languages.Resolve((JsonNode.Parse(System.IO.File.ReadAllText(File("config.json"))) as JsonObject)?["language"]?.GetValue<string>());
+            }
+            catch (Exception e) when (e is IOException or System.Text.Json.JsonException or InvalidOperationException)
+            {
+                return Languages.Resolve(null);
+            }
+        }
+
         /// <summary>Runs driven scenarios and properties through the configured drivers, from the folder that holds .lastro/.</summary>
         public IDriveRunner Drive(Config c) => new Drivers(c.Drivers, Dir, Path.GetDirectoryName(Path.GetFullPath(Dir))!);
 
@@ -337,10 +353,12 @@ public static class Cli
     private static AskJson PickAsk(Args args, string dir)
     {
         var mode = args.Flags.GetValueOrDefault("llm") ?? (string.IsNullOrEmpty(Environment.GetEnvironmentVariable("ANTHROPIC_API_KEY")) ? "handoff" : "anthropic");
+        // Every AI step writes in the project's language (P-013): the system prompt names it.
+        var language = new Workspace(dir).Language().Ai;
         return mode switch
         {
-            "anthropic" => ClaudeAsk.Create(),
-            "handoff" => HandoffAsk(dir),
+            "anthropic" => Languages.Ask(ClaudeAsk.Create(), language),
+            "handoff" => Languages.Ask(HandoffAsk(dir), language),
             _ => throw new ExitException(2, Obj(("error", $"unknown --llm {mode}"))),
         };
     }
@@ -531,7 +549,18 @@ public static class Cli
                 .Any(d => File.Exists(Path.Combine(d, exe)) || File.Exists(Path.Combine(d, exe + ".exe")));
     }
 
+    /// <summary>
+    /// Run one command. The human-readable fields of the answer (error, note, warnings, pending) come in the project's
+    /// language (P-013); a language Lastro does not ship adds a warning saying its texts fell back to en-US.
+    /// </summary>
     public static async Task<(int Code, JsonObject Body)> RunAsync(string[] argv, Action<JsonObject>? emit = null)
+    {
+        var (code, body) = await RunCommandAsync(argv, emit).ConfigureAwait(false);
+        var ws = new Workspace(Path.GetFullPath(Parse(argv).Flags.GetValueOrDefault("dir") ?? ".lastro"));
+        return (code, Languages.LocalizeBody(ws.Language(), body));
+    }
+
+    private static async Task<(int Code, JsonObject Body)> RunCommandAsync(string[] argv, Action<JsonObject>? emit)
     {
         var args = Parse(argv);
         var cmd = args.Positional.FirstOrDefault();
@@ -581,9 +610,32 @@ public static class Cli
                         cfg.Review.Approvals = Math.Max(1, n);
                     }
                     if (args.Flags.ContainsKey("submitter-cannot-approve")) cfg.Review.SubmitterCanApprove = false;
+                    if (args.Flags.TryGetValue("language", out var tag))
+                    {
+                        if (tag == "true") throw new ExitException(2, Obj(("error", "language needs a BCP 47 tag, such as en-US or pt-BR")));
+                        if (!Languages.IsTag(tag)) throw new ExitException(2, Obj(("error", $"{tag} is not a BCP 47 tag, such as en-US or pt-BR")));
+                        cfg.Rest["language"] = Languages.Normalize(tag);
+                    }
                     ws.WriteConfig(cfg);
                     return (0, Obj(("status", "initialized"), ("dir", ws.Dir), ("models", Strings(cfg.Order)), ("subjects", Strings(cfg.Subjects.Select(kv => kv.Key))),
-                        ("review", LastroJson.ToNode(cfg.Review))));
+                        ("review", LastroJson.ToNode(cfg.Review)), ("language", ws.Language().Language)));
+                }
+                case "config":
+                {
+                    // lastro config language [<tag>]: print or change the project's language.
+                    if (!ws.Exists) throw new ExitException(2, Obj(("error", $"no workspace at {ws.Dir}: run `lastro init` first")));
+                    if (Arg(rest, 0) != "language") throw new ExitException(2, Obj(("error", $"unknown config key {Arg(rest, 0)}: use `lastro config language <tag>`"), ("usage", Usage)));
+                    var status = "config";
+                    if (rest.Count > 1)
+                    {
+                        if (!Languages.IsTag(rest[1])) throw new ExitException(2, Obj(("error", $"{rest[1]} is not a BCP 47 tag, such as en-US or pt-BR")));
+                        var cfg = ws.Config();
+                        cfg.Rest["language"] = Languages.Normalize(rest[1]);
+                        ws.WriteConfig(cfg);
+                        status = "configured";
+                    }
+                    var lang = ws.Language();
+                    return (0, Obj(("status", status), ("language", lang.Language), ("texts", lang.Texts), ("shipped", Strings(Languages.Shipped))));
                 }
                 case "propose":
                 {
@@ -614,6 +666,7 @@ public static class Cli
                         p.Slug = previous.Slug; // slugs are stable
                     }
                     else if (named.Success) p.Slug = named.Groups[2].Value;
+                    p.Language = Languages.Recorded(ws.Language().Ai); // what its texts were written in (P-022)
                     ws.WriteProposal(p);
                     var md = ws.ProposalPath(p, ".md");
                     if (md != proseFile)
@@ -756,6 +809,8 @@ public static class Cli
                     var features = ws.Features();
                     var ids = Proposals.IsFeatureList(ucFlag) ? ucFlag.Split(',').Select(x => x.Trim()).ToList() : null;
                     var d = await Proposals.DeriveFeaturesAsync(PickAsk(args, ws.Dir), features, ids, Setup(cfg)).ConfigureAwait(false);
+                    var had = features.SelectMany(u => u.Proofs).Select(x => x.Id).ToHashSet(StringComparer.Ordinal);
+                    foreach (var x in d.Features.SelectMany(u => u.Proofs).Where(x => !had.Contains(x.Id))) x.Language = Languages.Recorded(ws.Language().Ai); // P-022
                     foreach (var u in d.Features) ws.WriteFeature(u);
                     if (d.Features.Count == 0) return (0, Obj(("status", "nothing-to-derive"), ("note", "every feature has passed proofs")));
                     var list = new JsonArray();
@@ -789,6 +844,9 @@ public static class Cli
                     var p = ws.Proposal(Arg(rest, 0));
                     if (p.Hash is null) throw new ExitException(1, Obj(("status", "review-pending"), ("pending", Strings(Proposals.Pending(p)))));
                     var next = await Proposals.DeriveAsync(PickAsk(args, ws.Dir), p, features, Setup(cfg)).ConfigureAwait(false);
+                    // The proofs derived now are written in the project's language (P-022); earlier ones keep theirs.
+                    var had = p.Proofs.Select(x => x.Id).ToHashSet(StringComparer.Ordinal);
+                    foreach (var x in next.Proofs.Where(x => !had.Contains(x.Id))) x.Language = Languages.Recorded(ws.Language().Ai);
                     ws.WriteProposal(next);
                     if (next.Hash is null)
                         return (1, With(Obj(("status", "back-to-review"), ("note", $"Derivation raised decisions. Answer them with `lastro review {next.Id} --as <name> answer <D> <option>`, review the intents they reopened, and run `lastro derive {next.Id}` again.")),

@@ -57,6 +57,7 @@ import { proposalFromSurfaces, SURFACES_SCHEMA, SURFACES_SYSTEM, surfacesUserPro
 import { copyFileSync, mkdirSync } from "node:fs";
 import { dueOf, judgmentIntents, withStatus } from "./proposal.js";
 import type { Env, Model, Subject } from "./types.js";
+import { SHIPPED_LANGUAGES, isLanguageTag, languageAsk, localizeBody, normalizeLanguage, resolveLanguage, withLanguage } from "./language.js";
 import { exploreMachine, mermaidStatechart, statechart, tableStep, type MachineClause, type MachineEvent, type MachineModel } from "./machine.js";
 import { commandSolver } from "./solver.js";
 
@@ -71,8 +72,10 @@ class Exit extends Error {
 
 const USAGE = `lastro <command> [options]
 
-  init [--model <model.json>] [--subject <module.js>[#export]] [--approvals N] [--submitter-cannot-approve]
+  init [--model <model.json>] [--subject <module.js>[#export]] [--approvals N] [--submitter-cannot-approve] [--language <tag>]
                                                 start a .lastro/ workspace (or add a model to it)
+  config language [<tag>]                       print or set the project's language (BCP 47: en-US, pt-BR...);
+                                                Lastro's texts and the AI steps use it
   propose <prose-file> [--section <heading>] [--as <submitter>] [--proposal <P>]
                                                 create a proposal and extract its intents against the features;
                                                 --proposal re-extracts an existing one and keeps its review
@@ -175,8 +178,10 @@ async function anthropicAsk(): Promise<AskJson> {
 
 async function pickAsk(args: Args, dir: string): Promise<AskJson> {
   const mode = args.flags.llm ?? (process.env.ANTHROPIC_API_KEY ? "anthropic" : "handoff");
-  if (mode === "anthropic") return anthropicAsk();
-  if (mode === "handoff") return handoffAsk(dir);
+  // Every AI step writes in the project's language (P-013): the system prompt names it.
+  const language = openWorkspace(dir).language().ai;
+  if (mode === "anthropic") return languageAsk(await anthropicAsk(), language);
+  if (mode === "handoff") return languageAsk(handoffAsk(dir), language);
   throw new Exit(2, { error: `unknown --llm ${mode}` });
 }
 
@@ -417,7 +422,19 @@ function writeReceipt(ws: Workspace, p: Proposal, features: Feature[]): string {
   return path;
 }
 
+/**
+ * Run one command. The human-readable fields of the answer (error, note, warnings, pending) come in the project's
+ * language; everything else (statuses, ids, keys) is the same in every language. A language Lastro does not ship
+ * adds a warning saying its texts fell back to en-US.
+ */
 export async function main(argv: string[], emit?: Emit): Promise<{ code: number; body: Record<string, unknown> }> {
+  const { code, body } = await run(argv, emit);
+  const lang = openWorkspace(resolve(parse(argv).flags.dir ?? ".lastro")).language();
+  const warned = lang.warning ? { ...body, warnings: [...(Array.isArray(body.warnings) ? (body.warnings as unknown[]) : []), lang.warning] } : body;
+  return { code, body: localizeBody(lang.texts, warned) };
+}
+
+async function run(argv: string[], emit?: Emit): Promise<{ code: number; body: Record<string, unknown> }> {
   const args = parse(argv);
   const [cmd, ...rest] = args._;
   const ws = openWorkspace(resolve(args.flags.dir ?? ".lastro"));
@@ -443,8 +460,20 @@ export async function main(argv: string[], emit?: Emit): Promise<{ code: number;
         }
         if (args.flags.approvals) cfg.review.approvals = Math.max(1, Number(args.flags.approvals));
         if (args.flags["submitter-cannot-approve"]) cfg.review.submitterCanApprove = false;
+        if (args.flags.language !== undefined) {
+          if (!isLanguageTag(args.flags.language)) throw new Exit(2, { error: args.flags.language === "true" ? "language needs a BCP 47 tag, such as en-US or pt-BR" : `${args.flags.language} is not a BCP 47 tag, such as en-US or pt-BR` });
+          cfg.language = normalizeLanguage(args.flags.language);
+        }
         ws.writeConfig(cfg);
-        return { code: 0, body: { status: "initialized", dir: ws.dir, models: Object.keys(cfg.models), subjects: Object.keys(cfg.subjects), review: cfg.review } };
+        return { code: 0, body: { status: "initialized", dir: ws.dir, models: Object.keys(cfg.models), subjects: Object.keys(cfg.subjects), review: cfg.review, language: resolveLanguage(cfg.language).language } };
+      }
+      case "config": {
+        // lastro config language [<tag>]: print or change the project's language.
+        if (!ws.exists()) throw new Exit(2, { error: `no workspace at ${ws.dir}: run \`lastro init\` first` });
+        const [key, value] = rest;
+        if (key !== "language") throw new Exit(2, { error: `unknown config key ${key ?? ""}: use \`lastro config language <tag>\``, usage: USAGE });
+        const lang = value === undefined ? ws.language() : ws.setLanguage(value);
+        return { code: 0, body: { status: value === undefined ? "config" : "configured", language: lang.language, texts: lang.texts, shipped: [...SHIPPED_LANGUAGES] } };
       }
       case "propose": {
         const cfg = ws.config();
@@ -467,6 +496,7 @@ export async function main(argv: string[], emit?: Emit): Promise<{ code: number;
         if (previous && !pendingProposal(p).length && !p.hash) p = approveProposal(p, features);
         const slug = previous?.slug ?? named?.[2];
         if (slug) p.slug = slug; // slugs are stable
+        withLanguage(p, ws.language().ai); // what its texts were written in (P-022)
         ws.writeProposal(p);
         const md = ws.proposalPath(p, ".md");
         if (md !== proseFile) {
@@ -571,6 +601,7 @@ export async function main(argv: string[], emit?: Emit): Promise<{ code: number;
           p = carryProposalReview(previous, p);
           p.slug = previous.slug; // slugs are stable
         }
+        withLanguage(p, ws.language().ai); // what its texts were written in (P-022)
         ws.writeProposal(p);
         writeFileSync(ws.proposalPath(p, ".md"), p.prose);
         const s = summary(p, features);
@@ -658,6 +689,8 @@ export async function main(argv: string[], emit?: Emit): Promise<{ code: number;
           const features = ws.features();
           const ids = isFeatureList(args.flags.features) ? args.flags.features.split(",").map((x) => x.trim()) : undefined;
           const d = await deriveFeatureProofs(await pickAsk(args, ws.dir), features, ids, { models: cfg.models, subjects: Object.keys(cfg.subjects).length ? Object.keys(cfg.subjects) : Object.keys(cfg.models) });
+          const had = new Set(features.flatMap((u) => u.proofs.map((x) => x.id)));
+          for (const u of d.features) for (const x of u.proofs) if (!had.has(x.id)) withLanguage(x, ws.language().ai); // P-022
           for (const u of d.features) ws.writeFeature(u);
           if (!d.features.length) return { code: 0, body: { status: "nothing-to-derive", note: "every feature has passed proofs" } };
           return {
@@ -676,6 +709,9 @@ export async function main(argv: string[], emit?: Emit): Promise<{ code: number;
         if (!p.hash) throw new Exit(1, { status: "review-pending", pending: pendingProposal(p) });
         const all = withSetup(cfg, p);
         const next = await deriveProofs(await pickAsk(args, ws.dir), p, features, { models: all.models, subjects: Object.keys(all.subjects).length ? Object.keys(all.subjects) : Object.keys(all.models) });
+        // The proofs derived now are written in the project's language (P-022); earlier ones keep theirs.
+        const had = new Set(p.proofs.map((x) => x.id));
+        for (const x of next.proofs) if (!had.has(x.id)) withLanguage(x, ws.language().ai);
         ws.writeProposal(next);
         if (!next.hash)
           return { code: 1, body: { status: "back-to-review", note: `Derivation raised decisions. Answer them with \`lastro review ${next.id} --as <name> answer <D> <option>\`, review the intents they reopened, and run \`lastro derive ${next.id}\` again.`, ...summary(next, features) } };

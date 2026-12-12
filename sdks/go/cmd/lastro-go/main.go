@@ -44,8 +44,10 @@ import (
 
 const usage = `lastro-go <command> [options]
 
-  init [--model <model.json>] [--subject <module>[#export]] [--approvals N] [--submitter-cannot-approve]
+  init [--model <model.json>] [--subject <module>[#export]] [--approvals N] [--submitter-cannot-approve] [--language <tag>]
                                                 start a .lastro/ workspace (or add a model to it)
+  config language [<tag>]                       print or set the project's language (BCP 47: en-US, pt-BR...);
+                                                Lastro's texts and the AI steps use it
   propose <prose-file> [--section <heading>] [--as <submitter>] [--proposal <P>]
                                                 create a proposal and extract its intents against the features;
                                                 --proposal re-extracts an existing one and keeps its review
@@ -321,6 +323,28 @@ func (w workspace) writeConfig(c config) error {
 	return writeJSON(w.file("config.json"), append(obj{{"models", models}, {"subjects", c.subjects}, {"review", c.review}}, c.rest...))
 }
 
+// setRest sets a config.json key the CLI keeps as it is (such as "language"), in place or at the end.
+func (c *config) setRest(k string, v any) {
+	for i, x := range c.rest {
+		if x.k == k {
+			c.rest[i].v = v
+			return
+		}
+	}
+	c.rest = append(c.rest, kv{k, v})
+}
+
+// language is the project's language and what it gives (en-US without a workspace or a setting).
+func (w workspace) language() lastro.LanguageChoice {
+	var raw struct {
+		Language string `json:"language"`
+	}
+	if !w.exists() || readJSON(w.file("config.json"), &raw) != nil {
+		return lastro.ResolveLanguage("")
+	}
+	return lastro.ResolveLanguage(raw.Language)
+}
+
 // drivers runs driven scenarios and properties through the configured drivers, from the folder that holds .lastro/.
 func (w workspace) drivers(c config) lastro.DriveRunner {
 	abs, _ := filepath.Abs(w.dir)
@@ -587,11 +611,13 @@ func pickAsk(a args, dir string) (lastro.AskJSON, error) {
 			mode = "anthropic"
 		}
 	}
+	// Every AI step writes in the project's language (P-013): the system prompt names it.
+	language := workspace{dir}.language().AI
 	switch mode {
 	case "anthropic":
-		return claude.Ask(claude.Options{}), nil
+		return lastro.LanguageAsk(claude.Ask(claude.Options{}), language), nil
 	case "handoff":
-		return handoffAsk(dir), nil
+		return lastro.LanguageAsk(handoffAsk(dir), language), nil
 	}
 	return nil, fail(2, kv{"error", "unknown --llm " + mode})
 }
@@ -748,7 +774,63 @@ func runBody(run lastro.ProposalRun) []kv {
 
 func run(ctx context.Context, argv []string) (int, obj) { return runWith(ctx, argv, nil) }
 
+// runWith runs one command. The human-readable fields of the answer (error, note, warnings, pending) come in the
+// project's language (P-013); a language Lastro does not ship adds a warning saying its texts fell back to en-US.
 func runWith(ctx context.Context, argv []string, emit emitter) (int, obj) {
+	code, body := dispatchAll(ctx, argv, emit)
+	a := parse(argv)
+	dir := a.flags["dir"]
+	if dir == "" {
+		dir = ".lastro"
+	}
+	dir, _ = filepath.Abs(dir)
+	return code, localizeBody(workspace{dir}.language(), body)
+}
+
+func localizeBody(lang lastro.LanguageChoice, body obj) obj {
+	if lang.Warning != "" {
+		found := false
+		for i, x := range body {
+			if x.k == "warnings" {
+				if ws, ok := x.v.([]string); ok {
+					body[i].v, found = append(append([]string{}, ws...), lang.Warning), true
+				}
+			}
+		}
+		if !found {
+			body = append(body, kv{"warnings", []string{lang.Warning}})
+		}
+	}
+	if lang.Texts == lastro.DefaultLanguage {
+		return body
+	}
+	out := make(obj, len(body))
+	for i, x := range body {
+		out[i] = x
+		switch v := x.v.(type) {
+		case string:
+			if x.k == "error" || x.k == "note" {
+				out[i].v = localizeCLI(lang.Texts, v)
+			}
+		case []string:
+			if x.k == "warnings" || x.k == "pending" {
+				tr := make([]string, len(v))
+				for j, s := range v {
+					tr[j] = localizeCLI(lang.Texts, s)
+				}
+				out[i].v = tr
+			}
+		}
+	}
+	return out
+}
+
+// localizeCLI translates a message with the TS CLI's table: the commands it names are `lastro-go` here, `lastro` there.
+func localizeCLI(language, text string) string {
+	return strings.ReplaceAll(lastro.LocalizeMessage(language, strings.ReplaceAll(text, "`lastro-go ", "`lastro ")), "`lastro ", "`lastro-go ")
+}
+
+func dispatchAll(ctx context.Context, argv []string, emit emitter) (int, obj) {
 	code, body, err := dispatch(ctx, parse(argv), emit)
 	if err != nil {
 		var e *exit
@@ -953,10 +1035,46 @@ func dispatch(ctx context.Context, a args, emit emitter) (int, obj, error) {
 		if a.flags["submitter-cannot-approve"] == "true" {
 			cfg.review.SubmitterCanApprove = false
 		}
+		if tag, ok := a.flags["language"]; ok {
+			if tag == "true" {
+				return 0, nil, fail(2, kv{"error", "language needs a BCP 47 tag, such as en-US or pt-BR"})
+			}
+			if !lastro.IsLanguageTag(tag) {
+				return 0, nil, fail(2, kv{"error", tag + " is not a BCP 47 tag, such as en-US or pt-BR"})
+			}
+			cfg.setRest("language", lastro.NormalizeLanguage(tag))
+		}
 		if err := ws.writeConfig(cfg); err != nil {
 			return 0, nil, err
 		}
-		return 0, obj{{"status", "initialized"}, {"dir", ws.dir}, {"models", nonNil(cfg.modelOrder)}, {"subjects", nonNil(cfg.subjectNames)}, {"review", cfg.review}}, nil
+		return 0, obj{{"status", "initialized"}, {"dir", ws.dir}, {"models", nonNil(cfg.modelOrder)}, {"subjects", nonNil(cfg.subjectNames)}, {"review", cfg.review}, {"language", ws.language().Language}}, nil
+
+	case "config":
+		// lastro-go config language [<tag>]: print or change the project's language.
+		if !ws.exists() {
+			return 0, nil, fail(2, kv{"error", fmt.Sprintf("no workspace at %s: run `lastro-go init` first", ws.dir)})
+		}
+		if arg(rest, 0) != "language" {
+			return 0, nil, fail(2, kv{"error", fmt.Sprintf("unknown config key %s: use `lastro-go config language <tag>`", arg(rest, 0))}, kv{"usage", usage})
+		}
+		status := "config"
+		if len(rest) > 1 {
+			tag := rest[1]
+			if !lastro.IsLanguageTag(tag) {
+				return 0, nil, fail(2, kv{"error", tag + " is not a BCP 47 tag, such as en-US or pt-BR"})
+			}
+			cfg, err := ws.config()
+			if err != nil {
+				return 0, nil, err
+			}
+			cfg.setRest("language", lastro.NormalizeLanguage(tag))
+			if err := ws.writeConfig(cfg); err != nil {
+				return 0, nil, err
+			}
+			status = "configured"
+		}
+		lang := ws.language()
+		return 0, obj{{"status", status}, {"language", lang.Language}, {"texts", lang.Texts}, {"shipped", lastro.ShippedLanguages}}, nil
 
 	case "propose":
 		cfg, err := ws.config()
@@ -1049,6 +1167,7 @@ func dispatch(ctx context.Context, a args, emit emitter) (int, obj, error) {
 		} else if named != nil {
 			p.Slug = named[2]
 		}
+		p.Language = lastro.RecordedLanguage(ws.language().AI) // what its texts were written in (P-022)
 		if err := ws.writeProposal(p); err != nil {
 			return 0, nil, err
 		}
@@ -1357,6 +1476,19 @@ func dispatch(ctx context.Context, a args, emit emitter) (int, obj, error) {
 			if err != nil {
 				return 0, nil, err
 			}
+			had := map[string]bool{}
+			for _, u := range features {
+				for _, x := range u.Proofs {
+					had[x.ID] = true
+				}
+			}
+			for i := range d.Features {
+				for k := range d.Features[i].Proofs {
+					if !had[d.Features[i].Proofs[k].ID] {
+						d.Features[i].Proofs[k].Language = lastro.RecordedLanguage(ws.language().AI) // P-022
+					}
+				}
+			}
 			for _, u := range d.Features {
 				if err := ws.writeFeature(u); err != nil {
 					return 0, nil, err
@@ -1393,6 +1525,16 @@ func dispatch(ctx context.Context, a args, emit emitter) (int, obj, error) {
 		next, err := lastro.DeriveProofs(ctx, ask, p, features, setup(cfg), lastro.VerifyOptions{})
 		if err != nil {
 			return 0, nil, err
+		}
+		// The proofs derived now are written in the project's language (P-022); earlier ones keep theirs.
+		had := map[string]bool{}
+		for _, x := range p.Proofs {
+			had[x.ID] = true
+		}
+		for k := range next.Proofs {
+			if !had[next.Proofs[k].ID] {
+				next.Proofs[k].Language = lastro.RecordedLanguage(ws.language().AI)
+			}
 		}
 		if err := ws.writeProposal(next); err != nil {
 			return 0, nil, err

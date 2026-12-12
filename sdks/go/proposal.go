@@ -141,6 +141,8 @@ type ProofEntry struct {
 	Status   string   `json:"status"` // pending | passed | failed
 	Verdict  string   `json:"verdict,omitempty"`
 	Evidence string   `json:"evidence,omitempty"`
+	// Language is what its name and description were written in (P-022); empty means en-US.
+	Language string `json:"language,omitempty"`
 }
 
 // Feature is one thing the application does, as the code implements it, with the proofs that keep it working.
@@ -156,6 +158,8 @@ type Feature struct {
 	Surfaces []Surface `json:"surfaces,omitempty"`
 	// DependsOn lists the ids of the features it needs to work.
 	DependsOn []string `json:"dependsOn,omitempty"`
+	// Language is what its name and description were written in (P-022); empty means en-US.
+	Language string `json:"language,omitempty"`
 }
 
 func (u Feature) MarshalJSON() ([]byte, error) {
@@ -359,6 +363,10 @@ type Proposal struct {
 	Signoffs []SignOff `json:"signoffs,omitempty"`
 	// Statecharts are the Mermaid drawings of the state-machine models the proofs use, by model name.
 	Statecharts map[string]string `json:"statecharts,omitempty"`
+	// Language is what its texts were written in (P-022); empty means en-US. Outside the reviewed core.
+	Language string `json:"language,omitempty"`
+	// ReadInTranslation lists the reviewers who read it in translation (P-022). Outside the reviewed core.
+	ReadInTranslation []TranslatedRead `json:"readInTranslation,omitempty"`
 }
 
 func (p Proposal) MarshalJSON() ([]byte, error) {
@@ -2287,14 +2295,38 @@ func ApplyProposal(p Proposal, features []Feature) (Applied, error) {
 		case "add":
 			u := Feature{ID: c.Feature, Slug: c.Slug, Name: c.Name, Description: c.after(), Proofs: []ProofEntry{}, History: []string{}}
 			u.Surfaces, u.DependsOn = linksOfChange(c)
+			u.Language = RecordedLanguage(p.Language)
 			attach(&u)
 			out = append(out, u)
 		default:
 			out[i].Name = c.Name
 			out[i].Description = c.after()
 			out[i].Surfaces, out[i].DependsOn = linksOfChange(c)
+			out[i].Language = RecordedLanguage(p.Language)
 			attach(&out[i])
 		}
+	}
+	// A superseded proof of a feature the proposal does not otherwise change is deleted too (F-050).
+	for k := range out {
+		u := &out[k]
+		has := false
+		for _, x := range u.Proofs {
+			has = has || sup[x.ID]
+		}
+		if contains(written, u.ID) || !has {
+			continue
+		}
+		kept := []ProofEntry{}
+		for _, x := range u.Proofs {
+			if !sup[x.ID] {
+				kept = append(kept, x)
+			}
+		}
+		u.Proofs = kept
+		if !contains(u.History, p.ID) {
+			u.History = append(u.History, p.ID)
+		}
+		written = append(written, u.ID)
 	}
 	sort.SliceStable(out, func(i, j int) bool { return out[i].ID < out[j].ID })
 	if _, err := BuildFeatureMap(LinkedOf(out), nil); err != nil {

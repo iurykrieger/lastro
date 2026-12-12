@@ -1,0 +1,11 @@
+{
+  "model": "translated_review",
+  "fields": {
+    "in.action": "enum[\"approve\",\"answer\",\"amend\"]",
+    "in.translated": "bool",
+    "out.approved": "bool",
+    "out.noted": "int[0..2]",
+    "out.notedRight": "bool",
+    "out.sameAsWithout": "bool"
+  }
+}

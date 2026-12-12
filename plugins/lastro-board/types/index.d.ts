@@ -40,6 +40,8 @@ export type Board = {
   /** The proposal's stage (P-017): the SDK's last record in <id>-<slug>.stages.jsonl, else read from the phase. */
   stage?: Stage
   error?: string
+  /** The project's language (`.lastro/config.json` `language`) when Lastro ships it and it is not en-US: the labels follow it. */
+  language?: 'pt-BR'
 }
 
 export type Stage = {

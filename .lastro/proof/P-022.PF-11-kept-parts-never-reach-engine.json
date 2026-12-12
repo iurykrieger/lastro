@@ -1,0 +1,40 @@
+{
+  "id": "P-022.PF-11",
+  "slug": "kept-parts-never-reach-engine",
+  "name": "Kept parts never reach the engine",
+  "description": "Ids, decision and thread names, code, links, slugs, quotes and LSL never reach the translation engine.",
+  "intent": "P-022.I-07",
+  "feature": "F-087",
+  "model": "translate_keeps",
+  "subject": "translate_keeps",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "neq",
+      "args": [
+        {
+          "var": "in.part"
+        },
+        {
+          "const": "words"
+        }
+      ]
+    },
+    "ensures": {
+      "op": "not",
+      "args": [
+        {
+          "var": "out.reachesEngine"
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "ids, slugs, quotes copied from the prose, LSL and code",
+    "untranslated"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

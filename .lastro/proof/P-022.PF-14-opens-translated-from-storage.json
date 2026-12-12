@@ -1,0 +1,60 @@
+{
+  "id": "P-022.PF-14",
+  "slug": "opens-translated-from-storage",
+  "name": "Opens translated from the browser's storage",
+  "description": "A page translated once, with the browser keeping its storage, opens translated the next time without the engine.",
+  "intent": "P-022.I-08",
+  "feature": "F-087",
+  "model": "translate_cache",
+  "subject": "translate_cache",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "and",
+      "args": [
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "in.visit"
+            },
+            {
+              "const": "again"
+            }
+          ]
+        },
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "in.storage"
+            },
+            {
+              "const": "kept"
+            }
+          ]
+        }
+      ]
+    },
+    "ensures": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "out.engineCalls"
+        },
+        {
+          "const": 0
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "a page translated once",
+    "kept only in the reviewer's browser storage",
+    "opens translated the next time"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

@@ -1,7 +1,7 @@
 /**
  * The `.lastro/` workspace on disk (Node only): config, features and proposals.
  *
- *   .lastro/config.json                       models, subjects and the review policy
+ *   .lastro/config.json                       models, subjects, the review policy and the language
  *   .lastro/features/<id>-<slug>.json         one file per feature (id, slug, name, description, history)
  *   .lastro/proof/<proof-id>-<slug>.json      one file per proof of a feature, found by its `feature`
  *   .lastro/proposals/<id>-<slug>.md          a proposal's prose
@@ -16,6 +16,7 @@ import { appendFileSync, existsSync, mkdirSync, readdirSync, readFileSync, unlin
 import { dirname, join } from "node:path";
 import { PROPOSAL_STAGES, fileNameOf, nextId, proposalStage, readPolicy, type ProposalStage, type ProofEntry, type Proposal, type ProposalPolicy, type ProposalRun, type Feature } from "./proposal.js";
 import type { Model } from "./types.js";
+import { isLanguageTag, normalizeLanguage, resolveLanguage, type LanguageChoice } from "./language.js";
 import type { MachineModel } from "./machine.js";
 import type { DriverConfig } from "./drive.js";
 
@@ -34,6 +35,8 @@ export interface WorkspaceConfig {
   drivers?: DriverConfig;
   /** The SMT solver for spaces too large to enumerate (see solver.ts): a command reading SMT-LIB 2 on stdin. */
   smt?: { command?: string; timeoutMs?: number };
+  /** The project's language as a BCP 47 tag (en-US when unset). See language.ts. */
+  language?: string;
 }
 
 /** Files of the intent-artifact/v0 workspace, which proposal/v1 refuses. */
@@ -106,14 +109,34 @@ export function openWorkspace(dir: string) {
 
     config(): WorkspaceConfig {
       if (!existsSync(file("config.json"))) throw new WorkspaceError(`no workspace at ${dir}: run \`lastro init --model model.json\``);
-      const raw = readJson<{ models?: Record<string, Model | MachineModel>; model?: Model; subjects?: Record<string, SubjectRef>; review?: Partial<ProposalPolicy>; requiredApprovals?: number; drivers?: DriverConfig; smt?: WorkspaceConfig["smt"] }>(file("config.json"));
+      const raw = readJson<{ models?: Record<string, Model | MachineModel>; model?: Model; subjects?: Record<string, SubjectRef>; review?: Partial<ProposalPolicy>; requiredApprovals?: number; drivers?: DriverConfig; smt?: WorkspaceConfig["smt"]; language?: string }>(file("config.json"));
       const models = { ...(raw.models ?? {}) };
       if (raw.model && !models[raw.model.name]) models[raw.model.name] = raw.model; // the v0 `model` key is still read
-      return { models, subjects: raw.subjects ?? {}, review: readPolicy(raw), ...(raw.drivers ? { drivers: raw.drivers } : {}), ...(raw.smt ? { smt: raw.smt } : {}) };
+      return { models, subjects: raw.subjects ?? {}, review: readPolicy(raw), ...(raw.drivers ? { drivers: raw.drivers } : {}), ...(raw.smt ? { smt: raw.smt } : {}), ...(typeof raw.language === "string" && raw.language ? { language: raw.language } : {}) };
     },
 
     writeConfig(c: WorkspaceConfig) {
       writeJson(file("config.json"), c);
+    },
+
+    /** The project's language and what it gives (en-US when there is no workspace or no setting). */
+    language(): LanguageChoice {
+      if (!existsSync(file("config.json"))) return resolveLanguage();
+      try {
+        return resolveLanguage(ws.config().language);
+      } catch {
+        return resolveLanguage();
+      }
+    },
+
+    /** Write the project's language to config.json, keeping every other key as it is. */
+    setLanguage(tag: string): LanguageChoice {
+      if (!isLanguageTag(tag)) throw new WorkspaceError(`${tag} is not a BCP 47 tag, such as en-US or pt-BR`);
+      const path = file("config.json");
+      const raw = existsSync(path) ? readJson<Record<string, unknown>>(path) : { models: {}, subjects: {}, review: { approvals: 1, submitterCanApprove: true } };
+      raw.language = normalizeLanguage(tag);
+      writeJson(path, raw);
+      return resolveLanguage(raw.language as string);
     },
 
     /** Every proof file in .lastro/proof/, with the file it came from. */

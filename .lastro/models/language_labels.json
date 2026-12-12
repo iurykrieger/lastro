@@ -1,0 +1,33 @@
+{
+  "name": "language_labels",
+  "inputs": {
+    "language": {
+      "type": "enum",
+      "values": [
+        "none",
+        "en-US",
+        "pt-BR",
+        "es-ES"
+      ]
+    },
+    "surface": {
+      "type": "enum",
+      "values": [
+        "line",
+        "board",
+        "review"
+      ]
+    }
+  },
+  "outputs": {
+    "portuguese": {
+      "type": "bool"
+    },
+    "english": {
+      "type": "bool"
+    },
+    "ids": {
+      "type": "bool"
+    }
+  }
+}

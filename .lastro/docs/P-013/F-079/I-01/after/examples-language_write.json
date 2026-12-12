@@ -1,0 +1,117 @@
+{
+  "model": "language_write",
+  "subject": "language_write",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "tag": "pt-BR",
+        "via": "init"
+      },
+      "after": {
+        "refused": false,
+        "stored": "pt-BR",
+        "keptPolicy": true
+      }
+    },
+    {
+      "input": {
+        "tag": "pt-BR",
+        "via": "config"
+      },
+      "after": {
+        "refused": false,
+        "stored": "pt-BR",
+        "keptPolicy": true
+      }
+    },
+    {
+      "input": {
+        "tag": "en-US",
+        "via": "init"
+      },
+      "after": {
+        "refused": false,
+        "stored": "en-US",
+        "keptPolicy": true
+      }
+    },
+    {
+      "input": {
+        "tag": "en-US",
+        "via": "config"
+      },
+      "after": {
+        "refused": false,
+        "stored": "en-US",
+        "keptPolicy": true
+      }
+    },
+    {
+      "input": {
+        "tag": "es-ES",
+        "via": "init"
+      },
+      "after": {
+        "refused": false,
+        "stored": "es-ES",
+        "keptPolicy": true
+      }
+    },
+    {
+      "input": {
+        "tag": "es-ES",
+        "via": "config"
+      },
+      "after": {
+        "refused": false,
+        "stored": "es-ES",
+        "keptPolicy": true
+      }
+    },
+    {
+      "input": {
+        "tag": "pt-br",
+        "via": "init"
+      },
+      "after": {
+        "refused": false,
+        "stored": "pt-BR",
+        "keptPolicy": true
+      }
+    },
+    {
+      "input": {
+        "tag": "pt-br",
+        "via": "config"
+      },
+      "after": {
+        "refused": false,
+        "stored": "pt-BR",
+        "keptPolicy": true
+      }
+    },
+    {
+      "input": {
+        "tag": "not a tag",
+        "via": "init"
+      },
+      "after": {
+        "refused": true,
+        "stored": "none",
+        "keptPolicy": true
+      }
+    },
+    {
+      "input": {
+        "tag": "not a tag",
+        "via": "config"
+      },
+      "after": {
+        "refused": true,
+        "stored": "none",
+        "keptPolicy": true
+      }
+    }
+  ]
+}

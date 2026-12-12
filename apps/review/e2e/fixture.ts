@@ -141,6 +141,8 @@ export function proposals(): Proposal[] {
         replaces: [{ proof: "P-001.PF-01", reason: "orders between 100 and 150 now pay the fee" }],
         status: "proposed",
         approvals: [],
+        // P-025: its kinds require a screenshot and examples, and both are built.
+        kinds: ["ui", "logic"],
       },
       {
         id: "P-002.I-02",
@@ -154,6 +156,8 @@ export function proposals(): Proposal[] {
         replaces: [],
         status: "proposed",
         approvals: [],
+        // P-025: its kinds require a recording (it failed) and examples (none was generated).
+        kinds: ["flow", "logic"],
         // Bruno approved an earlier extraction's wording; the prose changed and the intent came back.
         previous: { description: "Express shipping always pays its fee.", useCase: "free-shipping", approvals: ["bruno"] },
         // Views extracted with the intent (P-009): drawn beside it and labeled as proposed by the AI.

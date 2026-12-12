@@ -1,9 +1,10 @@
 import { useMemo } from "react";
-import { ArrowLeft, ArrowRight, Hourglass, Quote } from "lucide-react";
+import { ArrowLeft, ArrowRight, CircleX, Hourglass, Quote } from "lucide-react";
 import type { ProofEntry, Proposal, ProposalIntent, UseCaseChange } from "@lastro/sdk";
 import { Button } from "@lastro/ui/components/ui/button";
 import { BehaviorPanel, useBehavior } from "@/components/BehaviorPanel";
 import { IntentCard } from "@/components/IntentCard";
+import { KindChips } from "@/components/IntentKinds";
 import { DemonstrationTabs, needingSetup, useDemonstrations } from "@/components/Demonstrations";
 import { Dot, IdPill, MenuAndContent, MenuLink } from "@/components/Menu";
 import { FeatureTools } from "@/components/UseCaseChange";
@@ -11,6 +12,7 @@ import { useT, plural } from "@/lib/i18n";
 import { actedOn, shortId, toneOf } from "@/lib/review";
 import { href } from "@/lib/router";
 import { featureDiff, type Line } from "@/lib/sentences";
+import { lacksRequired, missingTabs } from "@/lib/kinds";
 import { useWorkspace } from "@/lib/workspace";
 import { cn } from "@/lib/utils";
 
@@ -181,6 +183,7 @@ function IntentView({ p, c, it, proofs }: { p: Proposal; c: UseCaseChange; it: P
         <h2 id="intent-sentence" className="type-heading flex flex-wrap items-center gap-2 pr-16">
           {it.name}
         </h2>
+        <KindChips kinds={it.kinds} />
         <h3 className="type-label uppercase tracking-wide">{t("The feature's sentence, before and after", "A frase da feature, antes e depois")}</h3>
         {lines.length ? <Lines p={p} c={c} lines={lines} /> : <p className="text-sm text-muted-foreground">{t("No sentence of the feature changes with this intent.", "Nenhuma frase da feature muda com esta intent.")}</p>}
         {it.source.quote && (
@@ -198,7 +201,7 @@ function IntentView({ p, c, it, proofs }: { p: Proposal; c: UseCaseChange; it: P
           {t("Demonstrations", "Demonstrações")}
         </h3>
         {/* What the agent built (lastro demonstrate), then the pictures computed from the proposal and its proofs. */}
-        {demos.length > 0 && <DemonstrationTabs p={p} demos={demos} />}
+        {(demos.length > 0 || missingTabs(it.kinds, demos).length > 0) && <DemonstrationTabs p={p} demos={demos} intent={it} />}
         <BehaviorPanel p={p} it={it} behavior={behavior} />
       </section>
       <IntentCard p={p} it={it} proofs={proofs} pictures={false} bare />
@@ -213,7 +216,8 @@ export function ChangesTab({ p, uc, intent, proofs }: { p: Proposal; uc?: string
   const it = intent ? p.intents.find((i) => i.id === intent || shortId(i.id) === intent) : undefined;
   const c = p.useCases.find((x) => x.useCase === (it?.useCase ?? uc)) ?? p.useCases[0];
   const acted = p.intents.filter((i) => actedOn(p, i, reviewer)).length;
-  const setupCount = needingSetup(useDemonstrations(p).set).length;
+  const demoSet = useDemonstrations(p).set;
+  const setupCount = needingSetup(demoSet).length;
 
   const menu = (
     <>
@@ -249,6 +253,7 @@ export function ChangesTab({ p, uc, intent, proofs }: { p: Proposal; uc?: string
                 <ul className="grid gap-0.5">
                   {intentsOf(p, f).map((i) => {
                     const tone = toneOf(p, i, reviewer);
+                    const lacks = lacksRequired(i.kinds, (demoSet?.demonstrations ?? []).filter((d) => d.intent === i.id));
                     return (
                       <li key={i.id} data-testid="menu-intent" data-intent={i.id}>
                         <MenuLink href={href(featurePath(p, f.useCase, i.id))} selected={it?.id === i.id} nested>
@@ -256,6 +261,12 @@ export function ChangesTab({ p, uc, intent, proofs }: { p: Proposal; uc?: string
                           <span className="min-w-0 flex-1 truncate" title={i.name}>
                             {i.name}
                           </span>
+                          {lacks && (
+                            <span className="shrink-0" data-testid="missing-required" title={t("A demonstration its kinds require is missing", "Falta uma demonstração que os seus kinds exigem")}>
+                              <CircleX className="size-3.5 text-red-600" aria-hidden />
+                              <span className="sr-only">{t("A demonstration its kinds require is missing", "Falta uma demonstração que os seus kinds exigem")}</span>
+                            </span>
+                          )}
                           <IdPill id={shortId(i.id)} />
                         </MenuLink>
                       </li>

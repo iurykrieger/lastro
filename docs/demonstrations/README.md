@@ -15,6 +15,31 @@ to do that in this repository: one file per demonstration kind, and this one for
 | Terminal | [terminal.md](terminal.md) | changes what a command prints, or adds tests |
 | API contract | [api.md](api.md) | changes a request or response |
 
+## Intent kinds
+
+Each intent carries one or more kinds from Lastro's fixed list (P-025). Lastro defines the kinds and the demonstration
+each one requires; this folder says how this repository builds each demonstration. An intent's required
+demonstrations are the union of what its kinds require: `lastro demonstrate` hands the agent each intent's `kinds`,
+its `required` demonstrations and the guide of each, and refuses an answer that leaves a required one out (built, or
+failed with the steps that show why).
+
+| Intent kind | Changes | Requires |
+| --- | --- | --- |
+| `ui` | how a screen looks | Screenshot ([screenshot.md](screenshot.md)) |
+| `flow` | how a person moves from one step or screen to another | Recording ([recording.md](recording.md)) |
+| `data` | the shape of a file, schema or payload | Data ([data.md](data.md)) |
+| `logic` | a rule, or the output for given inputs | Examples ([examples.md](examples.md)) |
+| `lifecycle` | the states something goes through | State machine ([statechart.md](statechart.md)) |
+| `integration` | a dependency, or an exchange with another part or system | Sequence ([sequence.md](sequence.md)) |
+| `api` | a request or a response | API contract ([api.md](api.md)) |
+| `command` | what a command prints | Terminal ([terminal.md](terminal.md)) |
+| `tests` | the tests | Terminal ([terminal.md](terminal.md)) |
+
+No kind requires a flowchart: build one when it helps. This folder is the default guides folder
+(`docs/demonstrations`); another repository names its own in `.lastro/config.json`:
+`{ "demonstrations": { "guides": "docs/demos" } }`. A required demonstration whose guide is missing reaches the agent
+marked `missing`, and `lastro demonstrate <P> --setup` asks it to write that guide first.
+
 ## Where files go
 
 Everything goes under `.lastro/demonstrations/<P>/`, and nowhere else. Name files `<intent>-<what>-before.<ext>` and

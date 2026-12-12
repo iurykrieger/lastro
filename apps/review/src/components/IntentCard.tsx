@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Check, MessageSquareWarning, Pencil, Quote, ShieldAlert, X } from "lucide-react";
-import { countedApprovals, type ProofEntry, type Proposal, type ProposalIntent } from "@lastro/sdk";
+import { countedApprovals, INTENT_KINDS, type IntentKind, type ProofEntry, type Proposal, type ProposalIntent } from "@lastro/sdk";
 import { Badge } from "@lastro/ui/components/ui/badge";
 import { Button } from "@lastro/ui/components/ui/button";
 import { Textarea } from "@lastro/ui/components/ui/textarea";
@@ -15,6 +15,7 @@ import { useWorkspace } from "@/lib/workspace";
 import { useT } from "@/lib/i18n";
 import { mayApprove, need, reviewOpen, settled, shortId } from "@/lib/review";
 import { cn } from "@/lib/utils";
+import { INTENT_KIND_LABEL } from "@/lib/kinds";
 
 type Mode = "idle" | "amend" | "reject" | "changes";
 
@@ -49,6 +50,8 @@ export function IntentCard({
   const [mode, setMode] = useState<Mode>("idle");
   const [description, setDescription] = useState(it.description);
   const [note, setNote] = useState("");
+  const [kinds, setKinds] = useState<IntentKind[]>(it.kinds ?? []);
+  const kindsChanged = kinds.join() !== (it.kinds ?? []).join();
   const counted = countedApprovals(p, it);
   const open = reviewOpen(p);
   const mine = it.approvals.includes(reviewer);
@@ -180,7 +183,7 @@ export function IntentCard({
                 <Check aria-hidden /> Approve
               </Button>
             )}
-            <Button size="sm" variant="outline" onClick={() => (setDescription(it.description), setMode("amend"))} disabled={busy || !reviewer}>
+            <Button size="sm" variant="outline" onClick={() => (setDescription(it.description), setKinds(it.kinds ?? []), setMode("amend"))} disabled={busy || !reviewer}>
               <Pencil aria-hidden /> {it.status === "rejected" ? "Amend to restore" : "Amend"}
             </Button>
             {bare && it.status !== "rejected" && (
@@ -202,19 +205,35 @@ export function IntentCard({
           className="mt-3 grid gap-2"
           onSubmit={async (e) => {
             e.preventDefault();
-            if (await act(p.id, { type: "amend", intent: it.id, description, note: note || undefined })) close();
+            if (await act(p.id, { type: "amend", intent: it.id, description, note: note || undefined, ...(kindsChanged ? { kinds } : {}) })) close();
           }}
         >
           <label className="text-xs font-medium" htmlFor={`${it.id}-amend`}>
             New wording (your amendment counts as your approval; others review it again)
           </label>
           <Textarea id={`${it.id}-amend`} value={description} onChange={(e) => setDescription(e.target.value)} rows={4} />
+          <fieldset className="grid gap-1" data-testid="amend-kinds">
+            <legend className="text-xs font-medium">{t("Kinds (what the intent changes; they decide its required demonstrations)", "Kinds (o que a intent muda; decidem as demonstrações obrigatórias)")}</legend>
+            <div className="flex flex-wrap gap-x-4 gap-y-1">
+              {INTENT_KINDS.map((k) => (
+                <label key={k} className="flex items-center gap-1.5 text-sm">
+                  <input
+                    type="checkbox"
+                    data-kind={k}
+                    checked={kinds.includes(k)}
+                    onChange={(e) => setKinds(INTENT_KINDS.filter((x) => (x === k ? e.target.checked : kinds.includes(x))))}
+                  />
+                  {t(...INTENT_KIND_LABEL[k])}
+                </label>
+              ))}
+            </div>
+          </fieldset>
           <Textarea aria-label="Why (optional)" placeholder="Why (optional)" value={note} onChange={(e) => setNote(e.target.value)} rows={1} />
           <div className="flex justify-end gap-2">
             <Button type="button" size="sm" variant="ghost" onClick={close}>
               Cancel
             </Button>
-            <Button type="submit" size="sm" disabled={busy || !description.trim() || description.trim() === it.description}>
+            <Button type="submit" size="sm" disabled={busy || !description.trim() || (description.trim() === it.description && !kindsChanged) || (kindsChanged && kinds.length === 0)}>
               Save amendment
             </Button>
           </div>

@@ -1,5 +1,7 @@
 import { A, C, Callout, Code, CodeTabs, DataTable, H1, H2, H3, Lead, P, Ul } from "@/components/doc";
 import { OUT, PROOF, SHOW, STREAM, USECASE } from "@/content/outputs";
+import { KINDS } from "@/content/kinds";
+import kindsTs from "../../examples/shipping/kinds.ts?raw";
 
 // ---------------------------------------------------------------------------
 // Commands
@@ -161,6 +163,43 @@ $ lastro review P-001 --as ana recombine UC-001 "keep the wording short"`}
         tools up). <C>--intents</C> tries those intents again, <C>--setup</C> asks the agent to set the missing tools up first, <C>--skip</C> marks the failed ones
         as skipped. The review app shows them on each intent.
       </P>
+
+      <H3 id="intent-kinds">Intent kinds and required demonstrations</H3>
+      <P>
+        Extraction gives every intent one or more <em>kinds</em>, from a fixed list Lastro defines, and the intent's hash covers them. Each kind requires one type
+        of demonstration; an intent's required demonstrations are the union of what its kinds require, and an intent without kinds (extracted before kinds
+        existed) requires none. A reviewer who amends an intent can change its kinds too (<C>review &lt;P&gt; --as &lt;name&gt; amend &lt;I&gt; &lt;text&gt; --kinds ui,logic</C>).
+        A repository adds no kind and changes nothing they require: it only says how it builds each demonstration.
+      </P>
+      <DataTable
+        head={["Kind", "The intent changes", "Requires"]}
+        rows={[
+          [<C>ui</C>, "how a screen looks", "Screenshot"],
+          [<C>flow</C>, "how a person moves from one step or screen to another", "Recording"],
+          [<C>data</C>, "the shape of a file, schema or payload", "Data"],
+          [<C>logic</C>, "a rule, or the output for given inputs", "Examples"],
+          [<C>lifecycle</C>, "the states something goes through", "State machine"],
+          [<C>integration</C>, "a dependency, or an exchange with another part or system", "Sequence"],
+          [<C>api</C>, "a request or a response", "API contract"],
+          [<C>command</C>, "what a command prints", "Terminal"],
+          [<C>tests</C>, "the tests", "Terminal"],
+        ]}
+      />
+      <P>
+        How to build each type is the repository's business, written in its <em>guides folder</em>: one <C>&lt;type&gt;.md</C> per demonstration type, in{" "}
+        <C>docs/demonstrations/</C> unless <C>.lastro/config.json</C> names another (<C>{`{ "demonstrations": { "guides": "docs/demos" } }`}</C>). The{" "}
+        <C>demonstrate</C> request gives each intent its <C>kinds</C> and <C>required</C> demonstrations, and the guide of each required type. A guide that does
+        not exist is marked <C>missing</C>, and <C>--setup</C> asks the agent to write it before building. Lastro refuses an answer that leaves an intent without
+        a demonstration of a required type (built, or failed with the steps that show why), and asks for a feature's global demonstration only once every
+        intent has its required ones built. In the review app, a required demonstration never generated is a tab with a red X, and its intent has a red mark in
+        the Changes menu.
+      </P>
+      <Code lang="ts" title="apps/docs/examples/shipping/kinds.ts" code={kindsTs} />
+      <Code
+        lang="json"
+        title="requiredFor(['ui', 'logic', 'tests', 'command']), then guidesFor(P-001) with I-01 logic, I-04 ui and only examples.md"
+        code={JSON.stringify(KINDS, null, 2)}
+      />
 
       <H2>derive</H2>
       <P>

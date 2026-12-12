@@ -270,6 +270,11 @@ $ LASTRO_DIR=../shop/.lastro npm run review   # any other workspace`} />
         agent tried, whether each worked and what is missing, with Set up this demonstration (the repository's tools and their status, from{" "}
         <C>.lastro/demonstrations/setup.json</C>), Try again and Skip; the side menu counts them. The buttons give the command to run in the agent's session.
       </P>
+      <P>
+        An intent's <A to="cli/overview~intent-kinds">kinds</A> show as chips under its name. Each demonstration its kinds require that was never generated is
+        one more tab, with a red X: it says the demonstration was not generated, names the repository's guide for it, and Ask the agent to generate it gives{" "}
+        <C>lastro demonstrate &lt;P&gt; --intents &lt;I&gt; --setup</C>. Such an intent has a red mark in the Changes menu. Amend edits the kinds too.
+      </P>
 
       <H2>Following the implementation</H2>
       <P>

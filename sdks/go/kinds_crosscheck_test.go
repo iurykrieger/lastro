@@ -154,6 +154,22 @@ func TestIntentKindsMatchTS(t *testing.T) {
 			t.Fatalf("case %d:\nGo %s\nTS %s", k, must(json.Marshal(got)), ts[k])
 		}
 	}
+	// What the cases above must show, beyond the two SDKs agreeing.
+	for k, want := range map[int]string{
+		1: "P-001.I-01: no screenshot demonstration, which its kinds require", // the refusal of an incomplete answer
+		3: `unknown kind \"screen\"`,                                          // an extraction with a kind outside the list
+		4: "an intent has at least one kind",                                  // an empty list of kinds
+	} {
+		if !strings.Contains(string(ts[k]), want) {
+			t.Fatalf("case %d does not say %q: %s", k, want, ts[k])
+		}
+	}
+	if !strings.Contains(string(ts[1]), `\"missing\": true`) { // a required guide the repository lacks
+		t.Fatalf("case 1 marks no guide missing: %s", ts[1])
+	}
+	if got := lastro.RequiredDemonstrations([]string{"tests", "logic", "ui", "command"}); !reflect.DeepEqual(got, []string{"screenshot", "examples", "terminal"}) {
+		t.Fatalf("required demonstrations: %v", got)
+	}
 	if !strings.Contains(lastro.ProposeSystem, "- kinds: what the intent changes, from this fixed list") || !strings.Contains(lastro.ProposeSchema, `"kinds":{"type":"array","minItems":1`) {
 		t.Fatal("the propose prompt and schema were not generated from the TS SDK: run go generate ./...")
 	}

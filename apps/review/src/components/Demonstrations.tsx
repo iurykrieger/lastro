@@ -2,13 +2,14 @@
 // its kind, a switch of the views that fit the kind, the canvas viewer, and for one that could not be built the steps
 // tried with the repository's demonstration tools.
 import { useEffect, useState, type ReactNode } from "react";
-import { AlertTriangle, Check, Copy, Expand, Wrench, X } from "lucide-react";
-import type { Demonstration, DemonstrationKind, DemonstrationSet, DemonstrationSetup, Proposal } from "@lastro/sdk";
+import { AlertTriangle, Check, CircleX, Copy, Expand, Wrench, X } from "lucide-react";
+import type { Demonstration, DemonstrationKind, DemonstrationSet, DemonstrationSetup, Proposal, ProposalIntent } from "@lastro/sdk";
 import { Button } from "@lastro/ui/components/ui/button";
 import { Compare, COMPARE_LABELS, type CompareMode, type CompareSide } from "@lastro/ui/components/demo/compare";
 import { CanvasViewer } from "@lastro/ui/components/demo/viewer";
 import { fileUrl } from "@/components/Evidence";
 import { useT } from "@/lib/i18n";
+import { missingTabs } from "@/lib/kinds";
 import { shortId } from "@/lib/review";
 import { useWorkspace } from "@/lib/workspace";
 import { cn } from "@/lib/utils";
@@ -240,44 +241,95 @@ function Built({ d }: { d: Demonstration }) {
   );
 }
 
-/** Demonstrations in tabs named by kind; a tab of one that could not be built carries a warning. */
-export function DemonstrationTabs({ p, demos }: { p: Proposal; demos: Demonstration[] }) {
+/** A required demonstration that was never generated (P-025): what is missing, its guide, and the command that asks the agent. */
+function NotGenerated({ p, intent, kind }: { p: Proposal; intent: string; kind: DemonstrationKind }) {
+  const t = useT();
+  const { data } = useWorkspace();
+  const [asked, setAsked] = useState(false);
+  const guide = `${(data?.guidesFolder ?? "docs/demonstrations").replace(/\/+$/, "")}/${kind}.md`;
+  const label = t(...KIND_LABEL[kind]);
+  return (
+    <div className="grid gap-3" data-testid="demo-missing-required" data-kind={kind}>
+      <p className="flex items-center gap-2 text-sm">
+        <CircleX className="size-4 shrink-0 text-red-600" aria-hidden />
+        {t(
+          `This demonstration was not generated: the intent's kinds require a ${label.toLowerCase()} demonstration, and the agent has not built one yet.`,
+          `Esta demonstração não foi gerada: os kinds da intent exigem uma demonstração de ${label.toLowerCase()}, e o agente ainda não construiu nenhuma.`,
+        )}
+      </p>
+      <p className="text-sm text-muted-foreground" data-testid="demo-guide">
+        {t("The repository's guide on how to build it: ", "O guia do repositório sobre como construí-la: ")}
+        <code className="font-mono text-xs">{guide}</code>
+      </p>
+      <div>
+        <Button size="sm" onClick={() => setAsked(true)} data-testid="ask-agent">
+          {t("Ask the agent to generate it", "Pedir ao agente que a gere")}
+        </Button>
+      </div>
+      {asked && (
+        <Command
+          cmd={`lastro demonstrate ${p.id} --intents ${shortId(intent)} --setup`}
+          label={t("Run this in the agent's session:", "Rode isto na sessão do agente:")}
+        />
+      )}
+    </div>
+  );
+}
+
+/**
+ * Demonstrations in tabs named by kind; a tab of one that could not be built carries a warning. With the intent (P-025),
+ * each type its kinds require with no demonstration at all gets a tab of its own with a red X: no other panel lists them.
+ */
+export function DemonstrationTabs({ p, demos, intent }: { p: Proposal; demos: Demonstration[]; intent?: ProposalIntent }) {
   const t = useT();
   const { set, setup } = useDemonstrations(p);
   const [n, setN] = useState(0);
-  const d = demos[Math.min(n, demos.length - 1)];
-  if (!d) return null;
+  const missing = intent ? missingTabs(intent.kinds, demos) : [];
+  const tabs: ({ demo: Demonstration } | { missing: DemonstrationKind })[] = [...demos.map((demo) => ({ demo })), ...missing.map((kind) => ({ missing: kind }))];
+  const cur = tabs[Math.min(n, tabs.length - 1)];
+  if (!cur) return null;
   return (
     <div className="grid gap-3" data-testid="demo-tabs">
       <div role="tablist" aria-label={t("Demonstrations", "Demonstrações")} className="flex flex-wrap gap-1 border-b">
-        {demos.map((x, k) => (
-          <button
-            key={k}
-            type="button"
-            role="tab"
-            aria-selected={k === n}
-            data-kind={x.kind}
-            data-status={x.status}
-            data-testid="demo-tab"
-            onClick={() => setN(k)}
-            className={cn("-mb-px flex items-center gap-1 border-b-2 px-3 py-1.5 text-sm", k === n ? "border-primary font-medium" : "border-transparent text-muted-foreground hover:text-foreground")}
-          >
-            {x.status === "failed" && <AlertTriangle className="size-3.5 text-amber-600" aria-label={t("Could not be built", "Não pôde ser construída")} />}
-            {t(...KIND_LABEL[x.kind])}
-          </button>
-        ))}
+        {tabs.map((x, k) => {
+          const kind = "demo" in x ? x.demo.kind : x.missing;
+          const status = "demo" in x ? x.demo.status : "missing";
+          return (
+            <button
+              key={k}
+              type="button"
+              role="tab"
+              aria-selected={k === n}
+              data-kind={kind}
+              data-status={status}
+              data-testid="demo-tab"
+              onClick={() => setN(k)}
+              className={cn("-mb-px flex items-center gap-1 border-b-2 px-3 py-1.5 text-sm", k === n ? "border-primary font-medium" : "border-transparent text-muted-foreground hover:text-foreground")}
+            >
+              {status === "failed" && <AlertTriangle className="size-3.5 text-amber-600" aria-label={t("Could not be built", "Não pôde ser construída")} />}
+              {status === "missing" && <CircleX className="size-3.5 text-red-600" aria-label={t("Not generated", "Não gerada")} data-testid="missing-icon" />}
+              {t(...KIND_LABEL[kind])}
+            </button>
+          );
+        })}
       </div>
-      <div role="tabpanel" data-testid="demo-panel" data-kind={d.kind}>
-        {d.status === "failed" ? (
-          <CouldNotBuild key={n} p={p} d={d} set={set} setup={setup} />
-        ) : d.status === "skipped" ? (
-          <p className="text-sm text-muted-foreground" data-testid="demo-skipped">
-            {t("Skipped: reviewed without this demonstration.", "Pulada: revisada sem esta demonstração.")}
-          </p>
-        ) : (
-          <Built key={n} d={d} />
-        )}
-      </div>
+      {"missing" in cur ? (
+        <div role="tabpanel" data-testid="demo-panel" data-kind={cur.missing}>
+          <NotGenerated key={n} p={p} intent={intent!.id} kind={cur.missing} />
+        </div>
+      ) : (
+        <div role="tabpanel" data-testid="demo-panel" data-kind={cur.demo.kind}>
+          {cur.demo.status === "failed" ? (
+            <CouldNotBuild key={n} p={p} d={cur.demo} set={set} setup={setup} />
+          ) : cur.demo.status === "skipped" ? (
+            <p className="text-sm text-muted-foreground" data-testid="demo-skipped">
+              {t("Skipped: reviewed without this demonstration.", "Pulada: revisada sem esta demonstração.")}
+            </p>
+          ) : (
+            <Built key={n} d={cur.demo} />
+          )}
+        </div>
+      )}
     </div>
   );
 }

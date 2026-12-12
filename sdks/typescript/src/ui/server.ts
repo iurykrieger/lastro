@@ -26,6 +26,7 @@ import type { Model } from "../types.js";
 import { openWorkspace, writeJson, type RunRecord, type StageRecord } from "../workspace.js";
 import { ioModels } from "../views.js";
 import type { DemonstrationSet, DemonstrationSetup } from "../demonstrate.js";
+import { DEFAULT_GUIDES_FOLDER } from "../kinds.js";
 
 /** The first port `lastro ui` tries; it takes the first free one from here. */
 export const UI_PORT = 5175;
@@ -94,6 +95,8 @@ export interface WorkspaceSnapshot {
   demonstrations: Record<string, DemonstrationSet>;
   /** The repository's demonstration tools and their status (`.lastro/demonstrations/setup.json`). */
   demonstrationSetup: DemonstrationSetup;
+  /** The folder of the repository's demonstration guides, relative to its root (P-025; .lastro/config.json demonstrations.guides). */
+  guidesFolder: string;
 }
 
 /** One review action, applied by the SDK's ProposalReview on the server. */
@@ -260,6 +263,7 @@ export function createReviewApi(dir: string, opts: { reviewer?: FoundReviewer } 
       receipts: Object.fromEntries(proposals.flatMap((p) => (existsSync(ws.proposalPath(p, ".receipt.md")) ? [[p.id, readFileSync(ws.proposalPath(p, ".receipt.md"), "utf8")]] : []))),
       demonstrations: Object.fromEntries(proposals.flatMap((p) => (existsSync(ws.proposalPath(p, ".demonstrations.json")) ? [[p.id, ws.demonstrations(p)]] : []))),
       demonstrationSetup: ws.demonstrationSetup(),
+      guidesFolder: (existsSync(join(dir, "config.json")) ? ws.config().demonstrations?.guides : undefined) ?? DEFAULT_GUIDES_FOLDER,
     };
   }
 

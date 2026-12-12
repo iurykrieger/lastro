@@ -4,7 +4,7 @@
   "name": "A changed original is translated again",
   "description": "When an original text changes, the page translates it again.",
   "intent": "P-022.I-08",
-  "useCase": "UC-087",
+  "feature": "F-087",
   "model": "translate_cache",
   "subject": "translate_cache",
   "check": {

@@ -4,7 +4,7 @@
   "name": "Read the stored tag",
   "description": "The project's language is the tag stored under `language`, in its usual casing (pt-br reads as pt-BR), and en-US without one.",
   "intent": "P-013.I-01",
-  "useCase": "UC-079",
+  "feature": "F-079",
   "model": "language_config",
   "subject": "language_config",
   "check": {

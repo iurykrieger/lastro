@@ -8,7 +8,7 @@ import (
 	"testing"
 )
 
-func TestAddsNumberAfterReservedUseCaseIDs(t *testing.T) {
+func TestAddsNumberAfterReservedFeatureIDs(t *testing.T) {
 	var out ProposeOut
 	b, err := os.ReadFile(filepath.Join("..", "..", "apps", "docs", "examples", "shipping", "answers", "propose.json"))
 	if err != nil {
@@ -23,19 +23,19 @@ func TestAddsNumberAfterReservedUseCaseIDs(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if got := ReservedUseCaseIDs([]Proposal{first}, ""); !reflect.DeepEqual(got, []string{"UC-001"}) {
+	if got := ReservedFeatureIDs([]Proposal{first}, ""); !reflect.DeepEqual(got, []string{"F-001"}) {
 		t.Fatal(got)
 	}
-	if got := ReservedUseCaseIDs([]Proposal{first}, "P-001"); len(got) != 0 {
+	if got := ReservedFeatureIDs([]Proposal{first}, "P-001"); len(got) != 0 {
 		t.Fatal("a proposal does not reserve against itself", got)
 	}
-	in.ID, in.Reserved = "P-002", ReservedUseCaseIDs([]Proposal{first}, "P-002")
+	in.ID, in.Reserved = "P-002", ReservedFeatureIDs([]Proposal{first}, "P-002")
 	second, err := ProposalFromExtraction(in, out)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if second.UseCases[0].UseCase != "UC-002" {
-		t.Fatal(second.UseCases)
+	if second.Features[0].Feature != "F-002" {
+		t.Fatal(second.Features)
 	}
 }
 
@@ -53,7 +53,7 @@ func shippingExtraction(t *testing.T) (ProposeInput, ProposeOut) {
 	return ProposeInput{ID: "P-001", Prose: string(prose), SubmittedBy: "ana", Policy: DefaultPolicy}, out
 }
 
-// P-011: a renumbered added use case keeps the review (matched by slug), and an approved intent whose text
+// P-011: a renumbered added feature keeps the review (matched by slug), and an approved intent whose text
 // changed comes back with the approved wording as Previous, cleared by the next review.
 func TestCarryReviewBySlugAndPrevious(t *testing.T) {
 	in, out := shippingExtraction(t)
@@ -65,14 +65,14 @@ func TestCarryReviewBySlugAndPrevious(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	in.Reserved = []string{"UC-001"}
+	in.Reserved = []string{"F-001"}
 	renumbered, err := ProposalFromExtraction(in, out)
 	if err != nil {
 		t.Fatal(err)
 	}
 	again := CarryProposalReview(reviewed, renumbered)
-	if again.UseCases[0].UseCase != "UC-002" {
-		t.Fatal(again.UseCases[0].UseCase)
+	if again.Features[0].Feature != "F-002" {
+		t.Fatal(again.Features[0].Feature)
 	}
 	for _, i := range again.Intents {
 		if i.Status != "approved" || i.Previous != nil {
@@ -91,7 +91,7 @@ func TestCarryReviewBySlugAndPrevious(t *testing.T) {
 	}
 	back := CarryProposalReview(reviewed, changed)
 	pw := back.Intents[0].Previous
-	if back.Intents[0].Status != "proposed" || pw == nil || pw.Description != old || pw.UseCase != reviewed.UseCases[0].Slug || !reflect.DeepEqual(pw.Approvals, []string{"ana"}) {
+	if back.Intents[0].Status != "proposed" || pw == nil || pw.Description != old || pw.Feature != reviewed.Features[0].Slug || !reflect.DeepEqual(pw.Approvals, []string{"ana"}) {
 		t.Fatalf("%s %+v", back.Intents[0].Status, pw)
 	}
 	if back.Intents[1].Previous != nil {

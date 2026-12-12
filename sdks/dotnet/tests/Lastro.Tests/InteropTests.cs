@@ -46,7 +46,7 @@ public class InteropTests
             Assert.Equal(x["lines"]!.ToJsonString(), new JsonArray([.. r.Lines.Select(l => (JsonNode)new JsonObject { ["line"] = l.Line, ["quote"] = l.Quote })]).ToJsonString());
             if (isLabeled) { proof.Because = null; extra.Add(proof); }
         }
-        var uc = new UseCase { Id = "UC-1", Slug = "x", Name = "x", Description = "Gold members never pay.", Proofs = extra };
+        var uc = new Feature { Id = "F-1", Slug = "x", Name = "x", Description = "Gold members never pay.", Proofs = extra };
         Assert.Equal(n["quotes"]!.GetValue<string>(), Proposals.QuoteProofsUserPrompt(Proposals.QuoteTargets([uc], []), new Dictionary<string, Model> { ["shipping"] = labeled }));
         // Labels are display-only: the plan hash ignores them, and they survive a round trip.
         var plan = new ProofPlan { Model = labeled };
@@ -298,11 +298,11 @@ public class InteropTests
 
         r = await DotNet(dir, "apply", "P-001");
         Assert.True(r.Code == 0, r.Body.ToJsonString());
-        var useCase = LastroJson.Deserialize<UseCase>(File.ReadAllText(Path.Combine(lastro, "usecases", "UC-001-charge-shipping.json")));
-        Assert.Equal(["P-001"], useCase.History);
-        Assert.Empty(useCase.Proofs); // each proof has its own file in .lastro/proof/
+        var feature = LastroJson.Deserialize<Feature>(File.ReadAllText(Path.Combine(lastro, "features", "F-001-charge-shipping.json")));
+        Assert.Equal(["P-001"], feature.History);
+        Assert.Empty(feature.Proofs); // each proof has its own file in .lastro/proof/
         Assert.NotEmpty(Directory.GetFiles(Path.Combine(lastro, "proof"), "P-001.PF-*.json"));
-        Assert.Contains("➕ UC-001", File.ReadAllText(Path.Combine(lastro, "proposals", "P-001-shipping-fee.receipt.md")));
+        Assert.Contains("➕ F-001", File.ReadAllText(Path.Combine(lastro, "proposals", "P-001-shipping-fee.receipt.md")));
 
         Assert.Equal(0, (await DotNet(dir, "regress")).Code);
         r = await DotNet(dir, "regress", Assembly, "--export", "Lastro.Tests.ShippingExample.BuggyFee");
@@ -310,7 +310,7 @@ public class InteropTests
         Assert.Equal("regressions", Text(r.Body, "status"));
         r = await DotNet(dir, "status");
         Assert.Equal(0, r.Code);
-        Assert.Equal(1, r.Body["useCases"]!.GetValue<int>());
+        Assert.Equal(1, r.Body["features"]!.GetValue<int>());
     }
 
     [Fact]
@@ -415,36 +415,36 @@ public class InteropTests
         Assert.True(r.Code == 0, r.Body.ToJsonString());
         n = Node(dir, "apply", "P-001");
         Assert.True(n.Code == 0, n.Body.ToJsonString());
-        var uc = Path.Combine(lastro, "usecases", "UC-001-charge-shipping.json");
+        var uc = Path.Combine(lastro, "features", "F-001-charge-shipping.json");
         Assert.Equal(["id", "slug", "name", "description", "history"], ((JsonObject)JsonNode.Parse(File.ReadAllText(uc))!).Select(kv => kv.Key));
         foreach (var pf in Directory.GetFiles(Path.Combine(lastro, "proof")))
             Assert.Equal(File.ReadAllText(pf), JsJson.Stringify(LastroJson.ToNode(LastroJson.Deserialize<ProofEntry>(File.ReadAllText(pf))), 2) + "\n");
         Same("status after apply", Node(dir, "status").Body, (await DotNet(dir, "status")).Body);
         Same("regress", Comparable(Node(dir, "regress", Path.Combine(dir, "shipping.mjs")).Body), Comparable((await DotNet(dir, "regress", Assembly, "--export", "Lastro.Tests.ShippingExample.Fee")).Body));
 
-        // Proofs straight from an established use case: both CLIs ask the same derive question, the .NET CLI writes the
+        // Proofs straight from an established feature: both CLIs ask the same derive question, the .NET CLI writes the
         // pending proof to .lastro/proof/ and proves it, and the TS CLI reads the same status.
-        File.WriteAllText(Path.Combine(lastro, "usecases", "UC-002-members-ship-free.json"),
-            """{"id":"UC-002","slug":"members-ship-free","name":"Members ship free","description":"A member never pays shipping.","history":[]}""");
-        n = Node(dir, "derive", "--usecases");
+        File.WriteAllText(Path.Combine(lastro, "features", "F-002-members-ship-free.json"),
+            """{"id":"F-002","slug":"members-ship-free","name":"Members ship free","description":"A member never pays shipping.","history":[]}""");
+        n = Node(dir, "derive", "--features");
         Assert.Equal(3, n.Code);
-        Same("the derive --usecases handoff", n.Body, (await DotNet(dir, "derive", "--usecases")).Body);
+        Same("the derive --features handoff", n.Body, (await DotNet(dir, "derive", "--features")).Body);
         File.WriteAllText(Text(n.Body, "answer"), """
-            {"proofs":[{"useCase":"UC-002","slug":"members-free","name":"Members free","description":"A member never pays shipping.","model":"shipping_fee","subject":"shipping_fee",
+            {"proofs":[{"feature":"F-002","slug":"members-free","name":"Members free","description":"A member never pays shipping.","model":"shipping_fee","subject":"shipping_fee",
             "kind":"clause","requires":"{\"var\":\"in.member\"}","ensures":"{\"op\":\"eq\",\"args\":[{\"var\":\"out.fee\"},{\"const\":0}]}","assumptions":[],"inputJson":"","expect":""}],"unprovable":[]}
             """);
-        r = await DotNet(dir, "derive", "--usecases");
+        r = await DotNet(dir, "derive", "--features");
         Assert.True(r.Code == 0, r.Body.ToJsonString());
         var st = (await DotNet(dir, "status")).Body;
-        Same("status with a pending use-case proof", Node(dir, "status").Body, st);
-        Assert.Equal("[\"UC-002.PF-01\"]", st["pendingProofs"]!.ToJsonString());
-        r = await DotNet(dir, "prove", "--usecases", Assembly, "--export", "Lastro.Tests.ShippingExample.Fee");
+        Same("status with a pending feature proof", Node(dir, "status").Body, st);
+        Assert.Equal("[\"F-002.PF-01\"]", st["pendingProofs"]!.ToJsonString());
+        r = await DotNet(dir, "prove", "--features", Assembly, "--export", "Lastro.Tests.ShippingExample.Fee");
         Assert.True(r.Code == 0, r.Body.ToJsonString());
-        Assert.Equal("[\"UC-002.PF-01\"]", r.Body["passed"]!.ToJsonString());
-        Same("status after prove --usecases", Node(dir, "status").Body, (await DotNet(dir, "status")).Body);
-        r = await DotNet(dir, "derive", "--usecases", "UC-002");
+        Assert.Equal("[\"F-002.PF-01\"]", r.Body["passed"]!.ToJsonString());
+        Same("status after prove --features", Node(dir, "status").Body, (await DotNet(dir, "status")).Body);
+        r = await DotNet(dir, "derive", "--features", "F-002");
         Assert.Equal(1, r.Code);
-        Assert.Contains("UC-002 already has proofs", r.Body.ToJsonString());
+        Assert.Contains("F-002 already has proofs", r.Body.ToJsonString());
     }
 
     private static JsonObject With(JsonObject head, JsonObject tail)

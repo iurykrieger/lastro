@@ -1,0 +1,8 @@
+{
+  "model": "stale_after",
+  "fields": {
+    "in.action": "enum[\"approve\",\"amend\",\"reject\"]",
+    "in.sibling": "bool",
+    "out.stale": "bool"
+  }
+}

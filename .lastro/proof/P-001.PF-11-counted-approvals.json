@@ -4,7 +4,7 @@
   "name": "Which approvals count",
   "description": "An approved or amended intent counts every reviewer's approval, and the submitter's only when submitterCanApprove is true; other intents count none.",
   "intent": "P-001.I-21",
-  "useCase": "UC-007",
+  "feature": "F-007",
   "model": "approval_policy",
   "subject": "approval_policy",
   "check": {

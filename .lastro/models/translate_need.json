@@ -1,1 +1,31 @@
-{"name":"translate_need","inputs":{"from":{"type":"enum","values":["en-US","en-GB","pt-BR","es-ES"]},"to":{"type":"enum","values":["en-US","pt-BR"]}},"outputs":{"translated":{"type":"bool"},"engineCalls":{"type":"int","min":0,"max":9}}}
+{
+  "name": "translate_need",
+  "inputs": {
+    "from": {
+      "type": "enum",
+      "values": [
+        "en-US",
+        "en-GB",
+        "pt-BR",
+        "es-ES"
+      ]
+    },
+    "to": {
+      "type": "enum",
+      "values": [
+        "en-US",
+        "pt-BR"
+      ]
+    }
+  },
+  "outputs": {
+    "translated": {
+      "type": "bool"
+    },
+    "engineCalls": {
+      "type": "int",
+      "min": 0,
+      "max": 9
+    }
+  }
+}

@@ -1,1 +1,48 @@
-{"name":"find_feature_filters","inputs":{"proofs":{"type":"enum","values":["proved","none","failing","pending"]},"touchedBy":{"type":"enum","values":["none","open","applied","closed"]},"proofsFilter":{"type":"enum","values":["any","proved","none","failing"]},"changing":{"type":"bool"},"proposalFilter":{"type":"enum","values":["any","touching","other"]}},"outputs":{"shown":{"type":"bool"}}}
+{
+  "name": "find_feature_filters",
+  "inputs": {
+    "proofs": {
+      "type": "enum",
+      "values": [
+        "proved",
+        "none",
+        "failing",
+        "pending"
+      ]
+    },
+    "touchedBy": {
+      "type": "enum",
+      "values": [
+        "none",
+        "open",
+        "applied",
+        "closed"
+      ]
+    },
+    "proofsFilter": {
+      "type": "enum",
+      "values": [
+        "any",
+        "proved",
+        "none",
+        "failing"
+      ]
+    },
+    "changing": {
+      "type": "bool"
+    },
+    "proposalFilter": {
+      "type": "enum",
+      "values": [
+        "any",
+        "touching",
+        "other"
+      ]
+    }
+  },
+  "outputs": {
+    "shown": {
+      "type": "bool"
+    }
+  }
+}

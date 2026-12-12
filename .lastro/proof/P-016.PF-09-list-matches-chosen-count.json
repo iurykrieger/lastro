@@ -4,7 +4,7 @@
   "name": "The list holds as many as the chosen count says",
   "description": "With a stage chosen, the list holds exactly the number its choice shows; with none, every proposal the other filters keep.",
   "intent": "P-016.I-05",
-  "useCase": "UC-083",
+  "feature": "F-083",
   "model": "find_counts",
   "subject": "find_counts",
   "check": {

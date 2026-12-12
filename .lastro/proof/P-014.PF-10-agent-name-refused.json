@@ -4,7 +4,7 @@
   "name": "A review action under an agent's name is refused",
   "description": "When the reviewer found is an agent's name (here from git's user.name), every review action is refused with 403, whatever the page sends.",
   "intent": "P-014.I-06",
-  "useCase": "UC-085",
+  "feature": "F-085",
   "model": "reviewer_action",
   "subject": "reviewer_action",
   "check": {

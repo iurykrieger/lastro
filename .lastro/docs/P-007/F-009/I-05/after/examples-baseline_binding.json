@@ -1,0 +1,61 @@
+{
+  "model": "baseline_binding",
+  "subject": "baseline_binding",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "change": "none"
+      },
+      "after": {
+        "approves": true,
+        "sameBaseline": true
+      }
+    },
+    {
+      "input": {
+        "change": "description"
+      },
+      "after": {
+        "approves": false,
+        "sameBaseline": false
+      }
+    },
+    {
+      "input": {
+        "change": "name"
+      },
+      "after": {
+        "approves": false,
+        "sameBaseline": false
+      }
+    },
+    {
+      "input": {
+        "change": "slug"
+      },
+      "after": {
+        "approves": false,
+        "sameBaseline": false
+      }
+    },
+    {
+      "input": {
+        "change": "proofs"
+      },
+      "after": {
+        "approves": true,
+        "sameBaseline": true
+      }
+    },
+    {
+      "input": {
+        "change": "added"
+      },
+      "after": {
+        "approves": false,
+        "sameBaseline": false
+      }
+    }
+  ]
+}

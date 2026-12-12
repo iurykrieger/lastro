@@ -1,0 +1,51 @@
+{
+  "id": "P-007.PF-14",
+  "slug": "i-14-no-proofs-no-run",
+  "name": "Without derived proofs the stop goes through (as features)",
+  "description": "After the rename to features, this still holds: With no derived proofs, the Stop hook neither proves nor blocks.",
+  "intent": "P-007.I-14",
+  "feature": "F-041",
+  "model": "stop_hook",
+  "subject": "stop_hook",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "not",
+      "args": [
+        {
+          "var": "in.derived"
+        }
+      ]
+    },
+    "ensures": {
+      "op": "and",
+      "args": [
+        {
+          "op": "not",
+          "args": [
+            {
+              "var": "out.block"
+            }
+          ]
+        },
+        {
+          "op": "not",
+          "args": [
+            {
+              "var": "out.proved"
+            }
+          ]
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "the behavior itself does not change",
+    "the behavior itself does not change",
+    "the behavior itself does not change"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

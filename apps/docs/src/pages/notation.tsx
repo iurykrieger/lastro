@@ -97,7 +97,7 @@ export function ConceptNotation() {
       <H2>Where the quotes come from</H2>
       <P>
         <C>lastro derive</C> asks for a <C>because</C> quote per condition (each top-level part of <C>requires</C>, then of <C>ensures</C>; one for a scenario, one per step of a driven scenario, one per top-level part of a property's invariant),
-        copied from the intent's text, or from the use case's description with <C>derive --usecases</C>. A quote that is not found verbatim rejects the answer,
+        copied from the intent's text, or from the feature's description with <C>derive --features</C>. A quote that is not found verbatim rejects the answer,
         like any other invalid derivation.
       </P>
       <P>

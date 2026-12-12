@@ -4,7 +4,7 @@
   "name": "Every manifest gets the new version",
   "description": "A minor release with a free tag writes the new version to all four manifests.",
   "intent": "P-020.I-03",
-  "useCase": "UC-100",
+  "feature": "F-100",
   "model": "release_run",
   "subject": "release_run",
   "check": {

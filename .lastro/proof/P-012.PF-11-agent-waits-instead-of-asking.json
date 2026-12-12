@@ -4,7 +4,7 @@
   "name": "The agent waits instead of asking in the chat",
   "description": "Whenever the review is in the UI, the agent is told to say where the review is and wait, and never gets the review to ask in the chat.",
   "intent": "P-012.I-09",
-  "useCase": "UC-040",
+  "feature": "F-040",
   "model": "review_ui_open",
   "subject": "review_ui_open",
   "check": {

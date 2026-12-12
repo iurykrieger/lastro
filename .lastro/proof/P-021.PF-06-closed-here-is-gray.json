@@ -4,7 +4,7 @@
   "name": "The stage where it closed is gray",
   "description": "On a closed proposal, the current stage looks stopped (gray, closed here).",
   "intent": "P-021.I-02",
-  "useCase": "UC-084",
+  "feature": "F-084",
   "model": "stage_look",
   "subject": "stage_look",
   "check": {

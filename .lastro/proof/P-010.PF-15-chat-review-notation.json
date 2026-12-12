@@ -4,7 +4,7 @@
   "name": "The chat review shows the notation",
   "description": "The plugin's review shows the notation of a replaced proof exactly when the intent replaces one, and of the derived proofs exactly when they are derived.",
   "intent": "P-010.I-12",
-  "useCase": "UC-040",
+  "feature": "F-040",
   "model": "plugin_review_notation",
   "subject": "plugin_review_notation",
   "check": {

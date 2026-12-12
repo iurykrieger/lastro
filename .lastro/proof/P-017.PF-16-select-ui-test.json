@@ -4,7 +4,7 @@
   "name": "Selecting a stage is tested in the review app",
   "description": "The review app's Playwright test selects stages and lands on the review, the proofs and the receipt.",
   "intent": "P-017.I-07",
-  "useCase": "UC-084",
+  "feature": "F-084",
   "model": "stage_ui_tests",
   "subject": "stage_ui_tests",
   "check": {

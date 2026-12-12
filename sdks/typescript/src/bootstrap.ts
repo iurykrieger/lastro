@@ -1,5 +1,5 @@
 /**
- * Bootstrap: use cases and proofs for a repository that already exists.
+ * Bootstrap: features and proofs for a repository that already exists.
  *
  *   repository ─scan─▶ DIGEST (files, tests, commits; deterministic, hashed)
  *              ─survey─▶ a BOOTSTRAP PROPOSAL: one intent per behavior the code shows today,
@@ -7,7 +7,7 @@
  *              ─▶ review ─▶ derive ─▶ prove (against the code as it is) ─▶ apply
  *
  * The survey is the extract step reading code instead of prose: the LLM proposes,
- * people review. Nothing it says becomes a use case until a reviewer approves it,
+ * people review. Nothing it says becomes a feature until a reviewer approves it,
  * a proof derived from it passes against today's code, and the proposal is applied.
  * A proof that fails here does not ask for a code change: it means the description
  * is wrong, or the code has a bug the team now has to decide about.
@@ -15,7 +15,7 @@
  * Everything in this file is pure; scanning the disk and git lives in bootstrap/scan.ts.
  */
 import { canonicalJson } from "./artifact.js";
-import { proposalFromExtraction, ProposalError, SLUG, type ChangeKind, type Proposal, type ProposalPolicy, type ProposeOut, type UseCase } from "./proposal.js";
+import { proposalFromExtraction, ProposalError, SLUG, type ChangeKind, type Proposal, type ProposalPolicy, type ProposeOut, type Feature } from "./proposal.js";
 import { sha256Hex } from "./sha256.js";
 import type { Domain } from "./spec/domain.js";
 import { type DecisionOption, type Model, type Provability } from "./types.js";
@@ -134,7 +134,7 @@ export interface SurveyOut {
   name: string;
   slug: string;
   description: string;
-  useCases: {
+  features: {
     slug: string;
     change: "add" | "modify";
     name: string;
@@ -162,9 +162,9 @@ export interface SurveyInput {
   id: string;
   digest: RepoDigest;
   submittedBy: string;
-  useCases: UseCase[];
+  features: Feature[];
   policy: ProposalPolicy;
-  /** Use-case ids other open proposals reserved (see reservedUseCaseIds). */
+  /** Feature ids other open proposals reserved (see reservedFeatureIds). */
   reserved?: string[];
   /** Models and subjects already declared in `.lastro/config.json`. */
   config: { models: Record<string, Model | MachineModel>; subjects: Record<string, SubjectDecl> };
@@ -205,7 +205,7 @@ export function modelProblems(where: string, m: unknown): string[] {
 
 /**
  * The bootstrap proposal's prose: a report of what the survey read, one section
- * per use case and one line per behavior. Generated, never edited: each intent's
+ * per feature and one line per behavior. Generated, never edited: each intent's
  * quote is anchored in it, and its grounds are listed under it.
  */
 export function renderSurveyReport(digest: RepoDigest, out: SurveyOut): string {
@@ -216,7 +216,7 @@ export function renderSurveyReport(digest: RepoDigest, out: SurveyOut): string {
   const lines: string[] = [`# ${out.name}`, "", out.description, ""];
   const read = `Read from ${digest.head ? `commit ${short(digest.head)}` : "a folder outside git"}: ${digest.files.length} files, ${digest.tests.length} tests, ${digest.commits.length} of ${digest.totals.commits} commits${digest.scope.length ? `, scope ${digest.scope.join(", ")}` : ""}.`;
   lines.push(read, "");
-  for (const uc of out.useCases ?? []) {
+  for (const uc of out.features ?? []) {
     lines.push(`## ${uc.name} (${uc.slug}, ${uc.change}, ${uc.confidence} confidence)`, "", uc.description, "");
     for (const b of uc.behaviors ?? []) {
       lines.push(`- ${b.description}`);
@@ -239,26 +239,26 @@ export function renderSurveyReport(digest: RepoDigest, out: SurveyOut): string {
 
 /**
  * Build a bootstrap proposal from the survey's answer. Every behavior becomes an
- * intent that adds (or, for a use case with no proofs yet, modifies) one use case;
+ * intent that adds (or, for a feature with no proofs yet, modifies) one feature;
  * its grounds must name files, tests and commits of the digest. Throws
  * ProposalError with every problem found.
  */
 export function proposalFromSurvey(input: SurveyInput, out: SurveyOut): Proposal {
-  const { digest, useCases } = input;
+  const { digest, features } = input;
   const problems: string[] = [];
   const files = new Set(digest.files.map((f) => f.path));
   const tests = new Set(digest.tests.map((t) => t.id));
-  const bySlug = new Map(useCases.map((u) => [u.slug, u]));
+  const bySlug = new Map(features.map((u) => [u.slug, u]));
   const grounds: Grounds[] = [];
 
-  if (!(out.useCases ?? []).length) problems.push("the survey found no use case");
-  for (const uc of out.useCases ?? []) {
-    const where = `use case "${uc.slug}"`;
+  if (!(out.features ?? []).length) problems.push("the survey found no feature");
+  for (const uc of out.features ?? []) {
+    const where = `feature "${uc.slug}"`;
     if (!SLUG.test(uc.slug ?? "")) problems.push(`${where}: slug is not kebab-case`);
-    if (uc.change !== "add" && uc.change !== "modify") problems.push(`${where}: a bootstrap only adds or modifies use cases, not "${uc.change}"`);
+    if (uc.change !== "add" && uc.change !== "modify") problems.push(`${where}: a bootstrap only adds or modifies features, not "${uc.change}"`);
     const existing = bySlug.get(uc.slug);
     if (uc.change === "add" && existing) problems.push(`${where}: already exists as ${existing.id}; modify it or leave it out`);
-    if (uc.change === "modify" && !existing) problems.push(`${where}: modify names an unknown use case`);
+    if (uc.change === "modify" && !existing) problems.push(`${where}: modify names an unknown feature`);
     if (uc.change === "modify" && existing?.proofs.length) problems.push(`${where}: ${existing.id} already has proofs; change proven behavior with a proposal, not a bootstrap`);
     if (!["high", "medium", "low"].includes(uc.confidence)) problems.push(`${where}: confidence must be high, medium or low`);
     if (!(uc.behaviors ?? []).length) problems.push(`${where}: no behavior`);
@@ -315,24 +315,24 @@ export function proposalFromSurvey(input: SurveyInput, out: SurveyOut): Proposal
     name: out.name,
     slug: out.slug,
     description: out.description,
-    intents: out.useCases.flatMap((uc) =>
+    intents: out.features.flatMap((uc) =>
       uc.behaviors.map((b) => ({
         slug: b.slug,
         name: b.name,
         description: b.description,
         change: uc.change as ChangeKind,
-        useCase: uc.slug,
+        feature: uc.slug,
         provability: b.provability,
         beyondProofReason: b.beyondProofReason,
         quote: b.description,
         replaces: [],
       })),
     ),
-    useCases: out.useCases.map((uc) => ({ slug: uc.slug, change: uc.change, name: uc.name, after: uc.description })),
+    features: out.features.map((uc) => ({ slug: uc.slug, change: uc.change, name: uc.name, after: uc.description })),
     decisions: (out.decisions ?? []).map((d) => ({ slug: d.slug, name: d.name, question: d.question, options: d.options, recommended: d.recommended, intents: d.behaviors })),
     notPromised: (out.notCovered ?? []).map((n) => `Not covered: ${n.path} (${n.reason})`),
   };
-  const p = proposalFromExtraction({ id: input.id, prose, submittedBy: input.submittedBy, useCases, policy: input.policy, ...(input.reserved ? { reserved: input.reserved } : {}) }, propose);
+  const p = proposalFromExtraction({ id: input.id, prose, submittedBy: input.submittedBy, features, policy: input.policy, ...(input.reserved ? { reserved: input.reserved } : {}) }, propose);
   p.intents.forEach((it, k) => (it.grounds = grounds[k]));
   p.origin = { kind: "bootstrap", head: digest.head, digest: digest.hash, scope: [...digest.scope] };
   if (Object.keys(setup.models).length || Object.keys(setup.subjects).length) p.setup = setup;
@@ -348,7 +348,7 @@ export function setupOf(p: Proposal, config: { models: Record<string, Model | Ma
 
 /** What a failing proof means in a bootstrap: the code is the reference, so the description or the proof is what is in doubt. */
 export const BOOTSTRAP_FEEDBACK_NOTE =
-  "This is a bootstrap proposal: the proofs describe the code as it is today, so do not change the code to make them pass. A failing proof means the use case or the proof misreads the code (amend the intent and derive again), or the code has a bug the team must decide about (reject the intent, or keep it and open a proposal that fixes the code).";
+  "This is a bootstrap proposal: the proofs describe the code as it is today, so do not change the code to make them pass. A failing proof means the feature or the proof misreads the code (amend the intent and derive again), or the code has a bug the team must decide about (reject the intent, or keep it and open a proposal that fixes the code).";
 
 /** The digest's areas, largest first: how a large repository can split its bootstrap into one proposal per area. */
 export function suggestScopes(digest: RepoDigest): string[] {

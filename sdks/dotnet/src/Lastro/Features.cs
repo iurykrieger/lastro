@@ -51,14 +51,14 @@ public sealed class LinksChange
     public List<string> RemoveDependsOn { get; set; } = [];
 }
 
-public static class Features
+public static class FeatureMaps
 {
     public static readonly string[] SurfaceKinds = ["screen", "route", "command", "api"];
 
     private static int ById(string a, string b) => string.CompareOrdinal(a, b);
 
-    public static List<Linked> LinkedOf(IEnumerable<UseCase> useCases) =>
-        useCases.Select(u => new Linked(u.Id, u.Slug, u.Name, u.Surfaces, u.DependsOn)).ToList();
+    public static List<Linked> LinkedOf(IEnumerable<Feature> features) =>
+        features.Select(u => new Linked(u.Id, u.Slug, u.Name, u.Surfaces, u.DependsOn)).ToList();
 
     /// <summary>The problems with one feature's surfaces.</summary>
     public static List<string> SurfaceProblems(string id, IReadOnlyList<Surface>? surfaces)
@@ -205,10 +205,10 @@ public static class Features
     }
 
     /// <summary>
-    /// The surfaces and dependencies of one extracted change. An add takes the ones proposed; a modify keeps the use
-    /// case's own and only adds or removes those the change names; a remove has none. Problems are collected.
+    /// The surfaces and dependencies of one extracted change. An add takes the ones proposed; a modify keeps the feature's
+    /// own and only adds or removes those the change names; a remove has none. Problems are collected.
     /// </summary>
-    internal static (List<Surface>? Surfaces, List<string>? DependsOn) LinksOf(string change, LinksChange? l, UseCase? existing, Func<string, string?> idOf, List<string> problems, string at)
+    internal static (List<Surface>? Surfaces, List<string>? DependsOn) LinksOf(string change, LinksChange? l, Feature? existing, Func<string, string?> idOf, List<string> problems, string at)
     {
         if (l is null || change == "remove")
             return change == "remove" || existing is null ? (null, null) : (NullIfEmpty(existing.Surfaces), NullIfEmpty(existing.DependsOn));
@@ -220,7 +220,7 @@ public static class Features
         List<string> Ids(List<string> slugs) => slugs.Select(s =>
         {
             var id = idOf(s);
-            if (id is null) problems.Add($"{at}: depends on unknown use case \"{s}\"");
+            if (id is null) problems.Add($"{at}: depends on unknown feature \"{s}\"");
             return id ?? s;
         }).ToList();
         var add = Ids(l.AddDependsOn);

@@ -1,0 +1,44 @@
+{
+  "id": "P-007.PF-01",
+  "slug": "i-01-before-copied-from-use-case",
+  "name": "Before is the feature's text (as features)",
+  "description": "After the rename to features, this still holds: For an accepted modify or remove, before is the feature's own description, copied by the SDK.",
+  "intent": "P-007.I-01",
+  "feature": "F-001",
+  "model": "extraction_rules",
+  "subject": "extraction_rules",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "and",
+      "args": [
+        {
+          "var": "out.accepted"
+        },
+        {
+          "op": "neq",
+          "args": [
+            {
+              "var": "in.change"
+            },
+            {
+              "const": "add"
+            }
+          ]
+        }
+      ]
+    },
+    "ensures": {
+      "var": "out.beforeFromFeature"
+    },
+    "assumptions": []
+  },
+  "because": [
+    "the behavior itself does not change",
+    "the behavior itself does not change",
+    "the behavior itself does not change"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

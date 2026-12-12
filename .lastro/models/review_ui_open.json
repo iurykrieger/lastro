@@ -1,1 +1,42 @@
-{ "name": "review_ui_open", "inputs": { "fresh": { "type": "bool" }, "starts": { "type": "bool" }, "browser": { "type": "enum", "values": ["agent", "system", "none"] }, "off": { "type": "bool" } }, "outputs": { "started": { "type": "bool" }, "systemOpened": { "type": "bool" }, "asksAgent": { "type": "bool" }, "asksInChat": { "type": "bool" }, "waits": { "type": "bool" }, "saysFailed": { "type": "bool" } } }
+{
+  "name": "review_ui_open",
+  "inputs": {
+    "fresh": {
+      "type": "bool"
+    },
+    "starts": {
+      "type": "bool"
+    },
+    "browser": {
+      "type": "enum",
+      "values": [
+        "agent",
+        "system",
+        "none"
+      ]
+    },
+    "off": {
+      "type": "bool"
+    }
+  },
+  "outputs": {
+    "started": {
+      "type": "bool"
+    },
+    "systemOpened": {
+      "type": "bool"
+    },
+    "asksAgent": {
+      "type": "bool"
+    },
+    "asksInChat": {
+      "type": "bool"
+    },
+    "waits": {
+      "type": "bool"
+    },
+    "saysFailed": {
+      "type": "bool"
+    }
+  }
+}

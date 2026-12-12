@@ -2,9 +2,9 @@
   "id": "P-001.PF-20",
   "slug": "regress-runs-every-proof",
   "name": "Regress runs every proof",
-  "description": "lastro regress passes exactly when every use case's proofs pass, superseded or not.",
+  "description": "lastro regress passes exactly when every feature's proofs pass, superseded or not.",
   "intent": "P-001.I-31",
-  "useCase": "UC-049",
+  "feature": "F-049",
   "model": "prove_run",
   "subject": "prove_run",
   "check": {
@@ -34,6 +34,6 @@
   "verdict": "proved",
   "evidence": "formal",
   "because": [
-    "lastro regress runs every use case's proofs alone"
+    "lastro regress runs every feature's proofs alone"
   ]
 }

@@ -4,7 +4,7 @@
   "name": "Translating writes nothing",
   "description": "Translating any page, on any visit, leaves the workspace's files as they were.",
   "intent": "P-022.I-01",
-  "useCase": "UC-087",
+  "feature": "F-087",
   "model": "translate_cache",
   "subject": "translate_cache",
   "check": {

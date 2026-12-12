@@ -13,7 +13,7 @@ const ON_KEY = "lastro-review:translated";
 interface TranslationState {
   /** The project's language: what texts are translated into. */
   to: string;
-  /** Scopes (a proposal, a use case, a list) shown translated. */
+  /** Scopes (a proposal, a feature, a list) shown translated. */
   on: ReadonlySet<string>;
   /** Original text -> translation, for the project's language. */
   texts: ReadonlyMap<string, string>;

@@ -1,1 +1,19 @@
-{"name":"translate_ui_tests","inputs":{"test":{"type":"enum","values":["button-mark-original","lists-and-cache","review-in-translation","no-engine"]}},"outputs":{"present":{"type":"bool"}}}
+{
+  "name": "translate_ui_tests",
+  "inputs": {
+    "test": {
+      "type": "enum",
+      "values": [
+        "button-mark-original",
+        "lists-and-cache",
+        "review-in-translation",
+        "no-engine"
+      ]
+    }
+  },
+  "outputs": {
+    "present": {
+      "type": "bool"
+    }
+  }
+}

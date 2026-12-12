@@ -4,7 +4,7 @@
   "name": "The current stage is yellow",
   "description": "The current stage, before the last and not closed, looks running (yellow).",
   "intent": "P-021.I-02",
-  "useCase": "UC-084",
+  "feature": "F-084",
   "model": "stage_look",
   "subject": "stage_look",
   "check": {

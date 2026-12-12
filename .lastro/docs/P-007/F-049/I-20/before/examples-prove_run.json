@@ -1,0 +1,247 @@
+{
+  "model": "prove_run",
+  "subject": "prove_run",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "emptyFeature": false,
+        "proposalPasses": false,
+        "regressionPasses": false,
+        "supersededPasses": false
+      },
+      "before": {
+        "ok": false,
+        "regression": true,
+        "stillPassNoted": false,
+        "unproved": false,
+        "regressOk": false
+      }
+    },
+    {
+      "input": {
+        "emptyFeature": false,
+        "proposalPasses": false,
+        "regressionPasses": false,
+        "supersededPasses": true
+      },
+      "before": {
+        "ok": false,
+        "regression": true,
+        "stillPassNoted": true,
+        "unproved": false,
+        "regressOk": false
+      }
+    },
+    {
+      "input": {
+        "emptyFeature": false,
+        "proposalPasses": false,
+        "regressionPasses": true,
+        "supersededPasses": false
+      },
+      "before": {
+        "ok": false,
+        "regression": false,
+        "stillPassNoted": false,
+        "unproved": false,
+        "regressOk": false
+      }
+    },
+    {
+      "input": {
+        "emptyFeature": false,
+        "proposalPasses": false,
+        "regressionPasses": true,
+        "supersededPasses": true
+      },
+      "before": {
+        "ok": false,
+        "regression": false,
+        "stillPassNoted": true,
+        "unproved": false,
+        "regressOk": true
+      }
+    },
+    {
+      "input": {
+        "emptyFeature": false,
+        "proposalPasses": true,
+        "regressionPasses": false,
+        "supersededPasses": false
+      },
+      "before": {
+        "ok": false,
+        "regression": true,
+        "stillPassNoted": false,
+        "unproved": false,
+        "regressOk": false
+      }
+    },
+    {
+      "input": {
+        "emptyFeature": false,
+        "proposalPasses": true,
+        "regressionPasses": false,
+        "supersededPasses": true
+      },
+      "before": {
+        "ok": false,
+        "regression": true,
+        "stillPassNoted": true,
+        "unproved": false,
+        "regressOk": false
+      }
+    },
+    {
+      "input": {
+        "emptyFeature": false,
+        "proposalPasses": true,
+        "regressionPasses": true,
+        "supersededPasses": false
+      },
+      "before": {
+        "ok": true,
+        "regression": false,
+        "stillPassNoted": false,
+        "unproved": false,
+        "regressOk": false
+      }
+    },
+    {
+      "input": {
+        "emptyFeature": false,
+        "proposalPasses": true,
+        "regressionPasses": true,
+        "supersededPasses": true
+      },
+      "before": {
+        "ok": true,
+        "regression": false,
+        "stillPassNoted": true,
+        "unproved": false,
+        "regressOk": true
+      }
+    },
+    {
+      "input": {
+        "emptyFeature": true,
+        "proposalPasses": false,
+        "regressionPasses": false,
+        "supersededPasses": false
+      },
+      "before": {
+        "ok": false,
+        "regression": true,
+        "stillPassNoted": false,
+        "unproved": true,
+        "regressOk": false
+      }
+    },
+    {
+      "input": {
+        "emptyFeature": true,
+        "proposalPasses": false,
+        "regressionPasses": false,
+        "supersededPasses": true
+      },
+      "before": {
+        "ok": false,
+        "regression": true,
+        "stillPassNoted": true,
+        "unproved": true,
+        "regressOk": false
+      }
+    },
+    {
+      "input": {
+        "emptyFeature": true,
+        "proposalPasses": false,
+        "regressionPasses": true,
+        "supersededPasses": false
+      },
+      "before": {
+        "ok": false,
+        "regression": false,
+        "stillPassNoted": false,
+        "unproved": true,
+        "regressOk": false
+      }
+    },
+    {
+      "input": {
+        "emptyFeature": true,
+        "proposalPasses": false,
+        "regressionPasses": true,
+        "supersededPasses": true
+      },
+      "before": {
+        "ok": false,
+        "regression": false,
+        "stillPassNoted": true,
+        "unproved": true,
+        "regressOk": true
+      }
+    },
+    {
+      "input": {
+        "emptyFeature": true,
+        "proposalPasses": true,
+        "regressionPasses": false,
+        "supersededPasses": false
+      },
+      "before": {
+        "ok": false,
+        "regression": true,
+        "stillPassNoted": false,
+        "unproved": true,
+        "regressOk": false
+      }
+    },
+    {
+      "input": {
+        "emptyFeature": true,
+        "proposalPasses": true,
+        "regressionPasses": false,
+        "supersededPasses": true
+      },
+      "before": {
+        "ok": false,
+        "regression": true,
+        "stillPassNoted": true,
+        "unproved": true,
+        "regressOk": false
+      }
+    },
+    {
+      "input": {
+        "emptyFeature": true,
+        "proposalPasses": true,
+        "regressionPasses": true,
+        "supersededPasses": false
+      },
+      "before": {
+        "ok": true,
+        "regression": false,
+        "stillPassNoted": false,
+        "unproved": true,
+        "regressOk": false
+      }
+    },
+    {
+      "input": {
+        "emptyFeature": true,
+        "proposalPasses": true,
+        "regressionPasses": true,
+        "supersededPasses": true
+      },
+      "before": {
+        "ok": true,
+        "regression": false,
+        "stillPassNoted": true,
+        "unproved": true,
+        "regressOk": true
+      }
+    }
+  ]
+}

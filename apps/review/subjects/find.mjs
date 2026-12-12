@@ -1,5 +1,5 @@
-// The review app's search and filters (P-016, UC-083) as subjects Lastro can prove: the real src/lib/find.ts that the
-// proposals and use cases pages run in the browser, loaded by Node as it is (type-only imports). The models are in
+// The review app's search and filters (P-016, F-083) as subjects Lastro can prove: the real src/lib/find.ts that the
+// proposals and features pages run in the browser, loaded by Node as it is (type-only imports). The models are in
 // .lastro/models/find_*.json. The parts that only a browser shows (address, back button, / key) are evidenced by the
 // Playwright tests that find_ui_tests checks for.
 import { existsSync, readFileSync } from "node:fs";
@@ -33,7 +33,7 @@ function proposal(id, over = {}) {
     status: "open",
     intents: [{ id: `${id}.I-01`, name: "Free over 100", description: "Orders over 100 ship free.", status: "proposed", approvals: [] }],
     decisions: [],
-    useCases: [{ useCase: "UC-001", intents: [`${id}.I-01`] }],
+    features: [{ feature: "F-001", intents: [`${id}.I-01`] }],
     proofs: [],
     ...over,
   };
@@ -67,7 +67,7 @@ export function proposalStageOf({ status, reviewed, ran, passed }) {
 
 // I-02: the proposal filters, alone and combined: AND across filters, OR inside one.
 export function findProposalFilters({ stage, waiting, submitter, touches, stageFilter, mine, by, feature }) {
-  const item = { id: "P-001", text: "", stage, waiting, submitter, features: touches ? ["UC-001"] : ["UC-002"] };
+  const item = { id: "P-001", text: "", stage, waiting, submitter, features: touches ? ["F-001"] : ["F-002"] };
   const filters = {};
   if (stageFilter !== "any") filters.stage = [stageFilter];
   if (mine) filters.mine = ["on"];
@@ -77,26 +77,26 @@ export function findProposalFilters({ stage, waiting, submitter, touches, stageF
   return { shown: applyFind([item], PROPOSAL_FILTERS, { q: "", filters }).length === 1 };
 }
 
-// I-03: the use cases search also finds a word in a proof's name.
+// I-03: the features search also finds a word in a proof's name.
 export function findFeatureSearch({ field, upper }) {
   const w = upper ? WORD.toUpperCase() : WORD;
-  const u = { id: "UC-001", slug: "free-shipping", name: "Free shipping", description: "Orders over 100 ship free.", proofs: [{ id: "P-001.PF-01", name: "Free over 100", status: "passed" }] };
-  if (field === "id") u.id = `UC-${w}`;
+  const u = { id: "F-001", slug: "free-shipping", name: "Free shipping", description: "Orders over 100 ship free.", proofs: [{ id: "P-001.PF-01", name: "Free over 100", status: "passed" }] };
+  if (field === "id") u.id = `F-${w}`;
   else if (field === "slug") u.slug = `about-${w}`;
   else if (field === "proofName") u.proofs[0].name = `About ${w}`;
   else u[field] = `About ${w}.`;
-  const other = { id: "UC-002", slug: "checkout", name: "Checkout", description: "The total.", proofs: [] };
+  const other = { id: "F-002", slug: "checkout", name: "Checkout", description: "The total.", proofs: [] };
   const shown = ids(applyFind([featureItem(u, []), featureItem(other, [])], FEATURE_FILTERS, { q: WORD.toLowerCase(), filters: {} }));
-  return { matched: shown.includes(u.id), othersHidden: !shown.includes("UC-002") };
+  return { matched: shown.includes(u.id), othersHidden: !shown.includes("F-002") };
 }
 
 const PROOF_STATUS = { proved: ["passed"], none: [], failing: ["passed", "failed"], pending: ["passed", "pending"] };
 
-// I-04: the use case filters: proofs, changing (an open proposal touches it) and proposal.
+// I-04: the feature filters: proofs, changing (an open proposal touches it) and proposal.
 export function findFeatureFilters({ proofs, touchedBy, proofsFilter, changing, proposalFilter }) {
-  const u = { id: "UC-001", slug: "u", name: "U", description: "", proofs: PROOF_STATUS[proofs].map((status, i) => ({ id: `PF-${i}`, name: "", status })) };
-  const props = [{ id: "P-002", status: "open", useCases: [] }];
-  if (touchedBy !== "none") props.push({ id: "P-001", status: touchedBy, useCases: [{ useCase: "UC-001", intents: ["P-001.I-01"] }] });
+  const u = { id: "F-001", slug: "u", name: "U", description: "", proofs: PROOF_STATUS[proofs].map((status, i) => ({ id: `PF-${i}`, name: "", status })) };
+  const props = [{ id: "P-002", status: "open", features: [] }];
+  if (touchedBy !== "none") props.push({ id: "P-001", status: touchedBy, features: [{ feature: "F-001", intents: ["P-001.I-01"] }] });
   const filters = {};
   if (proofsFilter !== "any") filters.proofs = [proofsFilter];
   if (changing) filters.changing = ["on"];
@@ -122,7 +122,7 @@ const STAGE_SETS = { none: [], one: ["testing"], two: ["in-review", "done"] };
 
 // I-06: the address keeps the search and the filters: reading back what was written gives the same list.
 export function findAddress({ q, stages, mine, feature }) {
-  const state = { q: QS[q], filters: { ...(STAGE_SETS[stages].length ? { stage: STAGE_SETS[stages] } : {}), ...(mine ? { mine: ["on"] } : {}), ...(feature ? { feature: ["UC-001"] } : {}) } };
+  const state = { q: QS[q], filters: { ...(STAGE_SETS[stages].length ? { stage: STAGE_SETS[stages] } : {}), ...(mine ? { mine: ["on"] } : {}), ...(feature ? { feature: ["F-001"] } : {}) } };
   const back = readFind(new URLSearchParams(writeFind(state, PROPOSAL_FILTERS)), PROPOSAL_FILTERS);
   const norm = (s) => JSON.stringify({ q: s.q, filters: Object.fromEntries(Object.entries(s.filters).filter(([, v]) => v.length).sort()) });
   return { roundTrips: norm(back) === norm(state) };
@@ -148,7 +148,7 @@ export function findReadOnly({ page, op }) {
   const typeOnly = imports.every((l) => /^import type\b/.test(l)) && !/\b(fetch|localStorage|sessionStorage|XMLHttpRequest|EventSource)\b/.test(src);
   const deepFreeze = (o) => (o && typeof o === "object" ? (Object.values(o).forEach(deepFreeze), Object.freeze(o)) : o);
   const props = [proposal("P-001"), proposal("P-002", { status: "applied", submittedBy: "bruno" })];
-  const ucs = [{ id: "UC-001", slug: "u", name: "Free shipping", description: "", proofs: [{ id: "PF-1", name: "Free", status: "passed" }] }];
+  const ucs = [{ id: "F-001", slug: "u", name: "Free shipping", description: "", proofs: [{ id: "PF-1", name: "Free", status: "passed" }] }];
   const before = JSON.stringify({ props, ucs });
   deepFreeze(props);
   deepFreeze(ucs);
@@ -173,7 +173,7 @@ const TESTS = {
   address: /search and filters live in the address: reload keeps them, back undoes a filter, a link shows the same list/,
   "empty-and-clear": /an empty result names the search and filters, and one button clears them/,
   "slash-focus": /pressing \/ focuses the search, and Ctrl\+K still opens the palette/,
-  "feature-filters": /the use cases page filters by proofs, changing and proposal, and searches proof names/,
+  "feature-filters": /the features page filters by proofs, changing and proposal, and searches proof names/,
 };
 
 // I-05..I-08: the review app's Playwright tests that search and filter both pages in a browser.

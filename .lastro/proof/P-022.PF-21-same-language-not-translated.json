@@ -4,7 +4,7 @@
   "name": "A text in the project's language is not translated",
   "description": "A text written in the project's language (en-GB reads as en-US) is shown as it is, without asking the engine.",
   "intent": "P-022.I-05",
-  "useCase": "UC-087",
+  "feature": "F-087",
   "model": "translate_need",
   "subject": "translate_need",
   "check": {

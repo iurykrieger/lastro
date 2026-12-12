@@ -1,1 +1,23 @@
-{"name": "status_stage", "inputs": {"stage": {"type": "enum", "values": ["proposed", "in-review", "implementing", "testing", "done"]}, "one": {"type": "bool"}}, "outputs": {"shows": {"type": "bool"}}}
+{
+  "name": "status_stage",
+  "inputs": {
+    "stage": {
+      "type": "enum",
+      "values": [
+        "proposed",
+        "in-review",
+        "implementing",
+        "testing",
+        "done"
+      ]
+    },
+    "one": {
+      "type": "bool"
+    }
+  },
+  "outputs": {
+    "shows": {
+      "type": "bool"
+    }
+  }
+}

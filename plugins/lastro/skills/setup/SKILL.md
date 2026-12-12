@@ -38,7 +38,7 @@ Side effects stay outside it.
    proofs run when the agent stops, and the board shows progress. `false` turns the plugin off. `allow` lists paths
    the gate never blocks.
 6. Commit `.lastro/` with the change (except `.lastro/plugin/`, which holds local hook state: add it to
-   `.gitignore`). Use cases, proposals and proofs travel with the code, the same way a pull request's review does.
+   `.gitignore`). Features, proposals and proofs travel with the code, the same way a pull request's review does.
 
 If the repository already has code, record what it does today before the first change: use the `bootstrap` skill
 (it can run before step 3, and its proposal brings the models and subjects it finds). Then use the `propose` skill

@@ -4,7 +4,7 @@
   "name": "The commit names the version",
   "description": "The workflow commits the manifests to main with a message naming the new version.",
   "intent": "P-020.I-03",
-  "useCase": "UC-100",
+  "feature": "F-100",
   "model": "release_workflow",
   "subject": "release_workflow",
   "check": {

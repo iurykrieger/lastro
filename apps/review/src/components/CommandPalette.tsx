@@ -11,7 +11,7 @@ interface Entry {
   to: string;
 }
 
-/** Ctrl+K or Cmd+K: find any proposal, intent, use case or proof by id or name, and go to it. */
+/** Ctrl+K or Cmd+K: find any proposal, intent, feature or proof by id or name, and go to it. */
 export function CommandPalette() {
   const { data } = useWorkspace();
   const [open, setOpen] = useState(false);
@@ -29,16 +29,16 @@ export function CommandPalette() {
 
   const groups = useMemo(() => {
     const proposals = data?.proposals ?? [];
-    const useCases = data?.useCases ?? [];
+    const features = data?.features ?? [];
     return [
       { heading: t("Proposals"), icon: FileText, entries: proposals.map((p): Entry => ({ id: p.id, name: p.name, to: `proposals/${p.id}` })) },
       { heading: t("Intents"), icon: ListChecks, entries: proposals.flatMap((p) => p.intents.map((i): Entry => ({ id: i.id, name: i.name, to: `proposals/${p.id}/changes?intent=${i.id}` }))) },
-      { heading: t("Use cases"), icon: SquareStack, entries: useCases.map((u): Entry => ({ id: u.id, name: u.name, to: `usecases/${u.id}` })) },
+      { heading: t("Features"), icon: SquareStack, entries: features.map((u): Entry => ({ id: u.id, name: u.name, to: `features/${u.id}` })) },
       {
         heading: t("Proofs"),
         icon: FlaskConical,
         entries: [
-          ...useCases.flatMap((u) => u.proofs.map((pf): Entry => ({ id: pf.id, name: pf.name, to: `usecases/${u.id}` }))),
+          ...features.flatMap((u) => u.proofs.map((pf): Entry => ({ id: pf.id, name: pf.name, to: `features/${u.id}` }))),
           ...proposals.flatMap((p) => p.proofs.map((pf): Entry => ({ id: pf.id, name: pf.name, to: `proposals/${p.id}/proofs` }))),
         ],
       },
@@ -56,12 +56,12 @@ export function CommandPalette() {
         type="button"
         onClick={() => setOpen(true)}
         className="hidden items-center gap-2 rounded-md border bg-background px-2.5 py-1.5 text-sm text-muted-foreground hover:bg-accent md:flex"
-        aria-label={t("Search proposals, intents, use cases and proofs")}
+        aria-label={t("Search proposals, intents, features and proofs")}
       >
         <Search className="size-4" aria-hidden /> {t("Search")}
         <kbd className="rounded border bg-muted px-1.5 font-mono text-[10px]">Ctrl K</kbd>
       </button>
-      <CommandDialog open={open} onOpenChange={setOpen} showCloseButton={false} title={t("Go to")} description={t("Find a proposal, intent, use case or proof by id or name")}>
+      <CommandDialog open={open} onOpenChange={setOpen} showCloseButton={false} title={t("Go to")} description={t("Find a proposal, intent, feature or proof by id or name")}>
         <CommandInput placeholder={t("Type an id or a name…")} />
         <CommandList>
           <CommandEmpty>{t("Nothing matches.")}</CommandEmpty>

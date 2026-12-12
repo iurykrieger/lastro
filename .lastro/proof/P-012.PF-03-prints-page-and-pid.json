@@ -4,7 +4,7 @@
   "name": "lastro ui prints the page and the pid",
   "description": "lastro ui always prints the proposals page of the running server and that server's pid.",
   "intent": "P-012.I-02",
-  "useCase": "UC-076",
+  "feature": "F-076",
   "model": "ui_reuse",
   "subject": "ui_reuse",
   "check": {

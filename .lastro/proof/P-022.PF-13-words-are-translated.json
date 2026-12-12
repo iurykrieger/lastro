@@ -4,7 +4,7 @@
   "name": "Words are translated",
   "description": "The words of a text do reach the engine.",
   "intent": "P-022.I-07",
-  "useCase": "UC-087",
+  "feature": "F-087",
   "model": "translate_keeps",
   "subject": "translate_keeps",
   "check": {

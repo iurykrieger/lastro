@@ -1,1 +1,23 @@
-{"name": "stage_sdks", "inputs": {"sdk": {"type": "enum", "values": ["typescript", "go", "dotnet"]}, "at": {"type": "int", "min": 0, "max": 12}}, "outputs": {"agrees": {"type": "bool"}}}
+{
+  "name": "stage_sdks",
+  "inputs": {
+    "sdk": {
+      "type": "enum",
+      "values": [
+        "typescript",
+        "go",
+        "dotnet"
+      ]
+    },
+    "at": {
+      "type": "int",
+      "min": 0,
+      "max": 12
+    }
+  },
+  "outputs": {
+    "agrees": {
+      "type": "bool"
+    }
+  }
+}

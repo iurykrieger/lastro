@@ -4,7 +4,7 @@
   "name": "Done when every proof passed",
   "description": "A proposal is Done exactly when it is proved or applied.",
   "intent": "P-017.I-01",
-  "useCase": "UC-084",
+  "feature": "F-084",
   "model": "proposal_stage",
   "subject": "proposal_stage",
   "check": {

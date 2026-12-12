@@ -1,1 +1,27 @@
-{"name":"find_proposal_search","inputs":{"field":{"type":"enum","values":["id","name","description","prose","intentName","intentDescription"]},"upper":{"type":"bool"}},"outputs":{"matched":{"type":"bool"},"othersHidden":{"type":"bool"}}}
+{
+  "name": "find_proposal_search",
+  "inputs": {
+    "field": {
+      "type": "enum",
+      "values": [
+        "id",
+        "name",
+        "description",
+        "prose",
+        "intentName",
+        "intentDescription"
+      ]
+    },
+    "upper": {
+      "type": "bool"
+    }
+  },
+  "outputs": {
+    "matched": {
+      "type": "bool"
+    },
+    "othersHidden": {
+      "type": "bool"
+    }
+  }
+}

@@ -48,16 +48,16 @@ export function gateReason(ws, s, paths) {
   const extract = [
     `Before editing ${paths.join(", ")}, Lastro needs the intents of this change, reviewed by the user:`,
     `1. Write the change you are about to make as prose in .lastro/proposals/<slug>.md: the behavior that must hold after it, from the user's request and your plan (formal or not). No code.`,
-    `2. Run \`${cli} propose .lastro/proposals/<slug>.md\` (exit 3: answer the handoff request with your own model and run it again). It becomes proposal <id>-<slug>, its intents changing the use cases in .lastro/usecases/.`,
+    `2. Run \`${cli} propose .lastro/proposals/<slug>.md\` (exit 3: answer the handoff request with your own model and run it again). It becomes proposal <id>-<slug>, its intents changing the features in .lastro/features/.`,
     `3. The plugin then opens the proposal in the review UI, where the user answers each decision and approves, requests changes or rejects each intent; tell the user and wait. If the UI cannot start, ask them in the chat instead (lastro \`propose\` skill). Then \`${cli} derive <id>\`.`,
   ];
   switch (s.phase) {
     case "no-workspace":
       return `Lastro: this repository is not set up yet. ${nextStep(s)}`;
     case "no-proposal":
-      return s.useCases?.length
+      return s.features?.length
         ? extract.join("\n")
-        : [...extract, `No use case is recorded yet: if this repository already has code, first record what it does today with \`${cli} scan\` and \`${cli} bootstrap\` (lastro \`bootstrap\` skill), so the change's intents are read against it.`].join("\n");
+        : [...extract, `No feature is recorded yet: if this repository already has code, first record what it does today with \`${cli} scan\` and \`${cli} bootstrap\` (lastro \`bootstrap\` skill), so the change's intents are read against it.`].join("\n");
     case "passed":
       return [`Lastro: the approved change is done and every proof passes, so this edit is a new change.`, ...extract.slice(1)].join("\n") + `\n\n${renderLine(s)}`;
     case "review-pending":
@@ -242,7 +242,7 @@ export function handle(event, input, env = process.env) {
       const context = [
         "This repository uses Lastro: every change in behavior goes through reviewed intents before any code is written.",
         "Intents are the code review. You are the author: write the proposal, never approve it. The user reviews it like a pull request.",
-        "The application is its use cases (.lastro/usecases/); every change is a proposal whose intents add, change or remove them.",
+        "The application is its features (.lastro/features/); every change is a proposal whose intents add, change or remove them.",
         "Before you edit any source file, in any mode (plan mode, auto mode, a quick fix), write the change as a proposal and start the user's review: lastro `propose` skill.",
         "",
         renderBoard(s),
@@ -385,7 +385,7 @@ export function handle(event, input, env = process.env) {
       const file = relative(ws.root, ws.file(join("proposals", `${s.proposal.id}-${s.proposal.slug}.json`)));
       return {
         decision: "block",
-        reason: `Lastro proofs failed (attempt ${attempts + 1} of ${max}). Read the approved intents and the resulting use cases in ${file} and fix the code; do not change the proposal or the use cases. A failing use-case proof is a regression: behavior this change must keep.\n\n${feedback}`,
+        reason: `Lastro proofs failed (attempt ${attempts + 1} of ${max}). Read the approved intents and the resulting features in ${file} and fix the code; do not change the proposal or the features. A failing feature proof is a regression: behavior this change must keep.\n\n${feedback}`,
         systemMessage: renderBoard(s),
       };
     }

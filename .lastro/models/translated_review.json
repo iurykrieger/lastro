@@ -1,1 +1,32 @@
-{"name":"translated_review","inputs":{"action":{"type":"enum","values":["approve","answer","amend"]},"translated":{"type":"bool"}},"outputs":{"sameAsWithout":{"type":"bool"},"noted":{"type":"int","min":0,"max":2},"notedRight":{"type":"bool"},"approved":{"type":"bool"}}}
+{
+  "name": "translated_review",
+  "inputs": {
+    "action": {
+      "type": "enum",
+      "values": [
+        "approve",
+        "answer",
+        "amend"
+      ]
+    },
+    "translated": {
+      "type": "bool"
+    }
+  },
+  "outputs": {
+    "sameAsWithout": {
+      "type": "bool"
+    },
+    "noted": {
+      "type": "int",
+      "min": 0,
+      "max": 2
+    },
+    "notedRight": {
+      "type": "bool"
+    },
+    "approved": {
+      "type": "bool"
+    }
+  }
+}

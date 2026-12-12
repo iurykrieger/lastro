@@ -4,7 +4,7 @@ import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { ProposalError, proposalFromSurvey, renderSurveyReport, reservedUseCaseIds, type RepoDigest, type SurveyOut, type UseCase } from "../src/index.js";
+import { ProposalError, proposalFromSurvey, renderSurveyReport, reservedFeatureIds, type RepoDigest, type SurveyOut, type Feature } from "../src/index.js";
 import { roleOf, scanRepo, symbolsOf, testsOf } from "../src/bootstrap/scan.js";
 import { main as cli } from "../src/cli.js";
 
@@ -45,8 +45,8 @@ function survey(fix: string, over: Partial<SurveyOut> = {}): SurveyOut {
   return {
     name: "Bootstrap the shop",
     slug: "bootstrap-shop",
-    description: "The use cases the shop implements today.",
-    useCases: [
+    description: "The features the shop implements today.",
+    features: [
       {
         slug: "charge-shipping",
         change: "add",
@@ -120,15 +120,15 @@ test("scan: per-language roles, symbols and tests", () => {
 test("survey: behaviors become grounded intents of a bootstrap proposal, with its setup", () => {
   const { dir, fix } = fixtureRepo();
   const digest = scanRepo(dir);
-  const p = proposalFromSurvey({ id: "P-001", digest, submittedBy: "ana", useCases: [], policy: POLICY, config: EMPTY }, survey(fix));
+  const p = proposalFromSurvey({ id: "P-001", digest, submittedBy: "ana", features: [], policy: POLICY, config: EMPTY }, survey(fix));
   assert.equal(p.status, "open");
   assert.deepEqual(p.origin, { kind: "bootstrap", head: fix, digest: digest.hash, scope: [] });
-  assert.deepEqual(p.intents.map((i) => [i.id, i.change, i.useCase]), [["P-001.I-01", "add", "UC-001"], ["P-001.I-02", "add", "UC-001"]]);
+  assert.deepEqual(p.intents.map((i) => [i.id, i.change, i.feature]), [["P-001.I-01", "add", "F-001"], ["P-001.I-02", "add", "F-001"]]);
   assert.deepEqual(p.intents[1]!.grounds, { files: ["src/shipping.mjs"], tests: ["test/shipping.test.mjs::orders from 100 ship free"], commits: [fix], confidence: "high" });
   assert.equal(p.prose.slice(p.intents[0]!.source.start, p.intents[0]!.source.end), "A member never pays shipping.");
   assert.match(p.prose, /Read from commit [0-9a-f]{12}: 4 files, 2 tests, 2 of 2 commits\./);
   assert.match(p.prose, /commits [0-9a-f]{7} \(fix: free shipping from 100, not above 100\)/);
-  assert.deepEqual(p.useCases.map((c) => [c.useCase, c.change, c.after]), [["UC-001", "add", survey(fix).useCases[0]!.description]]);
+  assert.deepEqual(p.features.map((c) => [c.feature, c.change, c.after]), [["F-001", "add", survey(fix).features[0]!.description]]);
   assert.deepEqual(p.setup, { models: { shipping: MODEL }, subjects: { shipping: { module: "src/shipping.mjs" } } });
   assert.deepEqual(p.notPromised, ["Not covered: README.md (documentation)"]);
   assert.equal(renderSurveyReport(digest, survey(fix)), p.prose, "the report is the prose");
@@ -137,20 +137,20 @@ test("survey: behaviors become grounded intents of a bootstrap proposal, with it
 test("survey: every ungrounded or out-of-bounds claim is refused at once", () => {
   const { dir, fix } = fixtureRepo();
   const digest: RepoDigest = scanRepo(dir);
-  const proven: UseCase = { id: "UC-001", slug: "charge-shipping", name: "Charge shipping", description: "old", proofs: [{ id: "P-001.PF-01" } as UseCase["proofs"][number]], history: ["P-001"] };
+  const proven: Feature = { id: "F-001", slug: "charge-shipping", name: "Charge shipping", description: "old", proofs: [{ id: "P-001.PF-01" } as Feature["proofs"][number]], history: ["P-001"] };
   const bad = survey(fix);
-  bad.useCases[0]!.change = "modify";
-  bad.useCases[0]!.behaviors[0]!.files = ["src/missing.mjs"];
-  bad.useCases[0]!.behaviors[0]!.tests = ["test/shipping.test.mjs::no such test"];
-  bad.useCases[0]!.behaviors[1]!.commits = ["abc"];
+  bad.features[0]!.change = "modify";
+  bad.features[0]!.behaviors[0]!.files = ["src/missing.mjs"];
+  bad.features[0]!.behaviors[0]!.tests = ["test/shipping.test.mjs::no such test"];
+  bad.features[0]!.behaviors[1]!.commits = ["abc"];
   bad.models = [{ name: "shipping", json: JSON.stringify({ ...MODEL, outputs: {} }) }];
   try {
-    proposalFromSurvey({ id: "P-002", digest, submittedBy: "ana", useCases: [proven], policy: POLICY, config: EMPTY }, bad);
+    proposalFromSurvey({ id: "P-002", digest, submittedBy: "ana", features: [proven], policy: POLICY, config: EMPTY }, bad);
     assert.fail("should refuse");
   } catch (e) {
     assert.ok(e instanceof ProposalError);
     assert.deepEqual(e.problems, [
-      'use case "charge-shipping": UC-001 already has proofs; change proven behavior with a proposal, not a bootstrap',
+      'feature "charge-shipping": F-001 already has proofs; change proven behavior with a proposal, not a bootstrap',
       'behavior "members-ship-free": file src/missing.mjs is not in the digest',
       'behavior "members-ship-free": test test/shipping.test.mjs::no such test is not in the digest (use "<file>::<name>")',
       'behavior "free-from-100": commit abc is not in the digest (or the prefix is ambiguous)',
@@ -158,14 +158,14 @@ test("survey: every ungrounded or out-of-bounds claim is refused at once", () =>
       "subject shipping: unknown model shipping",
     ]);
   }
-  // A recorded use case without proofs can be modified; one that is new cannot reuse its slug.
+  // A recorded feature without proofs can be modified; one that is new cannot reuse its slug.
   const unproven = { ...proven, proofs: [] };
-  const added = () => proposalFromSurvey({ id: "P-002", digest, submittedBy: "ana", useCases: [unproven], policy: POLICY, config: EMPTY }, survey(fix));
-  assert.throws(added, /already exists as UC-001; modify it or leave it out/);
+  const added = () => proposalFromSurvey({ id: "P-002", digest, submittedBy: "ana", features: [unproven], policy: POLICY, config: EMPTY }, survey(fix));
+  assert.throws(added, /already exists as F-001; modify it or leave it out/);
   const mod = survey(fix);
-  mod.useCases[0]!.change = "modify";
-  const p = proposalFromSurvey({ id: "P-002", digest, submittedBy: "ana", useCases: [unproven], policy: POLICY, config: { models: { shipping: MODEL as never }, subjects: {} } }, { ...mod, models: [] });
-  assert.equal(p.useCases[0]!.before, "old");
+  mod.features[0]!.change = "modify";
+  const p = proposalFromSurvey({ id: "P-002", digest, submittedBy: "ana", features: [unproven], policy: POLICY, config: { models: { shipping: MODEL as never }, subjects: {} } }, { ...mod, models: [] });
+  assert.equal(p.features[0]!.before, "old");
   assert.equal(p.setup?.models.shipping, undefined, "a declared model is not proposed again");
 });
 
@@ -175,7 +175,7 @@ test("survey: every ungrounded or out-of-bounds claim is refused at once", () =>
 
 const clause = (o: Record<string, unknown>) => ({ model: "shipping", subject: "shipping", kind: "clause", requires: "", assumptions: [], inputJson: "", expect: "", replaces: [], ...o });
 
-test("cli: bootstrap an existing repository into proven use cases", async () => {
+test("cli: bootstrap an existing repository into proven features", async () => {
   const { dir, fix } = fixtureRepo();
   const ws = ["--dir", join(dir, ".lastro"), "--llm", "handoff"];
 
@@ -227,7 +227,7 @@ test("cli: bootstrap an existing repository into proven use cases", async () => 
 
   // The reviewer amends the reading; the proof is derived again and passes against the same code.
   await cli(["review", "P-001", "--as", "ana", "amend", "I-02", "A non-member pays 15 below 100 and nothing from 100 on.", ...ws]);
-  await cli(["review", "P-001", "--as", "ana", "rewrite", "UC-001", "An order pays 15 for shipping, except members and orders of 100 or more.", ...ws]);
+  await cli(["review", "P-001", "--as", "ana", "rewrite", "F-001", "An order pays 15 for shipping, except members and orders of 100 or more.", ...ws]);
   r = await cli(["review", "P-001", "--as", "ana", "approve-all", ...ws]);
   assert.equal((r.body.proposal as { status: string }).status, "approved", JSON.stringify(r.body.pending));
   r = await cli(["derive", "P-001", ...ws]);
@@ -249,11 +249,11 @@ test("cli: bootstrap an existing repository into proven use cases", async () => 
   r = await cli(["apply", "P-001", ...ws]);
   assert.equal(r.code, 0, JSON.stringify(r.body));
   assert.deepEqual(r.body.config, { models: ["shipping"], subjects: ["shipping"] });
-  const uc = JSON.parse(readFileSync(join(dir, ".lastro", "usecases", "UC-001-charge-shipping.json"), "utf8")) as UseCase;
+  const uc = JSON.parse(readFileSync(join(dir, ".lastro", "features", "F-001-charge-shipping.json"), "utf8")) as Feature;
   assert.equal("proofs" in uc, false);
   const proofFiles = readdirSync(join(dir, ".lastro", "proof")).sort();
   assert.deepEqual(proofFiles.map((f) => f.match(/^P-\d+\.PF-\d+/)![0]), ["P-001.PF-01", "P-001.PF-02"]);
-  assert.deepEqual(proofFiles.map((f) => (JSON.parse(readFileSync(join(dir, ".lastro", "proof", f), "utf8")) as { useCase: string; status: string })).map((x) => [x.useCase, x.status]), [["UC-001", "passed"], ["UC-001", "passed"]]);
+  assert.deepEqual(proofFiles.map((f) => (JSON.parse(readFileSync(join(dir, ".lastro", "proof", f), "utf8")) as { feature: string; status: string })).map((x) => [x.feature, x.status]), [["F-001", "passed"], ["F-001", "passed"]]);
   assert.deepEqual(uc.history, ["P-001"]);
   const cfg = JSON.parse(readFileSync(join(dir, ".lastro", "config.json"), "utf8")) as { models: Record<string, unknown>; subjects: Record<string, unknown> };
   assert.deepEqual(cfg.subjects, { shipping: { module: "src/shipping.mjs" } });
@@ -264,22 +264,22 @@ test("cli: bootstrap an existing repository into proven use cases", async () => 
   writeFileSync(join(dir, "regressed.mjs"), "export default ({ subtotal, member }) => ({ fee: member || subtotal > 100 ? 0 : 15 });\n");
   r = await cli(["regress", join(dir, "regressed.mjs"), ...ws]);
   assert.deepEqual(r.body.regressions, ["P-001.PF-02"]);
-  // A second bootstrap sees the recorded use case and cannot add it again.
+  // A second bootstrap sees the recorded feature and cannot add it again.
   r = await cli(["bootstrap", "--as", "ana", ...ws]);
   assert.equal(r.code, 3);
   writeFileSync(r.body.answer as string, JSON.stringify(survey(fix)));
   r = await cli(["bootstrap", "--as", "ana", ...ws]);
   assert.equal(r.body.status, "refused");
-  assert.match(JSON.stringify(r.body.problems), /already exists as UC-001/);
+  assert.match(JSON.stringify(r.body.problems), /already exists as F-001/);
 });
 
-test("adds number after the use-case ids other open proposals reserved", () => {
+test("adds number after the feature ids other open proposals reserved", () => {
   const { dir, fix } = fixtureRepo();
   const digest = scanRepo(dir);
-  const first = proposalFromSurvey({ id: "P-001", digest, submittedBy: "ana", useCases: [], policy: POLICY, config: EMPTY }, survey(fix));
-  assert.deepEqual(reservedUseCaseIds([first]), ["UC-001"]);
-  assert.deepEqual(reservedUseCaseIds([first], "P-001"), [], "a proposal does not reserve against itself");
-  assert.deepEqual(reservedUseCaseIds([{ ...first, status: "applied" }]), []);
-  const second = proposalFromSurvey({ id: "P-002", digest, submittedBy: "ana", useCases: [], policy: POLICY, config: EMPTY, reserved: reservedUseCaseIds([first]) }, survey(fix));
-  assert.deepEqual(second.useCases.map((c) => c.useCase), ["UC-002"]);
+  const first = proposalFromSurvey({ id: "P-001", digest, submittedBy: "ana", features: [], policy: POLICY, config: EMPTY }, survey(fix));
+  assert.deepEqual(reservedFeatureIds([first]), ["F-001"]);
+  assert.deepEqual(reservedFeatureIds([first], "P-001"), [], "a proposal does not reserve against itself");
+  assert.deepEqual(reservedFeatureIds([{ ...first, status: "applied" }]), []);
+  const second = proposalFromSurvey({ id: "P-002", digest, submittedBy: "ana", features: [], policy: POLICY, config: EMPTY, reserved: reservedFeatureIds([first]) }, survey(fix));
+  assert.deepEqual(second.features.map((c) => c.feature), ["F-002"]);
 });

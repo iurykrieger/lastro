@@ -4,7 +4,7 @@
   "name": "The language is recorded on write",
   "description": "In a project in another language, the proposal, its proofs and the use cases it writes record that language.",
   "intent": "P-022.I-05",
-  "useCase": "UC-087",
+  "feature": "F-087",
   "model": "language_recorded",
   "subject": "language_recorded",
   "check": {

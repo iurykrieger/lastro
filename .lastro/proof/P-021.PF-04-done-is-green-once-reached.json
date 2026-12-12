@@ -4,7 +4,7 @@
   "name": "Done is green once reached",
   "description": "The last stage, once current and not closed, looks passed (green): nothing runs after it.",
   "intent": "P-021.I-02",
-  "useCase": "UC-084",
+  "feature": "F-084",
   "model": "stage_look",
   "subject": "stage_look",
   "check": {

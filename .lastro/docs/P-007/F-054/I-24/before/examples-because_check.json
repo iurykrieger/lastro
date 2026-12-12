@@ -1,0 +1,205 @@
+{
+  "model": "because_check",
+  "subject": "because_check",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "count": "exact",
+        "quote": "verbatim",
+        "source": "intent"
+      },
+      "before": {
+        "accepted": true,
+        "quotesKept": true
+      }
+    },
+    {
+      "input": {
+        "count": "exact",
+        "quote": "verbatim",
+        "source": "feature"
+      },
+      "before": {
+        "accepted": true,
+        "quotesKept": true
+      }
+    },
+    {
+      "input": {
+        "count": "exact",
+        "quote": "paraphrase",
+        "source": "intent"
+      },
+      "before": {
+        "accepted": false,
+        "quotesKept": false
+      }
+    },
+    {
+      "input": {
+        "count": "exact",
+        "quote": "paraphrase",
+        "source": "feature"
+      },
+      "before": {
+        "accepted": false,
+        "quotesKept": false
+      }
+    },
+    {
+      "input": {
+        "count": "exact",
+        "quote": "none",
+        "source": "intent"
+      },
+      "before": {
+        "accepted": true,
+        "quotesKept": true
+      }
+    },
+    {
+      "input": {
+        "count": "exact",
+        "quote": "none",
+        "source": "feature"
+      },
+      "before": {
+        "accepted": true,
+        "quotesKept": true
+      }
+    },
+    {
+      "input": {
+        "count": "fewer",
+        "quote": "verbatim",
+        "source": "intent"
+      },
+      "before": {
+        "accepted": false,
+        "quotesKept": false
+      }
+    },
+    {
+      "input": {
+        "count": "fewer",
+        "quote": "verbatim",
+        "source": "feature"
+      },
+      "before": {
+        "accepted": false,
+        "quotesKept": false
+      }
+    },
+    {
+      "input": {
+        "count": "fewer",
+        "quote": "paraphrase",
+        "source": "intent"
+      },
+      "before": {
+        "accepted": false,
+        "quotesKept": false
+      }
+    },
+    {
+      "input": {
+        "count": "fewer",
+        "quote": "paraphrase",
+        "source": "feature"
+      },
+      "before": {
+        "accepted": false,
+        "quotesKept": false
+      }
+    },
+    {
+      "input": {
+        "count": "fewer",
+        "quote": "none",
+        "source": "intent"
+      },
+      "before": {
+        "accepted": true,
+        "quotesKept": true
+      }
+    },
+    {
+      "input": {
+        "count": "fewer",
+        "quote": "none",
+        "source": "feature"
+      },
+      "before": {
+        "accepted": true,
+        "quotesKept": true
+      }
+    },
+    {
+      "input": {
+        "count": "more",
+        "quote": "verbatim",
+        "source": "intent"
+      },
+      "before": {
+        "accepted": false,
+        "quotesKept": false
+      }
+    },
+    {
+      "input": {
+        "count": "more",
+        "quote": "verbatim",
+        "source": "feature"
+      },
+      "before": {
+        "accepted": false,
+        "quotesKept": false
+      }
+    },
+    {
+      "input": {
+        "count": "more",
+        "quote": "paraphrase",
+        "source": "intent"
+      },
+      "before": {
+        "accepted": false,
+        "quotesKept": false
+      }
+    },
+    {
+      "input": {
+        "count": "more",
+        "quote": "paraphrase",
+        "source": "feature"
+      },
+      "before": {
+        "accepted": false,
+        "quotesKept": false
+      }
+    },
+    {
+      "input": {
+        "count": "more",
+        "quote": "none",
+        "source": "intent"
+      },
+      "before": {
+        "accepted": true,
+        "quotesKept": true
+      }
+    },
+    {
+      "input": {
+        "count": "more",
+        "quote": "none",
+        "source": "feature"
+      },
+      "before": {
+        "accepted": true,
+        "quotesKept": true
+      }
+    }
+  ]
+}

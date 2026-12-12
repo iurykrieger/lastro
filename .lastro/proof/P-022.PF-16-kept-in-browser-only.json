@@ -4,7 +4,7 @@
   "name": "Kept in the browser only",
   "description": "Translations are kept only under the app's key in the browser's storage, and nothing is written to the workspace.",
   "intent": "P-022.I-08",
-  "useCase": "UC-087",
+  "feature": "F-087",
   "model": "translate_cache",
   "subject": "translate_cache",
   "check": {

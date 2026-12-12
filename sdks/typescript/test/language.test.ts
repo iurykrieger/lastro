@@ -99,12 +99,12 @@ test("a read in translation is noted once per reviewer and language pair, outsid
     name: "Fee",
     slug: "fee",
     description: "A fee.",
-    intents: [{ slug: "flat", name: "Flat", description: "Every order pays 15.", change: "add", useCase: "fee", provability: "formal", beyondProofReason: "none", quote: "Every order pays 15.", replaces: [] }],
-    useCases: [{ slug: "fee", change: "add", name: "Fee", after: "Every order pays 15." }],
+    intents: [{ slug: "flat", name: "Flat", description: "Every order pays 15.", change: "add", feature: "fee", provability: "formal", beyondProofReason: "none", quote: "Every order pays 15.", replaces: [] }],
+    features: [{ slug: "fee", change: "add", name: "Fee", after: "Every order pays 15." }],
     decisions: [],
     notPromised: [],
   });
-  let p = await extractProposal(ask, { id: "P-001", prose: "Every order pays 15.", submittedBy: "ana", useCases: [], policy: { approvals: 1, submitterCanApprove: true } });
+  let p = await extractProposal(ask, { id: "P-001", prose: "Every order pays 15.", submittedBy: "ana", features: [], policy: { approvals: 1, submitterCanApprove: true } });
   p = approveProposal(reviewProposal(withLanguage(p, "pt-BR"), "ana").approveAll().done(), []);
   const hash = p.hash;
   let read = recordTranslatedRead(p, { by: "ana", from: "pt-br", to: "en-us" });

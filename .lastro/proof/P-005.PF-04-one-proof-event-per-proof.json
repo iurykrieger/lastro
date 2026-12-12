@@ -4,7 +4,7 @@
   "name": "One proof event per proof",
   "description": "The stream has one proof event per proof of the proposal and no clause events.",
   "intent": "P-005.I-04",
-  "useCase": "UC-043",
+  "feature": "F-043",
   "model": "stream",
   "subject": "stream",
   "check": {
@@ -39,7 +39,7 @@
     "assumptions": []
   },
   "replaces": [
-    "UC-043.PF-02"
+    "F-043.PF-02"
   ],
   "status": "passed",
   "verdict": "proved",

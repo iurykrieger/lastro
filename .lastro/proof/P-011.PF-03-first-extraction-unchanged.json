@@ -4,7 +4,7 @@
   "name": "A first extraction asks what it asked before",
   "description": "Without reviewed intents to show, the request is the same one a first extraction sends.",
   "intent": "P-011.I-02",
-  "useCase": "UC-001",
+  "feature": "F-001",
   "model": "reextraction_request",
   "subject": "reextraction_request",
   "check": {

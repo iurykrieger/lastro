@@ -4,7 +4,7 @@
   "name": "Without a GitHub account, git's user.name with initials",
   "description": "On a machine where the GitHub CLI is signed out, the reviewer is git's user.name and the picture is drawn from its initials (no avatar address).",
   "intent": "P-014.I-03",
-  "useCase": "UC-085",
+  "feature": "F-085",
   "model": "reviewer_snapshot",
   "subject": "reviewer_snapshot",
   "check": {

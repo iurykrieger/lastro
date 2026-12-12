@@ -11,9 +11,9 @@ export const PLUGIN_FILE = join(".lastro", "plugin.json");
 /** Files only the CLI writes (relative to the workspace). The agent never edits them by hand. */
 export const GENERATED = ["config.json", "intents.json", "spec.json", "proof.json", "receipt.md"];
 
-/** Folders whose JSON files only the CLI writes: the use cases, the proposals and their receipts. */
+/** Folders whose JSON files only the CLI writes: the features, the proposals and their receipts. */
 const isGenerated = (inWs) =>
-  GENERATED.includes(inWs) || inWs.startsWith("plugin/") || inWs.startsWith("usecases/") || inWs.startsWith("proof/") || (inWs.startsWith("proposals/") && (inWs.endsWith(".json") || inWs.endsWith(".receipt.md") || inWs.endsWith(".runs.jsonl") || inWs.endsWith(".stages.jsonl")));
+  GENERATED.includes(inWs) || inWs.startsWith("plugin/") || inWs.startsWith("features/") || inWs.startsWith("proof/") || (inWs.startsWith("proposals/") && (inWs.endsWith(".json") || inWs.endsWith(".receipt.md") || inWs.endsWith(".runs.jsonl") || inWs.endsWith(".stages.jsonl")));
 
 export const DEFAULTS = {
   /** The command that runs the Lastro CLI: `lastro`, `npx lastro`, `lastro-go`, `node path/to/cli.js`... */
@@ -101,11 +101,11 @@ export function readProposal(ws, id) {
   return f ? readJson(join(dir, f)) : undefined;
 }
 
-/** The use cases with their proofs (from .lastro/proof/, or an older use case file's own list), for the proofs an intent replaces. */
-function readUseCases(ws) {
+/** The features with their proofs (from .lastro/proof/, or an older feature file's own list), for the proofs an intent replaces. */
+function readFeatures(ws) {
   const list = (sub) => (existsSync(ws.file(sub)) ? readdirSync(ws.file(sub)).filter((f) => f.endsWith(".json")).map((f) => readJson(join(ws.file(sub), f))).filter(Boolean) : []);
   const proofs = list("proof");
-  return list("usecases").map((u) => ({ ...u, proofs: [...(u.proofs ?? []), ...proofs.filter((x) => x.useCase === u.id)] }));
+  return list("features").map((u) => ({ ...u, proofs: [...(u.proofs ?? []), ...proofs.filter((x) => x.feature === u.id)] }));
 }
 
 /**
@@ -128,7 +128,7 @@ export function snapshot(ws) {
   const stale = !!run && state.dirty && state.proposalHash === proposal.hash;
 
   const stage = status.body.proposal?.stage ?? null;
-  return { phase: phaseOf(proposal, stale), ws, proposal, stage, pending: proposal.hash ? [] : pending, run: run && !stale ? run : null, stale, state, useCases: readUseCases(ws), cliError: status.body.error };
+  return { phase: phaseOf(proposal, stale), ws, proposal, stage, pending: proposal.hash ? [] : pending, run: run && !stale ? run : null, stale, state, features: readFeatures(ws), cliError: status.body.error };
 }
 
 /** The phase of an open proposal: whether it is approved, has proofs, and how its last run (unless stale) went. */
@@ -151,9 +151,9 @@ export function nextStep(s) {
     case "no-workspace":
       return `Set up the workspace first: draft the model of the decision core with the user, then run \`${cli} init --model <model.json>\`.`;
     case "no-proposal":
-      return s.useCases?.length
+      return s.features?.length
         ? `Write the proposed change as prose in .lastro/proposals/<slug>.md and run \`${cli} propose .lastro/proposals/<slug>.md\`.`
-        : `No use case is recorded yet. If the repository already has code, start with \`${cli} scan\` and \`${cli} bootstrap\` (lastro \`bootstrap\` skill); otherwise write the first change as prose in .lastro/proposals/<slug>.md and run \`${cli} propose\` on it.`;
+        : `No feature is recorded yet. If the repository already has code, start with \`${cli} scan\` and \`${cli} bootstrap\` (lastro \`bootstrap\` skill); otherwise write the first change as prose in .lastro/proposals/<slug>.md and run \`${cli} propose\` on it.`;
     case "review-pending":
       return `The user reviews the proposal like a pull request, in the review UI (\`${cli} ui ${id}\` prints its address): answer each open decision, then approve, amend or reject each intent. Without the UI, ask in the chat and record only the user's own answers (\`${cli} review ${id} --as <user> ...\`).`;
     case "needs-proofs":
@@ -163,7 +163,7 @@ export function nextStep(s) {
     case "failed":
       return s.proposal?.origin?.kind === "bootstrap"
         ? "This bootstrap's proofs describe the code as it is: do not change the code. Show the user each failing proof; on their word amend the intent (the reading was wrong) or reject it (the code has a bug to fix in a later proposal), then derive and prove again."
-        : "Fix the code until every proof passes, without breaking the use cases' proofs.";
+        : "Fix the code until every proof passes, without breaking the features' proofs.";
     case "passed": {
       const due = evidenceDue(s.proposal);
       if (due.signoffs.length || due.unexpected.length || due.changesRequested.length)
@@ -253,10 +253,10 @@ const PT_BR = {
   FAILED: "FALHOU",
   "{n} intent": "{n} intent",
   "{n} intents": "{n} intents",
-  "{n} use case": "{n} caso de uso",
-  "{n} use cases": "{n} casos de uso",
+  "{n} feature": "{n} feature",
+  "{n} features": "{n} features",
   "{id} {name}, for review:": "{id} {name}, para revisão:",
-  "{intents} on {useCases}, {approved} approved · {open} of {decisions} decisions open": "{intents} em {useCases}, {approved} aprovados · {open} de {decisions} decisões abertas",
+  "{intents} on {features}, {approved} approved · {open} of {decisions} decisions open": "{intents} em {features}, {approved} aprovados · {open} de {decisions} decisões abertas",
   Decisions: "Decisões",
   "(recommended)": "(recomendada)",
   amended: "emendado",
@@ -268,7 +268,7 @@ const PT_BR = {
   "Derived proofs": "Provas derivadas",
   "Open threads": "Threads abertas",
   "on {target}": "em {target}",
-  "Intents      {n} extracted on {useCases}": "Intents      {n} extraídos em {useCases}",
+  "Intents      {n} extracted on {features}": "Intents      {n} extraídos em {features}",
   "Intents      none yet": "Intents      nenhum ainda",
   "Decisions    {answered}/{decisions} answered": "Decisões     {answered}/{decisions} respondidas",
   "Approval     {approved}/{intents} intents approved": "Aprovação    {approved}/{intents} intents aprovados",
@@ -281,7 +281,7 @@ const PT_BR = {
   "Verification not run": "Verificação  não executada",
   "Decisions to make": "Decisões a tomar",
   Proofs: "Provas",
-  "Regressions (use cases' proofs this change broke)": "Regressões (provas de casos de uso que esta mudança quebrou)",
+  "Regressions (features' proofs this change broke)": "Regressões (provas de features que esta mudança quebrou)",
   "{id} is replaced by this change but still passes: the behavior may not have changed": "{id} é substituída por esta mudança mas ainda passa: o comportamento pode não ter mudado",
   "The TypeScript engine and the Rust prover disagree.": "O motor TypeScript e o provador Rust discordam.",
   "Next:": "Próximo passo:",
@@ -358,9 +358,9 @@ const plural = (n, word, s) => tr(s, n === 1 ? `{n} ${word}` : `{n} ${word}s`, {
 
 const CHANGE_LABEL = { add: "new", modify: "changed", remove: "removed" };
 
-/** Intents grouped by the use case they change, in the proposal's order. */
-export function groupByUseCase(p) {
-  return (p.useCases ?? []).map((c) => ({ change: c, intents: p.intents.filter((i) => c.intents.includes(i.id)) }));
+/** Intents grouped by the feature they change, in the proposal's order. */
+export function groupByFeature(p) {
+  return (p.features ?? []).map((c) => ({ change: c, intents: p.intents.filter((i) => c.intents.includes(i.id)) }));
 }
 
 /** One proof in the readable notation, from `lastro show <id> --json`; undefined when the CLI cannot show it. */
@@ -378,7 +378,7 @@ function notationBlock(s, id, pad) {
 
 /** The proofs an intent breaks on purpose, with what each one guaranteed. */
 function replacedLines(s, i) {
-  const all = (s.useCases ?? []).flatMap((u) => u.proofs ?? []);
+  const all = (s.features ?? []).flatMap((u) => u.proofs ?? []);
   return (i.replaces ?? []).map((r) => {
     const old = all.find((x) => x.id === r.proof);
     return { id: r.proof, line: `replaces ${r.proof}${old ? ` (${old.description})` : ""}: ${r.reason}` };
@@ -387,7 +387,7 @@ function replacedLines(s, i) {
 
 /**
  * The review as Markdown, for the agent to show the user as-is: the open decisions, then the intents grouped by the
- * use case they change, each with the quote it came from and the proofs it replaces. Every item starts with a list
+ * feature they change, each with the quote it came from and the proofs it replaces. Every item starts with a list
  * marker, so chat apps that join single newlines still show one per line.
  */
 /** Where a bootstrap intent was read: its confidence, files, tests and commits. */
@@ -422,9 +422,9 @@ export function wordDiff(before, after) {
 /** Why an approved intent came back to review, and what changed since the approval, as Markdown lines. */
 function previousLines(p, i) {
   if (!i.previous) return [];
-  const slug = p.useCases.find((c) => c.useCase === i.useCase)?.slug ?? i.useCase;
+  const slug = p.features.find((c) => c.feature === i.feature)?.slug ?? i.feature;
   const same = i.previous.description.replace(/\s+/g, " ").trim().toLowerCase() === i.description.replace(/\s+/g, " ").trim().toLowerCase();
-  if (same) return [`↺ came back only because it moved from use case \`${i.previous.useCase}\` to \`${slug}\`; the text is what ${i.previous.approvals.join(", ") || "the reviewer"} approved`];
+  if (same) return [`↺ came back only because it moved from feature \`${i.previous.feature}\` to \`${slug}\`; the text is what ${i.previous.approvals.join(", ") || "the reviewer"} approved`];
   const diff = wordDiff(i.previous.description, i.description).map((d) => (d.op === "add" ? `**${d.text}**` : d.op === "del" ? `~~${d.text}~~` : d.text)).join(" ");
   return [`↺ came back because its text changed since ${i.previous.approvals.join(", ") || "the reviewer"} approved it: ${diff}`];
 }
@@ -436,7 +436,7 @@ export function renderReview(s) {
   const open = p.decisions.filter((d) => d.chosen === undefined || d.chosen === null);
   const t = tally(s);
   const out = [
-    `**${tr(s, "{id} {name}, for review:", { id: p.id, name: p.name })}** ${tr(s, "{intents} on {useCases}, {approved} approved · {open} of {decisions} decisions open", { intents: plural(t.intents, "intent", s), useCases: plural(p.useCases.length, "use case", s), approved: t.approved, open: open.length, decisions: t.decisions })}`,
+    `**${tr(s, "{id} {name}, for review:", { id: p.id, name: p.name })}** ${tr(s, "{intents} on {features}, {approved} approved · {open} of {decisions} decisions open", { intents: plural(t.intents, "intent", s), features: plural(p.features.length, "feature", s), approved: t.approved, open: open.length, decisions: t.decisions })}`,
   ];
   if (p.origin?.kind === "bootstrap")
     out.push("", `_Bootstrap: read from ${p.origin.head ? `commit ${p.origin.head.slice(0, 12)}` : "the working tree"}${p.origin.scope?.length ? `, scope ${p.origin.scope.join(", ")}` : ""}. Each intent is what the code does today; check its grounds._`);
@@ -449,8 +449,8 @@ export function renderReview(s) {
   }
   const status = (i) =>
     tr(s, isApproved(p, i) ? (i.status === "amended" ? "amended" : "approved") : i.status === "rejected" ? "rejected" : required > 1 ? "{n}/{required} approvals" : "to review", { n: approvalsOf(p, i), required });
-  for (const { change, intents } of groupByUseCase(p)) {
-    out.push("", `**${change.useCase} ${change.name}** (${tr(s, CHANGE_LABEL[change.change])}${change.stale ? `, ${tr(s, "description stale")}` : ""})`, "");
+  for (const { change, intents } of groupByFeature(p)) {
+    out.push("", `**${change.feature} ${change.name}** (${tr(s, CHANGE_LABEL[change.change])}${change.stale ? `, ${tr(s, "description stale")}` : ""})`, "");
     for (const i of intents) {
       out.push(`- **${short(s, i.id)}** ${i.description} _(${status(i)})_`);
       for (const l of previousLines(p, i)) out.push(`  ${l}`);
@@ -461,7 +461,7 @@ export function renderReview(s) {
   }
   if (p.proofs?.length) {
     out.push("", `**${tr(s, "Derived proofs")}**`, "");
-    for (const pr of p.proofs) out.push(`- **${short(s, pr.id)}** ${pr.description} _(${short(s, pr.intent ?? pr.useCase)})_`, ...notationBlock(s, pr.id, "  "));
+    for (const pr of p.proofs) out.push(`- **${short(s, pr.id)}** ${pr.description} _(${short(s, pr.intent ?? pr.feature)})_`, ...notationBlock(s, pr.id, "  "));
   }
   const threads = (p.threads ?? []).filter((x) => !x.resolved);
   if (threads.length) {
@@ -523,7 +523,7 @@ export function renderBoard(s) {
   const out = [`Lastro${p ? ` · ${p.id} ${p.name}` : ""} · ${phaseLabel(s)}`, ...(s.stage ? [`Stage: ${stageLine(s.stage)}`] : []), ""];
   const reviewDone = !!p?.hash;
   const stage = (done, current, label) => out.push(`  ${done ? "✓" : current ? "▸" : "○"} ${label}`);
-  stage(!!p, s.phase === "no-proposal", t.intents ? tr(s, "Intents      {n} extracted on {useCases}", { n: t.intents, useCases: plural(p.useCases.length, "use case", s) }) : tr(s, "Intents      none yet"));
+  stage(!!p, s.phase === "no-proposal", t.intents ? tr(s, "Intents      {n} extracted on {features}", { n: t.intents, features: plural(p.features.length, "feature", s) }) : tr(s, "Intents      none yet"));
   stage(!!p && t.decisions === t.answered, s.phase === "review-pending", tr(s, "Decisions    {answered}/{decisions} answered", t));
   stage(reviewDone, s.phase === "review-pending", `${tr(s, "Approval     {approved}/{intents} intents approved", t)}${t.rejected ? tr(s, ", {n} rejected", { n: t.rejected }) : ""}`);
   stage(!!t.proofs, s.phase === "needs-proofs", t.proofs ? tr(s, "Proofs       {n} derived", { n: t.proofs }) : tr(s, "Proofs       not derived"));
@@ -540,8 +540,8 @@ export function renderBoard(s) {
       for (const d of open) out.push(`    ? ${d.id} ${d.question}`, ...d.options.map((o, i) => `        ${i}. ${o.label ?? o}${i === d.recommended ? ` ${tr(s, "(recommended)")}` : ""}`));
     }
     const required = requiredOf(p);
-    for (const { change, intents } of groupByUseCase(p)) {
-      out.push("", `  ${change.useCase} ${change.name} (${tr(s, CHANGE_LABEL[change.change])})`);
+    for (const { change, intents } of groupByFeature(p)) {
+      out.push("", `  ${change.feature} ${change.name} (${tr(s, CHANGE_LABEL[change.change])})`);
       for (const i of intents) {
         const id = short(s, i.id);
         const mark = isApproved(p, i) ? "✓" : i.status === "rejected" ? "✗" : "○";
@@ -570,8 +570,8 @@ export function renderBoard(s) {
   if (s.run) {
     const regressions = s.run.outcomes.filter((o) => o.role === "regression" && !o.passed);
     if (regressions.length) {
-      out.push("", `  ${tr(s, "Regressions (use cases' proofs this change broke)")}`);
-      for (const r of regressions) out.push(`    ✗ ${r.proof} ${r.useCase}${r.counterexample ? ` counterexample ${JSON.stringify(r.counterexample.input)} → ${JSON.stringify(r.counterexample.output)}` : ""}`);
+      out.push("", `  ${tr(s, "Regressions (features' proofs this change broke)")}`);
+      for (const r of regressions) out.push(`    ✗ ${r.proof} ${r.feature}${r.counterexample ? ` counterexample ${JSON.stringify(r.counterexample.input)} → ${JSON.stringify(r.counterexample.output)}` : ""}`);
     }
     for (const id of s.run.replacedStillPass ?? []) out.push(`    ! ${tr(s, "{id} is replaced by this change but still passes: the behavior may not have changed", { id })}`);
     if (s.run.enginesAgree === false) out.push("", `  ✗ ${tr(s, "The TypeScript engine and the Rust prover disagree.")}`);

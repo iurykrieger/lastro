@@ -4,7 +4,7 @@
   "name": "Otherwise a patch",
   "description": "A merged pull request with neither skip, major nor minor (release:patch or no release label) is a patch.",
   "intent": "P-020.I-01",
-  "useCase": "UC-100",
+  "feature": "F-100",
   "model": "release_bump",
   "subject": "release_bump",
   "check": {

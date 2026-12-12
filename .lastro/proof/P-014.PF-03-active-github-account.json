@@ -4,7 +4,7 @@
   "name": "The active github.com account of `gh auth status`, on any GitHub CLI",
   "description": "Lastro reads the login of the active github.com account from `gh auth status --json hosts`, or from the text of older GitHub CLIs, also when the token fails to validate; signed out, there is none; it never asks gh for a token.",
   "intent": "P-014.I-02",
-  "useCase": "UC-085",
+  "feature": "F-085",
   "model": "gh_account",
   "subject": "gh_account",
   "check": {

@@ -15,7 +15,7 @@
       "name": "Store the project's language in config.json",
       "description": "`.lastro/config.json` holds the project's language as a BCP 47 tag under `language` (such as en-US or pt-BR); without it the language is en-US. The TypeScript, Go and .NET SDKs read, default and write the setting the same way.",
       "change": "add",
-      "useCase": "UC-079",
+      "feature": "F-079",
       "provability": "formal",
       "source": {
         "quote": "holds the project's language as a BCP 47 tag under `language`",
@@ -34,7 +34,7 @@
       "name": "Set the language from the CLI",
       "description": "`lastro init --language <tag>` sets the language in a new workspace and `lastro config language <tag>` changes it in an existing one.",
       "change": "add",
-      "useCase": "UC-079",
+      "feature": "F-079",
       "provability": "empirical",
       "source": {
         "quote": "`lastro config language <tag>` changes it in an existing one",
@@ -53,7 +53,7 @@
       "name": "Choose the language in the review app's header",
       "description": "The review app's header has a language dropdown: it shows the project's current language and, when clicked, opens the other shipped languages (en-US and pt-BR). Choosing one writes the tag to `.lastro/config.json` through the review API and the app redraws in that language at once, for every reviewer of the workspace.",
       "change": "add",
-      "useCase": "UC-079",
+      "feature": "F-079",
       "provability": "empirical",
       "source": {
         "quote": "The review app's header has a language selector",
@@ -117,7 +117,7 @@
       "name": "Show Lastro's own texts in the project's language",
       "description": "The review app, the plugin's Markdown review, the progress board and the Lastro pane show their labels, buttons, explanations and messages in the project's language.",
       "change": "add",
-      "useCase": "UC-079",
+      "feature": "F-079",
       "provability": "empirical",
       "source": {
         "quote": "show their labels, buttons,",
@@ -136,7 +136,7 @@
       "name": "Write the CLI's human-readable messages in the project's language",
       "description": "The CLI's errors, warnings and suggested next steps are written in the project's language.",
       "change": "add",
-      "useCase": "UC-079",
+      "feature": "F-079",
       "provability": "empirical",
       "source": {
         "quote": "The CLI's human-readable messages (errors, warnings and the next step it suggests) are written in the project's",
@@ -155,7 +155,7 @@
       "name": "AI steps write in the project's language",
       "description": "Extraction and derivation write the names and descriptions of intents, features, decisions and proofs in the project's language; the prompt tells the model which language to use.",
       "change": "add",
-      "useCase": "UC-079",
+      "feature": "F-079",
       "provability": "formal",
       "source": {
         "quote": "The prompt tells the model which language to write in.",
@@ -174,7 +174,7 @@
       "name": "Fall back to en-US for a language Lastro does not ship",
       "description": "For a language Lastro does not ship, everything Lastro writes itself falls back to en-US with a warning saying so, while the AI steps still write in the requested language.",
       "change": "add",
-      "useCase": "UC-079",
+      "feature": "F-079",
       "provability": "formal",
       "source": {
         "quote": "A language Lastro does not ship falls back to en-US for everything Lastro writes itself, with a warning saying so,",
@@ -231,7 +231,7 @@
       "name": "Ids, statuses and the wire format never depend on the language",
       "description": "Ids, slugs, statuses, verdicts, JSON keys, CLI commands and flags, LSL and the proofs' expressions are the same in every language, so the wire format, the hashes and the SDKs' cross-checks do not depend on it.",
       "change": "add",
-      "useCase": "UC-079",
+      "feature": "F-079",
       "provability": "formal",
       "source": {
         "quote": "Ids, slugs, statuses, verdicts, JSON keys, CLI commands and flags, LSL and the proofs' expressions stay the same in",
@@ -250,7 +250,7 @@
       "name": "Changing the language never sends approved work back to review",
       "description": "Changing the language does not translate earlier proposals, features or proofs: only later extractions and derivations use it, so nothing already approved comes back to review because of it.",
       "change": "add",
-      "useCase": "UC-079",
+      "feature": "F-079",
       "provability": "formal",
       "source": {
         "quote": "Changing the",
@@ -264,9 +264,9 @@
       ]
     }
   ],
-  "useCases": [
+  "features": [
     {
-      "useCase": "UC-079",
+      "feature": "F-079",
       "slug": "choose-project-language",
       "change": "add",
       "name": "Choose the project's language",
@@ -345,7 +345,7 @@
       "name": "Default to en-US",
       "description": "Without a `language` key in config.json the project's language is en-US, with no warning.",
       "intent": "P-013.I-01",
-      "useCase": "UC-079",
+      "feature": "F-079",
       "model": "language_config",
       "subject": "language_config",
       "check": {
@@ -388,7 +388,7 @@
       "name": "Read the stored tag",
       "description": "The project's language is the tag stored under `language`, in its usual casing (pt-br reads as pt-BR), and en-US without one.",
       "intent": "P-013.I-01",
-      "useCase": "UC-079",
+      "feature": "F-079",
       "model": "language_config",
       "subject": "language_config",
       "check": {
@@ -476,7 +476,7 @@
       "name": "Only BCP 47 tags are written",
       "description": "Writing the language is refused exactly when the value is not a BCP 47 tag.",
       "intent": "P-013.I-01",
-      "useCase": "UC-079",
+      "feature": "F-079",
       "model": "language_write",
       "subject": "language_write",
       "check": {
@@ -515,7 +515,7 @@
       "name": "init --language sets it",
       "description": "`lastro init --language <tag>` stores the tag (normalized) in the new workspace's config.json; a value that is not a tag stores nothing.",
       "intent": "P-013.I-02",
-      "useCase": "UC-079",
+      "feature": "F-079",
       "model": "language_write",
       "subject": "language_write",
       "check": {
@@ -596,7 +596,7 @@
       "name": "config language changes it",
       "description": "`lastro config language <tag>` stores the tag (normalized) in an existing workspace and keeps its review policy.",
       "intent": "P-013.I-02",
-      "useCase": "UC-079",
+      "feature": "F-079",
       "model": "language_write",
       "subject": "language_write",
       "check": {
@@ -686,7 +686,7 @@
       "name": "The selector writes the language for every reviewer",
       "description": "Choosing a shipped language through the review API stores it in config.json, every reviewer's snapshot shows it, and the app's texts switch to it.",
       "intent": "P-013.I-03",
-      "useCase": "UC-079",
+      "feature": "F-079",
       "model": "language_api",
       "subject": "language_api",
       "check": {
@@ -774,7 +774,7 @@
       "name": "Plugin labels in pt-BR",
       "description": "In a pt-BR project the plugin's status line, board and Markdown review show their labels in Portuguese and not in English.",
       "intent": "P-013.I-04",
-      "useCase": "UC-079",
+      "feature": "F-079",
       "model": "language_labels",
       "subject": "language_labels",
       "check": {
@@ -823,7 +823,7 @@
       "name": "Plugin labels in en-US",
       "description": "In an en-US project (or one with no language) the plugin's status line, board and Markdown review show their labels in English.",
       "intent": "P-013.I-04",
-      "useCase": "UC-079",
+      "feature": "F-079",
       "model": "language_labels",
       "subject": "language_labels",
       "check": {
@@ -874,7 +874,7 @@
       "name": "CLI errors in pt-BR",
       "description": "In a pt-BR project the CLI's errors are written in Portuguese, not English.",
       "intent": "P-013.I-05",
-      "useCase": "UC-079",
+      "feature": "F-079",
       "model": "language_cli_messages",
       "subject": "language_cli_messages",
       "check": {
@@ -923,7 +923,7 @@
       "name": "CLI errors in en-US",
       "description": "In an en-US project (or one with no language) the CLI's errors stay in English.",
       "intent": "P-013.I-05",
-      "useCase": "UC-079",
+      "feature": "F-079",
       "model": "language_cli_messages",
       "subject": "language_cli_messages",
       "check": {
@@ -974,7 +974,7 @@
       "name": "The prompt names the language",
       "description": "When the project's language is not en-US, the system prompt of both extraction and derivation tells the model to write in that language.",
       "intent": "P-013.I-06",
-      "useCase": "UC-079",
+      "feature": "F-079",
       "model": "language_prompt",
       "subject": "language_prompt",
       "check": {
@@ -1025,7 +1025,7 @@
       "name": "Fall back for an unshipped language",
       "description": "For es-ES, which Lastro does not ship, Lastro's own texts are en-US with a warning, and the AI steps still write in es-ES.",
       "intent": "P-013.I-07",
-      "useCase": "UC-079",
+      "feature": "F-079",
       "model": "language_config",
       "subject": "language_config",
       "check": {
@@ -1089,7 +1089,7 @@
       "name": "Warn only when falling back",
       "description": "The fallback warning appears exactly when the project's language is not one Lastro ships.",
       "intent": "P-013.I-07",
-      "useCase": "UC-079",
+      "feature": "F-079",
       "model": "language_config",
       "subject": "language_config",
       "check": {
@@ -1128,7 +1128,7 @@
       "name": "The same wire format in every language",
       "description": "The same change, answered the same way, gives the same proposal file, hash, verdicts and exit codes in every language.",
       "intent": "P-013.I-08",
-      "useCase": "UC-079",
+      "feature": "F-079",
       "model": "language_wire",
       "subject": "language_wire",
       "check": {
@@ -1168,7 +1168,7 @@
       "name": "Same exit codes in every language",
       "description": "A failing command exits with the same code whatever the language.",
       "intent": "P-013.I-08",
-      "useCase": "UC-079",
+      "feature": "F-079",
       "model": "language_cli_messages",
       "subject": "language_cli_messages",
       "check": {
@@ -1199,7 +1199,7 @@
       "name": "Switching keeps approved work",
       "description": "Changing the language of a workspace with an approved, proved proposal leaves its file byte for byte and keeps it approved.",
       "intent": "P-013.I-09",
-      "useCase": "UC-079",
+      "feature": "F-079",
       "model": "language_switch",
       "subject": "language_switch",
       "check": {
@@ -1231,1158 +1231,1158 @@
     }
   ],
   "supersedes": [],
-  "hash": "sha256:d3a7535fdc8ba2151cc861d9fa95c9f0d0e412335acc12e8b322940e56789cdd",
+  "hash": "sha256:06b617b910b147003ae7eac1442a647fcb14f8713fc333815cfa137e1ffa2cb0",
   "snapshots": [
     {
       "intent": "P-013.I-01",
-      "feature": "UC-079",
+      "feature": "F-079",
       "kind": "examples",
       "side": "after",
-      "path": "docs/P-013/UC-079/I-01/after/examples-language_api.json",
+      "path": "docs/P-013/F-079/I-01/after/examples-language_api.json",
       "sha256": "8b3636308e0c42bfbc5be5323506743c80a3b2c0a2c4f0ce5234bb7c5f3b640f"
     },
     {
       "intent": "P-013.I-01",
-      "feature": "UC-079",
+      "feature": "F-079",
       "kind": "examples",
       "side": "after",
-      "path": "docs/P-013/UC-079/I-01/after/examples-language_cli_messages.json",
+      "path": "docs/P-013/F-079/I-01/after/examples-language_cli_messages.json",
       "sha256": "657824f8acb5775db228de04bd09b18502c8f70d3e949a0bf9265f48ba90d9e7"
     },
     {
       "intent": "P-013.I-01",
-      "feature": "UC-079",
+      "feature": "F-079",
       "kind": "examples",
       "side": "after",
-      "path": "docs/P-013/UC-079/I-01/after/examples-language_config.json",
+      "path": "docs/P-013/F-079/I-01/after/examples-language_config.json",
       "sha256": "ccf91b1ccb0928ab5d1a93fa1015839655783347799bfa7b7e798466cbfaf40e"
     },
     {
       "intent": "P-013.I-01",
-      "feature": "UC-079",
+      "feature": "F-079",
       "kind": "examples",
       "side": "after",
-      "path": "docs/P-013/UC-079/I-01/after/examples-language_labels.json",
+      "path": "docs/P-013/F-079/I-01/after/examples-language_labels.json",
       "sha256": "a4be7e1958065d0a257cc446d6b4d0a159f3bdb748aaba2e57afcb783027a999"
     },
     {
       "intent": "P-013.I-01",
-      "feature": "UC-079",
+      "feature": "F-079",
       "kind": "examples",
       "side": "after",
-      "path": "docs/P-013/UC-079/I-01/after/examples-language_prompt.json",
+      "path": "docs/P-013/F-079/I-01/after/examples-language_prompt.json",
       "sha256": "073b1f5d71014f5edfe4e40d702aa66e161b103a62e3235b5241c3b86547d0f4"
     },
     {
       "intent": "P-013.I-01",
-      "feature": "UC-079",
+      "feature": "F-079",
       "kind": "examples",
       "side": "after",
-      "path": "docs/P-013/UC-079/I-01/after/examples-language_switch.json",
+      "path": "docs/P-013/F-079/I-01/after/examples-language_switch.json",
       "sha256": "2a8dcb7a108cceb4fa6fa1723eb42ada8c84a67a78a5625e96b4867314adcc6d"
     },
     {
       "intent": "P-013.I-01",
-      "feature": "UC-079",
+      "feature": "F-079",
       "kind": "examples",
       "side": "after",
-      "path": "docs/P-013/UC-079/I-01/after/examples-language_wire.json",
+      "path": "docs/P-013/F-079/I-01/after/examples-language_wire.json",
       "sha256": "03ce57b6a3aaec4427111459d19b4e31c5ee5c0022152c82d587ea89f2b165cd"
     },
     {
       "intent": "P-013.I-01",
-      "feature": "UC-079",
+      "feature": "F-079",
       "kind": "examples",
       "side": "after",
-      "path": "docs/P-013/UC-079/I-01/after/examples-language_write.json",
+      "path": "docs/P-013/F-079/I-01/after/examples-language_write.json",
       "sha256": "e3e7e4c99887cc86353393113516fe70d730280649da2a2bcc2591637808d29a"
     },
     {
       "intent": "P-013.I-01",
-      "feature": "UC-079",
+      "feature": "F-079",
       "kind": "contract",
       "side": "after",
-      "path": "docs/P-013/UC-079/I-01/after/model-language_api.json",
+      "path": "docs/P-013/F-079/I-01/after/model-language_api.json",
       "sha256": "b0a970d7f5e0a5f5fbc4407f94301663d8761f9b2251da266a4acebd603de22d"
     },
     {
       "intent": "P-013.I-01",
-      "feature": "UC-079",
+      "feature": "F-079",
       "kind": "contract",
       "side": "after",
-      "path": "docs/P-013/UC-079/I-01/after/model-language_cli_messages.json",
+      "path": "docs/P-013/F-079/I-01/after/model-language_cli_messages.json",
       "sha256": "105b745f1539086808e8f2f64cd3e700534d62707e5ea200f3a57997bb405c55"
     },
     {
       "intent": "P-013.I-01",
-      "feature": "UC-079",
+      "feature": "F-079",
       "kind": "contract",
       "side": "after",
-      "path": "docs/P-013/UC-079/I-01/after/model-language_config.json",
+      "path": "docs/P-013/F-079/I-01/after/model-language_config.json",
       "sha256": "3b5733374177ec65915ebd3ae829f795529da8c593480e836ff02ecc8c19a485"
     },
     {
       "intent": "P-013.I-01",
-      "feature": "UC-079",
+      "feature": "F-079",
       "kind": "contract",
       "side": "after",
-      "path": "docs/P-013/UC-079/I-01/after/model-language_labels.json",
+      "path": "docs/P-013/F-079/I-01/after/model-language_labels.json",
       "sha256": "a507be5889faae7d4a77361e53eb4214ee93fcf85fb0b32701f0d33e964420c2"
     },
     {
       "intent": "P-013.I-01",
-      "feature": "UC-079",
+      "feature": "F-079",
       "kind": "contract",
       "side": "after",
-      "path": "docs/P-013/UC-079/I-01/after/model-language_prompt.json",
+      "path": "docs/P-013/F-079/I-01/after/model-language_prompt.json",
       "sha256": "80ec9ebf540ebc72884b0fd327df2860c981dfd6d9b3bac46b4c53f4359295f0"
     },
     {
       "intent": "P-013.I-01",
-      "feature": "UC-079",
+      "feature": "F-079",
       "kind": "contract",
       "side": "after",
-      "path": "docs/P-013/UC-079/I-01/after/model-language_switch.json",
+      "path": "docs/P-013/F-079/I-01/after/model-language_switch.json",
       "sha256": "eb1e271e25f2d7677dd3c1910fc641e1df66bf7e831ef1d07ae1f67657ac2064"
     },
     {
       "intent": "P-013.I-01",
-      "feature": "UC-079",
+      "feature": "F-079",
       "kind": "contract",
       "side": "after",
-      "path": "docs/P-013/UC-079/I-01/after/model-language_wire.json",
+      "path": "docs/P-013/F-079/I-01/after/model-language_wire.json",
       "sha256": "dd5fea9def066bb64e3b0dd7acb5c480bf02a0feae5cfd463b3d070f0ce9bff9"
     },
     {
       "intent": "P-013.I-01",
-      "feature": "UC-079",
+      "feature": "F-079",
       "kind": "contract",
       "side": "after",
-      "path": "docs/P-013/UC-079/I-01/after/model-language_write.json",
+      "path": "docs/P-013/F-079/I-01/after/model-language_write.json",
       "sha256": "d958fb295846de99967b5015231d8e893da28749a6e323878370a1718bb6fd0c"
     },
     {
       "intent": "P-013.I-02",
-      "feature": "UC-079",
+      "feature": "F-079",
       "kind": "examples",
       "side": "after",
-      "path": "docs/P-013/UC-079/I-02/after/examples-language_api.json",
+      "path": "docs/P-013/F-079/I-02/after/examples-language_api.json",
       "sha256": "8b3636308e0c42bfbc5be5323506743c80a3b2c0a2c4f0ce5234bb7c5f3b640f"
     },
     {
       "intent": "P-013.I-02",
-      "feature": "UC-079",
+      "feature": "F-079",
       "kind": "examples",
       "side": "after",
-      "path": "docs/P-013/UC-079/I-02/after/examples-language_cli_messages.json",
+      "path": "docs/P-013/F-079/I-02/after/examples-language_cli_messages.json",
       "sha256": "657824f8acb5775db228de04bd09b18502c8f70d3e949a0bf9265f48ba90d9e7"
     },
     {
       "intent": "P-013.I-02",
-      "feature": "UC-079",
+      "feature": "F-079",
       "kind": "examples",
       "side": "after",
-      "path": "docs/P-013/UC-079/I-02/after/examples-language_config.json",
+      "path": "docs/P-013/F-079/I-02/after/examples-language_config.json",
       "sha256": "ccf91b1ccb0928ab5d1a93fa1015839655783347799bfa7b7e798466cbfaf40e"
     },
     {
       "intent": "P-013.I-02",
-      "feature": "UC-079",
+      "feature": "F-079",
       "kind": "examples",
       "side": "after",
-      "path": "docs/P-013/UC-079/I-02/after/examples-language_labels.json",
+      "path": "docs/P-013/F-079/I-02/after/examples-language_labels.json",
       "sha256": "a4be7e1958065d0a257cc446d6b4d0a159f3bdb748aaba2e57afcb783027a999"
     },
     {
       "intent": "P-013.I-02",
-      "feature": "UC-079",
+      "feature": "F-079",
       "kind": "examples",
       "side": "after",
-      "path": "docs/P-013/UC-079/I-02/after/examples-language_prompt.json",
+      "path": "docs/P-013/F-079/I-02/after/examples-language_prompt.json",
       "sha256": "073b1f5d71014f5edfe4e40d702aa66e161b103a62e3235b5241c3b86547d0f4"
     },
     {
       "intent": "P-013.I-02",
-      "feature": "UC-079",
+      "feature": "F-079",
       "kind": "examples",
       "side": "after",
-      "path": "docs/P-013/UC-079/I-02/after/examples-language_switch.json",
+      "path": "docs/P-013/F-079/I-02/after/examples-language_switch.json",
       "sha256": "2a8dcb7a108cceb4fa6fa1723eb42ada8c84a67a78a5625e96b4867314adcc6d"
     },
     {
       "intent": "P-013.I-02",
-      "feature": "UC-079",
+      "feature": "F-079",
       "kind": "examples",
       "side": "after",
-      "path": "docs/P-013/UC-079/I-02/after/examples-language_wire.json",
+      "path": "docs/P-013/F-079/I-02/after/examples-language_wire.json",
       "sha256": "03ce57b6a3aaec4427111459d19b4e31c5ee5c0022152c82d587ea89f2b165cd"
     },
     {
       "intent": "P-013.I-02",
-      "feature": "UC-079",
+      "feature": "F-079",
       "kind": "examples",
       "side": "after",
-      "path": "docs/P-013/UC-079/I-02/after/examples-language_write.json",
+      "path": "docs/P-013/F-079/I-02/after/examples-language_write.json",
       "sha256": "e3e7e4c99887cc86353393113516fe70d730280649da2a2bcc2591637808d29a"
     },
     {
       "intent": "P-013.I-02",
-      "feature": "UC-079",
+      "feature": "F-079",
       "kind": "contract",
       "side": "after",
-      "path": "docs/P-013/UC-079/I-02/after/model-language_api.json",
+      "path": "docs/P-013/F-079/I-02/after/model-language_api.json",
       "sha256": "b0a970d7f5e0a5f5fbc4407f94301663d8761f9b2251da266a4acebd603de22d"
     },
     {
       "intent": "P-013.I-02",
-      "feature": "UC-079",
+      "feature": "F-079",
       "kind": "contract",
       "side": "after",
-      "path": "docs/P-013/UC-079/I-02/after/model-language_cli_messages.json",
+      "path": "docs/P-013/F-079/I-02/after/model-language_cli_messages.json",
       "sha256": "105b745f1539086808e8f2f64cd3e700534d62707e5ea200f3a57997bb405c55"
     },
     {
       "intent": "P-013.I-02",
-      "feature": "UC-079",
+      "feature": "F-079",
       "kind": "contract",
       "side": "after",
-      "path": "docs/P-013/UC-079/I-02/after/model-language_config.json",
+      "path": "docs/P-013/F-079/I-02/after/model-language_config.json",
       "sha256": "3b5733374177ec65915ebd3ae829f795529da8c593480e836ff02ecc8c19a485"
     },
     {
       "intent": "P-013.I-02",
-      "feature": "UC-079",
+      "feature": "F-079",
       "kind": "contract",
       "side": "after",
-      "path": "docs/P-013/UC-079/I-02/after/model-language_labels.json",
+      "path": "docs/P-013/F-079/I-02/after/model-language_labels.json",
       "sha256": "a507be5889faae7d4a77361e53eb4214ee93fcf85fb0b32701f0d33e964420c2"
     },
     {
       "intent": "P-013.I-02",
-      "feature": "UC-079",
+      "feature": "F-079",
       "kind": "contract",
       "side": "after",
-      "path": "docs/P-013/UC-079/I-02/after/model-language_prompt.json",
+      "path": "docs/P-013/F-079/I-02/after/model-language_prompt.json",
       "sha256": "80ec9ebf540ebc72884b0fd327df2860c981dfd6d9b3bac46b4c53f4359295f0"
     },
     {
       "intent": "P-013.I-02",
-      "feature": "UC-079",
+      "feature": "F-079",
       "kind": "contract",
       "side": "after",
-      "path": "docs/P-013/UC-079/I-02/after/model-language_switch.json",
+      "path": "docs/P-013/F-079/I-02/after/model-language_switch.json",
       "sha256": "eb1e271e25f2d7677dd3c1910fc641e1df66bf7e831ef1d07ae1f67657ac2064"
     },
     {
       "intent": "P-013.I-02",
-      "feature": "UC-079",
+      "feature": "F-079",
       "kind": "contract",
       "side": "after",
-      "path": "docs/P-013/UC-079/I-02/after/model-language_wire.json",
+      "path": "docs/P-013/F-079/I-02/after/model-language_wire.json",
       "sha256": "dd5fea9def066bb64e3b0dd7acb5c480bf02a0feae5cfd463b3d070f0ce9bff9"
     },
     {
       "intent": "P-013.I-02",
-      "feature": "UC-079",
+      "feature": "F-079",
       "kind": "contract",
       "side": "after",
-      "path": "docs/P-013/UC-079/I-02/after/model-language_write.json",
+      "path": "docs/P-013/F-079/I-02/after/model-language_write.json",
       "sha256": "d958fb295846de99967b5015231d8e893da28749a6e323878370a1718bb6fd0c"
     },
     {
       "intent": "P-013.I-03",
-      "feature": "UC-079",
+      "feature": "F-079",
       "kind": "examples",
       "side": "after",
-      "path": "docs/P-013/UC-079/I-03/after/examples-language_api.json",
+      "path": "docs/P-013/F-079/I-03/after/examples-language_api.json",
       "sha256": "8b3636308e0c42bfbc5be5323506743c80a3b2c0a2c4f0ce5234bb7c5f3b640f"
     },
     {
       "intent": "P-013.I-03",
-      "feature": "UC-079",
+      "feature": "F-079",
       "kind": "examples",
       "side": "after",
-      "path": "docs/P-013/UC-079/I-03/after/examples-language_cli_messages.json",
+      "path": "docs/P-013/F-079/I-03/after/examples-language_cli_messages.json",
       "sha256": "657824f8acb5775db228de04bd09b18502c8f70d3e949a0bf9265f48ba90d9e7"
     },
     {
       "intent": "P-013.I-03",
-      "feature": "UC-079",
+      "feature": "F-079",
       "kind": "examples",
       "side": "after",
-      "path": "docs/P-013/UC-079/I-03/after/examples-language_config.json",
+      "path": "docs/P-013/F-079/I-03/after/examples-language_config.json",
       "sha256": "ccf91b1ccb0928ab5d1a93fa1015839655783347799bfa7b7e798466cbfaf40e"
     },
     {
       "intent": "P-013.I-03",
-      "feature": "UC-079",
+      "feature": "F-079",
       "kind": "examples",
       "side": "after",
-      "path": "docs/P-013/UC-079/I-03/after/examples-language_labels.json",
+      "path": "docs/P-013/F-079/I-03/after/examples-language_labels.json",
       "sha256": "a4be7e1958065d0a257cc446d6b4d0a159f3bdb748aaba2e57afcb783027a999"
     },
     {
       "intent": "P-013.I-03",
-      "feature": "UC-079",
+      "feature": "F-079",
       "kind": "examples",
       "side": "after",
-      "path": "docs/P-013/UC-079/I-03/after/examples-language_prompt.json",
+      "path": "docs/P-013/F-079/I-03/after/examples-language_prompt.json",
       "sha256": "073b1f5d71014f5edfe4e40d702aa66e161b103a62e3235b5241c3b86547d0f4"
     },
     {
       "intent": "P-013.I-03",
-      "feature": "UC-079",
+      "feature": "F-079",
       "kind": "examples",
       "side": "after",
-      "path": "docs/P-013/UC-079/I-03/after/examples-language_switch.json",
+      "path": "docs/P-013/F-079/I-03/after/examples-language_switch.json",
       "sha256": "2a8dcb7a108cceb4fa6fa1723eb42ada8c84a67a78a5625e96b4867314adcc6d"
     },
     {
       "intent": "P-013.I-03",
-      "feature": "UC-079",
+      "feature": "F-079",
       "kind": "examples",
       "side": "after",
-      "path": "docs/P-013/UC-079/I-03/after/examples-language_wire.json",
+      "path": "docs/P-013/F-079/I-03/after/examples-language_wire.json",
       "sha256": "03ce57b6a3aaec4427111459d19b4e31c5ee5c0022152c82d587ea89f2b165cd"
     },
     {
       "intent": "P-013.I-03",
-      "feature": "UC-079",
+      "feature": "F-079",
       "kind": "examples",
       "side": "after",
-      "path": "docs/P-013/UC-079/I-03/after/examples-language_write.json",
+      "path": "docs/P-013/F-079/I-03/after/examples-language_write.json",
       "sha256": "e3e7e4c99887cc86353393113516fe70d730280649da2a2bcc2591637808d29a"
     },
     {
       "intent": "P-013.I-03",
-      "feature": "UC-079",
+      "feature": "F-079",
       "kind": "contract",
       "side": "after",
-      "path": "docs/P-013/UC-079/I-03/after/model-language_api.json",
+      "path": "docs/P-013/F-079/I-03/after/model-language_api.json",
       "sha256": "b0a970d7f5e0a5f5fbc4407f94301663d8761f9b2251da266a4acebd603de22d"
     },
     {
       "intent": "P-013.I-03",
-      "feature": "UC-079",
+      "feature": "F-079",
       "kind": "contract",
       "side": "after",
-      "path": "docs/P-013/UC-079/I-03/after/model-language_cli_messages.json",
+      "path": "docs/P-013/F-079/I-03/after/model-language_cli_messages.json",
       "sha256": "105b745f1539086808e8f2f64cd3e700534d62707e5ea200f3a57997bb405c55"
     },
     {
       "intent": "P-013.I-03",
-      "feature": "UC-079",
+      "feature": "F-079",
       "kind": "contract",
       "side": "after",
-      "path": "docs/P-013/UC-079/I-03/after/model-language_config.json",
+      "path": "docs/P-013/F-079/I-03/after/model-language_config.json",
       "sha256": "3b5733374177ec65915ebd3ae829f795529da8c593480e836ff02ecc8c19a485"
     },
     {
       "intent": "P-013.I-03",
-      "feature": "UC-079",
+      "feature": "F-079",
       "kind": "contract",
       "side": "after",
-      "path": "docs/P-013/UC-079/I-03/after/model-language_labels.json",
+      "path": "docs/P-013/F-079/I-03/after/model-language_labels.json",
       "sha256": "a507be5889faae7d4a77361e53eb4214ee93fcf85fb0b32701f0d33e964420c2"
     },
     {
       "intent": "P-013.I-03",
-      "feature": "UC-079",
+      "feature": "F-079",
       "kind": "contract",
       "side": "after",
-      "path": "docs/P-013/UC-079/I-03/after/model-language_prompt.json",
+      "path": "docs/P-013/F-079/I-03/after/model-language_prompt.json",
       "sha256": "80ec9ebf540ebc72884b0fd327df2860c981dfd6d9b3bac46b4c53f4359295f0"
     },
     {
       "intent": "P-013.I-03",
-      "feature": "UC-079",
+      "feature": "F-079",
       "kind": "contract",
       "side": "after",
-      "path": "docs/P-013/UC-079/I-03/after/model-language_switch.json",
+      "path": "docs/P-013/F-079/I-03/after/model-language_switch.json",
       "sha256": "eb1e271e25f2d7677dd3c1910fc641e1df66bf7e831ef1d07ae1f67657ac2064"
     },
     {
       "intent": "P-013.I-03",
-      "feature": "UC-079",
+      "feature": "F-079",
       "kind": "contract",
       "side": "after",
-      "path": "docs/P-013/UC-079/I-03/after/model-language_wire.json",
+      "path": "docs/P-013/F-079/I-03/after/model-language_wire.json",
       "sha256": "dd5fea9def066bb64e3b0dd7acb5c480bf02a0feae5cfd463b3d070f0ce9bff9"
     },
     {
       "intent": "P-013.I-03",
-      "feature": "UC-079",
+      "feature": "F-079",
       "kind": "contract",
       "side": "after",
-      "path": "docs/P-013/UC-079/I-03/after/model-language_write.json",
+      "path": "docs/P-013/F-079/I-03/after/model-language_write.json",
       "sha256": "d958fb295846de99967b5015231d8e893da28749a6e323878370a1718bb6fd0c"
     },
     {
       "intent": "P-013.I-04",
-      "feature": "UC-079",
+      "feature": "F-079",
       "kind": "examples",
       "side": "after",
-      "path": "docs/P-013/UC-079/I-04/after/examples-language_api.json",
+      "path": "docs/P-013/F-079/I-04/after/examples-language_api.json",
       "sha256": "8b3636308e0c42bfbc5be5323506743c80a3b2c0a2c4f0ce5234bb7c5f3b640f"
     },
     {
       "intent": "P-013.I-04",
-      "feature": "UC-079",
+      "feature": "F-079",
       "kind": "examples",
       "side": "after",
-      "path": "docs/P-013/UC-079/I-04/after/examples-language_cli_messages.json",
+      "path": "docs/P-013/F-079/I-04/after/examples-language_cli_messages.json",
       "sha256": "657824f8acb5775db228de04bd09b18502c8f70d3e949a0bf9265f48ba90d9e7"
     },
     {
       "intent": "P-013.I-04",
-      "feature": "UC-079",
+      "feature": "F-079",
       "kind": "examples",
       "side": "after",
-      "path": "docs/P-013/UC-079/I-04/after/examples-language_config.json",
+      "path": "docs/P-013/F-079/I-04/after/examples-language_config.json",
       "sha256": "ccf91b1ccb0928ab5d1a93fa1015839655783347799bfa7b7e798466cbfaf40e"
     },
     {
       "intent": "P-013.I-04",
-      "feature": "UC-079",
+      "feature": "F-079",
       "kind": "examples",
       "side": "after",
-      "path": "docs/P-013/UC-079/I-04/after/examples-language_labels.json",
+      "path": "docs/P-013/F-079/I-04/after/examples-language_labels.json",
       "sha256": "a4be7e1958065d0a257cc446d6b4d0a159f3bdb748aaba2e57afcb783027a999"
     },
     {
       "intent": "P-013.I-04",
-      "feature": "UC-079",
+      "feature": "F-079",
       "kind": "examples",
       "side": "after",
-      "path": "docs/P-013/UC-079/I-04/after/examples-language_prompt.json",
+      "path": "docs/P-013/F-079/I-04/after/examples-language_prompt.json",
       "sha256": "073b1f5d71014f5edfe4e40d702aa66e161b103a62e3235b5241c3b86547d0f4"
     },
     {
       "intent": "P-013.I-04",
-      "feature": "UC-079",
+      "feature": "F-079",
       "kind": "examples",
       "side": "after",
-      "path": "docs/P-013/UC-079/I-04/after/examples-language_switch.json",
+      "path": "docs/P-013/F-079/I-04/after/examples-language_switch.json",
       "sha256": "2a8dcb7a108cceb4fa6fa1723eb42ada8c84a67a78a5625e96b4867314adcc6d"
     },
     {
       "intent": "P-013.I-04",
-      "feature": "UC-079",
+      "feature": "F-079",
       "kind": "examples",
       "side": "after",
-      "path": "docs/P-013/UC-079/I-04/after/examples-language_wire.json",
+      "path": "docs/P-013/F-079/I-04/after/examples-language_wire.json",
       "sha256": "03ce57b6a3aaec4427111459d19b4e31c5ee5c0022152c82d587ea89f2b165cd"
     },
     {
       "intent": "P-013.I-04",
-      "feature": "UC-079",
+      "feature": "F-079",
       "kind": "examples",
       "side": "after",
-      "path": "docs/P-013/UC-079/I-04/after/examples-language_write.json",
+      "path": "docs/P-013/F-079/I-04/after/examples-language_write.json",
       "sha256": "e3e7e4c99887cc86353393113516fe70d730280649da2a2bcc2591637808d29a"
     },
     {
       "intent": "P-013.I-04",
-      "feature": "UC-079",
+      "feature": "F-079",
       "kind": "contract",
       "side": "after",
-      "path": "docs/P-013/UC-079/I-04/after/model-language_api.json",
+      "path": "docs/P-013/F-079/I-04/after/model-language_api.json",
       "sha256": "b0a970d7f5e0a5f5fbc4407f94301663d8761f9b2251da266a4acebd603de22d"
     },
     {
       "intent": "P-013.I-04",
-      "feature": "UC-079",
+      "feature": "F-079",
       "kind": "contract",
       "side": "after",
-      "path": "docs/P-013/UC-079/I-04/after/model-language_cli_messages.json",
+      "path": "docs/P-013/F-079/I-04/after/model-language_cli_messages.json",
       "sha256": "105b745f1539086808e8f2f64cd3e700534d62707e5ea200f3a57997bb405c55"
     },
     {
       "intent": "P-013.I-04",
-      "feature": "UC-079",
+      "feature": "F-079",
       "kind": "contract",
       "side": "after",
-      "path": "docs/P-013/UC-079/I-04/after/model-language_config.json",
+      "path": "docs/P-013/F-079/I-04/after/model-language_config.json",
       "sha256": "3b5733374177ec65915ebd3ae829f795529da8c593480e836ff02ecc8c19a485"
     },
     {
       "intent": "P-013.I-04",
-      "feature": "UC-079",
+      "feature": "F-079",
       "kind": "contract",
       "side": "after",
-      "path": "docs/P-013/UC-079/I-04/after/model-language_labels.json",
+      "path": "docs/P-013/F-079/I-04/after/model-language_labels.json",
       "sha256": "a507be5889faae7d4a77361e53eb4214ee93fcf85fb0b32701f0d33e964420c2"
     },
     {
       "intent": "P-013.I-04",
-      "feature": "UC-079",
+      "feature": "F-079",
       "kind": "contract",
       "side": "after",
-      "path": "docs/P-013/UC-079/I-04/after/model-language_prompt.json",
+      "path": "docs/P-013/F-079/I-04/after/model-language_prompt.json",
       "sha256": "80ec9ebf540ebc72884b0fd327df2860c981dfd6d9b3bac46b4c53f4359295f0"
     },
     {
       "intent": "P-013.I-04",
-      "feature": "UC-079",
+      "feature": "F-079",
       "kind": "contract",
       "side": "after",
-      "path": "docs/P-013/UC-079/I-04/after/model-language_switch.json",
+      "path": "docs/P-013/F-079/I-04/after/model-language_switch.json",
       "sha256": "eb1e271e25f2d7677dd3c1910fc641e1df66bf7e831ef1d07ae1f67657ac2064"
     },
     {
       "intent": "P-013.I-04",
-      "feature": "UC-079",
+      "feature": "F-079",
       "kind": "contract",
       "side": "after",
-      "path": "docs/P-013/UC-079/I-04/after/model-language_wire.json",
+      "path": "docs/P-013/F-079/I-04/after/model-language_wire.json",
       "sha256": "dd5fea9def066bb64e3b0dd7acb5c480bf02a0feae5cfd463b3d070f0ce9bff9"
     },
     {
       "intent": "P-013.I-04",
-      "feature": "UC-079",
+      "feature": "F-079",
       "kind": "contract",
       "side": "after",
-      "path": "docs/P-013/UC-079/I-04/after/model-language_write.json",
+      "path": "docs/P-013/F-079/I-04/after/model-language_write.json",
       "sha256": "d958fb295846de99967b5015231d8e893da28749a6e323878370a1718bb6fd0c"
     },
     {
       "intent": "P-013.I-05",
-      "feature": "UC-079",
+      "feature": "F-079",
       "kind": "examples",
       "side": "after",
-      "path": "docs/P-013/UC-079/I-05/after/examples-language_api.json",
+      "path": "docs/P-013/F-079/I-05/after/examples-language_api.json",
       "sha256": "8b3636308e0c42bfbc5be5323506743c80a3b2c0a2c4f0ce5234bb7c5f3b640f"
     },
     {
       "intent": "P-013.I-05",
-      "feature": "UC-079",
+      "feature": "F-079",
       "kind": "examples",
       "side": "after",
-      "path": "docs/P-013/UC-079/I-05/after/examples-language_cli_messages.json",
+      "path": "docs/P-013/F-079/I-05/after/examples-language_cli_messages.json",
       "sha256": "657824f8acb5775db228de04bd09b18502c8f70d3e949a0bf9265f48ba90d9e7"
     },
     {
       "intent": "P-013.I-05",
-      "feature": "UC-079",
+      "feature": "F-079",
       "kind": "examples",
       "side": "after",
-      "path": "docs/P-013/UC-079/I-05/after/examples-language_config.json",
+      "path": "docs/P-013/F-079/I-05/after/examples-language_config.json",
       "sha256": "ccf91b1ccb0928ab5d1a93fa1015839655783347799bfa7b7e798466cbfaf40e"
     },
     {
       "intent": "P-013.I-05",
-      "feature": "UC-079",
+      "feature": "F-079",
       "kind": "examples",
       "side": "after",
-      "path": "docs/P-013/UC-079/I-05/after/examples-language_labels.json",
+      "path": "docs/P-013/F-079/I-05/after/examples-language_labels.json",
       "sha256": "a4be7e1958065d0a257cc446d6b4d0a159f3bdb748aaba2e57afcb783027a999"
     },
     {
       "intent": "P-013.I-05",
-      "feature": "UC-079",
+      "feature": "F-079",
       "kind": "examples",
       "side": "after",
-      "path": "docs/P-013/UC-079/I-05/after/examples-language_prompt.json",
+      "path": "docs/P-013/F-079/I-05/after/examples-language_prompt.json",
       "sha256": "073b1f5d71014f5edfe4e40d702aa66e161b103a62e3235b5241c3b86547d0f4"
     },
     {
       "intent": "P-013.I-05",
-      "feature": "UC-079",
+      "feature": "F-079",
       "kind": "examples",
       "side": "after",
-      "path": "docs/P-013/UC-079/I-05/after/examples-language_switch.json",
+      "path": "docs/P-013/F-079/I-05/after/examples-language_switch.json",
       "sha256": "2a8dcb7a108cceb4fa6fa1723eb42ada8c84a67a78a5625e96b4867314adcc6d"
     },
     {
       "intent": "P-013.I-05",
-      "feature": "UC-079",
+      "feature": "F-079",
       "kind": "examples",
       "side": "after",
-      "path": "docs/P-013/UC-079/I-05/after/examples-language_wire.json",
+      "path": "docs/P-013/F-079/I-05/after/examples-language_wire.json",
       "sha256": "03ce57b6a3aaec4427111459d19b4e31c5ee5c0022152c82d587ea89f2b165cd"
     },
     {
       "intent": "P-013.I-05",
-      "feature": "UC-079",
+      "feature": "F-079",
       "kind": "examples",
       "side": "after",
-      "path": "docs/P-013/UC-079/I-05/after/examples-language_write.json",
+      "path": "docs/P-013/F-079/I-05/after/examples-language_write.json",
       "sha256": "e3e7e4c99887cc86353393113516fe70d730280649da2a2bcc2591637808d29a"
     },
     {
       "intent": "P-013.I-05",
-      "feature": "UC-079",
+      "feature": "F-079",
       "kind": "contract",
       "side": "after",
-      "path": "docs/P-013/UC-079/I-05/after/model-language_api.json",
+      "path": "docs/P-013/F-079/I-05/after/model-language_api.json",
       "sha256": "b0a970d7f5e0a5f5fbc4407f94301663d8761f9b2251da266a4acebd603de22d"
     },
     {
       "intent": "P-013.I-05",
-      "feature": "UC-079",
+      "feature": "F-079",
       "kind": "contract",
       "side": "after",
-      "path": "docs/P-013/UC-079/I-05/after/model-language_cli_messages.json",
+      "path": "docs/P-013/F-079/I-05/after/model-language_cli_messages.json",
       "sha256": "105b745f1539086808e8f2f64cd3e700534d62707e5ea200f3a57997bb405c55"
     },
     {
       "intent": "P-013.I-05",
-      "feature": "UC-079",
+      "feature": "F-079",
       "kind": "contract",
       "side": "after",
-      "path": "docs/P-013/UC-079/I-05/after/model-language_config.json",
+      "path": "docs/P-013/F-079/I-05/after/model-language_config.json",
       "sha256": "3b5733374177ec65915ebd3ae829f795529da8c593480e836ff02ecc8c19a485"
     },
     {
       "intent": "P-013.I-05",
-      "feature": "UC-079",
+      "feature": "F-079",
       "kind": "contract",
       "side": "after",
-      "path": "docs/P-013/UC-079/I-05/after/model-language_labels.json",
+      "path": "docs/P-013/F-079/I-05/after/model-language_labels.json",
       "sha256": "a507be5889faae7d4a77361e53eb4214ee93fcf85fb0b32701f0d33e964420c2"
     },
     {
       "intent": "P-013.I-05",
-      "feature": "UC-079",
+      "feature": "F-079",
       "kind": "contract",
       "side": "after",
-      "path": "docs/P-013/UC-079/I-05/after/model-language_prompt.json",
+      "path": "docs/P-013/F-079/I-05/after/model-language_prompt.json",
       "sha256": "80ec9ebf540ebc72884b0fd327df2860c981dfd6d9b3bac46b4c53f4359295f0"
     },
     {
       "intent": "P-013.I-05",
-      "feature": "UC-079",
+      "feature": "F-079",
       "kind": "contract",
       "side": "after",
-      "path": "docs/P-013/UC-079/I-05/after/model-language_switch.json",
+      "path": "docs/P-013/F-079/I-05/after/model-language_switch.json",
       "sha256": "eb1e271e25f2d7677dd3c1910fc641e1df66bf7e831ef1d07ae1f67657ac2064"
     },
     {
       "intent": "P-013.I-05",
-      "feature": "UC-079",
+      "feature": "F-079",
       "kind": "contract",
       "side": "after",
-      "path": "docs/P-013/UC-079/I-05/after/model-language_wire.json",
+      "path": "docs/P-013/F-079/I-05/after/model-language_wire.json",
       "sha256": "dd5fea9def066bb64e3b0dd7acb5c480bf02a0feae5cfd463b3d070f0ce9bff9"
     },
     {
       "intent": "P-013.I-05",
-      "feature": "UC-079",
+      "feature": "F-079",
       "kind": "contract",
       "side": "after",
-      "path": "docs/P-013/UC-079/I-05/after/model-language_write.json",
+      "path": "docs/P-013/F-079/I-05/after/model-language_write.json",
       "sha256": "d958fb295846de99967b5015231d8e893da28749a6e323878370a1718bb6fd0c"
     },
     {
       "intent": "P-013.I-06",
-      "feature": "UC-079",
+      "feature": "F-079",
       "kind": "examples",
       "side": "after",
-      "path": "docs/P-013/UC-079/I-06/after/examples-language_api.json",
+      "path": "docs/P-013/F-079/I-06/after/examples-language_api.json",
       "sha256": "8b3636308e0c42bfbc5be5323506743c80a3b2c0a2c4f0ce5234bb7c5f3b640f"
     },
     {
       "intent": "P-013.I-06",
-      "feature": "UC-079",
+      "feature": "F-079",
       "kind": "examples",
       "side": "after",
-      "path": "docs/P-013/UC-079/I-06/after/examples-language_cli_messages.json",
+      "path": "docs/P-013/F-079/I-06/after/examples-language_cli_messages.json",
       "sha256": "657824f8acb5775db228de04bd09b18502c8f70d3e949a0bf9265f48ba90d9e7"
     },
     {
       "intent": "P-013.I-06",
-      "feature": "UC-079",
+      "feature": "F-079",
       "kind": "examples",
       "side": "after",
-      "path": "docs/P-013/UC-079/I-06/after/examples-language_config.json",
+      "path": "docs/P-013/F-079/I-06/after/examples-language_config.json",
       "sha256": "ccf91b1ccb0928ab5d1a93fa1015839655783347799bfa7b7e798466cbfaf40e"
     },
     {
       "intent": "P-013.I-06",
-      "feature": "UC-079",
+      "feature": "F-079",
       "kind": "examples",
       "side": "after",
-      "path": "docs/P-013/UC-079/I-06/after/examples-language_labels.json",
+      "path": "docs/P-013/F-079/I-06/after/examples-language_labels.json",
       "sha256": "a4be7e1958065d0a257cc446d6b4d0a159f3bdb748aaba2e57afcb783027a999"
     },
     {
       "intent": "P-013.I-06",
-      "feature": "UC-079",
+      "feature": "F-079",
       "kind": "examples",
       "side": "after",
-      "path": "docs/P-013/UC-079/I-06/after/examples-language_prompt.json",
+      "path": "docs/P-013/F-079/I-06/after/examples-language_prompt.json",
       "sha256": "073b1f5d71014f5edfe4e40d702aa66e161b103a62e3235b5241c3b86547d0f4"
     },
     {
       "intent": "P-013.I-06",
-      "feature": "UC-079",
+      "feature": "F-079",
       "kind": "examples",
       "side": "after",
-      "path": "docs/P-013/UC-079/I-06/after/examples-language_switch.json",
+      "path": "docs/P-013/F-079/I-06/after/examples-language_switch.json",
       "sha256": "2a8dcb7a108cceb4fa6fa1723eb42ada8c84a67a78a5625e96b4867314adcc6d"
     },
     {
       "intent": "P-013.I-06",
-      "feature": "UC-079",
+      "feature": "F-079",
       "kind": "examples",
       "side": "after",
-      "path": "docs/P-013/UC-079/I-06/after/examples-language_wire.json",
+      "path": "docs/P-013/F-079/I-06/after/examples-language_wire.json",
       "sha256": "03ce57b6a3aaec4427111459d19b4e31c5ee5c0022152c82d587ea89f2b165cd"
     },
     {
       "intent": "P-013.I-06",
-      "feature": "UC-079",
+      "feature": "F-079",
       "kind": "examples",
       "side": "after",
-      "path": "docs/P-013/UC-079/I-06/after/examples-language_write.json",
+      "path": "docs/P-013/F-079/I-06/after/examples-language_write.json",
       "sha256": "e3e7e4c99887cc86353393113516fe70d730280649da2a2bcc2591637808d29a"
     },
     {
       "intent": "P-013.I-06",
-      "feature": "UC-079",
+      "feature": "F-079",
       "kind": "contract",
       "side": "after",
-      "path": "docs/P-013/UC-079/I-06/after/model-language_api.json",
+      "path": "docs/P-013/F-079/I-06/after/model-language_api.json",
       "sha256": "b0a970d7f5e0a5f5fbc4407f94301663d8761f9b2251da266a4acebd603de22d"
     },
     {
       "intent": "P-013.I-06",
-      "feature": "UC-079",
+      "feature": "F-079",
       "kind": "contract",
       "side": "after",
-      "path": "docs/P-013/UC-079/I-06/after/model-language_cli_messages.json",
+      "path": "docs/P-013/F-079/I-06/after/model-language_cli_messages.json",
       "sha256": "105b745f1539086808e8f2f64cd3e700534d62707e5ea200f3a57997bb405c55"
     },
     {
       "intent": "P-013.I-06",
-      "feature": "UC-079",
+      "feature": "F-079",
       "kind": "contract",
       "side": "after",
-      "path": "docs/P-013/UC-079/I-06/after/model-language_config.json",
+      "path": "docs/P-013/F-079/I-06/after/model-language_config.json",
       "sha256": "3b5733374177ec65915ebd3ae829f795529da8c593480e836ff02ecc8c19a485"
     },
     {
       "intent": "P-013.I-06",
-      "feature": "UC-079",
+      "feature": "F-079",
       "kind": "contract",
       "side": "after",
-      "path": "docs/P-013/UC-079/I-06/after/model-language_labels.json",
+      "path": "docs/P-013/F-079/I-06/after/model-language_labels.json",
       "sha256": "a507be5889faae7d4a77361e53eb4214ee93fcf85fb0b32701f0d33e964420c2"
     },
     {
       "intent": "P-013.I-06",
-      "feature": "UC-079",
+      "feature": "F-079",
       "kind": "contract",
       "side": "after",
-      "path": "docs/P-013/UC-079/I-06/after/model-language_prompt.json",
+      "path": "docs/P-013/F-079/I-06/after/model-language_prompt.json",
       "sha256": "80ec9ebf540ebc72884b0fd327df2860c981dfd6d9b3bac46b4c53f4359295f0"
     },
     {
       "intent": "P-013.I-06",
-      "feature": "UC-079",
+      "feature": "F-079",
       "kind": "contract",
       "side": "after",
-      "path": "docs/P-013/UC-079/I-06/after/model-language_switch.json",
+      "path": "docs/P-013/F-079/I-06/after/model-language_switch.json",
       "sha256": "eb1e271e25f2d7677dd3c1910fc641e1df66bf7e831ef1d07ae1f67657ac2064"
     },
     {
       "intent": "P-013.I-06",
-      "feature": "UC-079",
+      "feature": "F-079",
       "kind": "contract",
       "side": "after",
-      "path": "docs/P-013/UC-079/I-06/after/model-language_wire.json",
+      "path": "docs/P-013/F-079/I-06/after/model-language_wire.json",
       "sha256": "dd5fea9def066bb64e3b0dd7acb5c480bf02a0feae5cfd463b3d070f0ce9bff9"
     },
     {
       "intent": "P-013.I-06",
-      "feature": "UC-079",
+      "feature": "F-079",
       "kind": "contract",
       "side": "after",
-      "path": "docs/P-013/UC-079/I-06/after/model-language_write.json",
+      "path": "docs/P-013/F-079/I-06/after/model-language_write.json",
       "sha256": "d958fb295846de99967b5015231d8e893da28749a6e323878370a1718bb6fd0c"
     },
     {
       "intent": "P-013.I-07",
-      "feature": "UC-079",
+      "feature": "F-079",
       "kind": "examples",
       "side": "after",
-      "path": "docs/P-013/UC-079/I-07/after/examples-language_api.json",
+      "path": "docs/P-013/F-079/I-07/after/examples-language_api.json",
       "sha256": "8b3636308e0c42bfbc5be5323506743c80a3b2c0a2c4f0ce5234bb7c5f3b640f"
     },
     {
       "intent": "P-013.I-07",
-      "feature": "UC-079",
+      "feature": "F-079",
       "kind": "examples",
       "side": "after",
-      "path": "docs/P-013/UC-079/I-07/after/examples-language_cli_messages.json",
+      "path": "docs/P-013/F-079/I-07/after/examples-language_cli_messages.json",
       "sha256": "657824f8acb5775db228de04bd09b18502c8f70d3e949a0bf9265f48ba90d9e7"
     },
     {
       "intent": "P-013.I-07",
-      "feature": "UC-079",
+      "feature": "F-079",
       "kind": "examples",
       "side": "after",
-      "path": "docs/P-013/UC-079/I-07/after/examples-language_config.json",
+      "path": "docs/P-013/F-079/I-07/after/examples-language_config.json",
       "sha256": "ccf91b1ccb0928ab5d1a93fa1015839655783347799bfa7b7e798466cbfaf40e"
     },
     {
       "intent": "P-013.I-07",
-      "feature": "UC-079",
+      "feature": "F-079",
       "kind": "examples",
       "side": "after",
-      "path": "docs/P-013/UC-079/I-07/after/examples-language_labels.json",
+      "path": "docs/P-013/F-079/I-07/after/examples-language_labels.json",
       "sha256": "a4be7e1958065d0a257cc446d6b4d0a159f3bdb748aaba2e57afcb783027a999"
     },
     {
       "intent": "P-013.I-07",
-      "feature": "UC-079",
+      "feature": "F-079",
       "kind": "examples",
       "side": "after",
-      "path": "docs/P-013/UC-079/I-07/after/examples-language_prompt.json",
+      "path": "docs/P-013/F-079/I-07/after/examples-language_prompt.json",
       "sha256": "073b1f5d71014f5edfe4e40d702aa66e161b103a62e3235b5241c3b86547d0f4"
     },
     {
       "intent": "P-013.I-07",
-      "feature": "UC-079",
+      "feature": "F-079",
       "kind": "examples",
       "side": "after",
-      "path": "docs/P-013/UC-079/I-07/after/examples-language_switch.json",
+      "path": "docs/P-013/F-079/I-07/after/examples-language_switch.json",
       "sha256": "2a8dcb7a108cceb4fa6fa1723eb42ada8c84a67a78a5625e96b4867314adcc6d"
     },
     {
       "intent": "P-013.I-07",
-      "feature": "UC-079",
+      "feature": "F-079",
       "kind": "examples",
       "side": "after",
-      "path": "docs/P-013/UC-079/I-07/after/examples-language_wire.json",
+      "path": "docs/P-013/F-079/I-07/after/examples-language_wire.json",
       "sha256": "03ce57b6a3aaec4427111459d19b4e31c5ee5c0022152c82d587ea89f2b165cd"
     },
     {
       "intent": "P-013.I-07",
-      "feature": "UC-079",
+      "feature": "F-079",
       "kind": "examples",
       "side": "after",
-      "path": "docs/P-013/UC-079/I-07/after/examples-language_write.json",
+      "path": "docs/P-013/F-079/I-07/after/examples-language_write.json",
       "sha256": "e3e7e4c99887cc86353393113516fe70d730280649da2a2bcc2591637808d29a"
     },
     {
       "intent": "P-013.I-07",
-      "feature": "UC-079",
+      "feature": "F-079",
       "kind": "contract",
       "side": "after",
-      "path": "docs/P-013/UC-079/I-07/after/model-language_api.json",
+      "path": "docs/P-013/F-079/I-07/after/model-language_api.json",
       "sha256": "b0a970d7f5e0a5f5fbc4407f94301663d8761f9b2251da266a4acebd603de22d"
     },
     {
       "intent": "P-013.I-07",
-      "feature": "UC-079",
+      "feature": "F-079",
       "kind": "contract",
       "side": "after",
-      "path": "docs/P-013/UC-079/I-07/after/model-language_cli_messages.json",
+      "path": "docs/P-013/F-079/I-07/after/model-language_cli_messages.json",
       "sha256": "105b745f1539086808e8f2f64cd3e700534d62707e5ea200f3a57997bb405c55"
     },
     {
       "intent": "P-013.I-07",
-      "feature": "UC-079",
+      "feature": "F-079",
       "kind": "contract",
       "side": "after",
-      "path": "docs/P-013/UC-079/I-07/after/model-language_config.json",
+      "path": "docs/P-013/F-079/I-07/after/model-language_config.json",
       "sha256": "3b5733374177ec65915ebd3ae829f795529da8c593480e836ff02ecc8c19a485"
     },
     {
       "intent": "P-013.I-07",
-      "feature": "UC-079",
+      "feature": "F-079",
       "kind": "contract",
       "side": "after",
-      "path": "docs/P-013/UC-079/I-07/after/model-language_labels.json",
+      "path": "docs/P-013/F-079/I-07/after/model-language_labels.json",
       "sha256": "a507be5889faae7d4a77361e53eb4214ee93fcf85fb0b32701f0d33e964420c2"
     },
     {
       "intent": "P-013.I-07",
-      "feature": "UC-079",
+      "feature": "F-079",
       "kind": "contract",
       "side": "after",
-      "path": "docs/P-013/UC-079/I-07/after/model-language_prompt.json",
+      "path": "docs/P-013/F-079/I-07/after/model-language_prompt.json",
       "sha256": "80ec9ebf540ebc72884b0fd327df2860c981dfd6d9b3bac46b4c53f4359295f0"
     },
     {
       "intent": "P-013.I-07",
-      "feature": "UC-079",
+      "feature": "F-079",
       "kind": "contract",
       "side": "after",
-      "path": "docs/P-013/UC-079/I-07/after/model-language_switch.json",
+      "path": "docs/P-013/F-079/I-07/after/model-language_switch.json",
       "sha256": "eb1e271e25f2d7677dd3c1910fc641e1df66bf7e831ef1d07ae1f67657ac2064"
     },
     {
       "intent": "P-013.I-07",
-      "feature": "UC-079",
+      "feature": "F-079",
       "kind": "contract",
       "side": "after",
-      "path": "docs/P-013/UC-079/I-07/after/model-language_wire.json",
+      "path": "docs/P-013/F-079/I-07/after/model-language_wire.json",
       "sha256": "dd5fea9def066bb64e3b0dd7acb5c480bf02a0feae5cfd463b3d070f0ce9bff9"
     },
     {
       "intent": "P-013.I-07",
-      "feature": "UC-079",
+      "feature": "F-079",
       "kind": "contract",
       "side": "after",
-      "path": "docs/P-013/UC-079/I-07/after/model-language_write.json",
+      "path": "docs/P-013/F-079/I-07/after/model-language_write.json",
       "sha256": "d958fb295846de99967b5015231d8e893da28749a6e323878370a1718bb6fd0c"
     },
     {
       "intent": "P-013.I-08",
-      "feature": "UC-079",
+      "feature": "F-079",
       "kind": "examples",
       "side": "after",
-      "path": "docs/P-013/UC-079/I-08/after/examples-language_api.json",
+      "path": "docs/P-013/F-079/I-08/after/examples-language_api.json",
       "sha256": "8b3636308e0c42bfbc5be5323506743c80a3b2c0a2c4f0ce5234bb7c5f3b640f"
     },
     {
       "intent": "P-013.I-08",
-      "feature": "UC-079",
+      "feature": "F-079",
       "kind": "examples",
       "side": "after",
-      "path": "docs/P-013/UC-079/I-08/after/examples-language_cli_messages.json",
+      "path": "docs/P-013/F-079/I-08/after/examples-language_cli_messages.json",
       "sha256": "657824f8acb5775db228de04bd09b18502c8f70d3e949a0bf9265f48ba90d9e7"
     },
     {
       "intent": "P-013.I-08",
-      "feature": "UC-079",
+      "feature": "F-079",
       "kind": "examples",
       "side": "after",
-      "path": "docs/P-013/UC-079/I-08/after/examples-language_config.json",
+      "path": "docs/P-013/F-079/I-08/after/examples-language_config.json",
       "sha256": "ccf91b1ccb0928ab5d1a93fa1015839655783347799bfa7b7e798466cbfaf40e"
     },
     {
       "intent": "P-013.I-08",
-      "feature": "UC-079",
+      "feature": "F-079",
       "kind": "examples",
       "side": "after",
-      "path": "docs/P-013/UC-079/I-08/after/examples-language_labels.json",
+      "path": "docs/P-013/F-079/I-08/after/examples-language_labels.json",
       "sha256": "a4be7e1958065d0a257cc446d6b4d0a159f3bdb748aaba2e57afcb783027a999"
     },
     {
       "intent": "P-013.I-08",
-      "feature": "UC-079",
+      "feature": "F-079",
       "kind": "examples",
       "side": "after",
-      "path": "docs/P-013/UC-079/I-08/after/examples-language_prompt.json",
+      "path": "docs/P-013/F-079/I-08/after/examples-language_prompt.json",
       "sha256": "073b1f5d71014f5edfe4e40d702aa66e161b103a62e3235b5241c3b86547d0f4"
     },
     {
       "intent": "P-013.I-08",
-      "feature": "UC-079",
+      "feature": "F-079",
       "kind": "examples",
       "side": "after",
-      "path": "docs/P-013/UC-079/I-08/after/examples-language_switch.json",
+      "path": "docs/P-013/F-079/I-08/after/examples-language_switch.json",
       "sha256": "2a8dcb7a108cceb4fa6fa1723eb42ada8c84a67a78a5625e96b4867314adcc6d"
     },
     {
       "intent": "P-013.I-08",
-      "feature": "UC-079",
+      "feature": "F-079",
       "kind": "examples",
       "side": "after",
-      "path": "docs/P-013/UC-079/I-08/after/examples-language_wire.json",
+      "path": "docs/P-013/F-079/I-08/after/examples-language_wire.json",
       "sha256": "03ce57b6a3aaec4427111459d19b4e31c5ee5c0022152c82d587ea89f2b165cd"
     },
     {
       "intent": "P-013.I-08",
-      "feature": "UC-079",
+      "feature": "F-079",
       "kind": "examples",
       "side": "after",
-      "path": "docs/P-013/UC-079/I-08/after/examples-language_write.json",
+      "path": "docs/P-013/F-079/I-08/after/examples-language_write.json",
       "sha256": "e3e7e4c99887cc86353393113516fe70d730280649da2a2bcc2591637808d29a"
     },
     {
       "intent": "P-013.I-08",
-      "feature": "UC-079",
+      "feature": "F-079",
       "kind": "contract",
       "side": "after",
-      "path": "docs/P-013/UC-079/I-08/after/model-language_api.json",
+      "path": "docs/P-013/F-079/I-08/after/model-language_api.json",
       "sha256": "b0a970d7f5e0a5f5fbc4407f94301663d8761f9b2251da266a4acebd603de22d"
     },
     {
       "intent": "P-013.I-08",
-      "feature": "UC-079",
+      "feature": "F-079",
       "kind": "contract",
       "side": "after",
-      "path": "docs/P-013/UC-079/I-08/after/model-language_cli_messages.json",
+      "path": "docs/P-013/F-079/I-08/after/model-language_cli_messages.json",
       "sha256": "105b745f1539086808e8f2f64cd3e700534d62707e5ea200f3a57997bb405c55"
     },
     {
       "intent": "P-013.I-08",
-      "feature": "UC-079",
+      "feature": "F-079",
       "kind": "contract",
       "side": "after",
-      "path": "docs/P-013/UC-079/I-08/after/model-language_config.json",
+      "path": "docs/P-013/F-079/I-08/after/model-language_config.json",
       "sha256": "3b5733374177ec65915ebd3ae829f795529da8c593480e836ff02ecc8c19a485"
     },
     {
       "intent": "P-013.I-08",
-      "feature": "UC-079",
+      "feature": "F-079",
       "kind": "contract",
       "side": "after",
-      "path": "docs/P-013/UC-079/I-08/after/model-language_labels.json",
+      "path": "docs/P-013/F-079/I-08/after/model-language_labels.json",
       "sha256": "a507be5889faae7d4a77361e53eb4214ee93fcf85fb0b32701f0d33e964420c2"
     },
     {
       "intent": "P-013.I-08",
-      "feature": "UC-079",
+      "feature": "F-079",
       "kind": "contract",
       "side": "after",
-      "path": "docs/P-013/UC-079/I-08/after/model-language_prompt.json",
+      "path": "docs/P-013/F-079/I-08/after/model-language_prompt.json",
       "sha256": "80ec9ebf540ebc72884b0fd327df2860c981dfd6d9b3bac46b4c53f4359295f0"
     },
     {
       "intent": "P-013.I-08",
-      "feature": "UC-079",
+      "feature": "F-079",
       "kind": "contract",
       "side": "after",
-      "path": "docs/P-013/UC-079/I-08/after/model-language_switch.json",
+      "path": "docs/P-013/F-079/I-08/after/model-language_switch.json",
       "sha256": "eb1e271e25f2d7677dd3c1910fc641e1df66bf7e831ef1d07ae1f67657ac2064"
     },
     {
       "intent": "P-013.I-08",
-      "feature": "UC-079",
+      "feature": "F-079",
       "kind": "contract",
       "side": "after",
-      "path": "docs/P-013/UC-079/I-08/after/model-language_wire.json",
+      "path": "docs/P-013/F-079/I-08/after/model-language_wire.json",
       "sha256": "dd5fea9def066bb64e3b0dd7acb5c480bf02a0feae5cfd463b3d070f0ce9bff9"
     },
     {
       "intent": "P-013.I-08",
-      "feature": "UC-079",
+      "feature": "F-079",
       "kind": "contract",
       "side": "after",
-      "path": "docs/P-013/UC-079/I-08/after/model-language_write.json",
+      "path": "docs/P-013/F-079/I-08/after/model-language_write.json",
       "sha256": "d958fb295846de99967b5015231d8e893da28749a6e323878370a1718bb6fd0c"
     },
     {
       "intent": "P-013.I-09",
-      "feature": "UC-079",
+      "feature": "F-079",
       "kind": "examples",
       "side": "after",
-      "path": "docs/P-013/UC-079/I-09/after/examples-language_api.json",
+      "path": "docs/P-013/F-079/I-09/after/examples-language_api.json",
       "sha256": "8b3636308e0c42bfbc5be5323506743c80a3b2c0a2c4f0ce5234bb7c5f3b640f"
     },
     {
       "intent": "P-013.I-09",
-      "feature": "UC-079",
+      "feature": "F-079",
       "kind": "examples",
       "side": "after",
-      "path": "docs/P-013/UC-079/I-09/after/examples-language_cli_messages.json",
+      "path": "docs/P-013/F-079/I-09/after/examples-language_cli_messages.json",
       "sha256": "657824f8acb5775db228de04bd09b18502c8f70d3e949a0bf9265f48ba90d9e7"
     },
     {
       "intent": "P-013.I-09",
-      "feature": "UC-079",
+      "feature": "F-079",
       "kind": "examples",
       "side": "after",
-      "path": "docs/P-013/UC-079/I-09/after/examples-language_config.json",
+      "path": "docs/P-013/F-079/I-09/after/examples-language_config.json",
       "sha256": "ccf91b1ccb0928ab5d1a93fa1015839655783347799bfa7b7e798466cbfaf40e"
     },
     {
       "intent": "P-013.I-09",
-      "feature": "UC-079",
+      "feature": "F-079",
       "kind": "examples",
       "side": "after",
-      "path": "docs/P-013/UC-079/I-09/after/examples-language_labels.json",
+      "path": "docs/P-013/F-079/I-09/after/examples-language_labels.json",
       "sha256": "a4be7e1958065d0a257cc446d6b4d0a159f3bdb748aaba2e57afcb783027a999"
     },
     {
       "intent": "P-013.I-09",
-      "feature": "UC-079",
+      "feature": "F-079",
       "kind": "examples",
       "side": "after",
-      "path": "docs/P-013/UC-079/I-09/after/examples-language_prompt.json",
+      "path": "docs/P-013/F-079/I-09/after/examples-language_prompt.json",
       "sha256": "073b1f5d71014f5edfe4e40d702aa66e161b103a62e3235b5241c3b86547d0f4"
     },
     {
       "intent": "P-013.I-09",
-      "feature": "UC-079",
+      "feature": "F-079",
       "kind": "examples",
       "side": "after",
-      "path": "docs/P-013/UC-079/I-09/after/examples-language_switch.json",
+      "path": "docs/P-013/F-079/I-09/after/examples-language_switch.json",
       "sha256": "2a8dcb7a108cceb4fa6fa1723eb42ada8c84a67a78a5625e96b4867314adcc6d"
     },
     {
       "intent": "P-013.I-09",
-      "feature": "UC-079",
+      "feature": "F-079",
       "kind": "examples",
       "side": "after",
-      "path": "docs/P-013/UC-079/I-09/after/examples-language_wire.json",
+      "path": "docs/P-013/F-079/I-09/after/examples-language_wire.json",
       "sha256": "03ce57b6a3aaec4427111459d19b4e31c5ee5c0022152c82d587ea89f2b165cd"
     },
     {
       "intent": "P-013.I-09",
-      "feature": "UC-079",
+      "feature": "F-079",
       "kind": "examples",
       "side": "after",
-      "path": "docs/P-013/UC-079/I-09/after/examples-language_write.json",
+      "path": "docs/P-013/F-079/I-09/after/examples-language_write.json",
       "sha256": "e3e7e4c99887cc86353393113516fe70d730280649da2a2bcc2591637808d29a"
     },
     {
       "intent": "P-013.I-09",
-      "feature": "UC-079",
+      "feature": "F-079",
       "kind": "contract",
       "side": "after",
-      "path": "docs/P-013/UC-079/I-09/after/model-language_api.json",
+      "path": "docs/P-013/F-079/I-09/after/model-language_api.json",
       "sha256": "b0a970d7f5e0a5f5fbc4407f94301663d8761f9b2251da266a4acebd603de22d"
     },
     {
       "intent": "P-013.I-09",
-      "feature": "UC-079",
+      "feature": "F-079",
       "kind": "contract",
       "side": "after",
-      "path": "docs/P-013/UC-079/I-09/after/model-language_cli_messages.json",
+      "path": "docs/P-013/F-079/I-09/after/model-language_cli_messages.json",
       "sha256": "105b745f1539086808e8f2f64cd3e700534d62707e5ea200f3a57997bb405c55"
     },
     {
       "intent": "P-013.I-09",
-      "feature": "UC-079",
+      "feature": "F-079",
       "kind": "contract",
       "side": "after",
-      "path": "docs/P-013/UC-079/I-09/after/model-language_config.json",
+      "path": "docs/P-013/F-079/I-09/after/model-language_config.json",
       "sha256": "3b5733374177ec65915ebd3ae829f795529da8c593480e836ff02ecc8c19a485"
     },
     {
       "intent": "P-013.I-09",
-      "feature": "UC-079",
+      "feature": "F-079",
       "kind": "contract",
       "side": "after",
-      "path": "docs/P-013/UC-079/I-09/after/model-language_labels.json",
+      "path": "docs/P-013/F-079/I-09/after/model-language_labels.json",
       "sha256": "a507be5889faae7d4a77361e53eb4214ee93fcf85fb0b32701f0d33e964420c2"
     },
     {
       "intent": "P-013.I-09",
-      "feature": "UC-079",
+      "feature": "F-079",
       "kind": "contract",
       "side": "after",
-      "path": "docs/P-013/UC-079/I-09/after/model-language_prompt.json",
+      "path": "docs/P-013/F-079/I-09/after/model-language_prompt.json",
       "sha256": "80ec9ebf540ebc72884b0fd327df2860c981dfd6d9b3bac46b4c53f4359295f0"
     },
     {
       "intent": "P-013.I-09",
-      "feature": "UC-079",
+      "feature": "F-079",
       "kind": "contract",
       "side": "after",
-      "path": "docs/P-013/UC-079/I-09/after/model-language_switch.json",
+      "path": "docs/P-013/F-079/I-09/after/model-language_switch.json",
       "sha256": "eb1e271e25f2d7677dd3c1910fc641e1df66bf7e831ef1d07ae1f67657ac2064"
     },
     {
       "intent": "P-013.I-09",
-      "feature": "UC-079",
+      "feature": "F-079",
       "kind": "contract",
       "side": "after",
-      "path": "docs/P-013/UC-079/I-09/after/model-language_wire.json",
+      "path": "docs/P-013/F-079/I-09/after/model-language_wire.json",
       "sha256": "dd5fea9def066bb64e3b0dd7acb5c480bf02a0feae5cfd463b3d070f0ce9bff9"
     },
     {
       "intent": "P-013.I-09",
-      "feature": "UC-079",
+      "feature": "F-079",
       "kind": "contract",
       "side": "after",
-      "path": "docs/P-013/UC-079/I-09/after/model-language_write.json",
+      "path": "docs/P-013/F-079/I-09/after/model-language_write.json",
       "sha256": "d958fb295846de99967b5015231d8e893da28749a6e323878370a1718bb6fd0c"
     }
   ],
@@ -2391,7 +2391,7 @@
     "outcomes": [
       {
         "proof": "P-013.PF-01",
-        "useCase": "UC-079",
+        "feature": "F-079",
         "intent": "P-013.I-01",
         "role": "proposal",
         "verdict": "proved",
@@ -2399,7 +2399,7 @@
       },
       {
         "proof": "P-013.PF-02",
-        "useCase": "UC-079",
+        "feature": "F-079",
         "intent": "P-013.I-01",
         "role": "proposal",
         "verdict": "proved",
@@ -2407,7 +2407,7 @@
       },
       {
         "proof": "P-013.PF-03",
-        "useCase": "UC-079",
+        "feature": "F-079",
         "intent": "P-013.I-01",
         "role": "proposal",
         "verdict": "proved",
@@ -2415,7 +2415,7 @@
       },
       {
         "proof": "P-013.PF-04",
-        "useCase": "UC-079",
+        "feature": "F-079",
         "intent": "P-013.I-02",
         "role": "proposal",
         "verdict": "proved",
@@ -2423,7 +2423,7 @@
       },
       {
         "proof": "P-013.PF-05",
-        "useCase": "UC-079",
+        "feature": "F-079",
         "intent": "P-013.I-02",
         "role": "proposal",
         "verdict": "proved",
@@ -2431,7 +2431,7 @@
       },
       {
         "proof": "P-013.PF-06",
-        "useCase": "UC-079",
+        "feature": "F-079",
         "intent": "P-013.I-03",
         "role": "proposal",
         "verdict": "proved",
@@ -2439,7 +2439,7 @@
       },
       {
         "proof": "P-013.PF-07",
-        "useCase": "UC-079",
+        "feature": "F-079",
         "intent": "P-013.I-04",
         "role": "proposal",
         "verdict": "proved",
@@ -2447,7 +2447,7 @@
       },
       {
         "proof": "P-013.PF-08",
-        "useCase": "UC-079",
+        "feature": "F-079",
         "intent": "P-013.I-04",
         "role": "proposal",
         "verdict": "proved",
@@ -2455,7 +2455,7 @@
       },
       {
         "proof": "P-013.PF-09",
-        "useCase": "UC-079",
+        "feature": "F-079",
         "intent": "P-013.I-05",
         "role": "proposal",
         "verdict": "proved",
@@ -2463,7 +2463,7 @@
       },
       {
         "proof": "P-013.PF-10",
-        "useCase": "UC-079",
+        "feature": "F-079",
         "intent": "P-013.I-05",
         "role": "proposal",
         "verdict": "proved",
@@ -2471,7 +2471,7 @@
       },
       {
         "proof": "P-013.PF-11",
-        "useCase": "UC-079",
+        "feature": "F-079",
         "intent": "P-013.I-06",
         "role": "proposal",
         "verdict": "proved",
@@ -2479,7 +2479,7 @@
       },
       {
         "proof": "P-013.PF-12",
-        "useCase": "UC-079",
+        "feature": "F-079",
         "intent": "P-013.I-07",
         "role": "proposal",
         "verdict": "proved",
@@ -2487,7 +2487,7 @@
       },
       {
         "proof": "P-013.PF-13",
-        "useCase": "UC-079",
+        "feature": "F-079",
         "intent": "P-013.I-07",
         "role": "proposal",
         "verdict": "proved",
@@ -2495,7 +2495,7 @@
       },
       {
         "proof": "P-013.PF-14",
-        "useCase": "UC-079",
+        "feature": "F-079",
         "intent": "P-013.I-08",
         "role": "proposal",
         "verdict": "proved",
@@ -2503,7 +2503,7 @@
       },
       {
         "proof": "P-013.PF-15",
-        "useCase": "UC-079",
+        "feature": "F-079",
         "intent": "P-013.I-08",
         "role": "proposal",
         "verdict": "proved",
@@ -2511,7 +2511,7 @@
       },
       {
         "proof": "P-013.PF-16",
-        "useCase": "UC-079",
+        "feature": "F-079",
         "intent": "P-013.I-09",
         "role": "proposal",
         "verdict": "proved",
@@ -2519,7 +2519,7 @@
       },
       {
         "proof": "P-001.PF-04",
-        "useCase": "UC-001",
+        "feature": "F-001",
         "intent": "P-001.I-08",
         "role": "regression",
         "verdict": "proved",
@@ -2527,7 +2527,7 @@
       },
       {
         "proof": "P-001.PF-05",
-        "useCase": "UC-001",
+        "feature": "F-001",
         "intent": "P-001.I-10",
         "role": "regression",
         "verdict": "proved",
@@ -2535,7 +2535,7 @@
       },
       {
         "proof": "P-011.PF-02",
-        "useCase": "UC-001",
+        "feature": "F-001",
         "intent": "P-011.I-02",
         "role": "regression",
         "verdict": "proved",
@@ -2543,7 +2543,7 @@
       },
       {
         "proof": "P-011.PF-03",
-        "useCase": "UC-001",
+        "feature": "F-001",
         "intent": "P-011.I-02",
         "role": "regression",
         "verdict": "proved",
@@ -2551,7 +2551,7 @@
       },
       {
         "proof": "P-011.PF-04",
-        "useCase": "UC-001",
+        "feature": "F-001",
         "intent": "P-011.I-03",
         "role": "regression",
         "verdict": "proved",
@@ -2559,7 +2559,7 @@
       },
       {
         "proof": "P-001.PF-06",
-        "useCase": "UC-002",
+        "feature": "F-002",
         "intent": "P-001.I-12",
         "role": "regression",
         "verdict": "proved",
@@ -2567,107 +2567,107 @@
       },
       {
         "proof": "P-001.PF-07",
-        "useCase": "UC-002",
+        "feature": "F-002",
         "intent": "P-001.I-13",
         "role": "regression",
         "verdict": "proved",
         "passed": true
       },
       {
-        "proof": "UC-003.PF-01",
-        "useCase": "UC-003",
+        "proof": "F-003.PF-01",
+        "feature": "F-003",
         "role": "regression",
         "verdict": "proved",
         "passed": true
       },
       {
-        "proof": "UC-003.PF-02",
-        "useCase": "UC-003",
+        "proof": "F-003.PF-02",
+        "feature": "F-003",
         "role": "regression",
         "verdict": "proved",
         "passed": true
       },
       {
-        "proof": "UC-003.PF-03",
-        "useCase": "UC-003",
+        "proof": "F-003.PF-03",
+        "feature": "F-003",
         "role": "regression",
         "verdict": "proved",
         "passed": true
       },
       {
-        "proof": "UC-003.PF-04",
-        "useCase": "UC-003",
+        "proof": "F-003.PF-04",
+        "feature": "F-003",
         "role": "regression",
         "verdict": "proved",
         "passed": true
       },
       {
-        "proof": "UC-003.PF-05",
-        "useCase": "UC-003",
+        "proof": "F-003.PF-05",
+        "feature": "F-003",
         "role": "regression",
         "verdict": "proved",
         "passed": true
       },
       {
-        "proof": "UC-004.PF-01",
-        "useCase": "UC-004",
+        "proof": "F-004.PF-01",
+        "feature": "F-004",
         "role": "regression",
         "verdict": "proved",
         "passed": true
       },
       {
-        "proof": "UC-004.PF-02",
-        "useCase": "UC-004",
+        "proof": "F-004.PF-02",
+        "feature": "F-004",
         "role": "regression",
         "verdict": "proved",
         "passed": true
       },
       {
-        "proof": "UC-004.PF-03",
-        "useCase": "UC-004",
+        "proof": "F-004.PF-03",
+        "feature": "F-004",
         "role": "regression",
         "verdict": "proved",
         "passed": true
       },
       {
-        "proof": "UC-004.PF-04",
-        "useCase": "UC-004",
+        "proof": "F-004.PF-04",
+        "feature": "F-004",
         "role": "regression",
         "verdict": "proved",
         "passed": true
       },
       {
         "proof": "P-001.PF-08",
-        "useCase": "UC-005",
+        "feature": "F-005",
         "intent": "P-001.I-15",
         "role": "regression",
         "verdict": "proved",
         "passed": true
       },
       {
-        "proof": "UC-006.PF-01",
-        "useCase": "UC-006",
+        "proof": "F-006.PF-01",
+        "feature": "F-006",
         "role": "regression",
         "verdict": "proved",
         "passed": true
       },
       {
-        "proof": "UC-006.PF-02",
-        "useCase": "UC-006",
+        "proof": "F-006.PF-02",
+        "feature": "F-006",
         "role": "regression",
         "verdict": "proved",
         "passed": true
       },
       {
-        "proof": "UC-006.PF-03",
-        "useCase": "UC-006",
+        "proof": "F-006.PF-03",
+        "feature": "F-006",
         "role": "regression",
         "verdict": "proved",
         "passed": true
       },
       {
         "proof": "P-001.PF-11",
-        "useCase": "UC-007",
+        "feature": "F-007",
         "intent": "P-001.I-21",
         "role": "regression",
         "verdict": "proved",
@@ -2675,7 +2675,7 @@
       },
       {
         "proof": "P-001.PF-13",
-        "useCase": "UC-007",
+        "feature": "F-007",
         "intent": "P-001.I-20",
         "role": "regression",
         "verdict": "proved",
@@ -2683,43 +2683,43 @@
       },
       {
         "proof": "P-001.PF-14",
-        "useCase": "UC-007",
+        "feature": "F-007",
         "intent": "P-001.I-22",
         "role": "regression",
         "verdict": "proved",
         "passed": true
       },
       {
-        "proof": "UC-008.PF-01",
-        "useCase": "UC-008",
+        "proof": "F-008.PF-01",
+        "feature": "F-008",
         "role": "regression",
         "verdict": "proved",
         "passed": true
       },
       {
-        "proof": "UC-008.PF-02",
-        "useCase": "UC-008",
+        "proof": "F-008.PF-02",
+        "feature": "F-008",
         "role": "regression",
         "verdict": "proved",
         "passed": true
       },
       {
-        "proof": "UC-008.PF-03",
-        "useCase": "UC-008",
+        "proof": "F-008.PF-03",
+        "feature": "F-008",
         "role": "regression",
         "verdict": "proved",
         "passed": true
       },
       {
-        "proof": "UC-008.PF-04",
-        "useCase": "UC-008",
+        "proof": "F-008.PF-04",
+        "feature": "F-008",
         "role": "regression",
         "verdict": "proved",
         "passed": true
       },
       {
         "proof": "P-001.PF-12",
-        "useCase": "UC-009",
+        "feature": "F-009",
         "intent": "P-001.I-23",
         "role": "regression",
         "verdict": "proved",
@@ -2727,7 +2727,7 @@
       },
       {
         "proof": "P-001.PF-16",
-        "useCase": "UC-009",
+        "feature": "F-009",
         "intent": "P-001.I-24",
         "role": "regression",
         "verdict": "proved",
@@ -2735,7 +2735,7 @@
       },
       {
         "proof": "P-001.PF-17",
-        "useCase": "UC-010",
+        "feature": "F-010",
         "intent": "P-001.I-25",
         "role": "regression",
         "verdict": "proved",
@@ -2743,7 +2743,7 @@
       },
       {
         "proof": "P-011.PF-01",
-        "useCase": "UC-010",
+        "feature": "F-010",
         "intent": "P-011.I-01",
         "role": "regression",
         "verdict": "proved",
@@ -2751,7 +2751,7 @@
       },
       {
         "proof": "P-011.PF-05",
-        "useCase": "UC-010",
+        "feature": "F-010",
         "intent": "P-011.I-04",
         "role": "regression",
         "verdict": "proved",
@@ -2759,7 +2759,7 @@
       },
       {
         "proof": "P-011.PF-09",
-        "useCase": "UC-010",
+        "feature": "F-010",
         "intent": "P-011.I-08",
         "role": "regression",
         "verdict": "evidenced",
@@ -2767,43 +2767,43 @@
       },
       {
         "proof": "P-010.PF-04",
-        "useCase": "UC-011",
+        "feature": "F-011",
         "intent": "P-010.I-04",
         "role": "regression",
         "verdict": "proved",
         "passed": true
       },
       {
-        "proof": "UC-011.PF-01",
-        "useCase": "UC-011",
+        "proof": "F-011.PF-01",
+        "feature": "F-011",
         "role": "regression",
         "verdict": "proved",
         "passed": true
       },
       {
-        "proof": "UC-011.PF-02",
-        "useCase": "UC-011",
+        "proof": "F-011.PF-02",
+        "feature": "F-011",
         "role": "regression",
         "verdict": "proved",
         "passed": true
       },
       {
-        "proof": "UC-011.PF-03",
-        "useCase": "UC-011",
+        "proof": "F-011.PF-03",
+        "feature": "F-011",
         "role": "regression",
         "verdict": "proved",
         "passed": true
       },
       {
-        "proof": "UC-011.PF-04",
-        "useCase": "UC-011",
+        "proof": "F-011.PF-04",
+        "feature": "F-011",
         "role": "regression",
         "verdict": "proved",
         "passed": true
       },
       {
         "proof": "P-010.PF-05",
-        "useCase": "UC-012",
+        "feature": "F-012",
         "intent": "P-010.I-05",
         "role": "regression",
         "verdict": "evidenced",
@@ -2811,43 +2811,43 @@
       },
       {
         "proof": "P-010.PF-20",
-        "useCase": "UC-012",
+        "feature": "F-012",
         "intent": "P-010.I-05",
         "role": "regression",
         "verdict": "evidenced",
         "passed": true
       },
       {
-        "proof": "UC-012.PF-01",
-        "useCase": "UC-012",
+        "proof": "F-012.PF-01",
+        "feature": "F-012",
         "role": "regression",
         "verdict": "proved",
         "passed": true
       },
       {
-        "proof": "UC-012.PF-02",
-        "useCase": "UC-012",
+        "proof": "F-012.PF-02",
+        "feature": "F-012",
         "role": "regression",
         "verdict": "proved",
         "passed": true
       },
       {
-        "proof": "UC-012.PF-03",
-        "useCase": "UC-012",
+        "proof": "F-012.PF-03",
+        "feature": "F-012",
         "role": "regression",
         "verdict": "proved",
         "passed": true
       },
       {
-        "proof": "UC-012.PF-04",
-        "useCase": "UC-012",
+        "proof": "F-012.PF-04",
+        "feature": "F-012",
         "role": "regression",
         "verdict": "proved",
         "passed": true
       },
       {
         "proof": "P-001.PF-18",
-        "useCase": "UC-013",
+        "feature": "F-013",
         "intent": "P-001.I-28",
         "role": "regression",
         "verdict": "proved",
@@ -2855,7 +2855,7 @@
       },
       {
         "proof": "P-010.PF-08",
-        "useCase": "UC-013",
+        "feature": "F-013",
         "intent": "P-010.I-07",
         "role": "regression",
         "verdict": "proved",
@@ -2863,439 +2863,439 @@
       },
       {
         "proof": "P-010.PF-19",
-        "useCase": "UC-013",
+        "feature": "F-013",
         "intent": "P-010.I-16",
         "role": "regression",
         "verdict": "proved",
         "passed": true
       },
       {
-        "proof": "UC-014.PF-01",
-        "useCase": "UC-014",
+        "proof": "F-014.PF-01",
+        "feature": "F-014",
         "role": "regression",
         "verdict": "proved",
         "passed": true
       },
       {
-        "proof": "UC-014.PF-02",
-        "useCase": "UC-014",
+        "proof": "F-014.PF-02",
+        "feature": "F-014",
         "role": "regression",
         "verdict": "proved",
         "passed": true
       },
       {
         "proof": "P-005.PF-01",
-        "useCase": "UC-015",
+        "feature": "F-015",
         "intent": "P-005.I-01",
         "role": "regression",
         "verdict": "proved",
         "passed": true
       },
       {
-        "proof": "UC-015.PF-01",
-        "useCase": "UC-015",
+        "proof": "F-015.PF-01",
+        "feature": "F-015",
         "role": "regression",
         "verdict": "proved",
         "passed": true
       },
       {
-        "proof": "UC-015.PF-02",
-        "useCase": "UC-015",
+        "proof": "F-015.PF-02",
+        "feature": "F-015",
         "role": "regression",
         "verdict": "proved",
         "passed": true
       },
       {
-        "proof": "UC-015.PF-03",
-        "useCase": "UC-015",
+        "proof": "F-015.PF-03",
+        "feature": "F-015",
         "role": "regression",
         "verdict": "proved",
         "passed": true
       },
       {
-        "proof": "UC-015.PF-04",
-        "useCase": "UC-015",
+        "proof": "F-015.PF-04",
+        "feature": "F-015",
         "role": "regression",
         "verdict": "proved",
         "passed": true
       },
       {
-        "proof": "UC-016.PF-01",
-        "useCase": "UC-016",
+        "proof": "F-016.PF-01",
+        "feature": "F-016",
         "role": "regression",
         "verdict": "proved",
         "passed": true
       },
       {
-        "proof": "UC-016.PF-02",
-        "useCase": "UC-016",
+        "proof": "F-016.PF-02",
+        "feature": "F-016",
         "role": "regression",
         "verdict": "proved",
         "passed": true
       },
       {
-        "proof": "UC-017.PF-01",
-        "useCase": "UC-017",
+        "proof": "F-017.PF-01",
+        "feature": "F-017",
         "role": "regression",
         "verdict": "proved",
         "passed": true
       },
       {
-        "proof": "UC-017.PF-02",
-        "useCase": "UC-017",
+        "proof": "F-017.PF-02",
+        "feature": "F-017",
         "role": "regression",
         "verdict": "proved",
         "passed": true
       },
       {
-        "proof": "UC-018.PF-01",
-        "useCase": "UC-018",
+        "proof": "F-018.PF-01",
+        "feature": "F-018",
         "role": "regression",
         "verdict": "proved",
         "passed": true
       },
       {
-        "proof": "UC-018.PF-02",
-        "useCase": "UC-018",
+        "proof": "F-018.PF-02",
+        "feature": "F-018",
         "role": "regression",
         "verdict": "proved",
         "passed": true
       },
       {
-        "proof": "UC-019.PF-01",
-        "useCase": "UC-019",
+        "proof": "F-019.PF-01",
+        "feature": "F-019",
         "role": "regression",
         "verdict": "proved",
         "passed": true
       },
       {
-        "proof": "UC-019.PF-02",
-        "useCase": "UC-019",
+        "proof": "F-019.PF-02",
+        "feature": "F-019",
         "role": "regression",
         "verdict": "proved",
         "passed": true
       },
       {
-        "proof": "UC-020.PF-01",
-        "useCase": "UC-020",
+        "proof": "F-020.PF-01",
+        "feature": "F-020",
         "role": "regression",
         "verdict": "proved",
         "passed": true
       },
       {
-        "proof": "UC-020.PF-02",
-        "useCase": "UC-020",
+        "proof": "F-020.PF-02",
+        "feature": "F-020",
         "role": "regression",
         "verdict": "proved",
         "passed": true
       },
       {
-        "proof": "UC-020.PF-03",
-        "useCase": "UC-020",
+        "proof": "F-020.PF-03",
+        "feature": "F-020",
         "role": "regression",
         "verdict": "proved",
         "passed": true
       },
       {
-        "proof": "UC-021.PF-01",
-        "useCase": "UC-021",
+        "proof": "F-021.PF-01",
+        "feature": "F-021",
         "role": "regression",
         "verdict": "proved",
         "passed": true
       },
       {
-        "proof": "UC-021.PF-02",
-        "useCase": "UC-021",
+        "proof": "F-021.PF-02",
+        "feature": "F-021",
         "role": "regression",
         "verdict": "proved",
         "passed": true
       },
       {
-        "proof": "UC-021.PF-03",
-        "useCase": "UC-021",
+        "proof": "F-021.PF-03",
+        "feature": "F-021",
         "role": "regression",
         "verdict": "proved",
         "passed": true
       },
       {
-        "proof": "UC-022.PF-01",
-        "useCase": "UC-022",
+        "proof": "F-022.PF-01",
+        "feature": "F-022",
         "role": "regression",
         "verdict": "proved",
         "passed": true
       },
       {
-        "proof": "UC-022.PF-02",
-        "useCase": "UC-022",
+        "proof": "F-022.PF-02",
+        "feature": "F-022",
         "role": "regression",
         "verdict": "proved",
         "passed": true
       },
       {
-        "proof": "UC-023.PF-01",
-        "useCase": "UC-023",
+        "proof": "F-023.PF-01",
+        "feature": "F-023",
         "role": "regression",
         "verdict": "proved",
         "passed": true
       },
       {
-        "proof": "UC-024.PF-01",
-        "useCase": "UC-024",
+        "proof": "F-024.PF-01",
+        "feature": "F-024",
         "role": "regression",
         "verdict": "proved",
         "passed": true
       },
       {
-        "proof": "UC-024.PF-02",
-        "useCase": "UC-024",
+        "proof": "F-024.PF-02",
+        "feature": "F-024",
         "role": "regression",
         "verdict": "proved",
         "passed": true
       },
       {
-        "proof": "UC-024.PF-03",
-        "useCase": "UC-024",
+        "proof": "F-024.PF-03",
+        "feature": "F-024",
         "role": "regression",
         "verdict": "proved",
         "passed": true
       },
       {
-        "proof": "UC-024.PF-04",
-        "useCase": "UC-024",
+        "proof": "F-024.PF-04",
+        "feature": "F-024",
         "role": "regression",
         "verdict": "proved",
         "passed": true
       },
       {
-        "proof": "UC-024.PF-05",
-        "useCase": "UC-024",
+        "proof": "F-024.PF-05",
+        "feature": "F-024",
         "role": "regression",
         "verdict": "proved",
         "passed": true
       },
       {
-        "proof": "UC-024.PF-06",
-        "useCase": "UC-024",
+        "proof": "F-024.PF-06",
+        "feature": "F-024",
         "role": "regression",
         "verdict": "proved",
         "passed": true
       },
       {
-        "proof": "UC-024.PF-07",
-        "useCase": "UC-024",
+        "proof": "F-024.PF-07",
+        "feature": "F-024",
         "role": "regression",
         "verdict": "proved",
         "passed": true
       },
       {
         "proof": "P-005.PF-02",
-        "useCase": "UC-025",
+        "feature": "F-025",
         "intent": "P-005.I-02",
         "role": "regression",
         "verdict": "proved",
         "passed": true
       },
       {
-        "proof": "UC-025.PF-02",
-        "useCase": "UC-025",
+        "proof": "F-025.PF-02",
+        "feature": "F-025",
         "role": "regression",
         "verdict": "proved",
         "passed": true
       },
       {
-        "proof": "UC-025.PF-03",
-        "useCase": "UC-025",
+        "proof": "F-025.PF-03",
+        "feature": "F-025",
         "role": "regression",
         "verdict": "proved",
         "passed": true
       },
       {
-        "proof": "UC-025.PF-04",
-        "useCase": "UC-025",
+        "proof": "F-025.PF-04",
+        "feature": "F-025",
         "role": "regression",
         "verdict": "proved",
         "passed": true
       },
       {
-        "proof": "UC-025.PF-05",
-        "useCase": "UC-025",
+        "proof": "F-025.PF-05",
+        "feature": "F-025",
         "role": "regression",
         "verdict": "proved",
         "passed": true
       },
       {
         "proof": "P-010.PF-14",
-        "useCase": "UC-026",
+        "feature": "F-026",
         "intent": "P-010.I-11",
         "role": "regression",
         "verdict": "proved",
         "passed": true
       },
       {
-        "proof": "UC-026.PF-01",
-        "useCase": "UC-026",
+        "proof": "F-026.PF-01",
+        "feature": "F-026",
         "role": "regression",
         "verdict": "proved",
         "passed": true
       },
       {
-        "proof": "UC-026.PF-02",
-        "useCase": "UC-026",
+        "proof": "F-026.PF-02",
+        "feature": "F-026",
         "role": "regression",
         "verdict": "proved",
         "passed": true
       },
       {
-        "proof": "UC-026.PF-03",
-        "useCase": "UC-026",
+        "proof": "F-026.PF-03",
+        "feature": "F-026",
         "role": "regression",
         "verdict": "proved",
         "passed": true
       },
       {
-        "proof": "UC-026.PF-04",
-        "useCase": "UC-026",
+        "proof": "F-026.PF-04",
+        "feature": "F-026",
         "role": "regression",
         "verdict": "proved",
         "passed": true
       },
       {
-        "proof": "UC-026.PF-05",
-        "useCase": "UC-026",
+        "proof": "F-026.PF-05",
+        "feature": "F-026",
         "role": "regression",
         "verdict": "proved",
         "passed": true
       },
       {
-        "proof": "UC-027.PF-01",
-        "useCase": "UC-027",
+        "proof": "F-027.PF-01",
+        "feature": "F-027",
         "role": "regression",
         "verdict": "proved",
         "passed": true
       },
       {
-        "proof": "UC-027.PF-02",
-        "useCase": "UC-027",
+        "proof": "F-027.PF-02",
+        "feature": "F-027",
         "role": "regression",
         "verdict": "proved",
         "passed": true
       },
       {
-        "proof": "UC-027.PF-03",
-        "useCase": "UC-027",
+        "proof": "F-027.PF-03",
+        "feature": "F-027",
         "role": "regression",
         "verdict": "proved",
         "passed": true
       },
       {
-        "proof": "UC-028.PF-01",
-        "useCase": "UC-028",
+        "proof": "F-028.PF-01",
+        "feature": "F-028",
         "role": "regression",
         "verdict": "proved",
         "passed": true
       },
       {
-        "proof": "UC-029.PF-01",
-        "useCase": "UC-029",
+        "proof": "F-029.PF-01",
+        "feature": "F-029",
         "role": "regression",
         "verdict": "proved",
         "passed": true
       },
       {
-        "proof": "UC-029.PF-02",
-        "useCase": "UC-029",
+        "proof": "F-029.PF-02",
+        "feature": "F-029",
         "role": "regression",
         "verdict": "proved",
         "passed": true
       },
       {
         "proof": "P-010.PF-17",
-        "useCase": "UC-030",
+        "feature": "F-030",
         "intent": "P-010.I-14",
         "role": "regression",
         "verdict": "proved",
         "passed": true
       },
       {
-        "proof": "UC-030.PF-01",
-        "useCase": "UC-030",
+        "proof": "F-030.PF-01",
+        "feature": "F-030",
         "role": "regression",
         "verdict": "proved",
         "passed": true
       },
       {
-        "proof": "UC-030.PF-02",
-        "useCase": "UC-030",
+        "proof": "F-030.PF-02",
+        "feature": "F-030",
         "role": "regression",
         "verdict": "proved",
         "passed": true
       },
       {
-        "proof": "UC-030.PF-03",
-        "useCase": "UC-030",
+        "proof": "F-030.PF-03",
+        "feature": "F-030",
         "role": "regression",
         "verdict": "proved",
         "passed": true
       },
       {
-        "proof": "UC-030.PF-04",
-        "useCase": "UC-030",
+        "proof": "F-030.PF-04",
+        "feature": "F-030",
         "role": "regression",
         "verdict": "proved",
         "passed": true
       },
       {
-        "proof": "UC-031.PF-01",
-        "useCase": "UC-031",
+        "proof": "F-031.PF-01",
+        "feature": "F-031",
         "role": "regression",
         "verdict": "proved",
         "passed": true
       },
       {
-        "proof": "UC-031.PF-02",
-        "useCase": "UC-031",
+        "proof": "F-031.PF-02",
+        "feature": "F-031",
         "role": "regression",
         "verdict": "proved",
         "passed": true
       },
       {
-        "proof": "UC-031.PF-03",
-        "useCase": "UC-031",
+        "proof": "F-031.PF-03",
+        "feature": "F-031",
         "role": "regression",
         "verdict": "proved",
         "passed": true
       },
       {
-        "proof": "UC-032.PF-01",
-        "useCase": "UC-032",
+        "proof": "F-032.PF-01",
+        "feature": "F-032",
         "role": "regression",
         "verdict": "proved",
         "passed": true
       },
       {
-        "proof": "UC-032.PF-02",
-        "useCase": "UC-032",
+        "proof": "F-032.PF-02",
+        "feature": "F-032",
         "role": "regression",
         "verdict": "proved",
         "passed": true
       },
       {
-        "proof": "UC-034.PF-01",
-        "useCase": "UC-034",
+        "proof": "F-034.PF-01",
+        "feature": "F-034",
         "role": "regression",
         "verdict": "proved",
         "passed": true
       },
       {
-        "proof": "UC-034.PF-02",
-        "useCase": "UC-034",
+        "proof": "F-034.PF-02",
+        "feature": "F-034",
         "role": "regression",
         "verdict": "proved",
         "passed": true
       },
       {
         "proof": "P-010.PF-06",
-        "useCase": "UC-035",
+        "feature": "F-035",
         "intent": "P-010.I-06",
         "role": "regression",
         "verdict": "evidenced",
@@ -3303,7 +3303,7 @@
       },
       {
         "proof": "P-010.PF-07",
-        "useCase": "UC-035",
+        "feature": "F-035",
         "intent": "P-010.I-06",
         "role": "regression",
         "verdict": "evidenced",
@@ -3311,22 +3311,22 @@
       },
       {
         "proof": "P-004.PF-05",
-        "useCase": "UC-036",
+        "feature": "F-036",
         "intent": "P-004.I-05",
         "role": "regression",
         "verdict": "evidenced",
         "passed": true
       },
       {
-        "proof": "UC-037.PF-01",
-        "useCase": "UC-037",
+        "proof": "F-037.PF-01",
+        "feature": "F-037",
         "role": "regression",
         "verdict": "proved",
         "passed": true
       },
       {
         "proof": "P-001.PF-26",
-        "useCase": "UC-039",
+        "feature": "F-039",
         "intent": "P-001.I-40",
         "role": "regression",
         "verdict": "proved",
@@ -3334,7 +3334,7 @@
       },
       {
         "proof": "P-010.PF-15",
-        "useCase": "UC-040",
+        "feature": "F-040",
         "intent": "P-010.I-12",
         "role": "regression",
         "verdict": "proved",
@@ -3342,7 +3342,7 @@
       },
       {
         "proof": "P-011.PF-06",
-        "useCase": "UC-040",
+        "feature": "F-040",
         "intent": "P-011.I-05",
         "role": "regression",
         "verdict": "proved",
@@ -3350,7 +3350,7 @@
       },
       {
         "proof": "P-011.PF-07",
-        "useCase": "UC-040",
+        "feature": "F-040",
         "intent": "P-011.I-06",
         "role": "regression",
         "verdict": "proved",
@@ -3358,7 +3358,7 @@
       },
       {
         "proof": "P-012.PF-07",
-        "useCase": "UC-040",
+        "feature": "F-040",
         "intent": "P-012.I-06",
         "role": "regression",
         "verdict": "proved",
@@ -3366,7 +3366,7 @@
       },
       {
         "proof": "P-012.PF-08",
-        "useCase": "UC-040",
+        "feature": "F-040",
         "intent": "P-012.I-06",
         "role": "regression",
         "verdict": "proved",
@@ -3374,7 +3374,7 @@
       },
       {
         "proof": "P-012.PF-09",
-        "useCase": "UC-040",
+        "feature": "F-040",
         "intent": "P-012.I-07",
         "role": "regression",
         "verdict": "proved",
@@ -3382,7 +3382,7 @@
       },
       {
         "proof": "P-012.PF-10",
-        "useCase": "UC-040",
+        "feature": "F-040",
         "intent": "P-012.I-08",
         "role": "regression",
         "verdict": "proved",
@@ -3390,7 +3390,7 @@
       },
       {
         "proof": "P-012.PF-11",
-        "useCase": "UC-040",
+        "feature": "F-040",
         "intent": "P-012.I-09",
         "role": "regression",
         "verdict": "proved",
@@ -3398,7 +3398,7 @@
       },
       {
         "proof": "P-012.PF-12",
-        "useCase": "UC-040",
+        "feature": "F-040",
         "intent": "P-012.I-10",
         "role": "regression",
         "verdict": "proved",
@@ -3406,7 +3406,7 @@
       },
       {
         "proof": "P-012.PF-13",
-        "useCase": "UC-040",
+        "feature": "F-040",
         "intent": "P-012.I-11",
         "role": "regression",
         "verdict": "proved",
@@ -3414,7 +3414,7 @@
       },
       {
         "proof": "P-012.PF-14",
-        "useCase": "UC-040",
+        "feature": "F-040",
         "intent": "P-012.I-12",
         "role": "regression",
         "verdict": "proved",
@@ -3422,92 +3422,92 @@
       },
       {
         "proof": "P-012.PF-15",
-        "useCase": "UC-040",
+        "feature": "F-040",
         "intent": "P-012.I-13",
         "role": "regression",
         "verdict": "proved",
         "passed": true
       },
       {
-        "proof": "UC-040.PF-01",
-        "useCase": "UC-040",
+        "proof": "F-040.PF-01",
+        "feature": "F-040",
         "role": "regression",
         "verdict": "proved",
         "passed": true
       },
       {
-        "proof": "UC-040.PF-02",
-        "useCase": "UC-040",
+        "proof": "F-040.PF-02",
+        "feature": "F-040",
         "role": "regression",
         "verdict": "proved",
         "passed": true
       },
       {
-        "proof": "UC-041.PF-01",
-        "useCase": "UC-041",
+        "proof": "F-041.PF-01",
+        "feature": "F-041",
         "role": "regression",
         "verdict": "proved",
         "passed": true
       },
       {
-        "proof": "UC-041.PF-02",
-        "useCase": "UC-041",
+        "proof": "F-041.PF-02",
+        "feature": "F-041",
         "role": "regression",
         "verdict": "proved",
         "passed": true
       },
       {
-        "proof": "UC-041.PF-03",
-        "useCase": "UC-041",
+        "proof": "F-041.PF-03",
+        "feature": "F-041",
         "role": "regression",
         "verdict": "proved",
         "passed": true
       },
       {
-        "proof": "UC-041.PF-04",
-        "useCase": "UC-041",
+        "proof": "F-041.PF-04",
+        "feature": "F-041",
         "role": "regression",
         "verdict": "proved",
         "passed": true
       },
       {
-        "proof": "UC-041.PF-05",
-        "useCase": "UC-041",
+        "proof": "F-041.PF-05",
+        "feature": "F-041",
         "role": "regression",
         "verdict": "proved",
         "passed": true
       },
       {
-        "proof": "UC-041.PF-06",
-        "useCase": "UC-041",
+        "proof": "F-041.PF-06",
+        "feature": "F-041",
         "role": "regression",
         "verdict": "proved",
         "passed": true
       },
       {
-        "proof": "UC-041.PF-07",
-        "useCase": "UC-041",
+        "proof": "F-041.PF-07",
+        "feature": "F-041",
         "role": "regression",
         "verdict": "proved",
         "passed": true
       },
       {
-        "proof": "UC-042.PF-01",
-        "useCase": "UC-042",
+        "proof": "F-042.PF-01",
+        "feature": "F-042",
         "role": "regression",
         "verdict": "proved",
         "passed": true
       },
       {
-        "proof": "UC-042.PF-02",
-        "useCase": "UC-042",
+        "proof": "F-042.PF-02",
+        "feature": "F-042",
         "role": "regression",
         "verdict": "proved",
         "passed": true
       },
       {
         "proof": "P-005.PF-03",
-        "useCase": "UC-043",
+        "feature": "F-043",
         "intent": "P-005.I-03",
         "role": "regression",
         "verdict": "proved",
@@ -3515,50 +3515,50 @@
       },
       {
         "proof": "P-005.PF-04",
-        "useCase": "UC-043",
+        "feature": "F-043",
         "intent": "P-005.I-04",
         "role": "regression",
         "verdict": "proved",
         "passed": true
       },
       {
-        "proof": "UC-043.PF-01",
-        "useCase": "UC-043",
+        "proof": "F-043.PF-01",
+        "feature": "F-043",
         "role": "regression",
         "verdict": "proved",
         "passed": true
       },
       {
-        "proof": "UC-044.PF-01",
-        "useCase": "UC-044",
+        "proof": "F-044.PF-01",
+        "feature": "F-044",
         "role": "regression",
         "verdict": "proved",
         "passed": true
       },
       {
-        "proof": "UC-044.PF-02",
-        "useCase": "UC-044",
+        "proof": "F-044.PF-02",
+        "feature": "F-044",
         "role": "regression",
         "verdict": "proved",
         "passed": true
       },
       {
-        "proof": "UC-044.PF-03",
-        "useCase": "UC-044",
+        "proof": "F-044.PF-03",
+        "feature": "F-044",
         "role": "regression",
         "verdict": "proved",
         "passed": true
       },
       {
-        "proof": "UC-044.PF-04",
-        "useCase": "UC-044",
+        "proof": "F-044.PF-04",
+        "feature": "F-044",
         "role": "regression",
         "verdict": "proved",
         "passed": true
       },
       {
         "proof": "P-010.PF-16",
-        "useCase": "UC-045",
+        "feature": "F-045",
         "intent": "P-010.I-13",
         "role": "regression",
         "verdict": "proved",
@@ -3566,7 +3566,7 @@
       },
       {
         "proof": "P-001.PF-01",
-        "useCase": "UC-046",
+        "feature": "F-046",
         "intent": "P-001.I-03",
         "role": "regression",
         "verdict": "proved",
@@ -3574,7 +3574,7 @@
       },
       {
         "proof": "P-001.PF-02",
-        "useCase": "UC-046",
+        "feature": "F-046",
         "intent": "P-001.I-03",
         "role": "regression",
         "verdict": "proved",
@@ -3582,7 +3582,7 @@
       },
       {
         "proof": "P-001.PF-03",
-        "useCase": "UC-046",
+        "feature": "F-046",
         "intent": "P-001.I-04",
         "role": "regression",
         "verdict": "proved",
@@ -3590,7 +3590,7 @@
       },
       {
         "proof": "P-004.PF-02",
-        "useCase": "UC-046",
+        "feature": "F-046",
         "intent": "P-004.I-02",
         "role": "regression",
         "verdict": "proved",
@@ -3598,7 +3598,7 @@
       },
       {
         "proof": "P-004.PF-03",
-        "useCase": "UC-046",
+        "feature": "F-046",
         "intent": "P-004.I-03",
         "role": "regression",
         "verdict": "proved",
@@ -3606,7 +3606,7 @@
       },
       {
         "proof": "P-001.PF-09",
-        "useCase": "UC-047",
+        "feature": "F-047",
         "intent": "P-001.I-17",
         "role": "regression",
         "verdict": "proved",
@@ -3614,7 +3614,7 @@
       },
       {
         "proof": "P-001.PF-10",
-        "useCase": "UC-047",
+        "feature": "F-047",
         "intent": "P-001.I-18",
         "role": "regression",
         "verdict": "proved",
@@ -3622,7 +3622,7 @@
       },
       {
         "proof": "P-001.PF-15",
-        "useCase": "UC-048",
+        "feature": "F-048",
         "intent": "P-001.I-19",
         "role": "regression",
         "verdict": "proved",
@@ -3630,7 +3630,7 @@
       },
       {
         "proof": "P-011.PF-08",
-        "useCase": "UC-048",
+        "feature": "F-048",
         "intent": "P-011.I-07",
         "role": "regression",
         "verdict": "proved",
@@ -3638,7 +3638,7 @@
       },
       {
         "proof": "P-001.PF-19",
-        "useCase": "UC-049",
+        "feature": "F-049",
         "intent": "P-001.I-30",
         "role": "regression",
         "verdict": "proved",
@@ -3646,7 +3646,7 @@
       },
       {
         "proof": "P-001.PF-20",
-        "useCase": "UC-049",
+        "feature": "F-049",
         "intent": "P-001.I-31",
         "role": "regression",
         "verdict": "proved",
@@ -3654,7 +3654,7 @@
       },
       {
         "proof": "P-001.PF-21",
-        "useCase": "UC-049",
+        "feature": "F-049",
         "intent": "P-001.I-32",
         "role": "regression",
         "verdict": "proved",
@@ -3662,7 +3662,7 @@
       },
       {
         "proof": "P-001.PF-22",
-        "useCase": "UC-049",
+        "feature": "F-049",
         "intent": "P-001.I-33",
         "role": "regression",
         "verdict": "proved",
@@ -3670,7 +3670,7 @@
       },
       {
         "proof": "P-004.PF-01",
-        "useCase": "UC-049",
+        "feature": "F-049",
         "intent": "P-004.I-01",
         "role": "regression",
         "verdict": "proved",
@@ -3678,7 +3678,7 @@
       },
       {
         "proof": "P-001.PF-23",
-        "useCase": "UC-050",
+        "feature": "F-050",
         "intent": "P-001.I-34",
         "role": "regression",
         "verdict": "proved",
@@ -3686,7 +3686,7 @@
       },
       {
         "proof": "P-001.PF-24",
-        "useCase": "UC-050",
+        "feature": "F-050",
         "intent": "P-001.I-35",
         "role": "regression",
         "verdict": "proved",
@@ -3694,7 +3694,7 @@
       },
       {
         "proof": "P-001.PF-25",
-        "useCase": "UC-050",
+        "feature": "F-050",
         "intent": "P-001.I-36",
         "role": "regression",
         "verdict": "proved",
@@ -3702,7 +3702,7 @@
       },
       {
         "proof": "P-004.PF-04",
-        "useCase": "UC-050",
+        "feature": "F-050",
         "intent": "P-004.I-04",
         "role": "regression",
         "verdict": "proved",
@@ -3710,7 +3710,7 @@
       },
       {
         "proof": "P-004.PF-06",
-        "useCase": "UC-054",
+        "feature": "F-054",
         "intent": "P-004.I-06",
         "role": "regression",
         "verdict": "proved",
@@ -3718,7 +3718,7 @@
       },
       {
         "proof": "P-004.PF-07",
-        "useCase": "UC-054",
+        "feature": "F-054",
         "intent": "P-004.I-07",
         "role": "regression",
         "verdict": "proved",
@@ -3726,7 +3726,7 @@
       },
       {
         "proof": "P-004.PF-08",
-        "useCase": "UC-054",
+        "feature": "F-054",
         "intent": "P-004.I-08",
         "role": "regression",
         "verdict": "proved",
@@ -3734,7 +3734,7 @@
       },
       {
         "proof": "P-004.PF-09",
-        "useCase": "UC-054",
+        "feature": "F-054",
         "intent": "P-004.I-09",
         "role": "regression",
         "verdict": "proved",
@@ -3742,7 +3742,7 @@
       },
       {
         "proof": "P-004.PF-10",
-        "useCase": "UC-054",
+        "feature": "F-054",
         "intent": "P-004.I-10",
         "role": "regression",
         "verdict": "proved",
@@ -3750,7 +3750,7 @@
       },
       {
         "proof": "P-004.PF-11",
-        "useCase": "UC-054",
+        "feature": "F-054",
         "intent": "P-004.I-11",
         "role": "regression",
         "verdict": "proved",
@@ -3758,7 +3758,7 @@
       },
       {
         "proof": "P-010.PF-09",
-        "useCase": "UC-054",
+        "feature": "F-054",
         "intent": "P-010.I-08",
         "role": "regression",
         "verdict": "proved",
@@ -3766,7 +3766,7 @@
       },
       {
         "proof": "P-012.PF-01",
-        "useCase": "UC-076",
+        "feature": "F-076",
         "intent": "P-012.I-01",
         "role": "regression",
         "verdict": "proved",
@@ -3774,7 +3774,7 @@
       },
       {
         "proof": "P-012.PF-02",
-        "useCase": "UC-076",
+        "feature": "F-076",
         "intent": "P-012.I-02",
         "role": "regression",
         "verdict": "proved",
@@ -3782,7 +3782,7 @@
       },
       {
         "proof": "P-012.PF-03",
-        "useCase": "UC-076",
+        "feature": "F-076",
         "intent": "P-012.I-02",
         "role": "regression",
         "verdict": "proved",
@@ -3790,7 +3790,7 @@
       },
       {
         "proof": "P-012.PF-04",
-        "useCase": "UC-076",
+        "feature": "F-076",
         "intent": "P-012.I-03",
         "role": "regression",
         "verdict": "proved",
@@ -3798,7 +3798,7 @@
       },
       {
         "proof": "P-012.PF-05",
-        "useCase": "UC-076",
+        "feature": "F-076",
         "intent": "P-012.I-04",
         "role": "regression",
         "verdict": "proved",
@@ -3806,7 +3806,7 @@
       },
       {
         "proof": "P-012.PF-06",
-        "useCase": "UC-076",
+        "feature": "F-076",
         "intent": "P-012.I-05",
         "role": "regression",
         "verdict": "proved",
@@ -3814,7 +3814,7 @@
       },
       {
         "proof": "P-010.PF-01",
-        "useCase": "UC-077",
+        "feature": "F-077",
         "intent": "P-010.I-01",
         "role": "regression",
         "verdict": "proved",
@@ -3822,7 +3822,7 @@
       },
       {
         "proof": "P-010.PF-02",
-        "useCase": "UC-077",
+        "feature": "F-077",
         "intent": "P-010.I-02",
         "role": "regression",
         "verdict": "proved",
@@ -3830,7 +3830,7 @@
       },
       {
         "proof": "P-010.PF-03",
-        "useCase": "UC-077",
+        "feature": "F-077",
         "intent": "P-010.I-03",
         "role": "regression",
         "verdict": "proved",
@@ -3838,7 +3838,7 @@
       },
       {
         "proof": "P-010.PF-10",
-        "useCase": "UC-077",
+        "feature": "F-077",
         "intent": "P-010.I-09",
         "role": "regression",
         "verdict": "proved",
@@ -3846,7 +3846,7 @@
       },
       {
         "proof": "P-010.PF-11",
-        "useCase": "UC-077",
+        "feature": "F-077",
         "intent": "P-010.I-09",
         "role": "regression",
         "verdict": "proved",
@@ -3854,7 +3854,7 @@
       },
       {
         "proof": "P-010.PF-12",
-        "useCase": "UC-077",
+        "feature": "F-077",
         "intent": "P-010.I-09",
         "role": "regression",
         "verdict": "proved",
@@ -3862,7 +3862,7 @@
       },
       {
         "proof": "P-010.PF-18",
-        "useCase": "UC-077",
+        "feature": "F-077",
         "intent": "P-010.I-15",
         "role": "regression",
         "verdict": "evidenced",
@@ -3870,7 +3870,7 @@
       },
       {
         "proof": "P-010.PF-13",
-        "useCase": "UC-078",
+        "feature": "F-078",
         "intent": "P-010.I-10",
         "role": "regression",
         "verdict": "proved",
@@ -3880,8 +3880,8 @@
     "regressions": [],
     "replacedStillPass": [],
     "unproved": [
-      "UC-033",
-      "UC-038"
+      "F-033",
+      "F-038"
     ],
     "enginesAgree": true
   },

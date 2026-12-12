@@ -4,7 +4,7 @@
   "name": "The review box says so",
   "description": "A Playwright test covers the review box naming who read the proposal in translation.",
   "intent": "P-022.I-09",
-  "useCase": "UC-087",
+  "feature": "F-087",
   "model": "translate_ui_tests",
   "subject": "translate_ui_tests",
   "check": {

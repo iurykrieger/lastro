@@ -105,15 +105,15 @@ function FlashBar() {
   );
 }
 
-export function Layout({ section, children }: { section: "proposals" | "usecases"; children: ReactNode }) {
+export function Layout({ section, children }: { section: "proposals" | "features"; children: ReactNode }) {
   const nav = [
     { key: "proposals", label: t("Proposals") },
-    { key: "usecases", label: t("Use cases") },
+    { key: "features", label: t("Features") },
   ] as const;
   return (
     <div className="min-h-screen">
       <header className="sticky top-0 z-40 border-b bg-background/90 backdrop-blur">
-        <div className="mx-auto flex h-14 max-w-7xl items-center gap-3 px-4">
+        <div className="mx-auto flex min-h-14 max-w-7xl flex-wrap items-center gap-x-3 gap-y-2 px-4 py-2 sm:h-14 sm:flex-nowrap sm:py-0">
           <a href={href("proposals")} className="flex items-center gap-2 font-semibold">
             <span className="flex size-6 items-center justify-center rounded bg-brass text-[11px] font-bold text-white" aria-hidden>
               L

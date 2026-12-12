@@ -4,7 +4,7 @@
   "name": "whoami in the TS, Go and .NET CLIs prints the SDK's reviewer",
   "description": "Each CLI's `whoami` prints exactly { reviewer, avatar, source }, the same as the SDK's findReviewer on that machine, for every source, with no email or token.",
   "intent": "P-014.I-09",
-  "useCase": "UC-085",
+  "feature": "F-085",
   "model": "whoami_parity",
   "subject": "whoami_parity",
   "check": {

@@ -4,7 +4,7 @@
   "name": "The tests that keep it true exist",
   "description": "The plugin's tests cover the first opening, the system browser and the fallback through the real CLI, and the review app's Playwright tests run against lastro ui.",
   "intent": "P-012.I-13",
-  "useCase": "UC-040",
+  "feature": "F-040",
   "model": "ui_tests",
   "subject": "ui_tests",
   "check": {

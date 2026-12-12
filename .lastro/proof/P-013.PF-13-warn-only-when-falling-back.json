@@ -4,7 +4,7 @@
   "name": "Warn only when falling back",
   "description": "The fallback warning appears exactly when the project's language is not one Lastro ships.",
   "intent": "P-013.I-07",
-  "useCase": "UC-079",
+  "feature": "F-079",
   "model": "language_config",
   "subject": "language_config",
   "check": {

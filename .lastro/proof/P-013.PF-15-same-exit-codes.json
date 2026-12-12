@@ -4,7 +4,7 @@
   "name": "Same exit codes in every language",
   "description": "A failing command exits with the same code whatever the language.",
   "intent": "P-013.I-08",
-  "useCase": "UC-079",
+  "feature": "F-079",
   "model": "language_cli_messages",
   "subject": "language_cli_messages",
   "check": {

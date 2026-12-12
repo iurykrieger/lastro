@@ -4,7 +4,7 @@
   "name": "Only BCP 47 tags are written",
   "description": "Writing the language is refused exactly when the value is not a BCP 47 tag.",
   "intent": "P-013.I-01",
-  "useCase": "UC-079",
+  "feature": "F-079",
   "model": "language_write",
   "subject": "language_write",
   "check": {

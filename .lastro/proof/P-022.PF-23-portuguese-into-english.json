@@ -4,7 +4,7 @@
   "name": "Portuguese into English",
   "description": "A pt-BR text in an en-US project is translated.",
   "intent": "P-022.I-05",
-  "useCase": "UC-087",
+  "feature": "F-087",
   "model": "translate_need",
   "subject": "translate_need",
   "check": {

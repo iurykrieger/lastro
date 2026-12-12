@@ -31,7 +31,7 @@ code / production traces ──────── verify ───┤──▶ T
 | [`plugins/lastro`](plugins/lastro) | Plugin for Claude Code and Codex: each implementation proposal becomes intents the user reviews like a pull request; approved intents become proofs in the repository, and the code is checked against them when the agent stops, with a progress board. Install in Claude Code with `/plugin marketplace add iurykrieger/lastro` and `/plugin install lastro@lastro`; this repository enables it for itself in `.claude/settings.json`. |
 | [`plugins/lastro-board`](plugins/lastro-board) | Claude Code mod: a pane beside the chat with each intent's approvals and each proof passing live (from `lastro prove --stream`), a band above the prompt and toasts. |
 | [`apps/sandbox`](apps/sandbox) | Interactive sandbox built with shadcn/ui: the prose and its intents, the generated code, and a contrast section that proves one against the other live, in both engines. |
-| [`apps/review`](apps/review) | Web app built with shadcn/ui to browse the use cases, their proofs and the proposals, and to review intents together like a pull request: a diff per use case, approvals per reviewer under the policy, decisions and threads. It reads and writes `.lastro/` through the TypeScript SDK. |
+| [`apps/review`](apps/review) | Web app built with shadcn/ui to browse the features, their proofs and the proposals, and to review intents together like a pull request: a diff per feature, approvals per reviewer under the policy, decisions and threads. It reads and writes `.lastro/` through the TypeScript SDK. |
 | [`apps/docs`](apps/docs) | Developer docs site built with shadcn/ui: getting started, concepts, the CLI, examples for every SDK, and interactive examples that run the real SDK and the WASM prover in the browser. Its examples run in CI, so the docs stay true. Published at [iurykrieger.github.io/lastro](https://iurykrieger.github.io/lastro/). |
 
 ## Quick start
@@ -112,7 +112,7 @@ The AI steps run on the Anthropic API when `ANTHROPIC_API_KEY` is set. Otherwise
 writes the request (instructions, data and JSON Schema) to `.lastro/llm/`, exits 3, and the calling agent
 answers with its own model and runs the command again. No API key or harness-specific plugin is needed.
 
-Every use case of the framework, with its complete current behavior, has its own file in [`.lastro/usecases/`](.lastro/usecases), and changes are written as proposals in [`.lastro/proposals/`](.lastro/proposals). Everything the framework generates lives in `.lastro/`.
+Every feature of the framework, with its complete current behavior, has its own file in [`.lastro/features/`](.lastro/features), and changes are written as proposals in [`.lastro/proposals/`](.lastro/proposals). Everything the framework generates lives in `.lastro/`.
 
 See [`DESIGN.md`](DESIGN.md) for the semantics of each verdict and where proof stops.
 

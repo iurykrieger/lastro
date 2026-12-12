@@ -4,7 +4,7 @@
   "name": "Approval survives the note",
   "description": "An approval or answer that completes the review approves the proposal even with the read in translation noted.",
   "intent": "P-022.I-09",
-  "useCase": "UC-087",
+  "feature": "F-087",
   "model": "translated_review",
   "subject": "translated_review",
   "check": {

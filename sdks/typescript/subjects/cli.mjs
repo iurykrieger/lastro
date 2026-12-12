@@ -1,4 +1,4 @@
-// The TypeScript CLI's decision cores (UC-030, UC-031, UC-032, UC-037, UC-043) as subjects Lastro can prove: each
+// The TypeScript CLI's decision cores (F-030, F-031, F-032, F-037, F-043) as subjects Lastro can prove: each
 // export takes a model's inputs and runs the real CLI (dist/src/cli.js, in process) on a throwaway workspace, answering
 // the LLM steps by handoff. The models are in .lastro/models/.
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
@@ -14,8 +14,8 @@ const MODEL = { name: "toy", inputs: { x: { type: "int", min: 0, max: 9 } }, out
 const PROSE = "Return the input unchanged.";
 const EXTRACTION = {
   name: "Echo", slug: "echo", description: "The code echoes its input.", decisions: [], notPromised: [],
-  intents: [{ slug: "echo-input", name: "Echo the input", description: "y is always x.", change: "add", useCase: "echo", provability: "formal", beyondProofReason: "none", quote: PROSE, replaces: [] }],
-  useCases: [{ slug: "echo", change: "add", name: "Echo", after: "The code returns its input unchanged." }],
+  intents: [{ slug: "echo-input", name: "Echo the input", description: "y is always x.", change: "add", feature: "echo", provability: "formal", beyondProofReason: "none", quote: PROSE, replaces: [] }],
+  features: [{ slug: "echo", change: "add", name: "Echo", after: "The code returns its input unchanged." }],
 };
 const PROOF = (intent) => ({
   intent, slug: "y-is-x", name: "y is x", description: "y is always x.", model: "toy", subject: "toy", kind: "clause",
@@ -56,7 +56,7 @@ async function derived(c) {
   if (r.code !== 0) throw new Error(`derive failed: ${JSON.stringify(r.body)}`);
 }
 
-// UC-030: one JSON object per command, and the exit code says what happened.
+// F-030: one JSON object per command, and the exit code says what happened.
 export async function cliExits({ situation }) {
   return withRoot(async (c) => {
     let r;
@@ -83,7 +83,7 @@ export async function cliExits({ situation }) {
   });
 }
 
-// UC-031: LLM steps handed to the calling agent through request and answer files.
+// F-031: LLM steps handed to the calling agent through request and answer files.
 export async function handoff({ answered, rerun }) {
   return withRoot(async (c) => {
     await c.cli("init", "--model", join(c.root, "model.json"));
@@ -106,7 +106,7 @@ export async function handoff({ answered, rerun }) {
   });
 }
 
-// UC-032: extracting from one section of a document.
+// F-032: extracting from one section of a document.
 export async function section({ heading, nested }) {
   return withRoot(async (c) => {
     await c.cli("init", "--model", join(c.root, "model.json"));
@@ -119,7 +119,7 @@ export async function section({ heading, nested }) {
   });
 }
 
-// UC-037: the code under proof is a JavaScript module export.
+// F-037: the code under proof is a JavaScript module export.
 export async function subjectModule({ exportName }) {
   return withRoot(async (c) => {
     await derived(c);
@@ -129,7 +129,7 @@ export async function subjectModule({ exportName }) {
   });
 }
 
-// UC-043: prove --stream prints one event per line and ends with the same result.
+// F-043: prove --stream prints one event per line and ends with the same result.
 export async function stream({ codeOk }) {
   return withRoot(async (c) => {
     await derived(c);

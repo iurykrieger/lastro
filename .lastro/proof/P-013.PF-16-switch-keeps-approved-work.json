@@ -4,7 +4,7 @@
   "name": "Switching keeps approved work",
   "description": "Changing the language of a workspace with an approved, proved proposal leaves its file byte for byte and keeps it approved.",
   "intent": "P-013.I-09",
-  "useCase": "UC-079",
+  "feature": "F-079",
   "model": "language_switch",
   "subject": "language_switch",
   "check": {

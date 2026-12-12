@@ -1,1 +1,50 @@
-{"name":"translate_cache","inputs":{"visit":{"type":"enum","values":["first","again","changed"]},"storage":{"type":"enum","values":["kept","refused"]},"scope":{"type":"enum","values":["proposal","usecase","proposals","usecases"]}},"outputs":{"engineCalls":{"type":"int","min":0,"max":9},"translated":{"type":"bool"},"filesSame":{"type":"bool"},"sent":{"type":"int","min":0,"max":9},"keptOutsideBrowser":{"type":"bool"}}}
+{
+  "name": "translate_cache",
+  "inputs": {
+    "visit": {
+      "type": "enum",
+      "values": [
+        "first",
+        "again",
+        "changed"
+      ]
+    },
+    "storage": {
+      "type": "enum",
+      "values": [
+        "kept",
+        "refused"
+      ]
+    },
+    "scope": {
+      "type": "enum",
+      "values": [
+        "proposal",
+        "feature",
+        "proposals",
+        "features"
+      ]
+    }
+  },
+  "outputs": {
+    "engineCalls": {
+      "type": "int",
+      "min": 0,
+      "max": 9
+    },
+    "translated": {
+      "type": "bool"
+    },
+    "filesSame": {
+      "type": "bool"
+    },
+    "sent": {
+      "type": "int",
+      "min": 0,
+      "max": 9
+    },
+    "keptOutsideBrowser": {
+      "type": "bool"
+    }
+  }
+}

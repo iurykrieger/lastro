@@ -1,1 +1,21 @@
-{ "name": "board_notation", "inputs": { "written": { "type": "bool", "label": "the plugin wrote the notation" }, "sameProposal": { "type": "bool", "label": "for the current proposal" } }, "outputs": { "opensNotation": { "type": "bool" }, "oneRowPerProof": { "type": "bool" } } }
+{
+  "name": "board_notation",
+  "inputs": {
+    "written": {
+      "type": "bool",
+      "label": "the plugin wrote the notation"
+    },
+    "sameProposal": {
+      "type": "bool",
+      "label": "for the current proposal"
+    }
+  },
+  "outputs": {
+    "opensNotation": {
+      "type": "bool"
+    },
+    "oneRowPerProof": {
+      "type": "bool"
+    }
+  }
+}

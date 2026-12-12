@@ -3,7 +3,7 @@ using System.Text.RegularExpressions;
 
 namespace Lastro;
 
-/// <summary>What a configured language tag gives (P-013, UC-079).</summary>
+/// <summary>What a configured language tag gives (P-013, F-079).</summary>
 /// <param name="Language">The project's language, as configured (en-US when unset).</param>
 /// <param name="Texts">The language Lastro's own texts are shown in: the configured one when shipped, en-US otherwise.</param>
 /// <param name="Ai">The language the AI steps write in: always the configured one.</param>

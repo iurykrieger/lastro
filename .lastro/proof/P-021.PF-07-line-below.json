@@ -4,7 +4,7 @@
   "name": "The line below turns green once the next stage is reached",
   "description": "The line below a stage is green once the next stage is reached, gray before, and there is none under the last.",
   "intent": "P-021.I-02",
-  "useCase": "UC-084",
+  "feature": "F-084",
   "model": "stage_look",
   "subject": "stage_look",
   "check": {

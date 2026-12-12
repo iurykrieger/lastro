@@ -1,1 +1,45 @@
-{"name":"release_version","inputs":{"major":{"type":"int","min":0,"max":3},"minor":{"type":"int","min":0,"max":3},"patch":{"type":"int","min":0,"max":3},"bump":{"type":"enum","values":["patch","minor","major"]}},"outputs":{"major":{"type":"int","min":0,"max":4},"minor":{"type":"int","min":0,"max":4},"patch":{"type":"int","min":0,"max":4}}}
+{
+  "name": "release_version",
+  "inputs": {
+    "major": {
+      "type": "int",
+      "min": 0,
+      "max": 3
+    },
+    "minor": {
+      "type": "int",
+      "min": 0,
+      "max": 3
+    },
+    "patch": {
+      "type": "int",
+      "min": 0,
+      "max": 3
+    },
+    "bump": {
+      "type": "enum",
+      "values": [
+        "patch",
+        "minor",
+        "major"
+      ]
+    }
+  },
+  "outputs": {
+    "major": {
+      "type": "int",
+      "min": 0,
+      "max": 4
+    },
+    "minor": {
+      "type": "int",
+      "min": 0,
+      "max": 4
+    },
+    "patch": {
+      "type": "int",
+      "min": 0,
+      "max": 4
+    }
+  }
+}

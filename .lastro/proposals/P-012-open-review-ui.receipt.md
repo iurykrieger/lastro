@@ -6,7 +6,7 @@ Ships the review app with the CLI as lastro ui, and has the plugin open it in th
 
 ## Use cases
 
-### ➕ UC-076 Serve the review UI from the CLI (add)
+### ➕ F-076 Serve the review UI from the CLI (add)
 
 - After: The lastro npm package ships the review app as a built static site. lastro ui [<P>] serves it with the review API over the workspace in .lastro/, on 127.0.0.1 only, on the first free port from 5175, and prints {url, pid} as JSON with the proposal page's address. One server runs per workspace: a second lastro ui reuses it through .lastro/plugin/ui.json. The server stops after 30 minutes without a request. The Go and .NET CLIs start the same server through the TS CLI when Node is installed and otherwise print how to start it.
 - **P-012.I-01** `approved` The lastro npm package includes the review app as a built static site.
@@ -16,7 +16,7 @@ Ships the review app with the CLI as lastro ui, and has the plugin open it in th
 - **P-012.I-05** `approved` The Go and .NET CLIs start the same server through the TS CLI when Node is installed, and otherwise print how to start it.
 - Gains: P-012.PF-01, P-012.PF-02, P-012.PF-03, P-012.PF-04, P-012.PF-05, P-012.PF-06
 
-### ✏️ UC-040 Review intents like a pull request (modify)
+### ✏️ F-040 Review intents like a pull request (modify)
 
 - Before: The plugin's propose skill has the agent write the change as prose in .lastro/proposals/<id>-<slug>.md, run lastro propose (answering handoffs itself), show the user the review the plugin renders as Markdown (the PostToolUse hook adds it to the agent's context after the first lastro command that shows a new or re-extracted proposal in a session, and a one-line summary after later ones; lastro-plugin.mjs review prints it), then ask the user every open decision and, per intent, shown with the existing proofs it replaces, approve, request changes (amend) or reject, recording only the user's answers with lastro review --as <user>, until lastro status is ready; then lastro derive writes the proposal's proofs. The PreToolUse hook makes every lastro review command that approves, answers, amends or rejects show a Claude Code permission prompt, and denies it in both harnesses when --as names an agent (claude, codex, agent, assistant, ai, bot). With a policy above one approval the board shows each intent's approvals out of the required number and the proposal waits for the other reviewers. An intent that came back to review after an approval is shown with its previous wording next to the new one, added and removed words marked and the reason (its text changed, or it only moved to another use case), in the plugin's Markdown review and in the review app.
 - After: The plugin's propose skill has the agent write the change as prose in .lastro/proposals/<id>-<slug>.md and run lastro propose (answering handoffs itself). Whenever a lastro command leaves a proposal with intents or decisions waiting for the reviewer (a new proposal, a re-extraction, or a derivation that sends intents back), the PostToolUse hook starts lastro ui for that proposal and tells the agent to open its address in the browser built into its app (such as Claude Desktop's) and wait; when the agent has no browser of its own the hook opens the address in the system's default browser. It opens the page once per proposal and again only when something new waits. The agent does not ask decisions and intents in the chat: it says in one line that the review is open, with the address, and waits. The reviewer approves, amends, rejects and answers in the UI, which records each action through the SDK as the reviewer (LASTRO_REVIEWER or git, never an agent's name); once lastro status shows the review complete, lastro derive writes the proposal's proofs and implementation starts, the gate refusing source edits until then. When the UI cannot start (no Node, or no free port), the hook says so and the chat review is used: the plugin renders the review as Markdown, the agent asks the user every open decision and, per intent with the proofs it replaces, approve, request changes (amend) or reject, recording only the user's answers with lastro review --as <user>. The PreToolUse hook makes every lastro review command that approves, answers, amends or rejects show a Claude Code permission prompt, and denies it in both harnesses when --as names an agent (claude, codex, agent, assistant, ai, bot). With a policy above one approval the board shows each intent's approvals out of the required number and the proposal waits for the other reviewers.
@@ -67,7 +67,7 @@ Ships the review app with the CLI as lastro ui, and has the plugin open it in th
 
 147 use-case proof(s) ran; 0 failed. Engines agree: yes.
 
-- Unproved use cases (no proofs yet): UC-033, UC-035, UC-038, UC-045
+- Unproved use cases (no proofs yet): F-033, F-035, F-038, F-045
 
 ## Decisions
 

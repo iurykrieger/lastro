@@ -1,5 +1,5 @@
 /**
- * Translation in the reviewer's browser (P-022, UC-087). It is a reading aid of the review app, not a step of the
+ * Translation in the reviewer's browser (P-022, F-087). It is a reading aid of the review app, not a step of the
  * Lastro framework: nothing here writes to `.lastro/`, and no text is sent to a server.
  *
  * The engine is the browser's built-in translator (Chrome's on-device Translator API) when it has one for the pair,
@@ -111,7 +111,7 @@ const KEEP = [
   /```[\s\S]*?```/g, // code blocks
   /`[^`\n]+`/g, // code spans (commands, paths, LSL)
   /https?:\/\/\S+/g, // links
-  /\b(?:P|UC)-\d+(?:\.(?:I|PF)-\d+)?\b/g, // proposal, use case, intent and proof ids
+  /\b(?:P|F)-\d+(?:\.(?:I|PF)-\d+)?\b/g, // proposal, feature, intent and proof ids
   /\b(?:I|PF)-\d+\b/g, // short intent and proof ids
   /\b[DT]\d+\b/g, // decisions and threads
 ];

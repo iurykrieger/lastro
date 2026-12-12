@@ -4,7 +4,7 @@
   "name": "An existing tag fails and changes nothing",
   "description": "When the new version's tag already exists, the release script fails and no manifest changes.",
   "intent": "P-020.I-05",
-  "useCase": "UC-100",
+  "feature": "F-100",
   "model": "release_run",
   "subject": "release_run",
   "check": {

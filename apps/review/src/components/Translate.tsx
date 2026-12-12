@@ -1,10 +1,10 @@
-// The Translate button and the mark of a page shown in translation (P-022, UC-087). Original texts never change:
+// The Translate button and the mark of a page shown in translation (P-022, F-087). Original texts never change:
 // the button only changes how this browser shows them.
 import { Languages, Loader2 } from "lucide-react";
 import { Button } from "@lastro/ui/components/ui/button";
 import { t } from "@/lib/i18n";
 import { useTranslationControls } from "@/lib/translation";
-export { proposalTexts, useCaseTexts } from "@/lib/texts";
+export { proposalTexts, featureTexts } from "@/lib/texts";
 import { cn } from "@/lib/utils";
 
 /**

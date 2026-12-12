@@ -85,7 +85,7 @@ export function ThreadView({ p, t, showTarget }: { p: Proposal; t: Thread; showT
   );
 }
 
-/** The threads on one thing (an intent, a use case, the prose), and a button to start one. */
+/** The threads on one thing (an intent, a feature, the prose), and a button to start one. */
 export function Threads({ p, on, startLabel }: { p: Proposal; on: string; startLabel?: string }) {
   const { act, reviewer } = useWorkspace();
   const [composing, setComposing] = useState(false);

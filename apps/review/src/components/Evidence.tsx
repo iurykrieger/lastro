@@ -24,11 +24,11 @@ export function Evidence({ p, it }: { p: Proposal; it: ProposalIntent }) {
   const { data } = useWorkspace();
   const e = useMemo<IntentEvidence | undefined>(() => {
     try {
-      return intentEvidence(p, it.id, data?.useCases ?? []);
+      return intentEvidence(p, it.id, data?.features ?? []);
     } catch {
       return undefined;
     }
-  }, [p, it.id, data?.useCases]);
+  }, [p, it.id, data?.features]);
   if (!e || it.status === "rejected") return null;
   const unexpected = (p.unexpected ?? []).filter((u) => u.intent === it.id);
   const judgment = judgmentIntents(p).includes(it.id) && !!p.lastRun;

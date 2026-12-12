@@ -1,7 +1,7 @@
 import { A, C, Callout, Code, CodeTabs, DataTable, H1, H2, H3, Lead, Ol, P, Ul } from "@/components/doc";
 import { Badge } from "@lastro/ui/components/ui/badge";
 import { Pipeline } from "@/components/Pipeline";
-import { OUT, PROOF, USECASE } from "@/content/outputs";
+import { OUT, PROOF, FEATURE } from "@/content/outputs";
 import { ClauseAnatomy, SamplingPlayground } from "@/live/shipping";
 
 // ---------------------------------------------------------------------------
@@ -21,16 +21,16 @@ export function ConceptPipeline() {
       <DataTable
         head={["Stage", "Takes", "Returns", "CLI"]}
         rows={[
-          ["Propose", "prose and the current use cases", "a proposal: intents that add, change or remove use cases, and decisions", <C>lastro propose prose.md</C>],
+          ["Propose", "prose and the current features", "a proposal: intents that add, change or remove features, and decisions", <C>lastro propose prose.md</C>],
           ["Review", "the proposal, a reviewer name", "the proposal, with verdicts; approved under a hash once nothing is pending", <C>lastro review P-001 --as ana …</C>],
           ["Derive", "an approved proposal", "proofs for the approved intents, or decisions when they contradict", <C>lastro derive P-001</C>],
-          ["Prove", "the proofs, the use cases' proofs and the code", "a verdict per proof, regressions, a receipt and feedback", <C>lastro prove P-001 ./code.js</C>],
-          ["Apply", "a proved proposal", "the use cases with their new descriptions and proofs", <C>lastro apply P-001</C>],
+          ["Prove", "the proofs, the features' proofs and the code", "a verdict per proof, regressions, a receipt and feedback", <C>lastro prove P-001 ./code.js</C>],
+          ["Apply", "a proved proposal", "the features with their new descriptions and proofs", <C>lastro apply P-001</C>],
         ]}
       />
       <P>
         Under the CLI sits the engine the library exposes: <C>createLastro</C> runs the same steps (<C>plan</C>, <C>review</C>, <C>spec</C>, <C>prove</C>) over one
-        intent artifact in memory, without use cases or a workspace. The rest of these concept pages describe that engine; the proposal layer reuses it for every
+        intent artifact in memory, without features or a workspace. The rest of these concept pages describe that engine; the proposal layer reuses it for every
         proof it runs.
       </P>
 
@@ -67,7 +67,7 @@ export function ConceptPipeline() {
   lastro prove P-001 ./decide.js && break                # exit 0: every proof passes
   lastro feedback P-001                                  # failures + counterexamples → back to the agent
 done
-lastro apply P-001                                       # the proofs join their use cases`}
+lastro apply P-001                                       # the proofs join their features`}
       />
       <Callout kind="note" title="Harness-agnostic by design">
         Nothing in the SDKs depends on a specific agent product. New surfaces (an MCP server, an IDE panel, a CI step) wrap <C>createLastro</C> or call the CLI.
@@ -77,13 +77,13 @@ lastro apply P-001                                       # the proofs join their
 }
 
 // ---------------------------------------------------------------------------
-// Use cases and proposals
+// Features and proposals
 // ---------------------------------------------------------------------------
 
 const PROPOSAL_INTENT = `{
   "id": "P-002.I-01",
   "change": "modify",
-  "useCase": "UC-001",
+  "feature": "F-001",
   "name": "Free shipping from 80",
   "description": "An order with a subtotal of 80 or more pays no shipping.",
   "provability": "formal",
@@ -96,9 +96,9 @@ const PROPOSAL_INTENT = `{
 export function ConceptProposals() {
   return (
     <>
-      <H1>Use cases and proposals</H1>
+      <H1>Features and proposals</H1>
       <Lead>
-        Your application is a list of use cases, each guarded by proofs. Every change is a proposal whose intents add, change or remove use cases, and whose proofs
+        Your application is a list of features, each guarded by proofs. Every change is a proposal whose intents add, change or remove features, and whose proofs
         join them once they pass.
       </Lead>
 
@@ -107,39 +107,39 @@ export function ConceptProposals() {
       <DataTable
         head={["Entity", "Id", "Where it lives", "What it is"]}
         rows={[
-          ["Use case", <C>UC-001</C>, <C>.lastro/usecases/UC-001-&lt;slug&gt;.json</C>, "One behavior of the application, described as the code implements it, with the proofs that guard it."],
+          ["Feature", <C>F-001</C>, <C>.lastro/features/F-001-&lt;slug&gt;.json</C>, "One behavior of the application, described as the code implements it, with the proofs that guard it."],
           ["Proposal", <C>P-001</C>, <C>.lastro/proposals/P-001-&lt;slug&gt;.json</C>, "One change: its prose, the intents extracted from it, decisions, review threads and proofs."],
-          ["Intent", <C>P-001.I-01</C>, "inside its proposal", "Adds, modifies or removes one use case, in natural language. People approve, amend or reject it."],
-          ["Proof", <C>P-001.PF-01</C>, <>in its proposal, then <C>.lastro/proof/P-001.PF-01-&lt;slug&gt;.json</C></>, <>A clause or a scenario derived from one approved intent, or straight from an established use case (<C>UC-003.PF-01</C>). Once it passes, it is a regression test of its use case.</>],
+          ["Intent", <C>P-001.I-01</C>, "inside its proposal", "Adds, modifies or removes one feature, in natural language. People approve, amend or reject it."],
+          ["Proof", <C>P-001.PF-01</C>, <>in its proposal, then <C>.lastro/proof/P-001.PF-01-&lt;slug&gt;.json</C></>, <>A clause or a scenario derived from one approved intent, or straight from an established feature (<C>F-003.PF-01</C>). Once it passes, it is a regression test of its feature.</>],
         ]}
       />
-      <P>Ids are never reused. A proof keeps the id it was born with, so a use case's history reads straight from its proofs.</P>
+      <P>Ids are never reused. A proof keeps the id it was born with, so a feature's history reads straight from its proofs.</P>
 
-      <H2>A use case</H2>
+      <H2>A feature</H2>
       <P>
-        After the quickstart's <C>lastro apply P-001</C>, the shipping rule is one use case with four proofs, each in its own file in <C>.lastro/proof/</C>. Every
+        After the quickstart's <C>lastro apply P-001</C>, the shipping rule is one feature with four proofs, each in its own file in <C>.lastro/proof/</C>. Every
         later proposal runs them as regression tests.
       </P>
-      <Code lang="json" title=".lastro/usecases/UC-001-charge-shipping.json" code={USECASE} />
+      <Code lang="json" title=".lastro/features/F-001-charge-shipping.json" code={FEATURE} />
       <Code lang="json" title=".lastro/proof/P-001.PF-01-free-from-100.json" code={PROOF} />
 
-      <H2>Intents change use cases</H2>
+      <H2>Intents change features</H2>
       <P>
-        <C>lastro propose</C> sends the prose together with every use case (its description and its proofs) to the extractor. Each intent it returns says what it does
-        to which use case:
+        <C>lastro propose</C> sends the prose together with every feature (its description and its proofs) to the extractor. Each intent it returns says what it does
+        to which feature:
       </P>
       <DataTable
         head={["change", "Meaning", "replaces"]}
         rows={[
-          [<C>add</C>, "A new use case. The proposal gives it a name, a slug and its description after the change.", "empty"],
-          [<C>modify</C>, "Changes what an existing use case does. The proposal shows its description before and after.", "the proofs that stop holding, each with a reason"],
-          [<C>remove</C>, "The use case goes away.", "every proof of the use case, filled in by Lastro"],
+          [<C>add</C>, "A new feature. The proposal gives it a name, a slug and its description after the change.", "empty"],
+          [<C>modify</C>, "Changes what an existing feature does. The proposal shows its description before and after.", "the proofs that stop holding, each with a reason"],
+          [<C>remove</C>, "The feature goes away.", "every proof of the feature, filled in by Lastro"],
         ]}
       />
       <Code lang="json" title="an intent that moves the threshold" code={PROPOSAL_INTENT} />
       <P>
         <C>replaces</C> is the only way a proof stops running. Reviewers see it next to the intent (<C>⚠ replaces P-001.PF-01</C>), so dropping a regression test is
-        something people approve, never something an LLM decides. Every other proof of the use case keeps running.
+        something people approve, never something an LLM decides. Every other proof of the feature keeps running.
       </P>
 
       <H2>Review, like a pull request</H2>
@@ -156,15 +156,15 @@ $ lastro review P-002 --as bruno resolve T1
 $ lastro review P-002 --as bruno approve I-01`}
       />
       <P>
-        Amending an intent can make the use case's new description stale: <C>review rewrite</C> writes it again, and <C>review recombine</C> asks the LLM to recombine
+        Amending an intent can make the feature's new description stale: <C>review rewrite</C> writes it again, and <C>review recombine</C> asks the LLM to recombine
         the approved intents into one description.
       </P>
 
       <H2>Approval is bound to a baseline</H2>
       <P>
-        A proposal is read against the use cases as they were: their ids, slugs, names and descriptions hash to a <strong>baseline</strong>. Once nothing is pending,
+        A proposal is read against the features as they were: their ids, slugs, names and descriptions hash to a <strong>baseline</strong>. Once nothing is pending,
         the proposal is approved under a SHA-256 hash of its reviewed content, which includes that baseline. If another proposal is applied first and changes those
-        use cases, Lastro refuses to approve or apply it: run <C>lastro propose</C> on it again, and the review carries over to every intent the new reading
+        features, Lastro refuses to approve or apply it: run <C>lastro propose</C> on it again, and the review carries over to every intent the new reading
         keeps.
       </P>
 
@@ -173,11 +173,11 @@ $ lastro review P-002 --as bruno approve I-01`}
         head={["status", "When"]}
         rows={[
           [<C>open</C>, "Intents or decisions still need review."],
-          [<C>changes-requested</C>, "A use case description is stale, or derivation raised a decision."],
+          [<C>changes-requested</C>, "A feature description is stale, or derivation raised a decision."],
           [<C>approved</C>, "The review is done and the approval hash holds; no proofs yet."],
           [<C>proving</C>, "Proofs are derived; they have not all passed yet."],
           [<C>proved</C>, "The last run passed: every proof of the proposal and every regression proof."],
-          [<C>applied</C>, "The proofs joined their use cases."],
+          [<C>applied</C>, "The proofs joined their features."],
           [<C>closed</C>, "Withdrawn without applying."],
         ]}
       />
@@ -196,7 +196,7 @@ $ lastro review P-002 --as bruno approve I-01`}
           [<C>in-review</C>, "Someone reviewed an intent, answered a decision or started a thread, and the review is not approved yet (changes requested included)."],
           [<C>implementing</C>, "The review is approved and no proof run happened since."],
           [<C>testing</C>, "Proofs ran at least once and not every proof, new and regression, has passed yet."],
-          [<C>done</C>, "Every proof passed; outcome proved, or applied once the use cases were synced."],
+          [<C>done</C>, "Every proof passed; outcome proved, or applied once the features were synced."],
         ]}
       />
       <P>
@@ -214,14 +214,14 @@ stageLine(proposalStage(p)); // "✓ Proposed › ✓ In review › ✓ Implemen
 
       <H2>Proving and applying</H2>
       <P>
-        <C>lastro prove P-001 ./code.js</C> runs the proposal's proofs and every proof of every use case, except the ones an intent replaces. A replaced proof still
-        runs, only to report when it keeps passing (the change may not have happened). A failing proof of an existing use case is a <strong>regression</strong>, and it
+        <C>lastro prove P-001 ./code.js</C> runs the proposal's proofs and every proof of every feature, except the ones an intent replaces. A replaced proof still
+        runs, only to report when it keeps passing (the change may not have happened). A failing proof of an existing feature is a <strong>regression</strong>, and it
         blocks the proposal like any other failure.
       </P>
       <P>
-        <C>lastro apply P-001</C> refuses unless the proposal is proved and its baseline still holds. It then writes each use case's new description, adds the passing
-        proofs, drops the replaced ones, deletes removed use cases, and records the proposal in each use case's <C>history</C>. <C>lastro regress</C> runs every use
-        case's proofs on their own, for CI.
+        <C>lastro apply P-001</C> refuses unless the proposal is proved and its baseline still holds. It then writes each feature's new description, adds the passing
+        proofs, drops the replaced ones, deletes removed features, and records the proposal in each feature's <C>history</C>. <C>lastro regress</C> runs every feature's
+        proofs on their own, for CI.
       </P>
     </>
   );
@@ -263,7 +263,7 @@ export function ConceptIntents() {
       </Ul>
       <Code lang="json" title="one intent of the engine's artifact" code={INTENT_JSON} />
       <Callout kind="note" title="Intents in a proposal">
-        The CLI keeps intents in a <A to="concepts/proposals">proposal</A>, where each one also names the use case it adds, changes or removes and the existing
+        The CLI keeps intents in a <A to="concepts/proposals">proposal</A>, where each one also names the feature it adds, changes or removes and the existing
         proofs it replaces. The rules below hold for both.
       </Callout>
 
@@ -315,10 +315,10 @@ export function ConceptIntents() {
         question keep their answer. Everything else comes back as <C>proposed</C>, so people only look at what the edit changed.
       </P>
       <P>
-        For proposals, an intent is matched on its change, the <em>slug</em> of the use case it touches and its description, so an intent on a use case the
-        proposal adds keeps its approval even when that use case's reserved id changes. The re-extraction request lists the reviewed intents and asks the AI
+        For proposals, an intent is matched on its change, the <em>slug</em> of the feature it touches and its description, so an intent on a feature the
+        proposal adds keeps its approval even when that feature's reserved id changes. The re-extraction request lists the reviewed intents and asks the AI
         to repeat them word for word unless the prose changed what they promise. An approved intent that still comes back carries the wording that was approved
-        as <C>previous</C> (description, use case slug and approvers); the plugin's review, <C>lastro status</C> and the review app show it next to the new
+        as <C>previous</C> (description, feature slug and approvers); the plugin's review, <C>lastro status</C> and the review app show it next to the new
         wording, until the intent is reviewed again.
       </P>
       <CodeTabs
@@ -511,7 +511,7 @@ $ lastro derive P-001`,
       />
       <P>
         The CLI says the same in its output: <em>"Derivation raised decisions. Answer them with <C>lastro review P-001 --as &lt;name&gt; answer &lt;D&gt; &lt;option&gt;</C>, review the intents they reopened, and run <C>lastro derive P-001</C> again."</em>{" "}
-        In a proposal, a derivation decision can also say that an approved intent breaks an existing proof of its use case: the proof is added to the intent's{" "}
+        In a proposal, a derivation decision can also say that an approved intent breaks an existing proof of its feature: the proof is added to the intent's{" "}
         <C>replaces</C> and the intent goes back to review, so nobody drops a regression test without approving it.
       </P>
     </>
@@ -754,7 +754,7 @@ export function ConceptReceipts() {
       <P>
         <C>proof.failures</C> are code problems: each violated clause or failed scenario, with the intents it serves, its formal statement and the input that breaks
         it. <C>proof.specGaps</C> are spec problems: vacuous or weak clauses, intents with no obligation, and contradictions. The CLI reports each failing proof
-        with its use case, its intent, and whether it belongs to the proposal or is a regression of an existing use case:
+        with its feature, its intent, and whether it belongs to the proposal or is a regression of an existing feature:
       </P>
       <Code lang="json" title="lastro prove P-001 · failures[0]" code={JSON.stringify(JSON.parse(OUT.notProved).failures[0], null, 2)} />
 

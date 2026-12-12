@@ -1,0 +1,11 @@
+{
+  "id": "F-054",
+  "slug": "derive-proofs-from-use-cases",
+  "name": "Derive proofs from the established features",
+  "description": "lastro derive --features derives proofs straight from the established features, with no proposal and no intents: by default for every feature that has no proofs, or for the ids it is given (--features F-003,F-016). The derive step reads each feature's description, the models and subjects declared in .lastro/config.json and the proofs other features already have, and writes pending proofs numbered inside their feature (F-003.PF-01) to .lastro/proof/, each top-level condition (and each scenario) with a `because` quote copied from the feature's description; a quote not found verbatim rejects the answer. A feature the models cannot express gets no proof and is listed as unprovable with the reason. A feature that already has proofs is refused: its proofs change only through a proposal. lastro prove --features runs the pending proofs of the features together with every passed proof. A pending proof that passes becomes passed and from then on runs as a regression test, in prove and in lastro regress. A pending proof that fails stays failed and is reported with the note that the code is the reference: either the description is wrong, and a proposal fixes it, or the code has a bug the user decides about; it never goes back to the code as feedback. There is no --usecases option.",
+  "history": [
+    "P-004",
+    "P-010",
+    "P-007"
+  ]
+}

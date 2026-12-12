@@ -4,7 +4,7 @@
   "name": "The same review after a translation",
   "description": "A review sent while reading a translation leaves the proposal, its hash and approvals as the same review without one.",
   "intent": "P-022.I-01",
-  "useCase": "UC-087",
+  "feature": "F-087",
   "model": "translated_review",
   "subject": "translated_review",
   "check": {

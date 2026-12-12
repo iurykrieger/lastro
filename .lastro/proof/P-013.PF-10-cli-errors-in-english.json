@@ -4,7 +4,7 @@
   "name": "CLI errors in en-US",
   "description": "In an en-US project (or one with no language) the CLI's errors stay in English.",
   "intent": "P-013.I-05",
-  "useCase": "UC-079",
+  "feature": "F-079",
   "model": "language_cli_messages",
   "subject": "language_cli_messages",
   "check": {

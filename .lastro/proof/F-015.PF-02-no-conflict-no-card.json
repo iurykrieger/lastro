@@ -1,0 +1,51 @@
+{
+  "id": "F-015.PF-02",
+  "slug": "no-conflict-no-card",
+  "name": "Compatible clauses raise no card",
+  "description": "When the clauses agree, no decision card is raised and the spec is ok.",
+  "feature": "F-015",
+  "model": "contradictions",
+  "subject": "contradictions",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "in.a"
+        },
+        {
+          "var": "in.b"
+        }
+      ]
+    },
+    "ensures": {
+      "op": "and",
+      "args": [
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "out.cards"
+            },
+            {
+              "const": 0
+            }
+          ]
+        },
+        {
+          "var": "out.ok"
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "because": [
+    "a clause with no if-part applies to every input",
+    "looks for inputs where no output satisfies all applicable clauses",
+    "spec.ok is false when any exist"
+  ]
+}

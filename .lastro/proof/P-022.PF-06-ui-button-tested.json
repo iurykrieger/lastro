@@ -4,7 +4,7 @@
   "name": "The UI button is tested",
   "description": "The review app's Translate button, its mark and the toggle back are covered by a Playwright test.",
   "intent": "P-022.I-03",
-  "useCase": "UC-087",
+  "feature": "F-087",
   "model": "translate_ui_tests",
   "subject": "translate_ui_tests",
   "check": {

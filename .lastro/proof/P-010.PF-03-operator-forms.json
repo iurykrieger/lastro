@@ -4,7 +4,7 @@
   "name": "Each operator prints in its listed form",
   "description": "Every LSL operator, a def call, an input and an output print in the form the intent lists.",
   "intent": "P-010.I-03",
-  "useCase": "UC-077",
+  "feature": "F-077",
   "model": "notation_operator",
   "subject": "notation_operator",
   "check": {

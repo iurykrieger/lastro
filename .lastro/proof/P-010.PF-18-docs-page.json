@@ -4,7 +4,7 @@
   "name": "The docs explain the notation",
   "description": "The reading-proofs page is in the docs and its examples are what the SDK renders.",
   "intent": "P-010.I-15",
-  "useCase": "UC-077",
+  "feature": "F-077",
   "model": "docs_notation",
   "subject": "docs_notation",
   "check": {

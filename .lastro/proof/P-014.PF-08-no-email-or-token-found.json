@@ -4,7 +4,7 @@
   "name": "No email or token in the reviewer found",
   "description": "Whatever LASTRO_REVIEWER, the GitHub CLI and git say, the reviewer found carries no email address and no token.",
   "intent": "P-014.I-05",
-  "useCase": "UC-085",
+  "feature": "F-085",
   "model": "reviewer_order",
   "subject": "reviewer_order",
   "check": {

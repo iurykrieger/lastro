@@ -4,7 +4,7 @@
   "name": "No text is sent",
   "description": "Translating sends no request to any server.",
   "intent": "P-022.I-07",
-  "useCase": "UC-087",
+  "feature": "F-087",
   "model": "translate_cache",
   "subject": "translate_cache",
   "check": {

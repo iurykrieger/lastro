@@ -6,11 +6,11 @@ using System.Text.RegularExpressions;
 
 namespace Lastro;
 
-// Use cases, proposals, intents and proofs (proposal/v1), field for field the TS SDK's
+// Features, proposals, intents and proofs (proposal/v1), field for field the TS SDK's
 // (sdks/typescript/src/proposal.ts), so the CLIs share one .lastro/ workspace and compute the same hashes.
 //
-//   prose ─▶ PROPOSAL ─extract─▶ INTENTS (add / modify / remove one use case) ─▶ review ─▶ approve
-//         ─derive─▶ PROOFS (pending) ─▶ code (anyone) ─▶ prove (+ every use case's proofs) ─▶ apply
+//   prose ─▶ PROPOSAL ─extract─▶ INTENTS (add / modify / remove one feature) ─▶ review ─▶ approve
+//         ─derive─▶ PROOFS (pending) ─▶ code (anyone) ─▶ prove (+ every feature's proofs) ─▶ apply
 
 /// <summary>How proposals are reviewed (the <c>review</c> block of <c>.lastro/config.json</c>).</summary>
 public sealed class ProposalPolicy
@@ -46,16 +46,16 @@ public sealed class ProofCheck
     public List<string>? Events { get; set; }
 }
 
-/// <summary>A deterministic check of one intent. Once it passes and its proposal is applied, it belongs to its use case.</summary>
+/// <summary>A deterministic check of one intent. Once it passes and its proposal is applied, it belongs to its feature.</summary>
 public sealed class ProofEntry
 {
     public string Id { get; set; } = "";
     public string Slug { get; set; } = "";
     public string Name { get; set; } = "";
     public string Description { get; set; } = "";
-    /// <summary>The intent it checks; null on a proof derived straight from its use case (<c>UC-012.PF-01</c>).</summary>
+    /// <summary>The intent it checks; null on a proof derived straight from its feature (<c>F-012.PF-01</c>).</summary>
     public string? Intent { get; set; }
-    public string UseCase { get; set; } = "";
+    public string Feature { get; set; } = "";
     public string Model { get; set; } = "";
     public string Subject { get; set; } = "";
     public ProofCheck Check { get; set; } = new();
@@ -75,7 +75,7 @@ public sealed class ProofEntry
 }
 
 /// <summary>One thing the application does, as the code implements it, with the proofs that keep it working.</summary>
-public sealed class UseCase
+public sealed class Feature
 {
     public string Id { get; set; } = "";
     public string Slug { get; set; } = "";
@@ -86,7 +86,7 @@ public sealed class UseCase
     public List<string> History { get; set; } = [];
     /// <summary>How a user or client reaches it (see Features.cs); optional, so older files stay valid.</summary>
     public List<Surface>? Surfaces { get; set; }
-    /// <summary>The ids of the use cases it needs to work.</summary>
+    /// <summary>The ids of the features it needs to work.</summary>
     public List<string>? DependsOn { get; set; }
     /// <summary>The language its name and description were written in (P-022); absent means en-US.</summary>
     public string? Language { get; set; }
@@ -98,7 +98,7 @@ public sealed class ProofReplacement
     public string Reason { get; set; } = "";
 }
 
-/// <summary>Adds, modifies or removes one use case, in natural language.</summary>
+/// <summary>Adds, modifies or removes one feature, in natural language.</summary>
 public sealed class ProposalIntent
 {
     public string Id { get; set; } = "";
@@ -107,7 +107,7 @@ public sealed class ProposalIntent
     public string Description { get; set; } = "";
     /// <summary><c>add</c>, <c>modify</c> or <c>remove</c>.</summary>
     public string Change { get; set; } = "add";
-    public string UseCase { get; set; } = "";
+    public string Feature { get; set; } = "";
     public string Provability { get; set; } = "formal";
     public string? BeyondProofReason { get; set; }
     public SourceSpan Source { get; set; } = new();
@@ -129,26 +129,26 @@ public sealed class ProposalIntent
 public sealed class PreviousWording
 {
     public string Description { get; set; } = "";
-    /// <summary>The slug of the use case the approved intent changed.</summary>
-    public string UseCase { get; set; } = "";
+    /// <summary>The slug of the feature the approved intent changed.</summary>
+    public string Feature { get; set; } = "";
     public List<string> Approvals { get; set; } = [];
     /// <summary>The views the reviewer approved, when the approved intent had any.</summary>
     public List<IntentView>? Views { get; set; }
 }
 
-/// <summary>What a proposal does to one use case.</summary>
-public sealed class UseCaseChange
+/// <summary>What a proposal does to one feature.</summary>
+public sealed class FeatureChange
 {
-    public string UseCase { get; set; } = "";
+    public string Feature { get; set; } = "";
     public string Slug { get; set; } = "";
     public string Change { get; set; } = "add";
     public string Name { get; set; } = "";
-    /// <summary>Copied from the use case by the SDK (modify and remove), never by the LLM.</summary>
+    /// <summary>Copied from the feature by the SDK (modify and remove), never by the LLM.</summary>
     public string? Before { get; set; }
     /// <summary>The complete new description, every intent combined (add and modify).</summary>
     public string? After { get; set; }
     public List<string> Intents { get; set; } = [];
-    /// <summary>Set when an intent of this use case was amended or rejected: After must be rewritten.</summary>
+    /// <summary>Set when an intent of this feature was amended or rejected: After must be rewritten.</summary>
     public bool? Stale { get; set; }
     /// <summary>add/modify: the surfaces and dependencies after the change (a modify keeps those it does not remove).</summary>
     public List<Surface>? Surfaces { get; set; }
@@ -176,7 +176,7 @@ public sealed class ThreadComment
     public string Text { get; set; } = "";
 }
 
-/// <summary>A review conversation on an intent, a proof, a use case or the prose.</summary>
+/// <summary>A review conversation on an intent, a proof, a feature or the prose.</summary>
 public sealed class ReviewThread
 {
     public string Id { get; set; } = "";
@@ -202,11 +202,11 @@ public sealed class ProofCounterexample
 public sealed class ProofOutcome
 {
     public string Proof { get; set; } = "";
-    public string UseCase { get; set; } = "";
+    public string Feature { get; set; } = "";
     public string? Intent { get; set; }
     /// <summary>
-    /// <c>proposal</c> (derived for it), <c>regression</c> (a use case's passed proof), <c>superseded</c> (replaced by it)
-    /// or <c>usecase</c> (a use case's pending or failed proof, derived from its description).
+    /// <c>proposal</c> (derived for it), <c>regression</c> (a feature's passed proof), <c>superseded</c> (replaced by it)
+    /// or <c>feature</c> (a feature's pending or failed proof, derived from its description).
     /// </summary>
     public string Role { get; set; } = "proposal";
     public string Verdict { get; set; } = "not-run";
@@ -240,7 +240,7 @@ public sealed class Proposal
     public string Prose { get; set; } = "";
     public string Baseline { get; set; } = "";
     public List<ProposalIntent> Intents { get; set; } = [];
-    public List<UseCaseChange> UseCases { get; set; } = [];
+    public List<FeatureChange> Features { get; set; } = [];
     public List<ProposalDecision> Decisions { get; set; } = [];
     public List<ReviewThread> Threads { get; set; } = [];
     public List<string> NotPromised { get; set; } = [];
@@ -276,7 +276,7 @@ public sealed class ProposalException(IReadOnlyList<string> problems) : Exceptio
 
 /// <summary>The input of a proposal's extraction.</summary>
 /// <remarks><paramref name="Models"/> are the models views may name; <paramref name="Warnings"/>, when given, receives one line per dropped view.</remarks>
-public sealed record ProposeInput(string Id, string Prose, string SubmittedBy, IReadOnlyList<UseCase> UseCases, ProposalPolicy Policy, IReadOnlyList<string>? Reserved = null, Proposal? Previous = null,
+public sealed record ProposeInput(string Id, string Prose, string SubmittedBy, IReadOnlyList<Feature> Features, ProposalPolicy Policy, IReadOnlyList<string>? Reserved = null, Proposal? Previous = null,
     IReadOnlyDictionary<string, Model>? Models = null, List<string>? Warnings = null);
 
 /// <summary>What proofs may name: the declared models (in config order) and subjects.</summary>
@@ -287,7 +287,7 @@ public sealed record RunOptions(IReadOnlyDictionary<string, Subject> Subjects, I
     IReadOnlyDictionary<string, MachineModel>? Machines = null, IDriveRunner? Drive = null);
 
 /// <summary>The result of <c>Proposals.Apply</c>.</summary>
-public sealed record Applied(Proposal Proposal, List<UseCase> UseCases, List<string> Written, List<string> Removed, string Baseline);
+public sealed record Applied(Proposal Proposal, List<Feature> Features, List<string> Written, List<string> Removed, string Baseline);
 
 public static partial class Proposals
 {
@@ -299,7 +299,7 @@ public static partial class Proposals
 
     private static string Pad(int n, int width) => n.ToString(CultureInfo.InvariantCulture).PadLeft(width, '0');
 
-    /// <summary>The next free number after every id ("UC-001" style). Numbers are never reused.</summary>
+    /// <summary>The next free number after every id ("F-001" style). Numbers are never reused.</summary>
     public static string NextId(string prefix, IEnumerable<string> ids)
     {
         var re = new Regex($"^{prefix}-(\\d+)$", RegexOptions.CultureInvariant);
@@ -311,11 +311,11 @@ public static partial class Proposals
 
     public static string FileNameOf(string id, string slug) => $"{id}-{slug}.json";
 
-    /// <summary>sha256 over the canonical use cases without their proofs: what the prose was read against.</summary>
-    public static string BaselineOf(IEnumerable<UseCase> useCases)
+    /// <summary>sha256 over the canonical features without their proofs: what the prose was read against.</summary>
+    public static string BaselineOf(IEnumerable<Feature> features)
     {
         var core = new JsonArray();
-        foreach (var u in useCases.OrderBy(u => u.Id, StringComparer.Ordinal))
+        foreach (var u in features.OrderBy(u => u.Id, StringComparer.Ordinal))
             core.Add(new JsonObject { ["id"] = u.Id, ["slug"] = u.Slug, ["name"] = u.Name, ["description"] = u.Description });
         return "sha256:" + Canonical.Sha256Hex(JsJson.Canonical(core));
     }
@@ -331,10 +331,10 @@ public static partial class Proposals
         return m.Success ? new SourceSpan { Quote = m.Value, Start = m.Index, End = m.Index + m.Length } : null;
     }
 
-    /// <summary>Use-case ids reserved by the adds of proposals that are not applied or closed (excluding <paramref name="except"/>).</summary>
-    public static List<string> ReservedUseCaseIds(IEnumerable<Proposal> proposals, string? except = null) =>
+    /// <summary>Feature ids reserved by the adds of proposals that are not applied or closed (excluding <paramref name="except"/>).</summary>
+    public static List<string> ReservedFeatureIds(IEnumerable<Proposal> proposals, string? except = null) =>
         proposals.Where(p => p.Id != except && p.Status != "applied" && p.Status != "closed")
-            .SelectMany(p => p.UseCases.Where(c => c.Change == "add").Select(c => c.UseCase)).ToList();
+            .SelectMany(p => p.Features.Where(c => c.Change == "add").Select(c => c.Feature)).ToList();
 
     private static string S(JsonNode? n) => n is JsonValue v && v.GetValueKind() == JsonValueKind.String ? v.GetValue<string>() : "";
 
@@ -351,18 +351,18 @@ public static partial class Proposals
     public static Proposal FromExtraction(ProposeInput input, JsonNode? answer)
     {
         var o = answer as JsonObject ?? throw new ProposalException(["the extraction is not a JSON object"]);
-        var (id, prose, useCases) = (input.Id, input.Prose, input.UseCases);
+        var (id, prose, features) = (input.Id, input.Prose, input.Features);
         var problems = new List<string>();
-        UseCase? BySlug(string s) => useCases.FirstOrDefault(u => u.Slug == s);
+        Feature? BySlug(string s) => features.FirstOrDefault(u => u.Slug == s);
         var reserved = new List<(string Slug, string Id)>();
-        var next = int.Parse(NextId("UC", useCases.Select(u => u.Id).Concat(input.Reserved ?? []))[3..], CultureInfo.InvariantCulture);
+        var next = int.Parse(NextId("F", features.Select(u => u.Id).Concat(input.Reserved ?? []))[2..], CultureInfo.InvariantCulture);
         string? UcId(string slug, string change)
         {
             if (BySlug(slug) is { } e) return e.Id;
             if (change != "add") return null;
             var r = reserved.FirstOrDefault(x => x.Slug == slug);
             if (r.Id is not null) return r.Id;
-            var nid = $"UC-{Pad(next++, 3)}";
+            var nid = $"F-{Pad(next++, 3)}";
             reserved.Add((slug, nid));
             return nid;
         }
@@ -374,53 +374,53 @@ public static partial class Proposals
         foreach (var d in A(o["intents"]))
         {
             var iid = $"{id}.I-{Pad(++n, 2)}";
-            var (slug, change, ucSlug, quote, provability) = (S(d?["slug"]), S(d?["change"]), S(d?["useCase"]), S(d?["quote"]), S(d?["provability"]));
+            var (slug, change, ucSlug, quote, provability) = (S(d?["slug"]), S(d?["change"]), S(d?["feature"]), S(d?["quote"]), S(d?["provability"]));
             if (!Slug.IsMatch(slug)) problems.Add($"{iid}: slug \"{slug}\" is not kebab-case");
             if (!seen.Add(slug)) problems.Add($"{iid}: duplicate intent slug \"{slug}\"");
             if (!ChangeKinds.Contains(change)) problems.Add($"{iid}: unknown change \"{change}\"");
             var existing = BySlug(ucSlug);
-            if (change == "add" && existing is not null) problems.Add($"{iid}: add names existing use case {existing.Id} ({ucSlug}); an add reserves a new slug");
-            if (change != "add" && existing is null) problems.Add($"{iid}: {change} names unknown use case \"{ucSlug}\"");
-            if (change == "add" && !Slug.IsMatch(ucSlug)) problems.Add($"{iid}: new use-case slug \"{ucSlug}\" is not kebab-case");
+            if (change == "add" && existing is not null) problems.Add($"{iid}: add names existing feature {existing.Id} ({ucSlug}); an add reserves a new slug");
+            if (change != "add" && existing is null) problems.Add($"{iid}: {change} names unknown feature \"{ucSlug}\"");
+            if (change == "add" && !Slug.IsMatch(ucSlug)) problems.Add($"{iid}: new feature slug \"{ucSlug}\" is not kebab-case");
             var source = Anchor(prose, quote);
             if (source is null) problems.Add($"{iid}: quote not found in prose: \"{quote}\"");
             var rawReason = S(d?["beyondProofReason"]);
             var reason = rawReason is "" or "none" ? null : rawReason;
             if (provability == "beyond-proof" && reason is null) problems.Add($"{iid}: beyond-proof intent needs a beyondProofReason");
             if (reason is not null && !Reasons.Contains(reason)) problems.Add($"{iid}: unknown beyondProofReason \"{reason}\"");
-            var useCase = UcId(ucSlug, change) ?? ucSlug;
+            var feature = UcId(ucSlug, change) ?? ucSlug;
             var replaces = A(d?["replaces"]).Select(r => new ProofReplacement { Proof = S(r?["proof"]), Reason = S(r?["reason"]) }).ToList();
-            if (change == "remove" && existing is not null) replaces = existing.Proofs.Select(p => new ProofReplacement { Proof = p.Id, Reason = "the use case is removed" }).ToList();
+            if (change == "remove" && existing is not null) replaces = existing.Proofs.Select(p => new ProofReplacement { Proof = p.Id, Reason = "the feature is removed" }).ToList();
             else if (change == "add" && replaces.Count > 0) problems.Add($"{iid}: an add cannot replace proofs");
             else
                 foreach (var r in replaces)
                 {
-                    var owner = useCases.FirstOrDefault(u => u.Proofs.Any(p => p.Id == r.Proof));
+                    var owner = features.FirstOrDefault(u => u.Proofs.Any(p => p.Id == r.Proof));
                     if (owner is null) problems.Add($"{iid}: replaces unknown proof {r.Proof}");
-                    else if (owner.Id != useCase) problems.Add($"{iid}: replaces {r.Proof}, which belongs to {owner.Id}, not {useCase}");
+                    else if (owner.Id != feature) problems.Add($"{iid}: replaces {r.Proof}, which belongs to {owner.Id}, not {feature}");
                 }
             var (views, warnings) = Views.CheckAll(iid, d?["views"], input.Models);
             input.Warnings?.AddRange(warnings);
             intents.Add(new ProposalIntent
             {
-                Id = iid, Slug = slug, Name = S(d?["name"]), Description = S(d?["description"]), Change = change, UseCase = useCase, Provability = provability,
+                Id = iid, Slug = slug, Name = S(d?["name"]), Description = S(d?["description"]), Change = change, Feature = feature, Provability = provability,
                 BeyondProofReason = reason, Source = source ?? new SourceSpan { Quote = quote, Start = 0, End = 0 }, Replaces = replaces,
                 Views = views.Count > 0 ? views : null,
             });
         }
 
-        // Exactly one UseCaseChange per touched use case; kinds must fit together.
+        // Exactly one FeatureChange per touched feature; kinds must fit together.
         var decisions = new List<ProposalDecision>();
-        var changes = new List<UseCaseChange>();
-        var outUseCases = A(o["useCases"]);
-        foreach (var uc in intents.Select(i => i.UseCase).Distinct(StringComparer.Ordinal).ToList())
+        var changes = new List<FeatureChange>();
+        var outFeatures = A(o["features"]);
+        foreach (var uc in intents.Select(i => i.Feature).Distinct(StringComparer.Ordinal).ToList())
         {
-            var its = intents.Where(i => i.UseCase == uc).ToList();
-            var slug = reserved.FirstOrDefault(x => x.Id == uc).Slug ?? useCases.FirstOrDefault(u => u.Id == uc)?.Slug ?? uc;
-            var entries = outUseCases.Where(c => S(c?["slug"]) == slug).ToList();
+            var its = intents.Where(i => i.Feature == uc).ToList();
+            var slug = reserved.FirstOrDefault(x => x.Id == uc).Slug ?? features.FirstOrDefault(u => u.Id == uc)?.Slug ?? uc;
+            var entries = outFeatures.Where(c => S(c?["slug"]) == slug).ToList();
             if (entries.Count != 1)
             {
-                problems.Add($"{uc} ({slug}): expected exactly one use-case change, got {entries.Count}");
+                problems.Add($"{uc} ({slug}): expected exactly one feature change, got {entries.Count}");
                 continue;
             }
             var entry = entries[0];
@@ -434,18 +434,18 @@ public static partial class Proposals
                     Options = kinds.Select(k => new DecisionOption { Label = k, Consequence = $"{uc} is {ChangeWord(k)}; reject the intents that say otherwise." }).ToList(),
                     Recommended = 0, Intents = its.Select(i => i.Id).ToList(),
                 });
-            else if (entryChange != kinds[0]) problems.Add($"{uc} ({slug}): the use-case change says {entryChange} but its intents say {kinds[0]}");
-            var existing = useCases.FirstOrDefault(u => u.Id == uc);
+            else if (entryChange != kinds[0]) problems.Add($"{uc} ({slug}): the feature change says {entryChange} but its intents say {kinds[0]}");
+            var existing = features.FirstOrDefault(u => u.Id == uc);
             var after = S(entry?["after"]);
             if (entryChange != "remove" && string.IsNullOrWhiteSpace(after)) problems.Add($"{uc} ({slug}): {entryChange} needs the complete after description");
             var name = S(entry?["name"]);
             var linksNode = entry?["links"];
             var links = linksNode is JsonObject ? LastroJson.FromNode<LinksChange>(linksNode) : null;
-            var (surfaces, dependsOn) = Features.LinksOf(entryChange, links, existing,
+            var (surfaces, dependsOn) = FeatureMaps.LinksOf(entryChange, links, existing,
                 s => reserved.FirstOrDefault(x => x.Slug == s).Id ?? BySlug(s)?.Id, problems, $"{uc} ({slug})");
-            changes.Add(new UseCaseChange
+            changes.Add(new FeatureChange
             {
-                UseCase = uc, Slug = slug, Change = entryChange, Name = name != "" ? name : existing?.Name is { Length: > 0 } en ? en : slug,
+                Feature = uc, Slug = slug, Change = entryChange, Name = name != "" ? name : existing?.Name is { Length: > 0 } en ? en : slug,
                 Before = existing is not null && entryChange != "add" ? existing.Description : null,
                 After = entryChange != "remove" ? after : null,
                 Intents = its.Select(i => i.Id).ToList(),
@@ -453,10 +453,10 @@ public static partial class Proposals
                 DependsOn = dependsOn,
             });
         }
-        foreach (var c in outUseCases)
+        foreach (var c in outFeatures)
         {
             var slug = S(c?["slug"]);
-            if (!changes.Any(x => x.Slug == slug) && !problems.Any(p => p.Contains($"({slug})", StringComparison.Ordinal))) problems.Add($"use-case change \"{slug}\" has no intent");
+            if (!changes.Any(x => x.Slug == slug) && !problems.Any(p => p.Contains($"({slug})", StringComparison.Ordinal))) problems.Add($"feature change \"{slug}\" has no intent");
         }
 
         var intentBySlug = intents.ToDictionary(i => i.Slug, i => i.Id, StringComparer.Ordinal);
@@ -487,7 +487,7 @@ public static partial class Proposals
         return new Proposal
         {
             Id = id, Slug = outSlug, Name = S(o["name"]), Description = S(o["description"]), SubmittedBy = input.SubmittedBy, Prose = prose,
-            Baseline = BaselineOf(useCases), Intents = intents, UseCases = changes, Decisions = decisions,
+            Baseline = BaselineOf(features), Intents = intents, Features = changes, Decisions = decisions,
             NotPromised = A(o["notPromised"]).Select(S).ToList(),
             Policy = new ProposalPolicy { Approvals = input.Policy.Approvals, SubmitterCanApprove = input.Policy.SubmitterCanApprove },
         };
@@ -495,18 +495,18 @@ public static partial class Proposals
 
     private static string Norm(string s) => Regex.Replace(s, "\\s+", " ").Trim().ToLowerInvariant();
 
-    /// <summary>The slug of the use case an intent changes (ids of added use cases are reserved again on every extraction; slugs are stable).</summary>
-    public static string UseCaseSlugOf(Proposal p, string useCase) => p.UseCases.FirstOrDefault(c => c.UseCase == useCase)?.Slug ?? useCase;
+    /// <summary>The slug of the feature an intent changes (ids of added features are reserved again on every extraction; slugs are stable).</summary>
+    public static string FeatureSlugOf(Proposal p, string feature) => p.Features.FirstOrDefault(c => c.Feature == feature)?.Slug ?? feature;
 
     /// <summary>
     /// Carries a previous review over to a fresh extraction of edited prose, like a pull request keeps the
     /// approvals of untouched files. Same rules as the TS SDK's carryProposalReview: intents match on change,
-    /// use case slug, description and views; an approved or amended intent that comes back keeps the approved wording as Previous.
+    /// feature slug, description and views; an approved or amended intent that comes back keeps the approved wording as Previous.
     /// </summary>
     public static Proposal CarryReview(Proposal previous, Proposal next)
     {
         var o = LastroJson.Clone(next);
-        string Key(Proposal p, ProposalIntent i, string d) => $"{i.Change}|{UseCaseSlugOf(p, i.UseCase)}|{Norm(d)}|{JsJson.Canonical(LastroJson.ToNode(i.Views ?? []))}";
+        string Key(Proposal p, ProposalIntent i, string d) => $"{i.Change}|{FeatureSlugOf(p, i.Feature)}|{Norm(d)}|{JsJson.Canonical(LastroJson.ToNode(i.Views ?? []))}";
         var reviewed = previous.Intents.Where(i => i.Status != "proposed" || i.Approvals.Count > 0).ToList();
         foreach (var it in o.Intents)
         {
@@ -517,7 +517,7 @@ public static partial class Proposals
             {
                 var before = previous.Intents.FirstOrDefault(p => p.Slug == it.Slug) ?? previous.Intents.FirstOrDefault(p => Norm(p.Source.Quote) == Norm(it.Source.Quote));
                 if (before is not null && before.Status is "approved" or "amended")
-                    it.Previous = new PreviousWording { Description = before.Description, UseCase = UseCaseSlugOf(previous, before.UseCase), Approvals = [.. before.Approvals], Views = before.Views is { Count: > 0 } ? LastroJson.Clone(before.Views) : null };
+                    it.Previous = new PreviousWording { Description = before.Description, Feature = FeatureSlugOf(previous, before.Feature), Approvals = [.. before.Approvals], Views = before.Views is { Count: > 0 } ? LastroJson.Clone(before.Views) : null };
                 else if (before?.Previous is { } pw && before.Status == "proposed")
                     it.Previous = LastroJson.Clone(pw);
                 continue;
@@ -561,14 +561,14 @@ public static partial class Proposals
     /// <summary>Intents that go forward to derivation and implementation.</summary>
     public static List<ProposalIntent> ForwardIntents(Proposal p) => p.Intents.Where(Counts).ToList();
 
-    /// <summary>Use-case changes that still apply (at least one intent not rejected).</summary>
-    public static List<UseCaseChange> LiveChanges(Proposal p)
+    /// <summary>Feature changes that still apply (at least one intent not rejected).</summary>
+    public static List<FeatureChange> LiveChanges(Proposal p)
     {
         var live = ForwardIntents(p).Select(i => i.Id).ToHashSet(StringComparer.Ordinal);
-        return p.UseCases.Where(c => c.Intents.Any(live.Contains)).ToList();
+        return p.Features.Where(c => c.Intents.Any(live.Contains)).ToList();
     }
 
-    /// <summary>What blocks approval: unreviewed intents, missing approvals, stale use cases, open decisions and threads.</summary>
+    /// <summary>What blocks approval: unreviewed intents, missing approvals, stale features, open decisions and threads.</summary>
     public static List<string> Pending(Proposal p)
     {
         var o = new List<string>();
@@ -580,8 +580,8 @@ public static partial class Proposals
             if (it.Status == "proposed" && it.Approvals.Count == 0) o.Add($"{it.Id} not reviewed");
             else if (n < need) o.Add($"{it.Id} needs {need - n} more approval(s){(!p.Policy.SubmitterCanApprove ? " from someone other than the submitter" : "")}");
         }
-        foreach (var c in p.UseCases)
-            if (c.Stale == true && c.Intents.Any(i => p.Intents.FirstOrDefault(x => x.Id == i)?.Status != "rejected")) o.Add($"{c.UseCase} after is stale: rewrite it or recombine it");
+        foreach (var c in p.Features)
+            if (c.Stale == true && c.Intents.Any(i => p.Intents.FirstOrDefault(x => x.Id == i)?.Status != "rejected")) o.Add($"{c.Feature} after is stale: rewrite it or recombine it");
         foreach (var d in p.Decisions)
             if (d.Chosen is null) o.Add($"{d.Id} unanswered: {d.Question}");
         foreach (var t in p.Threads)
@@ -594,7 +594,7 @@ public static partial class Proposals
     {
         var all = LastroJson.ToNode(p)!.AsObject();
         var core = new JsonObject();
-        foreach (var k in new[] { "lastro", "id", "slug", "name", "description", "submittedBy", "prose", "baseline", "intents", "useCases", "decisions", "threads", "notPromised", "policy", "supersedes", "origin", "setup" })
+        foreach (var k in new[] { "lastro", "id", "slug", "name", "description", "submittedBy", "prose", "baseline", "intents", "features", "decisions", "threads", "notPromised", "policy", "supersedes", "origin", "setup" })
             if (all[k] is { } v) core[k] = v.DeepClone();
         return core;
     }
@@ -622,7 +622,7 @@ public static partial class Proposals
         else
         {
             p.Hash = null;
-            var stale = p.UseCases.Any(c => c.Stale == true);
+            var stale = p.Features.Any(c => c.Stale == true);
             var raised = p.Decisions.Any(d => d.Origin != "extraction" && d.Chosen is null);
             p.Status = stale || raised ? "changes-requested" : "open";
         }
@@ -632,14 +632,14 @@ public static partial class Proposals
     public static ProposalReview Review(Proposal p, string reviewer) => new(p, reviewer);
 
     /// <summary>
-    /// Approves a fully reviewed proposal. The hash binds the baseline: if the use cases changed since
+    /// Approves a fully reviewed proposal. The hash binds the baseline: if the features changed since
     /// extraction, the approval is refused and the prose must be extracted again.
     /// </summary>
-    public static Proposal Approve(Proposal p, IReadOnlyList<UseCase> useCases)
+    public static Proposal Approve(Proposal p, IReadOnlyList<Feature> features)
     {
         if (IsApproved(p)) return p;
         var pending = Pending(p);
-        if (BaselineOf(useCases) != p.Baseline) pending.Add($"the use cases changed since {p.Id} was extracted: run propose again");
+        if (BaselineOf(features) != p.Baseline) pending.Add($"the features changed since {p.Id} was extracted: run propose again");
         if (pending.Count > 0) throw new ProposalException(pending);
         var o = LastroJson.Clone(p);
         o.Hash = null;
@@ -668,8 +668,8 @@ public sealed class ProposalReview
     private ProposalIntent Intent(string id) =>
         _p.Intents.FirstOrDefault(x => x.Id == id || x.Id == $"{_p.Id}.{id}" || x.Slug == id) ?? throw new InvalidOperationException($"Unknown intent {id}");
 
-    private UseCaseChange Change(string useCase) =>
-        _p.UseCases.FirstOrDefault(x => x.UseCase == useCase || x.Slug == useCase) ?? throw new InvalidOperationException($"{useCase} is not touched by {_p.Id}");
+    private FeatureChange Change(string feature) =>
+        _p.Features.FirstOrDefault(x => x.Feature == feature || x.Slug == feature) ?? throw new InvalidOperationException($"{feature} is not touched by {_p.Id}");
 
     /// <summary>Signs intents. Approving an intent accepts the replacement of the proofs it lists.</summary>
     public ProposalReview Approve(params string[] ids)
@@ -690,7 +690,7 @@ public sealed class ProposalReview
     /// <summary>Approves every intent that is not rejected.</summary>
     public ProposalReview ApproveAll() => Approve([.. _p.Intents.Where(i => i.Status != "rejected").Select(i => i.Id)]);
 
-    /// <summary>Rewrites an intent. It needs approval again; its use case's after becomes stale.</summary>
+    /// <summary>Rewrites an intent. It needs approval again; its feature's after becomes stale.</summary>
     public ProposalReview Amend(string id, string description)
     {
         var it = Intent(id);
@@ -700,11 +700,11 @@ public sealed class ProposalReview
         it.Previous = null;
         it.ReviewNote = $"amended by reviewer ({_reviewer})";
         it.Approvals = [_reviewer];
-        Change(it.UseCase).Stale = true;
+        Change(it.Feature).Stale = true;
         return this;
     }
 
-    /// <summary>The intent should not be built. Its use case's after becomes stale.</summary>
+    /// <summary>The intent should not be built. Its feature's after becomes stale.</summary>
     public ProposalReview Reject(string id, string note)
     {
         var it = Intent(id);
@@ -712,16 +712,16 @@ public sealed class ProposalReview
         it.Previous = null;
         it.ReviewNote = $"{note} ({_reviewer})";
         it.Approvals = [];
-        var c = Change(it.UseCase);
+        var c = Change(it.Feature);
         c.Stale = c.Intents.Any(i => _p.Intents.FirstOrDefault(x => x.Id == i)?.Status != "rejected");
         return this;
     }
 
-    /// <summary>Writes a use case's after by hand (or the LLM's recombination). Its intents need review again.</summary>
-    public ProposalReview RewriteAfter(string useCase, string after, string? name = null)
+    /// <summary>Writes a feature's after by hand (or the LLM's recombination). Its intents need review again.</summary>
+    public ProposalReview RewriteAfter(string feature, string after, string? name = null)
     {
-        var c = Change(useCase);
-        if (c.Change == "remove") throw new InvalidOperationException($"{c.UseCase} is removed; it has no after");
+        var c = Change(feature);
+        if (c.Change == "remove") throw new InvalidOperationException($"{c.Feature} is removed; it has no after");
         c.After = after;
         if (!string.IsNullOrEmpty(name)) c.Name = name;
         c.Stale = null;
@@ -744,14 +744,14 @@ public sealed class ProposalReview
         return this;
     }
 
-    /// <summary>Starts a thread on an intent, a proof, a use case or the prose.</summary>
+    /// <summary>Starts a thread on an intent, a proof, a feature or the prose.</summary>
     public ProposalReview Comment(string on, string text)
     {
         var full = $"{_p.Id}.{on}";
         var target = on == "prose" ? on
             : _p.Intents.FirstOrDefault(i => i.Id == on || i.Id == full || i.Slug == on)?.Id
               ?? _p.Proofs.FirstOrDefault(x => x.Id == on || x.Id == full || x.Slug == on)?.Id
-              ?? _p.UseCases.FirstOrDefault(c => c.UseCase == on || c.Slug == on)?.UseCase
+              ?? _p.Features.FirstOrDefault(c => c.Feature == on || c.Slug == on)?.Feature
               ?? throw new InvalidOperationException($"Nothing called {on} in {_p.Id}");
         _p.Threads.Add(new ReviewThread { Id = $"T{_p.Threads.Count + 1}", On = target, By = _reviewer, Comments = [new ThreadComment { By = _reviewer, Text = text }] });
         return this;

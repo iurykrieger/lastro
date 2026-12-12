@@ -4,7 +4,7 @@
   "name": "en-US records nothing",
   "description": "A project in en-US (or with no language set) writes no language field, so everything written before reads as en-US.",
   "intent": "P-022.I-05",
-  "useCase": "UC-087",
+  "feature": "F-087",
   "model": "language_recorded",
   "subject": "language_recorded",
   "check": {

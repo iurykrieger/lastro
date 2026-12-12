@@ -1,7 +1,7 @@
-// The decision cores of the intent → spec → proof pipeline (UC-003 to UC-028) as subjects Lastro can prove: each
+// The decision cores of the intent → spec → proof pipeline (F-003 to F-028) as subjects Lastro can prove: each
 // export takes a model's inputs, runs the real SDK (dist/, so build it first with `npm run build -w lastro`) on a
 // small artifact, plan and code under proof, and reports what the SDK decided. The models are in .lastro/models/; the
-// proofs in .lastro/proof/ were derived from the use cases' descriptions (`lastro derive --usecases`).
+// proofs in .lastro/proof/ were derived from the features' descriptions (`lastro derive --features`).
 import { readFileSync } from "node:fs";
 import * as Lastro from "../dist/src/index.js";
 
@@ -35,22 +35,22 @@ const plan = (artifact, model, parts = {}) => ({
 });
 const clause = (id, intentIds, ensures, extra = {}) => ({ id, intentIds, description: `${id} holds`, ensures, ...extra });
 
-// UC-003: change kinds that do not fit together, and decisions the extractor raises.
+// F-003: change kinds that do not fit together, and decisions the extractor raises.
 export function changeKinds({ first, second, options, recommended }) {
   const prose = "Change the checkout. Remove the checkout. Ask about it.";
-  const proofs = [{ id: "P-000.PF-01", slug: "p", name: "p", description: "p", intent: "P-000.I-01", useCase: "UC-001", model: "toy", subject: "toy", check: { kind: "clause", ensures: { const: true }, assumptions: [] }, status: "passed" }];
-  const useCases = [{ id: "UC-001", slug: "checkout", name: "Checkout", description: "The checkout.", proofs, history: [] }];
-  const intent = (slug, change, quote) => ({ slug, name: slug, description: `${slug}.`, change, useCase: "checkout", provability: "formal", beyondProofReason: "none", quote, replaces: [] });
+  const proofs = [{ id: "P-000.PF-01", slug: "p", name: "p", description: "p", intent: "P-000.I-01", feature: "F-001", model: "toy", subject: "toy", check: { kind: "clause", ensures: { const: true }, assumptions: [] }, status: "passed" }];
+  const features = [{ id: "F-001", slug: "checkout", name: "Checkout", description: "The checkout.", proofs, history: [] }];
+  const intent = (slug, change, quote) => ({ slug, name: slug, description: `${slug}.`, change, feature: "checkout", provability: "formal", beyondProofReason: "none", quote, replaces: [] });
   const intents = [intent("first-change", first, first === "modify" ? "Change the checkout." : "Remove the checkout.")];
   if (second !== "none") intents.push(intent("second-change", second, second === "modify" ? "Change the checkout." : "Remove the checkout."));
   const decisions = options > 0 ? [{ slug: "ask", name: "Ask", question: "Which one?", options: Array.from({ length: options }, (_, k) => ({ label: `o${k}`, consequence: `c${k}` })), recommended, intents: ["first-change"] }] : [];
   const out = {
     name: "Change", slug: "change", description: "A change.", notPromised: [], decisions, intents,
-    useCases: [{ slug: "checkout", change: first, name: "Checkout", after: first === "remove" ? "" : "The new checkout." }],
+    features: [{ slug: "checkout", change: first, name: "Checkout", after: first === "remove" ? "" : "The new checkout." }],
   };
   let p;
   try {
-    p = Lastro.proposalFromExtraction({ id: "P-001", prose, submittedBy: "ana", useCases, policy: { approvals: 1, submitterCanApprove: true } }, out);
+    p = Lastro.proposalFromExtraction({ id: "P-001", prose, submittedBy: "ana", features, policy: { approvals: 1, submitterCanApprove: true } }, out);
   } catch {
     return { refused: true, mixDecision: false, llmDecision: false };
   }
@@ -61,7 +61,7 @@ export function changeKinds({ first, second, options, recommended }) {
   };
 }
 
-// UC-003, UC-008: answering a decision card; a contradiction's answer becomes an intent to review.
+// F-003, F-008: answering a decision card; a contradiction's answer becomes an intent to review.
 export function decisionAnswer({ origin, known, option, again }) {
   const a = Lastro.createArtifact(PROSE, [draft()], [{ intentIds: ["I1"], question: "Which one?", options: [{ label: "a", consequence: "A." }, { label: "b", consequence: "B." }], recommended: 0 }]);
   a.decisions[0].origin = origin;
@@ -83,7 +83,7 @@ export function decisionAnswer({ origin, known, option, again }) {
   };
 }
 
-// UC-004, UC-006: what is not promised, from the extractor and from reviewers.
+// F-004, F-006: what is not promised, from the extractor and from reviewers.
 export function notPromised({ extracted, appended }) {
   const base = extracted ? ["timing"] : [];
   let r = Lastro.review(Lastro.createArtifact(PROSE, [draft()], [], base)).approveAll();
@@ -105,7 +105,7 @@ export function notPromised({ extracted, appended }) {
   });
 }
 
-// UC-006: an intent added by a reviewer.
+// F-006: an intent added by a reviewer.
 export function reviewerAdd({ existing, inProse }) {
   const a = Lastro.createArtifact(PROSE, Array.from({ length: existing }, (_, k) => draft(`Intent ${k + 1}.`)));
   const d = Lastro.review(a).add(draft("Also this.", inProse ? "The code may call a library." : "Something the prose never says.")).done();
@@ -113,7 +113,7 @@ export function reviewerAdd({ existing, inProse }) {
   return { id: Number(it.id.slice(1)), status: it.status, notInProse: /not in prose/.test(it.reviewNote ?? ""), byReviewer: /added by (a )?reviewer/.test(it.reviewNote ?? "") };
 }
 
-// UC-011: domains and the plan's demand for outputs.
+// F-011: domains and the plan's demand for outputs.
 export function domainKinds({ kind, hasOutputs }) {
   const d = { bool: { type: "bool" }, enum: { type: "enum", values: ["a", "b", "c"] }, "int-bounded": { type: "int", min: 0, max: 4 }, "int-unbounded": { type: "int", min: 0 }, string: { type: "string", examples: ["a"] } }[kind];
   const size = Lastro.domainSize(d);
@@ -129,7 +129,7 @@ export function domainKinds({ kind, hasOutputs }) {
   return { finite: Number.isFinite(size), size: Number.isFinite(size) ? size : 0, sortedOrder: order, rejected };
 }
 
-// UC-012: LSL interpretation: arity, typing, unbound variables, depth.
+// F-012: LSL interpretation: arity, typing, unbound variables, depth.
 export function lslEval({ op, arity, argType, unbound, depth }) {
   const model = { name: "m", inputs: { b: { type: "bool" }, n: { type: "int", min: 0, max: 3 }, s: { type: "string" } }, outputs: { y: { type: "bool" } } };
   const arg = unbound ? { var: "in.missing" } : { bool: { var: "in.b" }, int: { var: "in.n" }, string: { var: "in.s" } }[argType];
@@ -147,7 +147,7 @@ export function lslEval({ op, arity, argType, unbound, depth }) {
   return { invalid, error };
 }
 
-// UC-014: the checks every plan passes before anything is verified.
+// F-014: the checks every plan passes before anything is verified.
 export function planCheck({ approved, tampered, ref, duplicate, scenarioComplete, covered }) {
   let a = Lastro.review(Lastro.createArtifact(PROSE, [draft("One."), draft("Two."), draft("Three.")])).reject("I3", "not wanted").approveAll().done();
   a = approved ? Lastro.approve(a) : { ...a, hash: undefined };
@@ -163,7 +163,7 @@ export function planCheck({ approved, tampered, ref, duplicate, scenarioComplete
   return { errors: c.errors.length > 0, gap: c.uncovered.includes("I2") };
 }
 
-// UC-015: contradictions in the spec go back to the team as decision cards.
+// F-015: contradictions in the spec go back to the team as decision cards.
 export async function contradictions({ a, b, c1Requires, twice }) {
   const model = { name: "m", inputs: { x: { type: "bool" } }, outputs: { y: { type: "bool" } } };
   // C2 applies when x holds; C1 always, or (c1Requires) only when x holds too. Either way they clash at x = true when a ≠ b.
@@ -197,7 +197,7 @@ const VERIFY_CODE = {
   "out-of-domain": () => ({ x }) => ({ y: x % 2 === 0 ? -1 : x }),
 };
 
-// UC-016 to UC-019: one clause checked exhaustively or by samples; counterexamples, vacuity and weakness.
+// F-016 to F-019: one clause checked exhaustively or by samples; counterexamples, vacuity and weakness.
 export async function verifyClause({ large, bug, kind }) {
   const max = large ? LARGE : SMALL;
   const model = toy(max);
@@ -222,7 +222,7 @@ export async function verifyClause({ large, bug, kind }) {
   };
 }
 
-// UC-020: recorded production runs.
+// F-020: recorded production runs.
 export async function traceCheck({ subject, trace }) {
   const model = toy(SMALL);
   const a = approvedArtifact();
@@ -238,7 +238,7 @@ export async function traceCheck({ subject, trace }) {
   };
 }
 
-// UC-021: Given/When/Then scenarios.
+// F-021: Given/When/Then scenarios.
 export async function scenarioRun({ subject }) {
   const model = toy(SMALL);
   const a = approvedArtifact();
@@ -249,7 +249,7 @@ export async function scenarioRun({ subject }) {
   return { status: s.status, output: !!s.output, error: !!s.error, empirical: report.intents[0].evidence.includes("empirical") };
 }
 
-// UC-022 to UC-024: the verdict of one intent, from what covers it.
+// F-022 to F-024: the verdict of one intent, from what covers it.
 export async function intentRollup({ coverage, scenario, assumption, beyond }) {
   const large = coverage === "evidenced";
   const max = large ? LARGE : SMALL;
@@ -275,7 +275,7 @@ export async function intentRollup({ coverage, scenario, assumption, beyond }) {
   };
 }
 
-// UC-027: failures and spec gaps handed to whoever writes the code.
+// F-027: failures and spec gaps handed to whoever writes the code.
 export async function agentFeedback({ codeOk, gap }) {
   const model = toy(SMALL);
   const a = approvedArtifact({ n: 2 });
@@ -296,7 +296,7 @@ export async function agentFeedback({ codeOk, gap }) {
   };
 }
 
-// UC-028: one run explained clause by clause.
+// F-028: one run explained clause by clause.
 export function explainRun({ applies, holds, erroring }) {
   const model = { name: "m", inputs: { r: { type: "bool" } }, outputs: { y: { type: "bool" }, s: { type: "string" } } };
   const a = approvedArtifact();
@@ -308,7 +308,7 @@ export function explainRun({ applies, holds, erroring }) {
 let prover;
 const rustProver = async () => (prover ??= await Lastro.loadRustProver(readFileSync(new URL("../wasm/lastro_core.wasm", import.meta.url))));
 
-// UC-025: the Rust prover re-checks every clause from the table of the code's runs.
+// F-025: the Rust prover re-checks every clause from the table of the code's runs.
 export async function crosscheck({ table, bug }) {
   const model = toy(SMALL);
   const a = approvedArtifact();
@@ -337,32 +337,32 @@ export async function crosscheck({ table, bug }) {
   };
 }
 
-// UC-026: what the proposal's receipt shows.
+// F-026: what the proposal's receipt shows.
 export function receiptSections({ notPromised, regression, stillPass, violated }) {
   const prose = "Change the checkout.";
-  const old = { id: "P-000.PF-01", slug: "old", name: "old", description: "The old checkout holds.", intent: "P-000.I-01", useCase: "UC-001", model: "toy", subject: "toy", check: { kind: "clause", ensures: yIsX, assumptions: [] }, status: "passed" };
-  const useCases = [{ id: "UC-001", slug: "checkout", name: "Checkout", description: "The old checkout.", proofs: [old], history: [] }];
+  const old = { id: "P-000.PF-01", slug: "old", name: "old", description: "The old checkout holds.", intent: "P-000.I-01", feature: "F-001", model: "toy", subject: "toy", check: { kind: "clause", ensures: yIsX, assumptions: [] }, status: "passed" };
+  const features = [{ id: "F-001", slug: "checkout", name: "Checkout", description: "The old checkout.", proofs: [old], history: [] }];
   const out = {
     name: "Change", slug: "change", description: "A change.", decisions: [], notPromised: notPromised ? ["speed"] : [],
-    intents: [{ slug: "new-checkout", name: "New checkout", description: "The checkout changes.", change: "modify", useCase: "checkout", provability: "formal", beyondProofReason: "none", quote: prose, replaces: [{ proof: "P-000.PF-01", reason: "it changes" }] }],
-    useCases: [{ slug: "checkout", change: "modify", name: "Checkout", after: "The new checkout." }],
+    intents: [{ slug: "new-checkout", name: "New checkout", description: "The checkout changes.", change: "modify", feature: "checkout", provability: "formal", beyondProofReason: "none", quote: prose, replaces: [{ proof: "P-000.PF-01", reason: "it changes" }] }],
+    features: [{ slug: "checkout", change: "modify", name: "Checkout", after: "The new checkout." }],
   };
-  let p = Lastro.proposalFromExtraction({ id: "P-001", prose, submittedBy: "ana", useCases, policy: { approvals: 1, submitterCanApprove: true } }, out);
-  p = Lastro.approveProposal(Lastro.reviewProposal(p, "ana").approveAll().done(), useCases);
+  let p = Lastro.proposalFromExtraction({ id: "P-001", prose, submittedBy: "ana", features, policy: { approvals: 1, submitterCanApprove: true } }, out);
+  p = Lastro.approveProposal(Lastro.reviewProposal(p, "ana").approveAll().done(), features);
   p.proofs = [{ ...old, id: "P-001.PF-01", slug: "new", description: "The new checkout holds.", intent: "P-001.I-01", replaces: ["P-000.PF-01"], status: "pending" }];
   const cx = { input: { x: 2 }, output: { y: 3 } };
   p.lastRun = {
     ok: !violated && !regression,
     outcomes: [
-      { proof: "P-001.PF-01", role: "proposal", useCase: "UC-001", intent: "P-001.I-01", verdict: violated ? "violated" : "proved", passed: !violated, ...(violated ? { counterexample: cx } : {}) },
-      { proof: "P-009.PF-01", role: "regression", useCase: "UC-002", verdict: regression ? "violated" : "proved", passed: !regression, ...(regression ? { counterexample: cx } : {}) },
-      { proof: "P-000.PF-01", role: "superseded", useCase: "UC-001", verdict: stillPass ? "proved" : "violated", passed: stillPass },
+      { proof: "P-001.PF-01", role: "proposal", feature: "F-001", intent: "P-001.I-01", verdict: violated ? "violated" : "proved", passed: !violated, ...(violated ? { counterexample: cx } : {}) },
+      { proof: "P-009.PF-01", role: "regression", feature: "F-002", verdict: regression ? "violated" : "proved", passed: !regression, ...(regression ? { counterexample: cx } : {}) },
+      { proof: "P-000.PF-01", role: "superseded", feature: "F-001", verdict: stillPass ? "proved" : "violated", passed: stillPass },
     ],
     regressions: regression ? ["P-009.PF-01"] : [],
     replacedStillPass: stillPass ? ["P-000.PF-01"] : [],
     unproved: [],
   };
-  const r = Lastro.renderProposalReceipt(p, useCases);
+  const r = Lastro.renderProposalReceipt(p, features);
   return {
     showsDiff: r.includes("Before: The old checkout.") && r.includes("After: The new checkout."),
     showsReplaced: /replaces P-000\.PF-01.*now guarded by P-001\.PF-01/.test(r),
@@ -373,7 +373,7 @@ export function receiptSections({ notPromised, regression, stillPass, violated }
   };
 }
 
-// UC-029: what the gap review sends to the LLM, and what it accepts back.
+// F-029: what the gap review sends to the LLM, and what it accepts back.
 export async function gapReview({ assumption, beyond, answer }) {
   const model = toy(SMALL);
   const parts = { clauses: [clause("C1", ["I1"], yIsX)] };
@@ -399,7 +399,7 @@ export async function gapReview({ assumption, beyond, answer }) {
   };
 }
 
-// UC-034: answers from any transport are checked, never trusted.
+// F-034: answers from any transport are checked, never trusted.
 export async function untrustedAnswers({ via, quote, lsl }) {
   const model = toy(SMALL);
   const extraction = { intents: [{ statement: "Returns x.", kind: "behavior", provability: "formal", quote: quote === "anchored" ? QUOTE : "A sentence the prose never had.", beyondProofReason: "none" }], decisions: [], notPromised: [] };

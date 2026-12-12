@@ -1,1 +1,20 @@
-{"name":"ui_idle","inputs":{"minutes":{"type":"int","min":0,"max":60}},"outputs":{"stops":{"type":"bool"},"idleMinutes":{"type":"int","min":0,"max":60}}}
+{
+  "name": "ui_idle",
+  "inputs": {
+    "minutes": {
+      "type": "int",
+      "min": 0,
+      "max": 60
+    }
+  },
+  "outputs": {
+    "stops": {
+      "type": "bool"
+    },
+    "idleMinutes": {
+      "type": "int",
+      "min": 0,
+      "max": 60
+    }
+  }
+}

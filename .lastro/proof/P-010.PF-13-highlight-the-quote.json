@@ -4,7 +4,7 @@
   "name": "The review app finds the quote to highlight",
   "description": "The review app highlights a condition's quote in the intent's text exactly when the quote is there, however the text is spaced.",
   "intent": "P-010.I-10",
-  "useCase": "UC-078",
+  "feature": "F-078",
   "model": "review_quote",
   "subject": "review_quote",
   "check": {

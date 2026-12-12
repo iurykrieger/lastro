@@ -4,7 +4,7 @@
   "name": "Plugin labels in pt-BR",
   "description": "In a pt-BR project the plugin's status line, board and Markdown review show their labels in Portuguese and not in English.",
   "intent": "P-013.I-04",
-  "useCase": "UC-079",
+  "feature": "F-079",
   "model": "language_labels",
   "subject": "language_labels",
   "check": {

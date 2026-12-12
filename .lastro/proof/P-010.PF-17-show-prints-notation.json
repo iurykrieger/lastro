@@ -4,7 +4,7 @@
   "name": "lastro show prints the notation",
   "description": "For a proof in .lastro/proof/ or in a proposal, show exits 0 with the notation, and adds the line-to-quote map exactly with --json; an unknown id exits 1.",
   "intent": "P-010.I-14",
-  "useCase": "UC-030",
+  "feature": "F-030",
   "model": "show_command",
   "subject": "show_command",
   "check": {

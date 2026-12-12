@@ -1,12 +1,12 @@
 # Receipt: P-022 Translate earlier texts into the project's language
 
-Status: **applied** · submitted by Iury · baseline `sha256:760c051ddd3ac37ca65e63e1a5e0e68c9ccebce7fa16b02931665bc75a2da9c6` · approval `sha256:abdd1cb42117975969d5ae463fecb063208c6ac0e9e57966cbf6d0781df93e61`
+Status: **applied** · submitted by Iury · baseline `sha256:760c051ddd3ac37ca65e63e1a5e0e68c9ccebce7fa16b02931665bc75a2da9c6` · approval `sha256:c2c0a77be708b8860d00af00c191d40c49f90b1b09fa19be89f393b95055fa35`
 
 Keep every file in the language it was written in, and let the review app translate earlier proposals, use cases and proofs on the fly into the project's language with a local model, outside the Lastro framework.
 
-## Use cases
+## Features
 
-### ➕ UC-087 Translate earlier texts into the project's language (add)
+### ➕ F-087 Translate earlier texts into the project's language (add)
 
 - After: Proposals (with their prose, intents, decisions and threads), use cases and proofs stay in the language they were written in; Lastro never rewrites them to translate them, so their hashes, approvals and proofs never change because of a translation. Translation is not part of the Lastro framework: Lastro has no translate command and no translation API in its SDKs; it only records the project's language on each proposal, use case and proof when it is written (en-US for everything written before). In the review app, a Translate button on each proposal, use case and proof page, and one on the proposals and use cases lists, translates the texts written in a language other than the project's into the project's language, in either direction, on the fly in the reviewer's browser with a local translation model: no text leaves the reviewer's machine, and ids, slugs, quotes copied from the prose, LSL and code stay untranslated. The page then shows the translation, marked as a translation, with a toggle back to the original. Translations are kept only in the browser's storage, keyed by a hash of the original text, never in `.lastro/` or git; when an original changes, the app translates it again. An approval, amendment or answer given while reading a translation counts for the original text; the proposal records that the reviewer read it in translation without changing its hash, and the review box says so.
 - **P-022.I-01** `approved` Translating never writes proposals, use cases or proofs: they stay in the language they were written in, so their hashes, approvals and proofs are the same before and after a translation.
@@ -14,7 +14,7 @@ Keep every file in the language it was written in, and let the review app transl
 - **P-022.I-03** `amended` Lastro doesnt need to have a translate command. It should be handled by the UI button + translation local model
 - **P-022.I-04** `approved` Every proposal, use case and proof page has a Translate button, and the proposals and use cases lists have one that translates everything shown. After translating, the page shows the translation with a mark saying it is a translation and a toggle back to the original.
 - **P-022.I-05** `approved` The button translates a text only when it was written in a language other than the project's, into the project's language; a text already in the project's language has nothing to translate. Lastro records the project's language on each proposal, use case and proof when it is written (en-US for everything written before), and the app reads it to know what to translate. This works both ways, so a proposal extracted in Portuguese can be translated into English.
-  - replaces P-013.PF-14 (The same change, answered the same way, gives the same proposal file, hash, verdicts and exit codes in every language.): Recording the language on each proposal (I-05) makes a pt-BR proposal file differ from the en-US one by its language field, which breaks P-013.PF-14 (the same proposal file in every language). What should hold instead?; now guarded by P-022.PF-26
+  - replaces P-013.PF-14: Recording the language on each proposal (I-05) makes a pt-BR proposal file differ from the en-US one by its language field, which breaks P-013.PF-14 (the same proposal file in every language). What should hold instead?; now guarded by P-022.PF-26
 - **P-022.I-06** `approved` Translation should be done on the fly
 - **P-022.I-07** `approved` The review app translates in the reviewer's browser with a local translation model, sends no text to any server, and leaves ids, slugs, quotes copied from the prose, LSL and code untranslated.
 - **P-022.I-08** `approved` Translations are kept only in the reviewer's browser storage, each keyed by a hash of the original text, so a page translated once opens translated the next time; nothing is written to `.lastro/` or committed. When an original text changes, its hash no longer matches and the app translates it again.
@@ -324,9 +324,9 @@ Keep every file in the language it was written in, and let the review app transl
 
 ## Regression
 
-256 use-case proof(s) ran; 0 failed. Engines agree: yes.
+256 feature proof(s) ran; 0 failed. Engines agree: yes.
 
-- Unproved use cases (no proofs yet): UC-033, UC-038
+- Unproved features (no proofs yet): F-033, F-038
 
 ## Formal coverage
 
@@ -339,154 +339,155 @@ Keep every file in the language it was written in, and let the review app transl
 
 No other feature depends on the ones this proposal changes.
 
-- UC-087 Translate earlier texts into the project's language: screen `#/proposals/:id`, screen `#/usecases`; depends on UC-076, UC-079
+- F-087 Translate earlier texts into the project's language: no surface; depends on F-076, F-079
+- F-087 Translate earlier texts into the project's language: screen `#/features`, screen `#/proposals/:id`; depends on F-076, F-079
 
 ## Snapshots
 
-- after examples `docs/P-022/UC-087/I-01/after/examples-language_recorded.json` sha256:b5056573b8308dbb5ace5654253794601a0cccf21e9f77a19f31e902f91b9248
-- after examples `docs/P-022/UC-087/I-01/after/examples-language_wire.json` sha256:998693f01a2b215276ce0f9b6d3137fa628d2c91743910ca763d4d21c80b3072
-- after examples `docs/P-022/UC-087/I-01/after/examples-no_translate_step.json` sha256:97870546ea89ca860b55f22df9b5f3a58b99e7e2237035fdfda0bbcdafce6fc3
-- after examples `docs/P-022/UC-087/I-01/after/examples-translate_cache.json` sha256:a3eeb94137803a9d22569630137aa5b79a43304ec52ac40415a73228ec6c3c95
-- after examples `docs/P-022/UC-087/I-01/after/examples-translate_keeps.json` sha256:a7cd52b818314689af822425e4f180a39af65857fe322e8427ce6aba09731b69
-- after examples `docs/P-022/UC-087/I-01/after/examples-translate_need.json` sha256:8d2d45ea565e48d5ed386feeda7acf246ffb62f681cc4a1d59da6556ebe86f96
-- after examples `docs/P-022/UC-087/I-01/after/examples-translate_ui_tests.json` sha256:076c0af4060d755ccbe63470daa76bd7bfb39f3d5a03168c0091f419c3228488
-- after examples `docs/P-022/UC-087/I-01/after/examples-translated_review.json` sha256:914465d164cf2fff4c403c2659de4d32e215c8026d6cf7de3fe939e33aa579a4
-- after contract `docs/P-022/UC-087/I-01/after/model-language_recorded.json` sha256:5848a4d7080c0151f6483da398f4d0188d6cda995d8ecb8e6d9c4e989e8365e9
-- after contract `docs/P-022/UC-087/I-01/after/model-language_wire.json` sha256:796c5eae10a2d5a4779d4dd10da2a75bcfb3a38d4002571c58630c4975896a6d
-- after contract `docs/P-022/UC-087/I-01/after/model-no_translate_step.json` sha256:a95d4578c71b9d55fecd4af55d0686c6ad7701d72c449fe8ac8ad448e837b275
-- after contract `docs/P-022/UC-087/I-01/after/model-translate_cache.json` sha256:3fbbdb8e38f3f72b4d81060c3dedf4b7bdf94576ccb61c5a1152f4a39558423a
-- after contract `docs/P-022/UC-087/I-01/after/model-translate_keeps.json` sha256:b1cf841ee60adbbb1d7e4414d0b9575e9e17801010baf0565a9e19393c1017d1
-- after contract `docs/P-022/UC-087/I-01/after/model-translate_need.json` sha256:557bff4c292489e77ee568b02c3a134d0ddd0a782ca4d953639b70b4000cb1d4
-- after contract `docs/P-022/UC-087/I-01/after/model-translate_ui_tests.json` sha256:431ad76fd17be1ecf7d3971214e5d9c0a202e66305c140aaabc43facaa5cf647
-- after contract `docs/P-022/UC-087/I-01/after/model-translated_review.json` sha256:8ca16aa910f2638aa1f4f2659bfdb85b3238f9d487d0b430929de3913a2cd077
-- after examples `docs/P-022/UC-087/I-02/after/examples-language_recorded.json` sha256:b5056573b8308dbb5ace5654253794601a0cccf21e9f77a19f31e902f91b9248
-- after examples `docs/P-022/UC-087/I-02/after/examples-language_wire.json` sha256:998693f01a2b215276ce0f9b6d3137fa628d2c91743910ca763d4d21c80b3072
-- after examples `docs/P-022/UC-087/I-02/after/examples-no_translate_step.json` sha256:97870546ea89ca860b55f22df9b5f3a58b99e7e2237035fdfda0bbcdafce6fc3
-- after examples `docs/P-022/UC-087/I-02/after/examples-translate_cache.json` sha256:a3eeb94137803a9d22569630137aa5b79a43304ec52ac40415a73228ec6c3c95
-- after examples `docs/P-022/UC-087/I-02/after/examples-translate_keeps.json` sha256:a7cd52b818314689af822425e4f180a39af65857fe322e8427ce6aba09731b69
-- after examples `docs/P-022/UC-087/I-02/after/examples-translate_need.json` sha256:8d2d45ea565e48d5ed386feeda7acf246ffb62f681cc4a1d59da6556ebe86f96
-- after examples `docs/P-022/UC-087/I-02/after/examples-translate_ui_tests.json` sha256:076c0af4060d755ccbe63470daa76bd7bfb39f3d5a03168c0091f419c3228488
-- after examples `docs/P-022/UC-087/I-02/after/examples-translated_review.json` sha256:914465d164cf2fff4c403c2659de4d32e215c8026d6cf7de3fe939e33aa579a4
-- after contract `docs/P-022/UC-087/I-02/after/model-language_recorded.json` sha256:5848a4d7080c0151f6483da398f4d0188d6cda995d8ecb8e6d9c4e989e8365e9
-- after contract `docs/P-022/UC-087/I-02/after/model-language_wire.json` sha256:796c5eae10a2d5a4779d4dd10da2a75bcfb3a38d4002571c58630c4975896a6d
-- after contract `docs/P-022/UC-087/I-02/after/model-no_translate_step.json` sha256:a95d4578c71b9d55fecd4af55d0686c6ad7701d72c449fe8ac8ad448e837b275
-- after contract `docs/P-022/UC-087/I-02/after/model-translate_cache.json` sha256:3fbbdb8e38f3f72b4d81060c3dedf4b7bdf94576ccb61c5a1152f4a39558423a
-- after contract `docs/P-022/UC-087/I-02/after/model-translate_keeps.json` sha256:b1cf841ee60adbbb1d7e4414d0b9575e9e17801010baf0565a9e19393c1017d1
-- after contract `docs/P-022/UC-087/I-02/after/model-translate_need.json` sha256:557bff4c292489e77ee568b02c3a134d0ddd0a782ca4d953639b70b4000cb1d4
-- after contract `docs/P-022/UC-087/I-02/after/model-translate_ui_tests.json` sha256:431ad76fd17be1ecf7d3971214e5d9c0a202e66305c140aaabc43facaa5cf647
-- after contract `docs/P-022/UC-087/I-02/after/model-translated_review.json` sha256:8ca16aa910f2638aa1f4f2659bfdb85b3238f9d487d0b430929de3913a2cd077
-- after examples `docs/P-022/UC-087/I-03/after/examples-language_recorded.json` sha256:b5056573b8308dbb5ace5654253794601a0cccf21e9f77a19f31e902f91b9248
-- after examples `docs/P-022/UC-087/I-03/after/examples-language_wire.json` sha256:998693f01a2b215276ce0f9b6d3137fa628d2c91743910ca763d4d21c80b3072
-- after examples `docs/P-022/UC-087/I-03/after/examples-no_translate_step.json` sha256:97870546ea89ca860b55f22df9b5f3a58b99e7e2237035fdfda0bbcdafce6fc3
-- after examples `docs/P-022/UC-087/I-03/after/examples-translate_cache.json` sha256:a3eeb94137803a9d22569630137aa5b79a43304ec52ac40415a73228ec6c3c95
-- after examples `docs/P-022/UC-087/I-03/after/examples-translate_keeps.json` sha256:a7cd52b818314689af822425e4f180a39af65857fe322e8427ce6aba09731b69
-- after examples `docs/P-022/UC-087/I-03/after/examples-translate_need.json` sha256:8d2d45ea565e48d5ed386feeda7acf246ffb62f681cc4a1d59da6556ebe86f96
-- after examples `docs/P-022/UC-087/I-03/after/examples-translate_ui_tests.json` sha256:076c0af4060d755ccbe63470daa76bd7bfb39f3d5a03168c0091f419c3228488
-- after examples `docs/P-022/UC-087/I-03/after/examples-translated_review.json` sha256:914465d164cf2fff4c403c2659de4d32e215c8026d6cf7de3fe939e33aa579a4
-- after contract `docs/P-022/UC-087/I-03/after/model-language_recorded.json` sha256:5848a4d7080c0151f6483da398f4d0188d6cda995d8ecb8e6d9c4e989e8365e9
-- after contract `docs/P-022/UC-087/I-03/after/model-language_wire.json` sha256:796c5eae10a2d5a4779d4dd10da2a75bcfb3a38d4002571c58630c4975896a6d
-- after contract `docs/P-022/UC-087/I-03/after/model-no_translate_step.json` sha256:a95d4578c71b9d55fecd4af55d0686c6ad7701d72c449fe8ac8ad448e837b275
-- after contract `docs/P-022/UC-087/I-03/after/model-translate_cache.json` sha256:3fbbdb8e38f3f72b4d81060c3dedf4b7bdf94576ccb61c5a1152f4a39558423a
-- after contract `docs/P-022/UC-087/I-03/after/model-translate_keeps.json` sha256:b1cf841ee60adbbb1d7e4414d0b9575e9e17801010baf0565a9e19393c1017d1
-- after contract `docs/P-022/UC-087/I-03/after/model-translate_need.json` sha256:557bff4c292489e77ee568b02c3a134d0ddd0a782ca4d953639b70b4000cb1d4
-- after contract `docs/P-022/UC-087/I-03/after/model-translate_ui_tests.json` sha256:431ad76fd17be1ecf7d3971214e5d9c0a202e66305c140aaabc43facaa5cf647
-- after contract `docs/P-022/UC-087/I-03/after/model-translated_review.json` sha256:8ca16aa910f2638aa1f4f2659bfdb85b3238f9d487d0b430929de3913a2cd077
-- after examples `docs/P-022/UC-087/I-04/after/examples-language_recorded.json` sha256:b5056573b8308dbb5ace5654253794601a0cccf21e9f77a19f31e902f91b9248
-- after examples `docs/P-022/UC-087/I-04/after/examples-language_wire.json` sha256:998693f01a2b215276ce0f9b6d3137fa628d2c91743910ca763d4d21c80b3072
-- after examples `docs/P-022/UC-087/I-04/after/examples-no_translate_step.json` sha256:97870546ea89ca860b55f22df9b5f3a58b99e7e2237035fdfda0bbcdafce6fc3
-- after examples `docs/P-022/UC-087/I-04/after/examples-translate_cache.json` sha256:a3eeb94137803a9d22569630137aa5b79a43304ec52ac40415a73228ec6c3c95
-- after examples `docs/P-022/UC-087/I-04/after/examples-translate_keeps.json` sha256:a7cd52b818314689af822425e4f180a39af65857fe322e8427ce6aba09731b69
-- after examples `docs/P-022/UC-087/I-04/after/examples-translate_need.json` sha256:8d2d45ea565e48d5ed386feeda7acf246ffb62f681cc4a1d59da6556ebe86f96
-- after examples `docs/P-022/UC-087/I-04/after/examples-translate_ui_tests.json` sha256:076c0af4060d755ccbe63470daa76bd7bfb39f3d5a03168c0091f419c3228488
-- after examples `docs/P-022/UC-087/I-04/after/examples-translated_review.json` sha256:914465d164cf2fff4c403c2659de4d32e215c8026d6cf7de3fe939e33aa579a4
-- after contract `docs/P-022/UC-087/I-04/after/model-language_recorded.json` sha256:5848a4d7080c0151f6483da398f4d0188d6cda995d8ecb8e6d9c4e989e8365e9
-- after contract `docs/P-022/UC-087/I-04/after/model-language_wire.json` sha256:796c5eae10a2d5a4779d4dd10da2a75bcfb3a38d4002571c58630c4975896a6d
-- after contract `docs/P-022/UC-087/I-04/after/model-no_translate_step.json` sha256:a95d4578c71b9d55fecd4af55d0686c6ad7701d72c449fe8ac8ad448e837b275
-- after contract `docs/P-022/UC-087/I-04/after/model-translate_cache.json` sha256:3fbbdb8e38f3f72b4d81060c3dedf4b7bdf94576ccb61c5a1152f4a39558423a
-- after contract `docs/P-022/UC-087/I-04/after/model-translate_keeps.json` sha256:b1cf841ee60adbbb1d7e4414d0b9575e9e17801010baf0565a9e19393c1017d1
-- after contract `docs/P-022/UC-087/I-04/after/model-translate_need.json` sha256:557bff4c292489e77ee568b02c3a134d0ddd0a782ca4d953639b70b4000cb1d4
-- after contract `docs/P-022/UC-087/I-04/after/model-translate_ui_tests.json` sha256:431ad76fd17be1ecf7d3971214e5d9c0a202e66305c140aaabc43facaa5cf647
-- after contract `docs/P-022/UC-087/I-04/after/model-translated_review.json` sha256:8ca16aa910f2638aa1f4f2659bfdb85b3238f9d487d0b430929de3913a2cd077
-- after examples `docs/P-022/UC-087/I-05/after/examples-language_recorded.json` sha256:b5056573b8308dbb5ace5654253794601a0cccf21e9f77a19f31e902f91b9248
-- after examples `docs/P-022/UC-087/I-05/after/examples-language_wire.json` sha256:998693f01a2b215276ce0f9b6d3137fa628d2c91743910ca763d4d21c80b3072
-- after examples `docs/P-022/UC-087/I-05/after/examples-no_translate_step.json` sha256:97870546ea89ca860b55f22df9b5f3a58b99e7e2237035fdfda0bbcdafce6fc3
-- after examples `docs/P-022/UC-087/I-05/after/examples-translate_cache.json` sha256:a3eeb94137803a9d22569630137aa5b79a43304ec52ac40415a73228ec6c3c95
-- after examples `docs/P-022/UC-087/I-05/after/examples-translate_keeps.json` sha256:a7cd52b818314689af822425e4f180a39af65857fe322e8427ce6aba09731b69
-- after examples `docs/P-022/UC-087/I-05/after/examples-translate_need.json` sha256:8d2d45ea565e48d5ed386feeda7acf246ffb62f681cc4a1d59da6556ebe86f96
-- after examples `docs/P-022/UC-087/I-05/after/examples-translate_ui_tests.json` sha256:076c0af4060d755ccbe63470daa76bd7bfb39f3d5a03168c0091f419c3228488
-- after examples `docs/P-022/UC-087/I-05/after/examples-translated_review.json` sha256:914465d164cf2fff4c403c2659de4d32e215c8026d6cf7de3fe939e33aa579a4
-- after contract `docs/P-022/UC-087/I-05/after/model-language_recorded.json` sha256:5848a4d7080c0151f6483da398f4d0188d6cda995d8ecb8e6d9c4e989e8365e9
-- after contract `docs/P-022/UC-087/I-05/after/model-language_wire.json` sha256:796c5eae10a2d5a4779d4dd10da2a75bcfb3a38d4002571c58630c4975896a6d
-- after contract `docs/P-022/UC-087/I-05/after/model-no_translate_step.json` sha256:a95d4578c71b9d55fecd4af55d0686c6ad7701d72c449fe8ac8ad448e837b275
-- after contract `docs/P-022/UC-087/I-05/after/model-translate_cache.json` sha256:3fbbdb8e38f3f72b4d81060c3dedf4b7bdf94576ccb61c5a1152f4a39558423a
-- after contract `docs/P-022/UC-087/I-05/after/model-translate_keeps.json` sha256:b1cf841ee60adbbb1d7e4414d0b9575e9e17801010baf0565a9e19393c1017d1
-- after contract `docs/P-022/UC-087/I-05/after/model-translate_need.json` sha256:557bff4c292489e77ee568b02c3a134d0ddd0a782ca4d953639b70b4000cb1d4
-- after contract `docs/P-022/UC-087/I-05/after/model-translate_ui_tests.json` sha256:431ad76fd17be1ecf7d3971214e5d9c0a202e66305c140aaabc43facaa5cf647
-- after contract `docs/P-022/UC-087/I-05/after/model-translated_review.json` sha256:8ca16aa910f2638aa1f4f2659bfdb85b3238f9d487d0b430929de3913a2cd077
-- after examples `docs/P-022/UC-087/I-06/after/examples-language_recorded.json` sha256:b5056573b8308dbb5ace5654253794601a0cccf21e9f77a19f31e902f91b9248
-- after examples `docs/P-022/UC-087/I-06/after/examples-language_wire.json` sha256:998693f01a2b215276ce0f9b6d3137fa628d2c91743910ca763d4d21c80b3072
-- after examples `docs/P-022/UC-087/I-06/after/examples-no_translate_step.json` sha256:97870546ea89ca860b55f22df9b5f3a58b99e7e2237035fdfda0bbcdafce6fc3
-- after examples `docs/P-022/UC-087/I-06/after/examples-translate_cache.json` sha256:a3eeb94137803a9d22569630137aa5b79a43304ec52ac40415a73228ec6c3c95
-- after examples `docs/P-022/UC-087/I-06/after/examples-translate_keeps.json` sha256:a7cd52b818314689af822425e4f180a39af65857fe322e8427ce6aba09731b69
-- after examples `docs/P-022/UC-087/I-06/after/examples-translate_need.json` sha256:8d2d45ea565e48d5ed386feeda7acf246ffb62f681cc4a1d59da6556ebe86f96
-- after examples `docs/P-022/UC-087/I-06/after/examples-translate_ui_tests.json` sha256:076c0af4060d755ccbe63470daa76bd7bfb39f3d5a03168c0091f419c3228488
-- after examples `docs/P-022/UC-087/I-06/after/examples-translated_review.json` sha256:914465d164cf2fff4c403c2659de4d32e215c8026d6cf7de3fe939e33aa579a4
-- after contract `docs/P-022/UC-087/I-06/after/model-language_recorded.json` sha256:5848a4d7080c0151f6483da398f4d0188d6cda995d8ecb8e6d9c4e989e8365e9
-- after contract `docs/P-022/UC-087/I-06/after/model-language_wire.json` sha256:796c5eae10a2d5a4779d4dd10da2a75bcfb3a38d4002571c58630c4975896a6d
-- after contract `docs/P-022/UC-087/I-06/after/model-no_translate_step.json` sha256:a95d4578c71b9d55fecd4af55d0686c6ad7701d72c449fe8ac8ad448e837b275
-- after contract `docs/P-022/UC-087/I-06/after/model-translate_cache.json` sha256:3fbbdb8e38f3f72b4d81060c3dedf4b7bdf94576ccb61c5a1152f4a39558423a
-- after contract `docs/P-022/UC-087/I-06/after/model-translate_keeps.json` sha256:b1cf841ee60adbbb1d7e4414d0b9575e9e17801010baf0565a9e19393c1017d1
-- after contract `docs/P-022/UC-087/I-06/after/model-translate_need.json` sha256:557bff4c292489e77ee568b02c3a134d0ddd0a782ca4d953639b70b4000cb1d4
-- after contract `docs/P-022/UC-087/I-06/after/model-translate_ui_tests.json` sha256:431ad76fd17be1ecf7d3971214e5d9c0a202e66305c140aaabc43facaa5cf647
-- after contract `docs/P-022/UC-087/I-06/after/model-translated_review.json` sha256:8ca16aa910f2638aa1f4f2659bfdb85b3238f9d487d0b430929de3913a2cd077
-- after examples `docs/P-022/UC-087/I-07/after/examples-language_recorded.json` sha256:b5056573b8308dbb5ace5654253794601a0cccf21e9f77a19f31e902f91b9248
-- after examples `docs/P-022/UC-087/I-07/after/examples-language_wire.json` sha256:998693f01a2b215276ce0f9b6d3137fa628d2c91743910ca763d4d21c80b3072
-- after examples `docs/P-022/UC-087/I-07/after/examples-no_translate_step.json` sha256:97870546ea89ca860b55f22df9b5f3a58b99e7e2237035fdfda0bbcdafce6fc3
-- after examples `docs/P-022/UC-087/I-07/after/examples-translate_cache.json` sha256:a3eeb94137803a9d22569630137aa5b79a43304ec52ac40415a73228ec6c3c95
-- after examples `docs/P-022/UC-087/I-07/after/examples-translate_keeps.json` sha256:a7cd52b818314689af822425e4f180a39af65857fe322e8427ce6aba09731b69
-- after examples `docs/P-022/UC-087/I-07/after/examples-translate_need.json` sha256:8d2d45ea565e48d5ed386feeda7acf246ffb62f681cc4a1d59da6556ebe86f96
-- after examples `docs/P-022/UC-087/I-07/after/examples-translate_ui_tests.json` sha256:076c0af4060d755ccbe63470daa76bd7bfb39f3d5a03168c0091f419c3228488
-- after examples `docs/P-022/UC-087/I-07/after/examples-translated_review.json` sha256:914465d164cf2fff4c403c2659de4d32e215c8026d6cf7de3fe939e33aa579a4
-- after contract `docs/P-022/UC-087/I-07/after/model-language_recorded.json` sha256:5848a4d7080c0151f6483da398f4d0188d6cda995d8ecb8e6d9c4e989e8365e9
-- after contract `docs/P-022/UC-087/I-07/after/model-language_wire.json` sha256:796c5eae10a2d5a4779d4dd10da2a75bcfb3a38d4002571c58630c4975896a6d
-- after contract `docs/P-022/UC-087/I-07/after/model-no_translate_step.json` sha256:a95d4578c71b9d55fecd4af55d0686c6ad7701d72c449fe8ac8ad448e837b275
-- after contract `docs/P-022/UC-087/I-07/after/model-translate_cache.json` sha256:3fbbdb8e38f3f72b4d81060c3dedf4b7bdf94576ccb61c5a1152f4a39558423a
-- after contract `docs/P-022/UC-087/I-07/after/model-translate_keeps.json` sha256:b1cf841ee60adbbb1d7e4414d0b9575e9e17801010baf0565a9e19393c1017d1
-- after contract `docs/P-022/UC-087/I-07/after/model-translate_need.json` sha256:557bff4c292489e77ee568b02c3a134d0ddd0a782ca4d953639b70b4000cb1d4
-- after contract `docs/P-022/UC-087/I-07/after/model-translate_ui_tests.json` sha256:431ad76fd17be1ecf7d3971214e5d9c0a202e66305c140aaabc43facaa5cf647
-- after contract `docs/P-022/UC-087/I-07/after/model-translated_review.json` sha256:8ca16aa910f2638aa1f4f2659bfdb85b3238f9d487d0b430929de3913a2cd077
-- after examples `docs/P-022/UC-087/I-08/after/examples-language_recorded.json` sha256:b5056573b8308dbb5ace5654253794601a0cccf21e9f77a19f31e902f91b9248
-- after examples `docs/P-022/UC-087/I-08/after/examples-language_wire.json` sha256:998693f01a2b215276ce0f9b6d3137fa628d2c91743910ca763d4d21c80b3072
-- after examples `docs/P-022/UC-087/I-08/after/examples-no_translate_step.json` sha256:97870546ea89ca860b55f22df9b5f3a58b99e7e2237035fdfda0bbcdafce6fc3
-- after examples `docs/P-022/UC-087/I-08/after/examples-translate_cache.json` sha256:a3eeb94137803a9d22569630137aa5b79a43304ec52ac40415a73228ec6c3c95
-- after examples `docs/P-022/UC-087/I-08/after/examples-translate_keeps.json` sha256:a7cd52b818314689af822425e4f180a39af65857fe322e8427ce6aba09731b69
-- after examples `docs/P-022/UC-087/I-08/after/examples-translate_need.json` sha256:8d2d45ea565e48d5ed386feeda7acf246ffb62f681cc4a1d59da6556ebe86f96
-- after examples `docs/P-022/UC-087/I-08/after/examples-translate_ui_tests.json` sha256:076c0af4060d755ccbe63470daa76bd7bfb39f3d5a03168c0091f419c3228488
-- after examples `docs/P-022/UC-087/I-08/after/examples-translated_review.json` sha256:914465d164cf2fff4c403c2659de4d32e215c8026d6cf7de3fe939e33aa579a4
-- after contract `docs/P-022/UC-087/I-08/after/model-language_recorded.json` sha256:5848a4d7080c0151f6483da398f4d0188d6cda995d8ecb8e6d9c4e989e8365e9
-- after contract `docs/P-022/UC-087/I-08/after/model-language_wire.json` sha256:796c5eae10a2d5a4779d4dd10da2a75bcfb3a38d4002571c58630c4975896a6d
-- after contract `docs/P-022/UC-087/I-08/after/model-no_translate_step.json` sha256:a95d4578c71b9d55fecd4af55d0686c6ad7701d72c449fe8ac8ad448e837b275
-- after contract `docs/P-022/UC-087/I-08/after/model-translate_cache.json` sha256:3fbbdb8e38f3f72b4d81060c3dedf4b7bdf94576ccb61c5a1152f4a39558423a
-- after contract `docs/P-022/UC-087/I-08/after/model-translate_keeps.json` sha256:b1cf841ee60adbbb1d7e4414d0b9575e9e17801010baf0565a9e19393c1017d1
-- after contract `docs/P-022/UC-087/I-08/after/model-translate_need.json` sha256:557bff4c292489e77ee568b02c3a134d0ddd0a782ca4d953639b70b4000cb1d4
-- after contract `docs/P-022/UC-087/I-08/after/model-translate_ui_tests.json` sha256:431ad76fd17be1ecf7d3971214e5d9c0a202e66305c140aaabc43facaa5cf647
-- after contract `docs/P-022/UC-087/I-08/after/model-translated_review.json` sha256:8ca16aa910f2638aa1f4f2659bfdb85b3238f9d487d0b430929de3913a2cd077
-- after examples `docs/P-022/UC-087/I-09/after/examples-language_recorded.json` sha256:b5056573b8308dbb5ace5654253794601a0cccf21e9f77a19f31e902f91b9248
-- after examples `docs/P-022/UC-087/I-09/after/examples-language_wire.json` sha256:998693f01a2b215276ce0f9b6d3137fa628d2c91743910ca763d4d21c80b3072
-- after examples `docs/P-022/UC-087/I-09/after/examples-no_translate_step.json` sha256:97870546ea89ca860b55f22df9b5f3a58b99e7e2237035fdfda0bbcdafce6fc3
-- after examples `docs/P-022/UC-087/I-09/after/examples-translate_cache.json` sha256:a3eeb94137803a9d22569630137aa5b79a43304ec52ac40415a73228ec6c3c95
-- after examples `docs/P-022/UC-087/I-09/after/examples-translate_keeps.json` sha256:a7cd52b818314689af822425e4f180a39af65857fe322e8427ce6aba09731b69
-- after examples `docs/P-022/UC-087/I-09/after/examples-translate_need.json` sha256:8d2d45ea565e48d5ed386feeda7acf246ffb62f681cc4a1d59da6556ebe86f96
-- after examples `docs/P-022/UC-087/I-09/after/examples-translate_ui_tests.json` sha256:076c0af4060d755ccbe63470daa76bd7bfb39f3d5a03168c0091f419c3228488
-- after examples `docs/P-022/UC-087/I-09/after/examples-translated_review.json` sha256:914465d164cf2fff4c403c2659de4d32e215c8026d6cf7de3fe939e33aa579a4
-- after contract `docs/P-022/UC-087/I-09/after/model-language_recorded.json` sha256:5848a4d7080c0151f6483da398f4d0188d6cda995d8ecb8e6d9c4e989e8365e9
-- after contract `docs/P-022/UC-087/I-09/after/model-language_wire.json` sha256:796c5eae10a2d5a4779d4dd10da2a75bcfb3a38d4002571c58630c4975896a6d
-- after contract `docs/P-022/UC-087/I-09/after/model-no_translate_step.json` sha256:a95d4578c71b9d55fecd4af55d0686c6ad7701d72c449fe8ac8ad448e837b275
-- after contract `docs/P-022/UC-087/I-09/after/model-translate_cache.json` sha256:3fbbdb8e38f3f72b4d81060c3dedf4b7bdf94576ccb61c5a1152f4a39558423a
-- after contract `docs/P-022/UC-087/I-09/after/model-translate_keeps.json` sha256:b1cf841ee60adbbb1d7e4414d0b9575e9e17801010baf0565a9e19393c1017d1
-- after contract `docs/P-022/UC-087/I-09/after/model-translate_need.json` sha256:557bff4c292489e77ee568b02c3a134d0ddd0a782ca4d953639b70b4000cb1d4
-- after contract `docs/P-022/UC-087/I-09/after/model-translate_ui_tests.json` sha256:431ad76fd17be1ecf7d3971214e5d9c0a202e66305c140aaabc43facaa5cf647
-- after contract `docs/P-022/UC-087/I-09/after/model-translated_review.json` sha256:8ca16aa910f2638aa1f4f2659bfdb85b3238f9d487d0b430929de3913a2cd077
+- after examples `docs/P-022/F-087/I-01/after/examples-language_recorded.json` sha256:53cabd5e41703906349ab24805d218fd98bcc9c883920eda194b35d10118aa02
+- after examples `docs/P-022/F-087/I-01/after/examples-language_wire.json` sha256:998693f01a2b215276ce0f9b6d3137fa628d2c91743910ca763d4d21c80b3072
+- after examples `docs/P-022/F-087/I-01/after/examples-no_translate_step.json` sha256:97870546ea89ca860b55f22df9b5f3a58b99e7e2237035fdfda0bbcdafce6fc3
+- after examples `docs/P-022/F-087/I-01/after/examples-translate_cache.json` sha256:d453a4b2d88724cd82f076d63d40715e9c257c48f735624baeb3f4b5ce0689a3
+- after examples `docs/P-022/F-087/I-01/after/examples-translate_keeps.json` sha256:e8ca3614267a93773d76c8c9a314824b8fd5c584238eac15a32cfb3f5a6283c2
+- after examples `docs/P-022/F-087/I-01/after/examples-translate_need.json` sha256:8d2d45ea565e48d5ed386feeda7acf246ffb62f681cc4a1d59da6556ebe86f96
+- after examples `docs/P-022/F-087/I-01/after/examples-translate_ui_tests.json` sha256:076c0af4060d755ccbe63470daa76bd7bfb39f3d5a03168c0091f419c3228488
+- after examples `docs/P-022/F-087/I-01/after/examples-translated_review.json` sha256:914465d164cf2fff4c403c2659de4d32e215c8026d6cf7de3fe939e33aa579a4
+- after contract `docs/P-022/F-087/I-01/after/model-language_recorded.json` sha256:8c045b231b022c0219c26ede8e522d3283523e09cf728c2339e048cd2b257184
+- after contract `docs/P-022/F-087/I-01/after/model-language_wire.json` sha256:796c5eae10a2d5a4779d4dd10da2a75bcfb3a38d4002571c58630c4975896a6d
+- after contract `docs/P-022/F-087/I-01/after/model-no_translate_step.json` sha256:a95d4578c71b9d55fecd4af55d0686c6ad7701d72c449fe8ac8ad448e837b275
+- after contract `docs/P-022/F-087/I-01/after/model-translate_cache.json` sha256:fd24d28472b06bea03bffbbf3bb6f0d9fa407dd837d49c55fd81bc4492622420
+- after contract `docs/P-022/F-087/I-01/after/model-translate_keeps.json` sha256:1773f8c2de1cc4636684d57c4627eb44e1d109a453939cbfb947798caa8b4c38
+- after contract `docs/P-022/F-087/I-01/after/model-translate_need.json` sha256:557bff4c292489e77ee568b02c3a134d0ddd0a782ca4d953639b70b4000cb1d4
+- after contract `docs/P-022/F-087/I-01/after/model-translate_ui_tests.json` sha256:431ad76fd17be1ecf7d3971214e5d9c0a202e66305c140aaabc43facaa5cf647
+- after contract `docs/P-022/F-087/I-01/after/model-translated_review.json` sha256:8ca16aa910f2638aa1f4f2659bfdb85b3238f9d487d0b430929de3913a2cd077
+- after examples `docs/P-022/F-087/I-02/after/examples-language_recorded.json` sha256:53cabd5e41703906349ab24805d218fd98bcc9c883920eda194b35d10118aa02
+- after examples `docs/P-022/F-087/I-02/after/examples-language_wire.json` sha256:998693f01a2b215276ce0f9b6d3137fa628d2c91743910ca763d4d21c80b3072
+- after examples `docs/P-022/F-087/I-02/after/examples-no_translate_step.json` sha256:97870546ea89ca860b55f22df9b5f3a58b99e7e2237035fdfda0bbcdafce6fc3
+- after examples `docs/P-022/F-087/I-02/after/examples-translate_cache.json` sha256:d453a4b2d88724cd82f076d63d40715e9c257c48f735624baeb3f4b5ce0689a3
+- after examples `docs/P-022/F-087/I-02/after/examples-translate_keeps.json` sha256:e8ca3614267a93773d76c8c9a314824b8fd5c584238eac15a32cfb3f5a6283c2
+- after examples `docs/P-022/F-087/I-02/after/examples-translate_need.json` sha256:8d2d45ea565e48d5ed386feeda7acf246ffb62f681cc4a1d59da6556ebe86f96
+- after examples `docs/P-022/F-087/I-02/after/examples-translate_ui_tests.json` sha256:076c0af4060d755ccbe63470daa76bd7bfb39f3d5a03168c0091f419c3228488
+- after examples `docs/P-022/F-087/I-02/after/examples-translated_review.json` sha256:914465d164cf2fff4c403c2659de4d32e215c8026d6cf7de3fe939e33aa579a4
+- after contract `docs/P-022/F-087/I-02/after/model-language_recorded.json` sha256:8c045b231b022c0219c26ede8e522d3283523e09cf728c2339e048cd2b257184
+- after contract `docs/P-022/F-087/I-02/after/model-language_wire.json` sha256:796c5eae10a2d5a4779d4dd10da2a75bcfb3a38d4002571c58630c4975896a6d
+- after contract `docs/P-022/F-087/I-02/after/model-no_translate_step.json` sha256:a95d4578c71b9d55fecd4af55d0686c6ad7701d72c449fe8ac8ad448e837b275
+- after contract `docs/P-022/F-087/I-02/after/model-translate_cache.json` sha256:fd24d28472b06bea03bffbbf3bb6f0d9fa407dd837d49c55fd81bc4492622420
+- after contract `docs/P-022/F-087/I-02/after/model-translate_keeps.json` sha256:1773f8c2de1cc4636684d57c4627eb44e1d109a453939cbfb947798caa8b4c38
+- after contract `docs/P-022/F-087/I-02/after/model-translate_need.json` sha256:557bff4c292489e77ee568b02c3a134d0ddd0a782ca4d953639b70b4000cb1d4
+- after contract `docs/P-022/F-087/I-02/after/model-translate_ui_tests.json` sha256:431ad76fd17be1ecf7d3971214e5d9c0a202e66305c140aaabc43facaa5cf647
+- after contract `docs/P-022/F-087/I-02/after/model-translated_review.json` sha256:8ca16aa910f2638aa1f4f2659bfdb85b3238f9d487d0b430929de3913a2cd077
+- after examples `docs/P-022/F-087/I-03/after/examples-language_recorded.json` sha256:53cabd5e41703906349ab24805d218fd98bcc9c883920eda194b35d10118aa02
+- after examples `docs/P-022/F-087/I-03/after/examples-language_wire.json` sha256:998693f01a2b215276ce0f9b6d3137fa628d2c91743910ca763d4d21c80b3072
+- after examples `docs/P-022/F-087/I-03/after/examples-no_translate_step.json` sha256:97870546ea89ca860b55f22df9b5f3a58b99e7e2237035fdfda0bbcdafce6fc3
+- after examples `docs/P-022/F-087/I-03/after/examples-translate_cache.json` sha256:d453a4b2d88724cd82f076d63d40715e9c257c48f735624baeb3f4b5ce0689a3
+- after examples `docs/P-022/F-087/I-03/after/examples-translate_keeps.json` sha256:e8ca3614267a93773d76c8c9a314824b8fd5c584238eac15a32cfb3f5a6283c2
+- after examples `docs/P-022/F-087/I-03/after/examples-translate_need.json` sha256:8d2d45ea565e48d5ed386feeda7acf246ffb62f681cc4a1d59da6556ebe86f96
+- after examples `docs/P-022/F-087/I-03/after/examples-translate_ui_tests.json` sha256:076c0af4060d755ccbe63470daa76bd7bfb39f3d5a03168c0091f419c3228488
+- after examples `docs/P-022/F-087/I-03/after/examples-translated_review.json` sha256:914465d164cf2fff4c403c2659de4d32e215c8026d6cf7de3fe939e33aa579a4
+- after contract `docs/P-022/F-087/I-03/after/model-language_recorded.json` sha256:8c045b231b022c0219c26ede8e522d3283523e09cf728c2339e048cd2b257184
+- after contract `docs/P-022/F-087/I-03/after/model-language_wire.json` sha256:796c5eae10a2d5a4779d4dd10da2a75bcfb3a38d4002571c58630c4975896a6d
+- after contract `docs/P-022/F-087/I-03/after/model-no_translate_step.json` sha256:a95d4578c71b9d55fecd4af55d0686c6ad7701d72c449fe8ac8ad448e837b275
+- after contract `docs/P-022/F-087/I-03/after/model-translate_cache.json` sha256:fd24d28472b06bea03bffbbf3bb6f0d9fa407dd837d49c55fd81bc4492622420
+- after contract `docs/P-022/F-087/I-03/after/model-translate_keeps.json` sha256:1773f8c2de1cc4636684d57c4627eb44e1d109a453939cbfb947798caa8b4c38
+- after contract `docs/P-022/F-087/I-03/after/model-translate_need.json` sha256:557bff4c292489e77ee568b02c3a134d0ddd0a782ca4d953639b70b4000cb1d4
+- after contract `docs/P-022/F-087/I-03/after/model-translate_ui_tests.json` sha256:431ad76fd17be1ecf7d3971214e5d9c0a202e66305c140aaabc43facaa5cf647
+- after contract `docs/P-022/F-087/I-03/after/model-translated_review.json` sha256:8ca16aa910f2638aa1f4f2659bfdb85b3238f9d487d0b430929de3913a2cd077
+- after examples `docs/P-022/F-087/I-04/after/examples-language_recorded.json` sha256:53cabd5e41703906349ab24805d218fd98bcc9c883920eda194b35d10118aa02
+- after examples `docs/P-022/F-087/I-04/after/examples-language_wire.json` sha256:998693f01a2b215276ce0f9b6d3137fa628d2c91743910ca763d4d21c80b3072
+- after examples `docs/P-022/F-087/I-04/after/examples-no_translate_step.json` sha256:97870546ea89ca860b55f22df9b5f3a58b99e7e2237035fdfda0bbcdafce6fc3
+- after examples `docs/P-022/F-087/I-04/after/examples-translate_cache.json` sha256:d453a4b2d88724cd82f076d63d40715e9c257c48f735624baeb3f4b5ce0689a3
+- after examples `docs/P-022/F-087/I-04/after/examples-translate_keeps.json` sha256:e8ca3614267a93773d76c8c9a314824b8fd5c584238eac15a32cfb3f5a6283c2
+- after examples `docs/P-022/F-087/I-04/after/examples-translate_need.json` sha256:8d2d45ea565e48d5ed386feeda7acf246ffb62f681cc4a1d59da6556ebe86f96
+- after examples `docs/P-022/F-087/I-04/after/examples-translate_ui_tests.json` sha256:076c0af4060d755ccbe63470daa76bd7bfb39f3d5a03168c0091f419c3228488
+- after examples `docs/P-022/F-087/I-04/after/examples-translated_review.json` sha256:914465d164cf2fff4c403c2659de4d32e215c8026d6cf7de3fe939e33aa579a4
+- after contract `docs/P-022/F-087/I-04/after/model-language_recorded.json` sha256:8c045b231b022c0219c26ede8e522d3283523e09cf728c2339e048cd2b257184
+- after contract `docs/P-022/F-087/I-04/after/model-language_wire.json` sha256:796c5eae10a2d5a4779d4dd10da2a75bcfb3a38d4002571c58630c4975896a6d
+- after contract `docs/P-022/F-087/I-04/after/model-no_translate_step.json` sha256:a95d4578c71b9d55fecd4af55d0686c6ad7701d72c449fe8ac8ad448e837b275
+- after contract `docs/P-022/F-087/I-04/after/model-translate_cache.json` sha256:fd24d28472b06bea03bffbbf3bb6f0d9fa407dd837d49c55fd81bc4492622420
+- after contract `docs/P-022/F-087/I-04/after/model-translate_keeps.json` sha256:1773f8c2de1cc4636684d57c4627eb44e1d109a453939cbfb947798caa8b4c38
+- after contract `docs/P-022/F-087/I-04/after/model-translate_need.json` sha256:557bff4c292489e77ee568b02c3a134d0ddd0a782ca4d953639b70b4000cb1d4
+- after contract `docs/P-022/F-087/I-04/after/model-translate_ui_tests.json` sha256:431ad76fd17be1ecf7d3971214e5d9c0a202e66305c140aaabc43facaa5cf647
+- after contract `docs/P-022/F-087/I-04/after/model-translated_review.json` sha256:8ca16aa910f2638aa1f4f2659bfdb85b3238f9d487d0b430929de3913a2cd077
+- after examples `docs/P-022/F-087/I-05/after/examples-language_recorded.json` sha256:53cabd5e41703906349ab24805d218fd98bcc9c883920eda194b35d10118aa02
+- after examples `docs/P-022/F-087/I-05/after/examples-language_wire.json` sha256:998693f01a2b215276ce0f9b6d3137fa628d2c91743910ca763d4d21c80b3072
+- after examples `docs/P-022/F-087/I-05/after/examples-no_translate_step.json` sha256:97870546ea89ca860b55f22df9b5f3a58b99e7e2237035fdfda0bbcdafce6fc3
+- after examples `docs/P-022/F-087/I-05/after/examples-translate_cache.json` sha256:d453a4b2d88724cd82f076d63d40715e9c257c48f735624baeb3f4b5ce0689a3
+- after examples `docs/P-022/F-087/I-05/after/examples-translate_keeps.json` sha256:e8ca3614267a93773d76c8c9a314824b8fd5c584238eac15a32cfb3f5a6283c2
+- after examples `docs/P-022/F-087/I-05/after/examples-translate_need.json` sha256:8d2d45ea565e48d5ed386feeda7acf246ffb62f681cc4a1d59da6556ebe86f96
+- after examples `docs/P-022/F-087/I-05/after/examples-translate_ui_tests.json` sha256:076c0af4060d755ccbe63470daa76bd7bfb39f3d5a03168c0091f419c3228488
+- after examples `docs/P-022/F-087/I-05/after/examples-translated_review.json` sha256:914465d164cf2fff4c403c2659de4d32e215c8026d6cf7de3fe939e33aa579a4
+- after contract `docs/P-022/F-087/I-05/after/model-language_recorded.json` sha256:8c045b231b022c0219c26ede8e522d3283523e09cf728c2339e048cd2b257184
+- after contract `docs/P-022/F-087/I-05/after/model-language_wire.json` sha256:796c5eae10a2d5a4779d4dd10da2a75bcfb3a38d4002571c58630c4975896a6d
+- after contract `docs/P-022/F-087/I-05/after/model-no_translate_step.json` sha256:a95d4578c71b9d55fecd4af55d0686c6ad7701d72c449fe8ac8ad448e837b275
+- after contract `docs/P-022/F-087/I-05/after/model-translate_cache.json` sha256:fd24d28472b06bea03bffbbf3bb6f0d9fa407dd837d49c55fd81bc4492622420
+- after contract `docs/P-022/F-087/I-05/after/model-translate_keeps.json` sha256:1773f8c2de1cc4636684d57c4627eb44e1d109a453939cbfb947798caa8b4c38
+- after contract `docs/P-022/F-087/I-05/after/model-translate_need.json` sha256:557bff4c292489e77ee568b02c3a134d0ddd0a782ca4d953639b70b4000cb1d4
+- after contract `docs/P-022/F-087/I-05/after/model-translate_ui_tests.json` sha256:431ad76fd17be1ecf7d3971214e5d9c0a202e66305c140aaabc43facaa5cf647
+- after contract `docs/P-022/F-087/I-05/after/model-translated_review.json` sha256:8ca16aa910f2638aa1f4f2659bfdb85b3238f9d487d0b430929de3913a2cd077
+- after examples `docs/P-022/F-087/I-06/after/examples-language_recorded.json` sha256:53cabd5e41703906349ab24805d218fd98bcc9c883920eda194b35d10118aa02
+- after examples `docs/P-022/F-087/I-06/after/examples-language_wire.json` sha256:998693f01a2b215276ce0f9b6d3137fa628d2c91743910ca763d4d21c80b3072
+- after examples `docs/P-022/F-087/I-06/after/examples-no_translate_step.json` sha256:97870546ea89ca860b55f22df9b5f3a58b99e7e2237035fdfda0bbcdafce6fc3
+- after examples `docs/P-022/F-087/I-06/after/examples-translate_cache.json` sha256:d453a4b2d88724cd82f076d63d40715e9c257c48f735624baeb3f4b5ce0689a3
+- after examples `docs/P-022/F-087/I-06/after/examples-translate_keeps.json` sha256:e8ca3614267a93773d76c8c9a314824b8fd5c584238eac15a32cfb3f5a6283c2
+- after examples `docs/P-022/F-087/I-06/after/examples-translate_need.json` sha256:8d2d45ea565e48d5ed386feeda7acf246ffb62f681cc4a1d59da6556ebe86f96
+- after examples `docs/P-022/F-087/I-06/after/examples-translate_ui_tests.json` sha256:076c0af4060d755ccbe63470daa76bd7bfb39f3d5a03168c0091f419c3228488
+- after examples `docs/P-022/F-087/I-06/after/examples-translated_review.json` sha256:914465d164cf2fff4c403c2659de4d32e215c8026d6cf7de3fe939e33aa579a4
+- after contract `docs/P-022/F-087/I-06/after/model-language_recorded.json` sha256:8c045b231b022c0219c26ede8e522d3283523e09cf728c2339e048cd2b257184
+- after contract `docs/P-022/F-087/I-06/after/model-language_wire.json` sha256:796c5eae10a2d5a4779d4dd10da2a75bcfb3a38d4002571c58630c4975896a6d
+- after contract `docs/P-022/F-087/I-06/after/model-no_translate_step.json` sha256:a95d4578c71b9d55fecd4af55d0686c6ad7701d72c449fe8ac8ad448e837b275
+- after contract `docs/P-022/F-087/I-06/after/model-translate_cache.json` sha256:fd24d28472b06bea03bffbbf3bb6f0d9fa407dd837d49c55fd81bc4492622420
+- after contract `docs/P-022/F-087/I-06/after/model-translate_keeps.json` sha256:1773f8c2de1cc4636684d57c4627eb44e1d109a453939cbfb947798caa8b4c38
+- after contract `docs/P-022/F-087/I-06/after/model-translate_need.json` sha256:557bff4c292489e77ee568b02c3a134d0ddd0a782ca4d953639b70b4000cb1d4
+- after contract `docs/P-022/F-087/I-06/after/model-translate_ui_tests.json` sha256:431ad76fd17be1ecf7d3971214e5d9c0a202e66305c140aaabc43facaa5cf647
+- after contract `docs/P-022/F-087/I-06/after/model-translated_review.json` sha256:8ca16aa910f2638aa1f4f2659bfdb85b3238f9d487d0b430929de3913a2cd077
+- after examples `docs/P-022/F-087/I-07/after/examples-language_recorded.json` sha256:53cabd5e41703906349ab24805d218fd98bcc9c883920eda194b35d10118aa02
+- after examples `docs/P-022/F-087/I-07/after/examples-language_wire.json` sha256:998693f01a2b215276ce0f9b6d3137fa628d2c91743910ca763d4d21c80b3072
+- after examples `docs/P-022/F-087/I-07/after/examples-no_translate_step.json` sha256:97870546ea89ca860b55f22df9b5f3a58b99e7e2237035fdfda0bbcdafce6fc3
+- after examples `docs/P-022/F-087/I-07/after/examples-translate_cache.json` sha256:d453a4b2d88724cd82f076d63d40715e9c257c48f735624baeb3f4b5ce0689a3
+- after examples `docs/P-022/F-087/I-07/after/examples-translate_keeps.json` sha256:e8ca3614267a93773d76c8c9a314824b8fd5c584238eac15a32cfb3f5a6283c2
+- after examples `docs/P-022/F-087/I-07/after/examples-translate_need.json` sha256:8d2d45ea565e48d5ed386feeda7acf246ffb62f681cc4a1d59da6556ebe86f96
+- after examples `docs/P-022/F-087/I-07/after/examples-translate_ui_tests.json` sha256:076c0af4060d755ccbe63470daa76bd7bfb39f3d5a03168c0091f419c3228488
+- after examples `docs/P-022/F-087/I-07/after/examples-translated_review.json` sha256:914465d164cf2fff4c403c2659de4d32e215c8026d6cf7de3fe939e33aa579a4
+- after contract `docs/P-022/F-087/I-07/after/model-language_recorded.json` sha256:8c045b231b022c0219c26ede8e522d3283523e09cf728c2339e048cd2b257184
+- after contract `docs/P-022/F-087/I-07/after/model-language_wire.json` sha256:796c5eae10a2d5a4779d4dd10da2a75bcfb3a38d4002571c58630c4975896a6d
+- after contract `docs/P-022/F-087/I-07/after/model-no_translate_step.json` sha256:a95d4578c71b9d55fecd4af55d0686c6ad7701d72c449fe8ac8ad448e837b275
+- after contract `docs/P-022/F-087/I-07/after/model-translate_cache.json` sha256:fd24d28472b06bea03bffbbf3bb6f0d9fa407dd837d49c55fd81bc4492622420
+- after contract `docs/P-022/F-087/I-07/after/model-translate_keeps.json` sha256:1773f8c2de1cc4636684d57c4627eb44e1d109a453939cbfb947798caa8b4c38
+- after contract `docs/P-022/F-087/I-07/after/model-translate_need.json` sha256:557bff4c292489e77ee568b02c3a134d0ddd0a782ca4d953639b70b4000cb1d4
+- after contract `docs/P-022/F-087/I-07/after/model-translate_ui_tests.json` sha256:431ad76fd17be1ecf7d3971214e5d9c0a202e66305c140aaabc43facaa5cf647
+- after contract `docs/P-022/F-087/I-07/after/model-translated_review.json` sha256:8ca16aa910f2638aa1f4f2659bfdb85b3238f9d487d0b430929de3913a2cd077
+- after examples `docs/P-022/F-087/I-08/after/examples-language_recorded.json` sha256:53cabd5e41703906349ab24805d218fd98bcc9c883920eda194b35d10118aa02
+- after examples `docs/P-022/F-087/I-08/after/examples-language_wire.json` sha256:998693f01a2b215276ce0f9b6d3137fa628d2c91743910ca763d4d21c80b3072
+- after examples `docs/P-022/F-087/I-08/after/examples-no_translate_step.json` sha256:97870546ea89ca860b55f22df9b5f3a58b99e7e2237035fdfda0bbcdafce6fc3
+- after examples `docs/P-022/F-087/I-08/after/examples-translate_cache.json` sha256:d453a4b2d88724cd82f076d63d40715e9c257c48f735624baeb3f4b5ce0689a3
+- after examples `docs/P-022/F-087/I-08/after/examples-translate_keeps.json` sha256:e8ca3614267a93773d76c8c9a314824b8fd5c584238eac15a32cfb3f5a6283c2
+- after examples `docs/P-022/F-087/I-08/after/examples-translate_need.json` sha256:8d2d45ea565e48d5ed386feeda7acf246ffb62f681cc4a1d59da6556ebe86f96
+- after examples `docs/P-022/F-087/I-08/after/examples-translate_ui_tests.json` sha256:076c0af4060d755ccbe63470daa76bd7bfb39f3d5a03168c0091f419c3228488
+- after examples `docs/P-022/F-087/I-08/after/examples-translated_review.json` sha256:914465d164cf2fff4c403c2659de4d32e215c8026d6cf7de3fe939e33aa579a4
+- after contract `docs/P-022/F-087/I-08/after/model-language_recorded.json` sha256:8c045b231b022c0219c26ede8e522d3283523e09cf728c2339e048cd2b257184
+- after contract `docs/P-022/F-087/I-08/after/model-language_wire.json` sha256:796c5eae10a2d5a4779d4dd10da2a75bcfb3a38d4002571c58630c4975896a6d
+- after contract `docs/P-022/F-087/I-08/after/model-no_translate_step.json` sha256:a95d4578c71b9d55fecd4af55d0686c6ad7701d72c449fe8ac8ad448e837b275
+- after contract `docs/P-022/F-087/I-08/after/model-translate_cache.json` sha256:fd24d28472b06bea03bffbbf3bb6f0d9fa407dd837d49c55fd81bc4492622420
+- after contract `docs/P-022/F-087/I-08/after/model-translate_keeps.json` sha256:1773f8c2de1cc4636684d57c4627eb44e1d109a453939cbfb947798caa8b4c38
+- after contract `docs/P-022/F-087/I-08/after/model-translate_need.json` sha256:557bff4c292489e77ee568b02c3a134d0ddd0a782ca4d953639b70b4000cb1d4
+- after contract `docs/P-022/F-087/I-08/after/model-translate_ui_tests.json` sha256:431ad76fd17be1ecf7d3971214e5d9c0a202e66305c140aaabc43facaa5cf647
+- after contract `docs/P-022/F-087/I-08/after/model-translated_review.json` sha256:8ca16aa910f2638aa1f4f2659bfdb85b3238f9d487d0b430929de3913a2cd077
+- after examples `docs/P-022/F-087/I-09/after/examples-language_recorded.json` sha256:53cabd5e41703906349ab24805d218fd98bcc9c883920eda194b35d10118aa02
+- after examples `docs/P-022/F-087/I-09/after/examples-language_wire.json` sha256:998693f01a2b215276ce0f9b6d3137fa628d2c91743910ca763d4d21c80b3072
+- after examples `docs/P-022/F-087/I-09/after/examples-no_translate_step.json` sha256:97870546ea89ca860b55f22df9b5f3a58b99e7e2237035fdfda0bbcdafce6fc3
+- after examples `docs/P-022/F-087/I-09/after/examples-translate_cache.json` sha256:d453a4b2d88724cd82f076d63d40715e9c257c48f735624baeb3f4b5ce0689a3
+- after examples `docs/P-022/F-087/I-09/after/examples-translate_keeps.json` sha256:e8ca3614267a93773d76c8c9a314824b8fd5c584238eac15a32cfb3f5a6283c2
+- after examples `docs/P-022/F-087/I-09/after/examples-translate_need.json` sha256:8d2d45ea565e48d5ed386feeda7acf246ffb62f681cc4a1d59da6556ebe86f96
+- after examples `docs/P-022/F-087/I-09/after/examples-translate_ui_tests.json` sha256:076c0af4060d755ccbe63470daa76bd7bfb39f3d5a03168c0091f419c3228488
+- after examples `docs/P-022/F-087/I-09/after/examples-translated_review.json` sha256:914465d164cf2fff4c403c2659de4d32e215c8026d6cf7de3fe939e33aa579a4
+- after contract `docs/P-022/F-087/I-09/after/model-language_recorded.json` sha256:8c045b231b022c0219c26ede8e522d3283523e09cf728c2339e048cd2b257184
+- after contract `docs/P-022/F-087/I-09/after/model-language_wire.json` sha256:796c5eae10a2d5a4779d4dd10da2a75bcfb3a38d4002571c58630c4975896a6d
+- after contract `docs/P-022/F-087/I-09/after/model-no_translate_step.json` sha256:a95d4578c71b9d55fecd4af55d0686c6ad7701d72c449fe8ac8ad448e837b275
+- after contract `docs/P-022/F-087/I-09/after/model-translate_cache.json` sha256:fd24d28472b06bea03bffbbf3bb6f0d9fa407dd837d49c55fd81bc4492622420
+- after contract `docs/P-022/F-087/I-09/after/model-translate_keeps.json` sha256:1773f8c2de1cc4636684d57c4627eb44e1d109a453939cbfb947798caa8b4c38
+- after contract `docs/P-022/F-087/I-09/after/model-translate_need.json` sha256:557bff4c292489e77ee568b02c3a134d0ddd0a782ca4d953639b70b4000cb1d4
+- after contract `docs/P-022/F-087/I-09/after/model-translate_ui_tests.json` sha256:431ad76fd17be1ecf7d3971214e5d9c0a202e66305c140aaabc43facaa5cf647
+- after contract `docs/P-022/F-087/I-09/after/model-translated_review.json` sha256:8ca16aa910f2638aa1f4f2659bfdb85b3238f9d487d0b430929de3913a2cd077
 
 ## Decisions
 

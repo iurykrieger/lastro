@@ -1,5 +1,5 @@
 /**
- * The project's language (P-013, UC-079).
+ * The project's language (P-013, F-079).
  *
  * `.lastro/config.json` holds a BCP 47 tag under `language`; without it the language is en-US. Lastro's own texts
  * (the review app, the plugin's review, the board, the CLI's human-readable messages) ship in en-US and pt-BR; any
@@ -53,7 +53,7 @@ export function resolveLanguage(tag?: string | null): LanguageChoice {
   };
 }
 
-/** What a proposal, use case or proof was written in: its `language`, or en-US when it has none (P-022). */
+/** What a proposal, feature or proof was written in: its `language`, or en-US when it has none (P-022). */
 export function languageOf(x: { language?: string } | undefined | null): string {
   return x?.language ? normalizeLanguage(x.language) : DEFAULT_LANGUAGE;
 }
@@ -92,7 +92,7 @@ export function recordTranslatedRead<T extends { readInTranslation?: TranslatedR
  * en-US needs no rule and keeps the prompts byte-identical). `{language}` is replaced with the tag.
  */
 export const LANGUAGE_RULE =
-  "Language: write every human-readable text of your answer (names, descriptions, questions, options, consequences, notes, reasons and the use cases' \"after\") in {language}. Keep ids, slugs, JSON keys, enum values, quotes copied from the prose and LSL expressions exactly as they are.";
+  "Language: write every human-readable text of your answer (names, descriptions, questions, options, consequences, notes, reasons and the features' \"after\") in {language}. Keep ids, slugs, JSON keys, enum values, quotes copied from the prose and LSL expressions exactly as they are.";
 
 /** The system prompt an AI step sends for a language. */
 export function languageSystem(system: string, language?: string | null): string {
@@ -126,7 +126,7 @@ export const CLI_MESSAGES: Record<Exclude<ShippedLanguage, "en-US">, Record<stri
     "review needs --as <name>": "review precisa de --as <nome>",
     "review needs a proposal and an action": "review precisa de uma proposta e de uma ação",
     "unknown review action {action}": "ação de revisão desconhecida: {action}",
-    "the use cases changed since {id} was extracted: run `lastro propose <prose-file> --proposal {id}` again": "os casos de uso mudaram desde que {id} foi extraída: rode `lastro propose <arquivo-de-prosa> --proposal {id}` de novo",
+    "the features changed since {id} was extracted: run `lastro propose <prose-file> --proposal {id}` again": "as features mudaram desde que {id} foi extraída: rode `lastro propose <arquivo-de-prosa> --proposal {id}` de novo",
     "{id} was written from prose; re-extract it with `lastro propose`": "{id} foi escrita a partir de prosa; extraia de novo com `lastro propose`",
     "Derivation raised decisions. Answer them with `lastro review {id} --as <name> answer <D> <option>`, review the intents they reopened, and run `lastro derive {id}` again.": "A derivação levantou decisões. Responda com `lastro review {id} --as <nome> answer <D> <opção>`, revise os intents que elas reabriram e rode `lastro derive {id}` de novo.",
     "The repository was cut to fit (see truncated). Bootstrap it one area at a time with --scope.": "O repositório foi cortado para caber (veja truncated). Faça o bootstrap uma área por vez com --scope.",

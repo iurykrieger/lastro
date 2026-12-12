@@ -1,0 +1,23 @@
+{
+  "model": "notation_parity",
+  "subject": "notation_parity",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "cli": "go"
+      },
+      "before": {
+        "same": true
+      }
+    },
+    {
+      "input": {
+        "cli": "dotnet"
+      },
+      "before": {
+        "same": true
+      }
+    }
+  ]
+}

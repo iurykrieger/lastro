@@ -2,9 +2,9 @@
   "id": "P-019.PF-02",
   "slug": "returning-intent-says-moved",
   "name": "A returning intent says it only moved",
-  "description": "When an approved intent comes back only because it moved to another use case, the review gives that reason and shows no text change.",
+  "description": "When an approved intent comes back only because it moved to another feature, the review gives that reason and shows no text change.",
   "intent": "P-019.I-01",
-  "useCase": "UC-040",
+  "feature": "F-040",
   "model": "came_back",
   "subject": "came_back",
   "check": {

@@ -1,12 +1,12 @@
 {
   "id": "P-004.PF-06",
   "slug": "derive-unproved-without-proposal",
-  "name": "Unproved use cases get proofs without a proposal",
-  "description": "Without ids, every use case with no passed proof that the models express gets a proof, with no proposal.",
+  "name": "Unproved features get proofs without a proposal",
+  "description": "Without ids, every feature with no passed proof that the models express gets a proof, with no proposal.",
   "intent": "P-004.I-06",
-  "useCase": "UC-054",
-  "model": "usecase_derive",
-  "subject": "usecase_derive",
+  "feature": "F-054",
+  "model": "feature_derive",
+  "subject": "feature_derive",
   "check": {
     "kind": "clause",
     "requires": {
@@ -68,9 +68,9 @@
   "verdict": "proved",
   "evidence": "formal",
   "because": [
-    "for every use case without proofs or for the ids given",
+    "for every feature without proofs or for the ids given",
     "with no proposal and no intents",
-    "derives proofs from use case descriptions",
-    "for every use case without proofs"
+    "derives proofs from feature descriptions",
+    "for every feature without proofs"
   ]
 }

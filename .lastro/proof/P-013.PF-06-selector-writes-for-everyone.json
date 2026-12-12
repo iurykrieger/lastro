@@ -4,7 +4,7 @@
   "name": "The selector writes the language for every reviewer",
   "description": "Choosing a shipped language through the review API stores it in config.json, every reviewer's snapshot shows it, and the app's texts switch to it.",
   "intent": "P-013.I-03",
-  "useCase": "UC-079",
+  "feature": "F-079",
   "model": "language_api",
   "subject": "language_api",
   "check": {

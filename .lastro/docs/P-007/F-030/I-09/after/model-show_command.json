@@ -1,0 +1,10 @@
+{
+  "model": "show_command",
+  "fields": {
+    "in.json": "bool",
+    "in.where": "enum[\"established\",\"proposal\",\"missing\"]",
+    "out.code": "int[0..3]",
+    "out.hasLines": "bool",
+    "out.printsNotation": "bool"
+  }
+}

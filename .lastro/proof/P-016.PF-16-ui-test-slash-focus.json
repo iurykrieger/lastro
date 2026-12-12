@@ -4,7 +4,7 @@
   "name": "A browser test presses / and Ctrl+K",
   "description": "The review app's Playwright tests press / to focus the search and Ctrl+K to open the palette.",
   "intent": "P-016.I-08",
-  "useCase": "UC-083",
+  "feature": "F-083",
   "model": "find_ui_tests",
   "subject": "find_ui_tests",
   "check": {

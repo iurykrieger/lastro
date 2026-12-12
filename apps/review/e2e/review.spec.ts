@@ -42,7 +42,7 @@ async function newReviewer(browser: Browser, name: string) {
 
 test.beforeEach(() => resetWorkspace());
 
-test("proposals list, proposal and use cases render without errors or horizontal scroll", async ({ page }) => {
+test("proposals list, proposal and features render without errors or horizontal scroll", async ({ page }) => {
   const errors = watchErrors(page);
   for (const [url, heading] of [
     ["#/proposals", "Proposals"],
@@ -54,13 +54,16 @@ test("proposals list, proposal and use cases render without errors or horizontal
     ["#/proposals/P-005/behavior", "Express fee"],
     ["#/proposals/P-002/behavior", "Raise the free shipping threshold"],
     ["#/proposals/P-004", "Order counter"],
-    ["#/usecases", "Use cases"],
-    ["#/usecases/UC-001", "Free shipping over a threshold"],
+    ["#/features", "Features"],
+    ["#/features/F-001", "Free shipping over a threshold"],
   ] as const) {
     await page.goto(url);
     await expect(page.getByRole("heading", { level: 1 })).toContainText(heading);
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
     expect(overflow, `${url} must not scroll sideways`).toBeLessThanOrEqual(0);
+    // A phone browser zooms out to fit a page wider than its screen, so the layout must fit the screen itself.
+    const width = await page.evaluate(() => document.documentElement.scrollWidth);
+    expect(width, `${url} must fit the screen`).toBeLessThanOrEqual(page.viewportSize()!.width);
   }
   expect(errors).toEqual([]);
 });
@@ -82,30 +85,30 @@ test("the proposals list shows status and progress, and opens a proposal", async
   await expect(page.getByTestId("review-box")).toContainText("2 approvals per intent; the submitter (ana) does not count");
 });
 
-test("use cases show their proofs, history and the changes proposed to them", async ({ page }) => {
-  await page.goto("#/usecases");
-  await expect(page.getByTestId("usecase-row")).toHaveCount(2);
-  await page.getByLabel("Search use cases").fill("checkout");
-  await expect(page.getByTestId("usecase-row")).toHaveCount(1);
-  await page.getByLabel("Search use cases").fill("");
-  await page.getByRole("link", { name: /UC-001/ }).click();
+test("features show their proofs, history and the changes proposed to them", async ({ page }) => {
+  await page.goto("#/features");
+  await expect(page.getByTestId("feature-row")).toHaveCount(2);
+  await page.getByLabel("Search features").fill("checkout");
+  await expect(page.getByTestId("feature-row")).toHaveCount(1);
+  await page.getByLabel("Search features").fill("");
+  await page.getByRole("link", { name: /F-001/ }).click();
   await expect(page.getByTestId("proof")).toContainText("Free over 100");
   await expect(page.getByRole("region", { name: "Proposed changes" })).toContainText("P-002 Raise the free shipping threshold");
   await expect(page.getByTestId("diff").locator("ins").first()).toBeVisible();
   await page.getByRole("link", { name: "P-002 Raise the free shipping threshold" }).click();
-  await expect(page).toHaveURL(/#\/proposals\/P-002\/changes\?uc=UC-001$/);
+  await expect(page).toHaveURL(/#\/proposals\/P-002\/changes\?feature=F-001$/);
 });
 
-test("the changes tab shows each use case as a diff with its intents and the proofs they replace", async ({ page }) => {
+test("the changes tab shows each feature as a diff with its intents and the proofs they replace", async ({ page }) => {
   await page.goto("#/proposals/P-002/changes");
-  const uc1 = page.locator('[data-usecase="UC-001"]');
+  const uc1 = page.locator('[data-feature="F-001"]');
   await expect(uc1.getByTestId("diff").locator("del")).toContainText(["100"]);
   await expect(uc1.getByTestId("diff").locator("ins").first()).toBeVisible();
   await uc1.getByRole("radio", { name: "Before" }).click();
   await expect(uc1).toContainText("Orders whose total is over 100 ship for free");
   await expect(intent(page, "I-01").getByTestId("replaces")).toContainText("Approving I-01 replaces 1 existing proof");
   await expect(intent(page, "I-01").getByTestId("replaces")).toContainText("Free over 100");
-  await expect(page.locator('[data-usecase="UC-003"]')).toContainText("Shipping estimate at checkout");
+  await expect(page.locator('[data-feature="F-003"]')).toContainText("Shipping estimate at checkout");
 });
 
 test("an agent's name cannot review, and the submitter cannot approve under this policy", async ({ page }) => {
@@ -134,7 +137,7 @@ test("two reviewers approve an intent, and each sees the other's approval live",
   await carla.ctx.close();
 });
 
-test("rejecting an intent makes the use case's after stale until a reviewer rewrites it", async ({ page }) => {
+test("rejecting an intent makes the feature's after stale until a reviewer rewrites it", async ({ page }) => {
   await openChanges(page, "bruno");
   await intent(page, "I-01").getByRole("button", { name: "Approve" }).click();
   await expect(intent(page, "I-01").getByTestId("approvals")).toContainText("1 of 2");
@@ -143,17 +146,17 @@ test("rejecting an intent makes the use case's after stale until a reviewer rewr
   await intent(page, "I-02").getByLabel("Why should this not be built?").fill("Express pricing is out of scope.");
   await intent(page, "I-02").getByRole("button", { name: "Reject intent" }).click();
   await expect(intent(page, "I-02").getByTestId("intent-status")).toHaveText("Rejected");
-  const uc1 = page.locator('[data-usecase="UC-001"]');
+  const uc1 = page.locator('[data-feature="F-001"]');
   await expect(uc1.getByTestId("stale")).toBeVisible();
   await expect(page.getByTestId("proposal-status")).toHaveText("Changes requested");
 
   await uc1.getByRole("button", { name: "Edit after" }).click();
-  await uc1.getByLabel(/UC-001 after this proposal/).fill("Orders whose total is over 150 ship for free; any other order pays the flat fee of 9.90.");
+  await uc1.getByLabel(/F-001 after this proposal/).fill("Orders whose total is over 150 ship for free; any other order pays the flat fee of 9.90.");
   await uc1.getByRole("button", { name: "Save after" }).click();
   await expect(uc1.getByTestId("stale")).toHaveCount(0);
   // A new after needs review again: Bruno's approval of I-01 is withdrawn.
   await expect(intent(page, "I-01").getByTestId("intent-status")).toHaveText("To review");
-  expect(proposalOnDisk().useCases[0].after).toContain("over 150");
+  expect(proposalOnDisk().features[0].after).toContain("over 150");
 });
 
 test("an intent that came back after an approval shows the approved wording and what changed", async ({ page }) => {
@@ -176,7 +179,7 @@ test("amending an intent keeps the extracted wording and counts as the amender's
   await expect(intent(page, "I-03").getByTestId("intent-status")).toHaveText("Amended");
   await expect(intent(page, "I-03")).toContainText("Extracted as: Before payment, the checkout shows the shipping fee");
   await expect(intent(page, "I-03").getByTestId("approvals")).toContainText("1 of 2 approvals");
-  await expect(page.locator('[data-usecase="UC-003"]').getByTestId("stale")).toBeVisible();
+  await expect(page.locator('[data-feature="F-003"]').getByTestId("stale")).toBeVisible();
 });
 
 test("decisions are answered, and threads are resolved only by their author or the submitter", async ({ page }) => {
@@ -210,7 +213,7 @@ test("once every intent, decision and thread is settled, the proposal is approve
   await reviewAs(page, "bruno");
   await page.getByTestId("decision").getByRole("button", { name: "Answer" }).click();
   await page.locator('[data-thread="T1"]').getByRole("button", { name: "Resolve thread" }).click();
-  await page.getByRole("tab", { name: /Use cases changed/ }).click();
+  await page.getByRole("tab", { name: /Features changed/ }).click();
   for (const id of ["I-01", "I-02", "I-03"]) await intent(page, id).getByRole("button", { name: "Approve" }).click();
   await expect(page.getByTestId("review-box")).toContainText("3 items block approval");
 
@@ -230,7 +233,7 @@ test("once every intent, decision and thread is settled, the proposal is approve
 
 test("recombining without an API key writes a handoff request for an agent to answer", async ({ page }) => {
   await openChanges(page, "bruno");
-  const uc1 = page.locator('[data-usecase="UC-001"]');
+  const uc1 = page.locator('[data-feature="F-001"]');
   await uc1.getByRole("button", { name: "Recombine with the LLM" }).click();
   await uc1.getByLabel("Instructions for the LLM (optional)").fill("Keep it to one sentence.");
   await uc1.getByRole("button", { name: "Recombine", exact: true }).click();
@@ -258,8 +261,8 @@ test.describe("proof time-lapse", () => {
     await expect(page.locator('[data-group="P-003.I-02"]').getByTestId("passing-since")).toHaveText("passes since run 4");
     await expect(cell(page, "Ten percent off the items", 1)).toHaveAttribute("data-state", "fail");
     await expect(cell(page, "Ten percent off the items", 2)).toHaveAttribute("data-state", "pass");
-    // The use case's existing proof broke in run 3: a regression.
-    await expect(cell(page, "UC-001", 3)).toHaveAttribute("data-state", "fail");
+    // The feature's existing proof broke in run 3: a regression.
+    await expect(cell(page, "F-001", 3)).toHaveAttribute("data-state", "fail");
     await expect(page.getByTestId("run-detail")).toContainText("Run 5");
     expect(errors).toEqual([]);
   });
@@ -420,7 +423,7 @@ test.describe("behavior", () => {
     expect(errors).toEqual([]);
   });
 
-  test("a modified use case shows the same picture before and after, side by side", async ({ page }) => {
+  test("a modified feature shows the same picture before and after, side by side", async ({ page }) => {
     await page.goto("#/proposals/P-005/behavior");
     const pair = page.locator('[data-intent="P-005.I-02"]').getByTestId("before-after");
     const before = pair.getByRole("region", { name: "Free shipping over a threshold: before" });
@@ -437,7 +440,7 @@ test.describe("behavior", () => {
     else expect(a!.y).toBeGreaterThan(b!.y);
   });
 
-  test("before proofs exist, the panel shows the use case before and after and says when the picture appears", async ({ page }) => {
+  test("before proofs exist, the panel shows the feature before and after and says when the picture appears", async ({ page }) => {
     await page.goto("#/proposals/P-002/behavior");
     const pending = page.locator('[data-testid="behavior-intent"][data-intent="P-002.I-01"]').getByTestId("behavior-pending");
     await expect(pending).toContainText("appears once the proofs are derived");
@@ -482,7 +485,7 @@ test.describe("behavior", () => {
 });
 
 test.describe("navigation", () => {
-  test("Ctrl+K opens a palette that finds a proposal, an intent, a use case or a proof by id or name and goes to it", async ({ page }) => {
+  test("Ctrl+K opens a palette that finds a proposal, an intent, a feature or a proof by id or name and goes to it", async ({ page }) => {
     const errors = watchErrors(page);
     await page.goto("#/proposals");
     await expect(page.getByTestId("proposal-row").first()).toBeVisible();
@@ -492,7 +495,7 @@ test.describe("navigation", () => {
     await dialog.getByPlaceholder("Type an id or a name…").fill("P-001.PF-01");
     await expect(dialog.getByTestId("palette-item")).toHaveCount(1);
     await page.keyboard.press("Enter");
-    await expect(page).toHaveURL(/#\/usecases\/UC-001$/);
+    await expect(page).toHaveURL(/#\/features\/F-001$/);
     await page.keyboard.press("Meta+k");
     await page.getByPlaceholder("Type an id or a name…").fill("express is never");
     await expect(page.getByTestId("palette-item").first()).toContainText("P-002.I-02");
@@ -509,13 +512,13 @@ test.describe("navigation", () => {
     expect(errors).toEqual([]);
   });
 
-  test("selecting an intent opens it beside the list, with its use case before and after, and review works from there", async ({ page }) => {
+  test("selecting an intent opens it beside the list, with its feature before and after, and review works from there", async ({ page }) => {
     await openChanges(page, "carol");
     await intent(page, "I-01").getByRole("link", { name: "Threshold at 150" }).click();
     await expect(page).toHaveURL(/#\/proposals\/P-002\/changes\?intent=P-002\.I-01$/);
     const sheet = page.getByTestId("intent-sheet");
     await expect(sheet.getByRole("heading", { name: /P-002\.I-01\s*Threshold at 150/ })).toBeVisible();
-    await expect(sheet.getByTestId("sheet-usecase")).toContainText("150");
+    await expect(sheet.getByTestId("sheet-feature")).toContainText("150");
     await expect(sheet.getByTestId("replaces")).toContainText("P-001.PF-01");
     await expect(sheet.getByTestId("behavior-pending")).toBeVisible();
     // Still the same page: the list is behind the panel.
@@ -575,7 +578,7 @@ test.describe("evidence", () => {
   test("during review an intent shows its place in the feature map and only its before snapshots", async ({ page }) => {
     await page.goto("#/proposals/P-002/changes");
     const ev = page.locator('[data-intent="P-002.I-01"]').getByTestId("evidence");
-    await expect(ev.getByTestId("evidence-map")).toContainText("UC-001");
+    await expect(ev.getByTestId("evidence-map")).toContainText("F-001");
     await expect(ev.getByTestId("snapshots")).toContainText("the after snapshots come with the proof run");
     await expect(ev.getByTestId("snapshots")).toContainText("before/model-shipping.json");
     await expect(ev.getByTestId("comparison")).toHaveCount(0);
@@ -586,7 +589,7 @@ test.describe("evidence", () => {
     await page.goto("#/proposals/P-004/changes");
     const i1 = page.locator('[data-intent="P-004.I-01"]').getByTestId("evidence");
     await expect(i1.getByTestId("evidence-map")).toContainText("Orders page");
-    await expect(i1.getByTestId("evidence-map")).toContainText("Depends on: UC-001");
+    await expect(i1.getByTestId("evidence-map")).toContainText("Depends on: F-001");
     const chart = i1.getByTestId("statechart");
     await expect(chart).toContainText("Statechart · counter");
     await expect(chart.locator("[data-counterexample]")).toHaveCount(3);
@@ -613,11 +616,11 @@ test.describe("evidence", () => {
     await signoff.getByRole("button", { name: "Sign off" }).click();
     await expect(signoff).toHaveAttribute("data-state", "signed-off");
     await expect(signoff).toContainText("signed off");
-    expect(existsSync(join(WORK_DIR, "docs/P-004/UC-002/I-02/reference/orders-header-1.png"))).toBe(true);
+    expect(existsSync(join(WORK_DIR, "docs/P-004/F-002/I-02/reference/orders-header-1.png"))).toBe(true);
   });
 
   test("snapshot files are served from docs/ only", async ({ request }) => {
-    expect((await request.get("/api/files?path=docs/P-004/UC-002/I-02/after/orders-header-1.png")).headers()["content-type"]).toBe("image/png");
+    expect((await request.get("/api/files?path=docs/P-004/F-002/I-02/after/orders-header-1.png")).headers()["content-type"]).toBe("image/png");
     expect((await request.get("/api/files?path=config.json")).status()).toBe(404);
     expect((await request.get("/api/files?path=docs/../config.json")).status()).toBe(404);
   });
@@ -910,7 +913,7 @@ test.describe("stages (P-017)", () => {
 
 test.describe("search and filters (P-016)", () => {
   const rows = (page: Page) => page.getByTestId("proposal-row");
-  const ucRows = (page: Page) => page.getByTestId("usecase-row");
+  const ucRows = (page: Page) => page.getByTestId("feature-row");
   const stage = (page: Page, name: string) => page.getByRole("group", { name: "Stage" }).getByRole("button", { name: new RegExp(`^${name} \\d+$`) });
   const snapshot = () => {
     const files: Record<string, string> = {};
@@ -960,11 +963,11 @@ test.describe("search and filters (P-016)", () => {
     await by.getByRole("button", { name: /^ana/ }).click();
     await expect(rows(page)).toHaveCount(1);
     await expect(rows(page)).toContainText("P-002");
-    // With a use case and the search.
+    // With a feature and the search.
     await page.getByRole("button", { name: "Clear search and filters" }).first().click();
-    await page.getByLabel("Use case", { exact: true }).selectOption("UC-001");
+    await page.getByLabel("Feature", { exact: true }).selectOption("F-001");
     await expect(rows(page)).toHaveCount(2);
-    await expect(page.getByLabel("Use case", { exact: true })).toContainText("UC-001 Free shipping over a threshold (2)");
+    await expect(page.getByLabel("Feature", { exact: true })).toContainText("F-001 Free shipping over a threshold (2)");
     await search.fill("above 150");
     await expect(rows(page)).toHaveCount(1);
     await expect(rows(page)).toContainText("P-005");
@@ -1021,19 +1024,19 @@ test.describe("search and filters (P-016)", () => {
 
   test("pressing / focuses the search, and Ctrl+K still opens the palette", async ({ page, isMobile }) => {
     test.skip(isMobile, "keyboard shortcuts");
-    await page.goto("#/usecases");
+    await page.goto("#/features");
     await expect(ucRows(page)).toHaveCount(2);
     await page.locator("body").click({ position: { x: 5, y: 5 } });
     await page.keyboard.press("/");
-    await expect(page.getByLabel("Search use cases")).toBeFocused();
+    await expect(page.getByLabel("Search features")).toBeFocused();
     await page.keyboard.type("checkout");
     await expect(ucRows(page)).toHaveCount(1);
     await page.keyboard.press("Control+k");
     await expect(page.getByRole("dialog", { name: "Go to" })).toBeVisible();
   });
 
-  test("the use cases page filters by proofs, changing and proposal, and searches proof names", async ({ page }) => {
-    await page.goto("#/usecases");
+  test("the features page filters by proofs, changing and proposal, and searches proof names", async ({ page }) => {
+    await page.goto("#/features");
     await expect(ucRows(page)).toHaveCount(2);
     const proofs = page.getByRole("group", { name: "Proofs" });
     await expect(proofs.getByRole("button", { name: /^Proved/ })).toHaveText(/Proved\s*1/);
@@ -1041,18 +1044,18 @@ test.describe("search and filters (P-016)", () => {
     await expect(proofs.getByRole("button", { name: /^Failing in the last run/ })).toHaveText(/Failing in the last run\s*0/);
     await proofs.getByRole("button", { name: /^Without proofs/ }).click();
     await expect(ucRows(page)).toHaveCount(1);
-    await expect(ucRows(page)).toContainText("UC-002");
+    await expect(ucRows(page)).toContainText("F-002");
     await proofs.getByRole("button", { name: /^Without proofs/ }).click();
     await expect(page.getByRole("button", { name: /^Changing/ })).toHaveText(/Changing\s*2/);
     await page.getByLabel("Proposal", { exact: true }).selectOption("P-004");
     await expect(ucRows(page)).toHaveCount(1);
-    await expect(ucRows(page)).toContainText("UC-002");
-    await expect(page).toHaveURL(/#\/usecases\?proposal=P-004$/);
+    await expect(ucRows(page)).toContainText("F-002");
+    await expect(page).toHaveURL(/#\/features\?proposal=P-004$/);
     await page.getByLabel("Proposal", { exact: true }).selectOption("");
-    await page.getByLabel("Search use cases").fill("free over 100");
+    await page.getByLabel("Search features").fill("free over 100");
     await expect(ucRows(page)).toHaveCount(1);
-    await expect(ucRows(page)).toContainText("UC-001");
-    await page.getByLabel("Search use cases").fill("nothing like this");
-    await expect(page.getByTestId("find-empty")).toContainText("No use case matches “nothing like this”.");
+    await expect(ucRows(page)).toContainText("F-001");
+    await page.getByLabel("Search features").fill("nothing like this");
+    await expect(page.getByTestId("find-empty")).toContainText("No feature matches “nothing like this”.");
   });
 });

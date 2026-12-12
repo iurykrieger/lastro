@@ -1,14 +1,14 @@
-// The texts of a page that the review app can show in translation (P-022, UC-087), each with the language it was
+// The texts of a page that the review app can show in translation (P-022, F-087), each with the language it was
 // written in. Ids, slugs, quotes, LSL, code and links are never among them: only names, descriptions, prose and the
-// words of decisions, use cases and proofs.
-import type { Proposal, UseCase } from "@lastro/sdk";
+// words of decisions, features and proofs.
+import type { Proposal, Feature } from "@lastro/sdk";
 import type { SourceText } from "./translation-types.ts";
 
 const EN = "en-US";
 const lang = (x: { language?: string } | undefined) => x?.language ?? EN;
 
 /** A proposal's texts a reader may want in another language, each with the language it was written in. */
-export function proposalTexts(p: Proposal, useCases: UseCase[] = []): SourceText[] {
+export function proposalTexts(p: Proposal, features: Feature[] = []): SourceText[] {
   const from = lang(p);
   const out: SourceText[] = [
     { text: p.name, from },
@@ -17,10 +17,10 @@ export function proposalTexts(p: Proposal, useCases: UseCase[] = []): SourceText
     ...p.notPromised.map((text) => ({ text, from })),
   ];
   for (const it of p.intents) out.push({ text: it.name, from }, { text: it.description, from });
-  for (const c of p.useCases) {
+  for (const c of p.features) {
     out.push({ text: c.name, from });
     if (c.after) out.push({ text: c.after, from });
-    const u = useCases.find((x) => x.id === c.useCase);
+    const u = features.find((x) => x.id === c.feature);
     if (u) out.push({ text: u.description, from: lang(u) }, { text: u.name, from: lang(u) });
     if (c.before) out.push({ text: c.before, from: u ? lang(u) : from });
   }
@@ -33,8 +33,8 @@ export function proposalTexts(p: Proposal, useCases: UseCase[] = []): SourceText
   return out;
 }
 
-/** A use case's texts and its proofs'. */
-export function useCaseTexts(u: UseCase): SourceText[] {
+/** A feature's texts and its proofs'. */
+export function featureTexts(u: Feature): SourceText[] {
   return [{ text: u.name, from: lang(u) }, { text: u.description, from: lang(u) }, ...u.proofs.flatMap((pf) => [{ text: pf.name, from: lang(pf) }, { text: pf.description, from: lang(pf) }])];
 }
 
@@ -44,7 +44,7 @@ export function proposalsListTexts(proposals: Proposal[]): SourceText[] {
   return proposals.flatMap((p) => [p.name, p.description].map((text) => ({ text, from: lang(p) })));
 }
 
-/** The use cases list: each use case's name and description. */
-export function useCasesListTexts(useCases: UseCase[]): SourceText[] {
-  return useCases.flatMap((u) => [u.name, u.description].map((text) => ({ text, from: lang(u) })));
+/** The features list: each feature's name and description. */
+export function featuresListTexts(features: Feature[]): SourceText[] {
+  return features.flatMap((u) => [u.name, u.description].map((text) => ({ text, from: lang(u) })));
 }

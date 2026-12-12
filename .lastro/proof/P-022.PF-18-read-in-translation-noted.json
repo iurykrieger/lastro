@@ -4,7 +4,7 @@
   "name": "The read in translation is noted",
   "description": "A review sent while reading a translation notes the reviewer and the language pair once; one sent without a translation notes nothing.",
   "intent": "P-022.I-09",
-  "useCase": "UC-087",
+  "feature": "F-087",
   "model": "translated_review",
   "subject": "translated_review",
   "check": {

@@ -2,11 +2,11 @@
   "id": "P-001.PF-02",
   "slug": "next-id-is-the-next-free",
   "name": "Next id is the next free one",
-  "description": "The new use case takes the first number after the highest one in use, so no number is skipped.",
+  "description": "The new feature takes the first number after the highest one in use, so no number is skipped.",
   "intent": "P-001.I-03",
-  "useCase": "UC-046",
-  "model": "next_use_case_id",
-  "subject": "next_use_case_id",
+  "feature": "F-046",
+  "model": "next_feature_id",
+  "subject": "next_feature_id",
   "check": {
     "kind": "clause",
     "ensures": {

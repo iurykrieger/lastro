@@ -1,0 +1,12 @@
+{
+  "model": "change_kinds",
+  "fields": {
+    "in.first": "enum[\"modify\",\"remove\"]",
+    "in.options": "int[0..5]",
+    "in.recommended": "int[-1..5]",
+    "in.second": "enum[\"none\",\"modify\",\"remove\"]",
+    "out.llmDecision": "bool",
+    "out.mixDecision": "bool",
+    "out.refused": "bool"
+  }
+}

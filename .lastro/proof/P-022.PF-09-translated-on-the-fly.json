@@ -4,7 +4,7 @@
   "name": "Translated on the fly",
   "description": "Whatever the visit and the storage, the texts are translated when asked, from nothing prepared in advance.",
   "intent": "P-022.I-06",
-  "useCase": "UC-087",
+  "feature": "F-087",
   "model": "translate_cache",
   "subject": "translate_cache",
   "check": {

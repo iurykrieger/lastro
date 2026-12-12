@@ -4,7 +4,7 @@
   "name": "The same wire format apart from the language",
   "description": "The same change, answered the same way, gives the same proposal file apart from its language field, and the same hash, verdicts and exit codes, in every language.",
   "intent": "P-022.I-05",
-  "useCase": "UC-087",
+  "feature": "F-087",
   "model": "language_wire",
   "subject": "language_wire",
   "check": {

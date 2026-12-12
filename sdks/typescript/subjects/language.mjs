@@ -1,4 +1,4 @@
-// The project's language (P-013, UC-079) as subjects Lastro can prove: each export takes a model's inputs and runs the
+// The project's language (P-013, F-079) as subjects Lastro can prove: each export takes a model's inputs and runs the
 // real CLI (dist/src/cli.js, in process, so build it first with `npm run build -w lastro`) on a throwaway workspace,
 // answering the LLM steps by handoff. The models are in .lastro/models/.
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
@@ -11,8 +11,8 @@ const MODEL = { name: "toy", inputs: { x: { type: "int", min: 0, max: 9 } }, out
 const PROSE = "Return the input unchanged.";
 const EXTRACTION = {
   name: "Echo", slug: "echo", description: "The code echoes its input.", decisions: [], notPromised: [],
-  intents: [{ slug: "echo-input", name: "Echo the input", description: "y is always x.", change: "add", useCase: "echo", provability: "formal", beyondProofReason: "none", quote: PROSE, replaces: [] }],
-  useCases: [{ slug: "echo", change: "add", name: "Echo", after: "The code returns its input unchanged." }],
+  intents: [{ slug: "echo-input", name: "Echo the input", description: "y is always x.", change: "add", feature: "echo", provability: "formal", beyondProofReason: "none", quote: PROSE, replaces: [] }],
+  features: [{ slug: "echo", change: "add", name: "Echo", after: "The code returns its input unchanged." }],
 };
 const PROOFS = {
   decisions: [],

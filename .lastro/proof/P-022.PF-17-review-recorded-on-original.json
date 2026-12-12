@@ -4,7 +4,7 @@
   "name": "The review is recorded on the original",
   "description": "An approval, amendment or answer sent while reading a translation is recorded exactly as without one.",
   "intent": "P-022.I-09",
-  "useCase": "UC-087",
+  "feature": "F-087",
   "model": "translated_review",
   "subject": "translated_review",
   "check": {

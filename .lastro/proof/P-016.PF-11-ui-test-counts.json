@@ -4,7 +4,7 @@
   "name": "A browser test types, filters and checks counts",
   "description": "The review app's Playwright tests type into the search, combine filters and check each choice's count.",
   "intent": "P-016.I-05",
-  "useCase": "UC-083",
+  "feature": "F-083",
   "model": "find_ui_tests",
   "subject": "find_ui_tests",
   "check": {

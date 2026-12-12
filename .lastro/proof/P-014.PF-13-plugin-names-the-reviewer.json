@@ -4,7 +4,7 @@
   "name": "The plugin's review names the reviewer in one line",
   "description": "Through the real `lastro whoami`, the plugin says in one line who will be recorded and where the name came from, or, with none, how to sign in; with no email or token.",
   "intent": "P-014.I-08",
-  "useCase": "UC-085",
+  "feature": "F-085",
   "model": "plugin_reviewer_line",
   "subject": "plugin_reviewer_line",
   "check": {

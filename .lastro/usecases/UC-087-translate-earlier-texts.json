@@ -1,9 +1,0 @@
-{
-  "id": "UC-087",
-  "slug": "translate-earlier-texts",
-  "name": "Translate earlier texts into the project's language",
-  "description": "Proposals (with their prose, intents, decisions and threads), use cases and proofs stay in the language they were written in; Lastro never rewrites them to translate them, so their hashes, approvals and proofs never change because of a translation. Translation is not part of the Lastro framework: Lastro has no translate command and no translation API in its SDKs; it only records the project's language on each proposal, use case and proof when it is written (en-US for everything written before). In the review app, a Translate button on each proposal, use case and proof page, and one on the proposals and use cases lists, translates the texts written in a language other than the project's into the project's language, in either direction, on the fly in the reviewer's browser with a local translation model: no text leaves the reviewer's machine, and ids, slugs, quotes copied from the prose, LSL and code stay untranslated. The page then shows the translation, marked as a translation, with a toggle back to the original. Translations are kept only in the browser's storage, keyed by a hash of the original text, never in `.lastro/` or git; when an original changes, the app translates it again. An approval, amendment or answer given while reading a translation counts for the original text; the proposal records that the reviewer read it in translation without changing its hash, and the review box says so.",
-  "history": [
-    "P-022"
-  ]
-}

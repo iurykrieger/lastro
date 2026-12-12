@@ -1,0 +1,13 @@
+{
+  "model": "translate_cache",
+  "fields": {
+    "in.scope": "enum[\"proposal\",\"feature\",\"proposals\",\"features\"]",
+    "in.storage": "enum[\"kept\",\"refused\"]",
+    "in.visit": "enum[\"first\",\"again\",\"changed\"]",
+    "out.engineCalls": "int[0..9]",
+    "out.filesSame": "bool",
+    "out.keptOutsideBrowser": "bool",
+    "out.sent": "int[0..9]",
+    "out.translated": "bool"
+  }
+}

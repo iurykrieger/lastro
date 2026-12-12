@@ -3,11 +3,11 @@ import { cn } from "@/lib/utils";
 
 /** The five stages of a proposal, who runs each, and what it hands to the next. */
 const STAGES = [
-  { name: "propose", who: "AI", out: "intents", note: "read prose against the use cases; add, change or remove them" },
+  { name: "propose", who: "AI", out: "intents", note: "read prose against the features; add, change or remove them" },
   { name: "review", who: "People", out: "approved proposal", note: "approve, amend, reject, answer decisions" },
   { name: "derive", who: "AI", out: "proofs", note: "derive LSL proofs, then validate and check consistency" },
   { name: "prove", who: "Deterministic", out: "verdicts + receipt", note: "check the code and every regression in two engines" },
-  { name: "apply", who: "Deterministic", out: "use cases", note: "proofs join their use cases as regression tests" },
+  { name: "apply", who: "Deterministic", out: "features", note: "proofs join their features as regression tests" },
 ] as const;
 
 const ICON = { AI: Bot, People: User, Deterministic: Cog };

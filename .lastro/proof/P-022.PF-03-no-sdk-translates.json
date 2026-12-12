@@ -4,7 +4,7 @@
   "name": "No SDK translates",
   "description": "No SDK (TypeScript, Go, .NET) exports a function that translates text.",
   "intent": "P-022.I-02",
-  "useCase": "UC-087",
+  "feature": "F-087",
   "model": "no_translate_step",
   "subject": "no_translate_step",
   "check": {

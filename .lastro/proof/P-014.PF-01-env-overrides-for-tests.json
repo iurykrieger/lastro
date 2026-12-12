@@ -4,7 +4,7 @@
   "name": "LASTRO_REVIEWER overrides the GitHub account and git",
   "description": "Set to a name, LASTRO_REVIEWER is the reviewer, with initials as the picture, whatever the GitHub CLI and git say.",
   "intent": "P-014.I-01",
-  "useCase": "UC-085",
+  "feature": "F-085",
   "model": "reviewer_order",
   "subject": "reviewer_order",
   "check": {

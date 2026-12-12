@@ -1,4 +1,4 @@
-// The plugin's hooks (UC-040, UC-041, UC-042, UC-044) as subjects Lastro can prove: the real handle() and renderBoard()
+// The plugin's hooks (F-040, F-041, F-042, F-044) as subjects Lastro can prove: the real handle() and renderBoard()
 // from scripts/, on a throwaway repository whose `lastro` CLI is a stub that answers status and prove as the model's
 // inputs say. The models are in .lastro/models/.
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
@@ -29,7 +29,7 @@ function withRepo(plugin, f) {
   }
 }
 
-// UC-040: a review recorded through the CLI is the user's: Claude Code asks, and nobody may sign as an agent.
+// F-040: a review recorded through the CLI is the user's: Claude Code asks, and nobody may sign as an agent.
 export function reviewGuard({ harness, as, action }) {
   return withRepo({}, (root) => {
     const command = `lastro review P-001 --as ${as} ${action} ${action === "approve-all" ? "" : "I-01"}`.trim();
@@ -38,14 +38,14 @@ export function reviewGuard({ harness, as, action }) {
   });
 }
 
-// UC-041: the Stop hook proves a derived proposal and sends failures back, up to maxIterations times.
+// F-041: the Stop hook proves a derived proposal and sends failures back, up to maxIterations times.
 export function stopHook({ derived, lastRun, dirty, proves, buildFails, attempts }) {
   const plugin = { prove: "code.mjs", ...(buildFails ? { build: `"${process.execPath}" -e "process.exit(1)"` } : {}) };
   return withRepo(plugin, (root, dir) => {
     const hash = "sha256:approved";
     const proposal = {
       id: "P-001", slug: "change", name: "Change", status: "open", hash, policy: { approvals: 1, submitterCanApprove: true }, submittedBy: "ana",
-      intents: [], decisions: [], useCases: [], notPromised: [],
+      intents: [], decisions: [], features: [], notPromised: [],
       proofs: derived ? [{ id: "P-001.PF-01", description: "y is x", intent: "P-001.I-01" }] : [],
       ...(lastRun === "none" ? {} : { lastRun: { ok: lastRun === "passed", outcomes: [], regressions: [], replacedStillPass: [], unproved: [] } }),
     };
@@ -68,7 +68,7 @@ export function stopHook({ derived, lastRun, dirty, proves, buildFails, attempts
   });
 }
 
-// UC-041: a code edit after a proof marks it stale.
+// F-041: a code edit after a proof marks it stale.
 export function editMarksStale({ path }) {
   return withRepo({}, (root, dir) => {
     mkdirSync(join(dir, "plugin"), { recursive: true });
@@ -79,14 +79,14 @@ export function editMarksStale({ path }) {
   });
 }
 
-// UC-042: one line per proof on the board.
+// F-042: one line per proof on the board.
 export function boardMark({ verdict, beyond }) {
   const passed = verdict === "proved" || verdict === "evidenced";
   const s = {
     phase: verdict === "pending" ? "implementing" : passed ? "passed" : "failed",
     ws: { config: { cli: "lastro" } },
     proposal: {
-      id: "P-001", name: "Change", hash: "sha256:h", policy: { approvals: 1 }, useCases: [], decisions: [],
+      id: "P-001", name: "Change", hash: "sha256:h", policy: { approvals: 1 }, features: [], decisions: [],
       intents: [{ id: "P-001.I-01", status: "approved", description: "y is x", provability: "formal" }, ...(beyond ? [{ id: "P-001.I-02", status: "approved", description: "fast", provability: "beyond-proof", beyondProofReason: "termination-timing" }] : [])],
       proofs: [{ id: "P-001.PF-01", description: "y is x", intent: "P-001.I-01" }],
     },
@@ -98,7 +98,7 @@ export function boardMark({ verdict, beyond }) {
   return { mark: ["✓", "≈", "✗", "!", "○"].includes(mark) ? mark : "other", counterexample: board.includes('{"x":3}'), beyondListed: /I-02 beyond proof/.test(board), nextStep: /\nNext: /.test(board) };
 }
 
-// UC-044: a plan becomes a proposal's prose.
+// F-044: a plan becomes a proposal's prose.
 export function planToProposal({ tool, existing, heading }) {
   return withRepo({}, (root, dir) => {
     for (let k = 1; k <= existing; k++) writeFileSync(join(dir, "proposals", `P-00${k}-old-${k}.md`), "Old.\n");

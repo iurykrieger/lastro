@@ -1,5 +1,5 @@
 /**
- * The review app's texts in the project's language (P-013, UC-079).
+ * The review app's texts in the project's language (P-013, F-079).
  *
  * The workspace snapshot carries the project's language (`.lastro/config.json` `language`, en-US when unset) and the
  * language Lastro's texts are shown in (`texts`: the project's language when Lastro ships it, en-US otherwise). Every

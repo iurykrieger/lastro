@@ -4,7 +4,7 @@
   "name": "No translation AI step",
   "description": "No SDK has a translation AI step: the AI steps stay extraction and derivation.",
   "intent": "P-022.I-02",
-  "useCase": "UC-087",
+  "feature": "F-087",
   "model": "no_translate_step",
   "subject": "no_translate_step",
   "check": {

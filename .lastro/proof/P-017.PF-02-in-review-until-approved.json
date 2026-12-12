@@ -4,7 +4,7 @@
   "name": "In review until approved",
   "description": "A proposal is In review exactly when it is open with a review started, or changes are requested.",
   "intent": "P-017.I-01",
-  "useCase": "UC-084",
+  "feature": "F-084",
   "model": "proposal_stage",
   "subject": "proposal_stage",
   "check": {

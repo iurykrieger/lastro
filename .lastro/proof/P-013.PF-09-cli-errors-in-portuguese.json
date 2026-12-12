@@ -4,7 +4,7 @@
   "name": "CLI errors in pt-BR",
   "description": "In a pt-BR project the CLI's errors are written in Portuguese, not English.",
   "intent": "P-013.I-05",
-  "useCase": "UC-079",
+  "feature": "F-079",
   "model": "language_cli_messages",
   "subject": "language_cli_messages",
   "check": {

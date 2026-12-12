@@ -36,8 +36,8 @@ function ProposalsView({ route }: { route: Route }) {
   const { state } = find;
   const featureName = useMemo(() => {
     const m = new Map<string, string>();
-    for (const p of all) for (const c of p.useCases) m.set(c.useCase, c.name);
-    for (const u of data?.useCases ?? []) m.set(u.id, u.name);
+    for (const p of all) for (const c of p.features) m.set(c.feature, c.name);
+    for (const u of data?.features ?? []) m.set(u.id, u.name);
     return m;
   }, [all, data]);
   const filters = useMemo((): FilterView[] => {
@@ -101,7 +101,7 @@ function ProposalsView({ route }: { route: Route }) {
                   <span>
                     {t("{settled}/{total} intents settled", { settled: c.settled, total: p.intents.length })}
                   </span>
-                  <span>{plural(p.useCases.length, "{n} use case touched", "{n} use cases touched")}</span>
+                  <span>{plural(p.features.length, "{n} feature touched", "{n} features touched")}</span>
                   {pending > 0 && <span>{t("{n} blocking", { n: pending })}</span>}
                   {threads > 0 && (
                     <span className="inline-flex items-center gap-1">

@@ -4,7 +4,7 @@
   "name": "Search and filters only read",
   "description": "The search and filter code imports types only (no network, files or storage), and searching, filtering, counting, writing the address and describing never change what they read.",
   "intent": "P-016.I-09",
-  "useCase": "UC-083",
+  "feature": "F-083",
   "model": "find_read_only",
   "subject": "find_read_only",
   "check": {

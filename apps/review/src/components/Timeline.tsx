@@ -56,7 +56,7 @@ function verdictVariant(o: ProofOutcome) {
   return !o.passed ? "fail" : o.verdict === "proved" ? "proved" : o.verdict === "not-run" ? "beyond" : "evidence";
 }
 
-/** The rows of the time-lapse: one group per intent (its proofs), then the use cases' regression proofs, then superseded ones. */
+/** The rows of the time-lapse: one group per intent (its proofs), then the features' regression proofs, then superseded ones. */
 function groupsOf(p: Proposal, runs: ProofRunRecord[]): Group[] {
   const seen = new Map<string, ProofOutcome>();
   for (const r of runs) for (const o of r.outcomes) if (!seen.has(o.proof)) seen.set(o.proof, o);
@@ -76,12 +76,12 @@ function groupsOf(p: Proposal, runs: ProofRunRecord[]): Group[] {
   }
   const regression = all.filter((o) => o.role === "regression");
   if (regression.length) {
-    const byUc = [...new Set(regression.map((o) => o.useCase))];
+    const byUc = [...new Set(regression.map((o) => o.feature))];
     groups.push({
       key: "regression",
       title: t("Regression"),
-      hint: "proofs the use cases already had",
-      rows: byUc.map((uc) => ({ key: `uc:${uc}`, label: uc, sub: `${regression.filter((o) => o.useCase === uc).length} proof(s)`, proofs: regression.filter((o) => o.useCase === uc).map((o) => o.proof) })),
+      hint: "proofs the features already had",
+      rows: byUc.map((uc) => ({ key: `uc:${uc}`, label: uc, sub: `${regression.filter((o) => o.feature === uc).length} proof(s)`, proofs: regression.filter((o) => o.feature === uc).map((o) => o.proof) })),
       bar: false,
     });
   }
@@ -143,7 +143,7 @@ function ProofDetail({ id, runs, at, proofs, onPick }: { id: string; runs: Proof
         <span className="font-mono text-xs text-muted-foreground">{id}</span>
         <span className="font-semibold">{pf?.name ?? id}</span>
         {o ? <Badge variant={verdictVariant(o)}>{o.verdict}</Badge> : <Badge variant="outline">{t("not in this run")}</Badge>}
-        {o && <span className="text-xs text-muted-foreground">{o.role === "proposal" ? `proves ${shortId(o.intent ?? "")}` : o.role === "regression" ? `regression of ${o.useCase}` : `superseded (${o.useCase})`}</span>}
+        {o && <span className="text-xs text-muted-foreground">{o.role === "proposal" ? `proves ${shortId(o.intent ?? "")}` : o.role === "regression" ? `regression of ${o.feature}` : `superseded (${o.feature})`}</span>}
       </div>
       {pf?.description && <p className="text-sm">{pf.description}</p>}
       {pf && (
@@ -243,7 +243,7 @@ export function Timeline({ p, runs, proofs }: { p: Proposal; runs: ProofRunRecor
   const cols = `minmax(8rem, 16rem) repeat(${sorted.length}, minmax(1.75rem, 1fr))`;
 
   return (
-    <div className="grid gap-4" data-testid="timeline">
+    <div className="grid min-w-0 grid-cols-1 gap-4" data-testid="timeline">
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
         <span>
           {plural(sorted.length, "{n} run", "{n} runs")}
@@ -403,7 +403,7 @@ export function Timeline({ p, runs, proofs }: { p: Proposal; runs: ProofRunRecor
         </div>
       </div>
 
-      <div className="grid gap-4 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         <div className="grid content-start gap-3 rounded-lg border bg-card p-4" data-testid="run-detail">
           <div className="flex flex-wrap items-center gap-2">
             <span className="font-semibold">Run {run.run}</span>

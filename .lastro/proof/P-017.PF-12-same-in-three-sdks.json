@@ -4,7 +4,7 @@
   "name": "Same stages in the three SDKs",
   "description": "Every shared fixture case gets the same stage, line and records in TypeScript, and the Go and .NET tests check the same fixture.",
   "intent": "P-017.I-04",
-  "useCase": "UC-084",
+  "feature": "F-084",
   "model": "stage_sdks",
   "subject": "stage_sdks",
   "check": {

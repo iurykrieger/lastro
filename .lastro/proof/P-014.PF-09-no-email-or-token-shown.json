@@ -4,7 +4,7 @@
   "name": "The review app is given nothing but the name, avatar and source",
   "description": "On every machine, the review server's snapshot carries the reviewer, its avatar and its source and nothing else about the reviewer, with no email address or token.",
   "intent": "P-014.I-05",
-  "useCase": "UC-085",
+  "feature": "F-085",
   "model": "reviewer_snapshot",
   "subject": "reviewer_snapshot",
   "check": {

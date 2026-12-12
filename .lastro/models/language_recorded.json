@@ -1,1 +1,33 @@
-{"name":"language_recorded","inputs":{"language":{"type":"enum","values":["none","en-US","pt-BR","es-ES"]},"file":{"type":"enum","values":["proposal","proof","usecase"]}},"outputs":{"recorded":{"type":"enum","values":["none","en-US","pt-BR","es-ES"]}}}
+{
+  "name": "language_recorded",
+  "inputs": {
+    "language": {
+      "type": "enum",
+      "values": [
+        "none",
+        "en-US",
+        "pt-BR",
+        "es-ES"
+      ]
+    },
+    "file": {
+      "type": "enum",
+      "values": [
+        "proposal",
+        "proof",
+        "feature"
+      ]
+    }
+  },
+  "outputs": {
+    "recorded": {
+      "type": "enum",
+      "values": [
+        "none",
+        "en-US",
+        "pt-BR",
+        "es-ES"
+      ]
+    }
+  }
+}

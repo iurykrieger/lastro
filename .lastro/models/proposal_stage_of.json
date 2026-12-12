@@ -1,1 +1,39 @@
-{"name":"proposal_stage_of","inputs":{"status":{"type":"enum","values":["open","changes-requested","approved","proving","proved","applied","closed"]},"reviewed":{"type":"bool"},"ran":{"type":"bool"},"passed":{"type":"bool"}},"outputs":{"stage":{"type":"enum","values":["proposed","in-review","implementing","testing","done","closed"]}}}
+{
+  "name": "proposal_stage_of",
+  "inputs": {
+    "status": {
+      "type": "enum",
+      "values": [
+        "open",
+        "changes-requested",
+        "approved",
+        "proving",
+        "proved",
+        "applied",
+        "closed"
+      ]
+    },
+    "reviewed": {
+      "type": "bool"
+    },
+    "ran": {
+      "type": "bool"
+    },
+    "passed": {
+      "type": "bool"
+    }
+  },
+  "outputs": {
+    "stage": {
+      "type": "enum",
+      "values": [
+        "proposed",
+        "in-review",
+        "implementing",
+        "testing",
+        "done",
+        "closed"
+      ]
+    }
+  }
+}

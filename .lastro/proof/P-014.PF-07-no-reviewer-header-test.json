@@ -4,7 +4,7 @@
   "name": "The header says how to sign in when no reviewer is found",
   "description": "The review app's Playwright tests check that, on a machine with no reviewer, the header says to run `gh auth login`, Approve is disabled and the server refuses an action.",
   "intent": "P-014.I-04",
-  "useCase": "UC-085",
+  "feature": "F-085",
   "model": "reviewer_header_tests",
   "subject": "reviewer_header_tests",
   "check": {

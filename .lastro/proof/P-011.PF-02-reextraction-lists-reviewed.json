@@ -4,7 +4,7 @@
   "name": "A re-extraction lists the reviewed intents",
   "description": "The extraction request lists the previous reviewed intents exactly when it is a re-extraction of a proposal with reviewed intents.",
   "intent": "P-011.I-02",
-  "useCase": "UC-001",
+  "feature": "F-001",
   "model": "reextraction_request",
   "subject": "reextraction_request",
   "check": {

@@ -1,7 +1,7 @@
-// Search and filters for the proposals and use-cases pages (P-016, UC-083). Pure functions over the workspace the app
+// Search and filters for the proposals and features pages (P-016, F-083). Pure functions over the workspace the app
 // already loaded: nothing here reads or writes `.lastro/`. Type-only imports keep the module runnable by Node as is,
 // so the proofs in .lastro/ (subject apps/review/subjects/find.mjs) check this very code.
-import type { Proposal, UseCase } from "@lastro/sdk";
+import type { Proposal, Feature } from "@lastro/sdk";
 
 // ---------------------------------------------------------------------------
 // Stages
@@ -56,7 +56,7 @@ export interface ProposalItem {
   /** An intent or a decision waits for the current reviewer. */
   waiting: boolean;
   submitter: string;
-  /** Use cases its intents add, modify or remove. */
+  /** Features its intents add, modify or remove. */
   features: string[];
 }
 
@@ -70,18 +70,18 @@ export interface FeatureItem {
   proposals: string[];
 }
 
-type ProposalLike = Pick<Proposal, "id" | "name" | "description" | "prose" | "submittedBy" | "intents" | "useCases"> & StageInput;
+type ProposalLike = Pick<Proposal, "id" | "name" | "description" | "prose" | "submittedBy" | "intents" | "features"> & StageInput;
 
 export function proposalItem(p: ProposalLike, waiting: boolean): ProposalItem {
   const text = [p.id, p.name, p.description, p.prose, ...p.intents.flatMap((i) => [i.name ?? "", i.description])].join("\n").toLowerCase();
-  return { id: p.id, text, stage: proposalStage(p), waiting, submitter: p.submittedBy, features: p.useCases.filter((c) => c.intents.length > 0).map((c) => c.useCase) };
+  return { id: p.id, text, stage: proposalStage(p), waiting, submitter: p.submittedBy, features: p.features.filter((c) => c.intents.length > 0).map((c) => c.feature) };
 }
 
 const isOpen = (p: Pick<Proposal, "status">) => p.status !== "applied" && p.status !== "closed";
 
-export function featureItem(u: Pick<UseCase, "id" | "slug" | "name" | "description" | "proofs">, proposals: Pick<Proposal, "id" | "status" | "useCases">[]): FeatureItem {
+export function featureItem(u: Pick<Feature, "id" | "slug" | "name" | "description" | "proofs">, proposals: Pick<Proposal, "id" | "status" | "features">[]): FeatureItem {
   const text = [u.id, u.slug, u.name, u.description, ...u.proofs.map((pf) => pf.name ?? "")].join("\n").toLowerCase();
-  const touching = proposals.filter((p) => p.useCases.some((c) => c.useCase === u.id && c.intents.length > 0));
+  const touching = proposals.filter((p) => p.features.some((c) => c.feature === u.id && c.intents.length > 0));
   const proofs = !u.proofs.length ? "none" : u.proofs.some((pf) => pf.status === "failed") ? "failing" : u.proofs.every((pf) => pf.status === "passed") ? "proved" : "pending";
   return { id: u.id, text, proofs, changing: touching.some(isOpen), proposals: touching.map((p) => p.id) };
 }
@@ -106,7 +106,7 @@ export const PROPOSAL_FILTERS: FilterSpec<ProposalItem>[] = [
   { key: "stage", label: "Stage", kind: "many", values: (i) => [i.stage] },
   { key: "mine", label: "Waiting for me", kind: "flag", values: (i) => (i.waiting ? ["on"] : []) },
   { key: "by", label: "Submitted by", kind: "many", values: (i) => [i.submitter] },
-  { key: "feature", label: "Use case", kind: "one", values: (i) => i.features },
+  { key: "feature", label: "Feature", kind: "one", values: (i) => i.features },
 ];
 
 export const PROOF_CHOICES = ["proved", "none", "failing"] as const;

@@ -4,7 +4,7 @@
   "name": "In review's checks are tested in the review app",
   "description": "The Playwright tests check that In review lists the review's checks.",
   "intent": "P-021.I-03",
-  "useCase": "UC-084",
+  "feature": "F-084",
   "model": "stage_checklist_tests",
   "subject": "stage_checklist_tests",
   "check": {

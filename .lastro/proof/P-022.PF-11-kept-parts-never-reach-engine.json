@@ -4,7 +4,7 @@
   "name": "Kept parts never reach the engine",
   "description": "Ids, decision and thread names, code, links, slugs, quotes and LSL never reach the translation engine.",
   "intent": "P-022.I-07",
-  "useCase": "UC-087",
+  "feature": "F-087",
   "model": "translate_keeps",
   "subject": "translate_keeps",
   "check": {

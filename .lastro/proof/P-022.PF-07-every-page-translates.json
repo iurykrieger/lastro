@@ -4,7 +4,7 @@
   "name": "Every page and list translates all it shows",
   "description": "A proposal page, a use case page (with its proofs) and both lists translate every text they show.",
   "intent": "P-022.I-04",
-  "useCase": "UC-087",
+  "feature": "F-087",
   "model": "translate_cache",
   "subject": "translate_cache",
   "check": {

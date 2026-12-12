@@ -4,7 +4,7 @@
   "name": "Each stage choice shows its count",
   "description": "Each stage choice counts the proposals the other filters keep, whatever stage is chosen now.",
   "intent": "P-016.I-05",
-  "useCase": "UC-083",
+  "feature": "F-083",
   "model": "find_counts",
   "subject": "find_counts",
   "check": {

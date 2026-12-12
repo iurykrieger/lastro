@@ -4,7 +4,7 @@
   "name": "Testing once proofs ran",
   "description": "A proposal is Testing exactly when its proofs ran and not all passed.",
   "intent": "P-017.I-01",
-  "useCase": "UC-084",
+  "feature": "F-084",
   "model": "proposal_stage",
   "subject": "proposal_stage",
   "check": {

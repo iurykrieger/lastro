@@ -4,7 +4,7 @@
   "name": "An open thread blocks approval",
   "description": "While a thread is open the proposal is not ready to approve.",
   "intent": "P-001.I-18",
-  "useCase": "UC-047",
+  "feature": "F-047",
   "model": "approval_policy",
   "subject": "approval_policy",
   "check": {

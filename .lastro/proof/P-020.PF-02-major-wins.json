@@ -4,7 +4,7 @@
   "name": "release:major wins",
   "description": "Without release:skip, a release:major label makes a major bump, whatever other labels it has.",
   "intent": "P-020.I-01",
-  "useCase": "UC-100",
+  "feature": "F-100",
   "model": "release_bump",
   "subject": "release_bump",
   "check": {

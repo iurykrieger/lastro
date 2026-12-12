@@ -4,7 +4,7 @@
   "name": "The prompt names the language",
   "description": "When the project's language is not en-US, the system prompt of both extraction and derivation tells the model to write in that language.",
   "intent": "P-013.I-06",
-  "useCase": "UC-079",
+  "feature": "F-079",
   "model": "language_prompt",
   "subject": "language_prompt",
   "check": {

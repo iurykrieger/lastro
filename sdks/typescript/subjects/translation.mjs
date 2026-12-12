@@ -1,4 +1,4 @@
-// Translation of earlier texts (P-022, UC-087), the part outside the browser, as subjects Lastro can prove: a review
+// Translation of earlier texts (P-022, F-087), the part outside the browser, as subjects Lastro can prove: a review
 // sent while reading a translation, run through the real review API (dist/src/ui/server.js) on a throwaway workspace,
 // and the framework's surface (SDKs, CLIs and AI steps) checked for a translate step. Build first with
 // `npm run build -w lastro`. The models are in .lastro/models/translated_review.json and no_translate_step.json.
@@ -14,8 +14,8 @@ const MODEL = { name: "toy", inputs: { x: { type: "int", min: 0, max: 9 } }, out
 const PROSE = "Devolva a entrada sem mudar. Números acima de 5 também.";
 const EXTRACTION = {
   name: "Eco", slug: "eco", description: "O código devolve a entrada.", notPromised: [],
-  intents: [{ slug: "echo-input", name: "Devolver a entrada", description: "y é sempre x.", change: "add", useCase: "echo", provability: "formal", beyondProofReason: "none", quote: "Devolva a entrada sem mudar.", replaces: [] }],
-  useCases: [{ slug: "echo", change: "add", name: "Eco", after: "O código devolve a entrada sem mudar." }],
+  intents: [{ slug: "echo-input", name: "Devolver a entrada", description: "y é sempre x.", change: "add", feature: "echo", provability: "formal", beyondProofReason: "none", quote: "Devolva a entrada sem mudar.", replaces: [] }],
+  features: [{ slug: "echo", change: "add", name: "Eco", after: "O código devolve a entrada sem mudar." }],
   decisions: [{ slug: "above-five", name: "Acima de 5", question: "Números acima de 5 também?", options: [{ label: "Sim", consequence: "Todos." }, { label: "Não", consequence: "Só até 5." }], recommended: 0, intents: ["echo-input"] }],
 };
 
@@ -95,12 +95,12 @@ export async function noTranslateStep({ sdk: which }) {
   };
 }
 
-// I-05: Lastro records the project's language on each proposal, use case and proof when it writes them; en-US (and a
+// I-05: Lastro records the project's language on each proposal, feature and proof when it writes them; en-US (and a
 // project with no language set) records nothing, so everything written before reads as en-US.
 const RECORD_EXTRACTION = {
   name: "Echo", slug: "echo", description: "The code echoes its input.", decisions: [], notPromised: [],
-  intents: [{ slug: "echo-input", name: "Echo the input", description: "y is always x.", change: "add", useCase: "echo", provability: "formal", beyondProofReason: "none", quote: "Return the input unchanged.", replaces: [] }],
-  useCases: [{ slug: "echo", change: "add", name: "Echo", after: "The code returns its input unchanged." }],
+  intents: [{ slug: "echo-input", name: "Echo the input", description: "y is always x.", change: "add", feature: "echo", provability: "formal", beyondProofReason: "none", quote: "Return the input unchanged.", replaces: [] }],
+  features: [{ slug: "echo", change: "add", name: "Echo", after: "The code returns its input unchanged." }],
 };
 const RECORD_PROOFS = {
   decisions: [],
@@ -135,7 +135,7 @@ export async function languageRecorded({ language, file }) {
     const value =
       file === "proposal" ? read("proposals", "P-001-echo.json").language
       : file === "proof" ? (proofDir ? read(proofDir, readdirSync(join(dir, proofDir))[0]) : read("proposals", "P-001-echo.json").proofs[0]).language
-      : read("usecases", readdirSync(join(dir, "usecases"))[0]).language;
+      : read("features", readdirSync(join(dir, "features"))[0]).language;
     return { recorded: value ?? "none" };
   } finally {
     rmSync(root, { recursive: true, force: true });

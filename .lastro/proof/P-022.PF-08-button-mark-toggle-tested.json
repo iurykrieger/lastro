@@ -4,7 +4,7 @@
   "name": "Button, mark and toggle tested",
   "description": "Playwright tests cover the button on a page and on a list, the translation mark and the toggle back to the original.",
   "intent": "P-022.I-04",
-  "useCase": "UC-087",
+  "feature": "F-087",
   "model": "translate_ui_tests",
   "subject": "translate_ui_tests",
   "check": {

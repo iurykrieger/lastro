@@ -1,4 +1,4 @@
-// A proposal's stages (UC-084, P-017) as subjects Lastro can prove: the SDK's proposalStage and stage log on real
+// A proposal's stages (F-084, P-017) as subjects Lastro can prove: the SDK's proposalStage and stage log on real
 // proposals built through the SDK (extract, review, approve, derive, prove, apply), the CLI's `status` on throwaway
 // workspaces, the shared fixture the Go and .NET SDKs check, and the UI tests that keep the graph and the boards.
 // The models are in .lastro/models/.
@@ -27,10 +27,10 @@ const extraction = (second = "Every other order pays 15.") => ({
   slug: "fee",
   description: "",
   intents: [
-    { slug: "free-from-10", name: "Free from 10", description: "Orders of 10 or more ship free.", change: "add", useCase: "fee", provability: "formal", beyondProofReason: "none", quote: "Orders of 10 or more ship free.", replaces: [], views: [] },
-    { slug: "pays-15", name: "Pays 15", description: second, change: "add", useCase: "fee", provability: "formal", beyondProofReason: "none", quote: "Every other order pays 15.", replaces: [], views: [] },
+    { slug: "free-from-10", name: "Free from 10", description: "Orders of 10 or more ship free.", change: "add", feature: "fee", provability: "formal", beyondProofReason: "none", quote: "Orders of 10 or more ship free.", replaces: [], views: [] },
+    { slug: "pays-15", name: "Pays 15", description: second, change: "add", feature: "fee", provability: "formal", beyondProofReason: "none", quote: "Every other order pays 15.", replaces: [], views: [] },
   ],
-  useCases: [{ slug: "fee", change: "add", name: "Fee", after: "Orders of 10 or more ship free; every other order pays 15." }],
+  features: [{ slug: "fee", change: "add", name: "Fee", after: "Orders of 10 or more ship free; every other order pays 15." }],
   decisions: [],
   notPromised: [],
 });
@@ -51,7 +51,7 @@ const ask = (extract, derive) => async (req) => structuredClone(req.step === "ex
 const right = ({ subtotal }) => ({ fee: subtotal >= 10 ? 0 : 15 });
 const wrong = ({ subtotal }) => ({ fee: subtotal > 10 ? 0 : 15 });
 
-const extracted = () => extractProposal(ask(extraction(), DERIVE), { id: "P-001", prose: PROSE, submittedBy: "ana", useCases: [], policy });
+const extracted = () => extractProposal(ask(extraction(), DERIVE), { id: "P-001", prose: PROSE, submittedBy: "ana", features: [], policy });
 const approved = async () => approveProposal(reviewProposal(await extracted(), "ana").approveAll().done(), []);
 const derived = async (derive = DERIVE) => deriveProofs(ask(extraction(), derive), await approved(), [], setup);
 const run = async (p, subject) => (await proveProposal(p, [], { subjects: { fee: subject }, models })).proposal;
@@ -90,7 +90,7 @@ export async function stageStepBack({ from, via }) {
   const p = from === "testing" ? await run(await derived(), wrong) : await approved();
   let next;
   if (via === "re-extraction") {
-    const fresh = await extractProposal(ask(extraction("Every other order pays 15 at checkout."), DERIVE), { id: "P-001", prose: PROSE, submittedBy: "ana", useCases: [], policy, previous: p });
+    const fresh = await extractProposal(ask(extraction("Every other order pays 15 at checkout."), DERIVE), { id: "P-001", prose: PROSE, submittedBy: "ana", features: [], policy, previous: p });
     next = carryProposalReview(p, fresh);
   } else next = await deriveProofs(ask(extraction(), RAISING), p, [], setup);
   const record = stageRecord(p, next, "T");

@@ -10,8 +10,8 @@ import { loadWorkspace, renderBoard, renderLine, renderReview, snapshot } from "
 const PROPOSAL = {
   lastro: "proposal/v1", id: "P-001", slug: "echo", name: "Echo", description: "The code echoes its input.", status: "open", submittedBy: "ana",
   prose: "Return the input unchanged.", baseline: "sha256:0",
-  intents: [{ id: "P-001.I-01", slug: "echo-input", name: "Echo the input", description: "y is always x.", change: "add", useCase: "UC-001", provability: "formal", source: { quote: "Return the input unchanged.", start: 0, end: 27 }, replaces: [], status: "proposed", approvals: [] }],
-  useCases: [{ useCase: "UC-001", slug: "echo", change: "add", name: "Echo", after: "The code returns its input unchanged.", intents: ["P-001.I-01"] }],
+  intents: [{ id: "P-001.I-01", slug: "echo-input", name: "Echo the input", description: "y is always x.", change: "add", feature: "F-001", provability: "formal", source: { quote: "Return the input unchanged.", start: 0, end: 27 }, replaces: [], status: "proposed", approvals: [] }],
+  features: [{ feature: "F-001", slug: "echo", change: "add", name: "Echo", after: "The code returns its input unchanged.", intents: ["P-001.I-01"] }],
   decisions: [{ id: "D1", slug: "which", name: "Which", origin: "extraction", question: "Which one?", options: [{ label: "a", consequence: "a" }, { label: "b", consequence: "b" }], recommended: 0, intents: [] }],
   threads: [], notPromised: [], policy: { approvals: 1, submitterCanApprove: true }, proofs: [], supersedes: [],
 };

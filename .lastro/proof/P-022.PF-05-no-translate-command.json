@@ -4,7 +4,7 @@
   "name": "No translate command",
   "description": "No CLI (lastro, lastro-go, the .NET CLI) has a translate command.",
   "intent": "P-022.I-03",
-  "useCase": "UC-087",
+  "feature": "F-087",
   "model": "no_translate_step",
   "subject": "no_translate_step",
   "check": {

@@ -4,7 +4,7 @@
   "name": "The Lastro pane shows the stages",
   "description": "The lastro-board mod's test checks the pane's stage line.",
   "intent": "P-017.I-09",
-  "useCase": "UC-084",
+  "feature": "F-084",
   "model": "stage_ui_tests",
   "subject": "stage_ui_tests",
   "check": {

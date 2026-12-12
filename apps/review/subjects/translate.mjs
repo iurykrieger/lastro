@@ -1,4 +1,4 @@
-// The review app's translation (P-022, UC-087) as subjects Lastro can prove: the real src/lib/translate.ts and
+// The review app's translation (P-022, F-087) as subjects Lastro can prove: the real src/lib/translate.ts and
 // src/lib/texts.ts that the pages run in the browser, loaded by Node as they are (type-only imports). The browser's
 // storage, its built-in translator and fetch are stood in for, and counted. The models are in
 // .lastro/models/translate_*.json. What only a browser shows (the button, the mark, the review box) is evidenced by
@@ -18,8 +18,8 @@ import { protect, restore, translateTexts } from "../src/lib/translate.ts";
 import {
   proposalTexts,
   proposalsListTexts,
-  useCaseTexts,
-  useCasesListTexts,
+  featureTexts,
+  featuresListTexts,
 } from "../src/lib/texts.ts";
 
 const SPEC = fileURLToPath(new URL("../e2e/review.spec.ts", import.meta.url));
@@ -106,9 +106,9 @@ function proposal(over = {}) {
     decisions: [],
     threads: [],
     proofs: [],
-    useCases: [
+    features: [
       {
-        useCase: "UC-001",
+        feature: "F-001",
         slug: "frete",
         change: "add",
         name: "Frete",
@@ -120,8 +120,8 @@ function proposal(over = {}) {
   };
 }
 
-const USE_CASE = {
-  id: "UC-001",
+const FEATURE = {
+  id: "F-001",
   slug: "frete",
   name: "Frete",
   description: "Pedidos acima de 100 não pagam frete.",
@@ -130,10 +130,10 @@ const USE_CASE = {
   proofs: [],
 };
 const SCOPES = {
-  proposal: (p, u = USE_CASE) => proposalTexts(p, [u]),
-  usecase: (_, u = USE_CASE) => useCaseTexts(u),
+  proposal: (p, u = FEATURE) => proposalTexts(p, [u]),
+  feature: (_, u = FEATURE) => featureTexts(u),
   proposals: (p) => proposalsListTexts([p]),
-  usecases: (_, u = USE_CASE) => useCasesListTexts([u]),
+  features: (_, u = FEATURE) => featuresListTexts([u]),
 };
 
 function snapshot(dir) {
@@ -166,9 +166,9 @@ export async function translateCache({ visit, storage, scope }) {
           ? proposal({
               description: "Frete grátis acima de 150.",
               name: "Frete acima de 150",
-              useCases: [
+              features: [
                 {
-                  ...p.useCases[0],
+                  ...p.features[0],
                   name: "Frete novo",
                   after: "Pedidos acima de 150 não pagam frete.",
                 },
@@ -180,10 +180,10 @@ export async function translateCache({ visit, storage, scope }) {
       const u =
         visit === "changed"
           ? {
-              ...USE_CASE,
+              ...FEATURE,
               description: "Pedidos acima de 150 não pagam frete.",
             }
-          : USE_CASE;
+          : FEATURE;
       const shown = await translateTexts(texts(next, u), "en-US");
       const all = texts(next, u).filter((x) => x.text.trim());
       return {
@@ -208,12 +208,12 @@ export async function translateCache({ visit, storage, scope }) {
 const IN_TEXT = {
   "intent-id": "P-001.I-01",
   "proposal-id": "P-001",
-  "use-case-id": "UC-001",
+  "feature-id": "F-001",
   "proof-id": "P-001.PF-02",
   "short-id": "I-02",
   decision: "D1",
   thread: "T3",
-  "code-span": "`lastro prove --usecases`",
+  "code-span": "`lastro prove --features`",
   "code-block": "```\nlastro apply P-001\n```",
   url: "https://example.com/frete?x=1",
 };

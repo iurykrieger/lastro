@@ -6,7 +6,7 @@ import { Button } from "@lastro/ui/components/ui/button";
 import { Textarea } from "@lastro/ui/components/ui/textarea";
 import { ChangeBadge, IntentStatusBadge, Person } from "@/components/bits";
 import { BehaviorPanel, useBehavior } from "@/components/BehaviorPanel";
-import { DescriptionDiff } from "@/components/UseCaseChange";
+import { DescriptionDiff } from "@/components/FeatureChange";
 import { Highlighted, ProofRule } from "@/components/ProofRule";
 import { Threads } from "@/components/Threads";
 import { href } from "@/lib/router";
@@ -114,7 +114,7 @@ export function IntentCard({ p, it, proofs, pictures = true }: { p: Proposal; it
                 return (
                   <div key={r.proof} className="grid gap-0.5">
                     <span>
-                      <span className="font-mono text-xs">{r.proof}</span> {pf ? <span className="font-medium">{pf.name}</span> : <span className="text-muted-foreground">{t("(not found in the use cases)")}</span>}
+                      <span className="font-mono text-xs">{r.proof}</span> {pf ? <span className="font-medium">{pf.name}</span> : <span className="text-muted-foreground">{t("(not found in the features)")}</span>}
                     </span>
                     {pf && <span className="text-xs text-muted-foreground">{t("Guarantees today:")} {pf.description}</span>}
                     <span className="text-xs">{t("Why:")} {r.reason}</span>
@@ -231,16 +231,16 @@ export function IntentCard({ p, it, proofs, pictures = true }: { p: Proposal; it
 function CameBack({ p, it }: { p: Proposal; it: ProposalIntent }) {
   const tx = useTx();
   const prev = it.previous!;
-  const slug = p.useCases.find((c) => c.useCase === it.useCase)?.slug ?? it.useCase;
+  const slug = p.features.find((c) => c.feature === it.feature)?.slug ?? it.feature;
   const norm = (s: string) => s.replace(/\s+/g, " ").trim().toLowerCase();
   const who = prev.approvals.join(", ") || t("a reviewer");
   return (
     <div className="mt-3 grid gap-1.5 rounded-md border border-evidence/40 bg-evidence-soft/40 p-3 text-sm" data-testid="previous">
-      {norm(prev.description) === norm(it.description) && prev.useCase === slug ? (
+      {norm(prev.description) === norm(it.description) && prev.feature === slug ? (
         <p className="font-medium text-evidence">{t("Back for review because its views changed since {who} approved them. The text is the same.", { who })}</p>
       ) : norm(prev.description) === norm(it.description) ? (
         <p className="font-medium text-evidence">
-          {t("Back for review only because it moved from use case {from} to {to}. The text is what {who} approved.", { from: prev.useCase, to: slug, who })}
+          {t("Back for review only because it moved from feature {from} to {to}. The text is what {who} approved.", { from: prev.feature, to: slug, who })}
         </p>
       ) : (
         <>

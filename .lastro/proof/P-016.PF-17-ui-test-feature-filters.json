@@ -1,10 +1,10 @@
 {
   "id": "P-016.PF-17",
   "slug": "ui-test-feature-filters",
-  "name": "A browser test filters use cases",
-  "description": "The review app's Playwright tests filter the use cases page by proofs, changing and proposal, and search proof names.",
+  "name": "A browser test filters features",
+  "description": "The review app's Playwright tests filter the features page by proofs, changing and proposal, and search proof names.",
   "intent": "P-016.I-04",
-  "useCase": "UC-083",
+  "feature": "F-083",
   "model": "find_ui_tests",
   "subject": "find_ui_tests",
   "check": {

@@ -15,7 +15,7 @@
       "name": "The review app ships with the CLI",
       "description": "The lastro npm package includes the review app as a built static site.",
       "change": "add",
-      "useCase": "UC-076",
+      "feature": "F-076",
       "provability": "empirical",
       "source": {
         "quote": "The review app ships with the `lastro` npm package as a built static site.",
@@ -34,7 +34,7 @@
       "name": "lastro ui serves the review UI",
       "description": "lastro ui [<P>] serves the review app with its review API over .lastro/, on 127.0.0.1 only, on the first free port from 5175, and prints the proposal page's address and the server's pid as JSON.",
       "change": "add",
-      "useCase": "UC-076",
+      "feature": "F-076",
       "provability": "empirical",
       "source": {
         "quote": "`lastro ui [<P>]` serves it with the same\nreview API the app uses today",
@@ -53,7 +53,7 @@
       "name": "One server per workspace",
       "description": "A second lastro ui on the same workspace reuses the running server, found through .lastro/plugin/ui.json, and prints its address.",
       "change": "add",
-      "useCase": "UC-076",
+      "feature": "F-076",
       "provability": "formal",
       "source": {
         "quote": "Only one server runs per\nworkspace",
@@ -72,7 +72,7 @@
       "name": "The server stops when idle",
       "description": "The server stops by itself after 30 minutes without a request.",
       "change": "add",
-      "useCase": "UC-076",
+      "feature": "F-076",
       "provability": "empirical",
       "source": {
         "quote": "The server stops by itself after 30 minutes with no request.",
@@ -91,7 +91,7 @@
       "name": "Go and .NET start the same server",
       "description": "The Go and .NET CLIs start the same server through the TS CLI when Node is installed, and otherwise print how to start it.",
       "change": "add",
-      "useCase": "UC-076",
+      "feature": "F-076",
       "provability": "empirical",
       "source": {
         "quote": "The Go and .NET CLIs start the same server through the TS\nCLI when Node is installed",
@@ -110,7 +110,7 @@
       "name": "Open the review UI whenever intents wait",
       "description": "Whenever a lastro command leaves a proposal with intents or decisions waiting (new proposal, re-extraction, or a derivation sending intents back), the PostToolUse hook starts lastro ui for it and asks the agent to open the address in its app's built-in browser and wait.",
       "change": "modify",
-      "useCase": "UC-040",
+      "feature": "F-040",
       "provability": "empirical",
       "source": {
         "quote": "the plugin's PostToolUse hook starts `lastro ui` for that\nproposal and tells the agent to open its address in the browser built into the agent's app",
@@ -129,7 +129,7 @@
       "name": "System browser when the agent has none",
       "description": "When the agent has no browser of its own, the hook opens the address in the system's default browser.",
       "change": "modify",
-      "useCase": "UC-040",
+      "feature": "F-040",
       "provability": "empirical",
       "source": {
         "quote": "When the agent has no browser of its own, the hook opens the\naddress in the system's default browser itself.",
@@ -148,7 +148,7 @@
       "name": "Open once per new review",
       "description": "The page is opened once per proposal and again only when something new waits for review, never on every command.",
       "change": "modify",
-      "useCase": "UC-040",
+      "feature": "F-040",
       "provability": "formal",
       "source": {
         "quote": "It opens the page once per proposal and once more each time\nsomething new waits for review, never on every command.",
@@ -167,7 +167,7 @@
       "name": "No review in the chat",
       "description": "The agent no longer asks decisions and intents in the chat; it says in one line that the review is open in the UI, with the address, and waits.",
       "change": "modify",
-      "useCase": "UC-040",
+      "feature": "F-040",
       "provability": "empirical",
       "source": {
         "quote": "The agent no longer asks each decision and intent in the chat",
@@ -186,7 +186,7 @@
       "name": "The UI records as the reviewer",
       "description": "The UI records each review action through the SDK with the reviewer's name from LASTRO_REVIEWER or git, never an agent's.",
       "change": "modify",
-      "useCase": "UC-040",
+      "feature": "F-040",
       "provability": "formal",
       "source": {
         "quote": "records\neach action through the SDK with the reviewer's name from `LASTRO_REVIEWER` or git, never an agent's",
@@ -205,7 +205,7 @@
       "name": "The agent continues once the review is complete",
       "description": "When the review is complete, the next lastro status shows it and the agent goes on to derivation and implementation; until then the gate keeps refusing source edits.",
       "change": "modify",
-      "useCase": "UC-040",
+      "feature": "F-040",
       "provability": "empirical",
       "source": {
         "quote": "When the review\nis complete, the next `lastro status` the agent runs shows it",
@@ -224,7 +224,7 @@
       "name": "Chat review when the UI cannot start",
       "description": "When the UI cannot start (no Node, or no free port), the hook says so and the review falls back to the chat review.",
       "change": "modify",
-      "useCase": "UC-040",
+      "feature": "F-040",
       "provability": "empirical",
       "source": {
         "quote": "When the UI cannot start (no Node, or the port range is taken), the hook says so and the review falls back to the chat\nreview",
@@ -243,7 +243,7 @@
       "name": "Plugin and app tests cover it",
       "description": "The plugin's tests check through the real CLI that a new proposal starts the server once and asks to open the page, a second command does not, a re-extraction does, and a failed start falls back to chat; the review app's Playwright tests run against the lastro ui server.",
       "change": "modify",
-      "useCase": "UC-040",
+      "feature": "F-040",
       "provability": "empirical",
       "source": {
         "quote": "The plugin's tests check, through the real CLI, that a new proposal starts the server once",
@@ -257,9 +257,9 @@
       ]
     }
   ],
-  "useCases": [
+  "features": [
     {
-      "useCase": "UC-076",
+      "feature": "F-076",
       "slug": "serve-review-ui",
       "change": "add",
       "name": "Serve the review UI from the CLI",
@@ -273,7 +273,7 @@
       ]
     },
     {
-      "useCase": "UC-040",
+      "feature": "F-040",
       "slug": "review-intents-like-a-pull-request",
       "change": "modify",
       "name": "Review intents like a pull request",
@@ -338,7 +338,7 @@
       "name": "The package ships the built review app",
       "description": "The lastro package's files include the built review app and the CLI, and none of the sources, tests or subjects.",
       "intent": "P-012.I-01",
-      "useCase": "UC-076",
+      "feature": "F-076",
       "model": "package_files",
       "subject": "package_files",
       "check": {
@@ -412,7 +412,7 @@
       "name": "The first free port from 5175, on 127.0.0.1",
       "description": "With the first N ports from 5175 taken, the server listens on port 5175 + N, on 127.0.0.1 only.",
       "intent": "P-012.I-02",
-      "useCase": "UC-076",
+      "feature": "F-076",
       "model": "ui_port",
       "subject": "ui_port",
       "check": {
@@ -456,7 +456,7 @@
       "name": "lastro ui prints the page and the pid",
       "description": "lastro ui always prints the proposals page of the running server and that server's pid.",
       "intent": "P-012.I-02",
-      "useCase": "UC-076",
+      "feature": "F-076",
       "model": "ui_reuse",
       "subject": "ui_reuse",
       "check": {
@@ -476,7 +476,7 @@
       "name": "A second lastro ui reuses the running server",
       "description": "lastro ui reuses the server exactly when ui.json names one and it answers for this workspace.",
       "intent": "P-012.I-03",
-      "useCase": "UC-076",
+      "feature": "F-076",
       "model": "ui_reuse",
       "subject": "ui_reuse",
       "check": {
@@ -512,7 +512,7 @@
       "name": "The server stops after 30 idle minutes",
       "description": "The server stops exactly when 30 minutes or more passed since its last request.",
       "intent": "P-012.I-04",
-      "useCase": "UC-076",
+      "feature": "F-076",
       "model": "ui_idle",
       "subject": "ui_idle",
       "check": {
@@ -564,7 +564,7 @@
       "name": "Go and .NET start the server through the TS CLI",
       "description": "lastro-go ui and the .NET CLI's ui start the review UI through the TypeScript CLI exactly when Node.js is on the PATH, and otherwise print how to start it.",
       "intent": "P-012.I-05",
-      "useCase": "UC-076",
+      "feature": "F-076",
       "model": "other_clis",
       "subject": "other_clis",
       "check": {
@@ -613,7 +613,7 @@
       "name": "The hook starts lastro ui when something new waits",
       "description": "After a lastro command, the hook starts lastro ui exactly when something new waits for review and the UI is on.",
       "intent": "P-012.I-06",
-      "useCase": "UC-040",
+      "feature": "F-040",
       "model": "review_ui_open",
       "subject": "review_ui_open",
       "check": {
@@ -654,7 +654,7 @@
       "name": "The agent is asked to open the page in its own browser",
       "description": "The agent is asked to open the page in its app's browser exactly when the UI started for something new and the agent has a browser of its own.",
       "intent": "P-012.I-06",
-      "useCase": "UC-040",
+      "feature": "F-040",
       "model": "review_ui_open",
       "subject": "review_ui_open",
       "check": {
@@ -714,7 +714,7 @@
       "name": "The hook opens the system's browser",
       "description": "The hook opens the page in the system's default browser exactly when the UI started for something new and the agent has no browser of its own.",
       "intent": "P-012.I-07",
-      "useCase": "UC-040",
+      "feature": "F-040",
       "model": "review_ui_open",
       "subject": "review_ui_open",
       "check": {
@@ -774,7 +774,7 @@
       "name": "The page opens only for something new",
       "description": "When nothing new waits for review, the hook neither starts the UI nor opens a browser, and the review is not asked again.",
       "intent": "P-012.I-08",
-      "useCase": "UC-040",
+      "feature": "F-040",
       "model": "review_ui_open",
       "subject": "review_ui_open",
       "check": {
@@ -852,7 +852,7 @@
       "name": "The agent waits instead of asking in the chat",
       "description": "Whenever the review is in the UI, the agent is told to say where the review is and wait, and never gets the review to ask in the chat.",
       "intent": "P-012.I-09",
-      "useCase": "UC-040",
+      "feature": "F-040",
       "model": "review_ui_open",
       "subject": "review_ui_open",
       "check": {
@@ -914,7 +914,7 @@
       "name": "The UI records the person's name, never an agent's",
       "description": "A review action from the UI, as the default reviewer from LASTRO_REVIEWER, is recorded exactly when that name is not an agent's.",
       "intent": "P-012.I-10",
-      "useCase": "UC-040",
+      "feature": "F-040",
       "model": "ui_reviewer",
       "subject": "ui_reviewer",
       "check": {
@@ -996,7 +996,7 @@
       "name": "Source edits wait until the review is complete",
       "description": "While the proposal is not approved, the gate is in review and refuses source edits.",
       "intent": "P-012.I-11",
-      "useCase": "UC-040",
+      "feature": "F-040",
       "model": "edit_gate",
       "subject": "edit_gate",
       "check": {
@@ -1045,7 +1045,7 @@
       "name": "A UI that cannot start falls back to the chat",
       "description": "When something new waits and the UI cannot start, the hook says so and hands the agent the review to ask in the chat.",
       "intent": "P-012.I-12",
-      "useCase": "UC-040",
+      "feature": "F-040",
       "model": "review_ui_open",
       "subject": "review_ui_open",
       "check": {
@@ -1110,7 +1110,7 @@
       "name": "The tests that keep it true exist",
       "description": "The plugin's tests cover the first opening, the system browser and the fallback through the real CLI, and the review app's Playwright tests run against lastro ui.",
       "intent": "P-012.I-13",
-      "useCase": "UC-040",
+      "feature": "F-040",
       "model": "ui_tests",
       "subject": "ui_tests",
       "check": {
@@ -1126,13 +1126,13 @@
     }
   ],
   "supersedes": [],
-  "hash": "sha256:2e0b95fa1e07ad92787efa6b128a6533bedef827929eb8146428324356bf8751",
+  "hash": "sha256:8a4ef8748cdb2637a0d02562d1acc93a8d8d5d661dd343ad2f57c60680a12b3c",
   "lastRun": {
     "ok": true,
     "outcomes": [
       {
         "proof": "P-012.PF-01",
-        "useCase": "UC-076",
+        "feature": "F-076",
         "intent": "P-012.I-01",
         "role": "proposal",
         "verdict": "proved",
@@ -1140,7 +1140,7 @@
       },
       {
         "proof": "P-012.PF-02",
-        "useCase": "UC-076",
+        "feature": "F-076",
         "intent": "P-012.I-02",
         "role": "proposal",
         "verdict": "proved",
@@ -1148,7 +1148,7 @@
       },
       {
         "proof": "P-012.PF-03",
-        "useCase": "UC-076",
+        "feature": "F-076",
         "intent": "P-012.I-02",
         "role": "proposal",
         "verdict": "proved",
@@ -1156,7 +1156,7 @@
       },
       {
         "proof": "P-012.PF-04",
-        "useCase": "UC-076",
+        "feature": "F-076",
         "intent": "P-012.I-03",
         "role": "proposal",
         "verdict": "proved",
@@ -1164,7 +1164,7 @@
       },
       {
         "proof": "P-012.PF-05",
-        "useCase": "UC-076",
+        "feature": "F-076",
         "intent": "P-012.I-04",
         "role": "proposal",
         "verdict": "proved",
@@ -1172,7 +1172,7 @@
       },
       {
         "proof": "P-012.PF-06",
-        "useCase": "UC-076",
+        "feature": "F-076",
         "intent": "P-012.I-05",
         "role": "proposal",
         "verdict": "proved",
@@ -1180,7 +1180,7 @@
       },
       {
         "proof": "P-012.PF-07",
-        "useCase": "UC-040",
+        "feature": "F-040",
         "intent": "P-012.I-06",
         "role": "proposal",
         "verdict": "proved",
@@ -1188,7 +1188,7 @@
       },
       {
         "proof": "P-012.PF-08",
-        "useCase": "UC-040",
+        "feature": "F-040",
         "intent": "P-012.I-06",
         "role": "proposal",
         "verdict": "proved",
@@ -1196,7 +1196,7 @@
       },
       {
         "proof": "P-012.PF-09",
-        "useCase": "UC-040",
+        "feature": "F-040",
         "intent": "P-012.I-07",
         "role": "proposal",
         "verdict": "proved",
@@ -1204,7 +1204,7 @@
       },
       {
         "proof": "P-012.PF-10",
-        "useCase": "UC-040",
+        "feature": "F-040",
         "intent": "P-012.I-08",
         "role": "proposal",
         "verdict": "proved",
@@ -1212,7 +1212,7 @@
       },
       {
         "proof": "P-012.PF-11",
-        "useCase": "UC-040",
+        "feature": "F-040",
         "intent": "P-012.I-09",
         "role": "proposal",
         "verdict": "proved",
@@ -1220,7 +1220,7 @@
       },
       {
         "proof": "P-012.PF-12",
-        "useCase": "UC-040",
+        "feature": "F-040",
         "intent": "P-012.I-10",
         "role": "proposal",
         "verdict": "proved",
@@ -1228,7 +1228,7 @@
       },
       {
         "proof": "P-012.PF-13",
-        "useCase": "UC-040",
+        "feature": "F-040",
         "intent": "P-012.I-11",
         "role": "proposal",
         "verdict": "proved",
@@ -1236,7 +1236,7 @@
       },
       {
         "proof": "P-012.PF-14",
-        "useCase": "UC-040",
+        "feature": "F-040",
         "intent": "P-012.I-12",
         "role": "proposal",
         "verdict": "proved",
@@ -1244,7 +1244,7 @@
       },
       {
         "proof": "P-012.PF-15",
-        "useCase": "UC-040",
+        "feature": "F-040",
         "intent": "P-012.I-13",
         "role": "proposal",
         "verdict": "proved",
@@ -1252,7 +1252,7 @@
       },
       {
         "proof": "P-001.PF-04",
-        "useCase": "UC-001",
+        "feature": "F-001",
         "intent": "P-001.I-08",
         "role": "regression",
         "verdict": "proved",
@@ -1260,7 +1260,7 @@
       },
       {
         "proof": "P-001.PF-05",
-        "useCase": "UC-001",
+        "feature": "F-001",
         "intent": "P-001.I-10",
         "role": "regression",
         "verdict": "proved",
@@ -1268,7 +1268,7 @@
       },
       {
         "proof": "P-011.PF-02",
-        "useCase": "UC-001",
+        "feature": "F-001",
         "intent": "P-011.I-02",
         "role": "regression",
         "verdict": "proved",
@@ -1276,7 +1276,7 @@
       },
       {
         "proof": "P-011.PF-03",
-        "useCase": "UC-001",
+        "feature": "F-001",
         "intent": "P-011.I-02",
         "role": "regression",
         "verdict": "proved",
@@ -1284,7 +1284,7 @@
       },
       {
         "proof": "P-011.PF-04",
-        "useCase": "UC-001",
+        "feature": "F-001",
         "intent": "P-011.I-03",
         "role": "regression",
         "verdict": "proved",
@@ -1292,7 +1292,7 @@
       },
       {
         "proof": "P-001.PF-06",
-        "useCase": "UC-002",
+        "feature": "F-002",
         "intent": "P-001.I-12",
         "role": "regression",
         "verdict": "proved",
@@ -1300,107 +1300,107 @@
       },
       {
         "proof": "P-001.PF-07",
-        "useCase": "UC-002",
+        "feature": "F-002",
         "intent": "P-001.I-13",
         "role": "regression",
         "verdict": "proved",
         "passed": true
       },
       {
-        "proof": "UC-003.PF-01",
-        "useCase": "UC-003",
+        "proof": "F-003.PF-01",
+        "feature": "F-003",
         "role": "regression",
         "verdict": "proved",
         "passed": true
       },
       {
-        "proof": "UC-003.PF-02",
-        "useCase": "UC-003",
+        "proof": "F-003.PF-02",
+        "feature": "F-003",
         "role": "regression",
         "verdict": "proved",
         "passed": true
       },
       {
-        "proof": "UC-003.PF-03",
-        "useCase": "UC-003",
+        "proof": "F-003.PF-03",
+        "feature": "F-003",
         "role": "regression",
         "verdict": "proved",
         "passed": true
       },
       {
-        "proof": "UC-003.PF-04",
-        "useCase": "UC-003",
+        "proof": "F-003.PF-04",
+        "feature": "F-003",
         "role": "regression",
         "verdict": "proved",
         "passed": true
       },
       {
-        "proof": "UC-003.PF-05",
-        "useCase": "UC-003",
+        "proof": "F-003.PF-05",
+        "feature": "F-003",
         "role": "regression",
         "verdict": "proved",
         "passed": true
       },
       {
-        "proof": "UC-004.PF-01",
-        "useCase": "UC-004",
+        "proof": "F-004.PF-01",
+        "feature": "F-004",
         "role": "regression",
         "verdict": "proved",
         "passed": true
       },
       {
-        "proof": "UC-004.PF-02",
-        "useCase": "UC-004",
+        "proof": "F-004.PF-02",
+        "feature": "F-004",
         "role": "regression",
         "verdict": "proved",
         "passed": true
       },
       {
-        "proof": "UC-004.PF-03",
-        "useCase": "UC-004",
+        "proof": "F-004.PF-03",
+        "feature": "F-004",
         "role": "regression",
         "verdict": "proved",
         "passed": true
       },
       {
-        "proof": "UC-004.PF-04",
-        "useCase": "UC-004",
+        "proof": "F-004.PF-04",
+        "feature": "F-004",
         "role": "regression",
         "verdict": "proved",
         "passed": true
       },
       {
         "proof": "P-001.PF-08",
-        "useCase": "UC-005",
+        "feature": "F-005",
         "intent": "P-001.I-15",
         "role": "regression",
         "verdict": "proved",
         "passed": true
       },
       {
-        "proof": "UC-006.PF-01",
-        "useCase": "UC-006",
+        "proof": "F-006.PF-01",
+        "feature": "F-006",
         "role": "regression",
         "verdict": "proved",
         "passed": true
       },
       {
-        "proof": "UC-006.PF-02",
-        "useCase": "UC-006",
+        "proof": "F-006.PF-02",
+        "feature": "F-006",
         "role": "regression",
         "verdict": "proved",
         "passed": true
       },
       {
-        "proof": "UC-006.PF-03",
-        "useCase": "UC-006",
+        "proof": "F-006.PF-03",
+        "feature": "F-006",
         "role": "regression",
         "verdict": "proved",
         "passed": true
       },
       {
         "proof": "P-001.PF-11",
-        "useCase": "UC-007",
+        "feature": "F-007",
         "intent": "P-001.I-21",
         "role": "regression",
         "verdict": "proved",
@@ -1408,7 +1408,7 @@
       },
       {
         "proof": "P-001.PF-13",
-        "useCase": "UC-007",
+        "feature": "F-007",
         "intent": "P-001.I-20",
         "role": "regression",
         "verdict": "proved",
@@ -1416,43 +1416,43 @@
       },
       {
         "proof": "P-001.PF-14",
-        "useCase": "UC-007",
+        "feature": "F-007",
         "intent": "P-001.I-22",
         "role": "regression",
         "verdict": "proved",
         "passed": true
       },
       {
-        "proof": "UC-008.PF-01",
-        "useCase": "UC-008",
+        "proof": "F-008.PF-01",
+        "feature": "F-008",
         "role": "regression",
         "verdict": "proved",
         "passed": true
       },
       {
-        "proof": "UC-008.PF-02",
-        "useCase": "UC-008",
+        "proof": "F-008.PF-02",
+        "feature": "F-008",
         "role": "regression",
         "verdict": "proved",
         "passed": true
       },
       {
-        "proof": "UC-008.PF-03",
-        "useCase": "UC-008",
+        "proof": "F-008.PF-03",
+        "feature": "F-008",
         "role": "regression",
         "verdict": "proved",
         "passed": true
       },
       {
-        "proof": "UC-008.PF-04",
-        "useCase": "UC-008",
+        "proof": "F-008.PF-04",
+        "feature": "F-008",
         "role": "regression",
         "verdict": "proved",
         "passed": true
       },
       {
         "proof": "P-001.PF-12",
-        "useCase": "UC-009",
+        "feature": "F-009",
         "intent": "P-001.I-23",
         "role": "regression",
         "verdict": "proved",
@@ -1460,7 +1460,7 @@
       },
       {
         "proof": "P-001.PF-16",
-        "useCase": "UC-009",
+        "feature": "F-009",
         "intent": "P-001.I-24",
         "role": "regression",
         "verdict": "proved",
@@ -1468,7 +1468,7 @@
       },
       {
         "proof": "P-001.PF-17",
-        "useCase": "UC-010",
+        "feature": "F-010",
         "intent": "P-001.I-25",
         "role": "regression",
         "verdict": "proved",
@@ -1476,7 +1476,7 @@
       },
       {
         "proof": "P-011.PF-01",
-        "useCase": "UC-010",
+        "feature": "F-010",
         "intent": "P-011.I-01",
         "role": "regression",
         "verdict": "proved",
@@ -1484,7 +1484,7 @@
       },
       {
         "proof": "P-011.PF-05",
-        "useCase": "UC-010",
+        "feature": "F-010",
         "intent": "P-011.I-04",
         "role": "regression",
         "verdict": "proved",
@@ -1492,502 +1492,502 @@
       },
       {
         "proof": "P-011.PF-09",
-        "useCase": "UC-010",
+        "feature": "F-010",
         "intent": "P-011.I-08",
         "role": "regression",
         "verdict": "evidenced",
         "passed": true
       },
       {
-        "proof": "UC-011.PF-01",
-        "useCase": "UC-011",
+        "proof": "F-011.PF-01",
+        "feature": "F-011",
         "role": "regression",
         "verdict": "proved",
         "passed": true
       },
       {
-        "proof": "UC-011.PF-02",
-        "useCase": "UC-011",
+        "proof": "F-011.PF-02",
+        "feature": "F-011",
         "role": "regression",
         "verdict": "proved",
         "passed": true
       },
       {
-        "proof": "UC-011.PF-03",
-        "useCase": "UC-011",
+        "proof": "F-011.PF-03",
+        "feature": "F-011",
         "role": "regression",
         "verdict": "proved",
         "passed": true
       },
       {
-        "proof": "UC-011.PF-04",
-        "useCase": "UC-011",
+        "proof": "F-011.PF-04",
+        "feature": "F-011",
         "role": "regression",
         "verdict": "proved",
         "passed": true
       },
       {
-        "proof": "UC-012.PF-01",
-        "useCase": "UC-012",
+        "proof": "F-012.PF-01",
+        "feature": "F-012",
         "role": "regression",
         "verdict": "proved",
         "passed": true
       },
       {
-        "proof": "UC-012.PF-02",
-        "useCase": "UC-012",
+        "proof": "F-012.PF-02",
+        "feature": "F-012",
         "role": "regression",
         "verdict": "proved",
         "passed": true
       },
       {
-        "proof": "UC-012.PF-03",
-        "useCase": "UC-012",
+        "proof": "F-012.PF-03",
+        "feature": "F-012",
         "role": "regression",
         "verdict": "proved",
         "passed": true
       },
       {
-        "proof": "UC-012.PF-04",
-        "useCase": "UC-012",
+        "proof": "F-012.PF-04",
+        "feature": "F-012",
         "role": "regression",
         "verdict": "proved",
         "passed": true
       },
       {
         "proof": "P-001.PF-18",
-        "useCase": "UC-013",
+        "feature": "F-013",
         "intent": "P-001.I-28",
         "role": "regression",
         "verdict": "proved",
         "passed": true
       },
       {
-        "proof": "UC-014.PF-01",
-        "useCase": "UC-014",
+        "proof": "F-014.PF-01",
+        "feature": "F-014",
         "role": "regression",
         "verdict": "proved",
         "passed": true
       },
       {
-        "proof": "UC-014.PF-02",
-        "useCase": "UC-014",
+        "proof": "F-014.PF-02",
+        "feature": "F-014",
         "role": "regression",
         "verdict": "proved",
         "passed": true
       },
       {
         "proof": "P-005.PF-01",
-        "useCase": "UC-015",
+        "feature": "F-015",
         "intent": "P-005.I-01",
         "role": "regression",
         "verdict": "proved",
         "passed": true
       },
       {
-        "proof": "UC-015.PF-01",
-        "useCase": "UC-015",
+        "proof": "F-015.PF-01",
+        "feature": "F-015",
         "role": "regression",
         "verdict": "proved",
         "passed": true
       },
       {
-        "proof": "UC-015.PF-02",
-        "useCase": "UC-015",
+        "proof": "F-015.PF-02",
+        "feature": "F-015",
         "role": "regression",
         "verdict": "proved",
         "passed": true
       },
       {
-        "proof": "UC-015.PF-03",
-        "useCase": "UC-015",
+        "proof": "F-015.PF-03",
+        "feature": "F-015",
         "role": "regression",
         "verdict": "proved",
         "passed": true
       },
       {
-        "proof": "UC-015.PF-04",
-        "useCase": "UC-015",
+        "proof": "F-015.PF-04",
+        "feature": "F-015",
         "role": "regression",
         "verdict": "proved",
         "passed": true
       },
       {
-        "proof": "UC-016.PF-01",
-        "useCase": "UC-016",
+        "proof": "F-016.PF-01",
+        "feature": "F-016",
         "role": "regression",
         "verdict": "proved",
         "passed": true
       },
       {
-        "proof": "UC-016.PF-02",
-        "useCase": "UC-016",
+        "proof": "F-016.PF-02",
+        "feature": "F-016",
         "role": "regression",
         "verdict": "proved",
         "passed": true
       },
       {
-        "proof": "UC-017.PF-01",
-        "useCase": "UC-017",
+        "proof": "F-017.PF-01",
+        "feature": "F-017",
         "role": "regression",
         "verdict": "proved",
         "passed": true
       },
       {
-        "proof": "UC-017.PF-02",
-        "useCase": "UC-017",
+        "proof": "F-017.PF-02",
+        "feature": "F-017",
         "role": "regression",
         "verdict": "proved",
         "passed": true
       },
       {
-        "proof": "UC-018.PF-01",
-        "useCase": "UC-018",
+        "proof": "F-018.PF-01",
+        "feature": "F-018",
         "role": "regression",
         "verdict": "proved",
         "passed": true
       },
       {
-        "proof": "UC-018.PF-02",
-        "useCase": "UC-018",
+        "proof": "F-018.PF-02",
+        "feature": "F-018",
         "role": "regression",
         "verdict": "proved",
         "passed": true
       },
       {
-        "proof": "UC-019.PF-01",
-        "useCase": "UC-019",
+        "proof": "F-019.PF-01",
+        "feature": "F-019",
         "role": "regression",
         "verdict": "proved",
         "passed": true
       },
       {
-        "proof": "UC-019.PF-02",
-        "useCase": "UC-019",
+        "proof": "F-019.PF-02",
+        "feature": "F-019",
         "role": "regression",
         "verdict": "proved",
         "passed": true
       },
       {
-        "proof": "UC-020.PF-01",
-        "useCase": "UC-020",
+        "proof": "F-020.PF-01",
+        "feature": "F-020",
         "role": "regression",
         "verdict": "proved",
         "passed": true
       },
       {
-        "proof": "UC-020.PF-02",
-        "useCase": "UC-020",
+        "proof": "F-020.PF-02",
+        "feature": "F-020",
         "role": "regression",
         "verdict": "proved",
         "passed": true
       },
       {
-        "proof": "UC-020.PF-03",
-        "useCase": "UC-020",
+        "proof": "F-020.PF-03",
+        "feature": "F-020",
         "role": "regression",
         "verdict": "proved",
         "passed": true
       },
       {
-        "proof": "UC-021.PF-01",
-        "useCase": "UC-021",
+        "proof": "F-021.PF-01",
+        "feature": "F-021",
         "role": "regression",
         "verdict": "proved",
         "passed": true
       },
       {
-        "proof": "UC-021.PF-02",
-        "useCase": "UC-021",
+        "proof": "F-021.PF-02",
+        "feature": "F-021",
         "role": "regression",
         "verdict": "proved",
         "passed": true
       },
       {
-        "proof": "UC-021.PF-03",
-        "useCase": "UC-021",
+        "proof": "F-021.PF-03",
+        "feature": "F-021",
         "role": "regression",
         "verdict": "proved",
         "passed": true
       },
       {
-        "proof": "UC-022.PF-01",
-        "useCase": "UC-022",
+        "proof": "F-022.PF-01",
+        "feature": "F-022",
         "role": "regression",
         "verdict": "proved",
         "passed": true
       },
       {
-        "proof": "UC-022.PF-02",
-        "useCase": "UC-022",
+        "proof": "F-022.PF-02",
+        "feature": "F-022",
         "role": "regression",
         "verdict": "proved",
         "passed": true
       },
       {
-        "proof": "UC-023.PF-01",
-        "useCase": "UC-023",
+        "proof": "F-023.PF-01",
+        "feature": "F-023",
         "role": "regression",
         "verdict": "proved",
         "passed": true
       },
       {
-        "proof": "UC-024.PF-01",
-        "useCase": "UC-024",
+        "proof": "F-024.PF-01",
+        "feature": "F-024",
         "role": "regression",
         "verdict": "proved",
         "passed": true
       },
       {
-        "proof": "UC-024.PF-02",
-        "useCase": "UC-024",
+        "proof": "F-024.PF-02",
+        "feature": "F-024",
         "role": "regression",
         "verdict": "proved",
         "passed": true
       },
       {
-        "proof": "UC-024.PF-03",
-        "useCase": "UC-024",
+        "proof": "F-024.PF-03",
+        "feature": "F-024",
         "role": "regression",
         "verdict": "proved",
         "passed": true
       },
       {
-        "proof": "UC-024.PF-04",
-        "useCase": "UC-024",
+        "proof": "F-024.PF-04",
+        "feature": "F-024",
         "role": "regression",
         "verdict": "proved",
         "passed": true
       },
       {
-        "proof": "UC-024.PF-05",
-        "useCase": "UC-024",
+        "proof": "F-024.PF-05",
+        "feature": "F-024",
         "role": "regression",
         "verdict": "proved",
         "passed": true
       },
       {
-        "proof": "UC-024.PF-06",
-        "useCase": "UC-024",
+        "proof": "F-024.PF-06",
+        "feature": "F-024",
         "role": "regression",
         "verdict": "proved",
         "passed": true
       },
       {
-        "proof": "UC-024.PF-07",
-        "useCase": "UC-024",
+        "proof": "F-024.PF-07",
+        "feature": "F-024",
         "role": "regression",
         "verdict": "proved",
         "passed": true
       },
       {
         "proof": "P-005.PF-02",
-        "useCase": "UC-025",
+        "feature": "F-025",
         "intent": "P-005.I-02",
         "role": "regression",
         "verdict": "proved",
         "passed": true
       },
       {
-        "proof": "UC-025.PF-02",
-        "useCase": "UC-025",
+        "proof": "F-025.PF-02",
+        "feature": "F-025",
         "role": "regression",
         "verdict": "proved",
         "passed": true
       },
       {
-        "proof": "UC-025.PF-03",
-        "useCase": "UC-025",
+        "proof": "F-025.PF-03",
+        "feature": "F-025",
         "role": "regression",
         "verdict": "proved",
         "passed": true
       },
       {
-        "proof": "UC-025.PF-04",
-        "useCase": "UC-025",
+        "proof": "F-025.PF-04",
+        "feature": "F-025",
         "role": "regression",
         "verdict": "proved",
         "passed": true
       },
       {
-        "proof": "UC-025.PF-05",
-        "useCase": "UC-025",
+        "proof": "F-025.PF-05",
+        "feature": "F-025",
         "role": "regression",
         "verdict": "proved",
         "passed": true
       },
       {
-        "proof": "UC-026.PF-01",
-        "useCase": "UC-026",
+        "proof": "F-026.PF-01",
+        "feature": "F-026",
         "role": "regression",
         "verdict": "proved",
         "passed": true
       },
       {
-        "proof": "UC-026.PF-02",
-        "useCase": "UC-026",
+        "proof": "F-026.PF-02",
+        "feature": "F-026",
         "role": "regression",
         "verdict": "proved",
         "passed": true
       },
       {
-        "proof": "UC-026.PF-03",
-        "useCase": "UC-026",
+        "proof": "F-026.PF-03",
+        "feature": "F-026",
         "role": "regression",
         "verdict": "proved",
         "passed": true
       },
       {
-        "proof": "UC-026.PF-04",
-        "useCase": "UC-026",
+        "proof": "F-026.PF-04",
+        "feature": "F-026",
         "role": "regression",
         "verdict": "proved",
         "passed": true
       },
       {
-        "proof": "UC-026.PF-05",
-        "useCase": "UC-026",
+        "proof": "F-026.PF-05",
+        "feature": "F-026",
         "role": "regression",
         "verdict": "proved",
         "passed": true
       },
       {
-        "proof": "UC-027.PF-01",
-        "useCase": "UC-027",
+        "proof": "F-027.PF-01",
+        "feature": "F-027",
         "role": "regression",
         "verdict": "proved",
         "passed": true
       },
       {
-        "proof": "UC-027.PF-02",
-        "useCase": "UC-027",
+        "proof": "F-027.PF-02",
+        "feature": "F-027",
         "role": "regression",
         "verdict": "proved",
         "passed": true
       },
       {
-        "proof": "UC-027.PF-03",
-        "useCase": "UC-027",
+        "proof": "F-027.PF-03",
+        "feature": "F-027",
         "role": "regression",
         "verdict": "proved",
         "passed": true
       },
       {
-        "proof": "UC-028.PF-01",
-        "useCase": "UC-028",
+        "proof": "F-028.PF-01",
+        "feature": "F-028",
         "role": "regression",
         "verdict": "proved",
         "passed": true
       },
       {
-        "proof": "UC-029.PF-01",
-        "useCase": "UC-029",
+        "proof": "F-029.PF-01",
+        "feature": "F-029",
         "role": "regression",
         "verdict": "proved",
         "passed": true
       },
       {
-        "proof": "UC-029.PF-02",
-        "useCase": "UC-029",
+        "proof": "F-029.PF-02",
+        "feature": "F-029",
         "role": "regression",
         "verdict": "proved",
         "passed": true
       },
       {
-        "proof": "UC-030.PF-01",
-        "useCase": "UC-030",
+        "proof": "F-030.PF-01",
+        "feature": "F-030",
         "role": "regression",
         "verdict": "proved",
         "passed": true
       },
       {
-        "proof": "UC-030.PF-02",
-        "useCase": "UC-030",
+        "proof": "F-030.PF-02",
+        "feature": "F-030",
         "role": "regression",
         "verdict": "proved",
         "passed": true
       },
       {
-        "proof": "UC-030.PF-03",
-        "useCase": "UC-030",
+        "proof": "F-030.PF-03",
+        "feature": "F-030",
         "role": "regression",
         "verdict": "proved",
         "passed": true
       },
       {
-        "proof": "UC-030.PF-04",
-        "useCase": "UC-030",
+        "proof": "F-030.PF-04",
+        "feature": "F-030",
         "role": "regression",
         "verdict": "proved",
         "passed": true
       },
       {
-        "proof": "UC-031.PF-01",
-        "useCase": "UC-031",
+        "proof": "F-031.PF-01",
+        "feature": "F-031",
         "role": "regression",
         "verdict": "proved",
         "passed": true
       },
       {
-        "proof": "UC-031.PF-02",
-        "useCase": "UC-031",
+        "proof": "F-031.PF-02",
+        "feature": "F-031",
         "role": "regression",
         "verdict": "proved",
         "passed": true
       },
       {
-        "proof": "UC-031.PF-03",
-        "useCase": "UC-031",
+        "proof": "F-031.PF-03",
+        "feature": "F-031",
         "role": "regression",
         "verdict": "proved",
         "passed": true
       },
       {
-        "proof": "UC-032.PF-01",
-        "useCase": "UC-032",
+        "proof": "F-032.PF-01",
+        "feature": "F-032",
         "role": "regression",
         "verdict": "proved",
         "passed": true
       },
       {
-        "proof": "UC-032.PF-02",
-        "useCase": "UC-032",
+        "proof": "F-032.PF-02",
+        "feature": "F-032",
         "role": "regression",
         "verdict": "proved",
         "passed": true
       },
       {
-        "proof": "UC-034.PF-01",
-        "useCase": "UC-034",
+        "proof": "F-034.PF-01",
+        "feature": "F-034",
         "role": "regression",
         "verdict": "proved",
         "passed": true
       },
       {
-        "proof": "UC-034.PF-02",
-        "useCase": "UC-034",
+        "proof": "F-034.PF-02",
+        "feature": "F-034",
         "role": "regression",
         "verdict": "proved",
         "passed": true
       },
       {
         "proof": "P-004.PF-05",
-        "useCase": "UC-036",
+        "feature": "F-036",
         "intent": "P-004.I-05",
         "role": "regression",
         "verdict": "evidenced",
         "passed": true
       },
       {
-        "proof": "UC-037.PF-01",
-        "useCase": "UC-037",
+        "proof": "F-037.PF-01",
+        "feature": "F-037",
         "role": "regression",
         "verdict": "proved",
         "passed": true
       },
       {
         "proof": "P-001.PF-26",
-        "useCase": "UC-039",
+        "feature": "F-039",
         "intent": "P-001.I-40",
         "role": "regression",
         "verdict": "proved",
@@ -1995,7 +1995,7 @@
       },
       {
         "proof": "P-011.PF-06",
-        "useCase": "UC-040",
+        "feature": "F-040",
         "intent": "P-011.I-05",
         "role": "regression",
         "verdict": "proved",
@@ -2003,92 +2003,92 @@
       },
       {
         "proof": "P-011.PF-07",
-        "useCase": "UC-040",
+        "feature": "F-040",
         "intent": "P-011.I-06",
         "role": "regression",
         "verdict": "proved",
         "passed": true
       },
       {
-        "proof": "UC-040.PF-01",
-        "useCase": "UC-040",
+        "proof": "F-040.PF-01",
+        "feature": "F-040",
         "role": "regression",
         "verdict": "proved",
         "passed": true
       },
       {
-        "proof": "UC-040.PF-02",
-        "useCase": "UC-040",
+        "proof": "F-040.PF-02",
+        "feature": "F-040",
         "role": "regression",
         "verdict": "proved",
         "passed": true
       },
       {
-        "proof": "UC-041.PF-01",
-        "useCase": "UC-041",
+        "proof": "F-041.PF-01",
+        "feature": "F-041",
         "role": "regression",
         "verdict": "proved",
         "passed": true
       },
       {
-        "proof": "UC-041.PF-02",
-        "useCase": "UC-041",
+        "proof": "F-041.PF-02",
+        "feature": "F-041",
         "role": "regression",
         "verdict": "proved",
         "passed": true
       },
       {
-        "proof": "UC-041.PF-03",
-        "useCase": "UC-041",
+        "proof": "F-041.PF-03",
+        "feature": "F-041",
         "role": "regression",
         "verdict": "proved",
         "passed": true
       },
       {
-        "proof": "UC-041.PF-04",
-        "useCase": "UC-041",
+        "proof": "F-041.PF-04",
+        "feature": "F-041",
         "role": "regression",
         "verdict": "proved",
         "passed": true
       },
       {
-        "proof": "UC-041.PF-05",
-        "useCase": "UC-041",
+        "proof": "F-041.PF-05",
+        "feature": "F-041",
         "role": "regression",
         "verdict": "proved",
         "passed": true
       },
       {
-        "proof": "UC-041.PF-06",
-        "useCase": "UC-041",
+        "proof": "F-041.PF-06",
+        "feature": "F-041",
         "role": "regression",
         "verdict": "proved",
         "passed": true
       },
       {
-        "proof": "UC-041.PF-07",
-        "useCase": "UC-041",
+        "proof": "F-041.PF-07",
+        "feature": "F-041",
         "role": "regression",
         "verdict": "proved",
         "passed": true
       },
       {
-        "proof": "UC-042.PF-01",
-        "useCase": "UC-042",
+        "proof": "F-042.PF-01",
+        "feature": "F-042",
         "role": "regression",
         "verdict": "proved",
         "passed": true
       },
       {
-        "proof": "UC-042.PF-02",
-        "useCase": "UC-042",
+        "proof": "F-042.PF-02",
+        "feature": "F-042",
         "role": "regression",
         "verdict": "proved",
         "passed": true
       },
       {
         "proof": "P-005.PF-03",
-        "useCase": "UC-043",
+        "feature": "F-043",
         "intent": "P-005.I-03",
         "role": "regression",
         "verdict": "proved",
@@ -2096,50 +2096,50 @@
       },
       {
         "proof": "P-005.PF-04",
-        "useCase": "UC-043",
+        "feature": "F-043",
         "intent": "P-005.I-04",
         "role": "regression",
         "verdict": "proved",
         "passed": true
       },
       {
-        "proof": "UC-043.PF-01",
-        "useCase": "UC-043",
+        "proof": "F-043.PF-01",
+        "feature": "F-043",
         "role": "regression",
         "verdict": "proved",
         "passed": true
       },
       {
-        "proof": "UC-044.PF-01",
-        "useCase": "UC-044",
+        "proof": "F-044.PF-01",
+        "feature": "F-044",
         "role": "regression",
         "verdict": "proved",
         "passed": true
       },
       {
-        "proof": "UC-044.PF-02",
-        "useCase": "UC-044",
+        "proof": "F-044.PF-02",
+        "feature": "F-044",
         "role": "regression",
         "verdict": "proved",
         "passed": true
       },
       {
-        "proof": "UC-044.PF-03",
-        "useCase": "UC-044",
+        "proof": "F-044.PF-03",
+        "feature": "F-044",
         "role": "regression",
         "verdict": "proved",
         "passed": true
       },
       {
-        "proof": "UC-044.PF-04",
-        "useCase": "UC-044",
+        "proof": "F-044.PF-04",
+        "feature": "F-044",
         "role": "regression",
         "verdict": "proved",
         "passed": true
       },
       {
         "proof": "P-001.PF-01",
-        "useCase": "UC-046",
+        "feature": "F-046",
         "intent": "P-001.I-03",
         "role": "regression",
         "verdict": "proved",
@@ -2147,7 +2147,7 @@
       },
       {
         "proof": "P-001.PF-02",
-        "useCase": "UC-046",
+        "feature": "F-046",
         "intent": "P-001.I-03",
         "role": "regression",
         "verdict": "proved",
@@ -2155,7 +2155,7 @@
       },
       {
         "proof": "P-001.PF-03",
-        "useCase": "UC-046",
+        "feature": "F-046",
         "intent": "P-001.I-04",
         "role": "regression",
         "verdict": "proved",
@@ -2163,7 +2163,7 @@
       },
       {
         "proof": "P-004.PF-02",
-        "useCase": "UC-046",
+        "feature": "F-046",
         "intent": "P-004.I-02",
         "role": "regression",
         "verdict": "proved",
@@ -2171,7 +2171,7 @@
       },
       {
         "proof": "P-004.PF-03",
-        "useCase": "UC-046",
+        "feature": "F-046",
         "intent": "P-004.I-03",
         "role": "regression",
         "verdict": "proved",
@@ -2179,7 +2179,7 @@
       },
       {
         "proof": "P-001.PF-09",
-        "useCase": "UC-047",
+        "feature": "F-047",
         "intent": "P-001.I-17",
         "role": "regression",
         "verdict": "proved",
@@ -2187,7 +2187,7 @@
       },
       {
         "proof": "P-001.PF-10",
-        "useCase": "UC-047",
+        "feature": "F-047",
         "intent": "P-001.I-18",
         "role": "regression",
         "verdict": "proved",
@@ -2195,7 +2195,7 @@
       },
       {
         "proof": "P-001.PF-15",
-        "useCase": "UC-048",
+        "feature": "F-048",
         "intent": "P-001.I-19",
         "role": "regression",
         "verdict": "proved",
@@ -2203,7 +2203,7 @@
       },
       {
         "proof": "P-011.PF-08",
-        "useCase": "UC-048",
+        "feature": "F-048",
         "intent": "P-011.I-07",
         "role": "regression",
         "verdict": "proved",
@@ -2211,7 +2211,7 @@
       },
       {
         "proof": "P-001.PF-19",
-        "useCase": "UC-049",
+        "feature": "F-049",
         "intent": "P-001.I-30",
         "role": "regression",
         "verdict": "proved",
@@ -2219,7 +2219,7 @@
       },
       {
         "proof": "P-001.PF-20",
-        "useCase": "UC-049",
+        "feature": "F-049",
         "intent": "P-001.I-31",
         "role": "regression",
         "verdict": "proved",
@@ -2227,7 +2227,7 @@
       },
       {
         "proof": "P-001.PF-21",
-        "useCase": "UC-049",
+        "feature": "F-049",
         "intent": "P-001.I-32",
         "role": "regression",
         "verdict": "proved",
@@ -2235,7 +2235,7 @@
       },
       {
         "proof": "P-001.PF-22",
-        "useCase": "UC-049",
+        "feature": "F-049",
         "intent": "P-001.I-33",
         "role": "regression",
         "verdict": "proved",
@@ -2243,7 +2243,7 @@
       },
       {
         "proof": "P-004.PF-01",
-        "useCase": "UC-049",
+        "feature": "F-049",
         "intent": "P-004.I-01",
         "role": "regression",
         "verdict": "proved",
@@ -2251,7 +2251,7 @@
       },
       {
         "proof": "P-001.PF-23",
-        "useCase": "UC-050",
+        "feature": "F-050",
         "intent": "P-001.I-34",
         "role": "regression",
         "verdict": "proved",
@@ -2259,7 +2259,7 @@
       },
       {
         "proof": "P-001.PF-24",
-        "useCase": "UC-050",
+        "feature": "F-050",
         "intent": "P-001.I-35",
         "role": "regression",
         "verdict": "proved",
@@ -2267,7 +2267,7 @@
       },
       {
         "proof": "P-001.PF-25",
-        "useCase": "UC-050",
+        "feature": "F-050",
         "intent": "P-001.I-36",
         "role": "regression",
         "verdict": "proved",
@@ -2275,7 +2275,7 @@
       },
       {
         "proof": "P-004.PF-04",
-        "useCase": "UC-050",
+        "feature": "F-050",
         "intent": "P-004.I-04",
         "role": "regression",
         "verdict": "proved",
@@ -2283,7 +2283,7 @@
       },
       {
         "proof": "P-004.PF-06",
-        "useCase": "UC-054",
+        "feature": "F-054",
         "intent": "P-004.I-06",
         "role": "regression",
         "verdict": "proved",
@@ -2291,7 +2291,7 @@
       },
       {
         "proof": "P-004.PF-07",
-        "useCase": "UC-054",
+        "feature": "F-054",
         "intent": "P-004.I-07",
         "role": "regression",
         "verdict": "proved",
@@ -2299,7 +2299,7 @@
       },
       {
         "proof": "P-004.PF-08",
-        "useCase": "UC-054",
+        "feature": "F-054",
         "intent": "P-004.I-08",
         "role": "regression",
         "verdict": "proved",
@@ -2307,7 +2307,7 @@
       },
       {
         "proof": "P-004.PF-09",
-        "useCase": "UC-054",
+        "feature": "F-054",
         "intent": "P-004.I-09",
         "role": "regression",
         "verdict": "proved",
@@ -2315,7 +2315,7 @@
       },
       {
         "proof": "P-004.PF-10",
-        "useCase": "UC-054",
+        "feature": "F-054",
         "intent": "P-004.I-10",
         "role": "regression",
         "verdict": "proved",
@@ -2323,7 +2323,7 @@
       },
       {
         "proof": "P-004.PF-11",
-        "useCase": "UC-054",
+        "feature": "F-054",
         "intent": "P-004.I-11",
         "role": "regression",
         "verdict": "proved",
@@ -2333,10 +2333,10 @@
     "regressions": [],
     "replacedStillPass": [],
     "unproved": [
-      "UC-033",
-      "UC-035",
-      "UC-038",
-      "UC-045"
+      "F-033",
+      "F-035",
+      "F-038",
+      "F-045"
     ],
     "enginesAgree": true
   }

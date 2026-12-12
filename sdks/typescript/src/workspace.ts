@@ -1,9 +1,9 @@
 /**
- * The `.lastro/` workspace on disk (Node only): config, use cases and proposals.
+ * The `.lastro/` workspace on disk (Node only): config, features and proposals.
  *
  *   .lastro/config.json                       models, subjects, the review policy and the language
- *   .lastro/usecases/<id>-<slug>.json         one file per use case (id, slug, name, description, history)
- *   .lastro/proof/<proof-id>-<slug>.json      one file per proof of a use case, found by its `useCase`
+ *   .lastro/features/<id>-<slug>.json         one file per feature (id, slug, name, description, history)
+ *   .lastro/proof/<proof-id>-<slug>.json      one file per proof of a feature, found by its `feature`
  *   .lastro/proposals/<id>-<slug>.md          a proposal's prose
  *   .lastro/proposals/<id>-<slug>.json        a proposal
  *   .lastro/proposals/<id>-<slug>.receipt.md  its last receipt
@@ -14,7 +14,7 @@
 import { execFileSync } from "node:child_process";
 import { appendFileSync, existsSync, mkdirSync, readdirSync, readFileSync, unlinkSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
-import { PROPOSAL_STAGES, fileNameOf, nextId, proposalStage, readPolicy, type ProposalStage, type ProofEntry, type Proposal, type ProposalPolicy, type ProposalRun, type UseCase } from "./proposal.js";
+import { PROPOSAL_STAGES, fileNameOf, nextId, proposalStage, readPolicy, type ProposalStage, type ProofEntry, type Proposal, type ProposalPolicy, type ProposalRun, type Feature } from "./proposal.js";
 import type { Model } from "./types.js";
 import { isLanguageTag, normalizeLanguage, resolveLanguage, type LanguageChoice } from "./language.js";
 import type { MachineModel } from "./machine.js";
@@ -145,36 +145,36 @@ export function openWorkspace(dir: string) {
     },
 
     /**
-     * The use cases, each with its proofs from .lastro/proof/. A use case file that still carries a `proofs` list
+     * The features, each with its proofs from .lastro/proof/. A feature file that still carries a `proofs` list
      * (written before proofs had their own files) is read as before; a proof file with the same id wins.
      */
-    useCases(): UseCase[] {
+    features(): Feature[] {
       const files = ws.proofFiles().map((x) => x.proof);
-      return listJson("usecases").map((f) => {
-        const { proofs: embedded, ...u } = readJson<UseCase & { proofs?: ProofEntry[] }>(file("usecases", f));
-        const own = files.filter((x) => x.useCase === u.id);
+      return listJson("features").map((f) => {
+        const { proofs: embedded, ...u } = readJson<Feature & { proofs?: ProofEntry[] }>(file("features", f));
+        const own = files.filter((x) => x.feature === u.id);
         const ids = new Set(own.map((x) => x.id));
-        return { ...u, proofs: [...(embedded ?? []).filter((x) => !ids.has(x.id)), ...own] } as UseCase;
+        return { ...u, proofs: [...(embedded ?? []).filter((x) => !ids.has(x.id)), ...own] } as Feature;
       });
     },
 
-    /** Write a use case without its proofs, each proof to its own file, and delete the files of proofs it no longer has. */
-    writeUseCase(u: UseCase) {
+    /** Write a feature without its proofs, each proof to its own file, and delete the files of proofs it no longer has. */
+    writeFeature(u: Feature) {
       const { proofs, ...rest } = u;
-      writeJson(file("usecases", fileNameOf(u)), rest);
+      writeJson(file("features", fileNameOf(u)), rest);
       const keep = new Set<string>();
       for (const pr of proofs) {
         const path = file("proof", fileNameOf(pr));
         keep.add(path);
         writeJson(path, pr);
       }
-      for (const x of ws.proofFiles()) if (x.proof.useCase === u.id && !keep.has(x.file)) unlinkSync(x.file);
+      for (const x of ws.proofFiles()) if (x.proof.feature === u.id && !keep.has(x.file)) unlinkSync(x.file);
     },
 
-    removeUseCase(u: { id: string; slug: string }) {
-      const p = file("usecases", fileNameOf(u));
+    removeFeature(u: { id: string; slug: string }) {
+      const p = file("features", fileNameOf(u));
       if (existsSync(p)) unlinkSync(p);
-      for (const x of ws.proofFiles()) if (x.proof.useCase === u.id) unlinkSync(x.file);
+      for (const x of ws.proofFiles()) if (x.proof.feature === u.id) unlinkSync(x.file);
     },
 
     proposals(): Proposal[] {

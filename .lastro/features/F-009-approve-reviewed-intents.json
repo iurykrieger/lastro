@@ -1,0 +1,10 @@
+{
+  "id": "F-009",
+  "slug": "approve-reviewed-intents",
+  "name": "Approve the reviewed intents",
+  "description": "approve() refuses with every pending item while anything is pending; a proposal is approved when every intent is approved, amended or rejected and every decision and thread is resolved. Otherwise it returns an approved copy with status approved whose hash = sha256 over canonical JSON (keys sorted, undefined dropped) of the proposal without its hash, which binds the baseline: if the features changed since extraction, the approval is stale and the prose must be extracted again. Only an approved proposal can be derived, so only approved and amended intents generate proofs and reach whoever implements the change; they and the resulting features are the implementer's brief. An approved proposal cannot be reviewed; reopen() returns a copy without the hash, which must be approved again. isApproved() recomputes the hash, so any edit after approval is detected, and derive and apply reject a proposal that is not approved or was modified after approval.",
+  "history": [
+    "P-001",
+    "P-007"
+  ]
+}

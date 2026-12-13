@@ -68,6 +68,30 @@ CSV vira tabela; o Contrato da API mostra o método, o caminho e o status; o Ter
 linhas que mudaram; os Exemplos abrem na tabela e "Todas as linhas" mostra a tabela inteira. Nenhum teste guarda
 capturas de tela.
 
+## A intent na revisão
+
+Hoje, ao selecionar uma intent na aba Mudanças, quase tudo aparece duas vezes. O card de cima traz o nome, os kinds, a
+frase da feature antes e depois e, abaixo dela, as palavras da prosa de onde a intent veio, que repetem a mesma frase.
+Abaixo das demonstrações vem um quadro de comportamento que diz que a figura aparece depois que as provas forem
+derivadas e repete a descrição inteira da feature antes e depois, que a visão da feature já mostra. Por fim, um segundo
+card repete a intent, com a sua descrição e a mesma citação, e só ele tem os botões de aprovar.
+
+A intent selecionada passa a ser um único card. No topo, o nome da intent, as etiquetas dos seus kinds e o id num
+pequeno selo no canto. Depois, a frase da feature que a intent muda, com um seletor Antes, Depois e Diferenças, que abre
+em Diferenças. Depois, as demonstrações da intent, em abas, dentro do mesmo card e na largura inteira dele. No rodapé do
+card, as aprovações e as ações Comentar, Corrigir, Pedir mudanças, Aprovar e Rejeitar, e a Próxima intent. Abaixo do
+card não há mais nada.
+
+O card não mostra as palavras da prosa de onde a intent veio, nem a descrição da intent, nem o quadro de comportamento,
+nem a descrição inteira da feature. A citação continua guardada na proposta e marcada na aba Provas, e a descrição
+continua sendo o texto que Corrigir edita.
+
+As seções do card (cabeçalho, frase, demonstrações e rodapé) são separadas por divisórias, com o mesmo espaço interno
+em todas, e os títulos de seção seguem a escala de tipos do kit.
+
+Testes Playwright cobrem o card único, o seletor da frase, a falta da citação, da descrição e do quadro de
+comportamento, e as ações no rodapé do card.
+
 <!-- lastro: generated below from the proposal; edit the prose above -->
 
 ## Intents
@@ -84,3 +108,8 @@ capturas de tela.
 - **I-10** modify `F-demonstrate-each-intent` (proposed): Cada forma de compor uma demonstração vira um componente do kit @lastro/ui, ao lado do comparador, e o app de revisão só escolhe qual usar pelo tipo.
 - **I-11** modify `F-demonstrate-each-intent` (proposed): O guia D-data.md passa a dizer que o visualizador compara pelo caminho de cada valor, e a documentação para desenvolvedores descreve as visualizações de cada tipo.
 - **I-12** modify `F-demonstrate-each-intent` (proposed): Testes Playwright no workspace de fixture cobrem o desenho de cada diagrama, o unificado, o Mermaid inválido, as diferenças de Dados e o CSV, o cabeçalho da API, o Terminal e os Exemplos em todas as linhas, sem guardar capturas de tela.
+- **I-13** modify `F-review-the-features-a-proposal-changes` (proposed): Ao selecionar uma intent aparece um só card, com nome, kinds e id no topo, a frase da feature, as demonstrações em abas dentro dele e, no rodapé, as aprovações e as ações; abaixo do card não há mais nada.
+- **I-14** modify `F-review-the-features-a-proposal-changes` (proposed): A frase da feature no card ganha um seletor Antes, Depois e Diferenças, que abre em Diferenças.
+- **I-15** modify `F-review-the-features-a-proposal-changes` (proposed): O card deixa de mostrar a citação da prosa, a descrição da intent, o quadro de comportamento e a descrição inteira da feature; a citação continua na proposta e a descrição continua sendo o que Corrigir edita.
+- **I-16** modify `F-review-the-features-a-proposal-changes` (proposed): As seções do card são separadas por divisórias com o mesmo espaço interno, e os títulos seguem a escala de tipos do kit.
+- **I-17** modify `F-review-the-features-a-proposal-changes` (proposed): Testes Playwright cobrem o card único, o seletor da frase, a falta da citação, da descrição e do quadro de comportamento, e as ações no rodapé.

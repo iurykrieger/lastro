@@ -4,20 +4,19 @@ import (
 	"encoding/json"
 	"os"
 	"os/exec"
-	"path/filepath"
 	"testing"
 
 	lastro "github.com/iurykrieger/lastro/sdks/go"
 )
 
 // The readable notation (P-010) must be byte for byte the TS SDK's renderProof: every proof in
-// this repository's .lastro/proof/, plus labeled and quoted cases, and the quotes prompt.
+// this repository's feature folders, plus labeled and quoted cases, and the quotes prompt.
 const tsNotation = `
 import * as L from "./dist/src/index.js";
 import { readFileSync, readdirSync } from "node:fs";
-const dir = "../../.lastro";
-const cfg = JSON.parse(readFileSync(dir + "/config.json", "utf8"));
-const proofs = readdirSync(dir + "/proof").filter((f) => f.endsWith(".json")).map((f) => JSON.parse(readFileSync(dir + "/proof/" + f, "utf8")));
+const dir = "../../docs";
+const models = Object.fromEntries(readdirSync(dir + "/models").map((f) => JSON.parse(readFileSync(dir + "/models/" + f, "utf8"))).map((m) => [m.name, m]));
+const proofs = readdirSync(dir + "/features").filter((d) => d !== "index.json").flatMap((d) => { const p = dir + "/features/" + d + "/proofs"; let fs = []; try { fs = readdirSync(p); } catch {} return fs.filter((f) => f.endsWith(".json")).map((f) => ({ ...JSON.parse(readFileSync(p + "/" + f, "utf8")), feature: "F-" + d })); });
 const labeled = { name: "shipping", inputs: { subtotal: { type: "int", min: 0, max: 200, label: "order \"subtotal\"" }, member: { type: "bool" }, tier: { type: "enum", values: ["gold", "basic"] } }, outputs: { fee: { type: "int", min: 0, max: 50, label: "fee" } } };
 const extra = [
   { id: "X-1", model: "shipping", subject: "s", feature: "F-1", check: { kind: "clause", requires: { op: "and", args: [{ op: "not", args: [{ var: "in.member" }] }, { op: "lt", args: [{ var: "in.subtotal" }, { const: 100.5 }] }] }, ensures: { op: "eq", args: [{ var: "out.fee" }, { op: "sub", args: [{ op: "sub", args: [{ var: "in.subtotal" }, { const: 1 }] }, { op: "mul", args: [{ const: 2 }, { op: "add", args: [{ const: 1 }, { const: 2 }] }] }] }] }, assumptions: [] }, because: ["not  a member", "under 100", "the fee is computed"] },
@@ -28,7 +27,7 @@ const extra = [
   { id: "X-6", model: "shipping", subject: "s", feature: "F-1", check: { kind: "property", surface: { kind: "api", locator: "POST /cart" }, actions: [{ type: "add", qty: 1 }, { b: 2, a: { z: 1, y: [true] } }], invariant: { op: "and", args: [{ op: "ge", args: [{ var: "out.fee" }, { const: 0 }] }, { op: "le", args: [{ var: "out.fee" }, { const: 50 }] }] } } },
 ];
 const out = { proofs: [], quotes: "" };
-for (const p of proofs) out.proofs.push({ proof: p, rendered: L.renderProof(p, cfg.models[p.model]) });
+for (const p of proofs) out.proofs.push({ proof: p, rendered: L.renderProof(p, models[p.model]), model: models[p.model] });
 for (const p of extra) out.proofs.push({ proof: p, rendered: L.renderProof(p, labeled), labeled: true });
 const uc = [{ id: "F-1", slug: "x", name: "x", description: "Gold members never pay.", proofs: extra.map((p) => ({ ...p, because: undefined, name: "", slug: "x", description: "", status: "passed" })), history: [] }];
 out.quotes = L.quoteProofsUserPrompt(L.quoteTargets(uc, []), { shipping: labeled });
@@ -49,6 +48,7 @@ func TestNotationMatchesTS(t *testing.T) {
 			Proof    lastro.ProofEntry    `json:"proof"`
 			Rendered lastro.RenderedProof `json:"rendered"`
 			Labeled  bool                 `json:"labeled"`
+			Model    *lastro.Model        `json:"model"`
 		} `json:"proofs"`
 		Quotes  string       `json:"quotes"`
 		Labeled lastro.Model `json:"labeled"`
@@ -56,25 +56,14 @@ func TestNotationMatchesTS(t *testing.T) {
 	if err := json.Unmarshal(raw, &ts); err != nil {
 		t.Fatal(err)
 	}
-	var cfg struct {
-		Models map[string]lastro.Model `json:"models"`
-	}
-	b, err := os.ReadFile(filepath.Join("..", "..", ".lastro", "config.json"))
-	if err != nil {
-		t.Fatal(err)
-	}
-	if err := json.Unmarshal(b, &cfg); err != nil {
-		t.Fatal(err)
-	}
 	if len(ts.Proofs) < 10 {
 		t.Fatalf("expected the repository's proofs, got %d", len(ts.Proofs))
 	}
 	for _, x := range ts.Proofs {
-		var m *lastro.Model
+		// Each repository proof comes with its model from docs/models (P-026).
+		m := x.Model
 		if x.Labeled {
 			m = &ts.Labeled
-		} else if mm, ok := cfg.Models[x.Proof.Model]; ok {
-			m = &mm
 		}
 		got := x.Proof.Render(m)
 		if got.Text != x.Rendered.Text {

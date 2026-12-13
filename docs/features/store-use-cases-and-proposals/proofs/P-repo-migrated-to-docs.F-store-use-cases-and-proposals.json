@@ -1,0 +1,57 @@
+{
+  "id": "P-repo-migrated-to-docs.F-store-use-cases-and-proposals",
+  "slug": "repo-migrated-to-docs",
+  "name": "Este repositório foi migrado para docs/",
+  "description": "O `.lastro/` deste repositório só versiona o `config.json` (e o `plugin.json`), e o mapa de features em `docs/` bate com as pastas.",
+  "intent": "P-version-only-the-regression-in-docs.I-10",
+  "model": "repo_docs",
+  "subject": "repo_docs",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "or",
+      "args": [
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "in.part"
+            },
+            {
+              "const": "tracked"
+            }
+          ]
+        },
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "in.part"
+            },
+            {
+              "const": "index"
+            }
+          ]
+        }
+      ]
+    },
+    "ensures": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "out.holds"
+        },
+        {
+          "const": true
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "replaces": [
+    "P-repository-workspace-moved.F-store-use-cases-and-proposals"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

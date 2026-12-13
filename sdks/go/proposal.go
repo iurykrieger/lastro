@@ -390,22 +390,25 @@ func pad(n, width int) string {
 	return s
 }
 
-// NextID is the next free number after every id ("F-001" style). Numbers are never reused.
-func NextID(prefix string, ids []string) string {
-	re := regexp.MustCompile(`^` + prefix + `-(\d+)$`)
-	max := 0
-	for _, id := range ids {
-		if m := re.FindStringSubmatch(id); m != nil {
-			if n, _ := strconv.Atoi(m[1]); n > max {
-				max = n
-			}
-		}
+// FeatureIDOf is a feature's id: its type prefix and its slug ("F-extract-intents"). Ids carry no number.
+func FeatureIDOf(slug string) string { return "F-" + slug }
+
+// ProposalIDOf is a proposal's id, "P-<proposal-slug>".
+func ProposalIDOf(slug string) string { return "P-" + slug }
+
+// ProofIDOf is a proof's id: its slug and the feature it guards, "P-<proof-slug>.F-<feature-slug>".
+func ProofIDOf(slug, feature string) string { return "P-" + slug + "." + feature }
+
+// SlugOfID is the slug inside a prefixed id ("F-extract-intents" -> "extract-intents").
+func SlugOfID(id string) string {
+	if len(id) > 2 && id[1] == '-' && id[0] >= 'A' && id[0] <= 'Z' {
+		return id[2:]
 	}
-	return prefix + "-" + pad(max+1, 3)
+	return id
 }
 
-// FileNameOf is "<id>-<slug>.json".
-func FileNameOf(id, slug string) string { return id + "-" + slug + ".json" }
+// FileNameOf is a proof's file name in its feature's proofs/: "<proof-id>.json".
+func FileNameOf(id string) string { return id + ".json" }
 
 // BaselineOf is the sha256 over the canonical features without their proofs: what the prose was read against.
 func BaselineOf(features []Feature) string {
@@ -514,35 +517,18 @@ type ProposeOut struct {
 
 // ProposeInput is what a proposal is extracted from.
 type ProposeInput struct {
+	// ID is the proposal's id; empty, it is "P-<slug>" from the answer's slug.
 	ID          string
 	Prose       string
 	SubmittedBy string
 	Features    []Feature
 	Policy      ProposalPolicy
-	// Reserved are feature ids other open proposals already reserved for their adds; new adds number after them too.
-	Reserved []string
 	// Previous is, on a re-extraction, the proposal as reviewed so far: its reviewed intents go into the request.
 	Previous *Proposal
 	// Models are the models views may name; a view naming another model or an unknown field is dropped.
 	Models map[string]Model
 	// Warnings, when set, receives one line per dropped view.
 	Warnings *[]string
-}
-
-// ReservedFeatureIDs are the feature ids reserved by the adds of proposals that are not applied or closed (excluding except).
-func ReservedFeatureIDs(proposals []Proposal, except string) []string {
-	out := []string{}
-	for _, p := range proposals {
-		if p.ID == except || p.Status == "applied" || p.Status == "closed" {
-			continue
-		}
-		for _, c := range p.Features {
-			if c.Change == "add" {
-				out = append(out, c.Feature)
-			}
-		}
-	}
-	return out
 }
 
 func findFeature(features []Feature, pred func(Feature) bool) *Feature {
@@ -567,13 +553,11 @@ func changeWord(k string) string {
 // ProposalFromExtraction builds a proposal from the extract step's answer. It returns a *ProposalError with every problem found.
 func ProposalFromExtraction(in ProposeInput, out ProposeOut) (Proposal, error) {
 	id, prose, features := in.ID, in.Prose, in.Features
+	if id == "" {
+		id = ProposalIDOf(out.Slug)
+	}
 	problems := []string{}
 	bySlug := func(s string) *Feature { return findFeature(features, func(u Feature) bool { return u.Slug == s }) }
-	ids := []string{}
-	for _, u := range features {
-		ids = append(ids, u.ID)
-	}
-	next, _ := strconv.Atoi(NextID("F", append(ids, in.Reserved...))[2:])
 	reserved, reservedOrder := map[string]string{}, []string{}
 	ucID := func(slug, change string) string {
 		if e := bySlug(slug); e != nil {
@@ -583,9 +567,8 @@ func ProposalFromExtraction(in ProposeInput, out ProposeOut) (Proposal, error) {
 			return ""
 		}
 		if _, ok := reserved[slug]; !ok {
-			reserved[slug] = "F-" + pad(next, 3)
+			reserved[slug] = FeatureIDOf(slug)
 			reservedOrder = append(reservedOrder, slug)
-			next++
 		}
 		return reserved[slug]
 	}
@@ -609,7 +592,7 @@ func ProposalFromExtraction(in ProposeInput, out ProposeOut) (Proposal, error) {
 		}
 		existing := bySlug(d.Feature)
 		if d.Change == "add" && existing != nil {
-			problems = append(problems, fmt.Sprintf("%s: add names existing feature %s (%s); an add reserves a new slug", iid, existing.ID, d.Feature))
+			problems = append(problems, fmt.Sprintf("%s: add names existing feature %s (%s); an add names a new slug", iid, existing.ID, d.Feature))
 		}
 		if d.Change != "add" && existing == nil {
 			problems = append(problems, fmt.Sprintf("%s: %s names unknown feature %q", iid, d.Change, d.Feature))
@@ -1573,21 +1556,43 @@ func ProofsFromDerivation(p Proposal, features []Feature, setup ProofSetup, out 
 	for _, i := range forward {
 		byID[i.ID] = i
 	}
-	slugs := map[string]bool{}
+	ids := map[string]bool{}
 	proofs := []ProofEntry{}
 	for n, d := range out.Proofs {
-		pid := p.ID + ".PF-" + pad(n+1, 2)
 		it, hasIt := byID[d.Intent]
+		pid := fmt.Sprintf("%s.proof-%d", p.ID, n+1)
+		if hasIt {
+			pid = ProofIDOf(d.Slug, it.Feature)
+		}
 		if !hasIt {
 			problems = append(problems, fmt.Sprintf("%s: intent %s is not an approved or amended intent of %s", pid, d.Intent, p.ID))
 		}
 		if !SlugPattern.MatchString(d.Slug) {
 			problems = append(problems, fmt.Sprintf("%s: slug %q is not kebab-case", pid, d.Slug))
 		}
-		if slugs[d.Slug] {
-			problems = append(problems, fmt.Sprintf("%s: duplicate proof slug %q", pid, d.Slug))
+		if ids[pid] {
+			problems = append(problems, fmt.Sprintf("%s: duplicate proof slug %q on %s", pid, d.Slug, it.Feature))
 		}
-		slugs[d.Slug] = true
+		ids[pid] = true
+		// A proof's slug is unique inside its feature: it may only take the slug of a proof this proposal replaces.
+		if hasIt {
+			if owner := findFeature(features, func(u Feature) bool { return u.ID == it.Feature }); owner != nil {
+				taken := false
+				for _, x := range owner.Proofs {
+					taken = taken || x.ID == pid
+				}
+				listed := false
+				for _, r := range it.Replaces {
+					listed = listed || r.Proof == pid
+				}
+				for _, r := range d.Replaces {
+					listed = listed || r == pid
+				}
+				if taken && !listed {
+					problems = append(problems, fmt.Sprintf("%s: %s already has a proof with slug %q", pid, owner.ID, d.Slug))
+				}
+			}
+		}
 		model, hasModel := setup.Models[d.Model]
 		if _, isMachine := setup.Machines[d.Model]; isMachine {
 			hasModel = true

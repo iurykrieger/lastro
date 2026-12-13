@@ -1,0 +1,43 @@
+{
+  "model": "plan_slug",
+  "subject": "plan_slug",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "taken": 0
+      },
+      "after": {
+        "slug": "faster-checkout",
+        "kept": true
+      }
+    },
+    {
+      "input": {
+        "taken": 1
+      },
+      "after": {
+        "slug": "faster-checkout-2",
+        "kept": true
+      }
+    },
+    {
+      "input": {
+        "taken": 2
+      },
+      "after": {
+        "slug": "faster-checkout-3",
+        "kept": true
+      }
+    },
+    {
+      "input": {
+        "taken": 3
+      },
+      "after": {
+        "slug": "faster-checkout-4",
+        "kept": true
+      }
+    }
+  ]
+}

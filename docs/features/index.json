@@ -1,0 +1,416 @@
+{
+  "features": [
+    {
+      "id": "F-add-missed-intent",
+      "slug": "add-missed-intent",
+      "name": "Add an intent the extractor missed",
+      "surfaces": [],
+      "dependsOn": []
+    },
+    {
+      "id": "F-anchor-intents-to-prose",
+      "slug": "anchor-intents-to-prose",
+      "name": "Anchor every intent to the prose",
+      "surfaces": [],
+      "dependsOn": []
+    },
+    {
+      "id": "F-answer-decisions",
+      "slug": "answer-decisions",
+      "name": "Answer decision cards",
+      "surfaces": [],
+      "dependsOn": []
+    },
+    {
+      "id": "F-apply-proposal",
+      "slug": "apply-proposal",
+      "name": "Apply a proposal",
+      "surfaces": [],
+      "dependsOn": []
+    },
+    {
+      "id": "F-approve-reviewed-intents",
+      "slug": "approve-reviewed-intents",
+      "name": "Approve the reviewed intents",
+      "surfaces": [],
+      "dependsOn": []
+    },
+    {
+      "id": "F-call-claude",
+      "slug": "call-claude",
+      "name": "Run the AI steps on Claude",
+      "surfaces": [],
+      "dependsOn": []
+    },
+    {
+      "id": "F-capture-plan-as-proposal",
+      "slug": "capture-plan-as-proposal",
+      "name": "Turn an agent's plan into a proposal",
+      "surfaces": [],
+      "dependsOn": []
+    },
+    {
+      "id": "F-carry-review-on-re-extraction",
+      "slug": "carry-review-on-re-extraction",
+      "name": "Carry the review on re-extraction",
+      "surfaces": [],
+      "dependsOn": []
+    },
+    {
+      "id": "F-catch-vacuous-and-weak-clauses",
+      "slug": "catch-vacuous-and-weak-clauses",
+      "name": "Catch clauses that prove nothing",
+      "surfaces": [],
+      "dependsOn": []
+    },
+    {
+      "id": "F-check-production-traces",
+      "slug": "check-production-traces",
+      "name": "Check recorded production runs",
+      "surfaces": [],
+      "dependsOn": []
+    },
+    {
+      "id": "F-comment-on-intents",
+      "slug": "comment-on-intents",
+      "name": "Comment on intents and proofs",
+      "surfaces": [],
+      "dependsOn": []
+    },
+    {
+      "id": "F-cross-check-with-rust-prover",
+      "slug": "cross-check-with-rust-prover",
+      "name": "Cross-check with an independent prover",
+      "surfaces": [],
+      "dependsOn": []
+    },
+    {
+      "id": "F-declare-proof-model",
+      "slug": "declare-proof-model",
+      "name": "Declare the proof vocabulary",
+      "surfaces": [],
+      "dependsOn": []
+    },
+    {
+      "id": "F-derive-proof-plan",
+      "slug": "derive-proof-plan",
+      "name": "Derive the proof plan",
+      "surfaces": [],
+      "dependsOn": []
+    },
+    {
+      "id": "F-derive-proofs-from-use-cases",
+      "slug": "derive-proofs-from-use-cases",
+      "name": "Derive proofs from the established features",
+      "surfaces": [],
+      "dependsOn": []
+    },
+    {
+      "id": "F-enforce-approval-policy",
+      "slug": "enforce-approval-policy",
+      "name": "Enforce the team's approval policy",
+      "surfaces": [],
+      "dependsOn": []
+    },
+    {
+      "id": "F-evidence-by-sampling",
+      "slug": "evidence-by-sampling",
+      "name": "Give evidence over large domains",
+      "surfaces": [],
+      "dependsOn": []
+    },
+    {
+      "id": "F-explain-single-run",
+      "slug": "explain-single-run",
+      "name": "Explain one run",
+      "surfaces": [],
+      "dependsOn": []
+    },
+    {
+      "id": "F-explore-in-sandbox",
+      "slug": "explore-in-sandbox",
+      "name": "Explore the pipeline in the sandbox",
+      "surfaces": [],
+      "dependsOn": []
+    },
+    {
+      "id": "F-extract-from-document-section",
+      "slug": "extract-from-document-section",
+      "name": "Extract from one section of a document",
+      "surfaces": [],
+      "dependsOn": []
+    },
+    {
+      "id": "F-extract-intents",
+      "slug": "extract-intents",
+      "name": "Extract intents from prose",
+      "surfaces": [],
+      "dependsOn": []
+    },
+    {
+      "id": "F-feedback-for-implementer",
+      "slug": "feedback-for-implementer",
+      "name": "Hand failures to whoever writes the code",
+      "surfaces": [],
+      "dependsOn": []
+    },
+    {
+      "id": "F-find-counterexamples",
+      "slug": "find-counterexamples",
+      "name": "Report counterexamples",
+      "surfaces": [],
+      "dependsOn": []
+    },
+    {
+      "id": "F-find-proposals-and-features",
+      "slug": "find-proposals-and-features",
+      "name": "Find proposals and features",
+      "surfaces": [],
+      "dependsOn": []
+    },
+    {
+      "id": "F-follow-proposal-stages",
+      "slug": "follow-proposal-stages",
+      "name": "Follow a proposal through its stages",
+      "surfaces": [],
+      "dependsOn": []
+    },
+    {
+      "id": "F-gate-agent-edits-on-review",
+      "slug": "gate-agent-edits-on-review",
+      "name": "Gate an agent's code edits on reviewed intents",
+      "surfaces": [],
+      "dependsOn": []
+    },
+    {
+      "id": "F-hand-off-ai-steps",
+      "slug": "hand-off-ai-steps",
+      "name": "Hand the AI steps to the calling agent",
+      "surfaces": [],
+      "dependsOn": []
+    },
+    {
+      "id": "F-identify-the-reviewer",
+      "slug": "identify-the-reviewer",
+      "name": "Identify the reviewer",
+      "surfaces": [],
+      "dependsOn": []
+    },
+    {
+      "id": "F-keep-proofs-in-use-cases",
+      "slug": "keep-proofs-in-use-cases",
+      "name": "Keep proofs as regression tests",
+      "surfaces": [],
+      "dependsOn": []
+    },
+    {
+      "id": "F-mark-beyond-proof",
+      "slug": "mark-beyond-proof",
+      "name": "Mark where proof stops",
+      "surfaces": [],
+      "dependsOn": []
+    },
+    {
+      "id": "F-plug-any-llm",
+      "slug": "plug-any-llm",
+      "name": "Plug in any LLM transport",
+      "surfaces": [],
+      "dependsOn": []
+    },
+    {
+      "id": "F-prove-code-in-any-language",
+      "slug": "prove-code-in-any-language",
+      "name": "Prove code written in any language",
+      "surfaces": [],
+      "dependsOn": []
+    },
+    {
+      "id": "F-prove-exhaustively",
+      "slug": "prove-exhaustively",
+      "name": "Prove a clause over a finite domain",
+      "surfaces": [],
+      "dependsOn": []
+    },
+    {
+      "id": "F-prove-when-the-agent-stops",
+      "slug": "prove-when-the-agent-stops",
+      "name": "Prove the agent's implementation when it stops",
+      "surfaces": [],
+      "dependsOn": []
+    },
+    {
+      "id": "F-raise-ambiguity-as-decisions",
+      "slug": "raise-ambiguity-as-decisions",
+      "name": "Turn ambiguity into decision cards",
+      "surfaces": [],
+      "dependsOn": []
+    },
+    {
+      "id": "F-read-proofs-as-rules",
+      "slug": "read-proofs-as-rules",
+      "name": "Read proofs as rules",
+      "surfaces": [],
+      "dependsOn": []
+    },
+    {
+      "id": "F-record-not-promised",
+      "slug": "record-not-promised",
+      "name": "Record what is not promised",
+      "surfaces": [],
+      "dependsOn": []
+    },
+    {
+      "id": "F-release-plugin-on-merge",
+      "slug": "release-plugin-on-merge",
+      "name": "Release the plugin on every merge to main",
+      "surfaces": [
+        {
+          "kind": "command",
+          "name": "Release workflow on push to main",
+          "locator": ".github/workflows/release.yml"
+        }
+      ],
+      "dependsOn": []
+    },
+    {
+      "id": "F-render-receipt",
+      "slug": "render-receipt",
+      "name": "Render a receipt",
+      "surfaces": [],
+      "dependsOn": []
+    },
+    {
+      "id": "F-return-contradictions-as-decisions",
+      "slug": "return-contradictions-as-decisions",
+      "name": "Return contradictions to the team",
+      "surfaces": [],
+      "dependsOn": []
+    },
+    {
+      "id": "F-review-gaps-with-llm",
+      "slug": "review-gaps-with-llm",
+      "name": "Review gaps the proofs cannot see",
+      "surfaces": [],
+      "dependsOn": []
+    },
+    {
+      "id": "F-review-intents",
+      "slug": "review-intents",
+      "name": "Review intents",
+      "surfaces": [],
+      "dependsOn": []
+    },
+    {
+      "id": "F-review-intents-like-a-pull-request",
+      "slug": "review-intents-like-a-pull-request",
+      "name": "Review intents like a pull request",
+      "surfaces": [],
+      "dependsOn": []
+    },
+    {
+      "id": "F-roll-up-intent-verdicts",
+      "slug": "roll-up-intent-verdicts",
+      "name": "Roll up a verdict per intent",
+      "surfaces": [],
+      "dependsOn": []
+    },
+    {
+      "id": "F-run-pipeline-from-cli",
+      "slug": "run-pipeline-from-cli",
+      "name": "Run the pipeline from a CLI",
+      "surfaces": [],
+      "dependsOn": []
+    },
+    {
+      "id": "F-run-scenarios",
+      "slug": "run-scenarios",
+      "name": "Run Given/When/Then scenarios",
+      "surfaces": [],
+      "dependsOn": []
+    },
+    {
+      "id": "F-see-proofs-next-to-their-words",
+      "slug": "see-proofs-next-to-their-words",
+      "name": "See each proof next to the words it checks",
+      "surfaces": [],
+      "dependsOn": []
+    },
+    {
+      "id": "F-serve-review-ui",
+      "slug": "serve-review-ui",
+      "name": "Serve the review UI from the CLI",
+      "surfaces": [],
+      "dependsOn": []
+    },
+    {
+      "id": "F-share-workspace-across-sdks",
+      "slug": "share-workspace-across-sdks",
+      "name": "Share one workspace across CLIs",
+      "surfaces": [],
+      "dependsOn": []
+    },
+    {
+      "id": "F-show-live-board-in-claude-code",
+      "slug": "show-live-board-in-claude-code",
+      "name": "Show approvals and proofs live beside the chat",
+      "surfaces": [],
+      "dependsOn": []
+    },
+    {
+      "id": "F-show-proof-progress-board",
+      "slug": "show-proof-progress-board",
+      "name": "Show the proposal's progress board",
+      "surfaces": [],
+      "dependsOn": []
+    },
+    {
+      "id": "F-store-use-cases-and-proposals",
+      "slug": "store-use-cases-and-proposals",
+      "name": "Store features and proposals",
+      "surfaces": [],
+      "dependsOn": []
+    },
+    {
+      "id": "F-stream-proof-progress",
+      "slug": "stream-proof-progress",
+      "name": "Stream a proof run as it happens",
+      "surfaces": [],
+      "dependsOn": []
+    },
+    {
+      "id": "F-track-proposal-status",
+      "slug": "track-proposal-status",
+      "name": "Track proposal status",
+      "surfaces": [],
+      "dependsOn": []
+    },
+    {
+      "id": "F-track-trusted-assumptions",
+      "slug": "track-trusted-assumptions",
+      "name": "Track trusted pieces",
+      "surfaces": [],
+      "dependsOn": []
+    },
+    {
+      "id": "F-use-sdk-in-typescript-dotnet-go",
+      "slug": "use-sdk-in-typescript-dotnet-go",
+      "name": "Use Lastro from TypeScript, .NET or Go",
+      "surfaces": [],
+      "dependsOn": []
+    },
+    {
+      "id": "F-validate-proof-plan",
+      "slug": "validate-proof-plan",
+      "name": "Validate the proof plan",
+      "surfaces": [],
+      "dependsOn": []
+    },
+    {
+      "id": "F-write-specs-in-lsl",
+      "slug": "write-specs-in-lsl",
+      "name": "Write specs in LSL",
+      "surfaces": [],
+      "dependsOn": []
+    }
+  ]
+}

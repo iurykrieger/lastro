@@ -1,0 +1,12 @@
+{
+  "model": "plan_to_proposal",
+  "fields": {
+    "in.existing": "int[0..3]",
+    "in.heading": "bool",
+    "in.tool": "enum[\"ExitPlanMode\",\"update_plan\",\"Read\"]",
+    "out.id": "int[0..9]",
+    "out.reminder": "bool",
+    "out.saved": "bool",
+    "out.slugFromHeading": "bool"
+  }
+}

@@ -16,7 +16,7 @@ export const REGIONAL_INTENT =
   "In Brazil or Portugal, an order from a member or of 100 or more gets a discount: members pay nothing, everyone else pays the 25 standard fee minus 10.";
 
 export const REGIONAL_PROOF = {
-  id: "P-002.PF-01",
+  id: "P-regional-discount.F-charge-shipping",
   model: "shipping_fee",
   check: {
     kind: "clause",
@@ -59,7 +59,7 @@ export const REGIONAL_PROOF = {
   ],
 } as const;
 
-export const REGIONAL_TEXT = `proof P-002.PF-01 on shipping_fee
+export const REGIONAL_TEXT = `proof P-regional-discount.F-charge-shipping on shipping_fee
 when
   -- "In Brazil or Portugal"
   input.country is one of {"BR", "PT"}
@@ -70,7 +70,7 @@ ensures
   output "shipping fee" = (if input.member then 0 else 25 - 10)`;
 
 /** The same proof with no `because` (derived before quotes existed) and no labels. */
-export const REGIONAL_PLAIN = `proof P-002.PF-01 on shipping_fee
+export const REGIONAL_PLAIN = `proof P-regional-discount.F-charge-shipping on shipping_fee
 when
   input.country is one of {"BR", "PT"}
   and (input.member or input.subtotal >= 100)
@@ -78,7 +78,7 @@ ensures
   output.fee = (if input.member then 0 else 25 - 10)`;
 
 export const SCENARIO_PROOF = {
-  id: "P-001.PF-04",
+  id: "P-guest-with-40.F-charge-shipping",
   model: "shipping_fee",
   check: {
     kind: "scenario",
@@ -88,7 +88,7 @@ export const SCENARIO_PROOF = {
   because: ["A non-member order under 100 pays a shipping fee of exactly 15."],
 } as const;
 
-export const SCENARIO_TEXT = `proof P-001.PF-04 on shipping_fee
+export const SCENARIO_TEXT = `proof P-guest-with-40.F-charge-shipping on shipping_fee
 -- "A non-member order under 100 pays a shipping fee of exactly 15."
 given
   input.member = false
@@ -98,7 +98,7 @@ expect
 
 // State machines, driven scenarios and properties (P-006): the same blocks, with the heads their checks read as.
 export const MACHINE_PROOF = {
-  id: "P-006.PF-03",
+  id: "P-counter-steps.F-order-counter",
   model: "order_counter",
   check: {
     kind: "machine",
@@ -115,7 +115,7 @@ export const MACHINE_PROOF = {
   because: ["Each add", "raises the count by one"],
 } as const;
 
-export const MACHINE_TEXT = `proof P-006.PF-03 on order_counter
+export const MACHINE_TEXT = `proof P-counter-steps.F-order-counter on order_counter
 when
   -- "Each add"
   input.event = "add"
@@ -124,7 +124,7 @@ after each step
   output.n = input.n + 1`;
 
 export const DRIVEN_PROOF = {
-  id: "P-006.PF-07",
+  id: "P-orders-listed.F-orders-page",
   model: "orders_page",
   check: {
     kind: "driven",
@@ -140,7 +140,7 @@ export const DRIVEN_PROOF = {
   ],
 } as const;
 
-export const DRIVEN_TEXT = `proof P-006.PF-07 on orders_page
+export const DRIVEN_TEXT = `proof P-orders-listed.F-orders-page on orders_page
 on screen "/orders"
 steps
   -- "The orders page shows the count in the header"
@@ -149,7 +149,7 @@ steps
   2. given click = "new order" expect header = "4 orders"`;
 
 export const PROPERTY_PROOF = {
-  id: "P-006.PF-09",
+  id: "P-cart-round-trip.F-cart-api",
   model: "cart_api",
   check: {
     kind: "property",
@@ -166,7 +166,7 @@ export const PROPERTY_PROOF = {
   because: ["never below zero", "at most 99 items"],
 } as const;
 
-export const PROPERTY_TEXT = `proof P-006.PF-09 on cart_api
+export const PROPERTY_TEXT = `proof P-cart-round-trip.F-cart-api on cart_api
 on api "POST /cart"
 actions
   {"add":1}

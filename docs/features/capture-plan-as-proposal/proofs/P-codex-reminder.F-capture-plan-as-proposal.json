@@ -1,0 +1,47 @@
+{
+  "id": "P-codex-reminder.F-capture-plan-as-proposal",
+  "slug": "codex-reminder",
+  "name": "Codex's update_plan gets the reminder",
+  "description": "After Codex's update_plan, the plugin adds the same reminder without saving a file.",
+  "model": "plan_to_proposal",
+  "subject": "plan_to_proposal",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "in.tool"
+        },
+        {
+          "const": "update_plan"
+        }
+      ]
+    },
+    "ensures": {
+      "op": "and",
+      "args": [
+        {
+          "op": "not",
+          "args": [
+            {
+              "var": "out.saved"
+            }
+          ]
+        },
+        {
+          "var": "out.reminder"
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "After Codex's update_plan",
+    "After Codex's update_plan it adds the same reminder",
+    "it adds the same reminder"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

@@ -1,0 +1,38 @@
+{
+  "id": "P-repo-tracks-only-config-in-lastro.F-store-use-cases-and-proposals",
+  "slug": "repo-tracks-only-config-in-lastro",
+  "name": "Este repositório só versiona o config.json no .lastro",
+  "description": "No git deste repositório, os únicos arquivos versionados em `.lastro/` são o `config.json` e o `plugin.json` (a chave do plugin).",
+  "intent": "P-version-only-the-regression-in-docs.I-01",
+  "model": "repo_docs",
+  "subject": "repo_docs",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "in.part"
+        },
+        {
+          "const": "tracked"
+        }
+      ]
+    },
+    "ensures": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "out.holds"
+        },
+        {
+          "const": true
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

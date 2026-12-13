@@ -1,0 +1,13 @@
+{
+  "id": "F-keep-proofs-in-use-cases",
+  "slug": "keep-proofs-in-use-cases",
+  "name": "Keep proofs as regression tests",
+  "description": "Uma prova que passou pertence à sua feature e fica em `docs/features/<feature-slug>/proofs/P-<proof-slug>.F-<feature-slug>.json`, com o seu slug, nome, descrição, modelo, subject, check, status e veredito, e a proposta e o intent de onde veio, quando veio de um; o nome do arquivo e a pasta dizem a feature. Só as provas que passaram rodam como regressão; uma prova pendente ou que falhou não roda, e as provas de uma proposta ficam no registro local da proposta até o apply. prove(proposal) roda as provas pendentes da proposta e as provas de todas as features, menos as que a proposta substitui, de modo que uma mudança que quebre qualquer feature falha como regressão, tocada ou não; uma prova substituída que ainda passa é anotada, porque o comportamento pode não ter mudado; as falhas voltam para quem implementa pelo feedback. `lastro regress` roda sozinho as provas de todas as features, por exemplo no CI. Uma feature ainda sem provas é relatada como não provada, sem falhar.",
+  "history": [
+    "P-use-cases-proposals-intents-proofs",
+    "P-proofs-folder",
+    "P-features-replace-use-cases",
+    "P-keep-each-feature-in-a-folder",
+    "P-version-only-the-regression-in-docs"
+  ]
+}

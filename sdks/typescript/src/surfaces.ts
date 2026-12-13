@@ -23,7 +23,8 @@ export interface SurfacesOut {
 }
 
 export interface SurfacesInput {
-  id: string;
+  /** The proposal's id (default `P-bootstrap-surfaces`). */
+  id?: string;
   submittedBy: string;
   features: Feature[];
   policy: ProposalPolicy;
@@ -35,7 +36,8 @@ export const featuresWithoutSurfaces = (features: Feature[]) => features.filter(
 
 /** Build the bootstrap proposal. Throws ProposalError with every problem found. */
 export function proposalFromSurfaces(input: SurfacesInput, out: SurfacesOut): Proposal {
-  const { id, features, digest } = input;
+  const { features, digest } = input;
+  const id = input.id ?? "P-bootstrap-surfaces";
   const problems: string[] = [];
   const bySlug = new Map(features.map((u) => [u.slug, u]));
   const open = new Set(featuresWithoutSurfaces(features).map((u) => u.slug));

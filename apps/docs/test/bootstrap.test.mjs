@@ -4,7 +4,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { execFileSync, spawnSync } from "node:child_process";
-import { copyFileSync, existsSync, mkdtempSync, readFileSync } from "node:fs";
+import { copyFileSync, existsSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -43,22 +43,23 @@ test("the existing-repository page runs as the docs show it", { skip: !existsSyn
   assert.deepEqual(r.body.intents[0].grounds, { files: ["shipping.mjs"], tests: [], commits: [], confidence: "medium" });
 
   // The report the page shows is the real one, up to the commit hash.
-  const report = readFileSync(join(dir, ".lastro", "proposals", "P-001-bootstrap-checkout.md"), "utf8").replace(/commit [0-9a-f]{12}/, "commit c0d1f9a7534d");
+  const report = readFileSync(join(dir, "docs", "proposals", "P-bootstrap-checkout.md"), "utf8").split("<!-- lastro: generated")[0].replace(/commit [0-9a-f]{12}/, "commit c0d1f9a7534d");
   const shown = page.match(/const REPORT = `([\s\S]*?)`;/)[1].replace(/\\`/g, "`");
   assert.equal(report.trimEnd(), shown);
 
   lastro(dir, "init", "--model", "model.json");
-  lastro(dir, "review", "P-001", "--as", "ana", "approve-all");
-  r = lastro(dir, "derive", "P-001");
-  copyFileSync(join(example, "answers", "proofs.json"), r.body.answer);
-  assert.equal(lastro(dir, "derive", "P-001").code, 0);
+  lastro(dir, "review", "P-bootstrap-checkout", "--as", "ana", "approve-all");
+  r = lastro(dir, "derive", "P-bootstrap-checkout");
+  // The example's proofs answer is written for P-shipping-fee: the same proofs, for the bootstrap's intents.
+  writeFileSync(r.body.answer, readFileSync(join(example, "answers", "proofs.json"), "utf8").replaceAll("P-shipping-fee.", "P-bootstrap-checkout."));
+  assert.equal(lastro(dir, "derive", "P-bootstrap-checkout").code, 0);
 
-  r = lastro(dir, "prove", "P-001", "shipping-buggy.mjs");
+  r = lastro(dir, "prove", "P-bootstrap-checkout", "shipping-buggy.mjs");
   assert.equal(r.code, 1);
   assert.match(r.body.feedback, /^This is a bootstrap proposal: the proofs describe the code as it is today/);
-  r = lastro(dir, "prove", "P-001", "shipping.mjs");
+  r = lastro(dir, "prove", "P-bootstrap-checkout", "shipping.mjs");
   assert.equal(r.code, 0, JSON.stringify(r.body));
-  r = lastro(dir, "apply", "P-001");
+  r = lastro(dir, "apply", "P-bootstrap-checkout");
   assert.equal(r.code, 0);
-  assert.deepEqual(r.body.written, ["F-001"]);
+  assert.deepEqual(r.body.written, ["F-charge-shipping"]);
 });

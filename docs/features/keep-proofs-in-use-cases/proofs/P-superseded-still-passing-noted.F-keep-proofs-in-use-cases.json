@@ -1,0 +1,30 @@
+{
+  "id": "P-superseded-still-passing-noted.F-keep-proofs-in-use-cases",
+  "slug": "superseded-still-passing-noted",
+  "name": "Superseded proof that still passes",
+  "description": "A superseded proof that still passes is noted, and never fails the run.",
+  "intent": "P-use-cases-proposals-intents-proofs.I-33",
+  "model": "prove_run",
+  "subject": "prove_run",
+  "check": {
+    "kind": "clause",
+    "ensures": {
+      "op": "iff",
+      "args": [
+        {
+          "var": "out.stillPassNoted"
+        },
+        {
+          "var": "in.supersededPasses"
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "A superseded proof that still passes against the new code is noted in the receipt"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

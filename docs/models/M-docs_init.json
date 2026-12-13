@@ -1,0 +1,33 @@
+{
+  "name": "docs_init",
+  "inputs": {
+    "gitignore": {
+      "type": "enum",
+      "values": [
+        "none",
+        "existing",
+        "twice"
+      ]
+    }
+  },
+  "outputs": {
+    "docs": {
+      "type": "bool"
+    },
+    "configTracked": {
+      "type": "bool"
+    },
+    "workIgnored": {
+      "type": "bool"
+    },
+    "docsTracked": {
+      "type": "bool"
+    },
+    "keptLines": {
+      "type": "bool"
+    },
+    "once": {
+      "type": "bool"
+    }
+  }
+}

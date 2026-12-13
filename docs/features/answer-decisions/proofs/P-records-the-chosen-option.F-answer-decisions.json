@@ -1,0 +1,38 @@
+{
+  "id": "P-records-the-chosen-option.F-answer-decisions",
+  "slug": "records-the-chosen-option",
+  "name": "The chosen option is recorded",
+  "description": "An accepted answer records the chosen option.",
+  "model": "decision_answer",
+  "subject": "decision_answer",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "not",
+      "args": [
+        {
+          "var": "out.throws"
+        }
+      ]
+    },
+    "ensures": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "out.chosen"
+        },
+        {
+          "var": "in.option"
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "an unknown decision or an option out of range throws",
+    "records the chosen option"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

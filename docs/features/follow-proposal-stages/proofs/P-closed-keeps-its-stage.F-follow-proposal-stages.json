@@ -1,0 +1,51 @@
+{
+  "id": "P-closed-keeps-its-stage.F-follow-proposal-stages",
+  "slug": "closed-keeps-its-stage",
+  "name": "A closed proposal keeps its stage",
+  "description": "A closed proposal that was not applied has the stage it had before it was closed, and says it is closed.",
+  "intent": "P-show-proposal-stages-as-a-graph.I-02",
+  "model": "proposal_stage",
+  "subject": "proposal_stage",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "var": "in.closed"
+    },
+    "ensures": {
+      "op": "and",
+      "args": [
+        {
+          "var": "out.closed"
+        },
+        {
+          "op": "implies",
+          "args": [
+            {
+              "op": "neq",
+              "args": [
+                {
+                  "var": "in.reached"
+                },
+                {
+                  "const": "applied"
+                }
+              ]
+            },
+            {
+              "var": "out.sameAsOpen"
+            }
+          ]
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "A closed proposal",
+    "that it was closed there",
+    "shows the stage it reached"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

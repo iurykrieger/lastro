@@ -1,0 +1,48 @@
+{
+  "id": "P-edits-wait-for-the-review.F-review-intents-like-a-pull-request",
+  "slug": "edits-wait-for-the-review",
+  "name": "Source edits wait until the review is complete",
+  "description": "While the proposal is not approved, the gate is in review and refuses source edits.",
+  "intent": "P-open-review-ui.I-11",
+  "model": "edit_gate",
+  "subject": "edit_gate",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "not",
+      "args": [
+        {
+          "var": "in.approved"
+        }
+      ]
+    },
+    "ensures": {
+      "op": "and",
+      "args": [
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "out.phase"
+            },
+            {
+              "const": "review-pending"
+            }
+          ]
+        },
+        {
+          "op": "not",
+          "args": [
+            {
+              "var": "out.allowEdit"
+            }
+          ]
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

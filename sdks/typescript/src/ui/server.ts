@@ -228,8 +228,8 @@ export function createReviewApi(dir: string, opts: { reviewer?: FoundReviewer } 
       reviewerSource: reviewer.source,
       llm: process.env.ANTHROPIC_API_KEY ? "anthropic" : "handoff",
       features: ws.features(),
-      // The models the Behavior panel draws proofs over (config.json); none when the workspace has no config yet.
-      models: existsSync(join(dir, "config.json")) ? ioModels(ws.config().models) : {},
+      // The models the Behavior panel draws proofs over (docs/models); none when the workspace has no config yet.
+      models: existsSync(join(dir, "config.json")) ? ioModels(ws.models()) : {},
       proposals,
       transcripts: transcriptsOf(dir, proposals),
       // A proposal's proof-run history, appended by `lastro prove` (ws.runs); tolerant while a run is being written.
@@ -388,6 +388,7 @@ export interface ReviewHandlerOptions {
  */
 export function createReviewHandler(dir: string, opts: ReviewHandlerOptions = {}) {
   const api = createReviewApi(dir);
+  const ws = openWorkspace(dir);
   const app = opts.app ? resolve(opts.app) : undefined;
   const clients = new Set<ServerResponse>();
   const watchers = new Map<string, FSWatcher>();
@@ -405,10 +406,13 @@ export function createReviewHandler(dir: string, opts: ReviewHandlerOptions = {}
    * reporting its files while they are replaced or deleted). New folders are picked up as they appear.
    */
   function startWatching() {
-    for (const d of [dir, join(dir, "features"), join(dir, "proof"), join(dir, "proposals")]) {
+    const features = ws.doc("features");
+    const featureDirs = existsSync(features) ? readdirSync(features).filter((x) => !x.includes(".")).map((x) => join(features, x)) : [];
+    const roots = [dir, ws.doc(), features, join(dir, "proposals")];
+    for (const d of [...roots, ...featureDirs.flatMap((f) => [f, join(f, "proofs")]), ws.doc("models"), ws.doc("proposals")]) {
       if (watchers.has(d) || !existsSync(d)) continue;
       const w = watch(d, () => {
-        if (d === dir) startWatching();
+        if (roots.includes(d)) startWatching();
         notify();
       });
       w.on("error", () => {

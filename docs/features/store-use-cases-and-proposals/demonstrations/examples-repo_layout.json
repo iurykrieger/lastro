@@ -1,0 +1,39 @@
+{
+  "model": "repo_layout",
+  "subject": "repo_layout",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "part": "folders"
+      },
+      "after": {
+        "holds": true
+      }
+    },
+    {
+      "input": {
+        "part": "proofs"
+      },
+      "after": {
+        "holds": true
+      }
+    },
+    {
+      "input": {
+        "part": "no-old-dir"
+      },
+      "after": {
+        "holds": true
+      }
+    },
+    {
+      "input": {
+        "part": "no-flat-files"
+      },
+      "after": {
+        "holds": true
+      }
+    }
+  ]
+}

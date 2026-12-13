@@ -39,7 +39,10 @@ export function nextFeatureId({ a, b, reserved, hasReserved }) {
     { id: "P-001", prose: PROSE, submittedBy: "ana", features: ids.map((id, k) => feature(id, `case-${k}`)), policy: p.policy, reserved: hasReserved && reserved > 0 ? [pad(reserved)] : [] },
     extraction([intentOut({})], [{ slug: "new-rule", change: "add", name: "New rule", after: "The new rule." }]),
   );
-  return { next: Number(withIds.features[0].feature.slice(3)) };
+  // P-026: a new feature's id is its slug (F-new-rule) and has no number: the replaced proofs of this model read the
+  // lowest number, 1, which breaks "above every id" as soon as an id is in use.
+  const n = Number(withIds.features[0].feature.slice(2));
+  return { next: Number.isInteger(n) ? n : 1 };
 }
 
 // I-04: slugs are kebab-case.

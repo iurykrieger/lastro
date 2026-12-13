@@ -1,0 +1,59 @@
+{
+  "id": "P-asks-agent-to-open.F-review-intents-like-a-pull-request",
+  "slug": "asks-agent-to-open",
+  "name": "The agent is asked to open the page in its own browser",
+  "description": "The agent is asked to open the page in its app's browser exactly when the UI started for something new and the agent has a browser of its own.",
+  "intent": "P-open-review-ui.I-06",
+  "model": "review_ui_open",
+  "subject": "review_ui_open",
+  "check": {
+    "kind": "clause",
+    "ensures": {
+      "op": "iff",
+      "args": [
+        {
+          "var": "out.asksAgent"
+        },
+        {
+          "op": "and",
+          "args": [
+            {
+              "op": "and",
+              "args": [
+                {
+                  "var": "in.fresh"
+                },
+                {
+                  "op": "not",
+                  "args": [
+                    {
+                      "var": "in.off"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "var": "in.starts"
+            },
+            {
+              "op": "eq",
+              "args": [
+                {
+                  "var": "in.browser"
+                },
+                {
+                  "const": "agent"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

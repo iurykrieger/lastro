@@ -1,0 +1,40 @@
+{
+  "name": "feature_folder",
+  "inputs": {
+    "layout": {
+      "type": "enum",
+      "values": [
+        "folder",
+        "old-file",
+        "nested"
+      ]
+    },
+    "rewrite": {
+      "type": "bool"
+    }
+  },
+  "outputs": {
+    "features": {
+      "type": "int",
+      "min": 0,
+      "max": 2
+    },
+    "loaded": {
+      "type": "int",
+      "min": 0,
+      "max": 1
+    },
+    "featureJson": {
+      "type": "bool"
+    },
+    "proofInFolder": {
+      "type": "bool"
+    },
+    "proofHasFeature": {
+      "type": "bool"
+    },
+    "oldDir": {
+      "type": "bool"
+    }
+  }
+}

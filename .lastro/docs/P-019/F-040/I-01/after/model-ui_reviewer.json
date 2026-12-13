@@ -1,8 +1,0 @@
-{
-  "model": "ui_reviewer",
-  "fields": {
-    "in.name": "enum[\"Iury\",\"ana\",\"claude\",\"Codex\",\"agent\",\"bot\"]",
-    "out.defaultFromEnv": "bool",
-    "out.recorded": "bool"
-  }
-}

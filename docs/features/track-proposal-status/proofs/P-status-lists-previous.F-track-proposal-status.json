@@ -1,0 +1,30 @@
+{
+  "id": "P-status-lists-previous.F-track-proposal-status",
+  "slug": "status-lists-previous",
+  "name": "lastro status lists the previous wording",
+  "description": "lastro status lists an intent's previous wording exactly when it came back to review.",
+  "intent": "P-keep-approved-intents.I-07",
+  "model": "previous_everywhere",
+  "subject": "previous_everywhere",
+  "check": {
+    "kind": "clause",
+    "ensures": {
+      "op": "iff",
+      "args": [
+        {
+          "var": "out.listed"
+        },
+        {
+          "var": "in.hasPrevious"
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "lastro status <proposal> lists each intent that came back to review with its previous wording"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

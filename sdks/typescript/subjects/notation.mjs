@@ -163,7 +163,7 @@ export function receiptNotation({ kind, quoted }) {
   return { codeBlock: receipt.includes(block), symbolLine: /; ensures |; expect |⇒|∧/.test(receipt) };
 }
 
-// I-14: lastro show prints one proof from .lastro/proof/ or a proposal; --json adds the map; an unknown id exits 1.
+// I-14: lastro show prints one proof from a feature's proofs/ or a proposal; --json adds the map; an unknown id exits 1.
 export async function showCommand({ where, json }) {
   const { main } = await import("../dist/src/cli.js");
   const { openWorkspace } = await import("../dist/src/workspace.js");
@@ -209,16 +209,20 @@ export function promptNotation({ step }) {
 // I-06: the Go and .NET CLIs print the same notation as the TypeScript one, for a proof of this repository.
 export function sdkParity({ cli }) {
   const root = new URL("../../../", import.meta.url).pathname;
-  const id = "P-001.PF-01";
-  const dir = join(mkdtempSync(join(tmpdir(), "lastro-parity-")), ".lastro");
+  const id = "P-free.F-fee";
+  const repo = mkdtempSync(join(tmpdir(), "lastro-parity-"));
+  const dir = join(repo, ".lastro");
   mkdirSync(dir, { recursive: true });
   const model = { name: "shipping", inputs: { subtotal: { type: "int", min: 0, max: 200, label: 'order "subtotal"' }, member: { type: "bool" }, tier: { type: "enum", values: ["gold", "basic"] } }, outputs: { fee: { type: "int", min: 0, max: 50 } } };
-  writeFileSync(join(dir, "config.json"), JSON.stringify({ models: { shipping: model }, subjects: {}, review: { approvals: 1 } }));
-  mkdirSync(join(dir, "features"), { recursive: true });
-  mkdirSync(join(dir, "proof"), { recursive: true });
-  writeFileSync(join(dir, "features", "F-001-fee.json"), JSON.stringify({ id: "F-001", slug: "fee", name: "Fee", description: "Gold members never pay.", history: [] }));
+  // The docs/ layout (P-026): the model in docs/models, the feature in docs/features/fee/ with its proof.
+  writeFileSync(join(dir, "config.json"), JSON.stringify({ subjects: {}, review: { approvals: 1 } }));
+  mkdirSync(join(repo, "docs", "models"), { recursive: true });
+  writeFileSync(join(repo, "docs", "models", "M-shipping.json"), JSON.stringify(model));
+  const folder = join(repo, "docs", "features", "fee");
+  mkdirSync(join(folder, "proofs"), { recursive: true });
+  writeFileSync(join(folder, "F-fee.json"), JSON.stringify({ id: "F-fee", slug: "fee", name: "Fee", description: "Gold members never pay.", history: [] }));
   const check = { kind: "clause", requires: op("and", op("in", v("in.tier"), c("gold")), op("or", v("in.member"), op("ge", v("in.subtotal"), c(100.5)))), ensures: op("eq", v("out.fee"), op("ite", v("in.member"), c(0), op("sub", c(25), op("sub", c(2), c(1))))), assumptions: [] };
-  writeFileSync(join(dir, "proof", `${id}-free.json`), JSON.stringify({ id, slug: "free", name: "Free", description: "Free.", feature: "F-001", model: "shipping", subject: "shipping", check, because: ["Gold", "members", "never pay"], status: "passed" }));
+  writeFileSync(join(folder, "proofs", `${id}.json`), JSON.stringify({ id, slug: "free", name: "Free", description: "Free.", model: "shipping", subject: "shipping", check, because: ["Gold", "members", "never pay"], status: "passed" }));
   const ts = spawnSync(process.execPath, [join(root, "sdks/typescript/dist/src/cli.js"), "show", id, "--dir", dir], { encoding: "utf8" });
   const other =
     cli === "go"
@@ -244,7 +248,7 @@ export async function pluginReviewNotation({ replaces, derived }) {
   const { renderReview } = await import("../../../plugins/lastro/scripts/lib.mjs");
   const root = mkdtempSync(join(tmpdir(), "lastro-review-"));
   const dir = join(root, ".lastro");
-  mkdirSync(join(dir, "proof"), { recursive: true });
+  mkdirSync(dir, { recursive: true });
   const toy = { name: "toy", inputs: { member: { type: "bool" } }, outputs: { fee: { type: "int", min: 0, max: 5 } } };
   writeFileSync(join(dir, "config.json"), JSON.stringify({ models: { toy }, subjects: {}, review: { approvals: 1 } }));
   const check = { kind: "clause", requires: v("in.member"), ensures: op("eq", v("out.fee"), c(0)), assumptions: [] };

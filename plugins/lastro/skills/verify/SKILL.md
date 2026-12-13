@@ -16,13 +16,13 @@ When a proof fails:
 1. Read the counterexample: the input, what the code returned, and the proof it breaks. A failing feature proof is
    a regression: behavior that must keep working, even if the change did not mean to touch it.
 2. Fix the code so the proof holds for every input, without breaking the others. Read the approved intent and the
-   feature's new description in `.lastro/proposals/<P>-<slug>.json` when the proof alone is not enough.
-3. Never edit the files in `.lastro/proposals/` (except the prose `.md`) or `.lastro/features/`, and never weaken a
+   feature's new description in `.lastro/proposals/<P>.json` when the proof alone is not enough.
+3. Never edit the files in `.lastro/proposals/`, `docs/features/` or `docs/models/` (only the prose of `docs/proposals/<P>.md`, above its marker line), and never weaken a
    test or the model to get green. If you believe an intent or a proof is wrong, stop and tell the user: changing
    it is a review of the proposal (`propose` skill) that they make.
 4. Prove again.
 
 `≈ evidenced` is not `✓ proved`: say so when you report. Intents beyond proof need the user's sign-off; list them.
 A replaced proof that still passes means the behavior it guarded may not have changed: mention it. When every proof
-passes, show the board and the receipt (`.lastro/proposals/<P>-<slug>.receipt.md`): it goes in the pull request
+passes, show the board and the receipt (`.lastro/proposals/<P>.receipt.md`): it goes in the pull request
 description, and the user applies the proposal with `<cli> apply <P>`.

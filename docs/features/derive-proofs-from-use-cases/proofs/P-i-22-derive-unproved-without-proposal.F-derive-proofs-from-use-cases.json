@@ -1,0 +1,75 @@
+{
+  "id": "P-i-22-derive-unproved-without-proposal.F-derive-proofs-from-use-cases",
+  "slug": "i-22-derive-unproved-without-proposal",
+  "name": "Unproved features get proofs without a proposal (as features)",
+  "description": "After the rename to features, this still holds: Without ids, every feature with no passed proof that the models express gets a proof, with no proposal.",
+  "intent": "P-features-replace-use-cases.I-22",
+  "model": "feature_derive",
+  "subject": "feature_derive",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "not",
+      "args": [
+        {
+          "var": "in.explicit"
+        }
+      ]
+    },
+    "ensures": {
+      "op": "and",
+      "args": [
+        {
+          "op": "not",
+          "args": [
+            {
+              "var": "out.needsProposal"
+            }
+          ]
+        },
+        {
+          "op": "not",
+          "args": [
+            {
+              "var": "out.refused"
+            }
+          ]
+        },
+        {
+          "op": "iff",
+          "args": [
+            {
+              "var": "out.derived"
+            },
+            {
+              "op": "and",
+              "args": [
+                {
+                  "op": "not",
+                  "args": [
+                    {
+                      "var": "in.hasPassed"
+                    }
+                  ]
+                },
+                {
+                  "var": "in.expressible"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "the behavior itself does not change",
+    "the behavior itself does not change",
+    "the behavior itself does not change",
+    "the behavior itself does not change"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

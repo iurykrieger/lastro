@@ -2,7 +2,7 @@ package lastro
 
 // Proofs derived straight from the established features (`lastro-go derive --features`), ported from the TS
 // SDK's feature-proofs.ts. A feature's description was already reviewed: these proofs need no proposal and no
-// intents. They are numbered inside their feature (F-003.PF-01), start pending, and become regression tests once
+// intents. Each is named by its slug and its feature (P-<proof-slug>.F-<feature-slug>), starts pending, and becomes a regression test once
 // they pass. A failing one goes to the user, never back to the code.
 
 import (
@@ -11,14 +11,13 @@ import (
 	"fmt"
 	"regexp"
 	"sort"
-	"strconv"
 	"strings"
 )
 
 // FeatureFeedbackNote is printed with every failing feature proof.
 const FeatureFeedbackNote = "These proofs come from the features' own descriptions, and the code is the reference: a failing one means the description is wrong (change it with a proposal) or the code has a bug the user decides about. Do not change the code to make it pass."
 
-var featureIDPattern = regexp.MustCompile(`^F-\d+$`)
+var featureIDPattern = regexp.MustCompile(`^F-[a-z0-9]+(-[a-z0-9]+)*$`)
 
 // PassedProofs is a feature's passed proofs: its regression tests. Pending and failed ones are not.
 func PassedProofs(u Feature) []ProofEntry {
@@ -118,19 +117,6 @@ type FeatureDerivation struct {
 	Unprovable []Unprovable
 }
 
-func nextProofNumber(u Feature) int {
-	re := regexp.MustCompile(`^` + regexp.QuoteMeta(u.ID) + `\.PF-(\d+)$`)
-	max := 0
-	for _, x := range u.Proofs {
-		if m := re.FindStringSubmatch(x.ID); m != nil {
-			if n, _ := strconv.Atoi(m[1]); n > max {
-				max = n
-			}
-		}
-	}
-	return max + 1
-}
-
 // ProofsFromFeatures checks the derive step's answer for targets and attaches the pending proofs (see the TS SDK's
 // proofsFromFeatures).
 func ProofsFromFeatures(features []Feature, targets []string, setup ProofSetup, out FeatureDeriveOut) (FeatureDerivation, error) {
@@ -152,10 +138,6 @@ func ProofsFromFeatures(features []Feature, targets []string, setup ProofSetup, 
 			problems = append(problems, "no feature "+t)
 		}
 	}
-	next := map[string]int{}
-	for id, u := range byID {
-		next[id] = nextProofNumber(u)
-	}
 	slugs := map[string]map[string]bool{}
 	derived := []ProofEntry{}
 	for _, d := range out.Proofs {
@@ -168,8 +150,12 @@ func ProofsFromFeatures(features []Feature, targets []string, setup ProofSetup, 
 			problems = append(problems, fmt.Sprintf("proof %q: %s is not one of the features to prove (%s)", d.Slug, d.Feature, t))
 			continue
 		}
-		pid := u.ID + ".PF-" + pad(next[u.ID], 2)
-		next[u.ID]++
+		pid := ProofIDOf(d.Slug, u.ID)
+		for _, x := range PassedProofs(u) {
+			if x.ID == pid {
+				problems = append(problems, fmt.Sprintf("%s: %s already has a proof with slug %q", pid, u.ID, d.Slug))
+			}
+		}
 		if !SlugPattern.MatchString(d.Slug) {
 			problems = append(problems, fmt.Sprintf("%s: slug %q is not kebab-case", pid, d.Slug))
 		}
@@ -350,4 +336,26 @@ func sortedProofFiles(names []string) []string {
 	out := append([]string{}, names...)
 	sort.Strings(out)
 	return out
+}
+
+// proofFileEntry is a proof as its feature's folder stores it: the folder names the feature, so the file does not.
+type proofFileEntry struct {
+	ID          string     `json:"id"`
+	Slug        string     `json:"slug"`
+	Name        string     `json:"name"`
+	Description string     `json:"description"`
+	Intent      string     `json:"intent,omitempty"`
+	Model       string     `json:"model"`
+	Subject     string     `json:"subject"`
+	Check       ProofCheck `json:"check"`
+	Because     []string   `json:"because,omitempty"`
+	Replaces    []string   `json:"replaces,omitempty"`
+	Status      string     `json:"status"`
+	Verdict     string     `json:"verdict,omitempty"`
+	Evidence    string     `json:"evidence,omitempty"`
+}
+
+// ProofFile is the content of a proof's file in its feature's proofs/ folder: every field but the feature.
+func ProofFile(pr ProofEntry) any {
+	return proofFileEntry{pr.ID, pr.Slug, pr.Name, pr.Description, pr.Intent, pr.Model, pr.Subject, pr.Check, pr.Because, pr.Replaces, pr.Status, pr.Verdict, pr.Evidence}
 }

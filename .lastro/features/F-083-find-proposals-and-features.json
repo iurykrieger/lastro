@@ -1,9 +1,0 @@
-{
-  "id": "F-083",
-  "slug": "find-proposals-and-features",
-  "name": "Find proposals and features",
-  "description": "The review app's proposals page has a search field over each proposal's id, name, description, prose and its intents' names and descriptions, with combinable filters by stage (proposed, in review, implementing, testing, done, closed), waiting for the current reviewer, submitter and touched feature. The features page searches ids, names, descriptions and proof names, with combinable filters by proofs (proved, without proofs, failing in the last run), changing (touched by an open proposal) and proposal. Results update as the reviewer types; each filter choice shows its count; search and filters live in the page's address (reload, share and back keep them); one button clears them; an empty result names the search and filters that gave it; / focuses the search while Ctrl+K keeps the command palette. Everything runs in the browser over the loaded workspace and writes nothing to .lastro/.",
-  "history": [
-    "P-016"
-  ]
-}

@@ -1,21 +1,28 @@
 /**
- * The `.lastro/` workspace on disk (Node only): config, features and proposals.
+ * The workspace on disk (Node only). What is versioned is `.lastro/config.json` and the `docs/` folder next to
+ * `.lastro/` (`docs` in config.json names another); the rest of `.lastro/` is each machine's work in progress.
  *
- *   .lastro/config.json                       models, subjects and the review policy
- *   .lastro/features/<id>-<slug>.json         one file per feature (id, slug, name, description, history)
- *   .lastro/proof/<proof-id>-<slug>.json      one file per proof of a feature, found by its `feature`
- *   .lastro/proposals/<id>-<slug>.md          a proposal's prose
- *   .lastro/proposals/<id>-<slug>.json        a proposal
- *   .lastro/proposals/<id>-<slug>.receipt.md  its last receipt
- *   .lastro/proposals/<id>-<slug>.runs.jsonl  every prove run, one JSON line each (time, commit, outcomes)
- *   .lastro/proposals/<id>-<slug>.stages.jsonl  every change of stage, one JSON line each (stage, time)
- *   .lastro/llm/                              LLM handoff requests and answers
+ *   .lastro/config.json                                   subjects, the review policy and the docs folder (versioned)
+ *   docs/features/index.json                              the feature map: each feature, its surfaces and dependencies
+ *   docs/features/<feature-slug>/F-<feature-slug>.json    a feature: id, slug, name, description, history
+ *   docs/features/<feature-slug>/demonstrations/          the demonstrations of its current state
+ *   docs/features/<feature-slug>/proofs/P-<proof-slug>.F-<feature-slug>.json   one file per regression proof
+ *   docs/proposals/P-<proposal-slug>.md                   a proposal's prose and intents, and what it changed once applied
+ *   docs/demonstrations/D-<kind>.md                       how this repository demonstrates one kind
+ *   docs/models/M-<model-name>.json                       one model per file
+ *   .lastro/proposals/P-<proposal-slug>.json              a proposal's record: intents, review, proofs (local)
+ *   .lastro/proposals/P-<proposal-slug>.receipt.md        its last receipt (local)
+ *   .lastro/proposals/P-<proposal-slug>.runs.jsonl        every prove run, one JSON line each (local)
+ *   .lastro/proposals/P-<proposal-slug>.stages.jsonl      every change of stage, one JSON line each (local)
+ *   .lastro/docs/                                         before and after snapshots (local)
+ *   .lastro/llm/                                          LLM handoff requests and answers (local)
  */
 import { execFileSync } from "node:child_process";
-import { appendFileSync, existsSync, mkdirSync, readdirSync, readFileSync, unlinkSync, writeFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { PROPOSAL_STAGES, fileNameOf, nextId, proposalStage, readPolicy, type ProposalStage, type ProofEntry, type Proposal, type ProposalPolicy, type ProposalRun, type Feature } from "./proposal.js";
+import { appendFileSync, copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, unlinkSync, writeFileSync } from "node:fs";
+import { basename, dirname, join } from "node:path";
+import { PROPOSAL_STAGES, fileNameOf, proposalStage, readPolicy, type ProposalStage, type ProofEntry, type Proposal, type ProposalPolicy, type ProposalRun, type Feature } from "./proposal.js";
 import type { Model } from "./types.js";
+import { proposalMarkdown } from "./proposal-doc.js";
 import type { MachineModel } from "./machine.js";
 import type { DriverConfig } from "./drive.js";
 
@@ -34,6 +41,8 @@ export interface WorkspaceConfig {
   drivers?: DriverConfig;
   /** The SMT solver for spaces too large to enumerate (see solver.ts): a command reading SMT-LIB 2 on stdin. */
   smt?: { command?: string; timeoutMs?: number };
+  /** The versioned documentation folder, relative to the folder that holds the workspace (default "docs"). */
+  docs?: string;
 }
 
 /** Files of the intent-artifact/v0 workspace, which proposal/v1 refuses. */
@@ -41,7 +50,49 @@ export const LEGACY_FILES = ["intents.json", "spec.json", "proof.json"];
 
 export class WorkspaceError extends Error {}
 
-/** One line of `<id>-<slug>.runs.jsonl`: a prove run, when it happened and on which commit. */
+/** A feature folder's name: its slug. */
+const FEATURE_DIR = /^[a-z0-9]+(-[a-z0-9]+)*$/;
+
+/** The lines `lastro init` puts in .gitignore: everything in the workspace but config.json stays local. */
+export const GITIGNORE_LINES = (ws: string) => [`${ws}/*`, `!${ws}/config.json`];
+
+/** A feature's F-<slug>.json: every field but its proofs (in proofs/) and its links (in the map), in the same order in every SDK. */
+export function featureFile(u: Feature): Omit<Feature, "proofs" | "surfaces" | "dependsOn"> {
+  return { id: u.id, slug: u.slug, name: u.name, description: u.description, history: u.history ?? [] };
+}
+
+/** One feature in docs/features/index.json, the feature map. */
+export interface FeatureMapEntry {
+  id: string;
+  slug: string;
+  name: string;
+  surfaces: NonNullable<Feature["surfaces"]>;
+  dependsOn: string[];
+}
+
+/** The feature index (docs/features/index.json): every feature in id order with its surfaces and dependencies. */
+export function featureIndex(features: Pick<Feature, "id" | "slug" | "name" | "surfaces" | "dependsOn">[]): { features: FeatureMapEntry[] } {
+  return {
+    features: [...features]
+      .sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0))
+      .map((u) => ({ id: u.id, slug: u.slug, name: u.name, surfaces: u.surfaces ?? [], dependsOn: u.dependsOn ?? [] })),
+  };
+}
+
+/** A proof as its feature folder stores it: the folder names the feature, so the file does not. */
+export function proofFile(pr: ProofEntry): Omit<ProofEntry, "feature"> {
+  const o: Record<string, unknown> = { id: pr.id, slug: pr.slug, name: pr.name, description: pr.description };
+  if (pr.intent) o.intent = pr.intent;
+  Object.assign(o, { model: pr.model, subject: pr.subject, check: pr.check });
+  if (pr.because?.length) o.because = pr.because;
+  if (pr.replaces?.length) o.replaces = pr.replaces;
+  o.status = pr.status;
+  if (pr.verdict) o.verdict = pr.verdict;
+  if (pr.evidence) o.evidence = pr.evidence;
+  return o as Omit<ProofEntry, "feature">;
+}
+
+/** One line of `P-<slug>.runs.jsonl`: a prove run, when it happened and on which commit. */
 export interface RunRecord extends ProposalRun {
   /** 1-based, in the order the runs happened. */
   run: number;
@@ -53,7 +104,7 @@ export interface RunRecord extends ProposalRun {
   dirty?: boolean;
 }
 
-/** One line of `<id>-<slug>.stages.jsonl`: the proposal entered a stage (P-017). */
+/** One line of `P-<slug>.stages.jsonl`: the proposal entered a stage (P-017). */
 export interface StageRecord extends ProposalStage {
   /** ISO time. */
   at: string;
@@ -92,78 +143,176 @@ export const writeJson = (p: string, v: unknown) => {
 export function openWorkspace(dir: string) {
   const file = (...parts: string[]) => join(dir, ...parts);
   const listJson = (sub: string) => (existsSync(file(sub)) ? readdirSync(file(sub)).filter((f) => f.endsWith(".json")).sort() : []);
+  const root = dirname(dir);
+  // The last docs folder read: a config.json caught half-written (another process saving it) keeps the one before.
+  let lastDocs = "docs";
+  const docsName = (): string => {
+    if (!existsSync(file("config.json"))) return "docs";
+    try {
+      lastDocs = readJson<{ docs?: string }>(file("config.json")).docs ?? "docs";
+    } catch {
+      /* half-written: keep lastDocs */
+    }
+    return lastDocs;
+  };
+  /** A path inside the versioned docs folder. */
+  const doc = (...parts: string[]) => join(root, docsName(), ...parts);
+  const listDoc = (sub: string, re: RegExp) => (existsSync(doc(sub)) ? readdirSync(doc(sub)).filter((f) => re.test(f)).sort() : []);
 
   const ws = {
     dir,
     file,
+    doc,
     /** The folder module paths in the config are relative to. */
-    root: dirname(dir),
+    root,
 
     exists: () => existsSync(file("config.json")),
 
     /** intents.json, spec.json or proof.json from the old workspace format. */
     legacy: () => LEGACY_FILES.filter((f) => existsSync(file(f))),
 
+    /** The models, one per file in docs/models/M-<name>.json. */
+    models(): Record<string, Model | MachineModel> {
+      const out: Record<string, Model | MachineModel> = {};
+      for (const f of listDoc("models", /^M-.+\.json$/)) {
+        const m = readJson<Model | MachineModel>(doc("models", f));
+        out[m.name] = m;
+      }
+      return out;
+    },
+
     config(): WorkspaceConfig {
       if (!existsSync(file("config.json"))) throw new WorkspaceError(`no workspace at ${dir}: run \`lastro init --model model.json\``);
-      const raw = readJson<{ models?: Record<string, Model | MachineModel>; model?: Model; subjects?: Record<string, SubjectRef>; review?: Partial<ProposalPolicy>; requiredApprovals?: number; drivers?: DriverConfig; smt?: WorkspaceConfig["smt"] }>(file("config.json"));
-      const models = { ...(raw.models ?? {}) };
-      if (raw.model && !models[raw.model.name]) models[raw.model.name] = raw.model; // the v0 `model` key is still read
-      return { models, subjects: raw.subjects ?? {}, review: readPolicy(raw), ...(raw.drivers ? { drivers: raw.drivers } : {}), ...(raw.smt ? { smt: raw.smt } : {}) };
+      const raw = readJson<{ subjects?: Record<string, SubjectRef>; review?: Partial<ProposalPolicy>; requiredApprovals?: number; drivers?: DriverConfig; smt?: WorkspaceConfig["smt"]; docs?: string }>(file("config.json"));
+      return {
+        models: ws.models(),
+        subjects: raw.subjects ?? {},
+        review: readPolicy(raw),
+        ...(raw.drivers ? { drivers: raw.drivers } : {}),
+        ...(raw.smt ? { smt: raw.smt } : {}),
+        ...(raw.docs ? { docs: raw.docs } : {}),
+      };
     },
 
+    /** Write config.json (without the models) and each model to docs/models/M-<name>.json, deleting the model files it no longer has. */
     writeConfig(c: WorkspaceConfig) {
-      writeJson(file("config.json"), c);
+      const { models, ...rest } = c;
+      writeJson(file("config.json"), rest);
+      const keep = new Set<string>();
+      for (const m of Object.values(models)) {
+        const f = `M-${m.name}.json`;
+        keep.add(f);
+        writeJson(doc("models", f), m);
+      }
+      for (const f of listDoc("models", /^M-.+\.json$/)) if (!keep.has(f)) unlinkSync(doc("models", f));
     },
 
-    /** Every proof file in .lastro/proof/, with the file it came from. */
+    /** The folder of a feature: `docs/features/<slug>/`. */
+    featureDir: (u: { slug: string }) => doc("features", u.slug),
+
+    /** The feature folders, in name order. Features are flat: only `<slug>/F-<slug>.json` directly under features/ counts. */
+    featureDirs(): string[] {
+      if (!existsSync(doc("features"))) return [];
+      return readdirSync(doc("features"))
+        .filter((d) => FEATURE_DIR.test(d) && statSync(doc("features", d)).isDirectory() && existsSync(doc("features", d, `F-${d}.json`)))
+        .sort();
+    },
+
+    /** The feature map, docs/features/index.json, by feature id. */
+    map(): Map<string, FeatureMapEntry> {
+      const path = doc("features", "index.json");
+      const m = existsSync(path) ? readJson<{ features?: FeatureMapEntry[] }>(path) : {};
+      return new Map((m.features ?? []).map((e) => [e.id, e]));
+    },
+
+    /** Every proof file of every feature, with the file it came from. A proof belongs to the feature whose folder holds it. */
     proofFiles(): { file: string; proof: ProofEntry }[] {
-      return listJson("proof").map((f) => ({ file: file("proof", f), proof: readJson<ProofEntry>(file("proof", f)) }));
-    },
-
-    /**
-     * The features, each with its proofs from .lastro/proof/. A feature file that still carries a `proofs` list
-     * (written before proofs had their own files) is read as before; a proof file with the same id wins.
-     */
-    features(): Feature[] {
-      const files = ws.proofFiles().map((x) => x.proof);
-      return listJson("features").map((f) => {
-        const { proofs: embedded, ...u } = readJson<Feature & { proofs?: ProofEntry[] }>(file("features", f));
-        const own = files.filter((x) => x.feature === u.id);
-        const ids = new Set(own.map((x) => x.id));
-        return { ...u, proofs: [...(embedded ?? []).filter((x) => !ids.has(x.id)), ...own] } as Feature;
+      return ws.featureDirs().flatMap((d) => {
+        const u = readJson<{ id: string }>(doc("features", d, `F-${d}.json`));
+        const pdir = doc("features", d, "proofs");
+        const names = existsSync(pdir) ? readdirSync(pdir).filter((f) => f.endsWith(".json")).sort() : [];
+        return names.map((f) => ({ file: join(pdir, f), proof: { ...readJson<Omit<ProofEntry, "feature">>(join(pdir, f)), feature: u.id } as ProofEntry }));
       });
     },
 
-    /** Write a feature without its proofs, each proof to its own file, and delete the files of proofs it no longer has. */
-    writeFeature(u: Feature) {
-      const { proofs, ...rest } = u;
-      writeJson(file("features", fileNameOf(u)), rest);
-      const keep = new Set<string>();
-      for (const pr of proofs) {
-        const path = file("proof", fileNameOf(pr));
-        keep.add(path);
-        writeJson(path, pr);
-      }
-      for (const x of ws.proofFiles()) if (x.proof.feature === u.id && !keep.has(x.file)) unlinkSync(x.file);
+    /** The features, each with the proofs in its folder's proofs/ and its surfaces and dependencies from the map. */
+    features(): Feature[] {
+      const files = ws.proofFiles();
+      const map = ws.map();
+      return ws.featureDirs().map((d) => {
+        const u = readJson<Omit<Feature, "proofs">>(doc("features", d, `F-${d}.json`));
+        const links = map.get(u.id);
+        return {
+          ...u,
+          ...(links?.surfaces.length ? { surfaces: links.surfaces } : {}),
+          ...(links?.dependsOn.length ? { dependsOn: links.dependsOn } : {}),
+          proofs: files.filter((x) => x.proof.feature === u.id).map((x) => x.proof),
+        } as Feature;
+      });
     },
 
+    /** Rewrite docs/features/index.json from the features on disk. */
+    writeMap() {
+      writeJson(doc("features", "index.json"), featureIndex(ws.features()));
+    },
+
+    /** Write a feature's folder: F-<slug>.json, each proof to proofs/, deleting the proof files it no longer has; then the map. */
+    writeFeature(u: Feature) {
+      const { proofs } = u;
+      const fdir = ws.featureDir(u);
+      writeJson(join(fdir, `F-${u.slug}.json`), featureFile(u));
+      const keep = new Set<string>();
+      for (const pr of proofs) {
+        const path = join(fdir, "proofs", fileNameOf(pr));
+        keep.add(path);
+        writeJson(path, proofFile(pr));
+      }
+      const proofsDir = join(fdir, "proofs");
+      if (existsSync(proofsDir)) for (const f of readdirSync(proofsDir)) if (f.endsWith(".json") && !keep.has(join(proofsDir, f))) unlinkSync(join(proofsDir, f));
+      const map = ws.map();
+      map.set(u.id, { id: u.id, slug: u.slug, name: u.name, surfaces: u.surfaces ?? [], dependsOn: u.dependsOn ?? [] });
+      writeJson(doc("features", "index.json"), featureIndex([...map.values()]));
+    },
+
+    /** Delete a feature's whole folder, its proofs and demonstrations with it, and its entry in the map. */
     removeFeature(u: { id: string; slug: string }) {
-      const p = file("features", fileNameOf(u));
-      if (existsSync(p)) unlinkSync(p);
-      for (const x of ws.proofFiles()) if (x.proof.feature === u.id) unlinkSync(x.file);
+      rmSync(ws.featureDir(u), { recursive: true, force: true });
+      const map = ws.map();
+      map.delete(u.id);
+      writeJson(doc("features", "index.json"), featureIndex([...map.values()]));
+    },
+
+    /** Replace a feature's demonstrations/ with these files (the after of the proposal that changed it). */
+    writeDemonstrations(u: { slug: string }, files: string[]) {
+      const ddir = join(ws.featureDir(u), "demonstrations");
+      rmSync(ddir, { recursive: true, force: true });
+      for (const f of files) {
+        mkdirSync(ddir, { recursive: true });
+        copyFileSync(f, join(ddir, f.split(/[\\/]/).pop()!));
+      }
+    },
+
+    /** Start the docs folder (an empty feature map) and keep the rest of the workspace out of git: config.json stays versioned. */
+    initDocs() {
+      if (!existsSync(doc("features", "index.json"))) writeJson(doc("features", "index.json"), featureIndex([]));
+      for (const sub of ["proposals", "models", "demonstrations"]) mkdirSync(doc(sub), { recursive: true });
+      const path = join(root, ".gitignore");
+      const have = existsSync(path) ? readFileSync(path, "utf8") : "";
+      const lines = have.split(/\r?\n/);
+      const missing = GITIGNORE_LINES(basename(dir)).filter((l) => !lines.includes(l));
+      if (missing.length) writeFileSync(path, have + (have && !have.endsWith("\n") ? "\n" : "") + missing.join("\n") + "\n");
+    },
+
+    /** The demonstration guides, docs/demonstrations/D-<kind>.md, by kind. */
+    guides(): Record<string, string> {
+      return Object.fromEntries(listDoc("demonstrations", /^D-.+\.md$/).map((f) => [f.slice(2, -3), readFileSync(doc("demonstrations", f), "utf8")]));
     },
 
     proposals(): Proposal[] {
       return listJson("proposals").map((f) => readJson<Proposal>(file("proposals", f)));
     },
 
-    nextProposalId(): string {
-      const ids = existsSync(file("proposals")) ? readdirSync(file("proposals")).map((f) => f.match(/^(P-\d+)-/)?.[1]).filter((x): x is string => !!x) : [];
-      return nextId("P", ids);
-    },
-
-    /** A proposal by id ("P-001", "1") or slug; without one, the latest that is not applied or closed. */
+    /** A proposal by id (`P-<slug>`) or slug; without one, the latest that is not applied or closed. */
     proposal(ref?: string): Proposal {
       const all = ws.proposals();
       if (!ref) {
@@ -172,25 +321,28 @@ export function openWorkspace(dir: string) {
         if (!last) throw new WorkspaceError("no open proposal: run `lastro propose <prose-file>`");
         return last;
       }
-      const id = /^\d+$/.test(ref) ? `P-${ref.padStart(3, "0")}` : ref;
-      const p = all.find((x) => x.id === id || x.slug === ref);
+      const p = all.find((x) => x.id === ref || x.slug === ref);
       if (!p) throw new WorkspaceError(`no proposal ${ref}`);
       return p;
     },
 
-    proposalPath: (p: { id: string; slug: string }, ext = ".json") => file("proposals", `${p.id}-${p.slug}${ext}`),
+    /** A proposal's local file (`.lastro/proposals/P-<slug><ext>`); its prose, `.md`, is the versioned `docs/proposals/P-<slug>.md`. */
+    proposalPath: (p: { id: string }, ext = ".json") => (ext === ".md" ? doc("proposals", `${p.id}.md`) : file("proposals", `${p.id}${ext}`)),
 
-    /** Write a proposal, and log its stage in `<id>-<slug>.stages.jsonl` when the stage changed. */
+    /** Write a proposal, and log its stage in `P-<slug>.stages.jsonl` when the stage changed. */
     writeProposal(p: Proposal) {
       const path = ws.proposalPath(p);
       const before = existsSync(path) ? readJson<Proposal>(path) : undefined;
       writeJson(path, p);
+      const md = ws.proposalPath(p, ".md");
+      mkdirSync(dirname(md), { recursive: true });
+      writeFileSync(md, proposalMarkdown(p));
       const record = stageRecord(before, p, new Date().toISOString());
       if (record) appendFileSync(ws.proposalPath(p, ".stages.jsonl"), JSON.stringify(record) + "\n");
     },
 
     /** Every stage a proposal entered since its stages were logged, oldest first. */
-    stages(p: { id: string; slug: string }): StageRecord[] {
+    stages(p: { id: string }): StageRecord[] {
       const path = ws.proposalPath(p, ".stages.jsonl");
       if (!existsSync(path)) return [];
       return readFileSync(path, "utf8")
@@ -200,7 +352,7 @@ export function openWorkspace(dir: string) {
     },
 
     /** Every prove run of a proposal, oldest first. */
-    runs(p: { id: string; slug: string }): RunRecord[] {
+    runs(p: { id: string }): RunRecord[] {
       const path = ws.proposalPath(p, ".runs.jsonl");
       if (!existsSync(path)) return [];
       return readFileSync(path, "utf8")
@@ -210,7 +362,7 @@ export function openWorkspace(dir: string) {
     },
 
     /** Append a prove run, stamped with the time and the git commit. Timestamps live only here, never in hashed files. */
-    appendRun(p: { id: string; slug: string }, run: ProposalRun): RunRecord {
+    appendRun(p: { id: string }, run: ProposalRun): RunRecord {
       const commit = git(ws.root, "rev-parse", "HEAD");
       const dirty = commit !== undefined && !!git(ws.root, "status", "--porcelain");
       const record: RunRecord = {

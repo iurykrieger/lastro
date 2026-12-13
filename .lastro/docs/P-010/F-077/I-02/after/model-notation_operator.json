@@ -1,7 +1,0 @@
-{
-  "model": "notation_operator",
-  "fields": {
-    "in.op": "enum[\"and\",\"or\",\"not\",\"ite\",\"implies\",\"iff\",\"eq\",\"neq\",\"lt\",\"le\",\"gt\",\"ge\",\"add\",\"sub\",\"mul\",\"in\",\"call\",\"input\",\"output\"]",
-    "out.form": "enum[\"and\",\"or\",\"not\",\"if then else\",\"implies\",\"exactly when\",\"=\",\"!=\",\"<\",\"<=\",\">\",\">=\",\"+\",\"-\",\"*\",\"is one of\",\"name(args)\",\"input.<name>\",\"output.<name>\",\"none\"]"
-  }
-}

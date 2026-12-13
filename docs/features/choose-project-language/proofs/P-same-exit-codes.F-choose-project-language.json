@@ -1,0 +1,30 @@
+{
+  "id": "P-same-exit-codes.F-choose-project-language",
+  "slug": "same-exit-codes",
+  "name": "Same exit codes in every language",
+  "description": "A failing command exits with the same code whatever the language.",
+  "intent": "P-choose-project-language.I-08",
+  "model": "language_cli_messages",
+  "subject": "language_cli_messages",
+  "check": {
+    "kind": "clause",
+    "ensures": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "out.exit"
+        },
+        {
+          "const": 2
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "the wire format"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

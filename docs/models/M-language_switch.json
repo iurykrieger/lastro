@@ -1,0 +1,31 @@
+{
+  "name": "language_switch",
+  "inputs": {
+    "from": {
+      "type": "enum",
+      "values": [
+        "en-US",
+        "pt-BR"
+      ]
+    },
+    "to": {
+      "type": "enum",
+      "values": [
+        "en-US",
+        "pt-BR",
+        "es-ES"
+      ]
+    }
+  },
+  "outputs": {
+    "switched": {
+      "type": "bool"
+    },
+    "untouched": {
+      "type": "bool"
+    },
+    "stillApproved": {
+      "type": "bool"
+    }
+  }
+}

@@ -353,9 +353,10 @@ type proofFileEntry struct {
 	Status      string     `json:"status"`
 	Verdict     string     `json:"verdict,omitempty"`
 	Evidence    string     `json:"evidence,omitempty"`
+	Language    string     `json:"language,omitempty"`
 }
 
 // ProofFile is the content of a proof's file in its feature's proofs/ folder: every field but the feature.
 func ProofFile(pr ProofEntry) any {
-	return proofFileEntry{pr.ID, pr.Slug, pr.Name, pr.Description, pr.Intent, pr.Model, pr.Subject, pr.Check, pr.Because, pr.Replaces, pr.Status, pr.Verdict, pr.Evidence}
+	return proofFileEntry{pr.ID, pr.Slug, pr.Name, pr.Description, pr.Intent, pr.Model, pr.Subject, pr.Check, pr.Because, pr.Replaces, pr.Status, pr.Verdict, pr.Evidence, pr.Language}
 }

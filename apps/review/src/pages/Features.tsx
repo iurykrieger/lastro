@@ -8,6 +8,10 @@ import { DescriptionDiff } from "@/components/FeatureChange";
 import { href, type Route } from "@/lib/router";
 import { reviewOpen } from "@/lib/review";
 import { useWorkspace } from "@/lib/workspace";
+import { plural, t } from "@/lib/i18n";
+import { featuresListTexts } from "@/lib/texts";
+import { TranslationScope, useTx, type SourceText } from "@/lib/translation";
+import { TranslateBar, featureTexts } from "@/components/Translate";
 
 /** Proposals that are not applied or closed and touch this feature. */
 function pendingFor(id: string, proposals: Proposal[]) {
@@ -16,6 +20,20 @@ function pendingFor(id: string, proposals: Proposal[]) {
 
 export function FeaturesPage({ route }: { route: Route }) {
   const { data } = useWorkspace();
+  const items = useMemo(
+    (): SourceText[] => featuresListTexts(data?.features ?? []),
+    [data],
+  );
+  return (
+    <TranslationScope id="features" items={items}>
+      <FeaturesView route={route} />
+    </TranslationScope>
+  );
+}
+
+function FeaturesView({ route }: { route: Route }) {
+  const { data } = useWorkspace();
+  const tx = useTx();
   const all = useMemo(() => data?.features ?? [], [data]);
   const proposals = useMemo(() => data?.proposals ?? [], [data]);
   const items = useMemo(() => all.map((u) => featureItem(u, proposals)), [all, proposals]);
@@ -39,16 +57,17 @@ export function FeaturesPage({ route }: { route: Route }) {
   const proofs = all.reduce((n, u) => n + u.proofs.length, 0);
   const unproved = all.filter((u) => !u.proofs.length).length;
   useEffect(() => {
-    document.title = "Features · Lastro Review";
+    document.title = `${t("Features")} · Lastro Review`;
   }, []);
 
   return (
     <div className="grid gap-4">
       <div>
-        <h1 className="text-2xl font-semibold">Features</h1>
+        <h1 className="text-2xl font-semibold">{t("Features")}</h1>
         <p className="text-sm text-muted-foreground">
-          The application as it is today: {all.length} features, {proofs} regression proof{proofs === 1 ? "" : "s"}, {unproved} without proofs yet.
+          {t("The application as it is today: {features} features, {proofs} regression proofs, {unproved} without proofs yet.", { features: all.length, proofs, unproved })}
         </p>
+        <TranslateBar className="mt-2" />
       </div>
       <FindBar what="features" placeholder="Search ids, names, behavior and proof names" find={find} filters={filters} shown={shown.length} total={all.length} />
       {!shown.length && (
@@ -56,7 +75,7 @@ export function FeaturesPage({ route }: { route: Route }) {
           <span data-testid="find-empty">
             No feature matches {describeFind(state, FEATURE_FILTERS, (k, v) => (k === "proofs" ? PROOF_LABEL[v as (typeof PROOF_CHOICES)[number]] ?? v : v))}.{" "}
             <button type="button" className="underline" onClick={find.clear}>
-              Clear search and filters
+              {t("Clear search and filters")}
             </button>
           </span>
         </Empty>
@@ -69,15 +88,15 @@ export function FeaturesPage({ route }: { route: Route }) {
               <a href={href(`features/${u.id}`)} className="grid gap-1 px-4 py-3 hover:bg-accent/50">
                 <span className="flex flex-wrap items-center gap-2">
                   <span className="font-mono text-xs text-muted-foreground">{u.id}</span>
-                  <span className="font-semibold">{u.name}</span>
-                  <Badge variant={u.proofs.length ? "proved" : "outline"}>{u.proofs.length ? `${u.proofs.length} proof${u.proofs.length > 1 ? "s" : ""}` : "unproved"}</Badge>
+                  <span className="font-semibold">{tx(u.name)}</span>
+                  <Badge variant={u.proofs.length ? "proved" : "outline"}>{u.proofs.length ? plural(u.proofs.length, "{n} proof", "{n} proofs") : t("unproved")}</Badge>
                   {pending.map(({ p, c }) => (
                     <span key={p.id} className="inline-flex items-center gap-1 text-xs text-muted-foreground">
-                      <ChangeBadge change={c.change} /> in {p.id}
+                      <ChangeBadge change={c.change} /> {t("in {id}", { id: p.id })}
                     </span>
                   ))}
                 </span>
-                <span className="line-clamp-2 text-sm text-muted-foreground">{u.description}</span>
+                <span className="line-clamp-2 text-sm text-muted-foreground">{tx(u.description)}</span>
               </a>
             </li>
           );
@@ -88,17 +107,18 @@ export function FeaturesPage({ route }: { route: Route }) {
 }
 
 function ProofItem({ pf }: { pf: Feature["proofs"][number] }) {
+  const tx = useTx();
   return (
     <li className="rounded-lg border bg-card p-4" data-testid="proof">
       <div className="flex flex-wrap items-center gap-2">
         <span className="font-mono text-xs text-muted-foreground">{pf.id}</span>
-        <span className="font-semibold">{pf.name}</span>
+        <span className="font-semibold">{tx(pf.name)}</span>
         <Badge variant={pf.status === "passed" ? "proved" : pf.status === "failed" ? "fail" : "outline"}>{pf.verdict ?? pf.status}</Badge>
-        <span className="ml-auto text-xs text-muted-foreground">from {pf.intent}</span>
+        <span className="ml-auto text-xs text-muted-foreground">{t("from {intent}", { intent: pf.intent ?? "" })}</span>
       </div>
-      <p className="mt-1 text-sm">{pf.description}</p>
+      <p className="mt-1 text-sm">{tx(pf.description)}</p>
       <details className="mt-2">
-        <summary className="cursor-pointer text-xs text-muted-foreground">Check ({pf.check.kind}, model {pf.model}, subject {pf.subject})</summary>
+        <summary className="cursor-pointer text-xs text-muted-foreground">{t("Check ({kind}, model {model}, subject {subject})", { kind: pf.check.kind, model: pf.model ?? "", subject: pf.subject ?? "" })}</summary>
         <pre className="mt-2 overflow-x-auto rounded-md bg-muted p-3 font-mono text-xs">{JSON.stringify(pf.check, null, 2)}</pre>
       </details>
     </li>
@@ -115,52 +135,82 @@ export function FeaturePage({ route }: { route: Route }) {
   if (!u)
     return (
       <Empty>
-        No feature {id}. <a className="underline" href={href("features")}>See every feature</a>.
+        {t("No feature {id}.", { id })} <a className="underline" href={href("features")}>{t("See every feature")}</a>.
       </Empty>
     );
+  return <FeatureScope u={u} />;
+}
+
+function FeatureScope({ u }: { u: Feature }) {
+  const { data } = useWorkspace();
   const pending = pendingFor(u.id, data?.proposals ?? []);
+  const items = useMemo((): SourceText[] => {
+    const out = featureTexts(u);
+    for (const { p, c } of pendingFor(u.id, data?.proposals ?? [])) {
+      const from = p.language ?? "en-US";
+      out.push({ text: p.name, from });
+      if (c.before) out.push({ text: c.before, from: u.language ?? "en-US" });
+      if (c.after) out.push({ text: c.after, from });
+    }
+    for (const h of u.history) {
+      const p = data?.proposals.find((x) => x.id === h);
+      if (p) out.push({ text: p.name, from: p.language ?? "en-US" });
+    }
+    return out;
+  }, [u, data]);
+  return (
+    <TranslationScope id={`feature:${u.id}`} items={items}>
+      <FeatureView u={u} pending={pending} />
+    </TranslationScope>
+  );
+}
+
+function FeatureView({ u, pending }: { u: Feature; pending: ReturnType<typeof pendingFor> }) {
+  const { data } = useWorkspace();
+  const tx = useTx();
   return (
     <div className="grid max-w-4xl gap-6">
       <header className="grid gap-2">
         <div className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
           <a href={href("features")} className="hover:underline">
-            Features
+            {t("Features")}
           </a>
           <span aria-hidden>/</span>
           <span className="font-mono">{u.id}</span>
         </div>
-        <h1 className="text-2xl font-semibold">{u.name}</h1>
+        <h1 className="text-2xl font-semibold">{tx(u.name)}</h1>
+        <TranslateBar />
         <p className="font-mono text-xs text-muted-foreground">{u.slug}</p>
       </header>
       <section className="grid gap-2" aria-labelledby="behavior">
         <h2 id="behavior" className="text-lg font-semibold">
-          Behavior
+          {t("Behavior")}
         </h2>
-        <p className="rounded-xl border bg-card p-4 text-sm leading-relaxed">{u.description}</p>
+        <p className="rounded-xl border bg-card p-4 text-sm leading-relaxed">{tx(u.description)}</p>
       </section>
       {pending.length > 0 && (
         <section className="grid gap-3" aria-labelledby="pending">
           <h2 id="pending" className="text-lg font-semibold">
-            Proposed changes
+            {t("Proposed changes")}
           </h2>
           {pending.map(({ p, c }) => (
             <div key={p.id} className="grid gap-2 rounded-xl border bg-card p-4">
               <div className="flex flex-wrap items-center gap-2 text-sm">
                 <ChangeBadge change={c.change} />
                 <a className="font-medium hover:underline" href={href(`proposals/${p.id}/changes?feature=${c.feature}`)}>
-                  {p.id} {p.name}
+                  {p.id} {tx(p.name)}
                 </a>
                 <ProposalStatusBadge status={p.status} />
-                {reviewOpen(p) && <span className="text-xs text-muted-foreground">{c.intents.length} intent(s) in review</span>}
+                {reviewOpen(p) && <span className="text-xs text-muted-foreground">{t("{n} intent(s) in review", { n: c.intents.length })}</span>}
               </div>
-              <DescriptionDiff before={c.change === "add" ? undefined : c.before ?? u.description} after={c.change === "remove" ? undefined : c.after} />
+              <DescriptionDiff before={c.change === "add" ? undefined : tx(c.before ?? u.description)} after={c.change === "remove" || c.after === undefined ? undefined : tx(c.after)} />
             </div>
           ))}
         </section>
       )}
       <section className="grid gap-3" aria-labelledby="proofs">
         <h2 id="proofs" className="text-lg font-semibold">
-          Regression proofs
+          {t("Regression proofs")}
         </h2>
         {u.proofs.length ? (
           <ul className="grid gap-3">
@@ -169,12 +219,12 @@ export function FeaturePage({ route }: { route: Route }) {
             ))}
           </ul>
         ) : (
-          <Empty>No proofs yet. A feature gains proofs when a proposal that changes it is proved and applied; until then it is reported as unproved.</Empty>
+          <Empty>{t("No proofs yet. A feature gains proofs when a proposal that changes it is proved and applied; until then it is reported as unproved.")}</Empty>
         )}
       </section>
       <section className="grid gap-2" aria-labelledby="history">
         <h2 id="history" className="text-lg font-semibold">
-          History
+          {t("History")}
         </h2>
         {u.history.length ? (
           <ul className="grid gap-1 text-sm">
@@ -183,14 +233,14 @@ export function FeaturePage({ route }: { route: Route }) {
               return (
                 <li key={h}>
                   <a className="hover:underline" href={href(`proposals/${h}`)}>
-                    <span className="font-mono text-xs text-muted-foreground">{h}</span> {p?.name ?? ""}
+                    <span className="font-mono text-xs text-muted-foreground">{h}</span> {p ? tx(p.name) : ""}
                   </a>
                 </li>
               );
             })}
           </ul>
         ) : (
-          <p className="text-sm text-muted-foreground">No applied proposal has changed it yet.</p>
+          <p className="text-sm text-muted-foreground">{t("No applied proposal has changed it yet.")}</p>
         )}
       </section>
     </div>

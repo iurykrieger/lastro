@@ -1,0 +1,43 @@
+{
+  "name": "language_api",
+  "inputs": {
+    "tag": {
+      "type": "enum",
+      "values": [
+        "pt-BR",
+        "en-US",
+        "es-ES",
+        "not a tag"
+      ]
+    }
+  },
+  "outputs": {
+    "accepted": {
+      "type": "bool"
+    },
+    "stored": {
+      "type": "enum",
+      "values": [
+        "none",
+        "en-US",
+        "pt-BR",
+        "es-ES"
+      ]
+    },
+    "otherReviewerSees": {
+      "type": "enum",
+      "values": [
+        "en-US",
+        "pt-BR",
+        "es-ES"
+      ]
+    },
+    "texts": {
+      "type": "enum",
+      "values": [
+        "en-US",
+        "pt-BR"
+      ]
+    }
+  }
+}

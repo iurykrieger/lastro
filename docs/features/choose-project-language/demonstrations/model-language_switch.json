@@ -1,0 +1,10 @@
+{
+  "model": "language_switch",
+  "fields": {
+    "in.from": "enum[\"en-US\",\"pt-BR\"]",
+    "in.to": "enum[\"en-US\",\"pt-BR\",\"es-ES\"]",
+    "out.stillApproved": "bool",
+    "out.switched": "bool",
+    "out.untouched": "bool"
+  }
+}

@@ -6,6 +6,8 @@ import type { Figure } from "@lastro/ui/lib/behavior";
 import { behaviorOf, type Behavior } from "@/lib/behavior";
 import { shortId } from "@/lib/review";
 import { useWorkspace } from "@/lib/workspace";
+import { plural, t } from "@/lib/i18n";
+import { useTx } from "@/lib/translation";
 
 /** Pairs a feature's "before" and "after" figures so they sit side by side. */
 function arrange(figures: Figure[]): (Figure | [Figure, Figure])[] {
@@ -24,31 +26,32 @@ function arrange(figures: Figure[]): (Figure | [Figure, Figure])[] {
  */
 export function BehaviorPanel({ p, it, behavior: given }: { p: Proposal; it: ProposalIntent; behavior?: Behavior }) {
   const { data } = useWorkspace();
+  const tx = useTx();
   const computed = useMemo(() => given ?? behaviorOf(p, it, data?.features ?? [], data?.models ?? {}), [given, p, it, data]);
   const behavior = computed;
   const change = p.features.find((c) => c.feature === it.feature);
   return (
-    <section className="grid min-w-0 content-start gap-3" data-testid="behavior" aria-label={`Behavior of ${shortId(it.id)}`}>
+    <section className="grid min-w-0 content-start gap-3" data-testid="behavior" aria-label={t("Behavior of {id}", { id: shortId(it.id) })}>
       {behavior.pending && (
         <div className="grid gap-2 rounded-lg border border-dashed p-3 text-sm" data-testid="behavior-pending">
           <p className="flex items-center gap-1.5 text-muted-foreground">
             <Hourglass className="size-4 shrink-0" aria-hidden />
             <span>
-              The picture of the decided behavior appears once the proofs are derived (<code>lastro derive</code>).
+              {t("The picture of the decided behavior appears once the proofs are derived")} (<code>lastro derive</code>).
             </span>
           </p>
           {change && (
             <dl className="grid gap-1 text-xs">
               {change.before && (
                 <>
-                  <dt className="font-medium">Before</dt>
-                  <dd className="text-muted-foreground">{change.before}</dd>
+                  <dt className="font-medium">{t("Before")}</dt>
+                  <dd className="text-muted-foreground">{tx(change.before)}</dd>
                 </>
               )}
               {change.after && (
                 <>
-                  <dt className="font-medium">After</dt>
-                  <dd className="text-muted-foreground">{change.after}</dd>
+                  <dt className="font-medium">{t("After")}</dt>
+                  <dd className="text-muted-foreground">{tx(change.after)}</dd>
                 </>
               )}
             </dl>

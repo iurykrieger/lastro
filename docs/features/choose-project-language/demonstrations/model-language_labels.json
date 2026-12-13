@@ -1,0 +1,10 @@
+{
+  "model": "language_labels",
+  "fields": {
+    "in.language": "enum[\"none\",\"en-US\",\"pt-BR\",\"es-ES\"]",
+    "in.surface": "enum[\"line\",\"board\",\"review\"]",
+    "out.english": "bool",
+    "out.ids": "bool",
+    "out.portuguese": "bool"
+  }
+}

@@ -70,6 +70,8 @@ public sealed class ProofEntry
     public string Status { get; set; } = "pending";
     public string? Verdict { get; set; }
     public string? Evidence { get; set; }
+    /// <summary>The language its name and description were written in (P-022); absent means en-US.</summary>
+    public string? Language { get; set; }
 }
 
 /// <summary>One thing the application does, as the code implements it, with the proofs that keep it working.</summary>
@@ -86,6 +88,8 @@ public sealed class Feature
     public List<Surface>? Surfaces { get; set; }
     /// <summary>The ids of the features it needs to work.</summary>
     public List<string>? DependsOn { get; set; }
+    /// <summary>The language its name and description were written in (P-022); absent means en-US.</summary>
+    public string? Language { get; set; }
 }
 
 public sealed class ProofReplacement
@@ -258,6 +262,10 @@ public sealed class Proposal
     public List<SignOff>? Signoffs { get; set; }
     /// <summary>The Mermaid drawings of the state-machine models the proofs use, by model name.</summary>
     public Dictionary<string, string>? Statecharts { get; set; }
+    /// <summary>The language its texts were written in (P-022); absent means en-US. Outside the reviewed core.</summary>
+    public string? Language { get; set; }
+    /// <summary>Reviewers who read it in translation (P-022). Outside the reviewed core: it never changes the hash.</summary>
+    public List<TranslatedRead>? ReadInTranslation { get; set; }
 }
 
 /// <summary>Every problem found in an LLM answer or a refused step.</summary>

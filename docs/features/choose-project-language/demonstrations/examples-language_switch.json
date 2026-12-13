@@ -1,0 +1,73 @@
+{
+  "model": "language_switch",
+  "subject": "language_switch",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "from": "en-US",
+        "to": "en-US"
+      },
+      "after": {
+        "switched": true,
+        "untouched": true,
+        "stillApproved": true
+      }
+    },
+    {
+      "input": {
+        "from": "en-US",
+        "to": "pt-BR"
+      },
+      "after": {
+        "switched": true,
+        "untouched": true,
+        "stillApproved": true
+      }
+    },
+    {
+      "input": {
+        "from": "en-US",
+        "to": "es-ES"
+      },
+      "after": {
+        "switched": true,
+        "untouched": true,
+        "stillApproved": true
+      }
+    },
+    {
+      "input": {
+        "from": "pt-BR",
+        "to": "en-US"
+      },
+      "after": {
+        "switched": true,
+        "untouched": true,
+        "stillApproved": true
+      }
+    },
+    {
+      "input": {
+        "from": "pt-BR",
+        "to": "pt-BR"
+      },
+      "after": {
+        "switched": true,
+        "untouched": true,
+        "stillApproved": true
+      }
+    },
+    {
+      "input": {
+        "from": "pt-BR",
+        "to": "es-ES"
+      },
+      "after": {
+        "switched": true,
+        "untouched": true,
+        "stillApproved": true
+      }
+    }
+  ]
+}

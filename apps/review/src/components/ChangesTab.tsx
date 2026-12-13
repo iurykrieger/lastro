@@ -1,10 +1,9 @@
 import { useMemo } from "react";
-import { ArrowLeft, ArrowRight, CircleX, Hourglass, Quote } from "lucide-react";
+import { CircleX, Hourglass } from "lucide-react";
 import type { ProofEntry, Proposal, ProposalIntent, FeatureChange } from "@lastro/sdk";
 import { Button } from "@lastro/ui/components/ui/button";
-import { BehaviorPanel, useBehavior } from "@/components/BehaviorPanel";
+import { BehaviorPanel } from "@/components/BehaviorPanel";
 import { IntentCard } from "@/components/IntentCard";
-import { KindChips } from "@/components/IntentKinds";
 import { DemonstrationTabs, needingSetup, useDemonstrations } from "@/components/Demonstrations";
 import { Dot, IdPill, MenuAndContent, MenuLink } from "@/components/Menu";
 import { FeatureTools } from "@/components/FeatureChange";
@@ -154,58 +153,25 @@ function FeatureView({ p, c }: { p: Proposal; c: FeatureChange }) {
   );
 }
 
+/** The selected intent (P-compose-demonstrations-by-kind): one card, and nothing below it. */
 function IntentView({ p, c, it, proofs }: { p: Proposal; c: FeatureChange; it: ProposalIntent; proofs: Map<string, ProofEntry> }) {
-  const t = useT();
   const lines = useDiff(p, c).filter((l) => l.intent === it.id);
   const order = menuOrder(p);
   const next = order[order.findIndex((i) => i.id === it.id) + 1];
-  const behavior = useBehavior(p, it);
   const demos = (useDemonstrations(p).set?.demonstrations ?? []).filter((d) => d.intent === it.id);
+  const tabs = demos.length > 0 || missingTabs(it.kinds, demos).length > 0 ? <DemonstrationTabs p={p} demos={demos} intent={it} /> : undefined;
   return (
-    <div className="grid gap-4" data-testid="intent-view" data-intent={it.id}>
-      <div className="flex flex-wrap items-center gap-2">
-        <a href={href(featurePath(p, c.feature))} className="flex items-center gap-1 text-sm text-muted-foreground hover:underline">
-          <ArrowLeft className="size-4" aria-hidden /> {c.name}
-        </a>
-        <span className="ml-auto" />
-        {next ? (
-          <Button asChild size="sm" variant="outline">
-            <a href={href(featurePath(p, next.feature, next.id))} data-testid="next-intent">
-              {t("Next intent", "Próxima intent")} <ArrowRight aria-hidden />
-            </a>
-          </Button>
-        ) : (
-          <span className="text-xs text-muted-foreground">{t("The last intent", "A última intent")}</span>
-        )}
-      </div>
-      <section className="relative grid gap-2 rounded-xl border bg-card p-4" aria-labelledby="intent-sentence">
-        <IdPill id={shortId(it.id)} className="absolute right-3 top-3" />
-        <h2 id="intent-sentence" className="type-heading flex flex-wrap items-center gap-2 pr-16">
-          {it.name}
-        </h2>
-        <KindChips kinds={it.kinds} />
-        <h3 className="type-label uppercase tracking-wide">{t("The feature's sentence, before and after", "A frase da feature, antes e depois")}</h3>
-        {lines.length ? <Lines p={p} c={c} lines={lines} /> : <p className="text-sm text-muted-foreground">{t("No sentence of the feature changes with this intent.", "Nenhuma frase da feature muda com esta intent.")}</p>}
-        {it.source.quote && (
-          <blockquote className="measure flex gap-2 border-l-2 border-brass/60 pl-3 text-sm text-muted-foreground" data-testid="from-prose">
-            <Quote className="mt-0.5 size-3 shrink-0" aria-hidden />
-            <span>
-              <span className="sr-only">{t("From the prose: ", "Da prosa: ")}</span>
-              {it.source.quote}
-            </span>
-          </blockquote>
-        )}
-      </section>
-      <section className="grid gap-2" aria-labelledby="demonstrations" data-testid="demonstrations">
-        <h3 id="demonstrations" className="type-name">
-          {t("Demonstrations", "Demonstrações")}
-        </h3>
-        {/* What the agent built (lastro demonstrate), then the pictures computed from the proposal and its proofs. */}
-        {(demos.length > 0 || missingTabs(it.kinds, demos).length > 0) && <DemonstrationTabs p={p} demos={demos} intent={it} />}
-        <BehaviorPanel p={p} it={it} behavior={behavior} />
-      </section>
-      <IntentCard p={p} it={it} proofs={proofs} pictures={false} bare />
-    </div>
+    <IntentCard
+      key={it.id}
+      p={p}
+      c={c}
+      it={it}
+      proofs={proofs}
+      lines={lines}
+      diff={<Lines p={p} c={c} lines={lines} />}
+      demonstrations={tabs}
+      next={next ? href(featurePath(p, next.feature, next.id)) : undefined}
+    />
   );
 }
 

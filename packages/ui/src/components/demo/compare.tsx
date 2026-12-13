@@ -1,9 +1,9 @@
 // Before-and-after comparison of one demonstration (P-024): side by side, a slider that uncovers the after over the
-// before, onion skin, after only, a unified line diff of text, or the changed rows of an examples table.
+// before, onion skin, after only, or a unified line diff of text. The other kinds' compositions sit beside it in demo/.
 import { useState, type CSSProperties, type ReactNode } from "react";
 import { cn } from "../../lib/utils";
 
-export type CompareMode = "side" | "slider" | "onion" | "after" | "unified" | "rows";
+export type CompareMode = "side" | "slider" | "onion" | "after" | "unified";
 
 export const COMPARE_LABELS: Record<CompareMode, [string, string]> = {
   side: ["Side by side", "Lado a lado"],
@@ -11,18 +11,10 @@ export const COMPARE_LABELS: Record<CompareMode, [string, string]> = {
   onion: ["Onion skin", "Sobreposição"],
   after: ["After only", "Só o depois"],
   unified: ["Unified", "Unificado"],
-  rows: ["Changed rows", "Linhas que mudam"],
 };
 
 /** One side of a demonstration: a picture, a video or text (none when the side does not exist, as before an add). */
 export type CompareSide = { type: "image" | "video"; src: string; alt: string } | { type: "text"; text: string } | undefined;
-
-export interface CompareRow {
-  input: string;
-  before: string;
-  after: string;
-  changed: boolean;
-}
 
 /** The lines of two texts as a unified diff (longest common subsequence). */
 export function unifiedLines(before: string, after: string): { kind: "same" | "removed" | "added"; text: string }[] {
@@ -60,51 +52,17 @@ function Media({ side, empty, className, style }: { side: CompareSide; empty: st
   return <pre className={cn("overflow-x-auto rounded-md border bg-muted/40 p-3 font-mono text-xs leading-relaxed", className)} style={style}>{(side as { text: string }).text}</pre>;
 }
 
-/** Changed rows of an examples table; the toggle adds the rows around each change (its edges). */
-function Rows({ rows, words }: { rows: CompareRow[]; words: (en: string, pt: string) => string }) {
-  const [edges, setEdges] = useState(false);
-  const shown = rows.filter((r, n) => r.changed || (edges && (rows[n - 1]?.changed || rows[n + 1]?.changed)));
-  return (
-    <div className="grid gap-2">
-      <label className="flex items-center gap-2 text-xs text-muted-foreground">
-        <input type="checkbox" checked={edges} onChange={(e) => setEdges(e.target.checked)} data-testid="rows-edges" />
-        {words("Show the rows around each change", "Mostrar as linhas em volta de cada mudança")}
-      </label>
-      <table className="w-full text-left text-sm" data-testid="compare-rows">
-        <thead className="text-xs text-muted-foreground">
-          <tr>
-            <th className="py-1 pr-3 font-medium">{words("Input", "Entrada")}</th>
-            <th className="py-1 pr-3 font-medium">{words("Before", "Antes")}</th>
-            <th className="py-1 font-medium">{words("After", "Depois")}</th>
-          </tr>
-        </thead>
-        <tbody>
-          {shown.map((r) => (
-            <tr key={r.input} className="border-t" data-changed={r.changed}>
-              <td className="py-1 pr-3 font-mono text-xs">{r.input}</td>
-              <td className={cn("py-1 pr-3", r.changed && "text-red-700 line-through dark:text-red-400")}>{r.before}</td>
-              <td className={cn("py-1", r.changed && "font-medium text-emerald-700 dark:text-emerald-400")}>{r.after}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
-  );
-}
-
 /** A demonstration's before and after in one view mode. */
 export function Compare({
   mode,
   before,
   after,
-  rows = [],
   words = (en) => en,
   explore,
 }: {
   mode: CompareMode;
   before: CompareSide;
   after: CompareSide;
-  rows?: CompareRow[];
   words?: (en: string, pt: string) => string;
   /** Wraps a picture so it can be opened in the canvas viewer. */
   explore?: (node: ReactNode) => ReactNode;
@@ -115,8 +73,7 @@ export function Compare({
   const none = words("Nothing on this side.", "Nada deste lado.");
   const wrap = explore ?? ((n: ReactNode) => n);
   let body: ReactNode;
-  if (mode === "rows") body = <Rows rows={rows} words={words} />;
-  else if (mode === "after") body = wrap(<SideView side={after} label={A} empty={none} />);
+  if (mode === "after") body = wrap(<SideView side={after} label={A} empty={none} />);
   else if (mode === "unified") {
     const lines = unifiedLines(before?.type === "text" ? before.text : "", after?.type === "text" ? after.text : "");
     body = (

@@ -675,6 +675,50 @@
     "ik_facts": {
       "module": "./sdks/typescript/subjects/kinds.mjs",
       "export": "facts"
+    },
+    "cd_views": {
+      "module": "./apps/review/subjects/compose.mjs",
+      "export": "views"
+    },
+    "cd_diagram_marks": {
+      "module": "./apps/review/subjects/compose.mjs",
+      "export": "diagramMarks"
+    },
+    "cd_diagram_panes": {
+      "module": "./apps/review/subjects/compose.mjs",
+      "export": "diagramPanes"
+    },
+    "cd_json_diff": {
+      "module": "./apps/review/subjects/compose.mjs",
+      "export": "jsonDiff"
+    },
+    "cd_csv_diff": {
+      "module": "./apps/review/subjects/compose.mjs",
+      "export": "csvDiff"
+    },
+    "cd_api_header": {
+      "module": "./apps/review/subjects/compose.mjs",
+      "export": "apiHeader"
+    },
+    "cd_terminal": {
+      "module": "./apps/review/subjects/compose.mjs",
+      "export": "terminal"
+    },
+    "cd_examples": {
+      "module": "./apps/review/subjects/compose.mjs",
+      "export": "examples"
+    },
+    "cd_sentence": {
+      "module": "./apps/review/subjects/compose.mjs",
+      "export": "sentence"
+    },
+    "cd_facts": {
+      "module": "./apps/review/subjects/compose.mjs",
+      "export": "facts"
+    },
+    "cd_ui_tests": {
+      "module": "./apps/review/subjects/compose.mjs",
+      "export": "uiTests"
     }
   },
   "review": {

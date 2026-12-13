@@ -41,10 +41,11 @@ test("the features tab stacks its side menu above the content at 390 px and puts
   }
 });
 
-test("an intent's view holds its sentence, quote, demonstrations and review; its proofs and evidence are in the Proofs tab", async ({ page }) => {
+test("an intent's view holds its sentence, demonstrations and review; its proofs and evidence are in the Proofs tab", async ({ page }) => {
   await at(page, 1920, "#/proposals/P-004/features/I-01");
   const view = page.locator('[data-testid="intent-view"][data-intent="P-004.I-01"]');
-  await expect(view.getByTestId("demonstrations").getByTestId("behavior")).toHaveCount(1);
+  await expect(view.getByTestId("intent-sentence")).toBeVisible();
+  await expect(view.getByTestId("demonstrations")).toBeVisible();
   await expect(view.getByTestId("approvals")).toBeVisible();
   await expect(view.getByTestId("evidence")).toHaveCount(0);
   await expect(view.getByTestId("intent-proofs")).toHaveCount(0);
@@ -159,7 +160,9 @@ test("prose keeps a line length of about 75 characters, whatever the column's wi
   expect(checks).toHaveLength(2);
   for (const c of checks) expect(c.width).toBeLessThanOrEqual(c.limit + 1);
   await at(page, 1920, "#/proposals/P-002/features/I-01");
-  const intent = await page.getByTestId("intent-view").getByTestId("intent-text").evaluate((el) => {
+  // The intent's card: the feature's sentence, read before or after, keeps the same measure.
+  await page.getByTestId("intent-view").getByTestId("sentence-switch").getByRole("radio", { name: "After" }).click();
+  const intent = await page.getByTestId("intent-view").getByTestId("sentence-text").evaluate((el) => {
     const em = parseFloat(getComputedStyle(el).fontSize);
     return { width: el.getBoundingClientRect().width, em, maxWidth: getComputedStyle(el).maxWidth };
   });

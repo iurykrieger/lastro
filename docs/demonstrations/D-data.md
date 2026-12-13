@@ -3,8 +3,10 @@
 **Use it** for an intent that changes the shape of data: a field in a proposal, intent, proof or receipt; a JSON
 Schema the LLM answers; a file in `.lastro/`; a payload.
 
-**Files:** one JSON (or CSV) file per side, `<intent>-<what>-before.json` and `-after.json`. The viewer diffs them
-line by line, so write both sides with the same key order and indentation (`JSON.stringify(x, null, 2)`).
+**Files:** one JSON (or CSV) file per side, `<intent>-<what>-before.json` and `-after.json`. The viewer compares the
+two sides by the path of each value: it marks a field that entered, one that left and one that changed, and folds the
+fields that stayed the same. A CSV file is drawn as a table, its changed rows and cells marked. Print the JSON with
+`JSON.stringify(x, null, 2)` so the Text view reads well too.
 
 ## In this repository
 

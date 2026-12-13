@@ -506,11 +506,14 @@ const DEMO_FILES: Record<string, Buffer | string> = {
   [`${DEMO}/F-003/I-03/after/estimate.txt`]: "$ shop estimate --total 120\nshipping: 9.90\n",
   [`${DEMO}/F-003/I-03/before/flow.mmd`]: "flowchart LR\n  cart --> pay\n",
   [`${DEMO}/F-003/I-03/after/flow.mmd`]: "flowchart LR\n  cart --> estimate\n  estimate --> pay\n",
-  ...Object.fromEntries(([["sequence", "mmd"], ["statechart", "mmd"], ["data", "json"], ["api", "txt"]] as const).flatMap(([k, ext]) => [
-      [`${DEMO}/F-003/I-03/before/${k}.${ext}`, `${k} before\nline two\n`],
-      [`${DEMO}/F-003/I-03/after/${k}.${ext}`, `${k} after\nline two\n`],
-    ]),
-  ),
+  [`${DEMO}/F-003/I-03/before/sequence.mmd`]: "sequenceDiagram\n  participant shop\n  shop->>shop: pay\n",
+  [`${DEMO}/F-003/I-03/after/sequence.mmd`]: "sequenceDiagram\n  participant shop\n  participant rates\n  shop->>rates: estimate\n  rates-->>shop: 9.90\n  shop->>shop: pay\n",
+  [`${DEMO}/F-003/I-03/before/statechart.mmd`]: "stateDiagram-v2\n  [*] --> cart\n  cart --> paid\n",
+  [`${DEMO}/F-003/I-03/after/statechart.mmd`]: "stateDiagram-v2\n  [*] --> cart\n  cart --> estimated\n  estimated --> paid\n",
+  [`${DEMO}/F-003/I-03/before/data.json`]: JSON.stringify({ total: 120 }, null, 2),
+  [`${DEMO}/F-003/I-03/after/data.json`]: JSON.stringify({ total: 120, shipping: 9.9 }, null, 2),
+  [`${DEMO}/F-003/I-03/before/api.txt`]: 'GET /estimate\n404 text/plain\nnot found\n',
+  [`${DEMO}/F-003/I-03/after/api.txt`]: 'GET /estimate\n200 application/json\n{ "shipping": 9.9 }\n',
   [`${DEMO}/F-003/global/after/walkthrough.mmd`]: "flowchart LR\n  cart --> estimate --> pay\n",
 };
 const at_ = (p: string) => `.lastro/${p}`;
@@ -560,6 +563,47 @@ export function demonstrations() {
     ],
   };
 }
+/**
+ * P-003's demonstrations, one of each composition (P-compose-demonstrations-by-kind): I-01 has a JSON and a CSV data
+ * file, an API contract and a terminal with both sides; I-02 a flowchart, a sequence, a state machine and a flowchart
+ * Mermaid cannot draw.
+ */
+const DEMO3 = "demonstrations/P-003";
+const COMPOSED: Record<string, string> = {
+  [`${DEMO3}/I-01/before/record.json`]: JSON.stringify({ code: "SAVE10", discount: 0, reason: "none", items: 120, shipping: 9.9, currency: "BRL" }, null, 2),
+  [`${DEMO3}/I-01/after/record.json`]: JSON.stringify({ code: "SAVE10", discount: 12, items: 120, shipping: 9.9, currency: "BRL", appliedTo: "items" }, null, 2),
+  [`${DEMO3}/I-01/before/codes.csv`]: "code,discount,state\nSAVE10,0,valid\nOLD5,5,valid\nWELCOME,0,valid\n",
+  [`${DEMO3}/I-01/after/codes.csv`]: "code,discount,state\nSAVE10,10,valid\nWELCOME,0,valid\nNEW15,15,valid\n",
+  [`${DEMO3}/I-01/before/apply.txt`]: 'GET /discount\n200 application/json\n{ "discount": 0, "total": 129.9 }\n',
+  [`${DEMO3}/I-01/after/apply.txt`]: 'POST /discount\n201 application/json\n{ "discount": 12, "total": 117.9 }\n',
+  [`${DEMO3}/I-01/before/apply-cli.txt`]: "$ shop discount SAVE10\nno discount\ntotal: 129.90\n",
+  [`${DEMO3}/I-01/after/apply-cli.txt`]: "$ shop discount SAVE10\ndiscount: 12.00\ntotal: 117.90\n",
+  [`${DEMO3}/I-02/before/flow.mmd`]: "flowchart LR\n  code[Code] --> check{Valid?}\n  check --> refuse[Refuse]\n  check --> apply[Apply]\n",
+  [`${DEMO3}/I-02/after/flow.mmd`]: "flowchart LR\n  code[Code] --> check{Valid?}\n  check --> apply[Apply]\n  check --> expired[Report expired]\n",
+  [`${DEMO3}/I-02/before/sequence.mmd`]: "sequenceDiagram\n  participant shop\n  participant codes\n  shop->>codes: check SAVE10\n  codes-->>shop: valid\n",
+  [`${DEMO3}/I-02/after/sequence.mmd`]: "sequenceDiagram\n  participant shop\n  participant codes\n  participant clock\n  shop->>codes: check SAVE10\n  codes->>clock: expired?\n  codes-->>shop: expired\n",
+  [`${DEMO3}/I-02/after/states.mmd`]: "stateDiagram-v2\n  [*] --> entered\n  entered --> applied\n  entered --> expired\n  applied --> [*]\n",
+  [`${DEMO3}/I-02/after/broken.mmd`]: "flowchart LR\n  a[Code --> {{\n",
+};
+export function composedDemonstrations() {
+  const base = { rows: [], tools: ["code"], steps: [{ step: "Read the discount rule", ok: true, missing: "" }], status: "built" };
+  const both = (intent: string, kind: string, title: string, file: string) => ({ ...base, intent: `P-003.${intent}`, feature: "F-004", kind, title, before: [at_(`${DEMO3}/${intent}/before/${file}`)], after: [at_(`${DEMO3}/${intent}/after/${file}`)] });
+  const after = (intent: string, kind: string, title: string, file: string) => ({ ...both(intent, kind, title, file), before: [] });
+  return {
+    proposal: "P-003",
+    demonstrations: [
+      both("I-01", "data", "The discount record", "record.json"),
+      both("I-01", "data", "The codes table", "codes.csv"),
+      both("I-01", "api", "Applying a code", "apply.txt"),
+      both("I-01", "terminal", "The discount command", "apply-cli.txt"),
+      both("I-02", "flowchart", "Checking a code", "flow.mmd"),
+      both("I-02", "sequence", "Asking for the code", "sequence.mmd"),
+      after("I-02", "statechart", "A code's states", "states.mmd"),
+      after("I-02", "flowchart", "A file Mermaid cannot draw", "broken.mmd"),
+    ],
+  };
+}
+
 const DEMO_SETUP = {
   tools: [
     { id: "app", name: "Starting the app", status: "missing", note: "No start command in package.json." },
@@ -673,6 +717,11 @@ export function resetWorkspace() {
     writeFileSync(join(WORK_DIR, path), content);
   }
   writeJson(join(WORK_DIR, "proposals", "P-002.demonstrations.json"), demonstrations());
+  for (const [path, content] of Object.entries(COMPOSED)) {
+    mkdirSync(dirname(join(WORK_DIR, path)), { recursive: true });
+    writeFileSync(join(WORK_DIR, path), content);
+  }
+  writeJson(join(WORK_DIR, "proposals", "P-003.demonstrations.json"), composedDemonstrations());
   writeJson(join(WORK_DIR, "demonstrations", "setup.json"), DEMO_SETUP);
   writeFileSync(join(WORK_DIR, "proposals", "P-003.runs.jsonl"), provingRuns().map((r) => JSON.stringify(r)).join("\n") + "\n");
   for (const [name, log] of Object.entries(stageLogs())) writeFileSync(join(WORK_DIR, "proposals", `${name}.stages.jsonl`), log.map((r) => JSON.stringify(r)).join("\n") + "\n");

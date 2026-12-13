@@ -424,12 +424,14 @@ test.describe("proof notation", () => {
 });
 
 test.describe("behavior", () => {
-  test("an intent's demonstrations draw what it decides as a heat map and a decision table over the whole input space, with the rule beside it", async ({ page }) => {
+  // The selected intent's card draws no behavior panel (P-compose-demonstrations-by-kind): a proposal that was never
+  // demonstrated shows its intents' computed pictures in the feature's global demonstration.
+  test("a feature's demonstration draws what each intent decides as a heat map and a decision table over the whole input space, with the rule beside it", async ({ page }) => {
     const errors = watchErrors(page);
     await page.goto("#/proposals/P-005/behavior");
     await expect(page.getByRole("tab", { name: /^Changes/ })).toHaveAttribute("aria-selected", "true");
-    await page.goto("#/proposals/P-005/features/I-01");
-    const decides = intent(page, "I-01", "P-005").getByTestId("demonstrations").getByRole("region", { name: "What I-01 decides over shipping" });
+    await page.goto("#/proposals/P-005/features/F-001");
+    const decides = feature(page, "F-001").getByTestId("global-demonstration").getByRole("region", { name: "What I-01 decides over shipping" });
     // Runs of totals with the same outcome merge into ranges: up to 150 pays, above 150 is free unless express.
     await expect(decides.getByTestId("heat-cell")).toHaveCount(4);
     await expect(decides.getByRole("columnheader", { name: "0–150" })).toBeVisible();
@@ -467,8 +469,8 @@ test.describe("behavior", () => {
   });
 
   test("a modified feature shows the same picture before and after, side by side", async ({ page }) => {
-    await page.goto("#/proposals/P-005/features/I-02");
-    const pair = intent(page, "I-02", "P-005").getByTestId("before-after");
+    await page.goto("#/proposals/P-005/features/F-001");
+    const pair = feature(page, "F-001").getByRole("region", { name: "Behavior of I-02" }).getByTestId("before-after");
     const before = pair.getByRole("region", { name: "Free shipping over a threshold: before" });
     const after = pair.getByRole("region", { name: "Free shipping over a threshold: after" });
     // Before: only P-001.PF-01 (over 100 is free); after: P-005's three proofs take its place.
@@ -483,40 +485,14 @@ test.describe("behavior", () => {
     else expect(a!.y).toBeGreaterThan(b!.y);
   });
 
-  test("before proofs exist, the panel shows the feature before and after and says when the picture appears", async ({ page }) => {
-    await page.goto("#/proposals/P-002/features/I-01");
-    const pending = intent(page, "I-01").getByTestId("behavior-pending");
-    await expect(pending).toContainText("appears once the proofs are derived");
-    await expect(pending).toContainText("Orders whose total is over 100 ship for free");
-    await expect(pending).toContainText("Express shipping always pays its fee.");
-    await expect(intent(page, "I-01").getByTestId("figure")).toHaveCount(0);
-  });
-
-  test("views extracted with an intent sit beside its prose, drawn by the kit and labeled as proposed by the AI", async ({ page }) => {
-    const errors = watchErrors(page);
-    await page.goto("#/proposals/P-002/features/I-02");
-    const card = intent(page, "I-02");
-    const figures = card.getByTestId("demonstrations").getByTestId("figure");
-    await expect(figures).toHaveCount(2);
-    await expect(figures.nth(0)).toHaveAttribute("data-kind", "statechart");
-    await expect(figures.nth(0).getByTestId("proposed-by-ai")).toHaveText("Proposed by the AI");
-    await expect(figures.nth(0).getByTestId("graph-node")).toHaveCount(3);
-    await expect(figures.nth(0).locator('[data-node="standard"]')).toContainText("initial");
-    const wire = figures.nth(1).getByTestId("wireframe");
-    await expect(wire.locator('[data-mark="add"]')).toContainText("Express: 9.90, never free");
-    await expect(wire.locator('[data-mark="change"]')).toContainText("Free shipping over 100");
-    // An intent without views or proofs has nothing drawn yet.
-    await expect((await openIntent(page, "I-01")).getByTestId("figure")).toHaveCount(0);
-    expect(errors).toEqual([]);
-  });
-
   test("the same files always give the same pictures", async ({ page }) => {
-    await page.goto("#/proposals/P-005/features/I-01");
-    const panels = page.getByTestId("behavior");
-    await expect(panels).toHaveCount(1);
+    await page.goto("#/proposals/P-005/features/F-001");
+    const panels = page.getByTestId("global-demonstration").getByTestId("behavior");
+    await expect(panels).not.toHaveCount(0);
+    const count = await panels.count();
     const first = await panels.allInnerTexts();
     await page.reload();
-    await expect(panels).toHaveCount(1);
+    await expect(panels).toHaveCount(count);
     await expect.poll(() => panels.allInnerTexts()).toEqual(first);
   });
 });
@@ -556,7 +532,6 @@ test.describe("navigation", () => {
     const view = intent(page, "I-01");
     await expect(view.getByRole("heading", { name: /Threshold at 150/ }).first()).toBeVisible();
     await expect(view.getByTestId("replaces")).toContainText("P-001.PF-01");
-    await expect(view.getByTestId("behavior-pending")).toBeVisible();
     await view.getByRole("button", { name: "Approve" }).click();
     await expect(view.getByTestId("approvals")).toContainText("1 of 2 approvals");
     expect(proposalOnDisk().intents[0].approvals).toEqual(["carol"]);

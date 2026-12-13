@@ -1,0 +1,42 @@
+{
+  "name": "cd_views",
+  "inputs": {
+    "kind": {
+      "type": "enum",
+      "values": [
+        "screenshot",
+        "recording",
+        "flowchart",
+        "sequence",
+        "statechart",
+        "data",
+        "api",
+        "terminal",
+        "examples"
+      ]
+    },
+    "view": {
+      "type": "enum",
+      "values": [
+        "side",
+        "slider",
+        "onion",
+        "after",
+        "unified",
+        "code",
+        "diff",
+        "text",
+        "rows",
+        "all"
+      ]
+    }
+  },
+  "outputs": {
+    "offered": {
+      "type": "bool"
+    },
+    "first": {
+      "type": "bool"
+    }
+  }
+}

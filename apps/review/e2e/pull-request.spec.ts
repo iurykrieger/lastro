@@ -62,7 +62,8 @@ test("an intent shows only the feature's sentences it changes, and the feature v
   // Every changed line in the intent's own view belongs to it.
   const own = view.locator('[data-testid="line-diff"] li');
   for (const li of await own.all()) await expect(li).toHaveAttribute("data-intent", id!);
-  await expect(view.getByTestId("from-prose")).toBeVisible();
+  // The card shows the sentence, not the prose words the intent came from (P-compose-demonstrations-by-kind, D1).
+  await expect(view.getByTestId("from-prose")).toHaveCount(0);
 });
 
 test("the Proofs tab lists intents with their proofs, and a proof shows its kind, result and what it was checked with", async ({ page }) => {

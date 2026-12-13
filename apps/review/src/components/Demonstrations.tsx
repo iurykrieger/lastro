@@ -1,11 +1,18 @@
 // An intent's demonstrations (P-024, F-104), as `lastro demonstrate` stored them: one tab per demonstration named by
 // its kind, a switch of the views that fit the kind, the canvas viewer, and for one that could not be built the steps
-// tried with the repository's demonstration tools.
-import { useEffect, useState, type ReactNode } from "react";
+// tried with the repository's demonstration tools. Each kind is composed by its component of the kit
+// (P-compose-demonstrations-by-kind): this file only picks which one, by the demonstration's kind.
+import { useEffect, useState } from "react";
 import { AlertTriangle, Check, CircleX, Copy, Expand, Wrench, X } from "lucide-react";
 import type { Demonstration, DemonstrationKind, DemonstrationSet, DemonstrationSetup, Proposal, ProposalIntent } from "@lastro/sdk";
 import { Button } from "@lastro/ui/components/ui/button";
-import { Compare, COMPARE_LABELS, type CompareMode, type CompareSide } from "@lastro/ui/components/demo/compare";
+import { Compare, type CompareSide } from "@lastro/ui/components/demo/compare";
+import { DiagramCompare, type DiagramView } from "@lastro/ui/components/demo/diagram";
+import { DataCompare, type DataView } from "@lastro/ui/components/demo/json-diff";
+import { ApiCompare, type ApiView } from "@lastro/ui/components/demo/api-contract";
+import { TerminalCompare, type TerminalView } from "@lastro/ui/components/demo/terminal";
+import { ExamplesTable, type ExamplesView } from "@lastro/ui/components/demo/examples-table";
+import { DIAGRAM_KINDS, VIEWS, VIEW_LABELS, type DemoView } from "@lastro/ui/lib/compose";
 import { CanvasViewer } from "@lastro/ui/components/demo/viewer";
 import { fileUrl } from "@/components/Evidence";
 import { useT } from "@/lib/i18n";
@@ -24,19 +31,6 @@ export const KIND_LABEL: Record<DemonstrationKind, [string, string]> = {
   examples: ["Examples", "Exemplos"],
   terminal: ["Terminal", "Terminal"],
   api: ["API contract", "Contrato da API"],
-};
-
-/** The views each kind offers, the first one shown by default. */
-export const MODES: Record<DemonstrationKind, CompareMode[]> = {
-  screenshot: ["side", "slider", "onion", "after"],
-  recording: ["side", "after"],
-  flowchart: ["side", "unified", "after"],
-  sequence: ["side", "unified", "after"],
-  statechart: ["side", "unified", "after"],
-  data: ["side", "unified", "after"],
-  terminal: ["side", "unified", "after"],
-  api: ["side", "unified", "after"],
-  examples: ["rows", "side"],
 };
 
 const EXPLORABLE: DemonstrationKind[] = ["screenshot", "flowchart", "sequence", "statechart"];
@@ -68,13 +62,27 @@ function useText(path?: string): string | undefined {
   return text;
 }
 
-function useSide(d: Demonstration, side: "before" | "after"): CompareSide {
+/** One side of a demonstration, and whether its text is still loading. */
+function useSide(d: Demonstration, side: "before" | "after"): [CompareSide, boolean] {
   const path = d[side][0];
   const media = path && /\.(png|jpe?g|gif|webp|svg)$/i.test(path) ? "image" : path && /\.(mp4|webm)$/i.test(path) ? "video" : path ? "text" : undefined;
   const text = useText(media === "text" ? path : undefined);
-  if (!path || !media) return undefined;
-  if (media === "text") return { type: "text", text: text ?? "" };
-  return { type: media, src: served(path), alt: `${d.title}, ${side}` };
+  if (!path || !media) return [undefined, false];
+  if (media === "text") return [{ type: "text", text: text ?? "" }, text === undefined];
+  return [{ type: media, src: served(path), alt: `${d.title}, ${side}` }, false];
+}
+
+const textOf = (s: CompareSide) => (s?.type === "text" ? s.text : undefined);
+
+/** The composition of a demonstration's kind, in one of its views. */
+function Composition({ d, view, before, after }: { d: Demonstration; view: DemoView; before: CompareSide; after: CompareSide }) {
+  const t = useT();
+  if (d.kind === "examples") return <ExamplesTable view={view as ExamplesView} rows={d.rows ?? []} words={t} />;
+  if (DIAGRAM_KINDS.includes(d.kind)) return <DiagramCompare view={view as DiagramView} before={textOf(before)} after={textOf(after)} words={t} />;
+  if (d.kind === "data") return <DataCompare view={view as DataView} before={textOf(before)} after={textOf(after)} csv={/\.csv$/i.test(d.after[0] ?? d.before[0] ?? "")} words={t} />;
+  if (d.kind === "api") return <ApiCompare view={view as ApiView} before={textOf(before)} after={textOf(after)} words={t} />;
+  if (d.kind === "terminal") return <TerminalCompare view={view as TerminalView} before={textOf(before)} after={textOf(after)} words={t} />;
+  return <Compare mode={view as "side"} before={before} after={after} words={t} />;
 }
 
 /** The command that asks the agent; the reviewer copies it into the agent's session. */
@@ -193,13 +201,12 @@ function CouldNotBuild({ p, d, set, setup }: { p: Proposal; d: Demonstration; se
 
 function Built({ d }: { d: Demonstration }) {
   const t = useT();
-  const modes = MODES[d.kind];
-  const [mode, setMode] = useState<CompareMode>(modes[0]!);
+  const modes = VIEWS[d.kind];
+  const [mode, setMode] = useState<DemoView>(modes[0]!);
   const [open, setOpen] = useState(false);
-  const before = useSide(d, "before");
-  const after = useSide(d, "after");
+  const [before, loadingBefore] = useSide(d, "before");
+  const [after, loadingAfter] = useSide(d, "after");
   const explorable = EXPLORABLE.includes(d.kind) && (before || after);
-  const picture = (node: ReactNode) => node;
   return (
     <div className="grid gap-2" data-testid="demo-built">
       <div className="flex flex-wrap items-center gap-2">
@@ -220,7 +227,7 @@ function Built({ d }: { d: Demonstration }) {
               onClick={() => setMode(m)}
               className={cn("rounded px-2 py-0.5 text-xs", mode === m ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:bg-muted")}
             >
-              {t(...COMPARE_LABELS[m])}
+              {t(...VIEW_LABELS[m])}
             </button>
           ))}
         </div>
@@ -230,12 +237,14 @@ function Built({ d }: { d: Demonstration }) {
           {t("Built before one of its intents' demonstrations changed: it waits to be built again.", "Construída antes de uma demonstração das suas intents mudar: espera ser construída de novo.")}
         </p>
       )}
-      {open ? (
+      {loadingBefore || loadingAfter ? (
+        <p className="text-xs text-muted-foreground">{t("Loading…", "Carregando…")}</p>
+      ) : open ? (
         <CanvasViewer title={d.title} onClose={() => setOpen(false)} words={t}>
-          <Compare mode={mode === "rows" ? "side" : mode} before={before} after={after} rows={d.rows} words={t} />
+          <Composition d={d} view={mode} before={before} after={after} />
         </CanvasViewer>
       ) : (
-        <Compare mode={mode} before={before} after={after} rows={d.rows} words={t} explore={picture} />
+        <Composition d={d} view={mode} before={before} after={after} />
       )}
     </div>
   );

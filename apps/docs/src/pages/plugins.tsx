@@ -264,8 +264,13 @@ $ LASTRO_DIR=../shop/.lastro npm run review   # any other workspace`} />
       <P>
         <C>lastro demonstrate</C> asks the calling agent to build each intent's demonstrations, and the app shows them on the intent in tabs named by their kind
         (Screenshot, Recording, Flowchart, Sequence, State machine, Data, Examples, Terminal, API contract). A switch on the right offers the views that fit
-        the kind: side by side, a slider that uncovers the after over the before, onion skin, after only, unified, or the changed rows of an examples table
-        (a toggle adds the rows around each change). A screenshot or a diagram opens in a viewer like a design canvas: drag to pan, zoom with the buttons or
+        the kind. A screenshot: side by side, a slider that uncovers the after over the before, onion skin and after only; a recording: side by side and
+        after only. A flowchart, sequence or state machine is drawn by Mermaid, bundled with the app and loaded only when a diagram opens: side by side,
+        unified (one drawing that marks the nodes and edges that entered in green and the ones that left in red, struck), after only and code; a file
+        Mermaid cannot draw shows its error and its text. Data and an API contract: differences (a JSON tree compared by the path of each value, marking
+        what entered, left or changed and folding the rest; a CSV file is a table with its changed rows and cells marked; an API contract heads it with
+        its method, path and status), side by side and text. A terminal looks like one, the command line set apart: side by side and unified. Examples:
+        the changed rows (a toggle adds the rows around each change) and all rows, with the changes marked. A screenshot or a diagram opens in a viewer like a design canvas: drag to pan, zoom with the buttons or
         Ctrl and the wheel, double-click to fit, maximize to the whole window and Esc to close it. A demonstration that could not be built shows the steps the
         agent tried, whether each worked and what is missing, with Set up this demonstration (the repository's tools and their status, from{" "}
         <C>.lastro/demonstrations/setup.json</C>), Try again and Skip; the side menu counts them. The buttons give the command to run in the agent's session.

@@ -9,18 +9,36 @@ const panel = (page: Page) => page.getByTestId("demo-panel");
 const mode = (page: Page, m: string) => page.getByTestId("demo-modes").locator(`[data-mode="${m}"]`);
 
 test("an intent shows one tab per demonstration, named by its kind, and each kind offers its own views", async ({ page }) => {
+  // The views each kind offers, the first one open by default (P-compose-demonstrations-by-kind).
+  const VIEWS: Record<string, string[]> = {
+    terminal: ["Side by side", "Unified"],
+    flowchart: ["Side by side", "Unified", "After only", "Code"],
+    sequence: ["Side by side", "Unified", "After only", "Code"],
+    statechart: ["Side by side", "Unified", "After only", "Code"],
+    data: ["Differences", "Side by side", "Text"],
+    api: ["Differences", "Side by side", "Text"],
+  };
   await page.goto("#/proposals/P-002/features/F-003/I-03");
   await expect(tabs(page)).toHaveText(["Terminal", "Flowchart", "Sequence", "State machine", "Data", "API contract"]);
   for (const kind of ["terminal", "flowchart", "sequence", "statechart", "data", "api"]) {
     await tabs(page).and(page.locator(`[data-kind="${kind}"]`)).click();
     await expect(panel(page)).toHaveAttribute("data-kind", kind);
-    await expect(page.getByTestId("demo-modes").getByRole("radio")).toHaveText(["Side by side", "Unified", "After only"]);
-    await expect(page.getByTestId("compare")).toHaveAttribute("data-mode", "side");
-    await mode(page, "unified").click();
-    await expect(page.getByTestId("compare-unified").locator('[data-kind="added"]')).not.toHaveCount(0);
-    await mode(page, "after").click();
-    await expect(page.getByTestId("compare-side")).toHaveCount(1);
-    await expect(page.getByTestId("compare-side")).toContainText(kind === "terminal" ? "shipping: 9.90" : kind === "flowchart" ? "estimate --> pay" : "after");
+    await expect(page.getByTestId("demo-modes").getByRole("radio")).toHaveText(VIEWS[kind]!);
+    // The first view is open by default.
+    await expect(panel(page).getByTestId("compare").first()).toHaveAttribute("data-mode", kind === "data" || kind === "api" ? "diff" : "side");
+    if (kind === "terminal") {
+      await mode(page, "unified").click();
+      await expect(panel(page).getByTestId("terminal").locator('[data-mark="added"]')).toContainText(["shipping: 9.90"]);
+    } else if (kind === "data" || kind === "api") {
+      await mode(page, "text").click();
+      await expect(page.getByTestId("compare-unified").locator('[data-kind="added"]')).not.toHaveCount(0);
+    } else {
+      await mode(page, "code").click();
+      await expect(page.getByTestId("compare-unified").locator('[data-kind="added"]')).not.toHaveCount(0);
+      await mode(page, "after").click();
+      await expect(panel(page).getByTestId("diagram-pane")).toHaveCount(1);
+      await expect(panel(page).getByTestId("diagram").locator("svg")).toContainText(kind === "flowchart" ? "estimate" : kind === "sequence" ? "rates" : "estimated");
+    }
   }
 });
 
@@ -122,7 +140,7 @@ test("a feature's global demonstration waits for its intents, then shows the who
   await page.goto("#/proposals/P-002/features/F-003");
   const global = page.getByTestId("global-demonstration");
   await expect(global.getByTestId("demo-tab")).toHaveText(["Flowchart"]);
-  await expect(global.getByTestId("compare")).toContainText("estimate --> pay");
+  await expect(global.getByTestId("diagram").locator("svg")).toContainText("estimate");
   // A proposal with no demonstrations shows nothing about setup.
   await page.goto("#/proposals/P-005/features/F-001");
   await expect(page.getByTestId("demos-need-setup")).toHaveCount(0);

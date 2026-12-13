@@ -34,15 +34,15 @@ public sealed class FeatureRun
 }
 
 // Proofs derived straight from the established features (P-004), ported from the TS SDK's feature-proofs.ts.
-// A feature's description was already reviewed: these proofs need no proposal and no intents. They are numbered
-// inside their feature (F-003.PF-01), start pending, and become regression tests once they pass.
+// A feature's description was already reviewed: these proofs need no proposal and no intents. They are named
+// by their slug and feature (P-<proof-slug>.F-<feature-slug>), start pending, and become regression tests once they pass.
 public static partial class Proposals
 {
     /// <summary>Printed with every failing feature proof: it never goes back to the code.</summary>
     public const string FeatureFeedbackNote =
         "These proofs come from the features' own descriptions, and the code is the reference: a failing one means the description is wrong (change it with a proposal) or the code has a bug the user decides about. Do not change the code to make it pass.";
 
-    private static readonly Regex FeatureId = new(@"^F-\d+$", RegexOptions.CultureInvariant);
+    private static readonly Regex FeatureId = new(@"^F-[a-z0-9]+(-[a-z0-9]+)*$", RegexOptions.CultureInvariant);
 
     /// <summary>A feature's passed proofs: its regression tests. Pending and failed ones are not.</summary>
     public static List<ProofEntry> PassedProofs(Feature u) => u.Proofs.Where(x => x.Status == "passed").ToList();
@@ -70,13 +70,6 @@ public static partial class Proposals
         return o;
     }
 
-    private static int NextProofNumber(Feature u)
-    {
-        var re = new Regex($"^{Regex.Escape(u.Id)}\\.PF-(\\d+)$", RegexOptions.CultureInvariant);
-        var nums = u.Proofs.Select(x => re.Match(x.Id)).Where(m => m.Success).Select(m => int.Parse(m.Groups[1].Value, CultureInfo.InvariantCulture)).ToList();
-        return (nums.Count > 0 ? nums.Max() : 0) + 1;
-    }
-
     /// <summary>
     /// Checks the derive step's answer for <paramref name="targets"/> and attaches the pending proofs. Every target gets
     /// at least one proof or is listed as unprovable; anything else is refused, with every problem listed.
@@ -88,7 +81,6 @@ public static partial class Proposals
         var byId = features.Where(u => wanted.Contains(u.Id)).ToList();
         foreach (var t in targets)
             if (byId.All(u => u.Id != t)) problems.Add($"no feature {t}");
-        var next = byId.ToDictionary(u => u.Id, NextProofNumber, StringComparer.Ordinal);
         var slugs = new Dictionary<string, HashSet<string>>(StringComparer.Ordinal);
         var derived = new List<ProofEntry>();
         var answered = A(answer?["proofs"]);
@@ -101,7 +93,8 @@ public static partial class Proposals
                 problems.Add($"proof \"{slug}\": {ucId} is not one of the features to prove ({(targets.Count > 0 ? string.Join(", ", targets) : "none")})");
                 continue;
             }
-            var pid = $"{u.Id}.PF-{Pad(next[u.Id]++, 2)}";
+            var pid = ProofIdOf(slug, u.Id);
+            if (PassedProofs(u).Any(x => x.Id == pid)) problems.Add($"{pid}: {u.Id} already has a proof with slug \"{slug}\"");
             if (!Slug.IsMatch(slug)) problems.Add($"{pid}: slug \"{slug}\" is not kebab-case");
             if (!slugs.TryGetValue(u.Id, out var seen)) slugs[u.Id] = seen = new HashSet<string>(StringComparer.Ordinal);
             if (!seen.Add(slug)) problems.Add($"{pid}: duplicate proof slug \"{slug}\"");

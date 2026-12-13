@@ -1,0 +1,67 @@
+{
+  "model": "docs_apply",
+  "subject": "docs_apply",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "change": "add",
+        "demonstrations": false
+      },
+      "after": {
+        "featureFile": true,
+        "indexed": true,
+        "proofFile": true,
+        "mdIds": true,
+        "mdCopiesFeature": false,
+        "recordOutOfDocs": true,
+        "demonstrations": 0
+      }
+    },
+    {
+      "input": {
+        "change": "add",
+        "demonstrations": true
+      },
+      "after": {
+        "featureFile": true,
+        "indexed": true,
+        "proofFile": true,
+        "mdIds": true,
+        "mdCopiesFeature": false,
+        "recordOutOfDocs": true,
+        "demonstrations": 1
+      }
+    },
+    {
+      "input": {
+        "change": "modify",
+        "demonstrations": false
+      },
+      "after": {
+        "featureFile": true,
+        "indexed": true,
+        "proofFile": true,
+        "mdIds": true,
+        "mdCopiesFeature": false,
+        "recordOutOfDocs": true,
+        "demonstrations": 0
+      }
+    },
+    {
+      "input": {
+        "change": "modify",
+        "demonstrations": true
+      },
+      "after": {
+        "featureFile": true,
+        "indexed": true,
+        "proofFile": true,
+        "mdIds": true,
+        "mdCopiesFeature": false,
+        "recordOutOfDocs": true,
+        "demonstrations": 1
+      }
+    }
+  ]
+}

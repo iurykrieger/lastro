@@ -111,7 +111,7 @@ const KEEP = [
   /```[\s\S]*?```/g, // code blocks
   /`[^`\n]+`/g, // code spans (commands, paths, LSL)
   /https?:\/\/\S+/g, // links
-  /\b(?:P|F)-\d+(?:\.(?:I|PF)-\d+)?\b/g, // proposal, feature, intent and proof ids
+  /\b[PFM]-[a-z0-9]+(?:-[a-z0-9]+)*(?:\.(?:I-\d+|PF-\d+|F-[a-z0-9]+(?:-[a-z0-9]+)*))?(?![\w-])/g, // proposal, feature, model, intent and proof ids (P-<slug>, P-<slug>.I-01, P-<proof>.F-<feature>, and the older numbered ones)
   /\b(?:I|PF)-\d+\b/g, // short intent and proof ids
   /\b[DT]\d+\b/g, // decisions and threads
 ];

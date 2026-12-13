@@ -1,0 +1,59 @@
+{
+  "id": "P-language-recorded-on-write.F-translate-earlier-texts",
+  "slug": "language-recorded-on-write",
+  "name": "The language is recorded on write",
+  "description": "In a project in another language, the proposal, its proofs and the use cases it writes record that language.",
+  "intent": "P-translate-earlier-texts.I-05",
+  "model": "language_recorded",
+  "subject": "language_recorded",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "and",
+      "args": [
+        {
+          "op": "neq",
+          "args": [
+            {
+              "var": "in.language"
+            },
+            {
+              "const": "none"
+            }
+          ]
+        },
+        {
+          "op": "neq",
+          "args": [
+            {
+              "var": "in.language"
+            },
+            {
+              "const": "en-US"
+            }
+          ]
+        }
+      ]
+    },
+    "ensures": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "out.recorded"
+        },
+        {
+          "var": "in.language"
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "Lastro records the project's language",
+    "Lastro records the project's language",
+    "Lastro records the project's language on each proposal, use case and proof when it is written"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

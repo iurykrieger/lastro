@@ -1,0 +1,54 @@
+{
+  "id": "P-init-gitignore-once.F-run-pipeline-from-cli",
+  "slug": "init-gitignore-once",
+  "name": "init escreve o .gitignore uma vez só",
+  "description": "`lastro init` mantém as linhas que o `.gitignore` já tinha e acrescenta as suas uma vez só, mesmo rodando duas vezes.",
+  "intent": "P-version-only-the-regression-in-docs.I-15",
+  "model": "docs_init",
+  "subject": "docs_init",
+  "check": {
+    "kind": "clause",
+    "ensures": {
+      "op": "and",
+      "args": [
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "out.keptLines"
+            },
+            {
+              "const": true
+            }
+          ]
+        },
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "out.once"
+            },
+            {
+              "const": true
+            }
+          ]
+        },
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "out.configTracked"
+            },
+            {
+              "const": true
+            }
+          ]
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

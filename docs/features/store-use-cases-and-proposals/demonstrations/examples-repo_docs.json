@@ -1,0 +1,47 @@
+{
+  "model": "repo_docs",
+  "subject": "repo_docs",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "part": "tracked"
+      },
+      "after": {
+        "holds": true
+      }
+    },
+    {
+      "input": {
+        "part": "index"
+      },
+      "after": {
+        "holds": true
+      }
+    },
+    {
+      "input": {
+        "part": "proposals"
+      },
+      "after": {
+        "holds": true
+      }
+    },
+    {
+      "input": {
+        "part": "models"
+      },
+      "after": {
+        "holds": true
+      }
+    },
+    {
+      "input": {
+        "part": "ids"
+      },
+      "after": {
+        "holds": true
+      }
+    }
+  ]
+}

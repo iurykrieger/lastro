@@ -25,7 +25,7 @@ async function reviewAs(page: Page, name: string) {
 }
 
 const intent = (page: Page, id: string) => page.locator(`[data-intent="P-002.${id}"]`);
-const proposalOnDisk = () => JSON.parse(readFileSync(join(WORK_DIR, "proposals", "P-002-raise-free-shipping-threshold.json"), "utf8"));
+const proposalOnDisk = () => JSON.parse(readFileSync(join(WORK_DIR, "proposals", "P-002.json"), "utf8"));
 
 async function openChanges(page: Page, name: string) {
   await page.goto(`http://localhost:${REVIEWER_PORTS[name]}/#/proposals/P-002/changes`);
@@ -301,7 +301,7 @@ test.describe("proof time-lapse", () => {
   test("a new run appears live while the code is being written", async ({ page }) => {
     await page.goto("#/proposals/P-003/timeline");
     await expect(page.getByTestId("run-detail")).toContainText("Run 5");
-    const file = join(WORK_DIR, "proposals", "P-003-discount-codes.runs.jsonl");
+    const file = join(WORK_DIR, "proposals", "P-003.runs.jsonl");
     const last = JSON.parse(readFileSync(file, "utf8").trim().split("\n").pop()!);
     appendFileSync(file, JSON.stringify({ ...last, run: 6, at: "2026-11-11T15:00:00.000Z" }) + "\n");
     await expect(page.getByTestId("run-detail")).toContainText("Run 6");
@@ -651,7 +651,7 @@ test.describe("project language (P-013)", () => {
     await expect(page.locator("html")).toHaveAttribute("lang", "pt-BR");
     await expect(trigger).toHaveAccessibleName(/Idioma do projeto: Português \(Brasil\)/);
     expect(configOnDisk().language).toBe("pt-BR");
-    expect(configOnDisk().models.shipping).toBeTruthy();
+    expect(configOnDisk().review).toBeTruthy(); // every other key is kept
 
     // What people and the AI wrote is never translated.
     await expect(page.getByTestId("prose")).toContainText("Free shipping now starts at 150");
@@ -694,7 +694,7 @@ test.describe("project language (P-013)", () => {
 test.describe("translate earlier texts (P-022)", () => {
   const configOnDisk = () => JSON.parse(readFileSync(join(WORK_DIR, "config.json"), "utf8"));
   const setLanguage = (language: string) => writeFileSync(join(WORK_DIR, "config.json"), JSON.stringify({ ...configOnDisk(), language }, null, 2));
-  const P002 = join(WORK_DIR, "proposals", "P-002-raise-free-shipping-threshold.json");
+  const P002 = join(WORK_DIR, "proposals", "P-002.json");
   const snapshot = () => {
     const files: Record<string, string> = {};
     const walk = (d: string) => {
@@ -885,7 +885,7 @@ test.describe("stages (P-017)", () => {
     ws.writeProposal(reviewProposal(ws.proposal("P-003"), "carla").reject("P-003.I-02", "Not this release.").done());
     await expect(node(page, "in-review")).toHaveAttribute("data-state", "current");
     await expect(node(page, "in-review").getByTestId("stage-back")).toContainText("Sent back from Testing");
-    const log = readFileSync(join(WORK_DIR, "proposals", "P-003-discount-codes.stages.jsonl"), "utf8").trim().split("\n").map((l) => JSON.parse(l));
+    const log = readFileSync(join(WORK_DIR, "proposals", "P-003.stages.jsonl"), "utf8").trim().split("\n").map((l) => JSON.parse(l));
     expect(log.at(-1)).toMatchObject({ stage: "in-review", closed: false, back: true });
   });
 

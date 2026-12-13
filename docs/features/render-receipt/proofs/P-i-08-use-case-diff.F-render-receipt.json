@@ -1,0 +1,22 @@
+{
+  "id": "P-i-08-use-case-diff.F-render-receipt",
+  "slug": "i-08-use-case-diff",
+  "name": "The receipt shows the feature diff (as features)",
+  "description": "After the rename to features, this still holds: The receipt shows each modified feature before and after.",
+  "intent": "P-features-replace-use-cases.I-08",
+  "model": "receipt_sections",
+  "subject": "receipt_sections",
+  "check": {
+    "kind": "clause",
+    "ensures": {
+      "var": "out.showsDiff"
+    },
+    "assumptions": []
+  },
+  "because": [
+    "the behavior itself does not change"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

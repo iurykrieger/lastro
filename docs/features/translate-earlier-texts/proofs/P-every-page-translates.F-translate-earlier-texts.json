@@ -1,0 +1,22 @@
+{
+  "id": "P-every-page-translates.F-translate-earlier-texts",
+  "slug": "every-page-translates",
+  "name": "Every page and list translates all it shows",
+  "description": "A proposal page, a use case page (with its proofs) and both lists translate every text they show.",
+  "intent": "P-translate-earlier-texts.I-04",
+  "model": "translate_cache",
+  "subject": "translate_cache",
+  "check": {
+    "kind": "clause",
+    "ensures": {
+      "var": "out.translated"
+    },
+    "assumptions": []
+  },
+  "because": [
+    "translates everything shown"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

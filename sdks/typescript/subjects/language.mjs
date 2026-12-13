@@ -1,6 +1,6 @@
 // The project's language (P-013, F-079) as subjects Lastro can prove: each export takes a model's inputs and runs the
 // real CLI (dist/src/cli.js, in process, so build it first with `npm run build -w lastro`) on a throwaway workspace,
-// answering the LLM steps by handoff. The models are in .lastro/models/.
+// answering the LLM steps by handoff. The models are in docs/models/.
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -17,7 +17,7 @@ const EXTRACTION = {
 const PROOFS = {
   decisions: [],
   proofs: [{
-    intent: "P-001.I-01", slug: "y-is-x", name: "y is x", description: "y is always x.", model: "toy", subject: "toy", kind: "clause",
+    intent: "P-echo.I-01", slug: "y-is-x", name: "y is x", description: "y is always x.", model: "toy", subject: "toy", kind: "clause",
     requires: "", ensures: JSON.stringify({ op: "eq", args: [{ var: "out.y" }, { var: "in.x" }] }), assumptions: [], inputJson: "", expect: "", replaces: [],
   }],
 };
@@ -48,7 +48,7 @@ async function answering(cli, argv, answer) {
   throw new Error("the CLI kept asking");
 }
 
-/** A workspace in `language` (none: no `language` key) with P-001 proposed, approved and its proof derived and run. */
+/** A workspace in `language` (none: no `language` key) with P-echo proposed, approved and its proof derived and run. */
 async function flow(c, language, seen = {}) {
   await c.cli("init", "--model", join(c.root, "model.json"), "--subject", "./echo.mjs");
   if (language !== "none") await c.cli("config", "language", language);
@@ -58,11 +58,11 @@ async function flow(c, language, seen = {}) {
   };
   const exits = [];
   exits.push((await answering(c.cli, ["propose", join(c.root, "prose.md"), "--as", "ana"], answer)).code);
-  exits.push((await c.cli("review", "P-001", "--as", "ana", "approve-all")).code);
-  exits.push((await answering(c.cli, ["derive", "P-001"], answer)).code);
-  const run = await c.cli("prove", "P-001");
+  exits.push((await c.cli("review", "P-echo", "--as", "ana", "approve-all")).code);
+  exits.push((await answering(c.cli, ["derive", "P-echo"], answer)).code);
+  const run = await c.cli("prove", "P-echo");
   exits.push(run.code);
-  return { exits, run, proposal: readFileSync(join(c.dir, "proposals", "P-001-echo.json"), "utf8"), seen };
+  return { exits, run, proposal: readFileSync(join(c.dir, "proposals", "P-echo.json"), "utf8"), seen };
 }
 
 // I-01, I-07: what a stored `language` gives (none: no key in config.json).
@@ -137,7 +137,7 @@ export async function languageWire({ language }) {
         // P-022: a proposal written in another language records it (on the proposal and its proofs); nothing else differs.
         sameApartFromLanguage: withoutLanguage(here.proposal) === withoutLanguage(base.proposal),
         sameHash: JSON.parse(here.proposal).hash === JSON.parse(base.proposal).hash && !!JSON.parse(base.proposal).hash,
-        sameVerdicts: verdicts(here) === verdicts(base) && verdicts(base).includes("P-001.PF-01"),
+        sameVerdicts: verdicts(here) === verdicts(base) && verdicts(base).includes("P-y-is-x.F-echo"),
         sameExits: JSON.stringify(here.exits) === JSON.stringify(base.exits),
       };
     });
@@ -149,13 +149,13 @@ export async function languageSwitch({ from, to }) {
   return withRoot(async (c) => {
     const before = await flow(c, from);
     const changed = await c.cli("config", "language", to);
-    const after = readFileSync(join(c.dir, "proposals", "P-001-echo.json"), "utf8");
+    const after = readFileSync(join(c.dir, "proposals", "P-echo.json"), "utf8");
     const status = await c.cli("status");
     const p = JSON.parse(after);
     return {
       switched: changed.code === 0,
       untouched: after === before.proposal,
-      stillApproved: p.intents.every((i) => i.status === "approved") && !!p.hash && JSON.stringify(status.body).includes("P-001"),
+      stillApproved: p.intents.every((i) => i.status === "approved") && !!p.hash && JSON.stringify(status.body).includes("P-echo"),
     };
   });
 }

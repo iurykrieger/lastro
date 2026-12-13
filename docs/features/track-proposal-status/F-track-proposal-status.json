@@ -1,0 +1,11 @@
+{
+  "id": "F-track-proposal-status",
+  "slug": "track-proposal-status",
+  "name": "Track proposal status",
+  "description": "A proposal has one status: open while its review is pending; changes-requested while a reviewer has an open thread; approved once approval succeeds; proving once its proofs are derived; proved when every proof, new and regression, passes; applied once apply has synced the features; closed when it is abandoned. status lists the proposals with their status and their stage (proposed, in review, implementing, testing, done), and status <proposal> its pending items. status <proposal> lists each intent that came back to review with its previous wording.",
+  "history": [
+    "P-use-cases-proposals-intents-proofs",
+    "P-keep-approved-intents",
+    "P-show-proposal-stages-as-a-graph"
+  ]
+}

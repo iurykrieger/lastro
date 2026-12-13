@@ -1,7 +1,0 @@
-{
-  "model": "stage_checklist_tests",
-  "fields": {
-    "in.test": "enum[\"checklist\",\"colors\",\"review-checks\",\"sent-back\",\"dots\"]",
-    "out.present": "bool"
-  }
-}

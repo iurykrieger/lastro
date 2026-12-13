@@ -1,0 +1,52 @@
+{
+  "id": "P-review-carried-by-change-use-case-description.F-carry-review-on-re-extraction",
+  "slug": "review-carried-by-change-use-case-description",
+  "name": "Re-extraction carries the review",
+  "description": "An intent keeps its approvals across re-extraction exactly when its change, feature and description (ignoring case and spacing) are unchanged.",
+  "intent": "P-use-cases-proposals-intents-proofs.I-25",
+  "model": "carry_review",
+  "subject": "carry_review",
+  "check": {
+    "kind": "clause",
+    "ensures": {
+      "op": "iff",
+      "args": [
+        {
+          "var": "out.carried"
+        },
+        {
+          "op": "and",
+          "args": [
+            {
+              "var": "in.reviewed"
+            },
+            {
+              "var": "in.sameChange"
+            },
+            {
+              "var": "in.sameFeature"
+            },
+            {
+              "op": "neq",
+              "args": [
+                {
+                  "var": "in.wording"
+                },
+                {
+                  "const": "different"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "Re-extraction carries a review by change, feature and description, ignoring case and spacing"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

@@ -1,0 +1,187 @@
+{
+  "model": "docs_guides",
+  "subject": "docs_guides",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "kind": "ui",
+        "named": false
+      },
+      "after": {
+        "found": false,
+        "count": 0
+      }
+    },
+    {
+      "input": {
+        "kind": "ui",
+        "named": true
+      },
+      "after": {
+        "found": true,
+        "count": 1
+      }
+    },
+    {
+      "input": {
+        "kind": "flow",
+        "named": false
+      },
+      "after": {
+        "found": false,
+        "count": 0
+      }
+    },
+    {
+      "input": {
+        "kind": "flow",
+        "named": true
+      },
+      "after": {
+        "found": true,
+        "count": 1
+      }
+    },
+    {
+      "input": {
+        "kind": "data",
+        "named": false
+      },
+      "after": {
+        "found": false,
+        "count": 0
+      }
+    },
+    {
+      "input": {
+        "kind": "data",
+        "named": true
+      },
+      "after": {
+        "found": true,
+        "count": 1
+      }
+    },
+    {
+      "input": {
+        "kind": "logic",
+        "named": false
+      },
+      "after": {
+        "found": false,
+        "count": 0
+      }
+    },
+    {
+      "input": {
+        "kind": "logic",
+        "named": true
+      },
+      "after": {
+        "found": true,
+        "count": 1
+      }
+    },
+    {
+      "input": {
+        "kind": "lifecycle",
+        "named": false
+      },
+      "after": {
+        "found": false,
+        "count": 0
+      }
+    },
+    {
+      "input": {
+        "kind": "lifecycle",
+        "named": true
+      },
+      "after": {
+        "found": true,
+        "count": 1
+      }
+    },
+    {
+      "input": {
+        "kind": "integration",
+        "named": false
+      },
+      "after": {
+        "found": false,
+        "count": 0
+      }
+    },
+    {
+      "input": {
+        "kind": "integration",
+        "named": true
+      },
+      "after": {
+        "found": true,
+        "count": 1
+      }
+    },
+    {
+      "input": {
+        "kind": "api",
+        "named": false
+      },
+      "after": {
+        "found": false,
+        "count": 0
+      }
+    },
+    {
+      "input": {
+        "kind": "api",
+        "named": true
+      },
+      "after": {
+        "found": true,
+        "count": 1
+      }
+    },
+    {
+      "input": {
+        "kind": "command",
+        "named": false
+      },
+      "after": {
+        "found": false,
+        "count": 0
+      }
+    },
+    {
+      "input": {
+        "kind": "command",
+        "named": true
+      },
+      "after": {
+        "found": true,
+        "count": 1
+      }
+    },
+    {
+      "input": {
+        "kind": "tests",
+        "named": false
+      },
+      "after": {
+        "found": false,
+        "count": 0
+      }
+    },
+    {
+      "input": {
+        "kind": "tests",
+        "named": true
+      },
+      "after": {
+        "found": true,
+        "count": 1
+      }
+    }
+  ]
+}

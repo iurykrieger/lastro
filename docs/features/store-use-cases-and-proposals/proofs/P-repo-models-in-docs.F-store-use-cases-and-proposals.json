@@ -1,0 +1,38 @@
+{
+  "id": "P-repo-models-in-docs.F-store-use-cases-and-proposals",
+  "slug": "repo-models-in-docs",
+  "name": "Os modelos deste repositório estão em docs/models",
+  "description": "Cada modelo deste repositório é um `docs/models/M-<nome>.json` com esse nome, e o `.lastro/config.json` não tem `models`.",
+  "intent": "P-version-only-the-regression-in-docs.I-06",
+  "model": "repo_docs",
+  "subject": "repo_docs",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "in.part"
+        },
+        {
+          "const": "models"
+        }
+      ]
+    },
+    "ensures": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "out.holds"
+        },
+        {
+          "const": true
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

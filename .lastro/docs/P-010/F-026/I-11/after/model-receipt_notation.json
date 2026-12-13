@@ -1,9 +1,0 @@
-{
-  "model": "receipt_notation",
-  "fields": {
-    "in.kind": "enum[\"clause\",\"scenario\"]",
-    "in.quoted": "bool",
-    "out.codeBlock": "bool",
-    "out.symbolLine": "bool"
-  }
-}

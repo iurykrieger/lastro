@@ -1,7 +1,7 @@
 // Translation of earlier texts (P-022, F-087), the part outside the browser, as subjects Lastro can prove: a review
 // sent while reading a translation, run through the real review API (dist/src/ui/server.js) on a throwaway workspace,
 // and the framework's surface (SDKs, CLIs and AI steps) checked for a translate step. Build first with
-// `npm run build -w lastro`. The models are in .lastro/models/translated_review.json and no_translate_step.json.
+// `npm run build -w lastro`. The models are in docs/models/M-translated_review.json and M-no_translate_step.json.
 import { mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -39,19 +39,19 @@ async function workspace(f) {
   }
 }
 
-const FIRST = { approve: { type: "answer", decision: "D1", option: 0 }, answer: { type: "approve", intent: "P-001.I-01" }, amend: { type: "answer", decision: "D1", option: 0 } };
+const FIRST = { approve: { type: "answer", decision: "D1", option: 0 }, answer: { type: "approve", intent: "P-eco.I-01" }, amend: { type: "answer", decision: "D1", option: 0 } };
 const LAST = {
-  approve: { type: "approve", intent: "P-001.I-01" },
+  approve: { type: "approve", intent: "P-eco.I-01" },
   answer: { type: "answer", decision: "D1", option: 0 },
-  amend: { type: "amend", intent: "P-001.I-01", description: "y é sempre igual a x." },
+  amend: { type: "amend", intent: "P-eco.I-01", description: "y é sempre igual a x." },
 };
 
 /** The proposal after `action` (the last one of two), sent by ana reading it in translation or not. */
 async function reviewed(action, translated) {
   return workspace(async ({ dir, read }) => {
     const api = createReviewApi(dir);
-    await api.review("P-001", "ana", FIRST[action]);
-    await api.review("P-001", "ana", LAST[action], translated ? { from: "pt-BR", to: "en-US" } : undefined);
+    await api.review("P-eco", "ana", FIRST[action]);
+    await api.review("P-eco", "ana", LAST[action], translated ? { from: "pt-BR", to: "en-US" } : undefined);
     return read();
   });
 }
@@ -80,7 +80,7 @@ const TRANSLATES = /\b(?:export\s+(?:async\s+)?function|func|public\s+static\s+[
 export async function noTranslateStep({ sdk: which }) {
   if (which === "typescript") {
     const names = Object.keys(sdk).filter((k) => /^translate/i.test(k));
-    const r = await main(["translate", "P-001", "--dir", join(tmpdir(), "lastro-no-such-workspace")]);
+    const r = await main(["translate", "P-echo", "--dir", join(tmpdir(), "lastro-no-such-workspace")]);
     const usage = String((await main(["help"])).body.usage ?? (await main(["--help"])).body.usage ?? "");
     const steps = filesUnder("sdks/typescript/src", ".ts").some((f) => /step:\s*"translate"/.test(src(f)));
     return { translateApi: names.length > 0, translateCommand: r.code !== 2 || /\btranslate\b/.test(usage), translateStep: steps };
@@ -104,7 +104,7 @@ const RECORD_EXTRACTION = {
 };
 const RECORD_PROOFS = {
   decisions: [],
-  proofs: [{ intent: "P-001.I-01", slug: "y-is-x", name: "y is x", description: "y is always x.", model: "toy", subject: "toy", kind: "clause", requires: "", ensures: JSON.stringify({ op: "eq", args: [{ var: "out.y" }, { var: "in.x" }] }), assumptions: [], inputJson: "", expect: "", replaces: [] }],
+  proofs: [{ intent: "P-echo.I-01", slug: "y-is-x", name: "y is x", description: "y is always x.", model: "toy", subject: "toy", kind: "clause", requires: "", ensures: JSON.stringify({ op: "eq", args: [{ var: "out.y" }, { var: "in.x" }] }), assumptions: [], inputJson: "", expect: "", replaces: [] }],
 };
 
 export async function languageRecorded({ language, file }) {
@@ -126,16 +126,16 @@ export async function languageRecorded({ language, file }) {
     await cli("init", "--model", join(root, "model.json"), "--subject", "./echo.mjs", "--subject-name", "toy");
     if (language !== "none") await cli("config", "language", language);
     await answering(["propose", join(root, "prose.md"), "--as", "ana"], RECORD_EXTRACTION);
-    await cli("review", "P-001", "--as", "ana", "approve-all");
-    await answering(["derive", "P-001"], RECORD_PROOFS);
-    await cli("prove", "P-001");
-    await cli("apply", "P-001");
+    await cli("review", "P-echo", "--as", "ana", "approve-all");
+    await answering(["derive", "P-echo"], RECORD_PROOFS);
+    await cli("prove", "P-echo");
+    await cli("apply", "P-echo");
     const read = (...p) => JSON.parse(readFileSync(join(dir, ...p), "utf8"));
-    const proofDir = readdirSync(dir).includes("proof") ? "proof" : undefined;
+    const feature = join(root, "docs", "features", "echo");
     const value =
-      file === "proposal" ? read("proposals", "P-001-echo.json").language
-      : file === "proof" ? (proofDir ? read(proofDir, readdirSync(join(dir, proofDir))[0]) : read("proposals", "P-001-echo.json").proofs[0]).language
-      : read("features", readdirSync(join(dir, "features"))[0]).language;
+      file === "proposal" ? read("proposals", "P-echo.json").language
+      : file === "proof" ? JSON.parse(readFileSync(join(feature, "proofs", readdirSync(join(feature, "proofs"))[0]), "utf8")).language
+      : JSON.parse(readFileSync(join(feature, "F-echo.json"), "utf8")).language;
     return { recorded: value ?? "none" };
   } finally {
     rmSync(root, { recursive: true, force: true });

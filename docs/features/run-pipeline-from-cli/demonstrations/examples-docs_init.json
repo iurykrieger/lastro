@@ -1,0 +1,46 @@
+{
+  "model": "docs_init",
+  "subject": "docs_init",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "gitignore": "none"
+      },
+      "after": {
+        "docs": true,
+        "configTracked": true,
+        "workIgnored": true,
+        "docsTracked": true,
+        "keptLines": true,
+        "once": true
+      }
+    },
+    {
+      "input": {
+        "gitignore": "existing"
+      },
+      "after": {
+        "docs": true,
+        "configTracked": true,
+        "workIgnored": true,
+        "docsTracked": true,
+        "keptLines": true,
+        "once": true
+      }
+    },
+    {
+      "input": {
+        "gitignore": "twice"
+      },
+      "after": {
+        "docs": true,
+        "configTracked": true,
+        "workIgnored": true,
+        "docsTracked": true,
+        "keptLines": true,
+        "once": true
+      }
+    }
+  ]
+}

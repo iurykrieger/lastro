@@ -1,0 +1,27 @@
+{
+  "id": "P-machine-work-ignored.F-store-use-cases-and-proposals",
+  "slug": "machine-work-ignored",
+  "name": "O trabalho de cada máquina fica fora do git",
+  "description": "Depois de `lastro init`, o git ignora as propostas em aberto, os runs, os snapshots e os arquivos do LLM no `.lastro/`.",
+  "intent": "P-version-only-the-regression-in-docs.I-09",
+  "model": "docs_init",
+  "subject": "docs_init",
+  "check": {
+    "kind": "clause",
+    "ensures": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "out.workIgnored"
+        },
+        {
+          "const": true
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

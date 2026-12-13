@@ -1,7 +1,7 @@
 // The review app's translation (P-022, F-087) as subjects Lastro can prove: the real src/lib/translate.ts and
 // src/lib/texts.ts that the pages run in the browser, loaded by Node as they are (type-only imports). The browser's
 // storage, its built-in translator and fetch are stood in for, and counted. The models are in
-// .lastro/models/translate_*.json. What only a browser shows (the button, the mark, the review box) is evidenced by
+// docs/models/M-translate_*.json. What only a browser shows (the button, the mark, the review box) is evidenced by
 // the Playwright tests that translate_ui_tests checks for.
 import {
   existsSync,
@@ -206,15 +206,15 @@ export async function translateCache({ visit, storage, scope }) {
 // I-07: what never reaches the engine. Ids, decision and thread names, code and links are swapped for placeholders
 // and put back; slugs, quotes copied from the prose and LSL are never among a page's texts.
 const IN_TEXT = {
-  "intent-id": "P-001.I-01",
-  "proposal-id": "P-001",
-  "feature-id": "F-001",
-  "proof-id": "P-001.PF-02",
+  "intent-id": "P-shipping-fee.I-01",
+  "proposal-id": "P-shipping-fee",
+  "feature-id": "F-charge-shipping",
+  "proof-id": "P-free-from-100.F-charge-shipping",
   "short-id": "I-02",
   decision: "D1",
   thread: "T3",
   "code-span": "`lastro prove --features`",
-  "code-block": "```\nlastro apply P-001\n```",
+  "code-block": "```\nlastro apply P-shipping-fee\n```",
   url: "https://example.com/frete?x=1",
 };
 const NEVER_A_TEXT = {

@@ -1,0 +1,29 @@
+{
+  "id": "P-prompts-keep-lsl-symbols.F-write-specs-in-lsl",
+  "slug": "prompts-keep-lsl-symbols",
+  "name": "Prompts never carry the readable notation",
+  "description": "The derive prompt, which shows existing proofs, writes them in the symbol notation, not the readable one.",
+  "intent": "P-readable-proof-notation.I-05",
+  "model": "prompt_notation",
+  "subject": "prompt_notation",
+  "check": {
+    "kind": "scenario",
+    "input": {
+      "step": "derive"
+    },
+    "expect": {
+      "op": "not",
+      "args": [
+        {
+          "var": "out.readable"
+        }
+      ]
+    }
+  },
+  "because": [
+    "show keeps the one-line symbol notation used in LLM prompts"
+  ],
+  "status": "passed",
+  "verdict": "evidenced",
+  "evidence": "empirical"
+}

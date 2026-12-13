@@ -1,0 +1,34 @@
+{
+  "id": "P-notes-when-not-in-prose.F-add-missed-intent",
+  "slug": "notes-when-not-in-prose",
+  "name": "The note says when the quote is not in the prose",
+  "description": "The added intent's note says it is not in the prose exactly when its quote is not found there.",
+  "model": "reviewer_add",
+  "subject": "reviewer_add",
+  "check": {
+    "kind": "clause",
+    "ensures": {
+      "op": "iff",
+      "args": [
+        {
+          "var": "out.notInProse"
+        },
+        {
+          "op": "not",
+          "args": [
+            {
+              "var": "in.inProse"
+            }
+          ]
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "otherwise the note says it is not in the prose"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

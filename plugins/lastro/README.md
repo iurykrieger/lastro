@@ -4,8 +4,8 @@ One plugin, two harnesses. It wraps the `lastro` CLI so that every implementatio
 Lastro before any code is written:
 
 1. **Before the first source edit, in any mode** (plan mode, auto mode, an informal plan or none), the agent writes
-   the change as prose in `.lastro/proposals/<slug>.md` and runs `lastro propose`: a new proposal whose intents add,
-   change or remove the application's features (`.lastro/features/`). The gate enforces it: the first edit is denied
+   the change as prose in `docs/proposals/P-<slug>.md` and runs `lastro propose`: a new proposal whose intents add,
+   change or remove the application's features (`docs/features/`). The gate enforces it: the first edit is denied
    with these steps. Leaving Claude Code's plan mode saves the plan as the prose of the next proposal.
 2. **The user reviews the intents like a pull request, in the review UI**: the plugin starts `lastro ui` and opens the
    proposal's page (in the agent app's own browser, such as the Claude Desktop app's, or in the system's default

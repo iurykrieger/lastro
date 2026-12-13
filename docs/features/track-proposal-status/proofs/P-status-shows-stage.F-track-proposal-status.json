@@ -1,0 +1,22 @@
+{
+  "id": "P-status-shows-stage.F-track-proposal-status",
+  "slug": "status-shows-stage",
+  "name": "lastro status shows the stage",
+  "description": "lastro status, with and without a proposal, shows each proposal's stage next to its status.",
+  "intent": "P-show-proposal-stages-as-a-graph.I-05",
+  "model": "status_stage",
+  "subject": "status_stage",
+  "check": {
+    "kind": "clause",
+    "ensures": {
+      "var": "out.shows"
+    },
+    "assumptions": []
+  },
+  "because": [
+    "`lastro status` shows each proposal's stage next to its status"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

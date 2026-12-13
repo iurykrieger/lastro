@@ -2,7 +2,7 @@
  * Proofs derived straight from the established features (`lastro derive --features`).
  *
  * A feature's description was already reviewed: it is the behavior the code has today. These proofs need no
- * proposal and no intents. They are numbered inside their feature (`F-003.PF-01`), start pending, and become
+ * proposal and no intents. Each is named by its slug and its feature (`P-<proof-slug>.F-<feature-slug>`), starts pending, and becomes
  * regression tests once they pass against the code (`lastro prove --features`). A failing one goes to the user:
  * the code is the reference, so either the description is wrong (a proposal fixes it) or the code has a bug.
  */
@@ -11,10 +11,9 @@ import { show } from "./spec/expr.js";
 import type { MachineModel } from "./machine.js";
 import type { Model } from "./types.js";
 import type { Proposal } from "./proposal.js";
-import { becauseFromAnswer, checkFromAnswer, pad, passedProofs, ProposalError, runProofs, type ProofEntry, type ProofOutcome, type ProofSetup, type RunOptions, type Feature } from "./proposal.js";
+import { becauseFromAnswer, checkFromAnswer, passedProofs, proofIdOf, ProposalError, runProofs, type ProofEntry, type ProofOutcome, type ProofSetup, type RunOptions, type Feature } from "./proposal.js";
 
 const SLUG = /^[a-z0-9]+(-[a-z0-9]+)*$/;
-const UC_ID = /^F-\d+$/;
 
 /** The derive step's answer for features: proofs per feature, and the features the models cannot express. */
 export interface FeatureDeriveOut {
@@ -67,23 +66,16 @@ export function featureTargets(features: Feature[], ids?: string[]): Feature[] {
   return out;
 }
 
-/** The next proof number inside a feature: after every `F-nnn.PF-nn` id it has had. */
-function nextNumber(u: Feature): number {
-  const nums = u.proofs.map((x) => x.id.match(new RegExp(`^${u.id}\\.PF-(\\d+)$`))?.[1]).filter((x): x is string => !!x).map(Number);
-  return (nums.length ? Math.max(...nums) : 0) + 1;
-}
-
 /**
  * Check the derive step's answer for `targets` and attach the pending proofs. Every target gets at least one proof
  * or is listed as unprovable; a proof or an unprovable entry for any other feature is refused, with every problem
- * listed. A target's earlier pending or failed proofs are replaced; numbering continues after them.
+ * listed. A target's earlier pending or failed proofs are replaced.
  */
 export function proofsFromFeatures(features: Feature[], targets: string[], setup: ProofSetup, out: FeatureDeriveOut): FeatureDerivation {
   const problems: string[] = [];
   const wanted = new Set(targets);
   const byId = new Map(features.filter((u) => wanted.has(u.id)).map((u) => [u.id, u]));
   for (const t of targets) if (!byId.has(t)) problems.push(`no feature ${t}`);
-  const next = new Map([...byId.values()].map((u) => [u.id, nextNumber(u)]));
   const slugs = new Map<string, Set<string>>();
   const derived: ProofEntry[] = [];
   for (const d of out.proofs ?? []) {
@@ -92,8 +84,8 @@ export function proofsFromFeatures(features: Feature[], targets: string[], setup
       problems.push(`proof "${d.slug}": ${d.feature} is not one of the features to prove (${targets.join(", ") || "none"})`);
       continue;
     }
-    const pid = `${u.id}.PF-${pad(next.get(u.id)!, 2)}`;
-    next.set(u.id, next.get(u.id)! + 1);
+    const pid = proofIdOf(d.slug, u.id);
+    if (passedProofs(u).some((x) => x.id === pid)) problems.push(`${pid}: ${u.id} already has a proof with slug "${d.slug}"`);
     if (!SLUG.test(d.slug ?? "")) problems.push(`${pid}: slug "${d.slug}" is not kebab-case`);
     const seen = slugs.get(u.id) ?? new Set<string>();
     if (seen.has(d.slug)) problems.push(`${pid}: duplicate proof slug "${d.slug}"`);
@@ -182,8 +174,11 @@ export async function proveFeatures(features: Feature[], o: RunOptions): Promise
   return { features: changed, run };
 }
 
-/** True when `ids` is a comma-separated list of feature ids (`F-003,F-016`). */
-export const isFeatureList = (s: string | undefined): s is string => !!s && s.split(",").every((x) => UC_ID.test(x.trim()));
+/** A feature id: `F-<feature-slug>`. */
+const FEATURE_ID = /^F-[a-z0-9]+(-[a-z0-9]+)*$/;
+
+/** True when `ids` is a comma-separated list of feature ids (`F-extract-intents,F-prove-exhaustively`). */
+export const isFeatureList = (s: string | undefined): s is string => !!s && s.split(",").every((x) => FEATURE_ID.test(x.trim()));
 
 // ---------------------------------------------------------------------------
 // Quotes for established proofs (lastro derive --quotes)

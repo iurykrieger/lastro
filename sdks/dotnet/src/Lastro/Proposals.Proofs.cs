@@ -169,17 +169,22 @@ public static partial class Proposals
         var problems = new List<string>();
         var forward = ForwardIntents(p);
         var byId = forward.ToDictionary(i => i.Id, StringComparer.Ordinal);
-        var slugs = new HashSet<string>(StringComparer.Ordinal);
+        var ids = new HashSet<string>(StringComparer.Ordinal);
         var proofs = new List<ProofEntry>();
         var n = 0;
         foreach (var d in A(answer?["proofs"]))
         {
-            var pid = $"{p.Id}.PF-{Pad(++n, 2)}";
+            ++n;
             var (intentId, slug, modelName, subject) = (S(d?["intent"]), S(d?["slug"]), S(d?["model"]), S(d?["subject"]));
             var hasIt = byId.TryGetValue(intentId, out var it);
+            var pid = hasIt ? ProofIdOf(slug, it!.Feature) : $"{p.Id}.proof-{n}";
             if (!hasIt) problems.Add($"{pid}: intent {intentId} is not an approved or amended intent of {p.Id}");
             if (!Slug.IsMatch(slug)) problems.Add($"{pid}: slug \"{slug}\" is not kebab-case");
-            if (!slugs.Add(slug)) problems.Add($"{pid}: duplicate proof slug \"{slug}\"");
+            if (!ids.Add(pid)) problems.Add($"{pid}: duplicate proof slug \"{slug}\" on {it?.Feature}");
+            // A proof's slug is unique inside its feature: it may only take the slug of a proof this proposal replaces.
+            var owner = hasIt ? features.FirstOrDefault(u => u.Id == it!.Feature) : null;
+            if (owner is not null && owner.Proofs.Any(x => x.Id == pid) && !it!.Replaces.Any(r => r.Proof == pid) && !A(d?["replaces"]).Select(S).Contains(pid))
+                problems.Add($"{pid}: {owner.Id} already has a proof with slug \"{slug}\"");
             var hasModel = setup.Models.TryGetValue(modelName, out var model);
             MachineModel? machine = null;
             if (setup.Machines?.TryGetValue(modelName, out machine) == true) (hasModel, model) = (true, model ?? new Model { Name = modelName });

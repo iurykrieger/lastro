@@ -1,0 +1,62 @@
+{
+  "id": "P-done-when-every-proof-passed.F-follow-proposal-stages",
+  "slug": "done-when-every-proof-passed",
+  "name": "Done when every proof passed",
+  "description": "A proposal is Done exactly when it is proved or applied.",
+  "intent": "P-show-proposal-stages-as-a-graph.I-01",
+  "model": "proposal_stage",
+  "subject": "proposal_stage",
+  "check": {
+    "kind": "clause",
+    "ensures": {
+      "op": "iff",
+      "args": [
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "out.stage"
+            },
+            {
+              "const": "done"
+            }
+          ]
+        },
+        {
+          "op": "or",
+          "args": [
+            {
+              "op": "eq",
+              "args": [
+                {
+                  "var": "in.reached"
+                },
+                {
+                  "const": "proved"
+                }
+              ]
+            },
+            {
+              "op": "eq",
+              "args": [
+                {
+                  "var": "in.reached"
+                },
+                {
+                  "const": "applied"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "Done (every proof passed; says whether only proved or also applied)"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

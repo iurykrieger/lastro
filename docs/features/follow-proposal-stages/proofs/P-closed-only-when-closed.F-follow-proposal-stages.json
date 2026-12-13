@@ -1,0 +1,30 @@
+{
+  "id": "P-closed-only-when-closed.F-follow-proposal-stages",
+  "slug": "closed-only-when-closed",
+  "name": "Closed only when closed",
+  "description": "The stage says closed exactly when the proposal is closed.",
+  "intent": "P-show-proposal-stages-as-a-graph.I-02",
+  "model": "proposal_stage",
+  "subject": "proposal_stage",
+  "check": {
+    "kind": "clause",
+    "ensures": {
+      "op": "iff",
+      "args": [
+        {
+          "var": "out.closed"
+        },
+        {
+          "var": "in.closed"
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "that it was closed there"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

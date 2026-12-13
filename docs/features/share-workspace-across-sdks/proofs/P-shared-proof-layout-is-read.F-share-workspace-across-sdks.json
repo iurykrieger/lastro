@@ -1,0 +1,49 @@
+{
+  "id": "P-shared-proof-layout-is-read.F-share-workspace-across-sdks",
+  "slug": "shared-proof-layout-is-read",
+  "name": "The shared layout is read back",
+  "description": "Proof files in the shared .lastro/proof/ layout are read as the feature's proofs.",
+  "intent": "P-proofs-folder.I-05",
+  "model": "proof_files",
+  "subject": "proof_files",
+  "check": {
+    "kind": "scenario",
+    "input": {
+      "legacy": false,
+      "rewrite": false
+    },
+    "expect": {
+      "op": "and",
+      "args": [
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "out.loaded"
+            },
+            {
+              "const": 1
+            }
+          ]
+        },
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "out.proofFiles"
+            },
+            {
+              "const": 1
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "because": [
+    "The TypeScript, Go and .NET workspaces read and write the same .lastro/proof/ files"
+  ],
+  "status": "passed",
+  "verdict": "evidenced",
+  "evidence": "empirical"
+}

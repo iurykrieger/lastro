@@ -1,0 +1,27 @@
+{
+  "name": "proof_join",
+  "inputs": {
+    "run": {
+      "type": "enum",
+      "values": [
+        "none",
+        "failed",
+        "passed"
+      ]
+    },
+    "apply": {
+      "type": "bool"
+    }
+  },
+  "outputs": {
+    "inFolder": {
+      "type": "bool"
+    },
+    "regression": {
+      "type": "bool"
+    },
+    "inProposal": {
+      "type": "bool"
+    }
+  }
+}

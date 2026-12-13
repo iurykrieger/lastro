@@ -87,7 +87,13 @@ export function runCli(ws, args, opts = {}) {
   return { code: r.status ?? 2, body, command: cmd };
 }
 
-const shellQuote = (s) => (/^[\w./:@-]+$/.test(s) ? s : `'${s.replace(/'/g, `'\\''`)}'`);
+/**
+ * Quotes a path for the shell that runs the CLI. cmd.exe on Windows keeps single quotes as part of the argument, so
+ * there the path goes between double quotes (a Windows path cannot hold one); elsewhere a simple path goes bare and
+ * any other between single quotes, each single quote in it escaped.
+ */
+export const shellQuote = (s, platform = process.platform) =>
+  platform === "win32" ? `"${s}"` : /^[\w./:@-]+$/.test(s) ? s : `'${s.replace(/'/g, `'\\''`)}'`;
 
 export function readState(ws) {
   return readJson(ws.statePath) ?? { attempts: 0, dirty: false, proposalHash: null };

@@ -619,6 +619,14 @@
     "translate_need": {
       "module": "./apps/review/subjects/translate.mjs",
       "export": "translateNeed"
+    },
+    "dir_quote": {
+      "module": "./plugins/lastro/subjects/gate.mjs",
+      "export": "dirQuote"
+    },
+    "dir_quote_tests": {
+      "module": "./plugins/lastro/subjects/gate.mjs",
+      "export": "dirQuoteTests"
     }
   },
   "review": {

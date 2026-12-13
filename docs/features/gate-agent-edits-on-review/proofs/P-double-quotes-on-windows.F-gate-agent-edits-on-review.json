@@ -1,0 +1,51 @@
+{
+  "id": "P-double-quotes-on-windows.F-gate-agent-edits-on-review",
+  "slug": "double-quotes-on-windows",
+  "name": "Aspas duplas no Windows",
+  "description": "No Windows, a pasta vai entre aspas duplas e o CLI a recebe sem mudança, com espaços, barras invertidas ou aspas simples no caminho.",
+  "intent": "P-quote-the-workspace-on-windows.I-01",
+  "model": "dir_quote",
+  "subject": "dir_quote",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "in.platform"
+        },
+        {
+          "const": "win32"
+        }
+      ]
+    },
+    "ensures": {
+      "op": "and",
+      "args": [
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "out.quoting"
+            },
+            {
+              "const": "double"
+            }
+          ]
+        },
+        {
+          "var": "out.intact"
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "No Windows",
+    "entre aspas duplas",
+    "o plugin passa a pasta do workspace ao CLI"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

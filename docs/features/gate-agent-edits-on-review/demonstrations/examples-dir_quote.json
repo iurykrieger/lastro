@@ -1,0 +1,97 @@
+{
+  "model": "dir_quote",
+  "subject": "dir_quote",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "path": "plain",
+        "platform": "win32"
+      },
+      "after": {
+        "quoting": "double",
+        "intact": true
+      }
+    },
+    {
+      "input": {
+        "path": "plain",
+        "platform": "linux"
+      },
+      "after": {
+        "quoting": "none",
+        "intact": true
+      }
+    },
+    {
+      "input": {
+        "path": "plain",
+        "platform": "darwin"
+      },
+      "after": {
+        "quoting": "none",
+        "intact": true
+      }
+    },
+    {
+      "input": {
+        "path": "space",
+        "platform": "win32"
+      },
+      "after": {
+        "quoting": "double",
+        "intact": true
+      }
+    },
+    {
+      "input": {
+        "path": "space",
+        "platform": "linux"
+      },
+      "after": {
+        "quoting": "single",
+        "intact": true
+      }
+    },
+    {
+      "input": {
+        "path": "space",
+        "platform": "darwin"
+      },
+      "after": {
+        "quoting": "single",
+        "intact": true
+      }
+    },
+    {
+      "input": {
+        "path": "quote",
+        "platform": "win32"
+      },
+      "after": {
+        "quoting": "double",
+        "intact": true
+      }
+    },
+    {
+      "input": {
+        "path": "quote",
+        "platform": "linux"
+      },
+      "after": {
+        "quoting": "single",
+        "intact": true
+      }
+    },
+    {
+      "input": {
+        "path": "quote",
+        "platform": "darwin"
+      },
+      "after": {
+        "quoting": "single",
+        "intact": true
+      }
+    }
+  ]
+}

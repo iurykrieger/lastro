@@ -1,0 +1,22 @@
+{
+  "id": "P-quoting-tests-present.F-gate-agent-edits-on-review",
+  "slug": "quoting-tests-present",
+  "name": "Os testes das duas regras existem",
+  "description": "O arquivo de testes do plugin tem o teste da regra do Windows, o da regra dos outros sistemas e o do gate num caminho com espaço.",
+  "intent": "P-quote-the-workspace-on-windows.I-02",
+  "model": "dir_quote_tests",
+  "subject": "dir_quote_tests",
+  "check": {
+    "kind": "clause",
+    "ensures": {
+      "var": "out.present"
+    },
+    "assumptions": []
+  },
+  "because": [
+    "Os testes do plugin cobrem a regra do Windows e a dos outros sistemas, e conferem que o gate de um workspace num caminho com espaço encontra a proposta aprovada"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

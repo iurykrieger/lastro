@@ -1,0 +1,139 @@
+{
+  "model": "language_cli_messages",
+  "subject": "language_cli_messages",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "language": "none",
+        "situation": "no-proposal"
+      },
+      "after": {
+        "portuguese": false,
+        "english": true,
+        "exit": 2
+      }
+    },
+    {
+      "input": {
+        "language": "none",
+        "situation": "unknown-command"
+      },
+      "after": {
+        "portuguese": false,
+        "english": true,
+        "exit": 2
+      }
+    },
+    {
+      "input": {
+        "language": "none",
+        "situation": "bad-tag"
+      },
+      "after": {
+        "portuguese": false,
+        "english": true,
+        "exit": 2
+      }
+    },
+    {
+      "input": {
+        "language": "en-US",
+        "situation": "no-proposal"
+      },
+      "after": {
+        "portuguese": false,
+        "english": true,
+        "exit": 2
+      }
+    },
+    {
+      "input": {
+        "language": "en-US",
+        "situation": "unknown-command"
+      },
+      "after": {
+        "portuguese": false,
+        "english": true,
+        "exit": 2
+      }
+    },
+    {
+      "input": {
+        "language": "en-US",
+        "situation": "bad-tag"
+      },
+      "after": {
+        "portuguese": false,
+        "english": true,
+        "exit": 2
+      }
+    },
+    {
+      "input": {
+        "language": "pt-BR",
+        "situation": "no-proposal"
+      },
+      "after": {
+        "portuguese": true,
+        "english": false,
+        "exit": 2
+      }
+    },
+    {
+      "input": {
+        "language": "pt-BR",
+        "situation": "unknown-command"
+      },
+      "after": {
+        "portuguese": true,
+        "english": false,
+        "exit": 2
+      }
+    },
+    {
+      "input": {
+        "language": "pt-BR",
+        "situation": "bad-tag"
+      },
+      "after": {
+        "portuguese": true,
+        "english": false,
+        "exit": 2
+      }
+    },
+    {
+      "input": {
+        "language": "es-ES",
+        "situation": "no-proposal"
+      },
+      "after": {
+        "portuguese": false,
+        "english": true,
+        "exit": 2
+      }
+    },
+    {
+      "input": {
+        "language": "es-ES",
+        "situation": "unknown-command"
+      },
+      "after": {
+        "portuguese": false,
+        "english": true,
+        "exit": 2
+      }
+    },
+    {
+      "input": {
+        "language": "es-ES",
+        "situation": "bad-tag"
+      },
+      "after": {
+        "portuguese": false,
+        "english": true,
+        "exit": 2
+      }
+    }
+  ]
+}

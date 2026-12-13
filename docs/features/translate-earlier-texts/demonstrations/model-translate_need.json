@@ -1,0 +1,9 @@
+{
+  "model": "translate_need",
+  "fields": {
+    "in.from": "enum[\"en-US\",\"en-GB\",\"pt-BR\",\"es-ES\"]",
+    "in.to": "enum[\"en-US\",\"pt-BR\"]",
+    "out.engineCalls": "int[0..9]",
+    "out.translated": "bool"
+  }
+}

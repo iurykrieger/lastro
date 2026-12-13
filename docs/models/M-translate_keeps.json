@@ -1,0 +1,32 @@
+{
+  "name": "translate_keeps",
+  "inputs": {
+    "part": {
+      "type": "enum",
+      "values": [
+        "intent-id",
+        "proposal-id",
+        "feature-id",
+        "proof-id",
+        "short-id",
+        "decision",
+        "thread",
+        "code-span",
+        "code-block",
+        "url",
+        "slug",
+        "quote",
+        "lsl",
+        "words"
+      ]
+    }
+  },
+  "outputs": {
+    "reachesEngine": {
+      "type": "bool"
+    },
+    "keptAsIs": {
+      "type": "bool"
+    }
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "model": "no_translate_step",
+  "subject": "no_translate_step",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "sdk": "typescript"
+      },
+      "after": {
+        "translateApi": false,
+        "translateCommand": false,
+        "translateStep": false
+      }
+    },
+    {
+      "input": {
+        "sdk": "go"
+      },
+      "after": {
+        "translateApi": false,
+        "translateCommand": false,
+        "translateStep": false
+      }
+    },
+    {
+      "input": {
+        "sdk": "dotnet"
+      },
+      "after": {
+        "translateApi": false,
+        "translateCommand": false,
+        "translateStep": false
+      }
+    }
+  ]
+}

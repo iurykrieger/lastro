@@ -559,10 +559,71 @@
     "plan_slug": {
       "module": "./plugins/lastro/subjects/hooks.mjs",
       "export": "planSlug"
+    },
+    "language_config": {
+      "module": "./sdks/typescript/subjects/language.mjs",
+      "export": "languageConfig"
+    },
+    "language_write": {
+      "module": "./sdks/typescript/subjects/language.mjs",
+      "export": "languageWrite"
+    },
+    "language_prompt": {
+      "module": "./sdks/typescript/subjects/language.mjs",
+      "export": "languagePrompt"
+    },
+    "language_wire": {
+      "module": "./sdks/typescript/subjects/language.mjs",
+      "export": "languageWire"
+    },
+    "language_switch": {
+      "module": "./sdks/typescript/subjects/language.mjs",
+      "export": "languageSwitch"
+    },
+    "language_api": {
+      "module": "./sdks/typescript/subjects/language.mjs",
+      "export": "languageApi"
+    },
+    "language_cli_messages": {
+      "module": "./sdks/typescript/subjects/language.mjs",
+      "export": "languageCliMessages"
+    },
+    "language_labels": {
+      "module": "./plugins/lastro/subjects/language.mjs",
+      "export": "languageLabels"
+    },
+    "translate_cache": {
+      "module": "./apps/review/subjects/translate.mjs",
+      "export": "translateCache"
+    },
+    "translate_keeps": {
+      "module": "./apps/review/subjects/translate.mjs",
+      "export": "translateKeeps"
+    },
+    "translate_ui_tests": {
+      "module": "./apps/review/subjects/translate.mjs",
+      "export": "translateUiTests"
+    },
+    "translated_review": {
+      "module": "./sdks/typescript/subjects/translation.mjs",
+      "export": "translatedReview"
+    },
+    "no_translate_step": {
+      "module": "./sdks/typescript/subjects/translation.mjs",
+      "export": "noTranslateStep"
+    },
+    "language_recorded": {
+      "module": "./sdks/typescript/subjects/translation.mjs",
+      "export": "languageRecorded"
+    },
+    "translate_need": {
+      "module": "./apps/review/subjects/translate.mjs",
+      "export": "translateNeed"
     }
   },
   "review": {
     "approvals": 1,
     "submitterCanApprove": true
-  }
+  },
+  "language": "pt-BR"
 }

@@ -1,0 +1,35 @@
+{
+  "name": "language_cli_messages",
+  "inputs": {
+    "language": {
+      "type": "enum",
+      "values": [
+        "none",
+        "en-US",
+        "pt-BR",
+        "es-ES"
+      ]
+    },
+    "situation": {
+      "type": "enum",
+      "values": [
+        "no-proposal",
+        "unknown-command",
+        "bad-tag"
+      ]
+    }
+  },
+  "outputs": {
+    "portuguese": {
+      "type": "bool"
+    },
+    "english": {
+      "type": "bool"
+    },
+    "exit": {
+      "type": "int",
+      "min": 0,
+      "max": 3
+    }
+  }
+}

@@ -14,6 +14,8 @@ import { Evidence } from "@/components/Evidence";
 import { useWorkspace } from "@/lib/workspace";
 import { mayApprove, need, reviewOpen, settled, shortId } from "@/lib/review";
 import { cn } from "@/lib/utils";
+import { plural, t } from "@/lib/i18n";
+import { useTx } from "@/lib/translation";
 
 type Mode = "idle" | "amend" | "reject";
 
@@ -22,6 +24,7 @@ type Mode = "idle" | "amend" | "reject";
  * Approving accepts the replacement of the proofs it lists.
  */
 export function IntentCard({ p, it, proofs, pictures = true }: { p: Proposal; it: ProposalIntent; proofs: Map<string, ProofEntry>; pictures?: boolean }) {
+  const tx = useTx();
   const { act, busy, reviewer, data } = useWorkspace();
   const [quote, setQuote] = useState<string>();
   const checks = p.proofs.filter((x) => x.intent === it.id);
@@ -54,16 +57,16 @@ export function IntentCard({ p, it, proofs, pictures = true }: { p: Proposal; it
         <span className="font-mono text-xs text-muted-foreground">{shortId(it.id)}</span>
         <h4 id={`${it.id}-name${pictures ? "" : "-sheet"}`} className="font-semibold">
           {pictures ? (
-            <a className="hover:underline" href={href(`proposals/${p.id}/changes?intent=${it.id}`)} title="Open beside the list">
-              {it.name}
+            <a className="hover:underline" href={href(`proposals/${p.id}/changes?intent=${it.id}`)} title={t("Open beside the list")}>
+              {tx(it.name)}
             </a>
           ) : (
-            it.name
+            tx(it.name)
           )}
         </h4>
         <ChangeBadge change={it.change} />
         <Badge variant={it.provability === "formal" ? "proved" : it.provability === "empirical" ? "evidence" : "beyond"} title={it.beyondProofReason ?? undefined}>
-          {it.provability}
+          {t(it.provability)}
         </Badge>
         <span className="ml-auto flex items-center gap-2">
           <IntentStatusBadge status={it.status} />
@@ -73,14 +76,14 @@ export function IntentCard({ p, it, proofs, pictures = true }: { p: Proposal; it
       <div className={cn(pictured && "grid gap-4 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]")}>
         <div className="min-w-0">
           <p className={cn("mt-2 text-sm leading-relaxed", it.status === "rejected" && "line-through decoration-muted-foreground/60")} data-testid="intent-text">
-            <Highlighted text={it.description} quote={quote} />
+            <Highlighted text={tx(it.description)} quote={quote} />
           </p>
           {it.originalDescription && it.originalDescription !== it.description && (
             <p className="mt-1 text-xs text-muted-foreground">
-              <span className="font-medium">Extracted as:</span> {it.originalDescription}
+              <span className="font-medium">{t("Extracted as:")}</span> {it.originalDescription}
             </p>
           )}
-          {it.reviewNote && <p className="mt-1 text-xs text-muted-foreground">Note: {it.reviewNote}</p>}
+          {it.reviewNote && <p className="mt-1 text-xs text-muted-foreground">{t("Note:")} {it.reviewNote}</p>}
           {it.previous && <CameBack p={p} it={it} />}
 
           {it.source.quote && (
@@ -104,17 +107,17 @@ export function IntentCard({ p, it, proofs, pictures = true }: { p: Proposal; it
           {it.replaces.length > 0 && (
             <div className="mt-3 grid gap-2 rounded-md border border-fail/40 bg-fail-soft/40 p-3 text-sm" data-testid="replaces">
               <p className="flex items-center gap-1.5 font-medium text-fail">
-                <ShieldAlert className="size-4" aria-hidden /> Approving {shortId(it.id)} replaces {it.replaces.length} existing proof{it.replaces.length > 1 ? "s" : ""}
+                <ShieldAlert className="size-4" aria-hidden /> {t(it.replaces.length > 1 ? "Approving {id} replaces {n} existing proofs" : "Approving {id} replaces {n} existing proof", { id: shortId(it.id), n: it.replaces.length })}
               </p>
               {it.replaces.map((r) => {
                 const pf = proofs.get(r.proof);
                 return (
                   <div key={r.proof} className="grid gap-0.5">
                     <span>
-                      <span className="font-mono text-xs">{r.proof}</span> {pf ? <span className="font-medium">{pf.name}</span> : <span className="text-muted-foreground">(not found in the features)</span>}
+                      <span className="font-mono text-xs">{r.proof}</span> {pf ? <span className="font-medium">{pf.name}</span> : <span className="text-muted-foreground">{t("(not found in the features)")}</span>}
                     </span>
-                    {pf && <span className="text-xs text-muted-foreground">Guarantees today: {pf.description}</span>}
-                    <span className="text-xs">Why: {r.reason}</span>
+                    {pf && <span className="text-xs text-muted-foreground">{t("Guarantees today:")} {pf.description}</span>}
+                    <span className="text-xs">{t("Why:")} {r.reason}</span>
                   </div>
                 );
               })}
@@ -138,32 +141,32 @@ export function IntentCard({ p, it, proofs, pictures = true }: { p: Proposal; it
             ))}
           </div>
           <span>
-            {it.status === "rejected" ? "Rejected" : `${counted.length} of ${need(p)} approval${need(p) > 1 ? "s" : ""}`}
-            {it.approvals.length > counted.length && " (the submitter's approval does not count)"}
+            {it.status === "rejected" ? t("Rejected") : t(need(p) > 1 ? "{n} of {need} approvals" : "{n} of {need} approval", { n: counted.length, need: need(p) })}
+            {it.approvals.length > counted.length && ` ${t("(the submitter's approval does not count)")}`}
           </span>
         </div>
         {open && mode === "idle" && (
           <div className="ml-auto flex flex-wrap gap-2">
             {mine && it.status !== "rejected" ? (
               <Badge variant="proved" className="h-8 px-3">
-                <Check className="size-3.5" aria-hidden /> You approved
+                <Check className="size-3.5" aria-hidden /> {t("You approved")}
               </Badge>
             ) : (
               <Button
                 size="sm"
                 onClick={() => act(p.id, { type: "approve", intent: it.id })}
                 disabled={busy || !approvable}
-                title={!reviewer ? "Say who you are first" : !mayApprove(p, reviewer) ? "Under this policy the submitter can amend but not approve" : undefined}
+                title={!reviewer ? t("Say who you are first") : !mayApprove(p, reviewer) ? t("Under this policy the submitter can amend but not approve") : undefined}
               >
-                <Check aria-hidden /> Approve
+                <Check aria-hidden /> {t("Approve")}
               </Button>
             )}
             <Button size="sm" variant="outline" onClick={() => (setDescription(it.description), setMode("amend"))} disabled={busy || !reviewer}>
-              <Pencil aria-hidden /> {it.status === "rejected" ? "Amend to restore" : "Amend"}
+              <Pencil aria-hidden /> {it.status === "rejected" ? t("Amend to restore") : t("Amend")}
             </Button>
             {it.status !== "rejected" && (
               <Button size="sm" variant="outline" className="text-fail hover:text-fail" onClick={() => setMode("reject")} disabled={busy || !reviewer}>
-                <X aria-hidden /> Reject
+                <X aria-hidden /> {t("Reject")}
               </Button>
             )}
           </div>
@@ -179,16 +182,16 @@ export function IntentCard({ p, it, proofs, pictures = true }: { p: Proposal; it
           }}
         >
           <label className="text-xs font-medium" htmlFor={`${it.id}-amend`}>
-            New wording (your amendment counts as your approval; others review it again)
+            {t("New wording (your amendment counts as your approval; others review it again)")}
           </label>
           <Textarea id={`${it.id}-amend`} value={description} onChange={(e) => setDescription(e.target.value)} rows={4} />
-          <Textarea aria-label="Why (optional)" placeholder="Why (optional)" value={note} onChange={(e) => setNote(e.target.value)} rows={1} />
+          <Textarea aria-label={t("Why (optional)")} placeholder={t("Why (optional)")} value={note} onChange={(e) => setNote(e.target.value)} rows={1} />
           <div className="flex justify-end gap-2">
             <Button type="button" size="sm" variant="ghost" onClick={close}>
-              Cancel
+              {t("Cancel")}
             </Button>
             <Button type="submit" size="sm" disabled={busy || !description.trim() || description.trim() === it.description}>
-              Save amendment
+              {t("Save amendment")}
             </Button>
           </div>
         </form>
@@ -203,15 +206,15 @@ export function IntentCard({ p, it, proofs, pictures = true }: { p: Proposal; it
           }}
         >
           <label className="text-xs font-medium" htmlFor={`${it.id}-reject`}>
-            Why should this not be built?
+            {t("Why should this not be built?")}
           </label>
           <Textarea id={`${it.id}-reject`} value={note} onChange={(e) => setNote(e.target.value)} rows={2} />
           <div className="flex justify-end gap-2">
             <Button type="button" size="sm" variant="ghost" onClick={close}>
-              Cancel
+              {t("Cancel")}
             </Button>
             <Button type="submit" size="sm" variant="destructive" disabled={busy || !note.trim()}>
-              Reject intent
+              {t("Reject intent")}
             </Button>
           </div>
         </form>
@@ -226,22 +229,23 @@ export function IntentCard({ p, it, proofs, pictures = true }: { p: Proposal; it
 
 /** An intent a re-extraction sent back to review after an approval: what was approved, and what changed since. */
 function CameBack({ p, it }: { p: Proposal; it: ProposalIntent }) {
+  const tx = useTx();
   const prev = it.previous!;
   const slug = p.features.find((c) => c.feature === it.feature)?.slug ?? it.feature;
   const norm = (s: string) => s.replace(/\s+/g, " ").trim().toLowerCase();
-  const who = prev.approvals.join(", ") || "a reviewer";
+  const who = prev.approvals.join(", ") || t("a reviewer");
   return (
     <div className="mt-3 grid gap-1.5 rounded-md border border-evidence/40 bg-evidence-soft/40 p-3 text-sm" data-testid="previous">
       {norm(prev.description) === norm(it.description) && prev.feature === slug ? (
-        <p className="font-medium text-evidence">Back for review because its views changed since {who} approved them. The text is the same.</p>
+        <p className="font-medium text-evidence">{t("Back for review because its views changed since {who} approved them. The text is the same.", { who })}</p>
       ) : norm(prev.description) === norm(it.description) ? (
         <p className="font-medium text-evidence">
-          Back for review only because it moved from feature <code>{prev.feature}</code> to <code>{slug}</code>. The text is what {who} approved.
+          {t("Back for review only because it moved from feature {from} to {to}. The text is what {who} approved.", { from: prev.feature, to: slug, who })}
         </p>
       ) : (
         <>
-          <p className="font-medium text-evidence">Back for review: the text changed since {who} approved it.</p>
-          <DescriptionDiff before={prev.description} after={it.description} />
+          <p className="font-medium text-evidence">{t("Back for review: the text changed since {who} approved it.", { who })}</p>
+          <DescriptionDiff before={tx(prev.description)} after={tx(it.description)} />
         </>
       )}
     </div>

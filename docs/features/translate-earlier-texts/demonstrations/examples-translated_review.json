@@ -1,0 +1,79 @@
+{
+  "model": "translated_review",
+  "subject": "translated_review",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "action": "approve",
+        "translated": false
+      },
+      "after": {
+        "sameAsWithout": true,
+        "noted": 0,
+        "notedRight": true,
+        "approved": true
+      }
+    },
+    {
+      "input": {
+        "action": "approve",
+        "translated": true
+      },
+      "after": {
+        "sameAsWithout": true,
+        "noted": 1,
+        "notedRight": true,
+        "approved": true
+      }
+    },
+    {
+      "input": {
+        "action": "answer",
+        "translated": false
+      },
+      "after": {
+        "sameAsWithout": true,
+        "noted": 0,
+        "notedRight": true,
+        "approved": true
+      }
+    },
+    {
+      "input": {
+        "action": "answer",
+        "translated": true
+      },
+      "after": {
+        "sameAsWithout": true,
+        "noted": 1,
+        "notedRight": true,
+        "approved": true
+      }
+    },
+    {
+      "input": {
+        "action": "amend",
+        "translated": false
+      },
+      "after": {
+        "sameAsWithout": true,
+        "noted": 0,
+        "notedRight": true,
+        "approved": false
+      }
+    },
+    {
+      "input": {
+        "action": "amend",
+        "translated": true
+      },
+      "after": {
+        "sameAsWithout": true,
+        "noted": 1,
+        "notedRight": true,
+        "approved": false
+      }
+    }
+  ]
+}

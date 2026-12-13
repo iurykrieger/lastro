@@ -1,0 +1,29 @@
+{
+  "name": "language_prompt",
+  "inputs": {
+    "language": {
+      "type": "enum",
+      "values": [
+        "none",
+        "en-US",
+        "pt-BR",
+        "es-ES"
+      ]
+    },
+    "step": {
+      "type": "enum",
+      "values": [
+        "extract",
+        "derive"
+      ]
+    }
+  },
+  "outputs": {
+    "asksLanguage": {
+      "type": "bool"
+    },
+    "unchanged": {
+      "type": "bool"
+    }
+  }
+}

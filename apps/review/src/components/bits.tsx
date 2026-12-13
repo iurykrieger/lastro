@@ -1,15 +1,16 @@
 import type { ChangeKind, ProposalIntentStatus, ProposalStatus } from "@lastro/sdk";
 import { Badge, type BadgeProps } from "@lastro/ui/components/ui/badge";
 import { cn } from "@/lib/utils";
+import { plural, t } from "@/lib/i18n";
 
 const STATUS: Record<ProposalStatus, { label: string; variant: BadgeProps["variant"] }> = {
-  open: { label: "In review", variant: "evidence" },
-  "changes-requested": { label: "Changes requested", variant: "fail" },
-  approved: { label: "Approved", variant: "proved" },
-  proving: { label: "Proving", variant: "trusted" },
-  proved: { label: "Proved", variant: "proved" },
-  applied: { label: "Applied", variant: "beyond" },
-  closed: { label: "Closed", variant: "beyond" },
+  open: { get label() { return t("In review"); }, variant: "evidence" },
+  "changes-requested": { get label() { return t("Changes requested"); }, variant: "fail" },
+  approved: { get label() { return t("Approved"); }, variant: "proved" },
+  proving: { get label() { return t("Proving"); }, variant: "trusted" },
+  proved: { get label() { return t("Proved"); }, variant: "proved" },
+  applied: { get label() { return t("Applied"); }, variant: "beyond" },
+  closed: { get label() { return t("Closed"); }, variant: "beyond" },
 };
 
 export function ProposalStatusBadge({ status }: { status: ProposalStatus }) {
@@ -22,10 +23,10 @@ export function ProposalStatusBadge({ status }: { status: ProposalStatus }) {
 }
 
 const INTENT: Record<ProposalIntentStatus, { label: string; variant: BadgeProps["variant"] }> = {
-  proposed: { label: "To review", variant: "evidence" },
-  approved: { label: "Approved", variant: "proved" },
-  amended: { label: "Amended", variant: "trusted" },
-  rejected: { label: "Rejected", variant: "fail" },
+  proposed: { get label() { return t("To review"); }, variant: "evidence" },
+  approved: { get label() { return t("Approved"); }, variant: "proved" },
+  amended: { get label() { return t("Amended"); }, variant: "trusted" },
+  rejected: { get label() { return t("Rejected"); }, variant: "fail" },
 };
 
 export function IntentStatusBadge({ status }: { status: ProposalIntentStatus }) {
@@ -47,11 +48,11 @@ export function ChangeBadge({ change, compact, className }: { change: ChangeKind
   const c = CHANGE[change];
   return (
     <span
-      title={change}
+      title={t(change)}
       className={cn("inline-flex shrink-0 items-center justify-center gap-1 rounded-md px-1.5 py-0.5 font-mono text-[11px] font-semibold uppercase", compact && "w-5 px-0", c.cls, className)}
     >
       <span aria-hidden>{c.sign}</span>
-      {compact ? <span className="sr-only">{change}</span> : change}
+      {compact ? <span className="sr-only">{t(change)}</span> : t(change)}
     </span>
   );
 }

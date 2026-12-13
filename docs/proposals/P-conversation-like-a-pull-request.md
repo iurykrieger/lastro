@@ -1,0 +1,82 @@
+# Conversa como a de um pull request
+
+A aba Conversa, a primeira de uma proposta, é a mais difícil de ler do app de revisão. A prosa inteira fica numa caixa
+da largura da tela, com rolagem própria, e o texto ocupa só uma coluna estreita dentro dela. A transcrição da IA alterna
+caixas de larguras diferentes, umas à direita e outras à esquerda, e para entender o que a IA respondeu é preciso abrir
+o JSON inteiro do pedido ou da resposta. Decisões, conversas, transcrição e "Não prometido" são seções soltas, uma abaixo
+da outra, sem ordem no tempo. O cartão de revisão, com os estágios, fica no topo da página ao lado do título, e a barra
+da direita só mostra a implementação. Esta mudança dá à aba Conversa o esquema de um pull request no GitHub: uma linha do
+tempo à esquerda e, à direita, uma barra com o estado da proposta.
+
+## O topo da página
+
+O topo da proposta mostra só o caminho, o nome, o status, a descrição e a linha que diz quem quer mudar quantas features
+com quantas intents, seguidos das abas. O cartão de revisão sai do topo.
+
+## A linha do tempo
+
+A coluna da esquerda da aba Conversa vira uma linha do tempo única. Todos os itens têm a mesma largura, um abaixo do
+outro, ligados por uma linha vertical, e cada um diz quem fez o quê e, quando o Lastro guarda a data, quando.
+
+- O primeiro item é a abertura da proposta: quem a abriu, quando, e a prosa formatada dentro do cartão, sem rolagem
+  própria. Uma prosa longa aparece até o fim da primeira seção, com um botão "Mostrar a proposta inteira". "Não
+  prometido" fica no fim desse cartão.
+- Cada passo de IA vira um evento curto, em palavras simples, na ordem em que aconteceu: "A IA extraiu 17 intents", com
+  o nome de cada intent levando a ela; "A IA construiu 38 demonstrações"; "A IA derivou 24 provas". Uma nova extração diz
+  o que mudou: quantas intents são novas, quantas mudaram e quantas ficaram iguais. O pedido e a resposta em JSON não
+  aparecem na linha do tempo: o link "Ver pedido e resposta" de cada evento abre os dois num painel lateral.
+- Cada estágio em que a proposta entrou aparece como um marco com a sua data: Em revisão, Implementando, Testando,
+  Concluída.
+- As ações de revisão aparecem no estágio Em revisão, uma por pessoa: "Iury aprovou 12 intents e corrigiu 1", com o nome
+  de cada intent levando a ela. As decisões aparecem no mesmo estágio: uma decisão aberta como um cartão com as suas
+  opções para responder ali, uma respondida como um evento com a opção escolhida e quem a escolheu.
+- Os comentários, na prosa, numa intent ou numa feature, aparecem como cartões de comentário na mesma largura, com o
+  avatar, o nome e, para os de uma intent ou feature, o link para ela.
+- Cada execução das provas aparece como um evento com a sua data e o resultado (quantas provas passaram de quantas), e
+  leva à aba Execuções.
+- No fim da linha do tempo fica uma caixa para comentar a proposta.
+
+## A barra da direita
+
+A barra da direita da aba Conversa reúne o estado da proposta, em seções separadas por divisórias, como a barra de um
+pull request:
+
+- Revisores: cada pessoa que revisou, com o avatar e quantas intents aprovou, quantas aprovações cada intent precisa, e o
+  que ainda bloqueia a aprovação.
+- Estágio: a lista vertical dos estágios que hoje fica no cartão de revisão do topo, com as verificações de Em revisão.
+- Kinds: os kinds das intents da proposta como etiquetas, cada uma com quantas intents a têm.
+- Features: as features que a proposta muda, cada uma com o tipo da mudança (adiciona, muda ou remove) e levando a ela na
+  aba Mudanças.
+- Implementação: a pilha de pull requests que já existe hoje.
+
+A barra fica fixa ao rolar a linha do tempo.
+
+## Largura
+
+A linha do tempo e a barra da direita ficam juntas e centradas na janela, até uma largura máxima, como num pull request
+do GitHub, e o texto de cada cartão usa a largura inteira do cartão. As outras abas continuam ocupando a largura da
+janela.
+
+## Testes
+
+Testes Playwright no workspace de fixture cobrem o topo sem o cartão de revisão, a ordem e a largura igual dos itens da
+linha do tempo, a prosa recolhida e o botão que a mostra inteira, os eventos de IA sem JSON e o painel com o pedido e a
+resposta, os marcos dos estágios, as ações de revisão agrupadas por pessoa, uma decisão aberta respondida na linha do
+tempo, os comentários, as execuções, a caixa de comentário e cada seção da barra da direita.
+
+<!-- lastro: generated below from the proposal; edit the prose above -->
+
+## Intents
+
+- **I-01** modify `F-review-a-proposal-like-a-pull-request` (proposed): O topo da proposta fica só com caminho, nome, status, descrição, resumo e abas; o cartão de revisão sai de lá.
+- **I-02** modify `F-review-a-proposal-like-a-pull-request` (proposed): A coluna da esquerda da Conversa vira uma linha do tempo, com todos os itens na mesma largura, ligados por uma linha vertical, cada um com quem e quando.
+- **I-03** modify `F-review-a-proposal-like-a-pull-request` (proposed): O primeiro item é a abertura da proposta, com a prosa formatada no cartão, sem rolagem própria, recolhida até o fim da primeira seção com Mostrar a proposta inteira, e Não prometido no fim.
+- **I-04** modify `F-review-a-proposal-like-a-pull-request` (proposed): Cada passo de IA vira um evento curto em palavras simples, uma nova extração diz o que mudou, e o JSON do pedido e da resposta só abre num painel lateral.
+- **I-05** modify `F-review-a-proposal-like-a-pull-request` (proposed): Cada estágio em que a proposta entrou aparece como um marco datado na linha do tempo.
+- **I-06** modify `F-review-a-proposal-like-a-pull-request` (proposed): No estágio Em revisão, as ações de revisão aparecem agrupadas por pessoa, e as decisões aparecem ali, abertas como cartões para responder e respondidas como eventos.
+- **I-07** modify `F-review-a-proposal-like-a-pull-request` (proposed): Os comentários aparecem como cartões na mesma largura, com avatar, nome e link para a intent ou feature comentada.
+- **I-08** modify `F-review-a-proposal-like-a-pull-request` (proposed): Cada execução das provas é um evento datado com quantas passaram, levando à aba Execuções, e a linha do tempo termina numa caixa de comentário.
+- **I-09** modify `F-review-a-proposal-like-a-pull-request` (proposed): A barra da direita da Conversa fica fixa e reúne, separados por divisórias, Revisores, Estágio, Kinds, Features e Implementação.
+- **I-10** modify `F-follow-proposal-stages` (proposed): A lista vertical dos estágios sai do cartão de revisão do topo e vai para a seção Estágio da barra da direita da Conversa.
+- **I-11** modify `F-lay-out-the-review-app-across-the-screen` (proposed): Na Conversa, a linha do tempo e a barra ficam juntas e centradas até uma largura máxima, e o texto usa a largura inteira do cartão; o resto do app continua na largura da janela.
+- **I-12** modify `F-review-a-proposal-like-a-pull-request` (proposed): Testes Playwright cobrem o topo, a linha do tempo e os seus itens, o painel do pedido e da resposta e cada seção da barra da direita.

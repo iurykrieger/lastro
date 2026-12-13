@@ -1,0 +1,12 @@
+{
+  "model": "pr_global_target",
+  "fields": {
+    "in.built1": "bool",
+    "in.built2": "bool",
+    "in.built3": "bool",
+    "in.hasGlobal": "bool",
+    "in.n": "int[1..3]",
+    "in.stale": "bool",
+    "out.target": "bool"
+  }
+}

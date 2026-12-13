@@ -1,0 +1,42 @@
+{
+  "id": "P-proofs-tab-tests.F-see-proofs-next-to-their-words",
+  "slug": "proofs-tab-tests",
+  "name": "The Proofs tab has its Playwright tests",
+  "description": "The Playwright test for the Proofs tab's menu, dots, kind tag, result, payloads, rule and an intent without proofs exists.",
+  "intent": "P-review-like-a-pull-request.I-36",
+  "model": "pr_ui_tests",
+  "subject": "pr_ui_tests",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "in",
+      "args": [
+        {
+          "var": "in.test"
+        },
+        {
+          "const": "proofs-tab"
+        }
+      ]
+    },
+    "ensures": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "out.present"
+        },
+        {
+          "const": true
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "select intents and proofs in the Proofs tab's menu, check the result dots",
+    "check an intent without proofs"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

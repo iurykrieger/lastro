@@ -1,0 +1,42 @@
+{
+  "id": "P-failing-first.F-see-proofs-next-to-their-words",
+  "slug": "failing-first",
+  "name": "Failing cases come first",
+  "description": "After a failing run, the first payload under the proof is a failing case.",
+  "intent": "P-review-like-a-pull-request.I-33",
+  "model": "pr_payload_order",
+  "subject": "pr_payload_order",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "in.ran"
+        },
+        {
+          "const": "failed"
+        }
+      ]
+    },
+    "ensures": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "out.first"
+        },
+        {
+          "const": "failing"
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "failing cases first",
+    "failing cases first"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

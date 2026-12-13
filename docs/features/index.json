@@ -92,6 +92,21 @@
       "dependsOn": []
     },
     {
+      "id": "F-demonstrate-each-intent",
+      "slug": "demonstrate-each-intent",
+      "name": "Demonstrate what each intent changes",
+      "surfaces": [
+        {
+          "kind": "screen",
+          "name": "Intent demonstrations",
+          "locator": "#/proposals/<id>/features/<feature>/<intent>"
+        }
+      ],
+      "dependsOn": [
+        "F-store-use-cases-and-proposals"
+      ]
+    },
+    {
       "id": "F-derive-proof-plan",
       "slug": "derive-proof-plan",
       "name": "Derive the proof plan",
@@ -169,6 +184,22 @@
       "dependsOn": []
     },
     {
+      "id": "F-follow-proof-runs",
+      "slug": "follow-proof-runs",
+      "name": "Follow proof runs and troubleshoot a failing proof",
+      "surfaces": [
+        {
+          "kind": "route",
+          "name": "Runs tab",
+          "locator": "#/proposals/<id>/runs"
+        }
+      ],
+      "dependsOn": [
+        "F-render-receipt",
+        "F-feedback-for-implementer"
+      ]
+    },
+    {
       "id": "F-follow-proposal-stages",
       "slug": "follow-proposal-stages",
       "name": "Follow a proposal through its stages",
@@ -200,6 +231,13 @@
       "id": "F-keep-proofs-in-use-cases",
       "slug": "keep-proofs-in-use-cases",
       "name": "Keep proofs as regression tests",
+      "surfaces": [],
+      "dependsOn": []
+    },
+    {
+      "id": "F-lay-out-the-review-app-across-the-screen",
+      "slug": "lay-out-the-review-app-across-the-screen",
+      "name": "Lay out the review app across the screen",
       "surfaces": [],
       "dependsOn": []
     },
@@ -287,6 +325,26 @@
       "dependsOn": []
     },
     {
+      "id": "F-review-a-proposal-like-a-pull-request",
+      "slug": "review-a-proposal-like-a-pull-request",
+      "name": "Review a proposal like a pull request",
+      "surfaces": [
+        {
+          "kind": "screen",
+          "name": "Proposal page",
+          "locator": "#/proposals/<id>"
+        },
+        {
+          "kind": "route",
+          "name": "Proposal tab",
+          "locator": "#/proposals/<id>/<tab>"
+        }
+      ],
+      "dependsOn": [
+        "F-serve-review-ui"
+      ]
+    },
+    {
       "id": "F-review-gaps-with-llm",
       "slug": "review-gaps-with-llm",
       "name": "Review gaps the proofs cannot see",
@@ -306,6 +364,24 @@
       "name": "Review intents like a pull request",
       "surfaces": [],
       "dependsOn": []
+    },
+    {
+      "id": "F-review-the-features-a-proposal-changes",
+      "slug": "review-the-features-a-proposal-changes",
+      "name": "Review the features a proposal changes",
+      "surfaces": [
+        {
+          "kind": "route",
+          "name": "Changes",
+          "locator": "#/proposals/<id>/features"
+        }
+      ],
+      "dependsOn": [
+        "F-review-a-proposal-like-a-pull-request",
+        "F-review-intents",
+        "F-comment-on-intents",
+        "F-demonstrate-each-intent"
+      ]
     },
     {
       "id": "F-roll-up-intent-verdicts",
@@ -339,6 +415,13 @@
       "id": "F-serve-review-ui",
       "slug": "serve-review-ui",
       "name": "Serve the review UI from the CLI",
+      "surfaces": [],
+      "dependsOn": []
+    },
+    {
+      "id": "F-set-the-review-app-typography",
+      "slug": "set-the-review-app-typography",
+      "name": "Set the review app's typography",
       "surfaces": [],
       "dependsOn": []
     },

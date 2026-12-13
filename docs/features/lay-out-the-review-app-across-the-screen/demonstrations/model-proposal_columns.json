@@ -1,0 +1,7 @@
+{
+  "model": "proposal_columns",
+  "fields": {
+    "in.width": "int[0..3999]",
+    "out.columns": "int[1..3]"
+  }
+}

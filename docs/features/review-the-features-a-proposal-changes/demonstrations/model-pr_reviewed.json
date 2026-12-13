@@ -1,0 +1,11 @@
+{
+  "model": "pr_reviewed",
+  "fields": {
+    "in.mine": "bool",
+    "in.myComment": "bool",
+    "in.myThread": "bool",
+    "in.others": "int[0..1]",
+    "in.status": "enum[\"proposed\",\"approved\",\"amended\",\"rejected\"]",
+    "out.acted": "bool"
+  }
+}

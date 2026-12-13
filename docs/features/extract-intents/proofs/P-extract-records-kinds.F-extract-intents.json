@@ -1,0 +1,50 @@
+{
+  "id": "P-extract-records-kinds.F-extract-intents",
+  "slug": "extract-records-kinds",
+  "name": "Extraction keeps an intent's kinds and hashes them",
+  "description": "An extracted intent with one or more known kinds is accepted, keeps exactly those kinds, and its proposal's approval hash changes with them.",
+  "intent": "P-intent-kinds.I-01",
+  "model": "ik_extract_kinds",
+  "subject": "ik_extract_kinds",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "in",
+      "args": [
+        {
+          "var": "in.kinds"
+        },
+        {
+          "const": "one"
+        },
+        {
+          "const": "several"
+        }
+      ]
+    },
+    "ensures": {
+      "op": "and",
+      "args": [
+        {
+          "var": "out.accepted"
+        },
+        {
+          "var": "out.recorded"
+        },
+        {
+          "var": "out.hashed"
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "um ou mais kinds da lista fixa do Lastro",
+    "A extração dá a cada intent",
+    "dá a cada intent um ou mais kinds",
+    "o hash da intent cobre os kinds"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

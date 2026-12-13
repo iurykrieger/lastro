@@ -1,0 +1,8 @@
+{
+  "model": "pr_proof_result",
+  "fields": {
+    "in.outcome": "enum[\"none\",\"passed\",\"failed\",\"not-run\"]",
+    "in.status": "enum[\"passed\",\"failed\",\"pending\"]",
+    "out.result": "enum[\"passing\",\"failing\",\"not-run\"]"
+  }
+}

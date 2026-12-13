@@ -1,6 +1,6 @@
 // P-024's SDK side as subjects Lastro can prove: which demonstrations `lastro demonstrate` asks for (D1), where it
 // keeps them, how Request changes blocks approval (D4), and the feature sentence extraction records (D5), through the
-// real SDK and CLI; plus the facts that keep the Go and .NET SDKs in step. The models are in .lastro/models/pr_*.json.
+// real SDK and CLI; plus the facts that keep the Go and .NET SDKs in step. The models are in docs/models/M-pr_*.json.
 import { existsSync, mkdtempSync, readFileSync, readdirSync, statSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, relative } from "node:path";
@@ -78,16 +78,19 @@ export async function demonstrationStore({ round }) {
   let r = await main(["propose", join(dir, "prose.md"), "--as", "ana", ...ws]);
   writeFileSync(r.body.answer, readFileSync(join(SHIPPING, "answers", "propose.json")));
   await main(["propose", join(dir, "prose.md"), "--as", "ana", ...ws]);
-  r = await main(["demonstrate", "P-001", ...(round === "setup" ? ["--setup"] : []), ...ws]);
+  // What init and propose wrote outside .lastro/ (docs/: the feature map, the proposal's text) is not the round's.
+  const outsideLastro = () => files(dir).filter((f) => !relative(dir, f).startsWith(".lastro") && relative(dir, f) !== "prose.md");
+  const before = new Map(outsideLastro().map((f) => [f, readFileSync(f, "utf8")]));
+  r = await main(["demonstrate", "P-shipping-fee", ...(round === "setup" ? ["--setup"] : []), ...ws]);
   const ask = JSON.parse(JSON.parse(readFileSync(r.body.request, "utf8")).user);
   const out = {
     demonstrations: ask.targets.map((t, k) => ({ ...demo(t.intent, k === 0 && round === "failed" ? "failed" : "built"), feature: t.feature, after: k === 0 && round === "failed" ? [] : [`${ask.folder}/${k}.png`], steps: [{ step: "s", ok: !(k === 0 && round === "failed"), missing: "" }] })),
     tools: [{ id: "browser", name: "A browser driver", status: round === "failed" ? "missing" : "ready", note: "" }],
   };
   writeFileSync(r.body.answer, JSON.stringify(out));
-  await main(["demonstrate", "P-001", ...(round === "setup" ? ["--setup"] : []), ...ws]);
-  const outside = files(dir).filter((f) => !relative(dir, f).startsWith(".lastro") && relative(dir, f) !== "prose.md").length;
-  return { outside, set: existsSync(join(dir, ".lastro", "proposals", "P-001-shipping-fee.demonstrations.json")) || readdirSync(join(dir, ".lastro", "proposals")).some((f) => f.endsWith(".demonstrations.json")), setup: existsSync(join(dir, ".lastro", "demonstrations", "setup.json")) };
+  await main(["demonstrate", "P-shipping-fee", ...(round === "setup" ? ["--setup"] : []), ...ws]);
+  const outside = outsideLastro().filter((f) => before.get(f) !== readFileSync(f, "utf8")).length + [...before.keys()].filter((f) => !existsSync(f)).length;
+  return { outside, set: existsSync(join(dir, ".lastro", "proposals", "P-shipping-fee.demonstrations.json")) || readdirSync(join(dir, ".lastro", "proposals")).some((f) => f.endsWith(".demonstrations.json")), setup: existsSync(join(dir, ".lastro", "demonstrations", "setup.json")) };
 }
 
 // I-16: Request changes opens a thread on the intent; every intent approved, the proposal is approved only once the

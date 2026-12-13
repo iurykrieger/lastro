@@ -1,7 +1,7 @@
-// P-024 (F-102 to F-105) as subjects Lastro can prove: the review app's own rules (src/lib/review.ts,
+// P-024 (P-review-like-a-pull-request) as subjects Lastro can prove: the review app's own rules (src/lib/review.ts,
 // sentences.ts and proofs.ts, loaded by Node as they are), the Playwright tests that keep the pull-request layout,
 // the demonstrations and the Proofs and Runs tabs true, and the SDK facts the app relies on. The models are in
-// .lastro/models/pr_*.json.
+// docs/models/M-pr_*.json.
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { register } from "node:module";
 import { dirname, join } from "node:path";
@@ -108,7 +108,7 @@ const TESTS = {
   "tabs-and-addresses": [PR, "four tabs, each at its own address, and a header that says who wants to change what", [/wants to change 2 features with 3 intents/, /toHaveURL/, /Conversation\/, \/Changes\/, \/Proofs\/, \/Runs/]],
   "language-switch": [PR, "the language switch shows the app's own words in Portuguese, keeps the choice, and leaves what people wrote as it is", [/selectOption\("pt"\)/, /page\.reload\(\)/, /not translated/]],
   "reviewer-header": [REVIEWER, "with a GitHub CLI account, the header shows its avatar and login, and nothing else", [/avatar/]],
-  "feature-words-and-pills": [PR, "no page says feature, in English or Portuguese, and ids are small pills beside names", [/features\?/, /casos\? de uso/, /id-pill/, /getByRole\("heading"\)/]],
+  "feature-words-and-pills": [PR, "no page says use case, in English or Portuguese, and ids are small pills beside names", [/use cases\?/, /casos\? de uso/, /id-pill/, /getByRole\("heading"\)/]],
   "menu-dots-and-count": [PR, "the side menu lists the features with their intents and dots, and counts what this reviewer reviewed", [/data-tone", "amber"/, /data-tone", "red"/, /You reviewed 1 of 3 intents/, /Finish your review/, /conversation\$/]],
   "line-opens-intent": [REVIEW, "a feature shows its text as a line diff whose changed lines open their intent, and an intent the proofs it replaces", [/data-kind="removed"/, /data-kind="added"/, /diff-line/]],
   "intent-alone": [PR, "an intent shows only the feature's sentences it changes, and the feature view waits for every demonstration", [/from-prose/, /data-intent", id!/]],

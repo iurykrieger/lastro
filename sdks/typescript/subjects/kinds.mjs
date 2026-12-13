@@ -1,7 +1,7 @@
 // P-025 (intent kinds) as subjects Lastro can prove, for the SDK: extraction records an intent's kinds under the hash,
 // each kind requires one type of demonstration, `lastro demonstrate` hands the agent kinds, required demonstrations
 // and the repository's guides, refuses an incomplete answer and waits for the required ones before a feature's global
-// demonstration; plus the facts that keep the three SDKs and the docs in step. The models are in .lastro/models/ik_*.json.
+// demonstration; plus the facts that keep the three SDKs and the docs in step. The models are in docs/models/M-ik_*.json.
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -87,7 +87,7 @@ async function demonstrateRequest({ kinds, folder, guides, setup }) {
   }
   mkdirSync(join(dir, folder), { recursive: true });
   for (const [kind, text] of Object.entries(guides)) writeFileSync(join(dir, folder, `D-${kind}.md`), text);
-  r = await main(["demonstrate", "P-001", ...(setup ? ["--setup"] : []), ...ws]);
+  r = await main(["demonstrate", "P-shipping-fee", ...(setup ? ["--setup"] : []), ...ws]);
   return JSON.parse(JSON.parse(readFileSync(r.body.request, "utf8")).user);
 }
 
@@ -98,7 +98,7 @@ export async function request({ ui, logic, folder, present }) {
   const dirName = folder === "default" ? "docs/demonstrations" : "guides/demos";
   const texts = present ? { screenshot: "# Screenshot\nPlaywright, 1280x800.", examples: "# Examples\nA table of inputs." } : {};
   const ask = await demonstrateRequest({ kinds, folder: dirName, guides: texts, setup: false });
-  const first = (t) => t.intent === "P-001.I-01";
+  const first = (t) => t.intent === "P-shipping-fee.I-01";
   const others = ask.targets.filter((t) => !first(t));
   const one = ask.targets.find(first);
   const guides = ask.guides ?? [];
@@ -114,7 +114,7 @@ export async function request({ ui, logic, folder, present }) {
 export async function missingGuide({ present, task }) {
   const ask = await demonstrateRequest({ kinds: ["ui"], folder: "docs/demonstrations", guides: present ? { screenshot: "# Screenshot" } : {}, setup: task === "setup" });
   const g = (ask.guides ?? []).find((x) => x.kind === "screenshot");
-  return { missing: g?.missing === true, asksToWrite: /write each guide marked missing/.test(ask.task) && ask.task.includes("docs/demonstrations/screenshot.md") };
+  return { missing: g?.missing === true, asksToWrite: /write each guide marked missing/.test(ask.task) && ask.task.includes("docs/demonstrations/D-screenshot.md") };
 }
 
 // I-06: an intent that requires a screenshot (kinds ui) or nothing (no kinds) is answered with a built examples
@@ -130,7 +130,7 @@ const SHOT = {
 export function refuse({ required: req, answer: a }) {
   const p = extracted(req === "screenshot" ? ["ui"] : undefined);
   const targets = demonstrateTargets(p, { proposal: p.id, demonstrations: [] }).filter((t) => t.intent === "P-001.I-01");
-  const demos = [demo("examples", "built", { rows: [{ input: "subtotal 120", before: "15", after: "0", changed: true }] }), ...(SHOT[a] ? [SHOT[a]] : [])];
+  const demos = [demo("examples", "built", { rows: [{ input: "subtotal 120", before: "15", after: "0", changed: true }] }), ...(SHOT[a] ? [SHOT[a]] : [])].map((d) => ({ ...d, feature: targets[0].feature }));
   try {
     checkDemonstrations(p, targets, { demonstrations: demos, tools: [] });
     return { accepted: true, namesMissing: false };
@@ -168,9 +168,9 @@ const generated = (file) => [PROPOSE_SYSTEM, DEMONSTRATE_SYSTEM, REVIEWED_INTENT
 const FACTS = {
   "readme-kinds-table": () => {
     const readme = read("docs", "demonstrations", "README.md");
-    return TABLE.every(([k, d]) => new RegExp(`^\\| \`${k}\` \\|[^\\n]*\\| ${LABEL[d]} \\(\\[${d}\\.md\\]`, "m").test(readme));
+    return TABLE.every(([k, d]) => new RegExp(`^\\| \`${k}\` \\|[^\\n]*\\| ${LABEL[d]} \\(\\[D-${d}\\.md\\]`, "m").test(readme));
   },
-  "guide-per-demonstration-kind": () => DEMONSTRATION_KINDS.every((k) => existsSync(join(REPO, "docs", "demonstrations", `${k}.md`))),
+  "guide-per-demonstration-kind": () => DEMONSTRATION_KINDS.every((k) => existsSync(join(REPO, "docs", "demonstrations", `D-${k}.md`))),
   "docs-kinds": () => {
     const page = read("apps", "docs", "src", "pages", "cli.tsx");
     return /Intent kinds and required demonstrations/.test(page) && TABLE.every(([k, d]) => page.includes(`[<C>${k}</C>,`) && page.includes(`"${LABEL[d]}"]`)) && page.includes("docs/demonstrations/") && page.includes('"guides"');

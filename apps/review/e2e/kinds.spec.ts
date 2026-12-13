@@ -42,7 +42,7 @@ test("a required demonstration never generated is a tab with a red X whose panel
   await missing.click();
   const panel = page.getByTestId("demo-missing-required");
   await expect(panel).toContainText("This demonstration was not generated");
-  await expect(panel.getByTestId("demo-guide")).toContainText("docs/demonstrations/examples.md");
+  await expect(panel.getByTestId("demo-guide")).toContainText("docs/demonstrations/D-examples.md");
   // I-01 has every demonstration its kinds require: no missing tab.
   await page.goto("#/proposals/P-002/features/F-001/I-01");
   await expect(tabs(page)).toHaveText(["Screenshot", "Examples"]);

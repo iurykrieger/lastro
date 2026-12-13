@@ -84,27 +84,27 @@ test("kinds: Amend also edits an intent's kinds (D1)", () => {
 });
 
 const proposal = () => reviewProposal(propose([["ui", "logic"], undefined]), "ana").approveAll().done();
-const demo = (intent: string, kind: string, status: string) => ({ intent, feature: "F-001", kind, title: "t", status, before: [], after: status === "built" ? [".lastro/demonstrations/P-001/a.png"] : [], rows: [], tools: [], steps: status === "failed" ? [{ step: "start the app", ok: false, missing: "a browser" }] : [] });
+const demo = (intent: string, kind: string, status: string) => ({ intent, feature: "F-charge-shipping", kind, title: "t", status, before: [], after: status === "built" ? [".lastro/demonstrations/P-001/a.png"] : [], rows: [], tools: [], steps: status === "failed" ? [{ step: "start the app", ok: false, missing: "a browser" }] : [] });
 
 test("kinds: demonstrate hands each intent's kinds, required demonstrations and the repository's guides to the agent", () => {
   const p = proposal();
   const targets = demonstrateTargets(p, { proposal: p.id, demonstrations: [] });
   assert.deepEqual(targets, [
-    { intent: "P-001.I-01", feature: "F-001", kinds: ["ui", "logic"], required: ["screenshot", "examples"] },
-    { intent: "P-001.I-02", feature: "F-001" },
+    { intent: "P-001.I-01", feature: "F-charge-shipping", kinds: ["ui", "logic"], required: ["screenshot", "examples"] },
+    { intent: "P-001.I-02", feature: "F-charge-shipping" },
   ]);
-  const files: Record<string, string> = { "guides/screenshot.md": "# Screenshots here" };
+  const files: Record<string, string> = { "guides/D-screenshot.md": "# Screenshots here" };
   const guides = demonstrationGuides(targets, "guides/", (f) => files[f]);
   assert.deepEqual(guides, [
-    { kind: "screenshot", path: "guides/screenshot.md", content: "# Screenshots here" },
-    { kind: "examples", path: "guides/examples.md", content: "", missing: true },
+    { kind: "screenshot", path: "guides/D-screenshot.md", content: "# Screenshots here" },
+    { kind: "examples", path: "guides/D-examples.md", content: "", missing: true },
   ]);
   const user = JSON.parse(demonstrateUserPrompt(p, targets, { tools: [] }, "build", guides));
   assert.deepEqual(user.guides, guides);
   assert.equal(user.task, "Build the targets.");
   const setup = JSON.parse(demonstrateUserPrompt(p, targets, { tools: [] }, "setup", guides));
-  assert.match(setup.task, /write each guide marked missing in "guides" \(guides\/examples\.md\)/);
-  assert.equal(JSON.parse(demonstrateUserPrompt(p, [{ intent: "P-001.I-02", feature: "F-001" }], { tools: [] })).guides, undefined, "no kinds, no guides");
+  assert.match(setup.task, /write each guide marked missing in "guides" \(guides\/D-examples\.md\)/);
+  assert.equal(JSON.parse(demonstrateUserPrompt(p, [{ intent: "P-001.I-02", feature: "F-charge-shipping" }], { tools: [] })).guides, undefined, "no kinds, no guides");
 });
 
 test("kinds: an answer without a demonstration of each required type is refused; failed with its steps counts", () => {
@@ -133,23 +133,23 @@ test("cli: demonstrate reads the guides folder from .lastro/config.json and amen
   let r = await cli(["propose", join(dir, "prose.md"), "--as", "ana", ...ws]);
   writeFileSync(r.body.answer as string, JSON.stringify(extraction([["ui"], ["logic"]])));
   r = await cli(["propose", join(dir, "prose.md"), "--as", "ana", ...ws]);
-  r = await cli(["review", "P-001", "--as", "ana", "amend", "I-02", "Members always ship free.", "--kinds", "logic,command", ...ws]);
+  r = await cli(["review", "P-shipping", "--as", "ana", "amend", "I-02", "Members always ship free.", "--kinds", "logic,command", ...ws]);
   assert.equal(r.code, 0, JSON.stringify(r.body));
-  r = await cli(["review", "P-001", "--as", "ana", "approve-all", ...ws]);
+  r = await cli(["review", "P-shipping", "--as", "ana", "approve-all", ...ws]);
   const cfgFile = join(dir, ".lastro", "config.json");
   writeFileSync(cfgFile, JSON.stringify({ ...JSON.parse(readFileSync(cfgFile, "utf8")), demonstrations: { guides: "how/demos" } }));
   mkdirSync(join(dir, "how", "demos"), { recursive: true });
-  writeFileSync(join(dir, "how", "demos", "screenshot.md"), "Start the app on port 5175.");
-  r = await cli(["demonstrate", "P-001", ...ws]);
+  writeFileSync(join(dir, "how", "demos", "D-screenshot.md"), "Start the app on port 5175.");
+  r = await cli(["demonstrate", "P-shipping", ...ws]);
   assert.equal(r.code, 3, JSON.stringify(r.body));
   const user = JSON.parse(JSON.parse(readFileSync(r.body.request as string, "utf8")).user);
   assert.deepEqual(user.targets, [
-    { intent: "P-001.I-01", feature: "F-001", kinds: ["ui"], required: ["screenshot"] },
-    { intent: "P-001.I-02", feature: "F-001", kinds: ["logic", "command"], required: ["examples", "terminal"] },
+    { intent: "P-shipping.I-01", feature: "F-charge-shipping", kinds: ["ui"], required: ["screenshot"] },
+    { intent: "P-shipping.I-02", feature: "F-charge-shipping", kinds: ["logic", "command"], required: ["examples", "terminal"] },
   ]);
   assert.deepEqual(user.guides, [
-    { kind: "screenshot", path: "how/demos/screenshot.md", content: "Start the app on port 5175." },
-    { kind: "examples", path: "how/demos/examples.md", content: "", missing: true },
-    { kind: "terminal", path: "how/demos/terminal.md", content: "", missing: true },
+    { kind: "screenshot", path: "how/demos/D-screenshot.md", content: "Start the app on port 5175." },
+    { kind: "examples", path: "how/demos/D-examples.md", content: "", missing: true },
+    { kind: "terminal", path: "how/demos/D-terminal.md", content: "", missing: true },
   ]);
 });

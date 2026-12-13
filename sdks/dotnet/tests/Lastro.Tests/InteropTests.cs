@@ -471,7 +471,7 @@ public class InteropTests
         var built = status == "built";
         return JsJson.Stringify(new JsonObject
         {
-            ["intent"] = intent, ["feature"] = "F-001", ["kind"] = "examples", ["title"] = "Fee by subtotal", ["status"] = status, ["before"] = new JsonArray(),
+            ["intent"] = intent, ["feature"] = "F-charge-shipping", ["kind"] = "examples", ["title"] = "Fee by subtotal", ["status"] = status, ["before"] = new JsonArray(),
             ["after"] = new JsonArray([.. files.Select(f => (JsonNode)f)]),
             ["rows"] = built ? new JsonArray(new JsonObject { ["input"] = "subtotal 100", ["before"] = "15", ["after"] = "0", ["changed"] = true }) : new JsonArray(),
             ["tools"] = new JsonArray("code"),
@@ -497,56 +497,56 @@ public class InteropTests
         await DotNet(dir, "propose", Path.Combine(dir, "prose.md"), "--section", "Shipping", "--as", "ana");
 
         // --llm anthropic is ignored: building evidence is always the calling agent's work.
-        r = await Cli.Cli.RunAsync(["demonstrate", "P-001", "--dir", lastro, "--llm", "anthropic"]);
+        r = await Cli.Cli.RunAsync(["demonstrate", "P-shipping-fee", "--dir", lastro, "--llm", "anthropic"]);
         Assert.Equal(3, r.Code);
         Assert.Equal("demonstrate", Text(r.Body, "step"));
         var user = JsonNode.Parse(JsonNode.Parse(File.ReadAllText(Text(r.Body, "request")))!["user"]!.GetValue<string>())!;
-        Assert.Equal(".lastro/demonstrations/P-001", user["folder"]!.GetValue<string>());
-        Assert.Equal(["P-001.I-01", "P-001.I-02", "P-001.I-03"], user["targets"]!.AsArray().Select(t => t!["intent"]!.GetValue<string>()));
+        Assert.Equal(".lastro/demonstrations/P-shipping-fee", user["folder"]!.GetValue<string>());
+        Assert.Equal(["P-shipping-fee.I-01", "P-shipping-fee.I-02", "P-shipping-fee.I-03"], user["targets"]!.AsArray().Select(t => t!["intent"]!.GetValue<string>()));
 
-        File.WriteAllText(Text(r.Body, "answer"), DemoAnswer(CodeTool, Demo("I-01", "built"), Demo("P-001.I-02", "built"), Demo("P-001.I-03", "failed")));
-        r = await DotNet(dir, "demonstrate", "P-001");
+        File.WriteAllText(Text(r.Body, "answer"), DemoAnswer(CodeTool, Demo("I-01", "built"), Demo("P-shipping-fee.I-02", "built"), Demo("P-shipping-fee.I-03", "failed")));
+        r = await DotNet(dir, "demonstrate", "P-shipping-fee");
         Assert.True(r.Code == 1, r.Body.ToJsonString());
         Assert.Equal("needs-setup", Text(r.Body, "status"));
-        var saved = JsonNode.Parse(File.ReadAllText(Path.Combine(lastro, "proposals", "P-001-shipping-fee.demonstrations.json")))!;
-        Assert.Equal(["P-001.I-01:built", "P-001.I-02:built", "P-001.I-03:failed"], saved["demonstrations"]!.AsArray().Select(d => $"{d!["intent"]}:{d["status"]}"));
+        var saved = JsonNode.Parse(File.ReadAllText(Path.Combine(lastro, "proposals", "P-shipping-fee.demonstrations.json")))!;
+        Assert.Equal(["P-shipping-fee.I-01:built", "P-shipping-fee.I-02:built", "P-shipping-fee.I-03:failed"], saved["demonstrations"]!.AsArray().Select(d => $"{d!["intent"]}:{d["status"]}"));
         Assert.Equal(["code"], JsonNode.Parse(File.ReadAllText(Path.Combine(lastro, "demonstrations", "setup.json")))!["tools"]!.AsArray().Select(t => t!["id"]!.GetValue<string>()));
 
         // A failed demonstration waits for "Try again": the global one waits for every intent to have one.
-        Assert.Equal(1, (await DotNet(dir, "demonstrate", "P-001")).Code);
+        Assert.Equal(1, (await DotNet(dir, "demonstrate", "P-shipping-fee")).Code);
         // The demonstrations file sits next to the proposal and is not read as one.
         r = await DotNet(dir, "status");
         Assert.True(r.Code is 0 or 1, r.Body.ToJsonString());
-        Assert.Equal(["P-001"], r.Body["proposals"]!.AsArray().Select(p => p!["id"]!.GetValue<string>()));
-        r = await DotNet(dir, "demonstrate", "P-001", "--intents", "I-03");
+        Assert.Equal(["P-shipping-fee"], r.Body["proposals"]!.AsArray().Select(p => p!["id"]!.GetValue<string>()));
+        r = await DotNet(dir, "demonstrate", "P-shipping-fee", "--intents", "I-03");
         Assert.Equal(3, r.Code);
         // Files must live under the proposal's folder.
         var answer = Text(r.Body, "answer");
-        File.WriteAllText(answer, DemoAnswer("", Demo("P-001.I-03", "built", "docs/fee.png")));
-        r = await DotNet(dir, "demonstrate", "P-001", "--intents", "I-03");
+        File.WriteAllText(answer, DemoAnswer("", Demo("P-shipping-fee.I-03", "built", "docs/fee.png")));
+        r = await DotNet(dir, "demonstrate", "P-shipping-fee", "--intents", "I-03");
         Assert.Equal(2, r.Code);
-        Assert.Contains("docs/fee.png is not under .lastro/demonstrations/P-001/", Text(r.Body, "error"));
-        File.WriteAllText(answer, DemoAnswer("", Demo("P-001.I-03", "built", ".lastro/demonstrations/P-001/fee.png")));
-        r = await DotNet(dir, "demonstrate", "P-001", "--intents", "I-03");
+        Assert.Contains("docs/fee.png is not under .lastro/demonstrations/P-shipping-fee/", Text(r.Body, "error"));
+        File.WriteAllText(answer, DemoAnswer("", Demo("P-shipping-fee.I-03", "built", ".lastro/demonstrations/P-shipping-fee/fee.png")));
+        r = await DotNet(dir, "demonstrate", "P-shipping-fee", "--intents", "I-03");
         Assert.True(r.Code == 0, r.Body.ToJsonString());
 
-        r = await DotNet(dir, "demonstrate", "P-001");
+        r = await DotNet(dir, "demonstrate", "P-shipping-fee");
         Assert.Equal(3, r.Code); // now the global demonstration
-        Assert.Equal("""[{"intent":"","feature":"F-001"}]""",
+        Assert.Equal("""[{"intent":"","feature":"F-charge-shipping"}]""",
             JsonNode.Parse(JsonNode.Parse(File.ReadAllText(Text(r.Body, "request")))!["user"]!.GetValue<string>())!["targets"]!.ToJsonString());
         var global = JsonNode.Parse(Demo("", "built"))!.AsObject();
         global["kind"] = "flowchart";
-        global["after"] = new JsonArray(".lastro/demonstrations/P-001/flow.mmd");
+        global["after"] = new JsonArray(".lastro/demonstrations/P-shipping-fee/flow.mmd");
         global["rows"] = new JsonArray();
         File.WriteAllText(Text(r.Body, "answer"), DemoAnswer("", JsJson.Stringify(global)));
-        r = await DotNet(dir, "demonstrate", "P-001");
+        r = await DotNet(dir, "demonstrate", "P-shipping-fee");
         Assert.Equal(0, r.Code);
         Assert.Equal("demonstrated", Text(r.Body, "status"));
 
         // Trying an intent again marks the global one stale, and the next round rebuilds it.
-        r = await DotNet(dir, "demonstrate", "P-001", "--intents", "I-01");
-        File.WriteAllText(Text(r.Body, "answer"), DemoAnswer("", Demo("P-001.I-01", "built")));
-        r = await DotNet(dir, "demonstrate", "P-001", "--intents", "I-01");
+        r = await DotNet(dir, "demonstrate", "P-shipping-fee", "--intents", "I-01");
+        File.WriteAllText(Text(r.Body, "answer"), DemoAnswer("", Demo("P-shipping-fee.I-01", "built")));
+        r = await DotNet(dir, "demonstrate", "P-shipping-fee", "--intents", "I-01");
         Assert.True(r.Body["demonstrations"]!.AsArray().First(d => d!["intent"] is null)!["stale"]!.GetValue<bool>());
     }
 
@@ -640,25 +640,25 @@ public class InteropTests
         File.WriteAllText(Text(n.Body, "answer"), answer.ToJsonString());
         Assert.Equal(1, Node(a, "propose", Path.Combine(a, "prose.md"), "--as", "ana").Code);
         // .NET approves what TypeScript extracted with a sentence: TypeScript sees the same hash.
-        await DotNet(a, "review", "P-001", "--as", "ana", "answer", "D1", "1");
-        Assert.True((await DotNet(a, "review", "P-001", "--as", "ana", "approve-all")).Body["proposal"]!["approved"]!.GetValue<bool>());
-        Same("status of a proposal with sentences", Node(a, "status", "P-001").Body, (await DotNet(a, "status", "P-001")).Body);
-        Assert.Equal("approved", Text(Node(a, "status", "P-001").Body["proposal"]!.AsObject(), "status"));
+        await DotNet(a, "review", "P-shipping-fee", "--as", "ana", "answer", "D1", "1");
+        Assert.True((await DotNet(a, "review", "P-shipping-fee", "--as", "ana", "approve-all")).Body["proposal"]!["approved"]!.GetValue<bool>());
+        Same("status of a proposal with sentences", Node(a, "status", "P-shipping-fee").Body, (await DotNet(a, "status", "P-shipping-fee")).Body);
+        Assert.Equal("approved", Text(Node(a, "status", "P-shipping-fee").Body["proposal"]!.AsObject(), "status"));
 
         var b = Workspace();
-        foreach (var f in Directory.GetFiles(Path.Combine(a, ".lastro"), "*", SearchOption.AllDirectories))
+        foreach (var f in new[] { ".lastro", "docs" }.Where(d => Directory.Exists(Path.Combine(a, d))).SelectMany(d => Directory.GetFiles(Path.Combine(a, d), "*", SearchOption.AllDirectories)))
         {
             var to = Path.Combine(b, Path.GetRelativePath(a, f));
             Directory.CreateDirectory(Path.GetDirectoryName(to)!);
-            File.Copy(f, to);
+            File.Copy(f, to, true);
         }
         string Esc(string s) => JsonValue.Create(s)!.ToJsonString()[1..^1];
-        var files = new[] { Path.Combine(".lastro", "proposals", "P-001-shipping-fee.demonstrations.json"), Path.Combine(".lastro", "demonstrations", "setup.json") };
+        var files = new[] { Path.Combine(".lastro", "proposals", "P-shipping-fee.demonstrations.json"), Path.Combine(".lastro", "demonstrations", "setup.json") };
         var answers = new List<string>();
         async Task<(int Code, JsonObject Body)> Both(string? reply, params string[] args)
         {
-            var ts = Node(a, ["demonstrate", "P-001", .. args]);
-            var net = await DotNet(b, ["demonstrate", "P-001", .. args]);
+            var ts = Node(a, ["demonstrate", "P-shipping-fee", .. args]);
+            var net = await DotNet(b, ["demonstrate", "P-shipping-fee", .. args]);
             Assert.Equal(ts.Code, net.Code);
             Same($"demonstrate {string.Join(" ", args)}", JsonNode.Parse(ts.Body.ToJsonString().Replace(Esc(a), Esc(b), StringComparison.Ordinal)), net.Body);
             foreach (var f in files)
@@ -674,19 +674,19 @@ public class InteropTests
         void Reply(string reply) => answers.ForEach(f => File.WriteAllText(f, reply));
 
         Assert.Equal(3, (await Both(DemoAnswer(CodeTool + """,{"id":"app","name":"The app","status":"missing","note":"no browser"}""",
-            Demo("I-01", "built"), Demo("P-001.I-02", "built", ".lastro\\demonstrations\\P-001\\fee.png"), Demo("P-001.I-03", "built"), Demo("P-001.I-04", "failed")))).Code);
+            Demo("I-01", "built"), Demo("P-shipping-fee.I-02", "built", ".lastro\\demonstrations\\P-shipping-fee\\fee.png"), Demo("P-shipping-fee.I-03", "built"), Demo("P-shipping-fee.I-04", "failed")))).Code);
         Assert.Equal("needs-setup", Text((await Both(null)).Body, "status"));
         Same("status next to a demonstrations file", Node(a, "status").Body, (await DotNet(b, "status")).Body);
-        Assert.Equal(3, (await Both(DemoAnswer("", Demo("P-001.I-04", "built", "docs/fee.png")), "--intents", "I-04")).Code);
+        Assert.Equal(3, (await Both(DemoAnswer("", Demo("P-shipping-fee.I-04", "built", "docs/fee.png")), "--intents", "I-04")).Code);
         Assert.Contains("is not under", Text((await Both(null, "--intents", "I-04")).Body, "error"));
         Assert.Equal("skipped", Text((await Both(null, "--skip", "I-04")).Body, "status"));
-        Reply(DemoAnswer("", Demo("P-001.I-04", "built", ".lastro/demonstrations/P-001/x.txt")));
+        Reply(DemoAnswer("", Demo("P-shipping-fee.I-04", "built", ".lastro/demonstrations/P-shipping-fee/x.txt")));
         Assert.Equal(0, (await Both(null, "--intents", "I-04")).Code);
-        var global = JsonNode.Parse(Demo("", "built", ".lastro/demonstrations/P-001/flow.mmd"))!.AsObject();
+        var global = JsonNode.Parse(Demo("", "built", ".lastro/demonstrations/P-shipping-fee/flow.mmd"))!.AsObject();
         global["kind"] = "flowchart";
         Assert.Equal(3, (await Both(DemoAnswer("", JsJson.Stringify(global)))).Code);
         Assert.Equal("demonstrated", Text((await Both(null)).Body, "status"));
-        Assert.Equal(3, (await Both(DemoAnswer("""{"id":"app","name":"The app","status":"ready","note":"started"}""", Demo("P-001.I-01", "built")), "--intents", "I-01", "--setup")).Code);
+        Assert.Equal(3, (await Both(DemoAnswer("""{"id":"app","name":"The app","status":"ready","note":"started"}""", Demo("P-shipping-fee.I-01", "built")), "--intents", "I-01", "--setup")).Code);
         var last = await Both(null, "--intents", "I-01", "--setup");
         Assert.Equal(0, last.Code);
         Assert.True(last.Body["demonstrations"]!.AsArray().First(d => d!["intent"] is null)!["stale"]!.GetValue<bool>());
@@ -705,40 +705,40 @@ public class InteropTests
         foreach (var i in answer["intents"]!.AsArray()) i!["kinds"] = new JsonArray("logic");
         File.WriteAllText(Text(n.Body, "answer"), answer.ToJsonString());
         Assert.Equal(1, Node(a, "propose", Path.Combine(a, "prose.md"), "--as", "ana").Code);
-        await DotNet(a, "review", "P-001", "--as", "ana", "answer", "D1", "1");
-        var desc = JsonNode.Parse(File.ReadAllText(Path.Combine(a, ".lastro", "proposals", "P-001-shipping-fee.json")))!["intents"]![0]!["description"]!.GetValue<string>();
-        Assert.NotEqual(0, (await DotNet(a, "review", "P-001", "--as", "ana", "amend", "I-01", desc, "--kinds", "ui,pixels")).Code);
-        await DotNet(a, "review", "P-001", "--as", "ana", "amend", "I-01", desc, "--kinds", "logic,ui");
-        var uc = JsonNode.Parse(File.ReadAllText(Path.Combine(a, ".lastro", "proposals", "P-001-shipping-fee.json")))!["features"]![0]!;
-        await DotNet(a, "review", "P-001", "--as", "ana", "rewrite", uc["feature"]!.GetValue<string>(), uc["after"]!.GetValue<string>());
-        Assert.True((await DotNet(a, "review", "P-001", "--as", "ana", "approve-all")).Body["proposal"]!["approved"]!.GetValue<bool>());
-        var saved = JsonNode.Parse(File.ReadAllText(Path.Combine(a, ".lastro", "proposals", "P-001-shipping-fee.json")))!;
+        await DotNet(a, "review", "P-shipping-fee", "--as", "ana", "answer", "D1", "1");
+        var desc = JsonNode.Parse(File.ReadAllText(Path.Combine(a, ".lastro", "proposals", "P-shipping-fee.json")))!["intents"]![0]!["description"]!.GetValue<string>();
+        Assert.NotEqual(0, (await DotNet(a, "review", "P-shipping-fee", "--as", "ana", "amend", "I-01", desc, "--kinds", "ui,pixels")).Code);
+        await DotNet(a, "review", "P-shipping-fee", "--as", "ana", "amend", "I-01", desc, "--kinds", "logic,ui");
+        var uc = JsonNode.Parse(File.ReadAllText(Path.Combine(a, ".lastro", "proposals", "P-shipping-fee.json")))!["features"]![0]!;
+        await DotNet(a, "review", "P-shipping-fee", "--as", "ana", "rewrite", uc["feature"]!.GetValue<string>(), uc["after"]!.GetValue<string>());
+        Assert.True((await DotNet(a, "review", "P-shipping-fee", "--as", "ana", "approve-all")).Body["proposal"]!["approved"]!.GetValue<bool>());
+        var saved = JsonNode.Parse(File.ReadAllText(Path.Combine(a, ".lastro", "proposals", "P-shipping-fee.json")))!;
         Assert.Equal("""["ui","logic"]""", saved["intents"]![0]!["kinds"]!.ToJsonString());
-        Assert.Equal("approved", Text(Node(a, "status", "P-001").Body["proposal"]!.AsObject(), "status"));
+        Assert.Equal("approved", Text(Node(a, "status", "P-shipping-fee").Body["proposal"]!.AsObject(), "status"));
         var config = JsonNode.Parse(File.ReadAllText(Path.Combine(a, ".lastro", "config.json")))!;
         config["demonstrations"] = new JsonObject { ["guides"] = "guides" };
         File.WriteAllText(Path.Combine(a, ".lastro", "config.json"), config.ToJsonString());
         Directory.CreateDirectory(Path.Combine(a, "guides"));
-        File.WriteAllText(Path.Combine(a, "guides", "examples.md"), "# Examples\nA table of inputs.");
+        File.WriteAllText(Path.Combine(a, "guides", "D-examples.md"), "# Examples\nA table of inputs.");
         var b = Workspace();
-        foreach (var f in Directory.GetFiles(a, "*", SearchOption.AllDirectories).Where(f => f.Contains(".lastro") || f.Contains("guides")))
+        foreach (var f in Directory.GetFiles(a, "*", SearchOption.AllDirectories).Where(f => f.Contains(".lastro") || f.Contains("guides") || f.Contains("docs")))
         {
             var to = Path.Combine(b, Path.GetRelativePath(a, f));
             Directory.CreateDirectory(Path.GetDirectoryName(to)!);
             File.Copy(f, to, true);
         }
         string Esc(string s) => JsonValue.Create(s)!.ToJsonString()[1..^1];
-        var ts = Node(a, "demonstrate", "P-001", "--setup");
-        var net = await DotNet(b, "demonstrate", "P-001", "--setup");
+        var ts = Node(a, "demonstrate", "P-shipping-fee", "--setup");
+        var net = await DotNet(b, "demonstrate", "P-shipping-fee", "--setup");
         Assert.Equal(3, ts.Code);
         Assert.Equal(3, net.Code);
         var request = File.ReadAllText(Text(net.Body, "request"));
         Assert.Equal(File.ReadAllText(Text(ts.Body, "request")).Replace(Esc(a), Esc(b), StringComparison.Ordinal), request);
-        Assert.Contains("guides/screenshot.md", request, StringComparison.Ordinal);
+        Assert.Contains("guides/D-screenshot.md", request, StringComparison.Ordinal);
         Assert.Contains("# Examples", request, StringComparison.Ordinal);
         // Every intent answered with examples, but no screenshot for I-01, whose kinds now include ui: refused.
-        File.WriteAllText(Text(net.Body, "answer"), DemoAnswer(CodeTool, Demo("P-001.I-01", "built"), Demo("P-001.I-02", "built"), Demo("P-001.I-03", "built"), Demo("P-001.I-04", "built")));
-        Assert.Contains("P-001.I-01: no screenshot demonstration, which its kinds require", Text((await DotNet(b, "demonstrate", "P-001", "--setup")).Body, "error"), StringComparison.Ordinal);
+        File.WriteAllText(Text(net.Body, "answer"), DemoAnswer(CodeTool, Demo("P-shipping-fee.I-01", "built"), Demo("P-shipping-fee.I-02", "built"), Demo("P-shipping-fee.I-03", "built"), Demo("P-shipping-fee.I-04", "built")));
+        Assert.Contains("P-shipping-fee.I-01: no screenshot demonstration, which its kinds require", Text((await DotNet(b, "demonstrate", "P-shipping-fee", "--setup")).Body, "error"), StringComparison.Ordinal);
     }
 
     private static JsonObject With(JsonObject head, JsonObject tail)

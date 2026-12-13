@@ -85,7 +85,7 @@ func TestDemonstrateMatchesTheTSCLI(t *testing.T) {
 		if tsCode != goCode || !reflect.DeepEqual(tsB, goB) {
 			t.Fatalf("%v differs:\nTS %d %s\nGo %d %s", argv, tsCode, must(json.Marshal(tsB)), goCode, must(json.Marshal(goB)))
 		}
-		for _, f := range []string{filepath.Join("proposals", "P-001-charge-shipping.demonstrations.json"), filepath.Join("demonstrations", "setup.json")} {
+		for _, f := range []string{filepath.Join("proposals", "P-shipping-fee.demonstrations.json"), filepath.Join("demonstrations", "setup.json")} {
 			a, _ := os.ReadFile(filepath.Join(tsDir, f))
 			b, _ := os.ReadFile(filepath.Join(goDir, f))
 			if !bytes.Equal(a, b) {
@@ -127,68 +127,68 @@ func TestDemonstrateMatchesTheTSCLI(t *testing.T) {
 			missing = ""
 		}
 		return obj{
-			{"intent", intent}, {"feature", "F-001"}, {"kind", kind}, {"title", "Fee by subtotal"}, {"status", status},
+			{"intent", intent}, {"feature", "F-charge-shipping"}, {"kind", kind}, {"title", "Fee by subtotal"}, {"status", status},
 			{"before", []string{}}, {"after", append([]string{}, files...)}, {"rows", rows}, {"tools", []string{"code"}},
 			{"steps", []any{obj{{"step", "read the fee rule"}, {"ok", status == "built"}, {"missing", missing}}}},
 		}
 	}
 
-	code, body := both("demonstrate", "P-001")
+	code, body := both("demonstrate", "P-shipping-fee")
 	if code != 3 || body["step"] != "demonstrate" {
 		t.Fatalf("demonstrate: %d %v", code, body)
 	}
 	answer(body, []any{
-		demo("I-01", "examples", "built"), demo("P-001.I-02", "screenshot", "built", `.lastro\demonstrations\P-001\i-02.png`), demo("P-001.I-03", "recording", "failed"), demo("P-001.I-04", "examples", "built"),
+		demo("I-01", "examples", "built"), demo("P-shipping-fee.I-02", "screenshot", "built", `.lastro\demonstrations\P-shipping-fee\i-02.png`), demo("P-shipping-fee.I-03", "recording", "failed"), demo("P-shipping-fee.I-04", "examples", "built"),
 	}, tool("playwright", "Playwright", "missing", "not installed"), tool("Code", "Reading the code", "ready", ""), tool("code", "Reading the code", "ready", ""), tool("a_b", "x", "unknown", ""), tool("a-b", "x", "unknown", ""))
-	if code, body = both("demonstrate", "P-001"); code != 1 || body["status"] != "needs-setup" {
+	if code, body = both("demonstrate", "P-shipping-fee"); code != 1 || body["status"] != "needs-setup" {
 		t.Fatalf("a failed demonstration needs setup: %d %v", code, body)
 	}
 	// The demonstrations file sits next to the proposal, and is not read as one.
 	if code, body = both("status"); len(body["proposals"].([]any)) != 1 {
 		t.Fatalf("status lists only the proposal: %d %v", code, body)
 	}
-	if _, body = both("status", "P-001"); body["proposal"].(map[string]any)["id"] != "P-001" {
-		t.Fatalf("status P-001: %v", body)
+	if _, body = both("status", "P-shipping-fee"); body["proposal"].(map[string]any)["id"] != "P-shipping-fee" {
+		t.Fatalf("status P-shipping-fee: %v", body)
 	}
-	both("demonstrate", "P-001", "--skip", "I-03")
+	both("demonstrate", "P-shipping-fee", "--skip", "I-03")
 
-	_, ask := both("demonstrate", "P-001", "--intents", "I-03")
+	_, ask := both("demonstrate", "P-shipping-fee", "--intents", "I-03")
 	answer(ask, []any{
-		demo("P-001.I-03", "screenshot", "built", "docs/fee.png"), demo("I-09", "screenshot", "failed", ".lastro/demonstrations/P-001/../x.png"), demo("I-03", "movie", "done"),
+		demo("P-shipping-fee.I-03", "screenshot", "built", "docs/fee.png"), demo("I-09", "screenshot", "failed", ".lastro/demonstrations/P-shipping-fee/../x.png"), demo("I-03", "movie", "done"),
 	})
-	if code, body = both("demonstrate", "P-001", "--intents", "I-03"); code != 2 || !strings.Contains(body["error"].(string), "is not under") {
+	if code, body = both("demonstrate", "P-shipping-fee", "--intents", "I-03"); code != 2 || !strings.Contains(body["error"].(string), "is not under") {
 		t.Fatalf("refused: %d %v", code, body)
 	}
-	answer(ask, []any{demo("P-001.I-03", "recording", "built", ".lastro/demonstrations/P-001/fee.png")})
-	if code, body = both("demonstrate", "P-001", "--intents", "I-03"); code != 0 {
+	answer(ask, []any{demo("P-shipping-fee.I-03", "recording", "built", ".lastro/demonstrations/P-shipping-fee/fee.png")})
+	if code, body = both("demonstrate", "P-shipping-fee", "--intents", "I-03"); code != 0 {
 		t.Fatalf("built: %d %v", code, body)
 	}
 
 	// Every intent has one: now the feature's global demonstration.
-	code, body = both("demonstrate", "P-001")
+	code, body = both("demonstrate", "P-shipping-fee")
 	if code != 3 {
 		t.Fatalf("global: %d %v", code, body)
 	}
-	global := demo("", "flowchart", "built", ".lastro/demonstrations/P-001/flow.mmd")
+	global := demo("", "flowchart", "built", ".lastro/demonstrations/P-shipping-fee/flow.mmd")
 	answer(body, []any{global})
-	if code, body = both("demonstrate", "P-001"); code != 0 || body["status"] != "demonstrated" {
+	if code, body = both("demonstrate", "P-shipping-fee"); code != 0 || body["status"] != "demonstrated" {
 		t.Fatalf("demonstrated: %d %v", code, body)
 	}
 
 	// Trying an intent again marks the global stale; the next round builds it again; --setup always asks.
-	_, body = both("demonstrate", "P-001", "--intents", "I-01")
-	answer(body, []any{demo("P-001.I-01", "examples", "built")})
-	_, body = both("demonstrate", "P-001", "--intents", "I-01")
+	_, body = both("demonstrate", "P-shipping-fee", "--intents", "I-01")
+	answer(body, []any{demo("P-shipping-fee.I-01", "examples", "built")})
+	_, body = both("demonstrate", "P-shipping-fee", "--intents", "I-01")
 	if !strings.Contains(string(must(json.Marshal(body["demonstrations"]))), `"stale":true`) {
 		t.Fatalf("the global is stale: %v", body)
 	}
 	// The same request as before: the agent's earlier answer is read again, and the global is fresh.
-	if _, body = both("demonstrate", "P-001"); strings.Contains(string(must(json.Marshal(body["demonstrations"]))), "stale") {
+	if _, body = both("demonstrate", "P-shipping-fee"); strings.Contains(string(must(json.Marshal(body["demonstrations"]))), "stale") {
 		t.Fatalf("the global is built again: %v", body)
 	}
-	_, body = both("demonstrate", "P-001", "--setup")
+	_, body = both("demonstrate", "P-shipping-fee", "--setup")
 	answer(body, []any{}, tool("playwright", "Playwright", "ready", "npx playwright"))
-	if code, body = both("demonstrate", "P-001", "--setup"); code != 0 {
+	if code, body = both("demonstrate", "P-shipping-fee", "--setup"); code != 0 {
 		t.Fatalf("setup: %d %v", code, body)
 	}
 }

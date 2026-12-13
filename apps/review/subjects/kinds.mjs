@@ -32,7 +32,7 @@ const SPEC = ["apps", "review", "e2e", "kinds.spec.ts"];
 const TESTS = {
   "kind-chips": [SPEC, "an intent's kinds are chips under its name, in the app's language", [/intent-kinds/, /toHaveText\(\["UI", "Logic"\]\)/, /selectOption\("pt"\)/, /"Lógica"/, /h2 \+/]],
   "no-chips-without-kinds": [SPEC, "an intent without kinds shows no chips", [/I-03/, /intent-kinds"\)\)\.toHaveCount\(0\)/]],
-  "missing-required-tab": [SPEC, "a required demonstration never generated is a tab with a red X whose panel says it is missing and names the guide", [/data-status="missing"/, /Not generated/, /was not generated/, /docs\/demonstrations\/examples\.md/]],
+  "missing-required-tab": [SPEC, "a required demonstration never generated is a tab with a red X whose panel says it is missing and names the guide", [/data-status="missing"/, /Not generated/, /was not generated/, /docs\/demonstrations\/D-examples\.md/]],
   "missing-tab-command": [SPEC, "the missing tab's button gives the lastro demonstrate --setup command that asks the agent to generate it", [/Ask the agent to generate it/, /lastro demonstrate P-002 --intents I-02 --setup/]],
   "menu-mark": [SPEC, "an intent missing a demonstration its kinds require has a red mark in the Changes menu", [/menu-intent/, /missing-required"\)\)\.toBeVisible\(\)/, /missing-required"\)\)\.toHaveCount\(0\)/]],
   "amend-kinds": [SPEC, "Amend changes an intent's kinds, and the intent shows them", [/amend-kinds/, /\.check\(\)/, /Save amendment/, /toHaveText\(\["UI", "Command"\]\)/, /kinds\)\.toEqual/]],

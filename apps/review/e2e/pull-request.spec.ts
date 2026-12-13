@@ -178,7 +178,7 @@ test("the Runs tab lists the runs newest first, marks when each proof first pass
   await expect(page.getByTestId("troubleshooting")).toHaveCount(0);
 });
 
-test("no page says feature, in English or Portuguese, and ids are small pills beside names", async ({ page }) => {
+test("no page says use case, in English or Portuguese, and ids are small pills beside names", async ({ page }) => {
   const pages = ["#/proposals", "#/features", "#/features/F-001", "#/proposals/P-002/conversation", "#/proposals/P-002/features", "#/proposals/P-002/features/F-001", "#/proposals/P-002/features/F-001/I-01", "#/proposals/P-002/proofs", "#/proposals/P-003/runs"];
   for (const lang of ["en", "pt"]) {
     await page.goto(pages[0]!);
@@ -192,7 +192,7 @@ test("no page says feature, in English or Portuguese, and ids are small pills be
         copy.querySelectorAll('[data-testid="transcript"]').forEach((t) => t.remove());
         return copy.innerText;
       });
-      expect(own, `${lang} ${at}`).not.toMatch(/features?\b|casos? de uso/i);
+      expect(own, `${lang} ${at}`).not.toMatch(/use cases?\b|casos? de uso/i);
     }
   }
   await page.getByLabel(/Language|Idioma/).selectOption("en");

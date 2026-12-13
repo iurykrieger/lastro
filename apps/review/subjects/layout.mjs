@@ -1,6 +1,6 @@
 // P-015 as subjects Lastro can prove: the kit's layout rules (packages/ui/src/lib/layout.ts, run as written by Node's
 // type stripping), the review app's Playwright tests that keep the layout and the typography true, and the kit's
-// bundled fonts and type scale. The models are in .lastro/models/.
+// bundled fonts and type scale. The models are in docs/models/.
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";

@@ -23,5 +23,15 @@ espaço encontra a proposta aprovada.
 
 ## Intents
 
-- **I-01** modify `F-gate-agent-edits-on-review` (proposed): No Windows, o plugin passa a pasta do workspace ao CLI entre aspas duplas; em Linux e macOS a regra de hoje continua (sem aspas quando simples, aspas simples nos outros casos).
-- **I-02** modify `F-gate-agent-edits-on-review` (proposed): Os testes do plugin cobrem a regra do Windows e a dos outros sistemas, e conferem que o gate de um workspace num caminho com espaço encontra a proposta aprovada.
+- **I-01** modify `F-gate-agent-edits-on-review` (approved): No Windows, o plugin passa a pasta do workspace ao CLI entre aspas duplas; em Linux e macOS a regra de hoje continua (sem aspas quando simples, aspas simples nos outros casos).
+- **I-02** modify `F-gate-agent-edits-on-review` (approved): Os testes do plugin cobrem a regra do Windows e a dos outros sistemas, e conferem que o gate de um workspace num caminho com espaço encontra a proposta aprovada.
+
+## Applied
+
+- modify `F-gate-agent-edits-on-review`
+
+Proofs:
+
+- `P-double-quotes-on-windows.F-gate-agent-edits-on-review`
+- `P-posix-rule-unchanged.F-gate-agent-edits-on-review`
+- `P-quoting-tests-present.F-gate-agent-edits-on-review`

@@ -559,6 +559,14 @@
     "plan_slug": {
       "module": "./plugins/lastro/subjects/hooks.mjs",
       "export": "planSlug"
+    },
+    "dir_quote": {
+      "module": "./plugins/lastro/subjects/gate.mjs",
+      "export": "dirQuote"
+    },
+    "dir_quote_tests": {
+      "module": "./plugins/lastro/subjects/gate.mjs",
+      "export": "dirQuoteTests"
     }
   },
   "review": {

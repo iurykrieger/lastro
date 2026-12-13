@@ -1,0 +1,70 @@
+{
+  "id": "P-posix-rule-unchanged.F-gate-agent-edits-on-review",
+  "slug": "posix-rule-unchanged",
+  "name": "Linux e macOS como hoje",
+  "description": "Em Linux e macOS, um caminho simples vai sem aspas, os outros entre aspas simples, e o CLI recebe a pasta sem mudança.",
+  "intent": "P-quote-the-workspace-on-windows.I-01",
+  "model": "dir_quote",
+  "subject": "dir_quote",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "neq",
+      "args": [
+        {
+          "var": "in.platform"
+        },
+        {
+          "const": "win32"
+        }
+      ]
+    },
+    "ensures": {
+      "op": "and",
+      "args": [
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "out.quoting"
+            },
+            {
+              "op": "ite",
+              "args": [
+                {
+                  "op": "eq",
+                  "args": [
+                    {
+                      "var": "in.path"
+                    },
+                    {
+                      "const": "plain"
+                    }
+                  ]
+                },
+                {
+                  "const": "none"
+                },
+                {
+                  "const": "single"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "var": "out.intact"
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "em Linux e macOS a regra de hoje continua",
+    "sem aspas quando simples, aspas simples nos outros casos",
+    "o plugin passa a pasta do workspace ao CLI"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

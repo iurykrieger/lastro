@@ -6,7 +6,7 @@ namespace Lastro;
 /// A target of <c>lastro demonstrate</c>: an intent, or a feature's global demonstration (intent ""). An intent with
 /// kinds (P-025) carries them and the demonstrations they require.
 /// </summary>
-public sealed record DemonstrateTarget(string Intent, string UseCase, IReadOnlyList<string>? Kinds = null, IReadOnlyList<string>? Required = null);
+public sealed record DemonstrateTarget(string Intent, string Feature, IReadOnlyList<string>? Kinds = null, IReadOnlyList<string>? Required = null);
 
 /// <summary>The repository's guide for building one type of demonstration: <c>&lt;guides folder&gt;/&lt;kind&gt;.md</c>.</summary>
 public sealed record DemonstrationGuide(string Kind, string Path, string Content, bool Missing = false);
@@ -62,18 +62,18 @@ public static class Demonstrations
         var ids = only?.Select(x => FullId(p, x)).ToList();
         var intents = live.Where(i => ids is not null ? ids.Contains(i.Id) : !Settled(i.Id)).Select(TargetOf).ToList();
         if (ids is not null) return intents;
-        var globals = p.UseCases.Where(c => c.Change != "remove").Where(c =>
+        var globals = p.Features.Where(c => c.Change != "remove").Where(c =>
         {
-            var mine = live.Where(i => i.UseCase == c.UseCase).ToList();
+            var mine = live.Where(i => i.Feature == c.Feature).ToList();
             if (mine.Count == 0 || !mine.All(Ready)) return false;
-            var g = demos.Where(d => S(d["intent"]) == "" && S(d["useCase"]) == c.UseCase).ToList();
+            var g = demos.Where(d => S(d["intent"]) == "" && S(d["feature"]) == c.Feature).ToList();
             return g.Count == 0 || g.Any(d => Truthy(d["stale"]));
-        }).Select(c => new DemonstrateTarget("", c.UseCase));
+        }).Select(c => new DemonstrateTarget("", c.Feature));
         return [.. intents, .. globals];
     }
 
     private static DemonstrateTarget TargetOf(ProposalIntent i) =>
-        i.Kinds is { Count: > 0 } ? new(i.Id, i.UseCase, [.. i.Kinds], IntentKinds.RequiredDemonstrations(i.Kinds)) : new(i.Id, i.UseCase);
+        i.Kinds is { Count: > 0 } ? new(i.Id, i.Feature, [.. i.Kinds], IntentKinds.RequiredDemonstrations(i.Kinds)) : new(i.Id, i.Feature);
 
     /// <summary>
     /// The repository's guides for the demonstrations the targets require, one per type in <see cref="Kinds"/> order:
@@ -85,7 +85,7 @@ public static class Demonstrations
         var dir = folder.Replace('\\', '/').TrimEnd('/');
         return [.. Kinds.Where(want.Contains).Select(kind =>
         {
-            var path = $"{dir}/{kind}.md";
+            var path = $"{dir}/D-{kind}.md";
             return read(path) is { } content ? new DemonstrationGuide(kind, path, content) : new DemonstrationGuide(kind, path, "", true);
         })];
     }
@@ -93,7 +93,7 @@ public static class Demonstrations
 
     private static JsonObject TargetNode(DemonstrateTarget t)
     {
-        var o = new JsonObject { ["intent"] = t.Intent, ["useCase"] = t.UseCase };
+        var o = new JsonObject { ["intent"] = t.Intent, ["feature"] = t.Feature };
         if (t.Kinds is not null) o["kinds"] = Strings(t.Kinds);
         if (t.Required is not null) o["required"] = Strings(t.Required);
         return o;
@@ -108,15 +108,15 @@ public static class Demonstrations
             ? $"Set up the repository's demonstration tools that are missing, write each guide marked missing in \"guides\" ({string.Join(", ", missing.Select(g => g.Path))}) with how this repository builds that type of demonstration, check each one, then build the targets."
             : "Set up the repository's demonstration tools that are missing, check each one, then build the targets.";
         var features = new JsonArray();
-        foreach (var c in p.UseCases.Where(c => targets.Any(t => t.UseCase == c.UseCase)))
+        foreach (var c in p.Features.Where(c => targets.Any(t => t.Feature == c.Feature)))
         {
-            var f = new JsonObject { ["useCase"] = c.UseCase, ["name"] = c.Name, ["before"] = c.Before ?? "" };
+            var f = new JsonObject { ["feature"] = c.Feature, ["name"] = c.Name, ["before"] = c.Before ?? "" };
             if (c.After is not null) f["after"] = c.After;
             features.Add(f);
         }
         var intents = new JsonArray();
-        foreach (var i in p.Intents.Where(i => targets.Any(t => t.Intent == i.Id || (t.Intent == "" && t.UseCase == i.UseCase))))
-            intents.Add(new JsonObject { ["id"] = i.Id, ["useCase"] = i.UseCase, ["change"] = i.Change, ["name"] = i.Name, ["description"] = i.Description });
+        foreach (var i in p.Intents.Where(i => targets.Any(t => t.Intent == i.Id || (t.Intent == "" && t.Feature == i.Feature))))
+            intents.Add(new JsonObject { ["id"] = i.Id, ["feature"] = i.Feature, ["change"] = i.Change, ["name"] = i.Name, ["description"] = i.Description });
         var body = new JsonObject
         {
             ["task"] = task == "setup" ? setupTask : "Build the targets.",
@@ -157,9 +157,9 @@ public static class Demonstrations
         {
             var d = demos[n];
             var at = $"demonstrations[{n}]";
-            var (intent, useCase, kind, status) = (S(d["intent"]), S(d["useCase"]), d["kind"]?.ToString() ?? "undefined", d["status"]?.ToString() ?? "undefined");
+            var (intent, feature, kind, status) = (S(d["intent"]), S(d["feature"]), d["kind"]?.ToString() ?? "undefined", d["status"]?.ToString() ?? "undefined");
             var files = Strs(d["before"]).Concat(Strs(d["after"])).ToList();
-            if (!targets.Any(t => t.Intent == intent && t.UseCase == useCase)) problems.Add($"{at}: {(intent == "" ? "global" : intent)} on {useCase} is not a target");
+            if (!targets.Any(t => t.Intent == intent && t.Feature == feature)) problems.Add($"{at}: {(intent == "" ? "global" : intent)} on {feature} is not a target");
             if (!Kinds.Contains(kind)) problems.Add($"{at}: unknown kind \"{kind}\"");
             if (!Statuses.Contains(status)) problems.Add($"{at}: unknown status \"{status}\"");
             foreach (var f in files)
@@ -169,11 +169,11 @@ public static class Demonstrations
             if (status == "failed" && !Objs(d["steps"]).Any(s => !Truthy(s["ok"]))) problems.Add($"{at}: failed with no failing step");
         }
         foreach (var t in targets)
-            if (!demos.Any(d => S(d["intent"]) == t.Intent && S(d["useCase"]) == t.UseCase))
-                problems.Add($"no demonstration for {(t.Intent == "" ? $"the global demonstration of {t.UseCase}" : t.Intent)}");
+            if (!demos.Any(d => S(d["intent"]) == t.Intent && S(d["feature"]) == t.Feature))
+                problems.Add($"no demonstration for {(t.Intent == "" ? $"the global demonstration of {t.Feature}" : t.Intent)}");
         foreach (var t in targets)
             foreach (var kind in t.Required ?? [])
-                if (!demos.Any(d => S(d["intent"]) == t.Intent && S(d["useCase"]) == t.UseCase && S(d["kind"]) == kind && S(d["status"]) is "built" or "failed"))
+                if (!demos.Any(d => S(d["intent"]) == t.Intent && S(d["feature"]) == t.Feature && S(d["kind"]) == kind && S(d["status"]) is "built" or "failed"))
                     problems.Add($"{t.Intent}: no {kind} demonstration, which its kinds require");
         if (problems.Count > 0) throw new InvalidOperationException($"Invalid demonstrations:\n - {string.Join("\n - ", problems)}");
         foreach (var d in demos)
@@ -189,12 +189,12 @@ public static class Demonstrations
     /// <summary>Merges a checked answer: it replaces the targets' demonstrations; a feature whose intents changed gets its global marked stale.</summary>
     public static (JsonObject Set, JsonObject Setup) Merge(JsonObject set, JsonObject setup, IReadOnlyList<DemonstrateTarget> targets, JsonObject answer)
     {
-        bool IsTarget(JsonObject d) => targets.Any(t => t.Intent == S(d["intent"]) && t.UseCase == S(d["useCase"]));
-        var changed = targets.Where(t => t.Intent != "").Select(t => t.UseCase).ToHashSet(StringComparer.Ordinal);
+        bool IsTarget(JsonObject d) => targets.Any(t => t.Intent == S(d["intent"]) && t.Feature == S(d["feature"]));
+        var changed = targets.Where(t => t.Intent != "").Select(t => t.Feature).ToHashSet(StringComparer.Ordinal);
         var kept = Objs(set["demonstrations"]).Where(d => !IsTarget(d)).Select(d =>
         {
             var c = (JsonObject)d.DeepClone();
-            if (S(d["intent"]) == "" && changed.Contains(S(d["useCase"]))) c["stale"] = true;
+            if (S(d["intent"]) == "" && changed.Contains(S(d["feature"]))) c["stale"] = true;
             return (JsonNode)c;
         });
         var outTools = Objs(answer["tools"]).ToList();
@@ -221,7 +221,7 @@ public static class Demonstrations
     {
         ["demonstrations"] = new JsonArray([.. Objs(set["demonstrations"]).Select(d =>
         {
-            var o = new JsonObject { ["intent"] = S(d["intent"]) is { Length: > 0 } i ? i : null, ["useCase"] = d["useCase"]?.DeepClone(), ["kind"] = d["kind"]?.DeepClone(), ["status"] = d["status"]?.DeepClone() };
+            var o = new JsonObject { ["intent"] = S(d["intent"]) is { Length: > 0 } i ? i : null, ["feature"] = d["feature"]?.DeepClone(), ["kind"] = d["kind"]?.DeepClone(), ["status"] = d["status"]?.DeepClone() };
             if (Truthy(d["stale"])) o["stale"] = true;
             return (JsonNode)o;
         })]),

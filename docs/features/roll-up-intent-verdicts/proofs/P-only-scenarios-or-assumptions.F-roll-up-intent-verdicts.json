@@ -1,0 +1,104 @@
+{
+  "id": "P-only-scenarios-or-assumptions.F-roll-up-intent-verdicts",
+  "slug": "only-scenarios-or-assumptions",
+  "name": "Only scenarios or assumptions give evidence with confidence 0",
+  "description": "An intent with no clause and no beyond-proof item, backed only by passing scenarios or assumptions, is evidenced with confidence 0.",
+  "model": "intent_rollup",
+  "subject": "intent_rollup",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "and",
+      "args": [
+        {
+          "op": "not",
+          "args": [
+            {
+              "var": "in.beyond"
+            }
+          ]
+        },
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "in.coverage"
+            },
+            {
+              "const": "none"
+            }
+          ]
+        },
+        {
+          "op": "neq",
+          "args": [
+            {
+              "var": "in.scenario"
+            },
+            {
+              "const": "failed"
+            }
+          ]
+        },
+        {
+          "op": "or",
+          "args": [
+            {
+              "op": "eq",
+              "args": [
+                {
+                  "var": "in.scenario"
+                },
+                {
+                  "const": "passed"
+                }
+              ]
+            },
+            {
+              "var": "in.assumption"
+            }
+          ]
+        }
+      ]
+    },
+    "ensures": {
+      "op": "and",
+      "args": [
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "out.verdict"
+            },
+            {
+              "const": "evidenced"
+            }
+          ]
+        },
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "out.confidence"
+            },
+            {
+              "const": "zero"
+            }
+          ]
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "evidenced with confidence 0 if it has only scenarios or only assumptions",
+    "evidenced with confidence 0 if it has only scenarios or only assumptions",
+    "evidenced with confidence 0 if it has only scenarios or only assumptions",
+    "only scenarios or only assumptions",
+    "evidenced with confidence 0",
+    "evidenced with confidence 0"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

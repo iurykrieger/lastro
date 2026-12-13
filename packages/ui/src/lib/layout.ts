@@ -1,5 +1,5 @@
 /**
- * How wide pages split into columns (UC-085, P-015 and P-020). Pure functions, so the rules can be proved over their whole
+ * How wide pages split into columns (F-085, P-015 and P-020). Pure functions, so the rules can be proved over their whole
  * domain without a browser: `columnsFor` decides how many columns the proposal page shows for a window width, and
  * `resizeBorder` moves the border between two neighboring columns.
  */

@@ -1,0 +1,47 @@
+{
+  "id": "P-pane-opens-notation.F-show-live-board-in-claude-code",
+  "slug": "pane-opens-notation",
+  "name": "The pane opens a proof's notation",
+  "description": "The board carries a proof's notation exactly when the plugin wrote it for the current proposal, and keeps one row per proof.",
+  "intent": "P-readable-proof-notation.I-13",
+  "model": "board_notation",
+  "subject": "board_notation",
+  "check": {
+    "kind": "clause",
+    "ensures": {
+      "op": "and",
+      "args": [
+        {
+          "op": "iff",
+          "args": [
+            {
+              "var": "out.opensNotation"
+            },
+            {
+              "op": "and",
+              "args": [
+                {
+                  "var": "in.written"
+                },
+                {
+                  "var": "in.sameProposal"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "var": "out.oneRowPerProof"
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "opening a proof shows its notation",
+    "the board keeps one line per proof"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

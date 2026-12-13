@@ -1,0 +1,21 @@
+{
+  "name": "find_ui_tests",
+  "inputs": {
+    "test": {
+      "type": "enum",
+      "values": [
+        "search-filters-counts",
+        "waiting-for-me",
+        "address",
+        "empty-and-clear",
+        "slash-focus",
+        "feature-filters"
+      ]
+    }
+  },
+  "outputs": {
+    "present": {
+      "type": "bool"
+    }
+  }
+}

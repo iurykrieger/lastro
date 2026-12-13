@@ -1,0 +1,319 @@
+{
+  "model": "plan_to_proposal",
+  "subject": "plan_to_proposal",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "existing": 0,
+        "heading": false,
+        "tool": "ExitPlanMode"
+      },
+      "after": {
+        "saved": true,
+        "id": 0,
+        "slugFromHeading": false,
+        "reminder": true
+      }
+    },
+    {
+      "input": {
+        "existing": 0,
+        "heading": false,
+        "tool": "update_plan"
+      },
+      "after": {
+        "saved": false,
+        "id": 0,
+        "slugFromHeading": false,
+        "reminder": true
+      }
+    },
+    {
+      "input": {
+        "existing": 0,
+        "heading": false,
+        "tool": "Read"
+      },
+      "after": {
+        "saved": false,
+        "id": 0,
+        "slugFromHeading": false,
+        "reminder": false
+      }
+    },
+    {
+      "input": {
+        "existing": 0,
+        "heading": true,
+        "tool": "ExitPlanMode"
+      },
+      "after": {
+        "saved": true,
+        "id": 0,
+        "slugFromHeading": true,
+        "reminder": true
+      }
+    },
+    {
+      "input": {
+        "existing": 0,
+        "heading": true,
+        "tool": "update_plan"
+      },
+      "after": {
+        "saved": false,
+        "id": 0,
+        "slugFromHeading": false,
+        "reminder": true
+      }
+    },
+    {
+      "input": {
+        "existing": 0,
+        "heading": true,
+        "tool": "Read"
+      },
+      "after": {
+        "saved": false,
+        "id": 0,
+        "slugFromHeading": false,
+        "reminder": false
+      }
+    },
+    {
+      "input": {
+        "existing": 1,
+        "heading": false,
+        "tool": "ExitPlanMode"
+      },
+      "after": {
+        "saved": true,
+        "id": 0,
+        "slugFromHeading": false,
+        "reminder": true
+      }
+    },
+    {
+      "input": {
+        "existing": 1,
+        "heading": false,
+        "tool": "update_plan"
+      },
+      "after": {
+        "saved": false,
+        "id": 0,
+        "slugFromHeading": false,
+        "reminder": true
+      }
+    },
+    {
+      "input": {
+        "existing": 1,
+        "heading": false,
+        "tool": "Read"
+      },
+      "after": {
+        "saved": false,
+        "id": 0,
+        "slugFromHeading": false,
+        "reminder": false
+      }
+    },
+    {
+      "input": {
+        "existing": 1,
+        "heading": true,
+        "tool": "ExitPlanMode"
+      },
+      "after": {
+        "saved": true,
+        "id": 0,
+        "slugFromHeading": true,
+        "reminder": true
+      }
+    },
+    {
+      "input": {
+        "existing": 1,
+        "heading": true,
+        "tool": "update_plan"
+      },
+      "after": {
+        "saved": false,
+        "id": 0,
+        "slugFromHeading": false,
+        "reminder": true
+      }
+    },
+    {
+      "input": {
+        "existing": 1,
+        "heading": true,
+        "tool": "Read"
+      },
+      "after": {
+        "saved": false,
+        "id": 0,
+        "slugFromHeading": false,
+        "reminder": false
+      }
+    },
+    {
+      "input": {
+        "existing": 2,
+        "heading": false,
+        "tool": "ExitPlanMode"
+      },
+      "after": {
+        "saved": true,
+        "id": 0,
+        "slugFromHeading": false,
+        "reminder": true
+      }
+    },
+    {
+      "input": {
+        "existing": 2,
+        "heading": false,
+        "tool": "update_plan"
+      },
+      "after": {
+        "saved": false,
+        "id": 0,
+        "slugFromHeading": false,
+        "reminder": true
+      }
+    },
+    {
+      "input": {
+        "existing": 2,
+        "heading": false,
+        "tool": "Read"
+      },
+      "after": {
+        "saved": false,
+        "id": 0,
+        "slugFromHeading": false,
+        "reminder": false
+      }
+    },
+    {
+      "input": {
+        "existing": 2,
+        "heading": true,
+        "tool": "ExitPlanMode"
+      },
+      "after": {
+        "saved": true,
+        "id": 0,
+        "slugFromHeading": true,
+        "reminder": true
+      }
+    },
+    {
+      "input": {
+        "existing": 2,
+        "heading": true,
+        "tool": "update_plan"
+      },
+      "after": {
+        "saved": false,
+        "id": 0,
+        "slugFromHeading": false,
+        "reminder": true
+      }
+    },
+    {
+      "input": {
+        "existing": 2,
+        "heading": true,
+        "tool": "Read"
+      },
+      "after": {
+        "saved": false,
+        "id": 0,
+        "slugFromHeading": false,
+        "reminder": false
+      }
+    },
+    {
+      "input": {
+        "existing": 3,
+        "heading": false,
+        "tool": "ExitPlanMode"
+      },
+      "after": {
+        "saved": true,
+        "id": 0,
+        "slugFromHeading": false,
+        "reminder": true
+      }
+    },
+    {
+      "input": {
+        "existing": 3,
+        "heading": false,
+        "tool": "update_plan"
+      },
+      "after": {
+        "saved": false,
+        "id": 0,
+        "slugFromHeading": false,
+        "reminder": true
+      }
+    },
+    {
+      "input": {
+        "existing": 3,
+        "heading": false,
+        "tool": "Read"
+      },
+      "after": {
+        "saved": false,
+        "id": 0,
+        "slugFromHeading": false,
+        "reminder": false
+      }
+    },
+    {
+      "input": {
+        "existing": 3,
+        "heading": true,
+        "tool": "ExitPlanMode"
+      },
+      "after": {
+        "saved": true,
+        "id": 0,
+        "slugFromHeading": true,
+        "reminder": true
+      }
+    },
+    {
+      "input": {
+        "existing": 3,
+        "heading": true,
+        "tool": "update_plan"
+      },
+      "after": {
+        "saved": false,
+        "id": 0,
+        "slugFromHeading": false,
+        "reminder": true
+      }
+    },
+    {
+      "input": {
+        "existing": 3,
+        "heading": true,
+        "tool": "Read"
+      },
+      "after": {
+        "saved": false,
+        "id": 0,
+        "slugFromHeading": false,
+        "reminder": false
+      }
+    }
+  ]
+}

@@ -1,7 +1,0 @@
-{
-  "model": "find_ui_tests",
-  "fields": {
-    "in.test": "enum[\"search-filters-counts\",\"waiting-for-me\",\"address\",\"empty-and-clear\",\"slash-focus\",\"feature-filters\"]",
-    "out.present": "bool"
-  }
-}

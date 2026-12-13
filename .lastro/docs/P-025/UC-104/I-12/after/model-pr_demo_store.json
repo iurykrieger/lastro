@@ -1,9 +1,0 @@
-{
-  "model": "pr_demo_store",
-  "fields": {
-    "in.round": "enum[\"built\",\"failed\",\"setup\"]",
-    "out.outside": "int[0..50]",
-    "out.set": "bool",
-    "out.setup": "bool"
-  }
-}

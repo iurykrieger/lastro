@@ -44,7 +44,7 @@ type DemonstrationExampleRow struct {
 // Demonstration shows one intent (or, with Intent "", a feature's global demonstration).
 type Demonstration struct {
 	Intent  string                    `json:"intent"`
-	UseCase string                    `json:"useCase"`
+	Feature string                    `json:"feature"`
 	Kind    string                    `json:"kind"`
 	Title   string                    `json:"title"`
 	Status  string                    `json:"status"`
@@ -85,12 +85,12 @@ type DemonstrateOut struct {
 // Required are set for an intent that has kinds (P-025).
 type DemonstrateTarget struct {
 	Intent   string   `json:"intent"`
-	UseCase  string   `json:"useCase"`
+	Feature  string   `json:"feature"`
 	Kinds    []string `json:"kinds,omitempty"`
 	Required []string `json:"required,omitempty"`
 }
 
-// DemonstrationGuide is the repository's guide for building one type of demonstration: <guides folder>/<kind>.md.
+// DemonstrationGuide is the repository's guide for building one type of demonstration: <guides folder>/D-<kind>.md.
 type DemonstrationGuide struct {
 	Kind    string `json:"kind"`
 	Path    string `json:"path"`
@@ -100,13 +100,13 @@ type DemonstrationGuide struct {
 
 func targetOf(i ProposalIntent) DemonstrateTarget {
 	if len(i.Kinds) == 0 {
-		return DemonstrateTarget{Intent: i.ID, UseCase: i.UseCase}
+		return DemonstrateTarget{Intent: i.ID, Feature: i.Feature}
 	}
-	return DemonstrateTarget{Intent: i.ID, UseCase: i.UseCase, Kinds: append([]string{}, i.Kinds...), Required: RequiredDemonstrations(i.Kinds)}
+	return DemonstrateTarget{Intent: i.ID, Feature: i.Feature, Kinds: append([]string{}, i.Kinds...), Required: RequiredDemonstrations(i.Kinds)}
 }
 
 // DemonstrationGuides are the repository's guides for the demonstrations the targets require, one per type in
-// DemonstrationKinds order: <folder>/<kind>.md, read through read (ok false when the file does not exist, which
+// DemonstrationKinds order: <folder>/D-<kind>.md, read through read (ok false when the file does not exist, which
 // marks the guide missing).
 func DemonstrationGuides(targets []DemonstrateTarget, folder string, read func(path string) (string, bool)) []DemonstrationGuide {
 	want := map[string]bool{}
@@ -121,7 +121,7 @@ func DemonstrationGuides(targets []DemonstrateTarget, folder string, read func(p
 		if !want[kind] {
 			continue
 		}
-		path := dir + "/" + kind + ".md"
+		path := dir + "/D-" + kind + ".md"
 		if content, ok := read(path); ok {
 			out = append(out, DemonstrationGuide{Kind: kind, Path: path, Content: content})
 		} else {
@@ -183,13 +183,13 @@ func DemonstrateTargets(p Proposal, set DemonstrationSet, only []string) []Demon
 	if only != nil {
 		return targets
 	}
-	for _, c := range p.UseCases {
+	for _, c := range p.Features {
 		if c.Change == "remove" {
 			continue
 		}
 		mine, all := 0, true
 		for _, i := range live {
-			if i.UseCase == c.UseCase {
+			if i.Feature == c.Feature {
 				mine++
 				all = all && has(i.ID, true)
 				for _, k := range RequiredDemonstrations(i.Kinds) {
@@ -202,21 +202,21 @@ func DemonstrateTargets(p Proposal, set DemonstrationSet, only []string) []Demon
 		}
 		globals, stale := 0, false
 		for _, d := range set.Demonstrations {
-			if d.Intent == "" && d.UseCase == c.UseCase {
+			if d.Intent == "" && d.Feature == c.Feature {
 				globals++
 				stale = stale || d.Stale
 			}
 		}
 		if globals == 0 || stale {
-			targets = append(targets, DemonstrateTarget{Intent: "", UseCase: c.UseCase})
+			targets = append(targets, DemonstrateTarget{Intent: "", Feature: c.Feature})
 		}
 	}
 	return targets
 }
 
-func hasTarget(targets []DemonstrateTarget, intent, useCase string) bool {
+func hasTarget(targets []DemonstrateTarget, intent, feature string) bool {
 	for _, t := range targets {
-		if t.Intent == intent && t.UseCase == useCase {
+		if t.Intent == intent && t.Feature == feature {
 			return true
 		}
 	}
@@ -226,15 +226,15 @@ func hasTarget(targets []DemonstrateTarget, intent, useCase string) bool {
 // DemonstrateUserPrompt is the request the agent gets, byte for byte the TS SDK's.
 func DemonstrateUserPrompt(p Proposal, targets []DemonstrateTarget, setup DemonstrationSetup, task string, guides []DemonstrationGuide) string {
 	feats := []obj{}
-	for _, c := range p.UseCases {
+	for _, c := range p.Features {
 		in := false
 		for _, t := range targets {
-			in = in || t.UseCase == c.UseCase
+			in = in || t.Feature == c.Feature
 		}
 		if !in {
 			continue
 		}
-		o := obj{{"useCase", c.UseCase}, {"name", c.Name}, {"before", c.Before}}
+		o := obj{{"feature", c.Feature}, {"name", c.Name}, {"before", c.Before}}
 		if c.After != nil {
 			o = append(o, kv{"after", *c.After})
 		}
@@ -243,15 +243,15 @@ func DemonstrateUserPrompt(p Proposal, targets []DemonstrateTarget, setup Demons
 	intents := []obj{}
 	for _, i := range p.Intents {
 		for _, t := range targets {
-			if t.Intent == i.ID || (t.Intent == "" && t.UseCase == i.UseCase) {
-				intents = append(intents, obj{{"id", i.ID}, {"useCase", i.UseCase}, {"change", i.Change}, {"name", i.Name}, {"description", i.Description}})
+			if t.Intent == i.ID || (t.Intent == "" && t.Feature == i.Feature) {
+				intents = append(intents, obj{{"id", i.ID}, {"feature", i.Feature}, {"change", i.Change}, {"name", i.Name}, {"description", i.Description}})
 				break
 			}
 		}
 	}
 	ts := []obj{}
 	for _, t := range targets {
-		o := obj{{"intent", t.Intent}, {"useCase", t.UseCase}}
+		o := obj{{"intent", t.Intent}, {"feature", t.Feature}}
 		if len(t.Kinds) > 0 {
 			o = append(o, kv{"kinds", t.Kinds}, kv{"required", t.Required})
 		}
@@ -313,12 +313,12 @@ func CheckDemonstrations(p Proposal, targets []DemonstrateTarget, out Demonstrat
 	}
 	for n, d := range demos {
 		at := fmt.Sprintf("demonstrations[%d]", n)
-		if !hasTarget(targets, d.Intent, d.UseCase) {
+		if !hasTarget(targets, d.Intent, d.Feature) {
 			who := d.Intent
 			if who == "" {
 				who = "global"
 			}
-			problems = append(problems, fmt.Sprintf("%s: %s on %s is not a target", at, who, d.UseCase))
+			problems = append(problems, fmt.Sprintf("%s: %s on %s is not a target", at, who, d.Feature))
 		}
 		if !slices.Contains(DemonstrationKinds, d.Kind) {
 			problems = append(problems, fmt.Sprintf(`%s: unknown kind "%s"`, at, d.Kind))
@@ -343,10 +343,10 @@ func CheckDemonstrations(p Proposal, targets []DemonstrateTarget, out Demonstrat
 		}
 	}
 	for _, t := range targets {
-		if !slices.ContainsFunc(demos, func(d Demonstration) bool { return d.Intent == t.Intent && d.UseCase == t.UseCase }) {
+		if !slices.ContainsFunc(demos, func(d Demonstration) bool { return d.Intent == t.Intent && d.Feature == t.Feature }) {
 			who := t.Intent
 			if who == "" {
-				who = "the global demonstration of " + t.UseCase
+				who = "the global demonstration of " + t.Feature
 			}
 			problems = append(problems, "no demonstration for "+who)
 		}
@@ -354,7 +354,7 @@ func CheckDemonstrations(p Proposal, targets []DemonstrateTarget, out Demonstrat
 	for _, t := range targets {
 		for _, kind := range t.Required {
 			if !slices.ContainsFunc(demos, func(d Demonstration) bool {
-				return d.Intent == t.Intent && d.UseCase == t.UseCase && d.Kind == kind && (d.Status == "built" || d.Status == "failed")
+				return d.Intent == t.Intent && d.Feature == t.Feature && d.Kind == kind && (d.Status == "built" || d.Status == "failed")
 			}) {
 				problems = append(problems, fmt.Sprintf("%s: no %s demonstration, which its kinds require", t.Intent, kind))
 			}
@@ -382,15 +382,15 @@ func MergeDemonstrations(set DemonstrationSet, setup DemonstrationSetup, targets
 	changed := map[string]bool{}
 	for _, t := range targets {
 		if t.Intent != "" {
-			changed[t.UseCase] = true
+			changed[t.Feature] = true
 		}
 	}
 	kept := []Demonstration{}
 	for _, d := range set.Demonstrations {
-		if hasTarget(targets, d.Intent, d.UseCase) {
+		if hasTarget(targets, d.Intent, d.Feature) {
 			continue
 		}
-		if d.Intent == "" && changed[d.UseCase] {
+		if d.Intent == "" && changed[d.Feature] {
 			d.Stale = true
 		}
 		kept = append(kept, d)

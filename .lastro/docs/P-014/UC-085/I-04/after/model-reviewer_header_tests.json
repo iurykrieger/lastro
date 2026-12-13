@@ -1,7 +1,0 @@
-{
-  "model": "reviewer_header_tests",
-  "fields": {
-    "in.test": "enum[\"github-header\",\"git-initials\",\"server-records\",\"no-reviewer\"]",
-    "out.present": "bool"
-  }
-}

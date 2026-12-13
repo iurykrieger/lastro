@@ -1,0 +1,25 @@
+{
+  "name": "plan_slug",
+  "inputs": {
+    "taken": {
+      "type": "int",
+      "min": 0,
+      "max": 3
+    }
+  },
+  "outputs": {
+    "slug": {
+      "type": "enum",
+      "values": [
+        "faster-checkout",
+        "faster-checkout-2",
+        "faster-checkout-3",
+        "faster-checkout-4",
+        "other"
+      ]
+    },
+    "kept": {
+      "type": "bool"
+    }
+  }
+}

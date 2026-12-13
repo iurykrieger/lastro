@@ -2,10 +2,10 @@
 
 A Claude Code mod that shows, beside the chat, where a Lastro change stands:
 
-- **Review** of the current proposal: each decision (answered or not) and each intent, with the use case it changes,
+- **Review** of the current proposal: each decision (answered or not) and each intent, with the feature it changes,
   its approvals out of the policy's count and the proofs it replaces, like a pull request waiting for reviewers.
 - **Proofs**: one row per proof, updated as the run under way reports it: `○` pending, `…` running, `✓` proved,
-  `≈` evidenced, `✗` violated (with its counterexample), `!` weak or vacuous, then the use cases' proofs the change
+  `≈` evidenced, `✗` violated (with its counterexample), `!` weak or vacuous, then the features' proofs the change
   broke (regressions). A proof's **Rule** button opens it in place: its rule in Lastro's readable notation
   (`lastro show`), under its verdict and counterexample.
 - A one-line summary above the prompt and in the status line, and a toast when every intent is approved and when a

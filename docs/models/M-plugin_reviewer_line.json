@@ -1,0 +1,31 @@
+{
+  "name": "plugin_reviewer_line",
+  "inputs": {
+    "source": {
+      "type": "enum",
+      "values": [
+        "env",
+        "github",
+        "git",
+        "none"
+      ]
+    }
+  },
+  "outputs": {
+    "oneLine": {
+      "type": "bool"
+    },
+    "namesReviewer": {
+      "type": "bool"
+    },
+    "namesSource": {
+      "type": "bool"
+    },
+    "saysSignIn": {
+      "type": "bool"
+    },
+    "leaked": {
+      "type": "bool"
+    }
+  }
+}

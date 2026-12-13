@@ -1,8 +1,8 @@
 export type IntentRow = {
   /** The id inside its proposal: "I-03". */
   id: string
-  /** The use case it adds, changes or removes. */
-  useCase: string
+  /** The feature it adds, changes or removes. */
+  feature: string
   statement: string
   /** approved | pending | rejected, with approvals counted against the proposal's policy. */
   status: 'approved' | 'pending' | 'rejected'
@@ -33,7 +33,7 @@ export type Board = {
   decisions: { id: string; question: string; answered: boolean }[]
   proofs: ProofRow[]
   beyondProof: string[]
-  /** Use-case proofs the last run broke. */
+  /** Feature proofs the last run broke. */
   regressions: string[]
   /** Runs of the code under proof in the run under way (from the `progress` events). */
   runs: number

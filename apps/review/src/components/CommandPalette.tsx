@@ -28,16 +28,16 @@ export function CommandPalette() {
 
   const groups = useMemo(() => {
     const proposals = data?.proposals ?? [];
-    const useCases = data?.useCases ?? [];
+    const features = data?.features ?? [];
     return [
       { heading: "Proposals", icon: FileText, entries: proposals.map((p): Entry => ({ id: p.id, name: p.name, to: `proposals/${p.id}` })) },
       { heading: "Intents", icon: ListChecks, entries: proposals.flatMap((p) => p.intents.map((i): Entry => ({ id: i.id, name: i.name, to: `proposals/${p.id}/features/${i.id}` }))) },
-      { heading: "Features", icon: SquareStack, entries: useCases.map((u): Entry => ({ id: u.id, name: u.name, to: `usecases/${u.id}` })) },
+      { heading: "Features", icon: SquareStack, entries: features.map((u): Entry => ({ id: u.id, name: u.name, to: `features/${u.id}` })) },
       {
         heading: "Proofs",
         icon: FlaskConical,
         entries: [
-          ...useCases.flatMap((u) => u.proofs.map((pf): Entry => ({ id: pf.id, name: pf.name, to: `usecases/${u.id}` }))),
+          ...features.flatMap((u) => u.proofs.map((pf): Entry => ({ id: pf.id, name: pf.name, to: `features/${u.id}` }))),
           ...proposals.flatMap((p) => p.proofs.map((pf): Entry => ({ id: pf.id, name: pf.name, to: `proposals/${p.id}/proofs` }))),
         ],
       },

@@ -385,12 +385,12 @@ func DueOf(p Proposal) Due {
 	return Due{s, u, c}
 }
 
-// SnapshotContext is what taking snapshots needs: the workspace folder, models, subjects and use cases.
+// SnapshotContext is what taking snapshots needs: the workspace folder, models, subjects and features.
 type SnapshotContext struct {
 	Dir      string
 	Models   map[string]Model
 	Subjects map[string]Subject
-	UseCases []UseCase
+	Features []Feature
 }
 
 type takenSnapshot struct {
@@ -411,17 +411,17 @@ func TakeSnapshots(p Proposal, side string, ctx SnapshotContext) (Proposal, erro
 		taken = append(taken, takenSnapshot{rec, content})
 	}
 	for _, it := range intents {
-		var change *UseCaseChange
-		for i := range p.UseCases {
-			if p.UseCases[i].UseCase == it.UseCase {
-				change = &p.UseCases[i]
+		var change *FeatureChange
+		for i := range p.Features {
+			if p.Features[i].Feature == it.Feature {
+				change = &p.Features[i]
 				break
 			}
 		}
-		var u *UseCase
-		for i := range ctx.UseCases {
-			if ctx.UseCases[i].ID == it.UseCase {
-				u = &ctx.UseCases[i]
+		var u *Feature
+		for i := range ctx.Features {
+			if ctx.Features[i].ID == it.Feature {
+				u = &ctx.Features[i]
 				break
 			}
 		}
@@ -436,7 +436,7 @@ func TakeSnapshots(p Proposal, side string, ctx SnapshotContext) (Proposal, erro
 			proofs = append(proofs, u.Proofs...)
 		}
 		for _, x := range p.Proofs {
-			if x.UseCase == it.UseCase {
+			if x.Feature == it.Feature {
 				proofs = append(proofs, x)
 			}
 		}
@@ -479,12 +479,12 @@ func TakeSnapshots(p Proposal, side string, ctx SnapshotContext) (Proposal, erro
 			return false
 		}
 		rec := func(kind string) SnapshotRecord {
-			return SnapshotRecord{Intent: it.ID, Feature: it.UseCase, Kind: kind, Side: side}
+			return SnapshotRecord{Intent: it.ID, Feature: it.Feature, Kind: kind, Side: side}
 		}
 		if has("contract") {
 			for _, k := range io {
 				body := obj{{"model", k.model}, {"fields", ModelContract(ctx.Models[k.model])}}
-				write(SnapshotPath(p.ID, side, "model-"+k.model+".json", it.UseCase, it.ID), StringifyIndent(body)+"\n", rec("contract"))
+				write(SnapshotPath(p.ID, side, "model-"+k.model+".json", it.Feature, it.ID), StringifyIndent(body)+"\n", rec("contract"))
 			}
 		}
 		if has("examples") {
@@ -516,7 +516,7 @@ func TakeSnapshots(p Proposal, side string, ctx SnapshotContext) (Proposal, erro
 					rows = append(rows, obj{{"input", in}, {side, output}})
 				}
 				body := obj{{"model", k.model}, {"subject", k.subject}, {"wholeSpace", whole}, {"rows", rows}}
-				write(SnapshotPath(p.ID, side, "examples-"+k.model+".json", it.UseCase, it.ID), StringifyIndent(body)+"\n", rec("examples"))
+				write(SnapshotPath(p.ID, side, "examples-"+k.model+".json", it.Feature, it.ID), StringifyIndent(body)+"\n", rec("examples"))
 			}
 		}
 	}
@@ -687,36 +687,36 @@ func equalsInput(input Env) Expr {
 }
 
 // featureMapSection is the receipt's map of the features the proposal changes and the ones depending on them.
-func featureMapSection(p Proposal, useCases []UseCase) []string {
-	features := []Linked{}
+func featureMapSection(p Proposal, features []Feature) []string {
+	nodes := []Linked{}
 	linked := false
-	for _, u := range useCases {
+	for _, u := range features {
 		l := Linked{ID: u.ID, Slug: u.Slug, Name: u.Name, Surfaces: u.Surfaces, DependsOn: u.DependsOn}
-		for _, c := range p.UseCases {
-			if c.UseCase == u.ID && c.Change == "modify" {
+		for _, c := range p.Features {
+			if c.Feature == u.ID && c.Change == "modify" {
 				l.Surfaces, l.DependsOn = c.Surfaces, c.DependsOn
 			}
 		}
-		features = append(features, l)
+		nodes = append(nodes, l)
 	}
 	removed, changed := []string{}, []string{}
-	for _, c := range p.UseCases {
-		changed = append(changed, c.UseCase)
+	for _, c := range p.Features {
+		changed = append(changed, c.Feature)
 		switch c.Change {
 		case "add":
-			features = append(features, Linked{ID: c.UseCase, Slug: c.Slug, Name: c.Name, Surfaces: c.Surfaces, DependsOn: c.DependsOn})
+			nodes = append(nodes, Linked{ID: c.Feature, Slug: c.Slug, Name: c.Name, Surfaces: c.Surfaces, DependsOn: c.DependsOn})
 		case "remove":
-			removed = append(removed, c.UseCase)
+			removed = append(removed, c.Feature)
 		}
 	}
-	for _, f := range features {
+	for _, f := range nodes {
 		linked = linked || len(f.Surfaces) > 0 || len(f.DependsOn) > 0
 	}
 	if !linked {
 		return nil
 	}
 	L := []string{"## Feature map", ""}
-	m, err := BuildFeatureMap(features, removed)
+	m, err := BuildFeatureMap(nodes, removed)
 	if err != nil {
 		L = append(L, "The map is invalid: "+err.Error())
 	} else {

@@ -30,14 +30,14 @@ const read = (...p) => {
 };
 const SHIPPING = join(REPO, "apps", "docs", "examples", "shipping");
 const prose = () => readFileSync(join(SHIPPING, "prose.md"), "utf8");
-/** The shipping example's extraction answer (four intents adding UC-001), its decision taken out. */
+/** The shipping example's extraction answer (four intents adding F-001), its decision taken out. */
 const answer = () => ({ ...JSON.parse(readFileSync(join(SHIPPING, "answers", "propose.json"), "utf8")), decisions: [] });
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
 function extracted(kinds) {
   const out = answer();
   if (kinds !== undefined) out.intents[0].kinds = kinds;
-  return proposalFromExtraction({ id: "P-001", prose: prose(), submittedBy: "ana", useCases: [], policy: DEFAULT_POLICY }, out);
+  return proposalFromExtraction({ id: "P-001", prose: prose(), submittedBy: "ana", features: [], policy: DEFAULT_POLICY }, out);
 }
 const approvalHash = (p) => approveProposal(reviewProposal(p, "ana").approveAll().done(), []).hash;
 
@@ -86,7 +86,7 @@ async function demonstrateRequest({ kinds, folder, guides, setup }) {
     writeFileSync(join(dir, ".lastro", "config.json"), JSON.stringify({ ...config, demonstrations: { guides: folder } }));
   }
   mkdirSync(join(dir, folder), { recursive: true });
-  for (const [kind, text] of Object.entries(guides)) writeFileSync(join(dir, folder, `${kind}.md`), text);
+  for (const [kind, text] of Object.entries(guides)) writeFileSync(join(dir, folder, `D-${kind}.md`), text);
   r = await main(["demonstrate", "P-001", ...(setup ? ["--setup"] : []), ...ws]);
   return JSON.parse(JSON.parse(readFileSync(r.body.request, "utf8")).user);
 }
@@ -105,7 +105,7 @@ export async function request({ ui, logic, folder, present }) {
   return {
     kinds: !!one && same(one.kinds, kinds.length ? kinds : undefined) && others.every((t) => t.kinds === undefined),
     required: !!one && same(one.required, kinds.length ? requiredDemonstrations(kinds) : undefined) && others.every((t) => t.required === undefined),
-    fromFolder: guides.every((g) => g.path === `${dirName}/${g.kind}.md` && (present ? g.content === texts[g.kind] && !g.missing : g.missing === true && g.content === "")),
+    fromFolder: guides.every((g) => g.path === `${dirName}/D-${g.kind}.md` && (present ? g.content === texts[g.kind] && !g.missing : g.missing === true && g.content === "")),
     guides: guides.length,
   };
 }
@@ -119,7 +119,7 @@ export async function missingGuide({ present, task }) {
 
 // I-06: an intent that requires a screenshot (kinds ui) or nothing (no kinds) is answered with a built examples
 // demonstration and a screenshot built, failed with a failing step, failed without one, skipped, or absent.
-const demo = (kind, status, extra = {}) => ({ intent: "P-001.I-01", useCase: "UC-001", kind, title: "t", status, before: [], after: [], rows: [], tools: [], steps: [], ...extra });
+const demo = (kind, status, extra = {}) => ({ intent: "P-001.I-01", feature: "F-001", kind, title: "t", status, before: [], after: [], rows: [], tools: [], steps: [], ...extra });
 const SHOT = {
   built: demo("screenshot", "built", { after: [".lastro/demonstrations/P-001/checkout.png"] }),
   "failed-with-step": demo("screenshot", "failed", { steps: [{ step: "Start the shop", ok: false, missing: "a start command" }] }),
@@ -146,12 +146,12 @@ export function globalTarget({ n, ui1, shot1, other1, ui2, shot2, other2, hasGlo
     { ui: ui1, shot: shot1, other: other1 },
     { ui: ui2, shot: shot2, other: other2 },
   ].slice(0, n);
-  const intents = spec.map((s, k) => ({ id: `P-001.I-0${k + 1}`, useCase: "UC-001", status: "approved", change: "modify", ...(s.ui ? { kinds: ["ui"] } : {}) }));
-  const p = { id: "P-001", intents, useCases: [{ useCase: "UC-001", change: "modify", intents: intents.map((i) => i.id) }] };
+  const intents = spec.map((s, k) => ({ id: `P-001.I-0${k + 1}`, feature: "F-001", status: "approved", change: "modify", ...(s.ui ? { kinds: ["ui"] } : {}) }));
+  const p = { id: "P-001", intents, features: [{ feature: "F-001", change: "modify", intents: intents.map((i) => i.id) }] };
   const built = (intent, kind) => ({ ...demo(kind, "built"), intent });
   const demonstrations = spec.flatMap((s, k) => [...(s.shot ? [built(intents[k].id, "screenshot")] : []), ...(s.other ? [built(intents[k].id, "examples")] : [])]);
   if (hasGlobal) demonstrations.push({ ...demo("flowchart", "built"), intent: "" });
-  return { target: demonstrateTargets(p, { proposal: p.id, demonstrations }).some((t) => t.intent === "" && t.useCase === "UC-001") };
+  return { target: demonstrateTargets(p, { proposal: p.id, demonstrations }).some((t) => t.intent === "" && t.feature === "F-001") };
 }
 
 // I-12 to I-14: the guides folder, the docs and the three SDKs.

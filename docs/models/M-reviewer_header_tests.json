@@ -1,0 +1,19 @@
+{
+  "name": "reviewer_header_tests",
+  "inputs": {
+    "test": {
+      "type": "enum",
+      "values": [
+        "github-header",
+        "git-initials",
+        "server-records",
+        "no-reviewer"
+      ]
+    }
+  },
+  "outputs": {
+    "present": {
+      "type": "bool"
+    }
+  }
+}

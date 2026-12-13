@@ -93,7 +93,7 @@ export function ProposalPage({ route }: { route: Route }) {
   const p = data?.proposals.find((x) => x.id === id || x.slug === id);
   const tab: Tab = ALIAS[route.path[2] ?? ""] ?? "conversation";
   const runs = data?.runs?.[p?.id ?? ""] ?? [];
-  const proofs = useMemo(() => proofIndex(data?.useCases ?? [], data?.proposals), [data]);
+  const proofs = useMemo(() => proofIndex(data?.features ?? [], data?.proposals), [data]);
   useEffect(() => {
     if (p) document.title = `${p.id} ${p.name} · Lastro Review`;
   }, [p]);
@@ -111,12 +111,12 @@ export function ProposalPage({ route }: { route: Route }) {
   const receipt = data?.receipts?.[p.id];
   const stages = stagesOf(p, data?.stages?.[p.id] ?? [], runs);
   const openDecisions = p.decisions.filter((d) => d.chosen === undefined).length;
-  // Features: #/proposals/P/features/UC/I-01 (old: ?uc=UC&intent=I). Proofs: #/proposals/P/proofs/I-01/PF.
+  // Features: #/proposals/P/features/F/I-01 (old: ?feature=F&intent=I). Proofs: #/proposals/P/proofs/I-01/PF.
   // An intent alone (features/I-01) also works, as old links and the palette give.
   const bareIntent = route.path[3] && /^(.+\.)?I-\d+$/.test(route.path[3]) ? route.path[3] : undefined;
-  const uc = bareIntent ? undefined : (route.path[3] ?? route.query.get("uc") ?? undefined);
+  const uc = bareIntent ? undefined : (route.path[3] ?? route.query.get("feature") ?? undefined);
   const intent = bareIntent ?? route.path[4] ?? route.query.get("intent") ?? undefined;
-  const features = plural(t, p.useCases.length, ["feature", "features"], ["feature", "features"]);
+  const features = plural(t, p.features.length, ["feature", "features"], ["feature", "features"]);
   const intents = plural(t, p.intents.length, ["intent", "intents"], ["intent", "intents"]);
 
   return (
@@ -152,7 +152,7 @@ export function ProposalPage({ route }: { route: Route }) {
             {openDecisions > 0 && <span className="rounded-full bg-evidence-soft px-1.5 text-[11px] text-evidence">{openDecisions}</span>}
           </TabsTrigger>
           <TabsTrigger value="features">
-            <FileDiff className="size-4" aria-hidden /> {t("Changes", "Mudanças")} <span className="text-xs text-muted-foreground">{p.useCases.length}</span>
+            <FileDiff className="size-4" aria-hidden /> {t("Changes", "Mudanças")} <span className="text-xs text-muted-foreground">{p.features.length}</span>
           </TabsTrigger>
           <TabsTrigger value="proofs">
             <FlaskConical className="size-4" aria-hidden /> {t("Proofs", "Provas")} <span className="text-xs text-muted-foreground">{p.proofs.length}</span>

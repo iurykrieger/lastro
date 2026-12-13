@@ -1,0 +1,21 @@
+{
+  "id": "P-sent-to-the-deriver.F-record-not-promised",
+  "slug": "sent-to-the-deriver",
+  "name": "Not promised is sent to the deriver",
+  "description": "Every not-promised item is in what the deriver receives.",
+  "model": "not_promised",
+  "subject": "not_promised",
+  "check": {
+    "kind": "clause",
+    "ensures": {
+      "var": "out.inDerive"
+    },
+    "assumptions": []
+  },
+  "because": [
+    "they are sent to the deriver"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

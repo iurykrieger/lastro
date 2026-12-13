@@ -1,0 +1,40 @@
+{
+  "id": "P-starts-ui-when-new-review-waits.F-review-intents-like-a-pull-request",
+  "slug": "starts-ui-when-new-review-waits",
+  "name": "The hook starts lastro ui when something new waits",
+  "description": "After a lastro command, the hook starts lastro ui exactly when something new waits for review and the UI is on.",
+  "intent": "P-open-review-ui.I-06",
+  "model": "review_ui_open",
+  "subject": "review_ui_open",
+  "check": {
+    "kind": "clause",
+    "ensures": {
+      "op": "iff",
+      "args": [
+        {
+          "var": "out.started"
+        },
+        {
+          "op": "and",
+          "args": [
+            {
+              "var": "in.fresh"
+            },
+            {
+              "op": "not",
+              "args": [
+                {
+                  "var": "in.off"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

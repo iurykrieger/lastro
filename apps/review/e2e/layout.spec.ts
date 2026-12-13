@@ -1,4 +1,4 @@
-// P-015, P-020 and P-024: the review app across the screen's width (UC-101) and its typography (UC-086). No test writes a screenshot.
+// P-015, P-020 and P-024: the review app across the screen's width (F-101) and its typography (F-086). No test writes a screenshot.
 import { expect, test, type Page } from "@playwright/test";
 import { REVIEWER_PORTS, resetWorkspace } from "./fixture";
 
@@ -36,7 +36,7 @@ test("the features tab stacks its side menu above the content at 390 px and puts
     // The menu is the narrower column; the first feature is open beside it.
     const [menu, content] = await widths(page);
     expect(menu!).toBeLessThan(content!);
-    await expect(page.getByTestId("feature-view")).toHaveAttribute("data-feature", "UC-001");
+    await expect(page.getByTestId("feature-view")).toHaveAttribute("data-feature", "F-001");
     expect(await overflow(page), `${width} px`).toBeLessThanOrEqual(0);
   }
 });
@@ -53,7 +53,7 @@ test("an intent's view holds its sentence, quote, demonstrations and review; its
   await expect(overview.getByTestId("proof-counts")).toBeVisible();
   await expect(overview.getByTestId("proofs-table")).toBeVisible();
   await expect(overview.getByTestId("evidence").getByTestId("evidence-map")).toContainText("Orders page");
-  await expect(overview.getByTestId("evidence-map")).toContainText("Depends on: UC-001");
+  await expect(overview.getByTestId("evidence-map")).toContainText("Depends on: F-001");
   // Threads and comments on the intent are in its view, while the proposal is in review.
   await at(page, 1920, "#/proposals/P-002/features/I-01");
   await expect(page.getByTestId("intent-view").getByRole("button", { name: "Comment" })).toBeVisible();
@@ -81,7 +81,7 @@ test("the review status card sits beside the header, wider than tall", async ({ 
 });
 
 test("pages fill the window's width beside a sidebar on the left, instead of a centered column", async ({ page }) => {
-  for (const url of ["#/proposals", "#/usecases", CHANGES]) {
+  for (const url of ["#/proposals", "#/features", CHANGES]) {
     await at(page, 1920, url);
     const sidebar = await page.getByTestId("sidebar").boundingBox();
     const main = await page.getByTestId("main").boundingBox();
@@ -104,7 +104,7 @@ test("an intent selected in the side menu opens beside it, review works from the
   const entry = page.locator('[data-testid="menu-intent"][data-intent="P-002.I-02"]');
   await expect(entry.getByRole("img")).toHaveAttribute("data-tone", "amber");
   await entry.getByRole("link").click();
-  await expect(page).toHaveURL(/features\/UC-001\/I-02$/);
+  await expect(page).toHaveURL(/features\/F-001\/I-02$/);
   await expect(entry.getByRole("link")).toHaveAttribute("aria-current", "page");
   const view = page.locator('[data-testid="intent-view"][data-intent="P-002.I-02"]');
   await view.getByRole("button", { name: "Approve" }).click();
@@ -190,9 +190,9 @@ test("the proposals and features lists show their facts as columns of each row",
   await expect(page.getByTestId("proposals-table").getByRole("columnheader").first()).toBeHidden();
   expect(await overflow(page)).toBeLessThanOrEqual(0);
 
-  await at(page, 1280, "#/usecases");
-  await expect(page.getByTestId("usecases-table").getByRole("columnheader")).toHaveText(["Id", "Feature", "Proofs", "Changes in review", "Last changed by"]);
-  const uc = page.getByTestId("usecase-row").filter({ hasText: "UC-001" });
+  await at(page, 1280, "#/features");
+  await expect(page.getByTestId("features-table").getByRole("columnheader")).toHaveText(["Id", "Feature", "Proofs", "Changes in review", "Last changed by"]);
+  const uc = page.getByTestId("feature-row").filter({ hasText: "F-001" });
   await expect(uc.getByRole("cell")).toHaveCount(5);
   await expect(uc.getByRole("cell").nth(2)).toContainText("proof");
   expect(await overflow(page)).toBeLessThanOrEqual(0);

@@ -1,9 +1,0 @@
-{
-  "id": "UC-047",
-  "slug": "comment-on-intents",
-  "name": "Comment on intents and proofs",
-  "description": "During review, comment(target, text) starts a thread on one intent, one proof or the prose, recorded with the reviewer's name, and reply adds to it. A thread is resolved by its commenter or by the submitter. Threads live in the proposal file, so they work the same from the library, the CLIs (lastro review <proposal> --as <name> comment <id> \"...\" and resolve), an agent or a UI. Open threads are listed by pending() and, like unresolved intents and unanswered decisions, block approval.",
-  "history": [
-    "P-001"
-  ]
-}

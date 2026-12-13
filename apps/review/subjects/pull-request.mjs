@@ -1,4 +1,4 @@
-// P-024 (UC-102 to UC-105) as subjects Lastro can prove: the review app's own rules (src/lib/review.ts,
+// P-024 (F-102 to F-105) as subjects Lastro can prove: the review app's own rules (src/lib/review.ts,
 // sentences.ts and proofs.ts, loaded by Node as they are), the Playwright tests that keep the pull-request layout,
 // the demonstrations and the Proofs and Runs tabs true, and the SDK facts the app relies on. The models are in
 // .lastro/models/pr_*.json.
@@ -29,7 +29,7 @@ const SUBMITTER = "sam";
 /** One intent of a one-intent proposal, as the side menu sees it for the reviewer ME. */
 function oneIntent({ status, openThread, others, mine, need, reviewerIsSubmitter, submitterCanApprove, myThread = false, myComment = false }) {
   const approvals = [...["ana", "bruno"].slice(0, others), ...(mine ? [ME] : [])];
-  const it = { id: "P-001.I-01", slug: "x", name: "x", description: "x", change: "modify", useCase: "UC-001", provability: "formal", source: { quote: "x" }, replaces: [], status, approvals };
+  const it = { id: "P-001.I-01", slug: "x", name: "x", description: "x", change: "modify", feature: "F-001", provability: "formal", source: { quote: "x" }, replaces: [], status, approvals };
   const threads = [];
   if (openThread || myThread || myComment)
     threads.push({ id: "T1", on: it.id, by: myThread ? ME : "ana", resolved: !openThread, comments: [{ by: myThread ? ME : "ana", text: "?" }, ...(myComment ? [{ by: ME, text: "!" }] : [])] });
@@ -108,12 +108,12 @@ const TESTS = {
   "tabs-and-addresses": [PR, "four tabs, each at its own address, and a header that says who wants to change what", [/wants to change 2 features with 3 intents/, /toHaveURL/, /Conversation\/, \/Changes\/, \/Proofs\/, \/Runs/]],
   "language-switch": [PR, "the language switch shows the app's own words in Portuguese, keeps the choice, and leaves what people wrote as it is", [/selectOption\("pt"\)/, /page\.reload\(\)/, /not translated/]],
   "reviewer-header": [REVIEWER, "with a GitHub CLI account, the header shows its avatar and login, and nothing else", [/avatar/]],
-  "feature-words-and-pills": [PR, "no page says use case, in English or Portuguese, and ids are small pills beside names", [/use cases\?/, /casos\? de uso/, /id-pill/, /getByRole\("heading"\)/]],
+  "feature-words-and-pills": [PR, "no page says feature, in English or Portuguese, and ids are small pills beside names", [/features\?/, /casos\? de uso/, /id-pill/, /getByRole\("heading"\)/]],
   "menu-dots-and-count": [PR, "the side menu lists the features with their intents and dots, and counts what this reviewer reviewed", [/data-tone", "amber"/, /data-tone", "red"/, /You reviewed 1 of 3 intents/, /Finish your review/, /conversation\$/]],
   "line-opens-intent": [REVIEW, "a feature shows its text as a line diff whose changed lines open their intent, and an intent the proofs it replaces", [/data-kind="removed"/, /data-kind="added"/, /diff-line/]],
   "intent-alone": [PR, "an intent shows only the feature's sentences it changes, and the feature view waits for every demonstration", [/from-prose/, /data-intent", id!/]],
   "intent-view-holds": [LAYOUT, "an intent's view holds its sentence, quote, demonstrations and review; its proofs and evidence are in the Proofs tab", [/intent-proofs"\)\)\.toHaveCount\(0\)/, /Comment/]],
-  "next-intent-across": [PR, "Next intent crosses from a feature's last intent to the next feature's first", [/next-intent/, /UC-003\\\/I-03/]],
+  "next-intent-across": [PR, "Next intent crosses from a feature's last intent to the next feature's first", [/next-intent/, /F-003\\\/I-03/]],
   "next-intent": [REVIEW, "below 1024 px the side menu sits above the content; an intent opens from it, review works there, and Next intent goes on", [/next-intent/]],
   "global-demonstration": [DEMOS, "a feature's global demonstration waits for its intents, then shows the whole feature", [/global-waits/, /global-demonstration/]],
   "demonstration-tabs": [DEMOS, "an intent shows one tab per demonstration, named by its kind, and each kind offers its own views", [/"Terminal", "Flowchart", "Sequence", "State machine", "Data", "API contract"/, /"Side by side", "Unified", "After only"/]],

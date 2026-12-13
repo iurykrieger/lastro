@@ -17,12 +17,12 @@ const SHIPPING = join(REPO, "apps", "docs", "examples", "shipping");
 const answer = () => JSON.parse(readFileSync(join(SHIPPING, "answers", "propose.json"), "utf8"));
 const prose = () => readFileSync(join(SHIPPING, "prose.md"), "utf8");
 
-/** A proposal of one feature (UC-001) with n intents, all approved. */
+/** A proposal of one feature (F-001) with n intents, all approved. */
 function proposal(n) {
-  const intents = Array.from({ length: n }, (_, i) => ({ id: `P-001.I-0${i + 1}`, useCase: "UC-001", status: "approved", change: "modify" }));
-  return { id: "P-001", intents, useCases: [{ useCase: "UC-001", change: "modify", intents: intents.map((i) => i.id) }, { useCase: "UC-002", change: "modify", intents: [] }] };
+  const intents = Array.from({ length: n }, (_, i) => ({ id: `P-001.I-0${i + 1}`, feature: "F-001", status: "approved", change: "modify" }));
+  return { id: "P-001", intents, features: [{ feature: "F-001", change: "modify", intents: intents.map((i) => i.id) }, { feature: "F-002", change: "modify", intents: [] }] };
 }
-const demo = (intent, status, extra = {}) => ({ intent, useCase: "UC-001", kind: "examples", title: "t", status, before: [], after: [], rows: [], tools: [], steps: [], ...extra });
+const demo = (intent, status, extra = {}) => ({ intent, feature: "F-001", kind: "examples", title: "t", status, before: [], after: [], rows: [], tools: [], steps: [], ...extra });
 
 // I-13: a feature's global demonstration is asked for only once each of its n intents has a built demonstration, and
 // while the global one is missing or stale.
@@ -32,15 +32,15 @@ export function globalTarget({ n, built1, built2, built3, hasGlobal, stale }) {
   const demonstrations = p.intents.map((i, k) => demo(i.id, built[k] ? "built" : "failed"));
   if (hasGlobal) demonstrations.push(demo("", "built", stale ? { stale: true } : {}));
   const targets = demonstrateTargets(p, { proposal: p.id, demonstrations });
-  return { target: targets.some((t) => t.intent === "" && t.useCase === "UC-001") };
+  return { target: targets.some((t) => t.intent === "" && t.feature === "F-001") };
 }
 
 // I-13: trying one demonstration again marks its feature's global demonstration stale, so the next round builds it again.
 export function globalStale({ retry }) {
   const p = proposal(2);
   const set = { proposal: p.id, demonstrations: [demo("P-001.I-01", "built"), demo("P-001.I-02", "built"), demo("", "built")] };
-  const targets = retry === "none" ? [] : [{ intent: retry === "same-feature" ? "P-001.I-01" : "P-001.I-09", useCase: retry === "same-feature" ? "UC-001" : "UC-002" }];
-  const out = { demonstrations: targets.map((t) => ({ ...demo(t.intent, "built"), useCase: t.useCase, rows: [{ input: "a", before: "1", after: "2", changed: true }] })), tools: [] };
+  const targets = retry === "none" ? [] : [{ intent: retry === "same-feature" ? "P-001.I-01" : "P-001.I-09", feature: retry === "same-feature" ? "F-001" : "F-002" }];
+  const out = { demonstrations: targets.map((t) => ({ ...demo(t.intent, "built"), feature: t.feature, rows: [{ input: "a", before: "1", after: "2", changed: true }] })), tools: [] };
   const merged = mergeDemonstrations(set, { tools: [] }, targets, checkDemonstrations(p, targets, out));
   const global = merged.set.demonstrations.find((d) => d.intent === "");
   return { stale: !!global?.stale, rebuilt: demonstrateTargets(p, merged.set).some((t) => t.intent === "") };
@@ -57,7 +57,7 @@ const PATHS = {
 };
 export function demonstrationFile({ path }) {
   const p = proposal(1);
-  const targets = [{ intent: "P-001.I-01", useCase: "UC-001" }];
+  const targets = [{ intent: "P-001.I-01", feature: "F-001" }];
   try {
     checkDemonstrations(p, targets, { demonstrations: [demo("P-001.I-01", "built", { after: [PATHS[path]] })], tools: [] });
     return { accepted: true };
@@ -81,7 +81,7 @@ export async function demonstrationStore({ round }) {
   r = await main(["demonstrate", "P-001", ...(round === "setup" ? ["--setup"] : []), ...ws]);
   const ask = JSON.parse(JSON.parse(readFileSync(r.body.request, "utf8")).user);
   const out = {
-    demonstrations: ask.targets.map((t, k) => ({ ...demo(t.intent, k === 0 && round === "failed" ? "failed" : "built"), useCase: t.useCase, after: k === 0 && round === "failed" ? [] : [`${ask.folder}/${k}.png`], steps: [{ step: "s", ok: !(k === 0 && round === "failed"), missing: "" }] })),
+    demonstrations: ask.targets.map((t, k) => ({ ...demo(t.intent, k === 0 && round === "failed" ? "failed" : "built"), feature: t.feature, after: k === 0 && round === "failed" ? [] : [`${ask.folder}/${k}.png`], steps: [{ step: "s", ok: !(k === 0 && round === "failed"), missing: "" }] })),
     tools: [{ id: "browser", name: "A browser driver", status: round === "failed" ? "missing" : "ready", note: "" }],
   };
   writeFileSync(r.body.answer, JSON.stringify(out));
@@ -93,7 +93,7 @@ export async function demonstrationStore({ round }) {
 // I-16: Request changes opens a thread on the intent; every intent approved, the proposal is approved only once the
 // thread is resolved, and the intent stays.
 export function requestChanges({ requested, resolved }) {
-  const p0 = proposalFromExtraction({ id: "P-001", prose: prose(), submittedBy: "ana", useCases: [], policy: DEFAULT_POLICY }, answer());
+  const p0 = proposalFromExtraction({ id: "P-001", prose: prose(), submittedBy: "ana", features: [], policy: DEFAULT_POLICY }, answer());
   let r = reviewProposal(p0, "bruno").approveAll();
   for (const d of p0.decisions) r = r.answer(d.id, d.recommended);
   if (requested) r = r.comment("P-001.I-01", "Say whether the threshold is before or after discounts.");
@@ -107,7 +107,7 @@ export function requestChanges({ requested, resolved }) {
 
 // I-42: extraction records an intent's sentence of its feature before and after, verbatim, or refuses the answer.
 const USE_CASE = {
-  id: "UC-001",
+  id: "F-001",
   slug: "charge-shipping",
   name: "Charge shipping",
   description: "Orders of 100 or more ship free. Every other order pays 15.",
@@ -117,13 +117,13 @@ const USE_CASE = {
 const AFTER = "Orders of 150 or more ship free. Every other order pays 15.";
 export function intentSentence({ before, after }) {
   const out = answer();
-  out.intents = [{ ...out.intents[0], change: "modify", useCase: "charge-shipping", replaces: [] }];
-  out.useCases = [{ slug: "charge-shipping", change: "modify", name: "Charge shipping", after: AFTER }];
+  out.intents = [{ ...out.intents[0], change: "modify", feature: "charge-shipping", replaces: [] }];
+  out.features = [{ slug: "charge-shipping", change: "modify", name: "Charge shipping", after: AFTER }];
   out.decisions = [];
   if (before !== "absent") out.intents[0].sentenceBefore = { quoted: "Orders of 100 or more ship free.", other: "Members pay double.", empty: "" }[before];
   if (after !== "absent") out.intents[0].sentenceAfter = { quoted: "Orders of 150 or more ship free.", other: "Gold ships free.", empty: "" }[after];
   try {
-    const p = proposalFromExtraction({ id: "P-002", prose: prose(), submittedBy: "ana", useCases: [USE_CASE], policy: DEFAULT_POLICY }, out);
+    const p = proposalFromExtraction({ id: "P-002", prose: prose(), submittedBy: "ana", features: [USE_CASE], policy: DEFAULT_POLICY }, out);
     const s = p.intents[0].sentence;
     const hash = approveProposal(reviewProposal(p, "ana").approveAll().done(), [USE_CASE]).hash;
     const without = { ...p, intents: p.intents.map(({ sentence, ...i }) => i) };

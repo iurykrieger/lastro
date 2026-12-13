@@ -77,7 +77,7 @@ export function FindBar({
   shown,
   total,
 }: {
-  /** "proposals" or "use cases": names the search field and the result line. */
+  /** "proposals" or "features": names the search field and the result line. */
   what: string;
   placeholder: string;
   find: ReturnType<typeof useFind>;

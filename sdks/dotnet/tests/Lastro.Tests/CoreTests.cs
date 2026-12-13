@@ -221,8 +221,8 @@ public class CoreTests
         Assert.Equal(json, LastroJson.Serialize(Lsl.Parse(json)));
     }
 
-    /// <summary>P-011: a renumbered added use case keeps the review (matched by slug), and an approved intent whose
-    /// text changed comes back with the approved wording as Previous, cleared by the next review.</summary>
+    /// <summary>P-011: the same extraction keeps the review, and an approved intent whose text changed comes back with
+    /// the approved wording as Previous, cleared by the next review. P-026: ids are the type prefix and the slug.</summary>
     [Fact]
     public void CarriedReviewMatchesBySlugAndKeepsThePreviousWording()
     {
@@ -231,9 +231,12 @@ public class CoreTests
         var input = new ProposeInput("P-001", File.ReadAllText(Path.Combine(shipping, "prose.md")), "ana", [], new ProposalPolicy());
         var reviewed = Proposals.Review(Proposals.FromExtraction(input, answer), "ana").ApproveAll().Done();
 
-        var renumbered = Proposals.CarryReview(reviewed, Proposals.FromExtraction(input with { Reserved = ["UC-001"] }, answer));
-        Assert.Equal("UC-002", renumbered.UseCases[0].UseCase);
-        Assert.All(renumbered.Intents, i => { Assert.Equal("approved", i.Status); Assert.Null(i.Previous); });
+        var same = Proposals.CarryReview(reviewed, Proposals.FromExtraction(input, answer));
+        Assert.Equal("F-charge-shipping", same.Features[0].Feature);
+        Assert.All(same.Intents, i => { Assert.Equal("approved", i.Status); Assert.Null(i.Previous); });
+        var bySlug = Proposals.FromExtraction(input with { Id = "" }, answer);
+        Assert.Equal("P-shipping-fee", bySlug.Id);
+        Assert.Equal("P-shipping-fee.I-01", bySlug.Intents[0].Id);
 
         var edited = answer.DeepClone();
         var old = edited["intents"]![0]!["description"]!.GetValue<string>();
@@ -241,7 +244,7 @@ public class CoreTests
         var back = Proposals.CarryReview(reviewed, Proposals.FromExtraction(input, edited));
         Assert.Equal("proposed", back.Intents[0].Status);
         Assert.Equal(old, back.Intents[0].Previous!.Description);
-        Assert.Equal(reviewed.UseCases[0].Slug, back.Intents[0].Previous!.UseCase);
+        Assert.Equal(reviewed.Features[0].Slug, back.Intents[0].Previous!.Feature);
         Assert.Equal(["ana"], back.Intents[0].Previous!.Approvals);
         Assert.Null(back.Intents[1].Previous);
         Assert.Null(Proposals.Review(back, "ana").Approve(back.Intents[0].Id).Done().Intents[0].Previous);
@@ -256,20 +259,20 @@ public class CoreTests
     {
         const string before = "Orders of 100 or more and members ship free; every other order pays 15.";
         const string after = "Orders of 150 or more and members ship free; every other order pays 15.";
-        List<UseCase> useCases = [new() { Id = "UC-001", Slug = "charge-shipping", Name = "Charge shipping", Description = before, History = ["P-001"] }];
-        var input = new ProposeInput("P-002", "Orders of 150 or more ship free.", "ana", useCases, new ProposalPolicy());
+        List<Feature> features = [new() { Id = "F-001", Slug = "charge-shipping", Name = "Charge shipping", Description = before, History = ["P-001"] }];
+        var input = new ProposeInput("P-002", "Orders of 150 or more ship free.", "ana", features, new ProposalPolicy());
         JsonNode Out(JsonObject extra)
         {
             var intent = new JsonObject
             {
-                ["slug"] = "x", ["name"] = "x", ["description"] = "x", ["change"] = "modify", ["useCase"] = "charge-shipping", ["provability"] = "formal",
+                ["slug"] = "x", ["name"] = "x", ["description"] = "x", ["change"] = "modify", ["feature"] = "charge-shipping", ["provability"] = "formal",
                 ["beyondProofReason"] = "none", ["quote"] = "Orders of 150 or more ship free.", ["replaces"] = new JsonArray(),
             };
             foreach (var (k, v) in extra) intent[k] = v?.DeepClone();
             return new JsonObject
             {
                 ["name"] = "n", ["slug"] = "n", ["description"] = "", ["intents"] = new JsonArray(intent),
-                ["useCases"] = new JsonArray(new JsonObject { ["slug"] = "charge-shipping", ["change"] = "modify", ["name"] = "Charge shipping", ["after"] = after }),
+                ["features"] = new JsonArray(new JsonObject { ["slug"] = "charge-shipping", ["change"] = "modify", ["name"] = "Charge shipping", ["after"] = after }),
                 ["decisions"] = new JsonArray(), ["notPromised"] = new JsonArray(),
             };
         }
@@ -278,7 +281,7 @@ public class CoreTests
         Assert.Equal((before, after), (p.Intents[0].Sentence!.Before, p.Intents[0].Sentence!.After));
         var older = Proposals.FromExtraction(input, Out([]));
         Assert.Null(older.Intents[0].Sentence); // an answer without sentences reads as before
-        string? Approved(Proposal x) => Proposals.Approve(Proposals.Review(x, "ana").ApproveAll().Done(), useCases).Hash;
+        string? Approved(Proposal x) => Proposals.Approve(Proposals.Review(x, "ana").ApproveAll().Done(), features).Hash;
         Assert.NotEqual(Approved(p), Approved(older)); // the hash covers the sentences
         string Problems(JsonObject extra)
         {
@@ -292,8 +295,8 @@ public class CoreTests
                 return string.Join(",", e.Problems);
             }
         }
-        Assert.Contains("sentenceBefore is not in UC-001's description", Problems(Sentence("Members pay double.", after)));
-        Assert.Contains("sentenceAfter is not in UC-001's after", Problems(Sentence("", "Gold ships free.")));
+        Assert.Contains("sentenceBefore is not in F-001's description", Problems(Sentence("Members pay double.", after)));
+        Assert.Contains("sentenceAfter is not in F-001's after", Problems(Sentence("", "Gold ships free.")));
         Assert.Contains("both empty", Problems(Sentence("", "")));
     }
 

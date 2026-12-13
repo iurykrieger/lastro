@@ -1,0 +1,47 @@
+{
+  "model": "docs_derive",
+  "subject": "docs_derive",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "by": "slug",
+        "proofSlug": "it-holds"
+      },
+      "after": {
+        "named": true,
+        "numbered": false
+      }
+    },
+    {
+      "input": {
+        "by": "slug",
+        "proofSlug": "total-is-the-sum"
+      },
+      "after": {
+        "named": true,
+        "numbered": false
+      }
+    },
+    {
+      "input": {
+        "by": "id",
+        "proofSlug": "it-holds"
+      },
+      "after": {
+        "named": true,
+        "numbered": false
+      }
+    },
+    {
+      "input": {
+        "by": "id",
+        "proofSlug": "total-is-the-sum"
+      },
+      "after": {
+        "named": true,
+        "numbered": false
+      }
+    }
+  ]
+}

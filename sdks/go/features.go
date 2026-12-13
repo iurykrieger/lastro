@@ -37,10 +37,10 @@ type Linked struct {
 	DependsOn []string  `json:"dependsOn,omitempty"`
 }
 
-// LinkedOf turns use cases into map entries.
-func LinkedOf(useCases []UseCase) []Linked {
-	out := make([]Linked, len(useCases))
-	for i, u := range useCases {
+// LinkedOf turns features into map entries.
+func LinkedOf(features []Feature) []Linked {
+	out := make([]Linked, len(features))
+	for i, u := range features {
 		out[i] = Linked{ID: u.ID, Slug: u.Slug, Name: u.Name, Surfaces: u.Surfaces, DependsOn: u.DependsOn}
 	}
 	return out
@@ -327,8 +327,8 @@ func MergeLinks(surfaces []Surface, dependsOn []string, c LinksChange) ([]Surfac
 }
 
 // linksOf is the surfaces and dependencies of one extracted change. An add takes the ones proposed; a modify keeps
-// the use case's own and only adds or removes those the change names; a remove has none. Problems are collected.
-func linksOf(change string, l *LinksChange, existing *UseCase, idOf func(string) string, problems *[]string, at string) ([]Surface, []string) {
+// the feature's own and only adds or removes those the change names; a remove has none. Problems are collected.
+func linksOf(change string, l *LinksChange, existing *Feature, idOf func(string) string, problems *[]string, at string) ([]Surface, []string) {
 	if l == nil || change == "remove" {
 		if change == "remove" || existing == nil {
 			return nil, nil
@@ -344,7 +344,7 @@ func linksOf(change string, l *LinksChange, existing *UseCase, idOf func(string)
 		for _, s := range slugs {
 			id := idOf(s)
 			if id == "" {
-				*problems = append(*problems, fmt.Sprintf("%s: depends on unknown use case %q", at, s))
+				*problems = append(*problems, fmt.Sprintf("%s: depends on unknown feature %q", at, s))
 				id = s
 			}
 			out = append(out, id)

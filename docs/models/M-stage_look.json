@@ -1,0 +1,44 @@
+{
+  "name": "stage_look",
+  "inputs": {
+    "state": {
+      "type": "enum",
+      "values": [
+        "done",
+        "current",
+        "todo"
+      ]
+    },
+    "next": {
+      "type": "enum",
+      "values": [
+        "done",
+        "current",
+        "todo",
+        "none"
+      ]
+    },
+    "closed": {
+      "type": "bool"
+    }
+  },
+  "outputs": {
+    "look": {
+      "type": "enum",
+      "values": [
+        "passed",
+        "running",
+        "waiting",
+        "stopped"
+      ]
+    },
+    "line": {
+      "type": "enum",
+      "values": [
+        "green",
+        "gray",
+        "none"
+      ]
+    }
+  }
+}

@@ -14,7 +14,7 @@ import { canonicalJson } from "./artifact.js";
 import { checkProperty, matches, openSession, runDrivenScenario, type DriverConfig, type Json } from "./drive.js";
 import { isMachine, type MachineModel } from "./machine.js";
 import { pixelShare } from "./png.js";
-import { forwardIntents, type DriveRunner, type DrivenOutcome, type ProofCheck, type ProofEntry, type Proposal, type UseCase } from "./proposal.js";
+import { forwardIntents, type DriveRunner, type DrivenOutcome, type ProofCheck, type ProofEntry, type Proposal, type Feature } from "./proposal.js";
 import { sha256Hex } from "./sha256.js";
 import {
   changedRows,
@@ -99,7 +99,7 @@ export interface SnapshotContext {
   models: Record<string, Model | MachineModel>;
   subjects: Record<string, Subject>;
   drivers?: DriverConfig;
-  useCases: UseCase[];
+  features: Feature[];
   open?: typeof openSession;
 }
 
@@ -118,18 +118,18 @@ export async function takeSnapshots(p: Proposal, side: SnapshotSide, ctx: Snapsh
   };
   const open = ctx.open ?? openSession;
   for (const it of intents) {
-    const change = p.useCases.find((c) => c.useCase === it.useCase);
-    const u = ctx.useCases.find((x) => x.id === it.useCase);
+    const change = p.features.find((c) => c.feature === it.feature);
+    const u = ctx.features.find((x) => x.id === it.feature);
     if (side === "before" && !u) continue; // a new feature has no before
     if (side === "after" && change?.change === "remove") continue; // a removed one has no after
-    const proofs = [...(u?.proofs ?? []), ...p.proofs.filter((x) => x.useCase === it.useCase)];
+    const proofs = [...(u?.proofs ?? []), ...p.proofs.filter((x) => x.feature === it.feature)];
     const surfaces = (side === "after" ? change?.surfaces : u?.surfaces) ?? u?.surfaces ?? change?.surfaces ?? [];
     const io = [...new Set(proofs.filter((x) => x.check.kind === "clause" || x.check.kind === "scenario").map((x) => `${x.model}\u0000${x.subject}`))]
       .map((k) => k.split("\u0000") as [string, string])
       .filter(([m, s]) => ctx.models[m] && !isMachine(ctx.models[m]) && ctx.subjects[s]);
     const kinds = snapshotKinds({ surfaces, hasModel: io.length > 0, hasData: false });
-    const at = { feature: it.useCase, intent: it.id };
-    const rec = (kind: SnapshotRecord["kind"]) => ({ intent: it.id, feature: it.useCase, kind, side });
+    const at = { feature: it.feature, intent: it.id };
+    const rec = (kind: SnapshotRecord["kind"]) => ({ intent: it.id, feature: it.feature, kind, side });
     const driven = proofs.filter((x): x is Driven => x.check.kind === "driven");
     if (kinds.includes("screen"))
       for (const pr of driven.filter((x) => x.check.surface.kind === "screen" || x.check.surface.kind === "route")) {

@@ -5,7 +5,7 @@
  * understands (a URL path, a CLI command, an HTTP method and path, a selector). Both lists are optional on a feature
  * file, so files written before them stay valid. The map is deterministic: features in id order, every list sorted.
  */
-import type { UseCase } from "./proposal.js";
+import type { Feature } from "./proposal.js";
 
 export type SurfaceKind = "screen" | "route" | "command" | "api";
 export const SURFACE_KINDS: readonly SurfaceKind[] = ["screen", "route", "command", "api"];
@@ -64,7 +64,7 @@ export interface FeatureMap {
   features: MapEntry[];
 }
 
-type Linked = Pick<UseCase, "id" | "slug" | "name"> & FeatureLinks;
+type Linked = Pick<Feature, "id" | "slug" | "name"> & FeatureLinks;
 
 const byId = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0);
 

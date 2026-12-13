@@ -1,4 +1,4 @@
-// An intent's demonstrations (P-024, UC-104), as `lastro demonstrate` stored them: one tab per demonstration named by
+// An intent's demonstrations (P-024, F-104), as `lastro demonstrate` stored them: one tab per demonstration named by
 // its kind, a switch of the views that fit the kind, the canvas viewer, and for one that could not be built the steps
 // tried with the repository's demonstration tools.
 import { useEffect, useState, type ReactNode } from "react";
@@ -131,7 +131,7 @@ export function SetupPanel({ p, set, setup, onClose }: { p: Proposal; set?: Demo
                 {tool.note && <span className="pl-4 text-xs text-muted-foreground">{tool.note}</span>}
                 {users.length > 0 && (
                   <span className="pl-4 text-xs text-muted-foreground" data-testid="setup-users">
-                    {t("Used by", "Usada por")} {users.map((d) => `${d.intent ? shortId(d.intent) : d.useCase} ${t(...KIND_LABEL[d.kind])}`).join(", ")}
+                    {t("Used by", "Usada por")} {users.map((d) => `${d.intent ? shortId(d.intent) : d.feature} ${t(...KIND_LABEL[d.kind])}`).join(", ")}
                   </span>
                 )}
               </li>
@@ -246,7 +246,7 @@ function NotGenerated({ p, intent, kind }: { p: Proposal; intent: string; kind: 
   const t = useT();
   const { data } = useWorkspace();
   const [asked, setAsked] = useState(false);
-  const guide = `${(data?.guidesFolder ?? "docs/demonstrations").replace(/\/+$/, "")}/${kind}.md`;
+  const guide = `${(data?.guidesFolder ?? "docs/demonstrations").replace(/\/+$/, "")}/D-${kind}.md`;
   const label = t(...KIND_LABEL[kind]);
   return (
     <div className="grid gap-3" data-testid="demo-missing-required" data-kind={kind}>

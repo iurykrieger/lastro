@@ -1,8 +1,0 @@
-{
-  "model": "stage_sdks",
-  "fields": {
-    "in.at": "int[0..12]",
-    "in.sdk": "enum[\"typescript\",\"go\",\"dotnet\"]",
-    "out.agrees": "bool"
-  }
-}

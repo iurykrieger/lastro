@@ -32,8 +32,8 @@ export function ProposalsPage({ route }: { route: Route }) {
   const { state } = find;
   const featureName = useMemo(() => {
     const m = new Map<string, string>();
-    for (const p of all) for (const c of p.useCases) m.set(c.useCase, c.name);
-    for (const u of data?.useCases ?? []) m.set(u.id, u.name);
+    for (const p of all) for (const c of p.features) m.set(c.feature, c.name);
+    for (const u of data?.features ?? []) m.set(u.id, u.name);
     return m;
   }, [all, data]);
   const filters = useMemo((): FilterView[] => {
@@ -119,7 +119,7 @@ export function ProposalsPage({ route }: { route: Route }) {
                       {c.settled}/{p.intents.length}
                       {pending > 0 && <span className="ml-1 text-evidence">({pending} blocking)</span>}
                     </Cell>
-                    <Cell label="features touched">{p.useCases.length}</Cell>
+                    <Cell label="features touched">{p.features.length}</Cell>
                     <Cell label="open threads">
                       <span className="inline-flex items-center gap-1">
                         {threads > 0 && <MessageSquare className="size-3" aria-hidden />} {threads}

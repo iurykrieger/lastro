@@ -1,0 +1,10 @@
+{
+  "model": "proof_join",
+  "fields": {
+    "in.apply": "bool",
+    "in.run": "enum[\"none\",\"failed\",\"passed\"]",
+    "out.inFolder": "bool",
+    "out.inProposal": "bool",
+    "out.regression": "bool"
+  }
+}

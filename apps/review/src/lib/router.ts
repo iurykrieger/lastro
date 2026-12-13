@@ -4,11 +4,11 @@ import { useEffect, useState } from "react";
  * Hash routing, so links can be shared between reviewers of the same server:
  *   #/proposals                     every proposal
  *   #/proposals/P-001               a proposal's conversation
- *   #/proposals/P-001/features      the features it changes; /features/UC-005 one feature, /features/UC-005/I-01 one intent
+ *   #/proposals/P-001/features      the features it changes; /features/F-005 one feature, /features/F-005/I-01 one intent
  *   #/proposals/P-001/proofs        its intents and proofs; /proofs/I-01 one intent, /proofs/I-01/PF-01 one proof
  *   #/proposals/P-001/runs          its proof runs
- *   #/usecases                      the application's use cases
- *   #/usecases/UC-005               one use case, its proofs and history
+ *   #/features                      the application's features
+ *   #/features/F-005               one feature, its proofs and history
  */
 export interface Route {
   path: string[];

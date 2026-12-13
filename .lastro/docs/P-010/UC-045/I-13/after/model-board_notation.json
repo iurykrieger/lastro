@@ -1,9 +1,0 @@
-{
-  "model": "board_notation",
-  "fields": {
-    "in.sameProposal": "bool",
-    "in.written": "bool",
-    "out.oneRowPerProof": "bool",
-    "out.opensNotation": "bool"
-  }
-}

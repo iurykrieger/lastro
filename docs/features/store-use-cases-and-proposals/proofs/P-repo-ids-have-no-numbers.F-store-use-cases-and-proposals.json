@@ -1,0 +1,44 @@
+{
+  "id": "P-repo-ids-have-no-numbers.F-store-use-cases-and-proposals",
+  "slug": "repo-ids-have-no-numbers",
+  "name": "Nenhum id numerado em docs/features",
+  "description": "No mapa, nas features e nas provas deste repositório nenhum identificador é um número (`F-046`, `P-018`, `P-018.PF-01`).",
+  "intent": "P-version-only-the-regression-in-docs.I-08",
+  "model": "repo_docs",
+  "subject": "repo_docs",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "in.part"
+        },
+        {
+          "const": "ids"
+        }
+      ]
+    },
+    "ensures": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "out.holds"
+        },
+        {
+          "const": true
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "replaces": [
+    "P-next-id-above-every-id.F-store-use-cases-and-proposals",
+    "P-next-id-is-the-next-free.F-store-use-cases-and-proposals",
+    "P-i-18-next-id-above-every-id.F-store-use-cases-and-proposals",
+    "P-i-23-next-id-is-the-next-free.F-store-use-cases-and-proposals"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

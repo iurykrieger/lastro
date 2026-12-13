@@ -5,19 +5,19 @@ to do that in this repository: one file per demonstration kind, and this one for
 
 | Kind | File | Use it when the intent |
 | --- | --- | --- |
-| Screenshot | [screenshot.md](screenshot.md) | changes how a screen looks |
-| Recording | [recording.md](recording.md) | changes a flow across screens, or is a feature's global walkthrough |
-| Flowchart | [flowchart.md](flowchart.md) | changes a rule with branches or a pipeline of steps |
-| Sequence | [sequence.md](sequence.md) | changes an exchange between parts (CLI, agent, server, app) |
-| State machine | [statechart.md](statechart.md) | changes the states something goes through |
-| Data | [data.md](data.md) | changes the shape of a file, schema or payload |
-| Examples | [examples.md](examples.md) | changes an output for given inputs |
-| Terminal | [terminal.md](terminal.md) | changes what a command prints, or adds tests |
-| API contract | [api.md](api.md) | changes a request or response |
+| Screenshot | [D-screenshot.md](D-screenshot.md) | changes how a screen looks |
+| Recording | [D-recording.md](D-recording.md) | changes a flow across screens, or is a feature's global walkthrough |
+| Flowchart | [D-flowchart.md](D-flowchart.md) | changes a rule with branches or a pipeline of steps |
+| Sequence | [D-sequence.md](D-sequence.md) | changes an exchange between parts (CLI, agent, server, app) |
+| State machine | [D-statechart.md](D-statechart.md) | changes the states something goes through |
+| Data | [D-data.md](D-data.md) | changes the shape of a file, schema or payload |
+| Examples | [D-examples.md](D-examples.md) | changes an output for given inputs |
+| Terminal | [D-terminal.md](D-terminal.md) | changes what a command prints, or adds tests |
+| API contract | [D-api.md](D-api.md) | changes a request or response |
 
 ## Intent kinds
 
-Each intent carries one or more kinds from Lastro's fixed list (P-025). Lastro defines the kinds and the demonstration
+Each intent carries one or more kinds from Lastro's fixed list (P-intent-kinds). Lastro defines the kinds and the demonstration
 each one requires; this folder says how this repository builds each demonstration. An intent's required
 demonstrations are the union of what its kinds require: `lastro demonstrate` hands the agent each intent's `kinds`,
 its `required` demonstrations and the guide of each, and refuses an answer that leaves a required one out (built, or
@@ -25,15 +25,15 @@ failed with the steps that show why).
 
 | Intent kind | Changes | Requires |
 | --- | --- | --- |
-| `ui` | how a screen looks | Screenshot ([screenshot.md](screenshot.md)) |
-| `flow` | how a person moves from one step or screen to another | Recording ([recording.md](recording.md)) |
-| `data` | the shape of a file, schema or payload | Data ([data.md](data.md)) |
-| `logic` | a rule, or the output for given inputs | Examples ([examples.md](examples.md)) |
-| `lifecycle` | the states something goes through | State machine ([statechart.md](statechart.md)) |
-| `integration` | a dependency, or an exchange with another part or system | Sequence ([sequence.md](sequence.md)) |
-| `api` | a request or a response | API contract ([api.md](api.md)) |
-| `command` | what a command prints | Terminal ([terminal.md](terminal.md)) |
-| `tests` | the tests | Terminal ([terminal.md](terminal.md)) |
+| `ui` | how a screen looks | Screenshot ([D-screenshot.md](D-screenshot.md)) |
+| `flow` | how a person moves from one step or screen to another | Recording ([D-recording.md](D-recording.md)) |
+| `data` | the shape of a file, schema or payload | Data ([D-data.md](D-data.md)) |
+| `logic` | a rule, or the output for given inputs | Examples ([D-examples.md](D-examples.md)) |
+| `lifecycle` | the states something goes through | State machine ([D-statechart.md](D-statechart.md)) |
+| `integration` | a dependency, or an exchange with another part or system | Sequence ([D-sequence.md](D-sequence.md)) |
+| `api` | a request or a response | API contract ([D-api.md](D-api.md)) |
+| `command` | what a command prints | Terminal ([D-terminal.md](D-terminal.md)) |
+| `tests` | the tests | Terminal ([D-terminal.md](D-terminal.md)) |
 
 No kind requires a flowchart: build one when it helps. This folder is the default guides folder
 (`docs/demonstrations`); another repository names its own in `.lastro/config.json`:
@@ -43,7 +43,7 @@ marked `missing`, and `lastro demonstrate <P> --setup` asks it to write that gui
 ## Where files go
 
 Everything goes under `.lastro/demonstrations/<P>/`, and nowhere else. Name files `<intent>-<what>-before.<ext>` and
-`<intent>-<what>-after.<ext>`; a feature's global demonstration uses the feature id (`UC-102-walkthrough-after.webm`).
+`<intent>-<what>-after.<ext>`; a feature's global demonstration uses the feature id (`F-102-walkthrough-after.webm`).
 List the paths, relative to the repository root, in the answer's `before` and `after`. A side that does not exist (the
 before of a new feature) stays empty. `.gitignore` lets these files in (`!.lastro/demonstrations/**`): commit them
 with the proposal.
@@ -84,7 +84,7 @@ writes it (`resetWorkspace` in `apps/review/e2e/fixture.ts`). Its proposals cove
 - P-005: proofs and sentences.
 
 For the before app, use a copy of that workspace without `*.demonstrations.json` and `demonstrations/`: builds older
-than P-024 read those files as proposals and fail.
+than P-review-like-a-pull-request read those files as proposals and fail.
 
 ## Tools
 
@@ -103,13 +103,13 @@ answering.
 A demonstration you cannot build is answered as `failed`, with every step you tried and what was missing. Never
 answer it with a picture of something else.
 
-## Pitfalls learned on P-024
+## Pitfalls learned on P-review-like-a-pull-request
 
 1. **Shared befores.** Each intent's before shows the same part of the screen as its after. One shared generic
-   page shows nothing ([screenshot.md](screenshot.md)).
+   page shows nothing ([D-screenshot.md](D-screenshot.md)).
 2. **Page tours.** A feature's global walkthrough interacts: it clicks the menu, opens intents, switches view
-   modes and opens the viewer ([recording.md](recording.md)).
-3. **Old servers and new files.** Servers older than P-024 fail on `*.demonstrations.json`. Serve the before on a
+   modes and opens the viewer ([D-recording.md](D-recording.md)).
+3. **Old servers and new files.** Servers older than P-review-like-a-pull-request fail on `*.demonstrations.json`. Serve the before on a
    copy of the workspace without them.
 4. **Files outside the folder.** Demonstration files go only under `.lastro/demonstrations/<P>/`. Keep scripts,
    manifests and scratch output out of the repository.

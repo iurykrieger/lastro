@@ -1,1 +1,0 @@
-{"name":"other_clis","inputs":{"cli":{"type":"enum","values":["go","dotnet"]},"node":{"type":"bool"}},"outputs":{"delegated":{"type":"bool"},"hint":{"type":"bool"}}}

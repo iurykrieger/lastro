@@ -57,7 +57,7 @@ export function PullRequests({ p }: { p: Proposal }) {
                     {pr.intents.map((id) => {
                       const it = p.intents.find((i) => i.id === id || shortId(i.id) === id);
                       return it ? (
-                        <a key={id} href={href(featurePath(p, it.useCase, it.id))} title={it.name}>
+                        <a key={id} href={href(featurePath(p, it.feature, it.id))} title={it.name}>
                           <IdPill id={shortId(it.id)} />
                         </a>
                       ) : null;

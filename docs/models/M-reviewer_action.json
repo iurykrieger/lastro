@@ -1,0 +1,46 @@
+{
+  "name": "reviewer_action",
+  "inputs": {
+    "machine": {
+      "type": "enum",
+      "values": [
+        "env",
+        "github",
+        "git",
+        "email",
+        "agent",
+        "none"
+      ]
+    },
+    "sends": {
+      "type": "enum",
+      "values": [
+        "nothing",
+        "mallory",
+        "claude"
+      ]
+    }
+  },
+  "outputs": {
+    "status": {
+      "type": "int",
+      "min": 0,
+      "max": 599
+    },
+    "recordedAs": {
+      "type": "enum",
+      "values": [
+        "Ana",
+        "iurykrieger",
+        "Iury K",
+        "mallory",
+        "claude",
+        "(refused)",
+        "(none)"
+      ]
+    },
+    "saysSignIn": {
+      "type": "bool"
+    }
+  }
+}

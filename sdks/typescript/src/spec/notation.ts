@@ -3,7 +3,7 @@
  * people, generated from LSL and never parsed back. LSL stays the only format
  * the engines read, prove, hash and store.
  *
- *   proof P-001.PF-01 on next_use_case_id
+ *   proof P-001.PF-01 on next_feature_id
  *   ensures
  *     -- "above every existing and reserved number"
  *     output.next > input.a

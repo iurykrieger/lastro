@@ -132,7 +132,7 @@ export function reviewerSnapshot({ machine }) {
   return onMachine(machine, (root) => {
     const lastro = join(root, "work", ".lastro");
     mkdirSync(join(lastro, "proposals"), { recursive: true });
-    mkdirSync(join(lastro, "usecases"), { recursive: true });
+    mkdirSync(join(lastro, "features"), { recursive: true });
     const snap = createReviewApi(lastro).snapshot();
     return {
       reviewer: snap.reviewer || "(none)",
@@ -147,8 +147,8 @@ export function reviewerSnapshot({ machine }) {
 const MODEL = { name: "toy", inputs: { x: { type: "int", min: 0, max: 9 } }, outputs: { y: { type: "int", min: 0, max: 9 } } };
 const EXTRACTION = {
   name: "Echo", slug: "echo", description: "The code echoes its input.", decisions: [], notPromised: [],
-  intents: [{ slug: "echo-input", name: "Echo the input", description: "y is always x.", change: "add", useCase: "echo", provability: "formal", beyondProofReason: "none", quote: "Return the input unchanged.", replaces: [], views: [] }],
-  useCases: [{ slug: "echo", change: "add", name: "Echo", after: "The code returns its input unchanged." }],
+  intents: [{ slug: "echo-input", name: "Echo the input", description: "y is always x.", change: "add", feature: "echo", provability: "formal", beyondProofReason: "none", quote: "Return the input unchanged.", replaces: [], views: [] }],
+  features: [{ slug: "echo", change: "add", name: "Echo", after: "The code returns its input unchanged." }],
 };
 
 // I-04, I-06, I-07: a review action through the server's route is recorded as the reviewer the server found, whatever
@@ -167,7 +167,7 @@ export function reviewerAction({ machine, sends }) {
     await new Promise((ok) => server.listen(0, "127.0.0.1", ok));
     try {
       const body = { action: { type: "comment", on: "prose", text: "Looks right." }, ...(sends === "nothing" ? {} : { as: sends }) };
-      const res = await fetch(`http://127.0.0.1:${server.address().port}/api/proposals/P-001/review`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
+      const res = await fetch(`http://127.0.0.1:${server.address().port}/api/proposals/P-echo/review`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
       const out = await res.json();
       const by = res.ok ? out.proposal.threads.at(-1)?.by ?? "(none)" : "(refused)";
       return { status: res.status, recordedAs: by, saysSignIn: !res.ok && String(out.error).includes("gh auth login") };

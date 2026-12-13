@@ -1,0 +1,43 @@
+{
+  "id": "P-only-passed-proofs-regress.F-keep-proofs-in-use-cases",
+  "slug": "only-passed-proofs-regress",
+  "name": "Só a prova passada e aplicada roda como regressão",
+  "description": "Uma prova só entra na pasta da feature e roda como regressão depois de passar e a proposta ser aplicada.",
+  "intent": "P-version-only-the-regression-in-docs.I-11",
+  "model": "proof_join",
+  "subject": "proof_join",
+  "check": {
+    "kind": "clause",
+    "ensures": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "out.regression"
+        },
+        {
+          "op": "and",
+          "args": [
+            {
+              "var": "in.apply"
+            },
+            {
+              "op": "eq",
+              "args": [
+                {
+                  "var": "in.run"
+                },
+                {
+                  "const": "passed"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

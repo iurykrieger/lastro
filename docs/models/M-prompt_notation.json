@@ -1,0 +1,22 @@
+{
+  "name": "prompt_notation",
+  "inputs": {
+    "step": {
+      "type": "enum",
+      "values": [
+        "extract",
+        "derive",
+        "derive-features",
+        "quotes"
+      ]
+    }
+  },
+  "outputs": {
+    "readable": {
+      "type": "bool"
+    },
+    "asksQuotes": {
+      "type": "bool"
+    }
+  }
+}

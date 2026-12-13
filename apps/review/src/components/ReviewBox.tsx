@@ -16,7 +16,7 @@ export function ReviewBox({ p, stages, onSelect }: { p: Proposal; stages: Return
   const approved = isProposalApproved(p);
   const openDecisions = p.decisions.filter((d) => d.chosen === undefined).length;
   const openThreads = p.threads.filter((t) => !t.resolved).length;
-  const stale = p.useCases.filter((u) => u.stale && u.intents.some((i) => p.intents.find((x) => x.id === i)?.status !== "rejected")).length;
+  const stale = p.features.filter((u) => u.stale && u.intents.some((i) => p.intents.find((x) => x.id === i)?.status !== "rejected")).length;
   const people = new Map<string, number>();
   for (const it of p.intents) for (const a of countedApprovals(p, it)) people.set(a, (people.get(a) ?? 0) + 1);
 

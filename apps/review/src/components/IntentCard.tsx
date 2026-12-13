@@ -6,7 +6,7 @@ import { Button } from "@lastro/ui/components/ui/button";
 import { Textarea } from "@lastro/ui/components/ui/textarea";
 import { ChangeBadge, IntentStatusBadge, Person } from "@/components/bits";
 import { BehaviorPanel, useBehavior } from "@/components/BehaviorPanel";
-import { DescriptionDiff } from "@/components/UseCaseChange";
+import { DescriptionDiff } from "@/components/FeatureChange";
 import { Highlighted, ProofRule } from "@/components/ProofRule";
 import { Threads } from "@/components/Threads";
 import { href } from "@/lib/router";
@@ -296,16 +296,16 @@ export function IntentCard({
 /** An intent a re-extraction sent back to review after an approval: what was approved, and what changed since. */
 function CameBack({ p, it }: { p: Proposal; it: ProposalIntent }) {
   const prev = it.previous!;
-  const slug = p.useCases.find((c) => c.useCase === it.useCase)?.slug ?? it.useCase;
+  const slug = p.features.find((c) => c.feature === it.feature)?.slug ?? it.feature;
   const norm = (s: string) => s.replace(/\s+/g, " ").trim().toLowerCase();
   const who = prev.approvals.join(", ") || "a reviewer";
   return (
     <div className="mt-3 grid gap-1.5 rounded-md border border-evidence/40 bg-evidence-soft/40 p-3 text-sm" data-testid="previous">
-      {norm(prev.description) === norm(it.description) && prev.useCase === slug ? (
+      {norm(prev.description) === norm(it.description) && prev.feature === slug ? (
         <p className="font-medium text-evidence">Back for review because its views changed since {who} approved them. The text is the same.</p>
       ) : norm(prev.description) === norm(it.description) ? (
         <p className="font-medium text-evidence">
-          Back for review only because it moved from feature <code>{prev.useCase}</code> to <code>{slug}</code>. The text is what {who} approved.
+          Back for review only because it moved from feature <code>{prev.feature}</code> to <code>{slug}</code>. The text is what {who} approved.
         </p>
       ) : (
         <>

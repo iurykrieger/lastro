@@ -1,5 +1,5 @@
 /**
- * Behavior views: pictures extracted with an intent (P-009, UC-073).
+ * Behavior views: pictures extracted with an intent (P-009, F-073).
  *
  * A view is a JSON document naming one picture from a fixed catalog and the
  * fields it shows. It is never code and never an expression to evaluate. Views

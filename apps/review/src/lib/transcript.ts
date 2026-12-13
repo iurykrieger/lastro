@@ -12,7 +12,7 @@ export interface AnsweredIntent {
   name: string;
   description: string;
   quote: string;
-  useCase: string;
+  feature: string;
 }
 
 export interface AnsweredProof {

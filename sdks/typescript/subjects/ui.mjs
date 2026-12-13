@@ -1,4 +1,4 @@
-// `lastro ui` (UC-076, P-012) as subjects Lastro can prove: the real review server (dist/src/ui/server.js) and the
+// `lastro ui` (F-076, P-012) as subjects Lastro can prove: the real review server (dist/src/ui/server.js) and the
 // real CLIs (TypeScript in process; Go and .NET as built binaries), on throwaway workspaces, with a stand-in for the
 // built review app. The models are in .lastro/models/.
 import { spawnSync } from "node:child_process";
@@ -110,8 +110,8 @@ export function packageFiles({ file }) {
 const MODEL = { name: "toy", inputs: { x: { type: "int", min: 0, max: 9 } }, outputs: { y: { type: "int", min: 0, max: 9 } } };
 const EXTRACTION = {
   name: "Echo", slug: "echo", description: "The code echoes its input.", decisions: [], notPromised: [],
-  intents: [{ slug: "echo-input", name: "Echo the input", description: "y is always x.", change: "add", useCase: "echo", provability: "formal", beyondProofReason: "none", quote: "Return the input unchanged.", replaces: [], views: [] }],
-  useCases: [{ slug: "echo", change: "add", name: "Echo", after: "The code returns its input unchanged." }],
+  intents: [{ slug: "echo-input", name: "Echo the input", description: "y is always x.", change: "add", feature: "echo", provability: "formal", beyondProofReason: "none", quote: "Return the input unchanged.", replaces: [], views: [] }],
+  features: [{ slug: "echo", change: "add", name: "Echo", after: "The code returns its input unchanged." }],
 };
 export async function uiReviewer({ name }) {
   return withWorkspace(async (root, lastro) => {
@@ -128,7 +128,7 @@ export async function uiReviewer({ name }) {
       const defaultFromEnv = api.snapshot().reviewer === name;
       let recorded = false;
       try {
-        const r = await api.review("P-001", api.snapshot().reviewer, { type: "approve", intent: "P-001.I-01" });
+        const r = await api.review("P-echo", api.snapshot().reviewer, { type: "approve", intent: "P-echo.I-01" });
         recorded = (r.proposal.intents[0].approvals ?? []).includes(name);
       } catch {
         recorded = false;

@@ -1,4 +1,4 @@
-// P-024 (UC-104): each intent's demonstrations as `lastro demonstrate` stored them. No test writes a screenshot.
+// P-024 (F-104): each intent's demonstrations as `lastro demonstrate` stored them. No test writes a screenshot.
 import { expect, test, type Page } from "@playwright/test";
 import { resetWorkspace } from "./fixture";
 
@@ -9,7 +9,7 @@ const panel = (page: Page) => page.getByTestId("demo-panel");
 const mode = (page: Page, m: string) => page.getByTestId("demo-modes").locator(`[data-mode="${m}"]`);
 
 test("an intent shows one tab per demonstration, named by its kind, and each kind offers its own views", async ({ page }) => {
-  await page.goto("#/proposals/P-002/features/UC-003/I-03");
+  await page.goto("#/proposals/P-002/features/F-003/I-03");
   await expect(tabs(page)).toHaveText(["Terminal", "Flowchart", "Sequence", "State machine", "Data", "API contract"]);
   for (const kind of ["terminal", "flowchart", "sequence", "statechart", "data", "api"]) {
     await tabs(page).and(page.locator(`[data-kind="${kind}"]`)).click();
@@ -25,7 +25,7 @@ test("an intent shows one tab per demonstration, named by its kind, and each kin
 });
 
 test("a screenshot compares side by side, with a slider, as onion skin or after only", async ({ page }) => {
-  await page.goto("#/proposals/P-002/features/UC-001/I-01");
+  await page.goto("#/proposals/P-002/features/F-001/I-01");
   await expect(tabs(page)).toHaveText(["Screenshot", "Examples"]);
   await expect(page.getByTestId("demo-modes").getByRole("radio")).toHaveText(["Side by side", "Slider", "Onion skin", "After only"]);
   await expect(page.getByTestId("compare-side-by-side").getByRole("img")).toHaveCount(2);
@@ -41,7 +41,7 @@ test("a screenshot compares side by side, with a slider, as onion skin or after 
 });
 
 test("the examples table shows only the inputs whose value changes, and a toggle adds their edges", async ({ page }) => {
-  await page.goto("#/proposals/P-002/features/UC-001/I-01");
+  await page.goto("#/proposals/P-002/features/F-001/I-01");
   await tabs(page).filter({ hasText: "Examples" }).click();
   const rows = page.getByTestId("compare-rows").locator("tbody tr");
   await expect(rows).toHaveCount(2);
@@ -52,7 +52,7 @@ test("the examples table shows only the inputs whose value changes, and a toggle
 });
 
 test("the viewer pans, zooms, fits, maximizes and closes with Esc, its dots following the zoom", async ({ page }) => {
-  await page.goto("#/proposals/P-002/features/UC-001/I-01");
+  await page.goto("#/proposals/P-002/features/F-001/I-01");
   await page.getByTestId("demo-explore").click();
   const viewer = page.getByRole("dialog", { name: "Checkout with a total of 120" });
   await expect(viewer).toBeVisible();
@@ -89,9 +89,9 @@ test("the viewer pans, zooms, fits, maximizes and closes with Esc, its dots foll
 });
 
 test("a demonstration that could not be built shows its steps, what is missing, and the setup panel", async ({ page }) => {
-  await page.goto("#/proposals/P-002/features/UC-001");
+  await page.goto("#/proposals/P-002/features/F-001");
   await expect(page.getByTestId("demos-need-setup")).toHaveText("1 demonstration needs setup");
-  await page.goto("#/proposals/P-002/features/UC-001/I-02");
+  await page.goto("#/proposals/P-002/features/F-001/I-02");
   const tab = tabs(page).first();
   await expect(tab).toHaveText("Recording");
   await expect(tab).toHaveAttribute("data-status", "failed");
@@ -117,13 +117,13 @@ test("a demonstration that could not be built shows its steps, what is missing, 
 });
 
 test("a feature's global demonstration waits for its intents, then shows the whole feature", async ({ page }) => {
-  await page.goto("#/proposals/P-002/features/UC-001");
+  await page.goto("#/proposals/P-002/features/F-001");
   await expect(page.getByTestId("global-waits")).toContainText("1 of its intents");
-  await page.goto("#/proposals/P-002/features/UC-003");
+  await page.goto("#/proposals/P-002/features/F-003");
   const global = page.getByTestId("global-demonstration");
   await expect(global.getByTestId("demo-tab")).toHaveText(["Flowchart"]);
   await expect(global.getByTestId("compare")).toContainText("estimate --> pay");
   // A proposal with no demonstrations shows nothing about setup.
-  await page.goto("#/proposals/P-005/features/UC-001");
+  await page.goto("#/proposals/P-005/features/F-001");
   await expect(page.getByTestId("demos-need-setup")).toHaveCount(0);
 });

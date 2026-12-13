@@ -149,7 +149,7 @@ export const register: Register = on => {
         ))}
         {b.intents.map(i => (
           <Text color={i.status === 'approved' ? 'success' : i.status === 'rejected' ? 'error' : undefined}>
-            {i.status === 'approved' ? '✓' : i.status === 'rejected' ? '✗' : '○'} {i.id} {i.useCase}
+            {i.status === 'approved' ? '✓' : i.status === 'rejected' ? '✗' : '○'} {i.id} {i.feature}
             {i.required > 1 ? ` (${i.approvals}/${i.required})` : ''} {i.statement}
             {i.replaces.length > 0 ? ` (replaces ${i.replaces.join(', ')})` : ''}
           </Text>
@@ -182,7 +182,7 @@ export const register: Register = on => {
               <Text dimColor>– {x} beyond proof: needs a human sign-off</Text>
             ))}
             {b.regressions.map(x => (
-              <Text color="error">✗ {x} regression: a use case's proof this change broke</Text>
+              <Text color="error">✗ {x} regression: a feature's proof this change broke</Text>
             ))}
           </Box>
         )}

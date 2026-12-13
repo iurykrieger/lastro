@@ -1,0 +1,37 @@
+{
+  "id": "P-sent-back-ui-test.F-follow-proposal-stages",
+  "slug": "sent-back-ui-test",
+  "name": "The step back on In review is tested in the review app",
+  "description": "The Playwright tests check that In review says from which stage and when it was sent back.",
+  "intent": "P-show-stages-as-a-vertical-checklist.I-04",
+  "model": "stage_checklist_tests",
+  "subject": "stage_checklist_tests",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "in.test"
+        },
+        {
+          "const": "sent-back"
+        }
+      ]
+    },
+    "ensures": {
+      "var": "out.present"
+    },
+    "assumptions": []
+  },
+  "because": [
+    "When intents are sent back to review",
+    "the In review stage says from which stage and when"
+  ],
+  "replaces": [
+    "P-step-back-ui-test.F-follow-proposal-stages"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

@@ -1,0 +1,9 @@
+{
+  "id": "F-see-proofs-next-to-their-words",
+  "slug": "see-proofs-next-to-their-words",
+  "name": "See each proof next to the words it checks",
+  "description": "The review app shows each proof in the readable notation under the intent it checks. Hovering or focusing a condition highlights its `because` quote in the intent's text (or in the feature's description for a proof derived from a feature), and a toggle switches the proof between the notation and its raw LSL JSON.",
+  "history": [
+    "P-readable-proof-notation"
+  ]
+}

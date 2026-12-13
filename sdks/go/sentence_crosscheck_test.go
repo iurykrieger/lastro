@@ -22,7 +22,7 @@ const results = cases.map((sentences) => {
   const answer = structuredClone(out);
   answer.intents.forEach((i, n) => Object.assign(i, sentences[n] ?? {}));
   try {
-    const p = L.proposalFromExtraction({ id: "P-001", prose, submittedBy: "ana", useCases: [], policy: L.DEFAULT_POLICY }, answer);
+    const p = L.proposalFromExtraction({ id: "P-001", prose, submittedBy: "ana", features: [], policy: L.DEFAULT_POLICY }, answer);
     const approved = L.approveProposal(L.reviewProposal(p, "ana").approveAll().done(), []);
     return { sentences: approved.intents.map((i) => i.sentence ?? null), hash: approved.hash };
   } catch (e) {
@@ -44,7 +44,7 @@ func TestIntentSentencesMatchTS(t *testing.T) {
 	if err := json.Unmarshal(raw, &out); err != nil {
 		t.Fatal(err)
 	}
-	after := out.UseCases[0].After
+	after := out.Features[0].After
 	first := after[:len(after)/2]
 	cases := []map[int]map[string]string{
 		{},

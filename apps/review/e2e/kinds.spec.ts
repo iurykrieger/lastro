@@ -10,29 +10,29 @@ test.beforeEach(() => resetWorkspace());
 
 const view = (page: Page) => page.getByTestId("intent-view");
 const tabs = (page: Page) => page.getByTestId("demo-tab");
-const onDisk = () => JSON.parse(readFileSync(join(WORK_DIR, "proposals", "P-002-raise-free-shipping-threshold.json"), "utf8"));
+const onDisk = () => JSON.parse(readFileSync(join(WORK_DIR, "proposals", "P-002.json"), "utf8"));
 
 test("an intent's kinds are chips under its name, in the app's language", async ({ page }) => {
-  await page.goto("#/proposals/P-002/features/UC-001/I-01");
+  await page.goto("#/proposals/P-002/features/F-001/I-01");
   const chips = view(page).getByTestId("intent-kinds");
   await expect(chips.locator("[data-kind]")).toHaveText(["UI", "Logic"]);
   // Right under the name: the chips follow the intent's heading.
   await expect(view(page).locator("h2 + [data-testid='intent-kinds']")).toHaveCount(1);
   await page.getByLabel("Language").selectOption("pt");
   await expect(chips.locator("[data-kind]")).toHaveText(["UI", "Lógica"]);
-  await page.goto("#/proposals/P-002/features/UC-001/I-02");
+  await page.goto("#/proposals/P-002/features/F-001/I-02");
   await expect(view(page).getByTestId("intent-kinds").locator("[data-kind]")).toHaveText(["Fluxo", "Lógica"]);
   await page.getByLabel("Language").selectOption("en");
 });
 
 test("an intent without kinds shows no chips", async ({ page }) => {
-  await page.goto("#/proposals/P-002/features/UC-003/I-03");
+  await page.goto("#/proposals/P-002/features/F-003/I-03");
   await expect(view(page)).toBeVisible();
   await expect(page.getByTestId("intent-kinds")).toHaveCount(0);
 });
 
 test("a required demonstration never generated is a tab with a red X whose panel says it is missing and names the guide", async ({ page }) => {
-  await page.goto("#/proposals/P-002/features/UC-001/I-02");
+  await page.goto("#/proposals/P-002/features/F-001/I-02");
   // Logic requires examples, and none was generated; the failed recording keeps its own tab.
   await expect(tabs(page)).toHaveText(["Recording", "Examples"]);
   const missing = tabs(page).and(page.locator('[data-status="missing"]'));
@@ -44,13 +44,13 @@ test("a required demonstration never generated is a tab with a red X whose panel
   await expect(panel).toContainText("This demonstration was not generated");
   await expect(panel.getByTestId("demo-guide")).toContainText("docs/demonstrations/examples.md");
   // I-01 has every demonstration its kinds require: no missing tab.
-  await page.goto("#/proposals/P-002/features/UC-001/I-01");
+  await page.goto("#/proposals/P-002/features/F-001/I-01");
   await expect(tabs(page)).toHaveText(["Screenshot", "Examples"]);
   await expect(page.locator('[data-testid="demo-tab"][data-status="missing"]')).toHaveCount(0);
 });
 
 test("the missing tab's button gives the lastro demonstrate --setup command that asks the agent to generate it", async ({ page }) => {
-  await page.goto("#/proposals/P-002/features/UC-001/I-02");
+  await page.goto("#/proposals/P-002/features/F-001/I-02");
   await tabs(page).and(page.locator('[data-status="missing"]')).click();
   const panel = page.getByTestId("demo-missing-required");
   await expect(panel.getByTestId("demo-command")).toHaveCount(0);
@@ -59,23 +59,23 @@ test("the missing tab's button gives the lastro demonstrate --setup command that
 });
 
 test("no required-demonstrations panel: the tabs alone show what is missing", async ({ page }) => {
-  await page.goto("#/proposals/P-002/features/UC-001/I-02");
+  await page.goto("#/proposals/P-002/features/F-001/I-02");
   await expect(tabs(page)).toHaveCount(2);
   await expect(page.getByTestId("required-demonstrations")).toHaveCount(0);
   await expect(page.getByText(/Required by its kinds/)).toHaveCount(0);
 });
 
 test("an intent missing a demonstration its kinds require has a red mark in the Changes menu", async ({ page }) => {
-  await page.goto("#/proposals/P-002/features/UC-001");
+  await page.goto("#/proposals/P-002/features/F-001");
   const row = (id: string) => page.locator(`[data-testid="menu-intent"][data-intent="P-002.${id}"]`);
   await expect(row("I-02").getByTestId("missing-required")).toBeVisible();
   await expect(row("I-01").getByTestId("missing-required")).toHaveCount(0);
-  await page.goto("#/proposals/P-002/features/UC-003");
+  await page.goto("#/proposals/P-002/features/F-003");
   await expect(row("I-03").getByTestId("missing-required")).toHaveCount(0);
 });
 
 test("Amend changes an intent's kinds, and the intent shows them", async ({ page }) => {
-  await page.goto(`http://localhost:${REVIEWER_PORTS.carla}/#/proposals/P-002/features/UC-003/I-03`);
+  await page.goto(`http://localhost:${REVIEWER_PORTS.carla}/#/proposals/P-002/features/F-003/I-03`);
   await expect(page.getByTestId("reviewer")).toHaveText("carla");
   await view(page).getByRole("button", { name: "Amend" }).click();
   const kinds = view(page).getByTestId("amend-kinds");

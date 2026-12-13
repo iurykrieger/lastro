@@ -1,0 +1,9 @@
+{
+  "model": "apply_proof_files",
+  "fields": {
+    "in.supersede": "bool",
+    "out.applied": "bool",
+    "out.newFile": "bool",
+    "out.oldFile": "bool"
+  }
+}

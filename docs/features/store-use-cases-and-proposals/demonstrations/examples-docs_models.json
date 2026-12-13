@@ -1,0 +1,40 @@
+{
+  "model": "docs_models",
+  "subject": "docs_models",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "models": 0
+      },
+      "after": {
+        "files": 0,
+        "named": true,
+        "inConfig": false,
+        "read": 0
+      }
+    },
+    {
+      "input": {
+        "models": 1
+      },
+      "after": {
+        "files": 1,
+        "named": true,
+        "inConfig": false,
+        "read": 1
+      }
+    },
+    {
+      "input": {
+        "models": 2
+      },
+      "after": {
+        "files": 2,
+        "named": true,
+        "inConfig": false,
+        "read": 2
+      }
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "name": "gh_account",
+  "inputs": {
+    "gh": {
+      "type": "enum",
+      "values": [
+        "json-active",
+        "json-first",
+        "old-text",
+        "token-invalid",
+        "signed-out"
+      ]
+    }
+  },
+  "outputs": {
+    "login": {
+      "type": "enum",
+      "values": [
+        "iurykrieger",
+        "other-account",
+        "(none)"
+      ]
+    },
+    "askedToken": {
+      "type": "bool"
+    }
+  }
+}

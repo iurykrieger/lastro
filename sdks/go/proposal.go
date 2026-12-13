@@ -1,11 +1,11 @@
 package lastro
 
-// Use cases, proposals, intents and proofs (proposal/v1), field for field the TS
+// Features, proposals, intents and proofs (proposal/v1), field for field the TS
 // SDK's (sdks/typescript/src/proposal.ts), so the CLIs share a .lastro/ workspace
 // and compute the same hashes.
 //
-//	prose ─▶ PROPOSAL ─extract─▶ INTENTS (add / modify / remove one use case) ─▶ review ─▶ approve
-//	      ─derive─▶ PROOFS (pending) ─▶ code (anyone) ─▶ prove (+ every use case's proofs) ─▶ apply
+//	prose ─▶ PROPOSAL ─extract─▶ INTENTS (add / modify / remove one feature) ─▶ review ─▶ approve
+//	      ─derive─▶ PROOFS (pending) ─▶ code (anyone) ─▶ prove (+ every feature's proofs) ─▶ apply
 //
 // Everything here is deterministic: the LLM answers come in through
 // ProposalFromExtraction and ProofsFromDerivation, which check them before
@@ -27,7 +27,7 @@ import (
 // Entities
 // ---------------------------------------------------------------------------
 
-// ChangeKinds are what an intent does to its use case.
+// ChangeKinds are what an intent does to its feature.
 var ChangeKinds = []string{"add", "modify", "remove"}
 
 // ProposalPolicy is how proposals are reviewed (the `review` block of .lastro/config.json).
@@ -122,14 +122,14 @@ func (c ProofCheck) InputEnv() Env {
 }
 
 // ProofEntry is a deterministic check of one intent. Once it passes and its proposal is applied,
-// it belongs to its use case as a regression test.
+// it belongs to its feature as a regression test.
 type ProofEntry struct {
 	ID          string     `json:"id"` // "P-007.PF-05"
 	Slug        string     `json:"slug"`
 	Name        string     `json:"name"`
 	Description string     `json:"description"`
-	Intent      string     `json:"intent,omitempty"` // "P-007.I-03"; empty on a proof derived from its use case
-	UseCase     string     `json:"useCase"`          // "UC-012"
+	Intent      string     `json:"intent,omitempty"` // "P-007.I-03"; empty on a proof derived from its feature
+	Feature     string     `json:"feature"`          // "F-012"
 	Model       string     `json:"model"`
 	Subject     string     `json:"subject"`
 	Check       ProofCheck `json:"check"`
@@ -143,9 +143,9 @@ type ProofEntry struct {
 	Evidence string   `json:"evidence,omitempty"`
 }
 
-// UseCase is one thing the application does, as the code implements it, with the proofs that keep it working.
-type UseCase struct {
-	ID          string       `json:"id"` // "UC-012"
+// Feature is one thing the application does, as the code implements it, with the proofs that keep it working.
+type Feature struct {
+	ID          string       `json:"id"` // "F-012"
 	Slug        string       `json:"slug"`
 	Name        string       `json:"name"`
 	Description string       `json:"description"`
@@ -154,12 +154,12 @@ type UseCase struct {
 	History []string `json:"history"`
 	// Surfaces are how a user or client reaches it (see features.go); optional, so older files stay valid.
 	Surfaces []Surface `json:"surfaces,omitempty"`
-	// DependsOn lists the ids of the use cases it needs to work.
+	// DependsOn lists the ids of the features it needs to work.
 	DependsOn []string `json:"dependsOn,omitempty"`
 }
 
-func (u UseCase) MarshalJSON() ([]byte, error) {
-	type alias UseCase
+func (u Feature) MarshalJSON() ([]byte, error) {
+	type alias Feature
 	u.Proofs, u.History = nonNil(u.Proofs), nonNil(u.History)
 	return json.Marshal(alias(u))
 }
@@ -170,14 +170,14 @@ type ProofReplacement struct {
 	Reason string `json:"reason"`
 }
 
-// ProposalIntent adds, modifies or removes one use case, in natural language.
+// ProposalIntent adds, modifies or removes one feature, in natural language.
 type ProposalIntent struct {
 	ID                  string             `json:"id"` // "P-007.I-03"
 	Slug                string             `json:"slug"`
 	Name                string             `json:"name"`
 	Description         string             `json:"description"`
 	Change              string             `json:"change"` // add | modify | remove
-	UseCase             string             `json:"useCase"`
+	Feature             string             `json:"feature"`
 	Provability         string             `json:"provability"`
 	BeyondProofReason   string             `json:"beyondProofReason,omitempty"`
 	Source              SourceSpan         `json:"source"`
@@ -211,8 +211,8 @@ type IntentSentence struct {
 // PreviousWording is the wording a reviewer approved before a re-extraction sent the intent back to review.
 type PreviousWording struct {
 	Description string `json:"description"`
-	// UseCase is the slug of the use case the approved intent changed.
-	UseCase   string   `json:"useCase"`
+	// Feature is the slug of the feature the approved intent changed.
+	Feature   string   `json:"feature"`
 	Approvals []string `json:"approvals"`
 	// Views are the views the reviewer approved, when the approved intent had any.
 	Views []IntentView `json:"views,omitempty"`
@@ -224,33 +224,33 @@ func (i ProposalIntent) MarshalJSON() ([]byte, error) {
 	return json.Marshal(alias(i))
 }
 
-// UseCaseChange is what a proposal does to one use case.
-type UseCaseChange struct {
-	UseCase string `json:"useCase"`
+// FeatureChange is what a proposal does to one feature.
+type FeatureChange struct {
+	Feature string `json:"feature"`
 	Slug    string `json:"slug"`
 	Change  string `json:"change"`
 	Name    string `json:"name"`
-	// Before is copied from the use case by the SDK (modify and remove), never by the LLM.
+	// Before is copied from the feature by the SDK (modify and remove), never by the LLM.
 	Before string `json:"before,omitempty"`
 	// After is the complete new description, every intent combined (add and modify).
 	After   *string  `json:"after,omitempty"`
 	Intents []string `json:"intents"`
-	// Stale is set when an intent of this use case was amended or rejected: After must be rewritten.
+	// Stale is set when an intent of this feature was amended or rejected: After must be rewritten.
 	Stale *bool `json:"stale,omitempty"`
-	// Surfaces and DependsOn are the use case's after the change (add and modify; a modify keeps what it does not remove).
+	// Surfaces and DependsOn are the feature's after the change (add and modify; a modify keeps what it does not remove).
 	Surfaces  []Surface `json:"surfaces,omitempty"`
 	DependsOn []string  `json:"dependsOn,omitempty"`
 }
 
-func (c UseCaseChange) MarshalJSON() ([]byte, error) {
-	type alias UseCaseChange
+func (c FeatureChange) MarshalJSON() ([]byte, error) {
+	type alias FeatureChange
 	c.Intents = nonNil(c.Intents)
 	return json.Marshal(alias(c))
 }
 
-func (c UseCaseChange) isStale() bool { return c.Stale != nil && *c.Stale }
+func (c FeatureChange) isStale() bool { return c.Stale != nil && *c.Stale }
 
-func (c UseCaseChange) after() string {
+func (c FeatureChange) after() string {
 	if c.After == nil {
 		return ""
 	}
@@ -283,7 +283,7 @@ type ThreadComment struct {
 	Text string `json:"text"`
 }
 
-// Thread is a review conversation on an intent, a proof, a use case or the prose.
+// Thread is a review conversation on an intent, a proof, a feature or the prose.
 type Thread struct {
 	ID         string          `json:"id"` // "T1"
 	On         string          `json:"on"`
@@ -308,10 +308,10 @@ type ProofCounterexample struct {
 // ProofOutcome is one proof's result in a run.
 type ProofOutcome struct {
 	Proof   string `json:"proof"`
-	UseCase string `json:"useCase"`
+	Feature string `json:"feature"`
 	Intent  string `json:"intent,omitempty"`
-	// Role is "proposal" (derived for this proposal), "regression" (a use case's passed proof), "superseded" (replaced
-	// by it) or "usecase" (a use case's pending or failed proof, derived from its description).
+	// Role is "proposal" (derived for this proposal), "regression" (a feature's passed proof), "superseded" (replaced
+	// by it) or "feature" (a feature's pending or failed proof, derived from its description).
 	Role           string               `json:"role"`
 	Verdict        string               `json:"verdict"`
 	Passed         bool                 `json:"passed"`
@@ -323,11 +323,11 @@ type ProofOutcome struct {
 type ProposalRun struct {
 	OK       bool           `json:"ok"`
 	Outcomes []ProofOutcome `json:"outcomes"`
-	// Regressions are use-case proofs (not superseded) that failed.
+	// Regressions are feature proofs (not superseded) that failed.
 	Regressions []string `json:"regressions"`
 	// ReplacedStillPass are superseded proofs that still pass: the behavior they guarded may not have changed.
 	ReplacedStillPass []string `json:"replacedStillPass"`
-	// Unproved are use cases that would have no proofs after apply. Reported, never blocking.
+	// Unproved are features that would have no proofs after apply. Reported, never blocking.
 	Unproved     []string `json:"unproved"`
 	EnginesAgree *bool    `json:"enginesAgree,omitempty"`
 }
@@ -350,7 +350,7 @@ type Proposal struct {
 	Prose       string             `json:"prose"`
 	Baseline    string             `json:"baseline"`
 	Intents     []ProposalIntent   `json:"intents"`
-	UseCases    []UseCaseChange    `json:"useCases"`
+	Features    []FeatureChange    `json:"features"`
 	Decisions   []ProposalDecision `json:"decisions"`
 	Threads     []Thread           `json:"threads"`
 	NotPromised []string           `json:"notPromised"`
@@ -376,7 +376,7 @@ type Proposal struct {
 
 func (p Proposal) MarshalJSON() ([]byte, error) {
 	type alias Proposal
-	p.Intents, p.UseCases, p.Decisions, p.Threads = nonNil(p.Intents), nonNil(p.UseCases), nonNil(p.Decisions), nonNil(p.Threads)
+	p.Intents, p.Features, p.Decisions, p.Threads = nonNil(p.Intents), nonNil(p.Features), nonNil(p.Decisions), nonNil(p.Threads)
 	p.NotPromised, p.Proofs, p.Supersedes = nonNil(p.NotPromised), nonNil(p.Proofs), nonNil(p.Supersedes)
 	return json.Marshal(alias(p))
 }
@@ -403,25 +403,28 @@ func pad(n, width int) string {
 	return s
 }
 
-// NextID is the next free number after every id ("UC-001" style). Numbers are never reused.
-func NextID(prefix string, ids []string) string {
-	re := regexp.MustCompile(`^` + prefix + `-(\d+)$`)
-	max := 0
-	for _, id := range ids {
-		if m := re.FindStringSubmatch(id); m != nil {
-			if n, _ := strconv.Atoi(m[1]); n > max {
-				max = n
-			}
-		}
+// FeatureIDOf is a feature's id: its type prefix and its slug ("F-extract-intents"). Ids carry no number.
+func FeatureIDOf(slug string) string { return "F-" + slug }
+
+// ProposalIDOf is a proposal's id, "P-<proposal-slug>".
+func ProposalIDOf(slug string) string { return "P-" + slug }
+
+// ProofIDOf is a proof's id: its slug and the feature it guards, "P-<proof-slug>.F-<feature-slug>".
+func ProofIDOf(slug, feature string) string { return "P-" + slug + "." + feature }
+
+// SlugOfID is the slug inside a prefixed id ("F-extract-intents" -> "extract-intents").
+func SlugOfID(id string) string {
+	if len(id) > 2 && id[1] == '-' && id[0] >= 'A' && id[0] <= 'Z' {
+		return id[2:]
 	}
-	return prefix + "-" + pad(max+1, 3)
+	return id
 }
 
-// FileNameOf is "<id>-<slug>.json".
-func FileNameOf(id, slug string) string { return id + "-" + slug + ".json" }
+// FileNameOf is a proof's file name in its feature's proofs/: "<proof-id>.json".
+func FileNameOf(id string) string { return id + ".json" }
 
-// BaselineOf is the sha256 over the canonical use cases without their proofs: what the prose was read against.
-func BaselineOf(useCases []UseCase) string {
+// BaselineOf is the sha256 over the canonical features without their proofs: what the prose was read against.
+func BaselineOf(features []Feature) string {
 	type core struct {
 		ID          string `json:"id"`
 		Slug        string `json:"slug"`
@@ -429,7 +432,7 @@ func BaselineOf(useCases []UseCase) string {
 		Description string `json:"description"`
 	}
 	cs := []core{}
-	for _, u := range useCases {
+	for _, u := range features {
 		cs = append(cs, core{u.ID, u.Slug, u.Name, u.Description})
 	}
 	sort.SliceStable(cs, func(i, j int) bool { return cs[i].ID < cs[j].ID })
@@ -488,7 +491,7 @@ func Anchor(prose, quote string) *SourceSpan {
 // Extraction: the LLM's answer, checked
 // ---------------------------------------------------------------------------
 
-// ProposeOut is what the extract step returns. Use cases are named by slug; the SDK assigns ids.
+// ProposeOut is what the extract step returns. Features are named by slug; the SDK assigns ids.
 type ProposeOut struct {
 	Name        string `json:"name"`
 	Slug        string `json:"slug"`
@@ -498,7 +501,7 @@ type ProposeOut struct {
 		Name              string `json:"name"`
 		Description       string `json:"description"`
 		Change            string `json:"change"`
-		UseCase           string `json:"useCase"`
+		Feature           string `json:"feature"`
 		Provability       string `json:"provability"`
 		BeyondProofReason string `json:"beyondProofReason"`
 		Quote             string `json:"quote"`
@@ -512,14 +515,14 @@ type ProposeOut struct {
 		// Views are optional so that answers without them (bootstrap) still read.
 		Views []ViewOut `json:"views"`
 	} `json:"intents"`
-	UseCases []struct {
+	Features []struct {
 		Slug   string `json:"slug"`
 		Change string `json:"change"`
 		Name   string `json:"name"`
 		After  string `json:"after"`
 		// Links are the surfaces and dependencies (by slug) the change adds or removes.
 		Links *LinksChange `json:"links,omitempty"`
-	} `json:"useCases"`
+	} `json:"features"`
 	Decisions []struct {
 		Slug        string           `json:"slug"`
 		Name        string           `json:"name"`
@@ -533,13 +536,12 @@ type ProposeOut struct {
 
 // ProposeInput is what a proposal is extracted from.
 type ProposeInput struct {
+	// ID is the proposal's id; empty, it is "P-<slug>" from the answer's slug.
 	ID          string
 	Prose       string
 	SubmittedBy string
-	UseCases    []UseCase
+	Features    []Feature
 	Policy      ProposalPolicy
-	// Reserved are use-case ids other open proposals already reserved for their adds; new adds number after them too.
-	Reserved []string
 	// Previous is, on a re-extraction, the proposal as reviewed so far: its reviewed intents go into the request.
 	Previous *Proposal
 	// Models are the models views may name; a view naming another model or an unknown field is dropped.
@@ -548,26 +550,10 @@ type ProposeInput struct {
 	Warnings *[]string
 }
 
-// ReservedUseCaseIDs are the use-case ids reserved by the adds of proposals that are not applied or closed (excluding except).
-func ReservedUseCaseIDs(proposals []Proposal, except string) []string {
-	out := []string{}
-	for _, p := range proposals {
-		if p.ID == except || p.Status == "applied" || p.Status == "closed" {
-			continue
-		}
-		for _, c := range p.UseCases {
-			if c.Change == "add" {
-				out = append(out, c.UseCase)
-			}
-		}
-	}
-	return out
-}
-
-func findUseCase(useCases []UseCase, pred func(UseCase) bool) *UseCase {
-	for i := range useCases {
-		if pred(useCases[i]) {
-			return &useCases[i]
+func findFeature(features []Feature, pred func(Feature) bool) *Feature {
+	for i := range features {
+		if pred(features[i]) {
+			return &features[i]
 		}
 	}
 	return nil
@@ -585,14 +571,12 @@ func changeWord(k string) string {
 
 // ProposalFromExtraction builds a proposal from the extract step's answer. It returns a *ProposalError with every problem found.
 func ProposalFromExtraction(in ProposeInput, out ProposeOut) (Proposal, error) {
-	id, prose, useCases := in.ID, in.Prose, in.UseCases
-	problems := []string{}
-	bySlug := func(s string) *UseCase { return findUseCase(useCases, func(u UseCase) bool { return u.Slug == s }) }
-	ids := []string{}
-	for _, u := range useCases {
-		ids = append(ids, u.ID)
+	id, prose, features := in.ID, in.Prose, in.Features
+	if id == "" {
+		id = ProposalIDOf(out.Slug)
 	}
-	next, _ := strconv.Atoi(NextID("UC", append(ids, in.Reserved...))[3:])
+	problems := []string{}
+	bySlug := func(s string) *Feature { return findFeature(features, func(u Feature) bool { return u.Slug == s }) }
 	reserved, reservedOrder := map[string]string{}, []string{}
 	ucID := func(slug, change string) string {
 		if e := bySlug(slug); e != nil {
@@ -602,9 +586,8 @@ func ProposalFromExtraction(in ProposeInput, out ProposeOut) (Proposal, error) {
 			return ""
 		}
 		if _, ok := reserved[slug]; !ok {
-			reserved[slug] = "UC-" + pad(next, 3)
+			reserved[slug] = FeatureIDOf(slug)
 			reservedOrder = append(reservedOrder, slug)
-			next++
 		}
 		return reserved[slug]
 	}
@@ -626,15 +609,15 @@ func ProposalFromExtraction(in ProposeInput, out ProposeOut) (Proposal, error) {
 		if !contains(ChangeKinds, d.Change) {
 			problems = append(problems, fmt.Sprintf("%s: unknown change %q", iid, d.Change))
 		}
-		existing := bySlug(d.UseCase)
+		existing := bySlug(d.Feature)
 		if d.Change == "add" && existing != nil {
-			problems = append(problems, fmt.Sprintf("%s: add names existing use case %s (%s); an add reserves a new slug", iid, existing.ID, d.UseCase))
+			problems = append(problems, fmt.Sprintf("%s: add names existing feature %s (%s); an add names a new slug", iid, existing.ID, d.Feature))
 		}
 		if d.Change != "add" && existing == nil {
-			problems = append(problems, fmt.Sprintf("%s: %s names unknown use case %q", iid, d.Change, d.UseCase))
+			problems = append(problems, fmt.Sprintf("%s: %s names unknown feature %q", iid, d.Change, d.Feature))
 		}
-		if d.Change == "add" && !SlugPattern.MatchString(d.UseCase) {
-			problems = append(problems, fmt.Sprintf("%s: new use-case slug %q is not kebab-case", iid, d.UseCase))
+		if d.Change == "add" && !SlugPattern.MatchString(d.Feature) {
+			problems = append(problems, fmt.Sprintf("%s: new feature slug %q is not kebab-case", iid, d.Feature))
 		}
 		source := Anchor(prose, d.Quote)
 		if source == nil {
@@ -650,21 +633,21 @@ func ProposalFromExtraction(in ProposeInput, out ProposeOut) (Proposal, error) {
 		if reason != "" && !isReason(reason) {
 			problems = append(problems, fmt.Sprintf("%s: unknown beyondProofReason %q", iid, reason))
 		}
-		useCase := ucID(d.UseCase, d.Change)
-		if useCase == "" {
-			useCase = d.UseCase
+		feature := ucID(d.Feature, d.Change)
+		if feature == "" {
+			feature = d.Feature
 		}
 		replaces := nonNil(d.Replaces)
 		if d.Change == "remove" && existing != nil {
 			replaces = []ProofReplacement{}
 			for _, p := range existing.Proofs {
-				replaces = append(replaces, ProofReplacement{Proof: p.ID, Reason: "the use case is removed"})
+				replaces = append(replaces, ProofReplacement{Proof: p.ID, Reason: "the feature is removed"})
 			}
 		} else if d.Change == "add" && len(replaces) > 0 {
 			problems = append(problems, iid+": an add cannot replace proofs")
 		} else {
 			for _, r := range replaces {
-				owner := findUseCase(useCases, func(u UseCase) bool {
+				owner := findFeature(features, func(u Feature) bool {
 					for _, p := range u.Proofs {
 						if p.ID == r.Proof {
 							return true
@@ -674,8 +657,8 @@ func ProposalFromExtraction(in ProposeInput, out ProposeOut) (Proposal, error) {
 				})
 				if owner == nil {
 					problems = append(problems, fmt.Sprintf("%s: replaces unknown proof %s", iid, r.Proof))
-				} else if owner.ID != useCase {
-					problems = append(problems, fmt.Sprintf("%s: replaces %s, which belongs to %s, not %s", iid, r.Proof, owner.ID, useCase))
+				} else if owner.ID != feature {
+					problems = append(problems, fmt.Sprintf("%s: replaces %s, which belongs to %s, not %s", iid, r.Proof, owner.ID, feature))
 				}
 			}
 		}
@@ -714,23 +697,23 @@ func ProposalFromExtraction(in ProposeInput, out ProposeOut) (Proposal, error) {
 				sentence.After = *d.SentenceAfter
 			}
 		}
-		intents = append(intents, ProposalIntent{ID: iid, Slug: d.Slug, Name: d.Name, Description: d.Description, Change: d.Change, UseCase: useCase,
+		intents = append(intents, ProposalIntent{ID: iid, Slug: d.Slug, Name: d.Name, Description: d.Description, Change: d.Change, Feature: feature,
 			Provability: d.Provability, BeyondProofReason: reason, Source: src, Replaces: replaces, Status: "proposed", Approvals: []string{}, Views: views, Sentence: sentence, Kinds: kinds})
 	}
 
-	// Exactly one UseCaseChange per touched use case; kinds must fit together.
+	// Exactly one FeatureChange per touched feature; kinds must fit together.
 	decisions := []ProposalDecision{}
-	changes := []UseCaseChange{}
+	changes := []FeatureChange{}
 	touched := []string{}
 	for _, i := range intents {
-		if !contains(touched, i.UseCase) {
-			touched = append(touched, i.UseCase)
+		if !contains(touched, i.Feature) {
+			touched = append(touched, i.Feature)
 		}
 	}
 	for _, uc := range touched {
 		its := []ProposalIntent{}
 		for _, i := range intents {
-			if i.UseCase == uc {
+			if i.Feature == uc {
 				its = append(its, i)
 			}
 		}
@@ -742,23 +725,23 @@ func ProposalFromExtraction(in ProposeInput, out ProposeOut) (Proposal, error) {
 			}
 		}
 		if slug == "" {
-			if u := findUseCase(useCases, func(u UseCase) bool { return u.ID == uc }); u != nil {
+			if u := findFeature(features, func(u Feature) bool { return u.ID == uc }); u != nil {
 				slug = u.Slug
 			} else {
 				slug = uc
 			}
 		}
 		var entries []int
-		for k, c := range out.UseCases {
+		for k, c := range out.Features {
 			if c.Slug == slug {
 				entries = append(entries, k)
 			}
 		}
 		if len(entries) != 1 {
-			problems = append(problems, fmt.Sprintf("%s (%s): expected exactly one use-case change, got %d", uc, slug, len(entries)))
+			problems = append(problems, fmt.Sprintf("%s (%s): expected exactly one feature change, got %d", uc, slug, len(entries)))
 			continue
 		}
-		entry := out.UseCases[entries[0]]
+		entry := out.Features[entries[0]]
 		kinds := []string{}
 		iids := []string{}
 		for _, i := range its {
@@ -776,9 +759,9 @@ func ProposalFromExtraction(in ProposeInput, out ProposeOut) (Proposal, error) {
 				Question: fmt.Sprintf("The intents on %s (%s) disagree on whether it is added, modified or removed. Which one is meant?", uc, slug),
 				Options:  options, Recommended: 0, Intents: iids})
 		} else if entry.Change != kinds[0] {
-			problems = append(problems, fmt.Sprintf("%s (%s): the use-case change says %s but its intents say %s", uc, slug, entry.Change, kinds[0]))
+			problems = append(problems, fmt.Sprintf("%s (%s): the feature change says %s but its intents say %s", uc, slug, entry.Change, kinds[0]))
 		}
-		existing := findUseCase(useCases, func(u UseCase) bool { return u.ID == uc })
+		existing := findFeature(features, func(u Feature) bool { return u.ID == uc })
 		if entry.Change != "remove" && strings.TrimSpace(entry.After) == "" {
 			problems = append(problems, fmt.Sprintf("%s (%s): %s needs the complete after description", uc, slug, entry.Change))
 		}
@@ -808,7 +791,7 @@ func ProposalFromExtraction(in ProposeInput, out ProposeOut) (Proposal, error) {
 		if name == "" {
 			name = slug
 		}
-		c := UseCaseChange{UseCase: uc, Slug: slug, Change: entry.Change, Name: name, Intents: iids}
+		c := FeatureChange{Feature: uc, Slug: slug, Change: entry.Change, Name: name, Intents: iids}
 		if existing != nil && entry.Change != "add" {
 			c.Before = existing.Description
 		}
@@ -828,7 +811,7 @@ func ProposalFromExtraction(in ProposeInput, out ProposeOut) (Proposal, error) {
 		c.Surfaces, c.DependsOn = linksOf(entry.Change, entry.Links, existing, idOf, &problems, fmt.Sprintf("%s (%s)", uc, slug))
 		changes = append(changes, c)
 	}
-	for _, c := range out.UseCases {
+	for _, c := range out.Features {
 		has := false
 		for _, x := range changes {
 			if x.Slug == c.Slug {
@@ -842,7 +825,7 @@ func ProposalFromExtraction(in ProposeInput, out ProposeOut) (Proposal, error) {
 			}
 		}
 		if !has && !mentioned {
-			problems = append(problems, fmt.Sprintf("use-case change %q has no intent", c.Slug))
+			problems = append(problems, fmt.Sprintf("feature change %q has no intent", c.Slug))
 		}
 	}
 
@@ -896,32 +879,32 @@ func ProposalFromExtraction(in ProposeInput, out ProposeOut) (Proposal, error) {
 	}
 	return Proposal{
 		Lastro: "proposal/v1", ID: id, Slug: out.Slug, Name: out.Name, Description: out.Description, Status: "open",
-		SubmittedBy: in.SubmittedBy, Prose: prose, Baseline: BaselineOf(useCases), Intents: intents, UseCases: changes,
+		SubmittedBy: in.SubmittedBy, Prose: prose, Baseline: BaselineOf(features), Intents: intents, Features: changes,
 		Decisions: decisions, Threads: []Thread{}, NotPromised: nonNil(out.NotPromised), Policy: in.Policy, Proofs: []ProofEntry{}, Supersedes: []string{},
 	}, nil
 }
 
-// UseCaseSlugOf is the slug of the use case an intent changes (ids of added use cases are reserved again on every
+// FeatureSlugOf is the slug of the feature an intent changes (ids of added features are reserved again on every
 // extraction; slugs are stable).
-func UseCaseSlugOf(p Proposal, useCase string) string {
-	for _, c := range p.UseCases {
-		if c.UseCase == useCase {
+func FeatureSlugOf(p Proposal, feature string) string {
+	for _, c := range p.Features {
+		if c.Feature == feature {
 			return c.Slug
 		}
 	}
-	return useCase
+	return feature
 }
 
 // CarryProposalReview carries a previous review over to a fresh extraction of edited prose, like a
 // pull request keeps the approvals of untouched files. Same rules as the TS SDK's carryProposalReview:
-// intents match on change, use case slug, description and views; an approved or amended intent that comes back
+// intents match on change, feature slug, description and views; an approved or amended intent that comes back
 // keeps the approved wording as Previous.
 func CarryProposalReview(previous, next Proposal) Proposal {
 	out := clone(next)
 	keyIn := func(p Proposal, i ProposalIntent, d string) string {
 		views, _ := CanonicalJSON(nonNil(i.Views))
 		kinds, _ := CanonicalJSON(nonNil(i.Kinds))
-		return i.Change + "|" + UseCaseSlugOf(p, i.UseCase) + "|" + normWS(d) + "|" + views + "|" + kinds
+		return i.Change + "|" + FeatureSlugOf(p, i.Feature) + "|" + normWS(d) + "|" + views + "|" + kinds
 	}
 	reviewed := []ProposalIntent{}
 	for _, i := range previous.Intents {
@@ -962,7 +945,7 @@ func CarryProposalReview(previous, next Proposal) Proposal {
 				}
 			}
 			if before != nil && (before.Status == "approved" || before.Status == "amended") {
-				it.Previous = &PreviousWording{Description: before.Description, UseCase: UseCaseSlugOf(previous, before.UseCase), Approvals: append([]string{}, before.Approvals...)}
+				it.Previous = &PreviousWording{Description: before.Description, Feature: FeatureSlugOf(previous, before.Feature), Approvals: append([]string{}, before.Approvals...)}
 				if len(before.Views) > 0 {
 					it.Previous.Views = clone(before.Views)
 				}
@@ -1038,14 +1021,14 @@ func ForwardIntents(p Proposal) []ProposalIntent {
 	return out
 }
 
-// LiveChanges are the use-case changes that still apply (at least one intent not rejected).
-func LiveChanges(p Proposal) []UseCaseChange {
+// LiveChanges are the feature changes that still apply (at least one intent not rejected).
+func LiveChanges(p Proposal) []FeatureChange {
 	live := map[string]bool{}
 	for _, i := range ForwardIntents(p) {
 		live[i.ID] = true
 	}
-	out := []UseCaseChange{}
-	for _, c := range p.UseCases {
+	out := []FeatureChange{}
+	for _, c := range p.Features {
 		for _, i := range c.Intents {
 			if live[i] {
 				out = append(out, c)
@@ -1065,7 +1048,7 @@ func (p Proposal) intentByID(id string) *ProposalIntent {
 	return nil
 }
 
-// PendingProposal lists what blocks approval: unreviewed intents, missing approvals, stale use cases, open decisions and threads.
+// PendingProposal lists what blocks approval: unreviewed intents, missing approvals, stale features, open decisions and threads.
 func PendingProposal(p Proposal) []string {
 	out := []string{}
 	need := p.Policy.Approvals
@@ -1087,13 +1070,13 @@ func PendingProposal(p Proposal) []string {
 			out = append(out, fmt.Sprintf("%s needs %d more approval(s)%s", it.ID, need-n, extra))
 		}
 	}
-	for _, c := range p.UseCases {
+	for _, c := range p.Features {
 		if !c.isStale() {
 			continue
 		}
 		for _, i := range c.Intents {
 			if it := p.intentByID(i); it == nil || it.Status != "rejected" {
-				out = append(out, c.UseCase+" after is stale: rewrite it or recombine it")
+				out = append(out, c.Feature+" after is stale: rewrite it or recombine it")
 				break
 			}
 		}
@@ -1114,7 +1097,7 @@ func PendingProposal(p Proposal) []string {
 // reviewCore is the part of a proposal that approval binds.
 func reviewCore(p Proposal) any {
 	o := obj{{"lastro", p.Lastro}, {"id", p.ID}, {"slug", p.Slug}, {"name", p.Name}, {"description", p.Description}, {"submittedBy", p.SubmittedBy},
-		{"prose", p.Prose}, {"baseline", p.Baseline}, {"intents", nonNil(p.Intents)}, {"useCases", nonNil(p.UseCases)}, {"decisions", nonNil(p.Decisions)},
+		{"prose", p.Prose}, {"baseline", p.Baseline}, {"intents", nonNil(p.Intents)}, {"features", nonNil(p.Features)}, {"decisions", nonNil(p.Decisions)},
 		{"threads", nonNil(p.Threads)}, {"notPromised", nonNil(p.NotPromised)}, {"policy", p.Policy}, {"supersedes", nonNil(p.Supersedes)}}
 	if len(p.Origin) > 0 {
 		o = append(o, kv{"origin", p.Origin})
@@ -1165,7 +1148,7 @@ func WithStatus(p Proposal) Proposal {
 	}
 	p.Hash = ""
 	stale, raised := false, false
-	for _, c := range p.UseCases {
+	for _, c := range p.Features {
 		stale = stale || c.isStale()
 	}
 	for _, d := range p.Decisions {
@@ -1225,14 +1208,14 @@ func (r *ProposalReview) intent(id string) *ProposalIntent {
 	return nil
 }
 
-func (r *ProposalReview) change(useCase string) *UseCaseChange {
-	for k := range r.p.UseCases {
-		c := &r.p.UseCases[k]
-		if c.UseCase == useCase || c.Slug == useCase {
+func (r *ProposalReview) change(feature string) *FeatureChange {
+	for k := range r.p.Features {
+		c := &r.p.Features[k]
+		if c.Feature == feature || c.Slug == feature {
 			return c
 		}
 	}
-	r.fail("%s is not touched by %s", useCase, r.p.ID)
+	r.fail("%s is not touched by %s", feature, r.p.ID)
 	return nil
 }
 
@@ -1274,7 +1257,7 @@ func (r *ProposalReview) ApproveAll() *ProposalReview {
 	return r.Approve(ids...)
 }
 
-// Amend rewrites an intent, and its kinds when any are given (P-025, D1). It needs approval again; its use case's
+// Amend rewrites an intent, and its kinds when any are given (P-025, D1). It needs approval again; its feature's
 // after becomes stale.
 func (r *ProposalReview) Amend(id, description string, kinds ...string) *ProposalReview {
 	it := r.intent(id)
@@ -1302,14 +1285,14 @@ func (r *ProposalReview) Amend(id, description string, kinds ...string) *Proposa
 	it.ReviewNote = "amended by reviewer (" + r.reviewer + ")"
 	it.Approvals = []string{r.reviewer}
 	it.Previous = nil
-	if c := r.change(it.UseCase); c != nil {
+	if c := r.change(it.Feature); c != nil {
 		t := true
 		c.Stale = &t
 	}
 	return r
 }
 
-// Reject says the intent should not be built. Its use case's after becomes stale.
+// Reject says the intent should not be built. Its feature's after becomes stale.
 func (r *ProposalReview) Reject(id, note string) *ProposalReview {
 	it := r.intent(id)
 	if r.err != nil {
@@ -1319,7 +1302,7 @@ func (r *ProposalReview) Reject(id, note string) *ProposalReview {
 	it.ReviewNote = note + " (" + r.reviewer + ")"
 	it.Approvals = []string{}
 	it.Previous = nil
-	if c := r.change(it.UseCase); c != nil {
+	if c := r.change(it.Feature); c != nil {
 		s := false
 		for _, i := range c.Intents {
 			if x := r.p.intentByID(i); x == nil || x.Status != "rejected" {
@@ -1331,14 +1314,14 @@ func (r *ProposalReview) Reject(id, note string) *ProposalReview {
 	return r
 }
 
-// RewriteAfter writes a use case's after by hand (or the LLM's recombination). Its intents need review again.
-func (r *ProposalReview) RewriteAfter(useCase, after, name string) *ProposalReview {
-	c := r.change(useCase)
+// RewriteAfter writes a feature's after by hand (or the LLM's recombination). Its intents need review again.
+func (r *ProposalReview) RewriteAfter(feature, after, name string) *ProposalReview {
+	c := r.change(feature)
 	if r.err != nil {
 		return r
 	}
 	if c.Change == "remove" {
-		return r.fail("%s is removed; it has no after", c.UseCase)
+		return r.fail("%s is removed; it has no after", c.Feature)
 	}
 	c.After = &after
 	if name != "" {
@@ -1377,7 +1360,7 @@ func (r *ProposalReview) Answer(decisionID string, option int) *ProposalReview {
 	return r.fail("Unknown decision %s", decisionID)
 }
 
-// Comment starts a thread on an intent, a proof, a use case or the prose.
+// Comment starts a thread on an intent, a proof, a feature or the prose.
 func (r *ProposalReview) Comment(on, text string) *ProposalReview {
 	if r.err != nil {
 		return r
@@ -1397,9 +1380,9 @@ func (r *ProposalReview) Comment(on, text string) *ProposalReview {
 			target = x.ID
 		}
 	}
-	for _, c := range r.p.UseCases {
-		if target == "" && (c.UseCase == on || c.Slug == on) {
-			target = c.UseCase
+	for _, c := range r.p.Features {
+		if target == "" && (c.Feature == on || c.Slug == on) {
+			target = c.Feature
 		}
 	}
 	if target == "" {
@@ -1464,15 +1447,15 @@ func (r *ProposalReview) Done() (Proposal, error) {
 	return WithStatus(out), nil
 }
 
-// ApproveProposal approves a fully reviewed proposal. The hash binds the baseline: if the use
-// cases changed since extraction, the approval is refused and the prose must be extracted again.
-func ApproveProposal(p Proposal, useCases []UseCase) (Proposal, error) {
+// ApproveProposal approves a fully reviewed proposal. The hash binds the baseline: if the features
+// changed since extraction, the approval is refused and the prose must be extracted again.
+func ApproveProposal(p Proposal, features []Feature) (Proposal, error) {
 	if IsProposalApproved(p) {
 		return p, nil
 	}
 	pending := PendingProposal(p)
-	if BaselineOf(useCases) != p.Baseline {
-		pending = append(pending, fmt.Sprintf("the use cases changed since %s was extracted: run propose again", p.ID))
+	if BaselineOf(features) != p.Baseline {
+		pending = append(pending, fmt.Sprintf("the features changed since %s was extracted: run propose again", p.ID))
 	}
 	if len(pending) > 0 {
 		return Proposal{}, &ProposalError{pending}
@@ -1640,7 +1623,7 @@ func checkFromAnswer(pid, kind string, requiresRaw, ensuresRaw json.RawMessage, 
 
 // ProofsFromDerivation checks the derive step's answer and attaches the pending proofs. When derivation
 // returns decisions, the proposal goes back to review (see the TS SDK's proofsFromDerivation).
-func ProofsFromDerivation(p Proposal, useCases []UseCase, setup ProofSetup, out DeriveV1Out, opts VerifyOptions) (Proposal, error) {
+func ProofsFromDerivation(p Proposal, features []Feature, setup ProofSetup, out DeriveV1Out, opts VerifyOptions) (Proposal, error) {
 	if !IsProposalApproved(p) {
 		return Proposal{}, &ProposalError{[]string{p.ID + " is not approved"}}
 	}
@@ -1650,21 +1633,43 @@ func ProofsFromDerivation(p Proposal, useCases []UseCase, setup ProofSetup, out 
 	for _, i := range forward {
 		byID[i.ID] = i
 	}
-	slugs := map[string]bool{}
+	ids := map[string]bool{}
 	proofs := []ProofEntry{}
 	for n, d := range out.Proofs {
-		pid := p.ID + ".PF-" + pad(n+1, 2)
 		it, hasIt := byID[d.Intent]
+		pid := fmt.Sprintf("%s.proof-%d", p.ID, n+1)
+		if hasIt {
+			pid = ProofIDOf(d.Slug, it.Feature)
+		}
 		if !hasIt {
 			problems = append(problems, fmt.Sprintf("%s: intent %s is not an approved or amended intent of %s", pid, d.Intent, p.ID))
 		}
 		if !SlugPattern.MatchString(d.Slug) {
 			problems = append(problems, fmt.Sprintf("%s: slug %q is not kebab-case", pid, d.Slug))
 		}
-		if slugs[d.Slug] {
-			problems = append(problems, fmt.Sprintf("%s: duplicate proof slug %q", pid, d.Slug))
+		if ids[pid] {
+			problems = append(problems, fmt.Sprintf("%s: duplicate proof slug %q on %s", pid, d.Slug, it.Feature))
 		}
-		slugs[d.Slug] = true
+		ids[pid] = true
+		// A proof's slug is unique inside its feature: it may only take the slug of a proof this proposal replaces.
+		if hasIt {
+			if owner := findFeature(features, func(u Feature) bool { return u.ID == it.Feature }); owner != nil {
+				taken := false
+				for _, x := range owner.Proofs {
+					taken = taken || x.ID == pid
+				}
+				listed := false
+				for _, r := range it.Replaces {
+					listed = listed || r.Proof == pid
+				}
+				for _, r := range d.Replaces {
+					listed = listed || r == pid
+				}
+				if taken && !listed {
+					problems = append(problems, fmt.Sprintf("%s: %s already has a proof with slug %q", pid, owner.ID, d.Slug))
+				}
+			}
+		}
 		model, hasModel := setup.Models[d.Model]
 		if _, isMachine := setup.Machines[d.Model]; isMachine {
 			hasModel = true
@@ -1701,7 +1706,7 @@ func ProofsFromDerivation(p Proposal, useCases []UseCase, setup ProofSetup, out 
 		if check == nil || !hasIt {
 			continue
 		}
-		pr := ProofEntry{ID: pid, Slug: d.Slug, Name: d.Name, Description: d.Description, Intent: it.ID, UseCase: it.UseCase, Model: d.Model, Subject: d.Subject, Check: *check, Status: "pending"}
+		pr := ProofEntry{ID: pid, Slug: d.Slug, Name: d.Name, Description: d.Description, Intent: it.ID, Feature: it.Feature, Model: d.Model, Subject: d.Subject, Check: *check, Status: "pending"}
 		pr.Because = BecauseFromAnswer(pid, d.Because, *check, it.Description, &problems)
 		if len(d.Replaces) > 0 {
 			pr.Replaces = append([]string{}, d.Replaces...)
@@ -1727,7 +1732,7 @@ func ProofsFromDerivation(p Proposal, useCases []UseCase, setup ProofSetup, out 
 			problems = append(problems, fmt.Sprintf("decision %q needs at least two options", d.Slug))
 		}
 		if d.Breaks != "" {
-			owner := findUseCase(useCases, func(u UseCase) bool {
+			owner := findFeature(features, func(u Feature) bool {
 				for _, x := range u.Proofs {
 					if x.ID == d.Breaks {
 						return true
@@ -1819,7 +1824,7 @@ func ProofsFromDerivation(p Proposal, useCases []UseCase, setup ProofSetup, out 
 }
 
 // ---------------------------------------------------------------------------
-// Proving: the proposal's proofs plus every use case's (regression)
+// Proving: the proposal's proofs plus every feature's (regression)
 // ---------------------------------------------------------------------------
 
 type planGroup struct {
@@ -1930,16 +1935,16 @@ func RunProofs(ctx context.Context, proofs []RoleProof, o RunOptions) ([]ProofOu
 		switch {
 		case pr.Check.Kind == "driven" || pr.Check.Kind == "property":
 			if o.Drive == nil {
-				outcomes = append(outcomes, ProofOutcome{Proof: pr.ID, UseCase: pr.UseCase, Intent: pr.Intent, Role: role[pr.ID], Verdict: "not-run", Note: "no driver runner: driven scenarios and properties run from the CLI or with lastro/drive"})
+				outcomes = append(outcomes, ProofOutcome{Proof: pr.ID, Feature: pr.Feature, Intent: pr.Intent, Role: role[pr.ID], Verdict: "not-run", Note: "no driver runner: driven scenarios and properties run from the CLI or with lastro/drive"})
 			} else if r, err := o.Drive.Run(ctx, pr); err != nil {
-				outcomes = append(outcomes, ProofOutcome{Proof: pr.ID, UseCase: pr.UseCase, Intent: pr.Intent, Role: role[pr.ID], Verdict: "violated", Note: err.Error()})
+				outcomes = append(outcomes, ProofOutcome{Proof: pr.ID, Feature: pr.Feature, Intent: pr.Intent, Role: role[pr.ID], Verdict: "violated", Note: err.Error()})
 			} else {
-				outcomes = append(outcomes, ProofOutcome{Proof: pr.ID, UseCase: pr.UseCase, Intent: pr.Intent, Role: role[pr.ID], Verdict: r.Verdict, Passed: r.Passed, Counterexample: r.Counterexample, Note: r.Note})
+				outcomes = append(outcomes, ProofOutcome{Proof: pr.ID, Feature: pr.Feature, Intent: pr.Intent, Role: role[pr.ID], Verdict: r.Verdict, Passed: r.Passed, Counterexample: r.Counterexample, Note: r.Note})
 			}
 		case !hasModel:
-			outcomes = append(outcomes, ProofOutcome{Proof: pr.ID, UseCase: pr.UseCase, Intent: pr.Intent, Role: role[pr.ID], Verdict: "not-run", Note: "model " + pr.Model + " is not declared"})
+			outcomes = append(outcomes, ProofOutcome{Proof: pr.ID, Feature: pr.Feature, Intent: pr.Intent, Role: role[pr.ID], Verdict: "not-run", Note: "model " + pr.Model + " is not declared"})
 		case !hasSubject:
-			outcomes = append(outcomes, ProofOutcome{Proof: pr.ID, UseCase: pr.UseCase, Intent: pr.Intent, Role: role[pr.ID], Verdict: "not-run", Note: "subject " + pr.Subject + " is not available"})
+			outcomes = append(outcomes, ProofOutcome{Proof: pr.ID, Feature: pr.Feature, Intent: pr.Intent, Role: role[pr.ID], Verdict: "not-run", Note: "subject " + pr.Subject + " is not available"})
 		case pr.Check.Kind == "machine":
 			k := pr.Model + "\x00" + pr.Subject
 			if _, seen := machines[k]; !seen {
@@ -1947,7 +1952,7 @@ func RunProofs(ctx context.Context, proofs []RoleProof, o RunOptions) ([]ProofOu
 			}
 			machines[k] = append(machines[k], pr)
 		case isMachine:
-			outcomes = append(outcomes, ProofOutcome{Proof: pr.ID, UseCase: pr.UseCase, Intent: pr.Intent, Role: role[pr.ID], Verdict: "not-run", Note: "model " + pr.Model + " is a state machine: its proofs are machine clauses"})
+			outcomes = append(outcomes, ProofOutcome{Proof: pr.ID, Feature: pr.Feature, Intent: pr.Intent, Role: role[pr.ID], Verdict: "not-run", Note: "model " + pr.Model + " is a state machine: its proofs are machine clauses"})
 		default:
 			runnable = append(runnable, pr)
 		}
@@ -1959,7 +1964,7 @@ func RunProofs(ctx context.Context, proofs []RoleProof, o RunOptions) ([]ProofOu
 		m, ok := o.Machines[parts[0]]
 		if !ok {
 			for _, pr := range prs {
-				outcomes = append(outcomes, ProofOutcome{Proof: pr.ID, UseCase: pr.UseCase, Intent: pr.Intent, Role: role[pr.ID], Verdict: "not-run", Note: "model " + parts[0] + " is not a state machine"})
+				outcomes = append(outcomes, ProofOutcome{Proof: pr.ID, Feature: pr.Feature, Intent: pr.Intent, Role: role[pr.ID], Verdict: "not-run", Note: "model " + parts[0] + " is not a state machine"})
 			}
 			continue
 		}
@@ -1975,7 +1980,7 @@ func RunProofs(ctx context.Context, proofs []RoleProof, o RunOptions) ([]ProofOu
 					pr = x
 				}
 			}
-			oc := ProofOutcome{Proof: pr.ID, UseCase: pr.UseCase, Intent: pr.Intent, Role: role[pr.ID], Verdict: r.Verdict, Passed: r.Verdict == "proved" || r.Verdict == "evidenced"}
+			oc := ProofOutcome{Proof: pr.ID, Feature: pr.Feature, Intent: pr.Intent, Role: role[pr.ID], Verdict: r.Verdict, Passed: r.Verdict == "proved" || r.Verdict == "evidenced"}
 			if r.Path != nil && r.Verdict == "violated" {
 				oc.Counterexample = &ProofCounterexample{Input: mustJSON(obj{{"path", pathText(r.Path)}}), Output: envJSON(r.State, machineStateOrder(m))}
 			}
@@ -2031,7 +2036,7 @@ func RunProofs(ctx context.Context, proofs []RoleProof, o RunOptions) ([]ProofOu
 		outputs := plan.Model.Outputs.Names()
 		for _, r := range report.Clauses {
 			pr := find(r.ClauseID)
-			oc := ProofOutcome{Proof: pr.ID, UseCase: pr.UseCase, Intent: pr.Intent, Role: role[pr.ID], Verdict: r.Verdict, Passed: r.Verdict == "proved" || r.Verdict == "evidenced", Note: r.Note}
+			oc := ProofOutcome{Proof: pr.ID, Feature: pr.Feature, Intent: pr.Intent, Role: role[pr.ID], Verdict: r.Verdict, Passed: r.Verdict == "proved" || r.Verdict == "evidenced", Note: r.Note}
 			if r.Counterexample != nil {
 				oc.Counterexample = &ProofCounterexample{Input: envJSON(r.Counterexample.Input, nil), Output: envJSON(r.Counterexample.Output, outputs)}
 			}
@@ -2039,7 +2044,7 @@ func RunProofs(ctx context.Context, proofs []RoleProof, o RunOptions) ([]ProofOu
 		}
 		for _, r := range report.Scenarios {
 			pr := find(r.ScenarioID)
-			oc := ProofOutcome{Proof: pr.ID, UseCase: pr.UseCase, Intent: pr.Intent, Role: role[pr.ID], Verdict: "violated", Passed: r.Status == "passed", Note: r.Error}
+			oc := ProofOutcome{Proof: pr.ID, Feature: pr.Feature, Intent: pr.Intent, Role: role[pr.ID], Verdict: "violated", Passed: r.Status == "passed", Note: r.Error}
 			if oc.Passed {
 				oc.Verdict = "evidenced"
 			} else {
@@ -2056,12 +2061,12 @@ func RunProofs(ctx context.Context, proofs []RoleProof, o RunOptions) ([]ProofOu
 	return outcomes, agree, nil
 }
 
-type resultingUseCase struct {
+type resultingFeature struct {
 	id     string
 	proofs int
 }
 
-func resultingUseCases(p Proposal, useCases []UseCase) []resultingUseCase {
+func resultingFeatures(p Proposal, features []Feature) []resultingFeature {
 	sup := map[string]bool{}
 	for _, s := range p.Supersedes {
 		sup[s] = true
@@ -2070,17 +2075,17 @@ func resultingUseCases(p Proposal, useCases []UseCase) []resultingUseCase {
 	own := func(id string) int {
 		n := 0
 		for _, x := range p.Proofs {
-			if x.UseCase == id {
+			if x.Feature == id {
 				n++
 			}
 		}
 		return n
 	}
-	out := []resultingUseCase{}
-	for _, u := range useCases {
+	out := []resultingFeature{}
+	for _, u := range features {
 		removed := false
 		for _, c := range changes {
-			removed = removed || (c.UseCase == u.ID && c.Change == "remove")
+			removed = removed || (c.Feature == u.ID && c.Change == "remove")
 		}
 		if removed {
 			continue
@@ -2091,19 +2096,19 @@ func resultingUseCases(p Proposal, useCases []UseCase) []resultingUseCase {
 				n++
 			}
 		}
-		out = append(out, resultingUseCase{u.ID, n})
+		out = append(out, resultingFeature{u.ID, n})
 	}
 	for _, c := range changes {
 		if c.Change == "add" {
-			out = append(out, resultingUseCase{c.UseCase, own(c.UseCase)})
+			out = append(out, resultingFeature{c.Feature, own(c.Feature)})
 		}
 	}
 	return out
 }
 
-// ProveProposal runs the proposal's proofs and every use case's proofs except the superseded ones (a
+// ProveProposal runs the proposal's proofs and every feature's proofs except the superseded ones (a
 // failing one is a regression). Superseded proofs run too, only to note the ones that still pass.
-func ProveProposal(ctx context.Context, p Proposal, useCases []UseCase, o RunOptions) (Proposal, ProposalRun, error) {
+func ProveProposal(ctx context.Context, p Proposal, features []Feature, o RunOptions) (Proposal, ProposalRun, error) {
 	if !IsProposalApproved(p) {
 		return Proposal{}, ProposalRun{}, &ProposalError{[]string{p.ID + " is not approved"}}
 	}
@@ -2121,21 +2126,21 @@ func ProveProposal(ctx context.Context, p Proposal, useCases []UseCase, o RunOpt
 	removed := map[string]bool{}
 	for _, c := range LiveChanges(p) {
 		if c.Change == "remove" {
-			removed[c.UseCase] = true
+			removed[c.Feature] = true
 		}
 	}
 	set := []RoleProof{}
 	for _, x := range p.Proofs {
 		set = append(set, RoleProof{x, "proposal"})
 	}
-	for _, u := range useCases {
+	for _, u := range features {
 		for _, x := range PassedProofs(u) {
-			if !sup[x.ID] && !removed[x.UseCase] {
+			if !sup[x.ID] && !removed[x.Feature] {
 				set = append(set, RoleProof{x, "regression"})
 			}
 		}
 	}
-	for _, u := range useCases {
+	for _, u := range features {
 		for _, x := range PassedProofs(u) {
 			if sup[x.ID] {
 				set = append(set, RoleProof{x, "superseded"})
@@ -2158,7 +2163,7 @@ func ProveProposal(ctx context.Context, p Proposal, useCases []UseCase, o RunOpt
 			ok = false
 		}
 	}
-	for _, u := range resultingUseCases(p, useCases) {
+	for _, u := range resultingFeatures(p, features) {
 		if u.proofs == 0 {
 			run.Unproved = append(run.Unproved, u.id)
 		}
@@ -2229,10 +2234,10 @@ func statechartsOf(p Proposal, run ProposalRun, o RunOptions) map[string]string 
 	return charts
 }
 
-// Regress runs every use case's passed proofs alone (`regress`).
-func Regress(ctx context.Context, useCases []UseCase, o RunOptions) (ProposalRun, error) {
+// Regress runs every feature's passed proofs alone (`regress`).
+func Regress(ctx context.Context, features []Feature, o RunOptions) (ProposalRun, error) {
 	set := []RoleProof{}
-	for _, u := range useCases {
+	for _, u := range features {
 		for _, x := range PassedProofs(u) {
 			set = append(set, RoleProof{x, "regression"})
 		}
@@ -2247,7 +2252,7 @@ func Regress(ctx context.Context, useCases []UseCase, o RunOptions) (ProposalRun
 			run.Regressions = append(run.Regressions, x.Proof)
 		}
 	}
-	for _, u := range useCases {
+	for _, u := range features {
 		if len(PassedProofs(u)) == 0 {
 			run.Unproved = append(run.Unproved, u.ID)
 		}
@@ -2263,16 +2268,16 @@ func Regress(ctx context.Context, useCases []UseCase, o RunOptions) (ProposalRun
 // Applied is the result of ApplyProposal.
 type Applied struct {
 	Proposal Proposal
-	// UseCases is the whole catalog after the change.
-	UseCases []UseCase
-	// Written are use cases whose files must be written; Removed, ids whose files must be deleted.
+	// Features is the whole catalog after the change.
+	Features []Feature
+	// Written are features whose files must be written; Removed, ids whose files must be deleted.
 	Written  []string
 	Removed  []string
 	Baseline string
 }
 
-// linksOfChange is the surfaces and dependencies a use case has after the change (none when empty).
-func linksOfChange(c UseCaseChange) ([]Surface, []string) {
+// linksOfChange is the surfaces and dependencies a feature has after the change (none when empty).
+func linksOfChange(c FeatureChange) ([]Surface, []string) {
 	var s []Surface
 	var d []string
 	if len(c.Surfaces) > 0 {
@@ -2284,15 +2289,15 @@ func linksOfChange(c UseCaseChange) ([]Surface, []string) {
 	return s, d
 }
 
-// ApplyProposal attaches the proofs and syncs the use cases. It refuses unless the proposal is approved,
+// ApplyProposal attaches the proofs and syncs the features. It refuses unless the proposal is approved,
 // its baseline still matches and its last run passed every proof, new and regression, and nothing waits for review.
-func ApplyProposal(p Proposal, useCases []UseCase) (Applied, error) {
+func ApplyProposal(p Proposal, features []Feature) (Applied, error) {
 	problems := []string{}
 	if !IsProposalApproved(p) {
 		problems = append(problems, p.ID+" is not approved")
 	}
-	if BaselineOf(useCases) != p.Baseline {
-		problems = append(problems, fmt.Sprintf("the use cases changed since %s was extracted: run propose again", p.ID))
+	if BaselineOf(features) != p.Baseline {
+		problems = append(problems, fmt.Sprintf("the features changed since %s was extracted: run propose again", p.ID))
 	}
 	if p.LastRun == nil {
 		problems = append(problems, p.ID+" has not been proved: run prove first")
@@ -2328,9 +2333,9 @@ func ApplyProposal(p Proposal, useCases []UseCase) (Applied, error) {
 	for _, s := range p.Supersedes {
 		sup[s] = true
 	}
-	out := clone(nonNil(useCases))
+	out := clone(nonNil(features))
 	written, removed := []string{}, []string{}
-	attach := func(u *UseCase) {
+	attach := func(u *Feature) {
 		kept := []ProofEntry{}
 		for _, x := range u.Proofs {
 			if !sup[x.ID] {
@@ -2338,7 +2343,7 @@ func ApplyProposal(p Proposal, useCases []UseCase) (Applied, error) {
 			}
 		}
 		for _, x := range p.Proofs {
-			if x.UseCase == u.ID {
+			if x.Feature == u.ID {
 				kept = append(kept, clone(x))
 			}
 		}
@@ -2351,7 +2356,7 @@ func ApplyProposal(p Proposal, useCases []UseCase) (Applied, error) {
 	for _, c := range LiveChanges(p) {
 		i := -1
 		for k, u := range out {
-			if u.ID == c.UseCase {
+			if u.ID == c.Feature {
 				i = k
 			}
 		}
@@ -2360,9 +2365,9 @@ func ApplyProposal(p Proposal, useCases []UseCase) (Applied, error) {
 			if i >= 0 {
 				out = append(out[:i], out[i+1:]...)
 			}
-			removed = append(removed, c.UseCase)
+			removed = append(removed, c.Feature)
 		case "add":
-			u := UseCase{ID: c.UseCase, Slug: c.Slug, Name: c.Name, Description: c.after(), Proofs: []ProofEntry{}, History: []string{}}
+			u := Feature{ID: c.Feature, Slug: c.Slug, Name: c.Name, Description: c.after(), Proofs: []ProofEntry{}, History: []string{}}
 			u.Surfaces, u.DependsOn = linksOfChange(c)
 			attach(&u)
 			out = append(out, u)
@@ -2379,7 +2384,7 @@ func ApplyProposal(p Proposal, useCases []UseCase) (Applied, error) {
 	}
 	next := clone(p)
 	next.Status = "applied"
-	return Applied{Proposal: next, UseCases: out, Written: written, Removed: removed, Baseline: BaselineOf(out)}, nil
+	return Applied{Proposal: next, Features: out, Written: written, Removed: removed, Baseline: BaselineOf(out)}, nil
 }
 
 // ---------------------------------------------------------------------------
@@ -2406,21 +2411,21 @@ func findProof(all []ProofEntry, id string) *ProofEntry {
 	return nil
 }
 
-func allProofs(p Proposal, useCases []UseCase) []ProofEntry {
+func allProofs(p Proposal, features []Feature) []ProofEntry {
 	all := append([]ProofEntry{}, p.Proofs...)
-	for _, u := range useCases {
+	for _, u := range features {
 		all = append(all, u.Proofs...)
 	}
 	return all
 }
 
 // ProposalFeedback renders the last run's failures as a brief for whoever writes the code.
-func ProposalFeedback(p Proposal, useCases []UseCase) string {
+func ProposalFeedback(p Proposal, features []Feature) string {
 	run := p.LastRun
 	if run == nil {
 		return p.ID + " has not been proved yet."
 	}
-	all := allProofs(p, useCases)
+	all := allProofs(p, features)
 	failing := []ProofOutcome{}
 	for _, x := range run.Outcomes {
 		if x.Role != "superseded" && !x.Passed {
@@ -2430,7 +2435,7 @@ func ProposalFeedback(p Proposal, useCases []UseCase) string {
 	if len(failing) == 0 {
 		s := "Every proof passes."
 		if len(run.Unproved) > 0 {
-			s += " Use cases with no proofs yet: " + strings.Join(run.Unproved, ", ") + "."
+			s += " Features with no proofs yet: " + strings.Join(run.Unproved, ", ") + "."
 		}
 		return s
 	}
@@ -2439,7 +2444,7 @@ func ProposalFeedback(p Proposal, useCases []UseCase) string {
 		pr := findProof(all, f.Proof)
 		what := f.Intent
 		if f.Role == "regression" {
-			what = "regression in " + f.UseCase
+			what = "regression in " + f.Feature
 		}
 		desc, formal := "", ""
 		if pr != nil {
@@ -2458,10 +2463,10 @@ func ProposalFeedback(p Proposal, useCases []UseCase) string {
 
 var verdictMark = map[string]string{"proved": "✅ proved", "evidenced": "🟡 evidenced", "violated": "❌ violated", "vacuous": "⚠️ vacuous", "weak": "⚠️ weak", "not-run": "⏸ not run"}
 
-// RenderProposalReceipt is the Markdown receipt: the use-case diff, proofs gained and replaced, regressions.
+// RenderProposalReceipt is the Markdown receipt: the feature diff, proofs gained and replaced, regressions.
 // Same text as the TS SDK's renderProposalReceipt.
 // RenderProposalReceipt renders the receipt; models (optional) give the proofs' labels.
-func RenderProposalReceipt(p Proposal, useCases []UseCase, models ...map[string]Model) string {
+func RenderProposalReceipt(p Proposal, features []Feature, models ...map[string]Model) string {
 	var known map[string]Model
 	if len(models) > 0 {
 		known = models[0]
@@ -2472,9 +2477,9 @@ func RenderProposalReceipt(p Proposal, useCases []UseCase, models ...map[string]
 	}
 	L := []string{"# Receipt: " + p.ID + " " + p.Name, "", fmt.Sprintf("Status: **%s** · submitted by %s · baseline `%s`%s", p.Status, p.SubmittedBy, p.Baseline, approval), "", p.Description, ""}
 	run := p.LastRun
-	all := allProofs(p, useCases)
-	L = append(L, "## Use cases", "")
-	for _, c := range p.UseCases {
+	all := allProofs(p, features)
+	L = append(L, "## Features", "")
+	for _, c := range p.Features {
 		its := []ProposalIntent{}
 		live := 0
 		for _, i := range p.Intents {
@@ -2495,7 +2500,7 @@ func RenderProposalReceipt(p Proposal, useCases []UseCase, models ...map[string]
 		if live == 0 {
 			rejected = ", every intent rejected"
 		}
-		L = append(L, fmt.Sprintf("### %s %s %s (%s%s)", mark, c.UseCase, c.Name, c.Change, rejected), "")
+		L = append(L, fmt.Sprintf("### %s %s %s (%s%s)", mark, c.Feature, c.Name, c.Change, rejected), "")
 		if c.Before != "" {
 			L = append(L, "- Before: "+c.Before)
 		}
@@ -2524,7 +2529,7 @@ func RenderProposalReceipt(p Proposal, useCases []UseCase, models ...map[string]
 		}
 		gained := []string{}
 		for _, x := range p.Proofs {
-			if x.UseCase == c.UseCase {
+			if x.Feature == c.Feature {
 				gained = append(gained, x.ID)
 			}
 		}
@@ -2584,7 +2589,7 @@ func RenderProposalReceipt(p Proposal, useCases []UseCase, models ...map[string]
 				engines = " Engines agree: yes."
 			}
 		}
-		L = append(L, "## Regression", "", fmt.Sprintf("%d use-case proof(s) ran; %d failed.%s", reg, len(run.Regressions), engines), "")
+		L = append(L, "## Regression", "", fmt.Sprintf("%d feature proof(s) ran; %d failed.%s", reg, len(run.Regressions), engines), "")
 		for _, id := range run.Regressions {
 			r := outcome(id)
 			detail := ""
@@ -2593,13 +2598,13 @@ func RenderProposalReceipt(p Proposal, useCases []UseCase, models ...map[string]
 			} else if r.Note != "" {
 				detail = ": " + r.Note
 			}
-			L = append(L, fmt.Sprintf("- ❌ **%s** (%s)%s", id, r.UseCase, detail))
+			L = append(L, fmt.Sprintf("- ❌ **%s** (%s)%s", id, r.Feature, detail))
 		}
 		for _, id := range run.ReplacedStillPass {
 			L = append(L, fmt.Sprintf("- ⚠️ **%s** is superseded but still passes: the behavior it guarded may not have changed.", id))
 		}
 		if len(run.Unproved) > 0 {
-			L = append(L, "- Unproved use cases (no proofs yet): "+strings.Join(run.Unproved, ", "))
+			L = append(L, "- Unproved features (no proofs yet): "+strings.Join(run.Unproved, ", "))
 		}
 		L = append(L, "")
 	}
@@ -2607,7 +2612,7 @@ func RenderProposalReceipt(p Proposal, useCases []UseCase, models ...map[string]
 		// Counted on a passing run: a failing one has no coverage to report yet.
 		L = append(L, coverageSection(p, *run)...)
 	}
-	L = append(L, featureMapSection(p, useCases)...)
+	L = append(L, featureMapSection(p, features)...)
 	L = append(L, evidenceSections(p)...)
 	if len(p.Decisions) > 0 {
 		L = append(L, "## Decisions", "")

@@ -1,0 +1,12 @@
+{
+  "model": "feature_prove",
+  "fields": {
+    "in.codeOk": "bool",
+    "in.status": "enum[\"pending\",\"passed\",\"failed\"]",
+    "out.feedback": "bool",
+    "out.note": "bool",
+    "out.ok": "bool",
+    "out.regression": "bool",
+    "out.status": "enum[\"pending\",\"passed\",\"failed\"]"
+  }
+}

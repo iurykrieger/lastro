@@ -1,8 +1,8 @@
 {
   "name": "Bootstrap the checkout",
   "slug": "bootstrap-checkout",
-  "description": "The use cases the checkout implements today, read from its code.",
-  "useCases": [
+  "description": "The features the checkout implements today, read from its code.",
+  "features": [
     {
       "slug": "charge-shipping",
       "change": "add",

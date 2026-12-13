@@ -31,7 +31,7 @@ public class RunProofsTests
     private static string Done(int a) => $$"""{"op":"ite","args":[{"op":"eq","args":[{"var":"in.pc_{{a}}"},{"const":"done"}]},{"const":1},{"const":0}]}""";
 
     private static string Pf(string id, string check) =>
-        $$"""{"id":"P-001.PF-{{id}}","slug":"pf-{{id}}","name":"x","description":"x","intent":"P-001.I-01","useCase":"UC-001","model":"counter","subject":"counter","check":{{check}},"status":"pending"}""";
+        $$"""{"id":"P-001.PF-{{id}}","slug":"pf-{{id}}","name":"x","description":"x","intent":"P-001.I-01","feature":"F-001","model":"counter","subject":"counter","check":{{check}},"status":"pending"}""";
 
     private static HttpListener Serve(out string baseUrl)
     {

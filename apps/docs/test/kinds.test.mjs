@@ -19,7 +19,7 @@ test("the intent kinds example requires and hands over what the docs show", { sk
   answer.intents[0].kinds = ["logic"];
   answer.intents[3].kinds = ["ui"];
   const prose = readFileSync(join(example, "prose.md"), "utf8");
-  const p = reviewProposal(proposalFromExtraction({ id: "P-001", prose, submittedBy: "ana", useCases: [], policy: DEFAULT_POLICY }, answer), "ana").answer("D1", 1).approveAll().done();
-  const guides = { "docs/demonstrations/examples.md": "# Examples\nA table of inputs and fees." };
+  const p = reviewProposal(proposalFromExtraction({ id: "P-001", prose, submittedBy: "ana", features: [], policy: DEFAULT_POLICY }, answer), "ana").answer("D1", 1).approveAll().done();
+  const guides = { "docs/demonstrations/D-examples.md": "# Examples\nA table of inputs and fees." };
   assert.deepEqual(guidesFor(p, (path) => guides[path]), KINDS.guides);
 });

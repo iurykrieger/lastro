@@ -1,0 +1,49 @@
+{
+  "id": "P-apply-refuses-unless-proved.F-apply-proposal",
+  "slug": "apply-refuses-unless-proved",
+  "name": "Apply refuses unless proved",
+  "description": "apply goes through exactly when the proposal is approved, its baseline still matches and its last run passed.",
+  "intent": "P-use-cases-proposals-intents-proofs.I-34",
+  "model": "apply_rules",
+  "subject": "apply_rules",
+  "check": {
+    "kind": "clause",
+    "ensures": {
+      "op": "iff",
+      "args": [
+        {
+          "var": "out.applied"
+        },
+        {
+          "op": "and",
+          "args": [
+            {
+              "var": "in.approved"
+            },
+            {
+              "var": "in.sameBaseline"
+            },
+            {
+              "op": "eq",
+              "args": [
+                {
+                  "var": "in.run"
+                },
+                {
+                  "const": "passed"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "apply(proposal) refuses unless the proposal is approved and every proof, new and regression, passes"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

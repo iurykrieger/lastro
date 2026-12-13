@@ -78,11 +78,11 @@ function LangSwitch() {
   );
 }
 
-export function Layout({ section, children }: { section: "proposals" | "usecases"; children: ReactNode }) {
+export function Layout({ section, children }: { section: "proposals" | "features"; children: ReactNode }) {
   const t = useT();
   const nav = [
     { key: "proposals", label: t("Proposals", "Propostas") },
-    { key: "usecases", label: t("Features", "Features") },
+    { key: "features", label: t("Features", "Features") },
   ] as const;
   const link = (n: (typeof nav)[number], extra?: string) => (
     <a
@@ -99,7 +99,7 @@ export function Layout({ section, children }: { section: "proposals" | "usecases
   return (
     <div className="min-h-screen">
       <header className="sticky top-0 z-40 border-b bg-background/90 backdrop-blur">
-        <div className="flex h-14 items-center gap-2 px-4 sm:gap-3 lg:px-6">
+        <div className="flex min-h-14 flex-wrap items-center gap-x-2 gap-y-2 px-4 py-2 sm:h-14 sm:flex-nowrap sm:gap-x-3 sm:py-0 lg:px-6">
           <a href={href("proposals")} className="flex items-center gap-2 font-semibold">
             <span className="flex size-6 items-center justify-center rounded bg-brass text-[11px] font-bold text-white" aria-hidden>
               L

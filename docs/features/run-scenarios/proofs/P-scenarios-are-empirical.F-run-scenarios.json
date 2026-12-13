@@ -1,0 +1,33 @@
+{
+  "id": "P-scenarios-are-empirical.F-run-scenarios",
+  "slug": "scenarios-are-empirical",
+  "name": "Scenarios are empirical evidence",
+  "description": "A scenario counts as empirical evidence for its intent.",
+  "model": "scenario_run",
+  "subject": "scenario_run",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "neq",
+      "args": [
+        {
+          "var": "in.subject"
+        },
+        {
+          "const": "none"
+        }
+      ]
+    },
+    "ensures": {
+      "var": "out.empirical"
+    },
+    "assumptions": []
+  },
+  "because": [
+    "Each scenario runs the code on its concrete input",
+    "Scenarios are empirical evidence"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

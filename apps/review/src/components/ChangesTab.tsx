@@ -1,13 +1,13 @@
 import { useMemo } from "react";
 import { ArrowLeft, ArrowRight, CircleX, Hourglass, Quote } from "lucide-react";
-import type { ProofEntry, Proposal, ProposalIntent, UseCaseChange } from "@lastro/sdk";
+import type { ProofEntry, Proposal, ProposalIntent, FeatureChange } from "@lastro/sdk";
 import { Button } from "@lastro/ui/components/ui/button";
 import { BehaviorPanel, useBehavior } from "@/components/BehaviorPanel";
 import { IntentCard } from "@/components/IntentCard";
 import { KindChips } from "@/components/IntentKinds";
 import { DemonstrationTabs, needingSetup, useDemonstrations } from "@/components/Demonstrations";
 import { Dot, IdPill, MenuAndContent, MenuLink } from "@/components/Menu";
-import { FeatureTools } from "@/components/UseCaseChange";
+import { FeatureTools } from "@/components/FeatureChange";
 import { useT, plural } from "@/lib/i18n";
 import { actedOn, shortId, toneOf } from "@/lib/review";
 import { href } from "@/lib/router";
@@ -27,12 +27,12 @@ export const featurePath = (p: Proposal, uc?: string, intent?: string) =>
   `proposals/${p.id}/features${uc ? `/${uc}` : ""}${intent ? `/${shortId(intent)}` : ""}`;
 
 /** The intents of a feature, in the proposal's order. */
-const intentsOf = (p: Proposal, c: UseCaseChange) => c.intents.map((id) => p.intents.find((i) => i.id === id)).filter((i): i is ProposalIntent => !!i);
+const intentsOf = (p: Proposal, c: FeatureChange) => c.intents.map((id) => p.intents.find((i) => i.id === id)).filter((i): i is ProposalIntent => !!i);
 
 /** Every intent in the menu's order: features in order, then their intents. */
-export const menuOrder = (p: Proposal) => p.useCases.flatMap((c) => intentsOf(p, c));
+export const menuOrder = (p: Proposal) => p.features.flatMap((c) => intentsOf(p, c));
 
-function Lines({ p, c, lines, mark }: { p: Proposal; c: UseCaseChange; lines: Line[]; mark?: string }) {
+function Lines({ p, c, lines, mark }: { p: Proposal; c: FeatureChange; lines: Line[]; mark?: string }) {
   const t = useT();
   if (!lines.length) return <p className="text-sm text-muted-foreground">{t("No description.", "Sem descrição.")}</p>;
   return (
@@ -60,7 +60,7 @@ function Lines({ p, c, lines, mark }: { p: Proposal; c: UseCaseChange; lines: Li
         return (
           <li key={n} data-kind={l.kind} data-intent={l.intent}>
             {l.intent ? (
-              <a href={href(featurePath(p, c.useCase, l.intent))} className={cn(cls, "hover:brightness-95")} data-testid="diff-line" title={t("Open the intent that changed this line", "Abrir a intent que mudou esta linha")}>
+              <a href={href(featurePath(p, c.feature, l.intent))} className={cn(cls, "hover:brightness-95")} data-testid="diff-line" title={t("Open the intent that changed this line", "Abrir a intent que mudou esta linha")}>
                 {body}
               </a>
             ) : (
@@ -73,7 +73,7 @@ function Lines({ p, c, lines, mark }: { p: Proposal; c: UseCaseChange; lines: Li
   );
 }
 
-function useDiff(p: Proposal, c: UseCaseChange) {
+function useDiff(p: Proposal, c: FeatureChange) {
   return useMemo(
     () => featureDiff(c.change === "add" ? undefined : c.before, c.change === "remove" ? undefined : c.after, intentsOf(p, c).map((i) => ({ id: i.id, text: `${i.description} ${i.source.quote}`, ...(i.sentence ? { sentence: i.sentence } : {}) }))),
     [p, c],
@@ -81,7 +81,7 @@ function useDiff(p: Proposal, c: UseCaseChange) {
 }
 
 /** One demonstration per feature, composed from its intents' demonstrations; it waits until every intent has its own. */
-function GlobalDemonstration({ p, c }: { p: Proposal; c: UseCaseChange }) {
+function GlobalDemonstration({ p, c }: { p: Proposal; c: FeatureChange }) {
   const t = useT();
   const { data } = useWorkspace();
   const { set } = useDemonstrations(p);
@@ -91,10 +91,10 @@ function GlobalDemonstration({ p, c }: { p: Proposal; c: UseCaseChange }) {
   const missing = set
     ? its.filter((i) => !set.demonstrations.some((d) => d.intent === i.id && d.status === "built"))
     : its.filter((i) => !(i.views?.length ?? 0) && !p.proofs.some((pf) => pf.intent === i.id));
-  const globals = (set?.demonstrations ?? []).filter((d) => d.intent === "" && d.useCase === c.useCase);
+  const globals = (set?.demonstrations ?? []).filter((d) => d.intent === "" && d.feature === c.feature);
   return (
-    <section className="grid gap-2 rounded-lg border bg-card p-4" aria-labelledby={`${c.useCase}-demo`} data-testid="global-demonstration">
-      <h3 id={`${c.useCase}-demo`} className="type-name">
+    <section className="grid gap-2 rounded-lg border bg-card p-4" aria-labelledby={`${c.feature}-demo`} data-testid="global-demonstration">
+      <h3 id={`${c.feature}-demo`} className="type-name">
         {t("Demonstration of the whole feature", "Demonstração da feature inteira")}
       </h3>
       {missing.length ? (
@@ -120,15 +120,15 @@ function GlobalDemonstration({ p, c }: { p: Proposal; c: UseCaseChange }) {
   );
 }
 
-function FeatureView({ p, c }: { p: Proposal; c: UseCaseChange }) {
+function FeatureView({ p, c }: { p: Proposal; c: FeatureChange }) {
   const t = useT();
   const { reviewer } = useWorkspace();
   const lines = useDiff(p, c);
   const its = intentsOf(p, c);
   return (
-    <div className="grid gap-4" data-testid="feature-view" data-feature={c.useCase}>
+    <div className="grid gap-4" data-testid="feature-view" data-feature={c.feature}>
       <section className="relative grid gap-3 rounded-xl border bg-card p-4" aria-labelledby="feature-name">
-        <IdPill id={c.useCase} className="absolute right-3 top-3" />
+        <IdPill id={c.feature} className="absolute right-3 top-3" />
         <p className="type-meta pr-20" data-count>
           {t("Feature", "Feature")} · {plural(t, its.length, ["intent", "intents"], ["intent", "intents"])}
         </p>
@@ -140,7 +140,7 @@ function FeatureView({ p, c }: { p: Proposal; c: UseCaseChange }) {
       <GlobalDemonstration p={p} c={c} />
       <section className="grid gap-2 sm:grid-cols-2" aria-label={t("Intents of this feature", "Intents desta feature")}>
         {its.map((i) => (
-          <a key={i.id} href={href(featurePath(p, c.useCase, i.id))} className="relative grid gap-1 rounded-lg border bg-card p-3 hover:bg-accent/50" data-testid="feature-intent">
+          <a key={i.id} href={href(featurePath(p, c.feature, i.id))} className="relative grid gap-1 rounded-lg border bg-card p-3 hover:bg-accent/50" data-testid="feature-intent">
             <IdPill id={shortId(i.id)} className="absolute right-2 top-2" />
             <span className="flex items-center gap-2 pr-14 font-medium">
               <Dot tone={toneOf(p, i, reviewer)} label={t(...TONE_LABEL[toneOf(p, i, reviewer)])} />
@@ -154,7 +154,7 @@ function FeatureView({ p, c }: { p: Proposal; c: UseCaseChange }) {
   );
 }
 
-function IntentView({ p, c, it, proofs }: { p: Proposal; c: UseCaseChange; it: ProposalIntent; proofs: Map<string, ProofEntry> }) {
+function IntentView({ p, c, it, proofs }: { p: Proposal; c: FeatureChange; it: ProposalIntent; proofs: Map<string, ProofEntry> }) {
   const t = useT();
   const lines = useDiff(p, c).filter((l) => l.intent === it.id);
   const order = menuOrder(p);
@@ -164,13 +164,13 @@ function IntentView({ p, c, it, proofs }: { p: Proposal; c: UseCaseChange; it: P
   return (
     <div className="grid gap-4" data-testid="intent-view" data-intent={it.id}>
       <div className="flex flex-wrap items-center gap-2">
-        <a href={href(featurePath(p, c.useCase))} className="flex items-center gap-1 text-sm text-muted-foreground hover:underline">
+        <a href={href(featurePath(p, c.feature))} className="flex items-center gap-1 text-sm text-muted-foreground hover:underline">
           <ArrowLeft className="size-4" aria-hidden /> {c.name}
         </a>
         <span className="ml-auto" />
         {next ? (
           <Button asChild size="sm" variant="outline">
-            <a href={href(featurePath(p, next.useCase, next.id))} data-testid="next-intent">
+            <a href={href(featurePath(p, next.feature, next.id))} data-testid="next-intent">
               {t("Next intent", "Próxima intent")} <ArrowRight aria-hidden />
             </a>
           </Button>
@@ -214,7 +214,7 @@ export function ChangesTab({ p, uc, intent, proofs }: { p: Proposal; uc?: string
   const t = useT();
   const { reviewer } = useWorkspace();
   const it = intent ? p.intents.find((i) => i.id === intent || shortId(i.id) === intent) : undefined;
-  const c = p.useCases.find((x) => x.useCase === (it?.useCase ?? uc)) ?? p.useCases[0];
+  const c = p.features.find((x) => x.feature === (it?.feature ?? uc)) ?? p.features[0];
   const acted = p.intents.filter((i) => actedOn(p, i, reviewer)).length;
   const demoSet = useDemonstrations(p).set;
   const setupCount = needingSetup(demoSet).length;
@@ -239,15 +239,15 @@ export function ChangesTab({ p, uc, intent, proofs }: { p: Proposal; uc?: string
         </p>
       )}
       <ul className="grid gap-1">
-        {p.useCases.map((f) => {
-          const open = f.useCase === c?.useCase;
+        {p.features.map((f) => {
+          const open = f.feature === c?.feature;
           return (
-            <li key={f.useCase} className="grid gap-0.5" data-testid="menu-feature" data-feature={f.useCase}>
-              <MenuLink href={href(featurePath(p, f.useCase))} selected={open && !it}>
+            <li key={f.feature} className="grid gap-0.5" data-testid="menu-feature" data-feature={f.feature}>
+              <MenuLink href={href(featurePath(p, f.feature))} selected={open && !it}>
                 <span className="min-w-0 flex-1 truncate font-medium" title={f.name}>
                   {f.name}
                 </span>
-                <IdPill id={f.useCase} />
+                <IdPill id={f.feature} />
               </MenuLink>
               {open && (
                 <ul className="grid gap-0.5">
@@ -256,7 +256,7 @@ export function ChangesTab({ p, uc, intent, proofs }: { p: Proposal; uc?: string
                     const lacks = lacksRequired(i.kinds, (demoSet?.demonstrations ?? []).filter((d) => d.intent === i.id));
                     return (
                       <li key={i.id} data-testid="menu-intent" data-intent={i.id}>
-                        <MenuLink href={href(featurePath(p, f.useCase, i.id))} selected={it?.id === i.id} nested>
+                        <MenuLink href={href(featurePath(p, f.feature, i.id))} selected={it?.id === i.id} nested>
                           <Dot tone={tone} label={t(...TONE_LABEL[tone])} />
                           <span className="min-w-0 flex-1 truncate" title={i.name}>
                             {i.name}

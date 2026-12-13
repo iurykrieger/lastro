@@ -127,7 +127,7 @@ func TestDemonstrateMatchesTheTSCLI(t *testing.T) {
 			missing = ""
 		}
 		return obj{
-			{"intent", intent}, {"useCase", "UC-001"}, {"kind", kind}, {"title", "Fee by subtotal"}, {"status", status},
+			{"intent", intent}, {"feature", "F-001"}, {"kind", kind}, {"title", "Fee by subtotal"}, {"status", status},
 			{"before", []string{}}, {"after", append([]string{}, files...)}, {"rows", rows}, {"tools", []string{"code"}},
 			{"steps", []any{obj{{"step", "read the fee rule"}, {"ok", status == "built"}, {"missing", missing}}}},
 		}

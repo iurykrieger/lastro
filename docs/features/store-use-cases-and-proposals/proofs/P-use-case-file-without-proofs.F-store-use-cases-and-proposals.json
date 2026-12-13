@@ -1,0 +1,44 @@
+{
+  "id": "P-use-case-file-without-proofs.F-store-use-cases-and-proposals",
+  "slug": "use-case-file-without-proofs",
+  "name": "Feature files carry no proofs",
+  "description": "A feature file written by the workspace has no proofs list.",
+  "intent": "P-proofs-folder.I-02",
+  "model": "proof_files",
+  "subject": "proof_files",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "or",
+      "args": [
+        {
+          "op": "not",
+          "args": [
+            {
+              "var": "in.legacy"
+            }
+          ]
+        },
+        {
+          "var": "in.rewrite"
+        }
+      ]
+    },
+    "ensures": {
+      "op": "not",
+      "args": [
+        {
+          "var": "out.embedded"
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "Feature files are written without a proofs list",
+    "Feature files are written without a proofs list"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

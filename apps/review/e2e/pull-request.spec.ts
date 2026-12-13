@@ -1,4 +1,4 @@
-// P-024: a proposal reviewed like a GitHub pull request (UC-102 to UC-105). No test writes a screenshot.
+// P-024: a proposal reviewed like a GitHub pull request (F-102 to F-105). No test writes a screenshot.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect, test } from "@playwright/test";
@@ -6,7 +6,7 @@ import { REVIEWER_PORTS, WORK_DIR, resetWorkspace } from "./fixture";
 
 test.beforeEach(() => resetWorkspace());
 
-const onDisk = () => JSON.parse(readFileSync(join(WORK_DIR, "proposals", "P-002-raise-free-shipping-threshold.json"), "utf8"));
+const onDisk = () => JSON.parse(readFileSync(join(WORK_DIR, "proposals", "P-002.json"), "utf8"));
 
 test("four tabs, each at its own address, and a header that says who wants to change what", async ({ page }) => {
   await page.goto("#/proposals/P-002");
@@ -49,7 +49,7 @@ test("the side menu lists the features with their intents and dots, and counts w
 });
 
 test("an intent shows only the feature's sentences it changes, and the feature view waits for every demonstration", async ({ page }) => {
-  await page.goto("#/proposals/P-002/features/UC-001");
+  await page.goto("#/proposals/P-002/features/F-001");
   const feature = page.getByTestId("feature-view");
   await expect(feature.getByTestId("global-waits")).toBeVisible();
   const lines = feature.getByTestId("diff-line");
@@ -110,7 +110,7 @@ test("the conversation shows the stack of pull requests with their checks and in
   await expect(prs.nth(1).getByTestId("pr-url")).toHaveAttribute("href", "https://github.com/acme/shop/pull/42");
   await expect(prs.nth(1).getByTestId("pr-url")).toHaveText("github.com/acme/shop/pull/42");
   await prs.nth(1).getByText("I-02").click();
-  await expect(page).toHaveURL(/#\/proposals\/P-003\/features\/UC-004\/I-02$/);
+  await expect(page).toHaveURL(/#\/proposals\/P-003\/features\/F-004\/I-02$/);
 
   await page.goto("#/proposals/P-002/conversation");
   await expect(page.getByTestId("pr-stack-empty")).toBeVisible();
@@ -131,12 +131,12 @@ test("the language switch shows the app's own words in Portuguese, keeps the cho
 });
 
 test("an intent's lines follow the sentence extraction recorded for it, not the words it shares (D5)", async ({ page }) => {
-  await page.goto("#/proposals/P-005/features/UC-001/I-02");
+  await page.goto("#/proposals/P-005/features/F-001/I-02");
   const own = page.locator('[data-testid="intent-view"][data-intent="P-005.I-02"] [data-testid="line-diff"] li');
   await expect(own).toHaveCount(1);
   await expect(own).toHaveAttribute("data-kind", "added");
   await expect(own).toContainText("every express order, pays 9.90");
-  await page.goto("#/proposals/P-005/features/UC-001/I-01");
+  await page.goto("#/proposals/P-005/features/F-001/I-01");
   const first = page.locator('[data-testid="intent-view"][data-intent="P-005.I-01"] [data-testid="line-diff"] li');
   await expect(first).toHaveCount(1);
   await expect(first).toHaveAttribute("data-kind", "removed");
@@ -178,8 +178,8 @@ test("the Runs tab lists the runs newest first, marks when each proof first pass
   await expect(page.getByTestId("troubleshooting")).toHaveCount(0);
 });
 
-test("no page says use case, in English or Portuguese, and ids are small pills beside names", async ({ page }) => {
-  const pages = ["#/proposals", "#/usecases", "#/usecases/UC-001", "#/proposals/P-002/conversation", "#/proposals/P-002/features", "#/proposals/P-002/features/UC-001", "#/proposals/P-002/features/UC-001/I-01", "#/proposals/P-002/proofs", "#/proposals/P-003/runs"];
+test("no page says feature, in English or Portuguese, and ids are small pills beside names", async ({ page }) => {
+  const pages = ["#/proposals", "#/features", "#/features/F-001", "#/proposals/P-002/conversation", "#/proposals/P-002/features", "#/proposals/P-002/features/F-001", "#/proposals/P-002/features/F-001/I-01", "#/proposals/P-002/proofs", "#/proposals/P-003/runs"];
   for (const lang of ["en", "pt"]) {
     await page.goto(pages[0]!);
     await page.getByLabel(/Language|Idioma/).selectOption(lang);
@@ -192,14 +192,14 @@ test("no page says use case, in English or Portuguese, and ids are small pills b
         copy.querySelectorAll('[data-testid="transcript"]').forEach((t) => t.remove());
         return copy.innerText;
       });
-      expect(own, `${lang} ${at}`).not.toMatch(/use cases?\b|casos? de uso/i);
+      expect(own, `${lang} ${at}`).not.toMatch(/features?\b|casos? de uso/i);
     }
   }
   await page.getByLabel(/Language|Idioma/).selectOption("en");
   // A feature's and an intent's id is a pill in the corner of its menu row and card, never in a heading.
-  await page.goto("#/proposals/P-002/features/UC-001/I-01");
+  await page.goto("#/proposals/P-002/features/F-001/I-01");
   const row = page.getByTestId("menu-feature").first();
-  await expect(row.getByTestId("id-pill").first()).toHaveText("UC-001");
+  await expect(row.getByTestId("id-pill").first()).toHaveText("F-001");
   await expect(page.locator('[data-testid="menu-intent"][data-intent="P-002.I-01"]').getByTestId("id-pill")).toHaveText("I-01");
   const view = page.getByTestId("intent-view");
   await expect(view.getByTestId("id-pill").first()).toHaveText("I-01");
@@ -208,8 +208,8 @@ test("no page says use case, in English or Portuguese, and ids are small pills b
 });
 
 test("Next intent crosses from a feature's last intent to the next feature's first", async ({ page }) => {
-  await page.goto("#/proposals/P-002/features/UC-001/I-02");
+  await page.goto("#/proposals/P-002/features/F-001/I-02");
   await page.getByTestId("intent-view").getByTestId("next-intent").click();
-  await expect(page).toHaveURL(/#\/proposals\/P-002\/features\/UC-003\/I-03$/);
+  await expect(page).toHaveURL(/#\/proposals\/P-002\/features\/F-003\/I-03$/);
   await expect(page.getByTestId("intent-view")).toHaveAttribute("data-intent", "P-002.I-03");
 });

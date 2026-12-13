@@ -1,0 +1,26 @@
+{
+  "name": "find_feature_search",
+  "inputs": {
+    "field": {
+      "type": "enum",
+      "values": [
+        "id",
+        "slug",
+        "name",
+        "description",
+        "proofName"
+      ]
+    },
+    "upper": {
+      "type": "bool"
+    }
+  },
+  "outputs": {
+    "matched": {
+      "type": "bool"
+    },
+    "othersHidden": {
+      "type": "bool"
+    }
+  }
+}

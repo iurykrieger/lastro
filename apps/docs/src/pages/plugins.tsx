@@ -47,7 +47,7 @@ export function PluginAgents() {
           <P>
             Ask the agent to set up Lastro (the <C>setup</C> skill). It drafts the <A to="concepts/spec">model</A> of the decision core with you, runs{" "}
             <C>lastro init</C>, and writes <C>.lastro/plugin.json</C>. If the repository already has code, ask it to bootstrap the repository (the{" "}
-            <C>bootstrap</C> skill): it reads the code and its history into the use cases you review first, see{" "}
+            <C>bootstrap</C> skill): it reads the code and its history into the features you review first, see{" "}
             <A to="bootstrap">Existing repositories</A>.
           </P>
         </Step>
@@ -57,7 +57,7 @@ export function PluginAgents() {
             denied with the steps: write the change as prose in <C>.lastro/proposals/&lt;slug&gt;.md</C>, run <C>lastro propose</C>, start your review (the{" "}
             <C>propose</C> skill). The agent answers the <A to="cli/llm">LLM handoff</A> with its own model. When Claude Code leaves plan mode, the plan is
             saved there as a draft right away. <C>lastro propose</C> turns the draft into a{" "}
-            <A to="concepts/proposals">proposal</A> named <C>P-001-&lt;slug&gt;</C>, with intents grouped by the use case they add, change or remove.
+            <A to="concepts/proposals">proposal</A> named <C>P-&lt;slug&gt;</C>, with intents grouped by the feature they add, change or remove.
           </P>
         </Step>
         <Step title="You review, like a pull request">
@@ -67,7 +67,7 @@ export function PluginAgents() {
             for example) or in your default browser. You answer each open decision there and approve, request changes to (amend) or reject each intent; the agent says
             where the review is and waits. An intent that replaces an existing proof is marked <C>⚠ replaces</C>, so you see which regression tests the change drops.
             With <C>--approvals 2</C>, the proposal waits for a second reviewer. When the UI cannot start (no Node.js, no free port), the agent asks you in the chat
-            instead and records only your answers with <C>lastro review P-001 --as you</C>; in Claude Code each of those commands shows a permission prompt, and that
+            instead and records only your answers with <C>lastro review P-shipping-fee --as you</C>; in Claude Code each of those commands shows a permission prompt, and that
             click is your approval.
           </P>
           <Code lang="text" title="the board, review pending" code={BOARDS.review} />
@@ -81,7 +81,7 @@ export function PluginAgents() {
         </Step>
         <Step title="The harness checks the implementation">
           <P>
-            When the agent stops, the <C>Stop</C> hook builds and runs <C>lastro prove</C>: the proposal's proofs and every proof of the existing use cases. Failing proofs block the stop and go back to the agent with their
+            When the agent stops, the <C>Stop</C> hook builds and runs <C>lastro prove</C>: the proposal's proofs and every proof of the existing features. Failing proofs block the stop and go back to the agent with their
             counterexamples, up to <C>maxIterations</C>; then you take over. The board shows each proof: <C>✓</C> proved, <C>≈</C> evidenced, <C>✗</C> violated,{" "}
             <C>!</C> weak or vacuous, <C>○</C> pending.
           </P>
@@ -91,7 +91,7 @@ export function PluginAgents() {
             sign-offs still due; the user gives them with <C>lastro review</C>, and the proposal is not proved until they are in.
           </P>
           <P>
-            Once every proof passes, <C>lastro apply</C> adds the proofs to their use cases and the change is done: the next source edit is a new proposal,
+            Once every proof passes, <C>lastro apply</C> adds the proofs to their features and the change is done: the next source edit is a new proposal,
             and the flow starts again with its own intents.
           </P>
         </Step>
@@ -181,19 +181,19 @@ export function PluginReviewApp() {
     <>
       <H1>Review app</H1>
       <Lead>
-        A web app to browse the use cases, their proofs and the proposals, and to review intents together, the way a team reviews a pull request. Intent review
-        replaces code review, so it gets the same tools: a diff per use case, approvals per reviewer, threads, and a merge box that says what still blocks.
+        A web app to browse the features, their proofs and the proposals, and to review intents together, the way a team reviews a pull request. Intent review
+        replaces code review, so it gets the same tools: a diff per feature, approvals per reviewer, threads, and a merge box that says what still blocks.
       </Lead>
 
       <H2>Run it</H2>
-      <Code lang="bash" title="from any repository with a .lastro/ workspace" code={`$ npx lastro ui P-001
+      <Code lang="bash" title="from any repository with a .lastro/ workspace" code={`$ npx lastro ui P-shipping-fee
 {
   "status": "ui",
-  "url": "http://127.0.0.1:5175/#/proposals/P-001",
+  "url": "http://127.0.0.1:5175/#/proposals/P-shipping-fee",
   "pid": 41302,
   "port": 5175,
   "reused": false,
-  "proposal": "P-001"
+  "proposal": "P-shipping-fee"
 }`} />
       <P>
         <C>lastro ui [&lt;P&gt;]</C> serves the app, built into the <C>lastro</C> package, on <C>127.0.0.1</C> only, on the first free port from 5175, and prints the
@@ -217,7 +217,7 @@ $ LASTRO_DIR=../shop/.lastro npm run review   # any other workspace`} />
         rows={[
           [
             "Proposals",
-            "Every proposal with its status, how many intents are settled, what blocks it, and how many intents wait for you. Search its text and intents, and filter by stage, waiting for me, submitter and use case; each choice shows its count, and the filters stay in the address, so a link shares the same list. Press / to search.",
+            "Every proposal with its status, how many intents are settled, what blocks it, and how many intents wait for you. Search its text and intents, and filter by stage, waiting for me, submitter and feature; each choice shows its count, and the filters stay in the address, so a link shares the same list. Press / to search.",
           ],
           ["Conversation", "The prose, the decisions to answer, the threads, and what the proposal does not promise."],
           [
@@ -233,15 +233,15 @@ $ LASTRO_DIR=../shop/.lastro npm run review   # any other workspace`} />
             "Every lastro prove run, newest first, with its time and how many proofs passed and failed; a grid of proofs by run that marks the run each proof first passed in and how many runs it took; and for a failing proof, its troubleshooting: the smallest failing case, what was expected and what happened, the likely cause, its history and the log, with Run again, Open the brief and Comment.",
           ],
           [
-            "Use cases",
-            "The application today: every use case, its regression proofs, its history, and the changes open proposals make to it. Search ids, names, behavior and proof names, and filter by proofs (proved, without proofs, failing), changing and proposal.",
+            "Features",
+            "The application today: every feature, its regression proofs, its history, and the changes open proposals make to it. Search ids, names, behavior and proof names, and filter by proofs (proved, without proofs, failing), changing and proposal.",
           ],
         ]}
       />
 
       <H2>Reviewing</H2>
       <P>
-        Approve, amend or reject each intent, answer each decision, and comment in threads. Rejecting or amending an intent makes its use case's after stale: write
+        Approve, amend or reject each intent, answer each decision, and comment in threads. Rejecting or amending an intent makes its feature's after stale: write
         it by hand (<C>Edit after</C>) or ask the LLM to recombine it from the remaining intents; either way those intents need review again. When nothing blocks,
         the app approves the proposal under its policy, as the CLI does, and the approved intents become the brief for whoever writes the code.
       </P>
@@ -279,7 +279,7 @@ $ LASTRO_DIR=../shop/.lastro npm run review   # any other workspace`} />
       <H2>Following the implementation</H2>
       <P>
         Once a proposal is approved and its proofs derived, each <C>lastro prove</C> appends its run to{" "}
-        <C>.lastro/proposals/&lt;id&gt;-&lt;slug&gt;.runs.jsonl</C>: when it ran, the commit and whether the tree had uncommitted changes, and every proof's
+        <C>.lastro/proposals/P-&lt;slug&gt;.runs.jsonl</C>: when it ran, the commit and whether the tree had uncommitted changes, and every proof's
         outcome. The Runs tab draws that history and updates as new runs land, so you can watch an agent's implementation converge, see which intent
         started passing when, spot a regression the moment it appears, and open the counterexample of any run to troubleshoot.
       </P>

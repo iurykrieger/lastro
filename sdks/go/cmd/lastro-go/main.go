@@ -48,12 +48,12 @@ const usage = `lastro-go <command> [options]
   init [--model <model.json>] [--subject <module>[#export]] [--approvals N] [--submitter-cannot-approve]
                                                 start a .lastro/ workspace (or add a model to it)
   propose <prose-file> [--section <heading>] [--as <submitter>] [--proposal <P>]
-                                                create a proposal and extract its intents against the use cases;
+                                                create a proposal and extract its intents against the features;
                                                 --proposal re-extracts an existing one and keeps its review
   status [<P>]                                  proposals with their status and stage, or one proposal's intents and pending items
   review <P> --as <name> <action> ...           approve <I..> | approve-all | amend <I> <text> [--kinds ui,logic] | reject <I> <note>
-                                                answer <D> <option> | comment <I|PF|UC|prose> <text> | reply <T> <text>
-                                                resolve <T> | rewrite <UC> <after> | recombine <UC> [instructions]
+                                                answer <D> <option> | comment <I|PF|F|prose> <text> | reply <T> <text>
+                                                resolve <T> | rewrite <F> <after> | recombine <F> [instructions]
                                                 after the proof run: signoff <I> | request-changes <I> <note>
                                                 accept <U>
   explore [<request.json>]                      explore a state machine over a recorded step table (stdin without a
@@ -67,21 +67,21 @@ const usage = `lastro-go <command> [options]
                                                 those again, --setup sets the repository's tools up first, --skip
                                                 marks failed ones as skipped
   derive <P>                                    derive the pending proofs of the approved intents
-  derive --usecases [UC-003,UC-016]             derive proofs straight from the established use cases (default:
-                                                every use case with no passed proof) into .lastro/proof/
+  derive --features [F-003,F-016]               derive proofs straight from the established features (default:
+                                                every feature with no passed proof) into each feature's proofs/
   prove [<P>] --cmd "<command>" | --table rows.json [--prover path/to/lastro-prove] [--stream]
-                                                run its proofs and every use case's proofs (regression);
+                                                run its proofs and every feature's proofs (regression);
                                                 writes the receipt next to the proposal
-  prove --usecases --cmd "<command>" | --table rows.json
-                                                run the use cases' pending proofs with every passed one; a pending
+  prove --features --cmd "<command>" | --table rows.json
+                                                run the features' pending proofs with every passed one; a pending
                                                 proof that passes becomes a regression test
   derive --quotes                               link every established proof with no quotes to the words it checks
                                                 (only the quotes change; checks and verdicts stay)
   show <proof-id> [--json]                      print one proof in the readable notation (from a proposal or
-                                                from .lastro/proof/); --json adds each line's quote
+                                                from a feature's proofs/); --json adds each line's quote
   feedback <P>                                  the last run's failures, as a brief for whoever writes the code
-  apply <P>                                     write the proofs to .lastro/proof/ and sync .lastro/usecases/
-  regress --cmd "<command>" | --table rows.json run every use case's passed proofs alone
+  apply <P>                                     sync .lastro/features/ and write the proofs into each feature's proofs/
+  regress --cmd "<command>" | --table rows.json run every feature's passed proofs alone
 
   whoami                                        the reviewer Lastro would use on this machine: name, avatar and source
                                                 (env, claude, codex, git or none), as JSON
@@ -259,8 +259,6 @@ func (w workspace) config() (config, error) {
 		return config{}, fail(2, kv{"error", fmt.Sprintf("no workspace at %s: run `lastro-go init --model model.json`", w.dir)})
 	}
 	var raw struct {
-		Models   json.RawMessage `json:"models"`
-		Model    *lastro.Model   `json:"model"`
 		Subjects json.RawMessage `json:"subjects"`
 		Review   *struct {
 			Approvals           *int  `json:"approvals"`
@@ -272,26 +270,33 @@ func (w workspace) config() (config, error) {
 		return config{}, err
 	}
 	c := config{models: map[string]lastro.Model{}, machines: map[string]lastro.MachineModel{}, modelRaw: map[string]json.RawMessage{}, subjects: raw.Subjects, review: lastro.ReadPolicy(raw.Review, raw.RequiredApprovals)}
-	if len(raw.Models) > 0 {
-		if err := json.Unmarshal(raw.Models, &c.modelRaw); err != nil {
-			return config{}, err
+	// The models live one per file in docs/models/M-<name>.json, in file-name order.
+	for _, f := range listJSON(w.doc("models")) {
+		if !strings.HasPrefix(f, "M-") {
+			continue
 		}
-		for name, m := range c.modelRaw {
-			if lastro.IsMachine(m) {
-				var mm lastro.MachineModel
-				if err := json.Unmarshal(m, &mm); err != nil {
-					return config{}, err
-				}
-				c.machines[name] = mm
-				continue
-			}
-			var mo lastro.Model
-			if err := json.Unmarshal(m, &mo); err != nil {
+		m := mustRaw(w.doc("models", f))
+		var named struct {
+			Name string `json:"name"`
+		}
+		if err := json.Unmarshal(m, &named); err != nil {
+			return config{}, fmt.Errorf("%s: %w", f, err)
+		}
+		c.modelRaw[named.Name] = m
+		c.modelOrder = append(c.modelOrder, named.Name)
+		if lastro.IsMachine(m) {
+			var mm lastro.MachineModel
+			if err := json.Unmarshal(m, &mm); err != nil {
 				return config{}, err
 			}
-			c.models[name] = mo
+			c.machines[named.Name] = mm
+			continue
 		}
-		c.modelOrder = lastro.ObjectKeys(raw.Models)
+		var mo lastro.Model
+		if err := json.Unmarshal(m, &mo); err != nil {
+			return config{}, err
+		}
+		c.models[named.Name] = mo
 	}
 	var all map[string]json.RawMessage
 	if readJSON(w.file("config.json"), &all) == nil {
@@ -300,14 +305,10 @@ func (w workspace) config() (config, error) {
 			_ = json.Unmarshal(d, c.drivers)
 		}
 		for _, k := range lastro.ObjectKeys(mustRaw(w.file("config.json"))) {
-			if k != "models" && k != "model" && k != "subjects" && k != "review" && k != "requiredApprovals" {
+			if k == "drivers" || k == "smt" || k == "docs" {
 				c.rest = append(c.rest, kv{k, all[k]})
 			}
 		}
-	}
-	if raw.Model != nil && c.models[raw.Model.Name].Name == "" {
-		c.models[raw.Model.Name] = *raw.Model // the v0 `model` key is still read
-		c.modelOrder = append(c.modelOrder, raw.Model.Name)
 	}
 	if len(c.subjects) == 0 || string(c.subjects) == "null" {
 		c.subjects = json.RawMessage("{}")
@@ -316,7 +317,7 @@ func (w workspace) config() (config, error) {
 	return c, nil
 }
 
-// guidesFolder is .lastro/config.json's demonstrations.guides (P-025), or the default docs/demonstrations.
+// guidesFolder is .lastro/config.json's demonstrations.guides (P-025), or <docs>/demonstrations (P-026).
 func (w workspace) guidesFolder() string {
 	var raw struct {
 		Demonstrations *struct {
@@ -325,6 +326,12 @@ func (w workspace) guidesFolder() string {
 	}
 	if w.exists() && readJSON(w.file("config.json"), &raw) == nil && raw.Demonstrations != nil && raw.Demonstrations.Guides != "" {
 		return raw.Demonstrations.Guides
+	}
+	var c struct {
+		Docs string `json:"docs"`
+	}
+	if w.exists() && readJSON(w.file("config.json"), &c) == nil && c.Docs != "" {
+		return c.Docs + "/demonstrations"
 	}
 	return lastro.DefaultGuidesFolder
 }
@@ -342,16 +349,81 @@ func (w workspace) readGuide(path string) (string, bool) {
 	return string(b), true
 }
 
+// writeConfig writes config.json (without the models) and each model to docs/models/M-<name>.json, deleting the
+// model files it no longer has.
 func (w workspace) writeConfig(c config) error {
-	models := obj{}
+	keep := map[string]bool{}
 	for _, n := range c.modelOrder {
-		if m, ok := c.models[n]; ok {
-			models = append(models, kv{n, m})
-		} else {
-			models = append(models, kv{n, c.modelRaw[n]})
+		var m any = c.modelRaw[n]
+		if mo, ok := c.models[n]; ok {
+			m = mo
+		}
+		keep["M-"+n+".json"] = true
+		if err := writeJSON(w.doc("models", "M-"+n+".json"), m); err != nil {
+			return err
 		}
 	}
-	return writeJSON(w.file("config.json"), append(obj{{"models", models}, {"subjects", c.subjects}, {"review", c.review}}, c.rest...))
+	for _, f := range listJSON(w.doc("models")) {
+		if strings.HasPrefix(f, "M-") && !keep[f] {
+			_ = os.Remove(w.doc("models", f))
+		}
+	}
+	return writeJSON(w.file("config.json"), append(obj{{"subjects", c.subjects}, {"review", c.review}}, c.rest...))
+}
+
+// root is the folder that holds the workspace; docs/ is next to .lastro/.
+func (w workspace) root() string {
+	abs, _ := filepath.Abs(w.dir)
+	return filepath.Dir(abs)
+}
+
+// doc is a path inside the versioned docs folder (docs/, or the one config.json names).
+func (w workspace) doc(parts ...string) string {
+	name := "docs"
+	var c struct {
+		Docs string `json:"docs"`
+	}
+	if readJSON(w.file("config.json"), &c) == nil && c.Docs != "" {
+		name = c.Docs
+	}
+	return filepath.Join(append([]string{w.root(), name}, parts...)...)
+}
+
+// initDocs starts the docs folder (an empty feature map) and keeps the rest of the workspace out of git: config.json
+// stays versioned.
+func (w workspace) initDocs() error {
+	if !exists(w.doc("features", "index.json")) {
+		if err := writeJSON(w.doc("features", "index.json"), featureIndex(nil)); err != nil {
+			return err
+		}
+	}
+	for _, sub := range []string{"proposals", "models", "demonstrations"} {
+		if err := os.MkdirAll(w.doc(sub), 0o755); err != nil {
+			return err
+		}
+	}
+	path := filepath.Join(w.root(), ".gitignore")
+	have, _ := os.ReadFile(path)
+	lines := strings.Split(strings.ReplaceAll(string(have), "\r\n", "\n"), "\n")
+	base := filepath.Base(w.dir)
+	missing := []string{}
+	for _, l := range []string{base + "/*", "!" + base + "/config.json"} {
+		found := false
+		for _, x := range lines {
+			found = found || x == l
+		}
+		if !found {
+			missing = append(missing, l)
+		}
+	}
+	if len(missing) == 0 {
+		return nil
+	}
+	text := string(have)
+	if text != "" && !strings.HasSuffix(text, "\n") {
+		text += "\n"
+	}
+	return os.WriteFile(path, []byte(text+strings.Join(missing, "\n")+"\n"), 0o644)
 }
 
 // drivers runs driven scenarios and properties through the configured drivers, from the folder that holds .lastro/.
@@ -386,90 +458,185 @@ type proofFile struct {
 	proof lastro.ProofEntry
 }
 
-// proofFiles is every proof file in .lastro/proof/, in file-name order.
+// featureDirPattern is a feature folder's name: its slug.
+var featureDirPattern = regexp.MustCompile(`^[a-z0-9]+(-[a-z0-9]+)*$`)
+
+// featureDir is a feature's folder, docs/features/<slug>/.
+func (w workspace) featureDir(slug string) string { return w.doc("features", slug) }
+
+// featureDirs lists the feature folders in name order. Features are flat: only <slug>/F-<slug>.json directly under
+// features/ counts.
+func (w workspace) featureDirs() []string {
+	entries, err := os.ReadDir(w.doc("features"))
+	if err != nil {
+		return nil
+	}
+	out := []string{}
+	for _, e := range entries {
+		if e.IsDir() && featureDirPattern.MatchString(e.Name()) && exists(w.doc("features", e.Name(), "F-"+e.Name()+".json")) {
+			out = append(out, e.Name())
+		}
+	}
+	sort.Strings(out)
+	return out
+}
+
+// mapEntry is one feature in docs/features/index.json, the feature map.
+type mapEntry struct {
+	ID        string           `json:"id"`
+	Slug      string           `json:"slug"`
+	Name      string           `json:"name"`
+	Surfaces  []lastro.Surface `json:"surfaces"`
+	DependsOn []string         `json:"dependsOn"`
+}
+
+// featureIndex is the feature map: every feature in id order with its surfaces and dependencies.
+func featureIndex(entries []mapEntry) obj {
+	sort.Slice(entries, func(i, j int) bool { return entries[i].ID < entries[j].ID })
+	list := []obj{}
+	for _, e := range entries {
+		surfaces := e.Surfaces
+		if surfaces == nil {
+			surfaces = []lastro.Surface{}
+		}
+		deps := e.DependsOn
+		if deps == nil {
+			deps = []string{}
+		}
+		list = append(list, obj{{"id", e.ID}, {"slug", e.Slug}, {"name", e.Name}, {"surfaces", surfaces}, {"dependsOn", deps}})
+	}
+	return obj{{"features", list}}
+}
+
+// featureMap reads docs/features/index.json.
+func (w workspace) featureMap() []mapEntry {
+	var m struct {
+		Features []mapEntry `json:"features"`
+	}
+	_ = readJSON(w.doc("features", "index.json"), &m)
+	return m.Features
+}
+
+// writeMapEntry sets (or, with remove, deletes) one feature's entry in the map.
+func (w workspace) writeMapEntry(e mapEntry, remove bool) error {
+	out := []mapEntry{}
+	for _, x := range w.featureMap() {
+		if x.ID != e.ID {
+			out = append(out, x)
+		}
+	}
+	if !remove {
+		out = append(out, e)
+	}
+	return writeJSON(w.doc("features", "index.json"), featureIndex(out))
+}
+
+// proofFiles is every proof file of every feature, in folder and file-name order. A proof belongs to the feature
+// whose folder holds it.
 func (w workspace) proofFiles() ([]proofFile, error) {
 	out := []proofFile{}
-	for _, f := range listJSON(w.file("proof")) {
-		var pr lastro.ProofEntry
-		if err := readJSON(w.file("proof", f), &pr); err != nil {
-			return nil, fmt.Errorf("%s: %w", f, err)
+	for _, d := range w.featureDirs() {
+		var u lastro.Feature
+		if err := readJSON(w.doc("features", d, "F-"+d+".json"), &u); err != nil {
+			return nil, fmt.Errorf("%s: %w", d, err)
 		}
-		out = append(out, proofFile{w.file("proof", f), pr})
+		for _, f := range listJSON(w.doc("features", d, "proofs")) {
+			var pr lastro.ProofEntry
+			if err := readJSON(w.doc("features", d, "proofs", f), &pr); err != nil {
+				return nil, fmt.Errorf("%s: %w", f, err)
+			}
+			pr.Feature = u.ID
+			out = append(out, proofFile{w.doc("features", d, "proofs", f), pr})
+		}
 	}
 	return out, nil
 }
 
-// useCases reads every use case with its proofs from .lastro/proof/. A use case file that still carries a
-// `proofs` list (written before proofs had their own files) is read as before; a proof file with the same id wins.
-func (w workspace) useCases() ([]lastro.UseCase, error) {
+// features reads every feature from its folder, with the proofs in its proofs/ and its links from the map.
+func (w workspace) features() ([]lastro.Feature, error) {
 	files, err := w.proofFiles()
 	if err != nil {
 		return nil, err
 	}
-	out := []lastro.UseCase{}
-	for _, f := range listJSON(w.file("usecases")) {
-		var u lastro.UseCase
-		if err := readJSON(w.file("usecases", f), &u); err != nil {
-			return nil, fmt.Errorf("%s: %w", f, err)
+	links := map[string]mapEntry{}
+	for _, e := range w.featureMap() {
+		links[e.ID] = e
+	}
+	out := []lastro.Feature{}
+	for _, d := range w.featureDirs() {
+		var u lastro.Feature
+		if err := readJSON(w.doc("features", d, "F-"+d+".json"), &u); err != nil {
+			return nil, fmt.Errorf("%s: %w", d, err)
 		}
-		own := []lastro.ProofEntry{}
-		ids := map[string]bool{}
+		if l, ok := links[u.ID]; ok {
+			if len(l.Surfaces) > 0 {
+				u.Surfaces = l.Surfaces
+			}
+			if len(l.DependsOn) > 0 {
+				u.DependsOn = l.DependsOn
+			}
+		}
+		u.Proofs = []lastro.ProofEntry{}
 		for _, x := range files {
-			if x.proof.UseCase == u.ID {
-				own = append(own, x.proof)
-				ids[x.proof.ID] = true
+			if x.proof.Feature == u.ID {
+				u.Proofs = append(u.Proofs, x.proof)
 			}
 		}
-		proofs := []lastro.ProofEntry{}
-		for _, x := range u.Proofs {
-			if !ids[x.ID] {
-				proofs = append(proofs, x)
-			}
-		}
-		u.Proofs = append(proofs, own...)
 		out = append(out, u)
 	}
 	return out, nil
 }
 
-// writeUseCase writes a use case without its proofs, each proof to its own file, and deletes the files of the
-// proofs it no longer has.
-func (w workspace) writeUseCase(u lastro.UseCase) error {
+// writeFeature writes a feature's folder: F-<slug>.json, each proof to proofs/, deleting the proof files it no
+// longer has; then its entry in the map.
+func (w workspace) writeFeature(u lastro.Feature) error {
 	history := u.History
 	if history == nil {
 		history = []string{}
 	}
-	if err := writeJSON(w.file("usecases", lastro.FileNameOf(u.ID, u.Slug)), obj{{"id", u.ID}, {"slug", u.Slug}, {"name", u.Name}, {"description", u.Description}, {"history", history}}); err != nil {
+	dir := w.featureDir(u.Slug)
+	if err := writeJSON(filepath.Join(dir, "F-"+u.Slug+".json"), featureFile(u, history)); err != nil {
 		return err
 	}
 	keep := map[string]bool{}
 	for _, pr := range u.Proofs {
-		path := w.file("proof", lastro.FileNameOf(pr.ID, pr.Slug))
+		path := filepath.Join(dir, "proofs", lastro.FileNameOf(pr.ID))
 		keep[path] = true
-		if err := writeJSON(path, pr); err != nil {
+		if err := writeJSON(path, lastro.ProofFile(pr)); err != nil {
 			return err
 		}
 	}
-	files, err := w.proofFiles()
-	if err != nil {
-		return err
+	for _, f := range listJSON(filepath.Join(dir, "proofs")) {
+		if path := filepath.Join(dir, "proofs", f); !keep[path] {
+			_ = os.Remove(path)
+		}
 	}
-	for _, x := range files {
-		if x.proof.UseCase == u.ID && !keep[x.path] {
-			_ = os.Remove(x.path)
+	return w.writeMapEntry(mapEntry{u.ID, u.Slug, u.Name, u.Surfaces, u.DependsOn}, false)
+}
+
+// removeFeature deletes a feature's whole folder, its proofs and demonstrations with it, and its entry in the map.
+func (w workspace) removeFeature(u lastro.Feature) {
+	_ = os.RemoveAll(w.featureDir(u.Slug))
+	_ = w.writeMapEntry(mapEntry{ID: u.ID}, true)
+}
+
+// writeDemonstrations replaces a feature's demonstrations/ with these files (the after of the proposal that changed it).
+func (w workspace) writeDemonstrations(slug string, files []string) error {
+	dir := filepath.Join(w.featureDir(slug), "demonstrations")
+	_ = os.RemoveAll(dir)
+	for _, f := range files {
+		b, err := os.ReadFile(f)
+		if err != nil {
+			return err
+		}
+		if err := os.MkdirAll(dir, 0o755); err != nil {
+			return err
+		}
+		if err := os.WriteFile(filepath.Join(dir, filepath.Base(f)), b, 0o644); err != nil {
+			return err
 		}
 	}
 	return nil
-}
-
-func (w workspace) removeUseCase(u lastro.UseCase) {
-	_ = os.Remove(w.file("usecases", lastro.FileNameOf(u.ID, u.Slug)))
-	files, _ := w.proofFiles()
-	for _, x := range files {
-		if x.proof.UseCase == u.ID {
-			_ = os.Remove(x.path)
-		}
-	}
 }
 
 func (w workspace) proposals() ([]lastro.Proposal, error) {
@@ -488,20 +655,7 @@ func (w workspace) proposals() ([]lastro.Proposal, error) {
 	return out, nil
 }
 
-var proposalFile = regexp.MustCompile(`^(P-\d+)-`)
-
-func (w workspace) nextProposalID() string {
-	ids := []string{}
-	entries, _ := os.ReadDir(w.file("proposals"))
-	for _, e := range entries {
-		if m := proposalFile.FindStringSubmatch(e.Name()); m != nil {
-			ids = append(ids, m[1])
-		}
-	}
-	return lastro.NextID("P", ids)
-}
-
-// proposal finds a proposal by id ("P-001", "1") or slug; without one, the latest that is not applied or closed.
+// proposal finds a proposal by id ("P-<slug>") or slug; without one, the latest that is not applied or closed.
 func (w workspace) proposal(ref string) (lastro.Proposal, error) {
 	all, err := w.proposals()
 	if err != nil {
@@ -515,23 +669,25 @@ func (w workspace) proposal(ref string) (lastro.Proposal, error) {
 		}
 		return lastro.Proposal{}, fail(2, kv{"error", "no open proposal: run `lastro-go propose <prose-file>`"})
 	}
-	id := ref
-	if n, err := strconv.Atoi(ref); err == nil && n >= 0 {
-		id = fmt.Sprintf("P-%03d", n)
-	}
 	for _, p := range all {
-		if p.ID == id || p.Slug == ref {
+		if p.ID == ref || p.Slug == ref {
 			return p, nil
 		}
 	}
 	return lastro.Proposal{}, fail(2, kv{"error", "no proposal " + ref})
 }
 
+// proposalPath is a proposal's local file (.lastro/proposals/P-<slug><ext>); its prose, ".md", is the versioned
+// docs/proposals/P-<slug>.md.
 func (w workspace) proposalPath(p lastro.Proposal, ext string) string {
-	return w.file("proposals", p.ID+"-"+p.Slug+ext)
+	if ext == ".md" {
+		return w.doc("proposals", p.ID+".md")
+	}
+	return w.file("proposals", p.ID+ext)
 }
 
-// writeProposal writes a proposal, and logs its stage in <id>-<slug>.stages.jsonl when the stage changed (P-017).
+// writeProposal writes a proposal and its Markdown, and logs its stage in P-<slug>.stages.jsonl when the stage
+// changed (P-017).
 func (w workspace) writeProposal(p lastro.Proposal) error {
 	path := w.proposalPath(p, ".json")
 	var before *lastro.Proposal
@@ -540,6 +696,13 @@ func (w workspace) writeProposal(p lastro.Proposal) error {
 		before = &prev
 	}
 	if err := writeJSON(path, p); err != nil {
+		return err
+	}
+	md := w.proposalPath(p, ".md")
+	if err := os.MkdirAll(filepath.Dir(md), 0o755); err != nil {
+		return err
+	}
+	if err := os.WriteFile(md, []byte(lastro.ProposalMarkdown(p)), 0o644); err != nil {
 		return err
 	}
 	rec := lastro.StageRecordOf(before, p, time.Now().UTC().Format("2006-01-02T15:04:05.000Z"))
@@ -559,9 +722,8 @@ func (w workspace) writeProposal(p lastro.Proposal) error {
 	return err
 }
 
-// appendRun adds one line to <id>-<slug>.runs.jsonl: every prove run, with its time and commit.
-// demonstrations is a proposal's <id>-<slug>.demonstrations.json (none yet: an empty set).
-func (w workspace) demonstrations(p lastro.Proposal) (lastro.DemonstrationSet, error) {
+// demonstrationSet is a proposal's P-<slug>.demonstrations.json (none yet: an empty set).
+func (w workspace) demonstrationSet(p lastro.Proposal) (lastro.DemonstrationSet, error) {
 	set := lastro.DemonstrationSet{Proposal: p.ID, Demonstrations: []lastro.Demonstration{}}
 	path := w.proposalPath(p, ".demonstrations.json")
 	if _, err := os.Stat(path); err != nil {
@@ -571,7 +733,7 @@ func (w workspace) demonstrations(p lastro.Proposal) (lastro.DemonstrationSet, e
 	return set, err
 }
 
-func (w workspace) writeDemonstrations(p lastro.Proposal, set lastro.DemonstrationSet) error {
+func (w workspace) writeDemonstrationSet(p lastro.Proposal, set lastro.DemonstrationSet) error {
 	return writeJSON(w.proposalPath(p, ".demonstrations.json"), set)
 }
 
@@ -598,7 +760,7 @@ func demoSummary(set lastro.DemonstrationSet) []obj {
 		if d.Intent != "" {
 			intent = d.Intent
 		}
-		o := obj{{"intent", intent}, {"useCase", d.UseCase}, {"kind", d.Kind}, {"status", d.Status}}
+		o := obj{{"intent", intent}, {"feature", d.Feature}, {"kind", d.Kind}, {"status", d.Status}}
 		if d.Stale {
 			o = append(o, kv{"stale", true})
 		}
@@ -607,6 +769,7 @@ func demoSummary(set lastro.DemonstrationSet) []obj {
 	return out
 }
 
+// appendRun adds one line to P-<slug>.runs.jsonl: every prove run, with its time and commit.
 func (w workspace) appendRun(p lastro.Proposal, run lastro.ProposalRun) error {
 	path := w.proposalPath(p, ".runs.jsonl")
 	n := 1
@@ -718,17 +881,17 @@ func section(markdown, title string) (string, error) {
 }
 
 // summary is one proposal as the CLI prints it, key for key the TS CLI's summary().
-func summary(p lastro.Proposal, useCases []lastro.UseCase) []kv {
+func summary(p lastro.Proposal, features []lastro.Feature) []kv {
 	described := map[string]string{}
-	for _, u := range useCases {
+	for _, u := range features {
 		for _, x := range u.Proofs {
 			described[x.ID] = x.Description
 		}
 	}
 	pending := lastro.PendingProposal(p)
 	changes := []obj{}
-	for _, c := range p.UseCases {
-		o := obj{{"useCase", c.UseCase}, {"slug", c.Slug}, {"change", c.Change}, {"name", c.Name}}
+	for _, c := range p.Features {
+		o := obj{{"feature", c.Feature}, {"slug", c.Slug}, {"change", c.Change}, {"name", c.Name}}
 		if c.Stale != nil && *c.Stale {
 			o = append(o, kv{"stale", true})
 		}
@@ -744,7 +907,7 @@ func summary(p lastro.Proposal, useCases []lastro.UseCase) []kv {
 			}
 			replaces = append(replaces, obj{{"proof", r.Proof}, {"reason", r.Reason}, {"description", d}})
 		}
-		entry := obj{{"id", i.ID}, {"change", i.Change}, {"useCase", i.UseCase}, {"status", i.Status}, {"approvals", nonNil(i.Approvals)},
+		entry := obj{{"id", i.ID}, {"change", i.Change}, {"feature", i.Feature}, {"status", i.Status}, {"approvals", nonNil(i.Approvals)},
 			{"name", i.Name}, {"description", i.Description}, {"provability", i.Provability}, {"replaces", replaces}}
 		if i.Previous != nil {
 			entry = append(entry, kv{"previous", i.Previous})
@@ -778,7 +941,7 @@ func summary(p lastro.Proposal, useCases []lastro.UseCase) []kv {
 	}
 	proofs := []obj{}
 	for _, x := range p.Proofs {
-		o := obj{{"id", x.ID}, {"intent", x.Intent}, {"useCase", x.UseCase}, {"kind", x.Check.Kind}, {"description", x.Description}, {"status", x.Status}}
+		o := obj{{"id", x.ID}, {"intent", x.Intent}, {"feature", x.Feature}, {"kind", x.Check.Kind}, {"description", x.Description}, {"status", x.Status}}
 		if len(x.Replaces) > 0 {
 			o = append(o, kv{"replaces", x.Replaces})
 		}
@@ -786,7 +949,7 @@ func summary(p lastro.Proposal, useCases []lastro.UseCase) []kv {
 	}
 	return append([]kv{
 		{"proposal", obj{{"id", p.ID}, {"slug", p.Slug}, {"name", p.Name}, {"status", p.Status}, {"stage", lastro.ProposalStageOf(p)}, {"submittedBy", p.SubmittedBy}, {"policy", p.Policy}, {"approved", p.Hash != ""}}},
-		{"useCases", changes}, {"intents", intents}, {"decisions", decisions}, {"threads", threads}, {"supersedes", nonNil(p.Supersedes)},
+		{"features", changes}, {"intents", intents}, {"decisions", decisions}, {"threads", threads}, {"supersedes", nonNil(p.Supersedes)},
 		{"proofs", proofs}, {"pending", nonNil(pending)}, {"ready", len(pending) == 0},
 	}, evidenceOf(p)...)
 }
@@ -920,14 +1083,14 @@ func withProposalModels(cfg map[string]lastro.Model, p lastro.Proposal) map[stri
 	return models
 }
 
-func writeReceipt(ws workspace, p lastro.Proposal, useCases []lastro.UseCase) (string, error) {
+func writeReceipt(ws workspace, p lastro.Proposal, features []lastro.Feature) (string, error) {
 	path := ws.proposalPath(p, ".receipt.md")
 	cfg := map[string]lastro.Model{}
 	if c, err := ws.config(); err == nil {
 		cfg = c.models
 	}
 	models := withProposalModels(cfg, p)
-	return path, os.WriteFile(path, []byte(lastro.RenderProposalReceipt(p, useCases, models)+"\n"), 0o644)
+	return path, os.WriteFile(path, []byte(lastro.RenderProposalReceipt(p, features, models)+"\n"), 0o644)
 }
 
 func setup(cfg config) lastro.ProofSetup {
@@ -1040,7 +1203,10 @@ func dispatch(ctx context.Context, a args, emit emitter) (int, obj, error) {
 		if err := ws.writeConfig(cfg); err != nil {
 			return 0, nil, err
 		}
-		return 0, obj{{"status", "initialized"}, {"dir", ws.dir}, {"models", nonNil(cfg.modelOrder)}, {"subjects", nonNil(cfg.subjectNames)}, {"review", cfg.review}}, nil
+		if err := ws.initDocs(); err != nil {
+			return 0, nil, err
+		}
+		return 0, obj{{"status", "initialized"}, {"dir", ws.dir}, {"docs", ws.doc()}, {"models", nonNil(cfg.modelOrder)}, {"subjects", nonNil(cfg.subjectNames)}, {"review", cfg.review}}, nil
 
 	case "propose":
 		cfg, err := ws.config()
@@ -1061,16 +1227,15 @@ func dispatch(ctx context.Context, a args, emit emitter) (int, obj, error) {
 				return 0, nil, err
 			}
 		}
-		prose := strings.TrimSpace(text)
-		useCases, err := ws.useCases()
+		prose := lastro.ProseOf(text)
+		features, err := ws.features()
 		if err != nil {
 			return 0, nil, err
 		}
-		// A prose file already in .lastro/proposals/ named <id>-<slug>.md names its proposal: re-extract it if it exists.
-		inProposals := filepath.Dir(proseFile) == ws.file("proposals")
+		// A prose file in docs/proposals/ named P-<slug>.md names its proposal: re-extract it if it exists.
 		var named []string
-		if inProposals {
-			named = regexp.MustCompile(`^(P-\d+)-([a-z0-9]+(?:-[a-z0-9]+)*)\.md$`).FindStringSubmatch(filepath.Base(proseFile))
+		if filepath.Dir(proseFile) == ws.doc("proposals") {
+			named = regexp.MustCompile(`^(P-[a-z0-9]+(?:-[a-z0-9]+)*)\.md$`).FindStringSubmatch(filepath.Base(proseFile))
 		}
 		var previous *lastro.Proposal
 		if ref := a.flags["proposal"]; ref != "" {
@@ -1090,7 +1255,7 @@ func dispatch(ctx context.Context, a args, emit emitter) (int, obj, error) {
 				}
 			}
 		}
-		id := ws.nextProposalID()
+		id := ""
 		if previous != nil {
 			id = previous.ID
 		} else if named != nil {
@@ -1115,15 +1280,22 @@ func dispatch(ctx context.Context, a args, emit emitter) (int, obj, error) {
 			return 0, nil, err
 		}
 		warnings := []string{}
-		p, err := lastro.ExtractProposal(ctx, ask, lastro.ProposeInput{ID: id, Prose: prose, SubmittedBy: submittedBy, UseCases: useCases, Policy: cfg.review, Reserved: lastro.ReservedUseCaseIDs(all, id), Previous: previous, Models: cfg.models, Warnings: &warnings})
+		p, err := lastro.ExtractProposal(ctx, ask, lastro.ProposeInput{ID: id, Prose: prose, SubmittedBy: submittedBy, Features: features, Policy: cfg.review, Previous: previous, Models: cfg.models, Warnings: &warnings})
 		if err != nil {
 			return 0, nil, err
 		}
+		if previous == nil {
+			for _, x := range all {
+				if x.ID == p.ID {
+					return 0, nil, fail(2, kv{"error", fmt.Sprintf("%s already exists: a proposal's slug is unique; re-extract it with --proposal %s or name this one differently", p.ID, p.ID)})
+				}
+			}
+		}
 		if previous != nil {
 			p = lastro.CarryProposalReview(*previous, p)
-			// Every review carried over and nothing waits: the reviewer's approval stands, bound to the current use cases.
+			// Every review carried over and nothing waits: the reviewer's approval stands, bound to the current features.
 			if len(lastro.PendingProposal(p)) == 0 && p.Hash == "" {
-				if p, err = lastro.ApproveProposal(p, useCases); err != nil {
+				if p, err = lastro.ApproveProposal(p, features); err != nil {
 					return 0, nil, err
 				}
 			}
@@ -1131,20 +1303,12 @@ func dispatch(ctx context.Context, a args, emit emitter) (int, obj, error) {
 		if previous != nil {
 			p.Slug = previous.Slug // slugs are stable
 		} else if named != nil {
-			p.Slug = named[2]
+			p.Slug = lastro.SlugOfID(named[1]) // the file's name is the proposal's slug
 		}
 		if err := ws.writeProposal(p); err != nil {
 			return 0, nil, err
 		}
-		if md := ws.proposalPath(p, ".md"); md != proseFile {
-			if err := os.WriteFile(md, []byte(prose+"\n"), 0o644); err != nil {
-				return 0, nil, err
-			}
-			if inProposals && named == nil {
-				_ = os.Remove(proseFile) // a draft in .lastro/proposals/ becomes <id>-<slug>.md
-			}
-		}
-		s := summary(p, useCases)
+		s := summary(p, features)
 		code := 1
 		if len(lastro.PendingProposal(p)) == 0 {
 			code = 0
@@ -1183,7 +1347,7 @@ func dispatch(ctx context.Context, a args, emit emitter) (int, obj, error) {
 		return 0, obj{{"status", "explored"}, {"report", report}, {"statechart", chart}, {"mermaid", lastro.MermaidStatechart(chart)}}, nil
 
 	case "map":
-		useCases, err := ws.useCases()
+		features, err := ws.features()
 		if err != nil {
 			return 0, nil, err
 		}
@@ -1195,27 +1359,27 @@ func dispatch(ctx context.Context, a args, emit emitter) (int, obj, error) {
 			}
 			p = &x
 		}
-		features := lastro.LinkedOf(useCases)
+		linked := lastro.LinkedOf(features)
 		removed, changed := []string{}, []string{}
 		if p != nil {
-			for k := range features {
-				for _, c := range p.UseCases {
-					if c.UseCase == features[k].ID && c.Change == "modify" {
-						features[k].Surfaces, features[k].DependsOn = c.Surfaces, c.DependsOn
+			for k := range linked {
+				for _, c := range p.Features {
+					if c.Feature == linked[k].ID && c.Change == "modify" {
+						linked[k].Surfaces, linked[k].DependsOn = c.Surfaces, c.DependsOn
 					}
 				}
 			}
-			for _, c := range p.UseCases {
-				changed = append(changed, c.UseCase)
+			for _, c := range p.Features {
+				changed = append(changed, c.Feature)
 				if c.Change == "add" {
-					features = append(features, lastro.Linked{ID: c.UseCase, Slug: c.Slug, Name: c.Name, Surfaces: c.Surfaces, DependsOn: c.DependsOn})
+					linked = append(linked, lastro.Linked{ID: c.Feature, Slug: c.Slug, Name: c.Name, Surfaces: c.Surfaces, DependsOn: c.DependsOn})
 				}
 				if c.Change == "remove" {
-					removed = append(removed, c.UseCase)
+					removed = append(removed, c.Feature)
 				}
 			}
 		}
-		m, err := lastro.BuildFeatureMap(features, removed)
+		m, err := lastro.BuildFeatureMap(linked, removed)
 		if err != nil {
 			var fe *lastro.FeatureMapError
 			if errors.As(err, &fe) {
@@ -1242,7 +1406,7 @@ func dispatch(ctx context.Context, a args, emit emitter) (int, obj, error) {
 		return 0, append(body, kv{"features", features2}, kv{"unreachable", unreachable}, kv{"text", lastro.RenderFeatureMap(m, affected)}), nil
 
 	case "status":
-		useCases, err := ws.useCases()
+		features, err := ws.features()
 		if err != nil {
 			return 0, nil, err
 		}
@@ -1263,7 +1427,7 @@ func dispatch(ctx context.Context, a args, emit emitter) (int, obj, error) {
 				}
 			}
 			proofs, unproved, pending, failed := 0, []string{}, []string{}, []string{}
-			for _, u := range useCases {
+			for _, u := range features {
 				proofs += len(lastro.PassedProofs(u))
 				if len(lastro.PassedProofs(u)) == 0 {
 					unproved = append(unproved, u.ID)
@@ -1281,7 +1445,7 @@ func dispatch(ctx context.Context, a args, emit emitter) (int, obj, error) {
 			if open > 0 {
 				code = 1
 			}
-			body := obj{{"status", "status"}, {"useCases", len(useCases)}, {"proofs", proofs}}
+			body := obj{{"status", "status"}, {"features", len(features)}, {"proofs", proofs}}
 			if len(pending) > 0 {
 				body = append(body, kv{"pendingProofs", pending})
 			}
@@ -1298,7 +1462,7 @@ func dispatch(ctx context.Context, a args, emit emitter) (int, obj, error) {
 		if len(lastro.PendingProposal(p)) == 0 {
 			code = 0
 		}
-		return code, append(obj{{"status", "status"}}, summary(p, useCases)...), nil
+		return code, append(obj{{"status", "status"}}, summary(p, features)...), nil
 
 	case "review":
 		who := a.flags["as"]
@@ -1309,7 +1473,7 @@ func dispatch(ctx context.Context, a args, emit emitter) (int, obj, error) {
 			return 0, nil, fail(2, kv{"error", "review needs a proposal and an action"}, kv{"usage", usage})
 		}
 		ref, action, xs := rest[0], rest[1], rest[2:]
-		useCases, err := ws.useCases()
+		features, err := ws.features()
 		if err != nil {
 			return 0, nil, err
 		}
@@ -1385,22 +1549,22 @@ func dispatch(ctx context.Context, a args, emit emitter) (int, obj, error) {
 		if err != nil {
 			return 0, nil, err
 		}
-		// Fully reviewed: approve it, bound to the current use cases.
+		// Fully reviewed: approve it, bound to the current features.
 		if len(lastro.PendingProposal(p)) == 0 && p.Hash == "" {
-			if lastro.BaselineOf(useCases) != p.Baseline {
+			if lastro.BaselineOf(features) != p.Baseline {
 				if err := ws.writeProposal(p); err != nil {
 					return 0, nil, err
 				}
-				return 0, nil, fail(1, kv{"status", "stale"}, kv{"error", fmt.Sprintf("the use cases changed since %s was extracted: run `lastro-go propose <prose-file> --proposal %s` again", p.ID, p.ID)})
+				return 0, nil, fail(1, kv{"status", "stale"}, kv{"error", fmt.Sprintf("the features changed since %s was extracted: run `lastro-go propose <prose-file> --proposal %s` again", p.ID, p.ID)})
 			}
-			if p, err = lastro.ApproveProposal(p, useCases); err != nil {
+			if p, err = lastro.ApproveProposal(p, features); err != nil {
 				return 0, nil, err
 			}
 		}
 		if err := ws.writeProposal(p); err != nil {
 			return 0, nil, err
 		}
-		return 0, append(obj{{"status", "reviewed"}, {"reviewer", who}}, summary(p, useCases)...), nil
+		return 0, append(obj{{"status", "reviewed"}, {"reviewer", who}}, summary(p, features)...), nil
 
 	case "demonstrate":
 		if len(rest) < 1 {
@@ -1410,14 +1574,14 @@ func dispatch(ctx context.Context, a args, emit emitter) (int, obj, error) {
 		if err != nil {
 			return 0, nil, err
 		}
-		set, err := ws.demonstrations(p)
+		set, err := ws.demonstrationSet(p)
 		if err != nil {
 			return 0, nil, err
 		}
 		intents, setupFlag := a.flags["intents"], a.flags["setup"] != ""
 		if skip := a.flags["skip"]; skip != "" {
 			set = lastro.SkipDemonstrations(p, set, strings.Split(skip, ","))
-			if err := ws.writeDemonstrations(p, set); err != nil {
+			if err := ws.writeDemonstrationSet(p, set); err != nil {
 				return 0, nil, err
 			}
 			if intents == "" && !setupFlag {
@@ -1436,13 +1600,13 @@ func dispatch(ctx context.Context, a args, emit emitter) (int, obj, error) {
 		if setupFlag {
 			task = "setup"
 		}
-		// The repository's guides (P-025): <root>/<guides folder>/<kind>.md, the folder from .lastro/config.json.
+		// The repository's guides (P-025): <root>/<guides folder>/D-<kind>.md, the folder from .lastro/config.json.
 		targets, set, setup, err := lastro.Demonstrate(ctx, handoffAsk(ws.dir), p, set, setup, only, task, ws.guidesFolder(), ws.readGuide)
 		if err != nil {
 			return 0, nil, err
 		}
 		if len(targets) > 0 || setupFlag {
-			if err := ws.writeDemonstrations(p, set); err != nil {
+			if err := ws.writeDemonstrationSet(p, set); err != nil {
 				return 0, nil, err
 			}
 			if err := ws.writeDemonstrationSetup(setup); err != nil {
@@ -1465,7 +1629,7 @@ func dispatch(ctx context.Context, a args, emit emitter) (int, obj, error) {
 		if err != nil {
 			return 0, nil, err
 		}
-		useCases, err := ws.useCases()
+		features, err := ws.features()
 		if err != nil {
 			return 0, nil, err
 		}
@@ -1478,12 +1642,12 @@ func dispatch(ctx context.Context, a args, emit emitter) (int, obj, error) {
 			if err != nil {
 				return 0, nil, err
 			}
-			d, err := lastro.QuoteProofs(ctx, ask, useCases, proposals, cfg.models)
+			d, err := lastro.QuoteProofs(ctx, ask, features, proposals, cfg.models)
 			if err != nil {
 				return 0, nil, err
 			}
-			for _, u := range d.UseCases {
-				if err := ws.writeUseCase(u); err != nil {
+			for _, u := range d.Features {
+				if err := ws.writeFeature(u); err != nil {
 					return 0, nil, err
 				}
 			}
@@ -1492,9 +1656,9 @@ func dispatch(ctx context.Context, a args, emit emitter) (int, obj, error) {
 			}
 			return 0, obj{{"status", "quoted"}, {"proofs", d.Quoted}}, nil
 		}
-		if flag, ok := a.flags["usecases"]; ok {
+		if flag, ok := a.flags["features"]; ok {
 			var ids []string
-			if lastro.IsUseCaseList(flag) {
+			if lastro.IsFeatureList(flag) {
 				for _, x := range strings.Split(flag, ",") {
 					ids = append(ids, strings.TrimSpace(x))
 				}
@@ -1503,23 +1667,23 @@ func dispatch(ctx context.Context, a args, emit emitter) (int, obj, error) {
 			if err != nil {
 				return 0, nil, err
 			}
-			d, err := lastro.DeriveUseCaseProofs(ctx, ask, useCases, ids, setup(cfg))
+			d, err := lastro.DeriveFeatureProofs(ctx, ask, features, ids, setup(cfg))
 			if err != nil {
 				return 0, nil, err
 			}
-			for _, u := range d.UseCases {
-				if err := ws.writeUseCase(u); err != nil {
+			for _, u := range d.Features {
+				if err := ws.writeFeature(u); err != nil {
 					return 0, nil, err
 				}
 			}
-			if len(d.UseCases) == 0 {
-				return 0, obj{{"status", "nothing-to-derive"}, {"note", "every use case has passed proofs"}}, nil
+			if len(d.Features) == 0 {
+				return 0, obj{{"status", "nothing-to-derive"}, {"note", "every feature has passed proofs"}}, nil
 			}
 			list := []obj{}
-			for _, u := range d.UseCases {
+			for _, u := range d.Features {
 				proofs := []obj{}
 				for _, x := range d.Derived {
-					if x.UseCase == u.ID {
+					if x.Feature == u.ID {
 						proofs = append(proofs, obj{{"id", x.ID}, {"description", x.Description}, {"kind", x.Check.Kind}})
 					}
 				}
@@ -1527,7 +1691,7 @@ func dispatch(ctx context.Context, a args, emit emitter) (int, obj, error) {
 					list = append(list, obj{{"id", u.ID}, {"name", u.Name}, {"proofs", proofs}})
 				}
 			}
-			return 0, obj{{"status", "derived"}, {"useCases", list}, {"unprovable", d.Unprovable}, {"next", "lastro-go prove --usecases"}}, nil
+			return 0, obj{{"status", "derived"}, {"features", list}, {"unprovable", d.Unprovable}, {"next", "lastro-go prove --features"}}, nil
 		}
 		p, err := ws.proposal(arg(rest, 0))
 		if err != nil {
@@ -1540,7 +1704,7 @@ func dispatch(ctx context.Context, a args, emit emitter) (int, obj, error) {
 		if err != nil {
 			return 0, nil, err
 		}
-		next, err := lastro.DeriveProofs(ctx, ask, p, useCases, setup(cfg), lastro.VerifyOptions{})
+		next, err := lastro.DeriveProofs(ctx, ask, p, features, setup(cfg), lastro.VerifyOptions{})
 		if err != nil {
 			return 0, nil, err
 		}
@@ -1548,37 +1712,37 @@ func dispatch(ctx context.Context, a args, emit emitter) (int, obj, error) {
 			return 0, nil, err
 		}
 		if next.Hash == "" {
-			return 1, append(obj{{"status", "back-to-review"}, {"note", fmt.Sprintf("Derivation raised decisions. Answer them with `lastro-go review %s --as <name> answer <D> <option>`, review the intents they reopened, and run `lastro-go derive %s` again.", next.ID, next.ID)}}, summary(next, useCases)...), nil
+			return 1, append(obj{{"status", "back-to-review"}, {"note", fmt.Sprintf("Derivation raised decisions. Answer them with `lastro-go review %s --as <name> answer <D> <option>`, review the intents they reopened, and run `lastro-go derive %s` again.", next.ID, next.ID)}}, summary(next, features)...), nil
 		}
-		return 0, append(obj{{"status", "derived"}}, summary(next, useCases)...), nil
+		return 0, append(obj{{"status", "derived"}}, summary(next, features)...), nil
 
 	case "prove":
 		cfg, err := ws.config()
 		if err != nil {
 			return 0, nil, err
 		}
-		useCases, err := ws.useCases()
+		features, err := ws.features()
 		if err != nil {
 			return 0, nil, err
 		}
-		if _, ok := a.flags["usecases"]; ok {
+		if _, ok := a.flags["features"]; ok {
 			subs, stop, err := subjects(ctx, a, cfg, nil)
 			if err != nil {
 				return 0, nil, err
 			}
 			defer stop()
-			changed, run, err := lastro.ProveUseCases(ctx, useCases, lastro.RunOptions{Subjects: subs, Models: cfg.models, Machines: cfg.machines, Drive: ws.drivers(cfg), Rust: rustProver(a)})
+			changed, run, err := lastro.ProveFeatures(ctx, features, lastro.RunOptions{Subjects: subs, Models: cfg.models, Machines: cfg.machines, Drive: ws.drivers(cfg), Rust: rustProver(a)})
 			if err != nil {
 				return 0, nil, err
 			}
 			for _, u := range changed {
-				if err := ws.writeUseCase(u); err != nil {
+				if err := ws.writeFeature(u); err != nil {
 					return 0, nil, err
 				}
 			}
 			passed, failures := []string{}, []lastro.ProofOutcome{}
 			for _, x := range run.Outcomes {
-				if x.Role == "usecase" && x.Passed {
+				if x.Role == "feature" && x.Passed {
 					passed = append(passed, x.Proof)
 				}
 				if !x.Passed {
@@ -1619,7 +1783,7 @@ func dispatch(ctx context.Context, a args, emit emitter) (int, obj, error) {
 			}
 			stream(obj{{"event", "start"}, {"proposal", p.ID}, {"proofs", ids}})
 		}
-		proposal, run, err := lastro.ProveProposal(ctx, p, useCases, lastro.RunOptions{Subjects: subs, Models: cfg.models, Machines: cfg.machines, Drive: ws.drivers(cfg), Rust: rustProver(a)})
+		proposal, run, err := lastro.ProveProposal(ctx, p, features, lastro.RunOptions{Subjects: subs, Models: cfg.models, Machines: cfg.machines, Drive: ws.drivers(cfg), Rust: rustProver(a)})
 		if err != nil {
 			return 0, nil, err
 		}
@@ -1637,7 +1801,7 @@ func dispatch(ctx context.Context, a args, emit emitter) (int, obj, error) {
 		}
 		if len(cfg.subjectNames) > 0 {
 			// As in the TS CLI, a failure to take snapshots never fails the run; the receipt shows what was taken.
-			if next, err := lastro.TakeSnapshots(proposal, "after", lastro.SnapshotContext{Dir: ws.dir, Models: cfg.models, Subjects: subs, UseCases: useCases}); err == nil {
+			if next, err := lastro.TakeSnapshots(proposal, "after", lastro.SnapshotContext{Dir: ws.dir, Models: cfg.models, Subjects: subs, Features: features}); err == nil {
 				proposal = lastro.WithStatus(next)
 			}
 		}
@@ -1647,7 +1811,7 @@ func dispatch(ctx context.Context, a args, emit emitter) (int, obj, error) {
 		if err := ws.appendRun(proposal, run); err != nil {
 			return 0, nil, err
 		}
-		receipt, err := writeReceipt(ws, proposal, useCases)
+		receipt, err := writeReceipt(ws, proposal, features)
 		if err != nil {
 			return 0, nil, err
 		}
@@ -1676,7 +1840,7 @@ func dispatch(ctx context.Context, a args, emit emitter) (int, obj, error) {
 		if len(due.ChangesRequested) > 0 {
 			body = append(body, kv{"changesRequested", due.ChangesRequested})
 		}
-		return code, append(body, kv{"receipt", receipt}, kv{"feedback", lastro.ProposalFeedback(proposal, useCases)}), nil
+		return code, append(body, kv{"receipt", receipt}, kv{"feedback", lastro.ProposalFeedback(proposal, features)}), nil
 
 	case "show":
 		id := arg(rest, 0)
@@ -1698,8 +1862,8 @@ func dispatch(ctx context.Context, a args, emit emitter) (int, obj, error) {
 				}
 			}
 		}
-		if useCases, err := ws.useCases(); err == nil {
-			for _, u := range useCases {
+		if features, err := ws.features(); err == nil {
+			for _, u := range features {
 				for i := range u.Proofs {
 					if u.Proofs[i].ID == id {
 						pr := u.Proofs[i]
@@ -1709,7 +1873,7 @@ func dispatch(ctx context.Context, a args, emit emitter) (int, obj, error) {
 			}
 		}
 		if found == nil {
-			return 0, nil, fail(1, kv{"status", "not-found"}, kv{"error", fmt.Sprintf("no proof %s in .lastro/proposals or .lastro/proof", id)})
+			return 0, nil, fail(1, kv{"status", "not-found"}, kv{"error", fmt.Sprintf("no proof %s in the open proposals or in docs/features", id)})
 		}
 		var m *lastro.Model
 		if x, ok := foundModels[found.Model]; ok {
@@ -1723,7 +1887,7 @@ func dispatch(ctx context.Context, a args, emit emitter) (int, obj, error) {
 		return 0, body, nil
 
 	case "feedback":
-		useCases, err := ws.useCases()
+		features, err := ws.features()
 		if err != nil {
 			return 0, nil, err
 		}
@@ -1735,10 +1899,10 @@ func dispatch(ctx context.Context, a args, emit emitter) (int, obj, error) {
 		if p.LastRun != nil && p.LastRun.OK {
 			code = 0
 		}
-		return code, obj{{"status", "feedback"}, {"proposal", p.ID}, {"feedback", lastro.ProposalFeedback(p, useCases)}}, nil
+		return code, obj{{"status", "feedback"}, {"proposal", p.ID}, {"feedback", lastro.ProposalFeedback(p, features)}}, nil
 
 	case "apply":
-		useCases, err := ws.useCases()
+		features, err := ws.features()
 		if err != nil {
 			return 0, nil, err
 		}
@@ -1746,22 +1910,34 @@ func dispatch(ctx context.Context, a args, emit emitter) (int, obj, error) {
 		if err != nil {
 			return 0, nil, err
 		}
-		applied, err := lastro.ApplyProposal(p, useCases)
+		applied, err := lastro.ApplyProposal(p, features)
 		if err != nil {
 			return 0, nil, err
 		}
 		for _, id := range applied.Removed {
-			for _, u := range useCases {
+			for _, u := range features {
 				if u.ID == id {
-					ws.removeUseCase(u)
+					ws.removeFeature(u)
 				}
 			}
 		}
 		for _, id := range applied.Written {
-			for _, u := range applied.UseCases {
+			for _, u := range applied.Features {
 				if u.ID == id {
-					if err := ws.writeUseCase(u); err != nil {
+					if err := ws.writeFeature(u); err != nil {
 						return 0, nil, err
+					}
+					// The after demonstrations become the feature's current ones: the before of its next change.
+					after := []string{}
+					for _, x := range p.Snapshots {
+						if x.Feature == id && x.Side == "after" && exists(ws.file(x.Path)) {
+							after = append(after, ws.file(x.Path))
+						}
+					}
+					if len(after) > 0 {
+						if err := ws.writeDemonstrations(u.Slug, after); err != nil {
+							return 0, nil, err
+						}
 					}
 				}
 			}
@@ -1769,7 +1945,7 @@ func dispatch(ctx context.Context, a args, emit emitter) (int, obj, error) {
 		if err := ws.writeProposal(applied.Proposal); err != nil {
 			return 0, nil, err
 		}
-		receipt, err := writeReceipt(ws, applied.Proposal, useCases)
+		receipt, err := writeReceipt(ws, applied.Proposal, features)
 		if err != nil {
 			return 0, nil, err
 		}
@@ -1792,7 +1968,7 @@ func dispatch(ctx context.Context, a args, emit emitter) (int, obj, error) {
 		if err != nil {
 			return 0, nil, err
 		}
-		useCases, err := ws.useCases()
+		features, err := ws.features()
 		if err != nil {
 			return 0, nil, err
 		}
@@ -1801,7 +1977,7 @@ func dispatch(ctx context.Context, a args, emit emitter) (int, obj, error) {
 			return 0, nil, err
 		}
 		defer stop()
-		run, err := lastro.Regress(ctx, useCases, lastro.RunOptions{Subjects: subs, Models: cfg.models, Machines: cfg.machines, Drive: ws.drivers(cfg), Rust: rustProver(a)})
+		run, err := lastro.Regress(ctx, features, lastro.RunOptions{Subjects: subs, Models: cfg.models, Machines: cfg.machines, Drive: ws.drivers(cfg), Rust: rustProver(a)})
 		if err != nil {
 			return 0, nil, err
 		}
@@ -1877,4 +2053,15 @@ func quoteAll(xs []string) []string {
 		}
 	}
 	return out
+}
+
+// exists reports whether a file or folder is there.
+func exists(path string) bool {
+	_, err := os.Stat(path)
+	return err == nil
+}
+
+// featureFile is a feature's F-<slug>.json: every field but its proofs (in proofs/) and its links (in the map).
+func featureFile(u lastro.Feature, history []string) obj {
+	return obj{{"id", u.ID}, {"slug", u.Slug}, {"name", u.Name}, {"description", u.Description}, {"history", history}}
 }

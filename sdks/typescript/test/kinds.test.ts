@@ -32,14 +32,14 @@ const extraction = (kinds: (string[] | undefined)[]): ProposeOut => ({
   slug: "shipping",
   description: "Shipping.",
   intents: [
-    { slug: "free-over-100", name: "Free over 100", description: "Orders of 100 or more ship free.", change: "add", useCase: "charge-shipping", provability: "formal", beyondProofReason: "none", quote: "Orders of 100 or more ship free.", replaces: [], ...(kinds[0] ? { kinds: kinds[0] } : {}) },
-    { slug: "members-free", name: "Members free", description: "Members always ship free.", change: "add", useCase: "charge-shipping", provability: "formal", beyondProofReason: "none", quote: "Members always ship free.", replaces: [], ...(kinds[1] ? { kinds: kinds[1] } : {}) },
+    { slug: "free-over-100", name: "Free over 100", description: "Orders of 100 or more ship free.", change: "add", feature: "charge-shipping", provability: "formal", beyondProofReason: "none", quote: "Orders of 100 or more ship free.", replaces: [], ...(kinds[0] ? { kinds: kinds[0] } : {}) },
+    { slug: "members-free", name: "Members free", description: "Members always ship free.", change: "add", feature: "charge-shipping", provability: "formal", beyondProofReason: "none", quote: "Members always ship free.", replaces: [], ...(kinds[1] ? { kinds: kinds[1] } : {}) },
   ],
-  useCases: [{ slug: "charge-shipping", change: "add", name: "Charge shipping", after: "Orders of 100 or more and members ship free." }],
+  features: [{ slug: "charge-shipping", change: "add", name: "Charge shipping", after: "Orders of 100 or more and members ship free." }],
   decisions: [],
   notPromised: [],
 });
-const propose = (kinds: (string[] | undefined)[]) => proposalFromExtraction({ id: "P-001", prose: PROSE, submittedBy: "ana", useCases: [], policy }, extraction(kinds));
+const propose = (kinds: (string[] | undefined)[]) => proposalFromExtraction({ id: "P-001", prose: PROSE, submittedBy: "ana", features: [], policy }, extraction(kinds));
 
 test("kinds: the fixed list and the demonstration each requires; required demonstrations are their union", () => {
   assert.deepEqual([...INTENT_KINDS], ["ui", "flow", "data", "logic", "lifecycle", "integration", "api", "command", "tests"]);
@@ -84,14 +84,14 @@ test("kinds: Amend also edits an intent's kinds (D1)", () => {
 });
 
 const proposal = () => reviewProposal(propose([["ui", "logic"], undefined]), "ana").approveAll().done();
-const demo = (intent: string, kind: string, status: string) => ({ intent, useCase: "UC-001", kind, title: "t", status, before: [], after: status === "built" ? [".lastro/demonstrations/P-001/a.png"] : [], rows: [], tools: [], steps: status === "failed" ? [{ step: "start the app", ok: false, missing: "a browser" }] : [] });
+const demo = (intent: string, kind: string, status: string) => ({ intent, feature: "F-001", kind, title: "t", status, before: [], after: status === "built" ? [".lastro/demonstrations/P-001/a.png"] : [], rows: [], tools: [], steps: status === "failed" ? [{ step: "start the app", ok: false, missing: "a browser" }] : [] });
 
 test("kinds: demonstrate hands each intent's kinds, required demonstrations and the repository's guides to the agent", () => {
   const p = proposal();
   const targets = demonstrateTargets(p, { proposal: p.id, demonstrations: [] });
   assert.deepEqual(targets, [
-    { intent: "P-001.I-01", useCase: "UC-001", kinds: ["ui", "logic"], required: ["screenshot", "examples"] },
-    { intent: "P-001.I-02", useCase: "UC-001" },
+    { intent: "P-001.I-01", feature: "F-001", kinds: ["ui", "logic"], required: ["screenshot", "examples"] },
+    { intent: "P-001.I-02", feature: "F-001" },
   ]);
   const files: Record<string, string> = { "guides/screenshot.md": "# Screenshots here" };
   const guides = demonstrationGuides(targets, "guides/", (f) => files[f]);
@@ -104,7 +104,7 @@ test("kinds: demonstrate hands each intent's kinds, required demonstrations and 
   assert.equal(user.task, "Build the targets.");
   const setup = JSON.parse(demonstrateUserPrompt(p, targets, { tools: [] }, "setup", guides));
   assert.match(setup.task, /write each guide marked missing in "guides" \(guides\/examples\.md\)/);
-  assert.equal(JSON.parse(demonstrateUserPrompt(p, [{ intent: "P-001.I-02", useCase: "UC-001" }], { tools: [] })).guides, undefined, "no kinds, no guides");
+  assert.equal(JSON.parse(demonstrateUserPrompt(p, [{ intent: "P-001.I-02", feature: "F-001" }], { tools: [] })).guides, undefined, "no kinds, no guides");
 });
 
 test("kinds: an answer without a demonstration of each required type is refused; failed with its steps counts", () => {
@@ -144,8 +144,8 @@ test("cli: demonstrate reads the guides folder from .lastro/config.json and amen
   assert.equal(r.code, 3, JSON.stringify(r.body));
   const user = JSON.parse(JSON.parse(readFileSync(r.body.request as string, "utf8")).user);
   assert.deepEqual(user.targets, [
-    { intent: "P-001.I-01", useCase: "UC-001", kinds: ["ui"], required: ["screenshot"] },
-    { intent: "P-001.I-02", useCase: "UC-001", kinds: ["logic", "command"], required: ["examples", "terminal"] },
+    { intent: "P-001.I-01", feature: "F-001", kinds: ["ui"], required: ["screenshot"] },
+    { intent: "P-001.I-02", feature: "F-001", kinds: ["logic", "command"], required: ["examples", "terminal"] },
   ]);
   assert.deepEqual(user.guides, [
     { kind: "screenshot", path: "how/demos/screenshot.md", content: "Start the app on port 5175." },

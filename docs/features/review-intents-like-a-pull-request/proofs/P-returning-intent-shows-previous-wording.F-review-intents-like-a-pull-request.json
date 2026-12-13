@@ -1,0 +1,26 @@
+{
+  "id": "P-returning-intent-shows-previous-wording.F-review-intents-like-a-pull-request",
+  "slug": "returning-intent-shows-previous-wording",
+  "name": "A returning intent shows its previous wording",
+  "description": "When an approved intent comes back with changed text, the review shows its previous wording next to the new one with added and removed words marked.",
+  "intent": "P-restore-came-back-sentence.I-01",
+  "model": "came_back",
+  "subject": "came_back",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "var": "in.textChanged"
+    },
+    "ensures": {
+      "var": "out.showsDiff"
+    },
+    "assumptions": []
+  },
+  "because": [
+    "came back to review after an approval",
+    "shown with its previous wording next to the new one, added and removed words marked"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

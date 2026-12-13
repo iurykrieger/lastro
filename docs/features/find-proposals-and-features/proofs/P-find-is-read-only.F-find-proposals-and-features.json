@@ -1,0 +1,27 @@
+{
+  "id": "P-find-is-read-only.F-find-proposals-and-features",
+  "slug": "find-is-read-only",
+  "name": "Search and filters only read",
+  "description": "The search and filter code imports types only (no network, files or storage), and searching, filtering, counting, writing the address and describing never change what they read.",
+  "intent": "P-search-and-filter-proposals-and-features.I-09",
+  "model": "find_read_only",
+  "subject": "find_read_only",
+  "check": {
+    "kind": "clause",
+    "ensures": {
+      "op": "and",
+      "args": [
+        {
+          "var": "out.typeOnly"
+        },
+        {
+          "var": "out.unchanged"
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

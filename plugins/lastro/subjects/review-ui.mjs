@@ -20,11 +20,11 @@ else if (a[0] === "ui") {
 else console.log("{}");
 `;
 
-const intent = { id: "P-001.I-01", description: "y is x", useCase: "UC-001", status: "proposed", approvals: [], provability: "formal", source: { quote: "y is x" }, replaces: [] };
+const intent = { id: "P-001.I-01", description: "y is x", feature: "F-001", status: "proposed", approvals: [], provability: "formal", source: { quote: "y is x" }, replaces: [] };
 const proposal = {
   id: "P-001", slug: "change", name: "Change", status: "open", policy: { approvals: 1, submitterCanApprove: true }, submittedBy: "ana",
   intents: [intent], decisions: [], threads: [], proofs: [], notPromised: [],
-  useCases: [{ useCase: "UC-001", slug: "rule", change: "add", name: "Rule", intents: [intent.id] }],
+  features: [{ feature: "F-001", slug: "rule", change: "add", name: "Rule", intents: [intent.id] }],
 };
 
 export function reviewUiOpen({ fresh, starts, browser, off }) {
@@ -36,7 +36,7 @@ export function reviewUiOpen({ fresh, starts, browser, off }) {
     writeFileSync(join(root, "stub.cjs"), STUB);
     writeFileSync(join(dir, "plugin.json"), JSON.stringify({ enabled: true, cli: `"${process.execPath}" "${join(root, "stub.cjs")}"`, ...(off ? { ui: false } : {}) }));
     writeFileSync(join(dir, "config.json"), JSON.stringify({ models: {}, subjects: {}, review: { approvals: 1, submitterCanApprove: true } }));
-    writeFileSync(join(dir, "proposals", "P-001-change.json"), JSON.stringify(proposal));
+    writeFileSync(join(dir, "proposals", "P-001.json"), JSON.stringify(proposal));
     // Not fresh: the page was already opened for exactly what waits now.
     if (!fresh) writeFileSync(join(dir, "plugin", "state.json"), JSON.stringify({ attempts: 0, dirty: false, proposalHash: null, reviewUi: { proposal: "P-001", waiting: waitingItems(proposal), mode: "ui" } }));
     const log = join(root, "ui.log");

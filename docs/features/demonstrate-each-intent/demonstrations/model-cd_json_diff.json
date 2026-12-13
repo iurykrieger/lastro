@@ -1,0 +1,11 @@
+{
+  "model": "cd_json_diff",
+  "fields": {
+    "in.after": "enum[\"absent\",\"one\",\"two\"]",
+    "in.before": "enum[\"absent\",\"one\",\"two\"]",
+    "in.unchanged": "int[0..3]",
+    "out.hidden": "int[0..4]",
+    "out.mark": "enum[\"added\",\"removed\",\"changed\",\"same\"]",
+    "out.struck": "bool"
+  }
+}

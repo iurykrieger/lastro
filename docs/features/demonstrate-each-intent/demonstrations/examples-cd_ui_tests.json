@@ -1,0 +1,111 @@
+{
+  "model": "cd_ui_tests",
+  "subject": "cd_ui_tests",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "test": "diagram-nodes"
+      },
+      "after": {
+        "present": true
+      }
+    },
+    {
+      "input": {
+        "test": "diagram-unified"
+      },
+      "after": {
+        "present": true
+      }
+    },
+    {
+      "input": {
+        "test": "mermaid-invalid"
+      },
+      "after": {
+        "present": true
+      }
+    },
+    {
+      "input": {
+        "test": "data-diff"
+      },
+      "after": {
+        "present": true
+      }
+    },
+    {
+      "input": {
+        "test": "csv-table"
+      },
+      "after": {
+        "present": true
+      }
+    },
+    {
+      "input": {
+        "test": "api-header"
+      },
+      "after": {
+        "present": true
+      }
+    },
+    {
+      "input": {
+        "test": "terminal"
+      },
+      "after": {
+        "present": true
+      }
+    },
+    {
+      "input": {
+        "test": "examples-all"
+      },
+      "after": {
+        "present": true
+      }
+    },
+    {
+      "input": {
+        "test": "one-card"
+      },
+      "after": {
+        "present": true
+      }
+    },
+    {
+      "input": {
+        "test": "sentence-switch"
+      },
+      "after": {
+        "present": true
+      }
+    },
+    {
+      "input": {
+        "test": "no-repeated-text"
+      },
+      "after": {
+        "present": true
+      }
+    },
+    {
+      "input": {
+        "test": "card-footer"
+      },
+      "after": {
+        "present": true
+      }
+    },
+    {
+      "input": {
+        "test": "no-screenshots"
+      },
+      "after": {
+        "present": true
+      }
+    }
+  ]
+}

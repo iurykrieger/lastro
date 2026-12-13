@@ -39,7 +39,7 @@
     "hidden": {
       "type": "int",
       "min": 0,
-      "max": 3
+      "max": 4
     }
   }
 }

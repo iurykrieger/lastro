@@ -1,0 +1,64 @@
+{
+  "id": "P-sentence-before-only.F-review-the-features-a-proposal-changes",
+  "slug": "sentence-before-only",
+  "name": "Before shows only the before sentence",
+  "description": "The Before position never shows the after sentence, and shows the before one of a modified sentence.",
+  "intent": "P-compose-demonstrations-by-kind.I-14",
+  "model": "cd_sentence",
+  "subject": "cd_sentence",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "in.mode"
+        },
+        {
+          "const": "before"
+        }
+      ]
+    },
+    "ensures": {
+      "op": "and",
+      "args": [
+        {
+          "op": "not",
+          "args": [
+            {
+              "var": "out.after"
+            }
+          ]
+        },
+        {
+          "op": "implies",
+          "args": [
+            {
+              "op": "eq",
+              "args": [
+                {
+                  "var": "in.change"
+                },
+                {
+                  "const": "modify"
+                }
+              ]
+            },
+            {
+              "var": "out.before"
+            }
+          ]
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "um seletor Antes, Depois e Diferenças",
+    "um seletor Antes, Depois e Diferenças",
+    "um seletor Antes, Depois e Diferenças"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

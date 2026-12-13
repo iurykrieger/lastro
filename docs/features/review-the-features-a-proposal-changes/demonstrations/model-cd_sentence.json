@@ -1,0 +1,10 @@
+{
+  "model": "cd_sentence",
+  "fields": {
+    "in.change": "enum[\"modify\",\"add\",\"remove\"]",
+    "in.mode": "enum[\"diff\",\"before\",\"after\"]",
+    "out.after": "bool",
+    "out.before": "bool",
+    "out.isDefault": "bool"
+  }
+}

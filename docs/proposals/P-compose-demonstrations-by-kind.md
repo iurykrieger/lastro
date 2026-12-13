@@ -113,3 +113,64 @@ comportamento, e as ações no rodapé do card.
 - **I-15** modify `F-review-the-features-a-proposal-changes` (approved): O card deixa de mostrar a citação da prosa, a descrição da intent, o quadro de comportamento e a descrição inteira da feature; a citação continua na proposta e a descrição continua sendo o que Corrigir edita.
 - **I-16** modify `F-review-the-features-a-proposal-changes` (approved): As seções do card são separadas por divisórias com o mesmo espaço interno, e os títulos seguem a escala de tipos do kit.
 - **I-17** modify `F-review-the-features-a-proposal-changes` (approved): Testes Playwright cobrem o card único, o seletor da frase, a falta da citação, da descrição e do quadro de comportamento, e as ações no rodapé.
+
+## Applied
+
+- modify `F-demonstrate-each-intent`
+- modify `F-review-the-features-a-proposal-changes`
+
+Proofs:
+
+- `P-screenshot-views.F-demonstrate-each-intent`
+- `P-recording-views.F-demonstrate-each-intent`
+- `P-diagram-views.F-demonstrate-each-intent`
+- `P-data-api-views.F-demonstrate-each-intent`
+- `P-terminal-views.F-demonstrate-each-intent`
+- `P-examples-views.F-demonstrate-each-intent`
+- `P-mermaid-in-kit.F-demonstrate-each-intent`
+- `P-mermaid-lazy.F-demonstrate-each-intent`
+- `P-mermaid-offline.F-demonstrate-each-intent`
+- `P-mermaid-theme.F-demonstrate-each-intent`
+- `P-kit-compositions.F-demonstrate-each-intent`
+- `P-review-picks-by-kind.F-demonstrate-each-intent`
+- `P-data-guide-path.F-demonstrate-each-intent`
+- `P-docs-views.F-demonstrate-each-intent`
+- `P-one-card.F-review-the-features-a-proposal-changes`
+- `P-card-footer-actions.F-review-the-features-a-proposal-changes`
+- `P-nothing-below.F-review-the-features-a-proposal-changes`
+- `P-no-repeated-text.F-review-the-features-a-proposal-changes`
+- `P-quote-kept.F-review-the-features-a-proposal-changes`
+- `P-card-dividers.F-review-the-features-a-proposal-changes`
+- `P-unified-marks-added.F-demonstrate-each-intent`
+- `P-unified-marks-removed.F-demonstrate-each-intent`
+- `P-unified-keeps-the-rest.F-demonstrate-each-intent`
+- `P-invalid-after-shows-error.F-demonstrate-each-intent`
+- `P-invalid-before-shows-error.F-demonstrate-each-intent`
+- `P-only-after-side.F-demonstrate-each-intent`
+- `P-only-before-side.F-demonstrate-each-intent`
+- `P-never-blank.F-demonstrate-each-intent`
+- `P-json-added.F-demonstrate-each-intent`
+- `P-json-removed.F-demonstrate-each-intent`
+- `P-json-changed.F-demonstrate-each-intent`
+- `P-json-same.F-demonstrate-each-intent`
+- `P-json-collapsed-count.F-demonstrate-each-intent`
+- `P-csv-unchanged-row.F-demonstrate-each-intent`
+- `P-csv-changed-cell.F-demonstrate-each-intent`
+- `P-csv-added-removed-row.F-demonstrate-each-intent`
+- `P-api-header-marks.F-demonstrate-each-intent`
+- `P-api-body-by-path.F-demonstrate-each-intent`
+- `P-terminal-command-line.F-demonstrate-each-intent`
+- `P-terminal-unified-marks.F-demonstrate-each-intent`
+- `P-examples-changed-rows.F-demonstrate-each-intent`
+- `P-examples-all-rows.F-demonstrate-each-intent`
+- `P-sentence-opens-on-diff.F-review-the-features-a-proposal-changes`
+- `P-sentence-diff-both.F-review-the-features-a-proposal-changes`
+- `P-sentence-before-only.F-review-the-features-a-proposal-changes`
+- `P-sentence-after-only.F-review-the-features-a-proposal-changes`
+- `P-composition-tests.F-demonstrate-each-intent`
+- `P-no-screenshots-kept.F-demonstrate-each-intent`
+- `P-card-tests.F-review-the-features-a-proposal-changes`
+
+Replaced:
+
+- `P-intent-alone-tests.F-review-the-features-a-proposal-changes`

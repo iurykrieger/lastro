@@ -1,0 +1,80 @@
+{
+  "id": "P-json-changed.F-demonstrate-each-intent",
+  "slug": "json-changed",
+  "name": "A changed value shows the old one struck",
+  "description": "A value present on both sides that differs is marked changed, with the old value struck beside the new.",
+  "intent": "P-compose-demonstrations-by-kind.I-05",
+  "model": "cd_json_diff",
+  "subject": "cd_json_diff",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "and",
+      "args": [
+        {
+          "op": "neq",
+          "args": [
+            {
+              "var": "in.before"
+            },
+            {
+              "const": "absent"
+            }
+          ]
+        },
+        {
+          "op": "neq",
+          "args": [
+            {
+              "var": "in.after"
+            },
+            {
+              "const": "absent"
+            }
+          ]
+        },
+        {
+          "op": "neq",
+          "args": [
+            {
+              "var": "in.before"
+            },
+            {
+              "var": "in.after"
+            }
+          ]
+        }
+      ]
+    },
+    "ensures": {
+      "op": "and",
+      "args": [
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "out.mark"
+            },
+            {
+              "const": "changed"
+            }
+          ]
+        },
+        {
+          "var": "out.struck"
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "compara os lados pelo caminho de cada valor",
+    "compara os lados pelo caminho de cada valor",
+    "valor que mudou",
+    "valor que mudou",
+    "com o antigo riscado ao lado do novo"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

@@ -187,7 +187,7 @@ $ lastro review P-shipping-fee --as ana recombine F-charge-shipping "keep the wo
         ]}
       />
       <P>
-        How to build each type is the repository's business, written in its <em>guides folder</em>: one <C>D-one <C>&lt;type&gt;.md</C> per demonstration typelt;typeone <C>&lt;type&gt;.md</C> per demonstration typegt;.md</C> per demonstration type, in{" "}
+        How to build each type is the repository's business, written in its <em>guides folder</em>: one <C>D-&lt;type&gt;.md</C> per demonstration type, in{" "}
         <C>docs/demonstrations/</C> unless <C>.lastro/config.json</C> names another (<C>{`{ "demonstrations": { "guides": "docs/demos" } }`}</C>). The{" "}
         <C>demonstrate</C> request gives each intent its <C>kinds</C> and <C>required</C> demonstrations, and the guide of each required type. A guide that does
         not exist is marked <C>missing</C>, and <C>--setup</C> asks the agent to write it before building. Lastro refuses an answer that leaves an intent without

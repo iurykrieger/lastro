@@ -147,6 +147,7 @@ test("the commands page explains intent kinds, their required demonstrations and
   await expect(table.getByRole("row")).toHaveCount(10);
   await expect(table.getByRole("row").filter({ hasText: "lifecycle" })).toContainText("State machine");
   await expect(page.getByText("docs/demonstrations/", { exact: true }).first()).toBeAttached();
+  await expect(page.getByText("D-<type>.md", { exact: true }).first()).toBeAttached();
   await expect(page.locator("figure[data-code]").filter({ has: page.locator("figcaption", { hasText: "kinds.ts" }) })).toContainText("requiredDemonstrations");
   await expect(page.locator("figure[data-code]").filter({ has: page.locator("figcaption", { hasText: "guidesFor" }) })).toContainText('"missing": true');
 });

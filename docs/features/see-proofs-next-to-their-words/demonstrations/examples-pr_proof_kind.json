@@ -1,0 +1,507 @@
+{
+  "model": "pr_proof_kind",
+  "subject": "pr_proof_kind",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "check": "clause",
+        "evidence": "formal",
+        "verdict": "none"
+      },
+      "after": {
+        "kind": "formal"
+      }
+    },
+    {
+      "input": {
+        "check": "clause",
+        "evidence": "formal",
+        "verdict": "proved"
+      },
+      "after": {
+        "kind": "formal"
+      }
+    },
+    {
+      "input": {
+        "check": "clause",
+        "evidence": "formal",
+        "verdict": "evidenced"
+      },
+      "after": {
+        "kind": "sampled"
+      }
+    },
+    {
+      "input": {
+        "check": "clause",
+        "evidence": "formal",
+        "verdict": "weak"
+      },
+      "after": {
+        "kind": "sampled"
+      }
+    },
+    {
+      "input": {
+        "check": "clause",
+        "evidence": "formal",
+        "verdict": "violated"
+      },
+      "after": {
+        "kind": "formal"
+      }
+    },
+    {
+      "input": {
+        "check": "clause",
+        "evidence": "empirical",
+        "verdict": "none"
+      },
+      "after": {
+        "kind": "empirical"
+      }
+    },
+    {
+      "input": {
+        "check": "clause",
+        "evidence": "empirical",
+        "verdict": "proved"
+      },
+      "after": {
+        "kind": "empirical"
+      }
+    },
+    {
+      "input": {
+        "check": "clause",
+        "evidence": "empirical",
+        "verdict": "evidenced"
+      },
+      "after": {
+        "kind": "sampled"
+      }
+    },
+    {
+      "input": {
+        "check": "clause",
+        "evidence": "empirical",
+        "verdict": "weak"
+      },
+      "after": {
+        "kind": "sampled"
+      }
+    },
+    {
+      "input": {
+        "check": "clause",
+        "evidence": "empirical",
+        "verdict": "violated"
+      },
+      "after": {
+        "kind": "empirical"
+      }
+    },
+    {
+      "input": {
+        "check": "machine",
+        "evidence": "formal",
+        "verdict": "none"
+      },
+      "after": {
+        "kind": "formal"
+      }
+    },
+    {
+      "input": {
+        "check": "machine",
+        "evidence": "formal",
+        "verdict": "proved"
+      },
+      "after": {
+        "kind": "formal"
+      }
+    },
+    {
+      "input": {
+        "check": "machine",
+        "evidence": "formal",
+        "verdict": "evidenced"
+      },
+      "after": {
+        "kind": "sampled"
+      }
+    },
+    {
+      "input": {
+        "check": "machine",
+        "evidence": "formal",
+        "verdict": "weak"
+      },
+      "after": {
+        "kind": "sampled"
+      }
+    },
+    {
+      "input": {
+        "check": "machine",
+        "evidence": "formal",
+        "verdict": "violated"
+      },
+      "after": {
+        "kind": "formal"
+      }
+    },
+    {
+      "input": {
+        "check": "machine",
+        "evidence": "empirical",
+        "verdict": "none"
+      },
+      "after": {
+        "kind": "empirical"
+      }
+    },
+    {
+      "input": {
+        "check": "machine",
+        "evidence": "empirical",
+        "verdict": "proved"
+      },
+      "after": {
+        "kind": "empirical"
+      }
+    },
+    {
+      "input": {
+        "check": "machine",
+        "evidence": "empirical",
+        "verdict": "evidenced"
+      },
+      "after": {
+        "kind": "sampled"
+      }
+    },
+    {
+      "input": {
+        "check": "machine",
+        "evidence": "empirical",
+        "verdict": "weak"
+      },
+      "after": {
+        "kind": "sampled"
+      }
+    },
+    {
+      "input": {
+        "check": "machine",
+        "evidence": "empirical",
+        "verdict": "violated"
+      },
+      "after": {
+        "kind": "empirical"
+      }
+    },
+    {
+      "input": {
+        "check": "scenario",
+        "evidence": "formal",
+        "verdict": "none"
+      },
+      "after": {
+        "kind": "scenario"
+      }
+    },
+    {
+      "input": {
+        "check": "scenario",
+        "evidence": "formal",
+        "verdict": "proved"
+      },
+      "after": {
+        "kind": "scenario"
+      }
+    },
+    {
+      "input": {
+        "check": "scenario",
+        "evidence": "formal",
+        "verdict": "evidenced"
+      },
+      "after": {
+        "kind": "scenario"
+      }
+    },
+    {
+      "input": {
+        "check": "scenario",
+        "evidence": "formal",
+        "verdict": "weak"
+      },
+      "after": {
+        "kind": "scenario"
+      }
+    },
+    {
+      "input": {
+        "check": "scenario",
+        "evidence": "formal",
+        "verdict": "violated"
+      },
+      "after": {
+        "kind": "scenario"
+      }
+    },
+    {
+      "input": {
+        "check": "scenario",
+        "evidence": "empirical",
+        "verdict": "none"
+      },
+      "after": {
+        "kind": "scenario"
+      }
+    },
+    {
+      "input": {
+        "check": "scenario",
+        "evidence": "empirical",
+        "verdict": "proved"
+      },
+      "after": {
+        "kind": "scenario"
+      }
+    },
+    {
+      "input": {
+        "check": "scenario",
+        "evidence": "empirical",
+        "verdict": "evidenced"
+      },
+      "after": {
+        "kind": "scenario"
+      }
+    },
+    {
+      "input": {
+        "check": "scenario",
+        "evidence": "empirical",
+        "verdict": "weak"
+      },
+      "after": {
+        "kind": "scenario"
+      }
+    },
+    {
+      "input": {
+        "check": "scenario",
+        "evidence": "empirical",
+        "verdict": "violated"
+      },
+      "after": {
+        "kind": "scenario"
+      }
+    },
+    {
+      "input": {
+        "check": "driven",
+        "evidence": "formal",
+        "verdict": "none"
+      },
+      "after": {
+        "kind": "e2e"
+      }
+    },
+    {
+      "input": {
+        "check": "driven",
+        "evidence": "formal",
+        "verdict": "proved"
+      },
+      "after": {
+        "kind": "e2e"
+      }
+    },
+    {
+      "input": {
+        "check": "driven",
+        "evidence": "formal",
+        "verdict": "evidenced"
+      },
+      "after": {
+        "kind": "e2e"
+      }
+    },
+    {
+      "input": {
+        "check": "driven",
+        "evidence": "formal",
+        "verdict": "weak"
+      },
+      "after": {
+        "kind": "e2e"
+      }
+    },
+    {
+      "input": {
+        "check": "driven",
+        "evidence": "formal",
+        "verdict": "violated"
+      },
+      "after": {
+        "kind": "e2e"
+      }
+    },
+    {
+      "input": {
+        "check": "driven",
+        "evidence": "empirical",
+        "verdict": "none"
+      },
+      "after": {
+        "kind": "e2e"
+      }
+    },
+    {
+      "input": {
+        "check": "driven",
+        "evidence": "empirical",
+        "verdict": "proved"
+      },
+      "after": {
+        "kind": "e2e"
+      }
+    },
+    {
+      "input": {
+        "check": "driven",
+        "evidence": "empirical",
+        "verdict": "evidenced"
+      },
+      "after": {
+        "kind": "e2e"
+      }
+    },
+    {
+      "input": {
+        "check": "driven",
+        "evidence": "empirical",
+        "verdict": "weak"
+      },
+      "after": {
+        "kind": "e2e"
+      }
+    },
+    {
+      "input": {
+        "check": "driven",
+        "evidence": "empirical",
+        "verdict": "violated"
+      },
+      "after": {
+        "kind": "e2e"
+      }
+    },
+    {
+      "input": {
+        "check": "property",
+        "evidence": "formal",
+        "verdict": "none"
+      },
+      "after": {
+        "kind": "sampled"
+      }
+    },
+    {
+      "input": {
+        "check": "property",
+        "evidence": "formal",
+        "verdict": "proved"
+      },
+      "after": {
+        "kind": "sampled"
+      }
+    },
+    {
+      "input": {
+        "check": "property",
+        "evidence": "formal",
+        "verdict": "evidenced"
+      },
+      "after": {
+        "kind": "sampled"
+      }
+    },
+    {
+      "input": {
+        "check": "property",
+        "evidence": "formal",
+        "verdict": "weak"
+      },
+      "after": {
+        "kind": "sampled"
+      }
+    },
+    {
+      "input": {
+        "check": "property",
+        "evidence": "formal",
+        "verdict": "violated"
+      },
+      "after": {
+        "kind": "sampled"
+      }
+    },
+    {
+      "input": {
+        "check": "property",
+        "evidence": "empirical",
+        "verdict": "none"
+      },
+      "after": {
+        "kind": "sampled"
+      }
+    },
+    {
+      "input": {
+        "check": "property",
+        "evidence": "empirical",
+        "verdict": "proved"
+      },
+      "after": {
+        "kind": "sampled"
+      }
+    },
+    {
+      "input": {
+        "check": "property",
+        "evidence": "empirical",
+        "verdict": "evidenced"
+      },
+      "after": {
+        "kind": "sampled"
+      }
+    },
+    {
+      "input": {
+        "check": "property",
+        "evidence": "empirical",
+        "verdict": "weak"
+      },
+      "after": {
+        "kind": "sampled"
+      }
+    },
+    {
+      "input": {
+        "check": "property",
+        "evidence": "empirical",
+        "verdict": "violated"
+      },
+      "after": {
+        "kind": "sampled"
+      }
+    }
+  ]
+}

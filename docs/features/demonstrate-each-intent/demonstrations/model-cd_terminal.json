@@ -1,0 +1,8 @@
+{
+  "model": "cd_terminal",
+  "fields": {
+    "in.line": "enum[\"command\",\"kept\",\"added\",\"removed\"]",
+    "out.command": "bool",
+    "out.mark": "enum[\"added\",\"removed\",\"none\"]"
+  }
+}

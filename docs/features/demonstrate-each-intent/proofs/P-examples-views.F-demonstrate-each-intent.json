@@ -1,0 +1,78 @@
+{
+  "id": "P-examples-views.F-demonstrate-each-intent",
+  "slug": "examples-views",
+  "name": "Examples offer changed rows and all rows",
+  "description": "A examples demonstration offers exactly the views rows, all, and opens on rows.",
+  "intent": "P-compose-demonstrations-by-kind.I-01",
+  "model": "cd_views",
+  "subject": "cd_views",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "in",
+      "args": [
+        {
+          "var": "in.kind"
+        },
+        {
+          "const": "examples"
+        }
+      ]
+    },
+    "ensures": {
+      "op": "and",
+      "args": [
+        {
+          "op": "iff",
+          "args": [
+            {
+              "var": "out.offered"
+            },
+            {
+              "op": "in",
+              "args": [
+                {
+                  "var": "in.view"
+                },
+                {
+                  "const": "rows"
+                },
+                {
+                  "const": "all"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "op": "iff",
+          "args": [
+            {
+              "var": "out.first"
+            },
+            {
+              "op": "eq",
+              "args": [
+                {
+                  "var": "in.view"
+                },
+                {
+                  "const": "rows"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "Exemplos trocam lado a lado por todas as linhas",
+    "as visualizações que fazem sentido nele",
+    "com a primeira aberta por padrão"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

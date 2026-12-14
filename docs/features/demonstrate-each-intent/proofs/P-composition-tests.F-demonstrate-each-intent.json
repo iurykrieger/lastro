@@ -1,0 +1,63 @@
+{
+  "id": "P-composition-tests.F-demonstrate-each-intent",
+  "slug": "composition-tests",
+  "name": "Each composition has its Playwright test",
+  "description": "Fixture-workspace Playwright tests draw each diagram kind with its nodes, mark the unified diagram, show an invalid Mermaid file's error, compare Data and a CSV, read the API header, the Terminal and Examples in all rows.",
+  "intent": "P-compose-demonstrations-by-kind.I-12",
+  "model": "cd_ui_tests",
+  "subject": "cd_ui_tests",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "in",
+      "args": [
+        {
+          "var": "in.test"
+        },
+        {
+          "const": "diagram-nodes"
+        },
+        {
+          "const": "diagram-unified"
+        },
+        {
+          "const": "mermaid-invalid"
+        },
+        {
+          "const": "data-diff"
+        },
+        {
+          "const": "csv-table"
+        },
+        {
+          "const": "api-header"
+        },
+        {
+          "const": "terminal"
+        },
+        {
+          "const": "examples-all"
+        }
+      ]
+    },
+    "ensures": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "out.present"
+        },
+        {
+          "const": true
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "Testes Playwright no workspace de fixture cobrem o desenho de cada diagrama, o unificado, o Mermaid inválido, as diferenças de Dados e o CSV, o cabeçalho da API, o Terminal e os Exemplos em todas as linhas",
+    "Testes Playwright no workspace de fixture cobrem o desenho de cada diagrama, o unificado, o Mermaid inválido, as diferenças de Dados e o CSV, o cabeçalho da API, o Terminal e os Exemplos em todas as linhas"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

@@ -1,0 +1,56 @@
+{
+  "id": "P-invalid-before-shows-error.F-demonstrate-each-intent",
+  "slug": "invalid-before-shows-error",
+  "name": "An invalid before file shows its error and text",
+  "description": "A before file Mermaid cannot draw shows the error and the text, never a blank area.",
+  "intent": "P-compose-demonstrations-by-kind.I-04",
+  "model": "cd_diagram_panes",
+  "subject": "cd_diagram_panes",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "in.before"
+        },
+        {
+          "const": "invalid"
+        }
+      ]
+    },
+    "ensures": {
+      "op": "and",
+      "args": [
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "out.beforeShows"
+            },
+            {
+              "const": "error"
+            }
+          ]
+        },
+        {
+          "op": "not",
+          "args": [
+            {
+              "var": "out.blank"
+            }
+          ]
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "Um arquivo Mermaid que não pode ser desenhado",
+    "mostra o erro e o texto",
+    "nunca uma área em branco"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

@@ -1,0 +1,95 @@
+{
+  "model": "cd_diagram_marks",
+  "subject": "cd_diagram_marks",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "element": "node",
+        "inAfter": false,
+        "inBefore": false
+      },
+      "after": {
+        "drawn": false,
+        "mark": "none"
+      }
+    },
+    {
+      "input": {
+        "element": "node",
+        "inAfter": false,
+        "inBefore": true
+      },
+      "after": {
+        "drawn": true,
+        "mark": "removed"
+      }
+    },
+    {
+      "input": {
+        "element": "node",
+        "inAfter": true,
+        "inBefore": false
+      },
+      "after": {
+        "drawn": true,
+        "mark": "added"
+      }
+    },
+    {
+      "input": {
+        "element": "node",
+        "inAfter": true,
+        "inBefore": true
+      },
+      "after": {
+        "drawn": true,
+        "mark": "same"
+      }
+    },
+    {
+      "input": {
+        "element": "edge",
+        "inAfter": false,
+        "inBefore": false
+      },
+      "after": {
+        "drawn": false,
+        "mark": "none"
+      }
+    },
+    {
+      "input": {
+        "element": "edge",
+        "inAfter": false,
+        "inBefore": true
+      },
+      "after": {
+        "drawn": true,
+        "mark": "removed"
+      }
+    },
+    {
+      "input": {
+        "element": "edge",
+        "inAfter": true,
+        "inBefore": false
+      },
+      "after": {
+        "drawn": true,
+        "mark": "added"
+      }
+    },
+    {
+      "input": {
+        "element": "edge",
+        "inAfter": true,
+        "inBefore": true
+      },
+      "after": {
+        "drawn": true,
+        "mark": "same"
+      }
+    }
+  ]
+}

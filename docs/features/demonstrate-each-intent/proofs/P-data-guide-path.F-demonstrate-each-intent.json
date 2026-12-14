@@ -1,0 +1,42 @@
+{
+  "id": "P-data-guide-path.F-demonstrate-each-intent",
+  "slug": "data-guide-path",
+  "name": "D-data.md says the viewer compares by path",
+  "description": "docs/demonstrations/D-data.md says the viewer compares both sides by the path of each value.",
+  "intent": "P-compose-demonstrations-by-kind.I-11",
+  "model": "cd_facts",
+  "subject": "cd_facts",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "in.fact"
+        },
+        {
+          "const": "data-guide-path"
+        }
+      ]
+    },
+    "ensures": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "out.holds"
+        },
+        {
+          "const": true
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "O guia D-data.md passa a dizer",
+    "que o visualizador compara pelo caminho de cada valor"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

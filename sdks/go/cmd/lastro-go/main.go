@@ -33,6 +33,7 @@ import (
 	"path/filepath"
 	"regexp"
 	"runtime"
+	"slices"
 	"sort"
 	"strconv"
 	"strings"
@@ -52,7 +53,7 @@ const usage = `lastro-go <command> [options]
                                                 create a proposal and extract its intents against the features;
                                                 --proposal re-extracts an existing one and keeps its review
   status [<P>]                                  proposals with their status and stage, or one proposal's intents and pending items
-  review <P> --as <name> <action> ...           approve <I..> | approve-all | amend <I> <text> | reject <I> <note>
+  review <P> --as <name> <action> ...           approve <I..> | approve-all | amend <I> <text> [--kinds ui,logic] | reject <I> <note>
                                                 answer <D> <option> | comment <I|PF|F|prose> <text> | reply <T> <text>
                                                 resolve <T> | rewrite <F> <after> | recombine <F> [instructions]
                                                 after the proof run: signoff <I> | request-changes <I> <note>
@@ -61,6 +62,12 @@ const usage = `lastro-go <command> [options]
                                                 file), as the Rust prover does: the engines' cross-check
   map [<P>]                                     the feature map (surfaces and dependencies); with a proposal, the
                                                 features it changes and the ones affected
+  demonstrate <P> [--intents I-05,I-07] [--setup] [--skip I-05,..]
+                                                ask the calling agent (always by handoff) to build each intent's
+                                                demonstrations and each feature's global one under
+                                                .lastro/demonstrations/<P>/, with the steps it tried; --intents tries
+                                                those again, --setup sets the repository's tools up first, --skip
+                                                marks failed ones as skipped
   derive <P>                                    derive the pending proofs of the approved intents
   derive --features [F-003,F-016]               derive proofs straight from the established features (default:
                                                 every feature with no passed proof) into each feature's proofs/
@@ -310,6 +317,38 @@ func (w workspace) config() (config, error) {
 	}
 	c.subjectNames = lastro.ObjectKeys(c.subjects)
 	return c, nil
+}
+
+// guidesFolder is .lastro/config.json's demonstrations.guides (P-025), or <docs>/demonstrations (P-026).
+func (w workspace) guidesFolder() string {
+	var raw struct {
+		Demonstrations *struct {
+			Guides string `json:"guides"`
+		} `json:"demonstrations"`
+	}
+	if w.exists() && readJSON(w.file("config.json"), &raw) == nil && raw.Demonstrations != nil && raw.Demonstrations.Guides != "" {
+		return raw.Demonstrations.Guides
+	}
+	var c struct {
+		Docs string `json:"docs"`
+	}
+	if w.exists() && readJSON(w.file("config.json"), &c) == nil && c.Docs != "" {
+		return c.Docs + "/demonstrations"
+	}
+	return lastro.DefaultGuidesFolder
+}
+
+// readGuide reads a guide by its path relative to the repository root (the folder holding .lastro/).
+func (w workspace) readGuide(path string) (string, bool) {
+	abs, err := filepath.Abs(w.dir)
+	if err != nil {
+		return "", false
+	}
+	b, err := os.ReadFile(filepath.Join(filepath.Dir(abs), filepath.FromSlash(path)))
+	if err != nil {
+		return "", false
+	}
+	return string(b), true
 }
 
 // writeConfig writes config.json (without the models) and each model to docs/models/M-<name>.json, deleting the
@@ -627,6 +666,10 @@ func (w workspace) writeDemonstrations(slug string, files []string) error {
 func (w workspace) proposals() ([]lastro.Proposal, error) {
 	out := []lastro.Proposal{}
 	for _, f := range listJSON(w.file("proposals")) {
+		// A proposal's demonstrations sit next to it, but are not a proposal.
+		if strings.HasSuffix(f, ".demonstrations.json") {
+			continue
+		}
 		var p lastro.Proposal
 		if err := readJSON(w.file("proposals", f), &p); err != nil {
 			return nil, fmt.Errorf("%s: %w", f, err)
@@ -701,6 +744,53 @@ func (w workspace) writeProposal(p lastro.Proposal) error {
 	defer f.Close()
 	_, err = f.Write(append(b, '\n'))
 	return err
+}
+
+// demonstrationSet is a proposal's P-<slug>.demonstrations.json (none yet: an empty set).
+func (w workspace) demonstrationSet(p lastro.Proposal) (lastro.DemonstrationSet, error) {
+	set := lastro.DemonstrationSet{Proposal: p.ID, Demonstrations: []lastro.Demonstration{}}
+	path := w.proposalPath(p, ".demonstrations.json")
+	if _, err := os.Stat(path); err != nil {
+		return set, nil
+	}
+	err := readJSON(path, &set)
+	return set, err
+}
+
+func (w workspace) writeDemonstrationSet(p lastro.Proposal, set lastro.DemonstrationSet) error {
+	return writeJSON(w.proposalPath(p, ".demonstrations.json"), set)
+}
+
+// demonstrationSetup is .lastro/demonstrations/setup.json: the repository's demonstration tools and their status.
+func (w workspace) demonstrationSetup() (lastro.DemonstrationSetup, error) {
+	setup := lastro.DemonstrationSetup{Tools: []lastro.DemonstrationTool{}}
+	path := w.file("demonstrations", "setup.json")
+	if _, err := os.Stat(path); err != nil {
+		return setup, nil
+	}
+	err := readJSON(path, &setup)
+	return setup, err
+}
+
+func (w workspace) writeDemonstrationSetup(setup lastro.DemonstrationSetup) error {
+	return writeJSON(w.file("demonstrations", "setup.json"), setup)
+}
+
+// demoSummary is a proposal's demonstrations as the CLI prints them.
+func demoSummary(set lastro.DemonstrationSet) []obj {
+	out := []obj{}
+	for _, d := range set.Demonstrations {
+		var intent any
+		if d.Intent != "" {
+			intent = d.Intent
+		}
+		o := obj{{"intent", intent}, {"feature", d.Feature}, {"kind", d.Kind}, {"status", d.Status}}
+		if d.Stale {
+			o = append(o, kv{"stale", true})
+		}
+		out = append(out, o)
+	}
+	return out
 }
 
 // appendRun adds one line to P-<slug>.runs.jsonl: every prove run, with its time and commit.
@@ -1518,7 +1608,15 @@ func dispatch(ctx context.Context, a args, emit emitter) (int, obj, error) {
 		case "approve-all":
 			r.ApproveAll()
 		case "amend":
-			r.Amend(arg(xs, 0), tail)
+			var kinds []string
+			if k := a.flags["kinds"]; k != "" && k != "true" {
+				for _, x := range strings.Split(k, ",") {
+					if x = strings.TrimSpace(x); x != "" {
+						kinds = append(kinds, x)
+					}
+				}
+			}
+			r.Amend(arg(xs, 0), tail, kinds...)
 		case "reject":
 			if tail == "" {
 				tail = "rejected"
@@ -1586,6 +1684,64 @@ func dispatch(ctx context.Context, a args, emit emitter) (int, obj, error) {
 			return 0, nil, err
 		}
 		return 0, append(obj{{"status", "reviewed"}, {"reviewer", who}}, summary(p, features)...), nil
+
+	case "demonstrate":
+		if len(rest) < 1 {
+			return 0, nil, fail(2, kv{"error", "demonstrate needs a proposal"}, kv{"usage", usage})
+		}
+		p, err := ws.proposal(rest[0])
+		if err != nil {
+			return 0, nil, err
+		}
+		set, err := ws.demonstrationSet(p)
+		if err != nil {
+			return 0, nil, err
+		}
+		intents, setupFlag := a.flags["intents"], a.flags["setup"] != ""
+		if skip := a.flags["skip"]; skip != "" {
+			set = lastro.SkipDemonstrations(p, set, strings.Split(skip, ","))
+			if err := ws.writeDemonstrationSet(p, set); err != nil {
+				return 0, nil, err
+			}
+			if intents == "" && !setupFlag {
+				return 0, obj{{"status", "skipped"}, {"proposal", p.ID}, {"demonstrations", demoSummary(set)}}, nil
+			}
+		}
+		setup, err := ws.demonstrationSetup()
+		if err != nil {
+			return 0, nil, err
+		}
+		var only []string
+		if intents != "" {
+			only = strings.Split(intents, ",")
+		}
+		task := "build"
+		if setupFlag {
+			task = "setup"
+		}
+		// The repository's guides (P-025): <root>/<guides folder>/D-<kind>.md, the folder from .lastro/config.json.
+		targets, set, setup, err := lastro.Demonstrate(ctx, handoffAsk(ws.dir), p, set, setup, only, task, ws.guidesFolder(), ws.readGuide)
+		if err != nil {
+			return 0, nil, err
+		}
+		if len(targets) > 0 || setupFlag {
+			if err := ws.writeDemonstrationSet(p, set); err != nil {
+				return 0, nil, err
+			}
+			if err := ws.writeDemonstrationSetup(setup); err != nil {
+				return 0, nil, err
+			}
+		}
+		failed := slices.ContainsFunc(set.Demonstrations, func(d lastro.Demonstration) bool { return d.Status == "failed" })
+		status, code := "demonstrated", 0
+		if failed {
+			status, code = "needs-setup", 1
+		}
+		body := obj{{"status", status}, {"proposal", p.ID}, {"folder", lastro.DemonstrationFolder(p)}, {"demonstrations", demoSummary(set)}, {"tools", setup.Tools}}
+		if failed {
+			body = append(body, kv{"next", "lastro demonstrate " + p.ID + " --setup"})
+		}
+		return code, body, nil
 
 	case "derive":
 		cfg, err := ws.config()

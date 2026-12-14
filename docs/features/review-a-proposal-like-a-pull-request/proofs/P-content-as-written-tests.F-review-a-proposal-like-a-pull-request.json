@@ -1,0 +1,45 @@
+{
+  "id": "P-content-as-written-tests.F-review-a-proposal-like-a-pull-request",
+  "slug": "content-as-written-tests",
+  "name": "O que as pessoas escreveram fica como foi escrito",
+  "description": "O teste Playwright que troca o idioma do projeto para o português e checa que as palavras do app mudam e o texto da proposta não, existe.",
+  "intent": "P-conversation-like-a-pull-request.I-13",
+  "model": "cv_ui_tests",
+  "subject": "cv_ui_tests",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "in",
+      "args": [
+        {
+          "var": "in.test"
+        },
+        {
+          "const": "content-as-written"
+        }
+      ]
+    },
+    "ensures": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "out.present"
+        },
+        {
+          "const": true
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "as palavras do app seguem o idioma do projeto",
+    "o que as pessoas e a IA escreveram fica como foi escrito, a menos que o revisor peça a tradução"
+  ],
+  "replaces": [
+    "P-language-keeps-content-tests.F-review-a-proposal-like-a-pull-request"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

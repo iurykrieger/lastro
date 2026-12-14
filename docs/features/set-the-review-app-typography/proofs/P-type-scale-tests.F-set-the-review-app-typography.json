@@ -1,0 +1,38 @@
+{
+  "id": "P-type-scale-tests.F-set-the-review-app-typography",
+  "slug": "type-scale-tests",
+  "name": "Each type role has one size and weight",
+  "description": "The Playwright test that checks each type role on the page has one size and weight exists.",
+  "intent": "P-use-the-whole-screen-width.I-06",
+  "model": "layout_tests",
+  "subject": "layout_tests",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "in",
+      "args": [
+        {
+          "var": "in.test"
+        },
+        {
+          "const": "type-scale"
+        }
+      ]
+    },
+    "ensures": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "out.present"
+        },
+        {
+          "const": true
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

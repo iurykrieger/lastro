@@ -1,0 +1,62 @@
+{
+  "name": "plugin_version",
+  "inputs": {
+    "iMajor": {
+      "type": "int",
+      "min": 0,
+      "max": 1
+    },
+    "iMinor": {
+      "type": "int",
+      "min": 0,
+      "max": 1
+    },
+    "iPatch": {
+      "type": "int",
+      "min": 0,
+      "max": 1
+    },
+    "rMajor": {
+      "type": "int",
+      "min": 0,
+      "max": 1
+    },
+    "rMinor": {
+      "type": "int",
+      "min": 0,
+      "max": 1
+    },
+    "rPatch": {
+      "type": "int",
+      "min": 0,
+      "max": 1
+    },
+    "preRelease": {
+      "type": "bool"
+    },
+    "marketplace": {
+      "type": "enum",
+      "values": [
+        "string",
+        "object",
+        "none"
+      ]
+    },
+    "manifest": {
+      "type": "enum",
+      "values": [
+        "ok",
+        "missing",
+        "broken"
+      ]
+    }
+  },
+  "outputs": {
+    "stale": {
+      "type": "bool"
+    },
+    "failed": {
+      "type": "bool"
+    }
+  }
+}

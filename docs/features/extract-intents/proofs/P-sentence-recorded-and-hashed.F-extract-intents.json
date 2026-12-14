@@ -1,0 +1,98 @@
+{
+  "id": "P-sentence-recorded-and-hashed.F-extract-intents",
+  "slug": "sentence-recorded-and-hashed",
+  "name": "Extraction records the sentences under the hash",
+  "description": "Sentences copied from the feature (one of them empty for a sentence the intent adds or removes) are recorded on the intent, and the approval hash covers them.",
+  "intent": "P-review-like-a-pull-request.I-42",
+  "model": "pr_intent_sentence",
+  "subject": "pr_intent_sentence",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "and",
+      "args": [
+        {
+          "op": "in",
+          "args": [
+            {
+              "var": "in.before"
+            },
+            {
+              "const": "quoted"
+            },
+            {
+              "const": "empty"
+            }
+          ]
+        },
+        {
+          "op": "in",
+          "args": [
+            {
+              "var": "in.after"
+            },
+            {
+              "const": "quoted"
+            },
+            {
+              "const": "empty"
+            }
+          ]
+        },
+        {
+          "op": "or",
+          "args": [
+            {
+              "op": "eq",
+              "args": [
+                {
+                  "var": "in.before"
+                },
+                {
+                  "const": "quoted"
+                }
+              ]
+            },
+            {
+              "op": "eq",
+              "args": [
+                {
+                  "var": "in.after"
+                },
+                {
+                  "const": "quoted"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "ensures": {
+      "op": "and",
+      "args": [
+        {
+          "var": "out.accepted"
+        },
+        {
+          "var": "out.recorded"
+        },
+        {
+          "var": "out.hashed"
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "the sentence of its feature's description before the change",
+    "the sentence after it",
+    "empty for a sentence it adds or removes",
+    "Extraction records, for each intent",
+    "Extraction records",
+    "the intent's hash covers them"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

@@ -1,0 +1,41 @@
+{
+  "id": "P-one-type-scale.F-set-the-review-app-typography",
+  "slug": "one-type-scale",
+  "name": "One type scale in the kit for the three apps",
+  "description": "The kit's Tailwind preset holds one class per type role (title, heading, name, body, meta, label, id), and the review app, the sandbox and the docs all take the preset and the kit's tokens.",
+  "intent": "P-use-the-whole-screen-width.I-06",
+  "model": "kit_typography",
+  "subject": "kit_typography",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "in",
+      "args": [
+        {
+          "var": "in.fact"
+        },
+        {
+          "const": "one-type-scale"
+        },
+        {
+          "const": "apps-share-the-kit"
+        }
+      ]
+    },
+    "ensures": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "out.holds"
+        },
+        {
+          "const": true
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

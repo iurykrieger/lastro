@@ -1,0 +1,63 @@
+{
+  "model": "pr_sdk_facts",
+  "subject": "pr_sdk_facts",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "fact": "screenshot-rule-ts"
+      },
+      "after": {
+        "holds": true
+      }
+    },
+    {
+      "input": {
+        "fact": "screenshot-rule-go"
+      },
+      "after": {
+        "holds": true
+      }
+    },
+    {
+      "input": {
+        "fact": "screenshot-rule-dotnet"
+      },
+      "after": {
+        "holds": true
+      }
+    },
+    {
+      "input": {
+        "fact": "sentences-go"
+      },
+      "after": {
+        "holds": true
+      }
+    },
+    {
+      "input": {
+        "fact": "sentences-dotnet"
+      },
+      "after": {
+        "holds": true
+      }
+    },
+    {
+      "input": {
+        "fact": "demonstrate-go"
+      },
+      "after": {
+        "holds": true
+      }
+    },
+    {
+      "input": {
+        "fact": "demonstrate-dotnet"
+      },
+      "after": {
+        "holds": true
+      }
+    }
+  ]
+}

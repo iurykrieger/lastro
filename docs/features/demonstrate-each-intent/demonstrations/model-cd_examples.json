@@ -1,0 +1,9 @@
+{
+  "model": "cd_examples",
+  "fields": {
+    "in.row": "enum[\"changed\",\"unchanged\"]",
+    "in.view": "enum[\"rows\",\"all\"]",
+    "out.marked": "bool",
+    "out.shown": "bool"
+  }
+}

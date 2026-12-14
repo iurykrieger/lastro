@@ -8,6 +8,7 @@ import { tmpdir } from "node:os";
 import { delimiter, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { main } from "../dist/src/cli.js";
+import { otherCli } from "./toolchain.mjs";
 import { findOnWindowsPath, findReviewer, ghLogin } from "../dist/src/reviewer.js";
 import { createReviewApi, createReviewHandler } from "../dist/src/ui/server.js";
 
@@ -220,23 +221,8 @@ export function reviewerAction({ machine, sends }) {
   });
 }
 
-let goBinary;
 function cliCommand(cli) {
-  if (cli === "ts") return [process.execPath, [CLI]];
-  if (cli === "go") {
-    if (!goBinary) {
-      goBinary = join(mkdtempSync(join(tmpdir(), "lastro-go-")), process.platform === "win32" ? "lastro-go.exe" : "lastro-go");
-      const b = spawnSync("go", ["build", "-o", goBinary, "./cmd/lastro-go"], { cwd: join(REPO, "sdks", "go"), encoding: "utf8" });
-      if (b.status !== 0) throw new Error(`go build failed: ${b.stderr}`);
-    }
-    return [goBinary, []];
-  }
-  const dll = join(REPO, "sdks", "dotnet", "src", "Lastro.Cli", "bin", "Debug", "net8.0", "Lastro.Cli.dll");
-  if (!existsSync(dll)) {
-    const b = spawnSync("dotnet", ["build", join(REPO, "sdks", "dotnet", "src", "Lastro.Cli")], { encoding: "utf8" });
-    if (b.status !== 0) throw new Error(`dotnet build failed: ${b.stdout}`);
-  }
-  return ["dotnet", [dll]];
+  return cli === "ts" ? [process.execPath, [CLI]] : otherCli(cli);
 }
 
 // I-09: `whoami` in the TS, Go and .NET CLIs prints the reviewer, its avatar and its source as JSON, as the SDK finds them.

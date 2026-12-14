@@ -1,0 +1,42 @@
+{
+  "id": "P-quote-kept.F-review-the-features-a-proposal-changes",
+  "slug": "quote-kept",
+  "name": "The quote stays in the proposal and Amend edits the description",
+  "description": "The proposal still keeps each intent's quote, and Amend still edits its description.",
+  "intent": "P-compose-demonstrations-by-kind.I-15",
+  "model": "cd_facts",
+  "subject": "cd_facts",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "in.fact"
+        },
+        {
+          "const": "quote-kept"
+        }
+      ]
+    },
+    "ensures": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "out.holds"
+        },
+        {
+          "const": true
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "a citação continua na proposta",
+    "a descrição continua sendo o que Corrigir edita"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

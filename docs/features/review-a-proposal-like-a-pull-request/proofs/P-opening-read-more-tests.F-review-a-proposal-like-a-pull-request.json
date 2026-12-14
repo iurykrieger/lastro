@@ -1,0 +1,42 @@
+{
+  "id": "P-opening-read-more-tests.F-review-a-proposal-like-a-pull-request",
+  "slug": "opening-read-more-tests",
+  "name": "A abertura com Ler mais tem seus testes",
+  "description": "O teste Playwright que checa a prosa recolhida até o fim da primeira seção, o botão Ler mais logo abaixo e o Não prometido no fim existe.",
+  "intent": "P-conversation-like-a-pull-request.I-03",
+  "model": "cv_ui_tests",
+  "subject": "cv_ui_tests",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "in",
+      "args": [
+        {
+          "var": "in.test"
+        },
+        {
+          "const": "opening-read-more"
+        }
+      ]
+    },
+    "ensures": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "out.present"
+        },
+        {
+          "const": true
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "O primeiro item é a abertura da proposta, com a prosa formatada no cartão, sem rolagem própria, recolhida até o fim da primeira seção",
+    "Precisa haver um botao de \"Ler mais\" ou \"See more\" logo abaixo do fim da proposta, para expandi-la e le-la na íntegra."
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

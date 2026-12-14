@@ -1,0 +1,7 @@
+{
+  "model": "pr_ui_tests",
+  "fields": {
+    "in.test": "enum[\"tabs-and-addresses\",\"language-switch\",\"reviewer-header\",\"feature-words-and-pills\",\"menu-dots-and-count\",\"line-opens-intent\",\"intent-alone\",\"intent-view-holds\",\"next-intent-across\",\"next-intent\",\"global-demonstration\",\"demonstration-tabs\",\"screenshot-views\",\"examples-rows\",\"viewer\",\"could-not-build\",\"proofs-tab\",\"proofs-out-of-changes\",\"runs-tab\",\"pr-stack\",\"menu-beside-content\",\"drag-menu-border\",\"sentence-lines\",\"no-screenshots\"]",
+    "out.present": "bool"
+  }
+}

@@ -1,0 +1,54 @@
+{
+  "id": "P-demonstration-tests.F-demonstrate-each-intent",
+  "slug": "demonstration-tests",
+  "name": "The demonstrations have their Playwright tests",
+  "description": "The Playwright tests for each kind and view, the viewer, and a demonstration that could not be built with the setup panel exist.",
+  "intent": "P-review-like-a-pull-request.I-27",
+  "model": "pr_ui_tests",
+  "subject": "pr_ui_tests",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "in",
+      "args": [
+        {
+          "var": "in.test"
+        },
+        {
+          "const": "demonstration-tabs"
+        },
+        {
+          "const": "screenshot-views"
+        },
+        {
+          "const": "examples-rows"
+        },
+        {
+          "const": "viewer"
+        },
+        {
+          "const": "could-not-build"
+        }
+      ]
+    },
+    "ensures": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "out.present"
+        },
+        {
+          "const": true
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "open each demonstration kind and each of its views, zoom, pan, fit and maximize the viewer",
+    "open a demonstration that could not be built with its steps and the setup panel"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

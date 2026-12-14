@@ -1,0 +1,43 @@
+{
+  "model": "cd_terminal",
+  "subject": "cd_terminal",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "line": "command"
+      },
+      "after": {
+        "command": true,
+        "mark": "none"
+      }
+    },
+    {
+      "input": {
+        "line": "kept"
+      },
+      "after": {
+        "command": false,
+        "mark": "none"
+      }
+    },
+    {
+      "input": {
+        "line": "added"
+      },
+      "after": {
+        "command": false,
+        "mark": "added"
+      }
+    },
+    {
+      "input": {
+        "line": "removed"
+      },
+      "after": {
+        "command": false,
+        "mark": "removed"
+      }
+    }
+  ]
+}

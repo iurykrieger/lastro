@@ -1,0 +1,16 @@
+{
+  "name": "subject_paths_test",
+  "inputs": {
+    "test": {
+      "type": "enum",
+      "values": [
+        "no-file-url-pathname"
+      ]
+    }
+  },
+  "outputs": {
+    "present": {
+      "type": "bool"
+    }
+  }
+}

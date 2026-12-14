@@ -1,0 +1,31 @@
+{
+  "name": "hub_port",
+  "inputs": {
+    "free": {
+      "type": "bool",
+      "label": "the port is free"
+    }
+  },
+  "outputs": {
+    "listens": {
+      "type": "bool"
+    },
+    "samePort": {
+      "type": "bool"
+    },
+    "loopback": {
+      "type": "bool"
+    },
+    "failsSayingTaken": {
+      "type": "bool"
+    },
+    "defaultPort": {
+      "type": "int",
+      "min": 5170,
+      "max": 5199
+    },
+    "stopsWhenIdle": {
+      "type": "bool"
+    }
+  }
+}

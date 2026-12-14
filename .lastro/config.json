@@ -628,6 +628,30 @@
       "module": "./plugins/lastro/subjects/gate.mjs",
       "export": "dirQuoteTests"
     },
+    "hub_port": {
+      "module": "./sdks/typescript/subjects/hub.mjs",
+      "export": "hubPort"
+    },
+    "hub_worktrees": {
+      "module": "./sdks/typescript/subjects/hub.mjs",
+      "export": "hubWorktrees"
+    },
+    "hub_routes": {
+      "module": "./sdks/typescript/subjects/hub.mjs",
+      "export": "hubRoutes"
+    },
+    "hub_home": {
+      "module": "./sdks/typescript/subjects/hub.mjs",
+      "export": "hubHome"
+    },
+    "ui_hub_first": {
+      "module": "./sdks/typescript/subjects/hub.mjs",
+      "export": "uiHubFirst"
+    },
+    "hub_tests": {
+      "module": "./sdks/typescript/subjects/hub.mjs",
+      "export": "hubTests"
+    },
     "subject_paths": {
       "module": "./sdks/typescript/subjects/paths.mjs",
       "export": "subjectPaths"

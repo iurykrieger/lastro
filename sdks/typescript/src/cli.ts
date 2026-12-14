@@ -48,6 +48,7 @@ import {
   type ProposalRun,
   type Feature,
 } from "./proposal.js";
+import { hubUrl, runningHub, serveHub } from "./ui/hub.js";
 import { UI_IDLE_MS, UI_PORT, UI_PORTS, forgetUi, reviewAppDir, runningUi, serveReview, uiFile, uiUrl, type UiInfo } from "./ui/server.js";
 import { GITIGNORE_LINES, LEGACY_FILES, WorkspaceError, openWorkspace, writeJson, type Workspace, type WorkspaceConfig } from "./workspace.js";
 import { proseOf } from "./proposal-doc.js";
@@ -119,7 +120,11 @@ const USAGE = `lastro <command> [options]
                                                 (env, claude, codex, git or none), as JSON
   ui [<P>] [--port N]                           serve the review UI on 127.0.0.1 (first free port from 5175, or
                                                 the running one: .lastro/plugin/ui.json) and print the proposal's
-                                                page as { url, pid }; it stops after 30 minutes without a request
+                                                page as { url, pid }; it stops after 30 minutes without a request.
+                                                When the repository's persistent server answers on 5170, it prints
+                                                the page there instead ({ url, pid, hub: true })
+  ui --hub [--port N]                           the repository's persistent server, in the foreground: 127.0.0.1:5170,
+                                                every git worktree with a .lastro/ at /w/<folder>/, never idles
 
   <P> is a proposal id (P-001, or 1) or slug; without it, the latest open proposal.
   --dir <path>          workspace (default .lastro)
@@ -131,7 +136,7 @@ interface Args {
 }
 
 /** Flags that never take a value. */
-const BOOLEAN_FLAGS = new Set(["stream", "submitter-cannot-approve", "quotes", "json", "surfaces", "serve"]);
+const BOOLEAN_FLAGS = new Set(["stream", "submitter-cannot-approve", "quotes", "json", "surfaces", "serve", "hub"]);
 
 function parse(argv: string[]): Args {
   const out: Args = { _: [], flags: {} };
@@ -360,6 +365,23 @@ async function serveUi(dir: string, args: Args): Promise<{ code: number; body: R
   process.once("SIGINT", stop);
   await done;
   forgetUi(dir, process.pid);
+  return { code: 0, body: { status: "stopped", port: s.port } };
+}
+
+/** `lastro ui --hub`: the repository's persistent server, in the foreground, until stopped (it never stops by itself). */
+async function serveHubUi(root: string, args: Args): Promise<{ code: number; body: Record<string, unknown> }> {
+  let s: Awaited<ReturnType<typeof serveHub>>;
+  try {
+    s = await serveHub({ root, ...(args.flags.port ? { port: Number(args.flags.port) } : {}) });
+  } catch (e) {
+    throw new Exit(2, { error: `the review UI cannot start: ${(e as Error).message}` });
+  }
+  process.stderr.write(`${JSON.stringify({ status: "hub", url: `http://127.0.0.1:${s.port}/`, port: s.port, pid: process.pid })}\n`);
+  await new Promise<void>((ok) => {
+    const stop = () => void s.close().then(ok);
+    process.once("SIGTERM", stop);
+    process.once("SIGINT", stop);
+  });
   return { code: 0, body: { status: "stopped", port: s.port } };
 }
 
@@ -808,9 +830,13 @@ async function run(argv: string[], emit?: Emit): Promise<{ code: number; body: R
       case "ui": {
         if (!ws.exists()) throw new Exit(2, { error: `no workspace at ${ws.dir}: run \`lastro init\` first` });
         if (args.flags.serve) return await serveUi(ws.dir, args);
+        if (args.flags.hub) return await serveHubUi(dirname(ws.dir), args);
         // The proposal's page: the one named, else the latest open proposal, else the list.
         const open = ws.proposals().filter((p) => p.status !== "applied" && p.status !== "closed");
         const pid = rest[0] ? ws.proposal(rest[0]).id : open.at(-1)?.id;
+        // The repository's persistent server, when it answers (and no port was asked for), has every worktree's page.
+        const hub = args.flags.port ? undefined : await runningHub(ws.dir);
+        if (hub) return { code: 0, body: { status: "ui", url: hubUrl(hub.port, hub.name, pid), pid: hub.pid, port: hub.port, reused: true, hub: true, ...(pid ? { proposal: pid } : {}) } };
         const ui = await startUi(ws.dir, args);
         return { code: 0, body: { status: "ui", url: uiUrl(ui.port, pid), pid: ui.pid, port: ui.port, reused: ui.reused, ...(pid ? { proposal: pid } : {}) } };
       }

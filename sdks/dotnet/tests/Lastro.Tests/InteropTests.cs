@@ -245,6 +245,48 @@ public class InteropTests
 
     private static string Text(JsonObject body, string key) => body[key]!.GetValue<string>();
 
+    private static JsonNode BundleFixture => JsonNode.Parse(File.ReadAllText(Path.Combine(RepoRoot, "sdks", "typescript", "test", "bundle.fixture.json")))!;
+
+    private static List<LocalFile> BundleFiles() =>
+        [.. BundleFixture["files"]!.AsArray().Select(f => new LocalFile(f!["path"]!.GetValue<string>(), Convert.FromBase64String(f["base64"]!.GetValue<string>())))];
+
+    [Fact]
+    public void BundleIsTheTypeScriptFixtureByteForByte()
+    {
+        var files = BundleFiles();
+        var p = LastroJson.Deserialize<Proposal>(System.Text.Encoding.UTF8.GetString(files.First(f => f.Path.EndsWith("P-ship.json", StringComparison.Ordinal)).Bytes));
+        Assert.Equal(BundleFixture["bundle"]!.GetValue<string>(), Bundles.Text(Bundles.Build(p, files)));
+        Assert.Equal(BundleFixture["bundle"]!.GetValue<string>(), Bundles.Text(Bundles.Build(p, Enumerable.Reverse(files))));
+        var checkedOut = Bundles.Check(JsonNode.Parse(BundleFixture["bundle"]!.GetValue<string>())!.AsObject(), []);
+        Assert.Equal(3, checkedOut.Files.Count);
+    }
+
+    [SkippableFact]
+    public async Task BundleCrossesBetweenTypeScriptAndDotNet()
+    {
+        Require(TsBuilt, TsMissing);
+        foreach (var dotnetExports in new[] { true, false })
+        {
+            var from = Workspace();
+            var to = Workspace();
+            Assert.Equal(0, (await DotNet(from, "init")).Code);
+            Assert.Equal(0, (await DotNet(to, "init")).Code);
+            foreach (var f in BundleFiles())
+            {
+                var path = Path.Combine([from, ".lastro", .. f.Path.Split('/')]);
+                Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+                File.WriteAllBytes(path, f.Bytes);
+            }
+            var file = Path.Combine(from, "ship.lastro-bundle.json");
+            var exported = dotnetExports ? await DotNet(from, "export", "P-ship", "--out", file) : Node(from, "export", "P-ship", "--out", file);
+            Assert.True(exported.Code == 0, exported.Body.ToJsonString());
+            Assert.Equal(BundleFixture["bundle"]!.GetValue<string>(), File.ReadAllText(file));
+            var imported = dotnetExports ? Node(to, "import", file) : await DotNet(to, "import", file);
+            Assert.True(imported.Code == 0, imported.Body.ToJsonString());
+            foreach (var f in BundleFiles()) Assert.Equal(f.Bytes, File.ReadAllBytes(Path.Combine([to, ".lastro", .. f.Path.Split('/')])));
+        }
+    }
+
     [Fact]
     public async Task CliRunsProposeReviewDeriveProveApplyAnsweringLlmStepsByHandoff()
     {

@@ -8,6 +8,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { deflateSync } from "node:zlib";
 import * as Lastro from "../dist/src/index.js";
+import { loadRustProverWasm } from "./wasm.mjs";
 import * as Drive from "../dist/src/drive.js";
 import { takeSnapshots } from "../dist/src/evidence.js";
 import { openWorkspace } from "../dist/src/workspace.js";
@@ -601,7 +602,7 @@ const ENGINE_DIR = mkdtempSync(join(tmpdir(), "lastro-engines-"));
 let rustEngine;
 const engines = {
   async rust(request) {
-    rustEngine ??= await Lastro.loadRustProver(readFileSync(join(ROOT, "sdks", "typescript", "wasm", "lastro_core.wasm")));
+    rustEngine ??= await loadRustProverWasm();
     return rustEngine.proveMachine(request);
   },
   go(request) {

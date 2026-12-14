@@ -82,6 +82,10 @@ const usage = `lastro-go <command> [options]
   show <proof-id> [--json]                      print one proof in the readable notation (from a proposal or
                                                 from a feature's proofs/); --json adds each line's quote
   feedback <P>                                  the last run's failures, as a brief for whoever writes the code
+  export [<P>] [--out <file>]                   bundle the proposal's local files (record, runs, stages, receipt,
+                                                snapshots) into one self-checking P-<slug>.lastro-bundle.json
+  import <bundle> [--force]                     check a bundle (hashes, paths, approval, baseline) and write the
+                                                proposal here; --force replaces a different local copy
   apply <P>                                     sync .lastro/features/ and write the proofs into each feature's proofs/
   regress --cmd "<command>" | --table rows.json run every feature's passed proofs alone
 
@@ -159,7 +163,7 @@ type args struct {
 }
 
 // booleanFlags never take a value.
-var booleanFlags = map[string]bool{"stream": true, "submitter-cannot-approve": true, "quotes": true, "json": true}
+var booleanFlags = map[string]bool{"stream": true, "force": true, "submitter-cannot-approve": true, "quotes": true, "json": true}
 
 // plainShow is `show` without --json: the notation itself, not a JSON object.
 func plainShow(argv []string, body obj) (string, bool) {
@@ -710,6 +714,60 @@ func (w workspace) proposalPath(p lastro.Proposal, ext string) string {
 	return w.file("proposals", p.ID+ext)
 }
 
+// proposalFiles is a proposal's local files (record, logs, receipt, snapshots), by their path inside the workspace folder.
+func (w workspace) proposalFiles(p lastro.Proposal) ([]lastro.LocalFile, error) {
+	out := []lastro.LocalFile{}
+	for _, ext := range lastro.ProposalRecordFiles() {
+		if b, err := os.ReadFile(w.proposalPath(p, ext)); err == nil {
+			out = append(out, lastro.LocalFile{Path: "proposals/" + p.ID + ext, Bytes: b})
+		}
+	}
+	root := w.file("docs", p.ID)
+	if !exists(root) {
+		return out, nil
+	}
+	err := filepath.WalkDir(root, func(path string, d os.DirEntry, err error) error {
+		if err != nil || d.IsDir() {
+			return err
+		}
+		b, err := os.ReadFile(path)
+		if err != nil {
+			return err
+		}
+		rel, err := filepath.Rel(w.dir, path)
+		if err != nil {
+			return err
+		}
+		out = append(out, lastro.LocalFile{Path: filepath.ToSlash(rel), Bytes: b})
+		return nil
+	})
+	return out, err
+}
+
+// replaceProposalFiles replaces a proposal's local files with these, then regenerates its prose.
+func (w workspace) replaceProposalFiles(p lastro.Proposal, files []lastro.LocalFile) error {
+	for _, ext := range lastro.ProposalRecordFiles() {
+		_ = os.Remove(w.proposalPath(p, ext))
+	}
+	if err := os.RemoveAll(w.file("docs", p.ID)); err != nil {
+		return err
+	}
+	for _, f := range files {
+		path := w.file(strings.Split(f.Path, "/")...)
+		if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+			return err
+		}
+		if err := os.WriteFile(path, f.Bytes, 0o644); err != nil {
+			return err
+		}
+	}
+	md := w.proposalPath(p, ".md")
+	if err := os.MkdirAll(filepath.Dir(md), 0o755); err != nil {
+		return err
+	}
+	return os.WriteFile(md, []byte(lastro.ProposalMarkdown(p)), 0o644)
+}
+
 // writeProposal writes a proposal and its Markdown, and logs its stage in P-<slug>.stages.jsonl when the stage
 // changed (P-017).
 func (w workspace) writeProposal(p lastro.Proposal) error {
@@ -1134,6 +1192,14 @@ func subjects(ctx context.Context, a args, cfg config, emit emitter) (map[string
 		}
 	}
 	return map[string]lastro.Subject{name: subject}, stop, nil
+}
+
+// proverWarnings is the "warnings" of prove and regress: that lastro-prove was not found, when it was not.
+func proverWarnings(rust lastro.RustProver) obj {
+	if rust != nil {
+		return nil
+	}
+	return obj{{"warnings", []string{lastro.RustProverMissing}}}
 }
 
 func rustProver(a args) lastro.RustProver {
@@ -1873,7 +1939,8 @@ func dispatch(ctx context.Context, a args, emit emitter) (int, obj, error) {
 				return 0, nil, err
 			}
 			defer stop()
-			changed, run, err := lastro.ProveFeatures(ctx, features, lastro.RunOptions{Subjects: subs, Models: cfg.models, Machines: cfg.machines, Drive: ws.drivers(cfg), Rust: rustProver(a)})
+			rust := rustProver(a)
+			changed, run, err := lastro.ProveFeatures(ctx, features, lastro.RunOptions{Subjects: subs, Models: cfg.models, Machines: cfg.machines, Drive: ws.drivers(cfg), Rust: rust})
 			if err != nil {
 				return 0, nil, err
 			}
@@ -1903,7 +1970,7 @@ func dispatch(ctx context.Context, a args, emit emitter) (int, obj, error) {
 			if run.Note != "" {
 				body = append(body, kv{"note", run.Note})
 			}
-			return code, body, nil
+			return code, append(body, proverWarnings(rust)...), nil
 		}
 		p, err := ws.proposal(arg(rest, 0))
 		if err != nil {
@@ -1925,7 +1992,8 @@ func dispatch(ctx context.Context, a args, emit emitter) (int, obj, error) {
 			}
 			stream(obj{{"event", "start"}, {"proposal", p.ID}, {"proofs", ids}})
 		}
-		proposal, run, err := lastro.ProveProposal(ctx, p, features, lastro.RunOptions{Subjects: subs, Models: cfg.models, Machines: cfg.machines, Drive: ws.drivers(cfg), Rust: rustProver(a)})
+		rust := rustProver(a)
+		proposal, run, err := lastro.ProveProposal(ctx, p, features, lastro.RunOptions{Subjects: subs, Models: cfg.models, Machines: cfg.machines, Drive: ws.drivers(cfg), Rust: rust})
 		if err != nil {
 			return 0, nil, err
 		}
@@ -1982,7 +2050,8 @@ func dispatch(ctx context.Context, a args, emit emitter) (int, obj, error) {
 		if len(due.ChangesRequested) > 0 {
 			body = append(body, kv{"changesRequested", due.ChangesRequested})
 		}
-		return code, append(body, kv{"receipt", receipt}, kv{"feedback", lastro.ProposalFeedback(proposal, features)}), nil
+		body = append(body, kv{"receipt", receipt}, kv{"feedback", lastro.ProposalFeedback(proposal, features)})
+		return code, append(body, proverWarnings(rust)...), nil
 
 	case "show":
 		id := arg(rest, 0)
@@ -2098,6 +2167,67 @@ func dispatch(ctx context.Context, a args, emit emitter) (int, obj, error) {
 		return 0, obj{{"status", "applied"}, {"proposal", p.ID}, {"written", nonNil(applied.Written)}, {"removed", nonNil(applied.Removed)},
 			{"baseline", applied.Baseline}, {"unproved", unproved}, {"receipt", receipt}}, nil
 
+	case "export":
+		p, err := ws.proposal(arg(rest, 0))
+		if err != nil {
+			return 0, nil, err
+		}
+		files, err := ws.proposalFiles(p)
+		if err != nil {
+			return 0, nil, err
+		}
+		bundle, err := lastro.BuildBundle(p, files)
+		if err != nil {
+			return 0, nil, err
+		}
+		out := a.flags["out"]
+		if out == "" {
+			out = lastro.BundleFileName(p.ID)
+		}
+		if out, err = filepath.Abs(out); err != nil {
+			return 0, nil, err
+		}
+		if err := os.MkdirAll(filepath.Dir(out), 0o755); err != nil {
+			return 0, nil, err
+		}
+		if err := os.WriteFile(out, []byte(lastro.BundleText(bundle)), 0o644); err != nil {
+			return 0, nil, err
+		}
+		return 0, obj{{"status", "exported"}, {"proposal", p.ID}, {"file", out}, {"sha256", bundle.Sha256}, {"files", len(bundle.Files)}}, nil
+
+	case "import":
+		path := arg(rest, 0)
+		if path == "" {
+			return 0, nil, fail(2, kv{"error", "usage: lastro-go import <bundle> [--force]"})
+		}
+		if !ws.exists() {
+			return 0, nil, fail(2, kv{"error", fmt.Sprintf("no workspace at %s: run `lastro-go init` first", ws.dir)})
+		}
+		var bundle lastro.ProposalBundle
+		if err := readJSON(path, &bundle); err != nil {
+			return 0, nil, fail(2, kv{"error", fmt.Sprintf("cannot read the bundle %s: %s", path, err.Error())})
+		}
+		var local []byte
+		if b, err := os.ReadFile(ws.file("proposals", bundle.Proposal+".json")); err == nil {
+			local = b
+		}
+		features, err := ws.features()
+		if err != nil {
+			return 0, nil, err
+		}
+		p, files, err := lastro.CheckBundle(bundle, features, local, a.flags["force"] == "true")
+		if err != nil {
+			return 0, nil, err
+		}
+		if err := ws.replaceProposalFiles(p, files); err != nil {
+			return 0, nil, err
+		}
+		body := obj{{"status", "imported"}, {"proposal", p.ID}, {"stage", lastro.ProposalStageOf(p)}, {"files", len(files)}}
+		if local != nil {
+			body = append(body, kv{"replaced", true})
+		}
+		return 0, body, nil
+
 	case "whoami":
 		r := lastro.FindReviewer(lastro.ReviewerContext{})
 		return 0, obj{{"reviewer", r.Reviewer}, {"avatar", r.Avatar}, {"source", r.Source}}, nil
@@ -2119,7 +2249,8 @@ func dispatch(ctx context.Context, a args, emit emitter) (int, obj, error) {
 			return 0, nil, err
 		}
 		defer stop()
-		run, err := lastro.Regress(ctx, features, lastro.RunOptions{Subjects: subs, Models: cfg.models, Machines: cfg.machines, Drive: ws.drivers(cfg), Rust: rustProver(a)})
+		rust := rustProver(a)
+		run, err := lastro.Regress(ctx, features, lastro.RunOptions{Subjects: subs, Models: cfg.models, Machines: cfg.machines, Drive: ws.drivers(cfg), Rust: rust})
 		if err != nil {
 			return 0, nil, err
 		}
@@ -2127,7 +2258,7 @@ func dispatch(ctx context.Context, a args, emit emitter) (int, obj, error) {
 		if !run.OK {
 			status, code = "regressions", 1
 		}
-		return code, append(obj{{"status", status}}, runBody(run)...), nil
+		return code, append(append(obj{{"status", status}}, runBody(run)...), proverWarnings(rust)...), nil
 	}
 	errText := "no command"
 	if cmd != "" {

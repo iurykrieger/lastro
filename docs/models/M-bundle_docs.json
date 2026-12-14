@@ -1,0 +1,17 @@
+{
+  "name": "bundle_docs",
+  "inputs": {
+    "part": {
+      "type": "enum",
+      "values": [
+        "cli-section",
+        "e2e"
+      ]
+    }
+  },
+  "outputs": {
+    "present": {
+      "type": "bool"
+    }
+  }
+}

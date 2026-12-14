@@ -1,0 +1,54 @@
+{
+  "name": "bundle_export",
+  "inputs": {
+    "snapshot": {
+      "type": "enum",
+      "values": [
+        "ok",
+        "missing",
+        "altered"
+      ]
+    },
+    "stray": {
+      "type": "enum",
+      "values": [
+        "none",
+        "llm",
+        "config",
+        "docs"
+      ]
+    }
+  },
+  "outputs": {
+    "refused": {
+      "type": "bool"
+    },
+    "namesFile": {
+      "type": "bool"
+    },
+    "hasRecord": {
+      "type": "bool"
+    },
+    "hasRuns": {
+      "type": "bool"
+    },
+    "hasStages": {
+      "type": "bool"
+    },
+    "hasReceipt": {
+      "type": "bool"
+    },
+    "hasSnapshots": {
+      "type": "bool"
+    },
+    "leaks": {
+      "type": "bool"
+    },
+    "lastRunKept": {
+      "type": "bool"
+    },
+    "deterministic": {
+      "type": "bool"
+    }
+  }
+}

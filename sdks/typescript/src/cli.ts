@@ -23,7 +23,7 @@ import { spawn } from "node:child_process";
 import { existsSync, readFileSync, realpathSync, unlinkSync, writeFileSync } from "node:fs";
 import { basename, dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { loadRustProver, type RustProver } from "./rust.js";
+import { RUST_PROVER_MISSING, loadRustProver, type RustProver } from "./rust.js";
 import { sha256Hex } from "./sha256.js";
 import type { AskJson } from "./llm/llm.js";
 import { deriveProofs, deriveFeatureProofs, extractProposal, quoteProofs, recombineAfter } from "./llm/proposal.js";
@@ -64,6 +64,7 @@ import type { Env, Model, Subject } from "./types.js";
 import { SHIPPED_LANGUAGES, isLanguageTag, languageAsk, localizeBody, normalizeLanguage, resolveLanguage, withLanguage } from "./language.js";
 import { exploreMachine, mermaidStatechart, statechart, tableStep, type MachineClause, type MachineEvent, type MachineModel } from "./machine.js";
 import { commandSolver } from "./solver.js";
+import { buildBundle, bundleFileName, bundleText, checkBundle, type ProposalBundle } from "./bundle.js";
 import { demonstrate, demonstrationFolder, skipDemonstrations } from "./demonstrate.js";
 
 class Exit extends Error {
@@ -124,6 +125,10 @@ const USAGE = `lastro <command> [options]
                                                 (only the quotes change; checks and verdicts stay)
   show <proof-id> [--json]                      print one proof in the readable notation (from a proposal or
                                                 from a feature's proofs/); --json adds each line's quote
+  export [<P>] [--out <file>]                   bundle the proposal's local files (record, runs, stages, receipt,
+                                                snapshots) into one self-checking P-<slug>.lastro-bundle.json
+  import <bundle> [--force]                     check a bundle (hashes, paths, approval, baseline) and write the
+                                                proposal here; --force replaces a different local copy
   apply <P>                                     sync .lastro/features/ and write the proofs into each feature's proofs/
   regress [<module.js>] [--export name]         run every feature's passed proofs alone
   whoami                                        the reviewer Lastro would use on this machine: name, avatar and source
@@ -146,7 +151,7 @@ interface Args {
 }
 
 /** Flags that never take a value. */
-const BOOLEAN_FLAGS = new Set(["stream", "submitter-cannot-approve", "quotes", "json", "surfaces", "serve", "hub"]);
+const BOOLEAN_FLAGS = new Set(["stream", "force", "submitter-cannot-approve", "quotes", "json", "surfaces", "serve", "hub"]);
 
 function parse(argv: string[]): Args {
   const out: Args = { _: [], flags: {} };
@@ -200,10 +205,11 @@ async function pickAsk(args: Args, dir: string): Promise<AskJson> {
   throw new Exit(2, { error: `unknown --llm ${mode}` });
 }
 
-async function rustProver(): Promise<RustProver | undefined> {
-  const wasm = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "wasm", "lastro_core.wasm");
-  if (!existsSync(wasm)) return undefined;
-  return loadRustProver(readFileSync(wasm));
+/** The WASM prover (LASTRO_WASM overrides its path), or the warning that it is not built. */
+async function rustProver(): Promise<{ rust?: RustProver; warnings?: string[] }> {
+  const wasm = process.env.LASTRO_WASM || join(dirname(fileURLToPath(import.meta.url)), "..", "..", "wasm", "lastro_core.wasm");
+  if (!existsSync(wasm)) return { warnings: [RUST_PROVER_MISSING] };
+  return { rust: await loadRustProver(readFileSync(wasm)) };
 }
 
 /** The body of the Markdown section whose heading is `title`, up to the next heading of the same or a higher level. */
@@ -772,7 +778,8 @@ async function run(argv: string[], emit?: Emit): Promise<{ code: number; body: R
         if (args.flags.features !== undefined) {
           const cfg = ws.config();
           const module = args.flags.features !== "true" && !isFeatureList(args.flags.features) ? args.flags.features : rest[0];
-          const r = await proveFeatures(ws.features(), { subjects: await loadSubjects(ws, cfg, args, module), models: cfg.models, rust: await rustProver(), ...smtOf(cfg) });
+          const { rust, warnings } = await rustProver();
+          const r = await proveFeatures(ws.features(), { subjects: await loadSubjects(ws, cfg, args, module), models: cfg.models, rust, ...smtOf(cfg) });
           for (const u of r.features) ws.writeFeature(u);
           return {
             code: r.run.ok ? 0 : 1,
@@ -786,6 +793,7 @@ async function run(argv: string[], emit?: Emit): Promise<{ code: number; body: R
               failures: r.run.outcomes.filter((x) => !x.passed),
               unproved: r.run.unproved,
               ...(r.run.note ? { note: r.run.note } : {}),
+              ...(warnings ? { warnings } : {}),
             },
           };
         }
@@ -799,7 +807,8 @@ async function run(argv: string[], emit?: Emit): Promise<{ code: number; body: R
         const stream = args.flags.stream === "true" && emit ? emit : undefined;
         const subjects = counting(await loadSubjects(ws, cfg, args, module), stream);
         stream?.({ event: "start", proposal: p.id, proofs: p.proofs.map((x) => x.id) });
-        const proved = await proveProposal(p, features, { subjects, models: cfg.models, rust: await rustProver(), drive: driveRunner(ws, cfg.drivers), ...smtOf(cfg) });
+        const { rust, warnings } = await rustProver();
+        const proved = await proveProposal(p, features, { subjects, models: cfg.models, rust, drive: driveRunner(ws, cfg.drivers), ...smtOf(cfg) });
         const run = proved.run;
         const proposal = await snapshotSide(ws, cfg, args, proved.proposal, features, "after", false, subjects);
         if (stream) {
@@ -811,7 +820,7 @@ async function run(argv: string[], emit?: Emit): Promise<{ code: number; body: R
         const receipt = writeReceipt(ws, proposal, features);
         const due = dueOf(proposal);
         const waiting = { ...(due.signoffs.length ? { signoffsDue: due.signoffs } : {}), ...(due.unexpected.length ? { unexpected: (proposal.unexpected ?? []).filter((u) => due.unexpected.includes(u.id)) } : {}), ...(due.changesRequested.length ? { changesRequested: due.changesRequested } : {}) };
-        return { code: run.ok ? 0 : 1, body: { status: run.ok ? (proposal.status === "proved" ? "proved" : "waiting-for-review") : "not-proved", proposal: proposal.id, ...runBody(run), ...waiting, receipt, feedback: feedbackOf(proposal, features) } };
+        return { code: run.ok ? 0 : 1, body: { status: run.ok ? (proposal.status === "proved" ? "proved" : "waiting-for-review") : "not-proved", proposal: proposal.id, ...runBody(run), ...waiting, receipt, feedback: feedbackOf(proposal, features), ...(warnings ? { warnings } : {}) } };
       }
       case "show": {
         const id = rest[0];
@@ -855,11 +864,35 @@ async function run(argv: string[], emit?: Emit): Promise<{ code: number; body: R
         const receipt = writeReceipt(ws, applied.proposal, features);
         return { code: 0, body: { status: "applied", proposal: p.id, written: applied.written, removed: applied.removed, baseline: applied.baseline, unproved: p.lastRun?.unproved ?? [], ...(applied.setup ? { config: { models: Object.keys(applied.setup.models), subjects: Object.keys(applied.setup.subjects) } } : {}), receipt } };
       }
+      case "export": {
+        const p = ws.proposal(rest[0]);
+        const bundle = buildBundle(p, ws.proposalFiles(p));
+        const out = resolve(args.flags.out ?? bundleFileName(p.id));
+        mkdirSync(dirname(out), { recursive: true });
+        writeFileSync(out, bundleText(bundle));
+        return { code: 0, body: { status: "exported", proposal: p.id, file: out, sha256: bundle.sha256, files: bundle.files.length } };
+      }
+      case "import": {
+        const path = rest[0];
+        if (!path) throw new Exit(2, { error: "usage: lastro import <bundle> [--force]" });
+        if (!ws.exists()) throw new Exit(2, { error: `no workspace at ${ws.dir}: run \`lastro init\` first` });
+        let bundle: ProposalBundle;
+        try {
+          bundle = JSON.parse(readFileSync(path, "utf8")) as ProposalBundle;
+        } catch (e) {
+          throw new Exit(2, { error: `cannot read the bundle ${path}: ${(e as Error).message}` });
+        }
+        const local = ws.proposals().find((x) => x.id === bundle.proposal);
+        const { proposal, files } = checkBundle(bundle, ws.features(), local, !!args.flags.force);
+        ws.replaceProposalFiles(proposal, files);
+        return { code: 0, body: { status: "imported", proposal: proposal.id, stage: proposalStage(proposal), files: files.length, ...(local ? { replaced: true } : {}) } };
+      }
       case "regress": {
         const cfg = ws.config();
         const features = ws.features();
-        const run = await regress(features, { subjects: await loadSubjects(ws, cfg, args, rest[0]), models: cfg.models, rust: await rustProver(), ...smtOf(cfg) });
-        return { code: run.ok ? 0 : 1, body: { status: run.ok ? "no-regressions" : "regressions", ...runBody(run) } };
+        const { rust, warnings } = await rustProver();
+        const run = await regress(features, { subjects: await loadSubjects(ws, cfg, args, rest[0]), models: cfg.models, rust, ...smtOf(cfg) });
+        return { code: run.ok ? 0 : 1, body: { status: run.ok ? "no-regressions" : "regressions", ...runBody(run), ...(warnings ? { warnings } : {}) } };
       }
       case "whoami":
         return { code: 0, body: { ...findReviewer() } };

@@ -628,6 +628,38 @@
       "module": "./plugins/lastro/subjects/gate.mjs",
       "export": "dirQuoteTests"
     },
+    "bundle_export": {
+      "module": "./sdks/typescript/subjects/bundle.mjs",
+      "export": "bundleExport"
+    },
+    "bundle_import": {
+      "module": "./sdks/typescript/subjects/bundle.mjs",
+      "export": "bundleImport"
+    },
+    "bundle_parity": {
+      "module": "./sdks/typescript/subjects/bundle.mjs",
+      "export": "bundleParity"
+    },
+    "bundle_commands": {
+      "module": "./sdks/typescript/subjects/bundle.mjs",
+      "export": "bundleCommands"
+    },
+    "bundle_docs": {
+      "module": "./sdks/typescript/subjects/bundle.mjs",
+      "export": "bundleDocs"
+    },
+    "prover_warning": {
+      "module": "./sdks/typescript/subjects/cli.mjs",
+      "export": "proverWarning"
+    },
+    "wasm_loader": {
+      "module": "./sdks/typescript/subjects/wasm.mjs",
+      "export": "wasmLoader"
+    },
+    "ports_warning": {
+      "module": "./sdks/typescript/subjects/ui.mjs",
+      "export": "portsWarning"
+    },
     "plugin_version": {
       "module": "./plugins/lastro/subjects/version.mjs",
       "export": "pluginVersion"

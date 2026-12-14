@@ -57,6 +57,10 @@ public static class Cli
           show <proof-id> [--json]                      print one proof in the readable notation (from a proposal or
                                                         from a feature's proofs/); --json adds each line's quote
           feedback <P>                                  the last run's failures, as a brief for whoever writes the code
+          export [<P>] [--out <file>]                   bundle the proposal's local files (record, runs, stages, receipt,
+                                                        snapshots) into one self-checking P-<slug>.lastro-bundle.json
+          import <bundle> [--force]                     check a bundle (hashes, paths, approval, baseline) and write the
+                                                        proposal here; --force replaces a different local copy
           apply <P>                                     sync .lastro/features/ and write the proofs into each feature's proofs/
           regress [<assembly.dll> --export <Namespace.Type.Method>]
                                                         run every feature's passed proofs alone
@@ -77,7 +81,7 @@ public static class Cli
     }
 
     /// <summary>Flags that never take a value.</summary>
-    private static readonly HashSet<string> BooleanFlags = new(StringComparer.Ordinal) { "stream", "submitter-cannot-approve", "quotes", "json" };
+    private static readonly HashSet<string> BooleanFlags = new(StringComparer.Ordinal) { "stream", "force", "submitter-cannot-approve", "quotes", "json" };
 
     /// <summary>One <c>prove --stream</c> progress event every this many runs of the code, as in the TS CLI.</summary>
     public const int StreamProgressEvery = 100;
@@ -128,6 +132,9 @@ public static class Cli
     private static string? S(JsonNode? n) => n is JsonValue v && v.TryGetValue<string>(out var x) ? x : null;
 
     private static JsonArray Strings(IEnumerable<string> xs) => new([.. xs.Select(x => (JsonNode)JsonValue.Create(x)!)]);
+
+    /// <summary>The <c>warnings</c> of prove and regress: that lastro-prove was not found, when it was not.</summary>
+    private static JsonObject ProverWarnings(RustProver? rust) => rust is null ? Obj(("warnings", Strings([RustProver.Missing]))) : new JsonObject();
 
     private static JsonObject With(JsonObject head, JsonObject tail)
     {
@@ -399,6 +406,35 @@ public static class Cli
 
         /// <summary>A proposal's local file (.lastro/proposals/P-&lt;slug&gt;&lt;ext&gt;); its prose, ".md", is the versioned docs/proposals/P-&lt;slug&gt;.md.</summary>
         public string ProposalPath(Proposal p, string ext) => ext == ".md" ? Doc("proposals", $"{p.Id}.md") : File("proposals", $"{p.Id}{ext}");
+
+        /// <summary>A proposal's local files (record, logs, receipt, snapshots), by their path inside the workspace folder.</summary>
+        public List<LocalFile> ProposalFiles(Proposal p)
+        {
+            var out_ = new List<LocalFile>();
+            foreach (var ext in new[] { ".json", ".runs.jsonl", ".stages.jsonl", ".receipt.md" })
+                if (System.IO.File.Exists(ProposalPath(p, ext))) out_.Add(new LocalFile($"proposals/{p.Id}{ext}", System.IO.File.ReadAllBytes(ProposalPath(p, ext))));
+            var docs = File("docs", p.Id);
+            if (Directory.Exists(docs))
+                foreach (var f in Directory.EnumerateFiles(docs, "*", SearchOption.AllDirectories))
+                    out_.Add(new LocalFile(Path.GetRelativePath(Dir, f).Replace('\\', '/'), System.IO.File.ReadAllBytes(f)));
+            return out_;
+        }
+
+        /// <summary>Replaces a proposal's local files with these, then regenerates its prose.</summary>
+        public void ReplaceProposalFiles(Proposal p, IEnumerable<LocalFile> files)
+        {
+            foreach (var ext in new[] { ".json", ".runs.jsonl", ".stages.jsonl", ".receipt.md" }) if (System.IO.File.Exists(ProposalPath(p, ext))) System.IO.File.Delete(ProposalPath(p, ext));
+            if (Directory.Exists(File("docs", p.Id))) Directory.Delete(File("docs", p.Id), recursive: true);
+            foreach (var f in files)
+            {
+                var path = File(f.Path.Split('/'));
+                Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+                System.IO.File.WriteAllBytes(path, f.Bytes);
+            }
+            var md = ProposalPath(p, ".md");
+            Directory.CreateDirectory(Path.GetDirectoryName(md)!);
+            System.IO.File.WriteAllText(md, ProposalDoc.Markdown(p));
+        }
 
         /// <summary>A proposal's demonstrations (none yet: an empty set), as written.</summary>
         public JsonObject DemonstrationSet(Proposal p) =>
@@ -959,7 +995,8 @@ public static class Cli
                 {
                     var cfg = ws.Config();
                     var files = ucFlag.EndsWith(".dll", StringComparison.OrdinalIgnoreCase) ? [ucFlag, .. rest] : rest;
-                    var (changed, run) = await Proposals.ProveFeaturesAsync(ws.Features(), new RunOptions(SubjectsOf(args, files, cfg, ws, null), cfg.Models, RustProver.Locate(), Machines: cfg.Machines, Drive: ws.Drive(cfg))).ConfigureAwait(false);
+                    var rust = RustProver.Locate();
+                    var (changed, run) = await Proposals.ProveFeaturesAsync(ws.Features(), new RunOptions(SubjectsOf(args, files, cfg, ws, null), cfg.Models, rust, Machines: cfg.Machines, Drive: ws.Drive(cfg))).ConfigureAwait(false);
                     foreach (var u in changed) ws.WriteFeature(u);
                     var body = Obj(("status", run.Ok ? "passed" : "failed"), ("ok", run.Ok), ("enginesAgree", run.EnginesAgree is { } ea ? JsonValue.Create(ea) : null),
                         ("passed", Strings(run.Outcomes.Where(x => x.Role == "feature" && x.Passed).Select(x => x.Proof))),
@@ -967,7 +1004,7 @@ public static class Cli
                         ("failures", new JsonArray([.. run.Outcomes.Where(x => !x.Passed).Select(x => LastroJson.ToNode(x))])),
                         ("unproved", Strings(run.Unproved)));
                     if (run.Note is { } note) body["note"] = note;
-                    return (run.Ok ? 0 : 1, body);
+                    return (run.Ok ? 0 : 1, With(body, ProverWarnings(rust)));
                 }
                 case "demonstrate":
                 {
@@ -1024,7 +1061,8 @@ public static class Cli
                     var stream = args.Flags.ContainsKey("stream") ? emit : null;
                     var subjects = SubjectsOf(args, rest, cfg, ws, stream);
                     stream?.Invoke(Obj(("event", "start"), ("proposal", p.Id), ("proofs", Strings(p.Proofs.Select(x => x.Id)))));
-                    var (proposal, run) = await Proposals.ProveAsync(p, features, new RunOptions(subjects, cfg.Models, RustProver.Locate(), Machines: cfg.Machines, Drive: ws.Drive(cfg))).ConfigureAwait(false);
+                    var rust = RustProver.Locate();
+                    var (proposal, run) = await Proposals.ProveAsync(p, features, new RunOptions(subjects, cfg.Models, rust, Machines: cfg.Machines, Drive: ws.Drive(cfg))).ConfigureAwait(false);
                     if (stream is not null)
                     {
                         foreach (var o in run.Outcomes)
@@ -1054,7 +1092,7 @@ public static class Cli
                     if (due.ChangesRequested.Count > 0) waiting["changesRequested"] = Strings(due.ChangesRequested);
                     var status = !run.Ok ? "not-proved" : proposal.Status == "proved" ? "proved" : "waiting-for-review";
                     return (run.Ok ? 0 : 1, With(With(With(Obj(("status", status), ("proposal", proposal.Id)), RunBody(run)), waiting),
-                        Obj(("receipt", receipt), ("feedback", Proposals.Feedback(proposal, features)))));
+                        With(Obj(("receipt", receipt), ("feedback", Proposals.Feedback(proposal, features))), ProverWarnings(rust))));
                 }
                 case "feedback":
                 {
@@ -1080,6 +1118,32 @@ public static class Cli
                     return (0, Obj(("status", "applied"), ("proposal", p.Id), ("written", Strings(applied.Written)), ("removed", Strings(applied.Removed)),
                         ("baseline", applied.Baseline), ("unproved", Strings(p.LastRun?.Unproved ?? [])), ("receipt", receipt)));
                 }
+                case "export":
+                {
+                    var p = ws.Proposal(Arg(rest, 0));
+                    var bundle = Bundles.Build(p, ws.ProposalFiles(p));
+                    var file = Path.GetFullPath(args.Flags.GetValueOrDefault("out") ?? Bundles.FileName(p.Id));
+                    Directory.CreateDirectory(Path.GetDirectoryName(file)!);
+                    File.WriteAllText(file, Bundles.Text(bundle));
+                    return (0, Obj(("status", "exported"), ("proposal", p.Id), ("file", file), ("sha256", bundle["sha256"]!.GetValue<string>()), ("files", bundle["files"]!.AsArray().Count)));
+                }
+                case "import":
+                {
+                    var path = Arg(rest, 0) ?? throw new ExitException(2, Obj(("error", "usage: lastro import <bundle> [--force]")));
+                    if (!ws.Exists) throw new ExitException(2, Obj(("error", $"no workspace at {ws.Dir}: run `lastro init` first")));
+                    JsonObject bundle;
+                    try { bundle = JsonNode.Parse(File.ReadAllText(path))!.AsObject(); }
+                    catch (Exception e) when (e is IOException or System.Text.Json.JsonException or InvalidOperationException or NullReferenceException or UnauthorizedAccessException)
+                    { throw new ExitException(2, Obj(("error", $"cannot read the bundle {path}: {e.Message}"))); }
+                    var id = bundle["proposal"]?.GetValue<string>() ?? "";
+                    var localPath = ws.File("proposals", $"{id}.json");
+                    var local = File.Exists(localPath) ? File.ReadAllText(localPath) : null;
+                    var (proposal, files) = Bundles.Check(bundle, ws.Features(), local, args.Flags.ContainsKey("force"));
+                    ws.ReplaceProposalFiles(proposal, files);
+                    var body = Obj(("status", "imported"), ("proposal", proposal.Id), ("stage", LastroJson.ToNode(ProposalStages.Of(proposal))), ("files", files.Count));
+                    if (local is not null) body["replaced"] = true;
+                    return (0, body);
+                }
                 case "whoami":
                 {
                     var r = Reviewer.Find();
@@ -1091,8 +1155,9 @@ public static class Cli
                 {
                     var cfg = ws.Config();
                     var features = ws.Features();
-                    var run = await Proposals.RegressAsync(features, new RunOptions(SubjectsOf(args, rest, cfg, ws, null), cfg.Models, RustProver.Locate(), Machines: cfg.Machines, Drive: ws.Drive(cfg))).ConfigureAwait(false);
-                    return (run.Ok ? 0 : 1, With(Obj(("status", run.Ok ? "no-regressions" : "regressions")), RunBody(run)));
+                    var rust = RustProver.Locate();
+                    var run = await Proposals.RegressAsync(features, new RunOptions(SubjectsOf(args, rest, cfg, ws, null), cfg.Models, rust, Machines: cfg.Machines, Drive: ws.Drive(cfg))).ConfigureAwait(false);
+                    return (run.Ok ? 0 : 1, With(With(Obj(("status", run.Ok ? "no-regressions" : "regressions")), RunBody(run)), ProverWarnings(rust)));
                 }
                 default:
                     throw new ExitException(2, Obj(("error", cmd is null ? "no command" : $"unknown command {cmd}"), ("usage", Usage)));

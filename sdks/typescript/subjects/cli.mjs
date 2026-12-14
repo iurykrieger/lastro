@@ -153,3 +153,33 @@ export async function stream({ codeOk }) {
     };
   });
 }
+
+// #90: without the WASM prover, prove, prove --features and regress say so in their final object (never in a --stream
+// event) and name `npm run wasm`; with it, no warning and the engines are compared. LASTRO_WASM points the CLI at the
+// real prover or at a file that does not exist.
+export async function proverWarning({ command, prover, stream }) {
+  return withRoot(async (c) => {
+    await derived(c);
+    const code = join(c.root, "echo.mjs");
+    const env = { ...process.env, LASTRO_WASM: prover ? fileURLToPath(new URL("../wasm/lastro_core.wasm", import.meta.url)) : join(c.root, "missing.wasm") };
+    const run = (...argv) => spawnSync(process.execPath, [CLI, ...argv, "--dir", c.dir, "--llm", "handoff"], { encoding: "utf8", env });
+    if (command !== "prove") {
+      // A feature with a proof, so prove --features and regress have something to cross-check.
+      run("prove", "P-echo", code);
+      const applied = await c.cli("apply", "P-echo");
+      if (applied.code !== 0) throw new Error(`apply failed: ${JSON.stringify(applied.body)}`);
+    }
+    const argv = { prove: ["prove", "P-echo", code], "prove-features": ["prove", "--features", code], regress: ["regress", code] }[command];
+    const streamed = stream && command === "prove";
+    const r = run(...argv, ...(streamed ? ["--stream"] : []));
+    const events = streamed ? r.stdout.trim().split("\n").map((l) => JSON.parse(l)) : [];
+    const body = streamed ? events.at(-1) : JSON.parse(r.stdout);
+    const warnings = Array.isArray(body.warnings) ? body.warnings : [];
+    return {
+      warned: warnings.length > 0,
+      namesFix: warnings.some((w) => w.includes("npm run wasm")),
+      streamWarns: events.slice(0, -1).some((e) => "warnings" in e),
+      crosschecked: body.enginesAgree === true || body.enginesAgree === false,
+    };
+  });
+}

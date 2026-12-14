@@ -16,11 +16,13 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"regexp"
 	"sort"
 	"strconv"
 	"strings"
+	"time"
 )
 
 // ---------------------------------------------------------------------------
@@ -310,12 +312,66 @@ type ProofOutcome struct {
 	Note           string               `json:"note,omitempty"`
 }
 
+// Waiver is a reviewer's waiver of a regression that could not run on this machine.
+type Waiver struct {
+	Proof  string `json:"proof"`
+	By     string `json:"by"`
+	Reason string `json:"reason"`
+	At     string `json:"at"`
+}
+
+// SetupError is returned (or wrapped) by a subject or a driver that cannot run on this machine (a missing toolchain,
+// file or build): every proof it backs ends as not-run, never as violated (the TS SDK's SetupError).
+type SetupError struct{ Msg string }
+
+func (e *SetupError) Error() string { return e.Msg }
+
+// setupErrorOf is the setup error err is or wraps, if any.
+func setupErrorOf(err error) *SetupError {
+	var se *SetupError
+	if errors.As(err, &se) {
+		return se
+	}
+	return nil
+}
+
+// guarded wraps a subject and keeps the first setup error it returned.
+type guarded struct {
+	subject Subject
+	err     *SetupError
+}
+
+func guard(f Subject) *guarded {
+	g := &guarded{}
+	g.subject = func(in Env) (Env, error) {
+		out, err := f(in)
+		if se := setupErrorOf(err); se != nil && g.err == nil {
+			g.err = se
+		}
+		return out, err
+	}
+	return g
+}
+
+// notRunOf is the proofs, of any role, that could not run on this machine.
+func notRunOf(outcomes []ProofOutcome) []string {
+	out := []string{}
+	for _, x := range outcomes {
+		if x.Verdict == "not-run" {
+			out = append(out, x.Proof)
+		}
+	}
+	return out
+}
+
 // ProposalRun is the result of proving a proposal (or of `regress`).
 type ProposalRun struct {
 	OK       bool           `json:"ok"`
 	Outcomes []ProofOutcome `json:"outcomes"`
 	// Regressions are feature proofs (not superseded) that failed.
 	Regressions []string `json:"regressions"`
+	// NotRun are proofs of any role that could not run on this machine (verdict not-run). Nil in runs recorded before it existed.
+	NotRun []string `json:"notRun,omitzero"`
 	// ReplacedStillPass are superseded proofs that still pass: the behavior they guarded may not have changed.
 	ReplacedStillPass []string `json:"replacedStillPass"`
 	// Unproved are features that would have no proofs after apply. Reported, never blocking.
@@ -349,7 +405,9 @@ type Proposal struct {
 	Proofs      []ProofEntry       `json:"proofs"`
 	Supersedes  []string           `json:"supersedes"`
 	LastRun     *ProposalRun       `json:"lastRun,omitempty"`
-	Hash        string             `json:"hash,omitempty"`
+	// Waivers are regressions a reviewer waived because they could not run here (not-run in the last run). Outside the approval hash.
+	Waivers []Waiver `json:"waivers,omitempty"`
+	Hash    string   `json:"hash,omitempty"`
 	// Origin and Setup are kept as written (set by the TS SDK's bootstrap); approval binds them when present.
 	Origin json.RawMessage `json:"origin,omitempty"`
 	Setup  json.RawMessage `json:"setup,omitempty"`
@@ -1868,7 +1926,11 @@ func RunProofs(ctx context.Context, proofs []RoleProof, o RunOptions) ([]ProofOu
 			if o.Drive == nil {
 				outcomes = append(outcomes, ProofOutcome{Proof: pr.ID, Feature: pr.Feature, Intent: pr.Intent, Role: role[pr.ID], Verdict: "not-run", Note: "no driver runner: driven scenarios and properties run from the CLI or with lastro/drive"})
 			} else if r, err := o.Drive.Run(ctx, pr); err != nil {
-				outcomes = append(outcomes, ProofOutcome{Proof: pr.ID, Feature: pr.Feature, Intent: pr.Intent, Role: role[pr.ID], Verdict: "violated", Note: err.Error()})
+				if se := setupErrorOf(err); se != nil {
+					outcomes = append(outcomes, ProofOutcome{Proof: pr.ID, Feature: pr.Feature, Intent: pr.Intent, Role: role[pr.ID], Verdict: "not-run", Note: "setup: " + se.Error()})
+				} else {
+					outcomes = append(outcomes, ProofOutcome{Proof: pr.ID, Feature: pr.Feature, Intent: pr.Intent, Role: role[pr.ID], Verdict: "violated", Note: err.Error()})
+				}
 			} else {
 				outcomes = append(outcomes, ProofOutcome{Proof: pr.ID, Feature: pr.Feature, Intent: pr.Intent, Role: role[pr.ID], Verdict: r.Verdict, Passed: r.Passed, Counterexample: r.Counterexample, Note: r.Note})
 			}
@@ -1903,7 +1965,14 @@ func RunProofs(ctx context.Context, proofs []RoleProof, o RunOptions) ([]ProofOu
 		for i, pr := range prs {
 			clauses[i] = pr.MachineClause()
 		}
-		report := ExploreMachine(m, MachineStep(o.Subjects[parts[1]]), clauses, MachineOptions{})
+		g := guard(o.Subjects[parts[1]])
+		report := ExploreMachine(m, MachineStep(g.subject), clauses, MachineOptions{})
+		if g.err != nil {
+			for _, pr := range prs {
+				outcomes = append(outcomes, ProofOutcome{Proof: pr.ID, Feature: pr.Feature, Intent: pr.Intent, Role: role[pr.ID], Verdict: "not-run", Note: "setup: " + g.err.Error()})
+			}
+			continue
+		}
 		for _, r := range report.Clauses {
 			var pr ProofEntry
 			for _, x := range prs {
@@ -1941,7 +2010,8 @@ func RunProofs(ctx context.Context, proofs []RoleProof, o RunOptions) ([]ProofOu
 		return ProofEntry{}
 	}
 	for _, g := range plansByGroup(runnable, o.Models, func(x ProofEntry) string { return x.Model + "\x00" + x.Subject }) {
-		subject := o.Subjects[strings.SplitN(g.key, "\x00", 2)[1]]
+		gs := guard(o.Subjects[strings.SplitN(g.key, "\x00", 2)[1]])
+		subject := gs.subject
 		plan := g.plan
 		artifact := artifactFor(plan)
 		plan.ArtifactHash = artifact.Hash
@@ -1950,6 +2020,21 @@ func RunProofs(ctx context.Context, proofs []RoleProof, o RunOptions) ([]ProofOu
 		report, err := Verify(artifact, plan, vo)
 		if err != nil {
 			return nil, nil, err
+		}
+		if gs.err != nil {
+			// The subject cannot run here: every clause and scenario of the group is not-run, none violated.
+			ids := []string{}
+			for _, c := range plan.Clauses {
+				ids = append(ids, c.ID)
+			}
+			for _, x := range plan.Scenarios {
+				ids = append(ids, x.ID)
+			}
+			for _, id := range ids {
+				pr := find(id)
+				outcomes = append(outcomes, ProofOutcome{Proof: pr.ID, Feature: pr.Feature, Intent: pr.Intent, Role: role[pr.ID], Verdict: "not-run", Note: "setup: " + gs.err.Error()})
+			}
+			continue
 		}
 		if o.Rust != nil && len(plan.Clauses) > 0 {
 			table, err := Tabulate(plan.Model, subject, 0)
@@ -2082,7 +2167,7 @@ func ProveProposal(ctx context.Context, p Proposal, features []Feature, o RunOpt
 	if err != nil {
 		return Proposal{}, ProposalRun{}, err
 	}
-	run := ProposalRun{Outcomes: outcomes, Regressions: []string{}, ReplacedStillPass: []string{}, Unproved: []string{}, EnginesAgree: agree}
+	run := ProposalRun{Outcomes: outcomes, Regressions: []string{}, NotRun: notRunOf(outcomes), ReplacedStillPass: []string{}, Unproved: []string{}, EnginesAgree: agree}
 	ok := true
 	for _, x := range outcomes {
 		switch {
@@ -2123,6 +2208,25 @@ func ProveProposal(ctx context.Context, p Proposal, features []Feature, o RunOpt
 		}
 	}
 	next.LastRun = &run
+	// A waiver holds only while its regression still cannot run here.
+	if len(next.Waivers) > 0 {
+		still := map[string]bool{}
+		for _, x := range outcomes {
+			if x.Role == "regression" && x.Verdict == "not-run" {
+				still[x.Proof] = true
+			}
+		}
+		kept := []Waiver{}
+		for _, w := range next.Waivers {
+			if still[w.Proof] {
+				kept = append(kept, w)
+			}
+		}
+		next.Waivers = nil
+		if len(kept) > 0 {
+			next.Waivers = kept
+		}
+	}
 	next.Statecharts = statechartsOf(p, run, o)
 	return WithStatus(next), run, nil
 }
@@ -2177,7 +2281,7 @@ func Regress(ctx context.Context, features []Feature, o RunOptions) (ProposalRun
 	if err != nil {
 		return ProposalRun{}, err
 	}
-	run := ProposalRun{Outcomes: outcomes, Regressions: []string{}, ReplacedStillPass: []string{}, Unproved: []string{}, EnginesAgree: agree}
+	run := ProposalRun{Outcomes: outcomes, Regressions: []string{}, NotRun: notRunOf(outcomes), ReplacedStillPass: []string{}, Unproved: []string{}, EnginesAgree: agree}
 	for _, x := range outcomes {
 		if !x.Passed {
 			run.Regressions = append(run.Regressions, x.Proof)
@@ -2220,6 +2324,128 @@ func linksOfChange(c FeatureChange) ([]Surface, []string) {
 	return s, d
 }
 
+// BlockingOf is the last run's failures that block apply: every failing proposal proof or regression, except a waived
+// not-run regression.
+func BlockingOf(p Proposal) []ProofOutcome {
+	out := []ProofOutcome{}
+	if p.LastRun == nil {
+		return out
+	}
+	waived := map[string]bool{}
+	for _, w := range p.Waivers {
+		waived[w.Proof] = true
+	}
+	for _, x := range p.LastRun.Outcomes {
+		if (x.Role == "proposal" || x.Role == "regression") && !x.Passed && !(x.Role == "regression" && x.Verdict == "not-run" && waived[x.Proof]) {
+			out = append(out, x)
+		}
+	}
+	return out
+}
+
+// lastRunProblem says why the last run blocks apply: the violated proofs apart from the ones that did not run here.
+func lastRunProblem(p Proposal, blocking []ProofOutcome) string {
+	violated, notRun, parts := []string{}, []string{}, []string{}
+	for _, x := range blocking {
+		if x.Verdict != "not-run" {
+			violated = append(violated, x.Proof)
+		} else if x.Note != "" {
+			notRun = append(notRun, x.Proof+" ("+x.Note+")")
+		} else {
+			notRun = append(notRun, x.Proof)
+		}
+	}
+	if len(violated) > 0 {
+		parts = append(parts, "violated: "+strings.Join(violated, ", "))
+	}
+	if len(notRun) > 0 {
+		parts = append(parts, "not run here: "+strings.Join(notRun, ", ")+"; a reviewer can waive a regression that cannot run here (lastro waive)")
+	}
+	if p.LastRun != nil && p.LastRun.EnginesAgree != nil && !*p.LastRun.EnginesAgree {
+		parts = append(parts, "the engines disagree")
+	}
+	return fmt.Sprintf("%s's last run failed: %s", p.ID, strings.Join(parts, "; "))
+}
+
+// Waivable is a regression of the last run that could not run here, with its waiver if given.
+type Waivable struct {
+	Outcome ProofOutcome
+	Waiver  *Waiver
+}
+
+// WaivableOf is the regressions of the last run that could not run here: the ones a reviewer can waive.
+func WaivableOf(p Proposal) []Waivable {
+	out := []Waivable{}
+	if p.LastRun == nil {
+		return out
+	}
+	for _, x := range p.LastRun.Outcomes {
+		if x.Role == "regression" && x.Verdict == "not-run" {
+			w := Waivable{Outcome: x}
+			for k := range p.Waivers {
+				if p.Waivers[k].Proof == x.Proof {
+					w.Waiver = &p.Waivers[k]
+				}
+			}
+			out = append(out, w)
+		}
+	}
+	return out
+}
+
+// WaiveNotRun records a reviewer's waiver of a regression that could not run on this machine. Only a regression whose
+// verdict in the last run is not-run can be waived; the submitter only when the policy lets the submitter approve;
+// never an agent. A waived proof stays not-run: it is never proved or evidenced. An empty at means now.
+func WaiveNotRun(p Proposal, proof, by, reason, at string) (Proposal, error) {
+	problems := []string{}
+	var o *ProofOutcome
+	if p.LastRun != nil {
+		for k := range p.LastRun.Outcomes {
+			if p.LastRun.Outcomes[k].Proof == proof {
+				o = &p.LastRun.Outcomes[k]
+				break
+			}
+		}
+	}
+	switch {
+	case p.LastRun == nil:
+		problems = append(problems, p.ID+" has not been proved: run prove first")
+	case o == nil:
+		problems = append(problems, fmt.Sprintf("%s is not in %s's last run", proof, p.ID))
+	case o.Role != "regression":
+		problems = append(problems, fmt.Sprintf("%s is one of %s's own proofs: it must run here", proof, p.ID))
+	case o.Verdict != "not-run":
+		state := "is " + o.Verdict
+		if o.Passed {
+			state = "passed"
+		}
+		problems = append(problems, fmt.Sprintf("%s %s: only a regression that could not run here can be waived", proof, state))
+	}
+	if strings.TrimSpace(by) == "" || IsAgentName(by) {
+		problems = append(problems, fmt.Sprintf("a waiver needs a person's name, not %q", by))
+	} else if by == p.SubmittedBy && !p.Policy.SubmitterCanApprove {
+		problems = append(problems, fmt.Sprintf("%s submitted %s, and the policy does not let the submitter approve", by, p.ID))
+	}
+	if strings.TrimSpace(reason) == "" {
+		problems = append(problems, "a waiver needs a reason")
+	}
+	if len(problems) > 0 {
+		return Proposal{}, &ProposalError{problems}
+	}
+	if at == "" {
+		at = time.Now().UTC().Format("2006-01-02T15:04:05.000Z")
+	}
+	next := clone(p)
+	ws := []Waiver{}
+	for _, w := range p.Waivers {
+		if w.Proof != proof {
+			ws = append(ws, w)
+		}
+	}
+	next.Waivers = append(ws, Waiver{Proof: proof, By: by, Reason: strings.TrimSpace(reason), At: at})
+	return next, nil
+}
+
 // ApplyProposal attaches the proofs and syncs the features. It refuses unless the proposal is approved,
 // its baseline still matches and its last run passed every proof, new and regression, and nothing waits for review.
 func ApplyProposal(p Proposal, features []Feature) (Applied, error) {
@@ -2232,15 +2458,8 @@ func ApplyProposal(p Proposal, features []Feature) (Applied, error) {
 	}
 	if p.LastRun == nil {
 		problems = append(problems, p.ID+" has not been proved: run prove first")
-	} else if !p.LastRun.OK {
-		failed := []string{}
-		for _, x := range p.LastRun.Outcomes {
-			if x.Role == "proposal" && !x.Passed {
-				failed = append(failed, x.Proof)
-			}
-		}
-		failed = append(failed, p.LastRun.Regressions...)
-		problems = append(problems, fmt.Sprintf("%s's last run failed: %s", p.ID, strings.Join(failed, ", ")))
+	} else if blocking := BlockingOf(p); len(blocking) > 0 || (p.LastRun.EnginesAgree != nil && !*p.LastRun.EnginesAgree) {
+		problems = append(problems, lastRunProblem(p, blocking))
 	}
 	for _, pr := range p.Proofs {
 		if pr.Status != "passed" {
@@ -2381,18 +2600,34 @@ func ProposalFeedback(p Proposal, features []Feature) string {
 		return p.ID + " has not been proved yet."
 	}
 	all := allProofs(p, features)
-	failing := []ProofOutcome{}
+	failing, notRun := []ProofOutcome{}, []ProofOutcome{}
 	for _, x := range run.Outcomes {
-		if x.Role != "superseded" && !x.Passed {
+		if x.Role != "superseded" && x.Verdict == "not-run" {
+			notRun = append(notRun, x)
+		} else if x.Role != "superseded" && !x.Passed {
 			failing = append(failing, x)
+		}
+	}
+	notRunSection := []string{}
+	if len(notRun) > 0 {
+		notRunSection = append(notRunSection, "", "These proofs did not run on this machine (not a failure of the code; a reviewer can waive a regression with lastro waive):")
+		for _, x := range notRun {
+			line := "- " + x.Proof
+			if x.Note != "" {
+				line += ": " + x.Note
+			}
+			notRunSection = append(notRunSection, line)
 		}
 	}
 	if len(failing) == 0 {
 		s := "Every proof passes."
+		if len(notRun) > 0 {
+			s = "No proof is violated."
+		}
 		if len(run.Unproved) > 0 {
 			s += " Features with no proofs yet: " + strings.Join(run.Unproved, ", ") + "."
 		}
-		return s
+		return strings.Join(append([]string{s}, notRunSection...), "\n")
 	}
 	lines := []string{"The implementation breaks these proofs. Fix the code so each holds, without breaking the others:"}
 	for _, f := range failing {
@@ -2413,7 +2648,7 @@ func ProposalFeedback(p Proposal, features []Feature) string {
 		}
 		lines = append(lines, line)
 	}
-	return strings.Join(lines, "\n")
+	return strings.Join(append(lines, notRunSection...), "\n")
 }
 
 var verdictMark = map[string]string{"proved": "✅ proved", "evidenced": "🟡 evidenced", "violated": "❌ violated", "vacuous": "⚠️ vacuous", "weak": "⚠️ weak", "not-run": "⏸ not run"}
@@ -2547,6 +2782,9 @@ func RenderProposalReceipt(p Proposal, features []Feature, models ...map[string]
 		L = append(L, "## Regression", "", fmt.Sprintf("%d feature proof(s) ran; %d failed.%s", reg, len(run.Regressions), engines), "")
 		for _, id := range run.Regressions {
 			r := outcome(id)
+			if r.Verdict == "not-run" {
+				continue
+			}
 			detail := ""
 			if r.Counterexample != nil {
 				detail = fmt.Sprintf(": `%s` → `%s`", Stringify(r.Counterexample.Input), Stringify(r.Counterexample.Output))
@@ -2562,6 +2800,28 @@ func RenderProposalReceipt(p Proposal, features []Feature, models ...map[string]
 			L = append(L, "- Unproved features (no proofs yet): "+strings.Join(run.Unproved, ", "))
 		}
 		L = append(L, "")
+		notRun := []ProofOutcome{}
+		for _, x := range run.Outcomes {
+			if x.Role != "superseded" && x.Verdict == "not-run" {
+				notRun = append(notRun, x)
+			}
+		}
+		if len(notRun) > 0 {
+			L = append(L, "## Not run on this machine", "", "These proofs could not run here. They are neither proved nor evidenced.", "")
+			for _, r := range notRun {
+				line := fmt.Sprintf("- ⏸ **%s** (%s)", r.Proof, r.Feature)
+				if r.Note != "" {
+					line += ": " + r.Note
+				}
+				for _, w := range p.Waivers {
+					if w.Proof == r.Proof {
+						line += fmt.Sprintf(" · not run here, waived by %s: %s", w.By, w.Reason)
+					}
+				}
+				L = append(L, line)
+			}
+			L = append(L, "")
+		}
 	}
 	if run != nil && run.OK {
 		// Counted on a passing run: a failing one has no coverage to report yet.

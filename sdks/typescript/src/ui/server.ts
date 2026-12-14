@@ -20,7 +20,7 @@ import { dirname, extname, join, normalize, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import type { AskJson } from "../llm/llm.js";
 import { recombineAfter } from "../llm/proposal.js";
-import { approveProposal, baselineOf, pendingProposal, reviewProposal, type Proposal, type Feature } from "../proposal.js";
+import { approveProposal, baselineOf, pendingProposal, reviewProposal, waiveNotRun, type Proposal, type Feature } from "../proposal.js";
 import { sha256Hex } from "../sha256.js";
 import type { Model } from "../types.js";
 import { openWorkspace, writeJson, type RunRecord, type StageRecord } from "../workspace.js";
@@ -117,7 +117,9 @@ export type ReviewAction =
   | { type: "signoff"; intent: string; references?: string[] }
   | { type: "request-changes"; intent: string; note: string }
   /** Accept an unexpected change (U1, U2...). */
-  | { type: "accept"; change: string };
+  | { type: "accept"; change: string }
+  /** Waive a regression that could not run on this machine (not-run in the last run), with a reason. */
+  | { type: "waive"; proof: string; reason: string };
 
 export interface ReviewResult {
   proposal: Proposal;
@@ -279,6 +281,12 @@ export function createReviewApi(dir: string, opts: { reviewer?: FoundReviewer } 
     if (AGENT_NAMES.test(who)) throw new ApiError(403, `"${who}" is an agent's name: intents are reviewed by people.`);
     return serial(async () => {
       const before = ws.proposal(ref);
+      // A waiver does not reopen the review: it only records why a regression that cannot run here may be skipped.
+      if (action.type === "waive") {
+        const p = waiveNotRun(before, action.proof, who, String(action.reason ?? ""));
+        ws.writeProposal(p);
+        return { proposal: p };
+      }
       const r = reviewProposal(before, who);
       switch (action.type) {
         case "approve":

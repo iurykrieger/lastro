@@ -1,0 +1,35 @@
+{
+  "name": "setup_error_run",
+  "inputs": {
+    "thrown": {
+      "type": "enum",
+      "values": [
+        "none",
+        "setup",
+        "plain"
+      ]
+    },
+    "where": {
+      "type": "enum",
+      "values": [
+        "clause",
+        "scenario",
+        "driven"
+      ]
+    }
+  },
+  "outputs": {
+    "verdict": {
+      "type": "enum",
+      "values": [
+        "proved",
+        "evidenced",
+        "violated",
+        "not-run"
+      ]
+    },
+    "setupNote": {
+      "type": "bool"
+    }
+  }
+}

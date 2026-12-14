@@ -5,7 +5,7 @@ import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, 
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { handle } from "../scripts/lastro-plugin.mjs";
-import { readState, renderBoard } from "../scripts/lib.mjs";
+import { readState, renderBoard, renderReview } from "../scripts/lib.mjs";
 
 const STUB = `const a = process.argv.slice(2);
 const ok = process.env.LASTRO_STUB_OK === "1";
@@ -138,4 +138,33 @@ export function planSlug({ taken }) {
       kept: names.every((n) => readFileSync(join(proposals, `P-${n}.md`), "utf8") === `Earlier ${n}.\n`),
     };
   });
+}
+
+// P-aplicar-com-regressoes-de-ambiente I-14, I-16: the board and the Markdown review show the proofs that did not run
+// apart from the violated ones, each waiver with who gave it, and never a waived proof as passed.
+export function boardNotRun({ regression, waived }) {
+  const notRun = regression === "notrun";
+  const out = { proof: "P-old.F-checkout", feature: "F-checkout", role: "regression", verdict: notRun ? "not-run" : "violated", passed: false, ...(notRun ? { note: "subject go is not available" } : { counterexample: { input: { x: 3 }, output: { y: 4 } } }) };
+  const proposal = {
+    id: "P-001", name: "Change", hash: "sha256:h", policy: { approvals: 1 }, features: [], decisions: [],
+    intents: [{ id: "P-001.I-01", status: "approved", description: "y is x", provability: "formal" }],
+    proofs: [{ id: "P-001.PF-01", description: "y is x", intent: "P-001.I-01" }],
+    ...(waived ? { waivers: [{ proof: out.proof, by: "bruno", reason: "roda no CI", at: "2026-12-14T00:00:00.000Z" }] } : {}),
+  };
+  const s = {
+    phase: "failed",
+    ws: { config: { cli: "lastro" } },
+    proposal,
+    run: { ok: false, outcomes: [{ proof: "P-001.PF-01", role: "proposal", verdict: "proved", passed: true }, out], regressions: [out.proof], replacedStillPass: [] },
+  };
+  const board = renderBoard(s);
+  const lines = board.split("\n").filter((l) => l.includes("P-old.F-checkout"));
+  const markdown = renderReview(s).split("\n").filter((l) => l.includes("P-old.F-checkout"));
+  return {
+    pause: lines.some((l) => l.trim().startsWith("⏸") && l.includes("subject go is not available")),
+    waivedBy: lines.some((l) => l.trim().startsWith("⏸") && l.includes("waived by bruno")),
+    violatedMark: lines.some((l) => l.trim().startsWith("✗")),
+    markdownNotRun: markdown.some((l) => l.includes("⏸") && l.includes("subject go is not available")),
+    shownPassed: [...lines, ...markdown].some((l) => /^[-\s]*[✓≈]/.test(l) || /\b(proved|evidenced|passed)\b/.test(l)),
+  };
 }

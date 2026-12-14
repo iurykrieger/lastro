@@ -161,6 +161,16 @@ public sealed class ProofPlan
 /// <summary>The program's final output: a decision function over the model inputs.</summary>
 public delegate Task<Env> Subject(Env input);
 
+/// <summary>
+/// Thrown by a subject or a driver that cannot run on this machine (a missing toolchain, file or build): every proof it
+/// backs ends as not-run, never as violated (the TS SDK's <c>SetupError</c>, named <c>LastroSetupError</c>).
+/// </summary>
+public sealed class SetupError(string message) : Exception(message)
+{
+    /// <summary>A setup error: this class, or any exception whose type is named LastroSetupError.</summary>
+    public static bool Is(Exception e) => e is SetupError || e.GetType().Name == "LastroSetupError";
+}
+
 public static class Subjects
 {
     public static Subject From(Func<Env, Env> f) => input => Task.FromResult(f(input));

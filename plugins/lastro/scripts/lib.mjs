@@ -195,7 +195,7 @@ export function nextStep(s) {
 // The progress board
 // ---------------------------------------------------------------------------
 
-const VERDICT_MARK = { proved: "✓", evidenced: "≈", violated: "✗", vacuous: "!", weak: "!", "not-run": "?" };
+const VERDICT_MARK = { proved: "✓", evidenced: "≈", violated: "✗", vacuous: "!", weak: "!", "not-run": "⏸" };
 
 /** Short ids inside a proposal: "P-001.I-03" reads "I-03". */
 const short = (s, id) => (s.proposal && id.startsWith(`${s.proposal.id}.`) ? id.slice(s.proposal.id.length + 1) : id);
@@ -240,7 +240,9 @@ export function tally(s) {
     proofs: proofs.length,
     passed: s.run ? passed : 0,
     failed: s.run ? own.length - passed : 0,
-    regressions: s.run?.regressions.length ?? 0,
+    // Proofs that could not run here are counted apart from the ones the change broke (P-aplicar-com-regressoes-de-ambiente).
+    regressions: (s.run?.outcomes ?? []).filter((o) => o.role === "regression" && !o.passed && o.verdict !== "not-run").length,
+    notRun: (s.run?.outcomes ?? []).filter((o) => o.role !== "superseded" && o.verdict === "not-run").length,
   };
 }
 
@@ -300,6 +302,10 @@ const PT_BR = {
   "Decisions to make": "Decisões a tomar",
   Proofs: "Provas",
   "Regressions (features' proofs this change broke)": "Regressões (provas de features que esta mudança quebrou)",
+  "Not run here (not a failure of the code)": "Não rodaram aqui (não é falha do código)",
+  "not run here, waived by {by}: {reason}": "não rodou aqui, dispensada por {by}: {reason}",
+  ", {n} not run here": ", {n} não rodaram aqui",
+  "{n} not run here": "{n} não rodaram aqui",
   "{id} is replaced by this change but still passes: the behavior may not have changed": "{id} é substituída por esta mudança mas ainda passa: o comportamento pode não ter mudado",
   "The TypeScript engine and the Rust prover disagree.": "O motor TypeScript e o provador Rust discordam.",
   "Next:": "Próximo passo:",
@@ -349,7 +355,7 @@ export function renderLine(s) {
     case "implementing":
       return `${head} · ${tr(s, "{n} proofs pending", { n: t.proofs })} · ○ ${t.proofs}`;
     default:
-      return `${head} · ${tr(s, "proofs {passed}/{proofs} passed", t)}${t.failed ? ` · ✗ ${tr(s, "{n} failed", { n: t.failed })}` : ""}${t.regressions ? ` · ✗ ${tr(s, "{n} regressions", { n: t.regressions })}` : ""} · ${tr(s, s.phase === "passed" ? "PASSED" : "FAILED")}`;
+      return `${head} · ${tr(s, "proofs {passed}/{proofs} passed", t)}${t.failed ? ` · ✗ ${tr(s, "{n} failed", { n: t.failed })}` : ""}${t.regressions ? ` · ✗ ${tr(s, "{n} regressions", { n: t.regressions })}` : ""}${t.notRun ? ` · ⏸ ${tr(s, "{n} not run here", { n: t.notRun })}` : ""} · ${tr(s, s.phase === "passed" ? "PASSED" : "FAILED")}`;
   }
 }
 
@@ -486,8 +492,21 @@ export function renderReview(s) {
     out.push("", `**${tr(s, "Open threads")}**`, "");
     for (const x of threads) out.push(`- **${x.id}** ${tr(s, "on {target}", { target: short(s, x.on) })}, ${x.by}: ${x.comments.at(-1)?.text ?? ""}`);
   }
+  const notRun = notRunLines(s);
+  if (notRun.length) out.push("", `**${tr(s, "Not run here (not a failure of the code)")}**`, "", ...notRun.map((l) => `- ${l}`));
   out.push(...evidenceLines(s));
   return out.join("\n");
+}
+
+/** One line per proof that could not run on this machine: ⏸, its note, and who waived it and why. */
+function notRunLines(s) {
+  const waivers = s.proposal?.waivers ?? [];
+  return (s.run?.outcomes ?? [])
+    .filter((o) => o.role !== "superseded" && o.verdict === "not-run")
+    .map((o) => {
+      const w = waivers.find((x) => x.proof === o.proof);
+      return `⏸ ${short(s, o.proof)} ${o.feature}${o.note ? `: ${o.note}` : ""}${w ? ` · ${tr(s, "not run here, waived by {by}: {reason}", w)}` : ""}`;
+    });
 }
 
 /** The before and after evidence: the snapshots' paths, the unexpected changes and the sign-offs still due. */
@@ -548,7 +567,7 @@ export function renderBoard(s) {
   stage(
     s.phase === "passed",
     ["implementing", "failed"].includes(s.phase),
-    s.run ? `${tr(s, "Verification {passed}/{proofs} passed", t)}${t.failed ? tr(s, ", {n} failed", { n: t.failed }) : ""}${t.regressions ? tr(s, ", {n} regressions", { n: t.regressions }) : ""}` : tr(s, "Verification not run"),
+    s.run ? `${tr(s, "Verification {passed}/{proofs} passed", t)}${t.failed ? tr(s, ", {n} failed", { n: t.failed }) : ""}${t.regressions ? tr(s, ", {n} regressions", { n: t.regressions }) : ""}${t.notRun ? tr(s, ", {n} not run here", { n: t.notRun }) : ""}` : tr(s, "Verification not run"),
   );
 
   if (s.phase === "review-pending") {
@@ -586,11 +605,13 @@ export function renderBoard(s) {
       out.push(`    – ${tr(s, "{id} beyond proof ({reason}): needs a human sign-off", { id: short(s, i.id), reason: i.beyondProofReason })}`);
   }
   if (s.run) {
-    const regressions = s.run.outcomes.filter((o) => o.role === "regression" && !o.passed);
+    const regressions = s.run.outcomes.filter((o) => o.role === "regression" && !o.passed && o.verdict !== "not-run");
     if (regressions.length) {
       out.push("", `  ${tr(s, "Regressions (features' proofs this change broke)")}`);
       for (const r of regressions) out.push(`    ✗ ${r.proof} ${r.feature}${r.counterexample ? ` counterexample ${JSON.stringify(r.counterexample.input)} → ${JSON.stringify(r.counterexample.output)}` : ""}`);
     }
+    const notRun = notRunLines(s);
+    if (notRun.length) out.push("", `  ${tr(s, "Not run here (not a failure of the code)")}`, ...notRun.map((l) => `    ${l}`));
     for (const id of s.run.replacedStillPass ?? []) out.push(`    ! ${tr(s, "{id} is replaced by this change but still passes: the behavior may not have changed", { id })}`);
     if (s.run.enginesAgree === false) out.push("", `  ✗ ${tr(s, "The TypeScript engine and the Rust prover disagree.")}`);
   }

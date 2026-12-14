@@ -627,6 +627,38 @@
     "dir_quote_tests": {
       "module": "./plugins/lastro/subjects/gate.mjs",
       "export": "dirQuoteTests"
+    },
+    "setup_error_run": {
+      "module": "./sdks/typescript/subjects/not-run.mjs",
+      "export": "setupErrorRun"
+    },
+    "not_run_list": {
+      "module": "./sdks/typescript/subjects/not-run.mjs",
+      "export": "notRunList"
+    },
+    "not_run_reports": {
+      "module": "./sdks/typescript/subjects/not-run.mjs",
+      "export": "notRunReports"
+    },
+    "board_not_run": {
+      "module": "./plugins/lastro/subjects/hooks.mjs",
+      "export": "boardNotRun"
+    },
+    "apply_waivers": {
+      "module": "./sdks/typescript/subjects/not-run.mjs",
+      "export": "applyWaivers"
+    },
+    "waive_rules": {
+      "module": "./sdks/typescript/subjects/not-run.mjs",
+      "export": "waiveRules"
+    },
+    "waiver_reprove": {
+      "module": "./sdks/typescript/subjects/not-run.mjs",
+      "export": "waiverReprove"
+    },
+    "review_waive": {
+      "module": "./sdks/typescript/subjects/not-run.mjs",
+      "export": "reviewWaive"
     }
   },
   "review": {

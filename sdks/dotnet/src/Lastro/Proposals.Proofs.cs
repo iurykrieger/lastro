@@ -320,6 +320,31 @@ public static partial class Proposals
 
     private static string VerdictOf(ClauseVerdict v) => Wire.Of(v);
 
+    private sealed class Guarded
+    {
+        public Subject Subject = null!;
+        public Exception? Error;
+    }
+
+    /// <summary>The subject, and the first setup error it threw (a subject that cannot run on this machine).</summary>
+    private static Guarded Guard(Subject f)
+    {
+        var g = new Guarded();
+        g.Subject = async input =>
+        {
+            try { return await f(input).ConfigureAwait(false); }
+            catch (Exception e) when (SetupError.Is(e))
+            {
+                g.Error ??= e;
+                throw;
+            }
+        };
+        return g;
+    }
+
+    /// <summary>The proofs, of any role, that could not run on this machine.</summary>
+    private static List<string> NotRunOf(IEnumerable<ProofOutcome> outcomes) => outcomes.Where(x => x.Verdict == "not-run").Select(x => x.Proof).ToList();
+
     /// <summary>Runs proofs grouped by (model, subject) on the engine, and on the Rust prover when given.</summary>
     public static async Task<(List<ProofOutcome> Outcomes, bool? EnginesAgree)> RunProofsAsync(IReadOnlyList<(ProofEntry Proof, string Role)> proofs, RunOptions o)
     {
@@ -347,7 +372,7 @@ public static partial class Proposals
                     }
                     catch (Exception e)
                     {
-                        outcomes.Add(new ProofOutcome { Proof = pr.Id, Feature = pr.Feature, Intent = pr.Intent, Role = role[pr.Id], Verdict = "violated", Note = e.Message });
+                        outcomes.Add(SetupError.Is(e) ? NotRun(pr, $"setup: {e.Message}") : new ProofOutcome { Proof = pr.Id, Feature = pr.Feature, Intent = pr.Intent, Role = role[pr.Id], Verdict = "violated", Note = e.Message });
                     }
                 }
             }
@@ -373,7 +398,13 @@ public static partial class Proposals
                 outcomes.AddRange(prs.Select(pr => NotRun(pr, $"model {modelName} is not a state machine")));
                 continue;
             }
-            var report = await Machines.ExploreAsync(m, StepOf(o.Subjects[subjectName]), prs.Select(Machines.ClauseOf).ToList()).ConfigureAwait(false);
+            var guarded = Guard(o.Subjects[subjectName]);
+            var report = await Machines.ExploreAsync(m, StepOf(guarded.Subject), prs.Select(Machines.ClauseOf).ToList()).ConfigureAwait(false);
+            if (guarded.Error is { } se)
+            {
+                outcomes.AddRange(prs.Select(pr => NotRun(pr, $"setup: {se.Message}")));
+                continue;
+            }
             foreach (var r in report.Clauses)
             {
                 var pr = prs.Last(x => x.Id == r.ClauseId);
@@ -390,10 +421,17 @@ public static partial class Proposals
         }
         foreach (var (key, plan) in PlansByGroup(runnable, o.Models, x => x.Model + "\0" + x.Subject))
         {
-            var subject = o.Subjects[key[(key.IndexOf('\0') + 1)..]];
+            var guarded = Guard(o.Subjects[key[(key.IndexOf('\0') + 1)..]]);
+            var subject = guarded.Subject;
             var artifact = ArtifactFor(plan);
             plan.ArtifactHash = artifact.Hash!;
             var report = await Engine.VerifyAsync(artifact, plan, (o.Verify ?? new VerifyOptions()).With(subject, null)).ConfigureAwait(false);
+            if (guarded.Error is { } setup)
+            {
+                // The subject cannot run here: every clause and scenario of the group is not-run, none violated.
+                foreach (var id in plan.Clauses.Select(c => c.Id).Concat(plan.Scenarios.Select(x => x.Id))) outcomes.Add(NotRun(runnable.First(x => x.Id == id), $"setup: {setup.Message}"));
+                continue;
+            }
             if (o.Rust is { } rust && plan.Clauses.Count > 0)
             {
                 var table = await RustProver.TabulateAsync(plan.Model, subject).ConfigureAwait(false);
@@ -457,7 +495,7 @@ public static partial class Proposals
         set.AddRange(features.SelectMany(PassedProofs).Where(x => !sup.Contains(x.Id) && !removed.Contains(x.Feature)).Select(x => (x, "regression")));
         set.AddRange(features.SelectMany(PassedProofs).Where(x => sup.Contains(x.Id)).Select(x => (x, "superseded")));
         var (outcomes, agree) = await RunProofsAsync(set, o).ConfigureAwait(false);
-        var run = new ProposalRun { Outcomes = outcomes, EnginesAgree = agree };
+        var run = new ProposalRun { Outcomes = outcomes, EnginesAgree = agree, NotRun = NotRunOf(outcomes) };
         var ok = true;
         foreach (var x in outcomes)
         {
@@ -477,6 +515,13 @@ public static partial class Proposals
             pr.Evidence = r.Verdict switch { "proved" => "formal", "not-run" => "none", _ => "empirical" };
         }
         next.LastRun = run;
+        // A waiver holds only while its regression still cannot run here.
+        if (next.Waivers is { } ws)
+        {
+            var still = outcomes.Where(x => x.Role == "regression" && x.Verdict == "not-run").Select(x => x.Proof).ToHashSet(StringComparer.Ordinal);
+            ws.RemoveAll(w => !still.Contains(w.Proof));
+            if (ws.Count == 0) next.Waivers = null;
+        }
         next.Statecharts = await StatechartsOfAsync(p, run, o).ConfigureAwait(false);
         return (WithStatus(next), run);
     }
@@ -509,6 +554,7 @@ public static partial class Proposals
         {
             Outcomes = outcomes, EnginesAgree = agree,
             Regressions = outcomes.Where(x => !x.Passed).Select(x => x.Proof).ToList(),
+            NotRun = NotRunOf(outcomes),
             Unproved = features.Where(u => PassedProofs(u).Count == 0).Select(u => u.Id).ToList(),
         };
         run.Ok = run.Regressions.Count == 0 && agree != false;
@@ -523,14 +569,62 @@ public static partial class Proposals
     /// Attaches the proofs and syncs the features. Refuses unless the proposal is approved, its baseline
     /// still matches and its last run passed every proof, new and regression.
     /// </summary>
+    /// <summary>The last run's failures that block apply: every failing proposal proof or regression, except a waived not-run regression.</summary>
+    public static List<ProofOutcome> BlockingOf(Proposal p)
+    {
+        var waived = (p.Waivers ?? []).Select(w => w.Proof).ToHashSet(StringComparer.Ordinal);
+        return (p.LastRun?.Outcomes ?? []).Where(x => x.Role is "proposal" or "regression" && !x.Passed && !(x.Role == "regression" && x.Verdict == "not-run" && waived.Contains(x.Proof))).ToList();
+    }
+
+    /// <summary>Why the last run blocks apply: the violated proofs apart from the ones that did not run here, each with its note.</summary>
+    private static string LastRunProblem(Proposal p, List<ProofOutcome> blocking)
+    {
+        var violated = blocking.Where(x => x.Verdict != "not-run").Select(x => x.Proof).ToList();
+        var notRun = blocking.Where(x => x.Verdict == "not-run").Select(x => x.Proof + (string.IsNullOrEmpty(x.Note) ? "" : $" ({x.Note})")).ToList();
+        var parts = new List<string>();
+        if (violated.Count > 0) parts.Add($"violated: {string.Join(", ", violated)}");
+        if (notRun.Count > 0) parts.Add($"not run here: {string.Join(", ", notRun)}; a reviewer can waive a regression that cannot run here (lastro waive)");
+        if (p.LastRun?.EnginesAgree == false) parts.Add("the engines disagree");
+        return $"{p.Id}'s last run failed: {string.Join("; ", parts)}";
+    }
+
+    /// <summary>The regressions of the last run that could not run here: the ones a reviewer can waive, each with its waiver if given.</summary>
+    public static List<(ProofOutcome Outcome, Waiver? Waiver)> WaivableOf(Proposal p) =>
+        (p.LastRun?.Outcomes ?? []).Where(x => x.Role == "regression" && x.Verdict == "not-run").Select(x => (x, p.Waivers?.FirstOrDefault(w => w.Proof == x.Proof))).ToList();
+
+    /// <summary>
+    /// Waive a regression that could not run on this machine: a reviewer records why it may be applied anyway. Only a
+    /// regression whose verdict in the last run is not-run can be waived; the submitter only when the policy lets the
+    /// submitter approve; never an agent. A waived proof stays not-run: it is never proved or evidenced.
+    /// </summary>
+    public static Proposal WaiveNotRun(Proposal p, string proof, string by, string reason, string? at = null)
+    {
+        var problems = new List<string>();
+        var o = p.LastRun?.Outcomes.FirstOrDefault(x => x.Proof == proof);
+        if (p.LastRun is null) problems.Add($"{p.Id} has not been proved: run prove first");
+        else if (o is null) problems.Add($"{proof} is not in {p.Id}'s last run");
+        else if (o.Role != "regression") problems.Add($"{proof} is one of {p.Id}'s own proofs: it must run here");
+        else if (o.Verdict != "not-run") problems.Add($"{proof} {(o.Passed ? "passed" : $"is {o.Verdict}")}: only a regression that could not run here can be waived");
+        if (string.IsNullOrWhiteSpace(by) || Reviewer.IsAgentName(by)) problems.Add($"a waiver needs a person's name, not \"{by}\"");
+        else if (by == p.SubmittedBy && !p.Policy.SubmitterCanApprove) problems.Add($"{by} submitted {p.Id}, and the policy does not let the submitter approve");
+        if (string.IsNullOrWhiteSpace(reason)) problems.Add("a waiver needs a reason");
+        if (problems.Count > 0) throw new ProposalException(problems);
+        var next = LastroJson.Clone(p);
+        next.Waivers = [.. (p.Waivers ?? []).Where(w => w.Proof != proof), new Waiver { Proof = proof, By = by, Reason = reason.Trim(), At = at ?? DateTime.UtcNow.ToString("yyyy-MM-ddTHH:mm:ss.fffZ", System.Globalization.CultureInfo.InvariantCulture) }];
+        return next;
+    }
+
     public static Applied Apply(Proposal p, IReadOnlyList<Feature> features)
     {
         var problems = new List<string>();
         if (!IsApproved(p)) problems.Add($"{p.Id} is not approved");
         if (BaselineOf(features) != p.Baseline) problems.Add($"the features changed since {p.Id} was extracted: run propose again");
         if (p.LastRun is null) problems.Add($"{p.Id} has not been proved: run prove first");
-        else if (!p.LastRun.Ok)
-            problems.Add($"{p.Id}'s last run failed: {string.Join(", ", p.LastRun.Outcomes.Where(x => x.Role == "proposal" && !x.Passed).Select(x => x.Proof).Concat(p.LastRun.Regressions))}");
+        else
+        {
+            var blocking = BlockingOf(p);
+            if (blocking.Count > 0 || p.LastRun.EnginesAgree == false) problems.Add(LastRunProblem(p, blocking));
+        }
         foreach (var pr in p.Proofs)
             if (pr.Status != "passed") problems.Add($"{pr.Id} is {pr.Status}");
         var due = DueOf(p);
@@ -614,9 +708,12 @@ public static partial class Proposals
     {
         if (p.LastRun is not { } run) return $"{p.Id} has not been proved yet.";
         var all = AllProofs(p, features);
-        var failing = run.Outcomes.Where(x => x.Role != "superseded" && !x.Passed).ToList();
+        var failing = run.Outcomes.Where(x => x.Role != "superseded" && !x.Passed && x.Verdict != "not-run").ToList();
+        var notRun = run.Outcomes.Where(x => x.Role != "superseded" && x.Verdict == "not-run").ToList();
+        var notRunSection = notRun.Count == 0 ? new List<string>()
+            : ["", "These proofs did not run on this machine (not a failure of the code; a reviewer can waive a regression with lastro waive):", .. notRun.Select(x => $"- {x.Proof}{(string.IsNullOrEmpty(x.Note) ? "" : $": {x.Note}")}")];
         if (failing.Count == 0)
-            return "Every proof passes." + (run.Unproved.Count > 0 ? $" Features with no proofs yet: {string.Join(", ", run.Unproved)}." : "");
+            return string.Join("\n", new[] { (notRun.Count > 0 ? "No proof is violated." : "Every proof passes.") + (run.Unproved.Count > 0 ? $" Features with no proofs yet: {string.Join(", ", run.Unproved)}." : "") }.Concat(notRunSection));
         var lines = new List<string> { "The implementation breaks these proofs. Fix the code so each holds, without breaking the others:" };
         foreach (var f in failing)
         {
@@ -627,6 +724,7 @@ public static partial class Proposals
             else if (!string.IsNullOrEmpty(f.Note)) line += $"\n  {f.Note}";
             lines.Add(line);
         }
+        lines.AddRange(notRunSection);
         return string.Join("\n", lines);
     }
 
@@ -692,12 +790,24 @@ public static partial class Proposals
             foreach (var id in run.Regressions)
             {
                 var r = Outcome(id)!;
+                if (r.Verdict == "not-run") continue;
                 var detail = r.Counterexample is { } cx ? $": `{Js(cx.Input)}` → `{Js(cx.Output)}`" : !string.IsNullOrEmpty(r.Note) ? $": {r.Note}" : "";
                 L.Add($"- ❌ **{id}** ({r.Feature}){detail}");
             }
             foreach (var id in run.ReplacedStillPass) L.Add($"- ⚠️ **{id}** is superseded but still passes: the behavior it guarded may not have changed.");
             if (run.Unproved.Count > 0) L.Add($"- Unproved features (no proofs yet): {string.Join(", ", run.Unproved)}");
             L.Add("");
+            var notRun = run.Outcomes.Where(x => x.Role != "superseded" && x.Verdict == "not-run").ToList();
+            if (notRun.Count > 0)
+            {
+                L.AddRange(["## Not run on this machine", "", "These proofs could not run here. They are neither proved nor evidenced.", ""]);
+                foreach (var r in notRun)
+                {
+                    var w = p.Waivers?.FirstOrDefault(x => x.Proof == r.Proof);
+                    L.Add($"- ⏸ **{r.Proof}** ({r.Feature}){(string.IsNullOrEmpty(r.Note) ? "" : $": {r.Note}")}{(w is null ? "" : $" · not run here, waived by {w.By}: {w.Reason}")}");
+                }
+                L.Add("");
+            }
         }
         if (run is { Ok: true }) L.AddRange(CoverageSection(p, run)); // a failing run has no coverage to report yet
         L.AddRange(Snapshots.FeatureMapSection(p, features));

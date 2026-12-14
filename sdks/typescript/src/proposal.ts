@@ -26,6 +26,7 @@ import { exploreMachine, isMachine, machineClauseProblems, mermaidStatechart, st
 import { withLanguage, type TranslatedRead } from "./language.js";
 import {
   BEYOND_PROOF_REASONS,
+  isSetupError,
   type BeyondProofReason,
   type ClauseVerdict,
   type DecisionOption,
@@ -204,6 +205,18 @@ export interface Thread {
   resolvedBy?: string;
 }
 
+/** Names an agent would use. Intents are reviewed by people; the agent is their author, never a reviewer. */
+export const AGENT_NAMES = /^(claude|codex|agent|assistant|ai|bot)$/i;
+export const isAgentName = (name: string) => AGENT_NAMES.test(name.trim());
+
+/** A reviewer's waiver of a regression that could not run on this machine. */
+export interface Waiver {
+  proof: string;
+  by: string;
+  reason: string;
+  at: string;
+}
+
 export type ProposalStatus = "open" | "changes-requested" | "approved" | "proving" | "proved" | "applied" | "closed";
 
 /** One proof's outcome in the last run. */
@@ -225,8 +238,10 @@ export interface ProofOutcome {
 export interface ProposalRun {
   ok: boolean;
   outcomes: ProofOutcome[];
-  /** Feature proofs (not superseded) that failed. */
+  /** Feature proofs (not superseded) that failed, not-run ones included. */
   regressions: string[];
+  /** Proofs of any role that could not run on this machine (verdict not-run). Absent in runs recorded before it existed. */
+  notRun?: string[];
   /** Superseded proofs that still pass: the behavior they guarded may not have changed. */
   replacedStillPass: string[];
   /** Features that would have no proofs after apply. Reported, never blocking. */
@@ -253,6 +268,8 @@ export interface Proposal {
   proofs: ProofEntry[];
   supersedes: string[];
   lastRun?: ProposalRun;
+  /** Regressions a reviewer waived because they could not run here (not-run in the last run). Outside the approval hash. */
+  waivers?: Waiver[];
   hash?: string;
   /** Where the proposal came from; a bootstrap proposal was read from the repository (see bootstrap.ts). */
   origin?: ProposalOrigin;
@@ -1287,6 +1304,20 @@ export function machinesAgree(ts: { states: number; clauses: { clauseId: string;
   });
 }
 
+/** The subject, and the first setup error it threw (a subject that cannot run on this machine). */
+function guard<F extends (...a: never[]) => unknown>(f: F): { subject: F; error?: Error } {
+  const g: { subject: F; error?: Error } = { subject: f };
+  g.subject = (async (...a: Parameters<F>) => {
+    try {
+      return await f(...a);
+    } catch (e) {
+      if (isSetupError(e)) g.error ??= e;
+      throw e;
+    }
+  }) as unknown as F;
+  return g;
+}
+
 /** Run proofs grouped by (model, subject) on the engine (and the Rust prover, if given). */
 export async function runProofs(proofs: { proof: ProofEntry; role: ProofOutcome["role"] }[], o: RunOptions): Promise<{ outcomes: ProofOutcome[]; enginesAgree?: boolean }> {
   const outcomes: ProofOutcome[] = [];
@@ -1303,7 +1334,7 @@ export async function runProofs(proofs: { proof: ProofEntry; role: ProofOutcome[
         try {
           outcomes.push(outcome(pr, await o.drive.run(pr as ProofEntry & { check: Extract<ProofCheck, { kind: "driven" | "property" }> })));
         } catch (e) {
-          outcomes.push({ ...missing(pr, (e as Error).message), verdict: "violated" });
+          outcomes.push(isSetupError(e) ? missing(pr, `setup: ${e.message}`) : { ...missing(pr, (e as Error).message), verdict: "violated" });
         }
       }
     } else if (!o.models[pr.model]) outcomes.push(missing(pr, `model ${pr.model} is not declared`));
@@ -1322,7 +1353,8 @@ export async function runProofs(proofs: { proof: ProofEntry; role: ProofOutcome[
     // Every step the code is asked about is recorded: with a complete exploration, the Rust prover walks the same
     // space over that table on its own and must visit the same states and reach the same verdicts and paths.
     const steps: StepRow[] = [];
-    const code = o.subjects[sname]! as MachineStep;
+    const setup = guard(o.subjects[sname]!);
+    const code = setup.subject as MachineStep;
     const recorded: MachineStep = async (x) => {
       const input = { ...x };
       const out = await code(x);
@@ -1331,6 +1363,10 @@ export async function runProofs(proofs: { proof: ProofEntry; role: ProofOutcome[
     };
     const clauses = prs.map((pr) => machineClauseOf(pr));
     const report = await exploreMachine(model, o.rust?.proveMachine ? recorded : code, clauses, o.smt ? { smt: o.smt } : {});
+    if (setup.error) {
+      for (const pr of prs) outcomes.push(missing(pr, `setup: ${setup.error.message}`));
+      continue;
+    }
     if (o.rust?.proveMachine && report.complete && !report.errors.length) {
       const r = o.rust.proveMachine({ machine: model, clauses, table: steps });
       agree = (agree ?? true) && machinesAgree(report, r);
@@ -1349,10 +1385,16 @@ export async function runProofs(proofs: { proof: ProofEntry; role: ProofOutcome[
   }
   const runnable = all.filter((pr) => !drivenKind(pr) && pr.check.kind !== "machine" && o.models[pr.model] && o.subjects[pr.subject] && !isMachine(o.models[pr.model]));
   for (const [key, plan] of plansByGroup(runnable, o.models, (x) => `${x.model}\u0000${x.subject}`)) {
-    const subject = o.subjects[key.split("\u0000")[1]!]!;
+    const setup = guard(o.subjects[key.split("\u0000")[1]!]!);
+    const subject = setup.subject;
     const artifact = artifactFor(plan);
     plan.artifactHash = artifact.hash!;
     const report = await verify(artifact, plan, { ...o.verify, subject, ...(o.smt ? { smt: o.smt } : {}) });
+    if (setup.error) {
+      // The subject cannot run here: every clause and scenario of the group is not-run, none violated (F-report-proofs-not-run-here).
+      for (const id of [...plan.clauses.map((c) => c.id), ...plan.scenarios.map((x) => x.id)]) outcomes.push(missing(runnable.find((x) => x.id === id)!, `setup: ${setup.error.message}`));
+      continue;
+    }
     let rust: ReturnType<RustProver["prove"]> | undefined;
     if (o.rust && plan.clauses.length) {
       // No table (a space too large to tabulate, or a subject that throws): nothing for the Rust prover to check.
@@ -1433,8 +1475,14 @@ export async function proveProposal(p: Proposal, features: Feature[], o: RunOpti
   const unproved = resultingFeatures(p, features).filter((u) => !u.proofs).map((u) => u.id);
   const own = outcomes.filter((x) => x.role === "proposal");
   const ok = own.every((x) => x.passed) && !regressions.length && enginesAgree !== false;
-  const run: ProposalRun = { ok, outcomes, regressions, replacedStillPass, unproved, ...(enginesAgree !== undefined ? { enginesAgree } : {}) };
+  const run: ProposalRun = { ok, outcomes, regressions, notRun: notRunOf(outcomes), replacedStillPass, unproved, ...(enginesAgree !== undefined ? { enginesAgree } : {}) };
   const next = structuredClone(p);
+  // A waiver holds only while its regression still cannot run here.
+  if (next.waivers) {
+    const still = new Set(outcomes.filter((x) => x.role === "regression" && x.verdict === "not-run").map((x) => x.proof));
+    next.waivers = next.waivers.filter((w) => still.has(w.proof));
+    if (!next.waivers.length) delete next.waivers;
+  }
   for (const pr of next.proofs) {
     const r = own.find((x) => x.proof === pr.id);
     if (!r) continue;
@@ -1475,7 +1523,7 @@ function parsePath(s: string): { actor: number; event: string; input: Env }[] {
 export async function regress(features: Feature[], o: RunOptions): Promise<ProposalRun> {
   const { outcomes, enginesAgree } = await runProofs(features.flatMap((u) => passedProofs(u).map((proof) => ({ proof, role: "regression" as const }))), o);
   const regressions = outcomes.filter((x) => !x.passed).map((x) => x.proof);
-  return { ok: !regressions.length && enginesAgree !== false, outcomes, regressions, replacedStillPass: [], unproved: features.filter((u) => !passedProofs(u).length).map((u) => u.id), ...(enginesAgree !== undefined ? { enginesAgree } : {}) };
+  return { ok: !regressions.length && enginesAgree !== false, outcomes, regressions, notRun: notRunOf(outcomes), replacedStillPass: [], unproved: features.filter((u) => !passedProofs(u).length).map((u) => u.id), ...(enginesAgree !== undefined ? { enginesAgree } : {}) };
 }
 
 // ---------------------------------------------------------------------------
@@ -1503,12 +1551,67 @@ function linksOfChange(c: FeatureChange): Pick<Feature, "surfaces" | "dependsOn"
   return { ...(c.surfaces?.length ? { surfaces: structuredClone(c.surfaces) } : {}), ...(c.dependsOn?.length ? { dependsOn: [...c.dependsOn] } : {}) };
 }
 
+/** The proofs, of any role, that could not run on this machine. */
+function notRunOf(outcomes: ProofOutcome[]): string[] {
+  return outcomes.filter((x) => x.verdict === "not-run").map((x) => x.proof);
+}
+
+/** The last run's failures that block apply: every failing proposal proof or regression, except a waived not-run regression. */
+export function blockingOf(p: Proposal): ProofOutcome[] {
+  const waived = new Set((p.waivers ?? []).map((w) => w.proof));
+  return (p.lastRun?.outcomes ?? []).filter((x) => (x.role === "proposal" || x.role === "regression") && !x.passed && !(x.role === "regression" && x.verdict === "not-run" && waived.has(x.proof)));
+}
+
+/** Why the last run blocks apply: the violated proofs apart from the ones that did not run here, each with its note. */
+function lastRunProblem(p: Proposal, blocking: ProofOutcome[]): string {
+  const violated = blocking.filter((x) => x.verdict !== "not-run").map((x) => x.proof);
+  const notRun = blocking.filter((x) => x.verdict === "not-run").map((x) => `${x.proof}${x.note ? ` (${x.note})` : ""}`);
+  const parts = [
+    ...(violated.length ? [`violated: ${violated.join(", ")}`] : []),
+    ...(notRun.length ? [`not run here: ${notRun.join(", ")}${notRun.length ? "; a reviewer can waive a regression that cannot run here (lastro waive)" : ""}`] : []),
+    ...(p.lastRun?.enginesAgree === false ? ["the engines disagree"] : []),
+  ];
+  return `${p.id}'s last run failed: ${parts.join("; ")}`;
+}
+
+/** The regressions of the last run that could not run here: the ones a reviewer can waive, each with its waiver if given. */
+export function waivableOf(p: Proposal): { outcome: ProofOutcome; waiver?: Waiver }[] {
+  return (p.lastRun?.outcomes ?? []).filter((x) => x.role === "regression" && x.verdict === "not-run").map((outcome) => {
+    const waiver = p.waivers?.find((w) => w.proof === outcome.proof);
+    return waiver ? { outcome, waiver } : { outcome };
+  });
+}
+
+/**
+ * Waive a regression that could not run on this machine: a reviewer records why it may be applied anyway. Only a
+ * regression whose verdict in the last run is not-run can be waived; the submitter only when the policy lets the
+ * submitter approve; never an agent. A waived proof stays not-run: it is never proved or evidenced.
+ */
+export function waiveNotRun(p: Proposal, proof: string, by: string, reason: string, at: string = new Date().toISOString()): Proposal {
+  const problems: string[] = [];
+  const o = p.lastRun?.outcomes.find((x) => x.proof === proof);
+  if (!p.lastRun) problems.push(`${p.id} has not been proved: run prove first`);
+  else if (!o) problems.push(`${proof} is not in ${p.id}'s last run`);
+  else if (o.role !== "regression") problems.push(`${proof} is one of ${p.id}'s own proofs: it must run here`);
+  else if (o.verdict !== "not-run") problems.push(`${proof} ${o.passed ? "passed" : `is ${o.verdict}`}: only a regression that could not run here can be waived`);
+  if (!by.trim() || isAgentName(by)) problems.push(`a waiver needs a person's name, not "${by}"`);
+  else if (by === p.submittedBy && !p.policy.submitterCanApprove) problems.push(`${by} submitted ${p.id}, and the policy does not let the submitter approve`);
+  if (!reason.trim()) problems.push("a waiver needs a reason");
+  if (problems.length) throw new ProposalError(problems);
+  const next = structuredClone(p);
+  next.waivers = [...(p.waivers ?? []).filter((w) => w.proof !== proof), { proof, by, reason: reason.trim(), at }];
+  return next;
+}
+
 export function applyProposal(p: Proposal, features: Feature[]): Applied {
   const problems: string[] = [];
   if (!isProposalApproved(p)) problems.push(`${p.id} is not approved`);
   if (baselineOf(features) !== p.baseline) problems.push(`the features changed since ${p.id} was extracted: run propose again`);
   if (!p.lastRun) problems.push(`${p.id} has not been proved: run prove first`);
-  else if (!p.lastRun.ok) problems.push(`${p.id}'s last run failed: ${[...p.lastRun.outcomes.filter((x) => x.role === "proposal" && !x.passed).map((x) => x.proof), ...p.lastRun.regressions].join(", ")}`);
+  else {
+    const blocking = blockingOf(p);
+    if (blocking.length || p.lastRun.enginesAgree === false) problems.push(lastRunProblem(p, blocking));
+  }
   for (const pr of p.proofs) if (pr.status !== "passed") problems.push(`${pr.id} is ${pr.status}`);
   const due = dueOf(p);
   for (const i of due.changesRequested) problems.push(`${i}: a reviewer requested changes after looking at its snapshots`);
@@ -1589,8 +1692,12 @@ export function proposalFeedback(p: Proposal, features: Feature[]): string {
   const run = p.lastRun;
   if (!run) return `${p.id} has not been proved yet.`;
   const all = [...p.proofs, ...features.flatMap((u) => u.proofs)];
-  const failing = run.outcomes.filter((x) => x.role !== "superseded" && !x.passed);
-  if (!failing.length) return "Every proof passes." + (run.unproved.length ? ` Features with no proofs yet: ${run.unproved.join(", ")}.` : "");
+  const failing = run.outcomes.filter((x) => x.role !== "superseded" && !x.passed && x.verdict !== "not-run");
+  const notRun = run.outcomes.filter((x) => x.role !== "superseded" && x.verdict === "not-run");
+  const notRunSection = notRun.length
+    ? ["", "These proofs did not run on this machine (not a failure of the code; a reviewer can waive a regression with lastro waive):", ...notRun.map((x) => `- ${x.proof}${x.note ? `: ${x.note}` : ""}`)]
+    : [];
+  if (!failing.length) return [(notRun.length ? "No proof is violated." : "Every proof passes.") + (run.unproved.length ? ` Features with no proofs yet: ${run.unproved.join(", ")}.` : ""), ...notRunSection].join("\n");
   return [
     "The implementation breaks these proofs. Fix the code so each holds, without breaking the others:",
     ...failing.map((f) => {
@@ -1598,6 +1705,7 @@ export function proposalFeedback(p: Proposal, features: Feature[]): string {
       const what = f.role === "regression" ? `regression in ${f.feature}` : `${f.intent}`;
       return `- ${f.proof} (${what}): ${pr?.description ?? ""}\n  ${pr ? formalOf(pr) : ""}${f.counterexample ? `\n  counterexample: ${JSON.stringify(f.counterexample.input)} returned ${JSON.stringify(f.counterexample.output)}` : f.note ? `\n  ${f.note}` : ""}`;
     }),
+    ...notRunSection,
   ].join("\n");
 }
 
@@ -1728,11 +1836,21 @@ export function renderProposalReceipt(p: Proposal, features: Feature[], models: 
     L.push("## Regression", "", `${reg.length} feature proof(s) ran; ${run.regressions.length} failed.${run.enginesAgree !== undefined ? ` Engines agree: ${run.enginesAgree ? "yes" : "NO"}.` : ""}`, "");
     for (const id of run.regressions) {
       const r = run.outcomes.find((x) => x.proof === id)!;
+      if (r.verdict === "not-run") continue;
       L.push(`- ❌ **${id}** (${r.feature})${r.counterexample ? `: \`${JSON.stringify(r.counterexample.input)}\` → \`${JSON.stringify(r.counterexample.output)}\`` : r.note ? `: ${r.note}` : ""}`);
     }
     for (const id of run.replacedStillPass) L.push(`- ⚠️ **${id}** is superseded but still passes: the behavior it guarded may not have changed.`);
     if (run.unproved.length) L.push(`- Unproved features (no proofs yet): ${run.unproved.join(", ")}`);
     L.push("");
+    const notRun = run.outcomes.filter((x) => x.role !== "superseded" && x.verdict === "not-run");
+    if (notRun.length) {
+      L.push("## Not run on this machine", "", "These proofs could not run here. They are neither proved nor evidenced.", "");
+      for (const r of notRun) {
+        const w = p.waivers?.find((x) => x.proof === r.proof);
+        L.push(`- ⏸ **${r.proof}** (${r.feature})${r.note ? `: ${r.note}` : ""}${w ? ` · not run here, waived by ${w.by}: ${w.reason}` : ""}`);
+      }
+      L.push("");
+    }
   }
   // Counted on a passing run: a failing one has no coverage to report yet.
   if (run?.ok) L.push(...coverageSection(p, run));

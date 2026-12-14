@@ -51,6 +51,9 @@ public static class Cli
           show <proof-id> [--json]                      print one proof in the readable notation (from a proposal or
                                                         from a feature's proofs/); --json adds each line's quote
           feedback <P>                                  the last run's failures, as a brief for whoever writes the code
+          waive <proof> --reason <text> [--as <name>] [--proposal <P>]
+                                                        waive a regression that could not run on this machine (not-run in
+                                                        the last run), so apply can go through; --as defaults to whoami
           apply <P>                                     sync .lastro/features/ and write the proofs into each feature's proofs/
           regress [<assembly.dll> --export <Namespace.Type.Method>]
                                                         run every feature's passed proofs alone
@@ -416,8 +419,9 @@ public static class Cli
                 if (Git(root, "status", "--porcelain") is { } st && st.Trim() != "") line["dirty"] = true;
             }
             var r = LastroJson.ToNode(run)!.AsObject();
-            foreach (var k in new[] { "ok", "outcomes", "regressions", "replacedStillPass", "unproved", "enginesAgree" })
+            foreach (var k in new[] { "ok", "outcomes", "regressions", "notRun", "replacedStillPass", "unproved", "enginesAgree" })
                 if (r[k] is { } v) line[k] = v.DeepClone();
+                else if (k == "notRun") line[k] = new JsonArray();
             System.IO.File.AppendAllText(path, JsJson.Stringify(line) + "\n");
         }
 
@@ -557,7 +561,8 @@ public static class Cli
 
     private static JsonObject RunBody(ProposalRun run) => Obj(
         ("ok", run.Ok), ("enginesAgree", run.EnginesAgree is { } ea ? JsonValue.Create(ea) : null),
-        ("failures", LastroJson.ToNode(run.Outcomes.Where(x => x.Role != "superseded" && !x.Passed).ToList())),
+        ("failures", LastroJson.ToNode(run.Outcomes.Where(x => x.Role != "superseded" && !x.Passed && x.Verdict != "not-run").ToList())),
+        ("notRun", LastroJson.ToNode(run.Outcomes.Where(x => x.Role != "superseded" && x.Verdict == "not-run").ToList())),
         ("regressions", Strings(run.Regressions)), ("replacedStillPass", Strings(run.ReplacedStillPass)), ("unproved", Strings(run.Unproved)));
 
     private static ProofSetup Setup(Config cfg)
@@ -937,7 +942,8 @@ public static class Cli
                     var body = Obj(("status", run.Ok ? "passed" : "failed"), ("ok", run.Ok), ("enginesAgree", run.EnginesAgree is { } ea ? JsonValue.Create(ea) : null),
                         ("passed", Strings(run.Outcomes.Where(x => x.Role == "feature" && x.Passed).Select(x => x.Proof))),
                         ("failed", Strings(run.Failed)), ("regressions", Strings(run.Regressions)),
-                        ("failures", new JsonArray([.. run.Outcomes.Where(x => !x.Passed).Select(x => LastroJson.ToNode(x))])),
+                        ("failures", new JsonArray([.. run.Outcomes.Where(x => !x.Passed && x.Verdict != "not-run").Select(x => LastroJson.ToNode(x))])),
+                        ("notRun", new JsonArray([.. run.Outcomes.Where(x => x.Verdict == "not-run").Select(x => LastroJson.ToNode(x))])),
                         ("unproved", Strings(run.Unproved)));
                     if (run.Note is { } note) body["note"] = note;
                     return (run.Ok ? 0 : 1, body);
@@ -1021,6 +1027,21 @@ public static class Cli
                     var receipt = WriteReceipt(ws, applied.Proposal, features);
                     return (0, Obj(("status", "applied"), ("proposal", p.Id), ("written", Strings(applied.Written)), ("removed", Strings(applied.Removed)),
                         ("baseline", applied.Baseline), ("unproved", Strings(p.LastRun?.Unproved ?? [])), ("receipt", receipt)));
+                }
+                case "waive":
+                {
+                    var proof = Arg(rest, 0);
+                    var reason = args.Flags.GetValueOrDefault("reason");
+                    if (proof is null || reason is null || reason == "true") throw new ExitException(2, Obj(("error", "usage: lastro waive <proof> --reason <text> [--as <name>] [--proposal <P>]")));
+                    var who = args.Flags.GetValueOrDefault("as") is { } a && a != "true" ? a : Reviewer.Find().Reviewer;
+                    var candidates = args.Flags.GetValueOrDefault("proposal") is { } named
+                        ? [ws.Proposal(named)]
+                        : ws.All().Where(p => p.Status is not "applied" and not "closed" && p.LastRun?.Outcomes.Any(x => x.Proof == proof && x.Role == "regression" && x.Verdict == "not-run") == true).ToList();
+                    if (candidates.Count != 1)
+                        throw new ExitException(2, Obj(("error", candidates.Count > 0 ? $"{proof} did not run in several proposals ({string.Join(", ", candidates.Select(p => p.Id))}): name one with --proposal" : $"no open proposal has {proof} as a regression that did not run: name one with --proposal")));
+                    var waived = Proposals.WaiveNotRun(candidates[0], proof, who, reason);
+                    ws.WriteProposal(waived);
+                    return (0, Obj(("status", "waived"), ("proposal", waived.Id), ("waiver", LastroJson.ToNode(waived.Waivers!.First(w => w.Proof == proof))), ("blocking", Strings(Proposals.BlockingOf(waived).Select(x => x.Proof)))));
                 }
                 case "whoami":
                 {

@@ -14,6 +14,7 @@ import { ThreadView, Threads } from "@/components/Threads";
 import { Timeline } from "@/components/Timeline";
 import { Transcript } from "@/components/Transcript";
 import { FeatureChangeView } from "@/components/FeatureChange";
+import { NotRunRegressions } from "@/components/NotRun";
 import { proofIndex, settled, waitsFor } from "@/lib/review";
 import { href, type Route } from "@/lib/router";
 import { useWorkspace } from "@/lib/workspace";
@@ -203,11 +204,16 @@ function Proofs({ p }: { p: Proposal }) {
       )}
       {p.lastRun && (
         <div className="rounded-xl border bg-card p-4 text-sm">
-          <p className="font-medium">{t("Last run:")} {p.lastRun.ok ? t("every proof passed") : t("{n} failed", { n: p.lastRun.outcomes.filter((o) => !o.passed).length })}</p>
-          {p.lastRun.regressions.length > 0 && <p className="mt-1 text-fail">{t("Regressions:")} {p.lastRun.regressions.join(", ")}</p>}
+          <p className="font-medium">{t("Last run:")} {p.lastRun.ok ? t("every proof passed") : t("{n} failed", { n: p.lastRun.outcomes.filter((o) => !o.passed && o.verdict !== "not-run").length })}</p>
+          {p.lastRun.regressions.some((id) => p.lastRun!.outcomes.find((o) => o.proof === id)?.verdict !== "not-run") && (
+            <p className="mt-1 text-fail">
+              {t("Regressions:")} {p.lastRun.regressions.filter((id) => p.lastRun!.outcomes.find((o) => o.proof === id)?.verdict !== "not-run").join(", ")}
+            </p>
+          )}
           {p.lastRun.unproved.length > 0 && <p className="mt-1 text-xs text-muted-foreground">{t("Unproved features:")} {p.lastRun.unproved.join(", ")}</p>}
         </div>
       )}
+      <NotRunRegressions p={p} />
     </div>
   );
 }

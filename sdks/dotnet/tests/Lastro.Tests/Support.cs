@@ -33,7 +33,8 @@ internal static class Support
 
     public static (int Code, string Stdout, string Stderr) Run(string exe, IEnumerable<string> args, string? cwd = null)
     {
-        var psi = new ProcessStartInfo(exe) { RedirectStandardOutput = true, RedirectStandardError = true, UseShellExecute = false, WorkingDirectory = cwd ?? RepoRoot };
+        // The CLIs write UTF-8 on every platform (Windows would read it in the console code page otherwise).
+        var psi = new ProcessStartInfo(exe) { RedirectStandardOutput = true, RedirectStandardError = true, UseShellExecute = false, WorkingDirectory = cwd ?? RepoRoot, StandardOutputEncoding = System.Text.Encoding.UTF8, StandardErrorEncoding = System.Text.Encoding.UTF8 };
         foreach (var a in args) psi.ArgumentList.Add(a);
         // Keep the CLIs on handoff even where an API key is set.
         psi.Environment.Remove("ANTHROPIC_API_KEY");

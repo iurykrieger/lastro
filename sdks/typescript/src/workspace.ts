@@ -398,6 +398,7 @@ export function openWorkspace(dir: string) {
         ok: run.ok,
         outcomes: run.outcomes,
         regressions: run.regressions,
+        notRun: run.notRun ?? [],
         replacedStillPass: run.replacedStillPass,
         unproved: run.unproved,
         ...(run.enginesAgree !== undefined ? { enginesAgree: run.enginesAgree } : {}),

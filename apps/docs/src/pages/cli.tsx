@@ -66,6 +66,9 @@ export function CliOverview() {
                                                 (only the quotes change; checks and verdicts stay)
   show <proof-id> [--json]                      print one proof in the readable notation (from a proposal or
                                                 from a feature's proofs/); --json adds each line's quote
+  waive <proof> --reason <text> [--as <name>] [--proposal <P>]
+                                                waive a regression that could not run on this machine (not-run in
+                                                the last run), so apply can go through; --as defaults to whoami
   apply <P>                                     sync docs/features/ and write the proofs into each feature's proofs/
   regress [<module.js>] [--export name]         run every feature's passed proofs alone
   whoami                                        the reviewer Lastro would use on this machine: name, avatar and source
@@ -274,7 +277,11 @@ $ lastro-go prove P-shipping-fee --cmd "python3 decide.py" --prover ./target/rel
       </P>
 
       <H2>feedback</H2>
-      <P>Prints the failures of the proposal's last run (its proofs and the regressions) as a brief for whoever writes the code. Exit 1 while there are failures.</P>
+      <P>
+        Prints the failures of the proposal's last run (its proofs and the regressions) as a brief for whoever writes the code. Exit 1 while there are failures.
+        Proofs that could not run on this machine (verdict <C>not-run</C>, with the note that says why) come in a section of their own, apart from the
+        violated ones: they are not a failure of the code. <C>prove</C> lists them in <C>notRun</C>, apart from <C>failures</C>.
+      </P>
       <Code lang="json" title="stdout" code={OUT.feedback} />
 
       <H2>apply</H2>
@@ -282,9 +289,26 @@ $ lastro-go prove P-shipping-fee --cmd "python3 decide.py" --prover ./target/rel
         Runs only when the proposal is approved, its baseline still matches the features, and its last run passed every proof, new and regression. It writes
         each feature the proposal adds or changes (creating the folder of an added one), deletes the whole folder of a removed one, writes each proof into its feature's{" "}
         <C>proofs/</C> as a regression test, deletes the superseded proofs' files
-        and records the proposal in each feature's <C>history</C>. Features still without proofs are reported as <C>unproved</C>; they do not block it.
+        and records the proposal in each feature's <C>history</C>. Features still without proofs are reported as <C>unproved</C>; they do not block it. A
+        regression that did not run here blocks it too, unless a reviewer waived it; the refusal names the violated proofs apart from the ones that did not run.
       </P>
       <Code lang="json" title="lastro apply P-shipping-fee · stdout" code={OUT.applied} />
+
+      <H2>waive</H2>
+      <P>
+        A subject or a driver that cannot run on a machine (a missing toolchain, file or build) throws <C>SetupError</C> (any error named{" "}
+        <C>LastroSetupError</C>): every proof it backs ends <C>not-run</C> with the note <C>setup: …</C>, never <C>violated</C>. When the only failures of the
+        last run are regressions that did not run here, a reviewer can waive each one with a reason, and <C>apply</C> goes through. The reviewer is{" "}
+        <C>--as</C>, by default the one <C>whoami</C> finds; the submitter only when the policy lets the submitter approve, and never an agent. Only a
+        regression whose verdict in the last run is <C>not-run</C> can be waived, never a proposal's own proof. The waiver records who, why and when, outside
+        the approval; the next <C>prove</C> drops it once the regression runs again. A waived proof is never counted as proved or evidenced: the receipt lists
+        it as not run here, with who waived it and why. The review app has the same action next to each regression that did not run.
+      </P>
+      <Code
+        lang="json"
+        title="lastro waive P-members-free.F-charge-shipping --reason &quot;runs on CI&quot; · stdout"
+        code={`{\n  "status": "waived",\n  "proposal": "P-shipping-fee",\n  "waiver": {\n    "proof": "P-members-free.F-charge-shipping",\n    "by": "iurykrieger",\n    "reason": "runs on CI",\n    "at": "2026-12-14T12:00:00.000Z"\n  },\n  "blocking": []\n}`}
+      />
 
       <H2>scan and bootstrap</H2>
       <P>

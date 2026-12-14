@@ -1,0 +1,24 @@
+{
+  "name": "hub_worktrees",
+  "inputs": {
+    "folder": {
+      "type": "enum",
+      "values": [
+        "main-checkout",
+        "worktree",
+        "added-after-start",
+        "removed-after-start",
+        "worktree-without-lastro",
+        "not-a-worktree"
+      ]
+    }
+  },
+  "outputs": {
+    "served": {
+      "type": "bool"
+    },
+    "notFound": {
+      "type": "bool"
+    }
+  }
+}

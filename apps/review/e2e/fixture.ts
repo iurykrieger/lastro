@@ -3,7 +3,8 @@
  * that gave F-001 its regression proof, and one open proposal (P-002) under a two-reviewer policy where
  * the submitter (ana) does not count. Every test starts from a fresh copy.
  */
-import { mkdirSync, readdirSync, rmSync, utimesSync, writeFileSync } from "node:fs";
+import { cpSync, mkdirSync, readdirSync, rmSync, utimesSync, writeFileSync } from "node:fs";
+import { execFileSync } from "node:child_process";
 import { deflateSync } from "node:zlib";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -776,4 +777,24 @@ export async function projectLanguage(page: Page, tag: string): Promise<void> {
   const r = await page.request.put("api/language", { data: { language: tag } });
   if (!r.ok()) throw new Error(`api/language ${tag}: ${r.status()} ${await r.text()}`);
   await page.reload();
+}
+
+/** The persistent server's port in the tests (`lastro ui --hub`, P-persistent-review-server). */
+export const HUB_PORT = 4190;
+/** A git repository of its own for the persistent server: the main checkout and one worktree, each with this workspace. */
+export const HUB_REPO = join(dirname(fileURLToPath(import.meta.url)), ".hub", "main");
+export const HUB_WORKTREE = join(HUB_REPO, "..", "side");
+
+/** Builds HUB_REPO and HUB_WORKTREE from a fresh copy of the fixture workspace (run after resetWorkspace). */
+export function resetHub() {
+  rmSync(join(HUB_REPO, ".."), { recursive: true, force: true });
+  mkdirSync(HUB_REPO, { recursive: true });
+  const git = (cwd: string, ...args: string[]) => execFileSync("git", ["-C", cwd, "-c", "user.name=test", "-c", "user.email=test@example.com", ...args], { stdio: "ignore" });
+  git(HUB_REPO, "init", "-q");
+  git(HUB_REPO, "commit", "-q", "--allow-empty", "-m", "start");
+  git(HUB_REPO, "worktree", "add", "-q", HUB_WORKTREE);
+  for (const root of [HUB_REPO, HUB_WORKTREE]) {
+    cpSync(WORK_DIR, join(root, ".lastro"), { recursive: true });
+    cpSync(join(WORK_DIR, "..", "docs"), join(root, "docs"), { recursive: true });
+  }
 }

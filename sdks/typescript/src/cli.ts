@@ -223,7 +223,7 @@ export function summary(p: Proposal, features: Feature[]) {
   const pending = pendingProposal(p);
   return {
     proposal: { id: p.id, slug: p.slug, name: p.name, status: p.status, stage: proposalStage(p), submittedBy: p.submittedBy, policy: p.policy, approved: !!p.hash },
-    features: p.features.map((c) => ({ feature: c.feature, slug: c.slug, change: c.change, name: c.name, ...(c.stale ? { stale: true } : {}), intents: c.intents })),
+    features: p.features.map((c) => ({ feature: c.feature, slug: c.slug, change: c.change, name: c.name, ...(c.renamedFrom ? { renamedFrom: c.renamedFrom } : {}), ...(c.stale ? { stale: true } : {}), intents: c.intents })),
     intents: p.intents.map((i) => ({
       id: i.id,
       change: i.change,

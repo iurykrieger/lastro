@@ -66,7 +66,17 @@ export function FeatureChangeView({ p, c, proofs, exists, filter }: { p: Proposa
           ) : (
             <span className="font-mono text-sm text-muted-foreground">{c.feature}</span>
           )}
+          {c.renamedFrom && (
+            <del className="text-muted-foreground" data-testid="renamed-from">
+              {tx(c.renamedFrom)}
+            </del>
+          )}
           <span>{tx(c.name)}</span>
+          {c.renamedFrom && (
+            <span className="rounded-sm bg-amber-500/15 px-1.5 text-xs font-medium text-amber-700 dark:text-amber-300" data-testid="renamed">
+              {t("renamed")}
+            </span>
+          )}
         </h3>
         <span className="font-mono text-xs text-muted-foreground">{c.slug}</span>
         <span className="ml-auto text-xs text-muted-foreground">

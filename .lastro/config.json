@@ -627,6 +627,18 @@
     "dir_quote_tests": {
       "module": "./plugins/lastro/subjects/gate.mjs",
       "export": "dirQuoteTests"
+    },
+    "rename_tracking": {
+      "module": "./sdks/typescript/subjects/renames.mjs",
+      "export": "renameTracking"
+    },
+    "rewrite_rename": {
+      "module": "./sdks/typescript/subjects/renames.mjs",
+      "export": "rewriteRename"
+    },
+    "rename_checks": {
+      "module": "./sdks/typescript/subjects/renames.mjs",
+      "export": "renameChecks"
     }
   },
   "review": {

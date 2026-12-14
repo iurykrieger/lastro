@@ -164,6 +164,8 @@ export interface FeatureChange {
   slug: string;
   change: ChangeKind;
   name: string;
+  /** modify: the feature's name before this change, set only when the change renames it (absent otherwise, so hashes stay). */
+  renamedFrom?: string;
   /** modify/remove: copied from the feature by the SDK, never by the LLM. */
   before?: string;
   /** add/modify: the complete new description, every intent combined. */
@@ -504,11 +506,14 @@ export function proposalFromExtraction(input: ProposeInput, out: ProposeOut): Pr
     const existing = features.find((u) => u.id === uc);
     if (entry.change !== "remove" && !entry.after?.trim()) problems.push(`${uc} (${slug}): ${entry.change} needs the complete after description`);
     const links = linksOf(entry, existing, (s) => [...reserved].find(([k]) => k === s)?.[1] ?? bySlug.get(s)?.id, problems, `${uc} (${slug})`);
+    const renaming = entry.change === "modify" && existing;
+    const name = renaming && entry.name?.trim() === existing.name ? existing.name : entry.name || existing?.name || slug;
     changes.push({
       feature: uc,
       slug,
       change: entry.change,
-      name: entry.name || existing?.name || slug,
+      name,
+      ...(renaming && name !== existing.name ? { renamedFrom: existing.name } : {}),
       ...(existing && entry.change !== "add" ? { before: existing.description } : {}),
       ...(entry.change !== "remove" ? { after: entry.after } : {}),
       intents: its.map((i) => i.id),
@@ -819,7 +824,12 @@ export class ProposalReview {
     const c = this.change(feature);
     if (c.change === "remove") throw new Error(`${c.feature} is removed; it has no after`);
     c.after = after;
-    if (name) c.name = name;
+    if (name) {
+      const original = c.renamedFrom ?? c.name;
+      c.name = name.trim() === original ? original : name;
+      if (c.change === "modify" && c.name !== original) c.renamedFrom = original;
+      else delete c.renamedFrom;
+    }
     delete c.stale;
     for (const i of c.intents) {
       const it = this.intent(i);

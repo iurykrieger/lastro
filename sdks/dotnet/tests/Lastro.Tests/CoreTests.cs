@@ -491,4 +491,52 @@ public class CoreTests
         Assert.True(Artifacts.IsApproved(specBack.Artifact));
         Assert.Equal(Canonical.HashOf(spec.Plan), Canonical.HashOf(specBack.Plan));
     }
+
+    /// <summary>P-show-feature-renames-in-review: a modify keeps the feature name unless it is renamed, and a rename is recorded.</summary>
+    static FeatureChange RenameExtract(string change, string name) => RenameProposal(change, name).Features[0];
+
+    static Proposal RenameProposal(string change, string name)
+    {
+        var feature = change == "add" ? "new-checkout" : "checkout";
+        var answer = new JsonObject
+        {
+            ["name"] = "Change", ["slug"] = "change", ["description"] = "A change.", ["decisions"] = new JsonArray(), ["notPromised"] = new JsonArray(),
+            ["intents"] = new JsonArray(new JsonObject { ["slug"] = "the-change", ["name"] = "The change", ["description"] = "It changes.", ["change"] = change, ["feature"] = feature,
+                ["provability"] = "formal", ["beyondProofReason"] = "none", ["quote"] = "Change the checkout.", ["replaces"] = new JsonArray() }),
+            ["features"] = new JsonArray(new JsonObject { ["slug"] = feature, ["change"] = change, ["name"] = name, ["after"] = change == "remove" ? "" : "What it does now." }),
+        };
+        var checkout = new Feature { Id = "F-checkout", Slug = "checkout", Name = "Check out", Description = "What checkout does." };
+        return Proposals.FromExtraction(new ProposeInput("P-001", "Change the checkout.", "ana", [checkout], new ProposalPolicy()), answer);
+    }
+
+    [Fact]
+    public void ModifyRecordsRenamedFrom()
+    {
+        foreach (var name in new[] { "Pay for the cart", "check out" })
+        {
+            var c = RenameExtract("modify", name);
+            Assert.Equal((name, "Check out"), (c.Name, c.RenamedFrom));
+        }
+        foreach (var name in new[] { "Check out", " Check out ", "" })
+        {
+            var c = RenameExtract("modify", name);
+            Assert.Equal("Check out", c.Name);
+            Assert.Null(c.RenamedFrom);
+            Assert.DoesNotContain("renamedFrom", LastroJson.Serialize(c));
+        }
+        Assert.Null(RenameExtract("add", "Pay for the cart").RenamedFrom);
+        Assert.Null(RenameExtract("remove", "Pay for the cart").RenamedFrom);
+    }
+
+    [Fact]
+    public void RewriteAfterRecordsRenamedFrom()
+    {
+        var p = RenameProposal("modify", "Check out");
+        var renamed = Proposals.Review(p, "ana").RewriteAfter("F-checkout", "New.", "Pay for the cart").Done().Features[0];
+        Assert.Equal(("Pay for the cart", "Check out"), (renamed.Name, renamed.RenamedFrom));
+        var plain = Proposals.Review(p, "ana").RewriteAfter("F-checkout", "New.").Done().Features[0];
+        Assert.Equal(("Check out", (string?)null), (plain.Name, plain.RenamedFrom));
+        var back = Proposals.Review(p, "ana").RewriteAfter("F-checkout", "New.", "Pay for the cart").RewriteAfter("F-checkout", "Newer.", "Check out").Done().Features[0];
+        Assert.Equal(("Check out", (string?)null), (back.Name, back.RenamedFrom));
+    }
 }

@@ -143,6 +143,8 @@ public sealed class FeatureChange
     public string Slug { get; set; } = "";
     public string Change { get; set; } = "add";
     public string Name { get; set; } = "";
+    /// <summary>modify: the feature's name before a change that renames it; null (omitted, so hashes stay) otherwise.</summary>
+    public string? RenamedFrom { get; set; }
     /// <summary>Copied from the feature by the SDK (modify and remove), never by the LLM.</summary>
     public string? Before { get; set; }
     /// <summary>The complete new description, every intent combined (add and modify).</summary>
@@ -437,14 +439,18 @@ public static partial class Proposals
             var existing = features.FirstOrDefault(u => u.Id == uc);
             var after = S(entry?["after"]);
             if (entryChange != "remove" && string.IsNullOrWhiteSpace(after)) problems.Add($"{uc} ({slug}): {entryChange} needs the complete after description");
+            var renaming = entryChange == "modify" && existing is not null;
             var name = S(entry?["name"]);
+            if (renaming && name.Trim() == existing!.Name) name = existing.Name;
             var linksNode = entry?["links"];
             var links = linksNode is JsonObject ? LastroJson.FromNode<LinksChange>(linksNode) : null;
             var (surfaces, dependsOn) = FeatureMaps.LinksOf(entryChange, links, existing,
                 s => reserved.FirstOrDefault(x => x.Slug == s).Id ?? BySlug(s)?.Id, problems, $"{uc} ({slug})");
+            var finalName = name != "" ? name : existing?.Name is { Length: > 0 } en ? en : slug;
             changes.Add(new FeatureChange
             {
-                Feature = uc, Slug = slug, Change = entryChange, Name = name != "" ? name : existing?.Name is { Length: > 0 } en ? en : slug,
+                Feature = uc, Slug = slug, Change = entryChange, Name = finalName,
+                RenamedFrom = renaming && finalName != existing!.Name ? existing.Name : null,
                 Before = existing is not null && entryChange != "add" ? existing.Description : null,
                 After = entryChange != "remove" ? after : null,
                 Intents = its.Select(i => i.Id).ToList(),
@@ -722,7 +728,12 @@ public sealed class ProposalReview
         var c = Change(feature);
         if (c.Change == "remove") throw new InvalidOperationException($"{c.Feature} is removed; it has no after");
         c.After = after;
-        if (!string.IsNullOrEmpty(name)) c.Name = name;
+        if (!string.IsNullOrEmpty(name))
+        {
+            var original = c.RenamedFrom ?? c.Name;
+            c.Name = name.Trim() == original ? original : name;
+            c.RenamedFrom = c.Change == "modify" && c.Name != original ? original : null;
+        }
         c.Stale = null;
         foreach (var i in c.Intents)
         {

@@ -272,4 +272,3 @@ func TestRewriteAfterRecordsRenamedFrom(t *testing.T) {
 	check(ReviewProposal(p, "ana").RewriteAfter("F-checkout", "New.", ""), "Check out", "")
 	check(ReviewProposal(p, "ana").RewriteAfter("F-checkout", "New.", "Pay for the cart").RewriteAfter("F-checkout", "Newer.", "Check out"), "Check out", "")
 }
-

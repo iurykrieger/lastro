@@ -72,7 +72,11 @@ export function CliOverview() {
                                                 (env, claude, codex, git or none), as JSON
   ui [<P>] [--port N]                           serve the review UI on 127.0.0.1 (first free port from 5175, or
                                                 the running one: .lastro/plugin/ui.json) and print the proposal's
-                                                page as { url, pid }; it stops after 30 minutes without a request
+                                                page as { url, pid }; it stops after 30 minutes without a request.
+                                                When the repository's persistent server answers on 5170, it prints
+                                                the page there instead ({ url, pid, hub: true })
+  ui --hub [--port N]                           the repository's persistent server, in the foreground: 127.0.0.1:5170,
+                                                every git worktree with a .lastro/ at /w/<folder>/, never idles
 
   <P> is a proposal id (P-shipping-fee) or slug; without it, the latest open proposal.
   --dir <path>          workspace (default .lastro)

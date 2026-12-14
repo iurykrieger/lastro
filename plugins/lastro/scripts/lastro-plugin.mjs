@@ -30,6 +30,7 @@ import {
   renderBoard,
   renderLine,
   renderReview,
+  shellQuote,
   snapshot,
   writeState,
 } from "./lib.mjs";
@@ -200,17 +201,21 @@ export function browserOf(ws, env = process.env) {
   return /desktop/i.test(env.CLAUDE_CODE_ENTRYPOINT ?? "") ? "agent" : "system";
 }
 
-/** Opens the address in the system's default browser (or with LASTRO_OPEN, a command that gets the address as its argument). */
+/**
+ * Opens the address in the system's default browser, or with LASTRO_OPEN, a command that gets the address as its last
+ * argument. That command runs through the platform's shell (cmd.exe on Windows, /bin/sh elsewhere), as the CLI does,
+ * so it needs no sh on the PATH; the address goes quoted, so # ? & reach it intact.
+ */
 export function openInBrowser(url, env = process.env) {
-  const [cmd, ...args] = env.LASTRO_OPEN
-    ? ["sh", "-c", `${env.LASTRO_OPEN} "$0"`, url]
+  const [cmd, args, shell] = env.LASTRO_OPEN
+    ? [`${env.LASTRO_OPEN} ${shellQuote(url)}`, [], true]
     : process.platform === "darwin"
-      ? ["open", url]
+      ? ["open", [url], false]
       : process.platform === "win32"
-        ? ["cmd", "/c", "start", "", url]
-        : ["xdg-open", url];
+        ? ["cmd", ["/c", "start", "", url], false]
+        : ["xdg-open", [url], false];
   try {
-    const r = spawnSync(cmd, args, { stdio: "ignore", timeout: 10_000, windowsHide: true });
+    const r = spawnSync(cmd, args, { shell, stdio: "ignore", timeout: 10_000, windowsHide: true });
     return r.status === 0;
   } catch {
     return false;

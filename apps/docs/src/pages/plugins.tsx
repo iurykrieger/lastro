@@ -202,6 +202,14 @@ export function PluginReviewApp() {
         (<C>LASTRO_NODE_CLI</C>, default <C>npx --yes lastro</C>), and otherwise say how to start it. The <A to="plugins/agents">plugin</A> runs it for you whenever
         intents wait for review.
       </P>
+      <Code lang="bash" title="one address for every worktree of the repository" code={`$ npx lastro ui --hub                         # http://127.0.0.1:5170/, until stopped`} />
+      <P>
+        <C>lastro ui --hub</C> runs the repository's persistent server in the foreground: on <C>127.0.0.1:5170</C> (or <C>--port N</C>, which fails when taken
+        instead of moving), it never stops by itself and serves every git worktree of the repository that has a <C>.lastro/</C> at <C>/w/&lt;folder&gt;/</C>,
+        reading the worktree list on every request. Its home page lists each worktree's open proposals, newest first. While it answers, <C>lastro ui</C> in any of
+        those worktrees prints the proposal's page there (<C>"hub": true</C>) instead of starting a server of its own. Start it with the machine (a login item, a
+        scheduled task) to keep review links working.
+      </P>
       <Code lang="bash" title="from this repository, while working on the app" code={`$ npm install
 $ npm run review                              # this repository's .lastro/, at http://localhost:5175
 $ LASTRO_DIR=../shop/.lastro npm run review   # any other workspace`} />

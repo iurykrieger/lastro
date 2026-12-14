@@ -628,6 +628,18 @@
       "module": "./plugins/lastro/subjects/gate.mjs",
       "export": "dirQuoteTests"
     },
+    "plugin_version": {
+      "module": "./plugins/lastro/subjects/version.mjs",
+      "export": "pluginVersion"
+    },
+    "stale_warning": {
+      "module": "./plugins/lastro/subjects/version.mjs",
+      "export": "staleWarning"
+    },
+    "open_command": {
+      "module": "./plugins/lastro/subjects/review-ui.mjs",
+      "export": "openCommand"
+    },
     "hub_port": {
       "module": "./sdks/typescript/subjects/hub.mjs",
       "export": "hubPort"
@@ -655,6 +667,14 @@
     "tool_errors": {
       "module": "./sdks/typescript/subjects/toolchain.mjs",
       "export": "toolErrors"
+    },
+    "subject_paths": {
+      "module": "./sdks/typescript/subjects/paths.mjs",
+      "export": "subjectPaths"
+    },
+    "subject_paths_test": {
+      "module": "./sdks/typescript/subjects/paths.mjs",
+      "export": "subjectPathsTest"
     }
   },
   "review": {

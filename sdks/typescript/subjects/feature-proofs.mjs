@@ -2,11 +2,11 @@
 // export takes a model's inputs and runs the real SDK and workspace (dist/, so build it first with
 // `npm run build -w lastro`) on a throwaway repository with its .lastro/ and docs/ folders (P-026). The models are in docs/models/.
 import { execFileSync } from "node:child_process";
-import { fileURLToPath } from "node:url";
 import { sdkTests } from "./toolchain.mjs";
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { fileURLToPath } from "node:url";
 import * as Lastro from "../dist/src/index.js";
 import { openWorkspace } from "../dist/src/workspace.js";
 

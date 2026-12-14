@@ -1,0 +1,38 @@
+{
+  "name": "subject_paths",
+  "inputs": {
+    "module": {
+      "type": "enum",
+      "values": [
+        "sdks/typescript/subjects/cli.mjs",
+        "sdks/typescript/subjects/docs.mjs",
+        "sdks/typescript/subjects/feature-proofs.mjs",
+        "sdks/typescript/subjects/language.mjs",
+        "sdks/typescript/subjects/notation.mjs",
+        "sdks/typescript/subjects/pipeline.mjs",
+        "sdks/typescript/subjects/proposals.mjs",
+        "sdks/typescript/subjects/reviewer.mjs",
+        "sdks/typescript/subjects/runtime.mjs",
+        "sdks/typescript/subjects/stages.mjs",
+        "sdks/typescript/subjects/translation.mjs",
+        "sdks/typescript/subjects/ui.mjs",
+        "plugins/lastro/subjects/gate.mjs",
+        "plugins/lastro/subjects/hooks.mjs",
+        "plugins/lastro/subjects/language.mjs",
+        "plugins/lastro/subjects/release.mjs",
+        "plugins/lastro/subjects/review-ui.mjs",
+        "plugins/lastro/subjects/review.mjs",
+        "apps/review/subjects/find.mjs",
+        "apps/review/subjects/translate.mjs"
+      ]
+    }
+  },
+  "outputs": {
+    "fileUrlPathname": {
+      "type": "bool"
+    },
+    "unquotedCli": {
+      "type": "bool"
+    }
+  }
+}

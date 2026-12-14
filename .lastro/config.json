@@ -651,6 +651,14 @@
     "hub_tests": {
       "module": "./sdks/typescript/subjects/hub.mjs",
       "export": "hubTests"
+    },
+    "subject_paths": {
+      "module": "./sdks/typescript/subjects/paths.mjs",
+      "export": "subjectPaths"
+    },
+    "subject_paths_test": {
+      "module": "./sdks/typescript/subjects/paths.mjs",
+      "export": "subjectPathsTest"
     }
   },
   "review": {

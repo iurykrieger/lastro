@@ -11,8 +11,8 @@ A Claude Code mod that shows, beside the chat, where a Lastro change stands:
 - A one-line summary above the prompt and in the status line, and a toast when every intent is approved and when a
   proof run ends.
 
-It reads `.lastro/` once a second (the current proposal in `.lastro/proposals/`, the latest one not applied or
-closed, and `.lastro/plugin/progress.jsonl`, which
+It reads `.lastro/` once a second (the current proposal in `.lastro/proposals/`, picked as the plugin picks it: the last open one being
+implemented, else the last open one, and `.lastro/plugin/progress.jsonl`, which
 the [Lastro plugin](../lastro)'s Stop hook fills with `lastro prove --stream`, and `.lastro/plugin/notation.json`, the
 proofs' notation it writes at the same time). It decides nothing. `/lastro-board`
 opens the pane.

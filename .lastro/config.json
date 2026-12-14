@@ -879,6 +879,14 @@
     "cv_ui_tests": {
       "module": "./apps/review/subjects/conversation.mjs",
       "export": "cvTests"
+    },
+    "current_proposal": {
+      "module": "./plugins/lastro/subjects/gate.mjs",
+      "export": "currentProposal"
+    },
+    "current_proposal_tests": {
+      "module": "./plugins/lastro/subjects/gate.mjs",
+      "export": "currentProposalTests"
     }
   },
   "review": {

@@ -636,6 +636,18 @@
       "module": "./sdks/typescript/subjects/reviewer.mjs",
       "export": "ghCmdArgs"
     },
+    "prover_warning": {
+      "module": "./sdks/typescript/subjects/cli.mjs",
+      "export": "proverWarning"
+    },
+    "wasm_loader": {
+      "module": "./sdks/typescript/subjects/wasm.mjs",
+      "export": "wasmLoader"
+    },
+    "ports_warning": {
+      "module": "./sdks/typescript/subjects/ui.mjs",
+      "export": "portsWarning"
+    },
     "plugin_version": {
       "module": "./plugins/lastro/subjects/version.mjs",
       "export": "pluginVersion"

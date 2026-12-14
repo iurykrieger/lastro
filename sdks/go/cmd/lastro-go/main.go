@@ -1136,6 +1136,14 @@ func subjects(ctx context.Context, a args, cfg config, emit emitter) (map[string
 	return map[string]lastro.Subject{name: subject}, stop, nil
 }
 
+// proverWarnings is the "warnings" of prove and regress: that lastro-prove was not found, when it was not.
+func proverWarnings(rust lastro.RustProver) obj {
+	if rust != nil {
+		return nil
+	}
+	return obj{{"warnings", []string{lastro.RustProverMissing}}}
+}
+
 func rustProver(a args) lastro.RustProver {
 	if p := a.flags["prover"]; p != "" {
 		return &lastro.ExecProver{Path: p}
@@ -1873,7 +1881,8 @@ func dispatch(ctx context.Context, a args, emit emitter) (int, obj, error) {
 				return 0, nil, err
 			}
 			defer stop()
-			changed, run, err := lastro.ProveFeatures(ctx, features, lastro.RunOptions{Subjects: subs, Models: cfg.models, Machines: cfg.machines, Drive: ws.drivers(cfg), Rust: rustProver(a)})
+			rust := rustProver(a)
+			changed, run, err := lastro.ProveFeatures(ctx, features, lastro.RunOptions{Subjects: subs, Models: cfg.models, Machines: cfg.machines, Drive: ws.drivers(cfg), Rust: rust})
 			if err != nil {
 				return 0, nil, err
 			}
@@ -1903,7 +1912,7 @@ func dispatch(ctx context.Context, a args, emit emitter) (int, obj, error) {
 			if run.Note != "" {
 				body = append(body, kv{"note", run.Note})
 			}
-			return code, body, nil
+			return code, append(body, proverWarnings(rust)...), nil
 		}
 		p, err := ws.proposal(arg(rest, 0))
 		if err != nil {
@@ -1925,7 +1934,8 @@ func dispatch(ctx context.Context, a args, emit emitter) (int, obj, error) {
 			}
 			stream(obj{{"event", "start"}, {"proposal", p.ID}, {"proofs", ids}})
 		}
-		proposal, run, err := lastro.ProveProposal(ctx, p, features, lastro.RunOptions{Subjects: subs, Models: cfg.models, Machines: cfg.machines, Drive: ws.drivers(cfg), Rust: rustProver(a)})
+		rust := rustProver(a)
+		proposal, run, err := lastro.ProveProposal(ctx, p, features, lastro.RunOptions{Subjects: subs, Models: cfg.models, Machines: cfg.machines, Drive: ws.drivers(cfg), Rust: rust})
 		if err != nil {
 			return 0, nil, err
 		}
@@ -1982,7 +1992,8 @@ func dispatch(ctx context.Context, a args, emit emitter) (int, obj, error) {
 		if len(due.ChangesRequested) > 0 {
 			body = append(body, kv{"changesRequested", due.ChangesRequested})
 		}
-		return code, append(body, kv{"receipt", receipt}, kv{"feedback", lastro.ProposalFeedback(proposal, features)}), nil
+		body = append(body, kv{"receipt", receipt}, kv{"feedback", lastro.ProposalFeedback(proposal, features)})
+		return code, append(body, proverWarnings(rust)...), nil
 
 	case "show":
 		id := arg(rest, 0)
@@ -2119,7 +2130,8 @@ func dispatch(ctx context.Context, a args, emit emitter) (int, obj, error) {
 			return 0, nil, err
 		}
 		defer stop()
-		run, err := lastro.Regress(ctx, features, lastro.RunOptions{Subjects: subs, Models: cfg.models, Machines: cfg.machines, Drive: ws.drivers(cfg), Rust: rustProver(a)})
+		rust := rustProver(a)
+		run, err := lastro.Regress(ctx, features, lastro.RunOptions{Subjects: subs, Models: cfg.models, Machines: cfg.machines, Drive: ws.drivers(cfg), Rust: rust})
 		if err != nil {
 			return 0, nil, err
 		}
@@ -2127,7 +2139,7 @@ func dispatch(ctx context.Context, a args, emit emitter) (int, obj, error) {
 		if !run.OK {
 			status, code = "regressions", 1
 		}
-		return code, append(obj{{"status", status}}, runBody(run)...), nil
+		return code, append(append(obj{{"status", status}}, runBody(run)...), proverWarnings(rust)...), nil
 	}
 	errText := "no command"
 	if cmd != "" {

@@ -1,7 +1,7 @@
 {
   "name": "@lastro/plugin",
   "private": true,
-  "version": "0.1.11",
+  "version": "0.1.12",
   "description": "The Lastro plugin for Claude Code and Codex: hooks, skills and the progress board.",
   "type": "module",
   "scripts": {

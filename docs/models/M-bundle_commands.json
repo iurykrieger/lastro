@@ -1,0 +1,25 @@
+{
+  "name": "bundle_commands",
+  "inputs": {
+    "cli": {
+      "type": "enum",
+      "values": [
+        "typescript",
+        "dotnet",
+        "go"
+      ]
+    },
+    "command": {
+      "type": "enum",
+      "values": [
+        "export",
+        "import"
+      ]
+    }
+  },
+  "outputs": {
+    "known": {
+      "type": "bool"
+    }
+  }
+}

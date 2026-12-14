@@ -627,6 +627,26 @@
     "dir_quote_tests": {
       "module": "./plugins/lastro/subjects/gate.mjs",
       "export": "dirQuoteTests"
+    },
+    "bundle_export": {
+      "module": "./sdks/typescript/subjects/bundle.mjs",
+      "export": "bundleExport"
+    },
+    "bundle_import": {
+      "module": "./sdks/typescript/subjects/bundle.mjs",
+      "export": "bundleImport"
+    },
+    "bundle_parity": {
+      "module": "./sdks/typescript/subjects/bundle.mjs",
+      "export": "bundleParity"
+    },
+    "bundle_commands": {
+      "module": "./sdks/typescript/subjects/bundle.mjs",
+      "export": "bundleCommands"
+    },
+    "bundle_docs": {
+      "module": "./sdks/typescript/subjects/bundle.mjs",
+      "export": "bundleDocs"
     }
   },
   "review": {

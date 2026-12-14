@@ -60,6 +60,7 @@ import type { Env, Model, Subject } from "./types.js";
 import { SHIPPED_LANGUAGES, isLanguageTag, languageAsk, localizeBody, normalizeLanguage, resolveLanguage, withLanguage } from "./language.js";
 import { exploreMachine, mermaidStatechart, statechart, tableStep, type MachineClause, type MachineEvent, type MachineModel } from "./machine.js";
 import { commandSolver } from "./solver.js";
+import { buildBundle, bundleFileName, bundleText, checkBundle, type ProposalBundle } from "./bundle.js";
 
 class Exit extends Error {
   constructor(
@@ -113,6 +114,10 @@ const USAGE = `lastro <command> [options]
                                                 (only the quotes change; checks and verdicts stay)
   show <proof-id> [--json]                      print one proof in the readable notation (from a proposal or
                                                 from a feature's proofs/); --json adds each line's quote
+  export [<P>] [--out <file>]                   bundle the proposal's local files (record, runs, stages, receipt,
+                                                snapshots) into one self-checking P-<slug>.lastro-bundle.json
+  import <bundle> [--force]                     check a bundle (hashes, paths, approval, baseline) and write the
+                                                proposal here; --force replaces a different local copy
   apply <P>                                     sync .lastro/features/ and write the proofs into each feature's proofs/
   regress [<module.js>] [--export name]         run every feature's passed proofs alone
   whoami                                        the reviewer Lastro would use on this machine: name, avatar and source
@@ -131,7 +136,7 @@ interface Args {
 }
 
 /** Flags that never take a value. */
-const BOOLEAN_FLAGS = new Set(["stream", "submitter-cannot-approve", "quotes", "json", "surfaces", "serve"]);
+const BOOLEAN_FLAGS = new Set(["stream", "force", "submitter-cannot-approve", "quotes", "json", "surfaces", "serve"]);
 
 function parse(argv: string[]): Args {
   const out: Args = { _: [], flags: {} };
@@ -796,6 +801,29 @@ async function run(argv: string[], emit?: Emit): Promise<{ code: number; body: R
         ws.writeProposal(applied.proposal);
         const receipt = writeReceipt(ws, applied.proposal, features);
         return { code: 0, body: { status: "applied", proposal: p.id, written: applied.written, removed: applied.removed, baseline: applied.baseline, unproved: p.lastRun?.unproved ?? [], ...(applied.setup ? { config: { models: Object.keys(applied.setup.models), subjects: Object.keys(applied.setup.subjects) } } : {}), receipt } };
+      }
+      case "export": {
+        const p = ws.proposal(rest[0]);
+        const bundle = buildBundle(p, ws.proposalFiles(p));
+        const out = resolve(args.flags.out ?? bundleFileName(p.id));
+        mkdirSync(dirname(out), { recursive: true });
+        writeFileSync(out, bundleText(bundle));
+        return { code: 0, body: { status: "exported", proposal: p.id, file: out, sha256: bundle.sha256, files: bundle.files.length } };
+      }
+      case "import": {
+        const path = rest[0];
+        if (!path) throw new Exit(2, { error: "usage: lastro import <bundle> [--force]" });
+        if (!ws.exists()) throw new Exit(2, { error: `no workspace at ${ws.dir}: run \`lastro init\` first` });
+        let bundle: ProposalBundle;
+        try {
+          bundle = JSON.parse(readFileSync(path, "utf8")) as ProposalBundle;
+        } catch (e) {
+          throw new Exit(2, { error: `cannot read the bundle ${path}: ${(e as Error).message}` });
+        }
+        const local = ws.proposals().find((x) => x.id === bundle.proposal);
+        const { proposal, files } = checkBundle(bundle, ws.features(), local, !!args.flags.force);
+        ws.replaceProposalFiles(proposal, files);
+        return { code: 0, body: { status: "imported", proposal: proposal.id, stage: proposalStage(proposal), files: files.length, ...(local ? { replaced: true } : {}) } };
       }
       case "regress": {
         const cfg = ws.config();

@@ -51,6 +51,10 @@ public static class Cli
           show <proof-id> [--json]                      print one proof in the readable notation (from a proposal or
                                                         from a feature's proofs/); --json adds each line's quote
           feedback <P>                                  the last run's failures, as a brief for whoever writes the code
+          export [<P>] [--out <file>]                   bundle the proposal's local files (record, runs, stages, receipt,
+                                                        snapshots) into one self-checking P-<slug>.lastro-bundle.json
+          import <bundle> [--force]                     check a bundle (hashes, paths, approval, baseline) and write the
+                                                        proposal here; --force replaces a different local copy
           apply <P>                                     sync .lastro/features/ and write the proofs into each feature's proofs/
           regress [<assembly.dll> --export <Namespace.Type.Method>]
                                                         run every feature's passed proofs alone
@@ -71,7 +75,7 @@ public static class Cli
     }
 
     /// <summary>Flags that never take a value.</summary>
-    private static readonly HashSet<string> BooleanFlags = new(StringComparer.Ordinal) { "stream", "submitter-cannot-approve", "quotes", "json" };
+    private static readonly HashSet<string> BooleanFlags = new(StringComparer.Ordinal) { "stream", "force", "submitter-cannot-approve", "quotes", "json" };
 
     /// <summary>One <c>prove --stream</c> progress event every this many runs of the code, as in the TS CLI.</summary>
     public const int StreamProgressEvery = 100;
@@ -387,6 +391,35 @@ public static class Cli
 
         /// <summary>A proposal's local file (.lastro/proposals/P-&lt;slug&gt;&lt;ext&gt;); its prose, ".md", is the versioned docs/proposals/P-&lt;slug&gt;.md.</summary>
         public string ProposalPath(Proposal p, string ext) => ext == ".md" ? Doc("proposals", $"{p.Id}.md") : File("proposals", $"{p.Id}{ext}");
+
+        /// <summary>A proposal's local files (record, logs, receipt, snapshots), by their path inside the workspace folder.</summary>
+        public List<LocalFile> ProposalFiles(Proposal p)
+        {
+            var out_ = new List<LocalFile>();
+            foreach (var ext in new[] { ".json", ".runs.jsonl", ".stages.jsonl", ".receipt.md" })
+                if (System.IO.File.Exists(ProposalPath(p, ext))) out_.Add(new LocalFile($"proposals/{p.Id}{ext}", System.IO.File.ReadAllBytes(ProposalPath(p, ext))));
+            var docs = File("docs", p.Id);
+            if (Directory.Exists(docs))
+                foreach (var f in Directory.EnumerateFiles(docs, "*", SearchOption.AllDirectories))
+                    out_.Add(new LocalFile(Path.GetRelativePath(Dir, f).Replace('\\', '/'), System.IO.File.ReadAllBytes(f)));
+            return out_;
+        }
+
+        /// <summary>Replaces a proposal's local files with these, then regenerates its prose.</summary>
+        public void ReplaceProposalFiles(Proposal p, IEnumerable<LocalFile> files)
+        {
+            foreach (var ext in new[] { ".json", ".runs.jsonl", ".stages.jsonl", ".receipt.md" }) if (System.IO.File.Exists(ProposalPath(p, ext))) System.IO.File.Delete(ProposalPath(p, ext));
+            if (Directory.Exists(File("docs", p.Id))) Directory.Delete(File("docs", p.Id), recursive: true);
+            foreach (var f in files)
+            {
+                var path = File(f.Path.Split('/'));
+                Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+                System.IO.File.WriteAllBytes(path, f.Bytes);
+            }
+            var md = ProposalPath(p, ".md");
+            Directory.CreateDirectory(Path.GetDirectoryName(md)!);
+            System.IO.File.WriteAllText(md, ProposalDoc.Markdown(p));
+        }
 
         /// <summary>Writes a proposal and its Markdown, and logs its stage in <c>P-&lt;slug&gt;.stages.jsonl</c> when the stage changed (P-017).</summary>
         public void WriteProposal(Proposal p)
@@ -1021,6 +1054,32 @@ public static class Cli
                     var receipt = WriteReceipt(ws, applied.Proposal, features);
                     return (0, Obj(("status", "applied"), ("proposal", p.Id), ("written", Strings(applied.Written)), ("removed", Strings(applied.Removed)),
                         ("baseline", applied.Baseline), ("unproved", Strings(p.LastRun?.Unproved ?? [])), ("receipt", receipt)));
+                }
+                case "export":
+                {
+                    var p = ws.Proposal(Arg(rest, 0));
+                    var bundle = Bundles.Build(p, ws.ProposalFiles(p));
+                    var file = Path.GetFullPath(args.Flags.GetValueOrDefault("out") ?? Bundles.FileName(p.Id));
+                    Directory.CreateDirectory(Path.GetDirectoryName(file)!);
+                    File.WriteAllText(file, Bundles.Text(bundle));
+                    return (0, Obj(("status", "exported"), ("proposal", p.Id), ("file", file), ("sha256", bundle["sha256"]!.GetValue<string>()), ("files", bundle["files"]!.AsArray().Count)));
+                }
+                case "import":
+                {
+                    var path = Arg(rest, 0) ?? throw new ExitException(2, Obj(("error", "usage: lastro import <bundle> [--force]")));
+                    if (!ws.Exists) throw new ExitException(2, Obj(("error", $"no workspace at {ws.Dir}: run `lastro init` first")));
+                    JsonObject bundle;
+                    try { bundle = JsonNode.Parse(File.ReadAllText(path))!.AsObject(); }
+                    catch (Exception e) when (e is IOException or System.Text.Json.JsonException or InvalidOperationException or NullReferenceException or UnauthorizedAccessException)
+                    { throw new ExitException(2, Obj(("error", $"cannot read the bundle {path}: {e.Message}"))); }
+                    var id = bundle["proposal"]?.GetValue<string>() ?? "";
+                    var localPath = ws.File("proposals", $"{id}.json");
+                    var local = File.Exists(localPath) ? File.ReadAllText(localPath) : null;
+                    var (proposal, files) = Bundles.Check(bundle, ws.Features(), local, args.Flags.ContainsKey("force"));
+                    ws.ReplaceProposalFiles(proposal, files);
+                    var body = Obj(("status", "imported"), ("proposal", proposal.Id), ("stage", LastroJson.ToNode(ProposalStages.Of(proposal))), ("files", files.Count));
+                    if (local is not null) body["replaced"] = true;
+                    return (0, body);
                 }
                 case "whoami":
                 {

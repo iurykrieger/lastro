@@ -1,0 +1,30 @@
+{
+  "name": "ports_warning",
+  "inputs": {
+    "cli": {
+      "type": "enum",
+      "values": [
+        "go",
+        "dotnet"
+      ]
+    },
+    "command": {
+      "type": "enum",
+      "values": [
+        "prove-features",
+        "regress"
+      ]
+    },
+    "prover": {
+      "type": "bool"
+    }
+  },
+  "outputs": {
+    "warned": {
+      "type": "bool"
+    },
+    "namesFix": {
+      "type": "bool"
+    }
+  }
+}

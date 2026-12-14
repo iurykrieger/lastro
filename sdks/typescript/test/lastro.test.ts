@@ -378,6 +378,41 @@ test("cli: --section reads one Markdown section, up to the next heading of the s
   assert.throws(() => section(md, "Missing"));
 });
 
+test("cli: --help and -h print the usage, exit 0 and change nothing (P-cli-help)", async () => {
+  const root = mkdtempSync(joinPath(tmpdir(), "lastro-help-"));
+  const dir = joinPath(root, ".lastro");
+  await cli(["init", "--dir", dir]);
+  const before = readdirSync(dir, { recursive: true }).sort();
+  for (const flag of ["--help", "-h"]) {
+    const all = await cli([flag, "--dir", dir]);
+    assert.equal(all.code, 0);
+    assert.equal(all.body.status, "help");
+    assert.match(String(all.body.usage), /^lastro <command> \[options\]/);
+    assert.match(String(all.body.usage), /\n {2}ui \[<P>\]/);
+    assert.match(String(all.body.usage), /--help, -h/);
+    assert.equal(all.body.command, undefined);
+    for (const argv of [["apply", flag, "P-1"], [flag, "apply", "P-1"], ["apply", "P-1", flag]]) {
+      const r = await cli([...argv, "--dir", dir]);
+      assert.equal(r.code, 0, argv.join(" "));
+      assert.equal(r.body.command, "apply");
+      const entries = String(r.body.usage).split("\n").filter((l) => /^ {2}[a-z]/.test(l));
+      assert.deepEqual(entries.map((l) => l.split(" ")[2]), ["apply"]);
+      assert.match(String(r.body.usage), /--dir <path>/);
+    }
+    const derive = await cli(["derive", flag, "--dir", dir]);
+    assert.equal(String(derive.body.usage).split("\n").filter((l) => l.startsWith("  derive ")).length, 3);
+    const unknown = await cli(["frobnicate", flag, "--dir", dir]);
+    assert.equal(unknown.code, 2);
+    assert.match(String(unknown.body.error), /unknown command frobnicate/);
+  }
+  assert.deepEqual(readdirSync(dir, { recursive: true }).sort(), before, "the workspace is unchanged");
+  const missing = joinPath(root, "missing");
+  assert.equal((await cli(["apply", "--help", "--dir", missing])).code, 0);
+  assert.equal(existsSync(missing), false, "a missing --dir is not created");
+  writeFile(joinPath(dir, "intents.json"), "{}");
+  assert.equal((await cli(["status", "--help", "--dir", dir])).code, 0, "help comes before the legacy refusal");
+});
+
 test("docs/: Lastro's own features, proofs, models and proposals are well formed (P-026)", () => {
   const repo = joinPath(toPath(new URL(".", import.meta.url)), "..", "..", "..", "..");
   const docs = joinPath(repo, "docs");

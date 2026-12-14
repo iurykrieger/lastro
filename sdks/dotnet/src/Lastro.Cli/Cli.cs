@@ -72,7 +72,41 @@ public static class Cli
           <P> is a proposal id (P-001, or 1) or slug; without it, the latest open proposal.
           --dir <path>          workspace (default .lastro)
           --llm anthropic|handoff
+          --help, -h            print this usage (or one command's) and exit 0; changes nothing
         """;
+
+    /// <summary>
+    /// The usage <c>--help</c> prints: the whole of it without a command; for one, every entry of that command and the
+    /// general options (the lines after the last blank one); null for a command the usage does not list. As the TS CLI.
+    /// </summary>
+    public static string? UsageFor(string usage, string? cmd)
+    {
+        if (cmd is null) return usage;
+        var lines = usage.Split('\n');
+        var end = Array.LastIndexOf(lines, "");
+        var entries = new List<string>();
+        var mine = false;
+        foreach (var l in lines[..end])
+        {
+            if (l.Length > 2 && l.StartsWith("  ", StringComparison.Ordinal) && l[2] is >= 'a' and <= 'z')
+                mine = l == $"  {cmd}" || l.StartsWith($"  {cmd} ", StringComparison.Ordinal);
+            else if (!l.StartsWith("   ", StringComparison.Ordinal)) mine = false;
+            if (mine) entries.Add(l);
+        }
+        return entries.Count > 0 ? string.Join("\n", entries.Concat(lines[end..])) : null;
+    }
+
+    /// <summary><c>--help</c> or <c>-h</c> anywhere: the usage, before anything reads or writes the workspace.</summary>
+    private static (int Code, JsonObject Body)? Help(string[] argv)
+    {
+        if (!argv.Contains("--help") && !argv.Contains("-h")) return null;
+        var cmd = Parse([.. argv.Where(a => a != "-h")]).Positional.FirstOrDefault();
+        var usage = UsageFor(Usage, cmd);
+        if (usage is null) return (2, Obj(("error", $"unknown command {cmd}"), ("usage", Usage)));
+        var body = Obj(("status", "help"), ("usage", usage));
+        if (cmd is not null) body["command"] = cmd;
+        return (0, body);
+    }
 
     public sealed class ExitException(int code, JsonObject body) : Exception(body["error"]?.ToString() ?? body["status"]?.ToString() ?? code.ToString(CultureInfo.InvariantCulture))
     {
@@ -81,7 +115,7 @@ public static class Cli
     }
 
     /// <summary>Flags that never take a value.</summary>
-    private static readonly HashSet<string> BooleanFlags = new(StringComparer.Ordinal) { "stream", "force", "submitter-cannot-approve", "quotes", "json" };
+    private static readonly HashSet<string> BooleanFlags = new(StringComparer.Ordinal) { "help", "stream", "force", "submitter-cannot-approve", "quotes", "json" };
 
     /// <summary>One <c>prove --stream</c> progress event every this many runs of the code, as in the TS CLI.</summary>
     public const int StreamProgressEvery = 100;
@@ -724,6 +758,7 @@ public static class Cli
     /// </summary>
     public static async Task<(int Code, JsonObject Body)> RunAsync(string[] argv, Action<JsonObject>? emit = null)
     {
+        if (Help(argv) is { } help) return help;
         var (code, body) = await RunCommandAsync(argv, emit).ConfigureAwait(false);
         var ws = new Workspace(Path.GetFullPath(Parse(argv).Flags.GetValueOrDefault("dir") ?? ".lastro"));
         return (code, Languages.LocalizeBody(ws.Language(), body));
@@ -1234,6 +1269,7 @@ public static class Program
             Console.Out.Write(JsJson.Stringify(result) + "\n");
         }
         else if (body["status"]?.ToString() == "show" && !argv.Contains("--json")) Console.Out.Write(body["text"]?.ToString() + "\n");
+        else if (body["status"]?.ToString() == "help" && !argv.Contains("--json")) Console.Out.Write(body["usage"]?.ToString() + "\n");
         else Console.Out.Write(JsJson.Stringify(body, indent: 2) + "\n");
         return code;
     }

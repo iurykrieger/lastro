@@ -879,6 +879,10 @@
     "cv_ui_tests": {
       "module": "./apps/review/subjects/conversation.mjs",
       "export": "cvTests"
+    },
+    "cli_help": {
+      "module": "./sdks/typescript/subjects/cli.mjs",
+      "export": "cliHelp"
     }
   },
   "review": {

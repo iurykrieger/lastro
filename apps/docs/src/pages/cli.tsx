@@ -92,7 +92,8 @@ export function CliOverview() {
 
   <P> is a proposal id (P-shipping-fee) or slug; without it, the latest open proposal.
   --dir <path>          workspace (default .lastro)
-  --llm anthropic|handoff`}
+  --llm anthropic|handoff
+  --help, -h            print this usage (or one command's) and exit 0; changes nothing`}
       />
 
       <P>
@@ -107,7 +108,7 @@ export function CliOverview() {
       <DataTable
         head={["Code", "Meaning"]}
         rows={[
-          [<C>0</C>, "done, or ok"],
+          [<C>0</C>, "done, or ok; also --help and -h, which print the usage (the whole of it, or one command's) as plain text, or as JSON with --json, and change nothing"],
           [<C>1</C>, "not ok: review pending, decisions raised, refused (problems listed), or failing proofs"],
           [<C>2</C>, "usage error or failure (the JSON has an error field)"],
           [<C>3</C>, <>an LLM answer is needed (see <A to="cli/llm">LLM handoff</A>)</>],

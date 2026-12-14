@@ -1,7 +1,7 @@
 // The TypeScript CLI's decision cores (F-030, F-031, F-032, F-037, F-043) as subjects Lastro can prove: each
 // export takes a model's inputs and runs the real CLI (dist/src/cli.js, in process) on a throwaway workspace, answering
 // the LLM steps by handoff. The models are in .lastro/models/.
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { spawnSync } from "node:child_process";
@@ -182,4 +182,96 @@ export async function proverWarning({ command, prover, stream }) {
       crosschecked: body.enginesAgree === true || body.enginesAgree === false,
     };
   });
+}
+
+// P-cli-help: --help and -h print the usage (whole, or one command's) and change nothing, in the three CLIs.
+const REPO = fileURLToPath(new URL("../../..", import.meta.url));
+let goBinary;
+let dotnetBuilt = false;
+function cliExe(cli) {
+  if (cli === "ts") return [process.execPath, [CLI]];
+  if (cli === "go") {
+    if (!goBinary) {
+      goBinary = join(mkdtempSync(join(tmpdir(), "lastro-go-")), process.platform === "win32" ? "lastro-go.exe" : "lastro-go");
+      const b = spawnSync("go", ["build", "-o", goBinary, "./cmd/lastro-go"], { cwd: join(REPO, "sdks", "go"), encoding: "utf8" });
+      if (b.status !== 0) throw new Error(`go build failed: ${b.stderr}`);
+    }
+    return [goBinary, []];
+  }
+  if (!dotnetBuilt) {
+    const b = spawnSync("dotnet", ["build", join(REPO, "sdks", "dotnet", "src", "Lastro.Cli")], { encoding: "utf8" });
+    if (b.status !== 0) throw new Error(`dotnet build failed: ${b.stdout}`);
+    dotnetBuilt = true;
+  }
+  return ["dotnet", [join(REPO, "sdks", "dotnet", "src", "Lastro.Cli", "bin", "Debug", "net8.0", "Lastro.Cli.dll")]];
+}
+
+/** Every path under root with its size and content hash: equal trees mean nothing was created or changed. */
+function tree(root, rel = "") {
+  if (!existsSync(join(root, rel))) return [];
+  return readdirSync(join(root, rel), { withFileTypes: true }).flatMap((e) => {
+    const p = join(rel, e.name);
+    return e.isDirectory() ? [p + "/", ...tree(root, p)] : [`${p}:${readFileSync(join(root, p), "utf8")}`];
+  }).sort();
+}
+
+const VARIANTS = { apply: 1, derive: 3 };
+const tsUsage = new Map();
+
+function helpArgv({ flag, command, position }) {
+  if (command === "none") return [flag];
+  const name = command === "unknown" ? "frobnicate" : command;
+  return { first: [flag, name, "P-1"], between: [name, flag, "P-1"], last: [name, "P-1", flag] }[position];
+}
+
+function runHelp(cli, argv, root) {
+  const [exe, pre] = cliExe(cli);
+  const r = spawnSync(exe, [...pre, ...argv], { cwd: root, encoding: "utf8" });
+  let body;
+  try {
+    body = JSON.parse(r.stdout);
+  } catch {
+    body = undefined;
+  }
+  const usage = body ? (typeof body.usage === "string" && body.status === "help" ? body.usage : "") : r.stdout.trimEnd();
+  return { code: r.status, stdout: r.stdout, body, usage };
+}
+
+export async function cliHelp({ cli, flag, command, position, workspace, json }) {
+  const root = mkdtempSync(join(tmpdir(), "lastro-help-subject-"));
+  try {
+    const dir = join(root, ".lastro");
+    if (workspace !== "missing") await main(["init", "--dir", dir]);
+    if (workspace === "legacy") writeFileSync(join(dir, "intents.json"), "{}");
+    const argv = [...helpArgv({ flag, command, position }), "--dir", dir, ...(json ? ["--json"] : [])];
+    const before = tree(root);
+    const r = runHelp(cli, argv, root);
+    const unchanged = JSON.stringify(tree(root)) === JSON.stringify(before);
+    const entries = r.usage.split("\n").filter((l) => /^ {2}[a-z]/.test(l));
+    const mine = entries.filter((l) => l.startsWith(`  ${command} `) || l === `  ${command}`);
+    const key = JSON.stringify({ flag, command, position, json });
+    if (!tsUsage.has(key)) tsUsage.set(key, cli === "ts" ? r : runHelp("ts", argv, root));
+    const ts = tsUsage.get(key);
+    // An entry's syntax: the command, its variants and its arguments (the left column), without the explanation.
+    const syntax = (u) => u.split("\n").filter((l) => /^ {2}[a-z]/.test(l)).map((l) => l.slice(0, 48).trim());
+    const form = (x) => (x.body ? (x.body.status === "help" ? "json" : "error") : "plain");
+    const docs = readFileSync(join(REPO, "apps", "docs", "src", "pages", "cli.tsx"), "utf8");
+    return {
+      code: r.code ?? 3,
+      full: r.usage.includes("  init [") && r.usage.includes("  ui [<P>]"),
+      onlyCommand: command in VARIANTS && entries.length > 0 && entries.length === mine.length,
+      allVariants: command in VARIANTS ? mine.length === VARIANTS[command] : r.usage.includes("  init ["),
+      generalOptions: r.usage.includes("<P> is a proposal id") && r.usage.includes("--dir <path>") && r.usage.includes("--llm anthropic|handoff"),
+      unknownError: r.code === 2 && typeof r.body?.error === "string" && r.body.error.includes("unknown command frobnicate"),
+      unchanged,
+      plainText: !r.body && r.usage.includes("--dir <path>"),
+      jsonHelp: !!r.body && r.body.status === "help" && typeof r.body.usage === "string" && (command === "none" ? r.body.command === undefined : r.body.command === command),
+      documentsHelp: r.usage.includes("--help, -h"),
+      sameAsTs: r.code === ts.code && form(r) === form(ts) && (r.body?.command ?? null) === (ts.body?.command ?? null) &&
+        (command === "none" || JSON.stringify(syntax(r.usage)) === JSON.stringify(syntax(ts.usage))),
+      docsHelp: docs.includes("--help, -h") && /\[<C>0<\/C>, "[^"]*--help/.test(docs),
+    };
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
 }

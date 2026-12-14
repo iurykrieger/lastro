@@ -8,7 +8,7 @@ import { tmpdir } from "node:os";
 import { delimiter, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { main } from "../dist/src/cli.js";
-import { findReviewer, ghLogin } from "../dist/src/reviewer.js";
+import { findOnWindowsPath, findReviewer, ghLogin } from "../dist/src/reviewer.js";
 import { createReviewApi, createReviewHandler } from "../dist/src/ui/server.js";
 
 const CLI = fileURLToPath(new URL("../dist/src/cli.js", import.meta.url));
@@ -109,6 +109,48 @@ export function ghAccount({ gh }) {
     return withProcess(m.vars, root, () => {
       const login = ghLogin();
       return { login: login || "(none)", askedToken: m.askedToken() };
+    });
+  });
+}
+
+// P-find-gh-like-the-shell I-01: on Windows, the gh the shell would run, over two folders A then B on PATH.
+const LAYOUTS = {
+  "cmd-then-exe": { A: ["gh.cmd"], B: ["gh.exe"] },
+  "custom-pathext": { A: ["gh.exe", "gh.cmd"], B: [], PATHEXT: ".CMD;.EXE" },
+  "no-pathext": { A: ["gh.exe", "gh.cmd"], B: [], PATHEXT: undefined },
+  "quoted-and-empty": { A: ["gh.cmd"], B: [], quoted: true },
+  "dir-named-exe": { A: ["gh.exe/"], B: ["gh.exe"] },
+  none: { A: [], B: [] },
+};
+export function ghResolution({ layout }) {
+  return withRoot((root) => {
+    const l = LAYOUTS[layout];
+    const dirs = { A: join(root, "A"), B: join(root, "B") };
+    for (const k of ["A", "B"]) {
+      mkdirSync(dirs[k], { recursive: true });
+      for (const n of l[k]) n.endsWith("/") ? mkdirSync(join(dirs[k], n.slice(0, -1))) : writeFileSync(join(dirs[k], n), "");
+    }
+    const env = { Path: l.quoted ? `;"${dirs.A}";;${dirs.B}` : `${dirs.A};${dirs.B}`, PATHEXT: "PATHEXT" in l ? l.PATHEXT : ".COM;.EXE;.BAT;.CMD" };
+    const file = findOnWindowsPath("gh", env);
+    if (!file) return { picked: "none" };
+    const k = file.startsWith(dirs.A) ? "A" : "B";
+    const ext = file.slice(file.lastIndexOf(".") + 1);
+    const picked = `${k}-${ext}`;
+    return { picked: ["A-cmd", "A-exe", "B-exe"].includes(picked) ? picked : "other" };
+  });
+}
+
+// P-find-gh-like-the-shell I-02: the gh Lastro runs (on Windows a gh.cmd) gets only the fixed arguments of
+// `gh auth status`, and is never asked for a token.
+const FIXED = new Set(["auth status --hostname github.com --json hosts", "auth status --hostname github.com"]);
+export function ghCmdArgs({ gh }) {
+  return withRoot((root) => {
+    const m = fakeMachine(root, { gh });
+    return withProcess(m.vars, root, () => {
+      ghLogin();
+      const log = join(root, "gh.log");
+      const lines = existsSync(log) ? readFileSync(log, "utf8").split("\n").filter(Boolean) : [];
+      return { argsFixed: lines.length > 0 && lines.every((l) => FIXED.has(l)), askedToken: m.askedToken() };
     });
   });
 }

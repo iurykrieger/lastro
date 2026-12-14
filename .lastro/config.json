@@ -627,6 +627,14 @@
     "dir_quote_tests": {
       "module": "./plugins/lastro/subjects/gate.mjs",
       "export": "dirQuoteTests"
+    },
+    "gh_resolution": {
+      "module": "./sdks/typescript/subjects/reviewer.mjs",
+      "export": "ghResolution"
+    },
+    "gh_cmd_args": {
+      "module": "./sdks/typescript/subjects/reviewer.mjs",
+      "export": "ghCmdArgs"
     }
   },
   "review": {

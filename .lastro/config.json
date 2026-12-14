@@ -787,6 +787,18 @@
     "cd_ui_tests": {
       "module": "./apps/review/subjects/compose.mjs",
       "export": "uiTests"
+    },
+    "cv_review_actions": {
+      "module": "./apps/review/subjects/conversation.mjs",
+      "export": "cvReviewActions"
+    },
+    "cv_extraction_delta": {
+      "module": "./apps/review/subjects/conversation.mjs",
+      "export": "cvExtractionDelta"
+    },
+    "cv_ui_tests": {
+      "module": "./apps/review/subjects/conversation.mjs",
+      "export": "cvTests"
     }
   },
   "review": {

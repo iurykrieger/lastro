@@ -23,9 +23,15 @@ internal static class Support
         Skip.If(true, reason);
     }
 
-    public static string? Which(string exe) =>
-        (Environment.GetEnvironmentVariable("PATH") ?? "").Split(Path.PathSeparator, StringSplitOptions.RemoveEmptyEntries)
-        .Select(d => Path.Combine(d, exe)).FirstOrDefault(File.Exists);
+    /// <summary>The first <paramref name="exe"/> on PATH; on Windows also with each PATHEXT extension (node.exe).</summary>
+    public static string? Which(string exe)
+    {
+        var exts = OperatingSystem.IsWindows()
+            ? new[] { "" }.Concat((Environment.GetEnvironmentVariable("PATHEXT") ?? ".EXE;.CMD;.BAT").Split(';', StringSplitOptions.RemoveEmptyEntries))
+            : new[] { "" };
+        return (Environment.GetEnvironmentVariable("PATH") ?? "").Split(Path.PathSeparator, StringSplitOptions.RemoveEmptyEntries)
+            .SelectMany(d => exts.Select(e => Path.Combine(d, exe + e))).FirstOrDefault(File.Exists);
+    }
 
     public static bool TsBuilt => File.Exists(Path.Combine(RepoRoot, "sdks/typescript/dist/examples/login/login.js")) && Which("node") is not null;
 
@@ -33,7 +39,7 @@ internal static class Support
 
     public static (int Code, string Stdout, string Stderr) Run(string exe, IEnumerable<string> args, string? cwd = null)
     {
-        var psi = new ProcessStartInfo(exe) { RedirectStandardOutput = true, RedirectStandardError = true, UseShellExecute = false, WorkingDirectory = cwd ?? RepoRoot };
+        var psi = new ProcessStartInfo(exe) { RedirectStandardOutput = true, RedirectStandardError = true, StandardOutputEncoding = System.Text.Encoding.UTF8, StandardErrorEncoding = System.Text.Encoding.UTF8, UseShellExecute = false, WorkingDirectory = cwd ?? RepoRoot };
         foreach (var a in args) psi.ArgumentList.Add(a);
         // Keep the CLIs on handoff even where an API key is set.
         psi.Environment.Remove("ANTHROPIC_API_KEY");

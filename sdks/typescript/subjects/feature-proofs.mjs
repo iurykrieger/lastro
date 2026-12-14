@@ -2,6 +2,8 @@
 // export takes a model's inputs and runs the real SDK and workspace (dist/, so build it first with
 // `npm run build -w lastro`) on a throwaway repository with its .lastro/ and docs/ folders (P-026). The models are in docs/models/.
 import { execFileSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
+import { sdkTests } from "./toolchain.mjs";
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -310,7 +312,7 @@ export async function deriveIntoFolder({ proved, codeOk }) {
 
 // I-08: the other readers of the folder layout: the Go and .NET CLIs write the same feature.json and proof files,
 // byte for byte, as the TS SDK (their shared-workspace tests), and the review app's API reads the features as the SDK does.
-const ROOT = new URL("../../../", import.meta.url).pathname;
+const ROOT = fileURLToPath(new URL("../../../", import.meta.url));
 const LAYOUT_TESTS = { go: "TestSharedWorkspaceWithTheTSCLI", dotnet: "FullyQualifiedName~OneWorkspaceSharedByTheDotNetAndTypeScriptClis" };
 const layoutRuns = new Map();
 export async function layoutReaders({ reader }) {
@@ -323,17 +325,11 @@ export async function layoutReaders({ reader }) {
     });
   }
   if (!layoutRuns.has(reader)) {
-    let ok;
-    try {
-      if (reader === "go") execFileSync("go", ["test", "-count=1", "-run", LAYOUT_TESTS.go, "./..."], { cwd: join(ROOT, "sdks", "go"), stdio: "ignore" });
-      else execFileSync("dotnet", ["test", join(ROOT, "sdks", "dotnet"), "--filter", LAYOUT_TESTS.dotnet], { stdio: "ignore", env: { ...process.env, LASTRO_REQUIRE_CROSSCHECK: "1" } });
-      ok = true;
-    } catch {
-      ok = false;
-    }
-    layoutRuns.set(reader, ok);
+    layoutRuns.set(reader, sdkTests(reader, LAYOUT_TESTS[reader]));
   }
-  return { same: layoutRuns.get(reader) };
+  const run = layoutRuns.get(reader);
+  if (run.error) throw run.error;
+  return { same: true };
 }
 
 // I-07 and P-026 I-10: this repository's own workspace, moved once to docs/: every entry of docs/features/ but the map

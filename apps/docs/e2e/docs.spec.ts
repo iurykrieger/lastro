@@ -140,6 +140,12 @@ test("a deep link scrolls to its section", async ({ page }) => {
   await expect(page.locator("#exit-codes")).toBeInViewport();
 });
 
+test("the CLI page documents --help in the usage and under exit code 0", async ({ page }) => {
+  await page.goto("#/cli/overview");
+  await expect(page.locator("main figure[data-code]").first()).toContainText("--help, -h");
+  await expect(page.locator("#exit-codes ~ * tr").filter({ hasText: /^0/ }).first()).toContainText("--help and -h");
+});
+
 test("the quickstart shows the real counterexample and receipt", async ({ page }) => {
   await page.goto("#/quickstart");
   await expect(page.getByText('"status": "not-proved"')).toBeVisible();

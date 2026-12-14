@@ -627,6 +627,10 @@
     "dir_quote_tests": {
       "module": "./plugins/lastro/subjects/gate.mjs",
       "export": "dirQuoteTests"
+    },
+    "cli_help": {
+      "module": "./sdks/typescript/subjects/cli.mjs",
+      "export": "cliHelp"
     }
   },
   "review": {

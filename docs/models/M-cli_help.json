@@ -1,0 +1,102 @@
+{
+  "name": "cli_help",
+  "inputs": {
+    "cli": {
+      "type": "enum",
+      "values": [
+        "ts",
+        "go",
+        "dotnet"
+      ]
+    },
+    "flag": {
+      "type": "enum",
+      "values": [
+        "--help",
+        "-h"
+      ]
+    },
+    "command": {
+      "type": "enum",
+      "values": [
+        "none",
+        "apply",
+        "derive",
+        "unknown"
+      ],
+      "label": "command asked about"
+    },
+    "position": {
+      "type": "enum",
+      "values": [
+        "first",
+        "between",
+        "last"
+      ],
+      "label": "flag before the command, between it and its argument, or at the end"
+    },
+    "workspace": {
+      "type": "enum",
+      "values": [
+        "current",
+        "legacy",
+        "missing"
+      ]
+    },
+    "json": {
+      "type": "bool"
+    }
+  },
+  "outputs": {
+    "code": {
+      "type": "int",
+      "min": 0,
+      "max": 3,
+      "label": "exit code"
+    },
+    "full": {
+      "type": "bool",
+      "label": "prints the whole usage"
+    },
+    "onlyCommand": {
+      "type": "bool",
+      "label": "prints only the asked command's entries"
+    },
+    "allVariants": {
+      "type": "bool",
+      "label": "every entry of the asked command is there"
+    },
+    "generalOptions": {
+      "type": "bool",
+      "label": "ends with <P>, --dir and --llm"
+    },
+    "unknownError": {
+      "type": "bool",
+      "label": "the error says unknown command"
+    },
+    "unchanged": {
+      "type": "bool",
+      "label": "no file created or changed"
+    },
+    "plainText": {
+      "type": "bool",
+      "label": "stdout is the usage as plain text"
+    },
+    "jsonHelp": {
+      "type": "bool",
+      "label": "stdout is one JSON object with status help, the usage and the command"
+    },
+    "documentsHelp": {
+      "type": "bool",
+      "label": "the usage has the --help, -h line"
+    },
+    "sameAsTs": {
+      "type": "bool",
+      "label": "same usage text as the TypeScript CLI, lastro-go aside"
+    },
+    "docsHelp": {
+      "type": "bool",
+      "label": "the CLI docs describe --help and list it under exit 0"
+    }
+  }
+}

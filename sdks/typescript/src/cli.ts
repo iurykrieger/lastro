@@ -123,7 +123,35 @@ const USAGE = `lastro <command> [options]
 
   <P> is a proposal id (P-001, or 1) or slug; without it, the latest open proposal.
   --dir <path>          workspace (default .lastro)
-  --llm anthropic|handoff`;
+  --llm anthropic|handoff
+  --help, -h            print this usage (or one command's) and exit 0; changes nothing`;
+
+/**
+ * The usage `--help` prints: the whole of it without a command; for one, every entry of that command and the general
+ * options (the lines after the last blank one); undefined for a command the usage does not list.
+ */
+export function usageFor(usage: string, cmd?: string): string | undefined {
+  if (!cmd) return usage;
+  const lines = usage.split("\n");
+  const end = lines.lastIndexOf("");
+  const entries: string[] = [];
+  let mine = false;
+  for (const l of lines.slice(0, end)) {
+    if (/^ {2}[a-z]/.test(l)) mine = l === `  ${cmd}` || l.startsWith(`  ${cmd} `);
+    else if (!l.startsWith("   ")) mine = false;
+    if (mine) entries.push(l);
+  }
+  return entries.length ? [...entries, ...lines.slice(end)].join("\n") : undefined;
+}
+
+/** `--help` or `-h` anywhere: the usage, before anything reads or writes the workspace. */
+function help(argv: string[]): { code: number; body: Record<string, unknown> } | undefined {
+  if (!argv.includes("--help") && !argv.includes("-h")) return undefined;
+  const cmd = parse(argv.filter((a) => a !== "-h"))._[0];
+  const usage = usageFor(USAGE, cmd);
+  if (usage === undefined) return { code: 2, body: { error: `unknown command ${cmd}`, usage: USAGE } };
+  return { code: 0, body: { status: "help", usage, ...(cmd ? { command: cmd } : {}) } };
+}
 
 interface Args {
   _: string[];
@@ -131,7 +159,7 @@ interface Args {
 }
 
 /** Flags that never take a value. */
-const BOOLEAN_FLAGS = new Set(["stream", "submitter-cannot-approve", "quotes", "json", "surfaces", "serve"]);
+const BOOLEAN_FLAGS = new Set(["help", "stream", "submitter-cannot-approve", "quotes", "json", "surfaces", "serve"]);
 
 function parse(argv: string[]): Args {
   const out: Args = { _: [], flags: {} };
@@ -428,6 +456,8 @@ function writeReceipt(ws: Workspace, p: Proposal, features: Feature[]): string {
  * adds a warning saying its texts fell back to en-US.
  */
 export async function main(argv: string[], emit?: Emit): Promise<{ code: number; body: Record<string, unknown> }> {
+  const asked = help(argv);
+  if (asked) return asked;
   const { code, body } = await run(argv, emit);
   const lang = openWorkspace(resolve(parse(argv).flags.dir ?? ".lastro")).language();
   const warned = lang.warning ? { ...body, warnings: [...(Array.isArray(body.warnings) ? (body.warnings as unknown[]) : []), lang.warning] } : body;
@@ -838,8 +868,8 @@ if (invoked) {
   const argv = process.argv.slice(2);
   const streaming = argv.includes("--stream");
   main(argv, (event) => process.stdout.write(JSON.stringify(event) + "\n")).then(({ code, body }) => {
-    const plain = body.status === "show" && !argv.includes("--json");
-    process.stdout.write((plain ? String(body.text) : streaming ? JSON.stringify({ event: "result", ...body }) : JSON.stringify(body, null, 2)) + "\n");
+    const plain = (body.status === "show" || body.status === "help") && !argv.includes("--json");
+    process.stdout.write((plain ? String(body.status === "help" ? body.usage : body.text) : streaming ? JSON.stringify({ event: "result", ...body }) : JSON.stringify(body, null, 2)) + "\n");
     process.exitCode = code;
   });
 }

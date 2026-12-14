@@ -1,0 +1,9 @@
+{
+  "model": "ik_refuse",
+  "fields": {
+    "in.answer": "enum[\"built\",\"failed-with-step\",\"failed-without-step\",\"skipped\",\"absent\"]",
+    "in.required": "enum[\"none\",\"screenshot\"]",
+    "out.accepted": "bool",
+    "out.namesMissing": "bool"
+  }
+}

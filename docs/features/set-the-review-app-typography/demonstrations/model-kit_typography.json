@@ -1,0 +1,7 @@
+{
+  "model": "kit_typography",
+  "fields": {
+    "in.fact": "enum[\"inter-bundled\",\"mono-bundled\",\"text-in-inter\",\"ids-in-mono\",\"one-type-scale\",\"tabular-counts\",\"apps-share-the-kit\"]",
+    "out.holds": "bool"
+  }
+}

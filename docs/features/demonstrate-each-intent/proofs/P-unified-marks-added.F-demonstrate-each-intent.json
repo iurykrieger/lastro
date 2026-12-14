@@ -1,0 +1,57 @@
+{
+  "id": "P-unified-marks-added.F-demonstrate-each-intent",
+  "slug": "unified-marks-added",
+  "name": "The unified diagram marks what entered in green",
+  "description": "A node or edge only in the after file is drawn and marked added.",
+  "intent": "P-compose-demonstrations-by-kind.I-03",
+  "model": "cd_diagram_marks",
+  "subject": "cd_diagram_marks",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "and",
+      "args": [
+        {
+          "op": "not",
+          "args": [
+            {
+              "var": "in.inBefore"
+            }
+          ]
+        },
+        {
+          "var": "in.inAfter"
+        }
+      ]
+    },
+    "ensures": {
+      "op": "and",
+      "args": [
+        {
+          "var": "out.drawn"
+        },
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "out.mark"
+            },
+            {
+              "const": "added"
+            }
+          ]
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "pela comparação dos nomes nos dois arquivos",
+    "nós e ligações que entraram em verde",
+    "O unificado de um diagrama mostra o desenho do depois",
+    "nós e ligações que entraram em verde"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

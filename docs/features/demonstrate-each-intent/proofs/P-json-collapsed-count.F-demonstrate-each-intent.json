@@ -1,0 +1,42 @@
+{
+  "id": "P-json-collapsed-count.F-demonstrate-each-intent",
+  "slug": "json-collapsed-count",
+  "name": "Unchanged runs collapse with their count",
+  "description": "Beside a changed field, the unchanged fields are folded, and the fold counts exactly them.",
+  "intent": "P-compose-demonstrations-by-kind.I-05",
+  "model": "cd_json_diff",
+  "subject": "cd_json_diff",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "neq",
+      "args": [
+        {
+          "var": "in.before"
+        },
+        {
+          "var": "in.after"
+        }
+      ]
+    },
+    "ensures": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "out.hidden"
+        },
+        {
+          "var": "in.unchanged"
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "compara os lados pelo caminho de cada valor",
+    "trechos iguais fechados com a contagem"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

@@ -1,0 +1,54 @@
+{
+  "id": "P-rejected-by-who-rejected.F-review-a-proposal-like-a-pull-request",
+  "slug": "rejected-by-who-rejected",
+  "name": "Uma rejeição conta para quem rejeitou",
+  "description": "Uma pessoa aparece rejeitando uma intent se e só se a nota da rejeição tem o seu nome.",
+  "intent": "P-conversation-like-a-pull-request.I-06",
+  "model": "cv_review_actions",
+  "subject": "cv_review_actions",
+  "check": {
+    "kind": "clause",
+    "ensures": {
+      "op": "iff",
+      "args": [
+        {
+          "var": "out.rejected"
+        },
+        {
+          "op": "and",
+          "args": [
+            {
+              "op": "eq",
+              "args": [
+                {
+                  "var": "in.status"
+                },
+                {
+                  "const": "rejected"
+                }
+              ]
+            },
+            {
+              "op": "eq",
+              "args": [
+                {
+                  "var": "in.place"
+                },
+                {
+                  "const": "first"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "as ações de revisão aparecem agrupadas por pessoa"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

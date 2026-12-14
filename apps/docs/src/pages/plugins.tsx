@@ -101,7 +101,7 @@ export function PluginAgents() {
       <DataTable
         head={["Event", "What the plugin does"]}
         rows={[
-          [<C>SessionStart</C>, "Adds the board and the rules (the agent is the author, the user reviews) to the agent's context."],
+          [<C>SessionStart</C>, "Adds the board and the rules (the agent is the author, the user reviews) to the agent's context. When the installed plugin is older than the one the repository publishes in its marketplace, it opens with one line naming both versions and the update command (start a new session after updating); every denied edit ends with the same line."],
           [<C>UserPromptSubmit</C>, "One short line (the board's summary and the rule) when the board changed since the agent last saw it in this session; nothing otherwise, since every prompt's context stays in the conversation."],
           [<C>PreToolUse</C>, "Denies the first source edit of a change, in any mode, with the steps to extract its intents; lets edits through only while the approved proposal's proofs have not passed yet. Denies edits to files only the CLI writes. Asks you before each review command; refuses --as with an agent's name."],
           [<C>PostToolUse</C>, "Shows the board after each lastro command. When something new waits for review (a new proposal, a re-extraction, intents a derivation sent back), starts lastro ui and opens the proposal's page once, in the agent app's browser or the default one; the agent says where the review is and waits. When the UI cannot start, hands the agent the review as Markdown (one list item per decision and intent, grouped, with its quote) to ask in the chat. Marks the last proof stale after a code edit. Saves Claude Code's plan (ExitPlanMode) as a proposal draft; reminds Codex after update_plan."],
@@ -202,6 +202,14 @@ export function PluginReviewApp() {
         (<C>LASTRO_NODE_CLI</C>, default <C>npx --yes lastro</C>), and otherwise say how to start it. The <A to="plugins/agents">plugin</A> runs it for you whenever
         intents wait for review.
       </P>
+      <Code lang="bash" title="one address for every worktree of the repository" code={`$ npx lastro ui --hub                         # http://127.0.0.1:5170/, until stopped`} />
+      <P>
+        <C>lastro ui --hub</C> runs the repository's persistent server in the foreground: on <C>127.0.0.1:5170</C> (or <C>--port N</C>, which fails when taken
+        instead of moving), it never stops by itself and serves every git worktree of the repository that has a <C>.lastro/</C> at <C>/w/&lt;folder&gt;/</C>,
+        reading the worktree list on every request. Its home page lists each worktree's open proposals, newest first. While it answers, <C>lastro ui</C> in any of
+        those worktrees prints the proposal's page there (<C>"hub": true</C>) instead of starting a server of its own. Start it with the machine (a login item, a
+        scheduled task) to keep review links working.
+      </P>
       <Code lang="bash" title="from this repository, while working on the app" code={`$ npm install
 $ npm run review                              # this repository's .lastro/, at http://localhost:5175
 $ LASTRO_DIR=../shop/.lastro npm run review   # any other workspace`} />
@@ -219,15 +227,21 @@ $ LASTRO_DIR=../shop/.lastro npm run review   # any other workspace`} />
             "Proposals",
             "Every proposal with its status, how many intents are settled, what blocks it, and how many intents wait for you. Search its text and intents, and filter by stage, waiting for me, submitter and feature; each choice shows its count, and the filters stay in the address, so a link shares the same list. Press / to search.",
           ],
-          ["Conversation", "The prose, the decisions to answer, the threads, and what the proposal does not promise."],
           [
-            "Features changed",
-            "One block per touched feature, like a changed file: its description before and after as a word diff, then its intents. Each intent shows the quote it came from, the proofs approving it replaces, and, once derived, its proofs as rules in the readable notation: hovering or focusing a condition highlights the words it comes from, and a toggle shows the LSL JSON. Filter by all, not settled, or waiting for me.",
+            "Conversation",
+            "Like a pull request's conversation: one timeline of what happened, each item saying who and when. The proposal's opening (its prose up to the end of the first section, with Read more, and what it does not promise), each AI step as a short event (a new extraction says how many intents are new, changed and unchanged; the request and answer open in a side panel), each stage the proposal entered as a dated milestone, the review actions grouped by person, the decisions to answer, the comments, the proof runs, and a box to comment. Beside it, a sticky sidebar holds the reviewers, the stage list, the kinds, the features and the stack of pull requests.",
           ],
-          ["Proofs", "The proofs derived for the proposal, the ones it supersedes, and the last run."],
           [
-            "Time-lapse",
-            "Every lastro prove run of the proposal while the code is written, as a Gantt: one bar per intent (failing, then passing since run n) and one row per proof, plus the features' regression proofs. Play it, scrub it, or click a run or a cell to see what the proof checks, its verdict, the counterexample, and what changed since the run before.",
+            "Changes",
+            "Like a pull request's files: a side menu of the features the proposal changes, each with its intents and a dot for where its review stands. A feature shows its description before and after as a line diff, one sentence per line, and one demonstration of the whole feature once every intent has its own. An intent shows only its sentence of the feature before and after, the words of the prose it came from, its demonstrations and the actions Comment, Amend, Request changes and Approve.",
+          ],
+          [
+            "Proofs",
+            "Each intent with its proofs and their state in every run; a proof shows its kind, its result in the last run, the rule in the readable notation (hovering or focusing a condition highlights the words it comes from) and the payloads it was checked with, failing cases first.",
+          ],
+          [
+            "Runs",
+            "Every lastro prove run, newest first, with its time and how many proofs passed and failed; a grid of proofs by run that marks the run each proof first passed in and how many runs it took; and for a failing proof, its troubleshooting: the smallest failing case, what was expected and what happened, the likely cause, its history and the log, with Run again, Open the brief and Comment.",
           ],
           [
             "Features",
@@ -260,7 +274,7 @@ $ LASTRO_DIR=../shop/.lastro npm run review   # any other workspace`} />
       </P>
       <P>
         Reviews sent from a translated page are recorded for the original text as always. The proposal also notes, under <C>readInTranslation</C>, who reviewed
-        it in translation and from which language into which, outside the hash, so approving never depends on a translation. The review box shows that note.
+        it in translation and from which language into which, outside the hash, so approving never depends on a translation. The Conversation's sidebar shows that note under Reviewers.
       </P>
 
       <H2>Evidence for each intent</H2>
@@ -272,11 +286,32 @@ $ LASTRO_DIR=../shop/.lastro npm run review   # any other workspace`} />
         accepted there, and an intent beyond proof is signed off (its after screenshots become the references) or sent back with a request for changes.
       </P>
 
+      <H2>Demonstrations</H2>
+      <P>
+        <C>lastro demonstrate</C> asks the calling agent to build each intent's demonstrations, and the app shows them on the intent in tabs named by their kind
+        (Screenshot, Recording, Flowchart, Sequence, State machine, Data, Examples, Terminal, API contract). A switch on the right offers the views that fit
+        the kind. A screenshot: side by side, a slider that uncovers the after over the before, onion skin and after only; a recording: side by side and
+        after only. A flowchart, sequence or state machine is drawn by Mermaid, bundled with the app and loaded only when a diagram opens: side by side,
+        unified (one drawing that marks the nodes and edges that entered in green and the ones that left in red, struck), after only and code; a file
+        Mermaid cannot draw shows its error and its text. Data and an API contract: differences (a JSON tree compared by the path of each value, marking
+        what entered, left or changed and folding the rest; a CSV file is a table with its changed rows and cells marked; an API contract heads it with
+        its method, path and status), side by side and text. A terminal looks like one, the command line set apart: side by side and unified. Examples:
+        the changed rows (a toggle adds the rows around each change) and all rows, with the changes marked. A screenshot or a diagram opens in a viewer like a design canvas: drag to pan, zoom with the buttons or
+        Ctrl and the wheel, double-click to fit, maximize to the whole window and Esc to close it. A demonstration that could not be built shows the steps the
+        agent tried, whether each worked and what is missing, with Set up this demonstration (the repository's tools and their status, from{" "}
+        <C>.lastro/demonstrations/setup.json</C>), Try again and Skip; the side menu counts them. The buttons give the command to run in the agent's session.
+      </P>
+      <P>
+        An intent's <A to="cli/overview~intent-kinds">kinds</A> show as chips under its name. Each demonstration its kinds require that was never generated is
+        one more tab, with a red X: it says the demonstration was not generated, names the repository's guide for it, and Ask the agent to generate it gives{" "}
+        <C>lastro demonstrate &lt;P&gt; --intents &lt;I&gt; --setup</C>. Such an intent has a red mark in the Changes menu. Amend edits the kinds too.
+      </P>
+
       <H2>Following the implementation</H2>
       <P>
         Once a proposal is approved and its proofs derived, each <C>lastro prove</C> appends its run to{" "}
         <C>.lastro/proposals/P-&lt;slug&gt;.runs.jsonl</C>: when it ran, the commit and whether the tree had uncommitted changes, and every proof's
-        outcome. The time-lapse tab draws that history and updates as new runs land, so you can watch an agent's implementation converge, see which intent
+        outcome. The Runs tab draws that history and updates as new runs land, so you can watch an agent's implementation converge, see which intent
         started passing when, spot a regression the moment it appears, and open the counterexample of any run to troubleshoot.
       </P>
 

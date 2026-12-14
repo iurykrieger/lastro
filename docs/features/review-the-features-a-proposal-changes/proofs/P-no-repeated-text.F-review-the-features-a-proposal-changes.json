@@ -1,0 +1,45 @@
+{
+  "id": "P-no-repeated-text.F-review-the-features-a-proposal-changes",
+  "slug": "no-repeated-text",
+  "name": "No repeated text in the card",
+  "description": "The intent view draws no prose quote, no intent description, no behavior panel and no whole feature description.",
+  "intent": "P-compose-demonstrations-by-kind.I-15",
+  "model": "cd_facts",
+  "subject": "cd_facts",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "in.fact"
+        },
+        {
+          "const": "nothing-below"
+        }
+      ]
+    },
+    "ensures": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "out.holds"
+        },
+        {
+          "const": true
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "O card deixa de mostrar a citação da prosa, a descrição da intent, o quadro de comportamento e a descrição inteira da feature",
+    "O card deixa de mostrar a citação da prosa, a descrição da intent, o quadro de comportamento e a descrição inteira da feature"
+  ],
+  "replaces": [
+    "P-intent-alone-tests.F-review-the-features-a-proposal-changes"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

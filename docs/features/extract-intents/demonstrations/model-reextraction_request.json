@@ -1,0 +1,10 @@
+{
+  "model": "reextraction_request",
+  "fields": {
+    "in.anyReviewed": "bool",
+    "in.reextract": "bool",
+    "out.asBefore": "bool",
+    "out.asksVerbatim": "bool",
+    "out.listsReviewed": "bool"
+  }
+}

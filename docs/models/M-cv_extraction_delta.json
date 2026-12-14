@@ -1,0 +1,38 @@
+{
+  "name": "cv_extraction_delta",
+  "inputs": {
+    "a": {
+      "type": "enum",
+      "values": [
+        "new",
+        "same",
+        "changed"
+      ]
+    },
+    "b": {
+      "type": "enum",
+      "values": [
+        "new",
+        "same",
+        "changed"
+      ]
+    }
+  },
+  "outputs": {
+    "added": {
+      "type": "int",
+      "min": 0,
+      "max": 2
+    },
+    "changed": {
+      "type": "int",
+      "min": 0,
+      "max": 2
+    },
+    "same": {
+      "type": "int",
+      "min": 0,
+      "max": 2
+    }
+  }
+}

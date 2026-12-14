@@ -1,0 +1,42 @@
+{
+  "id": "P-stage-milestone-tests.F-review-a-proposal-like-a-pull-request",
+  "slug": "stage-milestone-tests",
+  "name": "Os marcos de estágio têm seus testes",
+  "description": "O teste Playwright que checa cada estágio em que a proposta entrou como um marco datado na linha do tempo existe.",
+  "intent": "P-conversation-like-a-pull-request.I-05",
+  "model": "cv_ui_tests",
+  "subject": "cv_ui_tests",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "in",
+      "args": [
+        {
+          "var": "in.test"
+        },
+        {
+          "const": "stage-milestones"
+        }
+      ]
+    },
+    "ensures": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "out.present"
+        },
+        {
+          "const": true
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "Cada estágio em que a proposta entrou",
+    "aparece como um marco datado na linha do tempo"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

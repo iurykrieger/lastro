@@ -72,6 +72,9 @@ type RustProver interface {
 	Prove(ctx context.Context, model Model, clauses []Clause, table []Row) (RustProofReport, error)
 }
 
+// RustProverMissing is what prove and regress say when lastro-prove is not found (same sentence as the .NET CLI).
+const RustProverMissing = "the Rust prover (lastro-prove) was not found: the engine cross-check was skipped and proofs that need it cannot run. Build it with `cargo build --release -p lastro-core --bin lastro-prove`, or set LASTRO_PROVE to its path."
+
 // ExecProver runs the native lastro-prove binary.
 type ExecProver struct {
 	// Path to lastro-prove.

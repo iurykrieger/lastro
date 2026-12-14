@@ -1,0 +1,47 @@
+{
+  "id": "P-request-changes-resolved.F-review-the-features-a-proposal-changes",
+  "slug": "request-changes-resolved",
+  "name": "A resolved thread no longer blocks",
+  "description": "With every intent approved, the proposal is approved when no Request changes thread is open.",
+  "intent": "P-review-like-a-pull-request.I-16",
+  "model": "pr_request_changes",
+  "subject": "pr_request_changes",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "or",
+      "args": [
+        {
+          "op": "not",
+          "args": [
+            {
+              "var": "in.requested"
+            }
+          ]
+        },
+        {
+          "var": "in.resolved"
+        }
+      ]
+    },
+    "ensures": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "out.approved"
+        },
+        {
+          "const": true
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "like any open thread it blocks approval until it is resolved",
+    "it blocks approval until it is resolved"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

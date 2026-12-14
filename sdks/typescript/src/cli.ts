@@ -14,13 +14,16 @@
  *                    the agent writes its JSON answer to the named path and
  *                    runs the same command again.
  * The default is anthropic when ANTHROPIC_API_KEY is set, handoff otherwise.
+ *
+ * `demonstrate` is no AI step of Lastro: it always hands the work to the calling agent, which builds each intent's
+ * demonstrations with the repository's tools; Lastro checks and keeps what it built (see demonstrate.ts).
  */
 import { findReviewer } from "./reviewer.js";
 import { spawn } from "node:child_process";
 import { existsSync, readFileSync, realpathSync, unlinkSync, writeFileSync } from "node:fs";
 import { basename, dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { loadRustProver, type RustProver } from "./rust.js";
+import { RUST_PROVER_MISSING, loadRustProver, type RustProver } from "./rust.js";
 import { sha256Hex } from "./sha256.js";
 import type { AskJson } from "./llm/llm.js";
 import { deriveProofs, deriveFeatureProofs, extractProposal, quoteProofs, recombineAfter } from "./llm/proposal.js";
@@ -48,6 +51,7 @@ import {
   type ProposalRun,
   type Feature,
 } from "./proposal.js";
+import { hubUrl, runningHub, serveHub } from "./ui/hub.js";
 import { UI_IDLE_MS, UI_PORT, UI_PORTS, forgetUi, reviewAppDir, runningUi, serveReview, uiFile, uiUrl, type UiInfo } from "./ui/server.js";
 import { GITIGNORE_LINES, LEGACY_FILES, WorkspaceError, openWorkspace, writeJson, type Workspace, type WorkspaceConfig } from "./workspace.js";
 import { proseOf } from "./proposal-doc.js";
@@ -60,6 +64,7 @@ import type { Env, Model, Subject } from "./types.js";
 import { SHIPPED_LANGUAGES, isLanguageTag, languageAsk, localizeBody, normalizeLanguage, resolveLanguage, withLanguage } from "./language.js";
 import { exploreMachine, mermaidStatechart, statechart, tableStep, type MachineClause, type MachineEvent, type MachineModel } from "./machine.js";
 import { commandSolver } from "./solver.js";
+import { demonstrate, demonstrationFolder, skipDemonstrations } from "./demonstrate.js";
 
 class Exit extends Error {
   constructor(
@@ -94,11 +99,17 @@ const USAGE = `lastro <command> [options]
   explore [<request.json>]                      explore a state machine over a recorded step table (stdin without a
                                                 file), as the Rust prover does: the engines' cross-check
   status [<P>]                                  proposals with their status and stage, or one proposal's intents and pending items
-  review <P> --as <name> <action> ...           approve <I..> | approve-all | amend <I> <text> | reject <I> <note>
+  review <P> --as <name> <action> ...           approve <I..> | approve-all | amend <I> <text> [--kinds ui,logic] | reject <I> <note>
                                                 answer <D> <option> | comment <I|PF|F|prose> <text> | reply <T> <text>
                                                 resolve <T> | rewrite <F> <after> | recombine <F> [instructions]
                                                 after the proof run: signoff <I> [<screenshot>..] | request-changes <I> <note>
                                                 accept <U> | reference <screenshot>
+  demonstrate <P> [--intents I-05,I-07] [--setup] [--skip I-05,..]
+                                                ask the calling agent (always by handoff) to build each intent's
+                                                demonstrations and each feature's global one under
+                                                .lastro/demonstrations/<P>/, with the steps it tried; --intents tries
+                                                those again, --setup sets the repository's tools up first, --skip
+                                                marks failed ones as skipped
   derive <P>                                    derive the pending proofs of the approved intents
   derive --features [F-003,F-016]               derive proofs straight from the established features (default:
                                                 every feature with no passed proof) into each feature's proofs/
@@ -119,7 +130,11 @@ const USAGE = `lastro <command> [options]
                                                 (env, claude, codex, git or none), as JSON
   ui [<P>] [--port N]                           serve the review UI on 127.0.0.1 (first free port from 5175, or
                                                 the running one: .lastro/plugin/ui.json) and print the proposal's
-                                                page as { url, pid }; it stops after 30 minutes without a request
+                                                page as { url, pid }; it stops after 30 minutes without a request.
+                                                When the repository's persistent server answers on 5170, it prints
+                                                the page there instead ({ url, pid, hub: true })
+  ui --hub [--port N]                           the repository's persistent server, in the foreground: 127.0.0.1:5170,
+                                                every git worktree with a .lastro/ at /w/<folder>/, never idles
 
   <P> is a proposal id (P-001, or 1) or slug; without it, the latest open proposal.
   --dir <path>          workspace (default .lastro)
@@ -159,7 +174,7 @@ interface Args {
 }
 
 /** Flags that never take a value. */
-const BOOLEAN_FLAGS = new Set(["help", "stream", "submitter-cannot-approve", "quotes", "json", "surfaces", "serve"]);
+const BOOLEAN_FLAGS = new Set(["help", "stream", "submitter-cannot-approve", "quotes", "json", "surfaces", "serve", "hub"]);
 
 function parse(argv: string[]): Args {
   const out: Args = { _: [], flags: {} };
@@ -213,10 +228,11 @@ async function pickAsk(args: Args, dir: string): Promise<AskJson> {
   throw new Exit(2, { error: `unknown --llm ${mode}` });
 }
 
-async function rustProver(): Promise<RustProver | undefined> {
-  const wasm = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "wasm", "lastro_core.wasm");
-  if (!existsSync(wasm)) return undefined;
-  return loadRustProver(readFileSync(wasm));
+/** The WASM prover (LASTRO_WASM overrides its path), or the warning that it is not built. */
+async function rustProver(): Promise<{ rust?: RustProver; warnings?: string[] }> {
+  const wasm = process.env.LASTRO_WASM || join(dirname(fileURLToPath(import.meta.url)), "..", "..", "wasm", "lastro_core.wasm");
+  if (!existsSync(wasm)) return { warnings: [RUST_PROVER_MISSING] };
+  return { rust: await loadRustProver(readFileSync(wasm)) };
 }
 
 /** The body of the Markdown section whose heading is `title`, up to the next heading of the same or a higher level. */
@@ -274,6 +290,11 @@ export function summary(p: Proposal, features: Feature[]) {
     ready: pending.length === 0,
     ...evidenceOf(p),
   };
+}
+
+/** A proposal's demonstrations as the CLI prints them. */
+function demoSummary(set: { demonstrations: { intent: string; feature: string; kind: string; status: string; stale?: boolean }[] }) {
+  return { demonstrations: set.demonstrations.map((d) => ({ intent: d.intent || null, feature: d.feature, kind: d.kind, status: d.status, ...(d.stale ? { stale: true } : {}) })) };
 }
 
 /** After a proof run: the snapshots taken, the sign-offs still due and the unexpected changes to accept. */
@@ -388,6 +409,23 @@ async function serveUi(dir: string, args: Args): Promise<{ code: number; body: R
   process.once("SIGINT", stop);
   await done;
   forgetUi(dir, process.pid);
+  return { code: 0, body: { status: "stopped", port: s.port } };
+}
+
+/** `lastro ui --hub`: the repository's persistent server, in the foreground, until stopped (it never stops by itself). */
+async function serveHubUi(root: string, args: Args): Promise<{ code: number; body: Record<string, unknown> }> {
+  let s: Awaited<ReturnType<typeof serveHub>>;
+  try {
+    s = await serveHub({ root, ...(args.flags.port ? { port: Number(args.flags.port) } : {}) });
+  } catch (e) {
+    throw new Exit(2, { error: `the review UI cannot start: ${(e as Error).message}` });
+  }
+  process.stderr.write(`${JSON.stringify({ status: "hub", url: `http://127.0.0.1:${s.port}/`, port: s.port, pid: process.pid })}\n`);
+  await new Promise<void>((ok) => {
+    const stop = () => void s.close().then(ok);
+    process.once("SIGTERM", stop);
+    process.once("SIGINT", stop);
+  });
   return { code: 0, body: { status: "stopped", port: s.port } };
 }
 
@@ -664,7 +702,7 @@ async function run(argv: string[], emit?: Emit): Promise<{ code: number; body: R
         const r = reviewProposal(before, who);
         if (action === "approve") r.approve(...xs);
         else if (action === "approve-all") r.approveAll();
-        else if (action === "amend") r.amend(xs[0]!, xs.slice(1).join(" "));
+        else if (action === "amend") r.amend(xs[0]!, xs.slice(1).join(" "), args.flags.kinds ? { kinds: args.flags.kinds.split(",").map((k) => k.trim()).filter(Boolean) } : {});
         else if (action === "reject") r.reject(xs[0]!, xs.slice(1).join(" ") || "rejected");
         else if (action === "answer") r.answer(xs[0]!, Number(xs[1]));
         else if (action === "comment") r.comment(xs[0]!, xs.slice(1).join(" "));
@@ -697,6 +735,27 @@ async function run(argv: string[], emit?: Emit): Promise<{ code: number; body: R
         }
         ws.writeProposal(p);
         return { code: 0, body: { status: "reviewed", reviewer: who, ...summary(p, features) } };
+      }
+      case "demonstrate": {
+        const p = ws.proposal(rest[0]);
+        let set = ws.demonstrationSet(p);
+        if (args.flags.skip) {
+          set = skipDemonstrations(p, set, args.flags.skip.split(","));
+          ws.writeDemonstrationSet(p, set);
+          if (!args.flags.intents && !args.flags.setup) return { code: 0, body: { status: "skipped", proposal: p.id, ...demoSummary(set) } };
+        }
+        // The repository's guides (P-025, P-026): <root>/<guides folder>/D-<kind>.md, the folder from .lastro/config.json.
+        const root = dirname(resolve(ws.dir));
+        const guidesFolder = ws.guidesFolder();
+        const readGuide = (path: string) => (existsSync(join(root, path)) ? readFileSync(join(root, path), "utf8") : undefined);
+        const r = await demonstrate(handoffAsk(ws.dir), p, set, ws.demonstrationSetup(), { ...(args.flags.intents ? { only: args.flags.intents.split(",") } : {}), ...(args.flags.setup ? { task: "setup" as const } : {}), guidesFolder, readGuide });
+        if (r.targets.length || args.flags.setup) {
+          ws.writeDemonstrationSet(p, r.set);
+          ws.writeDemonstrationSetup(r.setup);
+        }
+        const body = { proposal: p.id, folder: demonstrationFolder(p), ...demoSummary(r.set), tools: r.setup.tools };
+        const failed = r.set.demonstrations.some((d) => d.status === "failed");
+        return { code: failed ? 1 : 0, body: { status: failed ? "needs-setup" : "demonstrated", ...body, ...(failed ? { next: `lastro demonstrate ${p.id} --setup` } : {}) } };
       }
       case "derive": {
         if (args.flags.quotes !== undefined) {
@@ -744,7 +803,8 @@ async function run(argv: string[], emit?: Emit): Promise<{ code: number; body: R
         if (args.flags.features !== undefined) {
           const cfg = ws.config();
           const module = args.flags.features !== "true" && !isFeatureList(args.flags.features) ? args.flags.features : rest[0];
-          const r = await proveFeatures(ws.features(), { subjects: await loadSubjects(ws, cfg, args, module), models: cfg.models, rust: await rustProver(), ...smtOf(cfg) });
+          const { rust, warnings } = await rustProver();
+          const r = await proveFeatures(ws.features(), { subjects: await loadSubjects(ws, cfg, args, module), models: cfg.models, rust, ...smtOf(cfg) });
           for (const u of r.features) ws.writeFeature(u);
           return {
             code: r.run.ok ? 0 : 1,
@@ -758,6 +818,7 @@ async function run(argv: string[], emit?: Emit): Promise<{ code: number; body: R
               failures: r.run.outcomes.filter((x) => !x.passed),
               unproved: r.run.unproved,
               ...(r.run.note ? { note: r.run.note } : {}),
+              ...(warnings ? { warnings } : {}),
             },
           };
         }
@@ -771,7 +832,8 @@ async function run(argv: string[], emit?: Emit): Promise<{ code: number; body: R
         const stream = args.flags.stream === "true" && emit ? emit : undefined;
         const subjects = counting(await loadSubjects(ws, cfg, args, module), stream);
         stream?.({ event: "start", proposal: p.id, proofs: p.proofs.map((x) => x.id) });
-        const proved = await proveProposal(p, features, { subjects, models: cfg.models, rust: await rustProver(), drive: driveRunner(ws, cfg.drivers), ...smtOf(cfg) });
+        const { rust, warnings } = await rustProver();
+        const proved = await proveProposal(p, features, { subjects, models: cfg.models, rust, drive: driveRunner(ws, cfg.drivers), ...smtOf(cfg) });
         const run = proved.run;
         const proposal = await snapshotSide(ws, cfg, args, proved.proposal, features, "after", false, subjects);
         if (stream) {
@@ -783,7 +845,7 @@ async function run(argv: string[], emit?: Emit): Promise<{ code: number; body: R
         const receipt = writeReceipt(ws, proposal, features);
         const due = dueOf(proposal);
         const waiting = { ...(due.signoffs.length ? { signoffsDue: due.signoffs } : {}), ...(due.unexpected.length ? { unexpected: (proposal.unexpected ?? []).filter((u) => due.unexpected.includes(u.id)) } : {}), ...(due.changesRequested.length ? { changesRequested: due.changesRequested } : {}) };
-        return { code: run.ok ? 0 : 1, body: { status: run.ok ? (proposal.status === "proved" ? "proved" : "waiting-for-review") : "not-proved", proposal: proposal.id, ...runBody(run), ...waiting, receipt, feedback: feedbackOf(proposal, features) } };
+        return { code: run.ok ? 0 : 1, body: { status: run.ok ? (proposal.status === "proved" ? "proved" : "waiting-for-review") : "not-proved", proposal: proposal.id, ...runBody(run), ...waiting, receipt, feedback: feedbackOf(proposal, features), ...(warnings ? { warnings } : {}) } };
       }
       case "show": {
         const id = rest[0];
@@ -830,17 +892,22 @@ async function run(argv: string[], emit?: Emit): Promise<{ code: number; body: R
       case "regress": {
         const cfg = ws.config();
         const features = ws.features();
-        const run = await regress(features, { subjects: await loadSubjects(ws, cfg, args, rest[0]), models: cfg.models, rust: await rustProver(), ...smtOf(cfg) });
-        return { code: run.ok ? 0 : 1, body: { status: run.ok ? "no-regressions" : "regressions", ...runBody(run) } };
+        const { rust, warnings } = await rustProver();
+        const run = await regress(features, { subjects: await loadSubjects(ws, cfg, args, rest[0]), models: cfg.models, rust, ...smtOf(cfg) });
+        return { code: run.ok ? 0 : 1, body: { status: run.ok ? "no-regressions" : "regressions", ...runBody(run), ...(warnings ? { warnings } : {}) } };
       }
       case "whoami":
         return { code: 0, body: { ...findReviewer() } };
       case "ui": {
         if (!ws.exists()) throw new Exit(2, { error: `no workspace at ${ws.dir}: run \`lastro init\` first` });
         if (args.flags.serve) return await serveUi(ws.dir, args);
+        if (args.flags.hub) return await serveHubUi(dirname(ws.dir), args);
         // The proposal's page: the one named, else the latest open proposal, else the list.
         const open = ws.proposals().filter((p) => p.status !== "applied" && p.status !== "closed");
         const pid = rest[0] ? ws.proposal(rest[0]).id : open.at(-1)?.id;
+        // The repository's persistent server, when it answers (and no port was asked for), has every worktree's page.
+        const hub = args.flags.port ? undefined : await runningHub(ws.dir);
+        if (hub) return { code: 0, body: { status: "ui", url: hubUrl(hub.port, hub.name, pid), pid: hub.pid, port: hub.port, reused: true, hub: true, ...(pid ? { proposal: pid } : {}) } };
         const ui = await startUi(ws.dir, args);
         return { code: 0, body: { status: "ui", url: uiUrl(ui.port, pid), pid: ui.pid, port: ui.port, reused: ui.reused, ...(pid ? { proposal: pid } : {}) } };
       }

@@ -1,0 +1,9 @@
+{
+  "model": "cd_views",
+  "fields": {
+    "in.kind": "enum[\"screenshot\",\"recording\",\"flowchart\",\"sequence\",\"statechart\",\"data\",\"api\",\"terminal\",\"examples\"]",
+    "in.view": "enum[\"side\",\"slider\",\"onion\",\"after\",\"unified\",\"code\",\"diff\",\"text\",\"rows\",\"all\"]",
+    "out.first": "bool",
+    "out.offered": "bool"
+  }
+}

@@ -1,0 +1,62 @@
+{
+  "model": "ik_extract_kinds",
+  "subject": "ik_extract_kinds",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "kinds": "one"
+      },
+      "after": {
+        "accepted": true,
+        "recorded": true,
+        "hashed": true,
+        "none": false
+      }
+    },
+    {
+      "input": {
+        "kinds": "several"
+      },
+      "after": {
+        "accepted": true,
+        "recorded": true,
+        "hashed": true,
+        "none": false
+      }
+    },
+    {
+      "input": {
+        "kinds": "unknown"
+      },
+      "after": {
+        "accepted": false,
+        "recorded": false,
+        "hashed": false,
+        "none": false
+      }
+    },
+    {
+      "input": {
+        "kinds": "empty"
+      },
+      "after": {
+        "accepted": false,
+        "recorded": false,
+        "hashed": false,
+        "none": false
+      }
+    },
+    {
+      "input": {
+        "kinds": "absent"
+      },
+      "after": {
+        "accepted": true,
+        "recorded": false,
+        "hashed": true,
+        "none": true
+      }
+    }
+  ]
+}

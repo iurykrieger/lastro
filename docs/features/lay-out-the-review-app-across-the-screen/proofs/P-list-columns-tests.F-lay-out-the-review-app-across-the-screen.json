@@ -1,0 +1,38 @@
+{
+  "id": "P-list-columns-tests.F-lay-out-the-review-app-across-the-screen",
+  "slug": "list-columns-tests",
+  "name": "List rows show their facts as columns",
+  "description": "The Playwright test that checks the proposals and features lists show status, counts and dates as columns of one row exists.",
+  "intent": "P-use-the-whole-screen-width.I-03",
+  "model": "layout_tests",
+  "subject": "layout_tests",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "in",
+      "args": [
+        {
+          "var": "in.test"
+        },
+        {
+          "const": "list-columns"
+        }
+      ]
+    },
+    "ensures": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "out.present"
+        },
+        {
+          "const": true
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

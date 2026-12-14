@@ -1,0 +1,9 @@
+{
+  "model": "pr_line_owner",
+  "fields": {
+    "in.holder": "enum[\"I-01\",\"I-02\",\"none\"]",
+    "in.kind": "enum[\"removed\",\"added\"]",
+    "in.wordsOf": "enum[\"I-01\",\"I-02\"]",
+    "out.owner": "enum[\"I-01\",\"I-02\",\"none\"]"
+  }
+}

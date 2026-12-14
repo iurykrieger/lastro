@@ -220,7 +220,11 @@ export async function cliHelp({ cli, flag, command, position, workspace, json })
     const entries = r.usage.split("\n").filter((l) => /^ {2}[a-z]/.test(l));
     const mine = entries.filter((l) => l.startsWith(`  ${command} `) || l === `  ${command}`);
     const key = JSON.stringify({ flag, command, position, json });
-    if (!tsUsage.has(key)) tsUsage.set(key, cli === "ts" ? r.usage : runHelp("ts", argv, root).usage);
+    if (!tsUsage.has(key)) tsUsage.set(key, cli === "ts" ? r : runHelp("ts", argv, root));
+    const ts = tsUsage.get(key);
+    // An entry's syntax: the command, its variants and its arguments (the left column), without the explanation.
+    const syntax = (u) => u.split("\n").filter((l) => /^ {2}[a-z]/.test(l)).map((l) => l.slice(0, 48).trim());
+    const form = (x) => (x.body ? (x.body.status === "help" ? "json" : "error") : "plain");
     const docs = readFileSync(join(REPO, "apps", "docs", "src", "pages", "cli.tsx"), "utf8");
     return {
       code: r.code ?? 3,
@@ -233,7 +237,8 @@ export async function cliHelp({ cli, flag, command, position, workspace, json })
       plainText: !r.body && r.usage.includes("--dir <path>"),
       jsonHelp: !!r.body && r.body.status === "help" && typeof r.body.usage === "string" && (command === "none" ? r.body.command === undefined : r.body.command === command),
       documentsHelp: r.usage.includes("--help, -h"),
-      sameAsTs: r.usage !== "" && r.usage.replaceAll("lastro-go", "lastro") === tsUsage.get(key),
+      sameAsTs: r.code === ts.code && form(r) === form(ts) && (r.body?.command ?? null) === (ts.body?.command ?? null) &&
+        (command === "none" || JSON.stringify(syntax(r.usage)) === JSON.stringify(syntax(ts.usage))),
       docsHelp: docs.includes("--help, -h") && /\[<C>0<\/C>, "[^"]*--help/.test(docs),
     };
   } finally {

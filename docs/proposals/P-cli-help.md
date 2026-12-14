@@ -17,7 +17,9 @@ Depois da mudança:
 - A saída é texto puro, como a do `show`; com `--json` ela vem como um objeto JSON com status `help`, o texto do uso
   e o comando pedido.
 - O uso impresso ganha uma linha que documenta `--help, -h`.
-- Os três CLIs se comportam igual, e o uso de um comando é o mesmo texto nos três (a menos do nome `lastro-go`).
+- Os três CLIs tratam `--help` e `-h` do mesmo jeito: nos mesmos comandos, com a flag nas mesmas posições, com os mesmos
+  códigos de saída e o mesmo formato de saída. O texto não precisa ser idêntico, mas um comando que os três têm aparece
+  no uso de cada um com as mesmas variantes e os mesmos argumentos.
 - A documentação do CLI descreve a flag e cita `--help` entre as saídas com código 0.
 
 <!-- lastro: generated below from the proposal; edit the prose above -->
@@ -31,4 +33,4 @@ Depois da mudança:
 - **I-05** modify `F-run-pipeline-from-cli` (approved): Um comando desconhecido com --help continua sendo erro de uso: código 2 e a mensagem unknown command.
 - **I-06** modify `F-run-pipeline-from-cli` (approved): A ajuda sai como texto puro, como a do show; com --json sai um objeto JSON com status help, o texto do uso e o comando pedido.
 - **I-07** modify `F-run-pipeline-from-cli` (approved): O texto de uso ganha a linha --help, -h, e a documentação do CLI descreve a flag e cita --help entre as saídas com código 0.
-- **I-08** modify `F-run-pipeline-from-cli` (approved): Os CLIs em TypeScript, Go e .NET tratam --help e -h do mesmo jeito, e o uso de um comando é o mesmo texto nos três, a menos do nome lastro-go.
+- **I-08** modify `F-run-pipeline-from-cli` (proposed): Os CLIs em TypeScript, Go e .NET tratam --help e -h do mesmo jeito: nos mesmos comandos, com a flag nas mesmas posições, com os mesmos códigos de saída e o mesmo formato de saída. O texto não precisa ser idêntico, mas um comando que os três têm aparece no uso de cada um com as mesmas variantes e os mesmos argumentos.

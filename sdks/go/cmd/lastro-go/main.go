@@ -86,7 +86,8 @@ const usage = `lastro-go <command> [options]
   <P> is a proposal id (P-001, or 1) or slug; without it, the latest open proposal.
   The code under proof speaks JSON lines (one input object per line in, one output object per line out).
   --dir <path>          workspace (default .lastro)
-  --llm anthropic|handoff`
+  --llm anthropic|handoff
+  --help, -h            print this usage (or one command's) and exit 0; changes nothing`
 
 func main() {
 	argv := os.Args[1:]
@@ -152,23 +153,87 @@ type args struct {
 }
 
 // booleanFlags never take a value.
-var booleanFlags = map[string]bool{"stream": true, "submitter-cannot-approve": true, "quotes": true, "json": true}
+var booleanFlags = map[string]bool{"help": true, "stream": true, "submitter-cannot-approve": true, "quotes": true, "json": true}
 
-// plainShow is `show` without --json: the notation itself, not a JSON object.
+// plainShow is `show` and `--help` without --json: the notation or the usage itself, not a JSON object.
 func plainShow(argv []string, body obj) (string, bool) {
 	if parse(argv).flags["json"] == "true" {
 		return "", false
 	}
-	status, text := "", ""
+	status, text, usage := "", "", ""
 	for _, x := range body {
-		if x.k == "status" {
+		switch x.k {
+		case "status":
 			status, _ = x.v.(string)
-		}
-		if x.k == "text" {
+		case "text":
 			text, _ = x.v.(string)
+		case "usage":
+			usage, _ = x.v.(string)
 		}
 	}
+	if status == "help" {
+		return usage, true
+	}
 	return text, status == "show"
+}
+
+// usageFor is the usage `--help` prints: the whole of it without a command; for one, every entry of that command and
+// the general options (the lines after the last blank one); false for a command the usage does not list. As the TS CLI.
+func usageFor(usage, cmd string) (string, bool) {
+	if cmd == "" {
+		return usage, true
+	}
+	lines := strings.Split(usage, "\n")
+	end := len(lines) - 1
+	for end >= 0 && lines[end] != "" {
+		end--
+	}
+	var entries []string
+	mine := false
+	for _, l := range lines[:end] {
+		if len(l) > 2 && strings.HasPrefix(l, "  ") && l[2] >= 'a' && l[2] <= 'z' {
+			mine = l == "  "+cmd || strings.HasPrefix(l, "  "+cmd+" ")
+		} else if !strings.HasPrefix(l, "   ") {
+			mine = false
+		}
+		if mine {
+			entries = append(entries, l)
+		}
+	}
+	if len(entries) == 0 {
+		return "", false
+	}
+	return strings.Join(append(entries, lines[end:]...), "\n"), true
+}
+
+// help answers `--help` or `-h` anywhere with the usage, before anything reads or writes the workspace.
+func help(argv []string) (int, obj, bool) {
+	var rest []string
+	asked := false
+	for _, a := range argv {
+		if a == "-h" || a == "--help" {
+			asked = true
+		}
+		if a != "-h" {
+			rest = append(rest, a)
+		}
+	}
+	if !asked {
+		return 0, nil, false
+	}
+	cmd := ""
+	if pos := parse(rest).pos; len(pos) > 0 {
+		cmd = pos[0]
+	}
+	text, ok := usageFor(usage, cmd)
+	if !ok {
+		return 2, obj{{"error", "unknown command " + cmd}, {"usage", usage}}, true
+	}
+	body := obj{{"status", "help"}, {"usage", text}}
+	if cmd != "" {
+		body = append(body, kv{"command", cmd})
+	}
+	return 0, body, true
 }
 
 func parse(argv []string) args {
@@ -934,6 +999,9 @@ func run(ctx context.Context, argv []string) (int, obj) { return runWith(ctx, ar
 // runWith runs one command. The human-readable fields of the answer (error, note, warnings, pending) come in the
 // project's language (P-013); a language Lastro does not ship adds a warning saying its texts fell back to en-US.
 func runWith(ctx context.Context, argv []string, emit emitter) (int, obj) {
+	if code, body, ok := help(argv); ok {
+		return code, body
+	}
 	code, body := dispatchAll(ctx, argv, emit)
 	a := parse(argv)
 	dir := a.flags["dir"]

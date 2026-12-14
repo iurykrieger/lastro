@@ -92,7 +92,7 @@
     },
     "sameAsTs": {
       "type": "bool",
-      "label": "same usage text as the TypeScript CLI, lastro-go aside"
+      "label": "same exit code, output form and command as the TypeScript CLI, and the same syntax for a command they share"
     },
     "docsHelp": {
       "type": "bool",

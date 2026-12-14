@@ -5,6 +5,7 @@ import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { REPO, runTool } from "./toolchain.mjs";
 import { spawnSync } from "node:child_process";
 import * as Lastro from "../dist/src/index.js";
 
@@ -209,7 +210,7 @@ export function promptNotation({ step }) {
 
 // I-06: the Go and .NET CLIs print the same notation as the TypeScript one, for a proof of this repository.
 export function sdkParity({ cli }) {
-  const root = fileURLToPath(new URL("../../../", import.meta.url));
+  const root = REPO;
   const id = "P-free.F-fee";
   const repo = mkdtempSync(join(tmpdir(), "lastro-parity-"));
   const dir = join(repo, ".lastro");
@@ -227,9 +228,9 @@ export function sdkParity({ cli }) {
   const ts = spawnSync(process.execPath, [join(root, "sdks/typescript/dist/src/cli.js"), "show", id, "--dir", dir], { encoding: "utf8" });
   const other =
     cli === "go"
-      ? spawnSync("go", ["run", "./cmd/lastro-go", "show", id, "--dir", dir], { cwd: join(root, "sdks/go"), encoding: "utf8" })
-      : spawnSync("dotnet", ["run", "--project", join(root, "sdks/dotnet/src/Lastro.Cli"), "--", "show", id, "--dir", dir], { encoding: "utf8" });
-  return { same: ts.status === 0 && other.status === 0 && ts.stdout.length > 0 && other.stdout === ts.stdout };
+      ? runTool("go", ["run", "./cmd/lastro-go", "show", id, "--dir", dir], { cwd: join(root, "sdks", "go") })
+      : runTool("dotnet", ["run", "--project", join(root, "sdks", "dotnet", "src", "Lastro.Cli"), "--", "show", id, "--dir", dir]);
+  return { same: ts.status === 0 && ts.stdout.length > 0 && other === ts.stdout };
 }
 
 // I-10: the review app finds each condition's quote in the intent's text to highlight it (apps/review/src/lib/quote.ts),

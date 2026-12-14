@@ -8,6 +8,7 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { main } from "../dist/src/cli.js";
+import { otherCli } from "./toolchain.mjs";
 import { UI_PORT, UI_IDLE_MS, createReviewApi, idleExpired, serveReview, uiFile } from "../dist/src/ui/server.js";
 
 const CLI = fileURLToPath(new URL("../dist/src/cli.js", import.meta.url));
@@ -142,25 +143,6 @@ export async function uiReviewer({ name }) {
 }
 
 // I-05: the Go and .NET CLIs start the server through the TypeScript CLI when Node.js is on the PATH, and otherwise say how.
-let goBinary;
-function otherCli(cli) {
-  if (cli === "go") {
-    if (!goBinary) {
-      goBinary = join(mkdtempSync(join(tmpdir(), "lastro-go-")), process.platform === "win32" ? "lastro-go.exe" : "lastro-go");
-      const b = spawnSync("go", ["build", "-o", goBinary, "./cmd/lastro-go"], { cwd: join(REPO, "sdks", "go"), encoding: "utf8" });
-      if (b.status !== 0) throw new Error(`go build failed: ${b.stderr}`);
-    }
-    return [goBinary, []];
-  }
-  const dll = join(REPO, "sdks", "dotnet", "src", "Lastro.Cli", "bin", "Debug", "net8.0", "Lastro.Cli.dll");
-  if (!existsSync(dll)) {
-    const b = spawnSync("dotnet", ["build", join(REPO, "sdks", "dotnet", "src", "Lastro.Cli")], { encoding: "utf8" });
-    if (b.status !== 0) throw new Error(`dotnet build failed: ${b.stdout}`);
-  }
-  const dotnet = spawnSync(process.platform === "win32" ? "where" : "which", ["dotnet"], { encoding: "utf8" }).stdout.trim().split("\n")[0];
-  return [dotnet, [dll]];
-}
-
 export async function otherClis({ cli, node }) {
   return withWorkspace(async (root, lastro, pids) => {
     const [exe, pre] = otherCli(cli);

@@ -664,6 +664,10 @@
       "module": "./sdks/typescript/subjects/hub.mjs",
       "export": "hubTests"
     },
+    "tool_errors": {
+      "module": "./sdks/typescript/subjects/toolchain.mjs",
+      "export": "toolErrors"
+    },
     "subject_paths": {
       "module": "./sdks/typescript/subjects/paths.mjs",
       "export": "subjectPaths"

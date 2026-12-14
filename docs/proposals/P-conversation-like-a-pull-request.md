@@ -57,12 +57,23 @@ A linha do tempo e a barra da direita ficam juntas e centradas na janela, até u
 do GitHub, e o texto de cada cartão usa a largura inteira do cartão. As outras abas continuam ocupando a largura da
 janela.
 
+## Idioma
+
+A P-024 pôs na barra do topo um seletor de idioma próprio (English, Português), guardado só no navegador de cada
+revisor. Desde a P-013, o app já tem o idioma do projeto, escolhido no topo e valendo para todos os revisores, e a P-022
+traduz sob pedido o que foi escrito em outra língua. Com os dois seletores, o app teria dois idiomas que não combinam.
+O seletor da P-024 sai: a barra do topo mostra o avatar, o nome e o login do GitHub do revisor e o seletor do idioma do
+projeto, as palavras do próprio app seguem o idioma do projeto, e o texto de intents, features, decisões e provas
+continua como foi escrito, a menos que o revisor peça a tradução. Os testes passam a trocar o idioma pelo projeto, e os
+testes dos kinds continuam conferindo as etiquetas em inglês e em português do mesmo jeito.
+
 ## Testes
 
 Testes Playwright no workspace de fixture cobrem o topo sem o cartão de revisão, a ordem e a largura igual dos itens da
 linha do tempo, a prosa recolhida e o botão que a mostra inteira, os eventos de IA sem JSON e o painel com o pedido e a
 resposta, os marcos dos estágios, as ações de revisão agrupadas por pessoa, uma decisão aberta respondida na linha do
-tempo, os comentários, as execuções, a caixa de comentário e cada seção da barra da direita.
+tempo, os comentários, as execuções, a caixa de comentário e cada seção da barra da direita. Eles também trocam o idioma das palavras do app pelo idioma do projeto, não por um
+seletor de cada revisor.
 
 <!-- lastro: generated below from the proposal; edit the prose above -->
 
@@ -80,3 +91,5 @@ tempo, os comentários, as execuções, a caixa de comentário e cada seção da
 - **I-10** modify `F-follow-proposal-stages` (proposed): A lista vertical dos estágios sai do cartão de revisão do topo e vai para a seção Estágio da barra da direita da Conversa.
 - **I-11** modify `F-lay-out-the-review-app-across-the-screen` (proposed): Na Conversa, a linha do tempo e a barra ficam juntas e centradas até uma largura máxima, e o texto usa a largura inteira do cartão; o resto do app continua na largura da janela.
 - **I-12** modify `F-review-a-proposal-like-a-pull-request` (proposed): Testes Playwright cobrem o topo, a linha do tempo e os seus itens, o painel do pedido e da resposta e cada seção da barra da direita.
+- **I-13** modify `F-review-a-proposal-like-a-pull-request` (proposed): A barra do topo perde o seletor de idioma de cada revisor; as palavras do app seguem o idioma do projeto, escolhido no topo para todos, e o que as pessoas e a IA escreveram fica como foi escrito, a menos que o revisor peça a tradução.
+- **I-14** modify `F-review-a-proposal-like-a-pull-request` (proposed): Os testes Playwright passam a trocar o idioma das palavras do app pelo idioma do projeto, não por um seletor de cada revisor.

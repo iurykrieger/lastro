@@ -77,6 +77,10 @@ export function CliOverview() {
   waive <proof> --reason <text> [--as <name>] [--proposal <P>]
                                                 waive a regression that could not run on this machine (not-run in
                                                 the last run), so apply can go through; --as defaults to whoami
+  export [<P>] [--out <file>]                   bundle the proposal's local files (record, runs, stages, receipt,
+                                                snapshots) into one self-checking P-<slug>.lastro-bundle.json
+  import <bundle> [--force]                     check a bundle (hashes, paths, approval, baseline) and write the
+                                                proposal here; --force replaces a different local copy
   apply <P>                                     sync docs/features/ and write the proofs into each feature's proofs/
   regress [<module.js>] [--export name]         run every feature's passed proofs alone
   whoami                                        the reviewer Lastro would use on this machine: name, avatar and source
@@ -377,6 +381,30 @@ $ lastro-go prove P-shipping-fee --cmd "python3 decide.py" --prover ./target/rel
         code={`{\n  "status": "waived",\n  "proposal": "P-shipping-fee",\n  "waiver": {\n    "proof": "P-members-free.F-charge-shipping",\n    "by": "iurykrieger",\n    "reason": "runs on CI",\n    "at": "2026-12-14T12:00:00.000Z"\n  },\n  "blocking": []\n}`}
       />
 
+      <H2>Carry a proposal to another machine</H2>
+      <P>
+        An open proposal lives only in the <C>.lastro/</C> of the machine that works on it. To review it on one machine and prove or apply it on another (a CI
+        runner, a cloud agent), <C>lastro export</C> writes everything local to it (its record with the review, approval, proofs and last run, its run and stage
+        logs, its receipt and its snapshots) into one file, <C>P-&lt;slug&gt;.lastro-bundle.json</C>, or where <C>--out</C> says. It leaves out <C>llm/</C>,{" "}
+        <C>config.json</C> and everything in <C>docs/</C>, which git carries. The bundle is canonical JSON with each file's path, sha256 and bytes in base64, and a
+        sha256 over the whole: the same content gives the same bytes in the three CLIs. Export refuses when a recorded snapshot is missing or altered, naming it.
+      </P>
+      <P>
+        On the other machine, check out the commit the proposal was reviewed on and run <C>lastro import</C>. It checks everything before it writes a file: the
+        bundle's sha256 and each file's, that no path leaves the workspace, that an approved proposal's approval still matches its review, and that the local
+        features have the proposal's baseline. A different local copy of the proposal blocks it unless <C>--force</C>. Any problem exits 1 with every problem
+        listed and nothing written; importing the same bundle twice changes nothing. The proposal arrives in the stage it left, so <C>prove</C> and{" "}
+        <C>apply</C> work there as they did at the origin. The bundle proves integrity, not who approved: the approval hash is not signed.
+      </P>
+      <Code
+        lang="bash"
+        title="from the reviewer's machine to CI"
+        code={`$ lastro export P-shipping-fee --out ship.lastro-bundle.json
+{ "status": "exported", "proposal": "P-shipping-fee", "file": ".../ship.lastro-bundle.json", "sha256": "…", "files": 9 }
+$ lastro import ship.lastro-bundle.json          # on the other machine, same commit
+{ "status": "imported", "proposal": "P-shipping-fee", "stage": { "stage": "implementing", "closed": false }, "files": 9 }`}
+      />
+
       <H2>scan and bootstrap</H2>
       <P>
         For a repository that already has code: <C>scan</C> reads its files, tests and commits without an LLM, and <C>bootstrap</C> turns them into a bootstrap
@@ -498,7 +526,7 @@ export function CliWorkspace() {
         Commit <C>docs/</C> and <C>.lastro/config.json</C>, nothing else: <C>init</C> adds <C>.lastro/*</C> and <C>!.lastro/config.json</C> to{" "}
         <C>.gitignore</C>. Each feature's <C>proofs/</C> holds the proofs every later change is checked against, and each proposal's Markdown keeps the text that
         grounds the next ones, pointing to the features and proofs it produced. The open proposals, their runs, snapshots, demonstration outputs and handoff files
-        stay on the machine that works on them: review, implement and apply a proposal on one machine, and generate demonstrations again whenever they are needed.
+        stay on the machine that works on them: review, implement and apply a proposal on one machine (or carry it to another with <C>lastro export</C> and <C>lastro import</C>: see <A to="cli/overview">Commands</A>), and generate demonstrations again whenever they are needed.
       </P>
 
       <H2>Several decision cores</H2>

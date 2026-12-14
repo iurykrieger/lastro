@@ -1,0 +1,67 @@
+{
+  "name": "bundle_import",
+  "inputs": {
+    "tamper": {
+      "type": "enum",
+      "values": [
+        "none",
+        "bundle",
+        "file"
+      ]
+    },
+    "path": {
+      "type": "enum",
+      "values": [
+        "safe",
+        "dotdot",
+        "absolute",
+        "backslash"
+      ]
+    },
+    "approval": {
+      "type": "enum",
+      "values": [
+        "approved",
+        "forged",
+        "open"
+      ]
+    },
+    "baseline": {
+      "type": "enum",
+      "values": [
+        "same",
+        "changed"
+      ]
+    },
+    "local": {
+      "type": "enum",
+      "values": [
+        "none",
+        "same",
+        "different"
+      ]
+    },
+    "force": {
+      "type": "bool"
+    }
+  },
+  "outputs": {
+    "refused": {
+      "type": "bool"
+    },
+    "problems": {
+      "type": "int",
+      "min": 0,
+      "max": 9
+    },
+    "untouched": {
+      "type": "bool"
+    },
+    "sameStage": {
+      "type": "bool"
+    },
+    "idempotent": {
+      "type": "bool"
+    }
+  }
+}

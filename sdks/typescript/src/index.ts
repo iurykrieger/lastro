@@ -179,3 +179,5 @@ export { DEMONSTRATE_SYSTEM, DEMONSTRATE_SCHEMA, DEMONSTRATION_KINDS, demonstrat
 export { INTENT_KINDS, KIND_REQUIRES, DEFAULT_GUIDES_FOLDER, isIntentKind, requiredDemonstrations, type IntentKind } from "./kinds.js";
 export type { DrivenStep, DriveRunner, DrivenOutcome } from "./proposal.js";
 export { DEFAULT_LANGUAGE, SHIPPED_LANGUAGES, LANGUAGE_NAMES, LANGUAGE_RULE, CLI_MESSAGES, isLanguageTag, normalizeLanguage, resolveLanguage, languageSystem, languageAsk, localizeMessage, localizeBody, languageOf, withLanguage, recordTranslatedRead, type LanguageChoice, type ShippedLanguage, type TranslatedRead } from "./language.js";
+export { BUNDLE_FORMAT, buildBundle, checkBundle, bundleHash, bundleText, bundleFileName, proposalFileOf, toBase64, fromBase64 } from "./bundle.js";
+export type { BundleFile, ProposalBundle, LocalFile } from "./bundle.js";

@@ -18,6 +18,7 @@
  *   .lastro/demonstrations/setup.json                     the repository's demonstration tools and their status (local)
  *   .lastro/demonstrations/<P>/                           the files of a proposal's demonstrations (local)
  *   .lastro/docs/                                         before and after snapshots (local)
+ *   (`lastro export` bundles one proposal's local files into P-<proposal-slug>.lastro-bundle.json; `lastro import` writes them back)
  *   .lastro/llm/                                          LLM handoff requests and answers (local)
  */
 import { execFileSync } from "node:child_process";
@@ -385,6 +386,37 @@ export function openWorkspace(dir: string) {
       writeFileSync(md, proposalMarkdown(p));
       const record = stageRecord(before, p, new Date().toISOString());
       if (record) appendFileSync(ws.proposalPath(p, ".stages.jsonl"), JSON.stringify(record) + "\n");
+    },
+
+    /** A proposal's local files (record, logs, receipt, snapshots), by their path inside the workspace folder. */
+    proposalFiles(p: { id: string }): { path: string; bytes: Uint8Array }[] {
+      const out: { path: string; bytes: Uint8Array }[] = [];
+      for (const ext of [".json", ".runs.jsonl", ".stages.jsonl", ".receipt.md"]) {
+        const f = ws.proposalPath(p, ext);
+        if (existsSync(f)) out.push({ path: `proposals/${p.id}${ext}`, bytes: readFileSync(f) });
+      }
+      const walk = (rel: string) => {
+        for (const name of readdirSync(file(rel)).sort()) {
+          const r = `${rel}/${name}`;
+          if (statSync(file(r)).isDirectory()) walk(r);
+          else out.push({ path: r, bytes: readFileSync(file(r)) });
+        }
+      };
+      if (existsSync(file("docs", p.id))) walk(`docs/${p.id}`);
+      return out;
+    },
+
+    /** Replace a proposal's local files with these (paths inside the workspace folder), then regenerate its prose. */
+    replaceProposalFiles(p: Proposal, files: { path: string; bytes: Uint8Array }[]) {
+      for (const ext of [".json", ".runs.jsonl", ".stages.jsonl", ".receipt.md"]) rmSync(ws.proposalPath(p, ext), { force: true });
+      rmSync(file("docs", p.id), { recursive: true, force: true });
+      for (const f of files) {
+        mkdirSync(dirname(file(f.path)), { recursive: true });
+        writeFileSync(file(f.path), f.bytes);
+      }
+      const md = ws.proposalPath(p, ".md");
+      mkdirSync(dirname(md), { recursive: true });
+      writeFileSync(md, proposalMarkdown(p));
     },
 
     /** Every stage a proposal entered since its stages were logged, oldest first. */

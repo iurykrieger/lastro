@@ -1,0 +1,17 @@
+{
+  "name": "bundle_parity",
+  "inputs": {
+    "sdk": {
+      "type": "enum",
+      "values": [
+        "dotnet",
+        "go"
+      ]
+    }
+  },
+  "outputs": {
+    "same": {
+      "type": "bool"
+    }
+  }
+}

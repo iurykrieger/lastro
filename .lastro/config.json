@@ -628,13 +628,25 @@
       "module": "./plugins/lastro/subjects/gate.mjs",
       "export": "dirQuoteTests"
     },
-    "ui_live_rewatch": {
-      "module": "./sdks/typescript/subjects/ui.mjs",
-      "export": "uiLiveRewatch"
+    "bundle_export": {
+      "module": "./sdks/typescript/subjects/bundle.mjs",
+      "export": "bundleExport"
     },
-    "ui_live_throttle": {
-      "module": "./sdks/typescript/subjects/ui.mjs",
-      "export": "uiLiveThrottle"
+    "bundle_import": {
+      "module": "./sdks/typescript/subjects/bundle.mjs",
+      "export": "bundleImport"
+    },
+    "bundle_parity": {
+      "module": "./sdks/typescript/subjects/bundle.mjs",
+      "export": "bundleParity"
+    },
+    "bundle_commands": {
+      "module": "./sdks/typescript/subjects/bundle.mjs",
+      "export": "bundleCommands"
+    },
+    "bundle_docs": {
+      "module": "./sdks/typescript/subjects/bundle.mjs",
+      "export": "bundleDocs"
     },
     "prover_warning": {
       "module": "./sdks/typescript/subjects/cli.mjs",
@@ -867,6 +879,14 @@
     "cv_ui_tests": {
       "module": "./apps/review/subjects/conversation.mjs",
       "export": "cvTests"
+    },
+    "ui_live_rewatch": {
+      "module": "./sdks/typescript/subjects/ui.mjs",
+      "export": "uiLiveRewatch"
+    },
+    "ui_live_throttle": {
+      "module": "./sdks/typescript/subjects/ui.mjs",
+      "export": "uiLiveThrottle"
     }
   },
   "review": {

@@ -628,6 +628,10 @@
       "module": "./plugins/lastro/subjects/gate.mjs",
       "export": "dirQuoteTests"
     },
+    "open_command": {
+      "module": "./plugins/lastro/subjects/review-ui.mjs",
+      "export": "openCommand"
+    },
     "hub_port": {
       "module": "./sdks/typescript/subjects/hub.mjs",
       "export": "hubPort"
@@ -651,6 +655,14 @@
     "hub_tests": {
       "module": "./sdks/typescript/subjects/hub.mjs",
       "export": "hubTests"
+    },
+    "subject_paths": {
+      "module": "./sdks/typescript/subjects/paths.mjs",
+      "export": "subjectPaths"
+    },
+    "subject_paths_test": {
+      "module": "./sdks/typescript/subjects/paths.mjs",
+      "export": "subjectPathsTest"
     },
     "proposal_columns": {
       "module": "./apps/review/subjects/layout.mjs",

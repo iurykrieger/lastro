@@ -5,6 +5,7 @@ import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { fileURLToPath } from "node:url";
 import * as Lastro from "../dist/src/index.js";
 import { openWorkspace } from "../dist/src/workspace.js";
 
@@ -310,7 +311,7 @@ export async function deriveIntoFolder({ proved, codeOk }) {
 
 // I-08: the other readers of the folder layout: the Go and .NET CLIs write the same feature.json and proof files,
 // byte for byte, as the TS SDK (their shared-workspace tests), and the review app's API reads the features as the SDK does.
-const ROOT = new URL("../../../", import.meta.url).pathname;
+const ROOT = fileURLToPath(new URL("../../../", import.meta.url));
 const LAYOUT_TESTS = { go: "TestSharedWorkspaceWithTheTSCLI", dotnet: "FullyQualifiedName~OneWorkspaceSharedByTheDotNetAndTypeScriptClis" };
 const layoutRuns = new Map();
 export async function layoutReaders({ reader }) {

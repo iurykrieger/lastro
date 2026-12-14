@@ -2,14 +2,15 @@
 // real CLIs (TypeScript in process; Go and .NET as built binaries), on throwaway workspaces, with a stand-in for the
 // built review app. The models are in .lastro/models/.
 import { spawnSync } from "node:child_process";
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { appendFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import http from "node:http";
 import { createServer } from "node:net";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { main } from "../dist/src/cli.js";
 import { otherCli } from "./toolchain.mjs";
-import { UI_PORT, UI_IDLE_MS, createReviewApi, idleExpired, serveReview, uiFile } from "../dist/src/ui/server.js";
+import { UI_PORT, UI_IDLE_MS, createReviewApi, createReviewHandler, idleExpired, serveReview, uiFile } from "../dist/src/ui/server.js";
 
 const CLI = fileURLToPath(new URL("../dist/src/cli.js", import.meta.url));
 const SDK = fileURLToPath(new URL("..", import.meta.url));
@@ -175,6 +176,69 @@ const TESTS = {
 export function uiTests({ test }) {
   const [file, pattern] = TESTS[test];
   return { present: existsSync(file) && pattern.test(readFileSync(file, "utf8")) };
+}
+
+// P-live-update-survives-recreated-folders: the review server's live updates (/api/events) on a real workspace. Each
+// run starts the real handler, connects to the event stream, and counts the `change` events and when they arrive.
+async function withLiveServer(f) {
+  const root = mkdtempSync(join(tmpdir(), "lastro-ui-live-"));
+  const lastro = join(root, ".lastro");
+  await main(["init", "--dir", lastro]);
+  const features = join(root, "docs", "features");
+  const proofs = join(features, "f", "proofs");
+  mkdirSync(proofs, { recursive: true });
+  const proposals = join(lastro, "proposals");
+  mkdirSync(proposals, { recursive: true });
+  const handler = createReviewHandler(lastro);
+  const server = http.createServer((req, res) => void handler.handle(req, res));
+  await new Promise((ok) => server.listen(0, "127.0.0.1", ok));
+  const events = [];
+  const req = http.get({ host: "127.0.0.1", port: server.address().port, path: "/api/events" });
+  const res = await new Promise((ok) => req.on("response", ok));
+  res.setEncoding("utf8");
+  res.on("data", (chunk) => {
+    for (const _ of chunk.matchAll(/event: change/g)) events.push(performance.now());
+  });
+  const wait = (ms) => new Promise((ok) => setTimeout(ok, ms));
+  try {
+    await wait(300);
+    return await f({ features, proofs, proposals, events, wait });
+  } finally {
+    req.destroy();
+    handler.close();
+    await new Promise((ok) => server.close(ok));
+    rmSync(root, { recursive: true, force: true });
+  }
+}
+
+export async function uiLiveRewatch({ folder }) {
+  return withLiveServer(async ({ features, proofs, events, wait }) => {
+    if (folder === "deleted-and-recreated") {
+      rmSync(join(features, "f"), { recursive: true, force: true });
+      await wait(300);
+      mkdirSync(proofs, { recursive: true });
+    }
+    await wait(500);
+    events.length = 0;
+    writeFileSync(join(proofs, "P-x.F-f.json"), "{}\n");
+    for (let t = 0; t < 20 && !events.length; t++) await wait(100);
+    return { changeSent: events.length > 0 };
+  });
+}
+
+export async function uiLiveThrottle({ writes }) {
+  return withLiveServer(async ({ proposals, events, wait }) => {
+    const file = join(proposals, "P-x.runs.jsonl");
+    events.length = 0;
+    const start = performance.now();
+    if (writes === "single") writeFileSync(file, "{}\n");
+    else if (writes === "burst") for (let i = 0; i < 10; i++) appendFileSync(file, "{}\n");
+    else for (let i = 0; i < 50; i++, await wait(30)) appendFileSync(file, "{}\n");
+    await wait(800);
+    const first = events[0];
+    const spaced = events.every((t, i) => i === 0 || t - events[i - 1] >= 100);
+    return { events: Math.min(events.length, 10), firstWithin: first !== undefined && first - start <= 270, spaced };
+  });
 }
 
 // #90 I-05: the Go and .NET CLIs say when they do not find lastro-prove, and only then. Both are built outside the

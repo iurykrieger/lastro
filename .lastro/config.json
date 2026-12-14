@@ -879,6 +879,14 @@
     "cv_ui_tests": {
       "module": "./apps/review/subjects/conversation.mjs",
       "export": "cvTests"
+    },
+    "ui_live_rewatch": {
+      "module": "./sdks/typescript/subjects/ui.mjs",
+      "export": "uiLiveRewatch"
+    },
+    "ui_live_throttle": {
+      "module": "./sdks/typescript/subjects/ui.mjs",
+      "export": "uiLiveThrottle"
     }
   },
   "review": {

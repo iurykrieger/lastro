@@ -430,35 +430,59 @@ export function createReviewHandler(dir: string, opts: ReviewHandlerOptions = {}
   const ws = openWorkspace(dir);
   const app = opts.app ? resolve(opts.app) : undefined;
   const clients = new Set<ServerResponse>();
-  const watchers = new Map<string, FSWatcher>();
+  const watchers = new Map<string, { w: FSWatcher; ino: number }>();
   let timer: NodeJS.Timeout | undefined;
 
+  /**
+   * At most one change event per 120 ms, sent 120 ms after the first change: a stream of changes cannot hold it back.
+   * The watches are refreshed there too, once per tick, since a check on every file event is too slow for a burst.
+   */
   const notify = () => {
-    clearTimeout(timer);
+    if (timer) return;
     timer = setTimeout(() => {
+      timer = undefined;
+      startWatching();
       for (const c of clients) c.write(`event: change\ndata: {}\n\n`);
     }, 120);
   };
 
+  const inodeOf = (d: string) => {
+    try {
+      return statSync(d).ino;
+    } catch {
+      return undefined;
+    }
+  };
+
   /**
    * Watch the workspace and the folders that hold its entities, one directory at a time (a directory watch keeps
-   * reporting its files while they are replaced or deleted). New folders are picked up as they appear.
+   * reporting its files while they are replaced or deleted). New folders are picked up at the next change. A folder deleted,
+   * or replaced by another of the same name, gets a new watch: on Windows the old one fires without end, elsewhere it
+   * goes silent.
    */
   function startWatching() {
+    for (const [d, { w, ino }] of watchers) {
+      if (inodeOf(d) === ino) continue;
+      w.close();
+      watchers.delete(d);
+    }
     const features = ws.doc("features");
     const featureDirs = existsSync(features) ? readdirSync(features).filter((x) => !x.includes(".")).map((x) => join(features, x)) : [];
     const roots = [dir, ws.doc(), features, join(dir, "proposals")];
     for (const d of [...roots, ...featureDirs.flatMap((f) => [f, join(f, "proofs")]), ws.doc("models"), ws.doc("proposals")]) {
-      if (watchers.has(d) || !existsSync(d)) continue;
-      const w = watch(d, () => {
-        if (roots.includes(d)) startWatching();
-        notify();
-      });
+      const ino = watchers.has(d) ? undefined : inodeOf(d);
+      if (ino === undefined) continue;
+      let w: FSWatcher;
+      try {
+        w = watch(d, notify);
+      } catch {
+        continue; // deleted since the check: its parent's watch reports it when it comes back
+      }
       w.on("error", () => {
         w.close();
         watchers.delete(d);
       });
-      watchers.set(d, w);
+      watchers.set(d, { w, ino });
     }
   }
 
@@ -509,7 +533,7 @@ export function createReviewHandler(dir: string, opts: ReviewHandlerOptions = {}
 
   function close() {
     clearTimeout(timer);
-    for (const w of watchers.values()) w.close();
+    for (const { w } of watchers.values()) w.close();
     watchers.clear();
     for (const c of clients) c.end();
     clients.clear();

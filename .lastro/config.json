@@ -628,6 +628,10 @@
       "module": "./plugins/lastro/subjects/gate.mjs",
       "export": "dirQuoteTests"
     },
+    "open_command": {
+      "module": "./plugins/lastro/subjects/review-ui.mjs",
+      "export": "openCommand"
+    },
     "hub_port": {
       "module": "./sdks/typescript/subjects/hub.mjs",
       "export": "hubPort"

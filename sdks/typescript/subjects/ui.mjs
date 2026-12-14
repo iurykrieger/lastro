@@ -194,3 +194,53 @@ export function uiTests({ test }) {
   const [file, pattern] = TESTS[test];
   return { present: existsSync(file) && pattern.test(readFileSync(file, "utf8")) };
 }
+
+// #90 I-05: the Go and .NET CLIs say when they do not find lastro-prove, and only then. Both are built outside the
+// repository and run from a throwaway folder, so the only prover they can find is the one LASTRO_PROVE names.
+let portBins;
+function portCli(cli) {
+  portBins ??= mkdtempSync(join(tmpdir(), "lastro-ports-"));
+  if (cli === "go") {
+    const exe = join(portBins, process.platform === "win32" ? "lastro-go.exe" : "lastro-go");
+    if (!existsSync(exe)) {
+      const b = spawnSync("go", ["build", "-o", exe, "./cmd/lastro-go"], { cwd: join(REPO, "sdks", "go"), encoding: "utf8" });
+      if (b.status !== 0) throw new Error(`go build failed: ${b.error?.message ?? b.stderr}`);
+    }
+    return [exe, []];
+  }
+  const dll = join(portBins, "dotnet", "Lastro.Cli.dll");
+  if (!existsSync(dll)) {
+    const b = spawnSync("dotnet", ["build", join(REPO, "sdks", "dotnet", "src", "Lastro.Cli"), "-c", "Release", "-o", join(portBins, "dotnet")], { encoding: "utf8" });
+    if (b.status !== 0) throw new Error(`dotnet build failed: ${b.stdout}`);
+  }
+  return ["dotnet", [dll]];
+}
+function lastroProve() {
+  const exe = join(REPO, "target", "release", process.platform === "win32" ? "lastro-prove.exe" : "lastro-prove");
+  if (!existsSync(exe)) {
+    const b = spawnSync("cargo", ["build", "--release", "-p", "lastro-core", "--bin", "lastro-prove"], { cwd: REPO, encoding: "utf8" });
+    if (b.status !== 0) throw new Error(`cargo build failed: ${b.stderr}`);
+  }
+  return exe;
+}
+export async function portsWarning({ cli, command, prover }) {
+  return withWorkspace(async (root, lastro) => {
+    const [exe, pre] = portCli(cli);
+    const { LASTRO_PROVE: _, ...rest } = process.env;
+    const env = prover ? { ...rest, LASTRO_PROVE: lastroProve() } : rest;
+    // No features, so no proof runs: the code under proof only has to resolve (an empty table, a static method).
+    const table = join(root, "rows.json");
+    writeFileSync(table, "[]");
+    const code = cli === "go" ? ["--table", table] : [pre[0], "--export", "Lastro.Cli.Program.Main"];
+    const argv = command === "regress" ? ["regress"] : ["prove", "--features"];
+    const r = spawnSync(exe, [...pre, ...argv, ...code, "--dir", lastro], { cwd: root, encoding: "utf8", env });
+    let body = {};
+    try {
+      body = JSON.parse(r.stdout);
+    } catch {
+      throw new Error(`${cli} ${argv.join(" ")} printed no JSON: ${r.stdout}${r.stderr}`);
+    }
+    const warnings = Array.isArray(body.warnings) ? body.warnings : [];
+    return { warned: warnings.length > 0, namesFix: warnings.some((w) => w.includes("cargo build --release -p lastro-core --bin lastro-prove")) };
+  });
+}

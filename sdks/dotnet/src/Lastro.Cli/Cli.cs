@@ -123,6 +123,9 @@ public static class Cli
 
     private static JsonArray Strings(IEnumerable<string> xs) => new([.. xs.Select(x => (JsonNode)JsonValue.Create(x)!)]);
 
+    /// <summary>The <c>warnings</c> of prove and regress: that lastro-prove was not found, when it was not.</summary>
+    private static JsonObject ProverWarnings(RustProver? rust) => rust is null ? Obj(("warnings", Strings([RustProver.Missing]))) : new JsonObject();
+
     private static JsonObject With(JsonObject head, JsonObject tail)
     {
         foreach (var (k, v) in tail) head[k] = v?.DeepClone();
@@ -932,7 +935,8 @@ public static class Cli
                 {
                     var cfg = ws.Config();
                     var files = ucFlag.EndsWith(".dll", StringComparison.OrdinalIgnoreCase) ? [ucFlag, .. rest] : rest;
-                    var (changed, run) = await Proposals.ProveFeaturesAsync(ws.Features(), new RunOptions(SubjectsOf(args, files, cfg, ws, null), cfg.Models, RustProver.Locate(), Machines: cfg.Machines, Drive: ws.Drive(cfg))).ConfigureAwait(false);
+                    var rust = RustProver.Locate();
+                    var (changed, run) = await Proposals.ProveFeaturesAsync(ws.Features(), new RunOptions(SubjectsOf(args, files, cfg, ws, null), cfg.Models, rust, Machines: cfg.Machines, Drive: ws.Drive(cfg))).ConfigureAwait(false);
                     foreach (var u in changed) ws.WriteFeature(u);
                     var body = Obj(("status", run.Ok ? "passed" : "failed"), ("ok", run.Ok), ("enginesAgree", run.EnginesAgree is { } ea ? JsonValue.Create(ea) : null),
                         ("passed", Strings(run.Outcomes.Where(x => x.Role == "feature" && x.Passed).Select(x => x.Proof))),
@@ -940,7 +944,7 @@ public static class Cli
                         ("failures", new JsonArray([.. run.Outcomes.Where(x => !x.Passed).Select(x => LastroJson.ToNode(x))])),
                         ("unproved", Strings(run.Unproved)));
                     if (run.Note is { } note) body["note"] = note;
-                    return (run.Ok ? 0 : 1, body);
+                    return (run.Ok ? 0 : 1, With(body, ProverWarnings(rust)));
                 }
                 case "derive":
                 {
@@ -966,7 +970,8 @@ public static class Cli
                     var stream = args.Flags.ContainsKey("stream") ? emit : null;
                     var subjects = SubjectsOf(args, rest, cfg, ws, stream);
                     stream?.Invoke(Obj(("event", "start"), ("proposal", p.Id), ("proofs", Strings(p.Proofs.Select(x => x.Id)))));
-                    var (proposal, run) = await Proposals.ProveAsync(p, features, new RunOptions(subjects, cfg.Models, RustProver.Locate(), Machines: cfg.Machines, Drive: ws.Drive(cfg))).ConfigureAwait(false);
+                    var rust = RustProver.Locate();
+                    var (proposal, run) = await Proposals.ProveAsync(p, features, new RunOptions(subjects, cfg.Models, rust, Machines: cfg.Machines, Drive: ws.Drive(cfg))).ConfigureAwait(false);
                     if (stream is not null)
                     {
                         foreach (var o in run.Outcomes)
@@ -996,7 +1001,7 @@ public static class Cli
                     if (due.ChangesRequested.Count > 0) waiting["changesRequested"] = Strings(due.ChangesRequested);
                     var status = !run.Ok ? "not-proved" : proposal.Status == "proved" ? "proved" : "waiting-for-review";
                     return (run.Ok ? 0 : 1, With(With(With(Obj(("status", status), ("proposal", proposal.Id)), RunBody(run)), waiting),
-                        Obj(("receipt", receipt), ("feedback", Proposals.Feedback(proposal, features)))));
+                        With(Obj(("receipt", receipt), ("feedback", Proposals.Feedback(proposal, features))), ProverWarnings(rust))));
                 }
                 case "feedback":
                 {
@@ -1033,8 +1038,9 @@ public static class Cli
                 {
                     var cfg = ws.Config();
                     var features = ws.Features();
-                    var run = await Proposals.RegressAsync(features, new RunOptions(SubjectsOf(args, rest, cfg, ws, null), cfg.Models, RustProver.Locate(), Machines: cfg.Machines, Drive: ws.Drive(cfg))).ConfigureAwait(false);
-                    return (run.Ok ? 0 : 1, With(Obj(("status", run.Ok ? "no-regressions" : "regressions")), RunBody(run)));
+                    var rust = RustProver.Locate();
+                    var run = await Proposals.RegressAsync(features, new RunOptions(SubjectsOf(args, rest, cfg, ws, null), cfg.Models, rust, Machines: cfg.Machines, Drive: ws.Drive(cfg))).ConfigureAwait(false);
+                    return (run.Ok ? 0 : 1, With(With(Obj(("status", run.Ok ? "no-regressions" : "regressions")), RunBody(run)), ProverWarnings(rust)));
                 }
                 default:
                     throw new ExitException(2, Obj(("error", cmd is null ? "no command" : $"unknown command {cmd}"), ("usage", Usage)));

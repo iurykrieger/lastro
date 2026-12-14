@@ -334,7 +334,7 @@ const report = rust.prove(plan, await tabulate(plan.model, decide)); // tabulate
       <DataTable
         head={["SDK", "How it runs the prover"]}
         rows={[
-          ["TypeScript", <><C>loadRustProver(wasm)</C>, passed as <C>rust</C> to <C>createLastro</C>. The CLI loads <C>wasm/lastro_core.wasm</C> automatically.</>],
+          ["TypeScript", <><C>loadRustProver(wasm)</C>, passed as <C>rust</C> to <C>createLastro</C>. The CLI loads <C>wasm/lastro_core.wasm</C> automatically (<C>$LASTRO_WASM</C> overrides the path) and warns when it is missing.</>],
           ["Go", <><C>FindRustProver()</C>: <C>$LASTRO_PROVE</C>, then <C>PATH</C>, then <C>target/release</C> or <C>target/debug</C> upward from the working directory.</>],
           [".NET", <><C>RustProver.Locate()</C>: <C>$LASTRO_PROVE</C>, then <C>PATH</C>, then the <C>target/</C> of a Cargo workspace above the app's directory. Null when absent.</>],
         ]}

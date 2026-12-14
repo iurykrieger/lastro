@@ -246,7 +246,10 @@ $ lastro-go prove P-shipping-fee --cmd "python3 decide.py" --prover ./target/rel
       <Code lang="json" title="lastro prove P-shipping-fee ./shipping-buggy.mjs · stdout · exit 1" code={OUT.notProved} />
       <P>
         The TypeScript CLI runs the Rust prover from <C>wasm/lastro_core.wasm</C> when it was built; the Go and .NET CLIs use the <C>lastro-prove</C> binary. Either
-        way, <C>enginesAgree</C> in the output says whether both engines gave every proof the same verdict.
+        way, <C>enginesAgree</C> in the output says whether both engines gave every proof the same verdict. When the prover is missing, <C>enginesAgree</C> is{" "}
+        <C>null</C> and <C>prove</C>, <C>prove --features</C> and <C>regress</C> add a <C>warnings</C> list to the final object (never to a <C>--stream</C> event)
+        saying how to build it: <C>npm run wasm</C> for TypeScript (<C>LASTRO_WASM</C> points at another file), <C>cargo build --release -p lastro-core --bin
+        lastro-prove</C> or <C>LASTRO_PROVE</C> for Go and .NET.
       </P>
 
       <H3>Streaming a run</H3>

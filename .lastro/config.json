@@ -627,6 +627,18 @@
     "dir_quote_tests": {
       "module": "./plugins/lastro/subjects/gate.mjs",
       "export": "dirQuoteTests"
+    },
+    "prover_warning": {
+      "module": "./sdks/typescript/subjects/cli.mjs",
+      "export": "proverWarning"
+    },
+    "wasm_loader": {
+      "module": "./sdks/typescript/subjects/wasm.mjs",
+      "export": "wasmLoader"
+    },
+    "ports_warning": {
+      "module": "./sdks/typescript/subjects/ui.mjs",
+      "export": "portsWarning"
     }
   },
   "review": {

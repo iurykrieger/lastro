@@ -2,8 +2,8 @@
 // export takes a model's inputs, runs the real SDK (dist/, so build it first with `npm run build -w lastro`) on a
 // small artifact, plan and code under proof, and reports what the SDK decided. The models are in .lastro/models/; the
 // proofs in each feature's proofs/ were derived from the features' descriptions (`lastro derive --features`).
-import { readFileSync } from "node:fs";
 import * as Lastro from "../dist/src/index.js";
+import { loadRustProverWasm } from "./wasm.mjs";
 
 const PROSE = "The code returns x. The code may call a library. Nothing else is promised here.";
 const QUOTE = "The code returns x.";
@@ -306,7 +306,7 @@ export function explainRun({ applies, holds, erroring }) {
 }
 
 let prover;
-const rustProver = async () => (prover ??= await Lastro.loadRustProver(readFileSync(new URL("../wasm/lastro_core.wasm", import.meta.url))));
+const rustProver = async () => (prover ??= await loadRustProverWasm());
 
 // F-025: the Rust prover re-checks every clause from the table of the code's runs.
 export async function crosscheck({ table, bug }) {

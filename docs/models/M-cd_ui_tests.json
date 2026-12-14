@@ -1,0 +1,28 @@
+{
+  "name": "cd_ui_tests",
+  "inputs": {
+    "test": {
+      "type": "enum",
+      "values": [
+        "diagram-nodes",
+        "diagram-unified",
+        "mermaid-invalid",
+        "data-diff",
+        "csv-table",
+        "api-header",
+        "terminal",
+        "examples-all",
+        "one-card",
+        "sentence-switch",
+        "no-repeated-text",
+        "card-footer",
+        "no-screenshots"
+      ]
+    }
+  },
+  "outputs": {
+    "present": {
+      "type": "bool"
+    }
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "name": "hub_home",
+  "inputs": {
+    "status": {
+      "type": "enum",
+      "values": [
+        "open",
+        "approved",
+        "applied",
+        "closed"
+      ]
+    }
+  },
+  "outputs": {
+    "listed": {
+      "type": "bool"
+    },
+    "linksToPage": {
+      "type": "bool"
+    },
+    "newestFirst": {
+      "type": "bool"
+    }
+  }
+}

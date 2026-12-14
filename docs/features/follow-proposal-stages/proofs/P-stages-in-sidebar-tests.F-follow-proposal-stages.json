@@ -1,0 +1,42 @@
+{
+  "id": "P-stages-in-sidebar-tests.F-follow-proposal-stages",
+  "slug": "stages-in-sidebar-tests",
+  "name": "Os estágios na barra da direita têm seus testes",
+  "description": "O teste Playwright que checa a lista vertical dos estágios na seção Estágio da barra da direita, e não no topo, existe.",
+  "intent": "P-conversation-like-a-pull-request.I-10",
+  "model": "cv_ui_tests",
+  "subject": "cv_ui_tests",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "in",
+      "args": [
+        {
+          "var": "in.test"
+        },
+        {
+          "const": "stages-in-sidebar"
+        }
+      ]
+    },
+    "ensures": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "out.present"
+        },
+        {
+          "const": true
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "A lista vertical dos estágios sai do cartão de revisão do topo",
+    "vai para a seção Estágio da barra da direita da Conversa"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

@@ -13,6 +13,20 @@ import { TranslationScope, useTx, type SourceText } from "@/lib/translation";
 import { TranslateBar } from "@/components/Translate";
 import { stagesOf } from "@/lib/stages";
 import { StageStepsCompact } from "@lastro/ui/components/stage-steps";
+import { cn } from "@/lib/utils";
+
+/** One row of the list: stacked below 1536 px (the sidebar leaves too little room for nine columns), the proposal's facts as columns from there (P-015). */
+const ROW = "px-4 2xl:grid-cols-[4.5rem_minmax(0,1fr)_7rem_8.5rem_6.5rem_5rem_5.5rem_7rem_8.5rem] 2xl:items-center 2xl:gap-x-3";
+
+/** A number column: right-aligned with tabular figures; when stacked it carries its own label. */
+function Cell({ label, children, ...rest }: { label: string; children: React.ReactNode; "data-testid"?: string }) {
+  return (
+    <span role="cell" className="type-body tabular-nums 2xl:text-right" data-count {...rest}>
+      {children}
+      <span className="2xl:hidden"> {label}</span>
+    </span>
+  );
+}
 
 export function ProposalsPage({ route }: { route: Route }) {
   const { data } = useWorkspace();
@@ -55,11 +69,12 @@ function ProposalsView({ route }: { route: Route }) {
   }, [items, state, reviewer, featureName]);
   const keep = new Set(applyFind(items, PROPOSAL_FILTERS, state).map((i) => i.id));
   const proposals = all.filter((p) => keep.has(p.id));
+  const stageOf = new Map(items.map((i) => [i.id, i.stage as Stage]));
   return (
     <div className="grid gap-4">
       <div>
-        <h1 className="text-2xl font-semibold">{t("Proposals")}</h1>
-        <p className="text-sm text-muted-foreground">{t("Every change starts as prose. Lastro reads it into intents, and you review the intents instead of the code.")}</p>
+        <h1 className="type-title">{t("Proposals")}</h1>
+        <p className="measure type-body text-muted-foreground">{t("Every change starts as prose. Lastro reads it into intents, and you review the intents instead of the code.")}</p>
         <TranslateBar className="mt-2" />
       </div>
       {!all.length && (
@@ -78,42 +93,78 @@ function ProposalsView({ route }: { route: Route }) {
           </span>
         </Empty>
       )}
-      <ul className={proposals.length ? "grid divide-y rounded-xl border bg-card" : "hidden"}>
-        {proposals.map((p) => {
-          const c = counts(p);
-          const mine = p.intents.filter((i) => waitsFor(p, i, reviewer)).length;
-          const pending = pendingProposal(p).length;
-          const threads = p.threads.filter((t) => !t.resolved).length;
-          const stages = stagesOf(p, data?.stages?.[p.id] ?? [], data?.runs?.[p.id] ?? []);
-          return (
-            <li key={p.id} data-testid="proposal-row">
-              <a href={href(`proposals/${p.id}`)} className="grid gap-1 px-4 py-3 hover:bg-accent/50">
-                <span className="flex flex-wrap items-center gap-2">
-                  <span className="font-mono text-xs text-muted-foreground">{p.id}</span>
-                  <span className="font-semibold">{tx(p.name)}</span>
-                  <ProposalStatusBadge status={p.status} />
-                  {mine > 0 && <span className="rounded-full bg-evidence-soft px-2 py-0.5 text-xs font-medium text-evidence">{t("{n} waiting for you", { n: mine })}</span>}
-                </span>
-                <StageStepsCompact steps={stages.steps} closed={stages.stage.closed} label={stages.label} />
-                <span className="line-clamp-2 text-sm text-muted-foreground">{tx(p.description)}</span>
-                <span className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">
-                  <span>{t("submitted by {name}", { name: p.submittedBy })}</span>
-                  <span>
-                    {t("{settled}/{total} intents settled", { settled: c.settled, total: p.intents.length })}
-                  </span>
-                  <span>{plural(p.features.length, "{n} feature touched", "{n} features touched")}</span>
-                  {pending > 0 && <span>{t("{n} blocking", { n: pending })}</span>}
-                  {threads > 0 && (
-                    <span className="inline-flex items-center gap-1">
-                      <MessageSquare className="size-3" aria-hidden /> {t("{n} open", { n: threads })}
+      {proposals.length > 0 && (
+        <div className="rounded-xl border bg-card" role="table" aria-label={t("Proposals")} data-testid="proposals-table">
+          <div role="row" className={cn(ROW, "hidden border-b py-2 type-label 2xl:grid")}>
+            <span role="columnheader">{t("Id")}</span>
+            <span role="columnheader">{t("Proposal")}</span>
+            <span role="columnheader">{t("Status")}</span>
+            <span role="columnheader">{t("Stage")}</span>
+            <span role="columnheader" className="text-right">{t("Intents settled")}</span>
+            <span role="columnheader" className="text-right">{t("Features")}</span>
+            <span role="columnheader" className="text-right">{t("Open threads")}</span>
+            <span role="columnheader">{t("Submitted by")}</span>
+            <span role="columnheader">{t("Last proof run")}</span>
+          </div>
+          <ul className="grid divide-y" role="rowgroup">
+            {proposals.map((p) => {
+              const c = counts(p);
+              const mine = p.intents.filter((i) => waitsFor(p, i, reviewer)).length;
+              const pending = pendingProposal(p).length;
+              const threads = p.threads.filter((t) => !t.resolved).length;
+              const runs = data?.runs?.[p.id] ?? [];
+              const last = runs[runs.length - 1];
+              const stages = stagesOf(p, data?.stages?.[p.id] ?? [], runs);
+              return (
+                <li key={p.id} data-testid="proposal-row" role="row">
+                  <a href={href(`proposals/${p.id}`)} className={cn(ROW, "grid gap-1 py-3 hover:bg-accent/50 2xl:gap-y-0")}>
+                    <span role="cell" className="type-id text-muted-foreground">
+                      {p.id}
                     </span>
-                  )}
-                </span>
-              </a>
-            </li>
-          );
-        })}
-      </ul>
+                    <span role="cell" className="grid min-w-0 gap-0.5">
+                      <span className="type-name flex flex-wrap items-center gap-2">
+                        {tx(p.name)}
+                        {mine > 0 && <span className="rounded-full bg-evidence-soft px-2 py-0.5 text-xs font-medium tabular-nums text-evidence">{t("{n} waiting for you", { n: mine })}</span>}
+                      </span>
+                      <span className="line-clamp-2 type-meta 2xl:line-clamp-1">{tx(p.description)}</span>
+                    </span>
+                    <span role="cell">
+                      <ProposalStatusBadge status={p.status} />
+                    </span>
+                    <span role="cell" className="type-meta" data-testid="cell-stage">
+                      <StageStepsCompact steps={stages.steps} closed={stages.stage.closed} label={stages.label} className="flex-wrap gap-y-0.5" />
+                    </span>
+                    <Cell label={t("intents settled")} data-testid="cell-intents">
+                      {c.settled}/{p.intents.length}
+                      {pending > 0 && <span className="ml-1 text-evidence">({t("{n} blocking", { n: pending })})</span>}
+                    </Cell>
+                    <Cell label={t("features touched")}>{p.features.length}</Cell>
+                    <Cell label={t("open threads")}>
+                      <span className="inline-flex items-center gap-1">
+                        {threads > 0 && <MessageSquare className="size-3" aria-hidden />} {threads}
+                      </span>
+                    </Cell>
+                    <span role="cell" className="type-meta">
+                      <span className="2xl:hidden">{t("submitted by")} </span>
+                      {p.submittedBy}
+                    </span>
+                    <span role="cell" className="type-meta tabular-nums">
+                      {last ? (
+                        <time dateTime={last.at} title={last.at}>
+                          <span className="2xl:hidden">{t("last proof run")} </span>
+                          {new Date(last.at).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" })}
+                        </time>
+                      ) : (
+                        <span className="hidden 2xl:inline">{t("never proved")}</span>
+                      )}
+                    </span>
+                  </a>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      )}
     </div>
   );
 }

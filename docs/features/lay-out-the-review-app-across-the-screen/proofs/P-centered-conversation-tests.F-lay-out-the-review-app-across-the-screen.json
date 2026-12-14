@@ -1,0 +1,42 @@
+{
+  "id": "P-centered-conversation-tests.F-lay-out-the-review-app-across-the-screen",
+  "slug": "centered-conversation-tests",
+  "name": "A Conversa centrada tem seus testes",
+  "description": "O teste Playwright que checa a linha do tempo e a barra juntas e centradas até 80rem na Conversa, e as outras abas na largura da janela, existe.",
+  "intent": "P-conversation-like-a-pull-request.I-11",
+  "model": "cv_ui_tests",
+  "subject": "cv_ui_tests",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "in",
+      "args": [
+        {
+          "var": "in.test"
+        },
+        {
+          "const": "centered-conversation"
+        }
+      ]
+    },
+    "ensures": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "out.present"
+        },
+        {
+          "const": true
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "Na Conversa, a linha do tempo e a barra ficam juntas e centradas até uma largura máxima",
+    "o resto do app continua na largura da janela"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

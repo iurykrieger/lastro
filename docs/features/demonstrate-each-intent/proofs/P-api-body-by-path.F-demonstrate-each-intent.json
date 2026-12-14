@@ -1,0 +1,46 @@
+{
+  "id": "P-api-body-by-path.F-demonstrate-each-intent",
+  "slug": "api-body-by-path",
+  "name": "The API body is compared by path like Data",
+  "description": "The body is marked changed exactly when the JSON comparison by path finds a difference.",
+  "intent": "P-compose-demonstrations-by-kind.I-07",
+  "model": "cd_api_header",
+  "subject": "cd_api_header",
+  "check": {
+    "kind": "clause",
+    "ensures": {
+      "op": "iff",
+      "args": [
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "out.bodyMark"
+            },
+            {
+              "const": "changed"
+            }
+          ]
+        },
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "in.body"
+            },
+            {
+              "const": "changed"
+            }
+          ]
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "compara o corpo em JSON por caminho como os Dados"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

@@ -1,0 +1,10 @@
+{
+  "model": "cd_diagram_marks",
+  "fields": {
+    "in.element": "enum[\"node\",\"edge\"]",
+    "in.inAfter": "bool",
+    "in.inBefore": "bool",
+    "out.drawn": "bool",
+    "out.mark": "enum[\"added\",\"removed\",\"same\",\"none\"]"
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "name": "cd_sentence",
+  "inputs": {
+    "mode": {
+      "type": "enum",
+      "values": [
+        "diff",
+        "before",
+        "after"
+      ]
+    },
+    "change": {
+      "type": "enum",
+      "values": [
+        "modify",
+        "add",
+        "remove"
+      ]
+    }
+  },
+  "outputs": {
+    "before": {
+      "type": "bool"
+    },
+    "after": {
+      "type": "bool"
+    },
+    "isDefault": {
+      "type": "bool"
+    }
+  }
+}

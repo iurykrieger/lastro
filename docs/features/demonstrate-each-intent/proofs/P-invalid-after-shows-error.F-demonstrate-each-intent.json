@@ -1,0 +1,56 @@
+{
+  "id": "P-invalid-after-shows-error.F-demonstrate-each-intent",
+  "slug": "invalid-after-shows-error",
+  "name": "An invalid after file shows its error and text",
+  "description": "An after file Mermaid cannot draw shows the error and the text, never a blank area.",
+  "intent": "P-compose-demonstrations-by-kind.I-04",
+  "model": "cd_diagram_panes",
+  "subject": "cd_diagram_panes",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "in.after"
+        },
+        {
+          "const": "invalid"
+        }
+      ]
+    },
+    "ensures": {
+      "op": "and",
+      "args": [
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "out.afterShows"
+            },
+            {
+              "const": "error"
+            }
+          ]
+        },
+        {
+          "op": "not",
+          "args": [
+            {
+              "var": "out.blank"
+            }
+          ]
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "Um arquivo Mermaid que não pode ser desenhado",
+    "mostra o erro e o texto",
+    "nunca uma área em branco"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

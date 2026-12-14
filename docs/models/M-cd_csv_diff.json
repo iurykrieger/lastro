@@ -1,0 +1,22 @@
+{
+  "name": "cd_csv_diff",
+  "inputs": {
+    "row": {
+      "type": "enum",
+      "values": [
+        "same",
+        "cell-changed",
+        "added",
+        "removed"
+      ]
+    }
+  },
+  "outputs": {
+    "rowMarked": {
+      "type": "bool"
+    },
+    "cellMarked": {
+      "type": "bool"
+    }
+  }
+}

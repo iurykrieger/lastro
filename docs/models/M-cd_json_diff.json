@@ -1,0 +1,45 @@
+{
+  "name": "cd_json_diff",
+  "inputs": {
+    "before": {
+      "type": "enum",
+      "values": [
+        "absent",
+        "one",
+        "two"
+      ]
+    },
+    "after": {
+      "type": "enum",
+      "values": [
+        "absent",
+        "one",
+        "two"
+      ]
+    },
+    "unchanged": {
+      "type": "int",
+      "min": 0,
+      "max": 3
+    }
+  },
+  "outputs": {
+    "mark": {
+      "type": "enum",
+      "values": [
+        "added",
+        "removed",
+        "changed",
+        "same"
+      ]
+    },
+    "struck": {
+      "type": "bool"
+    },
+    "hidden": {
+      "type": "int",
+      "min": 0,
+      "max": 4
+    }
+  }
+}

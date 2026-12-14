@@ -4,6 +4,8 @@
 import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { REPO, runTool } from "./toolchain.mjs";
 import { spawnSync } from "node:child_process";
 import * as Lastro from "../dist/src/index.js";
 
@@ -208,7 +210,7 @@ export function promptNotation({ step }) {
 
 // I-06: the Go and .NET CLIs print the same notation as the TypeScript one, for a proof of this repository.
 export function sdkParity({ cli }) {
-  const root = new URL("../../../", import.meta.url).pathname;
+  const root = REPO;
   const id = "P-free.F-fee";
   const repo = mkdtempSync(join(tmpdir(), "lastro-parity-"));
   const dir = join(repo, ".lastro");
@@ -226,9 +228,9 @@ export function sdkParity({ cli }) {
   const ts = spawnSync(process.execPath, [join(root, "sdks/typescript/dist/src/cli.js"), "show", id, "--dir", dir], { encoding: "utf8" });
   const other =
     cli === "go"
-      ? spawnSync("go", ["run", "./cmd/lastro-go", "show", id, "--dir", dir], { cwd: join(root, "sdks/go"), encoding: "utf8" })
-      : spawnSync("dotnet", ["run", "--project", join(root, "sdks/dotnet/src/Lastro.Cli"), "--", "show", id, "--dir", dir], { encoding: "utf8" });
-  return { same: ts.status === 0 && other.status === 0 && ts.stdout.length > 0 && other.stdout === ts.stdout };
+      ? runTool("go", ["run", "./cmd/lastro-go", "show", id, "--dir", dir], { cwd: join(root, "sdks", "go") })
+      : runTool("dotnet", ["run", "--project", join(root, "sdks", "dotnet", "src", "Lastro.Cli"), "--", "show", id, "--dir", dir]);
+  return { same: ts.status === 0 && ts.stdout.length > 0 && other === ts.stdout };
 }
 
 // I-10: the review app finds each condition's quote in the intent's text to highlight it (apps/review/src/lib/quote.ts),
@@ -259,7 +261,7 @@ export async function pluginReviewNotation({ replaces, derived }) {
   p.intents[0].replaces = replaces ? [{ proof: old.id, reason: "members now pay 1" }] : [];
   p.proofs = derived ? [{ ...old, id: "P-001.PF-01", intent: p.intents[0].id, status: "pending", because: ["Members", "ship free"] }] : [];
   openWorkspace(dir).writeProposal(p);
-  const cli = `node ${new URL("../dist/src/cli.js", import.meta.url).pathname}`;
+  const cli = `node "${fileURLToPath(new URL("../dist/src/cli.js", import.meta.url))}"`;
   const ws = { root, dir, config: { cli }, file: (f) => join(dir, f) };
   const features = [{ id: "F-001", slug: "members-free", name: "Members free", description: TEXT, proofs: [old], history: [] }];
   const md = renderReview({ ws, proposal: p, features, pending: [] });

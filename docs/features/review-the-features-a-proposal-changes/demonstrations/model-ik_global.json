@@ -1,0 +1,14 @@
+{
+  "model": "ik_global",
+  "fields": {
+    "in.hasGlobal": "bool",
+    "in.n": "int[1..2]",
+    "in.other1": "bool",
+    "in.other2": "bool",
+    "in.shot1": "bool",
+    "in.shot2": "bool",
+    "in.ui1": "bool",
+    "in.ui2": "bool",
+    "out.target": "bool"
+  }
+}

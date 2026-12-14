@@ -11,7 +11,7 @@ import { cn } from "@/lib/utils";
 import { plural, t } from "@/lib/i18n";
 
 /** A snapshot file, served from the workspace's docs/ folder. */
-export const fileUrl = (path: string) => `/api/files?path=${encodeURIComponent(path)}`;
+export const fileUrl = (path: string) => `api/files?path=${encodeURIComponent(path)}`;
 const fileName = (path: string) => path.slice(path.lastIndexOf("/") + 1);
 const show = (v: unknown) => (v === undefined ? "—" : JSON.stringify(v));
 

@@ -1,0 +1,42 @@
+{
+  "id": "P-no-screenshots-kept.F-demonstrate-each-intent",
+  "slug": "no-screenshots-kept",
+  "name": "The review tests keep no screenshot",
+  "description": "No review-app test writes a screenshot, and none is kept in apps/review/e2e.",
+  "intent": "P-compose-demonstrations-by-kind.I-12",
+  "model": "cd_ui_tests",
+  "subject": "cd_ui_tests",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "in",
+      "args": [
+        {
+          "var": "in.test"
+        },
+        {
+          "const": "no-screenshots"
+        }
+      ]
+    },
+    "ensures": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "out.present"
+        },
+        {
+          "const": true
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "sem guardar capturas de tela",
+    "sem guardar capturas de tela"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

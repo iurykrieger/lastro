@@ -193,7 +193,7 @@ $ lastro review P-free-from-80 --as bruno approve I-01`}
       <P>
         Beside its status, every proposal is at one of five stages, computed from its status, its review and its proof runs by <C>proposalStage</C> (the same in
         the TypeScript, Go and .NET SDKs). The status itself does not change. <C>lastro status</C> shows each proposal's stage, the review app lists the stages top to bottom in the
-        proposal's review card, joined by a line (green once passed, yellow while current, gray before), with a line of dots in the same colors on each row
+        sidebar of the proposal's Conversation, joined by a line (green once passed, yellow while current, gray before), with a line of dots in the same colors on each row
         of the list, and the plugin's board and the Lastro pane show them as a line of text.
       </P>
       <DataTable
@@ -313,6 +313,13 @@ export function ConceptIntents() {
         command's <C>warnings</C>. Valid views are stored on the intent as <C>views</C>, so the approval hash covers them: approving the intent approves its
         views, and a re-extraction that changes them sends the intent back to review. Views decide no verdict and change no proof. The TypeScript, Go and .NET SDKs
         share the prompt, schema, catalog and checks.
+      </P>
+
+      <H2>The sentence each intent changes</H2>
+      <P>
+        Extraction also records, on each intent, the sentence of its feature's description that it changes, before and after, copied verbatim (<C>sentence: {"{ before, after }"}</C>; empty for a sentence it adds or removes). The SDK refuses a sentence that is not in the description before or in the
+        <C>after</C>. The approval hash covers it, and the review app uses it to show the intent next to its line of the feature; intents extracted before it
+        existed have no <C>sentence</C>, and the app matches their words instead.
       </P>
 
       <H2>Editing the prose</H2>

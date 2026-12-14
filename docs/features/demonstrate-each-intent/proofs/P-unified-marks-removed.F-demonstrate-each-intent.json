@@ -1,0 +1,57 @@
+{
+  "id": "P-unified-marks-removed.F-demonstrate-each-intent",
+  "slug": "unified-marks-removed",
+  "name": "The unified diagram marks what left in red dashes",
+  "description": "A node or edge only in the before file is drawn and marked removed.",
+  "intent": "P-compose-demonstrations-by-kind.I-03",
+  "model": "cd_diagram_marks",
+  "subject": "cd_diagram_marks",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "and",
+      "args": [
+        {
+          "var": "in.inBefore"
+        },
+        {
+          "op": "not",
+          "args": [
+            {
+              "var": "in.inAfter"
+            }
+          ]
+        }
+      ]
+    },
+    "ensures": {
+      "op": "and",
+      "args": [
+        {
+          "var": "out.drawn"
+        },
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "out.mark"
+            },
+            {
+              "const": "removed"
+            }
+          ]
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "pela comparação dos nomes nos dois arquivos",
+    "os que saíram em vermelho tracejado",
+    "O unificado de um diagrama mostra o desenho do depois",
+    "os que saíram em vermelho tracejado"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

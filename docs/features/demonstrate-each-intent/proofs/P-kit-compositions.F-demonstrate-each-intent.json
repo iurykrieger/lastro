@@ -1,0 +1,42 @@
+{
+  "id": "P-kit-compositions.F-demonstrate-each-intent",
+  "slug": "kit-compositions",
+  "name": "Each composition is a kit component",
+  "description": "packages/ui holds a component per composition (diagram, JSON, CSV, API, terminal, examples) next to the comparator.",
+  "intent": "P-compose-demonstrations-by-kind.I-10",
+  "model": "cd_facts",
+  "subject": "cd_facts",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "in.fact"
+        },
+        {
+          "const": "kit-compositions"
+        }
+      ]
+    },
+    "ensures": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "out.holds"
+        },
+        {
+          "const": true
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "Cada forma de compor uma demonstração vira um componente do kit @lastro/ui",
+    "ao lado do comparador"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

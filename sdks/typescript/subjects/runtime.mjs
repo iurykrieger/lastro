@@ -12,6 +12,7 @@ import * as Drive from "../dist/src/drive.js";
 import { takeSnapshots } from "../dist/src/evidence.js";
 import { openWorkspace } from "../dist/src/workspace.js";
 import { commandSolver } from "../dist/src/solver.js";
+import { runTool, sdkTests } from "./toolchain.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..");
 const PROSE = "Add the shipping rule. Change the checkout. Remove the coupons.";
@@ -605,12 +606,12 @@ const engines = {
   },
   go(request) {
     const bin = join(ENGINE_DIR, "lastro-go");
-    if (!existsSync(bin)) execFileSync("go", ["build", "-o", bin, "./cmd/lastro-go"], { cwd: join(ROOT, "sdks", "go"), stdio: "ignore" });
+    if (!existsSync(bin)) runTool("go", ["build", "-o", bin, "./cmd/lastro-go"], { cwd: join(ROOT, "sdks", "go") });
     return explore([bin], request);
   },
   dotnet(request) {
     const dll = join(ENGINE_DIR, "dotnet", "Lastro.Cli.dll");
-    if (!existsSync(dll)) execFileSync("dotnet", ["build", join(ROOT, "sdks", "dotnet", "src", "Lastro.Cli"), "-c", "Release", "-o", join(ENGINE_DIR, "dotnet")], { stdio: "ignore" });
+    if (!existsSync(dll)) runTool("dotnet", ["build", join(ROOT, "sdks", "dotnet", "src", "Lastro.Cli"), "-c", "Release", "-o", join(ENGINE_DIR, "dotnet")]);
     return explore(["dotnet", dll], request);
   },
 };
@@ -692,17 +693,10 @@ const parityRuns = new Map();
 export function sdkParity({ sdk, artifact }) {
   const filter = PARITY_TESTS[sdk][artifact];
   const key = `${sdk}:${filter}`;
-  if (!parityRuns.has(key)) parityRuns.set(key, runParity(sdk, filter));
-  return { same: parityRuns.get(key) };
-}
-function runParity(sdk, filter) {
-  try {
-    if (sdk === "go") execFileSync("go", ["test", "-count=1", "-run", filter, "./..."], { cwd: join(ROOT, "sdks", "go"), stdio: "ignore" });
-    else execFileSync("dotnet", ["test", join(ROOT, "sdks", "dotnet"), "--filter", filter], { stdio: "ignore", env: { ...process.env, LASTRO_REQUIRE_CROSSCHECK: "1" } });
-    return true;
-  } catch {
-    return false;
-  }
+  if (!parityRuns.has(key)) parityRuns.set(key, sdkTests(sdk, filter));
+  const run = parityRuns.get(key);
+  if (run.error) throw run.error;
+  return { same: true };
 }
 // I-37: the plugin's review screen.
 export async function pluginReviewEvidence({ snapshots, unexpected, signoffDue }) {

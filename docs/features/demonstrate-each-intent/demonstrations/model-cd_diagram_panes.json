@@ -1,0 +1,10 @@
+{
+  "model": "cd_diagram_panes",
+  "fields": {
+    "in.after": "enum[\"none\",\"valid\",\"invalid\"]",
+    "in.before": "enum[\"none\",\"valid\",\"invalid\"]",
+    "out.afterShows": "enum[\"drawing\",\"error\",\"missing\"]",
+    "out.beforeShows": "enum[\"drawing\",\"error\",\"missing\"]",
+    "out.blank": "bool"
+  }
+}

@@ -1,0 +1,304 @@
+{
+  "model": "pr_first_pass",
+  "subject": "pr_first_pass",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "r1": "absent",
+        "r2": "absent",
+        "r3": "absent"
+      },
+      "after": {
+        "run": 0,
+        "tries": 0
+      }
+    },
+    {
+      "input": {
+        "r1": "absent",
+        "r2": "absent",
+        "r3": "failed"
+      },
+      "after": {
+        "run": 0,
+        "tries": 1
+      }
+    },
+    {
+      "input": {
+        "r1": "absent",
+        "r2": "absent",
+        "r3": "passed"
+      },
+      "after": {
+        "run": 3,
+        "tries": 1
+      }
+    },
+    {
+      "input": {
+        "r1": "absent",
+        "r2": "failed",
+        "r3": "absent"
+      },
+      "after": {
+        "run": 0,
+        "tries": 1
+      }
+    },
+    {
+      "input": {
+        "r1": "absent",
+        "r2": "failed",
+        "r3": "failed"
+      },
+      "after": {
+        "run": 0,
+        "tries": 2
+      }
+    },
+    {
+      "input": {
+        "r1": "absent",
+        "r2": "failed",
+        "r3": "passed"
+      },
+      "after": {
+        "run": 3,
+        "tries": 2
+      }
+    },
+    {
+      "input": {
+        "r1": "absent",
+        "r2": "passed",
+        "r3": "absent"
+      },
+      "after": {
+        "run": 2,
+        "tries": 1
+      }
+    },
+    {
+      "input": {
+        "r1": "absent",
+        "r2": "passed",
+        "r3": "failed"
+      },
+      "after": {
+        "run": 2,
+        "tries": 1
+      }
+    },
+    {
+      "input": {
+        "r1": "absent",
+        "r2": "passed",
+        "r3": "passed"
+      },
+      "after": {
+        "run": 2,
+        "tries": 1
+      }
+    },
+    {
+      "input": {
+        "r1": "failed",
+        "r2": "absent",
+        "r3": "absent"
+      },
+      "after": {
+        "run": 0,
+        "tries": 1
+      }
+    },
+    {
+      "input": {
+        "r1": "failed",
+        "r2": "absent",
+        "r3": "failed"
+      },
+      "after": {
+        "run": 0,
+        "tries": 2
+      }
+    },
+    {
+      "input": {
+        "r1": "failed",
+        "r2": "absent",
+        "r3": "passed"
+      },
+      "after": {
+        "run": 3,
+        "tries": 2
+      }
+    },
+    {
+      "input": {
+        "r1": "failed",
+        "r2": "failed",
+        "r3": "absent"
+      },
+      "after": {
+        "run": 0,
+        "tries": 2
+      }
+    },
+    {
+      "input": {
+        "r1": "failed",
+        "r2": "failed",
+        "r3": "failed"
+      },
+      "after": {
+        "run": 0,
+        "tries": 3
+      }
+    },
+    {
+      "input": {
+        "r1": "failed",
+        "r2": "failed",
+        "r3": "passed"
+      },
+      "after": {
+        "run": 3,
+        "tries": 3
+      }
+    },
+    {
+      "input": {
+        "r1": "failed",
+        "r2": "passed",
+        "r3": "absent"
+      },
+      "after": {
+        "run": 2,
+        "tries": 2
+      }
+    },
+    {
+      "input": {
+        "r1": "failed",
+        "r2": "passed",
+        "r3": "failed"
+      },
+      "after": {
+        "run": 2,
+        "tries": 2
+      }
+    },
+    {
+      "input": {
+        "r1": "failed",
+        "r2": "passed",
+        "r3": "passed"
+      },
+      "after": {
+        "run": 2,
+        "tries": 2
+      }
+    },
+    {
+      "input": {
+        "r1": "passed",
+        "r2": "absent",
+        "r3": "absent"
+      },
+      "after": {
+        "run": 1,
+        "tries": 1
+      }
+    },
+    {
+      "input": {
+        "r1": "passed",
+        "r2": "absent",
+        "r3": "failed"
+      },
+      "after": {
+        "run": 1,
+        "tries": 1
+      }
+    },
+    {
+      "input": {
+        "r1": "passed",
+        "r2": "absent",
+        "r3": "passed"
+      },
+      "after": {
+        "run": 1,
+        "tries": 1
+      }
+    },
+    {
+      "input": {
+        "r1": "passed",
+        "r2": "failed",
+        "r3": "absent"
+      },
+      "after": {
+        "run": 1,
+        "tries": 1
+      }
+    },
+    {
+      "input": {
+        "r1": "passed",
+        "r2": "failed",
+        "r3": "failed"
+      },
+      "after": {
+        "run": 1,
+        "tries": 1
+      }
+    },
+    {
+      "input": {
+        "r1": "passed",
+        "r2": "failed",
+        "r3": "passed"
+      },
+      "after": {
+        "run": 1,
+        "tries": 1
+      }
+    },
+    {
+      "input": {
+        "r1": "passed",
+        "r2": "passed",
+        "r3": "absent"
+      },
+      "after": {
+        "run": 1,
+        "tries": 1
+      }
+    },
+    {
+      "input": {
+        "r1": "passed",
+        "r2": "passed",
+        "r3": "failed"
+      },
+      "after": {
+        "run": 1,
+        "tries": 1
+      }
+    },
+    {
+      "input": {
+        "r1": "passed",
+        "r2": "passed",
+        "r3": "passed"
+      },
+      "after": {
+        "run": 1,
+        "tries": 1
+      }
+    }
+  ]
+}

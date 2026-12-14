@@ -1,0 +1,231 @@
+{
+  "model": "cd_api_header",
+  "subject": "cd_api_header",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "body": "same",
+        "method": false,
+        "path": false,
+        "status": false
+      },
+      "after": {
+        "methodMarked": false,
+        "pathMarked": false,
+        "statusMarked": false,
+        "bodyMark": "same"
+      }
+    },
+    {
+      "input": {
+        "body": "same",
+        "method": false,
+        "path": false,
+        "status": true
+      },
+      "after": {
+        "methodMarked": false,
+        "pathMarked": false,
+        "statusMarked": true,
+        "bodyMark": "same"
+      }
+    },
+    {
+      "input": {
+        "body": "same",
+        "method": false,
+        "path": true,
+        "status": false
+      },
+      "after": {
+        "methodMarked": false,
+        "pathMarked": true,
+        "statusMarked": false,
+        "bodyMark": "same"
+      }
+    },
+    {
+      "input": {
+        "body": "same",
+        "method": false,
+        "path": true,
+        "status": true
+      },
+      "after": {
+        "methodMarked": false,
+        "pathMarked": true,
+        "statusMarked": true,
+        "bodyMark": "same"
+      }
+    },
+    {
+      "input": {
+        "body": "same",
+        "method": true,
+        "path": false,
+        "status": false
+      },
+      "after": {
+        "methodMarked": true,
+        "pathMarked": false,
+        "statusMarked": false,
+        "bodyMark": "same"
+      }
+    },
+    {
+      "input": {
+        "body": "same",
+        "method": true,
+        "path": false,
+        "status": true
+      },
+      "after": {
+        "methodMarked": true,
+        "pathMarked": false,
+        "statusMarked": true,
+        "bodyMark": "same"
+      }
+    },
+    {
+      "input": {
+        "body": "same",
+        "method": true,
+        "path": true,
+        "status": false
+      },
+      "after": {
+        "methodMarked": true,
+        "pathMarked": true,
+        "statusMarked": false,
+        "bodyMark": "same"
+      }
+    },
+    {
+      "input": {
+        "body": "same",
+        "method": true,
+        "path": true,
+        "status": true
+      },
+      "after": {
+        "methodMarked": true,
+        "pathMarked": true,
+        "statusMarked": true,
+        "bodyMark": "same"
+      }
+    },
+    {
+      "input": {
+        "body": "changed",
+        "method": false,
+        "path": false,
+        "status": false
+      },
+      "after": {
+        "methodMarked": false,
+        "pathMarked": false,
+        "statusMarked": false,
+        "bodyMark": "changed"
+      }
+    },
+    {
+      "input": {
+        "body": "changed",
+        "method": false,
+        "path": false,
+        "status": true
+      },
+      "after": {
+        "methodMarked": false,
+        "pathMarked": false,
+        "statusMarked": true,
+        "bodyMark": "changed"
+      }
+    },
+    {
+      "input": {
+        "body": "changed",
+        "method": false,
+        "path": true,
+        "status": false
+      },
+      "after": {
+        "methodMarked": false,
+        "pathMarked": true,
+        "statusMarked": false,
+        "bodyMark": "changed"
+      }
+    },
+    {
+      "input": {
+        "body": "changed",
+        "method": false,
+        "path": true,
+        "status": true
+      },
+      "after": {
+        "methodMarked": false,
+        "pathMarked": true,
+        "statusMarked": true,
+        "bodyMark": "changed"
+      }
+    },
+    {
+      "input": {
+        "body": "changed",
+        "method": true,
+        "path": false,
+        "status": false
+      },
+      "after": {
+        "methodMarked": true,
+        "pathMarked": false,
+        "statusMarked": false,
+        "bodyMark": "changed"
+      }
+    },
+    {
+      "input": {
+        "body": "changed",
+        "method": true,
+        "path": false,
+        "status": true
+      },
+      "after": {
+        "methodMarked": true,
+        "pathMarked": false,
+        "statusMarked": true,
+        "bodyMark": "changed"
+      }
+    },
+    {
+      "input": {
+        "body": "changed",
+        "method": true,
+        "path": true,
+        "status": false
+      },
+      "after": {
+        "methodMarked": true,
+        "pathMarked": true,
+        "statusMarked": false,
+        "bodyMark": "changed"
+      }
+    },
+    {
+      "input": {
+        "body": "changed",
+        "method": true,
+        "path": true,
+        "status": true
+      },
+      "after": {
+        "methodMarked": true,
+        "pathMarked": true,
+        "statusMarked": true,
+        "bodyMark": "changed"
+      }
+    }
+  ]
+}

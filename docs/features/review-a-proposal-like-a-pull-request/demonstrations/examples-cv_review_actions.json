@@ -1,0 +1,511 @@
+{
+  "model": "cv_review_actions",
+  "subject": "cv_review_actions",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "place": "none",
+        "status": "proposed",
+        "thread": "none"
+      },
+      "after": {
+        "approved": false,
+        "amended": false,
+        "rejected": false,
+        "requested": false,
+        "listed": false
+      }
+    },
+    {
+      "input": {
+        "place": "none",
+        "status": "proposed",
+        "thread": "open"
+      },
+      "after": {
+        "approved": false,
+        "amended": false,
+        "rejected": false,
+        "requested": true,
+        "listed": true
+      }
+    },
+    {
+      "input": {
+        "place": "none",
+        "status": "proposed",
+        "thread": "resolved"
+      },
+      "after": {
+        "approved": false,
+        "amended": false,
+        "rejected": false,
+        "requested": false,
+        "listed": false
+      }
+    },
+    {
+      "input": {
+        "place": "none",
+        "status": "approved",
+        "thread": "none"
+      },
+      "after": {
+        "approved": false,
+        "amended": false,
+        "rejected": false,
+        "requested": false,
+        "listed": false
+      }
+    },
+    {
+      "input": {
+        "place": "none",
+        "status": "approved",
+        "thread": "open"
+      },
+      "after": {
+        "approved": false,
+        "amended": false,
+        "rejected": false,
+        "requested": true,
+        "listed": true
+      }
+    },
+    {
+      "input": {
+        "place": "none",
+        "status": "approved",
+        "thread": "resolved"
+      },
+      "after": {
+        "approved": false,
+        "amended": false,
+        "rejected": false,
+        "requested": false,
+        "listed": false
+      }
+    },
+    {
+      "input": {
+        "place": "none",
+        "status": "amended",
+        "thread": "none"
+      },
+      "after": {
+        "approved": false,
+        "amended": false,
+        "rejected": false,
+        "requested": false,
+        "listed": false
+      }
+    },
+    {
+      "input": {
+        "place": "none",
+        "status": "amended",
+        "thread": "open"
+      },
+      "after": {
+        "approved": false,
+        "amended": false,
+        "rejected": false,
+        "requested": true,
+        "listed": true
+      }
+    },
+    {
+      "input": {
+        "place": "none",
+        "status": "amended",
+        "thread": "resolved"
+      },
+      "after": {
+        "approved": false,
+        "amended": false,
+        "rejected": false,
+        "requested": false,
+        "listed": false
+      }
+    },
+    {
+      "input": {
+        "place": "none",
+        "status": "rejected",
+        "thread": "none"
+      },
+      "after": {
+        "approved": false,
+        "amended": false,
+        "rejected": false,
+        "requested": false,
+        "listed": false
+      }
+    },
+    {
+      "input": {
+        "place": "none",
+        "status": "rejected",
+        "thread": "open"
+      },
+      "after": {
+        "approved": false,
+        "amended": false,
+        "rejected": false,
+        "requested": true,
+        "listed": true
+      }
+    },
+    {
+      "input": {
+        "place": "none",
+        "status": "rejected",
+        "thread": "resolved"
+      },
+      "after": {
+        "approved": false,
+        "amended": false,
+        "rejected": false,
+        "requested": false,
+        "listed": false
+      }
+    },
+    {
+      "input": {
+        "place": "first",
+        "status": "proposed",
+        "thread": "none"
+      },
+      "after": {
+        "approved": false,
+        "amended": false,
+        "rejected": false,
+        "requested": false,
+        "listed": false
+      }
+    },
+    {
+      "input": {
+        "place": "first",
+        "status": "proposed",
+        "thread": "open"
+      },
+      "after": {
+        "approved": false,
+        "amended": false,
+        "rejected": false,
+        "requested": true,
+        "listed": true
+      }
+    },
+    {
+      "input": {
+        "place": "first",
+        "status": "proposed",
+        "thread": "resolved"
+      },
+      "after": {
+        "approved": false,
+        "amended": false,
+        "rejected": false,
+        "requested": false,
+        "listed": false
+      }
+    },
+    {
+      "input": {
+        "place": "first",
+        "status": "approved",
+        "thread": "none"
+      },
+      "after": {
+        "approved": true,
+        "amended": false,
+        "rejected": false,
+        "requested": false,
+        "listed": true
+      }
+    },
+    {
+      "input": {
+        "place": "first",
+        "status": "approved",
+        "thread": "open"
+      },
+      "after": {
+        "approved": true,
+        "amended": false,
+        "rejected": false,
+        "requested": true,
+        "listed": true
+      }
+    },
+    {
+      "input": {
+        "place": "first",
+        "status": "approved",
+        "thread": "resolved"
+      },
+      "after": {
+        "approved": true,
+        "amended": false,
+        "rejected": false,
+        "requested": false,
+        "listed": true
+      }
+    },
+    {
+      "input": {
+        "place": "first",
+        "status": "amended",
+        "thread": "none"
+      },
+      "after": {
+        "approved": false,
+        "amended": true,
+        "rejected": false,
+        "requested": false,
+        "listed": true
+      }
+    },
+    {
+      "input": {
+        "place": "first",
+        "status": "amended",
+        "thread": "open"
+      },
+      "after": {
+        "approved": false,
+        "amended": true,
+        "rejected": false,
+        "requested": true,
+        "listed": true
+      }
+    },
+    {
+      "input": {
+        "place": "first",
+        "status": "amended",
+        "thread": "resolved"
+      },
+      "after": {
+        "approved": false,
+        "amended": true,
+        "rejected": false,
+        "requested": false,
+        "listed": true
+      }
+    },
+    {
+      "input": {
+        "place": "first",
+        "status": "rejected",
+        "thread": "none"
+      },
+      "after": {
+        "approved": false,
+        "amended": false,
+        "rejected": true,
+        "requested": false,
+        "listed": true
+      }
+    },
+    {
+      "input": {
+        "place": "first",
+        "status": "rejected",
+        "thread": "open"
+      },
+      "after": {
+        "approved": false,
+        "amended": false,
+        "rejected": true,
+        "requested": true,
+        "listed": true
+      }
+    },
+    {
+      "input": {
+        "place": "first",
+        "status": "rejected",
+        "thread": "resolved"
+      },
+      "after": {
+        "approved": false,
+        "amended": false,
+        "rejected": true,
+        "requested": false,
+        "listed": true
+      }
+    },
+    {
+      "input": {
+        "place": "later",
+        "status": "proposed",
+        "thread": "none"
+      },
+      "after": {
+        "approved": false,
+        "amended": false,
+        "rejected": false,
+        "requested": false,
+        "listed": false
+      }
+    },
+    {
+      "input": {
+        "place": "later",
+        "status": "proposed",
+        "thread": "open"
+      },
+      "after": {
+        "approved": false,
+        "amended": false,
+        "rejected": false,
+        "requested": true,
+        "listed": true
+      }
+    },
+    {
+      "input": {
+        "place": "later",
+        "status": "proposed",
+        "thread": "resolved"
+      },
+      "after": {
+        "approved": false,
+        "amended": false,
+        "rejected": false,
+        "requested": false,
+        "listed": false
+      }
+    },
+    {
+      "input": {
+        "place": "later",
+        "status": "approved",
+        "thread": "none"
+      },
+      "after": {
+        "approved": true,
+        "amended": false,
+        "rejected": false,
+        "requested": false,
+        "listed": true
+      }
+    },
+    {
+      "input": {
+        "place": "later",
+        "status": "approved",
+        "thread": "open"
+      },
+      "after": {
+        "approved": true,
+        "amended": false,
+        "rejected": false,
+        "requested": true,
+        "listed": true
+      }
+    },
+    {
+      "input": {
+        "place": "later",
+        "status": "approved",
+        "thread": "resolved"
+      },
+      "after": {
+        "approved": true,
+        "amended": false,
+        "rejected": false,
+        "requested": false,
+        "listed": true
+      }
+    },
+    {
+      "input": {
+        "place": "later",
+        "status": "amended",
+        "thread": "none"
+      },
+      "after": {
+        "approved": true,
+        "amended": false,
+        "rejected": false,
+        "requested": false,
+        "listed": true
+      }
+    },
+    {
+      "input": {
+        "place": "later",
+        "status": "amended",
+        "thread": "open"
+      },
+      "after": {
+        "approved": true,
+        "amended": false,
+        "rejected": false,
+        "requested": true,
+        "listed": true
+      }
+    },
+    {
+      "input": {
+        "place": "later",
+        "status": "amended",
+        "thread": "resolved"
+      },
+      "after": {
+        "approved": true,
+        "amended": false,
+        "rejected": false,
+        "requested": false,
+        "listed": true
+      }
+    },
+    {
+      "input": {
+        "place": "later",
+        "status": "rejected",
+        "thread": "none"
+      },
+      "after": {
+        "approved": false,
+        "amended": false,
+        "rejected": false,
+        "requested": false,
+        "listed": false
+      }
+    },
+    {
+      "input": {
+        "place": "later",
+        "status": "rejected",
+        "thread": "open"
+      },
+      "after": {
+        "approved": false,
+        "amended": false,
+        "rejected": false,
+        "requested": true,
+        "listed": true
+      }
+    },
+    {
+      "input": {
+        "place": "later",
+        "status": "rejected",
+        "thread": "resolved"
+      },
+      "after": {
+        "approved": false,
+        "amended": false,
+        "rejected": false,
+        "requested": false,
+        "listed": false
+      }
+    }
+  ]
+}

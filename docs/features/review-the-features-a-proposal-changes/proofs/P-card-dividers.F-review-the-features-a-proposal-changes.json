@@ -1,0 +1,42 @@
+{
+  "id": "P-card-dividers.F-review-the-features-a-proposal-changes",
+  "slug": "card-dividers",
+  "name": "The card's sections share dividers and spacing",
+  "description": "The card's sections are separated by dividers with one inner spacing, and its section titles use the kit's type scale.",
+  "intent": "P-compose-demonstrations-by-kind.I-16",
+  "model": "cd_facts",
+  "subject": "cd_facts",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "in.fact"
+        },
+        {
+          "const": "card-dividers"
+        }
+      ]
+    },
+    "ensures": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "out.holds"
+        },
+        {
+          "const": true
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "As seções do card são separadas por divisórias com o mesmo espaço interno",
+    "os títulos seguem a escala de tipos do kit"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

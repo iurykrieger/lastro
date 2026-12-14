@@ -59,7 +59,7 @@ export function renameChecks({ check }) {
     "dotnet-tracks-rename": () => read("sdks/dotnet/src/Lastro/Proposals.cs").includes("RenamedFrom") && read("sdks/dotnet/tests/Lastro.Tests/CoreTests.cs").includes("RenamedFrom"),
     "old-hash-unchanged": () => !("renamedFrom" in extract("modify", CURRENT).features[0]),
     "cli-shows-rename": () => read("sdks/typescript/src/cli.ts").includes("renamedFrom: c.renamedFrom"),
-    "ui-shows-rename": () => read("apps/review/src/components/FeatureChange.tsx").includes("renamedFrom"),
+    "ui-shows-rename": () => read("apps/review/src/components/ChangesTab.tsx").includes("renamedFrom"),
     "ui-e2e-test": () => read("apps/review/e2e/review.spec.ts").includes("renamedFrom"),
     "gate-name-restored": gateRestored,
   }[check]();

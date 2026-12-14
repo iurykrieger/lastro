@@ -1,0 +1,42 @@
+{
+  "id": "P-mermaid-lazy.F-demonstrate-each-intent",
+  "slug": "mermaid-lazy",
+  "name": "Mermaid loads only when a diagram tab opens",
+  "description": "Mermaid is imported dynamically by the diagram component, never statically.",
+  "intent": "P-compose-demonstrations-by-kind.I-02",
+  "model": "cd_facts",
+  "subject": "cd_facts",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "in.fact"
+        },
+        {
+          "const": "mermaid-lazy"
+        }
+      ]
+    },
+    "ensures": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "out.holds"
+        },
+        {
+          "const": true
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "passam a ser desenhados com a biblioteca Mermaid empacotada no app",
+    "carregada só quando uma aba de diagrama abre"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

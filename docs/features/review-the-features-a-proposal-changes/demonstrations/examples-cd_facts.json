@@ -1,0 +1,111 @@
+{
+  "model": "cd_facts",
+  "subject": "cd_facts",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "fact": "mermaid-in-kit"
+      },
+      "after": {
+        "holds": true
+      }
+    },
+    {
+      "input": {
+        "fact": "mermaid-lazy"
+      },
+      "after": {
+        "holds": true
+      }
+    },
+    {
+      "input": {
+        "fact": "mermaid-offline"
+      },
+      "after": {
+        "holds": true
+      }
+    },
+    {
+      "input": {
+        "fact": "mermaid-theme"
+      },
+      "after": {
+        "holds": true
+      }
+    },
+    {
+      "input": {
+        "fact": "kit-compositions"
+      },
+      "after": {
+        "holds": true
+      }
+    },
+    {
+      "input": {
+        "fact": "review-picks-by-kind"
+      },
+      "after": {
+        "holds": true
+      }
+    },
+    {
+      "input": {
+        "fact": "data-guide-path"
+      },
+      "after": {
+        "holds": true
+      }
+    },
+    {
+      "input": {
+        "fact": "docs-views"
+      },
+      "after": {
+        "holds": true
+      }
+    },
+    {
+      "input": {
+        "fact": "one-card"
+      },
+      "after": {
+        "holds": true
+      }
+    },
+    {
+      "input": {
+        "fact": "nothing-below"
+      },
+      "after": {
+        "holds": true
+      }
+    },
+    {
+      "input": {
+        "fact": "card-dividers"
+      },
+      "after": {
+        "holds": true
+      }
+    },
+    {
+      "input": {
+        "fact": "card-footer-actions"
+      },
+      "after": {
+        "holds": true
+      }
+    },
+    {
+      "input": {
+        "fact": "quote-kept"
+      },
+      "after": {
+        "holds": true
+      }
+    }
+  ]
+}

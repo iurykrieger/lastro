@@ -1,0 +1,42 @@
+{
+  "id": "P-one-card.F-review-the-features-a-proposal-changes",
+  "slug": "one-card",
+  "name": "The selected intent is one card",
+  "description": "The intent view is one card holding the name, kind chips and id, the feature's sentence and the demonstration tabs.",
+  "intent": "P-compose-demonstrations-by-kind.I-13",
+  "model": "cd_facts",
+  "subject": "cd_facts",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "in.fact"
+        },
+        {
+          "const": "one-card"
+        }
+      ]
+    },
+    "ensures": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "out.holds"
+        },
+        {
+          "const": true
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "Ao selecionar uma intent aparece um só card",
+    "com nome, kinds e id no topo, a frase da feature, as demonstrações em abas dentro dele"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

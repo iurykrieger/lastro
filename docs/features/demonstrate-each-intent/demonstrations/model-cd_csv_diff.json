@@ -1,0 +1,8 @@
+{
+  "model": "cd_csv_diff",
+  "fields": {
+    "in.row": "enum[\"same\",\"cell-changed\",\"added\",\"removed\"]",
+    "out.cellMarked": "bool",
+    "out.rowMarked": "bool"
+  }
+}

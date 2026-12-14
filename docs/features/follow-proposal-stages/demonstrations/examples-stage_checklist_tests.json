@@ -1,0 +1,47 @@
+{
+  "model": "stage_checklist_tests",
+  "subject": "stage_checklist_tests",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "test": "checklist"
+      },
+      "after": {
+        "present": true
+      }
+    },
+    {
+      "input": {
+        "test": "colors"
+      },
+      "after": {
+        "present": true
+      }
+    },
+    {
+      "input": {
+        "test": "review-checks"
+      },
+      "after": {
+        "present": true
+      }
+    },
+    {
+      "input": {
+        "test": "sent-back"
+      },
+      "after": {
+        "present": true
+      }
+    },
+    {
+      "input": {
+        "test": "dots"
+      },
+      "after": {
+        "present": true
+      }
+    }
+  ]
+}

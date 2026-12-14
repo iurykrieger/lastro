@@ -1,0 +1,42 @@
+{
+  "id": "P-mermaid-theme.F-demonstrate-each-intent",
+  "slug": "mermaid-theme",
+  "name": "Diagrams follow the app's theme",
+  "description": "The diagram component picks Mermaid's dark theme when the app is dark and its default theme otherwise.",
+  "intent": "P-compose-demonstrations-by-kind.I-02",
+  "model": "cd_facts",
+  "subject": "cd_facts",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "in.fact"
+        },
+        {
+          "const": "mermaid-theme"
+        }
+      ]
+    },
+    "ensures": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "out.holds"
+        },
+        {
+          "const": true
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "passam a ser desenhados com a biblioteca Mermaid empacotada no app",
+    "no tema do app"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

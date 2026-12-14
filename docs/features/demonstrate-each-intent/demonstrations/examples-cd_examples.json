@@ -1,0 +1,47 @@
+{
+  "model": "cd_examples",
+  "subject": "cd_examples",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "row": "changed",
+        "view": "rows"
+      },
+      "after": {
+        "shown": true,
+        "marked": true
+      }
+    },
+    {
+      "input": {
+        "row": "changed",
+        "view": "all"
+      },
+      "after": {
+        "shown": true,
+        "marked": true
+      }
+    },
+    {
+      "input": {
+        "row": "unchanged",
+        "view": "rows"
+      },
+      "after": {
+        "shown": false,
+        "marked": false
+      }
+    },
+    {
+      "input": {
+        "row": "unchanged",
+        "view": "all"
+      },
+      "after": {
+        "shown": true,
+        "marked": false
+      }
+    }
+  ]
+}

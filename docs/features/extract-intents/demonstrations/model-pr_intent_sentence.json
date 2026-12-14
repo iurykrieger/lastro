@@ -1,0 +1,10 @@
+{
+  "model": "pr_intent_sentence",
+  "fields": {
+    "in.after": "enum[\"quoted\",\"other\",\"empty\",\"absent\"]",
+    "in.before": "enum[\"quoted\",\"other\",\"empty\",\"absent\"]",
+    "out.accepted": "bool",
+    "out.hashed": "bool",
+    "out.recorded": "bool"
+  }
+}

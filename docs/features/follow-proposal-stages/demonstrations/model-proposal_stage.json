@@ -1,0 +1,14 @@
+{
+  "model": "proposal_stage",
+  "fields": {
+    "in.closed": "bool",
+    "in.ran": "bool",
+    "in.reached": "enum[\"open\",\"changes-requested\",\"approved\",\"proving\",\"proved\",\"applied\"]",
+    "in.reviewed": "bool",
+    "out.closed": "bool",
+    "out.outcome": "enum[\"none\",\"proved\",\"applied\"]",
+    "out.sameAsOpen": "bool",
+    "out.stage": "enum[\"proposed\",\"in-review\",\"implementing\",\"testing\",\"done\"]",
+    "out.statusKept": "bool"
+  }
+}

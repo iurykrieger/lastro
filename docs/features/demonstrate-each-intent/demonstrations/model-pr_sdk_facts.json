@@ -1,0 +1,7 @@
+{
+  "model": "pr_sdk_facts",
+  "fields": {
+    "in.fact": "enum[\"screenshot-rule-ts\",\"screenshot-rule-go\",\"screenshot-rule-dotnet\",\"sentences-go\",\"sentences-dotnet\",\"demonstrate-go\",\"demonstrate-dotnet\"]",
+    "out.holds": "bool"
+  }
+}

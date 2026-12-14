@@ -1,0 +1,13 @@
+{
+  "model": "ik_request",
+  "fields": {
+    "in.folder": "enum[\"default\",\"configured\"]",
+    "in.logic": "bool",
+    "in.present": "bool",
+    "in.ui": "bool",
+    "out.fromFolder": "bool",
+    "out.guides": "int[0..2]",
+    "out.kinds": "bool",
+    "out.required": "bool"
+  }
+}

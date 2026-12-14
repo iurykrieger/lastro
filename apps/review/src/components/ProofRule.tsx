@@ -12,6 +12,13 @@ import { cn } from "@/lib/utils";
  */
 export function ProofRule({ proof, model, onQuote }: { proof: ProofEntry; model?: Model; onQuote: (quote: string | undefined) => void }) {
   const [raw, setRaw] = useState(false);
+  // Focus wins over hover: a pointer left resting on a condition (or a tap's compatibility events) never hides the
+  // focused one's quote.
+  const [mark, setMark] = useState<{ focus?: string; hover?: string }>({});
+  const report = (next: { focus?: string; hover?: string }) => {
+    setMark(next);
+    onQuote(next.focus ?? next.hover);
+  };
   const { text, lines } = renderProof(proof, model);
   const quotes = new Map(lines.map((l) => [l.line, l.quote]));
   return (
@@ -52,10 +59,11 @@ export function ProofRule({ proof, model, onQuote }: { proof: ProofEntry; model?
                 tabIndex={quote ? 0 : undefined}
                 data-quote={quote}
                 title={quote ? `From: "${quote}"` : undefined}
-                onMouseEnter={quote ? () => onQuote(quote) : undefined}
-                onMouseLeave={quote ? () => onQuote(undefined) : undefined}
-                onFocus={quote ? () => onQuote(quote) : undefined}
-                onBlur={quote ? () => onQuote(undefined) : undefined}
+                // Hover for a real mouse only: a tap is no hover.
+                onPointerEnter={quote ? (e) => e.pointerType === "mouse" && report({ ...mark, hover: quote }) : undefined}
+                onPointerLeave={quote ? (e) => e.pointerType === "mouse" && report({ ...mark, hover: undefined }) : undefined}
+                onFocus={quote ? () => report({ ...mark, focus: quote }) : undefined}
+                onBlur={quote ? () => report({ ...mark, focus: undefined }) : undefined}
               >
                 {line || " "}
               </span>

@@ -1,4 +1,5 @@
 dist
 e2e/.work
+e2e/.hub
 playwright-report
 test-results

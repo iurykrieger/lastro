@@ -1,0 +1,42 @@
+{
+  "id": "P-timeline-tests.F-review-a-proposal-like-a-pull-request",
+  "slug": "timeline-tests",
+  "name": "A linha do tempo tem seus testes",
+  "description": "O teste Playwright que checa a Conversa como uma linha do tempo, itens na mesma largura, ligados por uma linha e com quem e quando, existe.",
+  "intent": "P-conversation-like-a-pull-request.I-02",
+  "model": "cv_ui_tests",
+  "subject": "cv_ui_tests",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "in",
+      "args": [
+        {
+          "var": "in.test"
+        },
+        {
+          "const": "timeline-one-width"
+        }
+      ]
+    },
+    "ensures": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "out.present"
+        },
+        {
+          "const": true
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "A coluna da esquerda da Conversa vira uma linha do tempo",
+    "com todos os itens na mesma largura, ligados por uma linha vertical, cada um com quem e quando"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

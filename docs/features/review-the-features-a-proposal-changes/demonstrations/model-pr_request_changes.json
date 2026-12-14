@@ -1,0 +1,9 @@
+{
+  "model": "pr_request_changes",
+  "fields": {
+    "in.requested": "bool",
+    "in.resolved": "bool",
+    "out.approved": "bool",
+    "out.kept": "bool"
+  }
+}

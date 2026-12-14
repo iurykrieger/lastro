@@ -1,0 +1,26 @@
+{
+  "name": "wasm_loader",
+  "inputs": {
+    "file": {
+      "type": "enum",
+      "values": [
+        "missing",
+        "present"
+      ]
+    }
+  },
+  "outputs": {
+    "loads": {
+      "type": "bool"
+    },
+    "namesFix": {
+      "type": "bool"
+    },
+    "enoent": {
+      "type": "bool"
+    },
+    "notRun": {
+      "type": "bool"
+    }
+  }
+}

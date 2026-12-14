@@ -48,9 +48,10 @@ const MARKER: Record<StepLook, string> = {
   stopped: "border-muted-foreground bg-muted text-muted-foreground",
 };
 
-function Marker({ look }: { look: StepLook }) {
+/** A step's round marker: green with a check once passed, yellow and pulsing while running, gray before. */
+export function StageMarker({ look, testId = "stage-marker", className }: { look: StepLook; testId?: string; className?: string }) {
   return (
-    <span aria-hidden data-testid="stage-marker" className={cn("relative z-10 grid size-5 shrink-0 place-items-center rounded-full border-2", MARKER[look])}>
+    <span aria-hidden data-testid={testId} data-look={look} className={cn("relative z-10 grid size-5 shrink-0 place-items-center rounded-full border-2", MARKER[look], className)}>
       {look === "passed" ? <Check className="size-3" strokeWidth={3} /> : look === "running" ? <span className="size-2 animate-pulse rounded-full bg-evidence" /> : look === "stopped" ? <span className="h-0.5 w-2 bg-muted-foreground" /> : null}
     </span>
   );
@@ -83,7 +84,7 @@ export function StageSteps({
         return (
           <li key={s.id} className="relative flex gap-3 pb-3 last:pb-0" data-testid="stage-node" data-stage={s.id} data-state={s.state} data-look={look} aria-current={s.state === "current" ? "step" : undefined}>
             {next && <span aria-hidden data-testid="stage-line" data-reached={lineBelow(next.state) === "green"} className={cn("absolute left-[9px] top-5 bottom-0 w-0.5", line)} />}
-            <Marker look={look} />
+            <StageMarker look={look} />
             <div className="grid min-w-0 flex-1 gap-0.5">
               <button
                 type="button"

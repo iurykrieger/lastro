@@ -1,0 +1,39 @@
+{
+  "name": "cd_api_header",
+  "inputs": {
+    "method": {
+      "type": "bool"
+    },
+    "path": {
+      "type": "bool"
+    },
+    "status": {
+      "type": "bool"
+    },
+    "body": {
+      "type": "enum",
+      "values": [
+        "same",
+        "changed"
+      ]
+    }
+  },
+  "outputs": {
+    "methodMarked": {
+      "type": "bool"
+    },
+    "pathMarked": {
+      "type": "bool"
+    },
+    "statusMarked": {
+      "type": "bool"
+    },
+    "bodyMark": {
+      "type": "enum",
+      "values": [
+        "changed",
+        "same"
+      ]
+    }
+  }
+}

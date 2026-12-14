@@ -1,0 +1,42 @@
+{
+  "id": "P-tests-use-project-language.F-review-a-proposal-like-a-pull-request",
+  "slug": "tests-use-project-language",
+  "name": "Os testes trocam o idioma pelo idioma do projeto",
+  "description": "Nenhum teste Playwright escolhe um idioma por um seletor próprio; os que trocam o idioma usam o idioma do projeto (projectLanguage).",
+  "intent": "P-conversation-like-a-pull-request.I-14",
+  "model": "cv_ui_tests",
+  "subject": "cv_ui_tests",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "in",
+      "args": [
+        {
+          "var": "in.test"
+        },
+        {
+          "const": "tests-use-project-language"
+        }
+      ]
+    },
+    "ensures": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "out.present"
+        },
+        {
+          "const": true
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "Os testes Playwright passam a trocar o idioma das palavras do app",
+    "pelo idioma do projeto"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

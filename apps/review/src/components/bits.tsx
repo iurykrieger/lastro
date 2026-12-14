@@ -70,6 +70,7 @@ export function Person({ name, muted, className }: { name: string; muted?: boole
   return (
     <span
       title={name}
+      data-testid="avatar"
       className={cn("inline-flex h-6 w-6 shrink-0 select-none items-center justify-center rounded-full text-[10px] font-semibold text-white ring-2 ring-background", muted && "opacity-50", className)}
       style={{ backgroundColor: `hsl(${hue} 45% 42%)` }}
     >

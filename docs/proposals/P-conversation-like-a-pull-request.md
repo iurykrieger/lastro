@@ -11,7 +11,8 @@ tempo à esquerda e, à direita, uma barra com o estado da proposta.
 ## O topo da página
 
 O topo da proposta mostra só o caminho, o nome, o status, a descrição e a linha que diz quem quer mudar quantas features
-com quantas intents, seguidos das abas. O cartão de revisão sai do topo.
+com quantas intents, seguidos das abas. O cartão de revisão sai do topo. A lista vertical dos estágios continua a mesma,
+com os pontos ligados por linhas, e passa para a barra da direita.
 
 ## A linha do tempo
 
@@ -19,17 +20,19 @@ A coluna da esquerda da aba Conversa vira uma linha do tempo única. Todos os it
 outro, ligados por uma linha vertical, e cada um diz quem fez o quê e, quando o Lastro guarda a data, quando.
 
 - O primeiro item é a abertura da proposta: quem a abriu, quando, e a prosa formatada dentro do cartão, sem rolagem
-  própria. Uma prosa longa aparece até o fim da primeira seção, com um botão "Mostrar a proposta inteira". "Não
-  prometido" fica no fim desse cartão.
+  própria. Uma prosa longa aparece até o fim da primeira seção, com um botão "Ler mais" logo abaixo do ponto onde ela
+  para, que a expande para ler na íntegra. "Não prometido" fica no fim desse cartão.
 - Cada passo de IA vira um evento curto, em palavras simples, na ordem em que aconteceu: "A IA extraiu 17 intents", com
   o nome de cada intent levando a ela; "A IA construiu 38 demonstrações"; "A IA derivou 24 provas". Uma nova extração diz
   o que mudou: quantas intents são novas, quantas mudaram e quantas ficaram iguais. O pedido e a resposta em JSON não
   aparecem na linha do tempo: o link "Ver pedido e resposta" de cada evento abre os dois num painel lateral.
 - Cada estágio em que a proposta entrou aparece como um marco com a sua data: Em revisão, Implementando, Testando,
-  Concluída.
+  Concluída. O componente de estágios de hoje é reaproveitado, só ajustado ao novo layout.
 - As ações de revisão aparecem no estágio Em revisão, uma por pessoa: "Iury aprovou 12 intents e corrigiu 1", com o nome
-  de cada intent levando a ela. As decisões aparecem no mesmo estágio: uma decisão aberta como um cartão com as suas
-  opções para responder ali, uma respondida como um evento com a opção escolhida e quem a escolheu.
+  de cada intent levando a ela. As decisões aparecem no mesmo estágio, cada uma como um cartão de decisão: o nome da
+  decisão em cima (por exemplo "Decisão D1"), a pergunta escrita de forma clara, as opções como botões de rádio, com a
+  etiqueta "Recomendada" ao lado da opção recomendada, e um botão "Responder" que grava a opção selecionada. Uma decisão
+  respondida mostra no mesmo cartão a opção escolhida e quem a escolheu.
 - Os comentários, na prosa, numa intent ou numa feature, aparecem como cartões de comentário na mesma largura, com o
   avatar, o nome e, para os de uma intent ou feature, o link para ela.
 - Cada execução das provas aparece como um evento com a sua data e o resultado (quantas provas passaram de quantas), e
@@ -47,7 +50,8 @@ pull request:
 - Kinds: os kinds das intents da proposta como etiquetas, cada uma com quantas intents a têm.
 - Features: as features que a proposta muda, cada uma com o tipo da mudança (adiciona, muda ou remove) e levando a ela na
   aba Mudanças.
-- Implementação: a pilha de pull requests que já existe hoje.
+- Implementação: a pilha de pull requests (como as PR stacks do GitHub), cada pull request com o seu link, em uma linha
+  de pull requests na ordem da pilha, ligados entre si como os pontos dos estágios.
 
 A barra fica fixa ao rolar a linha do tempo.
 
@@ -84,7 +88,7 @@ seletor de cada revisor.
 - **I-03** modify `F-review-a-proposal-like-a-pull-request` (proposed): O primeiro item é a abertura da proposta, com a prosa formatada no cartão, sem rolagem própria, recolhida até o fim da primeira seção com Mostrar a proposta inteira, e Não prometido no fim.
 - **I-04** modify `F-review-a-proposal-like-a-pull-request` (proposed): Cada passo de IA vira um evento curto em palavras simples, uma nova extração diz o que mudou, e o JSON do pedido e da resposta só abre num painel lateral.
 - **I-05** modify `F-review-a-proposal-like-a-pull-request` (proposed): Cada estágio em que a proposta entrou aparece como um marco datado na linha do tempo.
-- **I-06** modify `F-review-a-proposal-like-a-pull-request` (proposed): No estágio Em revisão, as ações de revisão aparecem agrupadas por pessoa, e as decisões aparecem ali, abertas como cartões para responder e respondidas como eventos.
+- **I-06** modify `F-review-a-proposal-like-a-pull-request` (proposed): No estágio Em revisão, as ações de revisão aparecem agrupadas por pessoa, e cada decisão é um cartão com o nome da decisão em cima, a pergunta clara, as opções em botões de rádio com a etiqueta Recomendada e um botão Responder que grava a opção selecionada; respondida, o cartão mostra a opção escolhida e quem a escolheu.
 - **I-07** modify `F-review-a-proposal-like-a-pull-request` (proposed): Os comentários aparecem como cartões na mesma largura, com avatar, nome e link para a intent ou feature comentada.
 - **I-08** modify `F-review-a-proposal-like-a-pull-request` (proposed): Cada execução das provas é um evento datado com quantas passaram, levando à aba Execuções, e a linha do tempo termina numa caixa de comentário.
 - **I-09** modify `F-review-a-proposal-like-a-pull-request` (proposed): A barra da direita da Conversa fica fixa e reúne, separados por divisórias, Revisores, Estágio, Kinds, Features e Implementação.

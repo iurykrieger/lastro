@@ -4,6 +4,7 @@
 import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { spawnSync } from "node:child_process";
 import * as Lastro from "../dist/src/index.js";
 
@@ -208,7 +209,7 @@ export function promptNotation({ step }) {
 
 // I-06: the Go and .NET CLIs print the same notation as the TypeScript one, for a proof of this repository.
 export function sdkParity({ cli }) {
-  const root = new URL("../../../", import.meta.url).pathname;
+  const root = fileURLToPath(new URL("../../../", import.meta.url));
   const id = "P-free.F-fee";
   const repo = mkdtempSync(join(tmpdir(), "lastro-parity-"));
   const dir = join(repo, ".lastro");
@@ -259,7 +260,7 @@ export async function pluginReviewNotation({ replaces, derived }) {
   p.intents[0].replaces = replaces ? [{ proof: old.id, reason: "members now pay 1" }] : [];
   p.proofs = derived ? [{ ...old, id: "P-001.PF-01", intent: p.intents[0].id, status: "pending", because: ["Members", "ship free"] }] : [];
   openWorkspace(dir).writeProposal(p);
-  const cli = `node ${new URL("../dist/src/cli.js", import.meta.url).pathname}`;
+  const cli = `node "${fileURLToPath(new URL("../dist/src/cli.js", import.meta.url))}"`;
   const ws = { root, dir, config: { cli }, file: (f) => join(dir, f) };
   const features = [{ id: "F-001", slug: "members-free", name: "Members free", description: TEXT, proofs: [old], history: [] }];
   const md = renderReview({ ws, proposal: p, features, pending: [] });

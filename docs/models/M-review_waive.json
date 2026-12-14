@@ -1,0 +1,27 @@
+{
+  "name": "review_waive",
+  "inputs": {
+    "verdict": {
+      "type": "enum",
+      "values": [
+        "not-run",
+        "violated"
+      ]
+    },
+    "reviewer": {
+      "type": "enum",
+      "values": [
+        "person",
+        "agent"
+      ]
+    }
+  },
+  "outputs": {
+    "listed": {
+      "type": "bool"
+    },
+    "recorded": {
+      "type": "bool"
+    }
+  }
+}

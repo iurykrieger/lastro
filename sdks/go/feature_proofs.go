@@ -248,6 +248,7 @@ type FeatureRun struct {
 	Outcomes     []ProofOutcome `json:"outcomes"`
 	Failed       []string       `json:"failed"`
 	Regressions  []string       `json:"regressions"`
+	NotRun       []string       `json:"notRun"`
 	Unproved     []string       `json:"unproved"`
 	EnginesAgree *bool          `json:"enginesAgree,omitempty"`
 	Note         string         `json:"note,omitempty"`
@@ -310,7 +311,7 @@ func ProveFeatures(ctx context.Context, features []Feature, o RunOptions) ([]Fea
 		changed = append(changed, v)
 		after = append(after, v)
 	}
-	run := FeatureRun{Outcomes: outcomes, Failed: []string{}, Regressions: []string{}, Unproved: []string{}, EnginesAgree: agree}
+	run := FeatureRun{Outcomes: outcomes, Failed: []string{}, Regressions: []string{}, NotRun: notRunOf(outcomes), Unproved: []string{}, EnginesAgree: agree}
 	for _, x := range outcomes {
 		switch {
 		case x.Role == "feature" && !x.Passed:

@@ -1,0 +1,18 @@
+{
+  "name": "waiver_reprove",
+  "inputs": {
+    "next": {
+      "type": "enum",
+      "values": [
+        "not-run",
+        "proved",
+        "violated"
+      ]
+    }
+  },
+  "outputs": {
+    "kept": {
+      "type": "bool"
+    }
+  }
+}

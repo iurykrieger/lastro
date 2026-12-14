@@ -4,6 +4,7 @@ import type { ProofEntry, ProofOutcome, Proposal, ProposalIntent } from "@lastro
 import { Badge } from "@lastro/ui/components/ui/badge";
 import { Evidence } from "@/components/Evidence";
 import { Dot, IdPill, MenuAndContent, type Tone } from "@/components/Menu";
+import { NotRunRegressions } from "@/components/NotRun";
 import { Highlighted, ProofRule } from "@/components/ProofRule";
 import type { ProofRunRecord } from "@/lib/api-types";
 import { KIND_LABEL, kindOf, lastOutcomes, payloadsOf, resultOf, type Result } from "@/lib/proofs";
@@ -278,7 +279,12 @@ export function ProofsTab({ p, intent, proof, runs }: { p: Proposal; intent?: st
       storageKey="proposal-proofs"
       label={t("Intents and their proofs")}
       menu={menu}
-      content={pf ? <ProofDetail key={pf.id} p={p} pf={pf} o={outcomes.get(pf.id)} /> : it ? <IntentOverview p={p} it={it} outcomes={outcomes} runs={runs} /> : null}
+      content={
+        <div className="grid gap-4">
+          <NotRunRegressions p={p} />
+          {pf ? <ProofDetail key={pf.id} p={p} pf={pf} o={outcomes.get(pf.id)} /> : it ? <IntentOverview p={p} it={it} outcomes={outcomes} runs={runs} /> : null}
+        </div>
+      }
     />
   );
 }

@@ -1,0 +1,32 @@
+{
+  "name": "not_run_reports",
+  "inputs": {
+    "regression": {
+      "type": "enum",
+      "values": [
+        "violated",
+        "notrun"
+      ]
+    },
+    "waived": {
+      "type": "bool"
+    }
+  },
+  "outputs": {
+    "feedbackNotRun": {
+      "type": "bool"
+    },
+    "feedbackFix": {
+      "type": "bool"
+    },
+    "receiptNotRun": {
+      "type": "bool"
+    },
+    "receiptWaived": {
+      "type": "bool"
+    },
+    "receiptProved": {
+      "type": "bool"
+    }
+  }
+}

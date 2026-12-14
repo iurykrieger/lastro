@@ -250,3 +250,19 @@ export interface VerificationReport {
   summary: Record<IntentVerdict, number>;
   ok: boolean;
 }
+
+/**
+ * Thrown by a subject or a driver that cannot run on this machine (a missing toolchain, file or build): every proof
+ * it backs ends as not-run, never as violated. Recognized by its name, so code that does not import the SDK can throw
+ * `Object.assign(new Error(msg), { name: "LastroSetupError" })`.
+ */
+export class SetupError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = "LastroSetupError";
+  }
+}
+
+export function isSetupError(e: unknown): e is Error {
+  return e instanceof Error && e.name === "LastroSetupError";
+}

@@ -1,0 +1,33 @@
+{
+  "name": "waive_rules",
+  "inputs": {
+    "target": {
+      "type": "enum",
+      "values": [
+        "notrun-regression",
+        "violated-regression",
+        "notrun-own",
+        "outside"
+      ]
+    },
+    "by": {
+      "type": "enum",
+      "values": [
+        "reviewer",
+        "submitter",
+        "agent"
+      ]
+    },
+    "submitterCanApprove": {
+      "type": "bool"
+    }
+  },
+  "outputs": {
+    "recorded": {
+      "type": "bool"
+    },
+    "complete": {
+      "type": "bool"
+    }
+  }
+}

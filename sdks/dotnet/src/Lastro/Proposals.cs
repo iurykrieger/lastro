@@ -238,9 +238,20 @@ public sealed class ProposalRun
     public bool Ok { get; set; }
     public List<ProofOutcome> Outcomes { get; set; } = [];
     public List<string> Regressions { get; set; } = [];
+    /// <summary>Proofs of any role that could not run on this machine (verdict not-run). Absent in runs recorded before it existed.</summary>
+    public List<string>? NotRun { get; set; }
     public List<string> ReplacedStillPass { get; set; } = [];
     public List<string> Unproved { get; set; } = [];
     public bool? EnginesAgree { get; set; }
+}
+
+/// <summary>A reviewer's waiver of a regression that could not run on this machine.</summary>
+public sealed class Waiver
+{
+    public string Proof { get; set; } = "";
+    public string By { get; set; } = "";
+    public string Reason { get; set; } = "";
+    public string At { get; set; } = "";
 }
 
 /// <summary>One change: its prose, the intents extracted from it, its review and its proofs.</summary>
@@ -265,6 +276,8 @@ public sealed class Proposal
     public List<ProofEntry> Proofs { get; set; } = [];
     public List<string> Supersedes { get; set; } = [];
     public ProposalRun? LastRun { get; set; }
+    /// <summary>Regressions a reviewer waived because they could not run here (not-run in the last run). Outside the approval hash.</summary>
+    public List<Waiver>? Waivers { get; set; }
     public string? Hash { get; set; }
     /// <summary>Kept as written (the TS SDK's bootstrap sets them); approval binds them when present.</summary>
     public JsonNode? Origin { get; set; }

@@ -134,7 +134,7 @@ test("review pending: the board lists decisions and intents, edits are denied, t
   const dir = planned();
   const s = snapshot(loadWorkspace(dir));
   assert.equal(s.phase, "review-pending");
-  assert.deepEqual(tally(s), { intents: 4, approved: 0, rejected: 0, decisions: 1, answered: 0, proofs: 0, passed: 0, failed: 0, regressions: 0 });
+  assert.deepEqual(tally(s), { intents: 4, approved: 0, rejected: 0, decisions: 1, answered: 0, proofs: 0, passed: 0, failed: 0, regressions: 0, notRun: 0 });
   const board = renderBoard(s);
   assert.match(board, /^Lastro · P-shipping-fee Shipping fee at checkout · waiting for the user's review/);
   // P-017: the stages as a line of text, the current one marked.

@@ -88,6 +88,12 @@ export const PT_BR: Record<string, string> = {
   "every proof passed": "todas as provas passaram",
   "{n} failed": "{n} falharam",
   "Regressions:": "Regressões:",
+  "Not run here (not a failure of the code)": "Não rodaram aqui (não é falha do código)",
+  "These regressions could not run on this machine. A reviewer can waive each one, with a reason, so the proposal can be applied; a waived proof is never counted as passed.":
+    "Estas regressões não puderam rodar nesta máquina. Um revisor pode dispensar cada uma, com um motivo, para que a proposta possa ser aplicada; uma prova dispensada nunca conta como passou.",
+  "Waived by": "Dispensada por",
+  Waive: "Dispensar",
+  "Why can it be applied without this proof?": "Por que pode ser aplicada sem esta prova?",
   "Unproved features:": "Features sem prova:",
   "No proposal {id}.": "A proposta {id} não existe.",
   "See every proposal": "Ver todas as propostas",

@@ -1,0 +1,41 @@
+{
+  "name": "apply_waivers",
+  "inputs": {
+    "approved": {
+      "type": "bool"
+    },
+    "sameBaseline": {
+      "type": "bool"
+    },
+    "own": {
+      "type": "enum",
+      "values": [
+        "pass",
+        "violated",
+        "notrun"
+      ]
+    },
+    "regression": {
+      "type": "enum",
+      "values": [
+        "pass",
+        "violated",
+        "notrun"
+      ]
+    },
+    "waived": {
+      "type": "bool"
+    }
+  },
+  "outputs": {
+    "applied": {
+      "type": "bool"
+    },
+    "separates": {
+      "type": "bool"
+    },
+    "proofsJoined": {
+      "type": "bool"
+    }
+  }
+}

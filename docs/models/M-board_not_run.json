@@ -1,0 +1,32 @@
+{
+  "name": "board_not_run",
+  "inputs": {
+    "regression": {
+      "type": "enum",
+      "values": [
+        "violated",
+        "notrun"
+      ]
+    },
+    "waived": {
+      "type": "bool"
+    }
+  },
+  "outputs": {
+    "pause": {
+      "type": "bool"
+    },
+    "waivedBy": {
+      "type": "bool"
+    },
+    "violatedMark": {
+      "type": "bool"
+    },
+    "markdownNotRun": {
+      "type": "bool"
+    },
+    "shownPassed": {
+      "type": "bool"
+    }
+  }
+}

@@ -32,3 +32,6 @@ export function t(en: string, vars?: Record<string, string | number>): string {
 export function plural(n: number, one: string, many: string): string {
   return t(n === 1 ? one : many, { n });
 }
+
+/** The kit's bilingual words (`words(en, pt)` in @lastro/ui's demonstration views), in the current language. */
+export const words = (en: string, pt: string): string => (current === "pt-BR" ? pt : en);

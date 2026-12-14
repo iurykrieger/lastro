@@ -1,0 +1,42 @@
+{
+  "id": "P-runs-and-comment-box-tests.F-review-a-proposal-like-a-pull-request",
+  "slug": "runs-and-comment-box-tests",
+  "name": "As execuções e a caixa de comentário têm seus testes",
+  "description": "O teste Playwright que checa cada execução das provas como um evento datado que leva à aba Execuções, e a linha do tempo terminando numa caixa de comentário, existe.",
+  "intent": "P-conversation-like-a-pull-request.I-08",
+  "model": "cv_ui_tests",
+  "subject": "cv_ui_tests",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "in",
+      "args": [
+        {
+          "var": "in.test"
+        },
+        {
+          "const": "runs-and-comment-box"
+        }
+      ]
+    },
+    "ensures": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "out.present"
+        },
+        {
+          "const": true
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "Cada execução das provas é um evento datado com quantas passaram, levando à aba Execuções",
+    "a linha do tempo termina numa caixa de comentário"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

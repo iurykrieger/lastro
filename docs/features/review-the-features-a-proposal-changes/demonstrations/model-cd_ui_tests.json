@@ -1,0 +1,7 @@
+{
+  "model": "cd_ui_tests",
+  "fields": {
+    "in.test": "enum[\"diagram-nodes\",\"diagram-unified\",\"mermaid-invalid\",\"data-diff\",\"csv-table\",\"api-header\",\"terminal\",\"examples-all\",\"one-card\",\"sentence-switch\",\"no-repeated-text\",\"card-footer\",\"no-screenshots\"]",
+    "out.present": "bool"
+  }
+}

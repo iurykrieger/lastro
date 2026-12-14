@@ -1,0 +1,22 @@
+{
+  "name": "kit_typography",
+  "inputs": {
+    "fact": {
+      "type": "enum",
+      "values": [
+        "inter-bundled",
+        "mono-bundled",
+        "text-in-inter",
+        "ids-in-mono",
+        "one-type-scale",
+        "tabular-counts",
+        "apps-share-the-kit"
+      ]
+    }
+  },
+  "outputs": {
+    "holds": {
+      "type": "bool"
+    }
+  }
+}

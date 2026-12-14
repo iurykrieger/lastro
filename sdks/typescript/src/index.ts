@@ -47,7 +47,7 @@ export type { AskJson, ExtractOut, DeriveOut, Gap } from "./llm/llm.js";
 export { createLastro, failuresOf, specGapsOf, agentFeedback } from "./lastro.js";
 export type { Lastro, LastroOptions, Spec, Proof, ProofFailure } from "./lastro.js";
 export type { IntentExtractor, ProofDeriver } from "./llm/interfaces.js";
-export { loadRustProver, tabulate } from "./rust.js";
+export { RUST_PROVER_MISSING, loadRustProver, tabulate } from "./rust.js";
 export type { RustProver, RustProofReport, RustClauseProof, Row, RustMachineReport, StepRow } from "./rust.js";
 export {
   CHANGE_KINDS,
@@ -102,6 +102,7 @@ export type {
   Proposal,
   ProposalDecision,
   ProposalIntent,
+  IntentSentence,
   PreviousWording,
   ProposalIntentStatus,
   ProposalPolicy,
@@ -170,6 +171,8 @@ export type { IntentEvidence } from "./review-evidence.js";
 export { proposalFromSurfaces, featuresWithoutSurfaces, SURFACES_SYSTEM, SURFACES_SCHEMA, surfacesUserPrompt } from "./surfaces.js";
 export type { SurfacesOut, SurfacesInput } from "./surfaces.js";
 export { formalOf, machineClauseOf } from "./proposal.js";
+export { DEMONSTRATE_SYSTEM, DEMONSTRATE_SCHEMA, DEMONSTRATION_KINDS, demonstrate, demonstrateTargets, demonstrateUserPrompt, checkDemonstrations, mergeDemonstrations, skipDemonstrations, demonstrationFolder, demonstrationGuides, type DemonstrationGuide, type Demonstration, type DemonstrationKind, type DemonstrationSet, type DemonstrationSetup, type DemonstrationStep, type DemonstrationTool, type DemonstrateOut, type DemonstrateTarget, type ExampleRow as DemonstrationExampleRow } from "./demonstrate.js";
+export { INTENT_KINDS, KIND_REQUIRES, DEFAULT_GUIDES_FOLDER, isIntentKind, requiredDemonstrations, type IntentKind } from "./kinds.js";
 export type { DrivenStep, DriveRunner, DrivenOutcome } from "./proposal.js";
 export { DEFAULT_LANGUAGE, SHIPPED_LANGUAGES, LANGUAGE_NAMES, LANGUAGE_RULE, CLI_MESSAGES, isLanguageTag, normalizeLanguage, resolveLanguage, languageSystem, languageAsk, localizeMessage, localizeBody, languageOf, withLanguage, recordTranslatedRead, type LanguageChoice, type ShippedLanguage, type TranslatedRead } from "./language.js";
 export { BUNDLE_FORMAT, buildBundle, checkBundle, bundleHash, bundleText, bundleFileName, proposalFileOf, toBase64, fromBase64 } from "./bundle.js";

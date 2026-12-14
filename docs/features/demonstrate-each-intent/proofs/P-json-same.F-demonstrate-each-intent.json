@@ -1,0 +1,59 @@
+{
+  "id": "P-json-same.F-demonstrate-each-intent",
+  "slug": "json-same",
+  "name": "An equal value is unmarked",
+  "description": "A value equal on both sides is not marked.",
+  "intent": "P-compose-demonstrations-by-kind.I-05",
+  "model": "cd_json_diff",
+  "subject": "cd_json_diff",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "and",
+      "args": [
+        {
+          "op": "neq",
+          "args": [
+            {
+              "var": "in.before"
+            },
+            {
+              "const": "absent"
+            }
+          ]
+        },
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "in.before"
+            },
+            {
+              "var": "in.after"
+            }
+          ]
+        }
+      ]
+    },
+    "ensures": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "out.mark"
+        },
+        {
+          "const": "same"
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "compara os lados pelo caminho de cada valor",
+    "compara os lados pelo caminho de cada valor",
+    "compara os lados pelo caminho de cada valor"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

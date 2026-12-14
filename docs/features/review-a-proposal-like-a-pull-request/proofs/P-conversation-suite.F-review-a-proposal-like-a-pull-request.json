@@ -1,0 +1,87 @@
+{
+  "id": "P-conversation-suite.F-review-a-proposal-like-a-pull-request",
+  "slug": "conversation-suite",
+  "name": "A Conversa tem sua suíte Playwright",
+  "description": "Os testes Playwright do topo, da linha do tempo e dos seus itens, do painel do pedido e da resposta e de cada seção da barra da direita existem, e nenhum grava captura de tela.",
+  "intent": "P-conversation-like-a-pull-request.I-12",
+  "model": "cv_ui_tests",
+  "subject": "cv_ui_tests",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "in",
+      "args": [
+        {
+          "var": "in.test"
+        },
+        {
+          "const": "top-without-review-card"
+        },
+        {
+          "const": "timeline-one-width"
+        },
+        {
+          "const": "opening-read-more"
+        },
+        {
+          "const": "ai-events-panel"
+        },
+        {
+          "const": "extraction-changes"
+        },
+        {
+          "const": "stage-milestones"
+        },
+        {
+          "const": "review-by-person"
+        },
+        {
+          "const": "decision-card"
+        },
+        {
+          "const": "comment-cards"
+        },
+        {
+          "const": "runs-and-comment-box"
+        },
+        {
+          "const": "sidebar-sections"
+        },
+        {
+          "const": "pr-stack-line"
+        },
+        {
+          "const": "stages-in-sidebar"
+        },
+        {
+          "const": "centered-conversation"
+        },
+        {
+          "const": "top-bar-language"
+        },
+        {
+          "const": "no-screenshots"
+        }
+      ]
+    },
+    "ensures": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "out.present"
+        },
+        {
+          "const": true
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "Testes Playwright cobrem o topo, a linha do tempo e os seus itens",
+    "o painel do pedido e da resposta e cada seção da barra da direita"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

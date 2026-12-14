@@ -6,9 +6,10 @@ import { Button } from "@lastro/ui/components/ui/button";
 import { Label } from "@lastro/ui/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@lastro/ui/components/ui/radio-group";
 import { useWorkspace } from "@/lib/workspace";
+import { Person } from "@/components/bits";
 import { reviewOpen, shortId } from "@/lib/review";
 import { cn } from "@/lib/utils";
-import { plural, t } from "@/lib/i18n";
+import { t } from "@/lib/i18n";
 import { useTx } from "@/lib/translation";
 
 /** A question the extraction (or derivation) could not settle from the prose. The team answers it. */
@@ -21,22 +22,30 @@ export function DecisionView({ p, d }: { p: Proposal; d: ProposalDecision }) {
   const chosen = answered ? d.options[d.chosen!] : undefined;
   const name = `decision-${d.id}`;
   return (
-    <div className={cn("rounded-lg border p-4", answered ? "bg-card" : "border-evidence/50 bg-evidence-soft/40")} data-testid="decision" data-decision={d.id}>
-      <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+    <article className={cn("rounded-xl border p-4", answered ? "bg-card" : "border-evidence/50 bg-evidence-soft/40")} data-testid="decision" data-decision={d.id}>
+      {/* The decision's name on top (I-06), then what it comes from and what it affects. */}
+      <h3 className="flex flex-wrap items-center gap-2 text-sm font-semibold" data-testid="decision-name">
         <CircleHelp className="size-4 text-evidence" aria-hidden />
-        <span className="font-mono">{d.id}</span>
-        {d.name && <span className="font-medium text-foreground">{tx(d.name)}</span>}
-        <span>· {t("from {origin}", { origin: t(d.origin) })}</span>
-        {d.intents.length > 0 && <span>· {t("affects {ids}", { ids: d.intents.map(shortId).join(", ") })}</span>}
-        {answered ? <Badge variant="proved">{d.answeredBy ? t("Answered by {name}", { name: d.answeredBy }) : t("Answered")}</Badge> : <Badge variant="evidence">{t("Needs an answer")}</Badge>}
-      </div>
+        {t("Decision {id}", { id: d.id })}
+        {d.name && <span className="font-normal text-muted-foreground">· {tx(d.name)}</span>}
+        {answered ? <Badge variant="proved" className="ml-auto">{t("Answered")}</Badge> : <Badge variant="evidence" className="ml-auto">{t("Needs an answer")}</Badge>}
+      </h3>
+      <p className="mt-1 text-xs text-muted-foreground">
+        {t("from {origin}", { origin: t(d.origin) })}
+        {d.intents.length > 0 && <> · {t("affects {ids}", { ids: d.intents.map(shortId).join(", ") })}</>}
+      </p>
       <p className="mt-2 font-medium">{tx(d.question)}</p>
       {answered && !editing ? (
         <div className="mt-2 flex flex-wrap items-center gap-3 text-sm">
-          <span>
+          <span data-testid="decision-chosen">
             → <strong>{tx(chosen?.label)}</strong>
             {chosen?.consequence ? <span className="text-muted-foreground">: {tx(chosen.consequence)}</span> : null}
           </span>
+          {d.answeredBy && (
+            <span className="flex items-center gap-1.5 text-muted-foreground" data-testid="decision-by">
+              <Person name={d.answeredBy} className="size-5" /> {t("{name} chose this option", { name: d.answeredBy })}
+            </span>
+          )}
           {reviewOpen(p) && (
             <Button size="sm" variant="ghost" onClick={() => setEditing(true)} disabled={!reviewer}>
               {t("Change answer")}
@@ -78,6 +87,6 @@ export function DecisionView({ p, d }: { p: Proposal; d: ProposalDecision }) {
           )}
         </form>
       )}
-    </div>
+    </article>
   );
 }

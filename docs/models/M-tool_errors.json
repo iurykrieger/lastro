@@ -1,0 +1,23 @@
+{
+  "name": "tool_errors",
+  "inputs": {
+    "failure": {
+      "type": "enum",
+      "values": [
+        "missing",
+        "exits"
+      ]
+    }
+  },
+  "outputs": {
+    "setupError": {
+      "type": "bool"
+    },
+    "namesCommand": {
+      "type": "bool"
+    },
+    "showsCause": {
+      "type": "bool"
+    }
+  }
+}

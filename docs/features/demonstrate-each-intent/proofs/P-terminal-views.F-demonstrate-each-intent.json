@@ -1,0 +1,78 @@
+{
+  "id": "P-terminal-views.F-demonstrate-each-intent",
+  "slug": "terminal-views",
+  "name": "Terminal offers side by side and unified",
+  "description": "A terminal demonstration offers exactly the views side, unified, and opens on side.",
+  "intent": "P-compose-demonstrations-by-kind.I-01",
+  "model": "cd_views",
+  "subject": "cd_views",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "in",
+      "args": [
+        {
+          "var": "in.kind"
+        },
+        {
+          "const": "terminal"
+        }
+      ]
+    },
+    "ensures": {
+      "op": "and",
+      "args": [
+        {
+          "op": "iff",
+          "args": [
+            {
+              "var": "out.offered"
+            },
+            {
+              "op": "in",
+              "args": [
+                {
+                  "var": "in.view"
+                },
+                {
+                  "const": "side"
+                },
+                {
+                  "const": "unified"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "op": "iff",
+          "args": [
+            {
+              "var": "out.first"
+            },
+            {
+              "op": "eq",
+              "args": [
+                {
+                  "var": "in.view"
+                },
+                {
+                  "const": "side"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "para cada tipo de demonstração",
+    "as visualizações que fazem sentido nele",
+    "com a primeira aberta por padrão"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

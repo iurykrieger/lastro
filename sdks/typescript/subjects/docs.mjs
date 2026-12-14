@@ -7,11 +7,12 @@ import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { fileURLToPath } from "node:url";
 import * as Lastro from "../dist/src/index.js";
 import { openWorkspace } from "../dist/src/workspace.js";
 import { GENERATED_MARK } from "../dist/src/proposal-doc.js";
 
-const ROOT = new URL("../../../", import.meta.url).pathname;
+const ROOT = fileURLToPath(new URL("../../../", import.meta.url));
 const CLI = join(ROOT, "sdks", "typescript", "dist", "src", "cli.js");
 const TOY = { name: "toy", inputs: { x: { type: "bool" } }, outputs: { y: { type: "bool" } } };
 const ensuresY = { op: "eq", args: [{ var: "out.y" }, { var: "in.x" }] };

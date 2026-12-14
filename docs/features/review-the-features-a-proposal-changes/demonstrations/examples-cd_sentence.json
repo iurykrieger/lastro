@@ -1,0 +1,106 @@
+{
+  "model": "cd_sentence",
+  "subject": "cd_sentence",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "change": "modify",
+        "mode": "diff"
+      },
+      "after": {
+        "before": true,
+        "after": true,
+        "isDefault": true
+      }
+    },
+    {
+      "input": {
+        "change": "modify",
+        "mode": "before"
+      },
+      "after": {
+        "before": true,
+        "after": false,
+        "isDefault": false
+      }
+    },
+    {
+      "input": {
+        "change": "modify",
+        "mode": "after"
+      },
+      "after": {
+        "before": false,
+        "after": true,
+        "isDefault": false
+      }
+    },
+    {
+      "input": {
+        "change": "add",
+        "mode": "diff"
+      },
+      "after": {
+        "before": false,
+        "after": true,
+        "isDefault": true
+      }
+    },
+    {
+      "input": {
+        "change": "add",
+        "mode": "before"
+      },
+      "after": {
+        "before": false,
+        "after": false,
+        "isDefault": false
+      }
+    },
+    {
+      "input": {
+        "change": "add",
+        "mode": "after"
+      },
+      "after": {
+        "before": false,
+        "after": true,
+        "isDefault": false
+      }
+    },
+    {
+      "input": {
+        "change": "remove",
+        "mode": "diff"
+      },
+      "after": {
+        "before": true,
+        "after": false,
+        "isDefault": true
+      }
+    },
+    {
+      "input": {
+        "change": "remove",
+        "mode": "before"
+      },
+      "after": {
+        "before": true,
+        "after": false,
+        "isDefault": false
+      }
+    },
+    {
+      "input": {
+        "change": "remove",
+        "mode": "after"
+      },
+      "after": {
+        "before": false,
+        "after": false,
+        "isDefault": false
+      }
+    }
+  ]
+}

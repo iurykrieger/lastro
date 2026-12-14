@@ -65,6 +65,10 @@ public sealed class RustProver(string executable) : IRustProver
 {
     public string Executable { get; } = executable;
 
+    /// <summary>What <c>prove</c> and <c>regress</c> say when <c>lastro-prove</c> is not found (same sentence as the Go CLI).</summary>
+    public const string Missing =
+        "the Rust prover (lastro-prove) was not found: the engine cross-check was skipped and proofs that need it cannot run. Build it with `cargo build --release -p lastro-core --bin lastro-prove`, or set LASTRO_PROVE to its path.";
+
     /// <summary>
     /// Finds <c>lastro-prove</c>: the <c>LASTRO_PROVE</c> environment variable, then <c>PATH</c>, then
     /// <c>target/release</c> or <c>target/debug</c> of an enclosing Cargo workspace. Null when none is found.

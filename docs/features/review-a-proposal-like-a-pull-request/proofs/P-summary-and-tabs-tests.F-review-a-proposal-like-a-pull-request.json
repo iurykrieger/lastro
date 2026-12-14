@@ -1,0 +1,42 @@
+{
+  "id": "P-summary-and-tabs-tests.F-review-a-proposal-like-a-pull-request",
+  "slug": "summary-and-tabs-tests",
+  "name": "One summary line and four tabs",
+  "description": "The Playwright test that reads who wants to change how many features with how many intents, and the four tabs, exists.",
+  "intent": "P-review-like-a-pull-request.I-05",
+  "model": "pr_ui_tests",
+  "subject": "pr_ui_tests",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "in",
+      "args": [
+        {
+          "var": "in.test"
+        },
+        {
+          "const": "tabs-and-addresses"
+        }
+      ]
+    },
+    "ensures": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "out.present"
+        },
+        {
+          "const": true
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "one line says who wants to change how many features with how many intents",
+    "four tabs: Conversation, Changes, Proofs and Runs"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

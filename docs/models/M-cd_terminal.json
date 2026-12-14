@@ -1,0 +1,27 @@
+{
+  "name": "cd_terminal",
+  "inputs": {
+    "line": {
+      "type": "enum",
+      "values": [
+        "command",
+        "kept",
+        "added",
+        "removed"
+      ]
+    }
+  },
+  "outputs": {
+    "command": {
+      "type": "bool"
+    },
+    "mark": {
+      "type": "enum",
+      "values": [
+        "added",
+        "removed",
+        "none"
+      ]
+    }
+  }
+}

@@ -7,7 +7,9 @@ import { plural, t as tr } from "@/lib/i18n";
 import { Person } from "@/components/bits";
 import { inline } from "@/components/Markdown";
 import { useWorkspace } from "@/lib/workspace";
-import { reviewOpen } from "@/lib/review";
+import { reviewOpen, shortId } from "@/lib/review";
+import { href } from "@/lib/router";
+import { featurePath } from "@/components/ChangesTab";
 import { cn } from "@/lib/utils";
 
 function Composer({ placeholder, submit, onCancel, label }: { placeholder: string; submit: (text: string) => Promise<boolean>; onCancel?: () => void; label: string }) {
@@ -36,10 +38,40 @@ function Composer({ placeholder, submit, onCancel, label }: { placeholder: strin
   );
 }
 
-export function ThreadView({ p, t, showTarget }: { p: Proposal; t: Thread; showTarget?: boolean }) {
+/** A thread's comments, then the reply box and Resolve while the review is open. */
+function ThreadBody({ p, t }: { p: Proposal; t: Thread }) {
   const { act, reviewer } = useWorkspace();
-  const [open, setOpen] = useState(!t.resolved);
   const canResolve = reviewOpen(p) && (reviewer === t.by || reviewer === p.submittedBy);
+  return (
+    <div className="grid gap-3">
+      {t.comments.map((c, k) => (
+        <div key={k} className="flex gap-2.5" data-testid="comment">
+          <Person name={c.by} />
+          <div className="min-w-0 flex-1">
+            <div className="text-xs font-semibold">{c.by}</div>
+            <p className="whitespace-pre-wrap break-words text-sm">{inline(c.text)}</p>
+          </div>
+        </div>
+      ))}
+      {reviewOpen(p) && (
+        <div className="grid gap-2">
+          {!t.resolved && <Composer label={tr("Reply")} placeholder={tr("Reply…")} submit={async (text) => !!(await act(p.id, { type: "reply", thread: t.id, text }))} />}
+          {!t.resolved && canResolve && (
+            <div>
+              <Button size="sm" variant="outline" onClick={() => act(p.id, { type: "resolve", thread: t.id })}>
+                <CheckCircle2 aria-hidden /> {tr("Resolve thread")}
+              </Button>
+            </div>
+          )}
+          {!t.resolved && !canResolve && <p className="text-xs text-muted-foreground">{t.by === p.submittedBy ? tr("Only {a} can resolve this thread.", { a: t.by }) : tr("Only {a} or {b} can resolve this thread.", { a: t.by, b: p.submittedBy })}</p>}
+        </div>
+      )}
+    </div>
+  );
+}
+
+export function ThreadView({ p, t, showTarget }: { p: Proposal; t: Thread; showTarget?: boolean }) {
+  const [open, setOpen] = useState(!t.resolved);
   return (
     <div className={cn("rounded-lg border bg-card", t.resolved && "bg-muted/40")} data-testid="thread" data-thread={t.id}>
       <button type="button" className="flex w-full items-center gap-2 px-3 py-2 text-left text-xs text-muted-foreground" onClick={() => setOpen((o) => !o)} aria-expanded={open}>
@@ -56,33 +88,57 @@ export function ThreadView({ p, t, showTarget }: { p: Proposal; t: Thread; showT
         )}
       </button>
       {open && (
-        <div className="grid gap-3 border-t px-3 py-3">
-          {t.comments.map((c, k) => (
-            <div key={k} className="flex gap-2.5">
-              <Person name={c.by} />
-              <div className="min-w-0 flex-1">
-                <div className="text-xs font-semibold">{c.by}</div>
-                <p className="whitespace-pre-wrap break-words text-sm">{inline(c.text)}</p>
-              </div>
-            </div>
-          ))}
-          {reviewOpen(p) && (
-            <div className="grid gap-2">
-              {!t.resolved && <Composer label={tr("Reply")} placeholder={tr("Reply…")} submit={async (text) => !!(await act(p.id, { type: "reply", thread: t.id, text }))} />}
-              {!t.resolved && canResolve && (
-                <div>
-                  <Button size="sm" variant="outline" onClick={() => act(p.id, { type: "resolve", thread: t.id })}>
-                    <CheckCircle2 aria-hidden /> {tr("Resolve thread")}
-                  </Button>
-                </div>
-              )}
-              {!t.resolved && !canResolve && <p className="text-xs text-muted-foreground">{t.by === p.submittedBy ? tr("Only {a} can resolve this thread.", { a: t.by }) : tr("Only {a} or {b} can resolve this thread.", { a: t.by, b: p.submittedBy })}</p>}
-            </div>
-          )}
+        <div className="border-t px-3 py-3">
+          <ThreadBody p={p} t={t} />
         </div>
       )}
     </div>
   );
+}
+
+/** Where a thread points: the intent, feature or proof it is on, or the proposal's prose. */
+export function threadTarget(p: Proposal, on: string): { label: string; to: string } {
+  if (on === "prose") return { label: tr("the proposal"), to: `proposals/${p.id}/conversation` };
+  const it = p.intents.find((i) => i.id === on);
+  if (it) return { label: `${shortId(it.id)} ${it.name}`, to: featurePath(p, it.feature, it.id) };
+  const f = p.features.find((c) => c.feature === on);
+  if (f) return { label: f.name, to: featurePath(p, f.feature) };
+  const pf = p.proofs.find((x) => x.id === on);
+  if (pf) return { label: pf.name, to: pf.intent ? `proposals/${p.id}/proofs/${shortId(pf.intent)}` : `proposals/${p.id}/proofs` };
+  return { label: on, to: `proposals/${p.id}/conversation` };
+}
+
+/** A thread as a comment card of the Conversation's timeline: who started it, on what (a link), and its comments. */
+export function CommentCard({ p, t }: { p: Proposal; t: Thread }) {
+  const target = threadTarget(p, t.on);
+  return (
+    <article className={cn("rounded-xl border bg-card", t.resolved && "bg-muted/40")} data-testid="comment-card" data-thread={t.id}>
+      <header className="flex flex-wrap items-center gap-x-2 gap-y-1 border-b px-4 py-2 text-sm">
+        <Person name={t.by} />
+        <strong data-testid="item-who">{t.by}</strong>
+        <span className="text-muted-foreground">{tr("commented on")}</span>
+        <a className="min-w-0 truncate font-medium hover:underline" href={href(target.to)} data-testid="comment-target">
+          {target.label}
+        </a>
+        {t.resolved && (
+          <span className="ml-auto inline-flex items-center gap-1 text-xs text-proved">
+            <CheckCircle2 className="size-3.5" aria-hidden /> {t.resolvedBy ? tr("Resolved by {name}", { name: t.resolvedBy }) : tr("Resolved")}
+          </span>
+        )}
+      </header>
+      <div className="px-4 py-3">
+        <ThreadBody p={p} t={t} />
+      </div>
+    </article>
+  );
+}
+
+/** The box that ends the Conversation: a new comment on the proposal. */
+export function CommentBox({ p }: { p: Proposal }) {
+  const { act, reviewer } = useWorkspace();
+  if (!reviewOpen(p)) return <p className="text-sm text-muted-foreground">{tr("The review is closed: no new comments.")}</p>;
+  if (!reviewer) return <p className="text-sm text-muted-foreground">{tr("Sign in to comment.")}</p>;
+  return <Composer label={tr("Comment")} placeholder={tr("Comment on the proposal…")} submit={async (text) => !!(await act(p.id, { type: "comment", on: "prose", text }))} />;
 }
 
 /** The threads on one thing (an intent, a feature, the prose), and a button to start one. */

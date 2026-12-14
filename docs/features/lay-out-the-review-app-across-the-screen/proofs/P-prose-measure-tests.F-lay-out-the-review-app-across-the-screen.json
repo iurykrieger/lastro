@@ -1,0 +1,38 @@
+{
+  "id": "P-prose-measure-tests.F-lay-out-the-review-app-across-the-screen",
+  "slug": "prose-measure-tests",
+  "name": "Prose keeps about 75 characters per line",
+  "description": "The Playwright test that checks descriptions and the proposal's text stay within 75 characters per line at 1920 px exists.",
+  "intent": "P-use-the-whole-screen-width.I-04",
+  "model": "layout_tests",
+  "subject": "layout_tests",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "in",
+      "args": [
+        {
+          "var": "in.test"
+        },
+        {
+          "const": "prose-measure"
+        }
+      ]
+    },
+    "ensures": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "out.present"
+        },
+        {
+          "const": true
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

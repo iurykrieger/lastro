@@ -18,8 +18,11 @@ import {
   classify,
   editedPaths,
   isLastroCommand,
+  installedVersion,
   isReviewCommand,
   loadWorkspace,
+  olderThan,
+  repoPluginVersion,
   nextStep,
   notationOf,
   readProposal,
@@ -27,6 +30,7 @@ import {
   renderBoard,
   renderLine,
   renderReview,
+  shellQuote,
   snapshot,
   writeState,
 } from "./lib.mjs";
@@ -36,7 +40,19 @@ const AGENT_NAMES = /--as\s+["']?(claude|codex|agent|assistant|ai|bot)\b/i;
 /** Codex sets PLUGIN_ROOT for plugin hooks (and CLAUDE_PLUGIN_ROOT for compatibility); Claude Code does not. */
 export const harnessOf = (input, env = process.env) => env.LASTRO_HARNESS ?? (env.PLUGIN_ROOT || input.turn_id !== undefined ? "codex" : "claude");
 
-const deny = (reason) => ({ hookSpecificOutput: { hookEventName: "PreToolUse", permissionDecision: "deny", permissionDecisionReason: reason } });
+/**
+ * One line when the installed plugin is older than the one this repository publishes, else null. Hooks reload only in
+ * a new session, so the line says to start one. LASTRO_PLUGIN_ROOT points at another installed copy (tests).
+ */
+export function staleLine(ws, harness, env = process.env) {
+  const installed = installedVersion(env.LASTRO_PLUGIN_ROOT || undefined);
+  const repo = repoPluginVersion(ws.root);
+  if (!installed || !repo || !olderThan(installed, repo)) return null;
+  const update = harness === "codex" ? "Update the lastro plugin in Codex" : "Update it with `claude plugin marketplace update lastro && claude plugin update lastro@lastro`";
+  return `Lastro: the installed plugin is ${installed}, older than this repository's ${repo}. ${update}, then start a new session (hooks reload only there).`;
+}
+
+const denyTool = (reason) => ({ hookSpecificOutput: { hookEventName: "PreToolUse", permissionDecision: "deny", permissionDecisionReason: reason } });
 const ask = (reason) => ({ hookSpecificOutput: { hookEventName: "PreToolUse", permissionDecision: "ask", permissionDecisionReason: reason } });
 
 /**
@@ -185,17 +201,21 @@ export function browserOf(ws, env = process.env) {
   return /desktop/i.test(env.CLAUDE_CODE_ENTRYPOINT ?? "") ? "agent" : "system";
 }
 
-/** Opens the address in the system's default browser (or with LASTRO_OPEN, a command that gets the address as its argument). */
+/**
+ * Opens the address in the system's default browser, or with LASTRO_OPEN, a command that gets the address as its last
+ * argument. That command runs through the platform's shell (cmd.exe on Windows, /bin/sh elsewhere), as the CLI does,
+ * so it needs no sh on the PATH; the address goes quoted, so # ? & reach it intact.
+ */
 export function openInBrowser(url, env = process.env) {
-  const [cmd, ...args] = env.LASTRO_OPEN
-    ? ["sh", "-c", `${env.LASTRO_OPEN} "$0"`, url]
+  const [cmd, args, shell] = env.LASTRO_OPEN
+    ? [`${env.LASTRO_OPEN} ${shellQuote(url)}`, [], true]
     : process.platform === "darwin"
-      ? ["open", url]
+      ? ["open", [url], false]
       : process.platform === "win32"
-        ? ["cmd", "/c", "start", "", url]
-        : ["xdg-open", url];
+        ? ["cmd", ["/c", "start", "", url], false]
+        : ["xdg-open", [url], false];
   try {
-    const r = spawnSync(cmd, args, { stdio: "ignore", timeout: 10_000, windowsHide: true });
+    const r = spawnSync(cmd, args, { shell, stdio: "ignore", timeout: 10_000, windowsHide: true });
     return r.status === 0;
   } catch {
     return false;
@@ -242,7 +262,9 @@ export function handle(event, input, env = process.env) {
       // Once per session (and again after a compaction): the rules and the full board.
       const s = snapshot(ws);
       remember(ws, input, { line: renderLine(s), review: null });
+      const stale = staleLine(ws, harness, env);
       const context = [
+        ...(stale ? [stale, ""] : []),
         "This repository uses Lastro: every change in behavior goes through reviewed intents before any code is written.",
         "Intents are the code review. You are the author: write the proposal, never approve it. The user reviews it like a pull request.",
         "The application is its features (docs/features/); every change is a proposal whose intents add, change or remove them.",
@@ -250,7 +272,7 @@ export function handle(event, input, env = process.env) {
         "",
         renderBoard(s),
       ].join("\n");
-      return { hookSpecificOutput: { hookEventName: event, additionalContext: context } };
+      return { ...(stale ? { systemMessage: stale } : {}), hookSpecificOutput: { hookEventName: event, additionalContext: context } };
     }
     case "UserPromptSubmit": {
       // Every prompt stays in the conversation, so this adds one short line, and only when the board moved since the
@@ -267,12 +289,15 @@ export function handle(event, input, env = process.env) {
       if (tool === "Bash" || tool === "exec_command" || tool === "shell") {
         const cmd = String(input.tool_input?.command ?? "");
         if (!isReviewCommand(cmd)) return {};
-        if (AGENT_NAMES.test(cmd)) return deny("An agent cannot review its own proposal: `--as` must name the person who reviewed it.");
+        if (AGENT_NAMES.test(cmd)) return denyTool("An agent cannot review its own proposal: `--as` must name the person who reviewed it.");
         // The review is the user's: in Claude Code the permission prompt is that click. Codex asks per its approval policy.
         return harness === "claude" ? ask(`Lastro review: this records YOUR review of the intents (like approving a pull request). Allow only if you made this call.\n${cmd}`) : {};
       }
       const paths = editedPaths(input.tool_input);
       if (!paths.length) return {};
+      // Every denied edit ends with the stale-plugin line, so a gate an old copy got wrong says why.
+      const stale = staleLine(ws, harness, env);
+      const deny = (reason) => denyTool(stale ? `${reason}\n\n${stale}` : reason);
       const kinds = paths.map((p) => [p, classify(ws, input.cwd ?? ws.root, p)]);
       const generated = kinds.filter(([, k]) => k === "generated").map(([p]) => p);
       if (generated.length) return deny(`${generated.join(", ")} ${generated.length > 1 ? "are" : "is"} written only by the Lastro CLI. Run the CLI command instead of editing it.`);

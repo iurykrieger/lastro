@@ -1,0 +1,7 @@
+{
+  "model": "ik_facts",
+  "fields": {
+    "in.fact": "enum[\"readme-kinds-table\",\"guide-per-demonstration-kind\",\"docs-kinds\",\"docs-example-runs\",\"ts-kinds\",\"dotnet-kinds\",\"go-kinds\",\"dotnet-prompts-generated\",\"go-prompts-generated\",\"ts-tests\",\"dotnet-tests\",\"go-tests\"]",
+    "out.holds": "bool"
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "name": "ui_hub_first",
+  "inputs": {
+    "hubUp": {
+      "type": "bool",
+      "label": "a hub answers on its port"
+    },
+    "sameRepo": {
+      "type": "bool",
+      "label": "the hub serves this repository"
+    }
+  },
+  "outputs": {
+    "hub": {
+      "type": "bool"
+    },
+    "hubAddress": {
+      "type": "bool"
+    },
+    "ownServer": {
+      "type": "bool"
+    },
+    "printsPid": {
+      "type": "bool"
+    }
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "id": "P-sentence-opens-on-diff.F-review-the-features-a-proposal-changes",
+  "slug": "sentence-opens-on-diff",
+  "name": "The sentence opens on Diff",
+  "description": "Diff is the switch's default position, and no other is.",
+  "intent": "P-compose-demonstrations-by-kind.I-14",
+  "model": "cd_sentence",
+  "subject": "cd_sentence",
+  "check": {
+    "kind": "clause",
+    "ensures": {
+      "op": "iff",
+      "args": [
+        {
+          "var": "out.isDefault"
+        },
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "in.mode"
+            },
+            {
+              "const": "diff"
+            }
+          ]
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "que abre em Diferenças"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

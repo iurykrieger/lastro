@@ -627,6 +627,14 @@
     "dir_quote_tests": {
       "module": "./plugins/lastro/subjects/gate.mjs",
       "export": "dirQuoteTests"
+    },
+    "ui_live_rewatch": {
+      "module": "./sdks/typescript/subjects/ui.mjs",
+      "export": "uiLiveRewatch"
+    },
+    "ui_live_throttle": {
+      "module": "./sdks/typescript/subjects/ui.mjs",
+      "export": "uiLiveThrottle"
     }
   },
   "review": {

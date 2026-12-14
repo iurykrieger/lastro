@@ -1,0 +1,26 @@
+{
+  "name": "ui_live_throttle",
+  "inputs": {
+    "writes": {
+      "type": "enum",
+      "values": [
+        "single",
+        "burst",
+        "steady"
+      ]
+    }
+  },
+  "outputs": {
+    "events": {
+      "type": "int",
+      "min": 0,
+      "max": 10
+    },
+    "firstWithin": {
+      "type": "bool"
+    },
+    "spaced": {
+      "type": "bool"
+    }
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "name": "hub_tests",
+  "inputs": {
+    "test": {
+      "type": "enum",
+      "values": [
+        "home-lists-open-proposals",
+        "worktree-page-reviews"
+      ]
+    }
+  },
+  "outputs": {
+    "present": {
+      "type": "bool"
+    }
+  }
+}

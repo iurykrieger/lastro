@@ -1,0 +1,21 @@
+{
+  "name": "hub_routes",
+  "inputs": {
+    "route": {
+      "type": "enum",
+      "values": [
+        "app",
+        "workspace",
+        "review",
+        "files",
+        "events",
+        "health"
+      ]
+    }
+  },
+  "outputs": {
+    "sameAsSingleServer": {
+      "type": "bool"
+    }
+  }
+}

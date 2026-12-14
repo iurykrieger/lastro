@@ -1,0 +1,21 @@
+{
+  "name": "gh_cmd_args",
+  "inputs": {
+    "gh": {
+      "type": "enum",
+      "values": [
+        "json-active",
+        "old-text",
+        "signed-out"
+      ]
+    }
+  },
+  "outputs": {
+    "argsFixed": {
+      "type": "bool"
+    },
+    "askedToken": {
+      "type": "bool"
+    }
+  }
+}

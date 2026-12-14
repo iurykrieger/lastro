@@ -98,6 +98,58 @@ public class ReviewerTests
         }
     }
 
+    /// <summary>Two folders A and B with these files (a name ending in / is a folder).</summary>
+    private static (string A, string B) Layout(string[] a, string[] b)
+    {
+        var root = Path.Combine(Path.GetTempPath(), "lastro-which-" + Guid.NewGuid().ToString("N")[..8]);
+        var (A, B) = (Path.Combine(root, "A"), Path.Combine(root, "B"));
+        foreach (var (dir, names) in new[] { (A, a), (B, b) })
+        {
+            Directory.CreateDirectory(dir);
+            foreach (var n in names)
+                if (n.EndsWith('/')) Directory.CreateDirectory(Path.Combine(dir, n[..^1])); else File.WriteAllText(Path.Combine(dir, n), "");
+        }
+        return (A, B);
+    }
+
+    [Fact]
+    public void FindOnWindowsPathTakesTheFirstFileAcrossPathFoldersThenPathextExtensions()
+    {
+        const string pathext = ".COM;.EXE;.BAT;.CMD";
+        Func<string, string?> Env(string path, string? ext, string key = "PATH") => k => k == key ? path : k == "PATHEXT" ? ext : null;
+        var (A, B) = Layout(["gh.cmd"], ["gh.exe"]);
+        Assert.Equal(Path.Combine(A, "gh.cmd"), Reviewer.FindOnWindowsPath("gh", Env($"{A};{B}", pathext)));
+        (A, B) = Layout(["gh.exe", "gh.cmd"], []);
+        Assert.Equal(Path.Combine(A, "gh.cmd"), Reviewer.FindOnWindowsPath("gh", Env($"{A};{B}", ".CMD;.EXE")));
+        // Without PATHEXT: .COM, .EXE, .BAT, .CMD.
+        Assert.Equal(Path.Combine(A, "gh.exe"), Reviewer.FindOnWindowsPath("gh", Env($"{A};{B}", null)));
+        // Empty and quoted entries.
+        (A, B) = Layout(["gh.cmd"], []);
+        Assert.Equal(Path.Combine(A, "gh.cmd"), Reviewer.FindOnWindowsPath("gh", Env($";\"{A}\";;", pathext)));
+        // Only files count.
+        (A, B) = Layout(["gh.exe/"], ["gh.exe"]);
+        Assert.Equal(Path.Combine(B, "gh.exe"), Reviewer.FindOnWindowsPath("gh", Env($"{A};{B}", pathext)));
+        (A, B) = Layout([], []);
+        Assert.Equal("", Reviewer.FindOnWindowsPath("gh", Env($"{A};{B}", pathext)));
+    }
+
+    [SkippableFact]
+    public void OnWindowsGHLoginRunsAGhCmdFirstOnPathNotAGhExeLaterOnIt()
+    {
+        Skip.IfNot(OperatingSystem.IsWindows(), "a gh.cmd shim is a Windows thing");
+        var node = Which("node.exe") ?? Which("node");
+        Require(node is not null, "node is not on PATH");
+        var (A, B) = Layout([], []);
+        var js = Path.Combine(A, "gh.js");
+        File.WriteAllText(js, "if (process.argv.includes('--json')) { console.log(JSON.stringify({hosts:{'github.com':[{login:'fixture-login',active:true}]}})); process.exit(0); } process.exit(1);");
+        File.WriteAllText(Path.Combine(A, "gh.cmd"), $"@\"{node}\" \"{js}\" %*\r\n");
+        File.Copy(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.System), "whoami.exe"), Path.Combine(B, "gh.exe"));
+        var saved = Environment.GetEnvironmentVariable("PATH");
+        Environment.SetEnvironmentVariable("PATH", $"{A};{B};{saved}");
+        try { Assert.Equal("fixture-login", Reviewer.GHLogin()); }
+        finally { Environment.SetEnvironmentVariable("PATH", saved); }
+    }
+
     /// <summary>Runs a program in a folder with these variables; its stdout.</summary>
     private static string RunIn(string cwd, Dictionary<string, string> env, string exe, params string[] args)
     {

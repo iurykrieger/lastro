@@ -43,14 +43,54 @@ public static class Reviewer
     /// <summary>The avatar of a GitHub login: GitHub serves it at github.com/&lt;login&gt;.png.</summary>
     public static string GithubAvatar(string login) => $"https://github.com/{Uri.EscapeDataString(login)}.png";
 
+    /// <summary>
+    /// The file Windows' shell runs for <paramref name="cmd"/>: the first PATH folder, in order, holding cmd plus a
+    /// PATHEXT extension, tried in order (.COM;.EXE;.BAT;.CMD without PATHEXT). Empty and quoted entries are fine;
+    /// only files count. "" when none. A port of the TS SDK's findOnWindowsPath.
+    /// </summary>
+    public static string FindOnWindowsPath(string cmd, Func<string, string?> env)
+    {
+        var pathext = env("PATHEXT");
+        var exts = (string.IsNullOrEmpty(pathext) ? ".COM;.EXE;.BAT;.CMD" : pathext).Split(';', StringSplitOptions.RemoveEmptyEntries);
+        foreach (var dir in (env("PATH") ?? "").Split(';').Select(d => d.Replace("\"", "").Trim()).Where(d => d.Length > 0))
+            foreach (var ext in exts)
+            {
+                var file = Path.Combine(dir, cmd + ext.ToLowerInvariant());
+                if (File.Exists(file)) return file;
+            }
+        return "";
+    }
+
     /// <summary>Runs a program and returns its standard output, even when it exits with an error
     /// (<c>gh auth status</c> exits 1 when a token fails to validate, but still prints the account).</summary>
     private static string Run(string exe, params string[] args)
     {
         try
         {
-            var psi = new ProcessStartInfo(exe) { RedirectStandardOutput = true, RedirectStandardError = true, UseShellExecute = false };
-            foreach (var a in args) psi.ArgumentList.Add(a);
+            ProcessStartInfo psi;
+            if (!OperatingSystem.IsWindows())
+            {
+                psi = new ProcessStartInfo(exe);
+                foreach (var a in args) psi.ArgumentList.Add(a);
+            }
+            else
+            {
+                // .NET only appends .exe: run the file Windows' shell would, as the TS SDK does (#92).
+                var file = FindOnWindowsPath(exe, Environment.GetEnvironmentVariable);
+                if (file.Length == 0) return "";
+                if (Regex.IsMatch(file, @"\.(cmd|bat)$", RegexOptions.IgnoreCase))
+                    // ponytail: args joined unescaped: only GHLogin's fixed literals may reach here, never user input.
+                    psi = new ProcessStartInfo(Environment.GetEnvironmentVariable("ComSpec") ?? "cmd.exe") { Arguments = $"/d /s /c \"\"{file}\" {string.Join(' ', args)}\"" };
+                else
+                {
+                    psi = new ProcessStartInfo(file);
+                    foreach (var a in args) psi.ArgumentList.Add(a);
+                }
+            }
+            psi.RedirectStandardOutput = true;
+            psi.RedirectStandardError = true;
+            psi.UseShellExecute = false;
+            psi.CreateNoWindow = true;
             using var p = Process.Start(psi);
             if (p is null) return "";
             var stderr = p.StandardError.ReadToEndAsync();

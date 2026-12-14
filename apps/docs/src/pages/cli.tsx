@@ -395,7 +395,8 @@ $ lastro import ship.lastro-bundle.json          # on the other machine, same co
       <P>
         Prints the reviewer Lastro would use on this machine, its picture and where the name came from, as <C>{"{ reviewer, avatar, source }"}</C>. The
         GitHub CLI is a required dependency, so the reviewer is the account signed in to it: the active github.com account in <C>gh auth status</C>{" "}
-        (<C>github</C>), with its login as the name and its GitHub avatar as the picture. Without one, the reviewer is git's <C>user.name</C> (<C>git</C>),
+        (<C>github</C>), with its login as the name and its GitHub avatar as the picture. On Windows, the <C>gh</C> it runs is the one your terminal
+        would: the first PATH folder holding <C>gh</C> with a PATHEXT extension, so a <C>gh.cmd</C> shim counts. Without one, the reviewer is git's <C>user.name</C> (<C>git</C>),
         and the review app draws the name's initials. <C>LASTRO_REVIEWER</C>, when set, overrides both (<C>env</C>), for tests and CI only. With none, the
         source is <C>none</C>: the review app says to run <C>gh auth login</C> and refuses review actions. No email address and no token is ever asked for,
         printed or recorded. An agent's name (claude, codex, agent, assistant, ai, bot) is printed as found, and the review app refuses every action under it.{" "}

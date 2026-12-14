@@ -9,7 +9,9 @@
  * Nothing else is read: no email address and no token is ever asked for, shown or recorded. An agent's name is not
  * skipped here: the review server refuses every action under it, whatever source gave it.
  */
-import { execFileSync } from "node:child_process";
+import { execFileSync, spawnSync, type ExecFileSyncOptionsWithStringEncoding } from "node:child_process";
+import { statSync } from "node:fs";
+import { join } from "node:path";
 
 /** Names an agent would use. Intents are reviewed by people; the agent is their author, never a reviewer. */
 export const AGENT_NAMES = /^(claude|codex|agent|assistant|ai|bot)$/i;
@@ -41,9 +43,45 @@ export const githubAvatar = (login: string) => `https://github.com/${encodeURICo
 
 const LOGIN = /^[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})$/;
 
+/**
+ * The file Windows' shell runs for `cmd`: the first PATH folder, in order, holding cmd plus a PATHEXT extension, tried
+ * in order (.COM;.EXE;.BAT;.CMD without PATHEXT). Empty and quoted entries are fine; only files count. "" when none.
+ */
+export function findOnWindowsPath(cmd: string, env: Record<string, string | undefined> = process.env): string {
+  const get = (name: string) => env[Object.keys(env).find((k) => k.toUpperCase() === name) ?? name] ?? "";
+  const exts = (get("PATHEXT") || ".COM;.EXE;.BAT;.CMD").split(";").filter(Boolean);
+  for (const dir of get("PATH").split(";").map((d) => d.replace(/"/g, "").trim()).filter(Boolean)) {
+    for (const ext of exts) {
+      const file = join(dir, cmd + ext.toLowerCase());
+      try {
+        if (statSync(file).isFile()) return file;
+      } catch {
+        // Not there.
+      }
+    }
+  }
+  return "";
+}
+
+const OPTIONS: ExecFileSyncOptionsWithStringEncoding = { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"], timeout: 15_000, windowsHide: true };
+
+/**
+ * Runs cmd, on Windows the one its shell would (Node's own lookup skips PATHEXT, so a gh.cmd first on PATH lost to a
+ * gh.exe later on it, #92). A .cmd or .bat runs through cmd.exe, which Node refuses to start one without.
+ */
+function exec(cmd: string, args: string[]): string {
+  if (process.platform !== "win32") return execFileSync(cmd, args, OPTIONS);
+  const file = findOnWindowsPath(cmd);
+  if (!file) return "";
+  if (!/\.(cmd|bat)$/i.test(file)) return execFileSync(file, args, OPTIONS);
+  // ponytail: args are joined unescaped: only the fixed literals of ghLogin may reach here, never user input.
+  const r = spawnSync(process.env.ComSpec ?? "cmd.exe", ["/d", "/s", "/c", `""${file}" ${args.join(" ")}"`], { ...OPTIONS, windowsVerbatimArguments: true });
+  return r.stdout ?? "";
+}
+
 function run(cmd: string, args: string[]): string {
   try {
-    return execFileSync(cmd, args, { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"], timeout: 15_000, windowsHide: true });
+    return exec(cmd, args);
   } catch (e) {
     // `gh auth status` exits 1 when a token fails to validate (offline, expired) but still prints the account.
     const out = (e as { stdout?: string }).stdout;

@@ -879,6 +879,14 @@
     "cv_ui_tests": {
       "module": "./apps/review/subjects/conversation.mjs",
       "export": "cvTests"
+    },
+    "gh_resolution": {
+      "module": "./sdks/typescript/subjects/reviewer.mjs",
+      "export": "ghResolution"
+    },
+    "gh_cmd_args": {
+      "module": "./sdks/typescript/subjects/reviewer.mjs",
+      "export": "ghCmdArgs"
     }
   },
   "review": {

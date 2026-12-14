@@ -1,0 +1,42 @@
+{
+  "id": "P-nothing-below.F-review-the-features-a-proposal-changes",
+  "slug": "nothing-below",
+  "name": "Nothing below the card",
+  "description": "The intent view draws nothing after the card: no prose quote, intent description, behavior panel or whole feature description.",
+  "intent": "P-compose-demonstrations-by-kind.I-13",
+  "model": "cd_facts",
+  "subject": "cd_facts",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "in.fact"
+        },
+        {
+          "const": "nothing-below"
+        }
+      ]
+    },
+    "ensures": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "out.holds"
+        },
+        {
+          "const": true
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "Ao selecionar uma intent aparece um só card",
+    "abaixo do card não há mais nada"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

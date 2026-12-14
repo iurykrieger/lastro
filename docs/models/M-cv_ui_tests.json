@@ -1,0 +1,33 @@
+{
+  "name": "cv_ui_tests",
+  "inputs": {
+    "test": {
+      "type": "enum",
+      "values": [
+        "top-without-review-card",
+        "timeline-one-width",
+        "opening-read-more",
+        "ai-events-panel",
+        "extraction-changes",
+        "stage-milestones",
+        "review-by-person",
+        "decision-card",
+        "comment-cards",
+        "runs-and-comment-box",
+        "sidebar-sections",
+        "pr-stack-line",
+        "stages-in-sidebar",
+        "centered-conversation",
+        "top-bar-language",
+        "content-as-written",
+        "tests-use-project-language",
+        "no-screenshots"
+      ]
+    }
+  },
+  "outputs": {
+    "present": {
+      "type": "bool"
+    }
+  }
+}

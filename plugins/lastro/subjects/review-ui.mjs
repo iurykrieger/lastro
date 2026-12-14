@@ -3,9 +3,9 @@
 // review, and `ui` with an address or a failure, as the model's inputs say; it records each `ui` it is asked for.
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { handle, reviewerLine, waitingItems } from "../scripts/lastro-plugin.mjs";
+import { handle, openInBrowser, reviewerLine, waitingItems } from "../scripts/lastro-plugin.mjs";
 import { loadWorkspace } from "../scripts/lib.mjs";
 
 const STUB = `const fs = require("fs");
@@ -59,6 +59,35 @@ export function reviewUiOpen({ fresh, starts, browser, off }) {
       saysFailed: context.includes("The review UI could not start: the review UI cannot start: no free port") && (out.systemMessage ?? "").includes("The review UI could not start"),
     };
   } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+}
+
+// P-open-command-without-sh: LASTRO_OPEN runs through the platform's shell on any PATH (one with no sh, here) and gets
+// the address intact as one argument. With exeSpaces the command is a script in a folder whose name has a space.
+const ADDRESSES = { plain: "http://127.0.0.1:5175/", hash: "http://127.0.0.1:5175/#/proposals/P-001", query: "http://127.0.0.1:5175/#/proposals/P-001?a=1&b=2" };
+export function openCommand({ shOnPath, address, exeSpaces, exit }) {
+  const root = mkdtempSync(join(tmpdir(), "lastro-open-"));
+  const path = process.env.PATH;
+  try {
+    const got = join(root, "got.json");
+    const record = `require('fs').writeFileSync(process.argv[1], JSON.stringify(process.argv.slice(2))); process.exitCode = ${exit === "zero" ? 0 : 3}`;
+    let cmd = `"${process.execPath}" -e "${record}" "${got}"`;
+    if (exeSpaces) {
+      const win = process.platform === "win32";
+      const bin = join(root, "my opener");
+      mkdirSync(bin);
+      const script = join(bin, win ? "open.cmd" : "open");
+      writeFileSync(script, win ? `@${cmd} %*\r\n` : `#!/bin/sh\nexec ${cmd} "$@"\n`, { mode: 0o755 });
+      cmd = `"${script}"`;
+    }
+    if (!shOnPath) process.env.PATH = dirname(process.execPath); // only node's folder: no sh, on any OS
+    const opened = openInBrowser(ADDRESSES[address], { LASTRO_OPEN: cmd });
+    process.env.PATH = path;
+    const args = existsSync(got) ? JSON.parse(readFileSync(got, "utf8")) : [];
+    return { opened, intact: args.length === 1 && args[0] === ADDRESSES[address] };
+  } finally {
+    process.env.PATH = path;
     rmSync(root, { recursive: true, force: true });
   }
 }

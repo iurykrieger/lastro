@@ -635,6 +635,238 @@
     "ui_live_throttle": {
       "module": "./sdks/typescript/subjects/ui.mjs",
       "export": "uiLiveThrottle"
+    },
+    "prover_warning": {
+      "module": "./sdks/typescript/subjects/cli.mjs",
+      "export": "proverWarning"
+    },
+    "wasm_loader": {
+      "module": "./sdks/typescript/subjects/wasm.mjs",
+      "export": "wasmLoader"
+    },
+    "ports_warning": {
+      "module": "./sdks/typescript/subjects/ui.mjs",
+      "export": "portsWarning"
+    },
+    "plugin_version": {
+      "module": "./plugins/lastro/subjects/version.mjs",
+      "export": "pluginVersion"
+    },
+    "stale_warning": {
+      "module": "./plugins/lastro/subjects/version.mjs",
+      "export": "staleWarning"
+    },
+    "open_command": {
+      "module": "./plugins/lastro/subjects/review-ui.mjs",
+      "export": "openCommand"
+    },
+    "hub_port": {
+      "module": "./sdks/typescript/subjects/hub.mjs",
+      "export": "hubPort"
+    },
+    "hub_worktrees": {
+      "module": "./sdks/typescript/subjects/hub.mjs",
+      "export": "hubWorktrees"
+    },
+    "hub_routes": {
+      "module": "./sdks/typescript/subjects/hub.mjs",
+      "export": "hubRoutes"
+    },
+    "hub_home": {
+      "module": "./sdks/typescript/subjects/hub.mjs",
+      "export": "hubHome"
+    },
+    "ui_hub_first": {
+      "module": "./sdks/typescript/subjects/hub.mjs",
+      "export": "uiHubFirst"
+    },
+    "hub_tests": {
+      "module": "./sdks/typescript/subjects/hub.mjs",
+      "export": "hubTests"
+    },
+    "tool_errors": {
+      "module": "./sdks/typescript/subjects/toolchain.mjs",
+      "export": "toolErrors"
+    },
+    "subject_paths": {
+      "module": "./sdks/typescript/subjects/paths.mjs",
+      "export": "subjectPaths"
+    },
+    "subject_paths_test": {
+      "module": "./sdks/typescript/subjects/paths.mjs",
+      "export": "subjectPathsTest"
+    },
+    "proposal_columns": {
+      "module": "./apps/review/subjects/layout.mjs",
+      "export": "proposalColumns"
+    },
+    "column_resize": {
+      "module": "./apps/review/subjects/layout.mjs",
+      "export": "columnResize"
+    },
+    "layout_tests": {
+      "module": "./apps/review/subjects/layout.mjs",
+      "export": "layoutTests"
+    },
+    "kit_typography": {
+      "module": "./apps/review/subjects/layout.mjs",
+      "export": "kitTypography"
+    },
+    "pr_intent_tone": {
+      "module": "./apps/review/subjects/pull-request.mjs",
+      "export": "intentTone"
+    },
+    "pr_reviewed": {
+      "module": "./apps/review/subjects/pull-request.mjs",
+      "export": "reviewedCount"
+    },
+    "pr_line_owner": {
+      "module": "./apps/review/subjects/pull-request.mjs",
+      "export": "lineOwner"
+    },
+    "pr_proof_result": {
+      "module": "./apps/review/subjects/pull-request.mjs",
+      "export": "proofResult"
+    },
+    "pr_proof_kind": {
+      "module": "./apps/review/subjects/pull-request.mjs",
+      "export": "proofKind"
+    },
+    "pr_payload_order": {
+      "module": "./apps/review/subjects/pull-request.mjs",
+      "export": "payloadOrder"
+    },
+    "pr_first_pass": {
+      "module": "./apps/review/subjects/pull-request.mjs",
+      "export": "firstPassed"
+    },
+    "pr_ui_tests": {
+      "module": "./apps/review/subjects/pull-request.mjs",
+      "export": "prTests"
+    },
+    "pr_global_target": {
+      "module": "./sdks/typescript/subjects/demonstrate.mjs",
+      "export": "globalTarget"
+    },
+    "pr_global_stale": {
+      "module": "./sdks/typescript/subjects/demonstrate.mjs",
+      "export": "globalStale"
+    },
+    "pr_demo_file": {
+      "module": "./sdks/typescript/subjects/demonstrate.mjs",
+      "export": "demonstrationFile"
+    },
+    "pr_demo_store": {
+      "module": "./sdks/typescript/subjects/demonstrate.mjs",
+      "export": "demonstrationStore"
+    },
+    "pr_request_changes": {
+      "module": "./sdks/typescript/subjects/demonstrate.mjs",
+      "export": "requestChanges"
+    },
+    "pr_intent_sentence": {
+      "module": "./sdks/typescript/subjects/demonstrate.mjs",
+      "export": "intentSentence"
+    },
+    "pr_sdk_facts": {
+      "module": "./sdks/typescript/subjects/demonstrate.mjs",
+      "export": "sdkFacts"
+    },
+    "ik_extract_kinds": {
+      "module": "./sdks/typescript/subjects/kinds.mjs",
+      "export": "extractKinds"
+    },
+    "ik_kind_requires": {
+      "module": "./sdks/typescript/subjects/kinds.mjs",
+      "export": "kindRequires"
+    },
+    "ik_required": {
+      "module": "./sdks/typescript/subjects/kinds.mjs",
+      "export": "required"
+    },
+    "ik_request": {
+      "module": "./sdks/typescript/subjects/kinds.mjs",
+      "export": "request"
+    },
+    "ik_missing_guide": {
+      "module": "./sdks/typescript/subjects/kinds.mjs",
+      "export": "missingGuide"
+    },
+    "ik_refuse": {
+      "module": "./sdks/typescript/subjects/kinds.mjs",
+      "export": "refuse"
+    },
+    "ik_global": {
+      "module": "./sdks/typescript/subjects/kinds.mjs",
+      "export": "globalTarget"
+    },
+    "ik_review_marks": {
+      "module": "./apps/review/subjects/kinds.mjs",
+      "export": "reviewMarks"
+    },
+    "ik_ui_tests": {
+      "module": "./apps/review/subjects/kinds.mjs",
+      "export": "uiTests"
+    },
+    "ik_facts": {
+      "module": "./sdks/typescript/subjects/kinds.mjs",
+      "export": "facts"
+    },
+    "cd_views": {
+      "module": "./apps/review/subjects/compose.mjs",
+      "export": "views"
+    },
+    "cd_diagram_marks": {
+      "module": "./apps/review/subjects/compose.mjs",
+      "export": "diagramMarks"
+    },
+    "cd_diagram_panes": {
+      "module": "./apps/review/subjects/compose.mjs",
+      "export": "diagramPanes"
+    },
+    "cd_json_diff": {
+      "module": "./apps/review/subjects/compose.mjs",
+      "export": "jsonDiff"
+    },
+    "cd_csv_diff": {
+      "module": "./apps/review/subjects/compose.mjs",
+      "export": "csvDiff"
+    },
+    "cd_api_header": {
+      "module": "./apps/review/subjects/compose.mjs",
+      "export": "apiHeader"
+    },
+    "cd_terminal": {
+      "module": "./apps/review/subjects/compose.mjs",
+      "export": "terminal"
+    },
+    "cd_examples": {
+      "module": "./apps/review/subjects/compose.mjs",
+      "export": "examples"
+    },
+    "cd_sentence": {
+      "module": "./apps/review/subjects/compose.mjs",
+      "export": "sentence"
+    },
+    "cd_facts": {
+      "module": "./apps/review/subjects/compose.mjs",
+      "export": "facts"
+    },
+    "cd_ui_tests": {
+      "module": "./apps/review/subjects/compose.mjs",
+      "export": "uiTests"
+    },
+    "cv_review_actions": {
+      "module": "./apps/review/subjects/conversation.mjs",
+      "export": "cvReviewActions"
+    },
+    "cv_extraction_delta": {
+      "module": "./apps/review/subjects/conversation.mjs",
+      "export": "cvExtractionDelta"
+    },
+    "cv_ui_tests": {
+      "module": "./apps/review/subjects/conversation.mjs",
+      "export": "cvTests"
     }
   },
   "review": {

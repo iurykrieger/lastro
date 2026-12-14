@@ -1,0 +1,32 @@
+{
+  "name": "cd_diagram_marks",
+  "inputs": {
+    "element": {
+      "type": "enum",
+      "values": [
+        "node",
+        "edge"
+      ]
+    },
+    "inBefore": {
+      "type": "bool"
+    },
+    "inAfter": {
+      "type": "bool"
+    }
+  },
+  "outputs": {
+    "drawn": {
+      "type": "bool"
+    },
+    "mark": {
+      "type": "enum",
+      "values": [
+        "added",
+        "removed",
+        "same",
+        "none"
+      ]
+    }
+  }
+}

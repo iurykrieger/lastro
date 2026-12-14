@@ -1,0 +1,27 @@
+{
+  "name": "cd_examples",
+  "inputs": {
+    "view": {
+      "type": "enum",
+      "values": [
+        "rows",
+        "all"
+      ]
+    },
+    "row": {
+      "type": "enum",
+      "values": [
+        "changed",
+        "unchanged"
+      ]
+    }
+  },
+  "outputs": {
+    "shown": {
+      "type": "bool"
+    },
+    "marked": {
+      "type": "bool"
+    }
+  }
+}

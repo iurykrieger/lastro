@@ -1,0 +1,45 @@
+{
+  "id": "P-runs-grid-tests.F-follow-proof-runs",
+  "slug": "runs-grid-tests",
+  "name": "The grid of proofs by run",
+  "description": "The Playwright tests that read each proof's first passing run and attempts, and its state in every run, exist.",
+  "intent": "P-review-like-a-pull-request.I-38",
+  "model": "pr_ui_tests",
+  "subject": "pr_ui_tests",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "in",
+      "args": [
+        {
+          "var": "in.test"
+        },
+        {
+          "const": "runs-tab"
+        },
+        {
+          "const": "proofs-tab"
+        }
+      ]
+    },
+    "ensures": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "out.present"
+        },
+        {
+          "const": true
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "A grid of proofs by run marks each proof's result in each run",
+    "the run in which it first passed"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

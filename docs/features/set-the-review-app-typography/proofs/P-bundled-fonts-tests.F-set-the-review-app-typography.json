@@ -1,0 +1,38 @@
+{
+  "id": "P-bundled-fonts-tests.F-set-the-review-app-typography",
+  "slug": "bundled-fonts-tests",
+  "name": "No font is loaded from the network",
+  "description": "The Playwright test that checks the page loads Inter and JetBrains Mono from the app itself, with no font from the network, and every id in the mono font exists.",
+  "intent": "P-use-the-whole-screen-width.I-07",
+  "model": "layout_tests",
+  "subject": "layout_tests",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "in",
+      "args": [
+        {
+          "var": "in.test"
+        },
+        {
+          "const": "bundled-fonts"
+        }
+      ]
+    },
+    "ensures": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "out.present"
+        },
+        {
+          "const": true
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

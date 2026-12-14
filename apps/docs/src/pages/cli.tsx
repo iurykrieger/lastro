@@ -1,5 +1,7 @@
 import { A, C, Callout, Code, CodeTabs, DataTable, H1, H2, H3, Lead, P, Ul } from "@/components/doc";
 import { OUT, PROOF, SHOW, STREAM, FEATURE } from "@/content/outputs";
+import { KINDS } from "@/content/kinds";
+import kindsTs from "../../examples/shipping/kinds.ts?raw";
 
 // ---------------------------------------------------------------------------
 // Commands
@@ -52,6 +54,12 @@ export function CliOverview() {
                                                 resolve <T> | rewrite <F> <after> | recombine <F> [instructions]
                                                 after the proof run: signoff <I> [<screenshot>..] | request-changes <I> <note>
                                                 accept <U> | reference <screenshot>
+  demonstrate <P> [--intents I-05,I-07] [--setup] [--skip I-05,..]
+                                                ask the calling agent (always by handoff) to build each intent's
+                                                demonstrations and each feature's global one under
+                                                .lastro/demonstrations/<P>/, with the steps it tried; --intents tries
+                                                those again, --setup sets the repository's tools up first, --skip
+                                                marks failed ones as skipped
   derive <P>                                    derive the pending proofs of the approved intents
   derive --features [F-charge-shipping,F-checkout]               derive proofs straight from the established features (default:
                                                 every feature with no passed proof) into each feature's proofs/
@@ -72,7 +80,11 @@ export function CliOverview() {
                                                 (env, claude, codex, git or none), as JSON
   ui [<P>] [--port N]                           serve the review UI on 127.0.0.1 (first free port from 5175, or
                                                 the running one: .lastro/plugin/ui.json) and print the proposal's
-                                                page as { url, pid }; it stops after 30 minutes without a request
+                                                page as { url, pid }; it stops after 30 minutes without a request.
+                                                When the repository's persistent server answers on 5170, it prints
+                                                the page there instead ({ url, pid, hub: true })
+  ui --hub [--port N]                           the repository's persistent server, in the foreground: 127.0.0.1:5170,
+                                                every git worktree with a .lastro/ at /w/<folder>/, never idles
 
   <P> is a proposal id (P-shipping-fee) or slug; without it, the latest open proposal.
   --dir <path>          workspace (default .lastro)
@@ -169,6 +181,58 @@ $ lastro review P-shipping-fee --as ana recombine F-charge-shipping "keep the wo
         a <C>reference</C>. Until every sign-off and acceptance is in, the proposal is not proved.
       </P>
 
+      <H2>demonstrate</H2>
+      <P>
+        Asks the calling agent to build demonstrations of the proposal's intents, so that reviewers see each change before and after: a Screenshot, a Recording,
+        a Flowchart, a Sequence, a State machine, Data, Examples, Terminal output or an API contract. It is no AI step of Lastro and never runs on{" "}
+        <C>--llm anthropic</C>: like a handoff, it writes a <C>demonstrate</C> request and exits 3; the agent builds the files under{" "}
+        <C>.lastro/demonstrations/&lt;P&gt;/</C> with the repository's own means, answers with each demonstration's kind, files and every step it tried (whether it
+        worked and what was missing), and runs the command again. Lastro checks the answer (a file outside that folder is refused) and keeps it. Once every
+        intent of a feature has a built demonstration, the next round asks for the feature's global one; trying an intent again marks that global one stale.
+      </P>
+      <P>
+        Exit 0 when every demonstration is built (status <C>demonstrated</C>), 1 when one could not be built (<C>needs-setup</C>, with the command that sets the
+        tools up). <C>--intents</C> tries those intents again, <C>--setup</C> asks the agent to set the missing tools up first, <C>--skip</C> marks the failed ones
+        as skipped. The review app shows them on each intent.
+      </P>
+
+      <H3 id="intent-kinds">Intent kinds and required demonstrations</H3>
+      <P>
+        Extraction gives every intent one or more <em>kinds</em>, from a fixed list Lastro defines, and the intent's hash covers them. Each kind requires one type
+        of demonstration; an intent's required demonstrations are the union of what its kinds require, and an intent without kinds (extracted before kinds
+        existed) requires none. A reviewer who amends an intent can change its kinds too (<C>review &lt;P&gt; --as &lt;name&gt; amend &lt;I&gt; &lt;text&gt; --kinds ui,logic</C>).
+        A repository adds no kind and changes nothing they require: it only says how it builds each demonstration.
+      </P>
+      <DataTable
+        head={["Kind", "The intent changes", "Requires"]}
+        rows={[
+          [<C>ui</C>, "how a screen looks", "Screenshot"],
+          [<C>flow</C>, "how a person moves from one step or screen to another", "Recording"],
+          [<C>data</C>, "the shape of a file, schema or payload", "Data"],
+          [<C>logic</C>, "a rule, or the output for given inputs", "Examples"],
+          [<C>lifecycle</C>, "the states something goes through", "State machine"],
+          [<C>integration</C>, "a dependency, or an exchange with another part or system", "Sequence"],
+          [<C>api</C>, "a request or a response", "API contract"],
+          [<C>command</C>, "what a command prints", "Terminal"],
+          [<C>tests</C>, "the tests", "Terminal"],
+        ]}
+      />
+      <P>
+        How to build each type is the repository's business, written in its <em>guides folder</em>: one <C>D-&lt;type&gt;.md</C> per demonstration type, in{" "}
+        <C>docs/demonstrations/</C> unless <C>.lastro/config.json</C> names another (<C>{`{ "demonstrations": { "guides": "docs/demos" } }`}</C>). The{" "}
+        <C>demonstrate</C> request gives each intent its <C>kinds</C> and <C>required</C> demonstrations, and the guide of each required type. A guide that does
+        not exist is marked <C>missing</C>, and <C>--setup</C> asks the agent to write it before building. Lastro refuses an answer that leaves an intent without
+        a demonstration of a required type (built, or failed with the steps that show why), and asks for a feature's global demonstration only once every
+        intent has its required ones built. In the review app, a required demonstration never generated is a tab with a red X, and its intent has a red mark in
+        the Changes menu.
+      </P>
+      <Code lang="ts" title="apps/docs/examples/shipping/kinds.ts" code={kindsTs} />
+      <Code
+        lang="json"
+        title="requiredFor(['ui', 'logic', 'tests', 'command']), then guidesFor(P-001) with I-01 logic, I-04 ui and only examples.md"
+        code={JSON.stringify(KINDS, null, 2)}
+      />
+
       <H2>derive</H2>
       <P>
         Derives the pending proofs of the approved and amended intents (AI step), each a clause or a scenario naming its model and subject. Refuses while the
@@ -246,7 +310,10 @@ $ lastro-go prove P-shipping-fee --cmd "python3 decide.py" --prover ./target/rel
       <Code lang="json" title="lastro prove P-shipping-fee ./shipping-buggy.mjs · stdout · exit 1" code={OUT.notProved} />
       <P>
         The TypeScript CLI runs the Rust prover from <C>wasm/lastro_core.wasm</C> when it was built; the Go and .NET CLIs use the <C>lastro-prove</C> binary. Either
-        way, <C>enginesAgree</C> in the output says whether both engines gave every proof the same verdict.
+        way, <C>enginesAgree</C> in the output says whether both engines gave every proof the same verdict. When the prover is missing, <C>enginesAgree</C> is{" "}
+        <C>null</C> and <C>prove</C>, <C>prove --features</C> and <C>regress</C> add a <C>warnings</C> list to the final object (never to a <C>--stream</C> event)
+        saying how to build it: <C>npm run wasm</C> for TypeScript (<C>LASTRO_WASM</C> points at another file), <C>cargo build --release -p lastro-core --bin
+        lastro-prove</C> or <C>LASTRO_PROVE</C> for Go and .NET.
       </P>
 
       <H3>Streaming a run</H3>
@@ -358,7 +425,11 @@ export function CliWorkspace() {
 │   ├── P-shipping-fee.json             the proposal: intents, review, proofs, last run (propose … prove)
 │   ├── P-shipping-fee.receipt.md       the receipt for the pull request (prove, apply)
 │   ├── P-shipping-fee.runs.jsonl       every prove run, one JSON line each (prove)
-│   └── P-shipping-fee.stages.jsonl     every change of stage, one JSON line each
+│   ├── P-shipping-fee.stages.jsonl     every change of stage, one JSON line each
+│   └── P-shipping-fee.demonstrations.json  its demonstrations and the steps tried (demonstrate)
+├── demonstrations/                     not versioned: generated again on demand
+│   ├── setup.json                      the repository's demonstration tools and their status (demonstrate)
+│   └── P-shipping-fee/…                the files the agent built for P-shipping-fee's demonstrations
 ├── docs/
 │   └── P-shipping-fee/F-charge-shipping/I-01/before/…   the before and after snapshots of each intent (propose, prove, snapshot)
 └── llm/
@@ -375,7 +446,7 @@ export function CliWorkspace() {
       <DataTable
         head={["File", "Written by", "Contents"]}
         rows={[
-          [<C>.lastro/config.json</C>, <C>init</C>, <><C>{`{ subjects, review: { approvals, submitterCanApprove }, drivers?, smt?: { command, timeoutMs }, docs?, language? }`}</C>; see <A to="runtime/drivers">drivers</A>. <C>docs</C> names the versioned folder (default <C>docs</C>); <C>language</C> is a BCP 47 tag (default <C>en-US</C>, set with <C>config language</C>)</>],
+          [<C>.lastro/config.json</C>, <C>init</C>, <><C>{`{ subjects, review: { approvals, submitterCanApprove }, drivers?, smt?: { command, timeoutMs }, docs?, language?, demonstrations?: { guides } }`}</C>; see <A to="runtime/drivers">drivers</A>. <C>docs</C> names the versioned folder (default <C>docs</C>), <C>demonstrations.guides</C> the guides folder (default <C>docs/demonstrations</C>); <C>language</C> is a BCP 47 tag (default <C>en-US</C>, set with <C>config language</C>)</>],
           [<C>docs/models/M-&lt;name&gt;.json</C>, <><C>init</C>, <C>apply</C></>, "one model the proofs are written over"],
           [<C>docs/features/index.json</C>, <C>apply</C>, <><C>{`{ features: [{ id, slug, name, surfaces, dependsOn }] }`}</C>: the feature map</>],
           [<C>docs/features/&lt;slug&gt;/F-&lt;slug&gt;.json</C>, <C>apply</C>, <><C>{`{ id, slug, name, description, history }`}</C>: the application, one folder per feature. Features are flat: a feature folder never holds another feature</>],
@@ -388,6 +459,9 @@ export function CliWorkspace() {
           [<C>.lastro/proposals/P-&lt;slug&gt;.runs.jsonl</C>, <C>prove</C>, <>one line per run: <C>{`{ run, at, commit?, dirty?, ok, outcomes, regressions, replacedStillPass, unproved, enginesAgree? }`}</C>. Nothing hashes it</>],
           [<C>.lastro/proposals/P-&lt;slug&gt;.stages.jsonl</C>, <>any command that writes the proposal</>, <>one line each time its <A to="concepts/proposals">stage</A> changes: <C>{`{ stage, outcome?, closed, at, back? }`}</C>. Nothing hashes it</>],
           [<C>.lastro/docs/&lt;P&gt;/&lt;feature&gt;/&lt;intent&gt;/before|after/</C>, <><C>propose</C>, <C>prove</C>, <C>snapshot</C></>, <>screenshots, contracts, data structure and examples, hashed in the proposal; generated again on demand, never committed (see <A to="runtime/evidence">evidence</A>)</>],
+          [<C>.lastro/proposals/P-&lt;slug&gt;.demonstrations.json</C>, <C>demonstrate</C>, <><C>{`{ proposal, demonstrations: [{ intent, feature, kind, title, status, before, after, rows, tools, steps, stale? }] }`}</C>; <C>intent</C> is empty for a feature's global demonstration. Nothing hashes it, and it is never committed</>],
+          [<C>.lastro/demonstrations/setup.json</C>, <C>demonstrate</C>, <><C>{`{ tools: [{ id, name, status, note }] }`}</C>: the repository's demonstration tools (ready, missing or unknown)</>],
+          [<C>.lastro/demonstrations/&lt;P&gt;/</C>, <>the calling agent, through <C>demonstrate</C></>, "the files of a proposal's demonstrations; generated again on demand, never committed"],
           [<C>.lastro/llm/*.json</C>, <>handoff, and the calling agent</>, "AI requests and their answers"],
         ]}
       />
@@ -461,7 +535,7 @@ export function CliLlm() {
         head={["Field", "Contents"]}
         rows={[
           [<C>instructions</C>, "What to do: act as the system, read the user message, write only a JSON value matching the schema to the answer path, then run the same command again."],
-          [<C>step</C>, <><C>extract</C> (intents from prose, or recombining a feature's description) or <C>derive</C> (proofs)</>],
+          [<C>step</C>, <><C>extract</C> (intents from prose, or recombining a feature's description), <C>derive</C> (proofs), or <C>demonstrate</C> (the calling agent builds demonstrations; no AI step of Lastro)</>],
           [<C>system</C>, "The step's system prompt, identical in every SDK."],
           [<C>user</C>, "The data: the prose and the features with their proofs, or the models and the approved intents."],
           [<C>schema</C>, "The JSON Schema the answer must match."],

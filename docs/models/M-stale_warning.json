@@ -1,0 +1,48 @@
+{
+  "name": "stale_warning",
+  "inputs": {
+    "stale": {
+      "type": "bool"
+    },
+    "harness": {
+      "type": "enum",
+      "values": [
+        "claude",
+        "codex"
+      ]
+    },
+    "event": {
+      "type": "enum",
+      "values": [
+        "session-start",
+        "denied-edit"
+      ]
+    }
+  },
+  "outputs": {
+    "warned": {
+      "type": "bool"
+    },
+    "first": {
+      "type": "bool"
+    },
+    "atEnd": {
+      "type": "bool"
+    },
+    "systemMessage": {
+      "type": "bool"
+    },
+    "versions": {
+      "type": "bool"
+    },
+    "updateCommand": {
+      "type": "bool"
+    },
+    "newSession": {
+      "type": "bool"
+    },
+    "denied": {
+      "type": "bool"
+    }
+  }
+}

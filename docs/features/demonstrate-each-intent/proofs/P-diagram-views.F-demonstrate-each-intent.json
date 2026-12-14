@@ -1,0 +1,90 @@
+{
+  "id": "P-diagram-views.F-demonstrate-each-intent",
+  "slug": "diagram-views",
+  "name": "Diagrams offer side by side, unified, after only and code",
+  "description": "A flowchart, sequence, statechart demonstration offers exactly the views side, unified, after, code, and opens on side.",
+  "intent": "P-compose-demonstrations-by-kind.I-01",
+  "model": "cd_views",
+  "subject": "cd_views",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "in",
+      "args": [
+        {
+          "var": "in.kind"
+        },
+        {
+          "const": "flowchart"
+        },
+        {
+          "const": "sequence"
+        },
+        {
+          "const": "statechart"
+        }
+      ]
+    },
+    "ensures": {
+      "op": "and",
+      "args": [
+        {
+          "op": "iff",
+          "args": [
+            {
+              "var": "out.offered"
+            },
+            {
+              "op": "in",
+              "args": [
+                {
+                  "var": "in.view"
+                },
+                {
+                  "const": "side"
+                },
+                {
+                  "const": "unified"
+                },
+                {
+                  "const": "after"
+                },
+                {
+                  "const": "code"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "op": "iff",
+          "args": [
+            {
+              "var": "out.first"
+            },
+            {
+              "op": "eq",
+              "args": [
+                {
+                  "var": "in.view"
+                },
+                {
+                  "const": "side"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "diagramas ganham código",
+    "as visualizações que fazem sentido nele",
+    "com a primeira aberta por padrão"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

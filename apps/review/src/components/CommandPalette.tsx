@@ -32,7 +32,7 @@ export function CommandPalette() {
     const features = data?.features ?? [];
     return [
       { heading: t("Proposals"), icon: FileText, entries: proposals.map((p): Entry => ({ id: p.id, name: p.name, to: `proposals/${p.id}` })) },
-      { heading: t("Intents"), icon: ListChecks, entries: proposals.flatMap((p) => p.intents.map((i): Entry => ({ id: i.id, name: i.name, to: `proposals/${p.id}/changes?intent=${i.id}` }))) },
+      { heading: t("Intents"), icon: ListChecks, entries: proposals.flatMap((p) => p.intents.map((i): Entry => ({ id: i.id, name: i.name, to: `proposals/${p.id}/features/${i.id}` }))) },
       { heading: t("Features"), icon: SquareStack, entries: features.map((u): Entry => ({ id: u.id, name: u.name, to: `features/${u.id}` })) },
       {
         heading: t("Proofs"),

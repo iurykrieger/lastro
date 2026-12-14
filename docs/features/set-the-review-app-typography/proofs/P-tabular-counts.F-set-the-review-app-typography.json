@@ -1,0 +1,38 @@
+{
+  "id": "P-tabular-counts.F-set-the-review-app-typography",
+  "slug": "tabular-counts",
+  "name": "Counts use tabular figures",
+  "description": "The kit's tokens set tabular figures on tables and counts.",
+  "intent": "P-use-the-whole-screen-width.I-08",
+  "model": "kit_typography",
+  "subject": "kit_typography",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "in",
+      "args": [
+        {
+          "var": "in.fact"
+        },
+        {
+          "const": "tabular-counts"
+        }
+      ]
+    },
+    "ensures": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "out.holds"
+        },
+        {
+          "const": true
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

@@ -1,0 +1,33 @@
+{
+  "name": "prover_warning",
+  "inputs": {
+    "command": {
+      "type": "enum",
+      "values": [
+        "prove",
+        "prove-features",
+        "regress"
+      ]
+    },
+    "prover": {
+      "type": "bool"
+    },
+    "stream": {
+      "type": "bool"
+    }
+  },
+  "outputs": {
+    "warned": {
+      "type": "bool"
+    },
+    "namesFix": {
+      "type": "bool"
+    },
+    "streamWarns": {
+      "type": "bool"
+    },
+    "crosschecked": {
+      "type": "bool"
+    }
+  }
+}

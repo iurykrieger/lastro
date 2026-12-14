@@ -60,25 +60,20 @@ test("an intent's view holds its sentence, demonstrations and review; its proofs
   await expect(page.getByTestId("intent-view").getByRole("button", { name: "Comment" })).toBeVisible();
 });
 
-// Iury (P-021, D1): the card grows with the stage checklist, so it may be taller than the heading; it still sits
-// beside the heading, starts at its top and is wider than tall.
-test("the review status card sits beside the header, wider than tall", async ({ page }) => {
-  for (const [width, url] of [
-    [1920, "#/proposals/P-002"],
-    [1280, "#/proposals/P-002/changes"],
-    [1920, "#/proposals/P-001"],
-  ] as const) {
-    await at(page, width, url);
-    const card = (await page.getByTestId("review-box").boundingBox())!;
-    const heading = (await page.getByTestId("proposal-heading").boundingBox())!;
-    expect(card.width, `${width} ${url}`).toBeGreaterThan(card.height);
-    expect(Math.abs(card.y - heading.y)).toBeLessThanOrEqual(2);
+// P-conversation (I-01, I-09): the review card left the top; it is the Conversation's sidebar, right of the timeline
+// on a wide screen and above it below 1024 px.
+test("the review card is the Conversation's sidebar: beside the timeline when wide, above it when narrow", async ({ page }) => {
+  for (const width of [1280, 1920]) {
+    await at(page, width, "#/proposals/P-002");
+    const card = (await page.getByTestId("conversation-sidebar").boundingBox())!;
+    const timeline = (await page.getByTestId("timeline").boundingBox())!;
+    expect(card.x, `${width}`).toBeGreaterThan(timeline.x + timeline.width - 1);
+    await expect(page.getByTestId("proposal-header").getByTestId("review-box")).toHaveCount(0);
   }
-  // Below 1024 px it sits under the header, across the width.
   await at(page, 390, "#/proposals/P-002");
-  const card = (await page.getByTestId("review-box").boundingBox())!;
-  const heading = (await page.getByTestId("proposal-heading").boundingBox())!;
-  expect(card.y).toBeGreaterThanOrEqual(heading.y + heading.height - 1);
+  const card = (await page.getByTestId("conversation-sidebar").boundingBox())!;
+  const timeline = (await page.getByTestId("timeline").boundingBox())!;
+  expect(card.y + card.height).toBeLessThanOrEqual(timeline.y + 1);
 });
 
 test("pages fill the window's width beside a sidebar on the left, instead of a centered column", async ({ page }) => {
@@ -145,7 +140,8 @@ test("the border between the side menu and the content can be dragged, and its w
 test("prose keeps a line length of about 75 characters, whatever the column's width", async ({ page }) => {
   await at(page, 1920, "#/proposals/P-002");
   const checks = await page.evaluate(() => {
-    const els = [document.querySelector("[data-testid=prose] .measure"), document.querySelector("header .measure")].filter(Boolean) as HTMLElement[];
+    // The Conversation's prose uses its card's whole width (P-conversation I-11); the header's description keeps the measure.
+    const els = [document.querySelector("header .measure")].filter(Boolean) as HTMLElement[];
     return els.map((el) => {
       const probe = document.createElement("span");
       probe.style.cssText = "position:absolute;visibility:hidden;white-space:pre";
@@ -157,7 +153,7 @@ test("prose keeps a line length of about 75 characters, whatever the column's wi
       return { width: el.getBoundingClientRect().width, limit };
     });
   });
-  expect(checks).toHaveLength(2);
+  expect(checks).toHaveLength(1);
   for (const c of checks) expect(c.width).toBeLessThanOrEqual(c.limit + 1);
   await at(page, 1920, "#/proposals/P-002/features/I-01");
   // The intent's card: the feature's sentence, read before or after, keeps the same measure.

@@ -1,0 +1,51 @@
+{
+  "model": "stage_step_back",
+  "subject": "stage_step_back",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "from": "implementing",
+        "via": "re-extraction"
+      },
+      "after": {
+        "stage": "in-review",
+        "back": true,
+        "logged": true
+      }
+    },
+    {
+      "input": {
+        "from": "implementing",
+        "via": "derivation"
+      },
+      "after": {
+        "stage": "in-review",
+        "back": true,
+        "logged": true
+      }
+    },
+    {
+      "input": {
+        "from": "testing",
+        "via": "re-extraction"
+      },
+      "after": {
+        "stage": "in-review",
+        "back": true,
+        "logged": true
+      }
+    },
+    {
+      "input": {
+        "from": "testing",
+        "via": "derivation"
+      },
+      "after": {
+        "stage": "in-review",
+        "back": true,
+        "logged": true
+      }
+    }
+  ]
+}

@@ -3,7 +3,7 @@
  * that gave F-001 its regression proof, and one open proposal (P-002) under a two-reviewer policy where
  * the submitter (ana) does not count. Every test starts from a fresh copy.
  */
-import { mkdirSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, readdirSync, rmSync, utimesSync, writeFileSync } from "node:fs";
 import { deflateSync } from "node:zlib";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -54,6 +54,8 @@ Free shipping now starts at 150 instead of 100, because margins on small orders 
 Express shipping is never free, whatever the total.
 
 The checkout shows an estimate of the shipping fee before the customer pays.
+
+## Open question
 
 We have not decided whether the estimate rounds to whole units.`;
 
@@ -705,10 +707,14 @@ export function resetWorkspace() {
     writeJson(ws.proposalPath(p), p);
     writeFileSync(ws.proposalPath(p, ".md"), p.prose);
   }
-  for (const t of handoffs()) {
-    writeJson(join(WORK_DIR, "llm", `${t.id}.request.json`), t.request);
+  // Each request at its own time, a minute apart, so the Conversation dates the AI steps in the order they ran.
+  handoffs().forEach((t, k) => {
+    const request = join(WORK_DIR, "llm", `${t.id}.request.json`);
+    writeJson(request, t.request);
     if (t.answer) writeJson(join(WORK_DIR, "llm", `${t.id}.answer.json`), t.answer);
-  }
+    const at = new Date(Date.UTC(2026, 10, 11, 9, k));
+    utimesSync(request, at, at);
+  });
   for (const [path, content] of Object.entries(EVIDENCE_FILES)) {
     mkdirSync(dirname(join(WORK_DIR, path)), { recursive: true });
     writeFileSync(join(WORK_DIR, path), content);
@@ -748,9 +754,19 @@ export function handoffs(): { id: string; request: Record<string, unknown>; answ
     decisions: [],
     notPromised: p2.notPromised,
   };
+  // P-002 extracted again after a prose edit: I-01 and I-02 as they were, I-03 reworded, one intent new.
+  const again = { ...extract, user: `${extract.user}\n` };
+  const second = {
+    ...answer,
+    intents: [
+      ...answer.intents.map((i) => (i.slug === p2.intents[2]!.slug ? { ...i, description: `${i.description} It rounds to cents.` } : i)),
+      { ...answer.intents[2]!, slug: "estimate-with-taxes", name: "The estimate includes taxes", description: "The shipping estimate includes taxes." },
+    ],
+  };
   const proofs = { proofs: p4.proofs.map((x) => ({ intent: x.intent, slug: x.slug, name: x.name, description: x.description, model: x.model, subject: x.subject, kind: x.check.kind })), decisions: [] };
   return [
     { id: id(extract), request: { instructions: "Act as the system described in \"system\".", ...extract }, answer },
+    { id: id(again), request: { instructions: "Act as the system described in \"system\".", ...again }, answer: second },
     { id: id(derive), request: { instructions: "Act as the system described in \"system\".", ...derive }, answer: proofs },
   ];
 }

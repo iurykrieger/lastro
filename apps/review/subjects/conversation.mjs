@@ -59,7 +59,7 @@ const TESTS = {
   "decision-card": [CONVERSATION, "a decision is a card with its name on top, its question, radio options with Recommended and an Answer button; answered, it shows the option and who chose it", [/Decision D1/, /getByRole\("radio"/, /Recommended/, /name: "Answer"/, /chose/]],
   "comment-cards": [CONVERSATION, "comments are cards at the timeline's width, with avatar, name and a link to what they are on", [/comment-card/, /avatar|person/, /href/]],
   "runs-and-comment-box": [CONVERSATION, "each proof run is a dated event that leads to the Runs tab, and the timeline ends in a comment box", [/run-event/, /runs\$/, /comment-box/, /last\(\)/]],
-  "sidebar-sections": [CONVERSATION, "the sidebar stays in place and holds Reviewers, Stage, Kinds, Features and Implementation, split by dividers", [/sticky/, /Reviewers/, /Stage/, /Kinds/, /Features/, /Implementation/, /separator/]],
+  "sidebar-sections": [CONVERSATION, "the sidebar stays in place and holds Reviewers, Stage, Kinds, Features and Implementation, split by dividers", [/sticky/, /Reviewers/, /Stage/, /Kinds/, /Features/, /Implementation/, /sidebar-divider/]],
   "pr-stack-line": [CONVERSATION, "Implementation shows the stack of pull requests as one line of linked nodes, in stack order", [/pr-stack/, /pr-line/, /https:\/\/github\.com\/acme\/shop\/pull\/41/]],
   "stages-in-sidebar": [CONVERSATION, "the stages are a vertical list joined by lines in the sidebar's Stage section, not in the top", [/sidebar-stage/, /stage-steps/, /stage-line/, /proposal-header/]],
   "centered-conversation": [CONVERSATION, "the timeline and the sidebar sit together, centered up to 80rem, while the other tabs keep the window's width", [/1280/, /1920/, /center/, /features/]],

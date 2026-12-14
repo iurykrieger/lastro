@@ -97,3 +97,42 @@ seletor de cada revisor.
 - **I-12** modify `F-review-a-proposal-like-a-pull-request` (approved): Testes Playwright cobrem o topo, a linha do tempo e os seus itens, o painel do pedido e da resposta e cada seção da barra da direita.
 - **I-13** modify `F-review-a-proposal-like-a-pull-request` (approved): A barra do topo perde o seletor de idioma de cada revisor; as palavras do app seguem o idioma do projeto, escolhido no topo para todos, e o que as pessoas e a IA escreveram fica como foi escrito, a menos que o revisor peça a tradução.
 - **I-14** modify `F-review-a-proposal-like-a-pull-request` (approved): Os testes Playwright passam a trocar o idioma das palavras do app pelo idioma do projeto, não por um seletor de cada revisor.
+
+## Applied
+
+- modify `F-review-a-proposal-like-a-pull-request`
+- modify `F-follow-proposal-stages`
+- modify `F-lay-out-the-review-app-across-the-screen`
+
+Proofs:
+
+- `P-top-without-review-card-tests.F-review-a-proposal-like-a-pull-request`
+- `P-timeline-tests.F-review-a-proposal-like-a-pull-request`
+- `P-opening-read-more-tests.F-review-a-proposal-like-a-pull-request`
+- `P-ai-events-tests.F-review-a-proposal-like-a-pull-request`
+- `P-new-intents-counted.F-review-a-proposal-like-a-pull-request`
+- `P-changed-intents-counted.F-review-a-proposal-like-a-pull-request`
+- `P-unchanged-intents-counted.F-review-a-proposal-like-a-pull-request`
+- `P-stage-milestone-tests.F-review-a-proposal-like-a-pull-request`
+- `P-amended-by-who-amended.F-review-a-proposal-like-a-pull-request`
+- `P-approved-by-every-approver.F-review-a-proposal-like-a-pull-request`
+- `P-rejected-by-who-rejected.F-review-a-proposal-like-a-pull-request`
+- `P-open-thread-requests-changes.F-review-a-proposal-like-a-pull-request`
+- `P-listed-only-when-acted.F-review-a-proposal-like-a-pull-request`
+- `P-review-and-decision-tests.F-review-a-proposal-like-a-pull-request`
+- `P-comment-card-tests.F-review-a-proposal-like-a-pull-request`
+- `P-runs-and-comment-box-tests.F-review-a-proposal-like-a-pull-request`
+- `P-sidebar-tests.F-review-a-proposal-like-a-pull-request`
+- `P-stages-in-sidebar-tests.F-follow-proposal-stages`
+- `P-centered-conversation-tests.F-lay-out-the-review-app-across-the-screen`
+- `P-conversation-suite.F-review-a-proposal-like-a-pull-request`
+- `P-top-bar-language-tests.F-review-a-proposal-like-a-pull-request`
+- `P-content-as-written-tests.F-review-a-proposal-like-a-pull-request`
+- `P-page-tests-in-project-language.F-review-a-proposal-like-a-pull-request`
+- `P-tests-use-project-language.F-review-a-proposal-like-a-pull-request`
+
+Replaced:
+
+- `P-header-tests.F-review-a-proposal-like-a-pull-request`
+- `P-language-keeps-content-tests.F-review-a-proposal-like-a-pull-request`
+- `P-pull-request-page-tests.F-review-a-proposal-like-a-pull-request`

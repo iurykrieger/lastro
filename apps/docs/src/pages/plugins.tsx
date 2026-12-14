@@ -219,7 +219,10 @@ $ LASTRO_DIR=../shop/.lastro npm run review   # any other workspace`} />
             "Proposals",
             "Every proposal with its status, how many intents are settled, what blocks it, and how many intents wait for you. Search its text and intents, and filter by stage, waiting for me, submitter and feature; each choice shows its count, and the filters stay in the address, so a link shares the same list. Press / to search.",
           ],
-          ["Conversation", "The prose, the decisions to answer, the threads, and what the proposal does not promise."],
+          [
+            "Conversation",
+            "Like a pull request's conversation: one timeline of what happened, each item saying who and when. The proposal's opening (its prose up to the end of the first section, with Read more, and what it does not promise), each AI step as a short event (a new extraction says how many intents are new, changed and unchanged; the request and answer open in a side panel), each stage the proposal entered as a dated milestone, the review actions grouped by person, the decisions to answer, the comments, the proof runs, and a box to comment. Beside it, a sticky sidebar holds the reviewers, the stage list, the kinds, the features and the stack of pull requests.",
+          ],
           [
             "Changes",
             "Like a pull request's files: a side menu of the features the proposal changes, each with its intents and a dot for where its review stands. A feature shows its description before and after as a line diff, one sentence per line, and one demonstration of the whole feature once every intent has its own. An intent shows only its sentence of the feature before and after, the words of the prose it came from, its demonstrations and the actions Comment, Amend, Request changes and Approve.",
@@ -263,7 +266,7 @@ $ LASTRO_DIR=../shop/.lastro npm run review   # any other workspace`} />
       </P>
       <P>
         Reviews sent from a translated page are recorded for the original text as always. The proposal also notes, under <C>readInTranslation</C>, who reviewed
-        it in translation and from which language into which, outside the hash, so approving never depends on a translation. The review box shows that note.
+        it in translation and from which language into which, outside the hash, so approving never depends on a translation. The Conversation's sidebar shows that note under Reviewers.
       </P>
 
       <H2>Evidence for each intent</H2>

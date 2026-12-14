@@ -1,7 +1,6 @@
 import { appendFileSync, existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect, test, type Browser, type Page } from "@playwright/test";
-import { createChat } from "@shadcn/helpers/ai-sdk";
 import { MACHINE_PORTS, REVIEWER_PORTS, WORK_DIR, handoffs, resetWorkspace } from "./fixture";
 import { reviewProposal } from "../../../sdks/typescript/src/index.ts";
 import { openWorkspace } from "../../../sdks/typescript/src/workspace.ts";
@@ -225,7 +224,7 @@ test("decisions are answered, and threads are resolved only by their author or t
   const d = page.getByTestId("decision");
   await d.getByRole("radio", { name: /Round up/ }).click();
   await d.getByRole("button", { name: "Answer" }).click();
-  await expect(d).toContainText("Answered by carla");
+  await expect(d).toContainText("carla chose this option");
   await expect(d).toContainText("→ Round up");
   expect(proposalOnDisk().decisions[0]).toMatchObject({ chosen: 1, answeredBy: "carla" });
 
@@ -235,9 +234,9 @@ test("decisions are answered, and threads are resolved only by their author or t
   await expect(t1).toContainText("Before discounts.");
   await expect(t1).toContainText("Only bruno or ana can resolve this thread.");
 
-  await page.getByRole("button", { name: "Comment on the prose" }).click();
-  await page.getByLabel("Start thread").fill("Should the estimate include taxes?");
-  await page.getByRole("button", { name: "Start thread" }).click();
+  const box = page.getByTestId("comment-box");
+  await box.getByLabel("Comment").fill("Should the estimate include taxes?");
+  await box.getByRole("button", { name: "Comment" }).click();
   await expect(page.locator('[data-thread="T2"]')).toContainText("Should the estimate include taxes?");
 
   await reviewAs(page, "ana");
@@ -253,6 +252,8 @@ test("once every intent, decision and thread is settled, the proposal is approve
   await page.getByRole("tab", { name: /^Changes/ }).click();
   await expect(page).toHaveURL(/#\/proposals\/P-002\/features$/);
   for (const id of ["I-01", "I-02", "I-03"]) await (await openIntent(page, id)).getByRole("button", { name: "Approve" }).click();
+  // The review card is the Conversation's sidebar.
+  await page.getByRole("tab", { name: /^Conversation/ }).click();
   await expect(page.getByTestId("review-box")).toContainText("3 items block approval");
 
   const carla = await newReviewer(browser, "carla");
@@ -260,6 +261,7 @@ test("once every intent, decision and thread is settled, the proposal is approve
   await expect(carla.page.getByTestId("reviewed-count")).toContainText("You reviewed 3 of 3 intents");
   await expect(carla.page.getByTestId("flash")).toContainText("P-002 is approved");
   await expect(page.getByTestId("proposal-status")).toHaveText("Approved");
+  await page.getByRole("tab", { name: /^Conversation/ }).click();
   await expect(page.getByTestId("review-box")).toContainText("Approved: the intents are the brief");
   expect(proposalOnDisk()).toMatchObject({ status: "approved", supersedes: ["P-001.PF-01"] });
   expect(proposalOnDisk().hash).toMatch(/^sha256:/);
@@ -542,47 +544,6 @@ test.describe("navigation", () => {
   });
 });
 
-test.describe("AI transcript", () => {
-  test("the proposal page shows extraction as a conversation of requests and answers, each quote linked to its intent", async ({ page }) => {
-    const errors = watchErrors(page);
-    // The conversation the page must show, scripted with the @shadcn/helpers AI SDK helper: no model, no network.
-    const [extract] = handoffs();
-    const expected = createChat({ now: new Date(0) })
-      .user(`Extract the intents (${extract!.id})`)
-      .assistant("Proposed 3 intents.")
-      .get();
-    await page.goto("#/proposals/P-002");
-    const transcript = page.getByTestId("transcript");
-    await expect(transcript.getByTestId("transcript-request")).toHaveCount(expected.filter((m) => m.role === "user").length);
-    await expect(transcript.getByTestId("transcript-answer")).toHaveCount(expected.filter((m) => m.role === "assistant").length);
-    await expect(transcript.getByTestId("transcript-request").first()).toContainText(expected[0]!.parts[0]!.type === "text" ? expected[0]!.parts[0]!.text : "");
-    await expect(transcript.getByTestId("transcript-answer").first()).toContainText("Proposed 3 intents.");
-    // The request itself opens in place.
-    await transcript.getByText(`Extract the intents (${extract!.id})`).click();
-    await expect(transcript.getByTestId("transcript-request").first()).toContainText("<prose>");
-    // Each quote goes to its intent, opened beside the list.
-    await expect(transcript.getByTestId("transcript-intent")).toHaveCount(3);
-    await transcript.getByTestId("transcript-quote").filter({ hasText: "Express shipping is never free, whatever the total." }).click();
-    await expect(page).toHaveURL(/#\/proposals\/P-002\/features\/P-002\.I-02$/);
-    await expectOpenIntent(page, "P-002.I-02");
-    expect(errors).toEqual([]);
-  });
-
-  test("derivation shows the proofs the AI proposed", async ({ page }) => {
-    await page.goto("#/proposals/P-005");
-    const transcript = page.getByTestId("transcript");
-    await expect(transcript.getByTestId("transcript-request")).toContainText("Derive the proofs");
-    await expect(transcript.getByTestId("transcript-proof")).toHaveCount(3);
-    await expect(transcript.getByTestId("transcript-proof").first()).toContainText("Free above 150");
-  });
-
-  test("without the handoff files, the section says the transcript stays on the machine that ran the proposal", async ({ page }) => {
-    await page.goto("#/proposals/P-003");
-    await expect(page.getByTestId("transcript-absent")).toContainText("stay in .lastro/llm/ on the machine that ran the proposal");
-    await expect(page.getByTestId("transcript")).toHaveCount(0);
-  });
-});
-
 test.describe("evidence", () => {
   test("during review an intent shows its place in the feature map and only its before snapshots", async ({ page }) => {
     await page.goto("#/proposals/P-002/proofs/I-01");
@@ -799,6 +760,9 @@ test.describe("translate earlier texts (P-022)", () => {
     // The card shows the intent's name, translated; its description stays in the proposal.
     await expect(intent(page, "I-01")).toContainText("«en»");
     await intent(page, "I-01").getByRole("button", { name: "Approve" }).click();
+    await expect(intent(page, "I-01").getByTestId("approvals")).toContainText("carla");
+    // The note is in the review card, the Conversation's sidebar.
+    await page.getByRole("tab", { name: /^Conversation/ }).click();
     await expect(page.getByTestId("read-in-translation")).toContainText("carla reviewed it in a machine translation from pt-BR into en-US");
 
     const after = proposalOnDisk();
@@ -873,6 +837,8 @@ test.describe("stages (P-017)", () => {
     await page.goto("#/proposals/P-003");
     await node(page, "in-review").getByRole("button").first().click();
     await expect(page).toHaveURL(/#\/proposals\/P-003\/features$/);
+    // The stages are in the Conversation's sidebar (P-conversation I-10).
+    await page.goto("#/proposals/P-003");
     await node(page, "testing").getByRole("button").first().click();
     await expect(page).toHaveURL(/#\/proposals\/P-003\/proofs$/);
     await expect(page.getByTestId("proofs-intent")).toBeVisible();

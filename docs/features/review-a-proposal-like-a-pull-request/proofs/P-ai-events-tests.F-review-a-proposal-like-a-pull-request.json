@@ -1,0 +1,45 @@
+{
+  "id": "P-ai-events-tests.F-review-a-proposal-like-a-pull-request",
+  "slug": "ai-events-tests",
+  "name": "Os eventos de IA e o painel lateral têm seus testes",
+  "description": "Os testes Playwright que checam cada passo de IA como um evento curto, o que mudou numa nova extração e o pedido e a resposta só no painel lateral existem.",
+  "intent": "P-conversation-like-a-pull-request.I-04",
+  "model": "cv_ui_tests",
+  "subject": "cv_ui_tests",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "in",
+      "args": [
+        {
+          "var": "in.test"
+        },
+        {
+          "const": "ai-events-panel"
+        },
+        {
+          "const": "extraction-changes"
+        }
+      ]
+    },
+    "ensures": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "out.present"
+        },
+        {
+          "const": true
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "Cada passo de IA vira um evento curto em palavras simples, uma nova extração diz o que mudou",
+    "o JSON do pedido e da resposta só abre num painel lateral"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

@@ -1,9 +1,9 @@
 {
-  "id": "P-pull-request-page-tests.F-review-a-proposal-like-a-pull-request",
-  "slug": "pull-request-page-tests",
-  "name": "The pull-request page has its Playwright tests",
-  "description": "The Playwright tests for tabs and addresses, the language switch, the reviewer's avatar and the feature wording exist, and none writes a screenshot.",
-  "intent": "P-review-like-a-pull-request.I-07",
+  "id": "P-page-tests-in-project-language.F-review-a-proposal-like-a-pull-request",
+  "slug": "page-tests-in-project-language",
+  "name": "A página da proposta tem seus testes, no idioma do projeto",
+  "description": "Os testes Playwright da página da proposta (abas e endereços, revisor no topo, palavras e pills, sem capturas de tela) existem sem o seletor de cada revisor.",
+  "intent": "P-conversation-like-a-pull-request.I-14",
   "model": "pr_ui_tests",
   "subject": "pr_ui_tests",
   "check": {
@@ -16,9 +16,6 @@
         },
         {
           "const": "tabs-and-addresses"
-        },
-        {
-          "const": "language-switch"
         },
         {
           "const": "reviewer-header"
@@ -45,8 +42,11 @@
     "assumptions": []
   },
   "because": [
-    "open each tab by clicking and by address, reload, switch the language",
-    "check that no page says \"use case\""
+    "Os testes Playwright",
+    "não por um seletor de cada revisor"
+  ],
+  "replaces": [
+    "P-pull-request-page-tests.F-review-a-proposal-like-a-pull-request"
   ],
   "status": "passed",
   "verdict": "proved",

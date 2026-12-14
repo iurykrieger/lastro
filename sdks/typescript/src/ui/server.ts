@@ -66,6 +66,8 @@ export interface HandoffTurn {
   system: string;
   user: string;
   answer?: unknown;
+  /** When this machine wrote the request (its file's time): the Conversation dates the AI step with it. */
+  at?: string;
 }
 
 /** What the app loads from the workspace. */
@@ -174,7 +176,7 @@ export function transcriptsOf(dir: string, proposals: Proposal[]): Record<string
     .sort((a, b) => a.mtime - b.mtime || a.id.localeCompare(b.id));
   for (const p of proposals) {
     const mine = turns.filter((t) => t.user.includes(`<prose>\n${p.prose.trim()}\n</prose>`) || t.user.includes(`"${p.id}.I-`));
-    if (mine.length) out[p.id] = mine.map(({ mtime: _, ...t }) => t);
+    if (mine.length) out[p.id] = mine.map(({ mtime, ...t }) => ({ ...t, at: new Date(mtime).toISOString() }));
   }
   return out;
 }

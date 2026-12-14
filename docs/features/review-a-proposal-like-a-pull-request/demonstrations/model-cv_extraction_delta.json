@@ -1,0 +1,10 @@
+{
+  "model": "cv_extraction_delta",
+  "fields": {
+    "in.a": "enum[\"new\",\"same\",\"changed\"]",
+    "in.b": "enum[\"new\",\"same\",\"changed\"]",
+    "out.added": "int[0..2]",
+    "out.changed": "int[0..2]",
+    "out.same": "int[0..2]"
+  }
+}

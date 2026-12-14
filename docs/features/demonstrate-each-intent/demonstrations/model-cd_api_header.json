@@ -1,0 +1,13 @@
+{
+  "model": "cd_api_header",
+  "fields": {
+    "in.body": "enum[\"same\",\"changed\"]",
+    "in.method": "bool",
+    "in.path": "bool",
+    "in.status": "bool",
+    "out.bodyMark": "enum[\"changed\",\"same\"]",
+    "out.methodMarked": "bool",
+    "out.pathMarked": "bool",
+    "out.statusMarked": "bool"
+  }
+}

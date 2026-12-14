@@ -1,0 +1,60 @@
+{
+  "id": "P-sentence-diff-both.F-review-the-features-a-proposal-changes",
+  "slug": "sentence-diff-both",
+  "name": "Diff shows both sentences",
+  "description": "For a modified sentence, Diff shows the before and the after.",
+  "intent": "P-compose-demonstrations-by-kind.I-14",
+  "model": "cd_sentence",
+  "subject": "cd_sentence",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "and",
+      "args": [
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "in.mode"
+            },
+            {
+              "const": "diff"
+            }
+          ]
+        },
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "in.change"
+            },
+            {
+              "const": "modify"
+            }
+          ]
+        }
+      ]
+    },
+    "ensures": {
+      "op": "and",
+      "args": [
+        {
+          "var": "out.before"
+        },
+        {
+          "var": "out.after"
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "um seletor Antes, Depois e Diferenças",
+    "A frase da feature no card",
+    "um seletor Antes, Depois e Diferenças",
+    "um seletor Antes, Depois e Diferenças"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

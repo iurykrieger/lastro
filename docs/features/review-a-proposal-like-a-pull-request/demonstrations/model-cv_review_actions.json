@@ -1,0 +1,13 @@
+{
+  "model": "cv_review_actions",
+  "fields": {
+    "in.place": "enum[\"none\",\"first\",\"later\"]",
+    "in.status": "enum[\"proposed\",\"approved\",\"amended\",\"rejected\"]",
+    "in.thread": "enum[\"none\",\"open\",\"resolved\"]",
+    "out.amended": "bool",
+    "out.approved": "bool",
+    "out.listed": "bool",
+    "out.rejected": "bool",
+    "out.requested": "bool"
+  }
+}

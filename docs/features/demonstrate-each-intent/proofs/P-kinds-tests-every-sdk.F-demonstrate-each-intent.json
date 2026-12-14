@@ -1,0 +1,48 @@
+{
+  "id": "P-kinds-tests-every-sdk.F-demonstrate-each-intent",
+  "slug": "kinds-tests-every-sdk",
+  "name": "Every SDK tests kinds",
+  "description": "Each SDK has a test of kinds in extraction, required demonstrations, the refusal of an incomplete answer and missing guides.",
+  "intent": "P-intent-kinds.I-14",
+  "model": "ik_facts",
+  "subject": "ik_facts",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "in",
+      "args": [
+        {
+          "var": "in.fact"
+        },
+        {
+          "const": "ts-tests"
+        },
+        {
+          "const": "dotnet-tests"
+        },
+        {
+          "const": "go-tests"
+        }
+      ]
+    },
+    "ensures": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "out.holds"
+        },
+        {
+          "const": true
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "os seus testes conferem os kinds na extração, as obrigatórias, a recusa de uma resposta incompleta e os guias que faltam",
+    "os seus testes conferem os kinds na extração"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

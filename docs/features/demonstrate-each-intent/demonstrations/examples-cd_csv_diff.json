@@ -1,0 +1,43 @@
+{
+  "model": "cd_csv_diff",
+  "subject": "cd_csv_diff",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "row": "same"
+      },
+      "after": {
+        "rowMarked": false,
+        "cellMarked": false
+      }
+    },
+    {
+      "input": {
+        "row": "cell-changed"
+      },
+      "after": {
+        "rowMarked": true,
+        "cellMarked": true
+      }
+    },
+    {
+      "input": {
+        "row": "added"
+      },
+      "after": {
+        "rowMarked": true,
+        "cellMarked": false
+      }
+    },
+    {
+      "input": {
+        "row": "removed"
+      },
+      "after": {
+        "rowMarked": true,
+        "cellMarked": false
+      }
+    }
+  ]
+}

@@ -1,0 +1,84 @@
+{
+  "id": "P-data-api-views.F-demonstrate-each-intent",
+  "slug": "data-api-views",
+  "name": "Data and API contract offer diff, side by side and text",
+  "description": "A data, api demonstration offers exactly the views diff, side, text, and opens on diff.",
+  "intent": "P-compose-demonstrations-by-kind.I-01",
+  "model": "cd_views",
+  "subject": "cd_views",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "in",
+      "args": [
+        {
+          "var": "in.kind"
+        },
+        {
+          "const": "data"
+        },
+        {
+          "const": "api"
+        }
+      ]
+    },
+    "ensures": {
+      "op": "and",
+      "args": [
+        {
+          "op": "iff",
+          "args": [
+            {
+              "var": "out.offered"
+            },
+            {
+              "op": "in",
+              "args": [
+                {
+                  "var": "in.view"
+                },
+                {
+                  "const": "diff"
+                },
+                {
+                  "const": "side"
+                },
+                {
+                  "const": "text"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "op": "iff",
+          "args": [
+            {
+              "var": "out.first"
+            },
+            {
+              "op": "eq",
+              "args": [
+                {
+                  "var": "in.view"
+                },
+                {
+                  "const": "diff"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "Dados e Contrato da API ganham diferenças e texto",
+    "as visualizações que fazem sentido nele",
+    "com a primeira aberta por padrão"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

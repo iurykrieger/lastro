@@ -1,0 +1,54 @@
+{
+  "id": "P-amended-by-who-amended.F-review-a-proposal-like-a-pull-request",
+  "slug": "amended-by-who-amended",
+  "name": "Uma emenda conta para quem emendou",
+  "description": "Uma pessoa aparece com uma intent emendada se e só se foi ela quem a emendou (a primeira aprovação de uma intent emendada).",
+  "intent": "P-conversation-like-a-pull-request.I-06",
+  "model": "cv_review_actions",
+  "subject": "cv_review_actions",
+  "check": {
+    "kind": "clause",
+    "ensures": {
+      "op": "iff",
+      "args": [
+        {
+          "var": "out.amended"
+        },
+        {
+          "op": "and",
+          "args": [
+            {
+              "op": "eq",
+              "args": [
+                {
+                  "var": "in.status"
+                },
+                {
+                  "const": "amended"
+                }
+              ]
+            },
+            {
+              "op": "eq",
+              "args": [
+                {
+                  "var": "in.place"
+                },
+                {
+                  "const": "first"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "as ações de revisão aparecem agrupadas por pessoa"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

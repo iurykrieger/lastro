@@ -1,0 +1,37 @@
+{
+  "model": "pr_demo_store",
+  "subject": "pr_demo_store",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "round": "built"
+      },
+      "after": {
+        "outside": 0,
+        "set": true,
+        "setup": true
+      }
+    },
+    {
+      "input": {
+        "round": "failed"
+      },
+      "after": {
+        "outside": 0,
+        "set": true,
+        "setup": true
+      }
+    },
+    {
+      "input": {
+        "round": "setup"
+      },
+      "after": {
+        "outside": 0,
+        "set": true,
+        "setup": true
+      }
+    }
+  ]
+}

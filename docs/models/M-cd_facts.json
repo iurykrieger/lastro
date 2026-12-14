@@ -1,0 +1,28 @@
+{
+  "name": "cd_facts",
+  "inputs": {
+    "fact": {
+      "type": "enum",
+      "values": [
+        "mermaid-in-kit",
+        "mermaid-lazy",
+        "mermaid-offline",
+        "mermaid-theme",
+        "kit-compositions",
+        "review-picks-by-kind",
+        "data-guide-path",
+        "docs-views",
+        "one-card",
+        "nothing-below",
+        "card-dividers",
+        "card-footer-actions",
+        "quote-kept"
+      ]
+    }
+  },
+  "outputs": {
+    "holds": {
+      "type": "bool"
+    }
+  }
+}

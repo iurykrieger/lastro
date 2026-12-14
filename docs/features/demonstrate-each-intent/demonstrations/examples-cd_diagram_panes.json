@@ -1,0 +1,106 @@
+{
+  "model": "cd_diagram_panes",
+  "subject": "cd_diagram_panes",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "after": "none",
+        "before": "none"
+      },
+      "after": {
+        "blank": false,
+        "beforeShows": "missing",
+        "afterShows": "missing"
+      }
+    },
+    {
+      "input": {
+        "after": "none",
+        "before": "valid"
+      },
+      "after": {
+        "blank": false,
+        "beforeShows": "drawing",
+        "afterShows": "missing"
+      }
+    },
+    {
+      "input": {
+        "after": "none",
+        "before": "invalid"
+      },
+      "after": {
+        "blank": false,
+        "beforeShows": "error",
+        "afterShows": "missing"
+      }
+    },
+    {
+      "input": {
+        "after": "valid",
+        "before": "none"
+      },
+      "after": {
+        "blank": false,
+        "beforeShows": "missing",
+        "afterShows": "drawing"
+      }
+    },
+    {
+      "input": {
+        "after": "valid",
+        "before": "valid"
+      },
+      "after": {
+        "blank": false,
+        "beforeShows": "drawing",
+        "afterShows": "drawing"
+      }
+    },
+    {
+      "input": {
+        "after": "valid",
+        "before": "invalid"
+      },
+      "after": {
+        "blank": false,
+        "beforeShows": "error",
+        "afterShows": "drawing"
+      }
+    },
+    {
+      "input": {
+        "after": "invalid",
+        "before": "none"
+      },
+      "after": {
+        "blank": false,
+        "beforeShows": "missing",
+        "afterShows": "error"
+      }
+    },
+    {
+      "input": {
+        "after": "invalid",
+        "before": "valid"
+      },
+      "after": {
+        "blank": false,
+        "beforeShows": "drawing",
+        "afterShows": "error"
+      }
+    },
+    {
+      "input": {
+        "after": "invalid",
+        "before": "invalid"
+      },
+      "after": {
+        "blank": false,
+        "beforeShows": "error",
+        "afterShows": "error"
+      }
+    }
+  ]
+}

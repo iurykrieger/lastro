@@ -1,0 +1,42 @@
+{
+  "name": "cd_diagram_panes",
+  "inputs": {
+    "before": {
+      "type": "enum",
+      "values": [
+        "none",
+        "valid",
+        "invalid"
+      ]
+    },
+    "after": {
+      "type": "enum",
+      "values": [
+        "none",
+        "valid",
+        "invalid"
+      ]
+    }
+  },
+  "outputs": {
+    "blank": {
+      "type": "bool"
+    },
+    "beforeShows": {
+      "type": "enum",
+      "values": [
+        "drawing",
+        "error",
+        "missing"
+      ]
+    },
+    "afterShows": {
+      "type": "enum",
+      "values": [
+        "drawing",
+        "error",
+        "missing"
+      ]
+    }
+  }
+}

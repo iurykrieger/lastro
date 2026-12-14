@@ -1,0 +1,76 @@
+{
+  "id": "P-only-after-side.F-demonstrate-each-intent",
+  "slug": "only-after-side",
+  "name": "A diagram with only an after side",
+  "description": "With no before file, the after drawing shows and the before side says it does not exist.",
+  "intent": "P-compose-demonstrations-by-kind.I-04",
+  "model": "cd_diagram_panes",
+  "subject": "cd_diagram_panes",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "and",
+      "args": [
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "in.before"
+            },
+            {
+              "const": "none"
+            }
+          ]
+        },
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "in.after"
+            },
+            {
+              "const": "valid"
+            }
+          ]
+        }
+      ]
+    },
+    "ensures": {
+      "op": "and",
+      "args": [
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "out.afterShows"
+            },
+            {
+              "const": "drawing"
+            }
+          ]
+        },
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "out.beforeShows"
+            },
+            {
+              "const": "missing"
+            }
+          ]
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "um diagrama com um lado só",
+    "um diagrama com um lado só",
+    "mostra o desenho que existe",
+    "diz que o outro lado não existe"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

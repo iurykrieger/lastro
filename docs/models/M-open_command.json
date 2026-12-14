@@ -1,0 +1,40 @@
+{
+  "name": "open_command",
+  "inputs": {
+    "shOnPath": {
+      "type": "bool",
+      "label": "an sh is on the PATH"
+    },
+    "address": {
+      "type": "enum",
+      "values": [
+        "plain",
+        "hash",
+        "query"
+      ],
+      "label": "what the address carries (nothing special, a #fragment, or ?a=1&b=2)"
+    },
+    "exeSpaces": {
+      "type": "bool",
+      "label": "the command starts with a quoted executable whose path has spaces"
+    },
+    "exit": {
+      "type": "enum",
+      "values": [
+        "zero",
+        "nonzero"
+      ],
+      "label": "the command's exit code"
+    }
+  },
+  "outputs": {
+    "opened": {
+      "type": "bool",
+      "label": "the hook counts the browser as opened"
+    },
+    "intact": {
+      "type": "bool",
+      "label": "the command received exactly the address, as one argument"
+    }
+  }
+}

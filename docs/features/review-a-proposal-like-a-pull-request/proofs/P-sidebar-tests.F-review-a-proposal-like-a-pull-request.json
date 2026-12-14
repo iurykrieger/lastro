@@ -1,0 +1,45 @@
+{
+  "id": "P-sidebar-tests.F-review-a-proposal-like-a-pull-request",
+  "slug": "sidebar-tests",
+  "name": "A barra da direita tem seus testes",
+  "description": "Os testes Playwright que checam a barra fixa com Revisores, Estágio, Kinds, Features e Implementação separados por divisórias, e a stack de PRs numa linha em ordem, existem.",
+  "intent": "P-conversation-like-a-pull-request.I-09",
+  "model": "cv_ui_tests",
+  "subject": "cv_ui_tests",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "in",
+      "args": [
+        {
+          "var": "in.test"
+        },
+        {
+          "const": "sidebar-sections"
+        },
+        {
+          "const": "pr-stack-line"
+        }
+      ]
+    },
+    "ensures": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "out.present"
+        },
+        {
+          "const": true
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "A barra da direita da Conversa fica fixa e reúne, separados por divisórias, Revisores, Estágio, Kinds, Features e Implementação.",
+    "A visão de implementação precisa estar preparada para exibir uma stack de pull requests (PR stacks do github) com seus respectivos links e a ordem da stack em uma linha de PRs"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

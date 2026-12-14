@@ -1,0 +1,45 @@
+{
+  "id": "P-sentences-in-every-sdk.F-extract-intents",
+  "slug": "sentences-in-every-sdk",
+  "name": "Go and .NET record and hash the sentences as TypeScript does",
+  "description": "The Go and .NET SDKs' cross-checks compare recorded sentences, refusals and hashes with the TypeScript SDK's.",
+  "intent": "P-review-like-a-pull-request.I-42",
+  "model": "pr_sdk_facts",
+  "subject": "pr_sdk_facts",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "in",
+      "args": [
+        {
+          "var": "in.fact"
+        },
+        {
+          "const": "sentences-go"
+        },
+        {
+          "const": "sentences-dotnet"
+        }
+      ]
+    },
+    "ensures": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "out.holds"
+        },
+        {
+          "const": true
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "identically in the TypeScript, Go and .NET SDKs",
+    "the intent's hash covers them"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

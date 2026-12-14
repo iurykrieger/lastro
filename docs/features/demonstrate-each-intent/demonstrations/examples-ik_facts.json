@@ -1,0 +1,103 @@
+{
+  "model": "ik_facts",
+  "subject": "ik_facts",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "fact": "readme-kinds-table"
+      },
+      "after": {
+        "holds": true
+      }
+    },
+    {
+      "input": {
+        "fact": "guide-per-demonstration-kind"
+      },
+      "after": {
+        "holds": true
+      }
+    },
+    {
+      "input": {
+        "fact": "docs-kinds"
+      },
+      "after": {
+        "holds": true
+      }
+    },
+    {
+      "input": {
+        "fact": "docs-example-runs"
+      },
+      "after": {
+        "holds": true
+      }
+    },
+    {
+      "input": {
+        "fact": "ts-kinds"
+      },
+      "after": {
+        "holds": true
+      }
+    },
+    {
+      "input": {
+        "fact": "dotnet-kinds"
+      },
+      "after": {
+        "holds": true
+      }
+    },
+    {
+      "input": {
+        "fact": "go-kinds"
+      },
+      "after": {
+        "holds": true
+      }
+    },
+    {
+      "input": {
+        "fact": "dotnet-prompts-generated"
+      },
+      "after": {
+        "holds": true
+      }
+    },
+    {
+      "input": {
+        "fact": "go-prompts-generated"
+      },
+      "after": {
+        "holds": true
+      }
+    },
+    {
+      "input": {
+        "fact": "ts-tests"
+      },
+      "after": {
+        "holds": true
+      }
+    },
+    {
+      "input": {
+        "fact": "dotnet-tests"
+      },
+      "after": {
+        "holds": true
+      }
+    },
+    {
+      "input": {
+        "fact": "go-tests"
+      },
+      "after": {
+        "holds": true
+      }
+    }
+  ]
+}

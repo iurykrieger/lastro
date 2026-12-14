@@ -1,11 +1,12 @@
 import { delimiter } from "node:path";
 import { defineConfig, devices } from "@playwright/test";
-import { MACHINE_PORTS, REVIEWER_PORTS, WORK_DIR, resetWorkspace, writeMachine, type MachineCase } from "./e2e/fixture";
+import { HUB_PORT, HUB_REPO, MACHINE_PORTS, REVIEWER_PORTS, WORK_DIR, resetHub, resetWorkspace, writeMachine, type MachineCase } from "./e2e/fixture";
 
 // UI tests against the server `lastro ui` starts: the production build, shipped in the lastro package, and the SDK's
 // review API, serving a fixture workspace (e2e/fixture.ts) copied to e2e/.work/.lastro. The tests write to it, so they
 // run one at a time.
 resetWorkspace();
+resetHub();
 
 const serve = (port: number) => `node ../../sdks/typescript/dist/src/cli.js ui --serve --port ${port} --idle 0 --dir ${JSON.stringify(WORK_DIR)}`;
 /** PATH is spelled Path on Windows: extend the variable the way this process spells it. */
@@ -22,7 +23,8 @@ export default defineConfig({
     trace: "off",
   },
   projects: [
-    { name: "desktop", use: { ...devices["Desktop Chrome"], viewport: { width: 1440, height: 900 } } },
+    // One column (below 1024 px), where every intent is a full card in the list; e2e/layout.spec.ts sets its own widths for the two columns.
+    { name: "desktop", use: { ...devices["Desktop Chrome"], viewport: { width: 1000, height: 900 } } },
     { name: "mobile", use: { ...devices["Pixel 7"] } },
   ],
   // The review app records every action as the reviewer its server found, and the page cannot change it (P-014). So
@@ -48,5 +50,13 @@ export default defineConfig({
         timeout: 120_000,
       };
     }),
+    // The repository's persistent server (lastro ui --hub) over a git repository of its own with two worktrees.
+    {
+      command: `node ../../sdks/typescript/dist/src/cli.js ui --hub --port ${HUB_PORT} --dir ${JSON.stringify(`${HUB_REPO}/.lastro`)}`,
+      url: `http://localhost:${HUB_PORT}/api/hub`,
+      env: { LASTRO_REVIEWER: "dana" },
+      reuseExistingServer: !process.env.CI,
+      timeout: 120_000,
+    },
   ],
 });

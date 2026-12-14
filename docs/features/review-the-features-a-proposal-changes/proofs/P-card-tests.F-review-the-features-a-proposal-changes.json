@@ -1,0 +1,51 @@
+{
+  "id": "P-card-tests.F-review-the-features-a-proposal-changes",
+  "slug": "card-tests",
+  "name": "The intent card has its Playwright tests",
+  "description": "Playwright tests cover the single card, the sentence switch, the absence of the quote, description and behavior panel, and the footer's actions.",
+  "intent": "P-compose-demonstrations-by-kind.I-17",
+  "model": "cd_ui_tests",
+  "subject": "cd_ui_tests",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "in",
+      "args": [
+        {
+          "var": "in.test"
+        },
+        {
+          "const": "one-card"
+        },
+        {
+          "const": "sentence-switch"
+        },
+        {
+          "const": "no-repeated-text"
+        },
+        {
+          "const": "card-footer"
+        }
+      ]
+    },
+    "ensures": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "out.present"
+        },
+        {
+          "const": true
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "Testes Playwright cobrem o card único, o seletor da frase, a falta da citação, da descrição e do quadro de comportamento, e as ações no rodapé",
+    "Testes Playwright cobrem o card único, o seletor da frase, a falta da citação, da descrição e do quadro de comportamento, e as ações no rodapé"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

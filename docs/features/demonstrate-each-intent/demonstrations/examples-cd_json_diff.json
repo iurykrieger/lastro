@@ -1,0 +1,439 @@
+{
+  "model": "cd_json_diff",
+  "subject": "cd_json_diff",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "after": "absent",
+        "before": "absent",
+        "unchanged": 0
+      },
+      "after": {
+        "mark": "same",
+        "struck": false,
+        "hidden": 0
+      }
+    },
+    {
+      "input": {
+        "after": "absent",
+        "before": "absent",
+        "unchanged": 1
+      },
+      "after": {
+        "mark": "same",
+        "struck": false,
+        "hidden": 1
+      }
+    },
+    {
+      "input": {
+        "after": "absent",
+        "before": "absent",
+        "unchanged": 2
+      },
+      "after": {
+        "mark": "same",
+        "struck": false,
+        "hidden": 2
+      }
+    },
+    {
+      "input": {
+        "after": "absent",
+        "before": "absent",
+        "unchanged": 3
+      },
+      "after": {
+        "mark": "same",
+        "struck": false,
+        "hidden": 3
+      }
+    },
+    {
+      "input": {
+        "after": "absent",
+        "before": "one",
+        "unchanged": 0
+      },
+      "after": {
+        "mark": "removed",
+        "struck": false,
+        "hidden": 0
+      }
+    },
+    {
+      "input": {
+        "after": "absent",
+        "before": "one",
+        "unchanged": 1
+      },
+      "after": {
+        "mark": "removed",
+        "struck": false,
+        "hidden": 1
+      }
+    },
+    {
+      "input": {
+        "after": "absent",
+        "before": "one",
+        "unchanged": 2
+      },
+      "after": {
+        "mark": "removed",
+        "struck": false,
+        "hidden": 2
+      }
+    },
+    {
+      "input": {
+        "after": "absent",
+        "before": "one",
+        "unchanged": 3
+      },
+      "after": {
+        "mark": "removed",
+        "struck": false,
+        "hidden": 3
+      }
+    },
+    {
+      "input": {
+        "after": "absent",
+        "before": "two",
+        "unchanged": 0
+      },
+      "after": {
+        "mark": "removed",
+        "struck": false,
+        "hidden": 0
+      }
+    },
+    {
+      "input": {
+        "after": "absent",
+        "before": "two",
+        "unchanged": 1
+      },
+      "after": {
+        "mark": "removed",
+        "struck": false,
+        "hidden": 1
+      }
+    },
+    {
+      "input": {
+        "after": "absent",
+        "before": "two",
+        "unchanged": 2
+      },
+      "after": {
+        "mark": "removed",
+        "struck": false,
+        "hidden": 2
+      }
+    },
+    {
+      "input": {
+        "after": "absent",
+        "before": "two",
+        "unchanged": 3
+      },
+      "after": {
+        "mark": "removed",
+        "struck": false,
+        "hidden": 3
+      }
+    },
+    {
+      "input": {
+        "after": "one",
+        "before": "absent",
+        "unchanged": 0
+      },
+      "after": {
+        "mark": "added",
+        "struck": false,
+        "hidden": 0
+      }
+    },
+    {
+      "input": {
+        "after": "one",
+        "before": "absent",
+        "unchanged": 1
+      },
+      "after": {
+        "mark": "added",
+        "struck": false,
+        "hidden": 1
+      }
+    },
+    {
+      "input": {
+        "after": "one",
+        "before": "absent",
+        "unchanged": 2
+      },
+      "after": {
+        "mark": "added",
+        "struck": false,
+        "hidden": 2
+      }
+    },
+    {
+      "input": {
+        "after": "one",
+        "before": "absent",
+        "unchanged": 3
+      },
+      "after": {
+        "mark": "added",
+        "struck": false,
+        "hidden": 3
+      }
+    },
+    {
+      "input": {
+        "after": "one",
+        "before": "one",
+        "unchanged": 0
+      },
+      "after": {
+        "mark": "same",
+        "struck": false,
+        "hidden": 1
+      }
+    },
+    {
+      "input": {
+        "after": "one",
+        "before": "one",
+        "unchanged": 1
+      },
+      "after": {
+        "mark": "same",
+        "struck": false,
+        "hidden": 2
+      }
+    },
+    {
+      "input": {
+        "after": "one",
+        "before": "one",
+        "unchanged": 2
+      },
+      "after": {
+        "mark": "same",
+        "struck": false,
+        "hidden": 3
+      }
+    },
+    {
+      "input": {
+        "after": "one",
+        "before": "one",
+        "unchanged": 3
+      },
+      "after": {
+        "mark": "same",
+        "struck": false,
+        "hidden": 4
+      }
+    },
+    {
+      "input": {
+        "after": "one",
+        "before": "two",
+        "unchanged": 0
+      },
+      "after": {
+        "mark": "changed",
+        "struck": true,
+        "hidden": 0
+      }
+    },
+    {
+      "input": {
+        "after": "one",
+        "before": "two",
+        "unchanged": 1
+      },
+      "after": {
+        "mark": "changed",
+        "struck": true,
+        "hidden": 1
+      }
+    },
+    {
+      "input": {
+        "after": "one",
+        "before": "two",
+        "unchanged": 2
+      },
+      "after": {
+        "mark": "changed",
+        "struck": true,
+        "hidden": 2
+      }
+    },
+    {
+      "input": {
+        "after": "one",
+        "before": "two",
+        "unchanged": 3
+      },
+      "after": {
+        "mark": "changed",
+        "struck": true,
+        "hidden": 3
+      }
+    },
+    {
+      "input": {
+        "after": "two",
+        "before": "absent",
+        "unchanged": 0
+      },
+      "after": {
+        "mark": "added",
+        "struck": false,
+        "hidden": 0
+      }
+    },
+    {
+      "input": {
+        "after": "two",
+        "before": "absent",
+        "unchanged": 1
+      },
+      "after": {
+        "mark": "added",
+        "struck": false,
+        "hidden": 1
+      }
+    },
+    {
+      "input": {
+        "after": "two",
+        "before": "absent",
+        "unchanged": 2
+      },
+      "after": {
+        "mark": "added",
+        "struck": false,
+        "hidden": 2
+      }
+    },
+    {
+      "input": {
+        "after": "two",
+        "before": "absent",
+        "unchanged": 3
+      },
+      "after": {
+        "mark": "added",
+        "struck": false,
+        "hidden": 3
+      }
+    },
+    {
+      "input": {
+        "after": "two",
+        "before": "one",
+        "unchanged": 0
+      },
+      "after": {
+        "mark": "changed",
+        "struck": true,
+        "hidden": 0
+      }
+    },
+    {
+      "input": {
+        "after": "two",
+        "before": "one",
+        "unchanged": 1
+      },
+      "after": {
+        "mark": "changed",
+        "struck": true,
+        "hidden": 1
+      }
+    },
+    {
+      "input": {
+        "after": "two",
+        "before": "one",
+        "unchanged": 2
+      },
+      "after": {
+        "mark": "changed",
+        "struck": true,
+        "hidden": 2
+      }
+    },
+    {
+      "input": {
+        "after": "two",
+        "before": "one",
+        "unchanged": 3
+      },
+      "after": {
+        "mark": "changed",
+        "struck": true,
+        "hidden": 3
+      }
+    },
+    {
+      "input": {
+        "after": "two",
+        "before": "two",
+        "unchanged": 0
+      },
+      "after": {
+        "mark": "same",
+        "struck": false,
+        "hidden": 1
+      }
+    },
+    {
+      "input": {
+        "after": "two",
+        "before": "two",
+        "unchanged": 1
+      },
+      "after": {
+        "mark": "same",
+        "struck": false,
+        "hidden": 2
+      }
+    },
+    {
+      "input": {
+        "after": "two",
+        "before": "two",
+        "unchanged": 2
+      },
+      "after": {
+        "mark": "same",
+        "struck": false,
+        "hidden": 3
+      }
+    },
+    {
+      "input": {
+        "after": "two",
+        "before": "two",
+        "unchanged": 3
+      },
+      "after": {
+        "mark": "same",
+        "struck": false,
+        "hidden": 4
+      }
+    }
+  ]
+}

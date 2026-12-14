@@ -1,0 +1,7 @@
+{
+  "model": "ik_ui_tests",
+  "fields": {
+    "in.test": "enum[\"kind-chips\",\"no-chips-without-kinds\",\"missing-required-tab\",\"missing-tab-command\",\"menu-mark\",\"amend-kinds\",\"no-required-panel\"]",
+    "out.present": "bool"
+  }
+}

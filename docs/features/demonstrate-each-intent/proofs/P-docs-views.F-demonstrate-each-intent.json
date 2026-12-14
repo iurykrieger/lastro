@@ -1,0 +1,42 @@
+{
+  "id": "P-docs-views.F-demonstrate-each-intent",
+  "slug": "docs-views",
+  "name": "The developer docs describe each kind's views",
+  "description": "apps/docs names the views of every demonstration kind.",
+  "intent": "P-compose-demonstrations-by-kind.I-11",
+  "model": "cd_facts",
+  "subject": "cd_facts",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "in.fact"
+        },
+        {
+          "const": "docs-views"
+        }
+      ]
+    },
+    "ensures": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "out.holds"
+        },
+        {
+          "const": true
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "a documentação para desenvolvedores",
+    "descreve as visualizações de cada tipo"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

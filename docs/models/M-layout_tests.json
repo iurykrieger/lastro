@@ -1,0 +1,25 @@
+{
+  "name": "layout_tests",
+  "inputs": {
+    "test": {
+      "type": "enum",
+      "values": [
+        "columns-by-width",
+        "full-width",
+        "intent-beside-list",
+        "list-columns",
+        "prose-measure",
+        "resize-every-border",
+        "bundled-fonts",
+        "type-scale",
+        "contrast",
+        "no-screenshots"
+      ]
+    }
+  },
+  "outputs": {
+    "present": {
+      "type": "bool"
+    }
+  }
+}

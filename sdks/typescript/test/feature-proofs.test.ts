@@ -4,10 +4,14 @@ import assert from "node:assert/strict";
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { ProposalError, proofsFromFeatures, proveFeatures, regress, featureTargets, type Model, type ProofEntry, type Feature, type FeatureDeriveOut } from "../src/index.js";
 import type { Expr } from "../src/spec/expr.js";
 import { openWorkspace } from "../src/workspace.js";
 import { main as cli } from "../src/cli.js";
+
+// The repository root (the test runs compiled from sdks/typescript/dist/test/).
+const REPO = fileURLToPath(new URL("../../../../", import.meta.url));
 
 const MODEL: Model = {
   name: "shipping",
@@ -151,4 +155,16 @@ test("cli: derive --features → prove --features → regress, the LLM step by h
   r = await cli(["derive", "--features", "F-charge-shipping", ...ws]);
   assert.equal(r.code, 1);
   assert.match(JSON.stringify(r.body.problems), /F-charge-shipping already has proofs/);
+});
+
+// P-subject-paths-on-windows: URL.pathname of a file: URL is /C:/... on Windows, which Node reads as C:\C:\..., and it
+// keeps %20 for a space. Every subject converts with fileURLToPath; this runs on any OS, so Linux CI catches a new one.
+test("subjects turn file URLs into paths with fileURLToPath, never URL.pathname", () => {
+  const dirs = ["sdks/typescript/subjects", "plugins/lastro/subjects", "apps/review/subjects"];
+  const offenders = dirs.flatMap((d) =>
+    readdirSync(join(REPO, d))
+      .filter((f) => f.endsWith(".mjs") && /import\.meta\.url\)\s*\.pathname/.test(readFileSync(join(REPO, d, f), "utf8")))
+      .map((f) => `${d}/${f}`),
+  );
+  assert.deepEqual(offenders, []);
 });

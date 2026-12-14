@@ -1,0 +1,59 @@
+{
+  "id": "P-json-added.F-demonstrate-each-intent",
+  "slug": "json-added",
+  "name": "A field that entered is green",
+  "description": "A value absent before and present after is marked added.",
+  "intent": "P-compose-demonstrations-by-kind.I-05",
+  "model": "cd_json_diff",
+  "subject": "cd_json_diff",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "and",
+      "args": [
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "in.before"
+            },
+            {
+              "const": "absent"
+            }
+          ]
+        },
+        {
+          "op": "neq",
+          "args": [
+            {
+              "var": "in.after"
+            },
+            {
+              "const": "absent"
+            }
+          ]
+        }
+      ]
+    },
+    "ensures": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "out.mark"
+        },
+        {
+          "const": "added"
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "compara os lados pelo caminho de cada valor",
+    "campo que entrou em verde",
+    "campo que entrou em verde"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

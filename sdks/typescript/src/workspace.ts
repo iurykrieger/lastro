@@ -8,12 +8,15 @@
  *   docs/features/<feature-slug>/demonstrations/          the demonstrations of its current state
  *   docs/features/<feature-slug>/proofs/P-<proof-slug>.F-<feature-slug>.json   one file per regression proof
  *   docs/proposals/P-<proposal-slug>.md                   a proposal's prose and intents, and what it changed once applied
- *   docs/demonstrations/D-<kind>.md                       how this repository demonstrates one kind
+ *   docs/demonstrations/D-<kind>.md                       how this repository demonstrates one kind (its guide)
  *   docs/models/M-<model-name>.json                       one model per file
  *   .lastro/proposals/P-<proposal-slug>.json              a proposal's record: intents, review, proofs (local)
  *   .lastro/proposals/P-<proposal-slug>.receipt.md        its last receipt (local)
  *   .lastro/proposals/P-<proposal-slug>.runs.jsonl        every prove run, one JSON line each (local)
  *   .lastro/proposals/P-<proposal-slug>.stages.jsonl      every change of stage, one JSON line each (local)
+ *   .lastro/proposals/P-<proposal-slug>.demonstrations.json  its demonstrations and the steps tried (local, demonstrate.ts)
+ *   .lastro/demonstrations/setup.json                     the repository's demonstration tools and their status (local)
+ *   .lastro/demonstrations/<P>/                           the files of a proposal's demonstrations (local)
  *   .lastro/docs/                                         before and after snapshots (local)
  *   .lastro/llm/                                          LLM handoff requests and answers (local)
  */
@@ -26,6 +29,7 @@ import { isLanguageTag, normalizeLanguage, resolveLanguage, type LanguageChoice 
 import { proposalMarkdown } from "./proposal-doc.js";
 import type { MachineModel } from "./machine.js";
 import type { DriverConfig } from "./drive.js";
+import type { DemonstrationSet, DemonstrationSetup } from "./demonstrate.js";
 
 export interface SubjectRef {
   /** Module path, relative to the folder that holds the workspace. */
@@ -46,6 +50,8 @@ export interface WorkspaceConfig {
   language?: string;
   /** The versioned documentation folder, relative to the folder that holds the workspace (default "docs"). */
   docs?: string;
+  /** Demonstrations (P-025): the folder of the repository's guides, relative to its root (default docs/demonstrations). */
+  demonstrations?: { guides?: string };
 }
 
 /** Files of the intent-artifact/v0 workspace, which proposal/v1 refuses. */
@@ -187,7 +193,7 @@ export function openWorkspace(dir: string) {
 
     config(): WorkspaceConfig {
       if (!existsSync(file("config.json"))) throw new WorkspaceError(`no workspace at ${dir}: run \`lastro init --model model.json\``);
-      const raw = readJson<{ subjects?: Record<string, SubjectRef>; review?: Partial<ProposalPolicy>; requiredApprovals?: number; drivers?: DriverConfig; smt?: WorkspaceConfig["smt"]; docs?: string; language?: string }>(file("config.json"));
+      const raw = readJson<{ subjects?: Record<string, SubjectRef>; review?: Partial<ProposalPolicy>; requiredApprovals?: number; drivers?: DriverConfig; smt?: WorkspaceConfig["smt"]; docs?: string; demonstrations?: WorkspaceConfig["demonstrations"]; language?: string }>(file("config.json"));
       return {
         models: ws.models(),
         subjects: raw.subjects ?? {},
@@ -195,6 +201,7 @@ export function openWorkspace(dir: string) {
         ...(raw.drivers ? { drivers: raw.drivers } : {}),
         ...(raw.smt ? { smt: raw.smt } : {}),
         ...(raw.docs ? { docs: raw.docs } : {}),
+        ...(raw.demonstrations ? { demonstrations: raw.demonstrations } : {}),
         ...(typeof raw.language === "string" && raw.language ? { language: raw.language } : {}),
       };
     },
@@ -328,13 +335,27 @@ export function openWorkspace(dir: string) {
       if (missing.length) writeFileSync(path, have + (have && !have.endsWith("\n") ? "\n" : "") + missing.join("\n") + "\n");
     },
 
-    /** The demonstration guides, docs/demonstrations/D-<kind>.md, by kind. */
+    /**
+     * The folder of the demonstration guides, relative to the repository root: `demonstrations.guides` in config.json,
+     * else `<docs>/demonstrations` (P-025, P-026).
+     */
+    guidesFolder(): string {
+      if (!existsSync(file("config.json"))) return `${docsName()}/demonstrations`;
+      return readJson<{ demonstrations?: { guides?: string } }>(file("config.json")).demonstrations?.guides ?? `${docsName()}/demonstrations`;
+    },
+
+    /** The demonstration guides, `<guides folder>/D-<kind>.md`, by kind. */
     guides(): Record<string, string> {
-      return Object.fromEntries(listDoc("demonstrations", /^D-.+\.md$/).map((f) => [f.slice(2, -3), readFileSync(doc("demonstrations", f), "utf8")]));
+      const folder = join(root, ws.guidesFolder());
+      const names = existsSync(folder) ? readdirSync(folder).filter((f) => /^D-.+\.md$/.test(f)).sort() : [];
+      return Object.fromEntries(names.map((f) => [f.slice(2, -3), readFileSync(join(folder, f), "utf8")]));
     },
 
     proposals(): Proposal[] {
-      return listJson("proposals").map((f) => readJson<Proposal>(file("proposals", f)));
+      // A proposal is P-<slug>.json; P-<slug>.demonstrations.json beside it is not one.
+      return listJson("proposals")
+        .filter((f) => !f.endsWith(".demonstrations.json"))
+        .map((f) => readJson<Proposal>(file("proposals", f)));
     },
 
     /** A proposal by id (`P-<slug>`) or slug; without one, the latest that is not applied or closed. */
@@ -374,6 +395,23 @@ export function openWorkspace(dir: string) {
         .split("\n")
         .filter((l) => l.trim())
         .map((l) => JSON.parse(l) as StageRecord);
+    },
+
+    /** A proposal's demonstrations (none yet: an empty set). */
+    demonstrationSet(p: { id: string }): DemonstrationSet {
+      const path = ws.proposalPath(p, ".demonstrations.json");
+      return existsSync(path) ? readJson<DemonstrationSet>(path) : { proposal: p.id, demonstrations: [] };
+    },
+    writeDemonstrationSet(p: { id: string }, set: DemonstrationSet) {
+      writeJson(ws.proposalPath(p, ".demonstrations.json"), set);
+    },
+    /** The repository's demonstration tools and their status. */
+    demonstrationSetup(): DemonstrationSetup {
+      const path = file("demonstrations", "setup.json");
+      return existsSync(path) ? readJson<DemonstrationSetup>(path) : { tools: [] };
+    },
+    writeDemonstrationSetup(setup: DemonstrationSetup) {
+      writeJson(file("demonstrations", "setup.json"), setup);
     },
 
     /** Every prove run of a proposal, oldest first. */

@@ -1,0 +1,42 @@
+{
+  "id": "P-mermaid-offline.F-demonstrate-each-intent",
+  "slug": "mermaid-offline",
+  "name": "Mermaid fetches nothing from the network",
+  "description": "The diagram component loads Mermaid from the bundle, with no URL, CDN or remote font.",
+  "intent": "P-compose-demonstrations-by-kind.I-02",
+  "model": "cd_facts",
+  "subject": "cd_facts",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "in.fact"
+        },
+        {
+          "const": "mermaid-offline"
+        }
+      ]
+    },
+    "ensures": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "out.holds"
+        },
+        {
+          "const": true
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "passam a ser desenhados com a biblioteca Mermaid empacotada no app",
+    "sem rede"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

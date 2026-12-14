@@ -1,0 +1,42 @@
+{
+  "id": "P-comment-card-tests.F-review-a-proposal-like-a-pull-request",
+  "slug": "comment-card-tests",
+  "name": "Os cartões de comentário têm seus testes",
+  "description": "O teste Playwright que checa os comentários como cartões na largura da linha do tempo, com avatar, nome e link para o que comentam, existe.",
+  "intent": "P-conversation-like-a-pull-request.I-07",
+  "model": "cv_ui_tests",
+  "subject": "cv_ui_tests",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "in",
+      "args": [
+        {
+          "var": "in.test"
+        },
+        {
+          "const": "comment-cards"
+        }
+      ]
+    },
+    "ensures": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "out.present"
+        },
+        {
+          "const": true
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "Os comentários aparecem como cartões na mesma largura",
+    "com avatar, nome e link para a intent ou feature comentada"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

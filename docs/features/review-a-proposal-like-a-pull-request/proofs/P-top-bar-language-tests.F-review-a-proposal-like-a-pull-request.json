@@ -1,0 +1,45 @@
+{
+  "id": "P-top-bar-language-tests.F-review-a-proposal-like-a-pull-request",
+  "slug": "top-bar-language-tests",
+  "name": "A barra do topo sem seletor de cada revisor tem seus testes",
+  "description": "O teste Playwright que checa a barra do topo com o revisor e o idioma do projeto, sem seletor de idioma de cada revisor, existe.",
+  "intent": "P-conversation-like-a-pull-request.I-13",
+  "model": "cv_ui_tests",
+  "subject": "cv_ui_tests",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "in",
+      "args": [
+        {
+          "var": "in.test"
+        },
+        {
+          "const": "top-bar-language"
+        }
+      ]
+    },
+    "ensures": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "out.present"
+        },
+        {
+          "const": true
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "A barra do topo perde o seletor de idioma de cada revisor",
+    "as palavras do app seguem o idioma do projeto, escolhido no topo para todos"
+  ],
+  "replaces": [
+    "P-header-tests.F-review-a-proposal-like-a-pull-request"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

@@ -126,24 +126,36 @@ function readFeatures(ws) {
     .filter(Boolean);
 }
 
+// A code edit after the last run makes it stale until the next one.
+const staleOf = (proposal, state) => !!proposal.lastRun && state.dirty && state.proposalHash === proposal.hash;
+
 /**
- * Where the current proposal (the latest one not applied or closed) stands. Phases, in order:
+ * The proposal the plugin works on, among the open ones in list order (by file name): the last one being implemented
+ * (its phase allows code edits), else the last open one.
+ */
+export function currentOf(open, state) {
+  return open.findLast((p) => allowsCodeEdits(phaseOf(p, staleOf(p, state)))) ?? open.at(-1);
+}
+
+/**
+ * Where the current proposal (see currentOf; `id` pins one, open or not) stands. Phases, in order:
  *   no-workspace · no-proposal · review-pending · needs-proofs · implementing · failed · passed
  */
-export function snapshot(ws) {
+export function snapshot(ws, id) {
   if (!existsSync(ws.file("config.json"))) return { phase: "no-workspace", ws };
   const list = runCli(ws, "status");
-  const open = (Array.isArray(list.body.proposals) ? list.body.proposals : []).filter((p) => p.status !== "applied" && p.status !== "closed");
-  const current = open.at(-1);
-  const proposal = current && readProposal(ws, current.id);
+  const open = (Array.isArray(list.body.proposals) ? list.body.proposals : [])
+    .filter((p) => p.status !== "applied" && p.status !== "closed")
+    .map((p) => readProposal(ws, p.id))
+    .filter(Boolean);
+  const state = readState(ws);
+  const proposal = id ? readProposal(ws, id) : currentOf(open, state);
   if (!proposal) return { phase: "no-proposal", ws, cliError: list.body.error };
 
   const status = runCli(ws, `status ${proposal.id}`);
   const pending = Array.isArray(status.body.pending) ? status.body.pending : [];
-  const state = readState(ws);
   const run = proposal.lastRun;
-  // A code edit after the last run makes it stale until the next one.
-  const stale = !!run && state.dirty && state.proposalHash === proposal.hash;
+  const stale = staleOf(proposal, state);
 
   const stage = status.body.proposal?.stage ?? null;
   return { phase: phaseOf(proposal, stale), ws, proposal, stage, pending: proposal.hash ? [] : pending, run: run && !stale ? run : null, stale, state, features: readFeatures(ws), cliError: status.body.error };

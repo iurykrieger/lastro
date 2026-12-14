@@ -8,7 +8,7 @@ import { tmpdir } from "node:os";
 import { delimiter, dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { browserOf, handle, reviewerLine } from "../scripts/lastro-plugin.mjs";
-import { classify, editedPaths, globToRegExp, isReviewCommand, loadWorkspace, renderBoard, renderLine, renderReview, runCli, shellQuote, snapshot, tally, wordDiff, wrap } from "../scripts/lib.mjs";
+import { classify, editedPaths, globToRegExp, isReviewCommand, loadWorkspace, renderBoard, renderLine, currentOf, renderReview, runCli, shellQuote, snapshot, tally, wordDiff, wrap } from "../scripts/lib.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = join(here, "..", "..", "..");
@@ -672,4 +672,45 @@ test("the plugin says in one line who will be recorded as the reviewer, and wher
     assert.equal(reviewerLine(ws), "Reviewer: Iury K (from git's user.name); each answer is recorded as theirs."));
   withEnv({ ...fakeMachine({ signedIn: true }), LASTRO_REVIEWER: "Ana" }, () => assert.equal(reviewerLine(ws), "Reviewer: Ana (from LASTRO_REVIEWER); each answer is recorded as theirs."));
   withEnv({ ...fakeMachine({ signedIn: false }), LASTRO_REVIEWER: "" }, () => assert.match(reviewerLine(ws), /^No reviewer was found on this machine: .*`gh auth login`/));
+});
+
+// P-gate-any-implementing-proposal: with several open proposals, the plugin works on the last one being implemented.
+const phased = (id, phase) => ({
+  id,
+  hash: phase === "review-pending" ? undefined : `sha256:${id}`,
+  proofs: ["review-pending", "needs-proofs"].includes(phase) ? [] : [{ id: `${id}.PF-01` }],
+  lastRun: phase === "failed" ? { ok: false } : phase === "passed" ? { ok: true } : undefined,
+});
+const clean = { dirty: false, proposalHash: null };
+
+test("the current proposal is the last one that allows code edits, else the last open one", () => {
+  const pick = (open, state = clean) => currentOf(open, state)?.id;
+  assert.equal(pick([phased("A", "implementing"), phased("B", "review-pending")]), "A");
+  assert.equal(pick([phased("A", "review-pending"), phased("B", "implementing")]), "B");
+  assert.equal(pick([phased("A", "failed"), phased("B", "review-pending")]), "A");
+  assert.equal(pick([phased("A", "failed"), phased("B", "implementing"), phased("C", "review-pending")]), "B");
+  assert.equal(pick([phased("A", "passed"), phased("B", "review-pending")]), "B");
+  assert.equal(pick([phased("A", "review-pending"), phased("B", "needs-proofs")]), "B");
+  // An edit after A's passing run makes it stale: implementing again.
+  assert.equal(pick([phased("A", "passed"), phased("B", "review-pending")], { dirty: true, proposalHash: "sha256:A" }), "A");
+  assert.equal(pick([]), undefined);
+});
+
+test("an approved proposal keeps edits open while a later one is in review", { skip }, () => {
+  const dir = specified({ prove: "./shipping.mjs" });
+  copyFileSync(join(example, "prose.md"), join(dir, "docs", "proposals", "P-zzz-second.md"));
+  // The same prose: the extraction answered for P-shipping-fee is reused, so it lands in review right away.
+  assert.equal(lastro(dir, "propose", "docs/proposals/P-zzz-second.md", "--as", "ana").code, 1);
+  const s = snapshot(loadWorkspace(dir));
+  assert.equal(s.proposal.id, "P-shipping-fee");
+  assert.equal(s.phase, "implementing");
+  assert.equal(decision(edit(dir, "src/fee.js")), "allow");
+  assert.match(renderLine(s), /^Lastro P-shipping-fee /);
+  assert.match(renderBoard(s), /P-shipping-fee/);
+  // The Stop hook proves the approved proposal; once it passes, the one in review gates edits again.
+  assert.match(handle("Stop", { cwd: dir }, claude).systemMessage, /apply P-shipping-fee/);
+  const after = snapshot(loadWorkspace(dir));
+  assert.equal(after.proposal.id, "P-zzz-second");
+  assert.equal(after.phase, "review-pending");
+  assert.equal(decision(edit(dir, "src/fee.js")), "deny");
 });

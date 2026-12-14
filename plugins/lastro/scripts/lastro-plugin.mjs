@@ -368,7 +368,7 @@ export function handle(event, input, env = process.env) {
         return { systemMessage: renderBoard(s) };
       }
       const r = prove(ws, s.proposal.id);
-      s = snapshot(ws);
+      s = snapshot(ws, s.proposal.id); // the run just proved: once it passes, the next edit looks at the others again
       if (r.ok) {
         writeState(ws, { ...readState(ws), proposalHash, attempts: 0 });
         return { systemMessage: renderBoard(s) };

@@ -1,7 +1,7 @@
 import type { On } from 'claude-code'
 import { expect, mock, test } from 'claude-code/testing'
 
-import { readBoard, stageLine, summary } from '../hooks/board'
+import { currentOf, isProposalFile, readBoard, stageLine, summary } from '../hooks/board'
 import { toastFor } from '../hooks/register'
 import { FAILED, NOTATION, REVIEW, RUNNING, SPECIFIED } from './fixtures'
 
@@ -209,4 +209,21 @@ test('without a Lastro workspace the mod stays out of the way', async ($, on) =>
   const ui = await $.ui.mount({ ...PANE, surface: 'terminal' })
   expect((await ui.find({ type: 'Text' }))?.text).toBe('No Lastro workspace in this folder.')
   await ui.unmount()
+})
+
+// P-gate-any-implementing-proposal: the same proposal the plugin works on.
+test('the board shows the proposal being implemented, not a later one in review', () => {
+  const implementing = JSON.parse(SPECIFIED.proposal!)
+  const review = { ...JSON.parse(REVIEW.proposal!), id: 'P-zzz-second' }
+  expect(currentOf([implementing, review])).toBe(implementing)
+  expect(currentOf([review, implementing])).toBe(implementing)
+  const passed = { ...implementing, lastRun: { ok: true, outcomes: [] } }
+  expect(currentOf([passed, review])).toBe(review)
+  expect(currentOf([{ ...implementing, status: 'applied' }, review])).toBe(review)
+  expect(currentOf([])).toBe(undefined)
+  // Today's proposal files are named by slug; the numbered ones of earlier workspaces still count.
+  expect(['P-gate-any-implementing-proposal.json', 'P-001-shipping-fee.json', 'P-001-shipping-fee.stages.jsonl', 'P-001-shipping-fee.md'].filter(isProposalFile)).toEqual([
+    'P-gate-any-implementing-proposal.json',
+    'P-001-shipping-fee.json',
+  ])
 })

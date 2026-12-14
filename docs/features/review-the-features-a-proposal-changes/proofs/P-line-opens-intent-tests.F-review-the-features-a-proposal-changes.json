@@ -1,0 +1,48 @@
+{
+  "id": "P-line-opens-intent-tests.F-review-the-features-a-proposal-changes",
+  "slug": "line-opens-intent-tests",
+  "name": "Selecting a changed line opens its intent",
+  "description": "The Playwright tests that select a changed line and land on its intent, and that check an intent's lines follow its recorded sentence, exist.",
+  "intent": "P-review-like-a-pull-request.I-11",
+  "model": "pr_ui_tests",
+  "subject": "pr_ui_tests",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "in",
+      "args": [
+        {
+          "var": "in.test"
+        },
+        {
+          "const": "line-opens-intent"
+        },
+        {
+          "const": "sentence-lines"
+        },
+        {
+          "const": "intent-alone"
+        }
+      ]
+    },
+    "ensures": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "out.present"
+        },
+        {
+          "const": true
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "Each changed line of the feature's diff belongs to the intent that changed it",
+    "selecting the line opens that intent"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

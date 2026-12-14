@@ -140,6 +140,18 @@ test("a deep link scrolls to its section", async ({ page }) => {
   await expect(page.locator("#exit-codes")).toBeInViewport();
 });
 
+test("the commands page explains intent kinds, their required demonstrations and the guides folder", async ({ page }) => {
+  await page.goto("#/cli/overview~intent-kinds");
+  await expect(page.locator("#intent-kinds")).toBeInViewport();
+  const table = page.locator("#intent-kinds ~ div table").first();
+  await expect(table.getByRole("row")).toHaveCount(10);
+  await expect(table.getByRole("row").filter({ hasText: "lifecycle" })).toContainText("State machine");
+  await expect(page.getByText("docs/demonstrations/", { exact: true }).first()).toBeAttached();
+  await expect(page.getByText("D-<type>.md", { exact: true }).first()).toBeAttached();
+  await expect(page.locator("figure[data-code]").filter({ has: page.locator("figcaption", { hasText: "kinds.ts" }) })).toContainText("requiredDemonstrations");
+  await expect(page.locator("figure[data-code]").filter({ has: page.locator("figcaption", { hasText: "guidesFor" }) })).toContainText('"missing": true');
+});
+
 test("the quickstart shows the real counterexample and receipt", async ({ page }) => {
   await page.goto("#/quickstart");
   await expect(page.getByText('"status": "not-proved"')).toBeVisible();
@@ -190,6 +202,15 @@ test("the CLI page shows a streamed proof run, one event per line", async ({ pag
   await expect(block).toContainText('{"event":"start","proposal":"P-shipping-fee"');
   await expect(block).toContainText('{"event":"proof","proof":"P-free-from-100.F-charge-shipping","role":"proposal","verdict":"violated"');
   await expect(block).toContainText('{"event":"result","status":"not-proved"');
+});
+
+test("the CLI page explains carrying a proposal to another machine", async ({ page }) => {
+  await page.goto("#/cli/overview~carry-a-proposal-to-another-machine");
+  const heading = page.getByRole("heading", { name: "Carry a proposal to another machine" });
+  await expect(heading).toBeInViewport();
+  const block = page.locator("figure[data-code]").filter({ has: page.locator("figcaption", { hasText: "from the reviewer's machine to CI" }) });
+  await expect(block).toContainText("lastro export P-shipping-fee");
+  await expect(block).toContainText("lastro import ship.lastro-bundle.json");
 });
 
 test("search finds the plugin page", async ({ page }) => {

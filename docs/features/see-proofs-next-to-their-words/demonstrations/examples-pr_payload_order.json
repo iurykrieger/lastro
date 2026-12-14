@@ -1,0 +1,439 @@
+{
+  "model": "pr_payload_order",
+  "subject": "pr_payload_order",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "check": "scenario",
+        "counterexample": false,
+        "ran": "no",
+        "steps": 1
+      },
+      "after": {
+        "first": "unknown",
+        "count": 1
+      }
+    },
+    {
+      "input": {
+        "check": "scenario",
+        "counterexample": false,
+        "ran": "no",
+        "steps": 2
+      },
+      "after": {
+        "first": "unknown",
+        "count": 1
+      }
+    },
+    {
+      "input": {
+        "check": "scenario",
+        "counterexample": false,
+        "ran": "no",
+        "steps": 3
+      },
+      "after": {
+        "first": "unknown",
+        "count": 1
+      }
+    },
+    {
+      "input": {
+        "check": "scenario",
+        "counterexample": false,
+        "ran": "passed",
+        "steps": 1
+      },
+      "after": {
+        "first": "ok",
+        "count": 1
+      }
+    },
+    {
+      "input": {
+        "check": "scenario",
+        "counterexample": false,
+        "ran": "passed",
+        "steps": 2
+      },
+      "after": {
+        "first": "ok",
+        "count": 1
+      }
+    },
+    {
+      "input": {
+        "check": "scenario",
+        "counterexample": false,
+        "ran": "passed",
+        "steps": 3
+      },
+      "after": {
+        "first": "ok",
+        "count": 1
+      }
+    },
+    {
+      "input": {
+        "check": "scenario",
+        "counterexample": false,
+        "ran": "failed",
+        "steps": 1
+      },
+      "after": {
+        "first": "failing",
+        "count": 1
+      }
+    },
+    {
+      "input": {
+        "check": "scenario",
+        "counterexample": false,
+        "ran": "failed",
+        "steps": 2
+      },
+      "after": {
+        "first": "failing",
+        "count": 1
+      }
+    },
+    {
+      "input": {
+        "check": "scenario",
+        "counterexample": false,
+        "ran": "failed",
+        "steps": 3
+      },
+      "after": {
+        "first": "failing",
+        "count": 1
+      }
+    },
+    {
+      "input": {
+        "check": "scenario",
+        "counterexample": true,
+        "ran": "no",
+        "steps": 1
+      },
+      "after": {
+        "first": "unknown",
+        "count": 1
+      }
+    },
+    {
+      "input": {
+        "check": "scenario",
+        "counterexample": true,
+        "ran": "no",
+        "steps": 2
+      },
+      "after": {
+        "first": "unknown",
+        "count": 1
+      }
+    },
+    {
+      "input": {
+        "check": "scenario",
+        "counterexample": true,
+        "ran": "no",
+        "steps": 3
+      },
+      "after": {
+        "first": "unknown",
+        "count": 1
+      }
+    },
+    {
+      "input": {
+        "check": "scenario",
+        "counterexample": true,
+        "ran": "passed",
+        "steps": 1
+      },
+      "after": {
+        "first": "failing",
+        "count": 2
+      }
+    },
+    {
+      "input": {
+        "check": "scenario",
+        "counterexample": true,
+        "ran": "passed",
+        "steps": 2
+      },
+      "after": {
+        "first": "failing",
+        "count": 2
+      }
+    },
+    {
+      "input": {
+        "check": "scenario",
+        "counterexample": true,
+        "ran": "passed",
+        "steps": 3
+      },
+      "after": {
+        "first": "failing",
+        "count": 2
+      }
+    },
+    {
+      "input": {
+        "check": "scenario",
+        "counterexample": true,
+        "ran": "failed",
+        "steps": 1
+      },
+      "after": {
+        "first": "failing",
+        "count": 2
+      }
+    },
+    {
+      "input": {
+        "check": "scenario",
+        "counterexample": true,
+        "ran": "failed",
+        "steps": 2
+      },
+      "after": {
+        "first": "failing",
+        "count": 2
+      }
+    },
+    {
+      "input": {
+        "check": "scenario",
+        "counterexample": true,
+        "ran": "failed",
+        "steps": 3
+      },
+      "after": {
+        "first": "failing",
+        "count": 2
+      }
+    },
+    {
+      "input": {
+        "check": "driven",
+        "counterexample": false,
+        "ran": "no",
+        "steps": 1
+      },
+      "after": {
+        "first": "unknown",
+        "count": 1
+      }
+    },
+    {
+      "input": {
+        "check": "driven",
+        "counterexample": false,
+        "ran": "no",
+        "steps": 2
+      },
+      "after": {
+        "first": "unknown",
+        "count": 2
+      }
+    },
+    {
+      "input": {
+        "check": "driven",
+        "counterexample": false,
+        "ran": "no",
+        "steps": 3
+      },
+      "after": {
+        "first": "unknown",
+        "count": 3
+      }
+    },
+    {
+      "input": {
+        "check": "driven",
+        "counterexample": false,
+        "ran": "passed",
+        "steps": 1
+      },
+      "after": {
+        "first": "ok",
+        "count": 1
+      }
+    },
+    {
+      "input": {
+        "check": "driven",
+        "counterexample": false,
+        "ran": "passed",
+        "steps": 2
+      },
+      "after": {
+        "first": "ok",
+        "count": 2
+      }
+    },
+    {
+      "input": {
+        "check": "driven",
+        "counterexample": false,
+        "ran": "passed",
+        "steps": 3
+      },
+      "after": {
+        "first": "ok",
+        "count": 3
+      }
+    },
+    {
+      "input": {
+        "check": "driven",
+        "counterexample": false,
+        "ran": "failed",
+        "steps": 1
+      },
+      "after": {
+        "first": "failing",
+        "count": 1
+      }
+    },
+    {
+      "input": {
+        "check": "driven",
+        "counterexample": false,
+        "ran": "failed",
+        "steps": 2
+      },
+      "after": {
+        "first": "failing",
+        "count": 2
+      }
+    },
+    {
+      "input": {
+        "check": "driven",
+        "counterexample": false,
+        "ran": "failed",
+        "steps": 3
+      },
+      "after": {
+        "first": "failing",
+        "count": 3
+      }
+    },
+    {
+      "input": {
+        "check": "driven",
+        "counterexample": true,
+        "ran": "no",
+        "steps": 1
+      },
+      "after": {
+        "first": "unknown",
+        "count": 1
+      }
+    },
+    {
+      "input": {
+        "check": "driven",
+        "counterexample": true,
+        "ran": "no",
+        "steps": 2
+      },
+      "after": {
+        "first": "unknown",
+        "count": 2
+      }
+    },
+    {
+      "input": {
+        "check": "driven",
+        "counterexample": true,
+        "ran": "no",
+        "steps": 3
+      },
+      "after": {
+        "first": "unknown",
+        "count": 3
+      }
+    },
+    {
+      "input": {
+        "check": "driven",
+        "counterexample": true,
+        "ran": "passed",
+        "steps": 1
+      },
+      "after": {
+        "first": "failing",
+        "count": 2
+      }
+    },
+    {
+      "input": {
+        "check": "driven",
+        "counterexample": true,
+        "ran": "passed",
+        "steps": 2
+      },
+      "after": {
+        "first": "failing",
+        "count": 3
+      }
+    },
+    {
+      "input": {
+        "check": "driven",
+        "counterexample": true,
+        "ran": "passed",
+        "steps": 3
+      },
+      "after": {
+        "first": "failing",
+        "count": 4
+      }
+    },
+    {
+      "input": {
+        "check": "driven",
+        "counterexample": true,
+        "ran": "failed",
+        "steps": 1
+      },
+      "after": {
+        "first": "failing",
+        "count": 2
+      }
+    },
+    {
+      "input": {
+        "check": "driven",
+        "counterexample": true,
+        "ran": "failed",
+        "steps": 2
+      },
+      "after": {
+        "first": "failing",
+        "count": 3
+      }
+    },
+    {
+      "input": {
+        "check": "driven",
+        "counterexample": true,
+        "ran": "failed",
+        "steps": 3
+      },
+      "after": {
+        "first": "failing",
+        "count": 4
+      }
+    }
+  ]
+}

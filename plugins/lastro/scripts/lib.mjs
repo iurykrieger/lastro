@@ -5,6 +5,7 @@
 import { spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
+import { fileURLToPath } from "node:url";
 
 export const PLUGIN_FILE = join(".lastro", "plugin.json");
 
@@ -72,6 +73,42 @@ export function loadWorkspace(cwd, env = process.env) {
   // The versioned folder (docs/ at the root, or the config's `docs`): features, models, proposals' text and guides.
   const docs = join(root, readJson(join(dir, "config.json"))?.docs ?? "docs");
   return { root, dir, docs, config, file: (name) => join(dir, name), doc: (...parts) => join(docs, ...parts), statePath: join(dir, "plugin", "state.json") };
+}
+
+// ---------------------------------------------------------------------------
+// Plugin version (P-aviso-plugin-desatualizado): an installed copy older than the repository's misreads newer data.
+// ---------------------------------------------------------------------------
+
+const PLUGIN_ROOT = fileURLToPath(new URL("..", import.meta.url));
+
+/** The installed plugin's version, from the manifest it ships with; null when unreadable. */
+export function installedVersion(pluginRoot = PLUGIN_ROOT) {
+  for (const m of [".claude-plugin", ".codex-plugin"]) {
+    const v = readJson(join(pluginRoot, m, "plugin.json"))?.version;
+    if (typeof v === "string") return v;
+  }
+  return null;
+}
+
+/** The version of the lastro plugin this repository publishes in a root marketplace (Claude Code or Codex); null when none. */
+export function repoPluginVersion(root) {
+  for (const f of [join(".claude-plugin", "marketplace.json"), join(".agents", "plugins", "marketplace.json")]) {
+    const entry = readJson(join(root, f))?.plugins?.find?.((p) => p?.name === "lastro");
+    const source = typeof entry?.source === "string" ? entry.source : entry?.source?.path;
+    if (typeof source !== "string") continue;
+    const v = installedVersion(resolve(root, source));
+    if (v) return v;
+  }
+  return null;
+}
+
+const triple = (v) => String(v).split("-")[0].split(".").map((n) => Number(n) || 0);
+
+/** a < b by major, minor and patch; a pre-release suffix is ignored. */
+export function olderThan(a, b) {
+  const [x, y] = [triple(a), triple(b)];
+  for (let i = 0; i < 3; i++) if ((x[i] ?? 0) !== (y[i] ?? 0)) return (x[i] ?? 0) < (y[i] ?? 0);
+  return false;
 }
 
 /** Runs the CLI in the repository root; every command prints one JSON object. */

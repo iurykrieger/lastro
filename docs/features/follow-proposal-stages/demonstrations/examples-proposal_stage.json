@@ -1,0 +1,727 @@
+{
+  "model": "proposal_stage",
+  "subject": "proposal_stage",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "closed": false,
+        "ran": false,
+        "reached": "open",
+        "reviewed": false
+      },
+      "after": {
+        "stage": "proposed",
+        "outcome": "none",
+        "closed": false,
+        "statusKept": true,
+        "sameAsOpen": true
+      }
+    },
+    {
+      "input": {
+        "closed": false,
+        "ran": false,
+        "reached": "open",
+        "reviewed": true
+      },
+      "after": {
+        "stage": "in-review",
+        "outcome": "none",
+        "closed": false,
+        "statusKept": true,
+        "sameAsOpen": true
+      }
+    },
+    {
+      "input": {
+        "closed": false,
+        "ran": false,
+        "reached": "changes-requested",
+        "reviewed": false
+      },
+      "after": {
+        "stage": "in-review",
+        "outcome": "none",
+        "closed": false,
+        "statusKept": true,
+        "sameAsOpen": true
+      }
+    },
+    {
+      "input": {
+        "closed": false,
+        "ran": false,
+        "reached": "changes-requested",
+        "reviewed": true
+      },
+      "after": {
+        "stage": "in-review",
+        "outcome": "none",
+        "closed": false,
+        "statusKept": true,
+        "sameAsOpen": true
+      }
+    },
+    {
+      "input": {
+        "closed": false,
+        "ran": false,
+        "reached": "approved",
+        "reviewed": false
+      },
+      "after": {
+        "stage": "implementing",
+        "outcome": "none",
+        "closed": false,
+        "statusKept": true,
+        "sameAsOpen": true
+      }
+    },
+    {
+      "input": {
+        "closed": false,
+        "ran": false,
+        "reached": "approved",
+        "reviewed": true
+      },
+      "after": {
+        "stage": "implementing",
+        "outcome": "none",
+        "closed": false,
+        "statusKept": true,
+        "sameAsOpen": true
+      }
+    },
+    {
+      "input": {
+        "closed": false,
+        "ran": false,
+        "reached": "proving",
+        "reviewed": false
+      },
+      "after": {
+        "stage": "implementing",
+        "outcome": "none",
+        "closed": false,
+        "statusKept": true,
+        "sameAsOpen": true
+      }
+    },
+    {
+      "input": {
+        "closed": false,
+        "ran": false,
+        "reached": "proving",
+        "reviewed": true
+      },
+      "after": {
+        "stage": "implementing",
+        "outcome": "none",
+        "closed": false,
+        "statusKept": true,
+        "sameAsOpen": true
+      }
+    },
+    {
+      "input": {
+        "closed": false,
+        "ran": false,
+        "reached": "proved",
+        "reviewed": false
+      },
+      "after": {
+        "stage": "done",
+        "outcome": "proved",
+        "closed": false,
+        "statusKept": true,
+        "sameAsOpen": true
+      }
+    },
+    {
+      "input": {
+        "closed": false,
+        "ran": false,
+        "reached": "proved",
+        "reviewed": true
+      },
+      "after": {
+        "stage": "done",
+        "outcome": "proved",
+        "closed": false,
+        "statusKept": true,
+        "sameAsOpen": true
+      }
+    },
+    {
+      "input": {
+        "closed": false,
+        "ran": false,
+        "reached": "applied",
+        "reviewed": false
+      },
+      "after": {
+        "stage": "done",
+        "outcome": "applied",
+        "closed": false,
+        "statusKept": true,
+        "sameAsOpen": true
+      }
+    },
+    {
+      "input": {
+        "closed": false,
+        "ran": false,
+        "reached": "applied",
+        "reviewed": true
+      },
+      "after": {
+        "stage": "done",
+        "outcome": "applied",
+        "closed": false,
+        "statusKept": true,
+        "sameAsOpen": true
+      }
+    },
+    {
+      "input": {
+        "closed": false,
+        "ran": true,
+        "reached": "open",
+        "reviewed": false
+      },
+      "after": {
+        "stage": "proposed",
+        "outcome": "none",
+        "closed": false,
+        "statusKept": true,
+        "sameAsOpen": true
+      }
+    },
+    {
+      "input": {
+        "closed": false,
+        "ran": true,
+        "reached": "open",
+        "reviewed": true
+      },
+      "after": {
+        "stage": "in-review",
+        "outcome": "none",
+        "closed": false,
+        "statusKept": true,
+        "sameAsOpen": true
+      }
+    },
+    {
+      "input": {
+        "closed": false,
+        "ran": true,
+        "reached": "changes-requested",
+        "reviewed": false
+      },
+      "after": {
+        "stage": "in-review",
+        "outcome": "none",
+        "closed": false,
+        "statusKept": true,
+        "sameAsOpen": true
+      }
+    },
+    {
+      "input": {
+        "closed": false,
+        "ran": true,
+        "reached": "changes-requested",
+        "reviewed": true
+      },
+      "after": {
+        "stage": "in-review",
+        "outcome": "none",
+        "closed": false,
+        "statusKept": true,
+        "sameAsOpen": true
+      }
+    },
+    {
+      "input": {
+        "closed": false,
+        "ran": true,
+        "reached": "approved",
+        "reviewed": false
+      },
+      "after": {
+        "stage": "implementing",
+        "outcome": "none",
+        "closed": false,
+        "statusKept": true,
+        "sameAsOpen": true
+      }
+    },
+    {
+      "input": {
+        "closed": false,
+        "ran": true,
+        "reached": "approved",
+        "reviewed": true
+      },
+      "after": {
+        "stage": "implementing",
+        "outcome": "none",
+        "closed": false,
+        "statusKept": true,
+        "sameAsOpen": true
+      }
+    },
+    {
+      "input": {
+        "closed": false,
+        "ran": true,
+        "reached": "proving",
+        "reviewed": false
+      },
+      "after": {
+        "stage": "testing",
+        "outcome": "none",
+        "closed": false,
+        "statusKept": true,
+        "sameAsOpen": true
+      }
+    },
+    {
+      "input": {
+        "closed": false,
+        "ran": true,
+        "reached": "proving",
+        "reviewed": true
+      },
+      "after": {
+        "stage": "testing",
+        "outcome": "none",
+        "closed": false,
+        "statusKept": true,
+        "sameAsOpen": true
+      }
+    },
+    {
+      "input": {
+        "closed": false,
+        "ran": true,
+        "reached": "proved",
+        "reviewed": false
+      },
+      "after": {
+        "stage": "done",
+        "outcome": "proved",
+        "closed": false,
+        "statusKept": true,
+        "sameAsOpen": true
+      }
+    },
+    {
+      "input": {
+        "closed": false,
+        "ran": true,
+        "reached": "proved",
+        "reviewed": true
+      },
+      "after": {
+        "stage": "done",
+        "outcome": "proved",
+        "closed": false,
+        "statusKept": true,
+        "sameAsOpen": true
+      }
+    },
+    {
+      "input": {
+        "closed": false,
+        "ran": true,
+        "reached": "applied",
+        "reviewed": false
+      },
+      "after": {
+        "stage": "done",
+        "outcome": "applied",
+        "closed": false,
+        "statusKept": true,
+        "sameAsOpen": true
+      }
+    },
+    {
+      "input": {
+        "closed": false,
+        "ran": true,
+        "reached": "applied",
+        "reviewed": true
+      },
+      "after": {
+        "stage": "done",
+        "outcome": "applied",
+        "closed": false,
+        "statusKept": true,
+        "sameAsOpen": true
+      }
+    },
+    {
+      "input": {
+        "closed": true,
+        "ran": false,
+        "reached": "open",
+        "reviewed": false
+      },
+      "after": {
+        "stage": "proposed",
+        "outcome": "none",
+        "closed": true,
+        "statusKept": true,
+        "sameAsOpen": true
+      }
+    },
+    {
+      "input": {
+        "closed": true,
+        "ran": false,
+        "reached": "open",
+        "reviewed": true
+      },
+      "after": {
+        "stage": "in-review",
+        "outcome": "none",
+        "closed": true,
+        "statusKept": true,
+        "sameAsOpen": true
+      }
+    },
+    {
+      "input": {
+        "closed": true,
+        "ran": false,
+        "reached": "changes-requested",
+        "reviewed": false
+      },
+      "after": {
+        "stage": "in-review",
+        "outcome": "none",
+        "closed": true,
+        "statusKept": true,
+        "sameAsOpen": true
+      }
+    },
+    {
+      "input": {
+        "closed": true,
+        "ran": false,
+        "reached": "changes-requested",
+        "reviewed": true
+      },
+      "after": {
+        "stage": "in-review",
+        "outcome": "none",
+        "closed": true,
+        "statusKept": true,
+        "sameAsOpen": true
+      }
+    },
+    {
+      "input": {
+        "closed": true,
+        "ran": false,
+        "reached": "approved",
+        "reviewed": false
+      },
+      "after": {
+        "stage": "implementing",
+        "outcome": "none",
+        "closed": true,
+        "statusKept": true,
+        "sameAsOpen": true
+      }
+    },
+    {
+      "input": {
+        "closed": true,
+        "ran": false,
+        "reached": "approved",
+        "reviewed": true
+      },
+      "after": {
+        "stage": "implementing",
+        "outcome": "none",
+        "closed": true,
+        "statusKept": true,
+        "sameAsOpen": true
+      }
+    },
+    {
+      "input": {
+        "closed": true,
+        "ran": false,
+        "reached": "proving",
+        "reviewed": false
+      },
+      "after": {
+        "stage": "implementing",
+        "outcome": "none",
+        "closed": true,
+        "statusKept": true,
+        "sameAsOpen": true
+      }
+    },
+    {
+      "input": {
+        "closed": true,
+        "ran": false,
+        "reached": "proving",
+        "reviewed": true
+      },
+      "after": {
+        "stage": "implementing",
+        "outcome": "none",
+        "closed": true,
+        "statusKept": true,
+        "sameAsOpen": true
+      }
+    },
+    {
+      "input": {
+        "closed": true,
+        "ran": false,
+        "reached": "proved",
+        "reviewed": false
+      },
+      "after": {
+        "stage": "done",
+        "outcome": "proved",
+        "closed": true,
+        "statusKept": true,
+        "sameAsOpen": true
+      }
+    },
+    {
+      "input": {
+        "closed": true,
+        "ran": false,
+        "reached": "proved",
+        "reviewed": true
+      },
+      "after": {
+        "stage": "done",
+        "outcome": "proved",
+        "closed": true,
+        "statusKept": true,
+        "sameAsOpen": true
+      }
+    },
+    {
+      "input": {
+        "closed": true,
+        "ran": false,
+        "reached": "applied",
+        "reviewed": false
+      },
+      "after": {
+        "stage": "done",
+        "outcome": "proved",
+        "closed": true,
+        "statusKept": true,
+        "sameAsOpen": false
+      }
+    },
+    {
+      "input": {
+        "closed": true,
+        "ran": false,
+        "reached": "applied",
+        "reviewed": true
+      },
+      "after": {
+        "stage": "done",
+        "outcome": "proved",
+        "closed": true,
+        "statusKept": true,
+        "sameAsOpen": false
+      }
+    },
+    {
+      "input": {
+        "closed": true,
+        "ran": true,
+        "reached": "open",
+        "reviewed": false
+      },
+      "after": {
+        "stage": "proposed",
+        "outcome": "none",
+        "closed": true,
+        "statusKept": true,
+        "sameAsOpen": true
+      }
+    },
+    {
+      "input": {
+        "closed": true,
+        "ran": true,
+        "reached": "open",
+        "reviewed": true
+      },
+      "after": {
+        "stage": "in-review",
+        "outcome": "none",
+        "closed": true,
+        "statusKept": true,
+        "sameAsOpen": true
+      }
+    },
+    {
+      "input": {
+        "closed": true,
+        "ran": true,
+        "reached": "changes-requested",
+        "reviewed": false
+      },
+      "after": {
+        "stage": "in-review",
+        "outcome": "none",
+        "closed": true,
+        "statusKept": true,
+        "sameAsOpen": true
+      }
+    },
+    {
+      "input": {
+        "closed": true,
+        "ran": true,
+        "reached": "changes-requested",
+        "reviewed": true
+      },
+      "after": {
+        "stage": "in-review",
+        "outcome": "none",
+        "closed": true,
+        "statusKept": true,
+        "sameAsOpen": true
+      }
+    },
+    {
+      "input": {
+        "closed": true,
+        "ran": true,
+        "reached": "approved",
+        "reviewed": false
+      },
+      "after": {
+        "stage": "implementing",
+        "outcome": "none",
+        "closed": true,
+        "statusKept": true,
+        "sameAsOpen": true
+      }
+    },
+    {
+      "input": {
+        "closed": true,
+        "ran": true,
+        "reached": "approved",
+        "reviewed": true
+      },
+      "after": {
+        "stage": "implementing",
+        "outcome": "none",
+        "closed": true,
+        "statusKept": true,
+        "sameAsOpen": true
+      }
+    },
+    {
+      "input": {
+        "closed": true,
+        "ran": true,
+        "reached": "proving",
+        "reviewed": false
+      },
+      "after": {
+        "stage": "testing",
+        "outcome": "none",
+        "closed": true,
+        "statusKept": true,
+        "sameAsOpen": true
+      }
+    },
+    {
+      "input": {
+        "closed": true,
+        "ran": true,
+        "reached": "proving",
+        "reviewed": true
+      },
+      "after": {
+        "stage": "testing",
+        "outcome": "none",
+        "closed": true,
+        "statusKept": true,
+        "sameAsOpen": true
+      }
+    },
+    {
+      "input": {
+        "closed": true,
+        "ran": true,
+        "reached": "proved",
+        "reviewed": false
+      },
+      "after": {
+        "stage": "done",
+        "outcome": "proved",
+        "closed": true,
+        "statusKept": true,
+        "sameAsOpen": true
+      }
+    },
+    {
+      "input": {
+        "closed": true,
+        "ran": true,
+        "reached": "proved",
+        "reviewed": true
+      },
+      "after": {
+        "stage": "done",
+        "outcome": "proved",
+        "closed": true,
+        "statusKept": true,
+        "sameAsOpen": true
+      }
+    },
+    {
+      "input": {
+        "closed": true,
+        "ran": true,
+        "reached": "applied",
+        "reviewed": false
+      },
+      "after": {
+        "stage": "done",
+        "outcome": "proved",
+        "closed": true,
+        "statusKept": true,
+        "sameAsOpen": false
+      }
+    },
+    {
+      "input": {
+        "closed": true,
+        "ran": true,
+        "reached": "applied",
+        "reviewed": true
+      },
+      "after": {
+        "stage": "done",
+        "outcome": "proved",
+        "closed": true,
+        "statusKept": true,
+        "sameAsOpen": false
+      }
+    }
+  ]
+}

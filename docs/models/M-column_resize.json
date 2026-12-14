@@ -1,0 +1,32 @@
+{
+  "name": "column_resize",
+  "inputs": {
+    "left": {
+      "type": "int",
+      "min": 15,
+      "max": 50
+    },
+    "right": {
+      "type": "int",
+      "min": 15,
+      "max": 50
+    },
+    "delta": {
+      "type": "int",
+      "min": -35,
+      "max": 35
+    }
+  },
+  "outputs": {
+    "left": {
+      "type": "int",
+      "min": 0,
+      "max": 100
+    },
+    "right": {
+      "type": "int",
+      "min": 0,
+      "max": 100
+    }
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "model": "pr_first_pass",
+  "fields": {
+    "in.r1": "enum[\"absent\",\"failed\",\"passed\"]",
+    "in.r2": "enum[\"absent\",\"failed\",\"passed\"]",
+    "in.r3": "enum[\"absent\",\"failed\",\"passed\"]",
+    "out.run": "int[0..3]",
+    "out.tries": "int[0..3]"
+  }
+}

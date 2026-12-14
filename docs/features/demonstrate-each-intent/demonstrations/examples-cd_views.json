@@ -1,0 +1,907 @@
+{
+  "model": "cd_views",
+  "subject": "cd_views",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "kind": "screenshot",
+        "view": "side"
+      },
+      "after": {
+        "offered": true,
+        "first": true
+      }
+    },
+    {
+      "input": {
+        "kind": "screenshot",
+        "view": "slider"
+      },
+      "after": {
+        "offered": true,
+        "first": false
+      }
+    },
+    {
+      "input": {
+        "kind": "screenshot",
+        "view": "onion"
+      },
+      "after": {
+        "offered": true,
+        "first": false
+      }
+    },
+    {
+      "input": {
+        "kind": "screenshot",
+        "view": "after"
+      },
+      "after": {
+        "offered": true,
+        "first": false
+      }
+    },
+    {
+      "input": {
+        "kind": "screenshot",
+        "view": "unified"
+      },
+      "after": {
+        "offered": false,
+        "first": false
+      }
+    },
+    {
+      "input": {
+        "kind": "screenshot",
+        "view": "code"
+      },
+      "after": {
+        "offered": false,
+        "first": false
+      }
+    },
+    {
+      "input": {
+        "kind": "screenshot",
+        "view": "diff"
+      },
+      "after": {
+        "offered": false,
+        "first": false
+      }
+    },
+    {
+      "input": {
+        "kind": "screenshot",
+        "view": "text"
+      },
+      "after": {
+        "offered": false,
+        "first": false
+      }
+    },
+    {
+      "input": {
+        "kind": "screenshot",
+        "view": "rows"
+      },
+      "after": {
+        "offered": false,
+        "first": false
+      }
+    },
+    {
+      "input": {
+        "kind": "screenshot",
+        "view": "all"
+      },
+      "after": {
+        "offered": false,
+        "first": false
+      }
+    },
+    {
+      "input": {
+        "kind": "recording",
+        "view": "side"
+      },
+      "after": {
+        "offered": true,
+        "first": true
+      }
+    },
+    {
+      "input": {
+        "kind": "recording",
+        "view": "slider"
+      },
+      "after": {
+        "offered": false,
+        "first": false
+      }
+    },
+    {
+      "input": {
+        "kind": "recording",
+        "view": "onion"
+      },
+      "after": {
+        "offered": false,
+        "first": false
+      }
+    },
+    {
+      "input": {
+        "kind": "recording",
+        "view": "after"
+      },
+      "after": {
+        "offered": true,
+        "first": false
+      }
+    },
+    {
+      "input": {
+        "kind": "recording",
+        "view": "unified"
+      },
+      "after": {
+        "offered": false,
+        "first": false
+      }
+    },
+    {
+      "input": {
+        "kind": "recording",
+        "view": "code"
+      },
+      "after": {
+        "offered": false,
+        "first": false
+      }
+    },
+    {
+      "input": {
+        "kind": "recording",
+        "view": "diff"
+      },
+      "after": {
+        "offered": false,
+        "first": false
+      }
+    },
+    {
+      "input": {
+        "kind": "recording",
+        "view": "text"
+      },
+      "after": {
+        "offered": false,
+        "first": false
+      }
+    },
+    {
+      "input": {
+        "kind": "recording",
+        "view": "rows"
+      },
+      "after": {
+        "offered": false,
+        "first": false
+      }
+    },
+    {
+      "input": {
+        "kind": "recording",
+        "view": "all"
+      },
+      "after": {
+        "offered": false,
+        "first": false
+      }
+    },
+    {
+      "input": {
+        "kind": "flowchart",
+        "view": "side"
+      },
+      "after": {
+        "offered": true,
+        "first": true
+      }
+    },
+    {
+      "input": {
+        "kind": "flowchart",
+        "view": "slider"
+      },
+      "after": {
+        "offered": false,
+        "first": false
+      }
+    },
+    {
+      "input": {
+        "kind": "flowchart",
+        "view": "onion"
+      },
+      "after": {
+        "offered": false,
+        "first": false
+      }
+    },
+    {
+      "input": {
+        "kind": "flowchart",
+        "view": "after"
+      },
+      "after": {
+        "offered": true,
+        "first": false
+      }
+    },
+    {
+      "input": {
+        "kind": "flowchart",
+        "view": "unified"
+      },
+      "after": {
+        "offered": true,
+        "first": false
+      }
+    },
+    {
+      "input": {
+        "kind": "flowchart",
+        "view": "code"
+      },
+      "after": {
+        "offered": true,
+        "first": false
+      }
+    },
+    {
+      "input": {
+        "kind": "flowchart",
+        "view": "diff"
+      },
+      "after": {
+        "offered": false,
+        "first": false
+      }
+    },
+    {
+      "input": {
+        "kind": "flowchart",
+        "view": "text"
+      },
+      "after": {
+        "offered": false,
+        "first": false
+      }
+    },
+    {
+      "input": {
+        "kind": "flowchart",
+        "view": "rows"
+      },
+      "after": {
+        "offered": false,
+        "first": false
+      }
+    },
+    {
+      "input": {
+        "kind": "flowchart",
+        "view": "all"
+      },
+      "after": {
+        "offered": false,
+        "first": false
+      }
+    },
+    {
+      "input": {
+        "kind": "sequence",
+        "view": "side"
+      },
+      "after": {
+        "offered": true,
+        "first": true
+      }
+    },
+    {
+      "input": {
+        "kind": "sequence",
+        "view": "slider"
+      },
+      "after": {
+        "offered": false,
+        "first": false
+      }
+    },
+    {
+      "input": {
+        "kind": "sequence",
+        "view": "onion"
+      },
+      "after": {
+        "offered": false,
+        "first": false
+      }
+    },
+    {
+      "input": {
+        "kind": "sequence",
+        "view": "after"
+      },
+      "after": {
+        "offered": true,
+        "first": false
+      }
+    },
+    {
+      "input": {
+        "kind": "sequence",
+        "view": "unified"
+      },
+      "after": {
+        "offered": true,
+        "first": false
+      }
+    },
+    {
+      "input": {
+        "kind": "sequence",
+        "view": "code"
+      },
+      "after": {
+        "offered": true,
+        "first": false
+      }
+    },
+    {
+      "input": {
+        "kind": "sequence",
+        "view": "diff"
+      },
+      "after": {
+        "offered": false,
+        "first": false
+      }
+    },
+    {
+      "input": {
+        "kind": "sequence",
+        "view": "text"
+      },
+      "after": {
+        "offered": false,
+        "first": false
+      }
+    },
+    {
+      "input": {
+        "kind": "sequence",
+        "view": "rows"
+      },
+      "after": {
+        "offered": false,
+        "first": false
+      }
+    },
+    {
+      "input": {
+        "kind": "sequence",
+        "view": "all"
+      },
+      "after": {
+        "offered": false,
+        "first": false
+      }
+    },
+    {
+      "input": {
+        "kind": "statechart",
+        "view": "side"
+      },
+      "after": {
+        "offered": true,
+        "first": true
+      }
+    },
+    {
+      "input": {
+        "kind": "statechart",
+        "view": "slider"
+      },
+      "after": {
+        "offered": false,
+        "first": false
+      }
+    },
+    {
+      "input": {
+        "kind": "statechart",
+        "view": "onion"
+      },
+      "after": {
+        "offered": false,
+        "first": false
+      }
+    },
+    {
+      "input": {
+        "kind": "statechart",
+        "view": "after"
+      },
+      "after": {
+        "offered": true,
+        "first": false
+      }
+    },
+    {
+      "input": {
+        "kind": "statechart",
+        "view": "unified"
+      },
+      "after": {
+        "offered": true,
+        "first": false
+      }
+    },
+    {
+      "input": {
+        "kind": "statechart",
+        "view": "code"
+      },
+      "after": {
+        "offered": true,
+        "first": false
+      }
+    },
+    {
+      "input": {
+        "kind": "statechart",
+        "view": "diff"
+      },
+      "after": {
+        "offered": false,
+        "first": false
+      }
+    },
+    {
+      "input": {
+        "kind": "statechart",
+        "view": "text"
+      },
+      "after": {
+        "offered": false,
+        "first": false
+      }
+    },
+    {
+      "input": {
+        "kind": "statechart",
+        "view": "rows"
+      },
+      "after": {
+        "offered": false,
+        "first": false
+      }
+    },
+    {
+      "input": {
+        "kind": "statechart",
+        "view": "all"
+      },
+      "after": {
+        "offered": false,
+        "first": false
+      }
+    },
+    {
+      "input": {
+        "kind": "data",
+        "view": "side"
+      },
+      "after": {
+        "offered": true,
+        "first": false
+      }
+    },
+    {
+      "input": {
+        "kind": "data",
+        "view": "slider"
+      },
+      "after": {
+        "offered": false,
+        "first": false
+      }
+    },
+    {
+      "input": {
+        "kind": "data",
+        "view": "onion"
+      },
+      "after": {
+        "offered": false,
+        "first": false
+      }
+    },
+    {
+      "input": {
+        "kind": "data",
+        "view": "after"
+      },
+      "after": {
+        "offered": false,
+        "first": false
+      }
+    },
+    {
+      "input": {
+        "kind": "data",
+        "view": "unified"
+      },
+      "after": {
+        "offered": false,
+        "first": false
+      }
+    },
+    {
+      "input": {
+        "kind": "data",
+        "view": "code"
+      },
+      "after": {
+        "offered": false,
+        "first": false
+      }
+    },
+    {
+      "input": {
+        "kind": "data",
+        "view": "diff"
+      },
+      "after": {
+        "offered": true,
+        "first": true
+      }
+    },
+    {
+      "input": {
+        "kind": "data",
+        "view": "text"
+      },
+      "after": {
+        "offered": true,
+        "first": false
+      }
+    },
+    {
+      "input": {
+        "kind": "data",
+        "view": "rows"
+      },
+      "after": {
+        "offered": false,
+        "first": false
+      }
+    },
+    {
+      "input": {
+        "kind": "data",
+        "view": "all"
+      },
+      "after": {
+        "offered": false,
+        "first": false
+      }
+    },
+    {
+      "input": {
+        "kind": "api",
+        "view": "side"
+      },
+      "after": {
+        "offered": true,
+        "first": false
+      }
+    },
+    {
+      "input": {
+        "kind": "api",
+        "view": "slider"
+      },
+      "after": {
+        "offered": false,
+        "first": false
+      }
+    },
+    {
+      "input": {
+        "kind": "api",
+        "view": "onion"
+      },
+      "after": {
+        "offered": false,
+        "first": false
+      }
+    },
+    {
+      "input": {
+        "kind": "api",
+        "view": "after"
+      },
+      "after": {
+        "offered": false,
+        "first": false
+      }
+    },
+    {
+      "input": {
+        "kind": "api",
+        "view": "unified"
+      },
+      "after": {
+        "offered": false,
+        "first": false
+      }
+    },
+    {
+      "input": {
+        "kind": "api",
+        "view": "code"
+      },
+      "after": {
+        "offered": false,
+        "first": false
+      }
+    },
+    {
+      "input": {
+        "kind": "api",
+        "view": "diff"
+      },
+      "after": {
+        "offered": true,
+        "first": true
+      }
+    },
+    {
+      "input": {
+        "kind": "api",
+        "view": "text"
+      },
+      "after": {
+        "offered": true,
+        "first": false
+      }
+    },
+    {
+      "input": {
+        "kind": "api",
+        "view": "rows"
+      },
+      "after": {
+        "offered": false,
+        "first": false
+      }
+    },
+    {
+      "input": {
+        "kind": "api",
+        "view": "all"
+      },
+      "after": {
+        "offered": false,
+        "first": false
+      }
+    },
+    {
+      "input": {
+        "kind": "terminal",
+        "view": "side"
+      },
+      "after": {
+        "offered": true,
+        "first": true
+      }
+    },
+    {
+      "input": {
+        "kind": "terminal",
+        "view": "slider"
+      },
+      "after": {
+        "offered": false,
+        "first": false
+      }
+    },
+    {
+      "input": {
+        "kind": "terminal",
+        "view": "onion"
+      },
+      "after": {
+        "offered": false,
+        "first": false
+      }
+    },
+    {
+      "input": {
+        "kind": "terminal",
+        "view": "after"
+      },
+      "after": {
+        "offered": false,
+        "first": false
+      }
+    },
+    {
+      "input": {
+        "kind": "terminal",
+        "view": "unified"
+      },
+      "after": {
+        "offered": true,
+        "first": false
+      }
+    },
+    {
+      "input": {
+        "kind": "terminal",
+        "view": "code"
+      },
+      "after": {
+        "offered": false,
+        "first": false
+      }
+    },
+    {
+      "input": {
+        "kind": "terminal",
+        "view": "diff"
+      },
+      "after": {
+        "offered": false,
+        "first": false
+      }
+    },
+    {
+      "input": {
+        "kind": "terminal",
+        "view": "text"
+      },
+      "after": {
+        "offered": false,
+        "first": false
+      }
+    },
+    {
+      "input": {
+        "kind": "terminal",
+        "view": "rows"
+      },
+      "after": {
+        "offered": false,
+        "first": false
+      }
+    },
+    {
+      "input": {
+        "kind": "terminal",
+        "view": "all"
+      },
+      "after": {
+        "offered": false,
+        "first": false
+      }
+    },
+    {
+      "input": {
+        "kind": "examples",
+        "view": "side"
+      },
+      "after": {
+        "offered": false,
+        "first": false
+      }
+    },
+    {
+      "input": {
+        "kind": "examples",
+        "view": "slider"
+      },
+      "after": {
+        "offered": false,
+        "first": false
+      }
+    },
+    {
+      "input": {
+        "kind": "examples",
+        "view": "onion"
+      },
+      "after": {
+        "offered": false,
+        "first": false
+      }
+    },
+    {
+      "input": {
+        "kind": "examples",
+        "view": "after"
+      },
+      "after": {
+        "offered": false,
+        "first": false
+      }
+    },
+    {
+      "input": {
+        "kind": "examples",
+        "view": "unified"
+      },
+      "after": {
+        "offered": false,
+        "first": false
+      }
+    },
+    {
+      "input": {
+        "kind": "examples",
+        "view": "code"
+      },
+      "after": {
+        "offered": false,
+        "first": false
+      }
+    },
+    {
+      "input": {
+        "kind": "examples",
+        "view": "diff"
+      },
+      "after": {
+        "offered": false,
+        "first": false
+      }
+    },
+    {
+      "input": {
+        "kind": "examples",
+        "view": "text"
+      },
+      "after": {
+        "offered": false,
+        "first": false
+      }
+    },
+    {
+      "input": {
+        "kind": "examples",
+        "view": "rows"
+      },
+      "after": {
+        "offered": true,
+        "first": true
+      }
+    },
+    {
+      "input": {
+        "kind": "examples",
+        "view": "all"
+      },
+      "after": {
+        "offered": true,
+        "first": false
+      }
+    }
+  ]
+}

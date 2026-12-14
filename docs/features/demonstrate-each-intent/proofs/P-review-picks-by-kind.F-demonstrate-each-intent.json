@@ -1,0 +1,42 @@
+{
+  "id": "P-review-picks-by-kind.F-demonstrate-each-intent",
+  "slug": "review-picks-by-kind",
+  "name": "The review app picks the component by kind",
+  "description": "The review app's Demonstrations imports the compositions from @lastro/ui and draws none of them itself.",
+  "intent": "P-compose-demonstrations-by-kind.I-10",
+  "model": "cd_facts",
+  "subject": "cd_facts",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "in.fact"
+        },
+        {
+          "const": "review-picks-by-kind"
+        }
+      ]
+    },
+    "ensures": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "out.holds"
+        },
+        {
+          "const": true
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "o app de revisão só escolhe qual usar pelo tipo",
+    "o app de revisão só escolhe qual usar pelo tipo"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

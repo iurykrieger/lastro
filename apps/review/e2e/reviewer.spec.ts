@@ -6,7 +6,7 @@ import { MACHINE_PORTS } from "./fixture";
 const at = (c: keyof typeof MACHINE_PORTS, path = "") => `http://localhost:${MACHINE_PORTS[c]}/${path}`;
 
 test("with a GitHub CLI account, the header shows its avatar and login, and nothing else", async ({ page }) => {
-  await page.goto(at("github", "#/proposals/P-002/changes"));
+  await page.goto(at("github", "#/proposals/P-002/features/I-02"));
   const badge = page.getByTestId("reviewer-badge");
   await expect(badge.getByTestId("reviewer")).toHaveText("iurykrieger");
   // The avatar is the account's picture on GitHub; offline, the initials stand in.
@@ -26,7 +26,7 @@ test("with a GitHub CLI account, the header shows its avatar and login, and noth
 });
 
 test("without a GitHub CLI account, git's user.name with its initials, and never the email", async ({ page }) => {
-  await page.goto(at("git", "#/proposals/P-002/changes"));
+  await page.goto(at("git", "#/proposals/P-002/features/I-02"));
   const badge = page.getByTestId("reviewer-badge");
   await expect(badge.getByTestId("reviewer")).toHaveText("Iury K");
   await expect(badge.getByTestId("reviewer-avatar")).toHaveCount(0);
@@ -37,7 +37,7 @@ test("without a GitHub CLI account, git's user.name with its initials, and never
 });
 
 test("a review action is recorded as the server's reviewer, whatever the page sends", async ({ page }) => {
-  await page.goto(at("git", "#/proposals/P-002/changes"));
+  await page.goto(at("git", "#/proposals/P-002/features/I-02"));
   const r = await page.request.post(at("git", "api/proposals/P-002/review"), { data: { as: "mallory", action: { type: "comment", on: "prose", text: "Who am I?" } } });
   expect(r.ok()).toBeTruthy();
   const p = (await r.json()).proposal;
@@ -45,9 +45,9 @@ test("a review action is recorded as the server's reviewer, whatever the page se
 });
 
 test("with no reviewer on the machine, the header says how to sign in and actions are refused", async ({ page }) => {
-  await page.goto(at("none", "#/proposals/P-002/changes"));
+  await page.goto(at("none", "#/proposals/P-002/features/I-02"));
   await expect(page.getByTestId("no-reviewer")).toContainText("gh auth login");
-  await expect(page.locator('[data-intent="P-002.I-02"]').getByRole("button", { name: "Approve" })).toBeDisabled();
+  await expect(page.getByTestId("intent-view").getByRole("button", { name: "Approve" })).toBeDisabled();
   const r = await page.request.post(at("none", "api/proposals/P-002/review"), { data: { action: { type: "approve", intent: "P-002.I-02" } } });
   expect(r.status()).toBe(400);
   expect((await r.json()).error).toContain("gh auth login");

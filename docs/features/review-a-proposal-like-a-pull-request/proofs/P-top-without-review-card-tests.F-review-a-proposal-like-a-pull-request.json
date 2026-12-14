@@ -1,0 +1,45 @@
+{
+  "id": "P-top-without-review-card-tests.F-review-a-proposal-like-a-pull-request",
+  "slug": "top-without-review-card-tests",
+  "name": "O topo sem o cartão de revisão tem seus testes",
+  "description": "Os testes Playwright que checam o topo só com caminho, nome, status, descrição, resumo e abas, e os estágios ainda verticais e ligados por linhas, existem.",
+  "intent": "P-conversation-like-a-pull-request.I-01",
+  "model": "cv_ui_tests",
+  "subject": "cv_ui_tests",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "in",
+      "args": [
+        {
+          "var": "in.test"
+        },
+        {
+          "const": "top-without-review-card"
+        },
+        {
+          "const": "stages-in-sidebar"
+        }
+      ]
+    },
+    "ensures": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "out.present"
+        },
+        {
+          "const": true
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "O topo da proposta fica só com caminho, nome, status, descrição, resumo e abas; o cartão de revisão sai de lá.",
+    "O componente de estágios ligados continua sendo mantido vertical com ligações de linhas entre os pontos."
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

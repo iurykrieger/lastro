@@ -1,0 +1,106 @@
+{
+  "model": "cv_extraction_delta",
+  "subject": "cv_extraction_delta",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "a": "new",
+        "b": "new"
+      },
+      "after": {
+        "added": 2,
+        "changed": 0,
+        "same": 0
+      }
+    },
+    {
+      "input": {
+        "a": "new",
+        "b": "same"
+      },
+      "after": {
+        "added": 1,
+        "changed": 0,
+        "same": 1
+      }
+    },
+    {
+      "input": {
+        "a": "new",
+        "b": "changed"
+      },
+      "after": {
+        "added": 1,
+        "changed": 1,
+        "same": 0
+      }
+    },
+    {
+      "input": {
+        "a": "same",
+        "b": "new"
+      },
+      "after": {
+        "added": 1,
+        "changed": 0,
+        "same": 1
+      }
+    },
+    {
+      "input": {
+        "a": "same",
+        "b": "same"
+      },
+      "after": {
+        "added": 0,
+        "changed": 0,
+        "same": 2
+      }
+    },
+    {
+      "input": {
+        "a": "same",
+        "b": "changed"
+      },
+      "after": {
+        "added": 0,
+        "changed": 1,
+        "same": 1
+      }
+    },
+    {
+      "input": {
+        "a": "changed",
+        "b": "new"
+      },
+      "after": {
+        "added": 1,
+        "changed": 1,
+        "same": 0
+      }
+    },
+    {
+      "input": {
+        "a": "changed",
+        "b": "same"
+      },
+      "after": {
+        "added": 0,
+        "changed": 1,
+        "same": 1
+      }
+    },
+    {
+      "input": {
+        "a": "changed",
+        "b": "changed"
+      },
+      "after": {
+        "added": 0,
+        "changed": 2,
+        "same": 0
+      }
+    }
+  ]
+}

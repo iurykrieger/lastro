@@ -1,0 +1,47 @@
+{
+  "name": "cv_review_actions",
+  "inputs": {
+    "status": {
+      "type": "enum",
+      "values": [
+        "proposed",
+        "approved",
+        "amended",
+        "rejected"
+      ]
+    },
+    "place": {
+      "type": "enum",
+      "values": [
+        "none",
+        "first",
+        "later"
+      ]
+    },
+    "thread": {
+      "type": "enum",
+      "values": [
+        "none",
+        "open",
+        "resolved"
+      ]
+    }
+  },
+  "outputs": {
+    "approved": {
+      "type": "bool"
+    },
+    "amended": {
+      "type": "bool"
+    },
+    "rejected": {
+      "type": "bool"
+    },
+    "requested": {
+      "type": "bool"
+    },
+    "listed": {
+      "type": "bool"
+    }
+  }
+}

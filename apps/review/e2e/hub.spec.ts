@@ -22,7 +22,8 @@ test("the persistent server's home lists every worktree's open proposals, each l
 });
 
 test("a worktree's page on the persistent server reviews that worktree's workspace", async ({ page }) => {
-  await page.goto(`${HUB}w/${SIDE}/#/proposals/P-002/changes`);
+  // One intent at a time, at its own address (P-024).
+  await page.goto(`${HUB}w/${SIDE}/#/proposals/P-002/features/I-02`);
   await expect(page.getByTestId("reviewer")).toHaveText("dana");
   const i2 = page.locator('[data-intent="P-002.I-02"]');
   await i2.getByRole("button", { name: "Approve" }).click();

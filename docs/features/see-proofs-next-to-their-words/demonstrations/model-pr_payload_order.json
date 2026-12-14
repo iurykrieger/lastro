@@ -1,0 +1,11 @@
+{
+  "model": "pr_payload_order",
+  "fields": {
+    "in.check": "enum[\"scenario\",\"driven\"]",
+    "in.counterexample": "bool",
+    "in.ran": "enum[\"no\",\"passed\",\"failed\"]",
+    "in.steps": "int[1..3]",
+    "out.count": "int[0..4]",
+    "out.first": "enum[\"ok\",\"failing\",\"unknown\"]"
+  }
+}

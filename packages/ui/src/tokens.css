@@ -1,3 +1,8 @@
+/* Fonts bundled with the kit (P-015), so every app works offline: Inter for text, JetBrains Mono for ids, code,
+   rules and hashes. Variable fonts, Latin subsets included by @fontsource. */
+@import "@fontsource-variable/inter/wght.css";
+@import "@fontsource-variable/jetbrains-mono/wght.css";
+
 /* shadcn/ui tokens (zinc), plus Lastro's semantic proof colors (shared with the sandbox). Dark mode follows the OS unless a theme is forced. */
 @layer base {
   :root {
@@ -102,4 +107,10 @@
 /* Behavior graphs are read-only pictures: no connection handles. */
 .behavior-graph .react-flow__handle {
   opacity: 0;
+}
+
+/* Numbers in tables and counts line up (tabular figures); the type scale itself is in the Tailwind preset. */
+@layer base {
+  table, .tabular-nums, [data-count] { font-variant-numeric: tabular-nums; }
+  code, kbd, samp, pre { font-family: "JetBrains Mono Variable", "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
 }

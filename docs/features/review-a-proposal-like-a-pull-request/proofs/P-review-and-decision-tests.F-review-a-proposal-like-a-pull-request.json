@@ -1,0 +1,45 @@
+{
+  "id": "P-review-and-decision-tests.F-review-a-proposal-like-a-pull-request",
+  "slug": "review-and-decision-tests",
+  "name": "As ações por pessoa e o cartão de decisão têm seus testes",
+  "description": "Os testes Playwright que checam as ações de revisão agrupadas por pessoa e o cartão de decisão com nome, pergunta, opções em rádio, Recomendada, Responder e quem escolheu existem.",
+  "intent": "P-conversation-like-a-pull-request.I-06",
+  "model": "cv_ui_tests",
+  "subject": "cv_ui_tests",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "in",
+      "args": [
+        {
+          "var": "in.test"
+        },
+        {
+          "const": "review-by-person"
+        },
+        {
+          "const": "decision-card"
+        }
+      ]
+    },
+    "ensures": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "out.present"
+        },
+        {
+          "const": true
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "No estágio Em revisão, as ações de revisão aparecem agrupadas por pessoa, e cada decisão é um cartão com o nome da decisão em cima, a pergunta clara, as opções em botões de rádio com a etiqueta Recomendada e um botão Responder que grava a opção selecionada",
+    "respondida, o cartão mostra a opção escolhida e quem a escolheu"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

@@ -1,0 +1,231 @@
+{
+  "model": "ik_request",
+  "subject": "ik_request",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "folder": "default",
+        "logic": false,
+        "present": false,
+        "ui": false
+      },
+      "after": {
+        "kinds": true,
+        "required": true,
+        "fromFolder": true,
+        "guides": 0
+      }
+    },
+    {
+      "input": {
+        "folder": "default",
+        "logic": false,
+        "present": false,
+        "ui": true
+      },
+      "after": {
+        "kinds": true,
+        "required": true,
+        "fromFolder": true,
+        "guides": 1
+      }
+    },
+    {
+      "input": {
+        "folder": "default",
+        "logic": false,
+        "present": true,
+        "ui": false
+      },
+      "after": {
+        "kinds": true,
+        "required": true,
+        "fromFolder": true,
+        "guides": 0
+      }
+    },
+    {
+      "input": {
+        "folder": "default",
+        "logic": false,
+        "present": true,
+        "ui": true
+      },
+      "after": {
+        "kinds": true,
+        "required": true,
+        "fromFolder": true,
+        "guides": 1
+      }
+    },
+    {
+      "input": {
+        "folder": "default",
+        "logic": true,
+        "present": false,
+        "ui": false
+      },
+      "after": {
+        "kinds": true,
+        "required": true,
+        "fromFolder": true,
+        "guides": 1
+      }
+    },
+    {
+      "input": {
+        "folder": "default",
+        "logic": true,
+        "present": false,
+        "ui": true
+      },
+      "after": {
+        "kinds": true,
+        "required": true,
+        "fromFolder": true,
+        "guides": 2
+      }
+    },
+    {
+      "input": {
+        "folder": "default",
+        "logic": true,
+        "present": true,
+        "ui": false
+      },
+      "after": {
+        "kinds": true,
+        "required": true,
+        "fromFolder": true,
+        "guides": 1
+      }
+    },
+    {
+      "input": {
+        "folder": "default",
+        "logic": true,
+        "present": true,
+        "ui": true
+      },
+      "after": {
+        "kinds": true,
+        "required": true,
+        "fromFolder": true,
+        "guides": 2
+      }
+    },
+    {
+      "input": {
+        "folder": "configured",
+        "logic": false,
+        "present": false,
+        "ui": false
+      },
+      "after": {
+        "kinds": true,
+        "required": true,
+        "fromFolder": true,
+        "guides": 0
+      }
+    },
+    {
+      "input": {
+        "folder": "configured",
+        "logic": false,
+        "present": false,
+        "ui": true
+      },
+      "after": {
+        "kinds": true,
+        "required": true,
+        "fromFolder": true,
+        "guides": 1
+      }
+    },
+    {
+      "input": {
+        "folder": "configured",
+        "logic": false,
+        "present": true,
+        "ui": false
+      },
+      "after": {
+        "kinds": true,
+        "required": true,
+        "fromFolder": true,
+        "guides": 0
+      }
+    },
+    {
+      "input": {
+        "folder": "configured",
+        "logic": false,
+        "present": true,
+        "ui": true
+      },
+      "after": {
+        "kinds": true,
+        "required": true,
+        "fromFolder": true,
+        "guides": 1
+      }
+    },
+    {
+      "input": {
+        "folder": "configured",
+        "logic": true,
+        "present": false,
+        "ui": false
+      },
+      "after": {
+        "kinds": true,
+        "required": true,
+        "fromFolder": true,
+        "guides": 1
+      }
+    },
+    {
+      "input": {
+        "folder": "configured",
+        "logic": true,
+        "present": false,
+        "ui": true
+      },
+      "after": {
+        "kinds": true,
+        "required": true,
+        "fromFolder": true,
+        "guides": 2
+      }
+    },
+    {
+      "input": {
+        "folder": "configured",
+        "logic": true,
+        "present": true,
+        "ui": false
+      },
+      "after": {
+        "kinds": true,
+        "required": true,
+        "fromFolder": true,
+        "guides": 1
+      }
+    },
+    {
+      "input": {
+        "folder": "configured",
+        "logic": true,
+        "present": true,
+        "ui": true
+      },
+      "after": {
+        "kinds": true,
+        "required": true,
+        "fromFolder": true,
+        "guides": 2
+      }
+    }
+  ]
+}

@@ -628,6 +628,14 @@
       "module": "./plugins/lastro/subjects/gate.mjs",
       "export": "dirQuoteTests"
     },
+    "plugin_version": {
+      "module": "./plugins/lastro/subjects/version.mjs",
+      "export": "pluginVersion"
+    },
+    "stale_warning": {
+      "module": "./plugins/lastro/subjects/version.mjs",
+      "export": "staleWarning"
+    },
     "open_command": {
       "module": "./plugins/lastro/subjects/review-ui.mjs",
       "export": "openCommand"

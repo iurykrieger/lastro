@@ -12,6 +12,10 @@
 import { enumerateSpace, spaceSize } from "./spec/domain.js";
 import type { Env, Model, ProofPlan, Subject } from "./types.js";
 
+/** What `prove` and `regress` say, and the subjects that load the prover throw, when the WASM prover is not built. */
+export const RUST_PROVER_MISSING =
+  "the Rust prover is not built (sdks/typescript/wasm/lastro_core.wasm is missing): the engine cross-check was skipped and proofs that need it cannot run. Run `npm run wasm` (needs cargo and the wasm32-unknown-unknown target).";
+
 export interface RustClauseProof {
   clauseId: string;
   verdict: "proved" | "evidenced" | "violated" | "vacuous" | "weak";

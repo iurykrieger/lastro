@@ -204,6 +204,15 @@ test("the CLI page shows a streamed proof run, one event per line", async ({ pag
   await expect(block).toContainText('{"event":"result","status":"not-proved"');
 });
 
+test("the CLI page explains carrying a proposal to another machine", async ({ page }) => {
+  await page.goto("#/cli/overview~carry-a-proposal-to-another-machine");
+  const heading = page.getByRole("heading", { name: "Carry a proposal to another machine" });
+  await expect(heading).toBeInViewport();
+  const block = page.locator("figure[data-code]").filter({ has: page.locator("figcaption", { hasText: "from the reviewer's machine to CI" }) });
+  await expect(block).toContainText("lastro export P-shipping-fee");
+  await expect(block).toContainText("lastro import ship.lastro-bundle.json");
+});
+
 test("search finds the plugin page", async ({ page }) => {
   await page.goto("#/introduction");
   await expect(page.locator("main h1")).toBeVisible();

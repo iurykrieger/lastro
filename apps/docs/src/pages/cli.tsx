@@ -74,6 +74,10 @@ export function CliOverview() {
                                                 (only the quotes change; checks and verdicts stay)
   show <proof-id> [--json]                      print one proof in the readable notation (from a proposal or
                                                 from a feature's proofs/); --json adds each line's quote
+  export [<P>] [--out <file>]                   bundle the proposal's local files (record, runs, stages, receipt,
+                                                snapshots) into one self-checking P-<slug>.lastro-bundle.json
+  import <bundle> [--force]                     check a bundle (hashes, paths, approval, baseline) and write the
+                                                proposal here; --force replaces a different local copy
   apply <P>                                     sync docs/features/ and write the proofs into each feature's proofs/
   regress [<module.js>] [--export name]         run every feature's passed proofs alone
   whoami                                        the reviewer Lastro would use on this machine: name, avatar and source
@@ -310,7 +314,10 @@ $ lastro-go prove P-shipping-fee --cmd "python3 decide.py" --prover ./target/rel
       <Code lang="json" title="lastro prove P-shipping-fee ./shipping-buggy.mjs · stdout · exit 1" code={OUT.notProved} />
       <P>
         The TypeScript CLI runs the Rust prover from <C>wasm/lastro_core.wasm</C> when it was built; the Go and .NET CLIs use the <C>lastro-prove</C> binary. Either
-        way, <C>enginesAgree</C> in the output says whether both engines gave every proof the same verdict.
+        way, <C>enginesAgree</C> in the output says whether both engines gave every proof the same verdict. When the prover is missing, <C>enginesAgree</C> is{" "}
+        <C>null</C> and <C>prove</C>, <C>prove --features</C> and <C>regress</C> add a <C>warnings</C> list to the final object (never to a <C>--stream</C> event)
+        saying how to build it: <C>npm run wasm</C> for TypeScript (<C>LASTRO_WASM</C> points at another file), <C>cargo build --release -p lastro-core --bin
+        lastro-prove</C> or <C>LASTRO_PROVE</C> for Go and .NET.
       </P>
 
       <H3>Streaming a run</H3>
@@ -349,6 +356,30 @@ $ lastro-go prove P-shipping-fee --cmd "python3 decide.py" --prover ./target/rel
         and records the proposal in each feature's <C>history</C>. Features still without proofs are reported as <C>unproved</C>; they do not block it.
       </P>
       <Code lang="json" title="lastro apply P-shipping-fee · stdout" code={OUT.applied} />
+
+      <H2>Carry a proposal to another machine</H2>
+      <P>
+        An open proposal lives only in the <C>.lastro/</C> of the machine that works on it. To review it on one machine and prove or apply it on another (a CI
+        runner, a cloud agent), <C>lastro export</C> writes everything local to it (its record with the review, approval, proofs and last run, its run and stage
+        logs, its receipt and its snapshots) into one file, <C>P-&lt;slug&gt;.lastro-bundle.json</C>, or where <C>--out</C> says. It leaves out <C>llm/</C>,{" "}
+        <C>config.json</C> and everything in <C>docs/</C>, which git carries. The bundle is canonical JSON with each file's path, sha256 and bytes in base64, and a
+        sha256 over the whole: the same content gives the same bytes in the three CLIs. Export refuses when a recorded snapshot is missing or altered, naming it.
+      </P>
+      <P>
+        On the other machine, check out the commit the proposal was reviewed on and run <C>lastro import</C>. It checks everything before it writes a file: the
+        bundle's sha256 and each file's, that no path leaves the workspace, that an approved proposal's approval still matches its review, and that the local
+        features have the proposal's baseline. A different local copy of the proposal blocks it unless <C>--force</C>. Any problem exits 1 with every problem
+        listed and nothing written; importing the same bundle twice changes nothing. The proposal arrives in the stage it left, so <C>prove</C> and{" "}
+        <C>apply</C> work there as they did at the origin. The bundle proves integrity, not who approved: the approval hash is not signed.
+      </P>
+      <Code
+        lang="bash"
+        title="from the reviewer's machine to CI"
+        code={`$ lastro export P-shipping-fee --out ship.lastro-bundle.json
+{ "status": "exported", "proposal": "P-shipping-fee", "file": ".../ship.lastro-bundle.json", "sha256": "…", "files": 9 }
+$ lastro import ship.lastro-bundle.json          # on the other machine, same commit
+{ "status": "imported", "proposal": "P-shipping-fee", "stage": { "stage": "implementing", "closed": false }, "files": 9 }`}
+      />
 
       <H2>scan and bootstrap</H2>
       <P>
@@ -471,7 +502,7 @@ export function CliWorkspace() {
         Commit <C>docs/</C> and <C>.lastro/config.json</C>, nothing else: <C>init</C> adds <C>.lastro/*</C> and <C>!.lastro/config.json</C> to{" "}
         <C>.gitignore</C>. Each feature's <C>proofs/</C> holds the proofs every later change is checked against, and each proposal's Markdown keeps the text that
         grounds the next ones, pointing to the features and proofs it produced. The open proposals, their runs, snapshots, demonstration outputs and handoff files
-        stay on the machine that works on them: review, implement and apply a proposal on one machine, and generate demonstrations again whenever they are needed.
+        stay on the machine that works on them: review, implement and apply a proposal on one machine (or carry it to another with <C>lastro export</C> and <C>lastro import</C>: see <A to="cli/overview">Commands</A>), and generate demonstrations again whenever they are needed.
       </P>
 
       <H2>Several decision cores</H2>

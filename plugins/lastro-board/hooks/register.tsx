@@ -8,12 +8,12 @@ import { atom, read, update } from 'claude-code'
 import type { EngineInterface, Register } from 'claude-code'
 
 import type { Board, ProofRow } from '../types'
-import { isOpen, isPassing, parse, readBoard, stageLine, summary } from './board'
+import { isOpen, isPassing, parse, readBoard, stageLine, summary, tr } from './board'
 import type { Files } from './board'
 
 const PANE = 'lastro-board'
 // Change the tag when Board's fields change: it declines what an earlier version stored.
-const board = atom({ plugin: 'lastro-board', key: 'board' } as const, null, { shape: 'board-3' })
+const board = atom({ plugin: 'lastro-board', key: 'board' } as const, null, { shape: 'board-4' })
 // The proof whose notation the pane shows under its row, by its short id ("PF-01").
 const openProof = atom({ plugin: 'lastro-board', key: 'openProof' } as const, null as string | null)
 const isHidden = atom({ plugin: 'lastro-board', key: 'isHidden' } as const, false)
@@ -69,13 +69,13 @@ async function currentProposal($: EngineInterface, dir: string): Promise<{ propo
 export function toastFor(before: Board | null, after: Board | null): string | undefined {
   if (!after || !before) return undefined
   if (before.phase === 'review-pending' && after.phase !== 'review-pending' && after.intents.length)
-    return `Lastro: all ${after.intents.length} intents approved`
+    return tr(after, 'Lastro: all {n} intents approved', { n: after.intents.length })
   if (before.phase === 'running' && (after.phase === 'passed' || after.phase === 'failed')) {
-    if (after.error) return 'Lastro: the proof run failed'
+    if (after.error) return tr(after, 'Lastro: the proof run failed')
     const passed = after.proofs.filter(isPassing).length
     return after.phase === 'passed'
-      ? `Lastro: all ${after.proofs.length} proofs passed`
-      : `Lastro: ${after.proofs.length - passed} of ${after.proofs.length} proofs failed`
+      ? tr(after, 'Lastro: all {n} proofs passed', { n: after.proofs.length })
+      : tr(after, 'Lastro: {failed} of {n} proofs failed', { failed: after.proofs.length - passed, n: after.proofs.length })
   }
   return undefined
 }
@@ -127,7 +127,7 @@ export const register: Register = on => {
   on('ui.render', { component: 'Pane', requestId: PANE }, async ($, e) => {
     const { Box, Button, Text } = $.ui.resolve(e)
     const b = await read($, board)
-    if (!b) return <Text dimColor>No Lastro workspace in this folder.</Text>
+    if (!b) return <Text dimColor>{tr(b, 'No Lastro workspace in this folder.')}</Text>
 
     const approved = b.intents.filter(i => i.status === 'approved').length
     const opened = await read($, openProof)
@@ -139,9 +139,7 @@ export const register: Register = on => {
         {b.stage !== undefined && b.title !== '' && <Text>Stage: {stageLine(b.stage)}</Text>}
 
         <Text> </Text>
-        <Text bold>
-          Review · {approved}/{b.intents.length} intents approved
-        </Text>
+        <Text bold>{tr(b, 'Review · {approved}/{n} intents approved', { approved, n: b.intents.length })}</Text>
         {b.decisions.map(d => (
           <Text color={d.answered ? 'success' : 'warning'}>
             {d.answered ? '✓' : '?'} {d.id} {d.question}
@@ -151,7 +149,7 @@ export const register: Register = on => {
           <Text color={i.status === 'approved' ? 'success' : i.status === 'rejected' ? 'error' : undefined}>
             {i.status === 'approved' ? '✓' : i.status === 'rejected' ? '✗' : '○'} {i.id} {i.feature}
             {i.required > 1 ? ` (${i.approvals}/${i.required})` : ''} {i.statement}
-            {i.replaces.length > 0 ? ` (replaces ${i.replaces.join(', ')})` : ''}
+            {i.replaces.length > 0 ? tr(b, ' (replaces {ids})', { ids: i.replaces.join(', ') }) : ''}
           </Text>
         ))}
 
@@ -159,8 +157,8 @@ export const register: Register = on => {
           <Box flexDirection="column">
             <Text> </Text>
             <Text bold>
-              Proofs · {b.proofs.filter(isPassing).length}/{b.proofs.length} passed
-              {b.phase === 'running' && b.runs > 0 ? ` · ${b.runs} runs` : ''}
+              {tr(b, 'Proofs · {passed}/{n} passed', { passed: b.proofs.filter(isPassing).length, n: b.proofs.length })}
+              {b.phase === 'running' && b.runs > 0 ? tr(b, ' · {n} runs', { n: b.runs }) : ''}
             </Text>
             {b.proofs.map(p => (
               <Box flexDirection="column">
@@ -169,20 +167,20 @@ export const register: Register = on => {
                     {MARK[p.status]} {p.id} {p.description} [{p.intents.join(', ')}]{' '}
                   </Text>
                   {p.notation !== undefined && (
-                    <Button key={`proof-${p.id}`} label={opened === p.id ? 'Hide rule' : 'Rule'} onPress={() => toggle(p.id)} />
+                    <Button key={`proof-${p.id}`} label={tr(b, opened === p.id ? 'Hide rule' : 'Rule')} onPress={() => toggle(p.id)} />
                   )}
                 </Box>
-                {p.counterexample !== undefined && <Text dimColor>    counterexample {p.counterexample}</Text>}
+                {p.counterexample !== undefined && <Text dimColor>{tr(b, '    counterexample {x}', { x: p.counterexample })}</Text>}
                 {opened === p.id &&
                   p.notation !== undefined &&
                   p.notation.split('\n').map(line => <Text dimColor>    {line}</Text>)}
               </Box>
             ))}
             {b.beyondProof.map(x => (
-              <Text dimColor>– {x} beyond proof: needs a human sign-off</Text>
+              <Text dimColor>{tr(b, '– {x} beyond proof: needs a human sign-off', { x })}</Text>
             ))}
             {b.regressions.map(x => (
-              <Text color="error">✗ {x} regression: a feature's proof this change broke</Text>
+              <Text color="error">{tr(b, "✗ {x} regression: a feature's proof this change broke", { x })}</Text>
             ))}
           </Box>
         )}
@@ -199,8 +197,8 @@ export const register: Register = on => {
     return (
       <Box>
         <Text color={color}>{summary(b)} </Text>
-        <Button key="open" label="Open" onPress={() => void $.ui.open({ id: PANE, title: 'Lastro' })} />
-        <Button key="hide" label="Hide" onPress={() => update($, isHidden, () => true)} />
+        <Button key="open" label={tr(b, 'Open')} onPress={() => void $.ui.open({ id: PANE, title: 'Lastro' })} />
+        <Button key="hide" label={tr(b, 'Hide')} onPress={() => update($, isHidden, () => true)} />
       </Box>
     )
   })

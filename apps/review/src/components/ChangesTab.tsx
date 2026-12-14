@@ -7,19 +7,20 @@ import { IntentCard } from "@/components/IntentCard";
 import { DemonstrationTabs, needingSetup, useDemonstrations } from "@/components/Demonstrations";
 import { Dot, IdPill, MenuAndContent, MenuLink } from "@/components/Menu";
 import { FeatureTools } from "@/components/FeatureChange";
-import { useT, plural } from "@/lib/i18n";
+import { plural, t } from "@/lib/i18n";
 import { actedOn, shortId, toneOf } from "@/lib/review";
 import { href } from "@/lib/router";
 import { featureDiff, type Line } from "@/lib/sentences";
 import { lacksRequired, missingTabs } from "@/lib/kinds";
 import { useWorkspace } from "@/lib/workspace";
 import { cn } from "@/lib/utils";
+import { useTx } from "@/lib/translation";
 
-const TONE_LABEL: Record<"red" | "green" | "amber" | "gray", [string, string]> = {
-  red: ["Changes requested or rejected", "Mudanças pedidas ou rejeitada"],
-  green: ["Approved", "Aprovada"],
-  amber: ["Waits for you", "Espera por você"],
-  gray: ["Waits for another reviewer", "Espera outro revisor"],
+const TONE_LABEL: Record<"red" | "green" | "amber" | "gray", string> = {
+  red: "Changes requested or rejected",
+  green: "Approved",
+  amber: "Waits for you",
+  gray: "Waits for another reviewer",
 };
 
 export const featurePath = (p: Proposal, uc?: string, intent?: string) =>
@@ -32,8 +33,7 @@ const intentsOf = (p: Proposal, c: FeatureChange) => c.intents.map((id) => p.int
 export const menuOrder = (p: Proposal) => p.features.flatMap((c) => intentsOf(p, c));
 
 function Lines({ p, c, lines, mark }: { p: Proposal; c: FeatureChange; lines: Line[]; mark?: string }) {
-  const t = useT();
-  if (!lines.length) return <p className="text-sm text-muted-foreground">{t("No description.", "Sem descrição.")}</p>;
+  if (!lines.length) return <p className="text-sm text-muted-foreground">{t("No description.")}</p>;
   return (
     <ol className="grid overflow-hidden rounded-md border font-[inherit] text-sm" data-testid="line-diff">
       {lines.map((l, n) => {
@@ -59,7 +59,7 @@ function Lines({ p, c, lines, mark }: { p: Proposal; c: FeatureChange; lines: Li
         return (
           <li key={n} data-kind={l.kind} data-intent={l.intent}>
             {l.intent ? (
-              <a href={href(featurePath(p, c.feature, l.intent))} className={cn(cls, "hover:brightness-95")} data-testid="diff-line" title={t("Open the intent that changed this line", "Abrir a intent que mudou esta linha")}>
+              <a href={href(featurePath(p, c.feature, l.intent))} className={cn(cls, "hover:brightness-95")} data-testid="diff-line" title={t("Open the intent that changed this line")}>
                 {body}
               </a>
             ) : (
@@ -81,7 +81,6 @@ function useDiff(p: Proposal, c: FeatureChange) {
 
 /** One demonstration per feature, composed from its intents' demonstrations; it waits until every intent has its own. */
 function GlobalDemonstration({ p, c }: { p: Proposal; c: FeatureChange }) {
-  const t = useT();
   const { data } = useWorkspace();
   const { set } = useDemonstrations(p);
   const its = intentsOf(p, c).filter((i) => i.status !== "rejected");
@@ -94,22 +93,19 @@ function GlobalDemonstration({ p, c }: { p: Proposal; c: FeatureChange }) {
   return (
     <section className="grid gap-2 rounded-lg border bg-card p-4" aria-labelledby={`${c.feature}-demo`} data-testid="global-demonstration">
       <h3 id={`${c.feature}-demo`} className="type-name">
-        {t("Demonstration of the whole feature", "Demonstração da feature inteira")}
+        {t("Demonstration of the whole feature")}
       </h3>
       {missing.length ? (
         <p className="flex items-center gap-2 text-sm text-muted-foreground" data-testid="global-waits">
           <Hourglass className="size-4 shrink-0" aria-hidden />
-          {t(
-            `Waits for the demonstrations of ${missing.length} of its intents.`,
-            `Espera as demonstrações de ${missing.length} das suas intents.`,
-          )}
+          {t("Waits for the demonstrations of {n} of its intents.", { n: missing.length })}
         </p>
       ) : (
         globals.length ? (
           <DemonstrationTabs p={p} demos={globals} />
         ) : set ? (
           <p className="text-sm text-muted-foreground" data-testid="global-pending">
-            {t("Every intent has its demonstrations: the next `lastro demonstrate` builds this one.", "Toda intent tem suas demonstrações: o próximo `lastro demonstrate` constrói esta.")}
+            {t("Every intent has its demonstrations: the next `lastro demonstrate` builds this one.")}
           </p>
         ) : (
           <div className="grid gap-3">{data && its.map((i) => <BehaviorPanel key={i.id} p={p} it={i} />)}</div>
@@ -120,7 +116,7 @@ function GlobalDemonstration({ p, c }: { p: Proposal; c: FeatureChange }) {
 }
 
 function FeatureView({ p, c }: { p: Proposal; c: FeatureChange }) {
-  const t = useT();
+  const tx = useTx();
   const { reviewer } = useWorkspace();
   const lines = useDiff(p, c);
   const its = intentsOf(p, c);
@@ -129,23 +125,23 @@ function FeatureView({ p, c }: { p: Proposal; c: FeatureChange }) {
       <section className="relative grid gap-3 rounded-xl border bg-card p-4" aria-labelledby="feature-name">
         <IdPill id={c.feature} className="absolute right-3 top-3" />
         <p className="type-meta pr-20" data-count>
-          {t("Feature", "Feature")} · {plural(t, its.length, ["intent", "intents"], ["intent", "intents"])}
+          {t("Feature")} · {plural(its.length, "{n} intent", "{n} intents")}
         </p>
         <h2 id="feature-name" className="type-heading pr-20">
-          {c.name}
+          {tx(c.name)}
         </h2>
         <FeatureTools p={p} c={c} diff={<Lines p={p} c={c} lines={lines} />} />
       </section>
       <GlobalDemonstration p={p} c={c} />
-      <section className="grid gap-2 sm:grid-cols-2" aria-label={t("Intents of this feature", "Intents desta feature")}>
+      <section className="grid gap-2 sm:grid-cols-2" aria-label={t("Intents of this feature")}>
         {its.map((i) => (
           <a key={i.id} href={href(featurePath(p, c.feature, i.id))} className="relative grid gap-1 rounded-lg border bg-card p-3 hover:bg-accent/50" data-testid="feature-intent">
             <IdPill id={shortId(i.id)} className="absolute right-2 top-2" />
             <span className="flex items-center gap-2 pr-14 font-medium">
-              <Dot tone={toneOf(p, i, reviewer)} label={t(...TONE_LABEL[toneOf(p, i, reviewer)])} />
-              {i.name}
+              <Dot tone={toneOf(p, i, reviewer)} label={t(TONE_LABEL[toneOf(p, i, reviewer)])} />
+              {tx(i.name)}
             </span>
-            <span className="line-clamp-2 text-sm text-muted-foreground">{i.description}</span>
+            <span className="line-clamp-2 text-sm text-muted-foreground">{tx(i.description)}</span>
           </a>
         ))}
       </section>
@@ -177,7 +173,7 @@ function IntentView({ p, c, it, proofs }: { p: Proposal; c: FeatureChange; it: P
 
 /** The Changes tab (P-024): a side menu of the features the proposal changes and their intents, and the selected one. */
 export function ChangesTab({ p, uc, intent, proofs }: { p: Proposal; uc?: string; intent?: string; proofs: Map<string, ProofEntry> }) {
-  const t = useT();
+  const tx = useTx();
   const { reviewer } = useWorkspace();
   const it = intent ? p.intents.find((i) => i.id === intent || shortId(i.id) === intent) : undefined;
   const c = p.features.find((x) => x.feature === (it?.feature ?? uc)) ?? p.features[0];
@@ -189,19 +185,16 @@ export function ChangesTab({ p, uc, intent, proofs }: { p: Proposal; uc?: string
     <>
       <div className="grid gap-2 rounded-lg border bg-card p-3 text-sm" data-testid="reviewed-count">
         <span>
-          {t(`You reviewed ${acted} of ${p.intents.length} intents`, `Você revisou ${acted} de ${p.intents.length} intents`)}
+          {t("You reviewed {acted} of {n} intents", { acted, n: p.intents.length })}
         </span>
         <Button asChild size="sm" variant="outline">
-          <a href={href(`proposals/${p.id}/conversation`)}>{t("Finish your review", "Concluir sua revisão")}</a>
+          <a href={href(`proposals/${p.id}/conversation`)}>{t("Finish your review")}</a>
         </Button>
       </div>
       {setupCount > 0 && (
         <p className="flex items-center gap-2 rounded-lg border border-amber-500/40 bg-amber-500/5 p-2 text-xs" data-testid="demos-need-setup">
           <span className="size-2 rounded-full bg-amber-500" aria-hidden />
-          {t(
-            `${setupCount} ${setupCount === 1 ? "demonstration needs" : "demonstrations need"} setup`,
-            `${setupCount} ${setupCount === 1 ? "demonstração precisa" : "demonstrações precisam"} de configuração`,
-          )}
+          {plural(setupCount, "{n} demonstration needs setup", "{n} demonstrations need setup")}
         </p>
       )}
       <ul className="grid gap-1">
@@ -211,7 +204,7 @@ export function ChangesTab({ p, uc, intent, proofs }: { p: Proposal; uc?: string
             <li key={f.feature} className="grid gap-0.5" data-testid="menu-feature" data-feature={f.feature}>
               <MenuLink href={href(featurePath(p, f.feature))} selected={open && !it}>
                 <span className="min-w-0 flex-1 truncate font-medium" title={f.name}>
-                  {f.name}
+                  {tx(f.name)}
                 </span>
                 <IdPill id={f.feature} />
               </MenuLink>
@@ -223,14 +216,14 @@ export function ChangesTab({ p, uc, intent, proofs }: { p: Proposal; uc?: string
                     return (
                       <li key={i.id} data-testid="menu-intent" data-intent={i.id}>
                         <MenuLink href={href(featurePath(p, f.feature, i.id))} selected={it?.id === i.id} nested>
-                          <Dot tone={tone} label={t(...TONE_LABEL[tone])} />
+                          <Dot tone={tone} label={t(TONE_LABEL[tone])} />
                           <span className="min-w-0 flex-1 truncate" title={i.name}>
-                            {i.name}
+                            {tx(i.name)}
                           </span>
                           {lacks && (
-                            <span className="shrink-0" data-testid="missing-required" title={t("A demonstration its kinds require is missing", "Falta uma demonstração que os seus kinds exigem")}>
+                            <span className="shrink-0" data-testid="missing-required" title={t("A demonstration its kinds require is missing")}>
                               <CircleX className="size-3.5 text-red-600" aria-hidden />
-                              <span className="sr-only">{t("A demonstration its kinds require is missing", "Falta uma demonstração que os seus kinds exigem")}</span>
+                              <span className="sr-only">{t("A demonstration its kinds require is missing")}</span>
                             </span>
                           )}
                           <IdPill id={shortId(i.id)} />
@@ -250,9 +243,9 @@ export function ChangesTab({ p, uc, intent, proofs }: { p: Proposal; uc?: string
   return (
     <MenuAndContent
       storageKey="proposal-changes"
-      label={t("Features and intents", "Features e intents")}
+      label={t("Features and intents")}
       menu={menu}
-      content={!c ? <p className="text-sm text-muted-foreground">{t("This proposal changes no feature.", "Esta proposta não muda nenhuma feature.")}</p> : it ? <IntentView p={p} c={c} it={it} proofs={proofs} /> : <FeatureView p={p} c={c} />}
+      content={!c ? <p className="text-sm text-muted-foreground">{t("This proposal changes no feature.")}</p> : it ? <IntentView p={p} c={c} it={it} proofs={proofs} /> : <FeatureView p={p} c={c} />}
     />
   );
 }

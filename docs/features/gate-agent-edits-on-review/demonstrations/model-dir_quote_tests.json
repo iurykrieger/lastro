@@ -1,0 +1,7 @@
+{
+  "model": "dir_quote_tests",
+  "fields": {
+    "in.test": "enum[\"windows-rule\",\"posix-rule\",\"gate-in-spaced-path\"]",
+    "out.present": "bool"
+  }
+}

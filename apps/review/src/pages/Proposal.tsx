@@ -12,18 +12,21 @@ import { ReviewBox } from "@/components/ReviewBox";
 import { ThreadView, Threads } from "@/components/Threads";
 import { Timeline } from "@/components/Timeline";
 import { Transcript } from "@/components/Transcript";
-import { plural, useT } from "@/lib/i18n";
 import { proofIndex, waitsFor } from "@/lib/review";
 import { href, type Route } from "@/lib/router";
 import { useWorkspace } from "@/lib/workspace";
+import type { ProofRunRecord } from "@/lib/api-types";
 import { stagesOf, stageTarget } from "@/lib/stages";
+import { TranslateBar, proposalTexts } from "@/components/Translate";
+import { TranslationScope, useTx } from "@/lib/translation";
+import { plural, t } from "@/lib/i18n";
 
 type Tab = "conversation" | "features" | "proofs" | "runs" | "receipt";
 /** Old addresses still open their tab: changes and behavior are now features, timeline is now runs. */
 const ALIAS: Record<string, Tab> = { features: "features", changes: "features", behavior: "features", proofs: "proofs", runs: "runs", timeline: "runs", receipt: "receipt" };
 
 function Conversation({ p }: { p: Proposal }) {
-  const t = useT();
+  const tx = useTx();
   const decisions = p.decisions;
   const elsewhere = p.threads.filter((x) => x.on !== "prose");
   return (
@@ -32,7 +35,7 @@ function Conversation({ p }: { p: Proposal }) {
         {decisions.length > 0 && (
           <section className="grid gap-3" aria-labelledby="decisions">
             <h2 id="decisions" className="type-heading">
-              {t("Decisions", "Decisões")}
+              {t("Decisions")}
             </h2>
             {decisions.map((d) => (
               <DecisionView key={d.id} p={p} d={d} />
@@ -41,19 +44,19 @@ function Conversation({ p }: { p: Proposal }) {
         )}
         <section className="grid gap-3" aria-labelledby="prose">
           <h2 id="prose" className="type-heading">
-            {t("Prose", "Prosa")}
+            {t("Prose")}
           </h2>
           <div className="max-h-[70vh] overflow-y-auto rounded-xl border bg-card p-5" data-testid="prose">
             <div className="measure">
-              <Markdown text={p.prose} />
+              <Markdown text={tx(p.prose)} />
             </div>
           </div>
-          <Threads p={p} on="prose" startLabel={t("Comment on the prose", "Comentar a prosa")} />
+          <Threads p={p} on="prose" startLabel={t("Comment on the prose")} />
         </section>
         {elsewhere.length > 0 && (
           <section className="grid gap-3" aria-labelledby="threads">
             <h2 id="threads" className="type-heading">
-              {t("Threads on intents and features", "Conversas sobre intents e features")}
+              {t("Threads on intents and features")}
             </h2>
             {elsewhere.map((x) => (
               <ThreadView key={x.id} p={p} t={x} showTarget />
@@ -62,18 +65,18 @@ function Conversation({ p }: { p: Proposal }) {
         )}
         <section className="grid gap-3" aria-labelledby="ai-transcript">
           <h2 id="ai-transcript" className="type-heading">
-            {t("AI transcript", "Transcrição da IA")}
+            {t("AI transcript")}
           </h2>
           <Transcript p={p} />
         </section>
         {p.notPromised.length > 0 && (
           <section className="grid gap-2" aria-labelledby="not-promised">
             <h2 id="not-promised" className="type-heading">
-              {t("Not promised", "Não prometido")}
+              {t("Not promised")}
             </h2>
             <ul className="grid list-disc gap-1 pl-5 text-sm text-muted-foreground">
               {p.notPromised.map((n) => (
-                <li key={n}>{n}</li>
+                <li key={n}>{tx(n)}</li>
               ))}
             </ul>
           </section>
@@ -88,7 +91,6 @@ function Conversation({ p }: { p: Proposal }) {
 
 export function ProposalPage({ route }: { route: Route }) {
   const { data, reviewer } = useWorkspace();
-  const t = useT();
   const id = route.path[1]!;
   const p = data?.proposals.find((x) => x.id === id || x.slug === id);
   const tab: Tab = ALIAS[route.path[2] ?? ""] ?? "conversation";
@@ -100,13 +102,19 @@ export function ProposalPage({ route }: { route: Route }) {
   if (!p)
     return (
       <Empty>
-        {t("No proposal", "Nenhuma proposta")} {id}.{" "}
-        <a className="underline" href={href("proposals")}>
-          {t("See every proposal", "Ver todas as propostas")}
-        </a>
-        .
+        {t("No proposal {id}.", { id })} <a className="underline" href={href("proposals")}>{t("See every proposal")}</a>.
       </Empty>
     );
+  return (
+    <TranslationScope id={`proposal:${p.id}`} proposal={p.id} items={proposalTexts(p, data?.features)}>
+      <ProposalView p={p} route={route} tab={tab} runs={runs} proofs={proofs} reviewer={reviewer} />
+    </TranslationScope>
+  );
+}
+
+function ProposalView({ p, route, tab, runs, proofs, reviewer }: { p: Proposal; route: Route; tab: Tab; runs: ProofRunRecord[]; proofs: ReturnType<typeof proofIndex>; reviewer: string }) {
+  const { data } = useWorkspace();
+  const tx = useTx();
   const mine = p.intents.filter((i) => waitsFor(p, i, reviewer)).length;
   const receipt = data?.receipts?.[p.id];
   const stages = stagesOf(p, data?.stages?.[p.id] ?? [], runs);
@@ -116,8 +124,8 @@ export function ProposalPage({ route }: { route: Route }) {
   const bareIntent = route.path[3] && /^(.+\.)?I-\d+$/.test(route.path[3]) ? route.path[3] : undefined;
   const uc = bareIntent ? undefined : (route.path[3] ?? route.query.get("feature") ?? undefined);
   const intent = bareIntent ?? route.path[4] ?? route.query.get("intent") ?? undefined;
-  const features = plural(t, p.features.length, ["feature", "features"], ["feature", "features"]);
-  const intents = plural(t, p.intents.length, ["intent", "intents"], ["intent", "intents"]);
+  const features = plural(p.features.length, "{n} feature", "{n} features");
+  const intents = plural(p.intents.length, "{n} intent", "{n} intents");
 
   return (
     <div className="grid gap-5">
@@ -125,22 +133,19 @@ export function ProposalPage({ route }: { route: Route }) {
         <header className="grid content-start gap-2" data-testid="proposal-heading">
           <div className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
             <a href={href("proposals")} className="hover:underline">
-              {t("Proposals", "Propostas")}
+              {t("Proposals")}
             </a>
             <span aria-hidden>/</span>
             <span className="type-id">{p.id}</span>
           </div>
           <h1 className="type-title flex flex-wrap items-center gap-3">
-            {p.name} <ProposalStatusBadge status={p.status} />
+            {tx(p.name)} <ProposalStatusBadge status={p.status} />
           </h1>
-          <p className="measure type-body text-muted-foreground">{p.description}</p>
+          <p className="measure type-body text-muted-foreground">{tx(p.description)}</p>
+          <TranslateBar />
           <p className="type-meta" data-testid="proposal-summary">
-            <strong className="text-foreground">{p.submittedBy}</strong> {t("wants to change", "quer mudar")} {features} {t("with", "com")} {intents}
-            {mine > 0 && (
-              <span className="ml-2 rounded-full bg-evidence-soft px-2 py-0.5 font-medium text-evidence">
-                {mine} {t("waiting for you", "esperando por você")}
-              </span>
-            )}
+            <strong className="text-foreground">{p.submittedBy}</strong> {t("wants to change {features} with {intents}", { features, intents })}
+            {mine > 0 && <span className="ml-2 rounded-full bg-evidence-soft px-2 py-0.5 font-medium text-evidence">{t("{n} waiting for you", { n: mine })}</span>}
           </p>
         </header>
         <ReviewBox p={p} stages={stages} onSelect={(s) => (location.hash = href(stageTarget(p, s, !!receipt)))} />
@@ -148,21 +153,21 @@ export function ProposalPage({ route }: { route: Route }) {
       <Tabs value={tab} onValueChange={(v) => (location.hash = href(`proposals/${p.id}/${v}`))} className="min-w-0">
         <TabsList className="h-auto flex-wrap">
           <TabsTrigger value="conversation">
-            <MessagesSquare className="size-4" aria-hidden /> {t("Conversation", "Conversa")}
+            <MessagesSquare className="size-4" aria-hidden /> {t("Conversation")}
             {openDecisions > 0 && <span className="rounded-full bg-evidence-soft px-1.5 text-[11px] text-evidence">{openDecisions}</span>}
           </TabsTrigger>
           <TabsTrigger value="features">
-            <FileDiff className="size-4" aria-hidden /> {t("Changes", "Mudanças")} <span className="text-xs text-muted-foreground">{p.features.length}</span>
+            <FileDiff className="size-4" aria-hidden /> {t("Changes")} <span className="text-xs text-muted-foreground">{p.features.length}</span>
           </TabsTrigger>
           <TabsTrigger value="proofs">
-            <FlaskConical className="size-4" aria-hidden /> {t("Proofs", "Provas")} <span className="text-xs text-muted-foreground">{p.proofs.length}</span>
+            <FlaskConical className="size-4" aria-hidden /> {t("Proofs")} <span className="text-xs text-muted-foreground">{p.proofs.length}</span>
           </TabsTrigger>
           <TabsTrigger value="runs">
-            <Activity className="size-4" aria-hidden /> {t("Runs", "Execuções")} <span className="text-xs text-muted-foreground">{runs.length}</span>
+            <Activity className="size-4" aria-hidden /> {t("Runs")} <span className="text-xs text-muted-foreground">{runs.length}</span>
           </TabsTrigger>
           {receipt && (
             <TabsTrigger value="receipt">
-              <FileCheck2 className="size-4" aria-hidden /> {t("Receipt", "Recibo")}
+              <FileCheck2 className="size-4" aria-hidden /> {t("Receipt")}
             </TabsTrigger>
           )}
         </TabsList>
@@ -184,7 +189,7 @@ export function ProposalPage({ route }: { route: Route }) {
               <Markdown text={receipt} />
             </div>
           ) : (
-            <Empty>{t("No receipt yet. `lastro prove` writes one after each run.", "Ainda sem recibo. `lastro prove` escreve um a cada execução.")}</Empty>
+            <Empty>{t("No receipt yet. `lastro prove` writes one after each run.")}</Empty>
           )}
         </TabsContent>
       </Tabs>

@@ -8,6 +8,7 @@ import { Person } from "@/components/bits";
 import { useWorkspace } from "@/lib/workspace";
 import { parseStatechart } from "@/lib/statechart";
 import { cn } from "@/lib/utils";
+import { plural, t } from "@/lib/i18n";
 
 /** A snapshot file, served from the workspace's docs/ folder. */
 export const fileUrl = (path: string) => `/api/files?path=${encodeURIComponent(path)}`;
@@ -34,7 +35,7 @@ export function Evidence({ p, it }: { p: Proposal; it: ProposalIntent }) {
   const empty = !e.map && !e.mapError && !e.statecharts.length && !e.before.length && !e.after.length && !e.verdicts.length && !unexpected.length && !judgment;
   if (empty) return null;
   return (
-    <section className="mt-3 grid gap-3 rounded-md border bg-muted/30 p-3" data-testid="evidence" aria-label={`Evidence for ${it.id}`}>
+    <section className="mt-3 grid gap-3 rounded-md border bg-muted/30 p-3" data-testid="evidence" aria-label={t("Evidence for {id}", { id: it.id })}>
       <FeaturePlace e={e} />
       {e.statecharts.map((s) => (
         <Statechart key={s.model} model={s.model} mermaid={s.mermaid} />
@@ -60,10 +61,10 @@ function FeaturePlace({ e }: { e: IntentEvidence }) {
   const { entry, affected } = e.map;
   return (
     <div className="grid gap-1 text-sm" data-testid="evidence-map">
-      <Heading icon={GitBranch}>Feature map</Heading>
+      <Heading icon={GitBranch}>{t("Feature map")}</Heading>
       <p>
         <span className="font-mono text-xs">{entry.id}</span> <span className="font-medium">{entry.name}</span>
-        {!entry.reachable && <Badge variant="evidence" className="ml-2">not reachable by a driver</Badge>}
+        {!entry.reachable && <Badge variant="evidence" className="ml-2">{t("not reachable by a driver")}</Badge>}
       </p>
       {entry.surfaces.length > 0 && (
         <ul className="flex flex-wrap gap-1.5 text-xs">
@@ -89,7 +90,7 @@ function FeaturePlace({ e }: { e: IntentEvidence }) {
 function Statechart({ model, mermaid }: { model: string; mermaid: string }) {
   const chart = useMemo(() => parseStatechart(mermaid), [mermaid]);
   return (
-    <figure className="grid gap-1.5" data-testid="statechart" aria-label={`Statechart of ${model}`}>
+    <figure className="grid gap-1.5" data-testid="statechart" aria-label={t("Statechart of {model}", { model })}>
       <Heading icon={Workflow}>Statechart · {model}</Heading>
       <div className="grid gap-2 sm:grid-cols-2">
         {chart.regions.map((r) => (
@@ -113,7 +114,7 @@ function Statechart({ model, mermaid }: { model: string; mermaid: string }) {
         ))}
       </div>
       <details className="text-xs">
-        <summary className="cursor-pointer text-muted-foreground">Mermaid source</summary>
+        <summary className="cursor-pointer text-muted-foreground">{t("Mermaid source")}</summary>
         <pre className="mt-1 overflow-x-auto rounded bg-card p-2">{mermaid}</pre>
       </details>
     </figure>
@@ -134,7 +135,7 @@ function Snapshots({ e }: { e: IntentEvidence }) {
   const alone = [...e.before, ...e.after].filter((s) => !compared.has(`${s.kind}:${fileName(s.path)}`));
   return (
     <div className="grid gap-2" data-testid="snapshots">
-      <Heading icon={ImageIcon}>{e.after.length ? "Before and after" : "Before (the after snapshots come with the proof run)"}</Heading>
+      <Heading icon={ImageIcon}>{e.after.length ? t("Before and after") : t("Before (the after snapshots come with the proof run)")}</Heading>
       {e.comparisons.map((c) => {
         const before = e.before.find((s) => s.kind === c.kind && fileName(s.path) === c.name);
         const after = e.after.find((s) => s.kind === c.kind && fileName(s.path) === c.name);
@@ -144,7 +145,7 @@ function Snapshots({ e }: { e: IntentEvidence }) {
               <span className="font-mono">{c.name}</span>
               <Badge variant="outline">{c.kind}</Badge>
               {c.view === "images" && <span>{((c.pixelShare ?? 0) * 100).toFixed(2)}% of pixels changed</span>}
-              {c.breaking && <Badge variant="fail">breaking</Badge>}
+              {c.breaking && <Badge variant="fail">{t("breaking")}</Badge>}
             </p>
             {c.view === "images" && before && after && (
               <div className="grid grid-cols-2 gap-2">
@@ -161,10 +162,10 @@ function Snapshots({ e }: { e: IntentEvidence }) {
                 <table className="w-full text-left">
                   <thead className="text-muted-foreground">
                     <tr>
-                      <th className="font-normal">Field</th>
-                      <th className="font-normal">Change</th>
-                      <th className="font-normal">Before</th>
-                      <th className="font-normal">After</th>
+                      <th className="font-normal">{t("Field")}</th>
+                      <th className="font-normal">{t("Change")}</th>
+                      <th className="font-normal">{t("Before")}</th>
+                      <th className="font-normal">{t("After")}</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -179,16 +180,16 @@ function Snapshots({ e }: { e: IntentEvidence }) {
                   </tbody>
                 </table>
               ) : (
-                <p className="text-muted-foreground">No structural change.</p>
+                <p className="text-muted-foreground">{t("No structural change.")}</p>
               ))}
             {c.view === "rows" &&
               (c.changedRows?.length ? (
                 <table className="w-full text-left">
                   <thead className="text-muted-foreground">
                     <tr>
-                      <th className="font-normal">Input</th>
-                      <th className="font-normal">Before</th>
-                      <th className="font-normal">After</th>
+                      <th className="font-normal">{t("Input")}</th>
+                      <th className="font-normal">{t("Before")}</th>
+                      <th className="font-normal">{t("After")}</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -202,7 +203,7 @@ function Snapshots({ e }: { e: IntentEvidence }) {
                   </tbody>
                 </table>
               ) : (
-                <p className="text-muted-foreground">No example changed its output.</p>
+                <p className="text-muted-foreground">{t("No example changed its output.")}</p>
               ))}
             <p className="flex gap-3">
               {before && <SnapshotLink s={before} />}
@@ -234,7 +235,7 @@ function Snapshots({ e }: { e: IntentEvidence }) {
 function Verdicts({ e }: { e: IntentEvidence }) {
   return (
     <div className="grid gap-1" data-testid="verdicts">
-      <Heading icon={Check}>Proof run</Heading>
+      <Heading icon={Check}>{t("Proof run")}</Heading>
       <ul className="grid gap-1 text-xs">
         {e.verdicts.map((v) => (
           <li key={v.proof} className="grid gap-0.5">
@@ -259,8 +260,8 @@ function Unexpected({ p, changes }: { p: Proposal; changes: NonNullable<Proposal
   const open = new Set(dueOf(p).unexpected);
   return (
     <div className="grid gap-1.5" data-testid="unexpected">
-      <Heading icon={MessageSquareWarning}>Unexpected changes</Heading>
-      <p className="text-xs text-muted-foreground">These outputs changed although no approved intent covers their input. The proposal is not proved until each is accepted.</p>
+      <Heading icon={MessageSquareWarning}>{t("Unexpected changes")}</Heading>
+      <p className="text-xs text-muted-foreground">{t("These outputs changed although no approved intent covers their input. The proposal is not proved until each is accepted.")}</p>
       {changes.map((u) => (
         <div key={u.id} className="flex flex-wrap items-center gap-2 rounded border border-evidence/40 bg-card p-2 text-xs" data-change={u.id}>
           <span className="font-mono font-medium">{u.id}</span>
@@ -276,7 +277,7 @@ function Unexpected({ p, changes }: { p: Proposal; changes: NonNullable<Proposal
                 <Check aria-hidden /> Accept
               </Button>
             ) : (
-              <Badge variant="proved">accepted</Badge>
+              <Badge variant="proved">{t("accepted")}</Badge>
             )}
           </span>
         </div>
@@ -295,23 +296,23 @@ function SignOff({ p, it, after }: { p: Proposal; it: ProposalIntent; after: Sna
   const shots = after.filter((s) => s.kind === "screen").map((s) => s.path);
   return (
     <div className="grid gap-1.5" data-testid="signoff" data-state={state}>
-      <Heading icon={Check}>Sign-off</Heading>
+      <Heading icon={Check}>{t("Sign-off")}</Heading>
       <p className="text-xs text-muted-foreground">
-        This intent is beyond proof for human judgment: look at its before and after, then sign it off or request changes.
-        {shots.length > 0 && " Signing off makes the after screenshots the reference for the regressions that follow."}
+        {t("This intent is beyond proof for human judgment: look at its before and after, then sign it off or request changes.")}
+        {shots.length > 0 && ` ${t("Signing off makes the after screenshots the reference for the regressions that follow.")}`}
       </p>
       {mine.map((s) => (
         <p key={s.by} className="flex items-center gap-2 text-xs">
-          <Person name={s.by} /> {s.verdict === "signed-off" ? "signed off" : `requested changes: ${s.note ?? ""}`}
+          <Person name={s.by} /> {s.verdict === "signed-off" ? t("signed off") : t("requested changes: {note}", { note: s.note ?? "" })}
         </p>
       ))}
       {!asking ? (
         <div className="flex flex-wrap gap-2">
           <Button size="sm" disabled={busy || !reviewer} onClick={() => act(p.id, { type: "signoff", intent: it.id, references: shots })}>
-            <Check aria-hidden /> Sign off
+            <Check aria-hidden /> {t("Sign off")}
           </Button>
           <Button size="sm" variant="outline" disabled={busy || !reviewer} onClick={() => setAsking(true)}>
-            Request changes
+            {t("Request changes")}
           </Button>
         </div>
       ) : (
@@ -325,13 +326,13 @@ function SignOff({ p, it, after }: { p: Proposal; it: ProposalIntent; after: Sna
             }
           }}
         >
-          <Textarea aria-label="What should change?" placeholder="What should change?" value={note} onChange={(ev) => setNote(ev.target.value)} rows={2} />
+          <Textarea aria-label={t("What should change?")} placeholder={t("What should change?")} value={note} onChange={(ev) => setNote(ev.target.value)} rows={2} />
           <div className="flex justify-end gap-2">
             <Button type="button" size="sm" variant="ghost" onClick={() => setAsking(false)}>
               Cancel
             </Button>
             <Button type="submit" size="sm" variant="destructive" disabled={busy || !note.trim()}>
-              Request changes
+              {t("Request changes")}
             </Button>
           </div>
         </form>

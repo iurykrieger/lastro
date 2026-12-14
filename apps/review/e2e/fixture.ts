@@ -7,6 +7,7 @@ import { mkdirSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { deflateSync } from "node:zlib";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import type { Page } from "@playwright/test";
 import { L, approveProposal, baselineOf, withStatus, type Expr, type Model, type ProofEntry, type ProofOutcome, type Proposal, type Feature } from "../../../sdks/typescript/src/index.ts";
 import type { ProofRunRecord } from "../src/lib/api-types.ts";
 import { openWorkspace, writeJson } from "../../../sdks/typescript/src/workspace.ts";
@@ -752,4 +753,11 @@ export function handoffs(): { id: string; request: Record<string, unknown>; answ
     { id: id(extract), request: { instructions: "Act as the system described in \"system\".", ...extract }, answer },
     { id: id(derive), request: { instructions: "Act as the system described in \"system\".", ...derive }, answer: proofs },
   ];
+}
+
+/** Switch the fixture project's language for every reviewer, as the header's dropdown does (P-013), and redraw. */
+export async function projectLanguage(page: Page, tag: string): Promise<void> {
+  const r = await page.request.put("api/language", { data: { language: tag } });
+  if (!r.ok()) throw new Error(`api/language ${tag}: ${r.status()} ${await r.text()}`);
+  await page.reload();
 }

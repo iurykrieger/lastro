@@ -1,0 +1,18 @@
+{
+  "name": "dir_quote_tests",
+  "inputs": {
+    "test": {
+      "type": "enum",
+      "values": [
+        "windows-rule",
+        "posix-rule",
+        "gate-in-spaced-path"
+      ]
+    }
+  },
+  "outputs": {
+    "present": {
+      "type": "bool"
+    }
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "model": "dir_quote",
+  "fields": {
+    "in.path": "enum[\"plain\",\"space\",\"quote\"]",
+    "in.platform": "enum[\"win32\",\"linux\",\"darwin\"]",
+    "out.intact": "bool",
+    "out.quoting": "enum[\"none\",\"double\",\"single\"]"
+  }
+}

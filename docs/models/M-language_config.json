@@ -1,0 +1,43 @@
+{
+  "name": "language_config",
+  "inputs": {
+    "stored": {
+      "type": "enum",
+      "values": [
+        "none",
+        "en-US",
+        "pt-BR",
+        "pt-br",
+        "es-ES"
+      ]
+    }
+  },
+  "outputs": {
+    "language": {
+      "type": "enum",
+      "values": [
+        "en-US",
+        "pt-BR",
+        "es-ES"
+      ]
+    },
+    "texts": {
+      "type": "enum",
+      "values": [
+        "en-US",
+        "pt-BR"
+      ]
+    },
+    "ai": {
+      "type": "enum",
+      "values": [
+        "en-US",
+        "pt-BR",
+        "es-ES"
+      ]
+    },
+    "warned": {
+      "type": "bool"
+    }
+  }
+}

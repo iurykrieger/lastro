@@ -15,22 +15,22 @@ import { ExamplesTable, type ExamplesView } from "@lastro/ui/components/demo/exa
 import { DIAGRAM_KINDS, VIEWS, VIEW_LABELS, type DemoView } from "@lastro/ui/lib/compose";
 import { CanvasViewer } from "@lastro/ui/components/demo/viewer";
 import { fileUrl } from "@/components/Evidence";
-import { useT } from "@/lib/i18n";
 import { missingTabs } from "@/lib/kinds";
 import { shortId } from "@/lib/review";
 import { useWorkspace } from "@/lib/workspace";
 import { cn } from "@/lib/utils";
+import { t, words } from "@/lib/i18n";
 
-export const KIND_LABEL: Record<DemonstrationKind, [string, string]> = {
-  screenshot: ["Screenshot", "Captura de tela"],
-  recording: ["Recording", "Gravação"],
-  flowchart: ["Flowchart", "Fluxograma"],
-  sequence: ["Sequence", "Sequência"],
-  statechart: ["State machine", "Máquina de estados"],
-  data: ["Data", "Dados"],
-  examples: ["Examples", "Exemplos"],
-  terminal: ["Terminal", "Terminal"],
-  api: ["API contract", "Contrato da API"],
+export const KIND_LABEL: Record<DemonstrationKind, string> = {
+  screenshot: "Screenshot",
+  recording: "Recording",
+  flowchart: "Flowchart",
+  sequence: "Sequence",
+  statechart: "State machine",
+  data: "Data",
+  examples: "Examples",
+  terminal: "Terminal",
+  api: "API contract",
 };
 
 const EXPLORABLE: DemonstrationKind[] = ["screenshot", "flowchart", "sequence", "statechart"];
@@ -76,18 +76,16 @@ const textOf = (s: CompareSide) => (s?.type === "text" ? s.text : undefined);
 
 /** The composition of a demonstration's kind, in one of its views. */
 function Composition({ d, view, before, after }: { d: Demonstration; view: DemoView; before: CompareSide; after: CompareSide }) {
-  const t = useT();
-  if (d.kind === "examples") return <ExamplesTable view={view as ExamplesView} rows={d.rows ?? []} words={t} />;
-  if (DIAGRAM_KINDS.includes(d.kind)) return <DiagramCompare view={view as DiagramView} before={textOf(before)} after={textOf(after)} words={t} />;
-  if (d.kind === "data") return <DataCompare view={view as DataView} before={textOf(before)} after={textOf(after)} csv={/\.csv$/i.test(d.after[0] ?? d.before[0] ?? "")} words={t} />;
-  if (d.kind === "api") return <ApiCompare view={view as ApiView} before={textOf(before)} after={textOf(after)} words={t} />;
-  if (d.kind === "terminal") return <TerminalCompare view={view as TerminalView} before={textOf(before)} after={textOf(after)} words={t} />;
-  return <Compare mode={view as "side"} before={before} after={after} words={t} />;
+  if (d.kind === "examples") return <ExamplesTable view={view as ExamplesView} rows={d.rows ?? []} words={words} />;
+  if (DIAGRAM_KINDS.includes(d.kind)) return <DiagramCompare view={view as DiagramView} before={textOf(before)} after={textOf(after)} words={words} />;
+  if (d.kind === "data") return <DataCompare view={view as DataView} before={textOf(before)} after={textOf(after)} csv={/\.csv$/i.test(d.after[0] ?? d.before[0] ?? "")} words={words} />;
+  if (d.kind === "api") return <ApiCompare view={view as ApiView} before={textOf(before)} after={textOf(after)} words={words} />;
+  if (d.kind === "terminal") return <TerminalCompare view={view as TerminalView} before={textOf(before)} after={textOf(after)} words={words} />;
+  return <Compare mode={view as "side"} before={before} after={after} words={words} />;
 }
 
 /** The command that asks the agent; the reviewer copies it into the agent's session. */
 function Command({ cmd, label }: { cmd: string; label: string }) {
-  const t = useT();
   const [copied, setCopied] = useState(false);
   return (
     <div className="grid gap-1" data-testid="demo-command">
@@ -98,7 +96,7 @@ function Command({ cmd, label }: { cmd: string; label: string }) {
           size="sm"
           variant="outline"
           onClick={() => void navigator.clipboard?.writeText(cmd).then(() => setCopied(true), () => undefined)}
-          aria-label={t("Copy the command", "Copiar o comando")}
+          aria-label={t("Copy the command")}
         >
           {copied ? <Check aria-hidden /> : <Copy aria-hidden />}
         </Button>
@@ -109,18 +107,17 @@ function Command({ cmd, label }: { cmd: string; label: string }) {
 
 /** Set up this demonstration: the repository's tools, each with its status and the demonstrations that use it. */
 export function SetupPanel({ p, set, setup, onClose }: { p: Proposal; set?: DemonstrationSet; setup: DemonstrationSetup; onClose?: () => void }) {
-  const t = useT();
   const tone = { ready: "bg-emerald-500", missing: "bg-red-500", unknown: "bg-muted-foreground" } as const;
-  const label = { ready: t("Ready", "Pronta"), missing: t("Missing", "Faltando"), unknown: t("Unknown", "Desconhecida") };
+  const label = { ready: t("Ready"), missing: t("Missing"), unknown: t("Unknown") };
   return (
     <section className="grid gap-3 rounded-lg border bg-card p-4" aria-labelledby="demo-setup" data-testid="setup-panel">
       <div className="flex items-center gap-2">
         <Wrench className="size-4" aria-hidden />
         <h4 id="demo-setup" className="type-name flex-1">
-          {t("The repository's demonstration tools", "As ferramentas de demonstração do repositório")}
+          {t("The repository's demonstration tools")}
         </h4>
         {onClose && (
-          <Button size="sm" variant="ghost" onClick={onClose} aria-label={t("Close", "Fechar")}>
+          <Button size="sm" variant="ghost" onClick={onClose} aria-label={t("Close")}>
             <X aria-hidden />
           </Button>
         )}
@@ -139,7 +136,7 @@ export function SetupPanel({ p, set, setup, onClose }: { p: Proposal; set?: Demo
                 {tool.note && <span className="pl-4 text-xs text-muted-foreground">{tool.note}</span>}
                 {users.length > 0 && (
                   <span className="pl-4 text-xs text-muted-foreground" data-testid="setup-users">
-                    {t("Used by", "Usada por")} {users.map((d) => `${d.intent ? shortId(d.intent) : d.feature} ${t(...KIND_LABEL[d.kind])}`).join(", ")}
+                    {t("Used by")} {users.map((d) => `${d.intent ? shortId(d.intent) : d.feature} ${t(KIND_LABEL[d.kind])}`).join(", ")}
                   </span>
                 )}
               </li>
@@ -147,33 +144,32 @@ export function SetupPanel({ p, set, setup, onClose }: { p: Proposal; set?: Demo
           })}
         </ul>
       ) : (
-        <p className="text-sm text-muted-foreground">{t("No tool was checked yet.", "Nenhuma ferramenta foi verificada ainda.")}</p>
+        <p className="text-sm text-muted-foreground">{t("No tool was checked yet.")}</p>
       )}
-      <Command cmd={`lastro demonstrate ${p.id} --setup`} label={t("Ask the agent to set them up:", "Peça ao agente para configurá-las:")} />
+      <Command cmd={`lastro demonstrate ${p.id} --setup`} label={t("Ask the agent to set them up:")} />
     </section>
   );
 }
 
 /** A demonstration that could not be built: the steps tried, what is missing, and what the reviewer can do. */
 function CouldNotBuild({ p, d, set, setup }: { p: Proposal; d: Demonstration; set?: DemonstrationSet; setup: DemonstrationSetup }) {
-  const t = useT();
   const [action, setAction] = useState<"setup" | "again" | "skip">();
   const id = d.intent ? shortId(d.intent) : "";
   return (
     <div className="grid gap-3" data-testid="demo-failed">
       <p className="flex items-center gap-2 text-sm">
         <AlertTriangle className="size-4 text-amber-600" aria-hidden />
-        {t("This demonstration could not be built.", "Esta demonstração não pôde ser construída.")}
+        {t("This demonstration could not be built.")}
       </p>
       <ol className="grid gap-1 text-sm" data-testid="demo-steps">
         {d.steps.map((s, n) => (
           <li key={n} data-ok={s.ok} className="flex gap-2">
-            {s.ok ? <Check className="mt-0.5 size-4 shrink-0 text-emerald-600" aria-label={t("Worked", "Funcionou")} /> : <X className="mt-0.5 size-4 shrink-0 text-red-600" aria-label={t("Failed", "Falhou")} />}
+            {s.ok ? <Check className="mt-0.5 size-4 shrink-0 text-emerald-600" aria-label={t("Worked")} /> : <X className="mt-0.5 size-4 shrink-0 text-red-600" aria-label={t("Failed")} />}
             <span>
               {s.step}
               {s.missing && (
                 <span className="block text-xs text-muted-foreground" data-testid="demo-missing">
-                  {t("Missing: ", "Falta: ")}
+                  {t("Missing: ")}
                   {s.missing}
                 </span>
               )}
@@ -183,24 +179,23 @@ function CouldNotBuild({ p, d, set, setup }: { p: Proposal; d: Demonstration; se
       </ol>
       <div className="flex flex-wrap gap-2">
         <Button size="sm" onClick={() => setAction("setup")}>
-          {t("Set up this demonstration", "Configurar esta demonstração")}
+          {t("Set up this demonstration")}
         </Button>
         <Button size="sm" variant="outline" onClick={() => setAction("again")}>
-          {t("Try again", "Tentar de novo")}
+          {t("Try again")}
         </Button>
         <Button size="sm" variant="ghost" onClick={() => setAction("skip")}>
-          {t("Skip", "Pular")}
+          {t("Skip")}
         </Button>
       </div>
       {action === "setup" && <SetupPanel p={p} set={set} setup={setup} onClose={() => setAction(undefined)} />}
-      {action === "again" && <Command cmd={`lastro demonstrate ${p.id}${id ? ` --intents ${id}` : ""}`} label={t("Ask the agent to try again:", "Peça ao agente para tentar de novo:")} />}
-      {action === "skip" && <Command cmd={`lastro demonstrate ${p.id} --skip ${id}`} label={t("Review this intent without it:", "Revise esta intent sem ela:")} />}
+      {action === "again" && <Command cmd={`lastro demonstrate ${p.id}${id ? ` --intents ${id}` : ""}`} label={t("Ask the agent to try again:")} />}
+      {action === "skip" && <Command cmd={`lastro demonstrate ${p.id} --skip ${id}`} label={t("Review this intent without it:")} />}
     </div>
   );
 }
 
 function Built({ d }: { d: Demonstration }) {
-  const t = useT();
   const modes = VIEWS[d.kind];
   const [mode, setMode] = useState<DemoView>(modes[0]!);
   const [open, setOpen] = useState(false);
@@ -213,10 +208,10 @@ function Built({ d }: { d: Demonstration }) {
         <span className="min-w-0 flex-1 text-sm font-medium">{d.title}</span>
         {explorable && (
           <Button size="sm" variant="outline" onClick={() => setOpen(true)} data-testid="demo-explore">
-            <Expand aria-hidden /> {t("Explore", "Explorar")}
+            <Expand aria-hidden /> {t("Explore")}
           </Button>
         )}
-        <div role="radiogroup" aria-label={t("View", "Visualização")} className="inline-flex rounded-md border p-0.5" data-testid="demo-modes">
+        <div role="radiogroup" aria-label={t("View")} className="inline-flex rounded-md border p-0.5" data-testid="demo-modes">
           {modes.map((m) => (
             <button
               key={m}
@@ -227,20 +222,20 @@ function Built({ d }: { d: Demonstration }) {
               onClick={() => setMode(m)}
               className={cn("rounded px-2 py-0.5 text-xs", mode === m ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:bg-muted")}
             >
-              {t(...VIEW_LABELS[m])}
+              {t(VIEW_LABELS[m][0])}
             </button>
           ))}
         </div>
       </div>
       {d.stale && (
         <p className="text-xs text-amber-700 dark:text-amber-400" data-testid="demo-stale">
-          {t("Built before one of its intents' demonstrations changed: it waits to be built again.", "Construída antes de uma demonstração das suas intents mudar: espera ser construída de novo.")}
+          {t("Built before one of its intents' demonstrations changed: it waits to be built again.")}
         </p>
       )}
       {loadingBefore || loadingAfter ? (
-        <p className="text-xs text-muted-foreground">{t("Loading…", "Carregando…")}</p>
+        <p className="text-xs text-muted-foreground">{t("Loading…")}</p>
       ) : open ? (
-        <CanvasViewer title={d.title} onClose={() => setOpen(false)} words={t}>
+        <CanvasViewer title={d.title} onClose={() => setOpen(false)} words={words}>
           <Composition d={d} view={mode} before={before} after={after} />
         </CanvasViewer>
       ) : (
@@ -252,33 +247,29 @@ function Built({ d }: { d: Demonstration }) {
 
 /** A required demonstration that was never generated (P-025): what is missing, its guide, and the command that asks the agent. */
 function NotGenerated({ p, intent, kind }: { p: Proposal; intent: string; kind: DemonstrationKind }) {
-  const t = useT();
   const { data } = useWorkspace();
   const [asked, setAsked] = useState(false);
   const guide = `${(data?.guidesFolder ?? "docs/demonstrations").replace(/\/+$/, "")}/D-${kind}.md`;
-  const label = t(...KIND_LABEL[kind]);
+  const label = t(KIND_LABEL[kind]);
   return (
     <div className="grid gap-3" data-testid="demo-missing-required" data-kind={kind}>
       <p className="flex items-center gap-2 text-sm">
         <CircleX className="size-4 shrink-0 text-red-600" aria-hidden />
-        {t(
-          `This demonstration was not generated: the intent's kinds require a ${label.toLowerCase()} demonstration, and the agent has not built one yet.`,
-          `Esta demonstração não foi gerada: os kinds da intent exigem uma demonstração de ${label.toLowerCase()}, e o agente ainda não construiu nenhuma.`,
-        )}
+        {t("This demonstration was not generated: the intent's kinds require a {kind} demonstration, and the agent has not built one yet.", { kind: label.toLowerCase() })}
       </p>
       <p className="text-sm text-muted-foreground" data-testid="demo-guide">
-        {t("The repository's guide on how to build it: ", "O guia do repositório sobre como construí-la: ")}
+        {t("The repository's guide on how to build it: ")}
         <code className="font-mono text-xs">{guide}</code>
       </p>
       <div>
         <Button size="sm" onClick={() => setAsked(true)} data-testid="ask-agent">
-          {t("Ask the agent to generate it", "Pedir ao agente que a gere")}
+          {t("Ask the agent to generate it")}
         </Button>
       </div>
       {asked && (
         <Command
           cmd={`lastro demonstrate ${p.id} --intents ${shortId(intent)} --setup`}
-          label={t("Run this in the agent's session:", "Rode isto na sessão do agente:")}
+          label={t("Run this in the agent's session:")}
         />
       )}
     </div>
@@ -290,7 +281,6 @@ function NotGenerated({ p, intent, kind }: { p: Proposal; intent: string; kind: 
  * each type its kinds require with no demonstration at all gets a tab of its own with a red X: no other panel lists them.
  */
 export function DemonstrationTabs({ p, demos, intent }: { p: Proposal; demos: Demonstration[]; intent?: ProposalIntent }) {
-  const t = useT();
   const { set, setup } = useDemonstrations(p);
   const [n, setN] = useState(0);
   const missing = intent ? missingTabs(intent.kinds, demos) : [];
@@ -299,7 +289,7 @@ export function DemonstrationTabs({ p, demos, intent }: { p: Proposal; demos: De
   if (!cur) return null;
   return (
     <div className="grid gap-3" data-testid="demo-tabs">
-      <div role="tablist" aria-label={t("Demonstrations", "Demonstrações")} className="flex flex-wrap gap-1 border-b">
+      <div role="tablist" aria-label={t("Demonstrations")} className="flex flex-wrap gap-1 border-b">
         {tabs.map((x, k) => {
           const kind = "demo" in x ? x.demo.kind : x.missing;
           const status = "demo" in x ? x.demo.status : "missing";
@@ -315,9 +305,9 @@ export function DemonstrationTabs({ p, demos, intent }: { p: Proposal; demos: De
               onClick={() => setN(k)}
               className={cn("-mb-px flex items-center gap-1 border-b-2 px-3 py-1.5 text-sm", k === n ? "border-primary font-medium" : "border-transparent text-muted-foreground hover:text-foreground")}
             >
-              {status === "failed" && <AlertTriangle className="size-3.5 text-amber-600" aria-label={t("Could not be built", "Não pôde ser construída")} />}
-              {status === "missing" && <CircleX className="size-3.5 text-red-600" aria-label={t("Not generated", "Não gerada")} data-testid="missing-icon" />}
-              {t(...KIND_LABEL[kind])}
+              {status === "failed" && <AlertTriangle className="size-3.5 text-amber-600" aria-label={t("Could not be built")} />}
+              {status === "missing" && <CircleX className="size-3.5 text-red-600" aria-label={t("Not generated")} data-testid="missing-icon" />}
+              {t(KIND_LABEL[kind])}
             </button>
           );
         })}
@@ -332,7 +322,7 @@ export function DemonstrationTabs({ p, demos, intent }: { p: Proposal; demos: De
             <CouldNotBuild key={n} p={p} d={cur.demo} set={set} setup={setup} />
           ) : cur.demo.status === "skipped" ? (
             <p className="text-sm text-muted-foreground" data-testid="demo-skipped">
-              {t("Skipped: reviewed without this demonstration.", "Pulada: revisada sem esta demonstração.")}
+              {t("Skipped: reviewed without this demonstration.")}
             </p>
           ) : (
             <Built key={n} d={cur.demo} />

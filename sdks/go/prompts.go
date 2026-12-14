@@ -59,3 +59,43 @@ const QuoteProofsSchema = "{\"type\":\"object\",\"additionalProperties\":false,\
 
 // DemonstrateSchema is the JSON Schema of the demonstrate answer, with the TS key order.
 const DemonstrateSchema = "{\"type\":\"object\",\"additionalProperties\":false,\"required\":[\"demonstrations\",\"tools\"],\"properties\":{\"demonstrations\":{\"type\":\"array\",\"items\":{\"type\":\"object\",\"additionalProperties\":false,\"required\":[\"intent\",\"feature\",\"kind\",\"title\",\"status\",\"before\",\"after\",\"rows\",\"tools\",\"steps\"],\"properties\":{\"intent\":{\"type\":\"string\"},\"feature\":{\"type\":\"string\"},\"kind\":{\"type\":\"string\",\"enum\":[\"screenshot\",\"recording\",\"flowchart\",\"sequence\",\"statechart\",\"data\",\"examples\",\"terminal\",\"api\"]},\"title\":{\"type\":\"string\"},\"status\":{\"type\":\"string\",\"enum\":[\"built\",\"failed\",\"skipped\"]},\"before\":{\"type\":\"array\",\"items\":{\"type\":\"string\"}},\"after\":{\"type\":\"array\",\"items\":{\"type\":\"string\"}},\"rows\":{\"type\":\"array\",\"items\":{\"type\":\"object\",\"additionalProperties\":false,\"required\":[\"input\",\"before\",\"after\",\"changed\"],\"properties\":{\"input\":{\"type\":\"string\"},\"before\":{\"type\":\"string\"},\"after\":{\"type\":\"string\"},\"changed\":{\"type\":\"boolean\"}}}},\"tools\":{\"type\":\"array\",\"items\":{\"type\":\"string\"}},\"steps\":{\"type\":\"array\",\"items\":{\"type\":\"object\",\"additionalProperties\":false,\"required\":[\"step\",\"ok\",\"missing\"],\"properties\":{\"step\":{\"type\":\"string\"},\"ok\":{\"type\":\"boolean\"},\"missing\":{\"type\":\"string\"}}}}}}},\"tools\":{\"type\":\"array\",\"items\":{\"type\":\"object\",\"additionalProperties\":false,\"required\":[\"id\",\"name\",\"status\",\"note\"],\"properties\":{\"id\":{\"type\":\"string\"},\"name\":{\"type\":\"string\"},\"status\":{\"type\":\"string\",\"enum\":[\"ready\",\"missing\",\"unknown\"]},\"note\":{\"type\":\"string\"}}}}}}"
+
+// LanguageRule is appended to every AI step's system prompt when the project's language is not en-US.
+const LanguageRule = "Language: write every human-readable text of your answer (names, descriptions, questions, options, consequences, notes, reasons and the features' \"after\") in {language}. Keep ids, slugs, JSON keys, enum values, quotes copied from the prose and LSL expressions exactly as they are."
+
+// CLIMessages are the CLI's human-readable messages in the shipped languages other than en-US: [English, translation]
+// pairs, in the TS table's order, with the same {name} holes.
+var CLIMessages = map[string][][2]string{
+	"pt-BR": {
+		{"no workspace at {dir}: run `lastro init --model model.json`", "nenhum workspace em {dir}: rode `lastro init --model model.json`"},
+		{"no workspace at {dir}: run `lastro init` first", "nenhum workspace em {dir}: rode `lastro init` primeiro"},
+		{"no open proposal: run `lastro propose <prose-file>`", "nenhuma proposta aberta: rode `lastro propose <arquivo-de-prosa>`"},
+		{"no proposal {ref}", "a proposta {ref} não existe"},
+		{"unknown command {cmd}", "comando desconhecido: {cmd}"},
+		{"no command", "nenhum comando"},
+		{"unknown --llm {mode}", "--llm desconhecido: {mode}"},
+		{"--llm anthropic needs @anthropic-ai/sdk installed: {reason}", "--llm anthropic precisa do @anthropic-ai/sdk instalado: {reason}"},
+		{"no section \"{title}\"", "não há a seção \"{title}\""},
+		{"--subject needs --model <model.json>", "--subject precisa de --model <model.json>"},
+		{"propose needs a prose file", "propose precisa de um arquivo de prosa"},
+		{"review needs --as <name>", "review precisa de --as <nome>"},
+		{"review needs a proposal and an action", "review precisa de uma proposta e de uma ação"},
+		{"unknown review action {action}", "ação de revisão desconhecida: {action}"},
+		{"the features changed since {id} was extracted: run `lastro propose <prose-file> --proposal {id}` again", "as features mudaram desde que {id} foi extraída: rode `lastro propose <arquivo-de-prosa> --proposal {id}` de novo"},
+		{"{id} was written from prose; re-extract it with `lastro propose`", "{id} foi escrita a partir de prosa; extraia de novo com `lastro propose`"},
+		{"Derivation raised decisions. Answer them with `lastro review {id} --as <name> answer <D> <option>`, review the intents they reopened, and run `lastro derive {id}` again.", "A derivação levantou decisões. Responda com `lastro review {id} --as <nome> answer <D> <opção>`, revise os intents que elas reabriram e rode `lastro derive {id}` de novo."},
+		{"The repository was cut to fit (see truncated). Bootstrap it one area at a time with --scope.", "O repositório foi cortado para caber (veja truncated). Faça o bootstrap uma área por vez com --scope."},
+		{"no subject: pass the module under proof, or declare subjects in .lastro/config.json (lastro init --subject)", "nenhum subject: passe o módulo sob prova ou declare subjects em .lastro/config.json (lastro init --subject)"},
+		{"the review UI cannot start: {reason}", "a UI de revisão não pode iniciar: {reason}"},
+		{"{id} not reviewed", "{id} não revisado"},
+		{"{id} needs {n} more approval(s)", "{id} precisa de mais {n} aprovação(ões)"},
+		{"{id} needs {n} more approval(s) from someone other than the submitter", "{id} precisa de mais {n} aprovação(ões) de alguém que não seja o autor"},
+		{"{uc} after is stale: rewrite it or recombine it", "o after de {uc} está desatualizado: reescreva ou recombine"},
+		{"{id} unanswered: {question}", "{id} sem resposta: {question}"},
+		{"{id} open thread on {on}", "{id} thread aberta em {on}"},
+		{"language needs a BCP 47 tag, such as en-US or pt-BR", "language precisa de uma tag BCP 47, como en-US ou pt-BR"},
+		{"{tag} is not a BCP 47 tag, such as en-US or pt-BR", "{tag} não é uma tag BCP 47, como en-US ou pt-BR"},
+		{"unknown config key {key}: use `lastro config language <tag>`", "chave de configuração desconhecida: {key}; use `lastro config language <tag>`"},
+		{"Lastro does not ship {tag}: its own texts are in en-US, and the AI steps still write in {tag}.", "O Lastro não traz {tag}: os textos dele ficam em en-US, e as etapas de IA ainda escrevem em {tag}."},
+	},
+}

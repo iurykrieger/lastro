@@ -1,0 +1,9 @@
+{
+  "model": "no_translate_step",
+  "fields": {
+    "in.sdk": "enum[\"typescript\",\"go\",\"dotnet\"]",
+    "out.translateApi": "bool",
+    "out.translateCommand": "bool",
+    "out.translateStep": "bool"
+  }
+}

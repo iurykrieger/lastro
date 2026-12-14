@@ -1,0 +1,343 @@
+{
+  "model": "translate_cache",
+  "subject": "translate_cache",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "scope": "proposal",
+        "storage": "kept",
+        "visit": "first"
+      },
+      "after": {
+        "engineCalls": 7,
+        "translated": true,
+        "filesSame": true,
+        "sent": 0,
+        "keptOutsideBrowser": false
+      }
+    },
+    {
+      "input": {
+        "scope": "proposal",
+        "storage": "kept",
+        "visit": "again"
+      },
+      "after": {
+        "engineCalls": 0,
+        "translated": true,
+        "filesSame": true,
+        "sent": 0,
+        "keptOutsideBrowser": false
+      }
+    },
+    {
+      "input": {
+        "scope": "proposal",
+        "storage": "kept",
+        "visit": "changed"
+      },
+      "after": {
+        "engineCalls": 4,
+        "translated": true,
+        "filesSame": true,
+        "sent": 0,
+        "keptOutsideBrowser": false
+      }
+    },
+    {
+      "input": {
+        "scope": "proposal",
+        "storage": "refused",
+        "visit": "first"
+      },
+      "after": {
+        "engineCalls": 7,
+        "translated": true,
+        "filesSame": true,
+        "sent": 0,
+        "keptOutsideBrowser": false
+      }
+    },
+    {
+      "input": {
+        "scope": "proposal",
+        "storage": "refused",
+        "visit": "again"
+      },
+      "after": {
+        "engineCalls": 7,
+        "translated": true,
+        "filesSame": true,
+        "sent": 0,
+        "keptOutsideBrowser": false
+      }
+    },
+    {
+      "input": {
+        "scope": "proposal",
+        "storage": "refused",
+        "visit": "changed"
+      },
+      "after": {
+        "engineCalls": 9,
+        "translated": true,
+        "filesSame": true,
+        "sent": 0,
+        "keptOutsideBrowser": false
+      }
+    },
+    {
+      "input": {
+        "scope": "feature",
+        "storage": "kept",
+        "visit": "first"
+      },
+      "after": {
+        "engineCalls": 2,
+        "translated": true,
+        "filesSame": true,
+        "sent": 0,
+        "keptOutsideBrowser": false
+      }
+    },
+    {
+      "input": {
+        "scope": "feature",
+        "storage": "kept",
+        "visit": "again"
+      },
+      "after": {
+        "engineCalls": 0,
+        "translated": true,
+        "filesSame": true,
+        "sent": 0,
+        "keptOutsideBrowser": false
+      }
+    },
+    {
+      "input": {
+        "scope": "feature",
+        "storage": "kept",
+        "visit": "changed"
+      },
+      "after": {
+        "engineCalls": 1,
+        "translated": true,
+        "filesSame": true,
+        "sent": 0,
+        "keptOutsideBrowser": false
+      }
+    },
+    {
+      "input": {
+        "scope": "feature",
+        "storage": "refused",
+        "visit": "first"
+      },
+      "after": {
+        "engineCalls": 2,
+        "translated": true,
+        "filesSame": true,
+        "sent": 0,
+        "keptOutsideBrowser": false
+      }
+    },
+    {
+      "input": {
+        "scope": "feature",
+        "storage": "refused",
+        "visit": "again"
+      },
+      "after": {
+        "engineCalls": 2,
+        "translated": true,
+        "filesSame": true,
+        "sent": 0,
+        "keptOutsideBrowser": false
+      }
+    },
+    {
+      "input": {
+        "scope": "feature",
+        "storage": "refused",
+        "visit": "changed"
+      },
+      "after": {
+        "engineCalls": 2,
+        "translated": true,
+        "filesSame": true,
+        "sent": 0,
+        "keptOutsideBrowser": false
+      }
+    },
+    {
+      "input": {
+        "scope": "proposals",
+        "storage": "kept",
+        "visit": "first"
+      },
+      "after": {
+        "engineCalls": 2,
+        "translated": true,
+        "filesSame": true,
+        "sent": 0,
+        "keptOutsideBrowser": false
+      }
+    },
+    {
+      "input": {
+        "scope": "proposals",
+        "storage": "kept",
+        "visit": "again"
+      },
+      "after": {
+        "engineCalls": 0,
+        "translated": true,
+        "filesSame": true,
+        "sent": 0,
+        "keptOutsideBrowser": false
+      }
+    },
+    {
+      "input": {
+        "scope": "proposals",
+        "storage": "kept",
+        "visit": "changed"
+      },
+      "after": {
+        "engineCalls": 2,
+        "translated": true,
+        "filesSame": true,
+        "sent": 0,
+        "keptOutsideBrowser": false
+      }
+    },
+    {
+      "input": {
+        "scope": "proposals",
+        "storage": "refused",
+        "visit": "first"
+      },
+      "after": {
+        "engineCalls": 2,
+        "translated": true,
+        "filesSame": true,
+        "sent": 0,
+        "keptOutsideBrowser": false
+      }
+    },
+    {
+      "input": {
+        "scope": "proposals",
+        "storage": "refused",
+        "visit": "again"
+      },
+      "after": {
+        "engineCalls": 2,
+        "translated": true,
+        "filesSame": true,
+        "sent": 0,
+        "keptOutsideBrowser": false
+      }
+    },
+    {
+      "input": {
+        "scope": "proposals",
+        "storage": "refused",
+        "visit": "changed"
+      },
+      "after": {
+        "engineCalls": 2,
+        "translated": true,
+        "filesSame": true,
+        "sent": 0,
+        "keptOutsideBrowser": false
+      }
+    },
+    {
+      "input": {
+        "scope": "features",
+        "storage": "kept",
+        "visit": "first"
+      },
+      "after": {
+        "engineCalls": 2,
+        "translated": true,
+        "filesSame": true,
+        "sent": 0,
+        "keptOutsideBrowser": false
+      }
+    },
+    {
+      "input": {
+        "scope": "features",
+        "storage": "kept",
+        "visit": "again"
+      },
+      "after": {
+        "engineCalls": 0,
+        "translated": true,
+        "filesSame": true,
+        "sent": 0,
+        "keptOutsideBrowser": false
+      }
+    },
+    {
+      "input": {
+        "scope": "features",
+        "storage": "kept",
+        "visit": "changed"
+      },
+      "after": {
+        "engineCalls": 1,
+        "translated": true,
+        "filesSame": true,
+        "sent": 0,
+        "keptOutsideBrowser": false
+      }
+    },
+    {
+      "input": {
+        "scope": "features",
+        "storage": "refused",
+        "visit": "first"
+      },
+      "after": {
+        "engineCalls": 2,
+        "translated": true,
+        "filesSame": true,
+        "sent": 0,
+        "keptOutsideBrowser": false
+      }
+    },
+    {
+      "input": {
+        "scope": "features",
+        "storage": "refused",
+        "visit": "again"
+      },
+      "after": {
+        "engineCalls": 2,
+        "translated": true,
+        "filesSame": true,
+        "sent": 0,
+        "keptOutsideBrowser": false
+      }
+    },
+    {
+      "input": {
+        "scope": "features",
+        "storage": "refused",
+        "visit": "changed"
+      },
+      "after": {
+        "engineCalls": 2,
+        "translated": true,
+        "filesSame": true,
+        "sent": 0,
+        "keptOutsideBrowser": false
+      }
+    }
+  ]
+}

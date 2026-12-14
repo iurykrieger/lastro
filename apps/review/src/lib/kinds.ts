@@ -2,16 +2,16 @@
 // lack of what its kinds require. Pure, so the subject (apps/review/subjects/kinds.mjs) checks the same rules the app draws.
 import { requiredDemonstrations, type Demonstration, type DemonstrationKind, type IntentKind } from "@lastro/sdk";
 
-export const INTENT_KIND_LABEL: Record<IntentKind, [string, string]> = {
-  ui: ["UI", "UI"],
-  flow: ["Flow", "Fluxo"],
-  data: ["Data structure", "Estrutura de dados"],
-  logic: ["Logic", "Lógica"],
-  lifecycle: ["Lifecycle", "Ciclo de vida"],
-  integration: ["Integration", "Integração"],
-  api: ["API", "API"],
-  command: ["Command", "Comando"],
-  tests: ["Tests", "Testes"],
+export const INTENT_KIND_LABEL: Record<IntentKind, string> = {
+  ui: "UI",
+  flow: "Flow",
+  data: "Data structure",
+  logic: "Logic",
+  lifecycle: "Lifecycle",
+  integration: "Integration",
+  api: "API",
+  command: "Command",
+  tests: "Tests",
 };
 
 type Demo = Pick<Demonstration, "kind" | "status">;

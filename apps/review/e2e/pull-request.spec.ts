@@ -2,7 +2,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect, test } from "@playwright/test";
-import { REVIEWER_PORTS, WORK_DIR, resetWorkspace } from "./fixture";
+import { REVIEWER_PORTS, WORK_DIR, resetWorkspace, projectLanguage } from "./fixture";
 
 test.beforeEach(() => resetWorkspace());
 
@@ -117,9 +117,9 @@ test("the conversation shows the stack of pull requests with their checks and in
   await expect(page.getByTestId("pr-stack-empty")).toBeVisible();
 });
 
-test("the language switch shows the app's own words in Portuguese, keeps the choice, and leaves what people wrote as it is", async ({ page }) => {
+test("the project's language shows the app's own words in Portuguese, keeps the choice, and leaves what people wrote as it is", async ({ page }) => {
   await page.goto("#/proposals/P-002/features");
-  await page.getByLabel("Language").selectOption("pt");
+  await projectLanguage(page, "pt-BR");
   await expect(page.getByRole("tab", { name: /Mudanças/ })).toBeVisible();
   await expect(page.getByRole("tab", { name: /^Conversa/ })).toBeVisible();
   await expect(page.locator("html")).toHaveAttribute("lang", "pt-BR");
@@ -127,7 +127,7 @@ test("the language switch shows the app's own words in Portuguese, keeps the cho
   await expect(page.getByRole("tab", { name: /^Provas/ })).toBeVisible();
   // The proposal's own text is not translated.
   await expect(page.getByRole("heading", { level: 1 })).toContainText("Raise the free shipping threshold");
-  await page.getByLabel("Language").selectOption("en");
+  await projectLanguage(page, "en-US");
   await expect(page.getByRole("tab", { name: /^Proofs/ })).toBeVisible();
 });
 
@@ -181,9 +181,9 @@ test("the Runs tab lists the runs newest first, marks when each proof first pass
 
 test("no page says use case, in English or Portuguese, and ids are small pills beside names", async ({ page }) => {
   const pages = ["#/proposals", "#/features", "#/features/F-001", "#/proposals/P-002/conversation", "#/proposals/P-002/features", "#/proposals/P-002/features/F-001", "#/proposals/P-002/features/F-001/I-01", "#/proposals/P-002/proofs", "#/proposals/P-003/runs"];
-  for (const lang of ["en", "pt"]) {
+  for (const lang of ["en-US", "pt-BR"]) {
     await page.goto(pages[0]!);
-    await page.getByLabel(/Language|Idioma/).selectOption(lang);
+    await projectLanguage(page, lang);
     for (const at of pages) {
       await page.goto(at);
       await expect(page.getByRole("heading").first()).toBeVisible();
@@ -196,7 +196,7 @@ test("no page says use case, in English or Portuguese, and ids are small pills b
       expect(own, `${lang} ${at}`).not.toMatch(/use cases?\b|casos? de uso/i);
     }
   }
-  await page.getByLabel(/Language|Idioma/).selectOption("en");
+  await projectLanguage(page, "en-US");
   // A feature's and an intent's id is a pill in the corner of its menu row and card, never in a heading.
   await page.goto("#/proposals/P-002/features/F-001/I-01");
   const row = page.getByTestId("menu-feature").first();

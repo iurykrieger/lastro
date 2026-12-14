@@ -8,6 +8,7 @@ import { Threads } from "@/components/Threads";
 import type { ProofRunRecord } from "@/lib/api-types";
 import { shortId } from "@/lib/review";
 import { cn } from "@/lib/utils";
+import { plural, t } from "@/lib/i18n";
 
 type State = "pass" | "fail" | "none";
 
@@ -79,7 +80,7 @@ function groupsOf(p: Proposal, runs: ProofRunRecord[]): Group[] {
     const byUc = [...new Set(regression.map((o) => o.feature))];
     groups.push({
       key: "regression",
-      title: "Regression",
+      title: t("Regression"),
       hint: "proofs the features already had",
       rows: byUc.map((uc) => ({ key: `uc:${uc}`, label: uc, sub: `${regression.filter((o) => o.feature === uc).length} proof(s)`, proofs: regression.filter((o) => o.feature === uc).map((o) => o.proof) })),
       bar: false,
@@ -89,7 +90,7 @@ function groupsOf(p: Proposal, runs: ProofRunRecord[]): Group[] {
   if (superseded.length)
     groups.push({
       key: "superseded",
-      title: "Superseded",
+      title: t("Superseded"),
       hint: "replaced on purpose: expected to fail",
       rows: superseded.map((o) => ({ key: o.proof, label: o.proof, proofs: [o.proof] })),
       bar: false,
@@ -149,35 +150,35 @@ function CommandLine({ cmd }: { cmd: string }) {
 function Troubleshooting({ p, id, o, pf }: { p: Proposal; id: string; o: ProofOutcome; pf?: ProofEntry }) {
   const [open, setOpen] = useState<"again" | "brief" | "comment">();
   return (
-    <section className="grid gap-2 rounded-md border border-fail/40 bg-fail-soft/40 p-3" aria-label="Troubleshooting" data-testid="troubleshooting">
-      <span className="text-xs font-medium uppercase tracking-wide text-fail">Troubleshooting</span>
+    <section className="grid gap-2 rounded-md border border-fail/40 bg-fail-soft/40 p-3" aria-label={t("Troubleshooting")} data-testid="troubleshooting">
+      <span className="text-xs font-medium uppercase tracking-wide text-fail">{t("Troubleshooting")}</span>
       {o.counterexample && (
         <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-sm">
-          <dt className="text-muted-foreground">Smallest failing case</dt>
+          <dt className="text-muted-foreground">{t("Smallest failing case")}</dt>
           <dd className="font-mono text-xs" data-testid="smallest-case">{JSON.stringify(o.counterexample.input)}</dd>
-          <dt className="text-muted-foreground">Expected</dt>
-          <dd className="font-mono text-xs" data-testid="expected">{pf ? formalOf(pf) : "the proof's check"}</dd>
-          <dt className="text-muted-foreground">What happened</dt>
+          <dt className="text-muted-foreground">{t("Expected")}</dt>
+          <dd className="font-mono text-xs" data-testid="expected">{pf ? formalOf(pf) : t("the proof's check")}</dd>
+          <dt className="text-muted-foreground">{t("What happened")}</dt>
           <dd className="font-mono text-xs" data-testid="happened">{JSON.stringify(o.counterexample.output)}</dd>
         </dl>
       )}
       <p className="text-sm" data-testid="likely-cause">
-        <span className="text-muted-foreground">Likely cause: </span>
-        {o.note ?? (o.counterexample ? "the code returns this output for this input, which the check does not allow." : `the run reported ${o.verdict}.`)}
+        <span className="text-muted-foreground">{t("Likely cause:")} </span>
+        {o.note ?? (o.counterexample ? t("the code returns this output for this input, which the check does not allow.") : t("the run reported {verdict}.", { verdict: o.verdict }))}
       </p>
       <details className="text-xs" data-testid="troubleshoot-log">
-        <summary className="cursor-pointer text-muted-foreground">Log</summary>
+        <summary className="cursor-pointer text-muted-foreground">{t("Log")}</summary>
         <pre className="mt-1 overflow-x-auto rounded-md bg-muted p-2 font-mono">{JSON.stringify(o, null, 2)}</pre>
       </details>
       <div className="flex flex-wrap gap-2">
         <Button size="sm" variant="outline" onClick={() => setOpen("again")}>
-          Run again
+          {t("Run again")}
         </Button>
         <Button size="sm" variant="outline" onClick={() => setOpen("brief")}>
-          Open the brief
+          {t("Open the brief")}
         </Button>
         <Button size="sm" variant="ghost" onClick={() => setOpen("comment")}>
-          Comment
+          {t("Comment")}
         </Button>
       </div>
       {open === "again" && <CommandLine cmd={`lastro prove ${p.id}`} />}
@@ -195,7 +196,7 @@ function ProofDetail({ p, id, runs, at, proofs, onPick }: { p: Proposal; id: str
       <div className="flex flex-wrap items-center gap-2">
         <span className="font-mono text-xs text-muted-foreground">{id}</span>
         <span className="font-semibold">{pf?.name ?? id}</span>
-        {o ? <Badge variant={verdictVariant(o)}>{o.verdict}</Badge> : <Badge variant="outline">not in this run</Badge>}
+        {o ? <Badge variant={verdictVariant(o)}>{o.verdict}</Badge> : <Badge variant="outline">{t("not in this run")}</Badge>}
         {o && <span className="text-xs text-muted-foreground">{o.role === "proposal" ? `proves ${shortId(o.intent ?? "")}` : o.role === "regression" ? `regression of ${o.feature}` : `superseded (${o.feature})`}</span>}
       </div>
       {pf?.description && <p className="text-sm">{pf.description}</p>}
@@ -218,7 +219,7 @@ function ProofDetail({ p, id, runs, at, proofs, onPick }: { p: Proposal; id: str
       {o?.note && <p className="text-sm text-muted-foreground">{o.note}</p>}
       {o && !o.passed && <Troubleshooting p={p} id={id} o={o} pf={pf} />}
       <div className="grid gap-1">
-        <span className="text-xs font-medium uppercase tracking-wide text-muted-foreground">Across runs</span>
+        <span className="text-xs font-medium uppercase tracking-wide text-muted-foreground">{t("Across runs")}</span>
         <div className="flex flex-wrap gap-1">
           {runs.map((r, i) => {
             const x = r.outcomes.find((y) => y.proof === id);
@@ -228,7 +229,7 @@ function ProofDetail({ p, id, runs, at, proofs, onPick }: { p: Proposal; id: str
                 type="button"
                 onClick={() => onPick(i)}
                 className={cn("h-6 min-w-6 rounded px-1 font-mono text-[10px]", cellClass(x), i === at && "ring-2 ring-ring ring-offset-1 ring-offset-background")}
-                aria-label={`Run ${r.run}: ${x ? x.verdict : "not run"}`}
+                aria-label={t("Run {n}: {state}", { n: r.run, state: x ? x.verdict : t("not run") })}
               >
                 {r.run}
               </button>
@@ -274,11 +275,7 @@ export function Timeline({ p, runs, proofs }: { p: Proposal; runs: ProofRunRecor
   if (!sorted.length)
     return (
       <Empty>
-        No proof runs yet. Each <code className="font-mono">lastro prove</code> on this proposal is recorded in{" "}
-        <code className="font-mono">
-          {p.id}-{p.slug}.runs.jsonl
-        </code>
-        , and shows up here as the implementation goes.
+        {t("No proof runs yet. Each lastro prove on this proposal is recorded in {file}, and shows up here as the implementation goes.", { file: `${p.id}-${p.slug}.runs.jsonl` })}
       </Empty>
     );
 
@@ -304,21 +301,21 @@ export function Timeline({ p, runs, proofs }: { p: Proposal; runs: ProofRunRecor
     <div className="grid min-w-0 grid-cols-1 gap-4" data-testid="timeline">
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
         <span>
-          <strong>{sorted.length}</strong> run{sorted.length > 1 ? "s" : ""}
-          {sorted.length > 1 && <span className="text-muted-foreground"> over {duration(sorted[0]!.at, sorted[sorted.length - 1]!.at)}</span>}
+          {plural(sorted.length, "{n} run", "{n} runs")}
+          {sorted.length > 1 && <span className="text-muted-foreground"> {t("over {time}", { time: duration(sorted[0]!.at, sorted[sorted.length - 1]!.at) })}</span>}
         </span>
         <span>
           {firstGreen >= 0 ? (
-            <span className="text-proved">All proofs passed first at run {sorted[firstGreen]!.run}</span>
+            <span className="text-proved">{t("All proofs passed first at run {n}", { n: sorted[firstGreen]!.run })}</span>
           ) : (
-            <span className="text-fail">Not all proofs pass yet</span>
+            <span className="text-fail">{t("Not all proofs pass yet")}</span>
           )}
         </span>
         <span className="text-muted-foreground">
           {intentStates.filter((s) => s[s.length - 1] === "pass").length} of {intentStates.length} intents passing now
         </span>
         <div className="ml-auto flex items-center gap-1">
-          <Button size="icon" variant="outline" className="size-8" onClick={() => pick(0)} aria-label="First run">
+          <Button size="icon" variant="outline" className="size-8" onClick={() => pick(0)} aria-label={t("First run")}>
             <SkipBack />
           </Button>
           <Button
@@ -330,11 +327,11 @@ export function Timeline({ p, runs, proofs }: { p: Proposal; runs: ProofRunRecor
               if (at >= sorted.length - 1) setAt(0);
               setPlaying(true);
             }}
-            aria-label={playing ? "Pause the time-lapse" : "Play the time-lapse"}
+            aria-label={playing ? t("Pause the time-lapse") : t("Play the time-lapse")}
           >
-            {playing ? <Pause /> : <Play />} {playing ? "Pause" : "Play"}
+            {playing ? <Pause /> : <Play />} {playing ? t("Pause") : t("Play")}
           </Button>
-          <Button size="icon" variant="outline" className="size-8" onClick={() => pick(sorted.length - 1)} aria-label="Latest run">
+          <Button size="icon" variant="outline" className="size-8" onClick={() => pick(sorted.length - 1)} aria-label={t("Latest run")}>
             <SkipForward />
           </Button>
         </div>
@@ -342,12 +339,12 @@ export function Timeline({ p, runs, proofs }: { p: Proposal; runs: ProofRunRecor
 
       <label className="grid gap-1 text-xs text-muted-foreground">
         <span>
-          Run {run.run} of {sorted.length} · {dateTime(run.at)}
+          {t("Run {run} of {n}", { run: run.run, n: sorted.length })} · {dateTime(run.at)}
         </span>
-        <input type="range" min={0} max={sorted.length - 1} value={at} onChange={(e) => pick(Number(e.target.value))} aria-label="Run" className="w-full accent-[hsl(var(--brass))]" />
+        <input type="range" min={0} max={sorted.length - 1} value={at} onChange={(e) => pick(Number(e.target.value))} aria-label={t("Run")} className="w-full accent-[hsl(var(--brass))]" />
       </label>
 
-      <ol className="flex gap-2 overflow-x-auto pb-1" aria-label="Run history" data-testid="run-history">
+      <ol className="flex gap-2 overflow-x-auto pb-1" aria-label={t("Run history")} data-testid="run-history">
         {[...sorted].reverse().map((r) => {
           const i = sorted.indexOf(r);
           const passed = r.outcomes.filter((o) => o.passed).length;
@@ -375,7 +372,7 @@ export function Timeline({ p, runs, proofs }: { p: Proposal; runs: ProofRunRecor
       </ol>
 
       <div className="overflow-x-auto rounded-xl border bg-card" data-testid="gantt">
-        <div className="grid min-w-max gap-y-0.5 py-3 pr-3 text-xs" style={{ gridTemplateColumns: cols }} role="grid" aria-label="Proof runs by intent">
+        <div className="grid min-w-max gap-y-0.5 py-3 pr-3 text-xs" style={{ gridTemplateColumns: cols }} role="grid" aria-label={t("Proof runs by intent")}>
           <div role="row" className="contents">
             <div role="columnheader" className="sticky left-0 z-10 bg-card pb-1 pl-3 font-medium text-muted-foreground">
               Intent · proof
@@ -387,7 +384,7 @@ export function Timeline({ p, runs, proofs }: { p: Proposal; runs: ProofRunRecor
                 role="columnheader"
                 onClick={() => pick(i)}
                 className={cn("grid justify-items-center rounded pb-1 hover:bg-accent", i === at && "bg-accent font-semibold text-foreground")}
-                aria-label={`Run ${r.run} at ${time(r.at)}: ${r.ok ? "all passed" : "failures"}`}
+                aria-label={t("Run {n} at {time}: {state}", { n: r.run, time: time(r.at), state: r.ok ? t("all passed") : t("failures") })}
                 aria-pressed={i === at}
               >
                 <span className="font-mono">{r.run}</span>
@@ -511,19 +508,19 @@ export function Timeline({ p, runs, proofs }: { p: Proposal; runs: ProofRunRecor
               <span className="inline-flex items-center gap-1 font-mono">
                 <GitCommitHorizontal className="size-3.5" aria-hidden />
                 {run.commit.slice(0, 10)}
-                {run.dirty && <span className="font-sans text-evidence">+ uncommitted changes</span>}
+                {run.dirty && <span className="font-sans text-evidence">{t("+ uncommitted changes")}</span>}
               </span>
             )}
             <span>
               {own.filter((o) => o.passed).length}/{own.length} proposal proofs pass
             </span>
             <span>{run.regressions.length ? <span className="text-fail">{run.regressions.length} regression(s)</span> : "no regressions"}</span>
-            {run.enginesAgree !== undefined && <span>{run.enginesAgree ? "both engines agree" : <span className="text-fail">engines disagree</span>}</span>}
+            {run.enginesAgree !== undefined && <span>{run.enginesAgree ? t("both engines agree") : <span className="text-fail">{t("engines disagree")}</span>}</span>}
           </div>
           {prev && (
             <div className="grid gap-1 text-sm" data-testid="flips">
               <span className="text-xs font-medium uppercase tracking-wide text-muted-foreground">Since run {prev.run}</span>
-              {!flips.length && <span className="text-muted-foreground">No proof changed state.</span>}
+              {!flips.length && <span className="text-muted-foreground">{t("No proof changed state.")}</span>}
               {flips.map(({ o }) => (
                 <button key={o.proof} type="button" className="flex items-center gap-1.5 text-left hover:underline" onClick={() => setProof(o.proof)}>
                   {o.passed ? <ArrowUp className="size-3.5 text-proved" aria-hidden /> : <ArrowDown className="size-3.5 text-fail" aria-hidden />}
@@ -533,7 +530,7 @@ export function Timeline({ p, runs, proofs }: { p: Proposal; runs: ProofRunRecor
             </div>
           )}
           <div className="grid gap-1">
-            <span className="text-xs font-medium uppercase tracking-wide text-muted-foreground">Outcomes</span>
+            <span className="text-xs font-medium uppercase tracking-wide text-muted-foreground">{t("Outcomes")}</span>
             <ul className="grid gap-0.5 text-sm">
               {[...run.outcomes]
                 .sort((a, b) => Number(a.passed) - Number(b.passed))
@@ -553,7 +550,7 @@ export function Timeline({ p, runs, proofs }: { p: Proposal; runs: ProofRunRecor
         {proof ? (
           <ProofDetail p={p} id={proof} runs={sorted} at={at} proofs={proofs} onPick={(i) => pick(i)} />
         ) : (
-          <Empty>Click a cell, a proof or an outcome to see what it checks and what came back in this run.</Empty>
+          <Empty>{t("Click a cell, a proof or an outcome to see what it checks and what came back in this run.")}</Empty>
         )}
       </div>
     </div>

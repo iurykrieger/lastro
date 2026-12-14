@@ -2,9 +2,9 @@ import { GitPullRequest } from "lucide-react";
 import type { Proposal } from "@lastro/sdk";
 import { Dot, IdPill, type Tone } from "@/components/Menu";
 import { featurePath } from "@/components/ChangesTab";
-import { useT } from "@/lib/i18n";
 import { shortId } from "@/lib/review";
 import { href } from "@/lib/router";
+import { t } from "@/lib/i18n";
 
 /** One pull request of the stack that implements a proposal. Branch names are never shown. */
 export interface PullRequestLink {
@@ -26,16 +26,15 @@ export const pullRequestsOf = (p: Proposal) => ((p as Proposal & { pullRequests?
 
 /** The stack of pull requests that implement the proposal, bottom first, each with its checks and its intents. */
 export function PullRequests({ p }: { p: Proposal }) {
-  const t = useT();
   const prs = pullRequestsOf(p);
   return (
     <section className="grid gap-2 rounded-xl border bg-card p-4" aria-labelledby="pr-stack" data-testid="pr-stack">
       <h2 id="pr-stack" className="type-name flex items-center gap-2">
-        <GitPullRequest className="size-4" aria-hidden /> {t("Implementation", "Implementação")}
+        <GitPullRequest className="size-4" aria-hidden /> {t("Implementation")}
       </h2>
       {!prs.length ? (
         <p className="text-sm text-muted-foreground" data-testid="pr-stack-empty">
-          {t("No pull request implements this proposal yet.", "Nenhum pull request implementa esta proposta ainda.")}
+          {t("No pull request implements this proposal yet.")}
         </p>
       ) : (
         <ol className="grid gap-2">
@@ -44,7 +43,7 @@ export function PullRequests({ p }: { p: Proposal }) {
             return (
               <li key={pr.number} className="grid gap-1 rounded-lg border p-2 text-sm" data-testid="pr" data-checks={pr.checks ?? "none"}>
                 <a href={pr.url} target="_blank" rel="noreferrer" className="flex min-w-0 items-center gap-2 font-medium hover:underline">
-                  {c && <Dot tone={c.tone} label={t(c.en, c.pt)} />}
+                  {c && <Dot tone={c.tone} label={t(c.en)} />}
                   <span className="font-mono text-xs text-muted-foreground">#{pr.number}</span>
                   <span className="min-w-0 flex-1 truncate">{pr.title}</span>
                   <span aria-hidden>↗</span>

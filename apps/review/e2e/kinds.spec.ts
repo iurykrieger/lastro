@@ -4,7 +4,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect, test, type Page } from "@playwright/test";
-import { REVIEWER_PORTS, WORK_DIR, resetWorkspace } from "./fixture";
+import { REVIEWER_PORTS, WORK_DIR, resetWorkspace, projectLanguage } from "./fixture";
 
 test.beforeEach(() => resetWorkspace());
 
@@ -18,11 +18,11 @@ test("an intent's kinds are chips under its name, in the app's language", async 
   await expect(chips.locator("[data-kind]")).toHaveText(["UI", "Logic"]);
   // Right under the name: the chips follow the intent's heading.
   await expect(view(page).locator("h2 + [data-testid='intent-kinds']")).toHaveCount(1);
-  await page.getByLabel("Language").selectOption("pt");
+  await projectLanguage(page, "pt-BR");
   await expect(chips.locator("[data-kind]")).toHaveText(["UI", "Lógica"]);
   await page.goto("#/proposals/P-002/features/F-001/I-02");
   await expect(view(page).getByTestId("intent-kinds").locator("[data-kind]")).toHaveText(["Fluxo", "Lógica"]);
-  await page.getByLabel("Language").selectOption("en");
+  await projectLanguage(page, "en-US");
 });
 
 test("an intent without kinds shows no chips", async ({ page }) => {

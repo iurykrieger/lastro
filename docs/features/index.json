@@ -71,6 +71,13 @@
       "dependsOn": []
     },
     {
+      "id": "F-choose-project-language",
+      "slug": "choose-project-language",
+      "name": "Choose the project's language",
+      "surfaces": [],
+      "dependsOn": []
+    },
+    {
       "id": "F-comment-on-intents",
       "slug": "comment-on-intents",
       "name": "Comment on intents and proofs",
@@ -209,7 +216,7 @@
     {
       "id": "F-gate-agent-edits-on-review",
       "slug": "gate-agent-edits-on-review",
-      "name": "Gate an agent's code edits on reviewed intents",
+      "name": "Gate agent edits on review",
       "surfaces": [],
       "dependsOn": []
     },
@@ -473,6 +480,27 @@
       "name": "Track trusted pieces",
       "surfaces": [],
       "dependsOn": []
+    },
+    {
+      "id": "F-translate-earlier-texts",
+      "slug": "translate-earlier-texts",
+      "name": "Translate earlier texts into the project's language",
+      "surfaces": [
+        {
+          "kind": "screen",
+          "name": "Translate button on a proposal page",
+          "locator": "#/proposals/:id"
+        },
+        {
+          "kind": "screen",
+          "name": "Translate button on the use cases list",
+          "locator": "#/features"
+        }
+      ],
+      "dependsOn": [
+        "F-choose-project-language",
+        "F-serve-review-ui"
+      ]
     },
     {
       "id": "F-use-sdk-in-typescript-dotnet-go",

@@ -8,7 +8,7 @@ import { tmpdir } from "node:os";
 import { delimiter, dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { browserOf, handle, reviewerLine } from "../scripts/lastro-plugin.mjs";
-import { classify, editedPaths, globToRegExp, isReviewCommand, loadWorkspace, renderBoard, renderLine, renderReview, snapshot, tally, wordDiff, wrap } from "../scripts/lib.mjs";
+import { classify, editedPaths, globToRegExp, isReviewCommand, loadWorkspace, renderBoard, renderLine, renderReview, runCli, shellQuote, snapshot, tally, wordDiff, wrap } from "../scripts/lib.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = join(here, "..", "..", "..");
@@ -30,8 +30,8 @@ function lastro(dir, ...args) {
   return { code: r.status, body: JSON.parse(r.stdout) };
 }
 
-function repoWith(config = {}) {
-  const dir = mkdtempSync(join(tmpdir(), "lastro-plugin-"));
+function repoWith(config = {}, prefix = "lastro-plugin-") {
+  const dir = mkdtempSync(join(tmpdir(), prefix));
   for (const f of ["model.json", "shipping.mjs", "shipping-buggy.mjs"]) copyFileSync(join(example, f), join(dir, f));
   mkdirSync(join(dir, ".lastro"), { recursive: true });
   mkdirSync(join(dir, "docs", "proposals"), { recursive: true });
@@ -41,8 +41,8 @@ function repoWith(config = {}) {
 }
 
 /** init → propose (with the extraction answered) → review pending. */
-function planned(config, approvals = 1) {
-  const dir = repoWith(config);
+function planned(config, approvals = 1, prefix = undefined) {
+  const dir = repoWith(config, prefix);
   assert.equal(lastro(dir, "init", "--model", "model.json", "--approvals", String(approvals)).code, 0);
   const r = lastro(dir, "propose", "docs/proposals/P-shipping-fee.md", "--as", "ana");
   assert.equal(r.code, 3);
@@ -52,8 +52,8 @@ function planned(config, approvals = 1) {
 }
 
 /** ... → the user's review → proofs derived. */
-function specified(config) {
-  const dir = planned(config);
+function specified(config, prefix = undefined) {
+  const dir = planned(config, 1, prefix);
   lastro(dir, "review", "P-shipping-fee", "--as", "ana", "answer", "D1", "1");
   lastro(dir, "review", "P-shipping-fee", "--as", "ana", "approve-all");
   const r = lastro(dir, "derive", "P-shipping-fee");
@@ -157,6 +157,28 @@ test("review pending: the board lists decisions and intents, edits are denied, t
   const ctx = handle("SessionStart", { cwd: dir, session_id: "s1" }, claude).hookSpecificOutput.additionalContext;
   assert.match(ctx, /You are the author/);
   assert.match(ctx, /Decisions    0\/1 answered/);
+});
+
+test("the board, the status line and the review are in the project's language; an unshipped one stays in English (P-013)", { skip }, () => {
+  const dir = planned();
+  assert.equal(lastro(dir, "config", "language", "pt-BR").code, 0);
+  const s = snapshot(loadWorkspace(dir));
+  const board = renderBoard(s);
+  assert.match(board, /^Lastro · P-shipping-fee Shipping fee at checkout · esperando a revisão do usuário/);
+  assert.match(board, /Decisões     0\/1 respondidas/);
+  assert.match(board, /1\. After discounts \(recomendada\)/);
+  assert.match(board, /F-charge-shipping Charge shipping at checkout \(novo\)/);
+  assert.match(board, /Próximo passo:/);
+  assert.equal(renderLine(s), "Lastro P-shipping-fee · revisão 0/4 intents aprovados · 0/1 decisões respondidas");
+  const review = renderReview(s);
+  assert.match(review, /^\*\*P-shipping-fee Shipping fee at checkout, para revisão:\*\* 4 intents em 1 feature, 0 aprovados · 1 de 1 decisões abertas/);
+  assert.match(review, /\*\*Decisões\*\*/);
+  assert.match(review, /_\(recomendada\)_/);
+
+  lastro(dir, "config", "language", "es-ES");
+  const es = snapshot(loadWorkspace(dir));
+  assert.match(renderBoard(es), /waiting for the user's review/);
+  assert.equal(renderLine(es), "Lastro P-shipping-fee · review 0/4 intents approved · 0/1 decisions answered");
 });
 
 test("context costs tokens: prompts get one short line, and only when the board moved", { skip }, () => {
@@ -323,6 +345,32 @@ test("approved but no proofs: still gated; after derive, edits go through and th
   assert.match(board, /○ P-free-from-100.F-charge-shipping pending/);
   assert.match(board, /– I-04 beyond proof \(termination-timing\)/);
   assert.equal(renderLine(s), "Lastro P-shipping-fee · 4 proofs pending · ○ 4");
+});
+
+test("on Windows, --dir goes between double quotes, which cmd.exe drops", () => {
+  assert.equal(shellQuote("C:\\Meus projetos\\lastro\\.lastro", "win32"), '"C:\\Meus projetos\\lastro\\.lastro"');
+  assert.equal(shellQuote("C:\\repo\\.lastro", "win32"), '"C:\\repo\\.lastro"');
+});
+
+test("elsewhere, --dir goes bare when simple and between single quotes otherwise", () => {
+  for (const platform of ["linux", "darwin"]) {
+    assert.equal(shellQuote("/home/u/repo/.lastro", platform), "/home/u/repo/.lastro");
+    assert.equal(shellQuote("/home/u/my repo/.lastro", platform), "'/home/u/my repo/.lastro'");
+    assert.equal(shellQuote("/home/u/o'neil/.lastro", platform), "'/home/u/o'\\''neil/.lastro'");
+  }
+  if (process.platform !== "win32") {
+    const r = spawnSync(`printf %s ${shellQuote("/tmp/o'neil and co/.lastro")}`, { shell: true, encoding: "utf8" });
+    assert.equal(r.stdout, "/tmp/o'neil and co/.lastro");
+  }
+});
+
+test("in a folder with a space, the gate finds the approved proposal and lets the edit through", { skip }, () => {
+  const dir = specified(undefined, "lastro plugin ");
+  assert.match(dir, / /);
+  const ws = loadWorkspace(dir);
+  assert.match(runCli(ws, "status").command, process.platform === "win32" ? /--dir "[^"]* [^"]*"$/ : /--dir '[^']* [^']*'$/);
+  assert.equal(snapshot(ws).phase, "implementing");
+  assert.equal(decision(edit(dir, "src/fee.js")), "allow");
 });
 
 test("Stop proves: failures go back to the agent until the attempts run out", { skip }, () => {

@@ -27,8 +27,10 @@ export function CliOverview() {
         title="lastro (no arguments)"
         code={`lastro <command> [options]
 
-  init [--model <model.json>] [--subject <module.js>[#export]] [--approvals N] [--submitter-cannot-approve]
+  init [--model <model.json>] [--subject <module.js>[#export]] [--approvals N] [--submitter-cannot-approve] [--language <tag>]
                                                 start a .lastro/ workspace (or add a model to it)
+  config language [<tag>]                       print or set the project's language (BCP 47: en-US, pt-BR...);
+                                                Lastro's texts and the AI steps use it
   propose <prose-file> [--section <heading>] [--as <submitter>] [--proposal <P>]
                                                 create a proposal and extract its intents against the features;
                                                 --proposal re-extracts an existing one and keeps its review
@@ -108,10 +110,35 @@ export function CliOverview() {
       <P>
         Starts a workspace from a model file, or adds a model to it. <C>--subject</C> declares the code under proof (a module and its export, relative to the
         folder that holds <C>.lastro/</C>) so <C>prove</C> and <C>regress</C> need no arguments. <C>--approvals</C> and <C>--submitter-cannot-approve</C> set the{" "}
-        <A to="concepts/review">review policy</A> (default: one approval, and the submitter counts).
+        <A to="concepts/review">review policy</A> (default: one approval, and the submitter counts). <C>--language</C> sets the project's language (see{" "}
+        <C>config language</C> below).
       </P>
       <Code lang="bash" code={`$ lastro init --model model.json --subject dist/shipping.js#shippingFee --approvals 2`} />
       <Code lang="json" title="lastro init --model model.json · stdout" code={OUT.init} />
+
+      <H2>config language</H2>
+      <P>
+        Prints the project's language, or sets it: a BCP 47 tag under <C>language</C> in <C>.lastro/config.json</C> (default <C>en-US</C>). Lastro's own texts (the
+        CLI's errors, warnings and next steps, the review app, the plugin's review, the board and the pane) ship in <C>en-US</C> and <C>pt-BR</C>; the extraction and
+        derivation prompts ask the model to write names and descriptions in the language. Any other tag keeps Lastro's texts in <C>en-US</C>, with a warning, while
+        the AI steps still write in it. Ids, slugs, statuses, verdicts, JSON keys, commands, flags, LSL and hashes never change with the language, and changing it
+        does not translate or reopen earlier proposals. Proposals, proofs and features written in a language other than <C>en-US</C> record it under{" "}
+        <C>language</C>; the <A to="plugins/review-app">review app</A> translates earlier texts on demand, in the browser. The review app's header has the same
+        choice, for every reviewer of the workspace.
+      </P>
+      <Code
+        lang="json"
+        title="lastro config language pt-BR · stdout"
+        code={`{
+  "status": "configured",
+  "language": "pt-BR",
+  "texts": "pt-BR",
+  "shipped": ["en-US", "pt-BR"]
+}`}
+      />
+      <P>
+        A tag that is not BCP 47 exits 2. The Go CLI (<C>lastro-go config language</C>) and the .NET CLI read and write the same key.
+      </P>
 
       <H2>propose</H2>
       <P>
@@ -386,7 +413,7 @@ export function CliWorkspace() {
     └── M-shipping_fee.json             one model per file (init, apply)
 
 .lastro/
-├── config.json                         subjects, review policy, drivers, SMT solver, docs folder (init); versioned
+├── config.json                         subjects, review policy, drivers, SMT solver, docs folder, language (init, config); versioned
 ├── proposals/                          not versioned: each open proposal on this machine
 │   ├── P-shipping-fee.json             the proposal: intents, review, proofs, last run (propose … prove)
 │   ├── P-shipping-fee.receipt.md       the receipt for the pull request (prove, apply)
@@ -412,7 +439,7 @@ export function CliWorkspace() {
       <DataTable
         head={["File", "Written by", "Contents"]}
         rows={[
-          [<C>.lastro/config.json</C>, <C>init</C>, <><C>{`{ subjects, review: { approvals, submitterCanApprove }, drivers?, smt?: { command, timeoutMs }, docs?, demonstrations?: { guides } }`}</C>; see <A to="runtime/drivers">drivers</A>. <C>docs</C> names the versioned folder (default <C>docs</C>), <C>demonstrations.guides</C> the guides folder (default <C>docs/demonstrations</C>)</>],
+          [<C>.lastro/config.json</C>, <C>init</C>, <><C>{`{ subjects, review: { approvals, submitterCanApprove }, drivers?, smt?: { command, timeoutMs }, docs?, language?, demonstrations?: { guides } }`}</C>; see <A to="runtime/drivers">drivers</A>. <C>docs</C> names the versioned folder (default <C>docs</C>), <C>demonstrations.guides</C> the guides folder (default <C>docs/demonstrations</C>); <C>language</C> is a BCP 47 tag (default <C>en-US</C>, set with <C>config language</C>)</>],
           [<C>docs/models/M-&lt;name&gt;.json</C>, <><C>init</C>, <C>apply</C></>, "one model the proofs are written over"],
           [<C>docs/features/index.json</C>, <C>apply</C>, <><C>{`{ features: [{ id, slug, name, surfaces, dependsOn }] }`}</C>: the feature map</>],
           [<C>docs/features/&lt;slug&gt;/F-&lt;slug&gt;.json</C>, <C>apply</C>, <><C>{`{ id, slug, name, description, history }`}</C>: the application, one folder per feature. Features are flat: a feature folder never holds another feature</>],

@@ -2,7 +2,7 @@
  * The workspace on disk (Node only). What is versioned is `.lastro/config.json` and the `docs/` folder next to
  * `.lastro/` (`docs` in config.json names another); the rest of `.lastro/` is each machine's work in progress.
  *
- *   .lastro/config.json                                   subjects, the review policy and the docs folder (versioned)
+ *   .lastro/config.json                                   subjects, the review policy, the docs folder and the language (versioned)
  *   docs/features/index.json                              the feature map: each feature, its surfaces and dependencies
  *   docs/features/<feature-slug>/F-<feature-slug>.json    a feature: id, slug, name, description, history
  *   docs/features/<feature-slug>/demonstrations/          the demonstrations of its current state
@@ -25,6 +25,7 @@ import { appendFileSync, copyFileSync, existsSync, mkdirSync, readdirSync, readF
 import { basename, dirname, join } from "node:path";
 import { PROPOSAL_STAGES, fileNameOf, proposalStage, readPolicy, type ProposalStage, type ProofEntry, type Proposal, type ProposalPolicy, type ProposalRun, type Feature } from "./proposal.js";
 import type { Model } from "./types.js";
+import { isLanguageTag, normalizeLanguage, resolveLanguage, type LanguageChoice } from "./language.js";
 import { proposalMarkdown } from "./proposal-doc.js";
 import type { MachineModel } from "./machine.js";
 import type { DriverConfig } from "./drive.js";
@@ -45,6 +46,8 @@ export interface WorkspaceConfig {
   drivers?: DriverConfig;
   /** The SMT solver for spaces too large to enumerate (see solver.ts): a command reading SMT-LIB 2 on stdin. */
   smt?: { command?: string; timeoutMs?: number };
+  /** The project's language as a BCP 47 tag (en-US when unset). See language.ts. */
+  language?: string;
   /** The versioned documentation folder, relative to the folder that holds the workspace (default "docs"). */
   docs?: string;
   /** Demonstrations (P-025): the folder of the repository's guides, relative to its root (default docs/demonstrations). */
@@ -64,7 +67,7 @@ export const GITIGNORE_LINES = (ws: string) => [`${ws}/*`, `!${ws}/config.json`]
 
 /** A feature's F-<slug>.json: every field but its proofs (in proofs/) and its links (in the map), in the same order in every SDK. */
 export function featureFile(u: Feature): Omit<Feature, "proofs" | "surfaces" | "dependsOn"> {
-  return { id: u.id, slug: u.slug, name: u.name, description: u.description, history: u.history ?? [] };
+  return { id: u.id, slug: u.slug, name: u.name, description: u.description, history: u.history ?? [], ...(u.language ? { language: u.language } : {}) };
 }
 
 /** One feature in docs/features/index.json, the feature map. */
@@ -95,6 +98,7 @@ export function proofFile(pr: ProofEntry): Omit<ProofEntry, "feature"> {
   o.status = pr.status;
   if (pr.verdict) o.verdict = pr.verdict;
   if (pr.evidence) o.evidence = pr.evidence;
+  if (pr.language) o.language = pr.language; // what it was written in, when not en-US (P-022)
   return o as Omit<ProofEntry, "feature">;
 }
 
@@ -189,7 +193,7 @@ export function openWorkspace(dir: string) {
 
     config(): WorkspaceConfig {
       if (!existsSync(file("config.json"))) throw new WorkspaceError(`no workspace at ${dir}: run \`lastro init --model model.json\``);
-      const raw = readJson<{ subjects?: Record<string, SubjectRef>; review?: Partial<ProposalPolicy>; requiredApprovals?: number; drivers?: DriverConfig; smt?: WorkspaceConfig["smt"]; docs?: string; demonstrations?: WorkspaceConfig["demonstrations"] }>(file("config.json"));
+      const raw = readJson<{ subjects?: Record<string, SubjectRef>; review?: Partial<ProposalPolicy>; requiredApprovals?: number; drivers?: DriverConfig; smt?: WorkspaceConfig["smt"]; docs?: string; demonstrations?: WorkspaceConfig["demonstrations"]; language?: string }>(file("config.json"));
       return {
         models: ws.models(),
         subjects: raw.subjects ?? {},
@@ -198,6 +202,7 @@ export function openWorkspace(dir: string) {
         ...(raw.smt ? { smt: raw.smt } : {}),
         ...(raw.docs ? { docs: raw.docs } : {}),
         ...(raw.demonstrations ? { demonstrations: raw.demonstrations } : {}),
+        ...(typeof raw.language === "string" && raw.language ? { language: raw.language } : {}),
       };
     },
 
@@ -212,6 +217,26 @@ export function openWorkspace(dir: string) {
         writeJson(doc("models", f), m);
       }
       for (const f of listDoc("models", /^M-.+\.json$/)) if (!keep.has(f)) unlinkSync(doc("models", f));
+    },
+
+    /** The project's language and what it gives (en-US when there is no workspace or no setting). */
+    language(): LanguageChoice {
+      if (!existsSync(file("config.json"))) return resolveLanguage();
+      try {
+        return resolveLanguage(ws.config().language);
+      } catch {
+        return resolveLanguage();
+      }
+    },
+
+    /** Write the project's language to config.json, keeping every other key as it is. */
+    setLanguage(tag: string): LanguageChoice {
+      if (!isLanguageTag(tag)) throw new WorkspaceError(`${tag} is not a BCP 47 tag, such as en-US or pt-BR`);
+      const path = file("config.json");
+      const raw = existsSync(path) ? readJson<Record<string, unknown>>(path) : { subjects: {}, review: { approvals: 1, submitterCanApprove: true } };
+      raw.language = normalizeLanguage(tag);
+      writeJson(path, raw);
+      return resolveLanguage(raw.language as string);
     },
 
     /** The folder of a feature: `docs/features/<slug>/`. */

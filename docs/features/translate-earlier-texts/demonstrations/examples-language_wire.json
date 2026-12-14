@@ -1,0 +1,43 @@
+{
+  "model": "language_wire",
+  "subject": "language_wire",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "language": "en-US"
+      },
+      "after": {
+        "sameProposal": true,
+        "sameApartFromLanguage": true,
+        "sameHash": true,
+        "sameVerdicts": true,
+        "sameExits": true
+      }
+    },
+    {
+      "input": {
+        "language": "pt-BR"
+      },
+      "after": {
+        "sameProposal": false,
+        "sameApartFromLanguage": true,
+        "sameHash": true,
+        "sameVerdicts": true,
+        "sameExits": true
+      }
+    },
+    {
+      "input": {
+        "language": "es-ES"
+      },
+      "after": {
+        "sameProposal": false,
+        "sameApartFromLanguage": true,
+        "sameHash": true,
+        "sameVerdicts": true,
+        "sameExits": true
+      }
+    }
+  ]
+}

@@ -4,12 +4,12 @@ import type { ProofRunRecord } from "./api-types";
 /** A proof's kind, as its tag names it (P-024): only Formal says proved. */
 export type ProofKind = "formal" | "sampled" | "scenario" | "e2e" | "empirical";
 
-export const KIND_LABEL: Record<ProofKind, [en: string, pt: string]> = {
-  formal: ["Formal", "Formal"],
-  sampled: ["Sampled", "Amostrada"],
-  scenario: ["Scenario", "Cenário"],
-  e2e: ["End-to-end", "Ponta a ponta"],
-  empirical: ["Empirical", "Empírica"],
+export const KIND_LABEL: Record<ProofKind, string> = {
+  formal: "Formal",
+  sampled: "Sampled",
+  scenario: "Scenario",
+  e2e: "End-to-end",
+  empirical: "Empirical",
 };
 
 /**

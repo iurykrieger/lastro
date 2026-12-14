@@ -1,0 +1,34 @@
+{
+  "name": "dir_quote",
+  "inputs": {
+    "platform": {
+      "type": "enum",
+      "values": [
+        "win32",
+        "linux",
+        "darwin"
+      ]
+    },
+    "path": {
+      "type": "enum",
+      "values": [
+        "plain",
+        "space",
+        "quote"
+      ]
+    }
+  },
+  "outputs": {
+    "quoting": {
+      "type": "enum",
+      "values": [
+        "none",
+        "double",
+        "single"
+      ]
+    },
+    "intact": {
+      "type": "bool"
+    }
+  }
+}

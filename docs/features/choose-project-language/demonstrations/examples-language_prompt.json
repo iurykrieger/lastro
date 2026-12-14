@@ -1,0 +1,87 @@
+{
+  "model": "language_prompt",
+  "subject": "language_prompt",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "language": "none",
+        "step": "extract"
+      },
+      "after": {
+        "asksLanguage": false,
+        "unchanged": true
+      }
+    },
+    {
+      "input": {
+        "language": "none",
+        "step": "derive"
+      },
+      "after": {
+        "asksLanguage": false,
+        "unchanged": true
+      }
+    },
+    {
+      "input": {
+        "language": "en-US",
+        "step": "extract"
+      },
+      "after": {
+        "asksLanguage": false,
+        "unchanged": true
+      }
+    },
+    {
+      "input": {
+        "language": "en-US",
+        "step": "derive"
+      },
+      "after": {
+        "asksLanguage": false,
+        "unchanged": true
+      }
+    },
+    {
+      "input": {
+        "language": "pt-BR",
+        "step": "extract"
+      },
+      "after": {
+        "asksLanguage": true,
+        "unchanged": false
+      }
+    },
+    {
+      "input": {
+        "language": "pt-BR",
+        "step": "derive"
+      },
+      "after": {
+        "asksLanguage": true,
+        "unchanged": false
+      }
+    },
+    {
+      "input": {
+        "language": "es-ES",
+        "step": "extract"
+      },
+      "after": {
+        "asksLanguage": true,
+        "unchanged": false
+      }
+    },
+    {
+      "input": {
+        "language": "es-ES",
+        "step": "derive"
+      },
+      "after": {
+        "asksLanguage": true,
+        "unchanged": false
+      }
+    }
+  ]
+}

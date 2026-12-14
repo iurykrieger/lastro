@@ -2,7 +2,7 @@
 // compared by path, CSV as a table, the API header, the terminal, examples in all rows), and the selected intent as one
 // card. The fixture's P-003 holds one demonstration of each composition. No test writes a screenshot.
 import { expect, test, type Page } from "@playwright/test";
-import { resetWorkspace } from "./fixture";
+import { resetWorkspace, projectLanguage } from "./fixture";
 
 test.beforeEach(() => resetWorkspace());
 
@@ -179,9 +179,9 @@ test("the sentence switch opens on Differences and shows the sentence before or 
   await sw.getByRole("radio", { name: "After" }).click();
   await expect(section.getByTestId("sentence-text")).toContainText("150");
   await expect(section.getByTestId("sentence-text")).not.toContainText("over 100");
-  await page.getByLabel("Language").selectOption("pt");
+  await projectLanguage(page, "pt-BR");
   await expect(sw.getByRole("radio")).toHaveText(["Diferenças", "Antes", "Depois"]);
-  await page.getByLabel("Language").selectOption("en");
+  await projectLanguage(page, "en-US");
 });
 
 test("the card shows no prose quote, intent description or behavior panel", async ({ page }) => {

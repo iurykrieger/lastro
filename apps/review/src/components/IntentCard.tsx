@@ -16,18 +16,19 @@ import { KindChips } from "@/components/IntentKinds";
 import { IdPill } from "@/components/Menu";
 import { Threads } from "@/components/Threads";
 import { useWorkspace } from "@/lib/workspace";
-import { useT } from "@/lib/i18n";
 import { mayApprove, need, reviewOpen, settled, shortId } from "@/lib/review";
 import type { Line } from "@/lib/sentences";
 import { cn } from "@/lib/utils";
 import { INTENT_KIND_LABEL } from "@/lib/kinds";
+import { plural, t } from "@/lib/i18n";
+import { useTx } from "@/lib/translation";
 
 type Mode = "idle" | "amend" | "reject" | "changes";
 
-const SENTENCE_LABEL: Record<SentenceMode, [string, string]> = {
-  diff: ["Differences", "Diferenças"],
-  before: ["Before", "Antes"],
-  after: ["After", "Depois"],
+const SENTENCE_LABEL: Record<SentenceMode, string> = {
+  diff: "Differences",
+  before: "Before",
+  after: "After",
 };
 
 /** One section of the card: the same inner spacing in every section, its title in the kit's label style. */
@@ -47,8 +48,7 @@ function Section({ title, id, actions, children, testId }: { title: string; id: 
 
 /** The feature's sentence the intent changes, in the switch's position. */
 function Sentence({ c, lines, mode, diff }: { c: FeatureChange; lines: Line[]; mode: SentenceMode; diff: ReactNode }) {
-  const t = useT();
-  if (!lines.length) return <p className="text-sm text-muted-foreground">{t("No sentence of the feature changes with this intent.", "Nenhuma frase da feature muda com esta intent.")}</p>;
+  if (!lines.length) return <p className="text-sm text-muted-foreground">{t("No sentence of the feature changes with this intent.")}</p>;
   const shows = sentenceShows(mode, c.change);
   if (mode === "diff") return <>{diff}</>;
   const text = lines
@@ -59,8 +59,8 @@ function Sentence({ c, lines, mode, diff }: { c: FeatureChange; lines: Line[]; m
     <p className="measure type-body" data-testid="sentence-text" data-mode={mode}>
       {text ||
         (mode === "before"
-          ? t("No sentence before: this intent adds it.", "Nenhuma frase antes: esta intent a acrescenta.")
-          : t("No sentence after: this intent removes it.", "Nenhuma frase depois: esta intent a remove."))}
+          ? t("No sentence before: this intent adds it.")
+          : t("No sentence after: this intent removes it."))}
     </p>
   );
 }
@@ -92,7 +92,7 @@ export function IntentCard({
   next?: string;
 }) {
   const { act, busy, reviewer } = useWorkspace();
-  const t = useT();
+  const tx = useTx();
   const [sentence, setSentence] = useState<SentenceMode>(SENTENCE_MODES[0]!);
   const [mode, setMode] = useState<Mode>("idle");
   const [description, setDescription] = useState(it.description);
@@ -120,7 +120,7 @@ export function IntentCard({
       <header className="relative grid gap-2 px-5 py-4" data-card-section>
         <IdPill id={shortId(it.id)} className="absolute right-4 top-4" />
         <h2 id="intent-name" className="type-heading pr-16">
-          {it.name}
+          {tx(it.name)}
         </h2>
         <KindChips kinds={it.kinds} />
         <div className="flex flex-wrap items-center gap-2">
@@ -132,13 +132,13 @@ export function IntentCard({
       <Section
         id="intent-sentence-title"
         testId="intent-sentence"
-        title={t("The feature's sentence", "A frase da feature")}
+        title={t("The feature's sentence")}
         actions={
           lines.length > 0 && (
-            <ToggleGroup type="single" size="sm" variant="outline" value={sentence} onValueChange={(v) => v && setSentence(v as SentenceMode)} aria-label={t("Sentence view", "Visão da frase")} data-testid="sentence-switch">
+            <ToggleGroup type="single" size="sm" variant="outline" value={sentence} onValueChange={(v) => v && setSentence(v as SentenceMode)} aria-label={t("Sentence view")} data-testid="sentence-switch">
               {SENTENCE_MODES.map((m) => (
                 <ToggleGroupItem key={m} value={m} data-mode={m}>
-                  {t(...SENTENCE_LABEL[m])}
+                  {t(SENTENCE_LABEL[m])}
                 </ToggleGroupItem>
               ))}
             </ToggleGroup>
@@ -148,31 +148,31 @@ export function IntentCard({
         <Sentence c={c} lines={lines} mode={sentence} diff={diff} />
       </Section>
 
-      <Section id="demonstrations-title" testId="demonstrations" title={t("Demonstrations", "Demonstrações")}>
-        {demonstrations ?? <p className="text-sm text-muted-foreground">{t("No demonstration yet.", "Nenhuma demonstração ainda.")}</p>}
+      <Section id="demonstrations-title" testId="demonstrations" title={t("Demonstrations")}>
+        {demonstrations ?? <p className="text-sm text-muted-foreground">{t("No demonstration yet.")}</p>}
       </Section>
 
       <footer className="grid gap-3 px-5 py-4" data-testid="intent-footer" data-card-section>
         {it.previous && <CameBack p={p} it={it} />}
         {it.originalDescription && it.originalDescription !== it.description && (
           <p className="text-xs text-muted-foreground">
-            <span className="font-medium">{t("Extracted as:", "Extraída como:")}</span> {it.originalDescription}
+            <span className="font-medium">{t("Extracted as:")}</span> {it.originalDescription}
           </p>
         )}
         {it.replaces.length > 0 && (
           <div className="grid gap-2 rounded-md border border-fail/40 bg-fail-soft/40 p-3 text-sm" data-testid="replaces">
             <p className="flex items-center gap-1.5 font-medium text-fail">
-              <ShieldAlert className="size-4" aria-hidden /> Approving {shortId(it.id)} replaces {it.replaces.length} existing proof{it.replaces.length > 1 ? "s" : ""}
+              <ShieldAlert className="size-4" aria-hidden /> {t(it.replaces.length > 1 ? "Approving {id} replaces {n} existing proofs" : "Approving {id} replaces {n} existing proof", { id: shortId(it.id), n: it.replaces.length })}
             </p>
             {it.replaces.map((r) => {
               const pf = proofs.get(r.proof);
               return (
                 <div key={r.proof} className="grid gap-0.5">
                   <span>
-                    <span className="font-mono text-xs">{r.proof}</span> {pf ? <span className="font-medium">{pf.name}</span> : <span className="text-muted-foreground">(not found in the features)</span>}
+                    <span className="font-mono text-xs">{r.proof}</span> {pf ? <span className="font-medium">{tx(pf.name)}</span> : <span className="text-muted-foreground">{t("(not found in the features)")}</span>}
                   </span>
-                  {pf && <span className="text-xs text-muted-foreground">Guarantees today: {pf.description}</span>}
-                  <span className="text-xs">Why: {r.reason}</span>
+                  {pf && <span className="text-xs text-muted-foreground">{t("Guarantees today:")} {tx(pf.description)}</span>}
+                  <span className="text-xs">{t("Why:")} {r.reason}</span>
                 </div>
               );
             })}
@@ -187,38 +187,38 @@ export function IntentCard({
               ))}
             </div>
             <span>
-              {it.status === "rejected" ? "Rejected" : `${counted.length} of ${need(p)} approval${need(p) > 1 ? "s" : ""}`}
-              {it.approvals.length > counted.length && " (the submitter's approval does not count)"}
+              {it.status === "rejected" ? t("Rejected") : t(need(p) > 1 ? "{n} of {need} approvals" : "{n} of {need} approval", { n: counted.length, need: need(p) })}
+              {it.approvals.length > counted.length && ` ${t("(the submitter's approval does not count)")}`}
             </span>
           </div>
           <div className="ml-auto flex flex-wrap items-center gap-2" data-testid="intent-actions">
             {open && mode === "idle" && (
               <>
                 <Button size="sm" variant="outline" onClick={() => (setDescription(it.description), setKinds(it.kinds ?? []), setMode("amend"))} disabled={busy || !reviewer}>
-                  <Pencil aria-hidden /> {it.status === "rejected" ? "Amend to restore" : "Amend"}
+                  <Pencil aria-hidden /> {it.status === "rejected" ? t("Amend to restore") : t("Amend")}
                 </Button>
                 {it.status !== "rejected" && (
                   <Button size="sm" variant="outline" onClick={() => setMode("changes")} disabled={busy || !reviewer}>
-                    <MessageSquareWarning aria-hidden /> {t("Request changes", "Pedir mudanças")}
+                    <MessageSquareWarning aria-hidden /> {t("Request changes")}
                   </Button>
                 )}
                 {it.status !== "rejected" && (
                   <Button size="sm" variant="outline" className="text-fail hover:text-fail" onClick={() => setMode("reject")} disabled={busy || !reviewer}>
-                    <X aria-hidden /> Reject
+                    <X aria-hidden /> {t("Reject")}
                   </Button>
                 )}
                 {mine && it.status !== "rejected" ? (
                   <Badge variant="proved" className="h-8 px-3">
-                    <Check className="size-3.5" aria-hidden /> You approved
+                    <Check className="size-3.5" aria-hidden /> {t("You approved")}
                   </Badge>
                 ) : (
                   <Button
                     size="sm"
                     onClick={() => act(p.id, { type: "approve", intent: it.id })}
                     disabled={busy || !approvable}
-                    title={!reviewer ? "Say who you are first" : !mayApprove(p, reviewer) ? "Under this policy the submitter can amend but not approve" : undefined}
+                    title={!reviewer ? t("Say who you are first") : !mayApprove(p, reviewer) ? t("Under this policy the submitter can amend but not approve") : undefined}
                   >
-                    <Check aria-hidden /> Approve
+                    <Check aria-hidden /> {t("Approve")}
                   </Button>
                 )}
               </>
@@ -226,11 +226,11 @@ export function IntentCard({
             {next ? (
               <Button asChild size="sm" variant="ghost">
                 <a href={next} data-testid="next-intent">
-                  {t("Next intent", "Próxima intent")} <ArrowRight aria-hidden />
+                  {t("Next intent")} <ArrowRight aria-hidden />
                 </a>
               </Button>
             ) : (
-              <span className="text-xs text-muted-foreground">{t("The last intent", "A última intent")}</span>
+              <span className="text-xs text-muted-foreground">{t("The last intent")}</span>
             )}
           </div>
         </div>
@@ -244,27 +244,27 @@ export function IntentCard({
             }}
           >
             <label className="text-xs font-medium" htmlFor={`${it.id}-amend`}>
-              New wording (your amendment counts as your approval; others review it again)
+              {t("New wording (your amendment counts as your approval; others review it again)")}
             </label>
             <Textarea id={`${it.id}-amend`} value={description} onChange={(e) => setDescription(e.target.value)} rows={4} />
             <fieldset className="grid gap-1" data-testid="amend-kinds">
-              <legend className="text-xs font-medium">{t("Kinds (what the intent changes; they decide its required demonstrations)", "Kinds (o que a intent muda; decidem as demonstrações obrigatórias)")}</legend>
+              <legend className="text-xs font-medium">{t("Kinds (what the intent changes; they decide its required demonstrations)")}</legend>
               <div className="flex flex-wrap gap-x-4 gap-y-1">
                 {INTENT_KINDS.map((k) => (
                   <label key={k} className="flex items-center gap-1.5 text-sm">
                     <input type="checkbox" data-kind={k} checked={kinds.includes(k)} onChange={(e) => setKinds(INTENT_KINDS.filter((x) => (x === k ? e.target.checked : kinds.includes(x))))} />
-                    {t(...INTENT_KIND_LABEL[k])}
+                    {t(INTENT_KIND_LABEL[k])}
                   </label>
                 ))}
               </div>
             </fieldset>
-            <Textarea aria-label="Why (optional)" placeholder="Why (optional)" value={note} onChange={(e) => setNote(e.target.value)} rows={1} />
+            <Textarea aria-label={t("Why (optional)")} placeholder={t("Why (optional)")} value={note} onChange={(e) => setNote(e.target.value)} rows={1} />
             <div className="flex justify-end gap-2">
               <Button type="button" size="sm" variant="ghost" onClick={close}>
-                Cancel
+                {t("Cancel")}
               </Button>
               <Button type="submit" size="sm" disabled={busy || !description.trim() || (description.trim() === it.description && !kindsChanged) || (kindsChanged && kinds.length === 0)}>
-                Save amendment
+                {t("Save amendment")}
               </Button>
             </div>
           </form>
@@ -279,15 +279,15 @@ export function IntentCard({
             }}
           >
             <label className="text-xs font-medium" htmlFor={`${it.id}-changes`}>
-              {t("What should change? The thread blocks approval until it is resolved.", "O que deve mudar? A thread bloqueia a aprovação até ser resolvida.")}
+              {t("What should change? The thread blocks approval until it is resolved.")}
             </label>
             <Textarea id={`${it.id}-changes`} value={note} onChange={(e) => setNote(e.target.value)} rows={2} />
             <div className="flex justify-end gap-2">
               <Button type="button" size="sm" variant="ghost" onClick={close}>
-                {t("Cancel", "Cancelar")}
+                {t("Cancel")}
               </Button>
               <Button type="submit" size="sm" disabled={busy || !note.trim()}>
-                {t("Request changes", "Pedir mudanças")}
+                {t("Request changes")}
               </Button>
             </div>
           </form>
@@ -302,15 +302,15 @@ export function IntentCard({
             }}
           >
             <label className="text-xs font-medium" htmlFor={`${it.id}-reject`}>
-              Why should this not be built?
+              {t("Why should this not be built?")}
             </label>
             <Textarea id={`${it.id}-reject`} value={note} onChange={(e) => setNote(e.target.value)} rows={2} />
             <div className="flex justify-end gap-2">
               <Button type="button" size="sm" variant="ghost" onClick={close}>
-                Cancel
+                {t("Cancel")}
               </Button>
               <Button type="submit" size="sm" variant="destructive" disabled={busy || !note.trim()}>
-                Reject intent
+                {t("Reject intent")}
               </Button>
             </div>
           </form>
@@ -324,22 +324,23 @@ export function IntentCard({
 
 /** An intent a re-extraction sent back to review after an approval: what was approved, and what changed since. */
 function CameBack({ p, it }: { p: Proposal; it: ProposalIntent }) {
+  const tx = useTx();
   const prev = it.previous!;
   const slug = p.features.find((c) => c.feature === it.feature)?.slug ?? it.feature;
   const norm = (s: string) => s.replace(/\s+/g, " ").trim().toLowerCase();
-  const who = prev.approvals.join(", ") || "a reviewer";
+  const who = prev.approvals.join(", ") || t("a reviewer");
   return (
     <div className="grid gap-1.5 rounded-md border border-evidence/40 bg-evidence-soft/40 p-3 text-sm" data-testid="previous">
       {norm(prev.description) === norm(it.description) && prev.feature === slug ? (
-        <p className="font-medium text-evidence">Back for review because its views changed since {who} approved them. The text is the same.</p>
+        <p className="font-medium text-evidence">{t("Back for review because its views changed since {who} approved them. The text is the same.", { who })}</p>
       ) : norm(prev.description) === norm(it.description) ? (
         <p className="font-medium text-evidence">
-          Back for review only because it moved from feature <code>{prev.feature}</code> to <code>{slug}</code>. The text is what {who} approved.
+          {t("Back for review only because it moved from feature {from} to {to}. The text is what {who} approved.", { from: prev.feature, to: slug, who })}
         </p>
       ) : (
         <>
-          <p className="font-medium text-evidence">Back for review: the text changed since {who} approved it.</p>
-          <DescriptionDiff before={prev.description} after={it.description} />
+          <p className="font-medium text-evidence">{t("Back for review: the text changed since {who} approved it.", { who })}</p>
+          <DescriptionDiff before={tx(prev.description)} after={tx(it.description)} />
         </>
       )}
     </div>

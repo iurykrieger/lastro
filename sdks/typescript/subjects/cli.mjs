@@ -182,6 +182,7 @@ export async function proverWarning({ command, prover, stream }) {
       crosschecked: body.enginesAgree === true || body.enginesAgree === false,
     };
   });
+}
 
 // P-cli-help: --help and -h print the usage (whole, or one command's) and change nothing, in the three CLIs.
 const REPO = fileURLToPath(new URL("../../..", import.meta.url));

@@ -7,7 +7,7 @@ import { chmodSync, copyFileSync, existsSync, mkdirSync, mkdtempSync, readdirSyn
 import { tmpdir } from "node:os";
 import { delimiter, dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { browserOf, handle, reviewerLine } from "../scripts/lastro-plugin.mjs";
+import { browserOf, handle, openInBrowser, reviewerLine } from "../scripts/lastro-plugin.mjs";
 import { classify, editedPaths, globToRegExp, isReviewCommand, loadWorkspace, renderBoard, renderLine, renderReview, runCli, shellQuote, snapshot, tally, wordDiff, wrap } from "../scripts/lib.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -281,6 +281,20 @@ test("without a browser of the agent's own, the hook opens the page in the syste
     assert.match(out.hookSpecificOutput.additionalContext, /Lastro opened http:\S+ in the user's default browser/);
   }),
 );
+
+test("LASTRO_OPEN gets the address as one argument on every platform, with no sh on the PATH", () => {
+  const record = join(mkdtempSync(join(tmpdir(), "lastro-open-")), "opened.txt");
+  const url = "http://127.0.0.1:5175/#/proposals/P-001?a=1&b=2";
+  const LASTRO_OPEN = `"${process.execPath}" -e "require('fs').writeFileSync(process.argv[1], JSON.stringify(process.argv.slice(2)))" "${record}"`;
+  const path = process.env.PATH;
+  process.env.PATH = dirname(process.execPath); // only node's folder: no sh, on any OS
+  try {
+    assert.equal(openInBrowser(url, { LASTRO_OPEN }), true);
+  } finally {
+    process.env.PATH = path;
+  }
+  assert.deepEqual(JSON.parse(readFileSync(record, "utf8")), [url]);
+});
 
 test("the review UI is in the Claude Desktop app's browser there, and the system's elsewhere", () => {
   const ws = { config: {} };

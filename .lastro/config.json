@@ -627,6 +627,10 @@
     "dir_quote_tests": {
       "module": "./plugins/lastro/subjects/gate.mjs",
       "export": "dirQuoteTests"
+    },
+    "open_command": {
+      "module": "./plugins/lastro/subjects/review-ui.mjs",
+      "export": "openCommand"
     }
   },
   "review": {

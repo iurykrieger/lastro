@@ -1038,3 +1038,20 @@ test.describe("search and filters (P-016)", () => {
     await expect(page.getByTestId("find-empty")).toContainText("No feature matches “nothing like this”.");
   });
 });
+
+test("a feature change that renames the feature shows the previous name crossed out and a renamed mark", async ({ page }) => {
+  const p = proposalOnDisk();
+  const c = p.features.find((x: { change: string }) => x.change === "modify");
+  const other = p.features.find((x: { feature: string }) => x.feature !== c.feature);
+  c.renamedFrom = c.name;
+  c.name = `${c.name} (renamed)`;
+  writeFileSync(join(WORK_DIR, "proposals", "P-002.json"), JSON.stringify(p, null, 2));
+  await openChanges(page, "carla");
+  const view = await openFeature(page, c.feature);
+  await expect(view.getByTestId("renamed-from")).toHaveText(c.renamedFrom);
+  await expect(view.getByTestId("renamed")).toBeVisible();
+  await expect(view.locator("h2")).toContainText(c.name);
+  // A change that keeps the name shows neither.
+  const kept = await openFeature(page, other.feature);
+  await expect(kept.getByTestId("renamed")).toHaveCount(0);
+});

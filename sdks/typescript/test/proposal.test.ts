@@ -729,3 +729,43 @@ test("propose: each intent records its feature's sentence before and after, verb
   assert.match(problems({ sentenceBefore: "", sentenceAfter: "Gold ships free." }), /sentenceAfter is not in F-charge-shipping's after/);
   assert.match(problems({ sentenceBefore: "", sentenceAfter: "" }), /both empty/);
 });
+
+// P-show-feature-renames-in-review: a modify keeps the feature's name unless it is renamed, and a rename is recorded.
+const renameOut = (change: "add" | "modify" | "remove", name: string): ProposeOut => {
+  const feature = change === "add" ? "new-checkout" : "checkout";
+  return {
+    name: "Change", slug: "change", description: "A change.", decisions: [], notPromised: [],
+    intents: [{ slug: "the-change", name: "The change", description: "It changes.", change, feature, provability: "formal", beyondProofReason: "none", quote: "Change the checkout.", replaces: [] }],
+    features: [{ slug: feature, change, name, after: change === "remove" ? "" : "What it does now." }],
+  };
+};
+const checkout: Feature = { id: "F-checkout", slug: "checkout", name: "Check out", description: "What checkout does.", proofs: [], history: [] };
+const renameExtract = (change: "add" | "modify" | "remove", name: string) =>
+  proposalFromExtraction({ id: "P-001", prose: "Change the checkout.", submittedBy: "ana", features: [checkout], policy: { approvals: 1, submitterCanApprove: true } }, renameOut(change, name));
+
+test("a modify with a different name records the previous one", () => {
+  const c = renameExtract("modify", "Pay for the cart").features[0]!;
+  assert.equal(c.name, "Pay for the cart");
+  assert.equal(c.renamedFrom, "Check out");
+  assert.equal(renameExtract("modify", "check out").features[0]!.renamedFrom, "Check out");
+});
+
+test("a modify with the same name, or only padded, is no rename and has no renamedFrom key", () => {
+  for (const name of ["Check out", " Check out ", ""]) {
+    const c = renameExtract("modify", name).features[0]!;
+    assert.equal(c.name, "Check out");
+    assert.equal("renamedFrom" in c, false);
+  }
+  assert.equal("renamedFrom" in renameExtract("add", "Pay for the cart").features[0]!, false);
+  assert.equal("renamedFrom" in renameExtract("remove", "Pay for the cart").features[0]!, false);
+});
+
+test("rewriteAfter with a new name records the original; without a name or back to it, nothing", () => {
+  const p = renameExtract("modify", "Check out");
+  const renamed = reviewProposal(p, "ana").rewriteAfter("F-checkout", "New.", "Pay for the cart").done().features[0]!;
+  assert.deepEqual([renamed.name, renamed.renamedFrom], ["Pay for the cart", "Check out"]);
+  const plain = reviewProposal(p, "ana").rewriteAfter("F-checkout", "New.").done().features[0]!;
+  assert.deepEqual([plain.name, "renamedFrom" in plain], ["Check out", false]);
+  const back = reviewProposal(p, "ana").rewriteAfter("F-checkout", "New.", "Pay for the cart").rewriteAfter("F-checkout", "Newer.", "Check out").done().features[0]!;
+  assert.deepEqual([back.name, "renamedFrom" in back], ["Check out", false]);
+});

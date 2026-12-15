@@ -187,6 +187,7 @@ export const PT_BR: Record<string, string> = {
   // Use-case changes
   "New feature: no description before.": "Feature nova: sem descrição antes.",
   "Removed: no description after.": "Removido: sem descrição depois.",
+  renamed: "renomeada",
   "{n} intent": "{n} intent",
   "{n} intents": "{n} intents",
   "An intent here was amended or rejected, so the description after the change is out of date. Rewrite it, or ask the LLM to recombine it from the remaining intents.":

@@ -162,6 +162,10 @@ $ lastro review P-free-from-80 --as bruno approve I-01`}
         Amending an intent can make the feature's new description stale: <C>review rewrite</C> writes it again, and <C>review recombine</C> asks the LLM to recombine
         the approved intents into one description.
       </P>
+      <P>
+        A change keeps the feature's name unless the prose asks for a new one. When a modify, a rewrite or a recombination does rename it, the feature change
+        records the previous name in <C>renamedFrom</C>, and the review shows it crossed out next to the new one, so nobody approves a rename without seeing it.
+      </P>
 
       <H2>Approval is bound to a baseline</H2>
       <P>

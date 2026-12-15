@@ -1,0 +1,30 @@
+{
+  "name": "rename_tracking",
+  "inputs": {
+    "change": {
+      "type": "enum",
+      "values": [
+        "add",
+        "modify",
+        "remove"
+      ]
+    },
+    "answerName": {
+      "type": "enum",
+      "values": [
+        "same",
+        "padded",
+        "case",
+        "different"
+      ]
+    }
+  },
+  "outputs": {
+    "renamedFrom": {
+      "type": "bool"
+    },
+    "tookAnswerName": {
+      "type": "bool"
+    }
+  }
+}

@@ -5,6 +5,7 @@ import (
 	"os"
 	"path/filepath"
 	"reflect"
+	"strings"
 	"testing"
 )
 
@@ -200,4 +201,74 @@ func TestStagesFixture(t *testing.T) {
 			t.Errorf("step %d→%d: record %+v, want %+v", s.Before, s.After, got, s.Record)
 		}
 	}
+}
+
+// P-show-feature-renames-in-review: a modify keeps the feature's name unless it is renamed, and a rename is recorded.
+func renameExtract(t *testing.T, change, name string) FeatureChange {
+	t.Helper()
+	return renameProposal(t, change, name).Features[0]
+}
+
+func renameProposal(t *testing.T, change, name string) Proposal {
+	t.Helper()
+	feature := "checkout"
+	if change == "add" {
+		feature = "new-checkout"
+	}
+	after := "What it does now."
+	if change == "remove" {
+		after = ""
+	}
+	raw, _ := json.Marshal(map[string]any{
+		"name": "Change", "slug": "change", "description": "A change.", "decisions": []any{}, "notPromised": []any{},
+		"intents":  []any{map[string]any{"slug": "the-change", "name": "The change", "description": "It changes.", "change": change, "feature": feature, "provability": "formal", "beyondProofReason": "none", "quote": "Change the checkout.", "replaces": []any{}}},
+		"features": []any{map[string]any{"slug": feature, "change": change, "name": name, "after": after}},
+	})
+	var out ProposeOut
+	if err := json.Unmarshal(raw, &out); err != nil {
+		t.Fatal(err)
+	}
+	checkout := Feature{ID: "F-checkout", Slug: "checkout", Name: "Check out", Description: "What checkout does.", Proofs: []ProofEntry{}, History: []string{}}
+	p, err := ProposalFromExtraction(ProposeInput{ID: "P-001", Prose: "Change the checkout.", SubmittedBy: "ana", Features: []Feature{checkout}, Policy: DefaultPolicy}, out)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return p
+}
+
+func TestModifyRecordsRenamedFrom(t *testing.T) {
+	for _, name := range []string{"Pay for the cart", "check out"} {
+		if c := renameExtract(t, "modify", name); c.Name != name || c.RenamedFrom != "Check out" {
+			t.Fatal(name, c.Name, c.RenamedFrom)
+		}
+	}
+	for _, name := range []string{"Check out", " Check out ", ""} {
+		c := renameExtract(t, "modify", name)
+		b, _ := json.Marshal(c)
+		if c.Name != "Check out" || c.RenamedFrom != "" || strings.Contains(string(b), "renamedFrom") {
+			t.Fatal(name, string(b))
+		}
+	}
+	for _, change := range []string{"add", "remove"} {
+		if c := renameExtract(t, change, "Pay for the cart"); c.RenamedFrom != "" {
+			t.Fatal(change, c.RenamedFrom)
+		}
+	}
+}
+
+func TestRewriteAfterRecordsRenamedFrom(t *testing.T) {
+	p := renameProposal(t, "modify", "Check out")
+	check := func(r *ProposalReview, name, from string) {
+		t.Helper()
+		q, err := r.Done()
+		if err != nil {
+			t.Fatal(err)
+		}
+		if c := q.Features[0]; c.Name != name || c.RenamedFrom != from {
+			t.Fatal(c.Name, c.RenamedFrom)
+		}
+	}
+	check(ReviewProposal(p, "ana").RewriteAfter("F-checkout", "New.", "Pay for the cart"), "Pay for the cart", "Check out")
+	check(ReviewProposal(p, "ana").RewriteAfter("F-checkout", "New.", ""), "Check out", "")
+	check(ReviewProposal(p, "ana").RewriteAfter("F-checkout", "New.", "Pay for the cart").RewriteAfter("F-checkout", "Newer.", "Check out"), "Check out", "")
 }

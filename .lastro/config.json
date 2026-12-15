@@ -879,6 +879,18 @@
     "cv_ui_tests": {
       "module": "./apps/review/subjects/conversation.mjs",
       "export": "cvTests"
+    },
+    "rename_tracking": {
+      "module": "./sdks/typescript/subjects/renames.mjs",
+      "export": "renameTracking"
+    },
+    "rewrite_rename": {
+      "module": "./sdks/typescript/subjects/renames.mjs",
+      "export": "rewriteRename"
+    },
+    "rename_checks": {
+      "module": "./sdks/typescript/subjects/renames.mjs",
+      "export": "renameChecks"
     }
   },
   "review": {

@@ -234,6 +234,8 @@ type FeatureChange struct {
 	Slug    string `json:"slug"`
 	Change  string `json:"change"`
 	Name    string `json:"name"`
+	// RenamedFrom is the feature's name before a modify that renames it; empty (and omitted, so hashes stay) otherwise.
+	RenamedFrom string `json:"renamedFrom,omitempty"`
 	// Before is copied from the feature by the SDK (modify and remove), never by the LLM.
 	Before string `json:"before,omitempty"`
 	// After is the complete new description, every intent combined (add and modify).
@@ -792,14 +794,18 @@ func ProposalFromExtraction(in ProposeInput, out ProposeOut) (Proposal, error) {
 				problems = append(problems, fmt.Sprintf("%s: sentenceBefore and sentenceAfter are both empty", i.ID))
 			}
 		}
+		renaming := entry.Change == "modify" && existing != nil
 		name := entry.Name
-		if name == "" && existing != nil {
+		if renaming && strings.TrimSpace(name) == existing.Name || name == "" && existing != nil {
 			name = existing.Name
 		}
 		if name == "" {
 			name = slug
 		}
 		c := FeatureChange{Feature: uc, Slug: slug, Change: entry.Change, Name: name, Intents: iids}
+		if renaming && name != existing.Name {
+			c.RenamedFrom = existing.Name
+		}
 		if existing != nil && entry.Change != "add" {
 			c.Before = existing.Description
 		}
@@ -1333,7 +1339,18 @@ func (r *ProposalReview) RewriteAfter(feature, after, name string) *ProposalRevi
 	}
 	c.After = &after
 	if name != "" {
+		original := c.RenamedFrom
+		if original == "" {
+			original = c.Name
+		}
 		c.Name = name
+		if strings.TrimSpace(name) == original {
+			c.Name = original
+		}
+		c.RenamedFrom = ""
+		if c.Change == "modify" && c.Name != original {
+			c.RenamedFrom = original
+		}
 	}
 	c.Stale = nil
 	for _, i := range c.Intents {

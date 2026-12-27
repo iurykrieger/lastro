@@ -1007,6 +1007,10 @@
     "od_ui_tests": {
       "module": "./apps/review/subjects/decisions.mjs",
       "export": "decisionTests"
+    },
+    "feature_file_fields": {
+      "module": "./sdks/typescript/subjects/docs.mjs",
+      "export": "featureFileFields"
     }
   },
   "review": {

@@ -1,0 +1,7 @@
+{
+  "model": "feature_file_fields",
+  "fields": {
+    "in.file": "enum[\"no-language\",\"with-language\",\"unknown-field\",\"missing-field\"]",
+    "out.accepted": "bool"
+  }
+}

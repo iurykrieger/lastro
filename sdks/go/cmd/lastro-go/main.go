@@ -2422,14 +2422,26 @@ func uiThroughNode(ctx context.Context, dir string, rest []string, port string) 
 		command = "npx --yes lastro"
 	}
 	line := command + " " + strings.Join(quoteAll(args), " ")
-	var c *exec.Cmd
+	answer := ""
 	if runtime.GOOS == "windows" {
-		c = exec.CommandContext(ctx, "cmd", "/c", line)
-	} else {
-		c = exec.CommandContext(ctx, "sh", "-c", line)
+		f, err := os.CreateTemp("", "lastro-ui-*.json")
+		if err != nil {
+			return 0, nil, fail(2, kv{"error", fmt.Sprintf("`%s` failed: %v", line, err)}, kv{"hint", hint})
+		}
+		f.Close()
+		answer = f.Name()
+		defer os.Remove(answer)
 	}
+	c := shellLine(ctx, line, answer)
 	c.Stderr = os.Stderr
-	out, err := c.Output()
+	var out []byte
+	var err error
+	if answer != "" {
+		err = c.Run()
+		out, _ = os.ReadFile(answer)
+	} else {
+		out, err = c.Output()
+	}
 	code := 0
 	if err != nil {
 		var ee *exec.ExitError

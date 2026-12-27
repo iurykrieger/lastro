@@ -728,12 +728,31 @@ public static class Cli
         var command = Environment.GetEnvironmentVariable("LASTRO_NODE_CLI");
         if (string.IsNullOrEmpty(command)) command = "npx --yes lastro";
         var windows = OperatingSystem.IsWindows();
-        var psi = new ProcessStartInfo(windows ? "cmd" : "sh") { RedirectStandardOutput = true, UseShellExecute = false };
-        psi.ArgumentList.Add(windows ? "/c" : "-c");
-        psi.ArgumentList.Add($"{command} {line}");
+        var psi = new ProcessStartInfo(windows ? "cmd" : "sh") { RedirectStandardOutput = !windows, UseShellExecute = false };
+        // Windows: the server the TS CLI starts inherits every inheritable handle, so a pipe would stay open until it
+        // stops; its answer goes to a file instead. The line goes verbatim, not through ArgumentList, whose MSVC
+        // quoting turns the inner quotes into \", which cmd does not understand. With /s, cmd strips only the pair
+        // around the whole line (as Node's shell: true does).
+        var answer = windows ? Path.GetTempFileName() : null;
+        if (windows) psi.Arguments = $"/d /s /c \"{command} {line} > \"{answer}\"\"";
+        else
+        {
+            psi.ArgumentList.Add("-c");
+            psi.ArgumentList.Add($"{command} {line}");
+        }
         using var proc = Process.Start(psi) ?? throw new ExitException(2, Obj(("error", $"`{command} {line}` did not start"), ("hint", hint)));
-        var output = await proc.StandardOutput.ReadToEndAsync().ConfigureAwait(false);
-        await proc.WaitForExitAsync().ConfigureAwait(false);
+        string output;
+        if (answer is not null)
+        {
+            await proc.WaitForExitAsync().ConfigureAwait(false);
+            output = File.ReadAllText(answer);
+            File.Delete(answer);
+        }
+        else
+        {
+            output = await proc.StandardOutput.ReadToEndAsync().ConfigureAwait(false);
+            await proc.WaitForExitAsync().ConfigureAwait(false);
+        }
         JsonObject? body;
         try
         {

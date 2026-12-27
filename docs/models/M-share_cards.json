@@ -1,0 +1,54 @@
+{
+  "name": "share_cards",
+  "inputs": {
+    "kind": {
+      "type": "enum",
+      "values": [
+        "screenshot",
+        "recording",
+        "flowchart",
+        "sequence",
+        "statechart",
+        "data",
+        "examples",
+        "terminal",
+        "api"
+      ]
+    },
+    "browser": {
+      "type": "bool",
+      "label": "a browser is installed"
+    },
+    "waits": {
+      "type": "bool",
+      "label": "the intent waits for review"
+    }
+  },
+  "outputs": {
+    "carded": {
+      "type": "bool"
+    },
+    "text": {
+      "type": "bool"
+    },
+    "link": {
+      "type": "bool"
+    },
+    "drawn": {
+      "type": "int",
+      "min": 0,
+      "max": 3,
+      "label": "images the app drew of the demonstration"
+    },
+    "originals": {
+      "type": "int",
+      "min": 0,
+      "max": 3,
+      "label": "original files handed over"
+    },
+    "saysWhy": {
+      "type": "bool",
+      "label": "says why there are no images"
+    }
+  }
+}

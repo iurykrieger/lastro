@@ -1,0 +1,5 @@
+{
+  "name": "share_post",
+  "module": "./plugins/lastro/subjects/chat.mjs",
+  "export": "sharePost"
+}

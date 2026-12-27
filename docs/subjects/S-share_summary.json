@@ -1,0 +1,5 @@
+{
+  "name": "share_summary",
+  "module": "./sdks/typescript/subjects/share.mjs",
+  "export": "shareSummary"
+}

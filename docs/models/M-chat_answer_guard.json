@@ -1,0 +1,53 @@
+{
+  "name": "chat_answer_guard",
+  "inputs": {
+    "tool": {
+      "type": "enum",
+      "values": [
+        "Bash",
+        "PowerShell",
+        "Monitor",
+        "shell"
+      ]
+    },
+    "action": {
+      "type": "enum",
+      "values": [
+        "approve",
+        "approve-all",
+        "reject",
+        "answer"
+      ]
+    },
+    "phrase": {
+      "type": "enum",
+      "values": [
+        "in-chat",
+        "before-posting",
+        "older-version",
+        "invented",
+        "none",
+        "no-transcript"
+      ]
+    },
+    "chained": {
+      "type": "bool",
+      "label": "another command runs in the same line"
+    }
+  },
+  "outputs": {
+    "decision": {
+      "type": "enum",
+      "values": [
+        "allow",
+        "ask",
+        "deny",
+        "none"
+      ]
+    },
+    "hooked": {
+      "type": "bool",
+      "label": "the hook runs for this tool"
+    }
+  }
+}

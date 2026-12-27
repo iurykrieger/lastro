@@ -261,7 +261,7 @@ $ lastro review P-shipping-fee --as ana recombine F-charge-shipping "keep the wo
 
       <P>
         <C>--said "&lt;phrase&gt;"</C> records an answer the reviewer gave in a chat, with their exact words. It is refused unless the phrase cites the intent or the
-        decision (<C>I-01</C>, or its whole name) or, for <C>approve-all</C>, says it approves everything: praise or a loose "ok" approves nothing. The phrase is
+        decision (<C>I-01</C>, "aprova a 1", or its whole name) or, for <C>approve-all</C>, says it approves everything: praise or a loose "ok" approves nothing. The phrase is
         kept beside the action, and the review app shows it, marked as given in the chat. The CLI does not know who wrote the phrase: whoever runs the
         command answers for it, and the <A to="plugins/agents">agent plugin</A> checks that the conversation received it.
       </P>

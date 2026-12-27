@@ -27,6 +27,9 @@ const ALL = ["tudo", "todas", "todos", "all", "everything"];
 /** A phrase with one of these is not a plain "approve everything": the reviewer names what they approve. */
 const LIMITS = ["não", "nao", "not", "don", "dont", "nem", "sem", "menos", "exceto", "salvo", "mas", "except", "but", "unless", "without"];
 
+/** The words of a phrase, where "aprova a 2" cites I-02. ponytail: only the number right after the verb; "e a 3" needs its id. */
+const phraseWords = (s: string) => wordsOf(s.replace(/\b((?:aprov|approv|rejeit|reject)[a-z]* +a +)([0-9]+)\b/gi, "$1I-$2"));
+
 /** Whether the words cite the id's letter and number: "I-03", "i3", "intent 3". */
 function citesNumber(words: string[], letter: string, n: number): boolean {
   return words.some((w, k) => (LABELS[letter]!.includes(w) && /^\d+$/.test(words[k + 1] ?? "") && Number(words[k + 1]) === n) || (w[0] === letter.toLowerCase() && /^\d+$/.test(w.slice(1)) && Number(w.slice(1)) === n));
@@ -37,7 +40,7 @@ const citesAny = (words: string[]) => words.some((w, k) => /^[idtu]\d+$/.test(w)
 
 /** Whether the phrase says, with no reservation and naming no id, that it approves everything. */
 export function approvesEverything(phrase: string): boolean {
-  const w = wordsOf(phrase);
+  const w = phraseWords(phrase);
   if (citesAny(w) || w.some((x) => LIMITS.includes(x))) return false;
   const approve = (x?: string) => !!x && (x.startsWith("aprov") || x.startsWith("approv"));
   if (!w.some(approve)) return false;
@@ -47,7 +50,7 @@ export function approvesEverything(phrase: string): boolean {
 
 /** Whether the phrase cites this item of the proposal, by its id or by its whole name (two words or more). */
 export function citesItem(p: Proposal, phrase: string, ref: string): boolean {
-  const w = wordsOf(phrase);
+  const w = phraseWords(phrase);
   const it = p.intents.find((i) => i.id === ref || i.id === `${p.id}.${ref}` || i.slug === ref);
   const d = p.decisions.find((x) => x.id === ref || x.slug === ref);
   const c = p.features.find((x) => x.feature === ref || x.slug === ref);

@@ -1,7 +1,7 @@
 {
   "about": "Phrases a reviewer may write in the chat, read the same way by the three SDKs (P-review-from-the-chat). The proposal has the intents I-01 'Free over 100' and I-02 'Members ship free'.",
   "everything": ["intents aprovados", "Aprovo tudo", "tudo aprovado!", "todas as intents aprovadas", "aprovo os intents", "approve all", "I approve everything", "All approved"],
-  "notEverything": ["", "ok", "ficou ótimo", "aprovado", "tudo certo", "não aprovo tudo", "NÃO aprovo tudo", "aprovo tudo menos a I-02", "approve everything except I-02", "aprovo tudo, mas muda o nome", "aprovo a I-01", "don't approve everything"],
-  "citesI01": ["aprovo a I-01", "i1 ok", "I-1", "intent 1", "a intent 01 está boa", "aprovo Free over 100", "aprovo a I-02 e a I-01"],
-  "doesNotCiteI01": ["", "aprovo a I-02", "I-10", "aprovo 1", "free", "ok", "D1", "I-99999999999999999999999"]
+  "notEverything": ["", "ok", "ficou ótimo", "aprovado", "tudo certo", "não aprovo tudo", "NÃO aprovo tudo", "aprovo tudo menos a I-02", "approve everything except I-02", "aprovo tudo, mas muda o nome", "aprovo a I-01", "don't approve everything", "aprovo a 2, tudo certo"],
+  "citesI01": ["aprovo a I-01", "i1 ok", "I-1", "intent 1", "a intent 01 está boa", "aprovo Free over 100", "aprovo a I-02 e a I-01", "aprova a 1", "Aprovo a 01.", "rejeita a 1, fora do escopo"],
+  "doesNotCiteI01": ["", "aprovo a I-02", "I-10", "aprovo 1", "aprova a 2", "aprovo a 10", "daqui a 1 dia", "free", "ok", "D1", "I-99999999999999999999999"]
 }

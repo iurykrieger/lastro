@@ -20,7 +20,9 @@ type ChatAnswer struct {
 }
 
 var (
-	chatWord   = regexp.MustCompile(`[\p{L}\p{N}]+`)
+	chatWord = regexp.MustCompile(`[\p{L}\p{N}]+`)
+	// "aprova a 2" cites I-02: only the number right after the verb.
+	chatBare   = regexp.MustCompile(`(?i)\b((?:aprov|approv|rejeit|reject)[a-z]* +a +)([0-9]+)\b`)
 	chatDigits = regexp.MustCompile(`^[0-9]+$`)
 	chatID     = regexp.MustCompile(`^[idtu][0-9]+$`)
 	chatRef    = regexp.MustCompile(`(?:^|\.)([IDTU])-?([0-9]+)$`)
@@ -33,6 +35,9 @@ var (
 )
 
 func wordsOf(s string) []string { return chatWord.FindAllString(strings.ToLower(s), -1) }
+
+// phraseWords are the words of a reviewer's phrase, where "aprova a 2" cites I-02.
+func phraseWords(s string) []string { return wordsOf(chatBare.ReplaceAllString(s, "${1}I-${2}")) }
 
 func oneOf(xs []string, x string) bool {
 	for _, y := range xs {
@@ -57,7 +62,7 @@ func wordAt(w []string, k int) string {
 
 // ApprovesEverything reports whether the phrase says, with no reservation and naming no id, that it approves everything.
 func ApprovesEverything(phrase string) bool {
-	w := wordsOf(phrase)
+	w := phraseWords(phrase)
 	approve := func(x string) bool { return strings.HasPrefix(x, "aprov") || strings.HasPrefix(x, "approv") }
 	approves, all := false, false
 	for k, x := range w {
@@ -78,7 +83,7 @@ func ApprovesEverything(phrase string) bool {
 
 // CitesItem reports whether the phrase cites this item of the proposal, by its id or by its whole name (two words or more).
 func CitesItem(p Proposal, phrase, ref string) bool {
-	w := wordsOf(phrase)
+	w := phraseWords(phrase)
 	id, name := ref, ""
 	for _, c := range p.Features {
 		if c.Feature == ref || c.Slug == ref {

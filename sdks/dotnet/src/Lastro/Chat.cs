@@ -30,13 +30,15 @@ public static class Chat
     private static readonly string[] Limits = ["não", "nao", "not", "don", "dont", "nem", "sem", "menos", "exceto", "salvo", "mas", "except", "but", "unless", "without"];
 
     private static List<string> Words(string s) => [.. Regex.Matches(s.ToLowerInvariant(), @"[\p{L}\p{N}]+").Select(m => m.Value)];
+    /// <summary>The words of a phrase, where "aprova a 2" cites I-02: only the number right after the verb.</summary>
+    private static List<string> PhraseWords(string s) => Words(Regex.Replace(s, @"\b((?:aprov|approv|rejeit|reject)[a-z]* +a +)([0-9]+)\b", "${1}I-${2}", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant));
     private static bool Digits(string? s) => s is not null && Regex.IsMatch(s, "^[0-9]+$");
     private static bool Is(string? s, int n) => Digits(s) && int.TryParse(s, NumberStyles.None, CultureInfo.InvariantCulture, out var k) && k == n;
 
     /// <summary>Whether the phrase says, with no reservation and naming no id, that it approves everything.</summary>
     public static bool ApprovesEverything(string phrase)
     {
-        var w = Words(phrase);
+        var w = PhraseWords(phrase);
         static bool Approve(string? x) => x is not null && (x.StartsWith("aprov", StringComparison.Ordinal) || x.StartsWith("approv", StringComparison.Ordinal));
         if (w.Where((x, k) => Limits.Contains(x) || Regex.IsMatch(x, "^[idtu][0-9]+$") || (Labels.Values.Any(l => l.Contains(x)) && Digits(w.ElementAtOrDefault(k + 1)))).Any()) return false;
         // "all intents approved", "aprovo tudo", or the plural alone: "intents aprovados".
@@ -48,7 +50,7 @@ public static class Chat
     /// <summary>Whether the phrase cites this item of the proposal, by its id or by its whole name (two words or more).</summary>
     public static bool Cites(Proposal p, string phrase, string id)
     {
-        var w = Words(phrase);
+        var w = PhraseWords(phrase);
         var it = IntentOf(p, id);
         var d = p.Decisions.FirstOrDefault(x => x.Id == id || x.Slug == id);
         var m = Regex.Match(it?.Id ?? d?.Id ?? id, @"(?:^|\.)([IDTU])-?([0-9]+)$");

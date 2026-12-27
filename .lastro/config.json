@@ -760,6 +760,14 @@
       "module": "./apps/review/subjects/pull-request.mjs",
       "export": "proofResult"
     },
+    "ui_live_rewatch": {
+      "module": "./sdks/typescript/subjects/ui.mjs",
+      "export": "uiLiveRewatch"
+    },
+    "ui_live_throttle": {
+      "module": "./sdks/typescript/subjects/ui.mjs",
+      "export": "uiLiveThrottle"
+    },
     "pr_proof_kind": {
       "module": "./apps/review/subjects/pull-request.mjs",
       "export": "proofKind"

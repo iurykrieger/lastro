@@ -1,0 +1,17 @@
+{
+  "name": "ui_live_rewatch",
+  "inputs": {
+    "folder": {
+      "type": "enum",
+      "values": [
+        "kept",
+        "deleted-and-recreated"
+      ]
+    }
+  },
+  "outputs": {
+    "changeSent": {
+      "type": "bool"
+    }
+  }
+}

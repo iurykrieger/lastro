@@ -1,0 +1,7 @@
+{
+  "model": "waiver_reprove",
+  "fields": {
+    "in.next": "enum[\"not-run\",\"proved\",\"violated\"]",
+    "out.kept": "bool"
+  }
+}

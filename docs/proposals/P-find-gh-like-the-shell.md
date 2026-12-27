@@ -32,3 +32,14 @@ identificar o revisor e para os testes de interface do app de revisão, no deskt
 - **I-01** modify `F-identify-the-reviewer` (approved): No Windows, o gh executado para descobrir o revisor é o primeiro encontrado percorrendo as pastas do PATH em ordem e, em cada uma, as extensões do PATHEXT em ordem (sem PATHEXT: .COM, .EXE, .BAT, .CMD). Pastas vazias ou entre aspas são aceitas e só arquivos contam. Sem nenhum gh, não há conta do GitHub CLI e o revisor vem do user.name do git. Fora do Windows nada muda.
 - **I-02** modify `F-identify-the-reviewer` (approved): Um gh .cmd ou .bat é executado pelo interpretador de comandos do Windows com os mesmos argumentos fixos de hoje (`auth status --hostname github.com`, com ou sem `--json hosts`); nenhum dado do usuário entra nessa linha de comando, e nenhum token é pedido.
 - **I-03** modify `F-identify-the-reviewer` (approved): Num Windows logado no GitHub CLI, uma máquina de teste com um gh falso no início do PATH tem como revisor a conta do gh falso, ou nenhuma quando ele está deslogado, nunca a conta real: nas provas de identificar o revisor e nos testes de interface do app de revisão, no desktop e no celular.
+
+## Applied
+
+- modify `F-identify-the-reviewer`
+
+Proofs:
+
+- `P-first-gh-on-path-pathext.F-identify-the-reviewer`
+- `P-cmd-gh-fixed-arguments.F-identify-the-reviewer`
+- `P-fake-gh-signed-out-no-real-account.F-identify-the-reviewer`
+- `P-fake-git-machine-recorded.F-identify-the-reviewer`

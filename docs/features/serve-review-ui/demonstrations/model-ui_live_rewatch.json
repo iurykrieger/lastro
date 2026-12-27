@@ -1,0 +1,7 @@
+{
+  "model": "ui_live_rewatch",
+  "fields": {
+    "in.folder": "enum[\"kept\",\"deleted-and-recreated\"]",
+    "out.changeSent": "bool"
+  }
+}

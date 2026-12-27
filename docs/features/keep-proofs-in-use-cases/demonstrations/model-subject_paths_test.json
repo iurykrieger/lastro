@@ -1,0 +1,7 @@
+{
+  "model": "subject_paths_test",
+  "fields": {
+    "in.test": "enum[\"no-file-url-pathname\"]",
+    "out.present": "bool"
+  }
+}

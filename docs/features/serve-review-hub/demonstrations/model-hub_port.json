@@ -1,0 +1,12 @@
+{
+  "model": "hub_port",
+  "fields": {
+    "in.free": "bool",
+    "out.defaultPort": "int[5170..5199]",
+    "out.failsSayingTaken": "bool",
+    "out.listens": "bool",
+    "out.loopback": "bool",
+    "out.samePort": "bool",
+    "out.stopsWhenIdle": "bool"
+  }
+}

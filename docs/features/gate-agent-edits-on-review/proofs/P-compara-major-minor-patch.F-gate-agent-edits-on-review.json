@@ -1,0 +1,138 @@
+{
+  "id": "P-compara-major-minor-patch.F-gate-agent-edits-on-review",
+  "slug": "compara-major-minor-patch",
+  "name": "Mais antiga por major, minor e patch",
+  "description": "Com as duas versões conhecidas, o plugin acha a instalada desatualizada exatamente quando ela é menor por major, minor e patch, com ou sem sufixo de pré-release e com a entrada do marketplace em texto ou objeto.",
+  "intent": "P-aviso-plugin-desatualizado.I-01",
+  "model": "plugin_version",
+  "subject": "plugin_version",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "and",
+      "args": [
+        {
+          "op": "neq",
+          "args": [
+            {
+              "var": "in.marketplace"
+            },
+            {
+              "const": "none"
+            }
+          ]
+        },
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "in.manifest"
+            },
+            {
+              "const": "ok"
+            }
+          ]
+        }
+      ]
+    },
+    "ensures": {
+      "op": "iff",
+      "args": [
+        {
+          "var": "out.stale"
+        },
+        {
+          "op": "or",
+          "args": [
+            {
+              "op": "lt",
+              "args": [
+                {
+                  "var": "in.iMajor"
+                },
+                {
+                  "var": "in.rMajor"
+                }
+              ]
+            },
+            {
+              "op": "and",
+              "args": [
+                {
+                  "op": "eq",
+                  "args": [
+                    {
+                      "var": "in.iMajor"
+                    },
+                    {
+                      "var": "in.rMajor"
+                    }
+                  ]
+                },
+                {
+                  "op": "lt",
+                  "args": [
+                    {
+                      "var": "in.iMinor"
+                    },
+                    {
+                      "var": "in.rMinor"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "op": "and",
+              "args": [
+                {
+                  "op": "eq",
+                  "args": [
+                    {
+                      "var": "in.iMajor"
+                    },
+                    {
+                      "var": "in.rMajor"
+                    }
+                  ]
+                },
+                {
+                  "op": "eq",
+                  "args": [
+                    {
+                      "var": "in.iMinor"
+                    },
+                    {
+                      "var": "in.rMinor"
+                    }
+                  ]
+                },
+                {
+                  "op": "lt",
+                  "args": [
+                    {
+                      "var": "in.iPatch"
+                    },
+                    {
+                      "var": "in.rPatch"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "a do repositório pela entrada lastro do marketplace na raiz (caminho em texto ou objeto com caminho)",
+    "lê a versão instalada do próprio manifesto",
+    "compara as duas por major, minor e patch, ignorando sufixo de pré-release"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

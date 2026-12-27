@@ -1,0 +1,8 @@
+{
+  "model": "ui_idle",
+  "fields": {
+    "in.minutes": "int[0..60]",
+    "out.idleMinutes": "int[0..60]",
+    "out.stops": "bool"
+  }
+}

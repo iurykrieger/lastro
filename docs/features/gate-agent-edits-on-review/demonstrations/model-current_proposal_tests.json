@@ -1,0 +1,7 @@
+{
+  "model": "current_proposal_tests",
+  "fields": {
+    "in.test": "enum[\"plugin-choice\",\"plugin-end-to-end\",\"board-mod-choice\"]",
+    "out.present": "bool"
+  }
+}

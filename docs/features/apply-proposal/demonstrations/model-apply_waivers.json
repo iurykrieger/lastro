@@ -1,0 +1,13 @@
+{
+  "model": "apply_waivers",
+  "fields": {
+    "in.approved": "bool",
+    "in.own": "enum[\"pass\",\"violated\",\"notrun\"]",
+    "in.regression": "enum[\"pass\",\"violated\",\"notrun\"]",
+    "in.sameBaseline": "bool",
+    "in.waived": "bool",
+    "out.applied": "bool",
+    "out.proofsJoined": "bool",
+    "out.separates": "bool"
+  }
+}

@@ -1,0 +1,56 @@
+{
+  "id": "P-apply-help-p1-nao-aplica.F-run-pipeline-from-cli",
+  "slug": "apply-help-p1-nao-aplica",
+  "name": "apply --help P-1 mostra o uso de apply e não aplica nada",
+  "description": "Com apply e P-1, a flag antes, entre ou depois ativa a ajuda: sai com 0, mostra só o uso de apply e não muda nenhum arquivo.",
+  "intent": "P-cli-help.I-03",
+  "model": "cli_help",
+  "subject": "cli_help",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "in.command"
+        },
+        {
+          "const": "apply"
+        }
+      ]
+    },
+    "ensures": {
+      "op": "and",
+      "args": [
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "out.code"
+            },
+            {
+              "const": 0
+            }
+          ]
+        },
+        {
+          "var": "out.onlyCommand"
+        },
+        {
+          "var": "out.unchanged"
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "apply --help P-1",
+    "ativa a ajuda",
+    "mostra o uso de apply",
+    "não aplica nada"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

@@ -1,0 +1,23 @@
+{
+  "model": "cli_help",
+  "fields": {
+    "in.cli": "enum[\"ts\",\"go\",\"dotnet\"]",
+    "in.command": "enum[\"none\",\"apply\",\"derive\",\"unknown\"]",
+    "in.flag": "enum[\"--help\",\"-h\"]",
+    "in.json": "bool",
+    "in.position": "enum[\"first\",\"between\",\"last\"]",
+    "in.workspace": "enum[\"current\",\"legacy\",\"missing\"]",
+    "out.allVariants": "bool",
+    "out.code": "int[0..3]",
+    "out.docsHelp": "bool",
+    "out.documentsHelp": "bool",
+    "out.full": "bool",
+    "out.generalOptions": "bool",
+    "out.jsonHelp": "bool",
+    "out.onlyCommand": "bool",
+    "out.plainText": "bool",
+    "out.sameAsTs": "bool",
+    "out.unchanged": "bool",
+    "out.unknownError": "bool"
+  }
+}

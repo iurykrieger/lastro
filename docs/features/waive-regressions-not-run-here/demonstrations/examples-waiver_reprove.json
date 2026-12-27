@@ -1,0 +1,31 @@
+{
+  "model": "waiver_reprove",
+  "subject": "waiver_reprove",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "next": "not-run"
+      },
+      "after": {
+        "kept": true
+      }
+    },
+    {
+      "input": {
+        "next": "proved"
+      },
+      "after": {
+        "kept": false
+      }
+    },
+    {
+      "input": {
+        "next": "violated"
+      },
+      "after": {
+        "kept": false
+      }
+    }
+  ]
+}

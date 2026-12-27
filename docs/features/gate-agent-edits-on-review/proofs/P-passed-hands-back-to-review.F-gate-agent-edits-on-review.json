@@ -1,0 +1,47 @@
+{
+  "id": "P-passed-hands-back-to-review.F-gate-agent-edits-on-review",
+  "slug": "passed-hands-back-to-review",
+  "name": "Depois que a proposta passa, a outra em review volta a bloquear",
+  "description": "Com a primeira proposta já passando e a segunda em review, o plugin olha a segunda e nega a edição.",
+  "intent": "P-gate-any-implementing-proposal.I-03",
+  "model": "current_proposal",
+  "subject": "current_proposal",
+  "check": {
+    "kind": "scenario",
+    "input": {
+      "first": "passed",
+      "second": "review-pending"
+    },
+    "expect": {
+      "op": "and",
+      "args": [
+        {
+          "op": "not",
+          "args": [
+            {
+              "var": "out.allowEdit"
+            }
+          ]
+        },
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "out.chosen"
+            },
+            {
+              "const": "second"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "because": [
+    "se a outra ainda está em review, a próxima edição de código é negada de novo"
+  ],
+  "status": "passed",
+  "verdict": "evidenced",
+  "evidence": "empirical",
+  "language": "pt-BR"
+}

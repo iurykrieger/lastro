@@ -1,0 +1,43 @@
+{
+  "model": "ui_port",
+  "subject": "ui_port",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "taken": 0
+      },
+      "after": {
+        "port": 5175,
+        "loopback": true
+      }
+    },
+    {
+      "input": {
+        "taken": 1
+      },
+      "after": {
+        "port": 5176,
+        "loopback": true
+      }
+    },
+    {
+      "input": {
+        "taken": 2
+      },
+      "after": {
+        "port": 5177,
+        "loopback": true
+      }
+    },
+    {
+      "input": {
+        "taken": 3
+      },
+      "after": {
+        "port": 5178,
+        "loopback": true
+      }
+    }
+  ]
+}

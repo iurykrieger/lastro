@@ -1,0 +1,27 @@
+{
+  "model": "tool_errors",
+  "subject": "tool_errors",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "failure": "missing"
+      },
+      "after": {
+        "setupError": true,
+        "namesCommand": true,
+        "showsCause": true
+      }
+    },
+    {
+      "input": {
+        "failure": "exits"
+      },
+      "after": {
+        "setupError": false,
+        "namesCommand": true,
+        "showsCause": true
+      }
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+{
+  "model": "ui_port",
+  "fields": {
+    "in.taken": "int[0..3]",
+    "out.loopback": "bool",
+    "out.port": "int[5175..5178]"
+  }
+}

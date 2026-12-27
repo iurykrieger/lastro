@@ -40,3 +40,19 @@ implementação e não a outra.
 - **I-04** modify `F-show-proof-progress-board` (approved): O quadro de progresso, a linha de resumo e a review mostram a proposta escolhida pela regra da última em implementação, para que fique claro a qual proposta as edições contam.
 - **I-05** modify `F-show-live-board-in-claude-code` (approved): O mod lastro-board do Claude Code mostra a última proposta aberta em implementação e, sem nenhuma, a última proposta aberta, a mesma que o plugin escolhe.
 - **I-06** modify `F-gate-agent-edits-on-review` (approved): Os testes do plugin cobrem a escolha entre propostas abertas (uma em implementação antes ou depois de uma em review, uma que falhou, uma que passou, uma execução velha e nenhuma proposta) e, de ponta a ponta, um workspace com uma proposta aprovada e derivada e uma segunda, de nome posterior, em review: a edição é liberada, o quadro nomeia a proposta aprovada e o Stop a prova. Os testes do mod lastro-board conferem que o quadro mostra a proposta em implementação.
+
+## Applied
+
+- modify `F-gate-agent-edits-on-review`
+- modify `F-show-proof-progress-board`
+- modify `F-show-live-board-in-claude-code`
+
+Proofs:
+
+- `P-last-implementing-is-current.F-gate-agent-edits-on-review`
+- `P-edits-iff-any-implementing.F-gate-agent-edits-on-review`
+- `P-implementing-before-review-allows.F-gate-agent-edits-on-review`
+- `P-passed-hands-back-to-review.F-gate-agent-edits-on-review`
+- `P-board-names-chosen-tested.F-show-proof-progress-board`
+- `P-board-mod-choice-tested.F-show-live-board-in-claude-code`
+- `P-choice-tests-present.F-gate-agent-edits-on-review`

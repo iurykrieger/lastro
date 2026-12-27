@@ -1,0 +1,15 @@
+{
+  "model": "subject_paths_test",
+  "subject": "subject_paths_test",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "test": "no-file-url-pathname"
+      },
+      "after": {
+        "present": true
+      }
+    }
+  ]
+}

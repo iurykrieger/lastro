@@ -1,0 +1,124 @@
+{
+  "model": "not_run_list",
+  "subject": "not_run_list",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "own": "pass",
+        "regression": "pass"
+      },
+      "after": {
+        "ok": true,
+        "regressionNotRun": false,
+        "ownNotRun": false,
+        "regressionListed": false,
+        "proveSeparates": true
+      }
+    },
+    {
+      "input": {
+        "own": "pass",
+        "regression": "violated"
+      },
+      "after": {
+        "ok": false,
+        "regressionNotRun": false,
+        "ownNotRun": false,
+        "regressionListed": true,
+        "proveSeparates": true
+      }
+    },
+    {
+      "input": {
+        "own": "pass",
+        "regression": "notrun"
+      },
+      "after": {
+        "ok": false,
+        "regressionNotRun": true,
+        "ownNotRun": false,
+        "regressionListed": true,
+        "proveSeparates": true
+      }
+    },
+    {
+      "input": {
+        "own": "violated",
+        "regression": "pass"
+      },
+      "after": {
+        "ok": false,
+        "regressionNotRun": false,
+        "ownNotRun": false,
+        "regressionListed": false,
+        "proveSeparates": true
+      }
+    },
+    {
+      "input": {
+        "own": "violated",
+        "regression": "violated"
+      },
+      "after": {
+        "ok": false,
+        "regressionNotRun": false,
+        "ownNotRun": false,
+        "regressionListed": true,
+        "proveSeparates": true
+      }
+    },
+    {
+      "input": {
+        "own": "violated",
+        "regression": "notrun"
+      },
+      "after": {
+        "ok": false,
+        "regressionNotRun": true,
+        "ownNotRun": false,
+        "regressionListed": true,
+        "proveSeparates": true
+      }
+    },
+    {
+      "input": {
+        "own": "notrun",
+        "regression": "pass"
+      },
+      "after": {
+        "ok": false,
+        "regressionNotRun": false,
+        "ownNotRun": true,
+        "regressionListed": false,
+        "proveSeparates": true
+      }
+    },
+    {
+      "input": {
+        "own": "notrun",
+        "regression": "violated"
+      },
+      "after": {
+        "ok": false,
+        "regressionNotRun": false,
+        "ownNotRun": true,
+        "regressionListed": true,
+        "proveSeparates": true
+      }
+    },
+    {
+      "input": {
+        "own": "notrun",
+        "regression": "notrun"
+      },
+      "after": {
+        "ok": false,
+        "regressionNotRun": true,
+        "ownNotRun": true,
+        "regressionListed": true,
+        "proveSeparates": true
+      }
+    }
+  ]
+}

@@ -5,7 +5,7 @@
     "in.known": "bool",
     "in.replaces": "enum[\"none\",\"own\",\"other\",\"unknown\"]",
     "out.accepted": "bool",
-    "out.beforeFromUseCase": "bool",
+    "out.beforeFromFeature": "bool",
     "out.replacesAll": "bool"
   }
 }

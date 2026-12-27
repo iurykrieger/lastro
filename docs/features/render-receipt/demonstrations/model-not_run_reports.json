@@ -1,0 +1,12 @@
+{
+  "model": "not_run_reports",
+  "fields": {
+    "in.regression": "enum[\"violated\",\"notrun\"]",
+    "in.waived": "bool",
+    "out.feedbackFix": "bool",
+    "out.feedbackNotRun": "bool",
+    "out.receiptNotRun": "bool",
+    "out.receiptProved": "bool",
+    "out.receiptWaived": "bool"
+  }
+}

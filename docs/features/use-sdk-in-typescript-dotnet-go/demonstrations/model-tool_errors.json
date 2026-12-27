@@ -1,0 +1,9 @@
+{
+  "model": "tool_errors",
+  "fields": {
+    "in.failure": "enum[\"missing\",\"exits\"]",
+    "out.namesCommand": "bool",
+    "out.setupError": "bool",
+    "out.showsCause": "bool"
+  }
+}

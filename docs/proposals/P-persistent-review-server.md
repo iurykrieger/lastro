@@ -42,3 +42,20 @@ workspace, na primeira porta livre a partir de 5175, que para após 30 minutos s
 - **I-03** add `F-serve-review-hub` (approved): Cada worktree é servida em /w/<pasta>/, e a página de uma proposta em /w/<pasta>/#/proposals/<P>. Ali o app e a API funcionam como no servidor de um workspace (revisar, decisões, threads, arquivos de evidência, atualização ao vivo) sobre o .lastro/ daquela worktree. Um nome de pasta que não é worktree do repositório responde 404.
 - **I-04** add `F-serve-review-hub` (approved): A página inicial do servidor persistente lista as worktrees com as suas propostas abertas (nem aplicadas nem fechadas), cada uma com o link para a sua página, as mais recentes primeiro.
 - **I-05** modify `F-serve-review-ui` (approved): lastro ui [<P>], em qualquer worktree, pergunta primeiro ao servidor da porta 5170 se ele é o servidor persistente deste repositório. Se for, imprime o endereço da proposta nele, com "hub": true, e não inicia servidor próprio. Senão, segue o comportamento de hoje: um servidor por workspace a partir de 5175, que para após 30 minutos sem requisição.
+
+## Applied
+
+- add `F-serve-review-hub`
+- modify `F-serve-review-ui`
+
+Proofs:
+
+- `P-fixed-port-on-loopback-never-idle.F-serve-review-hub`
+- `P-taken-port-fails.F-serve-review-hub`
+- `P-serves-every-worktree-with-lastro.F-serve-review-hub`
+- `P-unknown-folder-is-404.F-serve-review-hub`
+- `P-worktree-routes-match-single-server.F-serve-review-hub`
+- `P-worktree-page-review-test.F-serve-review-hub`
+- `P-home-lists-open-proposals-newest-first.F-serve-review-hub`
+- `P-home-ui-test.F-serve-review-hub`
+- `P-ui-uses-the-hub-when-up.F-serve-review-ui`

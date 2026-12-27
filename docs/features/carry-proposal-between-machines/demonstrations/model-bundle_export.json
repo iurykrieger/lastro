@@ -1,0 +1,17 @@
+{
+  "model": "bundle_export",
+  "fields": {
+    "in.snapshot": "enum[\"ok\",\"missing\",\"altered\"]",
+    "in.stray": "enum[\"none\",\"llm\",\"config\",\"docs\"]",
+    "out.deterministic": "bool",
+    "out.hasReceipt": "bool",
+    "out.hasRecord": "bool",
+    "out.hasRuns": "bool",
+    "out.hasSnapshots": "bool",
+    "out.hasStages": "bool",
+    "out.lastRunKept": "bool",
+    "out.leaks": "bool",
+    "out.namesFile": "bool",
+    "out.refused": "bool"
+  }
+}

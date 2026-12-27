@@ -1,0 +1,55 @@
+{
+  "model": "ui_hub_first",
+  "subject": "ui_hub_first",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "hubUp": false,
+        "sameRepo": false
+      },
+      "after": {
+        "hub": false,
+        "hubAddress": false,
+        "ownServer": true,
+        "printsPid": true
+      }
+    },
+    {
+      "input": {
+        "hubUp": false,
+        "sameRepo": true
+      },
+      "after": {
+        "hub": false,
+        "hubAddress": false,
+        "ownServer": true,
+        "printsPid": true
+      }
+    },
+    {
+      "input": {
+        "hubUp": true,
+        "sameRepo": false
+      },
+      "after": {
+        "hub": false,
+        "hubAddress": false,
+        "ownServer": true,
+        "printsPid": true
+      }
+    },
+    {
+      "input": {
+        "hubUp": true,
+        "sameRepo": true
+      },
+      "after": {
+        "hub": true,
+        "hubAddress": true,
+        "ownServer": false,
+        "printsPid": true
+      }
+    }
+  ]
+}

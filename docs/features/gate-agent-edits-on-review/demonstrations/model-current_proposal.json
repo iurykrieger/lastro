@@ -1,0 +1,9 @@
+{
+  "model": "current_proposal",
+  "fields": {
+    "in.first": "enum[\"absent\",\"review-pending\",\"needs-proofs\",\"implementing\",\"failed\",\"passed\"]",
+    "in.second": "enum[\"absent\",\"review-pending\",\"needs-proofs\",\"implementing\",\"failed\",\"passed\"]",
+    "out.allowEdit": "bool",
+    "out.chosen": "enum[\"none\",\"first\",\"second\"]"
+  }
+}

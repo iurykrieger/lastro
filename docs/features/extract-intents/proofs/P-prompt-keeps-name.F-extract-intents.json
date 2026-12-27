@@ -1,0 +1,25 @@
+{
+  "id": "P-prompt-keeps-name.F-extract-intents",
+  "slug": "prompt-keeps-name",
+  "name": "O prompt manda manter o nome",
+  "description": "O pedido de extração do TypeScript manda copiar o nome atual numa alteração.",
+  "intent": "P-show-feature-renames-in-review.I-01",
+  "model": "rename_checks",
+  "subject": "rename_checks",
+  "check": {
+    "kind": "scenario",
+    "input": {
+      "check": "prompt-keeps-name"
+    },
+    "expect": {
+      "var": "out.holds"
+    }
+  },
+  "because": [
+    "copie o nome atual da feature, a não ser que a prosa peça um nome novo"
+  ],
+  "status": "passed",
+  "verdict": "evidenced",
+  "evidence": "empirical",
+  "language": "pt-BR"
+}

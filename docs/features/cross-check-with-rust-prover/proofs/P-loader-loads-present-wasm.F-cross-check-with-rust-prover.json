@@ -1,0 +1,52 @@
+{
+  "id": "P-loader-loads-present-wasm.F-cross-check-with-rust-prover",
+  "slug": "loader-loads-present-wasm",
+  "name": "Com o arquivo, o carregador carrega e a prova roda",
+  "description": "Com o arquivo WASM presente, o carregador devolve o prover e a prova que depende dele roda.",
+  "intent": "P-say-the-wasm-prover-is-missing.I-04",
+  "model": "wasm_loader",
+  "subject": "wasm_loader",
+  "check": {
+    "kind": "clause",
+    "ensures": {
+      "op": "implies",
+      "args": [
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "in.file"
+            },
+            {
+              "const": "present"
+            }
+          ]
+        },
+        {
+          "op": "and",
+          "args": [
+            {
+              "var": "out.loads"
+            },
+            {
+              "op": "not",
+              "args": [
+                {
+                  "var": "out.notRun"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "os vereditos não mudam"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

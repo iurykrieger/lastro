@@ -1,0 +1,9 @@
+{
+  "model": "rewrite_rename",
+  "fields": {
+    "in.newName": "enum[\"none\",\"same\",\"different\",\"back\"]",
+    "in.via": "enum[\"rewrite\",\"recombine\"]",
+    "out.nameChanged": "bool",
+    "out.renamedFrom": "bool"
+  }
+}

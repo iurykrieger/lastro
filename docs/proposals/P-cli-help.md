@@ -34,3 +34,18 @@ Depois da mudança:
 - **I-06** modify `F-run-pipeline-from-cli` (approved): A ajuda sai como texto puro, como a do show; com --json sai um objeto JSON com status help, o texto do uso e o comando pedido.
 - **I-07** modify `F-run-pipeline-from-cli` (approved): O texto de uso ganha a linha --help, -h, e a documentação do CLI descreve a flag e cita --help entre as saídas com código 0.
 - **I-08** modify `F-run-pipeline-from-cli` (approved): Os CLIs em TypeScript, Go e .NET tratam --help e -h do mesmo jeito: nos mesmos comandos, com a flag nas mesmas posições, com os mesmos códigos de saída e o mesmo formato de saída. O texto não precisa ser idêntico, mas um comando que os três têm aparece no uso de cada um com as mesmas variantes e os mesmos argumentos.
+
+## Applied
+
+- modify `F-run-pipeline-from-cli`
+
+Proofs:
+
+- `P-help-sem-comando-uso-completo.F-run-pipeline-from-cli`
+- `P-help-de-um-comando-so-ele.F-run-pipeline-from-cli`
+- `P-apply-help-p1-nao-aplica.F-run-pipeline-from-cli`
+- `P-help-nao-altera-arquivos.F-run-pipeline-from-cli`
+- `P-comando-desconhecido-continua-erro.F-run-pipeline-from-cli`
+- `P-help-texto-puro-ou-json.F-run-pipeline-from-cli`
+- `P-uso-e-docs-documentam-help.F-run-pipeline-from-cli`
+- `P-mesmo-comportamento-nos-tres-clis.F-run-pipeline-from-cli`

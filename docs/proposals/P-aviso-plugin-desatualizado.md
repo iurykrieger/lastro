@@ -32,3 +32,15 @@ uma proposta futura) e o plugin `lastro-board`.
 - **I-02** modify `F-gate-agent-edits-on-review` (approved): Quando a versão instalada é menor, o SessionStart põe antes das regras e do quadro uma linha com as duas versões, o comando de atualização do harness (Claude Code: claude plugin marketplace update lastro && claude plugin update lastro@lastro; Codex: atualizar o plugin lastro no Codex) e que é preciso abrir uma sessão nova; a mesma linha aparece para o usuário como mensagem do sistema.
 - **I-03** modify `F-gate-agent-edits-on-review` (approved): Enquanto a versão instalada for mais antiga, toda edição negada pelo gate traz a mesma linha de aviso no fim do motivo.
 - **I-04** modify `F-gate-agent-edits-on-review` (approved): Com a versão instalada igual ou mais nova, ou sem uma das duas versões (repositório sem marketplace, manifesto ausente ou ilegível), o plugin se comporta como hoje: sem aviso, sem erro, e o hook não falha nem nega por causa disso.
+
+## Applied
+
+- modify `F-gate-agent-edits-on-review`
+
+Proofs:
+
+- `P-compara-major-minor-patch.F-gate-agent-edits-on-review`
+- `P-sem-versao-sem-aviso.F-gate-agent-edits-on-review`
+- `P-aviso-no-inicio-da-sessao.F-gate-agent-edits-on-review`
+- `P-aviso-no-motivo-do-gate.F-gate-agent-edits-on-review`
+- `P-em-dia-como-hoje.F-gate-agent-edits-on-review`

@@ -1,0 +1,29 @@
+{
+  "name": "gh_resolution",
+  "inputs": {
+    "layout": {
+      "type": "enum",
+      "values": [
+        "cmd-then-exe",
+        "custom-pathext",
+        "no-pathext",
+        "quoted-and-empty",
+        "dir-named-exe",
+        "none"
+      ],
+      "label": "two folders A then B on PATH"
+    }
+  },
+  "outputs": {
+    "picked": {
+      "type": "enum",
+      "values": [
+        "A-cmd",
+        "A-exe",
+        "B-exe",
+        "none",
+        "other"
+      ]
+    }
+  }
+}

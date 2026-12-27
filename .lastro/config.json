@@ -188,6 +188,14 @@
       "module": "./plugins/lastro/subjects/hooks.mjs",
       "export": "planToProposal"
     },
+    "gh_resolution": {
+      "module": "./sdks/typescript/subjects/reviewer.mjs",
+      "export": "ghResolution"
+    },
+    "gh_cmd_args": {
+      "module": "./sdks/typescript/subjects/reviewer.mjs",
+      "export": "ghCmdArgs"
+    },
     "feature_surfaces": {
       "module": "./sdks/typescript/subjects/runtime.mjs",
       "export": "featureSurfaces"

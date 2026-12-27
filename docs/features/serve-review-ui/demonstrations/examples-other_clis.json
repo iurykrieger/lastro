@@ -1,0 +1,47 @@
+{
+  "model": "other_clis",
+  "subject": "other_clis",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "cli": "go",
+        "node": false
+      },
+      "after": {
+        "delegated": false,
+        "hint": true
+      }
+    },
+    {
+      "input": {
+        "cli": "go",
+        "node": true
+      },
+      "after": {
+        "delegated": true,
+        "hint": false
+      }
+    },
+    {
+      "input": {
+        "cli": "dotnet",
+        "node": false
+      },
+      "after": {
+        "delegated": false,
+        "hint": true
+      }
+    },
+    {
+      "input": {
+        "cli": "dotnet",
+        "node": true
+      },
+      "after": {
+        "delegated": true,
+        "hint": false
+      }
+    }
+  ]
+}

@@ -1,0 +1,63 @@
+{
+  "model": "package_files",
+  "subject": "package_files",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "file": "review/index.html"
+      },
+      "after": {
+        "shipped": true
+      }
+    },
+    {
+      "input": {
+        "file": "review/assets/index.js"
+      },
+      "after": {
+        "shipped": true
+      }
+    },
+    {
+      "input": {
+        "file": "dist/src/cli.js"
+      },
+      "after": {
+        "shipped": true
+      }
+    },
+    {
+      "input": {
+        "file": "dist/src/ui/server.js"
+      },
+      "after": {
+        "shipped": true
+      }
+    },
+    {
+      "input": {
+        "file": "src/ui/server.ts"
+      },
+      "after": {
+        "shipped": false
+      }
+    },
+    {
+      "input": {
+        "file": "test/proposal.test.ts"
+      },
+      "after": {
+        "shipped": false
+      }
+    },
+    {
+      "input": {
+        "file": "subjects/ui.mjs"
+      },
+      "after": {
+        "shipped": false
+      }
+    }
+  ]
+}

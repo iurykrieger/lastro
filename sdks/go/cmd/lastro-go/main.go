@@ -83,6 +83,9 @@ const usage = `lastro-go <command> [options]
   show <proof-id> [--json]                      print one proof in the readable notation (from a proposal or
                                                 from a feature's proofs/); --json adds each line's quote
   feedback <P>                                  the last run's failures, as a brief for whoever writes the code
+  waive <proof> --reason <text> [--as <name>] [--proposal <P>]
+                                                waive a regression that could not run on this machine (not-run in
+                                                the last run), so apply can go through; --as defaults to whoami
   export [<P>] [--out <file>]                   bundle the proposal's local files (record, runs, stages, receipt,
                                                 snapshots) into one self-checking P-<slug>.lastro-bundle.json
   import <bundle> [--force]                     check a bundle (hashes, paths, approval, baseline) and write the
@@ -98,7 +101,8 @@ const usage = `lastro-go <command> [options]
   <P> is a proposal id (P-001, or 1) or slug; without it, the latest open proposal.
   The code under proof speaks JSON lines (one input object per line in, one output object per line out).
   --dir <path>          workspace (default .lastro)
-  --llm anthropic|handoff`
+  --llm anthropic|handoff
+  --help, -h            print this usage (or one command's) and exit 0; changes nothing`
 
 func main() {
 	argv := os.Args[1:]
@@ -164,23 +168,87 @@ type args struct {
 }
 
 // booleanFlags never take a value.
-var booleanFlags = map[string]bool{"stream": true, "force": true, "submitter-cannot-approve": true, "quotes": true, "json": true}
+var booleanFlags = map[string]bool{"help": true, "stream": true, "force": true, "submitter-cannot-approve": true, "quotes": true, "json": true}
 
-// plainShow is `show` without --json: the notation itself, not a JSON object.
+// plainShow is `show` and `--help` without --json: the notation or the usage itself, not a JSON object.
 func plainShow(argv []string, body obj) (string, bool) {
 	if parse(argv).flags["json"] == "true" {
 		return "", false
 	}
-	status, text := "", ""
+	status, text, usage := "", "", ""
 	for _, x := range body {
-		if x.k == "status" {
+		switch x.k {
+		case "status":
 			status, _ = x.v.(string)
-		}
-		if x.k == "text" {
+		case "text":
 			text, _ = x.v.(string)
+		case "usage":
+			usage, _ = x.v.(string)
 		}
 	}
+	if status == "help" {
+		return usage, true
+	}
 	return text, status == "show"
+}
+
+// usageFor is the usage `--help` prints: the whole of it without a command; for one, every entry of that command and
+// the general options (the lines after the last blank one); false for a command the usage does not list. As the TS CLI.
+func usageFor(usage, cmd string) (string, bool) {
+	if cmd == "" {
+		return usage, true
+	}
+	lines := strings.Split(usage, "\n")
+	end := len(lines) - 1
+	for end >= 0 && lines[end] != "" {
+		end--
+	}
+	var entries []string
+	mine := false
+	for _, l := range lines[:end] {
+		if len(l) > 2 && strings.HasPrefix(l, "  ") && l[2] >= 'a' && l[2] <= 'z' {
+			mine = l == "  "+cmd || strings.HasPrefix(l, "  "+cmd+" ")
+		} else if !strings.HasPrefix(l, "   ") {
+			mine = false
+		}
+		if mine {
+			entries = append(entries, l)
+		}
+	}
+	if len(entries) == 0 {
+		return "", false
+	}
+	return strings.Join(append(entries, lines[end:]...), "\n"), true
+}
+
+// help answers `--help` or `-h` anywhere with the usage, before anything reads or writes the workspace.
+func help(argv []string) (int, obj, bool) {
+	var rest []string
+	asked := false
+	for _, a := range argv {
+		if a == "-h" || a == "--help" {
+			asked = true
+		}
+		if a != "-h" {
+			rest = append(rest, a)
+		}
+	}
+	if !asked {
+		return 0, nil, false
+	}
+	cmd := ""
+	if pos := parse(rest).pos; len(pos) > 0 {
+		cmd = pos[0]
+	}
+	text, ok := usageFor(usage, cmd)
+	if !ok {
+		return 2, obj{{"error", "unknown command " + cmd}, {"usage", usage}}, true
+	}
+	body := obj{{"status", "help"}, {"usage", text}}
+	if cmd != "" {
+		body = append(body, kv{"command", cmd})
+	}
+	return 0, body, true
 }
 
 func parse(argv []string) args {
@@ -901,7 +969,7 @@ func (w workspace) appendRun(p lastro.Proposal, run lastro.ProposalRun) error {
 		}
 	}
 	line = append(line, kv{"ok", run.OK}, kv{"outcomes", nonNil(run.Outcomes)}, kv{"regressions", nonNil(run.Regressions)},
-		kv{"replacedStillPass", nonNil(run.ReplacedStillPass)}, kv{"unproved", nonNil(run.Unproved)})
+		kv{"notRun", nonNil(run.NotRun)}, kv{"replacedStillPass", nonNil(run.ReplacedStillPass)}, kv{"unproved", nonNil(run.Unproved)})
 	if run.EnginesAgree != nil {
 		line = append(line, kv{"enginesAgree", *run.EnginesAgree})
 	}
@@ -1093,9 +1161,11 @@ func orNull(r json.RawMessage) any {
 }
 
 func runBody(run lastro.ProposalRun) []kv {
-	failures := []lastro.ProofOutcome{}
+	failures, notRun := []lastro.ProofOutcome{}, []lastro.ProofOutcome{}
 	for _, x := range run.Outcomes {
-		if x.Role != "superseded" && !x.Passed {
+		if x.Role != "superseded" && x.Verdict == "not-run" {
+			notRun = append(notRun, x)
+		} else if x.Role != "superseded" && !x.Passed {
 			failures = append(failures, x)
 		}
 	}
@@ -1103,7 +1173,7 @@ func runBody(run lastro.ProposalRun) []kv {
 	if run.EnginesAgree != nil {
 		agree = *run.EnginesAgree
 	}
-	return []kv{{"ok", run.OK}, {"enginesAgree", agree}, {"failures", failures}, {"regressions", nonNil(run.Regressions)},
+	return []kv{{"ok", run.OK}, {"enginesAgree", agree}, {"failures", failures}, {"notRun", notRun}, {"regressions", nonNil(run.Regressions)},
 		{"replacedStillPass", nonNil(run.ReplacedStillPass)}, {"unproved", nonNil(run.Unproved)}}
 }
 
@@ -1112,6 +1182,9 @@ func run(ctx context.Context, argv []string) (int, obj) { return runWith(ctx, ar
 // runWith runs one command. The human-readable fields of the answer (error, note, warnings, pending) come in the
 // project's language (P-013); a language Lastro does not ship adds a warning saying its texts fell back to en-US.
 func runWith(ctx context.Context, argv []string, emit emitter) (int, obj) {
+	if code, body, ok := help(argv); ok {
+		return code, body
+	}
 	code, body := dispatchAll(ctx, argv, emit)
 	a := parse(argv)
 	dir := a.flags["dir"]
@@ -2082,12 +2155,14 @@ func dispatch(ctx context.Context, a args, emit emitter) (int, obj, error) {
 					return 0, nil, err
 				}
 			}
-			passed, failures := []string{}, []lastro.ProofOutcome{}
+			passed, failures, notRun := []string{}, []lastro.ProofOutcome{}, []lastro.ProofOutcome{}
 			for _, x := range run.Outcomes {
 				if x.Role == "feature" && x.Passed {
 					passed = append(passed, x.Proof)
 				}
-				if !x.Passed {
+				if x.Verdict == "not-run" {
+					notRun = append(notRun, x)
+				} else if !x.Passed {
 					failures = append(failures, x)
 				}
 			}
@@ -2099,7 +2174,7 @@ func dispatch(ctx context.Context, a args, emit emitter) (int, obj, error) {
 			if run.EnginesAgree != nil {
 				agree = *run.EnginesAgree
 			}
-			body := obj{{"status", status}, {"ok", run.OK}, {"enginesAgree", agree}, {"passed", passed}, {"failed", run.Failed}, {"regressions", run.Regressions}, {"failures", failures}, {"unproved", run.Unproved}}
+			body := obj{{"status", status}, {"ok", run.OK}, {"enginesAgree", agree}, {"passed", passed}, {"failed", run.Failed}, {"regressions", run.Regressions}, {"failures", failures}, {"notRun", notRun}, {"unproved", run.Unproved}}
 			if run.Note != "" {
 				body = append(body, kv{"note", run.Note})
 			}
@@ -2308,6 +2383,68 @@ func dispatch(ctx context.Context, a args, emit emitter) (int, obj, error) {
 		}
 		return 0, append(body, kv{"receipt", receipt}), nil
 
+	case "waive":
+		if len(rest) == 0 || a.flags["reason"] == "" || a.flags["reason"] == "true" {
+			return 2, obj{{"error", "usage: lastro waive <proof> --reason <text> [--as <name>] [--proposal <P>]"}}, nil
+		}
+		proof := rest[0]
+		who := a.flags["as"]
+		if who == "" || who == "true" {
+			who = lastro.FindReviewer(lastro.ReviewerContext{}).Reviewer
+		}
+		var candidates []lastro.Proposal
+		if named := a.flags["proposal"]; named != "" {
+			p, err := ws.proposal(named)
+			if err != nil {
+				return 0, nil, err
+			}
+			candidates = []lastro.Proposal{p}
+		} else {
+			all, err := ws.proposals()
+			if err != nil {
+				return 0, nil, err
+			}
+			for _, p := range all {
+				if p.Status == "applied" || p.Status == "closed" || p.LastRun == nil {
+					continue
+				}
+				for _, x := range p.LastRun.Outcomes {
+					if x.Proof == proof && x.Role == "regression" && x.Verdict == "not-run" {
+						candidates = append(candidates, p)
+						break
+					}
+				}
+			}
+		}
+		if len(candidates) != 1 {
+			if len(candidates) == 0 {
+				return 2, obj{{"error", fmt.Sprintf("no open proposal has %s as a regression that did not run: name one with --proposal", proof)}}, nil
+			}
+			ids := []string{}
+			for _, p := range candidates {
+				ids = append(ids, p.ID)
+			}
+			return 2, obj{{"error", fmt.Sprintf("%s did not run in several proposals (%s): name one with --proposal", proof, strings.Join(ids, ", "))}}, nil
+		}
+		p, err := lastro.WaiveNotRun(candidates[0], proof, who, a.flags["reason"], "")
+		if err != nil {
+			return 0, nil, err
+		}
+		if err := ws.writeProposal(p); err != nil {
+			return 0, nil, err
+		}
+		var waiver lastro.Waiver
+		for _, w := range p.Waivers {
+			if w.Proof == proof {
+				waiver = w
+			}
+		}
+		blocking := []string{}
+		for _, x := range lastro.BlockingOf(p) {
+			blocking = append(blocking, x.Proof)
+		}
+		return 0, obj{{"status", "waived"}, {"proposal", p.ID}, {"waiver", waiver}, {"blocking", blocking}}, nil
+
 	case "export":
 		p, err := ws.proposal(arg(rest, 0))
 		if err != nil {
@@ -2426,14 +2563,26 @@ func uiThroughNode(ctx context.Context, dir string, rest []string, port string) 
 		command = "npx --yes lastro"
 	}
 	line := command + " " + strings.Join(quoteAll(args), " ")
-	var c *exec.Cmd
+	answer := ""
 	if runtime.GOOS == "windows" {
-		c = exec.CommandContext(ctx, "cmd", "/c", line)
-	} else {
-		c = exec.CommandContext(ctx, "sh", "-c", line)
+		f, err := os.CreateTemp("", "lastro-ui-*.json")
+		if err != nil {
+			return 0, nil, fail(2, kv{"error", fmt.Sprintf("`%s` failed: %v", line, err)}, kv{"hint", hint})
+		}
+		f.Close()
+		answer = f.Name()
+		defer os.Remove(answer)
 	}
+	c := shellLine(ctx, line, answer)
 	c.Stderr = os.Stderr
-	out, err := c.Output()
+	var out []byte
+	var err error
+	if answer != "" {
+		err = c.Run()
+		out, _ = os.ReadFile(answer)
+	} else {
+		out, err = c.Output()
+	}
 	code := 0
 	if err != nil {
 		var ee *exec.ExitError

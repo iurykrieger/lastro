@@ -536,3 +536,58 @@ echo '{"hosts":{"github.com":[{"login":"iurykrieger","active":true}]}}'
 		})
 	}
 }
+
+// P-cli-help: --help and -h print the usage, exit 0 and change nothing, as in the TS and .NET CLIs.
+func TestHelpPrintsUsageAndChangesNothing(t *testing.T) {
+	root := t.TempDir()
+	dir := filepath.Join(root, ".lastro")
+	ws := []string{"--dir", dir}
+	if code, body := goCLI(t, ws, "init"); code != 0 {
+		t.Fatal(body)
+	}
+	tree := func() []string {
+		var out []string
+		filepath.WalkDir(root, func(p string, _ os.DirEntry, _ error) error { out = append(out, p); return nil })
+		return out
+	}
+	before := tree()
+	for _, flag := range []string{"--help", "-h"} {
+		code, all := goCLI(t, ws, flag)
+		if code != 0 || all["status"] != "help" || all["usage"] != usage || all["command"] != nil || !strings.Contains(usage, "--help, -h") {
+			t.Fatalf("%s: %d %v", flag, code, all)
+		}
+		for _, argv := range [][]string{{"apply", flag, "P-1"}, {flag, "apply", "P-1"}, {"apply", "P-1", flag}} {
+			code, r := goCLI(t, ws, argv...)
+			text, _ := r["usage"].(string)
+			entries := 0
+			for _, l := range strings.Split(text, "\n") {
+				if len(l) > 2 && strings.HasPrefix(l, "  ") && l[2] >= 'a' && l[2] <= 'z' {
+					entries++
+				}
+			}
+			if code != 0 || r["command"] != "apply" || entries != 1 || !strings.HasPrefix(text, "  apply <P>") || !strings.Contains(text, "--dir <path>") {
+				t.Fatalf("%v: %d %v", argv, code, r)
+			}
+		}
+		if _, r := goCLI(t, ws, "derive", flag); strings.Count(r["usage"].(string), "\n  derive ") != 2 {
+			t.Fatal(r)
+		}
+		if code, r := goCLI(t, ws, "frobnicate", flag); code != 2 || !strings.Contains(r["error"].(string), "unknown command frobnicate") {
+			t.Fatal(r)
+		}
+	}
+	if after := tree(); strings.Join(after, "\n") != strings.Join(before, "\n") {
+		t.Fatalf("the workspace changed:\n%v\n%v", before, after)
+	}
+	missing := filepath.Join(root, "missing")
+	if code, _ := goCLI(t, []string{"--dir", missing}, "apply", "--help"); code != 0 {
+		t.Fatal(code)
+	}
+	if _, err := os.Stat(missing); err == nil {
+		t.Fatal("a missing --dir was created")
+	}
+	os.WriteFile(filepath.Join(dir, "intents.json"), []byte("{}"), 0o644)
+	if code, r := goCLI(t, ws, "status", "--help"); code != 0 {
+		t.Fatal(r)
+	}
+}

@@ -21,3 +21,12 @@ sistemas.
 
 - **I-01** modify `F-review-intents-like-a-pull-request` (approved): Quando LASTRO_OPEN está definido, o hook roda o comando pelo shell do próprio sistema (cmd.exe no Windows, /bin/sh nos outros), em qualquer PATH, inclusive sem um sh no PATH; código 0 conta como navegador aberto, qualquer outro código ou falha ao rodar conta como não aberto.
 - **I-02** modify `F-review-intents-like-a-pull-request` (approved): O endereço vai como um único argumento entre aspas, no fim do comando, de modo que #, ? e & chegam intactos e não cortam a linha de comando; o comando pode começar com um executável entre aspas com espaços no caminho.
+
+## Applied
+
+- modify `F-review-intents-like-a-pull-request`
+
+Proofs:
+
+- `P-open-command-exit-code.F-review-intents-like-a-pull-request`
+- `P-open-command-address-intact.F-review-intents-like-a-pull-request`

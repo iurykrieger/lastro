@@ -1,0 +1,16 @@
+{
+  "model": "bundle_import",
+  "fields": {
+    "in.approval": "enum[\"approved\",\"forged\",\"open\"]",
+    "in.baseline": "enum[\"same\",\"changed\"]",
+    "in.force": "bool",
+    "in.local": "enum[\"none\",\"same\",\"different\"]",
+    "in.path": "enum[\"safe\",\"dotdot\",\"absolute\",\"backslash\"]",
+    "in.tamper": "enum[\"none\",\"bundle\",\"file\"]",
+    "out.idempotent": "bool",
+    "out.problems": "int[0..9]",
+    "out.refused": "bool",
+    "out.sameStage": "bool",
+    "out.untouched": "bool"
+  }
+}

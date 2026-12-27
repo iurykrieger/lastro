@@ -1,0 +1,97 @@
+{
+  "model": "setup_error_run",
+  "subject": "setup_error_run",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "thrown": "none",
+        "where": "clause"
+      },
+      "after": {
+        "verdict": "proved",
+        "setupNote": false
+      }
+    },
+    {
+      "input": {
+        "thrown": "none",
+        "where": "scenario"
+      },
+      "after": {
+        "verdict": "evidenced",
+        "setupNote": false
+      }
+    },
+    {
+      "input": {
+        "thrown": "none",
+        "where": "driven"
+      },
+      "after": {
+        "verdict": "evidenced",
+        "setupNote": false
+      }
+    },
+    {
+      "input": {
+        "thrown": "setup",
+        "where": "clause"
+      },
+      "after": {
+        "verdict": "not-run",
+        "setupNote": true
+      }
+    },
+    {
+      "input": {
+        "thrown": "setup",
+        "where": "scenario"
+      },
+      "after": {
+        "verdict": "not-run",
+        "setupNote": true
+      }
+    },
+    {
+      "input": {
+        "thrown": "setup",
+        "where": "driven"
+      },
+      "after": {
+        "verdict": "not-run",
+        "setupNote": true
+      }
+    },
+    {
+      "input": {
+        "thrown": "plain",
+        "where": "clause"
+      },
+      "after": {
+        "verdict": "proved",
+        "setupNote": false
+      }
+    },
+    {
+      "input": {
+        "thrown": "plain",
+        "where": "scenario"
+      },
+      "after": {
+        "verdict": "violated",
+        "setupNote": false
+      }
+    },
+    {
+      "input": {
+        "thrown": "plain",
+        "where": "driven"
+      },
+      "after": {
+        "verdict": "violated",
+        "setupNote": false
+      }
+    }
+  ]
+}

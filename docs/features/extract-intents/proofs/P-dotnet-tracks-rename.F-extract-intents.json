@@ -1,0 +1,25 @@
+{
+  "id": "P-dotnet-tracks-rename.F-extract-intents",
+  "slug": "dotnet-tracks-rename",
+  "name": ".NET registra renamedFrom",
+  "description": "O SDK de .NET tem o campo renamedFrom e o teste dele.",
+  "intent": "P-show-feature-renames-in-review.I-03",
+  "model": "rename_checks",
+  "subject": "rename_checks",
+  "check": {
+    "kind": "scenario",
+    "input": {
+      "check": "dotnet-tracks-rename"
+    },
+    "expect": {
+      "var": "out.holds"
+    }
+  },
+  "because": [
+    "Os SDKs de TypeScript, Go e .NET registram renamedFrom do mesmo jeito"
+  ],
+  "status": "passed",
+  "verdict": "evidenced",
+  "evidence": "empirical",
+  "language": "pt-BR"
+}

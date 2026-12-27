@@ -1,0 +1,76 @@
+{
+  "id": "P-home-lists-open-proposals-newest-first.F-serve-review-hub",
+  "slug": "home-lists-open-proposals-newest-first",
+  "name": "A página inicial lista só as propostas abertas, com link, mais recentes primeiro",
+  "description": "Uma proposta aparece na página inicial exatamente quando não está aplicada nem fechada; cada uma listada tem o link para a sua página, e as mais recentes vêm primeiro.",
+  "intent": "P-persistent-review-server.I-04",
+  "model": "hub_home",
+  "subject": "hub_home",
+  "check": {
+    "kind": "clause",
+    "ensures": {
+      "op": "and",
+      "args": [
+        {
+          "op": "iff",
+          "args": [
+            {
+              "var": "out.listed"
+            },
+            {
+              "op": "or",
+              "args": [
+                {
+                  "op": "eq",
+                  "args": [
+                    {
+                      "var": "in.status"
+                    },
+                    {
+                      "const": "open"
+                    }
+                  ]
+                },
+                {
+                  "op": "eq",
+                  "args": [
+                    {
+                      "var": "in.status"
+                    },
+                    {
+                      "const": "approved"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "op": "iff",
+          "args": [
+            {
+              "var": "out.linksToPage"
+            },
+            {
+              "var": "out.listed"
+            }
+          ]
+        },
+        {
+          "var": "out.newestFirst"
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "propostas abertas (nem aplicadas nem fechadas)",
+    "cada uma com o link para a sua página",
+    "as mais recentes primeiro"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

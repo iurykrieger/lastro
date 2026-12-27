@@ -1,0 +1,54 @@
+{
+  "id": "P-warning-out-of-stream.F-cross-check-with-rust-prover",
+  "slug": "warning-out-of-stream",
+  "name": "O aviso fica fora dos eventos do --stream",
+  "description": "Com --stream, nenhum evento intermediário traz o aviso; sem o prover ele aparece no objeto final.",
+  "intent": "P-say-the-wasm-prover-is-missing.I-03",
+  "model": "prover_warning",
+  "subject": "prover_warning",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "var": "in.stream"
+    },
+    "ensures": {
+      "op": "and",
+      "args": [
+        {
+          "op": "not",
+          "args": [
+            {
+              "var": "out.streamWarns"
+            }
+          ]
+        },
+        {
+          "op": "implies",
+          "args": [
+            {
+              "op": "not",
+              "args": [
+                {
+                  "var": "in.prover"
+                }
+              ]
+            },
+            {
+              "var": "out.warned"
+            }
+          ]
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "prove --stream",
+    "O aviso não entra nos eventos do prove --stream",
+    "aparece só no objeto JSON final"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

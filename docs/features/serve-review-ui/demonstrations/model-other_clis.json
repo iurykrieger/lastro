@@ -1,0 +1,9 @@
+{
+  "model": "other_clis",
+  "fields": {
+    "in.cli": "enum[\"go\",\"dotnet\"]",
+    "in.node": "bool",
+    "out.delegated": "bool",
+    "out.hint": "bool"
+  }
+}

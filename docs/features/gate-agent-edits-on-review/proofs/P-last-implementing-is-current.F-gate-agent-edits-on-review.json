@@ -1,0 +1,189 @@
+{
+  "id": "P-last-implementing-is-current.F-gate-agent-edits-on-review",
+  "slug": "last-implementing-is-current",
+  "name": "A proposta atual é a última em implementação, senão a última aberta",
+  "description": "Com até duas propostas abertas em cada fase, o plugin escolhe a última que libera edições e, sem nenhuma, a última aberta.",
+  "intent": "P-gate-any-implementing-proposal.I-01",
+  "model": "current_proposal",
+  "subject": "current_proposal",
+  "check": {
+    "kind": "clause",
+    "ensures": {
+      "op": "and",
+      "args": [
+        {
+          "op": "implies",
+          "args": [
+            {
+              "op": "or",
+              "args": [
+                {
+                  "op": "in",
+                  "args": [
+                    {
+                      "var": "in.first"
+                    },
+                    {
+                      "const": "implementing"
+                    },
+                    {
+                      "const": "failed"
+                    }
+                  ]
+                },
+                {
+                  "op": "in",
+                  "args": [
+                    {
+                      "var": "in.second"
+                    },
+                    {
+                      "const": "implementing"
+                    },
+                    {
+                      "const": "failed"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "op": "eq",
+              "args": [
+                {
+                  "var": "out.chosen"
+                },
+                {
+                  "op": "ite",
+                  "args": [
+                    {
+                      "op": "in",
+                      "args": [
+                        {
+                          "var": "in.second"
+                        },
+                        {
+                          "const": "implementing"
+                        },
+                        {
+                          "const": "failed"
+                        }
+                      ]
+                    },
+                    {
+                      "const": "second"
+                    },
+                    {
+                      "const": "first"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "op": "implies",
+          "args": [
+            {
+              "op": "not",
+              "args": [
+                {
+                  "op": "or",
+                  "args": [
+                    {
+                      "op": "in",
+                      "args": [
+                        {
+                          "var": "in.first"
+                        },
+                        {
+                          "const": "implementing"
+                        },
+                        {
+                          "const": "failed"
+                        }
+                      ]
+                    },
+                    {
+                      "op": "in",
+                      "args": [
+                        {
+                          "var": "in.second"
+                        },
+                        {
+                          "const": "implementing"
+                        },
+                        {
+                          "const": "failed"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "op": "eq",
+              "args": [
+                {
+                  "var": "out.chosen"
+                },
+                {
+                  "op": "ite",
+                  "args": [
+                    {
+                      "op": "neq",
+                      "args": [
+                        {
+                          "var": "in.second"
+                        },
+                        {
+                          "const": "absent"
+                        }
+                      ]
+                    },
+                    {
+                      "const": "second"
+                    },
+                    {
+                      "op": "ite",
+                      "args": [
+                        {
+                          "op": "neq",
+                          "args": [
+                            {
+                              "var": "in.first"
+                            },
+                            {
+                              "const": "absent"
+                            }
+                          ]
+                        },
+                        {
+                          "const": "first"
+                        },
+                        {
+                          "const": "none"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "o plugin trabalha sobre a última que está em implementação",
+    "Se nenhuma está em implementação, trabalha sobre a última proposta aberta"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

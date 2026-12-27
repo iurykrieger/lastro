@@ -231,7 +231,7 @@ $ LASTRO_DIR=../shop/.lastro npm run review   # any other workspace`} />
           ],
           [
             "Changes",
-            "Like a pull request's files: a side menu of the features the proposal changes, each with its intents and a dot for where its review stands. A feature shows its description before and after as a line diff, one sentence per line, and one demonstration of the whole feature once every intent has its own. An intent shows only its sentence of the feature before and after, the words of the prose it came from, its demonstrations and the actions Comment, Amend, Request changes and Approve.",
+            "Like a pull request's files: a side menu of the features the proposal changes, each with its intents and a dot for where its review stands. A feature shows its description before and after as a line diff, one sentence per line, and one demonstration of the whole feature once every intent has its own. An intent shows only its sentence of the feature before and after, the words of the prose it came from, its demonstrations and the actions Comment, Amend, Request changes and Approve. When you agree with all of it, the side menu approves every intent that waits for you, and a feature's page approves only its own, after one confirmation: rejected intents, intents another reviewer amended, those with an open thread and those of a feature whose text is stale stay out, and decisions and threads are left as they are.",
           ],
           [
             "Proofs",

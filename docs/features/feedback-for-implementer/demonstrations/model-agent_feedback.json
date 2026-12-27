@@ -1,0 +1,12 @@
+{
+  "model": "agent_feedback",
+  "fields": {
+    "in.codeOk": "bool",
+    "in.gap": "enum[\"none\",\"vacuous\",\"uncovered\"]",
+    "out.brief": "enum[\"fix\",\"all-pass\"]",
+    "out.counterexample": "bool",
+    "out.failures": "int[0..3]",
+    "out.listsGaps": "bool",
+    "out.specGaps": "int[0..5]"
+  }
+}

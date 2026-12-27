@@ -1,0 +1,9 @@
+{
+  "model": "came_back",
+  "fields": {
+    "in.moved": "bool",
+    "in.textChanged": "bool",
+    "out.saysMoved": "bool",
+    "out.showsDiff": "bool"
+  }
+}

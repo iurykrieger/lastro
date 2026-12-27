@@ -1,0 +1,40 @@
+{
+  "id": "P-add-remove-never-renamed.F-extract-intents",
+  "slug": "add-remove-never-renamed",
+  "name": "Adição e remoção nunca têm renamedFrom",
+  "description": "Uma adição ou remoção nunca guarda nome anterior.",
+  "intent": "P-show-feature-renames-in-review.I-02",
+  "model": "rename_tracking",
+  "subject": "rename_tracking",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "neq",
+      "args": [
+        {
+          "var": "in.change"
+        },
+        {
+          "const": "modify"
+        }
+      ]
+    },
+    "ensures": {
+      "op": "not",
+      "args": [
+        {
+          "var": "out.renamedFrom"
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "Uma adição ou uma remoção",
+    "nunca tem renamedFrom"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

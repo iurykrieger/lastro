@@ -26,7 +26,9 @@
       "slug": "apply-proposal",
       "name": "Apply a proposal",
       "surfaces": [],
-      "dependsOn": []
+      "dependsOn": [
+        "F-waive-regressions-not-run-here"
+      ]
     },
     {
       "id": "F-approve-reviewed-intents",
@@ -48,6 +50,28 @@
       "name": "Turn an agent's plan into a proposal",
       "surfaces": [],
       "dependsOn": []
+    },
+    {
+      "id": "F-carry-proposal-between-machines",
+      "slug": "carry-proposal-between-machines",
+      "name": "Levar uma proposta entre máquinas",
+      "surfaces": [
+        {
+          "kind": "command",
+          "name": "Exportar uma proposta",
+          "locator": "lastro export"
+        },
+        {
+          "kind": "command",
+          "name": "Importar uma proposta",
+          "locator": "lastro import"
+        }
+      ],
+      "dependsOn": [
+        "F-store-use-cases-and-proposals",
+        "F-approve-reviewed-intents",
+        "F-share-workspace-across-sdks"
+      ]
     },
     {
       "id": "F-carry-review-on-re-extraction",
@@ -174,7 +198,9 @@
       "slug": "feedback-for-implementer",
       "name": "Hand failures to whoever writes the code",
       "surfaces": [],
-      "dependsOn": []
+      "dependsOn": [
+        "F-report-proofs-not-run-here"
+      ]
     },
     {
       "id": "F-find-counterexamples",
@@ -216,7 +242,7 @@
     {
       "id": "F-gate-agent-edits-on-review",
       "slug": "gate-agent-edits-on-review",
-      "name": "Gate agent edits on review",
+      "name": "Gate an agent's code edits on reviewed intents",
       "surfaces": [],
       "dependsOn": []
     },
@@ -322,7 +348,25 @@
       "slug": "render-receipt",
       "name": "Render a receipt",
       "surfaces": [],
-      "dependsOn": []
+      "dependsOn": [
+        "F-waive-regressions-not-run-here"
+      ]
+    },
+    {
+      "id": "F-report-proofs-not-run-here",
+      "slug": "report-proofs-not-run-here",
+      "name": "Separar o que não rodou nesta máquina",
+      "surfaces": [
+        {
+          "kind": "command",
+          "name": "Provar uma proposta",
+          "locator": "lastro prove <proposal>"
+        }
+      ],
+      "dependsOn": [
+        "F-keep-proofs-in-use-cases",
+        "F-run-scenarios"
+      ]
     },
     {
       "id": "F-return-contradictions-as-decisions",
@@ -401,7 +445,13 @@
       "id": "F-run-pipeline-from-cli",
       "slug": "run-pipeline-from-cli",
       "name": "Run the pipeline from a CLI",
-      "surfaces": [],
+      "surfaces": [
+        {
+          "kind": "command",
+          "name": "ajuda do CLI",
+          "locator": "lastro --help"
+        }
+      ],
       "dependsOn": []
     },
     {
@@ -419,10 +469,41 @@
       "dependsOn": []
     },
     {
+      "id": "F-serve-review-hub",
+      "slug": "serve-review-hub",
+      "name": "Servidor de revisão persistente para todas as worktrees",
+      "surfaces": [
+        {
+          "kind": "command",
+          "name": "Iniciar o servidor persistente",
+          "locator": "lastro ui --hub"
+        },
+        {
+          "kind": "screen",
+          "name": "Página inicial com as propostas abertas de todas as worktrees",
+          "locator": "/"
+        },
+        {
+          "kind": "route",
+          "name": "Revisão de uma worktree",
+          "locator": "/w/<pasta>/"
+        }
+      ],
+      "dependsOn": [
+        "F-serve-review-ui"
+      ]
+    },
+    {
       "id": "F-serve-review-ui",
       "slug": "serve-review-ui",
       "name": "Serve the review UI from the CLI",
-      "surfaces": [],
+      "surfaces": [
+        {
+          "kind": "api",
+          "name": "Stream de atualizações ao vivo",
+          "locator": "GET /api/events"
+        }
+      ],
       "dependsOn": []
     },
     {
@@ -451,7 +532,9 @@
       "slug": "show-proof-progress-board",
       "name": "Show the proposal's progress board",
       "surfaces": [],
-      "dependsOn": []
+      "dependsOn": [
+        "F-waive-regressions-not-run-here"
+      ]
     },
     {
       "id": "F-store-use-cases-and-proposals",
@@ -515,6 +598,28 @@
       "name": "Validate the proof plan",
       "surfaces": [],
       "dependsOn": []
+    },
+    {
+      "id": "F-waive-regressions-not-run-here",
+      "slug": "waive-regressions-not-run-here",
+      "name": "Dispensar regressões que não rodaram aqui",
+      "surfaces": [
+        {
+          "kind": "command",
+          "name": "Dispensar uma regressão",
+          "locator": "lastro waive <proof> --reason <reason>"
+        },
+        {
+          "kind": "screen",
+          "name": "Página da proposta no app de revisão",
+          "locator": "/proposals/<proposal>"
+        }
+      ],
+      "dependsOn": [
+        "F-report-proofs-not-run-here",
+        "F-enforce-approval-policy",
+        "F-identify-the-reviewer"
+      ]
     },
     {
       "id": "F-write-specs-in-lsl",

@@ -1,0 +1,7 @@
+{
+  "model": "hub_tests",
+  "fields": {
+    "in.test": "enum[\"home-lists-open-proposals\",\"worktree-page-reviews\"]",
+    "out.present": "bool"
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "model": "plugin_version",
+  "fields": {
+    "in.iMajor": "int[0..1]",
+    "in.iMinor": "int[0..1]",
+    "in.iPatch": "int[0..1]",
+    "in.manifest": "enum[\"ok\",\"missing\",\"broken\"]",
+    "in.marketplace": "enum[\"string\",\"object\",\"none\"]",
+    "in.preRelease": "bool",
+    "in.rMajor": "int[0..1]",
+    "in.rMinor": "int[0..1]",
+    "in.rPatch": "int[0..1]",
+    "out.failed": "bool",
+    "out.stale": "bool"
+  }
+}

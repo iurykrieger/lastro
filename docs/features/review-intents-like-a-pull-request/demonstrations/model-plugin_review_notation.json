@@ -1,0 +1,9 @@
+{
+  "model": "plugin_review_notation",
+  "fields": {
+    "in.derived": "bool",
+    "in.replaces": "bool",
+    "out.showsDerived": "bool",
+    "out.showsReplaced": "bool"
+  }
+}

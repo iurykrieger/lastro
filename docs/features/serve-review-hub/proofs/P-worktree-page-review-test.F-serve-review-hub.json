@@ -1,0 +1,35 @@
+{
+  "id": "P-worktree-page-review-test.F-serve-review-hub",
+  "slug": "worktree-page-review-test",
+  "name": "Um teste de UI revisa uma proposta em /w/<pasta>/",
+  "description": "Os testes Playwright do app de revisão abrem a página de uma proposta pelo servidor persistente e revisam um intent ali.",
+  "intent": "P-persistent-review-server.I-03",
+  "model": "hub_tests",
+  "subject": "hub_tests",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "in.test"
+        },
+        {
+          "const": "worktree-page-reviews"
+        }
+      ]
+    },
+    "ensures": {
+      "var": "out.present"
+    },
+    "assumptions": []
+  },
+  "because": [
+    "a página de uma proposta em /w/<pasta>/#/proposals/<P>",
+    "revisar, decisões, threads, arquivos de evidência, atualização ao vivo"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

@@ -34,3 +34,12 @@ provas passam.
 
 - **I-01** modify `F-keep-proofs-in-use-cases` (approved): Todo sujeito das provas do Lastro converte o endereço file: do módulo em caminho com a conversão do Node: no Windows o caminho sai sem o drive repetido (nada de C:\C:\), e em qualquer sistema espaços e acentos saem decodificados. O comando de shell montado com o caminho do CLI leva o caminho entre aspas. As 23 provas afetadas voltam a rodar e passar no Windows, sem mudar texto nem veredito esperado.
 - **I-02** modify `F-keep-proofs-in-use-cases` (approved): Um teste do SDK, que roda em qualquer sistema (inclusive na CI em Linux), confere que nenhum sujeito do SDK TypeScript, do plugin ou do app de revisão monta caminhos pegando só a parte do caminho de um endereço file:.
+
+## Applied
+
+- modify `F-keep-proofs-in-use-cases`
+
+Proofs:
+
+- `P-subjects-use-file-url-to-path.F-keep-proofs-in-use-cases`
+- `P-guard-test-present.F-keep-proofs-in-use-cases`

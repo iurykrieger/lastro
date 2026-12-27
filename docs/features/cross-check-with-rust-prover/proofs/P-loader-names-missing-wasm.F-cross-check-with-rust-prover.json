@@ -1,0 +1,62 @@
+{
+  "id": "P-loader-names-missing-wasm.F-cross-check-with-rust-prover",
+  "slug": "loader-names-missing-wasm",
+  "name": "O carregador dos sujeitos falha com a frase do aviso",
+  "description": "Sem o arquivo WASM, o carregador do prover usado pelos sujeitos falha com a frase do aviso e não com ENOENT, e a prova que depende dele fica não executada.",
+  "intent": "P-say-the-wasm-prover-is-missing.I-04",
+  "model": "wasm_loader",
+  "subject": "wasm_loader",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "in.file"
+        },
+        {
+          "const": "missing"
+        }
+      ]
+    },
+    "ensures": {
+      "op": "and",
+      "args": [
+        {
+          "op": "not",
+          "args": [
+            {
+              "var": "out.loads"
+            }
+          ]
+        },
+        {
+          "var": "out.namesFix"
+        },
+        {
+          "op": "not",
+          "args": [
+            {
+              "var": "out.enoent"
+            }
+          ]
+        },
+        {
+          "var": "out.notRun"
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "Os sujeitos de prova do próprio Lastro que carregam o prover Rust",
+    "falham",
+    "com a mesma frase do aviso",
+    "em vez do ENOENT",
+    "a prova continua não executada"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

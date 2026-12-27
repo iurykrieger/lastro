@@ -1,0 +1,40 @@
+{
+  "name": "current_proposal",
+  "inputs": {
+    "first": {
+      "type": "enum",
+      "values": [
+        "absent",
+        "review-pending",
+        "needs-proofs",
+        "implementing",
+        "failed",
+        "passed"
+      ]
+    },
+    "second": {
+      "type": "enum",
+      "values": [
+        "absent",
+        "review-pending",
+        "needs-proofs",
+        "implementing",
+        "failed",
+        "passed"
+      ]
+    }
+  },
+  "outputs": {
+    "chosen": {
+      "type": "enum",
+      "values": [
+        "none",
+        "first",
+        "second"
+      ]
+    },
+    "allowEdit": {
+      "type": "bool"
+    }
+  }
+}

@@ -1,0 +1,61 @@
+{
+  "model": "bundle_commands",
+  "subject": "bundle_commands",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "cli": "typescript",
+        "command": "export"
+      },
+      "after": {
+        "known": true
+      }
+    },
+    {
+      "input": {
+        "cli": "typescript",
+        "command": "import"
+      },
+      "after": {
+        "known": true
+      }
+    },
+    {
+      "input": {
+        "cli": "dotnet",
+        "command": "export"
+      },
+      "after": {
+        "known": true
+      }
+    },
+    {
+      "input": {
+        "cli": "dotnet",
+        "command": "import"
+      },
+      "after": {
+        "known": true
+      }
+    },
+    {
+      "input": {
+        "cli": "go",
+        "command": "export"
+      },
+      "after": {
+        "known": true
+      }
+    },
+    {
+      "input": {
+        "cli": "go",
+        "command": "import"
+      },
+      "after": {
+        "known": true
+      }
+    }
+  ]
+}

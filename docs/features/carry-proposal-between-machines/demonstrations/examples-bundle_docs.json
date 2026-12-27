@@ -1,0 +1,23 @@
+{
+  "model": "bundle_docs",
+  "subject": "bundle_docs",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "part": "cli-section"
+      },
+      "after": {
+        "present": true
+      }
+    },
+    {
+      "input": {
+        "part": "e2e"
+      },
+      "after": {
+        "present": true
+      }
+    }
+  ]
+}

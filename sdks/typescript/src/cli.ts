@@ -36,6 +36,8 @@ import { DEFAULT_MAX_COMMITS, excerptsOf, scanRepo, type ScanOptions } from "./b
 import {
   ProposalError,
   applyProposal,
+  waiveNotRun,
+  blockingOf,
   approveProposal,
   baselineOf,
   carryProposalReview,
@@ -127,6 +129,9 @@ const USAGE = `lastro <command> [options]
                                                 (only the quotes change; checks and verdicts stay)
   show <proof-id> [--json]                      print one proof in the readable notation (from a proposal or
                                                 from a feature's proofs/); --json adds each line's quote
+  waive <proof> --reason <text> [--as <name>] [--proposal <P>]
+                                                waive a regression that could not run on this machine (not-run in
+                                                the last run), so apply can go through; --as defaults to whoami
   export [<P>] [--out <file>]                   bundle the proposal's local files (record, runs, stages, receipt,
                                                 snapshots) into one self-checking P-<slug>.lastro-bundle.json
   import <bundle> [--force]                     check a bundle (hashes, paths, approval, baseline) and write the
@@ -145,7 +150,35 @@ const USAGE = `lastro <command> [options]
 
   <P> is a proposal id (P-001, or 1) or slug; without it, the latest open proposal.
   --dir <path>          workspace (default .lastro)
-  --llm anthropic|handoff`;
+  --llm anthropic|handoff
+  --help, -h            print this usage (or one command's) and exit 0; changes nothing`;
+
+/**
+ * The usage `--help` prints: the whole of it without a command; for one, every entry of that command and the general
+ * options (the lines after the last blank one); undefined for a command the usage does not list.
+ */
+export function usageFor(usage: string, cmd?: string): string | undefined {
+  if (!cmd) return usage;
+  const lines = usage.split("\n");
+  const end = lines.lastIndexOf("");
+  const entries: string[] = [];
+  let mine = false;
+  for (const l of lines.slice(0, end)) {
+    if (/^ {2}[a-z]/.test(l)) mine = l === `  ${cmd}` || l.startsWith(`  ${cmd} `);
+    else if (!l.startsWith("   ")) mine = false;
+    if (mine) entries.push(l);
+  }
+  return entries.length ? [...entries, ...lines.slice(end)].join("\n") : undefined;
+}
+
+/** `--help` or `-h` anywhere: the usage, before anything reads or writes the workspace. */
+function help(argv: string[]): { code: number; body: Record<string, unknown> } | undefined {
+  if (!argv.includes("--help") && !argv.includes("-h")) return undefined;
+  const cmd = parse(argv.filter((a) => a !== "-h"))._[0];
+  const usage = usageFor(USAGE, cmd);
+  if (usage === undefined) return { code: 2, body: { error: `unknown command ${cmd}`, usage: USAGE } };
+  return { code: 0, body: { status: "help", usage, ...(cmd ? { command: cmd } : {}) } };
+}
 
 interface Args {
   _: string[];
@@ -153,7 +186,7 @@ interface Args {
 }
 
 /** Flags that never take a value. */
-const BOOLEAN_FLAGS = new Set(["stream", "force", "submitter-cannot-approve", "quotes", "json", "surfaces", "serve", "hub"]);
+const BOOLEAN_FLAGS = new Set(["help", "stream", "force", "submitter-cannot-approve", "quotes", "json", "surfaces", "serve", "hub"]);
 
 function parse(argv: string[]): Args {
   const out: Args = { _: [], flags: {} };
@@ -295,7 +328,8 @@ function runBody(run: ProposalRun) {
   return {
     ok: run.ok,
     enginesAgree: run.enginesAgree ?? null,
-    failures: run.outcomes.filter((x) => x.role !== "superseded" && !x.passed),
+    failures: run.outcomes.filter((x) => x.role !== "superseded" && !x.passed && x.verdict !== "not-run"),
+    notRun: run.outcomes.filter((x) => x.role !== "superseded" && x.verdict === "not-run"),
     regressions: run.regressions,
     replacedStillPass: run.replacedStillPass,
     unproved: run.unproved,
@@ -476,6 +510,8 @@ function writeReceipt(ws: Workspace, p: Proposal, features: Feature[]): string {
  * adds a warning saying its texts fell back to en-US.
  */
 export async function main(argv: string[], emit?: Emit): Promise<{ code: number; body: Record<string, unknown> }> {
+  const asked = help(argv);
+  if (asked) return asked;
   const { code, body } = await run(argv, emit);
   const ws = openWorkspace(resolve(parse(argv).flags.dir ?? ".lastro"));
   const lang = ws.language();
@@ -833,7 +869,8 @@ async function run(argv: string[], emit?: Emit): Promise<{ code: number; body: R
               passed: r.run.outcomes.filter((x) => x.role === "feature" && x.passed).map((x) => x.proof),
               failed: r.run.failed,
               regressions: r.run.regressions,
-              failures: r.run.outcomes.filter((x) => !x.passed),
+              failures: r.run.outcomes.filter((x) => !x.passed && x.verdict !== "not-run"),
+              notRun: r.run.outcomes.filter((x) => x.verdict === "not-run"),
               unproved: r.run.unproved,
               ...(r.run.note ? { note: r.run.note } : {}),
               ...(warnings ? { warnings } : {}),
@@ -883,6 +920,19 @@ async function run(argv: string[], emit?: Emit): Promise<{ code: number; body: R
       case "feedback": {
         const p = ws.proposal(rest[0]);
         return { code: p.lastRun?.ok ? 0 : 1, body: { status: "feedback", proposal: p.id, feedback: feedbackOf(p, ws.features()) } };
+      }
+      case "waive": {
+        const [proof] = rest;
+        const reason = args.flags.reason;
+        if (!proof || !reason || reason === "true") throw new Exit(2, { error: "usage: lastro waive <proof> --reason <text> [--as <name>] [--proposal <P>]" });
+        const who = args.flags.as && args.flags.as !== "true" ? args.flags.as : findReviewer().reviewer;
+        const candidates = args.flags.proposal
+          ? [ws.proposal(args.flags.proposal)]
+          : ws.proposals().filter((p) => p.status !== "applied" && p.status !== "closed" && p.lastRun?.outcomes.some((x) => x.proof === proof && x.role === "regression" && x.verdict === "not-run"));
+        if (candidates.length !== 1) throw new Exit(2, { error: candidates.length ? `${proof} did not run in several proposals (${candidates.map((p) => p.id).join(", ")}): name one with --proposal` : `no open proposal has ${proof} as a regression that did not run: name one with --proposal` });
+        const p = waiveNotRun(candidates[0]!, proof, who, reason);
+        ws.writeProposal(p);
+        return { code: 0, body: { status: "waived", proposal: p.id, waiver: p.waivers!.find((w) => w.proof === proof), blocking: blockingOf(p).map((x) => x.proof) } };
       }
       case "apply": {
         const features = ws.features();
@@ -977,8 +1027,8 @@ if (invoked) {
   const argv = process.argv.slice(2);
   const streaming = argv.includes("--stream");
   main(argv, (event) => process.stdout.write(JSON.stringify(event) + "\n")).then(({ code, body }) => {
-    const plain = body.status === "show" && !argv.includes("--json");
-    process.stdout.write((plain ? String(body.text) : streaming ? JSON.stringify({ event: "result", ...body }) : JSON.stringify(body, null, 2)) + "\n");
+    const plain = (body.status === "show" || body.status === "help") && !argv.includes("--json");
+    process.stdout.write((plain ? String(body.status === "help" ? body.usage : body.text) : streaming ? JSON.stringify({ event: "result", ...body }) : JSON.stringify(body, null, 2)) + "\n");
     process.exitCode = code;
   });
 }

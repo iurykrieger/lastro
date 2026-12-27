@@ -1,0 +1,12 @@
+{
+  "model": "not_run_list",
+  "fields": {
+    "in.own": "enum[\"pass\",\"violated\",\"notrun\"]",
+    "in.regression": "enum[\"pass\",\"violated\",\"notrun\"]",
+    "out.ok": "bool",
+    "out.ownNotRun": "bool",
+    "out.proveSeparates": "bool",
+    "out.regressionListed": "bool",
+    "out.regressionNotRun": "bool"
+  }
+}

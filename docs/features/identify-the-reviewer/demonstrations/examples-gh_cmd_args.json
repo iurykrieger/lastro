@@ -1,0 +1,34 @@
+{
+  "model": "gh_cmd_args",
+  "subject": "gh_cmd_args",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "gh": "json-active"
+      },
+      "after": {
+        "argsFixed": true,
+        "askedToken": false
+      }
+    },
+    {
+      "input": {
+        "gh": "old-text"
+      },
+      "after": {
+        "argsFixed": true,
+        "askedToken": false
+      }
+    },
+    {
+      "input": {
+        "gh": "signed-out"
+      },
+      "after": {
+        "argsFixed": true,
+        "askedToken": false
+      }
+    }
+  ]
+}

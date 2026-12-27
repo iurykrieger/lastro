@@ -1,0 +1,53 @@
+{
+  "name": "aa_batch",
+  "inputs": {
+    "status": {
+      "type": "enum",
+      "values": [
+        "proposed",
+        "approved",
+        "amended",
+        "rejected"
+      ]
+    },
+    "mine": {
+      "type": "bool"
+    },
+    "others": {
+      "type": "int",
+      "min": 0,
+      "max": 1
+    },
+    "need": {
+      "type": "int",
+      "min": 1,
+      "max": 2
+    },
+    "openThread": {
+      "type": "bool"
+    },
+    "stale": {
+      "type": "bool"
+    },
+    "reviewerIsSubmitter": {
+      "type": "bool"
+    },
+    "submitterCanApprove": {
+      "type": "bool"
+    }
+  },
+  "outputs": {
+    "approves": {
+      "type": "bool"
+    },
+    "why": {
+      "type": "enum",
+      "values": [
+        "none",
+        "amended",
+        "thread",
+        "stale"
+      ]
+    }
+  }
+}

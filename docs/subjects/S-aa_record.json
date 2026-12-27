@@ -1,0 +1,5 @@
+{
+  "name": "aa_record",
+  "module": "./apps/review/subjects/approve-all.mjs",
+  "export": "record"
+}

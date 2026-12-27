@@ -74,6 +74,9 @@ export function CliOverview() {
                                                 (only the quotes change; checks and verdicts stay)
   show <proof-id> [--json]                      print one proof in the readable notation (from a proposal or
                                                 from a feature's proofs/); --json adds each line's quote
+  waive <proof> --reason <text> [--as <name>] [--proposal <P>]
+                                                waive a regression that could not run on this machine (not-run in
+                                                the last run), so apply can go through; --as defaults to whoami
   export [<P>] [--out <file>]                   bundle the proposal's local files (record, runs, stages, receipt,
                                                 snapshots) into one self-checking P-<slug>.lastro-bundle.json
   import <bundle> [--force]                     check a bundle (hashes, paths, approval, baseline) and write the
@@ -92,7 +95,8 @@ export function CliOverview() {
 
   <P> is a proposal id (P-shipping-fee) or slug; without it, the latest open proposal.
   --dir <path>          workspace (default .lastro)
-  --llm anthropic|handoff`}
+  --llm anthropic|handoff
+  --help, -h            print this usage (or one command's) and exit 0; changes nothing`}
       />
 
       <P>
@@ -107,7 +111,7 @@ export function CliOverview() {
       <DataTable
         head={["Code", "Meaning"]}
         rows={[
-          [<C>0</C>, "done, or ok"],
+          [<C>0</C>, "done, or ok; also --help and -h, which print the usage (the whole of it, or one command's) as plain text, or as JSON with --json, and change nothing"],
           [<C>1</C>, <>not ok: review pending, decisions raised, refused (problems listed), or failing proofs (only with <C>proofs.enforcement: required</C>)</>],
           [<C>2</C>, "usage error or failure (the JSON has an error field)"],
           [<C>3</C>, <>an LLM answer is needed (see <A to="cli/llm">LLM handoff</A>)</>],
@@ -375,7 +379,11 @@ $ lastro-go prove P-shipping-fee --cmd "python3 decide.py" --prover ./target/rel
       </P>
 
       <H2>feedback</H2>
-      <P>Prints the failures of the proposal's last run (its proofs and the regressions) as a brief for whoever writes the code. Exit 1 while there are failures.</P>
+      <P>
+        Prints the failures of the proposal's last run (its proofs and the regressions) as a brief for whoever writes the code. Exit 1 while there are failures.
+        Proofs that could not run on this machine (verdict <C>not-run</C>, with the note that says why) come in a section of their own, apart from the
+        violated ones: they are not a failure of the code. <C>prove</C> lists them in <C>notRun</C>, apart from <C>failures</C>.
+      </P>
       <Code lang="json" title="stdout" code={OUT.feedback} />
 
       <H2>apply</H2>
@@ -383,9 +391,26 @@ $ lastro-go prove P-shipping-fee --cmd "python3 decide.py" --prover ./target/rel
         Runs only when the proposal is approved, its baseline still matches the features, and its last run passed every proof, new and regression. It writes
         each feature the proposal adds or changes (creating the folder of an added one), deletes the whole folder of a removed one, writes each proof into its feature's{" "}
         <C>proofs/</C> as a regression test, deletes the superseded proofs' files
-        and records the proposal in each feature's <C>history</C>. Features still without proofs are reported as <C>unproved</C>; they do not block it.
+        and records the proposal in each feature's <C>history</C>. Features still without proofs are reported as <C>unproved</C>; they do not block it. A
+        regression that did not run here blocks it too, unless a reviewer waived it; the refusal names the violated proofs apart from the ones that did not run.
       </P>
       <Code lang="json" title="lastro apply P-shipping-fee · stdout" code={OUT.applied} />
+
+      <H2>waive</H2>
+      <P>
+        A subject or a driver that cannot run on a machine (a missing toolchain, file or build) throws <C>SetupError</C> (any error named{" "}
+        <C>LastroSetupError</C>): every proof it backs ends <C>not-run</C> with the note <C>setup: …</C>, never <C>violated</C>. When the only failures of the
+        last run are regressions that did not run here, a reviewer can waive each one with a reason, and <C>apply</C> goes through. The reviewer is{" "}
+        <C>--as</C>, by default the one <C>whoami</C> finds; the submitter only when the policy lets the submitter approve, and never an agent. Only a
+        regression whose verdict in the last run is <C>not-run</C> can be waived, never a proposal's own proof. The waiver records who, why and when, outside
+        the approval; the next <C>prove</C> drops it once the regression runs again. A waived proof is never counted as proved or evidenced: the receipt lists
+        it as not run here, with who waived it and why. The review app has the same action next to each regression that did not run.
+      </P>
+      <Code
+        lang="json"
+        title="lastro waive P-members-free.F-charge-shipping --reason &quot;runs on CI&quot; · stdout"
+        code={`{\n  "status": "waived",\n  "proposal": "P-shipping-fee",\n  "waiver": {\n    "proof": "P-members-free.F-charge-shipping",\n    "by": "iurykrieger",\n    "reason": "runs on CI",\n    "at": "2026-12-14T12:00:00.000Z"\n  },\n  "blocking": []\n}`}
+      />
 
       <H2>Carry a proposal to another machine</H2>
       <P>
@@ -425,7 +450,8 @@ $ lastro import ship.lastro-bundle.json          # on the other machine, same co
       <P>
         Prints the reviewer Lastro would use on this machine, its picture and where the name came from, as <C>{"{ reviewer, avatar, source }"}</C>. The
         GitHub CLI is a required dependency, so the reviewer is the account signed in to it: the active github.com account in <C>gh auth status</C>{" "}
-        (<C>github</C>), with its login as the name and its GitHub avatar as the picture. Without one, the reviewer is git's <C>user.name</C> (<C>git</C>),
+        (<C>github</C>), with its login as the name and its GitHub avatar as the picture. On Windows, the <C>gh</C> it runs is the one your terminal
+        would: the first PATH folder holding <C>gh</C> with a PATHEXT extension, so a <C>gh.cmd</C> shim counts. Without one, the reviewer is git's <C>user.name</C> (<C>git</C>),
         and the review app draws the name's initials. <C>LASTRO_REVIEWER</C>, when set, overrides both (<C>env</C>), for tests and CI only. With none, the
         source is <C>none</C>: the review app says to run <C>gh auth login</C> and refuses review actions. No email address and no token is ever asked for,
         printed or recorded. An agent's name (claude, codex, agent, assistant, ai, bot) is printed as found, and the review app refuses every action under it.{" "}

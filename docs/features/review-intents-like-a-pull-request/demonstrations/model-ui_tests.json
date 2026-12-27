@@ -1,0 +1,7 @@
+{
+  "model": "ui_tests",
+  "fields": {
+    "in.test": "enum[\"plugin-opens-once\",\"plugin-system-browser\",\"plugin-falls-back\",\"review-app-on-lastro-ui\"]",
+    "out.present": "bool"
+  }
+}

@@ -1,0 +1,59 @@
+{
+  "model": "not_run_reports",
+  "subject": "not_run_reports",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "regression": "violated",
+        "waived": false
+      },
+      "after": {
+        "feedbackNotRun": false,
+        "feedbackFix": true,
+        "receiptNotRun": false,
+        "receiptWaived": false,
+        "receiptProved": false
+      }
+    },
+    {
+      "input": {
+        "regression": "violated",
+        "waived": true
+      },
+      "after": {
+        "feedbackNotRun": false,
+        "feedbackFix": true,
+        "receiptNotRun": false,
+        "receiptWaived": false,
+        "receiptProved": false
+      }
+    },
+    {
+      "input": {
+        "regression": "notrun",
+        "waived": false
+      },
+      "after": {
+        "feedbackNotRun": true,
+        "feedbackFix": false,
+        "receiptNotRun": true,
+        "receiptWaived": false,
+        "receiptProved": false
+      }
+    },
+    {
+      "input": {
+        "regression": "notrun",
+        "waived": true
+      },
+      "after": {
+        "feedbackNotRun": true,
+        "feedbackFix": false,
+        "receiptNotRun": true,
+        "receiptWaived": true,
+        "receiptProved": false
+      }
+    }
+  ]
+}

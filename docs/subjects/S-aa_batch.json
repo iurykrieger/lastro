@@ -1,0 +1,5 @@
+{
+  "name": "aa_batch",
+  "module": "./apps/review/subjects/approve-all.mjs",
+  "export": "batch"
+}

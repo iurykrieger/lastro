@@ -1,7 +1,7 @@
 // The plugin's edit gate as a subject Lastro can prove (model docs/models/M-edit_gate.json): the real phaseOf and
 // allowsCodeEdits from scripts/lib.mjs, on a proposal built from the model's inputs.
 import { existsSync, readFileSync } from "node:fs";
-import { allowsCodeEdits, phaseOf, shellQuote } from "../scripts/lib.mjs";
+import { allowsCodeEdits, currentOf, phaseOf, shellQuote } from "../scripts/lib.mjs";
 
 export function editGate({ approved, proofs, run, stale }) {
   const proposal = {
@@ -104,4 +104,33 @@ const QUOTE_TESTS = {
 
 export function dirQuoteTests({ test }) {
   return { present: existsSync(PLUGIN_TESTS) && QUOTE_TESTS[test].test(readFileSync(PLUGIN_TESTS, "utf8")) };
+}
+
+// Which open proposal the plugin works on (model current_proposal): the real currentOf from scripts/lib.mjs, on up to
+// two open proposals in list order, each built in the given phase ("absent" leaves it out).
+const PHASED = {
+  "review-pending": {},
+  "needs-proofs": { hash: "sha256:x" },
+  implementing: { hash: "sha256:x", proofs: [{ id: "PF-01" }] },
+  failed: { hash: "sha256:x", proofs: [{ id: "PF-01" }], lastRun: { ok: false } },
+  passed: { hash: "sha256:x", proofs: [{ id: "PF-01" }], lastRun: { ok: true } },
+};
+
+export function currentProposal({ first, second }) {
+  const open = [["first", first], ["second", second]].filter(([, phase]) => phase !== "absent").map(([id, phase]) => ({ id, ...PHASED[phase] }));
+  const chosen = currentOf(open, { dirty: false, proposalHash: null });
+  return { chosen: chosen?.id ?? "none", allowEdit: !!chosen && allowsCodeEdits(phaseOf(chosen)) };
+}
+
+// The tests the proposal asks for (model current_proposal_tests): the plugin's, and the lastro-board mod's.
+const BOARD_TESTS = new URL("../../lastro-board/tests/board.test.tsx", import.meta.url);
+const CHOICE_TESTS = {
+  "plugin-choice": [PLUGIN_TESTS, /test\("the current proposal is the last one that allows code edits, else the last open one"[\s\S]*?proposalHash: "sha256:A"/],
+  "plugin-end-to-end": [PLUGIN_TESTS, /test\("an approved proposal keeps edits open while a later one is in review"[\s\S]*?renderBoard\(s\), \/P-shipping-fee\/[\s\S]*?handle\("Stop"/],
+  "board-mod-choice": [BOARD_TESTS, /test\('the board shows the proposal being implemented, not a later one in review'/],
+};
+
+export function currentProposalTests({ test }) {
+  const [file, re] = CHOICE_TESTS[test];
+  return { present: existsSync(file) && re.test(readFileSync(file, "utf8")) };
 }

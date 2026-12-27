@@ -1,0 +1,7 @@
+{
+  "model": "bundle_docs",
+  "fields": {
+    "in.part": "enum[\"cli-section\",\"e2e\"]",
+    "out.present": "bool"
+  }
+}

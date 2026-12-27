@@ -1,0 +1,9 @@
+{
+  "model": "hub_home",
+  "fields": {
+    "in.status": "enum[\"open\",\"approved\",\"applied\",\"closed\"]",
+    "out.linksToPage": "bool",
+    "out.listed": "bool",
+    "out.newestFirst": "bool"
+  }
+}

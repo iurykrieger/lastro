@@ -1,0 +1,55 @@
+{
+  "model": "hub_routes",
+  "subject": "hub_routes",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "route": "app"
+      },
+      "after": {
+        "sameAsSingleServer": true
+      }
+    },
+    {
+      "input": {
+        "route": "workspace"
+      },
+      "after": {
+        "sameAsSingleServer": true
+      }
+    },
+    {
+      "input": {
+        "route": "review"
+      },
+      "after": {
+        "sameAsSingleServer": true
+      }
+    },
+    {
+      "input": {
+        "route": "files"
+      },
+      "after": {
+        "sameAsSingleServer": true
+      }
+    },
+    {
+      "input": {
+        "route": "events"
+      },
+      "after": {
+        "sameAsSingleServer": true
+      }
+    },
+    {
+      "input": {
+        "route": "health"
+      },
+      "after": {
+        "sameAsSingleServer": true
+      }
+    }
+  ]
+}

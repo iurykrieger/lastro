@@ -2,10 +2,12 @@
   "id": "F-use-sdk-in-typescript-dotnet-go",
   "slug": "use-sdk-in-typescript-dotnet-go",
   "name": "Use Lastro from TypeScript, .NET or Go",
-  "description": "Three SDKs expose the same pipeline (propose against the features, review with threads, pending, derive, returnDecisions, prove with the regression run, apply, gap review) with the same entities (feature, proposal, intent, proof), wire format, canonical hashes, seeded sampling, verdicts, receipts and prompts. Cross-check tests compare the .NET and Go reports and hashes with the TypeScript SDK, and all three with the Rust prover, on the reference login and its planted bugs. The .NET and Go SDKs render every proof to the same readable notation as the TypeScript SDK, byte for byte, and their cross-check tests compare it for every proof in this repository. Every public type, function and field that said use case says feature, with no aliases.",
+  "description": "Três SDKs expõem o mesmo pipeline (propose contra as features, review com threads, pending, derive, returnDecisions, prove com a execução de regressão, apply, revisão de lacunas) com as mesmas entidades (feature, proposta, intent, prova), formato de fio, hashes canônicos, amostragem com semente, vereditos, receipts e prompts. Testes de cross-check comparam os relatórios e hashes do .NET e do Go com a SDK TypeScript, e os três com o prover Rust, no login de referência e nos seus bugs plantados. As SDKs .NET e Go renderizam cada prova na mesma notação legível da SDK TypeScript, byte a byte, e os seus testes de cross-check comparam isso para cada prova deste repositório. Quando o build ou os testes de uma CLI Go ou .NET não começam, a mensagem diz o comando e a causa (por exemplo, \"go is not on PATH\"); quando começa e falha, traz a saída de erro do compilador. Sem a toolchain na máquina, as provas de paridade lançam o erro de setup com esse motivo, em vez de dizer que as saídas diferem. No Windows, as provas de paridade e os testes de workspace compartilhado do .NET acham o repositório, o Node e os executáveis no PATH (com as extensões do Windows) e leem a saída do Node em UTF-8, e passam como no Linux. Todo tipo, função e campo público que dizia use case diz feature, sem aliases.",
   "history": [
     "P-use-cases-proposals-intents-proofs",
     "P-readable-proof-notation",
-    "P-features-replace-use-cases"
-  ]
+    "P-features-replace-use-cases",
+    "P-parity-proofs-say-why-they-did-not-run"
+  ],
+  "language": "pt-BR"
 }

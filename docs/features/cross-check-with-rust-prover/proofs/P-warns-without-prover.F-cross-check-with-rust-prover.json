@@ -1,0 +1,41 @@
+{
+  "id": "P-warns-without-prover.F-cross-check-with-rust-prover",
+  "slug": "warns-without-prover",
+  "name": "Sem o prover, prove e regress avisam",
+  "description": "Sem o prover Rust compilado, prove, prove --features e regress devolvem warnings com a frase que manda rodar npm run wasm.",
+  "intent": "P-say-the-wasm-prover-is-missing.I-01",
+  "model": "prover_warning",
+  "subject": "prover_warning",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "not",
+      "args": [
+        {
+          "var": "in.prover"
+        }
+      ]
+    },
+    "ensures": {
+      "op": "and",
+      "args": [
+        {
+          "var": "out.warned"
+        },
+        {
+          "var": "out.namesFix"
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "Sem o prover Rust compilado",
+    "devolvem no objeto JSON final um campo warnings",
+    "o comando que resolve é npm run wasm"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

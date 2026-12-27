@@ -1,0 +1,38 @@
+{
+  "name": "not_run_list",
+  "inputs": {
+    "own": {
+      "type": "enum",
+      "values": [
+        "pass",
+        "violated",
+        "notrun"
+      ]
+    },
+    "regression": {
+      "type": "enum",
+      "values": [
+        "pass",
+        "violated",
+        "notrun"
+      ]
+    }
+  },
+  "outputs": {
+    "ok": {
+      "type": "bool"
+    },
+    "regressionNotRun": {
+      "type": "bool"
+    },
+    "ownNotRun": {
+      "type": "bool"
+    },
+    "regressionListed": {
+      "type": "bool"
+    },
+    "proveSeparates": {
+      "type": "bool"
+    }
+  }
+}

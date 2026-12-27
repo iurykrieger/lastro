@@ -1,0 +1,26 @@
+{
+  "name": "ui_quotes",
+  "inputs": {
+    "cli": {
+      "type": "enum",
+      "values": [
+        "dotnet",
+        "go"
+      ]
+    },
+    "spacedDir": {
+      "type": "bool"
+    },
+    "spacedScript": {
+      "type": "bool"
+    }
+  },
+  "outputs": {
+    "delegated": {
+      "type": "bool"
+    },
+    "reused": {
+      "type": "bool"
+    }
+  }
+}

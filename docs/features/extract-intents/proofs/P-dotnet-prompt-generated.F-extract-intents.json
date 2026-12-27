@@ -1,0 +1,25 @@
+{
+  "id": "P-dotnet-prompt-generated.F-extract-intents",
+  "slug": "dotnet-prompt-generated",
+  "name": "O prompt do .NET tem a regra",
+  "description": "O prompt gerado do .NET traz a mesma regra do nome.",
+  "intent": "P-show-feature-renames-in-review.I-01",
+  "model": "rename_checks",
+  "subject": "rename_checks",
+  "check": {
+    "kind": "scenario",
+    "input": {
+      "check": "dotnet-prompt-generated"
+    },
+    "expect": {
+      "var": "out.holds"
+    }
+  },
+  "because": [
+    "O pedido de extração diz ao LLM"
+  ],
+  "status": "passed",
+  "verdict": "evidenced",
+  "evidence": "empirical",
+  "language": "pt-BR"
+}

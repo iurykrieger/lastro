@@ -1,0 +1,39 @@
+{
+  "id": "P-open-command-exit-code.F-review-intents-like-a-pull-request",
+  "slug": "open-command-exit-code",
+  "name": "LASTRO_OPEN abre pelo código de saída, com ou sem sh",
+  "description": "Com ou sem um sh no PATH, qualquer endereço e qualquer comando, o hook conta o navegador como aberto exatamente quando o comando de LASTRO_OPEN termina com código 0.",
+  "intent": "P-open-command-without-sh.I-01",
+  "model": "open_command",
+  "subject": "open_command",
+  "check": {
+    "kind": "clause",
+    "ensures": {
+      "op": "iff",
+      "args": [
+        {
+          "var": "out.opened"
+        },
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "in.exit"
+            },
+            {
+              "const": "zero"
+            }
+          ]
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "código 0 conta como navegador aberto, qualquer outro código ou falha ao rodar conta como não aberto"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

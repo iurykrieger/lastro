@@ -58,6 +58,9 @@ public static class Cli
           show <proof-id> [--json]                      print one proof in the readable notation (from a proposal or
                                                         from a feature's proofs/); --json adds each line's quote
           feedback <P>                                  the last run's failures, as a brief for whoever writes the code
+          waive <proof> --reason <text> [--as <name>] [--proposal <P>]
+                                                        waive a regression that could not run on this machine (not-run in
+                                                        the last run), so apply can go through; --as defaults to whoami
           export [<P>] [--out <file>]                   bundle the proposal's local files (record, runs, stages, receipt,
                                                         snapshots) into one self-checking P-<slug>.lastro-bundle.json
           import <bundle> [--force]                     check a bundle (hashes, paths, approval, baseline) and write the
@@ -73,7 +76,41 @@ public static class Cli
           <P> is a proposal id (P-001, or 1) or slug; without it, the latest open proposal.
           --dir <path>          workspace (default .lastro)
           --llm anthropic|handoff
+          --help, -h            print this usage (or one command's) and exit 0; changes nothing
         """;
+
+    /// <summary>
+    /// The usage <c>--help</c> prints: the whole of it without a command; for one, every entry of that command and the
+    /// general options (the lines after the last blank one); null for a command the usage does not list. As the TS CLI.
+    /// </summary>
+    public static string? UsageFor(string usage, string? cmd)
+    {
+        if (cmd is null) return usage;
+        var lines = usage.Split('\n');
+        var end = Array.LastIndexOf(lines, "");
+        var entries = new List<string>();
+        var mine = false;
+        foreach (var l in lines[..end])
+        {
+            if (l.Length > 2 && l.StartsWith("  ", StringComparison.Ordinal) && l[2] is >= 'a' and <= 'z')
+                mine = l == $"  {cmd}" || l.StartsWith($"  {cmd} ", StringComparison.Ordinal);
+            else if (!l.StartsWith("   ", StringComparison.Ordinal)) mine = false;
+            if (mine) entries.Add(l);
+        }
+        return entries.Count > 0 ? string.Join("\n", entries.Concat(lines[end..])) : null;
+    }
+
+    /// <summary><c>--help</c> or <c>-h</c> anywhere: the usage, before anything reads or writes the workspace.</summary>
+    private static (int Code, JsonObject Body)? Help(string[] argv)
+    {
+        if (!argv.Contains("--help") && !argv.Contains("-h")) return null;
+        var cmd = Parse([.. argv.Where(a => a != "-h")]).Positional.FirstOrDefault();
+        var usage = UsageFor(Usage, cmd);
+        if (usage is null) return (2, Obj(("error", $"unknown command {cmd}"), ("usage", Usage)));
+        var body = Obj(("status", "help"), ("usage", usage));
+        if (cmd is not null) body["command"] = cmd;
+        return (0, body);
+    }
 
     public sealed class ExitException(int code, JsonObject body) : Exception(body["error"]?.ToString() ?? body["status"]?.ToString() ?? code.ToString(CultureInfo.InvariantCulture))
     {
@@ -82,7 +119,7 @@ public static class Cli
     }
 
     /// <summary>Flags that never take a value.</summary>
-    private static readonly HashSet<string> BooleanFlags = new(StringComparer.Ordinal) { "stream", "force", "submitter-cannot-approve", "quotes", "json" };
+    private static readonly HashSet<string> BooleanFlags = new(StringComparer.Ordinal) { "help", "stream", "force", "submitter-cannot-approve", "quotes", "json" };
 
     /// <summary>One <c>prove --stream</c> progress event every this many runs of the code, as in the TS CLI.</summary>
     public const int StreamProgressEvery = 100;
@@ -523,8 +560,9 @@ public static class Cli
                 if (Git(root, "status", "--porcelain") is { } st && st.Trim() != "") line["dirty"] = true;
             }
             var r = LastroJson.ToNode(run)!.AsObject();
-            foreach (var k in new[] { "ok", "outcomes", "regressions", "replacedStillPass", "unproved", "enginesAgree" })
+            foreach (var k in new[] { "ok", "outcomes", "regressions", "notRun", "replacedStillPass", "unproved", "enginesAgree" })
                 if (r[k] is { } v) line[k] = v.DeepClone();
+                else if (k == "notRun") line[k] = new JsonArray();
             System.IO.File.AppendAllText(path, JsJson.Stringify(line) + "\n");
         }
 
@@ -664,7 +702,8 @@ public static class Cli
 
     private static JsonObject RunBody(ProposalRun run) => Obj(
         ("ok", run.Ok), ("enginesAgree", run.EnginesAgree is { } ea ? JsonValue.Create(ea) : null),
-        ("failures", LastroJson.ToNode(run.Outcomes.Where(x => x.Role != "superseded" && !x.Passed).ToList())),
+        ("failures", LastroJson.ToNode(run.Outcomes.Where(x => x.Role != "superseded" && !x.Passed && x.Verdict != "not-run").ToList())),
+        ("notRun", LastroJson.ToNode(run.Outcomes.Where(x => x.Role != "superseded" && x.Verdict == "not-run").ToList())),
         ("regressions", Strings(run.Regressions)), ("replacedStillPass", Strings(run.ReplacedStillPass)), ("unproved", Strings(run.Unproved)));
 
     private static ProofSetup Setup(Config cfg)
@@ -736,12 +775,31 @@ public static class Cli
         var command = Environment.GetEnvironmentVariable("LASTRO_NODE_CLI");
         if (string.IsNullOrEmpty(command)) command = "npx --yes lastro";
         var windows = OperatingSystem.IsWindows();
-        var psi = new ProcessStartInfo(windows ? "cmd" : "sh") { RedirectStandardOutput = true, UseShellExecute = false };
-        psi.ArgumentList.Add(windows ? "/c" : "-c");
-        psi.ArgumentList.Add($"{command} {line}");
+        var psi = new ProcessStartInfo(windows ? "cmd" : "sh") { RedirectStandardOutput = !windows, UseShellExecute = false };
+        // Windows: the server the TS CLI starts inherits every inheritable handle, so a pipe would stay open until it
+        // stops; its answer goes to a file instead. The line goes verbatim, not through ArgumentList, whose MSVC
+        // quoting turns the inner quotes into \", which cmd does not understand. With /s, cmd strips only the pair
+        // around the whole line (as Node's shell: true does).
+        var answer = windows ? Path.GetTempFileName() : null;
+        if (windows) psi.Arguments = $"/d /s /c \"{command} {line} > \"{answer}\"\"";
+        else
+        {
+            psi.ArgumentList.Add("-c");
+            psi.ArgumentList.Add($"{command} {line}");
+        }
         using var proc = Process.Start(psi) ?? throw new ExitException(2, Obj(("error", $"`{command} {line}` did not start"), ("hint", hint)));
-        var output = await proc.StandardOutput.ReadToEndAsync().ConfigureAwait(false);
-        await proc.WaitForExitAsync().ConfigureAwait(false);
+        string output;
+        if (answer is not null)
+        {
+            await proc.WaitForExitAsync().ConfigureAwait(false);
+            output = File.ReadAllText(answer);
+            File.Delete(answer);
+        }
+        else
+        {
+            output = await proc.StandardOutput.ReadToEndAsync().ConfigureAwait(false);
+            await proc.WaitForExitAsync().ConfigureAwait(false);
+        }
         JsonObject? body;
         try
         {
@@ -771,6 +829,7 @@ public static class Cli
     /// </summary>
     public static async Task<(int Code, JsonObject Body)> RunAsync(string[] argv, Action<JsonObject>? emit = null)
     {
+        if (Help(argv) is { } help) return help;
         var (code, body) = await RunCommandAsync(argv, emit).ConfigureAwait(false);
         var ws = new Workspace(Path.GetFullPath(Parse(argv).Flags.GetValueOrDefault("dir") ?? ".lastro"));
         // Each unknown key of .lastro.yaml, then the language fallback, join the answer's warnings.
@@ -1098,7 +1157,8 @@ public static class Cli
                     var body = Obj(("status", run.Ok ? "passed" : "failed"), ("ok", run.Ok), ("enginesAgree", run.EnginesAgree is { } ea ? JsonValue.Create(ea) : null),
                         ("passed", Strings(run.Outcomes.Where(x => x.Role == "feature" && x.Passed).Select(x => x.Proof))),
                         ("failed", Strings(run.Failed)), ("regressions", Strings(run.Regressions)),
-                        ("failures", new JsonArray([.. run.Outcomes.Where(x => !x.Passed).Select(x => LastroJson.ToNode(x))])),
+                        ("failures", new JsonArray([.. run.Outcomes.Where(x => !x.Passed && x.Verdict != "not-run").Select(x => LastroJson.ToNode(x))])),
+                        ("notRun", new JsonArray([.. run.Outcomes.Where(x => x.Verdict == "not-run").Select(x => LastroJson.ToNode(x))])),
                         ("unproved", Strings(run.Unproved)));
                     if (run.Note is { } note) body["note"] = note;
                     return (ExitFor(run.Ok, cfg.Enforcement), With(body, ProverWarnings(rust)));
@@ -1219,6 +1279,21 @@ public static class Cli
                     appliedBody["receipt"] = receipt;
                     return (0, appliedBody);
                 }
+                case "waive":
+                {
+                    var proof = Arg(rest, 0);
+                    var reason = args.Flags.GetValueOrDefault("reason");
+                    if (proof is null || reason is null || reason == "true") throw new ExitException(2, Obj(("error", "usage: lastro waive <proof> --reason <text> [--as <name>] [--proposal <P>]")));
+                    var who = args.Flags.GetValueOrDefault("as") is { } a && a != "true" ? a : Reviewer.Find().Reviewer;
+                    var candidates = args.Flags.GetValueOrDefault("proposal") is { } named
+                        ? [ws.Proposal(named)]
+                        : ws.All().Where(p => p.Status is not "applied" and not "closed" && p.LastRun?.Outcomes.Any(x => x.Proof == proof && x.Role == "regression" && x.Verdict == "not-run") == true).ToList();
+                    if (candidates.Count != 1)
+                        throw new ExitException(2, Obj(("error", candidates.Count > 0 ? $"{proof} did not run in several proposals ({string.Join(", ", candidates.Select(p => p.Id))}): name one with --proposal" : $"no open proposal has {proof} as a regression that did not run: name one with --proposal")));
+                    var waived = Proposals.WaiveNotRun(candidates[0], proof, who, reason);
+                    ws.WriteProposal(waived);
+                    return (0, Obj(("status", "waived"), ("proposal", waived.Id), ("waiver", LastroJson.ToNode(waived.Waivers!.First(w => w.Proof == proof))), ("blocking", Strings(Proposals.BlockingOf(waived).Select(x => x.Proof)))));
+                }
                 case "export":
                 {
                     var p = ws.Proposal(Arg(rest, 0));
@@ -1335,6 +1410,7 @@ public static class Program
             Console.Out.Write(JsJson.Stringify(result) + "\n");
         }
         else if (body["status"]?.ToString() == "show" && !argv.Contains("--json")) Console.Out.Write(body["text"]?.ToString() + "\n");
+        else if (body["status"]?.ToString() == "help" && !argv.Contains("--json")) Console.Out.Write(body["usage"]?.ToString() + "\n");
         else Console.Out.Write(JsJson.Stringify(body, indent: 2) + "\n");
         return code;
     }

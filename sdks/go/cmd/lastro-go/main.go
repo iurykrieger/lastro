@@ -82,6 +82,9 @@ const usage = `lastro-go <command> [options]
   show <proof-id> [--json]                      print one proof in the readable notation (from a proposal or
                                                 from a feature's proofs/); --json adds each line's quote
   feedback <P>                                  the last run's failures, as a brief for whoever writes the code
+  waive <proof> --reason <text> [--as <name>] [--proposal <P>]
+                                                waive a regression that could not run on this machine (not-run in
+                                                the last run), so apply can go through; --as defaults to whoami
   export [<P>] [--out <file>]                   bundle the proposal's local files (record, runs, stages, receipt,
                                                 snapshots) into one self-checking P-<slug>.lastro-bundle.json
   import <bundle> [--force]                     check a bundle (hashes, paths, approval, baseline) and write the
@@ -871,7 +874,7 @@ func (w workspace) appendRun(p lastro.Proposal, run lastro.ProposalRun) error {
 		}
 	}
 	line = append(line, kv{"ok", run.OK}, kv{"outcomes", nonNil(run.Outcomes)}, kv{"regressions", nonNil(run.Regressions)},
-		kv{"replacedStillPass", nonNil(run.ReplacedStillPass)}, kv{"unproved", nonNil(run.Unproved)})
+		kv{"notRun", nonNil(run.NotRun)}, kv{"replacedStillPass", nonNil(run.ReplacedStillPass)}, kv{"unproved", nonNil(run.Unproved)})
 	if run.EnginesAgree != nil {
 		line = append(line, kv{"enginesAgree", *run.EnginesAgree})
 	}
@@ -1063,9 +1066,11 @@ func orNull(r json.RawMessage) any {
 }
 
 func runBody(run lastro.ProposalRun) []kv {
-	failures := []lastro.ProofOutcome{}
+	failures, notRun := []lastro.ProofOutcome{}, []lastro.ProofOutcome{}
 	for _, x := range run.Outcomes {
-		if x.Role != "superseded" && !x.Passed {
+		if x.Role != "superseded" && x.Verdict == "not-run" {
+			notRun = append(notRun, x)
+		} else if x.Role != "superseded" && !x.Passed {
 			failures = append(failures, x)
 		}
 	}
@@ -1073,7 +1078,7 @@ func runBody(run lastro.ProposalRun) []kv {
 	if run.EnginesAgree != nil {
 		agree = *run.EnginesAgree
 	}
-	return []kv{{"ok", run.OK}, {"enginesAgree", agree}, {"failures", failures}, {"regressions", nonNil(run.Regressions)},
+	return []kv{{"ok", run.OK}, {"enginesAgree", agree}, {"failures", failures}, {"notRun", notRun}, {"regressions", nonNil(run.Regressions)},
 		{"replacedStillPass", nonNil(run.ReplacedStillPass)}, {"unproved", nonNil(run.Unproved)}}
 }
 
@@ -1949,12 +1954,14 @@ func dispatch(ctx context.Context, a args, emit emitter) (int, obj, error) {
 					return 0, nil, err
 				}
 			}
-			passed, failures := []string{}, []lastro.ProofOutcome{}
+			passed, failures, notRun := []string{}, []lastro.ProofOutcome{}, []lastro.ProofOutcome{}
 			for _, x := range run.Outcomes {
 				if x.Role == "feature" && x.Passed {
 					passed = append(passed, x.Proof)
 				}
-				if !x.Passed {
+				if x.Verdict == "not-run" {
+					notRun = append(notRun, x)
+				} else if !x.Passed {
 					failures = append(failures, x)
 				}
 			}
@@ -1966,7 +1973,7 @@ func dispatch(ctx context.Context, a args, emit emitter) (int, obj, error) {
 			if run.EnginesAgree != nil {
 				agree = *run.EnginesAgree
 			}
-			body := obj{{"status", status}, {"ok", run.OK}, {"enginesAgree", agree}, {"passed", passed}, {"failed", run.Failed}, {"regressions", run.Regressions}, {"failures", failures}, {"unproved", run.Unproved}}
+			body := obj{{"status", status}, {"ok", run.OK}, {"enginesAgree", agree}, {"passed", passed}, {"failed", run.Failed}, {"regressions", run.Regressions}, {"failures", failures}, {"notRun", notRun}, {"unproved", run.Unproved}}
 			if run.Note != "" {
 				body = append(body, kv{"note", run.Note})
 			}
@@ -2166,6 +2173,68 @@ func dispatch(ctx context.Context, a args, emit emitter) (int, obj, error) {
 		}
 		return 0, obj{{"status", "applied"}, {"proposal", p.ID}, {"written", nonNil(applied.Written)}, {"removed", nonNil(applied.Removed)},
 			{"baseline", applied.Baseline}, {"unproved", unproved}, {"receipt", receipt}}, nil
+
+	case "waive":
+		if len(rest) == 0 || a.flags["reason"] == "" || a.flags["reason"] == "true" {
+			return 2, obj{{"error", "usage: lastro waive <proof> --reason <text> [--as <name>] [--proposal <P>]"}}, nil
+		}
+		proof := rest[0]
+		who := a.flags["as"]
+		if who == "" || who == "true" {
+			who = lastro.FindReviewer(lastro.ReviewerContext{}).Reviewer
+		}
+		var candidates []lastro.Proposal
+		if named := a.flags["proposal"]; named != "" {
+			p, err := ws.proposal(named)
+			if err != nil {
+				return 0, nil, err
+			}
+			candidates = []lastro.Proposal{p}
+		} else {
+			all, err := ws.proposals()
+			if err != nil {
+				return 0, nil, err
+			}
+			for _, p := range all {
+				if p.Status == "applied" || p.Status == "closed" || p.LastRun == nil {
+					continue
+				}
+				for _, x := range p.LastRun.Outcomes {
+					if x.Proof == proof && x.Role == "regression" && x.Verdict == "not-run" {
+						candidates = append(candidates, p)
+						break
+					}
+				}
+			}
+		}
+		if len(candidates) != 1 {
+			if len(candidates) == 0 {
+				return 2, obj{{"error", fmt.Sprintf("no open proposal has %s as a regression that did not run: name one with --proposal", proof)}}, nil
+			}
+			ids := []string{}
+			for _, p := range candidates {
+				ids = append(ids, p.ID)
+			}
+			return 2, obj{{"error", fmt.Sprintf("%s did not run in several proposals (%s): name one with --proposal", proof, strings.Join(ids, ", "))}}, nil
+		}
+		p, err := lastro.WaiveNotRun(candidates[0], proof, who, a.flags["reason"], "")
+		if err != nil {
+			return 0, nil, err
+		}
+		if err := ws.writeProposal(p); err != nil {
+			return 0, nil, err
+		}
+		var waiver lastro.Waiver
+		for _, w := range p.Waivers {
+			if w.Proof == proof {
+				waiver = w
+			}
+		}
+		blocking := []string{}
+		for _, x := range lastro.BlockingOf(p) {
+			blocking = append(blocking, x.Proof)
+		}
+		return 0, obj{{"status", "waived"}, {"proposal", p.ID}, {"waiver", waiver}, {"blocking", blocking}}, nil
 
 	case "export":
 		p, err := ws.proposal(arg(rest, 0))

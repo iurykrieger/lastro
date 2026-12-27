@@ -361,6 +361,7 @@ export const PT_BR: Record<string, string> = {
   "{n} threads are open": "{n} threads abertas",
   "A demonstration its kinds require is missing": "Falta uma demonstração que os seus kinds exigem",
   "Features and intents": "Features e intents",
+  "Features this intent affects": "Features que esta intent afeta",
   "This proposal changes no feature.": "Esta proposta não muda nenhuma feature.",
   "{n} demonstration needs setup": "{n} demonstração precisa de configuração",
   "{n} demonstrations need setup": "{n} demonstrações precisam de configuração",

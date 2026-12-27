@@ -28,7 +28,7 @@ export function Dot({ tone, label }: { tone: Tone; label: string }) {
 }
 
 /** One row of a side menu: a link, highlighted when it is the selected item. */
-export function MenuLink({ href, selected, nested, children, testId }: { href: string; selected: boolean; nested?: boolean; children: ReactNode; testId?: string }) {
+export function MenuLink({ href, selected, nested, className, children, testId }: { href: string; selected: boolean; nested?: boolean; className?: string; children: ReactNode; testId?: string }) {
   return (
     <a
       href={href}
@@ -38,6 +38,7 @@ export function MenuLink({ href, selected, nested, children, testId }: { href: s
         "flex min-w-0 items-center gap-2 rounded-md px-2 py-1.5 text-sm hover:bg-accent",
         nested && "pl-6 text-muted-foreground hover:text-foreground",
         selected && "bg-accent font-medium text-foreground",
+        className,
       )}
     >
       {children}

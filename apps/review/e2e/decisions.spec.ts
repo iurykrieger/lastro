@@ -24,14 +24,51 @@ test.beforeEach(() => {
   writeFileSync(FILE, JSON.stringify(p, null, 2));
 });
 
-test("the side menu lists every intent once and then every feature once, whatever is selected", async ({ page }) => {
+const ENTRIES = { "P-002.I-01": ["F-001", "F-003"], "P-002.I-02": ["F-001"], "P-002.I-03": ["F-003"] };
+
+test("the side menu lists every intent once with the features it affects inside, and no separate list of features", async ({ page }) => {
   for (const at of ["", "/F-003", "/F-003/I-01"]) {
     await page.goto(`#/proposals/P-002/features${at}`);
-    const rows = page.locator('[data-testid="menu-intent"], [data-testid="menu-feature"]');
-    await expect(rows).toHaveCount(5);
-    expect(await rows.evaluateAll((all) => all.map((x) => x.getAttribute("data-intent") ?? x.getAttribute("data-feature")))).toEqual(["P-002.I-01", "P-002.I-02", "P-002.I-03", "F-001", "F-003"]);
-    await expect(page.getByTestId("side-menu").getByRole("heading")).toHaveText(["Intents", "Features"]);
-    await expect(page.getByTestId("side-menu").locator('[aria-current="page"]')).toHaveCount(1);
+    const entries = page.getByTestId("menu-entry");
+    await expect(entries).toHaveCount(3);
+    const listed = await entries.evaluateAll((all) => all.map((e) => [e.getAttribute("data-intent"), [...e.querySelectorAll('[data-testid="menu-feature"]')].map((f) => f.getAttribute("data-feature"))]));
+    expect(Object.fromEntries(listed)).toEqual(ENTRIES);
+    // Every feature row is inside an intent, visible without opening anything, and indented under its name.
+    await expect(page.getByTestId("side-menu").getByTestId("menu-feature")).toHaveCount(4);
+    for (const row of await page.getByTestId("menu-feature").all()) await expect(row).toBeVisible();
+    await expect(page.getByTestId("side-menu").getByRole("heading")).toHaveText(["Intents"]);
+  }
+  const x = (id: string) => page.getByTestId("menu-entry").first().getByTestId(id).first().getByTestId("menu-name").evaluate((e) => e.getBoundingClientRect().left);
+  expect(await x("menu-feature")).toBeGreaterThanOrEqual(await x("menu-intent"));
+});
+
+test("a feature opens its page from inside an intent and is marked in every intent that affects it", async ({ page }) => {
+  await page.goto("#/proposals/P-002/features/F-001/I-01");
+  const marked = page.getByTestId("side-menu").locator('[aria-current="page"]');
+  await expect(marked).toHaveCount(1);
+  await page.locator('[data-testid="menu-entry"][data-intent="P-002.I-01"] [data-testid="menu-feature"][data-feature="F-003"]').getByRole("link").click();
+  await expect(page).toHaveURL(/#\/proposals\/P-002\/features\/F-003$/);
+  await expect(page.getByTestId("feature-view")).toHaveAttribute("data-feature", "F-003");
+  await expect(marked).toHaveCount(2);
+  for (const intent of ["P-002.I-01", "P-002.I-03"]) {
+    await expect(page.locator(`[data-testid="menu-entry"][data-intent="${intent}"] [data-testid="menu-feature"][data-feature="F-003"] a`)).toHaveAttribute("aria-current", "page");
+  }
+});
+
+test("a long name in the side menu takes two lines, never three, and keeps the whole name in its title", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 }); // the menu beside the content, in its narrow column
+  const long = "Free shipping over a threshold that depends on the country, on the season, on the customer's plan and on the weight of everything in the cart";
+  const p = JSON.parse(readFileSync(FILE, "utf8"));
+  p.intents[0].name = long;
+  p.features[0].name = long;
+  writeFileSync(FILE, JSON.stringify(p, null, 2));
+  await page.goto("#/proposals/P-002/features/F-003/I-03");
+  const entry = page.getByTestId("menu-entry").first();
+  for (const row of ["menu-intent", "menu-feature"]) {
+    const name = entry.getByTestId(row).first().getByTestId("menu-name");
+    await expect(name).toHaveAttribute("title", new RegExp(`^${long}`));
+    const lines = await name.evaluate((e) => Math.round(e.getBoundingClientRect().height / parseFloat(getComputedStyle(e).lineHeight)));
+    expect(lines).toBe(2);
   }
 });
 

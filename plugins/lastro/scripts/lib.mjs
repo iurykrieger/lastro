@@ -26,7 +26,7 @@ export const DEFAULTS = {
   dir: ".lastro",
   /** Shell command that builds the code under proof before proving (optional). */
   build: null,
-  /** The arguments after `lastro prove`, e.g. "dist/fee.js --export shippingFee" (required to prove). */
+  /** The arguments after `lastro prove`, e.g. "dist/fee.js --export shippingFee". Without it, none: the CLI proves the subjects in config.json. */
   prove: null,
   /** true: the hooks run (code edits wait for an approved proposal, proofs run on Stop, the board shows); false: the plugin does nothing. */
   enabled: true,

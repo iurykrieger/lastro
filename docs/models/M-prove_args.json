@@ -1,0 +1,33 @@
+{
+  "name": "prove_args",
+  "inputs": {
+    "field": {
+      "type": "enum",
+      "values": [
+        "absent",
+        "empty",
+        "set"
+      ]
+    },
+    "subjects": {
+      "type": "bool"
+    }
+  },
+  "outputs": {
+    "ran": {
+      "type": "bool"
+    },
+    "extraArgs": {
+      "type": "bool"
+    },
+    "block": {
+      "type": "bool"
+    },
+    "cliError": {
+      "type": "bool"
+    },
+    "noProveCommand": {
+      "type": "bool"
+    }
+  }
+}

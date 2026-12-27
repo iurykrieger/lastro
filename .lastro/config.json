@@ -176,6 +176,10 @@
       "module": "./plugins/lastro/subjects/hooks.mjs",
       "export": "stopHook"
     },
+    "prove_args": {
+      "module": "./plugins/lastro/subjects/hooks.mjs",
+      "export": "proveArgs"
+    },
     "edit_marks_stale": {
       "module": "./plugins/lastro/subjects/hooks.mjs",
       "export": "editMarksStale"

@@ -30,7 +30,8 @@ test("four tabs, each at its own address, and a header that says who wants to ch
 test("the side menu lists the features with their intents and dots, and counts what this reviewer reviewed", async ({ page }) => {
   await page.goto(`http://localhost:${REVIEWER_PORTS.bruno}/#/proposals/P-002/features`);
   await expect(page.getByTestId("reviewer")).toHaveText("bruno");
-  await expect(page.getByTestId("menu-feature")).toHaveCount(2);
+  // One row for each feature an intent affects, inside the intent.
+  await expect(page.getByTestId("menu-feature")).toHaveCount(3);
   await expect(page.getByTestId("reviewed-count")).toContainText("You reviewed 0 of 3 intents");
   const entry = page.locator('[data-testid="menu-intent"][data-intent="P-002.I-01"]');
   await expect(entry.getByRole("img")).toHaveAttribute("data-tone", "amber");

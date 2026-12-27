@@ -1,0 +1,31 @@
+{
+  "model": "mn_ui_tests",
+  "subject": "mn_ui_tests",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "test": "nested"
+      },
+      "after": {
+        "present": true
+      }
+    },
+    {
+      "input": {
+        "test": "marked"
+      },
+      "after": {
+        "present": true
+      }
+    },
+    {
+      "input": {
+        "test": "two-lines"
+      },
+      "after": {
+        "present": true
+      }
+    }
+  ]
+}

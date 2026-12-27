@@ -1,4 +1,4 @@
-import { useMemo, type ReactNode } from "react";
+import { useMemo } from "react";
 import { CircleX, Hourglass } from "lucide-react";
 import { affectOf, affectsOf, type ProofEntry, type Proposal, type ProposalIntent, type FeatureChange } from "@lastro/sdk";
 import { Button } from "@lastro/ui/components/ui/button";
@@ -162,18 +162,6 @@ function FeatureView({ p, c }: { p: Proposal; c: FeatureChange }) {
   );
 }
 
-/** One titled list of the side menu. */
-function MenuGroup({ id, title, children }: { id: string; title: string; children: ReactNode }) {
-  return (
-    <section aria-labelledby={id} data-testid={id}>
-      <h2 id={id} className="type-label px-2 pb-1 uppercase tracking-wide">
-        {title}
-      </h2>
-      <ul className="grid grid-cols-[minmax(0,1fr)] gap-0.5">{children}</ul>
-    </section>
-  );
-}
-
 /** The selected intent (P-compose-demonstrations-by-kind): one card, and nothing below it. */
 function IntentView({ p, it, proofs }: { p: Proposal; it: ProposalIntent; proofs: Map<string, ProofEntry> }) {
   const changes = useMemo(
@@ -202,7 +190,7 @@ function IntentView({ p, it, proofs }: { p: Proposal; it: ProposalIntent; proofs
   );
 }
 
-/** The Changes tab (P-024): a side menu of the proposal's intents and then the features it changes, each once, and the selected one. */
+/** The Changes tab (P-024): a side menu of the proposal's intents, each with the features it affects inside, and the selected one. */
 export function ChangesTab({ p, uc, intent, proofs }: { p: Proposal; uc?: string; intent?: string; proofs: Map<string, ProofEntry> }) {
   const tx = useTx();
   const { reviewer } = useWorkspace();
@@ -238,42 +226,56 @@ export function ChangesTab({ p, uc, intent, proofs }: { p: Proposal; uc?: string
           {plural(setupCount, "{n} demonstration needs setup", "{n} demonstrations need setup")}
         </p>
       )}
-      <MenuGroup id="menu-intents" title={t("Intents")}>
-        {p.intents.map((i) => {
-          const tone = toneOf(p, i, reviewer);
-          const lacks = lacksRequired(i.kinds, (demoSet?.demonstrations ?? []).filter((d) => d.intent === i.id));
-          return (
-            <li key={i.id} data-testid="menu-intent" data-intent={i.id}>
-              <MenuLink href={href(featurePath(p, i.feature, i.id))} selected={it?.id === i.id}>
-                <Dot tone={tone} label={t(TONE_LABEL[tone])} />
-                <span className="min-w-0 flex-1 truncate" title={i.name}>
-                  {tx(i.name)}
-                </span>
-                {lacks && (
-                  <span className="shrink-0" data-testid="missing-required" title={t("A demonstration its kinds require is missing")}>
-                    <CircleX className="size-3.5 text-red-600" aria-hidden />
-                    <span className="sr-only">{t("A demonstration its kinds require is missing")}</span>
-                  </span>
-                )}
-                <IdPill id={shortId(i.id)} />
-              </MenuLink>
-            </li>
-          );
-        })}
-      </MenuGroup>
-      <MenuGroup id="menu-features" title={t("Features")}>
-        {p.features.map((f) => (
-          <li key={f.feature} data-testid="menu-feature" data-feature={f.feature}>
-            <MenuLink href={href(featurePath(p, f.feature))} selected={!it && f.feature === c?.feature}>
-              <span className="min-w-0 flex-1 truncate" title={`${f.name} (${f.feature})`}>
-                {tx(f.name)}
-              </span>
-              {/* F-<slug> only repeats the name and would cut it short: it stays in the row's title. */}
-              {/^F-\d+$/.test(f.feature) && <IdPill id={f.feature} />}
-            </MenuLink>
-          </li>
-        ))}
-      </MenuGroup>
+      <section aria-labelledby="menu-intents">
+        <h2 id="menu-intents" className="type-label px-2 pb-1 uppercase tracking-wide">
+          {t("Intents")}
+        </h2>
+        <ul className="grid grid-cols-[minmax(0,1fr)] gap-1.5">
+          {p.intents.map((i) => {
+            const tone = toneOf(p, i, reviewer);
+            const lacks = lacksRequired(i.kinds, (demoSet?.demonstrations ?? []).filter((d) => d.intent === i.id));
+            return (
+              <li key={i.id} data-testid="menu-entry" data-intent={i.id}>
+                <div data-testid="menu-intent" data-intent={i.id}>
+                  <MenuLink href={href(featurePath(p, i.feature, i.id))} selected={it?.id === i.id} className="items-start">
+                    <span className="flex h-5 shrink-0 items-center">
+                      <Dot tone={tone} label={t(TONE_LABEL[tone])} />
+                    </span>
+                    <span className="line-clamp-2 min-w-0 flex-1 break-words" title={tx(i.name)} data-testid="menu-name">
+                      {tx(i.name)}
+                    </span>
+                    {lacks && (
+                      <span className="flex h-5 shrink-0 items-center" data-testid="missing-required" title={t("A demonstration its kinds require is missing")}>
+                        <CircleX className="size-3.5 text-red-600" aria-hidden />
+                        <span className="sr-only">{t("A demonstration its kinds require is missing")}</span>
+                      </span>
+                    )}
+                    <IdPill id={shortId(i.id)} />
+                  </MenuLink>
+                </div>
+                <ul className="grid grid-cols-[minmax(0,1fr)]" aria-label={t("Features this intent affects")}>
+                  {affectsOf(i).map((a) => {
+                    const f = p.features.find((x) => x.feature === a.feature);
+                    return (
+                      f && (
+                        <li key={f.feature} data-testid="menu-feature" data-feature={f.feature}>
+                          <MenuLink href={href(featurePath(p, f.feature))} selected={!it && f.feature === c?.feature} nested className="items-start py-1 pl-[26px] text-xs">
+                            <span className="line-clamp-2 min-w-0 flex-1 break-words" title={`${tx(f.name)} (${f.feature})`} data-testid="menu-name">
+                              {tx(f.name)}
+                            </span>
+                            {/* F-<slug> only repeats the name and would cut it short: it stays in the row's title. */}
+                            {/^F-\d+$/.test(f.feature) && <IdPill id={f.feature} />}
+                          </MenuLink>
+                        </li>
+                      )
+                    );
+                  })}
+                </ul>
+              </li>
+            );
+          })}
+        </ul>
+      </section>
     </>
   );
 

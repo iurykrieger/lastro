@@ -1,0 +1,43 @@
+{
+  "id": "P-feature-marked-tests.F-review-the-features-a-proposal-changes",
+  "slug": "feature-marked-tests",
+  "name": "A feature aberta fica marcada em toda intent",
+  "description": "O teste Playwright verifica que clicar numa feature abre a página dela e a marca em todas as intents em que aparece.",
+  "intent": "P-features-inside-intents-menu.I-01",
+  "model": "mn_ui_tests",
+  "subject": "mn_ui_tests",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "in.test"
+        },
+        {
+          "const": "marked"
+        }
+      ]
+    },
+    "ensures": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "out.present"
+        },
+        {
+          "const": true
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "Clicar numa feature abre a página dela, a mesma de hoje",
+    "ela fica marcada em todas as intents em que aparece"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

@@ -572,6 +572,10 @@
       "module": "./sdks/typescript/subjects/docs.mjs",
       "export": "repoDocs"
     },
+    "cli_help": {
+      "module": "./sdks/typescript/subjects/cli.mjs",
+      "export": "cliHelp"
+    },
     "plan_slug": {
       "module": "./plugins/lastro/subjects/hooks.mjs",
       "export": "planSlug"

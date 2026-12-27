@@ -1,0 +1,5 @@
+{
+  "name": "gate_enforcement",
+  "module": "./plugins/lastro/subjects/config.mjs",
+  "export": "gateEnforcement"
+}

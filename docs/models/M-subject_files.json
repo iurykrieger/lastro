@@ -1,0 +1,38 @@
+{
+  "name": "subject_files",
+  "inputs": {
+    "existing": {
+      "type": "int",
+      "min": 0,
+      "max": 2
+    },
+    "via": {
+      "type": "enum",
+      "values": [
+        "init",
+        "apply"
+      ]
+    }
+  },
+  "outputs": {
+    "files": {
+      "type": "int",
+      "min": 0,
+      "max": 3
+    },
+    "named": {
+      "type": "bool"
+    },
+    "othersChanged": {
+      "type": "bool"
+    },
+    "read": {
+      "type": "int",
+      "min": 0,
+      "max": 3
+    },
+    "inYaml": {
+      "type": "bool"
+    }
+  }
+}

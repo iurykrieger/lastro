@@ -1,7 +1,0 @@
-{
-  "cli": "node sdks/typescript/dist/src/cli.js",
-  "build": "npm run build -w lastro",
-  "enabled": true,
-  "allow": [],
-  "maxIterations": 5
-}

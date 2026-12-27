@@ -27,5 +27,5 @@ export function requiredDemonstrations(kinds?: readonly string[]): Demonstration
   return DEMONSTRATION_KINDS.filter((k) => want.has(k));
 }
 
-/** The folder of the repository's demonstration guides, relative to its root, when .lastro/config.json names none. */
+/** The folder of the repository's demonstration guides, relative to its root, when .lastro.yaml names none. */
 export const DEFAULT_GUIDES_FOLDER = "docs/demonstrations";

@@ -1,0 +1,5 @@
+{
+  "name": "pr_intent_sentence",
+  "module": "./sdks/typescript/subjects/demonstrate.mjs",
+  "export": "intentSentence"
+}

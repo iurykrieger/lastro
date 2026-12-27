@@ -1,0 +1,5 @@
+{
+  "name": "release_workflow",
+  "module": "./plugins/lastro/subjects/release.mjs",
+  "export": "releaseWorkflow"
+}

@@ -1,0 +1,19 @@
+{
+  "model": "apply_unpassed",
+  "fields": {
+    "in.level": "enum[\"warn\",\"none\"]",
+    "in.proof": "enum[\"passed\",\"failed\",\"not-run\"]",
+    "in.provedLater": "bool",
+    "in.regressionFails": "bool",
+    "out.afterProve": "enum[\"regression\",\"pending\"]",
+    "out.countsProved": "bool",
+    "out.listed": "bool",
+    "out.mdLevel": "bool",
+    "out.mdLists": "bool",
+    "out.receiptLevel": "bool",
+    "out.receiptLists": "bool",
+    "out.regressionKept": "bool",
+    "out.runsAsRegression": "bool",
+    "out.status": "enum[\"regression\",\"pending\"]"
+  }
+}

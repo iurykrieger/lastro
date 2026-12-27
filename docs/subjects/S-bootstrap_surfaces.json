@@ -1,0 +1,5 @@
+{
+  "name": "bootstrap_surfaces",
+  "module": "./sdks/typescript/subjects/runtime.mjs",
+  "export": "bootstrapSurfaces"
+}

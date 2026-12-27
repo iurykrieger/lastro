@@ -153,7 +153,7 @@ export function RuntimeStateMachines() {
         </li>
         <li>
           A larger space is first proved by SMT induction: the invariant holds initially and every step preserves it. That counts as proved, with the method
-          named (<C>smt-induction</C>). The solver is the one in <C>.lastro/config.json</C> under <C>smt</C> (<C>{`{"command": "z3 -in", "timeoutMs": 10000}`}</C>).
+          named (<C>smt-induction</C>). The solver is the one in <C>.lastro.yaml</C> under <C>smt</C> (<C>command: z3 -in</C> and <C>timeoutMs: 10000</C>).
         </li>
         <li>
           Only when the solver cannot decide is it explored by 200 random walks of up to 50 steps with a fixed seed: <strong>evidenced</strong>, never proved.
@@ -184,34 +184,39 @@ export function RuntimeStateMachines() {
 // Drivers
 // ---------------------------------------------------------------------------
 
-const WEB = `"drivers": {
-  "screen": {
-    "webdriver": "http://localhost:9515",
-    "capabilities": { "browserName": "chrome", "goog:chromeOptions": { "args": ["--headless=new"] } },
-    "baseUrl": "http://localhost:5173"
-  }
-}`;
+const WEB = `drivers:
+  screen:
+    webdriver: http://localhost:9515
+    capabilities:
+      browserName: chrome
+      "goog:chromeOptions":
+        args: [--headless=new]
+    baseUrl: http://localhost:5173`;
 
-const APPIUM = `"drivers": {
-  "screen": {
-    "appium": "http://localhost:4723",
-    "capabilities": {
-      "platformName": "Android",
-      "appium:automationName": "UiAutomator2",
-      "appium:app": "./app/build/outputs/apk/debug/app-debug.apk"
-    }
-  }
-}
-// iOS: "platformName": "iOS", "appium:automationName": "XCUITest", "appium:app": "./build/App.app"`;
+const APPIUM = `drivers:
+  screen:
+    appium: http://localhost:4723
+    capabilities:
+      platformName: Android
+      "appium:automationName": UiAutomator2
+      "appium:app": ./app/build/outputs/apk/debug/app-debug.apk
+# iOS: platformName: iOS, "appium:automationName": XCUITest, "appium:app": ./build/App.app`;
 
-const HTTP = `"drivers": {
-  "api": { "baseUrl": "http://localhost:3000", "headers": { "authorization": "Bearer test-token" } },
-  "command": { "process": true, "cwd": "." },
-  "data": { "command": "node scripts/schema.mjs" },
-  "timeoutMs": 30000
-}`;
+const HTTP = `drivers:
+  api:
+    baseUrl: http://localhost:3000
+    headers:
+      authorization: Bearer test-token
+  command:
+    process: true
+    cwd: .
+  data:
+    command: node scripts/schema.mjs
+  timeoutMs: 30000`;
 
-const JSONLINES = `"drivers": { "screen": { "jsonlines": "node drivers/tui.mjs" } }
+const JSONLINES = `drivers:
+  screen:
+    jsonlines: node drivers/tui.mjs
 
 -> {"open": {"kind": "screen", "locator": "/chats"}}   <- {"ok": true}
 -> {"act": {"type": "click", "target": "#send"}}       <- {"observed": {...}, "screenshot": "<base64 PNG>"}
@@ -240,7 +245,7 @@ export function RuntimeDrivers() {
       <H1>Drivers</H1>
       <Lead>
         A driver runs the application through one of its surfaces, over the protocols the market already uses. Lastro ships no browser, device or Appium server:
-        you name yours in <C>.lastro/config.json</C> under <C>drivers</C>.
+        you name yours in <C>.lastro.yaml</C> under <C>drivers</C>.
       </Lead>
 
       <DataTable
@@ -260,11 +265,11 @@ export function RuntimeDrivers() {
 
       <div data-setup="web">
       <H2>Web</H2>
-      <Code lang="json" title=".lastro/config.json" code={WEB} />
+      <Code lang="yaml" title=".lastro.yaml" code={WEB} />
       </div>
       <div data-setup="appium">
       <H2>Android and iOS with Appium</H2>
-      <Code lang="json" title=".lastro/config.json" code={APPIUM} />
+      <Code lang="yaml" title=".lastro.yaml" code={APPIUM} />
       </div>
       <div data-setup="http">
       <H2>HTTP, commands and data</H2>
@@ -272,7 +277,7 @@ export function RuntimeDrivers() {
         <C>data</C> is a command that prints the structure of the application's data as JSON (<C>{`{"tables": {...}}`}</C> or a JSON Schema): the data snapshot
         of <A to="runtime/evidence">before and after evidence</A>.
       </P>
-      <Code lang="json" title=".lastro/config.json" code={HTTP} />
+      <Code lang="yaml" title=".lastro.yaml" code={HTTP} />
       </div>
       <div data-setup="jsonlines">
       <H2>JSON lines</H2>

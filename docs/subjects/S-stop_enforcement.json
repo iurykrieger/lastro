@@ -1,0 +1,5 @@
+{
+  "name": "stop_enforcement",
+  "module": "./plugins/lastro/subjects/config.mjs",
+  "export": "stopEnforcement"
+}

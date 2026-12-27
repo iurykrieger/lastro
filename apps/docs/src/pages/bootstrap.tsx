@@ -83,7 +83,7 @@ $ lastro bootstrap --as ana`} />
         <Step title="Apply">
           <P>
             <C>lastro apply</C> writes each feature to its folder in <C>docs/features/</C> and its proofs into the folder's <C>proofs/</C> as regression tests, and adds the proposal's models to <C>docs/models/</C> and its subjects
-            to <C>.lastro/config.json</C>. From then on, every proposal is read against them and every change re-runs their proofs.
+            to <C>docs/subjects/</C>. From then on, every proposal is read against them and every change re-runs their proofs.
           </P>
         </Step>
       </Steps>
@@ -114,7 +114,7 @@ $ lastro bootstrap --as ana`} />
         rows={[
           [<C>origin</C>, "proposal", <>{`{ kind: "bootstrap", head, digest, scope }`}: the commit and the digest hash the survey read</>],
           [<C>grounds</C>, "intent", <>files, tests (<C>file::name</C>) and full commit hashes, and a confidence: high, medium or low</>],
-          [<C>setup</C>, "proposal", <>models added to <C>docs/models/</C> and subjects to <C>.lastro/config.json</C> at apply</>],
+          [<C>setup</C>, "proposal", <>models added to <C>docs/models/</C> and subjects to <C>docs/subjects/</C> at apply</>],
         ]}
       />
 

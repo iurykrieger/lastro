@@ -1,0 +1,5 @@
+{
+  "name": "proposal_status",
+  "module": "./sdks/typescript/subjects/proposals.mjs",
+  "export": "proposalStatus"
+}

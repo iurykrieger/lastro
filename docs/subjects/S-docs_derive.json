@@ -1,0 +1,5 @@
+{
+  "name": "docs_derive",
+  "module": "./sdks/typescript/subjects/docs.mjs",
+  "export": "docsDerive"
+}

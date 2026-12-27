@@ -1,0 +1,33 @@
+{
+  "name": "config_errors",
+  "inputs": {
+    "problem": {
+      "type": "enum",
+      "values": [
+        "none",
+        "unknown-key",
+        "bad-value",
+        "bad-yaml"
+      ]
+    }
+  },
+  "outputs": {
+    "exit": {
+      "type": "int",
+      "min": 0,
+      "max": 3
+    },
+    "warned": {
+      "type": "bool"
+    },
+    "namesKey": {
+      "type": "bool"
+    },
+    "listsValues": {
+      "type": "bool"
+    },
+    "ran": {
+      "type": "bool"
+    }
+  }
+}

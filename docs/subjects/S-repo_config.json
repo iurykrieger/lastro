@@ -1,0 +1,5 @@
+{
+  "name": "repo_config",
+  "module": "./sdks/typescript/subjects/config.mjs",
+  "export": "repoConfig"
+}

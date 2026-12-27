@@ -21,9 +21,10 @@ public static class Cli
         lastro <command> [options]
 
           init [--model <model.json>] [--subject <assembly.dll>#<Namespace.Type.Method>] [--approvals N] [--submitter-cannot-approve] [--language <tag>]
-                                                        start a .lastro/ workspace (or add a model to it)
-          config language [<tag>]                       print or set the project's language (BCP 47: en-US, pt-BR...);
-                                                        Lastro's texts and the AI steps use it
+                                                        write .lastro.yaml and start the workspace (or add a model to it)
+          config [<key> [<value>]]                      print the configuration of .lastro.yaml, or one key, or set one:
+                                                        language (BCP 47: en-US, pt-BR...), review.approvals, review.submitterCanApprove,
+                                                        proofs.enforcement (required, warn, none)
           propose <prose-file> [--section <heading>] [--as <submitter>] [--proposal <P>]
                                                         create a proposal and extract its intents against the features;
                                                         --proposal re-extracts an existing one and keeps its review
@@ -171,6 +172,9 @@ public static class Cli
     private static JsonArray Strings(IEnumerable<string> xs) => new([.. xs.Select(x => (JsonNode)JsonValue.Create(x)!)]);
 
     /// <summary>The <c>warnings</c> of prove and regress: that lastro-prove was not found, when it was not.</summary>
+    /// <summary>A run's exit code: 1 only when proofs failed under the required enforcement level.</summary>
+    private static int ExitFor(bool ok, string level) => ok || level != "required" ? 0 : 1;
+
     private static JsonObject ProverWarnings(RustProver? rust) => rust is null ? Obj(("warnings", Strings([RustProver.Missing]))) : new JsonObject();
 
     private static JsonObject With(JsonObject head, JsonObject tail)
@@ -192,17 +196,19 @@ public static class Cli
         /// <summary>Every model name in config order, with the raw JSON of state machines.</summary>
         public List<string> Order { get; } = [];
         public Dictionary<string, JsonNode> Raw { get; } = new(StringComparer.Ordinal);
-        /// <summary>The config's other keys (drivers, smt...) as written.</summary>
-        public JsonObject Rest { get; } = [];
-        public JsonObject? Drivers => Rest["drivers"] as JsonObject;
+        /// <summary>.lastro.yaml as read and validated, without defaults (the TS <c>ProjectConfig</c>).</summary>
+        public JsonObject Project { get; set; } = [];
+        public JsonObject? Drivers => Project["drivers"] as JsonObject;
         /// <summary>The folder of the repository's demonstration guides (P-025), relative to its root: <c>demonstrations.guides</c>, else <c>&lt;docs&gt;/demonstrations</c>.</summary>
         public string GuidesFolder =>
-            Rest["demonstrations"]?["guides"] is JsonValue g && g.TryGetValue<string>(out var s) ? s
-            : Rest["docs"] is JsonValue d && d.TryGetValue<string>(out var docs) ? $"{docs}/demonstrations"
+            Project["demonstrations"]?["guides"] is JsonValue g && g.TryGetValue<string>(out var s) ? s
+            : Project["docs"] is JsonValue d && d.TryGetValue<string>(out var docs) ? $"{docs}/demonstrations"
             : IntentKinds.DefaultGuidesFolder;
-        /// <summary>The TS CLI's <c>{module, export}</c> entries, as written.</summary>
+        /// <summary>The TS CLI's <c>{module, export}</c> entries, from docs/subjects/S-&lt;name&gt;.json in file-name order.</summary>
         public JsonObject Subjects { get; set; } = [];
         public ProposalPolicy Review { get; set; } = new();
+        /// <summary><c>proofs.enforcement</c>: required, warn or none (required when unset).</summary>
+        public string Enforcement { get; set; } = "required";
     }
 
     internal sealed class Workspace(string dir)
@@ -211,15 +217,29 @@ public static class Cli
 
         public string File(params string[] parts) => Path.Combine([Dir, .. parts]);
 
-        public bool Exists => System.IO.File.Exists(File("config.json"));
+        /// <summary>The project's configuration, .lastro.yaml next to .lastro/ (P-essential-config-in-lastro-yaml).</summary>
+        public string ConfigPath => Path.Combine(Root, ProjectConfig.File);
+
+        public bool Exists => System.IO.File.Exists(ConfigPath);
 
         public List<string> Legacy() => LegacyFiles.Where(f => System.IO.File.Exists(File(f))).ToList();
 
+        /// <summary>.lastro.yaml as read and validated, with its warnings (empty when there is none). A bad file throws <see cref="ConfigException"/>.</summary>
+        public (JsonObject Config, List<string> Warnings) Project() =>
+            Exists ? ProjectConfig.Read(System.IO.File.ReadAllText(ConfigPath)) : ([], []);
+
+        /// <summary>The warnings .lastro.yaml gives (each unknown key); none when it is missing or invalid.</summary>
+        public List<string> ConfigWarnings()
+        {
+            try { return Project().Warnings; }
+            catch (ConfigException) { return []; }
+        }
+
         public Config Config()
         {
-            if (!Exists) throw new ExitException(2, Obj(("error", $"no workspace at {Dir}: run `lastro init --model model.json`")));
-            var raw = JsonNode.Parse(System.IO.File.ReadAllText(File("config.json"))) as JsonObject ?? [];
-            var c = new Config();
+            if (!Exists) throw new ExitException(2, Obj(("error", $"no workspace at {Root}: run `lastro init`")));
+            var raw = Project().Config;
+            var c = new Config { Project = raw };
             // The models live one per file in docs/models/M-<name>.json, in file-name order.
             foreach (var f in JsonFiles(Doc("models")).Where(f => f.StartsWith("M-", StringComparison.Ordinal)))
             {
@@ -233,73 +253,100 @@ public static class Cli
                 }
                 else c.Models[name] = LastroJson.FromNode<Model>(m);
             }
-            foreach (var (k, v) in raw)
-                if (k is "drivers" or "smt" or "docs" or "demonstrations") c.Rest[k] = v?.DeepClone();
-            if (raw["subjects"] is JsonObject subjects) c.Subjects = (JsonObject)subjects.DeepClone();
+            // The subjects live one per file in docs/subjects/S-<name>.json.
+            foreach (var f in JsonFiles(Doc("subjects")).Where(f => f.StartsWith("S-", StringComparison.Ordinal)))
+            {
+                var s = JsonNode.Parse(System.IO.File.ReadAllText(Doc("subjects", f)));
+                var reference = Obj(("module", S(s?["module"])));
+                if (S(s?["export"]) is { Length: > 0 } exp) reference["export"] = exp;
+                c.Subjects[S(s?["name"]) ?? f[2..^5]] = reference;
+            }
             var review = raw["review"] as JsonObject;
-            var approvals = review?["approvals"] is JsonValue a ? a.GetValue<int>() : raw["requiredApprovals"] is JsonValue r ? r.GetValue<int>() : 1;
             c.Review = new ProposalPolicy
             {
-                Approvals = Math.Max(1, approvals),
-                SubmitterCanApprove = review?["submitterCanApprove"] is not JsonValue s || s.GetValue<bool>(),
+                Approvals = Math.Max(1, review?["approvals"] is JsonValue a ? (int)a.GetValue<long>() : 1),
+                SubmitterCanApprove = review?["submitterCanApprove"] is not JsonValue sc || sc.GetValue<bool>(),
             };
+            c.Enforcement = S(raw["proofs"]?["enforcement"]) ?? "required";
             return c;
         }
 
         /// <summary>The project's language and what it gives (en-US without a workspace or a setting).</summary>
         public LanguageChoice Language()
         {
-            if (!Exists) return Languages.Resolve(null);
-            try
-            {
-                return Languages.Resolve((JsonNode.Parse(System.IO.File.ReadAllText(File("config.json"))) as JsonObject)?["language"]?.GetValue<string>());
-            }
-            catch (Exception e) when (e is IOException or System.Text.Json.JsonException or InvalidOperationException)
-            {
-                return Languages.Resolve(null);
-            }
+            try { return Languages.Resolve(S(Project().Config["language"])); }
+            catch (Exception e) when (e is IOException or ConfigException) { return Languages.Resolve(null); }
         }
 
         /// <summary>Runs driven scenarios and properties through the configured drivers, from the folder that holds .lastro/.</summary>
-        public IDriveRunner Drive(Config c) => new Drivers(c.Drivers, Dir, Path.GetDirectoryName(Path.GetFullPath(Dir))!);
+        public IDriveRunner Drive(Config c) => new Drivers(c.Drivers, Dir, Root);
 
-        /// <summary>Writes config.json (without the models) and each model to docs/models/M-&lt;name&gt;.json, deleting the model files it no longer has.</summary>
+        /// <summary>
+        /// Writes each model to docs/models/M-&lt;name&gt;.json and each subject to docs/subjects/S-&lt;name&gt;.json, deleting the
+        /// files it no longer has; a file whose content is the same is left alone. .lastro.yaml is never touched.
+        /// </summary>
         public void WriteConfig(Config c)
         {
-            var keep = new HashSet<string>(StringComparer.Ordinal);
-            foreach (var name in c.Order)
+            void Sync(string sub, string prefix, IEnumerable<(string Name, JsonNode? Value)> items)
             {
-                keep.Add($"M-{name}.json");
-                WriteJson(Doc("models", $"M-{name}.json"), c.Models.TryGetValue(name, out var m) ? LastroJson.ToNode(m) : c.Raw[name].DeepClone());
+                var keep = new HashSet<string>(StringComparer.Ordinal);
+                foreach (var (name, value) in items)
+                {
+                    var f = $"{prefix}-{name}.json";
+                    keep.Add(f);
+                    var path = Doc(sub, f);
+                    if (!System.IO.File.Exists(path) || System.IO.File.ReadAllText(path) != JsJson.Stringify(value, indent: 2) + "\n") WriteJson(path, value);
+                }
+                foreach (var f in JsonFiles(Doc(sub)).Where(f => f.StartsWith(prefix + "-", StringComparison.Ordinal) && !keep.Contains(f)).ToList())
+                    System.IO.File.Delete(Doc(sub, f));
             }
-            foreach (var f in JsonFiles(Doc("models")).Where(f => f.StartsWith("M-", StringComparison.Ordinal) && !keep.Contains(f)).ToList())
-                System.IO.File.Delete(Doc("models", f));
-            WriteJson(File("config.json"), With(Obj(("subjects", c.Subjects.DeepClone()), ("review", LastroJson.ToNode(c.Review))), c.Rest));
+            Sync("models", "M", c.Order.Select(n => (n, c.Models.TryGetValue(n, out var m) ? LastroJson.ToNode(m) : c.Raw[n].DeepClone())));
+            Sync("subjects", "S", c.Subjects.Select(kv =>
+            {
+                var f = Obj(("name", kv.Key), ("module", S(kv.Value?["module"])));
+                if (S(kv.Value?["export"]) is { Length: > 0 } exp) f["export"] = exp;
+                return (kv.Key, (JsonNode?)f);
+            }).ToList());
         }
 
-        /// <summary>The folder that holds the workspace; docs/ is next to .lastro/.</summary>
+        /// <summary>Writes .lastro.yaml whole (<c>lastro init</c> in a new project), creating the folder that holds it.</summary>
+        public void WriteYaml(string text)
+        {
+            Directory.CreateDirectory(Root);
+            System.IO.File.WriteAllText(ConfigPath, text);
+        }
+
+        /// <summary>Sets one key of .lastro.yaml (creating the file), keeping comments and every other line.</summary>
+        public void SetConfigKey(IReadOnlyList<string> path, object value) =>
+            WriteYaml(ProjectConfig.SetYamlKey(Exists ? System.IO.File.ReadAllText(ConfigPath) : "", path, value));
+
+        /// <summary>The folder that holds the workspace; docs/ and .lastro.yaml are next to .lastro/.</summary>
         public string Root => Path.GetDirectoryName(Path.GetFullPath(Dir))!;
 
-        /// <summary>A path inside the versioned docs folder (docs/, or the one config.json names).</summary>
-        public string Doc(params string[] parts)
+        /// <summary>The versioned docs folder: docs/, or the one .lastro.yaml names.</summary>
+        public string DocsName
         {
-            var name = "docs";
-            if (Exists && JsonNode.Parse(System.IO.File.ReadAllText(File("config.json")))?["docs"] is JsonValue d && d.TryGetValue<string>(out var x)) name = x;
-            return Path.Combine([Root, name, .. parts]);
+            get
+            {
+                try { return S(Project().Config["docs"]) ?? "docs"; }
+                catch (Exception e) when (e is IOException or ConfigException) { return "docs"; }
+            }
         }
 
-        /// <summary>Starts the docs folder (an empty feature map) and keeps the rest of the workspace out of git: config.json stays versioned.</summary>
+        /// <summary>A path inside the versioned docs folder.</summary>
+        public string Doc(params string[] parts) => Path.Combine([Root, DocsName, .. parts]);
+
+        /// <summary>Starts the docs folder (an empty feature map) and keeps the workspace out of git: .lastro.yaml and docs/ are versioned, .lastro/ is this machine's work in progress.</summary>
         public void InitDocs()
         {
+            Directory.CreateDirectory(Dir); // .lastro/, this machine's work in progress
             if (!System.IO.File.Exists(Doc("features", "index.json"))) WriteJson(Doc("features", "index.json"), FeatureIndex([]));
-            foreach (var sub in new[] { "proposals", "models", "demonstrations" }) Directory.CreateDirectory(Doc(sub));
+            foreach (var sub in new[] { "proposals", "models", "subjects", "demonstrations" }) Directory.CreateDirectory(Doc(sub));
             var path = Path.Combine(Root, ".gitignore");
             var have = System.IO.File.Exists(path) ? System.IO.File.ReadAllText(path) : "";
-            var lines = have.Replace("\r\n", "\n").Split('\n');
             var ws = Path.GetFileName(Path.GetFullPath(Dir).TrimEnd(Path.DirectorySeparatorChar));
-            var missing = new[] { $"{ws}/*", $"!{ws}/config.json" }.Where(l => !lines.Contains(l)).ToList();
-            if (missing.Count == 0) return;
-            System.IO.File.WriteAllText(path, have + (have.Length > 0 && !have.EndsWith('\n') ? "\n" : "") + string.Join("\n", missing) + "\n");
+            if (have.Replace("\r\n", "\n").Split('\n').Any(l => l.Trim() == ws || l.Trim() == $"{ws}/" || l.Trim() == $"/{ws}" || l.Trim() == $"/{ws}/")) return;
+            System.IO.File.WriteAllText(path, have + (have.Length > 0 && !have.EndsWith('\n') ? "\n" : "") + $"{ws}/\n");
         }
 
         private static IEnumerable<string> JsonFiles(string dir) =>
@@ -787,6 +834,13 @@ public static class Cli
         if (Help(argv) is { } help) return help;
         var (code, body) = await RunCommandAsync(argv, emit).ConfigureAwait(false);
         var ws = new Workspace(Path.GetFullPath(Parse(argv).Flags.GetValueOrDefault("dir") ?? ".lastro"));
+        // Each unknown key of .lastro.yaml, then the language fallback, join the answer's warnings.
+        var extra = ws.ConfigWarnings();
+        if (extra.Count > 0)
+        {
+            if (body["warnings"] is not JsonArray warnings) body["warnings"] = warnings = [];
+            foreach (var w in extra) warnings.Add(w);
+        }
         return (code, Languages.LocalizeBody(ws.Language(), body));
     }
 
@@ -803,6 +857,9 @@ public static class Cli
             if (cmd is not null && cmd != "init" && ws.Legacy() is { Count: > 0 } legacy)
                 throw new ExitException(2, Obj(("error", $"{ws.Dir} holds {string.Join(", ", legacy)} from the old workspace format, which this version does not read. Delete them and run `lastro propose <prose-file>` again."),
                     ("legacy", Strings(legacy))));
+            // A .lastro.yaml that is not valid stops every command (exit 2), naming the key and what it accepts.
+            try { ws.Project(); }
+            catch (ConfigException e) { throw new ExitException(2, Obj(("error", e.Message))); }
             if (cmd is "plan" or "spec")
                 throw new ExitException(2, Obj(("error", $"`lastro {cmd}` was replaced: use `lastro propose`, `lastro review` and `lastro derive`"), ("usage", Usage)));
 
@@ -834,39 +891,79 @@ public static class Cli
                         if (hash >= 0 && hash < s.Length - 1) reference["export"] = s[(hash + 1)..];
                         cfg.Subjects[args.Flags.GetValueOrDefault("subject-name") ?? model.Name] = reference;
                     }
+                    int? approvals = null;
                     if (args.Flags.TryGetValue("approvals", out var ap))
                     {
                         if (!int.TryParse(ap, NumberStyles.Integer, CultureInfo.InvariantCulture, out var n)) throw new ExitException(2, Obj(("error", "--approvals needs a number")));
-                        cfg.Review.Approvals = Math.Max(1, n);
+                        approvals = Math.Max(1, n);
                     }
-                    if (args.Flags.ContainsKey("submitter-cannot-approve")) cfg.Review.SubmitterCanApprove = false;
+                    var cannot = args.Flags.ContainsKey("submitter-cannot-approve");
+                    string? language = null;
                     if (args.Flags.TryGetValue("language", out var tag))
                     {
                         if (tag == "true") throw new ExitException(2, Obj(("error", "language needs a BCP 47 tag, such as en-US or pt-BR")));
                         if (!Languages.IsTag(tag)) throw new ExitException(2, Obj(("error", $"{tag} is not a BCP 47 tag, such as en-US or pt-BR")));
-                        cfg.Rest["language"] = Languages.Normalize(tag);
+                        language = Languages.Normalize(tag);
+                    }
+                    // A new project gets its .lastro.yaml with the language, the review policy and the enforcement level written;
+                    // in one that has it, init changes only the keys asked for.
+                    if (!ws.Exists) ws.WriteYaml(ProjectConfig.InitialYaml(language ?? Languages.Default, approvals ?? 1, !cannot));
+                    else
+                    {
+                        if (language is not null) ws.SetConfigKey(["language"], language);
+                        if (approvals is { } a) ws.SetConfigKey(["review", "approvals"], a);
+                        if (cannot) ws.SetConfigKey(["review", "submitterCanApprove"], false);
                     }
                     ws.WriteConfig(cfg);
                     ws.InitDocs();
-                    return (0, Obj(("status", "initialized"), ("dir", ws.Dir), ("docs", ws.Doc()), ("models", Strings(cfg.Order)), ("subjects", Strings(cfg.Subjects.Select(kv => kv.Key))),
-                        ("review", LastroJson.ToNode(cfg.Review)), ("language", ws.Language().Language)));
+                    var after = ws.Config();
+                    return (0, Obj(("status", "initialized"), ("dir", ws.Dir), ("config", ws.ConfigPath), ("docs", ws.Doc()), ("models", Strings(after.Order)), ("subjects", Strings(after.Subjects.Select(kv => kv.Key))),
+                        ("review", LastroJson.ToNode(after.Review)), ("enforcement", after.Enforcement), ("language", ws.Language().Language)));
                 }
                 case "config":
                 {
-                    // lastro config language [<tag>]: print or change the project's language.
-                    if (!ws.Exists) throw new ExitException(2, Obj(("error", $"no workspace at {ws.Dir}: run `lastro init` first")));
-                    if (Arg(rest, 0) != "language") throw new ExitException(2, Obj(("error", $"unknown config key {Arg(rest, 0)}: use `lastro config language <tag>`"), ("usage", Usage)));
-                    var status = "config";
-                    if (rest.Count > 1)
+                    // lastro config [<key> [<value>]]: print the configuration, or one key, or change one key of .lastro.yaml.
+                    if (!ws.Exists) throw new ExitException(2, Obj(("error", $"no workspace at {ws.Root}: run `lastro init` first")));
+                    if (rest.Count == 0)
                     {
-                        if (!Languages.IsTag(rest[1])) throw new ExitException(2, Obj(("error", $"{rest[1]} is not a BCP 47 tag, such as en-US or pt-BR")));
-                        var cfg = ws.Config();
-                        cfg.Rest["language"] = Languages.Normalize(rest[1]);
-                        ws.WriteConfig(cfg);
-                        status = "configured";
+                        var c = ws.Config();
+                        var body = Obj(("status", "config"), ("file", ws.ConfigPath), ("language", ws.Language().Language), ("review", LastroJson.ToNode(c.Review)),
+                            ("proofs", Obj(("enforcement", c.Enforcement))), ("docs", S(c.Project["docs"]) ?? "docs"), ("demonstrations", Obj(("guides", c.GuidesFolder))));
+                        if (c.Project["plugin"] is JsonObject plugin) body["plugin"] = plugin.DeepClone();
+                        return (0, body);
                     }
-                    var lang = ws.Language();
-                    return (0, Obj(("status", status), ("language", lang.Language), ("texts", lang.Texts), ("shipped", Strings(Languages.Shipped))));
+                    var key = rest[0];
+                    var hasValue = rest.Count > 1;
+                    var value = hasValue ? rest[1] : "";
+                    if (key == "language")
+                    {
+                        var status = "config";
+                        if (hasValue)
+                        {
+                            if (!Languages.IsTag(value)) throw new ExitException(2, Obj(("error", $"{value} is not a BCP 47 tag, such as en-US or pt-BR")));
+                            ws.SetConfigKey(["language"], Languages.Normalize(value));
+                            status = "configured";
+                        }
+                        var lang = ws.Language();
+                        return (0, Obj(("status", status), ("language", lang.Language), ("texts", lang.Texts), ("shipped", Strings(Languages.Shipped))));
+                    }
+                    var settable = new Dictionary<string, (string[] Path, Func<string, object?> Read, string Accepts)>(StringComparer.Ordinal)
+                    {
+                        ["review.approvals"] = (["review", "approvals"], v => Regex.IsMatch(v, @"^-?\d+$") && int.TryParse(v, NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out var n) ? Math.Max(1, n) : null, "a whole number"),
+                        ["review.submitterCanApprove"] = (["review", "submitterCanApprove"], v => v == "true" ? true : v == "false" ? false : null, "true or false"),
+                        ["proofs.enforcement"] = (["proofs", "enforcement"], v => ProjectConfig.EnforcementLevels.Contains(v) ? v : null, string.Join(", ", ProjectConfig.EnforcementLevels)),
+                    };
+                    if (!settable.TryGetValue(key, out var setting))
+                        throw new ExitException(2, Obj(("error", $"unknown config key {key}: use language, {string.Join(", ", settable.Keys)}"), ("usage", Usage)));
+                    var current = ws.Config();
+                    if (!hasValue)
+                    {
+                        JsonNode? now = setting.Path[0] == "proofs" ? current.Enforcement : setting.Path[1] == "approvals" ? current.Review.Approvals : current.Review.SubmitterCanApprove;
+                        return (0, Obj(("status", "config"), ("key", key), ("value", now)));
+                    }
+                    var read = setting.Read(value) ?? throw new ExitException(2, Obj(("error", $"{ProjectConfig.File}: {key} accepts {setting.Accepts}, not \"{value}\"")));
+                    ws.SetConfigKey(setting.Path, read);
+                    return (0, Obj(("status", "configured"), ("key", key), ("value", read switch { int n => n, bool b => b, _ => (JsonNode)(string)read })));
                 }
                 case "propose":
                 {
@@ -1067,7 +1164,7 @@ public static class Cli
                         ("notRun", new JsonArray([.. run.Outcomes.Where(x => x.Verdict == "not-run").Select(x => LastroJson.ToNode(x))])),
                         ("unproved", Strings(run.Unproved)));
                     if (run.Note is { } note) body["note"] = note;
-                    return (run.Ok ? 0 : 1, With(body, ProverWarnings(rust)));
+                    return (ExitFor(run.Ok, cfg.Enforcement), With(body, ProverWarnings(rust)));
                 }
                 case "demonstrate":
                 {
@@ -1082,7 +1179,7 @@ public static class Cli
                             return (0, With(Obj(("status", "skipped"), ("proposal", p.Id)), Lastro.Demonstrations.Summary(set)));
                     }
                     var setup = args.Flags.ContainsKey("setup");
-                    // The repository's guides (P-025): <root>/<guides folder>/D-<kind>.md, the folder from .lastro/config.json.
+                    // The repository's guides (P-025): <root>/<guides folder>/D-<kind>.md, the folder from .lastro.yaml.
                     var root = Path.GetDirectoryName(Path.GetFullPath(ws.Dir))!;
                     var guidesFolder = ws.Exists ? ws.Config().GuidesFolder : IntentKinds.DefaultGuidesFolder;
                     string? ReadGuide(string path) => System.IO.File.Exists(Path.Combine(root, path)) ? System.IO.File.ReadAllText(Path.Combine(root, path)) : null;
@@ -1154,7 +1251,7 @@ public static class Cli
                     if (due.Unexpected.Count > 0) waiting["unexpected"] = LastroJson.ToNode((proposal.Unexpected ?? []).Where(u => due.Unexpected.Contains(u.Id)).ToList());
                     if (due.ChangesRequested.Count > 0) waiting["changesRequested"] = Strings(due.ChangesRequested);
                     var status = !run.Ok ? "not-proved" : proposal.Status == "proved" ? "proved" : "waiting-for-review";
-                    return (run.Ok ? 0 : 1, With(With(With(Obj(("status", status), ("proposal", proposal.Id)), RunBody(run)), waiting),
+                    return (ExitFor(run.Ok, cfg.Enforcement), With(With(With(Obj(("status", status), ("proposal", proposal.Id), ("enforcement", cfg.Enforcement)), RunBody(run)), waiting),
                         With(Obj(("receipt", receipt), ("feedback", Proposals.Feedback(proposal, features))), ProverWarnings(rust))));
                 }
                 case "feedback":
@@ -1167,7 +1264,8 @@ public static class Cli
                 {
                     var features = ws.Features();
                     var p = ws.Proposal(Arg(rest, 0));
-                    var applied = Proposals.Apply(p, features);
+                    var enforcement = ws.Exists ? ws.Config().Enforcement : "required";
+                    var applied = Proposals.Apply(p, features, enforcement);
                     foreach (var u in features.Where(u => applied.Removed.Contains(u.Id))) ws.RemoveFeature(u);
                     foreach (var u in applied.Features.Where(u => applied.Written.Contains(u.Id)))
                     {
@@ -1178,8 +1276,11 @@ public static class Cli
                     }
                     ws.WriteProposal(applied.Proposal);
                     var receipt = WriteReceipt(ws, applied.Proposal, features);
-                    return (0, Obj(("status", "applied"), ("proposal", p.Id), ("written", Strings(applied.Written)), ("removed", Strings(applied.Removed)),
-                        ("baseline", applied.Baseline), ("unproved", Strings(p.LastRun?.Unproved ?? [])), ("receipt", receipt)));
+                    var appliedBody = Obj(("status", "applied"), ("proposal", p.Id), ("enforcement", enforcement), ("written", Strings(applied.Written)), ("removed", Strings(applied.Removed)),
+                        ("baseline", applied.Baseline), ("unproved", Strings(p.LastRun?.Unproved ?? [])));
+                    if (applied.Unpassed.Count > 0) appliedBody["unpassed"] = Strings(applied.Unpassed);
+                    appliedBody["receipt"] = receipt;
+                    return (0, appliedBody);
                 }
                 case "waive":
                 {
@@ -1235,7 +1336,7 @@ public static class Cli
                     var features = ws.Features();
                     var rust = RustProver.Locate();
                     var run = await Proposals.RegressAsync(features, new RunOptions(SubjectsOf(args, rest, cfg, ws, null), cfg.Models, rust, Machines: cfg.Machines, Drive: ws.Drive(cfg))).ConfigureAwait(false);
-                    return (run.Ok ? 0 : 1, With(With(Obj(("status", run.Ok ? "no-regressions" : "regressions")), RunBody(run)), ProverWarnings(rust)));
+                    return (ExitFor(run.Ok, cfg.Enforcement), With(With(Obj(("status", run.Ok ? "no-regressions" : "regressions"), ("enforcement", cfg.Enforcement)), RunBody(run)), ProverWarnings(rust)));
                 }
                 default:
                     throw new ExitException(2, Obj(("error", cmd is null ? "no command" : $"unknown command {cmd}"), ("usage", Usage)));

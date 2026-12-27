@@ -1,0 +1,5 @@
+{
+  "name": "hub_home",
+  "module": "./sdks/typescript/subjects/hub.mjs",
+  "export": "hubHome"
+}

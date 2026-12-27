@@ -1,0 +1,5 @@
+{
+  "name": "release_bump",
+  "module": "./plugins/lastro/subjects/release.mjs",
+  "export": "releaseBump"
+}

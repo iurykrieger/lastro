@@ -1,0 +1,5 @@
+{
+  "name": "decision_answer",
+  "module": "./sdks/typescript/subjects/pipeline.mjs",
+  "export": "decisionAnswer"
+}

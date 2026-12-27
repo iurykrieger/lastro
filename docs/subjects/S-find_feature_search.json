@@ -1,0 +1,5 @@
+{
+  "name": "find_feature_search",
+  "module": "./apps/review/subjects/find.mjs",
+  "export": "findFeatureSearch"
+}

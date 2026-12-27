@@ -7,7 +7,7 @@ description: Check the implementation against the proofs Lastro derived from the
 
 Run `node "<plugin root>/scripts/lastro-plugin.mjs" prove` from the repository root (in Claude Code the plugin root
 is `${CLAUDE_PLUGIN_ROOT}`; in Codex it is `$PLUGIN_ROOT`). It runs the `build` and `prove` commands from
-`.lastro/plugin.json` on the current proposal and prints the board: one line per proof, `✓` proved, `≈` evidenced
+`plugin` in `.lastro.yaml` on the current proposal and prints the board: one line per proof, `✓` proved, `≈` evidenced
 (sampled, not proved), `✗` violated with its counterexample, `!` weak or vacuous, `○` not run, then the regressions.
 Without the plugin script, run `<cli> prove <P> <module> --export <name>` and `<cli> feedback <P>`.
 

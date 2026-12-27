@@ -1,0 +1,5 @@
+{
+  "name": "receipt_sections",
+  "module": "./sdks/typescript/subjects/pipeline.mjs",
+  "export": "receiptSections"
+}

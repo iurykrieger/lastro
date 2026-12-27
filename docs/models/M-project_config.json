@@ -1,0 +1,68 @@
+{
+  "name": "project_config",
+  "inputs": {
+    "languageSet": {
+      "type": "bool"
+    },
+    "approvals": {
+      "type": "enum",
+      "values": [
+        "absent",
+        "zero",
+        "two"
+      ]
+    },
+    "submitterSet": {
+      "type": "bool"
+    },
+    "enforcementSet": {
+      "type": "bool"
+    },
+    "legacy": {
+      "type": "bool"
+    }
+  },
+  "outputs": {
+    "language": {
+      "type": "enum",
+      "values": [
+        "en-US",
+        "pt-BR",
+        "fr-FR"
+      ]
+    },
+    "approvals": {
+      "type": "int",
+      "min": 0,
+      "max": 3
+    },
+    "submitterCanApprove": {
+      "type": "bool"
+    },
+    "enforcement": {
+      "type": "enum",
+      "values": [
+        "required",
+        "warn",
+        "none"
+      ]
+    },
+    "pluginActive": {
+      "type": "bool"
+    },
+    "docs": {
+      "type": "enum",
+      "values": [
+        "docs",
+        "other"
+      ]
+    },
+    "guides": {
+      "type": "enum",
+      "values": [
+        "docs/demonstrations",
+        "other"
+      ]
+    }
+  }
+}

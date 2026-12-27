@@ -1,0 +1,5 @@
+{
+  "name": "current_proposal",
+  "module": "./plugins/lastro/subjects/gate.mjs",
+  "export": "currentProposal"
+}

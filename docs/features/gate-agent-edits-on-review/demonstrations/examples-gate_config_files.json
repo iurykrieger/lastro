@@ -1,0 +1,43 @@
+{
+  "model": "gate_config_files",
+  "subject": "gate_config_files",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "file": "yaml",
+        "harness": "claude"
+      },
+      "after": {
+        "decision": "ask"
+      }
+    },
+    {
+      "input": {
+        "file": "yaml",
+        "harness": "codex"
+      },
+      "after": {
+        "decision": "deny"
+      }
+    },
+    {
+      "input": {
+        "file": "subject",
+        "harness": "claude"
+      },
+      "after": {
+        "decision": "deny"
+      }
+    },
+    {
+      "input": {
+        "file": "subject",
+        "harness": "codex"
+      },
+      "after": {
+        "decision": "deny"
+      }
+    }
+  ]
+}

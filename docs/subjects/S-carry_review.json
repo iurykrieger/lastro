@@ -1,0 +1,5 @@
+{
+  "name": "carry_review",
+  "module": "./sdks/typescript/subjects/proposals.mjs",
+  "export": "carryReview"
+}

@@ -1,6 +1,6 @@
 /**
  * An SMT solver run as a process (Node only): any solver that reads SMT-LIB 2 on stdin, such as `z3 -in -smt2` or
- * `cvc5 --lang smt2`. `.lastro/config.json` names it under `smt.command`; Lastro ships no solver of its own.
+ * `cvc5 --lang smt2`. `.lastro.yaml` names it under `smt.command`; Lastro ships no solver of its own.
  */
 import { spawn } from "node:child_process";
 import { parseValues, smtSymbol, type SmtAnswer, type SmtSolver } from "./smt.js";

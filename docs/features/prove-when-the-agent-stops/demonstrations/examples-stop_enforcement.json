@@ -1,0 +1,73 @@
+{
+  "model": "stop_enforcement",
+  "subject": "stop_enforcement",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "fails": false,
+        "level": "required"
+      },
+      "after": {
+        "block": false,
+        "proved": true,
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "fails": false,
+        "level": "warn"
+      },
+      "after": {
+        "block": false,
+        "proved": true,
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "fails": false,
+        "level": "none"
+      },
+      "after": {
+        "block": false,
+        "proved": false,
+        "shown": false
+      }
+    },
+    {
+      "input": {
+        "fails": true,
+        "level": "required"
+      },
+      "after": {
+        "block": true,
+        "proved": true,
+        "shown": true
+      }
+    },
+    {
+      "input": {
+        "fails": true,
+        "level": "warn"
+      },
+      "after": {
+        "block": false,
+        "proved": true,
+        "shown": true
+      }
+    },
+    {
+      "input": {
+        "fails": true,
+        "level": "none"
+      },
+      "after": {
+        "block": false,
+        "proved": false,
+        "shown": false
+      }
+    }
+  ]
+}

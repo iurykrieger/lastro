@@ -10,6 +10,7 @@
  * run on the existing engine: each (model, subject) group becomes a ProofPlan
  * over a synthetic approved artifact, so verdicts are the engine's verdicts.
  */
+import type { EnforcementLevel } from "./config.js";
 import type { SmtSolver } from "./smt.js";
 import { canonicalJson, hashOf } from "./artifact.js";
 import { checkViews, ioModels, type IntentView, type ViewOut } from "./views.js";
@@ -49,7 +50,7 @@ import {
 export type ChangeKind = "add" | "modify" | "remove";
 export const CHANGE_KINDS: readonly ChangeKind[] = ["add", "modify", "remove"];
 
-/** How proposals are reviewed, from the `review` block of `.lastro/config.json`. */
+/** How proposals are reviewed, from the `review` block of `.lastro.yaml`. */
 export interface ProposalPolicy {
   /** Distinct reviewers who must approve each intent. Default 1. */
   approvals: number;
@@ -328,7 +329,7 @@ export interface Proposal {
   hash?: string;
   /** Where the proposal came from; a bootstrap proposal was read from the repository (see bootstrap.ts). */
   origin?: ProposalOrigin;
-  /** Models and subjects the proposal adds to `.lastro/config.json` at apply, reviewed with its intents. */
+  /** Models and subjects the proposal adds to `docs/models/` and `docs/subjects/` at apply, reviewed with its intents. */
   setup?: ProposalSetup;
   /** Before and after snapshots, kept under .lastro/docs/, with their SHA-256 (see snapshots.ts). */
   snapshots?: SnapshotRecord[];
@@ -344,6 +345,19 @@ export interface Proposal {
   language?: string;
   /** Reviewers who read it in translation (P-022). Outside the reviewed core: it never changes the hash. */
   readInTranslation?: TranslatedRead[];
+  /** Set when it was applied with proofs that had not passed: the enforcement level then and those proofs. */
+  appliedWith?: AppliedWith;
+}
+
+/** The enforcement level an apply ran under and the proofs, new and regression, that had not passed. */
+export interface AppliedWith {
+  enforcement: EnforcementLevel;
+  unpassed: string[];
+}
+
+/** How the Markdown and the receipt record an apply with proofs that had not passed. */
+export function appliedWithLines(a: AppliedWith): string[] {
+  return [`Applied under enforcement \`${a.enforcement}\` with proofs that had not passed:`, "", ...a.unpassed.map((id) => `- \`${id}\``)];
 }
 
 export class ProposalError extends Error {
@@ -1149,7 +1163,7 @@ export interface DeriveV1Out {
 
 export interface ProofSetup {
   models: Record<string, Model | MachineModel>;
-  /** Subject names declared in `.lastro/config.json`. */
+  /** Subject names declared in `docs/subjects/`. */
   subjects: string[];
 }
 
@@ -1688,7 +1702,9 @@ export interface Applied {
   written: string[];
   removed: string[];
   baseline: string;
-  /** Models and subjects to add to `.lastro/config.json` (a bootstrap's reviewed setup). */
+  /** The proofs, new and regression, that had not passed (only under warn or none). */
+  unpassed: string[];
+  /** Models and subjects to write to docs/models and docs/subjects (a bootstrap's reviewed setup). */
   setup?: ProposalSetup;
 }
 
@@ -1753,16 +1769,18 @@ export function waiveNotRun(p: Proposal, proof: string, by: string, reason: stri
   return next;
 }
 
-export function applyProposal(p: Proposal, features: Feature[]): Applied {
+export function applyProposal(p: Proposal, features: Feature[], enforcement: EnforcementLevel = "required"): Applied {
   const problems: string[] = [];
   if (!isProposalApproved(p)) problems.push(`${p.id} is not approved`);
   if (baselineOf(features) !== p.baseline) problems.push(`the features changed since ${p.id} was extracted: run propose again`);
-  if (!p.lastRun) problems.push(`${p.id} has not been proved: run prove first`);
-  else {
+  // The proofs, by enforcement level: required, all passed (a waived not-run regression aside); warn, run even if some failed; none, not needed.
+  const unpassed = [...p.proofs.filter((x) => x.status !== "passed").map((x) => x.id), ...(p.lastRun?.regressions ?? [])];
+  if (enforcement !== "none" && !p.lastRun) problems.push(`${p.id} has not been proved: run prove first`);
+  else if (enforcement === "required" && p.lastRun) {
     const blocking = blockingOf(p);
     if (blocking.length || p.lastRun.enginesAgree === false) problems.push(lastRunProblem(p, blocking));
   }
-  for (const pr of p.proofs) if (pr.status !== "passed") problems.push(`${pr.id} is ${pr.status}`);
+  if (enforcement === "required") for (const pr of p.proofs) if (pr.status !== "passed") problems.push(`${pr.id} is ${pr.status}`);
   const due = dueOf(p);
   for (const i of due.changesRequested) problems.push(`${i}: a reviewer requested changes after looking at its snapshots`);
   for (const i of due.signoffs) problems.push(`${i} waits for its sign-off`);
@@ -1773,8 +1791,17 @@ export function applyProposal(p: Proposal, features: Feature[]): Applied {
   const out: Feature[] = structuredClone(features);
   const written: string[] = [];
   const removed: string[] = [];
+  // A proof that had not passed joins as pending: not proved and not a regression until `prove --features` passes it.
+  const joined = (x: ProofEntry): ProofEntry => {
+    const c = structuredClone(x);
+    if (c.status === "passed") return c;
+    c.status = "pending";
+    delete c.verdict;
+    delete c.evidence;
+    return c;
+  };
   const attach = (u: Feature) => {
-    u.proofs = [...u.proofs.filter((x) => !sup.has(x.id)), ...p.proofs.filter((x) => x.feature === u.id).map((x) => structuredClone(x))];
+    u.proofs = [...u.proofs.filter((x) => !sup.has(x.id)), ...p.proofs.filter((x) => x.feature === u.id).map(joined)];
     if (!u.history.includes(p.id)) u.history.push(p.id);
     written.push(u.id);
   };
@@ -1814,7 +1841,8 @@ export function applyProposal(p: Proposal, features: Feature[]): Applied {
   }
   const next = structuredClone(p);
   next.status = "applied";
-  return { proposal: next, features: out, written, removed, baseline: baselineOf(out), ...(p.setup ? { setup: structuredClone(p.setup) } : {}) };
+  if (unpassed.length) next.appliedWith = { enforcement, unpassed };
+  return { proposal: next, features: out, written, removed, baseline: baselineOf(out), unpassed, ...(p.setup ? { setup: structuredClone(p.setup) } : {}) };
 }
 
 // ---------------------------------------------------------------------------
@@ -1950,6 +1978,7 @@ function evidenceSections(p: Proposal): string[] {
 
 export function renderProposalReceipt(p: Proposal, features: Feature[], models: Record<string, Model | MachineModel> = {}): string {
   const L: string[] = [`# Receipt: ${p.id} ${p.name}`, "", `Status: **${p.status}** · submitted by ${p.submittedBy} · baseline \`${p.baseline}\`${p.hash ? ` · approval \`${p.hash}\`` : ""}`, "", p.description, ""];
+  if (p.appliedWith) L.push(...appliedWithLines(p.appliedWith), "");
   const run = p.lastRun;
   const all = [...p.proofs, ...features.flatMap((u) => u.proofs)];
   L.push("## Features", "");

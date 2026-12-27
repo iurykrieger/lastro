@@ -21,7 +21,7 @@ interface WorkspaceState {
   flash?: Flash;
   dismissFlash: () => void;
   reload: () => Promise<void>;
-  /** Change the project's language for every reviewer (writes `.lastro/config.json` through the API). */
+  /** Change the project's language for every reviewer (writes `.lastro.yaml` through the API). */
   setLanguage: (tag: string) => Promise<void>;
 }
 

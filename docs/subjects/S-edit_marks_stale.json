@@ -1,0 +1,5 @@
+{
+  "name": "edit_marks_stale",
+  "module": "./plugins/lastro/subjects/hooks.mjs",
+  "export": "editMarksStale"
+}

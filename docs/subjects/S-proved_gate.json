@@ -1,0 +1,5 @@
+{
+  "name": "proved_gate",
+  "module": "./sdks/typescript/subjects/runtime.mjs",
+  "export": "provedGate"
+}

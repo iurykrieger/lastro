@@ -1,0 +1,39 @@
+{
+  "id": "P-derive-reads-subject-files.F-derive-proofs-from-use-cases",
+  "slug": "derive-reads-subject-files",
+  "name": "A derivação lê docs/subjects",
+  "description": "O pedido de derivação traz todos os subjects de docs/subjects, inclusive o acrescentado.",
+  "intent": "P-essential-config-in-lastro-yaml.I-23",
+  "model": "subject_files",
+  "subject": "subject_files",
+  "check": {
+    "kind": "clause",
+    "ensures": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "out.read"
+        },
+        {
+          "op": "add",
+          "args": [
+            {
+              "var": "in.existing"
+            },
+            {
+              "const": 1
+            }
+          ]
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "lê os modelos de `docs/models/` e os subjects de `docs/subjects/`"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

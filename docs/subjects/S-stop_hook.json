@@ -1,0 +1,5 @@
+{
+  "name": "stop_hook",
+  "module": "./plugins/lastro/subjects/hooks.mjs",
+  "export": "stopHook"
+}

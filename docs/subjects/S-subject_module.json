@@ -1,0 +1,5 @@
+{
+  "name": "subject_module",
+  "module": "./sdks/typescript/subjects/cli.mjs",
+  "export": "subjectModule"
+}

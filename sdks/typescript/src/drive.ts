@@ -7,7 +7,7 @@
  *   command         a process
  *   any kind        Lastro's own JSON lines protocol, only when no standard protocol fits
  *
- * `.lastro/config.json` names them under `drivers`. Lastro ships no browser, device or Appium server. A driver that
+ * `.lastro.yaml` names them under `drivers`. Lastro ships no browser, device or Appium server. A driver that
  * fails to start or times out (30 s per action by default) fails the scenario with the driver's error, never passes it.
  */
 import type { SmtSolver } from "./smt.js";
@@ -95,7 +95,7 @@ export async function openSession(kind: SurfaceKind, locator: string, drivers: D
       case "jsonlines":
         return jsonLinesSession(String(d.jsonlines), typeof d.cwd === "string" ? d.cwd : root, kind, locator, ms);
       case "none":
-        throw new DriverError(`no driver configured for ${kind} surfaces: add one under "drivers" in .lastro/config.json`);
+        throw new DriverError(`no driver configured for ${kind} surfaces: add one under "drivers" in .lastro.yaml`);
     }
   };
   const starting = start();

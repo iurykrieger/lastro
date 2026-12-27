@@ -1,0 +1,5 @@
+{
+  "name": "plugin_reviewer_line",
+  "module": "./plugins/lastro/subjects/review-ui.mjs",
+  "export": "pluginReviewerLine"
+}

@@ -1,0 +1,5 @@
+{
+  "name": "derive_into_folder",
+  "module": "./sdks/typescript/subjects/feature-proofs.mjs",
+  "export": "deriveIntoFolder"
+}

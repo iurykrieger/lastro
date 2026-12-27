@@ -7,6 +7,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { main } from "../dist/src/cli.js";
+import { setYamlKey } from "../dist/src/config.js";
 import {
   DEFAULT_POLICY,
   DEMONSTRATE_SYSTEM,
@@ -69,7 +70,7 @@ export function required(input) {
 
 /**
  * One `lastro demonstrate` round on a fresh repository holding the shipping example: the first intent's kinds, the
- * guides folder (default, or one .lastro/config.json names) and the guides written there. Returns the agent's request.
+ * guides folder (default, or one .lastro.yaml names) and the guides written there. Returns the agent's request.
  */
 async function demonstrateRequest({ kinds, folder, guides, setup }) {
   const dir = mkdtempSync(join(tmpdir(), "lastro-kinds-"));
@@ -82,8 +83,7 @@ async function demonstrateRequest({ kinds, folder, guides, setup }) {
   writeFileSync(r.body.answer, JSON.stringify(out));
   await main(["propose", join(dir, "prose.md"), "--as", "ana", ...ws]);
   if (folder !== "docs/demonstrations") {
-    const config = JSON.parse(readFileSync(join(dir, ".lastro", "config.json"), "utf8"));
-    writeFileSync(join(dir, ".lastro", "config.json"), JSON.stringify({ ...config, demonstrations: { guides: folder } }));
+    writeFileSync(join(dir, ".lastro.yaml"), setYamlKey(readFileSync(join(dir, ".lastro.yaml"), "utf8"), ["demonstrations", "guides"], folder));
   }
   mkdirSync(join(dir, folder), { recursive: true });
   for (const [kind, text] of Object.entries(guides)) writeFileSync(join(dir, folder, `D-${kind}.md`), text);
@@ -173,7 +173,7 @@ const FACTS = {
   "guide-per-demonstration-kind": () => DEMONSTRATION_KINDS.every((k) => existsSync(join(REPO, "docs", "demonstrations", `D-${k}.md`))),
   "docs-kinds": () => {
     const page = read("apps", "docs", "src", "pages", "cli.tsx");
-    return /Intent kinds and required demonstrations/.test(page) && TABLE.every(([k, d]) => page.includes(`[<C>${k}</C>,`) && page.includes(`"${LABEL[d]}"]`)) && page.includes("docs/demonstrations/") && page.includes('"guides"');
+    return /Intent kinds and required demonstrations/.test(page) && TABLE.every(([k, d]) => page.includes(`[<C>${k}</C>,`) && page.includes(`"${LABEL[d]}"]`)) && page.includes("docs/demonstrations/") && page.includes("demonstrations.guides");
   },
   "docs-example-runs": () => {
     const t = read("apps", "docs", "test", "kinds.test.mjs");

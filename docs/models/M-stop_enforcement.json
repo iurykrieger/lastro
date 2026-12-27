@@ -1,0 +1,27 @@
+{
+  "name": "stop_enforcement",
+  "inputs": {
+    "level": {
+      "type": "enum",
+      "values": [
+        "required",
+        "warn",
+        "none"
+      ]
+    },
+    "fails": {
+      "type": "bool"
+    }
+  },
+  "outputs": {
+    "block": {
+      "type": "bool"
+    },
+    "proved": {
+      "type": "bool"
+    },
+    "shown": {
+      "type": "bool"
+    }
+  }
+}

@@ -1,0 +1,5 @@
+{
+  "name": "ui_hub_first",
+  "module": "./sdks/typescript/subjects/hub.mjs",
+  "export": "uiHubFirst"
+}

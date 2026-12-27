@@ -1,0 +1,199 @@
+{
+  "model": "enforcement_exit",
+  "subject": "enforcement_exit",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "command": "prove",
+        "fails": false,
+        "level": "absent"
+      },
+      "after": {
+        "exit": 0,
+        "okFalse": false,
+        "level": "required"
+      }
+    },
+    {
+      "input": {
+        "command": "prove",
+        "fails": false,
+        "level": "required"
+      },
+      "after": {
+        "exit": 0,
+        "okFalse": false,
+        "level": "required"
+      }
+    },
+    {
+      "input": {
+        "command": "prove",
+        "fails": false,
+        "level": "warn"
+      },
+      "after": {
+        "exit": 0,
+        "okFalse": false,
+        "level": "warn"
+      }
+    },
+    {
+      "input": {
+        "command": "prove",
+        "fails": false,
+        "level": "none"
+      },
+      "after": {
+        "exit": 0,
+        "okFalse": false,
+        "level": "none"
+      }
+    },
+    {
+      "input": {
+        "command": "prove",
+        "fails": true,
+        "level": "absent"
+      },
+      "after": {
+        "exit": 1,
+        "okFalse": true,
+        "level": "required"
+      }
+    },
+    {
+      "input": {
+        "command": "prove",
+        "fails": true,
+        "level": "required"
+      },
+      "after": {
+        "exit": 1,
+        "okFalse": true,
+        "level": "required"
+      }
+    },
+    {
+      "input": {
+        "command": "prove",
+        "fails": true,
+        "level": "warn"
+      },
+      "after": {
+        "exit": 0,
+        "okFalse": true,
+        "level": "warn"
+      }
+    },
+    {
+      "input": {
+        "command": "prove",
+        "fails": true,
+        "level": "none"
+      },
+      "after": {
+        "exit": 0,
+        "okFalse": true,
+        "level": "none"
+      }
+    },
+    {
+      "input": {
+        "command": "regress",
+        "fails": false,
+        "level": "absent"
+      },
+      "after": {
+        "exit": 0,
+        "okFalse": false,
+        "level": "required"
+      }
+    },
+    {
+      "input": {
+        "command": "regress",
+        "fails": false,
+        "level": "required"
+      },
+      "after": {
+        "exit": 0,
+        "okFalse": false,
+        "level": "required"
+      }
+    },
+    {
+      "input": {
+        "command": "regress",
+        "fails": false,
+        "level": "warn"
+      },
+      "after": {
+        "exit": 0,
+        "okFalse": false,
+        "level": "warn"
+      }
+    },
+    {
+      "input": {
+        "command": "regress",
+        "fails": false,
+        "level": "none"
+      },
+      "after": {
+        "exit": 0,
+        "okFalse": false,
+        "level": "none"
+      }
+    },
+    {
+      "input": {
+        "command": "regress",
+        "fails": true,
+        "level": "absent"
+      },
+      "after": {
+        "exit": 1,
+        "okFalse": true,
+        "level": "required"
+      }
+    },
+    {
+      "input": {
+        "command": "regress",
+        "fails": true,
+        "level": "required"
+      },
+      "after": {
+        "exit": 1,
+        "okFalse": true,
+        "level": "required"
+      }
+    },
+    {
+      "input": {
+        "command": "regress",
+        "fails": true,
+        "level": "warn"
+      },
+      "after": {
+        "exit": 0,
+        "okFalse": true,
+        "level": "warn"
+      }
+    },
+    {
+      "input": {
+        "command": "regress",
+        "fails": true,
+        "level": "none"
+      },
+      "after": {
+        "exit": 0,
+        "okFalse": true,
+        "level": "none"
+      }
+    }
+  ]
+}

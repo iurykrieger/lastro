@@ -1,0 +1,23 @@
+{
+  "model": "edit_marks_stale",
+  "subject": "edit_marks_stale",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "path": "code"
+      },
+      "after": {
+        "dirty": true
+      }
+    },
+    {
+      "input": {
+        "path": "proposal"
+      },
+      "after": {
+        "dirty": false
+      }
+    }
+  ]
+}

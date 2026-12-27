@@ -1,0 +1,5 @@
+{
+  "name": "layout_tests",
+  "module": "./apps/review/subjects/layout.mjs",
+  "export": "layoutTests"
+}

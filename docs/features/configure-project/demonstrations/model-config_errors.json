@@ -1,0 +1,11 @@
+{
+  "model": "config_errors",
+  "fields": {
+    "in.problem": "enum[\"none\",\"unknown-key\",\"bad-value\",\"bad-yaml\"]",
+    "out.exit": "int[0..3]",
+    "out.listsValues": "bool",
+    "out.namesKey": "bool",
+    "out.ran": "bool",
+    "out.warned": "bool"
+  }
+}

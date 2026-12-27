@@ -18,8 +18,16 @@ function lastro(cwd, ...args) {
   const env = { ...process.env };
   delete env.ANTHROPIC_API_KEY; // the walkthrough uses the handoff, never the API
   const r = spawnSync(process.execPath, [cli, ...args], { cwd, env, encoding: "utf8" });
-  const text = r.stdout.trim().split(cwd).join("/home/you/shop");
+  const text = shorten(r.stdout.trim(), cwd);
   return { code: r.status, body: JSON.parse(r.stdout), shown: JSON.parse(text) };
+}
+
+// The docs show paths under /home/you/shop. On Windows they come JSON-escaped with backslashes: they read as the same POSIX paths.
+function shorten(out, cwd) {
+  return out
+    .split(JSON.stringify(cwd).slice(1, -1)).join("/home/you/shop")
+    .split(cwd).join("/home/you/shop")
+    .replace(/\/home\/you\/shop((?:\\\\[^"\\\s]+)+)/g, (_, rest) => "/home/you/shop" + rest.split("\\\\").join("/"));
 }
 
 test("the quickstart runs as the docs show it", { skip: !existsSync(cli) && "build the TS SDK first: npm run build -w lastro" }, async () => {
@@ -88,7 +96,7 @@ test("the quickstart runs as the docs show it", { skip: !existsSync(cli) && "bui
   const streamed = spawnSync(process.execPath, [cli, "prove", "P-shipping-fee", "./shipping-buggy.mjs", "--stream"], { cwd: dir, encoding: "utf8", env: { ...process.env, ANTHROPIC_API_KEY: "" } });
   assert.equal(streamed.status, 1);
   const shown = STREAM.split("\n").map((l) => JSON.parse(l));
-  const real = streamed.stdout.trim().split(dir).join("/home/you/shop").split("\n").map((l) => JSON.parse(l));
+  const real = shorten(streamed.stdout.trim(), dir).split("\n").map((l) => JSON.parse(l));
   if (rust) assert.deepEqual(real, shown);
   else assert.deepEqual(real.filter((e) => e.event !== "crosscheck").map((e) => e.event), shown.filter((e) => e.event !== "crosscheck").map((e) => e.event));
 

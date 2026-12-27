@@ -1,0 +1,5 @@
+{
+  "name": "reviewer_snapshot",
+  "module": "./sdks/typescript/subjects/reviewer.mjs",
+  "export": "reviewerSnapshot"
+}

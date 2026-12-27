@@ -1,0 +1,5 @@
+{
+  "name": "bundle_parity",
+  "module": "./sdks/typescript/subjects/bundle.mjs",
+  "export": "bundleParity"
+}

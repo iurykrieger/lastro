@@ -1,0 +1,5 @@
+{
+  "name": "release_run",
+  "module": "./plugins/lastro/subjects/release.mjs",
+  "export": "releaseRun"
+}

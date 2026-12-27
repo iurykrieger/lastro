@@ -33,7 +33,7 @@ import (
 // ChangeKinds are what an intent does to its feature.
 var ChangeKinds = []string{"add", "modify", "remove"}
 
-// ProposalPolicy is how proposals are reviewed (the `review` block of .lastro/config.json).
+// ProposalPolicy is how proposals are reviewed (the `review` block of .lastro.yaml).
 type ProposalPolicy struct {
 	// Approvals is how many distinct reviewers must approve each intent. Default 1.
 	Approvals int `json:"approvals"`
@@ -537,6 +537,23 @@ type Proposal struct {
 	Language string `json:"language,omitempty"`
 	// ReadInTranslation lists the reviewers who read it in translation (P-022). Outside the reviewed core.
 	ReadInTranslation []TranslatedRead `json:"readInTranslation,omitempty"`
+	// AppliedWith is set when it was applied with proofs that had not passed: the enforcement level then and those proofs.
+	AppliedWith *AppliedWith `json:"appliedWith,omitempty"`
+}
+
+// AppliedWith is the enforcement level an apply ran under and the proofs, new and regression, that had not passed.
+type AppliedWith struct {
+	Enforcement string   `json:"enforcement"`
+	Unpassed    []string `json:"unpassed"`
+}
+
+// AppliedWithLines is how the Markdown and the receipt record an apply with proofs that had not passed.
+func AppliedWithLines(a AppliedWith) []string {
+	out := []string{"Applied under enforcement `" + a.Enforcement + "` with proofs that had not passed:", ""}
+	for _, id := range a.Unpassed {
+		out = append(out, "- `"+id+"`")
+	}
+	return out
 }
 
 func (p Proposal) MarshalJSON() ([]byte, error) {
@@ -2624,6 +2641,8 @@ type Applied struct {
 	Written  []string
 	Removed  []string
 	Baseline string
+	// Unpassed are the proofs, new and regression, that had not passed (only under warn or none).
+	Unpassed []string
 }
 
 // linksOfChange is the surfaces and dependencies a feature has after the change (none when empty).
@@ -2763,7 +2782,14 @@ func WaiveNotRun(p Proposal, proof, by, reason, at string) (Proposal, error) {
 
 // ApplyProposal attaches the proofs and syncs the features. It refuses unless the proposal is approved,
 // its baseline still matches and its last run passed every proof, new and regression, and nothing waits for review.
-func ApplyProposal(p Proposal, features []Feature) (Applied, error) {
+// ApplyProposal applies p under an enforcement level (required when none is given): required needs every proof
+// passed; warn needs a run but lets failures through; none needs no proofs. A proof that had not passed joins its
+// feature as pending.
+func ApplyProposal(p Proposal, features []Feature, enforcement ...string) (Applied, error) {
+	level := "required"
+	if len(enforcement) > 0 && enforcement[0] != "" {
+		level = enforcement[0]
+	}
 	problems := []string{}
 	if !IsProposalApproved(p) {
 		problems = append(problems, p.ID+" is not approved")
@@ -2771,13 +2797,24 @@ func ApplyProposal(p Proposal, features []Feature) (Applied, error) {
 	if BaselineOf(features) != p.Baseline {
 		problems = append(problems, fmt.Sprintf("the features changed since %s was extracted: run propose again", p.ID))
 	}
-	if p.LastRun == nil {
+	unpassed := []string{}
+	for _, x := range p.Proofs {
+		if x.Status != "passed" {
+			unpassed = append(unpassed, x.ID)
+		}
+	}
+	if p.LastRun != nil {
+		unpassed = append(unpassed, p.LastRun.Regressions...)
+	}
+	if level != "none" && p.LastRun == nil {
 		problems = append(problems, p.ID+" has not been proved: run prove first")
-	} else if blocking := BlockingOf(p); len(blocking) > 0 || (p.LastRun.EnginesAgree != nil && !*p.LastRun.EnginesAgree) {
-		problems = append(problems, lastRunProblem(p, blocking))
+	} else if level == "required" && p.LastRun != nil {
+		if blocking := BlockingOf(p); len(blocking) > 0 || (p.LastRun.EnginesAgree != nil && !*p.LastRun.EnginesAgree) {
+			problems = append(problems, lastRunProblem(p, blocking))
+		}
 	}
 	for _, pr := range p.Proofs {
-		if pr.Status != "passed" {
+		if level == "required" && pr.Status != "passed" {
 			problems = append(problems, pr.ID+" is "+pr.Status)
 		}
 	}
@@ -2809,7 +2846,13 @@ func ApplyProposal(p Proposal, features []Feature) (Applied, error) {
 		}
 		for _, x := range p.Proofs {
 			if x.Feature == u.ID {
-				kept = append(kept, clone(x))
+				// A proof that had not passed joins as pending: not proved and not a regression until
+				// `prove --features` passes it.
+				c := clone(x)
+				if c.Status != "passed" {
+					c.Status, c.Verdict, c.Evidence = "pending", "", ""
+				}
+				kept = append(kept, c)
 			}
 		}
 		u.Proofs = kept
@@ -2873,7 +2916,10 @@ func ApplyProposal(p Proposal, features []Feature) (Applied, error) {
 	}
 	next := clone(p)
 	next.Status = "applied"
-	return Applied{Proposal: next, Features: out, Written: written, Removed: removed, Baseline: BaselineOf(out)}, nil
+	if len(unpassed) > 0 {
+		next.AppliedWith = &AppliedWith{level, unpassed}
+	}
+	return Applied{Proposal: next, Features: out, Written: written, Removed: removed, Baseline: BaselineOf(out), Unpassed: unpassed}, nil
 }
 
 // ---------------------------------------------------------------------------
@@ -2981,6 +3027,9 @@ func RenderProposalReceipt(p Proposal, features []Feature, models ...map[string]
 		approval = " · approval `" + p.Hash + "`"
 	}
 	L := []string{"# Receipt: " + p.ID + " " + p.Name, "", fmt.Sprintf("Status: **%s** · submitted by %s · baseline `%s`%s", p.Status, p.SubmittedBy, p.Baseline, approval), "", p.Description, ""}
+	if p.AppliedWith != nil {
+		L = append(append(L, AppliedWithLines(*p.AppliedWith)...), "")
+	}
 	run := p.LastRun
 	all := allProofs(p, features)
 	L = append(L, "## Features", "")

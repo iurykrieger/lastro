@@ -1,0 +1,67 @@
+{
+  "model": "plugin_activation",
+  "subject": "plugin_activation",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "maxIterations": "absent",
+        "pluginKey": "absent"
+      },
+      "after": {
+        "active": false,
+        "maxIterations": 5
+      }
+    },
+    {
+      "input": {
+        "maxIterations": "absent",
+        "pluginKey": "present"
+      },
+      "after": {
+        "active": true,
+        "maxIterations": 5
+      }
+    },
+    {
+      "input": {
+        "maxIterations": "absent",
+        "pluginKey": "disabled"
+      },
+      "after": {
+        "active": false,
+        "maxIterations": 5
+      }
+    },
+    {
+      "input": {
+        "maxIterations": "three",
+        "pluginKey": "absent"
+      },
+      "after": {
+        "active": false,
+        "maxIterations": 5
+      }
+    },
+    {
+      "input": {
+        "maxIterations": "three",
+        "pluginKey": "present"
+      },
+      "after": {
+        "active": true,
+        "maxIterations": 3
+      }
+    },
+    {
+      "input": {
+        "maxIterations": "three",
+        "pluginKey": "disabled"
+      },
+      "after": {
+        "active": false,
+        "maxIterations": 3
+      }
+    }
+  ]
+}

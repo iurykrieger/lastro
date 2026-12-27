@@ -1,0 +1,5 @@
+{
+  "name": "language_prompt",
+  "module": "./sdks/typescript/subjects/language.mjs",
+  "export": "languagePrompt"
+}

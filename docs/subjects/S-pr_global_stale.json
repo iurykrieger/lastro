@@ -1,0 +1,5 @@
+{
+  "name": "pr_global_stale",
+  "module": "./sdks/typescript/subjects/demonstrate.mjs",
+  "export": "globalStale"
+}

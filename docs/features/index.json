@@ -27,7 +27,8 @@
       "name": "Apply a proposal",
       "surfaces": [],
       "dependsOn": [
-        "F-waive-regressions-not-run-here"
+        "F-waive-regressions-not-run-here",
+        "F-set-proof-enforcement"
       ]
     },
     {
@@ -99,13 +100,28 @@
       "slug": "choose-project-language",
       "name": "Choose the project's language",
       "surfaces": [],
-      "dependsOn": []
+      "dependsOn": [
+        "F-configure-project"
+      ]
     },
     {
       "id": "F-comment-on-intents",
       "slug": "comment-on-intents",
       "name": "Comment on intents and proofs",
       "surfaces": [],
+      "dependsOn": []
+    },
+    {
+      "id": "F-configure-project",
+      "slug": "configure-project",
+      "name": "Configurar o projeto em .lastro.yaml",
+      "surfaces": [
+        {
+          "kind": "command",
+          "name": "Ver ou mudar a configuração",
+          "locator": "lastro config"
+        }
+      ],
       "dependsOn": []
     },
     {
@@ -156,7 +172,9 @@
       "slug": "enforce-approval-policy",
       "name": "Enforce the team's approval policy",
       "surfaces": [],
-      "dependsOn": []
+      "dependsOn": [
+        "F-configure-project"
+      ]
     },
     {
       "id": "F-evidence-by-sampling",
@@ -242,9 +260,11 @@
     {
       "id": "F-gate-agent-edits-on-review",
       "slug": "gate-agent-edits-on-review",
-      "name": "Gate an agent's code edits on reviewed intents",
+      "name": "Gate agent edits on review",
       "surfaces": [],
-      "dependsOn": []
+      "dependsOn": [
+        "F-set-proof-enforcement"
+      ]
     },
     {
       "id": "F-hand-off-ai-steps",
@@ -307,7 +327,9 @@
       "slug": "prove-when-the-agent-stops",
       "name": "Prove the agent's implementation when it stops",
       "surfaces": [],
-      "dependsOn": []
+      "dependsOn": [
+        "F-set-proof-enforcement"
+      ]
     },
     {
       "id": "F-raise-ambiguity-as-decisions",
@@ -506,6 +528,15 @@
         }
       ],
       "dependsOn": []
+    },
+    {
+      "id": "F-set-proof-enforcement",
+      "slug": "set-proof-enforcement",
+      "name": "Escolher o nível de enforcement das provas",
+      "surfaces": [],
+      "dependsOn": [
+        "F-configure-project"
+      ]
     },
     {
       "id": "F-set-the-review-app-typography",

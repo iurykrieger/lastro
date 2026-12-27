@@ -1,0 +1,5 @@
+{
+  "name": "mn_ui_tests",
+  "module": "./apps/review/subjects/decisions.mjs",
+  "export": "menuTests"
+}

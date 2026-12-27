@@ -1,0 +1,5 @@
+{
+  "name": "came_back",
+  "module": "./plugins/lastro/subjects/review.mjs",
+  "export": "cameBack"
+}

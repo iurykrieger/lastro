@@ -1,0 +1,5 @@
+{
+  "name": "gh_account",
+  "module": "./sdks/typescript/subjects/reviewer.mjs",
+  "export": "ghAccount"
+}

@@ -1,0 +1,3591 @@
+{
+  "model": "config_policy",
+  "subject": "config_policy",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "flag": false,
+        "hasFlag": false,
+        "hasLegacy": false,
+        "hasReview": false,
+        "legacy": 0,
+        "reviewApprovals": 0
+      },
+      "after": {
+        "approvals": 1,
+        "submitterCanApprove": true
+      }
+    },
+    {
+      "input": {
+        "flag": false,
+        "hasFlag": false,
+        "hasLegacy": false,
+        "hasReview": false,
+        "legacy": 0,
+        "reviewApprovals": 1
+      },
+      "after": {
+        "approvals": 1,
+        "submitterCanApprove": true
+      }
+    },
+    {
+      "input": {
+        "flag": false,
+        "hasFlag": false,
+        "hasLegacy": false,
+        "hasReview": false,
+        "legacy": 0,
+        "reviewApprovals": 2
+      },
+      "after": {
+        "approvals": 1,
+        "submitterCanApprove": true
+      }
+    },
+    {
+      "input": {
+        "flag": false,
+        "hasFlag": false,
+        "hasLegacy": false,
+        "hasReview": false,
+        "legacy": 0,
+        "reviewApprovals": 3
+      },
+      "after": {
+        "approvals": 1,
+        "submitterCanApprove": true
+      }
+    },
+    {
+      "input": {
+        "flag": false,
+        "hasFlag": false,
+        "hasLegacy": false,
+        "hasReview": false,
+        "legacy": 1,
+        "reviewApprovals": 0
+      },
+      "after": {
+        "approvals": 1,
+        "submitterCanApprove": true
+      }
+    },
+    {
+      "input": {
+        "flag": false,
+        "hasFlag": false,
+        "hasLegacy": false,
+        "hasReview": false,
+        "legacy": 1,
+        "reviewApprovals": 1
+      },
+      "after": {
+        "approvals": 1,
+        "submitterCanApprove": true
+      }
+    },
+    {
+      "input": {
+        "flag": false,
+        "hasFlag": false,
+        "hasLegacy": false,
+        "hasReview": false,
+        "legacy": 1,
+        "reviewApprovals": 2
+      },
+      "after": {
+        "approvals": 1,
+        "submitterCanApprove": true
+      }
+    },
+    {
+      "input": {
+        "flag": false,
+        "hasFlag": false,
+        "hasLegacy": false,
+        "hasReview": false,
+        "legacy": 1,
+        "reviewApprovals": 3
+      },
+      "after": {
+        "approvals": 1,
+        "submitterCanApprove": true
+      }
+    },
+    {
+      "input": {
+        "flag": false,
+        "hasFlag": false,
+        "hasLegacy": false,
+        "hasReview": false,
+        "legacy": 2,
+        "reviewApprovals": 0
+      },
+      "after": {
+        "approvals": 1,
+        "submitterCanApprove": true
+      }
+    },
+    {
+      "input": {
+        "flag": false,
+        "hasFlag": false,
+        "hasLegacy": false,
+        "hasReview": false,
+        "legacy": 2,
+        "reviewApprovals": 1
+      },
+      "after": {
+        "approvals": 1,
+        "submitterCanApprove": true
+      }
+    },
+    {
+      "input": {
+        "flag": false,
+        "hasFlag": false,
+        "hasLegacy": false,
+        "hasReview": false,
+        "legacy": 2,
+        "reviewApprovals": 2
+      },
+      "after": {
+        "approvals": 1,
+        "submitterCanApprove": true
+      }
+    },
+    {
+      "input": {
+        "flag": false,
+        "hasFlag": false,
+        "hasLegacy": false,
+        "hasReview": false,
+        "legacy": 2,
+        "reviewApprovals": 3
+      },
+      "after": {
+        "approvals": 1,
+        "submitterCanApprove": true
+      }
+    },
+    {
+      "input": {
+        "flag": false,
+        "hasFlag": false,
+        "hasLegacy": false,
+        "hasReview": false,
+        "legacy": 3,
+        "reviewApprovals": 0
+      },
+      "after": {
+        "approvals": 1,
+        "submitterCanApprove": true
+      }
+    },
+    {
+      "input": {
+        "flag": false,
+        "hasFlag": false,
+        "hasLegacy": false,
+        "hasReview": false,
+        "legacy": 3,
+        "reviewApprovals": 1
+      },
+      "after": {
+        "approvals": 1,
+        "submitterCanApprove": true
+      }
+    },
+    {
+      "input": {
+        "flag": false,
+        "hasFlag": false,
+        "hasLegacy": false,
+        "hasReview": false,
+        "legacy": 3,
+        "reviewApprovals": 2
+      },
+      "after": {
+        "approvals": 1,
+        "submitterCanApprove": true
+      }
+    },
+    {
+      "input": {
+        "flag": false,
+        "hasFlag": false,
+        "hasLegacy": false,
+        "hasReview": false,
+        "legacy": 3,
+        "reviewApprovals": 3
+      },
+      "after": {
+        "approvals": 1,
+        "submitterCanApprove": true
+      }
+    },
+    {
+      "input": {
+        "flag": false,
+        "hasFlag": false,
+        "hasLegacy": false,
+        "hasReview": true,
+        "legacy": 0,
+        "reviewApprovals": 0
+      },
+      "after": {
+        "approvals": 1,
+        "submitterCanApprove": true
+      }
+    },
+    {
+      "input": {
+        "flag": false,
+        "hasFlag": false,
+        "hasLegacy": false,
+        "hasReview": true,
+        "legacy": 0,
+        "reviewApprovals": 1
+      },
+      "after": {
+        "approvals": 1,
+        "submitterCanApprove": true
+      }
+    },
+    {
+      "input": {
+        "flag": false,
+        "hasFlag": false,
+        "hasLegacy": false,
+        "hasReview": true,
+        "legacy": 0,
+        "reviewApprovals": 2
+      },
+      "after": {
+        "approvals": 2,
+        "submitterCanApprove": true
+      }
+    },
+    {
+      "input": {
+        "flag": false,
+        "hasFlag": false,
+        "hasLegacy": false,
+        "hasReview": true,
+        "legacy": 0,
+        "reviewApprovals": 3
+      },
+      "after": {
+        "approvals": 3,
+        "submitterCanApprove": true
+      }
+    },
+    {
+      "input": {
+        "flag": false,
+        "hasFlag": false,
+        "hasLegacy": false,
+        "hasReview": true,
+        "legacy": 1,
+        "reviewApprovals": 0
+      },
+      "after": {
+        "approvals": 1,
+        "submitterCanApprove": true
+      }
+    },
+    {
+      "input": {
+        "flag": false,
+        "hasFlag": false,
+        "hasLegacy": false,
+        "hasReview": true,
+        "legacy": 1,
+        "reviewApprovals": 1
+      },
+      "after": {
+        "approvals": 1,
+        "submitterCanApprove": true
+      }
+    },
+    {
+      "input": {
+        "flag": false,
+        "hasFlag": false,
+        "hasLegacy": false,
+        "hasReview": true,
+        "legacy": 1,
+        "reviewApprovals": 2
+      },
+      "after": {
+        "approvals": 2,
+        "submitterCanApprove": true
+      }
+    },
+    {
+      "input": {
+        "flag": false,
+        "hasFlag": false,
+        "hasLegacy": false,
+        "hasReview": true,
+        "legacy": 1,
+        "reviewApprovals": 3
+      },
+      "after": {
+        "approvals": 3,
+        "submitterCanApprove": true
+      }
+    },
+    {
+      "input": {
+        "flag": false,
+        "hasFlag": false,
+        "hasLegacy": false,
+        "hasReview": true,
+        "legacy": 2,
+        "reviewApprovals": 0
+      },
+      "after": {
+        "approvals": 1,
+        "submitterCanApprove": true
+      }
+    },
+    {
+      "input": {
+        "flag": false,
+        "hasFlag": false,
+        "hasLegacy": false,
+        "hasReview": true,
+        "legacy": 2,
+        "reviewApprovals": 1
+      },
+      "after": {
+        "approvals": 1,
+        "submitterCanApprove": true
+      }
+    },
+    {
+      "input": {
+        "flag": false,
+        "hasFlag": false,
+        "hasLegacy": false,
+        "hasReview": true,
+        "legacy": 2,
+        "reviewApprovals": 2
+      },
+      "after": {
+        "approvals": 2,
+        "submitterCanApprove": true
+      }
+    },
+    {
+      "input": {
+        "flag": false,
+        "hasFlag": false,
+        "hasLegacy": false,
+        "hasReview": true,
+        "legacy": 2,
+        "reviewApprovals": 3
+      },
+      "after": {
+        "approvals": 3,
+        "submitterCanApprove": true
+      }
+    },
+    {
+      "input": {
+        "flag": false,
+        "hasFlag": false,
+        "hasLegacy": false,
+        "hasReview": true,
+        "legacy": 3,
+        "reviewApprovals": 0
+      },
+      "after": {
+        "approvals": 1,
+        "submitterCanApprove": true
+      }
+    },
+    {
+      "input": {
+        "flag": false,
+        "hasFlag": false,
+        "hasLegacy": false,
+        "hasReview": true,
+        "legacy": 3,
+        "reviewApprovals": 1
+      },
+      "after": {
+        "approvals": 1,
+        "submitterCanApprove": true
+      }
+    },
+    {
+      "input": {
+        "flag": false,
+        "hasFlag": false,
+        "hasLegacy": false,
+        "hasReview": true,
+        "legacy": 3,
+        "reviewApprovals": 2
+      },
+      "after": {
+        "approvals": 2,
+        "submitterCanApprove": true
+      }
+    },
+    {
+      "input": {
+        "flag": false,
+        "hasFlag": false,
+        "hasLegacy": false,
+        "hasReview": true,
+        "legacy": 3,
+        "reviewApprovals": 3
+      },
+      "after": {
+        "approvals": 3,
+        "submitterCanApprove": true
+      }
+    },
+    {
+      "input": {
+        "flag": false,
+        "hasFlag": false,
+        "hasLegacy": true,
+        "hasReview": false,
+        "legacy": 0,
+        "reviewApprovals": 0
+      },
+      "after": {
+        "approvals": 1,
+        "submitterCanApprove": true
+      }
+    },
+    {
+      "input": {
+        "flag": false,
+        "hasFlag": false,
+        "hasLegacy": true,
+        "hasReview": false,
+        "legacy": 0,
+        "reviewApprovals": 1
+      },
+      "after": {
+        "approvals": 1,
+        "submitterCanApprove": true
+      }
+    },
+    {
+      "input": {
+        "flag": false,
+        "hasFlag": false,
+        "hasLegacy": true,
+        "hasReview": false,
+        "legacy": 0,
+        "reviewApprovals": 2
+      },
+      "after": {
+        "approvals": 1,
+        "submitterCanApprove": true
+      }
+    },
+    {
+      "input": {
+        "flag": false,
+        "hasFlag": false,
+        "hasLegacy": true,
+        "hasReview": false,
+        "legacy": 0,
+        "reviewApprovals": 3
+      },
+      "after": {
+        "approvals": 1,
+        "submitterCanApprove": true
+      }
+    },
+    {
+      "input": {
+        "flag": false,
+        "hasFlag": false,
+        "hasLegacy": true,
+        "hasReview": false,
+        "legacy": 1,
+        "reviewApprovals": 0
+      },
+      "after": {
+        "approvals": 1,
+        "submitterCanApprove": true
+      }
+    },
+    {
+      "input": {
+        "flag": false,
+        "hasFlag": false,
+        "hasLegacy": true,
+        "hasReview": false,
+        "legacy": 1,
+        "reviewApprovals": 1
+      },
+      "after": {
+        "approvals": 1,
+        "submitterCanApprove": true
+      }
+    },
+    {
+      "input": {
+        "flag": false,
+        "hasFlag": false,
+        "hasLegacy": true,
+        "hasReview": false,
+        "legacy": 1,
+        "reviewApprovals": 2
+      },
+      "after": {
+        "approvals": 1,
+        "submitterCanApprove": true
+      }
+    },
+    {
+      "input": {
+        "flag": false,
+        "hasFlag": false,
+        "hasLegacy": true,
+        "hasReview": false,
+        "legacy": 1,
+        "reviewApprovals": 3
+      },
+      "after": {
+        "approvals": 1,
+        "submitterCanApprove": true
+      }
+    },
+    {
+      "input": {
+        "flag": false,
+        "hasFlag": false,
+        "hasLegacy": true,
+        "hasReview": false,
+        "legacy": 2,
+        "reviewApprovals": 0
+      },
+      "after": {
+        "approvals": 2,
+        "submitterCanApprove": true
+      }
+    },
+    {
+      "input": {
+        "flag": false,
+        "hasFlag": false,
+        "hasLegacy": true,
+        "hasReview": false,
+        "legacy": 2,
+        "reviewApprovals": 1
+      },
+      "after": {
+        "approvals": 2,
+        "submitterCanApprove": true
+      }
+    },
+    {
+      "input": {
+        "flag": false,
+        "hasFlag": false,
+        "hasLegacy": true,
+        "hasReview": false,
+        "legacy": 2,
+        "reviewApprovals": 2
+      },
+      "after": {
+        "approvals": 2,
+        "submitterCanApprove": true
+      }
+    },
+    {
+      "input": {
+        "flag": false,
+        "hasFlag": false,
+        "hasLegacy": true,
+        "hasReview": false,
+        "legacy": 2,
+        "reviewApprovals": 3
+      },
+      "after": {
+        "approvals": 2,
+        "submitterCanApprove": true
+      }
+    },
+    {
+      "input": {
+        "flag": false,
+        "hasFlag": false,
+        "hasLegacy": true,
+        "hasReview": false,
+        "legacy": 3,
+        "reviewApprovals": 0
+      },
+      "after": {
+        "approvals": 3,
+        "submitterCanApprove": true
+      }
+    },
+    {
+      "input": {
+        "flag": false,
+        "hasFlag": false,
+        "hasLegacy": true,
+        "hasReview": false,
+        "legacy": 3,
+        "reviewApprovals": 1
+      },
+      "after": {
+        "approvals": 3,
+        "submitterCanApprove": true
+      }
+    },
+    {
+      "input": {
+        "flag": false,
+        "hasFlag": false,
+        "hasLegacy": true,
+        "hasReview": false,
+        "legacy": 3,
+        "reviewApprovals": 2
+      },
+      "after": {
+        "approvals": 3,
+        "submitterCanApprove": true
+      }
+    },
+    {
+      "input": {
+        "flag": false,
+        "hasFlag": false,
+        "hasLegacy": true,
+        "hasReview": false,
+        "legacy": 3,
+        "reviewApprovals": 3
+      },
+      "after": {
+        "approvals": 3,
+        "submitterCanApprove": true
+      }
+    },
+    {
+      "input": {
+        "flag": false,
+        "hasFlag": false,
+        "hasLegacy": true,
+        "hasReview": true,
+        "legacy": 0,
+        "reviewApprovals": 0
+      },
+      "after": {
+        "approvals": 1,
+        "submitterCanApprove": true
+      }
+    },
+    {
+      "input": {
+        "flag": false,
+        "hasFlag": false,
+        "hasLegacy": true,
+        "hasReview": true,
+        "legacy": 0,
+        "reviewApprovals": 1
+      },
+      "after": {
+        "approvals": 1,
+        "submitterCanApprove": true
+      }
+    },
+    {
+      "input": {
+        "flag": false,
+        "hasFlag": false,
+        "hasLegacy": true,
+        "hasReview": true,
+        "legacy": 0,
+        "reviewApprovals": 2
+      },
+      "after": {
+        "approvals": 2,
+        "submitterCanApprove": true
+      }
+    },
+    {
+      "input": {
+        "flag": false,
+        "hasFlag": false,
+        "hasLegacy": true,
+        "hasReview": true,
+        "legacy": 0,
+        "reviewApprovals": 3
+      },
+      "after": {
+        "approvals": 3,
+        "submitterCanApprove": true
+      }
+    },
+    {
+      "input": {
+        "flag": false,
+        "hasFlag": false,
+        "hasLegacy": true,
+        "hasReview": true,
+        "legacy": 1,
+        "reviewApprovals": 0
+      },
+      "after": {
+        "approvals": 1,
+        "submitterCanApprove": true
+      }
+    },
+    {
+      "input": {
+        "flag": false,
+        "hasFlag": false,
+        "hasLegacy": true,
+        "hasReview": true,
+        "legacy": 1,
+        "reviewApprovals": 1
+      },
+      "after": {
+        "approvals": 1,
+        "submitterCanApprove": true
+      }
+    },
+    {
+      "input": {
+        "flag": false,
+        "hasFlag": false,
+        "hasLegacy": true,
+        "hasReview": true,
+        "legacy": 1,
+        "reviewApprovals": 2
+      },
+      "after": {
+        "approvals": 2,
+        "submitterCanApprove": true
+      }
+    },
+    {
+      "input": {
+        "flag": false,
+        "hasFlag": false,
+        "hasLegacy": true,
+        "hasReview": true,
+        "legacy": 1,
+        "reviewApprovals": 3
+      },
+      "after": {
+        "approvals": 3,
+        "submitterCanApprove": true
+      }
+    },
+    {
+      "input": {
+        "flag": false,
+        "hasFlag": false,
+        "hasLegacy": true,
+        "hasReview": true,
+        "legacy": 2,
+        "reviewApprovals": 0
+      },
+      "after": {
+        "approvals": 1,
+        "submitterCanApprove": true
+      }
+    },
+    {
+      "input": {
+        "flag": false,
+        "hasFlag": false,
+        "hasLegacy": true,
+        "hasReview": true,
+        "legacy": 2,
+        "reviewApprovals": 1
+      },
+      "after": {
+        "approvals": 1,
+        "submitterCanApprove": true
+      }
+    },
+    {
+      "input": {
+        "flag": false,
+        "hasFlag": false,
+        "hasLegacy": true,
+        "hasReview": true,
+        "legacy": 2,
+        "reviewApprovals": 2
+      },
+      "after": {
+        "approvals": 2,
+        "submitterCanApprove": true
+      }
+    },
+    {
+      "input": {
+        "flag": false,
+        "hasFlag": false,
+        "hasLegacy": true,
+        "hasReview": true,
+        "legacy": 2,
+        "reviewApprovals": 3
+      },
+      "after": {
+        "approvals": 3,
+        "submitterCanApprove": true
+      }
+    },
+    {
+      "input": {
+        "flag": false,
+        "hasFlag": false,
+        "hasLegacy": true,
+        "hasReview": true,
+        "legacy": 3,
+        "reviewApprovals": 0
+      },
+      "after": {
+        "approvals": 1,
+        "submitterCanApprove": true
+      }
+    },
+    {
+      "input": {
+        "flag": false,
+        "hasFlag": false,
+        "hasLegacy": true,
+        "hasReview": true,
+        "legacy": 3,
+        "reviewApprovals": 1
+      },
+      "after": {
+        "approvals": 1,
+        "submitterCanApprove": true
+      }
+    },
+    {
+      "input": {
+        "flag": false,
+        "hasFlag": false,
+        "hasLegacy": true,
+        "hasReview": true,
+        "legacy": 3,
+        "reviewApprovals": 2
+      },
+      "after": {
+        "approvals": 2,
+        "submitterCanApprove": true
+      }
+    },
+    {
+      "input": {
+        "flag": false,
+        "hasFlag": false,
+        "hasLegacy": true,
+        "hasReview": true,
+        "legacy": 3,
+        "reviewApprovals": 3
+      },
+      "after": {
+        "approvals": 3,
+        "submitterCanApprove": true
+      }
+    },
+    {
+      "input": {
+        "flag": false,
+        "hasFlag": true,
+        "hasLegacy": false,
+        "hasReview": false,
+        "legacy": 0,
+        "reviewApprovals": 0
+      },
+      "after": {
+        "approvals": 1,
+        "submitterCanApprove": false
+      }
+    },
+    {
+      "input": {
+        "flag": false,
+        "hasFlag": true,
+        "hasLegacy": false,
+        "hasReview": false,
+        "legacy": 0,
+        "reviewApprovals": 1
+      },
+      "after": {
+        "approvals": 1,
+        "submitterCanApprove": false
+      }
+    },
+    {
+      "input": {
+        "flag": false,
+        "hasFlag": true,
+        "hasLegacy": false,
+        "hasReview": false,
+        "legacy": 0,
+        "reviewApprovals": 2
+      },
+      "after": {
+        "approvals": 1,
+        "submitterCanApprove": false
+      }
+    },
+    {
+      "input": {
+        "flag": false,
+        "hasFlag": true,
+        "hasLegacy": false,
+        "hasReview": false,
+        "legacy": 0,
+        "reviewApprovals": 3
+      },
+      "after": {
+        "approvals": 1,
+        "submitterCanApprove": false
+      }
+    },
+    {
+      "input": {
+        "flag": false,
+        "hasFlag": true,
+        "hasLegacy": false,
+        "hasReview": false,
+        "legacy": 1,
+        "reviewApprovals": 0
+      },
+      "after": {
+        "approvals": 1,
+        "submitterCanApprove": false
+      }
+    },
+    {
+      "input": {
+        "flag": false,
+        "hasFlag": true,
+        "hasLegacy": false,
+        "hasReview": false,
+        "legacy": 1,
+        "reviewApprovals": 1
+      },
+      "after": {
+        "approvals": 1,
+        "submitterCanApprove": false
+      }
+    },
+    {
+      "input": {
+        "flag": false,
+        "hasFlag": true,
+        "hasLegacy": false,
+        "hasReview": false,
+        "legacy": 1,
+        "reviewApprovals": 2
+      },
+      "after": {
+        "approvals": 1,
+        "submitterCanApprove": false
+      }
+    },
+    {
+      "input": {
+        "flag": false,
+        "hasFlag": true,
+        "hasLegacy": false,
+        "hasReview": false,
+        "legacy": 1,
+        "reviewApprovals": 3
+      },
+      "after": {
+        "approvals": 1,
+        "submitterCanApprove": false
+      }
+    },
+    {
+      "input": {
+        "flag": false,
+        "hasFlag": true,
+        "hasLegacy": false,
+        "hasReview": false,
+        "legacy": 2,
+        "reviewApprovals": 0
+      },
+      "after": {
+        "approvals": 1,
+        "submitterCanApprove": false
+      }
+    },
+    {
+      "input": {
+        "flag": false,
+        "hasFlag": true,
+        "hasLegacy": false,
+        "hasReview": false,
+        "legacy": 2,
+        "reviewApprovals": 1
+      },
+      "after": {
+        "approvals": 1,
+        "submitterCanApprove": false
+      }
+    },
+    {
+      "input": {
+        "flag": false,
+        "hasFlag": true,
+        "hasLegacy": false,
+        "hasReview": false,
+        "legacy": 2,
+        "reviewApprovals": 2
+      },
+      "after": {
+        "approvals": 1,
+        "submitterCanApprove": false
+      }
+    },
+    {
+      "input": {
+        "flag": false,
+        "hasFlag": true,
+        "hasLegacy": false,
+        "hasReview": false,
+        "legacy": 2,
+        "reviewApprovals": 3
+      },
+      "after": {
+        "approvals": 1,
+        "submitterCanApprove": false
+      }
+    },
+    {
+      "input": {
+        "flag": false,
+        "hasFlag": true,
+        "hasLegacy": false,
+        "hasReview": false,
+        "legacy": 3,
+        "reviewApprovals": 0
+      },
+      "after": {
+        "approvals": 1,
+        "submitterCanApprove": false
+      }
+    },
+    {
+      "input": {
+        "flag": false,
+        "hasFlag": true,
+        "hasLegacy": false,
+        "hasReview": false,
+        "legacy": 3,
+        "reviewApprovals": 1
+      },
+      "after": {
+        "approvals": 1,
+        "submitterCanApprove": false
+      }
+    },
+    {
+      "input": {
+        "flag": false,
+        "hasFlag": true,
+        "hasLegacy": false,
+        "hasReview": false,
+        "legacy": 3,
+        "reviewApprovals": 2
+      },
+      "after": {
+        "approvals": 1,
+        "submitterCanApprove": false
+      }
+    },
+    {
+      "input": {
+        "flag": false,
+        "hasFlag": true,
+        "hasLegacy": false,
+        "hasReview": false,
+        "legacy": 3,
+        "reviewApprovals": 3
+      },
+      "after": {
+        "approvals": 1,
+        "submitterCanApprove": false
+      }
+    },
+    {
+      "input": {
+        "flag": false,
+        "hasFlag": true,
+        "hasLegacy": false,
+        "hasReview": true,
+        "legacy": 0,
+        "reviewApprovals": 0
+      },
+      "after": {
+        "approvals": 1,
+        "submitterCanApprove": false
+      }
+    },
+    {
+      "input": {
+        "flag": false,
+        "hasFlag": true,
+        "hasLegacy": false,
+        "hasReview": true,
+        "legacy": 0,
+        "reviewApprovals": 1
+      },
+      "after": {
+        "approvals": 1,
+        "submitterCanApprove": false
+      }
+    },
+    {
+      "input": {
+        "flag": false,
+        "hasFlag": true,
+        "hasLegacy": false,
+        "hasReview": true,
+        "legacy": 0,
+        "reviewApprovals": 2
+      },
+      "after": {
+        "approvals": 2,
+        "submitterCanApprove": false
+      }
+    },
+    {
+      "input": {
+        "flag": false,
+        "hasFlag": true,
+        "hasLegacy": false,
+        "hasReview": true,
+        "legacy": 0,
+        "reviewApprovals": 3
+      },
+      "after": {
+        "approvals": 3,
+        "submitterCanApprove": false
+      }
+    },
+    {
+      "input": {
+        "flag": false,
+        "hasFlag": true,
+        "hasLegacy": false,
+        "hasReview": true,
+        "legacy": 1,
+        "reviewApprovals": 0
+      },
+      "after": {
+        "approvals": 1,
+        "submitterCanApprove": false
+      }
+    },
+    {
+      "input": {
+        "flag": false,
+        "hasFlag": true,
+        "hasLegacy": false,
+        "hasReview": true,
+        "legacy": 1,
+        "reviewApprovals": 1
+      },
+      "after": {
+        "approvals": 1,
+        "submitterCanApprove": false
+      }
+    },
+    {
+      "input": {
+        "flag": false,
+        "hasFlag": true,
+        "hasLegacy": false,
+        "hasReview": true,
+        "legacy": 1,
+        "reviewApprovals": 2
+      },
+      "after": {
+        "approvals": 2,
+        "submitterCanApprove": false
+      }
+    },
+    {
+      "input": {
+        "flag": false,
+        "hasFlag": true,
+        "hasLegacy": false,
+        "hasReview": true,
+        "legacy": 1,
+        "reviewApprovals": 3
+      },
+      "after": {
+        "approvals": 3,
+        "submitterCanApprove": false
+      }
+    },
+    {
+      "input": {
+        "flag": false,
+        "hasFlag": true,
+        "hasLegacy": false,
+        "hasReview": true,
+        "legacy": 2,
+        "reviewApprovals": 0
+      },
+      "after": {
+        "approvals": 1,
+        "submitterCanApprove": false
+      }
+    },
+    {
+      "input": {
+        "flag": false,
+        "hasFlag": true,
+        "hasLegacy": false,
+        "hasReview": true,
+        "legacy": 2,
+        "reviewApprovals": 1
+      },
+      "after": {
+        "approvals": 1,
+        "submitterCanApprove": false
+      }
+    },
+    {
+      "input": {
+        "flag": false,
+        "hasFlag": true,
+        "hasLegacy": false,
+        "hasReview": true,
+        "legacy": 2,
+        "reviewApprovals": 2
+      },
+      "after": {
+        "approvals": 2,
+        "submitterCanApprove": false
+      }
+    },
+    {
+      "input": {
+        "flag": false,
+        "hasFlag": true,
+        "hasLegacy": false,
+        "hasReview": true,
+        "legacy": 2,
+        "reviewApprovals": 3
+      },
+      "after": {
+        "approvals": 3,
+        "submitterCanApprove": false
+      }
+    },
+    {
+      "input": {
+        "flag": false,
+        "hasFlag": true,
+        "hasLegacy": false,
+        "hasReview": true,
+        "legacy": 3,
+        "reviewApprovals": 0
+      },
+      "after": {
+        "approvals": 1,
+        "submitterCanApprove": false
+      }
+    },
+    {
+      "input": {
+        "flag": false,
+        "hasFlag": true,
+        "hasLegacy": false,
+        "hasReview": true,
+        "legacy": 3,
+        "reviewApprovals": 1
+      },
+      "after": {
+        "approvals": 1,
+        "submitterCanApprove": false
+      }
+    },
+    {
+      "input": {
+        "flag": false,
+        "hasFlag": true,
+        "hasLegacy": false,
+        "hasReview": true,
+        "legacy": 3,
+        "reviewApprovals": 2
+      },
+      "after": {
+        "approvals": 2,
+        "submitterCanApprove": false
+      }
+    },
+    {
+      "input": {
+        "flag": false,
+        "hasFlag": true,
+        "hasLegacy": false,
+        "hasReview": true,
+        "legacy": 3,
+        "reviewApprovals": 3
+      },
+      "after": {
+        "approvals": 3,
+        "submitterCanApprove": false
+      }
+    },
+    {
+      "input": {
+        "flag": false,
+        "hasFlag": true,
+        "hasLegacy": true,
+        "hasReview": false,
+        "legacy": 0,
+        "reviewApprovals": 0
+      },
+      "after": {
+        "approvals": 1,
+        "submitterCanApprove": false
+      }
+    },
+    {
+      "input": {
+        "flag": false,
+        "hasFlag": true,
+        "hasLegacy": true,
+        "hasReview": false,
+        "legacy": 0,
+        "reviewApprovals": 1
+      },
+      "after": {
+        "approvals": 1,
+        "submitterCanApprove": false
+      }
+    },
+    {
+      "input": {
+        "flag": false,
+        "hasFlag": true,
+        "hasLegacy": true,
+        "hasReview": false,
+        "legacy": 0,
+        "reviewApprovals": 2
+      },
+      "after": {
+        "approvals": 1,
+        "submitterCanApprove": false
+      }
+    },
+    {
+      "input": {
+        "flag": false,
+        "hasFlag": true,
+        "hasLegacy": true,
+        "hasReview": false,
+        "legacy": 0,
+        "reviewApprovals": 3
+      },
+      "after": {
+        "approvals": 1,
+        "submitterCanApprove": false
+      }
+    },
+    {
+      "input": {
+        "flag": false,
+        "hasFlag": true,
+        "hasLegacy": true,
+        "hasReview": false,
+        "legacy": 1,
+        "reviewApprovals": 0
+      },
+      "after": {
+        "approvals": 1,
+        "submitterCanApprove": false
+      }
+    },
+    {
+      "input": {
+        "flag": false,
+        "hasFlag": true,
+        "hasLegacy": true,
+        "hasReview": false,
+        "legacy": 1,
+        "reviewApprovals": 1
+      },
+      "after": {
+        "approvals": 1,
+        "submitterCanApprove": false
+      }
+    },
+    {
+      "input": {
+        "flag": false,
+        "hasFlag": true,
+        "hasLegacy": true,
+        "hasReview": false,
+        "legacy": 1,
+        "reviewApprovals": 2
+      },
+      "after": {
+        "approvals": 1,
+        "submitterCanApprove": false
+      }
+    },
+    {
+      "input": {
+        "flag": false,
+        "hasFlag": true,
+        "hasLegacy": true,
+        "hasReview": false,
+        "legacy": 1,
+        "reviewApprovals": 3
+      },
+      "after": {
+        "approvals": 1,
+        "submitterCanApprove": false
+      }
+    },
+    {
+      "input": {
+        "flag": false,
+        "hasFlag": true,
+        "hasLegacy": true,
+        "hasReview": false,
+        "legacy": 2,
+        "reviewApprovals": 0
+      },
+      "after": {
+        "approvals": 2,
+        "submitterCanApprove": false
+      }
+    },
+    {
+      "input": {
+        "flag": false,
+        "hasFlag": true,
+        "hasLegacy": true,
+        "hasReview": false,
+        "legacy": 2,
+        "reviewApprovals": 1
+      },
+      "after": {
+        "approvals": 2,
+        "submitterCanApprove": false
+      }
+    },
+    {
+      "input": {
+        "flag": false,
+        "hasFlag": true,
+        "hasLegacy": true,
+        "hasReview": false,
+        "legacy": 2,
+        "reviewApprovals": 2
+      },
+      "after": {
+        "approvals": 2,
+        "submitterCanApprove": false
+      }
+    },
+    {
+      "input": {
+        "flag": false,
+        "hasFlag": true,
+        "hasLegacy": true,
+        "hasReview": false,
+        "legacy": 2,
+        "reviewApprovals": 3
+      },
+      "after": {
+        "approvals": 2,
+        "submitterCanApprove": false
+      }
+    },
+    {
+      "input": {
+        "flag": false,
+        "hasFlag": true,
+        "hasLegacy": true,
+        "hasReview": false,
+        "legacy": 3,
+        "reviewApprovals": 0
+      },
+      "after": {
+        "approvals": 3,
+        "submitterCanApprove": false
+      }
+    },
+    {
+      "input": {
+        "flag": false,
+        "hasFlag": true,
+        "hasLegacy": true,
+        "hasReview": false,
+        "legacy": 3,
+        "reviewApprovals": 1
+      },
+      "after": {
+        "approvals": 3,
+        "submitterCanApprove": false
+      }
+    },
+    {
+      "input": {
+        "flag": false,
+        "hasFlag": true,
+        "hasLegacy": true,
+        "hasReview": false,
+        "legacy": 3,
+        "reviewApprovals": 2
+      },
+      "after": {
+        "approvals": 3,
+        "submitterCanApprove": false
+      }
+    },
+    {
+      "input": {
+        "flag": false,
+        "hasFlag": true,
+        "hasLegacy": true,
+        "hasReview": false,
+        "legacy": 3,
+        "reviewApprovals": 3
+      },
+      "after": {
+        "approvals": 3,
+        "submitterCanApprove": false
+      }
+    },
+    {
+      "input": {
+        "flag": false,
+        "hasFlag": true,
+        "hasLegacy": true,
+        "hasReview": true,
+        "legacy": 0,
+        "reviewApprovals": 0
+      },
+      "after": {
+        "approvals": 1,
+        "submitterCanApprove": false
+      }
+    },
+    {
+      "input": {
+        "flag": false,
+        "hasFlag": true,
+        "hasLegacy": true,
+        "hasReview": true,
+        "legacy": 0,
+        "reviewApprovals": 1
+      },
+      "after": {
+        "approvals": 1,
+        "submitterCanApprove": false
+      }
+    },
+    {
+      "input": {
+        "flag": false,
+        "hasFlag": true,
+        "hasLegacy": true,
+        "hasReview": true,
+        "legacy": 0,
+        "reviewApprovals": 2
+      },
+      "after": {
+        "approvals": 2,
+        "submitterCanApprove": false
+      }
+    },
+    {
+      "input": {
+        "flag": false,
+        "hasFlag": true,
+        "hasLegacy": true,
+        "hasReview": true,
+        "legacy": 0,
+        "reviewApprovals": 3
+      },
+      "after": {
+        "approvals": 3,
+        "submitterCanApprove": false
+      }
+    },
+    {
+      "input": {
+        "flag": false,
+        "hasFlag": true,
+        "hasLegacy": true,
+        "hasReview": true,
+        "legacy": 1,
+        "reviewApprovals": 0
+      },
+      "after": {
+        "approvals": 1,
+        "submitterCanApprove": false
+      }
+    },
+    {
+      "input": {
+        "flag": false,
+        "hasFlag": true,
+        "hasLegacy": true,
+        "hasReview": true,
+        "legacy": 1,
+        "reviewApprovals": 1
+      },
+      "after": {
+        "approvals": 1,
+        "submitterCanApprove": false
+      }
+    },
+    {
+      "input": {
+        "flag": false,
+        "hasFlag": true,
+        "hasLegacy": true,
+        "hasReview": true,
+        "legacy": 1,
+        "reviewApprovals": 2
+      },
+      "after": {
+        "approvals": 2,
+        "submitterCanApprove": false
+      }
+    },
+    {
+      "input": {
+        "flag": false,
+        "hasFlag": true,
+        "hasLegacy": true,
+        "hasReview": true,
+        "legacy": 1,
+        "reviewApprovals": 3
+      },
+      "after": {
+        "approvals": 3,
+        "submitterCanApprove": false
+      }
+    },
+    {
+      "input": {
+        "flag": false,
+        "hasFlag": true,
+        "hasLegacy": true,
+        "hasReview": true,
+        "legacy": 2,
+        "reviewApprovals": 0
+      },
+      "after": {
+        "approvals": 1,
+        "submitterCanApprove": false
+      }
+    },
+    {
+      "input": {
+        "flag": false,
+        "hasFlag": true,
+        "hasLegacy": true,
+        "hasReview": true,
+        "legacy": 2,
+        "reviewApprovals": 1
+      },
+      "after": {
+        "approvals": 1,
+        "submitterCanApprove": false
+      }
+    },
+    {
+      "input": {
+        "flag": false,
+        "hasFlag": true,
+        "hasLegacy": true,
+        "hasReview": true,
+        "legacy": 2,
+        "reviewApprovals": 2
+      },
+      "after": {
+        "approvals": 2,
+        "submitterCanApprove": false
+      }
+    },
+    {
+      "input": {
+        "flag": false,
+        "hasFlag": true,
+        "hasLegacy": true,
+        "hasReview": true,
+        "legacy": 2,
+        "reviewApprovals": 3
+      },
+      "after": {
+        "approvals": 3,
+        "submitterCanApprove": false
+      }
+    },
+    {
+      "input": {
+        "flag": false,
+        "hasFlag": true,
+        "hasLegacy": true,
+        "hasReview": true,
+        "legacy": 3,
+        "reviewApprovals": 0
+      },
+      "after": {
+        "approvals": 1,
+        "submitterCanApprove": false
+      }
+    },
+    {
+      "input": {
+        "flag": false,
+        "hasFlag": true,
+        "hasLegacy": true,
+        "hasReview": true,
+        "legacy": 3,
+        "reviewApprovals": 1
+      },
+      "after": {
+        "approvals": 1,
+        "submitterCanApprove": false
+      }
+    },
+    {
+      "input": {
+        "flag": false,
+        "hasFlag": true,
+        "hasLegacy": true,
+        "hasReview": true,
+        "legacy": 3,
+        "reviewApprovals": 2
+      },
+      "after": {
+        "approvals": 2,
+        "submitterCanApprove": false
+      }
+    },
+    {
+      "input": {
+        "flag": false,
+        "hasFlag": true,
+        "hasLegacy": true,
+        "hasReview": true,
+        "legacy": 3,
+        "reviewApprovals": 3
+      },
+      "after": {
+        "approvals": 3,
+        "submitterCanApprove": false
+      }
+    },
+    {
+      "input": {
+        "flag": true,
+        "hasFlag": false,
+        "hasLegacy": false,
+        "hasReview": false,
+        "legacy": 0,
+        "reviewApprovals": 0
+      },
+      "after": {
+        "approvals": 1,
+        "submitterCanApprove": true
+      }
+    },
+    {
+      "input": {
+        "flag": true,
+        "hasFlag": false,
+        "hasLegacy": false,
+        "hasReview": false,
+        "legacy": 0,
+        "reviewApprovals": 1
+      },
+      "after": {
+        "approvals": 1,
+        "submitterCanApprove": true
+      }
+    },
+    {
+      "input": {
+        "flag": true,
+        "hasFlag": false,
+        "hasLegacy": false,
+        "hasReview": false,
+        "legacy": 0,
+        "reviewApprovals": 2
+      },
+      "after": {
+        "approvals": 1,
+        "submitterCanApprove": true
+      }
+    },
+    {
+      "input": {
+        "flag": true,
+        "hasFlag": false,
+        "hasLegacy": false,
+        "hasReview": false,
+        "legacy": 0,
+        "reviewApprovals": 3
+      },
+      "after": {
+        "approvals": 1,
+        "submitterCanApprove": true
+      }
+    },
+    {
+      "input": {
+        "flag": true,
+        "hasFlag": false,
+        "hasLegacy": false,
+        "hasReview": false,
+        "legacy": 1,
+        "reviewApprovals": 0
+      },
+      "after": {
+        "approvals": 1,
+        "submitterCanApprove": true
+      }
+    },
+    {
+      "input": {
+        "flag": true,
+        "hasFlag": false,
+        "hasLegacy": false,
+        "hasReview": false,
+        "legacy": 1,
+        "reviewApprovals": 1
+      },
+      "after": {
+        "approvals": 1,
+        "submitterCanApprove": true
+      }
+    },
+    {
+      "input": {
+        "flag": true,
+        "hasFlag": false,
+        "hasLegacy": false,
+        "hasReview": false,
+        "legacy": 1,
+        "reviewApprovals": 2
+      },
+      "after": {
+        "approvals": 1,
+        "submitterCanApprove": true
+      }
+    },
+    {
+      "input": {
+        "flag": true,
+        "hasFlag": false,
+        "hasLegacy": false,
+        "hasReview": false,
+        "legacy": 1,
+        "reviewApprovals": 3
+      },
+      "after": {
+        "approvals": 1,
+        "submitterCanApprove": true
+      }
+    },
+    {
+      "input": {
+        "flag": true,
+        "hasFlag": false,
+        "hasLegacy": false,
+        "hasReview": false,
+        "legacy": 2,
+        "reviewApprovals": 0
+      },
+      "after": {
+        "approvals": 1,
+        "submitterCanApprove": true
+      }
+    },
+    {
+      "input": {
+        "flag": true,
+        "hasFlag": false,
+        "hasLegacy": false,
+        "hasReview": false,
+        "legacy": 2,
+        "reviewApprovals": 1
+      },
+      "after": {
+        "approvals": 1,
+        "submitterCanApprove": true
+      }
+    },
+    {
+      "input": {
+        "flag": true,
+        "hasFlag": false,
+        "hasLegacy": false,
+        "hasReview": false,
+        "legacy": 2,
+        "reviewApprovals": 2
+      },
+      "after": {
+        "approvals": 1,
+        "submitterCanApprove": true
+      }
+    },
+    {
+      "input": {
+        "flag": true,
+        "hasFlag": false,
+        "hasLegacy": false,
+        "hasReview": false,
+        "legacy": 2,
+        "reviewApprovals": 3
+      },
+      "after": {
+        "approvals": 1,
+        "submitterCanApprove": true
+      }
+    },
+    {
+      "input": {
+        "flag": true,
+        "hasFlag": false,
+        "hasLegacy": false,
+        "hasReview": false,
+        "legacy": 3,
+        "reviewApprovals": 0
+      },
+      "after": {
+        "approvals": 1,
+        "submitterCanApprove": true
+      }
+    },
+    {
+      "input": {
+        "flag": true,
+        "hasFlag": false,
+        "hasLegacy": false,
+        "hasReview": false,
+        "legacy": 3,
+        "reviewApprovals": 1
+      },
+      "after": {
+        "approvals": 1,
+        "submitterCanApprove": true
+      }
+    },
+    {
+      "input": {
+        "flag": true,
+        "hasFlag": false,
+        "hasLegacy": false,
+        "hasReview": false,
+        "legacy": 3,
+        "reviewApprovals": 2
+      },
+      "after": {
+        "approvals": 1,
+        "submitterCanApprove": true
+      }
+    },
+    {
+      "input": {
+        "flag": true,
+        "hasFlag": false,
+        "hasLegacy": false,
+        "hasReview": false,
+        "legacy": 3,
+        "reviewApprovals": 3
+      },
+      "after": {
+        "approvals": 1,
+        "submitterCanApprove": true
+      }
+    },
+    {
+      "input": {
+        "flag": true,
+        "hasFlag": false,
+        "hasLegacy": false,
+        "hasReview": true,
+        "legacy": 0,
+        "reviewApprovals": 0
+      },
+      "after": {
+        "approvals": 1,
+        "submitterCanApprove": true
+      }
+    },
+    {
+      "input": {
+        "flag": true,
+        "hasFlag": false,
+        "hasLegacy": false,
+        "hasReview": true,
+        "legacy": 0,
+        "reviewApprovals": 1
+      },
+      "after": {
+        "approvals": 1,
+        "submitterCanApprove": true
+      }
+    },
+    {
+      "input": {
+        "flag": true,
+        "hasFlag": false,
+        "hasLegacy": false,
+        "hasReview": true,
+        "legacy": 0,
+        "reviewApprovals": 2
+      },
+      "after": {
+        "approvals": 2,
+        "submitterCanApprove": true
+      }
+    },
+    {
+      "input": {
+        "flag": true,
+        "hasFlag": false,
+        "hasLegacy": false,
+        "hasReview": true,
+        "legacy": 0,
+        "reviewApprovals": 3
+      },
+      "after": {
+        "approvals": 3,
+        "submitterCanApprove": true
+      }
+    },
+    {
+      "input": {
+        "flag": true,
+        "hasFlag": false,
+        "hasLegacy": false,
+        "hasReview": true,
+        "legacy": 1,
+        "reviewApprovals": 0
+      },
+      "after": {
+        "approvals": 1,
+        "submitterCanApprove": true
+      }
+    },
+    {
+      "input": {
+        "flag": true,
+        "hasFlag": false,
+        "hasLegacy": false,
+        "hasReview": true,
+        "legacy": 1,
+        "reviewApprovals": 1
+      },
+      "after": {
+        "approvals": 1,
+        "submitterCanApprove": true
+      }
+    },
+    {
+      "input": {
+        "flag": true,
+        "hasFlag": false,
+        "hasLegacy": false,
+        "hasReview": true,
+        "legacy": 1,
+        "reviewApprovals": 2
+      },
+      "after": {
+        "approvals": 2,
+        "submitterCanApprove": true
+      }
+    },
+    {
+      "input": {
+        "flag": true,
+        "hasFlag": false,
+        "hasLegacy": false,
+        "hasReview": true,
+        "legacy": 1,
+        "reviewApprovals": 3
+      },
+      "after": {
+        "approvals": 3,
+        "submitterCanApprove": true
+      }
+    },
+    {
+      "input": {
+        "flag": true,
+        "hasFlag": false,
+        "hasLegacy": false,
+        "hasReview": true,
+        "legacy": 2,
+        "reviewApprovals": 0
+      },
+      "after": {
+        "approvals": 1,
+        "submitterCanApprove": true
+      }
+    },
+    {
+      "input": {
+        "flag": true,
+        "hasFlag": false,
+        "hasLegacy": false,
+        "hasReview": true,
+        "legacy": 2,
+        "reviewApprovals": 1
+      },
+      "after": {
+        "approvals": 1,
+        "submitterCanApprove": true
+      }
+    },
+    {
+      "input": {
+        "flag": true,
+        "hasFlag": false,
+        "hasLegacy": false,
+        "hasReview": true,
+        "legacy": 2,
+        "reviewApprovals": 2
+      },
+      "after": {
+        "approvals": 2,
+        "submitterCanApprove": true
+      }
+    },
+    {
+      "input": {
+        "flag": true,
+        "hasFlag": false,
+        "hasLegacy": false,
+        "hasReview": true,
+        "legacy": 2,
+        "reviewApprovals": 3
+      },
+      "after": {
+        "approvals": 3,
+        "submitterCanApprove": true
+      }
+    },
+    {
+      "input": {
+        "flag": true,
+        "hasFlag": false,
+        "hasLegacy": false,
+        "hasReview": true,
+        "legacy": 3,
+        "reviewApprovals": 0
+      },
+      "after": {
+        "approvals": 1,
+        "submitterCanApprove": true
+      }
+    },
+    {
+      "input": {
+        "flag": true,
+        "hasFlag": false,
+        "hasLegacy": false,
+        "hasReview": true,
+        "legacy": 3,
+        "reviewApprovals": 1
+      },
+      "after": {
+        "approvals": 1,
+        "submitterCanApprove": true
+      }
+    },
+    {
+      "input": {
+        "flag": true,
+        "hasFlag": false,
+        "hasLegacy": false,
+        "hasReview": true,
+        "legacy": 3,
+        "reviewApprovals": 2
+      },
+      "after": {
+        "approvals": 2,
+        "submitterCanApprove": true
+      }
+    },
+    {
+      "input": {
+        "flag": true,
+        "hasFlag": false,
+        "hasLegacy": false,
+        "hasReview": true,
+        "legacy": 3,
+        "reviewApprovals": 3
+      },
+      "after": {
+        "approvals": 3,
+        "submitterCanApprove": true
+      }
+    },
+    {
+      "input": {
+        "flag": true,
+        "hasFlag": false,
+        "hasLegacy": true,
+        "hasReview": false,
+        "legacy": 0,
+        "reviewApprovals": 0
+      },
+      "after": {
+        "approvals": 1,
+        "submitterCanApprove": true
+      }
+    },
+    {
+      "input": {
+        "flag": true,
+        "hasFlag": false,
+        "hasLegacy": true,
+        "hasReview": false,
+        "legacy": 0,
+        "reviewApprovals": 1
+      },
+      "after": {
+        "approvals": 1,
+        "submitterCanApprove": true
+      }
+    },
+    {
+      "input": {
+        "flag": true,
+        "hasFlag": false,
+        "hasLegacy": true,
+        "hasReview": false,
+        "legacy": 0,
+        "reviewApprovals": 2
+      },
+      "after": {
+        "approvals": 1,
+        "submitterCanApprove": true
+      }
+    },
+    {
+      "input": {
+        "flag": true,
+        "hasFlag": false,
+        "hasLegacy": true,
+        "hasReview": false,
+        "legacy": 0,
+        "reviewApprovals": 3
+      },
+      "after": {
+        "approvals": 1,
+        "submitterCanApprove": true
+      }
+    },
+    {
+      "input": {
+        "flag": true,
+        "hasFlag": false,
+        "hasLegacy": true,
+        "hasReview": false,
+        "legacy": 1,
+        "reviewApprovals": 0
+      },
+      "after": {
+        "approvals": 1,
+        "submitterCanApprove": true
+      }
+    },
+    {
+      "input": {
+        "flag": true,
+        "hasFlag": false,
+        "hasLegacy": true,
+        "hasReview": false,
+        "legacy": 1,
+        "reviewApprovals": 1
+      },
+      "after": {
+        "approvals": 1,
+        "submitterCanApprove": true
+      }
+    },
+    {
+      "input": {
+        "flag": true,
+        "hasFlag": false,
+        "hasLegacy": true,
+        "hasReview": false,
+        "legacy": 1,
+        "reviewApprovals": 2
+      },
+      "after": {
+        "approvals": 1,
+        "submitterCanApprove": true
+      }
+    },
+    {
+      "input": {
+        "flag": true,
+        "hasFlag": false,
+        "hasLegacy": true,
+        "hasReview": false,
+        "legacy": 1,
+        "reviewApprovals": 3
+      },
+      "after": {
+        "approvals": 1,
+        "submitterCanApprove": true
+      }
+    },
+    {
+      "input": {
+        "flag": true,
+        "hasFlag": false,
+        "hasLegacy": true,
+        "hasReview": false,
+        "legacy": 2,
+        "reviewApprovals": 0
+      },
+      "after": {
+        "approvals": 2,
+        "submitterCanApprove": true
+      }
+    },
+    {
+      "input": {
+        "flag": true,
+        "hasFlag": false,
+        "hasLegacy": true,
+        "hasReview": false,
+        "legacy": 2,
+        "reviewApprovals": 1
+      },
+      "after": {
+        "approvals": 2,
+        "submitterCanApprove": true
+      }
+    },
+    {
+      "input": {
+        "flag": true,
+        "hasFlag": false,
+        "hasLegacy": true,
+        "hasReview": false,
+        "legacy": 2,
+        "reviewApprovals": 2
+      },
+      "after": {
+        "approvals": 2,
+        "submitterCanApprove": true
+      }
+    },
+    {
+      "input": {
+        "flag": true,
+        "hasFlag": false,
+        "hasLegacy": true,
+        "hasReview": false,
+        "legacy": 2,
+        "reviewApprovals": 3
+      },
+      "after": {
+        "approvals": 2,
+        "submitterCanApprove": true
+      }
+    },
+    {
+      "input": {
+        "flag": true,
+        "hasFlag": false,
+        "hasLegacy": true,
+        "hasReview": false,
+        "legacy": 3,
+        "reviewApprovals": 0
+      },
+      "after": {
+        "approvals": 3,
+        "submitterCanApprove": true
+      }
+    },
+    {
+      "input": {
+        "flag": true,
+        "hasFlag": false,
+        "hasLegacy": true,
+        "hasReview": false,
+        "legacy": 3,
+        "reviewApprovals": 1
+      },
+      "after": {
+        "approvals": 3,
+        "submitterCanApprove": true
+      }
+    },
+    {
+      "input": {
+        "flag": true,
+        "hasFlag": false,
+        "hasLegacy": true,
+        "hasReview": false,
+        "legacy": 3,
+        "reviewApprovals": 2
+      },
+      "after": {
+        "approvals": 3,
+        "submitterCanApprove": true
+      }
+    },
+    {
+      "input": {
+        "flag": true,
+        "hasFlag": false,
+        "hasLegacy": true,
+        "hasReview": false,
+        "legacy": 3,
+        "reviewApprovals": 3
+      },
+      "after": {
+        "approvals": 3,
+        "submitterCanApprove": true
+      }
+    },
+    {
+      "input": {
+        "flag": true,
+        "hasFlag": false,
+        "hasLegacy": true,
+        "hasReview": true,
+        "legacy": 0,
+        "reviewApprovals": 0
+      },
+      "after": {
+        "approvals": 1,
+        "submitterCanApprove": true
+      }
+    },
+    {
+      "input": {
+        "flag": true,
+        "hasFlag": false,
+        "hasLegacy": true,
+        "hasReview": true,
+        "legacy": 0,
+        "reviewApprovals": 1
+      },
+      "after": {
+        "approvals": 1,
+        "submitterCanApprove": true
+      }
+    },
+    {
+      "input": {
+        "flag": true,
+        "hasFlag": false,
+        "hasLegacy": true,
+        "hasReview": true,
+        "legacy": 0,
+        "reviewApprovals": 2
+      },
+      "after": {
+        "approvals": 2,
+        "submitterCanApprove": true
+      }
+    },
+    {
+      "input": {
+        "flag": true,
+        "hasFlag": false,
+        "hasLegacy": true,
+        "hasReview": true,
+        "legacy": 0,
+        "reviewApprovals": 3
+      },
+      "after": {
+        "approvals": 3,
+        "submitterCanApprove": true
+      }
+    },
+    {
+      "input": {
+        "flag": true,
+        "hasFlag": false,
+        "hasLegacy": true,
+        "hasReview": true,
+        "legacy": 1,
+        "reviewApprovals": 0
+      },
+      "after": {
+        "approvals": 1,
+        "submitterCanApprove": true
+      }
+    },
+    {
+      "input": {
+        "flag": true,
+        "hasFlag": false,
+        "hasLegacy": true,
+        "hasReview": true,
+        "legacy": 1,
+        "reviewApprovals": 1
+      },
+      "after": {
+        "approvals": 1,
+        "submitterCanApprove": true
+      }
+    },
+    {
+      "input": {
+        "flag": true,
+        "hasFlag": false,
+        "hasLegacy": true,
+        "hasReview": true,
+        "legacy": 1,
+        "reviewApprovals": 2
+      },
+      "after": {
+        "approvals": 2,
+        "submitterCanApprove": true
+      }
+    },
+    {
+      "input": {
+        "flag": true,
+        "hasFlag": false,
+        "hasLegacy": true,
+        "hasReview": true,
+        "legacy": 1,
+        "reviewApprovals": 3
+      },
+      "after": {
+        "approvals": 3,
+        "submitterCanApprove": true
+      }
+    },
+    {
+      "input": {
+        "flag": true,
+        "hasFlag": false,
+        "hasLegacy": true,
+        "hasReview": true,
+        "legacy": 2,
+        "reviewApprovals": 0
+      },
+      "after": {
+        "approvals": 1,
+        "submitterCanApprove": true
+      }
+    },
+    {
+      "input": {
+        "flag": true,
+        "hasFlag": false,
+        "hasLegacy": true,
+        "hasReview": true,
+        "legacy": 2,
+        "reviewApprovals": 1
+      },
+      "after": {
+        "approvals": 1,
+        "submitterCanApprove": true
+      }
+    },
+    {
+      "input": {
+        "flag": true,
+        "hasFlag": false,
+        "hasLegacy": true,
+        "hasReview": true,
+        "legacy": 2,
+        "reviewApprovals": 2
+      },
+      "after": {
+        "approvals": 2,
+        "submitterCanApprove": true
+      }
+    },
+    {
+      "input": {
+        "flag": true,
+        "hasFlag": false,
+        "hasLegacy": true,
+        "hasReview": true,
+        "legacy": 2,
+        "reviewApprovals": 3
+      },
+      "after": {
+        "approvals": 3,
+        "submitterCanApprove": true
+      }
+    },
+    {
+      "input": {
+        "flag": true,
+        "hasFlag": false,
+        "hasLegacy": true,
+        "hasReview": true,
+        "legacy": 3,
+        "reviewApprovals": 0
+      },
+      "after": {
+        "approvals": 1,
+        "submitterCanApprove": true
+      }
+    },
+    {
+      "input": {
+        "flag": true,
+        "hasFlag": false,
+        "hasLegacy": true,
+        "hasReview": true,
+        "legacy": 3,
+        "reviewApprovals": 1
+      },
+      "after": {
+        "approvals": 1,
+        "submitterCanApprove": true
+      }
+    },
+    {
+      "input": {
+        "flag": true,
+        "hasFlag": false,
+        "hasLegacy": true,
+        "hasReview": true,
+        "legacy": 3,
+        "reviewApprovals": 2
+      },
+      "after": {
+        "approvals": 2,
+        "submitterCanApprove": true
+      }
+    },
+    {
+      "input": {
+        "flag": true,
+        "hasFlag": false,
+        "hasLegacy": true,
+        "hasReview": true,
+        "legacy": 3,
+        "reviewApprovals": 3
+      },
+      "after": {
+        "approvals": 3,
+        "submitterCanApprove": true
+      }
+    },
+    {
+      "input": {
+        "flag": true,
+        "hasFlag": true,
+        "hasLegacy": false,
+        "hasReview": false,
+        "legacy": 0,
+        "reviewApprovals": 0
+      },
+      "after": {
+        "approvals": 1,
+        "submitterCanApprove": true
+      }
+    },
+    {
+      "input": {
+        "flag": true,
+        "hasFlag": true,
+        "hasLegacy": false,
+        "hasReview": false,
+        "legacy": 0,
+        "reviewApprovals": 1
+      },
+      "after": {
+        "approvals": 1,
+        "submitterCanApprove": true
+      }
+    },
+    {
+      "input": {
+        "flag": true,
+        "hasFlag": true,
+        "hasLegacy": false,
+        "hasReview": false,
+        "legacy": 0,
+        "reviewApprovals": 2
+      },
+      "after": {
+        "approvals": 1,
+        "submitterCanApprove": true
+      }
+    },
+    {
+      "input": {
+        "flag": true,
+        "hasFlag": true,
+        "hasLegacy": false,
+        "hasReview": false,
+        "legacy": 0,
+        "reviewApprovals": 3
+      },
+      "after": {
+        "approvals": 1,
+        "submitterCanApprove": true
+      }
+    },
+    {
+      "input": {
+        "flag": true,
+        "hasFlag": true,
+        "hasLegacy": false,
+        "hasReview": false,
+        "legacy": 1,
+        "reviewApprovals": 0
+      },
+      "after": {
+        "approvals": 1,
+        "submitterCanApprove": true
+      }
+    },
+    {
+      "input": {
+        "flag": true,
+        "hasFlag": true,
+        "hasLegacy": false,
+        "hasReview": false,
+        "legacy": 1,
+        "reviewApprovals": 1
+      },
+      "after": {
+        "approvals": 1,
+        "submitterCanApprove": true
+      }
+    },
+    {
+      "input": {
+        "flag": true,
+        "hasFlag": true,
+        "hasLegacy": false,
+        "hasReview": false,
+        "legacy": 1,
+        "reviewApprovals": 2
+      },
+      "after": {
+        "approvals": 1,
+        "submitterCanApprove": true
+      }
+    },
+    {
+      "input": {
+        "flag": true,
+        "hasFlag": true,
+        "hasLegacy": false,
+        "hasReview": false,
+        "legacy": 1,
+        "reviewApprovals": 3
+      },
+      "after": {
+        "approvals": 1,
+        "submitterCanApprove": true
+      }
+    },
+    {
+      "input": {
+        "flag": true,
+        "hasFlag": true,
+        "hasLegacy": false,
+        "hasReview": false,
+        "legacy": 2,
+        "reviewApprovals": 0
+      },
+      "after": {
+        "approvals": 1,
+        "submitterCanApprove": true
+      }
+    },
+    {
+      "input": {
+        "flag": true,
+        "hasFlag": true,
+        "hasLegacy": false,
+        "hasReview": false,
+        "legacy": 2,
+        "reviewApprovals": 1
+      },
+      "after": {
+        "approvals": 1,
+        "submitterCanApprove": true
+      }
+    },
+    {
+      "input": {
+        "flag": true,
+        "hasFlag": true,
+        "hasLegacy": false,
+        "hasReview": false,
+        "legacy": 2,
+        "reviewApprovals": 2
+      },
+      "after": {
+        "approvals": 1,
+        "submitterCanApprove": true
+      }
+    },
+    {
+      "input": {
+        "flag": true,
+        "hasFlag": true,
+        "hasLegacy": false,
+        "hasReview": false,
+        "legacy": 2,
+        "reviewApprovals": 3
+      },
+      "after": {
+        "approvals": 1,
+        "submitterCanApprove": true
+      }
+    },
+    {
+      "input": {
+        "flag": true,
+        "hasFlag": true,
+        "hasLegacy": false,
+        "hasReview": false,
+        "legacy": 3,
+        "reviewApprovals": 0
+      },
+      "after": {
+        "approvals": 1,
+        "submitterCanApprove": true
+      }
+    },
+    {
+      "input": {
+        "flag": true,
+        "hasFlag": true,
+        "hasLegacy": false,
+        "hasReview": false,
+        "legacy": 3,
+        "reviewApprovals": 1
+      },
+      "after": {
+        "approvals": 1,
+        "submitterCanApprove": true
+      }
+    },
+    {
+      "input": {
+        "flag": true,
+        "hasFlag": true,
+        "hasLegacy": false,
+        "hasReview": false,
+        "legacy": 3,
+        "reviewApprovals": 2
+      },
+      "after": {
+        "approvals": 1,
+        "submitterCanApprove": true
+      }
+    },
+    {
+      "input": {
+        "flag": true,
+        "hasFlag": true,
+        "hasLegacy": false,
+        "hasReview": false,
+        "legacy": 3,
+        "reviewApprovals": 3
+      },
+      "after": {
+        "approvals": 1,
+        "submitterCanApprove": true
+      }
+    },
+    {
+      "input": {
+        "flag": true,
+        "hasFlag": true,
+        "hasLegacy": false,
+        "hasReview": true,
+        "legacy": 0,
+        "reviewApprovals": 0
+      },
+      "after": {
+        "approvals": 1,
+        "submitterCanApprove": true
+      }
+    },
+    {
+      "input": {
+        "flag": true,
+        "hasFlag": true,
+        "hasLegacy": false,
+        "hasReview": true,
+        "legacy": 0,
+        "reviewApprovals": 1
+      },
+      "after": {
+        "approvals": 1,
+        "submitterCanApprove": true
+      }
+    },
+    {
+      "input": {
+        "flag": true,
+        "hasFlag": true,
+        "hasLegacy": false,
+        "hasReview": true,
+        "legacy": 0,
+        "reviewApprovals": 2
+      },
+      "after": {
+        "approvals": 2,
+        "submitterCanApprove": true
+      }
+    },
+    {
+      "input": {
+        "flag": true,
+        "hasFlag": true,
+        "hasLegacy": false,
+        "hasReview": true,
+        "legacy": 0,
+        "reviewApprovals": 3
+      },
+      "after": {
+        "approvals": 3,
+        "submitterCanApprove": true
+      }
+    },
+    {
+      "input": {
+        "flag": true,
+        "hasFlag": true,
+        "hasLegacy": false,
+        "hasReview": true,
+        "legacy": 1,
+        "reviewApprovals": 0
+      },
+      "after": {
+        "approvals": 1,
+        "submitterCanApprove": true
+      }
+    },
+    {
+      "input": {
+        "flag": true,
+        "hasFlag": true,
+        "hasLegacy": false,
+        "hasReview": true,
+        "legacy": 1,
+        "reviewApprovals": 1
+      },
+      "after": {
+        "approvals": 1,
+        "submitterCanApprove": true
+      }
+    },
+    {
+      "input": {
+        "flag": true,
+        "hasFlag": true,
+        "hasLegacy": false,
+        "hasReview": true,
+        "legacy": 1,
+        "reviewApprovals": 2
+      },
+      "after": {
+        "approvals": 2,
+        "submitterCanApprove": true
+      }
+    },
+    {
+      "input": {
+        "flag": true,
+        "hasFlag": true,
+        "hasLegacy": false,
+        "hasReview": true,
+        "legacy": 1,
+        "reviewApprovals": 3
+      },
+      "after": {
+        "approvals": 3,
+        "submitterCanApprove": true
+      }
+    },
+    {
+      "input": {
+        "flag": true,
+        "hasFlag": true,
+        "hasLegacy": false,
+        "hasReview": true,
+        "legacy": 2,
+        "reviewApprovals": 0
+      },
+      "after": {
+        "approvals": 1,
+        "submitterCanApprove": true
+      }
+    },
+    {
+      "input": {
+        "flag": true,
+        "hasFlag": true,
+        "hasLegacy": false,
+        "hasReview": true,
+        "legacy": 2,
+        "reviewApprovals": 1
+      },
+      "after": {
+        "approvals": 1,
+        "submitterCanApprove": true
+      }
+    },
+    {
+      "input": {
+        "flag": true,
+        "hasFlag": true,
+        "hasLegacy": false,
+        "hasReview": true,
+        "legacy": 2,
+        "reviewApprovals": 2
+      },
+      "after": {
+        "approvals": 2,
+        "submitterCanApprove": true
+      }
+    },
+    {
+      "input": {
+        "flag": true,
+        "hasFlag": true,
+        "hasLegacy": false,
+        "hasReview": true,
+        "legacy": 2,
+        "reviewApprovals": 3
+      },
+      "after": {
+        "approvals": 3,
+        "submitterCanApprove": true
+      }
+    },
+    {
+      "input": {
+        "flag": true,
+        "hasFlag": true,
+        "hasLegacy": false,
+        "hasReview": true,
+        "legacy": 3,
+        "reviewApprovals": 0
+      },
+      "after": {
+        "approvals": 1,
+        "submitterCanApprove": true
+      }
+    },
+    {
+      "input": {
+        "flag": true,
+        "hasFlag": true,
+        "hasLegacy": false,
+        "hasReview": true,
+        "legacy": 3,
+        "reviewApprovals": 1
+      },
+      "after": {
+        "approvals": 1,
+        "submitterCanApprove": true
+      }
+    },
+    {
+      "input": {
+        "flag": true,
+        "hasFlag": true,
+        "hasLegacy": false,
+        "hasReview": true,
+        "legacy": 3,
+        "reviewApprovals": 2
+      },
+      "after": {
+        "approvals": 2,
+        "submitterCanApprove": true
+      }
+    },
+    {
+      "input": {
+        "flag": true,
+        "hasFlag": true,
+        "hasLegacy": false,
+        "hasReview": true,
+        "legacy": 3,
+        "reviewApprovals": 3
+      },
+      "after": {
+        "approvals": 3,
+        "submitterCanApprove": true
+      }
+    },
+    {
+      "input": {
+        "flag": true,
+        "hasFlag": true,
+        "hasLegacy": true,
+        "hasReview": false,
+        "legacy": 0,
+        "reviewApprovals": 0
+      },
+      "after": {
+        "approvals": 1,
+        "submitterCanApprove": true
+      }
+    },
+    {
+      "input": {
+        "flag": true,
+        "hasFlag": true,
+        "hasLegacy": true,
+        "hasReview": false,
+        "legacy": 0,
+        "reviewApprovals": 1
+      },
+      "after": {
+        "approvals": 1,
+        "submitterCanApprove": true
+      }
+    },
+    {
+      "input": {
+        "flag": true,
+        "hasFlag": true,
+        "hasLegacy": true,
+        "hasReview": false,
+        "legacy": 0,
+        "reviewApprovals": 2
+      },
+      "after": {
+        "approvals": 1,
+        "submitterCanApprove": true
+      }
+    },
+    {
+      "input": {
+        "flag": true,
+        "hasFlag": true,
+        "hasLegacy": true,
+        "hasReview": false,
+        "legacy": 0,
+        "reviewApprovals": 3
+      },
+      "after": {
+        "approvals": 1,
+        "submitterCanApprove": true
+      }
+    },
+    {
+      "input": {
+        "flag": true,
+        "hasFlag": true,
+        "hasLegacy": true,
+        "hasReview": false,
+        "legacy": 1,
+        "reviewApprovals": 0
+      },
+      "after": {
+        "approvals": 1,
+        "submitterCanApprove": true
+      }
+    },
+    {
+      "input": {
+        "flag": true,
+        "hasFlag": true,
+        "hasLegacy": true,
+        "hasReview": false,
+        "legacy": 1,
+        "reviewApprovals": 1
+      },
+      "after": {
+        "approvals": 1,
+        "submitterCanApprove": true
+      }
+    },
+    {
+      "input": {
+        "flag": true,
+        "hasFlag": true,
+        "hasLegacy": true,
+        "hasReview": false,
+        "legacy": 1,
+        "reviewApprovals": 2
+      },
+      "after": {
+        "approvals": 1,
+        "submitterCanApprove": true
+      }
+    },
+    {
+      "input": {
+        "flag": true,
+        "hasFlag": true,
+        "hasLegacy": true,
+        "hasReview": false,
+        "legacy": 1,
+        "reviewApprovals": 3
+      },
+      "after": {
+        "approvals": 1,
+        "submitterCanApprove": true
+      }
+    },
+    {
+      "input": {
+        "flag": true,
+        "hasFlag": true,
+        "hasLegacy": true,
+        "hasReview": false,
+        "legacy": 2,
+        "reviewApprovals": 0
+      },
+      "after": {
+        "approvals": 2,
+        "submitterCanApprove": true
+      }
+    },
+    {
+      "input": {
+        "flag": true,
+        "hasFlag": true,
+        "hasLegacy": true,
+        "hasReview": false,
+        "legacy": 2,
+        "reviewApprovals": 1
+      },
+      "after": {
+        "approvals": 2,
+        "submitterCanApprove": true
+      }
+    },
+    {
+      "input": {
+        "flag": true,
+        "hasFlag": true,
+        "hasLegacy": true,
+        "hasReview": false,
+        "legacy": 2,
+        "reviewApprovals": 2
+      },
+      "after": {
+        "approvals": 2,
+        "submitterCanApprove": true
+      }
+    },
+    {
+      "input": {
+        "flag": true,
+        "hasFlag": true,
+        "hasLegacy": true,
+        "hasReview": false,
+        "legacy": 2,
+        "reviewApprovals": 3
+      },
+      "after": {
+        "approvals": 2,
+        "submitterCanApprove": true
+      }
+    },
+    {
+      "input": {
+        "flag": true,
+        "hasFlag": true,
+        "hasLegacy": true,
+        "hasReview": false,
+        "legacy": 3,
+        "reviewApprovals": 0
+      },
+      "after": {
+        "approvals": 3,
+        "submitterCanApprove": true
+      }
+    },
+    {
+      "input": {
+        "flag": true,
+        "hasFlag": true,
+        "hasLegacy": true,
+        "hasReview": false,
+        "legacy": 3,
+        "reviewApprovals": 1
+      },
+      "after": {
+        "approvals": 3,
+        "submitterCanApprove": true
+      }
+    },
+    {
+      "input": {
+        "flag": true,
+        "hasFlag": true,
+        "hasLegacy": true,
+        "hasReview": false,
+        "legacy": 3,
+        "reviewApprovals": 2
+      },
+      "after": {
+        "approvals": 3,
+        "submitterCanApprove": true
+      }
+    },
+    {
+      "input": {
+        "flag": true,
+        "hasFlag": true,
+        "hasLegacy": true,
+        "hasReview": false,
+        "legacy": 3,
+        "reviewApprovals": 3
+      },
+      "after": {
+        "approvals": 3,
+        "submitterCanApprove": true
+      }
+    },
+    {
+      "input": {
+        "flag": true,
+        "hasFlag": true,
+        "hasLegacy": true,
+        "hasReview": true,
+        "legacy": 0,
+        "reviewApprovals": 0
+      },
+      "after": {
+        "approvals": 1,
+        "submitterCanApprove": true
+      }
+    },
+    {
+      "input": {
+        "flag": true,
+        "hasFlag": true,
+        "hasLegacy": true,
+        "hasReview": true,
+        "legacy": 0,
+        "reviewApprovals": 1
+      },
+      "after": {
+        "approvals": 1,
+        "submitterCanApprove": true
+      }
+    },
+    {
+      "input": {
+        "flag": true,
+        "hasFlag": true,
+        "hasLegacy": true,
+        "hasReview": true,
+        "legacy": 0,
+        "reviewApprovals": 2
+      },
+      "after": {
+        "approvals": 2,
+        "submitterCanApprove": true
+      }
+    },
+    {
+      "input": {
+        "flag": true,
+        "hasFlag": true,
+        "hasLegacy": true,
+        "hasReview": true,
+        "legacy": 0,
+        "reviewApprovals": 3
+      },
+      "after": {
+        "approvals": 3,
+        "submitterCanApprove": true
+      }
+    },
+    {
+      "input": {
+        "flag": true,
+        "hasFlag": true,
+        "hasLegacy": true,
+        "hasReview": true,
+        "legacy": 1,
+        "reviewApprovals": 0
+      },
+      "after": {
+        "approvals": 1,
+        "submitterCanApprove": true
+      }
+    },
+    {
+      "input": {
+        "flag": true,
+        "hasFlag": true,
+        "hasLegacy": true,
+        "hasReview": true,
+        "legacy": 1,
+        "reviewApprovals": 1
+      },
+      "after": {
+        "approvals": 1,
+        "submitterCanApprove": true
+      }
+    },
+    {
+      "input": {
+        "flag": true,
+        "hasFlag": true,
+        "hasLegacy": true,
+        "hasReview": true,
+        "legacy": 1,
+        "reviewApprovals": 2
+      },
+      "after": {
+        "approvals": 2,
+        "submitterCanApprove": true
+      }
+    },
+    {
+      "input": {
+        "flag": true,
+        "hasFlag": true,
+        "hasLegacy": true,
+        "hasReview": true,
+        "legacy": 1,
+        "reviewApprovals": 3
+      },
+      "after": {
+        "approvals": 3,
+        "submitterCanApprove": true
+      }
+    },
+    {
+      "input": {
+        "flag": true,
+        "hasFlag": true,
+        "hasLegacy": true,
+        "hasReview": true,
+        "legacy": 2,
+        "reviewApprovals": 0
+      },
+      "after": {
+        "approvals": 1,
+        "submitterCanApprove": true
+      }
+    },
+    {
+      "input": {
+        "flag": true,
+        "hasFlag": true,
+        "hasLegacy": true,
+        "hasReview": true,
+        "legacy": 2,
+        "reviewApprovals": 1
+      },
+      "after": {
+        "approvals": 1,
+        "submitterCanApprove": true
+      }
+    },
+    {
+      "input": {
+        "flag": true,
+        "hasFlag": true,
+        "hasLegacy": true,
+        "hasReview": true,
+        "legacy": 2,
+        "reviewApprovals": 2
+      },
+      "after": {
+        "approvals": 2,
+        "submitterCanApprove": true
+      }
+    },
+    {
+      "input": {
+        "flag": true,
+        "hasFlag": true,
+        "hasLegacy": true,
+        "hasReview": true,
+        "legacy": 2,
+        "reviewApprovals": 3
+      },
+      "after": {
+        "approvals": 3,
+        "submitterCanApprove": true
+      }
+    },
+    {
+      "input": {
+        "flag": true,
+        "hasFlag": true,
+        "hasLegacy": true,
+        "hasReview": true,
+        "legacy": 3,
+        "reviewApprovals": 0
+      },
+      "after": {
+        "approvals": 1,
+        "submitterCanApprove": true
+      }
+    },
+    {
+      "input": {
+        "flag": true,
+        "hasFlag": true,
+        "hasLegacy": true,
+        "hasReview": true,
+        "legacy": 3,
+        "reviewApprovals": 1
+      },
+      "after": {
+        "approvals": 1,
+        "submitterCanApprove": true
+      }
+    },
+    {
+      "input": {
+        "flag": true,
+        "hasFlag": true,
+        "hasLegacy": true,
+        "hasReview": true,
+        "legacy": 3,
+        "reviewApprovals": 2
+      },
+      "after": {
+        "approvals": 2,
+        "submitterCanApprove": true
+      }
+    },
+    {
+      "input": {
+        "flag": true,
+        "hasFlag": true,
+        "hasLegacy": true,
+        "hasReview": true,
+        "legacy": 3,
+        "reviewApprovals": 3
+      },
+      "after": {
+        "approvals": 3,
+        "submitterCanApprove": true
+      }
+    }
+  ]
+}

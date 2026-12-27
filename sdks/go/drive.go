@@ -7,7 +7,7 @@ package lastro
 //	command         a process
 //	any kind        Lastro's own JSON lines protocol, only when no standard protocol fits
 //
-// `.lastro/config.json` names them under `drivers`. Lastro ships no browser, device or Appium server. A driver that
+// `.lastro.yaml` names them under `drivers`. Lastro ships no browser, device or Appium server. A driver that
 // fails to start or times out (30 s per action by default) fails the scenario with the driver's error, never passes it.
 
 import (
@@ -32,7 +32,7 @@ import (
 	"time"
 )
 
-// DriverConfig is `drivers` in .lastro/config.json; each surface driver is kept as written.
+// DriverConfig is `drivers` in .lastro.yaml; each surface driver is kept as written.
 type DriverConfig struct {
 	Screen    json.RawMessage `json:"screen,omitempty"`
 	Route     json.RawMessage `json:"route,omitempty"`
@@ -183,7 +183,7 @@ func OpenSession(kind, locator string, d *DriverConfig, root string) (Session, e
 	case "jsonlines":
 		return jsonLinesSession(*s.JSONLines, cwd, kind, locator, ms)
 	}
-	return nil, &DriverError{fmt.Sprintf("no driver configured for %s surfaces: add one under \"drivers\" in .lastro/config.json", kind)}
+	return nil, &DriverError{fmt.Sprintf("no driver configured for %s surfaces: add one under \"drivers\" in .lastro.yaml", kind)}
 }
 
 // ---------------------------------------------------------------------------

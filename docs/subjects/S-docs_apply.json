@@ -1,0 +1,5 @@
+{
+  "name": "docs_apply",
+  "module": "./sdks/typescript/subjects/docs.mjs",
+  "export": "docsApply"
+}

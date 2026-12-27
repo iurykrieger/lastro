@@ -1,0 +1,5 @@
+{
+  "name": "review_waive",
+  "module": "./sdks/typescript/subjects/not-run.mjs",
+  "export": "reviewWaive"
+}

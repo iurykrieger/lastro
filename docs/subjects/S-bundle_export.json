@@ -1,0 +1,5 @@
+{
+  "name": "bundle_export",
+  "module": "./sdks/typescript/subjects/bundle.mjs",
+  "export": "bundleExport"
+}

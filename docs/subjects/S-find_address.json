@@ -1,0 +1,5 @@
+{
+  "name": "find_address",
+  "module": "./apps/review/subjects/find.mjs",
+  "export": "findAddress"
+}

@@ -21,7 +21,7 @@ const BAND = {
 } as const
 
 const NAMES: Record<string, string> = {
-  '.lastro/config.json': 'config',
+  '.lastro.yaml': 'config',
   '.lastro/proposals/P-001-shipping-fee.json': 'proposal',
   '.lastro/plugin/progress.jsonl': 'progress',
   '.lastro/plugin/notation.json': 'notation',
@@ -33,13 +33,13 @@ function world(on: On, files: { current: Files }) {
   const toasts: string[] = []
   const clock = mock.clock(on)
   on('fs.read', (_, e) => {
-    const name = Object.entries(NAMES).find(([suffix]) => e.path.endsWith(suffix))?.[1]
+    const name = Object.entries(NAMES).find(([suffix]) => e.path.replaceAll('\\', '/').endsWith(suffix))?.[1]
     const text = name === undefined ? undefined : files.current[name]
     if (text === undefined) throw new Error(`ENOENT ${e.path}`)
     return { value: text }
   })
   on('fs.list', (_, e) => {
-    if (!e.path.endsWith('.lastro/proposals') || files.current.proposal === undefined) throw new Error(`ENOENT ${e.path}`)
+    if (!e.path.replaceAll('\\', '/').endsWith('.lastro/proposals') || files.current.proposal === undefined) throw new Error(`ENOENT ${e.path}`)
     return { value: ['P-001-shipping-fee.json', 'P-001-shipping-fee.md', ...(files.current.stages === undefined ? [] : ['P-001-shipping-fee.stages.jsonl'])] }
   })
   on('command.register', () => ({ value: { command: 'lastro-board' } }))
@@ -131,7 +131,7 @@ test('opening a proof shows its rule under its verdict and counterexample; the l
 })
 
 test("the board's labels follow the project's language; an unshipped one stays in English (P-013)", async ($, on) => {
-  const inLanguage = (files: Files, language: string) => ({ ...files, config: JSON.stringify({ ...JSON.parse(files.config!), language }) })
+  const inLanguage = (files: Files, language: string) => ({ ...files, config: `${files.config!.replace(/^language:.*\n/m, '')}language: ${language}\n` })
   const review = readBoard(inLanguage(REVIEW, 'pt-BR'))!
   expect(review.language).toBe('pt-BR')
   expect(summary(review)).toBe('Lastro P-001 · revisão: 0/4 intents aprovados · 1/1 decisões respondidas')

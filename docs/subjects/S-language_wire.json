@@ -1,0 +1,5 @@
+{
+  "name": "language_wire",
+  "module": "./sdks/typescript/subjects/language.mjs",
+  "export": "languageWire"
+}

@@ -1,7 +1,7 @@
 /**
  * The review app's texts in the project's language (P-013, F-079).
  *
- * The workspace snapshot carries the project's language (`.lastro/config.json` `language`, en-US when unset) and the
+ * The workspace snapshot carries the project's language (`.lastro.yaml` `language`, en-US when unset) and the
  * language Lastro's texts are shown in (`texts`: the project's language when Lastro ships it, en-US otherwise). Every
  * label goes through `t(english, vars)`: the English text is the key, `{name}` holes are filled from `vars`, and a text
  * with no translation stays in English. Ids, statuses' values, slugs and everything the reviewers or the AI wrote are

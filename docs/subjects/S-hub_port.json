@@ -1,0 +1,5 @@
+{
+  "name": "hub_port",
+  "module": "./sdks/typescript/subjects/hub.mjs",
+  "export": "hubPort"
+}

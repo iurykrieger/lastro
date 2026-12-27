@@ -1,0 +1,5 @@
+{
+  "name": "stream",
+  "module": "./sdks/typescript/subjects/cli.mjs",
+  "export": "stream"
+}

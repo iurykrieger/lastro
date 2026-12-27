@@ -1,0 +1,5 @@
+{
+  "name": "config_policy",
+  "module": "./sdks/typescript/subjects/proposals.mjs",
+  "export": "configPolicy"
+}

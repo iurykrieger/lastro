@@ -1,0 +1,5 @@
+{
+  "name": "translated_review",
+  "module": "./sdks/typescript/subjects/translation.mjs",
+  "export": "translatedReview"
+}

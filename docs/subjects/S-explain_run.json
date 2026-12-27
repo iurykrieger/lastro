@@ -1,0 +1,5 @@
+{
+  "name": "explain_run",
+  "module": "./sdks/typescript/subjects/pipeline.mjs",
+  "export": "explainRun"
+}

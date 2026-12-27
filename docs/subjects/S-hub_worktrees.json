@@ -1,0 +1,5 @@
+{
+  "name": "hub_worktrees",
+  "module": "./sdks/typescript/subjects/hub.mjs",
+  "export": "hubWorktrees"
+}

@@ -66,7 +66,7 @@ async function proved(c, id, answer, features = ["F-echo"]) {
 // dm_draft: lastro draft, again on the same file, propose on it, and a review attempt on it.
 export async function draft({ action, heading }) {
   return withRoot(async (c) => {
-    const prose = (extra = "") => (heading ? `# Echo the input\n\nReturn the input unchanged.${extra}\n` : `Echo the input, as it is.\n${extra}\n`);
+    const prose = (extra = "") => (heading ? `# Echo the input\n\nReturn the input unchanged.${extra}\n` : `Return the input unchanged, as it is.\n${extra}\n`);
     const file = join(c.root, "idea.md");
     writeFileSync(file, prose());
     const first = await c.cli("draft", file, "--as", "ana");

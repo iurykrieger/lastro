@@ -119,9 +119,16 @@ export async function languagePrompt({ language, step }) {
   });
 }
 
+/** The proposal file without the time each revision was recorded at (P-023): two runs are never at the same instant. */
+function untimed(text) {
+  const p = JSON.parse(text);
+  for (const r of p.revisions ?? []) delete r.at;
+  return JSON.stringify(p);
+}
+
 /** The proposal file without the `language` P-022 records on it and on its proofs. */
 function withoutLanguage(text) {
-  const p = JSON.parse(text);
+  const p = JSON.parse(untimed(text));
   delete p.language;
   for (const pf of p.proofs ?? []) delete pf.language;
   return JSON.stringify(p);
@@ -135,7 +142,7 @@ export async function languageWire({ language }) {
       const base = await flow(d, "none");
       const verdicts = (x) => JSON.stringify([x.run.body.status, ...(JSON.parse(x.proposal).lastRun?.outcomes ?? []).map((o) => [o.proof, o.verdict])]);
       return {
-        sameProposal: here.proposal === base.proposal,
+        sameProposal: untimed(here.proposal) === untimed(base.proposal),
         // P-022: a proposal written in another language records it (on the proposal and its proofs); nothing else differs.
         sameApartFromLanguage: withoutLanguage(here.proposal) === withoutLanguage(base.proposal),
         sameHash: JSON.parse(here.proposal).hash === JSON.parse(base.proposal).hash && !!JSON.parse(base.proposal).hash,

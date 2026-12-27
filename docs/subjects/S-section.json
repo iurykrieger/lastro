@@ -1,0 +1,5 @@
+{
+  "name": "section",
+  "module": "./sdks/typescript/subjects/cli.mjs",
+  "export": "section"
+}

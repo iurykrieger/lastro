@@ -1,0 +1,10 @@
+{
+  "model": "stop_enforcement",
+  "fields": {
+    "in.fails": "bool",
+    "in.level": "enum[\"required\",\"warn\",\"none\"]",
+    "out.block": "bool",
+    "out.proved": "bool",
+    "out.shown": "bool"
+  }
+}

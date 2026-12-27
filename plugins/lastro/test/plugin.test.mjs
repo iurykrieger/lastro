@@ -8,7 +8,7 @@ import { tmpdir } from "node:os";
 import { delimiter, dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { browserOf, handle, openInBrowser, reviewerLine } from "../scripts/lastro-plugin.mjs";
-import { classify, editedPaths, globToRegExp, isReviewCommand, loadWorkspace, readProposal, renderBoard, renderLine, currentOf, renderReview, runCli, shellQuote, snapshot, tally, wordDiff, wrap } from "../scripts/lib.mjs";
+import { classify, editedPaths, yamlOf, globToRegExp, isReviewCommand, loadWorkspace, readProposal, renderBoard, renderLine, currentOf, renderReview, runCli, shellQuote, snapshot, tally, wordDiff, wrap } from "../scripts/lib.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = join(here, "..", "..", "..");
@@ -30,19 +30,19 @@ function lastro(dir, ...args) {
   return { code: r.status, body: JSON.parse(r.stdout) };
 }
 
-function repoWith(config = {}, prefix = "lastro-plugin-") {
+function repoWith(config = {}, prefix = "lastro-plugin-", top = {}) {
   const dir = mkdtempSync(join(tmpdir(), prefix));
   for (const f of ["model.json", "shipping.mjs", "shipping-buggy.mjs"]) copyFileSync(join(example, f), join(dir, f));
   mkdirSync(join(dir, ".lastro"), { recursive: true });
   mkdirSync(join(dir, "docs", "proposals"), { recursive: true });
   copyFileSync(join(example, "prose.md"), join(dir, "docs", "proposals", "P-shipping-fee.md"));
-  writeFileSync(join(dir, ".lastro", "plugin.json"), JSON.stringify({ cli: CLI, prove: "./shipping-buggy.mjs", maxIterations: 2, allow: ["docs/**"], ...config }));
+  writeFileSync(join(dir, ".lastro.yaml"), yamlOf({ cli: CLI, prove: "./shipping-buggy.mjs", maxIterations: 2, allow: ["docs/**"], ...config }, top));
   return dir;
 }
 
 /** init → propose (with the extraction answered) → review pending. */
-function planned(config, approvals = 1, prefix = undefined) {
-  const dir = repoWith(config, prefix);
+function planned(config, approvals = 1, prefix = undefined, top = {}) {
+  const dir = repoWith(config, prefix, top);
   assert.equal(lastro(dir, "init", "--model", "model.json", "--approvals", String(approvals)).code, 0);
   const r = lastro(dir, "propose", "docs/proposals/P-shipping-fee.md", "--as", "ana");
   assert.equal(r.code, 3);
@@ -52,8 +52,8 @@ function planned(config, approvals = 1, prefix = undefined) {
 }
 
 /** ... → the user's review → proofs derived. */
-function specified(config, prefix = undefined) {
-  const dir = planned(config, 1, prefix);
+function specified(config, prefix = undefined, top = {}) {
+  const dir = planned(config, 1, prefix, top);
   lastro(dir, "review", "P-shipping-fee", "--as", "ana", "answer", "D1", "1");
   lastro(dir, "review", "P-shipping-fee", "--as", "ana", "approve-all");
   const r = lastro(dir, "derive", "P-shipping-fee");
@@ -65,23 +65,27 @@ function specified(config, prefix = undefined) {
 const edit = (dir, file_path, env = claude) => handle("PreToolUse", { cwd: dir, tool_name: "Write", tool_input: { file_path, content: "x" } }, env);
 const decision = (out) => out.hookSpecificOutput?.permissionDecision ?? "allow";
 
-test("without .lastro/plugin.json the hooks do nothing", () => {
+test("without .lastro.yaml the hooks do nothing", () => {
   const dir = mkdtempSync(join(tmpdir(), "lastro-plugin-none-"));
   assert.deepEqual(edit(dir, "src/a.js"), {});
   assert.deepEqual(handle("Stop", { cwd: dir }, claude), {});
 });
 
-test("enabled: false turns every hook off; an older gate: \"off\" still means the same", { skip }, () => {
-  for (const config of [{ enabled: false }, { gate: "off" }]) {
-    const dir = planned(config);
-    assert.equal(loadWorkspace(dir).config.enabled, false);
-    assert.equal("gate" in loadWorkspace(dir).config, false);
+test("the plugin acts only where .lastro.yaml has a plugin key without enabled: false; old files are not read", { skip }, () => {
+  for (const off of ["enabled-false", "no-plugin-key"]) {
+    const dir = planned({ enabled: false });
+    if (off === "no-plugin-key") {
+      writeFileSync(join(dir, ".lastro.yaml"), readFileSync(join(dir, ".lastro.yaml"), "utf8").replace(/^plugin:\n(?: {2}.*\n)*/m, ""));
+      writeFileSync(join(dir, ".lastro", "plugin.json"), JSON.stringify({ enabled: true, cli: CLI }));
+    }
+    assert.equal(loadWorkspace(dir).config.enabled, false, off);
     assert.deepEqual(edit(dir, "src/fee.js"), {});
     assert.deepEqual(handle("Stop", { cwd: dir }, claude), {});
     assert.deepEqual(handle("SessionStart", { cwd: dir }, claude), {});
   }
-  const on = planned({ gate: "on" });
+  const on = planned({});
   assert.equal(loadWorkspace(on).config.enabled, true);
+  assert.equal(loadWorkspace(on).config.maxIterations, 2);
   assert.equal(decision(edit(on, "src/fee.js")), "deny");
 });
 
@@ -150,8 +154,10 @@ test("review pending: the board lists decisions and intents, edits are denied, t
   assert.match(out.hookSpecificOutput.permissionDecisionReason, /D1 unanswered/);
   assert.equal(decision(edit(dir, ".lastro/proposals/P-shipping-fee.json")), "deny");
   assert.equal(decision(edit(dir, "docs/features/charge-shipping/F-charge-shipping.json", codex)), "deny");
-  assert.equal(decision(edit(dir, ".lastro/plugin.json")), "ask");
-  assert.equal(decision(edit(dir, ".lastro/plugin.json", codex)), "deny");
+  assert.equal(decision(edit(dir, ".lastro.yaml")), "ask");
+  assert.equal(decision(edit(dir, ".lastro.yaml", codex)), "deny");
+  assert.equal(decision(edit(dir, "docs/subjects/S-shipping.json")), "deny");
+  assert.equal(decision(edit(dir, "docs/subjects/S-shipping.json", codex)), "deny");
 
   // The SessionStart context tells the agent it is the author and shows the board.
   const ctx = handle("SessionStart", { cwd: dir, session_id: "s1" }, claude).hookSpecificOutput.additionalContext;

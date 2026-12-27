@@ -14,7 +14,7 @@ passed against the current code, and the proposal was applied.
 
 You are the author of the reading; the user is the reviewer. You never approve, amend or answer for them.
 
-`<cli>` is the `cli` in `.lastro/plugin.json` (default `lastro`). Every command prints one JSON object.
+`<cli>` is `plugin.cli` in `.lastro.yaml` (default `lastro`). Every command prints one JSON object.
 
 ## 1. Size the repository
 
@@ -49,12 +49,12 @@ intent deserves a question, not a default approval. Rejecting a behavior that th
 unrecorded, and the proposal says what it does not cover.
 
 The proposal may bring **models and subjects** (`setup` in the JSON): the vocabulary of the proofs and the function
-each one runs. Show them with the intents; they join `docs/models/` and `.lastro/config.json` only when the proposal is applied.
+each one runs. Show them with the intents; they join `docs/models/` and `docs/subjects/` only when the proposal is applied.
 
 ## 4. Derive and prove against today's code
 
 Run `<cli> derive <P>` (exit 3: answer it like the survey), then `<cli> prove <P>` (or with the module from
-`.lastro/plugin.json`'s `prove`, after its `build`).
+`plugin.prove` in `.lastro.yaml`, after its `build`).
 
 The code is the reference here. **Never change the code to make a bootstrap proof pass.** A failing proof means:
 
@@ -66,7 +66,7 @@ The code is the reference here. **Never change the code to make a bootstrap proo
 ## 5. Apply
 
 When `<cli> prove <P>` passes, run `<cli> apply <P>`: each feature is written to its folder in `docs/features/<slug>/`,
-its proofs into the folder's `proofs/` as regression tests, the proposal's models join `docs/models/` and its subjects `.lastro/config.json`. Commit
+its proofs into the folder's `proofs/` as regression tests, the proposal's models join `docs/models/` and its subjects `docs/subjects/`. Commit
 `.lastro/`. Bootstrap the next area, or switch to the `propose` skill for the first change.
 
 Features that are already written but have no proofs (`<cli> status` lists them under `unproved`) need no proposal:

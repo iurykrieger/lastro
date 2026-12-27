@@ -1,0 +1,5 @@
+{
+  "name": "ik_facts",
+  "module": "./sdks/typescript/subjects/kinds.mjs",
+  "export": "facts"
+}

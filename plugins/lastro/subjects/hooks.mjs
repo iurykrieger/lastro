@@ -5,7 +5,7 @@ import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, 
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { handle } from "../scripts/lastro-plugin.mjs";
-import { readState, renderBoard, renderReview } from "../scripts/lib.mjs";
+import { readState, renderBoard, renderReview, yamlOf } from "../scripts/lib.mjs";
 
 const STUB = `const a = process.argv.slice(2);
 const ok = process.env.LASTRO_STUB_OK === "1";
@@ -21,8 +21,7 @@ function withRepo(plugin, f) {
     const dir = join(root, ".lastro");
     mkdirSync(join(dir, "proposals"), { recursive: true });
     writeFileSync(join(root, "stub.mjs"), STUB);
-    writeFileSync(join(dir, "plugin.json"), JSON.stringify({ enabled: true, cli: `"${process.execPath}" "${join(root, "stub.mjs")}"`, ...plugin }));
-    writeFileSync(join(dir, "config.json"), JSON.stringify({ models: {}, subjects: {}, review: { approvals: 1, submitterCanApprove: true } }));
+    writeFileSync(join(root, ".lastro.yaml"), yamlOf({ enabled: true, cli: `"${process.execPath}" "${join(root, "stub.mjs")}"`, ...plugin }, { review: { approvals: 1, submitterCanApprove: true } }));
     return f(root, dir);
   } finally {
     rmSync(root, { recursive: true, force: true });
@@ -77,7 +76,7 @@ if (a[0] === "prove") {
   fs.writeFileSync(process.env.LASTRO_STUB_ARGS, JSON.stringify(a));
   const extra = a.slice(2, a.indexOf("--stream"));
   if (!extra.length && process.env.LASTRO_STUB_SUBJECTS !== "1") {
-    console.log(JSON.stringify({ event: "result", error: "the code under proof is missing: set the subjects in config.json" }));
+    console.log(JSON.stringify({ event: "result", error: "the code under proof is missing: declare its subjects in docs/subjects/" }));
     process.exitCode = 2;
   } else console.log(JSON.stringify({ event: "result", ok: true, feedback: "" }));
 } else if (a[0] === "status") console.log(JSON.stringify({ status: "status", pending: [], proposals: [{ id: "P-001", status: "open" }] }));
@@ -88,8 +87,7 @@ export function proveArgs({ field, subjects }) {
   const plugin = field === "absent" ? {} : { prove: field === "set" ? "code.mjs --export f" : "" };
   return withRepo(plugin, (root, dir) => {
     writeFileSync(join(root, "stub.cjs"), ARGS_STUB);
-    const config = JSON.parse(readFileSync(join(dir, "plugin.json"), "utf8"));
-    writeFileSync(join(dir, "plugin.json"), JSON.stringify({ ...config, cli: `"${process.execPath}" "${join(root, "stub.cjs")}"` }));
+    writeFileSync(join(root, ".lastro.yaml"), yamlOf({ enabled: true, ...plugin, cli: `"${process.execPath}" "${join(root, "stub.cjs")}"` }, { review: { approvals: 1, submitterCanApprove: true } }));
     const hash = "sha256:approved";
     const proposal = {
       id: "P-001", slug: "change", name: "Change", status: "open", hash, policy: { approvals: 1, submitterCanApprove: true }, submittedBy: "ana",

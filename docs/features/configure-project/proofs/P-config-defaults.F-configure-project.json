@@ -1,0 +1,143 @@
+{
+  "id": "P-config-defaults.F-configure-project",
+  "slug": "config-defaults",
+  "name": "Padrões de um arquivo vazio",
+  "description": "Cada chave ausente do .lastro.yaml vale o seu padrão.",
+  "intent": "P-essential-config-in-lastro-yaml.I-01",
+  "model": "project_config",
+  "subject": "project_config",
+  "check": {
+    "kind": "clause",
+    "ensures": {
+      "op": "and",
+      "args": [
+        {
+          "op": "implies",
+          "args": [
+            {
+              "op": "not",
+              "args": [
+                {
+                  "var": "in.languageSet"
+                }
+              ]
+            },
+            {
+              "op": "eq",
+              "args": [
+                {
+                  "var": "out.language"
+                },
+                {
+                  "const": "en-US"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "op": "implies",
+          "args": [
+            {
+              "op": "eq",
+              "args": [
+                {
+                  "var": "in.approvals"
+                },
+                {
+                  "const": "absent"
+                }
+              ]
+            },
+            {
+              "op": "eq",
+              "args": [
+                {
+                  "var": "out.approvals"
+                },
+                {
+                  "const": 1
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "op": "implies",
+          "args": [
+            {
+              "op": "not",
+              "args": [
+                {
+                  "var": "in.submitterSet"
+                }
+              ]
+            },
+            {
+              "var": "out.submitterCanApprove"
+            }
+          ]
+        },
+        {
+          "op": "implies",
+          "args": [
+            {
+              "op": "not",
+              "args": [
+                {
+                  "var": "in.enforcementSet"
+                }
+              ]
+            },
+            {
+              "op": "eq",
+              "args": [
+                {
+                  "var": "out.enforcement"
+                },
+                {
+                  "const": "required"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "out.docs"
+            },
+            {
+              "const": "docs"
+            }
+          ]
+        },
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "out.guides"
+            },
+            {
+              "const": "docs/demonstrations"
+            }
+          ]
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "`en-US`",
+    "uma aprovação",
+    "submitter podendo aprovar",
+    "enforcement `required`",
+    "documentação em `docs`",
+    "guias em `demonstrations` dentro dela"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

@@ -1,0 +1,5 @@
+{
+  "name": "scenario_run",
+  "module": "./sdks/typescript/subjects/pipeline.mjs",
+  "export": "scenarioRun"
+}

@@ -1,0 +1,17 @@
+{
+  "model": "project_config",
+  "fields": {
+    "in.approvals": "enum[\"absent\",\"zero\",\"two\"]",
+    "in.enforcementSet": "bool",
+    "in.languageSet": "bool",
+    "in.legacy": "bool",
+    "in.submitterSet": "bool",
+    "out.approvals": "int[0..3]",
+    "out.docs": "enum[\"docs\",\"other\"]",
+    "out.enforcement": "enum[\"required\",\"warn\",\"none\"]",
+    "out.guides": "enum[\"docs/demonstrations\",\"other\"]",
+    "out.language": "enum[\"en-US\",\"pt-BR\",\"fr-FR\"]",
+    "out.pluginActive": "bool",
+    "out.submitterCanApprove": "bool"
+  }
+}

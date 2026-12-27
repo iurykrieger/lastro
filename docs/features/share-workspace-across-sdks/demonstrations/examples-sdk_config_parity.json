@@ -1,0 +1,52 @@
+{
+  "model": "sdk_config_parity",
+  "subject": "sdk_config_parity",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "case": "empty"
+      },
+      "after": {
+        "goSame": true,
+        "dotnetSame": true
+      }
+    },
+    {
+      "input": {
+        "case": "full"
+      },
+      "after": {
+        "goSame": true,
+        "dotnetSame": true
+      }
+    },
+    {
+      "input": {
+        "case": "unknown-key"
+      },
+      "after": {
+        "goSame": true,
+        "dotnetSame": true
+      }
+    },
+    {
+      "input": {
+        "case": "bad-value"
+      },
+      "after": {
+        "goSame": true,
+        "dotnetSame": true
+      }
+    },
+    {
+      "input": {
+        "case": "bad-yaml"
+      },
+      "after": {
+        "goSame": true,
+        "dotnetSame": true
+      }
+    }
+  ]
+}

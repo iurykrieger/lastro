@@ -1,0 +1,37 @@
+{
+  "model": "config_writes",
+  "subject": "config_writes",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "writer": "init"
+      },
+      "after": {
+        "keyChanged": true,
+        "commentsKept": true,
+        "restKept": true
+      }
+    },
+    {
+      "input": {
+        "writer": "config"
+      },
+      "after": {
+        "keyChanged": true,
+        "commentsKept": true,
+        "restKept": true
+      }
+    },
+    {
+      "input": {
+        "writer": "selector"
+      },
+      "after": {
+        "keyChanged": true,
+        "commentsKept": true,
+        "restKept": true
+      }
+    }
+  ]
+}

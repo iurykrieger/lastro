@@ -1,0 +1,5 @@
+{
+  "name": "feature_map",
+  "module": "./sdks/typescript/subjects/runtime.mjs",
+  "export": "featureMap"
+}

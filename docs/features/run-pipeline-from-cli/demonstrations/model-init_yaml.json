@@ -1,0 +1,13 @@
+{
+  "model": "init_yaml",
+  "fields": {
+    "in.approvalsFlag": "bool",
+    "in.fresh": "bool",
+    "out.approvals": "int[0..3]",
+    "out.created": "bool",
+    "out.enforcement": "bool",
+    "out.kept": "bool",
+    "out.language": "bool",
+    "out.review": "bool"
+  }
+}

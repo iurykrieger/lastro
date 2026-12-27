@@ -1,0 +1,5 @@
+{
+  "name": "previous_wording",
+  "module": "./sdks/typescript/subjects/proposals.mjs",
+  "export": "previousWording"
+}

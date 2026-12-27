@@ -1,0 +1,5 @@
+{
+  "name": "language_recorded",
+  "module": "./sdks/typescript/subjects/translation.mjs",
+  "export": "languageRecorded"
+}

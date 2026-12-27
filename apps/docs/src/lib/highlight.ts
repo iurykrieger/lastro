@@ -2,7 +2,7 @@
  * A deliberately small highlighter: comments, strings, numbers and keywords for the languages the docs show.
  * No dependency, no HTML strings: it returns tokens that React renders as spans.
  */
-export type Lang = "ts" | "js" | "go" | "csharp" | "json" | "bash" | "text" | "markdown";
+export type Lang = "ts" | "js" | "go" | "csharp" | "json" | "yaml" | "bash" | "text" | "markdown";
 export type TokenKind = "comment" | "string" | "number" | "keyword" | "prompt" | "plain";
 export interface Token {
   kind: TokenKind;
@@ -14,6 +14,7 @@ const KEYWORDS: Partial<Record<Lang, string[]>> = {
   go: ["package", "import", "func", "return", "if", "else", "for", "range", "var", "const", "type", "struct", "nil", "true", "false", "defer", "map", "err"],
   csharp: ["using", "var", "new", "await", "async", "return", "if", "else", "public", "static", "class", "true", "false", "null", "string", "bool", "int", "long"],
   json: ["true", "false", "null"],
+  yaml: ["true", "false", "null"],
   bash: ["export", "cd", "npm", "npx", "go", "cargo", "dotnet", "node"],
 };
 KEYWORDS.js = KEYWORDS.ts;
@@ -24,6 +25,7 @@ const COMMENT: Partial<Record<Lang, RegExp>> = {
   go: /\/\/[^\n]*/y,
   csharp: /\/\/[^\n]*/y,
   bash: /#[^\n]*/y,
+  yaml: /#[^\n]*/y,
 };
 
 const STRING = /"(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)*'|`(?:[^`\\]|\\.)*`/y;
@@ -55,7 +57,7 @@ export function tokenize(code: string, lang: Lang): Token[] {
       i += 2;
       continue;
     }
-    const c = comment && (lang !== "bash" || /\s/.test(code[i - 1] ?? " ")) ? at(comment, i) : null;
+    const c = comment && ((lang !== "bash" && lang !== "yaml") || /\s/.test(code[i - 1] ?? " ")) ? at(comment, i) : null;
     if (c) {
       flush();
       out.push({ kind: "comment", text: c });

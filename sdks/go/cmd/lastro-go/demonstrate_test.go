@@ -56,8 +56,9 @@ func TestDemonstrateMatchesTheTSCLI(t *testing.T) {
 		t.Fatalf("propose: %d %v", code, body)
 	}
 	tsDir, goDir := filepath.Join(root, "ts", ".lastro"), filepath.Join(root, "go", ".lastro")
-	copyTree(t, base, tsDir)
-	copyTree(t, base, goDir)
+	// The whole project: .lastro.yaml and docs/ sit next to .lastro/.
+	copyTree(t, filepath.Dir(base), filepath.Dir(tsDir))
+	copyTree(t, filepath.Dir(base), filepath.Dir(goDir))
 
 	// norm replaces each workspace's own path, so the two bodies compare.
 	norm := func(b []byte, dir string) map[string]any {

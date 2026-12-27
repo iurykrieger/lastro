@@ -1,0 +1,5 @@
+{
+  "name": "pr_line_owner",
+  "module": "./apps/review/subjects/pull-request.mjs",
+  "export": "lineOwner"
+}

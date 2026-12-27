@@ -1,0 +1,5 @@
+{
+  "name": "receipt_evidence",
+  "module": "./sdks/typescript/subjects/runtime.mjs",
+  "export": "receiptEvidence"
+}

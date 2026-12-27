@@ -1,0 +1,340 @@
+{
+  "id": "P-unpassed-proofs-join-pending.F-apply-proposal",
+  "slug": "unpassed-proofs-join-pending",
+  "name": "Provas que não passaram entram como pendentes",
+  "description": "Ao aplicar, a prova que passou vira regressão e a que não passou entra pendente até passar em prove --features; uma regressão que falhou continua.",
+  "intent": "P-essential-config-in-lastro-yaml.I-09",
+  "model": "apply_unpassed",
+  "subject": "apply_unpassed",
+  "check": {
+    "kind": "clause",
+    "ensures": {
+      "op": "and",
+      "args": [
+        {
+          "op": "implies",
+          "args": [
+            {
+              "op": "eq",
+              "args": [
+                {
+                  "var": "in.proof"
+                },
+                {
+                  "const": "passed"
+                }
+              ]
+            },
+            {
+              "op": "and",
+              "args": [
+                {
+                  "op": "eq",
+                  "args": [
+                    {
+                      "var": "out.status"
+                    },
+                    {
+                      "const": "regression"
+                    }
+                  ]
+                },
+                {
+                  "var": "out.runsAsRegression"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "op": "implies",
+          "args": [
+            {
+              "op": "and",
+              "args": [
+                {
+                  "op": "neq",
+                  "args": [
+                    {
+                      "var": "in.proof"
+                    },
+                    {
+                      "const": "passed"
+                    }
+                  ]
+                },
+                {
+                  "op": "or",
+                  "args": [
+                    {
+                      "op": "eq",
+                      "args": [
+                        {
+                          "var": "in.proof"
+                        },
+                        {
+                          "const": "failed"
+                        }
+                      ]
+                    },
+                    {
+                      "op": "eq",
+                      "args": [
+                        {
+                          "var": "in.level"
+                        },
+                        {
+                          "const": "none"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "op": "and",
+              "args": [
+                {
+                  "op": "eq",
+                  "args": [
+                    {
+                      "var": "out.status"
+                    },
+                    {
+                      "const": "pending"
+                    }
+                  ]
+                },
+                {
+                  "op": "not",
+                  "args": [
+                    {
+                      "var": "out.countsProved"
+                    }
+                  ]
+                },
+                {
+                  "op": "not",
+                  "args": [
+                    {
+                      "var": "out.runsAsRegression"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "op": "implies",
+          "args": [
+            {
+              "op": "and",
+              "args": [
+                {
+                  "op": "and",
+                  "args": [
+                    {
+                      "op": "neq",
+                      "args": [
+                        {
+                          "var": "in.proof"
+                        },
+                        {
+                          "const": "passed"
+                        }
+                      ]
+                    },
+                    {
+                      "op": "or",
+                      "args": [
+                        {
+                          "op": "eq",
+                          "args": [
+                            {
+                              "var": "in.proof"
+                            },
+                            {
+                              "const": "failed"
+                            }
+                          ]
+                        },
+                        {
+                          "op": "eq",
+                          "args": [
+                            {
+                              "var": "in.level"
+                            },
+                            {
+                              "const": "none"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "var": "in.provedLater"
+                }
+              ]
+            },
+            {
+              "op": "eq",
+              "args": [
+                {
+                  "var": "out.afterProve"
+                },
+                {
+                  "const": "regression"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "op": "implies",
+          "args": [
+            {
+              "op": "and",
+              "args": [
+                {
+                  "op": "and",
+                  "args": [
+                    {
+                      "op": "neq",
+                      "args": [
+                        {
+                          "var": "in.proof"
+                        },
+                        {
+                          "const": "passed"
+                        }
+                      ]
+                    },
+                    {
+                      "op": "or",
+                      "args": [
+                        {
+                          "op": "eq",
+                          "args": [
+                            {
+                              "var": "in.proof"
+                            },
+                            {
+                              "const": "failed"
+                            }
+                          ]
+                        },
+                        {
+                          "op": "eq",
+                          "args": [
+                            {
+                              "var": "in.level"
+                            },
+                            {
+                              "const": "none"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "op": "not",
+                  "args": [
+                    {
+                      "var": "in.provedLater"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "op": "eq",
+              "args": [
+                {
+                  "var": "out.afterProve"
+                },
+                {
+                  "const": "pending"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "op": "implies",
+          "args": [
+            {
+              "op": "and",
+              "args": [
+                {
+                  "op": "or",
+                  "args": [
+                    {
+                      "op": "eq",
+                      "args": [
+                        {
+                          "var": "in.proof"
+                        },
+                        {
+                          "const": "passed"
+                        }
+                      ]
+                    },
+                    {
+                      "op": "eq",
+                      "args": [
+                        {
+                          "var": "in.proof"
+                        },
+                        {
+                          "const": "failed"
+                        }
+                      ]
+                    },
+                    {
+                      "op": "eq",
+                      "args": [
+                        {
+                          "var": "in.level"
+                        },
+                        {
+                          "const": "none"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "var": "in.regressionFails"
+                }
+              ]
+            },
+            {
+              "var": "out.regressionKept"
+            }
+          ]
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "escreve cada prova que passou na pasta `proofs/` da sua feature como teste de regressão",
+    "cada prova da proposta que não passou como pendente, que não conta como provada nem roda como regressão",
+    "até passar em `lastro prove --features`",
+    "até passar em `lastro prove --features`",
+    "uma regressão que falhou continua no lugar, como regressão"
+  ],
+  "replaces": [
+    "P-provas-entram-com-not-run-dispensado.F-apply-proposal"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

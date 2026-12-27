@@ -1,0 +1,63 @@
+{
+  "id": "P-gitignore-lastro-once.F-run-pipeline-from-cli",
+  "slug": "gitignore-lastro-once",
+  "name": "init ignora .lastro/ uma vez só",
+  "description": "init põe .lastro/ no .gitignore uma vez, mantendo as linhas que já estavam lá.",
+  "intent": "P-essential-config-in-lastro-yaml.I-19",
+  "model": "docs_init",
+  "subject": "docs_init",
+  "check": {
+    "kind": "clause",
+    "ensures": {
+      "op": "and",
+      "args": [
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "out.keptLines"
+            },
+            {
+              "const": true
+            }
+          ]
+        },
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "out.once"
+            },
+            {
+              "const": true
+            }
+          ]
+        },
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "out.workIgnored"
+            },
+            {
+              "const": true
+            }
+          ]
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "mantendo as linhas que já estavam lá",
+    "uma vez só",
+    "põe `.lastro/` no `.gitignore`"
+  ],
+  "replaces": [
+    "P-init-gitignore-once.F-run-pipeline-from-cli"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

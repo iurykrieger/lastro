@@ -46,6 +46,9 @@ func ProposalMarkdown(p Proposal) string {
 				lines = append(lines, "- `"+id+"`")
 			}
 		}
+		if p.AppliedWith != nil {
+			lines = append(append(lines, ""), AppliedWithLines(*p.AppliedWith)...)
+		}
 	}
 	return strings.Join(lines, "\n") + "\n"
 }

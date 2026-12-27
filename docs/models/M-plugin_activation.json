@@ -1,0 +1,30 @@
+{
+  "name": "plugin_activation",
+  "inputs": {
+    "pluginKey": {
+      "type": "enum",
+      "values": [
+        "absent",
+        "present",
+        "disabled"
+      ]
+    },
+    "maxIterations": {
+      "type": "enum",
+      "values": [
+        "absent",
+        "three"
+      ]
+    }
+  },
+  "outputs": {
+    "active": {
+      "type": "bool"
+    },
+    "maxIterations": {
+      "type": "int",
+      "min": 0,
+      "max": 9
+    }
+  }
+}

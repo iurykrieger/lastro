@@ -1,0 +1,5 @@
+{
+  "name": "review_guard",
+  "module": "./plugins/lastro/subjects/hooks.mjs",
+  "export": "reviewGuard"
+}

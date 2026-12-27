@@ -1,0 +1,5 @@
+{
+  "name": "layout_readers",
+  "module": "./sdks/typescript/subjects/feature-proofs.mjs",
+  "export": "layoutReaders"
+}

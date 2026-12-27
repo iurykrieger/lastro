@@ -1,0 +1,5 @@
+{
+  "name": "not_run_reports",
+  "module": "./sdks/typescript/subjects/not-run.mjs",
+  "export": "notRunReports"
+}

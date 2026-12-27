@@ -55,7 +55,7 @@ export function worktreesOf(root: string): Worktree[] {
     .filter((l) => l.startsWith("worktree "))
     .map((l) => resolve(l.slice("worktree ".length)))
     .map((path) => ({ name: basename(path), path, dir: join(path, ".lastro") }))
-    .filter((w) => existsSync(join(w.dir, "config.json")));
+    .filter((w) => existsSync(join(w.path, ".lastro.yaml")));
 }
 
 const TEXTS = {

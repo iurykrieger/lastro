@@ -1,0 +1,5 @@
+{
+  "name": "cd_terminal",
+  "module": "./apps/review/subjects/compose.mjs",
+  "export": "terminal"
+}

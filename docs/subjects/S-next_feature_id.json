@@ -1,0 +1,5 @@
+{
+  "name": "next_feature_id",
+  "module": "./sdks/typescript/subjects/proposals.mjs",
+  "export": "nextFeatureId"
+}

@@ -1,0 +1,5 @@
+{
+  "name": "ui_reviewer",
+  "module": "./sdks/typescript/subjects/ui.mjs",
+  "export": "uiReviewer"
+}

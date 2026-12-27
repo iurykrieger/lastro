@@ -1,0 +1,5 @@
+{
+  "name": "structural_diff",
+  "module": "./sdks/typescript/subjects/runtime.mjs",
+  "export": "structuralDiff"
+}

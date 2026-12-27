@@ -1,0 +1,5 @@
+{
+  "name": "find_proposal_search",
+  "module": "./apps/review/subjects/find.mjs",
+  "export": "findProposalSearch"
+}

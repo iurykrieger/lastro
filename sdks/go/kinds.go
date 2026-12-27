@@ -22,7 +22,7 @@ var KindRequires = map[string]string{
 	"tests":       "terminal",
 }
 
-// DefaultGuidesFolder is the folder of the repository's demonstration guides when .lastro/config.json names none.
+// DefaultGuidesFolder is the folder of the repository's demonstration guides when .lastro.yaml names none.
 const DefaultGuidesFolder = "docs/demonstrations"
 
 // IsIntentKind says whether k is on the fixed list.

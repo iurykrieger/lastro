@@ -1,0 +1,5 @@
+{
+  "name": "config_writes",
+  "module": "./sdks/typescript/subjects/config.mjs",
+  "export": "configWrites"
+}

@@ -1,0 +1,31 @@
+{
+  "model": "repo_config",
+  "subject": "repo_config",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "part": "yaml"
+      },
+      "after": {
+        "holds": true
+      }
+    },
+    {
+      "input": {
+        "part": "subjects"
+      },
+      "after": {
+        "holds": true
+      }
+    },
+    {
+      "input": {
+        "part": "lastro-untracked"
+      },
+      "after": {
+        "holds": true
+      }
+    }
+  ]
+}

@@ -1,0 +1,5 @@
+{
+  "name": "apply_unpassed",
+  "module": "./sdks/typescript/subjects/config.mjs",
+  "export": "applyUnpassed"
+}

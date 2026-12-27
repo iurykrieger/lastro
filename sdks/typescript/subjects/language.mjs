@@ -5,6 +5,7 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { main } from "../dist/src/cli.js";
+import { readProjectConfig, setYamlKey } from "../dist/src/config.js";
 import { createReviewApi } from "../dist/src/ui/server.js";
 
 const MODEL = { name: "toy", inputs: { x: { type: "int", min: 0, max: 9 } }, outputs: { y: { type: "int", min: 0, max: 9 } } };
@@ -31,7 +32,7 @@ async function withRoot(f) {
     writeFileSync(join(root, "prose.md"), PROSE + "\n");
     const dir = join(root, ".lastro");
     const cli = (...argv) => main([...argv, "--dir", dir, "--llm", "handoff"]);
-    const config = () => JSON.parse(readFileSync(join(dir, "config.json"), "utf8"));
+    const config = () => readProjectConfig(readFileSync(join(root, ".lastro.yaml"), "utf8")).config;
     return await f({ root, dir, cli, config });
   } finally {
     rmSync(root, { recursive: true, force: true });
@@ -65,11 +66,11 @@ async function flow(c, language, seen = {}) {
   return { exits, run, proposal: readFileSync(join(c.dir, "proposals", "P-echo.json"), "utf8"), seen };
 }
 
-// I-01, I-07: what a stored `language` gives (none: no key in config.json).
+// I-01, I-07: what a stored `language` gives (none: no key in .lastro.yaml).
 export async function languageConfig({ stored }) {
   return withRoot(async (c) => {
     await c.cli("init");
-    if (stored !== "none") writeFileSync(join(c.dir, "config.json"), JSON.stringify({ ...c.config(), language: stored }));
+    if (stored !== "none") writeFileSync(join(c.root, ".lastro.yaml"), setYamlKey(readFileSync(join(c.root, ".lastro.yaml"), "utf8"), ["language"], stored));
     const r = await c.cli("config", "language");
     return {
       language: r.body.language,
@@ -95,9 +96,10 @@ export async function languageWrite({ via, tag }) {
     } catch {
       config = undefined;
     }
+    // stored: the tag the command wrote; a refused one writes nothing (init's own default, en-US, is not this command's).
     return {
       refused: r.code !== 0,
-      stored: config?.language ?? "none",
+      stored: r.code !== 0 ? "none" : config?.language ?? "none",
       keptPolicy: !config || config.review?.approvals === 2,
     };
   });

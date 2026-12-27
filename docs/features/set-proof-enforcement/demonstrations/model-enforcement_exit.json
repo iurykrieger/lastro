@@ -1,0 +1,11 @@
+{
+  "model": "enforcement_exit",
+  "fields": {
+    "in.command": "enum[\"prove\",\"regress\"]",
+    "in.fails": "bool",
+    "in.level": "enum[\"absent\",\"required\",\"warn\",\"none\"]",
+    "out.exit": "int[0..3]",
+    "out.level": "enum[\"required\",\"warn\",\"none\"]",
+    "out.okFalse": "bool"
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "model": "config_untouched",
+  "fields": {
+    "in.step": "enum[\"propose\",\"review\",\"derive\",\"prove\",\"apply\"]",
+    "out.same": "bool"
+  }
+}

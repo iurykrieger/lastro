@@ -1,0 +1,5 @@
+{
+  "name": "dir_quote",
+  "module": "./plugins/lastro/subjects/gate.mjs",
+  "export": "dirQuote"
+}

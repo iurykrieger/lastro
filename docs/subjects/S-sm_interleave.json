@@ -1,0 +1,5 @@
+{
+  "name": "sm_interleave",
+  "module": "./sdks/typescript/subjects/runtime.mjs",
+  "export": "smInterleave"
+}

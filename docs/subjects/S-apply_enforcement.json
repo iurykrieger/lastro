@@ -1,0 +1,5 @@
+{
+  "name": "apply_enforcement",
+  "module": "./sdks/typescript/subjects/config.mjs",
+  "export": "applyEnforcement"
+}

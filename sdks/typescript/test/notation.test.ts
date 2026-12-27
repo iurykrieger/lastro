@@ -145,7 +145,8 @@ test("lastro show prints the notation, from a feature's proofs/ or a proposal; -
   const dir = mkdtempSync(join(tmpdir(), "lastro-show-"));
   const ws = openWorkspace(join(dir, ".lastro"));
   mkdirSync(join(dir, ".lastro"), { recursive: true });
-  ws.writeConfig({ models: { shipping: LABELED }, subjects: {}, review: { approvals: 1, submitterCanApprove: true } });
+  writeFileSync(join(dir, ".lastro.yaml"), "");
+  ws.writeConfig({ models: { shipping: LABELED }, subjects: {} });
   ws.writeFeature({ ...UC, proofs: [{ ...clause(FREE, undefined, ["Members ship free"]), id: "F-001.PF-01", intent: undefined, status: "passed" }] });
   const out = await cli(["show", "F-001.PF-01", "--dir", join(dir, ".lastro")]);
   assert.equal(out.code, 0);

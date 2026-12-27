@@ -1,0 +1,5 @@
+{
+  "name": "enforcement_exit",
+  "module": "./sdks/typescript/subjects/config.mjs",
+  "export": "enforcementExit"
+}

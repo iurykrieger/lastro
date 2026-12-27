@@ -1,0 +1,5 @@
+{
+  "name": "lsl_eval",
+  "module": "./sdks/typescript/subjects/pipeline.mjs",
+  "export": "lslEval"
+}

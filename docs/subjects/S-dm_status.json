@@ -1,0 +1,5 @@
+{
+  "name": "dm_status",
+  "module": "./sdks/typescript/subjects/drafts.mjs",
+  "export": "status"
+}

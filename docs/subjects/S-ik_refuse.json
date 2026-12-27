@@ -1,0 +1,5 @@
+{
+  "name": "ik_refuse",
+  "module": "./sdks/typescript/subjects/kinds.mjs",
+  "export": "refuse"
+}

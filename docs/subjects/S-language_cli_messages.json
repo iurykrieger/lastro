@@ -1,0 +1,5 @@
+{
+  "name": "language_cli_messages",
+  "module": "./sdks/typescript/subjects/language.mjs",
+  "export": "languageCliMessages"
+}

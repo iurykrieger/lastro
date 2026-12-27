@@ -1,0 +1,5 @@
+{
+  "name": "reviewer_header_tests",
+  "module": "./sdks/typescript/subjects/reviewer.mjs",
+  "export": "reviewerHeaderTests"
+}

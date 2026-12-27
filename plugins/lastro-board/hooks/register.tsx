@@ -8,7 +8,7 @@ import { atom, read, update } from 'claude-code'
 import type { EngineInterface, Register } from 'claude-code'
 
 import type { Board, ProofRow } from '../types'
-import { currentOf, isPassing, isProposalFile, parse, readBoard, stageLine, summary, tr } from './board'
+import { currentOf, isPassing, isProposalFile, parse, readBoard, stageLine, summary, tr, yamlPlugin } from './board'
 import type { Files } from './board'
 
 const PANE = 'lastro-board'
@@ -87,17 +87,16 @@ export const register: Register = on => {
   on('session.start', async ($, e, next) => {
     await $.command.register({ name: 'lastro-board', description: 'Show the Lastro board: approvals and proofs, live' })
     let started = false
-    try {
-      const plugin = JSON.parse(await $.fs.read('.lastro/plugin.json'))
-      if (typeof plugin.dir === 'string') dir = plugin.dir
+    // .lastro.yaml at the root names the workspace folder under plugin.dir (.lastro by default).
+    const yaml = await readFile($, '.', '.lastro.yaml')
+    if (yaml !== undefined) {
+      dir = yamlPlugin(yaml, 'dir') ?? dir
       started = true
-    } catch {
-      started = (await readFile($, dir, 'config.json')) !== undefined
     }
 
     const poll = async () => {
       const files: Files = {
-        config: await readFile($, dir, 'config.json'),
+        config: await readFile($, '.', '.lastro.yaml'),
         ...(await currentProposal($, dir)),
         progress: await readFile($, dir, 'plugin/progress.jsonl'),
         notation: await readFile($, dir, 'plugin/notation.json'),

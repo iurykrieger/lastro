@@ -1,0 +1,5 @@
+{
+  "name": "proposal_columns",
+  "module": "./apps/review/subjects/layout.mjs",
+  "export": "proposalColumns"
+}

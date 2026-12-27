@@ -1,0 +1,5 @@
+{
+  "name": "column_resize",
+  "module": "./apps/review/subjects/layout.mjs",
+  "export": "columnResize"
+}

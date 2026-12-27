@@ -1,0 +1,451 @@
+{
+  "model": "apply_unpassed",
+  "subject": "apply_unpassed",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "level": "warn",
+        "proof": "passed",
+        "provedLater": false,
+        "regressionFails": false
+      },
+      "after": {
+        "status": "regression",
+        "countsProved": true,
+        "runsAsRegression": true,
+        "afterProve": "regression",
+        "regressionKept": true,
+        "listed": false,
+        "mdLevel": false,
+        "receiptLevel": false,
+        "mdLists": false,
+        "receiptLists": false
+      }
+    },
+    {
+      "input": {
+        "level": "warn",
+        "proof": "passed",
+        "provedLater": false,
+        "regressionFails": true
+      },
+      "after": {
+        "status": "regression",
+        "countsProved": true,
+        "runsAsRegression": true,
+        "afterProve": "regression",
+        "regressionKept": true,
+        "listed": true,
+        "mdLevel": true,
+        "receiptLevel": true,
+        "mdLists": true,
+        "receiptLists": true
+      }
+    },
+    {
+      "input": {
+        "level": "warn",
+        "proof": "passed",
+        "provedLater": true,
+        "regressionFails": false
+      },
+      "after": {
+        "status": "regression",
+        "countsProved": true,
+        "runsAsRegression": true,
+        "afterProve": "regression",
+        "regressionKept": true,
+        "listed": false,
+        "mdLevel": false,
+        "receiptLevel": false,
+        "mdLists": false,
+        "receiptLists": false
+      }
+    },
+    {
+      "input": {
+        "level": "warn",
+        "proof": "passed",
+        "provedLater": true,
+        "regressionFails": true
+      },
+      "after": {
+        "status": "regression",
+        "countsProved": true,
+        "runsAsRegression": true,
+        "afterProve": "regression",
+        "regressionKept": true,
+        "listed": true,
+        "mdLevel": true,
+        "receiptLevel": true,
+        "mdLists": true,
+        "receiptLists": true
+      }
+    },
+    {
+      "input": {
+        "level": "warn",
+        "proof": "failed",
+        "provedLater": false,
+        "regressionFails": false
+      },
+      "after": {
+        "status": "pending",
+        "countsProved": false,
+        "runsAsRegression": false,
+        "afterProve": "pending",
+        "regressionKept": true,
+        "listed": true,
+        "mdLevel": true,
+        "receiptLevel": true,
+        "mdLists": true,
+        "receiptLists": true
+      }
+    },
+    {
+      "input": {
+        "level": "warn",
+        "proof": "failed",
+        "provedLater": false,
+        "regressionFails": true
+      },
+      "after": {
+        "status": "pending",
+        "countsProved": false,
+        "runsAsRegression": false,
+        "afterProve": "pending",
+        "regressionKept": true,
+        "listed": true,
+        "mdLevel": true,
+        "receiptLevel": true,
+        "mdLists": true,
+        "receiptLists": true
+      }
+    },
+    {
+      "input": {
+        "level": "warn",
+        "proof": "failed",
+        "provedLater": true,
+        "regressionFails": false
+      },
+      "after": {
+        "status": "pending",
+        "countsProved": false,
+        "runsAsRegression": false,
+        "afterProve": "regression",
+        "regressionKept": true,
+        "listed": true,
+        "mdLevel": true,
+        "receiptLevel": true,
+        "mdLists": true,
+        "receiptLists": true
+      }
+    },
+    {
+      "input": {
+        "level": "warn",
+        "proof": "failed",
+        "provedLater": true,
+        "regressionFails": true
+      },
+      "after": {
+        "status": "pending",
+        "countsProved": false,
+        "runsAsRegression": false,
+        "afterProve": "regression",
+        "regressionKept": true,
+        "listed": true,
+        "mdLevel": true,
+        "receiptLevel": true,
+        "mdLists": true,
+        "receiptLists": true
+      }
+    },
+    {
+      "input": {
+        "level": "warn",
+        "proof": "not-run",
+        "provedLater": false,
+        "regressionFails": false
+      },
+      "after": {
+        "error": "apply refused: {\"status\":\"refused\",\"problems\":[\"P-next has not been proved: run prove first\"]}"
+      }
+    },
+    {
+      "input": {
+        "level": "warn",
+        "proof": "not-run",
+        "provedLater": false,
+        "regressionFails": true
+      },
+      "after": {
+        "error": "apply refused: {\"status\":\"refused\",\"problems\":[\"P-next has not been proved: run prove first\"]}"
+      }
+    },
+    {
+      "input": {
+        "level": "warn",
+        "proof": "not-run",
+        "provedLater": true,
+        "regressionFails": false
+      },
+      "after": {
+        "error": "apply refused: {\"status\":\"refused\",\"problems\":[\"P-next has not been proved: run prove first\"]}"
+      }
+    },
+    {
+      "input": {
+        "level": "warn",
+        "proof": "not-run",
+        "provedLater": true,
+        "regressionFails": true
+      },
+      "after": {
+        "error": "apply refused: {\"status\":\"refused\",\"problems\":[\"P-next has not been proved: run prove first\"]}"
+      }
+    },
+    {
+      "input": {
+        "level": "none",
+        "proof": "passed",
+        "provedLater": false,
+        "regressionFails": false
+      },
+      "after": {
+        "status": "regression",
+        "countsProved": true,
+        "runsAsRegression": true,
+        "afterProve": "regression",
+        "regressionKept": true,
+        "listed": false,
+        "mdLevel": false,
+        "receiptLevel": false,
+        "mdLists": false,
+        "receiptLists": false
+      }
+    },
+    {
+      "input": {
+        "level": "none",
+        "proof": "passed",
+        "provedLater": false,
+        "regressionFails": true
+      },
+      "after": {
+        "status": "regression",
+        "countsProved": true,
+        "runsAsRegression": true,
+        "afterProve": "regression",
+        "regressionKept": true,
+        "listed": true,
+        "mdLevel": true,
+        "receiptLevel": true,
+        "mdLists": true,
+        "receiptLists": true
+      }
+    },
+    {
+      "input": {
+        "level": "none",
+        "proof": "passed",
+        "provedLater": true,
+        "regressionFails": false
+      },
+      "after": {
+        "status": "regression",
+        "countsProved": true,
+        "runsAsRegression": true,
+        "afterProve": "regression",
+        "regressionKept": true,
+        "listed": false,
+        "mdLevel": false,
+        "receiptLevel": false,
+        "mdLists": false,
+        "receiptLists": false
+      }
+    },
+    {
+      "input": {
+        "level": "none",
+        "proof": "passed",
+        "provedLater": true,
+        "regressionFails": true
+      },
+      "after": {
+        "status": "regression",
+        "countsProved": true,
+        "runsAsRegression": true,
+        "afterProve": "regression",
+        "regressionKept": true,
+        "listed": true,
+        "mdLevel": true,
+        "receiptLevel": true,
+        "mdLists": true,
+        "receiptLists": true
+      }
+    },
+    {
+      "input": {
+        "level": "none",
+        "proof": "failed",
+        "provedLater": false,
+        "regressionFails": false
+      },
+      "after": {
+        "status": "pending",
+        "countsProved": false,
+        "runsAsRegression": false,
+        "afterProve": "pending",
+        "regressionKept": true,
+        "listed": true,
+        "mdLevel": true,
+        "receiptLevel": true,
+        "mdLists": true,
+        "receiptLists": true
+      }
+    },
+    {
+      "input": {
+        "level": "none",
+        "proof": "failed",
+        "provedLater": false,
+        "regressionFails": true
+      },
+      "after": {
+        "status": "pending",
+        "countsProved": false,
+        "runsAsRegression": false,
+        "afterProve": "pending",
+        "regressionKept": true,
+        "listed": true,
+        "mdLevel": true,
+        "receiptLevel": true,
+        "mdLists": true,
+        "receiptLists": true
+      }
+    },
+    {
+      "input": {
+        "level": "none",
+        "proof": "failed",
+        "provedLater": true,
+        "regressionFails": false
+      },
+      "after": {
+        "status": "pending",
+        "countsProved": false,
+        "runsAsRegression": false,
+        "afterProve": "regression",
+        "regressionKept": true,
+        "listed": true,
+        "mdLevel": true,
+        "receiptLevel": true,
+        "mdLists": true,
+        "receiptLists": true
+      }
+    },
+    {
+      "input": {
+        "level": "none",
+        "proof": "failed",
+        "provedLater": true,
+        "regressionFails": true
+      },
+      "after": {
+        "status": "pending",
+        "countsProved": false,
+        "runsAsRegression": false,
+        "afterProve": "regression",
+        "regressionKept": true,
+        "listed": true,
+        "mdLevel": true,
+        "receiptLevel": true,
+        "mdLists": true,
+        "receiptLists": true
+      }
+    },
+    {
+      "input": {
+        "level": "none",
+        "proof": "not-run",
+        "provedLater": false,
+        "regressionFails": false
+      },
+      "after": {
+        "status": "pending",
+        "countsProved": false,
+        "runsAsRegression": false,
+        "afterProve": "pending",
+        "regressionKept": true,
+        "listed": true,
+        "mdLevel": true,
+        "receiptLevel": true,
+        "mdLists": true,
+        "receiptLists": true
+      }
+    },
+    {
+      "input": {
+        "level": "none",
+        "proof": "not-run",
+        "provedLater": false,
+        "regressionFails": true
+      },
+      "after": {
+        "status": "pending",
+        "countsProved": false,
+        "runsAsRegression": false,
+        "afterProve": "pending",
+        "regressionKept": true,
+        "listed": true,
+        "mdLevel": true,
+        "receiptLevel": true,
+        "mdLists": true,
+        "receiptLists": true
+      }
+    },
+    {
+      "input": {
+        "level": "none",
+        "proof": "not-run",
+        "provedLater": true,
+        "regressionFails": false
+      },
+      "after": {
+        "status": "pending",
+        "countsProved": false,
+        "runsAsRegression": false,
+        "afterProve": "regression",
+        "regressionKept": true,
+        "listed": true,
+        "mdLevel": true,
+        "receiptLevel": true,
+        "mdLists": true,
+        "receiptLists": true
+      }
+    },
+    {
+      "input": {
+        "level": "none",
+        "proof": "not-run",
+        "provedLater": true,
+        "regressionFails": true
+      },
+      "after": {
+        "status": "pending",
+        "countsProved": false,
+        "runsAsRegression": false,
+        "afterProve": "regression",
+        "regressionKept": true,
+        "listed": true,
+        "mdLevel": true,
+        "receiptLevel": true,
+        "mdLists": true,
+        "receiptLists": true
+      }
+    }
+  ]
+}

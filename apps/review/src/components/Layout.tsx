@@ -40,7 +40,7 @@ function Reviewer() {
 
 /**
  * The project's language, as a dropdown: the trigger shows the current language and a click opens the shipped ones.
- * Choosing one writes `.lastro/config.json` through the API, so every reviewer, the CLI and the AI steps switch.
+ * Choosing one writes `.lastro.yaml` through the API, so every reviewer, the CLI and the AI steps switch.
  */
 function LanguagePicker({ testId = "language", className }: { testId?: string; className?: string }) {
   const { data, setLanguage } = useWorkspace();

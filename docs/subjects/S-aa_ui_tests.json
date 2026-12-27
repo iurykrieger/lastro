@@ -1,0 +1,5 @@
+{
+  "name": "aa_ui_tests",
+  "module": "./apps/review/subjects/approve-all.mjs",
+  "export": "approveAllTests"
+}

@@ -1,0 +1,5 @@
+{
+  "name": "pr_proof_kind",
+  "module": "./apps/review/subjects/pull-request.mjs",
+  "export": "proofKind"
+}

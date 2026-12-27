@@ -1,0 +1,5 @@
+{
+  "name": "od_ui_tests",
+  "module": "./apps/review/subjects/decisions.mjs",
+  "export": "decisionTests"
+}

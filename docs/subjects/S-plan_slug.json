@@ -1,0 +1,5 @@
+{
+  "name": "plan_slug",
+  "module": "./plugins/lastro/subjects/hooks.mjs",
+  "export": "planSlug"
+}

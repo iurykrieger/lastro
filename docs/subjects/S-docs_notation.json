@@ -1,0 +1,5 @@
+{
+  "name": "docs_notation",
+  "module": "./sdks/typescript/subjects/notation.mjs",
+  "export": "docsNotation"
+}

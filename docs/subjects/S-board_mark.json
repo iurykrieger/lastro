@@ -1,0 +1,5 @@
+{
+  "name": "board_mark",
+  "module": "./plugins/lastro/subjects/hooks.mjs",
+  "export": "boardMark"
+}

@@ -1,0 +1,5 @@
+{
+  "name": "stale_after",
+  "module": "./sdks/typescript/subjects/proposals.mjs",
+  "export": "staleAfter"
+}

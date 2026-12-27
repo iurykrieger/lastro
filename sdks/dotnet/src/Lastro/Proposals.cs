@@ -12,7 +12,7 @@ namespace Lastro;
 //   prose ─▶ PROPOSAL ─extract─▶ INTENTS (add / modify / remove one feature) ─▶ review ─▶ approve
 //         ─derive─▶ PROOFS (pending) ─▶ code (anyone) ─▶ prove (+ every feature's proofs) ─▶ apply
 
-/// <summary>How proposals are reviewed (the <c>review</c> block of <c>.lastro/config.json</c>).</summary>
+/// <summary>How proposals are reviewed (the <c>review</c> block of <c>.lastro.yaml</c>).</summary>
 public sealed class ProposalPolicy
 {
     /// <summary>Distinct reviewers who must approve each intent. Default 1.</summary>
@@ -357,6 +357,18 @@ public sealed class Proposal
     public List<Revision>? Revisions { get; set; }
     /// <summary>Set by apply: what it replaced, so an amendment can take the apply back. Outside the reviewed core.</summary>
     public AppliedFrom? AppliedFrom { get; set; }
+    /// <summary>Set when it was applied with proofs that had not passed: the enforcement level then and those proofs.</summary>
+    public AppliedWith? AppliedWith { get; set; }
+}
+
+/// <summary>The enforcement level an apply ran under and the proofs, new and regression, that had not passed.</summary>
+public sealed class AppliedWith
+{
+    public string Enforcement { get; set; } = "required";
+    public List<string> Unpassed { get; set; } = [];
+
+    /// <summary>How the Markdown and the receipt record an apply with proofs that had not passed.</summary>
+    public List<string> Lines() => [$"Applied under enforcement `{Enforcement}` with proofs that had not passed:", "", .. Unpassed.Select(id => $"- `{id}`")];
 }
 
 /// <summary>Every problem found in an LLM answer or a refused step.</summary>
@@ -379,7 +391,8 @@ public sealed record RunOptions(IReadOnlyDictionary<string, Subject> Subjects, I
     IReadOnlyDictionary<string, MachineModel>? Machines = null, IDriveRunner? Drive = null);
 
 /// <summary>The result of <c>Proposals.Apply</c>.</summary>
-public sealed record Applied(Proposal Proposal, List<Feature> Features, List<string> Written, List<string> Removed, string Baseline);
+/// <summary>An applied proposal; <paramref name="Unpassed"/> are the proofs, new and regression, that had not passed (only under warn or none).</summary>
+public sealed record Applied(Proposal Proposal, List<Feature> Features, List<string> Written, List<string> Removed, string Baseline, List<string> Unpassed);
 
 public static partial class Proposals
 {

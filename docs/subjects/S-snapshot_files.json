@@ -1,0 +1,5 @@
+{
+  "name": "snapshot_files",
+  "module": "./sdks/typescript/subjects/runtime.mjs",
+  "export": "snapshotFiles"
+}

@@ -1,0 +1,5 @@
+{
+  "name": "docs_init",
+  "module": "./sdks/typescript/subjects/docs.mjs",
+  "export": "docsInit"
+}

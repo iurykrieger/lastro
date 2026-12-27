@@ -1,0 +1,11 @@
+{
+  "model": "apply_enforcement",
+  "fields": {
+    "in.approved": "bool",
+    "in.derived": "bool",
+    "in.level": "enum[\"required\",\"warn\",\"none\"]",
+    "in.run": "enum[\"none\",\"passed\",\"failed\"]",
+    "in.sameBaseline": "bool",
+    "out.applied": "bool"
+  }
+}

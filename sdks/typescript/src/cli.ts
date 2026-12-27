@@ -55,6 +55,7 @@ import {
 } from "./proposal.js";
 import { hubUrl, runningHub, serveHub } from "./ui/hub.js";
 import { UI_IDLE_MS, UI_PORT, UI_PORTS, forgetUi, reviewAppDir, runningUi, serveReview, uiFile, uiUrl, type UiInfo } from "./ui/server.js";
+import { CONFIG_FILE, ENFORCEMENT_LEVELS, initialYaml, type EnforcementLevel } from "./config.js";
 import { GITIGNORE_LINES, LEGACY_FILES, WorkspaceError, openWorkspace, writeJson, type Workspace, type WorkspaceConfig } from "./workspace.js";
 import { proseOf } from "./proposal-doc.js";
 import { affectedBy, featureMap, renderFeatureMap, FeatureMapError } from "./features.js";
@@ -63,7 +64,7 @@ import { proposalFromSurfaces, SURFACES_SCHEMA, SURFACES_SYSTEM, surfacesUserPro
 import { copyFileSync, mkdirSync } from "node:fs";
 import { affectsOf, dueOf, judgmentIntents, slugOfId, withStatus } from "./proposal.js";
 import type { Env, Model, Subject } from "./types.js";
-import { SHIPPED_LANGUAGES, isLanguageTag, languageAsk, localizeBody, normalizeLanguage, resolveLanguage, withLanguage } from "./language.js";
+import { DEFAULT_LANGUAGE, SHIPPED_LANGUAGES, isLanguageTag, languageAsk, localizeBody, normalizeLanguage, resolveLanguage, withLanguage } from "./language.js";
 import { exploreMachine, mermaidStatechart, statechart, tableStep, type MachineClause, type MachineEvent, type MachineModel } from "./machine.js";
 import { commandSolver } from "./solver.js";
 import { buildBundle, bundleFileName, bundleText, checkBundle, type ProposalBundle } from "./bundle.js";
@@ -82,9 +83,10 @@ class Exit extends Error {
 const USAGE = `lastro <command> [options]
 
   init [--model <model.json>] [--subject <module.js>[#export]] [--approvals N] [--submitter-cannot-approve] [--language <tag>]
-                                                start a .lastro/ workspace (or add a model to it)
-  config language [<tag>]                       print or set the project's language (BCP 47: en-US, pt-BR...);
-                                                Lastro's texts and the AI steps use it
+                                                write .lastro.yaml and start the workspace (or add a model to it)
+  config [<key> [<value>]]                      print the configuration of .lastro.yaml, or one key, or set one:
+                                                language (BCP 47: en-US, pt-BR...), review.approvals, review.submitterCanApprove,
+                                                proofs.enforcement (required, warn, none)
   draft <prose-file> [--as <submitter>]         keep an idea still being discussed as a draft: its prose only, no
                                                 intents and no review; again on the same file updates its prose
   propose <prose-file> [--section <heading>] [--as <submitter>] [--proposal <P>]
@@ -370,8 +372,11 @@ function scanOptions(args: Args): ScanOptions {
 
 /** The config, or an empty one for a repository that has none yet (bootstrap starts there). */
 function configOrEmpty(ws: Workspace): WorkspaceConfig {
-  return ws.exists() ? ws.config() : { models: {}, subjects: {}, review: { approvals: 1, submitterCanApprove: true } };
+  return ws.exists() ? ws.config() : { models: ws.models(), subjects: ws.subjects(), review: { approvals: 1, submitterCanApprove: true }, enforcement: "required" };
 }
+
+/** A run's exit code: 1 when a proof failed under `required`, else 0. The verdicts (`ok`) never change. */
+const exitFor = (ok: boolean, level: EnforcementLevel) => (ok || level !== "required" ? 0 : 1);
 
 /** The config with the models and subjects a proposal brings (a bootstrap's reviewed setup). */
 function withSetup(cfg: WorkspaceConfig, p: Proposal): WorkspaceConfig {
@@ -393,7 +398,7 @@ async function loadSubjects(ws: Workspace, cfg: WorkspaceConfig, args: Args, mod
   }
   const out: Record<string, Subject> = {};
   for (const [n, ref] of Object.entries(cfg.subjects)) out[n] = await load(resolve(ws.root, ref.module), ref.export ?? "default", ref.module);
-  if (!names.length) throw new Exit(2, { error: "no subject: pass the module under proof, or declare subjects in .lastro/config.json (lastro init --subject)" });
+  if (!names.length) throw new Exit(2, { error: "no subject: pass the module under proof, or declare subjects in docs/subjects (lastro init --subject)" });
   return out;
 }
 
@@ -521,8 +526,11 @@ export async function main(argv: string[], emit?: Emit): Promise<{ code: number;
   const asked = help(argv);
   if (asked) return asked;
   const { code, body } = await run(argv, emit);
-  const lang = openWorkspace(resolve(parse(argv).flags.dir ?? ".lastro")).language();
-  const warned = lang.warning ? { ...body, warnings: [...(Array.isArray(body.warnings) ? (body.warnings as unknown[]) : []), lang.warning] } : body;
+  const ws = openWorkspace(resolve(parse(argv).flags.dir ?? ".lastro"));
+  const lang = ws.language();
+  // Each unknown key of .lastro.yaml, then the language fallback, join the answer's warnings.
+  const extra = [...ws.configWarnings(), ...(lang.warning ? [lang.warning] : [])];
+  const warned = extra.length ? { ...body, warnings: [...(Array.isArray(body.warnings) ? (body.warnings as unknown[]) : []), ...extra] } : body;
   return { code, body: localizeBody(lang.texts, warned) };
 }
 
@@ -537,6 +545,8 @@ async function run(argv: string[], emit?: Emit): Promise<{ code: number; body: R
         error: `${ws.dir} holds ${ws.legacy().join(", ")} from the old workspace format, which this version does not read. Delete them and run \`lastro propose <prose-file>\` again.`,
         legacy: ws.legacy(),
       });
+    // A .lastro.yaml that is not valid stops every command (exit 2), naming the key and what it accepts.
+    ws.project();
     if (["plan", "spec"].includes(cmd ?? "")) throw new Exit(2, { error: `\`lastro ${cmd}\` was replaced: use \`lastro propose\`, \`lastro review\` and \`lastro derive\``, usage: USAGE });
 
     switch (cmd) {
@@ -544,29 +554,58 @@ async function run(argv: string[], emit?: Emit): Promise<{ code: number; body: R
         // Without --model the workspace starts empty: proposals can be written and reviewed, and a bootstrap brings models later.
         const model = args.flags.model ? readJson<Model>(resolve(args.flags.model)) : undefined;
         if (args.flags.subject && !model) throw new Exit(2, { error: "--subject needs --model <model.json>" });
-        const cfg: WorkspaceConfig = ws.exists() ? ws.config() : { models: {}, subjects: {}, review: { approvals: 1, submitterCanApprove: true } };
+        const cfg: WorkspaceConfig = configOrEmpty(ws);
         if (model) cfg.models[model.name] = model;
         if (args.flags.subject && model) {
           const [module, exp] = args.flags.subject.split("#");
           cfg.subjects[args.flags["subject-name"] ?? model.name] = { module: module!, ...(exp ? { export: exp } : {}) };
         }
-        if (args.flags.approvals) cfg.review.approvals = Math.max(1, Number(args.flags.approvals));
-        if (args.flags["submitter-cannot-approve"]) cfg.review.submitterCanApprove = false;
+        let language: string | undefined;
         if (args.flags.language !== undefined) {
           if (!isLanguageTag(args.flags.language)) throw new Exit(2, { error: args.flags.language === "true" ? "language needs a BCP 47 tag, such as en-US or pt-BR" : `${args.flags.language} is not a BCP 47 tag, such as en-US or pt-BR` });
-          cfg.language = normalizeLanguage(args.flags.language);
+          language = normalizeLanguage(args.flags.language);
+        }
+        const approvals = args.flags.approvals ? Math.max(1, Number(args.flags.approvals)) : undefined;
+        // A new project gets its .lastro.yaml with the language, the review policy and the enforcement level written;
+        // in one that has it, init changes only the keys asked for.
+        if (!ws.exists()) ws.writeYaml(initialYaml({ language: language ?? DEFAULT_LANGUAGE, approvals: approvals ?? 1, submitterCanApprove: !args.flags["submitter-cannot-approve"] }));
+        else {
+          if (language) ws.setConfigKey(["language"], language);
+          if (approvals) ws.setConfigKey(["review", "approvals"], approvals);
+          if (args.flags["submitter-cannot-approve"]) ws.setConfigKey(["review", "submitterCanApprove"], false);
         }
         ws.writeConfig(cfg);
         ws.initDocs();
-        return { code: 0, body: { status: "initialized", dir: ws.dir, docs: ws.doc(), models: Object.keys(cfg.models), subjects: Object.keys(cfg.subjects), review: cfg.review, language: resolveLanguage(cfg.language).language } };
+        const after = ws.config();
+        return { code: 0, body: { status: "initialized", dir: ws.dir, config: ws.configPath, docs: ws.doc(), models: Object.keys(after.models), subjects: Object.keys(after.subjects), review: after.review, enforcement: after.enforcement, language: resolveLanguage(after.language).language } };
       }
       case "config": {
-        // lastro config language [<tag>]: print or change the project's language.
-        if (!ws.exists()) throw new Exit(2, { error: `no workspace at ${ws.dir}: run \`lastro init\` first` });
+        // lastro config [<key> [<value>]]: print the configuration, or one key, or change one key of .lastro.yaml.
+        if (!ws.exists()) throw new Exit(2, { error: `no workspace at ${ws.root}: run \`lastro init\` first` });
         const [key, value] = rest;
-        if (key !== "language") throw new Exit(2, { error: `unknown config key ${key ?? ""}: use \`lastro config language <tag>\``, usage: USAGE });
-        const lang = value === undefined ? ws.language() : ws.setLanguage(value);
-        return { code: 0, body: { status: value === undefined ? "config" : "configured", language: lang.language, texts: lang.texts, shipped: [...SHIPPED_LANGUAGES] } };
+        if (key === undefined) {
+          const c = ws.config();
+          return { code: 0, body: { status: "config", file: ws.configPath, language: resolveLanguage(c.language).language, review: c.review, proofs: { enforcement: c.enforcement }, docs: c.docs ?? "docs", demonstrations: { guides: ws.guidesFolder() }, ...(c.plugin ? { plugin: c.plugin } : {}) } };
+        }
+        if (key === "language") {
+          const lang = value === undefined ? ws.language() : ws.setLanguage(value);
+          return { code: 0, body: { status: value === undefined ? "config" : "configured", language: lang.language, texts: lang.texts, shipped: [...SHIPPED_LANGUAGES] } };
+        }
+        const settable: Record<string, [[string, string], (v: string) => string | number | boolean | undefined, string]> = {
+          "review.approvals": [["review", "approvals"], (v) => (/^-?\d+$/.test(v) ? Math.max(1, Number(v)) : undefined), "a whole number"],
+          "review.submitterCanApprove": [["review", "submitterCanApprove"], (v) => (v === "true" ? true : v === "false" ? false : undefined), "true or false"],
+          "proofs.enforcement": [["proofs", "enforcement"], (v) => ((ENFORCEMENT_LEVELS as readonly string[]).includes(v) ? v : undefined), ENFORCEMENT_LEVELS.join(", ")],
+        };
+        const s = settable[key];
+        if (!s) throw new Exit(2, { error: `unknown config key ${key}: use language, ${Object.keys(settable).join(", ")}`, usage: USAGE });
+        const [path, read, accepts] = s;
+        const c = ws.config();
+        const current = path[0] === "review" ? c.review[path[1] as "approvals" | "submitterCanApprove"] : c.enforcement;
+        if (value === undefined) return { code: 0, body: { status: "config", key, value: current } };
+        const v = read(value);
+        if (v === undefined) throw new Exit(2, { error: `${CONFIG_FILE}: ${key} accepts ${accepts}, not "${value}"` });
+        ws.setConfigKey(path, v);
+        return { code: 0, body: { status: "configured", key, value: v } };
       }
       case "propose": {
         const cfg = ws.config();
@@ -717,7 +756,11 @@ async function run(argv: string[], emit?: Emit): Promise<{ code: number; body: R
           return { code: s.ready ? 0 : 1, body: { status: "proposed", file: ws.proposalPath(p), ...s } };
         }
         const cfg = configOrEmpty(ws);
-        if (!ws.exists()) ws.writeConfig(cfg);
+        // Like init, a bootstrap starts the workspace of a repository that has none.
+        if (!ws.exists()) {
+          ws.writeYaml(initialYaml({ language: DEFAULT_LANGUAGE, approvals: 1, submitterCanApprove: true }));
+          ws.writeConfig(cfg);
+        }
         const features = ws.features();
         const digest = scanRepo(ws.root, scanOptions(args));
         const previous = args.flags.proposal ? ws.proposal(args.flags.proposal) : undefined;
@@ -814,7 +857,7 @@ async function run(argv: string[], emit?: Emit): Promise<{ code: number; body: R
           ws.writeDemonstrationSet(p, set);
           if (!args.flags.intents && !args.flags.setup) return { code: 0, body: { status: "skipped", proposal: p.id, ...demoSummary(set) } };
         }
-        // The repository's guides (P-025, P-026): <root>/<guides folder>/D-<kind>.md, the folder from .lastro/config.json.
+        // The repository's guides (P-025, P-026): <root>/<guides folder>/D-<kind>.md, the folder from .lastro.yaml.
         const root = dirname(resolve(ws.dir));
         const guidesFolder = ws.guidesFolder();
         const readGuide = (path: string) => (existsSync(join(root, path)) ? readFileSync(join(root, path), "utf8") : undefined);
@@ -877,7 +920,7 @@ async function run(argv: string[], emit?: Emit): Promise<{ code: number; body: R
           const r = await proveFeatures(ws.features(), { subjects: await loadSubjects(ws, cfg, args, module), models: cfg.models, rust, ...smtOf(cfg) });
           for (const u of r.features) ws.writeFeature(u);
           return {
-            code: r.run.ok ? 0 : 1,
+            code: exitFor(r.run.ok, cfg.enforcement),
             body: {
               status: r.run.ok ? "passed" : "failed",
               ok: r.run.ok,
@@ -916,7 +959,7 @@ async function run(argv: string[], emit?: Emit): Promise<{ code: number; body: R
         const receipt = writeReceipt(ws, proposal, features);
         const due = dueOf(proposal);
         const waiting = { ...(due.signoffs.length ? { signoffsDue: due.signoffs } : {}), ...(due.unexpected.length ? { unexpected: (proposal.unexpected ?? []).filter((u) => due.unexpected.includes(u.id)) } : {}), ...(due.changesRequested.length ? { changesRequested: due.changesRequested } : {}) };
-        return { code: run.ok ? 0 : 1, body: { status: run.ok ? (proposal.status === "proved" ? "proved" : "waiting-for-review") : "not-proved", proposal: proposal.id, ...runBody(run), ...waiting, receipt, feedback: feedbackOf(proposal, features), ...(warnings ? { warnings } : {}) } };
+        return { code: exitFor(run.ok, cfg.enforcement), body: { status: run.ok ? (proposal.status === "proved" ? "proved" : "waiting-for-review") : "not-proved", proposal: proposal.id, enforcement: cfg.enforcement, ...runBody(run), ...waiting, receipt, feedback: feedbackOf(proposal, features), ...(warnings ? { warnings } : {}) } };
       }
       case "show": {
         const id = rest[0];
@@ -953,7 +996,8 @@ async function run(argv: string[], emit?: Emit): Promise<{ code: number; body: R
       case "apply": {
         const features = ws.features();
         const p = ws.proposal(rest[0]);
-        const applied = applyProposal(p, features);
+        const enforcement = configOrEmpty(ws).enforcement;
+        const applied = applyProposal(p, features, enforcement);
         for (const id of applied.removed) {
           const u = features.find((x) => x.id === id);
           if (u) ws.removeFeature(u);
@@ -971,7 +1015,7 @@ async function run(argv: string[], emit?: Emit): Promise<{ code: number; body: R
         }
         ws.writeProposal(applied.proposal);
         const receipt = writeReceipt(ws, applied.proposal, features);
-        return { code: 0, body: { status: "applied", proposal: p.id, written: applied.written, removed: applied.removed, baseline: applied.baseline, unproved: p.lastRun?.unproved ?? [], ...(applied.setup ? { config: { models: Object.keys(applied.setup.models), subjects: Object.keys(applied.setup.subjects) } } : {}), receipt } };
+        return { code: 0, body: { status: "applied", proposal: p.id, enforcement, written: applied.written, removed: applied.removed, baseline: applied.baseline, unproved: p.lastRun?.unproved ?? [], ...(applied.unpassed.length ? { unpassed: applied.unpassed } : {}), ...(applied.setup ? { config: { models: Object.keys(applied.setup.models), subjects: Object.keys(applied.setup.subjects) } } : {}), receipt } };
       }
       case "export": {
         const p = ws.proposal(rest[0]);
@@ -1001,7 +1045,7 @@ async function run(argv: string[], emit?: Emit): Promise<{ code: number; body: R
         const features = ws.features();
         const { rust, warnings } = await rustProver();
         const run = await regress(features, { subjects: await loadSubjects(ws, cfg, args, rest[0]), models: cfg.models, rust, ...smtOf(cfg) });
-        return { code: run.ok ? 0 : 1, body: { status: run.ok ? "no-regressions" : "regressions", ...runBody(run), ...(warnings ? { warnings } : {}) } };
+        return { code: exitFor(run.ok, cfg.enforcement), body: { status: run.ok ? "no-regressions" : "regressions", enforcement: cfg.enforcement, ...runBody(run), ...(warnings ? { warnings } : {}) } };
       }
       case "whoami":
         return { code: 0, body: { ...findReviewer() } };

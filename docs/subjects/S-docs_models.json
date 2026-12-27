@@ -1,0 +1,5 @@
+{
+  "name": "docs_models",
+  "module": "./sdks/typescript/subjects/docs.mjs",
+  "export": "docsModels"
+}

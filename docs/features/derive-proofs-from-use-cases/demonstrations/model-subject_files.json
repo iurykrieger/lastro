@@ -1,0 +1,12 @@
+{
+  "model": "subject_files",
+  "fields": {
+    "in.existing": "int[0..2]",
+    "in.via": "enum[\"init\",\"apply\"]",
+    "out.files": "int[0..3]",
+    "out.inYaml": "bool",
+    "out.named": "bool",
+    "out.othersChanged": "bool",
+    "out.read": "int[0..3]"
+  }
+}

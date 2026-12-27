@@ -1,0 +1,5 @@
+{
+  "name": "plugin_activation",
+  "module": "./plugins/lastro/subjects/config.mjs",
+  "export": "pluginActivation"
+}

@@ -453,11 +453,12 @@ test("cli: propose → review → derive → prove → apply → regress, LLM st
   let r = await cli(["init", "--model", join(dir, "model.json"), "--subject", "shipping.mjs", "--subject-name", "shipping", ...ws]);
   assert.equal(r.code, 0);
   assert.deepEqual(r.body.review, { approvals: 1, submitterCanApprove: true });
-  // Only config.json and docs/ are versioned: the model goes to docs/models/, the rest of .lastro/ to .gitignore.
-  assert.deepEqual(Object.keys(JSON.parse(readFileSync(join(dir, ".lastro", "config.json"), "utf8"))).sort(), ["review", "subjects"]);
+  // Only .lastro.yaml and docs/ are versioned: the model goes to docs/models/, the subject to docs/subjects/, .lastro/ to .gitignore.
+  assert.match(readFileSync(join(dir, ".lastro.yaml"), "utf8"), /^review:\n {2}approvals: 1\n {2}submitterCanApprove: true\n\nproofs:\n {2}enforcement: required/m);
+  assert.deepEqual(JSON.parse(readFileSync(join(dir, "docs", "subjects", "S-shipping.json"), "utf8")), { name: "shipping", module: "shipping.mjs" });
   assert.ok(existsSync(join(dir, "docs", "models", "M-shipping_fee.json")));
   assert.deepEqual(JSON.parse(readFileSync(join(dir, "docs", "features", "index.json"), "utf8")), { features: [] });
-  assert.deepEqual(readFileSync(join(dir, ".gitignore"), "utf8").trim().split("\n"), [".lastro/*", "!.lastro/config.json"]);
+  assert.deepEqual(readFileSync(join(dir, ".gitignore"), "utf8").trim().split("\n"), [".lastro/"]);
 
   r = await cli(["propose", join(dir, "prose.md"), "--section", "Shipping", "--as", "ana", ...ws]);
   assert.equal(r.code, 3);

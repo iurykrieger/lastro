@@ -68,6 +68,61 @@ export function stopHook({ derived, lastRun, dirty, proves, buildFails, attempts
   });
 }
 
+// P-prove-without-prove-arguments: with "prove" absent, empty or set, the Stop hook calls `lastro prove`, with extra
+// arguments only when it is set; with nothing to prove, the CLI's own error goes back to the agent. The stub CLI
+// records its arguments and, like the real one, refuses with exit 2 when neither arguments nor subjects say what to prove.
+const ARGS_STUB = `const fs = require("node:fs");
+const a = process.argv.slice(2);
+if (a[0] === "prove") {
+  fs.writeFileSync(process.env.LASTRO_STUB_ARGS, JSON.stringify(a));
+  const extra = a.slice(2, a.indexOf("--stream"));
+  if (!extra.length && process.env.LASTRO_STUB_SUBJECTS !== "1") {
+    console.log(JSON.stringify({ event: "result", error: "the code under proof is missing: set the subjects in config.json" }));
+    process.exitCode = 2;
+  } else console.log(JSON.stringify({ event: "result", ok: true, feedback: "" }));
+} else if (a[0] === "status") console.log(JSON.stringify({ status: "status", pending: [], proposals: [{ id: "P-001", status: "open" }] }));
+else console.log("{}");
+`;
+
+export function proveArgs({ field, subjects }) {
+  const plugin = field === "absent" ? {} : { prove: field === "set" ? "code.mjs --export f" : "" };
+  return withRepo(plugin, (root, dir) => {
+    writeFileSync(join(root, "stub.cjs"), ARGS_STUB);
+    const config = JSON.parse(readFileSync(join(dir, "plugin.json"), "utf8"));
+    writeFileSync(join(dir, "plugin.json"), JSON.stringify({ ...config, cli: `"${process.execPath}" "${join(root, "stub.cjs")}"` }));
+    const hash = "sha256:approved";
+    const proposal = {
+      id: "P-001", slug: "change", name: "Change", status: "open", hash, policy: { approvals: 1, submitterCanApprove: true }, submittedBy: "ana",
+      intents: [], decisions: [], features: [], notPromised: [],
+      proofs: [{ id: "P-001.PF-01", description: "y is x", intent: "P-001.I-01" }],
+    };
+    writeFileSync(join(dir, "proposals", "P-001.json"), JSON.stringify(proposal));
+    mkdirSync(join(dir, "plugin"), { recursive: true });
+    writeFileSync(join(dir, "plugin", "state.json"), JSON.stringify({ attempts: 0, dirty: true, proposalHash: hash }));
+    const record = join(root, "args.json");
+    const saved = { args: process.env.LASTRO_STUB_ARGS, subjects: process.env.LASTRO_STUB_SUBJECTS };
+    process.env.LASTRO_STUB_ARGS = record;
+    process.env.LASTRO_STUB_SUBJECTS = subjects ? "1" : "0";
+    try {
+      const out = handle("Stop", { cwd: root }, {});
+      const argv = existsSync(record) ? JSON.parse(readFileSync(record, "utf8")) : [];
+      const reason = out.reason ?? "";
+      return {
+        ran: argv[0] === "prove" && argv[1] === "P-001",
+        extraArgs: argv.length > 0 && argv.indexOf("--stream") > 2,
+        block: out.decision === "block",
+        cliError: /the code under proof is missing/.test(reason),
+        noProveCommand: /No prove command/.test(reason),
+      };
+    } finally {
+      for (const [k, v] of [["LASTRO_STUB_ARGS", saved.args], ["LASTRO_STUB_SUBJECTS", saved.subjects]]) {
+        if (v === undefined) delete process.env[k];
+        else process.env[k] = v;
+      }
+    }
+  });
+}
+
 // F-041: a code edit after a proof marks it stale.
 export function editMarksStale({ path }) {
   return withRepo({}, (root, dir) => {

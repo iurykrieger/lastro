@@ -1,0 +1,5 @@
+{
+  "name": "sm_crosscheck",
+  "module": "./sdks/typescript/subjects/runtime.mjs",
+  "export": "smCrosscheck"
+}

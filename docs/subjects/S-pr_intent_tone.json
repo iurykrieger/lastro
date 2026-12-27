@@ -1,0 +1,5 @@
+{
+  "name": "pr_intent_tone",
+  "module": "./apps/review/subjects/pull-request.mjs",
+  "export": "intentTone"
+}

@@ -1,0 +1,5 @@
+{
+  "name": "supersedes",
+  "module": "./sdks/typescript/subjects/proposals.mjs",
+  "export": "supersedes"
+}

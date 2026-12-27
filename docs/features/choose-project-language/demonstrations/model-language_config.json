@@ -1,0 +1,10 @@
+{
+  "model": "language_config",
+  "fields": {
+    "in.stored": "enum[\"none\",\"en-US\",\"pt-BR\",\"pt-br\",\"es-ES\"]",
+    "out.ai": "enum[\"en-US\",\"pt-BR\",\"es-ES\"]",
+    "out.language": "enum[\"en-US\",\"pt-BR\",\"es-ES\"]",
+    "out.texts": "enum[\"en-US\",\"pt-BR\"]",
+    "out.warned": "bool"
+  }
+}

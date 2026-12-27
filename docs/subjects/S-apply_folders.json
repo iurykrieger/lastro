@@ -1,0 +1,5 @@
+{
+  "name": "apply_folders",
+  "module": "./sdks/typescript/subjects/feature-proofs.mjs",
+  "export": "applyFolders"
+}

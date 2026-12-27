@@ -1,0 +1,5 @@
+{
+  "name": "prover_warning",
+  "module": "./sdks/typescript/subjects/cli.mjs",
+  "export": "proverWarning"
+}

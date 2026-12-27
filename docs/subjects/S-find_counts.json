@@ -1,0 +1,5 @@
+{
+  "name": "find_counts",
+  "module": "./apps/review/subjects/find.mjs",
+  "export": "findCounts"
+}

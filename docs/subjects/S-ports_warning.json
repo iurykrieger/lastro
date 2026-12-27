@@ -1,0 +1,5 @@
+{
+  "name": "ports_warning",
+  "module": "./sdks/typescript/subjects/ui.mjs",
+  "export": "portsWarning"
+}

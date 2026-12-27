@@ -1,0 +1,5 @@
+{
+  "name": "examples_compare",
+  "module": "./sdks/typescript/subjects/runtime.mjs",
+  "export": "examplesCompare"
+}

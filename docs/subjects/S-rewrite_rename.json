@@ -1,0 +1,5 @@
+{
+  "name": "rewrite_rename",
+  "module": "./sdks/typescript/subjects/renames.mjs",
+  "export": "rewriteRename"
+}

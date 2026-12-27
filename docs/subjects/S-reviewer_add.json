@@ -1,0 +1,5 @@
+{
+  "name": "reviewer_add",
+  "module": "./sdks/typescript/subjects/pipeline.mjs",
+  "export": "reviewerAdd"
+}

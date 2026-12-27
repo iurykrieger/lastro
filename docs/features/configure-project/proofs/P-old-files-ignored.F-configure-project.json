@@ -1,0 +1,61 @@
+{
+  "id": "P-old-files-ignored.F-configure-project",
+  "slug": "old-files-ignored",
+  "name": "O formato antigo não é lido",
+  "description": "Com .lastro/config.json e .lastro/plugin.json presentes, nada deles vale.",
+  "intent": "P-essential-config-in-lastro-yaml.I-18",
+  "model": "project_config",
+  "subject": "project_config",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "var": "in.legacy"
+    },
+    "ensures": {
+      "op": "and",
+      "args": [
+        {
+          "op": "neq",
+          "args": [
+            {
+              "var": "out.language"
+            },
+            {
+              "const": "fr-FR"
+            }
+          ]
+        },
+        {
+          "op": "neq",
+          "args": [
+            {
+              "var": "out.approvals"
+            },
+            {
+              "const": 3
+            }
+          ]
+        },
+        {
+          "op": "not",
+          "args": [
+            {
+              "var": "out.pluginActive"
+            }
+          ]
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "nem leitura do formato antigo",
+    "os comandos leem só o `.lastro.yaml`",
+    "`.lastro/config.json`",
+    "`.lastro/plugin.json` deixam de ser lidos"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

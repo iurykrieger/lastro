@@ -1,0 +1,38 @@
+{
+  "name": "gate_enforcement",
+  "inputs": {
+    "level": {
+      "type": "enum",
+      "values": [
+        "required",
+        "warn",
+        "none"
+      ]
+    },
+    "approved": {
+      "type": "bool"
+    },
+    "proofs": {
+      "type": "bool"
+    },
+    "run": {
+      "type": "enum",
+      "values": [
+        "none",
+        "ok",
+        "failed"
+      ]
+    },
+    "stale": {
+      "type": "bool"
+    },
+    "applied": {
+      "type": "bool"
+    }
+  },
+  "outputs": {
+    "allowEdit": {
+      "type": "bool"
+    }
+  }
+}

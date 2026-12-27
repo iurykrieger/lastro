@@ -1,0 +1,5 @@
+{
+  "name": "agent_feedback",
+  "module": "./sdks/typescript/subjects/pipeline.mjs",
+  "export": "agentFeedback"
+}

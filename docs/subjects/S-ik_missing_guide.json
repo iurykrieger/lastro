@@ -1,0 +1,5 @@
+{
+  "name": "ik_missing_guide",
+  "module": "./sdks/typescript/subjects/kinds.mjs",
+  "export": "missingGuide"
+}

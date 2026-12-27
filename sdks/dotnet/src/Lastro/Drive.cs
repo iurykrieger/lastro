@@ -15,7 +15,7 @@ namespace Lastro;
 //   command         a process
 //   any kind        Lastro's own JSON lines protocol, only when no standard protocol fits
 //
-// `.lastro/config.json` names them under `drivers`. Lastro ships no browser, device or Appium server. A driver that
+// `.lastro.yaml` names them under `drivers`. Lastro ships no browser, device or Appium server. A driver that
 // fails to start or times out (30 s per action by default) fails the scenario with the driver's error, never passes it.
 
 /// <summary>A driver that failed to start, broke or timed out.</summary>
@@ -84,7 +84,7 @@ public static class Drive
             "http" => new HttpSession(Str(d!["baseUrl"]), d["headers"] as JsonObject),
             "process" => new ProcessSession(cwd, locator, ms),
             "jsonlines" => await JsonLines.StartAsync(Str(d!["jsonlines"]), cwd, kind, locator, ms).ConfigureAwait(false),
-            _ => throw new DriverException($"no driver configured for {kind} surfaces: add one under \"drivers\" in .lastro/config.json"),
+            _ => throw new DriverException($"no driver configured for {kind} surfaces: add one under \"drivers\" in .lastro.yaml"),
         };
     }
 

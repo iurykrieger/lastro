@@ -1,0 +1,9 @@
+{
+  "model": "recorded_policy",
+  "fields": {
+    "in.atExtraction": "int[1..3]",
+    "in.later": "int[1..3]",
+    "in.signatures": "int[0..3]",
+    "out.ready": "bool"
+  }
+}

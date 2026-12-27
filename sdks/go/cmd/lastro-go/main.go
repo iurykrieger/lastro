@@ -46,9 +46,10 @@ import (
 const usage = `lastro-go <command> [options]
 
   init [--model <model.json>] [--subject <module>[#export]] [--approvals N] [--submitter-cannot-approve] [--language <tag>]
-                                                start a .lastro/ workspace (or add a model to it)
-  config language [<tag>]                       print or set the project's language (BCP 47: en-US, pt-BR...);
-                                                Lastro's texts and the AI steps use it
+                                                write .lastro.yaml and start the workspace (or add a model to it)
+  config [<key> [<value>]]                      print the configuration of .lastro.yaml, or one key, or set one:
+                                                language (BCP 47: en-US, pt-BR...), review.approvals, review.submitterCanApprove,
+                                                proofs.enforcement (required, warn, none)
   propose <prose-file> [--section <heading>] [--as <submitter>] [--proposal <P>]
                                                 create a proposal and extract its intents against the features;
                                                 --proposal re-extracts an existing one and keeps its review
@@ -294,17 +295,17 @@ var legacyFiles = []string{"intents.json", "spec.json", "proof.json"}
 
 type config struct {
 	models map[string]lastro.Model
-	// machines are the state-machine models; machineRaw keeps every model as written, for writing the config back.
+	// machines are the state-machine models; modelRaw keeps every model as written, for writing it back.
 	machines   map[string]lastro.MachineModel
 	modelRaw   map[string]json.RawMessage
 	modelOrder []string
 	drivers    *lastro.DriverConfig
-	// rest keeps the config's other keys (drivers, smt...) as written.
-	rest obj
-	// subjects keeps the TS CLI's {module, export} entries as written.
+	// subjects keeps the TS CLI's {module, export} entries, from docs/subjects/S-<name>.json in file-name order.
 	subjects     json.RawMessage
 	subjectNames []string
 	review       lastro.ProposalPolicy
+	enforcement  string
+	project      lastro.ProjectConfig
 }
 
 type workspace struct{ dir string }
@@ -313,9 +314,31 @@ func (w workspace) file(parts ...string) string {
 	return filepath.Join(append([]string{w.dir}, parts...)...)
 }
 
+// configPath is the project's configuration, .lastro.yaml next to .lastro/ (P-essential-config-in-lastro-yaml).
+func (w workspace) configPath() string { return filepath.Join(w.root(), lastro.ConfigFile) }
+
 func (w workspace) exists() bool {
-	_, err := os.Stat(w.file("config.json"))
+	_, err := os.Stat(w.configPath())
 	return err == nil
+}
+
+// project is .lastro.yaml as read and validated, with its warnings (empty when there is none). A bad file is a
+// ConfigError.
+func (w workspace) project() (lastro.ProjectConfig, []string, error) {
+	b, err := os.ReadFile(w.configPath())
+	if err != nil {
+		return lastro.ProjectConfig{}, nil, nil
+	}
+	return lastro.ReadProjectConfig(string(b))
+}
+
+// configWarnings are the warnings .lastro.yaml gives (each unknown key); none when it is missing or invalid.
+func (w workspace) configWarnings() []string {
+	_, warnings, err := w.project()
+	if err != nil {
+		return nil
+	}
+	return warnings
 }
 
 func (w workspace) legacy() []string {
@@ -330,20 +353,13 @@ func (w workspace) legacy() []string {
 
 func (w workspace) config() (config, error) {
 	if !w.exists() {
-		return config{}, fail(2, kv{"error", fmt.Sprintf("no workspace at %s: run `lastro-go init --model model.json`", w.dir)})
+		return config{}, fail(2, kv{"error", fmt.Sprintf("no workspace at %s: run `lastro-go init`", w.root())})
 	}
-	var raw struct {
-		Subjects json.RawMessage `json:"subjects"`
-		Review   *struct {
-			Approvals           *int  `json:"approvals"`
-			SubmitterCanApprove *bool `json:"submitterCanApprove"`
-		} `json:"review"`
-		RequiredApprovals *int `json:"requiredApprovals"`
-	}
-	if err := readJSON(w.file("config.json"), &raw); err != nil {
+	pc, _, err := w.project()
+	if err != nil {
 		return config{}, err
 	}
-	c := config{models: map[string]lastro.Model{}, machines: map[string]lastro.MachineModel{}, modelRaw: map[string]json.RawMessage{}, subjects: raw.Subjects, review: lastro.ReadPolicy(raw.Review, raw.RequiredApprovals)}
+	c := config{models: map[string]lastro.Model{}, machines: map[string]lastro.MachineModel{}, modelRaw: map[string]json.RawMessage{}, review: pc.Policy(), enforcement: pc.EnforcementLevel(), project: pc}
 	// The models live one per file in docs/models/M-<name>.json, in file-name order.
 	for _, f := range listJSON(w.doc("models")) {
 		if !strings.HasPrefix(f, "M-") {
@@ -372,154 +388,168 @@ func (w workspace) config() (config, error) {
 		}
 		c.models[named.Name] = mo
 	}
-	var all map[string]json.RawMessage
-	if readJSON(w.file("config.json"), &all) == nil {
-		if d, ok := all["drivers"]; ok {
-			c.drivers = &lastro.DriverConfig{}
-			_ = json.Unmarshal(d, c.drivers)
-		}
-		for _, k := range lastro.ObjectKeys(mustRaw(w.file("config.json"))) {
-			if k == "drivers" || k == "smt" || k == "docs" {
-				c.rest = append(c.rest, kv{k, all[k]})
-			}
-		}
+	if pc.Drivers != nil {
+		b, _ := json.Marshal(pc.Drivers)
+		c.drivers = &lastro.DriverConfig{}
+		_ = json.Unmarshal(b, c.drivers)
 	}
-	if len(c.subjects) == 0 || string(c.subjects) == "null" {
-		c.subjects = json.RawMessage("{}")
+	// The subjects live one per file in docs/subjects/S-<name>.json.
+	subjects := obj{}
+	for _, f := range listJSON(w.doc("subjects")) {
+		if !strings.HasPrefix(f, "S-") {
+			continue
+		}
+		var s struct {
+			Name   string `json:"name"`
+			Module string `json:"module"`
+			Export string `json:"export"`
+		}
+		if err := readJSON(w.doc("subjects", f), &s); err != nil {
+			return config{}, fmt.Errorf("%s: %w", f, err)
+		}
+		ref := obj{{"module", s.Module}}
+		if s.Export != "" {
+			ref = append(ref, kv{"export", s.Export})
+		}
+		subjects = append(subjects, kv{s.Name, ref})
 	}
+	c.subjects, _ = json.Marshal(subjects)
 	c.subjectNames = lastro.ObjectKeys(c.subjects)
 	return c, nil
 }
 
-// guidesFolder is .lastro/config.json's demonstrations.guides (P-025), or <docs>/demonstrations (P-026).
+// guidesFolder is .lastro.yaml's demonstrations.guides (P-025), or <docs>/demonstrations (P-026).
 func (w workspace) guidesFolder() string {
-	var raw struct {
-		Demonstrations *struct {
-			Guides string `json:"guides"`
-		} `json:"demonstrations"`
+	pc, _, err := w.project()
+	if err == nil && pc.Guides != nil {
+		return *pc.Guides
 	}
-	if w.exists() && readJSON(w.file("config.json"), &raw) == nil && raw.Demonstrations != nil && raw.Demonstrations.Guides != "" {
-		return raw.Demonstrations.Guides
-	}
-	var c struct {
-		Docs string `json:"docs"`
-	}
-	if w.exists() && readJSON(w.file("config.json"), &c) == nil && c.Docs != "" {
-		return c.Docs + "/demonstrations"
-	}
-	return lastro.DefaultGuidesFolder
+	return w.docsName() + "/demonstrations"
 }
 
 // readGuide reads a guide by its path relative to the repository root (the folder holding .lastro/).
 func (w workspace) readGuide(path string) (string, bool) {
-	abs, err := filepath.Abs(w.dir)
-	if err != nil {
-		return "", false
-	}
-	b, err := os.ReadFile(filepath.Join(filepath.Dir(abs), filepath.FromSlash(path)))
+	b, err := os.ReadFile(filepath.Join(w.root(), filepath.FromSlash(path)))
 	if err != nil {
 		return "", false
 	}
 	return string(b), true
 }
 
-// writeConfig writes config.json (without the models) and each model to docs/models/M-<name>.json, deleting the
-// model files it no longer has.
+// writeConfig writes each model to docs/models/M-<name>.json and each subject to docs/subjects/S-<name>.json,
+// deleting the files it no longer has; a file whose content is the same is left alone. .lastro.yaml is never touched.
 func (w workspace) writeConfig(c config) error {
-	keep := map[string]bool{}
-	for _, n := range c.modelOrder {
-		var m any = c.modelRaw[n]
+	sync := func(sub, prefix string, names []string, value func(string) any) error {
+		keep := map[string]bool{}
+		for _, n := range names {
+			f := prefix + "-" + n + ".json"
+			keep[f] = true
+			path := w.doc(sub, f)
+			text := lastro.StringifyIndent(value(n)) + "\n"
+			if have, err := os.ReadFile(path); err == nil && string(have) == text {
+				continue
+			}
+			if err := writeJSON(path, value(n)); err != nil {
+				return err
+			}
+		}
+		for _, f := range listJSON(w.doc(sub)) {
+			if strings.HasPrefix(f, prefix+"-") && !keep[f] {
+				_ = os.Remove(w.doc(sub, f))
+			}
+		}
+		return nil
+	}
+	if err := sync("models", "M", c.modelOrder, func(n string) any {
 		if mo, ok := c.models[n]; ok {
-			m = mo
+			return mo
 		}
-		keep["M-"+n+".json"] = true
-		if err := writeJSON(w.doc("models", "M-"+n+".json"), m); err != nil {
-			return err
-		}
+		return c.modelRaw[n]
+	}); err != nil {
+		return err
 	}
-	for _, f := range listJSON(w.doc("models")) {
-		if strings.HasPrefix(f, "M-") && !keep[f] {
-			_ = os.Remove(w.doc("models", f))
-		}
+	var refs map[string]struct {
+		Module string `json:"module"`
+		Export string `json:"export"`
 	}
-	return writeJSON(w.file("config.json"), append(obj{{"subjects", c.subjects}, {"review", c.review}}, c.rest...))
+	_ = json.Unmarshal(c.subjects, &refs)
+	return sync("subjects", "S", c.subjectNames, func(n string) any {
+		f := obj{{"name", n}, {"module", refs[n].Module}}
+		if refs[n].Export != "" {
+			f = append(f, kv{"export", refs[n].Export})
+		}
+		return f
+	})
 }
 
-// root is the folder that holds the workspace; docs/ is next to .lastro/.
+// setConfigKey sets one key of .lastro.yaml (creating the file), keeping comments and every other line.
+func (w workspace) setConfigKey(path []string, value any) error {
+	have, _ := os.ReadFile(w.configPath())
+	text, err := lastro.SetYamlKey(string(have), path, value)
+	if err != nil {
+		return err
+	}
+	_ = os.MkdirAll(w.root(), 0o755)
+	return os.WriteFile(w.configPath(), []byte(text), 0o644)
+}
+
+// root is the folder that holds the workspace; docs/ and .lastro.yaml are next to .lastro/.
 func (w workspace) root() string {
 	abs, _ := filepath.Abs(w.dir)
 	return filepath.Dir(abs)
 }
 
-// doc is a path inside the versioned docs folder (docs/, or the one config.json names).
-func (w workspace) doc(parts ...string) string {
-	name := "docs"
-	var c struct {
-		Docs string `json:"docs"`
+// docsName is the versioned docs folder: docs/, or the one .lastro.yaml names.
+func (w workspace) docsName() string {
+	if pc, _, err := w.project(); err == nil && pc.Docs != nil {
+		return *pc.Docs
 	}
-	if readJSON(w.file("config.json"), &c) == nil && c.Docs != "" {
-		name = c.Docs
-	}
-	return filepath.Join(append([]string{w.root(), name}, parts...)...)
+	return "docs"
 }
 
-// initDocs starts the docs folder (an empty feature map) and keeps the rest of the workspace out of git: config.json
-// stays versioned.
+// doc is a path inside the versioned docs folder.
+func (w workspace) doc(parts ...string) string {
+	return filepath.Join(append([]string{w.root(), w.docsName()}, parts...)...)
+}
+
+// initDocs starts the docs folder (an empty feature map) and keeps the workspace out of git: .lastro.yaml and
+// docs/ are versioned, .lastro/ is this machine's work in progress.
 func (w workspace) initDocs() error {
+	if err := os.MkdirAll(w.dir, 0o755); err != nil { // .lastro/, this machine's work in progress
+		return err
+	}
 	if !exists(w.doc("features", "index.json")) {
 		if err := writeJSON(w.doc("features", "index.json"), featureIndex(nil)); err != nil {
 			return err
 		}
 	}
-	for _, sub := range []string{"proposals", "models", "demonstrations"} {
+	for _, sub := range []string{"proposals", "models", "subjects", "demonstrations"} {
 		if err := os.MkdirAll(w.doc(sub), 0o755); err != nil {
 			return err
 		}
 	}
 	path := filepath.Join(w.root(), ".gitignore")
 	have, _ := os.ReadFile(path)
-	lines := strings.Split(strings.ReplaceAll(string(have), "\r\n", "\n"), "\n")
 	base := filepath.Base(w.dir)
-	missing := []string{}
-	for _, l := range []string{base + "/*", "!" + base + "/config.json"} {
-		found := false
-		for _, x := range lines {
-			found = found || x == l
+	for _, x := range strings.Split(strings.ReplaceAll(string(have), "\r\n", "\n"), "\n") {
+		if x = strings.TrimSpace(x); x == base || x == base+"/" || x == "/"+base || x == "/"+base+"/" {
+			return nil
 		}
-		if !found {
-			missing = append(missing, l)
-		}
-	}
-	if len(missing) == 0 {
-		return nil
 	}
 	text := string(have)
 	if text != "" && !strings.HasSuffix(text, "\n") {
 		text += "\n"
 	}
-	return os.WriteFile(path, []byte(text+strings.Join(missing, "\n")+"\n"), 0o644)
-}
-
-// setRest sets a config.json key the CLI keeps as it is (such as "language"), in place or at the end.
-func (c *config) setRest(k string, v any) {
-	for i, x := range c.rest {
-		if x.k == k {
-			c.rest[i].v = v
-			return
-		}
-	}
-	c.rest = append(c.rest, kv{k, v})
+	return os.WriteFile(path, []byte(text+base+"/\n"), 0o644)
 }
 
 // language is the project's language and what it gives (en-US without a workspace or a setting).
 func (w workspace) language() lastro.LanguageChoice {
-	var raw struct {
-		Language string `json:"language"`
-	}
-	if !w.exists() || readJSON(w.file("config.json"), &raw) != nil {
+	pc, _, err := w.project()
+	if err != nil || pc.Language == nil {
 		return lastro.ResolveLanguage("")
 	}
-	return lastro.ResolveLanguage(raw.Language)
+	return lastro.ResolveLanguage(*pc.Language)
 }
 
 // drivers runs driven scenarios and properties through the configured drivers, from the folder that holds .lastro/.
@@ -1172,21 +1202,27 @@ func runWith(ctx context.Context, argv []string, emit emitter) (int, obj) {
 		dir = ".lastro"
 	}
 	dir, _ = filepath.Abs(dir)
-	return code, localizeBody(workspace{dir}.language(), body)
+	return code, localizeBody(workspace{dir}.language(), body, workspace{dir}.configWarnings()...)
 }
 
-func localizeBody(lang lastro.LanguageChoice, body obj) obj {
+// localizeBody adds each unknown key of .lastro.yaml, then the language fallback, to the answer's warnings and
+// translates its human-readable fields.
+func localizeBody(lang lastro.LanguageChoice, body obj, configWarnings ...string) obj {
+	extra := append([]string{}, configWarnings...)
 	if lang.Warning != "" {
+		extra = append(extra, lang.Warning)
+	}
+	if len(extra) > 0 {
 		found := false
 		for i, x := range body {
 			if x.k == "warnings" {
 				if ws, ok := x.v.([]string); ok {
-					body[i].v, found = append(append([]string{}, ws...), lang.Warning), true
+					body[i].v, found = append(append([]string{}, ws...), extra...), true
 				}
 			}
 		}
 		if !found {
-			body = append(body, kv{"warnings", []string{lang.Warning}})
+			body = append(body, kv{"warnings", extra})
 		}
 	}
 	if lang.Texts == lastro.DefaultLanguage {
@@ -1324,6 +1360,14 @@ func writeReceipt(ws workspace, p lastro.Proposal, features []lastro.Feature) (s
 	return path, os.WriteFile(path, []byte(lastro.RenderProposalReceipt(p, features, models)+"\n"), 0o644)
 }
 
+// exitFor is a run's exit code: 1 only when proofs failed under the required enforcement level.
+func exitFor(ok bool, level string) int {
+	if ok || level != "required" {
+		return 0
+	}
+	return 1
+}
+
 func setup(cfg config) lastro.ProofSetup {
 	subjects := cfg.subjectNames
 	if len(subjects) == 0 {
@@ -1354,6 +1398,10 @@ func dispatch(ctx context.Context, a args, emit emitter) (int, obj, error) {
 			return 0, nil, fail(2, kv{"error", fmt.Sprintf("%s holds %s from the old workspace format, which this version does not read. Delete them and run `lastro-go propose <prose-file>` again.", ws.dir, strings.Join(legacy, ", "))}, kv{"legacy", legacy})
 		}
 	}
+	// A .lastro.yaml that is not valid stops every command (exit 2), naming the key and what it accepts.
+	if _, _, err := ws.project(); err != nil {
+		return 0, nil, fail(2, kv{"error", err.Error()})
+	}
 	if cmd == "plan" || cmd == "spec" {
 		return 0, nil, fail(2, kv{"error", fmt.Sprintf("`lastro-go %s` was replaced: use `lastro-go propose`, `lastro-go review` and `lastro-go derive`", cmd)}, kv{"usage", usage})
 	}
@@ -1371,7 +1419,7 @@ func dispatch(ctx context.Context, a args, emit emitter) (int, obj, error) {
 				return 0, nil, err
 			}
 		}
-		cfg := config{models: map[string]lastro.Model{}, machines: map[string]lastro.MachineModel{}, modelRaw: map[string]json.RawMessage{}, subjects: json.RawMessage("{}"), review: lastro.DefaultPolicy}
+		cfg := config{models: map[string]lastro.Model{}, machines: map[string]lastro.MachineModel{}, modelRaw: map[string]json.RawMessage{}, subjects: json.RawMessage("{}"), review: lastro.DefaultPolicy, enforcement: "required"}
 		if ws.exists() {
 			var err error
 			if cfg, err = ws.config(); err != nil {
@@ -1421,16 +1469,15 @@ func dispatch(ctx context.Context, a args, emit emitter) (int, obj, error) {
 			b, _ := json.Marshal(subjects)
 			cfg.subjects, cfg.subjectNames = b, lastro.ObjectKeys(b)
 		}
+		approvals := 0
 		if s, ok := a.flags["approvals"]; ok {
 			n, err := strconv.Atoi(s)
 			if err != nil {
 				return 0, nil, fail(2, kv{"error", "--approvals needs a number"})
 			}
-			cfg.review.Approvals = max(1, n)
+			approvals = max(1, n)
 		}
-		if a.flags["submitter-cannot-approve"] == "true" {
-			cfg.review.SubmitterCanApprove = false
-		}
+		language := ""
 		if tag, ok := a.flags["language"]; ok {
 			if tag == "true" {
 				return 0, nil, fail(2, kv{"error", "language needs a BCP 47 tag, such as en-US or pt-BR"})
@@ -1438,7 +1485,32 @@ func dispatch(ctx context.Context, a args, emit emitter) (int, obj, error) {
 			if !lastro.IsLanguageTag(tag) {
 				return 0, nil, fail(2, kv{"error", tag + " is not a BCP 47 tag, such as en-US or pt-BR"})
 			}
-			cfg.setRest("language", lastro.NormalizeLanguage(tag))
+			language = lastro.NormalizeLanguage(tag)
+		}
+		cannot := a.flags["submitter-cannot-approve"] == "true"
+		// A new project gets its .lastro.yaml with the language, the review policy and the enforcement level written;
+		// in one that has it, init changes only the keys asked for.
+		if !ws.exists() {
+			lang := language
+			if lang == "" {
+				lang = lastro.DefaultLanguage
+			}
+			_ = os.MkdirAll(ws.root(), 0o755)
+			if err := os.WriteFile(ws.configPath(), []byte(lastro.InitialYaml(lang, max(1, approvals), !cannot)), 0o644); err != nil {
+				return 0, nil, err
+			}
+		} else {
+			for _, x := range []struct {
+				on   bool
+				path []string
+				v    any
+			}{{language != "", []string{"language"}, language}, {approvals > 0, []string{"review", "approvals"}, approvals}, {cannot, []string{"review", "submitterCanApprove"}, false}} {
+				if x.on {
+					if err := ws.setConfigKey(x.path, x.v); err != nil {
+						return 0, nil, err
+					}
+				}
+			}
 		}
 		if err := ws.writeConfig(cfg); err != nil {
 			return 0, nil, err
@@ -1446,34 +1518,95 @@ func dispatch(ctx context.Context, a args, emit emitter) (int, obj, error) {
 		if err := ws.initDocs(); err != nil {
 			return 0, nil, err
 		}
-		return 0, obj{{"status", "initialized"}, {"dir", ws.dir}, {"docs", ws.doc()}, {"models", nonNil(cfg.modelOrder)}, {"subjects", nonNil(cfg.subjectNames)}, {"review", cfg.review}, {"language", ws.language().Language}}, nil
+		after, err := ws.config()
+		if err != nil {
+			return 0, nil, err
+		}
+		return 0, obj{{"status", "initialized"}, {"dir", ws.dir}, {"config", ws.configPath()}, {"docs", ws.doc()}, {"models", nonNil(after.modelOrder)}, {"subjects", nonNil(after.subjectNames)}, {"review", after.review}, {"enforcement", after.enforcement}, {"language", ws.language().Language}}, nil
 
 	case "config":
-		// lastro-go config language [<tag>]: print or change the project's language.
+		// lastro-go config [<key> [<value>]]: print the configuration, or one key, or change one key of .lastro.yaml.
 		if !ws.exists() {
-			return 0, nil, fail(2, kv{"error", fmt.Sprintf("no workspace at %s: run `lastro-go init` first", ws.dir)})
+			return 0, nil, fail(2, kv{"error", fmt.Sprintf("no workspace at %s: run `lastro-go init` first", ws.root())})
 		}
-		if arg(rest, 0) != "language" {
-			return 0, nil, fail(2, kv{"error", fmt.Sprintf("unknown config key %s: use `lastro-go config language <tag>`", arg(rest, 0))}, kv{"usage", usage})
-		}
-		status := "config"
-		if len(rest) > 1 {
-			tag := rest[1]
-			if !lastro.IsLanguageTag(tag) {
-				return 0, nil, fail(2, kv{"error", tag + " is not a BCP 47 tag, such as en-US or pt-BR"})
-			}
-			cfg, err := ws.config()
+		key, value, hasValue := arg(rest, 0), arg(rest, 1), len(rest) > 1
+		if len(rest) == 0 {
+			c, err := ws.config()
 			if err != nil {
 				return 0, nil, err
 			}
-			cfg.setRest("language", lastro.NormalizeLanguage(tag))
-			if err := ws.writeConfig(cfg); err != nil {
-				return 0, nil, err
+			body := obj{{"status", "config"}, {"file", ws.configPath()}, {"language", ws.language().Language}, {"review", c.review}, {"proofs", obj{{"enforcement", c.enforcement}}}, {"docs", ws.docsName()}, {"demonstrations", obj{{"guides", ws.guidesFolder()}}}}
+			if c.project.Plugin != nil {
+				body = append(body, kv{"plugin", *c.project.Plugin})
 			}
-			status = "configured"
+			return 0, body, nil
 		}
-		lang := ws.language()
-		return 0, obj{{"status", status}, {"language", lang.Language}, {"texts", lang.Texts}, {"shipped", lastro.ShippedLanguages}}, nil
+		if key == "language" {
+			status := "config"
+			if hasValue {
+				if !lastro.IsLanguageTag(value) {
+					return 0, nil, fail(2, kv{"error", value + " is not a BCP 47 tag, such as en-US or pt-BR"})
+				}
+				if err := ws.setConfigKey([]string{"language"}, lastro.NormalizeLanguage(value)); err != nil {
+					return 0, nil, err
+				}
+				status = "configured"
+			}
+			lang := ws.language()
+			return 0, obj{{"status", status}, {"language", lang.Language}, {"texts", lang.Texts}, {"shipped", lastro.ShippedLanguages}}, nil
+		}
+		settable := map[string]struct {
+			path    []string
+			read    func(string) any
+			accepts string
+		}{
+			"review.approvals": {[]string{"review", "approvals"}, func(v string) any {
+				if n, err := strconv.Atoi(v); err == nil {
+					return max(1, n)
+				}
+				return nil
+			}, "a whole number"},
+			"review.submitterCanApprove": {[]string{"review", "submitterCanApprove"}, func(v string) any {
+				if v == "true" || v == "false" {
+					return v == "true"
+				}
+				return nil
+			}, "true or false"},
+			"proofs.enforcement": {[]string{"proofs", "enforcement"}, func(v string) any {
+				for _, l := range lastro.EnforcementLevels {
+					if v == l {
+						return v
+					}
+				}
+				return nil
+			}, strings.Join(lastro.EnforcementLevels, ", ")},
+		}
+		s, ok := settable[key]
+		if !ok {
+			return 0, nil, fail(2, kv{"error", fmt.Sprintf("unknown config key %s: use language, review.approvals, review.submitterCanApprove, proofs.enforcement", key)}, kv{"usage", usage})
+		}
+		c, err := ws.config()
+		if err != nil {
+			return 0, nil, err
+		}
+		if !hasValue {
+			var current any = c.enforcement
+			if s.path[0] == "review" {
+				current = c.review.Approvals
+				if s.path[1] == "submitterCanApprove" {
+					current = c.review.SubmitterCanApprove
+				}
+			}
+			return 0, obj{{"status", "config"}, {"key", key}, {"value", current}}, nil
+		}
+		v := s.read(value)
+		if v == nil {
+			return 0, nil, fail(2, kv{"error", fmt.Sprintf("%s: %s accepts %s, not %q", lastro.ConfigFile, key, s.accepts, value)})
+		}
+		if err := ws.setConfigKey(s.path, v); err != nil {
+			return 0, nil, err
+		}
+		return 0, obj{{"status", "configured"}, {"key", key}, {"value", v}}, nil
 
 	case "propose":
 		cfg, err := ws.config()
@@ -1870,7 +2003,7 @@ func dispatch(ctx context.Context, a args, emit emitter) (int, obj, error) {
 		if setupFlag {
 			task = "setup"
 		}
-		// The repository's guides (P-025): <root>/<guides folder>/D-<kind>.md, the folder from .lastro/config.json.
+		// The repository's guides (P-025): <root>/<guides folder>/D-<kind>.md, the folder from .lastro.yaml.
 		targets, set, setup, err := lastro.Demonstrate(ctx, handoffAsk(ws.dir), p, set, setup, only, task, ws.guidesFolder(), ws.readGuide)
 		if err != nil {
 			return 0, nil, err
@@ -2045,9 +2178,9 @@ func dispatch(ctx context.Context, a args, emit emitter) (int, obj, error) {
 					failures = append(failures, x)
 				}
 			}
-			status, code := "passed", 0
+			status, code := "passed", exitFor(run.OK, cfg.enforcement)
 			if !run.OK {
-				status, code = "failed", 1
+				status = "failed"
 			}
 			var agree any
 			if run.EnginesAgree != nil {
@@ -2112,13 +2245,13 @@ func dispatch(ctx context.Context, a args, emit emitter) (int, obj, error) {
 		if err != nil {
 			return 0, nil, err
 		}
-		status, code := "proved", 0
+		status, code := "proved", exitFor(run.OK, cfg.enforcement)
 		if !run.OK {
-			status, code = "not-proved", 1
+			status = "not-proved"
 		} else if proposal.Status != "proved" {
 			status = "waiting-for-review"
 		}
-		body := append(obj{{"status", status}, {"proposal", proposal.ID}}, runBody(run)...)
+		body := append(obj{{"status", status}, {"proposal", proposal.ID}, {"enforcement", cfg.enforcement}}, runBody(run)...)
 		due := lastro.DueOf(proposal)
 		if len(due.Signoffs) > 0 {
 			body = append(body, kv{"signoffsDue", due.Signoffs})
@@ -2208,7 +2341,11 @@ func dispatch(ctx context.Context, a args, emit emitter) (int, obj, error) {
 		if err != nil {
 			return 0, nil, err
 		}
-		applied, err := lastro.ApplyProposal(p, features)
+		enforcement := "required"
+		if c, err := ws.config(); err == nil {
+			enforcement = c.enforcement
+		}
+		applied, err := lastro.ApplyProposal(p, features, enforcement)
 		if err != nil {
 			return 0, nil, err
 		}
@@ -2251,8 +2388,12 @@ func dispatch(ctx context.Context, a args, emit emitter) (int, obj, error) {
 		if p.LastRun != nil {
 			unproved = nonNil(p.LastRun.Unproved)
 		}
-		return 0, obj{{"status", "applied"}, {"proposal", p.ID}, {"written", nonNil(applied.Written)}, {"removed", nonNil(applied.Removed)},
-			{"baseline", applied.Baseline}, {"unproved", unproved}, {"receipt", receipt}}, nil
+		body := obj{{"status", "applied"}, {"proposal", p.ID}, {"enforcement", enforcement}, {"written", nonNil(applied.Written)}, {"removed", nonNil(applied.Removed)},
+			{"baseline", applied.Baseline}, {"unproved", unproved}}
+		if len(applied.Unpassed) > 0 {
+			body = append(body, kv{"unpassed", applied.Unpassed})
+		}
+		return 0, append(body, kv{"receipt", receipt}), nil
 
 	case "waive":
 		if len(rest) == 0 || a.flags["reason"] == "" || a.flags["reason"] == "true" {
@@ -2403,11 +2544,11 @@ func dispatch(ctx context.Context, a args, emit emitter) (int, obj, error) {
 		if err != nil {
 			return 0, nil, err
 		}
-		status, code := "no-regressions", 0
+		status, code := "no-regressions", exitFor(run.OK, cfg.enforcement)
 		if !run.OK {
-			status, code = "regressions", 1
+			status = "regressions"
 		}
-		return code, append(append(obj{{"status", status}}, runBody(run)...), proverWarnings(rust)...), nil
+		return code, append(append(obj{{"status", status}, {"enforcement", cfg.enforcement}}, runBody(run)...), proverWarnings(rust)...), nil
 	}
 	errText := "no command"
 	if cmd != "" {

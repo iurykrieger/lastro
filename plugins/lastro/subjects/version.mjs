@@ -5,7 +5,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { handle } from "../scripts/lastro-plugin.mjs";
-import { installedVersion, olderThan, repoPluginVersion } from "../scripts/lib.mjs";
+import { installedVersion, olderThan, repoPluginVersion, yamlOf } from "../scripts/lib.mjs";
 
 function withDirs(f) {
   const root = mkdtempSync(join(tmpdir(), "lastro-version-"));
@@ -53,8 +53,7 @@ export function staleWarning({ stale, harness, event }) {
   return withDirs((repo, installed) => {
     mkdirSync(join(repo, ".lastro", "proposals"), { recursive: true });
     mkdirSync(join(repo, "src"), { recursive: true });
-    writeFileSync(join(repo, ".lastro", "plugin.json"), JSON.stringify({ enabled: true, cli: `"${process.execPath}" -e "console.log('{}')"` }));
-    writeFileSync(join(repo, ".lastro", "config.json"), JSON.stringify({ subjects: {}, review: { approvals: 1, submitterCanApprove: true } }));
+    writeFileSync(join(repo, ".lastro.yaml"), yamlOf({ enabled: true, cli: `"${process.execPath}" -e "console.log('{}')"` }, { review: { approvals: 1, submitterCanApprove: true } }));
     manifest(join(repo, "plugins", "lastro"), "0.2.0");
     marketplace(repo, "string");
     manifest(installed, stale ? "0.1.1" : "0.2.0");

@@ -1,0 +1,91 @@
+{
+  "id": "P-selector-writes-yaml.F-choose-project-language",
+  "slug": "selector-writes-yaml",
+  "name": "O seletor escreve para todos",
+  "description": "O seletor do app de revisão escreve a língua no .lastro.yaml, e todo revisor passa a vê-la.",
+  "intent": "P-essential-config-in-lastro-yaml.I-20",
+  "model": "language_api",
+  "subject": "language_api",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "or",
+      "args": [
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "in.tag"
+            },
+            {
+              "const": "en-US"
+            }
+          ]
+        },
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "in.tag"
+            },
+            {
+              "const": "pt-BR"
+            }
+          ]
+        }
+      ]
+    },
+    "ensures": {
+      "op": "and",
+      "args": [
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "out.stored"
+            },
+            {
+              "var": "in.tag"
+            }
+          ]
+        },
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "out.otherReviewerSees"
+            },
+            {
+              "var": "in.tag"
+            }
+          ]
+        },
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "out.texts"
+            },
+            {
+              "var": "in.tag"
+            }
+          ]
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "o seletor do app de revisão",
+    "escrevem essa chave",
+    "Cada projeto escolhe a sua língua",
+    "na chave `language` do `.lastro.yaml`"
+  ],
+  "replaces": [
+    "P-selector-writes-for-everyone.F-choose-project-language"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

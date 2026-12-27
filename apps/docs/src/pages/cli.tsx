@@ -101,8 +101,8 @@ export function CliOverview() {
 
       <P>
         What stays is versioned in <C>docs/</C>: one folder per feature in <C>docs/features/</C> with its proofs in <C>proofs/</C>, the models in{" "}
-        <C>docs/models/</C> and the text of each proposal in <C>docs/proposals/</C>. <C>.lastro/</C> keeps <C>config.json</C> (subjects, review policy) and, out of git,
-        each open proposal (<C>.lastro/proposals/</C>) with its last receipt (<C>.receipt.md</C>). See{" "}
+        <C>docs/models/</C>, the subjects in <C>docs/subjects/</C> and the text of each proposal in <C>docs/proposals/</C>. <C>.lastro.yaml</C> at the root holds what a
+        person decides (language, review policy, proofs enforcement, the plugin's options). <C>.lastro/</C> keeps, out of git, each open proposal (<C>.lastro/proposals/</C>) with its last receipt (<C>.receipt.md</C>). See{" "}
         <A to="concepts/proposals">features and proposals</A>. A workspace from an older version (<C>intents.json</C>, <C>spec.json</C>, <C>proof.json</C>) is
         refused: delete those files and run <C>propose</C> again.
       </P>
@@ -112,7 +112,7 @@ export function CliOverview() {
         head={["Code", "Meaning"]}
         rows={[
           [<C>0</C>, "done, or ok; also --help and -h, which print the usage (the whole of it, or one command's) as plain text, or as JSON with --json, and change nothing"],
-          [<C>1</C>, "not ok: review pending, decisions raised, refused (problems listed), or failing proofs"],
+          [<C>1</C>, <>not ok: review pending, decisions raised, refused (problems listed), or failing proofs (only with <C>proofs.enforcement: required</C>)</>],
           [<C>2</C>, "usage error or failure (the JSON has an error field)"],
           [<C>3</C>, <>an LLM answer is needed (see <A to="cli/llm">LLM handoff</A>)</>],
         ]}
@@ -120,17 +120,47 @@ export function CliOverview() {
 
       <H2>init</H2>
       <P>
-        Starts a workspace from a model file, or adds a model to it. <C>--subject</C> declares the code under proof (a module and its export, relative to the
+        Writes <C>.lastro.yaml</C> with the defaults and starts a workspace from a model file, or adds a model to it. <C>--subject</C> declares the code under proof (a module and its export, relative to the
         folder that holds <C>.lastro/</C>) so <C>prove</C> and <C>regress</C> need no arguments. <C>--approvals</C> and <C>--submitter-cannot-approve</C> set the{" "}
         <A to="concepts/review">review policy</A> (default: one approval, and the submitter counts). <C>--language</C> sets the project's language (see{" "}
-        <C>config language</C> below).
+        <C>config</C> below). In an existing project it changes only the keys its flags name.
       </P>
       <Code lang="bash" code={`$ lastro init --model model.json --subject dist/shipping.js#shippingFee --approvals 2`} />
       <Code lang="json" title="lastro init --model model.json · stdout" code={OUT.init} />
 
-      <H2>config language</H2>
+      <H2>config</H2>
       <P>
-        Prints the project's language, or sets it: a BCP 47 tag under <C>language</C> in <C>.lastro/config.json</C> (default <C>en-US</C>). Lastro's own texts (the
+        <C>.lastro.yaml</C> is plain YAML (mappings, lists and scalars; no anchors, tags or flow mappings). A missing key keeps its default, an unknown key is
+        a warning and is ignored, and a value of the wrong kind or invalid YAML stops every command with exit 2. <C>lastro config</C> prints the whole
+        configuration with its defaults; <C>lastro config &lt;key&gt;</C> prints one key and <C>lastro config &lt;key&gt; &lt;value&gt;</C> changes it, keeping the
+        file's other lines and comments. The keys it sets are <C>language</C>, <C>review.approvals</C>, <C>review.submitterCanApprove</C> and{" "}
+        <C>proofs.enforcement</C>.
+      </P>
+      <Code
+        lang="yaml"
+        title=".lastro.yaml"
+        code={`language: en-US
+review:
+  approvals: 1
+  submitterCanApprove: true
+proofs:
+  enforcement: required   # required, warn or none`}
+      />
+      <DataTable
+        head={["proofs.enforcement", "prove, regress", "apply"]}
+        rows={[
+          [<C>required</C>, "exit 1 when a proof fails", "needs every proof passed"],
+          [<C>warn</C>, "exit 0, failures listed", <>needs a proof run; the proofs that did not pass join their feature as <C>pending</C></>],
+          [<C>none</C>, "exit 0, failures listed", <>needs no proof run; unpassed proofs join as <C>pending</C></>],
+        ]}
+      />
+      <P>
+        The output of <C>prove</C>, <C>regress</C> and <C>apply</C> names the level under <C>enforcement</C>, and an apply that let unpassed proofs through
+        records the level and their ids in the receipt and in the proposal's Markdown.
+      </P>
+      <H3>config language</H3>
+      <P>
+        Prints the project's language, or sets it: a BCP 47 tag under <C>language</C> in <C>.lastro.yaml</C> (default <C>en-US</C>). Lastro's own texts (the
         CLI's errors, warnings and next steps, the review app, the plugin's review, the board and the pane) ship in <C>en-US</C> and <C>pt-BR</C>; the extraction and
         derivation prompts ask the model to write names and descriptions in the language. Any other tag keeps Lastro's texts in <C>en-US</C>, with a warning, while
         the AI steps still write in it. Ids, slugs, statuses, verdicts, JSON keys, commands, flags, LSL and hashes never change with the language, and changing it
@@ -230,7 +260,7 @@ $ lastro review P-shipping-fee --as ana recombine F-charge-shipping "keep the wo
       />
       <P>
         How to build each type is the repository's business, written in its <em>guides folder</em>: one <C>D-&lt;type&gt;.md</C> per demonstration type, in{" "}
-        <C>docs/demonstrations/</C> unless <C>.lastro/config.json</C> names another (<C>{`{ "demonstrations": { "guides": "docs/demos" } }`}</C>). The{" "}
+        <C>docs/demonstrations/</C> unless <C>.lastro.yaml</C> names another (<C>demonstrations.guides: docs/demos</C>). The{" "}
         <C>demonstrate</C> request gives each intent its <C>kinds</C> and <C>required</C> demonstrations, and the guide of each required type. A guide that does
         not exist is marked <C>missing</C>, and <C>--setup</C> asks the agent to write it before building. Lastro refuses an answer that leaves an intent without
         a demonstration of a required type (built, or failed with the steps that show why), and asks for a feature's global demonstration only once every
@@ -298,7 +328,7 @@ $ lastro prove --features           # exit 0 when every pending proof passes; th
             label: "TypeScript",
             lang: "bash",
             title: "an ES module that exports the function",
-            code: `$ lastro prove P-shipping-fee                            # the subjects declared in .lastro/config.json
+            code: `$ lastro prove P-shipping-fee                            # the subjects declared in docs/subjects/
 $ lastro prove P-shipping-fee ./decide.js                # the default export
 $ lastro prove P-shipping-fee ./decide.js --export decideLogin`,
           },
@@ -390,7 +420,7 @@ $ lastro-go prove P-shipping-fee --cmd "python3 decide.py" --prover ./target/rel
         An open proposal lives only in the <C>.lastro/</C> of the machine that works on it. To review it on one machine and prove or apply it on another (a CI
         runner, a cloud agent), <C>lastro export</C> writes everything local to it (its record with the review, approval, proofs and last run, its run and stage
         logs, its receipt and its snapshots) into one file, <C>P-&lt;slug&gt;.lastro-bundle.json</C>, or where <C>--out</C> says. It leaves out <C>llm/</C>,{" "}
-        <C>config.json</C> and everything in <C>docs/</C>, which git carries. The bundle is canonical JSON with each file's path, sha256 and bytes in base64, and a
+        <C>.lastro.yaml</C> and everything in <C>docs/</C>, which git carries. The bundle is canonical JSON with each file's path, sha256 and bytes in base64, and a
         sha256 over the whole: the same content gives the same bytes in the three CLIs. Export refuses when a recorded snapshot is missing or altered, naming it.
       </P>
       <P>
@@ -452,16 +482,18 @@ $ lastro import ship.lastro-bundle.json          # on the other machine, same co
 export function CliWorkspace() {
   return (
     <>
-      <H1>The workspace: docs/ and .lastro/</H1>
+      <H1>The workspace: .lastro.yaml, docs/ and .lastro/</H1>
       <Lead>
         Plain JSON and Markdown files, in the same format the SDKs use in memory. What stays is versioned in <C>docs/</C>: the features with their proofs, the
-        models, the text of each proposal and the demonstration guides. <C>.lastro/</C> keeps only <C>config.json</C> in git; the rest is each machine's work in
-        progress, and <C>init</C> puts it in <C>.gitignore</C>.
+        models, the subjects, the text of each proposal and the demonstration guides; <C>.lastro.yaml</C> at the root holds the configuration. <C>.lastro/</C> is
+        each machine's work in progress, and <C>init</C> puts it in <C>.gitignore</C>.
       </Lead>
       <Code
         lang="text"
-        title="docs/ and .lastro/"
-        code={`docs/                                   versioned
+        title=".lastro.yaml, docs/ and .lastro/"
+        code={`.lastro.yaml                            language, review policy, proofs enforcement, drivers, SMT solver, docs folder, plugin (init, config); versioned
+
+docs/                                   versioned
 ├── features/
 │   ├── index.json                      the feature map: each feature, its surfaces and what it depends on (apply)
 │   └── charge-shipping/                one folder per feature, named by its slug (apply)
@@ -473,11 +505,12 @@ export function CliWorkspace() {
 │   └── P-shipping-fee.md               the prose and, below it, the intents and what apply wrote (propose … apply)
 ├── demonstrations/
 │   └── D-<kind>.md                     how this repository demonstrates each kind (you)
-└── models/
-    └── M-shipping_fee.json             one model per file (init, apply)
+├── models/
+│   └── M-shipping_fee.json             one model per file (init, apply)
+└── subjects/
+    └── S-shipping.json                 one subject per file: the code under proof (init, apply)
 
-.lastro/
-├── config.json                         subjects, review policy, drivers, SMT solver, docs folder, language (init, config); versioned
+.lastro/                                not versioned
 ├── proposals/                          not versioned: each open proposal on this machine
 │   ├── P-shipping-fee.json             the proposal: intents, review, proofs, last run (propose … prove)
 │   ├── P-shipping-fee.receipt.md       the receipt for the pull request (prove, apply)
@@ -503,7 +536,8 @@ export function CliWorkspace() {
       <DataTable
         head={["File", "Written by", "Contents"]}
         rows={[
-          [<C>.lastro/config.json</C>, <C>init</C>, <><C>{`{ subjects, review: { approvals, submitterCanApprove }, drivers?, smt?: { command, timeoutMs }, docs?, language?, demonstrations?: { guides } }`}</C>; see <A to="runtime/drivers">drivers</A>. <C>docs</C> names the versioned folder (default <C>docs</C>), <C>demonstrations.guides</C> the guides folder (default <C>docs/demonstrations</C>); <C>language</C> is a BCP 47 tag (default <C>en-US</C>, set with <C>config language</C>)</>],
+          [<C>.lastro.yaml</C>, <><C>init</C>, <C>config</C>, or you</>, <><C>language</C>, <C>review: {`{ approvals, submitterCanApprove }`}</C>, <C>proofs: {`{ enforcement }`}</C>, <C>docs</C>, <C>demonstrations: {`{ guides }`}</C>, <C>drivers</C>, <C>smt: {`{ command, timeoutMs }`}</C>, <C>plugin</C>; see <A to="runtime/drivers">drivers</A>. <C>docs</C> names the versioned folder (default <C>docs</C>), <C>demonstrations.guides</C> the guides folder (default <C>docs/demonstrations</C>); <C>language</C> is a BCP 47 tag (default <C>en-US</C>)</>],
+          [<C>docs/subjects/S-&lt;name&gt;.json</C>, <><C>init</C>, <C>apply</C></>, <><C>{`{ name, module, export? }`}</C>: one subject, the code a model's proofs run against</>],
           [<C>docs/models/M-&lt;name&gt;.json</C>, <><C>init</C>, <C>apply</C></>, "one model the proofs are written over"],
           [<C>docs/features/index.json</C>, <C>apply</C>, <><C>{`{ features: [{ id, slug, name, surfaces, dependsOn }] }`}</C>: the feature map</>],
           [<C>docs/features/&lt;slug&gt;/F-&lt;slug&gt;.json</C>, <C>apply</C>, <><C>{`{ id, slug, name, description, history }`}</C>: the application, one folder per feature. Features are flat: a feature folder never holds another feature</>],
@@ -528,8 +562,7 @@ export function CliWorkspace() {
 
       <H2>What to commit</H2>
       <P>
-        Commit <C>docs/</C> and <C>.lastro/config.json</C>, nothing else: <C>init</C> adds <C>.lastro/*</C> and <C>!.lastro/config.json</C> to{" "}
-        <C>.gitignore</C>. Each feature's <C>proofs/</C> holds the proofs every later change is checked against, and each proposal's Markdown keeps the text that
+        Commit <C>.lastro.yaml</C> and <C>docs/</C>, nothing else: <C>init</C> adds <C>.lastro/</C> to <C>.gitignore</C>. Each feature's <C>proofs/</C> holds the proofs every later change is checked against, and each proposal's Markdown keeps the text that
         grounds the next ones, pointing to the features and proofs it produced. The open proposals, their runs, snapshots, demonstration outputs and handoff files
         stay on the machine that works on them: review, implement and apply a proposal on one machine (or carry it to another with <C>lastro export</C> and <C>lastro import</C>: see <A to="cli/overview">Commands</A>), and generate demonstrations again whenever they are needed.
       </P>

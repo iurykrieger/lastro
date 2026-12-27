@@ -1,0 +1,66 @@
+{
+  "name": "apply_unpassed",
+  "inputs": {
+    "level": {
+      "type": "enum",
+      "values": [
+        "warn",
+        "none"
+      ]
+    },
+    "proof": {
+      "type": "enum",
+      "values": [
+        "passed",
+        "failed",
+        "not-run"
+      ]
+    },
+    "regressionFails": {
+      "type": "bool"
+    },
+    "provedLater": {
+      "type": "bool"
+    }
+  },
+  "outputs": {
+    "status": {
+      "type": "enum",
+      "values": [
+        "regression",
+        "pending"
+      ]
+    },
+    "countsProved": {
+      "type": "bool"
+    },
+    "runsAsRegression": {
+      "type": "bool"
+    },
+    "afterProve": {
+      "type": "enum",
+      "values": [
+        "regression",
+        "pending"
+      ]
+    },
+    "regressionKept": {
+      "type": "bool"
+    },
+    "listed": {
+      "type": "bool"
+    },
+    "mdLevel": {
+      "type": "bool"
+    },
+    "receiptLevel": {
+      "type": "bool"
+    },
+    "mdLists": {
+      "type": "bool"
+    },
+    "receiptLists": {
+      "type": "bool"
+    }
+  }
+}

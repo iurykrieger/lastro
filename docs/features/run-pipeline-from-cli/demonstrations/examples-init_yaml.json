@@ -1,0 +1,63 @@
+{
+  "model": "init_yaml",
+  "subject": "init_yaml",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "approvalsFlag": false,
+        "fresh": false
+      },
+      "after": {
+        "created": true,
+        "language": true,
+        "review": false,
+        "enforcement": false,
+        "approvals": 1,
+        "kept": true
+      }
+    },
+    {
+      "input": {
+        "approvalsFlag": false,
+        "fresh": true
+      },
+      "after": {
+        "created": true,
+        "language": true,
+        "review": true,
+        "enforcement": true,
+        "approvals": 1,
+        "kept": true
+      }
+    },
+    {
+      "input": {
+        "approvalsFlag": true,
+        "fresh": false
+      },
+      "after": {
+        "created": true,
+        "language": true,
+        "review": false,
+        "enforcement": false,
+        "approvals": 2,
+        "kept": true
+      }
+    },
+    {
+      "input": {
+        "approvalsFlag": true,
+        "fresh": true
+      },
+      "after": {
+        "created": true,
+        "language": true,
+        "review": true,
+        "enforcement": true,
+        "approvals": 2,
+        "kept": true
+      }
+    }
+  ]
+}

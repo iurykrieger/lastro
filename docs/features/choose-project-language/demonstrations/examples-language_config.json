@@ -1,0 +1,62 @@
+{
+  "model": "language_config",
+  "subject": "language_config",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "stored": "none"
+      },
+      "after": {
+        "language": "en-US",
+        "texts": "en-US",
+        "ai": "en-US",
+        "warned": false
+      }
+    },
+    {
+      "input": {
+        "stored": "en-US"
+      },
+      "after": {
+        "language": "en-US",
+        "texts": "en-US",
+        "ai": "en-US",
+        "warned": false
+      }
+    },
+    {
+      "input": {
+        "stored": "pt-BR"
+      },
+      "after": {
+        "language": "pt-BR",
+        "texts": "pt-BR",
+        "ai": "pt-BR",
+        "warned": false
+      }
+    },
+    {
+      "input": {
+        "stored": "pt-br"
+      },
+      "after": {
+        "language": "pt-BR",
+        "texts": "pt-BR",
+        "ai": "pt-BR",
+        "warned": false
+      }
+    },
+    {
+      "input": {
+        "stored": "es-ES"
+      },
+      "after": {
+        "language": "es-ES",
+        "texts": "en-US",
+        "ai": "es-ES",
+        "warned": true
+      }
+    }
+  ]
+}

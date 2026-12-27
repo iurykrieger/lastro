@@ -1,0 +1,31 @@
+{
+  "model": "config_hashes",
+  "subject": "config_hashes",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "artifact": "proof"
+      },
+      "after": {
+        "same": true
+      }
+    },
+    {
+      "input": {
+        "artifact": "approval"
+      },
+      "after": {
+        "same": true
+      }
+    },
+    {
+      "input": {
+        "artifact": "baseline"
+      },
+      "after": {
+        "same": true
+      }
+    }
+  ]
+}

@@ -1,0 +1,5 @@
+{
+  "name": "pr_global_target",
+  "module": "./sdks/typescript/subjects/demonstrate.mjs",
+  "export": "globalTarget"
+}

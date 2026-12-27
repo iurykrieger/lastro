@@ -1,0 +1,5 @@
+{
+  "name": "cd_views",
+  "module": "./apps/review/subjects/compose.mjs",
+  "export": "views"
+}

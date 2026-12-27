@@ -1,0 +1,5 @@
+{
+  "name": "cli_exits",
+  "module": "./sdks/typescript/subjects/cli.mjs",
+  "export": "cliExits"
+}

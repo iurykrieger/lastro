@@ -1,0 +1,24 @@
+{
+  "name": "config_writes",
+  "inputs": {
+    "writer": {
+      "type": "enum",
+      "values": [
+        "init",
+        "config",
+        "selector"
+      ]
+    }
+  },
+  "outputs": {
+    "keyChanged": {
+      "type": "bool"
+    },
+    "commentsKept": {
+      "type": "bool"
+    },
+    "restKept": {
+      "type": "bool"
+    }
+  }
+}

@@ -1,0 +1,5 @@
+{
+  "name": "driven_scenario",
+  "module": "./sdks/typescript/subjects/runtime.mjs",
+  "export": "drivenScenario"
+}

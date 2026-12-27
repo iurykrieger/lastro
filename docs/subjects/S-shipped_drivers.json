@@ -1,0 +1,5 @@
+{
+  "name": "shipped_drivers",
+  "module": "./sdks/typescript/subjects/runtime.mjs",
+  "export": "shippedDrivers"
+}

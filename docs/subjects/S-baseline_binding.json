@@ -1,0 +1,5 @@
+{
+  "name": "baseline_binding",
+  "module": "./sdks/typescript/subjects/proposals.mjs",
+  "export": "baselineBinding"
+}

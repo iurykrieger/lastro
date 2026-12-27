@@ -190,7 +190,7 @@ test("cli: bootstrap an existing repository into proven features", async () => {
   const request = JSON.parse(readFileSync(r.body.request as string, "utf8")) as { user: string };
   assert.match(request.user, /<file path="src\/shipping.mjs">/);
   assert.match(request.user, /fix: free shipping from 100/);
-  assert.ok(existsSync(join(dir, ".lastro", "config.json")), "bootstrap starts a workspace");
+  assert.ok(existsSync(join(dir, ".lastro.yaml")), "bootstrap starts a workspace");
   writeFileSync(r.body.answer as string, JSON.stringify(survey(fix)));
   r = await cli(["bootstrap", "--as", "ana", ...ws]);
   assert.equal(r.code, 1, JSON.stringify(r.body));
@@ -256,8 +256,8 @@ test("cli: bootstrap an existing repository into proven features", async () => {
   assert.deepEqual(proofFiles.map((f) => f.replace(/\.json$/, "")), ["P-fee-below-100.F-charge-shipping", "P-members-free.F-charge-shipping"]);
   assert.deepEqual(proofFiles.map((f) => (JSON.parse(readFileSync(join(folder, "proofs", f), "utf8")) as { status: string }).status), ["passed", "passed"]);
   assert.deepEqual(uc.history, ["P-bootstrap-shop"]);
-  const cfg = JSON.parse(readFileSync(join(dir, ".lastro", "config.json"), "utf8")) as { subjects: Record<string, unknown> };
-  assert.deepEqual(cfg.subjects, { shipping: { module: "src/shipping.mjs" } });
+  assert.deepEqual(readdirSync(join(dir, "docs", "subjects")), ["S-shipping.json"]);
+  assert.deepEqual(JSON.parse(readFileSync(join(dir, "docs", "subjects", "S-shipping.json"), "utf8")), { name: "shipping", module: "src/shipping.mjs" });
   assert.deepEqual(readdirSync(join(dir, "docs", "models")), ["M-shipping.json"]);
 
   // From now on the bootstrap's proofs are regression tests, like any other.

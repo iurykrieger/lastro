@@ -1,0 +1,5 @@
+{
+  "name": "change_kinds",
+  "module": "./sdks/typescript/subjects/pipeline.mjs",
+  "export": "changeKinds"
+}

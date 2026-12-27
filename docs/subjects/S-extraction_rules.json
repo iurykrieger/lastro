@@ -1,0 +1,5 @@
+{
+  "name": "extraction_rules",
+  "module": "./sdks/typescript/subjects/proposals.mjs",
+  "export": "extractionRules"
+}

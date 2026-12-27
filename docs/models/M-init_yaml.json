@@ -1,0 +1,33 @@
+{
+  "name": "init_yaml",
+  "inputs": {
+    "fresh": {
+      "type": "bool"
+    },
+    "approvalsFlag": {
+      "type": "bool"
+    }
+  },
+  "outputs": {
+    "created": {
+      "type": "bool"
+    },
+    "language": {
+      "type": "bool"
+    },
+    "review": {
+      "type": "bool"
+    },
+    "enforcement": {
+      "type": "bool"
+    },
+    "approvals": {
+      "type": "int",
+      "min": 0,
+      "max": 3
+    },
+    "kept": {
+      "type": "bool"
+    }
+  }
+}

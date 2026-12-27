@@ -125,7 +125,7 @@ test("kinds: the feature's global demonstration waits until every required demon
   assert.equal(global([demo("P-001.I-01", "screenshot", "built"), demo("P-001.I-01", "examples", "built"), demo("P-001.I-02", "examples", "built")]), true);
 });
 
-test("cli: demonstrate reads the guides folder from .lastro/config.json and amend takes --kinds", async () => {
+test("cli: demonstrate reads the guides folder from .lastro.yaml and amend takes --kinds", async () => {
   const dir = mkdtempSync(join(tmpdir(), "lastro-kinds-"));
   const ws = ["--dir", join(dir, ".lastro"), "--llm", "handoff"];
   writeFileSync(join(dir, "prose.md"), PROSE);
@@ -136,8 +136,7 @@ test("cli: demonstrate reads the guides folder from .lastro/config.json and amen
   r = await cli(["review", "P-shipping", "--as", "ana", "amend", "I-02", "Members always ship free.", "--kinds", "logic,command", ...ws]);
   assert.equal(r.code, 0, JSON.stringify(r.body));
   r = await cli(["review", "P-shipping", "--as", "ana", "approve-all", ...ws]);
-  const cfgFile = join(dir, ".lastro", "config.json");
-  writeFileSync(cfgFile, JSON.stringify({ ...JSON.parse(readFileSync(cfgFile, "utf8")), demonstrations: { guides: "how/demos" } }));
+  writeFileSync(join(dir, ".lastro.yaml"), readFileSync(join(dir, ".lastro.yaml"), "utf8") + "demonstrations:\n  guides: how/demos\n");
   mkdirSync(join(dir, "how", "demos"), { recursive: true });
   writeFileSync(join(dir, "how", "demos", "D-screenshot.md"), "Start the app on port 5175.");
   r = await cli(["demonstrate", "P-shipping", ...ws]);

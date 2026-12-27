@@ -1,0 +1,5 @@
+{
+  "name": "waive_rules",
+  "module": "./sdks/typescript/subjects/not-run.mjs",
+  "export": "waiveRules"
+}

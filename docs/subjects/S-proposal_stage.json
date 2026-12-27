@@ -1,0 +1,5 @@
+{
+  "name": "proposal_stage",
+  "module": "./sdks/typescript/subjects/stages.mjs",
+  "export": "proposalStageOf"
+}

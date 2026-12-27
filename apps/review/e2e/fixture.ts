@@ -1,5 +1,5 @@
 /**
- * A small `.lastro/` workspace for the UI tests: a shipping app with three features, one applied proposal
+ * A small workspace (`.lastro.yaml`, `docs/` and `.lastro/`) for the UI tests: a shipping app with three features, one applied proposal
  * that gave F-001 its regression proof, and one open proposal (P-002) under a two-reviewer policy where
  * the submitter (ana) does not count. Every test starts from a fresh copy.
  */
@@ -13,6 +13,7 @@ import { L, approveProposal, baselineOf, withStatus, type Expr, type Model, type
 import type { ProofRunRecord } from "../src/lib/api-types.ts";
 import { openWorkspace, writeJson } from "../../../sdks/typescript/src/workspace.ts";
 import { sha256Hex } from "../../../sdks/typescript/src/sha256.ts";
+import { initialYaml } from "../../../sdks/typescript/src/config.ts";
 import { DERIVE_PROOFS_SCHEMA, DERIVE_PROOFS_SYSTEM, PROPOSE_SCHEMA, PROPOSE_SYSTEM, deriveProofsUserPrompt, proposeUserPrompt } from "../../../sdks/typescript/src/llm/proposal.ts";
 
 export const WORK_DIR = join(dirname(fileURLToPath(import.meta.url)), ".work", ".lastro");
@@ -699,12 +700,13 @@ export function evidenced(): Proposal {
 /** Write a fresh copy of the workspace. Files are replaced in place, so the server's file watcher keeps working. */
 export function resetWorkspace() {
   const DOCS = join(WORK_DIR, "..", "docs");
-  for (const d of [join(WORK_DIR, "proposals"), join(WORK_DIR, "llm"), join(WORK_DIR, "docs"), join(DOCS, "features"), join(DOCS, "proposals"), join(DOCS, "models"), join(WORK_DIR, "demonstrations")]) {
+  for (const d of [join(WORK_DIR, "proposals"), join(WORK_DIR, "llm"), join(WORK_DIR, "docs"), join(DOCS, "features"), join(DOCS, "proposals"), join(DOCS, "models"), join(DOCS, "subjects"), join(WORK_DIR, "demonstrations")]) {
     mkdirSync(d, { recursive: true });
     for (const f of readdirSync(d)) rmSync(join(d, f), { recursive: true, force: true });
   }
   const ws = openWorkspace(WORK_DIR);
-  ws.writeConfig({ models: { shipping: SHIPPING_MODEL }, subjects: {}, review: { approvals: 1, submitterCanApprove: true } });
+  writeFileSync(ws.configPath, initialYaml({ language: "en-US", approvals: 1, submitterCanApprove: true }).replace(/^language: .*\n/m, ""));
+  ws.writeConfig({ models: { shipping: SHIPPING_MODEL }, subjects: {} });
   // Each feature is a folder in docs/features: F-<slug>.json and its proofs in proofs/, its links in the map.
   for (const u of features()) ws.writeFeature(u);
   for (const p of proposals()) {
@@ -799,5 +801,6 @@ export function resetHub() {
   for (const root of [HUB_REPO, HUB_WORKTREE]) {
     cpSync(WORK_DIR, join(root, ".lastro"), { recursive: true });
     cpSync(join(WORK_DIR, "..", "docs"), join(root, "docs"), { recursive: true });
+    cpSync(join(WORK_DIR, "..", ".lastro.yaml"), join(root, ".lastro.yaml"));
   }
 }

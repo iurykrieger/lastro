@@ -1,0 +1,5 @@
+{
+  "name": "feature_prove",
+  "module": "./sdks/typescript/subjects/feature-proofs.mjs",
+  "export": "featureProve"
+}

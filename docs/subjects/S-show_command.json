@@ -1,0 +1,5 @@
+{
+  "name": "show_command",
+  "module": "./sdks/typescript/subjects/notation.mjs",
+  "export": "showCommand"
+}

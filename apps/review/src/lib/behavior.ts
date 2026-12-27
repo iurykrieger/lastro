@@ -162,7 +162,7 @@ export function behaviorOf(p: Proposal, it: ProposalIntent, features: Feature[],
   const short = it.id.split(".").pop();
 
   const draw = (id: string, title: string, model: Model | undefined, proofs: (ProofEntry & { check: Clause })[]) => {
-    if (!model) return void notes.push(`${title}: the model is not in this workspace's config.json`);
+    if (!model) return void notes.push(`${title}: the model is not in this workspace's docs/models`);
     const why = undrawable(model);
     if (why) return void notes.push(`${title}: ${why}`);
     try {

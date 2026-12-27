@@ -1,0 +1,5 @@
+{
+  "name": "language_labels",
+  "module": "./plugins/lastro/subjects/language.mjs",
+  "export": "languageLabels"
+}

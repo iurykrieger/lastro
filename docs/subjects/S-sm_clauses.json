@@ -1,0 +1,5 @@
+{
+  "name": "sm_clauses",
+  "module": "./sdks/typescript/subjects/runtime.mjs",
+  "export": "smClauses"
+}

@@ -1,0 +1,5 @@
+{
+  "name": "label_effect",
+  "module": "./sdks/typescript/subjects/notation.mjs",
+  "export": "labelEffect"
+}

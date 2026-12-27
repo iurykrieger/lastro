@@ -1,0 +1,8 @@
+{
+  "model": "gate_config_files",
+  "fields": {
+    "in.file": "enum[\"yaml\",\"subject\"]",
+    "in.harness": "enum[\"claude\",\"codex\"]",
+    "out.decision": "enum[\"allow\",\"ask\",\"deny\"]"
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "model": "config_writes",
+  "fields": {
+    "in.writer": "enum[\"init\",\"config\",\"selector\"]",
+    "out.commentsKept": "bool",
+    "out.keyChanged": "bool",
+    "out.restKept": "bool"
+  }
+}

@@ -1,0 +1,5 @@
+{
+  "name": "subject_files",
+  "module": "./sdks/typescript/subjects/config.mjs",
+  "export": "subjectFiles"
+}

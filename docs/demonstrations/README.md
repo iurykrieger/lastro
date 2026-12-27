@@ -36,8 +36,8 @@ failed with the steps that show why).
 | `tests` | the tests | Terminal ([D-terminal.md](D-terminal.md)) |
 
 No kind requires a flowchart: build one when it helps. This folder is the default guides folder
-(`docs/demonstrations`); another repository names its own in `.lastro/config.json`:
-`{ "demonstrations": { "guides": "docs/demos" } }`. A required demonstration whose guide is missing reaches the agent
+(`docs/demonstrations`); another repository names its own in `.lastro.yaml`:
+`demonstrations.guides: docs/demos`. A required demonstration whose guide is missing reaches the agent
 marked `missing`, and `lastro demonstrate <P> --setup` asks it to write that guide first.
 
 ## Where files go

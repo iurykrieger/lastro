@@ -1,0 +1,5 @@
+{
+  "name": "ui_port",
+  "module": "./sdks/typescript/subjects/ui.mjs",
+  "export": "uiPort"
+}

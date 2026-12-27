@@ -1,0 +1,42 @@
+{
+  "name": "enforcement_exit",
+  "inputs": {
+    "level": {
+      "type": "enum",
+      "values": [
+        "absent",
+        "required",
+        "warn",
+        "none"
+      ]
+    },
+    "fails": {
+      "type": "bool"
+    },
+    "command": {
+      "type": "enum",
+      "values": [
+        "prove",
+        "regress"
+      ]
+    }
+  },
+  "outputs": {
+    "exit": {
+      "type": "int",
+      "min": 0,
+      "max": 3
+    },
+    "okFalse": {
+      "type": "bool"
+    },
+    "level": {
+      "type": "enum",
+      "values": [
+        "required",
+        "warn",
+        "none"
+      ]
+    }
+  }
+}

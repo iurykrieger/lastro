@@ -42,7 +42,7 @@
       },
       "after": {
         "accepted": false,
-        "stored": "none",
+        "stored": "en-US",
         "otherReviewerSees": "en-US",
         "texts": "en-US"
       }

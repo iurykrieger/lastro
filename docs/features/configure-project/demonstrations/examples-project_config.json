@@ -1,0 +1,871 @@
+{
+  "model": "project_config",
+  "subject": "project_config",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "approvals": "absent",
+        "enforcementSet": false,
+        "languageSet": false,
+        "legacy": false,
+        "submitterSet": false
+      },
+      "after": {
+        "language": "en-US",
+        "approvals": 1,
+        "submitterCanApprove": true,
+        "enforcement": "required",
+        "pluginActive": false,
+        "docs": "docs",
+        "guides": "docs/demonstrations"
+      }
+    },
+    {
+      "input": {
+        "approvals": "absent",
+        "enforcementSet": false,
+        "languageSet": false,
+        "legacy": false,
+        "submitterSet": true
+      },
+      "after": {
+        "language": "en-US",
+        "approvals": 1,
+        "submitterCanApprove": false,
+        "enforcement": "required",
+        "pluginActive": false,
+        "docs": "docs",
+        "guides": "docs/demonstrations"
+      }
+    },
+    {
+      "input": {
+        "approvals": "absent",
+        "enforcementSet": false,
+        "languageSet": false,
+        "legacy": true,
+        "submitterSet": false
+      },
+      "after": {
+        "language": "en-US",
+        "approvals": 1,
+        "submitterCanApprove": true,
+        "enforcement": "required",
+        "pluginActive": false,
+        "docs": "docs",
+        "guides": "docs/demonstrations"
+      }
+    },
+    {
+      "input": {
+        "approvals": "absent",
+        "enforcementSet": false,
+        "languageSet": false,
+        "legacy": true,
+        "submitterSet": true
+      },
+      "after": {
+        "language": "en-US",
+        "approvals": 1,
+        "submitterCanApprove": false,
+        "enforcement": "required",
+        "pluginActive": false,
+        "docs": "docs",
+        "guides": "docs/demonstrations"
+      }
+    },
+    {
+      "input": {
+        "approvals": "absent",
+        "enforcementSet": false,
+        "languageSet": true,
+        "legacy": false,
+        "submitterSet": false
+      },
+      "after": {
+        "language": "pt-BR",
+        "approvals": 1,
+        "submitterCanApprove": true,
+        "enforcement": "required",
+        "pluginActive": false,
+        "docs": "docs",
+        "guides": "docs/demonstrations"
+      }
+    },
+    {
+      "input": {
+        "approvals": "absent",
+        "enforcementSet": false,
+        "languageSet": true,
+        "legacy": false,
+        "submitterSet": true
+      },
+      "after": {
+        "language": "pt-BR",
+        "approvals": 1,
+        "submitterCanApprove": false,
+        "enforcement": "required",
+        "pluginActive": false,
+        "docs": "docs",
+        "guides": "docs/demonstrations"
+      }
+    },
+    {
+      "input": {
+        "approvals": "absent",
+        "enforcementSet": false,
+        "languageSet": true,
+        "legacy": true,
+        "submitterSet": false
+      },
+      "after": {
+        "language": "pt-BR",
+        "approvals": 1,
+        "submitterCanApprove": true,
+        "enforcement": "required",
+        "pluginActive": false,
+        "docs": "docs",
+        "guides": "docs/demonstrations"
+      }
+    },
+    {
+      "input": {
+        "approvals": "absent",
+        "enforcementSet": false,
+        "languageSet": true,
+        "legacy": true,
+        "submitterSet": true
+      },
+      "after": {
+        "language": "pt-BR",
+        "approvals": 1,
+        "submitterCanApprove": false,
+        "enforcement": "required",
+        "pluginActive": false,
+        "docs": "docs",
+        "guides": "docs/demonstrations"
+      }
+    },
+    {
+      "input": {
+        "approvals": "absent",
+        "enforcementSet": true,
+        "languageSet": false,
+        "legacy": false,
+        "submitterSet": false
+      },
+      "after": {
+        "language": "en-US",
+        "approvals": 1,
+        "submitterCanApprove": true,
+        "enforcement": "warn",
+        "pluginActive": false,
+        "docs": "docs",
+        "guides": "docs/demonstrations"
+      }
+    },
+    {
+      "input": {
+        "approvals": "absent",
+        "enforcementSet": true,
+        "languageSet": false,
+        "legacy": false,
+        "submitterSet": true
+      },
+      "after": {
+        "language": "en-US",
+        "approvals": 1,
+        "submitterCanApprove": false,
+        "enforcement": "warn",
+        "pluginActive": false,
+        "docs": "docs",
+        "guides": "docs/demonstrations"
+      }
+    },
+    {
+      "input": {
+        "approvals": "absent",
+        "enforcementSet": true,
+        "languageSet": false,
+        "legacy": true,
+        "submitterSet": false
+      },
+      "after": {
+        "language": "en-US",
+        "approvals": 1,
+        "submitterCanApprove": true,
+        "enforcement": "warn",
+        "pluginActive": false,
+        "docs": "docs",
+        "guides": "docs/demonstrations"
+      }
+    },
+    {
+      "input": {
+        "approvals": "absent",
+        "enforcementSet": true,
+        "languageSet": false,
+        "legacy": true,
+        "submitterSet": true
+      },
+      "after": {
+        "language": "en-US",
+        "approvals": 1,
+        "submitterCanApprove": false,
+        "enforcement": "warn",
+        "pluginActive": false,
+        "docs": "docs",
+        "guides": "docs/demonstrations"
+      }
+    },
+    {
+      "input": {
+        "approvals": "absent",
+        "enforcementSet": true,
+        "languageSet": true,
+        "legacy": false,
+        "submitterSet": false
+      },
+      "after": {
+        "language": "pt-BR",
+        "approvals": 1,
+        "submitterCanApprove": true,
+        "enforcement": "warn",
+        "pluginActive": false,
+        "docs": "docs",
+        "guides": "docs/demonstrations"
+      }
+    },
+    {
+      "input": {
+        "approvals": "absent",
+        "enforcementSet": true,
+        "languageSet": true,
+        "legacy": false,
+        "submitterSet": true
+      },
+      "after": {
+        "language": "pt-BR",
+        "approvals": 1,
+        "submitterCanApprove": false,
+        "enforcement": "warn",
+        "pluginActive": false,
+        "docs": "docs",
+        "guides": "docs/demonstrations"
+      }
+    },
+    {
+      "input": {
+        "approvals": "absent",
+        "enforcementSet": true,
+        "languageSet": true,
+        "legacy": true,
+        "submitterSet": false
+      },
+      "after": {
+        "language": "pt-BR",
+        "approvals": 1,
+        "submitterCanApprove": true,
+        "enforcement": "warn",
+        "pluginActive": false,
+        "docs": "docs",
+        "guides": "docs/demonstrations"
+      }
+    },
+    {
+      "input": {
+        "approvals": "absent",
+        "enforcementSet": true,
+        "languageSet": true,
+        "legacy": true,
+        "submitterSet": true
+      },
+      "after": {
+        "language": "pt-BR",
+        "approvals": 1,
+        "submitterCanApprove": false,
+        "enforcement": "warn",
+        "pluginActive": false,
+        "docs": "docs",
+        "guides": "docs/demonstrations"
+      }
+    },
+    {
+      "input": {
+        "approvals": "zero",
+        "enforcementSet": false,
+        "languageSet": false,
+        "legacy": false,
+        "submitterSet": false
+      },
+      "after": {
+        "language": "en-US",
+        "approvals": 1,
+        "submitterCanApprove": true,
+        "enforcement": "required",
+        "pluginActive": false,
+        "docs": "docs",
+        "guides": "docs/demonstrations"
+      }
+    },
+    {
+      "input": {
+        "approvals": "zero",
+        "enforcementSet": false,
+        "languageSet": false,
+        "legacy": false,
+        "submitterSet": true
+      },
+      "after": {
+        "language": "en-US",
+        "approvals": 1,
+        "submitterCanApprove": false,
+        "enforcement": "required",
+        "pluginActive": false,
+        "docs": "docs",
+        "guides": "docs/demonstrations"
+      }
+    },
+    {
+      "input": {
+        "approvals": "zero",
+        "enforcementSet": false,
+        "languageSet": false,
+        "legacy": true,
+        "submitterSet": false
+      },
+      "after": {
+        "language": "en-US",
+        "approvals": 1,
+        "submitterCanApprove": true,
+        "enforcement": "required",
+        "pluginActive": false,
+        "docs": "docs",
+        "guides": "docs/demonstrations"
+      }
+    },
+    {
+      "input": {
+        "approvals": "zero",
+        "enforcementSet": false,
+        "languageSet": false,
+        "legacy": true,
+        "submitterSet": true
+      },
+      "after": {
+        "language": "en-US",
+        "approvals": 1,
+        "submitterCanApprove": false,
+        "enforcement": "required",
+        "pluginActive": false,
+        "docs": "docs",
+        "guides": "docs/demonstrations"
+      }
+    },
+    {
+      "input": {
+        "approvals": "zero",
+        "enforcementSet": false,
+        "languageSet": true,
+        "legacy": false,
+        "submitterSet": false
+      },
+      "after": {
+        "language": "pt-BR",
+        "approvals": 1,
+        "submitterCanApprove": true,
+        "enforcement": "required",
+        "pluginActive": false,
+        "docs": "docs",
+        "guides": "docs/demonstrations"
+      }
+    },
+    {
+      "input": {
+        "approvals": "zero",
+        "enforcementSet": false,
+        "languageSet": true,
+        "legacy": false,
+        "submitterSet": true
+      },
+      "after": {
+        "language": "pt-BR",
+        "approvals": 1,
+        "submitterCanApprove": false,
+        "enforcement": "required",
+        "pluginActive": false,
+        "docs": "docs",
+        "guides": "docs/demonstrations"
+      }
+    },
+    {
+      "input": {
+        "approvals": "zero",
+        "enforcementSet": false,
+        "languageSet": true,
+        "legacy": true,
+        "submitterSet": false
+      },
+      "after": {
+        "language": "pt-BR",
+        "approvals": 1,
+        "submitterCanApprove": true,
+        "enforcement": "required",
+        "pluginActive": false,
+        "docs": "docs",
+        "guides": "docs/demonstrations"
+      }
+    },
+    {
+      "input": {
+        "approvals": "zero",
+        "enforcementSet": false,
+        "languageSet": true,
+        "legacy": true,
+        "submitterSet": true
+      },
+      "after": {
+        "language": "pt-BR",
+        "approvals": 1,
+        "submitterCanApprove": false,
+        "enforcement": "required",
+        "pluginActive": false,
+        "docs": "docs",
+        "guides": "docs/demonstrations"
+      }
+    },
+    {
+      "input": {
+        "approvals": "zero",
+        "enforcementSet": true,
+        "languageSet": false,
+        "legacy": false,
+        "submitterSet": false
+      },
+      "after": {
+        "language": "en-US",
+        "approvals": 1,
+        "submitterCanApprove": true,
+        "enforcement": "warn",
+        "pluginActive": false,
+        "docs": "docs",
+        "guides": "docs/demonstrations"
+      }
+    },
+    {
+      "input": {
+        "approvals": "zero",
+        "enforcementSet": true,
+        "languageSet": false,
+        "legacy": false,
+        "submitterSet": true
+      },
+      "after": {
+        "language": "en-US",
+        "approvals": 1,
+        "submitterCanApprove": false,
+        "enforcement": "warn",
+        "pluginActive": false,
+        "docs": "docs",
+        "guides": "docs/demonstrations"
+      }
+    },
+    {
+      "input": {
+        "approvals": "zero",
+        "enforcementSet": true,
+        "languageSet": false,
+        "legacy": true,
+        "submitterSet": false
+      },
+      "after": {
+        "language": "en-US",
+        "approvals": 1,
+        "submitterCanApprove": true,
+        "enforcement": "warn",
+        "pluginActive": false,
+        "docs": "docs",
+        "guides": "docs/demonstrations"
+      }
+    },
+    {
+      "input": {
+        "approvals": "zero",
+        "enforcementSet": true,
+        "languageSet": false,
+        "legacy": true,
+        "submitterSet": true
+      },
+      "after": {
+        "language": "en-US",
+        "approvals": 1,
+        "submitterCanApprove": false,
+        "enforcement": "warn",
+        "pluginActive": false,
+        "docs": "docs",
+        "guides": "docs/demonstrations"
+      }
+    },
+    {
+      "input": {
+        "approvals": "zero",
+        "enforcementSet": true,
+        "languageSet": true,
+        "legacy": false,
+        "submitterSet": false
+      },
+      "after": {
+        "language": "pt-BR",
+        "approvals": 1,
+        "submitterCanApprove": true,
+        "enforcement": "warn",
+        "pluginActive": false,
+        "docs": "docs",
+        "guides": "docs/demonstrations"
+      }
+    },
+    {
+      "input": {
+        "approvals": "zero",
+        "enforcementSet": true,
+        "languageSet": true,
+        "legacy": false,
+        "submitterSet": true
+      },
+      "after": {
+        "language": "pt-BR",
+        "approvals": 1,
+        "submitterCanApprove": false,
+        "enforcement": "warn",
+        "pluginActive": false,
+        "docs": "docs",
+        "guides": "docs/demonstrations"
+      }
+    },
+    {
+      "input": {
+        "approvals": "zero",
+        "enforcementSet": true,
+        "languageSet": true,
+        "legacy": true,
+        "submitterSet": false
+      },
+      "after": {
+        "language": "pt-BR",
+        "approvals": 1,
+        "submitterCanApprove": true,
+        "enforcement": "warn",
+        "pluginActive": false,
+        "docs": "docs",
+        "guides": "docs/demonstrations"
+      }
+    },
+    {
+      "input": {
+        "approvals": "zero",
+        "enforcementSet": true,
+        "languageSet": true,
+        "legacy": true,
+        "submitterSet": true
+      },
+      "after": {
+        "language": "pt-BR",
+        "approvals": 1,
+        "submitterCanApprove": false,
+        "enforcement": "warn",
+        "pluginActive": false,
+        "docs": "docs",
+        "guides": "docs/demonstrations"
+      }
+    },
+    {
+      "input": {
+        "approvals": "two",
+        "enforcementSet": false,
+        "languageSet": false,
+        "legacy": false,
+        "submitterSet": false
+      },
+      "after": {
+        "language": "en-US",
+        "approvals": 2,
+        "submitterCanApprove": true,
+        "enforcement": "required",
+        "pluginActive": false,
+        "docs": "docs",
+        "guides": "docs/demonstrations"
+      }
+    },
+    {
+      "input": {
+        "approvals": "two",
+        "enforcementSet": false,
+        "languageSet": false,
+        "legacy": false,
+        "submitterSet": true
+      },
+      "after": {
+        "language": "en-US",
+        "approvals": 2,
+        "submitterCanApprove": false,
+        "enforcement": "required",
+        "pluginActive": false,
+        "docs": "docs",
+        "guides": "docs/demonstrations"
+      }
+    },
+    {
+      "input": {
+        "approvals": "two",
+        "enforcementSet": false,
+        "languageSet": false,
+        "legacy": true,
+        "submitterSet": false
+      },
+      "after": {
+        "language": "en-US",
+        "approvals": 2,
+        "submitterCanApprove": true,
+        "enforcement": "required",
+        "pluginActive": false,
+        "docs": "docs",
+        "guides": "docs/demonstrations"
+      }
+    },
+    {
+      "input": {
+        "approvals": "two",
+        "enforcementSet": false,
+        "languageSet": false,
+        "legacy": true,
+        "submitterSet": true
+      },
+      "after": {
+        "language": "en-US",
+        "approvals": 2,
+        "submitterCanApprove": false,
+        "enforcement": "required",
+        "pluginActive": false,
+        "docs": "docs",
+        "guides": "docs/demonstrations"
+      }
+    },
+    {
+      "input": {
+        "approvals": "two",
+        "enforcementSet": false,
+        "languageSet": true,
+        "legacy": false,
+        "submitterSet": false
+      },
+      "after": {
+        "language": "pt-BR",
+        "approvals": 2,
+        "submitterCanApprove": true,
+        "enforcement": "required",
+        "pluginActive": false,
+        "docs": "docs",
+        "guides": "docs/demonstrations"
+      }
+    },
+    {
+      "input": {
+        "approvals": "two",
+        "enforcementSet": false,
+        "languageSet": true,
+        "legacy": false,
+        "submitterSet": true
+      },
+      "after": {
+        "language": "pt-BR",
+        "approvals": 2,
+        "submitterCanApprove": false,
+        "enforcement": "required",
+        "pluginActive": false,
+        "docs": "docs",
+        "guides": "docs/demonstrations"
+      }
+    },
+    {
+      "input": {
+        "approvals": "two",
+        "enforcementSet": false,
+        "languageSet": true,
+        "legacy": true,
+        "submitterSet": false
+      },
+      "after": {
+        "language": "pt-BR",
+        "approvals": 2,
+        "submitterCanApprove": true,
+        "enforcement": "required",
+        "pluginActive": false,
+        "docs": "docs",
+        "guides": "docs/demonstrations"
+      }
+    },
+    {
+      "input": {
+        "approvals": "two",
+        "enforcementSet": false,
+        "languageSet": true,
+        "legacy": true,
+        "submitterSet": true
+      },
+      "after": {
+        "language": "pt-BR",
+        "approvals": 2,
+        "submitterCanApprove": false,
+        "enforcement": "required",
+        "pluginActive": false,
+        "docs": "docs",
+        "guides": "docs/demonstrations"
+      }
+    },
+    {
+      "input": {
+        "approvals": "two",
+        "enforcementSet": true,
+        "languageSet": false,
+        "legacy": false,
+        "submitterSet": false
+      },
+      "after": {
+        "language": "en-US",
+        "approvals": 2,
+        "submitterCanApprove": true,
+        "enforcement": "warn",
+        "pluginActive": false,
+        "docs": "docs",
+        "guides": "docs/demonstrations"
+      }
+    },
+    {
+      "input": {
+        "approvals": "two",
+        "enforcementSet": true,
+        "languageSet": false,
+        "legacy": false,
+        "submitterSet": true
+      },
+      "after": {
+        "language": "en-US",
+        "approvals": 2,
+        "submitterCanApprove": false,
+        "enforcement": "warn",
+        "pluginActive": false,
+        "docs": "docs",
+        "guides": "docs/demonstrations"
+      }
+    },
+    {
+      "input": {
+        "approvals": "two",
+        "enforcementSet": true,
+        "languageSet": false,
+        "legacy": true,
+        "submitterSet": false
+      },
+      "after": {
+        "language": "en-US",
+        "approvals": 2,
+        "submitterCanApprove": true,
+        "enforcement": "warn",
+        "pluginActive": false,
+        "docs": "docs",
+        "guides": "docs/demonstrations"
+      }
+    },
+    {
+      "input": {
+        "approvals": "two",
+        "enforcementSet": true,
+        "languageSet": false,
+        "legacy": true,
+        "submitterSet": true
+      },
+      "after": {
+        "language": "en-US",
+        "approvals": 2,
+        "submitterCanApprove": false,
+        "enforcement": "warn",
+        "pluginActive": false,
+        "docs": "docs",
+        "guides": "docs/demonstrations"
+      }
+    },
+    {
+      "input": {
+        "approvals": "two",
+        "enforcementSet": true,
+        "languageSet": true,
+        "legacy": false,
+        "submitterSet": false
+      },
+      "after": {
+        "language": "pt-BR",
+        "approvals": 2,
+        "submitterCanApprove": true,
+        "enforcement": "warn",
+        "pluginActive": false,
+        "docs": "docs",
+        "guides": "docs/demonstrations"
+      }
+    },
+    {
+      "input": {
+        "approvals": "two",
+        "enforcementSet": true,
+        "languageSet": true,
+        "legacy": false,
+        "submitterSet": true
+      },
+      "after": {
+        "language": "pt-BR",
+        "approvals": 2,
+        "submitterCanApprove": false,
+        "enforcement": "warn",
+        "pluginActive": false,
+        "docs": "docs",
+        "guides": "docs/demonstrations"
+      }
+    },
+    {
+      "input": {
+        "approvals": "two",
+        "enforcementSet": true,
+        "languageSet": true,
+        "legacy": true,
+        "submitterSet": false
+      },
+      "after": {
+        "language": "pt-BR",
+        "approvals": 2,
+        "submitterCanApprove": true,
+        "enforcement": "warn",
+        "pluginActive": false,
+        "docs": "docs",
+        "guides": "docs/demonstrations"
+      }
+    },
+    {
+      "input": {
+        "approvals": "two",
+        "enforcementSet": true,
+        "languageSet": true,
+        "legacy": true,
+        "submitterSet": true
+      },
+      "after": {
+        "language": "pt-BR",
+        "approvals": 2,
+        "submitterCanApprove": false,
+        "enforcement": "warn",
+        "pluginActive": false,
+        "docs": "docs",
+        "guides": "docs/demonstrations"
+      }
+    }
+  ]
+}

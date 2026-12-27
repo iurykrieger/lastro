@@ -1,0 +1,5 @@
+{
+  "name": "stale_warning",
+  "module": "./plugins/lastro/subjects/version.mjs",
+  "export": "staleWarning"
+}

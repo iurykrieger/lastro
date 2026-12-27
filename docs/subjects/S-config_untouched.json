@@ -1,0 +1,5 @@
+{
+  "name": "config_untouched",
+  "module": "./sdks/typescript/subjects/config.mjs",
+  "export": "configUntouched"
+}

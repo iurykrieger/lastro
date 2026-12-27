@@ -172,7 +172,9 @@ export async function showCommand({ where, json }) {
   const dir = join(mkdtempSync(join(tmpdir(), "lastro-show-")), ".lastro");
   mkdirSync(dir, { recursive: true });
   const toy = { name: "toy", inputs: { member: { type: "bool" } }, outputs: { fee: { type: "int", min: 0, max: 5 } } };
-  writeFileSync(join(dir, "config.json"), JSON.stringify({ models: { toy }, subjects: {}, review: { approvals: 1 } }));
+  writeFileSync(join(dir, "..", ".lastro.yaml"), "");
+  mkdirSync(join(dir, "..", "docs", "models"), { recursive: true });
+  writeFileSync(join(dir, "..", "docs", "models", "M-toy.json"), JSON.stringify(toy));
   const ws = openWorkspace(dir);
   const proof = (id, intent) => ({ id, slug: "free", name: "Free", description: "Members ship free.", ...(intent ? { intent } : {}), feature: "F-001", model: "toy", subject: "toy", check: { kind: "clause", requires: v("in.member"), ensures: op("eq", v("out.fee"), c(0)), assumptions: [] }, because: ["Members", "ship free"], status: "passed" });
   if (where === "established") ws.writeFeature({ id: "F-001", slug: "members-free", name: "Members free", description: TEXT, proofs: [proof("F-001.PF-01")], history: [] });
@@ -217,7 +219,7 @@ export function sdkParity({ cli }) {
   mkdirSync(dir, { recursive: true });
   const model = { name: "shipping", inputs: { subtotal: { type: "int", min: 0, max: 200, label: 'order "subtotal"' }, member: { type: "bool" }, tier: { type: "enum", values: ["gold", "basic"] } }, outputs: { fee: { type: "int", min: 0, max: 50 } } };
   // The docs/ layout (P-026): the model in docs/models, the feature in docs/features/fee/ with its proof.
-  writeFileSync(join(dir, "config.json"), JSON.stringify({ subjects: {}, review: { approvals: 1 } }));
+  writeFileSync(join(repo, ".lastro.yaml"), "");
   mkdirSync(join(repo, "docs", "models"), { recursive: true });
   writeFileSync(join(repo, "docs", "models", "M-shipping.json"), JSON.stringify(model));
   const folder = join(repo, "docs", "features", "fee");
@@ -252,7 +254,9 @@ export async function pluginReviewNotation({ replaces, derived }) {
   const dir = join(root, ".lastro");
   mkdirSync(dir, { recursive: true });
   const toy = { name: "toy", inputs: { member: { type: "bool" } }, outputs: { fee: { type: "int", min: 0, max: 5 } } };
-  writeFileSync(join(dir, "config.json"), JSON.stringify({ models: { toy }, subjects: {}, review: { approvals: 1 } }));
+  writeFileSync(join(dir, "..", ".lastro.yaml"), "");
+  mkdirSync(join(dir, "..", "docs", "models"), { recursive: true });
+  writeFileSync(join(dir, "..", "docs", "models", "M-toy.json"), JSON.stringify(toy));
   const check = { kind: "clause", requires: v("in.member"), ensures: op("eq", v("out.fee"), c(0)), assumptions: [] };
   const old = { id: "F-001.PF-01", slug: "old", name: "Old", description: "Members ship free.", feature: "F-001", model: "toy", subject: "toy", check, status: "passed" };
   const { openWorkspace } = await import("../dist/src/workspace.js");

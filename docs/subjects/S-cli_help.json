@@ -1,0 +1,5 @@
+{
+  "name": "cli_help",
+  "module": "./sdks/typescript/subjects/cli.mjs",
+  "export": "cliHelp"
+}

@@ -1,0 +1,7 @@
+{
+  "model": "config_hashes",
+  "fields": {
+    "in.artifact": "enum[\"proof\",\"approval\",\"baseline\"]",
+    "out.same": "bool"
+  }
+}

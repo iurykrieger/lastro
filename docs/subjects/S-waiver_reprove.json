@@ -1,0 +1,5 @@
+{
+  "name": "waiver_reprove",
+  "module": "./sdks/typescript/subjects/not-run.mjs",
+  "export": "waiverReprove"
+}

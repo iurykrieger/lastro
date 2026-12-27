@@ -1,0 +1,47 @@
+{
+  "model": "config_untouched",
+  "subject": "config_untouched",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "step": "propose"
+      },
+      "after": {
+        "same": true
+      }
+    },
+    {
+      "input": {
+        "step": "review"
+      },
+      "after": {
+        "same": true
+      }
+    },
+    {
+      "input": {
+        "step": "derive"
+      },
+      "after": {
+        "same": true
+      }
+    },
+    {
+      "input": {
+        "step": "prove"
+      },
+      "after": {
+        "same": true
+      }
+    },
+    {
+      "input": {
+        "step": "apply"
+      },
+      "after": {
+        "same": true
+      }
+    }
+  ]
+}

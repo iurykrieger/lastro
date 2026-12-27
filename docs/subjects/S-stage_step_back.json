@@ -1,0 +1,5 @@
+{
+  "name": "stage_step_back",
+  "module": "./sdks/typescript/subjects/stages.mjs",
+  "export": "stageStepBack"
+}

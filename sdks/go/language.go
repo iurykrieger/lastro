@@ -1,6 +1,6 @@
 package lastro
 
-// The project's language (P-013, F-079): `.lastro/config.json` holds a BCP 47 tag under "language"; without it the
+// The project's language (P-013, F-079): `.lastro.yaml` holds a BCP 47 tag under "language"; without it the
 // language is en-US. Lastro's own texts ship in en-US and pt-BR; any other tag falls back to en-US for them, with a
 // warning, while the AI steps still write in the tag asked for. The language never reaches ids, slugs, statuses,
 // verdicts, JSON keys, commands, flags, LSL or hashes. A port of sdks/typescript/src/language.ts; LanguageRule and
@@ -13,7 +13,7 @@ import (
 	"strings"
 )
 
-// DefaultLanguage is the language when config.json sets none.
+// DefaultLanguage is the language when .lastro.yaml sets none.
 const DefaultLanguage = "en-US"
 
 // ShippedLanguages are the languages Lastro's own texts are written in.

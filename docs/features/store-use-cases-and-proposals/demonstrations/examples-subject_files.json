@@ -1,0 +1,85 @@
+{
+  "model": "subject_files",
+  "subject": "subject_files",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "existing": 0,
+        "via": "init"
+      },
+      "after": {
+        "files": 1,
+        "named": true,
+        "othersChanged": false,
+        "read": 1,
+        "inYaml": false
+      }
+    },
+    {
+      "input": {
+        "existing": 0,
+        "via": "apply"
+      },
+      "after": {
+        "files": 1,
+        "named": true,
+        "othersChanged": false,
+        "read": 1,
+        "inYaml": false
+      }
+    },
+    {
+      "input": {
+        "existing": 1,
+        "via": "init"
+      },
+      "after": {
+        "files": 2,
+        "named": true,
+        "othersChanged": false,
+        "read": 2,
+        "inYaml": false
+      }
+    },
+    {
+      "input": {
+        "existing": 1,
+        "via": "apply"
+      },
+      "after": {
+        "files": 2,
+        "named": true,
+        "othersChanged": false,
+        "read": 2,
+        "inYaml": false
+      }
+    },
+    {
+      "input": {
+        "existing": 2,
+        "via": "init"
+      },
+      "after": {
+        "files": 3,
+        "named": true,
+        "othersChanged": false,
+        "read": 3,
+        "inYaml": false
+      }
+    },
+    {
+      "input": {
+        "existing": 2,
+        "via": "apply"
+      },
+      "after": {
+        "files": 3,
+        "named": true,
+        "othersChanged": false,
+        "read": 3,
+        "inYaml": false
+      }
+    }
+  ]
+}

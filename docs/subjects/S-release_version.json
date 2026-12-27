@@ -1,0 +1,5 @@
+{
+  "name": "release_version",
+  "module": "./plugins/lastro/subjects/release.mjs",
+  "export": "releaseVersion"
+}

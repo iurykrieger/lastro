@@ -1,0 +1,5 @@
+{
+  "name": "cd_ui_tests",
+  "module": "./apps/review/subjects/compose.mjs",
+  "export": "uiTests"
+}

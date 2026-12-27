@@ -54,6 +54,9 @@ import {
   type Feature,
 } from "./proposal.js";
 import { hubUrl, runningHub, serveHub } from "./ui/hub.js";
+import { recordChatAnswer } from "./chat.js";
+import { drawnCards, shareBase, shareLink, shareSummaries, type Drawer } from "./share.js";
+import { findBrowser, openBrowser } from "./ui/capture.js";
 import { UI_IDLE_MS, UI_PORT, UI_PORTS, forgetUi, reviewAppDir, runningUi, serveReview, uiFile, uiUrl, type UiInfo } from "./ui/server.js";
 import { CONFIG_FILE, ENFORCEMENT_LEVELS, initialYaml, type EnforcementLevel } from "./config.js";
 import { GITIGNORE_LINES, LEGACY_FILES, WorkspaceError, openWorkspace, writeJson, type Workspace, type WorkspaceConfig } from "./workspace.js";
@@ -117,6 +120,13 @@ const USAGE = `lastro <command> [options]
                                                 resolve <T> | rewrite <F> <after> | recombine <F> [instructions]
                                                 after the proof run: signoff <I> [<screenshot>..] | request-changes <I> <note>
                                                 accept <U> | reference <screenshot>
+                                                --said "<phrase>": the reviewer answered in the chat; their exact
+                                                words, which must cite the intent or the decision, or approve everything
+  share <P> [--intents I-05,I-07]               the review as cards to publish in a chat: each intent that waits for
+                                                review with its text, its demonstrations as images (drawn with an
+                                                installed Chrome, Edge or Chromium) and its link, and the open decisions.
+                                                --intents gives the summary of those intents instead, in any state.
+                                                LASTRO_REVIEW_URL is the review app's address outside this computer
   demonstrate <P> [--intents I-05,I-07] [--setup] [--skip I-05,..]
                                                 ask the calling agent (always by handoff) to build each intent's
                                                 demonstrations and each feature's global one under
@@ -468,6 +478,19 @@ const healthy = async (info: UiInfo, dir: string) => {
 };
 
 /** The workspace's review UI: the running server (ui.json) when it answers, else a new one started in the background. */
+/** Draws with the installed browser: the review app draws its own cards, from a server of this run that ends with it. */
+async function drawer(exe: string, dir: string, proposal: string): Promise<Drawer> {
+  const app = await serveReview({ dir, idleMs: 0 });
+  const browser = await openBrowser(exe);
+  return {
+    draw: (n, out, side) => browser.shot(`http://127.0.0.1:${app.port}/#/share/${encodeURIComponent(proposal)}/${n}${side ? `/${side}` : ""}`, out),
+    async close() {
+      await browser.close();
+      await app.close();
+    },
+  };
+}
+
 async function startUi(dir: string, args: Args): Promise<{ port: number; pid: number; reused: boolean }> {
   const running = runningUi(dir);
   if (running && (await healthy(running, dir))) return { port: running.port, pid: running.pid, reused: true };
@@ -831,6 +854,7 @@ async function run(argv: string[], emit?: Emit): Promise<{ code: number; body: R
           r.rewriteAfter(xs[0]!, out.after, out.name);
         } else throw new Exit(2, { error: `unknown review action ${action}`, usage: USAGE });
         let p = r.done();
+        if (args.flags.said !== undefined) p = recordChatAnswer(p, { by: who, action, targets: action === "approve" ? xs : xs.slice(0, 1), phrase: args.flags.said, at: new Date().toISOString() });
         // A signed-off after screenshot is copied to the intent's reference/ folder: the step's reference from now on.
         if (action === "reference" || action === "signoff")
           for (const ref of action === "reference" ? xs.slice(0, 1) : xs.slice(1)) {
@@ -848,6 +872,18 @@ async function run(argv: string[], emit?: Emit): Promise<{ code: number; body: R
         }
         ws.writeProposal(p);
         return { code: 0, body: { status: "reviewed", reviewer: who, ...summary(p, features) } };
+      }
+      case "share": {
+        const p = ws.proposal(rest[0]);
+        const lang = ws.language().texts;
+        const hub = await runningHub(ws.dir);
+        const base = shareBase(hub ? `http://127.0.0.1:${hub.port}/w/${encodeURIComponent(hub.name)}/` : `http://127.0.0.1:${(await startUi(ws.dir, args)).port}/`);
+        const head = { status: "share", proposal: p.id, name: p.name, link: shareLink(base, p) };
+        if (args.flags.intents) return { code: 0, body: { ...head, intents: shareSummaries(p, args.flags.intents.split(",").map((x) => x.trim()).filter(Boolean), base, lang) } };
+        const exe = findBrowser();
+        const { cards, note } = await drawnCards(ws, p, base, exe ? () => drawer(exe, ws.dir, p.id) : undefined);
+        const decisions = p.decisions.filter((d) => d.chosen === undefined).map(({ id, name, question, options, recommended }) => ({ id, name, question, options, recommended }));
+        return { code: 0, body: { ...head, decisions, cards, ...(note ? { note } : {}) } };
       }
       case "demonstrate": {
         const p = ws.proposal(rest[0]);

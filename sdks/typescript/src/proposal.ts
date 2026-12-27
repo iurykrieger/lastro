@@ -10,6 +10,7 @@
  * run on the existing engine: each (model, subject) group becomes a ProofPlan
  * over a synthetic approved artifact, so verdicts are the engine's verdicts.
  */
+import { carryChatAnswers, type ChatAnswer } from "./chat.js";
 import type { EnforcementLevel } from "./config.js";
 import type { SmtSolver } from "./smt.js";
 import { canonicalJson, hashOf } from "./artifact.js";
@@ -347,6 +348,8 @@ export interface Proposal {
   language?: string;
   /** Reviewers who read it in translation (P-022). Outside the reviewed core: it never changes the hash. */
   readInTranslation?: TranslatedRead[];
+  /** Reviews given in the chat, each with the reviewer's exact phrase (see chat.ts). Outside the reviewed core. */
+  chatAnswers?: ChatAnswer[];
   /** The pull requests that carry its work, in stack order (`lastro link`). Outside the reviewed core. */
   pullRequests?: PullRequestLink[];
   /** Every extraction since it left draft, oldest first. Outside the reviewed core. */
@@ -725,6 +728,7 @@ export function carryProposalReview(previous: Proposal, next: Proposal): Proposa
   // The features in any order: a decision does not change when the answer lists them differently.
   const key = (p: Proposal, i: ProposalIntent, d: string, dropped: IntentAffect[] = []) => `${[...affectsOf(i), ...dropped].map((a) => `${a.change}|${featureSlugOf(p, a.feature)}`).sort().join(",")}|${norm(d)}|${canonicalJson(i.views ?? [])}|${canonicalJson(i.kinds ?? [])}`;
   const reviewed = previous.intents.filter((i) => i.status !== "proposed" || i.approvals.length);
+  const moved = new Map<string, string>();
   for (const it of out.intents) {
     const same = reviewed.find((p) => key(previous, p, p.description) === key(out, it, it.description));
     const amended = reviewed.find((p) => p.status === "amended" && p.originalDescription && key(previous, p, p.originalDescription, p.dropped) === key(out, it, it.description) && norm(p.source.quote) === norm(it.source.quote));
@@ -748,6 +752,7 @@ export function carryProposalReview(previous: Proposal, next: Proposal): Proposa
       if (same?.originalDescription) it.originalDescription = same.originalDescription;
       if (same?.dropped) it.dropped = structuredClone(same.dropped);
     }
+    moved.set(from.id, it.id);
     it.status = from.status;
     it.approvals = [...from.approvals];
     if (from.reviewNote) it.reviewNote = from.reviewNote;
@@ -755,11 +760,14 @@ export function carryProposalReview(previous: Proposal, next: Proposal): Proposa
   for (const d of out.decisions) {
     const prev = previous.decisions.find((p) => norm(p.question) === norm(d.question));
     if (prev?.chosen !== undefined && prev.chosen < d.options.length) {
+      moved.set(prev.id, d.id);
       d.chosen = prev.chosen;
       if (prev.answeredBy) d.answeredBy = prev.answeredBy;
     }
   }
   out.threads = structuredClone(previous.threads);
+  const answers = carryChatAnswers(previous.chatAnswers, moved);
+  if (answers.length) out.chatAnswers = answers;
   out.policy = { ...previous.policy };
   out.submittedBy = previous.submittedBy;
   return withStatus(out);

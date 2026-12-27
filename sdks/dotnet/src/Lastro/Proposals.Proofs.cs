@@ -711,6 +711,7 @@ public static partial class Proposals
         var next = LastroJson.Clone(p);
         next.Status = "applied";
         if (unpassed.Count > 0) next.AppliedWith = new AppliedWith { Enforcement = enforcement, Unpassed = unpassed };
+        next.AppliedFrom = Lifecycle.AppliedFromOf(features, written, removed);
         return new Applied(next, o, written, removed, BaselineOf(o), unpassed);
     }
 
@@ -766,8 +767,9 @@ public static partial class Proposals
         {
             $"# Receipt: {p.Id} {p.Name}", "",
             $"Status: **{p.Status}** · submitted by {p.SubmittedBy} · baseline `{p.Baseline}`{(p.Hash is not null ? $" · approval `{p.Hash}`" : "")}", "",
-            p.Description, "",
         };
+        L.AddRange(Lifecycle.ReceiptLines(p));
+        L.AddRange([p.Description, ""]);
         if (p.AppliedWith is not null) L.AddRange([.. p.AppliedWith.Lines(), ""]);
         var run = p.LastRun;
         var all = AllProofs(p, features);

@@ -1,0 +1,7 @@
+{
+  "model": "dm_autolink",
+  "fields": {
+    "in.cmd": "enum[\"gh-pr-create-ok\",\"gh-pr-create-fail\",\"other\"]",
+    "out.linked": "bool"
+  }
+}

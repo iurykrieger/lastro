@@ -351,6 +351,12 @@ public sealed class Proposal
     public string? Language { get; set; }
     /// <summary>Reviewers who read it in translation (P-022). Outside the reviewed core: it never changes the hash.</summary>
     public List<TranslatedRead>? ReadInTranslation { get; set; }
+    /// <summary>The pull requests that carry its work, in stack order (<c>lastro link</c>). Outside the reviewed core.</summary>
+    public List<PullRequestLink>? PullRequests { get; set; }
+    /// <summary>Every extraction since it left draft, oldest first. Outside the reviewed core.</summary>
+    public List<Revision>? Revisions { get; set; }
+    /// <summary>Set by apply: what it replaced, so an amendment can take the apply back. Outside the reviewed core.</summary>
+    public AppliedFrom? AppliedFrom { get; set; }
     /// <summary>Set when it was applied with proofs that had not passed: the enforcement level then and those proofs.</summary>
     public AppliedWith? AppliedWith { get; set; }
 }
@@ -782,7 +788,7 @@ public static partial class Proposals
     /// <summary>The status that follows from the proposal's content (applied and closed are kept).</summary>
     public static Proposal WithStatus(Proposal p)
     {
-        if (p.Status is "applied" or "closed") return p;
+        if (p.Status is "applied" or "closed" or "draft") return p;
         if (IsApproved(p))
         {
             var due = DueOf(p);
@@ -832,6 +838,7 @@ public sealed class ProposalReview
     public ProposalReview(Proposal proposal, string reviewer)
     {
         if (proposal.Status is "applied" or "closed") throw new InvalidOperationException($"{proposal.Id} is {proposal.Status}");
+        if (proposal.Status == "draft") throw new InvalidOperationException($"{proposal.Id} is a draft: nothing to review until `lastro propose` extracts it");
         if (string.IsNullOrEmpty(reviewer)) throw new InvalidOperationException("review needs the reviewer's name");
         _p = LastroJson.Clone(proposal);
         _reviewer = reviewer;

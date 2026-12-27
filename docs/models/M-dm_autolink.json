@@ -1,0 +1,18 @@
+{
+  "name": "dm_autolink",
+  "inputs": {
+    "cmd": {
+      "type": "enum",
+      "values": [
+        "gh-pr-create-ok",
+        "gh-pr-create-fail",
+        "other"
+      ]
+    }
+  },
+  "outputs": {
+    "linked": {
+      "type": "bool"
+    }
+  }
+}

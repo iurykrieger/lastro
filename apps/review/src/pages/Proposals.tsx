@@ -132,7 +132,11 @@ function ProposalsView({ route }: { route: Route }) {
                       <ProposalStatusBadge status={p.status} />
                     </span>
                     <span role="cell" className="type-meta" data-testid="cell-stage">
-                      <StageStepsCompact steps={stages.steps} closed={stages.stage.closed} label={stages.label} className="flex-wrap gap-y-0.5" />
+                      {p.status === "draft" ? (
+                        <span data-testid="draft-label">{t("Draft, iterating")}</span>
+                      ) : (
+                        <StageStepsCompact steps={stages.steps} closed={stages.stage.closed} label={stages.label} className="flex-wrap gap-y-0.5" />
+                      )}
                     </span>
                     <Cell label={t("intents settled")} data-testid="cell-intents">
                       {c.settled}/{p.intents.length}

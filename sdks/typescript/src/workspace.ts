@@ -145,7 +145,8 @@ export function stageRecord(before: Proposal | undefined, after: Proposal, at: s
   if (before) {
     const prev = proposalStage(before);
     if (prev.stage === next.stage && prev.outcome === next.outcome && prev.closed === next.closed) return undefined;
-    if (PROPOSAL_STAGES.indexOf(next.stage) < PROPOSAL_STAGES.indexOf(prev.stage)) return { ...next, at, back: true };
+    const order: string[] = ["draft", ...PROPOSAL_STAGES];
+    if (order.indexOf(next.stage) < order.indexOf(prev.stage)) return { ...next, at, back: true };
   }
   return { ...next, at };
 }

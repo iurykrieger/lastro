@@ -1,0 +1,55 @@
+{
+  "model": "dm_revisions",
+  "subject": "dm_revisions",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "edit": "none"
+      },
+      "after": {
+        "count": 2,
+        "added": 0,
+        "changed": 0,
+        "removed": 0,
+        "firstKept": true
+      }
+    },
+    {
+      "input": {
+        "edit": "add"
+      },
+      "after": {
+        "count": 2,
+        "added": 1,
+        "changed": 0,
+        "removed": 0,
+        "firstKept": true
+      }
+    },
+    {
+      "input": {
+        "edit": "change"
+      },
+      "after": {
+        "count": 2,
+        "added": 0,
+        "changed": 1,
+        "removed": 0,
+        "firstKept": true
+      }
+    },
+    {
+      "input": {
+        "edit": "remove"
+      },
+      "after": {
+        "count": 2,
+        "added": 0,
+        "changed": 0,
+        "removed": 1,
+        "firstKept": true
+      }
+    }
+  ]
+}

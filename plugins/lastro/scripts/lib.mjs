@@ -227,15 +227,42 @@ export function snapshot(ws, id) {
   return { phase: phaseOf(proposal, stale), ws, proposal, stage, pending: proposal.hash ? [] : pending, run: run && !stale ? run : null, stale, state, features: readFeatures(ws), cliError: status.body.error };
 }
 
-/** The phase of an open proposal: whether it is approved, has proofs, and how its last run (unless stale) went. */
+/** The phase of an open proposal: a draft, whether it is approved, has proofs, and how its last run (unless stale) went. */
 export function phaseOf(proposal, stale = false) {
   const run = proposal.lastRun;
+  if (proposal.status === "draft") return "draft";
   if (!proposal.hash) return "review-pending";
   if (!proposal.proofs?.length) return "needs-proofs";
   if (!run || stale) return "implementing";
   return run.ok ? "passed" : "failed";
 }
 
+/** Sealed (as the SDK's isSealed): a linked pull request, none open, one merged. A sealed proposal is never amended. */
+export function isSealed(p) {
+  const prs = p?.pullRequests ?? [];
+  return prs.length > 0 && !prs.some((x) => x.state === "open") && prs.some((x) => x.state === "merged");
+}
+
+/**
+ * Brings the states of the current proposal's open pull requests up to date with `gh pr view` (LASTRO_GH names
+ * another command), recording each change with `lastro link`. Best effort: gh missing or failing changes nothing.
+ */
+export function refreshPullRequests(ws, proposal, env = process.env) {
+  const open = (proposal?.pullRequests ?? []).filter((x) => x.state === "open");
+  let changed = false;
+  for (const pr of open) {
+    const r = spawnSync(`${env.LASTRO_GH || "gh"} pr view ${shellQuote(pr.url)} --json state`, { cwd: ws.root, shell: true, encoding: "utf8", timeout: 15_000 });
+    let state;
+    try {
+      state = String(JSON.parse(r.stdout).state).toLowerCase();
+    } catch {
+      continue;
+    }
+    if (state !== "merged" && state !== "closed") continue;
+    if (runCli(ws, `link ${proposal.id} ${shellQuote(pr.url)} --state ${state}`).code === 0) changed = true;
+  }
+  return changed;
+}
 /**
  * The gate lets the agent edit source code only while the current proposal is being implemented. Under enforcement
  * `none` it lets them through once the proposal is approved, with or without proofs, until it is applied.
@@ -254,6 +281,8 @@ export function nextStep(s) {
       return s.features?.length
         ? `Write the proposed change as prose in docs/proposals/P-<slug>.md and run \`${cli} propose docs/proposals/P-<slug>.md\`.`
         : `No feature is recorded yet. If the repository already has code, start with \`${cli} scan\` and \`${cli} bootstrap\` (lastro \`bootstrap\` skill); otherwise write the first change as prose in docs/proposals/P-<slug>.md and run \`${cli} propose\` on it.`;
+    case "draft":
+      return `${id} is a draft: keep iterating on its prose in docs/proposals/${id}.md with \`${cli} draft\`, without asking for a review. Once the plan is formal, run \`${cli} propose docs/proposals/${id}.md\` to extract its intents for the user's review.`;
     case "review-pending":
       return `The user reviews the proposal like a pull request, in the review UI (\`${cli} ui ${id}\` prints its address): answer each open decision, then approve, amend or reject each intent. Without the UI, ask in the chat and record only the user's own answers (\`${cli} review ${id} --as <user> ...\`).`;
     case "needs-proofs":
@@ -342,6 +371,7 @@ const PT_BR = {
   "proofs ready, implementation in progress": "provas prontas, implementação em andamento",
   "proofs FAILED": "provas FALHARAM",
   "all proofs PASSED": "todas as provas PASSARAM",
+  "draft, still being discussed (no review yet)": "rascunho, ainda em discussão (sem revisão)",
   new: "novo",
   changed: "alterado",
   removed: "removido",
@@ -414,6 +444,7 @@ function tr(s, en, vars) {
 const PHASE_LABEL = {
   "no-workspace": "not set up",
   "no-proposal": "no proposal yet",
+  draft: "draft, still being discussed (no review yet)",
   "review-pending": "waiting for the user's review",
   "needs-proofs": "reviewed, proofs not derived yet",
   implementing: "proofs ready, implementation in progress",
@@ -429,6 +460,7 @@ export function renderLine(s) {
   switch (s.phase) {
     case "no-workspace":
     case "no-proposal":
+    case "draft":
       return `${head} · ${phaseLabel(s)}`;
     case "review-pending":
       return `${head} · ${tr(s, "review {approved}/{intents} intents approved · {answered}/{decisions} decisions answered", t)}`;
@@ -647,6 +679,7 @@ const STAGES = [
 /** The proposal's stage (P-017, from `lastro status`) as one line, the current stage marked, like the SDK's stageLine. */
 export function stageLine(stage) {
   if (!stage) return "";
+  if (stage.stage === "draft") return "● Draft, iterating · not ready for review";
   const k = STAGES.findIndex(([id]) => id === stage.stage);
   const line = STAGES.map(([, label], i) => `${i < k ? "✓" : i === k ? "●" : "○"} ${label}${i === k && stage.outcome ? ` (${stage.outcome})` : ""}`).join(" › ");
   return stage.closed ? `${line} · closed` : line;

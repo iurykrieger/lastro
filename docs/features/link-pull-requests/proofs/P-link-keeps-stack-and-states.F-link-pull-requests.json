@@ -1,0 +1,109 @@
+{
+  "id": "P-link-keeps-stack-and-states.F-link-pull-requests",
+  "slug": "link-keeps-stack-and-states",
+  "name": "lastro link guarda a pilha em ordem, com o estado de cada PR",
+  "description": "Ligar um PR e depois outro guarda os dois em ordem; religar o mesmo com --state muda só o estado, no mesmo lugar; o estado padrão é open.",
+  "intent": "P-iterate-on-drafts-and-amend-until-merged.I-08",
+  "model": "dm_link",
+  "subject": "dm_link",
+  "check": {
+    "kind": "clause",
+    "ensures": {
+      "op": "and",
+      "args": [
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "out.count"
+            },
+            {
+              "op": "ite",
+              "args": [
+                {
+                  "op": "eq",
+                  "args": [
+                    {
+                      "var": "in.again"
+                    },
+                    {
+                      "const": "other"
+                    }
+                  ]
+                },
+                {
+                  "const": 2
+                },
+                {
+                  "const": 1
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "var": "out.firstIsFirst"
+        },
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "out.firstState"
+            },
+            {
+              "op": "ite",
+              "args": [
+                {
+                  "op": "eq",
+                  "args": [
+                    {
+                      "var": "in.again"
+                    },
+                    {
+                      "const": "same"
+                    }
+                  ]
+                },
+                {
+                  "const": "merged"
+                },
+                {
+                  "op": "ite",
+                  "args": [
+                    {
+                      "op": "eq",
+                      "args": [
+                        {
+                          "var": "in.first"
+                        },
+                        {
+                          "const": "default"
+                        }
+                      ]
+                    },
+                    {
+                      "const": "open"
+                    },
+                    {
+                      "var": "in.first"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "appends pull requests to the proposal in the order given (a stack)",
+    "also on a pull request already linked, which keeps its place",
+    "open by default; --state sets it"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

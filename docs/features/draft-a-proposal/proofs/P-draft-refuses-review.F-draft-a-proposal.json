@@ -1,0 +1,52 @@
+{
+  "id": "P-draft-refuses-review.F-draft-a-proposal",
+  "slug": "draft-refuses-review",
+  "name": "Um rascunho recusa qualquer ação de revisão",
+  "description": "Aprovar, emendar, rejeitar ou responder num rascunho é recusado e ele continua rascunho.",
+  "intent": "P-iterate-on-drafts-and-amend-until-merged.I-02",
+  "model": "dm_draft",
+  "subject": "dm_draft",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "in.action"
+        },
+        {
+          "const": "review"
+        }
+      ]
+    },
+    "ensures": {
+      "op": "and",
+      "args": [
+        {
+          "var": "out.refused"
+        },
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "out.status"
+            },
+            {
+              "const": "draft"
+            }
+          ]
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "accepts no review action (approve, amend, reject, answer)",
+    "accepts no review action",
+    "while it is a draft"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

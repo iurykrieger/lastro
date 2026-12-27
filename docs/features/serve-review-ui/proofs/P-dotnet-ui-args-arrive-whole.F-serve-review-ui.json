@@ -1,0 +1,35 @@
+{
+  "id": "P-dotnet-ui-args-arrive-whole.F-serve-review-ui",
+  "slug": "dotnet-ui-args-arrive-whole",
+  "name": "Cada argumento chega inteiro ao CLI TypeScript pelo .NET",
+  "description": "Com o workspace num caminho com espaço ou não, e com o script do LASTRO_NODE_CLI entre aspas num caminho com espaço ou não, o lastro ui do CLI .NET abre a revisão pelo CLI TypeScript.",
+  "intent": "P-dotnet-ui-windows-quotes.I-01",
+  "model": "ui_quotes",
+  "subject": "ui_quotes",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "in.cli"
+        },
+        {
+          "const": "dotnet"
+        }
+      ]
+    },
+    "ensures": {
+      "var": "out.delegated"
+    },
+    "assumptions": []
+  },
+  "because": [
+    "o lastro ui do CLI .NET",
+    "o comando de LASTRO_NODE_CLI (inclusive com executável ou script entre aspas e espaços no caminho) e cada argumento, como --dir com barras invertidas e espaços, chegam inteiros"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

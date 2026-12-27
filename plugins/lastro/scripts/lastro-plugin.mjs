@@ -20,7 +20,9 @@ import {
   isLastroCommand,
   installedVersion,
   isReviewCommand,
+  isSealed,
   loadWorkspace,
+  refreshPullRequests,
   olderThan,
   repoPluginVersion,
   nextStep,
@@ -74,8 +76,17 @@ export function gateReason(ws, s, paths) {
       return s.features?.length
         ? extract.join("\n")
         : [...extract, `No feature is recorded yet: if this repository already has code, first record what it does today with \`${cli} scan\` and \`${cli} bootstrap\` (lastro \`bootstrap\` skill), so the change's intents are read against it.`].join("\n");
+    case "draft":
+      return `Lastro: ${s.proposal.id} is still a draft, so no code yet. ${nextStep(s)}\n\n${renderLine(s)}`;
     case "passed":
-      return [`Lastro: the approved change is done and every proof passes, so this edit is a new change.`, ...extract.slice(1)].join("\n") + `\n\n${renderLine(s)}`;
+      if (!isSealed(s.proposal))
+        return [
+          `Lastro: every proof of ${s.proposal.id} passes and its pull requests are not merged, so this edit amends it: no new proposal.`,
+          `1. Change its prose in docs/proposals/${s.proposal.id}.md to say the behavior after this edit too.`,
+          `2. Run \`${cli} propose docs/proposals/${s.proposal.id}.md\` again: it is re-extracted under the same id as its next revision, and the review keeps what did not change.`,
+          `3. The user reviews what changed in the review UI; then \`${cli} derive ${s.proposal.id}\`.`,
+        ].join("\n") + `\n\n${renderLine(s)}`;
+      return [`Lastro: ${s.proposal.id} is sealed (its pull requests are merged), so this edit is a new change.`, ...extract.slice(1)].join("\n") + `\n\n${renderLine(s)}`;
     case "review-pending":
       return `Lastro: the review is not done. ${nextStep(s)}\nPending: ${s.pending.join("; ")}.\n\n${renderLine(s)}`;
     default:
@@ -86,14 +97,23 @@ export function gateReason(ws, s, paths) {
 /**
  * Saves a plan as the prose of a new proposal, `docs/proposals/P-<slug>.md`, the slug taken from its first heading.
  * `lastro propose` on that file names the proposal `P-<slug>`. An earlier proposal is never overwritten: a taken slug
- * gets a number after it.
+ * gets a number after it, unless it is a draft, which the plan updates.
  */
+/** The pull request a `gh pr create` printed, when it succeeded: its url on stdout. */
+export function prCreated(response) {
+  if (!response || response.interrupted || (typeof response.exit_code === "number" && response.exit_code !== 0) || (typeof response.exitCode === "number" && response.exitCode !== 0)) return undefined;
+  const out = typeof response === "string" ? response : [response.stdout, response.output, response.aggregated_output].filter((x) => typeof x === "string").join("\n");
+  return out.match(/https:\/\/\S+\/pull\/\d+/)?.[0];
+}
+
 export function saveProposal(ws, plan) {
   const title = (plan.match(/^#+\s*(.+)$/m)?.[1] ?? plan.trim().split("\n")[0]).trim();
   const slug = title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 48).replace(/-$/, "") || "plan";
   const dir = ws.doc("proposals");
   mkdirSync(dir, { recursive: true });
-  const taken = (s) => existsSync(join(dir, `P-${s}.md`)) || existsSync(join(ws.dir, "proposals", `P-${s}.json`));
+  // A draft of the same name is the same plan, iterated: it is updated, never numbered.
+  const draftOf = (s) => readProposal(ws, `P-${s}`)?.status === "draft";
+  const taken = (s) => !draftOf(s) && (existsSync(join(dir, `P-${s}.md`)) || existsSync(join(ws.dir, "proposals", `P-${s}.json`)));
   let free = slug;
   for (let n = 2; taken(free); n++) free = `${slug}-${n}`;
   const file = join(dir, `P-${free}.md`);
@@ -261,7 +281,8 @@ export function handle(event, input, env = process.env) {
   switch (event) {
     case "SessionStart": {
       // Once per session (and again after a compaction): the rules and the full board.
-      const s = snapshot(ws);
+      const first = snapshot(ws);
+      const s = first.proposal && refreshPullRequests(ws, first.proposal, env) ? snapshot(ws) : first;
       remember(ws, input, { line: renderLine(s), review: null });
       const stale = staleLine(ws, harness, env);
       const context = [
@@ -270,6 +291,10 @@ export function handle(event, input, env = process.env) {
         "Intents are the code review. You are the author: write the proposal, never approve it. The user reviews it like a pull request.",
         "The application is its features (docs/features/); every change is a proposal whose intents add, change or remove them.",
         "Before you edit any source file, in any mode (plan mode, auto mode, a quick fix), write the change as a proposal and start the user's review: lastro `propose` skill.",
+        "While the user is still brainstorming, iterate freely with them: no proposal for each idea and no review yet.",
+        `At most keep the idea as a draft (\`${ws.config.cli} draft docs/proposals/P-<slug>.md\`): prose only, which you update as the discussion moves.`,
+        "A draft asks for no review and makes nobody wait: never open the review UI or wait for the user on one.",
+        `Run \`${ws.config.cli} propose\` only once the plan is formal (the user settled it, or you leave plan mode); while its pull requests are not merged, later changes amend that same proposal.`,
         "",
         renderBoard(s),
       ].join("\n");
@@ -304,7 +329,9 @@ export function handle(event, input, env = process.env) {
       if (generated.length) return deny(`${generated.join(", ")} ${generated.length > 1 ? "are" : "is"} written only by the Lastro CLI. Run the CLI command instead of editing it.`);
       if (kinds.some(([, k]) => k === "config")) return harness === "claude" ? ask("This changes how Lastro gates and proves this repository (.lastro.yaml).") : deny("Only the user changes .lastro.yaml.");
       if (!kinds.some(([, k]) => k === "code")) return {};
-      const s = snapshot(ws);
+      const was = snapshot(ws);
+      // Only a passed proposal's seal changes the answer: its pull requests' states are read again then.
+      const s = was.phase === "passed" && refreshPullRequests(ws, was.proposal, env) ? snapshot(ws) : was;
       // Code edits belong to an approved proposal whose proofs are not passing yet (under `none`, to an approved one
       // not yet applied). Anything else is a new change.
       if (allowsCodeEdits(s.phase, ws.enforcement)) return {};
@@ -319,12 +346,14 @@ export function handle(event, input, env = process.env) {
         const plan = input.tool_response?.plan ?? input.tool_input?.plan;
         if (typeof plan !== "string" || !plan.trim()) return {};
         const file = saveProposal(ws, plan);
+        // The plan is kept as a draft: prose only, nothing to review until the agent proposes it.
+        runCli(ws, `draft ${shellQuote(join(ws.root, file))}`);
         return {
           hookSpecificOutput: {
             hookEventName: "PostToolUse",
-            additionalContext: `Lastro saved this plan as the prose of a new proposal, ${file}. Before editing any source file, rewrite it there as behavior (what must be true after the change, no code), run \`${ws.config.cli} propose ${file}\`, and start the user's review (lastro \`propose\` skill).`,
+            additionalContext: `Lastro saved this plan as a draft proposal, ${file}. Before editing any source file, rewrite it there as behavior (what must be true after the change, no code), run \`${ws.config.cli} propose ${file}\`, and start the user's review (lastro \`propose\` skill).`,
           },
-          systemMessage: `Lastro: plan saved as ${file}; its intents come next, then your review.`,
+          systemMessage: `Lastro: plan saved as the draft ${file}; its intents come next, then your review.`,
         };
       }
       if (tool === "update_plan") {
@@ -332,7 +361,17 @@ export function handle(event, input, env = process.env) {
         return { hookSpecificOutput: { hookEventName: "PostToolUse", additionalContext: `Lastro: before the first source edit of this plan, write the change as prose in docs/proposals/P-<slug>.md, run \`${ws.config.cli} propose\` on it, and start the user's review (lastro \`propose\` skill).` } };
       }
       if (tool === "Bash" || tool === "exec_command" || tool === "shell") {
-        if (!isLastroCommand(String(input.tool_input?.command ?? ""))) return {};
+        const command = String(input.tool_input?.command ?? "");
+        // D1: a pull request `gh pr create` opened is linked to the current proposal.
+        if (/\bgh\s+pr\s+create\b/.test(command)) {
+          const url = prCreated(input.tool_response);
+          if (!url) return {};
+          const s = snapshot(ws);
+          if (!s.proposal) return {};
+          const r = runCli(ws, `link ${s.proposal.id} ${shellQuote(url)}`);
+          return r.code === 0 ? { systemMessage: `Lastro: linked ${url} to ${s.proposal.id}.` } : {};
+        }
+        if (!isLastroCommand(command)) return {};
         const s = snapshot(ws);
         // systemMessage is shown to the user only; additionalContext is what costs the agent tokens.
         if (s.phase !== "review-pending") return { systemMessage: renderBoard(s) };

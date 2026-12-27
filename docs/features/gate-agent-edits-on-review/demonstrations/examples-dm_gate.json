@@ -1,0 +1,107 @@
+{
+  "model": "dm_gate",
+  "subject": "dm_gate",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "sealed": false,
+        "state": "none"
+      },
+      "after": {
+        "allowEdit": false,
+        "says": "new"
+      }
+    },
+    {
+      "input": {
+        "sealed": false,
+        "state": "draft"
+      },
+      "after": {
+        "allowEdit": false,
+        "says": "review"
+      }
+    },
+    {
+      "input": {
+        "sealed": false,
+        "state": "review"
+      },
+      "after": {
+        "allowEdit": false,
+        "says": "review"
+      }
+    },
+    {
+      "input": {
+        "sealed": false,
+        "state": "implementing"
+      },
+      "after": {
+        "allowEdit": true,
+        "says": "none"
+      }
+    },
+    {
+      "input": {
+        "sealed": false,
+        "state": "passed"
+      },
+      "after": {
+        "allowEdit": false,
+        "says": "amend"
+      }
+    },
+    {
+      "input": {
+        "sealed": true,
+        "state": "none"
+      },
+      "after": {
+        "allowEdit": false,
+        "says": "new"
+      }
+    },
+    {
+      "input": {
+        "sealed": true,
+        "state": "draft"
+      },
+      "after": {
+        "allowEdit": false,
+        "says": "review"
+      }
+    },
+    {
+      "input": {
+        "sealed": true,
+        "state": "review"
+      },
+      "after": {
+        "allowEdit": false,
+        "says": "review"
+      }
+    },
+    {
+      "input": {
+        "sealed": true,
+        "state": "implementing"
+      },
+      "after": {
+        "allowEdit": true,
+        "says": "none"
+      }
+    },
+    {
+      "input": {
+        "sealed": true,
+        "state": "passed"
+      },
+      "after": {
+        "allowEdit": false,
+        "says": "new"
+      }
+    }
+  ]
+}

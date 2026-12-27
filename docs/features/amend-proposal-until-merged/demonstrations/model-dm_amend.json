@@ -1,0 +1,12 @@
+{
+  "model": "dm_amend",
+  "fields": {
+    "in.change": "enum[\"add\",\"modify\",\"remove\"]",
+    "in.sealed": "bool",
+    "in.status": "enum[\"open\",\"proved\",\"applied\",\"closed\"]",
+    "out.extracted": "bool",
+    "out.historyCleared": "bool",
+    "out.restored": "bool",
+    "out.sameId": "bool"
+  }
+}

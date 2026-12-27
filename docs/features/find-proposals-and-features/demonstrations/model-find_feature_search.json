@@ -1,0 +1,9 @@
+{
+  "model": "find_feature_search",
+  "fields": {
+    "in.field": "enum[\"id\",\"slug\",\"name\",\"description\",\"proofName\"]",
+    "in.upper": "bool",
+    "out.matched": "bool",
+    "out.othersHidden": "bool"
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "name": "dm_link",
+  "inputs": {
+    "first": {
+      "type": "enum",
+      "values": [
+        "default",
+        "open",
+        "merged",
+        "closed"
+      ]
+    },
+    "again": {
+      "type": "enum",
+      "values": [
+        "none",
+        "same",
+        "other"
+      ]
+    }
+  },
+  "outputs": {
+    "count": {
+      "type": "int",
+      "min": 0,
+      "max": 2
+    },
+    "firstState": {
+      "type": "enum",
+      "values": [
+        "open",
+        "merged",
+        "closed"
+      ]
+    },
+    "firstIsFirst": {
+      "type": "bool"
+    }
+  }
+}

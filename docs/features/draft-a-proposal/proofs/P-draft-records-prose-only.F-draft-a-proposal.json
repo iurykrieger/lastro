@@ -1,0 +1,103 @@
+{
+  "id": "P-draft-records-prose-only.F-draft-a-proposal",
+  "slug": "draft-records-prose-only",
+  "name": "lastro draft grava só o texto, como rascunho",
+  "description": "Gravar ou regravar um rascunho deixa a proposta em rascunho, sem intents, com o slug do primeiro título, e regravar atualiza só o texto.",
+  "intent": "P-iterate-on-drafts-and-amend-until-merged.I-01",
+  "model": "dm_draft",
+  "subject": "dm_draft",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "in",
+      "args": [
+        {
+          "var": "in.action"
+        },
+        {
+          "const": "new"
+        },
+        {
+          "const": "again"
+        }
+      ]
+    },
+    "ensures": {
+      "op": "and",
+      "args": [
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "out.status"
+            },
+            {
+              "const": "draft"
+            }
+          ]
+        },
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "out.intents"
+            },
+            {
+              "const": 0
+            }
+          ]
+        },
+        {
+          "op": "implies",
+          "args": [
+            {
+              "var": "in.heading"
+            },
+            {
+              "var": "out.slugFromHeading"
+            }
+          ]
+        },
+        {
+          "op": "implies",
+          "args": [
+            {
+              "op": "eq",
+              "args": [
+                {
+                  "var": "in.action"
+                },
+                {
+                  "const": "again"
+                }
+              ]
+            },
+            {
+              "op": "and",
+              "args": [
+                {
+                  "var": "out.sameId"
+                },
+                {
+                  "var": "out.proseUpdated"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "lastro draft <prose-file> records the prose as a proposal",
+    "with status draft",
+    "no intents, decisions or proofs",
+    "the slug from its first heading",
+    "running it again on the same file updates the draft's prose and nothing else"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

@@ -1,0 +1,52 @@
+{
+  "id": "P-receipt-revision-and-prs.F-render-receipt",
+  "slug": "receipt-revision-and-prs",
+  "name": "O recibo nomeia a revisão e lista os PRs em ordem",
+  "description": "O recibo diz a revisão provada e lista os PRs, em ordem, quando há.",
+  "intent": "P-iterate-on-drafts-and-amend-until-merged.I-17",
+  "model": "dm_receipt",
+  "subject": "dm_receipt",
+  "check": {
+    "kind": "clause",
+    "ensures": {
+      "op": "and",
+      "args": [
+        {
+          "var": "out.namesRevision"
+        },
+        {
+          "op": "iff",
+          "args": [
+            {
+              "var": "out.listsPrs"
+            },
+            {
+              "op": "gt",
+              "args": [
+                {
+                  "var": "in.prs"
+                },
+                {
+                  "const": 0
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "var": "out.inOrder"
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "The receipt states the revision number its proofs ran on",
+    "lists the linked pull requests",
+    "in stack order with their states"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

@@ -1,0 +1,21 @@
+{
+  "name": "dm_plan",
+  "inputs": {
+    "tool": {
+      "type": "enum",
+      "values": [
+        "ExitPlanMode",
+        "update_plan",
+        "Read"
+      ]
+    }
+  },
+  "outputs": {
+    "draft": {
+      "type": "bool"
+    },
+    "reminder": {
+      "type": "bool"
+    }
+  }
+}

@@ -38,6 +38,7 @@ import {
   proposalStage,
   stageLine,
   type ProposalStage,
+  draftProposal,
 } from "../src/index.js";
 import { stageRecord } from "../src/workspace.js";
 
@@ -594,6 +595,7 @@ async function stageCases(): Promise<{ name: string; proposal: Proposal; stage: 
   add("sent back to review after a run", reviewProposal(failing, "ana").reject("P-001.I-03", "not now").done());
   const raised = approveProposal(reviewProposal(extracted, "ana").approveAll().done(), []);
   add("a derivation raised a decision", await deriveProofs(answers(EXTRACT_1, { proofs: DERIVE_1.proofs.filter((x) => x.intent !== "P-001.I-02"), decisions: [{ slug: "which", name: "Which", question: "Which members?", options: [{ label: "All", consequence: "a" }, { label: "Gold", consequence: "b" }], recommended: 0, intents: ["P-001.I-02"], breaks: "" }] }), raised, [], setup));
+  add("a draft, still being discussed", draftProposal({ prose: PROSE_1, slug: "draft", submittedBy: "ana", features: [], policy }));
   return out.map((c) => ({ ...c, stage: proposalStage(c.proposal) }));
 }
 
@@ -627,6 +629,8 @@ test("proposalStage: the stage of every status, review and run history, as in th
   assert.deepEqual(stage(10), { stage: "proposed", closed: true });
   assert.deepEqual(stage(11), { stage: "in-review", closed: false });
   assert.deepEqual(stage(12), { stage: "in-review", closed: false });
+  assert.deepEqual(stage(13), { stage: "draft", closed: false });
+  assert.equal(stageLine(stage(13)), "● Draft, iterating · not ready for review");
   // The status itself does not change.
   for (const c of cases) assert.equal(proposalStage(c.proposal) && c.proposal.status, c.proposal.status);
   assert.equal(stageLine(stage(6)), "✓ Proposed › ✓ In review › ✓ Implementing › ● Testing › ○ Done");

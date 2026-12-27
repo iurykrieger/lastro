@@ -4,6 +4,7 @@ import { cn } from "@/lib/utils";
 import { plural, t } from "@/lib/i18n";
 
 const STATUS: Record<ProposalStatus, { label: string; variant: BadgeProps["variant"] }> = {
+  draft: { get label() { return t("Draft, iterating"); }, variant: "outline" },
   open: { get label() { return t("In review"); }, variant: "evidence" },
   "changes-requested": { get label() { return t("Changes requested"); }, variant: "fail" },
   approved: { get label() { return t("Approved"); }, variant: "proved" },

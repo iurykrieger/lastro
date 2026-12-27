@@ -1,0 +1,13 @@
+{
+  "model": "dm_draft",
+  "fields": {
+    "in.action": "enum[\"new\",\"again\",\"propose\",\"review\"]",
+    "in.heading": "bool",
+    "out.intents": "int[0..2]",
+    "out.proseUpdated": "bool",
+    "out.refused": "bool",
+    "out.sameId": "bool",
+    "out.slugFromHeading": "bool",
+    "out.status": "enum[\"draft\",\"open\",\"refused\"]"
+  }
+}

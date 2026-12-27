@@ -1,0 +1,10 @@
+{
+  "model": "dm_link",
+  "fields": {
+    "in.again": "enum[\"none\",\"same\",\"other\"]",
+    "in.first": "enum[\"default\",\"open\",\"merged\",\"closed\"]",
+    "out.count": "int[0..2]",
+    "out.firstIsFirst": "bool",
+    "out.firstState": "enum[\"open\",\"merged\",\"closed\"]"
+  }
+}

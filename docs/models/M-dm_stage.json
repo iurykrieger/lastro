@@ -1,0 +1,31 @@
+{
+  "name": "dm_stage",
+  "inputs": {
+    "status": {
+      "type": "enum",
+      "values": [
+        "draft",
+        "open",
+        "approved",
+        "applied"
+      ]
+    }
+  },
+  "outputs": {
+    "stage": {
+      "type": "enum",
+      "values": [
+        "draft",
+        "proposed",
+        "in-review",
+        "implementing",
+        "testing",
+        "done",
+        "closed"
+      ]
+    },
+    "draftLabel": {
+      "type": "bool"
+    }
+  }
+}

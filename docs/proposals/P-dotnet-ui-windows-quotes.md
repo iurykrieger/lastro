@@ -33,3 +33,14 @@ servidor.
 - **I-02** modify `F-serve-review-ui` (approved): Fora do Windows a linha continua passando pelo /bin/sh, e o que o lastro ui responde (endereço, pid, porta, se reaproveitou um servidor já aberto, erro) continua o mesmo.
 - **I-03** modify `F-serve-review-ui` (approved): No Windows, o lastro-go ui do CLI Go também entrega a linha montada ao cmd.exe exatamente como ela é, e o comando de LASTRO_NODE_CLI e cada argumento chegam inteiros ao CLI TypeScript, como no CLI .NET.
 - **I-04** modify `F-serve-review-ui` (approved): No Windows, o lastro ui dos CLIs .NET e Go termina assim que o CLI TypeScript responde, sem esperar o servidor que ele abriu parar, e um segundo lastro ui reaproveita o mesmo servidor.
+
+## Applied
+
+- modify `F-serve-review-ui`
+
+Proofs:
+
+- `P-dotnet-ui-args-arrive-whole.F-serve-review-ui`
+- `P-dotnet-ui-same-answer.F-serve-review-ui`
+- `P-go-ui-args-arrive-whole.F-serve-review-ui`
+- `P-ui-returns-and-reuses-server.F-serve-review-ui`

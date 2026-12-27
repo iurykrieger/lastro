@@ -182,3 +182,5 @@ export type { DrivenStep, DriveRunner, DrivenOutcome } from "./proposal.js";
 export { DEFAULT_LANGUAGE, SHIPPED_LANGUAGES, LANGUAGE_NAMES, LANGUAGE_RULE, CLI_MESSAGES, isLanguageTag, normalizeLanguage, resolveLanguage, languageSystem, languageAsk, localizeMessage, localizeBody, languageOf, withLanguage, recordTranslatedRead, type LanguageChoice, type ShippedLanguage, type TranslatedRead } from "./language.js";
 export { BUNDLE_FORMAT, buildBundle, checkBundle, bundleHash, bundleText, bundleFileName, proposalFileOf, toBase64, fromBase64 } from "./bundle.js";
 export type { BundleFile, ProposalBundle, LocalFile } from "./bundle.js";
+export { draftProposal, draftSlug, isMutable, isSealed, linkPullRequests, revisionOf, unapplyProposal, withRevision, PULL_REQUEST_STATES } from "./lifecycle.js";
+export type { AppliedFrom, PullRequestLink, PullRequestState, Revision, RevisionIntent } from "./lifecycle.js";

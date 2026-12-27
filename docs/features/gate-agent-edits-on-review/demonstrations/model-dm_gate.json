@@ -1,0 +1,9 @@
+{
+  "model": "dm_gate",
+  "fields": {
+    "in.sealed": "bool",
+    "in.state": "enum[\"none\",\"draft\",\"review\",\"implementing\",\"passed\"]",
+    "out.allowEdit": "bool",
+    "out.says": "enum[\"new\",\"amend\",\"review\",\"derive\",\"none\"]"
+  }
+}

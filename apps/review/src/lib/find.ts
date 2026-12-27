@@ -7,9 +7,10 @@ import type { Proposal, Feature } from "@lastro/sdk";
 // Stages
 // ---------------------------------------------------------------------------
 
-export const STAGES = ["proposed", "in-review", "implementing", "testing", "done", "closed"] as const;
+export const STAGES = ["draft", "proposed", "in-review", "implementing", "testing", "done", "closed"] as const;
 export type Stage = (typeof STAGES)[number];
 export const STAGE_LABEL: Record<Stage, string> = {
+  draft: "Draft, iterating",
   proposed: "Proposed",
   "in-review": "In review",
   implementing: "Implementing",
@@ -19,6 +20,7 @@ export const STAGE_LABEL: Record<Stage, string> = {
 };
 
 export const STAGE_HINT: Record<Stage, string> = {
+  draft: "Prose still being discussed, not ready for review",
   proposed: "Intents extracted, none reviewed yet",
   "in-review": "At least one intent or decision reviewed, not approved yet",
   implementing: "Approved, no proof run yet",
@@ -35,6 +37,7 @@ type StageInput = Pick<Proposal, "status" | "intents" | "decisions" | "proofs" |
  */
 export function proposalStage(p: StageInput): Stage {
   if (p.status === "closed") return "closed";
+  if (p.status === "draft") return "draft";
   if (p.status === "applied") return "done";
   if (p.status === "open" || p.status === "changes-requested") {
     const reviewed = p.intents.some((i) => i.status !== "proposed" || i.approvals.length > 0) || p.decisions.some((d) => d.chosen !== undefined);

@@ -1,0 +1,9 @@
+{
+  "model": "dm_receipt",
+  "fields": {
+    "in.prs": "int[0..2]",
+    "out.inOrder": "bool",
+    "out.listsPrs": "bool",
+    "out.namesRevision": "bool"
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "model": "od_demo",
+  "fields": {
+    "in.built": "bool",
+    "in.features": "int[1..3]",
+    "out.globals": "int[0..3]",
+    "out.sets": "int[0..3]"
+  }
+}

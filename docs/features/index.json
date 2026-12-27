@@ -431,7 +431,8 @@
         "F-review-a-proposal-like-a-pull-request",
         "F-review-intents",
         "F-comment-on-intents",
-        "F-demonstrate-each-intent"
+        "F-demonstrate-each-intent",
+        "F-approve-reviewed-intents"
       ]
     },
     {

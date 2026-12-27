@@ -1,0 +1,319 @@
+{
+  "model": "od_extract",
+  "subject": "od_extract",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "features": 1,
+        "repeatsFeature": false,
+        "second": "none"
+      },
+      "after": {
+        "accepted": true,
+        "intents": 1,
+        "listed": 1,
+        "complete": true
+      }
+    },
+    {
+      "input": {
+        "features": 1,
+        "repeatsFeature": false,
+        "second": "same-sentence"
+      },
+      "after": {
+        "accepted": false,
+        "intents": 0,
+        "listed": 0,
+        "complete": false
+      }
+    },
+    {
+      "input": {
+        "features": 1,
+        "repeatsFeature": false,
+        "second": "other-sentence"
+      },
+      "after": {
+        "accepted": true,
+        "intents": 2,
+        "listed": 1,
+        "complete": true
+      }
+    },
+    {
+      "input": {
+        "features": 1,
+        "repeatsFeature": false,
+        "second": "other-feature"
+      },
+      "after": {
+        "accepted": true,
+        "intents": 2,
+        "listed": 1,
+        "complete": true
+      }
+    },
+    {
+      "input": {
+        "features": 1,
+        "repeatsFeature": true,
+        "second": "none"
+      },
+      "after": {
+        "accepted": false,
+        "intents": 0,
+        "listed": 0,
+        "complete": false
+      }
+    },
+    {
+      "input": {
+        "features": 1,
+        "repeatsFeature": true,
+        "second": "same-sentence"
+      },
+      "after": {
+        "accepted": false,
+        "intents": 0,
+        "listed": 0,
+        "complete": false
+      }
+    },
+    {
+      "input": {
+        "features": 1,
+        "repeatsFeature": true,
+        "second": "other-sentence"
+      },
+      "after": {
+        "accepted": false,
+        "intents": 0,
+        "listed": 0,
+        "complete": false
+      }
+    },
+    {
+      "input": {
+        "features": 1,
+        "repeatsFeature": true,
+        "second": "other-feature"
+      },
+      "after": {
+        "accepted": false,
+        "intents": 0,
+        "listed": 0,
+        "complete": false
+      }
+    },
+    {
+      "input": {
+        "features": 2,
+        "repeatsFeature": false,
+        "second": "none"
+      },
+      "after": {
+        "accepted": true,
+        "intents": 1,
+        "listed": 2,
+        "complete": true
+      }
+    },
+    {
+      "input": {
+        "features": 2,
+        "repeatsFeature": false,
+        "second": "same-sentence"
+      },
+      "after": {
+        "accepted": false,
+        "intents": 0,
+        "listed": 0,
+        "complete": false
+      }
+    },
+    {
+      "input": {
+        "features": 2,
+        "repeatsFeature": false,
+        "second": "other-sentence"
+      },
+      "after": {
+        "accepted": true,
+        "intents": 2,
+        "listed": 2,
+        "complete": true
+      }
+    },
+    {
+      "input": {
+        "features": 2,
+        "repeatsFeature": false,
+        "second": "other-feature"
+      },
+      "after": {
+        "accepted": true,
+        "intents": 2,
+        "listed": 2,
+        "complete": true
+      }
+    },
+    {
+      "input": {
+        "features": 2,
+        "repeatsFeature": true,
+        "second": "none"
+      },
+      "after": {
+        "accepted": false,
+        "intents": 0,
+        "listed": 0,
+        "complete": false
+      }
+    },
+    {
+      "input": {
+        "features": 2,
+        "repeatsFeature": true,
+        "second": "same-sentence"
+      },
+      "after": {
+        "accepted": false,
+        "intents": 0,
+        "listed": 0,
+        "complete": false
+      }
+    },
+    {
+      "input": {
+        "features": 2,
+        "repeatsFeature": true,
+        "second": "other-sentence"
+      },
+      "after": {
+        "accepted": false,
+        "intents": 0,
+        "listed": 0,
+        "complete": false
+      }
+    },
+    {
+      "input": {
+        "features": 2,
+        "repeatsFeature": true,
+        "second": "other-feature"
+      },
+      "after": {
+        "accepted": false,
+        "intents": 0,
+        "listed": 0,
+        "complete": false
+      }
+    },
+    {
+      "input": {
+        "features": 3,
+        "repeatsFeature": false,
+        "second": "none"
+      },
+      "after": {
+        "accepted": true,
+        "intents": 1,
+        "listed": 3,
+        "complete": true
+      }
+    },
+    {
+      "input": {
+        "features": 3,
+        "repeatsFeature": false,
+        "second": "same-sentence"
+      },
+      "after": {
+        "accepted": false,
+        "intents": 0,
+        "listed": 0,
+        "complete": false
+      }
+    },
+    {
+      "input": {
+        "features": 3,
+        "repeatsFeature": false,
+        "second": "other-sentence"
+      },
+      "after": {
+        "accepted": true,
+        "intents": 2,
+        "listed": 3,
+        "complete": true
+      }
+    },
+    {
+      "input": {
+        "features": 3,
+        "repeatsFeature": false,
+        "second": "other-feature"
+      },
+      "after": {
+        "accepted": true,
+        "intents": 2,
+        "listed": 3,
+        "complete": true
+      }
+    },
+    {
+      "input": {
+        "features": 3,
+        "repeatsFeature": true,
+        "second": "none"
+      },
+      "after": {
+        "accepted": false,
+        "intents": 0,
+        "listed": 0,
+        "complete": false
+      }
+    },
+    {
+      "input": {
+        "features": 3,
+        "repeatsFeature": true,
+        "second": "same-sentence"
+      },
+      "after": {
+        "accepted": false,
+        "intents": 0,
+        "listed": 0,
+        "complete": false
+      }
+    },
+    {
+      "input": {
+        "features": 3,
+        "repeatsFeature": true,
+        "second": "other-sentence"
+      },
+      "after": {
+        "accepted": false,
+        "intents": 0,
+        "listed": 0,
+        "complete": false
+      }
+    },
+    {
+      "input": {
+        "features": 3,
+        "repeatsFeature": true,
+        "second": "other-feature"
+      },
+      "after": {
+        "accepted": false,
+        "intents": 0,
+        "listed": 0,
+        "complete": false
+      }
+    }
+  ]
+}

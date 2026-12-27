@@ -1,0 +1,115 @@
+{
+  "model": "aa_record",
+  "subject": "aa_record",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "bad": "none",
+        "size": 1
+      },
+      "after": {
+        "accepted": true,
+        "approved": 1,
+        "decisionsOpen": 1,
+        "threadsOpen": 1
+      }
+    },
+    {
+      "input": {
+        "bad": "none",
+        "size": 2
+      },
+      "after": {
+        "accepted": true,
+        "approved": 2,
+        "decisionsOpen": 1,
+        "threadsOpen": 1
+      }
+    },
+    {
+      "input": {
+        "bad": "none",
+        "size": 3
+      },
+      "after": {
+        "accepted": true,
+        "approved": 3,
+        "decisionsOpen": 1,
+        "threadsOpen": 1
+      }
+    },
+    {
+      "input": {
+        "bad": "rejected",
+        "size": 1
+      },
+      "after": {
+        "accepted": false,
+        "approved": 0,
+        "decisionsOpen": 1,
+        "threadsOpen": 1
+      }
+    },
+    {
+      "input": {
+        "bad": "rejected",
+        "size": 2
+      },
+      "after": {
+        "accepted": false,
+        "approved": 0,
+        "decisionsOpen": 1,
+        "threadsOpen": 1
+      }
+    },
+    {
+      "input": {
+        "bad": "rejected",
+        "size": 3
+      },
+      "after": {
+        "accepted": false,
+        "approved": 0,
+        "decisionsOpen": 1,
+        "threadsOpen": 1
+      }
+    },
+    {
+      "input": {
+        "bad": "unknown",
+        "size": 1
+      },
+      "after": {
+        "accepted": false,
+        "approved": 0,
+        "decisionsOpen": 1,
+        "threadsOpen": 1
+      }
+    },
+    {
+      "input": {
+        "bad": "unknown",
+        "size": 2
+      },
+      "after": {
+        "accepted": false,
+        "approved": 0,
+        "decisionsOpen": 1,
+        "threadsOpen": 1
+      }
+    },
+    {
+      "input": {
+        "bad": "unknown",
+        "size": 3
+      },
+      "after": {
+        "accepted": false,
+        "approved": 0,
+        "decisionsOpen": 1,
+        "threadsOpen": 1
+      }
+    }
+  ]
+}

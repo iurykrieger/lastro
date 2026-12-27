@@ -1,0 +1,9 @@
+{
+  "model": "od_chat",
+  "fields": {
+    "in.features": "int[1..3]",
+    "out.features": "int[0..3]",
+    "out.listed": "int[0..3]",
+    "out.sentences": "int[0..3]"
+  }
+}

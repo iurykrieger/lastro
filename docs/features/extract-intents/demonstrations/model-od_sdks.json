@@ -1,0 +1,8 @@
+{
+  "model": "od_sdks",
+  "fields": {
+    "in.part": "enum[\"format\",\"prompt\",\"hash\"]",
+    "in.sdk": "enum[\"go\",\"dotnet\"]",
+    "out.checked": "bool"
+  }
+}

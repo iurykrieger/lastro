@@ -1,0 +1,10 @@
+{
+  "model": "od_carry",
+  "fields": {
+    "in.features": "enum[\"same\",\"one-more\",\"one-less\",\"other-change\"]",
+    "in.sameText": "bool",
+    "out.entered": "int[0..1]",
+    "out.keeps": "bool",
+    "out.left": "int[0..1]"
+  }
+}

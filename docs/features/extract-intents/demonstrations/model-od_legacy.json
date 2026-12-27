@@ -1,0 +1,8 @@
+{
+  "model": "od_legacy",
+  "fields": {
+    "in.shape": "enum[\"old-answer\",\"old-proposal\"]",
+    "out.features": "int[0..3]",
+    "out.sameHash": "bool"
+  }
+}

@@ -1,0 +1,63 @@
+{
+  "id": "P-only-affected-stale.F-review-intents",
+  "slug": "only-affected-stale",
+  "name": "Só as features afetadas ficam desatualizadas",
+  "description": "Corrigir ou rejeitar desatualiza o texto das features da intent, e de nenhuma outra.",
+  "intent": "P-one-intent-per-decision.I-02",
+  "model": "od_review",
+  "subject": "od_review",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "in",
+      "args": [
+        {
+          "var": "in.action"
+        },
+        {
+          "const": "amend"
+        },
+        {
+          "const": "reject"
+        }
+      ]
+    },
+    "ensures": {
+      "op": "and",
+      "args": [
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "out.stale"
+            },
+            {
+              "var": "in.features"
+            }
+          ]
+        },
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "out.untouchedStale"
+            },
+            {
+              "const": false
+            }
+          ]
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "depois de uma correção ou rejeição",
+    "o texto das features que a intent afeta fica desatualizado",
+    "só o texto das features que a intent afeta fica desatualizado"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

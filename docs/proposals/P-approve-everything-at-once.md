@@ -41,3 +41,26 @@ O botão não responde decisões nem resolve threads.
 
 - **I-01** modify `F-review-the-features-a-proposal-changes` (approved): Na aba Mudanças, o menu lateral tem um botão que aprova todas as intents da proposta que esperam o revisor, e a página de cada feature tem um que aprova só as dela, cada um com quantas intents aprova e ausente quando não há nenhuma; uma confirmação lista as intents, as provas que elas substituem, as que ficaram de fora e o que ainda falta para a proposta ser aprovada, e só então a aprovação do revisor é gravada em todas de uma vez, ou em nenhuma; o botão da proposta é a única ação principal da tela, no topo do menu e abaixo de uma barra com o progresso da revisão, o da feature é secundário e fica na linha das outras ações dela, nada no menu é cortado, e a confirmação agrupa as intents por feature, rola só a lista e mostra um aviso só quando há algo a dizer.
 - **I-02** modify `F-review-the-features-a-proposal-changes` (approved): Esse botão deixa de fora, para serem vistas uma a uma, as intents rejeitadas, as corrigidas por outro revisor, as que têm uma thread aberta e as de uma feature com o texto desatualizado, e não responde decisões nem resolve threads.
+
+## Applied
+
+- modify `F-review-the-features-a-proposal-changes`
+
+Proofs:
+
+- `P-approves-what-waits.F-review-the-features-a-proposal-changes`
+- `P-never-approves-again.F-review-the-features-a-proposal-changes`
+- `P-left-out-has-a-reason.F-review-the-features-a-proposal-changes`
+- `P-records-all.F-review-the-features-a-proposal-changes`
+- `P-records-none.F-review-the-features-a-proposal-changes`
+- `P-buttons-tests.F-review-the-features-a-proposal-changes`
+- `P-no-button-tests.F-review-the-features-a-proposal-changes`
+- `P-confirm-tests.F-review-the-features-a-proposal-changes`
+- `P-one-primary-tests.F-review-the-features-a-proposal-changes`
+- `P-confirm-layout-tests.F-review-the-features-a-proposal-changes`
+- `P-leaves-out-rejected.F-review-the-features-a-proposal-changes`
+- `P-leaves-out-amended.F-review-the-features-a-proposal-changes`
+- `P-leaves-out-threads.F-review-the-features-a-proposal-changes`
+- `P-leaves-out-stale.F-review-the-features-a-proposal-changes`
+- `P-leaves-decisions-and-threads.F-review-the-features-a-proposal-changes`
+- `P-left-out-tests.F-review-the-features-a-proposal-changes`

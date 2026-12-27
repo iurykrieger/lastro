@@ -1,0 +1,60 @@
+{
+  "id": "P-keeps-its-review.F-carry-review-on-re-extraction",
+  "slug": "keeps-its-review",
+  "name": "A revisão fica quando nada mudou",
+  "description": "Com o mesmo texto e as mesmas features afetadas da mesma forma, a intent continua aprovada.",
+  "intent": "P-one-intent-per-decision.I-03",
+  "model": "od_carry",
+  "subject": "od_carry",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "and",
+      "args": [
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "in.sameText"
+            },
+            {
+              "const": true
+            }
+          ]
+        },
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "in.features"
+            },
+            {
+              "const": "same"
+            }
+          ]
+        }
+      ]
+    },
+    "ensures": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "out.keeps"
+        },
+        {
+          "const": true
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "quando o texto é o mesmo",
+    "ela afeta as mesmas features da mesma forma",
+    "mantém a sua revisão"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

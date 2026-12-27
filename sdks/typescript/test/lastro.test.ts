@@ -21,6 +21,7 @@ import {
 } from "../src/index.js";
 import { sha256Hex } from "../src/sha256.js";
 import { GENERATED_MARK, proseOf } from "../src/proposal-doc.js";
+import { knownFeatureFields } from "./feature-file.js";
 import { existsSync, readFileSync } from "node:fs";
 import { readProjectConfig } from "../src/config.js";
 import { exploreMachine, loadRustProver, machinesAgree, tabulate, type Env, type Expr, type MachineClause, type MachineModel, type StepRow } from "../src/index.js";
@@ -430,7 +431,7 @@ test("docs/: Lastro's own features, proofs, models and proposals are well formed
     assert.ok(kebab.test(d), `${d}: folder name must be the feature's slug`);
     assert.deepEqual(readdirSync(joinPath(docs, "features", d)).filter((x) => x !== "proofs" && x !== "demonstrations"), [`F-${d}.json`], `${d}: holds F-${d}.json, proofs/ and demonstrations/ only`);
     const u = JSON.parse(readFile(joinPath(docs, "features", d, `F-${d}.json`), "utf8")) as Record<string, unknown>;
-    assert.deepEqual(Object.keys(u).sort(), ["description", "history", "id", "name", "slug"], d);
+    assert.ok(knownFeatureFields(u), `${d}: unexpected fields: ${Object.keys(u).join(", ")}`);
     assert.equal(u.id, `F-${d}`, `${d}: id must be F-<slug>`);
     assert.equal(u.slug, d, `${d}: slug must be the folder's name`);
     ids.add(u.id as string);

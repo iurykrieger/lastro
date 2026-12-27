@@ -110,7 +110,7 @@ plugin:
 | `cli` | `lastro` | How to run the CLI (`npx lastro`, `lastro-go`, `node path/to/cli.js`). `LASTRO_CLI` overrides it. |
 | `dir` | `.lastro` | The workspace. |
 | `build` | none | Runs before each proof. |
-| `prove` | none | The arguments after `lastro prove`. |
+| `prove` | none | The arguments after `lastro prove <proposal>`. Leave it out when the subjects are declared in `docs/subjects/`: the CLI then knows what to prove. |
 | `enabled` | `true` | `false` turns the plugin off in this repository: no gate, no proofs on Stop, no board. |
 | `allow` | `[]` | Globs the gate never blocks. |
 | `maxIterations` | `5` | How many failing proofs the Stop hook sends back before handing over. |

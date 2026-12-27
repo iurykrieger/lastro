@@ -130,7 +130,7 @@ export function PluginAgents() {
           [<C>cli</C>, <C>lastro</C>, <>How to run the CLI. The <C>LASTRO_CLI</C> environment variable overrides it.</>],
           [<C>dir</C>, <C>.lastro</C>, "The workspace."],
           [<C>build</C>, "none", "Runs before each proof."],
-          [<C>prove</C>, "none", <>The arguments after <C>lastro prove</C>.</>],
+          [<C>prove</C>, "none", <>The arguments after <C>lastro prove &lt;proposal&gt;</C>. Leave it out when the subjects are declared in <C>docs/subjects/</C>: the CLI then knows what to prove.</>],
           [<C>enabled</C>, <C>true</C>, <><C>false</C> turns the plugin off in this repository: no gate, no proofs on Stop, no board.</>],
           [<C>allow</C>, <C>[]</C>, "Paths (globs) the gate never blocks."],
           [<C>maxIterations</C>, <C>5</C>, "How many failing proofs the Stop hook sends back before handing over to you."],

@@ -109,7 +109,8 @@ export function saveProposal(ws, plan) {
  * proof is opened.
  */
 export function prove(ws, proposal = "") {
-  if (!ws.config.prove) return { ok: false, error: 'No prove command: set "prove" under "plugin" in .lastro.yaml (the arguments after `lastro prove`).' };
+  // Without "prove", no extra arguments: the CLI finds the code under proof from the subjects in docs/subjects/.
+  const extra = ws.config.prove ? `${ws.config.prove} ` : "";
   const progress = join(ws.dir, "plugin", "progress.jsonl");
   mkdirSync(dirname(progress), { recursive: true });
   const line = (e) => JSON.stringify({ ...e, at: new Date().toISOString() }) + "\n";
@@ -124,7 +125,7 @@ export function prove(ws, proposal = "") {
     }
   }
   // The CLI appends its stream straight to the file, so the events land as they happen.
-  const command = `${ws.config.cli} prove ${proposal ? `${proposal} ` : ""}${ws.config.prove} --stream --dir ${JSON.stringify(ws.dir)} >> ${JSON.stringify(progress)}`;
+  const command = `${ws.config.cli} prove ${proposal ? `${proposal} ` : ""}${extra}--stream --dir ${JSON.stringify(ws.dir)} >> ${JSON.stringify(progress)}`;
   const r = spawnSync(command, { cwd: ws.root, shell: true, encoding: "utf8", timeout: 600_000 });
   const lines = readFileSync(progress, "utf8").trim().split("\n");
   let body;
@@ -134,7 +135,7 @@ export function prove(ws, proposal = "") {
     body = {};
   }
   if (body.event !== "result" || body.error || r.status === 2) {
-    const error = `\`${ws.config.cli} prove ${ws.config.prove}\` failed: ${body.error ?? (r.stderr || "no result").trim().slice(-4000)}`;
+    const error = `\`${ws.config.cli} prove ${proposal ? `${proposal} ` : ""}${extra}--stream\` failed: ${body.error ?? (r.stderr || "no result").trim().slice(-4000)}`;
     if (body.event !== "result") appendFileSync(progress, line({ event: "result", ok: false, error }));
     return { ok: false, error };
   }

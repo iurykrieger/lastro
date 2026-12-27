@@ -1,0 +1,5 @@
+{
+  "name": "prove_args",
+  "module": "./plugins/lastro/subjects/hooks.mjs",
+  "export": "proveArgs"
+}

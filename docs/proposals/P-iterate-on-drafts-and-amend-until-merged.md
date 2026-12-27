@@ -102,3 +102,53 @@ panel and its prose comparison, and the pull request list.
 - **I-20** add `F-show-proposal-lifecycle` (approved): A draft's page in the review app shows its prose and says it is not ready for review yet, with no approve, amend, reject or answer action.
 - **I-21** add `F-show-proposal-lifecycle` (approved): A proposal's page shows its current revision and a revisions panel listing each revision with its date, submitter and the intents it added, changed and removed; choosing any two revisions shows their prose side by side with the added and removed words marked; the intents the latest revision added or changed are marked as new in this revision.
 - **I-22** add `F-show-proposal-lifecycle` (approved): A proposal's page lists its linked pull requests in stack order, each linking to its page with its state, and says whether the proposal is still mutable or sealed.
+
+## Applied
+
+- add `F-draft-a-proposal`
+- modify `F-review-intents-like-a-pull-request`
+- modify `F-gate-agent-edits-on-review`
+- modify `F-capture-plan-as-proposal`
+- add `F-link-pull-requests`
+- add `F-amend-proposal-until-merged`
+- add `F-record-proposal-revisions`
+- modify `F-track-proposal-status`
+- modify `F-render-receipt`
+- modify `F-run-pipeline-from-cli`
+- modify `F-find-proposals-and-features`
+- add `F-show-proposal-lifecycle`
+
+Proofs:
+
+- `P-draft-records-prose-only.F-draft-a-proposal`
+- `P-draft-refuses-review.F-draft-a-proposal`
+- `P-draft-opens-no-review-ui.F-draft-a-proposal`
+- `P-propose-opens-the-draft.F-draft-a-proposal`
+- `P-ui-only-for-ready-proposals.F-review-intents-like-a-pull-request`
+- `P-session-rule-iterate-freely.F-gate-agent-edits-on-review`
+- `P-session-rule-at-most-a-draft.F-gate-agent-edits-on-review`
+- `P-session-rule-no-review-no-wait.F-gate-agent-edits-on-review`
+- `P-session-rule-propose-when-formal.F-gate-agent-edits-on-review`
+- `P-draft-keeps-code-gated.F-gate-agent-edits-on-review`
+- `P-passed-unsealed-asks-amend.F-gate-agent-edits-on-review`
+- `P-plan-becomes-draft.F-capture-plan-as-proposal`
+- `P-other-tools-no-draft.F-capture-plan-as-proposal`
+- `P-link-keeps-stack-and-states.F-link-pull-requests`
+- `P-gh-pr-create-links.F-link-pull-requests`
+- `P-sealed-exactly-when.F-amend-proposal-until-merged`
+- `P-unsealed-amends-same-id.F-amend-proposal-until-merged`
+- `P-sealed-refuses-extraction.F-amend-proposal-until-merged`
+- `P-amending-applied-takes-back.F-amend-proposal-until-merged`
+- `P-not-applied-restores-nothing.F-amend-proposal-until-merged`
+- `P-revision-records-the-delta.F-record-proposal-revisions`
+- `P-draft-status-not-pending.F-track-proposal-status`
+- `P-status-shows-revision-and-prs.F-track-proposal-status`
+- `P-receipt-revision-and-prs.F-render-receipt`
+- `P-draft-and-link-commands.F-run-pipeline-from-cli`
+- `P-draft-stage-and-label.F-find-proposals-and-features`
+- `P-ui-test-draft-label-and-count.F-find-proposals-and-features`
+- `P-ui-test-draft-page.F-show-proposal-lifecycle`
+- `P-ui-test-revisions-panel.F-show-proposal-lifecycle`
+- `P-ui-test-prose-compare.F-show-proposal-lifecycle`
+- `P-ui-test-new-in-revision.F-show-proposal-lifecycle`
+- `P-ui-test-pull-requests.F-show-proposal-lifecycle`

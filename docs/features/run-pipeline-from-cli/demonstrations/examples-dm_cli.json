@@ -1,0 +1,43 @@
+{
+  "model": "dm_cli",
+  "subject": "dm_cli",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "cmd": "draft"
+      },
+      "after": {
+        "json": true,
+        "exit": 0
+      }
+    },
+    {
+      "input": {
+        "cmd": "link"
+      },
+      "after": {
+        "json": true,
+        "exit": 0
+      }
+    },
+    {
+      "input": {
+        "cmd": "link-bad-state"
+      },
+      "after": {
+        "json": true,
+        "exit": 2
+      }
+    },
+    {
+      "input": {
+        "cmd": "link-no-url"
+      },
+      "after": {
+        "json": true,
+        "exit": 2
+      }
+    }
+  ]
+}

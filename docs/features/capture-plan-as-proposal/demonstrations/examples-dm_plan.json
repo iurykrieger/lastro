@@ -1,0 +1,34 @@
+{
+  "model": "dm_plan",
+  "subject": "dm_plan",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "tool": "ExitPlanMode"
+      },
+      "after": {
+        "draft": true,
+        "reminder": true
+      }
+    },
+    {
+      "input": {
+        "tool": "update_plan"
+      },
+      "after": {
+        "draft": false,
+        "reminder": false
+      }
+    },
+    {
+      "input": {
+        "tool": "Read"
+      },
+      "after": {
+        "draft": false,
+        "reminder": false
+      }
+    }
+  ]
+}

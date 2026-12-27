@@ -1,0 +1,95 @@
+{
+  "model": "dm_hook",
+  "subject": "dm_hook",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "draft": false,
+        "fresh": false,
+        "off": false
+      },
+      "after": {
+        "started": false,
+        "waits": true
+      }
+    },
+    {
+      "input": {
+        "draft": false,
+        "fresh": false,
+        "off": true
+      },
+      "after": {
+        "started": false,
+        "waits": true
+      }
+    },
+    {
+      "input": {
+        "draft": false,
+        "fresh": true,
+        "off": false
+      },
+      "after": {
+        "started": true,
+        "waits": true
+      }
+    },
+    {
+      "input": {
+        "draft": false,
+        "fresh": true,
+        "off": true
+      },
+      "after": {
+        "started": false,
+        "waits": true
+      }
+    },
+    {
+      "input": {
+        "draft": true,
+        "fresh": false,
+        "off": false
+      },
+      "after": {
+        "started": false,
+        "waits": false
+      }
+    },
+    {
+      "input": {
+        "draft": true,
+        "fresh": false,
+        "off": true
+      },
+      "after": {
+        "started": false,
+        "waits": false
+      }
+    },
+    {
+      "input": {
+        "draft": true,
+        "fresh": true,
+        "off": false
+      },
+      "after": {
+        "started": false,
+        "waits": false
+      }
+    },
+    {
+      "input": {
+        "draft": true,
+        "fresh": true,
+        "off": true
+      },
+      "after": {
+        "started": false,
+        "waits": false
+      }
+    }
+  ]
+}

@@ -1,0 +1,277 @@
+{
+  "model": "dm_sealed",
+  "subject": "dm_sealed",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "closed": 0,
+        "merged": 0,
+        "open": 0
+      },
+      "after": {
+        "sealed": false
+      }
+    },
+    {
+      "input": {
+        "closed": 0,
+        "merged": 0,
+        "open": 1
+      },
+      "after": {
+        "sealed": false
+      }
+    },
+    {
+      "input": {
+        "closed": 0,
+        "merged": 0,
+        "open": 2
+      },
+      "after": {
+        "sealed": false
+      }
+    },
+    {
+      "input": {
+        "closed": 0,
+        "merged": 1,
+        "open": 0
+      },
+      "after": {
+        "sealed": true
+      }
+    },
+    {
+      "input": {
+        "closed": 0,
+        "merged": 1,
+        "open": 1
+      },
+      "after": {
+        "sealed": false
+      }
+    },
+    {
+      "input": {
+        "closed": 0,
+        "merged": 1,
+        "open": 2
+      },
+      "after": {
+        "sealed": false
+      }
+    },
+    {
+      "input": {
+        "closed": 0,
+        "merged": 2,
+        "open": 0
+      },
+      "after": {
+        "sealed": true
+      }
+    },
+    {
+      "input": {
+        "closed": 0,
+        "merged": 2,
+        "open": 1
+      },
+      "after": {
+        "sealed": false
+      }
+    },
+    {
+      "input": {
+        "closed": 0,
+        "merged": 2,
+        "open": 2
+      },
+      "after": {
+        "sealed": false
+      }
+    },
+    {
+      "input": {
+        "closed": 1,
+        "merged": 0,
+        "open": 0
+      },
+      "after": {
+        "sealed": false
+      }
+    },
+    {
+      "input": {
+        "closed": 1,
+        "merged": 0,
+        "open": 1
+      },
+      "after": {
+        "sealed": false
+      }
+    },
+    {
+      "input": {
+        "closed": 1,
+        "merged": 0,
+        "open": 2
+      },
+      "after": {
+        "sealed": false
+      }
+    },
+    {
+      "input": {
+        "closed": 1,
+        "merged": 1,
+        "open": 0
+      },
+      "after": {
+        "sealed": true
+      }
+    },
+    {
+      "input": {
+        "closed": 1,
+        "merged": 1,
+        "open": 1
+      },
+      "after": {
+        "sealed": false
+      }
+    },
+    {
+      "input": {
+        "closed": 1,
+        "merged": 1,
+        "open": 2
+      },
+      "after": {
+        "sealed": false
+      }
+    },
+    {
+      "input": {
+        "closed": 1,
+        "merged": 2,
+        "open": 0
+      },
+      "after": {
+        "sealed": true
+      }
+    },
+    {
+      "input": {
+        "closed": 1,
+        "merged": 2,
+        "open": 1
+      },
+      "after": {
+        "sealed": false
+      }
+    },
+    {
+      "input": {
+        "closed": 1,
+        "merged": 2,
+        "open": 2
+      },
+      "after": {
+        "sealed": false
+      }
+    },
+    {
+      "input": {
+        "closed": 2,
+        "merged": 0,
+        "open": 0
+      },
+      "after": {
+        "sealed": false
+      }
+    },
+    {
+      "input": {
+        "closed": 2,
+        "merged": 0,
+        "open": 1
+      },
+      "after": {
+        "sealed": false
+      }
+    },
+    {
+      "input": {
+        "closed": 2,
+        "merged": 0,
+        "open": 2
+      },
+      "after": {
+        "sealed": false
+      }
+    },
+    {
+      "input": {
+        "closed": 2,
+        "merged": 1,
+        "open": 0
+      },
+      "after": {
+        "sealed": true
+      }
+    },
+    {
+      "input": {
+        "closed": 2,
+        "merged": 1,
+        "open": 1
+      },
+      "after": {
+        "sealed": false
+      }
+    },
+    {
+      "input": {
+        "closed": 2,
+        "merged": 1,
+        "open": 2
+      },
+      "after": {
+        "sealed": false
+      }
+    },
+    {
+      "input": {
+        "closed": 2,
+        "merged": 2,
+        "open": 0
+      },
+      "after": {
+        "sealed": true
+      }
+    },
+    {
+      "input": {
+        "closed": 2,
+        "merged": 2,
+        "open": 1
+      },
+      "after": {
+        "sealed": false
+      }
+    },
+    {
+      "input": {
+        "closed": 2,
+        "merged": 2,
+        "open": 2
+      },
+      "after": {
+        "sealed": false
+      }
+    }
+  ]
+}

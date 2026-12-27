@@ -1,0 +1,7 @@
+{
+  "model": "dm_session_rules",
+  "fields": {
+    "in.rule": "enum[\"iterate-freely\",\"at-most-a-draft\",\"no-review-no-wait\",\"propose-when-formal\"]",
+    "out.present": "bool"
+  }
+}

@@ -1,0 +1,107 @@
+{
+  "model": "find_feature_search",
+  "subject": "find_feature_search",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "field": "id",
+        "upper": false
+      },
+      "after": {
+        "matched": true,
+        "othersHidden": true
+      }
+    },
+    {
+      "input": {
+        "field": "id",
+        "upper": true
+      },
+      "after": {
+        "matched": true,
+        "othersHidden": true
+      }
+    },
+    {
+      "input": {
+        "field": "slug",
+        "upper": false
+      },
+      "after": {
+        "matched": true,
+        "othersHidden": true
+      }
+    },
+    {
+      "input": {
+        "field": "slug",
+        "upper": true
+      },
+      "after": {
+        "matched": true,
+        "othersHidden": true
+      }
+    },
+    {
+      "input": {
+        "field": "name",
+        "upper": false
+      },
+      "after": {
+        "matched": true,
+        "othersHidden": true
+      }
+    },
+    {
+      "input": {
+        "field": "name",
+        "upper": true
+      },
+      "after": {
+        "matched": true,
+        "othersHidden": true
+      }
+    },
+    {
+      "input": {
+        "field": "description",
+        "upper": false
+      },
+      "after": {
+        "matched": true,
+        "othersHidden": true
+      }
+    },
+    {
+      "input": {
+        "field": "description",
+        "upper": true
+      },
+      "after": {
+        "matched": true,
+        "othersHidden": true
+      }
+    },
+    {
+      "input": {
+        "field": "proofName",
+        "upper": false
+      },
+      "after": {
+        "matched": true,
+        "othersHidden": true
+      }
+    },
+    {
+      "input": {
+        "field": "proofName",
+        "upper": true
+      },
+      "after": {
+        "matched": true,
+        "othersHidden": true
+      }
+    }
+  ]
+}

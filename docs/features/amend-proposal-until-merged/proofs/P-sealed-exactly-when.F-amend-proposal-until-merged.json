@@ -1,0 +1,77 @@
+{
+  "id": "P-sealed-exactly-when.F-amend-proposal-until-merged",
+  "slug": "sealed-exactly-when",
+  "name": "Selada exatamente quando nenhum PR está aberto e algum foi mergeado",
+  "description": "A proposta está selada exatamente quando tem ao menos um PR, nenhum aberto e ao menos um mergeado.",
+  "intent": "P-iterate-on-drafts-and-amend-until-merged.I-10",
+  "model": "dm_sealed",
+  "subject": "dm_sealed",
+  "check": {
+    "kind": "clause",
+    "ensures": {
+      "op": "iff",
+      "args": [
+        {
+          "var": "out.sealed"
+        },
+        {
+          "op": "and",
+          "args": [
+            {
+              "op": "ge",
+              "args": [
+                {
+                  "op": "add",
+                  "args": [
+                    {
+                      "var": "in.open"
+                    },
+                    {
+                      "var": "in.merged"
+                    },
+                    {
+                      "var": "in.closed"
+                    }
+                  ]
+                },
+                {
+                  "const": 1
+                }
+              ]
+            },
+            {
+              "op": "eq",
+              "args": [
+                {
+                  "var": "in.open"
+                },
+                {
+                  "const": 0
+                }
+              ]
+            },
+            {
+              "op": "ge",
+              "args": [
+                {
+                  "var": "in.merged"
+                },
+                {
+                  "const": 1
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "A proposal is sealed exactly when it has at least one linked pull request, none of them is open, and at least one is merged"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

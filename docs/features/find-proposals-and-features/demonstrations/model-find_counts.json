@@ -1,0 +1,14 @@
+{
+  "model": "find_counts",
+  "fields": {
+    "in.a": "enum[\"proposed\",\"testing\",\"done\"]",
+    "in.b": "enum[\"proposed\",\"testing\",\"done\"]",
+    "in.byAna": "bool",
+    "in.c": "enum[\"proposed\",\"testing\",\"done\"]",
+    "in.stageFilter": "enum[\"any\",\"proposed\",\"testing\",\"done\"]",
+    "out.done": "int[0..3]",
+    "out.proposed": "int[0..3]",
+    "out.shown": "int[0..3]",
+    "out.testing": "int[0..3]"
+  }
+}

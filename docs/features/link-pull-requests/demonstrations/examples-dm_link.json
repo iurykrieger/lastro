@@ -1,0 +1,139 @@
+{
+  "model": "dm_link",
+  "subject": "dm_link",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "again": "none",
+        "first": "default"
+      },
+      "after": {
+        "count": 1,
+        "firstState": "open",
+        "firstIsFirst": true
+      }
+    },
+    {
+      "input": {
+        "again": "none",
+        "first": "open"
+      },
+      "after": {
+        "count": 1,
+        "firstState": "open",
+        "firstIsFirst": true
+      }
+    },
+    {
+      "input": {
+        "again": "none",
+        "first": "merged"
+      },
+      "after": {
+        "count": 1,
+        "firstState": "merged",
+        "firstIsFirst": true
+      }
+    },
+    {
+      "input": {
+        "again": "none",
+        "first": "closed"
+      },
+      "after": {
+        "count": 1,
+        "firstState": "closed",
+        "firstIsFirst": true
+      }
+    },
+    {
+      "input": {
+        "again": "same",
+        "first": "default"
+      },
+      "after": {
+        "count": 1,
+        "firstState": "merged",
+        "firstIsFirst": true
+      }
+    },
+    {
+      "input": {
+        "again": "same",
+        "first": "open"
+      },
+      "after": {
+        "count": 1,
+        "firstState": "merged",
+        "firstIsFirst": true
+      }
+    },
+    {
+      "input": {
+        "again": "same",
+        "first": "merged"
+      },
+      "after": {
+        "count": 1,
+        "firstState": "merged",
+        "firstIsFirst": true
+      }
+    },
+    {
+      "input": {
+        "again": "same",
+        "first": "closed"
+      },
+      "after": {
+        "count": 1,
+        "firstState": "merged",
+        "firstIsFirst": true
+      }
+    },
+    {
+      "input": {
+        "again": "other",
+        "first": "default"
+      },
+      "after": {
+        "count": 2,
+        "firstState": "open",
+        "firstIsFirst": true
+      }
+    },
+    {
+      "input": {
+        "again": "other",
+        "first": "open"
+      },
+      "after": {
+        "count": 2,
+        "firstState": "open",
+        "firstIsFirst": true
+      }
+    },
+    {
+      "input": {
+        "again": "other",
+        "first": "merged"
+      },
+      "after": {
+        "count": 2,
+        "firstState": "merged",
+        "firstIsFirst": true
+      }
+    },
+    {
+      "input": {
+        "again": "other",
+        "first": "closed"
+      },
+      "after": {
+        "count": 2,
+        "firstState": "closed",
+        "firstIsFirst": true
+      }
+    }
+  ]
+}

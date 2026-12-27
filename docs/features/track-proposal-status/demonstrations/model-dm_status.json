@@ -1,0 +1,13 @@
+{
+  "model": "dm_status",
+  "fields": {
+    "in.draft": "bool",
+    "in.prs": "enum[\"none\",\"open\",\"merged\"]",
+    "out.pending": "bool",
+    "out.sealed": "bool",
+    "out.sealedShown": "bool",
+    "out.showsPrs": "bool",
+    "out.showsRevision": "bool",
+    "out.status": "enum[\"draft\",\"open\",\"other\"]"
+  }
+}

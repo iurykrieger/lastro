@@ -1,0 +1,319 @@
+{
+  "model": "dm_amend",
+  "subject": "dm_amend",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "change": "add",
+        "sealed": false,
+        "status": "open"
+      },
+      "after": {
+        "extracted": true,
+        "sameId": true,
+        "restored": false,
+        "historyCleared": true
+      }
+    },
+    {
+      "input": {
+        "change": "add",
+        "sealed": false,
+        "status": "proved"
+      },
+      "after": {
+        "extracted": true,
+        "sameId": true,
+        "restored": false,
+        "historyCleared": true
+      }
+    },
+    {
+      "input": {
+        "change": "add",
+        "sealed": false,
+        "status": "applied"
+      },
+      "after": {
+        "extracted": true,
+        "sameId": true,
+        "restored": true,
+        "historyCleared": true
+      }
+    },
+    {
+      "input": {
+        "change": "add",
+        "sealed": false,
+        "status": "closed"
+      },
+      "after": {
+        "extracted": false,
+        "sameId": false,
+        "restored": false,
+        "historyCleared": true
+      }
+    },
+    {
+      "input": {
+        "change": "add",
+        "sealed": true,
+        "status": "open"
+      },
+      "after": {
+        "extracted": false,
+        "sameId": false,
+        "restored": false,
+        "historyCleared": true
+      }
+    },
+    {
+      "input": {
+        "change": "add",
+        "sealed": true,
+        "status": "proved"
+      },
+      "after": {
+        "extracted": false,
+        "sameId": false,
+        "restored": false,
+        "historyCleared": true
+      }
+    },
+    {
+      "input": {
+        "change": "add",
+        "sealed": true,
+        "status": "applied"
+      },
+      "after": {
+        "extracted": false,
+        "sameId": false,
+        "restored": false,
+        "historyCleared": false
+      }
+    },
+    {
+      "input": {
+        "change": "add",
+        "sealed": true,
+        "status": "closed"
+      },
+      "after": {
+        "extracted": false,
+        "sameId": false,
+        "restored": false,
+        "historyCleared": true
+      }
+    },
+    {
+      "input": {
+        "change": "modify",
+        "sealed": false,
+        "status": "open"
+      },
+      "after": {
+        "extracted": true,
+        "sameId": true,
+        "restored": false,
+        "historyCleared": true
+      }
+    },
+    {
+      "input": {
+        "change": "modify",
+        "sealed": false,
+        "status": "proved"
+      },
+      "after": {
+        "extracted": true,
+        "sameId": true,
+        "restored": false,
+        "historyCleared": true
+      }
+    },
+    {
+      "input": {
+        "change": "modify",
+        "sealed": false,
+        "status": "applied"
+      },
+      "after": {
+        "extracted": true,
+        "sameId": true,
+        "restored": true,
+        "historyCleared": true
+      }
+    },
+    {
+      "input": {
+        "change": "modify",
+        "sealed": false,
+        "status": "closed"
+      },
+      "after": {
+        "extracted": false,
+        "sameId": false,
+        "restored": false,
+        "historyCleared": true
+      }
+    },
+    {
+      "input": {
+        "change": "modify",
+        "sealed": true,
+        "status": "open"
+      },
+      "after": {
+        "extracted": false,
+        "sameId": false,
+        "restored": false,
+        "historyCleared": true
+      }
+    },
+    {
+      "input": {
+        "change": "modify",
+        "sealed": true,
+        "status": "proved"
+      },
+      "after": {
+        "extracted": false,
+        "sameId": false,
+        "restored": false,
+        "historyCleared": true
+      }
+    },
+    {
+      "input": {
+        "change": "modify",
+        "sealed": true,
+        "status": "applied"
+      },
+      "after": {
+        "extracted": false,
+        "sameId": false,
+        "restored": false,
+        "historyCleared": false
+      }
+    },
+    {
+      "input": {
+        "change": "modify",
+        "sealed": true,
+        "status": "closed"
+      },
+      "after": {
+        "extracted": false,
+        "sameId": false,
+        "restored": false,
+        "historyCleared": true
+      }
+    },
+    {
+      "input": {
+        "change": "remove",
+        "sealed": false,
+        "status": "open"
+      },
+      "after": {
+        "extracted": true,
+        "sameId": true,
+        "restored": false,
+        "historyCleared": true
+      }
+    },
+    {
+      "input": {
+        "change": "remove",
+        "sealed": false,
+        "status": "proved"
+      },
+      "after": {
+        "extracted": true,
+        "sameId": true,
+        "restored": false,
+        "historyCleared": true
+      }
+    },
+    {
+      "input": {
+        "change": "remove",
+        "sealed": false,
+        "status": "applied"
+      },
+      "after": {
+        "extracted": true,
+        "sameId": true,
+        "restored": true,
+        "historyCleared": true
+      }
+    },
+    {
+      "input": {
+        "change": "remove",
+        "sealed": false,
+        "status": "closed"
+      },
+      "after": {
+        "extracted": false,
+        "sameId": false,
+        "restored": false,
+        "historyCleared": true
+      }
+    },
+    {
+      "input": {
+        "change": "remove",
+        "sealed": true,
+        "status": "open"
+      },
+      "after": {
+        "extracted": false,
+        "sameId": false,
+        "restored": false,
+        "historyCleared": true
+      }
+    },
+    {
+      "input": {
+        "change": "remove",
+        "sealed": true,
+        "status": "proved"
+      },
+      "after": {
+        "extracted": false,
+        "sameId": false,
+        "restored": false,
+        "historyCleared": true
+      }
+    },
+    {
+      "input": {
+        "change": "remove",
+        "sealed": true,
+        "status": "applied"
+      },
+      "after": {
+        "extracted": false,
+        "sameId": false,
+        "restored": false,
+        "historyCleared": true
+      }
+    },
+    {
+      "input": {
+        "change": "remove",
+        "sealed": true,
+        "status": "closed"
+      },
+      "after": {
+        "extracted": false,
+        "sameId": false,
+        "restored": false,
+        "historyCleared": true
+      }
+    }
+  ]
+}

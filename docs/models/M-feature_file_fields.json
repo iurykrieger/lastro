@@ -1,0 +1,19 @@
+{
+  "name": "feature_file_fields",
+  "inputs": {
+    "file": {
+      "type": "enum",
+      "values": [
+        "no-language",
+        "with-language",
+        "unknown-field",
+        "missing-field"
+      ]
+    }
+  },
+  "outputs": {
+    "accepted": {
+      "type": "bool"
+    }
+  }
+}

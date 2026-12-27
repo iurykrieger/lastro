@@ -11,6 +11,7 @@ import { fileURLToPath } from "node:url";
 import * as Lastro from "../dist/src/index.js";
 import { openWorkspace } from "../dist/src/workspace.js";
 import { GENERATED_MARK } from "../dist/src/proposal-doc.js";
+import { knownFeatureFields } from "../dist/test/feature-file.js";
 
 const ROOT = fileURLToPath(new URL("../../../", import.meta.url));
 const CLI = join(ROOT, "sdks", "typescript", "dist", "src", "cli.js");
@@ -172,6 +173,15 @@ export function docsDerive({ by, proofSlug }) {
     const files = existsSync(dir) ? readdirSync(dir) : [];
     return { named: files.length === 1 && files[0] === `P-${proofSlug}.F-checkout.json`, numbered: files.some((f) => /PF-\d|F-\d{3}/.test(f)) };
   });
+}
+
+// P-aceitar-idioma-nas-features-do-repositorio I-01: the rule the test of this repository's docs/ applies to each F-<slug>.json.
+export function featureFileFields({ file }) {
+  const feature = { id: "F-x", slug: "x", name: "X", description: "X.", history: [] };
+  if (file === "with-language") feature.language = "pt-BR";
+  if (file === "unknown-field") feature.surfaces = [];
+  if (file === "missing-field") delete feature.description;
+  return { accepted: knownFeatureFields(feature) };
 }
 
 // P-026 I-01, I-04, I-05, I-06, I-08, I-10: this repository's own docs/, migrated once. tracked: of the framework's

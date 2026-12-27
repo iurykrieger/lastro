@@ -14,7 +14,7 @@ public static class ProposalStages
 
     public static readonly IReadOnlyDictionary<string, string> Labels = new Dictionary<string, string>
     {
-        ["proposed"] = "Proposed", ["in-review"] = "In review", ["implementing"] = "Implementing", ["testing"] = "Testing", ["done"] = "Done",
+        ["draft"] = "Draft, iterating", ["proposed"] = "Proposed", ["in-review"] = "In review", ["implementing"] = "Implementing", ["testing"] = "Testing", ["done"] = "Done",
     };
 
     /// <summary>True once anyone reviewed the proposal: an intent reviewed (or sent back after a review), a decision answered, a thread started.</summary>
@@ -38,6 +38,7 @@ public static class ProposalStages
         ProposalStage At(string stage, string? outcome = null) => new(stage, outcome, closed);
         return status switch
         {
+            "draft" => At("draft"),
             "applied" => At("done", "applied"),
             "proved" => At("done", "proved"),
             "proving" => At(p.LastRun is not null ? "testing" : "implementing"),
@@ -50,6 +51,7 @@ public static class ProposalStages
     /// <summary>The stage as one line of text, the current stage marked.</summary>
     public static string Line(ProposalStage s)
     {
+        if (s.Stage == "draft") return $"● {Labels["draft"]} · not ready for review";
         var k = IndexOf(s.Stage);
         var line = string.Join(" › ", All.Select((x, i) => $"{(i < k ? "✓" : i == k ? "●" : "○")} {Labels[x]}{(i == k && s.Outcome is not null ? $" ({s.Outcome})" : "")}"));
         return s.Closed ? $"{line} · closed" : line;

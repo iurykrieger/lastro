@@ -1661,6 +1661,12 @@
           "notRun": [],
           "replacedStillPass": [],
           "unproved": []
+        },
+        "appliedFrom": {
+          "features": [],
+          "added": [
+            "F-charge-shipping"
+          ]
         }
       },
       "stage": {
@@ -2302,6 +2308,36 @@
         "closed": false
       },
       "line": "✓ Proposed › ● In review › ○ Implementing › ○ Testing › ○ Done"
+    },
+    {
+      "name": "a draft, still being discussed",
+      "proposal": {
+        "lastro": "proposal/v1",
+        "id": "P-draft",
+        "slug": "draft",
+        "name": "Orders of 100 or more ship free. Members always ship free. Every other order pays a flat shipping fee of 15.",
+        "description": "",
+        "status": "draft",
+        "submittedBy": "ana",
+        "prose": "Orders of 100 or more ship free. Members always ship free. Every other order pays a flat shipping fee of 15.",
+        "baseline": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "intents": [],
+        "features": [],
+        "decisions": [],
+        "threads": [],
+        "notPromised": [],
+        "policy": {
+          "approvals": 1,
+          "submitterCanApprove": true
+        },
+        "proofs": [],
+        "supersedes": []
+      },
+      "stage": {
+        "stage": "draft",
+        "closed": false
+      },
+      "line": "● Draft, iterating · not ready for review"
     }
   ],
   "steps": [

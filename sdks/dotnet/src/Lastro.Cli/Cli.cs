@@ -24,9 +24,16 @@ public static class Cli
                                                         start a .lastro/ workspace (or add a model to it)
           config language [<tag>]                       print or set the project's language (BCP 47: en-US, pt-BR...);
                                                         Lastro's texts and the AI steps use it
+          draft <prose-file> [--as <submitter>]         keep an idea still being discussed as a draft: its prose only, no
+                                                        intents and no review; again on the same file updates its prose
           propose <prose-file> [--section <heading>] [--as <submitter>] [--proposal <P>]
-                                                        create a proposal and extract its intents against the features;
-                                                        --proposal re-extracts an existing one and keeps its review
+                                                        create a proposal (or make a draft ready) and extract its intents
+                                                        against the features; --proposal re-extracts an existing one and
+                                                        keeps its review. A proposal stays open to amendments until it is
+                                                        sealed; amending an applied one takes its apply back first
+          link <P> <url>... [--state open|merged|closed]
+                                                        link the pull requests that carry the proposal's work, in stack
+                                                        order; --state sets their state. Merged, with none open: sealed
           status [<P>]                                  proposals with their status and stage, or one proposal's intents and pending items
           review <P> --as <name> <action> ...           approve <I..> | approve-all | amend <I> <text> [--kinds ui,logic] [--drop F-a,F-b] | reject <I> <note>
                                                         answer <D> <option> | comment <I|PF|F|prose> <text> | reply <T> <text>
@@ -640,7 +647,18 @@ public static class Cli
         return With(Obj(
             ("proposal", Obj(("id", p.Id), ("slug", p.Slug), ("name", p.Name), ("status", p.Status), ("stage", LastroJson.ToNode(ProposalStages.Of(p))), ("submittedBy", p.SubmittedBy), ("policy", LastroJson.ToNode(p.Policy)), ("approved", p.Hash is not null))),
             ("features", changes), ("intents", intents), ("decisions", decisions), ("threads", threads), ("supersedes", Strings(p.Supersedes)),
-            ("proofs", proofs), ("pending", Strings(pending)), ("ready", pending.Count == 0)), EvidenceOf(p));
+            ("proofs", proofs), ("pending", Strings(pending)), ("ready", p.Status != "draft" && pending.Count == 0)), With(LifecycleOf(p), EvidenceOf(p)));
+    }
+
+    /// <summary>The revision, the changes of the last one, the linked pull requests and the seal (as the TS CLI prints them).</summary>
+    private static JsonObject LifecycleOf(Proposal p)
+    {
+        var o = Obj(("revision", Lifecycle.RevisionOf(p)));
+        if (p.Revisions is { Count: > 0 } revs)
+            o["lastRevision"] = Obj(("added", Strings(revs[^1].Added)), ("changed", Strings(revs[^1].Changed)), ("removed", Strings(revs[^1].Removed)));
+        o["pullRequests"] = LastroJson.ToNode(p.PullRequests ?? []);
+        o["sealed"] = Lifecycle.IsSealed(p);
+        return o;
     }
 
     /// <summary>After a proof run: the snapshots taken, the sign-offs still due and the unexpected changes to accept.</summary>
@@ -887,22 +905,72 @@ public static class Cli
                     if (string.IsNullOrEmpty(submittedBy)) submittedBy = Environment.GetEnvironmentVariable("LASTRO_USER");
                     if (string.IsNullOrEmpty(submittedBy)) submittedBy = "submitter";
                     var warnings = new List<string>();
-                    var p = await Proposals.ExtractAsync(PickAsk(args, ws.Dir), new ProposeInput(id, prose, submittedBy, features, cfg.Review, previous, cfg.Models, warnings)).ConfigureAwait(false);
+                    if (previous is not null && Lifecycle.IsSealed(previous))
+                        throw new ExitException(1, Obj(("status", "sealed"), ("error", $"{previous.Id} is sealed: its pull requests are merged. Write the next change as a new proposal"), ("pullRequests", LastroJson.ToNode(previous.PullRequests))));
+                    if (previous?.Status == "closed") throw new ExitException(1, Obj(("status", "closed"), ("error", $"{previous.Id} is closed: write the next change as a new proposal")));
+                    // Amending an applied proposal: its apply is taken back first, so it is read against the features it changed.
+                    JsonObject? takenBack = null;
+                    if (previous?.Status == "applied")
+                    {
+                        var back = Lifecycle.Unapply(previous, features);
+                        foreach (var fid in back.Removed)
+                            if (features.FirstOrDefault(x => x.Id == fid) is { } gone) ws.RemoveFeature(gone);
+                        foreach (var fid in back.Written) ws.WriteFeature(back.Features.First(u => u.Id == fid));
+                        features = back.Features;
+                        takenBack = Obj(("written", Strings(back.Written)), ("removed", Strings(back.Removed)));
+                        // Written at once: if the extraction waits for an answer, the next run finds it taken back already.
+                        ws.WriteProposal(back.Proposal);
+                        previous = back.Proposal;
+                    }
+                    // Extracting a draft is its first review: nothing of the draft is carried, its id and slug stay.
+                    var carried = previous?.Status == "draft" ? null : previous;
+                    var p = await Proposals.ExtractAsync(PickAsk(args, ws.Dir), new ProposeInput(id, prose, submittedBy, features, cfg.Review, carried, cfg.Models, warnings)).ConfigureAwait(false);
                     if (previous is null && all.Any(x => x.Id == p.Id))
                         throw new ExitException(2, Obj(("error", $"{p.Id} already exists: a proposal's slug is unique; re-extract it with --proposal {p.Id} or name this one differently")));
-                    if (previous is not null)
+                    if (carried is not null)
                     {
-                        p = Proposals.CarryReview(previous, p);
+                        p = Proposals.CarryReview(carried, p);
                         // Every review carried over and nothing waits: the reviewer's approval stands, bound to the current features.
                         if (Proposals.Pending(p).Count == 0 && string.IsNullOrEmpty(p.Hash)) p = Proposals.Approve(p, features);
-                        p.Slug = previous.Slug; // slugs are stable
                     }
+                    if (previous is not null) p.Slug = previous.Slug; // slugs are stable
                     else if (named.Success) p.Slug = Proposals.SlugOfId(named.Groups[1].Value); // the file's name is the proposal's slug
+                    if (previous?.PullRequests is { } prs) p.PullRequests = LastroJson.Clone(prs);
+                    p = Lifecycle.WithRevision(previous, p, DateTime.UtcNow.ToString("yyyy-MM-dd'T'HH:mm:ss.fff'Z'", CultureInfo.InvariantCulture));
                     p.Language = Languages.Recorded(ws.Language().Ai); // what its texts were written in (P-022)
                     ws.WriteProposal(p);
                     var body = With(Obj(("status", "proposed"), ("file", ws.ProposalPath(p, ".json"))), Summary(p, features));
+                    if (takenBack is not null) body["takenBack"] = takenBack;
                     if (warnings.Count > 0) body["warnings"] = Strings(warnings);
                     return (Proposals.Pending(p).Count == 0 ? 0 : 1, body);
+                }
+                case "draft":
+                {
+                    var cfg = ws.Config();
+                    if (rest.Count == 0) throw new ExitException(2, Obj(("error", "draft needs a prose file")));
+                    var proseFile = Path.GetFullPath(rest[0]);
+                    var prose = ProposalDoc.ProseOf(File.ReadAllText(proseFile));
+                    var slug = Lifecycle.DraftSlug(prose, Path.GetDirectoryName(proseFile) == ws.Doc("proposals") ? Path.GetFileName(proseFile) : null);
+                    var previous = ws.All().FirstOrDefault(x => x.Slug == slug);
+                    var submittedBy = args.Flags.GetValueOrDefault("as") ?? previous?.SubmittedBy;
+                    if (string.IsNullOrEmpty(submittedBy)) submittedBy = Environment.GetEnvironmentVariable("LASTRO_USER");
+                    if (string.IsNullOrEmpty(submittedBy)) submittedBy = "submitter";
+                    var p = Lifecycle.Draft(prose, slug, submittedBy, ws.Features(), cfg.Review, previous);
+                    p.Language = Languages.Recorded(ws.Language().Ai);
+                    ws.WriteProposal(p);
+                    var md = ws.ProposalPath(p, ".md");
+                    return (0, Obj(("status", previous is null ? "drafted" : "draft-updated"), ("file", ws.ProposalPath(p, ".json")), ("prose", md),
+                        ("proposal", Obj(("id", p.Id), ("slug", p.Slug), ("name", p.Name), ("status", p.Status), ("stage", LastroJson.ToNode(ProposalStages.Of(p))))),
+                        ("next", $"lastro propose {md} once the plan is formal")));
+                }
+                case "link":
+                {
+                    if (rest.Count < 2) throw new ExitException(2, Obj(("error", "link needs a proposal and at least one pull request url"), ("usage", Usage)));
+                    var state = args.Flags.GetValueOrDefault("state");
+                    if (state is not null && state is not ("open" or "merged" or "closed")) throw new ExitException(2, Obj(("error", $"unknown state {state}: open, merged or closed")));
+                    var p = Lifecycle.Link(ws.Proposal(rest[0]), [.. rest.Skip(1)], state);
+                    ws.WriteProposal(p);
+                    return (0, Obj(("status", "linked"), ("proposal", p.Id), ("pullRequests", LastroJson.ToNode(p.PullRequests)), ("sealed", Lifecycle.IsSealed(p))));
                 }
                 case "explore":
                 {

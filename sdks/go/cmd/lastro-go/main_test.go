@@ -271,6 +271,21 @@ for await (const line of createInterface({ input: process.stdin })) process.stdo
 	_, b = goCLI(t, ws, "map", "P-shipping-fee")
 	same("the feature map", a, b)
 
+	// P-iterate-on-drafts-and-amend-until-merged: a draft and its linked pull requests read the same in both CLIs.
+	os.WriteFile(filepath.Join(dir, "idea.md"), []byte("# Gift wrapping\n\nMaybe it is free for members.\n"), 0o644)
+	_, a = ts("draft", filepath.Join(dir, "idea.md"), "--as", "ana")
+	_, b = goCLI(t, ws, "draft", filepath.Join(dir, "idea.md"), "--as", "ana")
+	a["status"], b["status"] = "", ""
+	same("draft", a, b)
+	_, a = ts("link", "P-gift-wrapping", "https://example.com/pr/1", "https://example.com/pr/2")
+	_, b = goCLI(t, ws, "link", "P-gift-wrapping", "https://example.com/pr/1", "--state", "merged")
+	_, a = ts("status", "P-gift-wrapping")
+	_, b = goCLI(t, ws, "status", "P-gift-wrapping")
+	same("status of a draft with pull requests", a, b)
+	if code, _ := goCLI(t, ws, "review", "P-gift-wrapping", "--as", "ana", "approve-all"); code != 2 {
+		t.Fatal("Go reviewed a draft")
+	}
+
 	// Go reviews what the TS CLI proposed; the TS CLI sees the approval as valid (same hash).
 	goCLI(t, ws, "review", "P-shipping-fee", "--as", "ana", "answer", "D1", "1")
 	if _, body := goCLI(t, ws, "review", "P-shipping-fee", "--as", "ana", "approve-all"); body["proposal"].(map[string]any)["approved"] != true {

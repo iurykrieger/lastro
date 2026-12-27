@@ -31,9 +31,16 @@ export function CliOverview() {
                                                 start a .lastro/ workspace (or add a model to it)
   config language [<tag>]                       print or set the project's language (BCP 47: en-US, pt-BR...);
                                                 Lastro's texts and the AI steps use it
+  draft <prose-file> [--as <submitter>]         keep an idea still being discussed as a draft: its prose only, no
+                                                intents and no review; again on the same file updates its prose
   propose <prose-file> [--section <heading>] [--as <submitter>] [--proposal <P>]
-                                                create a proposal and extract its intents against the features;
-                                                --proposal re-extracts an existing one and keeps its review
+                                                create a proposal (or make a draft ready) and extract its intents
+                                                against the features; --proposal re-extracts an existing one and
+                                                keeps its review. A proposal stays open to amendments until it is
+                                                sealed; amending an applied one takes its apply back first
+  link <P> <url>... [--state open|merged|closed]
+                                                link the pull requests that carry the proposal's work, in stack
+                                                order; --state sets their state. Merged, with none open: sealed
   scan [--scope <paths>] [--max-commits N] [--since <date>]
                                                 read the repository (files, tests, commits) without an LLM:
                                                 its size, areas and the scopes a bootstrap can be split into
@@ -162,6 +169,29 @@ export function CliOverview() {
         workspace's models and their fields, and a view the SDK drops is reported under <C>warnings</C>.
       </P>
       <Code lang="bash" code={`$ lastro propose docs/proposals/P-shipping-fee.md --as ana   # the file names the proposal`} />
+      <P>
+        Every extraction adds a numbered revision to the proposal (its time, submitter, prose and the intents it added, changed and removed); <C>status</C> shows the current
+        one as <C>revision</C>. A proposal is amended this way, under the same id, until it is sealed. Amending an applied proposal first takes its apply back: the
+        features it changed return to what they were, and it applies again once its proofs pass. A sealed or closed proposal is refused (exit 1): the next change is a new proposal.
+      </P>
+
+      <H2>draft</H2>
+      <P>
+        Keeps an idea that is still being discussed as a draft: <C>P-&lt;slug&gt;</C>, its slug from the file's name in <C>docs/proposals/</C> or its first heading, with its
+        prose only. No intents, no AI step and nothing to review: <C>review</C> on a draft exits 2, and the plugin never opens the review UI for one. Run <C>draft</C> on the
+        same file again to update its prose. Once the plan is formal, <C>propose</C> on its file extracts the intents under the same id, and its review starts.
+      </P>
+      <Code lang="bash" code={`$ lastro draft docs/proposals/P-gift-wrapping.md --as ana   # status draft, stage draft`} />
+
+      <H2>link</H2>
+      <P>
+        Links the pull requests that carry a proposal's work, in stack order (a pull request already linked keeps its place). <C>--state</C> sets the state of each one
+        named: <C>open</C> (the default for a new link), <C>merged</C> or <C>closed</C>; any other state, or no url, exits 2. Once at least one is merged and none is open,
+        the proposal is <em>sealed</em>: <C>status</C> says so (<C>sealed</C>, with <C>pullRequests</C>), and the receipt lists them with the revision. The plugin links the
+        pull request a successful <C>gh pr create</C> opens, and reads their states again with <C>gh</C>.
+      </P>
+      <Code lang="bash" code={`$ lastro link P-shipping-fee https://github.com/acme/shop/pull/41 https://github.com/acme/shop/pull/42
+$ lastro link P-shipping-fee https://github.com/acme/shop/pull/41 --state merged`} />
 
       <H2>status</H2>
       <P>Without a proposal: the features, their proofs, the unproved ones and every proposal with its status and its <A to="concepts/proposals">stage</A>. With one: its stage, its intents, approvals, decisions, threads and what is pending. Exit 0 means nothing is pending.</P>

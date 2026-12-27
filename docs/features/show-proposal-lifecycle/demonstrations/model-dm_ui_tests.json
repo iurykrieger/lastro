@@ -1,0 +1,7 @@
+{
+  "model": "dm_ui_tests",
+  "fields": {
+    "in.test": "enum[\"draft-label-and-count\",\"draft-page\",\"revisions-panel\",\"prose-compare\",\"new-in-revision\",\"pull-requests\"]",
+    "out.present": "bool"
+  }
+}

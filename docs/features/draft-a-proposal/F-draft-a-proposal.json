@@ -1,0 +1,10 @@
+{
+  "id": "F-draft-a-proposal",
+  "slug": "draft-a-proposal",
+  "name": "Iterate on a draft without review",
+  "description": "lastro draft <prose-file> (in the TypeScript, Go and .NET CLIs) records an idea still being discussed as a proposal with status draft: the slug from the prose's first heading, the prose, and no intents, decisions or proofs. Running it again on the same file updates the draft's prose only. A draft is never extracted and accepts no review action; the plugin never starts the review UI for it and never tells the agent to wait for the user, so the agent keeps iterating with the user in the conversation. When a formal plan exists (accepted in plan mode, settled by the user) or code must be written, lastro propose on the draft's prose file extracts its intents under the draft's id and slug and moves it to open, and the review goes on as for any proposal: the plugin opens the review UI and the agent waits.",
+  "history": [
+    "P-iterate-on-drafts-and-amend-until-merged"
+  ],
+  "language": "pt-BR"
+}

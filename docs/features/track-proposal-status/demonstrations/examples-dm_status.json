@@ -1,0 +1,91 @@
+{
+  "model": "dm_status",
+  "subject": "dm_status",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "draft": false,
+        "prs": "none"
+      },
+      "after": {
+        "status": "open",
+        "pending": true,
+        "showsRevision": true,
+        "showsPrs": false,
+        "sealedShown": true,
+        "sealed": false
+      }
+    },
+    {
+      "input": {
+        "draft": false,
+        "prs": "open"
+      },
+      "after": {
+        "status": "open",
+        "pending": true,
+        "showsRevision": true,
+        "showsPrs": true,
+        "sealedShown": true,
+        "sealed": false
+      }
+    },
+    {
+      "input": {
+        "draft": false,
+        "prs": "merged"
+      },
+      "after": {
+        "status": "open",
+        "pending": true,
+        "showsRevision": true,
+        "showsPrs": true,
+        "sealedShown": true,
+        "sealed": true
+      }
+    },
+    {
+      "input": {
+        "draft": true,
+        "prs": "none"
+      },
+      "after": {
+        "status": "draft",
+        "pending": false,
+        "showsRevision": false,
+        "showsPrs": false,
+        "sealedShown": true,
+        "sealed": false
+      }
+    },
+    {
+      "input": {
+        "draft": true,
+        "prs": "open"
+      },
+      "after": {
+        "status": "draft",
+        "pending": false,
+        "showsRevision": false,
+        "showsPrs": true,
+        "sealedShown": true,
+        "sealed": false
+      }
+    },
+    {
+      "input": {
+        "draft": true,
+        "prs": "merged"
+      },
+      "after": {
+        "status": "draft",
+        "pending": false,
+        "showsRevision": false,
+        "showsPrs": true,
+        "sealedShown": true,
+        "sealed": true
+      }
+    }
+  ]
+}

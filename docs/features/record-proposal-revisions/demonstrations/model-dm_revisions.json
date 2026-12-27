@@ -1,0 +1,11 @@
+{
+  "model": "dm_revisions",
+  "fields": {
+    "in.edit": "enum[\"none\",\"add\",\"change\",\"remove\"]",
+    "out.added": "int[0..1]",
+    "out.changed": "int[0..1]",
+    "out.count": "int[0..3]",
+    "out.firstKept": "bool",
+    "out.removed": "int[0..1]"
+  }
+}

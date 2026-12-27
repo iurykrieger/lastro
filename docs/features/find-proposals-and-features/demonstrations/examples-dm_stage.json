@@ -1,0 +1,43 @@
+{
+  "model": "dm_stage",
+  "subject": "dm_stage",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "status": "draft"
+      },
+      "after": {
+        "stage": "draft",
+        "draftLabel": true
+      }
+    },
+    {
+      "input": {
+        "status": "open"
+      },
+      "after": {
+        "stage": "proposed",
+        "draftLabel": false
+      }
+    },
+    {
+      "input": {
+        "status": "approved"
+      },
+      "after": {
+        "stage": "implementing",
+        "draftLabel": false
+      }
+    },
+    {
+      "input": {
+        "status": "applied"
+      },
+      "after": {
+        "stage": "done",
+        "draftLabel": false
+      }
+    }
+  ]
+}

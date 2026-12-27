@@ -69,6 +69,7 @@ import { exploreMachine, mermaidStatechart, statechart, tableStep, type MachineC
 import { commandSolver } from "./solver.js";
 import { buildBundle, bundleFileName, bundleText, checkBundle, type ProposalBundle } from "./bundle.js";
 import { demonstrate, demonstrationFolder, skipDemonstrations } from "./demonstrate.js";
+import { draftProposal, draftSlug, isSealed, linkPullRequests, revisionOf, unapplyProposal, withRevision } from "./lifecycle.js";
 
 class Exit extends Error {
   constructor(
@@ -86,9 +87,16 @@ const USAGE = `lastro <command> [options]
   config [<key> [<value>]]                      print the configuration of .lastro.yaml, or one key, or set one:
                                                 language (BCP 47: en-US, pt-BR...), review.approvals, review.submitterCanApprove,
                                                 proofs.enforcement (required, warn, none)
+  draft <prose-file> [--as <submitter>]         keep an idea still being discussed as a draft: its prose only, no
+                                                intents and no review; again on the same file updates its prose
   propose <prose-file> [--section <heading>] [--as <submitter>] [--proposal <P>]
-                                                create a proposal and extract its intents against the features;
-                                                --proposal re-extracts an existing one and keeps its review
+                                                create a proposal (or make a draft ready) and extract its intents
+                                                against the features; --proposal re-extracts an existing one and
+                                                keeps its review. A proposal stays open to amendments until it is
+                                                sealed; amending an applied one takes its apply back first
+  link <P> <url>... [--state open|merged|closed]
+                                                link the pull requests that carry the proposal's work, in stack
+                                                order; --state sets their state. Merged, with none open: sealed
   scan [--scope <paths>] [--max-commits N] [--since <date>]
                                                 read the repository (files, tests, commits) without an LLM:
                                                 its size, areas and the scopes a bootstrap can be split into
@@ -300,7 +308,11 @@ export function summary(p: Proposal, features: Feature[]) {
     supersedes: p.supersedes,
     proofs: p.proofs.map((x) => ({ id: x.id, intent: x.intent, feature: x.feature, kind: x.check.kind, description: x.description, status: x.status, ...(x.replaces ? { replaces: x.replaces } : {}) })),
     pending,
-    ready: pending.length === 0,
+    ready: p.status !== "draft" && pending.length === 0,
+    revision: revisionOf(p),
+    ...(p.revisions?.length ? { lastRevision: { added: p.revisions.at(-1)!.added, changed: p.revisions.at(-1)!.changed, removed: p.revisions.at(-1)!.removed } } : {}),
+    pullRequests: p.pullRequests ?? [],
+    sealed: isSealed(p),
     ...evidenceOf(p),
   };
 }
@@ -605,23 +617,66 @@ async function run(argv: string[], emit?: Emit): Promise<{ code: number; body: R
         const proseFile = resolve(rest[0]);
         const named = dirname(proseFile) === ws.doc("proposals") ? basename(proseFile).match(/^(P-[a-z0-9]+(?:-[a-z0-9]+)*)\.md$/) : null;
         const existing = named ? ws.proposals().find((p) => p.id === named[1]) : undefined;
-        const previous = args.flags.proposal ? ws.proposal(args.flags.proposal) : existing;
+        let previous = args.flags.proposal ? ws.proposal(args.flags.proposal) : existing;
         const id = previous?.id ?? named?.[1];
         const submittedBy = args.flags.as ?? previous?.submittedBy ?? process.env.LASTRO_USER ?? "submitter";
         const warnings: string[] = [];
-        let p = await extractProposal(await pickAsk(args, ws.dir), { ...(id ? { id } : {}), prose, submittedBy, features, policy: cfg.review, previous, models: cfg.models, warnings });
+        if (previous && isSealed(previous)) throw new Exit(1, { status: "sealed", error: `${previous.id} is sealed: its pull requests are merged. Write the next change as a new proposal`, pullRequests: previous.pullRequests });
+        if (previous?.status === "closed") throw new Exit(1, { status: "closed", error: `${previous.id} is closed: write the next change as a new proposal` });
+        // Amending an applied proposal: its apply is taken back first, so it is read against the features it changed.
+        let takenBack: { written: string[]; removed: string[] } | undefined;
+        if (previous?.status === "applied") {
+          const back = unapplyProposal(previous, features);
+          for (const fid of back.removed) {
+            const u = features.find((x) => x.id === fid);
+            if (u) ws.removeFeature(u);
+          }
+          for (const fid of back.written) ws.writeFeature(back.features.find((u) => u.id === fid)!);
+          features.splice(0, features.length, ...back.features);
+          takenBack = { written: back.written, removed: back.removed };
+          // Written at once: if the extraction waits for an answer, the next run finds it taken back already.
+          ws.writeProposal(back.proposal);
+          previous = back.proposal;
+        }
+        // Extracting a draft is its first review: nothing of the draft is carried, its id and slug stay.
+        const carried = previous?.status === "draft" ? undefined : previous;
+        let p = await extractProposal(await pickAsk(args, ws.dir), { ...(id ? { id } : {}), prose, submittedBy, features, policy: cfg.review, previous: carried, models: cfg.models, warnings });
         if (!previous && ws.proposals().some((x) => x.id === p.id)) throw new Exit(2, { error: `${p.id} already exists: a proposal's slug is unique; re-extract it with --proposal ${p.id} or name this one differently` });
-        if (previous) p = carryProposalReview(previous, p);
+        if (carried) p = carryProposalReview(carried, p);
         // Every review carried over and nothing waits: the reviewer's approval stands, bound to the current features.
-        if (previous && !pendingProposal(p).length && !p.hash) p = approveProposal(p, features);
+        if (carried && !pendingProposal(p).length && !p.hash) p = approveProposal(p, features);
         if (previous) p.slug = previous.slug; // slugs are stable
+        if (previous?.pullRequests) p.pullRequests = structuredClone(previous.pullRequests);
         else if (named) p.slug = slugOfId(named[1]!); // the file's name is the proposal's slug
+        p = withRevision(previous, p, new Date().toISOString());
         withLanguage(p, ws.language().ai); // what its texts were written in (P-022)
         ws.writeProposal(p);
         p = await snapshotSide(ws, cfg, args, p, features, "before");
         ws.writeProposal(p);
         const s = summary(p, features);
-        return { code: s.ready ? 0 : 1, body: { status: "proposed", file: ws.proposalPath(p), ...s, ...(warnings.length ? { warnings } : {}), ...(p.snapshots?.length ? { snapshots: p.snapshots.length } : {}) } };
+        return { code: s.ready ? 0 : 1, body: { status: "proposed", file: ws.proposalPath(p), ...s, ...(takenBack ? { takenBack } : {}), ...(warnings.length ? { warnings } : {}), ...(p.snapshots?.length ? { snapshots: p.snapshots.length } : {}) } };
+      }
+      case "draft": {
+        const cfg = ws.config();
+        if (!rest[0]) throw new Exit(2, { error: "draft needs a prose file" });
+        const proseFile = resolve(rest[0]);
+        const prose = proseOf(readFileSync(proseFile, "utf8"));
+        const inDocs = dirname(proseFile) === ws.doc("proposals");
+        const slug = draftSlug(prose, inDocs ? basename(proseFile) : undefined);
+        const previous = ws.proposals().find((x) => x.slug === slug);
+        const submittedBy = args.flags.as ?? previous?.submittedBy ?? process.env.LASTRO_USER ?? "submitter";
+        const p = draftProposal({ prose, slug, submittedBy, features: ws.features(), policy: cfg.review, ...(previous ? { previous } : {}) });
+        withLanguage(p, ws.language().ai);
+        ws.writeProposal(p);
+        return { code: 0, body: { status: previous ? "draft-updated" : "drafted", file: ws.proposalPath(p), prose: ws.proposalPath(p, ".md"), proposal: { id: p.id, slug: p.slug, name: p.name, status: p.status, stage: proposalStage(p) }, next: `lastro propose ${ws.proposalPath(p, ".md")} once the plan is formal` } };
+      }
+      case "link": {
+        const [ref, ...urls] = rest;
+        if (!ref || !urls.length) throw new Exit(2, { error: "link needs a proposal and at least one pull request url", usage: USAGE });
+        if (args.flags.state !== undefined && !["open", "merged", "closed"].includes(args.flags.state)) throw new Exit(2, { error: `unknown state ${args.flags.state}: open, merged or closed` });
+        const p = linkPullRequests(ws.proposal(ref), urls, args.flags.state);
+        ws.writeProposal(p);
+        return { code: 0, body: { status: "linked", proposal: p.id, pullRequests: p.pullRequests, sealed: isSealed(p) } };
       }
       case "map": {
         const features = ws.features();

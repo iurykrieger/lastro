@@ -1,0 +1,37 @@
+{
+  "model": "dm_receipt",
+  "subject": "dm_receipt",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "prs": 0
+      },
+      "after": {
+        "namesRevision": true,
+        "listsPrs": false,
+        "inOrder": true
+      }
+    },
+    {
+      "input": {
+        "prs": 1
+      },
+      "after": {
+        "namesRevision": true,
+        "listsPrs": true,
+        "inOrder": true
+      }
+    },
+    {
+      "input": {
+        "prs": 2
+      },
+      "after": {
+        "namesRevision": true,
+        "listsPrs": true,
+        "inOrder": true
+      }
+    }
+  ]
+}

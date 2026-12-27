@@ -62,6 +62,8 @@ export async function translatedReview({ action, translated }) {
   const [here, plain] = await Promise.all([reviewed(action, translated), reviewed(action, false)]);
   const notes = here.readInTranslation ?? [];
   const { readInTranslation: _, ...rest } = here;
+  // Two runs are never at the same instant: the time each revision was recorded at (P-023) is left out.
+  for (const r of [...(rest.revisions ?? []), ...(plain.revisions ?? [])]) delete r.at;
   return {
     sameAsWithout: JSON.stringify(rest) === JSON.stringify(plain),
     noted: notes.length,

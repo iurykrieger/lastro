@@ -6,7 +6,7 @@ import "strings"
 var ProposalStages = []string{"proposed", "in-review", "implementing", "testing", "done"}
 
 // StageLabels name the stages for people.
-var StageLabels = map[string]string{"proposed": "Proposed", "in-review": "In review", "implementing": "Implementing", "testing": "Testing", "done": "Done"}
+var StageLabels = map[string]string{"draft": "Draft, iterating", "proposed": "Proposed", "in-review": "In review", "implementing": "Implementing", "testing": "Testing", "done": "Done"}
 
 // ProposalStage is where a proposal is: its stage, how a Done proposal ended ("proved" or "applied"), and whether it
 // was closed at that stage.
@@ -55,6 +55,8 @@ func ProposalStageOf(p Proposal) ProposalStage {
 		return ProposalStage{Stage: stage, Outcome: outcome, Closed: closed}
 	}
 	switch status {
+	case "draft":
+		return at("draft", "")
 	case "applied":
 		return at("done", "applied")
 	case "proved":
@@ -86,6 +88,9 @@ func stageIndex(s string) int {
 
 // StageLine is the stage as one line of text, the current stage marked.
 func StageLine(s ProposalStage) string {
+	if s.Stage == "draft" {
+		return "● " + StageLabels["draft"] + " · not ready for review"
+	}
 	k := stageIndex(s.Stage)
 	parts := make([]string, len(ProposalStages))
 	for i, x := range ProposalStages {

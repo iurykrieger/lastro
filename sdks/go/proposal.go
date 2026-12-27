@@ -537,6 +537,12 @@ type Proposal struct {
 	Language string `json:"language,omitempty"`
 	// ReadInTranslation lists the reviewers who read it in translation (P-022). Outside the reviewed core.
 	ReadInTranslation []TranslatedRead `json:"readInTranslation,omitempty"`
+	// PullRequests carry its work, in stack order (`lastro link`). Outside the reviewed core.
+	PullRequests []PullRequestLink `json:"pullRequests,omitempty"`
+	// Revisions are every extraction since it left draft, oldest first. Outside the reviewed core.
+	Revisions []Revision `json:"revisions,omitempty"`
+	// AppliedFrom is set by apply: what it replaced, so an amendment can take the apply back. Outside the reviewed core.
+	AppliedFrom *AppliedFrom `json:"appliedFrom,omitempty"`
 	// AppliedWith is set when it was applied with proofs that had not passed: the enforcement level then and those proofs.
 	AppliedWith *AppliedWith `json:"appliedWith,omitempty"`
 }
@@ -1385,7 +1391,7 @@ func IsProposalApproved(p Proposal) bool {
 
 // WithStatus sets the status that follows from the proposal's content (applied and closed are kept).
 func WithStatus(p Proposal) Proposal {
-	if p.Status == "applied" || p.Status == "closed" {
+	if p.Status == "applied" || p.Status == "closed" || p.Status == "draft" {
 		return p
 	}
 	if IsProposalApproved(p) {
@@ -1440,6 +1446,8 @@ func ReviewProposal(p Proposal, reviewer string) *ProposalReview {
 	r := &ProposalReview{p: clone(p), reviewer: reviewer}
 	if p.Status == "applied" || p.Status == "closed" {
 		r.err = fmt.Errorf("%s is %s", p.ID, p.Status)
+	} else if p.Status == "draft" {
+		r.err = fmt.Errorf("%s is a draft: nothing to review until `lastro propose` extracts it", p.ID)
 	} else if reviewer == "" {
 		r.err = fmt.Errorf("review needs the reviewer's name")
 	}
@@ -2919,6 +2927,7 @@ func ApplyProposal(p Proposal, features []Feature, enforcement ...string) (Appli
 	if len(unpassed) > 0 {
 		next.AppliedWith = &AppliedWith{level, unpassed}
 	}
+	next.AppliedFrom = appliedFromOf(features, written, removed)
 	return Applied{Proposal: next, Features: out, Written: written, Removed: removed, Baseline: BaselineOf(out), Unpassed: unpassed}, nil
 }
 
@@ -3017,6 +3026,19 @@ var verdictMark = map[string]string{"proved": "✅ proved", "evidenced": "🟡 e
 // RenderProposalReceipt is the Markdown receipt: the feature diff, proofs gained and replaced, regressions.
 // Same text as the TS SDK's renderProposalReceipt.
 // RenderProposalReceipt renders the receipt; models (optional) give the proofs' labels.
+// receiptLifecycle is the receipt's lines on the revision the proofs ran on and the pull requests, in stack order.
+func receiptLifecycle(p Proposal) []string {
+	L := []string{fmt.Sprintf("Revision: **%d**", RevisionOf(p))}
+	if len(p.PullRequests) > 0 {
+		prs := []string{}
+		for k, x := range p.PullRequests {
+			prs = append(prs, fmt.Sprintf("%d. %s (%s)", k+1, x.URL, x.State))
+		}
+		L = append(L, "Pull requests: "+strings.Join(prs, " · "))
+	}
+	return append(L, "")
+}
+
 func RenderProposalReceipt(p Proposal, features []Feature, models ...map[string]Model) string {
 	var known map[string]Model
 	if len(models) > 0 {
@@ -3026,7 +3048,9 @@ func RenderProposalReceipt(p Proposal, features []Feature, models ...map[string]
 	if p.Hash != "" {
 		approval = " · approval `" + p.Hash + "`"
 	}
-	L := []string{"# Receipt: " + p.ID + " " + p.Name, "", fmt.Sprintf("Status: **%s** · submitted by %s · baseline `%s`%s", p.Status, p.SubmittedBy, p.Baseline, approval), "", p.Description, ""}
+	L := []string{"# Receipt: " + p.ID + " " + p.Name, "", fmt.Sprintf("Status: **%s** · submitted by %s · baseline `%s`%s", p.Status, p.SubmittedBy, p.Baseline, approval), ""}
+	L = append(L, receiptLifecycle(p)...)
+	L = append(L, p.Description, "")
 	if p.AppliedWith != nil {
 		L = append(append(L, AppliedWithLines(*p.AppliedWith)...), "")
 	}

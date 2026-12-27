@@ -1,0 +1,5 @@
+{
+  "name": "dm_plan",
+  "module": "./plugins/lastro/subjects/drafts.mjs",
+  "export": "plan"
+}

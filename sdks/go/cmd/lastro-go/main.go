@@ -50,9 +50,16 @@ const usage = `lastro-go <command> [options]
   config [<key> [<value>]]                      print the configuration of .lastro.yaml, or one key, or set one:
                                                 language (BCP 47: en-US, pt-BR...), review.approvals, review.submitterCanApprove,
                                                 proofs.enforcement (required, warn, none)
+  draft <prose-file> [--as <submitter>]         keep an idea still being discussed as a draft: its prose only, no
+                                                intents and no review; again on the same file updates its prose
   propose <prose-file> [--section <heading>] [--as <submitter>] [--proposal <P>]
-                                                create a proposal and extract its intents against the features;
-                                                --proposal re-extracts an existing one and keeps its review
+                                                create a proposal (or make a draft ready) and extract its intents
+                                                against the features; --proposal re-extracts an existing one and
+                                                keeps its review. A proposal stays open to amendments until it is
+                                                sealed; amending an applied one takes its apply back first
+  link <P> <url>... [--state open|merged|closed]
+                                                link the pull requests that carry the proposal's work, in stack
+                                                order; --state sets their state. Merged, with none open: sealed
   status [<P>]                                  proposals with their status and stage, or one proposal's intents and pending items
   review <P> --as <name> <action> ...           approve <I..> | approve-all | amend <I> <text> [--kinds ui,logic] [--drop F-a,F-b] | reject <I> <note>
                                                 answer <D> <option> | comment <I|PF|F|prose> <text> | reply <T> <text>
@@ -1142,8 +1149,18 @@ func summary(p lastro.Proposal, features []lastro.Feature) []kv {
 	return append([]kv{
 		{"proposal", obj{{"id", p.ID}, {"slug", p.Slug}, {"name", p.Name}, {"status", p.Status}, {"stage", lastro.ProposalStageOf(p)}, {"submittedBy", p.SubmittedBy}, {"policy", p.Policy}, {"approved", p.Hash != ""}}},
 		{"features", changes}, {"intents", intents}, {"decisions", decisions}, {"threads", threads}, {"supersedes", nonNil(p.Supersedes)},
-		{"proofs", proofs}, {"pending", nonNil(pending)}, {"ready", len(pending) == 0},
-	}, evidenceOf(p)...)
+		{"proofs", proofs}, {"pending", nonNil(pending)}, {"ready", p.Status != "draft" && len(pending) == 0},
+	}, append(lifecycleOf(p), evidenceOf(p)...)...)
+}
+
+// lifecycleOf is the revision, the changes of the last one, the linked pull requests and the seal (as the TS CLI prints them).
+func lifecycleOf(p lastro.Proposal) []kv {
+	out := []kv{{"revision", lastro.RevisionOf(p)}}
+	if n := len(p.Revisions); n > 0 {
+		last := p.Revisions[n-1]
+		out = append(out, kv{"lastRevision", obj{{"added", nonNil(last.Added)}, {"changed", nonNil(last.Changed)}, {"removed", nonNil(last.Removed)}}})
+	}
+	return append(out, kv{"pullRequests", nonNil(p.PullRequests)}, kv{"sealed", lastro.IsSealed(p)})
 }
 
 // evidenceOf is what a proof run leaves to review: the snapshots taken, the sign-offs due and the unexpected changes.
@@ -1671,6 +1688,48 @@ func dispatch(ctx context.Context, a args, emit emitter) (int, obj, error) {
 		if submittedBy == "" {
 			submittedBy = "submitter"
 		}
+		if previous != nil && lastro.IsSealed(*previous) {
+			return 0, nil, fail(1, kv{"status", "sealed"}, kv{"error", previous.ID + " is sealed: its pull requests are merged. Write the next change as a new proposal"}, kv{"pullRequests", previous.PullRequests})
+		}
+		if previous != nil && previous.Status == "closed" {
+			return 0, nil, fail(1, kv{"status", "closed"}, kv{"error", previous.ID + " is closed: write the next change as a new proposal"})
+		}
+		// Amending an applied proposal: its apply is taken back first, so it is read against the features it changed.
+		var takenBack obj
+		if previous != nil && previous.Status == "applied" {
+			back, restored, written, removed, err := lastro.UnapplyProposal(*previous, features)
+			if err != nil {
+				return 0, nil, err
+			}
+			for _, fid := range removed {
+				for _, u := range features {
+					if u.ID == fid {
+						ws.removeFeature(u)
+					}
+				}
+			}
+			for _, fid := range written {
+				for _, u := range restored {
+					if u.ID == fid {
+						if err := ws.writeFeature(u); err != nil {
+							return 0, nil, err
+						}
+					}
+				}
+			}
+			features = restored
+			takenBack = obj{{"written", written}, {"removed", removed}}
+			// Written at once: if the extraction waits for an answer, the next run finds it taken back already.
+			if err := ws.writeProposal(back); err != nil {
+				return 0, nil, err
+			}
+			previous = &back
+		}
+		// Extracting a draft is its first review: nothing of the draft is carried, its id and slug stay.
+		carried := previous
+		if previous != nil && previous.Status == "draft" {
+			carried = nil
+		}
 		ask, err := pickAsk(a, ws.dir)
 		if err != nil {
 			return 0, nil, err
@@ -1680,7 +1739,7 @@ func dispatch(ctx context.Context, a args, emit emitter) (int, obj, error) {
 			return 0, nil, err
 		}
 		warnings := []string{}
-		p, err := lastro.ExtractProposal(ctx, ask, lastro.ProposeInput{ID: id, Prose: prose, SubmittedBy: submittedBy, Features: features, Policy: cfg.review, Previous: previous, Models: cfg.models, Warnings: &warnings})
+		p, err := lastro.ExtractProposal(ctx, ask, lastro.ProposeInput{ID: id, Prose: prose, SubmittedBy: submittedBy, Features: features, Policy: cfg.review, Previous: carried, Models: cfg.models, Warnings: &warnings})
 		if err != nil {
 			return 0, nil, err
 		}
@@ -1691,8 +1750,8 @@ func dispatch(ctx context.Context, a args, emit emitter) (int, obj, error) {
 				}
 			}
 		}
-		if previous != nil {
-			p = lastro.CarryProposalReview(*previous, p)
+		if carried != nil {
+			p = lastro.CarryProposalReview(*carried, p)
 			// Every review carried over and nothing waits: the reviewer's approval stands, bound to the current features.
 			if len(lastro.PendingProposal(p)) == 0 && p.Hash == "" {
 				if p, err = lastro.ApproveProposal(p, features); err != nil {
@@ -1705,6 +1764,10 @@ func dispatch(ctx context.Context, a args, emit emitter) (int, obj, error) {
 		} else if named != nil {
 			p.Slug = lastro.SlugOfID(named[1]) // the file's name is the proposal's slug
 		}
+		if previous != nil {
+			p.PullRequests = previous.PullRequests
+		}
+		p = lastro.WithRevision(previous, p, time.Now().UTC().Format("2006-01-02T15:04:05.000Z"))
 		p.Language = lastro.RecordedLanguage(ws.language().AI) // what its texts were written in (P-022)
 		if err := ws.writeProposal(p); err != nil {
 			return 0, nil, err
@@ -1715,10 +1778,93 @@ func dispatch(ctx context.Context, a args, emit emitter) (int, obj, error) {
 			code = 0
 		}
 		body := append(obj{{"status", "proposed"}, {"file", ws.proposalPath(p, ".json")}}, s...)
+		if takenBack != nil {
+			body = append(body, kv{"takenBack", takenBack})
+		}
 		if len(warnings) > 0 {
 			body = append(body, kv{"warnings", warnings})
 		}
 		return code, body, nil
+
+	case "draft":
+		cfg, err := ws.config()
+		if err != nil {
+			return 0, nil, err
+		}
+		if len(rest) == 0 {
+			return 0, nil, fail(2, kv{"error", "draft needs a prose file"})
+		}
+		proseFile, _ := filepath.Abs(rest[0])
+		b, err := os.ReadFile(proseFile)
+		if err != nil {
+			return 0, nil, err
+		}
+		prose := lastro.ProseOf(string(b))
+		name := ""
+		if filepath.Dir(proseFile) == ws.doc("proposals") {
+			name = filepath.Base(proseFile)
+		}
+		slug := lastro.DraftSlug(prose, name)
+		all, err := ws.proposals()
+		if err != nil {
+			return 0, nil, err
+		}
+		var previous *lastro.Proposal
+		for i := range all {
+			if all[i].Slug == slug {
+				previous = &all[i]
+			}
+		}
+		submittedBy := a.flags["as"]
+		if submittedBy == "" && previous != nil {
+			submittedBy = previous.SubmittedBy
+		}
+		if submittedBy == "" {
+			submittedBy = os.Getenv("LASTRO_USER")
+		}
+		if submittedBy == "" {
+			submittedBy = "submitter"
+		}
+		features, err := ws.features()
+		if err != nil {
+			return 0, nil, err
+		}
+		p, err := lastro.DraftProposal(prose, slug, submittedBy, features, cfg.review, previous)
+		if err != nil {
+			return 0, nil, err
+		}
+		p.Language = lastro.RecordedLanguage(ws.language().AI)
+		if err := ws.writeProposal(p); err != nil {
+			return 0, nil, err
+		}
+		status := "drafted"
+		if previous != nil {
+			status = "draft-updated"
+		}
+		md := ws.proposalPath(p, ".md")
+		return 0, obj{{"status", status}, {"file", ws.proposalPath(p, ".json")}, {"prose", md},
+			{"proposal", obj{{"id", p.ID}, {"slug", p.Slug}, {"name", p.Name}, {"status", p.Status}, {"stage", lastro.ProposalStageOf(p)}}},
+			{"next", "lastro propose " + md + " once the plan is formal"}}, nil
+
+	case "link":
+		if len(rest) < 2 {
+			return 0, nil, fail(2, kv{"error", "link needs a proposal and at least one pull request url"}, kv{"usage", usage})
+		}
+		state := a.flags["state"]
+		if _, set := a.flags["state"]; set && state != "open" && state != "merged" && state != "closed" {
+			return 0, nil, fail(2, kv{"error", "unknown state " + state + ": open, merged or closed"})
+		}
+		p, err := ws.proposal(rest[0])
+		if err != nil {
+			return 0, nil, err
+		}
+		if p, err = lastro.LinkPullRequests(p, rest[1:], state); err != nil {
+			return 0, nil, err
+		}
+		if err := ws.writeProposal(p); err != nil {
+			return 0, nil, err
+		}
+		return 0, obj{{"status", "linked"}, {"proposal", p.ID}, {"pullRequests", p.PullRequests}, {"sealed", lastro.IsSealed(p)}}, nil
 
 	case "explore":
 		// A state machine over a recorded step table, as the Rust prover takes it: the cross-check of the engines.

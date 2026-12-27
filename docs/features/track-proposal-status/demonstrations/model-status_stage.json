@@ -1,0 +1,8 @@
+{
+  "model": "status_stage",
+  "fields": {
+    "in.one": "bool",
+    "in.stage": "enum[\"proposed\",\"in-review\",\"implementing\",\"testing\",\"done\"]",
+    "out.shows": "bool"
+  }
+}

@@ -389,6 +389,14 @@ public class InteropTests
         Same("status of a TS proposal", Node(dir, "status", "P-shipping-fee").Body, (await DotNet(dir, "status", "P-shipping-fee")).Body);
         Same("the feature map", Node(dir, "map", "P-shipping-fee").Body, (await DotNet(dir, "map", "P-shipping-fee")).Body);
 
+        // P-iterate-on-drafts-and-amend-until-merged: a draft and its linked pull requests read the same in both CLIs.
+        File.WriteAllText(Path.Combine(dir, "idea.md"), "# Gift wrapping\n\nMaybe it is free for members.\n");
+        Node(dir, "draft", Path.Combine(dir, "idea.md"), "--as", "ana");
+        Node(dir, "link", "P-gift-wrapping", "https://example.com/pr/1", "https://example.com/pr/2");
+        await DotNet(dir, "link", "P-gift-wrapping", "https://example.com/pr/1", "--state", "merged");
+        Same("status of a draft with pull requests", Node(dir, "status", "P-gift-wrapping").Body, (await DotNet(dir, "status", "P-gift-wrapping")).Body);
+        Assert.Equal(2, (await DotNet(dir, "review", "P-gift-wrapping", "--as", "ana", "approve-all")).Code);
+
         // .NET reviews what TypeScript proposed; TypeScript sees the approval as valid (same hash).
         await DotNet(dir, "review", "P-shipping-fee", "--as", "ana", "answer", "D1", "1");
         Assert.True((await DotNet(dir, "review", "P-shipping-fee", "--as", "ana", "approve-all")).Body["proposal"]!["approved"]!.GetValue<bool>());

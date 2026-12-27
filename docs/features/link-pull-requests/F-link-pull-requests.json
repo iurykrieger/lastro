@@ -1,0 +1,10 @@
+{
+  "id": "F-link-pull-requests",
+  "slug": "link-pull-requests",
+  "name": "Link a proposal to its pull requests",
+  "description": "lastro link <P> <url>... (in the TypeScript, Go and .NET CLIs) appends pull requests to the proposal in the order given, as the stack that carries its work, each with a state open, merged or closed: open by default, set with --state, also on a pull request already linked, which keeps its place in the stack. The proposal file keeps the list. The SDKs never call a code host: the Lastro plugin, when the gh command is installed and signed in, reads the state of every pull request linked to the current proposal at the start of a session and before it decides whether a source edit is a new change, and records it with lastro link --state; without gh the recorded states are kept.",
+  "history": [
+    "P-iterate-on-drafts-and-amend-until-merged"
+  ],
+  "language": "pt-BR"
+}

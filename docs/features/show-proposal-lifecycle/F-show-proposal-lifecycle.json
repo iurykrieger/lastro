@@ -1,0 +1,10 @@
+{
+  "id": "F-show-proposal-lifecycle",
+  "slug": "show-proposal-lifecycle",
+  "name": "See a proposal's drafts, revisions and pull requests",
+  "description": "In the review app, a draft's page shows its prose and says it is not ready for review yet, with no approve, amend, reject or answer action. A proposal's page shows its current revision and a revisions panel: each revision with its date, its submitter and the intents it added, changed and removed, and, for any two revisions chosen, their prose side by side with the added and removed words marked; the intents the latest revision added or changed are marked as new in this revision. The page lists the proposal's pull requests in stack order, each linking to its page with its state, and says whether the proposal is still mutable or sealed. The review app's Playwright tests on the fixture workspace check the draft label and page, the revisions panel and its prose comparison, and the pull request list.",
+  "history": [
+    "P-iterate-on-drafts-and-amend-until-merged"
+  ],
+  "language": "pt-BR"
+}

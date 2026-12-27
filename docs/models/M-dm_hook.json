@@ -1,0 +1,22 @@
+{
+  "name": "dm_hook",
+  "inputs": {
+    "draft": {
+      "type": "bool"
+    },
+    "fresh": {
+      "type": "bool"
+    },
+    "off": {
+      "type": "bool"
+    }
+  },
+  "outputs": {
+    "started": {
+      "type": "bool"
+    },
+    "waits": {
+      "type": "bool"
+    }
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "name": "dm_status",
+  "inputs": {
+    "draft": {
+      "type": "bool"
+    },
+    "prs": {
+      "type": "enum",
+      "values": [
+        "none",
+        "open",
+        "merged"
+      ]
+    }
+  },
+  "outputs": {
+    "status": {
+      "type": "enum",
+      "values": [
+        "draft",
+        "open",
+        "other"
+      ]
+    },
+    "pending": {
+      "type": "bool"
+    },
+    "showsRevision": {
+      "type": "bool"
+    },
+    "showsPrs": {
+      "type": "bool"
+    },
+    "sealedShown": {
+      "type": "bool"
+    },
+    "sealed": {
+      "type": "bool"
+    }
+  }
+}

@@ -1,0 +1,39 @@
+{
+  "model": "dm_session_rules",
+  "subject": "dm_session_rules",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "rule": "iterate-freely"
+      },
+      "after": {
+        "present": true
+      }
+    },
+    {
+      "input": {
+        "rule": "at-most-a-draft"
+      },
+      "after": {
+        "present": true
+      }
+    },
+    {
+      "input": {
+        "rule": "no-review-no-wait"
+      },
+      "after": {
+        "present": true
+      }
+    },
+    {
+      "input": {
+        "rule": "propose-when-formal"
+      },
+      "after": {
+        "present": true
+      }
+    }
+  ]
+}

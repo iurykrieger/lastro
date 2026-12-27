@@ -39,7 +39,7 @@ function detailOf(stage: ProposalStageName, p: Proposal): string | undefined {
 /** The proposal's stages as the kit's StageSteps draws them, with the latest step back to review. */
 export function stagesOf(p: Proposal, log: StageRecords = [], runs: ProofRunRecord[] = []) {
   const now = proposalStage(p);
-  const k = PROPOSAL_STAGES.indexOf(now.stage);
+  const k = (PROPOSAL_STAGES as readonly string[]).indexOf(now.stage);
   const steps: StageStep[] = PROPOSAL_STAGES.map((stage, i) => {
     const state = i < k ? "done" : i === k ? "current" : "todo";
     const at = i <= k ? enteredAt(stage, log, runs) : undefined;

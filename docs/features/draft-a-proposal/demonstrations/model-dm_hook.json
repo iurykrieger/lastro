@@ -1,0 +1,10 @@
+{
+  "model": "dm_hook",
+  "fields": {
+    "in.draft": "bool",
+    "in.fresh": "bool",
+    "in.off": "bool",
+    "out.started": "bool",
+    "out.waits": "bool"
+  }
+}

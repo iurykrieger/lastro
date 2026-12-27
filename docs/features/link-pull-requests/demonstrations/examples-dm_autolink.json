@@ -1,0 +1,31 @@
+{
+  "model": "dm_autolink",
+  "subject": "dm_autolink",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "cmd": "gh-pr-create-ok"
+      },
+      "after": {
+        "linked": true
+      }
+    },
+    {
+      "input": {
+        "cmd": "gh-pr-create-fail"
+      },
+      "after": {
+        "linked": false
+      }
+    },
+    {
+      "input": {
+        "cmd": "other"
+      },
+      "after": {
+        "linked": false
+      }
+    }
+  ]
+}

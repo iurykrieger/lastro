@@ -1,0 +1,8 @@
+{
+  "model": "dm_plan",
+  "fields": {
+    "in.tool": "enum[\"ExitPlanMode\",\"update_plan\",\"Read\"]",
+    "out.draft": "bool",
+    "out.reminder": "bool"
+  }
+}

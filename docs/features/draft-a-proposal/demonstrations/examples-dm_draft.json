@@ -1,0 +1,119 @@
+{
+  "model": "dm_draft",
+  "subject": "dm_draft",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "action": "new",
+        "heading": false
+      },
+      "after": {
+        "status": "draft",
+        "intents": 0,
+        "sameId": true,
+        "slugFromHeading": true,
+        "proseUpdated": false,
+        "refused": false
+      }
+    },
+    {
+      "input": {
+        "action": "new",
+        "heading": true
+      },
+      "after": {
+        "status": "draft",
+        "intents": 0,
+        "sameId": true,
+        "slugFromHeading": true,
+        "proseUpdated": false,
+        "refused": false
+      }
+    },
+    {
+      "input": {
+        "action": "again",
+        "heading": false
+      },
+      "after": {
+        "status": "draft",
+        "intents": 0,
+        "sameId": true,
+        "slugFromHeading": true,
+        "proseUpdated": true,
+        "refused": false
+      }
+    },
+    {
+      "input": {
+        "action": "again",
+        "heading": true
+      },
+      "after": {
+        "status": "draft",
+        "intents": 0,
+        "sameId": true,
+        "slugFromHeading": true,
+        "proseUpdated": true,
+        "refused": false
+      }
+    },
+    {
+      "input": {
+        "action": "propose",
+        "heading": false
+      },
+      "after": {
+        "status": "open",
+        "intents": 1,
+        "sameId": true,
+        "slugFromHeading": true,
+        "proseUpdated": false,
+        "refused": false
+      }
+    },
+    {
+      "input": {
+        "action": "propose",
+        "heading": true
+      },
+      "after": {
+        "status": "open",
+        "intents": 1,
+        "sameId": true,
+        "slugFromHeading": true,
+        "proseUpdated": false,
+        "refused": false
+      }
+    },
+    {
+      "input": {
+        "action": "review",
+        "heading": false
+      },
+      "after": {
+        "status": "draft",
+        "intents": 0,
+        "sameId": true,
+        "slugFromHeading": true,
+        "proseUpdated": false,
+        "refused": true
+      }
+    },
+    {
+      "input": {
+        "action": "review",
+        "heading": true
+      },
+      "after": {
+        "status": "draft",
+        "intents": 0,
+        "sameId": true,
+        "slugFromHeading": true,
+        "proseUpdated": false,
+        "refused": true
+      }
+    }
+  ]
+}

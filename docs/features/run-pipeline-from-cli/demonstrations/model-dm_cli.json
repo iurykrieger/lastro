@@ -1,0 +1,8 @@
+{
+  "model": "dm_cli",
+  "fields": {
+    "in.cmd": "enum[\"draft\",\"link\",\"link-bad-state\",\"link-no-url\"]",
+    "out.exit": "int[0..3]",
+    "out.json": "bool"
+  }
+}

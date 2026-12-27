@@ -1,0 +1,39 @@
+{
+  "name": "dm_amend",
+  "inputs": {
+    "status": {
+      "type": "enum",
+      "values": [
+        "open",
+        "proved",
+        "applied",
+        "closed"
+      ]
+    },
+    "sealed": {
+      "type": "bool"
+    },
+    "change": {
+      "type": "enum",
+      "values": [
+        "add",
+        "modify",
+        "remove"
+      ]
+    }
+  },
+  "outputs": {
+    "extracted": {
+      "type": "bool"
+    },
+    "sameId": {
+      "type": "bool"
+    },
+    "restored": {
+      "type": "bool"
+    },
+    "historyCleared": {
+      "type": "bool"
+    }
+  }
+}

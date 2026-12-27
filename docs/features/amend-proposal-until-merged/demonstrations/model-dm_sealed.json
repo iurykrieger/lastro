@@ -1,0 +1,9 @@
+{
+  "model": "dm_sealed",
+  "fields": {
+    "in.closed": "int[0..2]",
+    "in.merged": "int[0..2]",
+    "in.open": "int[0..2]",
+    "out.sealed": "bool"
+  }
+}

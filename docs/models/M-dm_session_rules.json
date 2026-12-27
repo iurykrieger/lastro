@@ -1,0 +1,19 @@
+{
+  "name": "dm_session_rules",
+  "inputs": {
+    "rule": {
+      "type": "enum",
+      "values": [
+        "iterate-freely",
+        "at-most-a-draft",
+        "no-review-no-wait",
+        "propose-when-formal"
+      ]
+    }
+  },
+  "outputs": {
+    "present": {
+      "type": "bool"
+    }
+  }
+}

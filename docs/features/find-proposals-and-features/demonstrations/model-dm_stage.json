@@ -1,0 +1,8 @@
+{
+  "model": "dm_stage",
+  "fields": {
+    "in.status": "enum[\"draft\",\"open\",\"approved\",\"applied\"]",
+    "out.draftLabel": "bool",
+    "out.stage": "enum[\"draft\",\"proposed\",\"in-review\",\"implementing\",\"testing\",\"done\",\"closed\"]"
+  }
+}

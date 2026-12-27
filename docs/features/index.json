@@ -8,6 +8,23 @@
       "dependsOn": []
     },
     {
+      "id": "F-amend-proposal-until-merged",
+      "slug": "amend-proposal-until-merged",
+      "name": "Amend a proposal until its pull requests merge",
+      "surfaces": [
+        {
+          "kind": "command",
+          "name": "Amend a proposal",
+          "locator": "lastro propose docs/proposals/P-<slug>.md"
+        }
+      ],
+      "dependsOn": [
+        "F-link-pull-requests",
+        "F-carry-review-on-re-extraction",
+        "F-apply-proposal"
+      ]
+    },
+    {
       "id": "F-anchor-intents-to-prose",
       "slug": "anchor-intents-to-prose",
       "name": "Anchor every intent to the prose",
@@ -50,7 +67,9 @@
       "slug": "capture-plan-as-proposal",
       "name": "Turn an agent's plan into a proposal",
       "surfaces": [],
-      "dependsOn": []
+      "dependsOn": [
+        "F-draft-a-proposal"
+      ]
     },
     {
       "id": "F-carry-proposal-between-machines",
@@ -168,6 +187,22 @@
       "dependsOn": []
     },
     {
+      "id": "F-draft-a-proposal",
+      "slug": "draft-a-proposal",
+      "name": "Iterate on a draft without review",
+      "surfaces": [
+        {
+          "kind": "command",
+          "name": "Record a draft",
+          "locator": "lastro draft <prose-file>"
+        }
+      ],
+      "dependsOn": [
+        "F-extract-intents",
+        "F-store-use-cases-and-proposals"
+      ]
+    },
+    {
       "id": "F-enforce-approval-policy",
       "slug": "enforce-approval-policy",
       "name": "Enforce the team's approval policy",
@@ -263,7 +298,9 @@
       "name": "Gate an agent's code edits on reviewed intents",
       "surfaces": [],
       "dependsOn": [
-        "F-set-proof-enforcement"
+        "F-set-proof-enforcement",
+        "F-draft-a-proposal",
+        "F-amend-proposal-until-merged"
       ]
     },
     {
@@ -293,6 +330,21 @@
       "name": "Lay out the review app across the screen",
       "surfaces": [],
       "dependsOn": []
+    },
+    {
+      "id": "F-link-pull-requests",
+      "slug": "link-pull-requests",
+      "name": "Link a proposal to its pull requests",
+      "surfaces": [
+        {
+          "kind": "command",
+          "name": "Link pull requests",
+          "locator": "lastro link <proposal> <url>... [--state open|merged|closed]"
+        }
+      ],
+      "dependsOn": [
+        "F-store-use-cases-and-proposals"
+      ]
     },
     {
       "id": "F-mark-beyond-proof",
@@ -351,6 +403,16 @@
       "name": "Record what is not promised",
       "surfaces": [],
       "dependsOn": []
+    },
+    {
+      "id": "F-record-proposal-revisions",
+      "slug": "record-proposal-revisions",
+      "name": "Keep a proposal's revisions",
+      "surfaces": [],
+      "dependsOn": [
+        "F-extract-intents",
+        "F-carry-review-on-re-extraction"
+      ]
     },
     {
       "id": "F-release-plugin-on-merge",
@@ -473,6 +535,16 @@
           "kind": "command",
           "name": "ajuda do CLI",
           "locator": "lastro --help"
+        },
+        {
+          "kind": "command",
+          "name": "Record a draft",
+          "locator": "lastro draft <prose-file>"
+        },
+        {
+          "kind": "command",
+          "name": "Link pull requests",
+          "locator": "lastro link <proposal> <url>..."
         }
       ],
       "dependsOn": []
@@ -566,6 +638,24 @@
       "surfaces": [],
       "dependsOn": [
         "F-waive-regressions-not-run-here"
+      ]
+    },
+    {
+      "id": "F-show-proposal-lifecycle",
+      "slug": "show-proposal-lifecycle",
+      "name": "See a proposal's drafts, revisions and pull requests",
+      "surfaces": [
+        {
+          "kind": "screen",
+          "name": "Proposal page",
+          "locator": "/proposals/:id"
+        }
+      ],
+      "dependsOn": [
+        "F-record-proposal-revisions",
+        "F-link-pull-requests",
+        "F-draft-a-proposal",
+        "F-serve-review-ui"
       ]
     },
     {

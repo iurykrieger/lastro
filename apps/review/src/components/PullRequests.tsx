@@ -1,5 +1,5 @@
 import { GitPullRequest } from "lucide-react";
-import type { Proposal } from "@lastro/sdk";
+import { isSealed, type Proposal, type PullRequestState } from "@lastro/sdk";
 import { Dot, IdPill, type Tone } from "@/components/Menu";
 import { featurePath } from "@/components/ChangesTab";
 import { shortId } from "@/lib/review";
@@ -7,11 +7,12 @@ import { href } from "@/lib/router";
 import { t } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 
-/** One pull request of the stack that implements a proposal. Branch names are never shown. */
+/** One pull request of the stack that implements a proposal (`lastro link` records url and state). Branch names are never shown. */
 export interface PullRequestLink {
-  number: number;
-  title: string;
   url: string;
+  state?: PullRequestState;
+  number?: number;
+  title?: string;
   checks?: "passing" | "failing" | "pending";
   intents?: string[];
 }
@@ -22,8 +23,15 @@ const CHECKS: Record<NonNullable<PullRequestLink["checks"]>, { tone: Tone; en: s
   pending: { tone: "amber", en: "Checks running" },
 };
 
-// ponytail: reads an optional `pullRequests` field until the SDK records the stack (`lastro link`, P-023).
-export const pullRequestsOf = (p: Proposal) => ((p as Proposal & { pullRequests?: PullRequestLink[] }).pullRequests ?? []);
+/** The linked pull requests in stack order, each with its number (from its address when not recorded). */
+export const pullRequestsOf = (p: Proposal): (PullRequestLink & { number: number })[] =>
+  ((p.pullRequests ?? []) as PullRequestLink[]).map((x, k) => ({ ...x, number: x.number ?? Number(x.url.match(/\/pull\/(\d+)/)?.[1] ?? k + 1) }));
+
+const STATE: Record<PullRequestState, { tone: Tone; en: string }> = {
+  open: { tone: "amber", en: "Open" },
+  merged: { tone: "green", en: "Merged" },
+  closed: { tone: "red", en: "Closed" },
+};
 
 const NODE: Record<NonNullable<PullRequestLink["checks"]> | "none", string> = {
   passing: "border-proved bg-proved-soft text-proved",
@@ -43,6 +51,9 @@ export function PullRequests({ p }: { p: Proposal }) {
       <h2 id="pr-stack" className="type-label flex items-center gap-1.5 uppercase tracking-wide">
         <GitPullRequest className="size-3.5" aria-hidden /> {t("Implementation")}
       </h2>
+      <p className="text-sm text-muted-foreground" data-testid="pr-seal" data-sealed={isSealed(p) ? "true" : "false"}>
+        {isSealed(p) ? t("Sealed: its pull requests are merged, so a further change is a new proposal.") : t("Mutable: until its pull requests merge, a further change amends this proposal.")}
+      </p>
       {!prs.length ? (
         <p className="text-sm text-muted-foreground" data-testid="pr-stack-empty">
           {t("No pull request implements this proposal yet.")}
@@ -59,7 +70,7 @@ export function PullRequests({ p }: { p: Proposal }) {
                     href={pr.url}
                     target="_blank"
                     rel="noreferrer"
-                    title={`${pr.title}${c ? ` · ${t(c.en)}` : ""}`}
+                    title={`${pr.title ?? pr.url}${c ? ` · ${t(c.en)}` : ""}${pr.state ? ` · ${t(STATE[pr.state].en)}` : ""}`}
                     className={cn("rounded-full border-2 px-2 py-0.5 font-mono text-xs font-semibold hover:underline", NODE[pr.checks ?? "none"])}
                   >
                     #{pr.number}
@@ -77,7 +88,12 @@ export function PullRequests({ p }: { p: Proposal }) {
                     <span className="text-xs tabular-nums text-muted-foreground">{k + 1}.</span>
                     {c && <Dot tone={c.tone} label={t(c.en)} />}
                     <span className="font-mono text-xs text-muted-foreground">#{pr.number}</span>
-                    <span className="min-w-0 flex-1 truncate">{pr.title}</span>
+                    <span className="min-w-0 flex-1 truncate">{pr.title ?? pr.url.replace(/^https?:\/\//, "")}</span>
+                    {pr.state && (
+                      <span className="inline-flex shrink-0 items-center gap-1 text-xs text-muted-foreground" data-testid="pr-state" data-state={pr.state}>
+                        <Dot tone={STATE[pr.state].tone} label={t(STATE[pr.state].en)} /> {t(STATE[pr.state].en)}
+                      </span>
+                    )}
                   </a>
                   <a href={pr.url} target="_blank" rel="noreferrer" className="truncate pl-5 font-mono text-xs text-muted-foreground hover:underline" data-testid="pr-url">
                     {pr.url.replace(/^https?:\/\//, "")}

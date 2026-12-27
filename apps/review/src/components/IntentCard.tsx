@@ -14,6 +14,7 @@ import { ChangeBadge, IntentStatusBadge, Person } from "@/components/bits";
 import { DescriptionDiff } from "@/components/FeatureChange";
 import { KindChips } from "@/components/IntentKinds";
 import { IdPill } from "@/components/Menu";
+import { NewInRevision } from "@/components/Revisions";
 import { Threads } from "@/components/Threads";
 import { useWorkspace } from "@/lib/workspace";
 import { approvalBatch, mayApprove, need, reviewOpen, settled, shortId } from "@/lib/review";
@@ -132,6 +133,7 @@ export function IntentCard({
         <KindChips kinds={it.kinds} />
         <div className="flex flex-wrap items-center gap-2">
           <IntentStatusBadge status={it.status} />
+          <NewInRevision p={p} id={it.id} />
           <span className="type-meta" data-testid="affects-count">
             {plural(changes.length, "Affects {n} feature", "Affects {n} features")}
           </span>

@@ -1,0 +1,127 @@
+{
+  "model": "find_proposal_search",
+  "subject": "find_proposal_search",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "field": "id",
+        "upper": false
+      },
+      "after": {
+        "matched": true,
+        "othersHidden": true
+      }
+    },
+    {
+      "input": {
+        "field": "id",
+        "upper": true
+      },
+      "after": {
+        "matched": true,
+        "othersHidden": true
+      }
+    },
+    {
+      "input": {
+        "field": "name",
+        "upper": false
+      },
+      "after": {
+        "matched": true,
+        "othersHidden": true
+      }
+    },
+    {
+      "input": {
+        "field": "name",
+        "upper": true
+      },
+      "after": {
+        "matched": true,
+        "othersHidden": true
+      }
+    },
+    {
+      "input": {
+        "field": "description",
+        "upper": false
+      },
+      "after": {
+        "matched": true,
+        "othersHidden": true
+      }
+    },
+    {
+      "input": {
+        "field": "description",
+        "upper": true
+      },
+      "after": {
+        "matched": true,
+        "othersHidden": true
+      }
+    },
+    {
+      "input": {
+        "field": "prose",
+        "upper": false
+      },
+      "after": {
+        "matched": true,
+        "othersHidden": true
+      }
+    },
+    {
+      "input": {
+        "field": "prose",
+        "upper": true
+      },
+      "after": {
+        "matched": true,
+        "othersHidden": true
+      }
+    },
+    {
+      "input": {
+        "field": "intentName",
+        "upper": false
+      },
+      "after": {
+        "matched": true,
+        "othersHidden": true
+      }
+    },
+    {
+      "input": {
+        "field": "intentName",
+        "upper": true
+      },
+      "after": {
+        "matched": true,
+        "othersHidden": true
+      }
+    },
+    {
+      "input": {
+        "field": "intentDescription",
+        "upper": false
+      },
+      "after": {
+        "matched": true,
+        "othersHidden": true
+      }
+    },
+    {
+      "input": {
+        "field": "intentDescription",
+        "upper": true
+      },
+      "after": {
+        "matched": true,
+        "othersHidden": true
+      }
+    }
+  ]
+}

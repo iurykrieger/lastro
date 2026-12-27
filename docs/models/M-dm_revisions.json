@@ -1,0 +1,39 @@
+{
+  "name": "dm_revisions",
+  "inputs": {
+    "edit": {
+      "type": "enum",
+      "values": [
+        "none",
+        "add",
+        "change",
+        "remove"
+      ]
+    }
+  },
+  "outputs": {
+    "count": {
+      "type": "int",
+      "min": 0,
+      "max": 3
+    },
+    "added": {
+      "type": "int",
+      "min": 0,
+      "max": 1
+    },
+    "changed": {
+      "type": "int",
+      "min": 0,
+      "max": 1
+    },
+    "removed": {
+      "type": "int",
+      "min": 0,
+      "max": 1
+    },
+    "firstKept": {
+      "type": "bool"
+    }
+  }
+}

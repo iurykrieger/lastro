@@ -1,0 +1,46 @@
+{
+  "id": "P-draft-opens-no-review-ui.F-draft-a-proposal",
+  "slug": "draft-opens-no-review-ui",
+  "name": "O plugin não abre a revisão de um rascunho",
+  "description": "Para um rascunho o hook não inicia a UI de revisão nem manda o agente esperar.",
+  "intent": "P-iterate-on-drafts-and-amend-until-merged.I-02",
+  "model": "dm_hook",
+  "subject": "dm_hook",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "var": "in.draft"
+    },
+    "ensures": {
+      "op": "and",
+      "args": [
+        {
+          "op": "not",
+          "args": [
+            {
+              "var": "out.started"
+            }
+          ]
+        },
+        {
+          "op": "not",
+          "args": [
+            {
+              "var": "out.waits"
+            }
+          ]
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "while it is a draft",
+    "the plugin never starts the review UI for it",
+    "never tells the agent to wait for the user"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

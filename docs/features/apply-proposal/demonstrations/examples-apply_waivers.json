@@ -1,0 +1,1015 @@
+{
+  "model": "apply_waivers",
+  "subject": "apply_waivers",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "approved": false,
+        "own": "pass",
+        "regression": "pass",
+        "sameBaseline": false,
+        "waived": false
+      },
+      "after": {
+        "applied": false,
+        "separates": true,
+        "proofsJoined": false
+      }
+    },
+    {
+      "input": {
+        "approved": false,
+        "own": "pass",
+        "regression": "pass",
+        "sameBaseline": false,
+        "waived": true
+      },
+      "after": {
+        "applied": false,
+        "separates": true,
+        "proofsJoined": false
+      }
+    },
+    {
+      "input": {
+        "approved": false,
+        "own": "pass",
+        "regression": "pass",
+        "sameBaseline": true,
+        "waived": false
+      },
+      "after": {
+        "applied": false,
+        "separates": true,
+        "proofsJoined": false
+      }
+    },
+    {
+      "input": {
+        "approved": false,
+        "own": "pass",
+        "regression": "pass",
+        "sameBaseline": true,
+        "waived": true
+      },
+      "after": {
+        "applied": false,
+        "separates": true,
+        "proofsJoined": false
+      }
+    },
+    {
+      "input": {
+        "approved": false,
+        "own": "pass",
+        "regression": "violated",
+        "sameBaseline": false,
+        "waived": false
+      },
+      "after": {
+        "applied": false,
+        "separates": true,
+        "proofsJoined": false
+      }
+    },
+    {
+      "input": {
+        "approved": false,
+        "own": "pass",
+        "regression": "violated",
+        "sameBaseline": false,
+        "waived": true
+      },
+      "after": {
+        "applied": false,
+        "separates": true,
+        "proofsJoined": false
+      }
+    },
+    {
+      "input": {
+        "approved": false,
+        "own": "pass",
+        "regression": "violated",
+        "sameBaseline": true,
+        "waived": false
+      },
+      "after": {
+        "applied": false,
+        "separates": true,
+        "proofsJoined": false
+      }
+    },
+    {
+      "input": {
+        "approved": false,
+        "own": "pass",
+        "regression": "violated",
+        "sameBaseline": true,
+        "waived": true
+      },
+      "after": {
+        "applied": false,
+        "separates": true,
+        "proofsJoined": false
+      }
+    },
+    {
+      "input": {
+        "approved": false,
+        "own": "pass",
+        "regression": "notrun",
+        "sameBaseline": false,
+        "waived": false
+      },
+      "after": {
+        "applied": false,
+        "separates": true,
+        "proofsJoined": false
+      }
+    },
+    {
+      "input": {
+        "approved": false,
+        "own": "pass",
+        "regression": "notrun",
+        "sameBaseline": false,
+        "waived": true
+      },
+      "after": {
+        "applied": false,
+        "separates": true,
+        "proofsJoined": false
+      }
+    },
+    {
+      "input": {
+        "approved": false,
+        "own": "pass",
+        "regression": "notrun",
+        "sameBaseline": true,
+        "waived": false
+      },
+      "after": {
+        "applied": false,
+        "separates": true,
+        "proofsJoined": false
+      }
+    },
+    {
+      "input": {
+        "approved": false,
+        "own": "pass",
+        "regression": "notrun",
+        "sameBaseline": true,
+        "waived": true
+      },
+      "after": {
+        "applied": false,
+        "separates": true,
+        "proofsJoined": false
+      }
+    },
+    {
+      "input": {
+        "approved": false,
+        "own": "violated",
+        "regression": "pass",
+        "sameBaseline": false,
+        "waived": false
+      },
+      "after": {
+        "applied": false,
+        "separates": true,
+        "proofsJoined": false
+      }
+    },
+    {
+      "input": {
+        "approved": false,
+        "own": "violated",
+        "regression": "pass",
+        "sameBaseline": false,
+        "waived": true
+      },
+      "after": {
+        "applied": false,
+        "separates": true,
+        "proofsJoined": false
+      }
+    },
+    {
+      "input": {
+        "approved": false,
+        "own": "violated",
+        "regression": "pass",
+        "sameBaseline": true,
+        "waived": false
+      },
+      "after": {
+        "applied": false,
+        "separates": true,
+        "proofsJoined": false
+      }
+    },
+    {
+      "input": {
+        "approved": false,
+        "own": "violated",
+        "regression": "pass",
+        "sameBaseline": true,
+        "waived": true
+      },
+      "after": {
+        "applied": false,
+        "separates": true,
+        "proofsJoined": false
+      }
+    },
+    {
+      "input": {
+        "approved": false,
+        "own": "violated",
+        "regression": "violated",
+        "sameBaseline": false,
+        "waived": false
+      },
+      "after": {
+        "applied": false,
+        "separates": true,
+        "proofsJoined": false
+      }
+    },
+    {
+      "input": {
+        "approved": false,
+        "own": "violated",
+        "regression": "violated",
+        "sameBaseline": false,
+        "waived": true
+      },
+      "after": {
+        "applied": false,
+        "separates": true,
+        "proofsJoined": false
+      }
+    },
+    {
+      "input": {
+        "approved": false,
+        "own": "violated",
+        "regression": "violated",
+        "sameBaseline": true,
+        "waived": false
+      },
+      "after": {
+        "applied": false,
+        "separates": true,
+        "proofsJoined": false
+      }
+    },
+    {
+      "input": {
+        "approved": false,
+        "own": "violated",
+        "regression": "violated",
+        "sameBaseline": true,
+        "waived": true
+      },
+      "after": {
+        "applied": false,
+        "separates": true,
+        "proofsJoined": false
+      }
+    },
+    {
+      "input": {
+        "approved": false,
+        "own": "violated",
+        "regression": "notrun",
+        "sameBaseline": false,
+        "waived": false
+      },
+      "after": {
+        "applied": false,
+        "separates": true,
+        "proofsJoined": false
+      }
+    },
+    {
+      "input": {
+        "approved": false,
+        "own": "violated",
+        "regression": "notrun",
+        "sameBaseline": false,
+        "waived": true
+      },
+      "after": {
+        "applied": false,
+        "separates": true,
+        "proofsJoined": false
+      }
+    },
+    {
+      "input": {
+        "approved": false,
+        "own": "violated",
+        "regression": "notrun",
+        "sameBaseline": true,
+        "waived": false
+      },
+      "after": {
+        "applied": false,
+        "separates": true,
+        "proofsJoined": false
+      }
+    },
+    {
+      "input": {
+        "approved": false,
+        "own": "violated",
+        "regression": "notrun",
+        "sameBaseline": true,
+        "waived": true
+      },
+      "after": {
+        "applied": false,
+        "separates": true,
+        "proofsJoined": false
+      }
+    },
+    {
+      "input": {
+        "approved": false,
+        "own": "notrun",
+        "regression": "pass",
+        "sameBaseline": false,
+        "waived": false
+      },
+      "after": {
+        "applied": false,
+        "separates": true,
+        "proofsJoined": false
+      }
+    },
+    {
+      "input": {
+        "approved": false,
+        "own": "notrun",
+        "regression": "pass",
+        "sameBaseline": false,
+        "waived": true
+      },
+      "after": {
+        "applied": false,
+        "separates": true,
+        "proofsJoined": false
+      }
+    },
+    {
+      "input": {
+        "approved": false,
+        "own": "notrun",
+        "regression": "pass",
+        "sameBaseline": true,
+        "waived": false
+      },
+      "after": {
+        "applied": false,
+        "separates": true,
+        "proofsJoined": false
+      }
+    },
+    {
+      "input": {
+        "approved": false,
+        "own": "notrun",
+        "regression": "pass",
+        "sameBaseline": true,
+        "waived": true
+      },
+      "after": {
+        "applied": false,
+        "separates": true,
+        "proofsJoined": false
+      }
+    },
+    {
+      "input": {
+        "approved": false,
+        "own": "notrun",
+        "regression": "violated",
+        "sameBaseline": false,
+        "waived": false
+      },
+      "after": {
+        "applied": false,
+        "separates": true,
+        "proofsJoined": false
+      }
+    },
+    {
+      "input": {
+        "approved": false,
+        "own": "notrun",
+        "regression": "violated",
+        "sameBaseline": false,
+        "waived": true
+      },
+      "after": {
+        "applied": false,
+        "separates": true,
+        "proofsJoined": false
+      }
+    },
+    {
+      "input": {
+        "approved": false,
+        "own": "notrun",
+        "regression": "violated",
+        "sameBaseline": true,
+        "waived": false
+      },
+      "after": {
+        "applied": false,
+        "separates": true,
+        "proofsJoined": false
+      }
+    },
+    {
+      "input": {
+        "approved": false,
+        "own": "notrun",
+        "regression": "violated",
+        "sameBaseline": true,
+        "waived": true
+      },
+      "after": {
+        "applied": false,
+        "separates": true,
+        "proofsJoined": false
+      }
+    },
+    {
+      "input": {
+        "approved": false,
+        "own": "notrun",
+        "regression": "notrun",
+        "sameBaseline": false,
+        "waived": false
+      },
+      "after": {
+        "applied": false,
+        "separates": true,
+        "proofsJoined": false
+      }
+    },
+    {
+      "input": {
+        "approved": false,
+        "own": "notrun",
+        "regression": "notrun",
+        "sameBaseline": false,
+        "waived": true
+      },
+      "after": {
+        "applied": false,
+        "separates": true,
+        "proofsJoined": false
+      }
+    },
+    {
+      "input": {
+        "approved": false,
+        "own": "notrun",
+        "regression": "notrun",
+        "sameBaseline": true,
+        "waived": false
+      },
+      "after": {
+        "applied": false,
+        "separates": true,
+        "proofsJoined": false
+      }
+    },
+    {
+      "input": {
+        "approved": false,
+        "own": "notrun",
+        "regression": "notrun",
+        "sameBaseline": true,
+        "waived": true
+      },
+      "after": {
+        "applied": false,
+        "separates": true,
+        "proofsJoined": false
+      }
+    },
+    {
+      "input": {
+        "approved": true,
+        "own": "pass",
+        "regression": "pass",
+        "sameBaseline": false,
+        "waived": false
+      },
+      "after": {
+        "applied": false,
+        "separates": true,
+        "proofsJoined": false
+      }
+    },
+    {
+      "input": {
+        "approved": true,
+        "own": "pass",
+        "regression": "pass",
+        "sameBaseline": false,
+        "waived": true
+      },
+      "after": {
+        "applied": false,
+        "separates": true,
+        "proofsJoined": false
+      }
+    },
+    {
+      "input": {
+        "approved": true,
+        "own": "pass",
+        "regression": "pass",
+        "sameBaseline": true,
+        "waived": false
+      },
+      "after": {
+        "applied": true,
+        "separates": true,
+        "proofsJoined": true
+      }
+    },
+    {
+      "input": {
+        "approved": true,
+        "own": "pass",
+        "regression": "pass",
+        "sameBaseline": true,
+        "waived": true
+      },
+      "after": {
+        "applied": true,
+        "separates": true,
+        "proofsJoined": true
+      }
+    },
+    {
+      "input": {
+        "approved": true,
+        "own": "pass",
+        "regression": "violated",
+        "sameBaseline": false,
+        "waived": false
+      },
+      "after": {
+        "applied": false,
+        "separates": true,
+        "proofsJoined": false
+      }
+    },
+    {
+      "input": {
+        "approved": true,
+        "own": "pass",
+        "regression": "violated",
+        "sameBaseline": false,
+        "waived": true
+      },
+      "after": {
+        "applied": false,
+        "separates": true,
+        "proofsJoined": false
+      }
+    },
+    {
+      "input": {
+        "approved": true,
+        "own": "pass",
+        "regression": "violated",
+        "sameBaseline": true,
+        "waived": false
+      },
+      "after": {
+        "applied": false,
+        "separates": true,
+        "proofsJoined": false
+      }
+    },
+    {
+      "input": {
+        "approved": true,
+        "own": "pass",
+        "regression": "violated",
+        "sameBaseline": true,
+        "waived": true
+      },
+      "after": {
+        "applied": false,
+        "separates": true,
+        "proofsJoined": false
+      }
+    },
+    {
+      "input": {
+        "approved": true,
+        "own": "pass",
+        "regression": "notrun",
+        "sameBaseline": false,
+        "waived": false
+      },
+      "after": {
+        "applied": false,
+        "separates": true,
+        "proofsJoined": false
+      }
+    },
+    {
+      "input": {
+        "approved": true,
+        "own": "pass",
+        "regression": "notrun",
+        "sameBaseline": false,
+        "waived": true
+      },
+      "after": {
+        "applied": false,
+        "separates": true,
+        "proofsJoined": false
+      }
+    },
+    {
+      "input": {
+        "approved": true,
+        "own": "pass",
+        "regression": "notrun",
+        "sameBaseline": true,
+        "waived": false
+      },
+      "after": {
+        "applied": false,
+        "separates": true,
+        "proofsJoined": false
+      }
+    },
+    {
+      "input": {
+        "approved": true,
+        "own": "pass",
+        "regression": "notrun",
+        "sameBaseline": true,
+        "waived": true
+      },
+      "after": {
+        "applied": true,
+        "separates": true,
+        "proofsJoined": true
+      }
+    },
+    {
+      "input": {
+        "approved": true,
+        "own": "violated",
+        "regression": "pass",
+        "sameBaseline": false,
+        "waived": false
+      },
+      "after": {
+        "applied": false,
+        "separates": true,
+        "proofsJoined": false
+      }
+    },
+    {
+      "input": {
+        "approved": true,
+        "own": "violated",
+        "regression": "pass",
+        "sameBaseline": false,
+        "waived": true
+      },
+      "after": {
+        "applied": false,
+        "separates": true,
+        "proofsJoined": false
+      }
+    },
+    {
+      "input": {
+        "approved": true,
+        "own": "violated",
+        "regression": "pass",
+        "sameBaseline": true,
+        "waived": false
+      },
+      "after": {
+        "applied": false,
+        "separates": true,
+        "proofsJoined": false
+      }
+    },
+    {
+      "input": {
+        "approved": true,
+        "own": "violated",
+        "regression": "pass",
+        "sameBaseline": true,
+        "waived": true
+      },
+      "after": {
+        "applied": false,
+        "separates": true,
+        "proofsJoined": false
+      }
+    },
+    {
+      "input": {
+        "approved": true,
+        "own": "violated",
+        "regression": "violated",
+        "sameBaseline": false,
+        "waived": false
+      },
+      "after": {
+        "applied": false,
+        "separates": true,
+        "proofsJoined": false
+      }
+    },
+    {
+      "input": {
+        "approved": true,
+        "own": "violated",
+        "regression": "violated",
+        "sameBaseline": false,
+        "waived": true
+      },
+      "after": {
+        "applied": false,
+        "separates": true,
+        "proofsJoined": false
+      }
+    },
+    {
+      "input": {
+        "approved": true,
+        "own": "violated",
+        "regression": "violated",
+        "sameBaseline": true,
+        "waived": false
+      },
+      "after": {
+        "applied": false,
+        "separates": true,
+        "proofsJoined": false
+      }
+    },
+    {
+      "input": {
+        "approved": true,
+        "own": "violated",
+        "regression": "violated",
+        "sameBaseline": true,
+        "waived": true
+      },
+      "after": {
+        "applied": false,
+        "separates": true,
+        "proofsJoined": false
+      }
+    },
+    {
+      "input": {
+        "approved": true,
+        "own": "violated",
+        "regression": "notrun",
+        "sameBaseline": false,
+        "waived": false
+      },
+      "after": {
+        "applied": false,
+        "separates": true,
+        "proofsJoined": false
+      }
+    },
+    {
+      "input": {
+        "approved": true,
+        "own": "violated",
+        "regression": "notrun",
+        "sameBaseline": false,
+        "waived": true
+      },
+      "after": {
+        "applied": false,
+        "separates": true,
+        "proofsJoined": false
+      }
+    },
+    {
+      "input": {
+        "approved": true,
+        "own": "violated",
+        "regression": "notrun",
+        "sameBaseline": true,
+        "waived": false
+      },
+      "after": {
+        "applied": false,
+        "separates": true,
+        "proofsJoined": false
+      }
+    },
+    {
+      "input": {
+        "approved": true,
+        "own": "violated",
+        "regression": "notrun",
+        "sameBaseline": true,
+        "waived": true
+      },
+      "after": {
+        "applied": false,
+        "separates": true,
+        "proofsJoined": false
+      }
+    },
+    {
+      "input": {
+        "approved": true,
+        "own": "notrun",
+        "regression": "pass",
+        "sameBaseline": false,
+        "waived": false
+      },
+      "after": {
+        "applied": false,
+        "separates": true,
+        "proofsJoined": false
+      }
+    },
+    {
+      "input": {
+        "approved": true,
+        "own": "notrun",
+        "regression": "pass",
+        "sameBaseline": false,
+        "waived": true
+      },
+      "after": {
+        "applied": false,
+        "separates": true,
+        "proofsJoined": false
+      }
+    },
+    {
+      "input": {
+        "approved": true,
+        "own": "notrun",
+        "regression": "pass",
+        "sameBaseline": true,
+        "waived": false
+      },
+      "after": {
+        "applied": false,
+        "separates": true,
+        "proofsJoined": false
+      }
+    },
+    {
+      "input": {
+        "approved": true,
+        "own": "notrun",
+        "regression": "pass",
+        "sameBaseline": true,
+        "waived": true
+      },
+      "after": {
+        "applied": false,
+        "separates": true,
+        "proofsJoined": false
+      }
+    },
+    {
+      "input": {
+        "approved": true,
+        "own": "notrun",
+        "regression": "violated",
+        "sameBaseline": false,
+        "waived": false
+      },
+      "after": {
+        "applied": false,
+        "separates": true,
+        "proofsJoined": false
+      }
+    },
+    {
+      "input": {
+        "approved": true,
+        "own": "notrun",
+        "regression": "violated",
+        "sameBaseline": false,
+        "waived": true
+      },
+      "after": {
+        "applied": false,
+        "separates": true,
+        "proofsJoined": false
+      }
+    },
+    {
+      "input": {
+        "approved": true,
+        "own": "notrun",
+        "regression": "violated",
+        "sameBaseline": true,
+        "waived": false
+      },
+      "after": {
+        "applied": false,
+        "separates": true,
+        "proofsJoined": false
+      }
+    },
+    {
+      "input": {
+        "approved": true,
+        "own": "notrun",
+        "regression": "violated",
+        "sameBaseline": true,
+        "waived": true
+      },
+      "after": {
+        "applied": false,
+        "separates": true,
+        "proofsJoined": false
+      }
+    },
+    {
+      "input": {
+        "approved": true,
+        "own": "notrun",
+        "regression": "notrun",
+        "sameBaseline": false,
+        "waived": false
+      },
+      "after": {
+        "applied": false,
+        "separates": true,
+        "proofsJoined": false
+      }
+    },
+    {
+      "input": {
+        "approved": true,
+        "own": "notrun",
+        "regression": "notrun",
+        "sameBaseline": false,
+        "waived": true
+      },
+      "after": {
+        "applied": false,
+        "separates": true,
+        "proofsJoined": false
+      }
+    },
+    {
+      "input": {
+        "approved": true,
+        "own": "notrun",
+        "regression": "notrun",
+        "sameBaseline": true,
+        "waived": false
+      },
+      "after": {
+        "applied": false,
+        "separates": true,
+        "proofsJoined": false
+      }
+    },
+    {
+      "input": {
+        "approved": true,
+        "own": "notrun",
+        "regression": "notrun",
+        "sameBaseline": true,
+        "waived": true
+      },
+      "after": {
+        "applied": false,
+        "separates": true,
+        "proofsJoined": false
+      }
+    }
+  ]
+}

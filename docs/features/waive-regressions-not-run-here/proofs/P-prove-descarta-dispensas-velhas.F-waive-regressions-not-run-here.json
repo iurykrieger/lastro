@@ -1,0 +1,47 @@
+{
+  "id": "P-prove-descarta-dispensas-velhas.F-waive-regressions-not-run-here",
+  "slug": "prove-descarta-dispensas-velhas",
+  "name": "Um novo prove descarta dispensas velhas",
+  "description": "Depois de um novo prove, a dispensa fica exatamente quando a prova continua not-run.",
+  "intent": "P-aplicar-com-regressoes-de-ambiente.I-13",
+  "model": "waiver_reprove",
+  "subject": "waiver_reprove",
+  "check": {
+    "kind": "clause",
+    "ensures": {
+      "op": "iff",
+      "args": [
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "out.kept"
+            },
+            {
+              "const": true
+            }
+          ]
+        },
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "in.next"
+            },
+            {
+              "const": "not-run"
+            }
+          ]
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "Um novo prove descarta as dispensas das provas que deixaram de ser not-run"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

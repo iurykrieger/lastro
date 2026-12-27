@@ -59,3 +59,28 @@ documentação do CLI ganha uma seção sobre levar uma proposta entre máquinas
 - **I-14** add `F-carry-proposal-between-machines` (approved): Os CLIs de TypeScript, .NET e Go exportam o mesmo pacote (mesmo sha256) para a mesma proposta e importam o pacote uns dos outros.
 - **I-15** add `F-carry-proposal-between-machines` (approved): A documentação do CLI ganha uma seção sobre levar uma proposta entre máquinas.
 - **I-16** modify `F-run-pipeline-from-cli` (approved): Os três CLIs passam a aceitar `export [<proposal>] [--out <file>]` e `import <bundle> [--force]`, cada um imprimindo um objeto JSON, com os códigos de saída de sempre.
+
+## Applied
+
+- add `F-carry-proposal-between-machines`
+- modify `F-run-pipeline-from-cli`
+
+Proofs:
+
+- `P-export-carries-everything.F-carry-proposal-between-machines`
+- `P-export-leaves-out.F-carry-proposal-between-machines`
+- `P-last-run-kept.F-carry-proposal-between-machines`
+- `P-export-deterministic.F-carry-proposal-between-machines`
+- `P-export-refuses-bad-snapshot.F-carry-proposal-between-machines`
+- `P-import-refuses-exactly-on-problems.F-carry-proposal-between-machines`
+- `P-import-all-or-nothing.F-carry-proposal-between-machines`
+- `P-import-checks-hashes.F-carry-proposal-between-machines`
+- `P-import-rejects-unsafe-paths.F-carry-proposal-between-machines`
+- `P-import-keeps-approval-valid.F-carry-proposal-between-machines`
+- `P-import-checks-baseline.F-carry-proposal-between-machines`
+- `P-import-force-to-replace.F-carry-proposal-between-machines`
+- `P-import-idempotent.F-carry-proposal-between-machines`
+- `P-import-keeps-stage.F-carry-proposal-between-machines`
+- `P-same-bundle-in-sdks.F-carry-proposal-between-machines`
+- `P-cli-docs-section.F-carry-proposal-between-machines`
+- `P-clis-know-export-import.F-run-pipeline-from-cli`

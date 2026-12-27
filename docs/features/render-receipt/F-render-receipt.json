@@ -2,10 +2,12 @@
   "id": "F-render-receipt",
   "slug": "render-receipt",
   "name": "Render a receipt",
-  "description": "The receipt is Markdown for a pull request, written next to the proposal: the overall result and counts per verdict; the proposal and plan hashes; the Rust check with coverage, table digest and whether verdicts agree; the feature diff, with each feature added, modified (before and after) or removed with the intents behind it, each replaced proof next to the proofs that take its place, each superseded proof that still passes, each regression and, after apply, the new baseline hash; a table of intents with verdict, evidence, confidence and what backs each; notes; each proof with verdict, evidence, method (exhaustive, samples with failure bound, traces), mutants killed, the formal statement in the readable notation inside a code block, counterexample, violating trace and notes; trusted pieces; where proof stops; not promised; and pending contradictions.",
+  "description": "O recibo é Markdown para um pull request, escrito ao lado da proposta: o resultado geral e as contagens por veredito; os hashes da proposta e do plano; a checagem Rust com cobertura, digest da tabela e se os vereditos concordam; o diff das features, com cada feature adicionada, modificada (antes e depois) ou removida com os intents por trás, cada prova substituída ao lado das provas que tomam o seu lugar, cada prova substituída que ainda passa, cada regressão e, depois do apply, o novo hash do baseline; uma seção com as provas que não rodaram nesta máquina e a nota de cada uma; cada prova dispensada como 'não rodou aqui', com quem dispensou e o motivo; uma tabela de intents com veredito, evidência, confiança e o que sustenta cada um; notas; cada prova com veredito, evidência, método (exaustivo, amostras com limite de falha, traces), mutantes mortos, o enunciado formal na notação legível num bloco de código, contraexemplo, trace violador e notas; peças confiadas; onde a prova para; o que não é prometido; e contradições pendentes.",
   "history": [
     "P-use-cases-proposals-intents-proofs",
     "P-readable-proof-notation",
-    "P-features-replace-use-cases"
-  ]
+    "P-features-replace-use-cases",
+    "P-aplicar-com-regressoes-de-ambiente"
+  ],
+  "language": "pt-BR"
 }

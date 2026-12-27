@@ -1,0 +1,47 @@
+{
+  "model": "hub_home",
+  "subject": "hub_home",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "status": "open"
+      },
+      "after": {
+        "listed": true,
+        "linksToPage": true,
+        "newestFirst": true
+      }
+    },
+    {
+      "input": {
+        "status": "approved"
+      },
+      "after": {
+        "listed": true,
+        "linksToPage": true,
+        "newestFirst": true
+      }
+    },
+    {
+      "input": {
+        "status": "applied"
+      },
+      "after": {
+        "listed": false,
+        "linksToPage": false,
+        "newestFirst": true
+      }
+    },
+    {
+      "input": {
+        "status": "closed"
+      },
+      "after": {
+        "listed": false,
+        "linksToPage": false,
+        "newestFirst": true
+      }
+    }
+  ]
+}

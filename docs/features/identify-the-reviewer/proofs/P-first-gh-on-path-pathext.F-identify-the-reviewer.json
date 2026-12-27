@@ -1,0 +1,192 @@
+{
+  "id": "P-first-gh-on-path-pathext.F-identify-the-reviewer",
+  "slug": "first-gh-on-path-pathext",
+  "name": "O primeiro gh do PATH, extensão por extensão do PATHEXT",
+  "description": "No Windows, com duas pastas A e B no PATH, o gh escolhido é o primeiro arquivo percorrendo as pastas em ordem e, em cada uma, as extensões do PATHEXT em ordem; sem PATHEXT, .COM, .EXE, .BAT, .CMD; pastas vazias ou entre aspas são aceitas; uma pasta chamada gh.exe não conta; sem gh, nenhum.",
+  "intent": "P-find-gh-like-the-shell.I-01",
+  "model": "gh_resolution",
+  "subject": "gh_resolution",
+  "check": {
+    "kind": "clause",
+    "ensures": {
+      "op": "and",
+      "args": [
+        {
+          "op": "implies",
+          "args": [
+            {
+              "op": "eq",
+              "args": [
+                {
+                  "var": "in.layout"
+                },
+                {
+                  "const": "cmd-then-exe"
+                }
+              ]
+            },
+            {
+              "op": "eq",
+              "args": [
+                {
+                  "var": "out.picked"
+                },
+                {
+                  "const": "A-cmd"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "op": "implies",
+          "args": [
+            {
+              "op": "eq",
+              "args": [
+                {
+                  "var": "in.layout"
+                },
+                {
+                  "const": "custom-pathext"
+                }
+              ]
+            },
+            {
+              "op": "eq",
+              "args": [
+                {
+                  "var": "out.picked"
+                },
+                {
+                  "const": "A-cmd"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "op": "implies",
+          "args": [
+            {
+              "op": "eq",
+              "args": [
+                {
+                  "var": "in.layout"
+                },
+                {
+                  "const": "no-pathext"
+                }
+              ]
+            },
+            {
+              "op": "eq",
+              "args": [
+                {
+                  "var": "out.picked"
+                },
+                {
+                  "const": "A-exe"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "op": "implies",
+          "args": [
+            {
+              "op": "eq",
+              "args": [
+                {
+                  "var": "in.layout"
+                },
+                {
+                  "const": "quoted-and-empty"
+                }
+              ]
+            },
+            {
+              "op": "eq",
+              "args": [
+                {
+                  "var": "out.picked"
+                },
+                {
+                  "const": "A-cmd"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "op": "implies",
+          "args": [
+            {
+              "op": "eq",
+              "args": [
+                {
+                  "var": "in.layout"
+                },
+                {
+                  "const": "dir-named-exe"
+                }
+              ]
+            },
+            {
+              "op": "eq",
+              "args": [
+                {
+                  "var": "out.picked"
+                },
+                {
+                  "const": "B-exe"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "op": "implies",
+          "args": [
+            {
+              "op": "eq",
+              "args": [
+                {
+                  "var": "in.layout"
+                },
+                {
+                  "const": "none"
+                }
+              ]
+            },
+            {
+              "op": "eq",
+              "args": [
+                {
+                  "var": "out.picked"
+                },
+                {
+                  "const": "none"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "o primeiro encontrado percorrendo as pastas do PATH em ordem",
+    "as extensões do PATHEXT em ordem",
+    "sem PATHEXT: .COM, .EXE, .BAT, .CMD",
+    "Pastas vazias ou entre aspas são aceitas",
+    "só arquivos contam",
+    "Sem nenhum gh, não há conta do GitHub CLI"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

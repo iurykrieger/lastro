@@ -41,3 +41,29 @@ Playwright da review UI confere que o renome aparece na mudança de feature.
 - **I-04** modify `F-review-intents` (approved): Recombinar ou reescrever o after de uma feature com um nome novo guarda o nome anterior em renamedFrom; reescrever só a descrição, sem nome, não mexe no nome nem no renamedFrom.
 - **I-05** modify `F-review-intents-like-a-pull-request` (approved): A review UI e o resumo da CLI mostram o renome de uma feature alterada: o nome anterior riscado, o novo ao lado e a marca "renomeada", para o revisor aprovar sabendo da troca. Um teste Playwright da review UI confere isso.
 - **I-06** modify `F-gate-agent-edits-on-review` (approved): A feature gate-agent-edits-on-review volta a se chamar "Gate an agent's code edits on reviewed intents", sem mudar o que ela faz.
+
+## Applied
+
+- modify `F-extract-intents`
+- modify `F-review-intents`
+- modify `F-review-intents-like-a-pull-request`
+- modify `F-gate-agent-edits-on-review`
+
+Proofs:
+
+- `P-prompt-keeps-name.F-extract-intents`
+- `P-go-prompt-generated.F-extract-intents`
+- `P-dotnet-prompt-generated.F-extract-intents`
+- `P-modify-rename-recorded.F-extract-intents`
+- `P-spaces-are-not-rename.F-extract-intents`
+- `P-add-remove-never-renamed.F-extract-intents`
+- `P-case-counts.F-extract-intents`
+- `P-go-tracks-rename.F-extract-intents`
+- `P-dotnet-tracks-rename.F-extract-intents`
+- `P-old-hash-unchanged.F-extract-intents`
+- `P-rewrite-new-name-recorded.F-review-intents`
+- `P-rewrite-without-name-keeps.F-review-intents`
+- `P-cli-shows-rename.F-review-intents-like-a-pull-request`
+- `P-ui-shows-rename.F-review-intents-like-a-pull-request`
+- `P-ui-e2e-test.F-review-intents-like-a-pull-request`
+- `P-gate-name-restored.F-gate-agent-edits-on-review`

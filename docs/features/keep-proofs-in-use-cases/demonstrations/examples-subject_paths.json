@@ -1,0 +1,187 @@
+{
+  "model": "subject_paths",
+  "subject": "subject_paths",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "module": "sdks/typescript/subjects/cli.mjs"
+      },
+      "after": {
+        "fileUrlPathname": false,
+        "unquotedCli": false
+      }
+    },
+    {
+      "input": {
+        "module": "sdks/typescript/subjects/docs.mjs"
+      },
+      "after": {
+        "fileUrlPathname": false,
+        "unquotedCli": false
+      }
+    },
+    {
+      "input": {
+        "module": "sdks/typescript/subjects/feature-proofs.mjs"
+      },
+      "after": {
+        "fileUrlPathname": false,
+        "unquotedCli": false
+      }
+    },
+    {
+      "input": {
+        "module": "sdks/typescript/subjects/language.mjs"
+      },
+      "after": {
+        "fileUrlPathname": false,
+        "unquotedCli": false
+      }
+    },
+    {
+      "input": {
+        "module": "sdks/typescript/subjects/notation.mjs"
+      },
+      "after": {
+        "fileUrlPathname": false,
+        "unquotedCli": false
+      }
+    },
+    {
+      "input": {
+        "module": "sdks/typescript/subjects/pipeline.mjs"
+      },
+      "after": {
+        "fileUrlPathname": false,
+        "unquotedCli": false
+      }
+    },
+    {
+      "input": {
+        "module": "sdks/typescript/subjects/proposals.mjs"
+      },
+      "after": {
+        "fileUrlPathname": false,
+        "unquotedCli": false
+      }
+    },
+    {
+      "input": {
+        "module": "sdks/typescript/subjects/reviewer.mjs"
+      },
+      "after": {
+        "fileUrlPathname": false,
+        "unquotedCli": false
+      }
+    },
+    {
+      "input": {
+        "module": "sdks/typescript/subjects/runtime.mjs"
+      },
+      "after": {
+        "fileUrlPathname": false,
+        "unquotedCli": false
+      }
+    },
+    {
+      "input": {
+        "module": "sdks/typescript/subjects/stages.mjs"
+      },
+      "after": {
+        "fileUrlPathname": false,
+        "unquotedCli": false
+      }
+    },
+    {
+      "input": {
+        "module": "sdks/typescript/subjects/translation.mjs"
+      },
+      "after": {
+        "fileUrlPathname": false,
+        "unquotedCli": false
+      }
+    },
+    {
+      "input": {
+        "module": "sdks/typescript/subjects/ui.mjs"
+      },
+      "after": {
+        "fileUrlPathname": false,
+        "unquotedCli": false
+      }
+    },
+    {
+      "input": {
+        "module": "plugins/lastro/subjects/gate.mjs"
+      },
+      "after": {
+        "fileUrlPathname": false,
+        "unquotedCli": false
+      }
+    },
+    {
+      "input": {
+        "module": "plugins/lastro/subjects/hooks.mjs"
+      },
+      "after": {
+        "fileUrlPathname": false,
+        "unquotedCli": false
+      }
+    },
+    {
+      "input": {
+        "module": "plugins/lastro/subjects/language.mjs"
+      },
+      "after": {
+        "fileUrlPathname": false,
+        "unquotedCli": false
+      }
+    },
+    {
+      "input": {
+        "module": "plugins/lastro/subjects/release.mjs"
+      },
+      "after": {
+        "fileUrlPathname": false,
+        "unquotedCli": false
+      }
+    },
+    {
+      "input": {
+        "module": "plugins/lastro/subjects/review-ui.mjs"
+      },
+      "after": {
+        "fileUrlPathname": false,
+        "unquotedCli": false
+      }
+    },
+    {
+      "input": {
+        "module": "plugins/lastro/subjects/review.mjs"
+      },
+      "after": {
+        "fileUrlPathname": false,
+        "unquotedCli": false
+      }
+    },
+    {
+      "input": {
+        "module": "apps/review/subjects/find.mjs"
+      },
+      "after": {
+        "fileUrlPathname": false,
+        "unquotedCli": false
+      }
+    },
+    {
+      "input": {
+        "module": "apps/review/subjects/translate.mjs"
+      },
+      "after": {
+        "fileUrlPathname": false,
+        "unquotedCli": false
+      }
+    }
+  ]
+}

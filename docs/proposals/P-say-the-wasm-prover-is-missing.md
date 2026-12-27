@@ -37,3 +37,17 @@ do `prove` passa a descrever o campo `warnings`.
 - **I-03** modify `F-cross-check-with-rust-prover` (approved): O aviso não entra nos eventos do prove --stream; aparece só no objeto JSON final.
 - **I-04** modify `F-cross-check-with-rust-prover` (approved): Os sujeitos de prova do próprio Lastro que carregam o prover Rust falham com a mesma frase do aviso em vez do ENOENT, de modo que a nota de cada prova afetada diz o que falta e como resolver; os vereditos não mudam e a prova continua não executada.
 - **I-05** modify `F-cross-check-with-rust-prover` (approved): As CLIs de Go e .NET, quando não encontram o binário nativo lastro-prove, também devolvem o campo warnings com a frase equivalente, em vez de pular a checagem cruzada em silêncio.
+
+## Applied
+
+- modify `F-cross-check-with-rust-prover`
+
+Proofs:
+
+- `P-warns-without-prover.F-cross-check-with-rust-prover`
+- `P-no-warning-with-prover.F-cross-check-with-rust-prover`
+- `P-warning-out-of-stream.F-cross-check-with-rust-prover`
+- `P-loader-names-missing-wasm.F-cross-check-with-rust-prover`
+- `P-loader-loads-present-wasm.F-cross-check-with-rust-prover`
+- `P-ports-warn-without-prover.F-cross-check-with-rust-prover`
+- `P-ports-quiet-with-prover.F-cross-check-with-rust-prover`

@@ -1,0 +1,59 @@
+{
+  "model": "board_not_run",
+  "subject": "board_not_run",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "regression": "violated",
+        "waived": false
+      },
+      "after": {
+        "pause": false,
+        "waivedBy": false,
+        "violatedMark": true,
+        "markdownNotRun": false,
+        "shownPassed": false
+      }
+    },
+    {
+      "input": {
+        "regression": "violated",
+        "waived": true
+      },
+      "after": {
+        "pause": false,
+        "waivedBy": false,
+        "violatedMark": true,
+        "markdownNotRun": false,
+        "shownPassed": false
+      }
+    },
+    {
+      "input": {
+        "regression": "notrun",
+        "waived": false
+      },
+      "after": {
+        "pause": true,
+        "waivedBy": false,
+        "violatedMark": false,
+        "markdownNotRun": true,
+        "shownPassed": false
+      }
+    },
+    {
+      "input": {
+        "regression": "notrun",
+        "waived": true
+      },
+      "after": {
+        "pause": true,
+        "waivedBy": true,
+        "violatedMark": false,
+        "markdownNotRun": true,
+        "shownPassed": false
+      }
+    }
+  ]
+}

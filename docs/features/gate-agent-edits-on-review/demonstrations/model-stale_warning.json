@@ -1,0 +1,16 @@
+{
+  "model": "stale_warning",
+  "fields": {
+    "in.event": "enum[\"session-start\",\"denied-edit\"]",
+    "in.harness": "enum[\"claude\",\"codex\"]",
+    "in.stale": "bool",
+    "out.atEnd": "bool",
+    "out.denied": "bool",
+    "out.first": "bool",
+    "out.newSession": "bool",
+    "out.systemMessage": "bool",
+    "out.updateCommand": "bool",
+    "out.versions": "bool",
+    "out.warned": "bool"
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "id": "P-guard-test-present.F-keep-proofs-in-use-cases",
+  "slug": "guard-test-present",
+  "name": "O teste que impede o erro existe",
+  "description": "Os testes do SDK têm o teste que falha quando algum sujeito pega a parte do caminho de um endereço file:.",
+  "intent": "P-subject-paths-on-windows.I-02",
+  "model": "subject_paths_test",
+  "subject": "subject_paths_test",
+  "check": {
+    "kind": "clause",
+    "ensures": {
+      "var": "out.present"
+    },
+    "assumptions": []
+  },
+  "because": [
+    "confere que nenhum sujeito do SDK TypeScript, do plugin ou do app de revisão monta caminhos pegando só a parte do caminho de um endereço file:"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

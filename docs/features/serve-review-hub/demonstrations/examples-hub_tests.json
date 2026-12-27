@@ -1,0 +1,23 @@
+{
+  "model": "hub_tests",
+  "subject": "hub_tests",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "test": "home-lists-open-proposals"
+      },
+      "after": {
+        "present": true
+      }
+    },
+    {
+      "input": {
+        "test": "worktree-page-reviews"
+      },
+      "after": {
+        "present": true
+      }
+    }
+  ]
+}

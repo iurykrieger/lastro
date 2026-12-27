@@ -65,3 +65,41 @@ deixa um revisor dispensar uma regressão `not-run` com um motivo. A documentaç
 - **I-14** add `F-waive-regressions-not-run-here` (approved): Uma prova dispensada nunca aparece como proved nem como evidenced, em nenhum relatório.
 - **I-15** add `F-waive-regressions-not-run-here` (approved): O app de revisão mostra as regressões not-run do último run e deixa um revisor dispensar cada uma com um motivo, registrando a dispensa como desse revisor.
 - **I-16** modify `F-show-proof-progress-board` (approved): O board do plugin e a revisão em Markdown mostram as provas que não rodaram (⏸ com a nota) e as dispensadas (com quem dispensou), separadas das violadas.
+
+## Applied
+
+- add `F-report-proofs-not-run-here`
+- modify `F-run-scenarios`
+- modify `F-feedback-for-implementer`
+- modify `F-render-receipt`
+- modify `F-apply-proposal`
+- add `F-waive-regressions-not-run-here`
+- modify `F-show-proof-progress-board`
+
+Proofs:
+
+- `P-erro-de-setup-em-clausula-ou-cenario.F-report-proofs-not-run-here`
+- `P-erro-de-setup-no-driver.F-report-proofs-not-run-here`
+- `P-erro-comum-do-driver-continua-violated.F-report-proofs-not-run-here`
+- `P-cenario-com-erro-de-setup.F-run-scenarios`
+- `P-run-lista-not-run.F-report-proofs-not-run-here`
+- `P-feedback-separa-not-run.F-feedback-for-implementer`
+- `P-recibo-mostra-not-run-e-dispensas.F-render-receipt`
+- `P-dispensada-nunca-proved-no-recibo.F-waive-regressions-not-run-here`
+- `P-board-mostra-not-run.F-show-proof-progress-board`
+- `P-dispensada-nunca-passa-no-board.F-waive-regressions-not-run-here`
+- `P-apply-com-not-run-dispensado.F-apply-proposal`
+- `P-provas-entram-com-not-run-dispensado.F-apply-proposal`
+- `P-recusa-separa-as-causas.F-apply-proposal`
+- `P-dispensa-registrada.F-waive-regressions-not-run-here`
+- `P-dispensa-segue-a-politica.F-waive-regressions-not-run-here`
+- `P-so-regressao-not-run.F-waive-regressions-not-run-here`
+- `P-prove-descarta-dispensas-velhas.F-waive-regressions-not-run-here`
+- `P-dispensar-no-app-de-revisao.F-waive-regressions-not-run-here`
+
+Replaced:
+
+- `P-apply-refuses-unless-proved.F-apply-proposal`
+- `P-i-21-apply-refuses-unless-proved.F-apply-proposal`
+- `P-proofs-join-on-apply.F-apply-proposal`
+- `P-scenario-outcome.F-run-scenarios`

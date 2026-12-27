@@ -1,0 +1,52 @@
+{
+  "id": "P-help-sem-comando-uso-completo.F-run-pipeline-from-cli",
+  "slug": "help-sem-comando-uso-completo",
+  "name": "--help sem comando imprime o uso completo e sai com 0",
+  "description": "Nos três CLIs, com --help ou -h e sem comando, o código de saída é 0 e o uso impresso é o completo.",
+  "intent": "P-cli-help.I-01",
+  "model": "cli_help",
+  "subject": "cli_help",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "in.command"
+        },
+        {
+          "const": "none"
+        }
+      ]
+    },
+    "ensures": {
+      "op": "and",
+      "args": [
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "out.code"
+            },
+            {
+              "const": 0
+            }
+          ]
+        },
+        {
+          "var": "out.full"
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "sem comando",
+    "saem com código 0",
+    "imprimem o uso completo do CLI"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

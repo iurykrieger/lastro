@@ -1,0 +1,25 @@
+{
+  "id": "P-change-after-folder-recreated.F-serve-review-ui",
+  "slug": "change-after-folder-recreated",
+  "name": "Mudança numa pasta recriada chega ao vivo",
+  "description": "Com a pasta de uma feature mantida ou apagada e recriada com o mesmo nome, uma prova escrita nela faz o servidor enviar o evento change pelo /api/events.",
+  "intent": "P-live-update-survives-recreated-folders.I-01",
+  "model": "ui_live_rewatch",
+  "subject": "ui_live_rewatch",
+  "check": {
+    "kind": "clause",
+    "ensures": {
+      "var": "out.changeSent"
+    },
+    "assumptions": [
+      "O evento é esperado por até 2 s depois da escrita."
+    ]
+  },
+  "because": [
+    "mudanças nela voltem a chegar ao vivo"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

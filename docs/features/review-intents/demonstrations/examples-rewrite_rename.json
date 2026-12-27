@@ -1,0 +1,87 @@
+{
+  "model": "rewrite_rename",
+  "subject": "rewrite_rename",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "newName": "none",
+        "via": "rewrite"
+      },
+      "after": {
+        "renamedFrom": false,
+        "nameChanged": false
+      }
+    },
+    {
+      "input": {
+        "newName": "none",
+        "via": "recombine"
+      },
+      "after": {
+        "renamedFrom": false,
+        "nameChanged": false
+      }
+    },
+    {
+      "input": {
+        "newName": "same",
+        "via": "rewrite"
+      },
+      "after": {
+        "renamedFrom": false,
+        "nameChanged": false
+      }
+    },
+    {
+      "input": {
+        "newName": "same",
+        "via": "recombine"
+      },
+      "after": {
+        "renamedFrom": false,
+        "nameChanged": false
+      }
+    },
+    {
+      "input": {
+        "newName": "different",
+        "via": "rewrite"
+      },
+      "after": {
+        "renamedFrom": true,
+        "nameChanged": true
+      }
+    },
+    {
+      "input": {
+        "newName": "different",
+        "via": "recombine"
+      },
+      "after": {
+        "renamedFrom": true,
+        "nameChanged": true
+      }
+    },
+    {
+      "input": {
+        "newName": "back",
+        "via": "rewrite"
+      },
+      "after": {
+        "renamedFrom": false,
+        "nameChanged": false
+      }
+    },
+    {
+      "input": {
+        "newName": "back",
+        "via": "recombine"
+      },
+      "after": {
+        "renamedFrom": false,
+        "nameChanged": false
+      }
+    }
+  ]
+}

@@ -1,0 +1,143 @@
+{
+  "model": "stale_warning",
+  "subject": "stale_warning",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "event": "session-start",
+        "harness": "claude",
+        "stale": false
+      },
+      "after": {
+        "warned": false,
+        "first": false,
+        "atEnd": false,
+        "systemMessage": false,
+        "versions": false,
+        "updateCommand": false,
+        "newSession": false,
+        "denied": false
+      }
+    },
+    {
+      "input": {
+        "event": "session-start",
+        "harness": "claude",
+        "stale": true
+      },
+      "after": {
+        "warned": true,
+        "first": true,
+        "atEnd": false,
+        "systemMessage": true,
+        "versions": true,
+        "updateCommand": true,
+        "newSession": true,
+        "denied": false
+      }
+    },
+    {
+      "input": {
+        "event": "session-start",
+        "harness": "codex",
+        "stale": false
+      },
+      "after": {
+        "warned": false,
+        "first": false,
+        "atEnd": false,
+        "systemMessage": false,
+        "versions": false,
+        "updateCommand": false,
+        "newSession": false,
+        "denied": false
+      }
+    },
+    {
+      "input": {
+        "event": "session-start",
+        "harness": "codex",
+        "stale": true
+      },
+      "after": {
+        "warned": true,
+        "first": true,
+        "atEnd": false,
+        "systemMessage": true,
+        "versions": true,
+        "updateCommand": true,
+        "newSession": true,
+        "denied": false
+      }
+    },
+    {
+      "input": {
+        "event": "denied-edit",
+        "harness": "claude",
+        "stale": false
+      },
+      "after": {
+        "warned": false,
+        "first": false,
+        "atEnd": false,
+        "systemMessage": false,
+        "versions": false,
+        "updateCommand": false,
+        "newSession": false,
+        "denied": true
+      }
+    },
+    {
+      "input": {
+        "event": "denied-edit",
+        "harness": "claude",
+        "stale": true
+      },
+      "after": {
+        "warned": true,
+        "first": false,
+        "atEnd": true,
+        "systemMessage": false,
+        "versions": true,
+        "updateCommand": true,
+        "newSession": true,
+        "denied": true
+      }
+    },
+    {
+      "input": {
+        "event": "denied-edit",
+        "harness": "codex",
+        "stale": false
+      },
+      "after": {
+        "warned": false,
+        "first": false,
+        "atEnd": false,
+        "systemMessage": false,
+        "versions": false,
+        "updateCommand": false,
+        "newSession": false,
+        "denied": true
+      }
+    },
+    {
+      "input": {
+        "event": "denied-edit",
+        "harness": "codex",
+        "stale": true
+      },
+      "after": {
+        "warned": true,
+        "first": false,
+        "atEnd": true,
+        "systemMessage": false,
+        "versions": true,
+        "updateCommand": true,
+        "newSession": true,
+        "denied": true
+      }
+    }
+  ]
+}

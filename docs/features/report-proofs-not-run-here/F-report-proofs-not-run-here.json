@@ -1,0 +1,10 @@
+{
+  "id": "F-report-proofs-not-run-here",
+  "slug": "report-proofs-not-run-here",
+  "name": "Separar o que não rodou nesta máquina",
+  "description": "O SDK exporta um erro de setup, SetupError, reconhecido pelo nome LastroSetupError para que subjects que não importam o SDK possam lançá-lo. Quando um subject lança esse erro em qualquer entrada, todas as cláusulas e cenários daquele modelo com aquele subject terminam not-run, com a nota 'setup: <mensagem>'; quando o driver de cenários dirigidos ou de propriedades o lança, a prova termina not-run com a mesma nota. Qualquer outro erro continua como antes: uma exceção comum do driver é violated, porque pode ser a mudança derrubando a aplicação. O resultado de um run lista à parte, em notRun, as provas de qualquer papel cujo veredito é not-run; a lista de regressões continua com toda regressão que não passou e o ok do run continua exigindo que tudo passe. A saída do prove mostra as provas que não rodaram nesta máquina separadas das violadas. Os SDKs TypeScript, .NET e Go fazem o mesmo.",
+  "history": [
+    "P-aplicar-com-regressoes-de-ambiente"
+  ],
+  "language": "pt-BR"
+}

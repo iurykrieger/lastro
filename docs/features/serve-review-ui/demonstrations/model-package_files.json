@@ -1,0 +1,7 @@
+{
+  "model": "package_files",
+  "fields": {
+    "in.file": "enum[\"review/index.html\",\"review/assets/index.js\",\"dist/src/cli.js\",\"dist/src/ui/server.js\",\"src/ui/server.ts\",\"test/proposal.test.ts\",\"subjects/ui.mjs\"]",
+    "out.shipped": "bool"
+  }
+}

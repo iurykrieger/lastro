@@ -1,0 +1,33 @@
+{
+  "model": "hub_port",
+  "subject": "hub_port",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "free": false
+      },
+      "after": {
+        "listens": false,
+        "samePort": false,
+        "loopback": false,
+        "failsSayingTaken": true,
+        "defaultPort": 5170,
+        "stopsWhenIdle": false
+      }
+    },
+    {
+      "input": {
+        "free": true
+      },
+      "after": {
+        "listens": true,
+        "samePort": true,
+        "loopback": true,
+        "failsSayingTaken": false,
+        "defaultPort": 5170,
+        "stopsWhenIdle": false
+      }
+    }
+  ]
+}

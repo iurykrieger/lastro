@@ -1,0 +1,271 @@
+{
+  "model": "waive_rules",
+  "subject": "waive_rules",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "by": "reviewer",
+        "submitterCanApprove": false,
+        "target": "notrun-regression"
+      },
+      "after": {
+        "recorded": true,
+        "complete": true
+      }
+    },
+    {
+      "input": {
+        "by": "reviewer",
+        "submitterCanApprove": false,
+        "target": "violated-regression"
+      },
+      "after": {
+        "recorded": false,
+        "complete": false
+      }
+    },
+    {
+      "input": {
+        "by": "reviewer",
+        "submitterCanApprove": false,
+        "target": "notrun-own"
+      },
+      "after": {
+        "recorded": false,
+        "complete": false
+      }
+    },
+    {
+      "input": {
+        "by": "reviewer",
+        "submitterCanApprove": false,
+        "target": "outside"
+      },
+      "after": {
+        "recorded": false,
+        "complete": false
+      }
+    },
+    {
+      "input": {
+        "by": "reviewer",
+        "submitterCanApprove": true,
+        "target": "notrun-regression"
+      },
+      "after": {
+        "recorded": true,
+        "complete": true
+      }
+    },
+    {
+      "input": {
+        "by": "reviewer",
+        "submitterCanApprove": true,
+        "target": "violated-regression"
+      },
+      "after": {
+        "recorded": false,
+        "complete": false
+      }
+    },
+    {
+      "input": {
+        "by": "reviewer",
+        "submitterCanApprove": true,
+        "target": "notrun-own"
+      },
+      "after": {
+        "recorded": false,
+        "complete": false
+      }
+    },
+    {
+      "input": {
+        "by": "reviewer",
+        "submitterCanApprove": true,
+        "target": "outside"
+      },
+      "after": {
+        "recorded": false,
+        "complete": false
+      }
+    },
+    {
+      "input": {
+        "by": "submitter",
+        "submitterCanApprove": false,
+        "target": "notrun-regression"
+      },
+      "after": {
+        "recorded": false,
+        "complete": false
+      }
+    },
+    {
+      "input": {
+        "by": "submitter",
+        "submitterCanApprove": false,
+        "target": "violated-regression"
+      },
+      "after": {
+        "recorded": false,
+        "complete": false
+      }
+    },
+    {
+      "input": {
+        "by": "submitter",
+        "submitterCanApprove": false,
+        "target": "notrun-own"
+      },
+      "after": {
+        "recorded": false,
+        "complete": false
+      }
+    },
+    {
+      "input": {
+        "by": "submitter",
+        "submitterCanApprove": false,
+        "target": "outside"
+      },
+      "after": {
+        "recorded": false,
+        "complete": false
+      }
+    },
+    {
+      "input": {
+        "by": "submitter",
+        "submitterCanApprove": true,
+        "target": "notrun-regression"
+      },
+      "after": {
+        "recorded": true,
+        "complete": true
+      }
+    },
+    {
+      "input": {
+        "by": "submitter",
+        "submitterCanApprove": true,
+        "target": "violated-regression"
+      },
+      "after": {
+        "recorded": false,
+        "complete": false
+      }
+    },
+    {
+      "input": {
+        "by": "submitter",
+        "submitterCanApprove": true,
+        "target": "notrun-own"
+      },
+      "after": {
+        "recorded": false,
+        "complete": false
+      }
+    },
+    {
+      "input": {
+        "by": "submitter",
+        "submitterCanApprove": true,
+        "target": "outside"
+      },
+      "after": {
+        "recorded": false,
+        "complete": false
+      }
+    },
+    {
+      "input": {
+        "by": "agent",
+        "submitterCanApprove": false,
+        "target": "notrun-regression"
+      },
+      "after": {
+        "recorded": false,
+        "complete": false
+      }
+    },
+    {
+      "input": {
+        "by": "agent",
+        "submitterCanApprove": false,
+        "target": "violated-regression"
+      },
+      "after": {
+        "recorded": false,
+        "complete": false
+      }
+    },
+    {
+      "input": {
+        "by": "agent",
+        "submitterCanApprove": false,
+        "target": "notrun-own"
+      },
+      "after": {
+        "recorded": false,
+        "complete": false
+      }
+    },
+    {
+      "input": {
+        "by": "agent",
+        "submitterCanApprove": false,
+        "target": "outside"
+      },
+      "after": {
+        "recorded": false,
+        "complete": false
+      }
+    },
+    {
+      "input": {
+        "by": "agent",
+        "submitterCanApprove": true,
+        "target": "notrun-regression"
+      },
+      "after": {
+        "recorded": false,
+        "complete": false
+      }
+    },
+    {
+      "input": {
+        "by": "agent",
+        "submitterCanApprove": true,
+        "target": "violated-regression"
+      },
+      "after": {
+        "recorded": false,
+        "complete": false
+      }
+    },
+    {
+      "input": {
+        "by": "agent",
+        "submitterCanApprove": true,
+        "target": "notrun-own"
+      },
+      "after": {
+        "recorded": false,
+        "complete": false
+      }
+    },
+    {
+      "input": {
+        "by": "agent",
+        "submitterCanApprove": true,
+        "target": "outside"
+      },
+      "after": {
+        "recorded": false,
+        "complete": false
+      }
+    }
+  ]
+}

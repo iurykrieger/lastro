@@ -1,0 +1,52 @@
+{
+  "id": "P-so-regressao-not-run.F-waive-regressions-not-run-here",
+  "slug": "so-regressao-not-run",
+  "name": "Só regressões not-run",
+  "description": "Uma prova violada, uma prova da proposta ou uma prova fora do último run nunca são dispensadas.",
+  "intent": "P-aplicar-com-regressoes-de-ambiente.I-12",
+  "model": "waive_rules",
+  "subject": "waive_rules",
+  "check": {
+    "kind": "clause",
+    "ensures": {
+      "op": "implies",
+      "args": [
+        {
+          "op": "neq",
+          "args": [
+            {
+              "var": "in.target"
+            },
+            {
+              "const": "notrun-regression"
+            }
+          ]
+        },
+        {
+          "op": "not",
+          "args": [
+            {
+              "op": "eq",
+              "args": [
+                {
+                  "var": "out.recorded"
+                },
+                {
+                  "const": true
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "Só se dispensa uma regressão cujo veredito no último run é not-run"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

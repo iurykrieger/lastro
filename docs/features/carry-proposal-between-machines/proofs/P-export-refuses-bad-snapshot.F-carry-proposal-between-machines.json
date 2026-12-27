@@ -1,0 +1,64 @@
+{
+  "id": "P-export-refuses-bad-snapshot.F-carry-proposal-between-machines",
+  "slug": "export-refuses-bad-snapshot",
+  "name": "Exportar recusa snapshot faltando ou alterado",
+  "description": "A exportação recusa exatamente quando um snapshot falta ou foi alterado, e nomeia o arquivo.",
+  "intent": "P-carry-proposal-between-machines.I-05",
+  "model": "bundle_export",
+  "subject": "bundle_export",
+  "check": {
+    "kind": "clause",
+    "ensures": {
+      "op": "and",
+      "args": [
+        {
+          "op": "iff",
+          "args": [
+            {
+              "op": "neq",
+              "args": [
+                {
+                  "var": "in.snapshot"
+                },
+                {
+                  "const": "ok"
+                }
+              ]
+            },
+            {
+              "var": "out.refused"
+            }
+          ]
+        },
+        {
+          "op": "implies",
+          "args": [
+            {
+              "op": "neq",
+              "args": [
+                {
+                  "var": "in.snapshot"
+                },
+                {
+                  "const": "ok"
+                }
+              ]
+            },
+            {
+              "var": "out.namesFile"
+            }
+          ]
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "A exportação recusa (código 1) uma proposta cujo snapshot registrado falta no disco ou cujo sha256 não bate com o registrado",
+    "nomeando o arquivo"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

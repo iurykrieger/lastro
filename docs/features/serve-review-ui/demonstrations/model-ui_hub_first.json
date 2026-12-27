@@ -1,0 +1,11 @@
+{
+  "model": "ui_hub_first",
+  "fields": {
+    "in.hubUp": "bool",
+    "in.sameRepo": "bool",
+    "out.hub": "bool",
+    "out.hubAddress": "bool",
+    "out.ownServer": "bool",
+    "out.printsPid": "bool"
+  }
+}

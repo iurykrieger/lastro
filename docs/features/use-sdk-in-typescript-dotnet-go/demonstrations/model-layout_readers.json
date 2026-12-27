@@ -1,0 +1,7 @@
+{
+  "model": "layout_readers",
+  "fields": {
+    "in.reader": "enum[\"go\",\"dotnet\",\"review-app\"]",
+    "out.same": "bool"
+  }
+}

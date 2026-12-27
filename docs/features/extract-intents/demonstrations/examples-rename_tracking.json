@@ -1,0 +1,127 @@
+{
+  "model": "rename_tracking",
+  "subject": "rename_tracking",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "change": "modify",
+        "answerName": "case"
+      },
+      "after": {
+        "renamedFrom": true,
+        "tookAnswerName": true
+      }
+    },
+    {
+      "input": {
+        "answerName": "same",
+        "change": "add"
+      },
+      "after": {
+        "renamedFrom": false,
+        "tookAnswerName": true
+      }
+    },
+    {
+      "input": {
+        "answerName": "same",
+        "change": "modify"
+      },
+      "after": {
+        "renamedFrom": false,
+        "tookAnswerName": true
+      }
+    },
+    {
+      "input": {
+        "answerName": "same",
+        "change": "remove"
+      },
+      "after": {
+        "renamedFrom": false,
+        "tookAnswerName": true
+      }
+    },
+    {
+      "input": {
+        "answerName": "padded",
+        "change": "add"
+      },
+      "after": {
+        "renamedFrom": false,
+        "tookAnswerName": false
+      }
+    },
+    {
+      "input": {
+        "answerName": "padded",
+        "change": "modify"
+      },
+      "after": {
+        "renamedFrom": false,
+        "tookAnswerName": true
+      }
+    },
+    {
+      "input": {
+        "answerName": "padded",
+        "change": "remove"
+      },
+      "after": {
+        "renamedFrom": false,
+        "tookAnswerName": false
+      }
+    },
+    {
+      "input": {
+        "answerName": "case",
+        "change": "add"
+      },
+      "after": {
+        "renamedFrom": false,
+        "tookAnswerName": true
+      }
+    },
+    {
+      "input": {
+        "answerName": "case",
+        "change": "remove"
+      },
+      "after": {
+        "renamedFrom": false,
+        "tookAnswerName": true
+      }
+    },
+    {
+      "input": {
+        "answerName": "different",
+        "change": "add"
+      },
+      "after": {
+        "renamedFrom": false,
+        "tookAnswerName": true
+      }
+    },
+    {
+      "input": {
+        "answerName": "different",
+        "change": "modify"
+      },
+      "after": {
+        "renamedFrom": true,
+        "tookAnswerName": true
+      }
+    },
+    {
+      "input": {
+        "answerName": "different",
+        "change": "remove"
+      },
+      "after": {
+        "renamedFrom": false,
+        "tookAnswerName": true
+      }
+    }
+  ]
+}

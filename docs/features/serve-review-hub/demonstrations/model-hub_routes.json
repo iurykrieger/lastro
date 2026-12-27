@@ -1,0 +1,7 @@
+{
+  "model": "hub_routes",
+  "fields": {
+    "in.route": "enum[\"app\",\"workspace\",\"review\",\"files\",\"events\",\"health\"]",
+    "out.sameAsSingleServer": "bool"
+  }
+}

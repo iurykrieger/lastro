@@ -1,0 +1,61 @@
+{
+  "model": "hub_worktrees",
+  "subject": "hub_worktrees",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "folder": "main-checkout"
+      },
+      "after": {
+        "served": true,
+        "notFound": false
+      }
+    },
+    {
+      "input": {
+        "folder": "worktree"
+      },
+      "after": {
+        "served": true,
+        "notFound": false
+      }
+    },
+    {
+      "input": {
+        "folder": "added-after-start"
+      },
+      "after": {
+        "served": true,
+        "notFound": false
+      }
+    },
+    {
+      "input": {
+        "folder": "removed-after-start"
+      },
+      "after": {
+        "served": false,
+        "notFound": true
+      }
+    },
+    {
+      "input": {
+        "folder": "worktree-without-lastro"
+      },
+      "after": {
+        "served": false,
+        "notFound": true
+      }
+    },
+    {
+      "input": {
+        "folder": "not-a-worktree"
+      },
+      "after": {
+        "served": false,
+        "notFound": true
+      }
+    }
+  ]
+}

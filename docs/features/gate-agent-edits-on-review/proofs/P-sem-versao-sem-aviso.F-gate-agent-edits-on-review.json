@@ -1,0 +1,69 @@
+{
+  "id": "P-sem-versao-sem-aviso.F-gate-agent-edits-on-review",
+  "slug": "sem-versao-sem-aviso",
+  "name": "Sem uma das versões, nada de aviso nem erro",
+  "description": "Sem marketplace ou com o manifesto instalado ausente ou ilegível, o plugin nunca acha a versão desatualizada e a leitura nunca falha.",
+  "intent": "P-aviso-plugin-desatualizado.I-04",
+  "model": "plugin_version",
+  "subject": "plugin_version",
+  "check": {
+    "kind": "clause",
+    "ensures": {
+      "op": "and",
+      "args": [
+        {
+          "op": "implies",
+          "args": [
+            {
+              "var": "out.stale"
+            },
+            {
+              "op": "and",
+              "args": [
+                {
+                  "op": "neq",
+                  "args": [
+                    {
+                      "var": "in.marketplace"
+                    },
+                    {
+                      "const": "none"
+                    }
+                  ]
+                },
+                {
+                  "op": "eq",
+                  "args": [
+                    {
+                      "var": "in.manifest"
+                    },
+                    {
+                      "const": "ok"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "op": "not",
+          "args": [
+            {
+              "var": "out.failed"
+            }
+          ]
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "sem uma das duas versões (repositório sem marketplace, manifesto ausente ou ilegível), o plugin se comporta como hoje: sem aviso",
+    "sem erro"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

@@ -1,0 +1,223 @@
+{
+  "model": "bundle_export",
+  "subject": "bundle_export",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "snapshot": "ok",
+        "stray": "none"
+      },
+      "after": {
+        "refused": false,
+        "namesFile": false,
+        "hasRecord": true,
+        "hasRuns": true,
+        "hasStages": true,
+        "hasReceipt": true,
+        "hasSnapshots": true,
+        "leaks": false,
+        "lastRunKept": true,
+        "deterministic": true
+      }
+    },
+    {
+      "input": {
+        "snapshot": "ok",
+        "stray": "llm"
+      },
+      "after": {
+        "refused": false,
+        "namesFile": false,
+        "hasRecord": true,
+        "hasRuns": true,
+        "hasStages": true,
+        "hasReceipt": true,
+        "hasSnapshots": true,
+        "leaks": false,
+        "lastRunKept": true,
+        "deterministic": true
+      }
+    },
+    {
+      "input": {
+        "snapshot": "ok",
+        "stray": "config"
+      },
+      "after": {
+        "refused": false,
+        "namesFile": false,
+        "hasRecord": true,
+        "hasRuns": true,
+        "hasStages": true,
+        "hasReceipt": true,
+        "hasSnapshots": true,
+        "leaks": false,
+        "lastRunKept": true,
+        "deterministic": true
+      }
+    },
+    {
+      "input": {
+        "snapshot": "ok",
+        "stray": "docs"
+      },
+      "after": {
+        "refused": false,
+        "namesFile": false,
+        "hasRecord": true,
+        "hasRuns": true,
+        "hasStages": true,
+        "hasReceipt": true,
+        "hasSnapshots": true,
+        "leaks": false,
+        "lastRunKept": true,
+        "deterministic": true
+      }
+    },
+    {
+      "input": {
+        "snapshot": "missing",
+        "stray": "none"
+      },
+      "after": {
+        "refused": true,
+        "namesFile": true,
+        "hasRecord": false,
+        "hasRuns": false,
+        "hasStages": false,
+        "hasReceipt": false,
+        "hasSnapshots": false,
+        "leaks": false,
+        "lastRunKept": false,
+        "deterministic": false
+      }
+    },
+    {
+      "input": {
+        "snapshot": "missing",
+        "stray": "llm"
+      },
+      "after": {
+        "refused": true,
+        "namesFile": true,
+        "hasRecord": false,
+        "hasRuns": false,
+        "hasStages": false,
+        "hasReceipt": false,
+        "hasSnapshots": false,
+        "leaks": false,
+        "lastRunKept": false,
+        "deterministic": false
+      }
+    },
+    {
+      "input": {
+        "snapshot": "missing",
+        "stray": "config"
+      },
+      "after": {
+        "refused": true,
+        "namesFile": true,
+        "hasRecord": false,
+        "hasRuns": false,
+        "hasStages": false,
+        "hasReceipt": false,
+        "hasSnapshots": false,
+        "leaks": false,
+        "lastRunKept": false,
+        "deterministic": false
+      }
+    },
+    {
+      "input": {
+        "snapshot": "missing",
+        "stray": "docs"
+      },
+      "after": {
+        "refused": true,
+        "namesFile": true,
+        "hasRecord": false,
+        "hasRuns": false,
+        "hasStages": false,
+        "hasReceipt": false,
+        "hasSnapshots": false,
+        "leaks": false,
+        "lastRunKept": false,
+        "deterministic": false
+      }
+    },
+    {
+      "input": {
+        "snapshot": "altered",
+        "stray": "none"
+      },
+      "after": {
+        "refused": true,
+        "namesFile": true,
+        "hasRecord": false,
+        "hasRuns": false,
+        "hasStages": false,
+        "hasReceipt": false,
+        "hasSnapshots": false,
+        "leaks": false,
+        "lastRunKept": false,
+        "deterministic": false
+      }
+    },
+    {
+      "input": {
+        "snapshot": "altered",
+        "stray": "llm"
+      },
+      "after": {
+        "refused": true,
+        "namesFile": true,
+        "hasRecord": false,
+        "hasRuns": false,
+        "hasStages": false,
+        "hasReceipt": false,
+        "hasSnapshots": false,
+        "leaks": false,
+        "lastRunKept": false,
+        "deterministic": false
+      }
+    },
+    {
+      "input": {
+        "snapshot": "altered",
+        "stray": "config"
+      },
+      "after": {
+        "refused": true,
+        "namesFile": true,
+        "hasRecord": false,
+        "hasRuns": false,
+        "hasStages": false,
+        "hasReceipt": false,
+        "hasSnapshots": false,
+        "leaks": false,
+        "lastRunKept": false,
+        "deterministic": false
+      }
+    },
+    {
+      "input": {
+        "snapshot": "altered",
+        "stray": "docs"
+      },
+      "after": {
+        "refused": true,
+        "namesFile": true,
+        "hasRecord": false,
+        "hasRuns": false,
+        "hasStages": false,
+        "hasReceipt": false,
+        "hasSnapshots": false,
+        "leaks": false,
+        "lastRunKept": false,
+        "deterministic": false
+      }
+    }
+  ]
+}

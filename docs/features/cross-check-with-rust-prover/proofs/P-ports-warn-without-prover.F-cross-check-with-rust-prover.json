@@ -1,0 +1,41 @@
+{
+  "id": "P-ports-warn-without-prover.F-cross-check-with-rust-prover",
+  "slug": "ports-warn-without-prover",
+  "name": "Go e .NET avisam sem o lastro-prove",
+  "description": "Sem o lastro-prove, as CLIs de Go e .NET devolvem warnings com a frase equivalente, que diz como compilar o prover.",
+  "intent": "P-say-the-wasm-prover-is-missing.I-05",
+  "model": "ports_warning",
+  "subject": "ports_warning",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "not",
+      "args": [
+        {
+          "var": "in.prover"
+        }
+      ]
+    },
+    "ensures": {
+      "op": "and",
+      "args": [
+        {
+          "var": "out.warned"
+        },
+        {
+          "var": "out.namesFix"
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "quando não encontram o binário nativo lastro-prove",
+    "também devolvem o campo warnings",
+    "com a frase equivalente"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

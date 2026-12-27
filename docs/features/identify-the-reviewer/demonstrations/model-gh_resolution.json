@@ -1,0 +1,7 @@
+{
+  "model": "gh_resolution",
+  "fields": {
+    "in.layout": "enum[\"cmd-then-exe\",\"custom-pathext\",\"no-pathext\",\"quoted-and-empty\",\"dir-named-exe\",\"none\"]",
+    "out.picked": "enum[\"A-cmd\",\"A-exe\",\"B-exe\",\"none\",\"other\"]"
+  }
+}

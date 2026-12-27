@@ -1,0 +1,47 @@
+{
+  "model": "review_waive",
+  "subject": "review_waive",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "reviewer": "person",
+        "verdict": "not-run"
+      },
+      "after": {
+        "listed": true,
+        "recorded": true
+      }
+    },
+    {
+      "input": {
+        "reviewer": "person",
+        "verdict": "violated"
+      },
+      "after": {
+        "listed": false,
+        "recorded": false
+      }
+    },
+    {
+      "input": {
+        "reviewer": "agent",
+        "verdict": "not-run"
+      },
+      "after": {
+        "listed": true,
+        "recorded": false
+      }
+    },
+    {
+      "input": {
+        "reviewer": "agent",
+        "verdict": "violated"
+      },
+      "after": {
+        "listed": false,
+        "recorded": false
+      }
+    }
+  ]
+}

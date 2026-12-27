@@ -1,0 +1,36 @@
+{
+  "id": "P-import-idempotent.F-carry-proposal-between-machines",
+  "slug": "import-idempotent",
+  "name": "Importar de novo não muda nada",
+  "description": "Uma importação aceita, repetida, deixa os arquivos iguais.",
+  "intent": "P-carry-proposal-between-machines.I-12",
+  "model": "bundle_import",
+  "subject": "bundle_import",
+  "check": {
+    "kind": "clause",
+    "ensures": {
+      "op": "implies",
+      "args": [
+        {
+          "op": "not",
+          "args": [
+            {
+              "var": "out.refused"
+            }
+          ]
+        },
+        {
+          "var": "out.idempotent"
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "Importar duas vezes o mesmo pacote deixa os arquivos exatamente iguais"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

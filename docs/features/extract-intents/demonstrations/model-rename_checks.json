@@ -1,0 +1,7 @@
+{
+  "model": "rename_checks",
+  "fields": {
+    "in.check": "enum[\"prompt-keeps-name\",\"go-prompt-generated\",\"dotnet-prompt-generated\",\"go-tracks-rename\",\"dotnet-tracks-rename\",\"old-hash-unchanged\",\"cli-shows-rename\",\"ui-shows-rename\",\"ui-e2e-test\",\"gate-name-restored\"]",
+    "out.holds": "bool"
+  }
+}

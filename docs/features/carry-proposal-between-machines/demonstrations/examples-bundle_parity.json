@@ -1,0 +1,23 @@
+{
+  "model": "bundle_parity",
+  "subject": "bundle_parity",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "sdk": "dotnet"
+      },
+      "after": {
+        "same": true
+      }
+    },
+    {
+      "input": {
+        "sdk": "go"
+      },
+      "after": {
+        "same": true
+      }
+    }
+  ]
+}

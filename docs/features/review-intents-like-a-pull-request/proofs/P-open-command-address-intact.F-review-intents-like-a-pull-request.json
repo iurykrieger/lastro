@@ -1,0 +1,23 @@
+{
+  "id": "P-open-command-address-intact.F-review-intents-like-a-pull-request",
+  "slug": "open-command-address-intact",
+  "name": "O endereço chega intacto, como um único argumento",
+  "description": "Para todo endereço (simples, com # ou com ?a=1&b=2), com ou sem executável entre aspas com espaços no caminho e com ou sem sh no PATH, o comando recebe exatamente o endereço como um único argumento.",
+  "intent": "P-open-command-without-sh.I-02",
+  "model": "open_command",
+  "subject": "open_command",
+  "check": {
+    "kind": "clause",
+    "ensures": {
+      "var": "out.intact"
+    },
+    "assumptions": []
+  },
+  "because": [
+    "O endereço vai como um único argumento entre aspas"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

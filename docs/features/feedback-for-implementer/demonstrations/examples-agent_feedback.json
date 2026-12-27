@@ -1,0 +1,85 @@
+{
+  "model": "agent_feedback",
+  "subject": "agent_feedback",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "codeOk": false,
+        "gap": "none"
+      },
+      "after": {
+        "failures": 1,
+        "brief": "fix",
+        "counterexample": true,
+        "specGaps": 0,
+        "listsGaps": false
+      }
+    },
+    {
+      "input": {
+        "codeOk": false,
+        "gap": "vacuous"
+      },
+      "after": {
+        "failures": 1,
+        "brief": "fix",
+        "counterexample": true,
+        "specGaps": 2,
+        "listsGaps": false
+      }
+    },
+    {
+      "input": {
+        "codeOk": false,
+        "gap": "uncovered"
+      },
+      "after": {
+        "failures": 1,
+        "brief": "fix",
+        "counterexample": true,
+        "specGaps": 1,
+        "listsGaps": false
+      }
+    },
+    {
+      "input": {
+        "codeOk": true,
+        "gap": "none"
+      },
+      "after": {
+        "failures": 0,
+        "brief": "all-pass",
+        "counterexample": false,
+        "specGaps": 0,
+        "listsGaps": false
+      }
+    },
+    {
+      "input": {
+        "codeOk": true,
+        "gap": "vacuous"
+      },
+      "after": {
+        "failures": 0,
+        "brief": "all-pass",
+        "counterexample": false,
+        "specGaps": 2,
+        "listsGaps": true
+      }
+    },
+    {
+      "input": {
+        "codeOk": true,
+        "gap": "uncovered"
+      },
+      "after": {
+        "failures": 0,
+        "brief": "all-pass",
+        "counterexample": false,
+        "specGaps": 1,
+        "listsGaps": true
+      }
+    }
+  ]
+}

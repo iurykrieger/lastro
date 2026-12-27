@@ -1,0 +1,9 @@
+{
+  "model": "review_waive",
+  "fields": {
+    "in.reviewer": "enum[\"person\",\"agent\"]",
+    "in.verdict": "enum[\"not-run\",\"violated\"]",
+    "out.listed": "bool",
+    "out.recorded": "bool"
+  }
+}

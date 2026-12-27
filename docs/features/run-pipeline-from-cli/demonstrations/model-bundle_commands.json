@@ -1,0 +1,8 @@
+{
+  "model": "bundle_commands",
+  "fields": {
+    "in.cli": "enum[\"typescript\",\"dotnet\",\"go\"]",
+    "in.command": "enum[\"export\",\"import\"]",
+    "out.known": "bool"
+  }
+}

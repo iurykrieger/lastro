@@ -1,0 +1,44 @@
+{
+  "id": "P-export-leaves-out.F-carry-proposal-between-machines",
+  "slug": "export-leaves-out",
+  "name": "O pacote não leva llm/, config nem docs/",
+  "description": "Um arquivo de `llm/`, o `config.json` ou um arquivo de `docs/` nunca entram no pacote.",
+  "intent": "P-carry-proposal-between-machines.I-02",
+  "model": "bundle_export",
+  "subject": "bundle_export",
+  "check": {
+    "kind": "clause",
+    "ensures": {
+      "op": "implies",
+      "args": [
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "in.snapshot"
+            },
+            {
+              "const": "ok"
+            }
+          ]
+        },
+        {
+          "op": "not",
+          "args": [
+            {
+              "var": "out.leaks"
+            }
+          ]
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "O pacote não inclui as trocas com LLM (`llm/`), o `config.json` nem nenhum arquivo da pasta versionada `docs/`."
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

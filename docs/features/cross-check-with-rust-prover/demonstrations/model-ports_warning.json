@@ -1,0 +1,10 @@
+{
+  "model": "ports_warning",
+  "fields": {
+    "in.cli": "enum[\"go\",\"dotnet\"]",
+    "in.command": "enum[\"prove-features\",\"regress\"]",
+    "in.prover": "bool",
+    "out.namesFix": "bool",
+    "out.warned": "bool"
+  }
+}

@@ -4,7 +4,7 @@
  * with their comparison and every proof's verdict with its counterexample. Pure: the app's server calls it.
  */
 import { affectedBy, featureMap, type MapEntry } from "./features.js";
-import type { Proposal, Feature } from "./proposal.js";
+import { affectsOf, type Proposal, type Feature } from "./proposal.js";
 import type { Comparison, SnapshotKind, SnapshotRecord } from "./snapshots.js";
 
 export interface IntentEvidence {
@@ -41,7 +41,7 @@ export function intentEvidence(p: Proposal, intentId: string, features: Feature[
   try {
     const m = featureMap(linked, live.filter((c) => c.change === "remove").map((c) => c.feature));
     const entry = m.features.find((f) => f.id === it.feature);
-    if (entry) map = { entry, affected: affectedBy(m, [it.feature]) };
+    if (entry) map = { entry, affected: affectedBy(m, affectsOf(it).map((a) => a.feature)) };
     else mapError = `${it.feature} is removed by ${p.id}`;
   } catch (e) {
     mapError = (e as Error).message;

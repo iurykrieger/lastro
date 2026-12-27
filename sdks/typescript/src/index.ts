@@ -168,7 +168,8 @@ export type { SmtSolver, SmtAnswer, DefinedModel, SmtMachine } from "./smt.js";
 // Before and after snapshots, unexpected changes and sign-offs. Driving the application is Node-only: "lastro/drive".
 export { snapshotKinds, sideOf, snapshotPath, flattenSchema, flattenTables, structuralDiff, inferSchema, modelContract, exampleInputs, changedRows, unexpectedChanges, reviewDue, EXAMPLES_LIMIT } from "./snapshots.js";
 export type { SnapshotKind, SnapshotSide, SnapshotRecord, Comparison, FieldChange, ExampleRow, UnexpectedChange, SignOff } from "./snapshots.js";
-export { judgmentIntents, dueOf, formalCoverage } from "./proposal.js";
+export { affectsOf, affectOf, judgmentIntents, dueOf, formalCoverage } from "./proposal.js";
+export type { AffectOut, IntentAffect } from "./proposal.js";
 export type { LinksOut } from "./proposal.js";
 export { intentEvidence, comparisonView } from "./review-evidence.js";
 export type { IntentEvidence } from "./review-evidence.js";

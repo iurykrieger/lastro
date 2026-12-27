@@ -1,0 +1,32 @@
+{
+  "name": "od_carry",
+  "inputs": {
+    "sameText": {
+      "type": "bool"
+    },
+    "features": {
+      "type": "enum",
+      "values": [
+        "same",
+        "one-more",
+        "one-less",
+        "other-change"
+      ]
+    }
+  },
+  "outputs": {
+    "keeps": {
+      "type": "bool"
+    },
+    "entered": {
+      "type": "int",
+      "min": 0,
+      "max": 1
+    },
+    "left": {
+      "type": "int",
+      "min": 0,
+      "max": 1
+    }
+  }
+}

@@ -410,7 +410,14 @@ func TakeSnapshots(p Proposal, side string, ctx SnapshotContext) (Proposal, erro
 		rec.Path, rec.Sha256 = path, sha256Hex(content)
 		taken = append(taken, takenSnapshot{rec, content})
 	}
-	for _, it := range intents {
+	type at struct{ ID, Feature string }
+	each := []at{}
+	for _, i := range intents {
+		for _, a := range i.Affects() {
+			each = append(each, at{i.ID, a.Feature})
+		}
+	}
+	for _, it := range each {
 		var change *FeatureChange
 		for i := range p.Features {
 			if p.Features[i].Feature == it.Feature {

@@ -155,7 +155,8 @@ export function CliOverview() {
       <H2>propose</H2>
       <P>
         Creates a proposal, <C>P-&lt;slug&gt;</C> (<C>P-shipping-fee</C>), from a prose file and extracts its intents against the current features and their proofs (AI
-        step). <C>--as</C> records who submitted the prose. Each intent adds, changes or removes one feature and lists the existing proofs it replaces on purpose.
+        step). <C>--as</C> records who submitted the prose. Each intent is one decision, said once, with every feature it affects (<C>affects</C>): whether it adds, changes or
+        removes it, the sentence that changes and the existing proofs it replaces on purpose. Two intents that change the same sentence of a feature are refused.
         Exits 1 while the review is pending. To change the prose, edit <C>docs/proposals/P-shipping-fee.md</C> above its marker line and run <C>propose</C> on it again (or pass{" "}
         <C>--proposal P-shipping-fee</C>): intents that did not change keep their review, and when every review carries over and nothing waits, the proposal stays approved. Intents may come with <A to="concepts/intents">views</A>; the request lists the
         workspace's models and their fields, and a view the SDK drops is reported under <C>warnings</C>.
@@ -170,13 +171,15 @@ export function CliOverview() {
       <P>
         Reviews a proposal as one person. <C>--as</C> is required, so every approval is signed. Intent ids can be short (<C>I-01</C>). Amending or rejecting an
         intent makes its feature's description stale: <C>rewrite</C> it by hand or <C>recombine</C> it (AI, part of the extract step); either way that feature's
-        intents need review again. When nothing is pending, the proposal is approved, bound to the current features.
+        intents need review again. An intent that affects several features is approved or rejected in all of them; amending with <C>--drop</C> takes some of
+        them off it. When nothing is pending, the proposal is approved, bound to the current features.
       </P>
       <Code
         lang="bash"
         code={`$ lastro review P-shipping-fee --as ana approve I-01 I-02
 $ lastro review P-shipping-fee --as ana approve-all
 $ lastro review P-shipping-fee --as ana amend I-03 "A non-member order under 100 pays exactly 15."
+$ lastro review P-shipping-fee --as ana amend I-02 "Members never pay shipping." --drop F-gift-orders   # no longer affects it
 $ lastro review P-shipping-fee --as ana reject I-04 "Out of scope for this change"
 $ lastro review P-shipping-fee --as ana answer D1 1          # option index, from 0
 $ lastro review P-shipping-fee --as bob comment I-02 "Gold members only?"

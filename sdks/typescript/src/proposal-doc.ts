@@ -3,7 +3,7 @@
  * intents and, once applied, the ids of the features it changed and the proofs it produced. The proposal never copies
  * a feature: the features and their proofs live only in their folders.
  */
-import type { Proposal } from "./proposal.js";
+import { affectsOf, type Proposal } from "./proposal.js";
 
 /** The line that starts the generated part. Everything above it is the prose. */
 export const GENERATED_MARK = "<!-- lastro: generated below from the proposal; edit the prose above -->";
@@ -20,7 +20,7 @@ const shortId = (id: string) => id.slice(id.lastIndexOf(".") + 1);
 /** The Markdown kept for a proposal: its prose, its intents and, once applied, what it changed (by id). */
 export function proposalMarkdown(p: Proposal): string {
   const lines = [p.prose.trim(), "", GENERATED_MARK, "", "## Intents", ""];
-  for (const i of p.intents) lines.push(`- **${shortId(i.id)}** ${i.change} \`${i.feature}\` (${i.status}): ${i.description}`);
+  for (const i of p.intents) lines.push(`- **${shortId(i.id)}** ${affectsOf(i).map((a) => `${a.change} \`${a.feature}\``).join(", ")} (${i.status}): ${i.description}`);
   if (p.status === "applied") {
     lines.push("", "## Applied", "");
     for (const c of p.features) lines.push(`- ${c.change} \`${c.feature}\``);

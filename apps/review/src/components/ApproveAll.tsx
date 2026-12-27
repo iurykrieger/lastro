@@ -2,7 +2,7 @@
 // (P-approve-everything-at-once). What it covers is `approvalBatch`; the server records it in one write, or not at all.
 import { useState, type ReactNode } from "react";
 import { Check } from "lucide-react";
-import type { Proposal } from "@lastro/sdk";
+import { affectsOf, type Proposal, type ProposalIntent } from "@lastro/sdk";
 import { Button } from "@lastro/ui/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@lastro/ui/components/ui/dialog";
 import { cn } from "@/lib/utils";
@@ -36,8 +36,11 @@ export function ApproveAll({ p, feature }: { p: Proposal; feature?: string }) {
   if (!n) return null;
 
   const label = plural(n, "Approve {n} intent", "Approve {n} intents");
-  const groups = p.features.map((c) => ({ c, its: batch.approve.filter((i) => i.feature === c.feature) })).filter((g) => g.its.length);
-  const replaced = [...new Set(batch.approve.flatMap((i) => i.replaces.map((r) => r.proof)))];
+  // Each intent once: under the feature asked for, or the first one it affects, naming the others.
+  const groups = p.features.filter((c) => !feature || c.feature === feature).map((c) => ({ c, its: batch.approve.filter((i) => feature || i.feature === c.feature) })).filter((g) => g.its.length);
+  const affected = new Set(batch.approve.flatMap((i) => affectsOf(i).map((a) => a.feature)));
+  const others = (i: ProposalIntent, f: string) => affectsOf(i).filter((a) => a.feature !== f).map((a) => tx(p.features.find((c) => c.feature === a.feature)?.name ?? a.feature));
+  const replaced = [...new Set(batch.approve.flatMap((i) => affectsOf(i).flatMap((a) => a.replaces.map((r) => r.proof))))];
   const missing = stillMissing(p, reviewer, batch);
   const lacks = [
     missing.approvals && plural(missing.approvals, "{n} intent needs another reviewer", "{n} intents need another reviewer"),
@@ -61,7 +64,7 @@ export function ApproveAll({ p, feature }: { p: Proposal; feature?: string }) {
         <DialogHeader className="px-6 pb-4 pt-6">
           <DialogTitle>{plural(n, "Approve {n} intent?", "Approve {n} intents?")}</DialogTitle>
           <DialogDescription>
-            {feature ? t("Only those of {name}.", { name: tx(groups[0]!.c.name) }) : plural(groups.length, "In {n} feature.", "In {n} features.")} {t("Your approval is recorded in all of them at once.")}
+            {feature ? t("Only those of {name}.", { name: tx(groups[0]!.c.name) }) : plural(affected.size, "In {n} feature.", "In {n} features.")} {t("Your approval is recorded in all of them at once.")}
           </DialogDescription>
         </DialogHeader>
         <div className="min-h-0 flex-1 overflow-y-auto border-y px-6 pb-3 pt-1" tabIndex={0} role="region" aria-label={t("Intents to approve")} data-testid="approve-list">
@@ -75,7 +78,14 @@ export function ApproveAll({ p, feature }: { p: Proposal; feature?: string }) {
                 {its.map((i) => (
                   <li key={i.id} className="flex gap-3" data-intent={i.id}>
                     <span className="type-id shrink-0 leading-5 text-muted-foreground">{shortId(i.id)}</span>
-                    <span>{tx(i.name)}</span>
+                    <span>
+                      {tx(i.name)}
+                      {others(i, c.feature).length > 0 && (
+                        <span className="block text-xs text-muted-foreground" data-testid="approve-also">
+                          {t("Also changes {names}", { names: others(i, c.feature).join(", ") })}
+                        </span>
+                      )}
+                    </span>
                   </li>
                 ))}
               </ul>

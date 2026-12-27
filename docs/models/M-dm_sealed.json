@@ -1,0 +1,25 @@
+{
+  "name": "dm_sealed",
+  "inputs": {
+    "open": {
+      "type": "int",
+      "min": 0,
+      "max": 2
+    },
+    "merged": {
+      "type": "int",
+      "min": 0,
+      "max": 2
+    },
+    "closed": {
+      "type": "int",
+      "min": 0,
+      "max": 2
+    }
+  },
+  "outputs": {
+    "sealed": {
+      "type": "bool"
+    }
+  }
+}

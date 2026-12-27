@@ -1,0 +1,44 @@
+{
+  "name": "dm_draft",
+  "inputs": {
+    "action": {
+      "type": "enum",
+      "values": [
+        "new",
+        "again",
+        "propose",
+        "review"
+      ]
+    },
+    "heading": {
+      "type": "bool"
+    }
+  },
+  "outputs": {
+    "status": {
+      "type": "enum",
+      "values": [
+        "draft",
+        "open",
+        "refused"
+      ]
+    },
+    "intents": {
+      "type": "int",
+      "min": 0,
+      "max": 2
+    },
+    "sameId": {
+      "type": "bool"
+    },
+    "slugFromHeading": {
+      "type": "bool"
+    },
+    "proseUpdated": {
+      "type": "bool"
+    },
+    "refused": {
+      "type": "bool"
+    }
+  }
+}

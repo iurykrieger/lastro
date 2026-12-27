@@ -1,0 +1,21 @@
+{
+  "name": "dm_ui_tests",
+  "inputs": {
+    "test": {
+      "type": "enum",
+      "values": [
+        "draft-label-and-count",
+        "draft-page",
+        "revisions-panel",
+        "prose-compare",
+        "new-in-revision",
+        "pull-requests"
+      ]
+    }
+  },
+  "outputs": {
+    "present": {
+      "type": "bool"
+    }
+  }
+}

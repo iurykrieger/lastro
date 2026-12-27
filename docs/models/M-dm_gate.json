@@ -1,0 +1,33 @@
+{
+  "name": "dm_gate",
+  "inputs": {
+    "state": {
+      "type": "enum",
+      "values": [
+        "none",
+        "draft",
+        "review",
+        "implementing",
+        "passed"
+      ]
+    },
+    "sealed": {
+      "type": "bool"
+    }
+  },
+  "outputs": {
+    "allowEdit": {
+      "type": "bool"
+    },
+    "says": {
+      "type": "enum",
+      "values": [
+        "new",
+        "amend",
+        "review",
+        "derive",
+        "none"
+      ]
+    }
+  }
+}

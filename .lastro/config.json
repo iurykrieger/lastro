@@ -1011,6 +1011,66 @@
     "feature_file_fields": {
       "module": "./sdks/typescript/subjects/docs.mjs",
       "export": "featureFileFields"
+    },
+    "dm_draft": {
+      "module": "./sdks/typescript/subjects/drafts.mjs",
+      "export": "draft"
+    },
+    "dm_link": {
+      "module": "./sdks/typescript/subjects/drafts.mjs",
+      "export": "link"
+    },
+    "dm_sealed": {
+      "module": "./sdks/typescript/subjects/drafts.mjs",
+      "export": "sealed"
+    },
+    "dm_amend": {
+      "module": "./sdks/typescript/subjects/drafts.mjs",
+      "export": "amend"
+    },
+    "dm_revisions": {
+      "module": "./sdks/typescript/subjects/drafts.mjs",
+      "export": "revisions"
+    },
+    "dm_status": {
+      "module": "./sdks/typescript/subjects/drafts.mjs",
+      "export": "status"
+    },
+    "dm_receipt": {
+      "module": "./sdks/typescript/subjects/drafts.mjs",
+      "export": "receipt"
+    },
+    "dm_cli": {
+      "module": "./sdks/typescript/subjects/drafts.mjs",
+      "export": "cli"
+    },
+    "dm_hook": {
+      "module": "./plugins/lastro/subjects/drafts.mjs",
+      "export": "hook"
+    },
+    "dm_session_rules": {
+      "module": "./plugins/lastro/subjects/drafts.mjs",
+      "export": "sessionRules"
+    },
+    "dm_gate": {
+      "module": "./plugins/lastro/subjects/drafts.mjs",
+      "export": "gate"
+    },
+    "dm_plan": {
+      "module": "./plugins/lastro/subjects/drafts.mjs",
+      "export": "plan"
+    },
+    "dm_autolink": {
+      "module": "./plugins/lastro/subjects/drafts.mjs",
+      "export": "autoLink"
+    },
+    "dm_stage": {
+      "module": "./apps/review/subjects/lifecycle.mjs",
+      "export": "stage"
+    },
+    "dm_ui_tests": {
+      "module": "./apps/review/subjects/lifecycle.mjs",
+      "export": "lifecycleTests"
     }
   },
   "review": {

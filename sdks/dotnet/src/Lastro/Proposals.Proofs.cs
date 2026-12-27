@@ -177,13 +177,17 @@ public static partial class Proposals
             ++n;
             var (intentId, slug, modelName, subject) = (S(d?["intent"]), S(d?["slug"]), S(d?["model"]), S(d?["subject"]));
             var hasIt = byId.TryGetValue(intentId, out var it);
-            var pid = hasIt ? ProofIdOf(slug, it!.Feature) : $"{p.Id}.proof-{n}";
+            var named = S(d?["feature"]);
+            var at = !hasIt ? null : named != "" ? it!.Affects().FirstOrDefault(a => a.Feature == named || FeatureSlugOf(p, a.Feature) == named) : it!.Also is null ? it : null;
+            var pid = at is not null ? ProofIdOf(slug, at.Feature) : $"{p.Id}.proof-{n}";
             if (!hasIt) problems.Add($"{pid}: intent {intentId} is not an approved or amended intent of {p.Id}");
+            else if (at is null)
+                problems.Add($"{pid}: {(named != "" ? $"{it!.Id} does not affect {named}" : $"name the feature it proves; {it!.Id} affects {string.Join(", ", it.Affects().Select(a => a.Feature))}")}");
             if (!Slug.IsMatch(slug)) problems.Add($"{pid}: slug \"{slug}\" is not kebab-case");
-            if (!ids.Add(pid)) problems.Add($"{pid}: duplicate proof slug \"{slug}\" on {it?.Feature}");
+            if (!ids.Add(pid)) problems.Add($"{pid}: duplicate proof slug \"{slug}\" on {at?.Feature}");
             // A proof's slug is unique inside its feature: it may only take the slug of a proof this proposal replaces.
-            var owner = hasIt ? features.FirstOrDefault(u => u.Id == it!.Feature) : null;
-            if (owner is not null && owner.Proofs.Any(x => x.Id == pid) && !it!.Replaces.Any(r => r.Proof == pid) && !A(d?["replaces"]).Select(S).Contains(pid))
+            var owner = at is not null ? features.FirstOrDefault(u => u.Id == at.Feature) : null;
+            if (owner is not null && owner.Proofs.Any(x => x.Id == pid) && !at!.Replaces.Any(r => r.Proof == pid) && !A(d?["replaces"]).Select(S).Contains(pid))
                 problems.Add($"{pid}: {owner.Id} already has a proof with slug \"{slug}\"");
             var hasModel = setup.Models.TryGetValue(modelName, out var model);
             MachineModel? machine = null;
@@ -192,13 +196,13 @@ public static partial class Proposals
             if (!setup.Subjects.Contains(subject)) problems.Add($"{pid}: unknown subject \"{subject}\" (declared: {Declared(setup.Subjects)})");
             var replaces = A(d?["replaces"]).Select(S).ToList();
             foreach (var r in replaces)
-                if (!(hasIt && it!.Replaces.Any(x => x.Proof == r))) problems.Add($"{pid}: replaces {r}, which its intent does not list");
+                if (!(hasIt && it!.Affects().Any(a => a.Replaces.Any(x => x.Proof == r)))) problems.Add($"{pid}: replaces {r}, which its intent does not list");
             if (!hasModel) continue;
             var check = CheckFromAnswer(pid, d, model!, problems, machine);
-            if (check is null || !hasIt) continue;
+            if (check is null || at is null) continue;
             proofs.Add(new ProofEntry
             {
-                Id = pid, Slug = slug, Name = S(d?["name"]), Description = S(d?["description"]), Intent = it!.Id, Feature = it.Feature, Model = modelName, Subject = subject,
+                Id = pid, Slug = slug, Name = S(d?["name"]), Description = S(d?["description"]), Intent = it!.Id, Feature = at.Feature, Model = modelName, Subject = subject,
                 Check = check, Because = BecauseFromAnswer(pid, A(d?["because"]).Select(S).ToList(), check, it.Description, problems),
                 Replaces = replaces.Count > 0 ? replaces : null, Status = "pending",
             });
@@ -223,12 +227,16 @@ public static partial class Proposals
                 Slug = dslug, Name = S(d?["name"]), Origin = "derivation", Question = S(d?["question"]), Options = options, Recommended = I(d?["recommended"]), Intents = kept,
             }, breaks == "" ? null : breaks));
         }
-        // Coverage: every forward intent has a proof, unless it is beyond proof or a decision covers it.
+        // Coverage: every forward intent has a proof in each feature it affects, unless it is beyond proof or a decision covers it.
         foreach (var it in forward)
         {
-            if (proofs.Any(x => x.Intent == it.Id) || decided.Any(d => d.Card.Intents.Contains(it.Id))) continue;
-            if (it.Change == "remove") problems.Add($"{it.Id}: a remove needs a proof that the old behavior is gone, or a decision");
-            else if (it.Provability != "beyond-proof") problems.Add($"{it.Id}: no proof derived");
+            if (decided.Any(d => d.Card.Intents.Contains(it.Id))) continue;
+            foreach (var a in it.Affects().Where(a => !proofs.Any(x => x.Intent == it.Id && x.Feature == a.Feature)))
+            {
+                var on = it.Also is null ? "" : $" on {a.Feature}";
+                if (a.Change == "remove") problems.Add($"{it.Id}: a remove needs a proof that the old behavior is gone{on}, or a decision");
+                else if (it.Provability != "beyond-proof") problems.Add($"{it.Id}: no proof derived{on}");
+            }
         }
         if (problems.Count > 0) throw new ProposalException(problems);
 
@@ -260,7 +268,8 @@ public static partial class Proposals
             foreach (var iid in r.Card.Intents)
             {
                 var it = next.Intents.First(x => x.Id == iid);
-                if (!it.Replaces.Any(x => x.Proof == r.Breaks)) it.Replaces.Add(new ProofReplacement { Proof = r.Breaks, Reason = r.Card.Question });
+                var a = it.AffectOf(features.First(u => u.Proofs.Any(x => x.Id == r.Breaks)).Id) ?? it;
+                if (!a.Replaces.Any(x => x.Proof == r.Breaks)) a.Replaces.Add(new ProofReplacement { Proof = r.Breaks, Reason = r.Card.Question });
                 it.Status = "proposed";
                 it.Approvals = [];
             }
@@ -756,7 +765,7 @@ public static partial class Proposals
             foreach (var i in its)
             {
                 L.Add($"- **{i.Id}** `{i.Status}` {i.Description}");
-                foreach (var r in i.Replaces)
+                foreach (var r in i.AffectOf(c.Feature)?.Replaces ?? [])
                 {
                     var old = all.FirstOrDefault(x => x.Id == r.Proof);
                     var by = p.Proofs.Where(x => x.Replaces?.Contains(r.Proof) == true).Select(x => x.Id).ToList();
@@ -863,8 +872,14 @@ public static partial class Proposals
     /// <summary>The reviewed (not merely proposed) intents of a proposal, as a re-extraction request shows them.</summary>
     public static JsonArray PreviousReviewedIntents(Proposal p) => new([.. p.Intents.Where(i => i.Status != "proposed").Select(i =>
     {
-        var o = new JsonObject { ["slug"] = i.Slug, ["status"] = i.Status, ["change"] = i.Change, ["feature"] = FeatureSlugOf(p, i.Feature), ["description"] = i.Description, ["quote"] = i.Source.Quote };
-        if (i.Sentence is { } st) { o["sentenceBefore"] = st.Before; o["sentenceAfter"] = st.After; }
+        var o = new JsonObject { ["slug"] = i.Slug, ["status"] = i.Status, ["description"] = i.Description };
+        o["affects"] = new JsonArray([.. i.Affects().Select(a =>
+        {
+            var x = new JsonObject { ["change"] = a.Change, ["feature"] = FeatureSlugOf(p, a.Feature) };
+            if (a.Sentence is { } st) { x["sentenceBefore"] = st.Before; x["sentenceAfter"] = st.After; }
+            return (JsonNode)x;
+        })]);
+        o["quote"] = i.Source.Quote;
         if (i.Kinds is { Count: > 0 }) o["kinds"] = new JsonArray([.. i.Kinds.Select(k => (JsonNode)JsonValue.Create(k)!)]);
         if (i.Views is { Count: > 0 }) o["views"] = LastroJson.ToNode(i.Views);
         return (JsonNode)o;
@@ -882,7 +897,7 @@ public static partial class Proposals
     {
         var c = p.Features.FirstOrDefault(x => x.Feature == feature || x.Slug == feature) ?? throw new InvalidOperationException($"{feature} is not touched by {p.Id}");
         var intents = new JsonArray([.. p.Intents.Where(i => c.Intents.Contains(i.Id) && i.Status != "rejected")
-            .Select(i => (JsonNode)new JsonObject { ["id"] = i.Id, ["change"] = i.Change, ["description"] = i.Description })]);
+            .Select(i => (JsonNode)new JsonObject { ["id"] = i.Id, ["change"] = i.AffectOf(c.Feature)?.Change ?? i.Change, ["description"] = i.Description })]);
         var o = new JsonObject { ["feature"] = c.Feature, ["name"] = c.Name, ["before"] = c.Before ?? "", ["intents"] = intents };
         if (!string.IsNullOrEmpty(instructions)) o["instructions"] = instructions;
         return JsJson.Stringify(o, 2);
@@ -905,13 +920,13 @@ public static partial class Proposals
     public static string DeriveProofsUserPrompt(Proposal p, IReadOnlyList<Feature> features, ProofSetup setup)
     {
         var forward = ForwardIntents(p);
-        var touched = forward.Select(i => i.Feature).ToHashSet(StringComparer.Ordinal);
+        var touched = forward.SelectMany(i => i.Affects()).Select(a => a.Feature).ToHashSet(StringComparer.Ordinal);
         var approved = new JsonArray();
         foreach (var i in forward)
         {
-            var o = new JsonObject { ["id"] = i.Id, ["change"] = i.Change, ["feature"] = i.Feature, ["description"] = i.Description, ["provability"] = i.Provability };
+            var o = new JsonObject { ["id"] = i.Id, ["description"] = i.Description, ["provability"] = i.Provability };
             if (i.BeyondProofReason is not null) o["beyondProofReason"] = i.BeyondProofReason;
-            o["replaces"] = LastroJson.ToNode(i.Replaces);
+            o["affects"] = new JsonArray([.. i.Affects().Select(a => (JsonNode)new JsonObject { ["change"] = a.Change, ["feature"] = a.Feature, ["replaces"] = LastroJson.ToNode(a.Replaces) })]);
             approved.Add(o);
         }
         var cases = new JsonArray([.. p.Features.Where(c => touched.Contains(c.Feature)).Select(c => (JsonNode)new JsonObject

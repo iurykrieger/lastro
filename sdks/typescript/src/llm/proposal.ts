@@ -12,6 +12,8 @@ import { BEYOND_PROOF_REASONS, type Model } from "../types.js";
 import type { MachineModel } from "../machine.js";
 import { conditionLines, proofsFromFeatures, quoteTargets, quotesFromAnswer, featureTargets, type QuoteBackfill, type QuoteProofsOut, type QuoteTarget, type FeatureDerivation, type FeatureDeriveOut } from "../feature-proofs.js";
 import {
+  affectOf,
+  affectsOf,
   formalOf,
   forwardIntents,
   passedProofs,
@@ -46,15 +48,15 @@ export const PROPOSE_SYSTEM = `You read a change request, written as prose, agai
 The application is its list of features. Each has a slug, a name, a description of its complete current behavior, and the proofs that keep it working.
 
 Rules:
-- An intent is one change to exactly one feature: "add" a new feature, "modify" an existing one, or "remove" one. One intent = one checkable promise; several intents may change the same feature.
-- "feature" is a feature slug: an existing slug for modify and remove, a new kebab-case slug for add.
+- An intent is one decision of the change, said once, at the level of whoever asked for it, with every feature it affects in "affects". Everything that follows from the same decision is one intent, however many features it touches: never write one intent per feature for it. Two parts that only make sense together are one intent; two parts someone could accept one without the other are two. Several intents may change the same feature.
+- "affects" lists each feature the decision affects, once: "change" says whether the decision adds it ("add"), alters it ("modify") or removes it ("remove"), and "feature" is a feature slug: an existing slug for modify and remove, a new kebab-case slug for add.
 - "slug" (kebab-case, unique in this answer), "name" and "description" describe the intent; the description states the change in plain language.
 - "quote" is copied verbatim from the prose and anchors the intent. Never paraphrase it.
-- "sentenceBefore" is the sentence of the feature's current description that the intent changes, and "sentenceAfter" the sentence of its new description ("after") that states the change, each copied verbatim. Leave sentenceBefore empty for a sentence the intent adds (always for an add) and sentenceAfter empty for one it removes (always for a remove).
+- "sentenceBefore", in each "affects" entry, is the sentence of that feature's current description that the intent changes, and "sentenceAfter" the sentence of its new description ("after") that states the change, each copied verbatim. Two intents never change the same sentence of the same feature: they are one decision. Leave sentenceBefore empty for a sentence the intent adds (always for an add) and sentenceAfter empty for one it removes (always for a remove).
 - kinds: what the intent changes, from this fixed list; give every kind that fits, at least one. "ui" changes how a screen looks; "flow" changes how a person moves from one step or screen to another; "data" changes the shape of a file, schema or payload; "logic" changes a rule or the output for given inputs; "lifecycle" changes the states something goes through; "integration" adds a dependency or changes an exchange with another part or system; "api" changes a request or a response; "command" changes what a command prints; "tests" adds or changes tests. Each kind decides a demonstration the intent must have.
 - provability: "formal" for a pure input-to-output fact about the program's decisions, "empirical" when only running tests can check it, "beyond-proof" where proof stops. beyondProofReason is "none" unless beyond-proof: external-code, world-facts, termination-timing, human-judgment or unstated.
-- replaces: for a modify, list each existing proof of that feature whose guarantee the new behavior contradicts, with the reason in plain words. List only proofs of the same feature; leave it empty when nothing breaks. For an add or a remove, leave it empty (the SDK fills it for a remove).
-- features: exactly one entry per touched feature, with the same change as its intents, its name (for a modify, the feature's current name, copied as it is, unless the prose asks to rename it), and "after": the complete new description with every intent combined (empty for a remove). Write the whole behavior, not a diff.
+- replaces, in each "affects" entry: for a modify, list each existing proof of that feature whose guarantee the new behavior contradicts, with the reason in plain words. List only proofs of the same feature; leave it empty when nothing breaks. For an add or a remove, leave it empty (the SDK fills it for a remove).
+- features: exactly one entry per affected feature, with the same change as in the intents that affect it, its name (for a modify, the feature's current name, copied as it is, unless the prose asks to rename it), and "after": the complete new description with every intent combined (empty for a remove). Write the whole behavior, not a diff.
 - links, on every features entry: the surfaces (how a user or client reaches the feature: kind screen, route, command or api; a name in the user's words; a locator the driver understands, such as a URL path, a CLI command, an HTTP method and path, or a selector) and the dependencies (slugs of the features it needs to work). For an add, put every surface and dependency it has in addSurfaces and addDependsOn. For a modify, the feature keeps the ones it has: list only those the change adds, and in removeSurfaces (by locator) and removeDependsOn (by slug) only those it removes. For a remove, leave every list empty.
 - When the prose is ambiguous, or two intents on one feature contradict each other, do not guess: add a decision (one question, 2-4 options each with its consequence, the recommended index, and the slugs of the intents it concerns).
 - notPromised: what a reader might assume but the prose does not promise.
@@ -79,6 +81,23 @@ const LINKS = {
   properties: { addSurfaces: { type: "array", items: SURFACE }, removeSurfaces: STR_ARR, addDependsOn: STR_ARR, removeDependsOn: STR_ARR },
 };
 
+/** One feature an intent affects. */
+const AFFECT = {
+  type: "object",
+  additionalProperties: false,
+  required: ["change", "feature", "sentenceBefore", "sentenceAfter", "replaces"],
+  properties: {
+    change: { type: "string", enum: ["add", "modify", "remove"] },
+    feature: STR,
+    sentenceBefore: STR,
+    sentenceAfter: STR,
+    replaces: {
+      type: "array",
+      items: { type: "object", additionalProperties: false, required: ["proof", "reason"], properties: { proof: STR, reason: STR } },
+    },
+  },
+};
+
 export const PROPOSE_SCHEMA = {
   type: "object",
   additionalProperties: false,
@@ -92,23 +111,16 @@ export const PROPOSE_SCHEMA = {
       items: {
         type: "object",
         additionalProperties: false,
-        required: ["slug", "name", "description", "change", "feature", "provability", "beyondProofReason", "quote", "sentenceBefore", "sentenceAfter", "kinds", "replaces", "views"],
+        required: ["slug", "name", "description", "affects", "provability", "beyondProofReason", "quote", "kinds", "views"],
         properties: {
           slug: STR,
           name: STR,
           description: STR,
-          change: { type: "string", enum: ["add", "modify", "remove"] },
-          feature: STR,
+          affects: { type: "array", minItems: 1, items: AFFECT },
           provability: { type: "string", enum: ["formal", "empirical", "beyond-proof"] },
           beyondProofReason: { type: "string", enum: ["none", ...BEYOND_PROOF_REASONS] },
           quote: STR,
-          sentenceBefore: STR,
-          sentenceAfter: STR,
           kinds: { type: "array", minItems: 1, items: { type: "string", enum: [...INTENT_KINDS] } },
-          replaces: {
-            type: "array",
-            items: { type: "object", additionalProperties: false, required: ["proof", "reason"], properties: { proof: STR, reason: STR } },
-          },
           views: { type: "array", items: VIEW_SCHEMA },
         },
       },
@@ -145,7 +157,7 @@ function proofView(u: Feature) {
 }
 
 /** Told to the model, with the reviewed intents, only when a proposal is extracted again. */
-export const REVIEWED_INTENTS_RULE = `<reviewed-intents> lists the intents of the previous extraction that a reviewer already reviewed. Repeat each approved or amended intent word for word (same slug, name, description, change, feature slug, quote, kinds and views) whenever the edited prose does not change what it promises; change it only where the prose changed its meaning. Keep the features in the same order as before.`;
+export const REVIEWED_INTENTS_RULE = `<reviewed-intents> lists the intents of the previous extraction that a reviewer already reviewed. Repeat each approved or amended intent word for word (same slug, name, description, affected features and how, quote, kinds and views) whenever the edited prose does not change what it promises; change it only where the prose changed its meaning. Keep the features in the same order as before.`;
 
 export function proposeUserPrompt(prose: string, features: Feature[], previous?: Proposal, models?: Record<string, Model | MachineModel>): string {
   const slugOf = (id: string) => features.find((u) => u.id === id)?.slug ?? id;
@@ -176,7 +188,7 @@ export function viewModels(models?: Record<string, Model | MachineModel>) {
 export function previousReviewedIntents(p: Proposal) {
   return p.intents
     .filter((i) => i.status !== "proposed")
-    .map((i) => ({ slug: i.slug, status: i.status, change: i.change, feature: featureSlugOf(p, i.feature), description: i.description, quote: i.source.quote, ...(i.sentence ? { sentenceBefore: i.sentence.before, sentenceAfter: i.sentence.after } : {}), ...(i.kinds?.length ? { kinds: i.kinds } : {}), ...(i.views?.length ? { views: i.views } : {}) }));
+    .map((i) => ({ slug: i.slug, status: i.status, description: i.description, affects: affectsOf(i).map((a) => ({ change: a.change, feature: featureSlugOf(p, a.feature), ...(a.sentence ? { sentenceBefore: a.sentence.before, sentenceAfter: a.sentence.after } : {}) })), quote: i.source.quote, ...(i.kinds?.length ? { kinds: i.kinds } : {}), ...(i.views?.length ? { views: i.views } : {}) }));
 }
 
 /** The extract step: prose against the features, checked into an open proposal. */
@@ -200,7 +212,7 @@ export const RECOMBINE_SCHEMA = {
 export function recombineUserPrompt(p: Proposal, feature: string, instructions?: string): string {
   const c = p.features.find((x) => x.feature === feature || x.slug === feature);
   if (!c) throw new Error(`${feature} is not touched by ${p.id}`);
-  const intents = p.intents.filter((i) => c.intents.includes(i.id) && i.status !== "rejected").map((i) => ({ id: i.id, change: i.change, description: i.description }));
+  const intents = p.intents.filter((i) => c.intents.includes(i.id) && i.status !== "rejected").map((i) => ({ id: i.id, change: affectOf(i, c.feature)?.change ?? i.change, description: i.description }));
   return JSON.stringify({ feature: c.feature, name: c.name, before: c.before ?? "", intents, ...(instructions ? { instructions } : {}) }, null, 2);
 }
 
@@ -221,7 +233,7 @@ LSL expressions are JSON:
   {"call":"<def>", "args":[...]}
 Only use the variables and defs of the model the proof names. Each expression is returned as a JSON STRING.
 
-Each proof checks one intent and names its model and subject (from the ones declared):
+An intent is one decision and may affect several features (its "affects"). Each proof checks one intent in one of the features it affects ("feature" is that feature's id), and names its model and subject (from the ones declared):
 - kind "clause": a formal if-then promise "for every input: requires => ensures" (requires is "" when there is no if-part). Prefer both directions (the right password ALWAYS gets a token AND a wrong one NEVER does). inputJson and expect are "".
 - kind "scenario": a concrete input (inputJson, a JSON object with every model input) and an LSL "expect" over in.* and out.*. requires and ensures are "".
 - kind "machine", for a state-machine model ("kind": "machine"): clauseKind "invariant" (ensures holds in every reachable state; in.<shared> and in.<local>_<actor>), "step" (for every transition: requires => ensures, over the state before as in.<var>, in.actor, in.event and the event inputs, and the state after as out.<var>) or "reach" (ensures describes a state that must be reachable; add one so the other clauses cannot prove nothing). Prefer a machine proof whenever a state-machine model can express the intent: it is proved over every interleaving of the actors.
@@ -229,11 +241,11 @@ Each proof checks one intent and names its model and subject (from the ones decl
 - kind "property": surfaceJson as for driven, actionsJson the actions a user or client can take there, and ensures an LSL invariant over the observed state (out.<field>) that must hold after every action of fixed-seed sequences.
 - Fields a kind does not use are "" (tolerance 0). Prefer the most formal kind that can express the intent: clause or machine over a finite model, then scenario, then driven or property.
 - Never weaken a proof to make it pass. An intent that is beyond proof needs no proof.
-- A "remove" intent always gets a proof that the old behavior (the feature's "before") no longer happens. When the model cannot express it, return a decision instead.
+- An intent that removes a feature always gets a proof that the old behavior (the feature's "before") no longer happens. When the model cannot express it, return a decision instead.
 - When a new proof takes the place of a proof its intent replaces, list that proof in "replaces". Never list a proof the intent does not replace.
 - If the approved behavior breaks an existing proof of the feature that no intent replaces, do not drop it: return a decision with "breaks" set to that proof's id and the intents concerned. Otherwise "breaks" is "".
 - "because": the words each condition comes from, copied verbatim from the description of the intent the proof checks: one quote per condition, in order: each top-level part of requires (split on a top-level "and"; none when requires is ""), then each top-level part of ensures (a property's invariant). A scenario has exactly one quote, and a driven scenario one per step. Never paraphrase a quote.
-- Every approved intent that is not beyond proof needs at least one proof or a decision. Slugs are kebab-case and unique.`;
+- Every approved intent that is not beyond proof needs at least one proof in each feature it affects, or a decision. Slugs are kebab-case and unique.`;
 
 export const DERIVE_PROOFS_SCHEMA = {
   type: "object",
@@ -245,9 +257,10 @@ export const DERIVE_PROOFS_SCHEMA = {
       items: {
         type: "object",
         additionalProperties: false,
-        required: ["intent", "slug", "name", "description", "model", "subject", "kind", "requires", "ensures", "assumptions", "inputJson", "expect", "because", "replaces", "clauseKind", "surfaceJson", "stepsJson", "actionsJson", "tolerance"],
+        required: ["intent", "feature", "slug", "name", "description", "model", "subject", "kind", "requires", "ensures", "assumptions", "inputJson", "expect", "because", "replaces", "clauseKind", "surfaceJson", "stepsJson", "actionsJson", "tolerance"],
         properties: {
           intent: STR,
+          feature: STR,
           slug: STR,
           name: STR,
           description: STR,
@@ -282,12 +295,12 @@ export const DERIVE_PROOFS_SCHEMA = {
 };
 
 export function deriveProofsUserPrompt(p: Proposal, features: Feature[], models: Record<string, Model | MachineModel>, subjects: string[]): string {
-  const touched = new Set(forwardIntents(p).map((i) => i.feature));
+  const touched = new Set(forwardIntents(p).flatMap((i) => affectsOf(i).map((a) => a.feature)));
   return JSON.stringify(
     {
       models,
       subjects,
-      approvedIntents: forwardIntents(p).map((i) => ({ id: i.id, change: i.change, feature: i.feature, description: i.description, provability: i.provability, ...(i.beyondProofReason ? { beyondProofReason: i.beyondProofReason } : {}), replaces: i.replaces })),
+      approvedIntents: forwardIntents(p).map((i) => ({ id: i.id, description: i.description, provability: i.provability, ...(i.beyondProofReason ? { beyondProofReason: i.beyondProofReason } : {}), affects: affectsOf(i).map((a) => ({ change: a.change, feature: a.feature, replaces: a.replaces })) })),
       features: p.features
         .filter((c) => touched.has(c.feature))
         .map((c) => ({ id: c.feature, change: c.change, name: c.name, before: c.before ?? "", after: c.after ?? "", proofs: proofView(features.find((u) => u.id === c.feature) ?? { proofs: [] } as unknown as Feature) })),

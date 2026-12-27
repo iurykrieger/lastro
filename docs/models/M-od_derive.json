@@ -1,0 +1,26 @@
+{
+  "name": "od_derive",
+  "inputs": {
+    "features": {
+      "type": "int",
+      "min": 1,
+      "max": 3
+    },
+    "proved": {
+      "type": "int",
+      "min": 0,
+      "max": 3
+    },
+    "beyondProof": {
+      "type": "bool"
+    }
+  },
+  "outputs": {
+    "accepted": {
+      "type": "bool"
+    },
+    "ownFolder": {
+      "type": "bool"
+    }
+  }
+}

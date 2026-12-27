@@ -74,10 +74,15 @@ func PreviousReviewedIntents(p Proposal) []obj {
 		if i.Status == "proposed" {
 			continue
 		}
-		o := obj{{"slug", i.Slug}, {"status", i.Status}, {"change", i.Change}, {"feature", FeatureSlugOf(p, i.Feature)}, {"description", i.Description}, {"quote", i.Source.Quote}}
-		if i.Sentence != nil {
-			o = append(o, kv{"sentenceBefore", i.Sentence.Before}, kv{"sentenceAfter", i.Sentence.After})
+		affects := []obj{}
+		for _, a := range i.Affects() {
+			x := obj{{"change", a.Change}, {"feature", FeatureSlugOf(p, a.Feature)}}
+			if a.Sentence != nil {
+				x = append(x, kv{"sentenceBefore", a.Sentence.Before}, kv{"sentenceAfter", a.Sentence.After})
+			}
+			affects = append(affects, x)
 		}
+		o := obj{{"slug", i.Slug}, {"status", i.Status}, {"description", i.Description}, {"affects", affects}, {"quote", i.Source.Quote}}
 		if len(i.Kinds) > 0 {
 			o = append(o, kv{"kinds", i.Kinds})
 		}
@@ -118,7 +123,11 @@ func RecombineUserPrompt(p Proposal, feature, instructions string) (string, erro
 		intents := []obj{}
 		for _, i := range p.Intents {
 			if contains(c.Intents, i.ID) && i.Status != "rejected" {
-				intents = append(intents, obj{{"id", i.ID}, {"change", i.Change}, {"description", i.Description}})
+				change := i.Change
+				if a := i.Affect(c.Feature); a != nil {
+					change = a.Change
+				}
+				intents = append(intents, obj{{"id", i.ID}, {"change", change}, {"description", i.Description}})
 			}
 		}
 		o := obj{{"feature", c.Feature}, {"name", c.Name}, {"before", c.Before}, {"intents", intents}}
@@ -154,12 +163,16 @@ func DeriveProofsUserPrompt(p Proposal, features []Feature, setup ProofSetup) st
 	touched := map[string]bool{}
 	approved := []obj{}
 	for _, i := range forward {
-		touched[i.Feature] = true
-		o := obj{{"id", i.ID}, {"change", i.Change}, {"feature", i.Feature}, {"description", i.Description}, {"provability", i.Provability}}
+		affects := []obj{}
+		for _, a := range i.Affects() {
+			touched[a.Feature] = true
+			affects = append(affects, obj{{"change", a.Change}, {"feature", a.Feature}, {"replaces", nonNil(a.Replaces)}})
+		}
+		o := obj{{"id", i.ID}, {"description", i.Description}, {"provability", i.Provability}}
 		if i.BeyondProofReason != "" {
 			o = append(o, kv{"beyondProofReason", i.BeyondProofReason})
 		}
-		approved = append(approved, append(o, kv{"replaces", nonNil(i.Replaces)}))
+		approved = append(approved, append(o, kv{"affects", affects}))
 	}
 	cases := []obj{}
 	for _, c := range p.Features {

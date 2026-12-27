@@ -967,6 +967,42 @@
     "aa_ui_tests": {
       "module": "./apps/review/subjects/approve-all.mjs",
       "export": "approveAllTests"
+    },
+    "od_extract": {
+      "module": "./sdks/typescript/subjects/decisions.mjs",
+      "export": "extract"
+    },
+    "od_legacy": {
+      "module": "./sdks/typescript/subjects/decisions.mjs",
+      "export": "legacy"
+    },
+    "od_sdks": {
+      "module": "./sdks/typescript/subjects/decisions.mjs",
+      "export": "sdks"
+    },
+    "od_review": {
+      "module": "./sdks/typescript/subjects/decisions.mjs",
+      "export": "review"
+    },
+    "od_carry": {
+      "module": "./sdks/typescript/subjects/decisions.mjs",
+      "export": "carry"
+    },
+    "od_derive": {
+      "module": "./sdks/typescript/subjects/decisions.mjs",
+      "export": "derive"
+    },
+    "od_demo": {
+      "module": "./sdks/typescript/subjects/decisions.mjs",
+      "export": "demo"
+    },
+    "od_chat": {
+      "module": "./plugins/lastro/subjects/decisions.mjs",
+      "export": "chat"
+    },
+    "od_ui_tests": {
+      "module": "./apps/review/subjects/decisions.mjs",
+      "export": "decisionTests"
     }
   },
   "review": {

@@ -86,6 +86,7 @@ type DemonstrateOut struct {
 type DemonstrateTarget struct {
 	Intent   string   `json:"intent"`
 	Feature  string   `json:"feature"`
+	Also     []string `json:"also,omitempty"` // the other features the intent affects
 	Kinds    []string `json:"kinds,omitempty"`
 	Required []string `json:"required,omitempty"`
 }
@@ -99,10 +100,20 @@ type DemonstrationGuide struct {
 }
 
 func targetOf(i ProposalIntent) DemonstrateTarget {
-	if len(i.Kinds) == 0 {
-		return DemonstrateTarget{Intent: i.ID, Feature: i.Feature}
+	t := DemonstrateTarget{Intent: i.ID, Feature: i.Feature, Also: alsoOf(i)}
+	if len(i.Kinds) > 0 {
+		t.Kinds, t.Required = append([]string{}, i.Kinds...), RequiredDemonstrations(i.Kinds)
 	}
-	return DemonstrateTarget{Intent: i.ID, Feature: i.Feature, Kinds: append([]string{}, i.Kinds...), Required: RequiredDemonstrations(i.Kinds)}
+	return t
+}
+
+// alsoOf lists the other features an intent affects, by id; nil when there is only one.
+func alsoOf(i ProposalIntent) []string {
+	var out []string
+	for _, a := range i.Also {
+		out = append(out, a.Feature)
+	}
+	return out
 }
 
 // DemonstrationGuides are the repository's guides for the demonstrations the targets require, one per type in
@@ -189,7 +200,7 @@ func DemonstrateTargets(p Proposal, set DemonstrationSet, only []string) []Demon
 		}
 		mine, all := 0, true
 		for _, i := range live {
-			if i.Feature == c.Feature {
+			if i.Affect(c.Feature) != nil {
 				mine++
 				all = all && has(i.ID, true)
 				for _, k := range RequiredDemonstrations(i.Kinds) {
@@ -229,7 +240,7 @@ func DemonstrateUserPrompt(p Proposal, targets []DemonstrateTarget, setup Demons
 	for _, c := range p.Features {
 		in := false
 		for _, t := range targets {
-			in = in || t.Feature == c.Feature
+			in = in || t.Feature == c.Feature || contains(t.Also, c.Feature)
 		}
 		if !in {
 			continue
@@ -243,8 +254,12 @@ func DemonstrateUserPrompt(p Proposal, targets []DemonstrateTarget, setup Demons
 	intents := []obj{}
 	for _, i := range p.Intents {
 		for _, t := range targets {
-			if t.Intent == i.ID || (t.Intent == "" && t.Feature == i.Feature) {
-				intents = append(intents, obj{{"id", i.ID}, {"feature", i.Feature}, {"change", i.Change}, {"name", i.Name}, {"description", i.Description}})
+			if t.Intent == i.ID || (t.Intent == "" && i.Affect(t.Feature) != nil) {
+				o := obj{{"id", i.ID}, {"feature", i.Feature}}
+				if i.Also != nil {
+					o = append(o, kv{"also", alsoOf(i)})
+				}
+				intents = append(intents, append(o, kv{"change", i.Change}, kv{"name", i.Name}, kv{"description", i.Description}))
 				break
 			}
 		}
@@ -252,6 +267,9 @@ func DemonstrateUserPrompt(p Proposal, targets []DemonstrateTarget, setup Demons
 	ts := []obj{}
 	for _, t := range targets {
 		o := obj{{"intent", t.Intent}, {"feature", t.Feature}}
+		if t.Also != nil {
+			o = append(o, kv{"also", t.Also})
+		}
 		if len(t.Kinds) > 0 {
 			o = append(o, kv{"kinds", t.Kinds}, kv{"required", t.Required})
 		}
@@ -383,6 +401,9 @@ func MergeDemonstrations(set DemonstrationSet, setup DemonstrationSetup, targets
 	for _, t := range targets {
 		if t.Intent != "" {
 			changed[t.Feature] = true
+			for _, f := range t.Also {
+				changed[f] = true
+			}
 		}
 	}
 	kept := []Demonstration{}

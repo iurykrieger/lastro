@@ -21,7 +21,7 @@ public static class ProposalDoc
     public static string Markdown(Proposal p)
     {
         var lines = new List<string> { p.Prose.Trim(), "", GeneratedMark, "", "## Intents", "" };
-        foreach (var i in p.Intents) lines.Add($"- **{i.Id[(i.Id.LastIndexOf('.') + 1)..]}** {i.Change} `{i.Feature}` ({i.Status}): {i.Description}");
+        foreach (var i in p.Intents) lines.Add($"- **{i.Id[(i.Id.LastIndexOf('.') + 1)..]}** {string.Join(", ", i.Affects().Select(a => $"{a.Change} `{a.Feature}`"))} ({i.Status}): {i.Description}");
         if (p.Status == "applied")
         {
             lines.AddRange(["", "## Applied", ""]);

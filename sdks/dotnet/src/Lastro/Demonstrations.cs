@@ -6,7 +6,11 @@ namespace Lastro;
 /// A target of <c>lastro demonstrate</c>: an intent, or a feature's global demonstration (intent ""). An intent with
 /// kinds (P-025) carries them and the demonstrations they require.
 /// </summary>
-public sealed record DemonstrateTarget(string Intent, string Feature, IReadOnlyList<string>? Kinds = null, IReadOnlyList<string>? Required = null);
+public sealed record DemonstrateTarget(string Intent, string Feature, IReadOnlyList<string>? Kinds = null, IReadOnlyList<string>? Required = null)
+{
+    /// <summary>The other features the intent affects; null when there is only one.</summary>
+    public IReadOnlyList<string>? Also { get; init; }
+}
 
 /// <summary>The repository's guide for building one type of demonstration: <c>&lt;guides folder&gt;/&lt;kind&gt;.md</c>.</summary>
 public sealed record DemonstrationGuide(string Kind, string Path, string Content, bool Missing = false);
@@ -64,7 +68,7 @@ public static class Demonstrations
         if (ids is not null) return intents;
         var globals = p.Features.Where(c => c.Change != "remove").Where(c =>
         {
-            var mine = live.Where(i => i.Feature == c.Feature).ToList();
+            var mine = live.Where(i => i.AffectOf(c.Feature) is not null).ToList();
             if (mine.Count == 0 || !mine.All(Ready)) return false;
             var g = demos.Where(d => S(d["intent"]) == "" && S(d["feature"]) == c.Feature).ToList();
             return g.Count == 0 || g.Any(d => Truthy(d["stale"]));
@@ -73,7 +77,10 @@ public static class Demonstrations
     }
 
     private static DemonstrateTarget TargetOf(ProposalIntent i) =>
-        i.Kinds is { Count: > 0 } ? new(i.Id, i.Feature, [.. i.Kinds], IntentKinds.RequiredDemonstrations(i.Kinds)) : new(i.Id, i.Feature);
+        (i.Kinds is { Count: > 0 } ? new DemonstrateTarget(i.Id, i.Feature, [.. i.Kinds], IntentKinds.RequiredDemonstrations(i.Kinds)) : new(i.Id, i.Feature))
+            with { Also = AlsoOf(i) };
+
+    private static List<string>? AlsoOf(ProposalIntent i) => i.Also?.Select(a => a.Feature).ToList();
 
     /// <summary>
     /// The repository's guides for the demonstrations the targets require, one per type in <see cref="Kinds"/> order:
@@ -94,6 +101,7 @@ public static class Demonstrations
     private static JsonObject TargetNode(DemonstrateTarget t)
     {
         var o = new JsonObject { ["intent"] = t.Intent, ["feature"] = t.Feature };
+        if (t.Also is not null) o["also"] = Strings(t.Also);
         if (t.Kinds is not null) o["kinds"] = Strings(t.Kinds);
         if (t.Required is not null) o["required"] = Strings(t.Required);
         return o;
@@ -108,15 +116,20 @@ public static class Demonstrations
             ? $"Set up the repository's demonstration tools that are missing, write each guide marked missing in \"guides\" ({string.Join(", ", missing.Select(g => g.Path))}) with how this repository builds that type of demonstration, check each one, then build the targets."
             : "Set up the repository's demonstration tools that are missing, check each one, then build the targets.";
         var features = new JsonArray();
-        foreach (var c in p.Features.Where(c => targets.Any(t => t.Feature == c.Feature)))
+        foreach (var c in p.Features.Where(c => targets.Any(t => t.Feature == c.Feature || t.Also?.Contains(c.Feature) == true)))
         {
             var f = new JsonObject { ["feature"] = c.Feature, ["name"] = c.Name, ["before"] = c.Before ?? "" };
             if (c.After is not null) f["after"] = c.After;
             features.Add(f);
         }
         var intents = new JsonArray();
-        foreach (var i in p.Intents.Where(i => targets.Any(t => t.Intent == i.Id || (t.Intent == "" && t.Feature == i.Feature))))
-            intents.Add(new JsonObject { ["id"] = i.Id, ["feature"] = i.Feature, ["change"] = i.Change, ["name"] = i.Name, ["description"] = i.Description });
+        foreach (var i in p.Intents.Where(i => targets.Any(t => t.Intent == i.Id || (t.Intent == "" && i.AffectOf(t.Feature) is not null))))
+        {
+            var o = new JsonObject { ["id"] = i.Id, ["feature"] = i.Feature };
+            if (AlsoOf(i) is { } also) o["also"] = Strings(also);
+            (o["change"], o["name"], o["description"]) = (i.Change, i.Name, i.Description);
+            intents.Add(o);
+        }
         var body = new JsonObject
         {
             ["task"] = task == "setup" ? setupTask : "Build the targets.",
@@ -190,7 +203,7 @@ public static class Demonstrations
     public static (JsonObject Set, JsonObject Setup) Merge(JsonObject set, JsonObject setup, IReadOnlyList<DemonstrateTarget> targets, JsonObject answer)
     {
         bool IsTarget(JsonObject d) => targets.Any(t => t.Intent == S(d["intent"]) && t.Feature == S(d["feature"]));
-        var changed = targets.Where(t => t.Intent != "").Select(t => t.Feature).ToHashSet(StringComparer.Ordinal);
+        var changed = targets.Where(t => t.Intent != "").SelectMany(t => (string[])[t.Feature, .. t.Also ?? []]).ToHashSet(StringComparer.Ordinal);
         var kept = Objs(set["demonstrations"]).Where(d => !IsTarget(d)).Select(d =>
         {
             var c = (JsonObject)d.DeepClone();

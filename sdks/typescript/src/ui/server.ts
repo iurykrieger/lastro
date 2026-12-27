@@ -117,7 +117,7 @@ export type ReviewAction =
   | { type: "approve"; intent: string }
   /** Several intents in one write: if one is refused, none is approved. */
   | { type: "approve"; intents: string[] }
-  | { type: "amend"; intent: string; description: string; note?: string; kinds?: string[] }
+  | { type: "amend"; intent: string; description: string; note?: string; kinds?: string[]; drop?: string[] }
   | { type: "reject"; intent: string; note: string }
   | { type: "answer"; decision: string; option: number }
   | { type: "comment"; on: string; text: string }
@@ -308,7 +308,7 @@ export function createReviewApi(dir: string, opts: { reviewer?: FoundReviewer } 
           r.approve(...("intents" in action ? action.intents : [action.intent]));
           break;
         case "amend":
-          r.amend(action.intent, action.description.trim(), action.kinds ? { kinds: action.kinds } : {}, action.note?.trim() || "amended by reviewer");
+          r.amend(action.intent, action.description.trim(), { ...(action.kinds ? { kinds: action.kinds } : {}), ...(action.drop ? { drop: action.drop } : {}) }, action.note?.trim() || "amended by reviewer");
           break;
         case "reject":
           r.reject(action.intent, action.note.trim() || "rejected");

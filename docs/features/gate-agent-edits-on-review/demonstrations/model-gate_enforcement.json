@@ -1,0 +1,12 @@
+{
+  "model": "gate_enforcement",
+  "fields": {
+    "in.applied": "bool",
+    "in.approved": "bool",
+    "in.level": "enum[\"required\",\"warn\",\"none\"]",
+    "in.proofs": "bool",
+    "in.run": "enum[\"none\",\"ok\",\"failed\"]",
+    "in.stale": "bool",
+    "out.allowEdit": "bool"
+  }
+}

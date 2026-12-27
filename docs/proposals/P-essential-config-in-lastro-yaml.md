@@ -115,3 +115,74 @@ muda os hashes de provas, aprovações e baseline, então nada aprovado volta pa
 - **I-23** modify `F-derive-proofs-from-use-cases` (approved): O passo de derivação lê os modelos de `docs/models/` e os subjects de `docs/subjects/`.
 - **I-24** modify `F-share-workspace-across-sdks` (approved): Os CLIs em TypeScript, Go e .NET leem o mesmo `.lastro.yaml` e os mesmos `docs/subjects/`, com os mesmos padrões, avisos e erros.
 - **I-25** modify `F-share-workspace-across-sdks` (approved): Mover a configuração e os subjects para os arquivos novos não muda os hashes de provas, aprovações e baseline, então nada aprovado volta para revisão.
+
+## Applied
+
+- add `F-configure-project`
+- add `F-set-proof-enforcement`
+- modify `F-apply-proposal`
+- modify `F-prove-when-the-agent-stops`
+- modify `F-gate-agent-edits-on-review`
+- modify `F-store-use-cases-and-proposals`
+- modify `F-run-pipeline-from-cli`
+- modify `F-choose-project-language`
+- modify `F-enforce-approval-policy`
+- modify `F-demonstrate-each-intent`
+- modify `F-derive-proofs-from-use-cases`
+- modify `F-share-workspace-across-sdks`
+
+Proofs:
+
+- `P-config-defaults.F-configure-project`
+- `P-approvals-at-least-one.F-configure-project`
+- `P-keys-read-from-yaml.F-configure-project`
+- `P-config-warns-and-stops.F-configure-project`
+- `P-pipeline-leaves-config.F-configure-project`
+- `P-writes-keep-the-rest.F-configure-project`
+- `P-level-defaults-to-required.F-set-proof-enforcement`
+- `P-level-decides-acceptance.F-set-proof-enforcement`
+- `P-exit-code-by-level.F-set-proof-enforcement`
+- `P-level-keeps-verdicts.F-set-proof-enforcement`
+- `P-apply-follows-level.F-apply-proposal`
+- `P-unpassed-proofs-join-pending.F-apply-proposal`
+- `P-apply-records-level.F-apply-proposal`
+- `P-stop-hook-follows-level.F-prove-when-the-agent-stops`
+- `P-agent-config-edits.F-gate-agent-edits-on-review`
+- `P-gate-follows-level.F-gate-agent-edits-on-review`
+- `P-plugin-acts-by-key.F-gate-agent-edits-on-review`
+- `P-versions-yaml-and-docs.F-store-use-cases-and-proposals`
+- `P-models-in-their-files.F-store-use-cases-and-proposals`
+- `P-one-file-per-subject.F-store-use-cases-and-proposals`
+- `P-repo-has-lastro-yaml.F-store-use-cases-and-proposals`
+- `P-repo-subjects-in-docs.F-store-use-cases-and-proposals`
+- `P-repo-tracks-nothing-in-lastro.F-store-use-cases-and-proposals`
+- `P-gitignore-lastro-once.F-run-pipeline-from-cli`
+- `P-init-writes-yaml.F-run-pipeline-from-cli`
+- `P-language-defaults-en-us.F-choose-project-language`
+- `P-cli-writes-language.F-choose-project-language`
+- `P-selector-writes-yaml.F-choose-project-language`
+- `P-policy-from-review-block.F-enforce-approval-policy`
+- `P-guides-folder-from-yaml.F-demonstrate-each-intent`
+- `P-derive-reads-subject-files.F-derive-proofs-from-use-cases`
+- `P-old-files-ignored.F-configure-project`
+- `P-sdks-read-same-config.F-share-workspace-across-sdks`
+- `P-moving-config-keeps-hashes.F-share-workspace-across-sdks`
+
+Replaced:
+
+- `P-apply-com-not-run-dispensado.F-apply-proposal`
+- `P-default-en-us.F-choose-project-language`
+- `P-failures-block.F-prove-when-the-agent-stops`
+- `P-gate-allows-edits-while-implementing.F-gate-agent-edits-on-review`
+- `P-guides-from-the-folder.F-demonstrate-each-intent`
+- `P-i-13-gate-allows-edits-while-implementing.F-gate-agent-edits-on-review`
+- `P-init-gitignore-once.F-run-pipeline-from-cli`
+- `P-init-sets-language.F-choose-project-language`
+- `P-init-versions-only-config-and-docs.F-store-use-cases-and-proposals`
+- `P-init-writes-approvals.F-run-pipeline-from-cli`
+- `P-models-one-file-each.F-store-use-cases-and-proposals`
+- `P-provas-entram-com-not-run-dispensado.F-apply-proposal`
+- `P-repo-migrated-to-docs.F-store-use-cases-and-proposals`
+- `P-repo-models-in-docs.F-store-use-cases-and-proposals`
+- `P-repo-tracks-only-config-in-lastro.F-store-use-cases-and-proposals`
+- `P-selector-writes-for-everyone.F-choose-project-language`

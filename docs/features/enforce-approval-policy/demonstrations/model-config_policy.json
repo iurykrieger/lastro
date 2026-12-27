@@ -1,0 +1,13 @@
+{
+  "model": "config_policy",
+  "fields": {
+    "in.flag": "bool",
+    "in.hasFlag": "bool",
+    "in.hasLegacy": "bool",
+    "in.hasReview": "bool",
+    "in.legacy": "int[0..3]",
+    "in.reviewApprovals": "int[0..3]",
+    "out.approvals": "int[1..3]",
+    "out.submitterCanApprove": "bool"
+  }
+}

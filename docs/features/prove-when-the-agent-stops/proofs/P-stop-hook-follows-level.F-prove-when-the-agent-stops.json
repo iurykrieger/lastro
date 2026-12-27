@@ -1,0 +1,137 @@
+{
+  "id": "P-stop-hook-follows-level.F-prove-when-the-agent-stops",
+  "slug": "stop-hook-follows-level",
+  "name": "O hook Stop segue o nível",
+  "description": "Em required uma falha bloqueia; em warn o hook prova, mostra e não bloqueia; em none não prova.",
+  "intent": "P-essential-config-in-lastro-yaml.I-11",
+  "model": "stop_enforcement",
+  "subject": "stop_enforcement",
+  "check": {
+    "kind": "clause",
+    "ensures": {
+      "op": "and",
+      "args": [
+        {
+          "op": "implies",
+          "args": [
+            {
+              "op": "and",
+              "args": [
+                {
+                  "op": "eq",
+                  "args": [
+                    {
+                      "var": "in.level"
+                    },
+                    {
+                      "const": "required"
+                    }
+                  ]
+                },
+                {
+                  "var": "in.fails"
+                }
+              ]
+            },
+            {
+              "var": "out.block"
+            }
+          ]
+        },
+        {
+          "op": "implies",
+          "args": [
+            {
+              "op": "eq",
+              "args": [
+                {
+                  "var": "in.level"
+                },
+                {
+                  "const": "warn"
+                }
+              ]
+            },
+            {
+              "op": "and",
+              "args": [
+                {
+                  "var": "out.proved"
+                },
+                {
+                  "op": "implies",
+                  "args": [
+                    {
+                      "var": "in.fails"
+                    },
+                    {
+                      "var": "out.shown"
+                    }
+                  ]
+                },
+                {
+                  "op": "not",
+                  "args": [
+                    {
+                      "var": "out.block"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "op": "implies",
+          "args": [
+            {
+              "op": "eq",
+              "args": [
+                {
+                  "var": "in.level"
+                },
+                {
+                  "const": "none"
+                }
+              ]
+            },
+            {
+              "op": "and",
+              "args": [
+                {
+                  "op": "not",
+                  "args": [
+                    {
+                      "var": "out.proved"
+                    }
+                  ]
+                },
+                {
+                  "op": "not",
+                  "args": [
+                    {
+                      "var": "out.block"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "Esse bloqueio vale no nível de enforcement `required`",
+    "em `warn` o hook prova, mostra as falhas e não bloqueia o agente",
+    "em `none` não roda provas"
+  ],
+  "replaces": [
+    "P-failures-block.F-prove-when-the-agent-stops"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

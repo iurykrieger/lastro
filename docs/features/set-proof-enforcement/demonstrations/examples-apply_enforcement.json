@@ -1,0 +1,871 @@
+{
+  "model": "apply_enforcement",
+  "subject": "apply_enforcement",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "approved": false,
+        "derived": false,
+        "level": "required",
+        "run": "none",
+        "sameBaseline": false
+      },
+      "after": {
+        "applied": false
+      }
+    },
+    {
+      "input": {
+        "approved": false,
+        "derived": false,
+        "level": "required",
+        "run": "none",
+        "sameBaseline": true
+      },
+      "after": {
+        "applied": false
+      }
+    },
+    {
+      "input": {
+        "approved": false,
+        "derived": false,
+        "level": "required",
+        "run": "passed",
+        "sameBaseline": false
+      },
+      "after": {
+        "applied": false
+      }
+    },
+    {
+      "input": {
+        "approved": false,
+        "derived": false,
+        "level": "required",
+        "run": "passed",
+        "sameBaseline": true
+      },
+      "after": {
+        "applied": false
+      }
+    },
+    {
+      "input": {
+        "approved": false,
+        "derived": false,
+        "level": "required",
+        "run": "failed",
+        "sameBaseline": false
+      },
+      "after": {
+        "applied": false
+      }
+    },
+    {
+      "input": {
+        "approved": false,
+        "derived": false,
+        "level": "required",
+        "run": "failed",
+        "sameBaseline": true
+      },
+      "after": {
+        "applied": false
+      }
+    },
+    {
+      "input": {
+        "approved": false,
+        "derived": false,
+        "level": "warn",
+        "run": "none",
+        "sameBaseline": false
+      },
+      "after": {
+        "applied": false
+      }
+    },
+    {
+      "input": {
+        "approved": false,
+        "derived": false,
+        "level": "warn",
+        "run": "none",
+        "sameBaseline": true
+      },
+      "after": {
+        "applied": false
+      }
+    },
+    {
+      "input": {
+        "approved": false,
+        "derived": false,
+        "level": "warn",
+        "run": "passed",
+        "sameBaseline": false
+      },
+      "after": {
+        "applied": false
+      }
+    },
+    {
+      "input": {
+        "approved": false,
+        "derived": false,
+        "level": "warn",
+        "run": "passed",
+        "sameBaseline": true
+      },
+      "after": {
+        "applied": false
+      }
+    },
+    {
+      "input": {
+        "approved": false,
+        "derived": false,
+        "level": "warn",
+        "run": "failed",
+        "sameBaseline": false
+      },
+      "after": {
+        "applied": false
+      }
+    },
+    {
+      "input": {
+        "approved": false,
+        "derived": false,
+        "level": "warn",
+        "run": "failed",
+        "sameBaseline": true
+      },
+      "after": {
+        "applied": false
+      }
+    },
+    {
+      "input": {
+        "approved": false,
+        "derived": false,
+        "level": "none",
+        "run": "none",
+        "sameBaseline": false
+      },
+      "after": {
+        "applied": false
+      }
+    },
+    {
+      "input": {
+        "approved": false,
+        "derived": false,
+        "level": "none",
+        "run": "none",
+        "sameBaseline": true
+      },
+      "after": {
+        "applied": false
+      }
+    },
+    {
+      "input": {
+        "approved": false,
+        "derived": false,
+        "level": "none",
+        "run": "passed",
+        "sameBaseline": false
+      },
+      "after": {
+        "applied": false
+      }
+    },
+    {
+      "input": {
+        "approved": false,
+        "derived": false,
+        "level": "none",
+        "run": "passed",
+        "sameBaseline": true
+      },
+      "after": {
+        "applied": false
+      }
+    },
+    {
+      "input": {
+        "approved": false,
+        "derived": false,
+        "level": "none",
+        "run": "failed",
+        "sameBaseline": false
+      },
+      "after": {
+        "applied": false
+      }
+    },
+    {
+      "input": {
+        "approved": false,
+        "derived": false,
+        "level": "none",
+        "run": "failed",
+        "sameBaseline": true
+      },
+      "after": {
+        "applied": false
+      }
+    },
+    {
+      "input": {
+        "approved": false,
+        "derived": true,
+        "level": "required",
+        "run": "none",
+        "sameBaseline": false
+      },
+      "after": {
+        "applied": false
+      }
+    },
+    {
+      "input": {
+        "approved": false,
+        "derived": true,
+        "level": "required",
+        "run": "none",
+        "sameBaseline": true
+      },
+      "after": {
+        "applied": false
+      }
+    },
+    {
+      "input": {
+        "approved": false,
+        "derived": true,
+        "level": "required",
+        "run": "passed",
+        "sameBaseline": false
+      },
+      "after": {
+        "applied": false
+      }
+    },
+    {
+      "input": {
+        "approved": false,
+        "derived": true,
+        "level": "required",
+        "run": "passed",
+        "sameBaseline": true
+      },
+      "after": {
+        "applied": false
+      }
+    },
+    {
+      "input": {
+        "approved": false,
+        "derived": true,
+        "level": "required",
+        "run": "failed",
+        "sameBaseline": false
+      },
+      "after": {
+        "applied": false
+      }
+    },
+    {
+      "input": {
+        "approved": false,
+        "derived": true,
+        "level": "required",
+        "run": "failed",
+        "sameBaseline": true
+      },
+      "after": {
+        "applied": false
+      }
+    },
+    {
+      "input": {
+        "approved": false,
+        "derived": true,
+        "level": "warn",
+        "run": "none",
+        "sameBaseline": false
+      },
+      "after": {
+        "applied": false
+      }
+    },
+    {
+      "input": {
+        "approved": false,
+        "derived": true,
+        "level": "warn",
+        "run": "none",
+        "sameBaseline": true
+      },
+      "after": {
+        "applied": false
+      }
+    },
+    {
+      "input": {
+        "approved": false,
+        "derived": true,
+        "level": "warn",
+        "run": "passed",
+        "sameBaseline": false
+      },
+      "after": {
+        "applied": false
+      }
+    },
+    {
+      "input": {
+        "approved": false,
+        "derived": true,
+        "level": "warn",
+        "run": "passed",
+        "sameBaseline": true
+      },
+      "after": {
+        "applied": false
+      }
+    },
+    {
+      "input": {
+        "approved": false,
+        "derived": true,
+        "level": "warn",
+        "run": "failed",
+        "sameBaseline": false
+      },
+      "after": {
+        "applied": false
+      }
+    },
+    {
+      "input": {
+        "approved": false,
+        "derived": true,
+        "level": "warn",
+        "run": "failed",
+        "sameBaseline": true
+      },
+      "after": {
+        "applied": false
+      }
+    },
+    {
+      "input": {
+        "approved": false,
+        "derived": true,
+        "level": "none",
+        "run": "none",
+        "sameBaseline": false
+      },
+      "after": {
+        "applied": false
+      }
+    },
+    {
+      "input": {
+        "approved": false,
+        "derived": true,
+        "level": "none",
+        "run": "none",
+        "sameBaseline": true
+      },
+      "after": {
+        "applied": false
+      }
+    },
+    {
+      "input": {
+        "approved": false,
+        "derived": true,
+        "level": "none",
+        "run": "passed",
+        "sameBaseline": false
+      },
+      "after": {
+        "applied": false
+      }
+    },
+    {
+      "input": {
+        "approved": false,
+        "derived": true,
+        "level": "none",
+        "run": "passed",
+        "sameBaseline": true
+      },
+      "after": {
+        "applied": false
+      }
+    },
+    {
+      "input": {
+        "approved": false,
+        "derived": true,
+        "level": "none",
+        "run": "failed",
+        "sameBaseline": false
+      },
+      "after": {
+        "applied": false
+      }
+    },
+    {
+      "input": {
+        "approved": false,
+        "derived": true,
+        "level": "none",
+        "run": "failed",
+        "sameBaseline": true
+      },
+      "after": {
+        "applied": false
+      }
+    },
+    {
+      "input": {
+        "approved": true,
+        "derived": false,
+        "level": "required",
+        "run": "none",
+        "sameBaseline": false
+      },
+      "after": {
+        "applied": false
+      }
+    },
+    {
+      "input": {
+        "approved": true,
+        "derived": false,
+        "level": "required",
+        "run": "none",
+        "sameBaseline": true
+      },
+      "after": {
+        "applied": false
+      }
+    },
+    {
+      "input": {
+        "approved": true,
+        "derived": false,
+        "level": "required",
+        "run": "passed",
+        "sameBaseline": false
+      },
+      "after": {
+        "applied": false
+      }
+    },
+    {
+      "input": {
+        "approved": true,
+        "derived": false,
+        "level": "required",
+        "run": "passed",
+        "sameBaseline": true
+      },
+      "after": {
+        "applied": false
+      }
+    },
+    {
+      "input": {
+        "approved": true,
+        "derived": false,
+        "level": "required",
+        "run": "failed",
+        "sameBaseline": false
+      },
+      "after": {
+        "applied": false
+      }
+    },
+    {
+      "input": {
+        "approved": true,
+        "derived": false,
+        "level": "required",
+        "run": "failed",
+        "sameBaseline": true
+      },
+      "after": {
+        "applied": false
+      }
+    },
+    {
+      "input": {
+        "approved": true,
+        "derived": false,
+        "level": "warn",
+        "run": "none",
+        "sameBaseline": false
+      },
+      "after": {
+        "applied": false
+      }
+    },
+    {
+      "input": {
+        "approved": true,
+        "derived": false,
+        "level": "warn",
+        "run": "none",
+        "sameBaseline": true
+      },
+      "after": {
+        "applied": false
+      }
+    },
+    {
+      "input": {
+        "approved": true,
+        "derived": false,
+        "level": "warn",
+        "run": "passed",
+        "sameBaseline": false
+      },
+      "after": {
+        "applied": false
+      }
+    },
+    {
+      "input": {
+        "approved": true,
+        "derived": false,
+        "level": "warn",
+        "run": "passed",
+        "sameBaseline": true
+      },
+      "after": {
+        "applied": false
+      }
+    },
+    {
+      "input": {
+        "approved": true,
+        "derived": false,
+        "level": "warn",
+        "run": "failed",
+        "sameBaseline": false
+      },
+      "after": {
+        "applied": false
+      }
+    },
+    {
+      "input": {
+        "approved": true,
+        "derived": false,
+        "level": "warn",
+        "run": "failed",
+        "sameBaseline": true
+      },
+      "after": {
+        "applied": false
+      }
+    },
+    {
+      "input": {
+        "approved": true,
+        "derived": false,
+        "level": "none",
+        "run": "none",
+        "sameBaseline": false
+      },
+      "after": {
+        "applied": false
+      }
+    },
+    {
+      "input": {
+        "approved": true,
+        "derived": false,
+        "level": "none",
+        "run": "none",
+        "sameBaseline": true
+      },
+      "after": {
+        "applied": true
+      }
+    },
+    {
+      "input": {
+        "approved": true,
+        "derived": false,
+        "level": "none",
+        "run": "passed",
+        "sameBaseline": false
+      },
+      "after": {
+        "applied": false
+      }
+    },
+    {
+      "input": {
+        "approved": true,
+        "derived": false,
+        "level": "none",
+        "run": "passed",
+        "sameBaseline": true
+      },
+      "after": {
+        "applied": true
+      }
+    },
+    {
+      "input": {
+        "approved": true,
+        "derived": false,
+        "level": "none",
+        "run": "failed",
+        "sameBaseline": false
+      },
+      "after": {
+        "applied": false
+      }
+    },
+    {
+      "input": {
+        "approved": true,
+        "derived": false,
+        "level": "none",
+        "run": "failed",
+        "sameBaseline": true
+      },
+      "after": {
+        "applied": true
+      }
+    },
+    {
+      "input": {
+        "approved": true,
+        "derived": true,
+        "level": "required",
+        "run": "none",
+        "sameBaseline": false
+      },
+      "after": {
+        "applied": false
+      }
+    },
+    {
+      "input": {
+        "approved": true,
+        "derived": true,
+        "level": "required",
+        "run": "none",
+        "sameBaseline": true
+      },
+      "after": {
+        "applied": false
+      }
+    },
+    {
+      "input": {
+        "approved": true,
+        "derived": true,
+        "level": "required",
+        "run": "passed",
+        "sameBaseline": false
+      },
+      "after": {
+        "applied": false
+      }
+    },
+    {
+      "input": {
+        "approved": true,
+        "derived": true,
+        "level": "required",
+        "run": "passed",
+        "sameBaseline": true
+      },
+      "after": {
+        "applied": true
+      }
+    },
+    {
+      "input": {
+        "approved": true,
+        "derived": true,
+        "level": "required",
+        "run": "failed",
+        "sameBaseline": false
+      },
+      "after": {
+        "applied": false
+      }
+    },
+    {
+      "input": {
+        "approved": true,
+        "derived": true,
+        "level": "required",
+        "run": "failed",
+        "sameBaseline": true
+      },
+      "after": {
+        "applied": false
+      }
+    },
+    {
+      "input": {
+        "approved": true,
+        "derived": true,
+        "level": "warn",
+        "run": "none",
+        "sameBaseline": false
+      },
+      "after": {
+        "applied": false
+      }
+    },
+    {
+      "input": {
+        "approved": true,
+        "derived": true,
+        "level": "warn",
+        "run": "none",
+        "sameBaseline": true
+      },
+      "after": {
+        "applied": false
+      }
+    },
+    {
+      "input": {
+        "approved": true,
+        "derived": true,
+        "level": "warn",
+        "run": "passed",
+        "sameBaseline": false
+      },
+      "after": {
+        "applied": false
+      }
+    },
+    {
+      "input": {
+        "approved": true,
+        "derived": true,
+        "level": "warn",
+        "run": "passed",
+        "sameBaseline": true
+      },
+      "after": {
+        "applied": true
+      }
+    },
+    {
+      "input": {
+        "approved": true,
+        "derived": true,
+        "level": "warn",
+        "run": "failed",
+        "sameBaseline": false
+      },
+      "after": {
+        "applied": false
+      }
+    },
+    {
+      "input": {
+        "approved": true,
+        "derived": true,
+        "level": "warn",
+        "run": "failed",
+        "sameBaseline": true
+      },
+      "after": {
+        "applied": true
+      }
+    },
+    {
+      "input": {
+        "approved": true,
+        "derived": true,
+        "level": "none",
+        "run": "none",
+        "sameBaseline": false
+      },
+      "after": {
+        "applied": false
+      }
+    },
+    {
+      "input": {
+        "approved": true,
+        "derived": true,
+        "level": "none",
+        "run": "none",
+        "sameBaseline": true
+      },
+      "after": {
+        "applied": true
+      }
+    },
+    {
+      "input": {
+        "approved": true,
+        "derived": true,
+        "level": "none",
+        "run": "passed",
+        "sameBaseline": false
+      },
+      "after": {
+        "applied": false
+      }
+    },
+    {
+      "input": {
+        "approved": true,
+        "derived": true,
+        "level": "none",
+        "run": "passed",
+        "sameBaseline": true
+      },
+      "after": {
+        "applied": true
+      }
+    },
+    {
+      "input": {
+        "approved": true,
+        "derived": true,
+        "level": "none",
+        "run": "failed",
+        "sameBaseline": false
+      },
+      "after": {
+        "applied": false
+      }
+    },
+    {
+      "input": {
+        "approved": true,
+        "derived": true,
+        "level": "none",
+        "run": "failed",
+        "sameBaseline": true
+      },
+      "after": {
+        "applied": true
+      }
+    }
+  ]
+}

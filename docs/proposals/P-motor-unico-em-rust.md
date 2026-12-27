@@ -1,0 +1,56 @@
+# Um motor de prova único, em Rust, que escolhe a melhor tecnologia
+
+Hoje dois motores conferem cada prova: um em cada SDK (TypeScript, Go e .NET) e o prover em Rust. Passa a existir um só, o motor Rust, que recebe a prova e a tabela do que o código real fez, escolhe entre as tecnologias disponíveis a que melhor decide aquela prova e diz qual usou.
+
+## Um só motor
+
+O motor Rust dá todos os vereditos: cláusulas, cenários, máquinas de estados, vacuidade, mutantes e contradições. Os SDKs rodam o código real, entregam as entradas e as saídas ao motor e mostram o que ele responde. Eles não têm mais um motor próprio, e a comparação entre dois motores deixa de existir, junto com o campo que dizia se eles concordavam. O TypeScript carrega o motor como WASM; Go e .NET usam o mesmo motor como binário nativo. Os três dão o mesmo relatório para a mesma prova.
+
+Sem o motor compilado, prove e regress param com um erro que diz como compilá-lo. Eles não provam nada sem ele.
+
+## Uma entrada que falhou nunca vira prova
+
+Uma prova só é provada quando toda entrada do domínio tem uma saída válida do código. Se o código lança um erro ou devolve uma saída fora do domínio numa entrada, a prova é violada, com essa entrada como contraexemplo. Se o código diz que não pode rodar nesta máquina, a prova fica como não executada. Isso resolve a issue 125.
+
+## O motor escolhe a tecnologia
+
+- **Enumeração em Rust**, quando o domínio tem até 100.000 entradas: confere todas.
+- **Z3**, quando o domínio é maior que isso ou infinito e o modelo define em LSL as próprias saídas, ou as transições de uma máquina de estados.
+- **cvc5**, quando o Z3 não decide, ou quando a prova usa textos.
+- **Lean 4**, quando nenhum dos dois decide, ou quando a prova precisa de indução. A IA que deriva a prova escreve a demonstração em Lean, e o núcleo do Lean a confere. Uma demonstração incompleta ou que acrescenta axiomas é recusada.
+
+Quando o Z3 e o cvc5 respondem coisas opostas para a mesma prova, ela não passa, e o relatório mostra as duas respostas.
+
+Quando nenhuma tecnologia decide, vale a amostragem com semente fixa, como hoje, e a prova fica evidenciada.
+
+O relatório e o recibo dizem, para cada prova, qual tecnologia decidiu e por que as anteriores não serviram.
+
+## O que essas tecnologias provam
+
+Z3, cvc5 e Lean provam o modelo escrito em LSL, e não o código. Depois disso, o motor confere o código real contra o modelo. Quando essa conferência cobre todos os casos, como todos os pares de estado e evento de uma máquina de estados, a prova é provada. Quando ela só cabe em amostras, a prova continua evidenciada, e nunca provada, com uma nota de que o modelo foi provado e por qual tecnologia.
+
+## Instalar as tecnologias
+
+Z3, cvc5 e Lean são opcionais e são programas instalados na máquina. O motor usa os que encontra, e `.lastro.yaml` pode dizer o caminho de cada um ou desligá-lo. Quando uma prova precisaria de uma tecnologia que falta, o relatório diz qual falta e como instalar, e a prova segue para a próxima tecnologia. O motor em WASM não inicia programas: ele pede ao SDK que rode o programa e julga a resposta. No navegador, só a enumeração está disponível.
+
+## A LSL continua
+
+As provas continuam escritas em LSL, e o motor traduz a LSL para SMT-LIB e para Lean. Quem revisa continua lendo as mesmas regras.
+
+## Perguntas em aberto
+
+Quando a condição de uma cláusula já exclui a entrada em que o código falhou, essa falha também viola a cláusula?
+
+Hoje a conferência por dois motores independentes pega erros do próprio motor. Com um motor só, essa proteção acaba na enumeração. O que fica no lugar dela?
+
+<!-- lastro: generated below from the proposal; edit the prose above -->
+
+## Intents
+
+- **I-01** add `F-prove-with-one-rust-engine`, remove `F-cross-check-with-rust-prover`, modify `F-catch-vacuous-and-weak-clauses`, modify `F-return-contradictions-as-decisions`, modify `F-use-sdk-in-typescript-dotnet-go`, modify `F-render-receipt`, modify `F-explore-in-sandbox` (proposed): O motor Rust dá todos os vereditos, e os SDKs só rodam o código real e mostram a resposta. Saem os motores de TypeScript, Go e .NET, a comparação entre os dois motores e o campo que dizia se eles concordavam. Sem o motor compilado, prove e regress param com erro, em vez de seguir com um aviso.
+- **I-02** modify `F-prove-exhaustively`, modify `F-find-counterexamples` (proposed): Se o código lança um erro ou devolve uma saída fora do domínio, a prova é violada, com essa entrada como contraexemplo. Hoje a entrada é descartada e a prova pode sair provada sem ela (issue 125). Quando o código diz que não pode rodar nesta máquina, a prova fica como não executada. Algumas provas que passam hoje podem deixar de passar.
+- **I-03** add `F-choose-proof-technology`, modify `F-render-receipt` (proposed): Até 100.000 entradas, o motor enumera em Rust. Acima disso ou sem limite, tenta o Z3; se ele não decide ou há textos, o cvc5; se nenhum decide ou é preciso indução, o Lean 4; e, no fim, amostras. Se Z3 e cvc5 se contradizem, a prova não passa. O relatório e o recibo dizem quem decidiu e por que os anteriores não serviram. Hoje nenhum dos 285 modelos deste repositório passa de 100.000 entradas, então aqui o ganho vem quando houver modelos maiores.
+- **I-04** add `F-choose-proof-technology`, modify `F-evidence-by-sampling` (proposed): Z3, cvc5 e Lean provam o modelo em LSL, não o código. O motor ainda compara o código com o modelo: se a comparação cobre todos os casos, a prova é provada; se só cabe em amostras, continua evidenciada, com a nota de que o modelo foi provado e por quem.
+- **I-05** add `F-choose-proof-technology`, modify `F-derive-proof-plan` (proposed): Quando a prova vai para o Lean 4, a IA que deriva as provas escreve a demonstração, e o núcleo do Lean a confere. Uma demonstração incompleta ou que acrescenta axiomas é recusada, então um erro da IA não vira prova.
+- **I-06** add `F-choose-proof-technology`, modify `F-configure-project` (proposed): São programas instalados na máquina; o motor usa os que encontra, e .lastro.yaml pode dizer o caminho de cada um ou desligá-lo. Se falta um, o relatório diz qual e como instalar, e a prova segue para o próximo. No navegador só há enumeração. Nenhum dos três está instalado neste computador hoje.
+- **I-07** modify `F-write-specs-in-lsl` (proposed): As provas continuam escritas em LSL, e quem revisa lê as mesmas regras. O motor traduz a LSL para SMT-LIB e para Lean. O Rattle fica de fora: ele verifica programas escritos em Rattle, e não código TypeScript, Go ou .NET que já existe.

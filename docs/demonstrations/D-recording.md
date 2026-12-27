@@ -22,6 +22,10 @@ await ctx.close();                                  // the file is written on cl
 renameSync(await video.path(), OUT + "F-103-walkthrough-after.webm");
 ```
 
+- **What to walk through in each app.** Review app: the side menu, an intent, the view modes, the viewer. Docs: the
+  sidebar, then the interactive example (its radio groups change the outcome). Sandbox: plant a bug with one of its
+  buttons, and follow the pipeline gates and the feedback banner.
+- **Record both sides at the same time**, one context each: the pauses are most of a recording's time.
 - **Show the interaction, not just pages.** Click the side menu, select an intent, switch the view mode, open the
   viewer. A walkthrough that only loads addresses one after another shows the screens but not how they connect.
 - **Open on a title card.** The recording starts with the page, and its first frame is the video's cover. Before the

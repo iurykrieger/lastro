@@ -9,8 +9,16 @@ size.
 
 ## In this repository
 
-1. Start the before and the after review app (see the [README](README.md)) on the fixture workspace.
-2. Open the same address in both. The routes changed with P-review-like-a-pull-request:
+1. Start the before and the after of the app the intent changes (see the [README](README.md)).
+2. Open the same address in both, and wait for the element that shows the page is ready:
+
+   | App | Address | Ready when this is visible |
+   | --- | --- | --- |
+   | Review app, on the fixture workspace | `#/proposals/<P>/...` | the `data-testid` of the part the intent changes |
+   | Docs | `#/<slug>`, slugs in `apps/docs/src/content/nav.ts` | `main h1`; for an interactive example, `[data-playground="<id>"]` and its `outcome` test id |
+   | Sandbox | `/` (one page) | the region named `Lastro feedback` |
+
+   The review app's routes changed with P-review-like-a-pull-request:
 
    | Screen | Before P-review-like-a-pull-request | From P-review-like-a-pull-request |
    | --- | --- | --- |
@@ -21,15 +29,24 @@ size.
 3. Bring the screen into the state the intent describes (select a tab, open a panel, switch the language) before
    you take it.
 4. Shoot at a 1440 × 900 viewport, `deviceScaleFactor: 1`. Shoot the element the intent changes when the page
-   around it does not matter: `page.getByTestId("<id>").screenshot()`. The app's `data-testid`s are listed by
-   `grep -rhoE 'data-testid="[a-z-]+"' apps/review/src`.
+   around it does not matter: `page.getByTestId("<id>").screenshot()`. An app's `data-testid`s are listed by
+   `grep -rhoE 'data-testid="[a-z-]+"' apps/<app>/src`. The sandbox has none: use roles and names, as its
+   tests in `apps/sandbox/e2e` do.
 5. A layout intent also gets a narrow shot, at 800 px wide.
 
 ```js
-const p = await (await browser.newContext({ viewport: { width: 1440, height: 900 } })).newPage();
-await p.goto("http://localhost:5241/#/proposals/P-002/features/F-001/I-01");
-await p.waitForLoadState("networkidle");
-await p.getByTestId("intent-view").screenshot({ path: ".lastro/demonstrations/P-review-like-a-pull-request/I-02-after.png" });
+// Every shot at the same time, each in its own page: [file, address, the element to wait for and shoot].
+const OUT = ".lastro/demonstrations/<P>/";
+const shots = [
+  ["I-02-intent-before.png", "http://localhost:5242/#/proposals/P-002/features/F-001/I-01", (p) => p.getByTestId("intent-view")],
+  ["I-02-intent-after.png", "http://localhost:5241/#/proposals/P-002/features/F-001/I-01", (p) => p.getByTestId("intent-view")],
+];
+await Promise.all(shots.map(async ([file, url, element]) => {
+  const p = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+  await p.goto(url);
+  await element(p).waitFor();
+  await element(p).screenshot({ path: OUT + file });
+}));
 ```
 
 **Before shows the same part as the after.** Bring the old app to the closest state and shoot the same element or

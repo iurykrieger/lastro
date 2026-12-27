@@ -45,8 +45,8 @@ marked `missing`, and `lastro demonstrate <P> --setup` asks it to write that gui
 Everything goes under `.lastro/demonstrations/<P>/`, and nowhere else. Name files `<intent>-<what>-before.<ext>` and
 `<intent>-<what>-after.<ext>`; a feature's global demonstration uses the feature id (`F-102-walkthrough-after.webm`).
 List the paths, relative to the repository root, in the answer's `before` and `after`. A side that does not exist (the
-before of a new feature) stays empty. `.gitignore` lets these files in (`!.lastro/demonstrations/**`): commit them
-with the proposal.
+before of a new feature) stays empty. The folder is this machine's work in
+progress and stays out of git: never commit it.
 
 ## Before and after
 
@@ -64,15 +64,18 @@ Each app is built from the repository root:
 | App | Build | Serve |
 | --- | --- | --- |
 | Review app | `npm run build -w lastro && npm run build:ui -w @lastro/review` | `node sdks/typescript/dist/src/cli.js ui --serve --port <N> --idle 0 --dir <workspace>` |
-| Docs | `npm run wasm && npm run build -w @lastro/docs` | `npm run docs` (dev server) |
-| Sandbox | `npm run wasm && npm run build:sandbox` | `npm run sandbox` (dev server) |
+| Docs | `npm run wasm && npm run build -w @lastro/docs` | `cd apps/docs && npx vite preview --host 127.0.0.1 --port <N> --strictPort` |
+| Sandbox | `npm run build:sandbox` | `cd apps/sandbox && npx vite preview --host 127.0.0.1 --port <N> --strictPort` |
 
 - Set `LASTRO_REVIEWER=<name>` for the review app, or actions are refused.
 - Use a different port for the before and the after (for example 5242 and 5241), and leave any running review on 5240
   alone.
+- Serve the production build, not the dev server: it is what the UI tests use.
 - There is no staging deployment. Everything runs locally.
 
 ## Data to show
+
+The docs and the sandbox carry their own examples and need no workspace. The rest of this section is about the review app.
 
 The real `.lastro/` rarely has what a screen needs: failing runs, demonstrations, threads, several reviewers. Use the
 review app's fixture workspace, `apps/review/e2e/.work/.lastro`. Running `npm run test:e2e -w @lastro/review` once
@@ -113,6 +116,15 @@ answer it with a picture of something else.
    copy of the workspace without them.
 4. **Files outside the folder.** Demonstration files go only under `.lastro/demonstrations/<P>/`. Keep scripts,
    manifests and scratch output out of the repository.
+
+## Speed
+
+The waiting is what makes a demonstration slow, not the browser:
+
+- Launch one browser and take the shots in parallel, one page each (`Promise.all`), instead of one after another.
+- Wait for the element the intent changes (`locator.waitFor()`), never for `networkidle` or a fixed time.
+- Start each app once and reuse it for every intent of the proposal.
+- Only a recording needs pauses, because a person watches it.
 
 ## Scripts
 

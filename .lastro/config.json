@@ -880,6 +880,18 @@
       "module": "./apps/review/subjects/conversation.mjs",
       "export": "cvTests"
     },
+    "rename_tracking": {
+      "module": "./sdks/typescript/subjects/renames.mjs",
+      "export": "renameTracking"
+    },
+    "rewrite_rename": {
+      "module": "./sdks/typescript/subjects/renames.mjs",
+      "export": "rewriteRename"
+    },
+    "rename_checks": {
+      "module": "./sdks/typescript/subjects/renames.mjs",
+      "export": "renameChecks"
+    },
     "setup_error_run": {
       "module": "./sdks/typescript/subjects/not-run.mjs",
       "export": "setupErrorRun"

@@ -1,0 +1,25 @@
+{
+  "name": "rename_checks",
+  "inputs": {
+    "check": {
+      "type": "enum",
+      "values": [
+        "prompt-keeps-name",
+        "go-prompt-generated",
+        "dotnet-prompt-generated",
+        "go-tracks-rename",
+        "dotnet-tracks-rename",
+        "old-hash-unchanged",
+        "cli-shows-rename",
+        "ui-shows-rename",
+        "ui-e2e-test",
+        "gate-name-restored"
+      ]
+    }
+  },
+  "outputs": {
+    "holds": {
+      "type": "bool"
+    }
+  }
+}

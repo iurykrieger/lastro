@@ -1,0 +1,5 @@
+{
+  "name": "repo_layout",
+  "module": "./sdks/typescript/subjects/feature-proofs.mjs",
+  "export": "repoLayout"
+}

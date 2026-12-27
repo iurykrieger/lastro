@@ -1,0 +1,5 @@
+{
+  "name": "find_read_only",
+  "module": "./apps/review/subjects/find.mjs",
+  "export": "findReadOnly"
+}

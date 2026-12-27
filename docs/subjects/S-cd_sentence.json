@@ -1,0 +1,5 @@
+{
+  "name": "cd_sentence",
+  "module": "./apps/review/subjects/compose.mjs",
+  "export": "sentence"
+}

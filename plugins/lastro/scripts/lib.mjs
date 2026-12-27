@@ -1,23 +1,25 @@
 // The Lastro plugin's logic, shared by Claude Code and Codex. It never decides anything itself: every proposal,
-// intent, decision and proof comes from the `lastro` CLI and the files it keeps in `.lastro/`. The plugin only
+// intent, decision and proof comes from the `lastro` CLI and the files it keeps in `.lastro/` and `docs/`. The plugin only
 // reads them to (1) keep code edits behind an approved proposal with derived proofs, (2) run the proofs when the agent stops and hand the
 // failures back, and (3) render the progress board people see.
 import { spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
+import { parseYaml } from "./yaml.mjs";
 
-export const PLUGIN_FILE = join(".lastro", "plugin.json");
+/** The project's configuration at the repository root; the plugin's options are its `plugin` key. */
+export const CONFIG_FILE = ".lastro.yaml";
 
 /** Files only the CLI writes (relative to the workspace). The agent never edits them by hand. */
-export const GENERATED = ["config.json", "intents.json", "spec.json", "proof.json", "receipt.md"];
+export const GENERATED = ["intents.json", "spec.json", "proof.json", "receipt.md"];
 
 /** Files in the workspace only the CLI writes: the open proposals, their runs, stages and receipts, and the plugin's own. */
 const isGenerated = (inWs) =>
   GENERATED.includes(inWs) || inWs.startsWith("plugin/") || (inWs.startsWith("proposals/") && (inWs.endsWith(".json") || inWs.endsWith(".receipt.md") || inWs.endsWith(".runs.jsonl") || inWs.endsWith(".stages.jsonl")));
 
-/** Files in docs/ only the CLI writes: the features with their map, proofs and demonstrations, and the models. A proposal's text and the guides are people's. */
-const isGeneratedDoc = (inDocs) => inDocs.startsWith("features/") || inDocs.startsWith("models/");
+/** Files in docs/ only the CLI writes: the features with their map, proofs and demonstrations, the models and the subjects. A proposal's text and the guides are people's. */
+const isGeneratedDoc = (inDocs) => inDocs.startsWith("features/") || inDocs.startsWith("models/") || inDocs.startsWith("subjects/");
 
 export const DEFAULTS = {
   /** The command that runs the Lastro CLI: `lastro`, `npx lastro`, `lastro-go`, `node path/to/cli.js`... */
@@ -28,7 +30,7 @@ export const DEFAULTS = {
   build: null,
   /** The arguments after `lastro prove`, e.g. "dist/fee.js --export shippingFee" (required to prove). */
   prove: null,
-  /** true: the hooks run (code edits wait for an approved proposal, proofs run on Stop, the board shows); false: the plugin does nothing. */
+  /** false: the plugin does nothing, as when .lastro.yaml has no `plugin` key; otherwise the hooks run. */
   enabled: true,
   /** Paths (globs, relative to the root) the gate never blocks. `.lastro/` proposals and handoff answers are always allowed. */
   allow: [],
@@ -40,11 +42,11 @@ export const DEFAULTS = {
 // Workspace
 // ---------------------------------------------------------------------------
 
-/** Finds the repository root that holds `.lastro/plugin.json`, walking up from `cwd`. */
+/** Finds the repository root that holds `.lastro.yaml`, walking up from `cwd`. */
 export function findRoot(cwd) {
   let dir = resolve(cwd);
   for (;;) {
-    if (existsSync(join(dir, PLUGIN_FILE))) return dir;
+    if (existsSync(join(dir, CONFIG_FILE))) return dir;
     const up = dirname(dir);
     if (up === dir) return null;
     dir = up;
@@ -59,20 +61,47 @@ const readJson = (p) => {
   }
 };
 
+/**
+ * .lastro.yaml as parsed; undefined when there is none. A file that is not valid YAML reads as { invalid: true }: the
+ * plugin then keeps gating with its defaults, and the CLI says what is wrong with the file.
+ */
+export function readConfig(root) {
+  const path = join(root, CONFIG_FILE);
+  if (!existsSync(path)) return undefined;
+  try {
+    const v = parseYaml(readFileSync(path, "utf8"));
+    return v && typeof v === "object" && !Array.isArray(v) ? v : {};
+  } catch {
+    return { invalid: true };
+  }
+}
+
+const LEVELS = ["required", "warn", "none"];
+
+/** A .lastro.yaml: `top`'s keys (a value or one level of keys), then the plugin's options under `plugin` (none: no key). */
+export function yamlOf(plugin, top = {}) {
+  const v = (x) => JSON.stringify(x);
+  const lines = Object.entries(top).map(([k, x]) => (x && typeof x === "object" && !Array.isArray(x) ? [`${k}:`, ...Object.entries(x).map(([kk, xx]) => `  ${kk}: ${v(xx)}`)].join("\n") : `${k}: ${v(x)}`));
+  if (plugin) lines.push("plugin:", ...Object.entries(plugin).map(([k, x]) => `  ${k}: ${v(x)}`));
+  return lines.join("\n") + "\n";
+}
+
 export function loadWorkspace(cwd, env = process.env) {
   const root = findRoot(cwd);
   if (!root) return null;
-  const raw = readJson(join(root, PLUGIN_FILE)) ?? {};
-  const config = { ...DEFAULTS, ...raw };
-  // Before `enabled`, the switch was `gate: "on" | "off"`; an old file keeps meaning what it meant.
-  if (raw.enabled === undefined && raw.gate === "off") config.enabled = false;
-  config.enabled = config.enabled !== false;
-  delete config.gate;
+  const yaml = readConfig(root) ?? {};
+  const plugin = yaml.plugin && typeof yaml.plugin === "object" ? yaml.plugin : undefined;
+  const config = { ...DEFAULTS, ...(plugin ?? {}) };
+  // The plugin acts only where .lastro.yaml has a `plugin` key without `enabled: false` (or cannot be read).
+  config.enabled = yaml.invalid ? true : !!plugin && plugin.enabled !== false;
   if (env.LASTRO_CLI) config.cli = env.LASTRO_CLI;
   const dir = resolve(root, config.dir);
-  // The versioned folder (docs/ at the root, or the config's `docs`): features, models, proposals' text and guides.
-  const docs = join(root, readJson(join(dir, "config.json"))?.docs ?? "docs");
-  return { root, dir, docs, config, file: (name) => join(dir, name), doc: (...parts) => join(docs, ...parts), statePath: join(dir, "plugin", "state.json") };
+  // The versioned folder (docs/ at the root, or the config's `docs`): features, models, subjects, proposals' text and guides.
+  const docs = join(root, typeof yaml.docs === "string" ? yaml.docs : "docs");
+  // How the proofs' results decide (proofs.enforcement): required, warn or none.
+  const enforcement = LEVELS.includes(yaml.proofs?.enforcement) ? yaml.proofs.enforcement : "required";
+  const language = typeof yaml.language === "string" ? yaml.language : undefined;
+  return { root, dir, docs, config, enforcement, language, file: (name) => join(dir, name), doc: (...parts) => join(docs, ...parts), statePath: join(dir, "plugin", "state.json") };
 }
 
 // ---------------------------------------------------------------------------
@@ -168,7 +197,7 @@ function readFeatures(ws) {
  *   no-workspace · no-proposal · review-pending · needs-proofs · implementing · failed · passed
  */
 export function snapshot(ws) {
-  if (!existsSync(ws.file("config.json"))) return { phase: "no-workspace", ws };
+  if (!existsSync(join(ws.root, CONFIG_FILE))) return { phase: "no-workspace", ws };
   const list = runCli(ws, "status");
   const open = (Array.isArray(list.body.proposals) ? list.body.proposals : []).filter((p) => p.status !== "applied" && p.status !== "closed");
   const current = open.at(-1);
@@ -195,8 +224,12 @@ export function phaseOf(proposal, stale = false) {
   return run.ok ? "passed" : "failed";
 }
 
-/** The gate lets the agent edit source code only while the current proposal is being implemented. */
-export const allowsCodeEdits = (phase) => phase === "implementing" || phase === "failed";
+/**
+ * The gate lets the agent edit source code only while the current proposal is being implemented. Under enforcement
+ * `none` it lets them through once the proposal is approved, with or without proofs, until it is applied.
+ */
+export const allowsCodeEdits = (phase, level = "required") =>
+  level === "none" ? ["needs-proofs", "implementing", "failed", "passed"].includes(phase) : phase === "implementing" || phase === "failed";
 
 /** The next thing to do, as an instruction for the agent. */
 export function nextStep(s) {
@@ -282,7 +315,7 @@ export function tally(s) {
 }
 
 // ---------------------------------------------------------------------------
-// The project's language (P-013): `.lastro/config.json` `language`. The board, the status line and the Markdown
+// The project's language (P-013): `.lastro.yaml` `language`. The board, the status line and the Markdown
 // review show their labels in it when Lastro ships it (en-US, pt-BR), in en-US otherwise. What people and the AI
 // wrote (names, descriptions, quotes), ids and commands stay as they are; so do the instructions to the agent.
 // ---------------------------------------------------------------------------
@@ -347,7 +380,7 @@ const TEXTS = { "pt-BR": PT_BR };
 
 /** The language the plugin's labels are shown in: the project's, when Lastro ships it; en-US otherwise. */
 export function textLanguage(ws) {
-  const tag = typeof ws?.dir === "string" ? readJson(join(ws.dir, "config.json"))?.language : undefined;
+  const tag = ws?.language;
   if (typeof tag !== "string") return "en-US";
   const [l, ...r] = tag.split("-");
   const norm = [l.toLowerCase(), ...r.map((x) => (x.length === 2 ? x.toUpperCase() : x))].join("-");
@@ -671,7 +704,7 @@ export function classify(ws, cwd, p) {
   const abs = isAbsolute(p) ? p : resolve(cwd, p);
   const rel = relative(ws.root, abs).split(sep).join("/");
   if (rel.startsWith("..")) return "free"; // outside the repository
-  if (rel === PLUGIN_FILE.split(sep).join("/")) return "config";
+  if (rel === CONFIG_FILE) return "config";
   const inWs = relative(ws.dir, abs).split(sep).join("/");
   if (!inWs.startsWith("..")) {
     if (isGenerated(inWs)) return "generated";

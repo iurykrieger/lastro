@@ -109,7 +109,7 @@ export function saveProposal(ws, plan) {
  * proof is opened.
  */
 export function prove(ws, proposal = "") {
-  if (!ws.config.prove) return { ok: false, error: 'No prove command: set "prove" in .lastro/plugin.json (the arguments after `lastro prove`).' };
+  if (!ws.config.prove) return { ok: false, error: 'No prove command: set "prove" under "plugin" in .lastro.yaml (the arguments after `lastro prove`).' };
   const progress = join(ws.dir, "plugin", "progress.jsonl");
   mkdirSync(dirname(progress), { recursive: true });
   const line = (e) => JSON.stringify({ ...e, at: new Date().toISOString() }) + "\n";
@@ -193,7 +193,7 @@ export function startReviewUi(ws, id) {
 /**
  * Who opens the page: "agent" (the browser built into the agent's app, such as the Claude Desktop app's), "system"
  * (the hook opens the system's default browser) or "none" (the user opens the address). LASTRO_BROWSER or `browser`
- * in .lastro/plugin.json; by default "agent" in the Claude Desktop app and "system" everywhere else.
+ * under `plugin` in .lastro.yaml; by default "agent" in the Claude Desktop app and "system" everywhere else.
  */
 export function browserOf(ws, env = process.env) {
   const v = env.LASTRO_BROWSER ?? ws.config.browser;
@@ -301,11 +301,12 @@ export function handle(event, input, env = process.env) {
       const kinds = paths.map((p) => [p, classify(ws, input.cwd ?? ws.root, p)]);
       const generated = kinds.filter(([, k]) => k === "generated").map(([p]) => p);
       if (generated.length) return deny(`${generated.join(", ")} ${generated.length > 1 ? "are" : "is"} written only by the Lastro CLI. Run the CLI command instead of editing it.`);
-      if (kinds.some(([, k]) => k === "config")) return harness === "claude" ? ask("This changes how Lastro gates and proves this repository (.lastro/plugin.json).") : deny("Only the user changes .lastro/plugin.json.");
+      if (kinds.some(([, k]) => k === "config")) return harness === "claude" ? ask("This changes how Lastro gates and proves this repository (.lastro.yaml).") : deny("Only the user changes .lastro.yaml.");
       if (!kinds.some(([, k]) => k === "code")) return {};
       const s = snapshot(ws);
-      // Code edits belong to an approved proposal whose proofs are not passing yet. Anything else is a new change.
-      if (allowsCodeEdits(s.phase)) return {};
+      // Code edits belong to an approved proposal whose proofs are not passing yet (under `none`, to an approved one
+      // not yet applied). Anything else is a new change.
+      if (allowsCodeEdits(s.phase, ws.enforcement)) return {};
       const code = kinds.filter(([, k]) => k === "code").map(([p]) => p);
       return deny(gateReason(ws, s, code));
     }
@@ -384,7 +385,8 @@ export function handle(event, input, env = process.env) {
 
     case "Stop": {
       let s = snapshot(ws);
-      if (!["implementing", "failed", "passed"].includes(s.phase)) return { systemMessage: renderBoard(s) };
+      // Under enforcement `none` the proofs are not run when the agent stops.
+      if (ws.enforcement === "none" || !["implementing", "failed", "passed"].includes(s.phase)) return { systemMessage: renderBoard(s) };
       const state = readState(ws);
       const proposalHash = s.proposal.hash;
       const attempts = state.proposalHash === proposalHash ? state.attempts : 0;
@@ -402,6 +404,11 @@ export function handle(event, input, env = process.env) {
       if (s.proposal.origin?.kind === "bootstrap") {
         writeState(ws, { ...readState(ws), proposalHash, attempts: 0 });
         return { systemMessage: `${renderBoard(s)}\n\n${nextStep(s)}` };
+      }
+      // Under `warn` the failures are shown, and the agent is not sent back.
+      if (ws.enforcement === "warn") {
+        writeState(ws, { ...readState(ws), proposalHash, attempts: 0 });
+        return { systemMessage: `${renderBoard(s)}\n\nLastro (enforcement warn): proofs failed; the change can still be applied.\n${r.error ?? r.body.feedback ?? ""}`.trimEnd() };
       }
       const max = Number(ws.config.maxIterations);
       if (attempts >= max) {
@@ -441,7 +448,7 @@ function main(argv) {
   }
   const ws = loadWorkspace(process.cwd());
   if (!ws) {
-    process.stderr.write("No .lastro/plugin.json in this repository or above it.\n");
+    process.stderr.write("No .lastro.yaml in this repository or above it.\n");
     return 2;
   }
   if (cmd === "board") {

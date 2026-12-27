@@ -1,0 +1,5 @@
+{
+  "name": "cv_ui_tests",
+  "module": "./apps/review/subjects/conversation.mjs",
+  "export": "cvTests"
+}

@@ -149,7 +149,7 @@ export function ConceptProposals() {
       <P>
         The LLM is the author of the intents and people are the reviewers. Besides <A to="concepts/review">approve, amend and reject</A>, a reviewer can open a thread on
         an intent or a decision (<C>comment</C>), others can <C>reply</C>, and the one who opened it or the submitter can <C>resolve</C> it. The policy in{" "}
-        <C>.lastro/config.json</C> sets how many approvals an intent needs and whether the person who submitted the proposal can approve it.
+        <C>review</C> in <C>.lastro.yaml</C> sets how many approvals an intent needs and whether the person who submitted the proposal can approve it.
       </P>
       <Code
         lang="bash"

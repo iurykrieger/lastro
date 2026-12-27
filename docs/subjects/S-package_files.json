@@ -1,0 +1,5 @@
+{
+  "name": "package_files",
+  "module": "./sdks/typescript/subjects/ui.mjs",
+  "export": "packageFiles"
+}

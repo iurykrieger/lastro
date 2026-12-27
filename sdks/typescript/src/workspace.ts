@@ -1,8 +1,9 @@
 /**
- * The workspace on disk (Node only). What is versioned is `.lastro/config.json` and the `docs/` folder next to
- * `.lastro/` (`docs` in config.json names another); the rest of `.lastro/` is each machine's work in progress.
+ * The workspace on disk (Node only). What is versioned is `.lastro.yaml` at the root and the `docs/` folder next to
+ * `.lastro/` (`docs` in .lastro.yaml names another); the whole of `.lastro/` is each machine's work in progress.
  *
- *   .lastro/config.json                                   subjects, the review policy, the docs folder and the language (versioned)
+ *   .lastro.yaml                                          what people decide: language, review, proofs, docs, plugin... (config.ts)
+ *   docs/subjects/S-<name>.json                           one subject per file: its name, module and export
  *   docs/features/index.json                              the feature map: each feature, its surfaces and dependencies
  *   docs/features/<feature-slug>/F-<feature-slug>.json    a feature: id, slug, name, description, history
  *   docs/features/<feature-slug>/demonstrations/          the demonstrations of its current state
@@ -26,6 +27,7 @@ import { appendFileSync, copyFileSync, existsSync, mkdirSync, readdirSync, readF
 import { basename, dirname, join } from "node:path";
 import { PROPOSAL_STAGES, fileNameOf, proposalStage, readPolicy, type ProposalStage, type ProofEntry, type Proposal, type ProposalPolicy, type ProposalRun, type Feature } from "./proposal.js";
 import type { Model } from "./types.js";
+import { CONFIG_FILE, readProjectConfig, setYamlKey, type EnforcementLevel, type PluginOptions, type ProjectConfig } from "./config.js";
 import { isLanguageTag, normalizeLanguage, resolveLanguage, type LanguageChoice } from "./language.js";
 import { proposalMarkdown } from "./proposal-doc.js";
 import type { MachineModel } from "./machine.js";
@@ -53,6 +55,15 @@ export interface WorkspaceConfig {
   docs?: string;
   /** Demonstrations (P-025): the folder of the repository's guides, relative to its root (default docs/demonstrations). */
   demonstrations?: { guides?: string };
+  /** How the proofs' results decide whether a change is accepted (proofs.enforcement, default required). */
+  enforcement: EnforcementLevel;
+  /** The plugin's options (the `plugin` key); the plugin acts only when it is there. */
+  plugin?: PluginOptions;
+}
+
+/** A subject's file, docs/subjects/S-<name>.json. */
+export interface SubjectFile extends SubjectRef {
+  name: string;
 }
 
 /** Files of the intent-artifact/v0 workspace, which proposal/v1 refuses. */
@@ -63,8 +74,10 @@ export class WorkspaceError extends Error {}
 /** A feature folder's name: its slug. */
 const FEATURE_DIR = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 
-/** The lines `lastro init` puts in .gitignore: everything in the workspace but config.json stays local. */
-export const GITIGNORE_LINES = (ws: string) => [`${ws}/*`, `!${ws}/config.json`];
+/** The line `lastro init` puts in .gitignore: the whole workspace folder stays local. */
+export const GITIGNORE_LINES = (ws: string) => [`${ws}/`];
+/** A .gitignore line that already keeps the workspace folder out of git. */
+const ignoresWorkspace = (line: string, ws: string) => [ws, `${ws}/`, `/${ws}`, `/${ws}/`].includes(line.trim());
 
 /** A feature's F-<slug>.json: every field but its proofs (in proofs/) and its links (in the map), in the same order in every SDK. */
 export function featureFile(u: Feature): Omit<Feature, "proofs" | "surfaces" | "dependsOn"> {
@@ -155,14 +168,19 @@ export function openWorkspace(dir: string) {
   const file = (...parts: string[]) => join(dir, ...parts);
   const listJson = (sub: string) => (existsSync(file(sub)) ? readdirSync(file(sub)).filter((f) => f.endsWith(".json")).sort() : []);
   const root = dirname(dir);
-  // The last docs folder read: a config.json caught half-written (another process saving it) keeps the one before.
+  const configPath = join(root, CONFIG_FILE);
+  /** .lastro.yaml read and validated (empty when there is none). A bad file throws ConfigError. */
+  const project = (): ProjectConfig => {
+    if (!existsSync(configPath)) return {};
+    return readProjectConfig(readFileSync(configPath, "utf8")).config;
+  };
+  // The last docs folder read: a .lastro.yaml caught half-written (another process saving it) keeps the one before.
   let lastDocs = "docs";
   const docsName = (): string => {
-    if (!existsSync(file("config.json"))) return "docs";
     try {
-      lastDocs = readJson<{ docs?: string }>(file("config.json")).docs ?? "docs";
+      lastDocs = project().docs ?? "docs";
     } catch {
-      /* half-written: keep lastDocs */
+      /* unreadable: keep lastDocs; the command that reads the config says why */
     }
     return lastDocs;
   };
@@ -177,7 +195,32 @@ export function openWorkspace(dir: string) {
     /** The folder module paths in the config are relative to. */
     root,
 
-    exists: () => existsSync(file("config.json")),
+    /** The project's configuration file, `.lastro.yaml` at the root. */
+    configPath,
+
+    exists: () => existsSync(configPath),
+
+    /** .lastro.yaml as read and validated, without defaults. */
+    project,
+
+    /** The warnings .lastro.yaml gives (each unknown key); none when it is missing or invalid. */
+    configWarnings(): string[] {
+      try {
+        return existsSync(configPath) ? readProjectConfig(readFileSync(configPath, "utf8")).warnings : [];
+      } catch {
+        return [];
+      }
+    },
+
+    /** The subjects, one per file in docs/subjects/S-<name>.json. */
+    subjects(): Record<string, SubjectRef> {
+      const out: Record<string, SubjectRef> = {};
+      for (const f of listDoc("subjects", /^S-.+\.json$/)) {
+        const s = readJson<SubjectFile>(doc("subjects", f));
+        out[s.name] = { module: s.module, ...(s.export ? { export: s.export } : {}) };
+      }
+      return out;
+    },
 
     /** intents.json, spec.json or proof.json from the old workspace format. */
     legacy: () => LEGACY_FILES.filter((f) => existsSync(file(f))),
@@ -193,13 +236,15 @@ export function openWorkspace(dir: string) {
     },
 
     config(): WorkspaceConfig {
-      if (!existsSync(file("config.json"))) throw new WorkspaceError(`no workspace at ${dir}: run \`lastro init --model model.json\``);
-      const raw = readJson<{ subjects?: Record<string, SubjectRef>; review?: Partial<ProposalPolicy>; requiredApprovals?: number; drivers?: DriverConfig; smt?: WorkspaceConfig["smt"]; docs?: string; demonstrations?: WorkspaceConfig["demonstrations"]; language?: string }>(file("config.json"));
+      if (!existsSync(configPath)) throw new WorkspaceError(`no workspace at ${root}: run \`lastro init\``);
+      const raw = project();
       return {
         models: ws.models(),
-        subjects: raw.subjects ?? {},
+        subjects: ws.subjects(),
         review: readPolicy(raw),
-        ...(raw.drivers ? { drivers: raw.drivers } : {}),
+        enforcement: raw.proofs?.enforcement ?? "required",
+        ...(raw.plugin ? { plugin: raw.plugin } : {}),
+        ...(raw.drivers ? { drivers: raw.drivers as DriverConfig } : {}),
         ...(raw.smt ? { smt: raw.smt } : {}),
         ...(raw.docs ? { docs: raw.docs } : {}),
         ...(raw.demonstrations ? { demonstrations: raw.demonstrations } : {}),
@@ -207,22 +252,41 @@ export function openWorkspace(dir: string) {
       };
     },
 
-    /** Write config.json (without the models) and each model to docs/models/M-<name>.json, deleting the model files it no longer has. */
-    writeConfig(c: WorkspaceConfig) {
-      const { models, ...rest } = c;
-      writeJson(file("config.json"), rest);
-      const keep = new Set<string>();
-      for (const m of Object.values(models)) {
-        const f = `M-${m.name}.json`;
-        keep.add(f);
-        writeJson(doc("models", f), m);
-      }
-      for (const f of listDoc("models", /^M-.+\.json$/)) if (!keep.has(f)) unlinkSync(doc("models", f));
+    /**
+     * Write each model to docs/models/M-<name>.json and each subject to docs/subjects/S-<name>.json, deleting the
+     * files it no longer has; a file whose content is the same is left alone. .lastro.yaml is never touched.
+     */
+    writeConfig(c: Pick<WorkspaceConfig, "models" | "subjects">) {
+      const sync = (sub: string, prefix: string, items: [string, unknown][]) => {
+        const keep = new Set<string>();
+        for (const [name, v] of items) {
+          const f = `${prefix}-${name}.json`;
+          keep.add(f);
+          const path = doc(sub, f);
+          if (!existsSync(path) || readFileSync(path, "utf8") !== JSON.stringify(v, null, 2) + "\n") writeJson(path, v);
+        }
+        for (const f of listDoc(sub, new RegExp(`^${prefix}-.+\\.json$`))) if (!keep.has(f)) unlinkSync(doc(sub, f));
+      };
+      sync("models", "M", Object.values(c.models).map((m) => [m.name, m]));
+      sync("subjects", "S", Object.entries(c.subjects).map(([name, r]): [string, SubjectFile] => [name, { name, module: r.module, ...(r.export ? { export: r.export } : {}) }]));
+    },
+
+    /** Write .lastro.yaml whole (`lastro init` in a new project), creating the folder that holds it. */
+    writeYaml(text: string) {
+      mkdirSync(root, { recursive: true });
+      writeFileSync(configPath, text);
+    },
+
+    /** Set one key of .lastro.yaml (creating the file), keeping comments and every other line. */
+    setConfigKey(path: [string] | [string, string], value: string | number | boolean) {
+      const have = existsSync(configPath) ? readFileSync(configPath, "utf8") : "";
+      mkdirSync(root, { recursive: true });
+      writeFileSync(configPath, setYamlKey(have, path, value));
     },
 
     /** The project's language and what it gives (en-US when there is no workspace or no setting). */
     language(): LanguageChoice {
-      if (!existsSync(file("config.json"))) return resolveLanguage();
+      if (!existsSync(configPath)) return resolveLanguage();
       try {
         return resolveLanguage(ws.config().language);
       } catch {
@@ -230,14 +294,11 @@ export function openWorkspace(dir: string) {
       }
     },
 
-    /** Write the project's language to config.json, keeping every other key as it is. */
+    /** Write the project's language to .lastro.yaml, keeping every other line as it is. */
     setLanguage(tag: string): LanguageChoice {
       if (!isLanguageTag(tag)) throw new WorkspaceError(`${tag} is not a BCP 47 tag, such as en-US or pt-BR`);
-      const path = file("config.json");
-      const raw = existsSync(path) ? readJson<Record<string, unknown>>(path) : { subjects: {}, review: { approvals: 1, submitterCanApprove: true } };
-      raw.language = normalizeLanguage(tag);
-      writeJson(path, raw);
-      return resolveLanguage(raw.language as string);
+      ws.setConfigKey(["language"], normalizeLanguage(tag));
+      return resolveLanguage(normalizeLanguage(tag));
     },
 
     /** The folder of a feature: `docs/features/<slug>/`. */
@@ -325,24 +386,24 @@ export function openWorkspace(dir: string) {
       }
     },
 
-    /** Start the docs folder (an empty feature map) and keep the rest of the workspace out of git: config.json stays versioned. */
+    /** Start the docs folder (an empty feature map) and keep the whole workspace folder out of git, once. */
     initDocs() {
+      mkdirSync(dir, { recursive: true }); // .lastro/, this machine's work in progress
       if (!existsSync(doc("features", "index.json"))) writeJson(doc("features", "index.json"), featureIndex([]));
-      for (const sub of ["proposals", "models", "demonstrations"]) mkdirSync(doc(sub), { recursive: true });
+      for (const sub of ["proposals", "models", "subjects", "demonstrations"]) mkdirSync(doc(sub), { recursive: true });
       const path = join(root, ".gitignore");
       const have = existsSync(path) ? readFileSync(path, "utf8") : "";
       const lines = have.split(/\r?\n/);
-      const missing = GITIGNORE_LINES(basename(dir)).filter((l) => !lines.includes(l));
+      const missing = lines.some((l) => ignoresWorkspace(l, basename(dir))) ? [] : GITIGNORE_LINES(basename(dir));
       if (missing.length) writeFileSync(path, have + (have && !have.endsWith("\n") ? "\n" : "") + missing.join("\n") + "\n");
     },
 
     /**
-     * The folder of the demonstration guides, relative to the repository root: `demonstrations.guides` in config.json,
+     * The folder of the demonstration guides, relative to the repository root: `demonstrations.guides` in .lastro.yaml,
      * else `<docs>/demonstrations` (P-025, P-026).
      */
     guidesFolder(): string {
-      if (!existsSync(file("config.json"))) return `${docsName()}/demonstrations`;
-      return readJson<{ demonstrations?: { guides?: string } }>(file("config.json")).demonstrations?.guides ?? `${docsName()}/demonstrations`;
+      return project().demonstrations?.guides ?? `${docsName()}/demonstrations`;
     },
 
     /** The demonstration guides, `<guides folder>/D-<kind>.md`, by kind. */

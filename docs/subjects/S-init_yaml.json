@@ -1,0 +1,5 @@
+{
+  "name": "init_yaml",
+  "module": "./sdks/typescript/subjects/config.mjs",
+  "export": "initYaml"
+}

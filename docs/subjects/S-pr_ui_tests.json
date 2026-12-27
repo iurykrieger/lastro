@@ -1,0 +1,5 @@
+{
+  "name": "pr_ui_tests",
+  "module": "./apps/review/subjects/pull-request.mjs",
+  "export": "prTests"
+}

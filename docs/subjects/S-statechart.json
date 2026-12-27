@@ -1,0 +1,5 @@
+{
+  "name": "statechart",
+  "module": "./sdks/typescript/subjects/runtime.mjs",
+  "export": "statechart"
+}

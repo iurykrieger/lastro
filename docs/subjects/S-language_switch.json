@@ -1,0 +1,5 @@
+{
+  "name": "language_switch",
+  "module": "./sdks/typescript/subjects/language.mjs",
+  "export": "languageSwitch"
+}

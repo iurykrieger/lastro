@@ -3,6 +3,7 @@
 import type { Board, IntentRow, Phase, ProofRow, Stage } from '../types'
 
 export type Files = {
+  /** .lastro.yaml at the repository root: the project's configuration. */
   config?: string
   /** The current proposal: the latest .lastro/proposals/<id>-<slug>.json that is not applied or closed. */
   proposal?: string
@@ -94,8 +95,8 @@ const PT_BR: Record<string, string> = {
 }
 
 /** The project's language when Lastro ships it and it is not en-US (BCP 47 tags compare without case). */
-export function boardLanguage(config: Json): Board['language'] {
-  const tag = typeof config?.language === 'string' ? config.language.toLowerCase() : ''
+export function boardLanguage(config: string): Board['language'] {
+  const tag = (yamlTop(config, 'language') ?? '').toLowerCase()
   return tag === 'pt-br' ? 'pt-BR' : undefined
 }
 
@@ -105,9 +106,22 @@ export function tr(b: { language?: Board['language'] } | null | undefined, en: s
   return text.replace(/\{(\w+)\}/g, (m, k: string) => (k in vars ? String(vars[k]) : m))
 }
 
+/** A top-level scalar of .lastro.yaml (`key: value # comment`), quotes removed. */
+export function yamlTop(text: string, key: string): string | undefined {
+  const m = new RegExp(`^${key}:[ \\t]*(.*)$`, 'm').exec(text)
+  const v = m?.[1]!.replace(/\s+#.*$/, '').trim()
+  return v ? v.replace(/^(["'])(.*)\1$/, '$2') : undefined
+}
+
+/** A key of the plugin section of .lastro.yaml, such as `dir`. */
+export function yamlPlugin(text: string, key: string): string | undefined {
+  const section = /^plugin:[ \t]*(?:#.*)?\n((?:[ \t]+.*(?:\n|$)|[ \t]*\n)*)/m.exec(text)?.[1]
+  return section ? yamlTop(section.replace(/^[ \t]+/gm, ''), key) : undefined
+}
+
 export function readBoard(files: Files): Board | null {
-  const config = parse(files.config)
-  if (!config) return null
+  const config = files.config
+  if (config === undefined) return null
   const p = parse(files.proposal)
   const language = boardLanguage(config)
   const empty: Board = { title: '', phase: 'no-proposal', intents: [], decisions: [], proofs: [], beyondProof: [], regressions: [], runs: 0, ...(language ? { language } : {}) }

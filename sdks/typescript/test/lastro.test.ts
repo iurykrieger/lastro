@@ -22,6 +22,7 @@ import {
 import { sha256Hex } from "../src/sha256.js";
 import { GENERATED_MARK, proseOf } from "../src/proposal-doc.js";
 import { existsSync, readFileSync } from "node:fs";
+import { readProjectConfig } from "../src/config.js";
 import { exploreMachine, loadRustProver, machinesAgree, tabulate, type Env, type Expr, type MachineClause, type MachineModel, type StepRow } from "../src/index.js";
 import { BUGS, FIXED_I5, LOGIN_SOURCE, MODEL, compileLogin, deriveLoginPlan, extractLogin, makeLogin, plantBug } from "../examples/login/login.js";
 
@@ -421,8 +422,14 @@ test("docs/: Lastro's own features, proofs, models and proposals are well formed
     const m = JSON.parse(readFile(joinPath(docs, "models", f), "utf8")) as { name: string };
     assert.equal(f, `M-${m.name}.json`, `models/${f}: file name must be M-<name>.json`);
   }
-  // .lastro/config.json keeps no models; the proposals' text is P-<slug>.md, its prose above the generated part.
-  assert.equal("models" in JSON.parse(readFile(joinPath(lastro, "config.json"), "utf8")), false, "models live in docs/models/");
+  // One subject per file, S-<name>.json, named after the subject; nothing of .lastro/ is versioned. The proposals' text
+  // is P-<slug>.md, its prose above the generated part.
+  for (const f of readdirSync(joinPath(docs, "subjects"))) {
+    const x = JSON.parse(readFile(joinPath(docs, "subjects", f), "utf8")) as { name: string; module: string };
+    assert.equal(f, `S-${x.name}.json`, `subjects/${f}: file name must be S-<name>.json`);
+    assert.ok(x.module, `subjects/${f}: names its module`);
+  }
+  assert.deepEqual(readProjectConfig(readFile(joinPath(lastro, "..", ".lastro.yaml"), "utf8")).warnings, [], "the configuration is .lastro.yaml at the root");
   for (const f of readdirSync(joinPath(docs, "proposals")).filter((f) => f.startsWith("P-"))) {
     assert.match(f, /^P-[a-z0-9]+(-[a-z0-9]+)*\.md$/, `proposals/${f}: file name must be P-<slug>.md`);
     const text = readFile(joinPath(docs, "proposals", f), "utf8");

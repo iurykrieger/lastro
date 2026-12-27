@@ -1,0 +1,5 @@
+{
+  "name": "ik_review_marks",
+  "module": "./apps/review/subjects/kinds.mjs",
+  "export": "reviewMarks"
+}

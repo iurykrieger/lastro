@@ -1,0 +1,5 @@
+{
+  "name": "review_ui_open",
+  "module": "./plugins/lastro/subjects/review-ui.mjs",
+  "export": "reviewUiOpen"
+}

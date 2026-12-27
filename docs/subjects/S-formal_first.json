@@ -1,0 +1,5 @@
+{
+  "name": "formal_first",
+  "module": "./sdks/typescript/subjects/runtime.mjs",
+  "export": "formalFirst"
+}

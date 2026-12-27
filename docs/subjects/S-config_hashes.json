@@ -1,0 +1,5 @@
+{
+  "name": "config_hashes",
+  "module": "./sdks/typescript/subjects/config.mjs",
+  "export": "configHashes"
+}

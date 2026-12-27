@@ -1,0 +1,5 @@
+{
+  "name": "subject_paths_test",
+  "module": "./sdks/typescript/subjects/paths.mjs",
+  "export": "subjectPathsTest"
+}

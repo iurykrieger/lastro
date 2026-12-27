@@ -1,0 +1,5 @@
+{
+  "name": "handoff",
+  "module": "./sdks/typescript/subjects/cli.mjs",
+  "export": "handoff"
+}

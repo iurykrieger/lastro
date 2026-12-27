@@ -1,0 +1,5 @@
+{
+  "name": "ik_required",
+  "module": "./sdks/typescript/subjects/kinds.mjs",
+  "export": "required"
+}

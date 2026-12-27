@@ -19,10 +19,8 @@ func TestProjectLanguage(t *testing.T) {
 	if code != 0 || init["language"] != "pt-BR" {
 		t.Fatalf("init: %d %v", code, init)
 	}
-	var cfg map[string]any
-	must(0, readJSON(filepath.Join(dir, "config.json"), &cfg))
-	if cfg["language"] != "pt-BR" {
-		t.Fatalf("config.json: %v", cfg)
+	if yaml, _ := os.ReadFile(filepath.Join(filepath.Dir(dir), ".lastro.yaml")); !strings.Contains(string(yaml), "language: pt-BR") {
+		t.Fatalf(".lastro.yaml: %s", yaml)
 	}
 	if _, body := goCLI(t, ws, "status", "P-404"); body["error"] != "a proposta P-404 não existe" {
 		t.Fatalf("pt-BR error: %v", body)

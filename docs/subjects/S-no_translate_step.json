@@ -1,0 +1,5 @@
+{
+  "name": "no_translate_step",
+  "module": "./sdks/typescript/subjects/translation.mjs",
+  "export": "noTranslateStep"
+}

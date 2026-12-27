@@ -1,0 +1,5 @@
+{
+  "name": "previous_everywhere",
+  "module": "./sdks/typescript/subjects/proposals.mjs",
+  "export": "previousEverywhere"
+}

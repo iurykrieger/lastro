@@ -1,0 +1,5 @@
+{
+  "name": "sdk_config_parity",
+  "module": "./sdks/typescript/subjects/config.mjs",
+  "export": "sdkConfigParity"
+}

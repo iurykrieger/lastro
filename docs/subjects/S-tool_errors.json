@@ -1,0 +1,5 @@
+{
+  "name": "tool_errors",
+  "module": "./sdks/typescript/subjects/toolchain.mjs",
+  "export": "toolErrors"
+}

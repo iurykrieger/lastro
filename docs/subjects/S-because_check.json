@@ -1,0 +1,5 @@
+{
+  "name": "because_check",
+  "module": "./sdks/typescript/subjects/notation.mjs",
+  "export": "becauseCheck"
+}

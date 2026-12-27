@@ -107,7 +107,7 @@ const tuned = claudeAsk({ model: "claude-opus-5-5", effort: "high", client: new 
         <C>tabulate</C>).
       </P>
       <P>
-        The project's language (<C>language</C> in <C>config.json</C>, see <A to="cli/overview">config language</A>): <C>resolveLanguage(tag)</C> gives{" "}
+        The project's language (<C>language</C> in <C>.lastro.yaml</C>, see <A to="cli/overview">config language</A>): <C>resolveLanguage(tag)</C> gives{" "}
         <C>{`{ language, texts, ai, warning? }`}</C> (Lastro's texts fall back to <C>en-US</C> for a language it does not ship, the AI steps keep the tag),{" "}
         <C>languageAsk(ask, tag)</C> wraps an <C>AskJson</C> so every AI step writes in it (en-US prompts stay byte for byte), and <C>localizeMessage</C> /{" "}
         <C>localizeBody</C> translate the CLI's messages. A workspace exposes <C>language()</C> and <C>setLanguage(tag)</C>. <C>SHIPPED_LANGUAGES</C> lists{" "}

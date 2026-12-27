@@ -6,7 +6,7 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { handle, openInBrowser, reviewerLine, waitingItems } from "../scripts/lastro-plugin.mjs";
-import { loadWorkspace } from "../scripts/lib.mjs";
+import { loadWorkspace, yamlOf } from "../scripts/lib.mjs";
 
 const STUB = `const fs = require("fs");
 const a = process.argv.slice(2);
@@ -34,8 +34,7 @@ export function reviewUiOpen({ fresh, starts, browser, off }) {
     mkdirSync(join(dir, "proposals"), { recursive: true });
     mkdirSync(join(dir, "plugin"), { recursive: true });
     writeFileSync(join(root, "stub.cjs"), STUB);
-    writeFileSync(join(dir, "plugin.json"), JSON.stringify({ enabled: true, cli: `"${process.execPath}" "${join(root, "stub.cjs")}"`, ...(off ? { ui: false } : {}) }));
-    writeFileSync(join(dir, "config.json"), JSON.stringify({ models: {}, subjects: {}, review: { approvals: 1, submitterCanApprove: true } }));
+    writeFileSync(join(root, ".lastro.yaml"), yamlOf({ enabled: true, cli: `"${process.execPath}" "${join(root, "stub.cjs")}"`, ...(off ? { ui: false } : {}) }, { review: { approvals: 1, submitterCanApprove: true } }));
     writeFileSync(join(dir, "proposals", "P-001.json"), JSON.stringify(proposal));
     // Not fresh: the page was already opened for exactly what waits now.
     if (!fresh) writeFileSync(join(dir, "plugin", "state.json"), JSON.stringify({ attempts: 0, dirty: false, proposalHash: null, reviewUi: { proposal: "P-001", waiting: waitingItems(proposal), mode: "ui" } }));
@@ -109,7 +108,7 @@ export async function pluginReviewerLine({ source }) {
   const saved = Object.fromEntries(Object.keys(vars).map((k) => [k, process.env[k]]));
   try {
     mkdirSync(join(root, ".lastro"), { recursive: true });
-    writeFileSync(join(root, ".lastro", "plugin.json"), JSON.stringify({ enabled: true, cli: `"${process.execPath}" "${CLI_JS}"` }));
+    writeFileSync(join(root, ".lastro.yaml"), yamlOf({ enabled: true, cli: `"${process.execPath}" "${CLI_JS}"` }));
     for (const [k, v] of Object.entries(vars)) v === undefined ? delete process.env[k] : (process.env[k] = v);
     const line = reviewerLine(loadWorkspace(root));
     return {

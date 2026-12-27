@@ -1,0 +1,5 @@
+{
+  "name": "pr_demo_file",
+  "module": "./sdks/typescript/subjects/demonstrate.mjs",
+  "export": "demonstrationFile"
+}

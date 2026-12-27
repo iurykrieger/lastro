@@ -1,0 +1,5 @@
+{
+  "name": "cv_review_actions",
+  "module": "./apps/review/subjects/conversation.mjs",
+  "export": "cvReviewActions"
+}

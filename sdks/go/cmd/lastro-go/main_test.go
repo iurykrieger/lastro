@@ -243,7 +243,7 @@ func TestSharedWorkspaceWithTheTSCLI(t *testing.T) {
 import { createInterface } from "node:readline";
 for await (const line of createInterface({ input: process.stdin })) process.stdout.write(JSON.stringify(decide(JSON.parse(line))) + "\n");
 `), 0o644)
-		return "node " + path
+		return "node " + filepath.ToSlash(path) // a command line: backslashes would be read as escapes
 	}
 
 	if code, body := ts("init", "--model", filepath.Join(dir, "model.json"), "--subject", "./shipping.mjs"); code != 0 {

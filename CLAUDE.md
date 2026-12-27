@@ -14,8 +14,7 @@ Every SDK lives in `sdks/<language>`; a new language port goes there too.
 - `sdks/go`: Go SDK and `lastro-go` CLI. Same data model, hashes and `.lastro/` workspace as the TS SDK.
 - `plugins/lastro`: one plugin for Claude Code and Codex (skills, hooks, progress board) that wraps the `lastro` CLI.
   Root marketplaces: `.claude-plugin/marketplace.json` (Claude Code) and `.agents/plugins/marketplace.json` (Codex).
-  This repository enables both plugins for itself in `.claude/settings.json`; `.lastro/plugin.json` turns the plugin on
-  (`"enabled": true`): code edits wait for an approved proposal, as for any user of the plugin.
+  This repository enables both plugins for itself in `.claude/settings.json`; the `plugin` key of `.lastro.yaml` turns the plugin on: code edits wait for an approved proposal, as for any user of the plugin.
 - `plugins/lastro-board`: a Claude Code mod (pane, band, toasts) that draws the same board live from `.lastro/`.
 - `packages/ui`: `@lastro/ui`, the component kit the three apps share (shadcn/ui components, AI Elements patterns and
   Behavior pictures, copied as source with a header naming the page each came from; Tailwind preset and tokens).
@@ -31,7 +30,7 @@ Every SDK lives in `sdks/<language>`; a new language port goes there too.
 ## Rules
 
 - All repository content (code, comments, docs, commit messages) is in US English, except what Lastro writes for this
-  repository: its project language is pt-BR (`.lastro/config.json`), so new proposals, intents, features and proofs
+  repository: its project language is pt-BR (`.lastro.yaml`), so new proposals, intents, features and proofs
   (in `docs/features/`, `docs/proposals/` and `.lastro/proposals/`) are written in pt-BR. Earlier ones stay in English; the review app translates them on demand.
 - Never `eval` spec expressions. LSL is a JSON AST; both engines interpret it.
 - "Proved" means exhaustive over a finite declared domain. Anything sampled is "evidenced", never "proved".
@@ -48,8 +47,9 @@ Every SDK lives in `sdks/<language>`; a new language port goes there too.
   hands the calling agent the work of building evidence (demonstrations), and only checks and keeps what it built.
 - What the framework keeps is versioned in `docs/` at the root: `docs/features/` (the map `index.json` and one folder per
   feature), `docs/proposals/P-<slug>.md` (each proposal's text, intents and, once applied, the ids of the features and
-  proofs it produced), `docs/models/M-<name>.json` and `docs/demonstrations/D-<kind>.md` (how this repository demonstrates
-  each kind). `.lastro/` holds `config.json` (versioned) and, out of git, each machine's work in progress: open proposals
+  proofs it produced), `docs/models/M-<name>.json`, `docs/subjects/S-<name>.json` and `docs/demonstrations/D-<kind>.md` (how this repository
+  demonstrates each kind). `.lastro.yaml` at the root holds the configuration a person decides (language, review policy,
+  `proofs.enforcement`, the plugin's options; versioned). `.lastro/` holds, out of git, each machine's work in progress: open proposals
   (`.lastro/proposals/P-<slug>.json` with runs, stages, receipts), before/after snapshots, demonstration outputs and LLM
   handoff files. Never commit those, and never write framework files anywhere else.
 - Lastro's own features live one folder each, `docs/features/<slug>/`: `F-<slug>.json` (`id`, `slug`, `name`,

@@ -1,0 +1,5 @@
+{
+  "name": "ik_request",
+  "module": "./sdks/typescript/subjects/kinds.mjs",
+  "export": "request"
+}

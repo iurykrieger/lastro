@@ -29,6 +29,7 @@ public static class ProposalDoc
             var proofs = p.Proofs.Where(x => x.Status == "passed").Select(x => $"- `{x.Id}`").ToList();
             if (proofs.Count > 0) lines.AddRange(["", "Proofs:", "", .. proofs]);
             if (p.Supersedes.Count > 0) lines.AddRange(["", "Replaced:", "", .. p.Supersedes.Select(id => $"- `{id}`")]);
+            if (p.AppliedWith is not null) lines.AddRange(["", .. p.AppliedWith.Lines()]);
         }
         return string.Join("\n", lines) + "\n";
     }

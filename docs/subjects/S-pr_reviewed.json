@@ -1,0 +1,5 @@
+{
+  "name": "pr_reviewed",
+  "module": "./apps/review/subjects/pull-request.mjs",
+  "export": "reviewedCount"
+}

@@ -1,0 +1,5 @@
+{
+  "name": "cd_diagram_marks",
+  "module": "./apps/review/subjects/compose.mjs",
+  "export": "diagramMarks"
+}

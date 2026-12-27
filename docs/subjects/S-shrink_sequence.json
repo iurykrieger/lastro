@@ -1,0 +1,5 @@
+{
+  "name": "shrink_sequence",
+  "module": "./sdks/typescript/subjects/runtime.mjs",
+  "export": "shrinkSequence"
+}

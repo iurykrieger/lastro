@@ -46,7 +46,7 @@ export function PluginAgents() {
         <Step title="Set up the repository">
           <P>
             Ask the agent to set up Lastro (the <C>setup</C> skill). It drafts the <A to="concepts/spec">model</A> of the decision core with you, runs{" "}
-            <C>lastro init</C>, and writes <C>.lastro/plugin.json</C>. If the repository already has code, ask it to bootstrap the repository (the{" "}
+            <C>lastro init</C>, and adds the <C>plugin</C> key to <C>.lastro.yaml</C>. If the repository already has code, ask it to bootstrap the repository (the{" "}
             <C>bootstrap</C> skill): it reads the code and its history into the features you review first, see{" "}
             <A to="bootstrap">Existing repositories</A>.
           </P>
@@ -115,16 +115,14 @@ export function PluginAgents() {
 
       <H2>Configuration</H2>
       <Code
-        lang="json"
-        title=".lastro/plugin.json"
-        code={`{
-  "cli": "npx lastro",
-  "build": "npm run build",
-  "prove": "dist/shipping.js --export shippingFee",
-  "enabled": true,
-  "allow": ["docs/**", "**/*.md"],
-  "maxIterations": 5
-}`}
+        lang="yaml"
+        title=".lastro.yaml"
+        code={`plugin:
+  cli: npx lastro
+  build: npm run build
+  prove: dist/shipping.js --export shippingFee
+  allow: [docs/**, "**/*.md"]
+  maxIterations: 5`}
       />
       <DataTable
         head={["Key", "Default", "Meaning"]}
@@ -258,7 +256,7 @@ $ LASTRO_DIR=../shop/.lastro npm run review   # any other workspace`} />
       </P>
       <Callout kind="note" title="People review, agents author">
         The LLM is the author of the intents; every person is a reviewer. The app refuses agent names (<C>claude</C>, <C>codex</C>, <C>agent</C>,{" "}
-        <C>assistant</C>, <C>ai</C>, <C>bot</C>) as reviewers, and the policy in <C>.lastro/config.json</C> decides how many approvals an intent needs and
+        <C>assistant</C>, <C>ai</C>, <C>bot</C>) as reviewers, and the policy in <C>.lastro.yaml</C> decides how many approvals an intent needs and
         whether the submitter counts.
       </Callout>
 

@@ -1,0 +1,5 @@
+{
+  "name": "not_promised",
+  "module": "./sdks/typescript/subjects/pipeline.mjs",
+  "export": "notPromised"
+}

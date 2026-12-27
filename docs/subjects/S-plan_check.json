@@ -1,0 +1,5 @@
+{
+  "name": "plan_check",
+  "module": "./sdks/typescript/subjects/pipeline.mjs",
+  "export": "planCheck"
+}

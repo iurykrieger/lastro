@@ -1,0 +1,5 @@
+{
+  "name": "pr_payload_order",
+  "module": "./apps/review/subjects/pull-request.mjs",
+  "export": "payloadOrder"
+}

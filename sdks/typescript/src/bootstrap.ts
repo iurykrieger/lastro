@@ -120,7 +120,7 @@ export interface SubjectDecl {
   export?: string;
 }
 
-/** Models and subjects a proposal adds to `.lastro/config.json` when it is applied. Reviewed with the intents. */
+/** Models and subjects a proposal writes to docs/models and docs/subjects when it is applied. Reviewed with the intents. */
 export interface ProposalSetup {
   models: Record<string, Model | MachineModel>;
   subjects: Record<string, SubjectDecl>;
@@ -165,7 +165,7 @@ export interface SurveyInput {
   submittedBy: string;
   features: Feature[];
   policy: ProposalPolicy;
-  /** Models and subjects already declared in `.lastro/config.json`. */
+  /** Models and subjects already declared in docs/models and docs/subjects. */
   config: { models: Record<string, Model | MachineModel>; subjects: Record<string, SubjectDecl> };
 }
 
@@ -297,13 +297,13 @@ export function proposalFromSurvey(input: SurveyInput, out: SurveyOut): Proposal
     }
     const errs = modelProblems(`model ${m.name}`, model);
     if ((model as Model)?.name !== m.name) errs.push(`model ${m.name}: its json names "${(model as Model)?.name}"`);
-    if (input.config.models[m.name]) errs.push(`model ${m.name} is already declared in .lastro/config.json`);
+    if (input.config.models[m.name]) errs.push(`model ${m.name} is already declared in docs/models`);
     problems.push(...errs);
     if (!errs.length) setup.models[m.name] = model as Model;
   }
   for (const s of out.subjects ?? []) {
     if (!s.name || !s.module) problems.push(`subject "${s.name}": needs a name and a module`);
-    if (input.config.subjects[s.name]) problems.push(`subject ${s.name} is already declared in .lastro/config.json`);
+    if (input.config.subjects[s.name]) problems.push(`subject ${s.name} is already declared in docs/subjects`);
     if (s.model && !setup.models[s.model] && !input.config.models[s.model]) problems.push(`subject ${s.name}: unknown model ${s.model}`);
     setup.subjects[s.name] = { module: s.module, ...(s.export && s.export !== "default" ? { export: s.export } : {}) };
   }

@@ -1,0 +1,5 @@
+{
+  "name": "translate_keeps",
+  "module": "./apps/review/subjects/translate.mjs",
+  "export": "translateKeeps"
+}

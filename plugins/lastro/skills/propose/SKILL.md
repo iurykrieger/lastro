@@ -12,7 +12,7 @@ author; the user is the reviewer. They review intents the way they would review 
 exists. You never approve, answer or amend on their behalf. Code edits stay blocked until the proposal is approved
 and its proofs are derived.
 
-`<cli>` is the `cli` in `.lastro/plugin.json` (default `lastro`). Every command prints one JSON object. `<P>` is the
+`<cli>` is `plugin.cli` in `.lastro.yaml` (default `lastro`). Every command prints one JSON object. `<P>` is the
 proposal id the CLI gives (`P-<slug>`, such as `P-shipping-fee`; the slug alone works too).
 
 This applies to every change, however it was planned: plan mode, auto mode, an informal plan in the chat, or none.
@@ -53,7 +53,7 @@ hands you the address of the proposal's page:
   source edits stay blocked. The page opens again only when something new waits for review.
 
 **Without the UI.** When the plugin says the review UI could not start (no Node.js, no free port, the app not built),
-or `"ui": false` is set in `.lastro/plugin.json`, it hands you the review as Markdown instead (also printed by
+or `plugin.ui: false` is set in `.lastro.yaml`, it hands you the review as Markdown instead (also printed by
 `node "${CLAUDE_PLUGIN_ROOT}/scripts/lastro-plugin.mjs" review`): show it to the user exactly as written. It puts every
 decision and every intent on its own list item, grouped by the feature it changes, with the quote it came from and,
 marked ⚠, each existing proof the intent replaces on purpose. Never retype it as bare lines, which chat apps join into
@@ -79,7 +79,7 @@ one paragraph. Then:
   approve their own proposal, and the plugin refuses it. In Claude Code each review command also shows a permission
   prompt: that click is the user's approval.
 - If the policy needs more approvals than this user can give, or the submitter's approval does not count
-  (`.lastro/config.json` `review`), the proposal waits for the other reviewers, like a pull request waiting for a
+  (`review` in `.lastro.yaml`), the proposal waits for the other reviewers, like a pull request waiting for a
   second approval. Commit `.lastro/` and tell the user who still has to review. Do not continue.
 - New decisions can appear after an answer: repeat until `<cli> status <P>` says `"ready": true`. The proposal is
   then approved.

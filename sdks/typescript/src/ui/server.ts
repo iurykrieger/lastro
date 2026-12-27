@@ -8,7 +8,7 @@
  *                                        or a demonstration file under .lastro/demonstrations/
  *   GET  /api/events                     server-sent "change" events when a file in .lastro/ changes
  *   GET  /api/health                     { dir, pid }: which workspace this server serves
- *   PUT  /api/language                   { language } → writes the project's language to config.json (P-013)
+ *   PUT  /api/language                   { language } → writes the project's language to .lastro.yaml (P-013)
  *
  * Every write goes through the SDK (reviewProposal, approveProposal, recombineAfter): the app holds no review logic of
  * its own. Reviewers on one machine share this server (actions are applied one at a time to the latest file, and every
@@ -83,7 +83,7 @@ export interface WorkspaceSnapshot {
   /** How "recombine" reaches the LLM: Claude (ANTHROPIC_API_KEY set) or a handoff file an agent answers. */
   llm: "anthropic" | "handoff";
   features: Feature[];
-  /** The models in config.json, by name. */
+  /** The models in docs/models, by name. */
   models: Record<string, Model>;
   proposals: Proposal[];
   /** Each proposal's AI steps, from this machine's LLM handoff files; absent for a proposal run elsewhere. */
@@ -98,9 +98,9 @@ export interface WorkspaceSnapshot {
   demonstrations: Record<string, DemonstrationSet>;
   /** The repository's demonstration tools and their status (`.lastro/demonstrations/setup.json`). */
   demonstrationSetup: DemonstrationSetup;
-  /** The folder of the repository's demonstration guides, relative to its root (P-025; .lastro/config.json demonstrations.guides). */
+  /** The folder of the repository's demonstration guides, relative to its root (P-025; .lastro.yaml demonstrations.guides). */
   guidesFolder: string;
-  /** The project's language (config.json `language`), the language the app's texts use, and the shipped ones. */
+  /** The project's language (.lastro.yaml `language`), the language the app's texts use, and the shipped ones. */
   language: WorkspaceLanguage;
 }
 
@@ -241,7 +241,7 @@ export function createReviewApi(dir: string, opts: { reviewer?: FoundReviewer } 
   };
 
   function snapshot(): WorkspaceSnapshot {
-    if (!existsSync(dir)) throw new ApiError(404, `no .lastro workspace at ${dir}`);
+    if (!existsSync(dir) && !ws.exists()) throw new ApiError(404, `no Lastro workspace at ${dir}: run \`lastro init\``);
     const proposals = ws.proposals();
     return {
       dir,
@@ -251,7 +251,7 @@ export function createReviewApi(dir: string, opts: { reviewer?: FoundReviewer } 
       llm: process.env.ANTHROPIC_API_KEY ? "anthropic" : "handoff",
       features: ws.features(),
       // The models the Behavior panel draws proofs over (docs/models); none when the workspace has no config yet.
-      models: existsSync(join(dir, "config.json")) ? ioModels(ws.models()) : {},
+      models: ws.exists() ? ioModels(ws.models()) : {},
       proposals,
       transcripts: transcriptsOf(dir, proposals),
       // A proposal's proof-run history, appended by `lastro prove` (ws.runs); tolerant while a run is being written.
@@ -365,9 +365,9 @@ export function createReviewApi(dir: string, opts: { reviewer?: FoundReviewer } 
     return { body: readFileSync(full), type: types[ext] ?? "text/plain; charset=utf-8" };
   }
 
-  /** Change the project's language for everyone: the app, the CLI and the AI steps read it from config.json. */
+  /** Change the project's language for everyone: the app, the CLI and the AI steps read it from .lastro.yaml. */
   function setLanguage(tag: string): WorkspaceLanguage {
-    if (!existsSync(dir)) throw new ApiError(404, `no .lastro workspace at ${dir}`);
+    if (!existsSync(dir) && !ws.exists()) throw new ApiError(404, `no Lastro workspace at ${dir}: run \`lastro init\``);
     if (typeof tag !== "string" || !isLanguageTag(tag)) throw new ApiError(400, `${String(tag)} is not a BCP 47 tag, such as en-US or pt-BR`);
     return languageOf(ws.setLanguage(tag));
   }

@@ -5,7 +5,7 @@ import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, 
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { handle } from "../scripts/lastro-plugin.mjs";
-import { readState, renderBoard } from "../scripts/lib.mjs";
+import { readState, renderBoard, yamlOf } from "../scripts/lib.mjs";
 
 const STUB = `const a = process.argv.slice(2);
 const ok = process.env.LASTRO_STUB_OK === "1";
@@ -21,8 +21,7 @@ function withRepo(plugin, f) {
     const dir = join(root, ".lastro");
     mkdirSync(join(dir, "proposals"), { recursive: true });
     writeFileSync(join(root, "stub.mjs"), STUB);
-    writeFileSync(join(dir, "plugin.json"), JSON.stringify({ enabled: true, cli: `"${process.execPath}" "${join(root, "stub.mjs")}"`, ...plugin }));
-    writeFileSync(join(dir, "config.json"), JSON.stringify({ models: {}, subjects: {}, review: { approvals: 1, submitterCanApprove: true } }));
+    writeFileSync(join(root, ".lastro.yaml"), yamlOf({ enabled: true, cli: `"${process.execPath}" "${join(root, "stub.mjs")}"`, ...plugin }, { review: { approvals: 1, submitterCanApprove: true } }));
     return f(root, dir);
   } finally {
     rmSync(root, { recursive: true, force: true });

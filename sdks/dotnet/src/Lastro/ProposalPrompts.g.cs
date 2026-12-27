@@ -69,7 +69,7 @@ public static partial class LlmPrompts
         ("pt-BR", "{id} was written from prose; re-extract it with `lastro propose`", "{id} foi escrita a partir de prosa; extraia de novo com `lastro propose`"),
         ("pt-BR", "Derivation raised decisions. Answer them with `lastro review {id} --as <name> answer <D> <option>`, review the intents they reopened, and run `lastro derive {id}` again.", "A derivação levantou decisões. Responda com `lastro review {id} --as <nome> answer <D> <opção>`, revise os intents que elas reabriram e rode `lastro derive {id}` de novo."),
         ("pt-BR", "The repository was cut to fit (see truncated). Bootstrap it one area at a time with --scope.", "O repositório foi cortado para caber (veja truncated). Faça o bootstrap uma área por vez com --scope."),
-        ("pt-BR", "no subject: pass the module under proof, or declare subjects in .lastro/config.json (lastro init --subject)", "nenhum subject: passe o módulo sob prova ou declare subjects em .lastro/config.json (lastro init --subject)"),
+        ("pt-BR", "no subject: pass the module under proof, or declare subjects in docs/subjects (lastro init --subject)", "nenhum subject: passe o módulo sob prova ou declare subjects em docs/subjects (lastro init --subject)"),
         ("pt-BR", "the review UI cannot start: {reason}", "a UI de revisão não pode iniciar: {reason}"),
         ("pt-BR", "{id} not reviewed", "{id} não revisado"),
         ("pt-BR", "{id} needs {n} more approval(s)", "{id} precisa de mais {n} aprovação(ões)"),

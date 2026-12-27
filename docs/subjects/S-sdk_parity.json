@@ -1,0 +1,5 @@
+{
+  "name": "sdk_parity",
+  "module": "./sdks/typescript/subjects/runtime.mjs",
+  "export": "sdkParity"
+}

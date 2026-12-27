@@ -1,0 +1,5 @@
+{
+  "name": "open_command",
+  "module": "./plugins/lastro/subjects/review-ui.mjs",
+  "export": "openCommand"
+}

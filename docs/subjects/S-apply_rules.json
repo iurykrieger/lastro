@@ -1,0 +1,5 @@
+{
+  "name": "apply_rules",
+  "module": "./sdks/typescript/subjects/proposals.mjs",
+  "export": "applyRules"
+}

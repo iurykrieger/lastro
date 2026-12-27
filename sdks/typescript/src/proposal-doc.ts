@@ -3,7 +3,7 @@
  * intents and, once applied, the ids of the features it changed and the proofs it produced. The proposal never copies
  * a feature: the features and their proofs live only in their folders.
  */
-import type { Proposal } from "./proposal.js";
+import { appliedWithLines, type Proposal } from "./proposal.js";
 
 /** The line that starts the generated part. Everything above it is the prose. */
 export const GENERATED_MARK = "<!-- lastro: generated below from the proposal; edit the prose above -->";
@@ -27,6 +27,7 @@ export function proposalMarkdown(p: Proposal): string {
     const proofs = p.proofs.filter((x) => x.status === "passed").map((x) => x.id);
     if (proofs.length) lines.push("", "Proofs:", "", ...proofs.map((id) => `- \`${id}\``));
     if (p.supersedes.length) lines.push("", "Replaced:", "", ...p.supersedes.map((id) => `- \`${id}\``));
+    if (p.appliedWith) lines.push("", ...appliedWithLines(p.appliedWith));
   }
   return lines.join("\n") + "\n";
 }

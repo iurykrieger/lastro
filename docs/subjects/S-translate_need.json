@@ -1,0 +1,5 @@
+{
+  "name": "translate_need",
+  "module": "./apps/review/subjects/translate.mjs",
+  "export": "translateNeed"
+}

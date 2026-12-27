@@ -1,0 +1,5 @@
+{
+  "name": "intent_rollup",
+  "module": "./sdks/typescript/subjects/pipeline.mjs",
+  "export": "intentRollup"
+}

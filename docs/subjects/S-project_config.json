@@ -1,0 +1,5 @@
+{
+  "name": "project_config",
+  "module": "./sdks/typescript/subjects/config.mjs",
+  "export": "projectConfig"
+}

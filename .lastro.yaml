@@ -1,0 +1,18 @@
+# Lastro's configuration for this project: only what people decide. Every key is optional.
+# https://github.com/iurykrieger/lastro: language, review, proofs, docs, demonstrations, drivers, smt, plugin
+language: pt-BR
+
+review:
+  approvals: 1
+  submitterCanApprove: true
+
+proofs:
+  enforcement: required # required | warn | none
+
+# The Claude Code and Codex plugin acts only where this key is.
+plugin:
+  enabled: true
+  cli: node sdks/typescript/dist/src/cli.js
+  build: npm run build -w lastro
+  allow: []
+  maxIterations: 5

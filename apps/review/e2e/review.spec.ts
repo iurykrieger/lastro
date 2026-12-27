@@ -4,6 +4,10 @@ import { expect, test, type Browser, type Page } from "@playwright/test";
 import { MACHINE_PORTS, REVIEWER_PORTS, WORK_DIR, handoffs, resetWorkspace } from "./fixture";
 import { reviewProposal } from "../../../sdks/typescript/src/index.ts";
 import { openWorkspace } from "../../../sdks/typescript/src/workspace.ts";
+import { readProjectConfig, setYamlKey } from "../../../sdks/typescript/src/config.ts";
+
+/** The fixture project's .lastro.yaml, next to its .lastro/. */
+const YAML = join(WORK_DIR, "..", ".lastro.yaml");
 
 /** Fails the test on any uncaught error, and on console errors other than the API's expected 4xx answers. */
 function watchErrors(page: Page) {
@@ -595,13 +599,14 @@ test.describe("evidence", () => {
     expect((await request.get("/api/files?path=docs/P-004/F-002/I-02/after/orders-header-1.png")).headers()["content-type"]).toBe("image/png");
     expect((await request.get("/api/files?path=config.json")).status()).toBe(404);
     expect((await request.get("/api/files?path=docs/../config.json")).status()).toBe(404);
+    expect((await request.get("/api/files?path=../.lastro.yaml")).status()).toBe(404);
   });
 });
 
 test.describe("project language (P-013)", () => {
   // The header's dropdown, or on a phone the one just under the header.
   const languageTrigger = (page: Page) => page.locator('[data-testid="language"]:visible, [data-testid="language-mobile"]:visible');
-  const configOnDisk = () => JSON.parse(readFileSync(join(WORK_DIR, "config.json"), "utf8"));
+  const configOnDisk = () => readProjectConfig(readFileSync(YAML, "utf8")).config;
 
   test("the header dropdown shows the current language, opens the others on click, and switches the project for every reviewer", async ({ page, browser }) => {
     const errors = watchErrors(page);
@@ -646,8 +651,7 @@ test.describe("project language (P-013)", () => {
   });
 
   test("a language Lastro does not ship keeps the app's texts in en-US and shows the tag in the dropdown", async ({ page }) => {
-    const cfg = configOnDisk();
-    writeFileSync(join(WORK_DIR, "config.json"), JSON.stringify({ ...cfg, language: "es-ES" }, null, 2));
+    writeFileSync(YAML, setYamlKey(readFileSync(YAML, "utf8"), ["language"], "es-ES"));
     await page.goto("#/proposals");
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Proposals");
     await expect(languageTrigger(page)).toHaveAccessibleName(/es-ES/);
@@ -664,8 +668,8 @@ test.describe("project language (P-013)", () => {
 });
 
 test.describe("translate earlier texts (P-022)", () => {
-  const configOnDisk = () => JSON.parse(readFileSync(join(WORK_DIR, "config.json"), "utf8"));
-  const setLanguage = (language: string) => writeFileSync(join(WORK_DIR, "config.json"), JSON.stringify({ ...configOnDisk(), language }, null, 2));
+  const configOnDisk = () => readProjectConfig(readFileSync(YAML, "utf8")).config;
+  const setLanguage = (language: string) => writeFileSync(YAML, setYamlKey(readFileSync(YAML, "utf8"), ["language"], language));
   const P002 = join(WORK_DIR, "proposals", "P-002.json");
   const snapshot = () => {
     const files: Record<string, string> = {};

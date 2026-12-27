@@ -1,0 +1,5 @@
+{
+  "name": "language_api",
+  "module": "./sdks/typescript/subjects/language.mjs",
+  "export": "languageApi"
+}

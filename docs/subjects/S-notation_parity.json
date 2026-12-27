@@ -1,0 +1,5 @@
+{
+  "name": "notation_parity",
+  "module": "./sdks/typescript/subjects/notation.mjs",
+  "export": "sdkParity"
+}

@@ -11,7 +11,7 @@ Lastro before any code is written:
    proposal's page (in the agent app's own browser, such as the Claude Desktop app's, or in the system's default
    browser), where the user answers every decision, then approves, requests changes (amend) or rejects each intent,
    seeing the existing proofs each one replaces on purpose. When the UI cannot start, the review happens in the chat. The agent is the author
-   and never approves; the policy (`review` in `.lastro/config.json`) sets how many reviewers each intent needs and
+   and never approves; the policy (`review` in `.lastro.yaml`) sets how many reviewers each intent needs and
    whether the submitter counts.
 3. Once the proposal is approved, `lastro derive` writes its pending proofs into the proposal, in the repository
    being changed.
@@ -64,14 +64,14 @@ To enable it for everyone in a repository, commit a `.claude/settings.json` that
 (`"extraKnownMarketplaces": { "lastro": { "source": { "source": "github", "repo": "iurykrieger/lastro" } } }`) and
 `"enabledPlugins": { "lastro@lastro": true }`. This repository does that for itself.
 
-Then ask the agent to "set up Lastro" (the `setup` skill), or write `.lastro/plugin.json` yourself.
+Then ask the agent to "set up Lastro" (the `setup` skill), or add the `plugin` key to `.lastro.yaml` yourself.
 
 ## What is in it
 
 | Path | What it does |
 |---|---|
 | `.claude-plugin/plugin.json`, `.codex-plugin/plugin.json` | The manifests. Both harnesses load the same skills and hooks. |
-| `skills/setup` | Draft the model with the user, `lastro init`, write `.lastro/plugin.json`. |
+| `skills/setup` | Draft the model with the user, `lastro init`, add the `plugin` key to `.lastro.yaml`. |
 | `skills/bootstrap` | For a repository that already has code: `lastro scan` sizes it, `lastro bootstrap` reads its code, tests and commits into a bootstrap proposal of the features it implements today, the user reviews it, its proofs are checked against the code as it is, and `lastro apply` records them as the baseline. |
 | `skills/propose` | Prose → proposal and its intents → the user's review (decisions, approve / request changes / reject, threads, the proofs each intent replaces) → `lastro derive`. |
 | `skills/verify` | Prove on demand, read counterexamples and regressions, fix the code, never touch proposals, features or proofs. |
@@ -92,17 +92,17 @@ Both harnesses send the same hook input and read the same output (`permissionDec
 both. Codex has no per-command permission prompt from hooks, so there the review commands follow your Codex
 approval policy.
 
-## `.lastro/plugin.json`
+## The `plugin` key of `.lastro.yaml`
 
-```json
-{
-  "cli": "npx lastro",
-  "build": "npm run build",
-  "prove": "dist/shipping.js --export shippingFee",
-  "enabled": true,
-  "allow": ["docs/**", "**/*.md"],
-  "maxIterations": 5
-}
+The plugin acts only in a project whose `.lastro.yaml` has a `plugin` key (and no `enabled: false` in it).
+
+```yaml
+plugin:
+  cli: npx lastro
+  build: npm run build
+  prove: dist/shipping.js --export shippingFee
+  allow: [docs/**, "**/*.md"]
+  maxIterations: 5
 ```
 
 | Key | Default | Meaning |
@@ -111,14 +111,18 @@ approval policy.
 | `dir` | `.lastro` | The workspace. |
 | `build` | none | Runs before each proof. |
 | `prove` | none | The arguments after `lastro prove`. |
-| `enabled` | `true` | `false` turns the plugin off in this repository: no gate, no proofs on Stop, no board. (An older `"gate": "off"` still means `false`.) |
+| `enabled` | `true` | `false` turns the plugin off in this repository: no gate, no proofs on Stop, no board. |
 | `allow` | `[]` | Globs the gate never blocks. |
 | `maxIterations` | `5` | How many failing proofs the Stop hook sends back before handing over. |
 | `ui` | `true` | `false` reviews in the chat instead of the review UI. |
 | `browser` | by app | Who opens the review UI: `agent` (the agent app's own browser; the default in the Claude Desktop app), `system` (the hook opens the default browser; the default elsewhere) or `none`. `LASTRO_BROWSER` overrides it. |
 
-Local hook state and the last run's events live in `.lastro/plugin/`; add it to `.gitignore`. Commit the rest of `.lastro/`: the approved
-intents and the proofs travel with the code.
+`proofs.enforcement` in the same file sets what the hooks do with failing proofs: `required` (the default) sends them back
+to the agent on Stop and keeps them blocking; `warn` shows them on Stop without blocking, and the change can be applied;
+`none` does not prove on Stop and lets code edits through once the proposal is approved.
+
+Local hook state and the last run's events live in `.lastro/plugin/`, out of git with the rest of `.lastro/`. Commit
+`.lastro.yaml` and `docs/`: the features, the proposals and the proofs travel with the code.
 
 ## Status line (Claude Code)
 

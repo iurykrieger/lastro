@@ -1,0 +1,5 @@
+{
+  "name": "stage_ui_tests",
+  "module": "./sdks/typescript/subjects/stages.mjs",
+  "export": "stageUiTests"
+}

@@ -117,8 +117,8 @@ function says(message, phrase) {
   return false;
 }
 
-/** The actions an answer in the chat can record without another prompt; an amendment's text is the agent's, so it asks. */
-const ANSWERS = ["approve", "approve-all", "reject", "answer", "comment", "request-changes"];
+/** The actions an answer in the chat can record without another prompt. */
+const ANSWERS = ["approve", "approve-all", "amend", "reject", "answer", "request-changes"];
 
 /**
  * Whether the review command records an answer this conversation received after the current version of its targets was

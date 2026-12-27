@@ -24,12 +24,12 @@ function arrange(figures: Figure[]): (Figure | [Figure, Figure])[] {
  * An intent's decided behavior as pictures: computed from the proposal, the models and the proofs, then the
  * views extracted with the intent (labeled as proposed by the AI). Each picture carries the rule it shows.
  */
-export function BehaviorPanel({ p, it, behavior: given }: { p: Proposal; it: ProposalIntent; behavior?: Behavior }) {
+export function BehaviorPanel({ p, it, feature = it.feature, behavior: given }: { p: Proposal; it: ProposalIntent; feature?: string; behavior?: Behavior }) {
   const { data } = useWorkspace();
   const tx = useTx();
   const computed = useMemo(() => given ?? behaviorOf(p, it, data?.features ?? [], data?.models ?? {}), [given, p, it, data]);
   const behavior = computed;
-  const change = p.features.find((c) => c.feature === it.feature);
+  const change = p.features.find((c) => c.feature === feature);
   return (
     <section className="grid min-w-0 content-start gap-3" data-testid="behavior" aria-label={t("Behavior of {id}", { id: shortId(it.id) })}>
       {behavior.pending && (

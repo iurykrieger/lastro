@@ -109,7 +109,7 @@ export function ConceptProposals() {
         rows={[
           ["Feature", <C>F-charge-shipping</C>, <><C>docs/features/charge-shipping/F-charge-shipping.json</C>, its links in <C>docs/features/index.json</C></>, "One behavior of the application, described as the code implements it, with the proofs that guard it."],
           ["Proposal", <C>P-shipping-fee</C>, <><C>docs/proposals/P-shipping-fee.md</C> (its text, versioned); while open, <C>.lastro/proposals/P-shipping-fee.json</C> on the machine working on it</>, "One change: its prose, the intents extracted from it, decisions, review threads and proofs."],
-          ["Intent", <C>P-shipping-fee.I-01</C>, "inside its proposal", "Adds, modifies or removes one feature, in natural language. People approve, amend or reject it."],
+          ["Intent", <C>P-shipping-fee.I-01</C>, "inside its proposal", "One decision of the change, in natural language, with every feature it adds, modifies or removes. People approve, amend or reject it once."],
           ["Proof", <C>P-free-from-100.F-charge-shipping</C>, <>in its proposal, then, from <C>apply</C>, its feature's <C>proofs/P-free-from-100.F-charge-shipping.json</C></>, <>A clause or a scenario derived from one approved intent, or straight from an established feature. Once it passes, it is a regression test of its feature.</>],
         ]}
       />
@@ -159,7 +159,11 @@ $ lastro review P-free-from-80 --as bruno resolve T1
 $ lastro review P-free-from-80 --as bruno approve I-01`}
       />
       <P>
-        Amending an intent can make the feature's new description stale: <C>review rewrite</C> writes it again, and <C>review recombine</C> asks the LLM to recombine
+        An intent is one decision, however many features it affects: approving it approves it in all of them, rejecting it takes it off all of them, and amending it
+        can take one feature off. Proofs stay per feature: each affected feature gets its own, in its own folder.
+      </P>
+      <P>
+        Amending an intent can make the new description of the features it affects stale: <C>review rewrite</C> writes it again, and <C>review recombine</C> asks the LLM to recombine
         the approved intents into one description.
       </P>
       <P>
@@ -317,8 +321,8 @@ export function ConceptIntents() {
 
       <H2>The sentence each intent changes</H2>
       <P>
-        Extraction also records, on each intent, the sentence of its feature's description that it changes, before and after, copied verbatim (<C>sentence: {"{ before, after }"}</C>; empty for a sentence it adds or removes). The SDK refuses a sentence that is not in the description before or in the
-        <C>after</C>. The approval hash covers it, and the review app uses it to show the intent next to its line of the feature; intents extracted before it
+        Extraction also records, for each feature an intent affects, the sentence of that feature's description that it changes, before and after, copied verbatim (<C>sentence: {"{ before, after }"}</C>; empty for a sentence it adds or removes). The SDK refuses a sentence that is not in the description before or in the
+        <C>after</C>. The approval hash covers it, and the review app uses it to show the intent next to its line of each feature; intents extracted before it
         existed have no <C>sentence</C>, and the app matches their words instead.
       </P>
 

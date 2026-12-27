@@ -431,9 +431,19 @@ const plural = (n, word, s) => tr(s, n === 1 ? `{n} ${word}` : `{n} ${word}s`, {
 
 const CHANGE_LABEL = { add: "new", modify: "changed", remove: "removed" };
 
-/** Intents grouped by the feature they change, in the proposal's order. */
-export function groupByFeature(p) {
-  return (p.features ?? []).map((c) => ({ change: c, intents: p.intents.filter((i) => c.intents.includes(i.id)) }));
+/** Every feature an intent affects, the first one first (`also` holds the others). */
+export const affectsOf = (i) => [i, ...(i.also ?? [])];
+
+/** One line per feature an intent affects: its id, name and change, then the sentence that changes when `sentences`. */
+function affectLines(s, i, sentences) {
+  return affectsOf(i).map((a) => {
+    const c = s.proposal.features.find((x) => x.feature === a.feature);
+    const head = `${a.feature}${c ? ` ${c.name}` : ""} (${tr(s, CHANGE_LABEL[a.change ?? c?.change])}${c?.stale ? `, ${tr(s, "description stale")}` : ""})`;
+    const flat = (x) => (x ?? "").replace(/\s+/g, " ").trim();
+    const before = flat(a.sentence?.before);
+    const text = [before && `~~${before}~~`, flat(a.sentence?.after)].filter(Boolean).join(" ");
+    return sentences && text ? `${head}: ${text}` : head;
+  });
 }
 
 /** One proof in the readable notation, from `lastro show <id> --json`; undefined when the CLI cannot show it. */
@@ -452,17 +462,12 @@ function notationBlock(s, id, pad) {
 /** The proofs an intent breaks on purpose, with what each one guaranteed. */
 function replacedLines(s, i) {
   const all = (s.features ?? []).flatMap((u) => u.proofs ?? []);
-  return (i.replaces ?? []).map((r) => {
+  return affectsOf(i).flatMap((a) => a.replaces ?? []).map((r) => {
     const old = all.find((x) => x.id === r.proof);
     return { id: r.proof, line: `replaces ${r.proof}${old ? ` (${old.description})` : ""}: ${r.reason}` };
   });
 }
 
-/**
- * The review as Markdown, for the agent to show the user as-is: the open decisions, then the intents grouped by the
- * feature they change, each with the quote it came from and the proofs it replaces. Every item starts with a list
- * marker, so chat apps that join single newlines still show one per line.
- */
 /** Where a bootstrap intent was read: its confidence, files, tests and commits. */
 function groundsLine(g) {
   const parts = [`${g.confidence} confidence`];
@@ -495,13 +500,27 @@ export function wordDiff(before, after) {
 /** Why an approved intent came back to review, and what changed since the approval, as Markdown lines. */
 function previousLines(p, i) {
   if (!i.previous) return [];
-  const slug = p.features.find((c) => c.feature === i.feature)?.slug ?? i.feature;
+  const slugs = affectsOf(i).map((a) => p.features.find((c) => c.feature === a.feature)?.slug ?? a.feature);
+  const then = i.previous.features ?? [i.previous.feature];
+  const who = i.previous.approvals.join(", ") || "the reviewer";
+  const list = (xs) => xs.map((x) => `\`${x}\``).join(", ");
+  const entered = slugs.filter((x) => !then.includes(x));
+  const left = then.filter((x) => !slugs.includes(x));
+  const several = then.length > 1 || slugs.length > 1;
+  const moves = several ? [entered.length && `now also affects ${list(entered)}`, left.length && `no longer affects ${list(left)}`].filter(Boolean).join("; ") : "";
   const same = i.previous.description.replace(/\s+/g, " ").trim().toLowerCase() === i.description.replace(/\s+/g, " ").trim().toLowerCase();
-  if (same) return [`↺ came back only because it moved from feature \`${i.previous.feature}\` to \`${slug}\`; the text is what ${i.previous.approvals.join(", ") || "the reviewer"} approved`];
+  if (same && moves) return [`↺ came back only because the features it affects changed: ${moves}; the text is what ${who} approved`];
+  if (same && !entered.length) return [`↺ came back because its views changed since ${who} approved them; the text is the same`];
+  if (same) return [`↺ came back only because it moved from feature \`${i.previous.feature}\` to \`${slugs[0]}\`; the text is what ${who} approved`];
   const diff = wordDiff(i.previous.description, i.description).map((d) => (d.op === "add" ? `**${d.text}**` : d.op === "del" ? `~~${d.text}~~` : d.text)).join(" ");
-  return [`↺ came back because its text changed since ${i.previous.approvals.join(", ") || "the reviewer"} approved it: ${diff}`];
+  return [`↺ came back because its text changed since ${who} approved it: ${diff}${moves ? `; it ${moves}` : ""}`];
 }
 
+/**
+ * The review as Markdown, for the agent to show the user as-is: the open decisions, then each intent once, with the
+ * features it affects and the sentence it changes in each, the quote it came from and the proofs it replaces. Every
+ * item starts with a list marker, so chat apps that join single newlines still show one per line.
+ */
 export function renderReview(s) {
   const p = s.proposal;
   if (!p) return `Lastro: ${tr(s, "no proposal to review.")} ${nextStep(s)}`;
@@ -522,15 +541,14 @@ export function renderReview(s) {
   }
   const status = (i) =>
     tr(s, isApproved(p, i) ? (i.status === "amended" ? "amended" : "approved") : i.status === "rejected" ? "rejected" : required > 1 ? "{n}/{required} approvals" : "to review", { n: approvalsOf(p, i), required });
-  for (const { change, intents } of groupByFeature(p)) {
-    out.push("", `**${change.feature} ${change.name}** (${tr(s, CHANGE_LABEL[change.change])}${change.stale ? `, ${tr(s, "description stale")}` : ""})`, "");
-    for (const i of intents) {
-      out.push(`- **${short(s, i.id)}** ${i.description} _(${status(i)})_`);
-      for (const l of previousLines(p, i)) out.push(`  ${l}`);
-      if (i.grounds) out.push(`  ${groundsLine(i.grounds)}`);
-      else if (i.source?.quote) out.push(`  > ${i.source.quote.replace(/\s+/g, " ").trim()}`);
-      for (const r of replacedLines(s, i)) out.push(`  - ⚠ ${r.line}`, ...notationBlock(s, r.id, "    "));
-    }
+  if (p.intents.length) out.push("", "**Intents**", "");
+  for (const i of p.intents) {
+    out.push(`- **${short(s, i.id)}** ${i.description} _(${status(i)})_`);
+    for (const l of previousLines(p, i)) out.push(`  ${l}`);
+    if (i.grounds) out.push(`  ${groundsLine(i.grounds)}`);
+    else if (i.source?.quote) out.push(`  > ${i.source.quote.replace(/\s+/g, " ").trim()}`);
+    for (const l of affectLines(s, i, true)) out.push(`  - ${l}`);
+    for (const r of replacedLines(s, i)) out.push(`  - ⚠ ${r.line}`, ...notationBlock(s, r.id, "    "));
   }
   if (p.proofs?.length) {
     out.push("", `**${tr(s, "Derived proofs")}**`, "");
@@ -626,16 +644,15 @@ export function renderBoard(s) {
       for (const d of open) out.push(`    ? ${d.id} ${d.question}`, ...d.options.map((o, i) => `        ${i}. ${o.label ?? o}${i === d.recommended ? ` ${tr(s, "(recommended)")}` : ""}`));
     }
     const required = requiredOf(p);
-    for (const { change, intents } of groupByFeature(p)) {
-      out.push("", `  ${change.feature} ${change.name} (${tr(s, CHANGE_LABEL[change.change])})`);
-      for (const i of intents) {
-        const id = short(s, i.id);
-        const mark = isApproved(p, i) ? "✓" : i.status === "rejected" ? "✗" : "○";
-        const votes = required > 1 && i.status !== "rejected" ? ` (${tr(s, "{n}/{required} approvals", { n: approvalsOf(p, i), required })})` : "";
-        const indent = `    ${" ".repeat(mark.length + id.length + 2)}`;
-        out.push(...wrap(`${mark} ${id}${votes} ${i.description}`, "    ", indent));
-        for (const r of replacedLines(s, i)) out.push(...wrap(`⚠ ${r.line}`, indent, `${indent}  `));
-      }
+    if (p.intents.length) out.push("", "  Intents");
+    for (const i of p.intents) {
+      const id = short(s, i.id);
+      const mark = isApproved(p, i) ? "✓" : i.status === "rejected" ? "✗" : "○";
+      const votes = required > 1 && i.status !== "rejected" ? ` (${tr(s, "{n}/{required} approvals", { n: approvalsOf(p, i), required })})` : "";
+      const indent = `    ${" ".repeat(mark.length + id.length + 2)}`;
+      out.push(...wrap(`${mark} ${id}${votes} ${i.description}`, "    ", indent));
+      for (const l of affectLines(s, i, false)) out.push(...wrap(l, indent, `${indent}  `));
+      for (const r of replacedLines(s, i)) out.push(...wrap(`⚠ ${r.line}`, indent, `${indent}  `));
     }
   }
 

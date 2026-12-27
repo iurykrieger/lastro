@@ -8,7 +8,7 @@ import { tmpdir } from "node:os";
 import { delimiter, dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { browserOf, handle, openInBrowser, reviewerLine } from "../scripts/lastro-plugin.mjs";
-import { classify, editedPaths, globToRegExp, isReviewCommand, loadWorkspace, renderBoard, renderLine, currentOf, renderReview, runCli, shellQuote, snapshot, tally, wordDiff, wrap } from "../scripts/lib.mjs";
+import { classify, editedPaths, globToRegExp, isReviewCommand, loadWorkspace, readProposal, renderBoard, renderLine, currentOf, renderReview, runCli, shellQuote, snapshot, tally, wordDiff, wrap } from "../scripts/lib.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = join(here, "..", "..", "..");
@@ -548,15 +548,51 @@ test("in any mode, the first source edit triggers the extraction: the reason say
   assert.match(reason, /opens the proposal in the review UI, where the user answers each decision and approves, requests changes or rejects each intent/);
 });
 
-test("once every proof passes, the next source edit is a new change and needs new intents", { skip }, () => {
+test("once every proof passes, the next source edit amends the proposal until its pull requests merge, then it is a new change", { skip }, () => {
   const dir = specified({ prove: "./shipping.mjs" });
   assert.equal(decision(edit(dir, "shipping.mjs")), "allow", "implementing the approved change");
   handle("Stop", { cwd: dir }, claude);
   assert.equal(snapshot(loadWorkspace(dir)).phase, "passed");
   const out = edit(dir, "shipping.mjs", codex);
   assert.equal(decision(out), "deny");
-  assert.match(out.hookSpecificOutput.permissionDecisionReason, /the approved change is done and every proof passes, so this edit is a new change/);
+  assert.match(out.hookSpecificOutput.permissionDecisionReason, /every proof of P-shipping-fee passes and its pull requests are not merged, so this edit amends it/);
+  assert.match(out.hookSpecificOutput.permissionDecisionReason, / propose docs\/proposals\/P-shipping-fee\.md` again/);
+  lastro(dir, "link", "P-shipping-fee", "https://example.com/pr/1", "--state", "merged");
+  const sealed = edit(dir, "shipping.mjs", codex);
+  assert.equal(decision(sealed), "deny");
+  assert.match(sealed.hookSpecificOutput.permissionDecisionReason, /P-shipping-fee is sealed \(its pull requests are merged\), so this edit is a new change/);
   assert.equal(decision(edit(dir, ".lastro/proposals/next.md")), "allow", "writing the next proposal is fine");
+});
+
+test("a draft is iterated without review: no review UI, code stays gated, the session rules say so", { skip }, () => {
+  const dir = repoWith();
+  lastro(dir, "init", "--model", "model.json");
+  mkdirSync(join(dir, "docs", "proposals"), { recursive: true });
+  writeFileSync(join(dir, "docs", "proposals", "P-idea.md"), "# Idea\n\nMembers might ship free.\n");
+  lastro(dir, "draft", "docs/proposals/P-idea.md");
+  const s = snapshot(loadWorkspace(dir));
+  assert.equal(s.phase, "draft");
+  const after = handle("PostToolUse", { cwd: dir, tool_name: "Bash", tool_input: { command: "lastro draft docs/proposals/P-idea.md" } }, claude);
+  assert.equal(after.hookSpecificOutput, undefined, "no review UI and no wait for a draft");
+  const gate = edit(dir, "src/fee.js");
+  assert.equal(decision(gate), "deny");
+  assert.match(gate.hookSpecificOutput.permissionDecisionReason, /P-idea is still a draft, so no code yet/);
+  const start = handle("SessionStart", { cwd: dir }, claude).hookSpecificOutput.additionalContext;
+  for (const rule of [/iterate freely/, /At most keep the idea as a draft/, /never open the review UI or wait for the user on one/, /only once the plan is formal/]) assert.match(start, rule);
+});
+
+test("a successful gh pr create links its pull request to the current proposal; a failed one links nothing", { skip }, () => {
+  const dir = repoWith();
+  lastro(dir, "init", "--model", "model.json");
+  mkdirSync(join(dir, "docs", "proposals"), { recursive: true });
+  writeFileSync(join(dir, "docs", "proposals", "P-idea.md"), "# Idea\n\nMembers ship free.\n");
+  lastro(dir, "draft", "docs/proposals/P-idea.md");
+  const run = (tool_response) => handle("PostToolUse", { cwd: dir, tool_name: "Bash", tool_input: { command: "gh pr create --draft --title x" }, tool_response }, claude);
+  run({ stdout: "", stderr: "error", exit_code: 1 });
+  assert.equal(readProposal(loadWorkspace(dir), "P-idea").pullRequests, undefined);
+  const ok = run({ stdout: "https://github.com/acme/app/pull/12\n", stderr: "" });
+  assert.match(ok.systemMessage, /linked https:\/\/github\.com\/acme\/app\/pull\/12 to P-idea/);
+  assert.deepEqual(readProposal(loadWorkspace(dir), "P-idea").pullRequests, [{ url: "https://github.com/acme/app/pull/12", state: "open" }]);
 });
 
 test("plan mode: the approved plan becomes the prose of the next proposal; Codex's update_plan gets a reminder", { skip }, () => {
@@ -564,11 +600,16 @@ test("plan mode: the approved plan becomes the prose of the next proposal; Codex
   lastro(dir, "init", "--model", "model.json");
   const plan = "# Free shipping for members\n\n1. Members never pay shipping.\n2. Update the fee function.";
   const out = handle("PostToolUse", { cwd: dir, tool_name: "ExitPlanMode", tool_input: {}, tool_response: { plan, filePath: "/home/u/.claude/plans/x.md" } }, claude);
-  assert.match(out.hookSpecificOutput.additionalContext, /new proposal, docs\/proposals\/P-free-shipping-for-members\.md/);
-  assert.match(out.hookSpecificOutput.additionalContext, / propose docs\/proposals\/P-free-shipping-for-members\.md/);
-  assert.equal(readFileSync(join(dir, "docs", "proposals", "P-free-shipping-for-members.md"), "utf8"), plan + "\n");
+  assert.match(out.hookSpecificOutput.additionalContext, /draft proposal, docs[\\/]proposals[\\/]P-free-shipping-for-members\.md/);
+  assert.match(out.hookSpecificOutput.additionalContext, / propose docs[\\/]proposals[\\/]P-free-shipping-for-members\.md/);
+  assert.equal(readProposal(loadWorkspace(dir), "P-free-shipping-for-members").status, "draft", "the plan is kept as a draft");
+  assert.match(readFileSync(join(dir, "docs", "proposals", "P-free-shipping-for-members.md"), "utf8"), /^# Free shipping for members\n\n1\. Members never pay shipping\./);
   const again = handle("PostToolUse", { cwd: dir, tool_name: "ExitPlanMode", tool_input: {}, tool_response: { plan } }, claude);
-  assert.match(again.hookSpecificOutput.additionalContext, /P-free-shipping-for-members-2\.md/, "an earlier proposal is never overwritten");
+  assert.match(again.hookSpecificOutput.additionalContext, /P-free-shipping-for-members\.md/, "the same draft is iterated, not numbered");
+  const file = join(dir, ".lastro", "proposals", "P-free-shipping-for-members.json");
+  writeFileSync(file, JSON.stringify({ ...JSON.parse(readFileSync(file, "utf8")), status: "open" }));
+  const third = handle("PostToolUse", { cwd: dir, tool_name: "ExitPlanMode", tool_input: {}, tool_response: { plan } }, claude);
+  assert.match(third.hookSpecificOutput.additionalContext, /P-free-shipping-for-members-2\.md/, "a proposal out of draft is never overwritten");
   const codexPlan = handle("PostToolUse", { cwd: dir, tool_name: "update_plan", tool_input: { plan: [{ step: "edit fee", status: "pending" }] } }, codex);
   assert.match(codexPlan.hookSpecificOutput.additionalContext, /before the first source edit of this plan/);
 });

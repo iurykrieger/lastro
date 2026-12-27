@@ -25,6 +25,7 @@ import { reviewDue, type Comparison, type SignOff, type SnapshotRecord, type Une
 import { affectedBy, featureMap, mergeLinks, surfaceProblems, SURFACE_KINDS, type Surface, type SurfaceKind } from "./features.js";
 import { exploreMachine, isMachine, machineClauseProblems, mermaidStatechart, statechart, type MachineClause, type MachineModel, type MachineStep } from "./machine.js";
 import { withLanguage, type TranslatedRead } from "./language.js";
+import type { AppliedFrom, PullRequestLink, Revision } from "./lifecycle.js";
 import {
   BEYOND_PROOF_REASONS,
   isSetupError,
@@ -272,7 +273,8 @@ export interface Waiver {
   at: string;
 }
 
-export type ProposalStatus = "open" | "changes-requested" | "approved" | "proving" | "proved" | "applied" | "closed";
+/** draft: iterated without review until `lastro propose` extracts it (P-iterate-on-drafts-and-amend-until-merged). */
+export type ProposalStatus = "draft" | "open" | "changes-requested" | "approved" | "proving" | "proved" | "applied" | "closed";
 
 /** One proof's outcome in the last run. */
 export interface ProofOutcome {
@@ -344,6 +346,12 @@ export interface Proposal {
   language?: string;
   /** Reviewers who read it in translation (P-022). Outside the reviewed core: it never changes the hash. */
   readInTranslation?: TranslatedRead[];
+  /** The pull requests that carry its work, in stack order (`lastro link`). Outside the reviewed core. */
+  pullRequests?: PullRequestLink[];
+  /** Every extraction since it left draft, oldest first. Outside the reviewed core. */
+  revisions?: Revision[];
+  /** Set by apply: what it replaced, so an amendment can take the apply back. Outside the reviewed core. */
+  appliedFrom?: AppliedFrom;
 }
 
 export class ProposalError extends Error {
@@ -808,7 +816,7 @@ export function dueOf(p: Proposal): ReturnType<typeof reviewDue> {
 
 /** The status that follows from the proposal's content (applied and closed are kept). */
 export function withStatus(p: Proposal): Proposal {
-  if (p.status === "applied" || p.status === "closed") return p;
+  if (p.status === "applied" || p.status === "closed" || p.status === "draft") return p;
   if (isProposalApproved(p)) {
     const passed = !!p.lastRun?.ok && p.proofs.every((x) => x.status === "passed");
     const due = dueOf(p);
@@ -824,7 +832,8 @@ export function withStatus(p: Proposal): Proposal {
 
 /** The five stages every proposal goes through, in order (P-017). */
 export const PROPOSAL_STAGES = ["proposed", "in-review", "implementing", "testing", "done"] as const;
-export type ProposalStageName = (typeof PROPOSAL_STAGES)[number];
+/** "draft" comes before the five: a draft is iterated, not reviewed, and is in none of them yet. */
+export type ProposalStageName = (typeof PROPOSAL_STAGES)[number] | "draft";
 
 /** Where a proposal is: its stage, how a Done proposal ended, and whether it was closed at that stage. */
 export interface ProposalStage {
@@ -854,6 +863,8 @@ export function proposalStage(p: Proposal): ProposalStage {
   const status = closed ? withStatus({ ...p, status: "open" }).status : p.status;
   const at = (stage: ProposalStageName, outcome?: "proved" | "applied"): ProposalStage => ({ stage, ...(outcome ? { outcome } : {}), closed });
   switch (status) {
+    case "draft":
+      return at("draft");
     case "applied":
       return at("done", "applied");
     case "proved":
@@ -869,10 +880,11 @@ export function proposalStage(p: Proposal): ProposalStage {
   }
 }
 
-export const STAGE_LABELS: Record<ProposalStageName, string> = { proposed: "Proposed", "in-review": "In review", implementing: "Implementing", testing: "Testing", done: "Done" };
+export const STAGE_LABELS: Record<ProposalStageName, string> = { draft: "Draft, iterating", proposed: "Proposed", "in-review": "In review", implementing: "Implementing", testing: "Testing", done: "Done" };
 
 /** The stage as one line of text, the current stage marked: "✓ Proposed › ● In review › ○ Implementing › ○ Testing › ○ Done". */
 export function stageLine(s: ProposalStage): string {
+  if (s.stage === "draft") return `● ${STAGE_LABELS.draft} · not ready for review`;
   const k = PROPOSAL_STAGES.indexOf(s.stage);
   const line = PROPOSAL_STAGES.map((x, i) => `${i < k ? "✓" : i === k ? "●" : "○"} ${STAGE_LABELS[x]}${i === k && s.outcome ? ` (${s.outcome})` : ""}`).join(" › ");
   return s.closed ? `${line} · closed` : line;
@@ -886,6 +898,7 @@ export class ProposalReview {
     private readonly reviewer: string,
   ) {
     if (proposal.status === "applied" || proposal.status === "closed") throw new Error(`${proposal.id} is ${proposal.status}`);
+    if (proposal.status === "draft") throw new Error(`${proposal.id} is a draft: nothing to review until \`lastro propose\` extracts it`);
     if (!reviewer) throw new Error("review needs the reviewer's name");
     this.p = structuredClone(proposal);
   }
@@ -1814,6 +1827,8 @@ export function applyProposal(p: Proposal, features: Feature[]): Applied {
   }
   const next = structuredClone(p);
   next.status = "applied";
+  // What apply replaced, so an amendment can take it back (lifecycle.ts).
+  next.appliedFrom = { features: structuredClone(features.filter((u) => written.includes(u.id) || removed.includes(u.id))), added: written.filter((id) => !features.some((u) => u.id === id)) };
   return { proposal: next, features: out, written, removed, baseline: baselineOf(out), ...(p.setup ? { setup: structuredClone(p.setup) } : {}) };
 }
 
@@ -1948,8 +1963,15 @@ function evidenceSections(p: Proposal): string[] {
   return L;
 }
 
+/** The receipt's lines on the revision the proofs ran on and the pull requests, in stack order. */
+function receiptLifecycle(p: Proposal): string[] {
+  const n = p.revisions?.at(-1)?.n ?? 0;
+  const prs = p.pullRequests ?? [];
+  return [`Revision: **${n}**`, ...(prs.length ? [`Pull requests: ${prs.map((x, i) => `${i + 1}. ${x.url} (${x.state})`).join(" · ")}`] : []), ""];
+}
+
 export function renderProposalReceipt(p: Proposal, features: Feature[], models: Record<string, Model | MachineModel> = {}): string {
-  const L: string[] = [`# Receipt: ${p.id} ${p.name}`, "", `Status: **${p.status}** · submitted by ${p.submittedBy} · baseline \`${p.baseline}\`${p.hash ? ` · approval \`${p.hash}\`` : ""}`, "", p.description, ""];
+  const L: string[] = [`# Receipt: ${p.id} ${p.name}`, "", `Status: **${p.status}** · submitted by ${p.submittedBy} · baseline \`${p.baseline}\`${p.hash ? ` · approval \`${p.hash}\`` : ""}`, "", ...receiptLifecycle(p), p.description, ""];
   const run = p.lastRun;
   const all = [...p.proofs, ...features.flatMap((u) => u.proofs)];
   L.push("## Features", "");

@@ -1,0 +1,48 @@
+{
+  "id": "P-leaves-decisions-and-threads.F-review-the-features-a-proposal-changes",
+  "slug": "leaves-decisions-and-threads",
+  "name": "Decisões e threads ficam como estavam",
+  "description": "Aprovar de uma vez não responde a decisão aberta nem resolve a thread aberta.",
+  "intent": "P-approve-everything-at-once.I-02",
+  "model": "aa_record",
+  "subject": "aa_record",
+  "check": {
+    "kind": "clause",
+    "ensures": {
+      "op": "and",
+      "args": [
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "out.decisionsOpen"
+            },
+            {
+              "const": 1
+            }
+          ]
+        },
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "out.threadsOpen"
+            },
+            {
+              "const": 1
+            }
+          ]
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "não responde decisões",
+    "nem resolve threads"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

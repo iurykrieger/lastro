@@ -1,0 +1,60 @@
+{
+  "id": "P-records-none.F-review-the-features-a-proposal-changes",
+  "slug": "records-none",
+  "name": "Uma recusa não grava nenhuma",
+  "description": "Se uma das intents é recusada, nenhuma aprovação é gravada.",
+  "intent": "P-approve-everything-at-once.I-01",
+  "model": "aa_record",
+  "subject": "aa_record",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "neq",
+      "args": [
+        {
+          "var": "in.bad"
+        },
+        {
+          "const": "none"
+        }
+      ]
+    },
+    "ensures": {
+      "op": "and",
+      "args": [
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "out.accepted"
+            },
+            {
+              "const": false
+            }
+          ]
+        },
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "out.approved"
+            },
+            {
+              "const": 0
+            }
+          ]
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "ou em nenhuma",
+    "ou em nenhuma",
+    "ou em nenhuma"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

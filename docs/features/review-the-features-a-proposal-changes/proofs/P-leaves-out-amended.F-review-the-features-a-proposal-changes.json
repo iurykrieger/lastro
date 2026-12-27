@@ -1,0 +1,60 @@
+{
+  "id": "P-leaves-out-amended.F-review-the-features-a-proposal-changes",
+  "slug": "leaves-out-amended",
+  "name": "As corrigidas por outro ficam de fora",
+  "description": "Uma intent assim nunca entra na aprovação de uma vez.",
+  "intent": "P-approve-everything-at-once.I-02",
+  "model": "aa_batch",
+  "subject": "aa_batch",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "and",
+      "args": [
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "in.status"
+            },
+            {
+              "const": "amended"
+            }
+          ]
+        },
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "in.mine"
+            },
+            {
+              "const": false
+            }
+          ]
+        }
+      ]
+    },
+    "ensures": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "out.approves"
+        },
+        {
+          "const": false
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "as corrigidas por outro revisor",
+    "por outro revisor",
+    "deixa de fora"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

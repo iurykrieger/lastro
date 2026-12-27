@@ -1,6 +1,6 @@
 // What Lastro versions and where (P-026): docs/ at the root holds the features (a folder each, with the map
-// index.json), the proposals' text, the models and the demonstration guides; .lastro/ keeps only config.json in git
-// and each machine's work in progress out of it. Each export takes a model's inputs (docs/models/M-docs_*.json and
+// index.json), the proposals' text, the models, the subjects and the demonstration guides; .lastro.yaml at the root
+// is the configuration, and .lastro/, each machine's work in progress, stays out of git. Each export takes a model's inputs (docs/models/M-docs_*.json and
 // M-repo_docs.json) and runs the real CLI or workspace (dist/, so build it first with `npm run build -w lastro`) on a
 // throwaway repository, or reads this repository's own docs/.
 import { execFileSync } from "node:child_process";
@@ -47,9 +47,9 @@ const ignored = (root, path) => {
   }
 };
 
-// P-026 I-01, I-09, I-15: `lastro init` creates docs/ (an empty feature map, proposals/, models/, demonstrations/) and
-// adds to .gitignore everything in .lastro/ but config.json, keeping the lines a .gitignore already had and adding its
-// own only once, however many times it runs.
+// P-026 I-01, I-09, I-15 and P-essential-config-in-lastro-yaml I-15, I-19: `lastro init` creates docs/ (an empty
+// feature map, proposals/, models/, subjects/, demonstrations/) and .lastro.yaml, and puts .lastro/ in .gitignore,
+// keeping the lines a .gitignore already had and adding its own only once, however many times it runs.
 export function docsInit({ gitignore }) {
   return withRepo((root) => {
     if (gitignore !== "none") writeFileSync(join(root, ".gitignore"), "node_modules/\n");
@@ -59,29 +59,30 @@ export function docsInit({ gitignore }) {
     const lines = text.split(/\r?\n/);
     const docs = join(root, "docs");
     return {
-      docs: existsSync(join(docs, "features", "index.json")) && ["proposals", "models", "demonstrations"].every((d) => existsSync(join(docs, d))),
-      configTracked: existsSync(join(root, ".lastro", "config.json")) && !ignored(root, ".lastro/config.json"),
-      workIgnored: [".lastro/proposals/P-x.json", ".lastro/proposals/P-x.runs.jsonl", ".lastro/docs/P-x/F-y/I-01/after/ui.png", ".lastro/llm/extract-1.answer.json"].every((p) => ignored(root, p)),
-      docsTracked: !ignored(root, "docs/features/index.json") && !ignored(root, "docs/proposals/P-x.md"),
+      docs: existsSync(join(docs, "features", "index.json")) && ["proposals", "models", "subjects", "demonstrations"].every((d) => existsSync(join(docs, d))),
+      configTracked: existsSync(join(root, ".lastro.yaml")) && !ignored(root, ".lastro.yaml"),
+      workIgnored: [".lastro/config.json", ".lastro/plugin.json", ".lastro/proposals/P-x.json", ".lastro/proposals/P-x.runs.jsonl", ".lastro/docs/P-x/F-y/I-01/after/ui.png", ".lastro/llm/extract-1.answer.json"].every((p) => ignored(root, p)),
+      docsTracked: !ignored(root, "docs/features/index.json") && !ignored(root, "docs/proposals/P-x.md") && !ignored(root, "docs/subjects/S-x.json"),
       keptLines: gitignore === "none" || lines.includes("node_modules/"),
-      once: lines.filter((l) => l === ".lastro/*").length === 1 && lines.filter((l) => l === "!.lastro/config.json").length === 1,
+      once: lines.filter((l) => l === ".lastro/").length === 1,
     };
   });
 }
 
-// P-026 I-06: the models are one file each, docs/models/M-<name>.json, and config.json keeps none: writing the
+// P-026 I-06: the models are one file each, docs/models/M-<name>.json, and .lastro.yaml keeps none: writing the
 // config with models writes their files, and the workspace reads them back from there.
 export function docsModels({ models }) {
   return withRepo((root) => {
+    cli(root, "init");
     const ws = openWorkspace(join(root, ".lastro"));
     const named = Object.fromEntries(["alpha", "beta"].slice(0, models).map((n) => [n, { ...TOY, name: n }]));
-    ws.writeConfig({ models: named, subjects: {}, review: { approvals: 1, submitterCanApprove: true } });
+    ws.writeConfig({ models: named, subjects: {} });
     const dir = join(root, "docs", "models");
     const files = existsSync(dir) ? readdirSync(dir).filter((f) => /^M-.+\.json$/.test(f)) : [];
     return {
       files: files.length,
       named: files.every((f) => readJson(join(dir, f)).name === f.slice(2, -5)),
-      inConfig: "models" in readJson(join(root, ".lastro", "config.json")),
+      inConfig: /alpha|beta|models/.test(readFileSync(join(root, ".lastro.yaml"), "utf8")),
       read: Object.keys(ws.models()).length,
     };
   });
@@ -135,7 +136,8 @@ export function docsApply({ change, demonstrations }) {
   return withRepo((root) => {
     cli(root, "init");
     const ws = openWorkspace(join(root, ".lastro"));
-    ws.writeConfig({ models: { toy: TOY }, subjects: {}, review: { approvals: 1, submitterCanApprove: true } });
+    writeFileSync(join(root, ".lastro.yaml"), "");
+    ws.writeConfig({ models: { toy: TOY }, subjects: {} });
     const { p, target } = provedProposal(ws, change, demonstrations);
     cli(root, "apply", p.id);
     const slug = target.slice(2);
@@ -163,7 +165,8 @@ export function docsApply({ change, demonstrations }) {
 export function docsDerive({ by, proofSlug }) {
   return withRepo((root) => {
     const ws = openWorkspace(join(root, ".lastro"));
-    ws.writeConfig({ models: { toy: TOY }, subjects: {}, review: { approvals: 1, submitterCanApprove: true } });
+    writeFileSync(join(root, ".lastro.yaml"), "");
+    ws.writeConfig({ models: { toy: TOY }, subjects: {} });
     ws.writeFeature({ id: "F-checkout", slug: "checkout", name: "Checkout", description: "The checkout.", proofs: [], history: [] });
     const targets = Lastro.featureTargets(ws.features(), [by === "slug" ? "checkout" : "F-checkout"]);
     const answer = { proofs: [{ feature: "F-checkout", slug: proofSlug, name: "It holds", description: "It holds.", model: "toy", subject: "toy", kind: "clause", requires: "", ensures: JSON.stringify(ensuresY), assumptions: [], inputJson: "", expect: "" }], unprovable: [] };
@@ -185,10 +188,10 @@ export function featureFileFields({ file }) {
 }
 
 // P-026 I-01, I-04, I-05, I-06, I-08, I-10: this repository's own docs/, migrated once. tracked: of the framework's
-// files, git keeps only docs/ and, in .lastro/, config.json (and the plugin's switch plugin.json); index: the map has
+// files, git keeps nothing in .lastro/ (the configuration is .lastro.yaml); index: the map has
 // exactly one entry per feature folder, with surfaces and dependsOn naming existing features; proposals: docs/proposals
 // holds Markdown only, and each one Lastro wrote is P-<slug>.md; models: one M-<name>.json per model and none in
-// config.json; ids: no feature, proof or proposal id in docs/ is a number any more.
+// .lastro.yaml; ids: no feature, proof or proposal id in docs/ is a number any more.
 export function repoDocs({ part }) {
   const docs = join(ROOT, "docs");
   const features = join(docs, "features");
@@ -196,7 +199,7 @@ export function repoDocs({ part }) {
   switch (part) {
     case "tracked": {
       const files = execFileSync("git", ["ls-files", ".lastro"], { cwd: ROOT, encoding: "utf8" }).split("\n").filter(Boolean);
-      return { holds: files.length > 0 && files.every((f) => f === ".lastro/config.json" || f === ".lastro/plugin.json") };
+      return { holds: files.length === 0 };
     }
     case "index": {
       const map = readJson(join(features, "index.json")).features ?? [];
@@ -217,7 +220,7 @@ export function repoDocs({ part }) {
     case "models": {
       const dir = join(docs, "models");
       const files = readdirSync(dir);
-      return { holds: files.length > 0 && files.every((f) => /^M-.+\.json$/.test(f) && readJson(join(dir, f)).name === f.slice(2, -5)) && !("models" in readJson(join(ROOT, ".lastro", "config.json"))) };
+      return { holds: files.length > 0 && files.every((f) => /^M-.+\.json$/.test(f) && readJson(join(dir, f)).name === f.slice(2, -5)) && !/^models:/m.test(readFileSync(join(ROOT, ".lastro.yaml"), "utf8")) };
     }
     case "ids": {
       // Every string in the map, the features and their proofs, but the history of what a proof replaced: those few

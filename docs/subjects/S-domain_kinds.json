@@ -1,0 +1,5 @@
+{
+  "name": "domain_kinds",
+  "module": "./sdks/typescript/subjects/pipeline.mjs",
+  "export": "domainKinds"
+}

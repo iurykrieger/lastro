@@ -1,0 +1,5 @@
+{
+  "name": "repo_docs",
+  "module": "./sdks/typescript/subjects/docs.mjs",
+  "export": "repoDocs"
+}

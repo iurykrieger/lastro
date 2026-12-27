@@ -1,0 +1,5 @@
+{
+  "name": "verify_clause",
+  "module": "./sdks/typescript/subjects/pipeline.mjs",
+  "export": "verifyClause"
+}

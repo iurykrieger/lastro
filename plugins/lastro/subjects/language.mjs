@@ -5,7 +5,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { loadWorkspace, renderBoard, renderLine, renderReview, snapshot } from "../scripts/lib.mjs";
+import { loadWorkspace, renderBoard, renderLine, renderReview, snapshot, yamlOf } from "../scripts/lib.mjs";
 
 const PROPOSAL = {
   lastro: "proposal/v1", id: "P-echo", slug: "echo", name: "Echo", description: "The code echoes its input.", status: "open", submittedBy: "ana",
@@ -24,8 +24,7 @@ export function languageLabels({ language, surface }) {
   try {
     const dir = join(root, ".lastro");
     mkdirSync(join(dir, "proposals"), { recursive: true });
-    writeFileSync(join(dir, "plugin.json"), JSON.stringify({ enabled: true, cli: `node "${CLI}"` }));
-    writeFileSync(join(dir, "config.json"), JSON.stringify({ models: {}, subjects: {}, review: { approvals: 1, submitterCanApprove: true }, ...(language === "none" ? {} : { language }) }));
+    writeFileSync(join(root, ".lastro.yaml"), yamlOf({ enabled: true, cli: `node "${CLI}"` }, { review: { approvals: 1, submitterCanApprove: true }, ...(language === "none" ? {} : { language }) }));
     writeFileSync(join(dir, "proposals", "P-echo.json"), JSON.stringify(PROPOSAL));
     const s = snapshot(loadWorkspace(root));
     const text = surface === "line" ? renderLine(s) : surface === "board" ? renderBoard(s) : renderReview(s);

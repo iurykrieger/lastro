@@ -1,0 +1,5 @@
+{
+  "name": "feature_file_fields",
+  "module": "./sdks/typescript/subjects/docs.mjs",
+  "export": "featureFileFields"
+}

@@ -1,0 +1,5 @@
+{
+  "name": "prompt_notation",
+  "module": "./sdks/typescript/subjects/notation.mjs",
+  "export": "promptNotation"
+}

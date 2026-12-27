@@ -1,0 +1,5 @@
+{
+  "name": "translate_cache",
+  "module": "./apps/review/subjects/translate.mjs",
+  "export": "translateCache"
+}

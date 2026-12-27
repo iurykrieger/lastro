@@ -1,0 +1,5 @@
+{
+  "name": "od_carry",
+  "module": "./sdks/typescript/subjects/decisions.mjs",
+  "export": "carry"
+}

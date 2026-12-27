@@ -1,0 +1,5 @@
+{
+  "name": "pr_first_pass",
+  "module": "./apps/review/subjects/pull-request.mjs",
+  "export": "firstPassed"
+}

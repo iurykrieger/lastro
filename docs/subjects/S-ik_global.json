@@ -1,0 +1,5 @@
+{
+  "name": "ik_global",
+  "module": "./sdks/typescript/subjects/kinds.mjs",
+  "export": "globalTarget"
+}

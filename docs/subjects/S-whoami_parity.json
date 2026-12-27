@@ -1,0 +1,5 @@
+{
+  "name": "whoami_parity",
+  "module": "./sdks/typescript/subjects/reviewer.mjs",
+  "export": "whoami"
+}

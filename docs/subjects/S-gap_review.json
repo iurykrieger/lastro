@@ -1,0 +1,5 @@
+{
+  "name": "gap_review",
+  "module": "./sdks/typescript/subjects/pipeline.mjs",
+  "export": "gapReview"
+}

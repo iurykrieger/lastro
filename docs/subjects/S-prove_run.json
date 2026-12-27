@@ -1,0 +1,5 @@
+{
+  "name": "prove_run",
+  "module": "./sdks/typescript/subjects/proposals.mjs",
+  "export": "proveRun"
+}

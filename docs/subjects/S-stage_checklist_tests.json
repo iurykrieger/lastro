@@ -1,0 +1,5 @@
+{
+  "name": "stage_checklist_tests",
+  "module": "./sdks/typescript/subjects/stages.mjs",
+  "export": "stageChecklistTests"
+}

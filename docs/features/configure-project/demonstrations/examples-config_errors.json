@@ -1,0 +1,55 @@
+{
+  "model": "config_errors",
+  "subject": "config_errors",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "problem": "none"
+      },
+      "after": {
+        "exit": 0,
+        "warned": false,
+        "namesKey": false,
+        "listsValues": false,
+        "ran": true
+      }
+    },
+    {
+      "input": {
+        "problem": "unknown-key"
+      },
+      "after": {
+        "exit": 0,
+        "warned": true,
+        "namesKey": true,
+        "listsValues": false,
+        "ran": true
+      }
+    },
+    {
+      "input": {
+        "problem": "bad-value"
+      },
+      "after": {
+        "exit": 2,
+        "warned": false,
+        "namesKey": true,
+        "listsValues": true,
+        "ran": false
+      }
+    },
+    {
+      "input": {
+        "problem": "bad-yaml"
+      },
+      "after": {
+        "exit": 2,
+        "warned": false,
+        "namesKey": true,
+        "listsValues": false,
+        "ran": false
+      }
+    }
+  ]
+}

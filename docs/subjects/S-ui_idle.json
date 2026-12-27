@@ -1,0 +1,5 @@
+{
+  "name": "ui_idle",
+  "module": "./sdks/typescript/subjects/ui.mjs",
+  "export": "uiIdle"
+}

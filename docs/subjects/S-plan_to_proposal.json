@@ -1,0 +1,5 @@
+{
+  "name": "plan_to_proposal",
+  "module": "./plugins/lastro/subjects/hooks.mjs",
+  "export": "planToProposal"
+}

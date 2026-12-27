@@ -1,0 +1,5 @@
+{
+  "name": "sm_model",
+  "module": "./sdks/typescript/subjects/runtime.mjs",
+  "export": "smModel"
+}

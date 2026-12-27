@@ -1,0 +1,46 @@
+{
+  "id": "P-language-defaults-en-us.F-choose-project-language",
+  "slug": "language-defaults-en-us",
+  "name": "A língua padrão é en-US",
+  "description": "Sem language no .lastro.yaml, a língua é en-US.",
+  "intent": "P-essential-config-in-lastro-yaml.I-20",
+  "model": "language_config",
+  "subject": "language_config",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "in.stored"
+        },
+        {
+          "const": "none"
+        }
+      ]
+    },
+    "ensures": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "out.language"
+        },
+        {
+          "const": "en-US"
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "na chave `language` do `.lastro.yaml`",
+    "(padrão en-US)"
+  ],
+  "replaces": [
+    "P-default-en-us.F-choose-project-language"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

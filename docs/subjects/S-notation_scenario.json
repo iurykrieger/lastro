@@ -1,0 +1,5 @@
+{
+  "name": "notation_scenario",
+  "module": "./sdks/typescript/subjects/notation.mjs",
+  "export": "notationScenario"
+}

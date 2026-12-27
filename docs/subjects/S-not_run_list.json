@@ -1,0 +1,5 @@
+{
+  "name": "not_run_list",
+  "module": "./sdks/typescript/subjects/not-run.mjs",
+  "export": "notRunList"
+}

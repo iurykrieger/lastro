@@ -1,0 +1,5 @@
+{
+  "name": "cd_facts",
+  "module": "./apps/review/subjects/compose.mjs",
+  "export": "facts"
+}

@@ -1,0 +1,5 @@
+{
+  "name": "board_not_run",
+  "module": "./plugins/lastro/subjects/hooks.mjs",
+  "export": "boardNotRun"
+}

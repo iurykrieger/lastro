@@ -1,0 +1,1879 @@
+{
+  "model": "gate_enforcement",
+  "subject": "gate_enforcement",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "applied": false,
+        "approved": false,
+        "level": "required",
+        "proofs": false,
+        "run": "none",
+        "stale": false
+      },
+      "after": {
+        "allowEdit": false
+      }
+    },
+    {
+      "input": {
+        "applied": false,
+        "approved": false,
+        "level": "required",
+        "proofs": false,
+        "run": "none",
+        "stale": true
+      },
+      "after": {
+        "allowEdit": false
+      }
+    },
+    {
+      "input": {
+        "applied": false,
+        "approved": false,
+        "level": "required",
+        "proofs": false,
+        "run": "ok",
+        "stale": false
+      },
+      "after": {
+        "allowEdit": false
+      }
+    },
+    {
+      "input": {
+        "applied": false,
+        "approved": false,
+        "level": "required",
+        "proofs": false,
+        "run": "ok",
+        "stale": true
+      },
+      "after": {
+        "allowEdit": false
+      }
+    },
+    {
+      "input": {
+        "applied": false,
+        "approved": false,
+        "level": "required",
+        "proofs": false,
+        "run": "failed",
+        "stale": false
+      },
+      "after": {
+        "allowEdit": false
+      }
+    },
+    {
+      "input": {
+        "applied": false,
+        "approved": false,
+        "level": "required",
+        "proofs": false,
+        "run": "failed",
+        "stale": true
+      },
+      "after": {
+        "allowEdit": false
+      }
+    },
+    {
+      "input": {
+        "applied": false,
+        "approved": false,
+        "level": "required",
+        "proofs": true,
+        "run": "none",
+        "stale": false
+      },
+      "after": {
+        "allowEdit": false
+      }
+    },
+    {
+      "input": {
+        "applied": false,
+        "approved": false,
+        "level": "required",
+        "proofs": true,
+        "run": "none",
+        "stale": true
+      },
+      "after": {
+        "allowEdit": false
+      }
+    },
+    {
+      "input": {
+        "applied": false,
+        "approved": false,
+        "level": "required",
+        "proofs": true,
+        "run": "ok",
+        "stale": false
+      },
+      "after": {
+        "allowEdit": false
+      }
+    },
+    {
+      "input": {
+        "applied": false,
+        "approved": false,
+        "level": "required",
+        "proofs": true,
+        "run": "ok",
+        "stale": true
+      },
+      "after": {
+        "allowEdit": false
+      }
+    },
+    {
+      "input": {
+        "applied": false,
+        "approved": false,
+        "level": "required",
+        "proofs": true,
+        "run": "failed",
+        "stale": false
+      },
+      "after": {
+        "allowEdit": false
+      }
+    },
+    {
+      "input": {
+        "applied": false,
+        "approved": false,
+        "level": "required",
+        "proofs": true,
+        "run": "failed",
+        "stale": true
+      },
+      "after": {
+        "allowEdit": false
+      }
+    },
+    {
+      "input": {
+        "applied": false,
+        "approved": false,
+        "level": "warn",
+        "proofs": false,
+        "run": "none",
+        "stale": false
+      },
+      "after": {
+        "allowEdit": false
+      }
+    },
+    {
+      "input": {
+        "applied": false,
+        "approved": false,
+        "level": "warn",
+        "proofs": false,
+        "run": "none",
+        "stale": true
+      },
+      "after": {
+        "allowEdit": false
+      }
+    },
+    {
+      "input": {
+        "applied": false,
+        "approved": false,
+        "level": "warn",
+        "proofs": false,
+        "run": "ok",
+        "stale": false
+      },
+      "after": {
+        "allowEdit": false
+      }
+    },
+    {
+      "input": {
+        "applied": false,
+        "approved": false,
+        "level": "warn",
+        "proofs": false,
+        "run": "ok",
+        "stale": true
+      },
+      "after": {
+        "allowEdit": false
+      }
+    },
+    {
+      "input": {
+        "applied": false,
+        "approved": false,
+        "level": "warn",
+        "proofs": false,
+        "run": "failed",
+        "stale": false
+      },
+      "after": {
+        "allowEdit": false
+      }
+    },
+    {
+      "input": {
+        "applied": false,
+        "approved": false,
+        "level": "warn",
+        "proofs": false,
+        "run": "failed",
+        "stale": true
+      },
+      "after": {
+        "allowEdit": false
+      }
+    },
+    {
+      "input": {
+        "applied": false,
+        "approved": false,
+        "level": "warn",
+        "proofs": true,
+        "run": "none",
+        "stale": false
+      },
+      "after": {
+        "allowEdit": false
+      }
+    },
+    {
+      "input": {
+        "applied": false,
+        "approved": false,
+        "level": "warn",
+        "proofs": true,
+        "run": "none",
+        "stale": true
+      },
+      "after": {
+        "allowEdit": false
+      }
+    },
+    {
+      "input": {
+        "applied": false,
+        "approved": false,
+        "level": "warn",
+        "proofs": true,
+        "run": "ok",
+        "stale": false
+      },
+      "after": {
+        "allowEdit": false
+      }
+    },
+    {
+      "input": {
+        "applied": false,
+        "approved": false,
+        "level": "warn",
+        "proofs": true,
+        "run": "ok",
+        "stale": true
+      },
+      "after": {
+        "allowEdit": false
+      }
+    },
+    {
+      "input": {
+        "applied": false,
+        "approved": false,
+        "level": "warn",
+        "proofs": true,
+        "run": "failed",
+        "stale": false
+      },
+      "after": {
+        "allowEdit": false
+      }
+    },
+    {
+      "input": {
+        "applied": false,
+        "approved": false,
+        "level": "warn",
+        "proofs": true,
+        "run": "failed",
+        "stale": true
+      },
+      "after": {
+        "allowEdit": false
+      }
+    },
+    {
+      "input": {
+        "applied": false,
+        "approved": false,
+        "level": "none",
+        "proofs": false,
+        "run": "none",
+        "stale": false
+      },
+      "after": {
+        "allowEdit": false
+      }
+    },
+    {
+      "input": {
+        "applied": false,
+        "approved": false,
+        "level": "none",
+        "proofs": false,
+        "run": "none",
+        "stale": true
+      },
+      "after": {
+        "allowEdit": false
+      }
+    },
+    {
+      "input": {
+        "applied": false,
+        "approved": false,
+        "level": "none",
+        "proofs": false,
+        "run": "ok",
+        "stale": false
+      },
+      "after": {
+        "allowEdit": false
+      }
+    },
+    {
+      "input": {
+        "applied": false,
+        "approved": false,
+        "level": "none",
+        "proofs": false,
+        "run": "ok",
+        "stale": true
+      },
+      "after": {
+        "allowEdit": false
+      }
+    },
+    {
+      "input": {
+        "applied": false,
+        "approved": false,
+        "level": "none",
+        "proofs": false,
+        "run": "failed",
+        "stale": false
+      },
+      "after": {
+        "allowEdit": false
+      }
+    },
+    {
+      "input": {
+        "applied": false,
+        "approved": false,
+        "level": "none",
+        "proofs": false,
+        "run": "failed",
+        "stale": true
+      },
+      "after": {
+        "allowEdit": false
+      }
+    },
+    {
+      "input": {
+        "applied": false,
+        "approved": false,
+        "level": "none",
+        "proofs": true,
+        "run": "none",
+        "stale": false
+      },
+      "after": {
+        "allowEdit": false
+      }
+    },
+    {
+      "input": {
+        "applied": false,
+        "approved": false,
+        "level": "none",
+        "proofs": true,
+        "run": "none",
+        "stale": true
+      },
+      "after": {
+        "allowEdit": false
+      }
+    },
+    {
+      "input": {
+        "applied": false,
+        "approved": false,
+        "level": "none",
+        "proofs": true,
+        "run": "ok",
+        "stale": false
+      },
+      "after": {
+        "allowEdit": false
+      }
+    },
+    {
+      "input": {
+        "applied": false,
+        "approved": false,
+        "level": "none",
+        "proofs": true,
+        "run": "ok",
+        "stale": true
+      },
+      "after": {
+        "allowEdit": false
+      }
+    },
+    {
+      "input": {
+        "applied": false,
+        "approved": false,
+        "level": "none",
+        "proofs": true,
+        "run": "failed",
+        "stale": false
+      },
+      "after": {
+        "allowEdit": false
+      }
+    },
+    {
+      "input": {
+        "applied": false,
+        "approved": false,
+        "level": "none",
+        "proofs": true,
+        "run": "failed",
+        "stale": true
+      },
+      "after": {
+        "allowEdit": false
+      }
+    },
+    {
+      "input": {
+        "applied": false,
+        "approved": true,
+        "level": "required",
+        "proofs": false,
+        "run": "none",
+        "stale": false
+      },
+      "after": {
+        "allowEdit": false
+      }
+    },
+    {
+      "input": {
+        "applied": false,
+        "approved": true,
+        "level": "required",
+        "proofs": false,
+        "run": "none",
+        "stale": true
+      },
+      "after": {
+        "allowEdit": false
+      }
+    },
+    {
+      "input": {
+        "applied": false,
+        "approved": true,
+        "level": "required",
+        "proofs": false,
+        "run": "ok",
+        "stale": false
+      },
+      "after": {
+        "allowEdit": false
+      }
+    },
+    {
+      "input": {
+        "applied": false,
+        "approved": true,
+        "level": "required",
+        "proofs": false,
+        "run": "ok",
+        "stale": true
+      },
+      "after": {
+        "allowEdit": false
+      }
+    },
+    {
+      "input": {
+        "applied": false,
+        "approved": true,
+        "level": "required",
+        "proofs": false,
+        "run": "failed",
+        "stale": false
+      },
+      "after": {
+        "allowEdit": false
+      }
+    },
+    {
+      "input": {
+        "applied": false,
+        "approved": true,
+        "level": "required",
+        "proofs": false,
+        "run": "failed",
+        "stale": true
+      },
+      "after": {
+        "allowEdit": false
+      }
+    },
+    {
+      "input": {
+        "applied": false,
+        "approved": true,
+        "level": "required",
+        "proofs": true,
+        "run": "none",
+        "stale": false
+      },
+      "after": {
+        "allowEdit": true
+      }
+    },
+    {
+      "input": {
+        "applied": false,
+        "approved": true,
+        "level": "required",
+        "proofs": true,
+        "run": "none",
+        "stale": true
+      },
+      "after": {
+        "allowEdit": true
+      }
+    },
+    {
+      "input": {
+        "applied": false,
+        "approved": true,
+        "level": "required",
+        "proofs": true,
+        "run": "ok",
+        "stale": false
+      },
+      "after": {
+        "allowEdit": false
+      }
+    },
+    {
+      "input": {
+        "applied": false,
+        "approved": true,
+        "level": "required",
+        "proofs": true,
+        "run": "ok",
+        "stale": true
+      },
+      "after": {
+        "allowEdit": true
+      }
+    },
+    {
+      "input": {
+        "applied": false,
+        "approved": true,
+        "level": "required",
+        "proofs": true,
+        "run": "failed",
+        "stale": false
+      },
+      "after": {
+        "allowEdit": true
+      }
+    },
+    {
+      "input": {
+        "applied": false,
+        "approved": true,
+        "level": "required",
+        "proofs": true,
+        "run": "failed",
+        "stale": true
+      },
+      "after": {
+        "allowEdit": true
+      }
+    },
+    {
+      "input": {
+        "applied": false,
+        "approved": true,
+        "level": "warn",
+        "proofs": false,
+        "run": "none",
+        "stale": false
+      },
+      "after": {
+        "allowEdit": false
+      }
+    },
+    {
+      "input": {
+        "applied": false,
+        "approved": true,
+        "level": "warn",
+        "proofs": false,
+        "run": "none",
+        "stale": true
+      },
+      "after": {
+        "allowEdit": false
+      }
+    },
+    {
+      "input": {
+        "applied": false,
+        "approved": true,
+        "level": "warn",
+        "proofs": false,
+        "run": "ok",
+        "stale": false
+      },
+      "after": {
+        "allowEdit": false
+      }
+    },
+    {
+      "input": {
+        "applied": false,
+        "approved": true,
+        "level": "warn",
+        "proofs": false,
+        "run": "ok",
+        "stale": true
+      },
+      "after": {
+        "allowEdit": false
+      }
+    },
+    {
+      "input": {
+        "applied": false,
+        "approved": true,
+        "level": "warn",
+        "proofs": false,
+        "run": "failed",
+        "stale": false
+      },
+      "after": {
+        "allowEdit": false
+      }
+    },
+    {
+      "input": {
+        "applied": false,
+        "approved": true,
+        "level": "warn",
+        "proofs": false,
+        "run": "failed",
+        "stale": true
+      },
+      "after": {
+        "allowEdit": false
+      }
+    },
+    {
+      "input": {
+        "applied": false,
+        "approved": true,
+        "level": "warn",
+        "proofs": true,
+        "run": "none",
+        "stale": false
+      },
+      "after": {
+        "allowEdit": true
+      }
+    },
+    {
+      "input": {
+        "applied": false,
+        "approved": true,
+        "level": "warn",
+        "proofs": true,
+        "run": "none",
+        "stale": true
+      },
+      "after": {
+        "allowEdit": true
+      }
+    },
+    {
+      "input": {
+        "applied": false,
+        "approved": true,
+        "level": "warn",
+        "proofs": true,
+        "run": "ok",
+        "stale": false
+      },
+      "after": {
+        "allowEdit": false
+      }
+    },
+    {
+      "input": {
+        "applied": false,
+        "approved": true,
+        "level": "warn",
+        "proofs": true,
+        "run": "ok",
+        "stale": true
+      },
+      "after": {
+        "allowEdit": true
+      }
+    },
+    {
+      "input": {
+        "applied": false,
+        "approved": true,
+        "level": "warn",
+        "proofs": true,
+        "run": "failed",
+        "stale": false
+      },
+      "after": {
+        "allowEdit": true
+      }
+    },
+    {
+      "input": {
+        "applied": false,
+        "approved": true,
+        "level": "warn",
+        "proofs": true,
+        "run": "failed",
+        "stale": true
+      },
+      "after": {
+        "allowEdit": true
+      }
+    },
+    {
+      "input": {
+        "applied": false,
+        "approved": true,
+        "level": "none",
+        "proofs": false,
+        "run": "none",
+        "stale": false
+      },
+      "after": {
+        "allowEdit": true
+      }
+    },
+    {
+      "input": {
+        "applied": false,
+        "approved": true,
+        "level": "none",
+        "proofs": false,
+        "run": "none",
+        "stale": true
+      },
+      "after": {
+        "allowEdit": true
+      }
+    },
+    {
+      "input": {
+        "applied": false,
+        "approved": true,
+        "level": "none",
+        "proofs": false,
+        "run": "ok",
+        "stale": false
+      },
+      "after": {
+        "allowEdit": true
+      }
+    },
+    {
+      "input": {
+        "applied": false,
+        "approved": true,
+        "level": "none",
+        "proofs": false,
+        "run": "ok",
+        "stale": true
+      },
+      "after": {
+        "allowEdit": true
+      }
+    },
+    {
+      "input": {
+        "applied": false,
+        "approved": true,
+        "level": "none",
+        "proofs": false,
+        "run": "failed",
+        "stale": false
+      },
+      "after": {
+        "allowEdit": true
+      }
+    },
+    {
+      "input": {
+        "applied": false,
+        "approved": true,
+        "level": "none",
+        "proofs": false,
+        "run": "failed",
+        "stale": true
+      },
+      "after": {
+        "allowEdit": true
+      }
+    },
+    {
+      "input": {
+        "applied": false,
+        "approved": true,
+        "level": "none",
+        "proofs": true,
+        "run": "none",
+        "stale": false
+      },
+      "after": {
+        "allowEdit": true
+      }
+    },
+    {
+      "input": {
+        "applied": false,
+        "approved": true,
+        "level": "none",
+        "proofs": true,
+        "run": "none",
+        "stale": true
+      },
+      "after": {
+        "allowEdit": true
+      }
+    },
+    {
+      "input": {
+        "applied": false,
+        "approved": true,
+        "level": "none",
+        "proofs": true,
+        "run": "ok",
+        "stale": false
+      },
+      "after": {
+        "allowEdit": true
+      }
+    },
+    {
+      "input": {
+        "applied": false,
+        "approved": true,
+        "level": "none",
+        "proofs": true,
+        "run": "ok",
+        "stale": true
+      },
+      "after": {
+        "allowEdit": true
+      }
+    },
+    {
+      "input": {
+        "applied": false,
+        "approved": true,
+        "level": "none",
+        "proofs": true,
+        "run": "failed",
+        "stale": false
+      },
+      "after": {
+        "allowEdit": true
+      }
+    },
+    {
+      "input": {
+        "applied": false,
+        "approved": true,
+        "level": "none",
+        "proofs": true,
+        "run": "failed",
+        "stale": true
+      },
+      "after": {
+        "allowEdit": true
+      }
+    },
+    {
+      "input": {
+        "applied": true,
+        "approved": false,
+        "level": "required",
+        "proofs": false,
+        "run": "none",
+        "stale": false
+      },
+      "after": {
+        "allowEdit": false
+      }
+    },
+    {
+      "input": {
+        "applied": true,
+        "approved": false,
+        "level": "required",
+        "proofs": false,
+        "run": "none",
+        "stale": true
+      },
+      "after": {
+        "allowEdit": false
+      }
+    },
+    {
+      "input": {
+        "applied": true,
+        "approved": false,
+        "level": "required",
+        "proofs": false,
+        "run": "ok",
+        "stale": false
+      },
+      "after": {
+        "allowEdit": false
+      }
+    },
+    {
+      "input": {
+        "applied": true,
+        "approved": false,
+        "level": "required",
+        "proofs": false,
+        "run": "ok",
+        "stale": true
+      },
+      "after": {
+        "allowEdit": false
+      }
+    },
+    {
+      "input": {
+        "applied": true,
+        "approved": false,
+        "level": "required",
+        "proofs": false,
+        "run": "failed",
+        "stale": false
+      },
+      "after": {
+        "allowEdit": false
+      }
+    },
+    {
+      "input": {
+        "applied": true,
+        "approved": false,
+        "level": "required",
+        "proofs": false,
+        "run": "failed",
+        "stale": true
+      },
+      "after": {
+        "allowEdit": false
+      }
+    },
+    {
+      "input": {
+        "applied": true,
+        "approved": false,
+        "level": "required",
+        "proofs": true,
+        "run": "none",
+        "stale": false
+      },
+      "after": {
+        "allowEdit": false
+      }
+    },
+    {
+      "input": {
+        "applied": true,
+        "approved": false,
+        "level": "required",
+        "proofs": true,
+        "run": "none",
+        "stale": true
+      },
+      "after": {
+        "allowEdit": false
+      }
+    },
+    {
+      "input": {
+        "applied": true,
+        "approved": false,
+        "level": "required",
+        "proofs": true,
+        "run": "ok",
+        "stale": false
+      },
+      "after": {
+        "allowEdit": false
+      }
+    },
+    {
+      "input": {
+        "applied": true,
+        "approved": false,
+        "level": "required",
+        "proofs": true,
+        "run": "ok",
+        "stale": true
+      },
+      "after": {
+        "allowEdit": false
+      }
+    },
+    {
+      "input": {
+        "applied": true,
+        "approved": false,
+        "level": "required",
+        "proofs": true,
+        "run": "failed",
+        "stale": false
+      },
+      "after": {
+        "allowEdit": false
+      }
+    },
+    {
+      "input": {
+        "applied": true,
+        "approved": false,
+        "level": "required",
+        "proofs": true,
+        "run": "failed",
+        "stale": true
+      },
+      "after": {
+        "allowEdit": false
+      }
+    },
+    {
+      "input": {
+        "applied": true,
+        "approved": false,
+        "level": "warn",
+        "proofs": false,
+        "run": "none",
+        "stale": false
+      },
+      "after": {
+        "allowEdit": false
+      }
+    },
+    {
+      "input": {
+        "applied": true,
+        "approved": false,
+        "level": "warn",
+        "proofs": false,
+        "run": "none",
+        "stale": true
+      },
+      "after": {
+        "allowEdit": false
+      }
+    },
+    {
+      "input": {
+        "applied": true,
+        "approved": false,
+        "level": "warn",
+        "proofs": false,
+        "run": "ok",
+        "stale": false
+      },
+      "after": {
+        "allowEdit": false
+      }
+    },
+    {
+      "input": {
+        "applied": true,
+        "approved": false,
+        "level": "warn",
+        "proofs": false,
+        "run": "ok",
+        "stale": true
+      },
+      "after": {
+        "allowEdit": false
+      }
+    },
+    {
+      "input": {
+        "applied": true,
+        "approved": false,
+        "level": "warn",
+        "proofs": false,
+        "run": "failed",
+        "stale": false
+      },
+      "after": {
+        "allowEdit": false
+      }
+    },
+    {
+      "input": {
+        "applied": true,
+        "approved": false,
+        "level": "warn",
+        "proofs": false,
+        "run": "failed",
+        "stale": true
+      },
+      "after": {
+        "allowEdit": false
+      }
+    },
+    {
+      "input": {
+        "applied": true,
+        "approved": false,
+        "level": "warn",
+        "proofs": true,
+        "run": "none",
+        "stale": false
+      },
+      "after": {
+        "allowEdit": false
+      }
+    },
+    {
+      "input": {
+        "applied": true,
+        "approved": false,
+        "level": "warn",
+        "proofs": true,
+        "run": "none",
+        "stale": true
+      },
+      "after": {
+        "allowEdit": false
+      }
+    },
+    {
+      "input": {
+        "applied": true,
+        "approved": false,
+        "level": "warn",
+        "proofs": true,
+        "run": "ok",
+        "stale": false
+      },
+      "after": {
+        "allowEdit": false
+      }
+    },
+    {
+      "input": {
+        "applied": true,
+        "approved": false,
+        "level": "warn",
+        "proofs": true,
+        "run": "ok",
+        "stale": true
+      },
+      "after": {
+        "allowEdit": false
+      }
+    },
+    {
+      "input": {
+        "applied": true,
+        "approved": false,
+        "level": "warn",
+        "proofs": true,
+        "run": "failed",
+        "stale": false
+      },
+      "after": {
+        "allowEdit": false
+      }
+    },
+    {
+      "input": {
+        "applied": true,
+        "approved": false,
+        "level": "warn",
+        "proofs": true,
+        "run": "failed",
+        "stale": true
+      },
+      "after": {
+        "allowEdit": false
+      }
+    },
+    {
+      "input": {
+        "applied": true,
+        "approved": false,
+        "level": "none",
+        "proofs": false,
+        "run": "none",
+        "stale": false
+      },
+      "after": {
+        "allowEdit": false
+      }
+    },
+    {
+      "input": {
+        "applied": true,
+        "approved": false,
+        "level": "none",
+        "proofs": false,
+        "run": "none",
+        "stale": true
+      },
+      "after": {
+        "allowEdit": false
+      }
+    },
+    {
+      "input": {
+        "applied": true,
+        "approved": false,
+        "level": "none",
+        "proofs": false,
+        "run": "ok",
+        "stale": false
+      },
+      "after": {
+        "allowEdit": false
+      }
+    },
+    {
+      "input": {
+        "applied": true,
+        "approved": false,
+        "level": "none",
+        "proofs": false,
+        "run": "ok",
+        "stale": true
+      },
+      "after": {
+        "allowEdit": false
+      }
+    },
+    {
+      "input": {
+        "applied": true,
+        "approved": false,
+        "level": "none",
+        "proofs": false,
+        "run": "failed",
+        "stale": false
+      },
+      "after": {
+        "allowEdit": false
+      }
+    },
+    {
+      "input": {
+        "applied": true,
+        "approved": false,
+        "level": "none",
+        "proofs": false,
+        "run": "failed",
+        "stale": true
+      },
+      "after": {
+        "allowEdit": false
+      }
+    },
+    {
+      "input": {
+        "applied": true,
+        "approved": false,
+        "level": "none",
+        "proofs": true,
+        "run": "none",
+        "stale": false
+      },
+      "after": {
+        "allowEdit": false
+      }
+    },
+    {
+      "input": {
+        "applied": true,
+        "approved": false,
+        "level": "none",
+        "proofs": true,
+        "run": "none",
+        "stale": true
+      },
+      "after": {
+        "allowEdit": false
+      }
+    },
+    {
+      "input": {
+        "applied": true,
+        "approved": false,
+        "level": "none",
+        "proofs": true,
+        "run": "ok",
+        "stale": false
+      },
+      "after": {
+        "allowEdit": false
+      }
+    },
+    {
+      "input": {
+        "applied": true,
+        "approved": false,
+        "level": "none",
+        "proofs": true,
+        "run": "ok",
+        "stale": true
+      },
+      "after": {
+        "allowEdit": false
+      }
+    },
+    {
+      "input": {
+        "applied": true,
+        "approved": false,
+        "level": "none",
+        "proofs": true,
+        "run": "failed",
+        "stale": false
+      },
+      "after": {
+        "allowEdit": false
+      }
+    },
+    {
+      "input": {
+        "applied": true,
+        "approved": false,
+        "level": "none",
+        "proofs": true,
+        "run": "failed",
+        "stale": true
+      },
+      "after": {
+        "allowEdit": false
+      }
+    },
+    {
+      "input": {
+        "applied": true,
+        "approved": true,
+        "level": "required",
+        "proofs": false,
+        "run": "none",
+        "stale": false
+      },
+      "after": {
+        "allowEdit": false
+      }
+    },
+    {
+      "input": {
+        "applied": true,
+        "approved": true,
+        "level": "required",
+        "proofs": false,
+        "run": "none",
+        "stale": true
+      },
+      "after": {
+        "allowEdit": false
+      }
+    },
+    {
+      "input": {
+        "applied": true,
+        "approved": true,
+        "level": "required",
+        "proofs": false,
+        "run": "ok",
+        "stale": false
+      },
+      "after": {
+        "allowEdit": false
+      }
+    },
+    {
+      "input": {
+        "applied": true,
+        "approved": true,
+        "level": "required",
+        "proofs": false,
+        "run": "ok",
+        "stale": true
+      },
+      "after": {
+        "allowEdit": false
+      }
+    },
+    {
+      "input": {
+        "applied": true,
+        "approved": true,
+        "level": "required",
+        "proofs": false,
+        "run": "failed",
+        "stale": false
+      },
+      "after": {
+        "allowEdit": false
+      }
+    },
+    {
+      "input": {
+        "applied": true,
+        "approved": true,
+        "level": "required",
+        "proofs": false,
+        "run": "failed",
+        "stale": true
+      },
+      "after": {
+        "allowEdit": false
+      }
+    },
+    {
+      "input": {
+        "applied": true,
+        "approved": true,
+        "level": "required",
+        "proofs": true,
+        "run": "none",
+        "stale": false
+      },
+      "after": {
+        "allowEdit": false
+      }
+    },
+    {
+      "input": {
+        "applied": true,
+        "approved": true,
+        "level": "required",
+        "proofs": true,
+        "run": "none",
+        "stale": true
+      },
+      "after": {
+        "allowEdit": false
+      }
+    },
+    {
+      "input": {
+        "applied": true,
+        "approved": true,
+        "level": "required",
+        "proofs": true,
+        "run": "ok",
+        "stale": false
+      },
+      "after": {
+        "allowEdit": false
+      }
+    },
+    {
+      "input": {
+        "applied": true,
+        "approved": true,
+        "level": "required",
+        "proofs": true,
+        "run": "ok",
+        "stale": true
+      },
+      "after": {
+        "allowEdit": false
+      }
+    },
+    {
+      "input": {
+        "applied": true,
+        "approved": true,
+        "level": "required",
+        "proofs": true,
+        "run": "failed",
+        "stale": false
+      },
+      "after": {
+        "allowEdit": false
+      }
+    },
+    {
+      "input": {
+        "applied": true,
+        "approved": true,
+        "level": "required",
+        "proofs": true,
+        "run": "failed",
+        "stale": true
+      },
+      "after": {
+        "allowEdit": false
+      }
+    },
+    {
+      "input": {
+        "applied": true,
+        "approved": true,
+        "level": "warn",
+        "proofs": false,
+        "run": "none",
+        "stale": false
+      },
+      "after": {
+        "allowEdit": false
+      }
+    },
+    {
+      "input": {
+        "applied": true,
+        "approved": true,
+        "level": "warn",
+        "proofs": false,
+        "run": "none",
+        "stale": true
+      },
+      "after": {
+        "allowEdit": false
+      }
+    },
+    {
+      "input": {
+        "applied": true,
+        "approved": true,
+        "level": "warn",
+        "proofs": false,
+        "run": "ok",
+        "stale": false
+      },
+      "after": {
+        "allowEdit": false
+      }
+    },
+    {
+      "input": {
+        "applied": true,
+        "approved": true,
+        "level": "warn",
+        "proofs": false,
+        "run": "ok",
+        "stale": true
+      },
+      "after": {
+        "allowEdit": false
+      }
+    },
+    {
+      "input": {
+        "applied": true,
+        "approved": true,
+        "level": "warn",
+        "proofs": false,
+        "run": "failed",
+        "stale": false
+      },
+      "after": {
+        "allowEdit": false
+      }
+    },
+    {
+      "input": {
+        "applied": true,
+        "approved": true,
+        "level": "warn",
+        "proofs": false,
+        "run": "failed",
+        "stale": true
+      },
+      "after": {
+        "allowEdit": false
+      }
+    },
+    {
+      "input": {
+        "applied": true,
+        "approved": true,
+        "level": "warn",
+        "proofs": true,
+        "run": "none",
+        "stale": false
+      },
+      "after": {
+        "allowEdit": false
+      }
+    },
+    {
+      "input": {
+        "applied": true,
+        "approved": true,
+        "level": "warn",
+        "proofs": true,
+        "run": "none",
+        "stale": true
+      },
+      "after": {
+        "allowEdit": false
+      }
+    },
+    {
+      "input": {
+        "applied": true,
+        "approved": true,
+        "level": "warn",
+        "proofs": true,
+        "run": "ok",
+        "stale": false
+      },
+      "after": {
+        "allowEdit": false
+      }
+    },
+    {
+      "input": {
+        "applied": true,
+        "approved": true,
+        "level": "warn",
+        "proofs": true,
+        "run": "ok",
+        "stale": true
+      },
+      "after": {
+        "allowEdit": false
+      }
+    },
+    {
+      "input": {
+        "applied": true,
+        "approved": true,
+        "level": "warn",
+        "proofs": true,
+        "run": "failed",
+        "stale": false
+      },
+      "after": {
+        "allowEdit": false
+      }
+    },
+    {
+      "input": {
+        "applied": true,
+        "approved": true,
+        "level": "warn",
+        "proofs": true,
+        "run": "failed",
+        "stale": true
+      },
+      "after": {
+        "allowEdit": false
+      }
+    },
+    {
+      "input": {
+        "applied": true,
+        "approved": true,
+        "level": "none",
+        "proofs": false,
+        "run": "none",
+        "stale": false
+      },
+      "after": {
+        "allowEdit": false
+      }
+    },
+    {
+      "input": {
+        "applied": true,
+        "approved": true,
+        "level": "none",
+        "proofs": false,
+        "run": "none",
+        "stale": true
+      },
+      "after": {
+        "allowEdit": false
+      }
+    },
+    {
+      "input": {
+        "applied": true,
+        "approved": true,
+        "level": "none",
+        "proofs": false,
+        "run": "ok",
+        "stale": false
+      },
+      "after": {
+        "allowEdit": false
+      }
+    },
+    {
+      "input": {
+        "applied": true,
+        "approved": true,
+        "level": "none",
+        "proofs": false,
+        "run": "ok",
+        "stale": true
+      },
+      "after": {
+        "allowEdit": false
+      }
+    },
+    {
+      "input": {
+        "applied": true,
+        "approved": true,
+        "level": "none",
+        "proofs": false,
+        "run": "failed",
+        "stale": false
+      },
+      "after": {
+        "allowEdit": false
+      }
+    },
+    {
+      "input": {
+        "applied": true,
+        "approved": true,
+        "level": "none",
+        "proofs": false,
+        "run": "failed",
+        "stale": true
+      },
+      "after": {
+        "allowEdit": false
+      }
+    },
+    {
+      "input": {
+        "applied": true,
+        "approved": true,
+        "level": "none",
+        "proofs": true,
+        "run": "none",
+        "stale": false
+      },
+      "after": {
+        "allowEdit": false
+      }
+    },
+    {
+      "input": {
+        "applied": true,
+        "approved": true,
+        "level": "none",
+        "proofs": true,
+        "run": "none",
+        "stale": true
+      },
+      "after": {
+        "allowEdit": false
+      }
+    },
+    {
+      "input": {
+        "applied": true,
+        "approved": true,
+        "level": "none",
+        "proofs": true,
+        "run": "ok",
+        "stale": false
+      },
+      "after": {
+        "allowEdit": false
+      }
+    },
+    {
+      "input": {
+        "applied": true,
+        "approved": true,
+        "level": "none",
+        "proofs": true,
+        "run": "ok",
+        "stale": true
+      },
+      "after": {
+        "allowEdit": false
+      }
+    },
+    {
+      "input": {
+        "applied": true,
+        "approved": true,
+        "level": "none",
+        "proofs": true,
+        "run": "failed",
+        "stale": false
+      },
+      "after": {
+        "allowEdit": false
+      }
+    },
+    {
+      "input": {
+        "applied": true,
+        "approved": true,
+        "level": "none",
+        "proofs": true,
+        "run": "failed",
+        "stale": true
+      },
+      "after": {
+        "allowEdit": false
+      }
+    }
+  ]
+}

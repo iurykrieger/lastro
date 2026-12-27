@@ -1,0 +1,5 @@
+{
+  "name": "wasm_loader",
+  "module": "./sdks/typescript/subjects/wasm.mjs",
+  "export": "wasmLoader"
+}

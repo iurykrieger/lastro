@@ -1,0 +1,5 @@
+{
+  "name": "ui_quotes",
+  "module": "./sdks/typescript/subjects/ui.mjs",
+  "export": "uiQuotes"
+}

@@ -4,7 +4,7 @@ namespace Lastro;
 /// Intent kinds (P-025), as the TS SDK's kinds.ts: a fixed list Lastro defines, the same in every SDK. Each kind
 /// requires one type of demonstration; an intent's required demonstrations are the union of what its kinds require.
 /// How each demonstration is built is the repository's own business, written in its guides folder
-/// (<c>docs/demonstrations/</c> by default, <c>.lastro/config.json</c> <c>demonstrations.guides</c> otherwise).
+/// (<c>docs/demonstrations/</c> by default, <c>.lastro.yaml</c> <c>demonstrations.guides</c> otherwise).
 /// </summary>
 public static class IntentKinds
 {

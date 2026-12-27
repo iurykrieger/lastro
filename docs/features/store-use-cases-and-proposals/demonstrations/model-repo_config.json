@@ -1,0 +1,7 @@
+{
+  "model": "repo_config",
+  "fields": {
+    "in.part": "enum[\"yaml\",\"subjects\",\"lastro-untracked\"]",
+    "out.holds": "bool"
+  }
+}

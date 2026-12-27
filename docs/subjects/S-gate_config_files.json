@@ -1,0 +1,5 @@
+{
+  "name": "gate_config_files",
+  "module": "./plugins/lastro/subjects/config.mjs",
+  "export": "gateConfigFiles"
+}

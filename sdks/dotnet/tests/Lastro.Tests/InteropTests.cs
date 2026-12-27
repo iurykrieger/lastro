@@ -688,6 +688,7 @@ public class InteropTests
         Assert.Equal("approved", Text(Node(a, "status", "P-shipping-fee").Body["proposal"]!.AsObject(), "status"));
 
         var b = Workspace();
+        File.Copy(Path.Combine(a, ".lastro.yaml"), Path.Combine(b, ".lastro.yaml"), true);
         foreach (var f in new[] { ".lastro", "docs" }.Where(d => Directory.Exists(Path.Combine(a, d))).SelectMany(d => Directory.GetFiles(Path.Combine(a, d), "*", SearchOption.AllDirectories)))
         {
             var to = Path.Combine(b, Path.GetRelativePath(a, f));
@@ -735,7 +736,7 @@ public class InteropTests
     }
 
     /// <summary>P-025: the .NET CLI amends an intent's kinds (D1), and both CLIs hand the agent the same kinds, required
-    /// demonstrations and guides, read from the folder .lastro/config.json names.</summary>
+    /// demonstrations and guides, read from the folder .lastro.yaml names.</summary>
     [SkippableFact]
     public async Task BothClisHandOverKindsAndGuides()
     {
@@ -757,9 +758,7 @@ public class InteropTests
         var saved = JsonNode.Parse(File.ReadAllText(Path.Combine(a, ".lastro", "proposals", "P-shipping-fee.json")))!;
         Assert.Equal("""["ui","logic"]""", saved["intents"]![0]!["kinds"]!.ToJsonString());
         Assert.Equal("approved", Text(Node(a, "status", "P-shipping-fee").Body["proposal"]!.AsObject(), "status"));
-        var config = JsonNode.Parse(File.ReadAllText(Path.Combine(a, ".lastro", "config.json")))!;
-        config["demonstrations"] = new JsonObject { ["guides"] = "guides" };
-        File.WriteAllText(Path.Combine(a, ".lastro", "config.json"), config.ToJsonString());
+        File.AppendAllText(Path.Combine(a, ".lastro.yaml"), "demonstrations:\n  guides: guides\n");
         Directory.CreateDirectory(Path.Combine(a, "guides"));
         File.WriteAllText(Path.Combine(a, "guides", "D-examples.md"), "# Examples\nA table of inputs.");
         var b = Workspace();

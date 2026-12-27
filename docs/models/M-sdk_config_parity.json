@@ -1,0 +1,23 @@
+{
+  "name": "sdk_config_parity",
+  "inputs": {
+    "case": {
+      "type": "enum",
+      "values": [
+        "empty",
+        "full",
+        "unknown-key",
+        "bad-value",
+        "bad-yaml"
+      ]
+    }
+  },
+  "outputs": {
+    "goSame": {
+      "type": "bool"
+    },
+    "dotnetSame": {
+      "type": "bool"
+    }
+  }
+}

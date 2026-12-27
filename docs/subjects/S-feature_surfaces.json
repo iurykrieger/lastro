@@ -1,0 +1,5 @@
+{
+  "name": "feature_surfaces",
+  "module": "./sdks/typescript/subjects/runtime.mjs",
+  "export": "featureSurfaces"
+}

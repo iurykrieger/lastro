@@ -1,0 +1,9 @@
+{
+  "model": "plugin_activation",
+  "fields": {
+    "in.maxIterations": "enum[\"absent\",\"three\"]",
+    "in.pluginKey": "enum[\"absent\",\"present\",\"disabled\"]",
+    "out.active": "bool",
+    "out.maxIterations": "int[0..9]"
+  }
+}

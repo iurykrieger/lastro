@@ -3,23 +3,29 @@
 //   npm run build -w lastro && node apps/docs/scripts/outputs.mjs
 // test/walkthrough.test.mjs and plugins/lastro/test check that the docs still match.
 import { spawnSync } from "node:child_process";
-import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { appendFileSync, copyFileSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = join(here, "..", "..", "..");
 const example = join(here, "..", "examples", "shipping");
 const cli = join(repo, "sdks", "typescript", "dist", "src", "cli.js");
-const { handle } = await import(join(repo, "plugins", "lastro", "scripts", "lastro-plugin.mjs"));
-const { loadWorkspace, renderBoard, snapshot } = await import(join(repo, "plugins", "lastro", "scripts", "lib.mjs"));
+const { handle } = await import(pathToFileURL(join(repo, "plugins", "lastro", "scripts", "lastro-plugin.mjs")).href);
+const { loadWorkspace, renderBoard, snapshot } = await import(pathToFileURL(join(repo, "plugins", "lastro", "scripts", "lib.mjs")).href);
 
 const dir = mkdtempSync(join(tmpdir(), "lastro-docs-"));
 for (const f of ["model.json", "prose.md", "shipping.mjs", "shipping-buggy.mjs"]) copyFileSync(join(example, f), join(dir, f));
 const env = { ...process.env };
 delete env.ANTHROPIC_API_KEY;
-const short = (s) => s.split(dir).join("/home/you/shop").split(`node ${cli}`).join("lastro");
+// On Windows the paths come JSON-escaped with backslashes: they read as the same POSIX paths.
+const short = (s) =>
+  s
+    .split(JSON.stringify(dir).slice(1, -1)).join("/home/you/shop")
+    .split(dir).join("/home/you/shop")
+    .replace(/\/home\/you\/shop((?:\\\\[^"\\\s]+)+)/g, (_, rest) => "/home/you/shop" + rest.split("\\\\").join("/"))
+    .split(`node ${cli}`).join("lastro");
 const run = (...args) => {
   const r = spawnSync(process.execPath, [cli, ...args], { cwd: dir, env, encoding: "utf8" });
   return { code: r.status, text: short(r.stdout.trim()), body: JSON.parse(r.stdout) };
@@ -58,10 +64,10 @@ const pdir = mkdtempSync(join(tmpdir(), "lastro-docs-plugin-"));
 for (const f of ["model.json", "shipping.mjs", "shipping-buggy.mjs"]) copyFileSync(join(example, f), join(pdir, f));
 mkdirSync(join(pdir, "docs", "proposals"), { recursive: true });
 copyFileSync(join(example, "prose.md"), join(pdir, "docs", "proposals", "P-shipping-fee.md"));
-mkdirSync(join(pdir, ".lastro"), { recursive: true });
-writeFileSync(join(pdir, ".lastro", "plugin.json"), JSON.stringify({ cli: `node ${cli}`, prove: "./shipping-buggy.mjs" }));
 const prun = (...args) => JSON.parse(spawnSync(process.execPath, [cli, ...args], { cwd: pdir, env, encoding: "utf8" }).stdout);
 prun("init", "--model", "model.json");
+// The plugin acts where .lastro.yaml has a plugin key.
+appendFileSync(join(pdir, ".lastro.yaml"), `plugin:\n  cli: ${JSON.stringify(`node ${cli}`)}\n  prove: ./shipping-buggy.mjs\n`);
 r = prun("propose", "docs/proposals/P-shipping-fee.md", "--as", "ana");
 copyFileSync(join(example, "answers", "propose.json"), r.answer);
 prun("propose", "docs/proposals/P-shipping-fee.md", "--as", "ana");

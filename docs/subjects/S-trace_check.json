@@ -1,0 +1,5 @@
+{
+  "name": "trace_check",
+  "module": "./sdks/typescript/subjects/pipeline.mjs",
+  "export": "traceCheck"
+}

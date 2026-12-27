@@ -1,0 +1,8 @@
+{
+  "model": "sdk_config_parity",
+  "fields": {
+    "in.case": "enum[\"empty\",\"full\",\"unknown-key\",\"bad-value\",\"bad-yaml\"]",
+    "out.dotnetSame": "bool",
+    "out.goSame": "bool"
+  }
+}

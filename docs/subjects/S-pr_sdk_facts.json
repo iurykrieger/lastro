@@ -1,0 +1,5 @@
+{
+  "name": "pr_sdk_facts",
+  "module": "./sdks/typescript/subjects/demonstrate.mjs",
+  "export": "sdkFacts"
+}

@@ -1,0 +1,5 @@
+{
+  "name": "gh_resolution",
+  "module": "./sdks/typescript/subjects/reviewer.mjs",
+  "export": "ghResolution"
+}

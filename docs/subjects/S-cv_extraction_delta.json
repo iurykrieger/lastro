@@ -1,0 +1,5 @@
+{
+  "name": "cv_extraction_delta",
+  "module": "./apps/review/subjects/conversation.mjs",
+  "export": "cvExtractionDelta"
+}

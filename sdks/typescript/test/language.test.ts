@@ -52,7 +52,7 @@ test("init --language and config language write the setting; the CLI answers in 
   const init = await cli(["init", "--dir", dir, "--language", "pt-br"]);
   assert.equal(init.code, 0);
   assert.equal(init.body.language, "pt-BR");
-  assert.equal(JSON.parse(readFileSync(join(dir, "config.json"), "utf8")).language, "pt-BR");
+  assert.match(readFileSync(join(dir, "..", ".lastro.yaml"), "utf8"), /^language: pt-BR$/m);
   const missing = await cli(["status", "P-404", "--dir", dir]);
   assert.deepEqual(missing, { code: 2, body: { error: "a proposta P-404 não existe" } });
   const set = await cli(["config", "language", "en-US", "--dir", dir]);
@@ -70,15 +70,14 @@ test("an unshipped language adds the fallback warning to every answer", async ()
   assert.deepEqual(set.body.warnings, ["Lastro does not ship es-ES: its own texts are in en-US, and the AI steps still write in es-ES."]);
 });
 
-test("setting the language keeps every other key of config.json, and the workspace reads it back", () => {
+test("setting the language keeps every other line of .lastro.yaml, and the workspace reads it back", () => {
   const dir = workspace();
   const ws = openWorkspace(dir);
-  ws.writeConfig({ models: {}, subjects: {}, review: { approvals: 2, submitterCanApprove: false } });
-  writeFileSync(join(dir, "config.json"), JSON.stringify({ ...JSON.parse(readFileSync(join(dir, "config.json"), "utf8")), extra: { kept: true } }));
+  const yaml = "# ours\nreview:\n  approvals: 2 # two people\n  submitterCanApprove: false\n";
+  writeFileSync(join(dir, "..", ".lastro.yaml"), yaml);
   ws.setLanguage("pt-BR");
-  const raw = JSON.parse(readFileSync(join(dir, "config.json"), "utf8"));
-  assert.deepEqual(raw.extra, { kept: true });
-  assert.equal(raw.review.approvals, 2);
+  assert.equal(readFileSync(join(dir, "..", ".lastro.yaml"), "utf8"), yaml + "language: pt-BR\n");
+  assert.equal(ws.config().review.approvals, 2);
   assert.equal(ws.config().language, "pt-BR");
   assert.equal(ws.language().texts, "pt-BR");
 });

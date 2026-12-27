@@ -1,0 +1,5 @@
+{
+  "name": "reference_screenshot",
+  "module": "./sdks/typescript/subjects/runtime.mjs",
+  "export": "referenceScreenshot"
+}

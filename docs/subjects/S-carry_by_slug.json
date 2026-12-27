@@ -1,0 +1,5 @@
+{
+  "name": "carry_by_slug",
+  "module": "./sdks/typescript/subjects/proposals.mjs",
+  "export": "carryBySlug"
+}

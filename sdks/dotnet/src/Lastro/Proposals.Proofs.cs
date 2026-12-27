@@ -623,19 +623,25 @@ public static partial class Proposals
         return next;
     }
 
-    public static Applied Apply(Proposal p, IReadOnlyList<Feature> features)
+    /// <summary>
+    /// Applies p under an enforcement level: required needs every proof passed; warn needs a run but lets failures through;
+    /// none needs no proofs. A proof that had not passed joins its feature as pending.
+    /// </summary>
+    public static Applied Apply(Proposal p, IReadOnlyList<Feature> features, string enforcement = "required")
     {
         var problems = new List<string>();
         if (!IsApproved(p)) problems.Add($"{p.Id} is not approved");
         if (BaselineOf(features) != p.Baseline) problems.Add($"the features changed since {p.Id} was extracted: run propose again");
-        if (p.LastRun is null) problems.Add($"{p.Id} has not been proved: run prove first");
-        else
+        var unpassed = p.Proofs.Where(x => x.Status != "passed").Select(x => x.Id).Concat(p.LastRun?.Regressions ?? []).ToList();
+        if (enforcement != "none" && p.LastRun is null) problems.Add($"{p.Id} has not been proved: run prove first");
+        else if (enforcement == "required" && p.LastRun is not null)
         {
             var blocking = BlockingOf(p);
             if (blocking.Count > 0 || p.LastRun.EnginesAgree == false) problems.Add(LastRunProblem(p, blocking));
         }
-        foreach (var pr in p.Proofs)
-            if (pr.Status != "passed") problems.Add($"{pr.Id} is {pr.Status}");
+        if (enforcement == "required")
+            foreach (var pr in p.Proofs)
+                if (pr.Status != "passed") problems.Add($"{pr.Id} is {pr.Status}");
         var due = DueOf(p);
         foreach (var i in due.ChangesRequested) problems.Add($"{i}: a reviewer requested changes after looking at its snapshots");
         foreach (var i in due.Signoffs) problems.Add($"{i} waits for its sign-off");
@@ -645,9 +651,19 @@ public static partial class Proposals
         var o = LastroJson.Clone(features.ToList());
         var written = new List<string>();
         var removed = new List<string>();
+        // A proof that had not passed joins as pending: not proved and not a regression until `prove --features` passes it.
+        ProofEntry Joined(ProofEntry x)
+        {
+            var c = LastroJson.Clone(x);
+            if (c.Status == "passed") return c;
+            c.Status = "pending";
+            c.Verdict = null;
+            c.Evidence = null;
+            return c;
+        }
         void Attach(Feature u)
         {
-            u.Proofs = u.Proofs.Where(x => !sup.Contains(x.Id)).Concat(p.Proofs.Where(x => x.Feature == u.Id).Select(LastroJson.Clone)).ToList();
+            u.Proofs = u.Proofs.Where(x => !sup.Contains(x.Id)).Concat(p.Proofs.Where(x => x.Feature == u.Id).Select(Joined)).ToList();
             if (!u.History.Contains(p.Id)) u.History.Add(p.Id);
             written.Add(u.Id);
         }
@@ -694,7 +710,8 @@ public static partial class Proposals
         }
         var next = LastroJson.Clone(p);
         next.Status = "applied";
-        return new Applied(next, o, written, removed, BaselineOf(o));
+        if (unpassed.Count > 0) next.AppliedWith = new AppliedWith { Enforcement = enforcement, Unpassed = unpassed };
+        return new Applied(next, o, written, removed, BaselineOf(o), unpassed);
     }
 
     // -----------------------------------------------------------------------
@@ -751,6 +768,7 @@ public static partial class Proposals
             $"Status: **{p.Status}** · submitted by {p.SubmittedBy} · baseline `{p.Baseline}`{(p.Hash is not null ? $" · approval `{p.Hash}`" : "")}", "",
             p.Description, "",
         };
+        if (p.AppliedWith is not null) L.AddRange([.. p.AppliedWith.Lines(), ""]);
         var run = p.LastRun;
         var all = AllProofs(p, features);
         L.AddRange(["## Features", ""]);

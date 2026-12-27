@@ -1,0 +1,5 @@
+{
+  "name": "proposal_stage_of",
+  "module": "./apps/review/subjects/find.mjs",
+  "export": "proposalStageOf"
+}

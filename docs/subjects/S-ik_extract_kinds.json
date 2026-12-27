@@ -1,0 +1,5 @@
+{
+  "name": "ik_extract_kinds",
+  "module": "./sdks/typescript/subjects/kinds.mjs",
+  "export": "extractKinds"
+}

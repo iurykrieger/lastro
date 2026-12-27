@@ -13,8 +13,5 @@ obj/
 test-results/
 playwright-report/
 *.png
-# Lastro versions docs/ and .lastro/config.json; the rest of .lastro/ is this machine's work in progress (P-026).
-.lastro/*
-!.lastro/config.json
-# The plugin's switch for this repository (the plugin gates its own development)
-!.lastro/plugin.json
+# Lastro versions .lastro.yaml and docs/; .lastro/ is this machine's work in progress.
+.lastro/

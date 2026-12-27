@@ -1,0 +1,5 @@
+{
+  "name": "cd_csv_diff",
+  "module": "./apps/review/subjects/compose.mjs",
+  "export": "csvDiff"
+}

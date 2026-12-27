@@ -1,0 +1,5 @@
+{
+  "name": "proof_join",
+  "module": "./sdks/typescript/subjects/feature-proofs.mjs",
+  "export": "proofJoin"
+}

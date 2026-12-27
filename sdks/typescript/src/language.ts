@@ -1,7 +1,7 @@
 /**
  * The project's language (P-013, F-079).
  *
- * `.lastro/config.json` holds a BCP 47 tag under `language`; without it the language is en-US. Lastro's own texts
+ * `.lastro.yaml` holds a BCP 47 tag under `language`; without it the language is en-US. Lastro's own texts
  * (the review app, the plugin's review, the board, the CLI's human-readable messages) ship in en-US and pt-BR; any
  * other tag falls back to en-US for those texts, with a warning, while the AI steps still write in the tag asked for.
  *
@@ -130,7 +130,7 @@ export const CLI_MESSAGES: Record<Exclude<ShippedLanguage, "en-US">, Record<stri
     "{id} was written from prose; re-extract it with `lastro propose`": "{id} foi escrita a partir de prosa; extraia de novo com `lastro propose`",
     "Derivation raised decisions. Answer them with `lastro review {id} --as <name> answer <D> <option>`, review the intents they reopened, and run `lastro derive {id}` again.": "A derivação levantou decisões. Responda com `lastro review {id} --as <nome> answer <D> <opção>`, revise os intents que elas reabriram e rode `lastro derive {id}` de novo.",
     "The repository was cut to fit (see truncated). Bootstrap it one area at a time with --scope.": "O repositório foi cortado para caber (veja truncated). Faça o bootstrap uma área por vez com --scope.",
-    "no subject: pass the module under proof, or declare subjects in .lastro/config.json (lastro init --subject)": "nenhum subject: passe o módulo sob prova ou declare subjects em .lastro/config.json (lastro init --subject)",
+    "no subject: pass the module under proof, or declare subjects in docs/subjects (lastro init --subject)": "nenhum subject: passe o módulo sob prova ou declare subjects em docs/subjects (lastro init --subject)",
     "the review UI cannot start: {reason}": "a UI de revisão não pode iniciar: {reason}",
     "{id} not reviewed": "{id} não revisado",
     "{id} needs {n} more approval(s)": "{id} precisa de mais {n} aprovação(ões)",

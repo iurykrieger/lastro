@@ -1,0 +1,29 @@
+{
+  "name": "gate_config_files",
+  "inputs": {
+    "harness": {
+      "type": "enum",
+      "values": [
+        "claude",
+        "codex"
+      ]
+    },
+    "file": {
+      "type": "enum",
+      "values": [
+        "yaml",
+        "subject"
+      ]
+    }
+  },
+  "outputs": {
+    "decision": {
+      "type": "enum",
+      "values": [
+        "allow",
+        "ask",
+        "deny"
+      ]
+    }
+  }
+}

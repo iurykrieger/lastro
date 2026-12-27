@@ -11,7 +11,7 @@ namespace Lastro;
 public sealed record LanguageChoice(string Language, string Texts, string Ai, string? Warning = null);
 
 /// <summary>
-/// The project's language: <c>.lastro/config.json</c> holds a BCP 47 tag under <c>language</c>; without it the language
+/// The project's language: <c>.lastro.yaml</c> holds a BCP 47 tag under <c>language</c>; without it the language
 /// is en-US. Lastro's own texts ship in en-US and pt-BR; any other tag falls back to en-US for them, with a warning, while
 /// the AI steps still write in the tag asked for. The language never reaches ids, slugs, statuses, verdicts, JSON keys,
 /// commands, flags, LSL or hashes. A port of sdks/typescript/src/language.ts; <see cref="LlmPrompts.LanguageRule"/> and

@@ -47,7 +47,7 @@ public class LanguageTests
         var (code, init) = await Cli.Cli.RunAsync(["init", "--language", "pt-br", "--dir", dir]);
         Assert.Equal(0, code);
         Assert.Equal("pt-BR", init["language"]?.GetValue<string>());
-        Assert.Equal("pt-BR", JsonNode.Parse(File.ReadAllText(Path.Combine(dir, "config.json")))!["language"]!.GetValue<string>());
+        Assert.Contains("language: pt-BR", File.ReadAllText(Path.Combine(Path.GetDirectoryName(dir)!, ".lastro.yaml")));
         var (_, missing) = await Cli.Cli.RunAsync(["status", "P-404", "--dir", dir]);
         Assert.Equal("a proposta P-404 não existe", missing["error"]!.GetValue<string>());
         var (_, set) = await Cli.Cli.RunAsync(["config", "language", "en-US", "--dir", dir]);

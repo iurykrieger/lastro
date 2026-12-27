@@ -7,6 +7,7 @@ import { join } from "node:path";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { main } from "../dist/src/cli.js";
+import { readProjectConfig } from "../dist/src/config.js";
 
 const CLI = fileURLToPath(new URL("../dist/src/cli.js", import.meta.url));
 
@@ -73,7 +74,8 @@ export async function cliExits({ situation }) {
         else r = await c.cli("status");
       }
     }
-    const config = existsSync(join(c.dir, "config.json")) ? JSON.parse(readFileSync(join(c.dir, "config.json"), "utf8")) : undefined;
+    const yaml = join(c.root, ".lastro.yaml");
+    const config = existsSync(yaml) ? readProjectConfig(readFileSync(yaml, "utf8")).config : undefined;
     return {
       exit: r.code,
       json: !!r.body && typeof r.body === "object" && !Array.isArray(r.body),

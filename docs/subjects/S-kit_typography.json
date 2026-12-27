@@ -1,0 +1,5 @@
+{
+  "name": "kit_typography",
+  "module": "./apps/review/subjects/layout.mjs",
+  "export": "kitTypography"
+}

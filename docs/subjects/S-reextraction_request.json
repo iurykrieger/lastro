@@ -1,0 +1,5 @@
+{
+  "name": "reextraction_request",
+  "module": "./sdks/typescript/subjects/proposals.mjs",
+  "export": "reextractionRequest"
+}

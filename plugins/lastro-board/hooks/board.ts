@@ -4,7 +4,7 @@ import type { Board, IntentRow, Phase, ProofRow, Stage } from '../types'
 
 export type Files = {
   config?: string
-  /** The current proposal: the latest .lastro/proposals/<id>-<slug>.json that is not applied or closed. */
+  /** The current proposal's file (see currentOf). */
   proposal?: string
   /** .lastro/plugin/progress.jsonl: the last proof run's `prove --stream` events. */
   progress?: string
@@ -57,6 +57,19 @@ export const parse = (text: string | undefined): Json => {
 
 /** A proposal that still needs work: not applied, not closed. */
 export const isOpen = (p: Json) => !!p && p.status !== 'applied' && p.status !== 'closed'
+
+/** A proposal file in .lastro/proposals/: P-<slug>.json (P-<n>-<slug>.json in earlier workspaces). */
+export const isProposalFile = (name: string) => /^P-.+\.json$/.test(name)
+
+/**
+ * The proposal the board shows, as the plugin picks it (P-gate-any-implementing-proposal): among the open ones in file
+ * order, the last being implemented (approved, with proofs, its last run not passed), else the last open one. The mod
+ * cannot see a run made stale by a later edit, so a passed run counts as passed here.
+ */
+export function currentOf(proposals: Json[]): Json | undefined {
+  const open = proposals.filter(isOpen)
+  return open.findLast((p) => !!p.hash && (p.proofs ?? []).length > 0 && p.lastRun?.ok !== true) ?? open.at(-1)
+}
 
 const PASSING = new Set(['proved', 'evidenced'])
 

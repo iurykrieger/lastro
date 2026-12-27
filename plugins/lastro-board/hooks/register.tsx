@@ -8,7 +8,7 @@ import { atom, read, update } from 'claude-code'
 import type { EngineInterface, Register } from 'claude-code'
 
 import type { Board, ProofRow } from '../types'
-import { isOpen, isPassing, parse, readBoard, stageLine, summary, tr } from './board'
+import { currentOf, isPassing, isProposalFile, parse, readBoard, stageLine, summary, tr } from './board'
 import type { Files } from './board'
 
 const PANE = 'lastro-board'
@@ -48,7 +48,7 @@ async function readFile($: EngineInterface, dir: string, name: string): Promise<
   }
 }
 
-/** The current proposal's file and its stage log: the latest P-<n>-<slug>.json that is not applied or closed. */
+/** The current proposal's file and its stage log: the one currentOf picks among .lastro/proposals/P-*.json. */
 async function currentProposal($: EngineInterface, dir: string): Promise<{ proposal?: string; stages?: string }> {
   let names: string[]
   try {
@@ -57,12 +57,13 @@ async function currentProposal($: EngineInterface, dir: string): Promise<{ propo
   } catch {
     return {}
   }
-  const files = names.filter(n => /^P-\d+-.+\.json$/.test(n)).sort()
-  for (const f of files.reverse()) {
-    const text = await readFile($, dir, `proposals/${f}`)
-    if (isOpen(parse(text))) return { proposal: text, stages: names.includes(f.replace(/\.json$/, '.stages.jsonl')) ? await readFile($, dir, `proposals/${f.replace(/\.json$/, '.stages.jsonl')}`) : undefined }
-  }
-  return {}
+  const files = names.filter(isProposalFile).sort()
+  const texts = await Promise.all(files.map(f => readFile($, dir, `proposals/${f}`)))
+  const chosen = currentOf(texts.map(parse))
+  const i = chosen ? texts.findIndex(text => parse(text)?.id === chosen.id) : -1
+  if (i < 0) return {}
+  const stages = files[i].replace(/\.json$/, '.stages.jsonl')
+  return { proposal: texts[i], stages: names.includes(stages) ? await readFile($, dir, `proposals/${stages}`) : undefined }
 }
 
 /** What changed enough to say out loud. */

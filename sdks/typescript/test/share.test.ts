@@ -2,9 +2,13 @@
 // sdks/typescript/subjects/share.mjs; here, the phrases as people write them, and the edges.
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { approvesEverything, carryProposalReview, citesItem, proposalFromExtraction, reviewProposal, recordChatAnswer, type ProposeOut } from "../src/index.js";
 import { shareBase } from "../src/share.js";
 import { findBrowser } from "../src/ui/capture.js";
+
+// Read by the Go and .NET tests too.
+const phrases = JSON.parse(readFileSync(new URL("../../test/phrases.fixture.json", import.meta.url), "utf8")) as Record<"everything" | "notEverything" | "citesI01" | "doesNotCiteI01", string[]>;
 
 const intent = (slug: string, name: string) => ({ slug, name, description: `${name}.`, change: "add" as const, feature: "charge", provability: "formal" as const, beyondProofReason: "none" as const, quote: "Shipping.", replaces: [] });
 const extraction = (names: [string, string][]): ProposeOut => ({
@@ -18,14 +22,14 @@ const A: [string, string] = ["free-over-100", "Free over 100"];
 const B: [string, string] = ["members-free", "Members ship free"];
 
 test("chat: a phrase approves everything only when it says so, with no reservation and naming no id", () => {
-  for (const yes of ["intents aprovados", "Aprovo tudo", "tudo aprovado!", "todas as intents aprovadas", "aprovo os intents", "approve all", "I approve everything", "All approved"]) assert.ok(approvesEverything(yes), yes);
-  for (const no of ["ok", "ficou ótimo", "aprovado", "tudo certo", "não aprovo tudo", "aprovo tudo menos a I-02", "approve everything except I-02", "aprovo tudo, mas muda o nome", "aprovo a I-01", "don't approve everything", ""]) assert.ok(!approvesEverything(no), no);
+  for (const yes of phrases.everything) assert.ok(approvesEverything(yes), yes);
+  for (const no of phrases.notEverything) assert.ok(!approvesEverything(no), no);
 });
 
 test("chat: a phrase cites an intent by its id, in any common form, or by its whole name", () => {
   const p = propose([A, B]);
-  for (const yes of ["aprovo a I-01", "i1 ok", "I-1", "intent 1", "a intent 01 está boa", "aprovo Free over 100"]) assert.ok(citesItem(p, yes, "I-01"), yes);
-  for (const no of ["aprovo a I-02", "I-10", "aprovo 1", "free", "ok"]) assert.ok(!citesItem(p, no, "I-01"), no);
+  for (const yes of phrases.citesI01) assert.ok(citesItem(p, yes, "I-01"), yes);
+  for (const no of phrases.doesNotCiteI01) assert.ok(!citesItem(p, no, "I-01"), no);
 });
 
 test("chat: the phrase stays with the action, outside the hash, and every cited intent is needed", () => {

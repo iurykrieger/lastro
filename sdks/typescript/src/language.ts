@@ -134,6 +134,7 @@ export const CLI_MESSAGES: Record<Exclude<ShippedLanguage, "en-US">, Record<stri
     "the review UI cannot start: {reason}": "a UI de revisão não pode iniciar: {reason}",
     "no images: no Chrome, Edge or Chromium was found on this machine": "sem imagens: nenhum Chrome, Edge ou Chromium foi encontrado nesta máquina",
     "{n} image(s) missing: the browser could not draw them": "faltam {n} imagem(ns): o navegador não conseguiu desenhar",
+    "the phrase does not cite {what}: an answer in the chat counts only when it cites the intent or the decision, or says that it approves everything": "a frase não cita {what}: uma resposta no chat só vale quando cita a intent ou a decisão, ou diz que aprova tudo",
     "no images: {reason}": "sem imagens: {reason}",
     "{id} not reviewed": "{id} não revisado",
     "{id} needs {n} more approval(s)": "{id} precisa de mais {n} aprovação(ões)",

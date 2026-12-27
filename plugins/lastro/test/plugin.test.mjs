@@ -249,7 +249,7 @@ test("a new proposal opens in the review UI once; another command does not open 
     const url = `http://127.0.0.1:${ui.port}/#/proposals/P-shipping-fee`;
     assert.match(first.hookSpecificOutput.additionalContext, new RegExp(`^Lastro started the review UI for P-shipping-fee: ${url.replace(/[.?*+^$()[\]{}|/\\]/g, "\\$&")}`));
     assert.match(first.hookSpecificOutput.additionalContext, /browser built into your app/);
-    assert.match(first.hookSpecificOutput.additionalContext, /Do not ask the decisions or the intents in the chat/);
+    assert.match(first.hookSpecificOutput.additionalContext, /The user answers the decisions and the intents in the UI/);
     assert.doesNotMatch(first.hookSpecificOutput.additionalContext, /Show the user this review/);
     assert.match(first.systemMessage, /Review P-shipping-fee in the review UI: http:\/\/127\.0\.0\.1:/);
     // One line on who will be recorded as the reviewer, in the user's message and the agent's.
@@ -499,7 +499,7 @@ test("the review reads one item per line, grouped by feature, with the quote eac
   const out = handle("PostToolUse", { cwd: dir, tool_name: "Bash", tool_input: { command: "lastro status" } }, claude);
   assert.ok(out.hookSpecificOutput.additionalContext.includes(review));
   // Then one line on who will be recorded as the reviewer.
-  assert.ok(out.hookSpecificOutput.additionalContext.endsWith(`${review}\n\n${reviewerLine(loadWorkspace(dir))}`));
+  assert.ok(out.hookSpecificOutput.additionalContext.includes(`${review}\n\n${reviewerLine(loadWorkspace(dir))}\n\n`));
 
   lastro(dir, "review", "P-shipping-fee", "--as", "ana", "answer", "D1", "1");
   lastro(dir, "review", "P-shipping-fee", "--as", "ana", "approve", "I-01");

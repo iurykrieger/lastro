@@ -351,6 +351,8 @@ public sealed class Proposal
     public string? Language { get; set; }
     /// <summary>Reviewers who read it in translation (P-022). Outside the reviewed core: it never changes the hash.</summary>
     public List<TranslatedRead>? ReadInTranslation { get; set; }
+    /// <summary>Reviews given in the chat, each with the reviewer's exact phrase (see Chat.cs). Outside the reviewed core.</summary>
+    public List<ChatAnswer>? ChatAnswers { get; set; }
     /// <summary>The pull requests that carry its work, in stack order (<c>lastro link</c>). Outside the reviewed core.</summary>
     public List<PullRequestLink>? PullRequests { get; set; }
     /// <summary>Every extraction since it left draft, oldest first. Outside the reviewed core.</summary>
@@ -674,6 +676,7 @@ public static partial class Proposals
     public static Proposal CarryReview(Proposal previous, Proposal next)
     {
         var o = LastroJson.Clone(next);
+        var moved = new Dictionary<string, string>(StringComparer.Ordinal);
         string Key(Proposal p, ProposalIntent i, string d, List<IntentAffect>? dropped = null) => $"{string.Join(",", i.Affects().Concat(dropped ?? []).Select(a => $"{a.Change}|{FeatureSlugOf(p, a.Feature)}").Order(StringComparer.Ordinal))}|{Norm(d)}|{JsJson.Canonical(LastroJson.ToNode(i.Views ?? []))}|{JsJson.Canonical(LastroJson.ToNode(i.Kinds ?? []))}";
         var reviewed = previous.Intents.Where(i => i.Status != "proposed" || i.Approvals.Count > 0).ToList();
         foreach (var it in o.Intents)
@@ -707,6 +710,7 @@ public static partial class Proposals
                 if (same?.OriginalDescription is not null) it.OriginalDescription = same.OriginalDescription;
                 if (same?.Dropped is not null) it.Dropped = LastroJson.Clone(same.Dropped);
             }
+            moved[from.Id] = it.Id;
             it.Status = from.Status;
             it.Approvals = [.. from.Approvals];
             if (from.ReviewNote is not null) it.ReviewNote = from.ReviewNote;
@@ -717,10 +721,12 @@ public static partial class Proposals
             if (prev?.Chosen is { } c && c < d.Options.Count)
             {
                 d.Chosen = c;
+                moved[prev.Id] = d.Id;
                 if (prev.AnsweredBy is not null) d.AnsweredBy = prev.AnsweredBy;
             }
         }
         o.Threads = LastroJson.Clone(previous.Threads);
+        o.ChatAnswers = Chat.Carry(previous.ChatAnswers, moved);
         o.Policy = new ProposalPolicy { Approvals = previous.Policy.Approvals, SubmitterCanApprove = previous.Policy.SubmitterCanApprove };
         o.SubmittedBy = previous.SubmittedBy;
         return WithStatus(o);

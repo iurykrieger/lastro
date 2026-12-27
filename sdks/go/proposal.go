@@ -537,6 +537,8 @@ type Proposal struct {
 	Language string `json:"language,omitempty"`
 	// ReadInTranslation lists the reviewers who read it in translation (P-022). Outside the reviewed core.
 	ReadInTranslation []TranslatedRead `json:"readInTranslation,omitempty"`
+	// ChatAnswers are reviews given in the chat, each with the reviewer's exact phrase (chat.go). Outside the reviewed core.
+	ChatAnswers []ChatAnswer `json:"chatAnswers,omitempty"`
 	// PullRequests carry its work, in stack order (`lastro link`). Outside the reviewed core.
 	PullRequests []PullRequestLink `json:"pullRequests,omitempty"`
 	// Revisions are every extraction since it left draft, oldest first. Outside the reviewed core.
@@ -1134,6 +1136,7 @@ func CarryProposalReview(previous, next Proposal) Proposal {
 		sort.Strings(affects)
 		return strings.Join(affects, ",") + "|" + normWS(d) + "|" + views + "|" + kinds
 	}
+	moved := map[string]string{}
 	reviewed := []ProposalIntent{}
 	for _, i := range previous.Intents {
 		if i.Status != "proposed" || len(i.Approvals) > 0 {
@@ -1223,6 +1226,7 @@ func CarryProposalReview(previous, next Proposal) Proposal {
 				it.Dropped = clone(same.Dropped)
 			}
 		}
+		moved[from.ID] = it.ID
 		it.Status = from.Status
 		it.Approvals = append([]string{}, from.Approvals...)
 		if from.ReviewNote != "" {
@@ -1236,6 +1240,7 @@ func CarryProposalReview(previous, next Proposal) Proposal {
 				if p.Chosen != nil && *p.Chosen < len(d.Options) {
 					c := *p.Chosen
 					d.Chosen = &c
+					moved[p.ID] = d.ID
 					if p.AnsweredBy != "" {
 						d.AnsweredBy = p.AnsweredBy
 					}
@@ -1245,6 +1250,7 @@ func CarryProposalReview(previous, next Proposal) Proposal {
 		}
 	}
 	out.Threads = clone(nonNil(previous.Threads))
+	out.ChatAnswers = carryChatAnswers(previous.ChatAnswers, moved)
 	out.Policy = previous.Policy
 	out.SubmittedBy = previous.SubmittedBy
 	return WithStatus(out)

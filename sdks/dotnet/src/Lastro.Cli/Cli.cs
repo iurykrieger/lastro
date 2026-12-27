@@ -41,6 +41,11 @@ public static class Cli
                                                         resolve <T> | rewrite <F> <after> | recombine <F> [instructions]
                                                         after the proof run: signoff <I> | request-changes <I> <note>
                                                         accept <U>
+                                                        --said "<phrase>": the reviewer answered in the chat; their exact
+                                                        words, which must cite the intent or the decision, or approve everything
+          share <P> [--intents I-05,I-07]               the review as cards to publish in a chat, made by the TypeScript CLI
+                                                        (Node.js): text, images and link of each intent that waits for review,
+                                                        and the open decisions; --intents summarizes those intents (see lastro share)
           explore [<request.json>]                      explore a state machine over a recorded step table (stdin without a
                                                         file), as the Rust prover does: the engines' cross-check
           map [<P>]                                     the feature map (surfaces and dependencies); with a proposal, the
@@ -778,15 +783,13 @@ public static class Cli
     /// <param name="emit">Receives the <c>prove --stream</c> events (start, progress, proof, crosscheck) in the
     /// TS CLI's order and shape; the caller prints the closing <c>{"event":"result",...}</c>.</param>
     /// <summary>
-    /// <c>ui</c>: the TypeScript CLI's <c>lastro ui</c>, which serves the review app over the same workspace:
+    /// <c>ui</c> and <c>share</c>: the TypeScript CLI's own, which has the review app, over the same workspace:
     /// LASTRO_NODE_CLI (a command, e.g. "node path/to/cli.js"), else <c>npx --yes lastro</c>. Without Node.js it
     /// says how to start it.
     /// </summary>
-    private static async Task<(int Code, JsonObject Body)> UiThroughNodeAsync(string dir, IReadOnlyList<string> rest, string? port)
+    private static async Task<(int Code, JsonObject Body)> ThroughNodeAsync(string dir, IReadOnlyList<string> commandArgs, string? port)
     {
-        var argv = new List<string> { "ui" };
-        argv.AddRange(rest);
-        argv.AddRange(["--dir", dir]);
+        List<string> argv = [.. commandArgs, "--dir", dir];
         if (port is not null) argv.AddRange(["--port", port]);
         var line = string.Join(" ", argv.Select(Quote));
         var hint = $"npx lastro {line}";
@@ -831,7 +834,7 @@ public static class Cli
         }
         if (body is null) throw new ExitException(2, Obj(("error", $"`{command} {line}` printed no JSON: {output.Trim()}"), ("hint", hint)));
         var o = new JsonObject();
-        foreach (var k in new[] { "status", "url", "pid", "port", "reused", "proposal", "error" })
+        foreach (var k in new[] { "status", "url", "pid", "port", "reused", "proposal", "name", "link", "intents", "decisions", "cards", "note", "error" })
             if (body.TryGetPropertyValue(k, out var v)) o[k] = v?.DeepClone();
         return (proc.ExitCode, o);
 
@@ -1162,6 +1165,8 @@ public static class Cli
                         default: throw new ExitException(2, Obj(("error", $"unknown review action {action}"), ("usage", Usage)));
                     }
                     var p = r.Done();
+                    if (args.Flags.TryGetValue("said", out var said))
+                        p = Chat.Record(p, who, action, action == "approve" ? xs : xs.Take(1), said, DateTime.UtcNow.ToString("yyyy-MM-ddTHH:mm:ss.fffZ", CultureInfo.InvariantCulture));
                     // Fully reviewed: approve it, bound to the current features.
                     if (Proposals.Pending(p).Count == 0 && p.Hash is null)
                     {
@@ -1397,7 +1402,9 @@ public static class Cli
                     return (0, Obj(("reviewer", r.Reviewer), ("avatar", r.Avatar), ("source", r.Source)));
                 }
                 case "ui":
-                    return await UiThroughNodeAsync(ws.Dir, rest, args.Flags.GetValueOrDefault("port")).ConfigureAwait(false);
+                    return await ThroughNodeAsync(ws.Dir, ["ui", .. rest], args.Flags.GetValueOrDefault("port")).ConfigureAwait(false);
+                case "share":
+                    return await ThroughNodeAsync(ws.Dir, ["share", .. rest, .. args.Flags.TryGetValue("intents", out var cited) ? new[] { "--intents", cited } : []], args.Flags.GetValueOrDefault("port")).ConfigureAwait(false);
                 case "regress":
                 {
                     var cfg = ws.Config();

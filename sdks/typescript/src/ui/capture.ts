@@ -47,6 +47,7 @@ export async function openBrowser(exe: string) {
     child.once("error", (e) => (end(e), ok()));
   });
   input.on("error", end);
+  output.on("error", end);
   let buffer = Buffer.alloc(0);
   output.on("data", (chunk: Buffer) => {
     buffer = Buffer.concat([buffer, chunk]);
@@ -101,6 +102,9 @@ export async function openBrowser(exe: string) {
       const timer = setTimeout(() => child.kill("SIGKILL"), 5000);
       await exited;
       clearTimeout(timer);
+      // A browser that never started leaves its pipes open, which would keep this process alive.
+      input.destroy();
+      output.destroy();
       // The browser's last files may still be locked for a moment on Windows.
       rmSync(profile, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 });
     },

@@ -481,7 +481,11 @@ const healthy = async (info: UiInfo, dir: string) => {
 /** Draws with the installed browser: the review app draws its own cards, from a server of this run that ends with it. */
 async function drawer(exe: string, dir: string, proposal: string): Promise<Drawer> {
   const app = await serveReview({ dir, idleMs: 0 });
-  const browser = await openBrowser(exe);
+  // A server left open would keep this command running.
+  const browser = await openBrowser(exe).catch(async (e) => {
+    await app.close();
+    throw e;
+  });
   return {
     draw: (n, out, side) => browser.shot(`http://127.0.0.1:${app.port}/#/share/${encodeURIComponent(proposal)}/${n}${side ? `/${side}` : ""}`, out),
     async close() {

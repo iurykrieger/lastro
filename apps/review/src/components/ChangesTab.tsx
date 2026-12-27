@@ -127,8 +127,18 @@ function FeatureView({ p, c }: { p: Proposal; c: FeatureChange }) {
         <p className="type-meta pr-20" data-count>
           {t("Feature")} · {plural(its.length, "{n} intent", "{n} intents")}
         </p>
-        <h2 id="feature-name" className="type-heading pr-20">
-          {tx(c.name)}
+        <h2 id="feature-name" className="type-heading flex flex-wrap items-baseline gap-x-2 pr-20">
+          {c.renamedFrom && (
+            <del className="text-muted-foreground" data-testid="renamed-from">
+              {tx(c.renamedFrom)}
+            </del>
+          )}
+          <span>{tx(c.name)}</span>
+          {c.renamedFrom && (
+            <span className="rounded-sm bg-amber-500/15 px-1.5 text-xs font-medium text-amber-700 dark:text-amber-300" data-testid="renamed">
+              {t("renamed")}
+            </span>
+          )}
         </h2>
         <FeatureTools p={p} c={c} diff={<Lines p={p} c={c} lines={lines} />} />
       </section>

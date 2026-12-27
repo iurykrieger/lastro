@@ -1,0 +1,21 @@
+{
+  "name": "aa_ui_tests",
+  "inputs": {
+    "test": {
+      "type": "enum",
+      "values": [
+        "buttons-and-counts",
+        "confirm-then-record",
+        "left-out-reasons",
+        "no-button",
+        "one-primary",
+        "scrolls-only-list"
+      ]
+    }
+  },
+  "outputs": {
+    "present": {
+      "type": "bool"
+    }
+  }
+}

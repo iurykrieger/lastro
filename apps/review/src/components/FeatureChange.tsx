@@ -4,6 +4,7 @@ import type { Proposal, FeatureChange } from "@lastro/sdk";
 import { Button } from "@lastro/ui/components/ui/button";
 import { Textarea } from "@lastro/ui/components/ui/textarea";
 import { ToggleGroup, ToggleGroupItem } from "@lastro/ui/components/ui/toggle-group";
+import { ApproveAll } from "@/components/ApproveAll";
 import { Threads } from "@/components/Threads";
 import { wordDiff } from "@/lib/diff";
 import { reviewOpen } from "@/lib/review";
@@ -71,14 +72,19 @@ export function FeatureTools({ p, c, diff }: { p: Proposal; c: FeatureChange; di
             <ToggleGroupItem value="after">{t("After")}</ToggleGroupItem>
           </ToggleGroup>
         )}
-        {open && c.change !== "remove" && !editing && (
+        {open && !editing && (
           <div className="ml-auto flex flex-wrap gap-2">
-            <Button size="sm" variant="outline" onClick={() => (setAfter(c.after ?? ""), setEditing(true), setAsking(false))} disabled={!reviewer || busy}>
-              <Pencil aria-hidden /> {t("Edit after")}
-            </Button>
-            <Button size="sm" variant="outline" onClick={() => (setAsking((a) => !a), setEditing(false))} disabled={!reviewer || busy} aria-expanded={asking}>
-              <Sparkles aria-hidden /> {t("Recombine with the LLM")}
-            </Button>
+            {c.change !== "remove" && (
+              <>
+                <Button size="sm" variant="outline" onClick={() => (setAfter(c.after ?? ""), setEditing(true), setAsking(false))} disabled={!reviewer || busy}>
+                  <Pencil aria-hidden /> {t("Edit after")}
+                </Button>
+                <Button size="sm" variant="outline" onClick={() => (setAsking((a) => !a), setEditing(false))} disabled={!reviewer || busy} aria-expanded={asking}>
+                  <Sparkles aria-hidden /> {t("Recombine with the LLM")}
+                </Button>
+              </>
+            )}
+            <ApproveAll p={p} feature={c.feature} />
           </div>
         )}
       </div>

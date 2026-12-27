@@ -115,6 +115,8 @@ function languageOf(choice: LanguageChoice): WorkspaceLanguage {
 /** One review action, applied by the SDK's ProposalReview on the server. */
 export type ReviewAction =
   | { type: "approve"; intent: string }
+  /** Several intents in one write: if one is refused, none is approved. */
+  | { type: "approve"; intents: string[] }
   | { type: "amend"; intent: string; description: string; note?: string; kinds?: string[] }
   | { type: "reject"; intent: string; note: string }
   | { type: "answer"; decision: string; option: number }
@@ -303,7 +305,7 @@ export function createReviewApi(dir: string, opts: { reviewer?: FoundReviewer } 
       const r = reviewProposal(before, who);
       switch (action.type) {
         case "approve":
-          r.approve(action.intent);
+          r.approve(...("intents" in action ? action.intents : [action.intent]));
           break;
         case "amend":
           r.amend(action.intent, action.description.trim(), action.kinds ? { kinds: action.kinds } : {}, action.note?.trim() || "amended by reviewer");

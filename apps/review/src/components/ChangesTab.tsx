@@ -2,13 +2,14 @@ import { useMemo } from "react";
 import { CircleX, Hourglass } from "lucide-react";
 import type { ProofEntry, Proposal, ProposalIntent, FeatureChange } from "@lastro/sdk";
 import { Button } from "@lastro/ui/components/ui/button";
+import { ApproveAll } from "@/components/ApproveAll";
 import { BehaviorPanel } from "@/components/BehaviorPanel";
 import { IntentCard } from "@/components/IntentCard";
 import { DemonstrationTabs, needingSetup, useDemonstrations } from "@/components/Demonstrations";
 import { Dot, IdPill, MenuAndContent, MenuLink } from "@/components/Menu";
 import { FeatureTools } from "@/components/FeatureChange";
 import { plural, t } from "@/lib/i18n";
-import { actedOn, shortId, toneOf } from "@/lib/review";
+import { actedOn, approvalBatch, shortId, toneOf } from "@/lib/review";
 import { href } from "@/lib/router";
 import { featureDiff, type Line } from "@/lib/sentences";
 import { lacksRequired, missingTabs } from "@/lib/kinds";
@@ -194,10 +195,20 @@ export function ChangesTab({ p, uc, intent, proofs }: { p: Proposal; uc?: string
   const menu = (
     <>
       <div className="grid gap-2 rounded-lg border bg-card p-3 text-sm" data-testid="reviewed-count">
-        <span>
-          {t("You reviewed {acted} of {n} intents", { acted, n: p.intents.length })}
-        </span>
-        <Button asChild size="sm" variant="outline">
+        <p className="flex justify-between gap-2">
+          <span className="sr-only">{t("You reviewed {acted} of {n} intents", { acted, n: p.intents.length })}</span>
+          <span className="font-medium" aria-hidden>
+            {t("Your review")}
+          </span>
+          <span className="text-muted-foreground" aria-hidden>
+            {t("{acted} of {n}", { acted, n: p.intents.length })}
+          </span>
+        </p>
+        <div className="mb-1 h-1 overflow-hidden rounded-full bg-muted" aria-hidden data-testid="review-progress">
+          <div className="h-full bg-proved transition-[width]" style={{ width: `${(100 * acted) / Math.max(1, p.intents.length)}%` }} />
+        </div>
+        <ApproveAll p={p} />
+        <Button asChild size="sm" variant={approvalBatch(p, reviewer).approve.length ? "ghost" : "outline"}>
           <a href={href(`proposals/${p.id}/conversation`)}>{t("Finish your review")}</a>
         </Button>
       </div>
@@ -207,19 +218,20 @@ export function ChangesTab({ p, uc, intent, proofs }: { p: Proposal; uc?: string
           {plural(setupCount, "{n} demonstration needs setup", "{n} demonstrations need setup")}
         </p>
       )}
-      <ul className="grid gap-1">
+      <ul className="grid grid-cols-[minmax(0,1fr)] gap-1">
         {p.features.map((f) => {
           const open = f.feature === c?.feature;
           return (
-            <li key={f.feature} className="grid gap-0.5" data-testid="menu-feature" data-feature={f.feature}>
+            <li key={f.feature} className="grid grid-cols-[minmax(0,1fr)] gap-0.5" data-testid="menu-feature" data-feature={f.feature}>
               <MenuLink href={href(featurePath(p, f.feature))} selected={open && !it}>
-                <span className="min-w-0 flex-1 truncate font-medium" title={f.name}>
+                <span className="min-w-0 flex-1 truncate font-medium" title={`${f.name} (${f.feature})`}>
                   {tx(f.name)}
                 </span>
-                <IdPill id={f.feature} />
+                {/* F-<slug> only repeats the name and would cut it short: it stays in the row's title. */}
+                {/^F-\d+$/.test(f.feature) && <IdPill id={f.feature} />}
               </MenuLink>
               {open && (
-                <ul className="grid gap-0.5">
+                <ul className="grid grid-cols-[minmax(0,1fr)] gap-0.5">
                   {intentsOf(p, f).map((i) => {
                     const tone = toneOf(p, i, reviewer);
                     const lacks = lacksRequired(i.kinds, (demoSet?.demonstrations ?? []).filter((d) => d.intent === i.id));

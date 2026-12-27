@@ -951,6 +951,18 @@
     "review_waive": {
       "module": "./sdks/typescript/subjects/not-run.mjs",
       "export": "reviewWaive"
+    },
+    "aa_batch": {
+      "module": "./apps/review/subjects/approve-all.mjs",
+      "export": "batch"
+    },
+    "aa_record": {
+      "module": "./apps/review/subjects/approve-all.mjs",
+      "export": "record"
+    },
+    "aa_ui_tests": {
+      "module": "./apps/review/subjects/approve-all.mjs",
+      "export": "approveAllTests"
     }
   },
   "review": {

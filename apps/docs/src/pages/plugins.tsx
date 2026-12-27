@@ -132,7 +132,7 @@ export function PluginAgents() {
           [<C>cli</C>, <C>lastro</C>, <>How to run the CLI. The <C>LASTRO_CLI</C> environment variable overrides it.</>],
           [<C>dir</C>, <C>.lastro</C>, "The workspace."],
           [<C>build</C>, "none", "Runs before each proof."],
-          [<C>prove</C>, "none", <>The arguments after <C>lastro prove</C>.</>],
+          [<C>prove</C>, "none", <>The arguments after <C>lastro prove &lt;proposal&gt;</C>. Leave it out when <C>.lastro/config.json</C> declares the subjects: the CLI then knows what to prove.</>],
           [<C>enabled</C>, <C>true</C>, <><C>false</C> turns the plugin off in this repository: no gate, no proofs on Stop, no board.</>],
           [<C>allow</C>, <C>[]</C>, "Paths (globs) the gate never blocks."],
           [<C>maxIterations</C>, <C>5</C>, "How many failing proofs the Stop hook sends back before handing over to you."],
@@ -233,7 +233,7 @@ $ LASTRO_DIR=../shop/.lastro npm run review   # any other workspace`} />
           ],
           [
             "Changes",
-            "Like a pull request's files: a side menu of the features the proposal changes, each with its intents and a dot for where its review stands. A feature shows its description before and after as a line diff, one sentence per line, and one demonstration of the whole feature once every intent has its own. An intent shows only its sentence of the feature before and after, the words of the prose it came from, its demonstrations and the actions Comment, Amend, Request changes and Approve.",
+            "Like a pull request's files: a side menu of the intents, each once with a dot for where its review stands, and then of the features the proposal changes. A feature shows its description before and after as a line diff, one sentence per line, and one demonstration of the whole feature once every intent has its own. An intent shows each feature it affects with the sentence it changes there, before and after, linked to the feature's page, then its demonstrations and the actions Comment, Amend, Request changes and Approve. When you agree with all of it, the side menu approves every intent that waits for you, and a feature's page approves only its own, after one confirmation: rejected intents, intents another reviewer amended, those with an open thread and those of a feature whose text is stale stay out, and decisions and threads are left as they are.",
           ],
           [
             "Proofs",
@@ -252,7 +252,7 @@ $ LASTRO_DIR=../shop/.lastro npm run review   # any other workspace`} />
 
       <H2>Reviewing</H2>
       <P>
-        Approve, amend or reject each intent, answer each decision, and comment in threads. Rejecting or amending an intent makes its feature's after stale: write
+        Approve, amend or reject each intent, answer each decision, and comment in threads. Rejecting or amending an intent, which can also take a feature off it, makes the after of the features it affects stale: write
         it by hand (<C>Edit after</C>) or ask the LLM to recombine it from the remaining intents; either way those intents need review again. When nothing blocks,
         the app approves the proposal under its policy, as the CLI does, and the approved intents become the brief for whoever writes the code.
       </P>

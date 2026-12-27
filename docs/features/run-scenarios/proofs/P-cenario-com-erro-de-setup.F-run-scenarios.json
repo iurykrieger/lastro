@@ -1,0 +1,95 @@
+{
+  "id": "P-cenario-com-erro-de-setup.F-run-scenarios",
+  "slug": "cenario-com-erro-de-setup",
+  "name": "Cenário com erro de setup não falha",
+  "description": "Num cenário, o erro de setup leva a not-run e um erro comum continua violated.",
+  "intent": "P-aplicar-com-regressoes-de-ambiente.I-05",
+  "model": "setup_error_run",
+  "subject": "setup_error_run",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "in.where"
+        },
+        {
+          "const": "scenario"
+        }
+      ]
+    },
+    "ensures": {
+      "op": "and",
+      "args": [
+        {
+          "op": "iff",
+          "args": [
+            {
+              "op": "eq",
+              "args": [
+                {
+                  "var": "in.thrown"
+                },
+                {
+                  "const": "setup"
+                }
+              ]
+            },
+            {
+              "op": "eq",
+              "args": [
+                {
+                  "var": "out.verdict"
+                },
+                {
+                  "const": "not-run"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "op": "implies",
+          "args": [
+            {
+              "op": "eq",
+              "args": [
+                {
+                  "var": "in.thrown"
+                },
+                {
+                  "const": "plain"
+                }
+              ]
+            },
+            {
+              "op": "eq",
+              "args": [
+                {
+                  "var": "out.verdict"
+                },
+                {
+                  "const": "violated"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "Um cenário",
+    "cujo subject lança o erro de setup termina not-run",
+    "um cenário cujo subject lança um erro comum continua falhando (violated)"
+  ],
+  "replaces": [
+    "P-scenario-outcome.F-run-scenarios"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

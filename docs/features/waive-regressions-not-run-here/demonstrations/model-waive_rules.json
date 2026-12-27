@@ -1,0 +1,10 @@
+{
+  "model": "waive_rules",
+  "fields": {
+    "in.by": "enum[\"reviewer\",\"submitter\",\"agent\"]",
+    "in.submitterCanApprove": "bool",
+    "in.target": "enum[\"notrun-regression\",\"violated-regression\",\"notrun-own\",\"outside\"]",
+    "out.complete": "bool",
+    "out.recorded": "bool"
+  }
+}

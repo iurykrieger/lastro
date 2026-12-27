@@ -53,7 +53,7 @@ const usage = `lastro-go <command> [options]
                                                 create a proposal and extract its intents against the features;
                                                 --proposal re-extracts an existing one and keeps its review
   status [<P>]                                  proposals with their status and stage, or one proposal's intents and pending items
-  review <P> --as <name> <action> ...           approve <I..> | approve-all | amend <I> <text> [--kinds ui,logic] | reject <I> <note>
+  review <P> --as <name> <action> ...           approve <I..> | approve-all | amend <I> <text> [--kinds ui,logic] [--drop F-a,F-b] | reject <I> <note>
                                                 answer <D> <option> | comment <I|PF|F|prose> <text> | reply <T> <text>
                                                 resolve <T> | rewrite <F> <after> | recombine <F> [instructions]
                                                 after the proof run: signoff <I> | request-changes <I> <note>
@@ -1052,15 +1052,25 @@ func summary(p lastro.Proposal, features []lastro.Feature) []kv {
 	intents := []obj{}
 	for _, i := range p.Intents {
 		replaces := []obj{}
-		for _, r := range i.Replaces {
-			var d any
-			if s, ok := described[r.Proof]; ok {
-				d = s
+		also := []obj{}
+		for k, a := range i.Affects() {
+			if k > 0 {
+				also = append(also, obj{{"change", a.Change}, {"feature", a.Feature}})
 			}
-			replaces = append(replaces, obj{{"proof", r.Proof}, {"reason", r.Reason}, {"description", d}})
+			for _, r := range a.Replaces {
+				var d any
+				if s, ok := described[r.Proof]; ok {
+					d = s
+				}
+				replaces = append(replaces, obj{{"proof", r.Proof}, {"reason", r.Reason}, {"description", d}})
+			}
 		}
-		entry := obj{{"id", i.ID}, {"change", i.Change}, {"feature", i.Feature}, {"status", i.Status}, {"approvals", nonNil(i.Approvals)},
-			{"name", i.Name}, {"description", i.Description}, {"provability", i.Provability}, {"replaces", replaces}}
+		entry := obj{{"id", i.ID}, {"change", i.Change}, {"feature", i.Feature}}
+		if len(also) > 0 {
+			entry = append(entry, kv{"also", also})
+		}
+		entry = append(entry, kv{"status", i.Status}, kv{"approvals", nonNil(i.Approvals)},
+			kv{"name", i.Name}, kv{"description", i.Description}, kv{"provability", i.Provability}, kv{"replaces", replaces})
 		if i.Previous != nil {
 			entry = append(entry, kv{"previous", i.Previous})
 		}
@@ -1747,15 +1757,17 @@ func dispatch(ctx context.Context, a args, emit emitter) (int, obj, error) {
 		case "approve-all":
 			r.ApproveAll()
 		case "amend":
-			var kinds []string
-			if k := a.flags["kinds"]; k != "" && k != "true" {
-				for _, x := range strings.Split(k, ",") {
-					if x = strings.TrimSpace(x); x != "" {
-						kinds = append(kinds, x)
+			list := func(flag string) (out []string) {
+				if k := a.flags[flag]; k != "" && k != "true" {
+					for _, x := range strings.Split(k, ",") {
+						if x = strings.TrimSpace(x); x != "" {
+							out = append(out, x)
+						}
 					}
 				}
+				return out
 			}
-			r.Amend(arg(xs, 0), tail, kinds...)
+			r.AmendDropping(arg(xs, 0), tail, list("drop"), list("kinds")...)
 		case "reject":
 			if tail == "" {
 				tail = "rejected"
@@ -2422,14 +2434,26 @@ func uiThroughNode(ctx context.Context, dir string, rest []string, port string) 
 		command = "npx --yes lastro"
 	}
 	line := command + " " + strings.Join(quoteAll(args), " ")
-	var c *exec.Cmd
+	answer := ""
 	if runtime.GOOS == "windows" {
-		c = exec.CommandContext(ctx, "cmd", "/c", line)
-	} else {
-		c = exec.CommandContext(ctx, "sh", "-c", line)
+		f, err := os.CreateTemp("", "lastro-ui-*.json")
+		if err != nil {
+			return 0, nil, fail(2, kv{"error", fmt.Sprintf("`%s` failed: %v", line, err)}, kv{"hint", hint})
+		}
+		f.Close()
+		answer = f.Name()
+		defer os.Remove(answer)
 	}
+	c := shellLine(ctx, line, answer)
 	c.Stderr = os.Stderr
-	out, err := c.Output()
+	var out []byte
+	var err error
+	if answer != "" {
+		err = c.Run()
+		out, _ = os.ReadFile(answer)
+	} else {
+		out, err = c.Output()
+	}
 	code := 0
 	if err != nil {
 		var ee *exec.ExitError

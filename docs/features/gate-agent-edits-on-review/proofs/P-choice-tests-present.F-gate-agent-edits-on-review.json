@@ -1,0 +1,23 @@
+{
+  "id": "P-choice-tests-present.F-gate-agent-edits-on-review",
+  "slug": "choice-tests-present",
+  "name": "Os testes da escolha existem",
+  "description": "Os testes do plugin têm o teste da escolha entre propostas e o de ponta a ponta, e os do mod lastro-board têm o da proposta mostrada.",
+  "intent": "P-gate-any-implementing-proposal.I-06",
+  "model": "current_proposal_tests",
+  "subject": "current_proposal_tests",
+  "check": {
+    "kind": "clause",
+    "ensures": {
+      "var": "out.present"
+    },
+    "assumptions": []
+  },
+  "because": [
+    "Os testes do plugin cobrem a escolha entre propostas abertas"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

@@ -1,0 +1,8 @@
+{
+  "model": "gh_cmd_args",
+  "fields": {
+    "in.gh": "enum[\"json-active\",\"old-text\",\"signed-out\"]",
+    "out.argsFixed": "bool",
+    "out.askedToken": "bool"
+  }
+}

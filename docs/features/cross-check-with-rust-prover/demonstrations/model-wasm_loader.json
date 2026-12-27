@@ -1,0 +1,10 @@
+{
+  "model": "wasm_loader",
+  "fields": {
+    "in.file": "enum[\"missing\",\"present\"]",
+    "out.enoent": "bool",
+    "out.loads": "bool",
+    "out.namesFix": "bool",
+    "out.notRun": "bool"
+  }
+}

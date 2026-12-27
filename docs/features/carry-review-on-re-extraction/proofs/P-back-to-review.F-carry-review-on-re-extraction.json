@@ -1,0 +1,43 @@
+{
+  "id": "P-back-to-review.F-carry-review-on-re-extraction",
+  "slug": "back-to-review",
+  "name": "A lista mudou, volta para revisão",
+  "description": "Com outra lista de features, ou outra forma de afetá-las, a intent volta para revisão.",
+  "intent": "P-one-intent-per-decision.I-03",
+  "model": "od_carry",
+  "subject": "od_carry",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "neq",
+      "args": [
+        {
+          "var": "in.features"
+        },
+        {
+          "const": "same"
+        }
+      ]
+    },
+    "ensures": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "out.keeps"
+        },
+        {
+          "const": false
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "quando a lista de features mudou",
+    "ela volta para revisão"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

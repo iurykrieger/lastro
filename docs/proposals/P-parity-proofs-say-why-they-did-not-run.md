@@ -19,3 +19,16 @@ Depois da mudança:
 - **I-01** modify `F-use-sdk-in-typescript-dotnet-go` (approved): Quando o build ou os testes de uma CLI Go ou .NET não começam, a mensagem diz qual comando tentou rodar e por quê (por exemplo, "go is not on PATH"); quando começa e falha, traz a saída de erro do compilador; nenhum erro de build é engolido.
 - **I-02** modify `F-use-sdk-in-typescript-dotnet-go` (approved): Sem a toolchain Go ou .NET na máquina, as provas de paridade lançam o erro de setup (da P-aplicar-com-regressoes-de-ambiente) com esse motivo, em vez de dizer que as saídas diferem; uma toolchain presente cujo build falha ou cujas saídas diferem continua falhando.
 - **I-03** modify `F-use-sdk-in-typescript-dotnet-go` (approved): No Windows, as provas de paridade e os testes de workspace compartilhado do .NET acham o repositório, o Node e os executáveis no PATH (com as extensões do Windows) e leem a saída do Node em UTF-8; com o .NET instalado, passam como no Linux.
+
+## Applied
+
+- modify `F-use-sdk-in-typescript-dotnet-go`
+
+Proofs:
+
+- `P-build-error-names-command-and-cause.F-use-sdk-in-typescript-dotnet-go`
+- `P-failed-build-shows-compiler-error.F-use-sdk-in-typescript-dotnet-go`
+- `P-missing-toolchain-is-setup-error.F-use-sdk-in-typescript-dotnet-go`
+- `P-failing-build-is-not-setup-error.F-use-sdk-in-typescript-dotnet-go`
+- `P-dotnet-notation-same-on-windows.F-use-sdk-in-typescript-dotnet-go`
+- `P-dotnet-workspace-same-on-windows.F-use-sdk-in-typescript-dotnet-go`

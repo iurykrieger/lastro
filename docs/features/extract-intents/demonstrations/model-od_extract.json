@@ -1,0 +1,12 @@
+{
+  "model": "od_extract",
+  "fields": {
+    "in.features": "int[1..3]",
+    "in.repeatsFeature": "bool",
+    "in.second": "enum[\"none\",\"same-sentence\",\"other-sentence\",\"other-feature\"]",
+    "out.accepted": "bool",
+    "out.complete": "bool",
+    "out.intents": "int[0..2]",
+    "out.listed": "int[0..3]"
+  }
+}

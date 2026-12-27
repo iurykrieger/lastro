@@ -1,0 +1,295 @@
+{
+  "model": "open_command",
+  "subject": "open_command",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "address": "plain",
+        "exeSpaces": false,
+        "exit": "zero",
+        "shOnPath": false
+      },
+      "after": {
+        "opened": true,
+        "intact": true
+      }
+    },
+    {
+      "input": {
+        "address": "plain",
+        "exeSpaces": false,
+        "exit": "zero",
+        "shOnPath": true
+      },
+      "after": {
+        "opened": true,
+        "intact": true
+      }
+    },
+    {
+      "input": {
+        "address": "plain",
+        "exeSpaces": false,
+        "exit": "nonzero",
+        "shOnPath": false
+      },
+      "after": {
+        "opened": false,
+        "intact": true
+      }
+    },
+    {
+      "input": {
+        "address": "plain",
+        "exeSpaces": false,
+        "exit": "nonzero",
+        "shOnPath": true
+      },
+      "after": {
+        "opened": false,
+        "intact": true
+      }
+    },
+    {
+      "input": {
+        "address": "plain",
+        "exeSpaces": true,
+        "exit": "zero",
+        "shOnPath": false
+      },
+      "after": {
+        "opened": true,
+        "intact": true
+      }
+    },
+    {
+      "input": {
+        "address": "plain",
+        "exeSpaces": true,
+        "exit": "zero",
+        "shOnPath": true
+      },
+      "after": {
+        "opened": true,
+        "intact": true
+      }
+    },
+    {
+      "input": {
+        "address": "plain",
+        "exeSpaces": true,
+        "exit": "nonzero",
+        "shOnPath": false
+      },
+      "after": {
+        "opened": false,
+        "intact": true
+      }
+    },
+    {
+      "input": {
+        "address": "plain",
+        "exeSpaces": true,
+        "exit": "nonzero",
+        "shOnPath": true
+      },
+      "after": {
+        "opened": false,
+        "intact": true
+      }
+    },
+    {
+      "input": {
+        "address": "hash",
+        "exeSpaces": false,
+        "exit": "zero",
+        "shOnPath": false
+      },
+      "after": {
+        "opened": true,
+        "intact": true
+      }
+    },
+    {
+      "input": {
+        "address": "hash",
+        "exeSpaces": false,
+        "exit": "zero",
+        "shOnPath": true
+      },
+      "after": {
+        "opened": true,
+        "intact": true
+      }
+    },
+    {
+      "input": {
+        "address": "hash",
+        "exeSpaces": false,
+        "exit": "nonzero",
+        "shOnPath": false
+      },
+      "after": {
+        "opened": false,
+        "intact": true
+      }
+    },
+    {
+      "input": {
+        "address": "hash",
+        "exeSpaces": false,
+        "exit": "nonzero",
+        "shOnPath": true
+      },
+      "after": {
+        "opened": false,
+        "intact": true
+      }
+    },
+    {
+      "input": {
+        "address": "hash",
+        "exeSpaces": true,
+        "exit": "zero",
+        "shOnPath": false
+      },
+      "after": {
+        "opened": true,
+        "intact": true
+      }
+    },
+    {
+      "input": {
+        "address": "hash",
+        "exeSpaces": true,
+        "exit": "zero",
+        "shOnPath": true
+      },
+      "after": {
+        "opened": true,
+        "intact": true
+      }
+    },
+    {
+      "input": {
+        "address": "hash",
+        "exeSpaces": true,
+        "exit": "nonzero",
+        "shOnPath": false
+      },
+      "after": {
+        "opened": false,
+        "intact": true
+      }
+    },
+    {
+      "input": {
+        "address": "hash",
+        "exeSpaces": true,
+        "exit": "nonzero",
+        "shOnPath": true
+      },
+      "after": {
+        "opened": false,
+        "intact": true
+      }
+    },
+    {
+      "input": {
+        "address": "query",
+        "exeSpaces": false,
+        "exit": "zero",
+        "shOnPath": false
+      },
+      "after": {
+        "opened": true,
+        "intact": true
+      }
+    },
+    {
+      "input": {
+        "address": "query",
+        "exeSpaces": false,
+        "exit": "zero",
+        "shOnPath": true
+      },
+      "after": {
+        "opened": true,
+        "intact": true
+      }
+    },
+    {
+      "input": {
+        "address": "query",
+        "exeSpaces": false,
+        "exit": "nonzero",
+        "shOnPath": false
+      },
+      "after": {
+        "opened": false,
+        "intact": true
+      }
+    },
+    {
+      "input": {
+        "address": "query",
+        "exeSpaces": false,
+        "exit": "nonzero",
+        "shOnPath": true
+      },
+      "after": {
+        "opened": false,
+        "intact": true
+      }
+    },
+    {
+      "input": {
+        "address": "query",
+        "exeSpaces": true,
+        "exit": "zero",
+        "shOnPath": false
+      },
+      "after": {
+        "opened": true,
+        "intact": true
+      }
+    },
+    {
+      "input": {
+        "address": "query",
+        "exeSpaces": true,
+        "exit": "zero",
+        "shOnPath": true
+      },
+      "after": {
+        "opened": true,
+        "intact": true
+      }
+    },
+    {
+      "input": {
+        "address": "query",
+        "exeSpaces": true,
+        "exit": "nonzero",
+        "shOnPath": false
+      },
+      "after": {
+        "opened": false,
+        "intact": true
+      }
+    },
+    {
+      "input": {
+        "address": "query",
+        "exeSpaces": true,
+        "exit": "nonzero",
+        "shOnPath": true
+      },
+      "after": {
+        "opened": false,
+        "intact": true
+      }
+    }
+  ]
+}

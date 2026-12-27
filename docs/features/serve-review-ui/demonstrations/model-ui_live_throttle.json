@@ -1,0 +1,9 @@
+{
+  "model": "ui_live_throttle",
+  "fields": {
+    "in.writes": "enum[\"single\",\"burst\",\"steady\"]",
+    "out.events": "int[0..10]",
+    "out.firstWithin": "bool",
+    "out.spaced": "bool"
+  }
+}

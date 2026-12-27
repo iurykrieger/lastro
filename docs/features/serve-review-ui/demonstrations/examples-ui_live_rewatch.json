@@ -1,0 +1,23 @@
+{
+  "model": "ui_live_rewatch",
+  "subject": "ui_live_rewatch",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "folder": "kept"
+      },
+      "after": {
+        "changeSent": true
+      }
+    },
+    {
+      "input": {
+        "folder": "deleted-and-recreated"
+      },
+      "after": {
+        "changeSent": true
+      }
+    }
+  ]
+}

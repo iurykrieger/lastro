@@ -1,0 +1,7 @@
+{
+  "model": "od_ui_tests",
+  "fields": {
+    "in.test": "enum[\"menu\",\"card\",\"demonstrations\"]",
+    "out.present": "bool"
+  }
+}

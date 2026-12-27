@@ -1,0 +1,25 @@
+{
+  "id": "P-dotnet-notation-same-on-windows.F-use-sdk-in-typescript-dotnet-go",
+  "slug": "dotnet-notation-same-on-windows",
+  "name": "Notação .NET igual, também no Windows",
+  "description": "lastro show do .NET imprime a mesma notação da CLI TypeScript, com os caminhos do repositório resolvidos também no Windows.",
+  "intent": "P-parity-proofs-say-why-they-did-not-run.I-03",
+  "model": "notation_parity",
+  "subject": "notation_parity",
+  "check": {
+    "kind": "scenario",
+    "input": {
+      "cli": "dotnet"
+    },
+    "expect": {
+      "var": "out.same"
+    }
+  },
+  "because": [
+    "com o .NET instalado, passam como no Linux"
+  ],
+  "status": "passed",
+  "verdict": "evidenced",
+  "evidence": "empirical",
+  "language": "pt-BR"
+}

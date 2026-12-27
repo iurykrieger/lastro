@@ -1,0 +1,9 @@
+{
+  "model": "setup_error_run",
+  "fields": {
+    "in.thrown": "enum[\"none\",\"setup\",\"plain\"]",
+    "in.where": "enum[\"clause\",\"scenario\",\"driven\"]",
+    "out.setupNote": "bool",
+    "out.verdict": "enum[\"proved\",\"evidenced\",\"violated\",\"not-run\"]"
+  }
+}

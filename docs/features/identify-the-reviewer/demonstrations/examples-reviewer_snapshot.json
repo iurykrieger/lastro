@@ -1,0 +1,79 @@
+{
+  "model": "reviewer_snapshot",
+  "subject": "reviewer_snapshot",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "machine": "env"
+      },
+      "after": {
+        "reviewer": "Ana",
+        "avatar": "initials",
+        "source": "env",
+        "leaked": false,
+        "exposes": true
+      }
+    },
+    {
+      "input": {
+        "machine": "github"
+      },
+      "after": {
+        "reviewer": "iurykrieger",
+        "avatar": "github",
+        "source": "github",
+        "leaked": false,
+        "exposes": true
+      }
+    },
+    {
+      "input": {
+        "machine": "git"
+      },
+      "after": {
+        "reviewer": "Iury K",
+        "avatar": "initials",
+        "source": "git",
+        "leaked": false,
+        "exposes": true
+      }
+    },
+    {
+      "input": {
+        "machine": "email"
+      },
+      "after": {
+        "reviewer": "(none)",
+        "avatar": "initials",
+        "source": "none",
+        "leaked": false,
+        "exposes": true
+      }
+    },
+    {
+      "input": {
+        "machine": "agent"
+      },
+      "after": {
+        "reviewer": "claude",
+        "avatar": "initials",
+        "source": "git",
+        "leaked": false,
+        "exposes": true
+      }
+    },
+    {
+      "input": {
+        "machine": "none"
+      },
+      "after": {
+        "reviewer": "(none)",
+        "avatar": "initials",
+        "source": "none",
+        "leaked": false,
+        "exposes": true
+      }
+    }
+  ]
+}

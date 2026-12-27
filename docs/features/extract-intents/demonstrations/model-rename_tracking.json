@@ -1,0 +1,9 @@
+{
+  "model": "rename_tracking",
+  "fields": {
+    "in.answerName": "enum[\"same\",\"padded\",\"case\",\"different\"]",
+    "in.change": "enum[\"add\",\"modify\",\"remove\"]",
+    "out.renamedFrom": "bool",
+    "out.tookAnswerName": "bool"
+  }
+}

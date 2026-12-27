@@ -1,0 +1,65 @@
+{
+  "id": "P-aviso-no-inicio-da-sessao.F-gate-agent-edits-on-review",
+  "slug": "aviso-no-inicio-da-sessao",
+  "name": "O início da sessão avisa",
+  "description": "Com a versão instalada menor, o SessionStart abre o contexto com a linha de aviso (as duas versões, o comando de atualização do harness e a sessão nova) e a mostra como mensagem do sistema.",
+  "intent": "P-aviso-plugin-desatualizado.I-02",
+  "model": "stale_warning",
+  "subject": "stale_warning",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "and",
+      "args": [
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "in.event"
+            },
+            {
+              "const": "session-start"
+            }
+          ]
+        },
+        {
+          "var": "in.stale"
+        }
+      ]
+    },
+    "ensures": {
+      "op": "and",
+      "args": [
+        {
+          "var": "out.first"
+        },
+        {
+          "var": "out.systemMessage"
+        },
+        {
+          "var": "out.versions"
+        },
+        {
+          "var": "out.updateCommand"
+        },
+        {
+          "var": "out.newSession"
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "o SessionStart põe antes das regras e do quadro uma linha",
+    "Quando a versão instalada é menor",
+    "põe antes das regras e do quadro uma linha",
+    "a mesma linha aparece para o usuário como mensagem do sistema",
+    "com as duas versões",
+    "o comando de atualização do harness",
+    "que é preciso abrir uma sessão nova"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

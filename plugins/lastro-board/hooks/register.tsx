@@ -148,7 +148,7 @@ export const register: Register = on => {
         ))}
         {b.intents.map(i => (
           <Text color={i.status === 'approved' ? 'success' : i.status === 'rejected' ? 'error' : undefined}>
-            {i.status === 'approved' ? '✓' : i.status === 'rejected' ? '✗' : '○'} {i.id} {i.feature}
+            {i.status === 'approved' ? '✓' : i.status === 'rejected' ? '✗' : '○'} {i.id} {i.features.join(', ')}
             {i.required > 1 ? ` (${i.approvals}/${i.required})` : ''} {i.statement}
             {i.replaces.length > 0 ? tr(b, ' (replaces {ids})', { ids: i.replaces.join(', ') }) : ''}
           </Text>

@@ -1,0 +1,367 @@
+{
+  "model": "current_proposal",
+  "subject": "current_proposal",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "first": "implementing",
+        "second": "review-pending"
+      },
+      "after": {
+        "chosen": "first",
+        "allowEdit": true
+      }
+    },
+    {
+      "input": {
+        "first": "passed",
+        "second": "review-pending"
+      },
+      "after": {
+        "chosen": "second",
+        "allowEdit": false
+      }
+    },
+    {
+      "input": {
+        "first": "absent",
+        "second": "absent"
+      },
+      "after": {
+        "chosen": "none",
+        "allowEdit": false
+      }
+    },
+    {
+      "input": {
+        "first": "absent",
+        "second": "review-pending"
+      },
+      "after": {
+        "chosen": "second",
+        "allowEdit": false
+      }
+    },
+    {
+      "input": {
+        "first": "absent",
+        "second": "needs-proofs"
+      },
+      "after": {
+        "chosen": "second",
+        "allowEdit": false
+      }
+    },
+    {
+      "input": {
+        "first": "absent",
+        "second": "implementing"
+      },
+      "after": {
+        "chosen": "second",
+        "allowEdit": true
+      }
+    },
+    {
+      "input": {
+        "first": "absent",
+        "second": "failed"
+      },
+      "after": {
+        "chosen": "second",
+        "allowEdit": true
+      }
+    },
+    {
+      "input": {
+        "first": "absent",
+        "second": "passed"
+      },
+      "after": {
+        "chosen": "second",
+        "allowEdit": false
+      }
+    },
+    {
+      "input": {
+        "first": "review-pending",
+        "second": "absent"
+      },
+      "after": {
+        "chosen": "first",
+        "allowEdit": false
+      }
+    },
+    {
+      "input": {
+        "first": "review-pending",
+        "second": "review-pending"
+      },
+      "after": {
+        "chosen": "second",
+        "allowEdit": false
+      }
+    },
+    {
+      "input": {
+        "first": "review-pending",
+        "second": "needs-proofs"
+      },
+      "after": {
+        "chosen": "second",
+        "allowEdit": false
+      }
+    },
+    {
+      "input": {
+        "first": "review-pending",
+        "second": "implementing"
+      },
+      "after": {
+        "chosen": "second",
+        "allowEdit": true
+      }
+    },
+    {
+      "input": {
+        "first": "review-pending",
+        "second": "failed"
+      },
+      "after": {
+        "chosen": "second",
+        "allowEdit": true
+      }
+    },
+    {
+      "input": {
+        "first": "review-pending",
+        "second": "passed"
+      },
+      "after": {
+        "chosen": "second",
+        "allowEdit": false
+      }
+    },
+    {
+      "input": {
+        "first": "needs-proofs",
+        "second": "absent"
+      },
+      "after": {
+        "chosen": "first",
+        "allowEdit": false
+      }
+    },
+    {
+      "input": {
+        "first": "needs-proofs",
+        "second": "review-pending"
+      },
+      "after": {
+        "chosen": "second",
+        "allowEdit": false
+      }
+    },
+    {
+      "input": {
+        "first": "needs-proofs",
+        "second": "needs-proofs"
+      },
+      "after": {
+        "chosen": "second",
+        "allowEdit": false
+      }
+    },
+    {
+      "input": {
+        "first": "needs-proofs",
+        "second": "implementing"
+      },
+      "after": {
+        "chosen": "second",
+        "allowEdit": true
+      }
+    },
+    {
+      "input": {
+        "first": "needs-proofs",
+        "second": "failed"
+      },
+      "after": {
+        "chosen": "second",
+        "allowEdit": true
+      }
+    },
+    {
+      "input": {
+        "first": "needs-proofs",
+        "second": "passed"
+      },
+      "after": {
+        "chosen": "second",
+        "allowEdit": false
+      }
+    },
+    {
+      "input": {
+        "first": "implementing",
+        "second": "absent"
+      },
+      "after": {
+        "chosen": "first",
+        "allowEdit": true
+      }
+    },
+    {
+      "input": {
+        "first": "implementing",
+        "second": "needs-proofs"
+      },
+      "after": {
+        "chosen": "first",
+        "allowEdit": true
+      }
+    },
+    {
+      "input": {
+        "first": "implementing",
+        "second": "implementing"
+      },
+      "after": {
+        "chosen": "second",
+        "allowEdit": true
+      }
+    },
+    {
+      "input": {
+        "first": "implementing",
+        "second": "failed"
+      },
+      "after": {
+        "chosen": "second",
+        "allowEdit": true
+      }
+    },
+    {
+      "input": {
+        "first": "implementing",
+        "second": "passed"
+      },
+      "after": {
+        "chosen": "first",
+        "allowEdit": true
+      }
+    },
+    {
+      "input": {
+        "first": "failed",
+        "second": "absent"
+      },
+      "after": {
+        "chosen": "first",
+        "allowEdit": true
+      }
+    },
+    {
+      "input": {
+        "first": "failed",
+        "second": "review-pending"
+      },
+      "after": {
+        "chosen": "first",
+        "allowEdit": true
+      }
+    },
+    {
+      "input": {
+        "first": "failed",
+        "second": "needs-proofs"
+      },
+      "after": {
+        "chosen": "first",
+        "allowEdit": true
+      }
+    },
+    {
+      "input": {
+        "first": "failed",
+        "second": "implementing"
+      },
+      "after": {
+        "chosen": "second",
+        "allowEdit": true
+      }
+    },
+    {
+      "input": {
+        "first": "failed",
+        "second": "failed"
+      },
+      "after": {
+        "chosen": "second",
+        "allowEdit": true
+      }
+    },
+    {
+      "input": {
+        "first": "failed",
+        "second": "passed"
+      },
+      "after": {
+        "chosen": "first",
+        "allowEdit": true
+      }
+    },
+    {
+      "input": {
+        "first": "passed",
+        "second": "absent"
+      },
+      "after": {
+        "chosen": "first",
+        "allowEdit": false
+      }
+    },
+    {
+      "input": {
+        "first": "passed",
+        "second": "needs-proofs"
+      },
+      "after": {
+        "chosen": "second",
+        "allowEdit": false
+      }
+    },
+    {
+      "input": {
+        "first": "passed",
+        "second": "implementing"
+      },
+      "after": {
+        "chosen": "second",
+        "allowEdit": true
+      }
+    },
+    {
+      "input": {
+        "first": "passed",
+        "second": "failed"
+      },
+      "after": {
+        "chosen": "second",
+        "allowEdit": true
+      }
+    },
+    {
+      "input": {
+        "first": "passed",
+        "second": "passed"
+      },
+      "after": {
+        "chosen": "second",
+        "allowEdit": false
+      }
+    }
+  ]
+}

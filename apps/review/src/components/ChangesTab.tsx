@@ -1,14 +1,15 @@
-import { useMemo } from "react";
+import { useMemo, type ReactNode } from "react";
 import { CircleX, Hourglass } from "lucide-react";
-import type { ProofEntry, Proposal, ProposalIntent, FeatureChange } from "@lastro/sdk";
+import { affectOf, affectsOf, type ProofEntry, type Proposal, type ProposalIntent, type FeatureChange } from "@lastro/sdk";
 import { Button } from "@lastro/ui/components/ui/button";
+import { ApproveAll } from "@/components/ApproveAll";
 import { BehaviorPanel } from "@/components/BehaviorPanel";
 import { IntentCard } from "@/components/IntentCard";
 import { DemonstrationTabs, needingSetup, useDemonstrations } from "@/components/Demonstrations";
 import { Dot, IdPill, MenuAndContent, MenuLink } from "@/components/Menu";
 import { FeatureTools } from "@/components/FeatureChange";
 import { plural, t } from "@/lib/i18n";
-import { actedOn, shortId, toneOf } from "@/lib/review";
+import { actedOn, approvalBatch, shortId, toneOf } from "@/lib/review";
 import { href } from "@/lib/router";
 import { featureDiff, type Line } from "@/lib/sentences";
 import { lacksRequired, missingTabs } from "@/lib/kinds";
@@ -28,9 +29,6 @@ export const featurePath = (p: Proposal, uc?: string, intent?: string) =>
 
 /** The intents of a feature, in the proposal's order. */
 const intentsOf = (p: Proposal, c: FeatureChange) => c.intents.map((id) => p.intents.find((i) => i.id === id)).filter((i): i is ProposalIntent => !!i);
-
-/** Every intent in the menu's order: features in order, then their intents. */
-export const menuOrder = (p: Proposal) => p.features.flatMap((c) => intentsOf(p, c));
 
 function Lines({ p, c, lines, mark }: { p: Proposal; c: FeatureChange; lines: Line[]; mark?: string }) {
   if (!lines.length) return <p className="text-sm text-muted-foreground">{t("No description.")}</p>;
@@ -72,10 +70,15 @@ function Lines({ p, c, lines, mark }: { p: Proposal; c: FeatureChange; lines: Li
   );
 }
 
-function useDiff(p: Proposal, c: FeatureChange) {
-  return useMemo(
-    () => featureDiff(c.change === "add" ? undefined : c.before, c.change === "remove" ? undefined : c.after, intentsOf(p, c).map((i) => ({ id: i.id, text: `${i.description} ${i.source.quote}`, ...(i.sentence ? { sentence: i.sentence } : {}) }))),
-    [p, c],
+/** The feature's lines, each changed one with the intent that changes it. */
+function diffOf(p: Proposal, c: FeatureChange) {
+  return featureDiff(
+    c.change === "add" ? undefined : c.before,
+    c.change === "remove" ? undefined : c.after,
+    intentsOf(p, c).map((i) => {
+      const sentence = affectOf(i, c.feature)?.sentence;
+      return { id: i.id, text: `${i.description} ${i.source.quote}`, ...(sentence ? { sentence } : {}) };
+    }),
   );
 }
 
@@ -108,7 +111,7 @@ function GlobalDemonstration({ p, c }: { p: Proposal; c: FeatureChange }) {
             {t("Every intent has its demonstrations: the next `lastro demonstrate` builds this one.")}
           </p>
         ) : (
-          <div className="grid gap-3">{data && its.map((i) => <BehaviorPanel key={i.id} p={p} it={i} />)}</div>
+          <div className="grid gap-3">{data && its.map((i) => <BehaviorPanel key={i.id} p={p} it={i} feature={c.feature} />)}</div>
         )
       )}
     </section>
@@ -118,7 +121,7 @@ function GlobalDemonstration({ p, c }: { p: Proposal; c: FeatureChange }) {
 function FeatureView({ p, c }: { p: Proposal; c: FeatureChange }) {
   const tx = useTx();
   const { reviewer } = useWorkspace();
-  const lines = useDiff(p, c);
+  const lines = useMemo(() => diffOf(p, c), [p, c]);
   const its = intentsOf(p, c);
   return (
     <div className="grid gap-4" data-testid="feature-view" data-feature={c.feature}>
@@ -159,29 +162,47 @@ function FeatureView({ p, c }: { p: Proposal; c: FeatureChange }) {
   );
 }
 
+/** One titled list of the side menu. */
+function MenuGroup({ id, title, children }: { id: string; title: string; children: ReactNode }) {
+  return (
+    <section aria-labelledby={id} data-testid={id}>
+      <h2 id={id} className="type-label px-2 pb-1 uppercase tracking-wide">
+        {title}
+      </h2>
+      <ul className="grid grid-cols-[minmax(0,1fr)] gap-0.5">{children}</ul>
+    </section>
+  );
+}
+
 /** The selected intent (P-compose-demonstrations-by-kind): one card, and nothing below it. */
-function IntentView({ p, c, it, proofs }: { p: Proposal; c: FeatureChange; it: ProposalIntent; proofs: Map<string, ProofEntry> }) {
-  const lines = useDiff(p, c).filter((l) => l.intent === it.id);
-  const order = menuOrder(p);
-  const next = order[order.findIndex((i) => i.id === it.id) + 1];
+function IntentView({ p, it, proofs }: { p: Proposal; it: ProposalIntent; proofs: Map<string, ProofEntry> }) {
+  const changes = useMemo(
+    () =>
+      affectsOf(it).flatMap((a) => {
+        const c = p.features.find((x) => x.feature === a.feature);
+        if (!c) return [];
+        const lines = diffOf(p, c).filter((l) => l.intent === it.id);
+        return [{ c, change: a.change, lines, path: href(featurePath(p, c.feature)), diff: <Lines p={p} c={c} lines={lines} /> }];
+      }),
+    [p, it],
+  );
+  const next = p.intents[p.intents.findIndex((i) => i.id === it.id) + 1];
   const demos = (useDemonstrations(p).set?.demonstrations ?? []).filter((d) => d.intent === it.id);
   const tabs = demos.length > 0 || missingTabs(it.kinds, demos).length > 0 ? <DemonstrationTabs p={p} demos={demos} intent={it} /> : undefined;
   return (
     <IntentCard
       key={it.id}
       p={p}
-      c={c}
       it={it}
       proofs={proofs}
-      lines={lines}
-      diff={<Lines p={p} c={c} lines={lines} />}
+      changes={changes}
       demonstrations={tabs}
       next={next ? href(featurePath(p, next.feature, next.id)) : undefined}
     />
   );
 }
 
-/** The Changes tab (P-024): a side menu of the features the proposal changes and their intents, and the selected one. */
+/** The Changes tab (P-024): a side menu of the proposal's intents and then the features it changes, each once, and the selected one. */
 export function ChangesTab({ p, uc, intent, proofs }: { p: Proposal; uc?: string; intent?: string; proofs: Map<string, ProofEntry> }) {
   const tx = useTx();
   const { reviewer } = useWorkspace();
@@ -194,10 +215,20 @@ export function ChangesTab({ p, uc, intent, proofs }: { p: Proposal; uc?: string
   const menu = (
     <>
       <div className="grid gap-2 rounded-lg border bg-card p-3 text-sm" data-testid="reviewed-count">
-        <span>
-          {t("You reviewed {acted} of {n} intents", { acted, n: p.intents.length })}
-        </span>
-        <Button asChild size="sm" variant="outline">
+        <p className="flex justify-between gap-2">
+          <span className="sr-only">{t("You reviewed {acted} of {n} intents", { acted, n: p.intents.length })}</span>
+          <span className="font-medium" aria-hidden>
+            {t("Your review")}
+          </span>
+          <span className="text-muted-foreground" aria-hidden>
+            {t("{acted} of {n}", { acted, n: p.intents.length })}
+          </span>
+        </p>
+        <div className="mb-1 h-1 overflow-hidden rounded-full bg-muted" aria-hidden data-testid="review-progress">
+          <div className="h-full bg-proved transition-[width]" style={{ width: `${(100 * acted) / Math.max(1, p.intents.length)}%` }} />
+        </div>
+        <ApproveAll p={p} />
+        <Button asChild size="sm" variant={approvalBatch(p, reviewer).approve.length ? "ghost" : "outline"}>
           <a href={href(`proposals/${p.id}/conversation`)}>{t("Finish your review")}</a>
         </Button>
       </div>
@@ -207,46 +238,42 @@ export function ChangesTab({ p, uc, intent, proofs }: { p: Proposal; uc?: string
           {plural(setupCount, "{n} demonstration needs setup", "{n} demonstrations need setup")}
         </p>
       )}
-      <ul className="grid gap-1">
-        {p.features.map((f) => {
-          const open = f.feature === c?.feature;
+      <MenuGroup id="menu-intents" title={t("Intents")}>
+        {p.intents.map((i) => {
+          const tone = toneOf(p, i, reviewer);
+          const lacks = lacksRequired(i.kinds, (demoSet?.demonstrations ?? []).filter((d) => d.intent === i.id));
           return (
-            <li key={f.feature} className="grid gap-0.5" data-testid="menu-feature" data-feature={f.feature}>
-              <MenuLink href={href(featurePath(p, f.feature))} selected={open && !it}>
-                <span className="min-w-0 flex-1 truncate font-medium" title={f.name}>
-                  {tx(f.name)}
+            <li key={i.id} data-testid="menu-intent" data-intent={i.id}>
+              <MenuLink href={href(featurePath(p, i.feature, i.id))} selected={it?.id === i.id}>
+                <Dot tone={tone} label={t(TONE_LABEL[tone])} />
+                <span className="min-w-0 flex-1 truncate" title={i.name}>
+                  {tx(i.name)}
                 </span>
-                <IdPill id={f.feature} />
+                {lacks && (
+                  <span className="shrink-0" data-testid="missing-required" title={t("A demonstration its kinds require is missing")}>
+                    <CircleX className="size-3.5 text-red-600" aria-hidden />
+                    <span className="sr-only">{t("A demonstration its kinds require is missing")}</span>
+                  </span>
+                )}
+                <IdPill id={shortId(i.id)} />
               </MenuLink>
-              {open && (
-                <ul className="grid gap-0.5">
-                  {intentsOf(p, f).map((i) => {
-                    const tone = toneOf(p, i, reviewer);
-                    const lacks = lacksRequired(i.kinds, (demoSet?.demonstrations ?? []).filter((d) => d.intent === i.id));
-                    return (
-                      <li key={i.id} data-testid="menu-intent" data-intent={i.id}>
-                        <MenuLink href={href(featurePath(p, f.feature, i.id))} selected={it?.id === i.id} nested>
-                          <Dot tone={tone} label={t(TONE_LABEL[tone])} />
-                          <span className="min-w-0 flex-1 truncate" title={i.name}>
-                            {tx(i.name)}
-                          </span>
-                          {lacks && (
-                            <span className="shrink-0" data-testid="missing-required" title={t("A demonstration its kinds require is missing")}>
-                              <CircleX className="size-3.5 text-red-600" aria-hidden />
-                              <span className="sr-only">{t("A demonstration its kinds require is missing")}</span>
-                            </span>
-                          )}
-                          <IdPill id={shortId(i.id)} />
-                        </MenuLink>
-                      </li>
-                    );
-                  })}
-                </ul>
-              )}
             </li>
           );
         })}
-      </ul>
+      </MenuGroup>
+      <MenuGroup id="menu-features" title={t("Features")}>
+        {p.features.map((f) => (
+          <li key={f.feature} data-testid="menu-feature" data-feature={f.feature}>
+            <MenuLink href={href(featurePath(p, f.feature))} selected={!it && f.feature === c?.feature}>
+              <span className="min-w-0 flex-1 truncate" title={`${f.name} (${f.feature})`}>
+                {tx(f.name)}
+              </span>
+              {/* F-<slug> only repeats the name and would cut it short: it stays in the row's title. */}
+              {/^F-\d+$/.test(f.feature) && <IdPill id={f.feature} />}
+            </MenuLink>
+          </li>
+        ))}
+      </MenuGroup>
     </>
   );
 
@@ -255,7 +282,7 @@ export function ChangesTab({ p, uc, intent, proofs }: { p: Proposal; uc?: string
       storageKey="proposal-changes"
       label={t("Features and intents")}
       menu={menu}
-      content={!c ? <p className="text-sm text-muted-foreground">{t("This proposal changes no feature.")}</p> : it ? <IntentView p={p} c={c} it={it} proofs={proofs} /> : <FeatureView p={p} c={c} />}
+      content={!c ? <p className="text-sm text-muted-foreground">{t("This proposal changes no feature.")}</p> : it ? <IntentView p={p} it={it} proofs={proofs} /> : <FeatureView p={p} c={c} />}
     />
   );
 }

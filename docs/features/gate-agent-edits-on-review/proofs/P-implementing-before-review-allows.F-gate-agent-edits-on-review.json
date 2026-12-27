@@ -1,0 +1,42 @@
+{
+  "id": "P-implementing-before-review-allows.F-gate-agent-edits-on-review",
+  "slug": "implementing-before-review-allows",
+  "name": "Proposta em implementação antes de uma em review libera a edição",
+  "description": "Com a proposta em implementação primeiro na lista e uma em review depois, a edição é liberada e a proposta atual é a primeira.",
+  "intent": "P-gate-any-implementing-proposal.I-02",
+  "model": "current_proposal",
+  "subject": "current_proposal",
+  "check": {
+    "kind": "scenario",
+    "input": {
+      "first": "implementing",
+      "second": "review-pending"
+    },
+    "expect": {
+      "op": "and",
+      "args": [
+        {
+          "var": "out.allowEdit"
+        },
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "out.chosen"
+            },
+            {
+              "const": "first"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "because": [
+    "qualquer que seja a posição dela na lista"
+  ],
+  "status": "passed",
+  "verdict": "evidenced",
+  "evidence": "empirical",
+  "language": "pt-BR"
+}

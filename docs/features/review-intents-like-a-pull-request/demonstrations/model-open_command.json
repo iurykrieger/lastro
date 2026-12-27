@@ -1,0 +1,11 @@
+{
+  "model": "open_command",
+  "fields": {
+    "in.address": "enum[\"plain\",\"hash\",\"query\"]",
+    "in.exeSpaces": "bool",
+    "in.exit": "enum[\"zero\",\"nonzero\"]",
+    "in.shOnPath": "bool",
+    "out.intact": "bool",
+    "out.opened": "bool"
+  }
+}

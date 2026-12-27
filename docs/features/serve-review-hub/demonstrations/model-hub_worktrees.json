@@ -1,0 +1,8 @@
+{
+  "model": "hub_worktrees",
+  "fields": {
+    "in.folder": "enum[\"main-checkout\",\"worktree\",\"added-after-start\",\"removed-after-start\",\"worktree-without-lastro\",\"not-a-worktree\"]",
+    "out.notFound": "bool",
+    "out.served": "bool"
+  }
+}

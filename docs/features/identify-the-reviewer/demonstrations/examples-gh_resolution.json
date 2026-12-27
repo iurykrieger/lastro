@@ -1,0 +1,55 @@
+{
+  "model": "gh_resolution",
+  "subject": "gh_resolution",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "layout": "cmd-then-exe"
+      },
+      "after": {
+        "picked": "A-cmd"
+      }
+    },
+    {
+      "input": {
+        "layout": "custom-pathext"
+      },
+      "after": {
+        "picked": "A-cmd"
+      }
+    },
+    {
+      "input": {
+        "layout": "no-pathext"
+      },
+      "after": {
+        "picked": "A-exe"
+      }
+    },
+    {
+      "input": {
+        "layout": "quoted-and-empty"
+      },
+      "after": {
+        "picked": "A-cmd"
+      }
+    },
+    {
+      "input": {
+        "layout": "dir-named-exe"
+      },
+      "after": {
+        "picked": "B-exe"
+      }
+    },
+    {
+      "input": {
+        "layout": "none"
+      },
+      "after": {
+        "picked": "none"
+      }
+    }
+  ]
+}

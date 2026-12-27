@@ -1,0 +1,55 @@
+{
+  "model": "plugin_reviewer_line",
+  "subject": "plugin_reviewer_line",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "source": "env"
+      },
+      "after": {
+        "oneLine": true,
+        "namesReviewer": true,
+        "namesSource": true,
+        "saysSignIn": false,
+        "leaked": false
+      }
+    },
+    {
+      "input": {
+        "source": "github"
+      },
+      "after": {
+        "oneLine": true,
+        "namesReviewer": true,
+        "namesSource": true,
+        "saysSignIn": false,
+        "leaked": false
+      }
+    },
+    {
+      "input": {
+        "source": "git"
+      },
+      "after": {
+        "oneLine": true,
+        "namesReviewer": true,
+        "namesSource": true,
+        "saysSignIn": false,
+        "leaked": false
+      }
+    },
+    {
+      "input": {
+        "source": "none"
+      },
+      "after": {
+        "oneLine": true,
+        "namesReviewer": false,
+        "namesSource": false,
+        "saysSignIn": true,
+        "leaked": false
+      }
+    }
+  ]
+}

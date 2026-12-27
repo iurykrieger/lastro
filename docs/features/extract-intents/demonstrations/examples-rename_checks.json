@@ -1,0 +1,87 @@
+{
+  "model": "rename_checks",
+  "subject": "rename_checks",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "check": "dotnet-prompt-generated"
+      },
+      "after": {
+        "holds": true
+      }
+    },
+    {
+      "input": {
+        "check": "dotnet-tracks-rename"
+      },
+      "after": {
+        "holds": true
+      }
+    },
+    {
+      "input": {
+        "check": "go-prompt-generated"
+      },
+      "after": {
+        "holds": true
+      }
+    },
+    {
+      "input": {
+        "check": "go-tracks-rename"
+      },
+      "after": {
+        "holds": true
+      }
+    },
+    {
+      "input": {
+        "check": "old-hash-unchanged"
+      },
+      "after": {
+        "holds": true
+      }
+    },
+    {
+      "input": {
+        "check": "prompt-keeps-name"
+      },
+      "after": {
+        "holds": true
+      }
+    },
+    {
+      "input": {
+        "check": "cli-shows-rename"
+      },
+      "after": {
+        "holds": true
+      }
+    },
+    {
+      "input": {
+        "check": "ui-shows-rename"
+      },
+      "after": {
+        "holds": true
+      }
+    },
+    {
+      "input": {
+        "check": "ui-e2e-test"
+      },
+      "after": {
+        "holds": true
+      }
+    },
+    {
+      "input": {
+        "check": "gate-name-restored"
+      },
+      "after": {
+        "holds": true
+      }
+    }
+  ]
+}

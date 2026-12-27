@@ -1,4 +1,4 @@
-import { countedApprovals, type Proposal, type ProposalIntent, type ProofEntry, type Feature } from "@lastro/sdk";
+import { affectOf, countedApprovals, reviewProposal, type Proposal, type ProposalIntent, type ProofEntry, type Feature } from "@lastro/sdk";
 
 export const need = (p: Proposal) => Math.max(1, p.policy.approvals);
 
@@ -56,6 +56,42 @@ export function actedOn(p: Proposal, it: ProposalIntent, reviewer: string): bool
   if (it.approvals.includes(reviewer)) return true;
   if (it.status === "rejected" && it.approvals.length === 0) return true;
   return p.threads.some((t) => t.on === it.id && (t.by === reviewer || t.comments.some((c) => c.by === reviewer)));
+}
+
+export type LeftOutWhy = "amended" | "thread" | "stale";
+export interface ApprovalBatch {
+  /** The intents one click approves. */
+  approve: ProposalIntent[];
+  /** Intents that wait for this reviewer but are to be seen one by one, and why. */
+  leftOut: { intent: ProposalIntent; why: LeftOutWhy }[];
+}
+
+/**
+ * What approving everything at once covers, in the proposal or in one feature: the intents that wait for this reviewer,
+ * except those another reviewer amended, those with an open thread, and those of a feature whose text is stale
+ * (rewriting it would clear the approval).
+ */
+export function approvalBatch(p: Proposal, reviewer: string, feature?: string): ApprovalBatch {
+  const batch: ApprovalBatch = { approve: [], leftOut: [] };
+  if (!reviewOpen(p)) return batch;
+  for (const it of p.intents) {
+    if ((feature && !affectOf(it, feature)) || !waitsFor(p, it, reviewer)) continue;
+    const why = it.status === "amended" ? "amended" : changesRequested(p, it) ? "thread" : p.features.some((c) => affectOf(it, c.feature) && c.stale) ? "stale" : undefined;
+    if (why) batch.leftOut.push({ intent: it, why });
+    else batch.approve.push(it);
+  }
+  return batch;
+}
+
+/** What the proposal still needs once the batch is approved, besides the intents the batch leaves out. */
+export function stillMissing(p: Proposal, reviewer: string, batch: ApprovalBatch) {
+  const after = reviewProposal(p, reviewer).approve(...batch.approve.map((i) => i.id)).done();
+  const out = new Set(batch.leftOut.map((x) => x.intent.id));
+  return {
+    approvals: after.intents.filter((i) => !settled(after, i) && !out.has(i.id)).length,
+    decisions: after.decisions.filter((d) => d.chosen === undefined).length,
+    threads: after.threads.filter((x) => !x.resolved).length,
+  };
 }
 
 export function counts(p: Proposal) {

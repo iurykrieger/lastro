@@ -1,0 +1,31 @@
+{
+  "id": "P-same-in-the-three-sdks.F-extract-intents",
+  "slug": "same-in-the-three-sdks",
+  "name": "Igual nos três SDKs",
+  "description": "Go e .NET têm testes que comparam o formato, o prompt e os hashes com os do SDK TypeScript.",
+  "intent": "P-one-intent-per-decision.I-01",
+  "model": "od_sdks",
+  "subject": "od_sdks",
+  "check": {
+    "kind": "clause",
+    "ensures": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "out.checked"
+        },
+        {
+          "const": true
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "com o mesmo formato, prompt e hashes nos três SDKs"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

@@ -1,0 +1,60 @@
+{
+  "id": "P-one-set.F-demonstrate-each-intent",
+  "slug": "one-set",
+  "name": "Um conjunto só de demonstrações",
+  "description": "A intent é pedida uma vez, qualquer que seja o número de features.",
+  "intent": "P-one-intent-per-decision.I-05",
+  "model": "od_demo",
+  "subject": "od_demo",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "in.built"
+        },
+        {
+          "const": false
+        }
+      ]
+    },
+    "ensures": {
+      "op": "and",
+      "args": [
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "out.sets"
+            },
+            {
+              "const": 1
+            }
+          ]
+        },
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "out.globals"
+            },
+            {
+              "const": 0
+            }
+          ]
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "Uma intent tem um conjunto só de demonstrações",
+    "qualquer que seja o número de features que ela afeta",
+    "a demonstração global de uma feature espera pelas intents que a afetam"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

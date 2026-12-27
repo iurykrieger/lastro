@@ -1,0 +1,31 @@
+{
+  "model": "current_proposal_tests",
+  "subject": "current_proposal_tests",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "test": "plugin-choice"
+      },
+      "after": {
+        "present": true
+      }
+    },
+    {
+      "input": {
+        "test": "plugin-end-to-end"
+      },
+      "after": {
+        "present": true
+      }
+    },
+    {
+      "input": {
+        "test": "board-mod-choice"
+      },
+      "after": {
+        "present": true
+      }
+    }
+  ]
+}

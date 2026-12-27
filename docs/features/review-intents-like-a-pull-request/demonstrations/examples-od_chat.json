@@ -1,0 +1,37 @@
+{
+  "model": "od_chat",
+  "subject": "od_chat",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "features": 1
+      },
+      "after": {
+        "listed": 1,
+        "features": 1,
+        "sentences": 1
+      }
+    },
+    {
+      "input": {
+        "features": 2
+      },
+      "after": {
+        "listed": 1,
+        "features": 2,
+        "sentences": 2
+      }
+    },
+    {
+      "input": {
+        "features": 3
+      },
+      "after": {
+        "listed": 1,
+        "features": 3,
+        "sentences": 3
+      }
+    }
+  ]
+}

@@ -1,0 +1,37 @@
+{
+  "model": "ui_live_throttle",
+  "subject": "ui_live_throttle",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "writes": "single"
+      },
+      "after": {
+        "events": 1,
+        "firstWithin": true,
+        "spaced": true
+      }
+    },
+    {
+      "input": {
+        "writes": "burst"
+      },
+      "after": {
+        "events": 1,
+        "firstWithin": true,
+        "spaced": true
+      }
+    },
+    {
+      "input": {
+        "writes": "steady"
+      },
+      "after": {
+        "events": 10,
+        "firstWithin": true,
+        "spaced": true
+      }
+    }
+  ]
+}

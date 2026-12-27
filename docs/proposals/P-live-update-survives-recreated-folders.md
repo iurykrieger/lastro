@@ -24,3 +24,14 @@ Depois da mudança:
 
 - **I-01** modify `F-serve-review-ui` (approved): Quando uma pasta observada é apagada, ou trocada por outra com o mesmo nome, o servidor deixa de observar a antiga e passa a observar a nova assim que ela existir, para que mudanças nela voltem a chegar ao vivo no Windows, no Linux e no macOS.
 - **I-02** modify `F-serve-review-ui` (approved): As páginas recebem o evento change no máximo 120 ms depois da primeira mudança, mesmo quando as mudanças não param; as mudanças de uma mesma janela de 120 ms geram um único evento.
+
+## Applied
+
+- modify `F-serve-review-ui`
+
+Proofs:
+
+- `P-change-after-folder-recreated.F-serve-review-ui`
+- `P-first-change-within-120ms.F-serve-review-ui`
+- `P-steady-writes-keep-sending.F-serve-review-ui`
+- `P-one-event-per-window.F-serve-review-ui`

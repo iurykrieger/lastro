@@ -1,0 +1,25 @@
+{
+  "id": "P-dotnet-workspace-same-on-windows.F-use-sdk-in-typescript-dotnet-go",
+  "slug": "dotnet-workspace-same-on-windows",
+  "name": "Workspace compartilhado .NET igual, também no Windows",
+  "description": "Os testes de workspace compartilhado do .NET passam: acham o Node no PATH e leem a saída dele em UTF-8.",
+  "intent": "P-parity-proofs-say-why-they-did-not-run.I-03",
+  "model": "layout_readers",
+  "subject": "layout_readers",
+  "check": {
+    "kind": "scenario",
+    "input": {
+      "reader": "dotnet"
+    },
+    "expect": {
+      "var": "out.same"
+    }
+  },
+  "because": [
+    "acham o repositório, o Node e os executáveis no PATH (com as extensões do Windows) e leem a saída do Node em UTF-8"
+  ],
+  "status": "passed",
+  "verdict": "evidenced",
+  "evidence": "empirical",
+  "language": "pt-BR"
+}

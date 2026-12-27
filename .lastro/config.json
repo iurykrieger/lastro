@@ -176,6 +176,10 @@
       "module": "./plugins/lastro/subjects/hooks.mjs",
       "export": "stopHook"
     },
+    "prove_args": {
+      "module": "./plugins/lastro/subjects/hooks.mjs",
+      "export": "proveArgs"
+    },
     "edit_marks_stale": {
       "module": "./plugins/lastro/subjects/hooks.mjs",
       "export": "editMarksStale"
@@ -343,6 +347,10 @@
     "other_clis": {
       "module": "./sdks/typescript/subjects/ui.mjs",
       "export": "otherClis"
+    },
+    "ui_quotes": {
+      "module": "./sdks/typescript/subjects/ui.mjs",
+      "export": "uiQuotes"
     },
     "ui_tests": {
       "module": "./sdks/typescript/subjects/ui.mjs",
@@ -951,6 +959,58 @@
     "review_waive": {
       "module": "./sdks/typescript/subjects/not-run.mjs",
       "export": "reviewWaive"
+    },
+    "aa_batch": {
+      "module": "./apps/review/subjects/approve-all.mjs",
+      "export": "batch"
+    },
+    "aa_record": {
+      "module": "./apps/review/subjects/approve-all.mjs",
+      "export": "record"
+    },
+    "aa_ui_tests": {
+      "module": "./apps/review/subjects/approve-all.mjs",
+      "export": "approveAllTests"
+    },
+    "od_extract": {
+      "module": "./sdks/typescript/subjects/decisions.mjs",
+      "export": "extract"
+    },
+    "od_legacy": {
+      "module": "./sdks/typescript/subjects/decisions.mjs",
+      "export": "legacy"
+    },
+    "od_sdks": {
+      "module": "./sdks/typescript/subjects/decisions.mjs",
+      "export": "sdks"
+    },
+    "od_review": {
+      "module": "./sdks/typescript/subjects/decisions.mjs",
+      "export": "review"
+    },
+    "od_carry": {
+      "module": "./sdks/typescript/subjects/decisions.mjs",
+      "export": "carry"
+    },
+    "od_derive": {
+      "module": "./sdks/typescript/subjects/decisions.mjs",
+      "export": "derive"
+    },
+    "od_demo": {
+      "module": "./sdks/typescript/subjects/decisions.mjs",
+      "export": "demo"
+    },
+    "od_chat": {
+      "module": "./plugins/lastro/subjects/decisions.mjs",
+      "export": "chat"
+    },
+    "od_ui_tests": {
+      "module": "./apps/review/subjects/decisions.mjs",
+      "export": "decisionTests"
+    },
+    "feature_file_fields": {
+      "module": "./sdks/typescript/subjects/docs.mjs",
+      "export": "featureFileFields"
     }
   },
   "review": {

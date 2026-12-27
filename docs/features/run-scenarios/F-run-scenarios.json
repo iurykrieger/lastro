@@ -2,6 +2,9 @@
   "id": "F-run-scenarios",
   "slug": "run-scenarios",
   "name": "Run Given/When/Then scenarios",
-  "description": "Each scenario runs the code on its concrete input and checks its LSL expectation over input and output. It passes or fails, with the output or the error; with no subject every scenario fails. Scenarios are empirical evidence, and assumptions list the scenarios that check them.",
-  "history": []
+  "description": "Cada cenário roda o código na sua entrada concreta e confere a sua expectativa LSL sobre entrada e saída. Ele passa ou falha, com a saída ou o erro; sem subject todo cenário falha. Um cenário cujo código lança o erro de setup não falha: termina not-run com a nota 'setup: <mensagem>'; um cenário cujo código lança um erro comum falha (violated). Cenários são evidência empírica, e as suposições listam os cenários que as conferem.",
+  "history": [
+    "P-aplicar-com-regressoes-de-ambiente"
+  ],
+  "language": "pt-BR"
 }

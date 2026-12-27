@@ -1,0 +1,7 @@
+{
+  "model": "bundle_parity",
+  "fields": {
+    "in.sdk": "enum[\"dotnet\",\"go\"]",
+    "out.same": "bool"
+  }
+}

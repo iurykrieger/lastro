@@ -20,7 +20,11 @@ func ProposalMarkdown(p Proposal) string {
 	lines := []string{strings.TrimSpace(p.Prose), "", GeneratedMark, "", "## Intents", ""}
 	for _, i := range p.Intents {
 		short := i.ID[strings.LastIndex(i.ID, ".")+1:]
-		lines = append(lines, "- **"+short+"** "+i.Change+" `"+i.Feature+"` ("+i.Status+"): "+i.Description)
+		affects := []string{}
+		for _, a := range i.Affects() {
+			affects = append(affects, a.Change+" `"+a.Feature+"`")
+		}
+		lines = append(lines, "- **"+short+"** "+strings.Join(affects, ", ")+" ("+i.Status+"): "+i.Description)
 	}
 	if p.Status == "applied" {
 		lines = append(lines, "", "## Applied", "")

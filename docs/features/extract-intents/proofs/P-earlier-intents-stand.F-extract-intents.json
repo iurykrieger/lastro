@@ -1,0 +1,48 @@
+{
+  "id": "P-earlier-intents-stand.F-extract-intents",
+  "slug": "earlier-intents-stand",
+  "name": "As intents anteriores valem como estão",
+  "description": "Uma intent escrita antes tem a sua única feature e o mesmo hash.",
+  "intent": "P-one-intent-per-decision.I-01",
+  "model": "od_legacy",
+  "subject": "od_legacy",
+  "check": {
+    "kind": "clause",
+    "ensures": {
+      "op": "and",
+      "args": [
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "out.features"
+            },
+            {
+              "const": 1
+            }
+          ]
+        },
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "out.sameHash"
+            },
+            {
+              "const": true
+            }
+          ]
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "cada uma com a sua única feature",
+    "as intents de propostas anteriores valem como estão"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

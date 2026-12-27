@@ -1,0 +1,43 @@
+{
+  "id": "P-no-feature-twice.F-extract-intents",
+  "slug": "no-feature-twice",
+  "name": "A mesma feature duas vezes é recusada",
+  "description": "Uma resposta em que uma intent lista a mesma feature duas vezes é recusada.",
+  "intent": "P-one-intent-per-decision.I-01",
+  "model": "od_extract",
+  "subject": "od_extract",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "in.repeatsFeature"
+        },
+        {
+          "const": true
+        }
+      ]
+    },
+    "ensures": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "out.accepted"
+        },
+        {
+          "const": false
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "uma intent que lista a mesma feature duas vezes",
+    "o Lastro recusa"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

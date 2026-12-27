@@ -1,0 +1,60 @@
+{
+  "id": "P-says-what-entered.F-carry-review-on-re-extraction",
+  "slug": "says-what-entered",
+  "name": "Diz qual feature entrou",
+  "description": "A intent diz a feature que entrou, e nenhuma que saiu.",
+  "intent": "P-one-intent-per-decision.I-03",
+  "model": "od_carry",
+  "subject": "od_carry",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "in.features"
+        },
+        {
+          "const": "one-more"
+        }
+      ]
+    },
+    "ensures": {
+      "op": "and",
+      "args": [
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "out.entered"
+            },
+            {
+              "const": 1
+            }
+          ]
+        },
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "out.left"
+            },
+            {
+              "const": 0
+            }
+          ]
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "quando a lista de features mudou",
+    "diz quais features entraram",
+    "quais saíram"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

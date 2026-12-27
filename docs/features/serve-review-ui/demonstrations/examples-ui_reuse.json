@@ -1,0 +1,47 @@
+{
+  "model": "ui_reuse",
+  "subject": "ui_reuse",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "answers": false,
+        "recorded": false
+      },
+      "after": {
+        "reused": false,
+        "printsAddress": true
+      }
+    },
+    {
+      "input": {
+        "answers": false,
+        "recorded": true
+      },
+      "after": {
+        "reused": false,
+        "printsAddress": true
+      }
+    },
+    {
+      "input": {
+        "answers": true,
+        "recorded": false
+      },
+      "after": {
+        "reused": false,
+        "printsAddress": true
+      }
+    },
+    {
+      "input": {
+        "answers": true,
+        "recorded": true
+      },
+      "after": {
+        "reused": true,
+        "printsAddress": true
+      }
+    }
+  ]
+}

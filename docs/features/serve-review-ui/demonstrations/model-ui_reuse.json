@@ -1,0 +1,9 @@
+{
+  "model": "ui_reuse",
+  "fields": {
+    "in.answers": "bool",
+    "in.recorded": "bool",
+    "out.printsAddress": "bool",
+    "out.reused": "bool"
+  }
+}

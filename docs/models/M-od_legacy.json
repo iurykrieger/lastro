@@ -1,0 +1,22 @@
+{
+  "name": "od_legacy",
+  "inputs": {
+    "shape": {
+      "type": "enum",
+      "values": [
+        "old-answer",
+        "old-proposal"
+      ]
+    }
+  },
+  "outputs": {
+    "features": {
+      "type": "int",
+      "min": 0,
+      "max": 3
+    },
+    "sameHash": {
+      "type": "bool"
+    }
+  }
+}

@@ -2,8 +2,10 @@
   "id": "F-cross-check-with-rust-prover",
   "slug": "cross-check-with-rust-prover",
   "name": "Cross-check with an independent prover",
-  "description": "With a Rust prover (lastro-core, loaded as WASM in TypeScript or run as the native lastro-prove binary from Go and .NET), prove() tabulates the code over the whole input space and the prover re-checks every clause from that table. The prover drops out-of-domain rows and counts missing inputs and nondeterministic rows (an input that appears with two different outputs). It calls coverage complete when every input of the space has a row and no row is nondeterministic or out of domain; an input repeated with the same output still counts as covered once. It says proved only with complete coverage, checks vacuity, mutants and consistency itself, and returns a SHA-256 digest of the table. The proof is ok only if the SDK report is ok, the prover is ok and both engines give every clause the same verdict.",
+  "description": "Com um prover Rust (lastro-core, carregado como WASM no TypeScript ou rodado como o binário nativo lastro-prove no Go e no .NET), prove() tabula o código sobre todo o espaço de entradas e o prover recheca cada cláusula a partir dessa tabela. O prover descarta linhas fora do domínio e conta entradas faltando e linhas não determinísticas (uma entrada que aparece com duas saídas diferentes). Ele diz que a cobertura está completa quando toda entrada do espaço tem uma linha e nenhuma linha é não determinística ou fora do domínio; uma entrada repetida com a mesma saída conta como coberta uma vez. Ele só diz provado com cobertura completa, checa vacuidade, mutantes e consistência por conta própria, e devolve um digest SHA-256 da tabela. A prova só é ok se o relatório do SDK é ok, o prover é ok e os dois motores dão o mesmo veredito a cada cláusula. Quando o prover Rust não está compilado, prove (de uma proposta ou com --features) e regress devolvem no objeto JSON final um campo warnings com uma frase em inglês: o prover não foi compilado, a checagem cruzada foi pulada, as provas que dependem dele não podem rodar, e o comando que resolve é npm run wasm (que precisa do cargo e do alvo wasm32-unknown-unknown); o aviso não entra nos eventos do --stream. Com o prover compilado, o campo não aparece e a saída fica igual. Os sujeitos de prova do próprio Lastro que carregam o prover falham com essa mesma frase em vez de um ENOENT, sem mudar os vereditos: a prova continua não executada. As CLIs de Go e .NET dão o aviso equivalente quando não encontram o lastro-prove.",
   "history": [
-    "P-proof-review-fixes"
-  ]
+    "P-proof-review-fixes",
+    "P-say-the-wasm-prover-is-missing"
+  ],
+  "language": "pt-BR"
 }

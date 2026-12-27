@@ -1,0 +1,12 @@
+{
+  "model": "board_not_run",
+  "fields": {
+    "in.regression": "enum[\"violated\",\"notrun\"]",
+    "in.waived": "bool",
+    "out.markdownNotRun": "bool",
+    "out.pause": "bool",
+    "out.shownPassed": "bool",
+    "out.violatedMark": "bool",
+    "out.waivedBy": "bool"
+  }
+}

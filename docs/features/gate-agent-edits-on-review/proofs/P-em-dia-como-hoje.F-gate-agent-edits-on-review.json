@@ -1,0 +1,71 @@
+{
+  "id": "P-em-dia-como-hoje.F-gate-agent-edits-on-review",
+  "slug": "em-dia-como-hoje",
+  "name": "Em dia, o plugin age como hoje",
+  "description": "Com a versão instalada igual ou mais nova, não há aviso nem mensagem do sistema, e o gate nega exatamente o que já negava.",
+  "intent": "P-aviso-plugin-desatualizado.I-04",
+  "model": "stale_warning",
+  "subject": "stale_warning",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "not",
+      "args": [
+        {
+          "var": "in.stale"
+        }
+      ]
+    },
+    "ensures": {
+      "op": "and",
+      "args": [
+        {
+          "op": "not",
+          "args": [
+            {
+              "var": "out.warned"
+            }
+          ]
+        },
+        {
+          "op": "not",
+          "args": [
+            {
+              "var": "out.systemMessage"
+            }
+          ]
+        },
+        {
+          "op": "iff",
+          "args": [
+            {
+              "var": "out.denied"
+            },
+            {
+              "op": "eq",
+              "args": [
+                {
+                  "var": "in.event"
+                },
+                {
+                  "const": "denied-edit"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "Com a versão instalada igual ou mais nova",
+    "sem aviso",
+    "o plugin se comporta como hoje",
+    "o hook não falha nem nega por causa disso"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

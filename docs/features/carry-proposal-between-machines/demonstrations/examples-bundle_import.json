@@ -1,0 +1,7351 @@
+{
+  "model": "bundle_import",
+  "subject": "bundle_import",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "approval": "approved",
+        "baseline": "same",
+        "force": false,
+        "local": "none",
+        "path": "safe",
+        "tamper": "none"
+      },
+      "after": {
+        "refused": false,
+        "problems": 0,
+        "untouched": true,
+        "sameStage": true,
+        "idempotent": true
+      }
+    },
+    {
+      "input": {
+        "approval": "approved",
+        "baseline": "same",
+        "force": false,
+        "local": "none",
+        "path": "safe",
+        "tamper": "bundle"
+      },
+      "after": {
+        "refused": true,
+        "problems": 1,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "approved",
+        "baseline": "same",
+        "force": false,
+        "local": "none",
+        "path": "safe",
+        "tamper": "file"
+      },
+      "after": {
+        "refused": true,
+        "problems": 1,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "approved",
+        "baseline": "same",
+        "force": false,
+        "local": "none",
+        "path": "dotdot",
+        "tamper": "none"
+      },
+      "after": {
+        "refused": true,
+        "problems": 1,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "approved",
+        "baseline": "same",
+        "force": false,
+        "local": "none",
+        "path": "dotdot",
+        "tamper": "bundle"
+      },
+      "after": {
+        "refused": true,
+        "problems": 2,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "approved",
+        "baseline": "same",
+        "force": false,
+        "local": "none",
+        "path": "dotdot",
+        "tamper": "file"
+      },
+      "after": {
+        "refused": true,
+        "problems": 2,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "approved",
+        "baseline": "same",
+        "force": false,
+        "local": "none",
+        "path": "absolute",
+        "tamper": "none"
+      },
+      "after": {
+        "refused": true,
+        "problems": 1,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "approved",
+        "baseline": "same",
+        "force": false,
+        "local": "none",
+        "path": "absolute",
+        "tamper": "bundle"
+      },
+      "after": {
+        "refused": true,
+        "problems": 2,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "approved",
+        "baseline": "same",
+        "force": false,
+        "local": "none",
+        "path": "absolute",
+        "tamper": "file"
+      },
+      "after": {
+        "refused": true,
+        "problems": 2,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "approved",
+        "baseline": "same",
+        "force": false,
+        "local": "none",
+        "path": "backslash",
+        "tamper": "none"
+      },
+      "after": {
+        "refused": true,
+        "problems": 1,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "approved",
+        "baseline": "same",
+        "force": false,
+        "local": "none",
+        "path": "backslash",
+        "tamper": "bundle"
+      },
+      "after": {
+        "refused": true,
+        "problems": 2,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "approved",
+        "baseline": "same",
+        "force": false,
+        "local": "none",
+        "path": "backslash",
+        "tamper": "file"
+      },
+      "after": {
+        "refused": true,
+        "problems": 2,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "approved",
+        "baseline": "same",
+        "force": false,
+        "local": "same",
+        "path": "safe",
+        "tamper": "none"
+      },
+      "after": {
+        "refused": false,
+        "problems": 0,
+        "untouched": true,
+        "sameStage": true,
+        "idempotent": true
+      }
+    },
+    {
+      "input": {
+        "approval": "approved",
+        "baseline": "same",
+        "force": false,
+        "local": "same",
+        "path": "safe",
+        "tamper": "bundle"
+      },
+      "after": {
+        "refused": true,
+        "problems": 1,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "approved",
+        "baseline": "same",
+        "force": false,
+        "local": "same",
+        "path": "safe",
+        "tamper": "file"
+      },
+      "after": {
+        "refused": true,
+        "problems": 1,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "approved",
+        "baseline": "same",
+        "force": false,
+        "local": "same",
+        "path": "dotdot",
+        "tamper": "none"
+      },
+      "after": {
+        "refused": true,
+        "problems": 1,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "approved",
+        "baseline": "same",
+        "force": false,
+        "local": "same",
+        "path": "dotdot",
+        "tamper": "bundle"
+      },
+      "after": {
+        "refused": true,
+        "problems": 2,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "approved",
+        "baseline": "same",
+        "force": false,
+        "local": "same",
+        "path": "dotdot",
+        "tamper": "file"
+      },
+      "after": {
+        "refused": true,
+        "problems": 2,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "approved",
+        "baseline": "same",
+        "force": false,
+        "local": "same",
+        "path": "absolute",
+        "tamper": "none"
+      },
+      "after": {
+        "refused": true,
+        "problems": 1,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "approved",
+        "baseline": "same",
+        "force": false,
+        "local": "same",
+        "path": "absolute",
+        "tamper": "bundle"
+      },
+      "after": {
+        "refused": true,
+        "problems": 2,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "approved",
+        "baseline": "same",
+        "force": false,
+        "local": "same",
+        "path": "absolute",
+        "tamper": "file"
+      },
+      "after": {
+        "refused": true,
+        "problems": 2,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "approved",
+        "baseline": "same",
+        "force": false,
+        "local": "same",
+        "path": "backslash",
+        "tamper": "none"
+      },
+      "after": {
+        "refused": true,
+        "problems": 1,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "approved",
+        "baseline": "same",
+        "force": false,
+        "local": "same",
+        "path": "backslash",
+        "tamper": "bundle"
+      },
+      "after": {
+        "refused": true,
+        "problems": 2,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "approved",
+        "baseline": "same",
+        "force": false,
+        "local": "same",
+        "path": "backslash",
+        "tamper": "file"
+      },
+      "after": {
+        "refused": true,
+        "problems": 2,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "approved",
+        "baseline": "same",
+        "force": false,
+        "local": "different",
+        "path": "safe",
+        "tamper": "none"
+      },
+      "after": {
+        "refused": true,
+        "problems": 1,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "approved",
+        "baseline": "same",
+        "force": false,
+        "local": "different",
+        "path": "safe",
+        "tamper": "bundle"
+      },
+      "after": {
+        "refused": true,
+        "problems": 2,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "approved",
+        "baseline": "same",
+        "force": false,
+        "local": "different",
+        "path": "safe",
+        "tamper": "file"
+      },
+      "after": {
+        "refused": true,
+        "problems": 2,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "approved",
+        "baseline": "same",
+        "force": false,
+        "local": "different",
+        "path": "dotdot",
+        "tamper": "none"
+      },
+      "after": {
+        "refused": true,
+        "problems": 2,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "approved",
+        "baseline": "same",
+        "force": false,
+        "local": "different",
+        "path": "dotdot",
+        "tamper": "bundle"
+      },
+      "after": {
+        "refused": true,
+        "problems": 3,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "approved",
+        "baseline": "same",
+        "force": false,
+        "local": "different",
+        "path": "dotdot",
+        "tamper": "file"
+      },
+      "after": {
+        "refused": true,
+        "problems": 3,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "approved",
+        "baseline": "same",
+        "force": false,
+        "local": "different",
+        "path": "absolute",
+        "tamper": "none"
+      },
+      "after": {
+        "refused": true,
+        "problems": 2,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "approved",
+        "baseline": "same",
+        "force": false,
+        "local": "different",
+        "path": "absolute",
+        "tamper": "bundle"
+      },
+      "after": {
+        "refused": true,
+        "problems": 3,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "approved",
+        "baseline": "same",
+        "force": false,
+        "local": "different",
+        "path": "absolute",
+        "tamper": "file"
+      },
+      "after": {
+        "refused": true,
+        "problems": 3,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "approved",
+        "baseline": "same",
+        "force": false,
+        "local": "different",
+        "path": "backslash",
+        "tamper": "none"
+      },
+      "after": {
+        "refused": true,
+        "problems": 2,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "approved",
+        "baseline": "same",
+        "force": false,
+        "local": "different",
+        "path": "backslash",
+        "tamper": "bundle"
+      },
+      "after": {
+        "refused": true,
+        "problems": 3,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "approved",
+        "baseline": "same",
+        "force": false,
+        "local": "different",
+        "path": "backslash",
+        "tamper": "file"
+      },
+      "after": {
+        "refused": true,
+        "problems": 3,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "approved",
+        "baseline": "same",
+        "force": true,
+        "local": "none",
+        "path": "safe",
+        "tamper": "none"
+      },
+      "after": {
+        "refused": false,
+        "problems": 0,
+        "untouched": true,
+        "sameStage": true,
+        "idempotent": true
+      }
+    },
+    {
+      "input": {
+        "approval": "approved",
+        "baseline": "same",
+        "force": true,
+        "local": "none",
+        "path": "safe",
+        "tamper": "bundle"
+      },
+      "after": {
+        "refused": true,
+        "problems": 1,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "approved",
+        "baseline": "same",
+        "force": true,
+        "local": "none",
+        "path": "safe",
+        "tamper": "file"
+      },
+      "after": {
+        "refused": true,
+        "problems": 1,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "approved",
+        "baseline": "same",
+        "force": true,
+        "local": "none",
+        "path": "dotdot",
+        "tamper": "none"
+      },
+      "after": {
+        "refused": true,
+        "problems": 1,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "approved",
+        "baseline": "same",
+        "force": true,
+        "local": "none",
+        "path": "dotdot",
+        "tamper": "bundle"
+      },
+      "after": {
+        "refused": true,
+        "problems": 2,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "approved",
+        "baseline": "same",
+        "force": true,
+        "local": "none",
+        "path": "dotdot",
+        "tamper": "file"
+      },
+      "after": {
+        "refused": true,
+        "problems": 2,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "approved",
+        "baseline": "same",
+        "force": true,
+        "local": "none",
+        "path": "absolute",
+        "tamper": "none"
+      },
+      "after": {
+        "refused": true,
+        "problems": 1,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "approved",
+        "baseline": "same",
+        "force": true,
+        "local": "none",
+        "path": "absolute",
+        "tamper": "bundle"
+      },
+      "after": {
+        "refused": true,
+        "problems": 2,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "approved",
+        "baseline": "same",
+        "force": true,
+        "local": "none",
+        "path": "absolute",
+        "tamper": "file"
+      },
+      "after": {
+        "refused": true,
+        "problems": 2,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "approved",
+        "baseline": "same",
+        "force": true,
+        "local": "none",
+        "path": "backslash",
+        "tamper": "none"
+      },
+      "after": {
+        "refused": true,
+        "problems": 1,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "approved",
+        "baseline": "same",
+        "force": true,
+        "local": "none",
+        "path": "backslash",
+        "tamper": "bundle"
+      },
+      "after": {
+        "refused": true,
+        "problems": 2,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "approved",
+        "baseline": "same",
+        "force": true,
+        "local": "none",
+        "path": "backslash",
+        "tamper": "file"
+      },
+      "after": {
+        "refused": true,
+        "problems": 2,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "approved",
+        "baseline": "same",
+        "force": true,
+        "local": "same",
+        "path": "safe",
+        "tamper": "none"
+      },
+      "after": {
+        "refused": false,
+        "problems": 0,
+        "untouched": true,
+        "sameStage": true,
+        "idempotent": true
+      }
+    },
+    {
+      "input": {
+        "approval": "approved",
+        "baseline": "same",
+        "force": true,
+        "local": "same",
+        "path": "safe",
+        "tamper": "bundle"
+      },
+      "after": {
+        "refused": true,
+        "problems": 1,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "approved",
+        "baseline": "same",
+        "force": true,
+        "local": "same",
+        "path": "safe",
+        "tamper": "file"
+      },
+      "after": {
+        "refused": true,
+        "problems": 1,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "approved",
+        "baseline": "same",
+        "force": true,
+        "local": "same",
+        "path": "dotdot",
+        "tamper": "none"
+      },
+      "after": {
+        "refused": true,
+        "problems": 1,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "approved",
+        "baseline": "same",
+        "force": true,
+        "local": "same",
+        "path": "dotdot",
+        "tamper": "bundle"
+      },
+      "after": {
+        "refused": true,
+        "problems": 2,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "approved",
+        "baseline": "same",
+        "force": true,
+        "local": "same",
+        "path": "dotdot",
+        "tamper": "file"
+      },
+      "after": {
+        "refused": true,
+        "problems": 2,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "approved",
+        "baseline": "same",
+        "force": true,
+        "local": "same",
+        "path": "absolute",
+        "tamper": "none"
+      },
+      "after": {
+        "refused": true,
+        "problems": 1,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "approved",
+        "baseline": "same",
+        "force": true,
+        "local": "same",
+        "path": "absolute",
+        "tamper": "bundle"
+      },
+      "after": {
+        "refused": true,
+        "problems": 2,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "approved",
+        "baseline": "same",
+        "force": true,
+        "local": "same",
+        "path": "absolute",
+        "tamper": "file"
+      },
+      "after": {
+        "refused": true,
+        "problems": 2,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "approved",
+        "baseline": "same",
+        "force": true,
+        "local": "same",
+        "path": "backslash",
+        "tamper": "none"
+      },
+      "after": {
+        "refused": true,
+        "problems": 1,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "approved",
+        "baseline": "same",
+        "force": true,
+        "local": "same",
+        "path": "backslash",
+        "tamper": "bundle"
+      },
+      "after": {
+        "refused": true,
+        "problems": 2,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "approved",
+        "baseline": "same",
+        "force": true,
+        "local": "same",
+        "path": "backslash",
+        "tamper": "file"
+      },
+      "after": {
+        "refused": true,
+        "problems": 2,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "approved",
+        "baseline": "same",
+        "force": true,
+        "local": "different",
+        "path": "safe",
+        "tamper": "none"
+      },
+      "after": {
+        "refused": false,
+        "problems": 0,
+        "untouched": true,
+        "sameStage": true,
+        "idempotent": true
+      }
+    },
+    {
+      "input": {
+        "approval": "approved",
+        "baseline": "same",
+        "force": true,
+        "local": "different",
+        "path": "safe",
+        "tamper": "bundle"
+      },
+      "after": {
+        "refused": true,
+        "problems": 1,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "approved",
+        "baseline": "same",
+        "force": true,
+        "local": "different",
+        "path": "safe",
+        "tamper": "file"
+      },
+      "after": {
+        "refused": true,
+        "problems": 1,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "approved",
+        "baseline": "same",
+        "force": true,
+        "local": "different",
+        "path": "dotdot",
+        "tamper": "none"
+      },
+      "after": {
+        "refused": true,
+        "problems": 1,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "approved",
+        "baseline": "same",
+        "force": true,
+        "local": "different",
+        "path": "dotdot",
+        "tamper": "bundle"
+      },
+      "after": {
+        "refused": true,
+        "problems": 2,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "approved",
+        "baseline": "same",
+        "force": true,
+        "local": "different",
+        "path": "dotdot",
+        "tamper": "file"
+      },
+      "after": {
+        "refused": true,
+        "problems": 2,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "approved",
+        "baseline": "same",
+        "force": true,
+        "local": "different",
+        "path": "absolute",
+        "tamper": "none"
+      },
+      "after": {
+        "refused": true,
+        "problems": 1,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "approved",
+        "baseline": "same",
+        "force": true,
+        "local": "different",
+        "path": "absolute",
+        "tamper": "bundle"
+      },
+      "after": {
+        "refused": true,
+        "problems": 2,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "approved",
+        "baseline": "same",
+        "force": true,
+        "local": "different",
+        "path": "absolute",
+        "tamper": "file"
+      },
+      "after": {
+        "refused": true,
+        "problems": 2,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "approved",
+        "baseline": "same",
+        "force": true,
+        "local": "different",
+        "path": "backslash",
+        "tamper": "none"
+      },
+      "after": {
+        "refused": true,
+        "problems": 1,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "approved",
+        "baseline": "same",
+        "force": true,
+        "local": "different",
+        "path": "backslash",
+        "tamper": "bundle"
+      },
+      "after": {
+        "refused": true,
+        "problems": 2,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "approved",
+        "baseline": "same",
+        "force": true,
+        "local": "different",
+        "path": "backslash",
+        "tamper": "file"
+      },
+      "after": {
+        "refused": true,
+        "problems": 2,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "approved",
+        "baseline": "changed",
+        "force": false,
+        "local": "none",
+        "path": "safe",
+        "tamper": "none"
+      },
+      "after": {
+        "refused": true,
+        "problems": 1,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "approved",
+        "baseline": "changed",
+        "force": false,
+        "local": "none",
+        "path": "safe",
+        "tamper": "bundle"
+      },
+      "after": {
+        "refused": true,
+        "problems": 2,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "approved",
+        "baseline": "changed",
+        "force": false,
+        "local": "none",
+        "path": "safe",
+        "tamper": "file"
+      },
+      "after": {
+        "refused": true,
+        "problems": 2,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "approved",
+        "baseline": "changed",
+        "force": false,
+        "local": "none",
+        "path": "dotdot",
+        "tamper": "none"
+      },
+      "after": {
+        "refused": true,
+        "problems": 2,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "approved",
+        "baseline": "changed",
+        "force": false,
+        "local": "none",
+        "path": "dotdot",
+        "tamper": "bundle"
+      },
+      "after": {
+        "refused": true,
+        "problems": 3,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "approved",
+        "baseline": "changed",
+        "force": false,
+        "local": "none",
+        "path": "dotdot",
+        "tamper": "file"
+      },
+      "after": {
+        "refused": true,
+        "problems": 3,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "approved",
+        "baseline": "changed",
+        "force": false,
+        "local": "none",
+        "path": "absolute",
+        "tamper": "none"
+      },
+      "after": {
+        "refused": true,
+        "problems": 2,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "approved",
+        "baseline": "changed",
+        "force": false,
+        "local": "none",
+        "path": "absolute",
+        "tamper": "bundle"
+      },
+      "after": {
+        "refused": true,
+        "problems": 3,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "approved",
+        "baseline": "changed",
+        "force": false,
+        "local": "none",
+        "path": "absolute",
+        "tamper": "file"
+      },
+      "after": {
+        "refused": true,
+        "problems": 3,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "approved",
+        "baseline": "changed",
+        "force": false,
+        "local": "none",
+        "path": "backslash",
+        "tamper": "none"
+      },
+      "after": {
+        "refused": true,
+        "problems": 2,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "approved",
+        "baseline": "changed",
+        "force": false,
+        "local": "none",
+        "path": "backslash",
+        "tamper": "bundle"
+      },
+      "after": {
+        "refused": true,
+        "problems": 3,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "approved",
+        "baseline": "changed",
+        "force": false,
+        "local": "none",
+        "path": "backslash",
+        "tamper": "file"
+      },
+      "after": {
+        "refused": true,
+        "problems": 3,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "approved",
+        "baseline": "changed",
+        "force": false,
+        "local": "same",
+        "path": "safe",
+        "tamper": "none"
+      },
+      "after": {
+        "refused": true,
+        "problems": 1,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "approved",
+        "baseline": "changed",
+        "force": false,
+        "local": "same",
+        "path": "safe",
+        "tamper": "bundle"
+      },
+      "after": {
+        "refused": true,
+        "problems": 2,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "approved",
+        "baseline": "changed",
+        "force": false,
+        "local": "same",
+        "path": "safe",
+        "tamper": "file"
+      },
+      "after": {
+        "refused": true,
+        "problems": 2,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "approved",
+        "baseline": "changed",
+        "force": false,
+        "local": "same",
+        "path": "dotdot",
+        "tamper": "none"
+      },
+      "after": {
+        "refused": true,
+        "problems": 2,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "approved",
+        "baseline": "changed",
+        "force": false,
+        "local": "same",
+        "path": "dotdot",
+        "tamper": "bundle"
+      },
+      "after": {
+        "refused": true,
+        "problems": 3,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "approved",
+        "baseline": "changed",
+        "force": false,
+        "local": "same",
+        "path": "dotdot",
+        "tamper": "file"
+      },
+      "after": {
+        "refused": true,
+        "problems": 3,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "approved",
+        "baseline": "changed",
+        "force": false,
+        "local": "same",
+        "path": "absolute",
+        "tamper": "none"
+      },
+      "after": {
+        "refused": true,
+        "problems": 2,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "approved",
+        "baseline": "changed",
+        "force": false,
+        "local": "same",
+        "path": "absolute",
+        "tamper": "bundle"
+      },
+      "after": {
+        "refused": true,
+        "problems": 3,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "approved",
+        "baseline": "changed",
+        "force": false,
+        "local": "same",
+        "path": "absolute",
+        "tamper": "file"
+      },
+      "after": {
+        "refused": true,
+        "problems": 3,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "approved",
+        "baseline": "changed",
+        "force": false,
+        "local": "same",
+        "path": "backslash",
+        "tamper": "none"
+      },
+      "after": {
+        "refused": true,
+        "problems": 2,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "approved",
+        "baseline": "changed",
+        "force": false,
+        "local": "same",
+        "path": "backslash",
+        "tamper": "bundle"
+      },
+      "after": {
+        "refused": true,
+        "problems": 3,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "approved",
+        "baseline": "changed",
+        "force": false,
+        "local": "same",
+        "path": "backslash",
+        "tamper": "file"
+      },
+      "after": {
+        "refused": true,
+        "problems": 3,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "approved",
+        "baseline": "changed",
+        "force": false,
+        "local": "different",
+        "path": "safe",
+        "tamper": "none"
+      },
+      "after": {
+        "refused": true,
+        "problems": 2,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "approved",
+        "baseline": "changed",
+        "force": false,
+        "local": "different",
+        "path": "safe",
+        "tamper": "bundle"
+      },
+      "after": {
+        "refused": true,
+        "problems": 3,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "approved",
+        "baseline": "changed",
+        "force": false,
+        "local": "different",
+        "path": "safe",
+        "tamper": "file"
+      },
+      "after": {
+        "refused": true,
+        "problems": 3,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "approved",
+        "baseline": "changed",
+        "force": false,
+        "local": "different",
+        "path": "dotdot",
+        "tamper": "none"
+      },
+      "after": {
+        "refused": true,
+        "problems": 3,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "approved",
+        "baseline": "changed",
+        "force": false,
+        "local": "different",
+        "path": "dotdot",
+        "tamper": "bundle"
+      },
+      "after": {
+        "refused": true,
+        "problems": 4,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "approved",
+        "baseline": "changed",
+        "force": false,
+        "local": "different",
+        "path": "dotdot",
+        "tamper": "file"
+      },
+      "after": {
+        "refused": true,
+        "problems": 4,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "approved",
+        "baseline": "changed",
+        "force": false,
+        "local": "different",
+        "path": "absolute",
+        "tamper": "none"
+      },
+      "after": {
+        "refused": true,
+        "problems": 3,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "approved",
+        "baseline": "changed",
+        "force": false,
+        "local": "different",
+        "path": "absolute",
+        "tamper": "bundle"
+      },
+      "after": {
+        "refused": true,
+        "problems": 4,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "approved",
+        "baseline": "changed",
+        "force": false,
+        "local": "different",
+        "path": "absolute",
+        "tamper": "file"
+      },
+      "after": {
+        "refused": true,
+        "problems": 4,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "approved",
+        "baseline": "changed",
+        "force": false,
+        "local": "different",
+        "path": "backslash",
+        "tamper": "none"
+      },
+      "after": {
+        "refused": true,
+        "problems": 3,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "approved",
+        "baseline": "changed",
+        "force": false,
+        "local": "different",
+        "path": "backslash",
+        "tamper": "bundle"
+      },
+      "after": {
+        "refused": true,
+        "problems": 4,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "approved",
+        "baseline": "changed",
+        "force": false,
+        "local": "different",
+        "path": "backslash",
+        "tamper": "file"
+      },
+      "after": {
+        "refused": true,
+        "problems": 4,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "approved",
+        "baseline": "changed",
+        "force": true,
+        "local": "none",
+        "path": "safe",
+        "tamper": "none"
+      },
+      "after": {
+        "refused": true,
+        "problems": 1,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "approved",
+        "baseline": "changed",
+        "force": true,
+        "local": "none",
+        "path": "safe",
+        "tamper": "bundle"
+      },
+      "after": {
+        "refused": true,
+        "problems": 2,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "approved",
+        "baseline": "changed",
+        "force": true,
+        "local": "none",
+        "path": "safe",
+        "tamper": "file"
+      },
+      "after": {
+        "refused": true,
+        "problems": 2,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "approved",
+        "baseline": "changed",
+        "force": true,
+        "local": "none",
+        "path": "dotdot",
+        "tamper": "none"
+      },
+      "after": {
+        "refused": true,
+        "problems": 2,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "approved",
+        "baseline": "changed",
+        "force": true,
+        "local": "none",
+        "path": "dotdot",
+        "tamper": "bundle"
+      },
+      "after": {
+        "refused": true,
+        "problems": 3,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "approved",
+        "baseline": "changed",
+        "force": true,
+        "local": "none",
+        "path": "dotdot",
+        "tamper": "file"
+      },
+      "after": {
+        "refused": true,
+        "problems": 3,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "approved",
+        "baseline": "changed",
+        "force": true,
+        "local": "none",
+        "path": "absolute",
+        "tamper": "none"
+      },
+      "after": {
+        "refused": true,
+        "problems": 2,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "approved",
+        "baseline": "changed",
+        "force": true,
+        "local": "none",
+        "path": "absolute",
+        "tamper": "bundle"
+      },
+      "after": {
+        "refused": true,
+        "problems": 3,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "approved",
+        "baseline": "changed",
+        "force": true,
+        "local": "none",
+        "path": "absolute",
+        "tamper": "file"
+      },
+      "after": {
+        "refused": true,
+        "problems": 3,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "approved",
+        "baseline": "changed",
+        "force": true,
+        "local": "none",
+        "path": "backslash",
+        "tamper": "none"
+      },
+      "after": {
+        "refused": true,
+        "problems": 2,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "approved",
+        "baseline": "changed",
+        "force": true,
+        "local": "none",
+        "path": "backslash",
+        "tamper": "bundle"
+      },
+      "after": {
+        "refused": true,
+        "problems": 3,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "approved",
+        "baseline": "changed",
+        "force": true,
+        "local": "none",
+        "path": "backslash",
+        "tamper": "file"
+      },
+      "after": {
+        "refused": true,
+        "problems": 3,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "approved",
+        "baseline": "changed",
+        "force": true,
+        "local": "same",
+        "path": "safe",
+        "tamper": "none"
+      },
+      "after": {
+        "refused": true,
+        "problems": 1,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "approved",
+        "baseline": "changed",
+        "force": true,
+        "local": "same",
+        "path": "safe",
+        "tamper": "bundle"
+      },
+      "after": {
+        "refused": true,
+        "problems": 2,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "approved",
+        "baseline": "changed",
+        "force": true,
+        "local": "same",
+        "path": "safe",
+        "tamper": "file"
+      },
+      "after": {
+        "refused": true,
+        "problems": 2,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "approved",
+        "baseline": "changed",
+        "force": true,
+        "local": "same",
+        "path": "dotdot",
+        "tamper": "none"
+      },
+      "after": {
+        "refused": true,
+        "problems": 2,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "approved",
+        "baseline": "changed",
+        "force": true,
+        "local": "same",
+        "path": "dotdot",
+        "tamper": "bundle"
+      },
+      "after": {
+        "refused": true,
+        "problems": 3,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "approved",
+        "baseline": "changed",
+        "force": true,
+        "local": "same",
+        "path": "dotdot",
+        "tamper": "file"
+      },
+      "after": {
+        "refused": true,
+        "problems": 3,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "approved",
+        "baseline": "changed",
+        "force": true,
+        "local": "same",
+        "path": "absolute",
+        "tamper": "none"
+      },
+      "after": {
+        "refused": true,
+        "problems": 2,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "approved",
+        "baseline": "changed",
+        "force": true,
+        "local": "same",
+        "path": "absolute",
+        "tamper": "bundle"
+      },
+      "after": {
+        "refused": true,
+        "problems": 3,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "approved",
+        "baseline": "changed",
+        "force": true,
+        "local": "same",
+        "path": "absolute",
+        "tamper": "file"
+      },
+      "after": {
+        "refused": true,
+        "problems": 3,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "approved",
+        "baseline": "changed",
+        "force": true,
+        "local": "same",
+        "path": "backslash",
+        "tamper": "none"
+      },
+      "after": {
+        "refused": true,
+        "problems": 2,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "approved",
+        "baseline": "changed",
+        "force": true,
+        "local": "same",
+        "path": "backslash",
+        "tamper": "bundle"
+      },
+      "after": {
+        "refused": true,
+        "problems": 3,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "approved",
+        "baseline": "changed",
+        "force": true,
+        "local": "same",
+        "path": "backslash",
+        "tamper": "file"
+      },
+      "after": {
+        "refused": true,
+        "problems": 3,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "approved",
+        "baseline": "changed",
+        "force": true,
+        "local": "different",
+        "path": "safe",
+        "tamper": "none"
+      },
+      "after": {
+        "refused": true,
+        "problems": 1,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "approved",
+        "baseline": "changed",
+        "force": true,
+        "local": "different",
+        "path": "safe",
+        "tamper": "bundle"
+      },
+      "after": {
+        "refused": true,
+        "problems": 2,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "approved",
+        "baseline": "changed",
+        "force": true,
+        "local": "different",
+        "path": "safe",
+        "tamper": "file"
+      },
+      "after": {
+        "refused": true,
+        "problems": 2,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "approved",
+        "baseline": "changed",
+        "force": true,
+        "local": "different",
+        "path": "dotdot",
+        "tamper": "none"
+      },
+      "after": {
+        "refused": true,
+        "problems": 2,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "approved",
+        "baseline": "changed",
+        "force": true,
+        "local": "different",
+        "path": "dotdot",
+        "tamper": "bundle"
+      },
+      "after": {
+        "refused": true,
+        "problems": 3,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "approved",
+        "baseline": "changed",
+        "force": true,
+        "local": "different",
+        "path": "dotdot",
+        "tamper": "file"
+      },
+      "after": {
+        "refused": true,
+        "problems": 3,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "approved",
+        "baseline": "changed",
+        "force": true,
+        "local": "different",
+        "path": "absolute",
+        "tamper": "none"
+      },
+      "after": {
+        "refused": true,
+        "problems": 2,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "approved",
+        "baseline": "changed",
+        "force": true,
+        "local": "different",
+        "path": "absolute",
+        "tamper": "bundle"
+      },
+      "after": {
+        "refused": true,
+        "problems": 3,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "approved",
+        "baseline": "changed",
+        "force": true,
+        "local": "different",
+        "path": "absolute",
+        "tamper": "file"
+      },
+      "after": {
+        "refused": true,
+        "problems": 3,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "approved",
+        "baseline": "changed",
+        "force": true,
+        "local": "different",
+        "path": "backslash",
+        "tamper": "none"
+      },
+      "after": {
+        "refused": true,
+        "problems": 2,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "approved",
+        "baseline": "changed",
+        "force": true,
+        "local": "different",
+        "path": "backslash",
+        "tamper": "bundle"
+      },
+      "after": {
+        "refused": true,
+        "problems": 3,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "approved",
+        "baseline": "changed",
+        "force": true,
+        "local": "different",
+        "path": "backslash",
+        "tamper": "file"
+      },
+      "after": {
+        "refused": true,
+        "problems": 3,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "forged",
+        "baseline": "same",
+        "force": false,
+        "local": "none",
+        "path": "safe",
+        "tamper": "none"
+      },
+      "after": {
+        "refused": true,
+        "problems": 1,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "forged",
+        "baseline": "same",
+        "force": false,
+        "local": "none",
+        "path": "safe",
+        "tamper": "bundle"
+      },
+      "after": {
+        "refused": true,
+        "problems": 2,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "forged",
+        "baseline": "same",
+        "force": false,
+        "local": "none",
+        "path": "safe",
+        "tamper": "file"
+      },
+      "after": {
+        "refused": true,
+        "problems": 2,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "forged",
+        "baseline": "same",
+        "force": false,
+        "local": "none",
+        "path": "dotdot",
+        "tamper": "none"
+      },
+      "after": {
+        "refused": true,
+        "problems": 2,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "forged",
+        "baseline": "same",
+        "force": false,
+        "local": "none",
+        "path": "dotdot",
+        "tamper": "bundle"
+      },
+      "after": {
+        "refused": true,
+        "problems": 3,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "forged",
+        "baseline": "same",
+        "force": false,
+        "local": "none",
+        "path": "dotdot",
+        "tamper": "file"
+      },
+      "after": {
+        "refused": true,
+        "problems": 3,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "forged",
+        "baseline": "same",
+        "force": false,
+        "local": "none",
+        "path": "absolute",
+        "tamper": "none"
+      },
+      "after": {
+        "refused": true,
+        "problems": 2,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "forged",
+        "baseline": "same",
+        "force": false,
+        "local": "none",
+        "path": "absolute",
+        "tamper": "bundle"
+      },
+      "after": {
+        "refused": true,
+        "problems": 3,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "forged",
+        "baseline": "same",
+        "force": false,
+        "local": "none",
+        "path": "absolute",
+        "tamper": "file"
+      },
+      "after": {
+        "refused": true,
+        "problems": 3,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "forged",
+        "baseline": "same",
+        "force": false,
+        "local": "none",
+        "path": "backslash",
+        "tamper": "none"
+      },
+      "after": {
+        "refused": true,
+        "problems": 2,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "forged",
+        "baseline": "same",
+        "force": false,
+        "local": "none",
+        "path": "backslash",
+        "tamper": "bundle"
+      },
+      "after": {
+        "refused": true,
+        "problems": 3,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "forged",
+        "baseline": "same",
+        "force": false,
+        "local": "none",
+        "path": "backslash",
+        "tamper": "file"
+      },
+      "after": {
+        "refused": true,
+        "problems": 3,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "forged",
+        "baseline": "same",
+        "force": false,
+        "local": "same",
+        "path": "safe",
+        "tamper": "none"
+      },
+      "after": {
+        "refused": true,
+        "problems": 1,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "forged",
+        "baseline": "same",
+        "force": false,
+        "local": "same",
+        "path": "safe",
+        "tamper": "bundle"
+      },
+      "after": {
+        "refused": true,
+        "problems": 2,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "forged",
+        "baseline": "same",
+        "force": false,
+        "local": "same",
+        "path": "safe",
+        "tamper": "file"
+      },
+      "after": {
+        "refused": true,
+        "problems": 2,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "forged",
+        "baseline": "same",
+        "force": false,
+        "local": "same",
+        "path": "dotdot",
+        "tamper": "none"
+      },
+      "after": {
+        "refused": true,
+        "problems": 2,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "forged",
+        "baseline": "same",
+        "force": false,
+        "local": "same",
+        "path": "dotdot",
+        "tamper": "bundle"
+      },
+      "after": {
+        "refused": true,
+        "problems": 3,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "forged",
+        "baseline": "same",
+        "force": false,
+        "local": "same",
+        "path": "dotdot",
+        "tamper": "file"
+      },
+      "after": {
+        "refused": true,
+        "problems": 3,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "forged",
+        "baseline": "same",
+        "force": false,
+        "local": "same",
+        "path": "absolute",
+        "tamper": "none"
+      },
+      "after": {
+        "refused": true,
+        "problems": 2,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "forged",
+        "baseline": "same",
+        "force": false,
+        "local": "same",
+        "path": "absolute",
+        "tamper": "bundle"
+      },
+      "after": {
+        "refused": true,
+        "problems": 3,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "forged",
+        "baseline": "same",
+        "force": false,
+        "local": "same",
+        "path": "absolute",
+        "tamper": "file"
+      },
+      "after": {
+        "refused": true,
+        "problems": 3,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "forged",
+        "baseline": "same",
+        "force": false,
+        "local": "same",
+        "path": "backslash",
+        "tamper": "none"
+      },
+      "after": {
+        "refused": true,
+        "problems": 2,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "forged",
+        "baseline": "same",
+        "force": false,
+        "local": "same",
+        "path": "backslash",
+        "tamper": "bundle"
+      },
+      "after": {
+        "refused": true,
+        "problems": 3,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "forged",
+        "baseline": "same",
+        "force": false,
+        "local": "same",
+        "path": "backslash",
+        "tamper": "file"
+      },
+      "after": {
+        "refused": true,
+        "problems": 3,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "forged",
+        "baseline": "same",
+        "force": false,
+        "local": "different",
+        "path": "safe",
+        "tamper": "none"
+      },
+      "after": {
+        "refused": true,
+        "problems": 2,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "forged",
+        "baseline": "same",
+        "force": false,
+        "local": "different",
+        "path": "safe",
+        "tamper": "bundle"
+      },
+      "after": {
+        "refused": true,
+        "problems": 3,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "forged",
+        "baseline": "same",
+        "force": false,
+        "local": "different",
+        "path": "safe",
+        "tamper": "file"
+      },
+      "after": {
+        "refused": true,
+        "problems": 3,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "forged",
+        "baseline": "same",
+        "force": false,
+        "local": "different",
+        "path": "dotdot",
+        "tamper": "none"
+      },
+      "after": {
+        "refused": true,
+        "problems": 3,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "forged",
+        "baseline": "same",
+        "force": false,
+        "local": "different",
+        "path": "dotdot",
+        "tamper": "bundle"
+      },
+      "after": {
+        "refused": true,
+        "problems": 4,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "forged",
+        "baseline": "same",
+        "force": false,
+        "local": "different",
+        "path": "dotdot",
+        "tamper": "file"
+      },
+      "after": {
+        "refused": true,
+        "problems": 4,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "forged",
+        "baseline": "same",
+        "force": false,
+        "local": "different",
+        "path": "absolute",
+        "tamper": "none"
+      },
+      "after": {
+        "refused": true,
+        "problems": 3,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "forged",
+        "baseline": "same",
+        "force": false,
+        "local": "different",
+        "path": "absolute",
+        "tamper": "bundle"
+      },
+      "after": {
+        "refused": true,
+        "problems": 4,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "forged",
+        "baseline": "same",
+        "force": false,
+        "local": "different",
+        "path": "absolute",
+        "tamper": "file"
+      },
+      "after": {
+        "refused": true,
+        "problems": 4,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "forged",
+        "baseline": "same",
+        "force": false,
+        "local": "different",
+        "path": "backslash",
+        "tamper": "none"
+      },
+      "after": {
+        "refused": true,
+        "problems": 3,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "forged",
+        "baseline": "same",
+        "force": false,
+        "local": "different",
+        "path": "backslash",
+        "tamper": "bundle"
+      },
+      "after": {
+        "refused": true,
+        "problems": 4,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "forged",
+        "baseline": "same",
+        "force": false,
+        "local": "different",
+        "path": "backslash",
+        "tamper": "file"
+      },
+      "after": {
+        "refused": true,
+        "problems": 4,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "forged",
+        "baseline": "same",
+        "force": true,
+        "local": "none",
+        "path": "safe",
+        "tamper": "none"
+      },
+      "after": {
+        "refused": true,
+        "problems": 1,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "forged",
+        "baseline": "same",
+        "force": true,
+        "local": "none",
+        "path": "safe",
+        "tamper": "bundle"
+      },
+      "after": {
+        "refused": true,
+        "problems": 2,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "forged",
+        "baseline": "same",
+        "force": true,
+        "local": "none",
+        "path": "safe",
+        "tamper": "file"
+      },
+      "after": {
+        "refused": true,
+        "problems": 2,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "forged",
+        "baseline": "same",
+        "force": true,
+        "local": "none",
+        "path": "dotdot",
+        "tamper": "none"
+      },
+      "after": {
+        "refused": true,
+        "problems": 2,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "forged",
+        "baseline": "same",
+        "force": true,
+        "local": "none",
+        "path": "dotdot",
+        "tamper": "bundle"
+      },
+      "after": {
+        "refused": true,
+        "problems": 3,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "forged",
+        "baseline": "same",
+        "force": true,
+        "local": "none",
+        "path": "dotdot",
+        "tamper": "file"
+      },
+      "after": {
+        "refused": true,
+        "problems": 3,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "forged",
+        "baseline": "same",
+        "force": true,
+        "local": "none",
+        "path": "absolute",
+        "tamper": "none"
+      },
+      "after": {
+        "refused": true,
+        "problems": 2,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "forged",
+        "baseline": "same",
+        "force": true,
+        "local": "none",
+        "path": "absolute",
+        "tamper": "bundle"
+      },
+      "after": {
+        "refused": true,
+        "problems": 3,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "forged",
+        "baseline": "same",
+        "force": true,
+        "local": "none",
+        "path": "absolute",
+        "tamper": "file"
+      },
+      "after": {
+        "refused": true,
+        "problems": 3,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "forged",
+        "baseline": "same",
+        "force": true,
+        "local": "none",
+        "path": "backslash",
+        "tamper": "none"
+      },
+      "after": {
+        "refused": true,
+        "problems": 2,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "forged",
+        "baseline": "same",
+        "force": true,
+        "local": "none",
+        "path": "backslash",
+        "tamper": "bundle"
+      },
+      "after": {
+        "refused": true,
+        "problems": 3,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "forged",
+        "baseline": "same",
+        "force": true,
+        "local": "none",
+        "path": "backslash",
+        "tamper": "file"
+      },
+      "after": {
+        "refused": true,
+        "problems": 3,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "forged",
+        "baseline": "same",
+        "force": true,
+        "local": "same",
+        "path": "safe",
+        "tamper": "none"
+      },
+      "after": {
+        "refused": true,
+        "problems": 1,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "forged",
+        "baseline": "same",
+        "force": true,
+        "local": "same",
+        "path": "safe",
+        "tamper": "bundle"
+      },
+      "after": {
+        "refused": true,
+        "problems": 2,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "forged",
+        "baseline": "same",
+        "force": true,
+        "local": "same",
+        "path": "safe",
+        "tamper": "file"
+      },
+      "after": {
+        "refused": true,
+        "problems": 2,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "forged",
+        "baseline": "same",
+        "force": true,
+        "local": "same",
+        "path": "dotdot",
+        "tamper": "none"
+      },
+      "after": {
+        "refused": true,
+        "problems": 2,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "forged",
+        "baseline": "same",
+        "force": true,
+        "local": "same",
+        "path": "dotdot",
+        "tamper": "bundle"
+      },
+      "after": {
+        "refused": true,
+        "problems": 3,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "forged",
+        "baseline": "same",
+        "force": true,
+        "local": "same",
+        "path": "dotdot",
+        "tamper": "file"
+      },
+      "after": {
+        "refused": true,
+        "problems": 3,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "forged",
+        "baseline": "same",
+        "force": true,
+        "local": "same",
+        "path": "absolute",
+        "tamper": "none"
+      },
+      "after": {
+        "refused": true,
+        "problems": 2,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "forged",
+        "baseline": "same",
+        "force": true,
+        "local": "same",
+        "path": "absolute",
+        "tamper": "bundle"
+      },
+      "after": {
+        "refused": true,
+        "problems": 3,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "forged",
+        "baseline": "same",
+        "force": true,
+        "local": "same",
+        "path": "absolute",
+        "tamper": "file"
+      },
+      "after": {
+        "refused": true,
+        "problems": 3,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "forged",
+        "baseline": "same",
+        "force": true,
+        "local": "same",
+        "path": "backslash",
+        "tamper": "none"
+      },
+      "after": {
+        "refused": true,
+        "problems": 2,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "forged",
+        "baseline": "same",
+        "force": true,
+        "local": "same",
+        "path": "backslash",
+        "tamper": "bundle"
+      },
+      "after": {
+        "refused": true,
+        "problems": 3,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "forged",
+        "baseline": "same",
+        "force": true,
+        "local": "same",
+        "path": "backslash",
+        "tamper": "file"
+      },
+      "after": {
+        "refused": true,
+        "problems": 3,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "forged",
+        "baseline": "same",
+        "force": true,
+        "local": "different",
+        "path": "safe",
+        "tamper": "none"
+      },
+      "after": {
+        "refused": true,
+        "problems": 1,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "forged",
+        "baseline": "same",
+        "force": true,
+        "local": "different",
+        "path": "safe",
+        "tamper": "bundle"
+      },
+      "after": {
+        "refused": true,
+        "problems": 2,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "forged",
+        "baseline": "same",
+        "force": true,
+        "local": "different",
+        "path": "safe",
+        "tamper": "file"
+      },
+      "after": {
+        "refused": true,
+        "problems": 2,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "forged",
+        "baseline": "same",
+        "force": true,
+        "local": "different",
+        "path": "dotdot",
+        "tamper": "none"
+      },
+      "after": {
+        "refused": true,
+        "problems": 2,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "forged",
+        "baseline": "same",
+        "force": true,
+        "local": "different",
+        "path": "dotdot",
+        "tamper": "bundle"
+      },
+      "after": {
+        "refused": true,
+        "problems": 3,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "forged",
+        "baseline": "same",
+        "force": true,
+        "local": "different",
+        "path": "dotdot",
+        "tamper": "file"
+      },
+      "after": {
+        "refused": true,
+        "problems": 3,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "forged",
+        "baseline": "same",
+        "force": true,
+        "local": "different",
+        "path": "absolute",
+        "tamper": "none"
+      },
+      "after": {
+        "refused": true,
+        "problems": 2,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "forged",
+        "baseline": "same",
+        "force": true,
+        "local": "different",
+        "path": "absolute",
+        "tamper": "bundle"
+      },
+      "after": {
+        "refused": true,
+        "problems": 3,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "forged",
+        "baseline": "same",
+        "force": true,
+        "local": "different",
+        "path": "absolute",
+        "tamper": "file"
+      },
+      "after": {
+        "refused": true,
+        "problems": 3,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "forged",
+        "baseline": "same",
+        "force": true,
+        "local": "different",
+        "path": "backslash",
+        "tamper": "none"
+      },
+      "after": {
+        "refused": true,
+        "problems": 2,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "forged",
+        "baseline": "same",
+        "force": true,
+        "local": "different",
+        "path": "backslash",
+        "tamper": "bundle"
+      },
+      "after": {
+        "refused": true,
+        "problems": 3,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "forged",
+        "baseline": "same",
+        "force": true,
+        "local": "different",
+        "path": "backslash",
+        "tamper": "file"
+      },
+      "after": {
+        "refused": true,
+        "problems": 3,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "forged",
+        "baseline": "changed",
+        "force": false,
+        "local": "none",
+        "path": "safe",
+        "tamper": "none"
+      },
+      "after": {
+        "refused": true,
+        "problems": 2,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "forged",
+        "baseline": "changed",
+        "force": false,
+        "local": "none",
+        "path": "safe",
+        "tamper": "bundle"
+      },
+      "after": {
+        "refused": true,
+        "problems": 3,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "forged",
+        "baseline": "changed",
+        "force": false,
+        "local": "none",
+        "path": "safe",
+        "tamper": "file"
+      },
+      "after": {
+        "refused": true,
+        "problems": 3,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "forged",
+        "baseline": "changed",
+        "force": false,
+        "local": "none",
+        "path": "dotdot",
+        "tamper": "none"
+      },
+      "after": {
+        "refused": true,
+        "problems": 3,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "forged",
+        "baseline": "changed",
+        "force": false,
+        "local": "none",
+        "path": "dotdot",
+        "tamper": "bundle"
+      },
+      "after": {
+        "refused": true,
+        "problems": 4,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "forged",
+        "baseline": "changed",
+        "force": false,
+        "local": "none",
+        "path": "dotdot",
+        "tamper": "file"
+      },
+      "after": {
+        "refused": true,
+        "problems": 4,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "forged",
+        "baseline": "changed",
+        "force": false,
+        "local": "none",
+        "path": "absolute",
+        "tamper": "none"
+      },
+      "after": {
+        "refused": true,
+        "problems": 3,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "forged",
+        "baseline": "changed",
+        "force": false,
+        "local": "none",
+        "path": "absolute",
+        "tamper": "bundle"
+      },
+      "after": {
+        "refused": true,
+        "problems": 4,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "forged",
+        "baseline": "changed",
+        "force": false,
+        "local": "none",
+        "path": "absolute",
+        "tamper": "file"
+      },
+      "after": {
+        "refused": true,
+        "problems": 4,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "forged",
+        "baseline": "changed",
+        "force": false,
+        "local": "none",
+        "path": "backslash",
+        "tamper": "none"
+      },
+      "after": {
+        "refused": true,
+        "problems": 3,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "forged",
+        "baseline": "changed",
+        "force": false,
+        "local": "none",
+        "path": "backslash",
+        "tamper": "bundle"
+      },
+      "after": {
+        "refused": true,
+        "problems": 4,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "forged",
+        "baseline": "changed",
+        "force": false,
+        "local": "none",
+        "path": "backslash",
+        "tamper": "file"
+      },
+      "after": {
+        "refused": true,
+        "problems": 4,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "forged",
+        "baseline": "changed",
+        "force": false,
+        "local": "same",
+        "path": "safe",
+        "tamper": "none"
+      },
+      "after": {
+        "refused": true,
+        "problems": 2,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "forged",
+        "baseline": "changed",
+        "force": false,
+        "local": "same",
+        "path": "safe",
+        "tamper": "bundle"
+      },
+      "after": {
+        "refused": true,
+        "problems": 3,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "forged",
+        "baseline": "changed",
+        "force": false,
+        "local": "same",
+        "path": "safe",
+        "tamper": "file"
+      },
+      "after": {
+        "refused": true,
+        "problems": 3,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "forged",
+        "baseline": "changed",
+        "force": false,
+        "local": "same",
+        "path": "dotdot",
+        "tamper": "none"
+      },
+      "after": {
+        "refused": true,
+        "problems": 3,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "forged",
+        "baseline": "changed",
+        "force": false,
+        "local": "same",
+        "path": "dotdot",
+        "tamper": "bundle"
+      },
+      "after": {
+        "refused": true,
+        "problems": 4,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "forged",
+        "baseline": "changed",
+        "force": false,
+        "local": "same",
+        "path": "dotdot",
+        "tamper": "file"
+      },
+      "after": {
+        "refused": true,
+        "problems": 4,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "forged",
+        "baseline": "changed",
+        "force": false,
+        "local": "same",
+        "path": "absolute",
+        "tamper": "none"
+      },
+      "after": {
+        "refused": true,
+        "problems": 3,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "forged",
+        "baseline": "changed",
+        "force": false,
+        "local": "same",
+        "path": "absolute",
+        "tamper": "bundle"
+      },
+      "after": {
+        "refused": true,
+        "problems": 4,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "forged",
+        "baseline": "changed",
+        "force": false,
+        "local": "same",
+        "path": "absolute",
+        "tamper": "file"
+      },
+      "after": {
+        "refused": true,
+        "problems": 4,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "forged",
+        "baseline": "changed",
+        "force": false,
+        "local": "same",
+        "path": "backslash",
+        "tamper": "none"
+      },
+      "after": {
+        "refused": true,
+        "problems": 3,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "forged",
+        "baseline": "changed",
+        "force": false,
+        "local": "same",
+        "path": "backslash",
+        "tamper": "bundle"
+      },
+      "after": {
+        "refused": true,
+        "problems": 4,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "forged",
+        "baseline": "changed",
+        "force": false,
+        "local": "same",
+        "path": "backslash",
+        "tamper": "file"
+      },
+      "after": {
+        "refused": true,
+        "problems": 4,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "forged",
+        "baseline": "changed",
+        "force": false,
+        "local": "different",
+        "path": "safe",
+        "tamper": "none"
+      },
+      "after": {
+        "refused": true,
+        "problems": 3,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "forged",
+        "baseline": "changed",
+        "force": false,
+        "local": "different",
+        "path": "safe",
+        "tamper": "bundle"
+      },
+      "after": {
+        "refused": true,
+        "problems": 4,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "forged",
+        "baseline": "changed",
+        "force": false,
+        "local": "different",
+        "path": "safe",
+        "tamper": "file"
+      },
+      "after": {
+        "refused": true,
+        "problems": 4,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "forged",
+        "baseline": "changed",
+        "force": false,
+        "local": "different",
+        "path": "dotdot",
+        "tamper": "none"
+      },
+      "after": {
+        "refused": true,
+        "problems": 4,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "forged",
+        "baseline": "changed",
+        "force": false,
+        "local": "different",
+        "path": "dotdot",
+        "tamper": "bundle"
+      },
+      "after": {
+        "refused": true,
+        "problems": 5,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "forged",
+        "baseline": "changed",
+        "force": false,
+        "local": "different",
+        "path": "dotdot",
+        "tamper": "file"
+      },
+      "after": {
+        "refused": true,
+        "problems": 5,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "forged",
+        "baseline": "changed",
+        "force": false,
+        "local": "different",
+        "path": "absolute",
+        "tamper": "none"
+      },
+      "after": {
+        "refused": true,
+        "problems": 4,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "forged",
+        "baseline": "changed",
+        "force": false,
+        "local": "different",
+        "path": "absolute",
+        "tamper": "bundle"
+      },
+      "after": {
+        "refused": true,
+        "problems": 5,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "forged",
+        "baseline": "changed",
+        "force": false,
+        "local": "different",
+        "path": "absolute",
+        "tamper": "file"
+      },
+      "after": {
+        "refused": true,
+        "problems": 5,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "forged",
+        "baseline": "changed",
+        "force": false,
+        "local": "different",
+        "path": "backslash",
+        "tamper": "none"
+      },
+      "after": {
+        "refused": true,
+        "problems": 4,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "forged",
+        "baseline": "changed",
+        "force": false,
+        "local": "different",
+        "path": "backslash",
+        "tamper": "bundle"
+      },
+      "after": {
+        "refused": true,
+        "problems": 5,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "forged",
+        "baseline": "changed",
+        "force": false,
+        "local": "different",
+        "path": "backslash",
+        "tamper": "file"
+      },
+      "after": {
+        "refused": true,
+        "problems": 5,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "forged",
+        "baseline": "changed",
+        "force": true,
+        "local": "none",
+        "path": "safe",
+        "tamper": "none"
+      },
+      "after": {
+        "refused": true,
+        "problems": 2,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "forged",
+        "baseline": "changed",
+        "force": true,
+        "local": "none",
+        "path": "safe",
+        "tamper": "bundle"
+      },
+      "after": {
+        "refused": true,
+        "problems": 3,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "forged",
+        "baseline": "changed",
+        "force": true,
+        "local": "none",
+        "path": "safe",
+        "tamper": "file"
+      },
+      "after": {
+        "refused": true,
+        "problems": 3,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "forged",
+        "baseline": "changed",
+        "force": true,
+        "local": "none",
+        "path": "dotdot",
+        "tamper": "none"
+      },
+      "after": {
+        "refused": true,
+        "problems": 3,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "forged",
+        "baseline": "changed",
+        "force": true,
+        "local": "none",
+        "path": "dotdot",
+        "tamper": "bundle"
+      },
+      "after": {
+        "refused": true,
+        "problems": 4,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "forged",
+        "baseline": "changed",
+        "force": true,
+        "local": "none",
+        "path": "dotdot",
+        "tamper": "file"
+      },
+      "after": {
+        "refused": true,
+        "problems": 4,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "forged",
+        "baseline": "changed",
+        "force": true,
+        "local": "none",
+        "path": "absolute",
+        "tamper": "none"
+      },
+      "after": {
+        "refused": true,
+        "problems": 3,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "forged",
+        "baseline": "changed",
+        "force": true,
+        "local": "none",
+        "path": "absolute",
+        "tamper": "bundle"
+      },
+      "after": {
+        "refused": true,
+        "problems": 4,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "forged",
+        "baseline": "changed",
+        "force": true,
+        "local": "none",
+        "path": "absolute",
+        "tamper": "file"
+      },
+      "after": {
+        "refused": true,
+        "problems": 4,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "forged",
+        "baseline": "changed",
+        "force": true,
+        "local": "none",
+        "path": "backslash",
+        "tamper": "none"
+      },
+      "after": {
+        "refused": true,
+        "problems": 3,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "forged",
+        "baseline": "changed",
+        "force": true,
+        "local": "none",
+        "path": "backslash",
+        "tamper": "bundle"
+      },
+      "after": {
+        "refused": true,
+        "problems": 4,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "forged",
+        "baseline": "changed",
+        "force": true,
+        "local": "none",
+        "path": "backslash",
+        "tamper": "file"
+      },
+      "after": {
+        "refused": true,
+        "problems": 4,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "forged",
+        "baseline": "changed",
+        "force": true,
+        "local": "same",
+        "path": "safe",
+        "tamper": "none"
+      },
+      "after": {
+        "refused": true,
+        "problems": 2,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "forged",
+        "baseline": "changed",
+        "force": true,
+        "local": "same",
+        "path": "safe",
+        "tamper": "bundle"
+      },
+      "after": {
+        "refused": true,
+        "problems": 3,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "forged",
+        "baseline": "changed",
+        "force": true,
+        "local": "same",
+        "path": "safe",
+        "tamper": "file"
+      },
+      "after": {
+        "refused": true,
+        "problems": 3,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "forged",
+        "baseline": "changed",
+        "force": true,
+        "local": "same",
+        "path": "dotdot",
+        "tamper": "none"
+      },
+      "after": {
+        "refused": true,
+        "problems": 3,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "forged",
+        "baseline": "changed",
+        "force": true,
+        "local": "same",
+        "path": "dotdot",
+        "tamper": "bundle"
+      },
+      "after": {
+        "refused": true,
+        "problems": 4,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "forged",
+        "baseline": "changed",
+        "force": true,
+        "local": "same",
+        "path": "dotdot",
+        "tamper": "file"
+      },
+      "after": {
+        "refused": true,
+        "problems": 4,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "forged",
+        "baseline": "changed",
+        "force": true,
+        "local": "same",
+        "path": "absolute",
+        "tamper": "none"
+      },
+      "after": {
+        "refused": true,
+        "problems": 3,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "forged",
+        "baseline": "changed",
+        "force": true,
+        "local": "same",
+        "path": "absolute",
+        "tamper": "bundle"
+      },
+      "after": {
+        "refused": true,
+        "problems": 4,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "forged",
+        "baseline": "changed",
+        "force": true,
+        "local": "same",
+        "path": "absolute",
+        "tamper": "file"
+      },
+      "after": {
+        "refused": true,
+        "problems": 4,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "forged",
+        "baseline": "changed",
+        "force": true,
+        "local": "same",
+        "path": "backslash",
+        "tamper": "none"
+      },
+      "after": {
+        "refused": true,
+        "problems": 3,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "forged",
+        "baseline": "changed",
+        "force": true,
+        "local": "same",
+        "path": "backslash",
+        "tamper": "bundle"
+      },
+      "after": {
+        "refused": true,
+        "problems": 4,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "forged",
+        "baseline": "changed",
+        "force": true,
+        "local": "same",
+        "path": "backslash",
+        "tamper": "file"
+      },
+      "after": {
+        "refused": true,
+        "problems": 4,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "forged",
+        "baseline": "changed",
+        "force": true,
+        "local": "different",
+        "path": "safe",
+        "tamper": "none"
+      },
+      "after": {
+        "refused": true,
+        "problems": 2,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "forged",
+        "baseline": "changed",
+        "force": true,
+        "local": "different",
+        "path": "safe",
+        "tamper": "bundle"
+      },
+      "after": {
+        "refused": true,
+        "problems": 3,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "forged",
+        "baseline": "changed",
+        "force": true,
+        "local": "different",
+        "path": "safe",
+        "tamper": "file"
+      },
+      "after": {
+        "refused": true,
+        "problems": 3,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "forged",
+        "baseline": "changed",
+        "force": true,
+        "local": "different",
+        "path": "dotdot",
+        "tamper": "none"
+      },
+      "after": {
+        "refused": true,
+        "problems": 3,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "forged",
+        "baseline": "changed",
+        "force": true,
+        "local": "different",
+        "path": "dotdot",
+        "tamper": "bundle"
+      },
+      "after": {
+        "refused": true,
+        "problems": 4,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "forged",
+        "baseline": "changed",
+        "force": true,
+        "local": "different",
+        "path": "dotdot",
+        "tamper": "file"
+      },
+      "after": {
+        "refused": true,
+        "problems": 4,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "forged",
+        "baseline": "changed",
+        "force": true,
+        "local": "different",
+        "path": "absolute",
+        "tamper": "none"
+      },
+      "after": {
+        "refused": true,
+        "problems": 3,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "forged",
+        "baseline": "changed",
+        "force": true,
+        "local": "different",
+        "path": "absolute",
+        "tamper": "bundle"
+      },
+      "after": {
+        "refused": true,
+        "problems": 4,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "forged",
+        "baseline": "changed",
+        "force": true,
+        "local": "different",
+        "path": "absolute",
+        "tamper": "file"
+      },
+      "after": {
+        "refused": true,
+        "problems": 4,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "forged",
+        "baseline": "changed",
+        "force": true,
+        "local": "different",
+        "path": "backslash",
+        "tamper": "none"
+      },
+      "after": {
+        "refused": true,
+        "problems": 3,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "forged",
+        "baseline": "changed",
+        "force": true,
+        "local": "different",
+        "path": "backslash",
+        "tamper": "bundle"
+      },
+      "after": {
+        "refused": true,
+        "problems": 4,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "forged",
+        "baseline": "changed",
+        "force": true,
+        "local": "different",
+        "path": "backslash",
+        "tamper": "file"
+      },
+      "after": {
+        "refused": true,
+        "problems": 4,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "open",
+        "baseline": "same",
+        "force": false,
+        "local": "none",
+        "path": "safe",
+        "tamper": "none"
+      },
+      "after": {
+        "refused": false,
+        "problems": 0,
+        "untouched": true,
+        "sameStage": true,
+        "idempotent": true
+      }
+    },
+    {
+      "input": {
+        "approval": "open",
+        "baseline": "same",
+        "force": false,
+        "local": "none",
+        "path": "safe",
+        "tamper": "bundle"
+      },
+      "after": {
+        "refused": true,
+        "problems": 1,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "open",
+        "baseline": "same",
+        "force": false,
+        "local": "none",
+        "path": "safe",
+        "tamper": "file"
+      },
+      "after": {
+        "refused": true,
+        "problems": 1,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "open",
+        "baseline": "same",
+        "force": false,
+        "local": "none",
+        "path": "dotdot",
+        "tamper": "none"
+      },
+      "after": {
+        "refused": true,
+        "problems": 1,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "open",
+        "baseline": "same",
+        "force": false,
+        "local": "none",
+        "path": "dotdot",
+        "tamper": "bundle"
+      },
+      "after": {
+        "refused": true,
+        "problems": 2,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "open",
+        "baseline": "same",
+        "force": false,
+        "local": "none",
+        "path": "dotdot",
+        "tamper": "file"
+      },
+      "after": {
+        "refused": true,
+        "problems": 2,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "open",
+        "baseline": "same",
+        "force": false,
+        "local": "none",
+        "path": "absolute",
+        "tamper": "none"
+      },
+      "after": {
+        "refused": true,
+        "problems": 1,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "open",
+        "baseline": "same",
+        "force": false,
+        "local": "none",
+        "path": "absolute",
+        "tamper": "bundle"
+      },
+      "after": {
+        "refused": true,
+        "problems": 2,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "open",
+        "baseline": "same",
+        "force": false,
+        "local": "none",
+        "path": "absolute",
+        "tamper": "file"
+      },
+      "after": {
+        "refused": true,
+        "problems": 2,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "open",
+        "baseline": "same",
+        "force": false,
+        "local": "none",
+        "path": "backslash",
+        "tamper": "none"
+      },
+      "after": {
+        "refused": true,
+        "problems": 1,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "open",
+        "baseline": "same",
+        "force": false,
+        "local": "none",
+        "path": "backslash",
+        "tamper": "bundle"
+      },
+      "after": {
+        "refused": true,
+        "problems": 2,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "open",
+        "baseline": "same",
+        "force": false,
+        "local": "none",
+        "path": "backslash",
+        "tamper": "file"
+      },
+      "after": {
+        "refused": true,
+        "problems": 2,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "open",
+        "baseline": "same",
+        "force": false,
+        "local": "same",
+        "path": "safe",
+        "tamper": "none"
+      },
+      "after": {
+        "refused": false,
+        "problems": 0,
+        "untouched": true,
+        "sameStage": true,
+        "idempotent": true
+      }
+    },
+    {
+      "input": {
+        "approval": "open",
+        "baseline": "same",
+        "force": false,
+        "local": "same",
+        "path": "safe",
+        "tamper": "bundle"
+      },
+      "after": {
+        "refused": true,
+        "problems": 1,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "open",
+        "baseline": "same",
+        "force": false,
+        "local": "same",
+        "path": "safe",
+        "tamper": "file"
+      },
+      "after": {
+        "refused": true,
+        "problems": 1,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "open",
+        "baseline": "same",
+        "force": false,
+        "local": "same",
+        "path": "dotdot",
+        "tamper": "none"
+      },
+      "after": {
+        "refused": true,
+        "problems": 1,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "open",
+        "baseline": "same",
+        "force": false,
+        "local": "same",
+        "path": "dotdot",
+        "tamper": "bundle"
+      },
+      "after": {
+        "refused": true,
+        "problems": 2,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "open",
+        "baseline": "same",
+        "force": false,
+        "local": "same",
+        "path": "dotdot",
+        "tamper": "file"
+      },
+      "after": {
+        "refused": true,
+        "problems": 2,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "open",
+        "baseline": "same",
+        "force": false,
+        "local": "same",
+        "path": "absolute",
+        "tamper": "none"
+      },
+      "after": {
+        "refused": true,
+        "problems": 1,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "open",
+        "baseline": "same",
+        "force": false,
+        "local": "same",
+        "path": "absolute",
+        "tamper": "bundle"
+      },
+      "after": {
+        "refused": true,
+        "problems": 2,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "open",
+        "baseline": "same",
+        "force": false,
+        "local": "same",
+        "path": "absolute",
+        "tamper": "file"
+      },
+      "after": {
+        "refused": true,
+        "problems": 2,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "open",
+        "baseline": "same",
+        "force": false,
+        "local": "same",
+        "path": "backslash",
+        "tamper": "none"
+      },
+      "after": {
+        "refused": true,
+        "problems": 1,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "open",
+        "baseline": "same",
+        "force": false,
+        "local": "same",
+        "path": "backslash",
+        "tamper": "bundle"
+      },
+      "after": {
+        "refused": true,
+        "problems": 2,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "open",
+        "baseline": "same",
+        "force": false,
+        "local": "same",
+        "path": "backslash",
+        "tamper": "file"
+      },
+      "after": {
+        "refused": true,
+        "problems": 2,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "open",
+        "baseline": "same",
+        "force": false,
+        "local": "different",
+        "path": "safe",
+        "tamper": "none"
+      },
+      "after": {
+        "refused": true,
+        "problems": 1,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "open",
+        "baseline": "same",
+        "force": false,
+        "local": "different",
+        "path": "safe",
+        "tamper": "bundle"
+      },
+      "after": {
+        "refused": true,
+        "problems": 2,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "open",
+        "baseline": "same",
+        "force": false,
+        "local": "different",
+        "path": "safe",
+        "tamper": "file"
+      },
+      "after": {
+        "refused": true,
+        "problems": 2,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "open",
+        "baseline": "same",
+        "force": false,
+        "local": "different",
+        "path": "dotdot",
+        "tamper": "none"
+      },
+      "after": {
+        "refused": true,
+        "problems": 2,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "open",
+        "baseline": "same",
+        "force": false,
+        "local": "different",
+        "path": "dotdot",
+        "tamper": "bundle"
+      },
+      "after": {
+        "refused": true,
+        "problems": 3,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "open",
+        "baseline": "same",
+        "force": false,
+        "local": "different",
+        "path": "dotdot",
+        "tamper": "file"
+      },
+      "after": {
+        "refused": true,
+        "problems": 3,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "open",
+        "baseline": "same",
+        "force": false,
+        "local": "different",
+        "path": "absolute",
+        "tamper": "none"
+      },
+      "after": {
+        "refused": true,
+        "problems": 2,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "open",
+        "baseline": "same",
+        "force": false,
+        "local": "different",
+        "path": "absolute",
+        "tamper": "bundle"
+      },
+      "after": {
+        "refused": true,
+        "problems": 3,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "open",
+        "baseline": "same",
+        "force": false,
+        "local": "different",
+        "path": "absolute",
+        "tamper": "file"
+      },
+      "after": {
+        "refused": true,
+        "problems": 3,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "open",
+        "baseline": "same",
+        "force": false,
+        "local": "different",
+        "path": "backslash",
+        "tamper": "none"
+      },
+      "after": {
+        "refused": true,
+        "problems": 2,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "open",
+        "baseline": "same",
+        "force": false,
+        "local": "different",
+        "path": "backslash",
+        "tamper": "bundle"
+      },
+      "after": {
+        "refused": true,
+        "problems": 3,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "open",
+        "baseline": "same",
+        "force": false,
+        "local": "different",
+        "path": "backslash",
+        "tamper": "file"
+      },
+      "after": {
+        "refused": true,
+        "problems": 3,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "open",
+        "baseline": "same",
+        "force": true,
+        "local": "none",
+        "path": "safe",
+        "tamper": "none"
+      },
+      "after": {
+        "refused": false,
+        "problems": 0,
+        "untouched": true,
+        "sameStage": true,
+        "idempotent": true
+      }
+    },
+    {
+      "input": {
+        "approval": "open",
+        "baseline": "same",
+        "force": true,
+        "local": "none",
+        "path": "safe",
+        "tamper": "bundle"
+      },
+      "after": {
+        "refused": true,
+        "problems": 1,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "open",
+        "baseline": "same",
+        "force": true,
+        "local": "none",
+        "path": "safe",
+        "tamper": "file"
+      },
+      "after": {
+        "refused": true,
+        "problems": 1,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "open",
+        "baseline": "same",
+        "force": true,
+        "local": "none",
+        "path": "dotdot",
+        "tamper": "none"
+      },
+      "after": {
+        "refused": true,
+        "problems": 1,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "open",
+        "baseline": "same",
+        "force": true,
+        "local": "none",
+        "path": "dotdot",
+        "tamper": "bundle"
+      },
+      "after": {
+        "refused": true,
+        "problems": 2,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "open",
+        "baseline": "same",
+        "force": true,
+        "local": "none",
+        "path": "dotdot",
+        "tamper": "file"
+      },
+      "after": {
+        "refused": true,
+        "problems": 2,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "open",
+        "baseline": "same",
+        "force": true,
+        "local": "none",
+        "path": "absolute",
+        "tamper": "none"
+      },
+      "after": {
+        "refused": true,
+        "problems": 1,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "open",
+        "baseline": "same",
+        "force": true,
+        "local": "none",
+        "path": "absolute",
+        "tamper": "bundle"
+      },
+      "after": {
+        "refused": true,
+        "problems": 2,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "open",
+        "baseline": "same",
+        "force": true,
+        "local": "none",
+        "path": "absolute",
+        "tamper": "file"
+      },
+      "after": {
+        "refused": true,
+        "problems": 2,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "open",
+        "baseline": "same",
+        "force": true,
+        "local": "none",
+        "path": "backslash",
+        "tamper": "none"
+      },
+      "after": {
+        "refused": true,
+        "problems": 1,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "open",
+        "baseline": "same",
+        "force": true,
+        "local": "none",
+        "path": "backslash",
+        "tamper": "bundle"
+      },
+      "after": {
+        "refused": true,
+        "problems": 2,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "open",
+        "baseline": "same",
+        "force": true,
+        "local": "none",
+        "path": "backslash",
+        "tamper": "file"
+      },
+      "after": {
+        "refused": true,
+        "problems": 2,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "open",
+        "baseline": "same",
+        "force": true,
+        "local": "same",
+        "path": "safe",
+        "tamper": "none"
+      },
+      "after": {
+        "refused": false,
+        "problems": 0,
+        "untouched": true,
+        "sameStage": true,
+        "idempotent": true
+      }
+    },
+    {
+      "input": {
+        "approval": "open",
+        "baseline": "same",
+        "force": true,
+        "local": "same",
+        "path": "safe",
+        "tamper": "bundle"
+      },
+      "after": {
+        "refused": true,
+        "problems": 1,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "open",
+        "baseline": "same",
+        "force": true,
+        "local": "same",
+        "path": "safe",
+        "tamper": "file"
+      },
+      "after": {
+        "refused": true,
+        "problems": 1,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "open",
+        "baseline": "same",
+        "force": true,
+        "local": "same",
+        "path": "dotdot",
+        "tamper": "none"
+      },
+      "after": {
+        "refused": true,
+        "problems": 1,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "open",
+        "baseline": "same",
+        "force": true,
+        "local": "same",
+        "path": "dotdot",
+        "tamper": "bundle"
+      },
+      "after": {
+        "refused": true,
+        "problems": 2,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "open",
+        "baseline": "same",
+        "force": true,
+        "local": "same",
+        "path": "dotdot",
+        "tamper": "file"
+      },
+      "after": {
+        "refused": true,
+        "problems": 2,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "open",
+        "baseline": "same",
+        "force": true,
+        "local": "same",
+        "path": "absolute",
+        "tamper": "none"
+      },
+      "after": {
+        "refused": true,
+        "problems": 1,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "open",
+        "baseline": "same",
+        "force": true,
+        "local": "same",
+        "path": "absolute",
+        "tamper": "bundle"
+      },
+      "after": {
+        "refused": true,
+        "problems": 2,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "open",
+        "baseline": "same",
+        "force": true,
+        "local": "same",
+        "path": "absolute",
+        "tamper": "file"
+      },
+      "after": {
+        "refused": true,
+        "problems": 2,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "open",
+        "baseline": "same",
+        "force": true,
+        "local": "same",
+        "path": "backslash",
+        "tamper": "none"
+      },
+      "after": {
+        "refused": true,
+        "problems": 1,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "open",
+        "baseline": "same",
+        "force": true,
+        "local": "same",
+        "path": "backslash",
+        "tamper": "bundle"
+      },
+      "after": {
+        "refused": true,
+        "problems": 2,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "open",
+        "baseline": "same",
+        "force": true,
+        "local": "same",
+        "path": "backslash",
+        "tamper": "file"
+      },
+      "after": {
+        "refused": true,
+        "problems": 2,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "open",
+        "baseline": "same",
+        "force": true,
+        "local": "different",
+        "path": "safe",
+        "tamper": "none"
+      },
+      "after": {
+        "refused": false,
+        "problems": 0,
+        "untouched": true,
+        "sameStage": true,
+        "idempotent": true
+      }
+    },
+    {
+      "input": {
+        "approval": "open",
+        "baseline": "same",
+        "force": true,
+        "local": "different",
+        "path": "safe",
+        "tamper": "bundle"
+      },
+      "after": {
+        "refused": true,
+        "problems": 1,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "open",
+        "baseline": "same",
+        "force": true,
+        "local": "different",
+        "path": "safe",
+        "tamper": "file"
+      },
+      "after": {
+        "refused": true,
+        "problems": 1,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "open",
+        "baseline": "same",
+        "force": true,
+        "local": "different",
+        "path": "dotdot",
+        "tamper": "none"
+      },
+      "after": {
+        "refused": true,
+        "problems": 1,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "open",
+        "baseline": "same",
+        "force": true,
+        "local": "different",
+        "path": "dotdot",
+        "tamper": "bundle"
+      },
+      "after": {
+        "refused": true,
+        "problems": 2,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "open",
+        "baseline": "same",
+        "force": true,
+        "local": "different",
+        "path": "dotdot",
+        "tamper": "file"
+      },
+      "after": {
+        "refused": true,
+        "problems": 2,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "open",
+        "baseline": "same",
+        "force": true,
+        "local": "different",
+        "path": "absolute",
+        "tamper": "none"
+      },
+      "after": {
+        "refused": true,
+        "problems": 1,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "open",
+        "baseline": "same",
+        "force": true,
+        "local": "different",
+        "path": "absolute",
+        "tamper": "bundle"
+      },
+      "after": {
+        "refused": true,
+        "problems": 2,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "open",
+        "baseline": "same",
+        "force": true,
+        "local": "different",
+        "path": "absolute",
+        "tamper": "file"
+      },
+      "after": {
+        "refused": true,
+        "problems": 2,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "open",
+        "baseline": "same",
+        "force": true,
+        "local": "different",
+        "path": "backslash",
+        "tamper": "none"
+      },
+      "after": {
+        "refused": true,
+        "problems": 1,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "open",
+        "baseline": "same",
+        "force": true,
+        "local": "different",
+        "path": "backslash",
+        "tamper": "bundle"
+      },
+      "after": {
+        "refused": true,
+        "problems": 2,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "open",
+        "baseline": "same",
+        "force": true,
+        "local": "different",
+        "path": "backslash",
+        "tamper": "file"
+      },
+      "after": {
+        "refused": true,
+        "problems": 2,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "open",
+        "baseline": "changed",
+        "force": false,
+        "local": "none",
+        "path": "safe",
+        "tamper": "none"
+      },
+      "after": {
+        "refused": true,
+        "problems": 1,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "open",
+        "baseline": "changed",
+        "force": false,
+        "local": "none",
+        "path": "safe",
+        "tamper": "bundle"
+      },
+      "after": {
+        "refused": true,
+        "problems": 2,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "open",
+        "baseline": "changed",
+        "force": false,
+        "local": "none",
+        "path": "safe",
+        "tamper": "file"
+      },
+      "after": {
+        "refused": true,
+        "problems": 2,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "open",
+        "baseline": "changed",
+        "force": false,
+        "local": "none",
+        "path": "dotdot",
+        "tamper": "none"
+      },
+      "after": {
+        "refused": true,
+        "problems": 2,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "open",
+        "baseline": "changed",
+        "force": false,
+        "local": "none",
+        "path": "dotdot",
+        "tamper": "bundle"
+      },
+      "after": {
+        "refused": true,
+        "problems": 3,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "open",
+        "baseline": "changed",
+        "force": false,
+        "local": "none",
+        "path": "dotdot",
+        "tamper": "file"
+      },
+      "after": {
+        "refused": true,
+        "problems": 3,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "open",
+        "baseline": "changed",
+        "force": false,
+        "local": "none",
+        "path": "absolute",
+        "tamper": "none"
+      },
+      "after": {
+        "refused": true,
+        "problems": 2,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "open",
+        "baseline": "changed",
+        "force": false,
+        "local": "none",
+        "path": "absolute",
+        "tamper": "bundle"
+      },
+      "after": {
+        "refused": true,
+        "problems": 3,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "open",
+        "baseline": "changed",
+        "force": false,
+        "local": "none",
+        "path": "absolute",
+        "tamper": "file"
+      },
+      "after": {
+        "refused": true,
+        "problems": 3,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "open",
+        "baseline": "changed",
+        "force": false,
+        "local": "none",
+        "path": "backslash",
+        "tamper": "none"
+      },
+      "after": {
+        "refused": true,
+        "problems": 2,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "open",
+        "baseline": "changed",
+        "force": false,
+        "local": "none",
+        "path": "backslash",
+        "tamper": "bundle"
+      },
+      "after": {
+        "refused": true,
+        "problems": 3,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "open",
+        "baseline": "changed",
+        "force": false,
+        "local": "none",
+        "path": "backslash",
+        "tamper": "file"
+      },
+      "after": {
+        "refused": true,
+        "problems": 3,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "open",
+        "baseline": "changed",
+        "force": false,
+        "local": "same",
+        "path": "safe",
+        "tamper": "none"
+      },
+      "after": {
+        "refused": true,
+        "problems": 1,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "open",
+        "baseline": "changed",
+        "force": false,
+        "local": "same",
+        "path": "safe",
+        "tamper": "bundle"
+      },
+      "after": {
+        "refused": true,
+        "problems": 2,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "open",
+        "baseline": "changed",
+        "force": false,
+        "local": "same",
+        "path": "safe",
+        "tamper": "file"
+      },
+      "after": {
+        "refused": true,
+        "problems": 2,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "open",
+        "baseline": "changed",
+        "force": false,
+        "local": "same",
+        "path": "dotdot",
+        "tamper": "none"
+      },
+      "after": {
+        "refused": true,
+        "problems": 2,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "open",
+        "baseline": "changed",
+        "force": false,
+        "local": "same",
+        "path": "dotdot",
+        "tamper": "bundle"
+      },
+      "after": {
+        "refused": true,
+        "problems": 3,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "open",
+        "baseline": "changed",
+        "force": false,
+        "local": "same",
+        "path": "dotdot",
+        "tamper": "file"
+      },
+      "after": {
+        "refused": true,
+        "problems": 3,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "open",
+        "baseline": "changed",
+        "force": false,
+        "local": "same",
+        "path": "absolute",
+        "tamper": "none"
+      },
+      "after": {
+        "refused": true,
+        "problems": 2,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "open",
+        "baseline": "changed",
+        "force": false,
+        "local": "same",
+        "path": "absolute",
+        "tamper": "bundle"
+      },
+      "after": {
+        "refused": true,
+        "problems": 3,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "open",
+        "baseline": "changed",
+        "force": false,
+        "local": "same",
+        "path": "absolute",
+        "tamper": "file"
+      },
+      "after": {
+        "refused": true,
+        "problems": 3,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "open",
+        "baseline": "changed",
+        "force": false,
+        "local": "same",
+        "path": "backslash",
+        "tamper": "none"
+      },
+      "after": {
+        "refused": true,
+        "problems": 2,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "open",
+        "baseline": "changed",
+        "force": false,
+        "local": "same",
+        "path": "backslash",
+        "tamper": "bundle"
+      },
+      "after": {
+        "refused": true,
+        "problems": 3,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "open",
+        "baseline": "changed",
+        "force": false,
+        "local": "same",
+        "path": "backslash",
+        "tamper": "file"
+      },
+      "after": {
+        "refused": true,
+        "problems": 3,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "open",
+        "baseline": "changed",
+        "force": false,
+        "local": "different",
+        "path": "safe",
+        "tamper": "none"
+      },
+      "after": {
+        "refused": true,
+        "problems": 2,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "open",
+        "baseline": "changed",
+        "force": false,
+        "local": "different",
+        "path": "safe",
+        "tamper": "bundle"
+      },
+      "after": {
+        "refused": true,
+        "problems": 3,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "open",
+        "baseline": "changed",
+        "force": false,
+        "local": "different",
+        "path": "safe",
+        "tamper": "file"
+      },
+      "after": {
+        "refused": true,
+        "problems": 3,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "open",
+        "baseline": "changed",
+        "force": false,
+        "local": "different",
+        "path": "dotdot",
+        "tamper": "none"
+      },
+      "after": {
+        "refused": true,
+        "problems": 3,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "open",
+        "baseline": "changed",
+        "force": false,
+        "local": "different",
+        "path": "dotdot",
+        "tamper": "bundle"
+      },
+      "after": {
+        "refused": true,
+        "problems": 4,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "open",
+        "baseline": "changed",
+        "force": false,
+        "local": "different",
+        "path": "dotdot",
+        "tamper": "file"
+      },
+      "after": {
+        "refused": true,
+        "problems": 4,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "open",
+        "baseline": "changed",
+        "force": false,
+        "local": "different",
+        "path": "absolute",
+        "tamper": "none"
+      },
+      "after": {
+        "refused": true,
+        "problems": 3,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "open",
+        "baseline": "changed",
+        "force": false,
+        "local": "different",
+        "path": "absolute",
+        "tamper": "bundle"
+      },
+      "after": {
+        "refused": true,
+        "problems": 4,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "open",
+        "baseline": "changed",
+        "force": false,
+        "local": "different",
+        "path": "absolute",
+        "tamper": "file"
+      },
+      "after": {
+        "refused": true,
+        "problems": 4,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "open",
+        "baseline": "changed",
+        "force": false,
+        "local": "different",
+        "path": "backslash",
+        "tamper": "none"
+      },
+      "after": {
+        "refused": true,
+        "problems": 3,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "open",
+        "baseline": "changed",
+        "force": false,
+        "local": "different",
+        "path": "backslash",
+        "tamper": "bundle"
+      },
+      "after": {
+        "refused": true,
+        "problems": 4,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "open",
+        "baseline": "changed",
+        "force": false,
+        "local": "different",
+        "path": "backslash",
+        "tamper": "file"
+      },
+      "after": {
+        "refused": true,
+        "problems": 4,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "open",
+        "baseline": "changed",
+        "force": true,
+        "local": "none",
+        "path": "safe",
+        "tamper": "none"
+      },
+      "after": {
+        "refused": true,
+        "problems": 1,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "open",
+        "baseline": "changed",
+        "force": true,
+        "local": "none",
+        "path": "safe",
+        "tamper": "bundle"
+      },
+      "after": {
+        "refused": true,
+        "problems": 2,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "open",
+        "baseline": "changed",
+        "force": true,
+        "local": "none",
+        "path": "safe",
+        "tamper": "file"
+      },
+      "after": {
+        "refused": true,
+        "problems": 2,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "open",
+        "baseline": "changed",
+        "force": true,
+        "local": "none",
+        "path": "dotdot",
+        "tamper": "none"
+      },
+      "after": {
+        "refused": true,
+        "problems": 2,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "open",
+        "baseline": "changed",
+        "force": true,
+        "local": "none",
+        "path": "dotdot",
+        "tamper": "bundle"
+      },
+      "after": {
+        "refused": true,
+        "problems": 3,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "open",
+        "baseline": "changed",
+        "force": true,
+        "local": "none",
+        "path": "dotdot",
+        "tamper": "file"
+      },
+      "after": {
+        "refused": true,
+        "problems": 3,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "open",
+        "baseline": "changed",
+        "force": true,
+        "local": "none",
+        "path": "absolute",
+        "tamper": "none"
+      },
+      "after": {
+        "refused": true,
+        "problems": 2,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "open",
+        "baseline": "changed",
+        "force": true,
+        "local": "none",
+        "path": "absolute",
+        "tamper": "bundle"
+      },
+      "after": {
+        "refused": true,
+        "problems": 3,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "open",
+        "baseline": "changed",
+        "force": true,
+        "local": "none",
+        "path": "absolute",
+        "tamper": "file"
+      },
+      "after": {
+        "refused": true,
+        "problems": 3,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "open",
+        "baseline": "changed",
+        "force": true,
+        "local": "none",
+        "path": "backslash",
+        "tamper": "none"
+      },
+      "after": {
+        "refused": true,
+        "problems": 2,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "open",
+        "baseline": "changed",
+        "force": true,
+        "local": "none",
+        "path": "backslash",
+        "tamper": "bundle"
+      },
+      "after": {
+        "refused": true,
+        "problems": 3,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "open",
+        "baseline": "changed",
+        "force": true,
+        "local": "none",
+        "path": "backslash",
+        "tamper": "file"
+      },
+      "after": {
+        "refused": true,
+        "problems": 3,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "open",
+        "baseline": "changed",
+        "force": true,
+        "local": "same",
+        "path": "safe",
+        "tamper": "none"
+      },
+      "after": {
+        "refused": true,
+        "problems": 1,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "open",
+        "baseline": "changed",
+        "force": true,
+        "local": "same",
+        "path": "safe",
+        "tamper": "bundle"
+      },
+      "after": {
+        "refused": true,
+        "problems": 2,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "open",
+        "baseline": "changed",
+        "force": true,
+        "local": "same",
+        "path": "safe",
+        "tamper": "file"
+      },
+      "after": {
+        "refused": true,
+        "problems": 2,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "open",
+        "baseline": "changed",
+        "force": true,
+        "local": "same",
+        "path": "dotdot",
+        "tamper": "none"
+      },
+      "after": {
+        "refused": true,
+        "problems": 2,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "open",
+        "baseline": "changed",
+        "force": true,
+        "local": "same",
+        "path": "dotdot",
+        "tamper": "bundle"
+      },
+      "after": {
+        "refused": true,
+        "problems": 3,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "open",
+        "baseline": "changed",
+        "force": true,
+        "local": "same",
+        "path": "dotdot",
+        "tamper": "file"
+      },
+      "after": {
+        "refused": true,
+        "problems": 3,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "open",
+        "baseline": "changed",
+        "force": true,
+        "local": "same",
+        "path": "absolute",
+        "tamper": "none"
+      },
+      "after": {
+        "refused": true,
+        "problems": 2,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "open",
+        "baseline": "changed",
+        "force": true,
+        "local": "same",
+        "path": "absolute",
+        "tamper": "bundle"
+      },
+      "after": {
+        "refused": true,
+        "problems": 3,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "open",
+        "baseline": "changed",
+        "force": true,
+        "local": "same",
+        "path": "absolute",
+        "tamper": "file"
+      },
+      "after": {
+        "refused": true,
+        "problems": 3,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "open",
+        "baseline": "changed",
+        "force": true,
+        "local": "same",
+        "path": "backslash",
+        "tamper": "none"
+      },
+      "after": {
+        "refused": true,
+        "problems": 2,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "open",
+        "baseline": "changed",
+        "force": true,
+        "local": "same",
+        "path": "backslash",
+        "tamper": "bundle"
+      },
+      "after": {
+        "refused": true,
+        "problems": 3,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "open",
+        "baseline": "changed",
+        "force": true,
+        "local": "same",
+        "path": "backslash",
+        "tamper": "file"
+      },
+      "after": {
+        "refused": true,
+        "problems": 3,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "open",
+        "baseline": "changed",
+        "force": true,
+        "local": "different",
+        "path": "safe",
+        "tamper": "none"
+      },
+      "after": {
+        "refused": true,
+        "problems": 1,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "open",
+        "baseline": "changed",
+        "force": true,
+        "local": "different",
+        "path": "safe",
+        "tamper": "bundle"
+      },
+      "after": {
+        "refused": true,
+        "problems": 2,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "open",
+        "baseline": "changed",
+        "force": true,
+        "local": "different",
+        "path": "safe",
+        "tamper": "file"
+      },
+      "after": {
+        "refused": true,
+        "problems": 2,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "open",
+        "baseline": "changed",
+        "force": true,
+        "local": "different",
+        "path": "dotdot",
+        "tamper": "none"
+      },
+      "after": {
+        "refused": true,
+        "problems": 2,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "open",
+        "baseline": "changed",
+        "force": true,
+        "local": "different",
+        "path": "dotdot",
+        "tamper": "bundle"
+      },
+      "after": {
+        "refused": true,
+        "problems": 3,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "open",
+        "baseline": "changed",
+        "force": true,
+        "local": "different",
+        "path": "dotdot",
+        "tamper": "file"
+      },
+      "after": {
+        "refused": true,
+        "problems": 3,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "open",
+        "baseline": "changed",
+        "force": true,
+        "local": "different",
+        "path": "absolute",
+        "tamper": "none"
+      },
+      "after": {
+        "refused": true,
+        "problems": 2,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "open",
+        "baseline": "changed",
+        "force": true,
+        "local": "different",
+        "path": "absolute",
+        "tamper": "bundle"
+      },
+      "after": {
+        "refused": true,
+        "problems": 3,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "open",
+        "baseline": "changed",
+        "force": true,
+        "local": "different",
+        "path": "absolute",
+        "tamper": "file"
+      },
+      "after": {
+        "refused": true,
+        "problems": 3,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "open",
+        "baseline": "changed",
+        "force": true,
+        "local": "different",
+        "path": "backslash",
+        "tamper": "none"
+      },
+      "after": {
+        "refused": true,
+        "problems": 2,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "open",
+        "baseline": "changed",
+        "force": true,
+        "local": "different",
+        "path": "backslash",
+        "tamper": "bundle"
+      },
+      "after": {
+        "refused": true,
+        "problems": 3,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    },
+    {
+      "input": {
+        "approval": "open",
+        "baseline": "changed",
+        "force": true,
+        "local": "different",
+        "path": "backslash",
+        "tamper": "file"
+      },
+      "after": {
+        "refused": true,
+        "problems": 3,
+        "untouched": true,
+        "sameStage": false,
+        "idempotent": false
+      }
+    }
+  ]
+}

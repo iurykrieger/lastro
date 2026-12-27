@@ -52,7 +52,7 @@ export function MenuLink({ href, selected, nested, children, testId }: { href: s
 export function MenuAndContent({ storageKey, label, menu, content }: { storageKey: string; label: string; menu: ReactNode; content: ReactNode }) {
   const columns = useColumnCount();
   const nav = (
-    <nav aria-label={label} className="grid content-start gap-3" data-testid="side-menu">
+    <nav aria-label={label} className="grid grid-cols-[minmax(0,1fr)] content-start gap-3" data-testid="side-menu">
       {menu}
     </nav>
   );

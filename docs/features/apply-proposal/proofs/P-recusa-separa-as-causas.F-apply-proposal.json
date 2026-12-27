@@ -1,0 +1,48 @@
+{
+  "id": "P-recusa-separa-as-causas.F-apply-proposal",
+  "slug": "recusa-separa-as-causas",
+  "name": "A recusa do apply separa as causas",
+  "description": "Quando o apply recusa, cada falha aparece como violada ou como não rodou aqui, com a nota.",
+  "intent": "P-aplicar-com-regressoes-de-ambiente.I-08",
+  "model": "apply_waivers",
+  "subject": "apply_waivers",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "not",
+      "args": [
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "out.applied"
+            },
+            {
+              "const": true
+            }
+          ]
+        }
+      ]
+    },
+    "ensures": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "out.separates"
+        },
+        {
+          "const": true
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "Quando o apply recusa",
+    "a mensagem separa as provas violadas das que não rodaram aqui e mostra o motivo (a nota) de cada uma"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

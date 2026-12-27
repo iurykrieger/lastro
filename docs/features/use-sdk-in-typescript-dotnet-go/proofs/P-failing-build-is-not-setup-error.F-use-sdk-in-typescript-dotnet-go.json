@@ -1,0 +1,40 @@
+{
+  "id": "P-failing-build-is-not-setup-error.F-use-sdk-in-typescript-dotnet-go",
+  "slug": "failing-build-is-not-setup-error",
+  "name": "Build que falha continua falhando",
+  "description": "Uma ferramenta presente que sai com erro lança um erro comum, nunca o erro de setup.",
+  "intent": "P-parity-proofs-say-why-they-did-not-run.I-02",
+  "model": "tool_errors",
+  "subject": "tool_errors",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "in.failure"
+        },
+        {
+          "const": "exits"
+        }
+      ]
+    },
+    "ensures": {
+      "op": "not",
+      "args": [
+        {
+          "var": "out.setupError"
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "uma toolchain presente cujo build falha",
+    "continua falhando"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

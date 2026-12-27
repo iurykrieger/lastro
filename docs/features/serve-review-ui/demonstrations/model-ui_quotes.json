@@ -1,0 +1,10 @@
+{
+  "model": "ui_quotes",
+  "fields": {
+    "in.cli": "enum[\"dotnet\",\"go\"]",
+    "in.spacedDir": "bool",
+    "in.spacedScript": "bool",
+    "out.delegated": "bool",
+    "out.reused": "bool"
+  }
+}

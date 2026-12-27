@@ -1,0 +1,65 @@
+{
+  "id": "P-dotnet-ui-same-answer.F-serve-review-ui",
+  "slug": "dotnet-ui-same-answer",
+  "name": "O .NET responde como antes, com ou sem Node",
+  "description": "O lastro ui do CLI .NET abre a revisão pelo CLI TypeScript exatamente quando o Node está no PATH e, sem ele, diz como abri-la.",
+  "intent": "P-dotnet-ui-windows-quotes.I-02",
+  "model": "other_clis",
+  "subject": "other_clis",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "in.cli"
+        },
+        {
+          "const": "dotnet"
+        }
+      ]
+    },
+    "ensures": {
+      "op": "and",
+      "args": [
+        {
+          "op": "iff",
+          "args": [
+            {
+              "var": "out.delegated"
+            },
+            {
+              "var": "in.node"
+            }
+          ]
+        },
+        {
+          "op": "iff",
+          "args": [
+            {
+              "var": "out.hint"
+            },
+            {
+              "op": "not",
+              "args": [
+                {
+                  "var": "in.node"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "o lastro ui responde",
+    "endereço, pid, porta",
+    "erro"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

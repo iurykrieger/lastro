@@ -1,0 +1,48 @@
+{
+  "id": "P-stop-proves-without-prove-field.F-prove-when-the-agent-stops",
+  "slug": "stop-proves-without-prove-field",
+  "name": "O Stop prova com ou sem o campo prove",
+  "description": "Com o campo prove ausente, vazio ou preenchido, o hook Stop chama lastro prove, e só põe argumentos extras depois da proposta quando o campo está preenchido.",
+  "intent": "P-prove-without-prove-arguments.I-01",
+  "model": "prove_args",
+  "subject": "prove_args",
+  "check": {
+    "kind": "clause",
+    "ensures": {
+      "op": "and",
+      "args": [
+        {
+          "var": "out.ran"
+        },
+        {
+          "op": "iff",
+          "args": [
+            {
+              "var": "out.extraArgs"
+            },
+            {
+              "op": "eq",
+              "args": [
+                {
+                  "var": "in.field"
+                },
+                {
+                  "const": "set"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "roda lastro prove <proposta> --stream sem argumentos extras",
+    "com o campo, os argumentos dele vão logo depois da proposta, como hoje"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

@@ -1,0 +1,12 @@
+{
+  "model": "prove_args",
+  "fields": {
+    "in.field": "enum[\"absent\",\"empty\",\"set\"]",
+    "in.subjects": "bool",
+    "out.block": "bool",
+    "out.cliError": "bool",
+    "out.extraArgs": "bool",
+    "out.noProveCommand": "bool",
+    "out.ran": "bool"
+  }
+}

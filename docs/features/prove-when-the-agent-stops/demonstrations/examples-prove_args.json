@@ -1,0 +1,85 @@
+{
+  "model": "prove_args",
+  "subject": "prove_args",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "field": "absent",
+        "subjects": false
+      },
+      "after": {
+        "ran": true,
+        "extraArgs": false,
+        "block": true,
+        "cliError": true,
+        "noProveCommand": false
+      }
+    },
+    {
+      "input": {
+        "field": "absent",
+        "subjects": true
+      },
+      "after": {
+        "ran": true,
+        "extraArgs": false,
+        "block": false,
+        "cliError": false,
+        "noProveCommand": false
+      }
+    },
+    {
+      "input": {
+        "field": "empty",
+        "subjects": false
+      },
+      "after": {
+        "ran": true,
+        "extraArgs": false,
+        "block": true,
+        "cliError": true,
+        "noProveCommand": false
+      }
+    },
+    {
+      "input": {
+        "field": "empty",
+        "subjects": true
+      },
+      "after": {
+        "ran": true,
+        "extraArgs": false,
+        "block": false,
+        "cliError": false,
+        "noProveCommand": false
+      }
+    },
+    {
+      "input": {
+        "field": "set",
+        "subjects": false
+      },
+      "after": {
+        "ran": true,
+        "extraArgs": true,
+        "block": false,
+        "cliError": false,
+        "noProveCommand": false
+      }
+    },
+    {
+      "input": {
+        "field": "set",
+        "subjects": true
+      },
+      "after": {
+        "ran": true,
+        "extraArgs": true,
+        "block": false,
+        "cliError": false,
+        "noProveCommand": false
+      }
+    }
+  ]
+}

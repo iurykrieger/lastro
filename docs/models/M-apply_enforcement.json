@@ -1,0 +1,35 @@
+{
+  "name": "apply_enforcement",
+  "inputs": {
+    "approved": {
+      "type": "bool"
+    },
+    "sameBaseline": {
+      "type": "bool"
+    },
+    "level": {
+      "type": "enum",
+      "values": [
+        "required",
+        "warn",
+        "none"
+      ]
+    },
+    "derived": {
+      "type": "bool"
+    },
+    "run": {
+      "type": "enum",
+      "values": [
+        "none",
+        "passed",
+        "failed"
+      ]
+    }
+  },
+  "outputs": {
+    "applied": {
+      "type": "bool"
+    }
+  }
+}

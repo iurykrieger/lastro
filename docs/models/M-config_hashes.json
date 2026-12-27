@@ -1,0 +1,18 @@
+{
+  "name": "config_hashes",
+  "inputs": {
+    "artifact": {
+      "type": "enum",
+      "values": [
+        "proof",
+        "approval",
+        "baseline"
+      ]
+    }
+  },
+  "outputs": {
+    "same": {
+      "type": "bool"
+    }
+  }
+}

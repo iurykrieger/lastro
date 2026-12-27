@@ -891,6 +891,70 @@
     "rename_checks": {
       "module": "./sdks/typescript/subjects/renames.mjs",
       "export": "renameChecks"
+    },
+    "project_config": {
+      "module": "./sdks/typescript/subjects/config.mjs",
+      "export": "projectConfig"
+    },
+    "config_errors": {
+      "module": "./sdks/typescript/subjects/config.mjs",
+      "export": "configErrors"
+    },
+    "config_untouched": {
+      "module": "./sdks/typescript/subjects/config.mjs",
+      "export": "configUntouched"
+    },
+    "config_writes": {
+      "module": "./sdks/typescript/subjects/config.mjs",
+      "export": "configWrites"
+    },
+    "init_yaml": {
+      "module": "./sdks/typescript/subjects/config.mjs",
+      "export": "initYaml"
+    },
+    "enforcement_exit": {
+      "module": "./sdks/typescript/subjects/config.mjs",
+      "export": "enforcementExit"
+    },
+    "apply_enforcement": {
+      "module": "./sdks/typescript/subjects/config.mjs",
+      "export": "applyEnforcement"
+    },
+    "apply_unpassed": {
+      "module": "./sdks/typescript/subjects/config.mjs",
+      "export": "applyUnpassed"
+    },
+    "stop_enforcement": {
+      "module": "./plugins/lastro/subjects/config.mjs",
+      "export": "stopEnforcement"
+    },
+    "gate_config_files": {
+      "module": "./plugins/lastro/subjects/config.mjs",
+      "export": "gateConfigFiles"
+    },
+    "gate_enforcement": {
+      "module": "./plugins/lastro/subjects/config.mjs",
+      "export": "gateEnforcement"
+    },
+    "plugin_activation": {
+      "module": "./plugins/lastro/subjects/config.mjs",
+      "export": "pluginActivation"
+    },
+    "subject_files": {
+      "module": "./sdks/typescript/subjects/config.mjs",
+      "export": "subjectFiles"
+    },
+    "repo_config": {
+      "module": "./sdks/typescript/subjects/config.mjs",
+      "export": "repoConfig"
+    },
+    "sdk_config_parity": {
+      "module": "./sdks/typescript/subjects/config.mjs",
+      "export": "sdkConfigParity"
+    },
+    "config_hashes": {
+      "module": "./sdks/typescript/subjects/config.mjs",
+      "export": "configHashes"
     }
   },
   "review": {

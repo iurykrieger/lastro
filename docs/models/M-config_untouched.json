@@ -1,0 +1,20 @@
+{
+  "name": "config_untouched",
+  "inputs": {
+    "step": {
+      "type": "enum",
+      "values": [
+        "propose",
+        "review",
+        "derive",
+        "prove",
+        "apply"
+      ]
+    }
+  },
+  "outputs": {
+    "same": {
+      "type": "bool"
+    }
+  }
+}

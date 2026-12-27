@@ -1,0 +1,7 @@
+{
+  "model": "mn_ui_tests",
+  "fields": {
+    "in.test": "enum[\"nested\",\"marked\",\"two-lines\"]",
+    "out.present": "bool"
+  }
+}

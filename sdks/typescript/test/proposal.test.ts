@@ -3,6 +3,8 @@ import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import {
   ProposalError,
+  SetupError,
+  waiveNotRun,
   applyProposal,
   approveProposal,
   baselineOf,
@@ -191,7 +193,7 @@ test("derive, prove with counterexamples, apply: proofs join the feature", async
   assert.deepEqual(bad.run.outcomes.filter((x) => !x.passed).map((x) => [x.proof, x.verdict, x.counterexample?.input]), [["P-free-at-100.F-charge-shipping", "violated", { member: false, subtotal: 100 }]]);
   if (rust) assert.equal(bad.run.enginesAgree, true);
   assert.match(proposalFeedback(bad.proposal, []), /P-free-at-100.F-charge-shipping \(P-001.I-01\).*\n.*\n  counterexample: \{"member":false,"subtotal":100\} returned \{"fee":15\}/);
-  assert.throws(() => applyProposal(bad.proposal, []), /last run failed: P-free-at-100.F-charge-shipping/);
+  assert.throws(() => applyProposal(bad.proposal, []), /last run failed: violated: P-free-at-100.F-charge-shipping/);
 
   const good = await proveProposal(bad.proposal, [], { subjects: { shipping: fee(100) }, models });
   assert.equal(good.run.ok, true);
@@ -638,6 +640,40 @@ test("proposalStage: the stage of every status, review and run history, as in th
   const url = new URL("../../test/stages.fixture.json", import.meta.url);
   if (process.env.LASTRO_WRITE_FIXTURES) writeFileSync(url, JSON.stringify(fixture, null, 2) + "\n");
   assert.deepEqual(JSON.parse(readFileSync(url, "utf8")), JSON.parse(JSON.stringify(fixture)));
+});
+
+test("a setup error makes its proofs not-run; a reviewer waives a not-run regression and apply goes through", async () => {
+  const toy: Model = { name: "toy", inputs: { x: { type: "int", min: 0, max: 3 } }, outputs: { y: { type: "bool" } } };
+  const clause = { kind: "clause" as const, ensures: { op: "eq", args: [{ var: "out.y" }, { const: true }] } as never, assumptions: [] };
+  const proof = (id: string, subject: string, status: "pending" | "passed", intent = "P-000.I-01") => ({ id, slug: id.toLowerCase(), name: id, description: `${id} holds`, intent, feature: "F-checkout", model: "toy", subject, check: clause, status });
+  const features: Feature[] = [{ id: "F-checkout", slug: "checkout", name: "checkout", description: "What checkout does.", proofs: [proof("P-old.F-checkout", "go", "passed")], history: [] }];
+  let p = proposalFromExtraction(
+    { id: "P-001", prose: "Change the checkout.", submittedBy: "ana", features, policy: { approvals: 1, submitterCanApprove: false } },
+    { name: "Change", slug: "change", description: "A change.", decisions: [], notPromised: [], intents: [{ slug: "the-change", name: "The change", description: "The checkout changes.", change: "modify", feature: "checkout", provability: "formal", beyondProofReason: "none", quote: "Change the checkout.", replaces: [] }], features: [{ slug: "checkout", change: "modify", name: "Checkout", after: "New." }] },
+  );
+  p = approveProposal(reviewProposal(p, "bruno").approveAll().done(), features);
+  p.proofs = [proof("P-new.F-checkout", "ok", "pending", p.intents[0]!.id)];
+  const go: Subject = () => {
+    throw new SetupError("go is not on PATH");
+  };
+  const { proposal, run } = await proveProposal(p, features, { subjects: { ok: () => ({ y: true }), go }, models: { toy } });
+  assert.equal(run.ok, false, "ok stays strict");
+  assert.deepEqual(run.notRun, ["P-old.F-checkout"]);
+  assert.deepEqual(run.regressions, ["P-old.F-checkout"]);
+  assert.equal(run.outcomes.find((x) => x.proof === "P-old.F-checkout")!.note, "setup: go is not on PATH");
+  assert.match(proposalFeedback(proposal, features), /^No proof is violated\.\n\nThese proofs did not run on this machine.*\n- P-old.F-checkout: setup: go is not on PATH$/);
+  assert.throws(() => applyProposal(proposal, features), /last run failed: not run here: P-old.F-checkout \(setup: go is not on PATH\); a reviewer can waive/);
+  assert.throws(() => waiveNotRun(proposal, "P-old.F-checkout", "claude", "x"), /a person's name/);
+  assert.throws(() => waiveNotRun(proposal, "P-old.F-checkout", "ana", "x"), /does not let the submitter approve/);
+  assert.throws(() => waiveNotRun(proposal, "P-new.F-checkout", "bruno", "x"), /own proofs: it must run here/);
+  const waived = waiveNotRun(proposal, "P-old.F-checkout", "bruno", "runs on CI", "2026-12-14T00:00:00.000Z");
+  assert.deepEqual(waived.waivers, [{ proof: "P-old.F-checkout", by: "bruno", reason: "runs on CI", at: "2026-12-14T00:00:00.000Z" }]);
+  assert.ok(isProposalApproved(waived), "a waiver is outside the approval hash");
+  assert.match(renderProposalReceipt(waived, features), /## Not run on this machine\n\n.*\n\n- ⏸ \*\*P-old.F-checkout\*\* \(F-checkout\): setup: go is not on PATH · not run here, waived by bruno: runs on CI/);
+  assert.deepEqual(applyProposal(waived, features).written, ["F-checkout"]);
+  // A new run keeps the waiver only while the regression still does not run.
+  assert.equal((await proveProposal(waived, features, { subjects: { ok: () => ({ y: true }), go }, models: { toy } })).proposal.waivers?.length, 1);
+  assert.equal((await proveProposal(waived, features, { subjects: { ok: () => ({ y: true }), go: () => ({ y: true }) }, models: { toy } })).proposal.waivers, undefined);
 });
 
 test("cli: demonstrate hands each intent's demonstrations to the agent, then the feature's global one, and keeps them in .lastro/", async () => {

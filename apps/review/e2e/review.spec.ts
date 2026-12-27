@@ -591,6 +591,30 @@ test.describe("evidence", () => {
     expect(existsSync(join(WORK_DIR, "docs/P-004/F-002/I-02/reference/orders-header-1.png"))).toBe(true);
   });
 
+  test("a reviewer waives a regression that could not run here, with a reason; an agent cannot", async ({ page }) => {
+    await page.goto("#/proposals/P-004/proofs");
+    await reviewAs(page, "claude");
+    const item = page.getByTestId("not-run").locator('[data-proof="P-001.PF-01"]');
+    await expect(item).toContainText("setup: go is not on PATH");
+    await item.getByRole("button", { name: "Waive" }).click();
+    await item.getByLabel("Why can it be applied without this proof?").fill("runs on CI");
+    await item.getByRole("button", { name: "Waive" }).click();
+    await expect(page.getByTestId("flash")).toContainText("intents are reviewed by people");
+    const onDisk = () => JSON.parse(readFileSync(join(WORK_DIR, "proposals", "P-004.json"), "utf8"));
+    expect(onDisk().waivers).toBeUndefined();
+
+    await reviewAs(page, "carla");
+    await item.getByRole("button", { name: "Waive" }).click();
+    await item.getByLabel("Why can it be applied without this proof?").fill("runs on CI");
+    await item.getByRole("button", { name: "Waive" }).click();
+    await expect(item.getByTestId("waiver")).toContainText("Waived by");
+    await expect(item.getByTestId("waiver")).toContainText("carla");
+    await expect(item.getByTestId("waiver")).toContainText("runs on CI");
+    expect(onDisk().waivers).toMatchObject([{ proof: "P-001.PF-01", by: "carla", reason: "runs on CI" }]);
+    // The proposal's own violated proof is not one a reviewer can waive.
+    await expect(page.getByTestId("not-run").locator('[data-proof="P-004.PF-01"]')).toHaveCount(0);
+  });
+
   test("snapshot files are served from docs/ only", async ({ request }) => {
     expect((await request.get("/api/files?path=docs/P-004/F-002/I-02/after/orders-header-1.png")).headers()["content-type"]).toBe("image/png");
     expect((await request.get("/api/files?path=config.json")).status()).toBe(404);

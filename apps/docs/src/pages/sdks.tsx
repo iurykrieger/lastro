@@ -107,6 +107,13 @@ const tuned = claudeAsk({ model: "claude-opus-5-5", effort: "high", client: new 
         <C>tabulate</C>).
       </P>
       <P>
+        Proofs that cannot run on a machine: a subject or a driver throws <C>new SetupError(message)</C> and every proof it backs ends <C>not-run</C> with the
+        note <C>setup: message</C>, never <C>violated</C>. A run lists them in <C>notRun</C>. <C>waiveNotRun(proposal, proof, by, reason)</C> records a
+        reviewer's waiver of a regression that did not run (see <A to="cli/overview">waive</A>), <C>waivableOf(proposal)</C> lists the ones that can be waived,
+        and <C>blockingOf(proposal)</C> the failures that still block <C>applyProposal</C>. The .NET SDK has <C>SetupError</C> and{" "}
+        <C>Proposals.WaiveNotRun</C>; the Go SDK returns a <C>*lastro.SetupError</C> (wrapped or not) and has <C>lastro.WaiveNotRun</C>.
+      </P>
+      <P>
         The project's language (<C>language</C> in <C>config.json</C>, see <A to="cli/overview">config language</A>): <C>resolveLanguage(tag)</C> gives{" "}
         <C>{`{ language, texts, ai, warning? }`}</C> (Lastro's texts fall back to <C>en-US</C> for a language it does not ship, the AI steps keep the tag),{" "}
         <C>languageAsk(ask, tag)</C> wraps an <C>AskJson</C> so every AI step writes in it (en-US prompts stay byte for byte), and <C>localizeMessage</C> /{" "}

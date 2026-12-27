@@ -36,6 +36,8 @@ import { DEFAULT_MAX_COMMITS, excerptsOf, scanRepo, type ScanOptions } from "./b
 import {
   ProposalError,
   applyProposal,
+  waiveNotRun,
+  blockingOf,
   approveProposal,
   baselineOf,
   carryProposalReview,
@@ -125,6 +127,9 @@ const USAGE = `lastro <command> [options]
                                                 (only the quotes change; checks and verdicts stay)
   show <proof-id> [--json]                      print one proof in the readable notation (from a proposal or
                                                 from a feature's proofs/); --json adds each line's quote
+  waive <proof> --reason <text> [--as <name>] [--proposal <P>]
+                                                waive a regression that could not run on this machine (not-run in
+                                                the last run), so apply can go through; --as defaults to whoami
   export [<P>] [--out <file>]                   bundle the proposal's local files (record, runs, stages, receipt,
                                                 snapshots) into one self-checking P-<slug>.lastro-bundle.json
   import <bundle> [--force]                     check a bundle (hashes, paths, approval, baseline) and write the
@@ -293,7 +298,8 @@ function runBody(run: ProposalRun) {
   return {
     ok: run.ok,
     enginesAgree: run.enginesAgree ?? null,
-    failures: run.outcomes.filter((x) => x.role !== "superseded" && !x.passed),
+    failures: run.outcomes.filter((x) => x.role !== "superseded" && !x.passed && x.verdict !== "not-run"),
+    notRun: run.outcomes.filter((x) => x.role !== "superseded" && x.verdict === "not-run"),
     regressions: run.regressions,
     replacedStillPass: run.replacedStillPass,
     unproved: run.unproved,
@@ -790,7 +796,8 @@ async function run(argv: string[], emit?: Emit): Promise<{ code: number; body: R
               passed: r.run.outcomes.filter((x) => x.role === "feature" && x.passed).map((x) => x.proof),
               failed: r.run.failed,
               regressions: r.run.regressions,
-              failures: r.run.outcomes.filter((x) => !x.passed),
+              failures: r.run.outcomes.filter((x) => !x.passed && x.verdict !== "not-run"),
+              notRun: r.run.outcomes.filter((x) => x.verdict === "not-run"),
               unproved: r.run.unproved,
               ...(r.run.note ? { note: r.run.note } : {}),
               ...(warnings ? { warnings } : {}),
@@ -840,6 +847,19 @@ async function run(argv: string[], emit?: Emit): Promise<{ code: number; body: R
       case "feedback": {
         const p = ws.proposal(rest[0]);
         return { code: p.lastRun?.ok ? 0 : 1, body: { status: "feedback", proposal: p.id, feedback: feedbackOf(p, ws.features()) } };
+      }
+      case "waive": {
+        const [proof] = rest;
+        const reason = args.flags.reason;
+        if (!proof || !reason || reason === "true") throw new Exit(2, { error: "usage: lastro waive <proof> --reason <text> [--as <name>] [--proposal <P>]" });
+        const who = args.flags.as && args.flags.as !== "true" ? args.flags.as : findReviewer().reviewer;
+        const candidates = args.flags.proposal
+          ? [ws.proposal(args.flags.proposal)]
+          : ws.proposals().filter((p) => p.status !== "applied" && p.status !== "closed" && p.lastRun?.outcomes.some((x) => x.proof === proof && x.role === "regression" && x.verdict === "not-run"));
+        if (candidates.length !== 1) throw new Exit(2, { error: candidates.length ? `${proof} did not run in several proposals (${candidates.map((p) => p.id).join(", ")}): name one with --proposal` : `no open proposal has ${proof} as a regression that did not run: name one with --proposal` });
+        const p = waiveNotRun(candidates[0]!, proof, who, reason);
+        ws.writeProposal(p);
+        return { code: 0, body: { status: "waived", proposal: p.id, waiver: p.waivers!.find((w) => w.proof === proof), blocking: blockingOf(p).map((x) => x.proof) } };
       }
       case "apply": {
         const features = ws.features();

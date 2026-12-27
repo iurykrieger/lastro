@@ -685,8 +685,11 @@ export function evidenced(): Proposal {
     ok: false,
     outcomes: [
       { proof: "P-004.PF-01", feature: "F-002", intent: "P-004.I-01", role: "proposal", verdict: "violated", passed: false, counterexample: { input: { actor: 2, event: "write" }, output: { n: 1 } } },
+      // A regression that could not run on this machine: a reviewer can waive it (P-aplicar-com-regressoes-de-ambiente).
+      { proof: "P-001.PF-01", feature: "F-001", intent: "P-001.I-01", role: "regression", verdict: "not-run", passed: false, note: "setup: go is not on PATH" },
     ],
-    regressions: [],
+    regressions: ["P-001.PF-01"],
+    notRun: ["P-001.PF-01"],
     replacedStillPass: [],
     unproved: [],
   } as Proposal["lastRun"];

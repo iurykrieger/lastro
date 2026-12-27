@@ -129,6 +129,8 @@ export interface FeatureRun {
   failed: string[];
   /** Passed proofs that failed: regressions. */
   regressions: string[];
+  /** Proofs that could not run on this machine (verdict not-run). */
+  notRun: string[];
   /** Features that still have no passed proof. */
   unproved: string[];
   enginesAgree?: boolean;
@@ -167,6 +169,7 @@ export async function proveFeatures(features: Feature[], o: RunOptions): Promise
     outcomes,
     failed,
     regressions,
+    notRun: outcomes.filter((x) => x.verdict === "not-run").map((x) => x.proof),
     unproved: after.filter((u) => !passedProofs(u).length).map((u) => u.id),
     ...(enginesAgree !== undefined ? { enginesAgree } : {}),
     ...(failed.length ? { note: FEATURE_FEEDBACK_NOTE } : {}),

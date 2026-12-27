@@ -55,3 +55,38 @@ A revisão no chat, usada quando o app não abre, também lista cada intent uma 
 - **I-05** modify `F-demonstrate-each-intent` (approved): Uma intent tem um conjunto só de demonstrações, da decisão, qualquer que seja o número de features que ela afeta, e a demonstração global de uma feature espera pelas intents que a afetam.
 - **I-06** modify `F-review-the-features-a-proposal-changes` (approved): O menu lateral lista primeiro as intents, uma vez cada, e depois as features, uma vez cada; o card de uma intent mostra a decisão no topo e, abaixo, cada feature afetada com a frase que muda nela, que abre a página da feature; o card mantém a seção de demonstrações da intent, em abas, e a página de cada feature afetada mantém a sua, com a demonstração global da feature.
 - **I-07** modify `F-review-intents-like-a-pull-request` (approved): A revisão no chat lista cada intent uma vez, com as features que ela afeta e a frase que muda em cada uma.
+
+## Applied
+
+- modify `F-extract-intents`
+- modify `F-review-intents`
+- modify `F-carry-review-on-re-extraction`
+- modify `F-derive-proof-plan`
+- modify `F-demonstrate-each-intent`
+- modify `F-review-the-features-a-proposal-changes`
+- modify `F-review-intents-like-a-pull-request`
+
+Proofs:
+
+- `P-one-intent-lists-its-features.F-extract-intents`
+- `P-no-feature-twice.F-extract-intents`
+- `P-no-sentence-twice.F-extract-intents`
+- `P-other-sentences-accepted.F-extract-intents`
+- `P-earlier-intents-stand.F-extract-intents`
+- `P-same-in-the-three-sdks.F-extract-intents`
+- `P-approve-everywhere.F-review-intents`
+- `P-reject-everywhere.F-review-intents`
+- `P-drop-a-feature.F-review-intents`
+- `P-only-affected-stale.F-review-intents`
+- `P-keeps-its-review.F-carry-review-on-re-extraction`
+- `P-back-to-review.F-carry-review-on-re-extraction`
+- `P-says-what-entered.F-carry-review-on-re-extraction`
+- `P-says-what-left.F-carry-review-on-re-extraction`
+- `P-every-feature-proved.F-derive-proof-plan`
+- `P-proofs-in-their-folders.F-derive-proof-plan`
+- `P-one-set.F-demonstrate-each-intent`
+- `P-globals-follow.F-demonstrate-each-intent`
+- `P-decision-menu-tests.F-review-the-features-a-proposal-changes`
+- `P-decision-card-tests.F-review-the-features-a-proposal-changes`
+- `P-demonstrations-tests.F-review-the-features-a-proposal-changes`
+- `P-chat-lists-once.F-review-intents-like-a-pull-request`

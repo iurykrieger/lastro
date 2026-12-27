@@ -1,0 +1,61 @@
+{
+  "model": "od_sdks",
+  "subject": "od_sdks",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "part": "format",
+        "sdk": "go"
+      },
+      "after": {
+        "checked": true
+      }
+    },
+    {
+      "input": {
+        "part": "format",
+        "sdk": "dotnet"
+      },
+      "after": {
+        "checked": true
+      }
+    },
+    {
+      "input": {
+        "part": "prompt",
+        "sdk": "go"
+      },
+      "after": {
+        "checked": true
+      }
+    },
+    {
+      "input": {
+        "part": "prompt",
+        "sdk": "dotnet"
+      },
+      "after": {
+        "checked": true
+      }
+    },
+    {
+      "input": {
+        "part": "hash",
+        "sdk": "go"
+      },
+      "after": {
+        "checked": true
+      }
+    },
+    {
+      "input": {
+        "part": "hash",
+        "sdk": "dotnet"
+      },
+      "after": {
+        "checked": true
+      }
+    }
+  ]
+}

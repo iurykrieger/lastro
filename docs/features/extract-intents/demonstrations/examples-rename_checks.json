@@ -5,31 +5,7 @@
   "rows": [
     {
       "input": {
-        "check": "prompt-keeps-name"
-      },
-      "after": {
-        "holds": true
-      }
-    },
-    {
-      "input": {
-        "check": "go-prompt-generated"
-      },
-      "after": {
-        "holds": true
-      }
-    },
-    {
-      "input": {
         "check": "dotnet-prompt-generated"
-      },
-      "after": {
-        "holds": true
-      }
-    },
-    {
-      "input": {
-        "check": "go-tracks-rename"
       },
       "after": {
         "holds": true
@@ -45,7 +21,31 @@
     },
     {
       "input": {
+        "check": "go-prompt-generated"
+      },
+      "after": {
+        "holds": true
+      }
+    },
+    {
+      "input": {
+        "check": "go-tracks-rename"
+      },
+      "after": {
+        "holds": true
+      }
+    },
+    {
+      "input": {
         "check": "old-hash-unchanged"
+      },
+      "after": {
+        "holds": true
+      }
+    },
+    {
+      "input": {
+        "check": "prompt-keeps-name"
       },
       "after": {
         "holds": true

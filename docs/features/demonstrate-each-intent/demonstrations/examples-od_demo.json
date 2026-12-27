@@ -1,0 +1,67 @@
+{
+  "model": "od_demo",
+  "subject": "od_demo",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "built": false,
+        "features": 1
+      },
+      "after": {
+        "sets": 1,
+        "globals": 0
+      }
+    },
+    {
+      "input": {
+        "built": false,
+        "features": 2
+      },
+      "after": {
+        "sets": 1,
+        "globals": 0
+      }
+    },
+    {
+      "input": {
+        "built": false,
+        "features": 3
+      },
+      "after": {
+        "sets": 1,
+        "globals": 0
+      }
+    },
+    {
+      "input": {
+        "built": true,
+        "features": 1
+      },
+      "after": {
+        "sets": 0,
+        "globals": 1
+      }
+    },
+    {
+      "input": {
+        "built": true,
+        "features": 2
+      },
+      "after": {
+        "sets": 0,
+        "globals": 2
+      }
+    },
+    {
+      "input": {
+        "built": true,
+        "features": 3
+      },
+      "after": {
+        "sets": 0,
+        "globals": 3
+      }
+    }
+  ]
+}

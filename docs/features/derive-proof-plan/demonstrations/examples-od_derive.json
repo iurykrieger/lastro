@@ -1,0 +1,271 @@
+{
+  "model": "od_derive",
+  "subject": "od_derive",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "beyondProof": false,
+        "features": 1,
+        "proved": 0
+      },
+      "after": {
+        "accepted": false,
+        "ownFolder": false
+      }
+    },
+    {
+      "input": {
+        "beyondProof": false,
+        "features": 1,
+        "proved": 1
+      },
+      "after": {
+        "accepted": true,
+        "ownFolder": true
+      }
+    },
+    {
+      "input": {
+        "beyondProof": false,
+        "features": 1,
+        "proved": 2
+      },
+      "after": {
+        "accepted": false,
+        "ownFolder": false
+      }
+    },
+    {
+      "input": {
+        "beyondProof": false,
+        "features": 1,
+        "proved": 3
+      },
+      "after": {
+        "accepted": false,
+        "ownFolder": false
+      }
+    },
+    {
+      "input": {
+        "beyondProof": false,
+        "features": 2,
+        "proved": 0
+      },
+      "after": {
+        "accepted": false,
+        "ownFolder": false
+      }
+    },
+    {
+      "input": {
+        "beyondProof": false,
+        "features": 2,
+        "proved": 1
+      },
+      "after": {
+        "accepted": false,
+        "ownFolder": false
+      }
+    },
+    {
+      "input": {
+        "beyondProof": false,
+        "features": 2,
+        "proved": 2
+      },
+      "after": {
+        "accepted": true,
+        "ownFolder": true
+      }
+    },
+    {
+      "input": {
+        "beyondProof": false,
+        "features": 2,
+        "proved": 3
+      },
+      "after": {
+        "accepted": false,
+        "ownFolder": false
+      }
+    },
+    {
+      "input": {
+        "beyondProof": false,
+        "features": 3,
+        "proved": 0
+      },
+      "after": {
+        "accepted": false,
+        "ownFolder": false
+      }
+    },
+    {
+      "input": {
+        "beyondProof": false,
+        "features": 3,
+        "proved": 1
+      },
+      "after": {
+        "accepted": false,
+        "ownFolder": false
+      }
+    },
+    {
+      "input": {
+        "beyondProof": false,
+        "features": 3,
+        "proved": 2
+      },
+      "after": {
+        "accepted": false,
+        "ownFolder": false
+      }
+    },
+    {
+      "input": {
+        "beyondProof": false,
+        "features": 3,
+        "proved": 3
+      },
+      "after": {
+        "accepted": true,
+        "ownFolder": true
+      }
+    },
+    {
+      "input": {
+        "beyondProof": true,
+        "features": 1,
+        "proved": 0
+      },
+      "after": {
+        "accepted": true,
+        "ownFolder": true
+      }
+    },
+    {
+      "input": {
+        "beyondProof": true,
+        "features": 1,
+        "proved": 1
+      },
+      "after": {
+        "accepted": true,
+        "ownFolder": true
+      }
+    },
+    {
+      "input": {
+        "beyondProof": true,
+        "features": 1,
+        "proved": 2
+      },
+      "after": {
+        "accepted": false,
+        "ownFolder": false
+      }
+    },
+    {
+      "input": {
+        "beyondProof": true,
+        "features": 1,
+        "proved": 3
+      },
+      "after": {
+        "accepted": false,
+        "ownFolder": false
+      }
+    },
+    {
+      "input": {
+        "beyondProof": true,
+        "features": 2,
+        "proved": 0
+      },
+      "after": {
+        "accepted": true,
+        "ownFolder": true
+      }
+    },
+    {
+      "input": {
+        "beyondProof": true,
+        "features": 2,
+        "proved": 1
+      },
+      "after": {
+        "accepted": true,
+        "ownFolder": true
+      }
+    },
+    {
+      "input": {
+        "beyondProof": true,
+        "features": 2,
+        "proved": 2
+      },
+      "after": {
+        "accepted": true,
+        "ownFolder": true
+      }
+    },
+    {
+      "input": {
+        "beyondProof": true,
+        "features": 2,
+        "proved": 3
+      },
+      "after": {
+        "accepted": false,
+        "ownFolder": false
+      }
+    },
+    {
+      "input": {
+        "beyondProof": true,
+        "features": 3,
+        "proved": 0
+      },
+      "after": {
+        "accepted": true,
+        "ownFolder": true
+      }
+    },
+    {
+      "input": {
+        "beyondProof": true,
+        "features": 3,
+        "proved": 1
+      },
+      "after": {
+        "accepted": true,
+        "ownFolder": true
+      }
+    },
+    {
+      "input": {
+        "beyondProof": true,
+        "features": 3,
+        "proved": 2
+      },
+      "after": {
+        "accepted": true,
+        "ownFolder": true
+      }
+    },
+    {
+      "input": {
+        "beyondProof": true,
+        "features": 3,
+        "proved": 3
+      },
+      "after": {
+        "accepted": true,
+        "ownFolder": true
+      }
+    }
+  ]
+}

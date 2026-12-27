@@ -1,0 +1,10 @@
+{
+  "model": "od_derive",
+  "fields": {
+    "in.beyondProof": "bool",
+    "in.features": "int[1..3]",
+    "in.proved": "int[0..3]",
+    "out.accepted": "bool",
+    "out.ownFolder": "bool"
+  }
+}

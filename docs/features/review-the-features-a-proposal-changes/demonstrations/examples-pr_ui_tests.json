@@ -16,7 +16,7 @@
         "test": "language-switch"
       },
       "after": {
-        "present": true
+        "present": false
       }
     },
     {

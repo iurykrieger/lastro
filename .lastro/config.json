@@ -344,6 +344,10 @@
       "module": "./sdks/typescript/subjects/ui.mjs",
       "export": "otherClis"
     },
+    "ui_quotes": {
+      "module": "./sdks/typescript/subjects/ui.mjs",
+      "export": "uiQuotes"
+    },
     "ui_tests": {
       "module": "./sdks/typescript/subjects/ui.mjs",
       "export": "uiTests"

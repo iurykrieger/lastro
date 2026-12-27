@@ -1,13 +1,13 @@
-// `lastro ui` (F-076, P-012) as subjects Lastro can prove: the real review server (dist/src/ui/server.js) and the
+﻿// `lastro ui` (F-076, P-012) as subjects Lastro can prove: the real review server (dist/src/ui/server.js) and the
 // real CLIs (TypeScript in process; Go and .NET as built binaries), on throwaway workspaces, with a stand-in for the
 // built review app. The models are in .lastro/models/.
 import { spawnSync } from "node:child_process";
-import { appendFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { appendFileSync, closeSync, existsSync, mkdirSync, mkdtempSync, openSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import http from "node:http";
 import { createServer } from "node:net";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import { main } from "../dist/src/cli.js";
 import { otherCli } from "./toolchain.mjs";
 import { UI_PORT, UI_IDLE_MS, createReviewApi, createReviewHandler, idleExpired, serveReview, uiFile } from "../dist/src/ui/server.js";
@@ -44,7 +44,16 @@ async function withWorkspace(f) {
     else process.env.LASTRO_REVIEW_APP = saved.app;
     if (saved.idle === undefined) delete process.env.LASTRO_UI_IDLE_MS;
     else process.env.LASTRO_UI_IDLE_MS = saved.idle;
-    rmSync(root, { recursive: true, force: true });
+    removeTemp(root);
+  }
+}
+
+// A killed server can hold its working folder for a moment on Windows; a leftover temp folder is harmless.
+function removeTemp(dir) {
+  try {
+    rmSync(dir, { recursive: true, force: true, maxRetries: 20, retryDelay: 100 });
+  } catch {
+    // left in the temp folder
   }
 }
 
@@ -143,6 +152,21 @@ export async function uiReviewer({ name }) {
   });
 }
 
+// Runs a CLI's ui with its answer in a file: on Windows the server the TS CLI starts inherits the CLI's handles, so
+// a pipe would stay open (and spawnSync wait) until that server stops.
+function runUi(exe, args, opts) {
+  const dir = mkdtempSync(join(tmpdir(), "lastro-ui-answer-"));
+  const out = join(dir, "answer.json");
+  const fd = openSync(out, "w");
+  try {
+    const { status } = spawnSync(exe, args, { ...opts, stdio: ["ignore", fd, "ignore"] });
+    return { status, stdout: readFileSync(out, "utf8") };
+  } finally {
+    closeSync(fd);
+    removeTemp(dir);
+  }
+}
+
 // I-05: the Go and .NET CLIs start the server through the TypeScript CLI when Node.js is on the PATH, and otherwise say how.
 export async function otherClis({ cli, node }) {
   return withWorkspace(async (root, lastro, pids) => {
@@ -151,7 +175,7 @@ export async function otherClis({ cli, node }) {
     // With Node: the folder that holds node first. Without: an empty folder, so `node` is not found.
     const PATH = node ? `${dirname(process.execPath)}${sep}${process.env.PATH}` : mkdtempSync(join(tmpdir(), "lastro-no-node-"));
     const env = { ...process.env, PATH, LASTRO_NODE_CLI: `"${process.execPath}" "${CLI}"` };
-    const r = spawnSync(exe, [...pre, "ui", "--dir", lastro], { cwd: root, encoding: "utf8", env });
+    const r = runUi(exe, [...pre, "ui", "--dir", lastro], { cwd: root, env });
     let body = {};
     try {
       body = JSON.parse(r.stdout);
@@ -164,6 +188,47 @@ export async function otherClis({ cli, node }) {
       hint: r.status === 2 && /needs Node\.js/.test(body.error ?? "") && (body.hint ?? "").startsWith("npx lastro ui --dir "),
     };
   });
+}
+
+// P-dotnet-ui-windows-quotes: the .NET and Go CLIs' ui hands its command line to the shell untouched, so a workspace and a
+// LASTRO_NODE_CLI script in folders with spaces (and, on Windows, backslashes) reach node whole; a second ui reuses
+// the server. The script is a wrapper that runs the real CLI.
+export async function uiQuotes({ cli = "dotnet", spacedDir, spacedScript }) {
+  const root = mkdtempSync(join(tmpdir(), spacedDir ? "lastro ui quotes-" : "lastro-ui-quotes-"));
+  const lastro = join(root, ".lastro");
+  const scripts = mkdtempSync(join(tmpdir(), spacedScript ? "lastro node cli-" : "lastro-node-cli-"));
+  const script = join(scripts, "cli.mjs");
+  writeFileSync(script, `process.argv[1] = ${JSON.stringify(CLI)};\nawait import(${JSON.stringify(pathToFileURL(CLI).href)});\n`);
+  const sep = process.platform === "win32" ? ";" : ":";
+  const env = { ...process.env, PATH: `${dirname(process.execPath)}${sep}${process.env.PATH}`, LASTRO_NODE_CLI: `"${process.execPath}" "${script}"`, LASTRO_REVIEW_APP: app(), LASTRO_UI_IDLE_MS: "60000" };
+  const pids = new Set();
+  const ui = () => {
+    const [exe, pre] = otherCli(cli);
+    const r = runUi(exe, [...pre, "ui", "--dir", lastro], { cwd: root, env });
+    try {
+      const body = JSON.parse(r.stdout);
+      if (typeof body.pid === "number") pids.add(body.pid);
+      return { ok: r.status === 0 && body.status === "ui" && /^http:\/\/127\.0\.0\.1:\d+\//.test(body.url ?? ""), body };
+    } catch {
+      return { ok: false, body: {} };
+    }
+  };
+  try {
+    await main(["init", "--dir", lastro]);
+    const first = ui();
+    const second = first.ok ? ui() : { ok: false, body: {} };
+    return { delegated: first.ok, reused: second.ok && second.body.reused === true && second.body.pid === first.body.pid };
+  } finally {
+    for (const pid of pids) {
+      try {
+        process.kill(pid);
+      } catch {
+        // already gone
+      }
+    }
+    removeTemp(root);
+    removeTemp(scripts);
+  }
 }
 
 // I-13: the tests that keep this true exist: the plugin's, through the real CLI, and the review app's, against `lastro ui`.

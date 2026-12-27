@@ -16,7 +16,7 @@ import { KindChips } from "@/components/IntentKinds";
 import { IdPill } from "@/components/Menu";
 import { Threads } from "@/components/Threads";
 import { useWorkspace } from "@/lib/workspace";
-import { mayApprove, need, reviewOpen, settled, shortId } from "@/lib/review";
+import { approvalBatch, mayApprove, need, reviewOpen, settled, shortId } from "@/lib/review";
 import type { Line } from "@/lib/sentences";
 import { cn } from "@/lib/utils";
 import { INTENT_KIND_LABEL } from "@/lib/kinds";
@@ -214,6 +214,8 @@ export function IntentCard({
                 ) : (
                   <Button
                     size="sm"
+                    // One primary action per screen: the menu's "Approve n intents", when it is there.
+                    variant={approvalBatch(p, reviewer).approve.length ? "outline" : "default"}
                     onClick={() => act(p.id, { type: "approve", intent: it.id })}
                     disabled={busy || !approvable}
                     title={!reviewer ? t("Say who you are first") : !mayApprove(p, reviewer) ? t("Under this policy the submitter can amend but not approve") : undefined}

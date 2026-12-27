@@ -1,0 +1,35 @@
+{
+  "id": "P-go-ui-args-arrive-whole.F-serve-review-ui",
+  "slug": "go-ui-args-arrive-whole",
+  "name": "Cada argumento chega inteiro ao CLI TypeScript pelo Go",
+  "description": "Nos mesmos caminhos, o lastro-go ui do CLI Go abre a revisão pelo CLI TypeScript.",
+  "intent": "P-dotnet-ui-windows-quotes.I-03",
+  "model": "ui_quotes",
+  "subject": "ui_quotes",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "in.cli"
+        },
+        {
+          "const": "go"
+        }
+      ]
+    },
+    "ensures": {
+      "var": "out.delegated"
+    },
+    "assumptions": []
+  },
+  "because": [
+    "o lastro-go ui do CLI Go",
+    "o comando de LASTRO_NODE_CLI e cada argumento chegam inteiros ao CLI TypeScript"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

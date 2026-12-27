@@ -1,0 +1,43 @@
+{
+  "id": "P-left-out-tests.F-review-the-features-a-proposal-changes",
+  "slug": "left-out-tests",
+  "name": "O que fica de fora é visto uma a uma",
+  "description": "O teste Playwright \"left-out-reasons\" existe e verifica isso no app.",
+  "intent": "P-approve-everything-at-once.I-02",
+  "model": "aa_ui_tests",
+  "subject": "aa_ui_tests",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "in.test"
+        },
+        {
+          "const": "left-out-reasons"
+        }
+      ]
+    },
+    "ensures": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "out.present"
+        },
+        {
+          "const": true
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "para serem vistas uma a uma",
+    "as que têm uma thread aberta"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

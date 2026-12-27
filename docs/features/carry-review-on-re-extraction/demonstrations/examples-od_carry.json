@@ -1,0 +1,95 @@
+{
+  "model": "od_carry",
+  "subject": "od_carry",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "features": "same",
+        "sameText": false
+      },
+      "after": {
+        "keeps": false,
+        "entered": 0,
+        "left": 0
+      }
+    },
+    {
+      "input": {
+        "features": "same",
+        "sameText": true
+      },
+      "after": {
+        "keeps": true,
+        "entered": 0,
+        "left": 0
+      }
+    },
+    {
+      "input": {
+        "features": "one-more",
+        "sameText": false
+      },
+      "after": {
+        "keeps": false,
+        "entered": 1,
+        "left": 0
+      }
+    },
+    {
+      "input": {
+        "features": "one-more",
+        "sameText": true
+      },
+      "after": {
+        "keeps": false,
+        "entered": 1,
+        "left": 0
+      }
+    },
+    {
+      "input": {
+        "features": "one-less",
+        "sameText": false
+      },
+      "after": {
+        "keeps": false,
+        "entered": 0,
+        "left": 1
+      }
+    },
+    {
+      "input": {
+        "features": "one-less",
+        "sameText": true
+      },
+      "after": {
+        "keeps": false,
+        "entered": 0,
+        "left": 1
+      }
+    },
+    {
+      "input": {
+        "features": "other-change",
+        "sameText": false
+      },
+      "after": {
+        "keeps": false,
+        "entered": 0,
+        "left": 0
+      }
+    },
+    {
+      "input": {
+        "features": "other-change",
+        "sameText": true
+      },
+      "after": {
+        "keeps": false,
+        "entered": 0,
+        "left": 0
+      }
+    }
+  ]
+}

@@ -1,0 +1,7 @@
+{
+  "model": "aa_ui_tests",
+  "fields": {
+    "in.test": "enum[\"buttons-and-counts\",\"confirm-then-record\",\"left-out-reasons\",\"no-button\",\"one-primary\",\"scrolls-only-list\"]",
+    "out.present": "bool"
+  }
+}

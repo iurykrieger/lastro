@@ -13,7 +13,7 @@
     },
     {
       "input": {
-        "check": "ui-shows-rename"
+        "check": "ui-e2e-test"
       },
       "after": {
         "holds": true
@@ -21,7 +21,7 @@
     },
     {
       "input": {
-        "check": "ui-e2e-test"
+        "check": "ui-shows-rename"
       },
       "after": {
         "holds": true

@@ -1,0 +1,11 @@
+{
+  "model": "aa_record",
+  "fields": {
+    "in.bad": "enum[\"none\",\"rejected\",\"unknown\"]",
+    "in.size": "int[1..3]",
+    "out.accepted": "bool",
+    "out.approved": "int[0..3]",
+    "out.decisionsOpen": "int[0..1]",
+    "out.threadsOpen": "int[0..1]"
+  }
+}

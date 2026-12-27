@@ -1,0 +1,80 @@
+{
+  "id": "P-other-sentences-accepted.F-extract-intents",
+  "slug": "other-sentences-accepted",
+  "name": "Frases ou features diferentes são aceitas",
+  "description": "Duas intents que mudam frases diferentes, ou features diferentes, são aceitas.",
+  "intent": "P-one-intent-per-decision.I-01",
+  "model": "od_extract",
+  "subject": "od_extract",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "and",
+      "args": [
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "in.repeatsFeature"
+            },
+            {
+              "const": false
+            }
+          ]
+        },
+        {
+          "op": "in",
+          "args": [
+            {
+              "var": "in.second"
+            },
+            {
+              "const": "other-sentence"
+            },
+            {
+              "const": "other-feature"
+            }
+          ]
+        }
+      ]
+    },
+    "ensures": {
+      "op": "and",
+      "args": [
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "out.accepted"
+            },
+            {
+              "const": true
+            }
+          ]
+        },
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "out.intents"
+            },
+            {
+              "const": 2
+            }
+          ]
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "uma intent que lista a mesma feature duas vezes",
+    "duas intents que mudam a mesma frase da mesma feature",
+    "duas intents que mudam a mesma frase da mesma feature",
+    "Uma intent é uma decisão da mudança, dita uma vez"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

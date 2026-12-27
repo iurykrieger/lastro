@@ -1,0 +1,43 @@
+{
+  "id": "P-no-sentence-twice.F-extract-intents",
+  "slug": "no-sentence-twice",
+  "name": "A mesma frase em duas intents é recusada",
+  "description": "Uma resposta em que duas intents mudam a mesma frase da mesma feature é recusada.",
+  "intent": "P-one-intent-per-decision.I-01",
+  "model": "od_extract",
+  "subject": "od_extract",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "in.second"
+        },
+        {
+          "const": "same-sentence"
+        }
+      ]
+    },
+    "ensures": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "out.accepted"
+        },
+        {
+          "const": false
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "duas intents que mudam a mesma frase da mesma feature",
+    "o Lastro recusa"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

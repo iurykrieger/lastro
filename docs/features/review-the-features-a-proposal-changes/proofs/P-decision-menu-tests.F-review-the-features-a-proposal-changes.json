@@ -1,0 +1,43 @@
+{
+  "id": "P-decision-menu-tests.F-review-the-features-a-proposal-changes",
+  "slug": "decision-menu-tests",
+  "name": "O menu lista intents e depois features",
+  "description": "O teste Playwright do menu existe e verifica a ordem e que nada se repete.",
+  "intent": "P-one-intent-per-decision.I-06",
+  "model": "od_ui_tests",
+  "subject": "od_ui_tests",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "in.test"
+        },
+        {
+          "const": "menu"
+        }
+      ]
+    },
+    "ensures": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "out.present"
+        },
+        {
+          "const": true
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "O menu lateral lista primeiro as intents",
+    "uma vez cada, e depois as features, uma vez cada"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

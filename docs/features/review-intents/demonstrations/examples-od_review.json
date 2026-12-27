@@ -1,0 +1,175 @@
+{
+  "model": "od_review",
+  "subject": "od_review",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "action": "approve",
+        "features": 1
+      },
+      "after": {
+        "approvedIn": 1,
+        "forward": true,
+        "replaces": 1,
+        "stale": 0,
+        "untouchedStale": false,
+        "affects": 1
+      }
+    },
+    {
+      "input": {
+        "action": "approve",
+        "features": 2
+      },
+      "after": {
+        "approvedIn": 2,
+        "forward": true,
+        "replaces": 2,
+        "stale": 0,
+        "untouchedStale": false,
+        "affects": 2
+      }
+    },
+    {
+      "input": {
+        "action": "approve",
+        "features": 3
+      },
+      "after": {
+        "approvedIn": 3,
+        "forward": true,
+        "replaces": 3,
+        "stale": 0,
+        "untouchedStale": false,
+        "affects": 3
+      }
+    },
+    {
+      "input": {
+        "action": "reject",
+        "features": 1
+      },
+      "after": {
+        "approvedIn": 0,
+        "forward": false,
+        "replaces": 0,
+        "stale": 1,
+        "untouchedStale": false,
+        "affects": 1
+      }
+    },
+    {
+      "input": {
+        "action": "reject",
+        "features": 2
+      },
+      "after": {
+        "approvedIn": 0,
+        "forward": false,
+        "replaces": 0,
+        "stale": 2,
+        "untouchedStale": false,
+        "affects": 2
+      }
+    },
+    {
+      "input": {
+        "action": "reject",
+        "features": 3
+      },
+      "after": {
+        "approvedIn": 0,
+        "forward": false,
+        "replaces": 0,
+        "stale": 3,
+        "untouchedStale": false,
+        "affects": 3
+      }
+    },
+    {
+      "input": {
+        "action": "amend",
+        "features": 1
+      },
+      "after": {
+        "approvedIn": 1,
+        "forward": true,
+        "replaces": 1,
+        "stale": 1,
+        "untouchedStale": false,
+        "affects": 1
+      }
+    },
+    {
+      "input": {
+        "action": "amend",
+        "features": 2
+      },
+      "after": {
+        "approvedIn": 2,
+        "forward": true,
+        "replaces": 2,
+        "stale": 2,
+        "untouchedStale": false,
+        "affects": 2
+      }
+    },
+    {
+      "input": {
+        "action": "amend",
+        "features": 3
+      },
+      "after": {
+        "approvedIn": 3,
+        "forward": true,
+        "replaces": 3,
+        "stale": 3,
+        "untouchedStale": false,
+        "affects": 3
+      }
+    },
+    {
+      "input": {
+        "action": "drop",
+        "features": 1
+      },
+      "after": {
+        "approvedIn": 0,
+        "forward": false,
+        "replaces": 0,
+        "stale": 0,
+        "untouchedStale": false,
+        "affects": 1
+      }
+    },
+    {
+      "input": {
+        "action": "drop",
+        "features": 2
+      },
+      "after": {
+        "approvedIn": 1,
+        "forward": true,
+        "replaces": 1,
+        "stale": 2,
+        "untouchedStale": false,
+        "affects": 1
+      }
+    },
+    {
+      "input": {
+        "action": "drop",
+        "features": 3
+      },
+      "after": {
+        "approvedIn": 2,
+        "forward": true,
+        "replaces": 2,
+        "stale": 3,
+        "untouchedStale": false,
+        "affects": 2
+      }
+    }
+  ]
+}

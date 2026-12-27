@@ -1,0 +1,25 @@
+{
+  "model": "od_legacy",
+  "subject": "od_legacy",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "shape": "old-answer"
+      },
+      "after": {
+        "features": 1,
+        "sameHash": true
+      }
+    },
+    {
+      "input": {
+        "shape": "old-proposal"
+      },
+      "after": {
+        "features": 1,
+        "sameHash": true
+      }
+    }
+  ]
+}

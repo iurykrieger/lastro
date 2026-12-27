@@ -1,0 +1,13 @@
+{
+  "model": "od_review",
+  "fields": {
+    "in.action": "enum[\"approve\",\"reject\",\"amend\",\"drop\"]",
+    "in.features": "int[1..3]",
+    "out.affects": "int[0..3]",
+    "out.approvedIn": "int[0..3]",
+    "out.forward": "bool",
+    "out.replaces": "int[0..3]",
+    "out.stale": "int[0..3]",
+    "out.untouchedStale": "bool"
+  }
+}

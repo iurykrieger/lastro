@@ -1,0 +1,60 @@
+{
+  "id": "P-proofs-in-their-folders.F-derive-proof-plan",
+  "slug": "proofs-in-their-folders",
+  "name": "As provas ficam na pasta da feature",
+  "description": "Com cada feature provada, a resposta é aceita e cada prova fica na pasta da sua feature.",
+  "intent": "P-one-intent-per-decision.I-04",
+  "model": "od_derive",
+  "subject": "od_derive",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "in.proved"
+        },
+        {
+          "var": "in.features"
+        }
+      ]
+    },
+    "ensures": {
+      "op": "and",
+      "args": [
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "out.accepted"
+            },
+            {
+              "const": true
+            }
+          ]
+        },
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "out.ownFolder"
+            },
+            {
+              "const": true
+            }
+          ]
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "Cada feature que uma intent afeta recebe as suas próprias provas",
+    "recebe as suas próprias provas",
+    "guardadas na pasta dela"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

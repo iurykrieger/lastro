@@ -343,7 +343,7 @@ test("a re-extraction request shows the reviewed intents and asks to repeat them
   let seen = "";
   await extractProposal(async (req) => ((seen = req.user), structuredClone(EXTRACT_1)), { id: "P-001", prose: PROSE_1, submittedBy: "ana", features: [], policy, previous: first });
   assert.ok(seen.startsWith(REVIEWED_INTENTS_RULE));
-  assert.deepEqual(previousReviewedIntents(first), [{ slug: "free-over-100", status: "approved", change: "add", feature: "charge-shipping", description: "Orders of 100 or more ship free.", quote: "Orders of 100 or more ship free." }]);
+  assert.deepEqual(previousReviewedIntents(first), [{ slug: "free-over-100", status: "approved", description: "Orders of 100 or more ship free.", affects: [{ change: "add", feature: "charge-shipping" }], quote: "Orders of 100 or more ship free." }]);
   assert.ok(seen.includes(JSON.stringify(previousReviewedIntents(first), null, 2)));
   // A first extraction asks exactly what it asked before.
   assert.equal(proposeUserPrompt(PROSE_1, []), proposeUserPrompt(PROSE_1, [], reviewProposal(first, "ana").done() && undefined));

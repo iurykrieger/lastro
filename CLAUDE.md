@@ -59,6 +59,8 @@ Every SDK lives in `sdks/<language>`; a new language port goes there too.
   and only the CLI writes them (`apply`, `derive --features`, `prove --features`). When a change adds, alters or removes
   behavior, it goes through a proposal. Ids are the kind and the slug (`F-<slug>`, `P-<slug>`, `M-<name>`, `D-<kind>`,
   `P-<proof-slug>.F-<feature-slug>`); slugs are stable kebab-case, unique per kind (a proof's within its feature).
+  An intent is one decision with every feature it affects (the first one inline, the others in `also`; read them with
+  `affectsOf`), never one intent per feature; its proofs stay per feature.
   Intents stay numbered inside their proposal (`P-<slug>.I-01`).
 - Stay harness-agnostic: no dependency on a specific agent product. New surfaces wrap `createLastro`.
 - When you change the CLI, an SDK's public API or a verdict, update `apps/docs` in the same change

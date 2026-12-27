@@ -489,7 +489,7 @@ test("the review reads one item per line, grouped by feature, with the quote eac
   // Every decision, option and intent is its own list item, so a chat that joins single newlines keeps them apart.
   assert.ok(lines.includes("- **D1** Is the 100 threshold measured before or after discounts?"));
   assert.ok(lines.some((l) => /^  1\. After discounts.*_\(recommended\)_$/.test(l)));
-  assert.deepEqual(lines.filter((l) => /^\*\*[A-Z]/.test(l) && !l.startsWith("**P-shipping-fee")), ["**Decisions**", "**F-charge-shipping Charge shipping at checkout** (new)"]);
+  assert.deepEqual(lines.filter((l) => /^\*\*[A-Z]/.test(l) && !l.startsWith("**P-shipping-fee")), ["**Decisions**", "**Intents**"]);
   const i1 = lines.indexOf("- **I-01** An order with a subtotal of 100 or more pays no shipping. _(to review)_");
   assert.ok(i1 > 0);
   assert.match(lines[i1 + 1], /^  > \S/);

@@ -129,17 +129,35 @@ export interface ProofReplacement {
 
 export type ProposalIntentStatus = "proposed" | "approved" | "amended" | "rejected";
 
-export interface ProposalIntent {
+/** One feature an intent affects: how, the sentence it changes there, and the proofs of that feature it replaces. */
+export interface IntentAffect {
+  change: ChangeKind;
+  feature: string;
+  replaces: ProofReplacement[];
+  /**
+   * The sentence of the feature's description the intent changes, before and after, copied verbatim ("" for a sentence
+   * it adds or removes). Covered by the proposal's hash. Absent on intents extracted before P-024 (D5).
+   */
+  sentence?: IntentSentence;
+}
+
+/**
+ * An intent is one decision of the change. Its own `change`, `feature`, `replaces` and `sentence` are the first feature
+ * it affects and `also` holds the others, so an intent on one feature keeps the format and the hash it always had.
+ * Read them all with `affectsOf`.
+ */
+export interface ProposalIntent extends IntentAffect {
   id: string; // "P-007.I-03"
   slug: string;
   name: string;
   description: string;
-  change: ChangeKind;
-  feature: string;
+  /** The other features the decision affects; absent when there is only one. */
+  also?: IntentAffect[];
+  /** Features a reviewer took off the list when amending. */
+  dropped?: IntentAffect[];
   provability: Provability;
   beyondProofReason?: BeyondProofReason;
   source: SourceSpan;
-  replaces: ProofReplacement[];
   status: ProposalIntentStatus;
   approvals: string[];
   reviewNote?: string;
@@ -150,11 +168,6 @@ export interface ProposalIntent {
   grounds?: Grounds;
   /** Pictures extracted with the intent (P-009). Covered by the proposal's hash, so approving the intent approves them. */
   views?: IntentView[];
-  /**
-   * The sentence of its feature's description the intent changes, before and after, copied verbatim ("" for a sentence
-   * it adds or removes). Covered by the proposal's hash. Absent on intents extracted before P-024 (D5).
-   */
-  sentence?: IntentSentence;
   /**
    * What the intent changes, from Lastro's fixed list (P-025): they decide its required demonstrations. Covered by the
    * proposal's hash. Absent on intents extracted before P-025, which require none.
@@ -167,11 +180,35 @@ export interface IntentSentence {
   after: string;
 }
 
+/** Every feature an intent affects, the first one first. */
+export function affectsOf(it: ProposalIntent): IntentAffect[] {
+  return [it, ...(it.also ?? [])];
+}
+
+/** How the intent affects one feature; undefined when it does not. */
+export const affectOf = (it: ProposalIntent, feature: string): IntentAffect | undefined => affectsOf(it).find((a) => a.feature === feature);
+
+const pickAffect = (a: IntentAffect): IntentAffect => ({ change: a.change, feature: a.feature, replaces: a.replaces, ...(a.sentence ? { sentence: a.sentence } : {}) });
+
+/** Take features off an intent's list, remembering them in `dropped`. At least one stays. */
+function dropAffects(it: ProposalIntent, features: string[]): void {
+  const all = affectsOf(it).map(pickAffect);
+  for (const f of features) if (!all.some((a) => a.feature === f)) throw new Error(`${it.id} does not affect ${f}`);
+  const [head, ...also] = all.filter((a) => !features.includes(a.feature));
+  if (!head) throw new Error(`${it.id}: an intent affects at least one feature; reject it instead`);
+  delete it.sentence;
+  delete it.also;
+  Object.assign(it, head, also.length ? { also } : {});
+  it.dropped = [...(it.dropped ?? []), ...all.filter((a) => features.includes(a.feature))];
+}
+
 /** The wording a reviewer approved before a re-extraction sent the intent back to review. */
 export interface PreviousWording {
   description: string;
-  /** The slug of the feature the approved intent changed. */
+  /** The slug of the (first) feature the approved intent changed. */
   feature: string;
+  /** The slugs of every feature it affected, when there were several. */
+  features?: string[];
   approvals: string[];
   /** The views the reviewer approved, when the approved intent had any. */
   views?: IntentView[];
@@ -380,29 +417,35 @@ export function anchor(prose: string, quote: string): SourceSpan | undefined {
 // Extraction: the LLM's answer, checked
 // ---------------------------------------------------------------------------
 
+/** One feature an extracted intent affects, by slug: existing for modify/remove, new for add. */
+export interface AffectOut {
+  change: ChangeKind;
+  feature: string;
+  /** The feature's sentence before and after, verbatim; optional so that answers without them (bootstrap, older handoffs) still read. */
+  sentenceBefore?: string;
+  sentenceAfter?: string;
+  replaces?: ProofReplacement[];
+}
+
 /** What the extract step returns. Features are named by slug; the SDK assigns ids. */
 export interface ProposeOut {
   name: string;
   slug: string;
   description: string;
-  intents: {
+  /** Each intent lists the features it affects; an answer written before `affects` existed names its only one directly. */
+  intents: (Partial<AffectOut> & {
+    affects?: AffectOut[];
     slug: string;
     name: string;
     description: string;
-    change: ChangeKind;
-    feature: string; // a feature slug: existing for modify/remove, new for add
     provability: Provability;
     beyondProofReason: string; // "none" unless beyond-proof
     quote: string;
-    /** The feature's sentence before and after, verbatim; optional so that answers without them (bootstrap, older handoffs) still read. */
-    sentenceBefore?: string;
-    sentenceAfter?: string;
     /** The intent's kinds (P-025); optional so that answers without them (bootstrap, older handoffs) still read. */
     kinds?: string[];
-    replaces: ProofReplacement[];
     /** Views bound to the intent; optional so that answers without them (bootstrap) still read. */
     views?: ViewOut[];
-  }[];
+  })[];
   features: { slug: string; change: ChangeKind; name: string; after: string; links?: LinksOut }[];
   decisions: { slug: string; name: string; question: string; options: DecisionOption[]; recommended: number; intents: string[] }[];
   notPromised: string[];
@@ -484,32 +527,46 @@ export function proposalFromExtraction(input: ProposeInput, out: ProposeOut): Pr
   };
 
   if (!SLUG.test(out.slug ?? "")) problems.push(`proposal slug "${out.slug}" is not kebab-case`);
-  const seen = new Set<string>();
-  const intents: ProposalIntent[] = (out.intents ?? []).map((d, n) => {
-    const iid = `${id}.I-${pad(n + 1, 2)}`;
-    if (!SLUG.test(d.slug)) problems.push(`${iid}: slug "${d.slug}" is not kebab-case`);
-    if (seen.has(d.slug)) problems.push(`${iid}: duplicate intent slug "${d.slug}"`);
-    seen.add(d.slug);
-    if (!CHANGE_KINDS.includes(d.change)) problems.push(`${iid}: unknown change "${d.change}"`);
-    const existing = bySlug.get(d.feature);
-    if (d.change === "add" && existing) problems.push(`${iid}: add names existing feature ${existing.id} (${d.feature}); an add names a new slug`);
-    if (d.change !== "add" && !existing) problems.push(`${iid}: ${d.change} names unknown feature "${d.feature}"`);
-    if (d.change === "add" && !SLUG.test(d.feature)) problems.push(`${iid}: new feature slug "${d.feature}" is not kebab-case`);
-    const source = anchor(prose, d.quote);
-    if (!source) problems.push(`${iid}: quote not found in prose: "${d.quote}"`);
-    const reason = d.beyondProofReason && d.beyondProofReason !== "none" ? (d.beyondProofReason as BeyondProofReason) : undefined;
-    if (d.provability === "beyond-proof" && !reason) problems.push(`${iid}: beyond-proof intent needs a beyondProofReason`);
-    if (reason && !BEYOND_PROOF_REASONS.includes(reason)) problems.push(`${iid}: unknown beyondProofReason "${reason}"`);
-    const feature = ucId(d.feature, d.change) ?? d.feature;
-    let replaces = d.replaces ?? [];
-    if (d.change === "remove" && existing) replaces = existing.proofs.map((p) => ({ proof: p.id, reason: "the feature is removed" }));
-    else if (d.change === "add" && replaces.length) problems.push(`${iid}: an add cannot replace proofs`);
+  const affectFrom = (iid: string, a: AffectOut): IntentAffect => {
+    if (!CHANGE_KINDS.includes(a.change)) problems.push(`${iid}: unknown change "${a.change}"`);
+    const existing = bySlug.get(a.feature);
+    if (a.change === "add" && existing) problems.push(`${iid}: add names existing feature ${existing.id} (${a.feature}); an add names a new slug`);
+    if (a.change !== "add" && !existing) problems.push(`${iid}: ${a.change} names unknown feature "${a.feature}"`);
+    if (a.change === "add" && !SLUG.test(a.feature)) problems.push(`${iid}: new feature slug "${a.feature}" is not kebab-case`);
+    const feature = ucId(a.feature, a.change) ?? a.feature;
+    let replaces = a.replaces ?? [];
+    if (a.change === "remove" && existing) replaces = existing.proofs.map((p) => ({ proof: p.id, reason: "the feature is removed" }));
+    else if (a.change === "add" && replaces.length) problems.push(`${iid}: an add cannot replace proofs`);
     else
       for (const r of replaces) {
         const owner = features.find((u) => u.proofs.some((p) => p.id === r.proof));
         if (!owner) problems.push(`${iid}: replaces unknown proof ${r.proof}`);
         else if (owner.id !== feature) problems.push(`${iid}: replaces ${r.proof}, which belongs to ${owner.id}, not ${feature}`);
       }
+    return {
+      change: a.change,
+      feature,
+      replaces,
+      ...(a.sentenceBefore !== undefined || a.sentenceAfter !== undefined ? { sentence: { before: a.sentenceBefore ?? "", after: a.sentenceAfter ?? "" } } : {}),
+    };
+  };
+  const seen = new Set<string>();
+  const intents: ProposalIntent[] = (out.intents ?? []).map((d, n) => {
+    const iid = `${id}.I-${pad(n + 1, 2)}`;
+    if (!SLUG.test(d.slug)) problems.push(`${iid}: slug "${d.slug}" is not kebab-case`);
+    if (seen.has(d.slug)) problems.push(`${iid}: duplicate intent slug "${d.slug}"`);
+    seen.add(d.slug);
+    const source = anchor(prose, d.quote);
+    if (!source) problems.push(`${iid}: quote not found in prose: "${d.quote}"`);
+    const reason = d.beyondProofReason && d.beyondProofReason !== "none" ? (d.beyondProofReason as BeyondProofReason) : undefined;
+    if (d.provability === "beyond-proof" && !reason) problems.push(`${iid}: beyond-proof intent needs a beyondProofReason`);
+    if (reason && !BEYOND_PROOF_REASONS.includes(reason)) problems.push(`${iid}: unknown beyondProofReason "${reason}"`);
+    const listed = d.affects ?? [d as AffectOut];
+    if (!listed.length) problems.push(`${iid}: an intent affects at least one feature`);
+    const affects = (listed.length ? listed : [{ change: "modify" as const, feature: "" }]).map((a, k, all): IntentAffect => {
+      if (all.findIndex((x) => x.feature === a.feature) !== k) problems.push(`${iid}: lists ${a.feature} twice`);
+      return affectFrom(iid, a);
+    });
     const checked = checkViews(iid, d.views, ioModels(input.models));
     input.warnings?.push(...checked.warnings);
     if (d.kinds !== undefined) {
@@ -522,26 +579,27 @@ export function proposalFromExtraction(input: ProposeInput, out: ProposeOut): Pr
       slug: d.slug,
       name: d.name,
       description: d.description,
-      change: d.change,
-      feature,
+      change: affects[0]!.change,
+      feature: affects[0]!.feature,
       provability: d.provability,
       ...(reason ? { beyondProofReason: reason } : {}),
       source: source ?? { quote: d.quote, start: 0, end: 0 },
-      replaces,
+      replaces: affects[0]!.replaces,
       status: "proposed" as const,
       approvals: [],
       ...(checked.views.length ? { views: checked.views } : {}),
-      ...(d.sentenceBefore !== undefined || d.sentenceAfter !== undefined ? { sentence: { before: d.sentenceBefore ?? "", after: d.sentenceAfter ?? "" } } : {}),
+      ...(affects[0]!.sentence ? { sentence: affects[0]!.sentence } : {}),
       ...(kinds?.length ? { kinds } : {}),
+      ...(affects.length > 1 ? { also: affects.slice(1) } : {}),
     };
   });
 
   // Exactly one FeatureChange per touched feature; kinds must fit together.
   const decisions: ProposalDecision[] = [];
   const changes: FeatureChange[] = [];
-  const touched = [...new Set(intents.map((i) => i.feature))];
+  const touched = [...new Set(intents.flatMap((i) => affectsOf(i).map((a) => a.feature)))];
   for (const uc of touched) {
-    const its = intents.filter((i) => i.feature === uc);
+    const its = intents.flatMap((i) => affectsOf(i).filter((a) => a.feature === uc).map((a) => ({ id: i.id, change: a.change, sentence: a.sentence })));
     const slug = [...reserved].find(([, v]) => v === uc)?.[0] ?? features.find((u) => u.id === uc)?.slug ?? uc;
     const entries = (out.features ?? []).filter((c) => c.slug === slug);
     if (entries.length !== 1) {
@@ -569,6 +627,8 @@ export function proposalFromExtraction(input: ProposeInput, out: ProposeOut): Pr
       if (before && !(existing?.description ?? "").includes(before)) problems.push(`${i.id}: sentenceBefore is not in ${uc}'s description: "${before}"`);
       if (after && !(entry.after ?? "").includes(after)) problems.push(`${i.id}: sentenceAfter is not in ${uc}'s after: "${after}"`);
       if (!before && !after) problems.push(`${i.id}: sentenceBefore and sentenceAfter are both empty`);
+      const twin = its.find((x) => x.id < i.id && x.sentence && ((before && x.sentence.before === before) || (after && x.sentence.after === after)));
+      if (twin) problems.push(`${twin.id} and ${i.id} change the same sentence of ${uc}: they are one decision, so write one intent`);
     }
     const links = linksOf(entry, existing, (s) => [...reserved].find(([k]) => k === s)?.[1] ?? bySlug.get(s)?.id, problems, `${uc} (${slug})`);
     const renaming = entry.change === "modify" && existing;
@@ -624,13 +684,27 @@ export function proposalFromExtraction(input: ProposeInput, out: ProposeOut): Pr
 
 /** The slug of the feature an intent changes (ids of added features are reserved again on every extraction; slugs are stable). */
 export function featureSlugOf(p: Proposal, feature: string): string {
-  return p.features.find((c) => c.feature === feature)?.slug ?? feature;
+  return p.features.find((c) => c.feature === feature)?.slug ?? slugOfId(feature);
+}
+
+/**
+ * Take features off an intent's list, in the proposal too: the feature's text is stale while other intents change it,
+ * and the proposal no longer changes a feature no intent is left on.
+ */
+function takeOff(p: Proposal, it: ProposalIntent, features: string[]): void {
+  dropAffects(it, features);
+  for (const c of p.features.filter((x) => features.includes(x.feature))) {
+    c.intents = c.intents.filter((i) => i !== it.id);
+    if (c.intents.some((i) => p.intents.find((x) => x.id === i)?.status !== "rejected")) c.stale = true;
+    else delete c.stale;
+  }
+  p.features = p.features.filter((c) => c.intents.length);
 }
 
 /**
  * Carry a previous review over to a fresh extraction of edited prose, like a pull
  * request keeps the approvals of untouched files. An intent with the same change,
- * feature slug and description (ignoring case and spacing) keeps its status and approvals;
+ * feature slugs and description (ignoring case and spacing) keeps its status and approvals;
  * an amended one is reapplied when the LLM repeats its original reading of the same
  * quote. A change to an intent's views counts like a change to its text. Everything else needs review; an intent that was approved or amended before
  * (same slug, or same quote) comes back with the wording the reviewer approved as
@@ -639,24 +713,33 @@ export function featureSlugOf(p: Proposal, feature: string): string {
 export function carryProposalReview(previous: Proposal, next: Proposal): Proposal {
   const out = structuredClone(next);
   const norm = (s: string) => s.replace(/\s+/g, " ").trim().toLowerCase();
-  const key = (p: Proposal, i: ProposalIntent, d: string) => `${i.change}|${featureSlugOf(p, i.feature)}|${norm(d)}|${canonicalJson(i.views ?? [])}|${canonicalJson(i.kinds ?? [])}`;
+  const slugsOf = (p: Proposal, i: ProposalIntent) => affectsOf(i).map((a) => featureSlugOf(p, a.feature));
+  // The features in any order: a decision does not change when the answer lists them differently.
+  const key = (p: Proposal, i: ProposalIntent, d: string, dropped: IntentAffect[] = []) => `${[...affectsOf(i), ...dropped].map((a) => `${a.change}|${featureSlugOf(p, a.feature)}`).sort().join(",")}|${norm(d)}|${canonicalJson(i.views ?? [])}|${canonicalJson(i.kinds ?? [])}`;
   const reviewed = previous.intents.filter((i) => i.status !== "proposed" || i.approvals.length);
   for (const it of out.intents) {
     const same = reviewed.find((p) => key(previous, p, p.description) === key(out, it, it.description));
-    const amended = reviewed.find((p) => p.status === "amended" && p.originalDescription && key(previous, p, p.originalDescription) === key(out, it, it.description) && norm(p.source.quote) === norm(it.source.quote));
+    const amended = reviewed.find((p) => p.status === "amended" && p.originalDescription && key(previous, p, p.originalDescription, p.dropped) === key(out, it, it.description) && norm(p.source.quote) === norm(it.source.quote));
     const from = same ?? amended;
     if (!from) {
       const before = previous.intents.find((p) => p.slug === it.slug) ?? previous.intents.find((p) => norm(p.source.quote) === norm(it.source.quote));
       if (before && (before.status === "approved" || before.status === "amended"))
-        it.previous = { description: before.description, feature: featureSlugOf(previous, before.feature), approvals: [...before.approvals], ...(before.views?.length ? { views: structuredClone(before.views) } : {}) };
+        it.previous = { description: before.description, feature: featureSlugOf(previous, before.feature), ...(before.also ? { features: slugsOf(previous, before) } : {}), approvals: [...before.approvals], ...(before.views?.length ? { views: structuredClone(before.views) } : {}) };
       else if (before?.previous && before.status === "proposed") it.previous = structuredClone(before.previous);
       continue;
     }
     if (amended && !same) {
       it.originalDescription = it.description;
       it.description = amended.description;
-      it.replaces = structuredClone(amended.replaces);
-    } else if (same?.originalDescription) it.originalDescription = same.originalDescription;
+      if (amended.dropped) {
+        const gone = amended.dropped.map((a) => featureSlugOf(previous, a.feature));
+        takeOff(out, it, affectsOf(it).map((a) => a.feature).filter((f) => gone.includes(featureSlugOf(out, f))));
+      }
+      for (const a of affectsOf(it)) a.replaces = structuredClone(affectsOf(amended).find((b) => featureSlugOf(previous, b.feature) === featureSlugOf(out, a.feature))!.replaces);
+    } else {
+      if (same?.originalDescription) it.originalDescription = same.originalDescription;
+      if (same?.dropped) it.dropped = structuredClone(same.dropped);
+    }
     it.status = from.status;
     it.approvals = [...from.approvals];
     if (from.reviewNote) it.reviewNote = from.reviewNote;
@@ -718,7 +801,7 @@ function reviewCore(p: Proposal) {
 }
 
 export function supersedesOf(p: Proposal): string[] {
-  return [...new Set(forwardIntents(p).flatMap((i) => i.replaces.map((r) => r.proof)))].sort();
+  return [...new Set(forwardIntents(p).flatMap((i) => affectsOf(i).flatMap((a) => a.replaces.map((r) => r.proof))))].sort();
 }
 
 /** True when the reviewed part has not changed since approval. */
@@ -852,21 +935,26 @@ export class ProposalReview {
     return this.approve(...this.p.intents.filter((i) => i.status !== "rejected").map((i) => i.id));
   }
 
-  /** Rewrite an intent. It needs approval again; its feature's after becomes stale. */
-  amend(id: string, description: string, patch: { replaces?: ProofReplacement[]; provability?: Provability; beyondProofReason?: BeyondProofReason; kinds?: string[] } = {}, note = "amended by reviewer"): this {
+  /**
+   * Rewrite an intent, or take features off its list (`drop`: ids or slugs). It needs approval again; the after of every
+   * feature it affects becomes stale. `replaces` lists the proofs it replaces, in any of its features.
+   */
+  amend(id: string, description: string, patch: { replaces?: ProofReplacement[]; provability?: Provability; beyondProofReason?: BeyondProofReason; kinds?: string[]; drop?: string[] } = {}, note = "amended by reviewer"): this {
     const it = this.intent(id);
     if (patch.kinds) {
       const bad = patch.kinds.filter((k) => !isIntentKind(k));
       if (bad.length) throw new Error(`unknown kind ${bad.map((k) => `"${k}"`).join(", ")} (kinds: ${INTENT_KINDS.join(", ")})`);
       if (!patch.kinds.length) throw new Error(`${it.id}: an intent has at least one kind`);
     }
-    if (patch.replaces) {
-      const uc = this.p.features.find((c) => c.feature === it.feature);
-      if (!uc) throw new Error(`${it.feature} is not touched by ${this.p.id}`);
-    }
+    if (patch.drop?.length) takeOff(this.p, it, patch.drop.map((f) => this.change(f).feature));
     it.originalDescription ??= it.description;
     it.description = description;
-    if (patch.replaces) it.replaces = patch.replaces;
+    // A proof's id ends in its feature's; one no other listed feature owns goes with the first.
+    if (patch.replaces) {
+      const owner = (r: ProofReplacement) => affectsOf(it).find((a) => r.proof.endsWith(`.${a.feature}`)) ?? it;
+      const groups = affectsOf(it).map((a) => patch.replaces!.filter((r) => owner(r) === a));
+      affectsOf(it).forEach((a, k) => (a.replaces = groups[k]!));
+    }
     if (patch.provability) it.provability = patch.provability;
     if (patch.beyondProofReason) it.beyondProofReason = patch.beyondProofReason;
     if (patch.kinds) it.kinds = INTENT_KINDS.filter((k) => patch.kinds!.includes(k));
@@ -874,19 +962,21 @@ export class ProposalReview {
     it.reviewNote = `${note} (${this.reviewer})`;
     it.approvals = [this.reviewer];
     delete it.previous;
-    this.change(it.feature).stale = true;
+    for (const a of affectsOf(it)) this.change(a.feature).stale = true;
     return this;
   }
 
-  /** The intent should not be built. Its feature's after becomes stale. */
+  /** The intent should not be built, in any feature. Their afters become stale. */
   reject(id: string, note: string): this {
     const it = this.intent(id);
     it.status = "rejected";
     it.reviewNote = `${note} (${this.reviewer})`;
     it.approvals = [];
     delete it.previous;
-    const c = this.change(it.feature);
-    c.stale = c.intents.some((i) => this.p.intents.find((x) => x.id === i)?.status !== "rejected");
+    for (const a of affectsOf(it)) {
+      const c = this.change(a.feature);
+      c.stale = c.intents.some((i) => this.p.intents.find((x) => x.id === i)?.status !== "rejected");
+    }
     return this;
   }
 
@@ -1042,6 +1132,8 @@ export function approveProposal(p: Proposal, features: Feature[]): Proposal {
 export interface DeriveV1Out {
   proofs: {
     intent: string;
+    /** The feature the proof is kept in, one its intent affects; absent or "" when the intent affects only one. */
+    feature?: string;
     slug: string;
     name: string;
     description: string;
@@ -1209,23 +1301,25 @@ export function proofsFromDerivation(p: Proposal, features: Feature[], setup: Pr
   const proofs: ProofEntry[] = [];
   (out.proofs ?? []).forEach((d, n) => {
     const it = byId.get(d.intent);
-    const pid = it ? proofIdOf(d.slug, it.feature) : `${p.id}.proof-${n + 1}`;
+    const at = it && (d.feature ? affectsOf(it).find((a) => a.feature === d.feature || featureSlugOf(p, a.feature) === d.feature) : it.also ? undefined : it);
+    const pid = at ? proofIdOf(d.slug, at.feature) : `${p.id}.proof-${n + 1}`;
     if (!it) problems.push(`${pid}: intent ${d.intent} is not an approved or amended intent of ${p.id}`);
+    else if (!at) problems.push(`${pid}: ${d.feature ? `${it.id} does not affect ${d.feature}` : `name the feature it proves; ${it.id} affects ${affectsOf(it).map((a) => a.feature).join(", ")}`}`);
     if (!SLUG.test(d.slug ?? "")) problems.push(`${pid}: slug "${d.slug}" is not kebab-case`);
-    if (ids.has(pid)) problems.push(`${pid}: duplicate proof slug "${d.slug}" on ${it?.feature}`);
+    if (ids.has(pid)) problems.push(`${pid}: duplicate proof slug "${d.slug}" on ${at?.feature}`);
     ids.add(pid);
     // A proof's slug is unique inside its feature: it may only take the slug of a proof this proposal replaces.
-    const owner = it ? features.find((u) => u.id === it.feature) : undefined;
-    if (owner?.proofs.some((x) => x.id === pid) && !it!.replaces.some((r) => r.proof === pid) && !d.replaces?.includes(pid))
+    const owner = at ? features.find((u) => u.id === at.feature) : undefined;
+    if (owner?.proofs.some((x) => x.id === pid) && !at!.replaces.some((r) => r.proof === pid) && !d.replaces?.includes(pid))
       problems.push(`${pid}: ${owner.id} already has a proof with slug "${d.slug}"`);
     const driven = d.kind === "driven" || d.kind === "property";
     const model = setup.models[d.model];
     if (!model && !driven) problems.push(`${pid}: unknown model "${d.model}" (declared: ${Object.keys(setup.models).join(", ") || "none"})`);
     if (!driven && !setup.subjects.includes(d.subject)) problems.push(`${pid}: unknown subject "${d.subject}" (declared: ${setup.subjects.join(", ") || "none"})`);
-    for (const r of d.replaces ?? []) if (!it?.replaces.some((x) => x.proof === r)) problems.push(`${pid}: replaces ${r}, which its intent does not list`);
+    for (const r of d.replaces ?? []) if (!it || !affectsOf(it).some((a) => a.replaces.some((x) => x.proof === r))) problems.push(`${pid}: replaces ${r}, which its intent does not list`);
     if (!model && !driven) return;
     const check = checkFromAnswer(pid, d, model, problems);
-    if (!check || !it) return;
+    if (!check || !it || !at) return;
     const because = becauseFromAnswer(pid, d.because, check, it.description, problems);
     proofs.push({
       id: pid,
@@ -1233,7 +1327,7 @@ export function proofsFromDerivation(p: Proposal, features: Feature[], setup: Pr
       name: d.name,
       description: d.description,
       intent: it.id,
-      feature: it.feature,
+      feature: at.feature,
       model: d.model,
       subject: d.subject,
       check,
@@ -1252,11 +1346,15 @@ export function proofsFromDerivation(p: Proposal, features: Feature[], setup: Pr
       if (!owner) problems.push(`decision "${d.slug}": breaks unknown proof ${d.breaks}`);
     }
   }
-  // Coverage: every forward intent has a proof, unless it is beyond proof or a decision covers it.
+  // Coverage: every forward intent has a proof in each feature it affects, unless it is beyond proof or a decision covers it.
   for (const it of forward) {
-    if (proofs.some((x) => x.intent === it.id) || decided.some((d) => d.intents.includes(it.id))) continue;
-    if (it.change === "remove") problems.push(`${it.id}: a remove needs a proof that the old behavior is gone, or a decision`);
-    else if (it.provability !== "beyond-proof") problems.push(`${it.id}: no proof derived`);
+    if (decided.some((d) => d.intents.includes(it.id))) continue;
+    for (const a of affectsOf(it)) {
+      if (proofs.some((x) => x.intent === it.id && x.feature === a.feature)) continue;
+      const on = it.also ? ` on ${a.feature}` : "";
+      if (a.change === "remove") problems.push(`${it.id}: a remove needs a proof that the old behavior is gone${on}, or a decision`);
+      else if (it.provability !== "beyond-proof") problems.push(`${it.id}: no proof derived${on}`);
+    }
   }
   if (problems.length) throw new ProposalError(problems);
 
@@ -1285,7 +1383,9 @@ export function proofsFromDerivation(p: Proposal, features: Feature[], setup: Pr
     if (breaks)
       for (const iid of d.intents) {
         const it = next.intents.find((x) => x.id === iid)!;
-        if (!it.replaces.some((r) => r.proof === breaks)) it.replaces.push({ proof: breaks, reason: d.question });
+        const owner = features.find((u) => u.proofs.some((x) => x.id === breaks))!.id;
+        const a = affectOf(it, owner) ?? it;
+        if (!a.replaces.some((r) => r.proof === breaks)) a.replaces.push({ proof: breaks, reason: d.question });
         it.status = "proposed";
         it.approvals = [];
       }
@@ -1890,7 +1990,7 @@ export function renderProposalReceipt(p: Proposal, features: Feature[], models: 
     if (c.after && c.change !== "remove") L.push(`- After: ${c.after}`);
     for (const i of its) {
       L.push(`- **${i.id}** \`${i.status}\` ${i.description}`);
-      for (const r of i.replaces) {
+      for (const r of affectOf(i, c.feature)?.replaces ?? []) {
         const old = all.find((x) => x.id === r.proof);
         const by = p.proofs.filter((x) => x.replaces?.includes(r.proof)).map((x) => x.id);
         L.push(`  - replaces ${r.proof}${old ? ` (${old.description})` : ""}: ${r.reason}${by.length ? `; now guarded by ${by.join(", ")}` : ""}`);

@@ -99,7 +99,12 @@ public sealed class ProofReplacement
 }
 
 /// <summary>Adds, modifies or removes one feature, in natural language.</summary>
-public sealed class ProposalIntent
+/// <remarks>
+/// An intent is one decision of the change. Its own Change, Feature, Replaces and Sentence are the first feature it affects
+/// and Also holds the others, so an intent on one feature keeps the format and the hash it always had. Read them all with
+/// <see cref="Affects"/>.
+/// </remarks>
+public sealed class ProposalIntent : IIntentAffect
 {
     public string Id { get; set; } = "";
     public string Slug { get; set; } = "";
@@ -131,8 +136,54 @@ public sealed class ProposalIntent
     /// proposal's hash. Absent on intents extracted before P-025, which require none.
     /// </summary>
     public List<string>? Kinds { get; set; }
+    /// <summary>The other features the decision affects; null when there is only one.</summary>
+    public List<IntentAffect>? Also { get; set; }
+    /// <summary>Features a reviewer took off the list when amending.</summary>
+    public List<IntentAffect>? Dropped { get; set; }
     /// <summary>Set when an approved or amended intent came back to review after a re-extraction: what the reviewer had approved. The next review of the intent clears it.</summary>
     public PreviousWording? Previous { get; set; }
+
+    /// <summary>Every feature the intent affects, the first one first.</summary>
+    public List<IIntentAffect> Affects() => [this, .. Also ?? []];
+
+    /// <summary>How the intent affects one feature; null when it does not.</summary>
+    public IIntentAffect? AffectOf(string feature) => Affects().FirstOrDefault(a => a.Feature == feature);
+
+    /// <summary>Takes features off the list, remembering them in <see cref="Dropped"/>. At least one stays.</summary>
+    internal void Drop(IReadOnlyCollection<string> features)
+    {
+        var all = Affects().Select(a => new IntentAffect { Change = a.Change, Feature = a.Feature, Replaces = a.Replaces, Sentence = a.Sentence }).ToList();
+        foreach (var f in features)
+            if (!all.Any(a => a.Feature == f)) throw new InvalidOperationException($"{Id} does not affect {f}");
+        var kept = all.Where(a => !features.Contains(a.Feature)).ToList();
+        if (kept.Count == 0) throw new InvalidOperationException($"{Id}: an intent affects at least one feature; reject it instead");
+        (Change, Feature, Replaces, Sentence) = (kept[0].Change, kept[0].Feature, kept[0].Replaces, kept[0].Sentence);
+        Also = kept.Count > 1 ? kept[1..] : null;
+        Dropped = [.. Dropped ?? [], .. all.Where(a => features.Contains(a.Feature))];
+    }
+}
+
+/// <summary>How an intent affects one feature: the intent itself for the first one, an <see cref="IntentAffect"/> for the others.</summary>
+public interface IIntentAffect
+{
+    string Change { get; }
+    string Feature { get; }
+    List<ProofReplacement> Replaces { get; set; }
+    IntentSentence? Sentence { get; }
+}
+
+/// <summary>One feature an intent affects: how, the sentence it changes there, and the proofs of that feature it replaces.</summary>
+public sealed class IntentAffect : IIntentAffect
+{
+    /// <summary><c>add</c>, <c>modify</c> or <c>remove</c>.</summary>
+    public string Change { get; set; } = "add";
+    public string Feature { get; set; } = "";
+    public List<ProofReplacement> Replaces { get; set; } = [];
+    /// <summary>
+    /// The sentence of the feature's description the intent changes, before and after, copied verbatim ("" for a sentence
+    /// it adds or removes). Covered by the proposal's hash. Absent on intents extracted before P-024 (D5).
+    /// </summary>
+    public IntentSentence? Sentence { get; set; }
 }
 
 /// <summary>An intent's sentence of its feature, before and after (P-024, D5).</summary>
@@ -146,8 +197,10 @@ public sealed class IntentSentence
 public sealed class PreviousWording
 {
     public string Description { get; set; } = "";
-    /// <summary>The slug of the feature the approved intent changed.</summary>
+    /// <summary>The slug of the (first) feature the approved intent changed.</summary>
     public string Feature { get; set; } = "";
+    /// <summary>The slugs of every feature it affected, when there were several.</summary>
+    public List<string>? Features { get; set; }
     public List<string> Approvals { get; set; } = [];
     /// <summary>The views the reviewer approved, when the approved intent had any.</summary>
     public List<IntentView>? Views { get; set; }
@@ -412,28 +465,16 @@ public static partial class Proposals
         }
         var outSlug = S(o["slug"]);
         if (!Slug.IsMatch(outSlug)) problems.Add($"proposal slug \"{outSlug}\" is not kebab-case");
-        var seen = new HashSet<string>(StringComparer.Ordinal);
-        var intents = new List<ProposalIntent>();
-        var n = 0;
-        foreach (var d in A(o["intents"]))
+        IntentAffect AffectFrom(string iid, JsonNode? a)
         {
-            var iid = $"{id}.I-{Pad(++n, 2)}";
-            var (slug, change, ucSlug, quote, provability) = (S(d?["slug"]), S(d?["change"]), S(d?["feature"]), S(d?["quote"]), S(d?["provability"]));
-            if (!Slug.IsMatch(slug)) problems.Add($"{iid}: slug \"{slug}\" is not kebab-case");
-            if (!seen.Add(slug)) problems.Add($"{iid}: duplicate intent slug \"{slug}\"");
+            var (change, ucSlug) = (S(a?["change"]), S(a?["feature"]));
             if (!ChangeKinds.Contains(change)) problems.Add($"{iid}: unknown change \"{change}\"");
             var existing = BySlug(ucSlug);
             if (change == "add" && existing is not null) problems.Add($"{iid}: add names existing feature {existing.Id} ({ucSlug}); an add names a new slug");
             if (change != "add" && existing is null) problems.Add($"{iid}: {change} names unknown feature \"{ucSlug}\"");
             if (change == "add" && !Slug.IsMatch(ucSlug)) problems.Add($"{iid}: new feature slug \"{ucSlug}\" is not kebab-case");
-            var source = Anchor(prose, quote);
-            if (source is null) problems.Add($"{iid}: quote not found in prose: \"{quote}\"");
-            var rawReason = S(d?["beyondProofReason"]);
-            var reason = rawReason is "" or "none" ? null : rawReason;
-            if (provability == "beyond-proof" && reason is null) problems.Add($"{iid}: beyond-proof intent needs a beyondProofReason");
-            if (reason is not null && !Reasons.Contains(reason)) problems.Add($"{iid}: unknown beyondProofReason \"{reason}\"");
             var feature = UcId(ucSlug, change) ?? ucSlug;
-            var replaces = A(d?["replaces"]).Select(r => new ProofReplacement { Proof = S(r?["proof"]), Reason = S(r?["reason"]) }).ToList();
+            var replaces = A(a?["replaces"]).Select(r => new ProofReplacement { Proof = S(r?["proof"]), Reason = S(r?["reason"]) }).ToList();
             if (change == "remove" && existing is not null) replaces = existing.Proofs.Select(p => new ProofReplacement { Proof = p.Id, Reason = "the feature is removed" }).ToList();
             else if (change == "add" && replaces.Count > 0) problems.Add($"{iid}: an add cannot replace proofs");
             else
@@ -443,6 +484,42 @@ public static partial class Proposals
                     if (owner is null) problems.Add($"{iid}: replaces unknown proof {r.Proof}");
                     else if (owner.Id != feature) problems.Add($"{iid}: replaces {r.Proof}, which belongs to {owner.Id}, not {feature}");
                 }
+            return new IntentAffect
+            {
+                Change = change, Feature = feature, Replaces = replaces,
+                Sentence = a is JsonObject an && (an.ContainsKey("sentenceBefore") || an.ContainsKey("sentenceAfter"))
+                    ? new IntentSentence { Before = S(a["sentenceBefore"]), After = S(a["sentenceAfter"]) } : null,
+            };
+        }
+        var seen = new HashSet<string>(StringComparer.Ordinal);
+        var intents = new List<ProposalIntent>();
+        var n = 0;
+        foreach (var d in A(o["intents"]))
+        {
+            var iid = $"{id}.I-{Pad(++n, 2)}";
+            var (slug, quote, provability) = (S(d?["slug"]), S(d?["quote"]), S(d?["provability"]));
+            if (!Slug.IsMatch(slug)) problems.Add($"{iid}: slug \"{slug}\" is not kebab-case");
+            if (!seen.Add(slug)) problems.Add($"{iid}: duplicate intent slug \"{slug}\"");
+            var source = Anchor(prose, quote);
+            if (source is null) problems.Add($"{iid}: quote not found in prose: \"{quote}\"");
+            var rawReason = S(d?["beyondProofReason"]);
+            var reason = rawReason is "" or "none" ? null : rawReason;
+            if (provability == "beyond-proof" && reason is null) problems.Add($"{iid}: beyond-proof intent needs a beyondProofReason");
+            if (reason is not null && !Reasons.Contains(reason)) problems.Add($"{iid}: unknown beyondProofReason \"{reason}\"");
+            // An answer written before the list existed names its only feature directly.
+            List<JsonNode?> listed = d?["affects"] is JsonArray la ? [.. la] : [d];
+            if (listed.Count == 0)
+            {
+                problems.Add($"{iid}: an intent affects at least one feature");
+                listed = [new JsonObject { ["change"] = "modify", ["feature"] = "" }];
+            }
+            var affects = new List<IntentAffect>();
+            for (var k = 0; k < listed.Count; k++)
+            {
+                var at = S(listed[k]?["feature"]);
+                if (listed.Take(k).Any(x => S(x?["feature"]) == at)) problems.Add($"{iid}: lists {at} twice");
+                affects.Add(AffectFrom(iid, listed[k]));
+            }
             var (views, warnings) = Views.CheckAll(iid, d?["views"], input.Models);
             input.Warnings?.AddRange(warnings);
             List<string>? kinds = null;
@@ -458,11 +535,10 @@ public static partial class Proposals
             }
             intents.Add(new ProposalIntent
             {
-                Id = iid, Slug = slug, Name = S(d?["name"]), Description = S(d?["description"]), Change = change, Feature = feature, Provability = provability,
-                BeyondProofReason = reason, Source = source ?? new SourceSpan { Quote = quote, Start = 0, End = 0 }, Replaces = replaces,
+                Id = iid, Slug = slug, Name = S(d?["name"]), Description = S(d?["description"]), Change = affects[0].Change, Feature = affects[0].Feature, Replaces = affects[0].Replaces, Sentence = affects[0].Sentence,
+                Also = affects.Count > 1 ? affects[1..] : null, Provability = provability,
+                BeyondProofReason = reason, Source = source ?? new SourceSpan { Quote = quote, Start = 0, End = 0 },
                 Views = views.Count > 0 ? views : null,
-                Sentence = d is JsonObject dn && (dn.ContainsKey("sentenceBefore") || dn.ContainsKey("sentenceAfter"))
-                    ? new IntentSentence { Before = S(d["sentenceBefore"]), After = S(d["sentenceAfter"]) } : null,
                 Kinds = kinds is { Count: > 0 } ? kinds : null,
             });
         }
@@ -471,9 +547,9 @@ public static partial class Proposals
         var decisions = new List<ProposalDecision>();
         var changes = new List<FeatureChange>();
         var outFeatures = A(o["features"]);
-        foreach (var uc in intents.Select(i => i.Feature).Distinct(StringComparer.Ordinal).ToList())
+        foreach (var uc in intents.SelectMany(i => i.Affects()).Select(a => a.Feature).Distinct(StringComparer.Ordinal).ToList())
         {
-            var its = intents.Where(i => i.Feature == uc).ToList();
+            var its = intents.SelectMany(i => i.Affects().Where(a => a.Feature == uc).Select(a => (i.Id, a.Change, a.Sentence))).ToList();
             var slug = reserved.FirstOrDefault(x => x.Id == uc).Slug ?? features.FirstOrDefault(u => u.Id == uc)?.Slug ?? uc;
             var entries = outFeatures.Where(c => S(c?["slug"]) == slug).ToList();
             if (entries.Count != 1)
@@ -502,6 +578,8 @@ public static partial class Proposals
                 if (sb != "" && !(existing?.Description ?? "").Contains(sb, StringComparison.Ordinal)) problems.Add($"{i.Id}: sentenceBefore is not in {uc}'s description: \"{sb}\"");
                 if (sa != "" && !after.Contains(sa, StringComparison.Ordinal)) problems.Add($"{i.Id}: sentenceAfter is not in {uc}'s after: \"{sa}\"");
                 if (sb == "" && sa == "") problems.Add($"{i.Id}: sentenceBefore and sentenceAfter are both empty");
+                var twin = its.TakeWhile(x => x.Id != i.Id).FirstOrDefault(x => x.Sentence is not null && ((sb != "" && x.Sentence.Before == sb) || (sa != "" && x.Sentence.After == sa)));
+                if (twin.Id is not null) problems.Add($"{twin.Id} and {i.Id} change the same sentence of {uc}: they are one decision, so write one intent");
             }
             var renaming = entryChange == "modify" && existing is not null;
             var name = S(entry?["name"]);
@@ -565,28 +643,43 @@ public static partial class Proposals
     private static string Norm(string s) => Regex.Replace(s, "\\s+", " ").Trim().ToLowerInvariant();
 
     /// <summary>The slug of the feature an intent changes (ids of added features are reserved again on every extraction; slugs are stable).</summary>
-    public static string FeatureSlugOf(Proposal p, string feature) => p.Features.FirstOrDefault(c => c.Feature == feature)?.Slug ?? feature;
+    public static string FeatureSlugOf(Proposal p, string feature) => p.Features.FirstOrDefault(c => c.Feature == feature)?.Slug ?? SlugOfId(feature);
+
+    /// <summary>
+    /// Takes features off an intent's list, in the proposal too: the feature's text is stale while other intents change it,
+    /// and the proposal no longer changes a feature no intent is left on.
+    /// </summary>
+    internal static void TakeOff(Proposal p, ProposalIntent it, IReadOnlyCollection<string> features)
+    {
+        it.Drop(features);
+        foreach (var c in p.Features.Where(x => features.Contains(x.Feature)))
+        {
+            c.Intents = [.. c.Intents.Where(i => i != it.Id)];
+            c.Stale = c.Intents.Any(i => p.Intents.FirstOrDefault(x => x.Id == i)?.Status != "rejected") ? true : null;
+        }
+        p.Features = [.. p.Features.Where(c => c.Intents.Count > 0)];
+    }
 
     /// <summary>
     /// Carries a previous review over to a fresh extraction of edited prose, like a pull request keeps the
-    /// approvals of untouched files. Same rules as the TS SDK's carryProposalReview: intents match on change,
-    /// feature slug, description, views and kinds; an approved or amended intent that comes back keeps the approved wording as Previous.
+    /// approvals of untouched files. Same rules as the TS SDK's carryProposalReview: intents match on the
+    /// features they affect and how (in any order), description, views and kinds; an approved or amended intent that comes back keeps the approved wording as Previous.
     /// </summary>
     public static Proposal CarryReview(Proposal previous, Proposal next)
     {
         var o = LastroJson.Clone(next);
-        string Key(Proposal p, ProposalIntent i, string d) => $"{i.Change}|{FeatureSlugOf(p, i.Feature)}|{Norm(d)}|{JsJson.Canonical(LastroJson.ToNode(i.Views ?? []))}|{JsJson.Canonical(LastroJson.ToNode(i.Kinds ?? []))}";
+        string Key(Proposal p, ProposalIntent i, string d, List<IntentAffect>? dropped = null) => $"{string.Join(",", i.Affects().Concat(dropped ?? []).Select(a => $"{a.Change}|{FeatureSlugOf(p, a.Feature)}").Order(StringComparer.Ordinal))}|{Norm(d)}|{JsJson.Canonical(LastroJson.ToNode(i.Views ?? []))}|{JsJson.Canonical(LastroJson.ToNode(i.Kinds ?? []))}";
         var reviewed = previous.Intents.Where(i => i.Status != "proposed" || i.Approvals.Count > 0).ToList();
         foreach (var it in o.Intents)
         {
             var same = reviewed.FirstOrDefault(p => Key(previous, p, p.Description) == Key(o, it, it.Description));
-            var amended = reviewed.FirstOrDefault(p => p.Status == "amended" && p.OriginalDescription is not null && Key(previous, p, p.OriginalDescription) == Key(o, it, it.Description) && Norm(p.Source.Quote) == Norm(it.Source.Quote));
+            var amended = reviewed.FirstOrDefault(p => p.Status == "amended" && p.OriginalDescription is not null && Key(previous, p, p.OriginalDescription, p.Dropped) == Key(o, it, it.Description) && Norm(p.Source.Quote) == Norm(it.Source.Quote));
             var from = same ?? amended;
             if (from is null)
             {
                 var before = previous.Intents.FirstOrDefault(p => p.Slug == it.Slug) ?? previous.Intents.FirstOrDefault(p => Norm(p.Source.Quote) == Norm(it.Source.Quote));
                 if (before is not null && before.Status is "approved" or "amended")
-                    it.Previous = new PreviousWording { Description = before.Description, Feature = FeatureSlugOf(previous, before.Feature), Approvals = [.. before.Approvals], Views = before.Views is { Count: > 0 } ? LastroJson.Clone(before.Views) : null };
+                    it.Previous = new PreviousWording { Description = before.Description, Feature = FeatureSlugOf(previous, before.Feature), Features = before.Also is null ? null : [.. before.Affects().Select(a => FeatureSlugOf(previous, a.Feature))], Approvals = [.. before.Approvals], Views = before.Views is { Count: > 0 } ? LastroJson.Clone(before.Views) : null };
                 else if (before?.Previous is { } pw && before.Status == "proposed")
                     it.Previous = LastroJson.Clone(pw);
                 continue;
@@ -595,9 +688,19 @@ public static partial class Proposals
             {
                 it.OriginalDescription = it.Description;
                 it.Description = amended.Description;
-                it.Replaces = LastroJson.Clone(amended.Replaces);
+                if (amended.Dropped is not null)
+                {
+                    var gone = amended.Dropped.Select(a => FeatureSlugOf(previous, a.Feature)).ToList();
+                    TakeOff(o, it, [.. it.Affects().Select(a => a.Feature).Where(f => gone.Contains(FeatureSlugOf(o, f)))]);
+                }
+                foreach (var a in it.Affects())
+                    a.Replaces = LastroJson.Clone(amended.Affects().First(b => FeatureSlugOf(previous, b.Feature) == FeatureSlugOf(o, a.Feature)).Replaces);
             }
-            else if (same?.OriginalDescription is not null) it.OriginalDescription = same.OriginalDescription;
+            else
+            {
+                if (same?.OriginalDescription is not null) it.OriginalDescription = same.OriginalDescription;
+                if (same?.Dropped is not null) it.Dropped = LastroJson.Clone(same.Dropped);
+            }
             it.Status = from.Status;
             it.Approvals = [.. from.Approvals];
             if (from.ReviewNote is not null) it.ReviewNote = from.ReviewNote;
@@ -669,7 +772,7 @@ public static partial class Proposals
     }
 
     public static List<string> SupersedesOf(Proposal p) =>
-        ForwardIntents(p).SelectMany(i => i.Replaces.Select(r => r.Proof)).Distinct(StringComparer.Ordinal).OrderBy(x => x, StringComparer.Ordinal).ToList();
+        ForwardIntents(p).SelectMany(i => i.Affects()).SelectMany(a => a.Replaces.Select(r => r.Proof)).Distinct(StringComparer.Ordinal).OrderBy(x => x, StringComparer.Ordinal).ToList();
 
     private static string HashOf(Proposal p) => "sha256:" + Canonical.Sha256Hex(JsJson.Canonical(ReviewCore(p)));
 
@@ -760,9 +863,10 @@ public sealed class ProposalReview
     public ProposalReview ApproveAll() => Approve([.. _p.Intents.Where(i => i.Status != "rejected").Select(i => i.Id)]);
 
     /// <summary>
-    /// Rewrites an intent, and its kinds when given (P-025, D1). It needs approval again; its feature's after becomes stale.
+    /// Rewrites an intent, and its kinds when given (P-025, D1). <paramref name="drop"/> takes features (ids or
+    /// slugs) off its list. It needs approval again; the after of every feature it affects becomes stale.
     /// </summary>
-    public ProposalReview Amend(string id, string description, IReadOnlyList<string>? kinds = null)
+    public ProposalReview Amend(string id, string description, IReadOnlyList<string>? kinds = null, IReadOnlyList<string>? drop = null)
     {
         var it = Intent(id);
         if (kinds is not null)
@@ -772,17 +876,18 @@ public sealed class ProposalReview
             if (kinds.Count == 0) throw new InvalidOperationException($"{it.Id}: an intent has at least one kind");
             it.Kinds = IntentKinds.Ordered(kinds);
         }
+        if (drop is { Count: > 0 }) Proposals.TakeOff(_p, it, [.. drop.Select(f => Change(f).Feature)]);
         it.OriginalDescription ??= it.Description;
         it.Description = description;
         it.Status = "amended";
         it.Previous = null;
         it.ReviewNote = $"amended by reviewer ({_reviewer})";
         it.Approvals = [_reviewer];
-        Change(it.Feature).Stale = true;
+        foreach (var a in it.Affects()) Change(a.Feature).Stale = true;
         return this;
     }
 
-    /// <summary>The intent should not be built. Its feature's after becomes stale.</summary>
+    /// <summary>The intent should not be built, in any feature. Their afters become stale.</summary>
     public ProposalReview Reject(string id, string note)
     {
         var it = Intent(id);
@@ -790,8 +895,8 @@ public sealed class ProposalReview
         it.Previous = null;
         it.ReviewNote = $"{note} ({_reviewer})";
         it.Approvals = [];
-        var c = Change(it.Feature);
-        c.Stale = c.Intents.Any(i => _p.Intents.FirstOrDefault(x => x.Id == i)?.Status != "rejected");
+        foreach (var c in it.Affects().Select(a => Change(a.Feature)))
+            c.Stale = c.Intents.Any(i => _p.Intents.FirstOrDefault(x => x.Id == i)?.Status != "rejected");
         return this;
     }
 

@@ -1,4 +1,4 @@
-import { countedApprovals, reviewProposal, type Proposal, type ProposalIntent, type ProofEntry, type Feature } from "@lastro/sdk";
+import { affectOf, countedApprovals, reviewProposal, type Proposal, type ProposalIntent, type ProofEntry, type Feature } from "@lastro/sdk";
 
 export const need = (p: Proposal) => Math.max(1, p.policy.approvals);
 
@@ -75,8 +75,8 @@ export function approvalBatch(p: Proposal, reviewer: string, feature?: string): 
   const batch: ApprovalBatch = { approve: [], leftOut: [] };
   if (!reviewOpen(p)) return batch;
   for (const it of p.intents) {
-    if ((feature && it.feature !== feature) || !waitsFor(p, it, reviewer)) continue;
-    const why = it.status === "amended" ? "amended" : changesRequested(p, it) ? "thread" : p.features.some((c) => c.feature === it.feature && c.stale) ? "stale" : undefined;
+    if ((feature && !affectOf(it, feature)) || !waitsFor(p, it, reviewer)) continue;
+    const why = it.status === "amended" ? "amended" : changesRequested(p, it) ? "thread" : p.features.some((c) => affectOf(it, c.feature) && c.stale) ? "stale" : undefined;
     if (why) batch.leftOut.push({ intent: it, why });
     else batch.approve.push(it);
   }

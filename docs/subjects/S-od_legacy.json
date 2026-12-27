@@ -1,0 +1,5 @@
+{
+  "name": "od_legacy",
+  "module": "./sdks/typescript/subjects/decisions.mjs",
+  "export": "legacy"
+}

@@ -1,8 +1,8 @@
 export type IntentRow = {
   /** The id inside its proposal: "I-03". */
   id: string
-  /** The feature it adds, changes or removes. */
-  feature: string
+  /** Every feature it adds, changes or removes, the first one first. */
+  features: string[]
   statement: string
   /** approved | pending | rejected, with approvals counted against the proposal's policy. */
   status: 'approved' | 'pending' | 'rejected'

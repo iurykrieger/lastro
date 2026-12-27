@@ -14,7 +14,7 @@ import { canonicalJson } from "./artifact.js";
 import { checkProperty, matches, openSession, runDrivenScenario, type DriverConfig, type Json } from "./drive.js";
 import { isMachine, type MachineModel } from "./machine.js";
 import { pixelShare } from "./png.js";
-import { forwardIntents, type DriveRunner, type DrivenOutcome, type ProofCheck, type ProofEntry, type Proposal, type Feature } from "./proposal.js";
+import { affectsOf, forwardIntents, type DriveRunner, type DrivenOutcome, type ProofCheck, type ProofEntry, type Proposal, type Feature } from "./proposal.js";
 import { sha256Hex } from "./sha256.js";
 import {
   changedRows,
@@ -117,7 +117,7 @@ export async function takeSnapshots(p: Proposal, side: SnapshotSide, ctx: Snapsh
     taken.push({ record: { ...rec, path, sha256: sha256Hex(bytes) }, content });
   };
   const open = ctx.open ?? openSession;
-  for (const it of intents) {
+  for (const it of intents.flatMap((i) => affectsOf(i).map((a) => ({ id: i.id, feature: a.feature })))) {
     const change = p.features.find((c) => c.feature === it.feature);
     const u = ctx.features.find((x) => x.id === it.feature);
     if (side === "before" && !u) continue; // a new feature has no before

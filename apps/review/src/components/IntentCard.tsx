@@ -1,10 +1,10 @@
-// The selected intent as one card (P-compose-demonstrations-by-kind, I-13 to I-16): its name, kinds and id; the
-// feature's sentence it changes, with a Differences, Before and After switch; its demonstrations in tabs; and in the
+// The selected intent as one card (P-compose-demonstrations-by-kind, I-13 to I-16): its name, kinds and id; each
+// feature it affects with the sentence it changes there, with a Differences, Before and After switch; its demonstrations in tabs; and in the
 // footer its approvals and the review actions. Nothing is drawn below the card. The intent's description and the prose
 // words it came from stay in the proposal (Amend edits the description; the Proofs tab marks the quote).
 import { useState, type ReactNode } from "react";
 import { ArrowRight, Check, MessageSquareWarning, Pencil, ShieldAlert, X } from "lucide-react";
-import { countedApprovals, INTENT_KINDS, type FeatureChange, type IntentKind, type ProofEntry, type Proposal, type ProposalIntent } from "@lastro/sdk";
+import { affectsOf, countedApprovals, INTENT_KINDS, type ChangeKind, type FeatureChange, type IntentKind, type ProofEntry, type Proposal, type ProposalIntent } from "@lastro/sdk";
 import { Badge } from "@lastro/ui/components/ui/badge";
 import { Button } from "@lastro/ui/components/ui/button";
 import { Textarea } from "@lastro/ui/components/ui/textarea";
@@ -46,10 +46,19 @@ function Section({ title, id, actions, children, testId }: { title: string; id: 
   );
 }
 
+/** One feature the intent affects: how, its lines this intent changes, the same lines drawn as a diff, and its page. */
+export interface FeatureEffect {
+  c: FeatureChange;
+  change: ChangeKind;
+  lines: Line[];
+  diff: ReactNode;
+  path: string;
+}
+
 /** The feature's sentence the intent changes, in the switch's position. */
-function Sentence({ c, lines, mode, diff }: { c: FeatureChange; lines: Line[]; mode: SentenceMode; diff: ReactNode }) {
+function Sentence({ change, lines, mode, diff }: FeatureEffect & { mode: SentenceMode }) {
   if (!lines.length) return <p className="text-sm text-muted-foreground">{t("No sentence of the feature changes with this intent.")}</p>;
-  const shows = sentenceShows(mode, c.change);
+  const shows = sentenceShows(mode, change);
   if (mode === "diff") return <>{diff}</>;
   const text = lines
     .filter((l) => (mode === "before" ? l.kind === "removed" && shows.before : l.kind === "added" && shows.after))
@@ -71,21 +80,17 @@ function Sentence({ c, lines, mode, diff }: { c: FeatureChange; lines: Line[]; m
  */
 export function IntentCard({
   p,
-  c,
   it,
   proofs,
-  lines,
-  diff,
+  changes,
   demonstrations,
   next,
 }: {
   p: Proposal;
-  c: FeatureChange;
   it: ProposalIntent;
   proofs: Map<string, ProofEntry>;
-  /** The feature's lines this intent changes, and the same lines drawn as a diff. */
-  lines: Line[];
-  diff: ReactNode;
+  /** Every feature the intent affects, the first one first. */
+  changes: FeatureEffect[];
   /** The intent's demonstration tabs (none when it has no demonstration). */
   demonstrations: ReactNode;
   /** Where Next intent goes; none on the last intent. */
@@ -98,6 +103,8 @@ export function IntentCard({
   const [description, setDescription] = useState(it.description);
   const [note, setNote] = useState("");
   const [kinds, setKinds] = useState<IntentKind[]>(it.kinds ?? []);
+  const [dropped, setDropped] = useState<string[]>([]);
+  const replaces = affectsOf(it).flatMap((a) => a.replaces);
   const kindsChanged = kinds.join() !== (it.kinds ?? []).join();
   const counted = countedApprovals(p, it);
   const open = reviewOpen(p);
@@ -124,17 +131,19 @@ export function IntentCard({
         </h2>
         <KindChips kinds={it.kinds} />
         <div className="flex flex-wrap items-center gap-2">
-          <ChangeBadge change={it.change} />
           <IntentStatusBadge status={it.status} />
+          <span className="type-meta" data-testid="affects-count">
+            {plural(changes.length, "Affects {n} feature", "Affects {n} features")}
+          </span>
         </div>
       </header>
 
       <Section
         id="intent-sentence-title"
         testId="intent-sentence"
-        title={t("The feature's sentence")}
+        title={changes.length > 1 ? t("What changes in each feature") : t("The feature's sentence")}
         actions={
-          lines.length > 0 && (
+          changes.some((x) => x.lines.length > 0) && (
             <ToggleGroup type="single" size="sm" variant="outline" value={sentence} onValueChange={(v) => v && setSentence(v as SentenceMode)} aria-label={t("Sentence view")} data-testid="sentence-switch">
               {SENTENCE_MODES.map((m) => (
                 <ToggleGroupItem key={m} value={m} data-mode={m}>
@@ -145,7 +154,17 @@ export function IntentCard({
           )
         }
       >
-        <Sentence c={c} lines={lines} mode={sentence} diff={diff} />
+        {changes.map((x) => (
+          <div key={x.c.feature} className="grid gap-2" data-testid="affected-feature" data-feature={x.c.feature}>
+            <h4 className="flex flex-wrap items-center gap-2 text-sm font-medium">
+              <a href={x.path} className="hover:underline" data-testid="affected-feature-link" title={x.c.feature}>
+                {tx(x.c.name)}
+              </a>
+              <ChangeBadge change={x.change} />
+            </h4>
+            <Sentence {...x} mode={sentence} />
+          </div>
+        ))}
       </Section>
 
       <Section id="demonstrations-title" testId="demonstrations" title={t("Demonstrations")}>
@@ -159,12 +178,12 @@ export function IntentCard({
             <span className="font-medium">{t("Extracted as:")}</span> {it.originalDescription}
           </p>
         )}
-        {it.replaces.length > 0 && (
+        {replaces.length > 0 && (
           <div className="grid gap-2 rounded-md border border-fail/40 bg-fail-soft/40 p-3 text-sm" data-testid="replaces">
             <p className="flex items-center gap-1.5 font-medium text-fail">
-              <ShieldAlert className="size-4" aria-hidden /> {t(it.replaces.length > 1 ? "Approving {id} replaces {n} existing proofs" : "Approving {id} replaces {n} existing proof", { id: shortId(it.id), n: it.replaces.length })}
+              <ShieldAlert className="size-4" aria-hidden /> {t(replaces.length > 1 ? "Approving {id} replaces {n} existing proofs" : "Approving {id} replaces {n} existing proof", { id: shortId(it.id), n: replaces.length })}
             </p>
-            {it.replaces.map((r) => {
+            {replaces.map((r) => {
               const pf = proofs.get(r.proof);
               return (
                 <div key={r.proof} className="grid gap-0.5">
@@ -194,7 +213,7 @@ export function IntentCard({
           <div className="ml-auto flex flex-wrap items-center gap-2" data-testid="intent-actions">
             {open && mode === "idle" && (
               <>
-                <Button size="sm" variant="outline" onClick={() => (setDescription(it.description), setKinds(it.kinds ?? []), setMode("amend"))} disabled={busy || !reviewer}>
+                <Button size="sm" variant="outline" onClick={() => (setDescription(it.description), setKinds(it.kinds ?? []), setDropped([]), setMode("amend"))} disabled={busy || !reviewer}>
                   <Pencil aria-hidden /> {it.status === "rejected" ? t("Amend to restore") : t("Amend")}
                 </Button>
                 {it.status !== "rejected" && (
@@ -242,7 +261,7 @@ export function IntentCard({
             className="grid gap-2"
             onSubmit={async (e) => {
               e.preventDefault();
-              if (await act(p.id, { type: "amend", intent: it.id, description, note: note || undefined, ...(kindsChanged ? { kinds } : {}) })) close();
+              if (await act(p.id, { type: "amend", intent: it.id, description, note: note || undefined, ...(kindsChanged ? { kinds } : {}), ...(dropped.length ? { drop: dropped } : {}) })) close();
             }}
           >
             <label className="text-xs font-medium" htmlFor={`${it.id}-amend`}>
@@ -260,12 +279,23 @@ export function IntentCard({
                 ))}
               </div>
             </fieldset>
+            {changes.length > 1 && (
+              <fieldset className="grid gap-1" data-testid="amend-features">
+                <legend className="text-xs font-medium">{t("Features it affects (uncheck one to take the decision off it)")}</legend>
+                {changes.map(({ c }) => (
+                  <label key={c.feature} className="flex items-center gap-1.5 text-sm">
+                    <input type="checkbox" data-feature={c.feature} checked={!dropped.includes(c.feature)} onChange={(e) => setDropped(e.target.checked ? dropped.filter((f) => f !== c.feature) : [...dropped, c.feature])} />
+                    {tx(c.name)}
+                  </label>
+                ))}
+              </fieldset>
+            )}
             <Textarea aria-label={t("Why (optional)")} placeholder={t("Why (optional)")} value={note} onChange={(e) => setNote(e.target.value)} rows={1} />
             <div className="flex justify-end gap-2">
               <Button type="button" size="sm" variant="ghost" onClick={close}>
                 {t("Cancel")}
               </Button>
-              <Button type="submit" size="sm" disabled={busy || !description.trim() || (description.trim() === it.description && !kindsChanged) || (kindsChanged && kinds.length === 0)}>
+              <Button type="submit" size="sm" disabled={busy || !description.trim() || (description.trim() === it.description && !kindsChanged && !dropped.length) || dropped.length === changes.length || (kindsChanged && kinds.length === 0)}>
                 {t("Save amendment")}
               </Button>
             </div>
@@ -328,22 +358,35 @@ export function IntentCard({
 function CameBack({ p, it }: { p: Proposal; it: ProposalIntent }) {
   const tx = useTx();
   const prev = it.previous!;
-  const slug = p.features.find((c) => c.feature === it.feature)?.slug ?? it.feature;
+  const slugs = affectsOf(it).map((a) => p.features.find((c) => c.feature === a.feature)?.slug ?? a.feature);
+  const then = prev.features ?? [prev.feature];
+  const entered = slugs.filter((s) => !then.includes(s));
+  const left = then.filter((s) => !slugs.includes(s));
+  const moved = entered.length + left.length > 0;
+  const single = then.length === 1 && slugs.length === 1;
   const norm = (s: string) => s.replace(/\s+/g, " ").trim().toLowerCase();
   const who = prev.approvals.join(", ") || t("a reviewer");
   return (
     <div className="grid gap-1.5 rounded-md border border-evidence/40 bg-evidence-soft/40 p-3 text-sm" data-testid="previous">
-      {norm(prev.description) === norm(it.description) && prev.feature === slug ? (
+      {norm(prev.description) === norm(it.description) && !moved ? (
         <p className="font-medium text-evidence">{t("Back for review because its views changed since {who} approved them. The text is the same.", { who })}</p>
-      ) : norm(prev.description) === norm(it.description) ? (
+      ) : norm(prev.description) === norm(it.description) && single ? (
         <p className="font-medium text-evidence">
-          {t("Back for review only because it moved from feature {from} to {to}. The text is what {who} approved.", { from: prev.feature, to: slug, who })}
+          {t("Back for review only because it moved from feature {from} to {to}. The text is what {who} approved.", { from: prev.feature, to: slugs[0]!, who })}
         </p>
+      ) : norm(prev.description) === norm(it.description) ? (
+        <p className="font-medium text-evidence">{t("Back for review only because the features it affects changed. The text is what {who} approved.", { who })}</p>
       ) : (
         <>
           <p className="font-medium text-evidence">{t("Back for review: the text changed since {who} approved it.", { who })}</p>
           <DescriptionDiff before={tx(prev.description)} after={tx(it.description)} />
         </>
+      )}
+      {moved && !single && (
+        <ul className="grid gap-0.5 text-xs" data-testid="previous-features">
+          {entered.length > 0 && <li>{t("Now also affects: {names}", { names: entered.join(", ") })}</li>}
+          {left.length > 0 && <li>{t("No longer affects: {names}", { names: left.join(", ") })}</li>}
+        </ul>
       )}
     </div>
   );

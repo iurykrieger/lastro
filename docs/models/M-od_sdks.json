@@ -1,0 +1,25 @@
+{
+  "name": "od_sdks",
+  "inputs": {
+    "sdk": {
+      "type": "enum",
+      "values": [
+        "go",
+        "dotnet"
+      ]
+    },
+    "part": {
+      "type": "enum",
+      "values": [
+        "format",
+        "prompt",
+        "hash"
+      ]
+    }
+  },
+  "outputs": {
+    "checked": {
+      "type": "bool"
+    }
+  }
+}

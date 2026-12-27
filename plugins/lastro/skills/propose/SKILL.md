@@ -55,7 +55,7 @@ hands you the address of the proposal's page:
 **Without the UI.** When the plugin says the review UI could not start (no Node.js, no free port, the app not built),
 or `plugin.ui: false` is set in `.lastro.yaml`, it hands you the review as Markdown instead (also printed by
 `node "${CLAUDE_PLUGIN_ROOT}/scripts/lastro-plugin.mjs" review`): show it to the user exactly as written. It puts every
-decision and every intent on its own list item, grouped by the feature it changes, with the quote it came from and,
+decision and every intent on its own list item, each intent once with the features it affects and the sentence it changes in each, the quote it came from and,
 marked ⚠, each existing proof the intent replaces on purpose. Never retype it as bare lines, which chat apps join into
 one paragraph. Then:
 

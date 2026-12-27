@@ -5,6 +5,7 @@
  * proposed by the AI; they never replace one.
  */
 import {
+  affectsOf,
   domainSize,
   enumerateSpace,
   holds,
@@ -205,10 +206,11 @@ export function behaviorOf(p: Proposal, it: ProposalIntent, features: Feature[],
   }
 
   // A modified feature with a model: the same picture before and after, side by side.
-  const u = features.find((x) => x.id === it.feature);
-  if (it.change === "modify" && u && own.length) {
+  for (const a of affectsOf(it)) {
+    const u = features.find((x) => x.id === a.feature);
+    if (a.change !== "modify" || !u || !own.length) continue;
     const retired = new Set(
-      p.supersedes.length ? p.supersedes : p.intents.flatMap((i) => (i.status === "approved" || i.status === "amended" ? i.replaces.map((r) => r.proof) : [])),
+      p.supersedes.length ? p.supersedes : p.intents.flatMap((i) => (i.status === "approved" || i.status === "amended" ? affectsOf(i).flatMap((x) => x.replaces.map((r) => r.proof)) : [])),
     );
     for (const name of byModel.keys()) {
       const before = u.proofs.filter((x) => x.model === name && x.status === "passed").filter(isClause);

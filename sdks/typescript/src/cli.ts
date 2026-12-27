@@ -62,7 +62,7 @@ import { affectedBy, featureMap, renderFeatureMap, FeatureMapError } from "./fea
 import { driveRunner, takeSnapshots } from "./evidence.js";
 import { proposalFromSurfaces, SURFACES_SCHEMA, SURFACES_SYSTEM, surfacesUserPrompt, featuresWithoutSurfaces, type SurfacesOut } from "./surfaces.js";
 import { copyFileSync, mkdirSync } from "node:fs";
-import { dueOf, judgmentIntents, slugOfId, withStatus } from "./proposal.js";
+import { affectsOf, dueOf, judgmentIntents, slugOfId, withStatus } from "./proposal.js";
 import type { Env, Model, Subject } from "./types.js";
 import { DEFAULT_LANGUAGE, SHIPPED_LANGUAGES, isLanguageTag, languageAsk, localizeBody, normalizeLanguage, resolveLanguage, withLanguage } from "./language.js";
 import { exploreMachine, mermaidStatechart, statechart, tableStep, type MachineClause, type MachineEvent, type MachineModel } from "./machine.js";
@@ -104,7 +104,7 @@ const USAGE = `lastro <command> [options]
   explore [<request.json>]                      explore a state machine over a recorded step table (stdin without a
                                                 file), as the Rust prover does: the engines' cross-check
   status [<P>]                                  proposals with their status and stage, or one proposal's intents and pending items
-  review <P> --as <name> <action> ...           approve <I..> | approve-all | amend <I> <text> [--kinds ui,logic] | reject <I> <note>
+  review <P> --as <name> <action> ...           approve <I..> | approve-all | amend <I> <text> [--kinds ui,logic] [--drop F-a,F-b] | reject <I> <note>
                                                 answer <D> <option> | comment <I|PF|F|prose> <text> | reply <T> <text>
                                                 resolve <T> | rewrite <F> <after> | recombine <F> [instructions]
                                                 after the proof run: signoff <I> [<screenshot>..] | request-changes <I> <note>
@@ -284,12 +284,13 @@ export function summary(p: Proposal, features: Feature[]) {
       id: i.id,
       change: i.change,
       feature: i.feature,
+      ...(i.also ? { also: i.also.map((a) => ({ change: a.change, feature: a.feature })) } : {}),
       status: i.status,
       approvals: i.approvals,
       name: i.name,
       description: i.description,
       provability: i.provability,
-      replaces: i.replaces.map((r) => ({ ...r, description: proofs.find((x) => x.id === r.proof)?.description ?? null })),
+      replaces: affectsOf(i).flatMap((a) => a.replaces).map((r) => ({ ...r, description: proofs.find((x) => x.id === r.proof)?.description ?? null })),
       ...(i.grounds ? { grounds: i.grounds } : {}),
       ...(i.previous ? { previous: i.previous } : {}),
       ...(i.views?.length ? { views: i.views.map((v) => ({ kind: v.kind, title: v.title })) } : {}),
@@ -756,7 +757,10 @@ async function run(argv: string[], emit?: Emit): Promise<{ code: number; body: R
         const r = reviewProposal(before, who);
         if (action === "approve") r.approve(...xs);
         else if (action === "approve-all") r.approveAll();
-        else if (action === "amend") r.amend(xs[0]!, xs.slice(1).join(" "), args.flags.kinds ? { kinds: args.flags.kinds.split(",").map((k) => k.trim()).filter(Boolean) } : {});
+        else if (action === "amend") r.amend(xs[0]!, xs.slice(1).join(" "), {
+          ...(args.flags.kinds ? { kinds: args.flags.kinds.split(",").map((k) => k.trim()).filter(Boolean) } : {}),
+          ...(args.flags.drop ? { drop: args.flags.drop.split(",").map((f) => f.trim()).filter(Boolean) } : {}),
+        });
         else if (action === "reject") r.reject(xs[0]!, xs.slice(1).join(" ") || "rejected");
         else if (action === "answer") r.answer(xs[0]!, Number(xs[1]));
         else if (action === "comment") r.comment(xs[0]!, xs.slice(1).join(" "));

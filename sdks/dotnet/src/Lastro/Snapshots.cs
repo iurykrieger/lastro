@@ -235,7 +235,7 @@ public static class Snapshots
             rec.Sha256 = Canonical.Sha256Hex(content);
             taken.Add((rec, content));
         }
-        foreach (var it in intents)
+        foreach (var it in intents.SelectMany(i => i.Affects().Select(a => (i.Id, a.Feature))))
         {
             var change = p.Features.FirstOrDefault(c => c.Feature == it.Feature);
             var u = ctx.Features.FirstOrDefault(x => x.Id == it.Feature);

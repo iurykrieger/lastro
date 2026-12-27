@@ -19,6 +19,7 @@ import (
 	"errors"
 	"fmt"
 	"regexp"
+	"slices"
 	"sort"
 	"strconv"
 	"strings"
@@ -177,6 +178,10 @@ type ProofReplacement struct {
 }
 
 // ProposalIntent adds, modifies or removes one feature, in natural language.
+//
+// An intent is one decision of the change. Its own Change, Feature, Replaces and Sentence are the first feature it
+// affects and Also holds the others, so an intent on one feature keeps the format and the hash it always had. Read
+// them all with Affects.
 type ProposalIntent struct {
 	ID                  string             `json:"id"` // "P-007.I-03"
 	Slug                string             `json:"slug"`
@@ -206,6 +211,96 @@ type ProposalIntent struct {
 	// Previous is set when an approved or amended intent came back to review after a re-extraction: what the
 	// reviewer had approved. The next review of the intent clears it.
 	Previous *PreviousWording `json:"previous,omitempty"`
+	// Also are the other features the decision affects; nil when there is only one.
+	Also []IntentAffect `json:"also,omitempty"`
+	// Dropped are the features a reviewer took off the list when amending.
+	Dropped []IntentAffect `json:"dropped,omitempty"`
+}
+
+// IntentAffect is one feature an intent affects: how, the sentence it changes there, and the proofs of that feature
+// it replaces.
+type IntentAffect struct {
+	Change   string             `json:"change"`
+	Feature  string             `json:"feature"`
+	Replaces []ProofReplacement `json:"replaces"`
+	Sentence *IntentSentence    `json:"sentence,omitempty"`
+}
+
+func (a IntentAffect) MarshalJSON() ([]byte, error) {
+	type alias IntentAffect
+	a.Replaces = nonNil(a.Replaces)
+	return json.Marshal(alias(a))
+}
+
+// Affects lists every feature the intent affects, the first one first.
+func (i ProposalIntent) Affects() []IntentAffect {
+	return append([]IntentAffect{{i.Change, i.Feature, i.Replaces, i.Sentence}}, i.Also...)
+}
+
+// Affect is how the intent affects one feature; nil when it does not.
+func (i ProposalIntent) Affect(feature string) *IntentAffect {
+	for _, a := range i.Affects() {
+		if a.Feature == feature {
+			return &a
+		}
+	}
+	return nil
+}
+
+func (i *ProposalIntent) setAffects(all []IntentAffect) {
+	i.Change, i.Feature, i.Replaces, i.Sentence, i.Also = all[0].Change, all[0].Feature, all[0].Replaces, all[0].Sentence, nil
+	if len(all) > 1 {
+		i.Also = append([]IntentAffect{}, all[1:]...)
+	}
+}
+
+// takeOff takes features off an intent's list, in the proposal too: the feature's text is stale while other intents
+// change it, and the proposal no longer changes a feature no intent is left on.
+func takeOff(p *Proposal, it *ProposalIntent, features []string) error {
+	kept, gone := []IntentAffect{}, []IntentAffect{}
+	for _, f := range features {
+		if it.Affect(f) == nil {
+			return fmt.Errorf("%s does not affect %s", it.ID, f)
+		}
+	}
+	for _, a := range it.Affects() {
+		if contains(features, a.Feature) {
+			gone = append(gone, a)
+		} else {
+			kept = append(kept, a)
+		}
+	}
+	if len(kept) == 0 {
+		return fmt.Errorf("%s: an intent affects at least one feature; reject it instead", it.ID)
+	}
+	it.setAffects(kept)
+	if len(gone) > 0 {
+		it.Dropped = append(append([]IntentAffect{}, it.Dropped...), gone...)
+	}
+	changes := []FeatureChange{}
+	for _, c := range p.Features {
+		if contains(features, c.Feature) {
+			left, live := []string{}, false
+			for _, id := range c.Intents {
+				if id == it.ID {
+					continue
+				}
+				left = append(left, id)
+				if x := p.intentByID(id); x == nil || x.Status != "rejected" {
+					live = true
+				}
+			}
+			c.Intents, c.Stale = left, nil
+			if live {
+				c.Stale = &live
+			}
+		}
+		if len(c.Intents) > 0 {
+			changes = append(changes, c)
+		}
+	}
+	p.Features = changes
+	return nil
 }
 
 // IntentSentence is an intent's sentence of its feature, before and after.
@@ -217,8 +312,10 @@ type IntentSentence struct {
 // PreviousWording is the wording a reviewer approved before a re-extraction sent the intent back to review.
 type PreviousWording struct {
 	Description string `json:"description"`
-	// Feature is the slug of the feature the approved intent changed.
-	Feature   string   `json:"feature"`
+	// Feature is the slug of the (first) feature the approved intent changed.
+	Feature string `json:"feature"`
+	// Features are the slugs of every feature it affected, when there were several.
+	Features  []string `json:"features,omitempty"`
 	Approvals []string `json:"approvals"`
 	// Views are the views the reviewer approved, when the approved intent had any.
 	Views []IntentView `json:"views,omitempty"`
@@ -576,27 +673,35 @@ func Anchor(prose, quote string) *SourceSpan {
 // Extraction: the LLM's answer, checked
 // ---------------------------------------------------------------------------
 
+// AffectOut is one feature an extracted intent affects, by slug: existing for modify/remove, new for add.
+type AffectOut struct {
+	Change  string `json:"change"`
+	Feature string `json:"feature"`
+	// SentenceBefore and SentenceAfter are the feature's sentence before and after, verbatim; optional so that
+	// answers without them (bootstrap, older handoffs) still read.
+	SentenceBefore *string            `json:"sentenceBefore"`
+	SentenceAfter  *string            `json:"sentenceAfter"`
+	Replaces       []ProofReplacement `json:"replaces"`
+}
+
 // ProposeOut is what the extract step returns. Features are named by slug; the SDK assigns ids.
 type ProposeOut struct {
 	Name        string `json:"name"`
 	Slug        string `json:"slug"`
 	Description string `json:"description"`
 	Intents     []struct {
-		Slug              string `json:"slug"`
-		Name              string `json:"name"`
-		Description       string `json:"description"`
-		Change            string `json:"change"`
-		Feature           string `json:"feature"`
+		Slug        string `json:"slug"`
+		Name        string `json:"name"`
+		Description string `json:"description"`
+		// Affects lists the features the intent affects. An answer written before it existed names its only one
+		// directly, in the fields of AffectOut.
+		Affects []AffectOut `json:"affects"`
+		AffectOut
 		Provability       string `json:"provability"`
 		BeyondProofReason string `json:"beyondProofReason"`
 		Quote             string `json:"quote"`
-		// SentenceBefore and SentenceAfter are the feature's sentence before and after, verbatim; optional so that
-		// answers without them (bootstrap, older handoffs) still read.
-		SentenceBefore *string `json:"sentenceBefore"`
-		SentenceAfter  *string `json:"sentenceAfter"`
 		// Kinds are the intent's kinds (P-025); nil when the answer has none (bootstrap, older handoffs).
-		Kinds    []string           `json:"kinds"`
-		Replaces []ProofReplacement `json:"replaces"`
+		Kinds []string `json:"kinds"`
 		// Views are optional so that answers without them (bootstrap) still read.
 		Views []ViewOut `json:"views"`
 	} `json:"intents"`
@@ -680,6 +785,54 @@ func ProposalFromExtraction(in ProposeInput, out ProposeOut) (Proposal, error) {
 	if !SlugPattern.MatchString(out.Slug) {
 		problems = append(problems, fmt.Sprintf("proposal slug %q is not kebab-case", out.Slug))
 	}
+	affectFrom := func(iid string, a AffectOut) IntentAffect {
+		if !contains(ChangeKinds, a.Change) {
+			problems = append(problems, fmt.Sprintf("%s: unknown change %q", iid, a.Change))
+		}
+		existing := bySlug(a.Feature)
+		if a.Change == "add" && existing != nil {
+			problems = append(problems, fmt.Sprintf("%s: add names existing feature %s (%s); an add names a new slug", iid, existing.ID, a.Feature))
+		}
+		if a.Change != "add" && existing == nil {
+			problems = append(problems, fmt.Sprintf("%s: %s names unknown feature %q", iid, a.Change, a.Feature))
+		}
+		if a.Change == "add" && !SlugPattern.MatchString(a.Feature) {
+			problems = append(problems, fmt.Sprintf("%s: new feature slug %q is not kebab-case", iid, a.Feature))
+		}
+		feature := ucID(a.Feature, a.Change)
+		if feature == "" {
+			feature = a.Feature
+		}
+		replaces := nonNil(a.Replaces)
+		if a.Change == "remove" && existing != nil {
+			replaces = []ProofReplacement{}
+			for _, p := range existing.Proofs {
+				replaces = append(replaces, ProofReplacement{Proof: p.ID, Reason: "the feature is removed"})
+			}
+		} else if a.Change == "add" && len(replaces) > 0 {
+			problems = append(problems, iid+": an add cannot replace proofs")
+		} else {
+			for _, r := range replaces {
+				owner := findFeature(features, func(u Feature) bool { return findProof(u.Proofs, r.Proof) != nil })
+				if owner == nil {
+					problems = append(problems, fmt.Sprintf("%s: replaces unknown proof %s", iid, r.Proof))
+				} else if owner.ID != feature {
+					problems = append(problems, fmt.Sprintf("%s: replaces %s, which belongs to %s, not %s", iid, r.Proof, owner.ID, feature))
+				}
+			}
+		}
+		var sentence *IntentSentence
+		if a.SentenceBefore != nil || a.SentenceAfter != nil {
+			sentence = &IntentSentence{}
+			if a.SentenceBefore != nil {
+				sentence.Before = *a.SentenceBefore
+			}
+			if a.SentenceAfter != nil {
+				sentence.After = *a.SentenceAfter
+			}
+		}
+		return IntentAffect{Change: a.Change, Feature: feature, Replaces: replaces, Sentence: sentence}
+	}
 	seen := map[string]bool{}
 	intents := []ProposalIntent{}
 	for n, d := range out.Intents {
@@ -691,19 +844,6 @@ func ProposalFromExtraction(in ProposeInput, out ProposeOut) (Proposal, error) {
 			problems = append(problems, fmt.Sprintf("%s: duplicate intent slug %q", iid, d.Slug))
 		}
 		seen[d.Slug] = true
-		if !contains(ChangeKinds, d.Change) {
-			problems = append(problems, fmt.Sprintf("%s: unknown change %q", iid, d.Change))
-		}
-		existing := bySlug(d.Feature)
-		if d.Change == "add" && existing != nil {
-			problems = append(problems, fmt.Sprintf("%s: add names existing feature %s (%s); an add names a new slug", iid, existing.ID, d.Feature))
-		}
-		if d.Change != "add" && existing == nil {
-			problems = append(problems, fmt.Sprintf("%s: %s names unknown feature %q", iid, d.Change, d.Feature))
-		}
-		if d.Change == "add" && !SlugPattern.MatchString(d.Feature) {
-			problems = append(problems, fmt.Sprintf("%s: new feature slug %q is not kebab-case", iid, d.Feature))
-		}
 		source := Anchor(prose, d.Quote)
 		if source == nil {
 			problems = append(problems, fmt.Sprintf("%s: quote not found in prose: %q", iid, d.Quote))
@@ -718,34 +858,20 @@ func ProposalFromExtraction(in ProposeInput, out ProposeOut) (Proposal, error) {
 		if reason != "" && !isReason(reason) {
 			problems = append(problems, fmt.Sprintf("%s: unknown beyondProofReason %q", iid, reason))
 		}
-		feature := ucID(d.Feature, d.Change)
-		if feature == "" {
-			feature = d.Feature
+		listed := d.Affects
+		if listed == nil {
+			listed = []AffectOut{d.AffectOut}
 		}
-		replaces := nonNil(d.Replaces)
-		if d.Change == "remove" && existing != nil {
-			replaces = []ProofReplacement{}
-			for _, p := range existing.Proofs {
-				replaces = append(replaces, ProofReplacement{Proof: p.ID, Reason: "the feature is removed"})
+		if len(listed) == 0 {
+			problems = append(problems, iid+": an intent affects at least one feature")
+			listed = []AffectOut{{Change: "modify"}}
+		}
+		affects := []IntentAffect{}
+		for k, a := range listed {
+			if slices.ContainsFunc(listed[:k], func(x AffectOut) bool { return x.Feature == a.Feature }) {
+				problems = append(problems, fmt.Sprintf("%s: lists %s twice", iid, a.Feature))
 			}
-		} else if d.Change == "add" && len(replaces) > 0 {
-			problems = append(problems, iid+": an add cannot replace proofs")
-		} else {
-			for _, r := range replaces {
-				owner := findFeature(features, func(u Feature) bool {
-					for _, p := range u.Proofs {
-						if p.ID == r.Proof {
-							return true
-						}
-					}
-					return false
-				})
-				if owner == nil {
-					problems = append(problems, fmt.Sprintf("%s: replaces unknown proof %s", iid, r.Proof))
-				} else if owner.ID != feature {
-					problems = append(problems, fmt.Sprintf("%s: replaces %s, which belongs to %s, not %s", iid, r.Proof, owner.ID, feature))
-				}
-			}
+			affects = append(affects, affectFrom(iid, a))
 		}
 		src := SourceSpan{Quote: d.Quote}
 		if source != nil {
@@ -772,18 +898,10 @@ func ProposalFromExtraction(in ProposeInput, out ProposeOut) (Proposal, error) {
 				kinds = nil
 			}
 		}
-		var sentence *IntentSentence
-		if d.SentenceBefore != nil || d.SentenceAfter != nil {
-			sentence = &IntentSentence{}
-			if d.SentenceBefore != nil {
-				sentence.Before = *d.SentenceBefore
-			}
-			if d.SentenceAfter != nil {
-				sentence.After = *d.SentenceAfter
-			}
-		}
-		intents = append(intents, ProposalIntent{ID: iid, Slug: d.Slug, Name: d.Name, Description: d.Description, Change: d.Change, Feature: feature,
-			Provability: d.Provability, BeyondProofReason: reason, Source: src, Replaces: replaces, Status: "proposed", Approvals: []string{}, Views: views, Sentence: sentence, Kinds: kinds})
+		it := ProposalIntent{ID: iid, Slug: d.Slug, Name: d.Name, Description: d.Description,
+			Provability: d.Provability, BeyondProofReason: reason, Source: src, Status: "proposed", Approvals: []string{}, Views: views, Kinds: kinds}
+		it.setAffects(affects)
+		intents = append(intents, it)
 	}
 
 	// Exactly one FeatureChange per touched feature; kinds must fit together.
@@ -791,14 +909,18 @@ func ProposalFromExtraction(in ProposeInput, out ProposeOut) (Proposal, error) {
 	changes := []FeatureChange{}
 	touched := []string{}
 	for _, i := range intents {
-		if !contains(touched, i.Feature) {
-			touched = append(touched, i.Feature)
+		for _, a := range i.Affects() {
+			if !contains(touched, a.Feature) {
+				touched = append(touched, a.Feature)
+			}
 		}
 	}
 	for _, uc := range touched {
 		its := []ProposalIntent{}
 		for _, i := range intents {
-			if i.Feature == uc {
+			// Each intent as it affects this feature.
+			if a := i.Affect(uc); a != nil {
+				i.setAffects([]IntentAffect{*a})
 				its = append(its, i)
 			}
 		}
@@ -850,7 +972,7 @@ func ProposalFromExtraction(in ProposeInput, out ProposeOut) (Proposal, error) {
 		if entry.Change != "remove" && strings.TrimSpace(entry.After) == "" {
 			problems = append(problems, fmt.Sprintf("%s (%s): %s needs the complete after description", uc, slug, entry.Change))
 		}
-		for _, i := range its {
+		for k, i := range its {
 			if i.Sentence == nil {
 				continue
 			}
@@ -867,6 +989,12 @@ func ProposalFromExtraction(in ProposeInput, out ProposeOut) (Proposal, error) {
 			}
 			if before == "" && after == "" {
 				problems = append(problems, fmt.Sprintf("%s: sentenceBefore and sentenceAfter are both empty", i.ID))
+			}
+			for _, x := range its[:k] {
+				if x.Sentence != nil && (before != "" && x.Sentence.Before == before || after != "" && x.Sentence.After == after) {
+					problems = append(problems, fmt.Sprintf("%s and %s change the same sentence of %s: they are one decision, so write one intent", x.ID, i.ID, uc))
+					break
+				}
 			}
 		}
 		renaming := entry.Change == "modify" && existing != nil
@@ -981,19 +1109,24 @@ func FeatureSlugOf(p Proposal, feature string) string {
 			return c.Slug
 		}
 	}
-	return feature
+	return SlugOfID(feature)
 }
 
 // CarryProposalReview carries a previous review over to a fresh extraction of edited prose, like a
 // pull request keeps the approvals of untouched files. Same rules as the TS SDK's carryProposalReview:
-// intents match on change, feature slug, description and views; an approved or amended intent that comes back
+// intents match on the features they affect and how (in any order), description and views; an approved or amended intent that comes back
 // keeps the approved wording as Previous.
 func CarryProposalReview(previous, next Proposal) Proposal {
 	out := clone(next)
-	keyIn := func(p Proposal, i ProposalIntent, d string) string {
+	keyIn := func(p Proposal, i ProposalIntent, d string, dropped ...IntentAffect) string {
 		views, _ := CanonicalJSON(nonNil(i.Views))
 		kinds, _ := CanonicalJSON(nonNil(i.Kinds))
-		return i.Change + "|" + FeatureSlugOf(p, i.Feature) + "|" + normWS(d) + "|" + views + "|" + kinds
+		affects := []string{}
+		for _, a := range append(i.Affects(), dropped...) {
+			affects = append(affects, a.Change+"|"+FeatureSlugOf(p, a.Feature))
+		}
+		sort.Strings(affects)
+		return strings.Join(affects, ",") + "|" + normWS(d) + "|" + views + "|" + kinds
 	}
 	reviewed := []ProposalIntent{}
 	for _, i := range previous.Intents {
@@ -1009,7 +1142,7 @@ func CarryProposalReview(previous, next Proposal) Proposal {
 			if same == nil && keyIn(previous, *p, p.Description) == keyIn(out, *it, it.Description) {
 				same = p
 			}
-			if amended == nil && p.Status == "amended" && p.OriginalDescription != "" && keyIn(previous, *p, p.OriginalDescription) == keyIn(out, *it, it.Description) && normWS(p.Source.Quote) == normWS(it.Source.Quote) {
+			if amended == nil && p.Status == "amended" && p.OriginalDescription != "" && keyIn(previous, *p, p.OriginalDescription, p.Dropped...) == keyIn(out, *it, it.Description) && normWS(p.Source.Quote) == normWS(it.Source.Quote) {
 				amended = p
 			}
 		}
@@ -1035,6 +1168,11 @@ func CarryProposalReview(previous, next Proposal) Proposal {
 			}
 			if before != nil && (before.Status == "approved" || before.Status == "amended") {
 				it.Previous = &PreviousWording{Description: before.Description, Feature: FeatureSlugOf(previous, before.Feature), Approvals: append([]string{}, before.Approvals...)}
+				if before.Also != nil {
+					for _, a := range before.Affects() {
+						it.Previous.Features = append(it.Previous.Features, FeatureSlugOf(previous, a.Feature))
+					}
+				}
 				if len(before.Views) > 0 {
 					it.Previous.Views = clone(before.Views)
 				}
@@ -1048,9 +1186,36 @@ func CarryProposalReview(previous, next Proposal) Proposal {
 		if amended != nil && same == nil {
 			it.OriginalDescription = it.Description
 			it.Description = amended.Description
-			it.Replaces = clone(amended.Replaces)
-		} else if same.OriginalDescription != "" {
-			it.OriginalDescription = same.OriginalDescription
+			gone := []string{}
+			for _, a := range it.Affects() {
+				if slices.ContainsFunc(amended.Dropped, func(x IntentAffect) bool { return FeatureSlugOf(previous, x.Feature) == FeatureSlugOf(out, a.Feature) }) {
+					gone = append(gone, a.Feature)
+				}
+			}
+			slugs := map[string]string{}
+			for _, a := range it.Affects() {
+				slugs[a.Feature] = FeatureSlugOf(out, a.Feature)
+			}
+			if len(gone) > 0 {
+				// The match above means the kept features are the amended intent's, so at least one stays.
+				_ = takeOff(&out, it, gone)
+			}
+			all := it.Affects()
+			for k := range all {
+				for _, b := range amended.Affects() {
+					if FeatureSlugOf(previous, b.Feature) == slugs[all[k].Feature] {
+						all[k].Replaces = clone(b.Replaces)
+					}
+				}
+			}
+			it.setAffects(all)
+		} else {
+			if same.OriginalDescription != "" {
+				it.OriginalDescription = same.OriginalDescription
+			}
+			if same.Dropped != nil {
+				it.Dropped = clone(same.Dropped)
+			}
 		}
 		it.Status = from.Status
 		it.Approvals = append([]string{}, from.Approvals...)
@@ -1201,9 +1366,11 @@ func reviewCore(p Proposal) any {
 func SupersedesOf(p Proposal) []string {
 	out := []string{}
 	for _, i := range ForwardIntents(p) {
-		for _, r := range i.Replaces {
-			if !contains(out, r.Proof) {
-				out = append(out, r.Proof)
+		for _, a := range i.Affects() {
+			for _, r := range a.Replaces {
+				if !contains(out, r.Proof) {
+					out = append(out, r.Proof)
+				}
 			}
 		}
 	}
@@ -1346,9 +1513,14 @@ func (r *ProposalReview) ApproveAll() *ProposalReview {
 	return r.Approve(ids...)
 }
 
-// Amend rewrites an intent, and its kinds when any are given (P-025, D1). It needs approval again; its feature's
-// after becomes stale.
+// Amend rewrites an intent, and its kinds when any are given (P-025, D1). It needs approval again; the after of every
+// feature it affects becomes stale.
 func (r *ProposalReview) Amend(id, description string, kinds ...string) *ProposalReview {
+	return r.AmendDropping(id, description, nil, kinds...)
+}
+
+// AmendDropping is Amend that also takes features (ids or slugs) off the intent's list.
+func (r *ProposalReview) AmendDropping(id, description string, drop []string, kinds ...string) *ProposalReview {
 	it := r.intent(id)
 	if r.err != nil {
 		return r
@@ -1363,6 +1535,19 @@ func (r *ProposalReview) Amend(id, description string, kinds ...string) *Proposa
 		r.err = fmt.Errorf("unknown kind %s (kinds: %s)", strings.Join(bad, ", "), strings.Join(IntentKinds, ", "))
 		return r
 	}
+	gone := []string{}
+	for _, f := range drop {
+		c := r.change(f)
+		if c == nil {
+			return r
+		}
+		gone = append(gone, c.Feature)
+	}
+	if len(gone) > 0 {
+		if r.err = takeOff(&r.p, it, gone); r.err != nil {
+			return r
+		}
+	}
 	if len(kinds) > 0 {
 		it.Kinds = orderKinds(kinds)
 	}
@@ -1374,14 +1559,16 @@ func (r *ProposalReview) Amend(id, description string, kinds ...string) *Proposa
 	it.ReviewNote = "amended by reviewer (" + r.reviewer + ")"
 	it.Approvals = []string{r.reviewer}
 	it.Previous = nil
-	if c := r.change(it.Feature); c != nil {
-		t := true
-		c.Stale = &t
+	for _, a := range it.Affects() {
+		if c := r.change(a.Feature); c != nil {
+			t := true
+			c.Stale = &t
+		}
 	}
 	return r
 }
 
-// Reject says the intent should not be built. Its feature's after becomes stale.
+// Reject says the intent should not be built, in any feature. Their afters become stale.
 func (r *ProposalReview) Reject(id, note string) *ProposalReview {
 	it := r.intent(id)
 	if r.err != nil {
@@ -1391,7 +1578,11 @@ func (r *ProposalReview) Reject(id, note string) *ProposalReview {
 	it.ReviewNote = note + " (" + r.reviewer + ")"
 	it.Approvals = []string{}
 	it.Previous = nil
-	if c := r.change(it.Feature); c != nil {
+	for _, a := range it.Affects() {
+		c := r.change(a.Feature)
+		if c == nil {
+			break
+		}
 		s := false
 		for _, i := range c.Intents {
 			if x := r.p.intentByID(i); x == nil || x.Status != "rejected" {
@@ -1576,7 +1767,9 @@ func ApproveProposal(p Proposal, features []Feature) (Proposal, error) {
 // DeriveV1Out is what the derive step returns. Expressions are JSON strings.
 type DeriveV1Out struct {
 	Proofs []struct {
-		Intent      string          `json:"intent"`
+		Intent string `json:"intent"`
+		// Feature is the feature the proof is kept in, one its intent affects; "" when the intent affects only one.
+		Feature     string          `json:"feature"`
 		Slug        string          `json:"slug"`
 		Name        string          `json:"name"`
 		Description string          `json:"description"`
@@ -1738,28 +1931,47 @@ func ProofsFromDerivation(p Proposal, features []Feature, setup ProofSetup, out 
 	for n, d := range out.Proofs {
 		it, hasIt := byID[d.Intent]
 		pid := fmt.Sprintf("%s.proof-%d", p.ID, n+1)
+		var at *IntentAffect
 		if hasIt {
-			pid = ProofIDOf(d.Slug, it.Feature)
+			for _, a := range it.Affects() {
+				if d.Feature == "" && it.Also == nil || d.Feature != "" && (a.Feature == d.Feature || FeatureSlugOf(p, a.Feature) == d.Feature) {
+					at = &a
+					break
+				}
+			}
+		}
+		atFeature := ""
+		if at != nil {
+			atFeature = at.Feature
+			pid = ProofIDOf(d.Slug, atFeature)
 		}
 		if !hasIt {
 			problems = append(problems, fmt.Sprintf("%s: intent %s is not an approved or amended intent of %s", pid, d.Intent, p.ID))
+		} else if at == nil && d.Feature != "" {
+			problems = append(problems, fmt.Sprintf("%s: %s does not affect %s", pid, it.ID, d.Feature))
+		} else if at == nil {
+			names := []string{}
+			for _, a := range it.Affects() {
+				names = append(names, a.Feature)
+			}
+			problems = append(problems, fmt.Sprintf("%s: name the feature it proves; %s affects %s", pid, it.ID, strings.Join(names, ", ")))
 		}
 		if !SlugPattern.MatchString(d.Slug) {
 			problems = append(problems, fmt.Sprintf("%s: slug %q is not kebab-case", pid, d.Slug))
 		}
 		if ids[pid] {
-			problems = append(problems, fmt.Sprintf("%s: duplicate proof slug %q on %s", pid, d.Slug, it.Feature))
+			problems = append(problems, fmt.Sprintf("%s: duplicate proof slug %q on %s", pid, d.Slug, atFeature))
 		}
 		ids[pid] = true
 		// A proof's slug is unique inside its feature: it may only take the slug of a proof this proposal replaces.
-		if hasIt {
-			if owner := findFeature(features, func(u Feature) bool { return u.ID == it.Feature }); owner != nil {
+		if at != nil {
+			if owner := findFeature(features, func(u Feature) bool { return u.ID == at.Feature }); owner != nil {
 				taken := false
 				for _, x := range owner.Proofs {
 					taken = taken || x.ID == pid
 				}
 				listed := false
-				for _, r := range it.Replaces {
+				for _, r := range at.Replaces {
 					listed = listed || r.Proof == pid
 				}
 				for _, r := range d.Replaces {
@@ -1791,8 +2003,10 @@ func ProofsFromDerivation(p Proposal, features []Feature, setup ProofSetup, out 
 		for _, r := range d.Replaces {
 			listed := false
 			if hasIt {
-				for _, x := range it.Replaces {
-					listed = listed || x.Proof == r
+				for _, a := range it.Affects() {
+					for _, x := range a.Replaces {
+						listed = listed || x.Proof == r
+					}
 				}
 			}
 			if !listed {
@@ -1803,10 +2017,10 @@ func ProofsFromDerivation(p Proposal, features []Feature, setup ProofSetup, out 
 			continue
 		}
 		check := checkFromAnswer(pid, d.Kind, d.Requires, d.Ensures, d.Assumptions, d.InputJSON, d.Expect, model, &problems, checkMore{d.ProofExtras, machineOf(setup, d.Model)})
-		if check == nil || !hasIt {
+		if check == nil || at == nil {
 			continue
 		}
-		pr := ProofEntry{ID: pid, Slug: d.Slug, Name: d.Name, Description: d.Description, Intent: it.ID, Feature: it.Feature, Model: d.Model, Subject: d.Subject, Check: *check, Status: "pending"}
+		pr := ProofEntry{ID: pid, Slug: d.Slug, Name: d.Name, Description: d.Description, Intent: it.ID, Feature: at.Feature, Model: d.Model, Subject: d.Subject, Check: *check, Status: "pending"}
 		pr.Because = BecauseFromAnswer(pid, d.Because, *check, it.Description, &problems)
 		if len(d.Replaces) > 0 {
 			pr.Replaces = append([]string{}, d.Replaces...)
@@ -1846,22 +2060,25 @@ func ProofsFromDerivation(p Proposal, features []Feature, setup ProofSetup, out 
 		}
 		decided = append(decided, raisedDecision{ProposalDecision{Slug: d.Slug, Name: d.Name, Origin: "derivation", Question: d.Question, Options: nonNil(d.Options), Recommended: d.Recommended, Intents: kept}, d.Breaks})
 	}
-	// Coverage: every forward intent has a proof, unless it is beyond proof or a decision covers it.
+	// Coverage: every forward intent has a proof in each feature it affects, unless it is beyond proof or a decision
+	// covers it.
 	for _, it := range forward {
-		covered := false
-		for _, x := range proofs {
-			covered = covered || x.Intent == it.ID
-		}
-		for _, d := range decided {
-			covered = covered || contains(d.Intents, it.ID)
-		}
-		if covered {
+		if slices.ContainsFunc(decided, func(d raisedDecision) bool { return contains(d.Intents, it.ID) }) {
 			continue
 		}
-		if it.Change == "remove" {
-			problems = append(problems, it.ID+": a remove needs a proof that the old behavior is gone, or a decision")
-		} else if it.Provability != "beyond-proof" {
-			problems = append(problems, it.ID+": no proof derived")
+		for _, a := range it.Affects() {
+			if slices.ContainsFunc(proofs, func(x ProofEntry) bool { return x.Intent == it.ID && x.Feature == a.Feature }) {
+				continue
+			}
+			on := ""
+			if it.Also != nil {
+				on = " on " + a.Feature
+			}
+			if a.Change == "remove" {
+				problems = append(problems, it.ID+": a remove needs a proof that the old behavior is gone"+on+", or a decision")
+			} else if it.Provability != "beyond-proof" {
+				problems = append(problems, it.ID+": no proof derived"+on)
+			}
 		}
 	}
 	if len(problems) > 0 {
@@ -1905,12 +2122,16 @@ func ProofsFromDerivation(p Proposal, features []Feature, setup ProofSetup, out 
 		}
 		for _, iid := range d.Intents {
 			it := next.intentByID(iid)
-			listed := false
-			for _, r := range it.Replaces {
-				listed = listed || r.Proof == d.breaks
+			owner := findFeature(features, func(u Feature) bool { return findProof(u.Proofs, d.breaks) != nil }).ID
+			all, at := it.Affects(), 0
+			for k := range all {
+				if all[k].Feature == owner {
+					at = k
+				}
 			}
-			if !listed {
-				it.Replaces = append(it.Replaces, ProofReplacement{Proof: d.breaks, Reason: d.Question})
+			if !slices.ContainsFunc(all[at].Replaces, func(r ProofReplacement) bool { return r.Proof == d.breaks }) {
+				all[at].Replaces = append(all[at].Replaces, ProofReplacement{Proof: d.breaks, Reason: d.Question})
+				it.setAffects(all)
 			}
 			it.Status = "proposed"
 			it.Approvals = []string{}
@@ -2842,7 +3063,11 @@ func RenderProposalReceipt(p Proposal, features []Feature, models ...map[string]
 		}
 		for _, i := range its {
 			L = append(L, fmt.Sprintf("- **%s** `%s` %s", i.ID, i.Status, i.Description))
-			for _, r := range i.Replaces {
+			replaces := []ProofReplacement{}
+			if a := i.Affect(c.Feature); a != nil {
+				replaces = a.Replaces
+			}
+			for _, r := range replaces {
 				old := ""
 				if o := findProof(all, r.Proof); o != nil {
 					old = " (" + o.Description + ")"

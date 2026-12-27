@@ -11,8 +11,9 @@
  */
 import { execFileSync } from "node:child_process";
 
-/** Names an agent would use. Intents are reviewed by people; the agent is their author, never a reviewer. */
-export const AGENT_NAMES = /^(claude|codex|agent|assistant|ai|bot)$/i;
+import { AGENT_NAMES, isAgentName } from "./proposal.js";
+
+export { AGENT_NAMES, isAgentName };
 
 export type ReviewerSource = "env" | "github" | "git" | "none";
 
@@ -34,7 +35,6 @@ export interface ReviewerContext {
   gitName?: () => string;
 }
 
-export const isAgentName = (name: string) => AGENT_NAMES.test(name.trim());
 
 /** The avatar of a GitHub login: GitHub serves it at github.com/<login>.png. */
 export const githubAvatar = (login: string) => `https://github.com/${encodeURIComponent(login)}.png`;

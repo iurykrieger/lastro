@@ -28,6 +28,8 @@ public sealed class FeatureRun
     /// <summary>Feature proofs (pending or failed before the run) that failed: they go to the user, never to the code.</summary>
     public List<string> Failed { get; set; } = [];
     public List<string> Regressions { get; set; } = [];
+    /// <summary>Proofs that could not run on this machine (verdict not-run).</summary>
+    public List<string> NotRun { get; set; } = [];
     public List<string> Unproved { get; set; } = [];
     public bool? EnginesAgree { get; set; }
     public string? Note { get; set; }
@@ -200,6 +202,7 @@ public static partial class Proposals
             Outcomes = outcomes,
             Failed = outcomes.Where(x => x.Role == "feature" && !x.Passed).Select(x => x.Proof).ToList(),
             Regressions = outcomes.Where(x => x.Role == "regression" && !x.Passed).Select(x => x.Proof).ToList(),
+            NotRun = outcomes.Where(x => x.Verdict == "not-run").Select(x => x.Proof).ToList(),
             Unproved = after.Where(u => PassedProofs(u).Count == 0).Select(u => u.Id).ToList(),
             EnginesAgree = agree,
         };

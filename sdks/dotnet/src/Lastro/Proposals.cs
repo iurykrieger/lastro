@@ -160,6 +160,8 @@ public sealed class FeatureChange
     public string Slug { get; set; } = "";
     public string Change { get; set; } = "add";
     public string Name { get; set; } = "";
+    /// <summary>modify: the feature's name before a change that renames it; null (omitted, so hashes stay) otherwise.</summary>
+    public string? RenamedFrom { get; set; }
     /// <summary>Copied from the feature by the SDK (modify and remove), never by the LLM.</summary>
     public string? Before { get; set; }
     /// <summary>The complete new description, every intent combined (add and modify).</summary>
@@ -238,9 +240,20 @@ public sealed class ProposalRun
     public bool Ok { get; set; }
     public List<ProofOutcome> Outcomes { get; set; } = [];
     public List<string> Regressions { get; set; } = [];
+    /// <summary>Proofs of any role that could not run on this machine (verdict not-run). Absent in runs recorded before it existed.</summary>
+    public List<string>? NotRun { get; set; }
     public List<string> ReplacedStillPass { get; set; } = [];
     public List<string> Unproved { get; set; } = [];
     public bool? EnginesAgree { get; set; }
+}
+
+/// <summary>A reviewer's waiver of a regression that could not run on this machine.</summary>
+public sealed class Waiver
+{
+    public string Proof { get; set; } = "";
+    public string By { get; set; } = "";
+    public string Reason { get; set; } = "";
+    public string At { get; set; } = "";
 }
 
 /// <summary>One change: its prose, the intents extracted from it, its review and its proofs.</summary>
@@ -265,6 +278,8 @@ public sealed class Proposal
     public List<ProofEntry> Proofs { get; set; } = [];
     public List<string> Supersedes { get; set; } = [];
     public ProposalRun? LastRun { get; set; }
+    /// <summary>Regressions a reviewer waived because they could not run here (not-run in the last run). Outside the approval hash.</summary>
+    public List<Waiver>? Waivers { get; set; }
     public string? Hash { get; set; }
     /// <summary>Kept as written (the TS SDK's bootstrap sets them); approval binds them when present.</summary>
     public JsonNode? Origin { get; set; }
@@ -475,14 +490,18 @@ public static partial class Proposals
                 if (sa != "" && !after.Contains(sa, StringComparison.Ordinal)) problems.Add($"{i.Id}: sentenceAfter is not in {uc}'s after: \"{sa}\"");
                 if (sb == "" && sa == "") problems.Add($"{i.Id}: sentenceBefore and sentenceAfter are both empty");
             }
+            var renaming = entryChange == "modify" && existing is not null;
             var name = S(entry?["name"]);
+            if (renaming && name.Trim() == existing!.Name) name = existing.Name;
             var linksNode = entry?["links"];
             var links = linksNode is JsonObject ? LastroJson.FromNode<LinksChange>(linksNode) : null;
             var (surfaces, dependsOn) = FeatureMaps.LinksOf(entryChange, links, existing,
                 s => reserved.FirstOrDefault(x => x.Slug == s).Id ?? BySlug(s)?.Id, problems, $"{uc} ({slug})");
+            var finalName = name != "" ? name : existing?.Name is { Length: > 0 } en ? en : slug;
             changes.Add(new FeatureChange
             {
-                Feature = uc, Slug = slug, Change = entryChange, Name = name != "" ? name : existing?.Name is { Length: > 0 } en ? en : slug,
+                Feature = uc, Slug = slug, Change = entryChange, Name = finalName,
+                RenamedFrom = renaming && finalName != existing!.Name ? existing.Name : null,
                 Before = existing is not null && entryChange != "add" ? existing.Description : null,
                 After = entryChange != "remove" ? after : null,
                 Intents = its.Select(i => i.Id).ToList(),
@@ -769,7 +788,12 @@ public sealed class ProposalReview
         var c = Change(feature);
         if (c.Change == "remove") throw new InvalidOperationException($"{c.Feature} is removed; it has no after");
         c.After = after;
-        if (!string.IsNullOrEmpty(name)) c.Name = name;
+        if (!string.IsNullOrEmpty(name))
+        {
+            var original = c.RenamedFrom ?? c.Name;
+            c.Name = name.Trim() == original ? original : name;
+            c.RenamedFrom = c.Change == "modify" && c.Name != original ? original : null;
+        }
         c.Stale = null;
         foreach (var i in c.Intents)
         {

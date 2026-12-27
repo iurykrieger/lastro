@@ -1,0 +1,29 @@
+{
+  "name": "rewrite_rename",
+  "inputs": {
+    "via": {
+      "type": "enum",
+      "values": [
+        "rewrite",
+        "recombine"
+      ]
+    },
+    "newName": {
+      "type": "enum",
+      "values": [
+        "none",
+        "same",
+        "different",
+        "back"
+      ]
+    }
+  },
+  "outputs": {
+    "renamedFrom": {
+      "type": "bool"
+    },
+    "nameChanged": {
+      "type": "bool"
+    }
+  }
+}

@@ -556,6 +556,10 @@
       "module": "./sdks/typescript/subjects/docs.mjs",
       "export": "repoDocs"
     },
+    "cli_help": {
+      "module": "./sdks/typescript/subjects/cli.mjs",
+      "export": "cliHelp"
+    },
     "plan_slug": {
       "module": "./plugins/lastro/subjects/hooks.mjs",
       "export": "planSlug"
@@ -880,9 +884,49 @@
       "module": "./apps/review/subjects/conversation.mjs",
       "export": "cvTests"
     },
-    "cli_help": {
-      "module": "./sdks/typescript/subjects/cli.mjs",
-      "export": "cliHelp"
+    "rename_tracking": {
+      "module": "./sdks/typescript/subjects/renames.mjs",
+      "export": "renameTracking"
+    },
+    "rewrite_rename": {
+      "module": "./sdks/typescript/subjects/renames.mjs",
+      "export": "rewriteRename"
+    },
+    "rename_checks": {
+      "module": "./sdks/typescript/subjects/renames.mjs",
+      "export": "renameChecks"
+    },
+    "setup_error_run": {
+      "module": "./sdks/typescript/subjects/not-run.mjs",
+      "export": "setupErrorRun"
+    },
+    "not_run_list": {
+      "module": "./sdks/typescript/subjects/not-run.mjs",
+      "export": "notRunList"
+    },
+    "not_run_reports": {
+      "module": "./sdks/typescript/subjects/not-run.mjs",
+      "export": "notRunReports"
+    },
+    "board_not_run": {
+      "module": "./plugins/lastro/subjects/hooks.mjs",
+      "export": "boardNotRun"
+    },
+    "apply_waivers": {
+      "module": "./sdks/typescript/subjects/not-run.mjs",
+      "export": "applyWaivers"
+    },
+    "waive_rules": {
+      "module": "./sdks/typescript/subjects/not-run.mjs",
+      "export": "waiveRules"
+    },
+    "waiver_reprove": {
+      "module": "./sdks/typescript/subjects/not-run.mjs",
+      "export": "waiverReprove"
+    },
+    "review_waive": {
+      "module": "./sdks/typescript/subjects/not-run.mjs",
+      "export": "reviewWaive"
     }
   },
   "review": {

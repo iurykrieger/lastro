@@ -35,7 +35,7 @@
     "hasStages": {
       "type": "bool"
     },
-    "hasReceipt": {
+    "hasSummary": {
       "type": "bool"
     },
     "hasSnapshots": {

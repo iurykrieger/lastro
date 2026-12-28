@@ -1,0 +1,5 @@
+{
+  "name": "su_text",
+  "module": "./sdks/typescript/subjects/summary.mjs",
+  "export": "summaryText"
+}

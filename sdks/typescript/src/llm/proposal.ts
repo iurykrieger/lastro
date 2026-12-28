@@ -65,6 +65,7 @@ Rules:
   - "table" (fields are columns, rows the values), "heatmap" (fields are [x, y, value], one row per cell), "line" or "bar" (fields[0] is the x axis, the other fields are series), over the named model's inputs and outputs or, with model "", over the values the intent names. Every row has one value per field, as text.
   - "statechart" (nodes are states, the first is the initial one; edges are transitions labeled by their event), "flow" or "graph" (nodes and labeled edges).
   Give an intent one or two views when a picture makes it clearer, and none when it does not. Never invent fields a model does not have.
+- problem: one or two sentences that say what was wrong or missing before the change, for someone who has not followed it. Never describe the solution.
 - name, slug and description at the top level describe the whole proposal.`;
 
 const SURFACE = {
@@ -101,11 +102,12 @@ const AFFECT = {
 export const PROPOSE_SCHEMA = {
   type: "object",
   additionalProperties: false,
-  required: ["name", "slug", "description", "intents", "features", "decisions", "notPromised"],
+  required: ["name", "slug", "description", "problem", "intents", "features", "decisions", "notPromised"],
   properties: {
     name: STR,
     slug: STR,
     description: STR,
+    problem: STR,
     intents: {
       type: "array",
       items: {

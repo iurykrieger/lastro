@@ -1,0 +1,30 @@
+{
+  "name": "su_shown",
+  "inputs": {
+    "proofs": {
+      "type": "int",
+      "min": 1,
+      "max": 6
+    },
+    "bad": {
+      "type": "int",
+      "min": 0,
+      "max": 6
+    }
+  },
+  "outputs": {
+    "shown": {
+      "type": "int",
+      "min": 0,
+      "max": 6
+    },
+    "more": {
+      "type": "int",
+      "min": 0,
+      "max": 6
+    },
+    "badShown": {
+      "type": "bool"
+    }
+  }
+}

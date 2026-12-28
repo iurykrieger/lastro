@@ -1,0 +1,26 @@
+{
+  "name": "su_files",
+  "inputs": {
+    "command": {
+      "type": "enum",
+      "values": [
+        "prove",
+        "apply"
+      ]
+    }
+  },
+  "outputs": {
+    "summary": {
+      "type": "bool"
+    },
+    "receipt": {
+      "type": "bool"
+    },
+    "named": {
+      "type": "bool"
+    },
+    "local": {
+      "type": "bool"
+    }
+  }
+}

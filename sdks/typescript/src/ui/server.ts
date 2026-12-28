@@ -14,18 +14,19 @@
  * its own. Reviewers on one machine share this server (actions are applied one at a time to the latest file, and every
  * open page reloads on change); reviewers on other machines share the files through git.
  */
-import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, statSync, unlinkSync, watch, type FSWatcher } from "node:fs";
+import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, statSync, unlinkSync, watch, writeFileSync, type FSWatcher } from "node:fs";
 import { AGENT_NAMES, findReviewer, type FoundReviewer, type ReviewerSource } from "../reviewer.js";
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from "node:http";
 import { dirname, extname, join, normalize, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import type { AskJson } from "../llm/llm.js";
 import { recombineAfter } from "../llm/proposal.js";
-import { approveProposal, baselineOf, pendingProposal, reviewProposal, waiveNotRun, type Proposal, type Feature } from "../proposal.js";
+import { approveProposal, baselineOf, correctProblem, pendingProposal, reviewProposal, waiveNotRun, type Proposal, type Feature } from "../proposal.js";
 import { sha256Hex } from "../sha256.js";
 import type { Model } from "../types.js";
 import { openWorkspace, writeJson, type RunRecord, type StageRecord } from "../workspace.js";
 import { ioModels } from "../views.js";
+import { renderProposalSummary } from "../summary.js";
 import type { DemonstrationSet, DemonstrationSetup } from "../demonstrate.js";
 import { LANGUAGE_NAMES, SHIPPED_LANGUAGES, isLanguageTag, localizeMessage, recordTranslatedRead, type LanguageChoice, type ShippedLanguage } from "../language.js";
 
@@ -92,8 +93,6 @@ export interface WorkspaceSnapshot {
   runs: Record<string, RunRecord[]>;
   /** Each proposal's stage log (`<id>-<slug>.stages.jsonl`), oldest first: when it entered each stage (P-017). */
   stages: Record<string, StageRecord[]>;
-  /** Each proposal's last receipt (`<id>-<slug>.receipt.md`), when it has one. */
-  receipts: Record<string, string>;
   /** Each proposal's demonstrations (`lastro demonstrate`), when it has any. */
   demonstrations: Record<string, DemonstrationSet>;
   /** The repository's demonstration tools and their status (`.lastro/demonstrations/setup.json`). */
@@ -123,6 +122,8 @@ export type ReviewAction =
   | { type: "comment"; on: string; text: string }
   | { type: "reply"; thread: string; text: string }
   | { type: "resolve"; thread: string }
+  /** Correct the problem the proposal solves: at any stage, and no approval is lost. */
+  | { type: "problem"; text: string }
   | { type: "rewrite"; feature: string; after: string }
   | { type: "recombine"; feature: string; instructions?: string }
   /** After the proof run: sign off an intent beyond proof (the after screenshots listed become references). */
@@ -278,7 +279,6 @@ export function createReviewApi(dir: string, opts: { reviewer?: FoundReviewer } 
           }
         }),
       ),
-      receipts: Object.fromEntries(proposals.flatMap((p) => (existsSync(ws.proposalPath(p, ".receipt.md")) ? [[p.id, readFileSync(ws.proposalPath(p, ".receipt.md"), "utf8")]] : []))),
       demonstrations: Object.fromEntries(proposals.flatMap((p) => (existsSync(ws.proposalPath(p, ".demonstrations.json")) ? [[p.id, ws.demonstrationSet(p)]] : []))),
       demonstrationSetup: ws.demonstrationSetup(),
       guidesFolder: ws.guidesFolder(),
@@ -300,6 +300,16 @@ export function createReviewApi(dir: string, opts: { reviewer?: FoundReviewer } 
       if (action.type === "waive") {
         const p = waiveNotRun(before, action.proof, who, String(action.reason ?? ""));
         ws.writeProposal(p);
+        return { proposal: p };
+      }
+      // The problem is outside what approval binds: it is corrected at any stage, and the review stays as it is.
+      if (action.type === "problem") {
+        if (!action.text?.trim()) throw new ApiError(400, "the problem needs a text");
+        let p = correctProblem(before, who, action.text);
+        if (translated) p = recordTranslatedRead(p, { by: who, from: translated.from, to: translated.to });
+        ws.writeProposal(p);
+        const summary = ws.proposalPath(p, ".summary.md");
+        if (existsSync(summary)) writeFileSync(summary, renderProposalSummary(p, ws.features(), ws.language().language));
         return { proposal: p };
       }
       const r = reviewProposal(before, who);

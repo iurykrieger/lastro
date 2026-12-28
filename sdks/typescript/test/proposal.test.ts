@@ -1,4 +1,5 @@
 import { test } from "node:test";
+import { renderProposalSummary } from "../src/summary.js";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import {
@@ -22,7 +23,6 @@ import {
   proposalFromExtraction,
   proveProposal,
   regress,
-  renderProposalReceipt,
   reviewProposal,
   type AskJson,
   type DeriveV1Out,
@@ -208,7 +208,6 @@ test("derive, prove with counterexamples, apply: proofs join the feature", async
   assert.deepEqual(uc!.history, ["P-001"]);
   assert.deepEqual(uc!.proofs.map((x) => x.id), ["P-free-at-100.F-charge-shipping", "P-members-free.F-charge-shipping", "P-pays-15.F-charge-shipping", "P-guest-40.F-charge-shipping"]);
   assert.equal(applied.baseline, baselineOf(applied.features));
-  assert.match(renderProposalReceipt(good.proposal, []), /### ➕ F-charge-shipping Charge shipping \(add\)/);
 });
 
 test("derive refuses proofs that are malformed, uncovered or replace what the intent does not", async () => {
@@ -272,12 +271,11 @@ test("a change that replaces proven behavior: supersedes, regression run, apply"
   const reg = await proveProposal(p, features, { subjects: { shipping: charged }, models });
   assert.deepEqual(reg.run.regressions, ["P-members-free.F-charge-shipping"]);
   assert.match(proposalFeedback(reg.proposal, features), /P-members-free.F-charge-shipping \(regression in F-charge-shipping\)/);
-  assert.match(renderProposalReceipt(reg.proposal, features), /❌ \*\*P-members-free.F-charge-shipping\*\* \(F-charge-shipping\)/);
+  assert.match(renderProposalSummary(reg.proposal, features), /\*\*Other changes' proofs\*\*\n- ❌ /);
 
   const good = await proveProposal(p, features, { subjects: { shipping: fee(150) }, models });
   assert.equal(good.run.ok, true);
-  const receipt = renderProposalReceipt(good.proposal, features);
-  assert.match(receipt, /replaces P-free-at-100.F-charge-shipping \(A subtotal of 100 or more ships free.\): orders of 100 to 149 now pay; now guarded by P-free-at-150.F-charge-shipping/);
+  assert.match(renderProposalSummary(good.proposal, features), /^# Raise the free-shipping threshold\n✅ Proved\n/);
   const applied = applyProposal(good.proposal, features);
   assert.deepEqual(applied.features[0]!.proofs.map((x) => x.id), ["P-members-free.F-charge-shipping", "P-guest-40.F-charge-shipping", "P-free-at-150.F-charge-shipping", "P-pays-under-150.F-charge-shipping"]);
   assert.deepEqual(applied.features[0]!.history, ["P-001", "P-002"]);
@@ -517,7 +515,8 @@ test("cli: propose → review → derive → prove → apply → regress, LLM st
   assert.match(md, /## Applied\n\n- add `F-charge-shipping`/);
   assert.match(md, /- `P-free-at-100.F-charge-shipping`/);
   assert.ok(!md.includes(EXTRACT_1.features[0]!.after), "the proposal does not copy the feature");
-  assert.match(readFileSync(join(dir, ".lastro", "proposals", "P-shipping-fee.receipt.md"), "utf8"), /Status: \*\*applied\*\*/);
+  assert.match(readFileSync(join(dir, ".lastro", "proposals", "P-shipping-fee.summary.md"), "utf8"), /\n🟡 Partly proved\n/);
+  assert.equal(existsSync(join(dir, ".lastro", "proposals", "P-shipping-fee.receipt.md")), false);
 
   // An en-US workspace records no language anywhere (P-022): files stay as they were.
   assert.equal("language" in uc, false);
@@ -674,7 +673,7 @@ test("a setup error makes its proofs not-run; a reviewer waives a not-run regres
   const waived = waiveNotRun(proposal, "P-old.F-checkout", "bruno", "runs on CI", "2026-12-14T00:00:00.000Z");
   assert.deepEqual(waived.waivers, [{ proof: "P-old.F-checkout", by: "bruno", reason: "runs on CI", at: "2026-12-14T00:00:00.000Z" }]);
   assert.ok(isProposalApproved(waived), "a waiver is outside the approval hash");
-  assert.match(renderProposalReceipt(waived, features), /## Not run on this machine\n\n.*\n\n- ⏸ \*\*P-old.F-checkout\*\* \(F-checkout\): setup: go is not on PATH · not run here, waived by bruno: runs on CI/);
+  assert.match(renderProposalSummary(waived, features), /\n🟡 Partly proved\n[^]*- ⏳ P-old.F-checkout: waived by bruno: runs on CI\n/);
   assert.deepEqual(applyProposal(waived, features).written, ["F-checkout"]);
   // A new run keeps the waiver only while the regression still does not run.
   assert.equal((await proveProposal(waived, features, { subjects: { ok: () => ({ y: true }), go }, models: { toy } })).proposal.waivers?.length, 1);

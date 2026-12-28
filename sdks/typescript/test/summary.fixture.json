@@ -1,0 +1,1641 @@
+{
+  "features": [
+    {
+      "id": "F-checkout",
+      "slug": "checkout",
+      "name": "Checkout",
+      "description": "What checkout does.",
+      "history": [],
+      "proofs": [
+        {
+          "id": "P-old.F-checkout",
+          "name": "O pedido antigo continua"
+        }
+      ]
+    }
+  ],
+  "cases": [
+    {
+      "name": "proved",
+      "proposal": {
+        "lastro": "proposal/v1",
+        "id": "P-short",
+        "slug": "short",
+        "name": "Resumo curto",
+        "description": "A change.",
+        "problem": {
+          "text": "O recibo era longo."
+        },
+        "status": "open",
+        "submittedBy": "ana",
+        "prose": "Change the checkout.",
+        "baseline": "sha256:f8587fa58b85bcde17f9b33654c93e2ea5380148264e73bc4445e6551804575b",
+        "intents": [
+          {
+            "id": "P-short.I-01",
+            "slug": "um",
+            "name": "Intent um",
+            "description": "It changes.",
+            "change": "modify",
+            "feature": "F-checkout",
+            "provability": "formal",
+            "source": {
+              "quote": "Change the checkout.",
+              "start": 0,
+              "end": 20
+            },
+            "replaces": [],
+            "status": "proposed",
+            "approvals": []
+          },
+          {
+            "id": "P-short.I-02",
+            "slug": "dois",
+            "name": "Intent dois",
+            "description": "It changes.",
+            "change": "modify",
+            "feature": "F-checkout",
+            "provability": "formal",
+            "source": {
+              "quote": "Change the checkout.",
+              "start": 0,
+              "end": 20
+            },
+            "replaces": [],
+            "status": "proposed",
+            "approvals": []
+          }
+        ],
+        "features": [
+          {
+            "feature": "F-checkout",
+            "slug": "checkout",
+            "change": "modify",
+            "name": "Checkout",
+            "before": "What checkout does.",
+            "after": "New.",
+            "intents": [
+              "P-short.I-01",
+              "P-short.I-02",
+              "P-short.I-03"
+            ]
+          }
+        ],
+        "decisions": [],
+        "threads": [],
+        "notPromised": [],
+        "policy": {
+          "approvals": 1,
+          "submitterCanApprove": true
+        },
+        "proofs": [
+          {
+            "id": "P-1.F-checkout",
+            "name": "Prova 1",
+            "intent": "P-short.I-01",
+            "feature": "F-checkout"
+          },
+          {
+            "id": "P-2.F-checkout",
+            "name": "Prova 2",
+            "intent": "P-short.I-02",
+            "feature": "F-checkout"
+          }
+        ],
+        "supersedes": [],
+        "lastRun": {
+          "ok": false,
+          "outcomes": [
+            {
+              "proof": "P-1.F-checkout",
+              "role": "proposal",
+              "feature": "F-checkout",
+              "verdict": "proved",
+              "passed": true
+            },
+            {
+              "proof": "P-2.F-checkout",
+              "role": "proposal",
+              "feature": "F-checkout",
+              "verdict": "proved",
+              "passed": true
+            }
+          ],
+          "regressions": [],
+          "replacedStillPass": []
+        }
+      },
+      "language": "pt-BR",
+      "markdown": "# Resumo curto\n✅ Provado\n\n## Problema\nO recibo era longo.\n\n## O que mudou\n**Intent um**\n- ✅ Prova 1\n\n**Intent dois**\n- ✅ Prova 2\n"
+    },
+    {
+      "name": "sampled",
+      "proposal": {
+        "lastro": "proposal/v1",
+        "id": "P-short",
+        "slug": "short",
+        "name": "Resumo curto",
+        "description": "A change.",
+        "problem": {
+          "text": "O recibo era longo."
+        },
+        "status": "open",
+        "submittedBy": "ana",
+        "prose": "Change the checkout.",
+        "baseline": "sha256:f8587fa58b85bcde17f9b33654c93e2ea5380148264e73bc4445e6551804575b",
+        "intents": [
+          {
+            "id": "P-short.I-01",
+            "slug": "um",
+            "name": "Intent um",
+            "description": "It changes.",
+            "change": "modify",
+            "feature": "F-checkout",
+            "provability": "formal",
+            "source": {
+              "quote": "Change the checkout.",
+              "start": 0,
+              "end": 20
+            },
+            "replaces": [],
+            "status": "proposed",
+            "approvals": []
+          }
+        ],
+        "features": [
+          {
+            "feature": "F-checkout",
+            "slug": "checkout",
+            "change": "modify",
+            "name": "Checkout",
+            "before": "What checkout does.",
+            "after": "New.",
+            "intents": [
+              "P-short.I-01",
+              "P-short.I-02",
+              "P-short.I-03"
+            ]
+          }
+        ],
+        "decisions": [],
+        "threads": [],
+        "notPromised": [],
+        "policy": {
+          "approvals": 1,
+          "submitterCanApprove": true
+        },
+        "proofs": [
+          {
+            "id": "P-1.F-checkout",
+            "name": "Prova 1",
+            "intent": "P-short.I-01",
+            "feature": "F-checkout"
+          },
+          {
+            "id": "P-2.F-checkout",
+            "name": "Prova 2",
+            "intent": "P-short.I-01",
+            "feature": "F-checkout"
+          }
+        ],
+        "supersedes": [],
+        "lastRun": {
+          "ok": false,
+          "outcomes": [
+            {
+              "proof": "P-1.F-checkout",
+              "role": "proposal",
+              "feature": "F-checkout",
+              "verdict": "proved",
+              "passed": true
+            },
+            {
+              "proof": "P-2.F-checkout",
+              "role": "proposal",
+              "feature": "F-checkout",
+              "verdict": "evidenced",
+              "passed": true
+            }
+          ],
+          "regressions": [],
+          "replacedStillPass": []
+        }
+      },
+      "language": "en-US",
+      "markdown": "# Resumo curto\n🟡 Partly proved\n\n## Problem\nO recibo era longo.\n\n## What changed\n**Intent um**\n- ✅ Prova 1\n- 🟡 Prova 2\n"
+    },
+    {
+      "name": "failed with a counterexample",
+      "proposal": {
+        "lastro": "proposal/v1",
+        "id": "P-short",
+        "slug": "short",
+        "name": "Resumo curto",
+        "description": "A change.",
+        "problem": {
+          "text": "O recibo era longo."
+        },
+        "status": "open",
+        "submittedBy": "ana",
+        "prose": "Change the checkout.",
+        "baseline": "sha256:f8587fa58b85bcde17f9b33654c93e2ea5380148264e73bc4445e6551804575b",
+        "intents": [
+          {
+            "id": "P-short.I-01",
+            "slug": "um",
+            "name": "Intent um",
+            "description": "It changes.",
+            "change": "modify",
+            "feature": "F-checkout",
+            "provability": "formal",
+            "source": {
+              "quote": "Change the checkout.",
+              "start": 0,
+              "end": 20
+            },
+            "replaces": [],
+            "status": "proposed",
+            "approvals": []
+          },
+          {
+            "id": "P-short.I-02",
+            "slug": "dois",
+            "name": "Intent dois",
+            "description": "It changes.",
+            "change": "modify",
+            "feature": "F-checkout",
+            "provability": "formal",
+            "source": {
+              "quote": "Change the checkout.",
+              "start": 0,
+              "end": 20
+            },
+            "replaces": [],
+            "status": "proposed",
+            "approvals": []
+          }
+        ],
+        "features": [
+          {
+            "feature": "F-checkout",
+            "slug": "checkout",
+            "change": "modify",
+            "name": "Checkout",
+            "before": "What checkout does.",
+            "after": "New.",
+            "intents": [
+              "P-short.I-01",
+              "P-short.I-02",
+              "P-short.I-03"
+            ]
+          }
+        ],
+        "decisions": [],
+        "threads": [],
+        "notPromised": [],
+        "policy": {
+          "approvals": 1,
+          "submitterCanApprove": true
+        },
+        "proofs": [
+          {
+            "id": "P-1.F-checkout",
+            "name": "Prova 1",
+            "intent": "P-short.I-01",
+            "feature": "F-checkout"
+          },
+          {
+            "id": "P-2.F-checkout",
+            "name": "Prova 2",
+            "intent": "P-short.I-02",
+            "feature": "F-checkout"
+          }
+        ],
+        "supersedes": [],
+        "lastRun": {
+          "ok": false,
+          "outcomes": [
+            {
+              "proof": "P-1.F-checkout",
+              "role": "proposal",
+              "feature": "F-checkout",
+              "verdict": "violated",
+              "passed": false,
+              "counterexample": {
+                "input": {
+                  "subtotal": 100,
+                  "note": "<b>"
+                },
+                "output": {
+                  "fee": 15
+                }
+              }
+            },
+            {
+              "proof": "P-2.F-checkout",
+              "role": "proposal",
+              "feature": "F-checkout",
+              "verdict": "proved",
+              "passed": true
+            }
+          ],
+          "regressions": [],
+          "replacedStillPass": []
+        }
+      },
+      "language": "pt-BR",
+      "markdown": "# Resumo curto\n❌ Falhou\n\n## Problema\nO recibo era longo.\n\n## O que mudou\n**Intent um**\n- ❌ Prova 1: `{\"subtotal\":100,\"note\":\"<b>\"}` → `{\"fee\":15}`\n\n**Intent dois**\n- ✅ Prova 2\n"
+    },
+    {
+      "name": "failed with a note",
+      "proposal": {
+        "lastro": "proposal/v1",
+        "id": "P-short",
+        "slug": "short",
+        "name": "Resumo curto",
+        "description": "A change.",
+        "problem": {
+          "text": "O recibo era longo."
+        },
+        "status": "open",
+        "submittedBy": "ana",
+        "prose": "Change the checkout.",
+        "baseline": "sha256:f8587fa58b85bcde17f9b33654c93e2ea5380148264e73bc4445e6551804575b",
+        "intents": [
+          {
+            "id": "P-short.I-01",
+            "slug": "um",
+            "name": "Intent um",
+            "description": "It changes.",
+            "change": "modify",
+            "feature": "F-checkout",
+            "provability": "formal",
+            "source": {
+              "quote": "Change the checkout.",
+              "start": 0,
+              "end": 20
+            },
+            "replaces": [],
+            "status": "proposed",
+            "approvals": []
+          }
+        ],
+        "features": [
+          {
+            "feature": "F-checkout",
+            "slug": "checkout",
+            "change": "modify",
+            "name": "Checkout",
+            "before": "What checkout does.",
+            "after": "New.",
+            "intents": [
+              "P-short.I-01",
+              "P-short.I-02",
+              "P-short.I-03"
+            ]
+          }
+        ],
+        "decisions": [],
+        "threads": [],
+        "notPromised": [],
+        "policy": {
+          "approvals": 1,
+          "submitterCanApprove": true
+        },
+        "proofs": [
+          {
+            "id": "P-1.F-checkout",
+            "name": "Prova 1",
+            "intent": "P-short.I-01",
+            "feature": "F-checkout"
+          }
+        ],
+        "supersedes": [],
+        "lastRun": {
+          "ok": false,
+          "outcomes": [
+            {
+              "proof": "P-1.F-checkout",
+              "role": "proposal",
+              "feature": "F-checkout",
+              "verdict": "vacuous",
+              "passed": false,
+              "note": "no input\nmeets the condition é😀é😀é😀é😀é😀é😀é😀é😀é😀é😀é😀é😀é😀é😀é😀é😀é😀é😀é😀é😀é😀é😀é😀é😀é😀é😀é😀é😀é😀é😀é😀é😀é😀é😀é😀é😀é😀é😀é😀é😀é😀é😀é😀é😀é😀é😀é😀é😀é😀é😀é😀é😀é😀é😀é😀é😀é😀é😀é😀é😀é😀é😀é😀é😀é😀é😀é😀é😀é😀é😀é😀é😀é😀é😀é😀é😀é😀é😀é😀é😀é😀é😀é😀é😀é😀é😀é😀é😀é😀é😀é😀é😀é😀é😀é😀é😀é😀é😀é😀é😀"
+            }
+          ],
+          "regressions": [],
+          "replacedStillPass": []
+        }
+      },
+      "language": "en-US",
+      "markdown": "# Resumo curto\n❌ Failed\n\n## Problem\nO recibo era longo.\n\n## What changed\n**Intent um**\n- ❌ Prova 1: no input meets the condition é😀é😀é😀é😀é😀é😀é😀é😀é😀é😀é😀é😀é😀é😀é😀é😀é😀é😀é😀é😀é😀é😀é😀é😀é😀é😀é😀é😀é😀é😀é😀é😀é😀é😀é😀é😀é😀é😀é😀é😀é😀é😀é😀é😀é😀é😀é😀é😀é😀é😀é😀é😀é😀é😀é😀é😀é😀é😀é😀é😀é😀é😀é😀é😀é😀é…\n"
+    },
+    {
+      "name": "not run",
+      "proposal": {
+        "lastro": "proposal/v1",
+        "id": "P-short",
+        "slug": "short",
+        "name": "Resumo curto",
+        "description": "A change.",
+        "problem": {
+          "text": "O recibo era longo."
+        },
+        "status": "open",
+        "submittedBy": "ana",
+        "prose": "Change the checkout.",
+        "baseline": "sha256:f8587fa58b85bcde17f9b33654c93e2ea5380148264e73bc4445e6551804575b",
+        "intents": [
+          {
+            "id": "P-short.I-01",
+            "slug": "um",
+            "name": "Intent um",
+            "description": "It changes.",
+            "change": "modify",
+            "feature": "F-checkout",
+            "provability": "formal",
+            "source": {
+              "quote": "Change the checkout.",
+              "start": 0,
+              "end": 20
+            },
+            "replaces": [],
+            "status": "proposed",
+            "approvals": []
+          }
+        ],
+        "features": [
+          {
+            "feature": "F-checkout",
+            "slug": "checkout",
+            "change": "modify",
+            "name": "Checkout",
+            "before": "What checkout does.",
+            "after": "New.",
+            "intents": [
+              "P-short.I-01",
+              "P-short.I-02",
+              "P-short.I-03"
+            ]
+          }
+        ],
+        "decisions": [],
+        "threads": [],
+        "notPromised": [],
+        "policy": {
+          "approvals": 1,
+          "submitterCanApprove": true
+        },
+        "proofs": [
+          {
+            "id": "P-1.F-checkout",
+            "name": "Prova 1",
+            "intent": "P-short.I-01",
+            "feature": "F-checkout"
+          }
+        ],
+        "supersedes": [],
+        "lastRun": {
+          "ok": false,
+          "outcomes": [
+            {
+              "proof": "P-1.F-checkout",
+              "role": "proposal",
+              "feature": "F-checkout",
+              "verdict": "not-run",
+              "passed": false,
+              "note": "setup: go is not on PATH"
+            }
+          ],
+          "regressions": [],
+          "replacedStillPass": []
+        }
+      },
+      "language": "pt-BR",
+      "markdown": "# Resumo curto\n⏳ Não provado\n\n## Problema\nO recibo era longo.\n\n## O que mudou\n**Intent um**\n- ⏳ Prova 1: setup: go is not on PATH\n"
+    },
+    {
+      "name": "a broken regression",
+      "proposal": {
+        "lastro": "proposal/v1",
+        "id": "P-short",
+        "slug": "short",
+        "name": "Resumo curto",
+        "description": "A change.",
+        "problem": {
+          "text": "O recibo era longo."
+        },
+        "status": "open",
+        "submittedBy": "ana",
+        "prose": "Change the checkout.",
+        "baseline": "sha256:f8587fa58b85bcde17f9b33654c93e2ea5380148264e73bc4445e6551804575b",
+        "intents": [
+          {
+            "id": "P-short.I-01",
+            "slug": "um",
+            "name": "Intent um",
+            "description": "It changes.",
+            "change": "modify",
+            "feature": "F-checkout",
+            "provability": "formal",
+            "source": {
+              "quote": "Change the checkout.",
+              "start": 0,
+              "end": 20
+            },
+            "replaces": [],
+            "status": "proposed",
+            "approvals": []
+          }
+        ],
+        "features": [
+          {
+            "feature": "F-checkout",
+            "slug": "checkout",
+            "change": "modify",
+            "name": "Checkout",
+            "before": "What checkout does.",
+            "after": "New.",
+            "intents": [
+              "P-short.I-01",
+              "P-short.I-02",
+              "P-short.I-03"
+            ]
+          }
+        ],
+        "decisions": [],
+        "threads": [],
+        "notPromised": [],
+        "policy": {
+          "approvals": 1,
+          "submitterCanApprove": true
+        },
+        "proofs": [
+          {
+            "id": "P-1.F-checkout",
+            "name": "Prova 1",
+            "intent": "P-short.I-01",
+            "feature": "F-checkout"
+          }
+        ],
+        "supersedes": [],
+        "lastRun": {
+          "ok": false,
+          "outcomes": [
+            {
+              "proof": "P-1.F-checkout",
+              "role": "proposal",
+              "feature": "F-checkout",
+              "verdict": "proved",
+              "passed": true
+            },
+            {
+              "proof": "P-old.F-checkout",
+              "role": "regression",
+              "feature": "F-checkout",
+              "verdict": "violated",
+              "passed": false,
+              "counterexample": {
+                "input": {
+                  "subtotal": 100,
+                  "note": "<b>"
+                },
+                "output": {
+                  "fee": 15
+                }
+              }
+            }
+          ],
+          "regressions": [],
+          "replacedStillPass": []
+        }
+      },
+      "language": "en-US",
+      "markdown": "# Resumo curto\n❌ Failed\n\n## Problem\nO recibo era longo.\n\n## What changed\n**Intent um**\n- ✅ Prova 1\n\n**Other changes' proofs**\n- ❌ O pedido antigo continua: `{\"subtotal\":100,\"note\":\"<b>\"}` → `{\"fee\":15}`\n"
+    },
+    {
+      "name": "a regression not run",
+      "proposal": {
+        "lastro": "proposal/v1",
+        "id": "P-short",
+        "slug": "short",
+        "name": "Resumo curto",
+        "description": "A change.",
+        "problem": {
+          "text": "O recibo era longo."
+        },
+        "status": "open",
+        "submittedBy": "ana",
+        "prose": "Change the checkout.",
+        "baseline": "sha256:f8587fa58b85bcde17f9b33654c93e2ea5380148264e73bc4445e6551804575b",
+        "intents": [
+          {
+            "id": "P-short.I-01",
+            "slug": "um",
+            "name": "Intent um",
+            "description": "It changes.",
+            "change": "modify",
+            "feature": "F-checkout",
+            "provability": "formal",
+            "source": {
+              "quote": "Change the checkout.",
+              "start": 0,
+              "end": 20
+            },
+            "replaces": [],
+            "status": "proposed",
+            "approvals": []
+          }
+        ],
+        "features": [
+          {
+            "feature": "F-checkout",
+            "slug": "checkout",
+            "change": "modify",
+            "name": "Checkout",
+            "before": "What checkout does.",
+            "after": "New.",
+            "intents": [
+              "P-short.I-01",
+              "P-short.I-02",
+              "P-short.I-03"
+            ]
+          }
+        ],
+        "decisions": [],
+        "threads": [],
+        "notPromised": [],
+        "policy": {
+          "approvals": 1,
+          "submitterCanApprove": true
+        },
+        "proofs": [
+          {
+            "id": "P-1.F-checkout",
+            "name": "Prova 1",
+            "intent": "P-short.I-01",
+            "feature": "F-checkout"
+          }
+        ],
+        "supersedes": [],
+        "lastRun": {
+          "ok": false,
+          "outcomes": [
+            {
+              "proof": "P-1.F-checkout",
+              "role": "proposal",
+              "feature": "F-checkout",
+              "verdict": "proved",
+              "passed": true
+            },
+            {
+              "proof": "P-old.F-checkout",
+              "role": "regression",
+              "feature": "F-checkout",
+              "verdict": "not-run",
+              "passed": false,
+              "note": "setup: go is not on PATH"
+            }
+          ],
+          "regressions": [],
+          "replacedStillPass": []
+        }
+      },
+      "language": "pt-BR",
+      "markdown": "# Resumo curto\n🟡 Provado em parte\n\n## Problema\nO recibo era longo.\n\n## O que mudou\n**Intent um**\n- ✅ Prova 1\n\n**Provas de outras mudanças**\n- ⏳ O pedido antigo continua: setup: go is not on PATH\n"
+    },
+    {
+      "name": "a waived regression",
+      "proposal": {
+        "lastro": "proposal/v1",
+        "id": "P-short",
+        "slug": "short",
+        "name": "Resumo curto",
+        "description": "A change.",
+        "problem": {
+          "text": "O recibo era longo."
+        },
+        "status": "open",
+        "submittedBy": "ana",
+        "prose": "Change the checkout.",
+        "baseline": "sha256:f8587fa58b85bcde17f9b33654c93e2ea5380148264e73bc4445e6551804575b",
+        "intents": [
+          {
+            "id": "P-short.I-01",
+            "slug": "um",
+            "name": "Intent um",
+            "description": "It changes.",
+            "change": "modify",
+            "feature": "F-checkout",
+            "provability": "formal",
+            "source": {
+              "quote": "Change the checkout.",
+              "start": 0,
+              "end": 20
+            },
+            "replaces": [],
+            "status": "proposed",
+            "approvals": []
+          }
+        ],
+        "features": [
+          {
+            "feature": "F-checkout",
+            "slug": "checkout",
+            "change": "modify",
+            "name": "Checkout",
+            "before": "What checkout does.",
+            "after": "New.",
+            "intents": [
+              "P-short.I-01",
+              "P-short.I-02",
+              "P-short.I-03"
+            ]
+          }
+        ],
+        "decisions": [],
+        "threads": [],
+        "notPromised": [],
+        "policy": {
+          "approvals": 1,
+          "submitterCanApprove": true
+        },
+        "proofs": [
+          {
+            "id": "P-1.F-checkout",
+            "name": "Prova 1",
+            "intent": "P-short.I-01",
+            "feature": "F-checkout"
+          }
+        ],
+        "supersedes": [],
+        "lastRun": {
+          "ok": false,
+          "outcomes": [
+            {
+              "proof": "P-1.F-checkout",
+              "role": "proposal",
+              "feature": "F-checkout",
+              "verdict": "proved",
+              "passed": true
+            },
+            {
+              "proof": "P-old.F-checkout",
+              "role": "regression",
+              "feature": "F-checkout",
+              "verdict": "not-run",
+              "passed": false,
+              "note": "setup: go is not on PATH"
+            }
+          ],
+          "regressions": [],
+          "replacedStillPass": []
+        },
+        "waivers": [
+          {
+            "proof": "P-old.F-checkout",
+            "by": "bruno",
+            "reason": "roda no CI",
+            "at": "2026-12-28T00:00:00.000Z"
+          }
+        ]
+      },
+      "language": "pt-BR",
+      "markdown": "# Resumo curto\n🟡 Provado em parte\n\n## Problema\nO recibo era longo.\n\n## O que mudou\n**Intent um**\n- ✅ Prova 1\n\n**Provas de outras mudanças**\n- ⏳ O pedido antigo continua: dispensada por bruno: roda no CI\n"
+    },
+    {
+      "name": "beyond proof, signed off",
+      "proposal": {
+        "lastro": "proposal/v1",
+        "id": "P-short",
+        "slug": "short",
+        "name": "Resumo curto",
+        "description": "A change.",
+        "problem": {
+          "text": "O recibo era longo."
+        },
+        "status": "open",
+        "submittedBy": "ana",
+        "prose": "Change the checkout.",
+        "baseline": "sha256:f8587fa58b85bcde17f9b33654c93e2ea5380148264e73bc4445e6551804575b",
+        "intents": [
+          {
+            "id": "P-short.I-01",
+            "slug": "um",
+            "name": "Intent um",
+            "description": "It changes.",
+            "change": "modify",
+            "feature": "F-checkout",
+            "provability": "formal",
+            "source": {
+              "quote": "Change the checkout.",
+              "start": 0,
+              "end": 20
+            },
+            "replaces": [],
+            "status": "proposed",
+            "approvals": []
+          },
+          {
+            "id": "P-short.I-02",
+            "slug": "dois",
+            "name": "Intent dois",
+            "description": "It changes.",
+            "change": "modify",
+            "feature": "F-checkout",
+            "provability": "beyond-proof",
+            "source": {
+              "quote": "Change the checkout.",
+              "start": 0,
+              "end": 20
+            },
+            "replaces": [],
+            "status": "proposed",
+            "approvals": [],
+            "beyondProofReason": "human-judgment"
+          }
+        ],
+        "features": [
+          {
+            "feature": "F-checkout",
+            "slug": "checkout",
+            "change": "modify",
+            "name": "Checkout",
+            "before": "What checkout does.",
+            "after": "New.",
+            "intents": [
+              "P-short.I-01",
+              "P-short.I-02",
+              "P-short.I-03"
+            ]
+          }
+        ],
+        "decisions": [],
+        "threads": [],
+        "notPromised": [],
+        "policy": {
+          "approvals": 1,
+          "submitterCanApprove": true
+        },
+        "proofs": [
+          {
+            "id": "P-1.F-checkout",
+            "name": "Prova 1",
+            "intent": "P-short.I-01",
+            "feature": "F-checkout"
+          }
+        ],
+        "supersedes": [],
+        "lastRun": {
+          "ok": false,
+          "outcomes": [
+            {
+              "proof": "P-1.F-checkout",
+              "role": "proposal",
+              "feature": "F-checkout",
+              "verdict": "proved",
+              "passed": true
+            }
+          ],
+          "regressions": [],
+          "replacedStillPass": []
+        },
+        "signoffs": [
+          {
+            "intent": "P-short.I-02",
+            "by": "ana",
+            "verdict": "signed-off"
+          },
+          {
+            "intent": "P-short.I-02",
+            "by": "bia",
+            "verdict": "changes-requested"
+          }
+        ]
+      },
+      "language": "pt-BR",
+      "markdown": "# Resumo curto\n🟡 Provado em parte\n\n## Problema\nO recibo era longo.\n\n## O que mudou\n**Intent um**\n- ✅ Prova 1\n\n**Intent dois**\n- ⚪ não dá para provar: depende do julgamento de uma pessoa; aceito por ana\n"
+    },
+    {
+      "name": "beyond proof in English",
+      "proposal": {
+        "lastro": "proposal/v1",
+        "id": "P-short",
+        "slug": "short",
+        "name": "Resumo curto",
+        "description": "A change.",
+        "problem": {
+          "text": "O recibo era longo."
+        },
+        "status": "open",
+        "submittedBy": "ana",
+        "prose": "Change the checkout.",
+        "baseline": "sha256:f8587fa58b85bcde17f9b33654c93e2ea5380148264e73bc4445e6551804575b",
+        "intents": [
+          {
+            "id": "P-short.I-01",
+            "slug": "um",
+            "name": "Intent um",
+            "description": "It changes.",
+            "change": "modify",
+            "feature": "F-checkout",
+            "provability": "formal",
+            "source": {
+              "quote": "Change the checkout.",
+              "start": 0,
+              "end": 20
+            },
+            "replaces": [],
+            "status": "proposed",
+            "approvals": []
+          },
+          {
+            "id": "P-short.I-02",
+            "slug": "dois",
+            "name": "Intent dois",
+            "description": "It changes.",
+            "change": "modify",
+            "feature": "F-checkout",
+            "provability": "beyond-proof",
+            "source": {
+              "quote": "Change the checkout.",
+              "start": 0,
+              "end": 20
+            },
+            "replaces": [],
+            "status": "proposed",
+            "approvals": [],
+            "beyondProofReason": "human-judgment"
+          }
+        ],
+        "features": [
+          {
+            "feature": "F-checkout",
+            "slug": "checkout",
+            "change": "modify",
+            "name": "Checkout",
+            "before": "What checkout does.",
+            "after": "New.",
+            "intents": [
+              "P-short.I-01",
+              "P-short.I-02",
+              "P-short.I-03"
+            ]
+          }
+        ],
+        "decisions": [],
+        "threads": [],
+        "notPromised": [],
+        "policy": {
+          "approvals": 1,
+          "submitterCanApprove": true
+        },
+        "proofs": [
+          {
+            "id": "P-1.F-checkout",
+            "name": "Prova 1",
+            "intent": "P-short.I-01",
+            "feature": "F-checkout"
+          }
+        ],
+        "supersedes": [],
+        "lastRun": {
+          "ok": false,
+          "outcomes": [
+            {
+              "proof": "P-1.F-checkout",
+              "role": "proposal",
+              "feature": "F-checkout",
+              "verdict": "proved",
+              "passed": true
+            }
+          ],
+          "regressions": [],
+          "replacedStillPass": []
+        },
+        "signoffs": [
+          {
+            "intent": "P-short.I-02",
+            "by": "ana",
+            "verdict": "signed-off"
+          },
+          {
+            "intent": "P-short.I-02",
+            "by": "bia",
+            "verdict": "changes-requested"
+          }
+        ]
+      },
+      "language": "en-US",
+      "markdown": "# Resumo curto\n🟡 Partly proved\n\n## Problem\nO recibo era longo.\n\n## What changed\n**Intent um**\n- ✅ Prova 1\n\n**Intent dois**\n- ⚪ cannot be proved: it needs a person's judgment; signed off by ana\n"
+    },
+    {
+      "name": "more than three proofs",
+      "proposal": {
+        "lastro": "proposal/v1",
+        "id": "P-short",
+        "slug": "short",
+        "name": "Resumo curto",
+        "description": "A change.",
+        "problem": {
+          "text": "O recibo era longo."
+        },
+        "status": "open",
+        "submittedBy": "ana",
+        "prose": "Change the checkout.",
+        "baseline": "sha256:f8587fa58b85bcde17f9b33654c93e2ea5380148264e73bc4445e6551804575b",
+        "intents": [
+          {
+            "id": "P-short.I-01",
+            "slug": "um",
+            "name": "Intent um",
+            "description": "It changes.",
+            "change": "modify",
+            "feature": "F-checkout",
+            "provability": "formal",
+            "source": {
+              "quote": "Change the checkout.",
+              "start": 0,
+              "end": 20
+            },
+            "replaces": [],
+            "status": "proposed",
+            "approvals": []
+          },
+          {
+            "id": "P-short.I-02",
+            "slug": "dois",
+            "name": "Intent dois",
+            "description": "It changes.",
+            "change": "modify",
+            "feature": "F-checkout",
+            "provability": "formal",
+            "source": {
+              "quote": "Change the checkout.",
+              "start": 0,
+              "end": 20
+            },
+            "replaces": [],
+            "status": "proposed",
+            "approvals": []
+          }
+        ],
+        "features": [
+          {
+            "feature": "F-checkout",
+            "slug": "checkout",
+            "change": "modify",
+            "name": "Checkout",
+            "before": "What checkout does.",
+            "after": "New.",
+            "intents": [
+              "P-short.I-01",
+              "P-short.I-02",
+              "P-short.I-03"
+            ]
+          }
+        ],
+        "decisions": [],
+        "threads": [],
+        "notPromised": [],
+        "policy": {
+          "approvals": 1,
+          "submitterCanApprove": true
+        },
+        "proofs": [
+          {
+            "id": "P-1.F-checkout",
+            "name": "Prova 1",
+            "intent": "P-short.I-01",
+            "feature": "F-checkout"
+          },
+          {
+            "id": "P-2.F-checkout",
+            "name": "Prova 2",
+            "intent": "P-short.I-01",
+            "feature": "F-checkout"
+          },
+          {
+            "id": "P-3.F-checkout",
+            "name": "Prova 3",
+            "intent": "P-short.I-01",
+            "feature": "F-checkout"
+          },
+          {
+            "id": "P-4.F-checkout",
+            "name": "Prova 4",
+            "intent": "P-short.I-01",
+            "feature": "F-checkout"
+          },
+          {
+            "id": "P-5.F-checkout",
+            "name": "Prova 5",
+            "intent": "P-short.I-01",
+            "feature": "F-checkout"
+          },
+          {
+            "id": "P-6.F-checkout",
+            "name": "Prova 6",
+            "intent": "P-short.I-02",
+            "feature": "F-checkout"
+          }
+        ],
+        "supersedes": [],
+        "lastRun": {
+          "ok": false,
+          "outcomes": [
+            {
+              "proof": "P-1.F-checkout",
+              "role": "proposal",
+              "feature": "F-checkout",
+              "verdict": "proved",
+              "passed": true
+            },
+            {
+              "proof": "P-2.F-checkout",
+              "role": "proposal",
+              "feature": "F-checkout",
+              "verdict": "proved",
+              "passed": true
+            },
+            {
+              "proof": "P-3.F-checkout",
+              "role": "proposal",
+              "feature": "F-checkout",
+              "verdict": "proved",
+              "passed": true
+            },
+            {
+              "proof": "P-4.F-checkout",
+              "role": "proposal",
+              "feature": "F-checkout",
+              "verdict": "proved",
+              "passed": true
+            },
+            {
+              "proof": "P-5.F-checkout",
+              "role": "proposal",
+              "feature": "F-checkout",
+              "verdict": "evidenced",
+              "passed": true
+            },
+            {
+              "proof": "P-6.F-checkout",
+              "role": "proposal",
+              "feature": "F-checkout",
+              "verdict": "proved",
+              "passed": true
+            }
+          ],
+          "regressions": [],
+          "replacedStillPass": []
+        }
+      },
+      "language": "pt-BR",
+      "markdown": "# Resumo curto\n🟡 Provado em parte\n\n## Problema\nO recibo era longo.\n\n## O que mudou\n**Intent um**\n- ✅ Prova 1\n- ✅ Prova 2\n- ✅ Prova 3\n- 🟡 Prova 5\n- e mais 1\n\n**Intent dois**\n- ✅ Prova 6\n"
+    },
+    {
+      "name": "a rejected intent",
+      "proposal": {
+        "lastro": "proposal/v1",
+        "id": "P-short",
+        "slug": "short",
+        "name": "Resumo curto",
+        "description": "A change.",
+        "problem": {
+          "text": "O recibo era longo."
+        },
+        "status": "open",
+        "submittedBy": "ana",
+        "prose": "Change the checkout.",
+        "baseline": "sha256:f8587fa58b85bcde17f9b33654c93e2ea5380148264e73bc4445e6551804575b",
+        "intents": [
+          {
+            "id": "P-short.I-01",
+            "slug": "um",
+            "name": "Intent um",
+            "description": "It changes.",
+            "change": "modify",
+            "feature": "F-checkout",
+            "provability": "formal",
+            "source": {
+              "quote": "Change the checkout.",
+              "start": 0,
+              "end": 20
+            },
+            "replaces": [],
+            "status": "proposed",
+            "approvals": []
+          },
+          {
+            "id": "P-short.I-02",
+            "slug": "dois",
+            "name": "Intent dois",
+            "description": "It changes.",
+            "change": "modify",
+            "feature": "F-checkout",
+            "provability": "formal",
+            "source": {
+              "quote": "Change the checkout.",
+              "start": 0,
+              "end": 20
+            },
+            "replaces": [],
+            "status": "rejected",
+            "approvals": []
+          }
+        ],
+        "features": [
+          {
+            "feature": "F-checkout",
+            "slug": "checkout",
+            "change": "modify",
+            "name": "Checkout",
+            "before": "What checkout does.",
+            "after": "New.",
+            "intents": [
+              "P-short.I-01",
+              "P-short.I-02",
+              "P-short.I-03"
+            ]
+          }
+        ],
+        "decisions": [],
+        "threads": [],
+        "notPromised": [],
+        "policy": {
+          "approvals": 1,
+          "submitterCanApprove": true
+        },
+        "proofs": [
+          {
+            "id": "P-1.F-checkout",
+            "name": "Prova 1",
+            "intent": "P-short.I-01",
+            "feature": "F-checkout"
+          }
+        ],
+        "supersedes": [],
+        "lastRun": {
+          "ok": false,
+          "outcomes": [
+            {
+              "proof": "P-1.F-checkout",
+              "role": "proposal",
+              "feature": "F-checkout",
+              "verdict": "proved",
+              "passed": true
+            }
+          ],
+          "regressions": [],
+          "replacedStillPass": []
+        }
+      },
+      "language": "pt-BR",
+      "markdown": "# Resumo curto\n✅ Provado\n\n## Problema\nO recibo era longo.\n\n## O que mudou\n**Intent um**\n- ✅ Prova 1\n"
+    },
+    {
+      "name": "before the first run",
+      "proposal": {
+        "lastro": "proposal/v1",
+        "id": "P-short",
+        "slug": "short",
+        "name": "Resumo curto",
+        "description": "A change.",
+        "problem": {
+          "text": "O recibo era longo."
+        },
+        "status": "open",
+        "submittedBy": "ana",
+        "prose": "Change the checkout.",
+        "baseline": "sha256:f8587fa58b85bcde17f9b33654c93e2ea5380148264e73bc4445e6551804575b",
+        "intents": [
+          {
+            "id": "P-short.I-01",
+            "slug": "um",
+            "name": "Intent um",
+            "description": "It changes.",
+            "change": "modify",
+            "feature": "F-checkout",
+            "provability": "formal",
+            "source": {
+              "quote": "Change the checkout.",
+              "start": 0,
+              "end": 20
+            },
+            "replaces": [],
+            "status": "proposed",
+            "approvals": []
+          },
+          {
+            "id": "P-short.I-02",
+            "slug": "dois",
+            "name": "Intent dois",
+            "description": "It changes.",
+            "change": "modify",
+            "feature": "F-checkout",
+            "provability": "formal",
+            "source": {
+              "quote": "Change the checkout.",
+              "start": 0,
+              "end": 20
+            },
+            "replaces": [],
+            "status": "rejected",
+            "approvals": []
+          },
+          {
+            "id": "P-short.I-03",
+            "slug": "tres",
+            "name": "Intent tres",
+            "description": "It changes.",
+            "change": "modify",
+            "feature": "F-checkout",
+            "provability": "formal",
+            "source": {
+              "quote": "Change the checkout.",
+              "start": 0,
+              "end": 20
+            },
+            "replaces": [],
+            "status": "proposed",
+            "approvals": []
+          }
+        ],
+        "features": [
+          {
+            "feature": "F-checkout",
+            "slug": "checkout",
+            "change": "modify",
+            "name": "Checkout",
+            "before": "What checkout does.",
+            "after": "New.",
+            "intents": [
+              "P-short.I-01",
+              "P-short.I-02",
+              "P-short.I-03"
+            ]
+          }
+        ],
+        "decisions": [],
+        "threads": [],
+        "notPromised": [],
+        "policy": {
+          "approvals": 1,
+          "submitterCanApprove": true
+        },
+        "proofs": [],
+        "supersedes": []
+      },
+      "language": "pt-BR",
+      "markdown": "# Resumo curto\n⏳ Não provado\n\n## Problema\nO recibo era longo.\n\n## O que muda\n**Intent um**\n\n**Intent tres**\n"
+    },
+    {
+      "name": "without a problem, unshipped language",
+      "proposal": {
+        "lastro": "proposal/v1",
+        "id": "P-short",
+        "slug": "short",
+        "name": "Resumo curto",
+        "description": "A change.",
+        "status": "open",
+        "submittedBy": "ana",
+        "prose": "Change the checkout.",
+        "baseline": "sha256:f8587fa58b85bcde17f9b33654c93e2ea5380148264e73bc4445e6551804575b",
+        "intents": [
+          {
+            "id": "P-short.I-01",
+            "slug": "um",
+            "name": "Intent um",
+            "description": "It changes.",
+            "change": "modify",
+            "feature": "F-checkout",
+            "provability": "formal",
+            "source": {
+              "quote": "Change the checkout.",
+              "start": 0,
+              "end": 20
+            },
+            "replaces": [],
+            "status": "proposed",
+            "approvals": []
+          }
+        ],
+        "features": [
+          {
+            "feature": "F-checkout",
+            "slug": "checkout",
+            "change": "modify",
+            "name": "Checkout",
+            "before": "What checkout does.",
+            "after": "New.",
+            "intents": [
+              "P-short.I-01",
+              "P-short.I-02",
+              "P-short.I-03"
+            ]
+          }
+        ],
+        "decisions": [],
+        "threads": [],
+        "notPromised": [],
+        "policy": {
+          "approvals": 1,
+          "submitterCanApprove": true
+        },
+        "proofs": [
+          {
+            "id": "P-1.F-checkout",
+            "name": "Prova 1",
+            "intent": "P-short.I-01",
+            "feature": "F-checkout"
+          }
+        ],
+        "supersedes": [],
+        "lastRun": {
+          "ok": false,
+          "outcomes": [
+            {
+              "proof": "P-1.F-checkout",
+              "role": "proposal",
+              "feature": "F-checkout",
+              "verdict": "proved",
+              "passed": true
+            }
+          ],
+          "regressions": [],
+          "replacedStillPass": []
+        }
+      },
+      "language": "fr-FR",
+      "markdown": "# Resumo curto\n✅ Proved\n\n## What changed\n**Intent um**\n- ✅ Prova 1\n"
+    },
+    {
+      "name": "engines disagree",
+      "proposal": {
+        "lastro": "proposal/v1",
+        "id": "P-short",
+        "slug": "short",
+        "name": "Resumo curto",
+        "description": "A change.",
+        "problem": {
+          "text": "O recibo era longo."
+        },
+        "status": "open",
+        "submittedBy": "ana",
+        "prose": "Change the checkout.",
+        "baseline": "sha256:f8587fa58b85bcde17f9b33654c93e2ea5380148264e73bc4445e6551804575b",
+        "intents": [
+          {
+            "id": "P-short.I-01",
+            "slug": "um",
+            "name": "Intent um",
+            "description": "It changes.",
+            "change": "modify",
+            "feature": "F-checkout",
+            "provability": "formal",
+            "source": {
+              "quote": "Change the checkout.",
+              "start": 0,
+              "end": 20
+            },
+            "replaces": [],
+            "status": "proposed",
+            "approvals": []
+          }
+        ],
+        "features": [
+          {
+            "feature": "F-checkout",
+            "slug": "checkout",
+            "change": "modify",
+            "name": "Checkout",
+            "before": "What checkout does.",
+            "after": "New.",
+            "intents": [
+              "P-short.I-01",
+              "P-short.I-02",
+              "P-short.I-03"
+            ]
+          }
+        ],
+        "decisions": [],
+        "threads": [],
+        "notPromised": [],
+        "policy": {
+          "approvals": 1,
+          "submitterCanApprove": true
+        },
+        "proofs": [
+          {
+            "id": "P-1.F-checkout",
+            "name": "Prova 1",
+            "intent": "P-short.I-01",
+            "feature": "F-checkout"
+          }
+        ],
+        "supersedes": [],
+        "lastRun": {
+          "ok": false,
+          "outcomes": [
+            {
+              "proof": "P-1.F-checkout",
+              "role": "proposal",
+              "feature": "F-checkout",
+              "verdict": "proved",
+              "passed": true
+            }
+          ],
+          "regressions": [],
+          "replacedStillPass": [],
+          "enginesAgree": false
+        }
+      },
+      "language": "pt-BR",
+      "markdown": "# Resumo curto\n❌ Falhou\n\n## Problema\nO recibo era longo.\n\n## O que mudou\n**Intent um**\n- ✅ Prova 1\n\n❌ Os dois provadores discordam\n"
+    },
+    {
+      "name": "Markdown in the texts",
+      "proposal": {
+        "lastro": "proposal/v1",
+        "id": "P-short",
+        "slug": "short",
+        "name": "Resumo curto",
+        "description": "A change.",
+        "problem": {
+          "text": "Linha um\r\n\n# linha *dois* <br>"
+        },
+        "status": "open",
+        "submittedBy": "ana",
+        "prose": "Change the checkout.",
+        "baseline": "sha256:f8587fa58b85bcde17f9b33654c93e2ea5380148264e73bc4445e6551804575b",
+        "intents": [
+          {
+            "id": "P-short.I-01",
+            "slug": "um",
+            "name": "Intent um",
+            "description": "It changes.",
+            "change": "modify",
+            "feature": "F-checkout",
+            "provability": "formal",
+            "source": {
+              "quote": "Change the checkout.",
+              "start": 0,
+              "end": 20
+            },
+            "replaces": [],
+            "status": "proposed",
+            "approvals": []
+          }
+        ],
+        "features": [
+          {
+            "feature": "F-checkout",
+            "slug": "checkout",
+            "change": "modify",
+            "name": "Checkout",
+            "before": "What checkout does.",
+            "after": "New.",
+            "intents": [
+              "P-short.I-01",
+              "P-short.I-02",
+              "P-short.I-03"
+            ]
+          }
+        ],
+        "decisions": [],
+        "threads": [],
+        "notPromised": [],
+        "policy": {
+          "approvals": 1,
+          "submitterCanApprove": true
+        },
+        "proofs": [
+          {
+            "id": "P-1.F-checkout",
+            "name": "Um *nome* com `a*b <x>` e <tag> ` solta",
+            "intent": "P-short.I-01",
+            "feature": "F-checkout"
+          }
+        ],
+        "supersedes": [],
+        "lastRun": {
+          "ok": false,
+          "outcomes": [
+            {
+              "proof": "P-1.F-checkout",
+              "role": "proposal",
+              "feature": "F-checkout",
+              "verdict": "proved",
+              "passed": true
+            }
+          ],
+          "regressions": [],
+          "replacedStillPass": []
+        }
+      },
+      "language": "pt-BR",
+      "markdown": "# Resumo curto\n✅ Provado\n\n## Problema\nLinha um # linha \\*dois\\* \\<br>\n\n## O que mudou\n**Intent um**\n- ✅ Um \\*nome\\* com `a*b <x>` e \\<tag> ` solta\n"
+    }
+  ]
+}

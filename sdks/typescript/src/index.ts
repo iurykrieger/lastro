@@ -81,7 +81,7 @@ export {
   proveProposal,
   readPolicy,
   regress,
-  renderProposalReceipt,
+  correctProblem,
   reviewProposal,
   runProofs,
   machinesAgree,
@@ -184,3 +184,6 @@ export { BUNDLE_FORMAT, buildBundle, checkBundle, bundleHash, bundleText, bundle
 export type { BundleFile, ProposalBundle, LocalFile } from "./bundle.js";
 export { draftProposal, draftSlug, isMutable, isSealed, linkPullRequests, revisionOf, unapplyProposal, withRevision, PULL_REQUEST_STATES } from "./lifecycle.js";
 export type { AppliedFrom, PullRequestLink, PullRequestState, Revision, RevisionIntent } from "./lifecycle.js";
+export { summarizeProposal, renderProposalSummary, SUMMARY_TEXTS } from "./summary.js";
+export type { ProposalSummary, SummaryIntent, SummaryMark, SummaryProof, SummaryStatus } from "./summary.js";
+export type { ProblemStatement } from "./proposal.js";

@@ -1,0 +1,27 @@
+{
+  "name": "su_carry",
+  "inputs": {
+    "reading": {
+      "type": "enum",
+      "values": [
+        "same",
+        "case-and-space",
+        "other",
+        "none"
+      ]
+    },
+    "corrected": {
+      "type": "bool"
+    }
+  },
+  "outputs": {
+    "text": {
+      "type": "enum",
+      "values": [
+        "first",
+        "corrected",
+        "new"
+      ]
+    }
+  }
+}

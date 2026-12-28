@@ -1,0 +1,39 @@
+{
+  "name": "su_correct",
+  "inputs": {
+    "status": {
+      "type": "enum",
+      "values": [
+        "open",
+        "approved",
+        "proved",
+        "applied"
+      ]
+    },
+    "text": {
+      "type": "enum",
+      "values": [
+        "new",
+        "blank"
+      ]
+    },
+    "via": {
+      "type": "enum",
+      "values": [
+        "sdk",
+        "cli"
+      ]
+    }
+  },
+  "outputs": {
+    "accepted": {
+      "type": "bool"
+    },
+    "recorded": {
+      "type": "bool"
+    },
+    "reviewKept": {
+      "type": "bool"
+    }
+  }
+}

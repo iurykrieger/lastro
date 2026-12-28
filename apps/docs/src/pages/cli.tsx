@@ -271,7 +271,7 @@ $ lastro review P-shipping-fee --as ana recombine F-charge-shipping "keep the wo
       <P>
         Writes the proposal as one document to publish, for any agent, script or CI: Lastro publishes nothing itself. The document is Markdown: where the proposal
         is, the open decisions with their options, and every intent, in any state, with what it changes before and after, the proofs it replaces, its
-        demonstrations and, once they are derived, its own proofs with their result. The title of each intent is the link that opens it in the review app.
+        demonstrations and, once they are derived, its own proofs with their result: ✅ passed, ❌ failed, ⚠️ not run yet, or not on this machine. The title of each intent is the link that opens it in the review app.
       </P>
       <Code
         lang="bash"

@@ -101,11 +101,12 @@ export async function shareDocumentState({ proof, decision, replaces }) {
     const made = await writeShare(ws, q, LOCAL);
     const text = read(root, made);
     const own = sectionOf(text, 1);
-    const said = own.match(/^- It is free: (.*)$/m)?.[1];
+    const said = own.match(/^- (\S+) It is free(.*)$/m);
+    const mark = { "✅": "passed", "❌": "failed", "⚠️ (waiting for a run)": "waiting" };
     return {
       documents: readdirSync(join(root, dirname(made.document))).filter((f) => f.endsWith(".md")).length,
       situation: /^\*\*Where it is:\*\* (proposed|in review) · 0 of 3 intents approved · /m.test(text),
-      result: said === undefined ? (own.includes("**Proofs**") ? "waiting" : "absent") : said === "waiting for a run" ? "waiting" : said,
+      result: said ? (mark[said[1] + said[2]] ?? `unknown mark ${said[0]}`) : own.includes("**Proofs**") ? "unknown: no mark" : "absent",
       decisionShown: text.includes("Which day it starts") && text.includes("- Monday (recommended)") && text.includes("- Friday"),
       replacedShown: own.includes("Replaces these proofs: P-old-fee.F-charge"),
     };

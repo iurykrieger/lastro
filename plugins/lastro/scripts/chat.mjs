@@ -49,7 +49,7 @@ function documentKey(ws, p) {
       p.name, p.description, p.status, !!p.lastRun,
       (p.decisions ?? []).map((d) => [textKey(d), d.chosen ?? null]),
       p.intents.map((i) => [textKey(i), i.status]),
-      (p.proofs ?? []).map((x) => [x.id, x.name, x.intent, x.status]),
+      (p.proofs ?? []).map((x) => [x.id, x.name, x.intent, x.status, x.verdict === "not-run"]),
       (p.unexpected ?? []).map((u) => [u.id, u.acceptedBy]),
       contentKey(ws, demonstrations(ws, p).filter((d) => d.status === "built")),
     ]),

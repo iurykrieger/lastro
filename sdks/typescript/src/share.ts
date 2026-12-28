@@ -5,7 +5,7 @@
  */
 import { mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
-import { ProposalError, affectsOf, proposalStage, type FeatureChange, type Proposal, type ProposalIntent } from "./proposal.js";
+import { ProposalError, affectsOf, proposalStage, type FeatureChange, type ProofEntry, type Proposal, type ProposalIntent } from "./proposal.js";
 import type { Demonstration } from "./demonstrate.js";
 import { featureDiff } from "./sentences.js";
 import type { Workspace } from "./workspace.js";
@@ -40,7 +40,7 @@ const TEXTS = {
     unexpected: "Unexpected change", input: "input", status: { proposed: "waiting for review", approved: "approved", amended: "amended", rejected: "rejected", applied: "applied" },
     allOnly: "The links in this document open only on this computer.", situation: "Where it is", stages: { draft: "draft", proposed: "proposed", "in-review": "in review", implementing: "implementing", testing: "testing", done: "done" }, closed: "closed",
     approvedOf: (n: number, of: number) => `${n} of ${of} intents approved`, noProofs: "proofs not derived yet", passedOf: (n: number, of: number) => `${n} of ${of} proofs passed`,
-    decisions: "Open decisions", recommended: "recommended", intents: "Intents", proofs: "Proofs", result: { pending: "waiting for a run", passed: "passed", failed: "failed" }, video: "video", noImages: "Images missing",
+    decisions: "Open decisions", recommended: "recommended", intents: "Intents", proofs: "Proofs", pending: "waiting for a run", notRun: "did not run on this machine", video: "video", noImages: "Images missing",
     noBrowser: "no Chrome, Edge or Chromium was found on this machine", missed: (n: number) => `the browser could not draw ${n} of them`,
   },
   "pt-BR": {
@@ -48,7 +48,7 @@ const TEXTS = {
     unexpected: "Mudança inesperada", input: "entrada", status: { proposed: "esperando revisão", approved: "aprovada", amended: "emendada", rejected: "rejeitada", applied: "aplicada" },
     allOnly: "Os links deste documento só abrem neste computador.", situation: "Situação", stages: { draft: "rascunho", proposed: "proposta", "in-review": "em revisão", implementing: "em implementação", testing: "em teste", done: "concluída" }, closed: "fechada",
     approvedOf: (n: number, of: number) => `${n} de ${of} intents aprovadas`, noProofs: "provas ainda não derivadas", passedOf: (n: number, of: number) => `${n} de ${of} provas passaram`,
-    decisions: "Decisões abertas", recommended: "recomendada", intents: "Intents", proofs: "Provas", result: { pending: "esperando uma rodada", passed: "passou", failed: "falhou" }, video: "vídeo", noImages: "Faltam imagens",
+    decisions: "Decisões abertas", recommended: "recomendada", intents: "Intents", proofs: "Provas", pending: "esperando uma rodada", notRun: "não rodou nesta máquina", video: "vídeo", noImages: "Faltam imagens",
     noBrowser: "nenhum Chrome, Edge ou Chromium foi encontrado nesta máquina", missed: (n: number) => `o navegador não conseguiu desenhar ${n} delas`,
   },
 };
@@ -148,6 +148,10 @@ const html = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").repla
 const plain = (s: string) => s.replace(/(`[^`]*`)|</g, (_, code) => code ?? "&lt;");
 const label = (s: string) => plain(s).replace(/[\\[\]]/g, "\\$&");
 
+/** A proof with its result as a mark: ✅ passed, ❌ failed, ⚠️ nothing known yet, and why. */
+const resultOf = (x: ProofEntry, t: (typeof TEXTS)["en-US"]) =>
+  x.status === "passed" ? `✅ ${plain(x.name)}` : x.status === "pending" ? `⚠️ ${plain(x.name)} (${t.pending})` : x.verdict === "not-run" ? `⚠️ ${plain(x.name)} (${t.notRun})` : `❌ ${plain(x.name)}`;
+
 /** Writes the proposal's one document into `.lastro/share/<P>/`, over the previous one. */
 async function writeDocument(ws: Workspace, p: Proposal, base: ShareLink, draw?: DrawDemonstration, why: () => string | undefined = () => undefined): Promise<ShareDocument> {
   const root = dirname(resolve(ws.dir));
@@ -176,7 +180,7 @@ async function writeDocument(ws: Workspace, p: Proposal, base: ShareLink, draw?:
       intents.push("", "</details>");
     }
     const proofs = p.proofs.filter((x) => x.intent === it.id);
-    if (proofs.length) intents.push("", `**${t.proofs}**`, "", ...proofs.map((x) => `- ${plain(x.name)}: ${t.result[x.status]}`));
+    if (proofs.length) intents.push("", `**${t.proofs}**`, "", ...proofs.map((x) => `- ${resultOf(x, t)}`));
   }
   const stage = proposalStage(p);
   const kept = p.intents.filter((i) => i.status !== "rejected");

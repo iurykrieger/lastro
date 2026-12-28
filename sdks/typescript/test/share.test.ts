@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { approveProposal, approvesEverything, isProposalApproved, carryProposalReview, citesItem, proposalFromExtraction, reviewProposal, recordChatAnswer, type ProposeOut } from "../src/index.js";
+import { approveProposal, approvesEverything, isProposalApproved, carryProposalReview, citesItem, proposalFromExtraction, reviewProposal, recordChatAnswer, type ProofEntry, type ProposeOut } from "../src/index.js";
 import { recordDocument, shareBase, shareDocument } from "../src/share.js";
 import { openWorkspace } from "../src/workspace.js";
 import { findBrowser } from "../src/ui/capture.js";
@@ -67,14 +67,17 @@ test("share: the document's address is kept outside the reviewed core, and must 
   assert.throws(() => recordDocument(p, "file:///c:/x"), /not an http/);
 });
 
-test("share: a <P> in the proposal's text stays text in the document", async () => {
+test("share: a <P> in the proposal's text stays text in the document, and each proof has the mark of its result", async () => {
   const root = mkdtempSync(join(tmpdir(), "lastro-share-"));
   try {
     const ws = openWorkspace(join(root, ".lastro"));
     const p = propose([["share", "Run share <P> or `share <P>`"]]);
+    const proof = (name: string, status: ProofEntry["status"], verdict?: ProofEntry["verdict"]) => ({ id: name, slug: name, name, description: "", intent: p.intents[0]!.id, feature: "F-charge", model: "m", subject: "m", check: {}, status, ...(verdict ? { verdict } : {}) }) as unknown as ProofEntry;
+    p.proofs = [proof("a", "passed", "proved"), proof("b", "failed", "violated"), proof("c", "failed", "not-run"), proof("d", "pending")];
     const { document, note } = await shareDocument(ws, p, shareBase("http://127.0.0.1:5170/", ""), async () => { throw new Error("no <display>"); });
     const text = readFileSync(join(root, document), "utf8");
     assert.match(text, /^### \[I-01 · Run share &lt;P> or `share <P>`\]\(/m);
+    assert.ok(text.includes("- ✅ a\n- ❌ b\n- ⚠️ c (did not run on this machine)\n- ⚠️ d (waiting for a run)\n"));
     assert.match(text, /^> Images missing: no &lt;display>$/m);
     assert.equal(note, "Images missing: no <display>");
   } finally {

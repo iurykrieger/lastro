@@ -223,7 +223,7 @@ test("amending an intent keeps the extracted wording and counts as the amender's
 });
 
 test("decisions are answered, and threads are resolved only by their author or the submitter", async ({ page }) => {
-  await page.goto("#/proposals/P-002");
+  await page.goto("#/proposals/P-002/conversation");
   await reviewAs(page, "carla");
   const d = page.getByTestId("decision");
   await d.getByRole("radio", { name: /Round up/ }).click();
@@ -249,7 +249,7 @@ test("decisions are answered, and threads are resolved only by their author or t
 });
 
 test("once every intent, decision and thread is settled, the proposal is approved", async ({ page, browser }) => {
-  await page.goto("#/proposals/P-002");
+  await page.goto("#/proposals/P-002/conversation");
   await reviewAs(page, "bruno");
   await page.getByTestId("decision").getByRole("button", { name: "Answer" }).click();
   await page.locator('[data-thread="T1"]').getByRole("button", { name: "Resolve thread" }).click();
@@ -634,7 +634,7 @@ test.describe("project language (P-013)", () => {
 
   test("the header dropdown shows the current language, opens the others on click, and switches the project for every reviewer", async ({ page, browser }) => {
     const errors = watchErrors(page);
-    await page.goto("#/proposals/P-002");
+    await page.goto("#/proposals/P-002/conversation");
     const trigger = languageTrigger(page);
     await expect(trigger).toHaveAccessibleName(/Project language: English \(US\)/);
     await expect(page.getByRole("menuitemradio")).toHaveCount(0);
@@ -735,7 +735,7 @@ test.describe("translate earlier texts (P-022)", () => {
     await mockTranslator(page);
     setLanguage("pt-BR");
     const before = snapshot();
-    await page.goto("#/proposals/P-002");
+    await page.goto("#/proposals/P-002/conversation");
     await expect(page.getByRole("heading", { level: 1 })).toContainText("Raise the free shipping threshold");
     await expect(page.getByTestId("translated-mark")).toHaveCount(0);
     const urls = watchRequests(page);
@@ -806,7 +806,7 @@ test.describe("translate earlier texts (P-022)", () => {
     await page.addInitScript(() => delete (window as { Translator?: unknown }).Translator);
     await page.route(/^(?!http:\/\/localhost:4176\/).*/, (r) => r.abort());
     setLanguage("pt-BR");
-    await page.goto("#/proposals/P-002");
+    await page.goto("#/proposals/P-002/conversation");
     await page.getByTestId("translate").filter({ visible: true }).first().click();
     await expect(page.getByTestId("translate-error").filter({ visible: true }).first()).toContainText("Não foi possível traduzir: the local translation model could not load", { timeout: 15_000 });
     await expect(page.getByRole("heading", { level: 1 })).not.toContainText("«");
@@ -851,9 +851,9 @@ test.describe("stages (P-017)", () => {
     // What each stage holds, and when the proposal entered it (from its stage log).
     await expect(node(page, "testing")).toContainText("2/4 proofs passing");
     await expect(node(page, "testing")).toContainText(/in progress · \w+ \d+/);
-    await page.goto("#/proposals/P-002");
+    await page.goto("#/proposals/P-002/conversation");
     await expect(node(page, "in-review")).toContainText("0 of 3 intents settled");
-    await page.goto("#/proposals/P-001");
+    await page.goto("#/proposals/P-001/conversation");
     await expect(node(page, "done")).toContainText("applied");
     // Done, once reached, has passed: every step and every line is green.
     expect(await looks(page)).toEqual(["passed", "passed", "passed", "passed", "passed"]);
@@ -861,30 +861,30 @@ test.describe("stages (P-017)", () => {
     expect(errors).toEqual([]);
   });
 
-  test("selecting a stage opens the review, the proofs or the receipt", async ({ page }) => {
-    await page.goto("#/proposals/P-003");
+  test("selecting a stage opens the review, the proofs or the summary", async ({ page }) => {
+    await page.goto("#/proposals/P-003/conversation");
     await node(page, "in-review").getByRole("button").first().click();
     await expect(page).toHaveURL(/#\/proposals\/P-003\/features$/);
     // The stages are in the Conversation's sidebar (P-conversation I-10).
-    await page.goto("#/proposals/P-003");
+    await page.goto("#/proposals/P-003/conversation");
     await node(page, "testing").getByRole("button").first().click();
     await expect(page).toHaveURL(/#\/proposals\/P-003\/proofs$/);
     await expect(page.getByTestId("proofs-intent")).toBeVisible();
-    await page.goto("#/proposals/P-001");
+    await page.goto("#/proposals/P-001/conversation");
     await node(page, "done").getByRole("button").first().click();
-    await expect(page).toHaveURL(/#\/proposals\/P-001\/receipt$/);
-    await expect(page.getByTestId("receipt")).toContainText("Receipt: P-001 Free shipping");
+    await expect(page).toHaveURL(/#\/proposals\/P-001\/summary$/);
+    await expect(page.getByTestId("summary")).toBeVisible();
   });
 
   test("a proposal sent back to review shows the step back", async ({ page }) => {
-    await page.goto("#/proposals/P-006");
+    await page.goto("#/proposals/P-006/conversation");
     await expect(node(page, "in-review")).toHaveAttribute("data-state", "current");
     // The step back is noted on the stage the proposal came back to.
     await expect(node(page, "in-review").getByTestId("stage-back")).toHaveText(/^Sent back from Testing on .+: intents need review again\.$/);
   });
 
   test("an intent rejected while the proofs run sends the proposal back to In review, live, and the step is logged", async ({ page }) => {
-    await page.goto("#/proposals/P-003");
+    await page.goto("#/proposals/P-003/conversation");
     await expect(node(page, "testing")).toHaveAttribute("data-state", "current");
     await expect(page.getByTestId("stage-back")).toHaveCount(0);
     // What `lastro review P-003 --as carla reject I-02 ...` does, through the SDK and its workspace.
@@ -897,7 +897,7 @@ test.describe("stages (P-017)", () => {
   });
 
   test("a closed proposal shows the stage it reached and that it was closed there", async ({ page }) => {
-    await page.goto("#/proposals/P-007");
+    await page.goto("#/proposals/P-007/conversation");
     await expect(page.getByTestId("stage-steps")).toHaveAttribute("data-closed", "true");
     await expect(node(page, "testing")).toHaveAttribute("data-state", "current");
     await expect(node(page, "testing")).toContainText("closed here");

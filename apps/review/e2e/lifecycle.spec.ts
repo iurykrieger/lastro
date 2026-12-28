@@ -46,7 +46,7 @@ test("draft-label-and-count: the list labels a draft Draft, iterating and the st
 });
 
 test("draft-page: a draft shows its prose, says it is not ready for review and has no review action", async ({ page }) => {
-  await page.goto("#/proposals/P-008");
+  await page.goto("#/proposals/P-008/conversation");
   await expect(page.getByTestId("draft-page")).toBeVisible();
   await expect(page.getByTestId("draft-note")).toContainText("Not ready for review yet");
   await expect(page.getByTestId("draft-prose")).toContainText("Maybe gift wrapping costs 5");
@@ -57,7 +57,7 @@ test("draft-page: a draft shows its prose, says it is not ready for review and h
 });
 
 test("revisions-panel: the page names the current revision and lists each revision with date, submitter and intents", async ({ page }) => {
-  await page.goto("#/proposals/P-002");
+  await page.goto("#/proposals/P-002/conversation");
   await expect(page.getByTestId("proposal-revision")).toHaveText("Revision 2");
   await page.getByRole("tab", { name: /Revisions/ }).click();
   const revs = page.getByTestId("revision");
@@ -93,7 +93,7 @@ test("new-in-revision: the intents the latest revision added or changed are mark
 });
 
 test("pull-requests: the linked pull requests in stack order with their states, and whether the proposal is mutable or sealed", async ({ page }) => {
-  await page.goto("#/proposals/P-002");
+  await page.goto("#/proposals/P-002/conversation");
   const stack = page.getByTestId("pr-stack");
   const prs = stack.getByTestId("pr");
   await expect(prs).toHaveCount(2);

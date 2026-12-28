@@ -64,13 +64,13 @@ test("an intent's view holds its sentence, demonstrations and review; its proofs
 // on a wide screen and above it below 1024 px.
 test("the review card is the Conversation's sidebar: beside the timeline when wide, above it when narrow", async ({ page }) => {
   for (const width of [1280, 1920]) {
-    await at(page, width, "#/proposals/P-002");
+    await at(page, width, "#/proposals/P-002/conversation");
     const card = (await page.getByTestId("conversation-sidebar").boundingBox())!;
     const timeline = (await page.getByTestId("timeline").boundingBox())!;
     expect(card.x, `${width}`).toBeGreaterThan(timeline.x + timeline.width - 1);
     await expect(page.getByTestId("proposal-header").getByTestId("review-box")).toHaveCount(0);
   }
-  await at(page, 390, "#/proposals/P-002");
+  await at(page, 390, "#/proposals/P-002/conversation");
   const card = (await page.getByTestId("conversation-sidebar").boundingBox())!;
   const timeline = (await page.getByTestId("timeline").boundingBox())!;
   expect(card.y + card.height).toBeLessThanOrEqual(timeline.y + 1);
@@ -138,7 +138,7 @@ test("the border between the side menu and the content can be dragged, and its w
 });
 
 test("prose keeps a line length of about 75 characters, whatever the column's width", async ({ page }) => {
-  await at(page, 1920, "#/proposals/P-002");
+  await at(page, 1920, "#/proposals/P-002/conversation");
   const checks = await page.evaluate(() => {
     // The Conversation's prose uses its card's whole width (P-conversation I-11); the header's description keeps the measure.
     const els = [document.querySelector("header .measure")].filter(Boolean) as HTMLElement[];

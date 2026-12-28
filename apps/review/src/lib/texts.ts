@@ -13,6 +13,7 @@ export function proposalTexts(p: Proposal, features: Feature[] = []): SourceText
   const out: SourceText[] = [
     { text: p.name, from },
     { text: p.description, from },
+    ...(p.problem ? [{ text: p.problem.text, from }] : []),
     { text: p.prose, from },
     ...p.notPromised.map((text) => ({ text, from })),
   ];

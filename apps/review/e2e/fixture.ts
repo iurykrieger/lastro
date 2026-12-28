@@ -129,6 +129,7 @@ export function proposals(): Proposal[] {
     slug: "raise-free-shipping-threshold",
     name: "Raise the free shipping threshold",
     description: "Free shipping starts at 150, express is never free, and the checkout shows a shipping estimate.",
+    problem: { text: "The free shipping threshold of 100 loses money, and customers only learn the fee when they pay." },
     status: "open",
     submittedBy: "ana",
     prose: PROSE,
@@ -738,7 +739,6 @@ export function resetWorkspace() {
   writeJson(join(WORK_DIR, "demonstrations", "setup.json"), DEMO_SETUP);
   writeFileSync(join(WORK_DIR, "proposals", "P-003.runs.jsonl"), provingRuns().map((r) => JSON.stringify(r)).join("\n") + "\n");
   for (const [name, log] of Object.entries(stageLogs())) writeFileSync(join(WORK_DIR, "proposals", `${name}.stages.jsonl`), log.map((r) => JSON.stringify(r)).join("\n") + "\n");
-  writeFileSync(join(WORK_DIR, "proposals", "P-001.receipt.md"), "# Receipt: P-001 Free shipping\n\nStatus: **applied**\n\nEvery proof passed.\n");
 }
 
 /**

@@ -195,7 +195,8 @@ function CouldNotBuild({ p, d, set, setup }: { p: Proposal; d: Demonstration; se
   );
 }
 
-function Built({ d }: { d: Demonstration }) {
+/** A built demonstration in its views. `untitled` where the title is already on the page (the summary's tabs). */
+export function Built({ d, untitled }: { d: Demonstration; untitled?: boolean }) {
   const modes = VIEWS[d.kind];
   const [mode, setMode] = useState<DemoView>(modes[0]!);
   const [open, setOpen] = useState(false);
@@ -205,7 +206,7 @@ function Built({ d }: { d: Demonstration }) {
   return (
     <div className="grid gap-2" data-testid="demo-built">
       <div className="flex flex-wrap items-center gap-2">
-        <span className="min-w-0 flex-1 text-sm font-medium">{d.title}</span>
+        <span className="min-w-0 flex-1 text-sm font-medium">{untitled ? null : d.title}</span>
         {explorable && (
           <Button size="sm" variant="outline" onClick={() => setOpen(true)} data-testid="demo-explore">
             <Expand aria-hidden /> {t("Explore")}

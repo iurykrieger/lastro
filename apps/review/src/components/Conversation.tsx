@@ -276,7 +276,6 @@ export function Conversation({ p }: { p: Proposal }) {
   const turns = data?.transcripts?.[p.id] ?? [];
   const runs = data?.runs?.[p.id] ?? [];
   const log = data?.stages?.[p.id] ?? [];
-  const receipt = data?.receipts?.[p.id];
   const set = data?.demonstrations?.[p.id];
   const stages = stagesOf(p, log, runs);
   const people = useMemo(() => reviewActions(p), [p]);
@@ -391,7 +390,7 @@ export function Conversation({ p }: { p: Proposal }) {
         </Item>
       </ol>
       <aside className="order-first grid gap-4 rounded-xl border bg-card p-4 lg:sticky lg:top-[4.5rem] lg:order-none lg:max-h-[calc(100vh-5.5rem)] lg:overflow-y-auto" aria-label={t("About this proposal")} data-testid="conversation-sidebar">
-        <ReviewBox p={p} stages={stages} onSelect={(s) => (location.hash = href(stageTarget(p, s, !!receipt)))} />
+        <ReviewBox p={p} stages={stages} onSelect={(s) => (location.hash = href(stageTarget(p, s)))} />
         <Separator data-testid="sidebar-divider" />
         <KindsSection p={p} />
         <Separator data-testid="sidebar-divider" />

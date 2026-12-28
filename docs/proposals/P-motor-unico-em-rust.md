@@ -33,9 +33,23 @@ Z3, cvc5 e Lean provam o modelo escrito em LSL, e não o código. Depois disso, 
 
 Z3, cvc5 e Lean são opcionais e são programas instalados na máquina. O motor usa os que encontra, e `.lastro.yaml` pode dizer o caminho de cada um ou desligá-lo. Quando uma prova precisaria de uma tecnologia que falta, o relatório diz qual falta e como instalar, e a prova segue para a próxima tecnologia. O motor em WASM não inicia programas: ele pede ao SDK que rode o programa e julga a resposta. No navegador, só a enumeração está disponível.
 
-## A LSL continua
+## A LSL continua e cresce
 
-As provas continuam escritas em LSL, e o motor traduz a LSL para SMT-LIB e para Lean. Quem revisa continua lendo as mesmas regras.
+As provas continuam escritas em LSL, e o motor traduz a LSL para SMT-LIB e para Lean. Quem revisa continua lendo uma linguagem só.
+
+A LSL ganha o que falta para usar bem essas tecnologias:
+
+- **Números**: divisão inteira e resto, e números decimais exatos, sem arredondamento. Dividir por zero é um erro, e não um valor.
+- **Textos**: tamanho, juntar, pegar um trecho, começa com, termina com e contém.
+- **Listas**: entradas e saídas podem ser listas de um tipo só, com tamanho máximo opcional, e a LSL lê o tamanho, um item e se um valor está na lista.
+- **Para todo e existe**: uma condição pode valer para todo item, ou para algum item, de uma lista ou de um intervalo de inteiros.
+- **Definições recursivas**: uma definição pode chamar a si mesma quando um argumento inteiro ou uma lista diminui a cada chamada, o que permite provas por indução.
+
+Uma lista com tamanho máximo e itens finitos é um domínio finito, e pode ser enumerada. Uma lista sem tamanho máximo, um texto livre e um decimal não são, e vão para as outras tecnologias.
+
+O motor Rust sabe avaliar toda construção da LSL sobre valores concretos. Quando uma tecnologia não sabe expressar uma construção, o motor passa para a próxima e diz no relatório qual construção foi. Uma construção nova só entra na LSL quando o motor sabe avaliá-la e traduzi-la para pelo menos uma tecnologia.
+
+As provas que já existem não mudam: a mesma expressão tem o mesmo hash e o mesmo veredito. A notação legível mostra as construções novas nos três SDKs.
 
 ## Perguntas em aberto
 
@@ -53,4 +67,5 @@ Hoje a conferência por dois motores independentes pega erros do próprio motor.
 - **I-04** add `F-choose-proof-technology`, modify `F-evidence-by-sampling` (proposed): Z3, cvc5 e Lean provam o modelo em LSL, não o código. O motor ainda compara o código com o modelo: se a comparação cobre todos os casos, a prova é provada; se só cabe em amostras, continua evidenciada, com a nota de que o modelo foi provado e por quem.
 - **I-05** add `F-choose-proof-technology`, modify `F-derive-proof-plan` (proposed): Quando a prova vai para o Lean 4, a IA que deriva as provas escreve a demonstração, e o núcleo do Lean a confere. Uma demonstração incompleta ou que acrescenta axiomas é recusada, então um erro da IA não vira prova.
 - **I-06** add `F-choose-proof-technology`, modify `F-configure-project` (proposed): São programas instalados na máquina; o motor usa os que encontra, e .lastro.yaml pode dizer o caminho de cada um ou desligá-lo. Se falta um, o relatório diz qual e como instalar, e a prova segue para o próximo. No navegador só há enumeração. Nenhum dos três está instalado neste computador hoje.
-- **I-07** modify `F-write-specs-in-lsl` (proposed): As provas continuam escritas em LSL, e quem revisa lê as mesmas regras. O motor traduz a LSL para SMT-LIB e para Lean. O Rattle fica de fora: ele verifica programas escritos em Rattle, e não código TypeScript, Go ou .NET que já existe.
+- **I-07** modify `F-write-specs-in-lsl` (proposed): As provas continuam escritas em LSL, e o motor as traduz para SMT-LIB (Z3 e cvc5) e para Lean. As provas que já existem mantêm o hash e o veredito. O Rattle fica de fora: ele só verifica programas escritos em Rattle.
+- **I-08** modify `F-write-specs-in-lsl`, modify `F-declare-proof-model`, modify `F-read-proofs-as-rules`, add `F-choose-proof-technology` (proposed): A LSL ganha divisão inteira, resto e decimais exatos; operações com textos; listas; condições para todo item ou para algum item; e definições recursivas. O motor avalia todas sobre valores concretos e, quando uma tecnologia não sabe expressar uma delas, passa para a próxima e diz qual foi. Uma construção nova só entra quando o motor sabe avaliá-la e traduzi-la para pelo menos uma tecnologia.

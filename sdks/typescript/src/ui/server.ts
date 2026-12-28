@@ -568,7 +568,8 @@ export function createReviewHandler(dir: string, opts: ReviewHandlerOptions = {}
         res.write(": connected\n\n");
         clients.add(res);
         // A wait that dies writes no file: the pages learn of it from this check, made only while one is open.
-        const now = () => JSON.stringify(readWake(dir));
+        // The write time counts too: a state that came and went between two checks may be on a page already.
+        const now = () => JSON.stringify([readWake(dir), statSync(join(dir, "plugin", "wake.json"), { throwIfNoEntry: false })?.mtimeMs]);
         wake ??= {
           was: now(),
           every: setInterval(() => {

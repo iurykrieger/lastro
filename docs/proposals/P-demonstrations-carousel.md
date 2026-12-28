@@ -1,7 +1,8 @@
 # Demonstrações do Resumo em carrossel
 
 Na aba Resumo, a seção Demonstrações tem uma aba por demonstração, com o título inteiro dela. Com títulos longos ou
-muitas demonstrações, a lista de abas passa da largura da página e esconde a maior parte delas.
+muitas demonstrações, a lista de abas passa da largura da página e esconde a maior parte delas. E a cada troca a página
+rola para cima, porque as demonstrações têm alturas diferentes.
 
 ## Uma demonstração por vez, com miniaturas no lugar das abas
 
@@ -16,6 +17,10 @@ No canto da seção ficam a posição, como 2 / 5, e os botões Anterior, deslig
 demonstração também trocam de uma para outra, menos onde o gesto já move algo, como no modo Deslizar. Com uma
 demonstração só, a posição, os botões e as miniaturas não aparecem.
 
+Trocar de demonstração, de qualquer uma dessas formas, não move a página: a faixa fica no mesmo lugar da tela, mesmo
+enquanto a próxima carrega ou quando ela é mais baixa. Para isso, a área da demonstração guarda a maior altura que já
+teve naquela largura de tela.
+
 Quando as miniaturas não cabem, só a faixa rola para o lado, nunca a página, nem no celular. A ordem não muda: a
 demonstração global de uma feature vem primeiro, depois as das intents. O visualizador de antes e depois e os seus modos
 continuam os mesmos, a seção continua sumindo quando não há nenhuma demonstração, e as abas por tipo da aba Mudanças não
@@ -25,4 +30,4 @@ mudam.
 
 ## Intents
 
-- **I-01** modify `F-demonstrate-each-intent` (proposed): As demonstrações do Resumo aparecem uma por vez. Miniaturas acima do título substituem as abas, e dá para passar de uma para outra pelos botões, pelas setas do teclado ou com o dedo. Só a faixa de miniaturas rola para o lado, nunca a página.
+- **I-01** modify `F-demonstrate-each-intent` (proposed): As demonstrações do Resumo aparecem uma por vez. Miniaturas acima do título substituem as abas, e dá para passar de uma para outra pelos botões, pelas setas do teclado ou com o dedo. Trocar não move a página, e só a faixa de miniaturas rola para o lado.

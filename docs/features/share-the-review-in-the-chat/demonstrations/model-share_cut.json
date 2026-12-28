@@ -1,0 +1,8 @@
+{
+  "model": "share_cut",
+  "fields": {
+    "in.height": "int[1..60]",
+    "out.drawn": "int[0..60]",
+    "out.notice": "bool"
+  }
+}

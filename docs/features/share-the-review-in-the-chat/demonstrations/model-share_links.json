@@ -1,0 +1,12 @@
+{
+  "model": "share_links",
+  "fields": {
+    "in.address": "enum[\"none\",\"origin\",\"path\"]",
+    "in.item": "enum[\"proposal\",\"intent\"]",
+    "in.server": "enum[\"hub\",\"ui\"]",
+    "out.loopback": "bool",
+    "out.opensItem": "bool",
+    "out.outside": "bool",
+    "out.warns": "bool"
+  }
+}

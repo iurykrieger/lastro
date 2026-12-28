@@ -22,6 +22,7 @@ import type { Line } from "@/lib/sentences";
 import { cn } from "@/lib/utils";
 import { INTENT_KIND_LABEL } from "@/lib/kinds";
 import { plural, t } from "@/lib/i18n";
+import { ChatAnswers } from "@/components/ChatAnswers";
 import { useTx } from "@/lib/translation";
 
 type Mode = "idle" | "amend" | "reject" | "changes";
@@ -199,6 +200,8 @@ export function IntentCard({
             })}
           </div>
         )}
+
+        <ChatAnswers p={p} on={it.id} />
 
         <div className="flex flex-wrap items-center gap-3">
           <div className="flex items-center gap-2 text-xs text-muted-foreground" data-testid="approvals">

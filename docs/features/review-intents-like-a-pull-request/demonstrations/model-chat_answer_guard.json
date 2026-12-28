@@ -1,0 +1,11 @@
+{
+  "model": "chat_answer_guard",
+  "fields": {
+    "in.action": "enum[\"approve\",\"approve-all\",\"reject\",\"answer\"]",
+    "in.chained": "bool",
+    "in.phrase": "enum[\"in-chat\",\"before-posting\",\"older-version\",\"invented\",\"none\",\"no-transcript\"]",
+    "in.tool": "enum[\"Bash\",\"PowerShell\",\"Monitor\",\"shell\"]",
+    "out.decision": "enum[\"allow\",\"ask\",\"deny\",\"none\"]",
+    "out.hooked": "bool"
+  }
+}

@@ -1,0 +1,59 @@
+{
+  "id": "P-originais-vao-como-arquivos.F-share-the-review-in-the-chat",
+  "slug": "originais-vao-como-arquivos",
+  "name": "Capturas e gravações vão como os arquivos originais",
+  "description": "O antes e o depois de uma captura de tela ou gravação entram no documento como os arquivos originais, com ou sem navegador.",
+  "intent": "P-review-from-the-chat.I-01",
+  "model": "share_document",
+  "subject": "share_document",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "or",
+      "args": [
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "in.kind"
+            },
+            {
+              "const": "screenshot"
+            }
+          ]
+        },
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "in.kind"
+            },
+            {
+              "const": "recording"
+            }
+          ]
+        }
+      ]
+    },
+    "ensures": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "out.originals"
+        },
+        {
+          "const": 2
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "as demonstrações em imagens que o leitor abre e fecha",
+    "as demonstrações em imagens que o leitor abre e fecha"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

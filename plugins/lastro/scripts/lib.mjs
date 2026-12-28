@@ -803,7 +803,9 @@ export function classify(ws, cwd, p) {
 }
 
 /** A `lastro review` command that records the user's approval or answer. */
-export function isReviewCommand(cmd) {
+export function isReviewCommand(raw) {
+  // What separates commands counts only outside quotes: a quoted phrase may hold it.
+  const cmd = raw.replace(/"[^"]*"|'[^']*'/g, (q) => q.replace(/[\n;&|]/g, " "));
   return /\blastro(?:-go)?\b[^\n;&|]*\breview\b[^\n;&|]*\b(?:approve|approve-all|answer|amend|reject|resolve|rewrite|recombine|signoff|request-changes|accept|reference)\b/.test(cmd) || /cli\.js\b[^\n;&|]*\breview\b/.test(cmd);
 }
 

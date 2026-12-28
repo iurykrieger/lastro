@@ -1,0 +1,61 @@
+{
+  "name": "share_document",
+  "inputs": {
+    "kind": {
+      "type": "enum",
+      "values": [
+        "screenshot",
+        "recording",
+        "flowchart",
+        "sequence",
+        "statechart",
+        "data",
+        "examples",
+        "terminal",
+        "api"
+      ]
+    },
+    "browser": {
+      "type": "bool",
+      "label": "a browser is installed"
+    },
+    "state": {
+      "type": "enum",
+      "values": [
+        "proposed",
+        "approved",
+        "rejected"
+      ]
+    }
+  },
+  "outputs": {
+    "listed": {
+      "type": "bool",
+      "label": "the document has the intent"
+    },
+    "beforeAfter": {
+      "type": "bool",
+      "label": "with its sentence before and after"
+    },
+    "collapsed": {
+      "type": "bool",
+      "label": "the demonstration is a line the reader opens and closes"
+    },
+    "drawn": {
+      "type": "int",
+      "min": 0,
+      "max": 3,
+      "label": "images the app drew of the demonstration, shown in it"
+    },
+    "originals": {
+      "type": "int",
+      "min": 0,
+      "max": 3,
+      "label": "original files shown in it"
+    },
+    "saysWhy": {
+      "type": "bool",
+      "label": "says why there are no images"
+    }
+  }
+}

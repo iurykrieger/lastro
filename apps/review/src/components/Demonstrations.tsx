@@ -63,7 +63,7 @@ function useText(path?: string): string | undefined {
 }
 
 /** One side of a demonstration, and whether its text is still loading. */
-function useSide(d: Demonstration, side: "before" | "after"): [CompareSide, boolean] {
+export function useSide(d: Demonstration, side: "before" | "after"): [CompareSide, boolean] {
   const path = d[side][0];
   const media = path && /\.(png|jpe?g|gif|webp|svg)$/i.test(path) ? "image" : path && /\.(mp4|webm)$/i.test(path) ? "video" : path ? "text" : undefined;
   const text = useText(media === "text" ? path : undefined);
@@ -75,7 +75,7 @@ function useSide(d: Demonstration, side: "before" | "after"): [CompareSide, bool
 const textOf = (s: CompareSide) => (s?.type === "text" ? s.text : undefined);
 
 /** The composition of a demonstration's kind, in one of its views. */
-function Composition({ d, view, before, after }: { d: Demonstration; view: DemoView; before: CompareSide; after: CompareSide }) {
+export function Composition({ d, view, before, after }: { d: Demonstration; view: DemoView; before: CompareSide; after: CompareSide }) {
   if (d.kind === "examples") return <ExamplesTable view={view as ExamplesView} rows={d.rows ?? []} words={words} />;
   if (DIAGRAM_KINDS.includes(d.kind)) return <DiagramCompare view={view as DiagramView} before={textOf(before)} after={textOf(after)} words={words} />;
   if (d.kind === "data") return <DataCompare view={view as DataView} before={textOf(before)} after={textOf(after)} csv={/\.csv$/i.test(d.after[0] ?? d.before[0] ?? "")} words={words} />;

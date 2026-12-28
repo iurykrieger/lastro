@@ -1,0 +1,13 @@
+{
+  "model": "share_summary",
+  "fields": {
+    "in.features": "int[1..2]",
+    "in.status": "enum[\"proposed\",\"approved\",\"rejected\",\"applied\"]",
+    "in.unexpected": "bool",
+    "out.link": "bool",
+    "out.named": "bool",
+    "out.once": "bool",
+    "out.sentences": "int[0..2]",
+    "out.unexpectedShown": "bool"
+  }
+}

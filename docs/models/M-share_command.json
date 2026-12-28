@@ -1,0 +1,22 @@
+{
+  "name": "share_command",
+  "inputs": {
+    "cli": {
+      "type": "enum",
+      "values": [
+        "typescript",
+        "dotnet",
+        "go"
+      ]
+    }
+  },
+  "outputs": {
+    "known": {
+      "type": "bool"
+    },
+    "documented": {
+      "type": "bool",
+      "label": "in the usage --help prints"
+    }
+  }
+}

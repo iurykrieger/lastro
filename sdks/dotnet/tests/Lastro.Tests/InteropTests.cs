@@ -434,12 +434,15 @@ public class InteropTests
         Same("the re-extraction handoff", n.Body, (await DotNet(dir, "propose", edited, "--proposal", "P-shipping-fee", "--as", "ana")).Body);
         Assert.Contains("<reviewed-intents>", File.ReadAllText(Text(n.Body, "request")));
 
+        // The document published for it (lastro share --at) stays its document through a re-extraction in either CLI.
+        Assert.Equal(0, Node(dir, "share", "P-shipping-fee", "--at", "https://docs.example.test/d/1").Code);
         // The same intents come back: every review carries over and the proposal stays approved, in both CLIs.
         Answer(n.Body, "propose.json");
         n = Node(dir, "propose", edited, "--proposal", "P-shipping-fee", "--as", "ana");
         Assert.True(n.Code == 0 && n.Body["proposal"]!["approved"]!.GetValue<bool>(), n.Body.ToJsonString());
         var again = await DotNet(dir, "propose", edited, "--proposal", "P-shipping-fee", "--as", "ana");
         Assert.True(again.Code == 0 && again.Body["proposal"]!["approved"]!.GetValue<bool>(), again.Body.ToJsonString());
+        Assert.Contains("https://docs.example.test/d/1", File.ReadAllText(Path.Combine(lastro, "proposals", "P-shipping-fee.json")));
         Same("status after a re-extraction that carried every review", Node(dir, "status", "P-shipping-fee").Body, (await DotNet(dir, "status", "P-shipping-fee")).Body);
 
         // Both ask the same derive question; TypeScript derives, .NET proves.

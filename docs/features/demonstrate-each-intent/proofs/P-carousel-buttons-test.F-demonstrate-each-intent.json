@@ -1,0 +1,43 @@
+{
+  "id": "P-carousel-buttons-test.F-demonstrate-each-intent",
+  "slug": "carousel-buttons-test",
+  "name": "Os botões Anterior e Próxima têm teste",
+  "description": "O teste Playwright que passa de uma demonstração para outra pelos botões e vê Anterior desligado na primeira e Próxima na última, existe.",
+  "intent": "P-demonstrations-carousel.I-01",
+  "model": "dc_ui_tests",
+  "subject": "dc_ui_tests",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "in.test"
+        },
+        {
+          "const": "buttons"
+        }
+      ]
+    },
+    "ensures": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "out.present"
+        },
+        {
+          "const": true
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "pelos botões",
+    "pelos botões"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

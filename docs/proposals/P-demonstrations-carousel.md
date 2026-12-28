@@ -31,3 +31,18 @@ mudam.
 ## Intents
 
 - **I-01** modify `F-demonstrate-each-intent` (approved): As demonstrações do Resumo aparecem uma por vez. Miniaturas acima do título substituem as abas, e dá para passar de uma para outra pelos botões, pelas setas do teclado ou com o dedo. Trocar não move a página, e só a faixa de miniaturas rola para o lado.
+
+## Applied
+
+- modify `F-demonstrate-each-intent`
+
+Proofs:
+
+- `P-carousel-thumbnails-test.F-demonstrate-each-intent`
+- `P-carousel-icon-thumbnail-test.F-demonstrate-each-intent`
+- `P-carousel-buttons-test.F-demonstrate-each-intent`
+- `P-carousel-arrow-keys-test.F-demonstrate-each-intent`
+- `P-carousel-swipe-test.F-demonstrate-each-intent`
+- `P-carousel-one-only-test.F-demonstrate-each-intent`
+- `P-carousel-only-the-strip-scrolls-test.F-demonstrate-each-intent`
+- `P-carousel-still-page-test.F-demonstrate-each-intent`

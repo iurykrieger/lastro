@@ -1,0 +1,5 @@
+{
+  "name": "reuse_rules",
+  "module": "./sdks/typescript/subjects/speed.mjs",
+  "export": "reuseRules"
+}

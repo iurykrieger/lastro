@@ -22,13 +22,14 @@ import { findReviewer } from "./reviewer.js";
 import { spawn } from "node:child_process";
 import { existsSync, readFileSync, realpathSync, unlinkSync, writeFileSync } from "node:fs";
 import { basename, dirname, join, resolve } from "node:path";
-import { fileURLToPath, pathToFileURL } from "node:url";
+import { fileURLToPath } from "node:url";
 import { RUST_PROVER_MISSING, loadRustProver, type RustProver } from "./rust.js";
 import { sha256Hex } from "./sha256.js";
 import type { AskJson } from "./llm/llm.js";
 import { deriveProofs, deriveFeatureProofs, extractProposal, quoteProofs, recombineAfter } from "./llm/proposal.js";
 import { renderProof } from "./spec/notation.js";
-import type { ProofEntry } from "./proposal.js";
+import { oncePerInput, reusedOf, type ProofEntry, type ProofOutcome } from "./proposal.js";
+import { loadSubject, pairRunner, resolveJobs, type LoadableSubject } from "./pairs.js";
 import { isFeatureList, proveFeatures } from "./feature-proofs.js";
 import { surveyProposal } from "./llm/bootstrap.js";
 import { BOOTSTRAP_FEEDBACK_NOTE, isBootstrap, setupOf, suggestScopes } from "./bootstrap.js";
@@ -126,10 +127,13 @@ const USAGE = `lastro <command> [options]
   derive <P>                                    derive the pending proofs of the approved intents
   derive --features [F-003,F-016]               derive proofs straight from the established features (default:
                                                 every feature with no passed proof) into each feature's proofs/
-  prove <P> [<module.js>] [--export name] [--stream]
+  prove <P> [<module.js>] [--export name] [--stream] [--jobs <n>] [--fresh]
                                                 run its proofs and every feature's proofs (regression);
-                                                writes the receipt next to the proposal
-  prove --features [<module.js>] [--export name]
+                                                writes the receipt next to the proposal; --jobs runs n pairs of model
+                                                and subject at once (default: proofs.jobs, else half the cores), and
+                                                --fresh runs every proof instead of reusing the unchanged ones that
+                                                passed (apply needs a run that reused nothing)
+  prove --features [<module.js>] [--export name] [--jobs <n>] [--fresh]
                                                 run the features' pending proofs with every passed one; a pending
                                                 proof that passes becomes a regression test
   feedback <P>                                  the last run's failures, as a brief for whoever writes the code
@@ -145,7 +149,8 @@ const USAGE = `lastro <command> [options]
   import <bundle> [--force]                     check a bundle (hashes, paths, approval, baseline) and write the
                                                 proposal here; --force replaces a different local copy
   apply <P>                                     sync .lastro/features/ and write the proofs into each feature's proofs/
-  regress [<module.js>] [--export name]         run every feature's passed proofs alone
+  regress [<module.js>] [--export name] [--jobs <n>] [--fresh]
+                                                run every feature's passed proofs alone
   whoami                                        the reviewer Lastro would use on this machine: name, avatar and source
                                                 (env, claude, codex, git or none), as JSON
   ui [<P>] [--port N]                           serve the review UI on 127.0.0.1 (first free port from 5175, or
@@ -194,7 +199,7 @@ interface Args {
 }
 
 /** Flags that never take a value. */
-const BOOLEAN_FLAGS = new Set(["help", "stream", "force", "submitter-cannot-approve", "quotes", "json", "surfaces", "serve", "hub"]);
+const BOOLEAN_FLAGS = new Set(["help", "stream", "fresh", "force", "submitter-cannot-approve", "quotes", "json", "surfaces", "serve", "hub"]);
 
 function parse(argv: string[]): Args {
   const out: Args = { _: [], flags: {} };
@@ -249,10 +254,10 @@ async function pickAsk(args: Args, dir: string): Promise<AskJson> {
 }
 
 /** The WASM prover (LASTRO_WASM overrides its path), or the warning that it is not built. */
-async function rustProver(): Promise<{ rust?: RustProver; warnings?: string[] }> {
+async function rustProver(): Promise<{ rust?: RustProver; wasm?: string; warnings?: string[] }> {
   const wasm = process.env.LASTRO_WASM || join(dirname(fileURLToPath(import.meta.url)), "..", "..", "wasm", "lastro_core.wasm");
   if (!existsSync(wasm)) return { warnings: [RUST_PROVER_MISSING] };
-  return { rust: await loadRustProver(readFileSync(wasm)) };
+  return { rust: await loadRustProver(readFileSync(wasm)), wasm };
 }
 
 /** The body of the Markdown section whose heading is `title`, up to the next heading of the same or a higher level. */
@@ -346,8 +351,12 @@ function runBody(run: ProposalRun) {
     regressions: run.regressions,
     replacedStillPass: run.replacedStillPass,
     unproved: run.unproved,
+    ...reusedBody(run.outcomes),
   };
 }
+
+/** The results reused from earlier runs, when there are any: each proof with the date of the run it comes from. */
+const reusedBody = (outcomes: ProofOutcome[]) => (reusedOf(outcomes).length ? { reused: reusedOf(outcomes) } : {});
 
 /**
  * `prove --stream`: one compact JSON object per line, in this order, the same in every Lastro CLI:
@@ -384,39 +393,47 @@ function withSetup(cfg: WorkspaceConfig, p: Proposal): WorkspaceConfig {
 }
 
 /** The code under proof, by subject name: the config's subjects, or one module given on the command line. */
-async function loadSubjects(ws: Workspace, cfg: WorkspaceConfig, args: Args, module: string | undefined): Promise<Record<string, Subject>> {
-  const load = async (path: string, name: string, label: string): Promise<Subject> => {
-    const mod = (await import(pathToFileURL(path).href)) as Record<string, unknown>;
-    const fn = mod[name] as Subject | undefined;
-    if (typeof fn !== "function") throw new Exit(2, { error: `${label} has no function export "${name}"` });
-    return fn;
-  };
+function loadableSubjects(ws: Workspace, cfg: WorkspaceConfig, args: Args, module: string | undefined): Record<string, LoadableSubject> {
   const names = Object.keys(cfg.subjects);
   if (module) {
     if (names.length > 1) throw new Exit(2, { error: `the workspace declares ${names.length} subjects (${names.join(", ")}); a module on the command line needs exactly one` });
-    return { [names[0] ?? Object.keys(cfg.models)[0] ?? "default"]: await load(resolve(module), args.flags.export ?? "default", module) };
+    const { sources, exclusive } = cfg.subjects[names[0] ?? ""] ?? {};
+    return { [names[0] ?? Object.keys(cfg.models)[0] ?? "default"]: { module: resolve(module), export: args.flags.export ?? "default", label: module, ...(sources ? { sources } : {}), ...(exclusive ? { exclusive } : {}) } };
   }
-  const out: Record<string, Subject> = {};
-  for (const [n, ref] of Object.entries(cfg.subjects)) out[n] = await load(resolve(ws.root, ref.module), ref.export ?? "default", ref.module);
+  const out: Record<string, LoadableSubject> = {};
+  for (const [n, ref] of Object.entries(cfg.subjects)) out[n] = { module: resolve(ws.root, ref.module), export: ref.export ?? "default", label: ref.module, ...(ref.sources ? { sources: ref.sources } : {}), ...(ref.exclusive ? { exclusive: true } : {}) };
   if (!names.length) throw new Exit(2, { error: "no subject: pass the module under proof, or declare subjects in docs/subjects (lastro init --subject)" });
   return out;
 }
 
-/** The SMT solver the workspace names under "smt", if any: verdicts never depend on what happens to be installed. */
-const smtOf = (cfg: WorkspaceConfig) => (cfg.smt ? { smt: commandSolver(cfg.smt.command, cfg.smt.timeoutMs) } : {});
+async function loadSubjects(ws: Workspace, cfg: WorkspaceConfig, args: Args, module: string | undefined): Promise<Record<string, Subject>> {
+  const out: Record<string, Subject> = {};
+  for (const [n, s] of Object.entries(loadableSubjects(ws, cfg, args, module))) {
+    const fn = await loadSubject(s);
+    if (!fn) throw new Exit(2, { error: `${s.label} has no function export "${s.export}"` });
+    out[n] = fn;
+  }
+  return out;
+}
 
-function counting(subjects: Record<string, Subject>, stream: Emit | undefined): Record<string, Subject> {
-  if (!stream) return subjects;
+/** What prove and regress run with: the code, once per input; the pairs, --jobs at a time; the unchanged ones reused unless --fresh. */
+async function runOptions(ws: Workspace, cfg: WorkspaceConfig, args: Args, module: string | undefined, stream?: Emit) {
+  const jobs = resolveJobs(args.flags.jobs, cfg.jobs);
+  const progress = progressOf(stream);
+  const subjects = Object.fromEntries(Object.entries(await loadSubjects(ws, cfg, args, module)).map(([k, fn]) => [k, oncePerInput(stream ? (input) => (progress(1), fn(input)) : fn)]));
+  const { rust, wasm, warnings } = await rustProver();
+  const pairs = pairRunner({ jobs, models: cfg.models, subjects: loadableSubjects(ws, cfg, args, module), onRuns: progress, reuse: { file: ws.file("reuse.json"), root: ws.root, fresh: args.flags.fresh === "true" }, ...(cfg.smt ? { smt: cfg.smt } : {}), ...(wasm ? { wasm } : {}) });
+  return { warnings, options: { subjects, models: cfg.models, pairs, ...(rust ? { rust } : {}), ...(cfg.smt ? { smt: commandSolver(cfg.smt.command, cfg.smt.timeoutMs) } : {}) } };
+}
+
+/** Counts the runs of the code under proof and says so every STREAM_PROGRESS_EVERY of them. */
+function progressOf(stream: Emit | undefined): (n: number) => void {
   let runs = 0;
-  return Object.fromEntries(
-    Object.entries(subjects).map(([k, fn]) => [
-      k,
-      (input: Parameters<Subject>[0]) => {
-        if (++runs % STREAM_PROGRESS_EVERY === 0) stream({ event: "progress", runs });
-        return fn(input);
-      },
-    ]),
-  );
+  return (n) => {
+    const said = Math.floor(runs / STREAM_PROGRESS_EVERY);
+    runs += n;
+    for (let i = said + 1; i <= Math.floor(runs / STREAM_PROGRESS_EVERY); i++) stream?.({ event: "progress", runs: i * STREAM_PROGRESS_EVERY });
+  };
 }
 
 /** The implementer's brief; for a bootstrap, a reminder that the code is the reference. */
@@ -916,8 +933,8 @@ async function run(argv: string[], emit?: Emit): Promise<{ code: number; body: R
         if (args.flags.features !== undefined) {
           const cfg = ws.config();
           const module = args.flags.features !== "true" && !isFeatureList(args.flags.features) ? args.flags.features : rest[0];
-          const { rust, warnings } = await rustProver();
-          const r = await proveFeatures(ws.features(), { subjects: await loadSubjects(ws, cfg, args, module), models: cfg.models, rust, ...smtOf(cfg) });
+          const { options, warnings } = await runOptions(ws, cfg, args, module);
+          const r = await proveFeatures(ws.features(), options);
           for (const u of r.features) ws.writeFeature(u);
           return {
             code: exitFor(r.run.ok, cfg.enforcement),
@@ -931,6 +948,7 @@ async function run(argv: string[], emit?: Emit): Promise<{ code: number; body: R
               failures: r.run.outcomes.filter((x) => !x.passed && x.verdict !== "not-run"),
               notRun: r.run.outcomes.filter((x) => x.verdict === "not-run"),
               unproved: r.run.unproved,
+              ...reusedBody(r.run.outcomes),
               ...(r.run.note ? { note: r.run.note } : {}),
               ...(warnings ? { warnings } : {}),
             },
@@ -944,14 +962,13 @@ async function run(argv: string[], emit?: Emit): Promise<{ code: number; body: R
         const p = ws.proposal(ref);
         const cfg = withSetup(base, p);
         const stream = args.flags.stream === "true" && emit ? emit : undefined;
-        const subjects = counting(await loadSubjects(ws, cfg, args, module), stream);
+        const { options, warnings } = await runOptions(ws, cfg, args, module, stream);
         stream?.({ event: "start", proposal: p.id, proofs: p.proofs.map((x) => x.id) });
-        const { rust, warnings } = await rustProver();
-        const proved = await proveProposal(p, features, { subjects, models: cfg.models, rust, drive: driveRunner(ws, cfg.drivers), ...smtOf(cfg) });
+        const proved = await proveProposal(p, features, { ...options, drive: driveRunner(ws, cfg.drivers) });
         const run = proved.run;
-        const proposal = await snapshotSide(ws, cfg, args, proved.proposal, features, "after", false, subjects);
+        const proposal = await snapshotSide(ws, cfg, args, proved.proposal, features, "after", false, options.subjects);
         if (stream) {
-          for (const o of run.outcomes) stream({ event: "proof", proof: o.proof, role: o.role, verdict: o.verdict, passed: o.passed, ...(o.counterexample ? { counterexample: o.counterexample } : {}) });
+          for (const o of run.outcomes) stream({ event: "proof", proof: o.proof, role: o.role, verdict: o.verdict, passed: o.passed, ...(o.counterexample ? { counterexample: o.counterexample } : {}), ...(o.reusedFrom ? { reusedFrom: o.reusedFrom } : {}) });
           if (run.enginesAgree !== undefined) stream({ event: "crosscheck", enginesAgree: run.enginesAgree });
         }
         ws.writeProposal(proposal);
@@ -1043,8 +1060,8 @@ async function run(argv: string[], emit?: Emit): Promise<{ code: number; body: R
       case "regress": {
         const cfg = ws.config();
         const features = ws.features();
-        const { rust, warnings } = await rustProver();
-        const run = await regress(features, { subjects: await loadSubjects(ws, cfg, args, rest[0]), models: cfg.models, rust, ...smtOf(cfg) });
+        const { options, warnings } = await runOptions(ws, cfg, args, rest[0]);
+        const run = await regress(features, options);
         return { code: exitFor(run.ok, cfg.enforcement), body: { status: run.ok ? "no-regressions" : "regressions", enforcement: cfg.enforcement, ...runBody(run), ...(warnings ? { warnings } : {}) } };
       }
       case "whoami":

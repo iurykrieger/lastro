@@ -1,0 +1,37 @@
+{
+  "name": "cli_run_options",
+  "inputs": {
+    "command": {
+      "type": "enum",
+      "values": [
+        "prove",
+        "regress"
+      ]
+    },
+    "option": {
+      "type": "enum",
+      "values": [
+        "none",
+        "jobs-1",
+        "jobs-2",
+        "jobs-0",
+        "jobs-1.5",
+        "jobs-x",
+        "fresh"
+      ]
+    }
+  },
+  "outputs": {
+    "exit": {
+      "type": "int",
+      "min": 0,
+      "max": 3
+    },
+    "showsValue": {
+      "type": "bool"
+    },
+    "ran": {
+      "type": "bool"
+    }
+  }
+}

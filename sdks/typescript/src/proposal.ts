@@ -291,6 +291,8 @@ export interface ProofOutcome {
   passed: boolean;
   counterexample?: { input: Env; output: Env | null };
   note?: string;
+  /** When the run this result was reused from happened (ISO 8601); absent when the proof ran now. */
+  reusedFrom?: string;
 }
 
 export interface ProposalRun {
@@ -1452,7 +1454,71 @@ export interface RunOptions {
   drive?: DriveRunner;
   /** Proves spaces too large to enumerate from the models' LSL definitions and transitions (see smt.ts). */
   smt?: SmtSolver;
+  /** Runs the pairs of model and subject in other processes, or reuses their results (see pairs.ts); by default they run here, one by one. */
+  pairs?: PairRunner;
 }
+
+/** The proofs of one model on one subject: what runs together, over one table of inputs and outputs. */
+export interface ProofPair {
+  model: string;
+  subject: string;
+  proofs: ProofEntry[];
+}
+
+/** One run of the code: its output, or the error it threw. */
+export type SubjectRow = { input: Env; output: Env } | { input: Env; error: { message: string; name: string } };
+
+export interface PairResult {
+  outcomes: Pick<ProofOutcome, "proof" | "verdict" | "passed" | "counterexample" | "note">[];
+  enginesAgree?: boolean;
+  /** What the code answered, so that nothing after the proofs has to run it again. */
+  rows?: SubjectRow[];
+  /** When the run this result was reused from happened (ISO 8601). */
+  reusedFrom?: string;
+}
+
+export interface PairRunner {
+  /** The results of the pairs, in their order; `here` runs one in this process. */
+  run(pairs: ProofPair[], here: (pair: ProofPair) => Promise<PairResult>): Promise<PairResult[]>;
+}
+
+/** The answers of the subjects wrapped by oncePerInput, by input. */
+const TABLES = new WeakMap<Subject, Map<string, { input: Env; answer: Promise<Env> }>>();
+
+/** The subject, running the code once per distinct input: a later call gets the same answer, or the same error. */
+export function oncePerInput(subject: Subject): Subject {
+  if (TABLES.has(subject)) return subject;
+  const table = new Map<string, { input: Env; answer: Promise<Env> }>();
+  const once: Subject = async (input) => {
+    const key = canonicalJson(input);
+    let row = table.get(key);
+    if (!row) {
+      const given = { ...input };
+      table.set(key, (row = { input: given, answer: (async () => subject({ ...given }))() }));
+    }
+    return row.answer;
+  };
+  TABLES.set(once, table);
+  return once;
+}
+
+/** What a subject wrapped by oncePerInput has answered so far. */
+export async function rowsOf(subject: Subject): Promise<SubjectRow[]> {
+  return Promise.all([...(TABLES.get(subject)?.values() ?? [])].map(({ input, answer }) => answer.then((output): SubjectRow => ({ input, output }), (e: Error): SubjectRow => ({ input, error: { message: e.message, name: e.name } }))));
+}
+
+/** Adds what another process, or an earlier run, got from the code to a wrapped subject's table. */
+function addRows(subject: Subject, rows: SubjectRow[]): void {
+  const table = TABLES.get(subject);
+  if (!table) return;
+  for (const r of rows) {
+    const answer = "error" in r ? Promise.reject<Env>(Object.assign(new Error(r.error.message), { name: r.error.name })) : Promise.resolve(r.output);
+    answer.catch(() => undefined); // read later, or never
+    table.set(canonicalJson(r.input), { input: r.input, answer });
+  }
+}
+
+const withOnce = (o: RunOptions): RunOptions => ({ ...o, subjects: Object.fromEntries(Object.entries(o.subjects).map(([k, f]) => [k, oncePerInput(f)])) });
 
 /** What a driven scenario or a property check came to. */
 export interface DrivenOutcome {
@@ -1495,17 +1561,92 @@ function guard<F extends (...a: never[]) => unknown>(f: F): { subject: F; error?
   return g;
 }
 
-/** Run proofs grouped by (model, subject) on the engine (and the Rust prover, if given). */
-export async function runProofs(proofs: { proof: ProofEntry; role: ProofOutcome["role"] }[], o: RunOptions): Promise<{ outcomes: ProofOutcome[]; enginesAgree?: boolean }> {
+/** Run the proofs of one model on one subject on the engine (and the Rust prover, if given). */
+async function runPair(pair: ProofPair, o: RunOptions): Promise<PairResult> {
+  const outcomes: PairResult["outcomes"] = [];
+  let agree: boolean | undefined;
+  const model = o.models[pair.model]!;
+  const code = o.subjects[pair.subject]!;
+  const notRun = (id: string, note: string) => outcomes.push({ proof: id, verdict: "not-run", passed: false, note });
+  // State-machine clauses: every interleaving of the actors, breadth first.
+  const prs = pair.proofs.filter((x) => x.check.kind === "machine");
+  if (prs.length && !isMachine(model)) for (const pr of prs) notRun(pr.id, `model ${pair.model} is not a state machine`);
+  else if (prs.length && isMachine(model)) {
+    // Every step the code is asked about is recorded: with a complete exploration, the Rust prover walks the same
+    // space over that table on its own and must visit the same states and reach the same verdicts and paths.
+    const steps: StepRow[] = [];
+    const setup = guard(code);
+    const step = setup.subject as MachineStep;
+    const recorded: MachineStep = async (x) => {
+      const input = { ...x };
+      const out = await step(x);
+      steps.push({ input, output: out ?? null });
+      return out;
+    };
+    const clauses = prs.map((pr) => machineClauseOf(pr));
+    const report = await exploreMachine(model, o.rust?.proveMachine ? recorded : step, clauses, o.smt ? { smt: o.smt } : {});
+    if (setup.error) for (const pr of prs) notRun(pr.id, `setup: ${setup.error.message}`);
+    else {
+      if (o.rust?.proveMachine && report.complete && !report.errors.length) agree = machinesAgree(report, o.rust.proveMachine({ machine: model, clauses, table: steps }));
+      for (const r of report.clauses)
+        outcomes.push({
+          proof: r.clauseId,
+          verdict: r.verdict,
+          passed: r.verdict === "proved" || r.verdict === "evidenced",
+          ...(r.path && r.verdict === "violated" ? { counterexample: { input: { path: r.path.map((e) => `${e.event}${Object.keys(e.input).length ? canonicalJson(e.input) : ""}@${e.actor}`).join(" ") }, output: r.state ?? null } } : {}),
+          note: [`${r.method}: ${r.checked} ${r.method === "random-walk" ? "steps" : r.kind === "step" ? "steps checked" : "states"}`, r.note, report.errors[0]].filter(Boolean).join("; "),
+        });
+    }
+  }
+  for (const plan of plansByGroup(pair.proofs, o.models, () => "").values()) {
+    const setup = guard(code);
+    const subject = setup.subject;
+    const artifact = artifactFor(plan);
+    plan.artifactHash = artifact.hash!;
+    const report = await verify(artifact, plan, { ...o.verify, subject, ...(o.smt ? { smt: o.smt } : {}) });
+    if (setup.error) {
+      // The subject cannot run here: every clause and scenario of the pair is not-run, none violated (F-report-proofs-not-run-here).
+      for (const x of [...plan.clauses, ...plan.scenarios]) notRun(x.id, `setup: ${setup.error.message}`);
+      continue;
+    }
+    if (o.rust && plan.clauses.length) {
+      // No table (a space too large to tabulate, or a subject that throws): nothing for the Rust prover to check.
+      const table = await tabulate(plan.model, subject).catch(() => undefined);
+      if (table) {
+        const rust = o.rust.prove(plan, table);
+        agree = (agree ?? true) && report.clauses.every((c) => rust.clauses.find((r) => r.clauseId === c.clauseId)?.verdict === c.verdict);
+      }
+    }
+    for (const r of report.clauses)
+      outcomes.push({ proof: r.clauseId, verdict: r.verdict, passed: r.verdict === "proved" || r.verdict === "evidenced", ...(r.counterexample ? { counterexample: r.counterexample } : {}), ...(r.note ? { note: r.note } : {}) });
+    for (const r of report.scenarios)
+      outcomes.push({
+        proof: r.scenarioId,
+        verdict: r.status === "passed" ? "evidenced" : "violated",
+        passed: r.status === "passed",
+        ...(r.status === "failed" ? { counterexample: { input: plan.scenarios.find((x) => x.id === r.scenarioId)!.input as Env, output: r.output ?? null } } : {}),
+        ...(r.error ? { note: r.error } : {}),
+      });
+  }
+  return { outcomes, ...(agree !== undefined ? { enginesAgree: agree } : {}) };
+}
+
+/**
+ * Run proofs, grouped in pairs of model and subject. The code runs once per distinct input of a pair, and that table
+ * serves every clause, every scenario and the Rust prover. The order of the outcomes is the order of the proofs,
+ * wherever and whenever each pair ran.
+ */
+export async function runProofs(proofs: { proof: ProofEntry; role: ProofOutcome["role"] }[], options: RunOptions): Promise<{ outcomes: ProofOutcome[]; enginesAgree?: boolean }> {
+  const o = withOnce(options);
   const outcomes: ProofOutcome[] = [];
   let agree: boolean | undefined;
   const role = new Map(proofs.map((x) => [x.proof.id, x.role]));
   const all = proofs.map((x) => x.proof);
-  const missing = (pr: ProofEntry, note: string): ProofOutcome => ({ proof: pr.id, feature: pr.feature, ...(pr.intent ? { intent: pr.intent } : {}), role: role.get(pr.id)!, verdict: "not-run", passed: false, note });
-  const outcome = (pr: ProofEntry, r: DrivenOutcome): ProofOutcome => ({ proof: pr.id, feature: pr.feature, ...(pr.intent ? { intent: pr.intent } : {}), role: role.get(pr.id)!, verdict: r.verdict, passed: r.passed, ...(r.counterexample ? { counterexample: r.counterexample } : {}), ...(r.note ? { note: r.note } : {}) });
-  const drivenKind = (pr: ProofEntry) => pr.check.kind === "driven" || pr.check.kind === "property";
+  const outcome = (pr: ProofEntry, r: DrivenOutcome, reusedFrom?: string): ProofOutcome => ({ proof: pr.id, feature: pr.feature, ...(pr.intent ? { intent: pr.intent } : {}), role: role.get(pr.id)!, verdict: r.verdict, passed: r.passed, ...(r.counterexample ? { counterexample: r.counterexample } : {}), ...(r.note ? { note: r.note } : {}), ...(reusedFrom ? { reusedFrom } : {}) });
+  const missing = (pr: ProofEntry, note: string): ProofOutcome => outcome(pr, { verdict: "not-run", passed: false, note });
+  const pairs = new Map<string, ProofPair>();
   for (const pr of all) {
-    if (drivenKind(pr)) {
+    if (pr.check.kind === "driven" || pr.check.kind === "property") {
       if (!o.drive) outcomes.push(missing(pr, "no driver runner: driven scenarios and properties run from the CLI or with lastro/drive"));
       else {
         try {
@@ -1516,104 +1657,31 @@ export async function runProofs(proofs: { proof: ProofEntry; role: ProofOutcome[
       }
     } else if (!o.models[pr.model]) outcomes.push(missing(pr, `model ${pr.model} is not declared`));
     else if (!o.subjects[pr.subject]) outcomes.push(missing(pr, `subject ${pr.subject} is not available`));
-  }
-  // State-machine clauses: every interleaving of the actors, breadth first.
-  const machines = new Map<string, ProofEntry[]>();
-  for (const pr of all) if (pr.check.kind === "machine" && o.models[pr.model] && o.subjects[pr.subject]) machines.set(`${pr.model}\u0000${pr.subject}`, [...(machines.get(`${pr.model}\u0000${pr.subject}`) ?? []), pr]);
-  for (const [k, prs] of machines) {
-    const [mname, sname] = k.split("\u0000") as [string, string];
-    const model = o.models[mname]!;
-    if (!isMachine(model)) {
-      for (const pr of prs) outcomes.push(missing(pr, `model ${mname} is not a state machine`));
-      continue;
-    }
-    // Every step the code is asked about is recorded: with a complete exploration, the Rust prover walks the same
-    // space over that table on its own and must visit the same states and reach the same verdicts and paths.
-    const steps: StepRow[] = [];
-    const setup = guard(o.subjects[sname]!);
-    const code = setup.subject as MachineStep;
-    const recorded: MachineStep = async (x) => {
-      const input = { ...x };
-      const out = await code(x);
-      steps.push({ input, output: out ?? null });
-      return out;
-    };
-    const clauses = prs.map((pr) => machineClauseOf(pr));
-    const report = await exploreMachine(model, o.rust?.proveMachine ? recorded : code, clauses, o.smt ? { smt: o.smt } : {});
-    if (setup.error) {
-      for (const pr of prs) outcomes.push(missing(pr, `setup: ${setup.error.message}`));
-      continue;
-    }
-    if (o.rust?.proveMachine && report.complete && !report.errors.length) {
-      const r = o.rust.proveMachine({ machine: model, clauses, table: steps });
-      agree = (agree ?? true) && machinesAgree(report, r);
-    }
-    for (const r of report.clauses) {
-      const pr = prs.find((x) => x.id === r.clauseId)!;
-      outcomes.push(
-        outcome(pr, {
-          verdict: r.verdict,
-          passed: r.verdict === "proved" || r.verdict === "evidenced",
-          ...(r.path && r.verdict === "violated" ? { counterexample: { input: { path: r.path.map((e) => `${e.event}${Object.keys(e.input).length ? canonicalJson(e.input) : ""}@${e.actor}`).join(" ") }, output: r.state ?? null } } : {}),
-          note: [`${r.method}: ${r.checked} ${r.method === "random-walk" ? "steps" : r.kind === "step" ? "steps checked" : "states"}`, r.note, report.errors[0]].filter(Boolean).join("; "),
-        }),
-      );
+    else {
+      const key = `${pr.model}\u0000${pr.subject}`;
+      const pair = pairs.get(key);
+      if (pair) pair.proofs.push(pr);
+      else pairs.set(key, { model: pr.model, subject: pr.subject, proofs: [pr] });
     }
   }
-  const runnable = all.filter((pr) => !drivenKind(pr) && pr.check.kind !== "machine" && o.models[pr.model] && o.subjects[pr.subject] && !isMachine(o.models[pr.model]));
-  for (const [key, plan] of plansByGroup(runnable, o.models, (x) => `${x.model}\u0000${x.subject}`)) {
-    const setup = guard(o.subjects[key.split("\u0000")[1]!]!);
-    const subject = setup.subject;
-    const artifact = artifactFor(plan);
-    plan.artifactHash = artifact.hash!;
-    const report = await verify(artifact, plan, { ...o.verify, subject, ...(o.smt ? { smt: o.smt } : {}) });
-    if (setup.error) {
-      // The subject cannot run here: every clause and scenario of the group is not-run, none violated (F-report-proofs-not-run-here).
-      for (const id of [...plan.clauses.map((c) => c.id), ...plan.scenarios.map((x) => x.id)]) outcomes.push(missing(runnable.find((x) => x.id === id)!, `setup: ${setup.error.message}`));
-      continue;
-    }
-    let rust: ReturnType<RustProver["prove"]> | undefined;
-    if (o.rust && plan.clauses.length) {
-      // No table (a space too large to tabulate, or a subject that throws): nothing for the Rust prover to check.
-      const table = await tabulate(plan.model, subject).catch(() => undefined);
-      if (table) {
-        rust = o.rust.prove(plan, table);
-        const same = report.clauses.every((c) => rust!.clauses.find((r) => r.clauseId === c.clauseId)?.verdict === c.verdict);
-        agree = (agree ?? true) && same;
-      }
-    }
-    for (const r of report.clauses) {
-      const pr = runnable.find((x) => x.id === r.clauseId)!;
-      outcomes.push({
-        proof: pr.id,
-        feature: pr.feature,
-        ...(pr.intent ? { intent: pr.intent } : {}),
-        role: role.get(pr.id)!,
-        verdict: r.verdict,
-        passed: r.verdict === "proved" || r.verdict === "evidenced",
-        ...(r.counterexample ? { counterexample: r.counterexample } : {}),
-        ...(r.note ? { note: r.note } : {}),
-      });
-    }
-    for (const r of report.scenarios) {
-      const pr = runnable.find((x) => x.id === r.scenarioId)!;
-      const input = (pr.check as { input: Env }).input;
-      outcomes.push({
-        proof: pr.id,
-        feature: pr.feature,
-        ...(pr.intent ? { intent: pr.intent } : {}),
-        role: role.get(pr.id)!,
-        verdict: r.status === "passed" ? "evidenced" : "violated",
-        passed: r.status === "passed",
-        ...(r.status === "failed" ? { counterexample: { input, output: r.output ?? null } } : {}),
-        ...(r.error ? { note: r.error } : {}),
-      });
-    }
-  }
+  const list = [...pairs.values()];
+  const here = (pair: ProofPair) => runPair(pair, o);
+  const results: PairResult[] = [];
+  if (o.pairs && list.length) results.push(...(await o.pairs.run(list, async (pair) => ({ ...(await here(pair)), rows: await rowsOf(o.subjects[pair.subject]!) }))));
+  else for (const pair of list) results.push(await here(pair));
+  results.forEach((r, i) => {
+    const pair = list[i]!;
+    if (r.rows) addRows(o.subjects[pair.subject]!, r.rows);
+    if (r.enginesAgree !== undefined) agree = (agree ?? true) && r.enginesAgree;
+    for (const x of r.outcomes) outcomes.push(outcome(pair.proofs.find((pr) => pr.id === x.proof)!, x, r.reusedFrom));
+  });
   const order = new Map(all.map((x, i) => [x.id, i]));
   outcomes.sort((a, b) => order.get(a.proof)! - order.get(b.proof)!);
   return { outcomes, ...(agree !== undefined ? { enginesAgree: agree } : {}) };
 }
+
+/** The results a run reused from earlier runs, each with the date of the run it comes from. */
+export const reusedOf = (outcomes: ProofOutcome[]): { proof: string; at: string }[] => outcomes.flatMap((x) => (x.reusedFrom ? [{ proof: x.proof, at: x.reusedFrom }] : []));
 
 /** The features as they would be after apply (proofs not yet attached). */
 function resultingFeatures(p: Proposal, features: Feature[]): { id: string; proofs: number }[] {
@@ -1635,7 +1703,8 @@ function resultingFeatures(p: Proposal, features: Feature[]): { id: string; proo
  * the ones that still pass. Returns the proposal with each proof's verdict and
  * the run.
  */
-export async function proveProposal(p: Proposal, features: Feature[], o: RunOptions): Promise<{ proposal: Proposal; run: ProposalRun }> {
+export async function proveProposal(p: Proposal, features: Feature[], options: RunOptions): Promise<{ proposal: Proposal; run: ProposalRun }> {
+  const o = withOnce(options); // the statecharts read the table of the run
   if (!isProposalApproved(p)) throw new ProposalError([`${p.id} is not approved`]);
   if (!p.proofs.length && forwardIntents(p).some((i) => i.provability !== "beyond-proof")) throw new ProposalError([`${p.id} has no proofs: run derive first`]);
   const sup = new Set(p.supersedes);
@@ -1794,6 +1863,8 @@ export function applyProposal(p: Proposal, features: Feature[], enforcement: Enf
     if (blocking.length || p.lastRun.enginesAgree === false) problems.push(lastRunProblem(p, blocking));
   }
   if (enforcement === "required") for (const pr of p.proofs) if (pr.status !== "passed") problems.push(`${pr.id} is ${pr.status}`);
+  const reused = reusedOf(p.lastRun?.outcomes ?? []);
+  if (reused.length) problems.push(`${p.id}'s last run reused ${reused.length} result(s) from earlier runs: run prove --fresh first`);
   const due = dueOf(p);
   for (const i of due.changesRequested) problems.push(`${i}: a reviewer requested changes after looking at its snapshots`);
   for (const i of due.signoffs) problems.push(`${i} waits for its sign-off`);
@@ -2026,7 +2097,7 @@ export function renderProposalReceipt(p: Proposal, features: Feature[], models: 
     L.push("## Proofs", "");
     for (const pr of p.proofs) {
       const r = run?.outcomes.find((x) => x.proof === pr.id);
-      L.push(`- **${pr.id}** ${r ? VERDICT_MARK[r.verdict] : pr.status} — ${pr.description} (${pr.intent}, ${pr.model}/${pr.subject})`, "", "  ```", ...renderProof(pr, models[pr.model]).text.split("\n").map((x) => `  ${x}`), "  ```", "");
+      L.push(`- **${pr.id}** ${r ? VERDICT_MARK[r.verdict] : pr.status} — ${pr.description} (${pr.intent}, ${pr.model}/${pr.subject})${r?.reusedFrom ? `, reused from the run of ${r.reusedFrom}` : ""}`, "", "  ```", ...renderProof(pr, models[pr.model]).text.split("\n").map((x) => `  ${x}`), "  ```", "");
       if (r?.counterexample) L.push(`  - Counterexample: \`${JSON.stringify(r.counterexample.input)}\` → \`${JSON.stringify(r.counterexample.output)}\``);
       if (r?.note) L.push(`  - Note: ${r.note}`);
     }
@@ -2041,6 +2112,7 @@ export function renderProposalReceipt(p: Proposal, features: Feature[], models: 
       L.push(`- ❌ **${id}** (${r.feature})${r.counterexample ? `: \`${JSON.stringify(r.counterexample.input)}\` → \`${JSON.stringify(r.counterexample.output)}\`` : r.note ? `: ${r.note}` : ""}`);
     }
     for (const id of run.replacedStillPass) L.push(`- ⚠️ **${id}** is superseded but still passes: the behavior it guarded may not have changed.`);
+    for (const x of reusedOf(reg)) L.push(`- **${x.proof}** reused from the run of ${x.at}`);
     if (run.unproved.length) L.push(`- Unproved features (no proofs yet): ${run.unproved.join(", ")}`);
     L.push("");
     const notRun = run.outcomes.filter((x) => x.role !== "superseded" && x.verdict === "not-run");

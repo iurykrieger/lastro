@@ -1,0 +1,5 @@
+{
+  "name": "cli_run_options",
+  "module": "./sdks/typescript/subjects/speed.mjs",
+  "export": "cliRunOptions"
+}

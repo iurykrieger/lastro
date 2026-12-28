@@ -1,0 +1,5 @@
+{
+  "name": "speed_parity",
+  "module": "./sdks/typescript/subjects/speed.mjs",
+  "export": "speedParity"
+}

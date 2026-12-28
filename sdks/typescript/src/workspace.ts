@@ -39,11 +39,20 @@ export interface SubjectRef {
   module: string;
   /** Export name (default "default"). */
   export?: string;
+  /** The files the subject depends on, as path patterns relative to the repository's root: while they do not change, a passed result is reused. */
+  sources?: string[];
+  /** Runs alone, with no other subject at the same time. */
+  exclusive?: boolean;
 }
+
+/** A subject's keys in the order its file has them, without the ones that are not set. */
+const subjectRef = (r: SubjectRef): SubjectRef => ({ module: r.module, ...(r.export ? { export: r.export } : {}), ...(r.sources ? { sources: r.sources } : {}), ...(r.exclusive !== undefined ? { exclusive: r.exclusive } : {}) });
 
 export interface WorkspaceConfig {
   models: Record<string, Model | MachineModel>;
   subjects: Record<string, SubjectRef>;
+  /** How many pairs of model and subject run at once (`proofs.jobs`). */
+  jobs?: number;
   review: ProposalPolicy;
   /** How the application is driven through its surfaces (see drive.ts). */
   drivers?: DriverConfig;
@@ -218,7 +227,9 @@ export function openWorkspace(dir: string) {
       const out: Record<string, SubjectRef> = {};
       for (const f of listDoc("subjects", /^S-.+\.json$/)) {
         const s = readJson<SubjectFile>(doc("subjects", f));
-        out[s.name] = { module: s.module, ...(s.export ? { export: s.export } : {}) };
+        if (s.sources !== undefined && !(Array.isArray(s.sources) && s.sources.every((x) => typeof x === "string" && x))) throw new WorkspaceError(`${f}: sources accepts a list of path patterns`);
+        if (s.exclusive !== undefined && typeof s.exclusive !== "boolean") throw new WorkspaceError(`${f}: exclusive accepts true or false`);
+        out[s.name] = subjectRef(s);
       }
       return out;
     },
@@ -244,6 +255,7 @@ export function openWorkspace(dir: string) {
         subjects: ws.subjects(),
         review: readPolicy(raw),
         enforcement: raw.proofs?.enforcement ?? "required",
+        ...(raw.proofs?.jobs !== undefined ? { jobs: raw.proofs.jobs } : {}),
         ...(raw.plugin ? { plugin: raw.plugin } : {}),
         ...(raw.drivers ? { drivers: raw.drivers as DriverConfig } : {}),
         ...(raw.smt ? { smt: raw.smt } : {}),
@@ -269,7 +281,7 @@ export function openWorkspace(dir: string) {
         for (const f of listDoc(sub, new RegExp(`^${prefix}-.+\\.json$`))) if (!keep.has(f)) unlinkSync(doc(sub, f));
       };
       sync("models", "M", Object.values(c.models).map((m) => [m.name, m]));
-      sync("subjects", "S", Object.entries(c.subjects).map(([name, r]): [string, SubjectFile] => [name, { name, module: r.module, ...(r.export ? { export: r.export } : {}) }]));
+      sync("subjects", "S", Object.entries(c.subjects).map(([name, r]): [string, SubjectFile] => [name, { name, ...subjectRef(r) }]));
     },
 
     /** Write .lastro.yaml whole (`lastro init` in a new project), creating the folder that holds it. */

@@ -1,0 +1,5 @@
+{
+  "name": "parallel_report",
+  "module": "./sdks/typescript/subjects/speed.mjs",
+  "export": "parallelReport"
+}

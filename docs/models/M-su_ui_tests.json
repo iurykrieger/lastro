@@ -1,0 +1,27 @@
+{
+  "name": "su_ui_tests",
+  "inputs": {
+    "test": {
+      "type": "enum",
+      "values": [
+        "first-tab",
+        "correct-problem",
+        "marks-and-links",
+        "second-proof",
+        "other-changes",
+        "before-proofs",
+        "no-problem",
+        "demonstrations",
+        "view-modes",
+        "replaced-still-pass",
+        "phone",
+        "stage-done"
+      ]
+    }
+  },
+  "outputs": {
+    "present": {
+      "type": "bool"
+    }
+  }
+}

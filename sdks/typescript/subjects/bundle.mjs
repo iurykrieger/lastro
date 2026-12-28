@@ -14,7 +14,7 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..");
 const ID = "P-ship";
 const SNAP = `docs/${ID}/F-fee/I-01/before/examples-fee.json`;
 
-/** An approved proposal (or an open one) with a snapshot, a last run, its logs and receipt, in `<repo>/.lastro`. */
+/** An approved proposal (or an open one) with a snapshot, a last run, its logs and summary, in `<repo>/.lastro`. */
 async function source(approval = "approved", snapshot = "ok") {
   const repo = mkdtempSync(join(tmpdir(), "lastro-bundle-"));
   const dir = join(repo, ".lastro");
@@ -36,7 +36,7 @@ async function source(approval = "approved", snapshot = "ok") {
   put(`proposals/${ID}.json`, JSON.stringify(p, null, 2) + "\n");
   put(`proposals/${ID}.runs.jsonl`, JSON.stringify({ run: 1, at: "2026-12-13T00:00:00.000Z", ok: false }) + "\n");
   put(`proposals/${ID}.stages.jsonl`, JSON.stringify({ stage: "proposed", at: "2026-12-13T00:00:00.000Z" }) + "\n");
-  put(`proposals/${ID}.receipt.md`, "# Receipt\n");
+  put(`proposals/${ID}.summary.md`, "# Ship\n");
   if (snapshot === "ok") put(SNAP, bytes);
   if (snapshot === "altered") put(SNAP, Buffer.from("{}"));
   return { repo, dir, p };
@@ -76,7 +76,7 @@ export async function bundleExport({ snapshot, stray }) {
     const r = await main(["export", ID, "--dir", dir, "--out", out1]);
     if (r.code !== 0) {
       const names = (r.body.problems ?? []).some((x) => x.includes(SNAP));
-      return { refused: true, namesFile: names, hasRecord: false, hasRuns: false, hasStages: false, hasReceipt: false, hasSnapshots: false, leaks: false, lastRunKept: false, deterministic: false };
+      return { refused: true, namesFile: names, hasRecord: false, hasRuns: false, hasStages: false, hasSummary: false, hasSnapshots: false, leaks: false, lastRunKept: false, deterministic: false };
     }
     const text = readFileSync(out1, "utf8");
     const b = JSON.parse(text);
@@ -95,7 +95,7 @@ export async function bundleExport({ snapshot, stray }) {
     const lastRunKept = !!back && JSON.stringify(back.lastRun) === JSON.stringify(p.lastRun) && readFileSync(join(to, "proposals", `${ID}.runs.jsonl`), "utf8") === readFileSync(join(dir, "proposals", `${ID}.runs.jsonl`), "utf8");
     return {
       refused: false, namesFile: false, hasRecord: has(`proposals/${ID}.json`), hasRuns: has(`proposals/${ID}.runs.jsonl`), hasStages: has(`proposals/${ID}.stages.jsonl`),
-      hasReceipt: has(`proposals/${ID}.receipt.md`), hasSnapshots: has(SNAP), leaks, lastRunKept, deterministic,
+      hasSummary: has(`proposals/${ID}.summary.md`), hasSnapshots: has(SNAP), leaks, lastRunKept, deterministic,
     };
   } finally {
     cleanup(repo, target);
@@ -157,7 +157,7 @@ export async function bundleImport({ tamper, path, approval, baseline, local, fo
 
 function readBundleFiles(dir) {
   const out = [];
-  for (const ext of [".json", ".runs.jsonl", ".stages.jsonl", ".receipt.md"]) {
+  for (const ext of [".json", ".runs.jsonl", ".stages.jsonl", ".summary.md"]) {
     const f = join(dir, "proposals", `${ID}${ext}`);
     if (existsSync(f)) out.push({ path: `proposals/${ID}${ext}`, bytes: readFileSync(f) });
   }

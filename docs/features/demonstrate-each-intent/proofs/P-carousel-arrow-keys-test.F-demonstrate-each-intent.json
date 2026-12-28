@@ -1,0 +1,43 @@
+{
+  "id": "P-carousel-arrow-keys-test.F-demonstrate-each-intent",
+  "slug": "carousel-arrow-keys-test",
+  "name": "As setas do teclado têm teste",
+  "description": "O teste Playwright que passa de uma demonstração para outra com as setas esquerda e direita, existe.",
+  "intent": "P-demonstrations-carousel.I-01",
+  "model": "dc_ui_tests",
+  "subject": "dc_ui_tests",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "in.test"
+        },
+        {
+          "const": "arrow-keys"
+        }
+      ]
+    },
+    "ensures": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "out.present"
+        },
+        {
+          "const": true
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "pelas setas do teclado",
+    "pelas setas do teclado"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

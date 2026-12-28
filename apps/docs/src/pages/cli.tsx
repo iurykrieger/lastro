@@ -59,8 +59,16 @@ export function CliOverview() {
   review <P> --as <name> <action> ...           approve <I..> | approve-all | amend <I> <text> | reject <I> <note>
                                                 answer <D> <option> | comment <I|PF|F|prose> <text> | reply <T> <text>
                                                 resolve <T> | rewrite <F> <after> | recombine <F> [instructions]
+                                                problem <text>: correct the problem it solves; no approval is lost
                                                 after the proof run: signoff <I> [<screenshot>..] | request-changes <I> <note>
                                                 accept <U> | reference <screenshot>
+                                                --said "<phrase>": the reviewer answered in the chat; their exact
+                                                words, which must cite the intent or the decision, or approve everything
+  share <P> [--intents I-05,I-07 | --at <url>]  the proposal as one Markdown document to publish, with its images: where it is,
+                                                the open decisions and every intent with its demonstrations (drawn with an
+                                                installed Chrome, Edge or Chromium), its proofs and its link. --at records where it
+                                                was published, to update it there. --intents gives the summary of those intents
+                                                instead. LASTRO_REVIEW_URL is the review app's address outside this computer
   demonstrate <P> [--intents I-05,I-07] [--setup] [--skip I-05,..]
                                                 ask the calling agent (always by handoff) to build each intent's
                                                 demonstrations and each feature's global one under
@@ -72,7 +80,7 @@ export function CliOverview() {
                                                 every feature with no passed proof) into each feature's proofs/
   prove <P> [<module.js>] [--export name] [--stream] [--jobs <n>] [--fresh]
                                                 run its proofs and every feature's proofs (regression);
-                                                writes the receipt next to the proposal; --jobs runs n pairs of model
+                                                writes its summary (P-<slug>.summary.md), for a pull request; --jobs runs n pairs of model
                                                 and subject at once (default: proofs.jobs, else half the cores), and
                                                 --fresh runs every proof instead of reusing the unchanged ones that
                                                 passed (apply needs a run that reused nothing)
@@ -87,7 +95,7 @@ export function CliOverview() {
   waive <proof> --reason <text> [--as <name>] [--proposal <P>]
                                                 waive a regression that could not run on this machine (not-run in
                                                 the last run), so apply can go through; --as defaults to whoami
-  export [<P>] [--out <file>]                   bundle the proposal's local files (record, runs, stages, receipt,
+  export [<P>] [--out <file>]                   bundle the proposal's local files (record, runs, stages, summary,
                                                 snapshots) into one self-checking P-<slug>.lastro-bundle.json
   import <bundle> [--force]                     check a bundle (hashes, paths, approval, baseline) and write the
                                                 proposal here; --force replaces a different local copy
@@ -113,7 +121,7 @@ export function CliOverview() {
       <P>
         What stays is versioned in <C>docs/</C>: one folder per feature in <C>docs/features/</C> with its proofs in <C>proofs/</C>, the models in{" "}
         <C>docs/models/</C>, the subjects in <C>docs/subjects/</C> and the text of each proposal in <C>docs/proposals/</C>. <C>.lastro.yaml</C> at the root holds what a
-        person decides (language, review policy, proofs enforcement, the plugin's options). <C>.lastro/</C> keeps, out of git, each open proposal (<C>.lastro/proposals/</C>) with its last receipt (<C>.receipt.md</C>). See{" "}
+        person decides (language, review policy, proofs enforcement, the plugin's options). <C>.lastro/</C> keeps, out of git, each open proposal (<C>.lastro/proposals/</C>) with its last summary (<C>.summary.md</C>). See{" "}
         <A to="concepts/proposals">features and proposals</A>. A workspace from an older version (<C>intents.json</C>, <C>spec.json</C>, <C>proof.json</C>) is
         refused: delete those files and run <C>propose</C> again.
       </P>
@@ -168,7 +176,7 @@ proofs:
       />
       <P>
         The output of <C>prove</C>, <C>regress</C> and <C>apply</C> names the level under <C>enforcement</C>, and an apply that let unpassed proofs through
-        records the level and their ids in the receipt and in the proposal's Markdown.
+        records the level and their ids in the proposal's record and Markdown.
       </P>
       <H3>config language</H3>
       <P>
@@ -222,7 +230,7 @@ proofs:
       <P>
         Links the pull requests that carry a proposal's work, in stack order (a pull request already linked keeps its place). <C>--state</C> sets the state of each one
         named: <C>open</C> (the default for a new link), <C>merged</C> or <C>closed</C>; any other state, or no url, exits 2. Once at least one is merged and none is open,
-        the proposal is <em>sealed</em>: <C>status</C> says so (<C>sealed</C>, with <C>pullRequests</C>), and the receipt lists them with the revision. The plugin links the
+        the proposal is <em>sealed</em>: <C>status</C> says so (<C>sealed</C>, with <C>pullRequests</C>), and the review app lists them with the revision. The plugin links the
         pull request a successful <C>gh pr create</C> opens, and reads their states again with <C>gh</C>.
       </P>
       <Code lang="bash" code={`$ lastro link P-shipping-fee https://github.com/acme/shop/pull/41 https://github.com/acme/shop/pull/42
@@ -247,14 +255,57 @@ $ lastro review P-shipping-fee --as ana amend I-03 "A non-member order under 100
 $ lastro review P-shipping-fee --as ana amend I-02 "Members never pay shipping." --drop F-gift-orders   # no longer affects it
 $ lastro review P-shipping-fee --as ana reject I-04 "Out of scope for this change"
 $ lastro review P-shipping-fee --as ana answer D1 1          # option index, from 0
+$ lastro review P-shipping-fee --as ana problem "Buyers cannot tell what shipping will cost."
 $ lastro review P-shipping-fee --as bob comment I-02 "Gold members only?"
 $ lastro review P-shipping-fee --as bob resolve T1
 $ lastro review P-shipping-fee --as ana recombine F-charge-shipping "keep the wording short"`}
       />
       <P>
+        <C>problem</C> corrects the sentence that says which problem the proposal solves, which the extraction writes. Everything approved stays approved, it works
+        at any stage, and a summary already written is written again. An empty text is refused.
+      </P>
+      <P>
         After the proof run, four more actions settle the <A to="runtime/evidence">before and after evidence</A>: <C>signoff</C> an intent beyond proof (naming
         the after screenshots that become references), <C>request-changes</C> on it, <C>accept</C> an unexpected change (<C>U1</C>...), and make one screenshot
         a <C>reference</C>. Until every sign-off and acceptance is in, the proposal is not proved.
+      </P>
+
+      <P>
+        <C>--said "&lt;phrase&gt;"</C> records an answer the reviewer gave in a chat, with their exact words. It is refused unless the phrase cites the intent or the
+        decision (<C>I-01</C>, "aprova a 1", or its whole name) or, for <C>approve-all</C>, says it approves everything: praise or a loose "ok" approves nothing. The phrase is
+        kept beside the action, and the review app shows it, marked as given in the chat. The CLI does not know who wrote the phrase: whoever runs the
+        command answers for it, and the <A to="plugins/agents">agent plugin</A> checks that the conversation received it.
+      </P>
+      <Code lang="bash" code={`$ lastro review P-shipping-fee --as ana approve I-01 --said "aprovo a I-01"`} />
+
+      <H2>share</H2>
+      <P>
+        Writes the proposal as one document to publish, for any agent, script or CI: Lastro publishes nothing itself. The document is Markdown: where the proposal
+        is, the open decisions with their options, and every intent, in any state, with what it changes before and after, the proofs it replaces, its
+        demonstrations and, once they are derived, its own proofs with their result: ✅ passed, ❌ failed, ⚠️ not run yet, or not on this machine. The title of each intent is the link that opens it in the review app.
+      </P>
+      <Code
+        lang="bash"
+        code={`$ lastro share P-shipping-fee                         # .lastro/share/P-shipping-fee/proposal.md and its images
+$ lastro share P-shipping-fee --at https://docs.example.com/d/1   # where you published it
+$ lastro share P-shipping-fee --intents I-01,I-02     # only the summary of these, in any state`}
+      />
+      <P>
+        A proposal has one document. <C>--at</C> records where it was published, and <C>share</C> gives that address back in <C>published</C>: when the proposal
+        changes, run <C>share</C> again and update the document there.
+      </P>
+      <P>
+        Each demonstration is one line the reader opens and closes. Inside, the review app draws it as an image as wide as a phone, before and after, with no
+        buttons. A screenshot goes as its original files, and a recording as its video files with one frame of each side. A content too long is cut, and
+        the image says so. The images need a Chrome, Edge or Chromium already installed (<C>LASTRO_CHROME</C> names another one); Lastro installs none.
+        Without one, the document still comes with its text, links and original files, and it and <C>note</C> say why the images are missing. Everything is written
+        under <C>.lastro/share/&lt;P&gt;/</C> (out of git), and <C>files</C> lists the images and videos the document uses.
+      </P>
+      <P>
+        A link opens its intent in the review app: on the repository's persistent server when it runs, else on the one <C>lastro ui</C> starts. It is this
+        computer's address, and the top of the document says it opens only there. When you already reach that server from other devices, through a private network for example,
+        set <C>LASTRO_REVIEW_URL</C> to that address on this machine and the links use it. Lastro creates no network and still listens only on <C>127.0.0.1</C>.
+        <C>lastro-go share</C> and the .NET CLI run this command through Node.js, as <C>ui</C> does.
       </P>
 
       <H2>demonstrate</H2>
@@ -353,7 +404,7 @@ $ lastro prove --features           # exit 0 when every pending proof passes; th
 
       <H2>prove</H2>
       <P>
-        Runs the proposal's proofs and every feature's proofs (a failing one is a regression) against the code, and writes the receipt next to the proposal.
+        Runs the proposal's proofs and every feature's proofs (a failing one is a regression) against the code, and writes the proposal's <A to="concepts/receipts">summary</A> next to it.
         Exits 1 when anything fails. Its output includes the failures, the regressions, the replaced proofs that still pass, the unproved features and the
         feedback brief.
       </P>
@@ -473,7 +524,7 @@ $ lastro-go prove P-shipping-fee --cmd "python3 decide.py" --prover ./target/rel
         last run are regressions that did not run here, a reviewer can waive each one with a reason, and <C>apply</C> goes through. The reviewer is{" "}
         <C>--as</C>, by default the one <C>whoami</C> finds; the submitter only when the policy lets the submitter approve, and never an agent. Only a
         regression whose verdict in the last run is <C>not-run</C> can be waived, never a proposal's own proof. The waiver records who, why and when, outside
-        the approval; the next <C>prove</C> drops it once the regression runs again. A waived proof is never counted as proved or evidenced: the receipt lists
+        the approval; the next <C>prove</C> drops it once the regression runs again. A waived proof is never counted as proved or evidenced: the summary shows
         it as not run here, with who waived it and why. The review app has the same action next to each regression that did not run.
       </P>
       <Code
@@ -486,7 +537,7 @@ $ lastro-go prove P-shipping-fee --cmd "python3 decide.py" --prover ./target/rel
       <P>
         An open proposal lives only in the <C>.lastro/</C> of the machine that works on it. To review it on one machine and prove or apply it on another (a CI
         runner, a cloud agent), <C>lastro export</C> writes everything local to it (its record with the review, approval, proofs and last run, its run and stage
-        logs, its receipt and its snapshots) into one file, <C>P-&lt;slug&gt;.lastro-bundle.json</C>, or where <C>--out</C> says. It leaves out <C>llm/</C>,{" "}
+        logs, its summary and its snapshots) into one file, <C>P-&lt;slug&gt;.lastro-bundle.json</C>, or where <C>--out</C> says. It leaves out <C>llm/</C>,{" "}
         <C>.lastro.yaml</C> and everything in <C>docs/</C>, which git carries. The bundle is canonical JSON with each file's path, sha256 and bytes in base64, and a
         sha256 over the whole: the same content gives the same bytes in the three CLIs. Export refuses when a recorded snapshot is missing or altered, naming it.
       </P>
@@ -580,7 +631,7 @@ docs/                                   versioned
 .lastro/                                not versioned
 ├── proposals/                          not versioned: each open proposal on this machine
 │   ├── P-shipping-fee.json             the proposal: intents, review, proofs, last run (propose … prove)
-│   ├── P-shipping-fee.receipt.md       the receipt for the pull request (prove, apply)
+│   ├── P-shipping-fee.summary.md       the short summary for the pull request (prove, apply)
 │   ├── P-shipping-fee.runs.jsonl       every prove run, one JSON line each (prove)
 │   ├── P-shipping-fee.stages.jsonl     every change of stage, one JSON line each
 │   └── P-shipping-fee.demonstrations.json  its demonstrations and the steps tried (demonstrate)
@@ -613,7 +664,7 @@ docs/                                   versioned
           [<C>docs/proposals/P-&lt;slug&gt;.md</C>, <><C>propose</C>, <C>apply</C>, or you</>, "the prose (edit it and run propose on it again); below a marker line, the intents and, once applied, the ids of the features it changed and the proofs it added"],
           [<C>docs/demonstrations/D-&lt;kind&gt;.md</C>, "you", "how this repository builds the demonstration of each kind"],
           [<C>.lastro/proposals/P-&lt;slug&gt;.json</C>, <><C>propose</C>, <C>review</C>, <C>derive</C>, <C>prove</C>, <C>apply</C></>, <>a <A to="concepts/proposals">proposal</A>: prose, intents, feature changes, decisions, threads, policy, proofs, last run</>],
-          [<C>.lastro/proposals/P-&lt;slug&gt;.receipt.md</C>, <><C>prove</C>, <C>apply</C></>, "the Markdown receipt"],
+          [<C>.lastro/proposals/P-&lt;slug&gt;.summary.md</C>, <><C>prove</C>, <C>apply</C></>, <>the proposal's <A to="concepts/receipts">summary</A>, in Markdown</>],
           [<C>.lastro/proposals/P-&lt;slug&gt;.runs.jsonl</C>, <C>prove</C>, <>one line per run: <C>{`{ run, at, commit?, dirty?, ok, outcomes, regressions, replacedStillPass, unproved, enginesAgree? }`}</C>. Nothing hashes it</>],
           [<C>.lastro/reuse.json</C>, <><C>prove</C>, <C>regress</C></>, "the results of the pairs that passed, reused while nothing they depend on changes; never committed"],
           [<C>.lastro/proposals/P-&lt;slug&gt;.stages.jsonl</C>, <>any command that writes the proposal</>, <>one line each time its <A to="concepts/proposals">stage</A> changes: <C>{`{ stage, outcome?, closed, at, back? }`}</C>. Nothing hashes it</>],

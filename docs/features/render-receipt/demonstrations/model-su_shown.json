@@ -1,0 +1,10 @@
+{
+  "model": "su_shown",
+  "fields": {
+    "in.bad": "int[0..6]",
+    "in.proofs": "int[1..6]",
+    "out.badShown": "bool",
+    "out.more": "int[0..6]",
+    "out.shown": "int[0..6]"
+  }
+}

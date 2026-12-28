@@ -53,13 +53,13 @@
     "mdLevel": {
       "type": "bool"
     },
-    "receiptLevel": {
+    "recordLevel": {
       "type": "bool"
     },
     "mdLists": {
       "type": "bool"
     },
-    "receiptLists": {
+    "recordLists": {
       "type": "bool"
     }
   }

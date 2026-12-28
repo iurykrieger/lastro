@@ -1,0 +1,34 @@
+{
+  "model": "share_command",
+  "subject": "share_command",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "cli": "typescript"
+      },
+      "after": {
+        "known": true,
+        "documented": true
+      }
+    },
+    {
+      "input": {
+        "cli": "dotnet"
+      },
+      "after": {
+        "known": true,
+        "documented": true
+      }
+    },
+    {
+      "input": {
+        "cli": "go"
+      },
+      "after": {
+        "known": true,
+        "documented": true
+      }
+    }
+  ]
+}

@@ -1,0 +1,42 @@
+{
+  "id": "P-replaced-still-passes-tests.F-see-proofs-next-to-their-words",
+  "slug": "replaced-still-passes-tests",
+  "name": "O aviso na aba Provas tem teste",
+  "description": "O teste Playwright que vê o aviso de uma prova substituída que ainda passa, e nenhum aviso sem ela, existe.",
+  "intent": "P-summary-instead-of-receipt.I-08",
+  "model": "su_ui_tests",
+  "subject": "su_ui_tests",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "in",
+      "args": [
+        {
+          "var": "in.test"
+        },
+        {
+          "const": "replaced-still-pass"
+        }
+      ]
+    },
+    "ensures": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "out.present"
+        },
+        {
+          "const": true
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "o aviso aparece na aba Provas",
+    "o aviso aparece na aba Provas"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

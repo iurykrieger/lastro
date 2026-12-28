@@ -105,7 +105,7 @@ const REVIEW = ["apps", "review", "e2e", "review.spec.ts"];
 const REVIEWER = ["apps", "review", "e2e", "reviewer.spec.ts"];
 /** A test by its title, holding every fragment of its body (each a regular expression). */
 const TESTS = {
-  "tabs-and-addresses": [PR, "four tabs, each at its own address, and a header that says who wants to change what", [/wants to change 2 features with 3 intents/, /toHaveURL/, /Conversation\/, \/Changes\/, \/Proofs\/, \/Runs/]],
+  "tabs-and-addresses": [PR, "five tabs, the summary first, each at its own address, and a header that says who wants to change what", [/Summary/, /wants to change 2 features with 3 intents/, /toHaveURL/, /Conversation\/, \/Changes\/, \/Proofs\/, \/Runs/]],
   "language-switch": [PR, "the language switch shows the app's own words in Portuguese, keeps the choice, and leaves what people wrote as it is", [/selectOption\("pt"\)/, /page\.reload\(\)/, /not translated/]],
   "reviewer-header": [REVIEWER, "with a GitHub CLI account, the header shows its avatar and login, and nothing else", [/avatar/]],
   "feature-words-and-pills": [PR, "no page says use case, in English or Portuguese, and ids are small pills beside names", [/use cases\?/, /casos\? de uso/, /id-pill/, /getByRole\("heading"\)/]],

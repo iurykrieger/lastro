@@ -337,84 +337,8 @@ public static class Snapshots
         return parts.Count == 1 ? parts[0] : L.And([.. parts.Count > 0 ? parts : [L.C(true)]]);
     }
 
-    /// <summary>The receipt's map of the features the proposal changes and of the ones depending on them.</summary>
-    internal static List<string> FeatureMapSection(Proposal p, IReadOnlyList<Feature> features)
-    {
-        var linked = features.Select(u =>
-        {
-            var c = p.Features.FirstOrDefault(x => x.Feature == u.Id && x.Change == "modify");
-            return c is null ? new Linked(u.Id, u.Slug, u.Name, u.Surfaces, u.DependsOn) : new Linked(u.Id, u.Slug, u.Name, c.Surfaces, c.DependsOn);
-        }).Concat(p.Features.Where(c => c.Change == "add").Select(c => new Linked(c.Feature, c.Slug, c.Name, c.Surfaces, c.DependsOn))).ToList();
-        var removed = p.Features.Where(c => c.Change == "remove").Select(c => c.Feature).ToList();
-        if (!linked.Any(f => f.Surfaces is { Count: > 0 } || f.DependsOn is { Count: > 0 })) return [];
-        var L = new List<string> { "## Feature map", "" };
-        try
-        {
-            var map = FeatureMaps.Build(linked, removed);
-            var changed = p.Features.Select(c => c.Feature).ToList();
-            var affected = FeatureMaps.AffectedBy(map, changed);
-            L.Add(affected.Count > 0 ? $"Affected: {string.Join(", ", affected)} (their proofs and snapshots run again with this proposal's)." : "No other feature depends on the ones this proposal changes.");
-            L.Add("");
-            foreach (var f in map.Features.Where(x => changed.Contains(x.Id) || affected.Contains(x.Id)))
-            {
-                var s = string.Join(", ", f.Surfaces.Select(x => $"{x.Kind} `{x.Locator}`"));
-                L.Add($"- {f.Id} {f.Name}: {(s.Length > 0 ? s : "no surface")}{(f.DependsOn.Count > 0 ? $"; depends on {string.Join(", ", f.DependsOn)}" : "")}");
-            }
-        }
-        catch (FeatureMapException e)
-        {
-            L.Add($"The map is invalid: {e.Message}");
-        }
-        L.Add("");
-        return L;
-    }
-
     private static string Raw(JsonNode? n) => n is null ? "null" : JsJson.Stringify(n);
 
-    /// <summary>The receipt's state machines, snapshots, unexpected changes and sign-offs.</summary>
-    internal static List<string> EvidenceSections(Proposal p)
-    {
-        var L = new List<string>();
-        foreach (var (name, mermaid) in (p.Statecharts ?? []).OrderBy(kv => kv.Key, StringComparer.Ordinal))
-            L.AddRange([$"## State machine: {name}", "", "```mermaid", mermaid.TrimEnd(), "```", ""]);
-        if (p.Snapshots is { Count: > 0 })
-        {
-            L.AddRange(["## Snapshots", ""]);
-            foreach (var s in p.Snapshots) L.Add($"- {s.Side} {s.Kind} `{s.Path}` sha256:{s.Sha256}");
-            foreach (var c in p.Comparisons ?? [])
-            {
-                var what = c.Kind switch
-                {
-                    "screen" => $"{((c.PixelShare ?? 0) * 100).ToString("F2", CultureInfo.InvariantCulture)}% of pixels changed",
-                    "examples" => $"{c.ChangedRows?.Count ?? 0} row(s) changed",
-                    _ => $"{c.Diff?.Count ?? 0} field change(s){(c.Breaking == true ? ", breaking" : "")}",
-                };
-                L.Add($"- {c.Intent}{(c.Feature is not null ? $" {c.Feature}" : "")} {c.Kind} {c.Name}: {what}");
-                foreach (var d in c.Diff ?? [])
-                    L.Add($"  - {d.Change} `{d.Path}`{(string.IsNullOrEmpty(d.Before) ? "" : $" {d.Before}")}{(string.IsNullOrEmpty(d.After) ? "" : $" → {d.After}")}{(d.Breaking ? " (breaking)" : "")}");
-            }
-            L.Add("");
-        }
-        if (p.Unexpected is { Count: > 0 })
-        {
-            L.AddRange(["## Unexpected changes", ""]);
-            foreach (var u in p.Unexpected)
-                L.Add($"- **{u.Id}** ({u.Intent}) `{Raw(u.Input)}`: `{Raw(u.Before)}` → `{Raw(u.After)}` · {(u.AcceptedBy.Count > 0 ? $"accepted by {string.Join(", ", u.AcceptedBy)}" : "not accepted")}");
-            L.Add("");
-        }
-        var judgment = Proposals.JudgmentIntents(p);
-        if (p.Signoffs is { Count: > 0 } || judgment.Count > 0)
-        {
-            L.AddRange(["## Sign-offs", ""]);
-            foreach (var i in judgment)
-            {
-                var by = (p.Signoffs ?? []).Where(s => s.Intent == i).Select(s => $"{s.Verdict} by {s.By}{(s.Note is not null ? $" ({s.Note})" : "")}").ToList();
-                L.Add($"- {i}: {(by.Count > 0 ? string.Join("; ", by) : "waiting")}");
-            }
-            L.Add("");
-        }
-        return L;
-    }
 }
 
 public static partial class Proposals

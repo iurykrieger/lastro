@@ -44,7 +44,7 @@ export const NAV: NavSection[] = [
       { slug: "concepts/spec", title: "Model and formal spec", description: "The model, LSL clauses, trusted pieces, scenarios and what is beyond proof.", keywords: "model domain lsl clause assumption scenario trusted beyond proof plan" },
       { slug: "concepts/notation", title: "Reading proofs", description: "The readable notation: each proof as a rule, one condition per line, under the words it comes from.", keywords: "notation show render readable rule because quote label operators precedence" },
       { slug: "concepts/verdicts", title: "Proved, trusted, evidenced", description: "What each verdict promises, and where proof stops.", keywords: "proved evidenced trusted assumptions violated vacuous weak mutants gap rule of three" },
-      { slug: "concepts/receipts", title: "Receipts and feedback", description: "The receipt for a pull request and the failure brief for whoever writes the code.", keywords: "receipt markdown agent feedback failures counterexample two engines" },
+      { slug: "concepts/receipts", title: "Summary and feedback", description: "The short summary for a pull request and the failure brief for whoever writes the code.", keywords: "summary problem receipt markdown agent feedback failures counterexample two engines" },
     ],
   },
   {
@@ -59,7 +59,7 @@ export const NAV: NavSection[] = [
   {
     title: "CLI",
     pages: [
-      { slug: "cli/overview", title: "Commands", description: "init, config language, propose, status, review, derive, prove, feedback, apply and regress, with their JSON and exit codes.", keywords: "commands flags exit codes json derive features demonstrate demonstrations intent kinds required guides language locale pt-BR" },
+      { slug: "cli/overview", title: "Commands", description: "init, config language, propose, status, review, share, derive, prove, feedback, apply and regress, with their JSON and exit codes.", keywords: "share chat phone document publish commands flags exit codes json derive features demonstrate demonstrations intent kinds required guides language locale pt-BR" },
       { slug: "cli/workspace", title: "The .lastro/ workspace", description: "Every file the CLI writes, and how the three CLIs share one workspace.", keywords: "workspace files config features proposals proofs receipt" },
       { slug: "cli/llm", title: "LLM handoff", description: "Run the two AI steps on the Anthropic API, or hand them to the calling agent's own model.", keywords: "handoff anthropic api key agent harness claude code codex exit 3" },
     ],

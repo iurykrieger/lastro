@@ -1,0 +1,7 @@
+{
+  "model": "su_tab",
+  "fields": {
+    "in.address": "enum[\"none\",\"summary\",\"receipt\",\"conversation\",\"features\",\"changes\",\"behavior\",\"proofs\",\"runs\",\"timeline\",\"revisions\",\"unknown\"]",
+    "out.tab": "enum[\"summary\",\"conversation\",\"features\",\"proofs\",\"runs\",\"revisions\"]"
+  }
+}

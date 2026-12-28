@@ -1,0 +1,34 @@
+{
+  "model": "cite_rule",
+  "subject": "cite_rule",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "moment": "session-start"
+      },
+      "after": {
+        "rule": true,
+        "command": true
+      }
+    },
+    {
+      "input": {
+        "moment": "review-open"
+      },
+      "after": {
+        "rule": true,
+        "command": true
+      }
+    },
+    {
+      "input": {
+        "moment": "evidence-due"
+      },
+      "after": {
+        "rule": true,
+        "command": true
+      }
+    }
+  ]
+}

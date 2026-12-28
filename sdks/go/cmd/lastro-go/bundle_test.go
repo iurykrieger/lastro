@@ -121,3 +121,44 @@ func TestBundleCrossesBetweenTypeScriptAndGo(t *testing.T) {
 		}
 	}
 }
+
+// TestImportAndReviewKeepTheSummaryTrue: a review action writes the summary again when there is one, and an
+// import removes what an older version left behind.
+func TestImportAndReviewKeepTheSummaryTrue(t *testing.T) {
+	_, bundle := bundleFixture(t)
+	dir := t.TempDir()
+	ws := []string{"--dir", filepath.Join(dir, ".lastro")}
+	file := filepath.Join(dir, "ship.lastro-bundle.json")
+	write(t, file, json.RawMessage(bundle))
+	goCLI(t, ws, "init")
+	if code, body := goCLI(t, ws, "import", file); code != 0 {
+		t.Fatal(body)
+	}
+	summaryFile, receipt := filepath.Join(dir, ".lastro", "proposals", "P-ship.summary.md"), filepath.Join(dir, ".lastro", "proposals", "P-ship.receipt.md")
+	comment := func() {
+		if code, body := goCLI(t, ws, "review", "P-ship", "--as", "ana", "comment", "I-01", "Why?"); body["status"] != "reviewed" {
+			t.Fatal(code, body)
+		}
+	}
+	comment()
+	if _, err := os.Stat(summaryFile); err == nil {
+		t.Fatal("a summary was written before any run")
+	}
+	for _, f := range []string{summaryFile, receipt} {
+		if err := os.WriteFile(f, []byte("old"), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	comment()
+	if got := string(must(os.ReadFile(summaryFile))); !strings.Contains(got, "## What changes") {
+		t.Fatalf("the summary was not refreshed: %q", got)
+	}
+	if code, body := goCLI(t, ws, "import", file, "--force"); code != 0 {
+		t.Fatal(body)
+	}
+	for _, f := range []string{summaryFile, receipt} {
+		if _, err := os.Stat(f); err == nil {
+			t.Fatalf("%s was left behind", f)
+		}
+	}
+}

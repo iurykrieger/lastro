@@ -165,8 +165,8 @@ export function RuntimeStateMachines() {
       <H2>Statecharts</H2>
       <P>
         Every state-machine model is drawn as a statechart from the user's point of view: states, transitions labelled with their events, one parallel region
-        for the shared state and one per actor, the states an invariant forbids marked, and the counterexample path drawn on it. The receipt carries it as a
-        Mermaid <C>stateDiagram-v2</C>, and the <A to="plugins/review-app">review app</A> shows it next to the intent's proofs.
+        for the shared state and one per actor, the states an invariant forbids marked, and the counterexample path drawn on it. The <A to="plugins/review-app">review app</A>
+        shows it next to the intent's proofs.
       </P>
 
       <H2>Four engines, one answer</H2>
@@ -385,11 +385,10 @@ export function RuntimeEvidence() {
         changes keeps the proposal open until the next run is signed off.
       </P>
 
-      <H3>In the receipt</H3>
+      <H3>In the summary</H3>
       <P>
-        The receipt adds a <C>Feature map</C> section with the affected features, a Mermaid state diagram for every state-machine model, the snapshots with their
-        hashes and comparisons, the unexpected changes and who accepted them, and the sign-offs with who gave them. It also counts how many intents were proved
-        formally, evidenced or beyond proof, with the reason for each one that is not formal. See <A to="concepts/receipts">receipts</A>.
+        The proposal's <A to="concepts/receipts">summary</A> lists an intent beyond proof with its reason and who signed it off. The affected features, the
+        statecharts, the snapshots with their comparisons and the unexpected changes with who accepted them are in the review app.
       </P>
     </>
   );

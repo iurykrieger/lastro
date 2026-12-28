@@ -9,6 +9,7 @@
     "out.hasRuns": "bool",
     "out.hasSnapshots": "bool",
     "out.hasStages": "bool",
+    "out.hasSummary": "bool",
     "out.lastRunKept": "bool",
     "out.leaks": "bool",
     "out.namesFile": "bool",

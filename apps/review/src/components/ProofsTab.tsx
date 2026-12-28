@@ -21,8 +21,14 @@ const RESULT: Record<Result, { tone: Tone; en: string; pt: string; variant: "pro
   "not-run": { tone: "gray", en: "Not run yet", pt: "Ainda não rodou", variant: "outline" },
 };
 
+/**
+ * A proof's part of an address: `PF-01` for the ids of old proposals (`P-001.PF-01`), and the whole id for today's
+ * (`P-<proof>.F-<feature>`), whose last part names the feature and not the proof.
+ */
+const proofKey = (id: string) => /\.(PF-\d+)$/.exec(id)?.[1] ?? id;
+
 export const proofPath = (p: Proposal, intent?: string, proof?: string) =>
-  `proposals/${p.id}/proofs${intent ? `/${shortId(intent)}` : ""}${proof ? `/${proof.split(".").pop()}` : ""}`;
+  `proposals/${p.id}/proofs${intent ? `/${shortId(intent)}` : ""}${proof ? `/${proofKey(proof)}` : ""}`;
 
 const json = (v: unknown) => (typeof v === "string" ? v : JSON.stringify(v, null, 2));
 
@@ -132,7 +138,7 @@ function IntentOverview({ p, it, outcomes, runs }: { p: Proposal; it: ProposalIn
               {proofs.map((pf) => (
                 <li key={pf.id} className="flex flex-wrap items-center gap-2 rounded-md border px-3 py-2">
                   <span className="font-medium">{tx(pf.name)}</span>
-                  <span className="font-mono text-xs text-muted-foreground">.lastro/proof/{pf.id.split(".").pop()}-{pf.slug}.json</span>
+                  <span className="font-mono text-xs text-muted-foreground">.lastro/proof/{proofKey(pf.id)}-{pf.slug}.json</span>
                   <span className="ml-auto text-xs text-muted-foreground">
                     {t("from")} <a className="hover:underline" href={href(proofPath(p, it.id, pf.id))}>{tx(pf.name)}</a>
                   </span>
@@ -156,7 +162,7 @@ function ProofDetail({ p, pf, o }: { p: Proposal; pf: ProofEntry; o?: ProofOutco
   return (
     <div className="grid gap-4" data-testid="proof-detail" data-proof={pf.id}>
       <section className="relative grid gap-2 rounded-xl border bg-card p-4">
-        <IdPill id={pf.id.split(".").pop()!} className="absolute right-3 top-3" />
+        <IdPill id={proofKey(pf.id).split(".")[0]!} className="absolute right-3 top-3" />
         <h2 className="type-heading pr-16">{tx(pf.name)}</h2>
         <div className="flex flex-wrap items-center gap-2">
           <KindTag pf={pf} o={o} />
@@ -229,7 +235,7 @@ export function ProofsTab({ p, intent, proof, runs }: { p: Proposal; intent?: st
   const tx = useTx();
   const outcomes = lastOutcomes(p, runs);
   const it = intent ? p.intents.find((i) => i.id === intent || shortId(i.id) === intent) : p.intents[0];
-  const pf = proof && it ? p.proofs.find((x) => x.intent === it.id && (x.id === proof || x.id.split(".").pop() === proof)) : undefined;
+  const pf = proof && it ? p.proofs.find((x) => x.intent === it.id && (x.id === proof || proofKey(x.id) === proof)) : undefined;
 
   const menu = (
     <ul className="grid gap-1">
@@ -282,6 +288,18 @@ export function ProofsTab({ p, intent, proof, runs }: { p: Proposal; intent?: st
       content={
         <div className="grid gap-4">
           <NotRunRegressions p={p} />
+          {!!p.lastRun?.replacedStillPass.length && (
+            <section className="grid gap-1 rounded-xl border border-brass/50 bg-card p-4 text-sm" data-testid="replaced-still-pass">
+              <h3 className="font-medium">{t("Replaced proofs that still pass: the behavior may not have changed")}</h3>
+              <ul className="list-disc break-all pl-5 text-muted-foreground">
+                {p.lastRun.replacedStillPass.map((x) => (
+                  <li key={x} className="type-id">
+                    {x}
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
           {pf ? <ProofDetail key={pf.id} p={p} pf={pf} o={outcomes.get(pf.id)} /> : it ? <IntentOverview p={p} it={it} outcomes={outcomes} runs={runs} /> : null}
         </div>
       }

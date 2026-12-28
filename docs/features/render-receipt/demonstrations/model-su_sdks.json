@@ -1,0 +1,7 @@
+{
+  "model": "su_sdks",
+  "fields": {
+    "in.sdk": "enum[\"go\",\"dotnet\"]",
+    "out.same": "bool"
+  }
+}

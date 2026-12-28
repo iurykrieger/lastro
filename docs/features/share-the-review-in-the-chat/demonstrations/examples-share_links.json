@@ -1,0 +1,163 @@
+{
+  "model": "share_links",
+  "subject": "share_links",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "address": "none",
+        "item": "proposal",
+        "server": "hub"
+      },
+      "after": {
+        "opensItem": true,
+        "outside": false,
+        "warns": true,
+        "loopback": true
+      }
+    },
+    {
+      "input": {
+        "address": "none",
+        "item": "proposal",
+        "server": "ui"
+      },
+      "after": {
+        "opensItem": true,
+        "outside": false,
+        "warns": true,
+        "loopback": true
+      }
+    },
+    {
+      "input": {
+        "address": "none",
+        "item": "intent",
+        "server": "hub"
+      },
+      "after": {
+        "opensItem": true,
+        "outside": false,
+        "warns": true,
+        "loopback": true
+      }
+    },
+    {
+      "input": {
+        "address": "none",
+        "item": "intent",
+        "server": "ui"
+      },
+      "after": {
+        "opensItem": true,
+        "outside": false,
+        "warns": true,
+        "loopback": true
+      }
+    },
+    {
+      "input": {
+        "address": "origin",
+        "item": "proposal",
+        "server": "hub"
+      },
+      "after": {
+        "opensItem": true,
+        "outside": true,
+        "warns": false,
+        "loopback": true
+      }
+    },
+    {
+      "input": {
+        "address": "origin",
+        "item": "proposal",
+        "server": "ui"
+      },
+      "after": {
+        "opensItem": true,
+        "outside": true,
+        "warns": false,
+        "loopback": true
+      }
+    },
+    {
+      "input": {
+        "address": "origin",
+        "item": "intent",
+        "server": "hub"
+      },
+      "after": {
+        "opensItem": true,
+        "outside": true,
+        "warns": false,
+        "loopback": true
+      }
+    },
+    {
+      "input": {
+        "address": "origin",
+        "item": "intent",
+        "server": "ui"
+      },
+      "after": {
+        "opensItem": true,
+        "outside": true,
+        "warns": false,
+        "loopback": true
+      }
+    },
+    {
+      "input": {
+        "address": "path",
+        "item": "proposal",
+        "server": "hub"
+      },
+      "after": {
+        "opensItem": true,
+        "outside": true,
+        "warns": false,
+        "loopback": true
+      }
+    },
+    {
+      "input": {
+        "address": "path",
+        "item": "proposal",
+        "server": "ui"
+      },
+      "after": {
+        "opensItem": true,
+        "outside": true,
+        "warns": false,
+        "loopback": true
+      }
+    },
+    {
+      "input": {
+        "address": "path",
+        "item": "intent",
+        "server": "hub"
+      },
+      "after": {
+        "opensItem": true,
+        "outside": true,
+        "warns": false,
+        "loopback": true
+      }
+    },
+    {
+      "input": {
+        "address": "path",
+        "item": "intent",
+        "server": "ui"
+      },
+      "after": {
+        "opensItem": true,
+        "outside": true,
+        "warns": false,
+        "loopback": true
+      }
+    }
+  ]
+}

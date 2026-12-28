@@ -1,0 +1,44 @@
+{
+  "name": "share_links",
+  "inputs": {
+    "server": {
+      "type": "enum",
+      "values": [
+        "hub",
+        "ui"
+      ]
+    },
+    "address": {
+      "type": "enum",
+      "values": [
+        "none",
+        "origin",
+        "path"
+      ]
+    },
+    "item": {
+      "type": "enum",
+      "values": [
+        "proposal",
+        "intent"
+      ]
+    }
+  },
+  "outputs": {
+    "opensItem": {
+      "type": "bool"
+    },
+    "outside": {
+      "type": "bool",
+      "label": "uses the configured address"
+    },
+    "warns": {
+      "type": "bool",
+      "label": "says it opens only on this computer"
+    },
+    "loopback": {
+      "type": "bool",
+      "label": "the server listens only on 127.0.0.1"
+    }
+  }
+}

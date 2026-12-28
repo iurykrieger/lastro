@@ -10,6 +10,7 @@
  * run on the existing engine: each (model, subject) group becomes a ProofPlan
  * over a synthetic approved artifact, so verdicts are the engine's verdicts.
  */
+import { carryChatAnswers, type ChatAnswer } from "./chat.js";
 import type { EnforcementLevel } from "./config.js";
 import type { SmtSolver } from "./smt.js";
 import { canonicalJson, hashOf } from "./artifact.js";
@@ -309,12 +310,22 @@ export interface ProposalRun {
   enginesAgree?: boolean;
 }
 
+/** The problem a proposal solves, in one or two sentences, and who corrected the extraction's reading of it. */
+export interface ProblemStatement {
+  text: string;
+  /** What the extraction wrote, once a reviewer corrected it. */
+  original?: string;
+  by?: string;
+}
+
 export interface Proposal {
   lastro: "proposal/v1";
   id: string; // "P-007"
   slug: string;
   name: string;
   description: string;
+  /** Written by the extraction, corrected by a reviewer. Outside the reviewed core; absent in proposals written before it existed. */
+  problem?: ProblemStatement;
   status: ProposalStatus;
   submittedBy: string;
   prose: string;
@@ -349,6 +360,10 @@ export interface Proposal {
   language?: string;
   /** Reviewers who read it in translation (P-022). Outside the reviewed core: it never changes the hash. */
   readInTranslation?: TranslatedRead[];
+  /** Reviews given in the chat, each with the reviewer's exact phrase (see chat.ts). Outside the reviewed core. */
+  chatAnswers?: ChatAnswer[];
+  /** Where its document was published (`lastro share --at`): updated there, never published twice. Outside the reviewed core. */
+  document?: { url: string };
   /** The pull requests that carry its work, in stack order (`lastro link`). Outside the reviewed core. */
   pullRequests?: PullRequestLink[];
   /** Every extraction since it left draft, oldest first. Outside the reviewed core. */
@@ -365,7 +380,7 @@ export interface AppliedWith {
   unpassed: string[];
 }
 
-/** How the Markdown and the receipt record an apply with proofs that had not passed. */
+/** How the Markdown records an apply with proofs that had not passed. */
 export function appliedWithLines(a: AppliedWith): string[] {
   return [`Applied under enforcement \`${a.enforcement}\` with proofs that had not passed:`, "", ...a.unpassed.map((id) => `- \`${id}\``)];
 }
@@ -442,6 +457,8 @@ export interface ProposeOut {
   name: string;
   slug: string;
   description: string;
+  /** What was wrong or missing before the change; optional so that answers without it (bootstrap, older handoffs) still read. */
+  problem?: string;
   /** Each intent lists the features it affects; an answer written before `affects` existed names its only one directly. */
   intents: (Partial<AffectOut> & {
     affects?: AffectOut[];
@@ -676,6 +693,7 @@ export function proposalFromExtraction(input: ProposeInput, out: ProposeOut): Pr
     slug: out.slug,
     name: out.name,
     description: out.description,
+    ...(out.problem?.trim() ? { problem: { text: out.problem.trim() } } : {}),
     status: "open",
     submittedBy: input.submittedBy,
     prose,
@@ -718,7 +736,8 @@ function takeOff(p: Proposal, it: ProposalIntent, features: string[]): void {
  * an amended one is reapplied when the LLM repeats its original reading of the same
  * quote. A change to an intent's views counts like a change to its text. Everything else needs review; an intent that was approved or amended before
  * (same slug, or same quote) comes back with the wording the reviewer approved as
- * `previous`. Decisions with the same question keep their answer, and threads carry over.
+ * `previous`. Decisions with the same question keep their answer, and threads carry over. A corrected problem
+ * stays unless the extraction now reads another one.
  */
 export function carryProposalReview(previous: Proposal, next: Proposal): Proposal {
   const out = structuredClone(next);
@@ -727,6 +746,7 @@ export function carryProposalReview(previous: Proposal, next: Proposal): Proposa
   // The features in any order: a decision does not change when the answer lists them differently.
   const key = (p: Proposal, i: ProposalIntent, d: string, dropped: IntentAffect[] = []) => `${[...affectsOf(i), ...dropped].map((a) => `${a.change}|${featureSlugOf(p, a.feature)}`).sort().join(",")}|${norm(d)}|${canonicalJson(i.views ?? [])}|${canonicalJson(i.kinds ?? [])}`;
   const reviewed = previous.intents.filter((i) => i.status !== "proposed" || i.approvals.length);
+  const moved = new Map<string, string>();
   for (const it of out.intents) {
     const same = reviewed.find((p) => key(previous, p, p.description) === key(out, it, it.description));
     const amended = reviewed.find((p) => p.status === "amended" && p.originalDescription && key(previous, p, p.originalDescription, p.dropped) === key(out, it, it.description) && norm(p.source.quote) === norm(it.source.quote));
@@ -750,6 +770,7 @@ export function carryProposalReview(previous: Proposal, next: Proposal): Proposa
       if (same?.originalDescription) it.originalDescription = same.originalDescription;
       if (same?.dropped) it.dropped = structuredClone(same.dropped);
     }
+    moved.set(from.id, it.id);
     it.status = from.status;
     it.approvals = [...from.approvals];
     if (from.reviewNote) it.reviewNote = from.reviewNote;
@@ -757,11 +778,16 @@ export function carryProposalReview(previous: Proposal, next: Proposal): Proposa
   for (const d of out.decisions) {
     const prev = previous.decisions.find((p) => norm(p.question) === norm(d.question));
     if (prev?.chosen !== undefined && prev.chosen < d.options.length) {
+      moved.set(prev.id, d.id);
       d.chosen = prev.chosen;
       if (prev.answeredBy) d.answeredBy = prev.answeredBy;
     }
   }
+  // A corrected problem stays while the extraction reads the same problem, or none.
+  if (previous.problem && (!out.problem || norm(out.problem.text) === norm(previous.problem.original ?? previous.problem.text))) out.problem = { ...previous.problem };
   out.threads = structuredClone(previous.threads);
+  const answers = carryChatAnswers(previous.chatAnswers, moved);
+  if (answers.length) out.chatAnswers = answers;
   out.policy = { ...previous.policy };
   out.submittedBy = previous.submittedBy;
   return withStatus(out);
@@ -1120,6 +1146,21 @@ export class ProposalReview {
 }
 
 export const reviewProposal = (p: Proposal, reviewer: string) => new ProposalReview(p, reviewer);
+
+/**
+ * Correct the problem the proposal solves, at any stage after the draft. It is outside what approval binds: the hash,
+ * the status and every approval stay as they are.
+ */
+export function correctProblem(p: Proposal, by: string, text: string): Proposal {
+  if (p.status === "draft") throw new Error(`${p.id} is a draft: nothing to review until \`lastro propose\` extracts it`);
+  if (!by.trim()) throw new Error("review needs the reviewer's name");
+  if (!text.trim()) throw new Error("the problem needs a text");
+  // Without `by`, the text is still the extraction's own.
+  const original = p.problem?.original ?? (p.problem?.by ? undefined : p.problem?.text);
+  const next = structuredClone(p);
+  next.problem = { text: text.trim(), ...(original !== undefined ? { original } : {}), by };
+  return next;
+}
 
 /**
  * Approve a fully reviewed proposal. The hash binds the baseline: if the features
@@ -1932,7 +1973,7 @@ export function applyProposal(p: Proposal, features: Feature[], enforcement: Enf
 }
 
 // ---------------------------------------------------------------------------
-// Feedback and receipt
+// Feedback and coverage
 // ---------------------------------------------------------------------------
 
 export function formalOf(pr: Pick<ProofEntry, "check">): string {
@@ -1973,9 +2014,6 @@ export function proposalFeedback(p: Proposal, features: Feature[]): string {
   ].join("\n");
 }
 
-const VERDICT_MARK: Record<string, string> = { proved: "✅ proved", evidenced: "🟡 evidenced", violated: "❌ violated", vacuous: "⚠️ vacuous", weak: "⚠️ weak", "not-run": "⏸ not run" };
-
-/** Markdown receipt: the feature diff, proofs gained and replaced, regressions. */
 /** How each forward intent is covered: proved formally, evidenced, or beyond proof, with the reason when not formal. */
 export function formalCoverage(p: Proposal, run: ProposalRun): { formal: string[]; evidenced: { intent: string; reason: string }[]; beyond: { intent: string; reason: string }[] } {
   const out = { formal: [] as string[], evidenced: [] as { intent: string; reason: string }[], beyond: [] as { intent: string; reason: string }[] };
@@ -2001,139 +2039,3 @@ function informalReason(kind: ProofCheck["kind"] | undefined, verdict: string): 
   return "sampled: the domain is too large to enumerate";
 }
 
-function coverageSection(p: Proposal, run: ProposalRun): string[] {
-  const c = formalCoverage(p, run);
-  const L = ["## Formal coverage", "", `${c.formal.length} intent(s) proved formally, ${c.evidenced.length} evidenced, ${c.beyond.length} beyond proof.`, ""];
-  for (const e of c.evidenced) L.push(`- ${e.intent} evidenced: ${e.reason}`);
-  for (const b of c.beyond) L.push(`- ${b.intent} beyond proof: ${b.reason}`);
-  if (c.evidenced.length || c.beyond.length) L.push("");
-  return L;
-}
-
-function featureMapSection(p: Proposal, features: Feature[]): string[] {
-  const after = features.map((u) => {
-    const c = p.features.find((x) => x.feature === u.id && x.change === "modify");
-    return c ? { ...u, surfaces: c.surfaces, dependsOn: c.dependsOn } : u;
-  });
-  const added = p.features.filter((c) => c.change === "add").map((c) => ({ id: c.feature, slug: c.slug, name: c.name, surfaces: c.surfaces, dependsOn: c.dependsOn }));
-  const removed = p.features.filter((c) => c.change === "remove").map((c) => c.feature);
-  if (![...after, ...added].some((u) => u.surfaces?.length || u.dependsOn?.length)) return [];
-  const L = ["## Feature map", ""];
-  try {
-    const map = featureMap([...after, ...added], removed);
-    const changed = p.features.map((c) => c.feature);
-    const affected = affectedBy(map, changed);
-    L.push(affected.length ? `Affected: ${affected.join(", ")} (their proofs and snapshots run again with this proposal's).` : "No other feature depends on the ones this proposal changes.", "");
-    for (const f of map.features.filter((x) => changed.includes(x.id) || affected.includes(x.id)))
-      L.push(`- ${f.id} ${f.name}: ${f.surfaces.map((s) => `${s.kind} \`${s.locator}\``).join(", ") || "no surface"}${f.dependsOn.length ? `; depends on ${f.dependsOn.join(", ")}` : ""}`);
-  } catch (e) {
-    L.push(`The map is invalid: ${(e as Error).message}`);
-  }
-  L.push("");
-  return L;
-}
-
-function evidenceSections(p: Proposal): string[] {
-  const L: string[] = [];
-  for (const [name, mermaid] of Object.entries(p.statecharts ?? {}).sort(([a], [b]) => a.localeCompare(b))) L.push(`## State machine: ${name}`, "", "```mermaid", mermaid.trimEnd(), "```", "");
-  if (p.snapshots?.length) {
-    L.push("## Snapshots", "");
-    for (const s of p.snapshots) L.push(`- ${s.side} ${s.kind} \`${s.path}\` sha256:${s.sha256}`);
-    for (const c of p.comparisons ?? []) {
-      const what = c.kind === "screen" ? `${((c.pixelShare ?? 0) * 100).toFixed(2)}% of pixels changed` : c.kind === "examples" ? `${c.changedRows?.length ?? 0} row(s) changed` : `${c.diff?.length ?? 0} field change(s)${c.breaking ? ", breaking" : ""}`;
-      L.push(`- ${c.intent}${c.feature ? ` ${c.feature}` : ""} ${c.kind} ${c.name}: ${what}`);
-      for (const d of c.diff ?? []) L.push(`  - ${d.change} \`${d.path}\`${d.before ? ` ${d.before}` : ""}${d.after ? ` → ${d.after}` : ""}${d.breaking ? " (breaking)" : ""}`);
-    }
-    L.push("");
-  }
-  if (p.unexpected?.length) {
-    L.push("## Unexpected changes", "");
-    for (const u of p.unexpected) L.push(`- **${u.id}** (${u.intent}) \`${JSON.stringify(u.input)}\`: \`${JSON.stringify(u.before ?? null)}\` → \`${JSON.stringify(u.after ?? null)}\` · ${u.acceptedBy.length ? `accepted by ${u.acceptedBy.join(", ")}` : "not accepted"}`);
-    L.push("");
-  }
-  if (p.signoffs?.length || judgmentIntents(p).length) {
-    L.push("## Sign-offs", "");
-    for (const i of judgmentIntents(p)) {
-      const by = (p.signoffs ?? []).filter((s) => s.intent === i);
-      L.push(`- ${i}: ${by.length ? by.map((s) => `${s.verdict} by ${s.by}${s.note ? ` (${s.note})` : ""}`).join("; ") : "waiting"}`);
-    }
-    L.push("");
-  }
-  return L;
-}
-
-/** The receipt's lines on the revision the proofs ran on and the pull requests, in stack order. */
-function receiptLifecycle(p: Proposal): string[] {
-  const n = p.revisions?.at(-1)?.n ?? 0;
-  const prs = p.pullRequests ?? [];
-  return [`Revision: **${n}**`, ...(prs.length ? [`Pull requests: ${prs.map((x, i) => `${i + 1}. ${x.url} (${x.state})`).join(" · ")}`] : []), ""];
-}
-
-export function renderProposalReceipt(p: Proposal, features: Feature[], models: Record<string, Model | MachineModel> = {}): string {
-  const L: string[] = [`# Receipt: ${p.id} ${p.name}`, "", `Status: **${p.status}** · submitted by ${p.submittedBy} · baseline \`${p.baseline}\`${p.hash ? ` · approval \`${p.hash}\`` : ""}`, "", ...receiptLifecycle(p), p.description, ""];
-  if (p.appliedWith) L.push(...appliedWithLines(p.appliedWith), "");
-  const run = p.lastRun;
-  const all = [...p.proofs, ...features.flatMap((u) => u.proofs)];
-  L.push("## Features", "");
-  for (const c of p.features) {
-    const its = p.intents.filter((i) => c.intents.includes(i.id));
-    const live = its.filter((i) => i.status !== "rejected");
-    L.push(`### ${c.change === "add" ? "➕" : c.change === "remove" ? "➖" : "✏️"} ${c.feature} ${c.name} (${c.change}${live.length ? "" : ", every intent rejected"})`, "");
-    if (c.before) L.push(`- Before: ${c.before}`);
-    if (c.after && c.change !== "remove") L.push(`- After: ${c.after}`);
-    for (const i of its) {
-      L.push(`- **${i.id}** \`${i.status}\` ${i.description}`);
-      for (const r of affectOf(i, c.feature)?.replaces ?? []) {
-        const old = all.find((x) => x.id === r.proof);
-        const by = p.proofs.filter((x) => x.replaces?.includes(r.proof)).map((x) => x.id);
-        L.push(`  - replaces ${r.proof}${old ? ` (${old.description})` : ""}: ${r.reason}${by.length ? `; now guarded by ${by.join(", ")}` : ""}`);
-      }
-    }
-    const gained = p.proofs.filter((x) => x.feature === c.feature);
-    if (gained.length) L.push(`- Gains: ${gained.map((x) => x.id).join(", ")}`);
-    L.push("");
-  }
-  if (p.proofs.length) {
-    L.push("## Proofs", "");
-    for (const pr of p.proofs) {
-      const r = run?.outcomes.find((x) => x.proof === pr.id);
-      L.push(`- **${pr.id}** ${r ? VERDICT_MARK[r.verdict] : pr.status} — ${pr.description} (${pr.intent}, ${pr.model}/${pr.subject})${r?.reusedFrom ? `, reused from the run of ${r.reusedFrom}` : ""}`, "", "  ```", ...renderProof(pr, models[pr.model]).text.split("\n").map((x) => `  ${x}`), "  ```", "");
-      if (r?.counterexample) L.push(`  - Counterexample: \`${JSON.stringify(r.counterexample.input)}\` → \`${JSON.stringify(r.counterexample.output)}\``);
-      if (r?.note) L.push(`  - Note: ${r.note}`);
-    }
-    L.push("");
-  }
-  if (run) {
-    const reg = run.outcomes.filter((x) => x.role === "regression");
-    L.push("## Regression", "", `${reg.length} feature proof(s) ran; ${run.regressions.length} failed.${run.enginesAgree !== undefined ? ` Engines agree: ${run.enginesAgree ? "yes" : "NO"}.` : ""}`, "");
-    for (const id of run.regressions) {
-      const r = run.outcomes.find((x) => x.proof === id)!;
-      if (r.verdict === "not-run") continue;
-      L.push(`- ❌ **${id}** (${r.feature})${r.counterexample ? `: \`${JSON.stringify(r.counterexample.input)}\` → \`${JSON.stringify(r.counterexample.output)}\`` : r.note ? `: ${r.note}` : ""}`);
-    }
-    for (const id of run.replacedStillPass) L.push(`- ⚠️ **${id}** is superseded but still passes: the behavior it guarded may not have changed.`);
-    for (const x of reusedOf(reg)) L.push(`- **${x.proof}** reused from the run of ${x.at}`);
-    if (run.unproved.length) L.push(`- Unproved features (no proofs yet): ${run.unproved.join(", ")}`);
-    L.push("");
-    const notRun = run.outcomes.filter((x) => x.role !== "superseded" && x.verdict === "not-run");
-    if (notRun.length) {
-      L.push("## Not run on this machine", "", "These proofs could not run here. They are neither proved nor evidenced.", "");
-      for (const r of notRun) {
-        const w = p.waivers?.find((x) => x.proof === r.proof);
-        L.push(`- ⏸ **${r.proof}** (${r.feature})${r.note ? `: ${r.note}` : ""}${w ? ` · not run here, waived by ${w.by}: ${w.reason}` : ""}`);
-      }
-      L.push("");
-    }
-  }
-  // Counted on a passing run: a failing one has no coverage to report yet.
-  if (run?.ok) L.push(...coverageSection(p, run));
-  L.push(...featureMapSection(p, features));
-  L.push(...evidenceSections(p));
-  if (p.decisions.length) {
-    L.push("## Decisions", "");
-    for (const d of p.decisions) L.push(`- **${d.id}** ${d.question} → ${d.chosen !== undefined ? `${d.options[d.chosen]!.label}${d.answeredBy ? ` (${d.answeredBy})` : ""}` : "unanswered"}`);
-    L.push("");
-  }
-  if (p.notPromised.length) L.push("## Not promised", "", ...p.notPromised.map((n) => `- ${n}`), "");
-  return L.join("\n");
-}

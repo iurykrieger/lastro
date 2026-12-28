@@ -1,0 +1,5 @@
+{
+  "name": "su_ui_tests",
+  "module": "./apps/review/subjects/summary.mjs",
+  "export": "summaryTests"
+}

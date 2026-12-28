@@ -1,0 +1,103 @@
+{
+  "id": "P-apply-keeps-level-on-record.F-apply-proposal",
+  "slug": "apply-keeps-level-on-record",
+  "name": "O apply guarda o nível e as provas que não passaram",
+  "description": "Com provas que não passaram, a saída as lista, e o Markdown e o registro da proposta guardam o nível e quais são.",
+  "intent": "P-summary-instead-of-receipt.I-01",
+  "model": "apply_unpassed",
+  "subject": "apply_unpassed",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "not",
+      "args": [
+        {
+          "op": "or",
+          "args": [
+            {
+              "op": "eq",
+              "args": [
+                {
+                  "var": "in.proof"
+                },
+                {
+                  "const": "passed"
+                }
+              ]
+            },
+            {
+              "op": "and",
+              "args": [
+                {
+                  "op": "eq",
+                  "args": [
+                    {
+                      "var": "in.proof"
+                    },
+                    {
+                      "const": "not-run"
+                    }
+                  ]
+                },
+                {
+                  "op": "eq",
+                  "args": [
+                    {
+                      "var": "in.level"
+                    },
+                    {
+                      "const": "warn"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "ensures": {
+      "op": "and",
+      "args": [
+        {
+          "var": "out.listed"
+        },
+        {
+          "op": "and",
+          "args": [
+            {
+              "var": "out.mdLevel"
+            },
+            {
+              "var": "out.recordLevel"
+            }
+          ]
+        },
+        {
+          "op": "and",
+          "args": [
+            {
+              "var": "out.mdLists"
+            },
+            {
+              "var": "out.recordLists"
+            }
+          ]
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "ficam na proposta e nas outras abas",
+    "ficam na proposta e nas outras abas",
+    "ficam na proposta e nas outras abas",
+    "ficam na proposta e nas outras abas"
+  ],
+  "replaces": [
+    "P-apply-records-level.F-apply-proposal"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

@@ -1,0 +1,5 @@
+{
+  "name": "document_post",
+  "module": "./plugins/lastro/subjects/chat.mjs",
+  "export": "documentPost"
+}

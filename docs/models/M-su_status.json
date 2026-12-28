@@ -1,0 +1,57 @@
+{
+  "name": "su_status",
+  "inputs": {
+    "ran": {
+      "type": "bool"
+    },
+    "a": {
+      "type": "enum",
+      "values": [
+        "proved",
+        "sampled",
+        "beyond",
+        "failed",
+        "not-run"
+      ]
+    },
+    "b": {
+      "type": "enum",
+      "values": [
+        "proved",
+        "sampled",
+        "beyond",
+        "failed",
+        "not-run"
+      ]
+    },
+    "other": {
+      "type": "enum",
+      "values": [
+        "none",
+        "broken",
+        "not-run",
+        "waived"
+      ]
+    }
+  },
+  "outputs": {
+    "status": {
+      "type": "enum",
+      "values": [
+        "proved",
+        "partial",
+        "failed",
+        "unproved"
+      ]
+    },
+    "otherShown": {
+      "type": "bool"
+    },
+    "waiver": {
+      "type": "bool"
+    },
+    "beyondReason": {
+      "type": "bool"
+    }
+  }
+}

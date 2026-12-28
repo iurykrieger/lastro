@@ -311,6 +311,15 @@ public sealed class Waiver
     public string At { get; set; } = "";
 }
 
+/// <summary>The problem a proposal solves, and who corrected the extraction's reading of it.</summary>
+public sealed class ProblemStatement
+{
+    public string Text { get; set; } = "";
+    /// <summary>What the extraction wrote, once a reviewer corrected it.</summary>
+    public string? Original { get; set; }
+    public string? By { get; set; }
+}
+
 /// <summary>One change: its prose, the intents extracted from it, its review and its proofs.</summary>
 public sealed class Proposal
 {
@@ -319,6 +328,8 @@ public sealed class Proposal
     public string Slug { get; set; } = "";
     public string Name { get; set; } = "";
     public string Description { get; set; } = "";
+    /// <summary>Written by the extraction, corrected by a reviewer. Outside the reviewed core; absent before it existed.</summary>
+    public ProblemStatement? Problem { get; set; }
     /// <summary><c>open</c>, <c>changes-requested</c>, <c>approved</c>, <c>proving</c>, <c>proved</c>, <c>applied</c> or <c>closed</c>.</summary>
     public string Status { get; set; } = "open";
     public string SubmittedBy { get; set; } = "";
@@ -353,6 +364,10 @@ public sealed class Proposal
     public string? Language { get; set; }
     /// <summary>Reviewers who read it in translation (P-022). Outside the reviewed core: it never changes the hash.</summary>
     public List<TranslatedRead>? ReadInTranslation { get; set; }
+    /// <summary>Reviews given in the chat, each with the reviewer's exact phrase (see Chat.cs). Outside the reviewed core.</summary>
+    public List<ChatAnswer>? ChatAnswers { get; set; }
+    /// <summary>Where <c>lastro share</c> had its document published, to update it there. Outside the reviewed core.</summary>
+    public PublishedDocument? Document { get; set; }
     /// <summary>The pull requests that carry its work, in stack order (<c>lastro link</c>). Outside the reviewed core.</summary>
     public List<PullRequestLink>? PullRequests { get; set; }
     /// <summary>Every extraction since it left draft, oldest first. Outside the reviewed core.</summary>
@@ -369,7 +384,7 @@ public sealed class AppliedWith
     public string Enforcement { get; set; } = "required";
     public List<string> Unpassed { get; set; } = [];
 
-    /// <summary>How the Markdown and the receipt record an apply with proofs that had not passed.</summary>
+    /// <summary>How the Markdown records an apply with proofs that had not passed.</summary>
     public List<string> Lines() => [$"Applied under enforcement `{Enforcement}` with proofs that had not passed:", "", .. Unpassed.Select(id => $"- `{id}`")];
 }
 
@@ -649,12 +664,15 @@ public static partial class Proposals
         for (var k = 0; k < decisions.Count; k++) decisions[k].Id = $"D{k + 1}";
         return new Proposal
         {
+            Problem = ProblemOf(S(o["problem"]).Trim()),
             Id = id, Slug = outSlug, Name = S(o["name"]), Description = S(o["description"]), SubmittedBy = input.SubmittedBy, Prose = prose,
             Baseline = BaselineOf(features), Intents = intents, Features = changes, Decisions = decisions,
             NotPromised = A(o["notPromised"]).Select(S).ToList(),
             Policy = new ProposalPolicy { Approvals = input.Policy.Approvals, SubmitterCanApprove = input.Policy.SubmitterCanApprove },
         };
     }
+
+    private static ProblemStatement? ProblemOf(string text) => text == "" ? null : new ProblemStatement { Text = text };
 
     private static string Norm(string s) => Regex.Replace(s, "\\s+", " ").Trim().ToLowerInvariant();
 
@@ -684,6 +702,7 @@ public static partial class Proposals
     public static Proposal CarryReview(Proposal previous, Proposal next)
     {
         var o = LastroJson.Clone(next);
+        var moved = new Dictionary<string, string>(StringComparer.Ordinal);
         string Key(Proposal p, ProposalIntent i, string d, List<IntentAffect>? dropped = null) => $"{string.Join(",", i.Affects().Concat(dropped ?? []).Select(a => $"{a.Change}|{FeatureSlugOf(p, a.Feature)}").Order(StringComparer.Ordinal))}|{Norm(d)}|{JsJson.Canonical(LastroJson.ToNode(i.Views ?? []))}|{JsJson.Canonical(LastroJson.ToNode(i.Kinds ?? []))}";
         var reviewed = previous.Intents.Where(i => i.Status != "proposed" || i.Approvals.Count > 0).ToList();
         foreach (var it in o.Intents)
@@ -717,6 +736,7 @@ public static partial class Proposals
                 if (same?.OriginalDescription is not null) it.OriginalDescription = same.OriginalDescription;
                 if (same?.Dropped is not null) it.Dropped = LastroJson.Clone(same.Dropped);
             }
+            moved[from.Id] = it.Id;
             it.Status = from.Status;
             it.Approvals = [.. from.Approvals];
             if (from.ReviewNote is not null) it.ReviewNote = from.ReviewNote;
@@ -727,10 +747,14 @@ public static partial class Proposals
             if (prev?.Chosen is { } c && c < d.Options.Count)
             {
                 d.Chosen = c;
+                moved[prev.Id] = d.Id;
                 if (prev.AnsweredBy is not null) d.AnsweredBy = prev.AnsweredBy;
             }
         }
+        // A corrected problem stays while the extraction reads the same problem, or none.
+        if (previous.Problem is { } was && (o.Problem is null || Norm(o.Problem.Text) == Norm(was.Original ?? was.Text))) o.Problem = LastroJson.Clone(was);
         o.Threads = LastroJson.Clone(previous.Threads);
+        o.ChatAnswers = Chat.Carry(previous.ChatAnswers, moved);
         o.Policy = new ProposalPolicy { Approvals = previous.Policy.Approvals, SubmitterCanApprove = previous.Policy.SubmitterCanApprove };
         o.SubmittedBy = previous.SubmittedBy;
         return WithStatus(o);

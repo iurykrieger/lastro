@@ -337,7 +337,7 @@ export async function crosscheck({ table, bug }) {
   };
 }
 
-// F-026: what the proposal's receipt shows.
+// F-026: what the text of a proved proposal shows (its summary).
 export function receiptSections({ notPromised, regression, stillPass, violated }) {
   const prose = "Change the checkout.";
   const old = { id: "P-000.PF-01", slug: "old", name: "old", description: "The old checkout holds.", intent: "P-000.I-01", feature: "F-001", model: "toy", subject: "toy", check: { kind: "clause", ensures: yIsX, assumptions: [] }, status: "passed" };
@@ -362,7 +362,7 @@ export function receiptSections({ notPromised, regression, stillPass, violated }
     replacedStillPass: stillPass ? ["P-000.PF-01"] : [],
     unproved: [],
   };
-  const r = Lastro.renderProposalReceipt(p, features);
+  const r = Lastro.renderProposalSummary(p, features);
   return {
     showsDiff: r.includes("Before: The old checkout.") && r.includes("After: The new checkout."),
     showsReplaced: /replaces P-000\.PF-01.*now guarded by P-001\.PF-01/.test(r),

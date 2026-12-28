@@ -4,6 +4,7 @@ import { Layout } from "@/components/Layout";
 import { Empty } from "@/components/bits";
 import { ProposalPage } from "@/pages/Proposal";
 import { ProposalsPage } from "@/pages/Proposals";
+import { SharePage } from "@/pages/Share";
 import { FeaturePage, FeaturesPage } from "@/pages/Features";
 import { useRoute } from "@/lib/router";
 import { WorkspaceProvider, useWorkspace } from "@/lib/workspace";
@@ -19,6 +20,9 @@ function Pages() {
   useEffect(() => {
     if (!sub) document.title = `${section === "features" ? t("Features") : t("Proposals")} · Lastro Review`;
   }, [section, sub]);
+
+  // The card `lastro share` takes a picture of: the page alone, without the app around it.
+  if (top === "share") return <SharePage route={route} />;
 
   let page;
   if (error && !data) page = <Empty>{t("Could not read the workspace: {error}", { error })}</Empty>;

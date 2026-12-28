@@ -1,0 +1,5 @@
+{
+  "name": "cite_rule",
+  "module": "./plugins/lastro/subjects/chat.mjs",
+  "export": "citeRule"
+}

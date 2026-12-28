@@ -4,7 +4,7 @@ using System.Text.Json.Nodes;
 
 namespace Lastro;
 
-// Derivation, proving, applying, feedback and the receipt of proposal/v1 (see Proposals.cs).
+// Derivation, proving, applying, and feedback of proposal/v1 (see Proposals.cs).
 public static partial class Proposals
 {
     private static string Declared(IEnumerable<string> names) => names.Any() ? string.Join(", ", names) : "none";
@@ -613,6 +613,21 @@ public static partial class Proposals
         (p.LastRun?.Outcomes ?? []).Where(x => x.Role == "regression" && x.Verdict == "not-run").Select(x => (x, p.Waivers?.FirstOrDefault(w => w.Proof == x.Proof))).ToList();
 
     /// <summary>
+    /// Corrects the problem the proposal solves, at any stage after the draft. It is outside what approval binds: the hash,
+    /// the status and every approval stay as they are.
+    /// </summary>
+    public static Proposal CorrectProblem(Proposal p, string by, string text)
+    {
+        if (p.Status == "draft") throw new InvalidOperationException($"{p.Id} is a draft: nothing to review until `lastro propose` extracts it");
+        if (string.IsNullOrWhiteSpace(by)) throw new InvalidOperationException("review needs the reviewer's name");
+        if (string.IsNullOrWhiteSpace(text)) throw new InvalidOperationException("the problem needs a text");
+        var next = LastroJson.Clone(p);
+        // Without By, the text is still the extraction's own.
+        next.Problem = new ProblemStatement { Text = text.Trim(), Original = p.Problem?.Original ?? (p.Problem?.By is null ? p.Problem?.Text : null), By = by };
+        return next;
+    }
+
+    /// <summary>
     /// Waive a regression that could not run on this machine: a reviewer records why it may be applied anyway. Only a
     /// regression whose verdict in the last run is not-run can be waived; the submitter only when the policy lets the
     /// submitter approve; never an agent. A waived proof stays not-run: it is never proved or evidenced.
@@ -728,7 +743,7 @@ public static partial class Proposals
     }
 
     // -----------------------------------------------------------------------
-    // Feedback and receipt
+    // Feedback
     // -----------------------------------------------------------------------
 
     private static List<T>? LinksCopy<T>(List<T>? xs) => xs is { Count: > 0 } ? LastroJson.Clone(xs) : null;
@@ -767,112 +782,6 @@ public static partial class Proposals
         return string.Join("\n", lines);
     }
 
-    private static readonly Dictionary<string, string> VerdictMark = new(StringComparer.Ordinal)
-    {
-        ["proved"] = "✅ proved", ["evidenced"] = "🟡 evidenced", ["violated"] = "❌ violated", ["vacuous"] = "⚠️ vacuous", ["weak"] = "⚠️ weak", ["not-run"] = "⏸ not run",
-    };
-
-    /// <summary>The Markdown receipt: the feature diff, proofs gained and replaced, regressions. Same text as the TS SDK's.</summary>
-    public static string RenderReceipt(Proposal p, IReadOnlyList<Feature> features, IReadOnlyDictionary<string, Model>? models = null)
-    {
-        var L = new List<string>
-        {
-            $"# Receipt: {p.Id} {p.Name}", "",
-            $"Status: **{p.Status}** · submitted by {p.SubmittedBy} · baseline `{p.Baseline}`{(p.Hash is not null ? $" · approval `{p.Hash}`" : "")}", "",
-        };
-        L.AddRange(Lifecycle.ReceiptLines(p));
-        L.AddRange([p.Description, ""]);
-        if (p.AppliedWith is not null) L.AddRange([.. p.AppliedWith.Lines(), ""]);
-        var run = p.LastRun;
-        var all = AllProofs(p, features);
-        L.AddRange(["## Features", ""]);
-        foreach (var c in p.Features)
-        {
-            var its = p.Intents.Where(i => c.Intents.Contains(i.Id)).ToList();
-            var live = its.Count(i => i.Status != "rejected");
-            var mark = c.Change == "add" ? "➕" : c.Change == "remove" ? "➖" : "✏️";
-            L.AddRange([$"### {mark} {c.Feature} {c.Name} ({c.Change}{(live == 0 ? ", every intent rejected" : "")})", ""]);
-            if (!string.IsNullOrEmpty(c.Before)) L.Add($"- Before: {c.Before}");
-            if (!string.IsNullOrEmpty(c.After) && c.Change != "remove") L.Add($"- After: {c.After}");
-            foreach (var i in its)
-            {
-                L.Add($"- **{i.Id}** `{i.Status}` {i.Description}");
-                foreach (var r in i.AffectOf(c.Feature)?.Replaces ?? [])
-                {
-                    var old = all.FirstOrDefault(x => x.Id == r.Proof);
-                    var by = p.Proofs.Where(x => x.Replaces?.Contains(r.Proof) == true).Select(x => x.Id).ToList();
-                    L.Add($"  - replaces {r.Proof}{(old is not null ? $" ({old.Description})" : "")}: {r.Reason}{(by.Count > 0 ? $"; now guarded by {string.Join(", ", by)}" : "")}");
-                }
-            }
-            var gained = p.Proofs.Where(x => x.Feature == c.Feature).Select(x => x.Id).ToList();
-            if (gained.Count > 0) L.Add($"- Gains: {string.Join(", ", gained)}");
-            L.Add("");
-        }
-        ProofOutcome? Outcome(string id) => run?.Outcomes.FirstOrDefault(x => x.Proof == id);
-        if (p.Proofs.Count > 0)
-        {
-            L.AddRange(["## Proofs", ""]);
-            foreach (var pr in p.Proofs)
-            {
-                var r = Outcome(pr.Id);
-                L.Add($"- **{pr.Id}** {(r is not null ? VerdictMark[r.Verdict] : pr.Status)} — {pr.Description} ({pr.Intent}, {pr.Model}/{pr.Subject}){(r?.ReusedFrom is { } at ? $", reused from the run of {at}" : "")}");
-                L.AddRange(["", "  ```"]);
-                L.AddRange(Notation.Render(pr, models is not null && models.TryGetValue(pr.Model, out var m) ? m : null).Text.Split('\n').Select(x => "  " + x));
-                L.AddRange(["  ```", ""]);
-                if (r?.Counterexample is { } cx) L.Add($"  - Counterexample: `{Js(cx.Input)}` → `{Js(cx.Output)}`");
-                if (!string.IsNullOrEmpty(r?.Note)) L.Add($"  - Note: {r.Note}");
-            }
-            L.Add("");
-        }
-        if (run is not null)
-        {
-            var engines = run.EnginesAgree is { } ea ? ea ? " Engines agree: yes." : " Engines agree: NO." : "";
-            L.AddRange(["## Regression", "", $"{run.Outcomes.Count(x => x.Role == "regression")} feature proof(s) ran; {run.Regressions.Count} failed.{engines}", ""]);
-            foreach (var id in run.Regressions)
-            {
-                var r = Outcome(id)!;
-                if (r.Verdict == "not-run") continue;
-                var detail = r.Counterexample is { } cx ? $": `{Js(cx.Input)}` → `{Js(cx.Output)}`" : !string.IsNullOrEmpty(r.Note) ? $": {r.Note}" : "";
-                L.Add($"- ❌ **{id}** ({r.Feature}){detail}");
-            }
-            foreach (var id in run.ReplacedStillPass) L.Add($"- ⚠️ **{id}** is superseded but still passes: the behavior it guarded may not have changed.");
-            foreach (var x in run.Outcomes.Where(x => x.Role == "regression" && x.ReusedFrom is not null)) L.Add($"- **{x.Proof}** reused from the run of {x.ReusedFrom}");
-            if (run.Unproved.Count > 0) L.Add($"- Unproved features (no proofs yet): {string.Join(", ", run.Unproved)}");
-            L.Add("");
-            var notRun = run.Outcomes.Where(x => x.Role != "superseded" && x.Verdict == "not-run").ToList();
-            if (notRun.Count > 0)
-            {
-                L.AddRange(["## Not run on this machine", "", "These proofs could not run here. They are neither proved nor evidenced.", ""]);
-                foreach (var r in notRun)
-                {
-                    var w = p.Waivers?.FirstOrDefault(x => x.Proof == r.Proof);
-                    L.Add($"- ⏸ **{r.Proof}** ({r.Feature}){(string.IsNullOrEmpty(r.Note) ? "" : $": {r.Note}")}{(w is null ? "" : $" · not run here, waived by {w.By}: {w.Reason}")}");
-                }
-                L.Add("");
-            }
-        }
-        if (run is { Ok: true }) L.AddRange(CoverageSection(p, run)); // a failing run has no coverage to report yet
-        L.AddRange(Snapshots.FeatureMapSection(p, features));
-        L.AddRange(Snapshots.EvidenceSections(p));
-        if (p.Decisions.Count > 0)
-        {
-            L.AddRange(["## Decisions", ""]);
-            foreach (var d in p.Decisions)
-            {
-                var answer = d.Chosen is { } k ? d.Options[k].Label + (d.AnsweredBy is not null ? $" ({d.AnsweredBy})" : "") : "unanswered";
-                L.Add($"- **{d.Id}** {d.Question} → {answer}");
-            }
-            L.Add("");
-        }
-        if (p.NotPromised.Count > 0)
-        {
-            L.AddRange(["## Not promised", ""]);
-            L.AddRange(p.NotPromised.Select(x => $"- {x}"));
-            L.Add("");
-        }
-        return string.Join("\n", L);
-    }
-
     // -----------------------------------------------------------------------
     // LLM steps: extract (propose, recombine) and derive
     // -----------------------------------------------------------------------
@@ -897,6 +806,7 @@ public static partial class Proposals
         }
         var reviewed = previous is null ? new JsonArray() : PreviousReviewedIntents(previous);
         var head = reviewed.Count > 0 ? $"{LlmPrompts.ReviewedIntentsRule}\n\n<reviewed-intents>\n{JsJson.Stringify(reviewed, 2)}\n</reviewed-intents>\n\n" : "";
+        if (previous?.Problem is { By: not null } problem) head += $"{LlmPrompts.PreviousProblemRule}\n\n<previous-problem>\n{problem.Original ?? problem.Text}\n</previous-problem>\n\n";
         var fields = Views.ModelFields(models);
         var tail = fields.Count > 0 ? $"\n\n<models>\n{JsJson.Stringify(fields, 2)}\n</models>" : "";
         return $"{head}<features>\n{JsJson.Stringify(cases, 2)}\n</features>{tail}\n\n<prose>\n{prose}\n</prose>";
@@ -1019,14 +929,4 @@ public static partial class Proposals
         : kind is "scenario" or "driven" ? "a scenario: empirical evidence"
         : kind == "property" ? "a property with no model: action sequences only"
         : "sampled: the domain is too large to enumerate";
-
-    static List<string> CoverageSection(Proposal p, ProposalRun run)
-    {
-        var c = FormalCoverage(p, run);
-        var L = new List<string> { "## Formal coverage", "", $"{c.Formal.Count} intent(s) proved formally, {c.Evidenced.Count} evidenced, {c.Beyond.Count} beyond proof.", "" };
-        foreach (var e in c.Evidenced) L.Add($"- {e.Intent} evidenced: {e.Reason}");
-        foreach (var b in c.Beyond) L.Add($"- {b.Intent} beyond proof: {b.Reason}");
-        if (c.Evidenced.Count > 0 || c.Beyond.Count > 0) L.Add("");
-        return L;
-    }
 }

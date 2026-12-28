@@ -1,0 +1,35 @@
+{
+  "name": "su_tab",
+  "inputs": {
+    "address": {
+      "type": "enum",
+      "values": [
+        "none",
+        "summary",
+        "receipt",
+        "conversation",
+        "features",
+        "changes",
+        "behavior",
+        "proofs",
+        "runs",
+        "timeline",
+        "revisions",
+        "unknown"
+      ]
+    }
+  },
+  "outputs": {
+    "tab": {
+      "type": "enum",
+      "values": [
+        "summary",
+        "conversation",
+        "features",
+        "proofs",
+        "runs",
+        "revisions"
+      ]
+    }
+  }
+}

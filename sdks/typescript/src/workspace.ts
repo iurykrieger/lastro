@@ -12,7 +12,7 @@
  *   docs/demonstrations/D-<kind>.md                       how this repository demonstrates one kind (its guide)
  *   docs/models/M-<model-name>.json                       one model per file
  *   .lastro/proposals/P-<proposal-slug>.json              a proposal's record: intents, review, proofs (local)
- *   .lastro/proposals/P-<proposal-slug>.receipt.md        its last receipt (local)
+ *   .lastro/proposals/P-<proposal-slug>.summary.md        its summary, for the pull request (local)
  *   .lastro/proposals/P-<proposal-slug>.runs.jsonl        every prove run, one JSON line each (local)
  *   .lastro/proposals/P-<proposal-slug>.stages.jsonl      every change of stage, one JSON line each (local)
  *   .lastro/proposals/P-<proposal-slug>.demonstrations.json  its demonstrations and the steps tried (local, demonstrate.ts)
@@ -462,10 +462,10 @@ export function openWorkspace(dir: string) {
       if (record) appendFileSync(ws.proposalPath(p, ".stages.jsonl"), JSON.stringify(record) + "\n");
     },
 
-    /** A proposal's local files (record, logs, receipt, snapshots), by their path inside the workspace folder. */
+    /** A proposal's local files (record, logs, summary, snapshots), by their path inside the workspace folder. */
     proposalFiles(p: { id: string }): { path: string; bytes: Uint8Array }[] {
       const out: { path: string; bytes: Uint8Array }[] = [];
-      for (const ext of [".json", ".runs.jsonl", ".stages.jsonl", ".receipt.md"]) {
+      for (const ext of [".json", ".runs.jsonl", ".stages.jsonl", ".summary.md"]) {
         const f = ws.proposalPath(p, ext);
         if (existsSync(f)) out.push({ path: `proposals/${p.id}${ext}`, bytes: readFileSync(f) });
       }
@@ -482,7 +482,7 @@ export function openWorkspace(dir: string) {
 
     /** Replace a proposal's local files with these (paths inside the workspace folder), then regenerate its prose. */
     replaceProposalFiles(p: Proposal, files: { path: string; bytes: Uint8Array }[]) {
-      for (const ext of [".json", ".runs.jsonl", ".stages.jsonl", ".receipt.md"]) rmSync(ws.proposalPath(p, ext), { force: true });
+      for (const ext of [".json", ".runs.jsonl", ".stages.jsonl", ".summary.md", ".receipt.md"]) rmSync(ws.proposalPath(p, ext), { force: true });
       rmSync(file("docs", p.id), { recursive: true, force: true });
       for (const f of files) {
         mkdirSync(dirname(file(f.path)), { recursive: true });

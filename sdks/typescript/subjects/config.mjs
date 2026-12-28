@@ -252,7 +252,7 @@ export async function applyUnpassed({ level, proof: state, regressionFails, prov
     for (const [n, ref] of Object.entries(cfg.subjects)) subjects[n] = (await import(pathToFileURL(join(c.root, ref.module)).href)).default;
     const runs = (await Lastro.regress(ws.features(), { subjects, models: cfg.models })).outcomes.some((x) => x.proof === id);
     const md = readFileSync(join(c.root, "docs", "proposals", "P-next.md"), "utf8");
-    const receipt = readFileSync(applied.body.receipt, "utf8");
+    const record = JSON.parse(readFileSync(join(c.dir, "proposals", "P-next.json"), "utf8")).appliedWith ?? {};
     const levelLine = `enforcement \`${level}\``;
     const unpassed = applied.body.unpassed ?? [];
     const listsAll = (text) => unpassed.length > 0 && unpassed.every((p) => text.includes(`\`${p}\``));
@@ -270,9 +270,9 @@ export async function applyUnpassed({ level, proof: state, regressionFails, prov
       regressionKept: existsSync(join(c.root, "docs", "features", "echo", "proofs", `${old}.json`)) && statusOf(old, "echo") === "passed",
       listed: unpassed.includes(id) || (state === "passed" && unpassed.length > 0),
       mdLevel: md.includes(levelLine),
-      receiptLevel: receipt.includes(levelLine),
+      recordLevel: record.enforcement === level,
       mdLists: listsAll(md),
-      receiptLists: listsAll(receipt),
+      recordLists: unpassed.length > 0 && unpassed.every((p) => (record.unpassed ?? []).includes(p)),
     };
   });
 }

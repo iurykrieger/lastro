@@ -1,0 +1,391 @@
+{
+  "model": "su_text",
+  "subject": "su_text",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "language": "en-US",
+        "problem": false,
+        "ran": false,
+        "rejected": false
+      },
+      "after": {
+        "problemSection": false,
+        "heading": "What changes",
+        "proofsListed": false,
+        "rejectedListed": false,
+        "detail": false,
+        "notPromised": false
+      }
+    },
+    {
+      "input": {
+        "language": "en-US",
+        "problem": false,
+        "ran": false,
+        "rejected": true
+      },
+      "after": {
+        "problemSection": false,
+        "heading": "What changes",
+        "proofsListed": false,
+        "rejectedListed": false,
+        "detail": false,
+        "notPromised": false
+      }
+    },
+    {
+      "input": {
+        "language": "en-US",
+        "problem": false,
+        "ran": true,
+        "rejected": false
+      },
+      "after": {
+        "problemSection": false,
+        "heading": "What changed",
+        "proofsListed": true,
+        "rejectedListed": false,
+        "detail": false,
+        "notPromised": false
+      }
+    },
+    {
+      "input": {
+        "language": "en-US",
+        "problem": false,
+        "ran": true,
+        "rejected": true
+      },
+      "after": {
+        "problemSection": false,
+        "heading": "What changed",
+        "proofsListed": true,
+        "rejectedListed": false,
+        "detail": false,
+        "notPromised": false
+      }
+    },
+    {
+      "input": {
+        "language": "en-US",
+        "problem": true,
+        "ran": false,
+        "rejected": false
+      },
+      "after": {
+        "problemSection": true,
+        "heading": "What changes",
+        "proofsListed": false,
+        "rejectedListed": false,
+        "detail": false,
+        "notPromised": false
+      }
+    },
+    {
+      "input": {
+        "language": "en-US",
+        "problem": true,
+        "ran": false,
+        "rejected": true
+      },
+      "after": {
+        "problemSection": true,
+        "heading": "What changes",
+        "proofsListed": false,
+        "rejectedListed": false,
+        "detail": false,
+        "notPromised": false
+      }
+    },
+    {
+      "input": {
+        "language": "en-US",
+        "problem": true,
+        "ran": true,
+        "rejected": false
+      },
+      "after": {
+        "problemSection": true,
+        "heading": "What changed",
+        "proofsListed": true,
+        "rejectedListed": false,
+        "detail": false,
+        "notPromised": false
+      }
+    },
+    {
+      "input": {
+        "language": "en-US",
+        "problem": true,
+        "ran": true,
+        "rejected": true
+      },
+      "after": {
+        "problemSection": true,
+        "heading": "What changed",
+        "proofsListed": true,
+        "rejectedListed": false,
+        "detail": false,
+        "notPromised": false
+      }
+    },
+    {
+      "input": {
+        "language": "pt-BR",
+        "problem": false,
+        "ran": false,
+        "rejected": false
+      },
+      "after": {
+        "problemSection": false,
+        "heading": "O que muda",
+        "proofsListed": false,
+        "rejectedListed": false,
+        "detail": false,
+        "notPromised": false
+      }
+    },
+    {
+      "input": {
+        "language": "pt-BR",
+        "problem": false,
+        "ran": false,
+        "rejected": true
+      },
+      "after": {
+        "problemSection": false,
+        "heading": "O que muda",
+        "proofsListed": false,
+        "rejectedListed": false,
+        "detail": false,
+        "notPromised": false
+      }
+    },
+    {
+      "input": {
+        "language": "pt-BR",
+        "problem": false,
+        "ran": true,
+        "rejected": false
+      },
+      "after": {
+        "problemSection": false,
+        "heading": "O que mudou",
+        "proofsListed": true,
+        "rejectedListed": false,
+        "detail": false,
+        "notPromised": false
+      }
+    },
+    {
+      "input": {
+        "language": "pt-BR",
+        "problem": false,
+        "ran": true,
+        "rejected": true
+      },
+      "after": {
+        "problemSection": false,
+        "heading": "O que mudou",
+        "proofsListed": true,
+        "rejectedListed": false,
+        "detail": false,
+        "notPromised": false
+      }
+    },
+    {
+      "input": {
+        "language": "pt-BR",
+        "problem": true,
+        "ran": false,
+        "rejected": false
+      },
+      "after": {
+        "problemSection": true,
+        "heading": "O que muda",
+        "proofsListed": false,
+        "rejectedListed": false,
+        "detail": false,
+        "notPromised": false
+      }
+    },
+    {
+      "input": {
+        "language": "pt-BR",
+        "problem": true,
+        "ran": false,
+        "rejected": true
+      },
+      "after": {
+        "problemSection": true,
+        "heading": "O que muda",
+        "proofsListed": false,
+        "rejectedListed": false,
+        "detail": false,
+        "notPromised": false
+      }
+    },
+    {
+      "input": {
+        "language": "pt-BR",
+        "problem": true,
+        "ran": true,
+        "rejected": false
+      },
+      "after": {
+        "problemSection": true,
+        "heading": "O que mudou",
+        "proofsListed": true,
+        "rejectedListed": false,
+        "detail": false,
+        "notPromised": false
+      }
+    },
+    {
+      "input": {
+        "language": "pt-BR",
+        "problem": true,
+        "ran": true,
+        "rejected": true
+      },
+      "after": {
+        "problemSection": true,
+        "heading": "O que mudou",
+        "proofsListed": true,
+        "rejectedListed": false,
+        "detail": false,
+        "notPromised": false
+      }
+    },
+    {
+      "input": {
+        "language": "fr-FR",
+        "problem": false,
+        "ran": false,
+        "rejected": false
+      },
+      "after": {
+        "problemSection": false,
+        "heading": "What changes",
+        "proofsListed": false,
+        "rejectedListed": false,
+        "detail": false,
+        "notPromised": false
+      }
+    },
+    {
+      "input": {
+        "language": "fr-FR",
+        "problem": false,
+        "ran": false,
+        "rejected": true
+      },
+      "after": {
+        "problemSection": false,
+        "heading": "What changes",
+        "proofsListed": false,
+        "rejectedListed": false,
+        "detail": false,
+        "notPromised": false
+      }
+    },
+    {
+      "input": {
+        "language": "fr-FR",
+        "problem": false,
+        "ran": true,
+        "rejected": false
+      },
+      "after": {
+        "problemSection": false,
+        "heading": "What changed",
+        "proofsListed": true,
+        "rejectedListed": false,
+        "detail": false,
+        "notPromised": false
+      }
+    },
+    {
+      "input": {
+        "language": "fr-FR",
+        "problem": false,
+        "ran": true,
+        "rejected": true
+      },
+      "after": {
+        "problemSection": false,
+        "heading": "What changed",
+        "proofsListed": true,
+        "rejectedListed": false,
+        "detail": false,
+        "notPromised": false
+      }
+    },
+    {
+      "input": {
+        "language": "fr-FR",
+        "problem": true,
+        "ran": false,
+        "rejected": false
+      },
+      "after": {
+        "problemSection": true,
+        "heading": "What changes",
+        "proofsListed": false,
+        "rejectedListed": false,
+        "detail": false,
+        "notPromised": false
+      }
+    },
+    {
+      "input": {
+        "language": "fr-FR",
+        "problem": true,
+        "ran": false,
+        "rejected": true
+      },
+      "after": {
+        "problemSection": true,
+        "heading": "What changes",
+        "proofsListed": false,
+        "rejectedListed": false,
+        "detail": false,
+        "notPromised": false
+      }
+    },
+    {
+      "input": {
+        "language": "fr-FR",
+        "problem": true,
+        "ran": true,
+        "rejected": false
+      },
+      "after": {
+        "problemSection": true,
+        "heading": "What changed",
+        "proofsListed": true,
+        "rejectedListed": false,
+        "detail": false,
+        "notPromised": false
+      }
+    },
+    {
+      "input": {
+        "language": "fr-FR",
+        "problem": true,
+        "ran": true,
+        "rejected": true
+      },
+      "after": {
+        "problemSection": true,
+        "heading": "What changed",
+        "proofsListed": true,
+        "rejectedListed": false,
+        "detail": false,
+        "notPromised": false
+      }
+    }
+  ]
+}

@@ -1,0 +1,5 @@
+{
+  "name": "su_gate",
+  "module": "./plugins/lastro/subjects/gate.mjs",
+  "export": "gateSummary"
+}

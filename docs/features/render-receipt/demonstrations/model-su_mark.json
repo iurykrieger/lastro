@@ -1,0 +1,8 @@
+{
+  "model": "su_mark",
+  "fields": {
+    "in.verdict": "enum[\"proved\",\"evidenced\",\"violated\",\"vacuous\",\"weak\",\"not-run\"]",
+    "out.counterexample": "bool",
+    "out.mark": "enum[\"proved\",\"sampled\",\"failed\",\"not-run\"]"
+  }
+}

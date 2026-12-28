@@ -1,7 +1,7 @@
 import { A, C, Callout, Code, CodeTabs, DataTable, H1, H2, H3, Lead, Ol, P, Ul } from "@/components/doc";
 import { Badge } from "@lastro/ui/components/ui/badge";
 import { Pipeline } from "@/components/Pipeline";
-import { OUT, PROOF, FEATURE } from "@/content/outputs";
+import { OUT, PROOF, FEATURE, SUMMARY } from "@/content/outputs";
 import { ClauseAnatomy, SamplingPlayground } from "@/live/shipping";
 
 // ---------------------------------------------------------------------------
@@ -24,7 +24,7 @@ export function ConceptPipeline() {
           ["Propose", "prose and the current features", "a proposal: intents that add, change or remove features, and decisions", <C>lastro propose prose.md</C>],
           ["Review", "the proposal, a reviewer name", "the proposal, with verdicts; approved under a hash once nothing is pending", <C>lastro review P-shipping-fee --as ana …</C>],
           ["Derive", "an approved proposal", "proofs for the approved intents, or decisions when they contradict", <C>lastro derive P-shipping-fee</C>],
-          ["Prove", "the proofs, the features' proofs and the code", "a verdict per proof, regressions, a receipt and feedback", <C>lastro prove P-shipping-fee ./code.js</C>],
+          ["Prove", "the proofs, the features' proofs and the code", "a verdict per proof, regressions, a summary and feedback", <C>lastro prove P-shipping-fee ./code.js</C>],
           ["Apply", "a proved proposal", "the features with their new descriptions and proofs", <C>lastro apply P-shipping-fee</C>],
         ]}
       />
@@ -51,7 +51,7 @@ export function ConceptPipeline() {
         <li>the plan is checked to cite only approved intents and to cover every approved intent with an obligation or a reason it is beyond proof.</li>
       </Ul>
       <P>
-        Proving is deterministic: fixed seeds, canonical JSON, and hashes over approved artifacts. Run it twice and you get the same receipt.
+        Proving is deterministic: fixed seeds, canonical JSON, and hashes over approved artifacts. Run it twice and you get the same verdicts and the same summary.
       </P>
 
       <H2>Who writes the code</H2>
@@ -741,23 +741,48 @@ export function ConceptVerdicts() {
 export function ConceptReceipts() {
   return (
     <>
-      <H1>Receipts and feedback</H1>
-      <Lead>A proof produces two things for two audiences: a receipt for the people who approve the change, and a brief for whoever writes the code.</Lead>
+      <H1>Summary and feedback</H1>
+      <Lead>A proof run produces two things for two audiences: a short summary for whoever opens the pull request, and a brief for whoever writes the code.</Lead>
 
-      <H2>The receipt</H2>
-      <P>Markdown, ready to paste into a pull request. In order, it shows:</P>
-      <Ol>
-        <li>the result and a count per verdict;</li>
-        <li>the hashes of the approved intents and of the plan, and the Rust prover's coverage and table hash;</li>
-        <li>every intent with its verdict, evidence, confidence and what backs it;</li>
-        <li>
-          every clause with its verdict, method, mutants killed, and its formal statement in the <A to="concepts/notation">readable notation</A>;
-        </li>
-        <li>scenarios, trusted pieces (with their trust cards), where proof stops, and what is not promised.</li>
-      </Ol>
+      <H2>The summary</H2>
       <P>
-        See the full receipt of the shipping example in the <A to="quickstart">quickstart</A>. Every SDK renders the same receipt, byte for byte, from the same
-        report.
+        <C>lastro prove</C> writes <C>.lastro/proposals/P-&lt;slug&gt;.summary.md</C>, ready to paste into a pull request, and <C>apply</C> writes it again. It
+        is made for someone who did not follow the review and has a minute:
+      </P>
+      <Code lang="markdown" title=".lastro/proposals/P-shipping-fee.summary.md" code={SUMMARY} wrap={false} />
+      <Ol>
+        <li>
+          <strong>The problem</strong>, in one sentence, with the status next to it: Proved, Partly proved, Failed or Not proved. The extraction writes the
+          sentence, and <C>lastro review &lt;P&gt; --as &lt;name&gt; problem "…"</C> or the review app corrects it without touching any approval.
+        </li>
+        <li>
+          <strong>What changed and how it was proved</strong>: the titles of the intents that were not rejected, each with its proofs. An intent lists three proofs
+          and says how many more it has; a proof that is not proved is always listed.
+        </li>
+      </Ol>
+      <DataTable
+        head={["Mark", "Meaning"]}
+        rows={[
+          ["✅", "proved in every case of the declared domain"],
+          ["🟡", "checked on samples or examples only"],
+          ["⚪", "beyond proof, with the reason and who signed it off"],
+          ["❌", "failed, with the input that breaks it"],
+          ["⏳", "not run on this machine, with the reason or who waived it"],
+        ]}
+      />
+      <P>
+        The status is <em>proved</em> only when everything is. A proof of another change that broke, did not run or was waived appears under its own line. The{" "}
+        <A to="plugins/review-app">review app</A> opens every proposal on the same summary, where each proof links to its details and a third section gathers the
+        demonstrations of all intents in a carousel. The formal rules, hashes and evidence stay in the other tabs. The TypeScript, Go and .NET SDKs write the same text, byte
+        for byte.
+      </P>
+
+      <H2>The receipt of a plan</H2>
+      <P>
+        The library's plan pipeline (<C>createArtifact</C> to <C>verify</C>, with no proposal) ends in <C>renderReceipt</C>, the full technical record: the result
+        and a count per verdict; the hashes of the approved intents and of the plan; the Rust prover's coverage and table hash; every intent and clause with its
+        verdict, method and formal statement in the <A to="concepts/notation">readable notation</A>; and the scenarios, the trusted pieces, where proof stops and
+        what is not promised.
       </P>
 
       <H2>Two engines</H2>

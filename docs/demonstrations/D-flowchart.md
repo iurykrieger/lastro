@@ -17,7 +17,7 @@ demonstration of a feature whose intents are rules rather than screens.
    For the before, read the same files at the before commit:
    `git show <commit>:sdks/typescript/src/proposal.ts`.
 2. Draw one node per step or decision and label each edge with its condition. Use the names the code and the docs
-   use (proposal, intent, proof, receipt), never internal function names.
+   use (proposal, intent, proof, summary), never internal function names.
 3. Keep the before and after drawings the same where the flow did not change, so the unified view shows only what
    moved.
 

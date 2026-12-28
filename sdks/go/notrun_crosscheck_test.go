@@ -15,7 +15,7 @@ import (
 )
 
 // Proofs that cannot run on this machine (P-aplicar-com-regressoes-de-ambiente) as the TS SDK treats them: a setup
-// error makes its proofs not-run, a reviewer waives a not-run regression, and apply, the feedback and the receipt read
+// error makes its proofs not-run, a reviewer waives a not-run regression, and apply, the feedback and the summary read
 // the same in both SDKs.
 const notRunScript = `
 import * as L from "./dist/src/index.js";
@@ -46,8 +46,8 @@ const refused = (f) => { try { f(); return []; } catch (e) { return e.problems; 
 const waived = L.waiveNotRun(proposal, reg.id, "bruno", "roda no CI", "2026-12-14T00:00:00.000Z");
 process.stdout.write(JSON.stringify({
   features, proposal,
-  before: { feedback: L.proposalFeedback(proposal, features), receipt: L.renderProposalReceipt(proposal, features), apply: refused(() => L.applyProposal(proposal, features)) },
-  after: { feedback: L.proposalFeedback(waived, features), receipt: L.renderProposalReceipt(waived, features), apply: refused(() => L.applyProposal(waived, features)) },
+  before: { feedback: L.proposalFeedback(proposal, features), summary: L.renderProposalSummary(proposal, features), apply: refused(() => L.applyProposal(proposal, features)) },
+  after: { feedback: L.proposalFeedback(waived, features), summary: L.renderProposalSummary(waived, features), apply: refused(() => L.applyProposal(waived, features)) },
   refusals: [refused(() => L.waiveNotRun(proposal, reg.id, "claude", "x")), refused(() => L.waiveNotRun(proposal, reg.id, "ana", "x")), refused(() => L.waiveNotRun(proposal, own.id, "bruno", "x"))],
 }));
 `
@@ -154,7 +154,7 @@ func TestAReviewerWaivesANotRunRegressionAndApplyGoesThroughAsInTheTSSDK(t *test
 	out := nodeOut(t, dir, waiveScript, "TOY="+toyModel, "REG="+reg, "OWN="+own)
 	type report struct {
 		Feedback string   `json:"feedback"`
-		Receipt  string   `json:"receipt"`
+		Summary  string   `json:"summary"`
 		Apply    []string `json:"apply"`
 	}
 	var ts struct {
@@ -181,8 +181,8 @@ func TestAReviewerWaivesANotRunRegressionAndApplyGoesThroughAsInTheTSSDK(t *test
 		if got := lastro.ProposalFeedback(p, ts.Features); got != want.Feedback {
 			t.Errorf("%s feedback:\nTS %s\nGo %s", name, want.Feedback, got)
 		}
-		if got := lastro.RenderProposalReceipt(p, ts.Features); got != want.Receipt {
-			t.Errorf("%s receipt:\nTS %s\nGo %s", name, want.Receipt, got)
+		if got := lastro.RenderProposalSummary(p, ts.Features, ""); got != want.Summary {
+			t.Errorf("%s summary:\nTS %s\nGo %s", name, want.Summary, got)
 		}
 		_, err := lastro.ApplyProposal(p, ts.Features)
 		if got := refused(err); !reflect.DeepEqual(got, want.Apply) {

@@ -39,8 +39,14 @@ public static class Cli
           review <P> --as <name> <action> ...           approve <I..> | approve-all | amend <I> <text> [--kinds ui,logic] [--drop F-a,F-b] | reject <I> <note>
                                                         answer <D> <option> | comment <I|PF|F|prose> <text> | reply <T> <text>
                                                         resolve <T> | rewrite <F> <after> | recombine <F> [instructions]
+                                                        problem <text>: correct the problem it solves; no approval is lost
                                                         after the proof run: signoff <I> | request-changes <I> <note>
                                                         accept <U>
+                                                        --said "<phrase>": the reviewer answered in the chat; their exact
+                                                        words, which must cite the intent or the decision, or approve everything
+          share <P> [--intents I-05,I-07 | --at <url>]  the proposal as one Markdown document to publish, with its images, made by
+                                                        the TypeScript CLI (Node.js); --at records where it was published, to update it
+                                                        there; --intents summarizes those intents instead (see lastro share)
           explore [<request.json>]                      explore a state machine over a recorded step table (stdin without a
                                                         file), as the Rust prover does: the engines' cross-check
           map [<P>]                                     the feature map (surfaces and dependencies); with a proposal, the
@@ -56,7 +62,7 @@ public static class Cli
                                                         every feature with no passed proof) into each feature's proofs/
           prove [<P>] [<assembly.dll> --export <Namespace.Type.Method>] [--stream] [--jobs <n>] [--fresh]
                                                         run its proofs and every feature's proofs (regression);
-                                                        writes the receipt next to the proposal; --jobs runs n pairs of model
+                                                        writes its summary (P-<slug>.summary.md), for a pull request; --jobs runs n pairs of model
                                                         and subject at once (default: proofs.jobs, else half the cores), and
                                                         --fresh runs every proof instead of reusing the unchanged ones that
                                                         passed (apply needs a run that reused nothing)
@@ -71,7 +77,7 @@ public static class Cli
           waive <proof> --reason <text> [--as <name>] [--proposal <P>]
                                                         waive a regression that could not run on this machine (not-run in
                                                         the last run), so apply can go through; --as defaults to whoami
-          export [<P>] [--out <file>]                   bundle the proposal's local files (record, runs, stages, receipt,
+          export [<P>] [--out <file>]                   bundle the proposal's local files (record, runs, stages, summary,
                                                         snapshots) into one self-checking P-<slug>.lastro-bundle.json
           import <bundle> [--force]                     check a bundle (hashes, paths, approval, baseline) and write the
                                                         proposal here; --force replaces a different local copy
@@ -507,11 +513,11 @@ public static class Cli
         /// <summary>A proposal's local file (.lastro/proposals/P-&lt;slug&gt;&lt;ext&gt;); its prose, ".md", is the versioned docs/proposals/P-&lt;slug&gt;.md.</summary>
         public string ProposalPath(Proposal p, string ext) => ext == ".md" ? Doc("proposals", $"{p.Id}.md") : File("proposals", $"{p.Id}{ext}");
 
-        /// <summary>A proposal's local files (record, logs, receipt, snapshots), by their path inside the workspace folder.</summary>
+        /// <summary>A proposal's local files (record, logs, summary, snapshots), by their path inside the workspace folder.</summary>
         public List<LocalFile> ProposalFiles(Proposal p)
         {
             var out_ = new List<LocalFile>();
-            foreach (var ext in new[] { ".json", ".runs.jsonl", ".stages.jsonl", ".receipt.md" })
+            foreach (var ext in new[] { ".json", ".runs.jsonl", ".stages.jsonl", ".summary.md" })
                 if (System.IO.File.Exists(ProposalPath(p, ext))) out_.Add(new LocalFile($"proposals/{p.Id}{ext}", System.IO.File.ReadAllBytes(ProposalPath(p, ext))));
             var docs = File("docs", p.Id);
             if (Directory.Exists(docs))
@@ -523,7 +529,8 @@ public static class Cli
         /// <summary>Replaces a proposal's local files with these, then regenerates its prose.</summary>
         public void ReplaceProposalFiles(Proposal p, IEnumerable<LocalFile> files)
         {
-            foreach (var ext in new[] { ".json", ".runs.jsonl", ".stages.jsonl", ".receipt.md" }) if (System.IO.File.Exists(ProposalPath(p, ext))) System.IO.File.Delete(ProposalPath(p, ext));
+            // An older version's receipt goes too: it would describe the proposal that was here.
+            foreach (var ext in new[] { ".json", ".runs.jsonl", ".stages.jsonl", ".summary.md", ".receipt.md" }) if (System.IO.File.Exists(ProposalPath(p, ext))) System.IO.File.Delete(ProposalPath(p, ext));
             if (Directory.Exists(File("docs", p.Id))) Directory.Delete(File("docs", p.Id), recursive: true);
             foreach (var f in files)
             {
@@ -745,12 +752,16 @@ public static class Cli
         return new ProofSetup(cfg.Models, subjects.Count > 0 ? subjects : [.. cfg.Order], cfg.Machines);
     }
 
-    private static string WriteReceipt(Workspace ws, Proposal p, IReadOnlyList<Feature> features)
+    /// <summary>Keeps the summary true after a review action: written again, only when prove already wrote it.</summary>
+    private static void RefreshSummary(Workspace ws, Proposal p, IReadOnlyList<Feature> features)
     {
-        var path = ws.ProposalPath(p, ".receipt.md");
-        IReadOnlyDictionary<string, Model>? models = null;
-        try { models = ws.Config().Models; } catch (ExitException) { }
-        File.WriteAllText(path, Proposals.RenderReceipt(p, features, models) + "\n");
+        if (File.Exists(ws.ProposalPath(p, ".summary.md"))) WriteSummary(ws, p, features);
+    }
+
+    private static string WriteSummary(Workspace ws, Proposal p, IReadOnlyList<Feature> features)
+    {
+        var path = ws.ProposalPath(p, ".summary.md");
+        File.WriteAllText(path, Summaries.Render(p, features, ws.Language().Language));
         return path;
     }
 
@@ -804,15 +815,13 @@ public static class Cli
     /// <param name="emit">Receives the <c>prove --stream</c> events (start, progress, proof, crosscheck) in the
     /// TS CLI's order and shape; the caller prints the closing <c>{"event":"result",...}</c>.</param>
     /// <summary>
-    /// <c>ui</c>: the TypeScript CLI's <c>lastro ui</c>, which serves the review app over the same workspace:
+    /// <c>ui</c> and <c>share</c>: the TypeScript CLI's own, which has the review app, over the same workspace:
     /// LASTRO_NODE_CLI (a command, e.g. "node path/to/cli.js"), else <c>npx --yes lastro</c>. Without Node.js it
     /// says how to start it.
     /// </summary>
-    private static async Task<(int Code, JsonObject Body)> UiThroughNodeAsync(string dir, IReadOnlyList<string> rest, string? port)
+    private static async Task<(int Code, JsonObject Body)> ThroughNodeAsync(string dir, IReadOnlyList<string> commandArgs, string? port)
     {
-        var argv = new List<string> { "ui" };
-        argv.AddRange(rest);
-        argv.AddRange(["--dir", dir]);
+        List<string> argv = [.. commandArgs, "--dir", dir];
         if (port is not null) argv.AddRange(["--port", port]);
         var line = string.Join(" ", argv.Select(Quote));
         var hint = $"npx lastro {line}";
@@ -857,7 +866,7 @@ public static class Cli
         }
         if (body is null) throw new ExitException(2, Obj(("error", $"`{command} {line}` printed no JSON: {output.Trim()}"), ("hint", hint)));
         var o = new JsonObject();
-        foreach (var k in new[] { "status", "url", "pid", "port", "reused", "proposal", "error" })
+        foreach (var k in new[] { "status", "url", "pid", "port", "reused", "proposal", "name", "link", "intents", "document", "files", "published", "note", "error" })
             if (body.TryGetPropertyValue(k, out var v)) o[k] = v?.DeepClone();
         return (proc.ExitCode, o);
 
@@ -1061,6 +1070,7 @@ public static class Cli
                     }
                     if (previous is not null) p.Slug = previous.Slug; // slugs are stable
                     else if (named.Success) p.Slug = Proposals.SlugOfId(named.Groups[1].Value); // the file's name is the proposal's slug
+                    if (previous?.Document is { } published) p.Document = LastroJson.Clone(published);
                     if (previous?.PullRequests is { } prs) p.PullRequests = LastroJson.Clone(prs);
                     p = Lifecycle.WithRevision(previous, p, DateTime.UtcNow.ToString("yyyy-MM-dd'T'HH:mm:ss.fff'Z'", CultureInfo.InvariantCulture));
                     p.Language = Languages.Recorded(ws.Language().Ai); // what its texts were written in (P-022)
@@ -1160,6 +1170,14 @@ public static class Cli
                     if (rest.Count < 2) throw new ExitException(2, Obj(("error", "review needs a proposal and an action"), ("usage", Usage)));
                     var (reference, action, xs) = (rest[0], rest[1], rest.Skip(2).ToList());
                     var features = ws.Features();
+                    // Outside what approval binds, so it is accepted at any stage, applied included.
+                    if (action == "problem")
+                    {
+                        var corrected = Proposals.CorrectProblem(ws.Proposal(reference), who, string.Join(" ", xs));
+                        ws.WriteProposal(corrected);
+                        RefreshSummary(ws, corrected, features);
+                        return (0, With(Obj(("status", "reviewed"), ("reviewer", who)), Summary(corrected, features)));
+                    }
                     var r = Proposals.Review(ws.Proposal(reference), who);
                     var tail = string.Join(" ", xs.Skip(1));
                     switch (action)
@@ -1191,6 +1209,8 @@ public static class Cli
                         default: throw new ExitException(2, Obj(("error", $"unknown review action {action}"), ("usage", Usage)));
                     }
                     var p = r.Done();
+                    if (args.Flags.TryGetValue("said", out var said))
+                        p = Chat.Record(p, who, action, action == "approve" ? xs : xs.Take(1), said, DateTime.UtcNow.ToString("yyyy-MM-ddTHH:mm:ss.fffZ", CultureInfo.InvariantCulture));
                     // Fully reviewed: approve it, bound to the current features.
                     if (Proposals.Pending(p).Count == 0 && p.Hash is null)
                     {
@@ -1202,6 +1222,7 @@ public static class Cli
                         p = Proposals.Approve(p, features);
                     }
                     ws.WriteProposal(p);
+                    RefreshSummary(ws, p, features);
                     return (0, With(Obj(("status", "reviewed"), ("reviewer", who)), Summary(p, features)));
                 }
                 case "derive" when args.Flags.ContainsKey("quotes"):
@@ -1337,7 +1358,7 @@ public static class Cli
                     }
                     if (cfg.Subjects.Count > 0)
                     {
-                        // As in the TS CLI, a failure to take snapshots never fails the run; the receipt shows what was taken.
+                        // As in the TS CLI, a failure to take snapshots never fails the run; the proposal records what was taken.
                         try
                         {
                             proposal = Proposals.WithStatus(await Snapshots.Take(proposal, "after", new SnapshotContext(ws.Dir, cfg.Models, options.Subjects, features)).ConfigureAwait(false));
@@ -1346,7 +1367,7 @@ public static class Cli
                     }
                     ws.WriteProposal(proposal);
                     ws.AppendRun(proposal, run);
-                    var receipt = WriteReceipt(ws, proposal, features);
+                    var summaryFile = WriteSummary(ws, proposal, features);
                     var due = Proposals.DueOf(proposal);
                     var waiting = new JsonObject();
                     if (due.Signoffs.Count > 0) waiting["signoffsDue"] = Strings(due.Signoffs);
@@ -1354,7 +1375,7 @@ public static class Cli
                     if (due.ChangesRequested.Count > 0) waiting["changesRequested"] = Strings(due.ChangesRequested);
                     var status = !run.Ok ? "not-proved" : proposal.Status == "proved" ? "proved" : "waiting-for-review";
                     return (ExitFor(run.Ok, cfg.Enforcement), With(With(With(Obj(("status", status), ("proposal", proposal.Id), ("enforcement", cfg.Enforcement)), RunBody(run)), waiting),
-                        With(Obj(("receipt", receipt), ("feedback", Proposals.Feedback(proposal, features))), ProverWarnings(rust))));
+                        With(Obj(("summary", summaryFile), ("feedback", Proposals.Feedback(proposal, features))), ProverWarnings(rust))));
                 }
                 case "feedback":
                 {
@@ -1377,11 +1398,11 @@ public static class Cli
                         if (after.Count > 0) ws.WriteDemonstrations(u.Slug, after);
                     }
                     ws.WriteProposal(applied.Proposal);
-                    var receipt = WriteReceipt(ws, applied.Proposal, features);
+                    var summaryFile = WriteSummary(ws, applied.Proposal, features);
                     var appliedBody = Obj(("status", "applied"), ("proposal", p.Id), ("enforcement", enforcement), ("written", Strings(applied.Written)), ("removed", Strings(applied.Removed)),
                         ("baseline", applied.Baseline), ("unproved", Strings(p.LastRun?.Unproved ?? [])));
                     if (applied.Unpassed.Count > 0) appliedBody["unpassed"] = Strings(applied.Unpassed);
-                    appliedBody["receipt"] = receipt;
+                    appliedBody["summary"] = summaryFile;
                     return (0, appliedBody);
                 }
                 case "waive":
@@ -1397,6 +1418,7 @@ public static class Cli
                         throw new ExitException(2, Obj(("error", candidates.Count > 0 ? $"{proof} did not run in several proposals ({string.Join(", ", candidates.Select(p => p.Id))}): name one with --proposal" : $"no open proposal has {proof} as a regression that did not run: name one with --proposal")));
                     var waived = Proposals.WaiveNotRun(candidates[0], proof, who, reason);
                     ws.WriteProposal(waived);
+                    RefreshSummary(ws, waived, ws.Features());
                     return (0, Obj(("status", "waived"), ("proposal", waived.Id), ("waiver", LastroJson.ToNode(waived.Waivers!.First(w => w.Proof == proof))), ("blocking", Strings(Proposals.BlockingOf(waived).Select(x => x.Proof)))));
                 }
                 case "export":
@@ -1431,7 +1453,9 @@ public static class Cli
                     return (0, Obj(("reviewer", r.Reviewer), ("avatar", r.Avatar), ("source", r.Source)));
                 }
                 case "ui":
-                    return await UiThroughNodeAsync(ws.Dir, rest, args.Flags.GetValueOrDefault("port")).ConfigureAwait(false);
+                    return await ThroughNodeAsync(ws.Dir, ["ui", .. rest], args.Flags.GetValueOrDefault("port")).ConfigureAwait(false);
+                case "share":
+                    return await ThroughNodeAsync(ws.Dir, ["share", .. rest, .. new[] { "intents", "at" }.Where(args.Flags.ContainsKey).SelectMany(k => new[] { "--" + k, args.Flags[k] })], args.Flags.GetValueOrDefault("port")).ConfigureAwait(false);
                 case "regress":
                 {
                     var cfg = ws.Config();

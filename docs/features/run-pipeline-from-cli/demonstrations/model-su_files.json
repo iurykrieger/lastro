@@ -1,0 +1,10 @@
+{
+  "model": "su_files",
+  "fields": {
+    "in.command": "enum[\"prove\",\"apply\"]",
+    "out.local": "bool",
+    "out.named": "bool",
+    "out.receipt": "bool",
+    "out.summary": "bool"
+  }
+}

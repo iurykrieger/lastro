@@ -1,0 +1,60 @@
+{
+  "id": "P-correction-carried.F-carry-review-on-re-extraction",
+  "slug": "correction-carried",
+  "name": "A correção sobrevive a uma nova extração",
+  "description": "A frase corrigida fica enquanto o Lastro lê o mesmo problema, sem contar maiúsculas e espaços, ou não devolve nenhum; outra leitura toma o lugar dela.",
+  "intent": "P-summary-instead-of-receipt.I-04",
+  "model": "su_carry",
+  "subject": "su_carry",
+  "check": {
+    "kind": "clause",
+    "ensures": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "out.text"
+        },
+        {
+          "op": "ite",
+          "args": [
+            {
+              "op": "eq",
+              "args": [
+                {
+                  "var": "in.reading"
+                },
+                {
+                  "const": "other"
+                }
+              ]
+            },
+            {
+              "const": "new"
+            },
+            {
+              "op": "ite",
+              "args": [
+                {
+                  "var": "in.corrected"
+                },
+                {
+                  "const": "corrected"
+                },
+                {
+                  "const": "first"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "Uma nova extração mantém a correção, a menos que o Lastro passe a entender o problema de outro jeito"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

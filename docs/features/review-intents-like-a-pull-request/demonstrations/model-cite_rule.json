@@ -1,0 +1,8 @@
+{
+  "model": "cite_rule",
+  "fields": {
+    "in.moment": "enum[\"session-start\",\"review-open\",\"evidence-due\"]",
+    "out.command": "bool",
+    "out.rule": "bool"
+  }
+}

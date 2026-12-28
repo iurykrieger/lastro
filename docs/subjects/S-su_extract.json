@@ -1,0 +1,5 @@
+{
+  "name": "su_extract",
+  "module": "./sdks/typescript/subjects/summary.mjs",
+  "export": "problemExtracted"
+}

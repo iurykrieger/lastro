@@ -1,0 +1,5 @@
+{
+  "name": "su_carry",
+  "module": "./sdks/typescript/subjects/summary.mjs",
+  "export": "problemCarried"
+}

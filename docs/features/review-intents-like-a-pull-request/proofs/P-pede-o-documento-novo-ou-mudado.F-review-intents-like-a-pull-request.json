@@ -1,0 +1,71 @@
+{
+  "id": "P-pede-o-documento-novo-ou-mudado.F-review-intents-like-a-pull-request",
+  "slug": "pede-o-documento-novo-ou-mudado",
+  "name": "O plugin pede o documento quando ele é novo ou mudou",
+  "description": "Sem documento, o plugin pede a publicação quando as demonstrações estão construídas; com documento, pede a atualização exatamente quando algo dele mudou.",
+  "intent": "P-review-from-the-chat.I-03",
+  "model": "document_post",
+  "subject": "document_post",
+  "check": {
+    "kind": "clause",
+    "ensures": {
+      "op": "iff",
+      "args": [
+        {
+          "var": "out.asks"
+        },
+        {
+          "op": "ite",
+          "args": [
+            {
+              "op": "eq",
+              "args": [
+                {
+                  "var": "in.document"
+                },
+                {
+                  "const": "none"
+                }
+              ]
+            },
+            {
+              "op": "eq",
+              "args": [
+                {
+                  "var": "in.demos"
+                },
+                {
+                  "const": "built"
+                }
+              ]
+            },
+            {
+              "op": "not",
+              "args": [
+                {
+                  "op": "eq",
+                  "args": [
+                    {
+                      "var": "in.document"
+                    },
+                    {
+                      "const": "current"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "quando uma intent, uma demonstração, uma decisão, uma prova ou um resultado muda, o agente atualiza o mesmo, no mesmo endereço"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

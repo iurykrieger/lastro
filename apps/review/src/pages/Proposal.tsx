@@ -8,7 +8,9 @@ import { Markdown } from "@/components/Markdown";
 import { ProofsTab } from "@/components/ProofsTab";
 import { Timeline } from "@/components/Timeline";
 import { Conversation } from "@/components/Conversation";
+import { Summary } from "@/components/Summary";
 import { Revisions } from "@/components/Revisions";
+import { tabOf, type Tab } from "@/lib/tabs";
 import { proofIndex, waitsFor } from "@/lib/review";
 import { href, type Route } from "@/lib/router";
 import { useWorkspace } from "@/lib/workspace";
@@ -18,15 +20,11 @@ import { TranslateBar, proposalTexts } from "@/components/Translate";
 import { TranslationScope, useTx } from "@/lib/translation";
 import { plural, t } from "@/lib/i18n";
 
-type Tab = "conversation" | "features" | "proofs" | "runs" | "revisions" | "receipt";
-/** Old addresses still open their tab: changes and behavior are now features, timeline is now runs. */
-const ALIAS: Record<string, Tab> = { features: "features", changes: "features", behavior: "features", proofs: "proofs", runs: "runs", timeline: "runs", revisions: "revisions", receipt: "receipt" };
-
 export function ProposalPage({ route }: { route: Route }) {
   const { data, reviewer } = useWorkspace();
   const id = route.path[1]!;
   const p = data?.proposals.find((x) => x.id === id || x.slug === id);
-  const tab: Tab = ALIAS[route.path[2] ?? ""] ?? "conversation";
+  const tab: Tab = tabOf(route.path[2]);
   const runs = data?.runs?.[p?.id ?? ""] ?? [];
   const proofs = useMemo(() => proofIndex(data?.features ?? [], data?.proposals), [data]);
   useEffect(() => {
@@ -72,10 +70,8 @@ function DraftView({ p }: { p: Proposal }) {
 }
 
 function ProposalView({ p, route, tab, runs, proofs, reviewer }: { p: Proposal; route: Route; tab: Tab; runs: ProofRunRecord[]; proofs: ReturnType<typeof proofIndex>; reviewer: string }) {
-  const { data } = useWorkspace();
   const tx = useTx();
   const mine = p.intents.filter((i) => waitsFor(p, i, reviewer)).length;
-  const receipt = data?.receipts?.[p.id];
   const openDecisions = p.decisions.filter((d) => d.chosen === undefined).length;
   // Features: #/proposals/P/features/F/I-01 (old: ?feature=F&intent=I). Proofs: #/proposals/P/proofs/I-01/PF.
   // An intent alone (features/I-01) also works, as old links and the palette give.
@@ -116,6 +112,9 @@ function ProposalView({ p, route, tab, runs, proofs, reviewer }: { p: Proposal; 
       </div>
       <Tabs value={tab} onValueChange={(v) => (location.hash = href(`proposals/${p.id}/${v}`))} className="min-w-0">
         <TabsList className="h-auto flex-wrap">
+          <TabsTrigger value="summary">
+            <FileCheck2 className="size-4" aria-hidden /> {t("Summary")}
+          </TabsTrigger>
           <TabsTrigger value="conversation">
             <MessagesSquare className="size-4" aria-hidden /> {t("Conversation")}
             {openDecisions > 0 && <span className="rounded-full bg-evidence-soft px-1.5 text-[11px] text-evidence">{openDecisions}</span>}
@@ -134,12 +133,10 @@ function ProposalView({ p, route, tab, runs, proofs, reviewer }: { p: Proposal; 
               <History className="size-4" aria-hidden /> {t("Revisions")} <span className="text-xs text-muted-foreground">{p.revisions.length}</span>
             </TabsTrigger>
           )}
-          {receipt && (
-            <TabsTrigger value="receipt">
-              <FileCheck2 className="size-4" aria-hidden /> {t("Receipt")}
-            </TabsTrigger>
-          )}
         </TabsList>
+        <TabsContent value="summary">
+          <Summary p={p} />
+        </TabsContent>
         <TabsContent value="conversation">
           <Conversation p={p} />
         </TabsContent>
@@ -154,15 +151,6 @@ function ProposalView({ p, route, tab, runs, proofs, reviewer }: { p: Proposal; 
         </TabsContent>
         <TabsContent value="revisions">
           <Revisions p={p} />
-        </TabsContent>
-        <TabsContent value="receipt">
-          {receipt ? (
-            <div className="rounded-xl border bg-card p-5" data-testid="receipt">
-              <Markdown text={receipt} />
-            </div>
-          ) : (
-            <Empty>{t("No receipt yet. `lastro prove` writes one after each run.")}</Empty>
-          )}
         </TabsContent>
       </Tabs>
     </div>

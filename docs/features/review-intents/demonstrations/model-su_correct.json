@@ -1,0 +1,11 @@
+{
+  "model": "su_correct",
+  "fields": {
+    "in.status": "enum[\"open\",\"approved\",\"proved\",\"applied\"]",
+    "in.text": "enum[\"new\",\"blank\"]",
+    "in.via": "enum[\"sdk\",\"cli\"]",
+    "out.accepted": "bool",
+    "out.recorded": "bool",
+    "out.reviewKept": "bool"
+  }
+}

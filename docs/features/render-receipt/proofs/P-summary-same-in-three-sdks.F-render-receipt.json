@@ -1,0 +1,22 @@
+{
+  "id": "P-summary-same-in-three-sdks.F-render-receipt",
+  "slug": "summary-same-in-three-sdks",
+  "name": "O mesmo texto nos três SDKs",
+  "description": "Go e .NET escrevem o mesmo resumo que o TypeScript para cada caso compartilhado.",
+  "intent": "P-summary-instead-of-receipt.I-01",
+  "model": "su_sdks",
+  "subject": "su_sdks",
+  "check": {
+    "kind": "clause",
+    "ensures": {
+      "var": "out.same"
+    },
+    "assumptions": []
+  },
+  "because": [
+    "É o mesmo texto que vai para o PR"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

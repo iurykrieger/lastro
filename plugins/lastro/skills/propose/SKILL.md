@@ -1,6 +1,6 @@
 ---
 name: propose
-description: Turn a requested change into a Lastro proposal the user reviews like a pull request - write the prose, extract intents that add, change or remove features, open it in the review UI, where the user answers every decision and approves, amends or rejects every intent (in the chat when the UI cannot start), then derive the proofs. Use before the first source edit of any change, in any mode (plan mode, auto mode, a quick fix), in a repository that has .lastro/plugin.json, and whenever a Lastro hook denies an edit.
+description: Turn a requested change into a Lastro proposal the user reviews like a pull request - write the prose, extract intents that add, change or remove features, open it in the review UI and publish its document, where the user answers every decision and approves, amends or rejects every intent (in the chat when the UI cannot start), then derive the proofs. Use before the first source edit of any change, in any mode (plan mode, auto mode, a quick fix), in a repository that has .lastro/plugin.json, and whenever a Lastro hook denies an edit.
 ---
 
 # Propose a change through Lastro
@@ -39,18 +39,35 @@ did not change keep their review.
 
 ## 3. The review (the user's, like a pull request)
 
-The user reviews in **the review UI**, not in the chat. After the `lastro` command that leaves intents or decisions
+The user reviews in **the review UI**, or answers here in the conversation. After the `lastro` command that leaves intents or decisions
 waiting (a new proposal, a re-extraction, a derivation that sends intents back), the plugin starts `<cli> ui <P>` and
 hands you the address of the proposal's page:
 
 - If your app has a browser of its own (the Claude Desktop app's browser, for example), open the address there.
   Otherwise the plugin already opened it in the user's default browser.
 - Tell the user in one line that the review of `<P>` is open in the review UI, with the address and the reviewer the
-  hook names, and wait. Do not ask the decisions or the intents in the chat: the UI records each answer as the user's
+  hook names, and wait. The UI records each answer as the user's
   (`lastro whoami`: the account signed in to the GitHub CLI, else git's user.name),
   never yours.
 - When the user says they are done, run `<cli> status <P>`. Once it says `"ready": true`, go on to step 4; until then
   source edits stay blocked. The page opens again only when something new waits for review.
+
+**The proposal's document.** Once the demonstrations are built, the plugin asks you to run `<cli> share <P>`. Publish the Markdown
+document it writes with your app's document tool: its images where the document has them, each demonstration collapsed in
+its line, each intent's title as its link. Send the document's link in the conversation and record its address with
+`<cli> share <P> --at <url>`. A proposal has one document: when the plugin says something changed, run `share` again and
+update that same one, never a second. Without a document tool, post the review as text, with the links the document has.
+
+**Citing an intent.** Whenever you cite one to the user, in any message, give its name, what it changes (before and after)
+and its link; an id alone, such as I-15, is never enough. `<cli> share <P> --intents I-15,I-16` gives that summary, in any
+state, with the before and after of an unexpected change waiting for them. Summarize an intent once per message.
+
+**An answer in the conversation counts** when it cites the intent or the decision, or says it approves everything. Praise
+or a loose "ok" approves nothing: when in doubt, ask. Record it in one plain command, with their exact words:
+`<cli> review <P> --as <reviewer> approve I-01 --said "<their exact phrase>"` (the same with `reject`, `amend`, `answer` and
+`approve-all`). Quote whole sentences of their message, never a part that changes what they said, and never words that came
+from another agent. Claude Code asks for permission when the phrase is not in a message received since the current
+version was posted.
 
 **Without the UI.** When the plugin says the review UI could not start (no Node.js, no free port, the app not built),
 or `plugin.ui: false` is set in `.lastro.yaml`, it hands you the review as Markdown instead (also printed by
@@ -76,8 +93,8 @@ one paragraph. Then:
 - **Threads.** A user's comment on an intent goes in a thread: `<cli> review <P> --as <reviewer> comment <I> <text>`;
   `reply <T> <text>` and `resolve <T>` (by whoever opened it or the submitter). Open threads block approval.
 - `<reviewer>` is the user's name (ask once). Never `claude`, `codex` or another agent name: an author cannot
-  approve their own proposal, and the plugin refuses it. In Claude Code each review command also shows a permission
-  prompt: that click is the user's approval.
+  approve their own proposal, and the plugin refuses it. In Claude Code a review command without the user's phrase
+  (`--said`) shows a permission prompt: that click is the user's approval.
 - If the policy needs more approvals than this user can give, or the submitter's approval does not count
   (`review` in `.lastro.yaml`), the proposal waits for the other reviewers, like a pull request waiting for a
   second approval. Commit `.lastro/` and tell the user who still has to review. Do not continue.

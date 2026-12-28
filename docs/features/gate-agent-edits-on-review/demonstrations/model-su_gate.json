@@ -1,0 +1,7 @@
+{
+  "model": "su_gate",
+  "fields": {
+    "in.harness": "enum[\"claude\",\"codex\"]",
+    "out.decision": "enum[\"allow\",\"ask\",\"deny\"]"
+  }
+}

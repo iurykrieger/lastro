@@ -13,7 +13,7 @@ const kinds = (page: Page) => items(page).evaluateAll((ls) => ls.map((l) => l.ge
 const wide = (page: Page) => page.setViewportSize({ width: 1280, height: 900 });
 
 test("the top holds only the path, name, status, description, summary and tabs", async ({ page }) => {
-  await page.goto("#/proposals/P-002");
+  await page.goto("#/proposals/P-002/conversation");
   const top = page.getByTestId("proposal-header");
   await expect(top).toContainText("Proposals");
   await expect(top).toContainText("P-002");
@@ -30,7 +30,7 @@ test("the top holds only the path, name, status, description, summary and tabs",
 
 test("the Conversation is one timeline: every item at the same width, joined by a line, each saying who and when", async ({ page }) => {
   await wide(page);
-  await page.goto("#/proposals/P-003");
+  await page.goto("#/proposals/P-003/conversation");
   await expect(items(page).last()).toHaveAttribute("data-kind", "comment-box");
   const all = await kinds(page);
   // In the order things happened: the opening, the review, the implementation, the runs; a comment box last.
@@ -55,7 +55,7 @@ test("the Conversation is one timeline: every item at the same width, joined by 
 });
 
 test("the opening holds the prose up to the end of its first section, with Read more right below it and Not promised at the end", async ({ page }) => {
-  await page.goto("#/proposals/P-002");
+  await page.goto("#/proposals/P-002/conversation");
   const opening = page.getByTestId("timeline-opening");
   const prose = opening.getByTestId("prose");
   await expect(prose).toContainText("Free shipping now starts at 150");
@@ -79,7 +79,7 @@ test("the opening holds the prose up to the end of its first section, with Read 
 });
 
 test("each AI step is a short event in plain words, and its request and answer open only in a side panel", async ({ page }) => {
-  await page.goto("#/proposals/P-002");
+  await page.goto("#/proposals/P-002/conversation");
   const extract = page.getByTestId("ai-event").filter({ hasText: "extracted 3 intents" });
   await expect(extract).toContainText("The AI extracted 3 intents");
   // Each intent's name goes to the intent.
@@ -97,15 +97,15 @@ test("each AI step is a short event in plain words, and its request and answer o
   await page.keyboard.press("Escape");
   await expect(page.getByRole("dialog")).toHaveCount(0);
   // A derivation is one event too.
-  await page.goto("#/proposals/P-005");
+  await page.goto("#/proposals/P-005/conversation");
   await expect(page.getByTestId("ai-event").filter({ hasText: "derived" })).toContainText("The AI derived 3 proofs");
   // Without the handoff files, the event says they stay on the machine that ran the proposal.
-  await page.goto("#/proposals/P-003");
+  await page.goto("#/proposals/P-003/conversation");
   await expect(page.getByTestId("transcript-absent")).toContainText("stay in .lastro/llm/ on the machine that ran the proposal");
 });
 
 test("a new extraction says how many intents are new, changed and unchanged", async ({ page }) => {
-  await page.goto("#/proposals/P-002");
+  await page.goto("#/proposals/P-002/conversation");
   const events = page.getByTestId("ai-event").filter({ hasText: "extracted" });
   await expect(events).toHaveCount(2);
   await expect(events.nth(1)).toContainText("extracted the intents again: 1 new, 1 changed, 2 unchanged");
@@ -114,7 +114,7 @@ test("a new extraction says how many intents are new, changed and unchanged", as
 });
 
 test("each stage the proposal entered is a dated milestone in the timeline", async ({ page }) => {
-  await page.goto("#/proposals/P-003");
+  await page.goto("#/proposals/P-003/conversation");
   const stages = page.getByTestId("stage-milestone");
   await expect(stages).toHaveCount(4);
   expect(await stages.evaluateAll((ls) => ls.map((l) => l.getAttribute("data-stage")))).toEqual(["proposed", "in-review", "implementing", "testing"]);
@@ -123,7 +123,7 @@ test("each stage the proposal entered is a dated milestone in the timeline", asy
   await expect(page.locator('[data-testid="stage-milestone"][data-stage="in-review"]').getByTestId("milestone-marker")).toHaveAttribute("data-look", "passed");
   await expect(page.locator('[data-testid="stage-milestone"][data-stage="testing"]').getByTestId("milestone-marker")).toHaveAttribute("data-look", "running");
   // A step back to review is a milestone of its own.
-  await page.goto("#/proposals/P-006");
+  await page.goto("#/proposals/P-006/conversation");
   await expect(page.locator('[data-testid="stage-milestone"][data-stage="back"]')).toContainText("Sent back to In review");
 });
 
@@ -131,7 +131,7 @@ test("in review, the review actions are grouped by person, with links to the int
   const ws = openWorkspace(WORK_DIR);
   ws.writeProposal(reviewProposal(ws.proposal("P-002"), "carla").approve("P-002.I-01").reject("P-002.I-03", "Not this release.").comment("P-002.I-02", "Every express order?").done());
   ws.writeProposal(reviewProposal(ws.proposal("P-002"), "bruno").amend("P-002.I-02", "Express orders always pay the flat fee.").done());
-  await page.goto("#/proposals/P-002");
+  await page.goto("#/proposals/P-002/conversation");
   const carla = page.locator('[data-testid="review-actions"][data-person="carla"]');
   await expect(carla.locator('[data-action="approved"]')).toContainText("approved 1 intent");
   await expect(carla.locator('[data-action="approved"]').getByRole("link")).toHaveAttribute("href", /#\/proposals\/P-002\/features\/F-\d+\/I-01$/);
@@ -147,7 +147,7 @@ test("in review, the review actions are grouped by person, with links to the int
 });
 
 test("a decision is a card with its name on top, its question, radio options with Recommended and an Answer button; answered, it shows the option and who chose it", async ({ page }) => {
-  await page.goto("#/proposals/P-002");
+  await page.goto("#/proposals/P-002/conversation");
   const d = page.getByTestId("timeline").getByTestId("decision");
   await expect(d.getByTestId("decision-name")).toContainText("Decision D1");
   await expect(d).toContainText("Does the shipping estimate round to whole units?");
@@ -164,7 +164,7 @@ test("a decision is a card with its name on top, its question, radio options wit
 test("comments are cards at the timeline's width, with avatar, name and a link to what they are on", async ({ page }) => {
   const ws = openWorkspace(WORK_DIR);
   ws.writeProposal(reviewProposal(ws.proposal("P-002"), "carla").comment("P-002.I-02", "Every express order?").done());
-  await page.goto("#/proposals/P-002");
+  await page.goto("#/proposals/P-002/conversation");
   const prose = page.locator('[data-testid="comment-card"][data-thread="T1"]');
   await expect(prose.getByTestId("avatar").first()).toHaveAttribute("title", "bruno");
   await expect(prose.getByTestId("item-who")).toHaveText("bruno");
@@ -178,7 +178,7 @@ test("comments are cards at the timeline's width, with avatar, name and a link t
 });
 
 test("each proof run is a dated event that leads to the Runs tab, and the timeline ends in a comment box", async ({ page }) => {
-  await page.goto("#/proposals/P-003");
+  await page.goto("#/proposals/P-003/conversation");
   const runs = page.getByTestId("run-event");
   await expect(runs).toHaveCount(5);
   await expect(runs.first().getByTestId("item-when")).toBeVisible();
@@ -186,7 +186,7 @@ test("each proof run is a dated event that leads to the Runs tab, and the timeli
   await runs.first().click();
   await expect(page).toHaveURL(/#\/proposals\/P-003\/runs$/);
   // The last item is the box to comment on the proposal.
-  await page.goto("#/proposals/P-002");
+  await page.goto("#/proposals/P-002/conversation");
   const last = page.getByTestId("timeline").getByTestId("timeline-item").last();
   await expect(last).toHaveAttribute("data-kind", "comment-box");
   await last.getByTestId("comment-box").getByLabel("Comment").fill("Taxes too?");
@@ -197,7 +197,7 @@ test("each proof run is a dated event that leads to the Runs tab, and the timeli
 
 test("the sidebar stays in place and holds Reviewers, Stage, Kinds, Features and Implementation, split by dividers", async ({ page }) => {
   await wide(page);
-  await page.goto("#/proposals/P-003");
+  await page.goto("#/proposals/P-003/conversation");
   const sidebar = page.getByTestId("conversation-sidebar");
   await expect(sidebar.getByTestId("sidebar-section")).toHaveCount(5);
   expect(await sidebar.evaluate((el) => getComputedStyle(el).position)).toBe("sticky");
@@ -216,7 +216,7 @@ test("the sidebar stays in place and holds Reviewers, Stage, Kinds, Features and
 
 test("Implementation shows the stack of pull requests as one line of linked nodes, in stack order", async ({ page }) => {
   await wide(page);
-  await page.goto("#/proposals/P-003");
+  await page.goto("#/proposals/P-003/conversation");
   const stack = page.getByTestId("pr-stack");
   const nodes = stack.getByTestId("pr-line").getByTestId("pr-node");
   await expect(nodes).toHaveCount(2);
@@ -232,7 +232,7 @@ test("Implementation shows the stack of pull requests as one line of linked node
 });
 
 test("the stages are a vertical list joined by lines in the sidebar's Stage section, not in the top", async ({ page }) => {
-  await page.goto("#/proposals/P-003");
+  await page.goto("#/proposals/P-003/conversation");
   const stage = page.getByTestId("conversation-sidebar").getByTestId("sidebar-stage");
   await expect(stage.getByTestId("stage-node")).toHaveCount(5);
   await expect(page.getByTestId("proposal-header").getByTestId("stage-steps")).toHaveCount(0);
@@ -245,7 +245,7 @@ test("the stages are a vertical list joined by lines in the sidebar's Stage sect
 test("the timeline and the sidebar sit together, centered up to 80rem, while the other tabs keep the window's width", async ({ page }) => {
   for (const width of [1280, 1920]) {
     await page.setViewportSize({ width, height: 900 });
-    await page.goto("#/proposals/P-003");
+    await page.goto("#/proposals/P-003/conversation");
     const box = (await page.getByTestId("conversation").boundingBox())!;
     const main = (await page.getByTestId("main").boundingBox())!;
     expect(box.width).toBeLessThanOrEqual(1280);
@@ -265,7 +265,7 @@ test("the timeline and the sidebar sit together, centered up to 80rem, while the
 });
 
 test("the top bar shows the reviewer and the project's language, and no language switch of each reviewer", async ({ page }) => {
-  await page.goto(`http://localhost:${REVIEWER_PORTS.dana}/#/proposals/P-002`);
+  await page.goto(`http://localhost:${REVIEWER_PORTS.dana}/#/proposals/P-002/conversation`);
   await expect(page.getByTestId("reviewer-badge")).toContainText("dana");
   // The project's language picker: in the header, or just under it on a phone.
   const language = (await page.getByTestId("language").isVisible()) ? page.getByTestId("language") : page.getByTestId("language-mobile");

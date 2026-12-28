@@ -1,6 +1,6 @@
 # Data
 
-**Use it** for an intent that changes the shape of data: a field in a proposal, intent, proof or receipt; a JSON
+**Use it** for an intent that changes the shape of data: a field in a proposal, intent, proof or summary; a JSON
 Schema the LLM answers; a file in `.lastro/`; a payload.
 
 **Files:** one JSON (or CSV) file per side, `<intent>-<what>-before.json` and `-after.json`. The viewer compares the

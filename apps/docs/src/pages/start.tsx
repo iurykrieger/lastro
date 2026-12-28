@@ -8,7 +8,7 @@ import prose from "../../examples/shipping/prose.md?raw";
 import model from "../../examples/shipping/model.json?raw";
 import buggy from "../../examples/shipping/shipping-buggy.mjs?raw";
 import proposeAnswer from "../../examples/shipping/answers/propose.json?raw";
-import { RECEIPT, OUT, PROOF, FEATURE } from "@/content/outputs";
+import { SUMMARY, OUT, PROOF, FEATURE } from "@/content/outputs";
 
 // ---------------------------------------------------------------------------
 // Introduction
@@ -86,7 +86,7 @@ export function Introduction() {
         </li>
         <li>
           <strong>Prove.</strong> Lastro checks the proposal's proofs and every feature's proofs against your code, deterministically, in two independent engines
-          (TypeScript and Rust), and writes a <A to="concepts/receipts">receipt</A>. Failures and regressions come with counterexamples, as a brief for whoever
+          (TypeScript and Rust), and writes a <A to="concepts/receipts">summary</A>. Failures and regressions come with counterexamples, as a brief for whoever
           writes the code.
         </li>
         <li>
@@ -211,7 +211,7 @@ $ cargo build --release -p lastro-core --bin lastro-prove`,
         </li>
       </Ul>
       <P>
-        Everything after the derivation (proving, receipts, feedback, apply) is deterministic and never calls a model.
+        Everything after the derivation (proving, the summary, feedback, apply) is deterministic and never calls a model.
       </P>
 
       <H2>Try the sandbox</H2>
@@ -310,9 +310,10 @@ $ lastro review P-shipping-fee --as ana approve-all`}
           <Code lang="bash" code={`$ lastro prove P-shipping-fee ./shipping.mjs`} />
           <Code lang="json" title="stdout · exit 0" code={OUT.proved} />
           <P>
-            The receipt next to the proposal is ready for the pull request:
+            The summary next to the proposal is ready for the pull request. It says partly proved, never more than the proofs do: one proof is an example, and "instantly" is
+            beyond proof.
           </P>
-          <Code lang="markdown" title=".lastro/proposals/P-shipping-fee.receipt.md" code={RECEIPT} wrap={false} />
+          <Code lang="markdown" title=".lastro/proposals/P-shipping-fee.summary.md" code={SUMMARY} wrap={false} />
         </Step>
 
         <Step title="Apply it">
@@ -331,7 +332,7 @@ $ lastro review P-shipping-fee --as ana approve-all`}
           I-01 to I-03 are <strong>proved</strong>: every one of the 402 inputs was checked, and the Rust prover agreed verdict by verdict.
         </li>
         <li>
-          I-04 ("instantly") is <strong>beyond proof</strong>: timing is not a property of the decision. The receipt says so instead of hiding it.
+          I-04 ("instantly") is <strong>beyond proof</strong>: timing is not a property of the decision. The summary says so instead of hiding it.
         </li>
         <li>
           The decision about discounts did not become code. It became a fact the team chose, recorded in the approved proposal.

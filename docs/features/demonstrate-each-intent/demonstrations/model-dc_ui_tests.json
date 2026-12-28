@@ -1,0 +1,7 @@
+{
+  "model": "dc_ui_tests",
+  "fields": {
+    "in.test": "enum[\"thumbnails\",\"icon-thumbnail\",\"buttons\",\"arrow-keys\",\"swipe\",\"one-only\",\"only-the-strip-scrolls\",\"still-page\"]",
+    "out.present": "bool"
+  }
+}

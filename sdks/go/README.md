@@ -8,7 +8,7 @@ hashes and `.lastro/` workspace, so the two interoperate:
 - both engines produce the same verification report, field for field, on the reference login and every planted bug
   (`crosscheck_test.go` runs the TS SDK and compares);
 - `lastro-go` and the TS `lastro` CLI share a workspace of features and proposals: one can propose, the other
-  review, derive, prove and apply, and both print the same JSON and write the same receipts (`cmd/lastro-go/main_test.go`);
+  review, derive, prove and apply, and both print the same JSON and write the same summaries (`cmd/lastro-go/main_test.go`);
 - the Rust prover (`crates/lastro-core`) checks the same tables through its native `lastro-prove` binary.
 
 Lastro's only AI steps are extracting intents from prose and deriving the proofs. It never writes the

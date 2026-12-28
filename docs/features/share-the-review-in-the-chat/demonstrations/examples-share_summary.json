@@ -1,0 +1,231 @@
+{
+  "model": "share_summary",
+  "subject": "share_summary",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "features": 1,
+        "status": "proposed",
+        "unexpected": false
+      },
+      "after": {
+        "named": true,
+        "sentences": 1,
+        "link": true,
+        "once": true,
+        "unexpectedShown": false
+      }
+    },
+    {
+      "input": {
+        "features": 1,
+        "status": "proposed",
+        "unexpected": true
+      },
+      "after": {
+        "named": true,
+        "sentences": 1,
+        "link": true,
+        "once": true,
+        "unexpectedShown": true
+      }
+    },
+    {
+      "input": {
+        "features": 1,
+        "status": "approved",
+        "unexpected": false
+      },
+      "after": {
+        "named": true,
+        "sentences": 1,
+        "link": true,
+        "once": true,
+        "unexpectedShown": false
+      }
+    },
+    {
+      "input": {
+        "features": 1,
+        "status": "approved",
+        "unexpected": true
+      },
+      "after": {
+        "named": true,
+        "sentences": 1,
+        "link": true,
+        "once": true,
+        "unexpectedShown": true
+      }
+    },
+    {
+      "input": {
+        "features": 1,
+        "status": "rejected",
+        "unexpected": false
+      },
+      "after": {
+        "named": true,
+        "sentences": 1,
+        "link": true,
+        "once": true,
+        "unexpectedShown": false
+      }
+    },
+    {
+      "input": {
+        "features": 1,
+        "status": "rejected",
+        "unexpected": true
+      },
+      "after": {
+        "named": true,
+        "sentences": 1,
+        "link": true,
+        "once": true,
+        "unexpectedShown": true
+      }
+    },
+    {
+      "input": {
+        "features": 1,
+        "status": "applied",
+        "unexpected": false
+      },
+      "after": {
+        "named": true,
+        "sentences": 1,
+        "link": true,
+        "once": true,
+        "unexpectedShown": false
+      }
+    },
+    {
+      "input": {
+        "features": 1,
+        "status": "applied",
+        "unexpected": true
+      },
+      "after": {
+        "named": true,
+        "sentences": 1,
+        "link": true,
+        "once": true,
+        "unexpectedShown": true
+      }
+    },
+    {
+      "input": {
+        "features": 2,
+        "status": "proposed",
+        "unexpected": false
+      },
+      "after": {
+        "named": true,
+        "sentences": 2,
+        "link": true,
+        "once": true,
+        "unexpectedShown": false
+      }
+    },
+    {
+      "input": {
+        "features": 2,
+        "status": "proposed",
+        "unexpected": true
+      },
+      "after": {
+        "named": true,
+        "sentences": 2,
+        "link": true,
+        "once": true,
+        "unexpectedShown": true
+      }
+    },
+    {
+      "input": {
+        "features": 2,
+        "status": "approved",
+        "unexpected": false
+      },
+      "after": {
+        "named": true,
+        "sentences": 2,
+        "link": true,
+        "once": true,
+        "unexpectedShown": false
+      }
+    },
+    {
+      "input": {
+        "features": 2,
+        "status": "approved",
+        "unexpected": true
+      },
+      "after": {
+        "named": true,
+        "sentences": 2,
+        "link": true,
+        "once": true,
+        "unexpectedShown": true
+      }
+    },
+    {
+      "input": {
+        "features": 2,
+        "status": "rejected",
+        "unexpected": false
+      },
+      "after": {
+        "named": true,
+        "sentences": 2,
+        "link": true,
+        "once": true,
+        "unexpectedShown": false
+      }
+    },
+    {
+      "input": {
+        "features": 2,
+        "status": "rejected",
+        "unexpected": true
+      },
+      "after": {
+        "named": true,
+        "sentences": 2,
+        "link": true,
+        "once": true,
+        "unexpectedShown": true
+      }
+    },
+    {
+      "input": {
+        "features": 2,
+        "status": "applied",
+        "unexpected": false
+      },
+      "after": {
+        "named": true,
+        "sentences": 2,
+        "link": true,
+        "once": true,
+        "unexpectedShown": false
+      }
+    },
+    {
+      "input": {
+        "features": 2,
+        "status": "applied",
+        "unexpected": true
+      },
+      "after": {
+        "named": true,
+        "sentences": 2,
+        "link": true,
+        "once": true,
+        "unexpectedShown": true
+      }
+    }
+  ]
+}

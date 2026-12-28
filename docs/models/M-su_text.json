@@ -1,0 +1,48 @@
+{
+  "name": "su_text",
+  "inputs": {
+    "ran": {
+      "type": "bool"
+    },
+    "problem": {
+      "type": "bool"
+    },
+    "language": {
+      "type": "enum",
+      "values": [
+        "en-US",
+        "pt-BR",
+        "fr-FR"
+      ]
+    },
+    "rejected": {
+      "type": "bool"
+    }
+  },
+  "outputs": {
+    "problemSection": {
+      "type": "bool"
+    },
+    "heading": {
+      "type": "enum",
+      "values": [
+        "What changed",
+        "What changes",
+        "O que mudou",
+        "O que muda"
+      ]
+    },
+    "proofsListed": {
+      "type": "bool"
+    },
+    "rejectedListed": {
+      "type": "bool"
+    },
+    "detail": {
+      "type": "bool"
+    },
+    "notPromised": {
+      "type": "bool"
+    }
+  }
+}

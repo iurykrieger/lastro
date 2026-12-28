@@ -12,7 +12,7 @@ import (
 )
 
 // A proposal's bundle (P-carry-proposal-between-machines), as the TS bundle.ts: every local file of one open proposal
-// (record, runs, stages, receipt, snapshots) in one canonical JSON file that checks itself, so a proposal reviewed on
+// (record, runs, stages, summary, snapshots) in one canonical JSON file that checks itself, so a proposal reviewed on
 // one machine can be proved and applied on another. It proves integrity, not who approved.
 
 // BundleFormat is the bundle's "lastro" field.
@@ -40,7 +40,7 @@ type LocalFile struct {
 	Bytes []byte
 }
 
-var recordFiles = []string{".json", ".runs.jsonl", ".stages.jsonl", ".receipt.md"}
+var recordFiles = []string{".json", ".runs.jsonl", ".stages.jsonl", ".summary.md"}
 
 // BundleFileName is P-<slug>.lastro-bundle.json.
 func BundleFileName(id string) string { return id + ".lastro-bundle.json" }
@@ -57,6 +57,9 @@ func IsProposalFile(id, path string) bool {
 	}
 	return strings.HasPrefix(path, "docs/"+id+"/")
 }
+
+// isOldReceipt is the receipt that bundles exported before the summary existed carry: accepted, and not written.
+func isOldReceipt(id, path string) bool { return path == "proposals/"+id+".receipt.md" }
 
 func bytesHex(b []byte) string {
 	s := sha256.Sum256(b)
@@ -131,7 +134,7 @@ func bundlePathProblem(id, path string) string {
 			return path + ": a bundle path cannot leave the workspace"
 		}
 	}
-	if !IsProposalFile(id, path) {
+	if !IsProposalFile(id, path) && !isOldReceipt(id, path) {
 		return fmt.Sprintf("%s is not one of %s's files", path, id)
 	}
 	return ""
@@ -161,7 +164,7 @@ func CheckBundle(b ProposalBundle, features []Feature, local []byte, force bool)
 		}
 		if bytesHex(bytes) != f.Sha256 {
 			problems = append(problems, f.Path+" does not match its sha256")
-		} else if bad == "" {
+		} else if bad == "" && !isOldReceipt(id, f.Path) {
 			files = append(files, LocalFile{Path: f.Path, Bytes: bytes})
 		}
 	}

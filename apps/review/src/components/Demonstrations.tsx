@@ -45,7 +45,7 @@ export function useDemonstrations(p: Proposal): { set?: DemonstrationSet; setup:
 export const needingSetup = (set?: DemonstrationSet) => (set?.demonstrations ?? []).filter((d) => d.status === "failed");
 
 /** A workspace path (".lastro/demonstrations/...") as the server's file address. */
-const served = (path: string) => fileUrl(path.replace(/^\.lastro\//, ""));
+export const served = (path: string) => fileUrl(path.replace(/^\.lastro\//, ""));
 
 function useText(path?: string): string | undefined {
   const [text, setText] = useState<string>();
@@ -63,7 +63,7 @@ function useText(path?: string): string | undefined {
 }
 
 /** One side of a demonstration, and whether its text is still loading. */
-function useSide(d: Demonstration, side: "before" | "after"): [CompareSide, boolean] {
+export function useSide(d: Demonstration, side: "before" | "after"): [CompareSide, boolean] {
   const path = d[side][0];
   const media = path && /\.(png|jpe?g|gif|webp|svg)$/i.test(path) ? "image" : path && /\.(mp4|webm)$/i.test(path) ? "video" : path ? "text" : undefined;
   const text = useText(media === "text" ? path : undefined);
@@ -75,7 +75,7 @@ function useSide(d: Demonstration, side: "before" | "after"): [CompareSide, bool
 const textOf = (s: CompareSide) => (s?.type === "text" ? s.text : undefined);
 
 /** The composition of a demonstration's kind, in one of its views. */
-function Composition({ d, view, before, after }: { d: Demonstration; view: DemoView; before: CompareSide; after: CompareSide }) {
+export function Composition({ d, view, before, after }: { d: Demonstration; view: DemoView; before: CompareSide; after: CompareSide }) {
   if (d.kind === "examples") return <ExamplesTable view={view as ExamplesView} rows={d.rows ?? []} words={words} />;
   if (DIAGRAM_KINDS.includes(d.kind)) return <DiagramCompare view={view as DiagramView} before={textOf(before)} after={textOf(after)} words={words} />;
   if (d.kind === "data") return <DataCompare view={view as DataView} before={textOf(before)} after={textOf(after)} csv={/\.csv$/i.test(d.after[0] ?? d.before[0] ?? "")} words={words} />;
@@ -195,7 +195,8 @@ function CouldNotBuild({ p, d, set, setup }: { p: Proposal; d: Demonstration; se
   );
 }
 
-function Built({ d }: { d: Demonstration }) {
+/** A built demonstration in its views. `heading` is its title where it heads a carousel (the summary), in the reader's language. */
+export function Built({ d, heading }: { d: Demonstration; heading?: string }) {
   const modes = VIEWS[d.kind];
   const [mode, setMode] = useState<DemoView>(modes[0]!);
   const [open, setOpen] = useState(false);
@@ -205,7 +206,13 @@ function Built({ d }: { d: Demonstration }) {
   return (
     <div className="grid gap-2" data-testid="demo-built">
       <div className="flex flex-wrap items-center gap-2">
-        <span className="min-w-0 flex-1 text-sm font-medium">{d.title}</span>
+        {heading === undefined ? (
+          <span className="min-w-0 flex-1 text-sm font-medium">{d.title}</span>
+        ) : (
+          <h3 className="min-w-0 flex-[1_1_17rem] break-words text-base font-semibold leading-snug" data-testid="demo-title">
+            {heading}
+          </h3>
+        )}
         {explorable && (
           <Button size="sm" variant="outline" onClick={() => setOpen(true)} data-testid="demo-explore">
             <Expand aria-hidden /> {t("Explore")}

@@ -51,7 +51,7 @@ const streamed = spawnSync(process.execPath, [cli, "prove", "P-shipping-fee", ".
 const STREAM = short(streamed.stdout.trim());
 OUT.feedback = run("feedback", "P-shipping-fee").text;
 OUT.proved = run("prove", "P-shipping-fee", "./shipping.mjs").text;
-const RECEIPT = short(readFileSync(join(dir, ".lastro", "proposals", "P-shipping-fee.receipt.md"), "utf8").trim());
+const SUMMARY = short(readFileSync(join(dir, ".lastro", "proposals", "P-shipping-fee.summary.md"), "utf8").trim());
 OUT.applied = run("apply", "P-shipping-fee").text;
 OUT.status = run("status").text;
 OUT.regress = run("regress", "./shipping.mjs").text;
@@ -86,7 +86,7 @@ const ts = `// Real output of the TypeScript CLI on apps/docs/examples/shipping 
 // parts the docs rely on.
 export const OUT = ${JSON.stringify(OUT, null, 2)};
 
-export const RECEIPT = ${JSON.stringify(RECEIPT)};
+export const SUMMARY = ${JSON.stringify(SUMMARY)};
 
 export const FEATURE = ${JSON.stringify(FEATURE)};
 

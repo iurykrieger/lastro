@@ -1,6 +1,6 @@
 /**
  * A proposal's bundle (P-carry-proposal-between-machines): everything local to one open proposal (its record, runs,
- * stages, receipt and snapshots, all under `.lastro/`) in one canonical JSON file, so a proposal reviewed on one
+ * stages, summary and snapshots, all under `.lastro/`) in one canonical JSON file, so a proposal reviewed on one
  * machine can be proved and applied on another. The bundle checks itself; it proves integrity, not who approved.
  */
 import { canonicalJson } from "./artifact.js";
@@ -33,9 +33,12 @@ export interface LocalFile {
 /** The bundle file's name: `P-<slug>.lastro-bundle.json`. */
 export const bundleFileName = (id: string) => `${id}.lastro-bundle.json`;
 
+/** The receipt that bundles exported before the summary existed carry: accepted, and not written. */
+const isOldReceipt = (id: string, path: string) => path === `proposals/${id}.receipt.md`;
+
 /** The files of a proposal inside the workspace folder: its record and logs, and its snapshot folder. */
 export const proposalFileOf = (id: string, path: string) =>
-  [".json", ".runs.jsonl", ".stages.jsonl", ".receipt.md"].some((ext) => path === `proposals/${id}${ext}`) || path.startsWith(`docs/${id}/`);
+  [".json", ".runs.jsonl", ".stages.jsonl", ".summary.md"].some((ext) => path === `proposals/${id}${ext}`) || path.startsWith(`docs/${id}/`);
 
 export function bundleHash(b: Omit<ProposalBundle, "sha256">): string {
   return sha256Hex(canonicalJson({ lastro: b.lastro, proposal: b.proposal, baseline: b.baseline, files: b.files }));
@@ -69,7 +72,7 @@ function pathProblem(id: string, path: string): string | undefined {
   if (path.includes("\\")) return `${path}: a bundle path uses / only`;
   if (path.startsWith("/") || /^[A-Za-z]:/.test(path)) return `${path}: a bundle path is relative to the workspace`;
   if (path.split("/").some((s) => s === ".." || s === "." || s === "")) return `${path}: a bundle path cannot leave the workspace`;
-  if (!proposalFileOf(id, path)) return `${path} is not one of ${id}'s files`;
+  if (!proposalFileOf(id, path) && !isOldReceipt(id, path)) return `${path} is not one of ${id}'s files`;
   return undefined;
 }
 
@@ -89,7 +92,7 @@ export function checkBundle(b: ProposalBundle, features: Feature[], local?: Prop
     if (bad) problems.push(bad);
     const bytes = fromBase64(f.base64);
     if (sha256Hex(bytes) !== f.sha256) problems.push(`${f.path} does not match its sha256`);
-    else if (!bad) files.push({ path: f.path, bytes });
+    else if (!bad && !isOldReceipt(id, f.path)) files.push({ path: f.path, bytes });
   }
   const record = files.find((f) => f.path === `proposals/${id}.json`);
   let proposal: Proposal | undefined;

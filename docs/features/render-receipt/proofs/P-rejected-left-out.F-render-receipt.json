@@ -1,0 +1,27 @@
+{
+  "id": "P-rejected-left-out.F-render-receipt",
+  "slug": "rejected-left-out",
+  "name": "Uma intent rejeitada fica de fora",
+  "description": "O resumo nunca lista uma intent rejeitada.",
+  "intent": "P-summary-instead-of-receipt.I-01",
+  "model": "su_text",
+  "subject": "su_text",
+  "check": {
+    "kind": "clause",
+    "ensures": {
+      "op": "not",
+      "args": [
+        {
+          "var": "out.rejectedListed"
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "o nome de cada intent com as suas provas"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

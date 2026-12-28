@@ -499,13 +499,23 @@ func (r ProposalRun) MarshalJSON() ([]byte, error) {
 	return json.Marshal(alias(r))
 }
 
+// ProblemStatement is the problem a proposal solves, and who corrected the extraction's reading of it.
+type ProblemStatement struct {
+	Text string `json:"text"`
+	// Original is what the extraction wrote, once a reviewer corrected it.
+	Original string `json:"original,omitempty"`
+	By       string `json:"by,omitempty"`
+}
+
 // Proposal is one change: its prose, the intents extracted from it, its review and its proofs.
 type Proposal struct {
-	Lastro      string             `json:"lastro"` // "proposal/v1"
-	ID          string             `json:"id"`     // "P-007"
-	Slug        string             `json:"slug"`
-	Name        string             `json:"name"`
-	Description string             `json:"description"`
+	Lastro      string `json:"lastro"` // "proposal/v1"
+	ID          string `json:"id"`     // "P-007"
+	Slug        string `json:"slug"`
+	Name        string `json:"name"`
+	Description string `json:"description"`
+	// Problem is written by the extraction and corrected by a reviewer. Outside the reviewed core; absent before it existed.
+	Problem     *ProblemStatement  `json:"problem,omitempty"`
 	Status      string             `json:"status"` // open | changes-requested | approved | proving | proved | applied | closed
 	SubmittedBy string             `json:"submittedBy"`
 	Prose       string             `json:"prose"`
@@ -539,6 +549,10 @@ type Proposal struct {
 	Language string `json:"language,omitempty"`
 	// ReadInTranslation lists the reviewers who read it in translation (P-022). Outside the reviewed core.
 	ReadInTranslation []TranslatedRead `json:"readInTranslation,omitempty"`
+	// ChatAnswers are reviews given in the chat, each with the reviewer's exact phrase (chat.go). Outside the reviewed core.
+	ChatAnswers []ChatAnswer `json:"chatAnswers,omitempty"`
+	// Document is where `lastro share` had it published, to update it there. Outside the reviewed core.
+	Document *PublishedDocument `json:"document,omitempty"`
 	// PullRequests carry its work, in stack order (`lastro link`). Outside the reviewed core.
 	PullRequests []PullRequestLink `json:"pullRequests,omitempty"`
 	// Revisions are every extraction since it left draft, oldest first. Outside the reviewed core.
@@ -555,7 +569,7 @@ type AppliedWith struct {
 	Unpassed    []string `json:"unpassed"`
 }
 
-// AppliedWithLines is how the Markdown and the receipt record an apply with proofs that had not passed.
+// AppliedWithLines is how the Markdown records an apply with proofs that had not passed.
 func AppliedWithLines(a AppliedWith) []string {
 	out := []string{"Applied under enforcement `" + a.Enforcement + "` with proofs that had not passed:", ""}
 	for _, id := range a.Unpassed {
@@ -697,7 +711,9 @@ type ProposeOut struct {
 	Name        string `json:"name"`
 	Slug        string `json:"slug"`
 	Description string `json:"description"`
-	Intents     []struct {
+	// Problem is what was wrong or missing before the change; optional so that older answers still read.
+	Problem string `json:"problem"`
+	Intents []struct {
 		Slug        string `json:"slug"`
 		Name        string `json:"name"`
 		Description string `json:"description"`
@@ -1102,8 +1118,13 @@ func ProposalFromExtraction(in ProposeInput, out ProposeOut) (Proposal, error) {
 	for k := range decisions {
 		decisions[k].ID = fmt.Sprintf("D%d", k+1)
 	}
+	var problem *ProblemStatement
+	if text := strings.TrimSpace(out.Problem); text != "" {
+		problem = &ProblemStatement{Text: text}
+	}
 	return Proposal{
-		Lastro: "proposal/v1", ID: id, Slug: out.Slug, Name: out.Name, Description: out.Description, Status: "open",
+		Problem: problem,
+		Lastro:  "proposal/v1", ID: id, Slug: out.Slug, Name: out.Name, Description: out.Description, Status: "open",
 		SubmittedBy: in.SubmittedBy, Prose: prose, Baseline: BaselineOf(features), Intents: intents, Features: changes,
 		Decisions: decisions, Threads: []Thread{}, NotPromised: nonNil(out.NotPromised), Policy: in.Policy, Proofs: []ProofEntry{}, Supersedes: []string{},
 	}, nil
@@ -1136,6 +1157,7 @@ func CarryProposalReview(previous, next Proposal) Proposal {
 		sort.Strings(affects)
 		return strings.Join(affects, ",") + "|" + normWS(d) + "|" + views + "|" + kinds
 	}
+	moved := map[string]string{}
 	reviewed := []ProposalIntent{}
 	for _, i := range previous.Intents {
 		if i.Status != "proposed" || len(i.Approvals) > 0 {
@@ -1225,6 +1247,7 @@ func CarryProposalReview(previous, next Proposal) Proposal {
 				it.Dropped = clone(same.Dropped)
 			}
 		}
+		moved[from.ID] = it.ID
 		it.Status = from.Status
 		it.Approvals = append([]string{}, from.Approvals...)
 		if from.ReviewNote != "" {
@@ -1238,6 +1261,7 @@ func CarryProposalReview(previous, next Proposal) Proposal {
 				if p.Chosen != nil && *p.Chosen < len(d.Options) {
 					c := *p.Chosen
 					d.Chosen = &c
+					moved[p.ID] = d.ID
 					if p.AnsweredBy != "" {
 						d.AnsweredBy = p.AnsweredBy
 					}
@@ -1246,7 +1270,18 @@ func CarryProposalReview(previous, next Proposal) Proposal {
 			}
 		}
 	}
+	// A corrected problem stays while the extraction reads the same problem, or none.
+	if was := previous.Problem; was != nil {
+		read := was.Original
+		if read == "" {
+			read = was.Text
+		}
+		if out.Problem == nil || normWS(out.Problem.Text) == normWS(read) {
+			out.Problem = clone(was)
+		}
+	}
 	out.Threads = clone(nonNil(previous.Threads))
+	out.ChatAnswers = carryChatAnswers(previous.ChatAnswers, moved)
 	out.Policy = previous.Policy
 	out.SubmittedBy = previous.SubmittedBy
 	return WithStatus(out)
@@ -2788,6 +2823,31 @@ func WaivableOf(p Proposal) []Waivable {
 	return out
 }
 
+// CorrectProblem corrects the problem the proposal solves, at any stage after the draft. It is outside what approval
+// binds: the hash, the status and every approval stay as they are.
+func CorrectProblem(p Proposal, by, text string) (Proposal, error) {
+	if p.Status == "draft" {
+		return Proposal{}, fmt.Errorf("%s is a draft: nothing to review until `lastro propose` extracts it", p.ID)
+	}
+	if strings.TrimSpace(by) == "" {
+		return Proposal{}, errors.New("review needs the reviewer's name")
+	}
+	text = strings.TrimSpace(text)
+	if text == "" {
+		return Proposal{}, errors.New("the problem needs a text")
+	}
+	next := clone(p)
+	next.Problem = &ProblemStatement{Text: text, By: by}
+	if p.Problem != nil {
+		next.Problem.Original = p.Problem.Original
+		// Without By, the text is still the extraction's own.
+		if next.Problem.Original == "" && p.Problem.By == "" {
+			next.Problem.Original = p.Problem.Text
+		}
+	}
+	return next, nil
+}
+
 // WaiveNotRun records a reviewer's waiver of a regression that could not run on this machine. Only a regression whose
 // verdict in the last run is not-run can be waived; the submitter only when the policy lets the submitter approve;
 // never an agent. A waived proof stays not-run: it is never proved or evidenced. An empty at means now.
@@ -2990,7 +3050,7 @@ func ApplyProposal(p Proposal, features []Feature, enforcement ...string) (Appli
 }
 
 // ---------------------------------------------------------------------------
-// Feedback and receipt
+// Feedback and coverage
 // ---------------------------------------------------------------------------
 
 func formalOf(pr ProofEntry) string {
@@ -3079,239 +3139,6 @@ func ProposalFeedback(p Proposal, features []Feature) string {
 	return strings.Join(append(lines, notRunSection...), "\n")
 }
 
-var verdictMark = map[string]string{"proved": "✅ proved", "evidenced": "🟡 evidenced", "violated": "❌ violated", "vacuous": "⚠️ vacuous", "weak": "⚠️ weak", "not-run": "⏸ not run"}
-
-// RenderProposalReceipt is the Markdown receipt: the feature diff, proofs gained and replaced, regressions.
-// Same text as the TS SDK's renderProposalReceipt.
-// RenderProposalReceipt renders the receipt; models (optional) give the proofs' labels.
-// receiptLifecycle is the receipt's lines on the revision the proofs ran on and the pull requests, in stack order.
-func receiptLifecycle(p Proposal) []string {
-	L := []string{fmt.Sprintf("Revision: **%d**", RevisionOf(p))}
-	if len(p.PullRequests) > 0 {
-		prs := []string{}
-		for k, x := range p.PullRequests {
-			prs = append(prs, fmt.Sprintf("%d. %s (%s)", k+1, x.URL, x.State))
-		}
-		L = append(L, "Pull requests: "+strings.Join(prs, " · "))
-	}
-	return append(L, "")
-}
-
-func RenderProposalReceipt(p Proposal, features []Feature, models ...map[string]Model) string {
-	var known map[string]Model
-	if len(models) > 0 {
-		known = models[0]
-	}
-	approval := ""
-	if p.Hash != "" {
-		approval = " · approval `" + p.Hash + "`"
-	}
-	L := []string{"# Receipt: " + p.ID + " " + p.Name, "", fmt.Sprintf("Status: **%s** · submitted by %s · baseline `%s`%s", p.Status, p.SubmittedBy, p.Baseline, approval), ""}
-	L = append(L, receiptLifecycle(p)...)
-	L = append(L, p.Description, "")
-	if p.AppliedWith != nil {
-		L = append(append(L, AppliedWithLines(*p.AppliedWith)...), "")
-	}
-	run := p.LastRun
-	all := allProofs(p, features)
-	L = append(L, "## Features", "")
-	for _, c := range p.Features {
-		its := []ProposalIntent{}
-		live := 0
-		for _, i := range p.Intents {
-			if contains(c.Intents, i.ID) {
-				its = append(its, i)
-				if i.Status != "rejected" {
-					live++
-				}
-			}
-		}
-		mark := "✏️"
-		if c.Change == "add" {
-			mark = "➕"
-		} else if c.Change == "remove" {
-			mark = "➖"
-		}
-		rejected := ""
-		if live == 0 {
-			rejected = ", every intent rejected"
-		}
-		L = append(L, fmt.Sprintf("### %s %s %s (%s%s)", mark, c.Feature, c.Name, c.Change, rejected), "")
-		if c.Before != "" {
-			L = append(L, "- Before: "+c.Before)
-		}
-		if c.After != nil && *c.After != "" && c.Change != "remove" {
-			L = append(L, "- After: "+*c.After)
-		}
-		for _, i := range its {
-			L = append(L, fmt.Sprintf("- **%s** `%s` %s", i.ID, i.Status, i.Description))
-			replaces := []ProofReplacement{}
-			if a := i.Affect(c.Feature); a != nil {
-				replaces = a.Replaces
-			}
-			for _, r := range replaces {
-				old := ""
-				if o := findProof(all, r.Proof); o != nil {
-					old = " (" + o.Description + ")"
-				}
-				by := []string{}
-				for _, x := range p.Proofs {
-					if contains(x.Replaces, r.Proof) {
-						by = append(by, x.ID)
-					}
-				}
-				guarded := ""
-				if len(by) > 0 {
-					guarded = "; now guarded by " + strings.Join(by, ", ")
-				}
-				L = append(L, fmt.Sprintf("  - replaces %s%s: %s%s", r.Proof, old, r.Reason, guarded))
-			}
-		}
-		gained := []string{}
-		for _, x := range p.Proofs {
-			if x.Feature == c.Feature {
-				gained = append(gained, x.ID)
-			}
-		}
-		if len(gained) > 0 {
-			L = append(L, "- Gains: "+strings.Join(gained, ", "))
-		}
-		L = append(L, "")
-	}
-	outcome := func(id string) *ProofOutcome {
-		if run == nil {
-			return nil
-		}
-		for k := range run.Outcomes {
-			if run.Outcomes[k].Proof == id {
-				return &run.Outcomes[k]
-			}
-		}
-		return nil
-	}
-	if len(p.Proofs) > 0 {
-		L = append(L, "## Proofs", "")
-		for _, pr := range p.Proofs {
-			r := outcome(pr.ID)
-			v := pr.Status
-			if r != nil {
-				v = verdictMark[r.Verdict]
-			}
-			from := ""
-			if r != nil && r.ReusedFrom != "" {
-				from = ", reused from the run of " + r.ReusedFrom
-			}
-			L = append(L, fmt.Sprintf("- **%s** %s — %s (%s, %s/%s)%s", pr.ID, v, pr.Description, pr.Intent, pr.Model, pr.Subject, from), "", "  ```")
-			var m *Model
-			if x, ok := known[pr.Model]; ok {
-				m = &x
-			}
-			for _, line := range strings.Split(pr.Render(m).Text, "\n") {
-				L = append(L, "  "+line)
-			}
-			L = append(L, "  ```", "")
-			if r != nil && r.Counterexample != nil {
-				L = append(L, fmt.Sprintf("  - Counterexample: `%s` → `%s`", Stringify(r.Counterexample.Input), Stringify(r.Counterexample.Output)))
-			}
-			if r != nil && r.Note != "" {
-				L = append(L, "  - Note: "+r.Note)
-			}
-		}
-		L = append(L, "")
-	}
-	if run != nil {
-		reg := 0
-		for _, x := range run.Outcomes {
-			if x.Role == "regression" {
-				reg++
-			}
-		}
-		engines := ""
-		if run.EnginesAgree != nil {
-			engines = " Engines agree: NO."
-			if *run.EnginesAgree {
-				engines = " Engines agree: yes."
-			}
-		}
-		L = append(L, "## Regression", "", fmt.Sprintf("%d feature proof(s) ran; %d failed.%s", reg, len(run.Regressions), engines), "")
-		for _, id := range run.Regressions {
-			r := outcome(id)
-			if r.Verdict == "not-run" {
-				continue
-			}
-			detail := ""
-			if r.Counterexample != nil {
-				detail = fmt.Sprintf(": `%s` → `%s`", Stringify(r.Counterexample.Input), Stringify(r.Counterexample.Output))
-			} else if r.Note != "" {
-				detail = ": " + r.Note
-			}
-			L = append(L, fmt.Sprintf("- ❌ **%s** (%s)%s", id, r.Feature, detail))
-		}
-		for _, id := range run.ReplacedStillPass {
-			L = append(L, fmt.Sprintf("- ⚠️ **%s** is superseded but still passes: the behavior it guarded may not have changed.", id))
-		}
-		for _, x := range run.Outcomes {
-			if x.Role == "regression" && x.ReusedFrom != "" {
-				L = append(L, fmt.Sprintf("- **%s** reused from the run of %s", x.Proof, x.ReusedFrom))
-			}
-		}
-		if len(run.Unproved) > 0 {
-			L = append(L, "- Unproved features (no proofs yet): "+strings.Join(run.Unproved, ", "))
-		}
-		L = append(L, "")
-		notRun := []ProofOutcome{}
-		for _, x := range run.Outcomes {
-			if x.Role != "superseded" && x.Verdict == "not-run" {
-				notRun = append(notRun, x)
-			}
-		}
-		if len(notRun) > 0 {
-			L = append(L, "## Not run on this machine", "", "These proofs could not run here. They are neither proved nor evidenced.", "")
-			for _, r := range notRun {
-				line := fmt.Sprintf("- ⏸ **%s** (%s)", r.Proof, r.Feature)
-				if r.Note != "" {
-					line += ": " + r.Note
-				}
-				for _, w := range p.Waivers {
-					if w.Proof == r.Proof {
-						line += fmt.Sprintf(" · not run here, waived by %s: %s", w.By, w.Reason)
-					}
-				}
-				L = append(L, line)
-			}
-			L = append(L, "")
-		}
-	}
-	if run != nil && run.OK {
-		// Counted on a passing run: a failing one has no coverage to report yet.
-		L = append(L, coverageSection(p, *run)...)
-	}
-	L = append(L, featureMapSection(p, features)...)
-	L = append(L, evidenceSections(p)...)
-	if len(p.Decisions) > 0 {
-		L = append(L, "## Decisions", "")
-		for _, d := range p.Decisions {
-			answer := "unanswered"
-			if d.Chosen != nil {
-				answer = d.Options[*d.Chosen].Label
-				if d.AnsweredBy != "" {
-					answer += " (" + d.AnsweredBy + ")"
-				}
-			}
-			L = append(L, fmt.Sprintf("- **%s** %s → %s", d.ID, d.Question, answer))
-		}
-		L = append(L, "")
-	}
-	if len(p.NotPromised) > 0 {
-		L = append(L, "## Not promised", "")
-		for _, n := range p.NotPromised {
-			L = append(L, "- "+n)
-		}
-		L = append(L, "")
-	}
-	return strings.Join(L, "\n")
-}
-
 // CoverageEntry is an intent that is not proved formally, with the reason.
 type CoverageEntry struct {
 	Intent string `json:"intent"`
@@ -3393,19 +3220,4 @@ func informalReason(kind, verdict string) string {
 		return "a property with no model: action sequences only"
 	}
 	return "sampled: the domain is too large to enumerate"
-}
-
-func coverageSection(p Proposal, run ProposalRun) []string {
-	c := FormalCoverage(p, run)
-	L := []string{"## Formal coverage", "", fmt.Sprintf("%d intent(s) proved formally, %d evidenced, %d beyond proof.", len(c.Formal), len(c.Evidenced), len(c.Beyond)), ""}
-	for _, e := range c.Evidenced {
-		L = append(L, fmt.Sprintf("- %s evidenced: %s", e.Intent, e.Reason))
-	}
-	for _, b := range c.Beyond {
-		L = append(L, fmt.Sprintf("- %s beyond proof: %s", b.Intent, b.Reason))
-	}
-	if len(c.Evidenced) > 0 || len(c.Beyond) > 0 {
-		L = append(L, "")
-	}
-	return L
 }

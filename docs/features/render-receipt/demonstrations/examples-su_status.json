@@ -1,0 +1,2807 @@
+{
+  "model": "su_status",
+  "subject": "su_status",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "a": "proved",
+        "b": "proved",
+        "other": "none",
+        "ran": false
+      },
+      "after": {
+        "status": "unproved",
+        "otherShown": false,
+        "waiver": false,
+        "beyondReason": false
+      }
+    },
+    {
+      "input": {
+        "a": "proved",
+        "b": "proved",
+        "other": "none",
+        "ran": true
+      },
+      "after": {
+        "status": "proved",
+        "otherShown": false,
+        "waiver": false,
+        "beyondReason": false
+      }
+    },
+    {
+      "input": {
+        "a": "proved",
+        "b": "proved",
+        "other": "broken",
+        "ran": false
+      },
+      "after": {
+        "status": "unproved",
+        "otherShown": false,
+        "waiver": false,
+        "beyondReason": false
+      }
+    },
+    {
+      "input": {
+        "a": "proved",
+        "b": "proved",
+        "other": "broken",
+        "ran": true
+      },
+      "after": {
+        "status": "failed",
+        "otherShown": true,
+        "waiver": false,
+        "beyondReason": false
+      }
+    },
+    {
+      "input": {
+        "a": "proved",
+        "b": "proved",
+        "other": "not-run",
+        "ran": false
+      },
+      "after": {
+        "status": "unproved",
+        "otherShown": false,
+        "waiver": false,
+        "beyondReason": false
+      }
+    },
+    {
+      "input": {
+        "a": "proved",
+        "b": "proved",
+        "other": "not-run",
+        "ran": true
+      },
+      "after": {
+        "status": "partial",
+        "otherShown": true,
+        "waiver": false,
+        "beyondReason": false
+      }
+    },
+    {
+      "input": {
+        "a": "proved",
+        "b": "proved",
+        "other": "waived",
+        "ran": false
+      },
+      "after": {
+        "status": "unproved",
+        "otherShown": false,
+        "waiver": false,
+        "beyondReason": false
+      }
+    },
+    {
+      "input": {
+        "a": "proved",
+        "b": "proved",
+        "other": "waived",
+        "ran": true
+      },
+      "after": {
+        "status": "partial",
+        "otherShown": true,
+        "waiver": true,
+        "beyondReason": false
+      }
+    },
+    {
+      "input": {
+        "a": "proved",
+        "b": "sampled",
+        "other": "none",
+        "ran": false
+      },
+      "after": {
+        "status": "unproved",
+        "otherShown": false,
+        "waiver": false,
+        "beyondReason": false
+      }
+    },
+    {
+      "input": {
+        "a": "proved",
+        "b": "sampled",
+        "other": "none",
+        "ran": true
+      },
+      "after": {
+        "status": "partial",
+        "otherShown": false,
+        "waiver": false,
+        "beyondReason": false
+      }
+    },
+    {
+      "input": {
+        "a": "proved",
+        "b": "sampled",
+        "other": "broken",
+        "ran": false
+      },
+      "after": {
+        "status": "unproved",
+        "otherShown": false,
+        "waiver": false,
+        "beyondReason": false
+      }
+    },
+    {
+      "input": {
+        "a": "proved",
+        "b": "sampled",
+        "other": "broken",
+        "ran": true
+      },
+      "after": {
+        "status": "failed",
+        "otherShown": true,
+        "waiver": false,
+        "beyondReason": false
+      }
+    },
+    {
+      "input": {
+        "a": "proved",
+        "b": "sampled",
+        "other": "not-run",
+        "ran": false
+      },
+      "after": {
+        "status": "unproved",
+        "otherShown": false,
+        "waiver": false,
+        "beyondReason": false
+      }
+    },
+    {
+      "input": {
+        "a": "proved",
+        "b": "sampled",
+        "other": "not-run",
+        "ran": true
+      },
+      "after": {
+        "status": "partial",
+        "otherShown": true,
+        "waiver": false,
+        "beyondReason": false
+      }
+    },
+    {
+      "input": {
+        "a": "proved",
+        "b": "sampled",
+        "other": "waived",
+        "ran": false
+      },
+      "after": {
+        "status": "unproved",
+        "otherShown": false,
+        "waiver": false,
+        "beyondReason": false
+      }
+    },
+    {
+      "input": {
+        "a": "proved",
+        "b": "sampled",
+        "other": "waived",
+        "ran": true
+      },
+      "after": {
+        "status": "partial",
+        "otherShown": true,
+        "waiver": true,
+        "beyondReason": false
+      }
+    },
+    {
+      "input": {
+        "a": "proved",
+        "b": "beyond",
+        "other": "none",
+        "ran": false
+      },
+      "after": {
+        "status": "unproved",
+        "otherShown": false,
+        "waiver": false,
+        "beyondReason": false
+      }
+    },
+    {
+      "input": {
+        "a": "proved",
+        "b": "beyond",
+        "other": "none",
+        "ran": true
+      },
+      "after": {
+        "status": "partial",
+        "otherShown": false,
+        "waiver": false,
+        "beyondReason": true
+      }
+    },
+    {
+      "input": {
+        "a": "proved",
+        "b": "beyond",
+        "other": "broken",
+        "ran": false
+      },
+      "after": {
+        "status": "unproved",
+        "otherShown": false,
+        "waiver": false,
+        "beyondReason": false
+      }
+    },
+    {
+      "input": {
+        "a": "proved",
+        "b": "beyond",
+        "other": "broken",
+        "ran": true
+      },
+      "after": {
+        "status": "failed",
+        "otherShown": true,
+        "waiver": false,
+        "beyondReason": true
+      }
+    },
+    {
+      "input": {
+        "a": "proved",
+        "b": "beyond",
+        "other": "not-run",
+        "ran": false
+      },
+      "after": {
+        "status": "unproved",
+        "otherShown": false,
+        "waiver": false,
+        "beyondReason": false
+      }
+    },
+    {
+      "input": {
+        "a": "proved",
+        "b": "beyond",
+        "other": "not-run",
+        "ran": true
+      },
+      "after": {
+        "status": "partial",
+        "otherShown": true,
+        "waiver": false,
+        "beyondReason": true
+      }
+    },
+    {
+      "input": {
+        "a": "proved",
+        "b": "beyond",
+        "other": "waived",
+        "ran": false
+      },
+      "after": {
+        "status": "unproved",
+        "otherShown": false,
+        "waiver": false,
+        "beyondReason": false
+      }
+    },
+    {
+      "input": {
+        "a": "proved",
+        "b": "beyond",
+        "other": "waived",
+        "ran": true
+      },
+      "after": {
+        "status": "partial",
+        "otherShown": true,
+        "waiver": true,
+        "beyondReason": true
+      }
+    },
+    {
+      "input": {
+        "a": "proved",
+        "b": "failed",
+        "other": "none",
+        "ran": false
+      },
+      "after": {
+        "status": "unproved",
+        "otherShown": false,
+        "waiver": false,
+        "beyondReason": false
+      }
+    },
+    {
+      "input": {
+        "a": "proved",
+        "b": "failed",
+        "other": "none",
+        "ran": true
+      },
+      "after": {
+        "status": "failed",
+        "otherShown": false,
+        "waiver": false,
+        "beyondReason": false
+      }
+    },
+    {
+      "input": {
+        "a": "proved",
+        "b": "failed",
+        "other": "broken",
+        "ran": false
+      },
+      "after": {
+        "status": "unproved",
+        "otherShown": false,
+        "waiver": false,
+        "beyondReason": false
+      }
+    },
+    {
+      "input": {
+        "a": "proved",
+        "b": "failed",
+        "other": "broken",
+        "ran": true
+      },
+      "after": {
+        "status": "failed",
+        "otherShown": true,
+        "waiver": false,
+        "beyondReason": false
+      }
+    },
+    {
+      "input": {
+        "a": "proved",
+        "b": "failed",
+        "other": "not-run",
+        "ran": false
+      },
+      "after": {
+        "status": "unproved",
+        "otherShown": false,
+        "waiver": false,
+        "beyondReason": false
+      }
+    },
+    {
+      "input": {
+        "a": "proved",
+        "b": "failed",
+        "other": "not-run",
+        "ran": true
+      },
+      "after": {
+        "status": "failed",
+        "otherShown": true,
+        "waiver": false,
+        "beyondReason": false
+      }
+    },
+    {
+      "input": {
+        "a": "proved",
+        "b": "failed",
+        "other": "waived",
+        "ran": false
+      },
+      "after": {
+        "status": "unproved",
+        "otherShown": false,
+        "waiver": false,
+        "beyondReason": false
+      }
+    },
+    {
+      "input": {
+        "a": "proved",
+        "b": "failed",
+        "other": "waived",
+        "ran": true
+      },
+      "after": {
+        "status": "failed",
+        "otherShown": true,
+        "waiver": true,
+        "beyondReason": false
+      }
+    },
+    {
+      "input": {
+        "a": "proved",
+        "b": "not-run",
+        "other": "none",
+        "ran": false
+      },
+      "after": {
+        "status": "unproved",
+        "otherShown": false,
+        "waiver": false,
+        "beyondReason": false
+      }
+    },
+    {
+      "input": {
+        "a": "proved",
+        "b": "not-run",
+        "other": "none",
+        "ran": true
+      },
+      "after": {
+        "status": "partial",
+        "otherShown": false,
+        "waiver": false,
+        "beyondReason": false
+      }
+    },
+    {
+      "input": {
+        "a": "proved",
+        "b": "not-run",
+        "other": "broken",
+        "ran": false
+      },
+      "after": {
+        "status": "unproved",
+        "otherShown": false,
+        "waiver": false,
+        "beyondReason": false
+      }
+    },
+    {
+      "input": {
+        "a": "proved",
+        "b": "not-run",
+        "other": "broken",
+        "ran": true
+      },
+      "after": {
+        "status": "failed",
+        "otherShown": true,
+        "waiver": false,
+        "beyondReason": false
+      }
+    },
+    {
+      "input": {
+        "a": "proved",
+        "b": "not-run",
+        "other": "not-run",
+        "ran": false
+      },
+      "after": {
+        "status": "unproved",
+        "otherShown": false,
+        "waiver": false,
+        "beyondReason": false
+      }
+    },
+    {
+      "input": {
+        "a": "proved",
+        "b": "not-run",
+        "other": "not-run",
+        "ran": true
+      },
+      "after": {
+        "status": "partial",
+        "otherShown": true,
+        "waiver": false,
+        "beyondReason": false
+      }
+    },
+    {
+      "input": {
+        "a": "proved",
+        "b": "not-run",
+        "other": "waived",
+        "ran": false
+      },
+      "after": {
+        "status": "unproved",
+        "otherShown": false,
+        "waiver": false,
+        "beyondReason": false
+      }
+    },
+    {
+      "input": {
+        "a": "proved",
+        "b": "not-run",
+        "other": "waived",
+        "ran": true
+      },
+      "after": {
+        "status": "partial",
+        "otherShown": true,
+        "waiver": true,
+        "beyondReason": false
+      }
+    },
+    {
+      "input": {
+        "a": "sampled",
+        "b": "proved",
+        "other": "none",
+        "ran": false
+      },
+      "after": {
+        "status": "unproved",
+        "otherShown": false,
+        "waiver": false,
+        "beyondReason": false
+      }
+    },
+    {
+      "input": {
+        "a": "sampled",
+        "b": "proved",
+        "other": "none",
+        "ran": true
+      },
+      "after": {
+        "status": "partial",
+        "otherShown": false,
+        "waiver": false,
+        "beyondReason": false
+      }
+    },
+    {
+      "input": {
+        "a": "sampled",
+        "b": "proved",
+        "other": "broken",
+        "ran": false
+      },
+      "after": {
+        "status": "unproved",
+        "otherShown": false,
+        "waiver": false,
+        "beyondReason": false
+      }
+    },
+    {
+      "input": {
+        "a": "sampled",
+        "b": "proved",
+        "other": "broken",
+        "ran": true
+      },
+      "after": {
+        "status": "failed",
+        "otherShown": true,
+        "waiver": false,
+        "beyondReason": false
+      }
+    },
+    {
+      "input": {
+        "a": "sampled",
+        "b": "proved",
+        "other": "not-run",
+        "ran": false
+      },
+      "after": {
+        "status": "unproved",
+        "otherShown": false,
+        "waiver": false,
+        "beyondReason": false
+      }
+    },
+    {
+      "input": {
+        "a": "sampled",
+        "b": "proved",
+        "other": "not-run",
+        "ran": true
+      },
+      "after": {
+        "status": "partial",
+        "otherShown": true,
+        "waiver": false,
+        "beyondReason": false
+      }
+    },
+    {
+      "input": {
+        "a": "sampled",
+        "b": "proved",
+        "other": "waived",
+        "ran": false
+      },
+      "after": {
+        "status": "unproved",
+        "otherShown": false,
+        "waiver": false,
+        "beyondReason": false
+      }
+    },
+    {
+      "input": {
+        "a": "sampled",
+        "b": "proved",
+        "other": "waived",
+        "ran": true
+      },
+      "after": {
+        "status": "partial",
+        "otherShown": true,
+        "waiver": true,
+        "beyondReason": false
+      }
+    },
+    {
+      "input": {
+        "a": "sampled",
+        "b": "sampled",
+        "other": "none",
+        "ran": false
+      },
+      "after": {
+        "status": "unproved",
+        "otherShown": false,
+        "waiver": false,
+        "beyondReason": false
+      }
+    },
+    {
+      "input": {
+        "a": "sampled",
+        "b": "sampled",
+        "other": "none",
+        "ran": true
+      },
+      "after": {
+        "status": "partial",
+        "otherShown": false,
+        "waiver": false,
+        "beyondReason": false
+      }
+    },
+    {
+      "input": {
+        "a": "sampled",
+        "b": "sampled",
+        "other": "broken",
+        "ran": false
+      },
+      "after": {
+        "status": "unproved",
+        "otherShown": false,
+        "waiver": false,
+        "beyondReason": false
+      }
+    },
+    {
+      "input": {
+        "a": "sampled",
+        "b": "sampled",
+        "other": "broken",
+        "ran": true
+      },
+      "after": {
+        "status": "failed",
+        "otherShown": true,
+        "waiver": false,
+        "beyondReason": false
+      }
+    },
+    {
+      "input": {
+        "a": "sampled",
+        "b": "sampled",
+        "other": "not-run",
+        "ran": false
+      },
+      "after": {
+        "status": "unproved",
+        "otherShown": false,
+        "waiver": false,
+        "beyondReason": false
+      }
+    },
+    {
+      "input": {
+        "a": "sampled",
+        "b": "sampled",
+        "other": "not-run",
+        "ran": true
+      },
+      "after": {
+        "status": "partial",
+        "otherShown": true,
+        "waiver": false,
+        "beyondReason": false
+      }
+    },
+    {
+      "input": {
+        "a": "sampled",
+        "b": "sampled",
+        "other": "waived",
+        "ran": false
+      },
+      "after": {
+        "status": "unproved",
+        "otherShown": false,
+        "waiver": false,
+        "beyondReason": false
+      }
+    },
+    {
+      "input": {
+        "a": "sampled",
+        "b": "sampled",
+        "other": "waived",
+        "ran": true
+      },
+      "after": {
+        "status": "partial",
+        "otherShown": true,
+        "waiver": true,
+        "beyondReason": false
+      }
+    },
+    {
+      "input": {
+        "a": "sampled",
+        "b": "beyond",
+        "other": "none",
+        "ran": false
+      },
+      "after": {
+        "status": "unproved",
+        "otherShown": false,
+        "waiver": false,
+        "beyondReason": false
+      }
+    },
+    {
+      "input": {
+        "a": "sampled",
+        "b": "beyond",
+        "other": "none",
+        "ran": true
+      },
+      "after": {
+        "status": "partial",
+        "otherShown": false,
+        "waiver": false,
+        "beyondReason": true
+      }
+    },
+    {
+      "input": {
+        "a": "sampled",
+        "b": "beyond",
+        "other": "broken",
+        "ran": false
+      },
+      "after": {
+        "status": "unproved",
+        "otherShown": false,
+        "waiver": false,
+        "beyondReason": false
+      }
+    },
+    {
+      "input": {
+        "a": "sampled",
+        "b": "beyond",
+        "other": "broken",
+        "ran": true
+      },
+      "after": {
+        "status": "failed",
+        "otherShown": true,
+        "waiver": false,
+        "beyondReason": true
+      }
+    },
+    {
+      "input": {
+        "a": "sampled",
+        "b": "beyond",
+        "other": "not-run",
+        "ran": false
+      },
+      "after": {
+        "status": "unproved",
+        "otherShown": false,
+        "waiver": false,
+        "beyondReason": false
+      }
+    },
+    {
+      "input": {
+        "a": "sampled",
+        "b": "beyond",
+        "other": "not-run",
+        "ran": true
+      },
+      "after": {
+        "status": "partial",
+        "otherShown": true,
+        "waiver": false,
+        "beyondReason": true
+      }
+    },
+    {
+      "input": {
+        "a": "sampled",
+        "b": "beyond",
+        "other": "waived",
+        "ran": false
+      },
+      "after": {
+        "status": "unproved",
+        "otherShown": false,
+        "waiver": false,
+        "beyondReason": false
+      }
+    },
+    {
+      "input": {
+        "a": "sampled",
+        "b": "beyond",
+        "other": "waived",
+        "ran": true
+      },
+      "after": {
+        "status": "partial",
+        "otherShown": true,
+        "waiver": true,
+        "beyondReason": true
+      }
+    },
+    {
+      "input": {
+        "a": "sampled",
+        "b": "failed",
+        "other": "none",
+        "ran": false
+      },
+      "after": {
+        "status": "unproved",
+        "otherShown": false,
+        "waiver": false,
+        "beyondReason": false
+      }
+    },
+    {
+      "input": {
+        "a": "sampled",
+        "b": "failed",
+        "other": "none",
+        "ran": true
+      },
+      "after": {
+        "status": "failed",
+        "otherShown": false,
+        "waiver": false,
+        "beyondReason": false
+      }
+    },
+    {
+      "input": {
+        "a": "sampled",
+        "b": "failed",
+        "other": "broken",
+        "ran": false
+      },
+      "after": {
+        "status": "unproved",
+        "otherShown": false,
+        "waiver": false,
+        "beyondReason": false
+      }
+    },
+    {
+      "input": {
+        "a": "sampled",
+        "b": "failed",
+        "other": "broken",
+        "ran": true
+      },
+      "after": {
+        "status": "failed",
+        "otherShown": true,
+        "waiver": false,
+        "beyondReason": false
+      }
+    },
+    {
+      "input": {
+        "a": "sampled",
+        "b": "failed",
+        "other": "not-run",
+        "ran": false
+      },
+      "after": {
+        "status": "unproved",
+        "otherShown": false,
+        "waiver": false,
+        "beyondReason": false
+      }
+    },
+    {
+      "input": {
+        "a": "sampled",
+        "b": "failed",
+        "other": "not-run",
+        "ran": true
+      },
+      "after": {
+        "status": "failed",
+        "otherShown": true,
+        "waiver": false,
+        "beyondReason": false
+      }
+    },
+    {
+      "input": {
+        "a": "sampled",
+        "b": "failed",
+        "other": "waived",
+        "ran": false
+      },
+      "after": {
+        "status": "unproved",
+        "otherShown": false,
+        "waiver": false,
+        "beyondReason": false
+      }
+    },
+    {
+      "input": {
+        "a": "sampled",
+        "b": "failed",
+        "other": "waived",
+        "ran": true
+      },
+      "after": {
+        "status": "failed",
+        "otherShown": true,
+        "waiver": true,
+        "beyondReason": false
+      }
+    },
+    {
+      "input": {
+        "a": "sampled",
+        "b": "not-run",
+        "other": "none",
+        "ran": false
+      },
+      "after": {
+        "status": "unproved",
+        "otherShown": false,
+        "waiver": false,
+        "beyondReason": false
+      }
+    },
+    {
+      "input": {
+        "a": "sampled",
+        "b": "not-run",
+        "other": "none",
+        "ran": true
+      },
+      "after": {
+        "status": "partial",
+        "otherShown": false,
+        "waiver": false,
+        "beyondReason": false
+      }
+    },
+    {
+      "input": {
+        "a": "sampled",
+        "b": "not-run",
+        "other": "broken",
+        "ran": false
+      },
+      "after": {
+        "status": "unproved",
+        "otherShown": false,
+        "waiver": false,
+        "beyondReason": false
+      }
+    },
+    {
+      "input": {
+        "a": "sampled",
+        "b": "not-run",
+        "other": "broken",
+        "ran": true
+      },
+      "after": {
+        "status": "failed",
+        "otherShown": true,
+        "waiver": false,
+        "beyondReason": false
+      }
+    },
+    {
+      "input": {
+        "a": "sampled",
+        "b": "not-run",
+        "other": "not-run",
+        "ran": false
+      },
+      "after": {
+        "status": "unproved",
+        "otherShown": false,
+        "waiver": false,
+        "beyondReason": false
+      }
+    },
+    {
+      "input": {
+        "a": "sampled",
+        "b": "not-run",
+        "other": "not-run",
+        "ran": true
+      },
+      "after": {
+        "status": "partial",
+        "otherShown": true,
+        "waiver": false,
+        "beyondReason": false
+      }
+    },
+    {
+      "input": {
+        "a": "sampled",
+        "b": "not-run",
+        "other": "waived",
+        "ran": false
+      },
+      "after": {
+        "status": "unproved",
+        "otherShown": false,
+        "waiver": false,
+        "beyondReason": false
+      }
+    },
+    {
+      "input": {
+        "a": "sampled",
+        "b": "not-run",
+        "other": "waived",
+        "ran": true
+      },
+      "after": {
+        "status": "partial",
+        "otherShown": true,
+        "waiver": true,
+        "beyondReason": false
+      }
+    },
+    {
+      "input": {
+        "a": "beyond",
+        "b": "proved",
+        "other": "none",
+        "ran": false
+      },
+      "after": {
+        "status": "unproved",
+        "otherShown": false,
+        "waiver": false,
+        "beyondReason": false
+      }
+    },
+    {
+      "input": {
+        "a": "beyond",
+        "b": "proved",
+        "other": "none",
+        "ran": true
+      },
+      "after": {
+        "status": "partial",
+        "otherShown": false,
+        "waiver": false,
+        "beyondReason": true
+      }
+    },
+    {
+      "input": {
+        "a": "beyond",
+        "b": "proved",
+        "other": "broken",
+        "ran": false
+      },
+      "after": {
+        "status": "unproved",
+        "otherShown": false,
+        "waiver": false,
+        "beyondReason": false
+      }
+    },
+    {
+      "input": {
+        "a": "beyond",
+        "b": "proved",
+        "other": "broken",
+        "ran": true
+      },
+      "after": {
+        "status": "failed",
+        "otherShown": true,
+        "waiver": false,
+        "beyondReason": true
+      }
+    },
+    {
+      "input": {
+        "a": "beyond",
+        "b": "proved",
+        "other": "not-run",
+        "ran": false
+      },
+      "after": {
+        "status": "unproved",
+        "otherShown": false,
+        "waiver": false,
+        "beyondReason": false
+      }
+    },
+    {
+      "input": {
+        "a": "beyond",
+        "b": "proved",
+        "other": "not-run",
+        "ran": true
+      },
+      "after": {
+        "status": "partial",
+        "otherShown": true,
+        "waiver": false,
+        "beyondReason": true
+      }
+    },
+    {
+      "input": {
+        "a": "beyond",
+        "b": "proved",
+        "other": "waived",
+        "ran": false
+      },
+      "after": {
+        "status": "unproved",
+        "otherShown": false,
+        "waiver": false,
+        "beyondReason": false
+      }
+    },
+    {
+      "input": {
+        "a": "beyond",
+        "b": "proved",
+        "other": "waived",
+        "ran": true
+      },
+      "after": {
+        "status": "partial",
+        "otherShown": true,
+        "waiver": true,
+        "beyondReason": true
+      }
+    },
+    {
+      "input": {
+        "a": "beyond",
+        "b": "sampled",
+        "other": "none",
+        "ran": false
+      },
+      "after": {
+        "status": "unproved",
+        "otherShown": false,
+        "waiver": false,
+        "beyondReason": false
+      }
+    },
+    {
+      "input": {
+        "a": "beyond",
+        "b": "sampled",
+        "other": "none",
+        "ran": true
+      },
+      "after": {
+        "status": "partial",
+        "otherShown": false,
+        "waiver": false,
+        "beyondReason": true
+      }
+    },
+    {
+      "input": {
+        "a": "beyond",
+        "b": "sampled",
+        "other": "broken",
+        "ran": false
+      },
+      "after": {
+        "status": "unproved",
+        "otherShown": false,
+        "waiver": false,
+        "beyondReason": false
+      }
+    },
+    {
+      "input": {
+        "a": "beyond",
+        "b": "sampled",
+        "other": "broken",
+        "ran": true
+      },
+      "after": {
+        "status": "failed",
+        "otherShown": true,
+        "waiver": false,
+        "beyondReason": true
+      }
+    },
+    {
+      "input": {
+        "a": "beyond",
+        "b": "sampled",
+        "other": "not-run",
+        "ran": false
+      },
+      "after": {
+        "status": "unproved",
+        "otherShown": false,
+        "waiver": false,
+        "beyondReason": false
+      }
+    },
+    {
+      "input": {
+        "a": "beyond",
+        "b": "sampled",
+        "other": "not-run",
+        "ran": true
+      },
+      "after": {
+        "status": "partial",
+        "otherShown": true,
+        "waiver": false,
+        "beyondReason": true
+      }
+    },
+    {
+      "input": {
+        "a": "beyond",
+        "b": "sampled",
+        "other": "waived",
+        "ran": false
+      },
+      "after": {
+        "status": "unproved",
+        "otherShown": false,
+        "waiver": false,
+        "beyondReason": false
+      }
+    },
+    {
+      "input": {
+        "a": "beyond",
+        "b": "sampled",
+        "other": "waived",
+        "ran": true
+      },
+      "after": {
+        "status": "partial",
+        "otherShown": true,
+        "waiver": true,
+        "beyondReason": true
+      }
+    },
+    {
+      "input": {
+        "a": "beyond",
+        "b": "beyond",
+        "other": "none",
+        "ran": false
+      },
+      "after": {
+        "status": "unproved",
+        "otherShown": false,
+        "waiver": false,
+        "beyondReason": false
+      }
+    },
+    {
+      "input": {
+        "a": "beyond",
+        "b": "beyond",
+        "other": "none",
+        "ran": true
+      },
+      "after": {
+        "status": "unproved",
+        "otherShown": false,
+        "waiver": false,
+        "beyondReason": true
+      }
+    },
+    {
+      "input": {
+        "a": "beyond",
+        "b": "beyond",
+        "other": "broken",
+        "ran": false
+      },
+      "after": {
+        "status": "unproved",
+        "otherShown": false,
+        "waiver": false,
+        "beyondReason": false
+      }
+    },
+    {
+      "input": {
+        "a": "beyond",
+        "b": "beyond",
+        "other": "broken",
+        "ran": true
+      },
+      "after": {
+        "status": "failed",
+        "otherShown": true,
+        "waiver": false,
+        "beyondReason": true
+      }
+    },
+    {
+      "input": {
+        "a": "beyond",
+        "b": "beyond",
+        "other": "not-run",
+        "ran": false
+      },
+      "after": {
+        "status": "unproved",
+        "otherShown": false,
+        "waiver": false,
+        "beyondReason": false
+      }
+    },
+    {
+      "input": {
+        "a": "beyond",
+        "b": "beyond",
+        "other": "not-run",
+        "ran": true
+      },
+      "after": {
+        "status": "unproved",
+        "otherShown": true,
+        "waiver": false,
+        "beyondReason": true
+      }
+    },
+    {
+      "input": {
+        "a": "beyond",
+        "b": "beyond",
+        "other": "waived",
+        "ran": false
+      },
+      "after": {
+        "status": "unproved",
+        "otherShown": false,
+        "waiver": false,
+        "beyondReason": false
+      }
+    },
+    {
+      "input": {
+        "a": "beyond",
+        "b": "beyond",
+        "other": "waived",
+        "ran": true
+      },
+      "after": {
+        "status": "unproved",
+        "otherShown": true,
+        "waiver": true,
+        "beyondReason": true
+      }
+    },
+    {
+      "input": {
+        "a": "beyond",
+        "b": "failed",
+        "other": "none",
+        "ran": false
+      },
+      "after": {
+        "status": "unproved",
+        "otherShown": false,
+        "waiver": false,
+        "beyondReason": false
+      }
+    },
+    {
+      "input": {
+        "a": "beyond",
+        "b": "failed",
+        "other": "none",
+        "ran": true
+      },
+      "after": {
+        "status": "failed",
+        "otherShown": false,
+        "waiver": false,
+        "beyondReason": true
+      }
+    },
+    {
+      "input": {
+        "a": "beyond",
+        "b": "failed",
+        "other": "broken",
+        "ran": false
+      },
+      "after": {
+        "status": "unproved",
+        "otherShown": false,
+        "waiver": false,
+        "beyondReason": false
+      }
+    },
+    {
+      "input": {
+        "a": "beyond",
+        "b": "failed",
+        "other": "broken",
+        "ran": true
+      },
+      "after": {
+        "status": "failed",
+        "otherShown": true,
+        "waiver": false,
+        "beyondReason": true
+      }
+    },
+    {
+      "input": {
+        "a": "beyond",
+        "b": "failed",
+        "other": "not-run",
+        "ran": false
+      },
+      "after": {
+        "status": "unproved",
+        "otherShown": false,
+        "waiver": false,
+        "beyondReason": false
+      }
+    },
+    {
+      "input": {
+        "a": "beyond",
+        "b": "failed",
+        "other": "not-run",
+        "ran": true
+      },
+      "after": {
+        "status": "failed",
+        "otherShown": true,
+        "waiver": false,
+        "beyondReason": true
+      }
+    },
+    {
+      "input": {
+        "a": "beyond",
+        "b": "failed",
+        "other": "waived",
+        "ran": false
+      },
+      "after": {
+        "status": "unproved",
+        "otherShown": false,
+        "waiver": false,
+        "beyondReason": false
+      }
+    },
+    {
+      "input": {
+        "a": "beyond",
+        "b": "failed",
+        "other": "waived",
+        "ran": true
+      },
+      "after": {
+        "status": "failed",
+        "otherShown": true,
+        "waiver": true,
+        "beyondReason": true
+      }
+    },
+    {
+      "input": {
+        "a": "beyond",
+        "b": "not-run",
+        "other": "none",
+        "ran": false
+      },
+      "after": {
+        "status": "unproved",
+        "otherShown": false,
+        "waiver": false,
+        "beyondReason": false
+      }
+    },
+    {
+      "input": {
+        "a": "beyond",
+        "b": "not-run",
+        "other": "none",
+        "ran": true
+      },
+      "after": {
+        "status": "unproved",
+        "otherShown": false,
+        "waiver": false,
+        "beyondReason": true
+      }
+    },
+    {
+      "input": {
+        "a": "beyond",
+        "b": "not-run",
+        "other": "broken",
+        "ran": false
+      },
+      "after": {
+        "status": "unproved",
+        "otherShown": false,
+        "waiver": false,
+        "beyondReason": false
+      }
+    },
+    {
+      "input": {
+        "a": "beyond",
+        "b": "not-run",
+        "other": "broken",
+        "ran": true
+      },
+      "after": {
+        "status": "failed",
+        "otherShown": true,
+        "waiver": false,
+        "beyondReason": true
+      }
+    },
+    {
+      "input": {
+        "a": "beyond",
+        "b": "not-run",
+        "other": "not-run",
+        "ran": false
+      },
+      "after": {
+        "status": "unproved",
+        "otherShown": false,
+        "waiver": false,
+        "beyondReason": false
+      }
+    },
+    {
+      "input": {
+        "a": "beyond",
+        "b": "not-run",
+        "other": "not-run",
+        "ran": true
+      },
+      "after": {
+        "status": "unproved",
+        "otherShown": true,
+        "waiver": false,
+        "beyondReason": true
+      }
+    },
+    {
+      "input": {
+        "a": "beyond",
+        "b": "not-run",
+        "other": "waived",
+        "ran": false
+      },
+      "after": {
+        "status": "unproved",
+        "otherShown": false,
+        "waiver": false,
+        "beyondReason": false
+      }
+    },
+    {
+      "input": {
+        "a": "beyond",
+        "b": "not-run",
+        "other": "waived",
+        "ran": true
+      },
+      "after": {
+        "status": "unproved",
+        "otherShown": true,
+        "waiver": true,
+        "beyondReason": true
+      }
+    },
+    {
+      "input": {
+        "a": "failed",
+        "b": "proved",
+        "other": "none",
+        "ran": false
+      },
+      "after": {
+        "status": "unproved",
+        "otherShown": false,
+        "waiver": false,
+        "beyondReason": false
+      }
+    },
+    {
+      "input": {
+        "a": "failed",
+        "b": "proved",
+        "other": "none",
+        "ran": true
+      },
+      "after": {
+        "status": "failed",
+        "otherShown": false,
+        "waiver": false,
+        "beyondReason": false
+      }
+    },
+    {
+      "input": {
+        "a": "failed",
+        "b": "proved",
+        "other": "broken",
+        "ran": false
+      },
+      "after": {
+        "status": "unproved",
+        "otherShown": false,
+        "waiver": false,
+        "beyondReason": false
+      }
+    },
+    {
+      "input": {
+        "a": "failed",
+        "b": "proved",
+        "other": "broken",
+        "ran": true
+      },
+      "after": {
+        "status": "failed",
+        "otherShown": true,
+        "waiver": false,
+        "beyondReason": false
+      }
+    },
+    {
+      "input": {
+        "a": "failed",
+        "b": "proved",
+        "other": "not-run",
+        "ran": false
+      },
+      "after": {
+        "status": "unproved",
+        "otherShown": false,
+        "waiver": false,
+        "beyondReason": false
+      }
+    },
+    {
+      "input": {
+        "a": "failed",
+        "b": "proved",
+        "other": "not-run",
+        "ran": true
+      },
+      "after": {
+        "status": "failed",
+        "otherShown": true,
+        "waiver": false,
+        "beyondReason": false
+      }
+    },
+    {
+      "input": {
+        "a": "failed",
+        "b": "proved",
+        "other": "waived",
+        "ran": false
+      },
+      "after": {
+        "status": "unproved",
+        "otherShown": false,
+        "waiver": false,
+        "beyondReason": false
+      }
+    },
+    {
+      "input": {
+        "a": "failed",
+        "b": "proved",
+        "other": "waived",
+        "ran": true
+      },
+      "after": {
+        "status": "failed",
+        "otherShown": true,
+        "waiver": true,
+        "beyondReason": false
+      }
+    },
+    {
+      "input": {
+        "a": "failed",
+        "b": "sampled",
+        "other": "none",
+        "ran": false
+      },
+      "after": {
+        "status": "unproved",
+        "otherShown": false,
+        "waiver": false,
+        "beyondReason": false
+      }
+    },
+    {
+      "input": {
+        "a": "failed",
+        "b": "sampled",
+        "other": "none",
+        "ran": true
+      },
+      "after": {
+        "status": "failed",
+        "otherShown": false,
+        "waiver": false,
+        "beyondReason": false
+      }
+    },
+    {
+      "input": {
+        "a": "failed",
+        "b": "sampled",
+        "other": "broken",
+        "ran": false
+      },
+      "after": {
+        "status": "unproved",
+        "otherShown": false,
+        "waiver": false,
+        "beyondReason": false
+      }
+    },
+    {
+      "input": {
+        "a": "failed",
+        "b": "sampled",
+        "other": "broken",
+        "ran": true
+      },
+      "after": {
+        "status": "failed",
+        "otherShown": true,
+        "waiver": false,
+        "beyondReason": false
+      }
+    },
+    {
+      "input": {
+        "a": "failed",
+        "b": "sampled",
+        "other": "not-run",
+        "ran": false
+      },
+      "after": {
+        "status": "unproved",
+        "otherShown": false,
+        "waiver": false,
+        "beyondReason": false
+      }
+    },
+    {
+      "input": {
+        "a": "failed",
+        "b": "sampled",
+        "other": "not-run",
+        "ran": true
+      },
+      "after": {
+        "status": "failed",
+        "otherShown": true,
+        "waiver": false,
+        "beyondReason": false
+      }
+    },
+    {
+      "input": {
+        "a": "failed",
+        "b": "sampled",
+        "other": "waived",
+        "ran": false
+      },
+      "after": {
+        "status": "unproved",
+        "otherShown": false,
+        "waiver": false,
+        "beyondReason": false
+      }
+    },
+    {
+      "input": {
+        "a": "failed",
+        "b": "sampled",
+        "other": "waived",
+        "ran": true
+      },
+      "after": {
+        "status": "failed",
+        "otherShown": true,
+        "waiver": true,
+        "beyondReason": false
+      }
+    },
+    {
+      "input": {
+        "a": "failed",
+        "b": "beyond",
+        "other": "none",
+        "ran": false
+      },
+      "after": {
+        "status": "unproved",
+        "otherShown": false,
+        "waiver": false,
+        "beyondReason": false
+      }
+    },
+    {
+      "input": {
+        "a": "failed",
+        "b": "beyond",
+        "other": "none",
+        "ran": true
+      },
+      "after": {
+        "status": "failed",
+        "otherShown": false,
+        "waiver": false,
+        "beyondReason": true
+      }
+    },
+    {
+      "input": {
+        "a": "failed",
+        "b": "beyond",
+        "other": "broken",
+        "ran": false
+      },
+      "after": {
+        "status": "unproved",
+        "otherShown": false,
+        "waiver": false,
+        "beyondReason": false
+      }
+    },
+    {
+      "input": {
+        "a": "failed",
+        "b": "beyond",
+        "other": "broken",
+        "ran": true
+      },
+      "after": {
+        "status": "failed",
+        "otherShown": true,
+        "waiver": false,
+        "beyondReason": true
+      }
+    },
+    {
+      "input": {
+        "a": "failed",
+        "b": "beyond",
+        "other": "not-run",
+        "ran": false
+      },
+      "after": {
+        "status": "unproved",
+        "otherShown": false,
+        "waiver": false,
+        "beyondReason": false
+      }
+    },
+    {
+      "input": {
+        "a": "failed",
+        "b": "beyond",
+        "other": "not-run",
+        "ran": true
+      },
+      "after": {
+        "status": "failed",
+        "otherShown": true,
+        "waiver": false,
+        "beyondReason": true
+      }
+    },
+    {
+      "input": {
+        "a": "failed",
+        "b": "beyond",
+        "other": "waived",
+        "ran": false
+      },
+      "after": {
+        "status": "unproved",
+        "otherShown": false,
+        "waiver": false,
+        "beyondReason": false
+      }
+    },
+    {
+      "input": {
+        "a": "failed",
+        "b": "beyond",
+        "other": "waived",
+        "ran": true
+      },
+      "after": {
+        "status": "failed",
+        "otherShown": true,
+        "waiver": true,
+        "beyondReason": true
+      }
+    },
+    {
+      "input": {
+        "a": "failed",
+        "b": "failed",
+        "other": "none",
+        "ran": false
+      },
+      "after": {
+        "status": "unproved",
+        "otherShown": false,
+        "waiver": false,
+        "beyondReason": false
+      }
+    },
+    {
+      "input": {
+        "a": "failed",
+        "b": "failed",
+        "other": "none",
+        "ran": true
+      },
+      "after": {
+        "status": "failed",
+        "otherShown": false,
+        "waiver": false,
+        "beyondReason": false
+      }
+    },
+    {
+      "input": {
+        "a": "failed",
+        "b": "failed",
+        "other": "broken",
+        "ran": false
+      },
+      "after": {
+        "status": "unproved",
+        "otherShown": false,
+        "waiver": false,
+        "beyondReason": false
+      }
+    },
+    {
+      "input": {
+        "a": "failed",
+        "b": "failed",
+        "other": "broken",
+        "ran": true
+      },
+      "after": {
+        "status": "failed",
+        "otherShown": true,
+        "waiver": false,
+        "beyondReason": false
+      }
+    },
+    {
+      "input": {
+        "a": "failed",
+        "b": "failed",
+        "other": "not-run",
+        "ran": false
+      },
+      "after": {
+        "status": "unproved",
+        "otherShown": false,
+        "waiver": false,
+        "beyondReason": false
+      }
+    },
+    {
+      "input": {
+        "a": "failed",
+        "b": "failed",
+        "other": "not-run",
+        "ran": true
+      },
+      "after": {
+        "status": "failed",
+        "otherShown": true,
+        "waiver": false,
+        "beyondReason": false
+      }
+    },
+    {
+      "input": {
+        "a": "failed",
+        "b": "failed",
+        "other": "waived",
+        "ran": false
+      },
+      "after": {
+        "status": "unproved",
+        "otherShown": false,
+        "waiver": false,
+        "beyondReason": false
+      }
+    },
+    {
+      "input": {
+        "a": "failed",
+        "b": "failed",
+        "other": "waived",
+        "ran": true
+      },
+      "after": {
+        "status": "failed",
+        "otherShown": true,
+        "waiver": true,
+        "beyondReason": false
+      }
+    },
+    {
+      "input": {
+        "a": "failed",
+        "b": "not-run",
+        "other": "none",
+        "ran": false
+      },
+      "after": {
+        "status": "unproved",
+        "otherShown": false,
+        "waiver": false,
+        "beyondReason": false
+      }
+    },
+    {
+      "input": {
+        "a": "failed",
+        "b": "not-run",
+        "other": "none",
+        "ran": true
+      },
+      "after": {
+        "status": "failed",
+        "otherShown": false,
+        "waiver": false,
+        "beyondReason": false
+      }
+    },
+    {
+      "input": {
+        "a": "failed",
+        "b": "not-run",
+        "other": "broken",
+        "ran": false
+      },
+      "after": {
+        "status": "unproved",
+        "otherShown": false,
+        "waiver": false,
+        "beyondReason": false
+      }
+    },
+    {
+      "input": {
+        "a": "failed",
+        "b": "not-run",
+        "other": "broken",
+        "ran": true
+      },
+      "after": {
+        "status": "failed",
+        "otherShown": true,
+        "waiver": false,
+        "beyondReason": false
+      }
+    },
+    {
+      "input": {
+        "a": "failed",
+        "b": "not-run",
+        "other": "not-run",
+        "ran": false
+      },
+      "after": {
+        "status": "unproved",
+        "otherShown": false,
+        "waiver": false,
+        "beyondReason": false
+      }
+    },
+    {
+      "input": {
+        "a": "failed",
+        "b": "not-run",
+        "other": "not-run",
+        "ran": true
+      },
+      "after": {
+        "status": "failed",
+        "otherShown": true,
+        "waiver": false,
+        "beyondReason": false
+      }
+    },
+    {
+      "input": {
+        "a": "failed",
+        "b": "not-run",
+        "other": "waived",
+        "ran": false
+      },
+      "after": {
+        "status": "unproved",
+        "otherShown": false,
+        "waiver": false,
+        "beyondReason": false
+      }
+    },
+    {
+      "input": {
+        "a": "failed",
+        "b": "not-run",
+        "other": "waived",
+        "ran": true
+      },
+      "after": {
+        "status": "failed",
+        "otherShown": true,
+        "waiver": true,
+        "beyondReason": false
+      }
+    },
+    {
+      "input": {
+        "a": "not-run",
+        "b": "proved",
+        "other": "none",
+        "ran": false
+      },
+      "after": {
+        "status": "unproved",
+        "otherShown": false,
+        "waiver": false,
+        "beyondReason": false
+      }
+    },
+    {
+      "input": {
+        "a": "not-run",
+        "b": "proved",
+        "other": "none",
+        "ran": true
+      },
+      "after": {
+        "status": "partial",
+        "otherShown": false,
+        "waiver": false,
+        "beyondReason": false
+      }
+    },
+    {
+      "input": {
+        "a": "not-run",
+        "b": "proved",
+        "other": "broken",
+        "ran": false
+      },
+      "after": {
+        "status": "unproved",
+        "otherShown": false,
+        "waiver": false,
+        "beyondReason": false
+      }
+    },
+    {
+      "input": {
+        "a": "not-run",
+        "b": "proved",
+        "other": "broken",
+        "ran": true
+      },
+      "after": {
+        "status": "failed",
+        "otherShown": true,
+        "waiver": false,
+        "beyondReason": false
+      }
+    },
+    {
+      "input": {
+        "a": "not-run",
+        "b": "proved",
+        "other": "not-run",
+        "ran": false
+      },
+      "after": {
+        "status": "unproved",
+        "otherShown": false,
+        "waiver": false,
+        "beyondReason": false
+      }
+    },
+    {
+      "input": {
+        "a": "not-run",
+        "b": "proved",
+        "other": "not-run",
+        "ran": true
+      },
+      "after": {
+        "status": "partial",
+        "otherShown": true,
+        "waiver": false,
+        "beyondReason": false
+      }
+    },
+    {
+      "input": {
+        "a": "not-run",
+        "b": "proved",
+        "other": "waived",
+        "ran": false
+      },
+      "after": {
+        "status": "unproved",
+        "otherShown": false,
+        "waiver": false,
+        "beyondReason": false
+      }
+    },
+    {
+      "input": {
+        "a": "not-run",
+        "b": "proved",
+        "other": "waived",
+        "ran": true
+      },
+      "after": {
+        "status": "partial",
+        "otherShown": true,
+        "waiver": true,
+        "beyondReason": false
+      }
+    },
+    {
+      "input": {
+        "a": "not-run",
+        "b": "sampled",
+        "other": "none",
+        "ran": false
+      },
+      "after": {
+        "status": "unproved",
+        "otherShown": false,
+        "waiver": false,
+        "beyondReason": false
+      }
+    },
+    {
+      "input": {
+        "a": "not-run",
+        "b": "sampled",
+        "other": "none",
+        "ran": true
+      },
+      "after": {
+        "status": "partial",
+        "otherShown": false,
+        "waiver": false,
+        "beyondReason": false
+      }
+    },
+    {
+      "input": {
+        "a": "not-run",
+        "b": "sampled",
+        "other": "broken",
+        "ran": false
+      },
+      "after": {
+        "status": "unproved",
+        "otherShown": false,
+        "waiver": false,
+        "beyondReason": false
+      }
+    },
+    {
+      "input": {
+        "a": "not-run",
+        "b": "sampled",
+        "other": "broken",
+        "ran": true
+      },
+      "after": {
+        "status": "failed",
+        "otherShown": true,
+        "waiver": false,
+        "beyondReason": false
+      }
+    },
+    {
+      "input": {
+        "a": "not-run",
+        "b": "sampled",
+        "other": "not-run",
+        "ran": false
+      },
+      "after": {
+        "status": "unproved",
+        "otherShown": false,
+        "waiver": false,
+        "beyondReason": false
+      }
+    },
+    {
+      "input": {
+        "a": "not-run",
+        "b": "sampled",
+        "other": "not-run",
+        "ran": true
+      },
+      "after": {
+        "status": "partial",
+        "otherShown": true,
+        "waiver": false,
+        "beyondReason": false
+      }
+    },
+    {
+      "input": {
+        "a": "not-run",
+        "b": "sampled",
+        "other": "waived",
+        "ran": false
+      },
+      "after": {
+        "status": "unproved",
+        "otherShown": false,
+        "waiver": false,
+        "beyondReason": false
+      }
+    },
+    {
+      "input": {
+        "a": "not-run",
+        "b": "sampled",
+        "other": "waived",
+        "ran": true
+      },
+      "after": {
+        "status": "partial",
+        "otherShown": true,
+        "waiver": true,
+        "beyondReason": false
+      }
+    },
+    {
+      "input": {
+        "a": "not-run",
+        "b": "beyond",
+        "other": "none",
+        "ran": false
+      },
+      "after": {
+        "status": "unproved",
+        "otherShown": false,
+        "waiver": false,
+        "beyondReason": false
+      }
+    },
+    {
+      "input": {
+        "a": "not-run",
+        "b": "beyond",
+        "other": "none",
+        "ran": true
+      },
+      "after": {
+        "status": "unproved",
+        "otherShown": false,
+        "waiver": false,
+        "beyondReason": true
+      }
+    },
+    {
+      "input": {
+        "a": "not-run",
+        "b": "beyond",
+        "other": "broken",
+        "ran": false
+      },
+      "after": {
+        "status": "unproved",
+        "otherShown": false,
+        "waiver": false,
+        "beyondReason": false
+      }
+    },
+    {
+      "input": {
+        "a": "not-run",
+        "b": "beyond",
+        "other": "broken",
+        "ran": true
+      },
+      "after": {
+        "status": "failed",
+        "otherShown": true,
+        "waiver": false,
+        "beyondReason": true
+      }
+    },
+    {
+      "input": {
+        "a": "not-run",
+        "b": "beyond",
+        "other": "not-run",
+        "ran": false
+      },
+      "after": {
+        "status": "unproved",
+        "otherShown": false,
+        "waiver": false,
+        "beyondReason": false
+      }
+    },
+    {
+      "input": {
+        "a": "not-run",
+        "b": "beyond",
+        "other": "not-run",
+        "ran": true
+      },
+      "after": {
+        "status": "unproved",
+        "otherShown": true,
+        "waiver": false,
+        "beyondReason": true
+      }
+    },
+    {
+      "input": {
+        "a": "not-run",
+        "b": "beyond",
+        "other": "waived",
+        "ran": false
+      },
+      "after": {
+        "status": "unproved",
+        "otherShown": false,
+        "waiver": false,
+        "beyondReason": false
+      }
+    },
+    {
+      "input": {
+        "a": "not-run",
+        "b": "beyond",
+        "other": "waived",
+        "ran": true
+      },
+      "after": {
+        "status": "unproved",
+        "otherShown": true,
+        "waiver": true,
+        "beyondReason": true
+      }
+    },
+    {
+      "input": {
+        "a": "not-run",
+        "b": "failed",
+        "other": "none",
+        "ran": false
+      },
+      "after": {
+        "status": "unproved",
+        "otherShown": false,
+        "waiver": false,
+        "beyondReason": false
+      }
+    },
+    {
+      "input": {
+        "a": "not-run",
+        "b": "failed",
+        "other": "none",
+        "ran": true
+      },
+      "after": {
+        "status": "failed",
+        "otherShown": false,
+        "waiver": false,
+        "beyondReason": false
+      }
+    },
+    {
+      "input": {
+        "a": "not-run",
+        "b": "failed",
+        "other": "broken",
+        "ran": false
+      },
+      "after": {
+        "status": "unproved",
+        "otherShown": false,
+        "waiver": false,
+        "beyondReason": false
+      }
+    },
+    {
+      "input": {
+        "a": "not-run",
+        "b": "failed",
+        "other": "broken",
+        "ran": true
+      },
+      "after": {
+        "status": "failed",
+        "otherShown": true,
+        "waiver": false,
+        "beyondReason": false
+      }
+    },
+    {
+      "input": {
+        "a": "not-run",
+        "b": "failed",
+        "other": "not-run",
+        "ran": false
+      },
+      "after": {
+        "status": "unproved",
+        "otherShown": false,
+        "waiver": false,
+        "beyondReason": false
+      }
+    },
+    {
+      "input": {
+        "a": "not-run",
+        "b": "failed",
+        "other": "not-run",
+        "ran": true
+      },
+      "after": {
+        "status": "failed",
+        "otherShown": true,
+        "waiver": false,
+        "beyondReason": false
+      }
+    },
+    {
+      "input": {
+        "a": "not-run",
+        "b": "failed",
+        "other": "waived",
+        "ran": false
+      },
+      "after": {
+        "status": "unproved",
+        "otherShown": false,
+        "waiver": false,
+        "beyondReason": false
+      }
+    },
+    {
+      "input": {
+        "a": "not-run",
+        "b": "failed",
+        "other": "waived",
+        "ran": true
+      },
+      "after": {
+        "status": "failed",
+        "otherShown": true,
+        "waiver": true,
+        "beyondReason": false
+      }
+    },
+    {
+      "input": {
+        "a": "not-run",
+        "b": "not-run",
+        "other": "none",
+        "ran": false
+      },
+      "after": {
+        "status": "unproved",
+        "otherShown": false,
+        "waiver": false,
+        "beyondReason": false
+      }
+    },
+    {
+      "input": {
+        "a": "not-run",
+        "b": "not-run",
+        "other": "none",
+        "ran": true
+      },
+      "after": {
+        "status": "unproved",
+        "otherShown": false,
+        "waiver": false,
+        "beyondReason": false
+      }
+    },
+    {
+      "input": {
+        "a": "not-run",
+        "b": "not-run",
+        "other": "broken",
+        "ran": false
+      },
+      "after": {
+        "status": "unproved",
+        "otherShown": false,
+        "waiver": false,
+        "beyondReason": false
+      }
+    },
+    {
+      "input": {
+        "a": "not-run",
+        "b": "not-run",
+        "other": "broken",
+        "ran": true
+      },
+      "after": {
+        "status": "failed",
+        "otherShown": true,
+        "waiver": false,
+        "beyondReason": false
+      }
+    },
+    {
+      "input": {
+        "a": "not-run",
+        "b": "not-run",
+        "other": "not-run",
+        "ran": false
+      },
+      "after": {
+        "status": "unproved",
+        "otherShown": false,
+        "waiver": false,
+        "beyondReason": false
+      }
+    },
+    {
+      "input": {
+        "a": "not-run",
+        "b": "not-run",
+        "other": "not-run",
+        "ran": true
+      },
+      "after": {
+        "status": "unproved",
+        "otherShown": true,
+        "waiver": false,
+        "beyondReason": false
+      }
+    },
+    {
+      "input": {
+        "a": "not-run",
+        "b": "not-run",
+        "other": "waived",
+        "ran": false
+      },
+      "after": {
+        "status": "unproved",
+        "otherShown": false,
+        "waiver": false,
+        "beyondReason": false
+      }
+    },
+    {
+      "input": {
+        "a": "not-run",
+        "b": "not-run",
+        "other": "waived",
+        "ran": true
+      },
+      "after": {
+        "status": "unproved",
+        "otherShown": true,
+        "waiver": true,
+        "beyondReason": false
+      }
+    }
+  ]
+}

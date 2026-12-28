@@ -340,7 +340,7 @@ async function speedCase(sdk, which) {
         reused: reused?.map((x) => ({ proof: x.proof, earlier: /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}Z$/.test(x.at) && x.at < began })),
       };
     };
-    const receipt = (id) => readFileSync(join(dir, "proposals", `${id}.receipt.md`), "utf8").split("\n").filter((l) => l.includes("reused")).map((l) => l.replace(/\d{4}-[\d-]+T[\d:.]+Z/, "<date>"));
+    const summary = (id) => readFileSync(join(dir, "proposals", `${id}.summary.md`), "utf8");
     // One after the other, no wait is needed; at the same time, long enough for the processes to start on a busy machine.
     if (which === "jobs") return [await run(["regress", "--jobs", "3"], { SPEED_WAIT: "20000", SPEED_MODE: "violated" }), await run(["regress", "--jobs", "1"], { SPEED_WAIT: "50" })];
     if (which === "exclusive") return [await run(["regress", "--jobs", "3"], { SPEED_WAIT: "50" })];
@@ -348,7 +348,7 @@ async function speedCase(sdk, which) {
     if (which === "bad-config") return [await run(["regress"])];
     if (which === "apply-reused") {
       const id = proposal(ws, "toy");
-      return [await run(["prove", id]), await run(["prove", id]), receipt(id), await run(["apply", id])];
+      return [await run(["prove", id]), await run(["prove", id]), summary(id), await run(["apply", id])];
     }
     const first = await run(["regress"]);
     if (which === "changed") writeFileSync(join(root, "src", "rules.txt"), "two\n");

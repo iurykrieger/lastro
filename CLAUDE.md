@@ -50,8 +50,9 @@ Every SDK lives in `sdks/<language>`; a new language port goes there too.
   proofs it produced), `docs/models/M-<name>.json`, `docs/subjects/S-<name>.json` and `docs/demonstrations/D-<kind>.md` (how this repository
   demonstrates each kind). `.lastro.yaml` at the root holds the configuration a person decides (language, review policy,
   `proofs.enforcement`, the plugin's options; versioned). `.lastro/` holds, out of git, each machine's work in progress: open proposals
-  (`.lastro/proposals/P-<slug>.json` with runs, stages, receipts), before/after snapshots, demonstration outputs and LLM
-  handoff files. Never commit those, and never write framework files anywhere else.
+  (`.lastro/proposals/P-<slug>.json` with runs, stages, summary), before/after snapshots, demonstration outputs and LLM
+  handoff files. `lastro share` writes there the proposal's document to publish, with its images
+  (`.lastro/share/`). Never commit those, and never write framework files anywhere else.
 - Lastro's own features live one folder each, `docs/features/<slug>/`: `F-<slug>.json` (`id`, `slug`, `name`,
   `description`, `history`), each description stating the complete behavior as the source implements it, the feature's
   proofs one per file in `proofs/P-<proof-slug>.F-<slug>.json`, and the after demonstrations of its last change in

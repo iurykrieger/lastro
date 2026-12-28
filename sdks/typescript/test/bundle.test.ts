@@ -81,3 +81,11 @@ test("lastro export and import carry a proposal to another workspace", async () 
   assert.equal((await cli(["status", "P-ship", "--dir", to])).body.proposal && true, true);
   assert.equal((await cli(["import", join(to, "nope.json"), "--dir", to])).code, 2);
 });
+
+test("a bundle exported when proposals had a receipt still imports, without the receipt", () => {
+  const b = JSON.parse(FIXTURE.bundle) as ProposalBundle;
+  const receipt = Buffer.from("# Receipt");
+  b.files.push({ path: `proposals/${b.proposal}.receipt.md`, sha256: sha256Hex(receipt), base64: toBase64(receipt) });
+  b.sha256 = bundleHash(b);
+  assert.deepEqual(checkBundle(b, []).files.map((f) => f.path).sort(), files().map((f) => f.path).sort());
+});

@@ -1,12 +1,44 @@
 # Um motor de prova único, em Rust, que escolhe a melhor tecnologia
 
-Hoje dois motores conferem cada prova: um em cada SDK (TypeScript, Go e .NET) e o prover em Rust. Passa a existir um só, o motor Rust, que recebe a prova e a tabela do que o código real fez, escolhe entre as tecnologias disponíveis a que melhor decide aquela prova e diz qual usou.
+Hoje dois motores conferem cada prova: um em cada SDK (TypeScript, Go e .NET) e o prover em Rust. Passa a existir um só, o motor Rust, que recebe a prova e a tabela do que o código real fez, escolhe entre as tecnologias disponíveis a que melhor decide aquela prova e diz qual usou. O resto do Lastro também passa a ser escrito uma vez só, em Rust: os SDKs continuam existindo, como cascas finas de cada linguagem, e as telas continuam em TypeScript.
 
 ## Um só motor
 
-O motor Rust dá todos os vereditos: cláusulas, cenários, máquinas de estados, vacuidade, mutantes e contradições. Os SDKs rodam o código real, entregam as entradas e as saídas ao motor e mostram o que ele responde. Eles não têm mais um motor próprio, e a comparação entre dois motores deixa de existir, junto com o campo que dizia se eles concordavam. O TypeScript carrega o motor como WASM; Go e .NET usam o mesmo motor como binário nativo. Os três dão o mesmo relatório para a mesma prova.
+O motor Rust dá todos os vereditos: cláusulas, cenários, máquinas de estados, vacuidade, mutantes e contradições. Os SDKs rodam o código real, entregam as entradas e as saídas ao motor e mostram o que ele responde. Eles não têm mais um motor próprio, e a comparação entre dois motores deixa de existir, junto com o campo que dizia se eles concordavam. Os três dão o mesmo relatório para a mesma prova.
 
-Sem o motor compilado, prove e regress param com um erro que diz como compilá-lo. Eles não provam nada sem ele.
+Sem o motor, prove e regress param com um erro. Eles não provam nada sem ele.
+
+## Os SDKs são cascas finas
+
+Os SDKs de TypeScript, .NET e Go continuam existindo. Com eles, uma aplicação chama a derivação, gera as provas em LSL e as executa de dentro do próprio código, sem ter código Rust.
+
+O que hoje está escrito três vezes passa a existir uma vez só, em Rust: propostas, revisão, derivação, validação da LSL, hashes, recibos, configuração, notação das provas e instruções para a IA. Em cada SDK fica só o que é da linguagem: os tipos e as funções que a aplicação chama, a execução do código da aplicação e a chamada ao modelo de IA que a aplicação escolheu.
+
+Os arquivos, os hashes e as aprovações que já existem continuam valendo.
+
+## Um só CLI
+
+O CLI também passa a ser um só programa, escrito em Rust. O npm, o NuGet e o módulo Go instalam esse mesmo programa, com os mesmos comandos, argumentos e saídas de hoje. Para provar código em TypeScript, .NET ou Go, ele inicia um pequeno executor do SDK daquela linguagem, que carrega o código, recebe uma entrada por linha e devolve uma saída por linha.
+
+O próprio CLI serve a tela de revisão, que continua escrita em TypeScript. Go e .NET deixam de precisar do Node para abri-la.
+
+## Ninguém precisa instalar o Rust
+
+Os pacotes do npm, do NuGet e do Go trazem o motor já compilado para Windows, Linux e macOS. Instalar o SDK basta: a aplicação não precisa do Rust nem compila nada. Numa plataforma sem motor pronto, o erro diz qual é a plataforma.
+
+## Uma prova dentro de um teste
+
+Um teste da aplicação, em qualquer framework de testes, pode chamar o SDK com o identificador de uma prova, ou de uma feature inteira, e a função que ele quer conferir. O motor confere a função contra a prova guardada em `docs/features/`. O teste passa quando a prova é provada ou evidenciada, e falha com o contraexemplo quando ela é violada. Uma prova que não pôde rodar nunca conta como aprovada. Isso não muda nenhum arquivo do Lastro.
+
+## Os testes que já existem alimentam as provas
+
+A aplicação pode entregar ao Lastro os casos que os seus testes unitários e de integração já usam, e a função que prepara o ambiente de um teste de integração pode ser o código sob prova.
+
+- Quando o motor confere todas as entradas do domínio, os casos não mudam nada: eles já estão entre elas.
+- Quando ele confere por amostras, os casos entram antes das amostras sorteadas.
+- Quando rodar o código é caro demais, a aplicação pode pedir para conferir só os casos. A prova fica evidenciada, e nunca provada, e o relatório diz quantos casos foram usados.
+
+Um caso que não cabe no modelo é recusado com um erro que diz qual é.
 
 ## Uma entrada que falhou nunca vira prova
 
@@ -31,7 +63,7 @@ Z3, cvc5 e Lean provam o modelo escrito em LSL, e não o código. Depois disso, 
 
 ## Instalar as tecnologias
 
-Z3, cvc5 e Lean são opcionais e são programas instalados na máquina. O motor usa os que encontra, e `.lastro.yaml` pode dizer o caminho de cada um ou desligá-lo. Quando uma prova precisaria de uma tecnologia que falta, o relatório diz qual falta e como instalar, e a prova segue para a próxima tecnologia. O motor em WASM não inicia programas: ele pede ao SDK que rode o programa e julga a resposta. No navegador, só a enumeração está disponível.
+Z3, cvc5 e Lean são opcionais e são programas instalados na máquina. O motor usa os que encontra, e `.lastro.yaml` pode dizer o caminho de cada um ou desligá-lo. Quando uma prova precisaria de uma tecnologia que falta, o relatório diz qual falta e como instalar, e a prova segue para a próxima tecnologia. No navegador, só a enumeração está disponível.
 
 ## A LSL continua e cresce
 
@@ -61,7 +93,7 @@ Hoje a conferência por dois motores independentes pega erros do próprio motor.
 
 ## Intents
 
-- **I-01** add `F-prove-with-one-rust-engine`, remove `F-cross-check-with-rust-prover`, modify `F-catch-vacuous-and-weak-clauses`, modify `F-return-contradictions-as-decisions`, modify `F-use-sdk-in-typescript-dotnet-go`, modify `F-render-receipt`, modify `F-explore-in-sandbox` (proposed): O motor Rust dá todos os vereditos, e os SDKs só rodam o código real e mostram a resposta. Saem os motores de TypeScript, Go e .NET, a comparação entre os dois motores e o campo que dizia se eles concordavam. Sem o motor compilado, prove e regress param com erro, em vez de seguir com um aviso.
+- **I-01** add `F-prove-with-one-rust-engine`, remove `F-cross-check-with-rust-prover`, modify `F-catch-vacuous-and-weak-clauses`, modify `F-return-contradictions-as-decisions`, modify `F-use-sdk-in-typescript-dotnet-go`, modify `F-render-receipt`, modify `F-explore-in-sandbox` (proposed): O motor Rust dá todos os vereditos, e os SDKs só rodam o código real e mostram a resposta. Saem os motores de TypeScript, Go e .NET, a comparação entre os dois motores e o campo que dizia se eles concordavam. Sem o motor, prove e regress param com erro, em vez de seguir com um aviso.
 - **I-02** modify `F-prove-exhaustively`, modify `F-find-counterexamples` (proposed): Se o código lança um erro ou devolve uma saída fora do domínio, a prova é violada, com essa entrada como contraexemplo. Hoje a entrada é descartada e a prova pode sair provada sem ela (issue 125). Quando o código diz que não pode rodar nesta máquina, a prova fica como não executada. Algumas provas que passam hoje podem deixar de passar.
 - **I-03** add `F-choose-proof-technology`, modify `F-render-receipt` (proposed): Até 100.000 entradas, o motor enumera em Rust. Acima disso ou sem limite, tenta o Z3; se ele não decide ou há textos, o cvc5; se nenhum decide ou é preciso indução, o Lean 4; e, no fim, amostras. Se Z3 e cvc5 se contradizem, a prova não passa. O relatório e o recibo dizem quem decidiu e por que os anteriores não serviram. Hoje nenhum dos 285 modelos deste repositório passa de 100.000 entradas, então aqui o ganho vem quando houver modelos maiores.
 - **I-04** add `F-choose-proof-technology`, modify `F-evidence-by-sampling` (proposed): Z3, cvc5 e Lean provam o modelo em LSL, não o código. O motor ainda compara o código com o modelo: se a comparação cobre todos os casos, a prova é provada; se só cabe em amostras, continua evidenciada, com a nota de que o modelo foi provado e por quem.
@@ -69,3 +101,8 @@ Hoje a conferência por dois motores independentes pega erros do próprio motor.
 - **I-06** add `F-choose-proof-technology`, modify `F-configure-project` (proposed): São programas instalados na máquina; o motor usa os que encontra, e .lastro.yaml pode dizer o caminho de cada um ou desligá-lo. Se falta um, o relatório diz qual e como instalar, e a prova segue para o próximo. No navegador só há enumeração. Nenhum dos três está instalado neste computador hoje.
 - **I-07** modify `F-write-specs-in-lsl` (proposed): As provas continuam escritas em LSL, e o motor as traduz para SMT-LIB (Z3 e cvc5) e para Lean. As provas que já existem mantêm o hash e o veredito. O Rattle fica de fora: ele só verifica programas escritos em Rattle.
 - **I-08** modify `F-write-specs-in-lsl`, modify `F-declare-proof-model`, modify `F-read-proofs-as-rules`, add `F-choose-proof-technology` (proposed): A LSL ganha divisão inteira, resto e decimais exatos; operações com textos; listas; condições para todo item ou para algum item; e definições recursivas. O motor avalia todas sobre valores concretos e, quando uma tecnologia não sabe expressar uma delas, passa para a próxima e diz qual foi. Uma construção nova só entra quando o motor sabe avaliá-la e traduzi-la para pelo menos uma tecnologia.
+- **I-09** modify `F-use-sdk-in-typescript-dotnet-go` (proposed): Os SDKs de TypeScript, .NET e Go continuam, para a aplicação derivar, gerar e rodar provas de dentro do próprio código. O que hoje está escrito três vezes (propostas, revisão, derivação, hashes, recibos, configuração, notação, instruções para a IA) passa a existir uma vez, em Rust. Em cada SDK ficam os tipos e funções da linguagem, a execução do código da aplicação e a chamada à IA escolhida. Os hashes e as aprovações de hoje continuam valendo. É a maior mudança da proposta: hoje há cerca de 42,7 mil linhas nos SDKs e 1,3 mil em Rust, sem contar os testes.
+- **I-10** modify `F-run-pipeline-from-cli`, modify `F-prove-code-in-any-language`, modify `F-serve-review-ui` (proposed): O npm, o NuGet e o módulo Go passam a instalar o mesmo programa, com os comandos, argumentos e saídas de hoje. Para provar código em TypeScript, .NET ou Go, ele inicia um pequeno executor do SDK daquela linguagem. O CLI também serve a tela de revisão, que continua em TypeScript, então Go e .NET não precisam mais do Node para abri-la. Quatro provas que descrevem o caminho pelo Node são substituídas.
+- **I-11** add `F-prove-with-one-rust-engine` (proposed): Os pacotes do npm, do NuGet e do Go trazem o motor já compilado para Windows, Linux e macOS. Quem usa o Lastro instala só o SDK, sem Rust e sem compilar nada. Em troca, os pacotes ficam maiores e cada versão precisa ser compilada para as três plataformas antes de sair. Numa plataforma sem motor pronto, o erro diz qual é.
+- **I-12** add `F-check-a-proof-in-an-app-test` (proposed): Um teste, em qualquer framework, chama o SDK com o identificador de uma prova (ou de uma feature inteira) e a função a conferir. Ele passa quando a prova é provada ou evidenciada, e falha com o contraexemplo quando ela é violada. Uma prova que não pôde rodar nunca conta como aprovada. Nenhum arquivo do Lastro muda.
+- **I-13** add `F-feed-proofs-with-test-cases`, modify `F-evidence-by-sampling` (proposed): A aplicação entrega ao Lastro os casos que os seus testes unitários e de integração já usam, e a função que prepara o ambiente de um teste de integração pode ser o código sob prova. Na conferência por amostras, os casos entram antes das sorteadas. Se rodar o código é caro demais, dá para conferir só os casos: a prova fica evidenciada, nunca provada, e o relatório diz quantos casos foram usados.

@@ -1,0 +1,5 @@
+{
+  "name": "wake_source",
+  "module": "./plugins/lastro/subjects/wake.mjs",
+  "export": "wakeSource"
+}

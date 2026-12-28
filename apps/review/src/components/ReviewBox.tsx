@@ -3,6 +3,7 @@ import { StageSteps, type StageCheck } from "@lastro/ui/components/stage-steps";
 import { countedApprovals, isProposalApproved, localizeMessage, pendingProposal, type Proposal } from "@lastro/sdk";
 import { Separator } from "@lastro/ui/components/ui/separator";
 import { Person } from "@/components/bits";
+import { WakeLine } from "@/components/WakeLine";
 import { counts, need } from "@/lib/review";
 import type { stagesOf } from "@/lib/stages";
 import { cn } from "@/lib/utils";
@@ -48,6 +49,7 @@ export function ReviewBox({ p, stages, onSelect }: { p: Proposal; stages: Return
         <span className="text-xs tabular-nums text-muted-foreground" data-testid="review-counts">
           {t("{approved} approved · {amended} amended · {rejected} rejected · {proposed} to review", { approved: c.approved, amended: c.amended, rejected: c.rejected, proposed: c.proposed })}
         </span>
+        <WakeLine p={p} />
         {people.size > 0 ? (
           <ul className="grid gap-1.5" aria-label={t("Reviewers")} data-testid="reviewers">
             {[...people].map(([name, n]) => (

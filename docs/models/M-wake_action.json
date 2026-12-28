@@ -1,0 +1,47 @@
+{
+  "name": "wake_action",
+  "inputs": {
+    "action": {
+      "type": "enum",
+      "values": [
+        "none",
+        "approve",
+        "approve-batch",
+        "reject",
+        "amend",
+        "answer",
+        "comment",
+        "reply"
+      ]
+    },
+    "last": {
+      "type": "bool"
+    },
+    "working": {
+      "type": "bool"
+    },
+    "own": {
+      "type": "bool"
+    }
+  },
+  "outputs": {
+    "wakes": {
+      "type": "bool"
+    },
+    "finished": {
+      "type": "bool"
+    },
+    "remaining": {
+      "type": "bool"
+    },
+    "silent": {
+      "type": "bool"
+    },
+    "onlyThat": {
+      "type": "bool"
+    },
+    "again": {
+      "type": "bool"
+    }
+  }
+}

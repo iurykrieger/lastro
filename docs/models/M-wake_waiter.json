@@ -1,0 +1,43 @@
+{
+  "name": "wake_waiter",
+  "inputs": {
+    "stops": {
+      "type": "enum",
+      "values": [
+        "a",
+        "a-then-b",
+        "b-then-a"
+      ]
+    },
+    "after": {
+      "type": "enum",
+      "values": [
+        "nothing",
+        "a-writes",
+        "b-writes",
+        "a-ends"
+      ]
+    },
+    "draft": {
+      "type": "bool"
+    }
+  },
+  "outputs": {
+    "waiting": {
+      "type": "enum",
+      "values": [
+        "none",
+        "a",
+        "b"
+      ]
+    },
+    "told": {
+      "type": "enum",
+      "values": [
+        "none",
+        "a",
+        "b"
+      ]
+    }
+  }
+}

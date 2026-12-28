@@ -1,0 +1,63 @@
+{
+  "name": "wake_notice",
+  "inputs": {
+    "answered": {
+      "type": "bool"
+    },
+    "approved": {
+      "type": "bool"
+    },
+    "amended": {
+      "type": "bool"
+    },
+    "rejected": {
+      "type": "bool"
+    },
+    "commented": {
+      "type": "bool"
+    },
+    "missing": {
+      "type": "int",
+      "min": 0,
+      "max": 2
+    }
+  },
+  "outputs": {
+    "names": {
+      "type": "bool"
+    },
+    "listsApproved": {
+      "type": "bool"
+    },
+    "hasAnswer": {
+      "type": "bool"
+    },
+    "hasNewText": {
+      "type": "bool"
+    },
+    "hasReason": {
+      "type": "bool"
+    },
+    "hasComment": {
+      "type": "bool"
+    },
+    "saysDerive": {
+      "type": "bool"
+    },
+    "saysTreat": {
+      "type": "bool"
+    },
+    "saysWait": {
+      "type": "bool"
+    },
+    "missingSaid": {
+      "type": "bool"
+    },
+    "approvesNothing": {
+      "type": "bool"
+    },
+    "notPermission": {
+      "type": "bool"
+    }
+  }
+}

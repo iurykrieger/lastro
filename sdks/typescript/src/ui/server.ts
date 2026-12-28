@@ -18,6 +18,7 @@ import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, statSyn
 import { AGENT_NAMES, findReviewer, type FoundReviewer, type ReviewerSource } from "../reviewer.js";
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from "node:http";
 import { dirname, extname, join, normalize, resolve, sep } from "node:path";
+import { uptime } from "node:os";
 import { fileURLToPath } from "node:url";
 import type { AskJson } from "../llm/llm.js";
 import { recombineAfter } from "../llm/proposal.js";
@@ -101,6 +102,40 @@ export interface WorkspaceSnapshot {
   guidesFolder: string;
   /** The project's language (.lastro.yaml `language`), the language the app's texts use, and the shipped ones. */
   language: WorkspaceLanguage;
+  /** Whether the agent hears about the review of each open proposal (see wakeStates). */
+  wake: Record<string, WakeState>;
+}
+
+/** waiting: a conversation stopped and the next review action wakes it; told: it was told at `at` and works; none: nobody waits. */
+export interface WakeState {
+  state: "waiting" | "told" | "none";
+  at?: string;
+}
+
+/** What the Claude Code plugin keeps in `.lastro/plugin/wake.json`: the proposals a running wait covers, and when each was last told. */
+function readWake(dir: string): { waiting: string[]; told: Record<string, string> } {
+  let w: { waiter?: { pid: number; at: string; proposals: string[] }; told?: Record<string, string> } = {};
+  try {
+    w = JSON.parse(readFileSync(join(dir, "plugin", "wake.json"), "utf8"));
+  } catch {
+    /* no conversation waited here yet */
+  }
+  const running = (x: { pid: number; at: string }) => {
+    if (Date.parse(x.at) < Date.now() - uptime() * 1000) return false; // from before the last boot
+    try {
+      process.kill(x.pid, 0);
+      return true;
+    } catch (e) {
+      return (e as NodeJS.ErrnoException).code === "EPERM";
+    }
+  };
+  return { waiting: w.waiter && running(w.waiter) ? w.waiter.proposals : [], told: w.told ?? {} };
+}
+
+/** The review situation of each proposal. A wait whose process died counts as none. */
+export function wakeStates(dir: string, proposals: Pick<Proposal, "id">[]): Record<string, WakeState> {
+  const { waiting, told } = readWake(dir);
+  return Object.fromEntries(proposals.map(({ id }): [string, WakeState] => [id, waiting.includes(id) ? { state: "waiting" } : told[id] ? { state: "told", at: told[id] } : { state: "none" }]));
 }
 
 export interface WorkspaceLanguage extends LanguageChoice {
@@ -261,6 +296,7 @@ export function createReviewApi(dir: string, opts: { reviewer?: FoundReviewer } 
       transcripts: transcriptsOf(dir, proposals),
       // A proposal's proof-run history, appended by `lastro prove` (ws.runs); tolerant while a run is being written.
       language: languageOf(ws.language()),
+      wake: wakeStates(dir, proposals),
       runs: Object.fromEntries(
         proposals.map((p) => {
           try {
@@ -456,6 +492,7 @@ export function createReviewHandler(dir: string, opts: ReviewHandlerOptions = {}
   const clients = new Set<ServerResponse>();
   const watchers = new Map<string, { w: FSWatcher; ino: number }>();
   let timer: NodeJS.Timeout | undefined;
+  let wake: { was: string; every: NodeJS.Timeout } | undefined;
 
   /**
    * At most one change event per 120 ms, sent 120 ms after the first change: a stream of changes cannot hold it back.
@@ -530,7 +567,22 @@ export function createReviewHandler(dir: string, opts: ReviewHandlerOptions = {}
         res.writeHead(200, { "content-type": "text/event-stream", "cache-control": "no-store", connection: "keep-alive" });
         res.write(": connected\n\n");
         clients.add(res);
-        req.on("close", () => clients.delete(res));
+        // A wait that dies writes no file: the pages learn of it from this check, made only while one is open.
+        const now = () => JSON.stringify(readWake(dir));
+        wake ??= {
+          was: now(),
+          every: setInterval(() => {
+            const is = now();
+            if (is !== wake!.was) notify();
+            wake!.was = is;
+          }, 1000),
+        };
+        req.on("close", () => {
+          clients.delete(res);
+          if (clients.size) return;
+          clearInterval(wake?.every);
+          wake = undefined;
+        });
         return;
       }
       if (req.method === "PUT" && url.pathname === "/api/language") {
@@ -557,6 +609,7 @@ export function createReviewHandler(dir: string, opts: ReviewHandlerOptions = {}
 
   function close() {
     clearTimeout(timer);
+    clearInterval(wake?.every);
     for (const { w } of watchers.values()) w.close();
     watchers.clear();
     for (const c of clients) c.end();

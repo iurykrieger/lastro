@@ -2,7 +2,7 @@
 // Needs the TypeScript SDK built (`npm run build -w lastro`).
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { spawnSync } from "node:child_process";
+import { spawn, spawnSync } from "node:child_process";
 import { chmodSync, copyFileSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { delimiter, dirname, join } from "node:path";
@@ -193,7 +193,8 @@ test("context costs tokens: prompts get one short line, and only when the board 
   handle("SessionStart", { cwd: dir, session_id: "s1" }, claude);
   assert.equal(prompt("s1"), undefined); // the agent already has this board
   lastro(dir, "review", "P-shipping-fee", "--as", "ana", "answer", "D1", "1");
-  const line = prompt("s1");
+  const [line, ...notice] = prompt("s1").split("\n\n");
+  assert.match(notice.join(), /- Answered D1/); // no conversation waited when ana answered: told once, here
   assert.match(line, /^Lastro P-shipping-fee · review 0\/4 intents approved · 1\/1 decisions answered\. Reminder: you author/);
   assert.ok(line.length < 300);
   assert.equal(prompt("s1"), undefined);
@@ -505,6 +506,108 @@ test("both manifests and the hooks file point at files that exist", () => {
   const hooks = JSON.parse(readFileSync(join(root, "hooks", "hooks.json"), "utf8")).hooks;
   assert.deepEqual(Object.keys(hooks), ["SessionStart", "UserPromptSubmit", "PreToolUse", "PostToolUse", "Stop"]);
   for (const groups of Object.values(hooks)) for (const g of groups) for (const h of g.hooks) assert.match(h.command, /\$\{CLAUDE_PLUGIN_ROOT\}\/scripts\/lastro-plugin\.mjs" hook \w+$/);
+  // Claude Code only: the background wait, which would block Codex, and the end of the session.
+  assert.equal(codexManifest.hooks, "./hooks/hooks.json");
+  assert.equal(claudeManifest.hooks, "./hooks/claude.json");
+  const only = JSON.parse(readFileSync(join(root, claudeManifest.hooks), "utf8")).hooks;
+  assert.deepEqual(Object.keys(only), ["Stop", "SessionEnd"]);
+  const [waits] = only.Stop[0].hooks;
+  assert.match(waits.command, /lastro-plugin\.mjs" wait$/);
+  assert.equal(waits.asyncRewake, true);
+  assert.equal(waits.timeout, 7 * 24 * 3600);
+});
+
+/** The background Stop hook as Claude Code runs it: a process whose exit code 2 resumes the conversation with its stderr. */
+function waiting(dir, session, env = claude) {
+  const child = spawn(process.execPath, [plugin, "wait"], { cwd: dir, env: { ...process.env, CLAUDE_CODE_ENTRYPOINT: "cli", ...env }, stdio: ["pipe", "ignore", "pipe"] });
+  child.stdin.end(JSON.stringify({ hook_event_name: "Stop", cwd: dir, session_id: session }));
+  let text = "";
+  child.stderr.on("data", (x) => (text += x));
+  const done = new Promise((ok) => child.on("close", (code) => ok({ code, text })));
+  return { child, done };
+}
+const wakeOf = (dir) => {
+  try {
+    return JSON.parse(readFileSync(join(dir, ".lastro", "plugin", "wake.json"), "utf8"));
+  } catch {
+    return {};
+  }
+};
+async function until(f) {
+  for (let n = 0; n < 200; n++) {
+    if (f()) return;
+    await new Promise((ok) => setTimeout(ok, 50));
+  }
+  assert.fail("it never happened: " + f);
+}
+const command = (dir, cmd) => handle("PostToolUse", { cwd: dir, session_id: "a", tool_name: "Bash", tool_input: { command: cmd } }, claude);
+
+test("each review action wakes the conversation that stopped, once, with what was done and what is left", { skip }, async () => {
+  const dir = planned({ ui: false });
+  const context = command(dir, "lastro propose docs/proposals/P-shipping-fee.md").hookSpecificOutput.additionalContext;
+  assert.doesNotMatch(context, /When they say they are done/);
+
+  let w = waiting(dir, "a");
+  await until(() => wakeOf(dir).waiter?.session === "a");
+  lastro(dir, "review", "P-shipping-fee", "--as", "ana", "comment", "I-02", "And for members?");
+  let { code, text } = await w.done;
+  assert.equal(code, 2);
+  assert.match(text, /Commented on I-02 ".+" \(T1\): And for members\?/);
+  assert.match(text, /Still waiting for ana: D1 /);
+  assert.match(text, /change only the intents cited there/);
+  assert.equal(wakeOf(dir).waiter, undefined);
+  assert.ok(wakeOf(dir).told["P-shipping-fee"]);
+
+  // Actions made while the agent works come together, as soon as it stops.
+  lastro(dir, "review", "P-shipping-fee", "--as", "ana", "answer", "D1", "1");
+  lastro(dir, "review", "P-shipping-fee", "--as", "ana", "resolve", "T1");
+  lastro(dir, "review", "P-shipping-fee", "--as", "ana", "approve-all");
+  ({ code, text } = await waiting(dir, "a").done);
+  assert.equal(code, 2);
+  assert.match(text, /- Approved I-01 [^]*- Answered D1 [^]*- Resolved T1/);
+  assert.match(text, /The review is finished[^]*derive P-shipping-fee/);
+
+  // Nothing new: it waits, and the user writing in the conversation ends the wait without a notice.
+  w = waiting(dir, "a");
+  await until(() => wakeOf(dir).waiter?.session === "a");
+  handle("UserPromptSubmit", { cwd: dir, session_id: "a", prompt: "hi" }, claude);
+  ({ code, text } = await w.done);
+  assert.deepEqual([code, text], [0, ""]);
+});
+
+test("what the agent recorded from the chat gives no notice, but what the user did meanwhile does", { skip }, async () => {
+  const dir = planned({ ui: false });
+  command(dir, "lastro status");
+  lastro(dir, "review", "P-shipping-fee", "--as", "ana", "approve", "I-01");
+  command(dir, 'lastro review P-shipping-fee --as ana approve I-01 --said "I approve I-01; go on"');
+  lastro(dir, "review", "P-shipping-fee", "--as", "ana", "reject", "I-03", "not now");
+  const { code, text } = await waiting(dir, "a").done;
+  assert.equal(code, 2);
+  assert.match(text, /- Rejected I-03 ".+"\. Reason: not now \(ana\)/);
+  assert.doesNotMatch(text, /Approved I-01/);
+});
+
+test("with the conversation gone, the notice is kept for the next one, and Codex and claude -p never wait", { skip }, async () => {
+  const dir = planned({ ui: false });
+  command(dir, "lastro status");
+  assert.equal((await waiting(dir, "a", codex).done).code, 0);
+  // `claude -p` ends only when its background hooks do.
+  assert.equal((await waiting(dir, "a", { ...claude, CLAUDE_CODE_ENTRYPOINT: "sdk-cli" }).done).code, 0);
+  const w = waiting(dir, "a");
+  await until(() => wakeOf(dir).waiter?.session === "a");
+  handle("SessionEnd", { cwd: dir, session_id: "a", reason: "other" }, claude);
+  assert.equal((await w.done).code, 0);
+  // A session killed with no SessionEnd: nobody reads the wait, so the action below is kept too.
+  const orphan = waiting(dir, "a");
+  await until(() => wakeOf(dir).waiter?.session === "a");
+  orphan.child.stderr.destroy();
+  lastro(dir, "review", "P-shipping-fee", "--as", "ana", "approve", "I-02");
+  await orphan.done;
+  lastro(dir, "review", "P-shipping-fee", "--as", "ana", "approve", "I-01");
+  assert.equal(wakeOf(dir).waiter, undefined);
+  const start = () => handle("SessionStart", { cwd: dir, session_id: "b" }, claude).hookSpecificOutput.additionalContext;
+  assert.match(start(), /- Approved I-01[^]*- Approved I-02/);
+  assert.doesNotMatch(start(), /- Approved I-01/);
 });
 
 test("the review reads one item per line, grouped by feature, with the quote each intent came from", { skip }, () => {

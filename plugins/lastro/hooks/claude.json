@@ -1,0 +1,11 @@
+{
+  "description": "Lastro, Claude Code only (added to hooks.json): the reviewer's actions wake the conversation that stopped.",
+  "hooks": {
+    "Stop": [
+      { "hooks": [{ "type": "command", "command": "node \"${CLAUDE_PLUGIN_ROOT}/scripts/lastro-plugin.mjs\" wait", "asyncRewake": true, "timeout": 604800 }] }
+    ],
+    "SessionEnd": [
+      { "hooks": [{ "type": "command", "command": "node \"${CLAUDE_PLUGIN_ROOT}/scripts/lastro-plugin.mjs\" hook SessionEnd", "timeout": 10 }] }
+    ]
+  }
+}

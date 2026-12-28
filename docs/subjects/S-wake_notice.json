@@ -1,0 +1,5 @@
+{
+  "name": "wake_notice",
+  "module": "./plugins/lastro/subjects/wake.mjs",
+  "export": "wakeNotice"
+}

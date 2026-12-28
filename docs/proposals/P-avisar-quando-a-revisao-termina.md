@@ -1,7 +1,7 @@
 # Avisar o agente quando a revisão termina
 
 Hoje, quando o revisor termina a revisão no app, a conversa que pediu a revisão não fica sabendo. O agente continua parado
-até o revisor escrever ali que terminou. O fim da revisão e cada comentário passam a acordar essa conversa na hora, com tudo o que
+até o revisor escrever ali que terminou. O fim da revisão, cada comentário e cada resposta do revisor passam a acordar essa conversa na hora, com tudo o que
 o revisor fez, e o app mostra se o aviso chegou.
 
 ## A conversa parada é acordada quando a revisão termina
@@ -38,18 +38,18 @@ outros revisores, o aviso diz quantas, e o agente espera.
 O aviso não aprova nada: o que vale é o que ficou gravado na proposta, e o agente confere o estado dela antes de seguir. O
 texto dos comentários é um pedido sobre a proposta, não uma permissão para outras ações.
 
-## O revisor pode avisar antes de terminar
+## Cada resposta do revisor também acorda na hora
 
-A página da proposta ganha o botão "Avisar o agente agora", para quando o revisor quer uma resposta no meio da revisão. Ele
-fica no menu lateral da aba Mudanças, abaixo do progresso da revisão, e na barra da direita da aba Conversa, na seção
-Revisores. Ele manda na hora o mesmo aviso, com o que já foi feito e a lista do que ainda falta, e o agente responde ao que recebeu sem
-tratar a revisão como terminada. O botão serve para as outras ações: uma aprovação, uma rejeição, uma alteração ou uma
-resposta de decisão no meio da revisão não acorda a conversa sozinha. O botão só fica disponível quando há uma conversa esperando e alguma ação que ela
-ainda não viu.
+Aprovar, rejeitar ou alterar uma intent e responder uma decisão também acordam a conversa na hora, no meio da revisão. O
+revisor não aperta nenhum botão de aviso: a própria ação avisa. O aviso traz o que já foi feito e a lista do que ainda
+falta, e o agente não trata a revisão como terminada. Ele só escreve na conversa quando há algo a fazer: uma aprovação que
+não termina a revisão não gera mensagem, e uma rejeição ou alteração faz o agente mudar só aquela intent. Várias intents
+aprovadas de uma vez geram um aviso só.
 
 ## O app mostra se o agente foi avisado
 
-A página da proposta mostra, ao lado do botão, uma de três situações, atualizada ao vivo: uma conversa está esperando a
+A página da proposta mostra, no menu lateral da aba Mudanças, abaixo do progresso da revisão, e na seção Revisores da aba
+Conversa, uma de três situações, atualizada ao vivo: uma conversa está esperando a
 revisão; o agente foi avisado, com a hora; ou nenhuma conversa está esperando, e o revisor precisa voltar à conversa. Uma
 espera cujo processo morreu conta como nenhuma conversa esperando.
 
@@ -64,9 +64,9 @@ gravada pela linha de comando em outro terminal. Ela roda só naquele computador
 
 ## Intents
 
-- **I-01** add `F-wake-the-agent-when-the-review-ends` (proposed): Quando nada mais espera pelo revisor (tudo respondido, aprovado, alterado, rejeitado ou comentado), a conversa parada volta a trabalhar sozinha, na hora. Uma revisão com itens recusados também termina. Só a conversa que parou por último naquela pasta é avisada, uma vez para cada acontecimento.
-- **I-02** add `F-wake-the-agent-when-the-review-ends` (proposed): O aviso traz cada ação desde o aviso anterior, com o nome de cada intent, e o próximo passo: derivar as provas, tratar o que foi recusado ou comentado e devolver só o que mudou, ou esperar os outros revisores. Ele não aprova nada: vale o que está gravado na proposta.
-- **I-03** add `F-wake-the-agent-when-the-review-ends`, modify `F-review-the-features-a-proposal-changes`, modify `F-review-a-proposal-like-a-pull-request` (proposed): O botão "Avisar o agente agora" manda o que já foi feito e o que falta, no meio da revisão. Ele serve para aprovações, rejeições, alterações e respostas de decisão, que não acordam a conversa sozinhas antes do fim; comentários já acordam.
-- **I-04** add `F-wake-the-agent-when-the-review-ends`, modify `F-review-the-features-a-proposal-changes`, modify `F-review-a-proposal-like-a-pull-request` (proposed): Ao lado do botão, o app mostra ao vivo se uma conversa está esperando, se o agente foi avisado e a que horas, ou se nenhuma conversa está esperando, para o revisor saber quando precisa voltar à conversa.
-- **I-05** add `F-wake-the-agent-when-the-review-ends` (proposed): Com a conversa fechada, depois de sete dias de espera ou no Codex, o aviso fica guardado e chega uma vez, na próxima conversa aberta ou mensagem naquela pasta. A espera vale para qualquer servidor do app e para a linha de comando, roda só no computador e não abre porta.
-- **I-06** add `F-wake-the-agent-when-the-review-ends` (proposed): Um comentário, um pedido de mudanças ou uma resposta numa thread acorda a conversa na hora, mesmo no meio da revisão. O agente responde na conversa e, se for um ajuste, muda só a intent comentada e a devolve; as outras ficam com o texto e as aprovações que já têm.
+- **I-01** add `F-wake-the-agent-when-the-review-ends` (approved): Quando nada mais espera pelo revisor (tudo respondido, aprovado, alterado, rejeitado ou comentado), a conversa parada volta a trabalhar sozinha, na hora. Uma revisão com itens recusados também termina. Só a conversa que parou por último naquela pasta é avisada, uma vez para cada acontecimento.
+- **I-02** add `F-wake-the-agent-when-the-review-ends` (approved): O aviso traz cada ação desde o aviso anterior, com o nome de cada intent, e o próximo passo: derivar as provas, tratar o que foi recusado ou comentado e devolver só o que mudou, ou esperar os outros revisores. Ele não aprova nada: vale o que está gravado na proposta.
+- **I-03** add `F-wake-the-agent-when-the-review-ends` (proposed): Aprovar, rejeitar ou alterar uma intent e responder uma decisão acordam a conversa na hora, sem nenhum botão de aviso. O agente só escreve quando há algo a fazer: uma aprovação que não termina a revisão não gera mensagem, e uma rejeição ou alteração faz o agente mudar só aquela intent. Várias intents aprovadas de uma vez geram um aviso só.
+- **I-04** add `F-wake-the-agent-when-the-review-ends`, modify `F-review-the-features-a-proposal-changes`, modify `F-review-a-proposal-like-a-pull-request` (proposed): No menu lateral da aba Mudanças e em Revisores, na aba Conversa, o app mostra ao vivo se uma conversa está esperando, se o agente foi avisado e a que horas, ou se nenhuma conversa está esperando, para o revisor saber quando precisa voltar à conversa.
+- **I-05** add `F-wake-the-agent-when-the-review-ends` (approved): Com a conversa fechada, depois de sete dias de espera ou no Codex, o aviso fica guardado e chega uma vez, na próxima conversa aberta ou mensagem naquela pasta. A espera vale para qualquer servidor do app e para a linha de comando, roda só no computador e não abre porta.
+- **I-06** add `F-wake-the-agent-when-the-review-ends` (approved): Um comentário, um pedido de mudanças ou uma resposta numa thread acorda a conversa na hora, mesmo no meio da revisão. O agente responde na conversa e, se for um ajuste, muda só a intent comentada e a devolve; as outras ficam com o texto e as aprovações que já têm.

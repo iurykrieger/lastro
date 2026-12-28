@@ -7,6 +7,7 @@ import { Label } from "@lastro/ui/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@lastro/ui/components/ui/radio-group";
 import { useWorkspace } from "@/lib/workspace";
 import { Person } from "@/components/bits";
+import { ChatAnswers } from "@/components/ChatAnswers";
 import { reviewOpen, shortId } from "@/lib/review";
 import { cn } from "@/lib/utils";
 import { t } from "@/lib/i18n";
@@ -35,6 +36,7 @@ export function DecisionView({ p, d }: { p: Proposal; d: ProposalDecision }) {
         {d.intents.length > 0 && <> · {t("affects {ids}", { ids: d.intents.map(shortId).join(", ") })}</>}
       </p>
       <p className="mt-2 font-medium">{tx(d.question)}</p>
+      <ChatAnswers p={p} on={d.id} />
       {answered && !editing ? (
         <div className="mt-2 flex flex-wrap items-center gap-3 text-sm">
           <span data-testid="decision-chosen">

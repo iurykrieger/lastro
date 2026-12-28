@@ -66,6 +66,11 @@ const usage = `lastro-go <command> [options]
                                                 resolve <T> | rewrite <F> <after> | recombine <F> [instructions]
                                                 after the proof run: signoff <I> | request-changes <I> <note>
                                                 accept <U>
+                                                --said "<phrase>": the reviewer answered in the chat; their exact
+                                                words, which must cite the intent or the decision, or approve everything
+  share <P> [--intents I-05,I-07 | --at <url>]  the proposal as one Markdown document to publish, with its images, made by
+                                                the TypeScript CLI (Node.js); --at records where it was published, to update it
+                                                there; --intents summarizes those intents instead (see lastro share)
   explore [<request.json>]                      explore a state machine over a recorded step table (stdin without a
                                                 file), as the Rust prover does: the engines' cross-check
   map [<P>]                                     the feature map (surfaces and dependencies); with a proposal, the
@@ -1765,6 +1770,7 @@ func dispatch(ctx context.Context, a args, emit emitter) (int, obj, error) {
 			p.Slug = lastro.SlugOfID(named[1]) // the file's name is the proposal's slug
 		}
 		if previous != nil {
+			p.Document = previous.Document
 			p.PullRequests = previous.PullRequests
 		}
 		p = lastro.WithRevision(previous, p, time.Now().UTC().Format("2006-01-02T15:04:05.000Z"))
@@ -2097,6 +2103,15 @@ func dispatch(ctx context.Context, a args, emit emitter) (int, obj, error) {
 		p, err := r.Done()
 		if err != nil {
 			return 0, nil, err
+		}
+		if said, ok := a.flags["said"]; ok {
+			targets := xs
+			if action != "approve" {
+				targets = xs[:min(1, len(xs))]
+			}
+			if p, err = lastro.RecordChatAnswer(p, who, action, targets, said, time.Now().UTC().Format("2006-01-02T15:04:05.000Z")); err != nil {
+				return 0, nil, err
+			}
 		}
 		// Fully reviewed: approve it, bound to the current features.
 		if len(lastro.PendingProposal(p)) == 0 && p.Hash == "" {
@@ -2669,7 +2684,16 @@ func dispatch(ctx context.Context, a args, emit emitter) (int, obj, error) {
 		return 0, obj{{"reviewer", r.Reviewer}, {"avatar", r.Avatar}, {"source", r.Source}}, nil
 
 	case "ui":
-		return uiThroughNode(ctx, ws.dir, rest, a.flags["port"])
+		return throughNode(ctx, ws.dir, append([]string{"ui"}, rest...), a.flags["port"])
+
+	case "share":
+		args := append([]string{"share"}, rest...)
+		for _, k := range []string{"intents", "at"} {
+			if v := a.flags[k]; v != "" {
+				args = append(args, "--"+k, v)
+			}
+		}
+		return throughNode(ctx, ws.dir, args, a.flags["port"])
 
 	case "regress":
 		cfg, err := ws.config()
@@ -2703,11 +2727,10 @@ func dispatch(ctx context.Context, a args, emit emitter) (int, obj, error) {
 	return 0, nil, fail(2, kv{"error", errText}, kv{"usage", usage})
 }
 
-// uiThroughNode runs `lastro ui` of the TypeScript CLI, which serves the review app over the same `.lastro/` workspace:
+// throughNode runs `lastro ui` or `lastro share` of the TypeScript CLI, which has the review app, over the same `.lastro/` workspace:
 // LASTRO_NODE_CLI (a command, e.g. "node path/to/cli.js"), else `npx --yes lastro`. Without Node.js it says how to
 // start it.
-func uiThroughNode(ctx context.Context, dir string, rest []string, port string) (int, obj, error) {
-	args := append([]string{"ui"}, rest...)
+func throughNode(ctx context.Context, dir string, args []string, port string) (int, obj, error) {
 	args = append(args, "--dir", dir)
 	if port != "" {
 		args = append(args, "--port", port)
@@ -2754,7 +2777,7 @@ func uiThroughNode(ctx context.Context, dir string, rest []string, port string) 
 		return 0, nil, fail(2, kv{"error", fmt.Sprintf("`%s` printed no JSON: %s", line, strings.TrimSpace(string(out)))}, kv{"hint", hint})
 	}
 	o := obj{}
-	for _, k := range []string{"status", "url", "pid", "port", "reused", "proposal", "error"} {
+	for _, k := range []string{"status", "url", "pid", "port", "reused", "proposal", "name", "link", "intents", "document", "files", "published", "note", "error"} {
 		if v, ok := body[k]; ok {
 			o = append(o, kv{k, v})
 		}

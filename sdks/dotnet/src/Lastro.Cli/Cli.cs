@@ -41,6 +41,11 @@ public static class Cli
                                                         resolve <T> | rewrite <F> <after> | recombine <F> [instructions]
                                                         after the proof run: signoff <I> | request-changes <I> <note>
                                                         accept <U>
+                                                        --said "<phrase>": the reviewer answered in the chat; their exact
+                                                        words, which must cite the intent or the decision, or approve everything
+          share <P> [--intents I-05,I-07 | --at <url>]  the proposal as one Markdown document to publish, with its images, made by
+                                                        the TypeScript CLI (Node.js); --at records where it was published, to update it
+                                                        there; --intents summarizes those intents instead (see lastro share)
           explore [<request.json>]                      explore a state machine over a recorded step table (stdin without a
                                                         file), as the Rust prover does: the engines' cross-check
           map [<P>]                                     the feature map (surfaces and dependencies); with a proposal, the
@@ -778,15 +783,13 @@ public static class Cli
     /// <param name="emit">Receives the <c>prove --stream</c> events (start, progress, proof, crosscheck) in the
     /// TS CLI's order and shape; the caller prints the closing <c>{"event":"result",...}</c>.</param>
     /// <summary>
-    /// <c>ui</c>: the TypeScript CLI's <c>lastro ui</c>, which serves the review app over the same workspace:
+    /// <c>ui</c> and <c>share</c>: the TypeScript CLI's own, which has the review app, over the same workspace:
     /// LASTRO_NODE_CLI (a command, e.g. "node path/to/cli.js"), else <c>npx --yes lastro</c>. Without Node.js it
     /// says how to start it.
     /// </summary>
-    private static async Task<(int Code, JsonObject Body)> UiThroughNodeAsync(string dir, IReadOnlyList<string> rest, string? port)
+    private static async Task<(int Code, JsonObject Body)> ThroughNodeAsync(string dir, IReadOnlyList<string> commandArgs, string? port)
     {
-        var argv = new List<string> { "ui" };
-        argv.AddRange(rest);
-        argv.AddRange(["--dir", dir]);
+        List<string> argv = [.. commandArgs, "--dir", dir];
         if (port is not null) argv.AddRange(["--port", port]);
         var line = string.Join(" ", argv.Select(Quote));
         var hint = $"npx lastro {line}";
@@ -831,7 +834,7 @@ public static class Cli
         }
         if (body is null) throw new ExitException(2, Obj(("error", $"`{command} {line}` printed no JSON: {output.Trim()}"), ("hint", hint)));
         var o = new JsonObject();
-        foreach (var k in new[] { "status", "url", "pid", "port", "reused", "proposal", "error" })
+        foreach (var k in new[] { "status", "url", "pid", "port", "reused", "proposal", "name", "link", "intents", "document", "files", "published", "note", "error" })
             if (body.TryGetPropertyValue(k, out var v)) o[k] = v?.DeepClone();
         return (proc.ExitCode, o);
 
@@ -1032,6 +1035,7 @@ public static class Cli
                     }
                     if (previous is not null) p.Slug = previous.Slug; // slugs are stable
                     else if (named.Success) p.Slug = Proposals.SlugOfId(named.Groups[1].Value); // the file's name is the proposal's slug
+                    if (previous?.Document is { } published) p.Document = LastroJson.Clone(published);
                     if (previous?.PullRequests is { } prs) p.PullRequests = LastroJson.Clone(prs);
                     p = Lifecycle.WithRevision(previous, p, DateTime.UtcNow.ToString("yyyy-MM-dd'T'HH:mm:ss.fff'Z'", CultureInfo.InvariantCulture));
                     p.Language = Languages.Recorded(ws.Language().Ai); // what its texts were written in (P-022)
@@ -1162,6 +1166,8 @@ public static class Cli
                         default: throw new ExitException(2, Obj(("error", $"unknown review action {action}"), ("usage", Usage)));
                     }
                     var p = r.Done();
+                    if (args.Flags.TryGetValue("said", out var said))
+                        p = Chat.Record(p, who, action, action == "approve" ? xs : xs.Take(1), said, DateTime.UtcNow.ToString("yyyy-MM-ddTHH:mm:ss.fffZ", CultureInfo.InvariantCulture));
                     // Fully reviewed: approve it, bound to the current features.
                     if (Proposals.Pending(p).Count == 0 && p.Hash is null)
                     {
@@ -1397,7 +1403,9 @@ public static class Cli
                     return (0, Obj(("reviewer", r.Reviewer), ("avatar", r.Avatar), ("source", r.Source)));
                 }
                 case "ui":
-                    return await UiThroughNodeAsync(ws.Dir, rest, args.Flags.GetValueOrDefault("port")).ConfigureAwait(false);
+                    return await ThroughNodeAsync(ws.Dir, ["ui", .. rest], args.Flags.GetValueOrDefault("port")).ConfigureAwait(false);
+                case "share":
+                    return await ThroughNodeAsync(ws.Dir, ["share", .. rest, .. new[] { "intents", "at" }.Where(args.Flags.ContainsKey).SelectMany(k => new[] { "--" + k, args.Flags[k] })], args.Flags.GetValueOrDefault("port")).ConfigureAwait(false);
                 case "regress":
                 {
                     var cfg = ws.Config();

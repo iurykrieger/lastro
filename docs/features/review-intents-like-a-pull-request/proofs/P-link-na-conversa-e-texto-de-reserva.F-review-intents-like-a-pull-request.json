@@ -1,0 +1,61 @@
+{
+  "id": "P-link-na-conversa-e-texto-de-reserva.F-review-intents-like-a-pull-request",
+  "slug": "link-na-conversa-e-texto-de-reserva",
+  "name": "O link vai para a conversa, com o texto como reserva",
+  "description": "Ao pedir a primeira publicação, o plugin diz para mandar o link na conversa e o que fazer sem ferramenta de documentos.",
+  "intent": "P-review-from-the-chat.I-03",
+  "model": "document_post",
+  "subject": "document_post",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "and",
+      "args": [
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "in.document"
+            },
+            {
+              "const": "none"
+            }
+          ]
+        },
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "in.demos"
+            },
+            {
+              "const": "built"
+            }
+          ]
+        }
+      ]
+    },
+    "ensures": {
+      "op": "and",
+      "args": [
+        {
+          "var": "out.sendsLink"
+        },
+        {
+          "var": "out.textFallback"
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "Com as demonstrações construídas",
+    "Com as demonstrações construídas",
+    "o plugin pede ao agente que publique o documento com a ferramenta de documentos do seu app e mande o link na conversa",
+    "Sem ferramenta de documentos, a revisão sai em texto na conversa"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

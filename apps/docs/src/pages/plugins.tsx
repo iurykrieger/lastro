@@ -65,10 +65,18 @@ export function PluginAgents() {
             The intents are the code review. The agent is the author and never approves. Once the proposal is extracted, the plugin starts the{" "}
             <A to="plugins/review-app">review app</A> with <C>lastro ui</C> and opens the proposal's page: in the agent app's own browser (the Claude Desktop app's,
             for example) or in your default browser. You answer each open decision there and approve, request changes to (amend) or reject each intent; the agent says
-            where the review is and waits. An intent that replaces an existing proof is marked <C>⚠ replaces</C>, so you see which regression tests the change drops.
+            where the review is and waits. Once the demonstrations are built, the agent also publishes the document <A to="cli/overview"><C>lastro share</C></A> writes, with its app's document
+            tool, and sends you the link, so you can review from your phone. A proposal keeps that one document: when an intent, a demonstration, a decision, a proof or a
+            result changes, the agent updates it at the same address. Without a document tool, the review comes as text in the conversation. An intent that replaces an existing proof is marked <C>⚠ replaces</C>, so you see which regression tests the change drops.
             With <C>--approvals 2</C>, the proposal waits for a second reviewer. When the UI cannot start (no Node.js, no free port), the agent asks you in the chat
-            instead and records only your answers with <C>lastro review P-shipping-fee --as you</C>; in Claude Code each of those commands shows a permission prompt, and that
-            click is your approval.
+            instead and records only your answers with <C>lastro review P-shipping-fee --as you</C>.
+          </P>
+          <P>
+            You may answer in the conversation too: "I approve I-01", "reject I-02, out of scope", "on D1, the second one", "I approve everything". An answer counts only
+            when it cites the intent or the decision, or says it approves everything. The agent records it with your exact words (<C>--said</C>). In Claude Code the
+            plugin looks for that phrase, as whole sentences, in a message this conversation received after the current version was posted: when it is there, the
+            answer is recorded with no other prompt; when it is not, or cannot be checked, a permission prompt asks you, and that click is your approval. This keeps the
+            agent from making up your answer. It does not prove who wrote it: a message another agent sent to the conversation can pass the check.
           </P>
           <Code lang="text" title="the board, review pending" code={BOARDS.review} />
         </Step>
@@ -103,9 +111,9 @@ export function PluginAgents() {
         rows={[
           [<C>SessionStart</C>, "Adds the board and the rules (the agent is the author, the user reviews) to the agent's context. When the installed plugin is older than the one the repository publishes in its marketplace, it opens with one line naming both versions and the update command (start a new session after updating); every denied edit ends with the same line."],
           [<C>UserPromptSubmit</C>, "One short line (the board's summary and the rule) when the board changed since the agent last saw it in this session; nothing otherwise, since every prompt's context stays in the conversation."],
-          [<C>PreToolUse</C>, "Denies the first source edit of a change, in any mode, with the steps to extract its intents; lets edits through only while the approved proposal's proofs have not passed yet. Denies edits to files only the CLI writes. Asks you before each review command; refuses --as with an agent's name."],
-          [<C>PostToolUse</C>, "Shows the board after each lastro command. When something new waits for review (a new proposal, a re-extraction, intents a derivation sent back), starts lastro ui and opens the proposal's page once, in the agent app's browser or the default one; the agent says where the review is and waits. When the UI cannot start, hands the agent the review as Markdown (one list item per decision and intent, grouped, with its quote) to ask in the chat. Marks the last proof stale after a code edit. Saves Claude Code's plan (ExitPlanMode) as a proposal draft; reminds Codex after update_plan."],
-          [<C>Stop</C>, "Builds, runs lastro prove --stream into .lastro/plugin/progress.jsonl, and sends failing proofs back to the agent; shows the board either way."],
+          [<C>PreToolUse</C>, "Denies the first source edit of a change, in any mode, with the steps to extract its intents; lets edits through only while the approved proposal's proofs have not passed yet. Denies edits to files only the CLI writes. Asks you before each review command, in any shell (PowerShell too), unless this conversation already received the answer it records; refuses --as with an agent's name."],
+          [<C>PostToolUse</C>, "Shows the board after each lastro command. When something new waits for review (a new proposal, a re-extraction, intents a derivation sent back), starts lastro ui and opens the proposal's page once, in the agent app's browser or the default one; the agent says where the review is and waits. Asks the agent to publish the proposal's document once its demonstrations are built, and to update that same document whenever something it shows changes. Reminds it that an intent is cited with its name, what it changes and its link, never by its id alone. When the UI cannot start, hands the agent the review as Markdown (one list item per decision and intent, grouped, with its quote) to ask in the chat. Marks the last proof stale after a code edit. Saves Claude Code's plan (ExitPlanMode) as a proposal draft; reminds Codex after update_plan."],
+          [<C>Stop</C>, "Builds, runs lastro prove --stream into .lastro/plugin/progress.jsonl, and sends failing proofs back to the agent; shows the board either way. When they pass and the proposal has a published document, asks the agent once to update it."],
         ]}
       />
       <P>

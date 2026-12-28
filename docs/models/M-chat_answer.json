@@ -1,0 +1,36 @@
+{
+  "name": "chat_answer",
+  "inputs": {
+    "action": {
+      "type": "enum",
+      "values": [
+        "approve",
+        "approve-all",
+        "reject",
+        "answer"
+      ]
+    },
+    "phrase": {
+      "type": "enum",
+      "values": [
+        "cites",
+        "cites-another",
+        "everything",
+        "praise"
+      ]
+    }
+  },
+  "outputs": {
+    "recorded": {
+      "type": "bool"
+    },
+    "quoteKept": {
+      "type": "bool",
+      "label": "the exact phrase is stored with the action"
+    },
+    "served": {
+      "type": "bool",
+      "label": "the review app receives the phrase"
+    }
+  }
+}

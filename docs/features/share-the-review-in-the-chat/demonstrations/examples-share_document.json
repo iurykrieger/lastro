@@ -1,0 +1,817 @@
+{
+  "model": "share_document",
+  "subject": "share_document",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "browser": false,
+        "kind": "screenshot",
+        "state": "proposed"
+      },
+      "after": {
+        "listed": true,
+        "beforeAfter": true,
+        "collapsed": true,
+        "drawn": 0,
+        "originals": 2,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "browser": false,
+        "kind": "screenshot",
+        "state": "approved"
+      },
+      "after": {
+        "listed": true,
+        "beforeAfter": true,
+        "collapsed": true,
+        "drawn": 0,
+        "originals": 2,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "browser": false,
+        "kind": "screenshot",
+        "state": "rejected"
+      },
+      "after": {
+        "listed": true,
+        "beforeAfter": true,
+        "collapsed": true,
+        "drawn": 0,
+        "originals": 2,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "browser": false,
+        "kind": "recording",
+        "state": "proposed"
+      },
+      "after": {
+        "listed": true,
+        "beforeAfter": true,
+        "collapsed": true,
+        "drawn": 0,
+        "originals": 2,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "browser": false,
+        "kind": "recording",
+        "state": "approved"
+      },
+      "after": {
+        "listed": true,
+        "beforeAfter": true,
+        "collapsed": true,
+        "drawn": 0,
+        "originals": 2,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "browser": false,
+        "kind": "recording",
+        "state": "rejected"
+      },
+      "after": {
+        "listed": true,
+        "beforeAfter": true,
+        "collapsed": true,
+        "drawn": 0,
+        "originals": 2,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "browser": false,
+        "kind": "flowchart",
+        "state": "proposed"
+      },
+      "after": {
+        "listed": true,
+        "beforeAfter": true,
+        "collapsed": true,
+        "drawn": 0,
+        "originals": 0,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "browser": false,
+        "kind": "flowchart",
+        "state": "approved"
+      },
+      "after": {
+        "listed": true,
+        "beforeAfter": true,
+        "collapsed": true,
+        "drawn": 0,
+        "originals": 0,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "browser": false,
+        "kind": "flowchart",
+        "state": "rejected"
+      },
+      "after": {
+        "listed": true,
+        "beforeAfter": true,
+        "collapsed": true,
+        "drawn": 0,
+        "originals": 0,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "browser": false,
+        "kind": "sequence",
+        "state": "proposed"
+      },
+      "after": {
+        "listed": true,
+        "beforeAfter": true,
+        "collapsed": true,
+        "drawn": 0,
+        "originals": 0,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "browser": false,
+        "kind": "sequence",
+        "state": "approved"
+      },
+      "after": {
+        "listed": true,
+        "beforeAfter": true,
+        "collapsed": true,
+        "drawn": 0,
+        "originals": 0,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "browser": false,
+        "kind": "sequence",
+        "state": "rejected"
+      },
+      "after": {
+        "listed": true,
+        "beforeAfter": true,
+        "collapsed": true,
+        "drawn": 0,
+        "originals": 0,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "browser": false,
+        "kind": "statechart",
+        "state": "proposed"
+      },
+      "after": {
+        "listed": true,
+        "beforeAfter": true,
+        "collapsed": true,
+        "drawn": 0,
+        "originals": 0,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "browser": false,
+        "kind": "statechart",
+        "state": "approved"
+      },
+      "after": {
+        "listed": true,
+        "beforeAfter": true,
+        "collapsed": true,
+        "drawn": 0,
+        "originals": 0,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "browser": false,
+        "kind": "statechart",
+        "state": "rejected"
+      },
+      "after": {
+        "listed": true,
+        "beforeAfter": true,
+        "collapsed": true,
+        "drawn": 0,
+        "originals": 0,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "browser": false,
+        "kind": "data",
+        "state": "proposed"
+      },
+      "after": {
+        "listed": true,
+        "beforeAfter": true,
+        "collapsed": true,
+        "drawn": 0,
+        "originals": 0,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "browser": false,
+        "kind": "data",
+        "state": "approved"
+      },
+      "after": {
+        "listed": true,
+        "beforeAfter": true,
+        "collapsed": true,
+        "drawn": 0,
+        "originals": 0,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "browser": false,
+        "kind": "data",
+        "state": "rejected"
+      },
+      "after": {
+        "listed": true,
+        "beforeAfter": true,
+        "collapsed": true,
+        "drawn": 0,
+        "originals": 0,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "browser": false,
+        "kind": "examples",
+        "state": "proposed"
+      },
+      "after": {
+        "listed": true,
+        "beforeAfter": true,
+        "collapsed": true,
+        "drawn": 0,
+        "originals": 0,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "browser": false,
+        "kind": "examples",
+        "state": "approved"
+      },
+      "after": {
+        "listed": true,
+        "beforeAfter": true,
+        "collapsed": true,
+        "drawn": 0,
+        "originals": 0,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "browser": false,
+        "kind": "examples",
+        "state": "rejected"
+      },
+      "after": {
+        "listed": true,
+        "beforeAfter": true,
+        "collapsed": true,
+        "drawn": 0,
+        "originals": 0,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "browser": false,
+        "kind": "terminal",
+        "state": "proposed"
+      },
+      "after": {
+        "listed": true,
+        "beforeAfter": true,
+        "collapsed": true,
+        "drawn": 0,
+        "originals": 0,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "browser": false,
+        "kind": "terminal",
+        "state": "approved"
+      },
+      "after": {
+        "listed": true,
+        "beforeAfter": true,
+        "collapsed": true,
+        "drawn": 0,
+        "originals": 0,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "browser": false,
+        "kind": "terminal",
+        "state": "rejected"
+      },
+      "after": {
+        "listed": true,
+        "beforeAfter": true,
+        "collapsed": true,
+        "drawn": 0,
+        "originals": 0,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "browser": false,
+        "kind": "api",
+        "state": "proposed"
+      },
+      "after": {
+        "listed": true,
+        "beforeAfter": true,
+        "collapsed": true,
+        "drawn": 0,
+        "originals": 0,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "browser": false,
+        "kind": "api",
+        "state": "approved"
+      },
+      "after": {
+        "listed": true,
+        "beforeAfter": true,
+        "collapsed": true,
+        "drawn": 0,
+        "originals": 0,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "browser": false,
+        "kind": "api",
+        "state": "rejected"
+      },
+      "after": {
+        "listed": true,
+        "beforeAfter": true,
+        "collapsed": true,
+        "drawn": 0,
+        "originals": 0,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "browser": true,
+        "kind": "screenshot",
+        "state": "proposed"
+      },
+      "after": {
+        "listed": true,
+        "beforeAfter": true,
+        "collapsed": true,
+        "drawn": 0,
+        "originals": 2,
+        "saysWhy": false
+      }
+    },
+    {
+      "input": {
+        "browser": true,
+        "kind": "screenshot",
+        "state": "approved"
+      },
+      "after": {
+        "listed": true,
+        "beforeAfter": true,
+        "collapsed": true,
+        "drawn": 0,
+        "originals": 2,
+        "saysWhy": false
+      }
+    },
+    {
+      "input": {
+        "browser": true,
+        "kind": "screenshot",
+        "state": "rejected"
+      },
+      "after": {
+        "listed": true,
+        "beforeAfter": true,
+        "collapsed": true,
+        "drawn": 0,
+        "originals": 2,
+        "saysWhy": false
+      }
+    },
+    {
+      "input": {
+        "browser": true,
+        "kind": "recording",
+        "state": "proposed"
+      },
+      "after": {
+        "listed": true,
+        "beforeAfter": true,
+        "collapsed": true,
+        "drawn": 2,
+        "originals": 2,
+        "saysWhy": false
+      }
+    },
+    {
+      "input": {
+        "browser": true,
+        "kind": "recording",
+        "state": "approved"
+      },
+      "after": {
+        "listed": true,
+        "beforeAfter": true,
+        "collapsed": true,
+        "drawn": 2,
+        "originals": 2,
+        "saysWhy": false
+      }
+    },
+    {
+      "input": {
+        "browser": true,
+        "kind": "recording",
+        "state": "rejected"
+      },
+      "after": {
+        "listed": true,
+        "beforeAfter": true,
+        "collapsed": true,
+        "drawn": 2,
+        "originals": 2,
+        "saysWhy": false
+      }
+    },
+    {
+      "input": {
+        "browser": true,
+        "kind": "flowchart",
+        "state": "proposed"
+      },
+      "after": {
+        "listed": true,
+        "beforeAfter": true,
+        "collapsed": true,
+        "drawn": 1,
+        "originals": 0,
+        "saysWhy": false
+      }
+    },
+    {
+      "input": {
+        "browser": true,
+        "kind": "flowchart",
+        "state": "approved"
+      },
+      "after": {
+        "listed": true,
+        "beforeAfter": true,
+        "collapsed": true,
+        "drawn": 1,
+        "originals": 0,
+        "saysWhy": false
+      }
+    },
+    {
+      "input": {
+        "browser": true,
+        "kind": "flowchart",
+        "state": "rejected"
+      },
+      "after": {
+        "listed": true,
+        "beforeAfter": true,
+        "collapsed": true,
+        "drawn": 1,
+        "originals": 0,
+        "saysWhy": false
+      }
+    },
+    {
+      "input": {
+        "browser": true,
+        "kind": "sequence",
+        "state": "proposed"
+      },
+      "after": {
+        "listed": true,
+        "beforeAfter": true,
+        "collapsed": true,
+        "drawn": 1,
+        "originals": 0,
+        "saysWhy": false
+      }
+    },
+    {
+      "input": {
+        "browser": true,
+        "kind": "sequence",
+        "state": "approved"
+      },
+      "after": {
+        "listed": true,
+        "beforeAfter": true,
+        "collapsed": true,
+        "drawn": 1,
+        "originals": 0,
+        "saysWhy": false
+      }
+    },
+    {
+      "input": {
+        "browser": true,
+        "kind": "sequence",
+        "state": "rejected"
+      },
+      "after": {
+        "listed": true,
+        "beforeAfter": true,
+        "collapsed": true,
+        "drawn": 1,
+        "originals": 0,
+        "saysWhy": false
+      }
+    },
+    {
+      "input": {
+        "browser": true,
+        "kind": "statechart",
+        "state": "proposed"
+      },
+      "after": {
+        "listed": true,
+        "beforeAfter": true,
+        "collapsed": true,
+        "drawn": 1,
+        "originals": 0,
+        "saysWhy": false
+      }
+    },
+    {
+      "input": {
+        "browser": true,
+        "kind": "statechart",
+        "state": "approved"
+      },
+      "after": {
+        "listed": true,
+        "beforeAfter": true,
+        "collapsed": true,
+        "drawn": 1,
+        "originals": 0,
+        "saysWhy": false
+      }
+    },
+    {
+      "input": {
+        "browser": true,
+        "kind": "statechart",
+        "state": "rejected"
+      },
+      "after": {
+        "listed": true,
+        "beforeAfter": true,
+        "collapsed": true,
+        "drawn": 1,
+        "originals": 0,
+        "saysWhy": false
+      }
+    },
+    {
+      "input": {
+        "browser": true,
+        "kind": "data",
+        "state": "proposed"
+      },
+      "after": {
+        "listed": true,
+        "beforeAfter": true,
+        "collapsed": true,
+        "drawn": 1,
+        "originals": 0,
+        "saysWhy": false
+      }
+    },
+    {
+      "input": {
+        "browser": true,
+        "kind": "data",
+        "state": "approved"
+      },
+      "after": {
+        "listed": true,
+        "beforeAfter": true,
+        "collapsed": true,
+        "drawn": 1,
+        "originals": 0,
+        "saysWhy": false
+      }
+    },
+    {
+      "input": {
+        "browser": true,
+        "kind": "data",
+        "state": "rejected"
+      },
+      "after": {
+        "listed": true,
+        "beforeAfter": true,
+        "collapsed": true,
+        "drawn": 1,
+        "originals": 0,
+        "saysWhy": false
+      }
+    },
+    {
+      "input": {
+        "browser": true,
+        "kind": "examples",
+        "state": "proposed"
+      },
+      "after": {
+        "listed": true,
+        "beforeAfter": true,
+        "collapsed": true,
+        "drawn": 1,
+        "originals": 0,
+        "saysWhy": false
+      }
+    },
+    {
+      "input": {
+        "browser": true,
+        "kind": "examples",
+        "state": "approved"
+      },
+      "after": {
+        "listed": true,
+        "beforeAfter": true,
+        "collapsed": true,
+        "drawn": 1,
+        "originals": 0,
+        "saysWhy": false
+      }
+    },
+    {
+      "input": {
+        "browser": true,
+        "kind": "examples",
+        "state": "rejected"
+      },
+      "after": {
+        "listed": true,
+        "beforeAfter": true,
+        "collapsed": true,
+        "drawn": 1,
+        "originals": 0,
+        "saysWhy": false
+      }
+    },
+    {
+      "input": {
+        "browser": true,
+        "kind": "terminal",
+        "state": "proposed"
+      },
+      "after": {
+        "listed": true,
+        "beforeAfter": true,
+        "collapsed": true,
+        "drawn": 1,
+        "originals": 0,
+        "saysWhy": false
+      }
+    },
+    {
+      "input": {
+        "browser": true,
+        "kind": "terminal",
+        "state": "approved"
+      },
+      "after": {
+        "listed": true,
+        "beforeAfter": true,
+        "collapsed": true,
+        "drawn": 1,
+        "originals": 0,
+        "saysWhy": false
+      }
+    },
+    {
+      "input": {
+        "browser": true,
+        "kind": "terminal",
+        "state": "rejected"
+      },
+      "after": {
+        "listed": true,
+        "beforeAfter": true,
+        "collapsed": true,
+        "drawn": 1,
+        "originals": 0,
+        "saysWhy": false
+      }
+    },
+    {
+      "input": {
+        "browser": true,
+        "kind": "api",
+        "state": "proposed"
+      },
+      "after": {
+        "listed": true,
+        "beforeAfter": true,
+        "collapsed": true,
+        "drawn": 1,
+        "originals": 0,
+        "saysWhy": false
+      }
+    },
+    {
+      "input": {
+        "browser": true,
+        "kind": "api",
+        "state": "approved"
+      },
+      "after": {
+        "listed": true,
+        "beforeAfter": true,
+        "collapsed": true,
+        "drawn": 1,
+        "originals": 0,
+        "saysWhy": false
+      }
+    },
+    {
+      "input": {
+        "browser": true,
+        "kind": "api",
+        "state": "rejected"
+      },
+      "after": {
+        "listed": true,
+        "beforeAfter": true,
+        "collapsed": true,
+        "drawn": 1,
+        "originals": 0,
+        "saysWhy": false
+      }
+    }
+  ]
+}

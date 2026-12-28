@@ -1,0 +1,8 @@
+{
+  "model": "share_command",
+  "fields": {
+    "in.cli": "enum[\"typescript\",\"dotnet\",\"go\"]",
+    "out.documented": "bool",
+    "out.known": "bool"
+  }
+}

@@ -1,0 +1,73 @@
+{
+  "id": "P-cada-demonstracao-vira-imagem.F-share-the-review-in-the-chat",
+  "slug": "cada-demonstracao-vira-imagem",
+  "name": "Cada demonstração vira imagem",
+  "description": "Com um navegador instalado, cada tipo de demonstração é desenhado numa imagem; a captura de tela não é redesenhada e a gravação ganha um quadro por lado.",
+  "intent": "P-review-from-the-chat.I-01",
+  "model": "share_document",
+  "subject": "share_document",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "var": "in.browser"
+    },
+    "ensures": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "out.drawn"
+        },
+        {
+          "op": "ite",
+          "args": [
+            {
+              "op": "eq",
+              "args": [
+                {
+                  "var": "in.kind"
+                },
+                {
+                  "const": "screenshot"
+                }
+              ]
+            },
+            {
+              "const": 0
+            },
+            {
+              "op": "ite",
+              "args": [
+                {
+                  "op": "eq",
+                  "args": [
+                    {
+                      "var": "in.kind"
+                    },
+                    {
+                      "const": "recording"
+                    }
+                  ]
+                },
+                {
+                  "const": 2
+                },
+                {
+                  "const": 1
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "Sem navegador instalado, o documento sai sem as imagens desenhadas e diz por quê",
+    "as demonstrações em imagens que o leitor abre e fecha"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

@@ -249,7 +249,7 @@ test("a new proposal opens in the review UI once; another command does not open 
     const url = `http://127.0.0.1:${ui.port}/#/proposals/P-shipping-fee`;
     assert.match(first.hookSpecificOutput.additionalContext, new RegExp(`^Lastro started the review UI for P-shipping-fee: ${url.replace(/[.?*+^$()[\]{}|/\\]/g, "\\$&")}`));
     assert.match(first.hookSpecificOutput.additionalContext, /browser built into your app/);
-    assert.match(first.hookSpecificOutput.additionalContext, /Do not ask the decisions or the intents in the chat/);
+    assert.match(first.hookSpecificOutput.additionalContext, /The user answers the decisions and the intents in the UI/);
     assert.doesNotMatch(first.hookSpecificOutput.additionalContext, /Show the user this review/);
     assert.match(first.systemMessage, /Review P-shipping-fee in the review UI: http:\/\/127\.0\.0\.1:/);
     // One line on who will be recorded as the reviewer, in the user's message and the agent's.
@@ -430,6 +430,32 @@ test("Stop proves the fixed code: passed, and no block", { skip }, () => {
   assert.match(handle("Stop", { cwd: dir }, codex).systemMessage, /all proofs PASSED/);
 });
 
+test("Stop asks once to update the published document when the passing proofs changed it", { skip }, () => {
+  const dir = specified({ prove: "./shipping.mjs" });
+  const url = "https://docs.example.test/d/1";
+  lastro(dir, "share", "P-shipping-fee", "--at", url);
+  const out = handle("Stop", { cwd: dir }, claude);
+  assert.equal(out.decision, "block");
+  assert.match(out.reason, /the proofs passed\. .*update the same document, at https:\/\/docs\.example\.test\/d\/1,/);
+  assert.equal(handle("Stop", { cwd: dir }, claude).decision, undefined, "asked once");
+});
+
+test("updating the document keeps the time an intent was posted, so an earlier answer still counts", { skip }, async () => {
+  const { markPosted } = await import("../scripts/chat.mjs");
+  const { readState } = await import("../scripts/lib.mjs");
+  const dir = specified({});
+  const ws = loadWorkspace(dir);
+  const i = (n, description) => ({ id: `P-x.I-0${n}`, name: "n", description, status: "proposed", approvals: [] });
+  const post = (second) => markPosted(ws, { session_id: "s" }, { id: "P-x", intents: [i(1, "same"), i(2, second)] }, true);
+  post("a");
+  const was = readState(ws).posted;
+  Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 5);
+  post("b");
+  const now = readState(ws).posted;
+  assert.equal(now["P-x.I-01"].at, was["P-x.I-01"].at);
+  assert.ok(now["P-x.I-02"].at > was["P-x.I-02"].at);
+});
+
 test("an amended intent withdraws the approval and gates the code again", { skip }, () => {
   const dir = specified({ prove: "./shipping.mjs" });
   lastro(dir, "review", "P-shipping-fee", "--as", "ana", "amend", "I-03", "A non-member order under 100 pays a shipping fee of exactly 20.");
@@ -499,7 +525,7 @@ test("the review reads one item per line, grouped by feature, with the quote eac
   const out = handle("PostToolUse", { cwd: dir, tool_name: "Bash", tool_input: { command: "lastro status" } }, claude);
   assert.ok(out.hookSpecificOutput.additionalContext.includes(review));
   // Then one line on who will be recorded as the reviewer.
-  assert.ok(out.hookSpecificOutput.additionalContext.endsWith(`${review}\n\n${reviewerLine(loadWorkspace(dir))}`));
+  assert.ok(out.hookSpecificOutput.additionalContext.includes(`${review}\n\n${reviewerLine(loadWorkspace(dir))}\n\n`));
 
   lastro(dir, "review", "P-shipping-fee", "--as", "ana", "answer", "D1", "1");
   lastro(dir, "review", "P-shipping-fee", "--as", "ana", "approve", "I-01");

@@ -1,0 +1,10 @@
+{
+  "model": "chat_answer",
+  "fields": {
+    "in.action": "enum[\"approve\",\"approve-all\",\"reject\",\"answer\"]",
+    "in.phrase": "enum[\"cites\",\"cites-another\",\"everything\",\"praise\"]",
+    "out.quoteKept": "bool",
+    "out.recorded": "bool",
+    "out.served": "bool"
+  }
+}

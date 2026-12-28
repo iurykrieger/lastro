@@ -17,6 +17,7 @@ import {
   runCli,
   classify,
   editedPaths,
+  evidenceDue,
   isLastroCommand,
   installedVersion,
   isReviewCommand,
@@ -36,6 +37,7 @@ import {
   snapshot,
   writeState,
 } from "./lib.mjs";
+import { SHELL_TOOLS, answerRule, answeredInChat, citeRule, documentDue, documentLine, markPosted, recordMessage } from "./chat.mjs";
 
 const AGENT_NAMES = /--as\s+["']?(claude|codex|agent|assistant|ai|bot)\b/i;
 
@@ -99,9 +101,12 @@ export function gateReason(ws, s, paths) {
  * `lastro propose` on that file names the proposal `P-<slug>`. An earlier proposal is never overwritten: a taken slug
  * gets a number after it, unless it is a draft, which the plan updates.
  */
+/** Whether a tool's answer says its command was stopped or exited with an error. */
+const failed = (r) => !!r && (!!r.interrupted || (typeof r.exit_code === "number" && r.exit_code !== 0) || (typeof r.exitCode === "number" && r.exitCode !== 0));
+
 /** The pull request a `gh pr create` printed, when it succeeded: its url on stdout. */
 export function prCreated(response) {
-  if (!response || response.interrupted || (typeof response.exit_code === "number" && response.exit_code !== 0) || (typeof response.exitCode === "number" && response.exitCode !== 0)) return undefined;
+  if (!response || failed(response)) return undefined;
   const out = typeof response === "string" ? response : [response.stdout, response.output, response.aggregated_output].filter((x) => typeof x === "string").join("\n");
   return out.match(/https:\/\/\S+\/pull\/\d+/)?.[0];
 }
@@ -253,22 +258,28 @@ export function reviewerLine(ws) {
   return `Reviewer: ${who} (from ${SOURCES[r.body.source] ?? r.body.source}); each answer is recorded as theirs.`;
 }
 
+/** Prints the review as text, for a chat without images. */
+const REVIEW_TEXT = `node "${fileURLToPath(import.meta.url).replace(/\\/g, "/")}" review`;
+
 /** The review in the chat: when the review UI is off (`"ui": false`) or cannot start. */
 function chatReview(ws, input, s, line, uiError) {
   const key = proposalKey(s);
+  const post = documentLine(ws, s.proposal, REVIEW_TEXT);
   const why = uiError ? `\n\n(The review UI could not start: ${uiError}. The review goes through the chat instead.)` : "";
   if (seen(ws, input).review === key) {
     // The same proposal, one more answer recorded: a one-line update, not the whole review again.
     remember(ws, input, { line });
-    return { systemMessage: renderBoard(s), hookSpecificOutput: { hookEventName: "PostToolUse", additionalContext: `${line}.` } };
+    return { systemMessage: renderBoard(s), hookSpecificOutput: { hookEventName: "PostToolUse", additionalContext: post ? `${line}.\n${post}` : `${line}.` } };
   }
   // A new or re-extracted proposal: the review goes to the user as the plugin renders it, once.
   remember(ws, input, { line, review: key });
+  // Shown as text: an answer from now on is about this version. The document still to publish stays so.
+  markPosted(ws, input, s.proposal, false);
   return {
     systemMessage: uiError ? `${renderBoard(s)}\n\nThe review UI could not start: ${uiError}` : renderBoard(s),
     hookSpecificOutput: {
       hookEventName: "PostToolUse",
-      additionalContext: `Show the user this review exactly as written (Markdown), then ask for the open decisions and each intent:\n\n${renderReview(s)}\n\n${reviewerLine(ws)}${why}`,
+      additionalContext: `Show the user this review exactly as written (Markdown), then ask for the open decisions and each intent:\n\n${renderReview(s)}\n\n${reviewerLine(ws)}${why}\n\n${[post, answerRule(ws, s.proposal.id), citeRule(ws, s.proposal.id)].filter(Boolean).join("\n")}`,
     },
   };
 }
@@ -295,12 +306,14 @@ export function handle(event, input, env = process.env) {
         `At most keep the idea as a draft (\`${ws.config.cli} draft docs/proposals/P-<slug>.md\`): prose only, which you update as the discussion moves.`,
         "A draft asks for no review and makes nobody wait: never open the review UI or wait for the user on one.",
         `Run \`${ws.config.cli} propose\` only once the plan is formal (the user settled it, or you leave plan mode); while its pull requests are not merged, later changes amend that same proposal.`,
+        citeRule(ws),
         "",
         renderBoard(s),
       ].join("\n");
       return { ...(stale ? { systemMessage: stale } : {}), hookSpecificOutput: { hookEventName: event, additionalContext: context } };
     }
     case "UserPromptSubmit": {
+      recordMessage(ws, input);
       // Every prompt stays in the conversation, so this adds one short line, and only when the board moved since the
       // agent last saw it in this session.
       const line = renderLine(snapshot(ws));
@@ -312,11 +325,13 @@ export function handle(event, input, env = process.env) {
 
     case "PreToolUse": {
       const tool = input.tool_name ?? "";
-      if (tool === "Bash" || tool === "exec_command" || tool === "shell") {
+      if (SHELL_TOOLS.includes(tool)) {
         const cmd = String(input.tool_input?.command ?? "");
         if (!isReviewCommand(cmd)) return {};
         if (AGENT_NAMES.test(cmd)) return denyTool("An agent cannot review its own proposal: `--as` must name the person who reviewed it.");
-        // The review is the user's: in Claude Code the permission prompt is that click. Codex asks per its approval policy.
+        // The review is the user's: in Claude Code the permission prompt is that click, unless this conversation already
+        // received the answer it records. Codex asks per its approval policy.
+        if (harness === "claude" && answeredInChat(ws, input, cmd, readProposal)) return { hookSpecificOutput: { hookEventName: "PreToolUse", permissionDecision: "allow", permissionDecisionReason: "Lastro: this answer is in a message this conversation received after the current version was posted." } };
         return harness === "claude" ? ask(`Lastro review: this records YOUR review of the intents (like approving a pull request). Allow only if you made this call.\n${cmd}`) : {};
       }
       const paths = editedPaths(input.tool_input);
@@ -360,7 +375,7 @@ export function handle(event, input, env = process.env) {
         // Codex's step list: a reminder that the plan goes through Lastro before the first edit.
         return { hookSpecificOutput: { hookEventName: "PostToolUse", additionalContext: `Lastro: before the first source edit of this plan, write the change as prose in docs/proposals/P-<slug>.md, run \`${ws.config.cli} propose\` on it, and start the user's review (lastro \`propose\` skill).` } };
       }
-      if (tool === "Bash" || tool === "exec_command" || tool === "shell") {
+      if (SHELL_TOOLS.includes(tool)) {
         const command = String(input.tool_input?.command ?? "");
         // D1: a pull request `gh pr create` opened is linked to the current proposal.
         if (/\bgh\s+pr\s+create\b/.test(command)) {
@@ -373,8 +388,18 @@ export function handle(event, input, env = process.env) {
         }
         if (!isLastroCommand(command)) return {};
         const s = snapshot(ws);
+        // The document was just written: what is published from now on is this version.
+        const shared = /\bshare\b/.test(command) && !/--(intents|at)\b/.test(command) && !failed(input.tool_response) ? command.match(/\bP-[a-z0-9-]+/)?.[0] : undefined;
+        if (shared && readProposal(ws, shared)) markPosted(ws, input, readProposal(ws, shared), true);
         // systemMessage is shown to the user only; additionalContext is what costs the agent tokens.
-        if (s.phase !== "review-pending") return { systemMessage: renderBoard(s) };
+        if (s.phase !== "review-pending") {
+          // The evidence review is about intents too: the rule goes with it, once per session.
+          const due = s.phase === "passed" ? evidenceDue(s.proposal) : { signoffs: [], unexpected: [], changesRequested: [] };
+          const cite = [...due.signoffs, ...due.unexpected, ...due.changesRequested].length > 0 && seen(ws, input).cited !== s.proposal.id;
+          if (cite) remember(ws, input, { cited: s.proposal.id });
+          const context = [cite && nextStep(s), cite && citeRule(ws, s.proposal.id), s.proposal && documentLine(ws, s.proposal, REVIEW_TEXT)].filter(Boolean).join("\n");
+          return { systemMessage: renderBoard(s), ...(context ? { hookSpecificOutput: { hookEventName: "PostToolUse", additionalContext: context } } : {}) };
+        }
         const line = renderLine(s);
         // Something new waits for review (a new proposal, a re-extraction, intents sent back): open it in the review UI.
         const waiting = waitingItems(s.proposal);
@@ -389,7 +414,7 @@ export function handle(event, input, env = process.env) {
           keep(before.mode);
           if (before.mode !== "ui") return chatReview(ws, input, s, line);
           remember(ws, input, { line });
-          return { systemMessage: renderBoard(s), hookSpecificOutput: { hookEventName: "PostToolUse", additionalContext: `${line}. The review is open in the review UI; wait for the user.` } };
+          return { systemMessage: renderBoard(s), hookSpecificOutput: { hookEventName: "PostToolUse", additionalContext: [`${line}. The review is open in the review UI; wait for the user.`, documentLine(ws, s.proposal, REVIEW_TEXT)].filter(Boolean).join("\n") } };
         }
         const ui = startReviewUi(ws, s.proposal.id);
         keep(ui.error ? "chat" : "ui");
@@ -412,9 +437,12 @@ export function handle(event, input, env = process.env) {
               `Lastro started the review UI for ${s.proposal.id}: ${ui.url}`,
               reviewer,
               where,
-              `Then tell the user in one line that the review of ${s.proposal.id} is open in the review UI, with the address, and wait; name the reviewer above in the same line. Do not ask the decisions or the intents in the chat: the user answers them in the UI, which records each one as theirs.`,
+              `Then tell the user in one line that the review of ${s.proposal.id} is open in the review UI, with the address, and wait; name the reviewer above in the same line. The user answers the decisions and the intents in the UI, which records each one as theirs.`,
+              documentLine(ws, s.proposal, REVIEW_TEXT),
+              answerRule(ws, s.proposal.id),
+              citeRule(ws, s.proposal.id),
               `When they say they are done, run \`${ws.config.cli} status ${s.proposal.id}\`: once it is approved, derive the proofs. Until then source edits stay blocked.`,
-            ].join("\n"),
+            ].filter(Boolean).join("\n"),
           },
         };
       }
@@ -438,6 +466,12 @@ export function handle(event, input, env = process.env) {
       s = snapshot(ws, s.proposal.id); // the run just proved: once it passes, the next edit looks at the others again
       if (r.ok) {
         writeState(ws, { ...readState(ws), proposalHash, attempts: 0 });
+        // The run changed what the published document shows: the agent updates it before it stops, asked once.
+        const version = s.proposal?.document && documentDue(ws, s.proposal);
+        if (version && readState(ws).documentAsked !== version) {
+          writeState(ws, { ...readState(ws), documentAsked: version });
+          return { decision: "block", reason: `Lastro: the proofs passed. ${documentLine(ws, s.proposal, REVIEW_TEXT)}`, systemMessage: renderBoard(s) };
+        }
         return { systemMessage: renderBoard(s) };
       }
       // A bootstrap's proofs describe the code as it is: a failure goes to the user's review, never back to the code.

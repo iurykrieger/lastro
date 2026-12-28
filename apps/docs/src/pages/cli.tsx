@@ -61,6 +61,13 @@ export function CliOverview() {
                                                 resolve <T> | rewrite <F> <after> | recombine <F> [instructions]
                                                 after the proof run: signoff <I> [<screenshot>..] | request-changes <I> <note>
                                                 accept <U> | reference <screenshot>
+                                                --said "<phrase>": the reviewer answered in the chat; their exact
+                                                words, which must cite the intent or the decision, or approve everything
+  share <P> [--intents I-05,I-07 | --at <url>]  the proposal as one Markdown document to publish, with its images: where it is,
+                                                the open decisions and every intent with its demonstrations (drawn with an
+                                                installed Chrome, Edge or Chromium), its proofs and its link. --at records where it
+                                                was published, to update it there. --intents gives the summary of those intents
+                                                instead. LASTRO_REVIEW_URL is the review app's address outside this computer
   demonstrate <P> [--intents I-05,I-07] [--setup] [--skip I-05,..]
                                                 ask the calling agent (always by handoff) to build each intent's
                                                 demonstrations and each feature's global one under
@@ -250,6 +257,44 @@ $ lastro review P-shipping-fee --as ana recombine F-charge-shipping "keep the wo
         After the proof run, four more actions settle the <A to="runtime/evidence">before and after evidence</A>: <C>signoff</C> an intent beyond proof (naming
         the after screenshots that become references), <C>request-changes</C> on it, <C>accept</C> an unexpected change (<C>U1</C>...), and make one screenshot
         a <C>reference</C>. Until every sign-off and acceptance is in, the proposal is not proved.
+      </P>
+
+      <P>
+        <C>--said "&lt;phrase&gt;"</C> records an answer the reviewer gave in a chat, with their exact words. It is refused unless the phrase cites the intent or the
+        decision (<C>I-01</C>, "aprova a 1", or its whole name) or, for <C>approve-all</C>, says it approves everything: praise or a loose "ok" approves nothing. The phrase is
+        kept beside the action, and the review app shows it, marked as given in the chat. The CLI does not know who wrote the phrase: whoever runs the
+        command answers for it, and the <A to="plugins/agents">agent plugin</A> checks that the conversation received it.
+      </P>
+      <Code lang="bash" code={`$ lastro review P-shipping-fee --as ana approve I-01 --said "aprovo a I-01"`} />
+
+      <H2>share</H2>
+      <P>
+        Writes the proposal as one document to publish, for any agent, script or CI: Lastro publishes nothing itself. The document is Markdown: where the proposal
+        is, the open decisions with their options, and every intent, in any state, with what it changes before and after, the proofs it replaces, its
+        demonstrations and, once they are derived, its own proofs with their result: ✅ passed, ❌ failed, ⚠️ not run yet, or not on this machine. The title of each intent is the link that opens it in the review app.
+      </P>
+      <Code
+        lang="bash"
+        code={`$ lastro share P-shipping-fee                         # .lastro/share/P-shipping-fee/proposal.md and its images
+$ lastro share P-shipping-fee --at https://docs.example.com/d/1   # where you published it
+$ lastro share P-shipping-fee --intents I-01,I-02     # only the summary of these, in any state`}
+      />
+      <P>
+        A proposal has one document. <C>--at</C> records where it was published, and <C>share</C> gives that address back in <C>published</C>: when the proposal
+        changes, run <C>share</C> again and update the document there.
+      </P>
+      <P>
+        Each demonstration is one line the reader opens and closes. Inside, the review app draws it as an image as wide as a phone, before and after, with no
+        buttons. A screenshot goes as its original files, and a recording as its video files with one frame of each side. A content too long is cut, and
+        the image says so. The images need a Chrome, Edge or Chromium already installed (<C>LASTRO_CHROME</C> names another one); Lastro installs none.
+        Without one, the document still comes with its text, links and original files, and it and <C>note</C> say why the images are missing. Everything is written
+        under <C>.lastro/share/&lt;P&gt;/</C> (out of git), and <C>files</C> lists the images and videos the document uses.
+      </P>
+      <P>
+        A link opens its intent in the review app: on the repository's persistent server when it runs, else on the one <C>lastro ui</C> starts. It is this
+        computer's address, and the top of the document says it opens only there. When you already reach that server from other devices, through a private network for example,
+        set <C>LASTRO_REVIEW_URL</C> to that address on this machine and the links use it. Lastro creates no network and still listens only on <C>127.0.0.1</C>.
+        <C>lastro-go share</C> and the .NET CLI run this command through Node.js, as <C>ui</C> does.
       </P>
 
       <H2>demonstrate</H2>

@@ -1,0 +1,231 @@
+{
+  "model": "share_document_state",
+  "subject": "share_document_state",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "decision": false,
+        "proof": "none",
+        "replaces": false
+      },
+      "after": {
+        "documents": 1,
+        "situation": true,
+        "result": "absent",
+        "decisionShown": false,
+        "replacedShown": false
+      }
+    },
+    {
+      "input": {
+        "decision": false,
+        "proof": "none",
+        "replaces": true
+      },
+      "after": {
+        "documents": 1,
+        "situation": true,
+        "result": "absent",
+        "decisionShown": false,
+        "replacedShown": true
+      }
+    },
+    {
+      "input": {
+        "decision": false,
+        "proof": "derived",
+        "replaces": false
+      },
+      "after": {
+        "documents": 1,
+        "situation": true,
+        "result": "waiting",
+        "decisionShown": false,
+        "replacedShown": false
+      }
+    },
+    {
+      "input": {
+        "decision": false,
+        "proof": "derived",
+        "replaces": true
+      },
+      "after": {
+        "documents": 1,
+        "situation": true,
+        "result": "waiting",
+        "decisionShown": false,
+        "replacedShown": true
+      }
+    },
+    {
+      "input": {
+        "decision": false,
+        "proof": "passed",
+        "replaces": false
+      },
+      "after": {
+        "documents": 1,
+        "situation": true,
+        "result": "passed",
+        "decisionShown": false,
+        "replacedShown": false
+      }
+    },
+    {
+      "input": {
+        "decision": false,
+        "proof": "passed",
+        "replaces": true
+      },
+      "after": {
+        "documents": 1,
+        "situation": true,
+        "result": "passed",
+        "decisionShown": false,
+        "replacedShown": true
+      }
+    },
+    {
+      "input": {
+        "decision": false,
+        "proof": "failed",
+        "replaces": false
+      },
+      "after": {
+        "documents": 1,
+        "situation": true,
+        "result": "failed",
+        "decisionShown": false,
+        "replacedShown": false
+      }
+    },
+    {
+      "input": {
+        "decision": false,
+        "proof": "failed",
+        "replaces": true
+      },
+      "after": {
+        "documents": 1,
+        "situation": true,
+        "result": "failed",
+        "decisionShown": false,
+        "replacedShown": true
+      }
+    },
+    {
+      "input": {
+        "decision": true,
+        "proof": "none",
+        "replaces": false
+      },
+      "after": {
+        "documents": 1,
+        "situation": true,
+        "result": "absent",
+        "decisionShown": true,
+        "replacedShown": false
+      }
+    },
+    {
+      "input": {
+        "decision": true,
+        "proof": "none",
+        "replaces": true
+      },
+      "after": {
+        "documents": 1,
+        "situation": true,
+        "result": "absent",
+        "decisionShown": true,
+        "replacedShown": true
+      }
+    },
+    {
+      "input": {
+        "decision": true,
+        "proof": "derived",
+        "replaces": false
+      },
+      "after": {
+        "documents": 1,
+        "situation": true,
+        "result": "waiting",
+        "decisionShown": true,
+        "replacedShown": false
+      }
+    },
+    {
+      "input": {
+        "decision": true,
+        "proof": "derived",
+        "replaces": true
+      },
+      "after": {
+        "documents": 1,
+        "situation": true,
+        "result": "waiting",
+        "decisionShown": true,
+        "replacedShown": true
+      }
+    },
+    {
+      "input": {
+        "decision": true,
+        "proof": "passed",
+        "replaces": false
+      },
+      "after": {
+        "documents": 1,
+        "situation": true,
+        "result": "passed",
+        "decisionShown": true,
+        "replacedShown": false
+      }
+    },
+    {
+      "input": {
+        "decision": true,
+        "proof": "passed",
+        "replaces": true
+      },
+      "after": {
+        "documents": 1,
+        "situation": true,
+        "result": "passed",
+        "decisionShown": true,
+        "replacedShown": true
+      }
+    },
+    {
+      "input": {
+        "decision": true,
+        "proof": "failed",
+        "replaces": false
+      },
+      "after": {
+        "documents": 1,
+        "situation": true,
+        "result": "failed",
+        "decisionShown": true,
+        "replacedShown": false
+      }
+    },
+    {
+      "input": {
+        "decision": true,
+        "proof": "failed",
+        "replaces": true
+      },
+      "after": {
+        "documents": 1,
+        "situation": true,
+        "result": "failed",
+        "decisionShown": true,
+        "replacedShown": true
+      }
+    }
+  ]
+}

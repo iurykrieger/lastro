@@ -2,14 +2,15 @@
 // time, and a pair in which nothing changed is reused, as subjects Lastro can prove. Each export takes a model's inputs
 // (docs/models/M-<name>.json) and runs the real SDK and CLIs (dist/, so build it first with `npm run build -w lastro`)
 // on a throwaway workspace whose code notes every run in a log.
+import { execFile } from "node:child_process";
 import { appendFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import * as Lastro from "../dist/src/index.js";
 import { main } from "../dist/src/cli.js";
 import { resolveJobs } from "../dist/src/pairs.js";
 import { openWorkspace } from "../dist/src/workspace.js";
-import { REPO } from "./toolchain.mjs";
+import { REPO, otherCli, runTool, setupError } from "./toolchain.mjs";
 
 const op = (o, ...args) => ({ op: o, args });
 const v = (name) => ({ var: name });
@@ -179,7 +180,7 @@ export async function jobsConfig({ value }) {
 // ---------------------------------------------------------------------------
 
 /** An approved proposal that changes the checkout, with one proof on the pair a. */
-function proposal(ws) {
+function proposal(ws, subject = "a") {
   const features = ws.features();
   let p = Lastro.proposalFromExtraction(
     { id: "P-change", prose: "Change the checkout.", submittedBy: "ana", features, policy: { approvals: 1, submitterCanApprove: true } },
@@ -190,7 +191,7 @@ function proposal(ws) {
     },
   );
   p = Lastro.approveProposal(Lastro.reviewProposal(p, "bruno").approveAll().done(), features);
-  p.proofs = [proofOf("P-new.F-checkout", { intent: p.intents[0].id, model: "a", subject: "a", status: "pending", check: clause(Y, POSITIVE) })];
+  p.proofs = [proofOf("P-new.F-checkout", { intent: p.intents[0].id, model: "a", subject, status: "pending", check: clause(Y, POSITIVE) })];
   ws.writeProposal(p);
   return p.id;
 }
@@ -259,4 +260,108 @@ export async function applyReused({ level, reused }) {
   });
 }
 
-export const speedParity = () => { throw new Error("not written yet"); };
+// ---------------------------------------------------------------------------
+// The Go and .NET CLIs do the same
+// ---------------------------------------------------------------------------
+
+/** The code the three CLIs prove, as a module and as a program that answers in JSON lines (Go's --cmd). SpeedExample.cs is the same code in .NET. */
+const TOY = `import { appendFileSync, readFileSync } from "node:fs";
+import { createInterface } from "node:readline";
+import { pathToFileURL } from "node:url";
+const LOG = process.env.SPEED_LOG;
+const note = (e) => appendFileSync(LOG, JSON.stringify(e) + "\\n");
+const count = (what) => { const t = readFileSync(LOG, "utf8"); return t.slice(0, t.lastIndexOf("\\n") + 1).split("\\n").filter(Boolean).filter((l) => JSON.parse(l).what === what).length; };
+export async function toy({ x }) {
+  note({ what: "start", name: x, pid: process.pid });
+  for (const until = Date.now() + Number(process.env.SPEED_WAIT || 0); Date.now() < until && !count("met"); await new Promise((r) => setTimeout(r, 10)))
+    if (count("start") - count("end") > 1) { note({ what: "met" }); break; }
+  note({ what: "end", name: x, pid: process.pid });
+  return { y: process.env.SPEED_MODE !== "violated" || x !== 0 };
+}
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href)
+  for await (const line of createInterface({ input: process.stdin })) console.log(JSON.stringify(await toy(JSON.parse(line))));
+`;
+
+let testDll;
+/** The .NET test assembly, which has SpeedExample; built when it is missing. */
+function dotnetToy() {
+  if (testDll) return testDll;
+  const project = join(REPO, "sdks", "dotnet", "tests", "Lastro.Tests");
+  const dll = join(project, "bin", "Debug", "net8.0", "Lastro.Tests.dll");
+  if (!existsSync(dll)) runTool("dotnet", ["build", project]);
+  return (testDll = dll);
+}
+
+/** Runs one case with a CLI and gives what a person sees of it, without dates and paths. */
+async function speedCase(sdk, which) {
+  const [exe, pre] = sdk === "ts" ? [process.execPath, [join(REPO, "sdks", "typescript", "dist", "src", "cli.js")]] : otherCli(sdk);
+  const code = sdk === "dotnet" ? [dotnetToy(), "--export", "Lastro.Tests.SpeedExample.Toy"] : sdk === "go" ? ["--cmd", "node src/toy.mjs"] : [];
+  const root = mkdtempSync(join(tmpdir(), "lastro-speed-"));
+  try {
+    const dir = join(root, ".lastro");
+    mkdirSync(join(root, "src"));
+    writeFileSync(join(root, "src", "toy.mjs"), TOY);
+    writeFileSync(join(root, "src", "rules.txt"), "one\n");
+    if ((await main(["init", "--dir", dir, "--llm", "handoff"])).code !== 0) throw new Error("init failed");
+    if (which === "bad-config") writeFileSync(join(root, ".lastro.yaml"), "proofs:\n  jobs: 1.5\n");
+    const ws = openWorkspace(dir);
+    // Each model has inputs of its own: the same code at the same input would run only once for the three.
+    const names = ["a", "b", "c"];
+    if (which !== "bad-config") {
+      const models = Object.fromEntries(names.map((n, i) => [n, { ...MODEL(n), inputs: { x: { type: "int", min: i * 10, max: i * 10 + 1 } } }]));
+      const ref = { module: "./src/toy.mjs", export: "toy", ...(which === "no-sources" ? {} : { sources: ["src/**"] }), ...(which === "exclusive" ? { exclusive: true } : {}) };
+      ws.writeConfig({ models, subjects: { toy: ref } });
+      ws.writeFeature(feature(names.map((n) => proofOf(`P-${n}.F-checkout`, { model: n }))));
+    }
+    const log = join(root, "log.jsonl");
+    const run = async (args, env = {}) => {
+      writeFileSync(log, "");
+      const needsCode = args[0] !== "apply";
+      const began = new Date().toISOString();
+      const r = await new Promise((done, fail) =>
+        execFile(exe, [...pre, ...args, ...(needsCode ? code : []), "--dir", dir], { cwd: root, encoding: "utf8", env: { ...process.env, SPEED_LOG: log, ...env, PATH: `${dirname(process.execPath)}${process.platform === "win32" ? ";" : ":"}${process.env.PATH}` } },
+          (e, stdout, stderr) => (e && typeof e.code !== "number" ? fail(e.code === "ENOENT" ? setupError(`${exe} is not on PATH`) : e) : done({ code: e ? e.code : 0, stdout, stderr }))));
+      let body;
+      try {
+        body = JSON.parse(r.stdout);
+      } catch {
+        throw new Error(`${sdk} ${args.join(" ")} answered no JSON: ${r.stdout}${r.stderr}`);
+      }
+      let on = 0;
+      let most = 0;
+      const events = readFileSync(log, "utf8").split("\n").filter(Boolean).map((l) => JSON.parse(l));
+      for (const e of events) most = Math.max(most, (on += e.what === "start" ? 1 : e.what === "end" ? -1 : 0));
+      const { status, error, problems, failures, notRun, regressions, reused } = body;
+      return {
+        code: r.code, status, error, problems, failures, notRun, regressions,
+        // Without the wait, whether two runs met depends on the machine.
+        ...(env.SPEED_WAIT ? { together: most > 1 } : {}),
+        runs: events.filter((e) => e.what === "start").length,
+        reused: reused?.map((x) => ({ proof: x.proof, earlier: /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}Z$/.test(x.at) && x.at < began })),
+      };
+    };
+    const receipt = (id) => readFileSync(join(dir, "proposals", `${id}.receipt.md`), "utf8").split("\n").filter((l) => l.includes("reused")).map((l) => l.replace(/\d{4}-[\d-]+T[\d:.]+Z/, "<date>"));
+    // One after the other, no wait is needed; at the same time, long enough for the processes to start on a busy machine.
+    if (which === "jobs") return [await run(["regress", "--jobs", "3"], { SPEED_WAIT: "20000", SPEED_MODE: "violated" }), await run(["regress", "--jobs", "1"], { SPEED_WAIT: "50" })];
+    if (which === "exclusive") return [await run(["regress", "--jobs", "3"], { SPEED_WAIT: "50" })];
+    if (which === "bad-jobs") return [await run(["regress", "--jobs", "1.5"]), await run(["regress", "--jobs", "0"])];
+    if (which === "bad-config") return [await run(["regress"])];
+    if (which === "apply-reused") {
+      const id = proposal(ws, "toy");
+      return [await run(["prove", id]), await run(["prove", id]), receipt(id), await run(["apply", id])];
+    }
+    const first = await run(["regress"]);
+    if (which === "changed") writeFileSync(join(root, "src", "rules.txt"), "two\n");
+    return [first, await run(["regress", ...(which === "fresh" ? ["--fresh"] : [])])];
+  } finally {
+    rmSync(root, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
+  }
+}
+
+const typescript = new Map();
+export async function speedParity({ sdk, case: which }) {
+  if (!typescript.has(which)) typescript.set(which, JSON.stringify(await speedCase("ts", which)));
+  const theirs = JSON.stringify(await speedCase(sdk, which));
+  if (process.env.SPEED_SHOW && theirs !== typescript.get(which)) console.error(`${which}\n  ts  ${typescript.get(which)}\n  ${sdk} ${theirs}`);
+  return { same: theirs === typescript.get(which) };
+}

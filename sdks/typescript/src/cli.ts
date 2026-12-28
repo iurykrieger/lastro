@@ -575,7 +575,9 @@ async function run(argv: string[], emit?: Emit): Promise<{ code: number; body: R
         if (model) cfg.models[model.name] = model;
         if (args.flags.subject && model) {
           const [module, exp] = args.flags.subject.split("#");
-          cfg.subjects[args.flags["subject-name"] ?? model.name] = { module: module!, ...(exp ? { export: exp } : {}) };
+          const name = args.flags["subject-name"] ?? model.name;
+          const { sources, exclusive } = cfg.subjects[name] ?? {};
+          cfg.subjects[name] = { module: module!, ...(exp ? { export: exp } : {}), ...(sources ? { sources } : {}), ...(exclusive !== undefined ? { exclusive } : {}) };
         }
         let language: string | undefined;
         if (args.flags.language !== undefined) {

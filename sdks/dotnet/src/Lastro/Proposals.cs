@@ -285,6 +285,8 @@ public sealed class ProofOutcome
     public bool Passed { get; set; }
     public ProofCounterexample? Counterexample { get; set; }
     public string? Note { get; set; }
+    /// <summary>When the run this result was reused from happened (ISO 8601); null when the proof ran now.</summary>
+    public string? ReusedFrom { get; set; }
 }
 
 /// <summary>The result of proving a proposal (or of <c>regress</c>).</summary>
@@ -388,7 +390,15 @@ public sealed record ProofSetup(IReadOnlyDictionary<string, Model> Models, IRead
 
 /// <summary>The code under proof by subject name, the models, and optionally the Rust prover.</summary>
 public sealed record RunOptions(IReadOnlyDictionary<string, Subject> Subjects, IReadOnlyDictionary<string, Model> Models, IRustProver? Rust = null, VerifyOptions? Verify = null,
-    IReadOnlyDictionary<string, MachineModel>? Machines = null, IDriveRunner? Drive = null);
+    IReadOnlyDictionary<string, MachineModel>? Machines = null, IDriveRunner? Drive = null)
+{
+    /// <summary>How many pairs of model and subject run at once; with more than 1, the subjects are called by several at the same time.</summary>
+    public int Jobs { get; init; } = 1;
+    /// <summary>The subjects that run alone, with no other at the same time.</summary>
+    public IReadOnlySet<string>? Exclusive { get; init; }
+    /// <summary>Gives back the results of the pairs in which nothing changed.</summary>
+    public IPairReuse? Reuse { get; init; }
+}
 
 /// <summary>The result of <c>Proposals.Apply</c>.</summary>
 /// <summary>An applied proposal; <paramref name="Unpassed"/> are the proofs, new and regression, that had not passed (only under warn or none).</summary>

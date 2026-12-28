@@ -17,6 +17,9 @@ public sealed class ConfigException(string message) : Exception(message);
 public static class ProjectConfig
 {
     public const string File = ".lastro.yaml";
+    /// <summary>What a number of jobs accepts, in <c>proofs.jobs</c> and <c>--jobs</c>.</summary>
+    public const string JobsAccepts = "a whole number of 1 or more";
+
     public static readonly IReadOnlyList<string> EnforcementLevels = ["required", "warn", "none"];
 
     private sealed record Line(int N, int Indent, string Text);
@@ -260,12 +263,20 @@ public static class ProjectConfig
                 }
                 case "proofs":
                 {
-                    var p = Section("proofs", v, ["enforcement"]);
+                    var p = Section("proofs", v, ["enforcement", "jobs"]);
                     var o = new JsonObject();
                     if (p["enforcement"] is { } e)
                     {
                         if (e is not JsonValue ev || !ev.TryGetValue<string>(out var level) || !EnforcementLevels.Contains(level)) throw Invalid("proofs.enforcement", string.Join(", ", EnforcementLevels), e);
                         o["enforcement"] = level;
+                    }
+                    if (p["jobs"] is { } j)
+                    {
+                        long n;
+                        try { n = Int("proofs.jobs", j); }
+                        catch (ConfigException) { n = 0; }
+                        if (n < 1) throw Invalid("proofs.jobs", JobsAccepts, j);
+                        o["jobs"] = n;
                     }
                     c["proofs"] = o;
                     break;

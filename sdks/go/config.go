@@ -16,6 +16,9 @@ import (
 // ConfigFile is the project's configuration file, at the repository root.
 const ConfigFile = ".lastro.yaml"
 
+// JobsAccepts is what a number of jobs accepts, in proofs.jobs and --jobs.
+const JobsAccepts = "a whole number of 1 or more"
+
 // EnforcementLevels are the values of proofs.enforcement, the first the default.
 var EnforcementLevels = []string{"required", "warn", "none"}
 
@@ -376,12 +379,14 @@ type ProjectConfig struct {
 	SubmitterCanApprove *bool
 	HasReview           bool
 	Enforcement         *string
-	Docs, Guides        *string
-	Drivers             *YamlMap
-	SmtCommand          *string
-	SmtTimeoutMs        *int
-	HasSmt              bool
-	Plugin              *PluginOptions
+	// Jobs is proofs.jobs: how many pairs of model and subject run at once.
+	Jobs         *int
+	Docs, Guides *string
+	Drivers      *YamlMap
+	SmtCommand   *string
+	SmtTimeoutMs *int
+	HasSmt       bool
+	Plugin       *PluginOptions
 }
 
 // Policy is the review policy the configuration gives: approvals at least 1, the submitter counting by default.
@@ -522,7 +527,7 @@ func ReadProjectConfig(text string) (ProjectConfig, []string, error) {
 				}
 			}
 		case "proofs":
-			p, err := section("proofs", v, []string{"enforcement"})
+			p, err := section("proofs", v, []string{"enforcement", "jobs"})
 			if err != nil {
 				return c, nil, err
 			}
@@ -532,6 +537,13 @@ func ReadProjectConfig(text string) (ProjectConfig, []string, error) {
 					return c, nil, invalidConfig("proofs.enforcement", strings.Join(EnforcementLevels, ", "), x)
 				}
 				c.Enforcement = &s
+			}
+			if x := p.Vals["jobs"]; x != nil {
+				n, err := integer("proofs.jobs", x)
+				if err != nil || *n < 1 {
+					return c, nil, invalidConfig("proofs.jobs", JobsAccepts, x)
+				}
+				c.Jobs = n
 			}
 		case "docs":
 			if c.Docs, err = str("docs", v); err != nil {

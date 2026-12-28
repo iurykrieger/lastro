@@ -354,16 +354,25 @@ public static partial class Proposals
     /// <summary>The proofs, of any role, that could not run on this machine.</summary>
     private static List<string> NotRunOf(IEnumerable<ProofOutcome> outcomes) => outcomes.Where(x => x.Verdict == "not-run").Select(x => x.Proof).ToList();
 
-    /// <summary>Runs proofs grouped by (model, subject) on the engine, and on the Rust prover when given.</summary>
+    /// <summary>
+    /// Runs proofs, grouped in pairs of model and subject, on the engine, and on the Rust prover when given. The code runs
+    /// once per distinct input, and that table serves every clause, every scenario and the Rust prover. The order of the
+    /// outcomes is the order of the proofs, wherever and whenever each pair ran.
+    /// </summary>
     public static async Task<(List<ProofOutcome> Outcomes, bool? EnginesAgree)> RunProofsAsync(IReadOnlyList<(ProofEntry Proof, string Role)> proofs, RunOptions o)
     {
+        o = WithTables(o);
         var outcomes = new List<ProofOutcome>();
         bool? agree = null;
         var role = new Dictionary<string, string>(StringComparer.Ordinal);
         foreach (var (pr, r) in proofs) role[pr.Id] = r;
-        var runnable = new List<ProofEntry>();
-        var machines = new Dictionary<string, List<ProofEntry>>(StringComparer.Ordinal);
-        var machineKeys = new List<string>();
+        var pairs = new List<ProofPair>();
+        void Add(ProofEntry pr)
+        {
+            var pair = pairs.FirstOrDefault(x => x.Model == pr.Model && x.Subject == pr.Subject);
+            if (pair is null) pairs.Add(pair = new ProofPair(pr.Model, pr.Subject, []));
+            pair.Proofs.Add(pr);
+        }
         ProofOutcome NotRun(ProofEntry pr, string note) => new() { Proof = pr.Id, Feature = pr.Feature, Intent = pr.Intent, Role = role[pr.Id], Verdict = "not-run", Note = note };
         foreach (var (pr, _) in proofs)
         {
@@ -387,33 +396,18 @@ public static partial class Proposals
             }
             else if (!hasModel) outcomes.Add(NotRun(pr, $"model {pr.Model} is not declared"));
             else if (!o.Subjects.ContainsKey(pr.Subject)) outcomes.Add(NotRun(pr, $"subject {pr.Subject} is not available"));
-            else if (pr.Check.Kind == "machine")
-            {
-                var k = pr.Model + "\0" + pr.Subject;
-                if (!machines.TryGetValue(k, out var list)) { machines[k] = list = []; machineKeys.Add(k); }
-                list.Add(pr);
-            }
-            else if (isMachine) outcomes.Add(NotRun(pr, $"model {pr.Model} is a state machine: its proofs are machine clauses"));
-            else runnable.Add(pr);
+            else if (pr.Check.Kind == "machine" && !isMachine) outcomes.Add(NotRun(pr, $"model {pr.Model} is not a state machine"));
+            else if (isMachine && pr.Check.Kind != "machine") outcomes.Add(NotRun(pr, $"model {pr.Model} is a state machine: its proofs are machine clauses"));
+            else Add(pr);
         }
         // State-machine clauses: every interleaving of the actors, breadth first.
-        foreach (var k in machineKeys)
+        async Task<PairResult> MachinePair(ProofPair pair, MachineModel m)
         {
-            var prs = machines[k];
-            var cut = k.IndexOf('\0');
-            var (modelName, subjectName) = (k[..cut], k[(cut + 1)..]);
-            if (o.Machines?.TryGetValue(modelName, out var m) != true || m is null)
-            {
-                outcomes.AddRange(prs.Select(pr => NotRun(pr, $"model {modelName} is not a state machine")));
-                continue;
-            }
-            var guarded = Guard(o.Subjects[subjectName]);
+            var prs = pair.Proofs;
+            var outcomes = new List<ProofOutcome>();
+            var guarded = Guard(o.Subjects[pair.Subject]);
             var report = await Machines.ExploreAsync(m, StepOf(guarded.Subject), prs.Select(Machines.ClauseOf).ToList()).ConfigureAwait(false);
-            if (guarded.Error is { } se)
-            {
-                outcomes.AddRange(prs.Select(pr => NotRun(pr, $"setup: {se.Message}")));
-                continue;
-            }
+            if (guarded.Error is { } se) return new PairResult([.. prs.Select(pr => NotRun(pr, $"setup: {se.Message}"))]);
             foreach (var r in report.Clauses)
             {
                 var pr = prs.Last(x => x.Id == r.ClauseId);
@@ -427,10 +421,15 @@ public static partial class Proposals
                 oc.Note = string.Join("; ", notes);
                 outcomes.Add(oc);
             }
+            return new PairResult(outcomes);
         }
-        foreach (var (key, plan) in PlansByGroup(runnable, o.Models, x => x.Model + "\0" + x.Subject))
+        async Task<PairResult> ClausePair(ProofPair pair)
         {
-            var guarded = Guard(o.Subjects[key[(key.IndexOf('\0') + 1)..]]);
+            var runnable = pair.Proofs;
+            var outcomes = new List<ProofOutcome>();
+            bool? agree = null;
+            var plan = PlansByGroup(runnable, o.Models, _ => "").Single().Plan;
+            var guarded = Guard(o.Subjects[pair.Subject]);
             var subject = guarded.Subject;
             var artifact = ArtifactFor(plan);
             plan.ArtifactHash = artifact.Hash!;
@@ -439,14 +438,14 @@ public static partial class Proposals
             {
                 // The subject cannot run here: every clause and scenario of the group is not-run, none violated.
                 foreach (var id in plan.Clauses.Select(c => c.Id).Concat(plan.Scenarios.Select(x => x.Id))) outcomes.Add(NotRun(runnable.First(x => x.Id == id), $"setup: {setup.Message}"));
-                continue;
+                return new PairResult(outcomes);
             }
             if (o.Rust is { } rust && plan.Clauses.Count > 0)
             {
                 var table = await RustProver.TabulateAsync(plan.Model, subject).ConfigureAwait(false);
                 var rr = rust.Prove(plan, table);
                 var same = report.Clauses.All(c => rr.Clauses.FirstOrDefault(r => r.ClauseId == c.ClauseId)?.Verdict == c.Verdict);
-                agree = (agree ?? true) && same;
+                agree = same;
             }
             var outputs = plan.Model.Outputs.Keys.ToList();
             foreach (var r in report.Clauses)
@@ -468,6 +467,18 @@ public static partial class Proposals
                     Proof = pr.Id, Feature = pr.Feature, Intent = pr.Intent, Role = role[pr.Id], Verdict = passed ? "evidenced" : "violated", Passed = passed, Note = r.Error,
                     Counterexample = passed ? null : new ProofCounterexample { Input = ProofCounterexample.Of(pr.Check.Input ?? new Env())!, Output = r.Output is { } ro ? ProofCounterexample.Of(Ordered(ro, outputs)) : null },
                 });
+            }
+            return new PairResult(outcomes, agree);
+        }
+        var results = await RunPairsAsync(pairs, o, pair => o.Machines?.TryGetValue(pair.Model, out var m) == true ? MachinePair(pair, m) : ClausePair(pair)).ConfigureAwait(false);
+        foreach (var (pair, r) in pairs.Zip(results))
+        {
+            if (r.EnginesAgree is { } same) agree = (agree ?? true) && same;
+            foreach (var x in r.Outcomes)
+            {
+                var pr = pair.Proofs.First(y => y.Id == x.Proof);
+                (x.Feature, x.Intent, x.Role, x.ReusedFrom) = (pr.Feature, pr.Intent, role[pr.Id], r.ReusedFrom);
+                outcomes.Add(x);
             }
         }
         var order = proofs.Select((x, i) => (x.Proof.Id, i)).GroupBy(x => x.Id).ToDictionary(g => g.Key, g => g.First().i, StringComparer.Ordinal);
@@ -642,6 +653,7 @@ public static partial class Proposals
         if (enforcement == "required")
             foreach (var pr in p.Proofs)
                 if (pr.Status != "passed") problems.Add($"{pr.Id} is {pr.Status}");
+        if (ReusedOf(p.LastRun?.Outcomes ?? []) is { Count: > 0 } reused) problems.Add($"{p.Id}'s last run reused {reused.Count} result(s) from earlier runs: run prove --fresh first");
         var due = DueOf(p);
         foreach (var i in due.ChangesRequested) problems.Add($"{i}: a reviewer requested changes after looking at its snapshots");
         foreach (var i in due.Signoffs) problems.Add($"{i} waits for its sign-off");
@@ -803,7 +815,7 @@ public static partial class Proposals
             foreach (var pr in p.Proofs)
             {
                 var r = Outcome(pr.Id);
-                L.Add($"- **{pr.Id}** {(r is not null ? VerdictMark[r.Verdict] : pr.Status)} — {pr.Description} ({pr.Intent}, {pr.Model}/{pr.Subject})");
+                L.Add($"- **{pr.Id}** {(r is not null ? VerdictMark[r.Verdict] : pr.Status)} — {pr.Description} ({pr.Intent}, {pr.Model}/{pr.Subject}){(r?.ReusedFrom is { } at ? $", reused from the run of {at}" : "")}");
                 L.AddRange(["", "  ```"]);
                 L.AddRange(Notation.Render(pr, models is not null && models.TryGetValue(pr.Model, out var m) ? m : null).Text.Split('\n').Select(x => "  " + x));
                 L.AddRange(["  ```", ""]);
@@ -824,6 +836,7 @@ public static partial class Proposals
                 L.Add($"- ❌ **{id}** ({r.Feature}){detail}");
             }
             foreach (var id in run.ReplacedStillPass) L.Add($"- ⚠️ **{id}** is superseded but still passes: the behavior it guarded may not have changed.");
+            foreach (var x in run.Outcomes.Where(x => x.Role == "regression" && x.ReusedFrom is not null)) L.Add($"- **{x.Proof}** reused from the run of {x.ReusedFrom}");
             if (run.Unproved.Count > 0) L.Add($"- Unproved features (no proofs yet): {string.Join(", ", run.Unproved)}");
             L.Add("");
             var notRun = run.Outcomes.Where(x => x.Role != "superseded" && x.Verdict == "not-run").ToList();

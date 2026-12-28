@@ -37,6 +37,7 @@ import (
 	"sort"
 	"strconv"
 	"strings"
+	"sync"
 	"time"
 
 	lastro "github.com/iurykrieger/lastro/sdks/go"
@@ -79,10 +80,13 @@ const usage = `lastro-go <command> [options]
   derive <P>                                    derive the pending proofs of the approved intents
   derive --features [F-003,F-016]               derive proofs straight from the established features (default:
                                                 every feature with no passed proof) into each feature's proofs/
-  prove [<P>] --cmd "<command>" | --table rows.json [--prover path/to/lastro-prove] [--stream]
+  prove [<P>] --cmd "<command>" | --table rows.json [--prover path/to/lastro-prove] [--stream] [--jobs <n>] [--fresh]
                                                 run its proofs and every feature's proofs (regression);
-                                                writes the receipt next to the proposal
-  prove --features --cmd "<command>" | --table rows.json
+                                                writes the receipt next to the proposal; --jobs runs n pairs of model
+                                                and subject at once (default: proofs.jobs, else half the cores), and
+                                                --fresh runs every proof instead of reusing the unchanged ones that
+                                                passed (apply needs a run that reused nothing)
+  prove --features --cmd "<command>" | --table rows.json [--jobs <n>] [--fresh]
                                                 run the features' pending proofs with every passed one; a pending
                                                 proof that passes becomes a regression test
   derive --quotes                               link every established proof with no quotes to the words it checks
@@ -98,7 +102,8 @@ const usage = `lastro-go <command> [options]
   import <bundle> [--force]                     check a bundle (hashes, paths, approval, baseline) and write the
                                                 proposal here; --force replaces a different local copy
   apply <P>                                     sync .lastro/features/ and write the proofs into each feature's proofs/
-  regress --cmd "<command>" | --table rows.json run every feature's passed proofs alone
+  regress --cmd "<command>" | --table rows.json [--jobs <n>] [--fresh]
+                                                run every feature's passed proofs alone
 
   whoami                                        the reviewer Lastro would use on this machine: name, avatar and source
                                                 (env, claude, codex, git or none), as JSON
@@ -175,7 +180,7 @@ type args struct {
 }
 
 // booleanFlags never take a value.
-var booleanFlags = map[string]bool{"help": true, "stream": true, "force": true, "submitter-cannot-approve": true, "quotes": true, "json": true}
+var booleanFlags = map[string]bool{"help": true, "stream": true, "fresh": true, "force": true, "submitter-cannot-approve": true, "quotes": true, "json": true}
 
 // plainShow is `show` and `--help` without --json: the notation or the usage itself, not a JSON object.
 func plainShow(argv []string, body obj) (string, bool) {
@@ -310,9 +315,21 @@ type config struct {
 	// subjects keeps the TS CLI's {module, export} entries, from docs/subjects/S-<name>.json in file-name order.
 	subjects     json.RawMessage
 	subjectNames []string
+	refs         map[string]subjectRef
 	review       lastro.ProposalPolicy
 	enforcement  string
 	project      lastro.ProjectConfig
+}
+
+// subjectRef is a subject's file without its name.
+type subjectRef struct {
+	Module string `json:"module"`
+	Export string `json:"export,omitempty"`
+	// Sources are the files the subject depends on, as path patterns relative to the repository's root: while they do
+	// not change, a passed result is reused.
+	Sources []string `json:"sources,omitempty"`
+	// Exclusive subjects run alone, with no other at the same time.
+	Exclusive *bool `json:"exclusive,omitempty"`
 }
 
 type workspace struct{ dir string }
@@ -402,23 +419,28 @@ func (w workspace) config() (config, error) {
 	}
 	// The subjects live one per file in docs/subjects/S-<name>.json.
 	subjects := obj{}
+	c.refs = map[string]subjectRef{}
 	for _, f := range listJSON(w.doc("subjects")) {
 		if !strings.HasPrefix(f, "S-") {
 			continue
 		}
 		var s struct {
-			Name   string `json:"name"`
-			Module string `json:"module"`
-			Export string `json:"export"`
+			Name string `json:"name"`
+			subjectRef
 		}
-		if err := readJSON(w.doc("subjects", f), &s); err != nil {
+		var types *json.UnmarshalTypeError
+		if err := readJSON(w.doc("subjects", f), &s); errors.As(err, &types) && strings.HasSuffix(types.Field, "sources") {
+			return config{}, fmt.Errorf("%s: sources accepts a list of path patterns", f)
+		} else if errors.As(err, &types) && strings.HasSuffix(types.Field, "exclusive") {
+			return config{}, fmt.Errorf("%s: exclusive accepts true or false", f)
+		} else if err != nil {
 			return config{}, fmt.Errorf("%s: %w", f, err)
 		}
-		ref := obj{{"module", s.Module}}
-		if s.Export != "" {
-			ref = append(ref, kv{"export", s.Export})
+		if slices.Contains(s.Sources, "") {
+			return config{}, fmt.Errorf("%s: sources accepts a list of path patterns", f)
 		}
-		subjects = append(subjects, kv{s.Name, ref})
+		c.refs[s.Name] = s.subjectRef
+		subjects = append(subjects, kv{s.Name, s.subjectRef})
 	}
 	c.subjects, _ = json.Marshal(subjects)
 	c.subjectNames = lastro.ObjectKeys(c.subjects)
@@ -475,15 +497,18 @@ func (w workspace) writeConfig(c config) error {
 	}); err != nil {
 		return err
 	}
-	var refs map[string]struct {
-		Module string `json:"module"`
-		Export string `json:"export"`
-	}
+	var refs map[string]subjectRef
 	_ = json.Unmarshal(c.subjects, &refs)
 	return sync("subjects", "S", c.subjectNames, func(n string) any {
 		f := obj{{"name", n}, {"module", refs[n].Module}}
 		if refs[n].Export != "" {
 			f = append(f, kv{"export", refs[n].Export})
+		}
+		if refs[n].Sources != nil {
+			f = append(f, kv{"sources", refs[n].Sources})
+		}
+		if refs[n].Exclusive != nil {
+			f = append(f, kv{"exclusive", *refs[n].Exclusive})
 		}
 		return f
 	})
@@ -1200,8 +1225,16 @@ func runBody(run lastro.ProposalRun) []kv {
 	if run.EnginesAgree != nil {
 		agree = *run.EnginesAgree
 	}
-	return []kv{{"ok", run.OK}, {"enginesAgree", agree}, {"failures", failures}, {"notRun", notRun}, {"regressions", nonNil(run.Regressions)},
-		{"replacedStillPass", nonNil(run.ReplacedStillPass)}, {"unproved", nonNil(run.Unproved)}}
+	return append([]kv{{"ok", run.OK}, {"enginesAgree", agree}, {"failures", failures}, {"notRun", notRun}, {"regressions", nonNil(run.Regressions)},
+		{"replacedStillPass", nonNil(run.ReplacedStillPass)}, {"unproved", nonNil(run.Unproved)}}, reusedBody(run.Outcomes)...)
+}
+
+// reusedBody is the results reused from earlier runs, when there are any: each proof with the date of the run it comes from.
+func reusedBody(outcomes []lastro.ProofOutcome) []kv {
+	if reused := lastro.ReusedOf(outcomes); len(reused) > 0 {
+		return []kv{{"reused", reused}}
+	}
+	return nil
 }
 
 func run(ctx context.Context, argv []string) (int, obj) { return runWith(ctx, argv, nil) }
@@ -1287,11 +1320,18 @@ func dispatchAll(ctx context.Context, argv []string, emit emitter) (int, obj) {
 	return code, body
 }
 
-// subjects is the code under proof, by subject name: one program (--cmd, JSON lines) or one recorded table (--table).
-func subjects(ctx context.Context, a args, cfg config, emit emitter) (map[string]lastro.Subject, func(), error) {
+// runOptions is what prove and regress run with. The code under proof, by subject name: one program (--cmd, JSON
+// lines; one process per pair running at the same time) or one recorded table (--table), asked once per input; --jobs
+// pairs at a time; the pairs in which nothing changed reused, unless --fresh.
+func runOptions(ctx context.Context, ws workspace, a args, cfg config, rust lastro.RustProver, emit emitter) (lastro.RunOptions, func(), error) {
+	none := lastro.RunOptions{}
+	jobs, err := resolveJobs(a, cfg.project.Jobs)
+	if err != nil {
+		return none, nil, err
+	}
 	names := cfg.subjectNames
 	if len(names) > 1 {
-		return nil, nil, fail(2, kv{"error", fmt.Sprintf("the workspace declares %d subjects (%s); lastro-go proves exactly one per run", len(names), strings.Join(names, ", "))})
+		return none, nil, fail(2, kv{"error", fmt.Sprintf("the workspace declares %d subjects (%s); lastro-go proves exactly one per run", len(names), strings.Join(names, ", "))})
 	}
 	name := "default"
 	if len(names) == 1 {
@@ -1305,29 +1345,45 @@ func subjects(ctx context.Context, a args, cfg config, emit emitter) (map[string
 	case a.flags["table"] != "":
 		var rows []lastro.Row
 		if err := readJSON(a.flags["table"], &rows); err != nil {
-			return nil, nil, err
+			return none, nil, err
 		}
 		subject = lastro.TableSubject(rows)
 	case a.flags["cmd"] != "":
-		s, halt, err := lastro.ProcessSubject(ctx, "sh", "-c", a.flags["cmd"])
-		if err != nil {
-			return nil, nil, err
+		if _, err := exec.LookPath("sh"); err != nil {
+			return none, nil, err
 		}
-		subject, stop = s, func() { _ = halt() }
+		subject, stop = processPool(func() (lastro.Subject, func() error, error) {
+			return lastro.ProcessSubject(ctx, "sh", "-c", a.flags["cmd"])
+		})
 	default:
-		return nil, nil, fail(2, kv{"error", `the code under proof is missing: --cmd "<command>" (JSON lines) or --table rows.json`})
+		return none, nil, fail(2, kv{"error", `the code under proof is missing: --cmd "<command>" (JSON lines) or --table rows.json`})
 	}
 	if emit != nil {
 		inner, runs := subject, 0
+		var mu sync.Mutex
 		subject = func(in lastro.Env) (lastro.Env, error) {
+			mu.Lock()
 			runs++
 			if runs%streamProgressEvery == 0 {
 				emit(obj{{"event", "progress"}, {"runs", runs}})
 			}
+			mu.Unlock()
 			return inner(in)
 		}
 	}
-	return map[string]lastro.Subject{name: subject}, stop, nil
+	table := lastro.NewInputTable(subject)
+	exclusive := map[string]bool{}
+	for n, ref := range cfg.refs {
+		exclusive[n] = ref.Exclusive != nil && *ref.Exclusive
+	}
+	prover := ""
+	if p, ok := rust.(*lastro.ExecProver); ok {
+		prover = p.Path
+	}
+	return lastro.RunOptions{
+		Subjects: map[string]lastro.Subject{name: table.Run}, Models: cfg.models, Machines: cfg.machines, Drive: ws.drivers(cfg), Rust: rust,
+		Jobs: jobs, Exclusive: exclusive, Reuse: newReuseStore(ws, cfg, a, table, prover),
+	}, stop, nil
 }
 
 // proverWarnings is the "warnings" of prove and regress: that lastro-prove was not found, when it was not.
@@ -1461,14 +1517,11 @@ func dispatch(ctx context.Context, a args, emit emitter) (int, obj, error) {
 		}
 		if s := a.flags["subject"]; hasModel && s != "" && s != "true" {
 			module, exp, _ := strings.Cut(s, "#")
-			ref := obj{{"module", module}}
-			if exp != "" {
-				ref = append(ref, kv{"export", exp})
-			}
 			name := a.flags["subject-name"]
 			if name == "" {
 				name = model.Name
 			}
+			ref := subjectRef{Module: module, Export: exp, Sources: cfg.refs[name].Sources, Exclusive: cfg.refs[name].Exclusive}
 			subjects := obj{}
 			var existing map[string]json.RawMessage
 			_ = json.Unmarshal(cfg.subjects, &existing)
@@ -2298,13 +2351,13 @@ func dispatch(ctx context.Context, a args, emit emitter) (int, obj, error) {
 			return 0, nil, err
 		}
 		if _, ok := a.flags["features"]; ok {
-			subs, stop, err := subjects(ctx, a, cfg, nil)
+			rust := rustProver(a)
+			options, stop, err := runOptions(ctx, ws, a, cfg, rust, nil)
 			if err != nil {
 				return 0, nil, err
 			}
 			defer stop()
-			rust := rustProver(a)
-			changed, run, err := lastro.ProveFeatures(ctx, features, lastro.RunOptions{Subjects: subs, Models: cfg.models, Machines: cfg.machines, Drive: ws.drivers(cfg), Rust: rust})
+			changed, run, err := lastro.ProveFeatures(ctx, features, options)
 			if err != nil {
 				return 0, nil, err
 			}
@@ -2333,6 +2386,7 @@ func dispatch(ctx context.Context, a args, emit emitter) (int, obj, error) {
 				agree = *run.EnginesAgree
 			}
 			body := obj{{"status", status}, {"ok", run.OK}, {"enginesAgree", agree}, {"passed", passed}, {"failed", run.Failed}, {"regressions", run.Regressions}, {"failures", failures}, {"notRun", notRun}, {"unproved", run.Unproved}}
+			body = append(body, reusedBody(run.Outcomes)...)
 			if run.Note != "" {
 				body = append(body, kv{"note", run.Note})
 			}
@@ -2346,7 +2400,8 @@ func dispatch(ctx context.Context, a args, emit emitter) (int, obj, error) {
 		if a.flags["stream"] != "true" {
 			stream = nil
 		}
-		subs, stop, err := subjects(ctx, a, cfg, stream)
+		rust := rustProver(a)
+		options, stop, err := runOptions(ctx, ws, a, cfg, rust, stream)
 		if err != nil {
 			return 0, nil, err
 		}
@@ -2358,8 +2413,7 @@ func dispatch(ctx context.Context, a args, emit emitter) (int, obj, error) {
 			}
 			stream(obj{{"event", "start"}, {"proposal", p.ID}, {"proofs", ids}})
 		}
-		rust := rustProver(a)
-		proposal, run, err := lastro.ProveProposal(ctx, p, features, lastro.RunOptions{Subjects: subs, Models: cfg.models, Machines: cfg.machines, Drive: ws.drivers(cfg), Rust: rust})
+		proposal, run, err := lastro.ProveProposal(ctx, p, features, options)
 		if err != nil {
 			return 0, nil, err
 		}
@@ -2369,6 +2423,9 @@ func dispatch(ctx context.Context, a args, emit emitter) (int, obj, error) {
 				if o.Counterexample != nil {
 					ev = append(ev, kv{"counterexample", o.Counterexample})
 				}
+				if o.ReusedFrom != "" {
+					ev = append(ev, kv{"reusedFrom", o.ReusedFrom})
+				}
 				stream(ev)
 			}
 			if run.EnginesAgree != nil {
@@ -2377,7 +2434,7 @@ func dispatch(ctx context.Context, a args, emit emitter) (int, obj, error) {
 		}
 		if len(cfg.subjectNames) > 0 {
 			// As in the TS CLI, a failure to take snapshots never fails the run; the receipt shows what was taken.
-			if next, err := lastro.TakeSnapshots(proposal, "after", lastro.SnapshotContext{Dir: ws.dir, Models: cfg.models, Subjects: subs, Features: features}); err == nil {
+			if next, err := lastro.TakeSnapshots(proposal, "after", lastro.SnapshotContext{Dir: ws.dir, Models: cfg.models, Subjects: options.Subjects, Features: features}); err == nil {
 				proposal = lastro.WithStatus(next)
 			}
 		}
@@ -2680,13 +2737,13 @@ func dispatch(ctx context.Context, a args, emit emitter) (int, obj, error) {
 		if err != nil {
 			return 0, nil, err
 		}
-		subs, stop, err := subjects(ctx, a, cfg, nil)
+		rust := rustProver(a)
+		options, stop, err := runOptions(ctx, ws, a, cfg, rust, nil)
 		if err != nil {
 			return 0, nil, err
 		}
 		defer stop()
-		rust := rustProver(a)
-		run, err := lastro.Regress(ctx, features, lastro.RunOptions{Subjects: subs, Models: cfg.models, Machines: cfg.machines, Drive: ws.drivers(cfg), Rust: rust})
+		run, err := lastro.Regress(ctx, features, options)
 		if err != nil {
 			return 0, nil, err
 		}

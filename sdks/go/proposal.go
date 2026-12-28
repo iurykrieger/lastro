@@ -422,6 +422,8 @@ type ProofOutcome struct {
 	Passed         bool                 `json:"passed"`
 	Counterexample *ProofCounterexample `json:"counterexample,omitempty"`
 	Note           string               `json:"note,omitempty"`
+	// ReusedFrom is when the run this result was reused from happened (ISO 8601); empty when the proof ran now.
+	ReusedFrom string `json:"reusedFrom,omitempty"`
 }
 
 // Waiver is a reviewer's waiver of a regression that could not run on this machine.
@@ -2209,6 +2211,13 @@ type RunOptions struct {
 	Drive  DriveRunner
 	Rust   RustProver
 	Verify VerifyOptions
+	// Jobs is how many pairs of model and subject run at once (1 when it is not set); with more, the subjects are
+	// called by several goroutines at the same time.
+	Jobs int
+	// Exclusive names the subjects that run alone, with no other at the same time.
+	Exclusive map[string]bool
+	// Reuse gives back the results of the pairs in which nothing changed.
+	Reuse PairReuse
 }
 
 // RoleProof is a proof and its role in a run.
@@ -2243,8 +2252,11 @@ func envJSON(e Env, order []string) json.RawMessage {
 	return b
 }
 
-// RunProofs runs proofs grouped by (model, subject) on the engine (and the Rust prover, if given).
+// RunProofs runs proofs, grouped in pairs of model and subject, on the engine (and the Rust prover, if given). The code
+// runs once per distinct input, and that table serves every clause, every scenario and the Rust prover. The order of
+// the outcomes is the order of the proofs, wherever and whenever each pair ran.
 func RunProofs(ctx context.Context, proofs []RoleProof, o RunOptions) ([]ProofOutcome, *bool, error) {
+	o = withTables(o)
 	outcomes := []ProofOutcome{}
 	var agree *bool
 	role := map[string]string{}
@@ -2291,27 +2303,26 @@ func RunProofs(ctx context.Context, proofs []RoleProof, o RunOptions) ([]ProofOu
 		}
 	}
 	// State-machine clauses: every interleaving of the actors, breadth first.
-	for _, k := range machineKeys {
-		prs := machines[k]
-		parts := strings.SplitN(k, "\x00", 2)
-		m, ok := o.Machines[parts[0]]
+	machinePair := func(p ProofPair) (PairResult, error) {
+		prs, outcomes := p.Proofs, []ProofOutcome{}
+		m, ok := o.Machines[p.Model]
 		if !ok {
 			for _, pr := range prs {
-				outcomes = append(outcomes, ProofOutcome{Proof: pr.ID, Feature: pr.Feature, Intent: pr.Intent, Role: role[pr.ID], Verdict: "not-run", Note: "model " + parts[0] + " is not a state machine"})
+				outcomes = append(outcomes, ProofOutcome{Proof: pr.ID, Feature: pr.Feature, Intent: pr.Intent, Role: role[pr.ID], Verdict: "not-run", Note: "model " + p.Model + " is not a state machine"})
 			}
-			continue
+			return PairResult{Outcomes: outcomes}, nil
 		}
 		clauses := make([]MachineClause, len(prs))
 		for i, pr := range prs {
 			clauses[i] = pr.MachineClause()
 		}
-		g := guard(o.Subjects[parts[1]])
+		g := guard(o.Subjects[p.Subject])
 		report := ExploreMachine(m, MachineStep(g.subject), clauses, MachineOptions{})
 		if g.err != nil {
 			for _, pr := range prs {
 				outcomes = append(outcomes, ProofOutcome{Proof: pr.ID, Feature: pr.Feature, Intent: pr.Intent, Role: role[pr.ID], Verdict: "not-run", Note: "setup: " + g.err.Error()})
 			}
-			continue
+			return PairResult{Outcomes: outcomes}, nil
 		}
 		for _, r := range report.Clauses {
 			var pr ProofEntry
@@ -2340,26 +2351,29 @@ func RunProofs(ctx context.Context, proofs []RoleProof, o RunOptions) ([]ProofOu
 			oc.Note = strings.Join(notes, "; ")
 			outcomes = append(outcomes, oc)
 		}
+		return PairResult{Outcomes: outcomes}, nil
 	}
-	find := func(id string) ProofEntry {
-		for _, x := range runnable {
-			if x.ID == id {
-				return x
+	clausePair := func(p ProofPair) (PairResult, error) {
+		outcomes := []ProofOutcome{}
+		var agree *bool
+		find := func(id string) ProofEntry {
+			for _, x := range p.Proofs {
+				if x.ID == id {
+					return x
+				}
 			}
+			return ProofEntry{}
 		}
-		return ProofEntry{}
-	}
-	for _, g := range plansByGroup(runnable, o.Models, func(x ProofEntry) string { return x.Model + "\x00" + x.Subject }) {
-		gs := guard(o.Subjects[strings.SplitN(g.key, "\x00", 2)[1]])
+		gs := guard(o.Subjects[p.Subject])
 		subject := gs.subject
-		plan := g.plan
+		plan := plansByGroup(p.Proofs, o.Models, func(ProofEntry) string { return "" })[0].plan
 		artifact := artifactFor(plan)
 		plan.ArtifactHash = artifact.Hash
 		vo := o.Verify
 		vo.Subject, vo.Traces = subject, nil
 		report, err := Verify(artifact, plan, vo)
 		if err != nil {
-			return nil, nil, err
+			return PairResult{}, err
 		}
 		if gs.err != nil {
 			// The subject cannot run here: every clause and scenario of the group is not-run, none violated.
@@ -2374,20 +2388,19 @@ func RunProofs(ctx context.Context, proofs []RoleProof, o RunOptions) ([]ProofOu
 				pr := find(id)
 				outcomes = append(outcomes, ProofOutcome{Proof: pr.ID, Feature: pr.Feature, Intent: pr.Intent, Role: role[pr.ID], Verdict: "not-run", Note: "setup: " + gs.err.Error()})
 			}
-			continue
+			return PairResult{Outcomes: outcomes}, nil
 		}
 		if o.Rust != nil && len(plan.Clauses) > 0 {
 			table, err := Tabulate(plan.Model, subject, 0)
 			if err != nil {
-				return nil, nil, err
+				return PairResult{}, err
 			}
 			rust, err := o.Rust.Prove(ctx, plan.Model, plan.Clauses, table)
 			if err != nil {
-				return nil, nil, err
+				return PairResult{}, err
 			}
 			same := rustAgrees(report.Clauses, rust)
-			a := (agree == nil || *agree) && same
-			agree = &a
+			agree = &same
 		}
 		outputs := plan.Model.Outputs.Names()
 		for _, r := range report.Clauses {
@@ -2407,6 +2420,46 @@ func RunProofs(ctx context.Context, proofs []RoleProof, o RunOptions) ([]ProofOu
 				oc.Counterexample = &ProofCounterexample{Input: pr.Check.Input, Output: envJSON(r.Output, outputs)}
 			}
 			outcomes = append(outcomes, oc)
+		}
+		return PairResult{Outcomes: outcomes, EnginesAgree: agree}, nil
+	}
+	pairs, index := []ProofPair{}, map[string]int{}
+	add := func(k string, prs ...ProofEntry) {
+		i, seen := index[k]
+		if !seen {
+			i = len(pairs)
+			index[k] = i
+			pairs = append(pairs, ProofPair{Model: prs[0].Model, Subject: prs[0].Subject})
+		}
+		pairs[i].Proofs = append(pairs[i].Proofs, prs...)
+	}
+	for _, k := range machineKeys {
+		add("machine\x00"+k, machines[k]...)
+	}
+	for _, pr := range runnable {
+		add(pr.Model+"\x00"+pr.Subject, pr)
+	}
+	results, err := runPairs(ctx, pairs, o, func(p ProofPair) (PairResult, error) {
+		if p.Proofs[0].Check.Kind == "machine" {
+			return machinePair(p)
+		}
+		return clausePair(p)
+	})
+	if err != nil {
+		return nil, nil, err
+	}
+	for i, r := range results {
+		if r.EnginesAgree != nil {
+			a := (agree == nil || *agree) && *r.EnginesAgree
+			agree = &a
+		}
+		for _, x := range r.Outcomes {
+			for _, pr := range pairs[i].Proofs {
+				if pr.ID == x.Proof {
+					x.Feature, x.Intent, x.Role, x.ReusedFrom = pr.Feature, pr.Intent, role[pr.ID], r.ReusedFrom
+				}
+			}
+			outcomes = append(outcomes, x)
 		}
 	}
 	order := map[string]int{}
@@ -2826,6 +2879,11 @@ func ApplyProposal(p Proposal, features []Feature, enforcement ...string) (Appli
 			problems = append(problems, pr.ID+" is "+pr.Status)
 		}
 	}
+	if p.LastRun != nil {
+		if reused := ReusedOf(p.LastRun.Outcomes); len(reused) > 0 {
+			problems = append(problems, fmt.Sprintf("%s's last run reused %d result(s) from earlier runs: run prove --fresh first", p.ID, len(reused)))
+		}
+	}
 	due := DueOf(p)
 	for _, i := range due.ChangesRequested {
 		problems = append(problems, i+": a reviewer requested changes after looking at its snapshots")
@@ -3139,7 +3197,11 @@ func RenderProposalReceipt(p Proposal, features []Feature, models ...map[string]
 			if r != nil {
 				v = verdictMark[r.Verdict]
 			}
-			L = append(L, fmt.Sprintf("- **%s** %s — %s (%s, %s/%s)", pr.ID, v, pr.Description, pr.Intent, pr.Model, pr.Subject), "", "  ```")
+			from := ""
+			if r != nil && r.ReusedFrom != "" {
+				from = ", reused from the run of " + r.ReusedFrom
+			}
+			L = append(L, fmt.Sprintf("- **%s** %s — %s (%s, %s/%s)%s", pr.ID, v, pr.Description, pr.Intent, pr.Model, pr.Subject, from), "", "  ```")
 			var m *Model
 			if x, ok := known[pr.Model]; ok {
 				m = &x
@@ -3187,6 +3249,11 @@ func RenderProposalReceipt(p Proposal, features []Feature, models ...map[string]
 		}
 		for _, id := range run.ReplacedStillPass {
 			L = append(L, fmt.Sprintf("- ⚠️ **%s** is superseded but still passes: the behavior it guarded may not have changed.", id))
+		}
+		for _, x := range run.Outcomes {
+			if x.Role == "regression" && x.ReusedFrom != "" {
+				L = append(L, fmt.Sprintf("- **%s** reused from the run of %s", x.Proof, x.ReusedFrom))
+			}
 		}
 		if len(run.Unproved) > 0 {
 			L = append(L, "- Unproved features (no proofs yet): "+strings.Join(run.Unproved, ", "))

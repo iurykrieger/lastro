@@ -54,10 +54,13 @@ public static class Cli
           derive <P>                                    derive the pending proofs of the approved intents
           derive --features [F-003,F-016]               derive proofs straight from the established features (default:
                                                         every feature with no passed proof) into each feature's proofs/
-          prove [<P>] [<assembly.dll> --export <Namespace.Type.Method>] [--stream]
+          prove [<P>] [<assembly.dll> --export <Namespace.Type.Method>] [--stream] [--jobs <n>] [--fresh]
                                                         run its proofs and every feature's proofs (regression);
-                                                        writes the receipt next to the proposal
-          prove --features [<assembly.dll> --export <Namespace.Type.Method>]
+                                                        writes the receipt next to the proposal; --jobs runs n pairs of model
+                                                        and subject at once (default: proofs.jobs, else half the cores), and
+                                                        --fresh runs every proof instead of reusing the unchanged ones that
+                                                        passed (apply needs a run that reused nothing)
+          prove --features [<assembly.dll> --export <Namespace.Type.Method>] [--jobs <n>] [--fresh]
                                                         run the features' pending proofs with every passed one; a pending
                                                         proof that passes becomes a regression test
           derive --quotes                               link every established proof with no quotes to the words it checks
@@ -73,7 +76,7 @@ public static class Cli
           import <bundle> [--force]                     check a bundle (hashes, paths, approval, baseline) and write the
                                                         proposal here; --force replaces a different local copy
           apply <P>                                     sync .lastro/features/ and write the proofs into each feature's proofs/
-          regress [<assembly.dll> --export <Namespace.Type.Method>]
+          regress [<assembly.dll> --export <Namespace.Type.Method>] [--jobs <n>] [--fresh]
                                                         run every feature's passed proofs alone
           whoami                                        the reviewer Lastro would use on this machine: name, avatar and source
                                                         (env, claude, codex, git or none), as JSON
@@ -126,7 +129,7 @@ public static class Cli
     }
 
     /// <summary>Flags that never take a value.</summary>
-    private static readonly HashSet<string> BooleanFlags = new(StringComparer.Ordinal) { "help", "stream", "force", "submitter-cannot-approve", "quotes", "json" };
+    private static readonly HashSet<string> BooleanFlags = new(StringComparer.Ordinal) { "help", "stream", "force", "submitter-cannot-approve", "quotes", "json", "fresh" };
 
     /// <summary>One <c>prove --stream</c> progress event every this many runs of the code, as in the TS CLI.</summary>
     public const int StreamProgressEvery = 100;
@@ -266,6 +269,10 @@ public static class Cli
                 var s = JsonNode.Parse(System.IO.File.ReadAllText(Doc("subjects", f)));
                 var reference = Obj(("module", S(s?["module"])));
                 if (S(s?["export"]) is { Length: > 0 } exp) reference["export"] = exp;
+                if (s is JsonObject so && so.TryGetPropertyValue("sources", out var sources))
+                    reference["sources"] = sources is JsonArray list && list.All(x => S(x) is { Length: > 0 }) ? list.DeepClone() : throw new InvalidOperationException($"{f}: sources accepts a list of path patterns");
+                if (s is JsonObject se && se.TryGetPropertyValue("exclusive", out var exclusive))
+                    reference["exclusive"] = exclusive is JsonValue ev && ev.TryGetValue<bool>(out var alone) ? alone : throw new InvalidOperationException($"{f}: exclusive accepts true or false");
                 c.Subjects[S(s?["name"]) ?? f[2..^5]] = reference;
             }
             var review = raw["review"] as JsonObject;
@@ -312,6 +319,8 @@ public static class Cli
             {
                 var f = Obj(("name", kv.Key), ("module", S(kv.Value?["module"])));
                 if (S(kv.Value?["export"]) is { Length: > 0 } exp) f["export"] = exp;
+                foreach (var k in new[] { "sources", "exclusive" })
+                    if (kv.Value?[k] is { } v) f[k] = v.DeepClone();
                 return (kv.Key, (JsonNode?)f);
             }).ToList());
         }
@@ -720,11 +729,15 @@ public static class Cli
             ("changesRequested", Strings(due.ChangesRequested)), ("judgment", Strings(Proposals.JudgmentIntents(p))))));
     }
 
-    private static JsonObject RunBody(ProposalRun run) => Obj(
+    /// <summary>The results reused from earlier runs, when there are any: each proof with the date of the run it comes from.</summary>
+    private static JsonObject ReusedBody(IEnumerable<ProofOutcome> outcomes) =>
+        Proposals.ReusedOf(outcomes) is { Count: > 0 } reused ? Obj(("reused", LastroJson.ToNode(reused))) : [];
+
+    private static JsonObject RunBody(ProposalRun run) => With(Obj(
         ("ok", run.Ok), ("enginesAgree", run.EnginesAgree is { } ea ? JsonValue.Create(ea) : null),
         ("failures", LastroJson.ToNode(run.Outcomes.Where(x => x.Role != "superseded" && !x.Passed && x.Verdict != "not-run").ToList())),
         ("notRun", LastroJson.ToNode(run.Outcomes.Where(x => x.Role != "superseded" && x.Verdict == "not-run").ToList())),
-        ("regressions", Strings(run.Regressions)), ("replacedStillPass", Strings(run.ReplacedStillPass)), ("unproved", Strings(run.Unproved)));
+        ("regressions", Strings(run.Regressions)), ("replacedStillPass", Strings(run.ReplacedStillPass)), ("unproved", Strings(run.Unproved))), ReusedBody(run.Outcomes));
 
     private static ProofSetup Setup(Config cfg)
     {
@@ -742,11 +755,15 @@ public static class Cli
     }
 
     /// <summary>
-    /// The code under proof, by subject name: an assembly's static method (positional <c>.dll</c> with <c>--export</c>,
-    /// or the config's subject when its module is an assembly).
+    /// What prove and regress run with. The code under proof, by subject name, asked once per input: an assembly's static method (positional <c>.dll</c> with <c>--export</c>,
+    /// or the config's subject when its module is an assembly). --jobs pairs run at a time, each in its own process, and
+    /// the pairs in which nothing changed are reused, unless --fresh. The caller disposes the processes.
     /// </summary>
-    private static Dictionary<string, Subject> SubjectsOf(Args args, List<string> rest, Config cfg, Workspace ws, Action<JsonObject>? stream)
+    private static (RunOptions Options, IDisposable Processes) RunOptionsOf(Args args, List<string> rest, Config cfg, Workspace ws, RustProver? rust, Action<JsonObject>? stream)
     {
+        var flag = args.Flags.GetValueOrDefault("jobs");
+        var jobs = Pairs.Jobs(flag, cfg.Project["proofs"]?["jobs"] is JsonValue j ? j.GetValue<long>() : null)
+            ?? throw new ExitException(2, Obj(("error", $"--jobs accepts {ProjectConfig.JobsAccepts}, not \"{(flag == "true" ? "" : flag)}\"")));
         var names = cfg.Subjects.Select(kv => kv.Key).ToList();
         if (names.Count > 1)
             throw new ExitException(2, Obj(("error", $"the workspace declares {names.Count} subjects ({string.Join(", ", names)}); the .NET CLI proves exactly one per run")));
@@ -761,18 +778,27 @@ public static class Cli
         }
         if (assembly is null)
             throw new ExitException(2, Obj(("error", "the code under proof is missing: <assembly.dll> --export <Namespace.Type.Method>, or init --subject <assembly.dll>#<Namespace.Type.Method>")));
-        var subject = LoadSubject(Path.GetFullPath(assembly), export);
+        assembly = Path.GetFullPath(assembly);
+        var pool = new Pairs.Pool(LoadSubject(assembly, export), assembly, export!);
+        Subject subject = pool.RunAsync;
         if (stream is not null)
         {
             var inner = subject;
             var runs = 0;
             subject = input =>
             {
-                if (++runs % StreamProgressEvery == 0) stream(Obj(("event", "progress"), ("runs", runs)));
+                lock (stream)
+                    if (++runs % StreamProgressEvery == 0) stream(Obj(("event", "progress"), ("runs", runs)));
                 return inner(input);
             };
         }
-        return new Dictionary<string, Subject>(StringComparer.Ordinal) { [name] = subject };
+        var table = new InputTable(subject);
+        return (new RunOptions(new Dictionary<string, Subject>(StringComparer.Ordinal) { [name] = table.RunAsync }, cfg.Models, rust, Machines: cfg.Machines, Drive: ws.Drive(cfg))
+        {
+            Jobs = jobs,
+            Exclusive = cfg.Subjects.Where(kv => kv.Value?["exclusive"]?.GetValue<bool>() == true).Select(kv => kv.Key).ToHashSet(StringComparer.Ordinal),
+            Reuse = new Pairs.ReuseStore(ws.File("reuse.json"), ws.Root, args.Flags.ContainsKey("fresh"), cfg, assembly, export!, table, rust?.Executable),
+        }, pool);
     }
 
     /// <param name="emit">Receives the <c>prove --stream</c> events (start, progress, proof, crosscheck) in the
@@ -907,7 +933,10 @@ public static class Cli
                         var hash = s.IndexOf('#');
                         var reference = Obj(("module", hash < 0 ? s : s[..hash]));
                         if (hash >= 0 && hash < s.Length - 1) reference["export"] = s[(hash + 1)..];
-                        cfg.Subjects[args.Flags.GetValueOrDefault("subject-name") ?? model.Name] = reference;
+                        var name = args.Flags.GetValueOrDefault("subject-name") ?? model.Name;
+                        foreach (var k in new[] { "sources", "exclusive" })
+                            if (cfg.Subjects[name]?[k] is { } kept) reference[k] = kept.DeepClone();
+                        cfg.Subjects[name] = reference;
                     }
                     int? approvals = null;
                     if (args.Flags.TryGetValue("approvals", out var ap))
@@ -1223,7 +1252,9 @@ public static class Cli
                     var cfg = ws.Config();
                     var files = ucFlag.EndsWith(".dll", StringComparison.OrdinalIgnoreCase) ? [ucFlag, .. rest] : rest;
                     var rust = RustProver.Locate();
-                    var (changed, run) = await Proposals.ProveFeaturesAsync(ws.Features(), new RunOptions(SubjectsOf(args, files, cfg, ws, null), cfg.Models, rust, Machines: cfg.Machines, Drive: ws.Drive(cfg))).ConfigureAwait(false);
+                    var (options, processes) = RunOptionsOf(args, files, cfg, ws, rust, null);
+                    using var _ = processes;
+                    var (changed, run) = await Proposals.ProveFeaturesAsync(ws.Features(), options).ConfigureAwait(false);
                     foreach (var u in changed) ws.WriteFeature(u);
                     var body = Obj(("status", run.Ok ? "passed" : "failed"), ("ok", run.Ok), ("enginesAgree", run.EnginesAgree is { } ea ? JsonValue.Create(ea) : null),
                         ("passed", Strings(run.Outcomes.Where(x => x.Role == "feature" && x.Passed).Select(x => x.Proof))),
@@ -1231,6 +1262,7 @@ public static class Cli
                         ("failures", new JsonArray([.. run.Outcomes.Where(x => !x.Passed && x.Verdict != "not-run").Select(x => LastroJson.ToNode(x))])),
                         ("notRun", new JsonArray([.. run.Outcomes.Where(x => x.Verdict == "not-run").Select(x => LastroJson.ToNode(x))])),
                         ("unproved", Strings(run.Unproved)));
+                    With(body, ReusedBody(run.Outcomes));
                     if (run.Note is { } note) body["note"] = note;
                     return (ExitFor(run.Ok, cfg.Enforcement), With(body, ProverWarnings(rust)));
                 }
@@ -1287,16 +1319,18 @@ public static class Cli
                     var features = ws.Features();
                     var p = ws.Proposal(rest.FirstOrDefault(x => !x.EndsWith(".dll", StringComparison.OrdinalIgnoreCase)));
                     var stream = args.Flags.ContainsKey("stream") ? emit : null;
-                    var subjects = SubjectsOf(args, rest, cfg, ws, stream);
-                    stream?.Invoke(Obj(("event", "start"), ("proposal", p.Id), ("proofs", Strings(p.Proofs.Select(x => x.Id)))));
                     var rust = RustProver.Locate();
-                    var (proposal, run) = await Proposals.ProveAsync(p, features, new RunOptions(subjects, cfg.Models, rust, Machines: cfg.Machines, Drive: ws.Drive(cfg))).ConfigureAwait(false);
+                    var (options, processes) = RunOptionsOf(args, rest, cfg, ws, rust, stream);
+                    using var _ = processes;
+                    stream?.Invoke(Obj(("event", "start"), ("proposal", p.Id), ("proofs", Strings(p.Proofs.Select(x => x.Id)))));
+                    var (proposal, run) = await Proposals.ProveAsync(p, features, options).ConfigureAwait(false);
                     if (stream is not null)
                     {
                         foreach (var o in run.Outcomes)
                         {
                             var ev = Obj(("event", "proof"), ("proof", o.Proof), ("role", o.Role), ("verdict", o.Verdict), ("passed", o.Passed));
                             if (o.Counterexample is { } cx) ev["counterexample"] = LastroJson.ToNode(cx);
+                            if (o.ReusedFrom is { } at) ev["reusedFrom"] = at;
                             stream(ev);
                         }
                         if (run.EnginesAgree is { } agree) stream(Obj(("event", "crosscheck"), ("enginesAgree", agree)));
@@ -1306,7 +1340,7 @@ public static class Cli
                         // As in the TS CLI, a failure to take snapshots never fails the run; the receipt shows what was taken.
                         try
                         {
-                            proposal = Proposals.WithStatus(await Snapshots.Take(proposal, "after", new SnapshotContext(ws.Dir, cfg.Models, subjects, features)).ConfigureAwait(false));
+                            proposal = Proposals.WithStatus(await Snapshots.Take(proposal, "after", new SnapshotContext(ws.Dir, cfg.Models, options.Subjects, features)).ConfigureAwait(false));
                         }
                         catch (Exception e) when (e is IOException or InvalidOperationException or System.Text.Json.JsonException or ProposalException) { }
                     }
@@ -1403,7 +1437,9 @@ public static class Cli
                     var cfg = ws.Config();
                     var features = ws.Features();
                     var rust = RustProver.Locate();
-                    var run = await Proposals.RegressAsync(features, new RunOptions(SubjectsOf(args, rest, cfg, ws, null), cfg.Models, rust, Machines: cfg.Machines, Drive: ws.Drive(cfg))).ConfigureAwait(false);
+                    var (options, processes) = RunOptionsOf(args, rest, cfg, ws, rust, null);
+                    using var _ = processes;
+                    var run = await Proposals.RegressAsync(features, options).ConfigureAwait(false);
                     return (ExitFor(run.Ok, cfg.Enforcement), With(With(Obj(("status", run.Ok ? "no-regressions" : "regressions"), ("enforcement", cfg.Enforcement)), RunBody(run)), ProverWarnings(rust)));
                 }
                 default:
@@ -1472,6 +1508,7 @@ public static class Program
 {
     public static async Task<int> Main(string[] argv)
     {
+        if (argv is [Pairs.Command, var assembly, "--export", var export]) return await Pairs.ServeAsync(Cli.LoadSubject(assembly, export)).ConfigureAwait(false);
         var streaming = Cli.IsStreaming(argv);
         var (code, body) = await Cli.RunAsync(argv, e => Console.Out.Write(JsJson.Stringify(e) + "\n")).ConfigureAwait(false);
         if (streaming)

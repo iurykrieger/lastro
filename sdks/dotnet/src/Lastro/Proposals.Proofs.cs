@@ -611,7 +611,8 @@ public static partial class Proposals
         if (string.IsNullOrWhiteSpace(by)) throw new InvalidOperationException("review needs the reviewer's name");
         if (string.IsNullOrWhiteSpace(text)) throw new InvalidOperationException("the problem needs a text");
         var next = LastroJson.Clone(p);
-        next.Problem = new ProblemStatement { Text = text.Trim(), Original = p.Problem?.Original ?? p.Problem?.Text, By = by };
+        // Without By, the text is still the extraction's own.
+        next.Problem = new ProblemStatement { Text = text.Trim(), Original = p.Problem?.Original ?? (p.Problem?.By is null ? p.Problem?.Text : null), By = by };
         return next;
     }
 
@@ -793,6 +794,7 @@ public static partial class Proposals
         }
         var reviewed = previous is null ? new JsonArray() : PreviousReviewedIntents(previous);
         var head = reviewed.Count > 0 ? $"{LlmPrompts.ReviewedIntentsRule}\n\n<reviewed-intents>\n{JsJson.Stringify(reviewed, 2)}\n</reviewed-intents>\n\n" : "";
+        if (previous?.Problem is { By: not null } problem) head += $"{LlmPrompts.PreviousProblemRule}\n\n<previous-problem>\n{problem.Original ?? problem.Text}\n</previous-problem>\n\n";
         var fields = Views.ModelFields(models);
         var tail = fields.Count > 0 ? $"\n\n<models>\n{JsJson.Stringify(fields, 2)}\n</models>" : "";
         return $"{head}<features>\n{JsJson.Stringify(cases, 2)}\n</features>{tail}\n\n<prose>\n{prose}\n</prose>";

@@ -29,6 +29,9 @@ public class SummaryTests
         var p = new Proposal { Id = "P-x", Status = "applied", Hash = "h", Problem = new ProblemStatement { Text = "It was long." } };
         var next = Proposals.CorrectProblem(p, "ana", " Nobody read it. ");
         Assert.Equal(("Nobody read it.", "It was long.", "ana", "h", "applied"), (next.Problem!.Text, next.Problem.Original, next.Problem.By, next.Hash, next.Status));
+        Assert.Contains($"{LlmPrompts.PreviousProblemRule}\n\n<previous-problem>\nIt was long.\n</previous-problem>", Proposals.ProposeUserPrompt("x", [], next));
+        var again = Proposals.CorrectProblem(Proposals.CorrectProblem(new Proposal { Id = "P-x" }, "ana", "Mine."), "ana", "Mine again.");
+        Assert.Null(again.Problem!.Original); // never a person's sentence
         foreach (var (text, want) in new[] { ("it  WAS long.", "Nobody read it."), ("", "Nobody read it."), ("Another.", "Another.") })
         {
             var fresh = new Proposal { Id = "P-x", Problem = text == "" ? null : new ProblemStatement { Text = text } };

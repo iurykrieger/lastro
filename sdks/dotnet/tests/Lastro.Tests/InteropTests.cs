@@ -261,6 +261,28 @@ public class InteropTests
         Assert.Equal(3, checkedOut.Files.Count);
     }
 
+    /// <summary>A review action writes the summary again when there is one, and an import removes what an older version left behind.</summary>
+    [Fact]
+    public async Task ImportAndReviewKeepTheSummaryTrue()
+    {
+        var dir = Workspace();
+        var file = Path.Combine(dir, "ship.lastro-bundle.json");
+        File.WriteAllText(file, BundleFixture["bundle"]!.GetValue<string>());
+        await DotNet(dir, "init");
+        Assert.Equal(0, (await DotNet(dir, "import", file)).Code);
+        var summary = Path.Combine(dir, ".lastro", "proposals", "P-ship.summary.md");
+        var receipt = Path.Combine(dir, ".lastro", "proposals", "P-ship.receipt.md");
+        async Task Comment() => Assert.Equal("reviewed", Text((await DotNet(dir, "review", "P-ship", "--as", "ana", "comment", "I-01", "Why?")).Body, "status"));
+        await Comment();
+        Assert.False(File.Exists(summary));
+        File.WriteAllText(summary, "old");
+        File.WriteAllText(receipt, "old");
+        await Comment();
+        Assert.Contains("## What changes", File.ReadAllText(summary));
+        Assert.Equal(0, (await DotNet(dir, "import", file, "--force")).Code);
+        Assert.False(File.Exists(summary) || File.Exists(receipt));
+    }
+
     [SkippableFact]
     public async Task BundleCrossesBetweenTypeScriptAndDotNet()
     {

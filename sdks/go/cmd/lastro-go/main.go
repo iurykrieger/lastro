@@ -852,7 +852,8 @@ func (w workspace) proposalFiles(p lastro.Proposal) ([]lastro.LocalFile, error) 
 
 // replaceProposalFiles replaces a proposal's local files with these, then regenerates its prose.
 func (w workspace) replaceProposalFiles(p lastro.Proposal, files []lastro.LocalFile) error {
-	for _, ext := range lastro.ProposalRecordFiles() {
+	// An older version's receipt goes too: it would describe the proposal that was here.
+	for _, ext := range append(lastro.ProposalRecordFiles(), ".receipt.md") {
 		_ = os.Remove(w.proposalPath(p, ext))
 	}
 	if err := os.RemoveAll(w.file("docs", p.ID)); err != nil {
@@ -1372,6 +1373,15 @@ func withProposalModels(cfg map[string]lastro.Model, p lastro.Proposal) map[stri
 func writeSummary(ws workspace, p lastro.Proposal, features []lastro.Feature) (string, error) {
 	path := ws.proposalPath(p, ".summary.md")
 	return path, os.WriteFile(path, []byte(lastro.RenderProposalSummary(p, features, ws.language().Language)), 0o644)
+}
+
+// refreshSummary keeps the summary true after a review action: written again, only when prove already wrote it.
+func refreshSummary(ws workspace, p lastro.Proposal, features []lastro.Feature) error {
+	if _, err := os.Stat(ws.proposalPath(p, ".summary.md")); err != nil {
+		return nil
+	}
+	_, err := writeSummary(ws, p, features)
+	return err
 }
 
 // exitFor is a run's exit code: 1 only when proofs failed under the required enforcement level.
@@ -2034,10 +2044,8 @@ func dispatch(ctx context.Context, a args, emit emitter) (int, obj, error) {
 			if err := ws.writeProposal(p); err != nil {
 				return 0, nil, err
 			}
-			if _, err := os.Stat(ws.proposalPath(p, ".summary.md")); err == nil {
-				if _, err := writeSummary(ws, p, features); err != nil {
-					return 0, nil, err
-				}
+			if err := refreshSummary(ws, p, features); err != nil {
+				return 0, nil, err
 			}
 			return 0, append(obj{{"status", "reviewed"}, {"reviewer", who}}, summary(p, features)...), nil
 		}
@@ -2124,6 +2132,9 @@ func dispatch(ctx context.Context, a args, emit emitter) (int, obj, error) {
 			}
 		}
 		if err := ws.writeProposal(p); err != nil {
+			return 0, nil, err
+		}
+		if err := refreshSummary(ws, p, features); err != nil {
 			return 0, nil, err
 		}
 		return 0, append(obj{{"status", "reviewed"}, {"reviewer", who}}, summary(p, features)...), nil
@@ -2602,6 +2613,13 @@ func dispatch(ctx context.Context, a args, emit emitter) (int, obj, error) {
 			return 0, nil, err
 		}
 		if err := ws.writeProposal(p); err != nil {
+			return 0, nil, err
+		}
+		features, err := ws.features()
+		if err != nil {
+			return 0, nil, err
+		}
+		if err := refreshSummary(ws, p, features); err != nil {
 			return 0, nil, err
 		}
 		var waiver lastro.Waiver

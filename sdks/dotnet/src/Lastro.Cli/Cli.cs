@@ -515,7 +515,8 @@ public static class Cli
         /// <summary>Replaces a proposal's local files with these, then regenerates its prose.</summary>
         public void ReplaceProposalFiles(Proposal p, IEnumerable<LocalFile> files)
         {
-            foreach (var ext in new[] { ".json", ".runs.jsonl", ".stages.jsonl", ".summary.md" }) if (System.IO.File.Exists(ProposalPath(p, ext))) System.IO.File.Delete(ProposalPath(p, ext));
+            // An older version's receipt goes too: it would describe the proposal that was here.
+            foreach (var ext in new[] { ".json", ".runs.jsonl", ".stages.jsonl", ".summary.md", ".receipt.md" }) if (System.IO.File.Exists(ProposalPath(p, ext))) System.IO.File.Delete(ProposalPath(p, ext));
             if (Directory.Exists(File("docs", p.Id))) Directory.Delete(File("docs", p.Id), recursive: true);
             foreach (var f in files)
             {
@@ -731,6 +732,12 @@ public static class Cli
     {
         var subjects = cfg.Subjects.Select(kv => kv.Key).ToList();
         return new ProofSetup(cfg.Models, subjects.Count > 0 ? subjects : [.. cfg.Order], cfg.Machines);
+    }
+
+    /// <summary>Keeps the summary true after a review action: written again, only when prove already wrote it.</summary>
+    private static void RefreshSummary(Workspace ws, Proposal p, IReadOnlyList<Feature> features)
+    {
+        if (File.Exists(ws.ProposalPath(p, ".summary.md"))) WriteSummary(ws, p, features);
     }
 
     private static string WriteSummary(Workspace ws, Proposal p, IReadOnlyList<Feature> features)
@@ -1135,7 +1142,7 @@ public static class Cli
                     {
                         var corrected = Proposals.CorrectProblem(ws.Proposal(reference), who, string.Join(" ", xs));
                         ws.WriteProposal(corrected);
-                        if (File.Exists(ws.ProposalPath(corrected, ".summary.md"))) WriteSummary(ws, corrected, features);
+                        RefreshSummary(ws, corrected, features);
                         return (0, With(Obj(("status", "reviewed"), ("reviewer", who)), Summary(corrected, features)));
                     }
                     var r = Proposals.Review(ws.Proposal(reference), who);
@@ -1180,6 +1187,7 @@ public static class Cli
                         p = Proposals.Approve(p, features);
                     }
                     ws.WriteProposal(p);
+                    RefreshSummary(ws, p, features);
                     return (0, With(Obj(("status", "reviewed"), ("reviewer", who)), Summary(p, features)));
                 }
                 case "derive" when args.Flags.ContainsKey("quotes"):
@@ -1370,6 +1378,7 @@ public static class Cli
                         throw new ExitException(2, Obj(("error", candidates.Count > 0 ? $"{proof} did not run in several proposals ({string.Join(", ", candidates.Select(p => p.Id))}): name one with --proposal" : $"no open proposal has {proof} as a regression that did not run: name one with --proposal")));
                     var waived = Proposals.WaiveNotRun(candidates[0], proof, who, reason);
                     ws.WriteProposal(waived);
+                    RefreshSummary(ws, waived, ws.Features());
                     return (0, Obj(("status", "waived"), ("proposal", waived.Id), ("waiver", LastroJson.ToNode(waived.Waivers!.First(w => w.Proof == proof))), ("blocking", Strings(Proposals.BlockingOf(waived).Select(x => x.Proof)))));
                 }
                 case "export":

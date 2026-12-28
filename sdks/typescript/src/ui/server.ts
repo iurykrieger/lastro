@@ -294,12 +294,18 @@ export function createReviewApi(dir: string, opts: { reviewer?: FoundReviewer } 
     if (translated && !(isLanguageTag(String(translated.from)) && isLanguageTag(String(translated.to)))) throw new ApiError(400, "translated needs two BCP 47 tags, from and to");
     if (!who) throw new ApiError(400, "No reviewer was found on this machine: sign in to the GitHub CLI (`gh auth login`) or set git's user.name, then restart the review app.");
     if (AGENT_NAMES.test(who)) throw new ApiError(403, `"${who}" is an agent's name: intents are reviewed by people.`);
+    // The summary `lastro prove` wrote follows every action; there is none before the first run.
+    const save = (p: Proposal) => {
+      ws.writeProposal(p);
+      const summary = ws.proposalPath(p, ".summary.md");
+      if (existsSync(summary)) writeFileSync(summary, renderProposalSummary(p, ws.features(), ws.language().language));
+    };
     return serial(async () => {
       const before = ws.proposal(ref);
       // A waiver does not reopen the review: it only records why a regression that cannot run here may be skipped.
       if (action.type === "waive") {
         const p = waiveNotRun(before, action.proof, who, String(action.reason ?? ""));
-        ws.writeProposal(p);
+        save(p);
         return { proposal: p };
       }
       // The problem is outside what approval binds: it is corrected at any stage, and the review stays as it is.
@@ -307,9 +313,7 @@ export function createReviewApi(dir: string, opts: { reviewer?: FoundReviewer } 
         if (!action.text?.trim()) throw new ApiError(400, "the problem needs a text");
         let p = correctProblem(before, who, action.text);
         if (translated) p = recordTranslatedRead(p, { by: who, from: translated.from, to: translated.to });
-        ws.writeProposal(p);
-        const summary = ws.proposalPath(p, ".summary.md");
-        if (existsSync(summary)) writeFileSync(summary, renderProposalSummary(p, ws.features(), ws.language().language));
+        save(p);
         return { proposal: p };
       }
       const r = reviewProposal(before, who);
@@ -371,7 +375,7 @@ export function createReviewApi(dir: string, opts: { reviewer?: FoundReviewer } 
         if (baselineOf(features) === p.baseline) p = approveProposal(p, features);
         else note = `The features changed since ${p.id} was extracted: run \`lastro propose\` on its prose again before it can be approved.`;
       }
-      ws.writeProposal(p);
+      save(p);
       return { proposal: p, ...(note ? { note } : {}) };
     });
   }

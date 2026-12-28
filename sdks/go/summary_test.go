@@ -3,6 +3,7 @@ package lastro_test
 import (
 	"encoding/json"
 	"os"
+	"strings"
 	"testing"
 
 	lastro "github.com/iurykrieger/lastro/sdks/go"
@@ -44,6 +45,16 @@ func TestCorrectingTheProblemKeepsTheReview(t *testing.T) {
 	}
 	if *next.Problem != (lastro.ProblemStatement{Text: "Nobody read it.", Original: "It was long.", By: "ana"}) || next.Hash != "h" || next.Status != "applied" {
 		t.Fatalf("%+v", next)
+	}
+	unread, err := lastro.CorrectProblem(lastro.Proposal{ID: "P-x"}, "ana", "Mine.")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if again, err := lastro.CorrectProblem(unread, "ana", "Mine again."); err != nil || again.Problem.Original != "" {
+		t.Fatalf("a person's sentence became the original: %+v %v", again.Problem, err)
+	}
+	if prompt := lastro.ProposeUserPrompt("x", nil, &next, nil); !strings.Contains(prompt, lastro.PreviousProblemRule+"\n\n<previous-problem>\nIt was long.\n</previous-problem>") {
+		t.Fatal("the extraction is not asked to repeat the reading it corrected")
 	}
 	for _, reading := range []struct{ text, want string }{{"it  WAS long.", "Nobody read it."}, {"", "Nobody read it."}, {"Another.", "Another."}} {
 		fresh := lastro.Proposal{ID: "P-x", Status: "open"}

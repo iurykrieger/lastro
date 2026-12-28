@@ -115,7 +115,7 @@ func summaryStatus(marks []string, others []SummaryProof, p Proposal) string {
 		return "failed"
 	case len(marks) > 0 && count["proved"] == len(marks) && len(others) == 0:
 		return "proved"
-	case count["not-run"] > 0 && count["proved"] == 0 && count["sampled"] == 0:
+	case count["proved"] == 0 && count["sampled"] == 0:
 		return "unproved"
 	}
 	return "partial"
@@ -269,10 +269,28 @@ func summaryCut(s string) string {
 	return s
 }
 
+// summaryCode is a code span that holds any text: its fence is longer than every run of backticks inside.
+func summaryCode(s string) string {
+	longest, run := 0, 0
+	for _, r := range s {
+		if r != '`' {
+			run = 0
+			continue
+		}
+		run++
+		longest = max(longest, run)
+	}
+	if longest == 0 {
+		return "`" + s + "`"
+	}
+	fence := strings.Repeat("`", longest+1)
+	return fence + " " + s + " " + fence
+}
+
 func summaryProofLine(x SummaryProof, t summaryTexts) string {
 	parts := []string{summaryLine(x.Name)}
 	if c := x.Counterexample; c != nil {
-		parts = append(parts, "`"+summaryCut(Stringify(c.Input))+"` → `"+summaryCut(Stringify(c.Output))+"`")
+		parts = append(parts, summaryCode(summaryCut(Stringify(c.Input)))+" → "+summaryCode(summaryCut(Stringify(c.Output))))
 	}
 	if x.WaivedBy != "" {
 		parts = append(parts, strings.Replace(t.waived, "{who}", summaryLine(x.WaivedBy), 1))

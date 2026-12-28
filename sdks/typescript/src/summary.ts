@@ -83,7 +83,7 @@ function statusOf(marks: SummaryMark[], others: SummaryProof[], p: Proposal): Su
   if (!run) return "unproved";
   if (marks.includes("failed") || others.some((x) => x.mark === "failed") || run.enginesAgree === false) return "failed";
   if (marks.length && marks.every((m) => m === "proved") && !others.length) return "proved";
-  return marks.includes("not-run") && !marks.includes("proved") && !marks.includes("sampled") ? "unproved" : "partial";
+  return marks.includes("proved") || marks.includes("sampled") ? "partial" : "unproved";
 }
 
 /** What the summary says, as data. `features` gives other changes' proofs their names. */
@@ -194,9 +194,16 @@ function cut(s: string): string {
   return chars.length > LONGEST ? `${chars.slice(0, LONGEST).join("")}…` : s;
 }
 
+/** A code span that holds any text: its fence is longer than every run of backticks inside. */
+function code(s: string): string {
+  const longest = Math.max(0, ...(s.match(/`+/g) ?? []).map((x) => x.length));
+  const fence = "`".repeat(longest + 1);
+  return longest ? `${fence} ${s} ${fence}` : `\`${s}\``;
+}
+
 function proofLine(x: SummaryProof, t: Texts): string {
   const why = [
-    ...(x.counterexample ? [`\`${cut(JSON.stringify(x.counterexample.input))}\` → \`${cut(JSON.stringify(x.counterexample.output))}\``] : []),
+    ...(x.counterexample ? [`${code(cut(JSON.stringify(x.counterexample.input)))} → ${code(cut(JSON.stringify(x.counterexample.output)))}`] : []),
     ...(x.waivedBy ? [t.waived.replace("{who}", () => line(x.waivedBy!))] : []),
     ...(x.reason ? [line(cut(x.reason))] : []),
   ];

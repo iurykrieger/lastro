@@ -4,7 +4,7 @@ import { existsSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { main as cli } from "../src/cli.js";
-import { PROPOSE_SCHEMA, PROPOSE_SYSTEM } from "../src/llm/proposal.js";
+import { PREVIOUS_PROBLEM_RULE, PROPOSE_SCHEMA, PROPOSE_SYSTEM, proposeUserPrompt, REVIEWED_INTENTS_RULE } from "../src/llm/proposal.js";
 import {
   approveProposal, carryProposalReview, correctProblem, proposalFromExtraction, reviewProposal,
   type Feature, type Proposal, type ProofOutcome, type ProposeOut,
@@ -59,6 +59,10 @@ function cases(): { name: string; proposal: Proposal; language: string | null }[
   const all = propose("x").intents;
   beyond.intents.push({ ...all[1]!, provability: "beyond-proof", beyondProofReason: "human-judgment" });
   beyond.signoffs = [{ intent: all[1]!.id, by: "ana", verdict: "signed-off" }, { intent: all[1]!.id, by: "bia", verdict: "changes-requested" }] as never;
+  const allBeyond = propose("O recibo era longo.");
+  allBeyond.intents = allBeyond.intents.slice(0, 2).map((i) => ({ ...i, provability: "beyond-proof", beyondProofReason: "human-judgment" }));
+  allBeyond.lastRun = { ok: true, outcomes: [], regressions: [], replacedStillPass: [], unproved: [] } as never;
+  const ticks = { input: { name: "a`b *x* | <!-- y\nz" }, output: { code: "``" } } as unknown as ProofOutcome["counterexample"];
   const before = propose("O recibo era longo.");
   before.intents[1]!.status = "rejected";
   const old = ran([{ intent: 0 }]);
@@ -74,6 +78,8 @@ function cases(): { name: string; proposal: Proposal; language: string | null }[
     { name: "a waived regression", proposal: waived, language: "pt-BR" },
     { name: "beyond proof, signed off", proposal: beyond, language: "pt-BR" },
     { name: "beyond proof in English", proposal: beyond, language: "en-US" },
+    { name: "nothing proved, every intent beyond proof", proposal: allBeyond, language: "pt-BR" },
+    { name: "backticks in a counterexample", proposal: ran([{ intent: 0, verdict: "violated", counterexample: ticks }]), language: "en-US" },
     { name: "more than three proofs", proposal: many, language: "pt-BR" },
     { name: "a rejected intent", proposal: ran([{ intent: 0 }], { rejected: 1 }), language: "pt-BR" },
     { name: "before the first run", proposal: before, language: "pt-BR" },
@@ -102,9 +108,14 @@ test("the status is proved only when everything is", () => {
   assert.deepEqual(status, {
     proved: "proved", sampled: "partial", "failed with a counterexample": "failed", "failed with a note": "failed", "not run": "unproved",
     "a broken regression": "failed", "a regression not run": "partial", "a waived regression": "partial", "beyond proof, signed off": "partial",
-    "beyond proof in English": "partial", "more than three proofs": "partial", "a rejected intent": "proved", "before the first run": "unproved",
+    "beyond proof in English": "partial", "nothing proved, every intent beyond proof": "unproved", "backticks in a counterexample": "failed", "more than three proofs": "partial", "a rejected intent": "proved", "before the first run": "unproved",
     "without a problem, unshipped language": "proved", "engines disagree": "failed", "Markdown in the texts": "proved",
   });
+});
+
+test("a counterexample with backticks stays inside its code span, on one line", () => {
+  const md = renderProposalSummary(cases().find((c) => c.name === "backticks in a counterexample")!.proposal, features);
+  assert.ok(md.includes('- ❌ Prova 1: `` {"name":"a`b *x* | <!-- y\\nz"} `` → ``` {"code":"``"} ```\n'), md);
 });
 
 test("three proofs and every one that is not proved show; the rest are counted", () => {
@@ -129,6 +140,21 @@ test("correcting the problem keeps the hash, the status and every approval", () 
   assert.deepEqual(correctProblem({ ...p, status: "applied" }, "ana", "Third.").status, "applied");
   assert.throws(() => correctProblem(p, "ana", " "), /needs a text/);
   assert.throws(() => correctProblem({ ...p, status: "draft" }, "ana", "x"), /draft/);
+});
+
+test("the original is what the extraction wrote, never a person's sentence", () => {
+  const first = correctProblem(propose(), "ana", "Nobody read it.");
+  assert.deepEqual(correctProblem(first, "bia", "It was long.").problem, { text: "It was long.", by: "bia" });
+});
+
+test("a new extraction is asked to repeat the reading that a person corrected", () => {
+  const before = propose("It was long.");
+  assert.equal(proposeUserPrompt("x", [], before), proposeUserPrompt("x", []));
+  const prompt = proposeUserPrompt("x", [], correctProblem(before, "ana", "Nobody read it."));
+  assert.ok(prompt.startsWith(PREVIOUS_PROBLEM_RULE) && prompt.includes("<previous-problem>\nIt was long.\n</previous-problem>"));
+  assert.doesNotMatch(prompt, /Nobody read it/);
+  const reviewed = proposeUserPrompt("x", [], correctProblem(reviewProposal(before, "ana").approve("I-01").done(), "ana", "Nobody read it."));
+  assert.ok(reviewed.startsWith(REVIEWED_INTENTS_RULE) && reviewed.includes(PREVIOUS_PROBLEM_RULE));
 });
 
 test("a corrected problem survives a new reading of the same problem, and yields to another one", () => {
@@ -163,6 +189,10 @@ test("the CLI corrects the problem and rewrites the summary only when there is o
   assert.equal(existsSync(md), false);
   writeFileSync(md, "old");
   await cli(["review", id, "--as", "ana", "problem", "Again.", ...ws]);
+  assert.match(readFileSync(md, "utf8"), /## Problem\nAgain\./);
+  // Every other review action keeps the written summary up to date too.
+  writeFileSync(md, "old");
+  await cli(["review", id, "--as", "ana", "comment", "I-01", "Why?", ...ws]);
   assert.match(readFileSync(md, "utf8"), /## Problem\nAgain\./);
   r = await cli(["review", id, "--as", "ana", "problem", " ", ...ws]);
   assert.notEqual(r.code, 0);

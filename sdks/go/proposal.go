@@ -2779,7 +2779,8 @@ func CorrectProblem(p Proposal, by, text string) (Proposal, error) {
 	next.Problem = &ProblemStatement{Text: text, By: by}
 	if p.Problem != nil {
 		next.Problem.Original = p.Problem.Original
-		if next.Problem.Original == "" {
+		// Without By, the text is still the extraction's own.
+		if next.Problem.Original == "" && p.Problem.By == "" {
 			next.Problem.Original = p.Problem.Text
 		}
 	}

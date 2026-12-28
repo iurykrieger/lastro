@@ -136,6 +136,7 @@ export {
   proposeUserPrompt,
   previousReviewedIntents,
   viewModels,
+  PREVIOUS_PROBLEM_RULE,
   REVIEWED_INTENTS_RULE,
   recombineUserPrompt,
   deriveProofsUserPrompt,

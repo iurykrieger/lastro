@@ -1143,7 +1143,8 @@ export function correctProblem(p: Proposal, by: string, text: string): Proposal 
   if (p.status === "draft") throw new Error(`${p.id} is a draft: nothing to review until \`lastro propose\` extracts it`);
   if (!by.trim()) throw new Error("review needs the reviewer's name");
   if (!text.trim()) throw new Error("the problem needs a text");
-  const original = p.problem?.original ?? p.problem?.text;
+  // Without `by`, the text is still the extraction's own.
+  const original = p.problem?.original ?? (p.problem?.by ? undefined : p.problem?.text);
   const next = structuredClone(p);
   next.problem = { text: text.trim(), ...(original !== undefined ? { original } : {}), by };
   return next;

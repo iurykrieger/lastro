@@ -513,6 +513,11 @@ async function snapshotSide(ws: Workspace, cfg: WorkspaceConfig, args: Args, p: 
   }
 }
 
+/** Keep the summary true after a review action: written again, only when `prove` already wrote it. */
+function refreshSummary(ws: Workspace, p: Proposal, features: Feature[]) {
+  if (existsSync(ws.proposalPath(p, ".summary.md"))) writeSummary(ws, p, features);
+}
+
 function writeSummary(ws: Workspace, p: Proposal, features: Feature[]): string {
   const path = ws.proposalPath(p, ".summary.md");
   writeFileSync(path, renderProposalSummary(p, features, ws.language().language));
@@ -815,7 +820,7 @@ async function run(argv: string[], emit?: Emit): Promise<{ code: number; body: R
         if (action === "problem") {
           const p = correctProblem(before, who, xs.join(" "));
           ws.writeProposal(p);
-          if (existsSync(ws.proposalPath(p, ".summary.md"))) writeSummary(ws, p, features);
+          refreshSummary(ws, p, features);
           return { code: 0, body: { status: "reviewed", reviewer: who, ...summary(p, features) } };
         }
         const r = reviewProposal(before, who);
@@ -856,6 +861,7 @@ async function run(argv: string[], emit?: Emit): Promise<{ code: number; body: R
           p = approveProposal(p, features);
         }
         ws.writeProposal(p);
+        refreshSummary(ws, p, features);
         return { code: 0, body: { status: "reviewed", reviewer: who, ...summary(p, features) } };
       }
       case "demonstrate": {
@@ -1000,6 +1006,7 @@ async function run(argv: string[], emit?: Emit): Promise<{ code: number; body: R
         if (candidates.length !== 1) throw new Exit(2, { error: candidates.length ? `${proof} did not run in several proposals (${candidates.map((p) => p.id).join(", ")}): name one with --proposal` : `no open proposal has ${proof} as a regression that did not run: name one with --proposal` });
         const p = waiveNotRun(candidates[0]!, proof, who, reason);
         ws.writeProposal(p);
+        refreshSummary(ws, p, ws.features());
         return { code: 0, body: { status: "waived", proposal: p.id, waiver: p.waivers!.find((w) => w.proof === proof), blocking: blockingOf(p).map((x) => x.proof) } };
       }
       case "apply": {

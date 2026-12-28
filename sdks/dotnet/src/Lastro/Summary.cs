@@ -62,7 +62,7 @@ public static partial class Summaries
         if (p.LastRun is not { } run) return "unproved";
         if (marks.Contains("failed") || others.Any(x => x.Mark == "failed") || run.EnginesAgree == false) return "failed";
         if (marks.Count > 0 && marks.All(m => m == "proved") && others.Count == 0) return "proved";
-        return marks.Contains("not-run") && !marks.Contains("proved") && !marks.Contains("sampled") ? "unproved" : "partial";
+        return marks.Contains("proved") || marks.Contains("sampled") ? "partial" : "unproved";
     }
 
     /// <summary>What the summary says, as data. <paramref name="features"/> gives other changes' proofs their names.</summary>
@@ -156,10 +156,19 @@ public static partial class Summaries
 
     private static string Js(JsonNode? n) => n is null ? "null" : JsJson.Stringify(n);
 
+    /// <summary>A code span that holds any text: its fence is longer than every run of backticks inside.</summary>
+    private static string Code(string s)
+    {
+        var (longest, run) = (0, 0);
+        foreach (var ch in s) longest = Math.Max(longest, run = ch == '`' ? run + 1 : 0);
+        var fence = new string('`', longest + 1);
+        return longest > 0 ? $"{fence} {s} {fence}" : $"`{s}`";
+    }
+
     private static string ProofLine(SummaryProof x, Texts t)
     {
         var parts = new List<string> { Line(x.Name) };
-        if (x.Counterexample is { } c) parts.Add($"`{Cut(Js(c.Input))}` → `{Cut(Js(c.Output))}`");
+        if (x.Counterexample is { } c) parts.Add($"{Code(Cut(Js(c.Input)))} → {Code(Cut(Js(c.Output)))}");
         if (x.WaivedBy is { } by) parts.Add(t.Waived.Replace("{who}", Line(by), StringComparison.Ordinal));
         if (x.Reason is { } why) parts.Add(Line(Cut(why)));
         return $"- {Marks[x.Mark]} {string.Join(": ", parts)}";

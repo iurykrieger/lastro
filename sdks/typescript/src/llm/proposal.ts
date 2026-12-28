@@ -161,6 +161,9 @@ function proofView(u: Feature) {
 /** Told to the model, with the reviewed intents, only when a proposal is extracted again. */
 export const REVIEWED_INTENTS_RULE = `<reviewed-intents> lists the intents of the previous extraction that a reviewer already reviewed. Repeat each approved or amended intent word for word (same slug, name, description, affected features and how, quote, kinds and views) whenever the edited prose does not change what it promises; change it only where the prose changed its meaning. Keep the features in the same order as before.`;
 
+/** Told to the model only when a person corrected the problem: the correction stays while the reading does. */
+export const PREVIOUS_PROBLEM_RULE = `<previous-problem> is the problem as the previous extraction read it. Repeat it word for word as the answer's problem, unless the edited prose changed which problem the change solves.`;
+
 export function proposeUserPrompt(prose: string, features: Feature[], previous?: Proposal, models?: Record<string, Model | MachineModel>): string {
   const slugOf = (id: string) => features.find((u) => u.id === id)?.slug ?? id;
   const cases = features.map((u) => ({
@@ -173,9 +176,10 @@ export function proposeUserPrompt(prose: string, features: Feature[], previous?:
   }));
   const reviewed = previous ? previousReviewedIntents(previous) : [];
   const head = reviewed.length ? `${REVIEWED_INTENTS_RULE}\n\n<reviewed-intents>\n${JSON.stringify(reviewed, null, 2)}\n</reviewed-intents>\n\n` : "";
+  const problem = previous?.problem?.by ? `${PREVIOUS_PROBLEM_RULE}\n\n<previous-problem>\n${previous.problem.original ?? previous.problem.text}\n</previous-problem>\n\n` : "";
   const fields = viewModels(models);
   const tail = fields.length ? `\n\n<models>\n${JSON.stringify(fields, null, 2)}\n</models>` : "";
-  return `${head}<features>\n${JSON.stringify(cases, null, 2)}\n</features>${tail}\n\n<prose>\n${prose}\n</prose>`;
+  return `${head}${problem}<features>\n${JSON.stringify(cases, null, 2)}\n</features>${tail}\n\n<prose>\n${prose}\n</prose>`;
 }
 
 /** The models a view may name (input-to-output models; state machines are drawn from their proofs), with their fields, sorted by name. */

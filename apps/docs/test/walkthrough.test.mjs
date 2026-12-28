@@ -31,7 +31,7 @@ function shorten(out, cwd) {
 }
 
 test("the quickstart runs as the docs show it", { skip: !existsSync(cli) && "build the TS SDK first: npm run build -w lastro" }, async () => {
-  const { OUT, RECEIPT, FEATURE, PROOF, STREAM, SHOW } = await import("../src/content/outputs.ts");
+  const { OUT, SUMMARY, FEATURE, PROOF, STREAM, SHOW } = await import("../src/content/outputs.ts");
   const rust = existsSync(wasm);
   // Without the WASM prover there is no cross-check, so only compare what does not depend on it.
   const same = (real, key) => {
@@ -108,8 +108,8 @@ test("the quickstart runs as the docs show it", { skip: !existsSync(cli) && "bui
   assert.equal(r.code, 0);
   assert.equal(r.body.status, "proved");
   same(r.shown, "proved");
-  const receipt = readFileSync(join(dir, ".lastro", "proposals", "P-shipping-fee.receipt.md"), "utf8").trim();
-  if (rust) assert.equal(receipt, RECEIPT);
+  const summary = readFileSync(join(dir, ".lastro", "proposals", "P-shipping-fee.summary.md"), "utf8").trim();
+  assert.equal(summary, SUMMARY);
 
   r = lastro(dir, "apply", "P-shipping-fee");
   assert.equal(r.code, 0);

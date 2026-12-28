@@ -1,6 +1,9 @@
 // The plugin's edit gate as a subject Lastro can prove (model docs/models/M-edit_gate.json): the real phaseOf and
 // allowsCodeEdits from scripts/lib.mjs, on a proposal built from the model's inputs.
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { handle } from "../scripts/lastro-plugin.mjs";
 import { allowsCodeEdits, currentOf, phaseOf, shellQuote } from "../scripts/lib.mjs";
 
 export function editGate({ approved, proofs, run, stale }) {
@@ -133,4 +136,18 @@ const CHOICE_TESTS = {
 export function currentProposalTests({ test }) {
   const [file, re] = CHOICE_TESTS[test];
   return { present: existsSync(file) && re.test(readFileSync(file, "utf8")) };
+}
+
+// A proposal's summary is written by the CLI (model su_gate): an agent's edit of it is denied in both harnesses.
+export function gateSummary({ harness }) {
+  const root = mkdtempSync(join(tmpdir(), "lastro-plugin-summary-"));
+  try {
+    const file = join(root, ".lastro", "proposals", "P-fee.summary.md");
+    mkdirSync(join(root, ".lastro", "proposals"), { recursive: true });
+    writeFileSync(join(root, ".lastro.yaml"), "plugin: {}\n");
+    const out = handle("PreToolUse", { cwd: root, tool_name: "Write", tool_input: { file_path: file, content: "x" } }, { LASTRO_HARNESS: harness });
+    return { decision: out.hookSpecificOutput?.permissionDecision ?? "allow" };
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
 }

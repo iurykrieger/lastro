@@ -560,7 +560,7 @@ export function reviewEvidence({ phase, kind, machine, violated }) {
   };
 }
 
-// I-35: the receipt's evidence sections.
+// I-35: the evidence sections, which the proposal's text no longer carries.
 export function receiptEvidence({ affected, machine, snapshots, unexpected, signoff }) {
   const out = {
     name: "Chat", slug: "chat", description: "Chat.", decisions: [], notPromised: [],
@@ -579,7 +579,7 @@ export function receiptEvidence({ affected, machine, snapshots, unexpected, sign
   if (snapshots) p.snapshots = [{ intent: "P-001.I-01", feature: "F-001", kind: "examples", side: "after", path: "docs/P-001/F-001/I-01/after/examples-fee.json", sha256: "ab".repeat(32) }];
   if (unexpected !== "none") p.unexpected = [{ id: "U1", intent: "P-001.I-01", input: { x: 1 }, before: { y: 1 }, after: { y: 2 }, acceptedBy: unexpected === "accepted" ? ["bruno"] : [] }];
   if (signoff) p = Lastro.reviewProposal(p, "bruno").signOff("I-02").done();
-  const text = Lastro.renderProposalReceipt(p, cases);
+  const text = Lastro.renderProposalSummary(p, cases);
   return {
     mapSection: /## Feature map[\s\S]*Affected: F-002/.test(text),
     mermaid: /```mermaid\nstateDiagram-v2/.test(text),

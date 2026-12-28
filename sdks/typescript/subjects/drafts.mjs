@@ -5,7 +5,7 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "nod
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { main } from "../dist/src/cli.js";
-import { isSealed, renderProposalReceipt } from "../dist/src/index.js";
+import { isSealed, renderProposalSummary } from "../dist/src/index.js";
 
 const MODEL = { name: "toy", inputs: { x: { type: "int", min: 0, max: 9 } }, outputs: { y: { type: "int", min: 0, max: 9 } } };
 const intent = (slug, description, feature = "echo", change = "add") => ({ slug, name: slug, description, change, feature, provability: "formal", beyondProofReason: "none", quote: "Return the input", replaces: [] });
@@ -190,7 +190,7 @@ export async function status({ draft: isDraft, prs }) {
   });
 }
 
-// dm_receipt: the receipt of a proposal at revision 1 with `prs` linked pull requests.
+// dm_receipt: the text of a proposal at revision 1 with `prs` linked pull requests.
 export function receipt({ prs }) {
   const urls = ["https://example.com/pr/1", "https://example.com/pr/2"].slice(0, prs);
   const p = {
@@ -199,7 +199,7 @@ export function receipt({ prs }) {
     revisions: [{ n: 1, at: "2026-12-27T00:00:00.000Z", by: "ana", prose: "x", intents: [], added: [], changed: [], removed: [] }],
     pullRequests: urls.map((url) => ({ url, state: "open" })),
   };
-  const text = renderProposalReceipt(p, []);
+  const text = renderProposalSummary(p, []);
   return {
     namesRevision: text.includes("Revision: **1**"),
     listsPrs: text.includes("Pull requests:") && urls.every((u) => text.includes(`${u} (open)`)),

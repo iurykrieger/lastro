@@ -255,7 +255,7 @@ $ lastro prove P-shipping-fee ./bin/Release/net8.0/Shop.dll --export Shop.Shippi
       />
       <P>
         Proposals, intents, proofs and features are in <C>Proposals</C> (<C>FromExtraction</C>, <C>Review</C>, <C>Approve</C>, <C>DeriveAsync</C>,{" "}
-        <C>ProveAsync</C>, <C>Apply</C>, <C>RegressAsync</C>, <C>RenderReceipt</C>). The building blocks are public too: <C>Artifacts</C>, <C>Plans</C>,{" "}
+        <C>ProveAsync</C>, <C>Apply</C>, <C>RegressAsync</C>, <C>CorrectProblem</C>) and their summary in <C>Summaries</C> (<C>Render</C>). The building blocks are public too: <C>Artifacts</C>, <C>Plans</C>,{" "}
         <C>Engine</C>, <C>Lsl</C> and <C>L</C>, <C>D</C> and <C>Domains</C>, <C>Receipt</C>, <C>LlmPrompts</C> and <C>RustProver</C>.
       </P>
     </>

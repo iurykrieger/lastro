@@ -112,6 +112,8 @@ test("the proposals list shows status and progress, and opens a proposal", async
   await expect(rows.filter({ hasText: "P-001" })).toContainText("Applied");
   await p2.getByRole("link").click();
   await expect(page).toHaveURL(/#\/proposals\/P-002$/);
+  await expect(page.getByRole("tab", { name: "Summary" })).toHaveAttribute("aria-selected", "true");
+  await page.goto("#/proposals/P-002/conversation");
   await expect(page.getByTestId("prose")).toContainText("Free shipping now starts at 150");
   await expect(page.getByTestId("decision")).toContainText("Does the shipping estimate round to whole units?");
   await expect(page.getByTestId("review-box")).toContainText("0 of 3 intents settled");
@@ -829,7 +831,7 @@ test.describe("stages (P-017)", () => {
       ["P-003", "testing", ["proposed:done", "in-review:done", "implementing:done", "testing:current", "done:todo"]],
     ];
     for (const [id, current, all] of want) {
-      await page.goto(`#/proposals/${id}`);
+      await page.goto(`#/proposals/${id}/conversation`);
       await expect(page.getByTestId("review-box").getByTestId("stage-steps")).toBeVisible();
       await expect(node(page, current)).toHaveAttribute("aria-current", "step");
       expect(await states(page)).toEqual(all);

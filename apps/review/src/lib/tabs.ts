@@ -17,3 +17,6 @@ const TABS: Record<string, Tab> = {
 
 /** The tab an address opens; a proposal's own address opens its summary. */
 export const tabOf = (address?: string): Tab => (address && Object.hasOwn(TABS, address) ? TABS[address]! : "summary");
+
+/** The tab selecting a stage opens: the review, the proofs or, once done, the summary. */
+export const tabOfStage = (stage: string): Tab => (stage === "proposed" || stage === "in-review" ? "features" : stage === "done" ? "summary" : "proofs");

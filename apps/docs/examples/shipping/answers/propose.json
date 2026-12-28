@@ -2,6 +2,7 @@
   "name": "Shipping fee at checkout",
   "slug": "shipping-fee",
   "description": "Charge a flat shipping fee at checkout, free from 100 and for members.",
+  "problem": "The shop has no rule for who pays shipping at checkout, nor how much.",
   "intents": [
     {
       "slug": "free-from-100",

@@ -59,6 +59,7 @@ export function CliOverview() {
   review <P> --as <name> <action> ...           approve <I..> | approve-all | amend <I> <text> | reject <I> <note>
                                                 answer <D> <option> | comment <I|PF|F|prose> <text> | reply <T> <text>
                                                 resolve <T> | rewrite <F> <after> | recombine <F> [instructions]
+                                                problem <text>: correct the problem it solves; no approval is lost
                                                 after the proof run: signoff <I> [<screenshot>..] | request-changes <I> <note>
                                                 accept <U> | reference <screenshot>
   demonstrate <P> [--intents I-05,I-07] [--setup] [--skip I-05,..]
@@ -72,7 +73,7 @@ export function CliOverview() {
                                                 every feature with no passed proof) into each feature's proofs/
   prove <P> [<module.js>] [--export name] [--stream]
                                                 run its proofs and every feature's proofs (regression);
-                                                writes the receipt next to the proposal
+                                                writes its summary (P-<slug>.summary.md), for a pull request
   prove --features [<module.js>] [--export name]
                                                 run the features' pending proofs with every passed one; a pending
                                                 proof that passes becomes a regression test
@@ -84,7 +85,7 @@ export function CliOverview() {
   waive <proof> --reason <text> [--as <name>] [--proposal <P>]
                                                 waive a regression that could not run on this machine (not-run in
                                                 the last run), so apply can go through; --as defaults to whoami
-  export [<P>] [--out <file>]                   bundle the proposal's local files (record, runs, stages, receipt,
+  export [<P>] [--out <file>]                   bundle the proposal's local files (record, runs, stages, summary,
                                                 snapshots) into one self-checking P-<slug>.lastro-bundle.json
   import <bundle> [--force]                     check a bundle (hashes, paths, approval, baseline) and write the
                                                 proposal here; --force replaces a different local copy
@@ -109,7 +110,7 @@ export function CliOverview() {
       <P>
         What stays is versioned in <C>docs/</C>: one folder per feature in <C>docs/features/</C> with its proofs in <C>proofs/</C>, the models in{" "}
         <C>docs/models/</C>, the subjects in <C>docs/subjects/</C> and the text of each proposal in <C>docs/proposals/</C>. <C>.lastro.yaml</C> at the root holds what a
-        person decides (language, review policy, proofs enforcement, the plugin's options). <C>.lastro/</C> keeps, out of git, each open proposal (<C>.lastro/proposals/</C>) with its last receipt (<C>.receipt.md</C>). See{" "}
+        person decides (language, review policy, proofs enforcement, the plugin's options). <C>.lastro/</C> keeps, out of git, each open proposal (<C>.lastro/proposals/</C>) with its last summary (<C>.summary.md</C>). See{" "}
         <A to="concepts/proposals">features and proposals</A>. A workspace from an older version (<C>intents.json</C>, <C>spec.json</C>, <C>proof.json</C>) is
         refused: delete those files and run <C>propose</C> again.
       </P>
@@ -163,7 +164,7 @@ proofs:
       />
       <P>
         The output of <C>prove</C>, <C>regress</C> and <C>apply</C> names the level under <C>enforcement</C>, and an apply that let unpassed proofs through
-        records the level and their ids in the receipt and in the proposal's Markdown.
+        records the level and their ids in the proposal's record and Markdown.
       </P>
       <H3>config language</H3>
       <P>
@@ -217,7 +218,7 @@ proofs:
       <P>
         Links the pull requests that carry a proposal's work, in stack order (a pull request already linked keeps its place). <C>--state</C> sets the state of each one
         named: <C>open</C> (the default for a new link), <C>merged</C> or <C>closed</C>; any other state, or no url, exits 2. Once at least one is merged and none is open,
-        the proposal is <em>sealed</em>: <C>status</C> says so (<C>sealed</C>, with <C>pullRequests</C>), and the receipt lists them with the revision. The plugin links the
+        the proposal is <em>sealed</em>: <C>status</C> says so (<C>sealed</C>, with <C>pullRequests</C>), and the review app lists them with the revision. The plugin links the
         pull request a successful <C>gh pr create</C> opens, and reads their states again with <C>gh</C>.
       </P>
       <Code lang="bash" code={`$ lastro link P-shipping-fee https://github.com/acme/shop/pull/41 https://github.com/acme/shop/pull/42
@@ -242,10 +243,15 @@ $ lastro review P-shipping-fee --as ana amend I-03 "A non-member order under 100
 $ lastro review P-shipping-fee --as ana amend I-02 "Members never pay shipping." --drop F-gift-orders   # no longer affects it
 $ lastro review P-shipping-fee --as ana reject I-04 "Out of scope for this change"
 $ lastro review P-shipping-fee --as ana answer D1 1          # option index, from 0
+$ lastro review P-shipping-fee --as ana problem "Buyers cannot tell what shipping will cost."
 $ lastro review P-shipping-fee --as bob comment I-02 "Gold members only?"
 $ lastro review P-shipping-fee --as bob resolve T1
 $ lastro review P-shipping-fee --as ana recombine F-charge-shipping "keep the wording short"`}
       />
+      <P>
+        <C>problem</C> corrects the sentence that says which problem the proposal solves, which the extraction writes. Everything approved stays approved, it works
+        at any stage, and a summary already written is written again. An empty text is refused.
+      </P>
       <P>
         After the proof run, four more actions settle the <A to="runtime/evidence">before and after evidence</A>: <C>signoff</C> an intent beyond proof (naming
         the after screenshots that become references), <C>request-changes</C> on it, <C>accept</C> an unexpected change (<C>U1</C>...), and make one screenshot
@@ -348,7 +354,7 @@ $ lastro prove --features           # exit 0 when every pending proof passes; th
 
       <H2>prove</H2>
       <P>
-        Runs the proposal's proofs and every feature's proofs (a failing one is a regression) against the code, and writes the receipt next to the proposal.
+        Runs the proposal's proofs and every feature's proofs (a failing one is a regression) against the code, and writes the proposal's <A to="concepts/receipts">summary</A> next to it.
         Exits 1 when anything fails. Its output includes the failures, the regressions, the replaced proofs that still pass, the unproved features and the
         feedback brief.
       </P>
@@ -436,7 +442,7 @@ $ lastro-go prove P-shipping-fee --cmd "python3 decide.py" --prover ./target/rel
         last run are regressions that did not run here, a reviewer can waive each one with a reason, and <C>apply</C> goes through. The reviewer is{" "}
         <C>--as</C>, by default the one <C>whoami</C> finds; the submitter only when the policy lets the submitter approve, and never an agent. Only a
         regression whose verdict in the last run is <C>not-run</C> can be waived, never a proposal's own proof. The waiver records who, why and when, outside
-        the approval; the next <C>prove</C> drops it once the regression runs again. A waived proof is never counted as proved or evidenced: the receipt lists
+        the approval; the next <C>prove</C> drops it once the regression runs again. A waived proof is never counted as proved or evidenced: the summary shows
         it as not run here, with who waived it and why. The review app has the same action next to each regression that did not run.
       </P>
       <Code
@@ -449,7 +455,7 @@ $ lastro-go prove P-shipping-fee --cmd "python3 decide.py" --prover ./target/rel
       <P>
         An open proposal lives only in the <C>.lastro/</C> of the machine that works on it. To review it on one machine and prove or apply it on another (a CI
         runner, a cloud agent), <C>lastro export</C> writes everything local to it (its record with the review, approval, proofs and last run, its run and stage
-        logs, its receipt and its snapshots) into one file, <C>P-&lt;slug&gt;.lastro-bundle.json</C>, or where <C>--out</C> says. It leaves out <C>llm/</C>,{" "}
+        logs, its summary and its snapshots) into one file, <C>P-&lt;slug&gt;.lastro-bundle.json</C>, or where <C>--out</C> says. It leaves out <C>llm/</C>,{" "}
         <C>.lastro.yaml</C> and everything in <C>docs/</C>, which git carries. The bundle is canonical JSON with each file's path, sha256 and bytes in base64, and a
         sha256 over the whole: the same content gives the same bytes in the three CLIs. Export refuses when a recorded snapshot is missing or altered, naming it.
       </P>
@@ -543,7 +549,7 @@ docs/                                   versioned
 .lastro/                                not versioned
 ├── proposals/                          not versioned: each open proposal on this machine
 │   ├── P-shipping-fee.json             the proposal: intents, review, proofs, last run (propose … prove)
-│   ├── P-shipping-fee.receipt.md       the receipt for the pull request (prove, apply)
+│   ├── P-shipping-fee.summary.md       the short summary for the pull request (prove, apply)
 │   ├── P-shipping-fee.runs.jsonl       every prove run, one JSON line each (prove)
 │   ├── P-shipping-fee.stages.jsonl     every change of stage, one JSON line each
 │   └── P-shipping-fee.demonstrations.json  its demonstrations and the steps tried (demonstrate)
@@ -576,7 +582,7 @@ docs/                                   versioned
           [<C>docs/proposals/P-&lt;slug&gt;.md</C>, <><C>propose</C>, <C>apply</C>, or you</>, "the prose (edit it and run propose on it again); below a marker line, the intents and, once applied, the ids of the features it changed and the proofs it added"],
           [<C>docs/demonstrations/D-&lt;kind&gt;.md</C>, "you", "how this repository builds the demonstration of each kind"],
           [<C>.lastro/proposals/P-&lt;slug&gt;.json</C>, <><C>propose</C>, <C>review</C>, <C>derive</C>, <C>prove</C>, <C>apply</C></>, <>a <A to="concepts/proposals">proposal</A>: prose, intents, feature changes, decisions, threads, policy, proofs, last run</>],
-          [<C>.lastro/proposals/P-&lt;slug&gt;.receipt.md</C>, <><C>prove</C>, <C>apply</C></>, "the Markdown receipt"],
+          [<C>.lastro/proposals/P-&lt;slug&gt;.summary.md</C>, <><C>prove</C>, <C>apply</C></>, <>the proposal's <A to="concepts/receipts">summary</A>, in Markdown</>],
           [<C>.lastro/proposals/P-&lt;slug&gt;.runs.jsonl</C>, <C>prove</C>, <>one line per run: <C>{`{ run, at, commit?, dirty?, ok, outcomes, regressions, replacedStillPass, unproved, enginesAgree? }`}</C>. Nothing hashes it</>],
           [<C>.lastro/proposals/P-&lt;slug&gt;.stages.jsonl</C>, <>any command that writes the proposal</>, <>one line each time its <A to="concepts/proposals">stage</A> changes: <C>{`{ stage, outcome?, closed, at, back? }`}</C>. Nothing hashes it</>],
           [<C>.lastro/docs/&lt;P&gt;/&lt;feature&gt;/&lt;intent&gt;/before|after/</C>, <><C>propose</C>, <C>prove</C>, <C>snapshot</C></>, <>screenshots, contracts, data structure and examples, hashed in the proposal; generated again on demand, never committed (see <A to="runtime/evidence">evidence</A>)</>],

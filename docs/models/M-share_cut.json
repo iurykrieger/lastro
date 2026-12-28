@@ -1,0 +1,23 @@
+{
+  "name": "share_cut",
+  "inputs": {
+    "height": {
+      "type": "int",
+      "min": 1,
+      "max": 60,
+      "label": "height of the content, in hundreds of pixels"
+    }
+  },
+  "outputs": {
+    "drawn": {
+      "type": "int",
+      "min": 0,
+      "max": 60,
+      "label": "height drawn, in hundreds of pixels"
+    },
+    "notice": {
+      "type": "bool",
+      "label": "the image says it was cut"
+    }
+  }
+}

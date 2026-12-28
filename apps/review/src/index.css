@@ -24,3 +24,9 @@
 .tok-keyword { color: hsl(var(--trusted)); }
 .tok-prompt { user-select: none; color: hsl(var(--muted-foreground)); }
 html { scroll-padding-top: 5rem; }
+
+/* A card drawn for the chat (pages/Share.tsx): nothing scrolls in a picture, so long lines wrap, and what can be pressed is left out. */
+.share-card { overflow-wrap: anywhere; }
+.share-card pre, .share-card code { white-space: pre-wrap; }
+.share-card table { table-layout: fixed; }
+.share-card label, .share-card button { display: none; }

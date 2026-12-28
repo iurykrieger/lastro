@@ -1,0 +1,49 @@
+{
+  "name": "document_post",
+  "inputs": {
+    "demos": {
+      "type": "enum",
+      "values": [
+        "built",
+        "missing"
+      ]
+    },
+    "document": {
+      "type": "enum",
+      "values": [
+        "none",
+        "current",
+        "text-changed",
+        "demos-changed",
+        "decision-changed",
+        "approved",
+        "proofs-derived",
+        "result-changed"
+      ]
+    }
+  },
+  "outputs": {
+    "asks": {
+      "type": "bool",
+      "label": "asks the agent to publish or update the document"
+    },
+    "sameDocument": {
+      "type": "bool",
+      "label": "names the address already published, to update it there"
+    },
+    "sendsLink": {
+      "type": "bool",
+      "label": "asks for its link in the conversation and to record it"
+    },
+    "textFallback": {
+      "type": "bool"
+    },
+    "uiOpen": {
+      "type": "bool",
+      "label": "the review is open in the app too"
+    },
+    "waits": {
+      "type": "bool"
+    }
+  }
+}

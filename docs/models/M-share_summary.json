@@ -1,0 +1,45 @@
+{
+  "name": "share_summary",
+  "inputs": {
+    "status": {
+      "type": "enum",
+      "values": [
+        "proposed",
+        "approved",
+        "rejected",
+        "applied"
+      ]
+    },
+    "features": {
+      "type": "int",
+      "min": 1,
+      "max": 2
+    },
+    "unexpected": {
+      "type": "bool",
+      "label": "an unexpected change waits for acceptance"
+    }
+  },
+  "outputs": {
+    "named": {
+      "type": "bool"
+    },
+    "sentences": {
+      "type": "int",
+      "min": 0,
+      "max": 2,
+      "label": "features shown with their sentence before and after"
+    },
+    "link": {
+      "type": "bool"
+    },
+    "once": {
+      "type": "bool",
+      "label": "asked twice, summarized once"
+    },
+    "unexpectedShown": {
+      "type": "bool",
+      "label": "before and after of the unexpected change"
+    }
+  }
+}

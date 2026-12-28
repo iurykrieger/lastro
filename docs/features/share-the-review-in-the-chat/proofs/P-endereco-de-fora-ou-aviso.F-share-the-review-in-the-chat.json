@@ -1,0 +1,69 @@
+{
+  "id": "P-endereco-de-fora-ou-aviso.F-share-the-review-in-the-chat",
+  "slug": "endereco-de-fora-ou-aviso",
+  "name": "Endereço de fora, ou aviso de que só abre aqui",
+  "description": "Os links usam o endereço configurado exatamente quando há um; sem ele, o topo do documento avisa, uma vez, que só abrem no computador.",
+  "intent": "P-review-from-the-chat.I-02",
+  "model": "share_links",
+  "subject": "share_links",
+  "check": {
+    "kind": "clause",
+    "ensures": {
+      "op": "and",
+      "args": [
+        {
+          "op": "iff",
+          "args": [
+            {
+              "var": "out.outside"
+            },
+            {
+              "op": "not",
+              "args": [
+                {
+                  "op": "eq",
+                  "args": [
+                    {
+                      "var": "in.address"
+                    },
+                    {
+                      "const": "none"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "op": "iff",
+          "args": [
+            {
+              "var": "out.warns"
+            },
+            {
+              "op": "eq",
+              "args": [
+                {
+                  "var": "in.address"
+                },
+                {
+                  "const": "none"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "Uma máquina pode configurar o endereço pelo qual o app é alcançado de fora, e então o link abre também no celular",
+    "sem isso, o link é o do computador, e o topo do documento avisa que só abre nele"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

@@ -1,0 +1,183 @@
+{
+  "model": "chat_answer",
+  "subject": "chat_answer",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "action": "approve",
+        "phrase": "cites"
+      },
+      "after": {
+        "recorded": true,
+        "quoteKept": true,
+        "served": true
+      }
+    },
+    {
+      "input": {
+        "action": "approve",
+        "phrase": "cites-another"
+      },
+      "after": {
+        "recorded": false,
+        "quoteKept": false,
+        "served": false
+      }
+    },
+    {
+      "input": {
+        "action": "approve",
+        "phrase": "everything"
+      },
+      "after": {
+        "recorded": true,
+        "quoteKept": true,
+        "served": true
+      }
+    },
+    {
+      "input": {
+        "action": "approve",
+        "phrase": "praise"
+      },
+      "after": {
+        "recorded": false,
+        "quoteKept": false,
+        "served": false
+      }
+    },
+    {
+      "input": {
+        "action": "approve-all",
+        "phrase": "cites"
+      },
+      "after": {
+        "recorded": false,
+        "quoteKept": false,
+        "served": false
+      }
+    },
+    {
+      "input": {
+        "action": "approve-all",
+        "phrase": "cites-another"
+      },
+      "after": {
+        "recorded": false,
+        "quoteKept": false,
+        "served": false
+      }
+    },
+    {
+      "input": {
+        "action": "approve-all",
+        "phrase": "everything"
+      },
+      "after": {
+        "recorded": true,
+        "quoteKept": true,
+        "served": true
+      }
+    },
+    {
+      "input": {
+        "action": "approve-all",
+        "phrase": "praise"
+      },
+      "after": {
+        "recorded": false,
+        "quoteKept": false,
+        "served": false
+      }
+    },
+    {
+      "input": {
+        "action": "reject",
+        "phrase": "cites"
+      },
+      "after": {
+        "recorded": true,
+        "quoteKept": true,
+        "served": true
+      }
+    },
+    {
+      "input": {
+        "action": "reject",
+        "phrase": "cites-another"
+      },
+      "after": {
+        "recorded": false,
+        "quoteKept": false,
+        "served": false
+      }
+    },
+    {
+      "input": {
+        "action": "reject",
+        "phrase": "everything"
+      },
+      "after": {
+        "recorded": false,
+        "quoteKept": false,
+        "served": false
+      }
+    },
+    {
+      "input": {
+        "action": "reject",
+        "phrase": "praise"
+      },
+      "after": {
+        "recorded": false,
+        "quoteKept": false,
+        "served": false
+      }
+    },
+    {
+      "input": {
+        "action": "answer",
+        "phrase": "cites"
+      },
+      "after": {
+        "recorded": true,
+        "quoteKept": true,
+        "served": true
+      }
+    },
+    {
+      "input": {
+        "action": "answer",
+        "phrase": "cites-another"
+      },
+      "after": {
+        "recorded": false,
+        "quoteKept": false,
+        "served": false
+      }
+    },
+    {
+      "input": {
+        "action": "answer",
+        "phrase": "everything"
+      },
+      "after": {
+        "recorded": false,
+        "quoteKept": false,
+        "served": false
+      }
+    },
+    {
+      "input": {
+        "action": "answer",
+        "phrase": "praise"
+      },
+      "after": {
+        "recorded": false,
+        "quoteKept": false,
+        "served": false
+      }
+    }
+  ]
+}

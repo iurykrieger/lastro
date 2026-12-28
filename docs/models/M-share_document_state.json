@@ -1,0 +1,51 @@
+{
+  "name": "share_document_state",
+  "inputs": {
+    "proof": {
+      "type": "enum",
+      "values": [
+        "none",
+        "derived",
+        "passed",
+        "failed"
+      ]
+    },
+    "decision": {
+      "type": "bool",
+      "label": "a decision is open"
+    },
+    "replaces": {
+      "type": "bool",
+      "label": "the intent replaces a proof"
+    }
+  },
+  "outputs": {
+    "documents": {
+      "type": "int",
+      "min": 0,
+      "max": 3,
+      "label": "documents written for the proposal"
+    },
+    "situation": {
+      "type": "bool",
+      "label": "shows where the proposal is"
+    },
+    "result": {
+      "type": "enum",
+      "values": [
+        "absent",
+        "waiting",
+        "passed",
+        "failed"
+      ]
+    },
+    "decisionShown": {
+      "type": "bool",
+      "label": "the open decision with its options"
+    },
+    "replacedShown": {
+      "type": "bool",
+      "label": "names the proof it replaces"
+    }
+  }
+}

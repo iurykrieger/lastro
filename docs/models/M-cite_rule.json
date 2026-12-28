@@ -1,0 +1,23 @@
+{
+  "name": "cite_rule",
+  "inputs": {
+    "moment": {
+      "type": "enum",
+      "values": [
+        "session-start",
+        "review-open",
+        "evidence-due"
+      ]
+    }
+  },
+  "outputs": {
+    "rule": {
+      "type": "bool",
+      "label": "says an intent is never cited by its id alone"
+    },
+    "command": {
+      "type": "bool",
+      "label": "names lastro share --intents"
+    }
+  }
+}

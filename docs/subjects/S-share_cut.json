@@ -1,0 +1,5 @@
+{
+  "name": "share_cut",
+  "module": "./apps/review/subjects/share.mjs",
+  "export": "shareCut"
+}

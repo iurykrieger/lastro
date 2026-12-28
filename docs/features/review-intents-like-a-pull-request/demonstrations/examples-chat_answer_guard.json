@@ -1,0 +1,2311 @@
+{
+  "model": "chat_answer_guard",
+  "subject": "chat_answer_guard",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "action": "approve",
+        "chained": false,
+        "phrase": "in-chat",
+        "tool": "Bash"
+      },
+      "after": {
+        "decision": "allow",
+        "hooked": true
+      }
+    },
+    {
+      "input": {
+        "action": "approve",
+        "chained": false,
+        "phrase": "in-chat",
+        "tool": "PowerShell"
+      },
+      "after": {
+        "decision": "allow",
+        "hooked": true
+      }
+    },
+    {
+      "input": {
+        "action": "approve",
+        "chained": false,
+        "phrase": "in-chat",
+        "tool": "Monitor"
+      },
+      "after": {
+        "decision": "allow",
+        "hooked": true
+      }
+    },
+    {
+      "input": {
+        "action": "approve",
+        "chained": false,
+        "phrase": "in-chat",
+        "tool": "shell"
+      },
+      "after": {
+        "decision": "allow",
+        "hooked": true
+      }
+    },
+    {
+      "input": {
+        "action": "approve",
+        "chained": false,
+        "phrase": "before-posting",
+        "tool": "Bash"
+      },
+      "after": {
+        "decision": "ask",
+        "hooked": true
+      }
+    },
+    {
+      "input": {
+        "action": "approve",
+        "chained": false,
+        "phrase": "before-posting",
+        "tool": "PowerShell"
+      },
+      "after": {
+        "decision": "ask",
+        "hooked": true
+      }
+    },
+    {
+      "input": {
+        "action": "approve",
+        "chained": false,
+        "phrase": "before-posting",
+        "tool": "Monitor"
+      },
+      "after": {
+        "decision": "ask",
+        "hooked": true
+      }
+    },
+    {
+      "input": {
+        "action": "approve",
+        "chained": false,
+        "phrase": "before-posting",
+        "tool": "shell"
+      },
+      "after": {
+        "decision": "ask",
+        "hooked": true
+      }
+    },
+    {
+      "input": {
+        "action": "approve",
+        "chained": false,
+        "phrase": "older-version",
+        "tool": "Bash"
+      },
+      "after": {
+        "decision": "ask",
+        "hooked": true
+      }
+    },
+    {
+      "input": {
+        "action": "approve",
+        "chained": false,
+        "phrase": "older-version",
+        "tool": "PowerShell"
+      },
+      "after": {
+        "decision": "ask",
+        "hooked": true
+      }
+    },
+    {
+      "input": {
+        "action": "approve",
+        "chained": false,
+        "phrase": "older-version",
+        "tool": "Monitor"
+      },
+      "after": {
+        "decision": "ask",
+        "hooked": true
+      }
+    },
+    {
+      "input": {
+        "action": "approve",
+        "chained": false,
+        "phrase": "older-version",
+        "tool": "shell"
+      },
+      "after": {
+        "decision": "ask",
+        "hooked": true
+      }
+    },
+    {
+      "input": {
+        "action": "approve",
+        "chained": false,
+        "phrase": "invented",
+        "tool": "Bash"
+      },
+      "after": {
+        "decision": "ask",
+        "hooked": true
+      }
+    },
+    {
+      "input": {
+        "action": "approve",
+        "chained": false,
+        "phrase": "invented",
+        "tool": "PowerShell"
+      },
+      "after": {
+        "decision": "ask",
+        "hooked": true
+      }
+    },
+    {
+      "input": {
+        "action": "approve",
+        "chained": false,
+        "phrase": "invented",
+        "tool": "Monitor"
+      },
+      "after": {
+        "decision": "ask",
+        "hooked": true
+      }
+    },
+    {
+      "input": {
+        "action": "approve",
+        "chained": false,
+        "phrase": "invented",
+        "tool": "shell"
+      },
+      "after": {
+        "decision": "ask",
+        "hooked": true
+      }
+    },
+    {
+      "input": {
+        "action": "approve",
+        "chained": false,
+        "phrase": "none",
+        "tool": "Bash"
+      },
+      "after": {
+        "decision": "ask",
+        "hooked": true
+      }
+    },
+    {
+      "input": {
+        "action": "approve",
+        "chained": false,
+        "phrase": "none",
+        "tool": "PowerShell"
+      },
+      "after": {
+        "decision": "ask",
+        "hooked": true
+      }
+    },
+    {
+      "input": {
+        "action": "approve",
+        "chained": false,
+        "phrase": "none",
+        "tool": "Monitor"
+      },
+      "after": {
+        "decision": "ask",
+        "hooked": true
+      }
+    },
+    {
+      "input": {
+        "action": "approve",
+        "chained": false,
+        "phrase": "none",
+        "tool": "shell"
+      },
+      "after": {
+        "decision": "ask",
+        "hooked": true
+      }
+    },
+    {
+      "input": {
+        "action": "approve",
+        "chained": false,
+        "phrase": "no-transcript",
+        "tool": "Bash"
+      },
+      "after": {
+        "decision": "ask",
+        "hooked": true
+      }
+    },
+    {
+      "input": {
+        "action": "approve",
+        "chained": false,
+        "phrase": "no-transcript",
+        "tool": "PowerShell"
+      },
+      "after": {
+        "decision": "ask",
+        "hooked": true
+      }
+    },
+    {
+      "input": {
+        "action": "approve",
+        "chained": false,
+        "phrase": "no-transcript",
+        "tool": "Monitor"
+      },
+      "after": {
+        "decision": "ask",
+        "hooked": true
+      }
+    },
+    {
+      "input": {
+        "action": "approve",
+        "chained": false,
+        "phrase": "no-transcript",
+        "tool": "shell"
+      },
+      "after": {
+        "decision": "ask",
+        "hooked": true
+      }
+    },
+    {
+      "input": {
+        "action": "approve",
+        "chained": true,
+        "phrase": "in-chat",
+        "tool": "Bash"
+      },
+      "after": {
+        "decision": "ask",
+        "hooked": true
+      }
+    },
+    {
+      "input": {
+        "action": "approve",
+        "chained": true,
+        "phrase": "in-chat",
+        "tool": "PowerShell"
+      },
+      "after": {
+        "decision": "ask",
+        "hooked": true
+      }
+    },
+    {
+      "input": {
+        "action": "approve",
+        "chained": true,
+        "phrase": "in-chat",
+        "tool": "Monitor"
+      },
+      "after": {
+        "decision": "ask",
+        "hooked": true
+      }
+    },
+    {
+      "input": {
+        "action": "approve",
+        "chained": true,
+        "phrase": "in-chat",
+        "tool": "shell"
+      },
+      "after": {
+        "decision": "ask",
+        "hooked": true
+      }
+    },
+    {
+      "input": {
+        "action": "approve",
+        "chained": true,
+        "phrase": "before-posting",
+        "tool": "Bash"
+      },
+      "after": {
+        "decision": "ask",
+        "hooked": true
+      }
+    },
+    {
+      "input": {
+        "action": "approve",
+        "chained": true,
+        "phrase": "before-posting",
+        "tool": "PowerShell"
+      },
+      "after": {
+        "decision": "ask",
+        "hooked": true
+      }
+    },
+    {
+      "input": {
+        "action": "approve",
+        "chained": true,
+        "phrase": "before-posting",
+        "tool": "Monitor"
+      },
+      "after": {
+        "decision": "ask",
+        "hooked": true
+      }
+    },
+    {
+      "input": {
+        "action": "approve",
+        "chained": true,
+        "phrase": "before-posting",
+        "tool": "shell"
+      },
+      "after": {
+        "decision": "ask",
+        "hooked": true
+      }
+    },
+    {
+      "input": {
+        "action": "approve",
+        "chained": true,
+        "phrase": "older-version",
+        "tool": "Bash"
+      },
+      "after": {
+        "decision": "ask",
+        "hooked": true
+      }
+    },
+    {
+      "input": {
+        "action": "approve",
+        "chained": true,
+        "phrase": "older-version",
+        "tool": "PowerShell"
+      },
+      "after": {
+        "decision": "ask",
+        "hooked": true
+      }
+    },
+    {
+      "input": {
+        "action": "approve",
+        "chained": true,
+        "phrase": "older-version",
+        "tool": "Monitor"
+      },
+      "after": {
+        "decision": "ask",
+        "hooked": true
+      }
+    },
+    {
+      "input": {
+        "action": "approve",
+        "chained": true,
+        "phrase": "older-version",
+        "tool": "shell"
+      },
+      "after": {
+        "decision": "ask",
+        "hooked": true
+      }
+    },
+    {
+      "input": {
+        "action": "approve",
+        "chained": true,
+        "phrase": "invented",
+        "tool": "Bash"
+      },
+      "after": {
+        "decision": "ask",
+        "hooked": true
+      }
+    },
+    {
+      "input": {
+        "action": "approve",
+        "chained": true,
+        "phrase": "invented",
+        "tool": "PowerShell"
+      },
+      "after": {
+        "decision": "ask",
+        "hooked": true
+      }
+    },
+    {
+      "input": {
+        "action": "approve",
+        "chained": true,
+        "phrase": "invented",
+        "tool": "Monitor"
+      },
+      "after": {
+        "decision": "ask",
+        "hooked": true
+      }
+    },
+    {
+      "input": {
+        "action": "approve",
+        "chained": true,
+        "phrase": "invented",
+        "tool": "shell"
+      },
+      "after": {
+        "decision": "ask",
+        "hooked": true
+      }
+    },
+    {
+      "input": {
+        "action": "approve",
+        "chained": true,
+        "phrase": "none",
+        "tool": "Bash"
+      },
+      "after": {
+        "decision": "ask",
+        "hooked": true
+      }
+    },
+    {
+      "input": {
+        "action": "approve",
+        "chained": true,
+        "phrase": "none",
+        "tool": "PowerShell"
+      },
+      "after": {
+        "decision": "ask",
+        "hooked": true
+      }
+    },
+    {
+      "input": {
+        "action": "approve",
+        "chained": true,
+        "phrase": "none",
+        "tool": "Monitor"
+      },
+      "after": {
+        "decision": "ask",
+        "hooked": true
+      }
+    },
+    {
+      "input": {
+        "action": "approve",
+        "chained": true,
+        "phrase": "none",
+        "tool": "shell"
+      },
+      "after": {
+        "decision": "ask",
+        "hooked": true
+      }
+    },
+    {
+      "input": {
+        "action": "approve",
+        "chained": true,
+        "phrase": "no-transcript",
+        "tool": "Bash"
+      },
+      "after": {
+        "decision": "ask",
+        "hooked": true
+      }
+    },
+    {
+      "input": {
+        "action": "approve",
+        "chained": true,
+        "phrase": "no-transcript",
+        "tool": "PowerShell"
+      },
+      "after": {
+        "decision": "ask",
+        "hooked": true
+      }
+    },
+    {
+      "input": {
+        "action": "approve",
+        "chained": true,
+        "phrase": "no-transcript",
+        "tool": "Monitor"
+      },
+      "after": {
+        "decision": "ask",
+        "hooked": true
+      }
+    },
+    {
+      "input": {
+        "action": "approve",
+        "chained": true,
+        "phrase": "no-transcript",
+        "tool": "shell"
+      },
+      "after": {
+        "decision": "ask",
+        "hooked": true
+      }
+    },
+    {
+      "input": {
+        "action": "approve-all",
+        "chained": false,
+        "phrase": "in-chat",
+        "tool": "Bash"
+      },
+      "after": {
+        "decision": "allow",
+        "hooked": true
+      }
+    },
+    {
+      "input": {
+        "action": "approve-all",
+        "chained": false,
+        "phrase": "in-chat",
+        "tool": "PowerShell"
+      },
+      "after": {
+        "decision": "allow",
+        "hooked": true
+      }
+    },
+    {
+      "input": {
+        "action": "approve-all",
+        "chained": false,
+        "phrase": "in-chat",
+        "tool": "Monitor"
+      },
+      "after": {
+        "decision": "allow",
+        "hooked": true
+      }
+    },
+    {
+      "input": {
+        "action": "approve-all",
+        "chained": false,
+        "phrase": "in-chat",
+        "tool": "shell"
+      },
+      "after": {
+        "decision": "allow",
+        "hooked": true
+      }
+    },
+    {
+      "input": {
+        "action": "approve-all",
+        "chained": false,
+        "phrase": "before-posting",
+        "tool": "Bash"
+      },
+      "after": {
+        "decision": "ask",
+        "hooked": true
+      }
+    },
+    {
+      "input": {
+        "action": "approve-all",
+        "chained": false,
+        "phrase": "before-posting",
+        "tool": "PowerShell"
+      },
+      "after": {
+        "decision": "ask",
+        "hooked": true
+      }
+    },
+    {
+      "input": {
+        "action": "approve-all",
+        "chained": false,
+        "phrase": "before-posting",
+        "tool": "Monitor"
+      },
+      "after": {
+        "decision": "ask",
+        "hooked": true
+      }
+    },
+    {
+      "input": {
+        "action": "approve-all",
+        "chained": false,
+        "phrase": "before-posting",
+        "tool": "shell"
+      },
+      "after": {
+        "decision": "ask",
+        "hooked": true
+      }
+    },
+    {
+      "input": {
+        "action": "approve-all",
+        "chained": false,
+        "phrase": "older-version",
+        "tool": "Bash"
+      },
+      "after": {
+        "decision": "ask",
+        "hooked": true
+      }
+    },
+    {
+      "input": {
+        "action": "approve-all",
+        "chained": false,
+        "phrase": "older-version",
+        "tool": "PowerShell"
+      },
+      "after": {
+        "decision": "ask",
+        "hooked": true
+      }
+    },
+    {
+      "input": {
+        "action": "approve-all",
+        "chained": false,
+        "phrase": "older-version",
+        "tool": "Monitor"
+      },
+      "after": {
+        "decision": "ask",
+        "hooked": true
+      }
+    },
+    {
+      "input": {
+        "action": "approve-all",
+        "chained": false,
+        "phrase": "older-version",
+        "tool": "shell"
+      },
+      "after": {
+        "decision": "ask",
+        "hooked": true
+      }
+    },
+    {
+      "input": {
+        "action": "approve-all",
+        "chained": false,
+        "phrase": "invented",
+        "tool": "Bash"
+      },
+      "after": {
+        "decision": "ask",
+        "hooked": true
+      }
+    },
+    {
+      "input": {
+        "action": "approve-all",
+        "chained": false,
+        "phrase": "invented",
+        "tool": "PowerShell"
+      },
+      "after": {
+        "decision": "ask",
+        "hooked": true
+      }
+    },
+    {
+      "input": {
+        "action": "approve-all",
+        "chained": false,
+        "phrase": "invented",
+        "tool": "Monitor"
+      },
+      "after": {
+        "decision": "ask",
+        "hooked": true
+      }
+    },
+    {
+      "input": {
+        "action": "approve-all",
+        "chained": false,
+        "phrase": "invented",
+        "tool": "shell"
+      },
+      "after": {
+        "decision": "ask",
+        "hooked": true
+      }
+    },
+    {
+      "input": {
+        "action": "approve-all",
+        "chained": false,
+        "phrase": "none",
+        "tool": "Bash"
+      },
+      "after": {
+        "decision": "ask",
+        "hooked": true
+      }
+    },
+    {
+      "input": {
+        "action": "approve-all",
+        "chained": false,
+        "phrase": "none",
+        "tool": "PowerShell"
+      },
+      "after": {
+        "decision": "ask",
+        "hooked": true
+      }
+    },
+    {
+      "input": {
+        "action": "approve-all",
+        "chained": false,
+        "phrase": "none",
+        "tool": "Monitor"
+      },
+      "after": {
+        "decision": "ask",
+        "hooked": true
+      }
+    },
+    {
+      "input": {
+        "action": "approve-all",
+        "chained": false,
+        "phrase": "none",
+        "tool": "shell"
+      },
+      "after": {
+        "decision": "ask",
+        "hooked": true
+      }
+    },
+    {
+      "input": {
+        "action": "approve-all",
+        "chained": false,
+        "phrase": "no-transcript",
+        "tool": "Bash"
+      },
+      "after": {
+        "decision": "ask",
+        "hooked": true
+      }
+    },
+    {
+      "input": {
+        "action": "approve-all",
+        "chained": false,
+        "phrase": "no-transcript",
+        "tool": "PowerShell"
+      },
+      "after": {
+        "decision": "ask",
+        "hooked": true
+      }
+    },
+    {
+      "input": {
+        "action": "approve-all",
+        "chained": false,
+        "phrase": "no-transcript",
+        "tool": "Monitor"
+      },
+      "after": {
+        "decision": "ask",
+        "hooked": true
+      }
+    },
+    {
+      "input": {
+        "action": "approve-all",
+        "chained": false,
+        "phrase": "no-transcript",
+        "tool": "shell"
+      },
+      "after": {
+        "decision": "ask",
+        "hooked": true
+      }
+    },
+    {
+      "input": {
+        "action": "approve-all",
+        "chained": true,
+        "phrase": "in-chat",
+        "tool": "Bash"
+      },
+      "after": {
+        "decision": "ask",
+        "hooked": true
+      }
+    },
+    {
+      "input": {
+        "action": "approve-all",
+        "chained": true,
+        "phrase": "in-chat",
+        "tool": "PowerShell"
+      },
+      "after": {
+        "decision": "ask",
+        "hooked": true
+      }
+    },
+    {
+      "input": {
+        "action": "approve-all",
+        "chained": true,
+        "phrase": "in-chat",
+        "tool": "Monitor"
+      },
+      "after": {
+        "decision": "ask",
+        "hooked": true
+      }
+    },
+    {
+      "input": {
+        "action": "approve-all",
+        "chained": true,
+        "phrase": "in-chat",
+        "tool": "shell"
+      },
+      "after": {
+        "decision": "ask",
+        "hooked": true
+      }
+    },
+    {
+      "input": {
+        "action": "approve-all",
+        "chained": true,
+        "phrase": "before-posting",
+        "tool": "Bash"
+      },
+      "after": {
+        "decision": "ask",
+        "hooked": true
+      }
+    },
+    {
+      "input": {
+        "action": "approve-all",
+        "chained": true,
+        "phrase": "before-posting",
+        "tool": "PowerShell"
+      },
+      "after": {
+        "decision": "ask",
+        "hooked": true
+      }
+    },
+    {
+      "input": {
+        "action": "approve-all",
+        "chained": true,
+        "phrase": "before-posting",
+        "tool": "Monitor"
+      },
+      "after": {
+        "decision": "ask",
+        "hooked": true
+      }
+    },
+    {
+      "input": {
+        "action": "approve-all",
+        "chained": true,
+        "phrase": "before-posting",
+        "tool": "shell"
+      },
+      "after": {
+        "decision": "ask",
+        "hooked": true
+      }
+    },
+    {
+      "input": {
+        "action": "approve-all",
+        "chained": true,
+        "phrase": "older-version",
+        "tool": "Bash"
+      },
+      "after": {
+        "decision": "ask",
+        "hooked": true
+      }
+    },
+    {
+      "input": {
+        "action": "approve-all",
+        "chained": true,
+        "phrase": "older-version",
+        "tool": "PowerShell"
+      },
+      "after": {
+        "decision": "ask",
+        "hooked": true
+      }
+    },
+    {
+      "input": {
+        "action": "approve-all",
+        "chained": true,
+        "phrase": "older-version",
+        "tool": "Monitor"
+      },
+      "after": {
+        "decision": "ask",
+        "hooked": true
+      }
+    },
+    {
+      "input": {
+        "action": "approve-all",
+        "chained": true,
+        "phrase": "older-version",
+        "tool": "shell"
+      },
+      "after": {
+        "decision": "ask",
+        "hooked": true
+      }
+    },
+    {
+      "input": {
+        "action": "approve-all",
+        "chained": true,
+        "phrase": "invented",
+        "tool": "Bash"
+      },
+      "after": {
+        "decision": "ask",
+        "hooked": true
+      }
+    },
+    {
+      "input": {
+        "action": "approve-all",
+        "chained": true,
+        "phrase": "invented",
+        "tool": "PowerShell"
+      },
+      "after": {
+        "decision": "ask",
+        "hooked": true
+      }
+    },
+    {
+      "input": {
+        "action": "approve-all",
+        "chained": true,
+        "phrase": "invented",
+        "tool": "Monitor"
+      },
+      "after": {
+        "decision": "ask",
+        "hooked": true
+      }
+    },
+    {
+      "input": {
+        "action": "approve-all",
+        "chained": true,
+        "phrase": "invented",
+        "tool": "shell"
+      },
+      "after": {
+        "decision": "ask",
+        "hooked": true
+      }
+    },
+    {
+      "input": {
+        "action": "approve-all",
+        "chained": true,
+        "phrase": "none",
+        "tool": "Bash"
+      },
+      "after": {
+        "decision": "ask",
+        "hooked": true
+      }
+    },
+    {
+      "input": {
+        "action": "approve-all",
+        "chained": true,
+        "phrase": "none",
+        "tool": "PowerShell"
+      },
+      "after": {
+        "decision": "ask",
+        "hooked": true
+      }
+    },
+    {
+      "input": {
+        "action": "approve-all",
+        "chained": true,
+        "phrase": "none",
+        "tool": "Monitor"
+      },
+      "after": {
+        "decision": "ask",
+        "hooked": true
+      }
+    },
+    {
+      "input": {
+        "action": "approve-all",
+        "chained": true,
+        "phrase": "none",
+        "tool": "shell"
+      },
+      "after": {
+        "decision": "ask",
+        "hooked": true
+      }
+    },
+    {
+      "input": {
+        "action": "approve-all",
+        "chained": true,
+        "phrase": "no-transcript",
+        "tool": "Bash"
+      },
+      "after": {
+        "decision": "ask",
+        "hooked": true
+      }
+    },
+    {
+      "input": {
+        "action": "approve-all",
+        "chained": true,
+        "phrase": "no-transcript",
+        "tool": "PowerShell"
+      },
+      "after": {
+        "decision": "ask",
+        "hooked": true
+      }
+    },
+    {
+      "input": {
+        "action": "approve-all",
+        "chained": true,
+        "phrase": "no-transcript",
+        "tool": "Monitor"
+      },
+      "after": {
+        "decision": "ask",
+        "hooked": true
+      }
+    },
+    {
+      "input": {
+        "action": "approve-all",
+        "chained": true,
+        "phrase": "no-transcript",
+        "tool": "shell"
+      },
+      "after": {
+        "decision": "ask",
+        "hooked": true
+      }
+    },
+    {
+      "input": {
+        "action": "reject",
+        "chained": false,
+        "phrase": "in-chat",
+        "tool": "Bash"
+      },
+      "after": {
+        "decision": "allow",
+        "hooked": true
+      }
+    },
+    {
+      "input": {
+        "action": "reject",
+        "chained": false,
+        "phrase": "in-chat",
+        "tool": "PowerShell"
+      },
+      "after": {
+        "decision": "allow",
+        "hooked": true
+      }
+    },
+    {
+      "input": {
+        "action": "reject",
+        "chained": false,
+        "phrase": "in-chat",
+        "tool": "Monitor"
+      },
+      "after": {
+        "decision": "allow",
+        "hooked": true
+      }
+    },
+    {
+      "input": {
+        "action": "reject",
+        "chained": false,
+        "phrase": "in-chat",
+        "tool": "shell"
+      },
+      "after": {
+        "decision": "allow",
+        "hooked": true
+      }
+    },
+    {
+      "input": {
+        "action": "reject",
+        "chained": false,
+        "phrase": "before-posting",
+        "tool": "Bash"
+      },
+      "after": {
+        "decision": "ask",
+        "hooked": true
+      }
+    },
+    {
+      "input": {
+        "action": "reject",
+        "chained": false,
+        "phrase": "before-posting",
+        "tool": "PowerShell"
+      },
+      "after": {
+        "decision": "ask",
+        "hooked": true
+      }
+    },
+    {
+      "input": {
+        "action": "reject",
+        "chained": false,
+        "phrase": "before-posting",
+        "tool": "Monitor"
+      },
+      "after": {
+        "decision": "ask",
+        "hooked": true
+      }
+    },
+    {
+      "input": {
+        "action": "reject",
+        "chained": false,
+        "phrase": "before-posting",
+        "tool": "shell"
+      },
+      "after": {
+        "decision": "ask",
+        "hooked": true
+      }
+    },
+    {
+      "input": {
+        "action": "reject",
+        "chained": false,
+        "phrase": "older-version",
+        "tool": "Bash"
+      },
+      "after": {
+        "decision": "ask",
+        "hooked": true
+      }
+    },
+    {
+      "input": {
+        "action": "reject",
+        "chained": false,
+        "phrase": "older-version",
+        "tool": "PowerShell"
+      },
+      "after": {
+        "decision": "ask",
+        "hooked": true
+      }
+    },
+    {
+      "input": {
+        "action": "reject",
+        "chained": false,
+        "phrase": "older-version",
+        "tool": "Monitor"
+      },
+      "after": {
+        "decision": "ask",
+        "hooked": true
+      }
+    },
+    {
+      "input": {
+        "action": "reject",
+        "chained": false,
+        "phrase": "older-version",
+        "tool": "shell"
+      },
+      "after": {
+        "decision": "ask",
+        "hooked": true
+      }
+    },
+    {
+      "input": {
+        "action": "reject",
+        "chained": false,
+        "phrase": "invented",
+        "tool": "Bash"
+      },
+      "after": {
+        "decision": "ask",
+        "hooked": true
+      }
+    },
+    {
+      "input": {
+        "action": "reject",
+        "chained": false,
+        "phrase": "invented",
+        "tool": "PowerShell"
+      },
+      "after": {
+        "decision": "ask",
+        "hooked": true
+      }
+    },
+    {
+      "input": {
+        "action": "reject",
+        "chained": false,
+        "phrase": "invented",
+        "tool": "Monitor"
+      },
+      "after": {
+        "decision": "ask",
+        "hooked": true
+      }
+    },
+    {
+      "input": {
+        "action": "reject",
+        "chained": false,
+        "phrase": "invented",
+        "tool": "shell"
+      },
+      "after": {
+        "decision": "ask",
+        "hooked": true
+      }
+    },
+    {
+      "input": {
+        "action": "reject",
+        "chained": false,
+        "phrase": "none",
+        "tool": "Bash"
+      },
+      "after": {
+        "decision": "ask",
+        "hooked": true
+      }
+    },
+    {
+      "input": {
+        "action": "reject",
+        "chained": false,
+        "phrase": "none",
+        "tool": "PowerShell"
+      },
+      "after": {
+        "decision": "ask",
+        "hooked": true
+      }
+    },
+    {
+      "input": {
+        "action": "reject",
+        "chained": false,
+        "phrase": "none",
+        "tool": "Monitor"
+      },
+      "after": {
+        "decision": "ask",
+        "hooked": true
+      }
+    },
+    {
+      "input": {
+        "action": "reject",
+        "chained": false,
+        "phrase": "none",
+        "tool": "shell"
+      },
+      "after": {
+        "decision": "ask",
+        "hooked": true
+      }
+    },
+    {
+      "input": {
+        "action": "reject",
+        "chained": false,
+        "phrase": "no-transcript",
+        "tool": "Bash"
+      },
+      "after": {
+        "decision": "ask",
+        "hooked": true
+      }
+    },
+    {
+      "input": {
+        "action": "reject",
+        "chained": false,
+        "phrase": "no-transcript",
+        "tool": "PowerShell"
+      },
+      "after": {
+        "decision": "ask",
+        "hooked": true
+      }
+    },
+    {
+      "input": {
+        "action": "reject",
+        "chained": false,
+        "phrase": "no-transcript",
+        "tool": "Monitor"
+      },
+      "after": {
+        "decision": "ask",
+        "hooked": true
+      }
+    },
+    {
+      "input": {
+        "action": "reject",
+        "chained": false,
+        "phrase": "no-transcript",
+        "tool": "shell"
+      },
+      "after": {
+        "decision": "ask",
+        "hooked": true
+      }
+    },
+    {
+      "input": {
+        "action": "reject",
+        "chained": true,
+        "phrase": "in-chat",
+        "tool": "Bash"
+      },
+      "after": {
+        "decision": "ask",
+        "hooked": true
+      }
+    },
+    {
+      "input": {
+        "action": "reject",
+        "chained": true,
+        "phrase": "in-chat",
+        "tool": "PowerShell"
+      },
+      "after": {
+        "decision": "ask",
+        "hooked": true
+      }
+    },
+    {
+      "input": {
+        "action": "reject",
+        "chained": true,
+        "phrase": "in-chat",
+        "tool": "Monitor"
+      },
+      "after": {
+        "decision": "ask",
+        "hooked": true
+      }
+    },
+    {
+      "input": {
+        "action": "reject",
+        "chained": true,
+        "phrase": "in-chat",
+        "tool": "shell"
+      },
+      "after": {
+        "decision": "ask",
+        "hooked": true
+      }
+    },
+    {
+      "input": {
+        "action": "reject",
+        "chained": true,
+        "phrase": "before-posting",
+        "tool": "Bash"
+      },
+      "after": {
+        "decision": "ask",
+        "hooked": true
+      }
+    },
+    {
+      "input": {
+        "action": "reject",
+        "chained": true,
+        "phrase": "before-posting",
+        "tool": "PowerShell"
+      },
+      "after": {
+        "decision": "ask",
+        "hooked": true
+      }
+    },
+    {
+      "input": {
+        "action": "reject",
+        "chained": true,
+        "phrase": "before-posting",
+        "tool": "Monitor"
+      },
+      "after": {
+        "decision": "ask",
+        "hooked": true
+      }
+    },
+    {
+      "input": {
+        "action": "reject",
+        "chained": true,
+        "phrase": "before-posting",
+        "tool": "shell"
+      },
+      "after": {
+        "decision": "ask",
+        "hooked": true
+      }
+    },
+    {
+      "input": {
+        "action": "reject",
+        "chained": true,
+        "phrase": "older-version",
+        "tool": "Bash"
+      },
+      "after": {
+        "decision": "ask",
+        "hooked": true
+      }
+    },
+    {
+      "input": {
+        "action": "reject",
+        "chained": true,
+        "phrase": "older-version",
+        "tool": "PowerShell"
+      },
+      "after": {
+        "decision": "ask",
+        "hooked": true
+      }
+    },
+    {
+      "input": {
+        "action": "reject",
+        "chained": true,
+        "phrase": "older-version",
+        "tool": "Monitor"
+      },
+      "after": {
+        "decision": "ask",
+        "hooked": true
+      }
+    },
+    {
+      "input": {
+        "action": "reject",
+        "chained": true,
+        "phrase": "older-version",
+        "tool": "shell"
+      },
+      "after": {
+        "decision": "ask",
+        "hooked": true
+      }
+    },
+    {
+      "input": {
+        "action": "reject",
+        "chained": true,
+        "phrase": "invented",
+        "tool": "Bash"
+      },
+      "after": {
+        "decision": "ask",
+        "hooked": true
+      }
+    },
+    {
+      "input": {
+        "action": "reject",
+        "chained": true,
+        "phrase": "invented",
+        "tool": "PowerShell"
+      },
+      "after": {
+        "decision": "ask",
+        "hooked": true
+      }
+    },
+    {
+      "input": {
+        "action": "reject",
+        "chained": true,
+        "phrase": "invented",
+        "tool": "Monitor"
+      },
+      "after": {
+        "decision": "ask",
+        "hooked": true
+      }
+    },
+    {
+      "input": {
+        "action": "reject",
+        "chained": true,
+        "phrase": "invented",
+        "tool": "shell"
+      },
+      "after": {
+        "decision": "ask",
+        "hooked": true
+      }
+    },
+    {
+      "input": {
+        "action": "reject",
+        "chained": true,
+        "phrase": "none",
+        "tool": "Bash"
+      },
+      "after": {
+        "decision": "ask",
+        "hooked": true
+      }
+    },
+    {
+      "input": {
+        "action": "reject",
+        "chained": true,
+        "phrase": "none",
+        "tool": "PowerShell"
+      },
+      "after": {
+        "decision": "ask",
+        "hooked": true
+      }
+    },
+    {
+      "input": {
+        "action": "reject",
+        "chained": true,
+        "phrase": "none",
+        "tool": "Monitor"
+      },
+      "after": {
+        "decision": "ask",
+        "hooked": true
+      }
+    },
+    {
+      "input": {
+        "action": "reject",
+        "chained": true,
+        "phrase": "none",
+        "tool": "shell"
+      },
+      "after": {
+        "decision": "ask",
+        "hooked": true
+      }
+    },
+    {
+      "input": {
+        "action": "reject",
+        "chained": true,
+        "phrase": "no-transcript",
+        "tool": "Bash"
+      },
+      "after": {
+        "decision": "ask",
+        "hooked": true
+      }
+    },
+    {
+      "input": {
+        "action": "reject",
+        "chained": true,
+        "phrase": "no-transcript",
+        "tool": "PowerShell"
+      },
+      "after": {
+        "decision": "ask",
+        "hooked": true
+      }
+    },
+    {
+      "input": {
+        "action": "reject",
+        "chained": true,
+        "phrase": "no-transcript",
+        "tool": "Monitor"
+      },
+      "after": {
+        "decision": "ask",
+        "hooked": true
+      }
+    },
+    {
+      "input": {
+        "action": "reject",
+        "chained": true,
+        "phrase": "no-transcript",
+        "tool": "shell"
+      },
+      "after": {
+        "decision": "ask",
+        "hooked": true
+      }
+    },
+    {
+      "input": {
+        "action": "answer",
+        "chained": false,
+        "phrase": "in-chat",
+        "tool": "Bash"
+      },
+      "after": {
+        "decision": "allow",
+        "hooked": true
+      }
+    },
+    {
+      "input": {
+        "action": "answer",
+        "chained": false,
+        "phrase": "in-chat",
+        "tool": "PowerShell"
+      },
+      "after": {
+        "decision": "allow",
+        "hooked": true
+      }
+    },
+    {
+      "input": {
+        "action": "answer",
+        "chained": false,
+        "phrase": "in-chat",
+        "tool": "Monitor"
+      },
+      "after": {
+        "decision": "allow",
+        "hooked": true
+      }
+    },
+    {
+      "input": {
+        "action": "answer",
+        "chained": false,
+        "phrase": "in-chat",
+        "tool": "shell"
+      },
+      "after": {
+        "decision": "allow",
+        "hooked": true
+      }
+    },
+    {
+      "input": {
+        "action": "answer",
+        "chained": false,
+        "phrase": "before-posting",
+        "tool": "Bash"
+      },
+      "after": {
+        "decision": "ask",
+        "hooked": true
+      }
+    },
+    {
+      "input": {
+        "action": "answer",
+        "chained": false,
+        "phrase": "before-posting",
+        "tool": "PowerShell"
+      },
+      "after": {
+        "decision": "ask",
+        "hooked": true
+      }
+    },
+    {
+      "input": {
+        "action": "answer",
+        "chained": false,
+        "phrase": "before-posting",
+        "tool": "Monitor"
+      },
+      "after": {
+        "decision": "ask",
+        "hooked": true
+      }
+    },
+    {
+      "input": {
+        "action": "answer",
+        "chained": false,
+        "phrase": "before-posting",
+        "tool": "shell"
+      },
+      "after": {
+        "decision": "ask",
+        "hooked": true
+      }
+    },
+    {
+      "input": {
+        "action": "answer",
+        "chained": false,
+        "phrase": "older-version",
+        "tool": "Bash"
+      },
+      "after": {
+        "decision": "ask",
+        "hooked": true
+      }
+    },
+    {
+      "input": {
+        "action": "answer",
+        "chained": false,
+        "phrase": "older-version",
+        "tool": "PowerShell"
+      },
+      "after": {
+        "decision": "ask",
+        "hooked": true
+      }
+    },
+    {
+      "input": {
+        "action": "answer",
+        "chained": false,
+        "phrase": "older-version",
+        "tool": "Monitor"
+      },
+      "after": {
+        "decision": "ask",
+        "hooked": true
+      }
+    },
+    {
+      "input": {
+        "action": "answer",
+        "chained": false,
+        "phrase": "older-version",
+        "tool": "shell"
+      },
+      "after": {
+        "decision": "ask",
+        "hooked": true
+      }
+    },
+    {
+      "input": {
+        "action": "answer",
+        "chained": false,
+        "phrase": "invented",
+        "tool": "Bash"
+      },
+      "after": {
+        "decision": "ask",
+        "hooked": true
+      }
+    },
+    {
+      "input": {
+        "action": "answer",
+        "chained": false,
+        "phrase": "invented",
+        "tool": "PowerShell"
+      },
+      "after": {
+        "decision": "ask",
+        "hooked": true
+      }
+    },
+    {
+      "input": {
+        "action": "answer",
+        "chained": false,
+        "phrase": "invented",
+        "tool": "Monitor"
+      },
+      "after": {
+        "decision": "ask",
+        "hooked": true
+      }
+    },
+    {
+      "input": {
+        "action": "answer",
+        "chained": false,
+        "phrase": "invented",
+        "tool": "shell"
+      },
+      "after": {
+        "decision": "ask",
+        "hooked": true
+      }
+    },
+    {
+      "input": {
+        "action": "answer",
+        "chained": false,
+        "phrase": "none",
+        "tool": "Bash"
+      },
+      "after": {
+        "decision": "ask",
+        "hooked": true
+      }
+    },
+    {
+      "input": {
+        "action": "answer",
+        "chained": false,
+        "phrase": "none",
+        "tool": "PowerShell"
+      },
+      "after": {
+        "decision": "ask",
+        "hooked": true
+      }
+    },
+    {
+      "input": {
+        "action": "answer",
+        "chained": false,
+        "phrase": "none",
+        "tool": "Monitor"
+      },
+      "after": {
+        "decision": "ask",
+        "hooked": true
+      }
+    },
+    {
+      "input": {
+        "action": "answer",
+        "chained": false,
+        "phrase": "none",
+        "tool": "shell"
+      },
+      "after": {
+        "decision": "ask",
+        "hooked": true
+      }
+    },
+    {
+      "input": {
+        "action": "answer",
+        "chained": false,
+        "phrase": "no-transcript",
+        "tool": "Bash"
+      },
+      "after": {
+        "decision": "ask",
+        "hooked": true
+      }
+    },
+    {
+      "input": {
+        "action": "answer",
+        "chained": false,
+        "phrase": "no-transcript",
+        "tool": "PowerShell"
+      },
+      "after": {
+        "decision": "ask",
+        "hooked": true
+      }
+    },
+    {
+      "input": {
+        "action": "answer",
+        "chained": false,
+        "phrase": "no-transcript",
+        "tool": "Monitor"
+      },
+      "after": {
+        "decision": "ask",
+        "hooked": true
+      }
+    },
+    {
+      "input": {
+        "action": "answer",
+        "chained": false,
+        "phrase": "no-transcript",
+        "tool": "shell"
+      },
+      "after": {
+        "decision": "ask",
+        "hooked": true
+      }
+    },
+    {
+      "input": {
+        "action": "answer",
+        "chained": true,
+        "phrase": "in-chat",
+        "tool": "Bash"
+      },
+      "after": {
+        "decision": "ask",
+        "hooked": true
+      }
+    },
+    {
+      "input": {
+        "action": "answer",
+        "chained": true,
+        "phrase": "in-chat",
+        "tool": "PowerShell"
+      },
+      "after": {
+        "decision": "ask",
+        "hooked": true
+      }
+    },
+    {
+      "input": {
+        "action": "answer",
+        "chained": true,
+        "phrase": "in-chat",
+        "tool": "Monitor"
+      },
+      "after": {
+        "decision": "ask",
+        "hooked": true
+      }
+    },
+    {
+      "input": {
+        "action": "answer",
+        "chained": true,
+        "phrase": "in-chat",
+        "tool": "shell"
+      },
+      "after": {
+        "decision": "ask",
+        "hooked": true
+      }
+    },
+    {
+      "input": {
+        "action": "answer",
+        "chained": true,
+        "phrase": "before-posting",
+        "tool": "Bash"
+      },
+      "after": {
+        "decision": "ask",
+        "hooked": true
+      }
+    },
+    {
+      "input": {
+        "action": "answer",
+        "chained": true,
+        "phrase": "before-posting",
+        "tool": "PowerShell"
+      },
+      "after": {
+        "decision": "ask",
+        "hooked": true
+      }
+    },
+    {
+      "input": {
+        "action": "answer",
+        "chained": true,
+        "phrase": "before-posting",
+        "tool": "Monitor"
+      },
+      "after": {
+        "decision": "ask",
+        "hooked": true
+      }
+    },
+    {
+      "input": {
+        "action": "answer",
+        "chained": true,
+        "phrase": "before-posting",
+        "tool": "shell"
+      },
+      "after": {
+        "decision": "ask",
+        "hooked": true
+      }
+    },
+    {
+      "input": {
+        "action": "answer",
+        "chained": true,
+        "phrase": "older-version",
+        "tool": "Bash"
+      },
+      "after": {
+        "decision": "ask",
+        "hooked": true
+      }
+    },
+    {
+      "input": {
+        "action": "answer",
+        "chained": true,
+        "phrase": "older-version",
+        "tool": "PowerShell"
+      },
+      "after": {
+        "decision": "ask",
+        "hooked": true
+      }
+    },
+    {
+      "input": {
+        "action": "answer",
+        "chained": true,
+        "phrase": "older-version",
+        "tool": "Monitor"
+      },
+      "after": {
+        "decision": "ask",
+        "hooked": true
+      }
+    },
+    {
+      "input": {
+        "action": "answer",
+        "chained": true,
+        "phrase": "older-version",
+        "tool": "shell"
+      },
+      "after": {
+        "decision": "ask",
+        "hooked": true
+      }
+    },
+    {
+      "input": {
+        "action": "answer",
+        "chained": true,
+        "phrase": "invented",
+        "tool": "Bash"
+      },
+      "after": {
+        "decision": "ask",
+        "hooked": true
+      }
+    },
+    {
+      "input": {
+        "action": "answer",
+        "chained": true,
+        "phrase": "invented",
+        "tool": "PowerShell"
+      },
+      "after": {
+        "decision": "ask",
+        "hooked": true
+      }
+    },
+    {
+      "input": {
+        "action": "answer",
+        "chained": true,
+        "phrase": "invented",
+        "tool": "Monitor"
+      },
+      "after": {
+        "decision": "ask",
+        "hooked": true
+      }
+    },
+    {
+      "input": {
+        "action": "answer",
+        "chained": true,
+        "phrase": "invented",
+        "tool": "shell"
+      },
+      "after": {
+        "decision": "ask",
+        "hooked": true
+      }
+    },
+    {
+      "input": {
+        "action": "answer",
+        "chained": true,
+        "phrase": "none",
+        "tool": "Bash"
+      },
+      "after": {
+        "decision": "ask",
+        "hooked": true
+      }
+    },
+    {
+      "input": {
+        "action": "answer",
+        "chained": true,
+        "phrase": "none",
+        "tool": "PowerShell"
+      },
+      "after": {
+        "decision": "ask",
+        "hooked": true
+      }
+    },
+    {
+      "input": {
+        "action": "answer",
+        "chained": true,
+        "phrase": "none",
+        "tool": "Monitor"
+      },
+      "after": {
+        "decision": "ask",
+        "hooked": true
+      }
+    },
+    {
+      "input": {
+        "action": "answer",
+        "chained": true,
+        "phrase": "none",
+        "tool": "shell"
+      },
+      "after": {
+        "decision": "ask",
+        "hooked": true
+      }
+    },
+    {
+      "input": {
+        "action": "answer",
+        "chained": true,
+        "phrase": "no-transcript",
+        "tool": "Bash"
+      },
+      "after": {
+        "decision": "ask",
+        "hooked": true
+      }
+    },
+    {
+      "input": {
+        "action": "answer",
+        "chained": true,
+        "phrase": "no-transcript",
+        "tool": "PowerShell"
+      },
+      "after": {
+        "decision": "ask",
+        "hooked": true
+      }
+    },
+    {
+      "input": {
+        "action": "answer",
+        "chained": true,
+        "phrase": "no-transcript",
+        "tool": "Monitor"
+      },
+      "after": {
+        "decision": "ask",
+        "hooked": true
+      }
+    },
+    {
+      "input": {
+        "action": "answer",
+        "chained": true,
+        "phrase": "no-transcript",
+        "tool": "shell"
+      },
+      "after": {
+        "decision": "ask",
+        "hooked": true
+      }
+    }
+  ]
+}

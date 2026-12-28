@@ -1,0 +1,5 @@
+{
+  "name": "share_document",
+  "module": "./sdks/typescript/subjects/share.mjs",
+  "export": "shareDocument"
+}

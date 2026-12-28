@@ -1,0 +1,5 @@
+{
+  "name": "chat_answer_guard",
+  "module": "./plugins/lastro/subjects/chat.mjs",
+  "export": "chatAnswerGuard"
+}

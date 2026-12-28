@@ -30,4 +30,4 @@ mudam.
 
 ## Intents
 
-- **I-01** modify `F-demonstrate-each-intent` (proposed): As demonstrações do Resumo aparecem uma por vez. Miniaturas acima do título substituem as abas, e dá para passar de uma para outra pelos botões, pelas setas do teclado ou com o dedo. Trocar não move a página, e só a faixa de miniaturas rola para o lado.
+- **I-01** modify `F-demonstrate-each-intent` (approved): As demonstrações do Resumo aparecem uma por vez. Miniaturas acima do título substituem as abas, e dá para passar de uma para outra pelos botões, pelas setas do teclado ou com o dedo. Trocar não move a página, e só a faixa de miniaturas rola para o lado.

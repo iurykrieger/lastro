@@ -71,6 +71,7 @@ export function CanvasViewer({ children, title, onClose, words = (en) => en }: {
       role="dialog"
       aria-label={title}
       data-testid="demo-viewer"
+      data-swipe="own"
       data-scale={view.scale.toFixed(2)}
       data-maximized={max}
       className={cn("grid grid-rows-[auto_1fr] overflow-hidden rounded-xl border bg-card", max ? "fixed inset-0 z-50 rounded-none" : "h-[28rem]")}

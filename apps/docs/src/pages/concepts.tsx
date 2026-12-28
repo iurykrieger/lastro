@@ -773,7 +773,7 @@ export function ConceptReceipts() {
       <P>
         The status is <em>proved</em> only when everything is. A proof of another change that broke, did not run or was waived appears under its own line. The{" "}
         <A to="plugins/review-app">review app</A> opens every proposal on the same summary, where each proof links to its details and a third section gathers the
-        demonstrations of all intents. The formal rules, hashes and evidence stay in the other tabs. The TypeScript, Go and .NET SDKs write the same text, byte
+        demonstrations of all intents in a carousel. The formal rules, hashes and evidence stay in the other tabs. The TypeScript, Go and .NET SDKs write the same text, byte
         for byte.
       </P>
 

@@ -227,7 +227,7 @@ $ LASTRO_DIR=../shop/.lastro npm run review   # any other workspace`} />
           ],
           [
             "Summary",
-            "The first tab, where every proposal opens, for someone who did not follow the review: the problem it solves in one sentence, which anyone reviewing can correct without losing an approval, with the status beside it; the title of each intent with its proofs, each linked to its details; and the demonstrations of every intent. The Markdown for the pull request says the same, without the demonstrations.",
+            "The first tab, where every proposal opens, for someone who did not follow the review: the problem it solves in one sentence, which anyone reviewing can correct without losing an approval, with the status beside it; the title of each intent with its proofs, each linked to its details; and the demonstrations of every intent in a carousel, one at a time, with a strip of thumbnails to pick from (or the arrow keys, or a swipe). The Markdown for the pull request says the same, without the demonstrations.",
           ],
           [
             "Conversation",

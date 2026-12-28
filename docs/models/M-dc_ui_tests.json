@@ -1,0 +1,23 @@
+{
+  "name": "dc_ui_tests",
+  "inputs": {
+    "test": {
+      "type": "enum",
+      "values": [
+        "thumbnails",
+        "icon-thumbnail",
+        "buttons",
+        "arrow-keys",
+        "swipe",
+        "one-only",
+        "only-the-strip-scrolls",
+        "still-page"
+      ]
+    }
+  },
+  "outputs": {
+    "present": {
+      "type": "bool"
+    }
+  }
+}

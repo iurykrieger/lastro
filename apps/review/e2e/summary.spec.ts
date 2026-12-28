@@ -162,10 +162,11 @@ test("no-problem: a proposal without the problem has no such section, and the st
 test("demonstrations: every intent's demonstrations in one place, the global one first, and no section without any", async ({ page }) => {
   await page.goto("#/proposals/P-002");
   const gallery = page.getByTestId("summary-demonstrations");
-  const tabs = gallery.getByTestId("summary-demo-tab");
-  await expect(tabs).toHaveText(["The whole checkout", "Checkout with a total of 120", "Fee by order total", "The estimate on the command line", "Checkout steps", "Estimate request", "Checkout states", "Estimate record", "GET /estimate"]);
-  await expect(tabs.first()).toHaveAttribute("aria-selected", "true");
-  await tabs.nth(2).click();
+  const thumbs = gallery.getByTestId("carousel-thumb");
+  await expect(thumbs).toHaveCount(9);
+  expect(await thumbs.evaluateAll((all) => all.map((e) => e.getAttribute("aria-label")))).toEqual(["The whole checkout", "Checkout with a total of 120", "Fee by order total", "The estimate on the command line", "Checkout steps", "Estimate request", "Checkout states", "Estimate record", "GET /estimate"]);
+  await expect(thumbs.first()).toHaveAttribute("aria-selected", "true");
+  await thumbs.nth(2).click();
   await expect(gallery.getByRole("tabpanel")).toContainText("total 120");
   await page.goto("#/proposals/P-006");
   await expect(page.getByTestId("summary")).toBeVisible();
@@ -176,7 +177,7 @@ test("view-modes: the ways to look at a demonstration are named in the project's
   await page.goto("#/proposals/P-002");
   await projectLanguage(page, "pt-BR");
   const gallery = page.getByTestId("summary-demonstrations");
-  await gallery.getByTestId("summary-demo-tab").nth(1).click();
+  await gallery.getByTestId("carousel-thumb").nth(1).click();
   await expect(gallery.getByTestId("demo-modes").getByRole("radio")).toHaveText(["Lado a lado", "Deslizar", "Sobreposição", "Só o depois"]);
   await expect(status(page)).toHaveText("Não provado");
 });
@@ -192,7 +193,7 @@ test("replaced-still-pass: the Proofs tab warns about a replaced proof that stil
   await expect(page.getByTestId("replaced-still-pass")).toContainText("P-old-rule.F-discount-codes");
 });
 
-test("phone: at 390 px nothing scrolls sideways but the demonstrations' tabs", async ({ page }) => {
+test("phone: at 390 px nothing scrolls sideways but the demonstrations' thumbnails", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("#/proposals/P-002");
   await expect(page.getByTestId("summary-demonstrations")).toBeVisible();

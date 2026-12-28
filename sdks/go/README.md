@@ -79,6 +79,10 @@ Every command prints one JSON object. Exit codes: 0 ok, 1 not ok, 2 error, 3 an 
 `ANTHROPIC_API_KEY` set the AI steps run on the Anthropic API; otherwise (`--llm handoff`) the request is
 written to `.lastro/llm/` for the calling agent to answer with its own model. Request ids match the TS CLI's.
 
+`prove` and `regress` run `--jobs` pairs of model and subject at a time (else `proofs.jobs`, else half the cores), each on
+its own process of `--cmd`, and reuse the pairs in which nothing changed when the subject names its `sources`; `--fresh` runs
+everything.
+
 ## Development
 
 ```sh

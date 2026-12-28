@@ -1,0 +1,112 @@
+{
+  "id": "P-mark-follows-verdict.F-render-receipt",
+  "slug": "mark-follows-verdict",
+  "name": "O sinal segue o veredito da prova",
+  "description": "Cada veredito tem o seu sinal, e uma prova quebrada mostra o exemplo que a quebrou.",
+  "intent": "P-summary-instead-of-receipt.I-02",
+  "model": "su_mark",
+  "subject": "su_mark",
+  "check": {
+    "kind": "clause",
+    "ensures": {
+      "op": "and",
+      "args": [
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "out.mark"
+            },
+            {
+              "op": "ite",
+              "args": [
+                {
+                  "op": "eq",
+                  "args": [
+                    {
+                      "var": "in.verdict"
+                    },
+                    {
+                      "const": "proved"
+                    }
+                  ]
+                },
+                {
+                  "const": "proved"
+                },
+                {
+                  "op": "ite",
+                  "args": [
+                    {
+                      "op": "eq",
+                      "args": [
+                        {
+                          "var": "in.verdict"
+                        },
+                        {
+                          "const": "evidenced"
+                        }
+                      ]
+                    },
+                    {
+                      "const": "sampled"
+                    },
+                    {
+                      "op": "ite",
+                      "args": [
+                        {
+                          "op": "eq",
+                          "args": [
+                            {
+                              "var": "in.verdict"
+                            },
+                            {
+                              "const": "not-run"
+                            }
+                          ]
+                        },
+                        {
+                          "const": "not-run"
+                        },
+                        {
+                          "const": "failed"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "op": "iff",
+          "args": [
+            {
+              "var": "out.counterexample"
+            },
+            {
+              "op": "eq",
+              "args": [
+                {
+                  "var": "in.verdict"
+                },
+                {
+                  "const": "violated"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "Cada prova leva um sinal",
+    "falhou (com o exemplo que a quebrou)"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

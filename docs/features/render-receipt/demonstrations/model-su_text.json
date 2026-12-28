@@ -1,0 +1,15 @@
+{
+  "model": "su_text",
+  "fields": {
+    "in.language": "enum[\"en-US\",\"pt-BR\",\"fr-FR\"]",
+    "in.problem": "bool",
+    "in.ran": "bool",
+    "in.rejected": "bool",
+    "out.detail": "bool",
+    "out.heading": "enum[\"What changed\",\"What changes\",\"O que mudou\",\"O que muda\"]",
+    "out.notPromised": "bool",
+    "out.problemSection": "bool",
+    "out.proofsListed": "bool",
+    "out.rejectedListed": "bool"
+  }
+}

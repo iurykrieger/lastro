@@ -1,0 +1,23 @@
+{
+  "model": "su_sdks",
+  "subject": "su_sdks",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "sdk": "go"
+      },
+      "after": {
+        "same": true
+      }
+    },
+    {
+      "input": {
+        "sdk": "dotnet"
+      },
+      "after": {
+        "same": true
+      }
+    }
+  ]
+}

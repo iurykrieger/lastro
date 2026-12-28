@@ -18,9 +18,9 @@
         "regressionKept": true,
         "listed": false,
         "mdLevel": false,
-        "receiptLevel": false,
+        "recordLevel": false,
         "mdLists": false,
-        "receiptLists": false
+        "recordLists": false
       }
     },
     {
@@ -38,9 +38,9 @@
         "regressionKept": true,
         "listed": true,
         "mdLevel": true,
-        "receiptLevel": true,
+        "recordLevel": true,
         "mdLists": true,
-        "receiptLists": true
+        "recordLists": true
       }
     },
     {
@@ -58,9 +58,9 @@
         "regressionKept": true,
         "listed": false,
         "mdLevel": false,
-        "receiptLevel": false,
+        "recordLevel": false,
         "mdLists": false,
-        "receiptLists": false
+        "recordLists": false
       }
     },
     {
@@ -78,9 +78,9 @@
         "regressionKept": true,
         "listed": true,
         "mdLevel": true,
-        "receiptLevel": true,
+        "recordLevel": true,
         "mdLists": true,
-        "receiptLists": true
+        "recordLists": true
       }
     },
     {
@@ -98,9 +98,9 @@
         "regressionKept": true,
         "listed": true,
         "mdLevel": true,
-        "receiptLevel": true,
+        "recordLevel": true,
         "mdLists": true,
-        "receiptLists": true
+        "recordLists": true
       }
     },
     {
@@ -118,9 +118,9 @@
         "regressionKept": true,
         "listed": true,
         "mdLevel": true,
-        "receiptLevel": true,
+        "recordLevel": true,
         "mdLists": true,
-        "receiptLists": true
+        "recordLists": true
       }
     },
     {
@@ -138,9 +138,9 @@
         "regressionKept": true,
         "listed": true,
         "mdLevel": true,
-        "receiptLevel": true,
+        "recordLevel": true,
         "mdLists": true,
-        "receiptLists": true
+        "recordLists": true
       }
     },
     {
@@ -158,9 +158,9 @@
         "regressionKept": true,
         "listed": true,
         "mdLevel": true,
-        "receiptLevel": true,
+        "recordLevel": true,
         "mdLists": true,
-        "receiptLists": true
+        "recordLists": true
       }
     },
     {
@@ -222,9 +222,9 @@
         "regressionKept": true,
         "listed": false,
         "mdLevel": false,
-        "receiptLevel": false,
+        "recordLevel": false,
         "mdLists": false,
-        "receiptLists": false
+        "recordLists": false
       }
     },
     {
@@ -242,9 +242,9 @@
         "regressionKept": true,
         "listed": true,
         "mdLevel": true,
-        "receiptLevel": true,
+        "recordLevel": true,
         "mdLists": true,
-        "receiptLists": true
+        "recordLists": true
       }
     },
     {
@@ -262,9 +262,9 @@
         "regressionKept": true,
         "listed": false,
         "mdLevel": false,
-        "receiptLevel": false,
+        "recordLevel": false,
         "mdLists": false,
-        "receiptLists": false
+        "recordLists": false
       }
     },
     {
@@ -282,9 +282,9 @@
         "regressionKept": true,
         "listed": true,
         "mdLevel": true,
-        "receiptLevel": true,
+        "recordLevel": true,
         "mdLists": true,
-        "receiptLists": true
+        "recordLists": true
       }
     },
     {
@@ -302,9 +302,9 @@
         "regressionKept": true,
         "listed": true,
         "mdLevel": true,
-        "receiptLevel": true,
+        "recordLevel": true,
         "mdLists": true,
-        "receiptLists": true
+        "recordLists": true
       }
     },
     {
@@ -322,9 +322,9 @@
         "regressionKept": true,
         "listed": true,
         "mdLevel": true,
-        "receiptLevel": true,
+        "recordLevel": true,
         "mdLists": true,
-        "receiptLists": true
+        "recordLists": true
       }
     },
     {
@@ -342,9 +342,9 @@
         "regressionKept": true,
         "listed": true,
         "mdLevel": true,
-        "receiptLevel": true,
+        "recordLevel": true,
         "mdLists": true,
-        "receiptLists": true
+        "recordLists": true
       }
     },
     {
@@ -362,9 +362,9 @@
         "regressionKept": true,
         "listed": true,
         "mdLevel": true,
-        "receiptLevel": true,
+        "recordLevel": true,
         "mdLists": true,
-        "receiptLists": true
+        "recordLists": true
       }
     },
     {
@@ -382,9 +382,9 @@
         "regressionKept": true,
         "listed": true,
         "mdLevel": true,
-        "receiptLevel": true,
+        "recordLevel": true,
         "mdLists": true,
-        "receiptLists": true
+        "recordLists": true
       }
     },
     {
@@ -402,9 +402,9 @@
         "regressionKept": true,
         "listed": true,
         "mdLevel": true,
-        "receiptLevel": true,
+        "recordLevel": true,
         "mdLists": true,
-        "receiptLists": true
+        "recordLists": true
       }
     },
     {
@@ -422,9 +422,9 @@
         "regressionKept": true,
         "listed": true,
         "mdLevel": true,
-        "receiptLevel": true,
+        "recordLevel": true,
         "mdLists": true,
-        "receiptLists": true
+        "recordLists": true
       }
     },
     {
@@ -442,9 +442,9 @@
         "regressionKept": true,
         "listed": true,
         "mdLevel": true,
-        "receiptLevel": true,
+        "recordLevel": true,
         "mdLists": true,
-        "receiptLists": true
+        "recordLists": true
       }
     }
   ]

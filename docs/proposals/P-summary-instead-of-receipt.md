@@ -71,3 +71,64 @@ passa a aparecer na aba Provas.
 - **I-06** modify `F-demonstrate-each-intent` (approved): A aba Resumo reúne as demonstrações de todas as intents, uma aba para cada uma, no mesmo visualizador de antes e depois. A global de uma feature vem primeiro, e a seção some quando não há nenhuma.
 - **I-07** modify `F-demonstrate-each-intent` (approved): Os modos de ver uma demonstração, hoje em inglês, saem no idioma do projeto: Lado a lado, Deslizar, Sobreposição, Só o depois.
 - **I-08** modify `F-see-proofs-next-to-their-words` (approved): Quando uma prova que a proposta substitui ainda passa, sinal de que o comportamento pode não ter mudado, o aviso aparece na aba Provas, e não mais no recibo.
+
+## Applied
+
+- modify `F-render-receipt`
+- modify `F-record-not-promised`
+- modify `F-apply-proposal`
+- modify `F-carry-proposal-between-machines`
+- modify `F-run-pipeline-from-cli`
+- modify `F-store-use-cases-and-proposals`
+- modify `F-gate-agent-edits-on-review`
+- modify `F-extract-intents`
+- modify `F-review-intents`
+- modify `F-carry-review-on-re-extraction`
+- modify `F-review-a-proposal-like-a-pull-request`
+- modify `F-follow-proposal-stages`
+- modify `F-demonstrate-each-intent`
+- modify `F-see-proofs-next-to-their-words`
+
+Proofs:
+
+- `P-summary-sections.F-render-receipt`
+- `P-rejected-left-out.F-render-receipt`
+- `P-headings-in-project-language.F-render-receipt`
+- `P-detail-left-out.F-render-receipt`
+- `P-summary-same-in-three-sdks.F-render-receipt`
+- `P-not-promised-off-the-summary.F-record-not-promised`
+- `P-apply-keeps-level-on-record.F-apply-proposal`
+- `P-export-carries-the-summary.F-carry-proposal-between-machines`
+- `P-prove-and-apply-write-the-summary.F-run-pipeline-from-cli`
+- `P-summary-is-local.F-store-use-cases-and-proposals`
+- `P-summary-not-edited-by-agent.F-gate-agent-edits-on-review`
+- `P-mark-follows-verdict.F-render-receipt`
+- `P-three-proofs-and-every-bad-one.F-render-receipt`
+- `P-status-never-overstates.F-render-receipt`
+- `P-other-changes-only-when-they-need-attention.F-render-receipt`
+- `P-problem-recorded.F-extract-intents`
+- `P-problem-same-in-three-sdks.F-extract-intents`
+- `P-correction-keeps-the-review.F-review-intents`
+- `P-correct-in-the-app-tests.F-review-intents`
+- `P-correction-carried.F-carry-review-on-re-extraction`
+- `P-every-address-opens-its-tab.F-review-a-proposal-like-a-pull-request`
+- `P-summary-tab-tests.F-review-a-proposal-like-a-pull-request`
+- `P-stage-leads-to-its-tab.F-follow-proposal-stages`
+- `P-done-opens-summary-tests.F-follow-proposal-stages`
+- `P-gallery-tests.F-demonstrate-each-intent`
+- `P-view-names-tests.F-demonstrate-each-intent`
+- `P-replaced-still-passes-tests.F-see-proofs-next-to-their-words`
+
+Replaced:
+
+- `P-apply-records-level.F-apply-proposal`
+- `P-export-carries-everything.F-carry-proposal-between-machines`
+- `P-i-08-use-case-diff.F-render-receipt`
+- `P-not-promised.F-render-receipt`
+- `P-receipt-prints-notation.F-render-receipt`
+- `P-receipt-revision-and-prs.F-render-receipt`
+- `P-regressions-and-superseded.F-render-receipt`
+- `P-replaced-next-to-replacements.F-render-receipt`
+- `P-select-ui-test.F-follow-proposal-stages`
+- `P-summary-and-tabs-tests.F-review-a-proposal-like-a-pull-request`
+- `P-use-case-diff.F-render-receipt`

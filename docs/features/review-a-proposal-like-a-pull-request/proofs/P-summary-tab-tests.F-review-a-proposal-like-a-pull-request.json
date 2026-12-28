@@ -1,0 +1,63 @@
+{
+  "id": "P-summary-tab-tests.F-review-a-proposal-like-a-pull-request",
+  "slug": "summary-tab-tests",
+  "name": "A aba Resumo tem os seus testes",
+  "description": "Os testes Playwright da primeira aba, dos sinais e links, da segunda prova, das provas de outras mudanças, de antes das provas, da falta do problema e do celular existem.",
+  "intent": "P-summary-instead-of-receipt.I-05",
+  "model": "su_ui_tests",
+  "subject": "su_ui_tests",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "in",
+      "args": [
+        {
+          "var": "in.test"
+        },
+        {
+          "const": "first-tab"
+        },
+        {
+          "const": "marks-and-links"
+        },
+        {
+          "const": "second-proof"
+        },
+        {
+          "const": "other-changes"
+        },
+        {
+          "const": "before-proofs"
+        },
+        {
+          "const": "no-problem"
+        },
+        {
+          "const": "phone"
+        }
+      ]
+    },
+    "ensures": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "out.present"
+        },
+        {
+          "const": true
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "A proposta abre na aba Resumo, com o problema, o status no canto e as intents em destaque",
+    "A proposta abre na aba Resumo, com o problema, o status no canto e as intents em destaque"
+  ],
+  "replaces": [
+    "P-summary-and-tabs-tests.F-review-a-proposal-like-a-pull-request"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

@@ -1,0 +1,23 @@
+{
+  "model": "su_gate",
+  "subject": "su_gate",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "harness": "claude"
+      },
+      "after": {
+        "decision": "deny"
+      }
+    },
+    {
+      "input": {
+        "harness": "codex"
+      },
+      "after": {
+        "decision": "deny"
+      }
+    }
+  ]
+}

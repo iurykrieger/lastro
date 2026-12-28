@@ -1,0 +1,7 @@
+{
+  "model": "su_ui_tests",
+  "fields": {
+    "in.test": "enum[\"first-tab\",\"correct-problem\",\"marks-and-links\",\"second-proof\",\"other-changes\",\"before-proofs\",\"no-problem\",\"demonstrations\",\"view-modes\",\"replaced-still-pass\",\"phone\",\"stage-done\"]",
+    "out.present": "bool"
+  }
+}

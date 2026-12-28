@@ -1,0 +1,40 @@
+{
+  "model": "su_extract",
+  "subject": "su_extract",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "answered": "absent"
+      },
+      "after": {
+        "recorded": false,
+        "valid": true,
+        "hashSame": true,
+        "asks": true
+      }
+    },
+    {
+      "input": {
+        "answered": "blank"
+      },
+      "after": {
+        "recorded": false,
+        "valid": true,
+        "hashSame": true,
+        "asks": true
+      }
+    },
+    {
+      "input": {
+        "answered": "text"
+      },
+      "after": {
+        "recorded": true,
+        "valid": true,
+        "hashSame": true,
+        "asks": true
+      }
+    }
+  ]
+}

@@ -1,0 +1,7 @@
+{
+  "model": "su_stage",
+  "fields": {
+    "in.stage": "enum[\"proposed\",\"in-review\",\"implementing\",\"testing\",\"done\"]",
+    "out.target": "enum[\"summary\",\"features\",\"proofs\"]"
+  }
+}

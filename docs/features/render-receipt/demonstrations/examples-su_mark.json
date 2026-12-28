@@ -1,0 +1,61 @@
+{
+  "model": "su_mark",
+  "subject": "su_mark",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "verdict": "proved"
+      },
+      "after": {
+        "mark": "proved",
+        "counterexample": false
+      }
+    },
+    {
+      "input": {
+        "verdict": "evidenced"
+      },
+      "after": {
+        "mark": "sampled",
+        "counterexample": false
+      }
+    },
+    {
+      "input": {
+        "verdict": "violated"
+      },
+      "after": {
+        "mark": "failed",
+        "counterexample": true
+      }
+    },
+    {
+      "input": {
+        "verdict": "vacuous"
+      },
+      "after": {
+        "mark": "failed",
+        "counterexample": false
+      }
+    },
+    {
+      "input": {
+        "verdict": "weak"
+      },
+      "after": {
+        "mark": "failed",
+        "counterexample": false
+      }
+    },
+    {
+      "input": {
+        "verdict": "not-run"
+      },
+      "after": {
+        "mark": "not-run",
+        "counterexample": false
+      }
+    }
+  ]
+}

@@ -5,7 +5,7 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "nod
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { main } from "../dist/src/cli.js";
-import { isSealed, renderProposalSummary } from "../dist/src/index.js";
+import { isSealed } from "../dist/src/index.js";
 
 const MODEL = { name: "toy", inputs: { x: { type: "int", min: 0, max: 9 } }, outputs: { y: { type: "int", min: 0, max: 9 } } };
 const intent = (slug, description, feature = "echo", change = "add") => ({ slug, name: slug, description, change, feature, provability: "formal", beyondProofReason: "none", quote: "Return the input", replaces: [] });
@@ -188,23 +188,6 @@ export async function status({ draft: isDraft, prs }) {
       sealed: b.sealed === true,
     };
   });
-}
-
-// dm_receipt: the text of a proposal at revision 1 with `prs` linked pull requests.
-export function receipt({ prs }) {
-  const urls = ["https://example.com/pr/1", "https://example.com/pr/2"].slice(0, prs);
-  const p = {
-    lastro: "proposal/v1", id: "P-echo", slug: "echo", name: "Echo", description: "x", status: "proving", submittedBy: "ana", prose: "x", baseline: "sha256:0",
-    intents: [], features: [], decisions: [], threads: [], notPromised: [], policy: { approvals: 1, submitterCanApprove: true }, proofs: [], supersedes: [],
-    revisions: [{ n: 1, at: "2026-12-27T00:00:00.000Z", by: "ana", prose: "x", intents: [], added: [], changed: [], removed: [] }],
-    pullRequests: urls.map((url) => ({ url, state: "open" })),
-  };
-  const text = renderProposalSummary(p, []);
-  return {
-    namesRevision: text.includes("Revision: **1**"),
-    listsPrs: text.includes("Pull requests:") && urls.every((u) => text.includes(`${u} (open)`)),
-    inOrder: urls.length < 2 || text.indexOf(urls[0]) < text.indexOf(urls[1]),
-  };
 }
 
 // dm_cli: the exit code and JSON of draft and link, also with a bad state or no url.

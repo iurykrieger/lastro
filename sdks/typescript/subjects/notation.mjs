@@ -153,18 +153,6 @@ export function becauseCheck({ source, quote, count }) {
   }
 }
 
-// I-11: whether the proposal's text prints each proof's statement in the notation, and never the symbol line.
-export function receiptNotation({ kind, quoted }) {
-  const p = approvedProposal();
-  const check = kind === "clause" ? { kind, requires: v("in.member"), ensures: op("eq", v("out.fee"), c(0)), assumptions: [] } : { kind, input: { member: true }, expect: op("eq", v("out.fee"), c(0)) };
-  const because = quoted ? (kind === "clause" ? ["Members", "ship free"] : ["Members ship free"]) : undefined;
-  p.proofs = [{ id: "P-001.PF-01", slug: "free", name: "Free", description: "Members ship free.", intent: p.intents[0].id, feature: p.intents[0].feature, model: "toy", subject: "toy", check, ...(because ? { because } : {}), status: "pending" }];
-  const toy = { name: "toy", inputs: { member: { type: "bool" } }, outputs: { fee: { type: "int", min: 0, max: 5 } } };
-  const receipt = Lastro.renderProposalSummary(p, []);
-  const block = ["  ```", ...Lastro.renderProof(p.proofs[0], toy).text.split("\n").map((l) => `  ${l}`), "  ```"].join("\n");
-  return { codeBlock: receipt.includes(block), symbolLine: /; ensures |; expect |⇒|∧/.test(receipt) };
-}
-
 // I-14: lastro show prints one proof from a feature's proofs/ or a proposal; --json adds the map; an unknown id exits 1.
 export async function showCommand({ where, json }) {
   const { main } = await import("../dist/src/cli.js");

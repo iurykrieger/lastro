@@ -1,0 +1,30 @@
+{
+  "id": "P-summary-not-edited-by-agent.F-gate-agent-edits-on-review",
+  "slug": "summary-not-edited-by-agent",
+  "name": "O agente não edita o resumo",
+  "description": "A edição do resumo pelo agente é negada no Claude Code e no Codex: só o CLI o escreve.",
+  "intent": "P-summary-instead-of-receipt.I-01",
+  "model": "su_gate",
+  "subject": "su_gate",
+  "check": {
+    "kind": "clause",
+    "ensures": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "out.decision"
+        },
+        {
+          "const": "deny"
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "em P-<slug>.summary.md"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

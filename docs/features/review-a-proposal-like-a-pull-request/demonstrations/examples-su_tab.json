@@ -1,0 +1,103 @@
+{
+  "model": "su_tab",
+  "subject": "su_tab",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "address": "none"
+      },
+      "after": {
+        "tab": "summary"
+      }
+    },
+    {
+      "input": {
+        "address": "summary"
+      },
+      "after": {
+        "tab": "summary"
+      }
+    },
+    {
+      "input": {
+        "address": "receipt"
+      },
+      "after": {
+        "tab": "summary"
+      }
+    },
+    {
+      "input": {
+        "address": "conversation"
+      },
+      "after": {
+        "tab": "conversation"
+      }
+    },
+    {
+      "input": {
+        "address": "features"
+      },
+      "after": {
+        "tab": "features"
+      }
+    },
+    {
+      "input": {
+        "address": "changes"
+      },
+      "after": {
+        "tab": "features"
+      }
+    },
+    {
+      "input": {
+        "address": "behavior"
+      },
+      "after": {
+        "tab": "features"
+      }
+    },
+    {
+      "input": {
+        "address": "proofs"
+      },
+      "after": {
+        "tab": "proofs"
+      }
+    },
+    {
+      "input": {
+        "address": "runs"
+      },
+      "after": {
+        "tab": "runs"
+      }
+    },
+    {
+      "input": {
+        "address": "timeline"
+      },
+      "after": {
+        "tab": "runs"
+      }
+    },
+    {
+      "input": {
+        "address": "revisions"
+      },
+      "after": {
+        "tab": "revisions"
+      }
+    },
+    {
+      "input": {
+        "address": "unknown"
+      },
+      "after": {
+        "tab": "summary"
+      }
+    }
+  ]
+}

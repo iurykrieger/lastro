@@ -1,0 +1,40 @@
+{
+  "id": "P-prove-and-apply-write-the-summary.F-run-pipeline-from-cli",
+  "slug": "prove-and-apply-write-the-summary",
+  "name": "prove e apply escrevem o resumo",
+  "description": "prove e apply escrevem o P-<slug>.summary.md, dizem o caminho dele e não escrevem mais o recibo.",
+  "intent": "P-summary-instead-of-receipt.I-01",
+  "model": "su_files",
+  "subject": "su_files",
+  "check": {
+    "kind": "clause",
+    "ensures": {
+      "op": "and",
+      "args": [
+        {
+          "var": "out.summary"
+        },
+        {
+          "var": "out.named"
+        },
+        {
+          "op": "not",
+          "args": [
+            {
+              "var": "out.receipt"
+            }
+          ]
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "É o mesmo texto que vai para o PR, em P-<slug>.summary.md",
+    "É o mesmo texto que vai para o PR, em P-<slug>.summary.md",
+    "O recibo da proposta vira um resumo curto"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

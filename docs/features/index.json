@@ -460,6 +460,21 @@
       "dependsOn": []
     },
     {
+      "id": "F-reuse-unchanged-proofs",
+      "slug": "reuse-unchanged-proofs",
+      "name": "Reaproveitar as provas que não mudaram",
+      "surfaces": [
+        {
+          "kind": "command",
+          "name": "Provar tudo de novo",
+          "locator": "lastro prove <proposal> --fresh"
+        }
+      ],
+      "dependsOn": [
+        "F-keep-proofs-in-use-cases"
+      ]
+    },
+    {
       "id": "F-review-a-proposal-like-a-pull-request",
       "slug": "review-a-proposal-like-a-pull-request",
       "name": "Review a proposal like a pull request",
@@ -529,6 +544,16 @@
       "dependsOn": []
     },
     {
+      "id": "F-run-each-input-once",
+      "slug": "run-each-input-once",
+      "name": "Rodar cada entrada uma vez",
+      "surfaces": [],
+      "dependsOn": [
+        "F-prove-exhaustively",
+        "F-run-scenarios"
+      ]
+    },
+    {
       "id": "F-run-pipeline-from-cli",
       "slug": "run-pipeline-from-cli",
       "name": "Run the pipeline from a CLI",
@@ -550,6 +575,21 @@
         }
       ],
       "dependsOn": []
+    },
+    {
+      "id": "F-run-proofs-in-parallel",
+      "slug": "run-proofs-in-parallel",
+      "name": "Rodar as provas em paralelo",
+      "surfaces": [
+        {
+          "kind": "command",
+          "name": "Provar em paralelo",
+          "locator": "lastro prove <proposal> --jobs <n>"
+        }
+      ],
+      "dependsOn": [
+        "F-prove-code-in-any-language"
+      ]
     },
     {
       "id": "F-run-scenarios",

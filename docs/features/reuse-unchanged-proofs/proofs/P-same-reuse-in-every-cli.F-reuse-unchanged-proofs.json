@@ -1,0 +1,52 @@
+{
+  "id": "P-same-reuse-in-every-cli.F-reuse-unchanged-proofs",
+  "slug": "same-reuse-in-every-cli",
+  "name": "As três CLIs reaproveitam do mesmo jeito",
+  "description": "Go e .NET reaproveitam, rodam de novo e marcam nos mesmos casos que a CLI de TypeScript.",
+  "intent": "P-provar-mais-rapido.I-03",
+  "model": "speed_parity",
+  "subject": "speed_parity",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "in",
+      "args": [
+        {
+          "var": "in.case"
+        },
+        {
+          "const": "reuse"
+        },
+        {
+          "const": "changed"
+        },
+        {
+          "const": "no-sources"
+        },
+        {
+          "const": "fresh"
+        }
+      ]
+    },
+    "ensures": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "out.same"
+        },
+        {
+          "const": true
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "tem o resultado reaproveitado enquanto esses arquivos, o sujeito, o modelo, as provas e a versão do motor forem os mesmos da última execução que passou",
+    "O reaproveitado aparece marcado, com a data, e --fresh roda tudo."
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

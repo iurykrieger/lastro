@@ -1,0 +1,10 @@
+{
+  "model": "cli_run_options",
+  "fields": {
+    "in.command": "enum[\"prove\",\"regress\"]",
+    "in.option": "enum[\"none\",\"jobs-1\",\"jobs-2\",\"jobs-0\",\"jobs-1.5\",\"jobs-x\",\"fresh\"]",
+    "out.exit": "int[0..3]",
+    "out.ran": "bool",
+    "out.showsValue": "bool"
+  }
+}

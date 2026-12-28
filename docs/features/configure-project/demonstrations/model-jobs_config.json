@@ -1,0 +1,10 @@
+{
+  "model": "jobs_config",
+  "fields": {
+    "in.value": "enum[\"absent\",\"1\",\"8\",\"0\",\"-1\",\"1.5\",\"text\"]",
+    "out.accepted": "bool",
+    "out.jobs": "int[0..8]",
+    "out.namesKey": "bool",
+    "out.showsValue": "bool"
+  }
+}

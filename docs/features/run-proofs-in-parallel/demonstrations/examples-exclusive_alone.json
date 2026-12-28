@@ -1,0 +1,95 @@
+{
+  "model": "exclusive_alone",
+  "subject": "exclusive_alone",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "exclusive": false,
+        "jobs": 1
+      },
+      "after": {
+        "alone": true,
+        "together": false,
+        "separate": false
+      }
+    },
+    {
+      "input": {
+        "exclusive": false,
+        "jobs": 2
+      },
+      "after": {
+        "alone": true,
+        "together": true,
+        "separate": true
+      }
+    },
+    {
+      "input": {
+        "exclusive": false,
+        "jobs": 3
+      },
+      "after": {
+        "alone": true,
+        "together": true,
+        "separate": true
+      }
+    },
+    {
+      "input": {
+        "exclusive": false,
+        "jobs": 4
+      },
+      "after": {
+        "alone": true,
+        "together": true,
+        "separate": true
+      }
+    },
+    {
+      "input": {
+        "exclusive": true,
+        "jobs": 1
+      },
+      "after": {
+        "alone": true,
+        "together": false,
+        "separate": false
+      }
+    },
+    {
+      "input": {
+        "exclusive": true,
+        "jobs": 2
+      },
+      "after": {
+        "alone": true,
+        "together": true,
+        "separate": true
+      }
+    },
+    {
+      "input": {
+        "exclusive": true,
+        "jobs": 3
+      },
+      "after": {
+        "alone": true,
+        "together": true,
+        "separate": true
+      }
+    },
+    {
+      "input": {
+        "exclusive": true,
+        "jobs": 4
+      },
+      "after": {
+        "alone": true,
+        "together": true,
+        "separate": true
+      }
+    }
+  ]
+}

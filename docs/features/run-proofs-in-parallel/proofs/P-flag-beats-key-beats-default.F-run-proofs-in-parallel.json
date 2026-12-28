@@ -1,0 +1,242 @@
+{
+  "id": "P-flag-beats-key-beats-default.F-run-proofs-in-parallel",
+  "slug": "flag-beats-key-beats-default",
+  "name": "A opção vence a chave, que vence o padrão",
+  "description": "Com --jobs vale o número dele; sem ele, o de proofs.jobs.",
+  "intent": "P-provar-mais-rapido.I-02",
+  "model": "choose_jobs",
+  "subject": "choose_jobs",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "or",
+      "args": [
+        {
+          "op": "in",
+          "args": [
+            {
+              "var": "in.flag"
+            },
+            {
+              "const": "1"
+            },
+            {
+              "const": "3"
+            },
+            {
+              "const": "64"
+            }
+          ]
+        },
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "in.flag"
+            },
+            {
+              "const": "absent"
+            }
+          ]
+        }
+      ]
+    },
+    "ensures": {
+      "op": "and",
+      "args": [
+        {
+          "op": "implies",
+          "args": [
+            {
+              "op": "eq",
+              "args": [
+                {
+                  "var": "in.flag"
+                },
+                {
+                  "const": "1"
+                }
+              ]
+            },
+            {
+              "op": "eq",
+              "args": [
+                {
+                  "var": "out.jobs"
+                },
+                {
+                  "const": 1
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "op": "implies",
+          "args": [
+            {
+              "op": "eq",
+              "args": [
+                {
+                  "var": "in.flag"
+                },
+                {
+                  "const": "3"
+                }
+              ]
+            },
+            {
+              "op": "eq",
+              "args": [
+                {
+                  "var": "out.jobs"
+                },
+                {
+                  "const": 3
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "op": "implies",
+          "args": [
+            {
+              "op": "eq",
+              "args": [
+                {
+                  "var": "in.flag"
+                },
+                {
+                  "const": "64"
+                }
+              ]
+            },
+            {
+              "op": "eq",
+              "args": [
+                {
+                  "var": "out.jobs"
+                },
+                {
+                  "const": 64
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "op": "implies",
+          "args": [
+            {
+              "op": "and",
+              "args": [
+                {
+                  "op": "eq",
+                  "args": [
+                    {
+                      "var": "in.flag"
+                    },
+                    {
+                      "const": "absent"
+                    }
+                  ]
+                },
+                {
+                  "op": "eq",
+                  "args": [
+                    {
+                      "var": "in.config"
+                    },
+                    {
+                      "const": "4"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "op": "eq",
+              "args": [
+                {
+                  "var": "out.jobs"
+                },
+                {
+                  "const": 4
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "op": "implies",
+          "args": [
+            {
+              "op": "and",
+              "args": [
+                {
+                  "op": "eq",
+                  "args": [
+                    {
+                      "var": "in.flag"
+                    },
+                    {
+                      "const": "absent"
+                    }
+                  ]
+                },
+                {
+                  "op": "eq",
+                  "args": [
+                    {
+                      "var": "in.config"
+                    },
+                    {
+                      "const": "1"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "op": "eq",
+              "args": [
+                {
+                  "var": "out.jobs"
+                },
+                {
+                  "const": 1
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "out.refused"
+            },
+            {
+              "const": false
+            }
+          ]
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "ou o número de --jobs ou de proofs.jobs",
+    "ou o número de --jobs ou de proofs.jobs",
+    "ou o número de --jobs ou de proofs.jobs",
+    "ou o número de --jobs ou de proofs.jobs",
+    "ou o número de --jobs ou de proofs.jobs",
+    "ou o número de --jobs ou de proofs.jobs",
+    "ou o número de --jobs ou de proofs.jobs"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

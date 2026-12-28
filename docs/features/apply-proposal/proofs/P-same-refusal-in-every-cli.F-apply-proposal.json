@@ -1,0 +1,43 @@
+{
+  "id": "P-same-refusal-in-every-cli.F-apply-proposal",
+  "slug": "same-refusal-in-every-cli",
+  "name": "As três CLIs recusam o apply do mesmo jeito",
+  "description": "Go e .NET recusam com o mesmo erro.",
+  "intent": "P-provar-mais-rapido.I-03",
+  "model": "speed_parity",
+  "subject": "speed_parity",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "in.case"
+        },
+        {
+          "const": "apply-reused"
+        }
+      ]
+    },
+    "ensures": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "out.same"
+        },
+        {
+          "const": true
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "o apply exige uma execução sem nada reaproveitado",
+    "o apply exige uma execução sem nada reaproveitado"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

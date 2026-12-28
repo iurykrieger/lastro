@@ -35,3 +35,35 @@ O tempo da IA para derivar as provas e o tempo para construir demonstrações n�
 - **I-01** add `F-run-each-input-once` (approved): Numa execução de prove ou regress, o código sob prova roda uma vez por entrada distinta de cada par de modelo e sujeito, e a mesma tabela serve às cláusulas, aos cenários e ao prover Rust. Hoje ele roda em média duas vezes por entrada. Em troca, some a segunda execução, que às vezes revelava um código que muda de resposta.
 - **I-02** add `F-run-proofs-in-parallel`, modify `F-configure-project`, modify `F-run-pipeline-from-cli` (approved): Pares diferentes de modelo e sujeito rodam ao mesmo tempo, em processos separados: metade dos núcleos por padrão, ou o número de --jobs ou de proofs.jobs. Um sujeito com exclusive: true roda sozinho. O relatório sai igual e na mesma ordem com qualquer número.
 - **I-03** add `F-reuse-unchanged-proofs`, modify `F-apply-proposal`, modify `F-run-pipeline-from-cli` (approved): Um sujeito que declara em sources os arquivos de que depende tem o resultado reaproveitado enquanto esses arquivos, o sujeito, o modelo, as provas e a versão do motor forem os mesmos da última execução que passou. Sem sources, roda sempre. O reaproveitado aparece marcado, com a data, e --fresh roda tudo. O risco é um sujeito esquecer um arquivo em sources: por isso o apply exige uma execução sem nada reaproveitado.
+
+## Applied
+
+- add `F-run-each-input-once`
+- add `F-run-proofs-in-parallel`
+- modify `F-configure-project`
+- modify `F-run-pipeline-from-cli`
+- add `F-reuse-unchanged-proofs`
+- modify `F-apply-proposal`
+
+Proofs:
+
+- `P-code-runs-once-per-input.F-run-each-input-once`
+- `P-same-report-with-one-table.F-run-each-input-once`
+- `P-flag-beats-key-beats-default.F-run-proofs-in-parallel`
+- `P-default-is-half-the-cores.F-run-proofs-in-parallel`
+- `P-bad-number-is-refused.F-run-proofs-in-parallel`
+- `P-report-ignores-the-number-of-processes.F-run-proofs-in-parallel`
+- `P-exclusive-runs-alone.F-run-proofs-in-parallel`
+- `P-pairs-run-at-the-same-time.F-run-proofs-in-parallel`
+- `P-one-job-runs-in-line.F-run-proofs-in-parallel`
+- `P-same-jobs-in-every-cli.F-run-proofs-in-parallel`
+- `P-proofs-jobs-is-read-or-refused.F-configure-project`
+- `P-same-jobs-key-in-every-cli.F-configure-project`
+- `P-prove-and-regress-take-jobs.F-run-pipeline-from-cli`
+- `P-fresh-runs-everything.F-run-pipeline-from-cli`
+- `P-reuses-only-what-did-not-change.F-reuse-unchanged-proofs`
+- `P-reused-is-marked-with-the-date.F-reuse-unchanged-proofs`
+- `P-reuse-keeps-the-verdicts.F-reuse-unchanged-proofs`
+- `P-same-reuse-in-every-cli.F-reuse-unchanged-proofs`
+- `P-apply-needs-a-run-without-reuse.F-apply-proposal`
+- `P-same-refusal-in-every-cli.F-apply-proposal`

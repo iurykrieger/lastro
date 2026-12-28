@@ -1,0 +1,161 @@
+{
+  "model": "cli_run_options",
+  "subject": "cli_run_options",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "command": "prove",
+        "option": "none"
+      },
+      "after": {
+        "exit": 0,
+        "showsValue": false,
+        "ran": false
+      }
+    },
+    {
+      "input": {
+        "command": "prove",
+        "option": "jobs-1"
+      },
+      "after": {
+        "exit": 0,
+        "showsValue": false,
+        "ran": false
+      }
+    },
+    {
+      "input": {
+        "command": "prove",
+        "option": "jobs-2"
+      },
+      "after": {
+        "exit": 0,
+        "showsValue": false,
+        "ran": false
+      }
+    },
+    {
+      "input": {
+        "command": "prove",
+        "option": "jobs-0"
+      },
+      "after": {
+        "exit": 2,
+        "showsValue": true,
+        "ran": false
+      }
+    },
+    {
+      "input": {
+        "command": "prove",
+        "option": "jobs-1.5"
+      },
+      "after": {
+        "exit": 2,
+        "showsValue": true,
+        "ran": false
+      }
+    },
+    {
+      "input": {
+        "command": "prove",
+        "option": "jobs-x"
+      },
+      "after": {
+        "exit": 2,
+        "showsValue": true,
+        "ran": false
+      }
+    },
+    {
+      "input": {
+        "command": "prove",
+        "option": "fresh"
+      },
+      "after": {
+        "exit": 0,
+        "showsValue": false,
+        "ran": true
+      }
+    },
+    {
+      "input": {
+        "command": "regress",
+        "option": "none"
+      },
+      "after": {
+        "exit": 0,
+        "showsValue": false,
+        "ran": false
+      }
+    },
+    {
+      "input": {
+        "command": "regress",
+        "option": "jobs-1"
+      },
+      "after": {
+        "exit": 0,
+        "showsValue": false,
+        "ran": false
+      }
+    },
+    {
+      "input": {
+        "command": "regress",
+        "option": "jobs-2"
+      },
+      "after": {
+        "exit": 0,
+        "showsValue": false,
+        "ran": false
+      }
+    },
+    {
+      "input": {
+        "command": "regress",
+        "option": "jobs-0"
+      },
+      "after": {
+        "exit": 2,
+        "showsValue": true,
+        "ran": false
+      }
+    },
+    {
+      "input": {
+        "command": "regress",
+        "option": "jobs-1.5"
+      },
+      "after": {
+        "exit": 2,
+        "showsValue": true,
+        "ran": false
+      }
+    },
+    {
+      "input": {
+        "command": "regress",
+        "option": "jobs-x"
+      },
+      "after": {
+        "exit": 2,
+        "showsValue": true,
+        "ran": false
+      }
+    },
+    {
+      "input": {
+        "command": "regress",
+        "option": "fresh"
+      },
+      "after": {
+        "exit": 0,
+        "showsValue": false,
+        "ran": true
+      }
+    }
+  ]
+}

@@ -464,7 +464,7 @@ test("the script runs as a hook and as a board command", { skip }, () => {
   assert.match(prove.stdout, /all proofs PASSED/);
   const line = spawnSync(process.execPath, [plugin, "board", "--line"], { cwd: dir, encoding: "utf8" });
   assert.equal(line.stdout.trim(), "Lastro P-shipping-fee · proofs 4/4 passed · PASSED");
-  assert.ok(existsSync(join(dir, ".lastro", "proposals", "P-shipping-fee.receipt.md")));
+  assert.ok(existsSync(join(dir, ".lastro", "proposals", "P-shipping-fee.summary.md")));
   assert.ok(readFileSync(join(dir, ".lastro", "plugin", "state.json"), "utf8").includes('"dirty": false'));
 });
 

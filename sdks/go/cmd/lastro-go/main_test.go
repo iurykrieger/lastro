@@ -7,7 +7,6 @@ import (
 	"os/exec"
 	"path/filepath"
 	"reflect"
-	"regexp"
 	"runtime"
 	"strings"
 	"testing"
@@ -197,7 +196,7 @@ func TestOldWorkspacesAreRefused(t *testing.T) {
 }
 
 // TestSharedWorkspaceWithTheTSCLI runs one .lastro/ workspace through both CLIs: they ask the same
-// handoff questions, print the same summaries, compute the same hashes and write the same receipts.
+// handoff questions, print the same summaries, compute the same hashes and write the same summary files.
 func TestSharedWorkspaceWithTheTSCLI(t *testing.T) {
 	cli := must(filepath.Abs(filepath.Join("..", "..", "..", "typescript", "dist", "src", "cli.js")))
 	if _, err := os.Stat(cli); err != nil {
@@ -333,25 +332,20 @@ for await (const line of createInterface({ input: process.stdin })) process.stdo
 	if code, body := ts("derive", "P-shipping-fee"); code != 0 {
 		t.Fatal(body)
 	}
-	receipt := filepath.Join(lastroDir, "proposals", "P-shipping-fee.receipt.md")
-	read := func() string { return string(must(os.ReadFile(receipt))) }
+	summaryFile := filepath.Join(lastroDir, "proposals", "P-shipping-fee.summary.md")
+	read := func() string { return string(must(os.ReadFile(summaryFile))) }
 	rust := lastro.FindRustProver() != nil
 	_, tsBody = ts("prove", "P-shipping-fee", "./shipping-buggy.mjs")
-	tsReceipt := read()
+	tsSummary := read()
 	code, goBody = goCLI(t, ws, "prove", "P-shipping-fee", "--cmd", subject("shipping-buggy.mjs"))
 	if code != 1 {
 		t.Fatal(goBody)
 	}
-	engines := regexp.MustCompile(` Engines agree: \w+\.`)
 	if rust {
 		same("prove (failing)", tsBody, goBody)
-		if engines.ReplaceAllString(tsReceipt, "") != engines.ReplaceAllString(read(), "") {
-			t.Fatalf("receipts differ:\nTS\n%s\nGo\n%s", tsReceipt, read())
+		if tsSummary != read() {
+			t.Fatalf("summaries differ:\nTS\n%s\nGo\n%s", tsSummary, read())
 		}
-	}
-	// Both took the same after snapshots: same files, same SHA-256.
-	if !strings.Contains(read(), "## Snapshots") || !strings.Contains(read(), "after examples `docs/P-shipping-fee/") {
-		t.Fatalf("the Go receipt has no after snapshots:\n%s", read())
 	}
 	_, a = ts("feedback", "P-shipping-fee")
 	_, b = goCLI(t, ws, "feedback", "P-shipping-fee")
@@ -370,7 +364,7 @@ for await (const line of createInterface({ input: process.stdin })) process.stdo
 				continue
 			}
 			delete(e, "enginesAgree")
-			delete(e, "receipt")
+			delete(e, "summary")
 			out = append(out, e)
 		}
 		return out

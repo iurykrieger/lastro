@@ -64,6 +64,7 @@ const usage = `lastro-go <command> [options]
   review <P> --as <name> <action> ...           approve <I..> | approve-all | amend <I> <text> [--kinds ui,logic] [--drop F-a,F-b] | reject <I> <note>
                                                 answer <D> <option> | comment <I|PF|F|prose> <text> | reply <T> <text>
                                                 resolve <T> | rewrite <F> <after> | recombine <F> [instructions]
+                                                problem <text>: correct the problem it solves; no approval is lost
                                                 after the proof run: signoff <I> | request-changes <I> <note>
                                                 accept <U>
   explore [<request.json>]                      explore a state machine over a recorded step table (stdin without a
@@ -81,7 +82,7 @@ const usage = `lastro-go <command> [options]
                                                 every feature with no passed proof) into each feature's proofs/
   prove [<P>] --cmd "<command>" | --table rows.json [--prover path/to/lastro-prove] [--stream]
                                                 run its proofs and every feature's proofs (regression);
-                                                writes the receipt next to the proposal
+                                                writes its summary (P-<slug>.summary.md), for a pull request
   prove --features --cmd "<command>" | --table rows.json
                                                 run the features' pending proofs with every passed one; a pending
                                                 proof that passes becomes a regression test
@@ -93,7 +94,7 @@ const usage = `lastro-go <command> [options]
   waive <proof> --reason <text> [--as <name>] [--proposal <P>]
                                                 waive a regression that could not run on this machine (not-run in
                                                 the last run), so apply can go through; --as defaults to whoami
-  export [<P>] [--out <file>]                   bundle the proposal's local files (record, runs, stages, receipt,
+  export [<P>] [--out <file>]                   bundle the proposal's local files (record, runs, stages, summary,
                                                 snapshots) into one self-checking P-<slug>.lastro-bundle.json
   import <bundle> [--force]                     check a bundle (hashes, paths, approval, baseline) and write the
                                                 proposal here; --force replaces a different local copy
@@ -819,7 +820,7 @@ func (w workspace) proposalPath(p lastro.Proposal, ext string) string {
 	return w.file("proposals", p.ID+ext)
 }
 
-// proposalFiles is a proposal's local files (record, logs, receipt, snapshots), by their path inside the workspace folder.
+// proposalFiles is a proposal's local files (record, logs, summary, snapshots), by their path inside the workspace folder.
 func (w workspace) proposalFiles(p lastro.Proposal) ([]lastro.LocalFile, error) {
 	out := []lastro.LocalFile{}
 	for _, ext := range lastro.ProposalRecordFiles() {
@@ -1367,14 +1368,10 @@ func withProposalModels(cfg map[string]lastro.Model, p lastro.Proposal) map[stri
 	return models
 }
 
-func writeReceipt(ws workspace, p lastro.Proposal, features []lastro.Feature) (string, error) {
-	path := ws.proposalPath(p, ".receipt.md")
-	cfg := map[string]lastro.Model{}
-	if c, err := ws.config(); err == nil {
-		cfg = c.models
-	}
-	models := withProposalModels(cfg, p)
-	return path, os.WriteFile(path, []byte(lastro.RenderProposalReceipt(p, features, models)+"\n"), 0o644)
+// writeSummary writes the proposal's summary next to its record, in the project's language.
+func writeSummary(ws workspace, p lastro.Proposal, features []lastro.Feature) (string, error) {
+	path := ws.proposalPath(p, ".summary.md")
+	return path, os.WriteFile(path, []byte(lastro.RenderProposalSummary(p, features, ws.language().Language)), 0o644)
 }
 
 // exitFor is a run's exit code: 1 only when proofs failed under the required enforcement level.
@@ -2028,6 +2025,22 @@ func dispatch(ctx context.Context, a args, emit emitter) (int, obj, error) {
 		if err != nil {
 			return 0, nil, err
 		}
+		// Outside what approval binds, so it is accepted at any stage, applied included.
+		if action == "problem" {
+			p, err := lastro.CorrectProblem(before, who, strings.Join(xs, " "))
+			if err != nil {
+				return 0, nil, err
+			}
+			if err := ws.writeProposal(p); err != nil {
+				return 0, nil, err
+			}
+			if _, err := os.Stat(ws.proposalPath(p, ".summary.md")); err == nil {
+				if _, err := writeSummary(ws, p, features); err != nil {
+					return 0, nil, err
+				}
+			}
+			return 0, append(obj{{"status", "reviewed"}, {"reviewer", who}}, summary(p, features)...), nil
+		}
 		r := lastro.ReviewProposal(before, who)
 		tail := strings.Join(xs[min(1, len(xs)):], " ")
 		switch action {
@@ -2376,7 +2389,7 @@ func dispatch(ctx context.Context, a args, emit emitter) (int, obj, error) {
 			}
 		}
 		if len(cfg.subjectNames) > 0 {
-			// As in the TS CLI, a failure to take snapshots never fails the run; the receipt shows what was taken.
+			// As in the TS CLI, a failure to take snapshots never fails the run; the proposal records what was taken.
 			if next, err := lastro.TakeSnapshots(proposal, "after", lastro.SnapshotContext{Dir: ws.dir, Models: cfg.models, Subjects: subs, Features: features}); err == nil {
 				proposal = lastro.WithStatus(next)
 			}
@@ -2387,7 +2400,7 @@ func dispatch(ctx context.Context, a args, emit emitter) (int, obj, error) {
 		if err := ws.appendRun(proposal, run); err != nil {
 			return 0, nil, err
 		}
-		receipt, err := writeReceipt(ws, proposal, features)
+		summaryFile, err := writeSummary(ws, proposal, features)
 		if err != nil {
 			return 0, nil, err
 		}
@@ -2416,7 +2429,7 @@ func dispatch(ctx context.Context, a args, emit emitter) (int, obj, error) {
 		if len(due.ChangesRequested) > 0 {
 			body = append(body, kv{"changesRequested", due.ChangesRequested})
 		}
-		body = append(body, kv{"receipt", receipt}, kv{"feedback", lastro.ProposalFeedback(proposal, features)})
+		body = append(body, kv{"summary", summaryFile}, kv{"feedback", lastro.ProposalFeedback(proposal, features)})
 		return code, append(body, proverWarnings(rust)...), nil
 
 	case "show":
@@ -2526,7 +2539,7 @@ func dispatch(ctx context.Context, a args, emit emitter) (int, obj, error) {
 		if err := ws.writeProposal(applied.Proposal); err != nil {
 			return 0, nil, err
 		}
-		receipt, err := writeReceipt(ws, applied.Proposal, features)
+		summaryFile, err := writeSummary(ws, applied.Proposal, features)
 		if err != nil {
 			return 0, nil, err
 		}
@@ -2539,7 +2552,7 @@ func dispatch(ctx context.Context, a args, emit emitter) (int, obj, error) {
 		if len(applied.Unpassed) > 0 {
 			body = append(body, kv{"unpassed", applied.Unpassed})
 		}
-		return 0, append(body, kv{"receipt", receipt}), nil
+		return 0, append(body, kv{"summary", summaryFile}), nil
 
 	case "waive":
 		if len(rest) == 0 || a.flags["reason"] == "" || a.flags["reason"] == "true" {

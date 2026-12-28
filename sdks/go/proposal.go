@@ -539,6 +539,8 @@ type Proposal struct {
 	ReadInTranslation []TranslatedRead `json:"readInTranslation,omitempty"`
 	// ChatAnswers are reviews given in the chat, each with the reviewer's exact phrase (chat.go). Outside the reviewed core.
 	ChatAnswers []ChatAnswer `json:"chatAnswers,omitempty"`
+	// Document is where `lastro share` had it published, to update it there. Outside the reviewed core.
+	Document *PublishedDocument `json:"document,omitempty"`
 	// PullRequests carry its work, in stack order (`lastro link`). Outside the reviewed core.
 	PullRequests []PullRequestLink `json:"pullRequests,omitempty"`
 	// Revisions are every extraction since it left draft, oldest first. Outside the reviewed core.

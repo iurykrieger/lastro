@@ -43,9 +43,9 @@ public static class Cli
                                                         accept <U>
                                                         --said "<phrase>": the reviewer answered in the chat; their exact
                                                         words, which must cite the intent or the decision, or approve everything
-          share <P> [--intents I-05,I-07]               the review as cards to publish in a chat, made by the TypeScript CLI
-                                                        (Node.js): text, images and link of each intent that waits for review,
-                                                        and the open decisions; --intents summarizes those intents (see lastro share)
+          share <P> [--intents I-05,I-07 | --at <url>]  the proposal as one Markdown document to publish, with its images, made by
+                                                        the TypeScript CLI (Node.js); --at records where it was published, to update it
+                                                        there; --intents summarizes those intents instead (see lastro share)
           explore [<request.json>]                      explore a state machine over a recorded step table (stdin without a
                                                         file), as the Rust prover does: the engines' cross-check
           map [<P>]                                     the feature map (surfaces and dependencies); with a proposal, the
@@ -834,7 +834,7 @@ public static class Cli
         }
         if (body is null) throw new ExitException(2, Obj(("error", $"`{command} {line}` printed no JSON: {output.Trim()}"), ("hint", hint)));
         var o = new JsonObject();
-        foreach (var k in new[] { "status", "url", "pid", "port", "reused", "proposal", "name", "link", "intents", "decisions", "cards", "note", "error" })
+        foreach (var k in new[] { "status", "url", "pid", "port", "reused", "proposal", "name", "link", "intents", "document", "files", "published", "note", "error" })
             if (body.TryGetPropertyValue(k, out var v)) o[k] = v?.DeepClone();
         return (proc.ExitCode, o);
 
@@ -1035,6 +1035,7 @@ public static class Cli
                     }
                     if (previous is not null) p.Slug = previous.Slug; // slugs are stable
                     else if (named.Success) p.Slug = Proposals.SlugOfId(named.Groups[1].Value); // the file's name is the proposal's slug
+                    if (previous?.Document is { } published) p.Document = LastroJson.Clone(published);
                     if (previous?.PullRequests is { } prs) p.PullRequests = LastroJson.Clone(prs);
                     p = Lifecycle.WithRevision(previous, p, DateTime.UtcNow.ToString("yyyy-MM-dd'T'HH:mm:ss.fff'Z'", CultureInfo.InvariantCulture));
                     p.Language = Languages.Recorded(ws.Language().Ai); // what its texts were written in (P-022)
@@ -1404,7 +1405,7 @@ public static class Cli
                 case "ui":
                     return await ThroughNodeAsync(ws.Dir, ["ui", .. rest], args.Flags.GetValueOrDefault("port")).ConfigureAwait(false);
                 case "share":
-                    return await ThroughNodeAsync(ws.Dir, ["share", .. rest, .. args.Flags.TryGetValue("intents", out var cited) ? new[] { "--intents", cited } : []], args.Flags.GetValueOrDefault("port")).ConfigureAwait(false);
+                    return await ThroughNodeAsync(ws.Dir, ["share", .. rest, .. new[] { "intents", "at" }.Where(args.Flags.ContainsKey).SelectMany(k => new[] { "--" + k, args.Flags[k] })], args.Flags.GetValueOrDefault("port")).ConfigureAwait(false);
                 case "regress":
                 {
                     var cfg = ws.Config();

@@ -49,19 +49,46 @@ function withRepo(f) {
 
 const reworded = { ...proposal, intents: [{ ...intent, description: "Orders of 150 ship free." }] };
 
-// I-03: the cards are asked for once per version of an intent whose demonstrations are built.
-export function sharePost({ demos, posted }) {
-  return withRepo(({ write, demo, ran }) => {
-    if (demos === "built") demo("free");
-    if (posted !== "never") ran("lastro share P-shipping");
-    if (posted === "text-changed") write(reworded);
-    if (posted === "demos-changed" && demos === "built") demo("free, and faster");
-    const context = ran("lastro demonstrate P-shipping");
-    const asks = context.includes("lastro share P-shipping") || / share P-shipping` and post the cards of I-01 /.test(context);
+const approved = { ...proposal, status: "approved", hash: "h", intents: [{ ...intent, status: "approved", approvals: ["ana"] }], decisions: [{ ...proposal.decisions[0], chosen: 0 }] };
+const proof = { id: "P-free.F-charge", name: "It is free", intent: intent.id, feature: "F-charge", status: "pending" };
+const derived = { ...approved, status: "proving", proofs: [proof] };
+const run = { ok: true, outcomes: [], regressions: [], notRun: [], replacedStillPass: [], unproved: [] };
+/** What the document showed when it was published, and what the proposal is now. */
+const VERSIONS = {
+  none: [proposal, proposal],
+  current: [proposal, proposal],
+  "text-changed": [proposal, reworded],
+  "demos-changed": [proposal, proposal],
+  "decision-changed": [proposal, { ...proposal, decisions: [{ ...proposal.decisions[0], chosen: 1 }] }],
+  approved: [proposal, approved],
+  "proofs-derived": [approved, derived],
+  "result-changed": [derived, { ...derived, status: "proved", proofs: [{ ...proof, status: "passed" }], lastRun: run }],
+};
+const URL_OF_IT = "https://docs.example.test/d/1";
+
+// I-03: one document per proposal, asked for once per version of anything it shows, always at its one address.
+export function documentPost({ demos, document }) {
+  return withRepo(({ dir, write, demo, ran }) => {
+    const [then, now] = VERSIONS[document];
+    const at = document === "none" ? {} : { document: { url: URL_OF_IT } };
+    if (demos === "built" || document === "demos-changed") demo("free");
+    if (document !== "none") {
+      process.env.LASTRO_STUB_PENDING = then === proposal ? "1" : "0";
+      write(then);
+      ran("lastro share P-shipping");
+      write({ ...then, ...at });
+      if (ran("lastro status").includes("update the same document")) throw new Error("asked again for a version already published");
+    }
+    if (document === "demos-changed") demos === "built" ? demo("free, and faster") : rmSync(join(dir, "proposals", "P-shipping.demonstrations.json"));
+    process.env.LASTRO_STUB_PENDING = now.status === "open" ? "1" : "0";
+    write({ ...now, ...at });
+    const context = ran("lastro status P-shipping");
+    const asks = / share P-shipping`/.test(context);
     return {
       asks,
-      oneByOne: context.includes("one intent at a time, each with its images, its text and its link"),
-      textFallback: context.includes("If you cannot send images here, post the review as text instead") && context.includes("with the links"),
+      sameDocument: context.includes(`update the same document, at ${URL_OF_IT}`) && context.includes("Never publish a second one"),
+      sendsLink: context.includes("send its link in this conversation") && / share P-shipping --at <url>`/.test(context),
+      textFallback: context.includes("If your app has no document tool, post the review as text"),
       uiOpen: context.includes("http://127.0.0.1:5175/#/proposals/P-shipping") || context.includes("The review is open in the review UI"),
       waits: context.includes("with the address, and wait") || context.includes("wait for the user"),
     };

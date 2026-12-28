@@ -1,15 +1,15 @@
-// The review in the chat (P-review-from-the-chat) as subjects Lastro can prove: the real cards, links and summaries
+// The review in the chat (P-review-from-the-chat) as subjects Lastro can prove: the real document, links and summaries
 // (dist/src/share.js) and the real CLIs, on throwaway workspaces. The browser is a stand-in: what it draws is tested
 // in apps/review/e2e/share.spec.ts. The models are in docs/models/.
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 import { createServer } from "node:net";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 import { main } from "../dist/src/cli.js";
 import { proposalFromExtraction, reviewProposal } from "../dist/src/index.js";
-import { drawnCards, shareBase } from "../dist/src/share.js";
+import { shareBase, shareDocument as writeShare } from "../dist/src/share.js";
 import { serveHub } from "../dist/src/ui/hub.js";
 import { createReviewApi, serveReview, uiFile } from "../dist/src/ui/server.js";
 import { openWorkspace } from "../dist/src/workspace.js";
@@ -56,27 +56,58 @@ async function withProposal(f, features = 1) {
 
 const LOCAL = shareBase("http://127.0.0.1:5175/", "");
 
-// I-01: one card per intent that waits, with its text, its link and the images of its demonstration.
-export async function shareCards({ kind, browser, waits }) {
-  return withProposal(async ({ dir, ws, p }) => {
-    if (!waits) ws.writeProposal((p = reviewProposal(p, "ana").approve("I-01").done()));
+/** The part of the document about one intent: from its title to the next one. */
+const sectionOf = (text, n) => text.split(/^### /m).find((s) => s.startsWith(`[I-0${n} `)) ?? "";
+const read = (root, d) => readFileSync(join(root, d.document), "utf8");
+const NO_BROWSER = "Images missing: no Chrome, Edge or Chromium was found on this machine";
+
+// I-01: every intent, whatever its state, with its demonstration collapsed and its images.
+export async function shareDocument({ kind, browser, state }) {
+  return withProposal(async ({ root, dir, ws, p }) => {
+    if (state === "approved") ws.writeProposal((p = reviewProposal(p, "ana").approve("I-01").done()));
+    if (state === "rejected") ws.writeProposal((p = reviewProposal(p, "ana").reject("I-01", "no").done()));
     const at = `.lastro/demonstrations/${P}`;
-    mkdirSync(join(dir, "demonstrations", P), { recursive: true });
     const files = (side) => (kind === "screenshot" ? [`${at}/${side}.png`] : kind === "recording" ? [`${at}/${side}.webm`] : [`${at}/${side}.txt`]);
     const demo = { intent: ids[0], kind, title: "How it looks", status: "built", before: files("before"), after: files("after"), rows: [], steps: [], reason: "" };
     // A failed one of the same intent gives nothing.
     ws.writeDemonstrationSet(p, { proposal: P, demonstrations: [demo, { ...demo, status: "failed", before: [], after: [], reason: "no" }] });
     const open = async () => ({ draw: async (_n, out) => (writeFileSync(out, "png"), true), close: async () => {} });
-    const { cards, note } = await drawnCards(ws, p, LOCAL, browser ? open : undefined);
-    const card = cards.find((c) => c.id === ids[0]);
-    const out = card?.files ?? [];
+    const made = await writeShare(ws, p, LOCAL, browser ? open : undefined);
+    const text = read(root, made);
+    const own = sectionOf(text, 1);
+    const [, shown = ""] = own.match(/<details>\n<summary>How it looks<\/summary>\n([\s\S]*?)\n<\/details>/) ?? [];
+    // What the document links to, inside the collapsed line, as files of the repository.
+    const linked = [...shown.matchAll(/\]\(([^)]+)\)/g)].map((m) => relative(root, join(root, dirname(made.document), decodeURI(m[1]))).replace(/\\/g, "/"));
+    if (JSON.stringify(linked) !== JSON.stringify(made.files)) throw new Error("the document and the list of files differ");
     return {
-      carded: !!card,
-      text: !!card && card.text.includes("Shipping rule a") && card.text.includes("The charge sentence."),
-      link: !!card && card.text.includes(card.link.url),
-      drawn: out.filter((f) => f.startsWith(".lastro/share/")).length,
-      originals: out.filter((f) => f.startsWith(".lastro/demonstrations/")).length,
-      saysWhy: note === "no images: no Chrome, Edge or Chromium was found on this machine",
+      listed: own.includes("Shipping rule a"),
+      beforeAfter: own.includes("- Before: did not exist") && own.includes("- After: The charge sentence."),
+      collapsed: !!shown && !own.replace(/<details>[\s\S]*?<\/details>/g, "").includes("How it looks"),
+      drawn: linked.filter((f) => f.startsWith(".lastro/share/")).length,
+      originals: linked.filter((f) => f.startsWith(".lastro/demonstrations/")).length,
+      saysWhy: made.note === NO_BROWSER && text.includes(`> ${NO_BROWSER}`),
+    };
+  });
+}
+
+// I-01: one document, with where the proposal is, its open decision, what an intent replaces and its proofs' results.
+export async function shareDocumentState({ proof, decision, replaces }) {
+  return withProposal(async ({ root, ws, p }) => {
+    const q = structuredClone(p);
+    if (!decision) q.decisions[0].chosen = 1;
+    if (replaces) q.intents[0].replaces = [{ proof: "P-old-fee.F-charge", reason: "" }];
+    if (proof !== "none") q.proofs = [{ id: "P-it-is-free.F-charge", slug: "it-is-free", name: "It is free", description: "", intent: ids[0], feature: "F-charge", model: "m", subject: "m", check: {}, status: proof === "derived" ? "pending" : proof }];
+    await writeShare(ws, q, LOCAL);
+    const made = await writeShare(ws, q, LOCAL);
+    const text = read(root, made);
+    const own = sectionOf(text, 1);
+    const said = own.match(/^- It is free: (.*)$/m)?.[1];
+    return {
+      documents: readdirSync(join(root, dirname(made.document))).filter((f) => f.endsWith(".md")).length,
+      situation: /^\*\*Where it is:\*\* (proposed|in review) · 0 of 3 intents approved · /m.test(text),
+      result: said === undefined ? (own.includes("**Proofs**") ? "waiting" : "absent") : said === "waiting for a run" ? "waiting" : said,
+      decisionShown: text.includes("Which day it starts") && text.includes("- Monday (recommended)") && text.includes("- Friday"),
+      replacedShown: own.includes("Replaces these proofs: P-old-fee.F-charge"),
     };
   });
 }
@@ -109,10 +140,12 @@ export async function shareLinks({ server, address, item }) {
         mkdirSync(join(dir, "plugin"), { recursive: true });
         writeFileSync(uiFile(dir), JSON.stringify({ url: "", port: s.port, pid: process.pid, dir, startedAt: "" }));
       }
-      const r = await main(["share", P, "--intents", "I-02", "--dir", dir]);
-      const link = item === "proposal" ? r.body.link : r.body.intents[0].link;
-      const text = r.body.intents[0].text;
-      const u = new URL(link.url);
+      process.env.LASTRO_CHROME = "none";
+      const r = await main(["share", P, "--dir", dir]);
+      const text = read(root, r.body);
+      // The title of the intent is its link; the proposal's own is at the top.
+      const url = item === "proposal" ? text.match(/\[Open in the review app\]\(([^)]+)\)/)[1] : text.match(/^### \[I-02 · [^\]]+\]\(([^)]+)\)/m)[1];
+      const u = new URL(url);
       const local = `http://127.0.0.1:${s.port}`;
       const path = u.pathname.replace(/^\/lastro(?=\/)/, "");
       // The rest of the link, on this computer's own address, is served by that server.
@@ -120,7 +153,7 @@ export async function shareLinks({ server, address, item }) {
       return {
         opensItem: served && u.hash === `#/proposals/${P}${item === "intent" ? "/features/F-charge/I-02" : ""}`,
         outside: u.origin === "https://pc.example.test" && u.pathname.startsWith("/lastro/") === (address === "path"),
-        warns: link.onlyThisComputer && text.includes("only on this computer"),
+        warns: r.body.link.onlyThisComputer && text.split("only on this computer").length === 2 && text.indexOf("only on this computer") < text.indexOf("## Intents"),
         loopback: s.server.address().address === "127.0.0.1",
       };
     } finally {

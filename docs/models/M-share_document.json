@@ -1,5 +1,5 @@
 {
-  "name": "share_cards",
+  "name": "share_document",
   "inputs": {
     "kind": {
       "type": "enum",
@@ -19,32 +19,39 @@
       "type": "bool",
       "label": "a browser is installed"
     },
-    "waits": {
-      "type": "bool",
-      "label": "the intent waits for review"
+    "state": {
+      "type": "enum",
+      "values": [
+        "proposed",
+        "approved",
+        "rejected"
+      ]
     }
   },
   "outputs": {
-    "carded": {
-      "type": "bool"
+    "listed": {
+      "type": "bool",
+      "label": "the document has the intent"
     },
-    "text": {
-      "type": "bool"
+    "beforeAfter": {
+      "type": "bool",
+      "label": "with its sentence before and after"
     },
-    "link": {
-      "type": "bool"
+    "collapsed": {
+      "type": "bool",
+      "label": "the demonstration is a line the reader opens and closes"
     },
     "drawn": {
       "type": "int",
       "min": 0,
       "max": 3,
-      "label": "images the app drew of the demonstration"
+      "label": "images the app drew of the demonstration, shown in it"
     },
     "originals": {
       "type": "int",
       "min": 0,
       "max": 3,
-      "label": "original files handed over"
+      "label": "original files shown in it"
     },
     "saysWhy": {
       "type": "bool",

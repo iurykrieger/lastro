@@ -1,7 +1,8 @@
-// The review in the chat (P-review-from-the-chat): which cards the agent still has to post, and whether an answer the
-// agent records was really written in this conversation.
+// The review in the chat (P-review-from-the-chat): whether the proposal's document is still to publish or update,
+// and whether an answer the agent records was really written in this conversation.
 //
-// `.lastro/plugin/state.json` keeps, for this machine only, `posted` ({ <intent or decision>: { text, demos, at,
+// `.lastro/plugin/state.json` keeps, for this machine only, `documents` ({ <proposal>: the version of it last handed
+// over to be published }), `posted` ({ <intent or decision>: { text, demos, at,
 // session } }: the version last posted, and when) and `messages` ({ session, list: [{ at, text }] }: what the session
 // received). A phrase found there is one the agent did not invent. It does not prove who wrote it: messages from other
 // agents can arrive the same way.
@@ -19,50 +20,81 @@ const shortId = (id) => id.slice(id.lastIndexOf(".") + 1);
 /** What the reviewer reads of an item: a new hash is a new version. */
 const textKey = (x) => hash(JSON.stringify([x.name, x.description, x.question, x.options, x.change, x.feature, x.replaces, x.sentence, x.also]));
 
-/** The built demonstrations of an intent with the content of their files, or null while there is none or one failed. */
-function demosKey(ws, p, id) {
-  let set;
+/** Every demonstration of the proposal's intents that is not skipped, or [] with none yet. */
+function demonstrations(ws, p) {
   try {
-    set = JSON.parse(readFileSync(ws.file(join("proposals", `${p.id}.demonstrations.json`)), "utf8"));
+    return (JSON.parse(readFileSync(ws.file(join("proposals", `${p.id}.demonstrations.json`)), "utf8")).demonstrations ?? []).filter((d) => d.intent && d.status !== "skipped");
   } catch {
-    return null; // none yet
+    return [];
   }
-  const mine = (set.demonstrations ?? []).filter((d) => d.intent === id && d.status !== "skipped");
-  if (!mine.length || mine.some((d) => d.status !== "built")) return null;
+}
+
+/** Demonstrations with the content of their files. */
+function contentKey(ws, list) {
   const root = dirname(ws.dir);
   const file = (f) => (existsSync(join(root, f)) ? hash(readFileSync(join(root, f))) : null);
-  return hash(JSON.stringify(mine.map((d) => [d.kind, d.title, d.rows, [...(d.before ?? []), "|", ...(d.after ?? [])].map((f) => [f, f === "|" ? null : file(f)])])));
+  return hash(JSON.stringify(list.map((d) => [d.intent, d.kind, d.title, d.rows, [...(d.before ?? []), "|", ...(d.after ?? [])].map((f) => [f, f === "|" ? null : file(f)])])));
+}
+
+/** The built demonstrations of an intent, or null while there is none or one failed. */
+function demosKey(ws, p, id) {
+  const mine = demonstrations(ws, p).filter((d) => d.intent === id);
+  return mine.length && mine.every((d) => d.status === "built") ? contentKey(ws, mine) : null;
+}
+
+/** Everything the proposal's document shows: a new hash is a new version of it. */
+function documentKey(ws, p) {
+  return hash(
+    JSON.stringify([
+      p.name, p.description, p.status, !!p.lastRun,
+      (p.decisions ?? []).map((d) => [textKey(d), d.chosen ?? null]),
+      p.intents.map((i) => [textKey(i), i.status]),
+      (p.proofs ?? []).map((x) => [x.id, x.name, x.intent, x.status]),
+      (p.unexpected ?? []).map((u) => [u.id, u.acceptedBy]),
+      contentKey(ws, demonstrations(ws, p).filter((d) => d.status === "built")),
+    ]),
+  );
 }
 
 const waits = (p, i) => i.status !== "rejected" && !((i.status === "approved" || i.status === "amended") && (i.approvals ?? []).filter((a) => p.policy?.submitterCanApprove !== false || a !== p.submittedBy).length >= Math.max(1, Number(p.policy?.approvals ?? 1)));
 
-/** Waiting intents whose demonstrations are built and whose current version was never posted. */
-export function toPost(ws, p) {
-  const posted = readState(ws).posted ?? {};
-  return p.intents.filter((i) => {
-    const demos = waits(p, i) ? demosKey(ws, p, i.id) : null;
-    return demos !== null && !(posted[i.id]?.text === textKey(i) && posted[i.id]?.demos === demos);
-  });
+/** The version of the proposal's document still to publish, or null: none yet and its demonstrations are not built, or nothing changed. */
+export function documentDue(ws, p) {
+  const key = documentKey(ws, p);
+  if (readState(ws).documents?.[p.id] === key) return null;
+  if (p.document) return key;
+  const demos = demonstrations(ws, p);
+  return demos.length && demos.every((d) => d.status === "built") && p.status !== "applied" && p.status !== "closed" ? key : null;
 }
 
-/** The current version of everything that waits was just handed over to be posted: as cards, or as the text review. */
-export function markPosted(ws, input, p, cards) {
+/**
+ * The current version of everything that waits was just handed over: in the document, or as the text review. A version
+ * already posted in this session keeps its time: updating the document for another intent does not outdate an answer.
+ */
+export function markPosted(ws, input, p, document) {
   const state = readState(ws);
   const at = Date.now();
   const session = input.session_id ?? "";
   const posted = { ...state.posted };
-  for (const i of p.intents.filter((x) => waits(p, x))) posted[i.id] = { text: textKey(i), demos: cards ? demosKey(ws, p, i.id) : null, at, session };
-  for (const d of (p.decisions ?? []).filter((x) => x.chosen === undefined || x.chosen === null)) posted[`${p.id}.${d.id}`] = { text: textKey(d), demos: null, at, session };
-  writeState(ws, { ...state, posted });
+  const mark = (id, text, demos) => {
+    const was = posted[id];
+    if (was?.session === session && was.text === text && (!document || was.demos === demos)) return;
+    posted[id] = { text, demos, at, session };
+  };
+  for (const i of p.intents.filter((x) => waits(p, x))) mark(i.id, textKey(i), document ? demosKey(ws, p, i.id) : null);
+  for (const d of (p.decisions ?? []).filter((x) => x.chosen === undefined || x.chosen === null)) mark(`${p.id}.${d.id}`, textKey(d), null);
+  writeState(ws, { ...state, posted, ...(document ? { documents: { ...state.documents, [p.id]: documentKey(ws, p) } } : {}) });
 }
 
-/** What the agent does with the cards still to post, or "" with none. */
-export function postLine(ws, p, reviewCommand) {
-  const ids = toPost(ws, p).map((i) => shortId(i.id));
-  if (!ids.length) return "";
+/** What the agent does with the proposal's document, or "" when nothing of it changed. */
+export function documentLine(ws, p, reviewCommand) {
+  if (!documentDue(ws, p)) return "";
+  const share = `${ws.config.cli} share ${p.id}`;
+  if (p.document) return `${p.id} changed since its document was published: run \`${share}\` and update the same document, at ${p.document.url}, with what it writes. Never publish a second one.`;
   return [
-    `The demonstrations of ${ids.join(", ")} are built: run \`${ws.config.cli} share ${p.id}\` and post the cards of ${ids.join(", ")} in this conversation, one intent at a time, each with its images, its text and its link.`,
-    `If you cannot send images here, post the review as text instead (\`${reviewCommand}\` prints it), with the links \`share\` gives.`,
+    `The demonstrations of ${p.id} are built: run \`${share}\`, publish the Markdown document it writes, with its images, with your app's document tool, and send its link in this conversation.`,
+    `Then record its address with \`${share} --at <url>\`: it is the proposal's only document, updated there from now on. If you already published one, update it instead.`,
+    `If your app has no document tool, post the review as text (\`${reviewCommand}\` prints it), with the links the document has.`,
   ].join(" ");
 }
 

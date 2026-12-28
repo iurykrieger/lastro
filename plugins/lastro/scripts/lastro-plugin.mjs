@@ -37,7 +37,7 @@ import {
   snapshot,
   writeState,
 } from "./lib.mjs";
-import { SHELL_TOOLS, answerRule, answeredInChat, citeRule, markPosted, postLine, recordMessage, toPost } from "./chat.mjs";
+import { SHELL_TOOLS, answerRule, answeredInChat, citeRule, documentDue, documentLine, markPosted, recordMessage } from "./chat.mjs";
 
 const AGENT_NAMES = /--as\s+["']?(claude|codex|agent|assistant|ai|bot)\b/i;
 
@@ -264,7 +264,7 @@ const REVIEW_TEXT = `node "${fileURLToPath(import.meta.url).replace(/\\/g, "/")}
 /** The review in the chat: when the review UI is off (`"ui": false`) or cannot start. */
 function chatReview(ws, input, s, line, uiError) {
   const key = proposalKey(s);
-  const post = postLine(ws, s.proposal, REVIEW_TEXT);
+  const post = documentLine(ws, s.proposal, REVIEW_TEXT);
   const why = uiError ? `\n\n(The review UI could not start: ${uiError}. The review goes through the chat instead.)` : "";
   if (seen(ws, input).review === key) {
     // The same proposal, one more answer recorded: a one-line update, not the whole review again.
@@ -273,8 +273,8 @@ function chatReview(ws, input, s, line, uiError) {
   }
   // A new or re-extracted proposal: the review goes to the user as the plugin renders it, once.
   remember(ws, input, { line, review: key });
-  // Shown as text: an answer from now on is about this version. Cards still to post stay to post.
-  if (!toPost(ws, s.proposal).length) markPosted(ws, input, s.proposal, false);
+  // Shown as text: an answer from now on is about this version. The document still to publish stays so.
+  markPosted(ws, input, s.proposal, false);
   return {
     systemMessage: uiError ? `${renderBoard(s)}\n\nThe review UI could not start: ${uiError}` : renderBoard(s),
     hookSpecificOutput: {
@@ -388,16 +388,17 @@ export function handle(event, input, env = process.env) {
         }
         if (!isLastroCommand(command)) return {};
         const s = snapshot(ws);
-        // The cards were just handed over: what is posted from now on is this version.
-        const shared = /\bshare\b/.test(command) && !/--intents\b/.test(command) && !failed(input.tool_response) ? command.match(/\bP-[a-z0-9-]+/)?.[0] : undefined;
+        // The document was just written: what is published from now on is this version.
+        const shared = /\bshare\b/.test(command) && !/--(intents|at)\b/.test(command) && !failed(input.tool_response) ? command.match(/\bP-[a-z0-9-]+/)?.[0] : undefined;
         if (shared && readProposal(ws, shared)) markPosted(ws, input, readProposal(ws, shared), true);
         // systemMessage is shown to the user only; additionalContext is what costs the agent tokens.
         if (s.phase !== "review-pending") {
           // The evidence review is about intents too: the rule goes with it, once per session.
           const due = s.phase === "passed" ? evidenceDue(s.proposal) : { signoffs: [], unexpected: [], changesRequested: [] };
-          if (![...due.signoffs, ...due.unexpected, ...due.changesRequested].length || seen(ws, input).cited === s.proposal.id) return { systemMessage: renderBoard(s) };
-          remember(ws, input, { cited: s.proposal.id });
-          return { systemMessage: renderBoard(s), hookSpecificOutput: { hookEventName: "PostToolUse", additionalContext: `${nextStep(s)}\n${citeRule(ws, s.proposal.id)}` } };
+          const cite = [...due.signoffs, ...due.unexpected, ...due.changesRequested].length > 0 && seen(ws, input).cited !== s.proposal.id;
+          if (cite) remember(ws, input, { cited: s.proposal.id });
+          const context = [cite && nextStep(s), cite && citeRule(ws, s.proposal.id), s.proposal && documentLine(ws, s.proposal, REVIEW_TEXT)].filter(Boolean).join("\n");
+          return { systemMessage: renderBoard(s), ...(context ? { hookSpecificOutput: { hookEventName: "PostToolUse", additionalContext: context } } : {}) };
         }
         const line = renderLine(s);
         // Something new waits for review (a new proposal, a re-extraction, intents sent back): open it in the review UI.
@@ -413,7 +414,7 @@ export function handle(event, input, env = process.env) {
           keep(before.mode);
           if (before.mode !== "ui") return chatReview(ws, input, s, line);
           remember(ws, input, { line });
-          return { systemMessage: renderBoard(s), hookSpecificOutput: { hookEventName: "PostToolUse", additionalContext: [`${line}. The review is open in the review UI; wait for the user.`, postLine(ws, s.proposal, REVIEW_TEXT)].filter(Boolean).join("\n") } };
+          return { systemMessage: renderBoard(s), hookSpecificOutput: { hookEventName: "PostToolUse", additionalContext: [`${line}. The review is open in the review UI; wait for the user.`, documentLine(ws, s.proposal, REVIEW_TEXT)].filter(Boolean).join("\n") } };
         }
         const ui = startReviewUi(ws, s.proposal.id);
         keep(ui.error ? "chat" : "ui");
@@ -437,7 +438,7 @@ export function handle(event, input, env = process.env) {
               reviewer,
               where,
               `Then tell the user in one line that the review of ${s.proposal.id} is open in the review UI, with the address, and wait; name the reviewer above in the same line. The user answers the decisions and the intents in the UI, which records each one as theirs.`,
-              postLine(ws, s.proposal, REVIEW_TEXT),
+              documentLine(ws, s.proposal, REVIEW_TEXT),
               answerRule(ws, s.proposal.id),
               citeRule(ws, s.proposal.id),
               `When they say they are done, run \`${ws.config.cli} status ${s.proposal.id}\`: once it is approved, derive the proofs. Until then source edits stay blocked.`,
@@ -465,6 +466,12 @@ export function handle(event, input, env = process.env) {
       s = snapshot(ws, s.proposal.id); // the run just proved: once it passes, the next edit looks at the others again
       if (r.ok) {
         writeState(ws, { ...readState(ws), proposalHash, attempts: 0 });
+        // The run changed what the published document shows: the agent updates it before it stops, asked once.
+        const version = s.proposal?.document && documentDue(ws, s.proposal);
+        if (version && readState(ws).documentAsked !== version) {
+          writeState(ws, { ...readState(ws), documentAsked: version });
+          return { decision: "block", reason: `Lastro: the proofs passed. ${documentLine(ws, s.proposal, REVIEW_TEXT)}`, systemMessage: renderBoard(s) };
+        }
         return { systemMessage: renderBoard(s) };
       }
       // A bootstrap's proofs describe the code as it is: a failure goes to the user's review, never back to the code.

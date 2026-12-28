@@ -68,9 +68,9 @@ const usage = `lastro-go <command> [options]
                                                 accept <U>
                                                 --said "<phrase>": the reviewer answered in the chat; their exact
                                                 words, which must cite the intent or the decision, or approve everything
-  share <P> [--intents I-05,I-07]               the review as cards to publish in a chat, made by the TypeScript CLI
-                                                (Node.js): text, images and link of each intent that waits for review,
-                                                and the open decisions; --intents summarizes those intents (see lastro share)
+  share <P> [--intents I-05,I-07 | --at <url>]  the proposal as one Markdown document to publish, with its images, made by
+                                                the TypeScript CLI (Node.js); --at records where it was published, to update it
+                                                there; --intents summarizes those intents instead (see lastro share)
   explore [<request.json>]                      explore a state machine over a recorded step table (stdin without a
                                                 file), as the Rust prover does: the engines' cross-check
   map [<P>]                                     the feature map (surfaces and dependencies); with a proposal, the
@@ -1770,6 +1770,7 @@ func dispatch(ctx context.Context, a args, emit emitter) (int, obj, error) {
 			p.Slug = lastro.SlugOfID(named[1]) // the file's name is the proposal's slug
 		}
 		if previous != nil {
+			p.Document = previous.Document
 			p.PullRequests = previous.PullRequests
 		}
 		p = lastro.WithRevision(previous, p, time.Now().UTC().Format("2006-01-02T15:04:05.000Z"))
@@ -2687,8 +2688,10 @@ func dispatch(ctx context.Context, a args, emit emitter) (int, obj, error) {
 
 	case "share":
 		args := append([]string{"share"}, rest...)
-		if ids := a.flags["intents"]; ids != "" {
-			args = append(args, "--intents", ids)
+		for _, k := range []string{"intents", "at"} {
+			if v := a.flags[k]; v != "" {
+				args = append(args, "--"+k, v)
+			}
 		}
 		return throughNode(ctx, ws.dir, args, a.flags["port"])
 
@@ -2774,7 +2777,7 @@ func throughNode(ctx context.Context, dir string, args []string, port string) (i
 		return 0, nil, fail(2, kv{"error", fmt.Sprintf("`%s` printed no JSON: %s", line, strings.TrimSpace(string(out)))}, kv{"hint", hint})
 	}
 	o := obj{}
-	for _, k := range []string{"status", "url", "pid", "port", "reused", "proposal", "name", "link", "intents", "decisions", "cards", "note", "error"} {
+	for _, k := range []string{"status", "url", "pid", "port", "reused", "proposal", "name", "link", "intents", "document", "files", "published", "note", "error"} {
 		if v, ok := body[k]; ok {
 			o = append(o, kv{k, v})
 		}

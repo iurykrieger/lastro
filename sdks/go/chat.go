@@ -10,6 +10,11 @@ import (
 // A phrase counts only when it cites what the action is about, or when it says it approves everything. Nothing here
 // proves who wrote the phrase. The words and the rules are the TypeScript SDK's (chat.ts).
 
+// PublishedDocument is where the proposal's document was published.
+type PublishedDocument struct {
+	URL string `json:"url"`
+}
+
 // ChatAnswer is one review action a reviewer gave in the chat. Outside the reviewed core.
 type ChatAnswer struct {
 	By     string   `json:"by"`

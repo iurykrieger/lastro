@@ -350,6 +350,8 @@ export interface Proposal {
   readInTranslation?: TranslatedRead[];
   /** Reviews given in the chat, each with the reviewer's exact phrase (see chat.ts). Outside the reviewed core. */
   chatAnswers?: ChatAnswer[];
+  /** Where its document was published (`lastro share --at`): updated there, never published twice. Outside the reviewed core. */
+  document?: { url: string };
   /** The pull requests that carry its work, in stack order (`lastro link`). Outside the reviewed core. */
   pullRequests?: PullRequestLink[];
   /** Every extraction since it left draft, oldest first. Outside the reviewed core. */

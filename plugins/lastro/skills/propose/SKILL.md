@@ -1,6 +1,6 @@
 ---
 name: propose
-description: Turn a requested change into a Lastro proposal the user reviews like a pull request - write the prose, extract intents that add, change or remove features, open it in the review UI and post its cards in the conversation, where the user answers every decision and approves, amends or rejects every intent (in the chat when the UI cannot start), then derive the proofs. Use before the first source edit of any change, in any mode (plan mode, auto mode, a quick fix), in a repository that has .lastro/plugin.json, and whenever a Lastro hook denies an edit.
+description: Turn a requested change into a Lastro proposal the user reviews like a pull request - write the prose, extract intents that add, change or remove features, open it in the review UI and publish its document, where the user answers every decision and approves, amends or rejects every intent (in the chat when the UI cannot start), then derive the proofs. Use before the first source edit of any change, in any mode (plan mode, auto mode, a quick fix), in a repository that has .lastro/plugin.json, and whenever a Lastro hook denies an edit.
 ---
 
 # Propose a change through Lastro
@@ -52,9 +52,11 @@ hands you the address of the proposal's page:
 - When the user says they are done, run `<cli> status <P>`. Once it says `"ready": true`, go on to step 4; until then
   source edits stay blocked. The page opens again only when something new waits for review.
 
-**The cards in the conversation.** Once the demonstrations are built, the plugin asks you to run `<cli> share <P>`. Post what
-it gives one intent at a time: its images, its text and its link. When you cannot send images, post the review as text
-with those links. The plugin asks again only for an intent whose text or demonstrations changed.
+**The proposal's document.** Once the demonstrations are built, the plugin asks you to run `<cli> share <P>`. Publish the Markdown
+document it writes with your app's document tool: its images where the document has them, each demonstration collapsed in
+its line, each intent's title as its link. Send the document's link in the conversation and record its address with
+`<cli> share <P> --at <url>`. A proposal has one document: when the plugin says something changed, run `share` again and
+update that same one, never a second. Without a document tool, post the review as text, with the links the document has.
 
 **Citing an intent.** Whenever you cite one to the user, in any message, give its name, what it changes (before and after)
 and its link; an id alone, such as I-15, is never enough. `<cli> share <P> --intents I-15,I-16` gives that summary, in any

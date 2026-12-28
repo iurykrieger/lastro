@@ -3,6 +3,12 @@ using System.Text.RegularExpressions;
 
 namespace Lastro;
 
+/// <summary>Where the proposal's document was published.</summary>
+public sealed class PublishedDocument
+{
+    public string Url { get; set; } = "";
+}
+
 /// <summary>One review action a reviewer gave in the chat, with their exact phrase. Outside the reviewed core.</summary>
 public sealed class ChatAnswer
 {

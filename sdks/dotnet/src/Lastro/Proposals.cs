@@ -353,6 +353,8 @@ public sealed class Proposal
     public List<TranslatedRead>? ReadInTranslation { get; set; }
     /// <summary>Reviews given in the chat, each with the reviewer's exact phrase (see Chat.cs). Outside the reviewed core.</summary>
     public List<ChatAnswer>? ChatAnswers { get; set; }
+    /// <summary>Where <c>lastro share</c> had its document published, to update it there. Outside the reviewed core.</summary>
+    public PublishedDocument? Document { get; set; }
     /// <summary>The pull requests that carry its work, in stack order (<c>lastro link</c>). Outside the reviewed core.</summary>
     public List<PullRequestLink>? PullRequests { get; set; }
     /// <summary>Every extraction since it left draft, oldest first. Outside the reviewed core.</summary>

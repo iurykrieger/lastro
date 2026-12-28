@@ -52,15 +52,16 @@ test("a demonstration that is not there has no card", async ({ page }) => {
   await expect(page.locator('[data-share-ready="false"]')).toHaveCount(1);
 });
 
-test("lastro share draws the cards with an installed browser and hands over text, files and links", async () => {
+test("lastro share writes one document, with the images an installed browser draws, and links in the titles", async () => {
   const out = JSON.parse(
     execFileSync(process.execPath, [CLI, "share", "P-002", "--dir", WORK_DIR], { encoding: "utf8", env: { ...process.env, LASTRO_CHROME: findBrowser() ?? chromium.executablePath(), LASTRO_UI_IDLE_MS: "3000", LASTRO_HUB_PORT: "1", LASTRO_REVIEW_URL: "https://pc.example.test" } }),
   );
   expect(out.note).toBeUndefined();
-  const c = out.cards.find((x: { id: string }) => x.id === "P-002.I-03");
-  expect(c.link).toEqual({ url: "https://pc.example.test/#/proposals/P-002/features/F-003/I-03", onlyThisComputer: false });
-  expect(c.text).toContain(c.link.url);
-  const drawn = c.files.filter((f: string) => f.startsWith(".lastro/share/P-002/"));
+  expect(out).toMatchObject({ document: ".lastro/share/P-002/proposal.md", published: null, link: { onlyThisComputer: false } });
+  const own = readFileSync(join(dirname(WORK_DIR), out.document), "utf8").split(/^### /m).find((s) => s.startsWith("[I-03 "))!;
+  expect(own).toContain("](https://pc.example.test/#/proposals/P-002/features/F-003/I-03)");
+  const drawn = [...own.matchAll(/^!\[.*\]\((I-03-[^)]+\.png)\)$/gm)].map((m) => `.lastro/share/P-002/${m[1]}`);
+  expect(out.files).toEqual(expect.arrayContaining(drawn));
   expect(drawn).toHaveLength(6);
   for (const f of drawn) {
     const png = readFileSync(join(dirname(WORK_DIR), f));

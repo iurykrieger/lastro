@@ -1,5 +1,5 @@
 {
-  "name": "share_cards",
+  "name": "share_document",
   "module": "./sdks/typescript/subjects/share.mjs",
-  "export": "shareCards"
+  "export": "shareDocument"
 }

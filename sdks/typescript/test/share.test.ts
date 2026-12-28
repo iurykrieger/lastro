@@ -1,10 +1,13 @@
-// P-review-from-the-chat: the review as cards, and a review answered in the chat. Every case the proofs cover runs in
+// P-review-from-the-chat: the proposal as a document, and a review answered in the chat. Every case the proofs cover runs in
 // sdks/typescript/subjects/share.mjs; here, the phrases as people write them, and the edges.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
-import { approvesEverything, carryProposalReview, citesItem, proposalFromExtraction, reviewProposal, recordChatAnswer, type ProposeOut } from "../src/index.js";
-import { shareBase } from "../src/share.js";
+import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { approveProposal, approvesEverything, isProposalApproved, carryProposalReview, citesItem, proposalFromExtraction, reviewProposal, recordChatAnswer, type ProposeOut } from "../src/index.js";
+import { recordDocument, shareBase, shareDocument } from "../src/share.js";
+import { openWorkspace } from "../src/workspace.js";
 import { findBrowser } from "../src/ui/capture.js";
 
 // Read by the Go and .NET tests too.
@@ -52,6 +55,31 @@ test("share: the outside address replaces the server's origin, and must be an ht
   assert.deepEqual(shareBase(local, "https://pc.example.test/lastro/"), { url: "https://pc.example.test/lastro/w/main/", onlyThisComputer: false });
   assert.throws(() => shareBase(local, "pc"), /not an address/);
   assert.throws(() => shareBase(local, "javascript:alert(1)"), /not an http/);
+});
+
+test("share: the document's address is kept outside the reviewed core, and must be an http(s) address", () => {
+  const p = propose([A]);
+  const q = recordDocument(p, "https://docs.example.test/d/1");
+  assert.deepEqual(q.document, { url: "https://docs.example.test/d/1" });
+  const hash = approveProposal(reviewProposal(p, "ana").approve("I-01").done(), []).hash;
+  assert.ok(isProposalApproved({ ...q, intents: reviewProposal(p, "ana").approve("I-01").done().intents, hash }));
+  assert.throws(() => recordDocument(p, "d/1"), /not an http/);
+  assert.throws(() => recordDocument(p, "file:///c:/x"), /not an http/);
+});
+
+test("share: a <P> in the proposal's text stays text in the document", async () => {
+  const root = mkdtempSync(join(tmpdir(), "lastro-share-"));
+  try {
+    const ws = openWorkspace(join(root, ".lastro"));
+    const p = propose([["share", "Run share <P> or `share <P>`"]]);
+    const { document, note } = await shareDocument(ws, p, shareBase("http://127.0.0.1:5170/", ""), async () => { throw new Error("no <display>"); });
+    const text = readFileSync(join(root, document), "utf8");
+    assert.match(text, /^### \[I-01 · Run share &lt;P> or `share <P>`\]\(/m);
+    assert.match(text, /^> Images missing: no &lt;display>$/m);
+    assert.equal(note, "Images missing: no <display>");
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
 });
 
 test("share: LASTRO_CHROME names the browser, or none", () => {

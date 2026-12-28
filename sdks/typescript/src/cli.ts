@@ -55,7 +55,7 @@ import {
 } from "./proposal.js";
 import { hubUrl, runningHub, serveHub } from "./ui/hub.js";
 import { recordChatAnswer } from "./chat.js";
-import { drawnCards, shareBase, shareLink, shareSummaries, type Drawer } from "./share.js";
+import { recordDocument, shareBase, shareDocument, shareLink, shareSummaries, type Drawer } from "./share.js";
 import { findBrowser, openBrowser } from "./ui/capture.js";
 import { UI_IDLE_MS, UI_PORT, UI_PORTS, forgetUi, reviewAppDir, runningUi, serveReview, uiFile, uiUrl, type UiInfo } from "./ui/server.js";
 import { CONFIG_FILE, ENFORCEMENT_LEVELS, initialYaml, type EnforcementLevel } from "./config.js";
@@ -122,11 +122,11 @@ const USAGE = `lastro <command> [options]
                                                 accept <U> | reference <screenshot>
                                                 --said "<phrase>": the reviewer answered in the chat; their exact
                                                 words, which must cite the intent or the decision, or approve everything
-  share <P> [--intents I-05,I-07]               the review as cards to publish in a chat: each intent that waits for
-                                                review with its text, its demonstrations as images (drawn with an
-                                                installed Chrome, Edge or Chromium) and its link, and the open decisions.
-                                                --intents gives the summary of those intents instead, in any state.
-                                                LASTRO_REVIEW_URL is the review app's address outside this computer
+  share <P> [--intents I-05,I-07 | --at <url>]  the proposal as one Markdown document to publish, with its images: where it is,
+                                                the open decisions and every intent with its demonstrations (drawn with an
+                                                installed Chrome, Edge or Chromium), its proofs and its link. --at records where it
+                                                was published, to update it there. --intents gives the summary of those intents
+                                                instead. LASTRO_REVIEW_URL is the review app's address outside this computer
   demonstrate <P> [--intents I-05,I-07] [--setup] [--skip I-05,..]
                                                 ask the calling agent (always by handoff) to build each intent's
                                                 demonstrations and each feature's global one under
@@ -478,7 +478,7 @@ const healthy = async (info: UiInfo, dir: string) => {
 };
 
 /** The workspace's review UI: the running server (ui.json) when it answers, else a new one started in the background. */
-/** Draws with the installed browser: the review app draws its own cards, from a server of this run that ends with it. */
+/** Draws with the installed browser: the review app draws its own images, from a server of this run that ends with it. */
 async function drawer(exe: string, dir: string, proposal: string): Promise<Drawer> {
   const app = await serveReview({ dir, idleMs: 0 });
   // A server left open would keep this command running.
@@ -673,6 +673,7 @@ async function run(argv: string[], emit?: Emit): Promise<{ code: number; body: R
         // Every review carried over and nothing waits: the reviewer's approval stands, bound to the current features.
         if (carried && !pendingProposal(p).length && !p.hash) p = approveProposal(p, features);
         if (previous) p.slug = previous.slug; // slugs are stable
+        if (previous?.document) p.document = { ...previous.document };
         if (previous?.pullRequests) p.pullRequests = structuredClone(previous.pullRequests);
         else if (named) p.slug = slugOfId(named[1]!); // the file's name is the proposal's slug
         p = withRevision(previous, p, new Date().toISOString());
@@ -879,15 +880,19 @@ async function run(argv: string[], emit?: Emit): Promise<{ code: number; body: R
       }
       case "share": {
         const p = ws.proposal(rest[0]);
+        if (args.flags.at !== undefined) {
+          const q = recordDocument(p, args.flags.at);
+          ws.writeProposal(q);
+          return { code: 0, body: { status: "published", proposal: q.id, published: q.document!.url } };
+        }
         const lang = ws.language().texts;
         const hub = await runningHub(ws.dir);
         const base = shareBase(hub ? `http://127.0.0.1:${hub.port}/w/${encodeURIComponent(hub.name)}/` : `http://127.0.0.1:${(await startUi(ws.dir, args)).port}/`);
         const head = { status: "share", proposal: p.id, name: p.name, link: shareLink(base, p) };
         if (args.flags.intents) return { code: 0, body: { ...head, intents: shareSummaries(p, args.flags.intents.split(",").map((x) => x.trim()).filter(Boolean), base, lang) } };
         const exe = findBrowser();
-        const { cards, note } = await drawnCards(ws, p, base, exe ? () => drawer(exe, ws.dir, p.id) : undefined);
-        const decisions = p.decisions.filter((d) => d.chosen === undefined).map(({ id, name, question, options, recommended }) => ({ id, name, question, options, recommended }));
-        return { code: 0, body: { ...head, decisions, cards, ...(note ? { note } : {}) } };
+        const { document, files, note } = await shareDocument(ws, p, base, exe ? () => drawer(exe, ws.dir, p.id) : undefined);
+        return { code: 0, body: { ...head, document, files, published: p.document?.url ?? null, ...(note ? { note } : {}) } };
       }
       case "demonstrate": {
         const p = ws.proposal(rest[0]);

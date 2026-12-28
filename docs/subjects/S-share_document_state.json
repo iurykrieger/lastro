@@ -1,0 +1,5 @@
+{
+  "name": "share_document_state",
+  "module": "./sdks/typescript/subjects/share.mjs",
+  "export": "shareDocumentState"
+}

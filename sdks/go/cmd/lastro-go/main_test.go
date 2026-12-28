@@ -315,6 +315,10 @@ for await (const line of createInterface({ input: process.stdin })) process.stdo
 	}
 	// The same intents come back: every review carries over and the proposal stays approved, in both CLIs.
 	copyFile(t, filepath.Join(example, "answers", "propose.json"), tsBody["answer"].(string))
+	// The document published for it (lastro share --at) stays its document through a re-extraction in either CLI.
+	if code, body := ts("share", "P-shipping-fee", "--at", "https://docs.example.test/d/1"); code != 0 {
+		t.Fatal(body)
+	}
 	if code, body := ts("propose", edited, "--proposal", "P-shipping-fee", "--as", "ana"); code != 0 || body["proposal"].(map[string]any)["approved"] != true {
 		t.Fatal("a re-extraction that carries every review stays approved (TS)", body)
 	}
@@ -324,6 +328,9 @@ for await (const line of createInterface({ input: process.stdin })) process.stdo
 	_, a = ts("status", "P-shipping-fee")
 	_, b = goCLI(t, ws, "status", "P-shipping-fee")
 	same("status after a re-extraction that carried every review", a, b)
+	if raw, err := os.ReadFile(filepath.Join(dir, ".lastro", "proposals", "P-shipping-fee.json")); err != nil || !strings.Contains(string(raw), "https://docs.example.test/d/1") {
+		t.Fatal("the re-extraction lost the published document", err)
+	}
 
 	// Both ask the same derive question; the TS CLI derives, the Go CLI proves.
 	_, tsBody = ts("derive", "P-shipping-fee")

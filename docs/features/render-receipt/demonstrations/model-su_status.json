@@ -1,0 +1,13 @@
+{
+  "model": "su_status",
+  "fields": {
+    "in.a": "enum[\"proved\",\"sampled\",\"beyond\",\"failed\",\"not-run\"]",
+    "in.b": "enum[\"proved\",\"sampled\",\"beyond\",\"failed\",\"not-run\"]",
+    "in.other": "enum[\"none\",\"broken\",\"not-run\",\"waived\"]",
+    "in.ran": "bool",
+    "out.beyondReason": "bool",
+    "out.otherShown": "bool",
+    "out.status": "enum[\"proved\",\"partial\",\"failed\",\"unproved\"]",
+    "out.waiver": "bool"
+  }
+}

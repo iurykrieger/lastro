@@ -2,6 +2,7 @@ import { PROPOSAL_STAGES, STAGE_LABELS, proposalStage, type Proposal, type Propo
 import type { StageStep, StepBack } from "@lastro/ui/components/stage-steps";
 import type { ProofRunRecord, WorkspaceSnapshot } from "./api-types";
 import { counts } from "./review";
+import { tabOfStage } from "./tabs";
 
 type StageRecords = WorkspaceSnapshot["stages"][string];
 
@@ -57,9 +58,5 @@ export function stagesOf(p: Proposal, log: StageRecords = [], runs: ProofRunReco
   return { stage: now, steps, back, label: `Stages of ${p.id}: ${steps.map((s) => `${s.label} ${s.state}`).join(", ")}${now.closed ? ", closed" : ""}` };
 }
 
-/** Where selecting a stage leads: the review, the proofs or the receipt. */
-export function stageTarget(p: Proposal, stage: string, hasReceipt: boolean): string {
-  if (stage === "proposed" || stage === "in-review") return `proposals/${p.id}/features`;
-  if (stage === "done" && hasReceipt) return `proposals/${p.id}/receipt`;
-  return `proposals/${p.id}/proofs`;
-}
+/** Where selecting a stage leads: the review, the proofs or the summary. */
+export const stageTarget = (p: Proposal, stage: string): string => `proposals/${p.id}/${tabOfStage(stage)}`;

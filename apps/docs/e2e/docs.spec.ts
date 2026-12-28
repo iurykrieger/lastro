@@ -158,11 +158,11 @@ test("the commands page explains intent kinds, their required demonstrations and
   await expect(page.locator("figure[data-code]").filter({ has: page.locator("figcaption", { hasText: "guidesFor" }) })).toContainText('"missing": true');
 });
 
-test("the quickstart shows the real counterexample and receipt", async ({ page }) => {
+test("the quickstart shows the real counterexample and summary", async ({ page }) => {
   await page.goto("#/quickstart");
   await expect(page.getByText('"status": "not-proved"')).toBeVisible();
   await expect(page.getByText('"subtotal": 100').first()).toBeAttached();
-  await expect(page.getByText("Engines agree: yes.")).toBeAttached();
+  await expect(page.locator("figure[data-code]").filter({ has: page.locator("figcaption", { hasText: "P-shipping-fee.summary.md" }) })).toContainText("✅");
   await expect(page.locator("figure[data-code]").filter({ has: page.locator("figcaption", { hasText: "charge-shipping/F-charge-shipping.json" }) })).toContainText('"history"');
 });
 

@@ -1,0 +1,27 @@
+{
+  "name": "su_extract",
+  "inputs": {
+    "answered": {
+      "type": "enum",
+      "values": [
+        "absent",
+        "blank",
+        "text"
+      ]
+    }
+  },
+  "outputs": {
+    "recorded": {
+      "type": "bool"
+    },
+    "valid": {
+      "type": "bool"
+    },
+    "hashSame": {
+      "type": "bool"
+    },
+    "asks": {
+      "type": "bool"
+    }
+  }
+}

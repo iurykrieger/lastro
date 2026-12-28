@@ -309,6 +309,15 @@ public sealed class Waiver
     public string At { get; set; } = "";
 }
 
+/// <summary>The problem a proposal solves, and who corrected the extraction's reading of it.</summary>
+public sealed class ProblemStatement
+{
+    public string Text { get; set; } = "";
+    /// <summary>What the extraction wrote, once a reviewer corrected it.</summary>
+    public string? Original { get; set; }
+    public string? By { get; set; }
+}
+
 /// <summary>One change: its prose, the intents extracted from it, its review and its proofs.</summary>
 public sealed class Proposal
 {
@@ -317,6 +326,8 @@ public sealed class Proposal
     public string Slug { get; set; } = "";
     public string Name { get; set; } = "";
     public string Description { get; set; } = "";
+    /// <summary>Written by the extraction, corrected by a reviewer. Outside the reviewed core; absent before it existed.</summary>
+    public ProblemStatement? Problem { get; set; }
     /// <summary><c>open</c>, <c>changes-requested</c>, <c>approved</c>, <c>proving</c>, <c>proved</c>, <c>applied</c> or <c>closed</c>.</summary>
     public string Status { get; set; } = "open";
     public string SubmittedBy { get; set; } = "";
@@ -371,7 +382,7 @@ public sealed class AppliedWith
     public string Enforcement { get; set; } = "required";
     public List<string> Unpassed { get; set; } = [];
 
-    /// <summary>How the Markdown and the receipt record an apply with proofs that had not passed.</summary>
+    /// <summary>How the Markdown records an apply with proofs that had not passed.</summary>
     public List<string> Lines() => [$"Applied under enforcement `{Enforcement}` with proofs that had not passed:", "", .. Unpassed.Select(id => $"- `{id}`")];
 }
 
@@ -643,12 +654,15 @@ public static partial class Proposals
         for (var k = 0; k < decisions.Count; k++) decisions[k].Id = $"D{k + 1}";
         return new Proposal
         {
+            Problem = ProblemOf(S(o["problem"]).Trim()),
             Id = id, Slug = outSlug, Name = S(o["name"]), Description = S(o["description"]), SubmittedBy = input.SubmittedBy, Prose = prose,
             Baseline = BaselineOf(features), Intents = intents, Features = changes, Decisions = decisions,
             NotPromised = A(o["notPromised"]).Select(S).ToList(),
             Policy = new ProposalPolicy { Approvals = input.Policy.Approvals, SubmitterCanApprove = input.Policy.SubmitterCanApprove },
         };
     }
+
+    private static ProblemStatement? ProblemOf(string text) => text == "" ? null : new ProblemStatement { Text = text };
 
     private static string Norm(string s) => Regex.Replace(s, "\\s+", " ").Trim().ToLowerInvariant();
 
@@ -727,6 +741,8 @@ public static partial class Proposals
                 if (prev.AnsweredBy is not null) d.AnsweredBy = prev.AnsweredBy;
             }
         }
+        // A corrected problem stays while the extraction reads the same problem, or none.
+        if (previous.Problem is { } was && (o.Problem is null || Norm(o.Problem.Text) == Norm(was.Original ?? was.Text))) o.Problem = LastroJson.Clone(was);
         o.Threads = LastroJson.Clone(previous.Threads);
         o.ChatAnswers = Chat.Carry(previous.ChatAnswers, moved);
         o.Policy = new ProposalPolicy { Approvals = previous.Policy.Approvals, SubmitterCanApprove = previous.Policy.SubmitterCanApprove };

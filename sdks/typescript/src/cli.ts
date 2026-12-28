@@ -28,6 +28,7 @@ import { sha256Hex } from "./sha256.js";
 import type { AskJson } from "./llm/llm.js";
 import { deriveProofs, deriveFeatureProofs, extractProposal, quoteProofs, recombineAfter } from "./llm/proposal.js";
 import { renderProof } from "./spec/notation.js";
+import { renderProposalSummary } from "./summary.js";
 import type { ProofEntry } from "./proposal.js";
 import { isFeatureList, proveFeatures } from "./feature-proofs.js";
 import { surveyProposal } from "./llm/bootstrap.js";
@@ -47,7 +48,7 @@ import {
   proposalStage,
   proveProposal,
   regress,
-  renderProposalReceipt,
+  correctProblem,
   reviewProposal,
   type Proposal,
   type ProposalRun,
@@ -118,6 +119,7 @@ const USAGE = `lastro <command> [options]
   review <P> --as <name> <action> ...           approve <I..> | approve-all | amend <I> <text> [--kinds ui,logic] [--drop F-a,F-b] | reject <I> <note>
                                                 answer <D> <option> | comment <I|PF|F|prose> <text> | reply <T> <text>
                                                 resolve <T> | rewrite <F> <after> | recombine <F> [instructions]
+                                                problem <text>: correct the problem it solves; no approval is lost
                                                 after the proof run: signoff <I> [<screenshot>..] | request-changes <I> <note>
                                                 accept <U> | reference <screenshot>
                                                 --said "<phrase>": the reviewer answered in the chat; their exact
@@ -138,7 +140,7 @@ const USAGE = `lastro <command> [options]
                                                 every feature with no passed proof) into each feature's proofs/
   prove <P> [<module.js>] [--export name] [--stream]
                                                 run its proofs and every feature's proofs (regression);
-                                                writes the receipt next to the proposal
+                                                writes its summary (P-<slug>.summary.md), for a pull request
   prove --features [<module.js>] [--export name]
                                                 run the features' pending proofs with every passed one; a pending
                                                 proof that passes becomes a regression test
@@ -150,7 +152,7 @@ const USAGE = `lastro <command> [options]
   waive <proof> --reason <text> [--as <name>] [--proposal <P>]
                                                 waive a regression that could not run on this machine (not-run in
                                                 the last run), so apply can go through; --as defaults to whoami
-  export [<P>] [--out <file>]                   bundle the proposal's local files (record, runs, stages, receipt,
+  export [<P>] [--out <file>]                   bundle the proposal's local files (record, runs, stages, summary,
                                                 snapshots) into one self-checking P-<slug>.lastro-bundle.json
   import <bundle> [--force]                     check a bundle (hashes, paths, approval, baseline) and write the
                                                 proposal here; --force replaces a different local copy
@@ -525,7 +527,7 @@ function feedbackOf(p: Proposal, features: Feature[]): string {
 
 /**
  * Take one side's snapshots. At extraction and at the proof run they are taken whenever the workspace has models or
- * drivers; a failure to take them never fails the command (the receipt shows what was taken). `strict` reports it.
+ * drivers; a failure to take them never fails the command (the proposal records what was taken). `strict` reports it.
  */
 async function snapshotSide(ws: Workspace, cfg: WorkspaceConfig, args: Args, p: Proposal, features: Feature[], side: "before" | "after", strict = false, loaded?: Record<string, Subject>): Promise<Proposal> {
   if (!strict && !cfg.drivers && !Object.keys(cfg.subjects).length) return p;
@@ -538,9 +540,14 @@ async function snapshotSide(ws: Workspace, cfg: WorkspaceConfig, args: Args, p: 
   }
 }
 
-function writeReceipt(ws: Workspace, p: Proposal, features: Feature[]): string {
-  const path = ws.proposalPath(p, ".receipt.md");
-  writeFileSync(path, renderProposalReceipt(p, features, withSetup(configOrEmpty(ws), p).models) + "\n");
+/** Keep the summary true after a review action: written again, only when `prove` already wrote it. */
+function refreshSummary(ws: Workspace, p: Proposal, features: Feature[]) {
+  if (existsSync(ws.proposalPath(p, ".summary.md"))) writeSummary(ws, p, features);
+}
+
+function writeSummary(ws: Workspace, p: Proposal, features: Feature[]): string {
+  const path = ws.proposalPath(p, ".summary.md");
+  writeFileSync(path, renderProposalSummary(p, features, ws.language().language));
   return path;
 }
 
@@ -837,6 +844,13 @@ async function run(argv: string[], emit?: Emit): Promise<{ code: number; body: R
         if (!ref || !action) throw new Exit(2, { error: "review needs a proposal and an action", usage: USAGE });
         const features = ws.features();
         const before = ws.proposal(ref);
+        // Outside what approval binds, so it is accepted at any stage, applied included.
+        if (action === "problem") {
+          const p = correctProblem(before, who, xs.join(" "));
+          ws.writeProposal(p);
+          refreshSummary(ws, p, features);
+          return { code: 0, body: { status: "reviewed", reviewer: who, ...summary(p, features) } };
+        }
         const r = reviewProposal(before, who);
         if (action === "approve") r.approve(...xs);
         else if (action === "approve-all") r.approveAll();
@@ -876,6 +890,7 @@ async function run(argv: string[], emit?: Emit): Promise<{ code: number; body: R
           p = approveProposal(p, features);
         }
         ws.writeProposal(p);
+        refreshSummary(ws, p, features);
         return { code: 0, body: { status: "reviewed", reviewer: who, ...summary(p, features) } };
       }
       case "share": {
@@ -1001,10 +1016,10 @@ async function run(argv: string[], emit?: Emit): Promise<{ code: number; body: R
         }
         ws.writeProposal(proposal);
         ws.appendRun(proposal, run);
-        const receipt = writeReceipt(ws, proposal, features);
+        const summaryFile = writeSummary(ws, proposal, features);
         const due = dueOf(proposal);
         const waiting = { ...(due.signoffs.length ? { signoffsDue: due.signoffs } : {}), ...(due.unexpected.length ? { unexpected: (proposal.unexpected ?? []).filter((u) => due.unexpected.includes(u.id)) } : {}), ...(due.changesRequested.length ? { changesRequested: due.changesRequested } : {}) };
-        return { code: exitFor(run.ok, cfg.enforcement), body: { status: run.ok ? (proposal.status === "proved" ? "proved" : "waiting-for-review") : "not-proved", proposal: proposal.id, enforcement: cfg.enforcement, ...runBody(run), ...waiting, receipt, feedback: feedbackOf(proposal, features), ...(warnings ? { warnings } : {}) } };
+        return { code: exitFor(run.ok, cfg.enforcement), body: { status: run.ok ? (proposal.status === "proved" ? "proved" : "waiting-for-review") : "not-proved", proposal: proposal.id, enforcement: cfg.enforcement, ...runBody(run), ...waiting, summary: summaryFile, feedback: feedbackOf(proposal, features), ...(warnings ? { warnings } : {}) } };
       }
       case "show": {
         const id = rest[0];
@@ -1036,6 +1051,7 @@ async function run(argv: string[], emit?: Emit): Promise<{ code: number; body: R
         if (candidates.length !== 1) throw new Exit(2, { error: candidates.length ? `${proof} did not run in several proposals (${candidates.map((p) => p.id).join(", ")}): name one with --proposal` : `no open proposal has ${proof} as a regression that did not run: name one with --proposal` });
         const p = waiveNotRun(candidates[0]!, proof, who, reason);
         ws.writeProposal(p);
+        refreshSummary(ws, p, ws.features());
         return { code: 0, body: { status: "waived", proposal: p.id, waiver: p.waivers!.find((w) => w.proof === proof), blocking: blockingOf(p).map((x) => x.proof) } };
       }
       case "apply": {
@@ -1059,8 +1075,8 @@ async function run(argv: string[], emit?: Emit): Promise<{ code: number; body: R
           ws.writeConfig({ ...cfg, models: { ...cfg.models, ...applied.setup.models }, subjects: { ...cfg.subjects, ...applied.setup.subjects } });
         }
         ws.writeProposal(applied.proposal);
-        const receipt = writeReceipt(ws, applied.proposal, features);
-        return { code: 0, body: { status: "applied", proposal: p.id, enforcement, written: applied.written, removed: applied.removed, baseline: applied.baseline, unproved: p.lastRun?.unproved ?? [], ...(applied.unpassed.length ? { unpassed: applied.unpassed } : {}), ...(applied.setup ? { config: { models: Object.keys(applied.setup.models), subjects: Object.keys(applied.setup.subjects) } } : {}), receipt } };
+        const summaryFile = writeSummary(ws, applied.proposal, features);
+        return { code: 0, body: { status: "applied", proposal: p.id, enforcement, written: applied.written, removed: applied.removed, baseline: applied.baseline, unproved: p.lastRun?.unproved ?? [], ...(applied.unpassed.length ? { unpassed: applied.unpassed } : {}), ...(applied.setup ? { config: { models: Object.keys(applied.setup.models), subjects: Object.keys(applied.setup.subjects) } } : {}), summary: summaryFile } };
       }
       case "export": {
         const p = ws.proposal(rest[0]);

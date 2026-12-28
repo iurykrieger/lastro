@@ -116,7 +116,7 @@ export function ConceptNotation() {
           <C>lastro show &lt;proof-id&gt;</C> (the same in the Go and .NET CLIs), for a proof in a feature's <C>proofs/</C> or in a proposal.
         </li>
         <li>
-          The <A to="concepts/receipts">receipt</A>, in a code block under each proof.
+          The <A to="concepts/receipts">receipt of a plan</A>, in a code block under each clause.
         </li>
         <li>
           The <A to="plugins/review-app">review app</A>, under each intent, with a toggle to the raw LSL.

@@ -14,9 +14,9 @@ export const CONFIG_FILE = ".lastro.yaml";
 /** Files only the CLI writes (relative to the workspace). The agent never edits them by hand. */
 export const GENERATED = ["intents.json", "spec.json", "proof.json", "receipt.md"];
 
-/** Files in the workspace only the CLI writes: the open proposals, their runs, stages and receipts, and the plugin's own. */
+/** Files in the workspace only the CLI writes: the open proposals, their runs, stages and summaries, and the plugin's own. */
 const isGenerated = (inWs) =>
-  GENERATED.includes(inWs) || inWs.startsWith("plugin/") || (inWs.startsWith("proposals/") && (inWs.endsWith(".json") || inWs.endsWith(".receipt.md") || inWs.endsWith(".runs.jsonl") || inWs.endsWith(".stages.jsonl")));
+  GENERATED.includes(inWs) || inWs.startsWith("plugin/") || (inWs.startsWith("proposals/") && (inWs.endsWith(".json") || inWs.endsWith(".summary.md") || inWs.endsWith(".runs.jsonl") || inWs.endsWith(".stages.jsonl")));
 
 /** Files in docs/ only the CLI writes: the features with their map, proofs and demonstrations, the models and the subjects. A proposal's text and the guides are people's. */
 const isGeneratedDoc = (inDocs) => inDocs.startsWith("features/") || inDocs.startsWith("models/") || inDocs.startsWith("subjects/");

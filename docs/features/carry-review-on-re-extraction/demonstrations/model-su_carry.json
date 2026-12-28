@@ -1,0 +1,8 @@
+{
+  "model": "su_carry",
+  "fields": {
+    "in.corrected": "bool",
+    "in.reading": "enum[\"same\",\"case-and-space\",\"other\",\"none\"]",
+    "out.text": "enum[\"first\",\"corrected\",\"new\"]"
+  }
+}

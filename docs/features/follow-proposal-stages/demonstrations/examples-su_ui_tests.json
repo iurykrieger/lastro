@@ -1,0 +1,103 @@
+{
+  "model": "su_ui_tests",
+  "subject": "su_ui_tests",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "test": "first-tab"
+      },
+      "after": {
+        "present": true
+      }
+    },
+    {
+      "input": {
+        "test": "correct-problem"
+      },
+      "after": {
+        "present": true
+      }
+    },
+    {
+      "input": {
+        "test": "marks-and-links"
+      },
+      "after": {
+        "present": true
+      }
+    },
+    {
+      "input": {
+        "test": "second-proof"
+      },
+      "after": {
+        "present": true
+      }
+    },
+    {
+      "input": {
+        "test": "other-changes"
+      },
+      "after": {
+        "present": true
+      }
+    },
+    {
+      "input": {
+        "test": "before-proofs"
+      },
+      "after": {
+        "present": true
+      }
+    },
+    {
+      "input": {
+        "test": "no-problem"
+      },
+      "after": {
+        "present": true
+      }
+    },
+    {
+      "input": {
+        "test": "demonstrations"
+      },
+      "after": {
+        "present": true
+      }
+    },
+    {
+      "input": {
+        "test": "view-modes"
+      },
+      "after": {
+        "present": true
+      }
+    },
+    {
+      "input": {
+        "test": "replaced-still-pass"
+      },
+      "after": {
+        "present": true
+      }
+    },
+    {
+      "input": {
+        "test": "phone"
+      },
+      "after": {
+        "present": true
+      }
+    },
+    {
+      "input": {
+        "test": "stage-done"
+      },
+      "after": {
+        "present": true
+      }
+    }
+  ]
+}

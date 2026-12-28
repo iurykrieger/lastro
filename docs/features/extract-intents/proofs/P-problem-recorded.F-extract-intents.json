@@ -1,0 +1,55 @@
+{
+  "id": "P-problem-recorded.F-extract-intents",
+  "slug": "problem-recorded",
+  "name": "A extração guarda o problema",
+  "description": "O pedido de extração pede o problema; a proposta o guarda quando vem escrito, continua válida sem ele, e o hash da aprovação não muda.",
+  "intent": "P-summary-instead-of-receipt.I-03",
+  "model": "su_extract",
+  "subject": "su_extract",
+  "check": {
+    "kind": "clause",
+    "ensures": {
+      "op": "and",
+      "args": [
+        {
+          "var": "out.asks"
+        },
+        {
+          "op": "iff",
+          "args": [
+            {
+              "var": "out.recorded"
+            },
+            {
+              "op": "eq",
+              "args": [
+                {
+                  "var": "in.answered"
+                },
+                {
+                  "const": "text"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "var": "out.valid"
+        },
+        {
+          "var": "out.hashSame"
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "o Lastro escreve em uma ou duas frases o que estava errado ou faltando",
+    "o Lastro escreve em uma ou duas frases o que estava errado ou faltando",
+    "Propostas antigas continuam sem essa frase",
+    "Propostas antigas continuam sem essa frase"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

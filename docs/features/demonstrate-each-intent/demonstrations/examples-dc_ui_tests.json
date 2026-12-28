@@ -1,0 +1,71 @@
+{
+  "model": "dc_ui_tests",
+  "subject": "dc_ui_tests",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "test": "thumbnails"
+      },
+      "after": {
+        "present": true
+      }
+    },
+    {
+      "input": {
+        "test": "icon-thumbnail"
+      },
+      "after": {
+        "present": true
+      }
+    },
+    {
+      "input": {
+        "test": "buttons"
+      },
+      "after": {
+        "present": true
+      }
+    },
+    {
+      "input": {
+        "test": "arrow-keys"
+      },
+      "after": {
+        "present": true
+      }
+    },
+    {
+      "input": {
+        "test": "swipe"
+      },
+      "after": {
+        "present": true
+      }
+    },
+    {
+      "input": {
+        "test": "one-only"
+      },
+      "after": {
+        "present": true
+      }
+    },
+    {
+      "input": {
+        "test": "only-the-strip-scrolls"
+      },
+      "after": {
+        "present": true
+      }
+    },
+    {
+      "input": {
+        "test": "still-page"
+      },
+      "after": {
+        "present": true
+      }
+    }
+  ]
+}

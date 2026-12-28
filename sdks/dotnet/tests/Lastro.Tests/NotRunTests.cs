@@ -7,7 +7,7 @@ namespace Lastro.Tests;
 /// <summary>
 /// Proofs that cannot run on this machine (P-aplicar-com-regressoes-de-ambiente) as the TS SDK treats them: a setup
 /// error makes its proofs not-run, the run lists them apart, a reviewer waives a not-run regression, and apply,
-/// the feedback and the receipt read the same in both SDKs.
+/// the feedback and the summary read the same in both SDKs.
 /// </summary>
 public class NotRunTests
 {
@@ -88,8 +88,8 @@ public class NotRunTests
         const waived = L.waiveNotRun(proposal, reg.id, "bruno", "roda no CI", "2026-12-14T00:00:00.000Z");
         process.stdout.write(JSON.stringify({
           features, proposal,
-          before: { feedback: L.proposalFeedback(proposal, features), receipt: L.renderProposalReceipt(proposal, features), apply: refused(() => L.applyProposal(proposal, features)) },
-          after: { feedback: L.proposalFeedback(waived, features), receipt: L.renderProposalReceipt(waived, features), apply: refused(() => L.applyProposal(waived, features)) },
+          before: { feedback: L.proposalFeedback(proposal, features), summary: L.renderProposalSummary(proposal, features), apply: refused(() => L.applyProposal(proposal, features)) },
+          after: { feedback: L.proposalFeedback(waived, features), summary: L.renderProposalSummary(waived, features), apply: refused(() => L.applyProposal(waived, features)) },
           refusals: [refused(() => L.waiveNotRun(proposal, reg.id, "claude", "x")), refused(() => L.waiveNotRun(proposal, reg.id, "ana", "x")), refused(() => L.waiveNotRun(proposal, own.id, "bruno", "x"))],
         }));
         """;
@@ -116,7 +116,7 @@ public class NotRunTests
         void Same(JsonNode want, Proposal q)
         {
             Assert.Equal(want["feedback"]!.GetValue<string>(), Proposals.Feedback(q, features));
-            Assert.Equal(want["receipt"]!.GetValue<string>(), Proposals.RenderReceipt(q, features));
+            Assert.Equal(want["summary"]!.GetValue<string>(), Summaries.Render(q, features));
             Assert.Equal(want["apply"]!.AsArray().Select(x => x!.GetValue<string>()), Refused(() => Proposals.Apply(q, features)));
         }
         Same(ts["before"]!, p);

@@ -1,0 +1,10 @@
+{
+  "model": "su_extract",
+  "fields": {
+    "in.answered": "enum[\"absent\",\"blank\",\"text\"]",
+    "out.asks": "bool",
+    "out.hashSame": "bool",
+    "out.recorded": "bool",
+    "out.valid": "bool"
+  }
+}

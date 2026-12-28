@@ -1,0 +1,71 @@
+{
+  "id": "P-stage-leads-to-its-tab.F-follow-proposal-stages",
+  "slug": "stage-leads-to-its-tab",
+  "name": "Cada estágio leva à sua aba",
+  "description": "Proposta e Em revisão levam às mudanças, Implementando e Testando às provas, e Concluída ao Resumo.",
+  "intent": "P-summary-instead-of-receipt.I-05",
+  "model": "su_stage",
+  "subject": "su_stage",
+  "check": {
+    "kind": "clause",
+    "ensures": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "out.target"
+        },
+        {
+          "op": "ite",
+          "args": [
+            {
+              "op": "in",
+              "args": [
+                {
+                  "var": "in.stage"
+                },
+                {
+                  "const": "proposed"
+                },
+                {
+                  "const": "in-review"
+                }
+              ]
+            },
+            {
+              "const": "features"
+            },
+            {
+              "op": "ite",
+              "args": [
+                {
+                  "op": "eq",
+                  "args": [
+                    {
+                      "var": "in.stage"
+                    },
+                    {
+                      "const": "done"
+                    }
+                  ]
+                },
+                {
+                  "const": "summary"
+                },
+                {
+                  "const": "proofs"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "A proposta abre na aba Resumo"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

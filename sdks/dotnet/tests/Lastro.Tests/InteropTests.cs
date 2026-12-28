@@ -261,6 +261,28 @@ public class InteropTests
         Assert.Equal(3, checkedOut.Files.Count);
     }
 
+    /// <summary>A review action writes the summary again when there is one, and an import removes what an older version left behind.</summary>
+    [Fact]
+    public async Task ImportAndReviewKeepTheSummaryTrue()
+    {
+        var dir = Workspace();
+        var file = Path.Combine(dir, "ship.lastro-bundle.json");
+        File.WriteAllText(file, BundleFixture["bundle"]!.GetValue<string>());
+        await DotNet(dir, "init");
+        Assert.Equal(0, (await DotNet(dir, "import", file)).Code);
+        var summary = Path.Combine(dir, ".lastro", "proposals", "P-ship.summary.md");
+        var receipt = Path.Combine(dir, ".lastro", "proposals", "P-ship.receipt.md");
+        async Task Comment() => Assert.Equal("reviewed", Text((await DotNet(dir, "review", "P-ship", "--as", "ana", "comment", "I-01", "Why?")).Body, "status"));
+        await Comment();
+        Assert.False(File.Exists(summary));
+        File.WriteAllText(summary, "old");
+        File.WriteAllText(receipt, "old");
+        await Comment();
+        Assert.Contains("## What changes", File.ReadAllText(summary));
+        Assert.Equal(0, (await DotNet(dir, "import", file, "--force")).Code);
+        Assert.False(File.Exists(summary) || File.Exists(receipt));
+    }
+
     [SkippableFact]
     public async Task BundleCrossesBetweenTypeScriptAndDotNet()
     {
@@ -347,7 +369,7 @@ public class InteropTests
         var proofFiles = Directory.GetFiles(Path.Combine(folder, "proofs"), "P-*.F-charge-shipping.json");
         Assert.NotEmpty(proofFiles);
         Assert.Null(JsonNode.Parse(File.ReadAllText(proofFiles[0]))!["feature"]); // the folder names the feature
-        Assert.Contains("➕ F-charge-shipping", File.ReadAllText(Path.Combine(lastro, "proposals", "P-shipping-fee.receipt.md")));
+        Assert.Contains("## What changed", File.ReadAllText(Path.Combine(lastro, "proposals", "P-shipping-fee.summary.md")));
 
         Assert.Equal(0, (await DotNet(dir, "regress")).Code);
         r = await DotNet(dir, "regress", Assembly, "--export", "Lastro.Tests.ShippingExample.BuggyFee");
@@ -431,24 +453,21 @@ public class InteropTests
         var file = Path.Combine(lastro, "proposals", "P-shipping-fee.json");
         Assert.Equal(File.ReadAllText(file), JsJson.Stringify(LastroJson.ToNode(LastroJson.Deserialize<Proposal>(File.ReadAllText(file))), 2) + "\n");
 
-        var receipt = Path.Combine(lastro, "proposals", "P-shipping-fee.receipt.md");
-        static string NoEngines(string s) => Regex.Replace(s, " Engines agree: \\w+\\.", "");
+        var summaryFile = Path.Combine(lastro, "proposals", "P-shipping-fee.summary.md");
         static JsonObject Comparable(JsonObject body)
         {
             var c = (JsonObject)body.DeepClone();
             c.Remove("enginesAgree");
-            c.Remove("receipt");
+            c.Remove("summary");
             return c;
         }
         n = Node(dir, "prove", "P-shipping-fee", Path.Combine(dir, "shipping-buggy.mjs"));
         Assert.Equal(1, n.Code);
-        var tsReceipt = File.ReadAllText(receipt);
+        var tsSummary = File.ReadAllText(summaryFile);
         var r = await DotNet(dir, "prove", "P-shipping-fee", Assembly, "--export", "Lastro.Tests.ShippingExample.BuggyFee");
         Assert.Equal(1, r.Code);
         Same("prove (failing)", Comparable(n.Body), Comparable(r.Body));
-        Assert.Equal(NoEngines(tsReceipt), NoEngines(File.ReadAllText(receipt)));
-        // Both took the same after snapshots: same files, same SHA-256.
-        Assert.Contains("after examples `docs/P-shipping-fee/", File.ReadAllText(receipt));
+        Assert.Equal(tsSummary, File.ReadAllText(summaryFile));
         Same("feedback", Node(dir, "feedback", "P-shipping-fee").Body, (await DotNet(dir, "feedback", "P-shipping-fee")).Body);
 
         // prove --stream: the same events (progress and crosscheck aside: they depend on the subject and the provers found).

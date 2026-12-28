@@ -1,0 +1,199 @@
+{
+  "model": "su_correct",
+  "subject": "su_correct",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "status": "open",
+        "text": "new",
+        "via": "sdk"
+      },
+      "after": {
+        "accepted": true,
+        "recorded": true,
+        "reviewKept": true
+      }
+    },
+    {
+      "input": {
+        "status": "open",
+        "text": "new",
+        "via": "cli"
+      },
+      "after": {
+        "accepted": true,
+        "recorded": true,
+        "reviewKept": true
+      }
+    },
+    {
+      "input": {
+        "status": "open",
+        "text": "blank",
+        "via": "sdk"
+      },
+      "after": {
+        "accepted": false,
+        "recorded": false,
+        "reviewKept": true
+      }
+    },
+    {
+      "input": {
+        "status": "open",
+        "text": "blank",
+        "via": "cli"
+      },
+      "after": {
+        "accepted": false,
+        "recorded": false,
+        "reviewKept": true
+      }
+    },
+    {
+      "input": {
+        "status": "approved",
+        "text": "new",
+        "via": "sdk"
+      },
+      "after": {
+        "accepted": true,
+        "recorded": true,
+        "reviewKept": true
+      }
+    },
+    {
+      "input": {
+        "status": "approved",
+        "text": "new",
+        "via": "cli"
+      },
+      "after": {
+        "accepted": true,
+        "recorded": true,
+        "reviewKept": true
+      }
+    },
+    {
+      "input": {
+        "status": "approved",
+        "text": "blank",
+        "via": "sdk"
+      },
+      "after": {
+        "accepted": false,
+        "recorded": false,
+        "reviewKept": true
+      }
+    },
+    {
+      "input": {
+        "status": "approved",
+        "text": "blank",
+        "via": "cli"
+      },
+      "after": {
+        "accepted": false,
+        "recorded": false,
+        "reviewKept": true
+      }
+    },
+    {
+      "input": {
+        "status": "proved",
+        "text": "new",
+        "via": "sdk"
+      },
+      "after": {
+        "accepted": true,
+        "recorded": true,
+        "reviewKept": true
+      }
+    },
+    {
+      "input": {
+        "status": "proved",
+        "text": "new",
+        "via": "cli"
+      },
+      "after": {
+        "accepted": true,
+        "recorded": true,
+        "reviewKept": true
+      }
+    },
+    {
+      "input": {
+        "status": "proved",
+        "text": "blank",
+        "via": "sdk"
+      },
+      "after": {
+        "accepted": false,
+        "recorded": false,
+        "reviewKept": true
+      }
+    },
+    {
+      "input": {
+        "status": "proved",
+        "text": "blank",
+        "via": "cli"
+      },
+      "after": {
+        "accepted": false,
+        "recorded": false,
+        "reviewKept": true
+      }
+    },
+    {
+      "input": {
+        "status": "applied",
+        "text": "new",
+        "via": "sdk"
+      },
+      "after": {
+        "accepted": true,
+        "recorded": true,
+        "reviewKept": true
+      }
+    },
+    {
+      "input": {
+        "status": "applied",
+        "text": "new",
+        "via": "cli"
+      },
+      "after": {
+        "accepted": true,
+        "recorded": true,
+        "reviewKept": true
+      }
+    },
+    {
+      "input": {
+        "status": "applied",
+        "text": "blank",
+        "via": "sdk"
+      },
+      "after": {
+        "accepted": false,
+        "recorded": false,
+        "reviewKept": true
+      }
+    },
+    {
+      "input": {
+        "status": "applied",
+        "text": "blank",
+        "via": "cli"
+      },
+      "after": {
+        "accepted": false,
+        "recorded": false,
+        "reviewKept": true
+      }
+    }
+  ]
+}

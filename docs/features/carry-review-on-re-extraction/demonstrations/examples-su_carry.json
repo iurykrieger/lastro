@@ -1,0 +1,79 @@
+{
+  "model": "su_carry",
+  "subject": "su_carry",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "corrected": false,
+        "reading": "same"
+      },
+      "after": {
+        "text": "first"
+      }
+    },
+    {
+      "input": {
+        "corrected": false,
+        "reading": "case-and-space"
+      },
+      "after": {
+        "text": "first"
+      }
+    },
+    {
+      "input": {
+        "corrected": false,
+        "reading": "other"
+      },
+      "after": {
+        "text": "new"
+      }
+    },
+    {
+      "input": {
+        "corrected": false,
+        "reading": "none"
+      },
+      "after": {
+        "text": "first"
+      }
+    },
+    {
+      "input": {
+        "corrected": true,
+        "reading": "same"
+      },
+      "after": {
+        "text": "corrected"
+      }
+    },
+    {
+      "input": {
+        "corrected": true,
+        "reading": "case-and-space"
+      },
+      "after": {
+        "text": "corrected"
+      }
+    },
+    {
+      "input": {
+        "corrected": true,
+        "reading": "other"
+      },
+      "after": {
+        "text": "new"
+      }
+    },
+    {
+      "input": {
+        "corrected": true,
+        "reading": "none"
+      },
+      "after": {
+        "text": "corrected"
+      }
+    }
+  ]
+}

@@ -181,12 +181,4 @@ public static class Lifecycle
         Features = [.. features.Where(u => written.Contains(u.Id) || removed.Contains(u.Id)).Select(LastroJson.Clone)],
         Added = [.. written.Where(id => !features.Any(u => u.Id == id))],
     };
-
-    /// <summary>The receipt's lines on the revision the proofs ran on and the pull requests, in stack order.</summary>
-    internal static IEnumerable<string> ReceiptLines(Proposal p)
-    {
-        yield return $"Revision: **{RevisionOf(p)}**";
-        if (p.PullRequests is { Count: > 0 } prs) yield return "Pull requests: " + string.Join(" · ", prs.Select((x, i) => $"{i + 1}. {x.Url} ({x.State})"));
-        yield return "";
-    }
 }

@@ -15,12 +15,15 @@ public static class Bundles
 {
     public const string Format = "bundle/1";
 
-    private static readonly string[] RecordFiles = [".json", ".runs.jsonl", ".stages.jsonl", ".receipt.md"];
+    private static readonly string[] RecordFiles = [".json", ".runs.jsonl", ".stages.jsonl", ".summary.md"];
 
     public static string FileName(string id) => $"{id}.lastro-bundle.json";
 
     public static bool IsProposalFile(string id, string path) =>
         RecordFiles.Any(ext => path == $"proposals/{id}{ext}") || path.StartsWith($"docs/{id}/", StringComparison.Ordinal);
+
+    /// <summary>The receipt that bundles exported before the summary existed carry: accepted, and not written.</summary>
+    private static bool IsOldReceipt(string id, string path) => path == $"proposals/{id}.receipt.md";
 
     private static string Hex(byte[] bytes) => Convert.ToHexString(SHA256.HashData(bytes)).ToLowerInvariant();
 
@@ -55,7 +58,7 @@ public static class Bundles
         if (path.Contains('\\')) return $"{path}: a bundle path uses / only";
         if (path.StartsWith('/') || (path.Length > 1 && char.IsAsciiLetter(path[0]) && path[1] == ':')) return $"{path}: a bundle path is relative to the workspace";
         if (path.Split('/').Any(s => s is ".." or "." or "")) return $"{path}: a bundle path cannot leave the workspace";
-        if (!IsProposalFile(id, path)) return $"{path} is not one of {id}'s files";
+        if (!IsProposalFile(id, path) && !IsOldReceipt(id, path)) return $"{path} is not one of {id}'s files";
         return null;
     }
 
@@ -80,7 +83,7 @@ public static class Bundles
             byte[] bytes;
             try { bytes = Convert.FromBase64String(f["base64"]!.GetValue<string>()); } catch (FormatException) { bytes = []; }
             if (Hex(bytes) != f["sha256"]?.GetValue<string>()) problems.Add($"{path} does not match its sha256");
-            else if (bad is null) files.Add(new LocalFile(path, bytes));
+            else if (bad is null && !IsOldReceipt(id, path)) files.Add(new LocalFile(path, bytes));
         }
         var record = files.FirstOrDefault(f => f.Path == $"proposals/{id}.json");
         Proposal? proposal = null;

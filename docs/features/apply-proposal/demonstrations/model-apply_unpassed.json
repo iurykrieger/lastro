@@ -12,6 +12,8 @@
     "out.mdLists": "bool",
     "out.receiptLevel": "bool",
     "out.receiptLists": "bool",
+    "out.recordLevel": "bool",
+    "out.recordLists": "bool",
     "out.regressionKept": "bool",
     "out.runsAsRegression": "bool",
     "out.status": "enum[\"regression\",\"pending\"]"

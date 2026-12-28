@@ -1,0 +1,11 @@
+{
+  "model": "not_promised",
+  "fields": {
+    "in.appended": "bool",
+    "in.extracted": "bool",
+    "out.count": "int[0..2]",
+    "out.inDerive": "bool",
+    "out.inHash": "bool",
+    "out.inReceipt": "bool"
+  }
+}

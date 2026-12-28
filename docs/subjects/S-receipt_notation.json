@@ -1,5 +1,0 @@
-{
-  "name": "receipt_notation",
-  "module": "./sdks/typescript/subjects/notation.mjs",
-  "export": "receiptNotation"
-}

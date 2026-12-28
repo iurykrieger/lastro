@@ -1,0 +1,5 @@
+{
+  "name": "su_tab",
+  "module": "./apps/review/subjects/summary.mjs",
+  "export": "summaryTab"
+}

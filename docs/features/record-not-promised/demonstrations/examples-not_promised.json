@@ -1,0 +1,55 @@
+{
+  "model": "not_promised",
+  "subject": "not_promised",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "appended": false,
+        "extracted": false
+      },
+      "after": {
+        "count": 0,
+        "inHash": false,
+        "inDerive": true,
+        "inReceipt": true
+      }
+    },
+    {
+      "input": {
+        "appended": false,
+        "extracted": true
+      },
+      "after": {
+        "count": 1,
+        "inHash": true,
+        "inDerive": true,
+        "inReceipt": true
+      }
+    },
+    {
+      "input": {
+        "appended": true,
+        "extracted": false
+      },
+      "after": {
+        "count": 1,
+        "inHash": true,
+        "inDerive": true,
+        "inReceipt": true
+      }
+    },
+    {
+      "input": {
+        "appended": true,
+        "extracted": true
+      },
+      "after": {
+        "count": 2,
+        "inHash": true,
+        "inDerive": true,
+        "inReceipt": true
+      }
+    }
+  ]
+}

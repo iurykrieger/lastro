@@ -1,0 +1,30 @@
+{
+  "name": "su_mark",
+  "inputs": {
+    "verdict": {
+      "type": "enum",
+      "values": [
+        "proved",
+        "evidenced",
+        "violated",
+        "vacuous",
+        "weak",
+        "not-run"
+      ]
+    }
+  },
+  "outputs": {
+    "mark": {
+      "type": "enum",
+      "values": [
+        "proved",
+        "sampled",
+        "failed",
+        "not-run"
+      ]
+    },
+    "counterexample": {
+      "type": "bool"
+    }
+  }
+}

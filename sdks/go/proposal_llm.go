@@ -45,6 +45,13 @@ func ProposeUserPrompt(prose string, features []Feature, previous *Proposal, mod
 			head = ReviewedIntentsRule + "\n\n<reviewed-intents>\n" + StringifyIndent(reviewed) + "\n</reviewed-intents>\n\n"
 		}
 	}
+	if previous != nil && previous.Problem != nil && previous.Problem.By != "" {
+		reading := previous.Problem.Original
+		if reading == "" {
+			reading = previous.Problem.Text
+		}
+		head += PreviousProblemRule + "\n\n<previous-problem>\n" + reading + "\n</previous-problem>\n\n"
+	}
 	tail := ""
 	if fields := ViewModels(models); len(fields) > 0 {
 		tail = "\n\n<models>\n" + StringifyIndent(fields) + "\n</models>"

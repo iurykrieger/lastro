@@ -234,6 +234,10 @@ $ LASTRO_DIR=../shop/.lastro npm run review   # any other workspace`} />
             "Every proposal with its status, how many intents are settled, what blocks it, and how many intents wait for you. Search its text and intents, and filter by stage, waiting for me, submitter and feature; each choice shows its count, and the filters stay in the address, so a link shares the same list. Press / to search.",
           ],
           [
+            "Summary",
+            "The first tab, where every proposal opens, for someone who did not follow the review: the problem it solves in one sentence, which anyone reviewing can correct without losing an approval, with the status beside it; the title of each intent with its proofs, each linked to its details; and the demonstrations of every intent in a carousel, one at a time, with a strip of thumbnails to pick from (or the arrow keys, or a swipe). The Markdown for the pull request says the same, without the demonstrations.",
+          ],
+          [
             "Conversation",
             "Like a pull request's conversation: one timeline of what happened, each item saying who and when. The proposal's opening (its prose up to the end of the first section, with Read more, and what it does not promise), each AI step as a short event (a new extraction says how many intents are new, changed and unchanged; the request and answer open in a side panel), each stage the proposal entered as a dated milestone, the review actions grouped by person, the decisions to answer, the comments, the proof runs, and a box to comment. Beside it, a sticky sidebar holds the reviewers, the stage list, the kinds, the features and the stack of pull requests.",
           ],

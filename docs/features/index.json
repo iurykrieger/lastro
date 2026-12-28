@@ -430,7 +430,7 @@
     {
       "id": "F-render-receipt",
       "slug": "render-receipt",
-      "name": "Render a receipt",
+      "name": "Resumir a mudança e como foi provada",
       "surfaces": [],
       "dependsOn": [
         "F-waive-regressions-not-run-here"

@@ -122,7 +122,7 @@ export function Compare({
       </div>
     );
   return (
-    <div className="min-w-0" data-testid="compare" data-mode={mode}>
+    <div className="min-w-0" data-testid="compare" data-mode={mode} data-swipe={mode === "slider" ? "own" : undefined}>
       {body}
     </div>
   );

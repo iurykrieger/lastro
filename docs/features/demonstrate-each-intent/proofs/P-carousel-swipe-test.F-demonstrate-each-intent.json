@@ -1,0 +1,43 @@
+{
+  "id": "P-carousel-swipe-test.F-demonstrate-each-intent",
+  "slug": "carousel-swipe-test",
+  "name": "O gesto do dedo tem teste",
+  "description": "O teste Playwright que passa de uma demonstração para outra com o dedo, e não troca no modo Deslizar, existe.",
+  "intent": "P-demonstrations-carousel.I-01",
+  "model": "dc_ui_tests",
+  "subject": "dc_ui_tests",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "in.test"
+        },
+        {
+          "const": "swipe"
+        }
+      ]
+    },
+    "ensures": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "out.present"
+        },
+        {
+          "const": true
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "com o dedo",
+    "com o dedo"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

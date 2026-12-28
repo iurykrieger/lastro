@@ -131,19 +131,19 @@ async function waivedRun(regression, waived) {
   return { p: w ?? p, features };
 }
 
-// I-06, I-07, I-14: the feedback and the receipt show the proofs that did not run apart, and each waiver with who and why.
+// I-06, I-07, I-14: the feedback shows the proofs that did not run apart, and the summary marks each one, a waived one with who and why.
 export async function notRunReports({ regression, waived }) {
   const { p, features } = await waivedRun(regression, waived);
   const feedback = Lastro.proposalFeedback(p, features);
   const [fix, notRun = ""] = feedback.split("did not run on this machine");
-  const receipt = Lastro.renderProposalReceipt(p, features);
-  const section = receipt.split("## Not run on this machine")[1]?.split("\n## ")[0] ?? "";
+  // The kept proof's line in the summary (its name is its id here), under the other changes' proofs.
+  const line = Lastro.renderProposalSummary(p, features).split("Other changes' proofs")[1]?.split("\n").find((l) => l.includes(REG)) ?? "";
   return {
     feedbackNotRun: notRun.includes(REG),
     feedbackFix: fix.includes("breaks these proofs") && fix.includes(REG),
-    receiptNotRun: section.includes(REG) && section.includes("subject elsewhere is not available"),
-    receiptWaived: /not run here, waived by bruno: roda no CI/.test(section),
-    receiptProved: receipt.split("\n").some((l) => l.includes(REG) && /✅|🟡/.test(l)),
+    receiptNotRun: line.startsWith("- ⏳") && line.includes(waived ? "roda no CI" : "subject elsewhere is not available"),
+    receiptWaived: line.includes("waived by bruno: roda no CI"),
+    receiptProved: /✅|🟡/.test(line),
   };
 }
 

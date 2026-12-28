@@ -8,16 +8,17 @@ test.beforeEach(() => resetWorkspace());
 
 const onDisk = () => JSON.parse(readFileSync(join(WORK_DIR, "proposals", "P-002.json"), "utf8"));
 
-test("four tabs, each at its own address, and a header that says who wants to change what", async ({ page }) => {
+test("five tabs, the summary first, each at its own address, and a header that says who wants to change what", async ({ page }) => {
   await page.goto("#/proposals/P-002");
   await expect(page.getByTestId("proposal-summary")).toHaveText(/ana wants to change 2 features with 3 intents/);
-  const tabs = page.getByRole("tab");
-  await expect(tabs).toHaveText([/Conversation/, /Changes/, /Proofs/, /Runs/]);
+  const tabs = page.getByRole("tablist").first().getByRole("tab");
+  await expect(tabs).toHaveText([/Summary/, /Conversation/, /Changes/, /Proofs/, /Runs/]);
   for (const [name, path] of [
     ["Changes", "features"],
     ["Proofs", "proofs"],
     ["Runs", "runs"],
     ["Conversation", "conversation"],
+    ["Summary", "summary"],
   ] as const) {
     await page.getByRole("tab", { name: new RegExp(`^${name}`) }).click();
     await expect(page).toHaveURL(new RegExp(`#/proposals/P-002/${path}$`));

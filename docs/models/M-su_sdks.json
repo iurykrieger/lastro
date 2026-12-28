@@ -1,0 +1,17 @@
+{
+  "name": "su_sdks",
+  "inputs": {
+    "sdk": {
+      "type": "enum",
+      "values": [
+        "go",
+        "dotnet"
+      ]
+    }
+  },
+  "outputs": {
+    "same": {
+      "type": "bool"
+    }
+  }
+}

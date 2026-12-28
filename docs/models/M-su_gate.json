@@ -1,0 +1,22 @@
+{
+  "name": "su_gate",
+  "inputs": {
+    "harness": {
+      "type": "enum",
+      "values": [
+        "claude",
+        "codex"
+      ]
+    }
+  },
+  "outputs": {
+    "decision": {
+      "type": "enum",
+      "values": [
+        "allow",
+        "ask",
+        "deny"
+      ]
+    }
+  }
+}

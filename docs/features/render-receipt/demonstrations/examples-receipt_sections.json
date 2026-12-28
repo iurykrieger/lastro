@@ -11,8 +11,8 @@
         "violated": false
       },
       "after": {
-        "showsDiff": true,
-        "showsReplaced": true,
+        "showsDiff": false,
+        "showsReplaced": false,
         "showsRegression": false,
         "showsStillPass": false,
         "showsCounterexample": false,
@@ -27,8 +27,8 @@
         "violated": true
       },
       "after": {
-        "showsDiff": true,
-        "showsReplaced": true,
+        "showsDiff": false,
+        "showsReplaced": false,
         "showsRegression": false,
         "showsStillPass": false,
         "showsCounterexample": true,
@@ -43,10 +43,10 @@
         "violated": false
       },
       "after": {
-        "showsDiff": true,
-        "showsReplaced": true,
+        "showsDiff": false,
+        "showsReplaced": false,
         "showsRegression": false,
-        "showsStillPass": true,
+        "showsStillPass": false,
         "showsCounterexample": false,
         "showsNotPromised": false
       }
@@ -59,10 +59,10 @@
         "violated": true
       },
       "after": {
-        "showsDiff": true,
-        "showsReplaced": true,
+        "showsDiff": false,
+        "showsReplaced": false,
         "showsRegression": false,
-        "showsStillPass": true,
+        "showsStillPass": false,
         "showsCounterexample": true,
         "showsNotPromised": false
       }
@@ -75,8 +75,8 @@
         "violated": false
       },
       "after": {
-        "showsDiff": true,
-        "showsReplaced": true,
+        "showsDiff": false,
+        "showsReplaced": false,
         "showsRegression": true,
         "showsStillPass": false,
         "showsCounterexample": true,
@@ -91,8 +91,8 @@
         "violated": true
       },
       "after": {
-        "showsDiff": true,
-        "showsReplaced": true,
+        "showsDiff": false,
+        "showsReplaced": false,
         "showsRegression": true,
         "showsStillPass": false,
         "showsCounterexample": true,
@@ -107,10 +107,10 @@
         "violated": false
       },
       "after": {
-        "showsDiff": true,
-        "showsReplaced": true,
+        "showsDiff": false,
+        "showsReplaced": false,
         "showsRegression": true,
-        "showsStillPass": true,
+        "showsStillPass": false,
         "showsCounterexample": true,
         "showsNotPromised": false
       }
@@ -123,10 +123,10 @@
         "violated": true
       },
       "after": {
-        "showsDiff": true,
-        "showsReplaced": true,
+        "showsDiff": false,
+        "showsReplaced": false,
         "showsRegression": true,
-        "showsStillPass": true,
+        "showsStillPass": false,
         "showsCounterexample": true,
         "showsNotPromised": false
       }
@@ -139,12 +139,12 @@
         "violated": false
       },
       "after": {
-        "showsDiff": true,
-        "showsReplaced": true,
+        "showsDiff": false,
+        "showsReplaced": false,
         "showsRegression": false,
         "showsStillPass": false,
         "showsCounterexample": false,
-        "showsNotPromised": true
+        "showsNotPromised": false
       }
     },
     {
@@ -155,12 +155,12 @@
         "violated": true
       },
       "after": {
-        "showsDiff": true,
-        "showsReplaced": true,
+        "showsDiff": false,
+        "showsReplaced": false,
         "showsRegression": false,
         "showsStillPass": false,
         "showsCounterexample": true,
-        "showsNotPromised": true
+        "showsNotPromised": false
       }
     },
     {
@@ -171,12 +171,12 @@
         "violated": false
       },
       "after": {
-        "showsDiff": true,
-        "showsReplaced": true,
+        "showsDiff": false,
+        "showsReplaced": false,
         "showsRegression": false,
-        "showsStillPass": true,
+        "showsStillPass": false,
         "showsCounterexample": false,
-        "showsNotPromised": true
+        "showsNotPromised": false
       }
     },
     {
@@ -187,12 +187,12 @@
         "violated": true
       },
       "after": {
-        "showsDiff": true,
-        "showsReplaced": true,
+        "showsDiff": false,
+        "showsReplaced": false,
         "showsRegression": false,
-        "showsStillPass": true,
+        "showsStillPass": false,
         "showsCounterexample": true,
-        "showsNotPromised": true
+        "showsNotPromised": false
       }
     },
     {
@@ -203,12 +203,12 @@
         "violated": false
       },
       "after": {
-        "showsDiff": true,
-        "showsReplaced": true,
+        "showsDiff": false,
+        "showsReplaced": false,
         "showsRegression": true,
         "showsStillPass": false,
         "showsCounterexample": true,
-        "showsNotPromised": true
+        "showsNotPromised": false
       }
     },
     {
@@ -219,12 +219,12 @@
         "violated": true
       },
       "after": {
-        "showsDiff": true,
-        "showsReplaced": true,
+        "showsDiff": false,
+        "showsReplaced": false,
         "showsRegression": true,
         "showsStillPass": false,
         "showsCounterexample": true,
-        "showsNotPromised": true
+        "showsNotPromised": false
       }
     },
     {
@@ -235,12 +235,12 @@
         "violated": false
       },
       "after": {
-        "showsDiff": true,
-        "showsReplaced": true,
+        "showsDiff": false,
+        "showsReplaced": false,
         "showsRegression": true,
-        "showsStillPass": true,
+        "showsStillPass": false,
         "showsCounterexample": true,
-        "showsNotPromised": true
+        "showsNotPromised": false
       }
     },
     {
@@ -251,12 +251,12 @@
         "violated": true
       },
       "after": {
-        "showsDiff": true,
-        "showsReplaced": true,
+        "showsDiff": false,
+        "showsReplaced": false,
         "showsRegression": true,
-        "showsStillPass": true,
+        "showsStillPass": false,
         "showsCounterexample": true,
-        "showsNotPromised": true
+        "showsNotPromised": false
       }
     }
   ]

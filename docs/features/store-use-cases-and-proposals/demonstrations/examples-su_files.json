@@ -1,0 +1,29 @@
+{
+  "model": "su_files",
+  "subject": "su_files",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "command": "prove"
+      },
+      "after": {
+        "summary": true,
+        "receipt": false,
+        "named": true,
+        "local": true
+      }
+    },
+    {
+      "input": {
+        "command": "apply"
+      },
+      "after": {
+        "summary": true,
+        "receipt": false,
+        "named": true,
+        "local": true
+      }
+    }
+  ]
+}

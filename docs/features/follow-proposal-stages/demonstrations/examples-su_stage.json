@@ -1,0 +1,47 @@
+{
+  "model": "su_stage",
+  "subject": "su_stage",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "stage": "proposed"
+      },
+      "after": {
+        "target": "features"
+      }
+    },
+    {
+      "input": {
+        "stage": "in-review"
+      },
+      "after": {
+        "target": "features"
+      }
+    },
+    {
+      "input": {
+        "stage": "implementing"
+      },
+      "after": {
+        "target": "proofs"
+      }
+    },
+    {
+      "input": {
+        "stage": "testing"
+      },
+      "after": {
+        "target": "proofs"
+      }
+    },
+    {
+      "input": {
+        "stage": "done"
+      },
+      "after": {
+        "target": "summary"
+      }
+    }
+  ]
+}

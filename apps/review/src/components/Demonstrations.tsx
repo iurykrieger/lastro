@@ -45,7 +45,7 @@ export function useDemonstrations(p: Proposal): { set?: DemonstrationSet; setup:
 export const needingSetup = (set?: DemonstrationSet) => (set?.demonstrations ?? []).filter((d) => d.status === "failed");
 
 /** A workspace path (".lastro/demonstrations/...") as the server's file address. */
-const served = (path: string) => fileUrl(path.replace(/^\.lastro\//, ""));
+export const served = (path: string) => fileUrl(path.replace(/^\.lastro\//, ""));
 
 function useText(path?: string): string | undefined {
   const [text, setText] = useState<string>();
@@ -195,7 +195,8 @@ function CouldNotBuild({ p, d, set, setup }: { p: Proposal; d: Demonstration; se
   );
 }
 
-function Built({ d }: { d: Demonstration }) {
+/** A built demonstration in its views. `heading` is its title where it heads a carousel (the summary), in the reader's language. */
+export function Built({ d, heading }: { d: Demonstration; heading?: string }) {
   const modes = VIEWS[d.kind];
   const [mode, setMode] = useState<DemoView>(modes[0]!);
   const [open, setOpen] = useState(false);
@@ -205,7 +206,13 @@ function Built({ d }: { d: Demonstration }) {
   return (
     <div className="grid gap-2" data-testid="demo-built">
       <div className="flex flex-wrap items-center gap-2">
-        <span className="min-w-0 flex-1 text-sm font-medium">{d.title}</span>
+        {heading === undefined ? (
+          <span className="min-w-0 flex-1 text-sm font-medium">{d.title}</span>
+        ) : (
+          <h3 className="min-w-0 flex-[1_1_17rem] break-words text-base font-semibold leading-snug" data-testid="demo-title">
+            {heading}
+          </h3>
+        )}
         {explorable && (
           <Button size="sm" variant="outline" onClick={() => setOpen(true)} data-testid="demo-explore">
             <Expand aria-hidden /> {t("Explore")}

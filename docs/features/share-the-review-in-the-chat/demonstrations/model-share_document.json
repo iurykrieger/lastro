@@ -1,0 +1,14 @@
+{
+  "model": "share_document",
+  "fields": {
+    "in.browser": "bool",
+    "in.kind": "enum[\"screenshot\",\"recording\",\"flowchart\",\"sequence\",\"statechart\",\"data\",\"examples\",\"terminal\",\"api\"]",
+    "in.state": "enum[\"proposed\",\"approved\",\"rejected\"]",
+    "out.beforeAfter": "bool",
+    "out.collapsed": "bool",
+    "out.drawn": "int[0..3]",
+    "out.listed": "bool",
+    "out.originals": "int[0..3]",
+    "out.saysWhy": "bool"
+  }
+}

@@ -1,0 +1,48 @@
+{
+  "id": "P-decisoes-abertas-e-provas-substituidas.F-share-the-review-in-the-chat",
+  "slug": "decisoes-abertas-e-provas-substituidas",
+  "name": "Decisões abertas e provas substituídas aparecem",
+  "description": "O documento mostra uma decisão com as opções exatamente enquanto ela está aberta, e nomeia a prova que uma intent substitui exatamente quando há uma.",
+  "intent": "P-review-from-the-chat.I-01",
+  "model": "share_document_state",
+  "subject": "share_document_state",
+  "check": {
+    "kind": "clause",
+    "ensures": {
+      "op": "and",
+      "args": [
+        {
+          "op": "iff",
+          "args": [
+            {
+              "var": "out.decisionShown"
+            },
+            {
+              "var": "in.decision"
+            }
+          ]
+        },
+        {
+          "op": "iff",
+          "args": [
+            {
+              "var": "out.replacedShown"
+            },
+            {
+              "var": "in.replaces"
+            }
+          ]
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "as decisões abertas",
+    "as provas que substitui"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

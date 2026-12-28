@@ -1,0 +1,13 @@
+{
+  "model": "document_post",
+  "fields": {
+    "in.demos": "enum[\"built\",\"missing\"]",
+    "in.document": "enum[\"none\",\"current\",\"text-changed\",\"demos-changed\",\"decision-changed\",\"approved\",\"proofs-derived\",\"result-changed\"]",
+    "out.asks": "bool",
+    "out.sameDocument": "bool",
+    "out.sendsLink": "bool",
+    "out.textFallback": "bool",
+    "out.uiOpen": "bool",
+    "out.waits": "bool"
+  }
+}

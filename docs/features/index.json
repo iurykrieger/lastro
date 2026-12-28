@@ -498,7 +498,9 @@
       "slug": "review-intents-like-a-pull-request",
       "name": "Review intents like a pull request",
       "surfaces": [],
-      "dependsOn": []
+      "dependsOn": [
+        "F-share-the-review-in-the-chat"
+      ]
     },
     {
       "id": "F-review-the-features-a-proposal-changes",
@@ -616,6 +618,22 @@
       "name": "Set the review app's typography",
       "surfaces": [],
       "dependsOn": []
+    },
+    {
+      "id": "F-share-the-review-in-the-chat",
+      "slug": "share-the-review-in-the-chat",
+      "name": "Compartilhar a revisão no chat",
+      "surfaces": [
+        {
+          "kind": "command",
+          "name": "Gerar o documento da proposta",
+          "locator": "lastro share"
+        }
+      ],
+      "dependsOn": [
+        "F-demonstrate-each-intent",
+        "F-serve-review-ui"
+      ]
     },
     {
       "id": "F-share-workspace-across-sdks",

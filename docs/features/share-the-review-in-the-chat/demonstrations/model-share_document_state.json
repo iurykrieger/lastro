@@ -1,0 +1,13 @@
+{
+  "model": "share_document_state",
+  "fields": {
+    "in.decision": "bool",
+    "in.proof": "enum[\"none\",\"derived\",\"passed\",\"failed\"]",
+    "in.replaces": "bool",
+    "out.decisionShown": "bool",
+    "out.documents": "int[0..3]",
+    "out.replacedShown": "bool",
+    "out.result": "enum[\"absent\",\"waiting\",\"passed\",\"failed\"]",
+    "out.situation": "bool"
+  }
+}

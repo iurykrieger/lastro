@@ -1,0 +1,231 @@
+{
+  "model": "document_post",
+  "subject": "document_post",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "demos": "built",
+        "document": "none"
+      },
+      "after": {
+        "asks": true,
+        "sameDocument": false,
+        "sendsLink": true,
+        "textFallback": true,
+        "uiOpen": true,
+        "waits": true
+      }
+    },
+    {
+      "input": {
+        "demos": "built",
+        "document": "current"
+      },
+      "after": {
+        "asks": false,
+        "sameDocument": false,
+        "sendsLink": false,
+        "textFallback": false,
+        "uiOpen": true,
+        "waits": true
+      }
+    },
+    {
+      "input": {
+        "demos": "built",
+        "document": "text-changed"
+      },
+      "after": {
+        "asks": true,
+        "sameDocument": true,
+        "sendsLink": false,
+        "textFallback": false,
+        "uiOpen": true,
+        "waits": true
+      }
+    },
+    {
+      "input": {
+        "demos": "built",
+        "document": "demos-changed"
+      },
+      "after": {
+        "asks": true,
+        "sameDocument": true,
+        "sendsLink": false,
+        "textFallback": false,
+        "uiOpen": true,
+        "waits": true
+      }
+    },
+    {
+      "input": {
+        "demos": "built",
+        "document": "decision-changed"
+      },
+      "after": {
+        "asks": true,
+        "sameDocument": true,
+        "sendsLink": false,
+        "textFallback": false,
+        "uiOpen": true,
+        "waits": true
+      }
+    },
+    {
+      "input": {
+        "demos": "built",
+        "document": "approved"
+      },
+      "after": {
+        "asks": true,
+        "sameDocument": true,
+        "sendsLink": false,
+        "textFallback": false,
+        "uiOpen": false,
+        "waits": false
+      }
+    },
+    {
+      "input": {
+        "demos": "built",
+        "document": "proofs-derived"
+      },
+      "after": {
+        "asks": true,
+        "sameDocument": true,
+        "sendsLink": false,
+        "textFallback": false,
+        "uiOpen": false,
+        "waits": false
+      }
+    },
+    {
+      "input": {
+        "demos": "built",
+        "document": "result-changed"
+      },
+      "after": {
+        "asks": true,
+        "sameDocument": true,
+        "sendsLink": false,
+        "textFallback": false,
+        "uiOpen": false,
+        "waits": false
+      }
+    },
+    {
+      "input": {
+        "demos": "missing",
+        "document": "none"
+      },
+      "after": {
+        "asks": false,
+        "sameDocument": false,
+        "sendsLink": false,
+        "textFallback": false,
+        "uiOpen": true,
+        "waits": true
+      }
+    },
+    {
+      "input": {
+        "demos": "missing",
+        "document": "current"
+      },
+      "after": {
+        "asks": false,
+        "sameDocument": false,
+        "sendsLink": false,
+        "textFallback": false,
+        "uiOpen": true,
+        "waits": true
+      }
+    },
+    {
+      "input": {
+        "demos": "missing",
+        "document": "text-changed"
+      },
+      "after": {
+        "asks": true,
+        "sameDocument": true,
+        "sendsLink": false,
+        "textFallback": false,
+        "uiOpen": true,
+        "waits": true
+      }
+    },
+    {
+      "input": {
+        "demos": "missing",
+        "document": "demos-changed"
+      },
+      "after": {
+        "asks": true,
+        "sameDocument": true,
+        "sendsLink": false,
+        "textFallback": false,
+        "uiOpen": true,
+        "waits": true
+      }
+    },
+    {
+      "input": {
+        "demos": "missing",
+        "document": "decision-changed"
+      },
+      "after": {
+        "asks": true,
+        "sameDocument": true,
+        "sendsLink": false,
+        "textFallback": false,
+        "uiOpen": true,
+        "waits": true
+      }
+    },
+    {
+      "input": {
+        "demos": "missing",
+        "document": "approved"
+      },
+      "after": {
+        "asks": true,
+        "sameDocument": true,
+        "sendsLink": false,
+        "textFallback": false,
+        "uiOpen": false,
+        "waits": false
+      }
+    },
+    {
+      "input": {
+        "demos": "missing",
+        "document": "proofs-derived"
+      },
+      "after": {
+        "asks": true,
+        "sameDocument": true,
+        "sendsLink": false,
+        "textFallback": false,
+        "uiOpen": false,
+        "waits": false
+      }
+    },
+    {
+      "input": {
+        "demos": "missing",
+        "document": "result-changed"
+      },
+      "after": {
+        "asks": true,
+        "sameDocument": true,
+        "sendsLink": false,
+        "textFallback": false,
+        "uiOpen": false,
+        "waits": false
+      }
+    }
+  ]
+}

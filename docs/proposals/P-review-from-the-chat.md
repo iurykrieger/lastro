@@ -70,3 +70,42 @@ inclusive o PowerShell, que hoje escapa do pedido de permissão.
 - **I-03** modify `F-review-intents-like-a-pull-request` (approved): Com as demonstrações construídas, o plugin pede ao agente que publique o documento com a ferramenta de documentos do seu app e mande o link na conversa, além de abrir o app como hoje. A proposta fica com esse único documento: quando uma intent, uma demonstração, uma decisão, uma prova ou um resultado muda, o agente atualiza o mesmo, no mesmo endereço. Sem ferramenta de documentos, a revisão sai em texto na conversa.
 - **I-04** add `F-share-the-review-in-the-chat`, modify `F-review-intents-like-a-pull-request` (approved): Sempre que o agente cita uma intent na conversa, a mensagem traz o nome dela, o que ela muda, com o antes e o depois, e o link; um id sozinho nunca basta. lastro share <P> --intents entrega esse resumo pronto, para intents em qualquer estado, com o antes e o depois de uma mudança inesperada que espera aceite.
 - **I-05** modify `F-review-intents-like-a-pull-request`, modify `F-review-intents` (approved): O revisor pode aprovar, pedir mudanças, rejeitar ou responder uma decisão na conversa. Só vale quando ele cita a intent ou a decisão, ou diz que aprova tudo, e a frase exata fica guardada com a ação e aparece no app. O plugin confere se a frase está numa mensagem recebida depois que a versão atual foi publicada: se está, grava sem outro pedido de permissão; se não está, pede a permissão, em qualquer shell. Isso impede o agente de inventar a frase, mas não prova quem a escreveu.
+
+## Applied
+
+- add `F-share-the-review-in-the-chat`
+- modify `F-run-pipeline-from-cli`
+- modify `F-review-intents-like-a-pull-request`
+- modify `F-review-intents`
+
+Proofs:
+
+- `P-um-documento-com-a-situacao.F-share-the-review-in-the-chat`
+- `P-toda-intent-com-antes-e-depois.F-share-the-review-in-the-chat`
+- `P-decisoes-abertas-e-provas-substituidas.F-share-the-review-in-the-chat`
+- `P-provas-com-o-resultado.F-share-the-review-in-the-chat`
+- `P-cada-demonstracao-vira-imagem.F-share-the-review-in-the-chat`
+- `P-demonstracoes-abrem-e-fecham.F-share-the-review-in-the-chat`
+- `P-originais-vao-como-arquivos.F-share-the-review-in-the-chat`
+- `P-sem-navegador-diz-por-que.F-share-the-review-in-the-chat`
+- `P-conteudo-longo-cortado-com-aviso.F-share-the-review-in-the-chat`
+- `P-clis-conhecem-share.F-run-pipeline-from-cli`
+- `P-link-abre-a-intent.F-share-the-review-in-the-chat`
+- `P-endereco-de-fora-ou-aviso.F-share-the-review-in-the-chat`
+- `P-servidor-so-em-127-0-0-1.F-share-the-review-in-the-chat`
+- `P-pede-o-documento-novo-ou-mudado.F-review-intents-like-a-pull-request`
+- `P-o-mesmo-documento-sempre.F-review-intents-like-a-pull-request`
+- `P-link-na-conversa-e-texto-de-reserva.F-review-intents-like-a-pull-request`
+- `P-app-aberto-e-agente-espera.F-review-intents-like-a-pull-request`
+- `P-resumo-em-qualquer-estado.F-share-the-review-in-the-chat`
+- `P-resumo-mostra-mudanca-inesperada.F-share-the-review-in-the-chat`
+- `P-id-sozinho-nunca-basta.F-review-intents-like-a-pull-request`
+- `P-frase-conferida-grava-sem-pedido.F-review-intents-like-a-pull-request`
+- `P-sem-conferir-pede-permissao.F-review-intents-like-a-pull-request`
+- `P-resposta-so-vale-citando.F-review-intents`
+- `P-frase-guardada-e-no-app.F-review-intents`
+
+Replaced:
+
+- `P-agent-waits-instead-of-asking.F-review-intents-like-a-pull-request`
+- `P-claude-code-asks.F-review-intents-like-a-pull-request`

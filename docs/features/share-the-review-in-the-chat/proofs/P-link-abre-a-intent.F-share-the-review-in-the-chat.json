@@ -1,0 +1,23 @@
+{
+  "id": "P-link-abre-a-intent.F-share-the-review-in-the-chat",
+  "slug": "link-abre-a-intent",
+  "name": "O título abre a intent",
+  "description": "Com qualquer servidor e endereço, o link do título aponta para a página daquela intent, e o do topo para a da proposta.",
+  "intent": "P-review-from-the-chat.I-02",
+  "model": "share_links",
+  "subject": "share_links",
+  "check": {
+    "kind": "clause",
+    "ensures": {
+      "var": "out.opensItem"
+    },
+    "assumptions": []
+  },
+  "because": [
+    "o título de cada intent é o link que a abre no app de revisão"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

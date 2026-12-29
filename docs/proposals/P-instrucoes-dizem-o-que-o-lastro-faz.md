@@ -36,3 +36,35 @@ O prompt que deriva provas das features estabelecidas fala só dos tipos que a r
 - **I-04** modify `F-identify-the-reviewer` (approved): Ao registrar uma resposta dada na conversa, a skill propose manda usar o nome que lastro whoami mostra, em vez de perguntar o nome ao usuário.
 - **I-05** modify `F-show-proof-progress-board` (approved): A legenda do quadro na skill verify distingue ○ (pendente) de ⏸ (não pôde rodar nesta máquina, um problema de ambiente e não uma falha do código).
 - **I-06** modify `F-derive-proofs-from-use-cases`, modify `F-read-proofs-as-rules` (approved): O prompt que deriva provas das features estabelecidas fala só dos tipos que a resposta aceita, clause e scenario, sem citar provas de propriedade nem cenários dirigidos. O prompt que liga provas às suas palavras descreve a notação das condições sem remeter a outros prompts. Os três SDKs continuam com prompts idênticos.
+
+## Applied
+
+- modify `F-review-intents-like-a-pull-request`
+- modify `F-demonstrate-each-intent`
+- modify `F-store-use-cases-and-proposals`
+- modify `F-run-pipeline-from-cli`
+- modify `F-identify-the-reviewer`
+- modify `F-show-proof-progress-board`
+- modify `F-derive-proofs-from-use-cases`
+- modify `F-read-proofs-as-rules`
+
+Proofs:
+
+- `P-demonstrate-asked-iff-missing.F-review-intents-like-a-pull-request`
+- `P-demonstrate-names-the-missing.F-review-intents-like-a-pull-request`
+- `P-page-still-opens-at-once.F-review-intents-like-a-pull-request`
+- `P-skill-demonstrates-before-review.F-review-intents-like-a-pull-request`
+- `P-plugin-asks-planned-after.F-demonstrate-each-intent`
+- `P-planned-after-becomes-real.F-demonstrate-each-intent`
+- `P-no-instruction-commits-lastro.F-store-use-cases-and-proposals`
+- `P-propose-only-tells-who-is-missing.F-review-intents-like-a-pull-request`
+- `P-guide-never-commits-demonstrations.F-demonstrate-each-intent`
+- `P-propose-skill-current-places.F-review-intents-like-a-pull-request`
+- `P-help-cites-current-places.F-run-pipeline-from-cli`
+- `P-whoami-help-lists-sources.F-identify-the-reviewer`
+- `P-guides-cite-only-today.F-demonstrate-each-intent`
+- `P-instructions-cite-docs.F-store-use-cases-and-proposals`
+- `P-reviewer-is-whoami.F-identify-the-reviewer`
+- `P-verify-legend-pending-and-not-run.F-show-proof-progress-board`
+- `P-feature-prompt-only-accepted-kinds.F-derive-proofs-from-use-cases`
+- `P-quote-prompt-says-its-notation.F-read-proofs-as-rules`

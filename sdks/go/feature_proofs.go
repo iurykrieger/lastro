@@ -25,7 +25,7 @@ func PassedProofs(u Feature) []ProofEntry {
 	return out
 }
 
-// IsFeatureList reports whether s is a comma-separated list of feature ids ("F-003,F-016").
+// IsFeatureList reports whether s is a comma-separated list of feature ids ("F-cart,F-checkout").
 func IsFeatureList(s string) bool {
 	return rust[bool]("isFeatureList", s)
 }

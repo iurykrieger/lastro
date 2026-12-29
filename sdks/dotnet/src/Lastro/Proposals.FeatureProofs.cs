@@ -44,7 +44,7 @@ public static partial class Proposals
     /// <summary>A feature's passed proofs: its regression tests. Pending and failed ones are not.</summary>
     public static List<ProofEntry> PassedProofs(Feature u) => u.Proofs.Where(x => x.Status == "passed").ToList();
 
-    /// <summary>True when <paramref name="s"/> is a comma-separated list of feature ids (<c>F-003,F-016</c>).</summary>
+    /// <summary>True when <paramref name="s"/> is a comma-separated list of feature ids (<c>F-cart,F-checkout</c>).</summary>
     public static bool IsFeatureList(string? s) =>
         EngineProcess.Call<bool>("isFeatureList", s);
 

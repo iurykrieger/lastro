@@ -1,0 +1,43 @@
+{
+  "id": "P-guide-never-commits-demonstrations.F-demonstrate-each-intent",
+  "slug": "guide-never-commits-demonstrations",
+  "name": "O guia diz que as demonstrações nunca são commitadas",
+  "description": "O README dos guias diz que .lastro/ fica fora do git.",
+  "intent": "P-instrucoes-dizem-o-que-o-lastro-faz.I-02",
+  "model": "agent_instructions",
+  "subject": "agent_instructions",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "in.fact"
+        },
+        {
+          "const": "guides-never-commit-demonstrations"
+        }
+      ]
+    },
+    "ensures": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "out.holds"
+        },
+        {
+          "const": true
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "o guia de demonstrações",
+    "os arquivos delas nunca são commitados"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

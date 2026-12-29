@@ -12,7 +12,7 @@ written out:
 ```
 GET /api/workspace
 200 application/json
-{ "proposals": [...], "demonstrations": { "P-review-like-a-pull-request": { ... } }, "demonstrationSetup": { ... } }
+{ "proposals": [...], "demonstrations": { "P-shipping-fee": { ... } }, "demonstrationSetup": { ... } }
 ```
 
 ## In this repository

@@ -1,0 +1,679 @@
+{
+  "model": "demonstrations_ask",
+  "subject": "demonstrations_ask",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "first": "missing",
+        "proposal": "draft",
+        "second": "missing"
+      },
+      "after": {
+        "asks": false,
+        "namesFirst": false,
+        "namesSecond": false,
+        "planned": false,
+        "opens": false
+      }
+    },
+    {
+      "input": {
+        "first": "missing",
+        "proposal": "draft",
+        "second": "built"
+      },
+      "after": {
+        "asks": false,
+        "namesFirst": false,
+        "namesSecond": false,
+        "planned": false,
+        "opens": false
+      }
+    },
+    {
+      "input": {
+        "first": "missing",
+        "proposal": "draft",
+        "second": "skipped"
+      },
+      "after": {
+        "asks": false,
+        "namesFirst": false,
+        "namesSecond": false,
+        "planned": false,
+        "opens": false
+      }
+    },
+    {
+      "input": {
+        "first": "missing",
+        "proposal": "draft",
+        "second": "failed"
+      },
+      "after": {
+        "asks": false,
+        "namesFirst": false,
+        "namesSecond": false,
+        "planned": false,
+        "opens": false
+      }
+    },
+    {
+      "input": {
+        "first": "missing",
+        "proposal": "open",
+        "second": "missing"
+      },
+      "after": {
+        "asks": true,
+        "namesFirst": true,
+        "namesSecond": true,
+        "planned": true,
+        "opens": true
+      }
+    },
+    {
+      "input": {
+        "first": "missing",
+        "proposal": "open",
+        "second": "built"
+      },
+      "after": {
+        "asks": true,
+        "namesFirst": true,
+        "namesSecond": false,
+        "planned": true,
+        "opens": true
+      }
+    },
+    {
+      "input": {
+        "first": "missing",
+        "proposal": "open",
+        "second": "skipped"
+      },
+      "after": {
+        "asks": true,
+        "namesFirst": true,
+        "namesSecond": false,
+        "planned": true,
+        "opens": true
+      }
+    },
+    {
+      "input": {
+        "first": "missing",
+        "proposal": "open",
+        "second": "failed"
+      },
+      "after": {
+        "asks": true,
+        "namesFirst": true,
+        "namesSecond": false,
+        "planned": true,
+        "opens": true
+      }
+    },
+    {
+      "input": {
+        "first": "missing",
+        "proposal": "approved",
+        "second": "missing"
+      },
+      "after": {
+        "asks": false,
+        "namesFirst": false,
+        "namesSecond": false,
+        "planned": false,
+        "opens": false
+      }
+    },
+    {
+      "input": {
+        "first": "missing",
+        "proposal": "approved",
+        "second": "built"
+      },
+      "after": {
+        "asks": false,
+        "namesFirst": false,
+        "namesSecond": false,
+        "planned": false,
+        "opens": false
+      }
+    },
+    {
+      "input": {
+        "first": "missing",
+        "proposal": "approved",
+        "second": "skipped"
+      },
+      "after": {
+        "asks": false,
+        "namesFirst": false,
+        "namesSecond": false,
+        "planned": false,
+        "opens": false
+      }
+    },
+    {
+      "input": {
+        "first": "missing",
+        "proposal": "approved",
+        "second": "failed"
+      },
+      "after": {
+        "asks": false,
+        "namesFirst": false,
+        "namesSecond": false,
+        "planned": false,
+        "opens": false
+      }
+    },
+    {
+      "input": {
+        "first": "built",
+        "proposal": "draft",
+        "second": "missing"
+      },
+      "after": {
+        "asks": false,
+        "namesFirst": false,
+        "namesSecond": false,
+        "planned": false,
+        "opens": false
+      }
+    },
+    {
+      "input": {
+        "first": "built",
+        "proposal": "draft",
+        "second": "built"
+      },
+      "after": {
+        "asks": false,
+        "namesFirst": false,
+        "namesSecond": false,
+        "planned": false,
+        "opens": false
+      }
+    },
+    {
+      "input": {
+        "first": "built",
+        "proposal": "draft",
+        "second": "skipped"
+      },
+      "after": {
+        "asks": false,
+        "namesFirst": false,
+        "namesSecond": false,
+        "planned": false,
+        "opens": false
+      }
+    },
+    {
+      "input": {
+        "first": "built",
+        "proposal": "draft",
+        "second": "failed"
+      },
+      "after": {
+        "asks": false,
+        "namesFirst": false,
+        "namesSecond": false,
+        "planned": false,
+        "opens": false
+      }
+    },
+    {
+      "input": {
+        "first": "built",
+        "proposal": "open",
+        "second": "missing"
+      },
+      "after": {
+        "asks": true,
+        "namesFirst": false,
+        "namesSecond": true,
+        "planned": true,
+        "opens": true
+      }
+    },
+    {
+      "input": {
+        "first": "built",
+        "proposal": "open",
+        "second": "built"
+      },
+      "after": {
+        "asks": false,
+        "namesFirst": false,
+        "namesSecond": false,
+        "planned": false,
+        "opens": true
+      }
+    },
+    {
+      "input": {
+        "first": "built",
+        "proposal": "open",
+        "second": "skipped"
+      },
+      "after": {
+        "asks": false,
+        "namesFirst": false,
+        "namesSecond": false,
+        "planned": false,
+        "opens": true
+      }
+    },
+    {
+      "input": {
+        "first": "built",
+        "proposal": "open",
+        "second": "failed"
+      },
+      "after": {
+        "asks": false,
+        "namesFirst": false,
+        "namesSecond": false,
+        "planned": false,
+        "opens": true
+      }
+    },
+    {
+      "input": {
+        "first": "built",
+        "proposal": "approved",
+        "second": "missing"
+      },
+      "after": {
+        "asks": false,
+        "namesFirst": false,
+        "namesSecond": false,
+        "planned": false,
+        "opens": false
+      }
+    },
+    {
+      "input": {
+        "first": "built",
+        "proposal": "approved",
+        "second": "built"
+      },
+      "after": {
+        "asks": false,
+        "namesFirst": false,
+        "namesSecond": false,
+        "planned": false,
+        "opens": false
+      }
+    },
+    {
+      "input": {
+        "first": "built",
+        "proposal": "approved",
+        "second": "skipped"
+      },
+      "after": {
+        "asks": false,
+        "namesFirst": false,
+        "namesSecond": false,
+        "planned": false,
+        "opens": false
+      }
+    },
+    {
+      "input": {
+        "first": "built",
+        "proposal": "approved",
+        "second": "failed"
+      },
+      "after": {
+        "asks": false,
+        "namesFirst": false,
+        "namesSecond": false,
+        "planned": false,
+        "opens": false
+      }
+    },
+    {
+      "input": {
+        "first": "skipped",
+        "proposal": "draft",
+        "second": "missing"
+      },
+      "after": {
+        "asks": false,
+        "namesFirst": false,
+        "namesSecond": false,
+        "planned": false,
+        "opens": false
+      }
+    },
+    {
+      "input": {
+        "first": "skipped",
+        "proposal": "draft",
+        "second": "built"
+      },
+      "after": {
+        "asks": false,
+        "namesFirst": false,
+        "namesSecond": false,
+        "planned": false,
+        "opens": false
+      }
+    },
+    {
+      "input": {
+        "first": "skipped",
+        "proposal": "draft",
+        "second": "skipped"
+      },
+      "after": {
+        "asks": false,
+        "namesFirst": false,
+        "namesSecond": false,
+        "planned": false,
+        "opens": false
+      }
+    },
+    {
+      "input": {
+        "first": "skipped",
+        "proposal": "draft",
+        "second": "failed"
+      },
+      "after": {
+        "asks": false,
+        "namesFirst": false,
+        "namesSecond": false,
+        "planned": false,
+        "opens": false
+      }
+    },
+    {
+      "input": {
+        "first": "skipped",
+        "proposal": "open",
+        "second": "missing"
+      },
+      "after": {
+        "asks": true,
+        "namesFirst": false,
+        "namesSecond": true,
+        "planned": true,
+        "opens": true
+      }
+    },
+    {
+      "input": {
+        "first": "skipped",
+        "proposal": "open",
+        "second": "built"
+      },
+      "after": {
+        "asks": false,
+        "namesFirst": false,
+        "namesSecond": false,
+        "planned": false,
+        "opens": true
+      }
+    },
+    {
+      "input": {
+        "first": "skipped",
+        "proposal": "open",
+        "second": "skipped"
+      },
+      "after": {
+        "asks": false,
+        "namesFirst": false,
+        "namesSecond": false,
+        "planned": false,
+        "opens": true
+      }
+    },
+    {
+      "input": {
+        "first": "skipped",
+        "proposal": "open",
+        "second": "failed"
+      },
+      "after": {
+        "asks": false,
+        "namesFirst": false,
+        "namesSecond": false,
+        "planned": false,
+        "opens": true
+      }
+    },
+    {
+      "input": {
+        "first": "skipped",
+        "proposal": "approved",
+        "second": "missing"
+      },
+      "after": {
+        "asks": false,
+        "namesFirst": false,
+        "namesSecond": false,
+        "planned": false,
+        "opens": false
+      }
+    },
+    {
+      "input": {
+        "first": "skipped",
+        "proposal": "approved",
+        "second": "built"
+      },
+      "after": {
+        "asks": false,
+        "namesFirst": false,
+        "namesSecond": false,
+        "planned": false,
+        "opens": false
+      }
+    },
+    {
+      "input": {
+        "first": "skipped",
+        "proposal": "approved",
+        "second": "skipped"
+      },
+      "after": {
+        "asks": false,
+        "namesFirst": false,
+        "namesSecond": false,
+        "planned": false,
+        "opens": false
+      }
+    },
+    {
+      "input": {
+        "first": "skipped",
+        "proposal": "approved",
+        "second": "failed"
+      },
+      "after": {
+        "asks": false,
+        "namesFirst": false,
+        "namesSecond": false,
+        "planned": false,
+        "opens": false
+      }
+    },
+    {
+      "input": {
+        "first": "failed",
+        "proposal": "draft",
+        "second": "missing"
+      },
+      "after": {
+        "asks": false,
+        "namesFirst": false,
+        "namesSecond": false,
+        "planned": false,
+        "opens": false
+      }
+    },
+    {
+      "input": {
+        "first": "failed",
+        "proposal": "draft",
+        "second": "built"
+      },
+      "after": {
+        "asks": false,
+        "namesFirst": false,
+        "namesSecond": false,
+        "planned": false,
+        "opens": false
+      }
+    },
+    {
+      "input": {
+        "first": "failed",
+        "proposal": "draft",
+        "second": "skipped"
+      },
+      "after": {
+        "asks": false,
+        "namesFirst": false,
+        "namesSecond": false,
+        "planned": false,
+        "opens": false
+      }
+    },
+    {
+      "input": {
+        "first": "failed",
+        "proposal": "draft",
+        "second": "failed"
+      },
+      "after": {
+        "asks": false,
+        "namesFirst": false,
+        "namesSecond": false,
+        "planned": false,
+        "opens": false
+      }
+    },
+    {
+      "input": {
+        "first": "failed",
+        "proposal": "open",
+        "second": "missing"
+      },
+      "after": {
+        "asks": true,
+        "namesFirst": false,
+        "namesSecond": true,
+        "planned": true,
+        "opens": true
+      }
+    },
+    {
+      "input": {
+        "first": "failed",
+        "proposal": "open",
+        "second": "built"
+      },
+      "after": {
+        "asks": false,
+        "namesFirst": false,
+        "namesSecond": false,
+        "planned": false,
+        "opens": true
+      }
+    },
+    {
+      "input": {
+        "first": "failed",
+        "proposal": "open",
+        "second": "skipped"
+      },
+      "after": {
+        "asks": false,
+        "namesFirst": false,
+        "namesSecond": false,
+        "planned": false,
+        "opens": true
+      }
+    },
+    {
+      "input": {
+        "first": "failed",
+        "proposal": "open",
+        "second": "failed"
+      },
+      "after": {
+        "asks": false,
+        "namesFirst": false,
+        "namesSecond": false,
+        "planned": false,
+        "opens": true
+      }
+    },
+    {
+      "input": {
+        "first": "failed",
+        "proposal": "approved",
+        "second": "missing"
+      },
+      "after": {
+        "asks": false,
+        "namesFirst": false,
+        "namesSecond": false,
+        "planned": false,
+        "opens": false
+      }
+    },
+    {
+      "input": {
+        "first": "failed",
+        "proposal": "approved",
+        "second": "built"
+      },
+      "after": {
+        "asks": false,
+        "namesFirst": false,
+        "namesSecond": false,
+        "planned": false,
+        "opens": false
+      }
+    },
+    {
+      "input": {
+        "first": "failed",
+        "proposal": "approved",
+        "second": "skipped"
+      },
+      "after": {
+        "asks": false,
+        "namesFirst": false,
+        "namesSecond": false,
+        "planned": false,
+        "opens": false
+      }
+    },
+    {
+      "input": {
+        "first": "failed",
+        "proposal": "approved",
+        "second": "failed"
+      },
+      "after": {
+        "asks": false,
+        "namesFirst": false,
+        "namesSecond": false,
+        "planned": false,
+        "opens": false
+      }
+    }
+  ]
+}

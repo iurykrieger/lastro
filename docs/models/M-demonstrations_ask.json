@@ -1,0 +1,51 @@
+{
+  "name": "demonstrations_ask",
+  "inputs": {
+    "proposal": {
+      "type": "enum",
+      "values": [
+        "draft",
+        "open",
+        "approved"
+      ]
+    },
+    "first": {
+      "type": "enum",
+      "values": [
+        "missing",
+        "built",
+        "skipped",
+        "failed"
+      ]
+    },
+    "second": {
+      "type": "enum",
+      "values": [
+        "missing",
+        "built",
+        "skipped",
+        "failed"
+      ]
+    }
+  },
+  "outputs": {
+    "asks": {
+      "type": "bool",
+      "label": "asks for lastro demonstrate before the review"
+    },
+    "namesFirst": {
+      "type": "bool"
+    },
+    "namesSecond": {
+      "type": "bool"
+    },
+    "planned": {
+      "type": "bool",
+      "label": "says the before is today's and the after is planned"
+    },
+    "opens": {
+      "type": "bool",
+      "label": "opens the review page"
+    }
+  }
+}

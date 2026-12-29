@@ -90,5 +90,5 @@ claude plugin test plugins/lastro-board   # the Claude Code mod's tests
 dotnet test sdks/dotnet          # .NET SDK tests (needs the program; comparisons need the TS build)
 (cd sdks/go && go test ./...)    # Go SDK tests (needs the program; comparisons need the TS build)
 npm run build:sandbox && npm run test:e2e -w @lastro/sandbox   # sandbox UI tests (Playwright)
-node sdks/typescript/dist/src/cli.js prove   # Lastro's own proofs (.lastro/models, subjects in sdks/typescript/subjects, plugins/lastro/subjects and apps/review/subjects)
+node sdks/typescript/dist/src/cli.js prove   # Lastro's own proofs (docs/models, subjects in sdks/typescript/subjects, plugins/lastro/subjects and apps/review/subjects)
 ```

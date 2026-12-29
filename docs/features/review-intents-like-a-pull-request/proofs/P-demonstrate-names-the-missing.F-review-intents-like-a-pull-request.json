@@ -1,0 +1,92 @@
+{
+  "id": "P-demonstrate-names-the-missing.F-review-intents-like-a-pull-request",
+  "slug": "demonstrate-names-the-missing",
+  "name": "O pedido nomeia só as intents que faltam",
+  "description": "Quando pede, o plugin nomeia cada intent sem demonstração e nenhuma das outras.",
+  "intent": "P-instrucoes-dizem-o-que-o-lastro-faz.I-01",
+  "model": "demonstrations_ask",
+  "subject": "demonstrations_ask",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "in.proposal"
+        },
+        {
+          "const": "open"
+        }
+      ]
+    },
+    "ensures": {
+      "op": "and",
+      "args": [
+        {
+          "op": "iff",
+          "args": [
+            {
+              "op": "eq",
+              "args": [
+                {
+                  "var": "out.namesFirst"
+                },
+                {
+                  "const": true
+                }
+              ]
+            },
+            {
+              "op": "eq",
+              "args": [
+                {
+                  "var": "in.first"
+                },
+                {
+                  "const": "missing"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "op": "iff",
+          "args": [
+            {
+              "op": "eq",
+              "args": [
+                {
+                  "var": "out.namesSecond"
+                },
+                {
+                  "const": true
+                }
+              ]
+            },
+            {
+              "op": "eq",
+              "args": [
+                {
+                  "var": "in.second"
+                },
+                {
+                  "const": "missing"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "quando há intents a revisar sem demonstrações",
+    "constrói as demonstrações de cada uma",
+    "sem demonstrações"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

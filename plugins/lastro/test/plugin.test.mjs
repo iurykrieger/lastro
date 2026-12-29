@@ -51,6 +51,13 @@ function planned(config, approvals = 1, prefix = undefined, top = {}) {
   return dir;
 }
 
+/** Marks the demonstrations of these intents (every one by default), so the plugin has none to ask for. */
+function demonstrated(dir, only, status = "skipped") {
+  const p = JSON.parse(readFileSync(join(dir, ".lastro", "proposals", "P-shipping-fee.json"), "utf8"));
+  const demonstrations = p.intents.filter((i) => !only || only.includes(i.id.split(".").at(-1))).map((i) => ({ intent: i.id, feature: i.feature, kind: "examples", title: i.name, status, before: [], after: [], rows: [], tools: [], steps: [{ step: "tried", ok: false, missing: "a tool" }] }));
+  writeFileSync(join(dir, ".lastro", "proposals", "P-shipping-fee.demonstrations.json"), JSON.stringify({ proposal: p.id, demonstrations }));
+}
+
 /** ... → the user's review → proofs derived. */
 function specified(config, prefix = undefined, top = {}) {
   const dir = planned(config, 1, prefix, top);
@@ -203,6 +210,7 @@ test("context costs tokens: prompts get one short line, and only when the board 
 
 test("the full review reaches the agent once per proposal; later answers add one line", { skip }, () => {
   const dir = planned();
+  demonstrated(dir);
   const bash = (command) => handle("PostToolUse", { cwd: dir, session_id: "s1", tool_name: "Bash", tool_input: { command } }, claude);
   const first = bash("lastro status");
   assert.match(first.hookSpecificOutput.additionalContext, /^Show the user this review exactly as written/);
@@ -242,6 +250,7 @@ const uiOf = (dir) => JSON.parse(readFileSync(join(dir, ".lastro", "plugin", "ui
 test("a new proposal opens in the review UI once; another command does not open it again, a re-extraction does", { skip }, () =>
   withReviewApp((pids) => {
     const dir = planned();
+    demonstrated(dir);
     const env = { ...claude, LASTRO_BROWSER: "agent" };
     const bash = (command, session = "s1") => handle("PostToolUse", { cwd: dir, session_id: session, tool_name: "Bash", tool_input: { command } }, env);
     const first = bash("lastro status");
@@ -311,6 +320,31 @@ test("the review UI is in the Claude Desktop app's browser there, and the system
   assert.equal(browserOf({ config: { browser: "none" } }, {}), "none");
   assert.equal(browserOf({ config: { browser: "none" } }, { LASTRO_BROWSER: "agent" }), "agent");
 });
+
+test("the agent is asked to build the demonstrations each intent to review lacks, before it asks for the review", { skip }, () =>
+  withReviewApp((pids) => {
+    const dir = planned();
+    const env = { ...claude, LASTRO_BROWSER: "agent" };
+    const context = (command = "lastro status") => handle("PostToolUse", { cwd: dir, session_id: "s1", tool_name: "Bash", tool_input: { command } }, env).hookSpecificOutput.additionalContext;
+    const asked = (text) => text.match(/^Before asking the user to review, build the demonstrations of (.*?): run `.* demonstrate P-shipping-fee`.*the after as planned\.$/m)?.[1];
+    const first = context();
+    pids.add(uiOf(dir).pid);
+    assert.match(first, /^Lastro started the review UI/); // the page does not wait for them
+    assert.equal(asked(first), "I-01, I-02, I-03, I-04");
+    assert.ok(first.indexOf("Before asking the user") < first.indexOf("Then tell the user in one line"));
+    // By intent: only the ones that have none, and never one already approved. One that failed was tried.
+    demonstrated(dir, ["I-01", "I-03"], "failed");
+    assert.equal(asked(context()), "I-02, I-04");
+    lastro(dir, "review", "P-shipping-fee", "--as", "ana", "approve", "I-02");
+    assert.equal(asked(context()), "I-04");
+    demonstrated(dir);
+    assert.equal(asked(context()), undefined);
+    // The review in the chat asks too.
+    const chat = planned({ ui: false });
+    const text = handle("PostToolUse", { cwd: chat, session_id: "s1", tool_name: "Bash", tool_input: { command: "lastro status" } }, claude).hookSpecificOutput.additionalContext;
+    assert.equal(asked(text), "I-01, I-02, I-03, I-04");
+  }),
+);
 
 test("when the review UI cannot start, the review falls back to the chat; \"ui\": false always reviews in the chat", { skip }, () => {
   const dir = planned();

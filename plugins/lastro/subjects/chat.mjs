@@ -133,3 +133,25 @@ export function chatAnswerGuard({ tool, action, phrase, chained }) {
     return { decision: out.hookSpecificOutput?.permissionDecision ?? "none", hooked: MATCHER.includes(tool) };
   });
 }
+
+// P-instrucoes-dizem-o-que-o-lastro-faz I-01: the agent is asked to build the demonstrations of the intents that wait
+// for review and have none, before it asks the user to review. The review page opens at once all the same.
+export function demonstrationsAsk({ proposal: state, first, second }) {
+  return withRepo(({ dir, write, ran }) => {
+    const approved = state === "approved";
+    const intents = [intent, { ...intent, id: "P-shipping.I-02", slug: "day", name: "By Friday" }].map((i) => (approved ? { ...i, status: "approved", approvals: ["ana"] } : i));
+    write({ ...proposal, status: state, ...(approved ? { hash: "h", decisions: [] } : {}), intents });
+    const list = [first, second].flatMap((status, k) => (status === "missing" ? [] : [{ intent: intents[k].id, kind: "terminal", title: "It ships", status, before: [], after: [], rows: [], steps: [] }]));
+    if (list.length) writeFileSync(join(dir, "proposals", "P-shipping.demonstrations.json"), JSON.stringify({ proposal: "P-shipping", demonstrations: list }));
+    process.env.LASTRO_STUB_PENDING = state === "open" ? "1" : "0";
+    const context = ran("lastro propose docs/proposals/P-shipping.md");
+    const ask = context.split("\n").find((l) => / demonstrate P-shipping`/.test(l)) ?? "";
+    return {
+      asks: ask.startsWith("Before asking the user to review"),
+      namesFirst: ask.includes("I-01"),
+      namesSecond: ask.includes("I-02"),
+      planned: ask.includes("the before from today's behavior and the after as planned"),
+      opens: context.includes("Lastro started the review UI for P-shipping"),
+    };
+  });
+}

@@ -26,5 +26,5 @@ around each change.
 
 3. **Mark what does not exist.** When the before has no such feature, its output is what the old code does: "no Next
    intent button", or "opens the Conversation tab". Do not leave it blank.
-4. **Model inputs.** When the intent has a proof model, take its inputs from `.lastro/models`, so the rows line up
+4. **Model inputs.** When the intent has a proof model, take its inputs from `docs/models`, so the rows line up
    with what the proofs check.

@@ -1,0 +1,43 @@
+{
+  "id": "P-panel-opens-tests.F-review-a-proposal-like-a-pull-request",
+  "slug": "panel-opens-tests",
+  "name": "O painel que abre para baixo tem seu teste",
+  "description": "O teste Playwright que abre a faixa e encontra as seções da barra por cima da página, em três, duas e uma coluna conforme a largura, sem a página se mover, existe.",
+  "intent": "P-proposta-sempre-a-vista.I-03",
+  "model": "as_ui_tests",
+  "subject": "as_ui_tests",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "in",
+      "args": [
+        {
+          "var": "in.test"
+        },
+        {
+          "const": "panel-over-the-page"
+        }
+      ]
+    },
+    "ensures": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "out.present"
+        },
+        {
+          "const": true
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "abre, para baixo dela e por cima da página, as mesmas seções da barra lado a lado, em menos colunas conforme a tela estreita, até uma só no celular",
+    "Abrir e fechar não move a página"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

@@ -38,3 +38,20 @@ pela tecla Esc devolve o foco a ela.
 - **I-01** modify `F-review-a-proposal-like-a-pull-request`, modify `F-lay-out-the-review-app-across-the-screen`, modify `F-follow-proposal-stages` (approved): A partir de 1280 px, as abas gerais da proposta (Resumo, Conversa e, quando existir, Decisões) mostram a mesma barra à direita, com Revisores, Estágio, Kinds, Features e Implementação, no mesmo lugar e fixa ao rolar. As abas de detalhe (Mudanças, Provas, Execuções e Revisões) não a mostram. Os nomes e o andamento dos estágios aparecem no idioma do projeto.
 - **I-02** modify `F-review-a-proposal-like-a-pull-request`, modify `F-lay-out-the-review-app-across-the-screen`, modify `F-follow-proposal-stages` (approved): Abaixo de 1280 px, no lugar da barra, todas as abas da proposta mostram uma faixa de uma linha que continua à vista ao rolar, com o estágio atual e a sua posição, os revisores com a situação da revisão, os kinds, as features e os pull requests. O que não cabe vira contagem, com o estágio sempre primeiro, e a faixa nunca faz a página rolar para o lado.
 - **I-03** modify `F-review-a-proposal-like-a-pull-request` (approved): Clicar na faixa abre, para baixo dela e por cima da página, as mesmas seções da barra lado a lado, em menos colunas conforme a tela estreita, até uma só no celular. Abrir e fechar não move a página. A própria faixa, o botão Fechar, a tecla Esc e um clique fora fecham o painel, e tudo funciona também pelo teclado.
+
+## Applied
+
+- modify `F-review-a-proposal-like-a-pull-request`
+- modify `F-lay-out-the-review-app-across-the-screen`
+- modify `F-follow-proposal-stages`
+
+Proofs:
+
+- `P-column-tests.F-review-a-proposal-like-a-pull-request`
+- `P-column-place-tests.F-lay-out-the-review-app-across-the-screen`
+- `P-stages-in-project-language-tests.F-follow-proposal-stages`
+- `P-strip-tests.F-review-a-proposal-like-a-pull-request`
+- `P-strip-fits-tests.F-lay-out-the-review-app-across-the-screen`
+- `P-strip-stage-tests.F-follow-proposal-stages`
+- `P-panel-opens-tests.F-review-a-proposal-like-a-pull-request`
+- `P-panel-closes-tests.F-review-a-proposal-like-a-pull-request`

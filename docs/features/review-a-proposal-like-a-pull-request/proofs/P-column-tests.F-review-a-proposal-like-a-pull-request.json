@@ -1,0 +1,46 @@
+{
+  "id": "P-column-tests.F-review-a-proposal-like-a-pull-request",
+  "slug": "column-tests",
+  "name": "A barra no Resumo e na Conversa tem seus testes",
+  "description": "Os testes Playwright que checam a mesma barra, com as cinco seções e fixa ao rolar, no Resumo e na Conversa a partir de 1280 px, e a falta dela nas abas de detalhe, existem.",
+  "intent": "P-proposta-sempre-a-vista.I-01",
+  "model": "as_ui_tests",
+  "subject": "as_ui_tests",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "in",
+      "args": [
+        {
+          "var": "in.test"
+        },
+        {
+          "const": "column-on-general-tabs"
+        },
+        {
+          "const": "no-column-on-detail-tabs"
+        }
+      ]
+    },
+    "ensures": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "out.present"
+        },
+        {
+          "const": true
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "mostram a mesma barra à direita, com Revisores, Estágio, Kinds, Features e Implementação, no mesmo lugar e fixa ao rolar",
+    "As abas de detalhe (Mudanças, Provas, Execuções e Revisões) não a mostram"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

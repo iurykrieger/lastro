@@ -1,0 +1,43 @@
+{
+  "id": "P-stages-in-project-language-tests.F-follow-proposal-stages",
+  "slug": "stages-in-project-language-tests",
+  "name": "Os estágios no idioma do projeto têm seu teste",
+  "description": "O teste Playwright que troca o idioma do projeto para o português e lê os cinco estágios traduzidos na barra e o atual na faixa existe.",
+  "intent": "P-proposta-sempre-a-vista.I-01",
+  "model": "as_ui_tests",
+  "subject": "as_ui_tests",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "in",
+      "args": [
+        {
+          "var": "in.test"
+        },
+        {
+          "const": "stages-in-project-language"
+        }
+      ]
+    },
+    "ensures": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "out.present"
+        },
+        {
+          "const": true
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "Os nomes e o andamento dos estágios",
+    "aparecem no idioma do projeto"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

@@ -16,7 +16,7 @@ export const freePort = () =>
     });
   });
 
-const answers = (port, path) => fetch(`http://127.0.0.1:${port}${path}`).then((r) => r.json(), () => undefined);
+const answers = (port, path, signal) => fetch(`http://127.0.0.1:${port}${path}`, { signal }).then((r) => r.json()).catch(() => undefined);
 
 /** Starts the server of the workspace `dir`, or the persistent one of its repository, once it answers; fails with what the program said. */
 export async function serve({ dir, hub = false, port, idle = 0 }) {
@@ -26,8 +26,10 @@ export async function serve({ dir, hub = false, port, idle = 0 }) {
   let said = "";
   child.stdout.setEncoding("utf8").on("data", (d) => (said += d));
   let running = true;
-  const ended = new Promise((ok) => child.on("close", () => ok((running = false))));
-  while (running && (await answers(port, hub ? "/api/hub" : "/api/health"))?.pid !== child.pid) await Promise.race([ended, new Promise((ok) => setTimeout(ok, 20))]);
+  // Another program may hold the port and never answer: the end of this one stops the wait.
+  const over = new AbortController();
+  const ended = new Promise((ok) => child.on("close", () => (over.abort(), ok((running = false)))));
+  while (running && (await answers(port, hub ? "/api/hub" : "/api/health", over.signal))?.pid !== child.pid) await Promise.race([ended, new Promise((ok) => setTimeout(ok, 20))]);
   if (!running) throw new Error(JSON.parse(said).error);
   return { port, pid: child.pid, running: () => running, close: () => (child.kill(), ended) };
 }

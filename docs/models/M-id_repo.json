@@ -1,0 +1,21 @@
+{
+  "name": "id_repo",
+  "inputs": {
+    "check": {
+      "type": "enum",
+      "values": [
+        "no-prefix",
+        "slugs-unique",
+        "only-markdown",
+        "every-item-numbered",
+        "numbers-unique",
+        "refs-by-slug"
+      ]
+    }
+  },
+  "outputs": {
+    "holds": {
+      "type": "bool"
+    }
+  }
+}

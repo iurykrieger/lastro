@@ -24,7 +24,7 @@ func (e *FeatureMapError) Error() string { return e.Msg }
 
 // Linked is what the map needs of a feature.
 type Linked struct {
-	ID        string    `json:"id"`
+	ID        string    `json:"id,omitempty"`
 	Slug      string    `json:"slug"`
 	Name      string    `json:"name"`
 	Surfaces  []Surface `json:"surfaces,omitempty"`
@@ -41,13 +41,13 @@ func LinkedOf(features []Feature) []Linked {
 }
 
 // SurfaceProblems lists the problems with one feature's surfaces.
-func SurfaceProblems(id string, surfaces []Surface) []string {
-	return rust[[]string]("surfaceProblems", obj{{"id", id}, {"surfaces", surfaces}})
+func SurfaceProblems(slug string, surfaces []Surface) []string {
+	return rust[[]string]("surfaceProblems", obj{{"slug", slug}, {"surfaces", surfaces}})
 }
 
 // MapEntry is one feature in the map.
 type MapEntry struct {
-	ID        string    `json:"id"`
+	ID        string    `json:"id,omitempty"`
 	Slug      string    `json:"slug"`
 	Name      string    `json:"name"`
 	Surfaces  []Surface `json:"surfaces"`
@@ -57,7 +57,7 @@ type MapEntry struct {
 	Dependents []string `json:"dependents"`
 }
 
-// FeatureMap lists every feature in id order.
+// FeatureMap lists every feature in slug order.
 type FeatureMap struct {
 	Features []MapEntry `json:"features"`
 }

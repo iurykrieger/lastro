@@ -197,7 +197,7 @@ $ lastro-go prove --cmd ./shipping     # continues the workspace the TypeScript 
 	lastro.Serve(map[string]lastro.Subject{"Shipping": shipping})
 }`} />
       <P>
-        Then the subject's <C>module</C> is that package and its <C>export</C> the name: <C>lastro-go prove P-shipping-fee ./cmd/proofs --export Shipping</C>. See{" "}
+        Then the subject's <C>module</C> is that package and its <C>export</C> the name: <C>lastro-go prove shipping-fee ./cmd/proofs --export Shipping</C>. See{" "}
         <A to="cli/overview">Commands</A>.
        The project's language works as in TypeScript: <C>ResolveLanguage</C>, <C>LanguageAsk</C>, <C>LocalizeMessage</C>, and <C>lastro-go config language [&lt;tag&gt;]</C>.
       </P>
@@ -256,7 +256,7 @@ export function SdkDotnet() {
       <Code
         lang="bash"
         code={`$ dotnet tool install --global --add-source ./nupkg Lastro.Cli
-$ lastro prove P-shipping-fee ./bin/Release/net8.0/Shop.dll --export Shop.Shipping.Fee`}
+$ lastro prove shipping-fee ./bin/Release/net8.0/Shop.dll --export Shop.Shipping.Fee`}
       />
       <P>
         Proposals, intents, proofs and features are in <C>Proposals</C> (<C>FromExtraction</C>, <C>Review</C>, <C>Approve</C>, <C>DeriveAsync</C>,{" "}
@@ -325,12 +325,12 @@ const CHECK_TS = `import { test } from "node:test";          // or Jest, Vitest,
 import { checkProof } from "lastro/workspace";
 import { shipping } from "../src/shipping.js";
 
-test("shipping keeps its proofs", () => checkProof("F-charge-shipping", shipping));
+test("shipping keeps its proofs", () => checkProof("charge-shipping", shipping));
 
 test("the cases we already had, first", () =>
-  checkProof("P-free-from-100.F-charge-shipping", shipping, { cases: [{ member: false, subtotal: 100 }] }));`;
+  checkProof("free-from-100", shipping, { cases: [{ member: false, subtotal: 100 }] }));`;
 const CHECK_GO = `func TestShippingKeepsItsProofs(t *testing.T) {
-	_, err := lastro.CheckProof(t.Context(), "F-charge-shipping", shipping, "", lastro.VerifyOptions{
+	_, err := lastro.CheckProof(t.Context(), "charge-shipping", shipping, "", lastro.VerifyOptions{
 		Cases: []lastro.Env{{"member": false, "subtotal": 100}},
 	})
 	if err != nil {
@@ -339,7 +339,7 @@ const CHECK_GO = `func TestShippingKeepsItsProofs(t *testing.T) {
 }`;
 const CHECK_CS = `[Fact]
 public Task ShippingKeepsItsProofs() =>
-    Proposals.CheckProofAsync("F-charge-shipping", Shipping, new VerifyOptions
+    Proposals.CheckProofAsync("charge-shipping", Shipping, new VerifyOptions
     {
         Cases = [new Env { ["member"] = false, ["subtotal"] = 100 }],
     });`;
@@ -355,7 +355,7 @@ export function SdkTests() {
 
       <H2>Check a proof in a test</H2>
       <P>
-        Give the id of a proof, or of a feature for all its proofs, and the function to check. The SDK reads the proof and its model from the workspace of the
+        Give the slug (or the number) of a proof, or of a feature for all its proofs, and the function to check. The SDK reads the proof and its model from the workspace of the
         nearest folder above with a <C>.lastro.yaml</C>. No file of the workspace changes.
       </P>
       <CodeTabs
@@ -367,12 +367,12 @@ export function SdkTests() {
       />
       <P>
         The test passes only when every proof is proved or evidenced. Otherwise it fails with the reason: the counterexample of a violated proof, what is missing of one
-        that could not run, or the id that is not in the workspace.
+        that could not run, or the name that is not in the workspace.
       </P>
       <Code
         lang="text"
         title="a failing test"
-        code={`P-free-from-100.F-charge-shipping is violated
+        code={`free-from-100 is violated
   counterexample: for {"member":false,"subtotal":100} the code returned {"fee":15}`}
       />
 

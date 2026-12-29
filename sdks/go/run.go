@@ -35,17 +35,17 @@ func fromExtraction(in ProposeInput, out any) (Proposal, error) {
 	r, err := call[struct {
 		Proposal Proposal
 		Warnings []string
-	}]("proposalFromExtraction", obj{{"id", orNull(in.ID)}, {"prose", in.Prose}, {"submittedBy", in.SubmittedBy}, {"features", nonNil(in.Features)}, {"policy", in.Policy}, {"models", in.Models}}, out)
+	}]("proposalFromExtraction", obj{{"slug", orNull(in.Slug)}, {"prose", in.Prose}, {"submittedBy", in.SubmittedBy}, {"features", nonNil(in.Features)}, {"policy", in.Policy}, {"models", in.Models}}, out)
 	if in.Warnings != nil {
 		*in.Warnings = append(*in.Warnings, r.Warnings...)
 	}
 	return r.Proposal, err
 }
 
-func idsOf(features []Feature) []string {
+func slugsOf(features []Feature) []string {
 	out := make([]string, len(features))
 	for i, f := range features {
-		out[i] = f.ID
+		out[i] = f.Slug
 	}
 	return out
 }
@@ -134,7 +134,7 @@ func runWork(o RunOptions, draw bool, name string, args ...any) ([]ProofOutcome,
 			x := work.Proofs[i]
 			proofs = append(proofs, x.Proof)
 			if draw && x.Role == "proposal" && x.Proof.Check.Kind == "machine" {
-				drawn = append(drawn, x.Proof.ID)
+				drawn = append(drawn, x.Proof.Slug)
 			}
 		}
 		m := slices.IndexFunc(models, func(x kv) bool { return x.k == pair.Model })
@@ -154,7 +154,7 @@ func runWork(o RunOptions, draw bool, name string, args ...any) ([]ProofOutcome,
 			if err := json.Unmarshal(x, &of); err != nil {
 				return nil, nil, err
 			}
-			i := slices.IndexFunc(proofs, func(p ProofEntry) bool { return p.ID == of.Proof })
+			i := slices.IndexFunc(proofs, func(p ProofEntry) bool { return p.Slug == of.Proof })
 			if err := keep(pair.Proofs[i], x); err != nil {
 				return nil, nil, err
 			}

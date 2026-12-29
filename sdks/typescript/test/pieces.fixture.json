@@ -66,8 +66,8 @@
   "decisions": [],
   "proofs": [
    {
-    "intent": "P-echo.I-01",
-    "feature": "F-echo",
+    "intent": "echo.I1",
+    "feature": "echo",
     "slug": "same",
     "name": "Same",
     "description": "y is x.",
@@ -153,7 +153,7 @@
  },
  "yaml": "language: pt-BR\nreview:\n  approvals: 2\nproofs:\n  enforcement: warn\nother: 1\n",
  "proof": {
-  "id": "P-same.F-echo",
+  "slug": "same",
   "model": "echo",
   "check": {
    "kind": "clause",
@@ -1093,7 +1093,6 @@
   "pieces": {
    "proposals": {
     "lastro": "proposal/v1",
-    "id": "P-echo",
     "slug": "echo",
     "name": "Echo",
     "description": "The code echoes its input.",
@@ -1106,12 +1105,12 @@
     "baseline": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
     "intents": [
      {
-      "id": "P-echo.I-01",
+      "id": "echo.I1",
       "slug": "echo-input",
       "name": "Echo the input",
       "description": "y is always x.",
       "change": "add",
-      "feature": "F-echo",
+      "feature": "echo",
       "provability": "formal",
       "source": {
        "quote": "Return the input unchanged.",
@@ -1128,13 +1127,13 @@
     ],
     "features": [
      {
-      "feature": "F-echo",
+      "feature": "echo",
       "slug": "echo",
       "change": "add",
       "name": "Echo",
       "after": "The code returns its input unchanged.",
       "intents": [
-       "P-echo.I-01"
+       "echo.I1"
       ]
      }
     ],
@@ -1150,7 +1149,6 @@
    },
    "review": {
     "lastro": "proposal/v1",
-    "id": "P-echo",
     "slug": "echo",
     "name": "Echo",
     "description": "The code echoes its input.",
@@ -1163,12 +1161,12 @@
     "baseline": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
     "intents": [
      {
-      "id": "P-echo.I-01",
+      "id": "echo.I1",
       "slug": "echo-input",
       "name": "Echo the input",
       "description": "y is always x.",
       "change": "add",
-      "feature": "F-echo",
+      "feature": "echo",
       "provability": "formal",
       "source": {
        "quote": "Return the input unchanged.",
@@ -1187,13 +1185,13 @@
     ],
     "features": [
      {
-      "feature": "F-echo",
+      "feature": "echo",
       "slug": "echo",
       "change": "add",
       "name": "Echo",
       "after": "The code returns its input unchanged.",
       "intents": [
-       "P-echo.I-01"
+       "echo.I1"
       ]
      }
     ],
@@ -1209,7 +1207,6 @@
    },
    "derivation": {
     "lastro": "proposal/v1",
-    "id": "P-echo",
     "slug": "echo",
     "name": "Echo",
     "description": "The code echoes its input.",
@@ -1222,12 +1219,12 @@
     "baseline": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
     "intents": [
      {
-      "id": "P-echo.I-01",
+      "id": "echo.I1",
       "slug": "echo-input",
       "name": "Echo the input",
       "description": "y is always x.",
       "change": "add",
-      "feature": "F-echo",
+      "feature": "echo",
       "provability": "formal",
       "source": {
        "quote": "Return the input unchanged.",
@@ -1246,13 +1243,13 @@
     ],
     "features": [
      {
-      "feature": "F-echo",
+      "feature": "echo",
       "slug": "echo",
       "change": "add",
       "name": "Echo",
       "after": "The code returns its input unchanged.",
       "intents": [
-       "P-echo.I-01"
+       "echo.I1"
       ]
      }
     ],
@@ -1265,12 +1262,11 @@
     },
     "proofs": [
      {
-      "id": "P-same.F-echo",
       "slug": "same",
       "name": "Same",
       "description": "y is x.",
-      "intent": "P-echo.I-01",
-      "feature": "F-echo",
+      "intent": "echo.I1",
+      "feature": "echo",
       "model": "echo",
       "subject": "echo",
       "check": {
@@ -1295,7 +1291,7 @@
      }
     ],
     "supersedes": [],
-    "hash": "sha256:0b4c7278ce29cf3ec8013939dc140ac258fdf9e68b5fa25a8b9f3722d55e2829"
+    "hash": "sha256:ce6344b919ec3e8d3bcd91c036ed856e0655ea6d5a442af97fe03bfe805f1551"
    },
    "hashes": "sha256:d99c0a60c3a635897f793a79e9f1984a4c54e02d814ccc27eff45f17e9f60d05",
    "receipts": "# Lastro receipt — echo\n\n**Result:** ✅ OK  \nProved: 1 · Under assumptions: 0 · Evidenced: 0 · Beyond proof: 0 · Violated: 0 · Gaps: 0\n\nIntents: `sha256:2a2e62e404c8…` · Plan: `sha256:cc221d2b750d…`\nChecked by: `lastro-core 0.1.0` · coverage 10/10 inputs · table `sha256:837055bfceb2…`\n\n## Intents\n\n| Intent | Verdict | Evidence | Confidence | Backed by |\n|---|---|---|---|---|\n| **I1** y is x | ✅ Proved | formal | proof | C1 |\n\n## Formal clauses\n\n- **C1** `proved` (formal) — exhaustive over 10 applicable inputs · mutants killed 12/12\n",
@@ -1313,24 +1309,24 @@
      "unknown key other in .lastro.yaml: ignored"
     ]
    },
-   "notation": "proof P-same.F-echo on echo\nensures\n  -- \"y is always x\"\n  output.y = input.x"
+   "notation": "proof same on echo\nensures\n  -- \"y is always x\"\n  output.y = input.x"
   },
   "notation": {
-   "div": "proof P-div on lsl\nensures\n  output.y = input.x div 7",
-   "mod": "proof P-mod on lsl\nensures\n  output.y = input.x mod 7",
-   "decimal": "proof P-decimal on lsl\nensures\n  output.y = input.x * 0.5",
-   "length": "proof P-length on lsl\nensures\n  output.y = length(input.s)",
-   "concat": "proof P-concat on lsl\nensures\n  output.y = input.s ++ \"!\"",
-   "substring": "proof P-substring on lsl\nensures\n  output.y = substring(input.s, 1, 2)",
-   "starts-with": "proof P-starts-with on lsl\nensures\n  output.y = (input.s starts with \"a\")",
-   "ends-with": "proof P-ends-with on lsl\nensures\n  output.y = (input.s ends with \"a\")",
-   "contains": "proof P-contains on lsl\nensures\n  output.y = (input.s contains \"a\")",
-   "list-length": "proof P-list-length on lsl\nensures\n  output.y = length(input.l)",
-   "list-item": "proof P-list-item on lsl\nensures\n  output.y = (if length(input.l) > 0 then input.l[0] else 0)",
-   "list-in": "proof P-list-in on lsl\nensures\n  output.y = (input.l contains 3)",
-   "forall": "proof P-forall on lsl\nensures\n  output.y = (every n in input.l has n <= 5)",
-   "exists": "proof P-exists on lsl\nensures\n  output.y = (some n in input.l has n > 5)",
-   "recursion": "proof P-recursion on lsl\nensures\n  output.y = steps(input.x)"
+   "div": "proof div on lsl\nensures\n  output.y = input.x div 7",
+   "mod": "proof mod on lsl\nensures\n  output.y = input.x mod 7",
+   "decimal": "proof decimal on lsl\nensures\n  output.y = input.x * 0.5",
+   "length": "proof length on lsl\nensures\n  output.y = length(input.s)",
+   "concat": "proof concat on lsl\nensures\n  output.y = input.s ++ \"!\"",
+   "substring": "proof substring on lsl\nensures\n  output.y = substring(input.s, 1, 2)",
+   "starts-with": "proof starts-with on lsl\nensures\n  output.y = (input.s starts with \"a\")",
+   "ends-with": "proof ends-with on lsl\nensures\n  output.y = (input.s ends with \"a\")",
+   "contains": "proof contains on lsl\nensures\n  output.y = (input.s contains \"a\")",
+   "list-length": "proof list-length on lsl\nensures\n  output.y = length(input.l)",
+   "list-item": "proof list-item on lsl\nensures\n  output.y = (if length(input.l) > 0 then input.l[0] else 0)",
+   "list-in": "proof list-in on lsl\nensures\n  output.y = (input.l contains 3)",
+   "forall": "proof forall on lsl\nensures\n  output.y = (every n in input.l has n <= 5)",
+   "exists": "proof exists on lsl\nensures\n  output.y = (some n in input.l has n > 5)",
+   "recursion": "proof recursion on lsl\nensures\n  output.y = steps(input.x)"
   }
  }
 }

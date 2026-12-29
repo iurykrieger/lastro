@@ -18,7 +18,7 @@ func TestChatAnswers(t *testing.T) {
 	if err := json.Unmarshal(raw, &f); err != nil {
 		t.Fatal(err)
 	}
-	p := Proposal{ID: "P-shipping", Intents: []ProposalIntent{{ID: "P-shipping.I-01", Slug: "free-over-100", Name: "Free over 100", Status: "approved"}, {ID: "P-shipping.I-02", Slug: "members-free", Name: "Members ship free", Status: "proposed"}}}
+	p := Proposal{Slug: "shipping", Intents: []ProposalIntent{{ID: "shipping.I1", Slug: "free-over-100", Name: "Free over 100", Status: "approved"}, {ID: "shipping.I2", Slug: "members-free", Name: "Members ship free", Status: "proposed"}}}
 	check := func(want bool, got func(string) bool, phrases []string) {
 		t.Helper()
 		if len(phrases) == 0 {
@@ -30,17 +30,17 @@ func TestChatAnswers(t *testing.T) {
 			}
 		}
 	}
-	cites := func(x string) bool { return CitesItem(p, x, "I-01") }
+	cites := func(x string) bool { return CitesItem(p, x, "I1") }
 	check(true, ApprovesEverything, f.Everything)
 	check(false, ApprovesEverything, f.NotEverything)
 	check(true, cites, f.CitesI01)
 	check(false, cites, f.DoesNotCiteI01)
 
-	q, err := RecordChatAnswer(p, "ana", "approve", []string{"I-01"}, "aprovo a I-01", "now")
-	if err != nil || !reflect.DeepEqual(q.ChatAnswers, []ChatAnswer{{By: "ana", Action: "approve", On: []string{"P-shipping.I-01"}, Phrase: "aprovo a I-01", At: "now"}}) {
+	q, err := RecordChatAnswer(p, "ana", "approve", []string{"I1"}, "aprovo a I1", "now")
+	if err != nil || !reflect.DeepEqual(q.ChatAnswers, []ChatAnswer{{By: "ana", Action: "approve", On: []string{"shipping.I1"}, Phrase: "aprovo a I1", At: "now"}}) {
 		t.Fatal(q.ChatAnswers, err)
 	}
-	if _, err := RecordChatAnswer(p, "ana", "approve", []string{"I-01", "I-02"}, "aprovo a I-01", "now"); err == nil || !strings.Contains(err.Error(), "does not cite P-shipping.I-02") {
+	if _, err := RecordChatAnswer(p, "ana", "approve", []string{"I1", "I2"}, "aprovo a I1", "now"); err == nil || !strings.Contains(err.Error(), "does not cite shipping.I2") {
 		t.Fatal(err)
 	}
 	if _, err := RecordChatAnswer(p, "ana", "approve-all", nil, "ok", "now"); err == nil {

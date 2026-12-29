@@ -9,7 +9,7 @@ const panel = (page: Page) => page.getByTestId("demo-panel");
 const mode = (page: Page, m: string) => page.getByTestId("demo-modes").locator(`[data-mode="${m}"]`);
 
 test("an intent shows one tab per demonstration, named by its kind, and each kind offers its own views", async ({ page }) => {
-  // The views each kind offers, the first one open by default (P-compose-demonstrations-by-kind).
+  // The views each kind offers, the first one open by default (compose-demonstrations-by-kind).
   const VIEWS: Record<string, string[]> = {
     terminal: ["Side by side", "Unified"],
     flowchart: ["Side by side", "Unified", "After only", "Code"],
@@ -18,7 +18,7 @@ test("an intent shows one tab per demonstration, named by its kind, and each kin
     data: ["Differences", "Side by side", "Text"],
     api: ["Differences", "Side by side", "Text"],
   };
-  await page.goto("#/proposals/P-002/features/F-003/I-03");
+  await page.goto("#/proposals/raise-free-shipping-threshold/features/f-003/I3");
   await expect(tabs(page)).toHaveText(["Terminal", "Flowchart", "Sequence", "State machine", "Data", "API contract"]);
   for (const kind of ["terminal", "flowchart", "sequence", "statechart", "data", "api"]) {
     await tabs(page).and(page.locator(`[data-kind="${kind}"]`)).click();
@@ -43,7 +43,7 @@ test("an intent shows one tab per demonstration, named by its kind, and each kin
 });
 
 test("a screenshot compares side by side, with a slider, as onion skin or after only", async ({ page }) => {
-  await page.goto("#/proposals/P-002/features/F-001/I-01");
+  await page.goto("#/proposals/raise-free-shipping-threshold/features/free-shipping/I1");
   await expect(tabs(page)).toHaveText(["Screenshot", "Examples"]);
   await expect(page.getByTestId("demo-modes").getByRole("radio")).toHaveText(["Side by side", "Slider", "Onion skin", "After only"]);
   await expect(page.getByTestId("compare-side-by-side").getByRole("img")).toHaveCount(2);
@@ -59,7 +59,7 @@ test("a screenshot compares side by side, with a slider, as onion skin or after 
 });
 
 test("the examples table shows only the inputs whose value changes, and a toggle adds their edges", async ({ page }) => {
-  await page.goto("#/proposals/P-002/features/F-001/I-01");
+  await page.goto("#/proposals/raise-free-shipping-threshold/features/free-shipping/I1");
   await tabs(page).filter({ hasText: "Examples" }).click();
   const rows = page.getByTestId("compare-rows").locator("tbody tr");
   await expect(rows).toHaveCount(2);
@@ -70,7 +70,7 @@ test("the examples table shows only the inputs whose value changes, and a toggle
 });
 
 test("the viewer pans, zooms, fits, maximizes and closes with Esc, its dots following the zoom", async ({ page }) => {
-  await page.goto("#/proposals/P-002/features/F-001/I-01");
+  await page.goto("#/proposals/raise-free-shipping-threshold/features/free-shipping/I1");
   await page.getByTestId("demo-explore").click();
   const viewer = page.getByRole("dialog", { name: "Checkout with a total of 120" });
   await expect(viewer).toBeVisible();
@@ -107,9 +107,9 @@ test("the viewer pans, zooms, fits, maximizes and closes with Esc, its dots foll
 });
 
 test("a demonstration that could not be built shows its steps, what is missing, and the setup panel", async ({ page }) => {
-  await page.goto("#/proposals/P-002/features/F-001");
+  await page.goto("#/proposals/raise-free-shipping-threshold/features/free-shipping");
   await expect(page.getByTestId("demos-need-setup")).toHaveText("1 demonstration needs setup");
-  await page.goto("#/proposals/P-002/features/F-001/I-02");
+  await page.goto("#/proposals/raise-free-shipping-threshold/features/free-shipping/I2");
   const tab = tabs(page).first();
   await expect(tab).toHaveText("Recording");
   await expect(tab).toHaveAttribute("data-status", "failed");
@@ -121,27 +121,27 @@ test("a demonstration that could not be built shows its steps, what is missing, 
   await expect(steps.nth(2).getByTestId("demo-missing")).toContainText("ffmpeg");
 
   await page.getByRole("button", { name: "Try again" }).click();
-  await expect(page.getByTestId("demo-command")).toContainText("lastro demonstrate P-002 --intents I-02");
+  await expect(page.getByTestId("demo-command")).toContainText("lastro demonstrate raise-free-shipping-threshold --intents I2");
   await page.getByRole("button", { name: "Skip" }).click();
-  await expect(page.getByTestId("demo-command")).toContainText("lastro demonstrate P-002 --skip I-02");
+  await expect(page.getByTestId("demo-command")).toContainText("lastro demonstrate raise-free-shipping-threshold --skip I2");
 
   await page.getByRole("button", { name: "Set up this demonstration" }).click();
   const setup = page.getByTestId("setup-panel");
   await expect(setup.getByTestId("setup-tool")).toHaveCount(4);
   const video = setup.locator('[data-tool="video"]');
   await expect(video).toHaveAttribute("data-status", "missing");
-  await expect(video.getByTestId("setup-users")).toContainText("I-02 Recording");
-  await expect(setup.getByTestId("demo-command")).toContainText("lastro demonstrate P-002 --setup");
+  await expect(video.getByTestId("setup-users")).toContainText("I2 Recording");
+  await expect(setup.getByTestId("demo-command")).toContainText("lastro demonstrate raise-free-shipping-threshold --setup");
 });
 
 test("a feature's global demonstration waits for its intents, then shows the whole feature", async ({ page }) => {
-  await page.goto("#/proposals/P-002/features/F-001");
+  await page.goto("#/proposals/raise-free-shipping-threshold/features/free-shipping");
   await expect(page.getByTestId("global-waits")).toContainText("1 of its intents");
-  await page.goto("#/proposals/P-002/features/F-003");
+  await page.goto("#/proposals/raise-free-shipping-threshold/features/f-003");
   const global = page.getByTestId("global-demonstration");
   await expect(global.getByTestId("demo-tab")).toHaveText(["Flowchart"]);
   await expect(global.getByTestId("diagram").locator("svg")).toContainText("estimate");
   // A proposal with no demonstrations shows nothing about setup.
-  await page.goto("#/proposals/P-005/features/F-001");
+  await page.goto("#/proposals/express-fee/features/free-shipping");
   await expect(page.getByTestId("demos-need-setup")).toHaveCount(0);
 });

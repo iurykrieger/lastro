@@ -29,7 +29,7 @@ const { outcomes } = await L.runProofs(proofs.map((proof) => ({ proof, role: "pr
 // As failures, with a reference and a tolerance: the brief words every kind of check. Without the
 // counterexamples: Go keeps no key order in what a surface answered.
 Object.assign(proofs[3].check, { tolerance: 0.25 }).steps[0].reference = "pay.png";
-const feedback = L.proposalFeedback({ id: "P-001", proofs, lastRun: { outcomes: outcomes.map((o) => ({ ...o, passed: false, counterexample: undefined })), unproved: [] } }, []);
+const feedback = L.proposalFeedback({ slug: "shipping-fee", proofs, lastRun: { outcomes: outcomes.map((o) => ({ ...o, passed: false, counterexample: undefined })), unproved: [] } }, []);
 process.stdout.write(JSON.stringify({ outcomes, feedback }));
 `
 
@@ -53,7 +53,7 @@ func TestMachineDrivenAndPropertyProofsRunAsInTheTSSDK(t *testing.T) {
 		return fmt.Sprintf(`{"op":"ite","args":[{"op":"eq","args":[{"var":"in.pc_%d"},{"const":"done"}]},{"const":1},{"const":0}]}`, a)
 	}
 	pf := func(id, check string) string {
-		return fmt.Sprintf(`{"id":"P-001.PF-%s","slug":"pf-%s","name":"x","description":"x","intent":"P-001.I-01","feature":"F-001","model":"counter","subject":"counter","check":%s,"status":"pending"}`, id, id, check)
+		return fmt.Sprintf(`{"id":"shipping-fee.PF-%s","slug":"pf-%s","name":"x","description":"x","intent":"shipping-fee.I1","feature":"f-001","model":"counter","subject":"counter","check":%s,"status":"pending"}`, id, id, check)
 	}
 	proofs := "[" + pf("01", `{"kind":"machine","clause":"invariant","ensures":{"op":"eq","args":[{"var":"in.n"},{"op":"add","args":[`+done(1)+`,`+done(2)+`]}]}}`) + "," +
 		pf("02", `{"kind":"machine","clause":"reach","ensures":{"op":"eq","args":[{"var":"in.n"},{"const":2}]}}`) + "," +
@@ -132,7 +132,7 @@ func TestMachineDrivenAndPropertyProofsRunAsInTheTSSDK(t *testing.T) {
 		o.Passed, o.Counterexample = false, nil
 		failed.Outcomes = append(failed.Outcomes, o)
 	}
-	if got := lastro.ProposalFeedback(lastro.Proposal{ID: "P-001", Proofs: entries, LastRun: &failed}, nil); got != said.Feedback {
+	if got := lastro.ProposalFeedback(lastro.Proposal{Slug: "shipping-fee", Proofs: entries, LastRun: &failed}, nil); got != said.Feedback {
 		t.Errorf("feedback:\nTS %s\nGo %s", said.Feedback, got)
 	}
 }

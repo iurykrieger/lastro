@@ -17,17 +17,17 @@ public sealed class Surface
 /// <summary>A malformed surface, a dependency on a missing or removed feature, or a dependency cycle.</summary>
 public sealed class FeatureMapException(string message, IReadOnlyList<string>? cycle = null) : Exception(message)
 {
-    /// <summary>The features of the dependency cycle, from the smallest id; empty when there is none.</summary>
+    /// <summary>The features of the dependency cycle, from the smallest slug; empty when there is none.</summary>
     public IReadOnlyList<string> Cycle { get; } = cycle ?? [];
 }
 
 /// <summary>What the map needs of a feature.</summary>
-public sealed record Linked(string Id, string Slug, string Name, List<Surface>? Surfaces = null, List<string>? DependsOn = null);
+public sealed record Linked(string? Id, string Slug, string Name, List<Surface>? Surfaces = null, List<string>? DependsOn = null);
 
 /// <summary>One feature in the map.</summary>
 public sealed class MapEntry
 {
-    public string Id { get; set; } = "";
+    public string? Id { get; set; }
     public string Slug { get; set; } = "";
     public string Name { get; set; } = "";
     public List<Surface> Surfaces { get; set; } = [];
@@ -38,7 +38,7 @@ public sealed class MapEntry
     public List<string> Dependents { get; set; } = [];
 }
 
-/// <summary>Every feature in id order.</summary>
+/// <summary>Every feature in slug order.</summary>
 public sealed class FeatureMap
 {
     public List<MapEntry> Features { get; set; } = [];
@@ -68,8 +68,8 @@ public static class FeatureMaps
         features.Select(u => new Linked(u.Id, u.Slug, u.Name, u.Surfaces, u.DependsOn)).ToList();
 
     /// <summary>The problems with one feature's surfaces.</summary>
-    public static List<string> SurfaceProblems(string id, IReadOnlyList<Surface>? surfaces) =>
-        EngineProcess.Call<List<string>>("surfaceProblems", new { id, surfaces });
+    public static List<string> SurfaceProblems(string slug, IReadOnlyList<Surface>? surfaces) =>
+        EngineProcess.Call<List<string>>("surfaceProblems", new { slug, surfaces });
 
     /// <summary>Checks the features and builds the map; every problem is reported at once.</summary>
     public static FeatureMap Build(IReadOnlyList<Linked> features, IReadOnlyList<string>? removed = null) =>

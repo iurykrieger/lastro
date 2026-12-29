@@ -1,4 +1,4 @@
-// P-avisar-quando-a-revisao-termina as subjects Lastro can prove: the real wait (scripts/wake.mjs) and hooks on a
+// avisar-quando-a-revisao-termina as subjects Lastro can prove: the real wait (scripts/wake.mjs) and hooks on a
 // throwaway repository, with the review written to the proposal's file as the app and the CLI write it, and the review
 // server's reading of the wait. The models are in docs/models/M-wake_*.json.
 import { spawnSync } from "node:child_process";
@@ -11,16 +11,16 @@ import { handle, wait } from "../scripts/lastro-plugin.mjs";
 import { loadWorkspace, yamlOf } from "../scripts/lib.mjs";
 import { keptNotice, recordOwn } from "../scripts/wake.mjs";
 
-const P = "P-change";
+const P = "change";
 const ME = "rita";
 const CLAUDE = { LASTRO_HARNESS: "claude" };
 const STUB = `console.log(JSON.stringify(process.argv[3] ? { status: "status", pending: [] } : { status: "status", proposals: [{ id: "${P}", status: "open" }] }));`;
-const intent = (n, extra = {}) => ({ id: `${P}.I-0${n}`, slug: `x${n}`, name: `Intent number ${n}`, description: `Text ${n}.`, change: "modify", feature: "F-x", provability: "formal", source: { quote: "x" }, replaces: [], status: "proposed", approvals: [], ...extra });
+const intent = (n, extra = {}) => ({ id: `${P}.I0${n}`, slug: `x${n}`, name: `Intent number ${n}`, description: `Text ${n}.`, change: "modify", feature: "x", provability: "formal", source: { quote: "x" }, replaces: [], status: "proposed", approvals: [], ...extra });
 const approved = { status: "approved", approvals: [ME] };
 const decision = (chosen) => ({ id: "D1", slug: "d", name: "Which way", origin: "extraction", question: "Which?", options: [{ label: "One", consequence: "a" }, { label: "Two", consequence: "b" }], recommended: 0, intents: [], ...(chosen === undefined ? {} : { chosen, answeredBy: ME }) });
 const proposal = (extra) => ({
   lastro: "proposal/v1", id: P, slug: "change", name: "Change", description: "x", status: "open", submittedBy: "sam", prose: "x", baseline: "sha256:0", intents: [], decisions: [], threads: [], proofs: [], notPromised: [], supersedes: [],
-  features: [{ feature: "F-x", slug: "x", change: "modify", name: "x", before: "x", after: "y", intents: (extra.intents ?? []).map((i) => i.id) }], policy: { approvals: 1, submitterCanApprove: true }, ...extra,
+  features: [{ feature: "x", slug: "x", change: "modify", name: "x", before: "x", after: "y", intents: (extra.intents ?? []).map((i) => i.id) }], policy: { approvals: 1, submitterCanApprove: true }, ...extra,
 });
 
 async function withRepo(p, f, cli) {
@@ -58,14 +58,14 @@ const ACT = {
   reject: (p) => Object.assign(p.intents[0], { status: "rejected", reviewNote: `Not this (${ME})` }),
   amend: (p) => Object.assign(p.intents[0], { status: "amended", description: "Other text.", reviewNote: `edited (${ME})`, approvals: [ME] }),
   answer: (p) => Object.assign(p.decisions[0], { chosen: 1, answeredBy: ME }),
-  comment: (p) => p.threads.push({ id: "T2", on: `${P}.I-01`, by: ME, resolved: false, comments: [{ by: ME, text: "Why?" }] }),
+  comment: (p) => p.threads.push({ id: "T2", on: `${P}.I1`, by: ME, resolved: false, comments: [{ by: ME, text: "Why?" }] }),
   reply: (p) => p.threads[0].comments.push({ by: ME, text: "Still not clear" }),
 };
-const COMMAND = { approve: "approve I-01", "approve-batch": "approve I-01 I-02", reject: "reject I-01 'Not this'", amend: "amend I-01 'Other text.'", answer: "answer D1 1", comment: "comment I-01 'Why?'", reply: "reply T1 'Still not clear'" };
+const COMMAND = { approve: "approve I1", "approve-batch": "approve I1 I2", reject: "reject I1 'Not this'", amend: "amend I1 'Other text.'", answer: "answer D1 1", comment: "comment I1 'Why?'", reply: "reply T1 'Still not clear'" };
 
 /** One review action, made while the conversation waits or before it stops, by the user in the app or by the agent from the chat. */
 export function wakeAction({ action, last, working, own }) {
-  const base = proposal({ intents: [intent(1), intent(2), intent(3, last ? approved : {})], decisions: [decision(action === "answer" ? undefined : 0)], threads: [{ id: "T1", on: `${P}.I-01`, by: "sam", resolved: true, resolvedBy: "sam", comments: [{ by: "sam", text: "?" }] }] });
+  const base = proposal({ intents: [intent(1), intent(2), intent(3, last ? approved : {})], decisions: [decision(action === "answer" ? undefined : 0)], threads: [{ id: "T1", on: `${P}.I1`, by: "sam", resolved: true, resolvedBy: "sam", comments: [{ by: "sam", text: "?" }] }] });
   // With `last`, everything but what this action settles is settled already.
   if (action === "reply") base.threads[0].resolved = false;
   if (last) base.intents.forEach((i, k) => (action === "answer" || k >= (action === "approve-batch" ? 2 : 1)) && Object.assign(i, approved));
@@ -75,7 +75,7 @@ export function wakeAction({ action, last, working, own }) {
     if (action !== "none") {
       ACT[action](p);
       save(p);
-      if (own) recordOwn(ws, `lastro review ${P} --as ${ME} ${COMMAND[action]} --said "yes, I-01"`);
+      if (own) recordOwn(ws, `lastro review ${P} --as ${ME} ${COMMAND[action]} --said "yes, I1"`);
     }
     notice ??= stop(root, "a", own || action === "none" ? 20 : 5000);
     const text = await notice;
@@ -124,7 +124,7 @@ export function wakeNotice({ answered, approved: approves, amended, rejected, co
     if (approves) Object.assign(p.intents[0], both);
     if (amended) Object.assign(p.intents[1], { status: "amended", description: "Rewritten by the reviewer.", approvals: both.approvals });
     if (rejected) Object.assign(p.intents[2], { status: "rejected", approvals: [], reviewNote: `Out of scope (${ME})` });
-    if (commented) p.threads.push({ id: "T1", on: `${P}.I-04`, by: ME, resolved: false, comments: [{ by: ME, text: "What about returns?" }] });
+    if (commented) p.threads.push({ id: "T1", on: `${P}.I4`, by: ME, resolved: false, comments: [{ by: ME, text: "What about returns?" }] });
     if (answered) Object.assign(p.decisions[0], { chosen: 1, answeredBy: ME });
     // The SDK gives the hash once everything is approved.
     if (!amended && !rejected && !commented && !missing) Object.assign(p, { hash: "sha256:1", status: "approved" });
@@ -134,8 +134,8 @@ export function wakeNotice({ answered, approved: approves, amended, rejected, co
     const t = await text;
     const cited = [[approves, 1], [amended, 2], [rejected, 3], [commented, 4]].filter(([on]) => on);
     return {
-      names: cited.every(([, n]) => t.includes(`I-0${n} "Intent number ${n}"`)) && (!answered || t.includes('D1 "Which way"')),
-      listsApproved: t.includes("- Approved I-01"),
+      names: cited.every(([, n]) => t.includes(`I0${n} "Intent number ${n}"`)) && (!answered || t.includes('D1 "Which way"')),
+      listsApproved: t.includes("- Approved I1"),
       hasAnswer: t.includes(': Two'),
       hasNewText: t.includes("New text: Rewritten by the reviewer."),
       hasReason: t.includes("Reason: Out of scope"),
@@ -156,7 +156,7 @@ const DEAD = spawnSync(process.execPath, ["-e", "0"]).pid;
 export function wakeStatus({ waiter, told }) {
   return withRepo(proposal({ intents: [intent(1)] }), ({ ws }) => {
     const at = new Date().toISOString();
-    const w = waiter === "none" ? {} : { waiter: { session: "a", token: "t", at, pid: waiter === "dead" ? DEAD : process.pid, proposals: [waiter === "other-proposal" ? "P-other" : P] } };
+    const w = waiter === "none" ? {} : { waiter: { session: "a", token: "t", at, pid: waiter === "dead" ? DEAD : process.pid, proposals: [waiter === "other-proposal" ? "other" : P] } };
     writeFileSync(join(ws.dir, "plugin", "wake.json"), JSON.stringify({ ...w, told: told ? { [P]: at } : {} }));
     const s = createReviewApi(ws.dir, { reviewer: { reviewer: ME, source: "env" } }).snapshot().wake[P];
     return { state: s.state, timed: s.at === at };
@@ -174,7 +174,7 @@ export function wakeLater({ why, next }) {
     const woke = (await waited) !== "";
     const env = why === "codex" ? { LASTRO_HARNESS: "codex" } : CLAUDE;
     const open = (session) => handle(next === "open" ? "SessionStart" : "UserPromptSubmit", { cwd: root, session_id: session, prompt: "hi" }, env).hookSpecificOutput?.additionalContext ?? "";
-    const got = [open("b"), open("b"), open("c")].map((c) => c.includes("- Approved I-01"));
+    const got = [open("b"), open("b"), open("c")].map((c) => c.includes("- Approved I1"));
     return { woke, delivered: got[0], times: Math.min(2, got.filter(Boolean).length) };
   });
 }
@@ -185,9 +185,9 @@ const CLI = fileURLToPath(new URL("../../../sdks/typescript/dist/src/cli.js", im
 export function wakeSource({ source }) {
   return withRepo(proposal({ intents: [intent(1), intent(2)] }), async ({ root, ws }) => {
     const text = stop(root, "a", 20_000);
-    if (source === "app") await createReviewApi(ws.dir, { reviewer: { reviewer: ME, source: "env" } }).review(P, ME, { type: "approve", intent: `${P}.I-01` });
-    else spawnSync(process.execPath, [CLI, "review", P, "--as", ME, "approve", "I-01"], { cwd: root });
+    if (source === "app") await createReviewApi(ws.dir, { reviewer: { reviewer: ME, source: "env" } }).review(P, ME, { type: "approve", intent: `${P}.I1` });
+    else spawnSync(process.execPath, [CLI, "review", P, "--as", ME, "approve", "I1"], { cwd: root });
     const code = readFileSync(new URL("../scripts/wake.mjs", import.meta.url), "utf8");
-    return { wakes: (await text).includes("- Approved I-01"), ports: /node:(net|http|https|dgram)|\.listen\(/.test(code) ? 1 : 0 };
+    return { wakes: (await text).includes("- Approved I1"), ports: /node:(net|http|https|dgram)|\.listen\(/.test(code) ? 1 : 0 };
   });
 }

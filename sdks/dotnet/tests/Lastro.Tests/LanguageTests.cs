@@ -35,8 +35,8 @@ public class LanguageTests
     public void LocalizesCliMessages()
     {
         Assert.Equal("a proposta P-099 não existe", Languages.Localize("pt-BR", "no proposal P-099"));
-        Assert.Equal("P-013.I-01 precisa de mais 1 aprovação(ões) de alguém que não seja o autor",
-            Languages.Localize("pt-BR", "P-013.I-01 needs 1 more approval(s) from someone other than the submitter"));
+        Assert.Equal("p-013.I1 precisa de mais 1 aprovação(ões) de alguém que não seja o autor",
+            Languages.Localize("pt-BR", "p-013.I1 needs 1 more approval(s) from someone other than the submitter"));
         Assert.Equal("something new", Languages.Localize("pt-BR", "something new"));
         Assert.Equal("no proposal P-099", Languages.Localize("en-US", "no proposal P-099"));
     }
@@ -70,7 +70,7 @@ public class LanguageTests
 
         var shipping = Path.Combine(Support.RepoRoot, "apps", "docs", "examples", "shipping");
         var answer = JsonNode.Parse(File.ReadAllText(Path.Combine(shipping, "answers", "propose.json")))!;
-        var input = new ProposeInput("P-001", File.ReadAllText(Path.Combine(shipping, "prose.md")), "ana", [], new ProposalPolicy());
+        var input = new ProposeInput("shipping-fee", File.ReadAllText(Path.Combine(shipping, "prose.md")), "ana", [], new ProposalPolicy());
         var p = Proposals.FromExtraction(input, answer);
         p.Language = Languages.Recorded("pt-BR");
         var review = Proposals.Review(p, "ana").ApproveAll();

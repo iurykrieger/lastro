@@ -32,7 +32,7 @@ const examples = {
 };
 const contracts = { big: L.modelContract(big), small: L.modelContract(small) };
 const diff = L.structuralDiff({ a: "int", b: "string", c: "bool" }, { a: "int", b: "number", d: "string" });
-const path = [L.snapshotPath("P-006", "after", "examples-a b.json", { feature: "F-001", intent: "P-006.I-03" }), L.snapshotPath("P-006", "before", "data.json")];
+const path = [L.snapshotPath("p-006", "after", "examples-a b.json", { feature: "missing", intent: "p-006.I3" }), L.snapshotPath("p-006", "before", "data.json")];
 process.stdout.write(JSON.stringify({ maps, examples, contracts, diff, path }));
 `
 
@@ -48,23 +48,23 @@ func TestFeatureMapAndSnapshotsMatchTS(t *testing.T) {
 	}
 	cases := []mapCase{
 		{Features: []lastro.Linked{
-			{ID: "F-003", Slug: "checkout", Name: "Checkout", Surfaces: []lastro.Surface{s("screen", "Checkout", "/checkout"), s("api", "Pay", "POST /pay")}, DependsOn: []string{"F-001", "F-002"}},
-			{ID: "F-001", Slug: "login", Name: "Login", Surfaces: []lastro.Surface{s("route", "Login", "/login")}},
-			{ID: "F-002", Slug: "cart", Name: "Cart", DependsOn: []string{"F-001"}},
-			{ID: "F-004", Slug: "receipt", Name: "Receipt", DependsOn: []string{"F-003"}},
-		}, Removed: []string{}, Changed: []string{"F-001"}},
+			{Slug: "checkout", Name: "Checkout", Surfaces: []lastro.Surface{s("screen", "Checkout", "/checkout"), s("api", "Pay", "POST /pay")}, DependsOn: []string{"login", "cart"}},
+			{Slug: "login", Name: "Login", Surfaces: []lastro.Surface{s("route", "Login", "/login")}},
+			{Slug: "cart", Name: "Cart", DependsOn: []string{"login"}},
+			{Slug: "receipt", Name: "Receipt", DependsOn: []string{"checkout"}},
+		}, Removed: []string{}, Changed: []string{"login"}},
 		{Features: []lastro.Linked{
-			{ID: "F-001", Slug: "a", Name: "A", DependsOn: []string{"F-002"}},
-			{ID: "F-002", Slug: "b", Name: "B", DependsOn: []string{"F-003"}},
-			{ID: "F-003", Slug: "c", Name: "C", DependsOn: []string{"F-002", "F-009"}},
+			{Slug: "a", Name: "A", DependsOn: []string{"b"}},
+			{Slug: "b", Name: "B", DependsOn: []string{"c"}},
+			{Slug: "c", Name: "C", DependsOn: []string{"b", "missing"}},
 		}, Removed: []string{}, Changed: []string{}},
 		{Features: []lastro.Linked{
-			{ID: "F-001", Slug: "a", Name: "A", Surfaces: []lastro.Surface{s("page", "", "")}},
+			{Slug: "a", Name: "A", Surfaces: []lastro.Surface{s("page", "", "")}},
 		}, Removed: []string{}, Changed: []string{}},
 		{Features: []lastro.Linked{
-			{ID: "F-001", Slug: "a", Name: "A", DependsOn: []string{"F-002"}},
-			{ID: "F-002", Slug: "b", Name: "B"},
-		}, Removed: []string{"F-002"}, Changed: []string{"F-002"}},
+			{Slug: "a", Name: "A", DependsOn: []string{"b"}},
+			{Slug: "b", Name: "B"},
+		}, Removed: []string{"b"}, Changed: []string{"b"}},
 		{Features: []lastro.Linked{}, Removed: []string{}, Changed: []string{}},
 	}
 	in, _ := json.Marshal(cases)
@@ -135,7 +135,7 @@ func TestFeatureMapAndSnapshotsMatchTS(t *testing.T) {
 	if g, w := canonOf(t, lastro.StructuralDiff(map[string]string{"a": "int", "b": "string", "c": "bool"}, map[string]string{"a": "int", "b": "number", "d": "string"})), canonOf(t, ts.Diff); g != w {
 		t.Errorf("structural diff:\nTS %s\nGo %s", w, g)
 	}
-	paths := []string{lastro.SnapshotPath("P-006", "after", "examples-a b.json", "F-001", "P-006.I-03"), lastro.SnapshotPath("P-006", "before", "data.json", "", "")}
+	paths := []string{lastro.SnapshotPath("p-006", "after", "examples-a b.json", "missing", "p-006.I3"), lastro.SnapshotPath("p-006", "before", "data.json", "", "")}
 	if canonOf(t, paths) != canonOf(t, ts.Path) {
 		t.Errorf("snapshot paths: TS %v, Go %v", ts.Path, paths)
 	}

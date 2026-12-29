@@ -90,7 +90,7 @@ func TestPieces(t *testing.T) {
 	attempt(pieces, "notation", func() (any, error) { return f.Proof.Render(&f.Model).Text, nil })
 	attempt(pieces, "instructions", func() (any, error) { return lastro.Instructions("derive") })
 	for name, c := range f.Constructs {
-		attempt(notation, name, func() (any, error) { return lastro.RenderProof("P-"+name, "lsl", c.Check, nil, &c.Model).Text, nil })
+		attempt(notation, name, func() (any, error) { return lastro.RenderProof(name, "lsl", c.Check, nil, &c.Model).Text, nil })
 	}
 	seen, err := json.Marshal(map[string]any{"pieces": pieces, "notation": notation})
 	if err != nil {

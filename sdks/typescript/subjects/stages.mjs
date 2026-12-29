@@ -38,20 +38,20 @@ const extraction = (second = "Every other order pays 15.") => ({
 const proof = (intent, slug, requires, ensures, because) => ({ intent, slug, name: slug, description: slug, model: "fee", subject: "fee", kind: "clause", requires, ensures, assumptions: [], inputJson: "", expect: "", because, replaces: [], clauseKind: "", surfaceJson: "", stepsJson: "", actionsJson: "", tolerance: 0 });
 const DERIVE = {
   proofs: [
-    proof("P-001.I-01", "free", j({ op: "ge", args: [{ var: "in.subtotal" }, { const: 10 }] }), FREE, ["Orders of 10 or more", "ship free"]),
-    proof("P-001.I-02", "pays", j({ op: "lt", args: [{ var: "in.subtotal" }, { const: 10 }] }), PAYS, ["Every other order", "pays 15"]),
+    proof("p-001.I1", "free", j({ op: "ge", args: [{ var: "in.subtotal" }, { const: 10 }] }), FREE, ["Orders of 10 or more", "ship free"]),
+    proof("p-001.I2", "pays", j({ op: "lt", args: [{ var: "in.subtotal" }, { const: 10 }] }), PAYS, ["Every other order", "pays 15"]),
   ],
   decisions: [],
 };
 const RAISING = {
   proofs: [DERIVE.proofs[0]],
-  decisions: [{ slug: "members", name: "Members", question: "Do members pay too?", options: [{ label: "Yes", consequence: "a" }, { label: "No", consequence: "b" }], recommended: 0, intents: ["P-001.I-02"], breaks: "" }],
+  decisions: [{ slug: "members", name: "Members", question: "Do members pay too?", options: [{ label: "Yes", consequence: "a" }, { label: "No", consequence: "b" }], recommended: 0, intents: ["p-001.I2"], breaks: "" }],
 };
 const ask = (extract, derive) => async (req) => structuredClone(req.step === "extract" ? extract : derive);
 const right = ({ subtotal }) => ({ fee: subtotal >= 10 ? 0 : 15 });
 const wrong = ({ subtotal }) => ({ fee: subtotal > 10 ? 0 : 15 });
 
-const extracted = () => extractProposal(ask(extraction(), DERIVE), { id: "P-001", prose: PROSE, submittedBy: "ana", features: [], policy });
+const extracted = () => extractProposal(ask(extraction(), DERIVE), { slug: "p-001", prose: PROSE, submittedBy: "ana", features: [], policy });
 const approved = async () => approveProposal(reviewProposal(await extracted(), "ana").approveAll().done(), []);
 const derived = async (derive = DERIVE) => deriveProofs(ask(extraction(), derive), await approved(), [], setup);
 const run = async (p, subject) => (await proveProposal(p, [], { subjects: { fee: subject }, models })).proposal;
@@ -60,9 +60,9 @@ const run = async (p, subject) => (await proveProposal(p, [], { subjects: { fee:
 async function reach(reached, reviewed, ran) {
   switch (reached) {
     case "open":
-      return reviewed ? reviewProposal(await extracted(), "ana").approve("P-001.I-01").done() : await extracted();
+      return reviewed ? reviewProposal(await extracted(), "ana").approve("p-001.I1").done() : await extracted();
     case "changes-requested":
-      return reviewProposal(await extracted(), "ana").amend("P-001.I-02", "Every other order pays 15 at checkout.").done();
+      return reviewProposal(await extracted(), "ana").amend("p-001.I2", "Every other order pays 15 at checkout.").done();
     case "approved":
       return approved();
     case "proving":
@@ -74,7 +74,7 @@ async function reach(reached, reviewed, ran) {
   }
 }
 
-// I-01, I-02, I-04: the stage of a proposal at each status, closed or not; the status itself does not change.
+// I1, I2, I4: the stage of a proposal at each status, closed or not; the status itself does not change.
 export async function proposalStageOf({ reached, reviewed, ran, closed }) {
   const open = await reach(reached, reviewed, ran);
   const p = closed ? { ...open, status: "closed" } : open;
@@ -84,13 +84,13 @@ export async function proposalStageOf({ reached, reviewed, ran, closed }) {
   return { stage: s.stage, outcome: s.outcome ?? "none", closed: s.closed, statusKept: JSON.stringify(p) === before && p.status === (closed ? "closed" : open.status), sameAsOpen: s.stage === o.stage && (s.outcome ?? "") === (o.outcome ?? "") };
 }
 
-// I-03: intents sent back to review by a re-extraction or a derivation move the proposal back to In review, and the
+// I3: intents sent back to review by a re-extraction or a derivation move the proposal back to In review, and the
 // stage log marks the step back.
 export async function stageStepBack({ from, via }) {
   const p = from === "testing" ? await run(await derived(), wrong) : await approved();
   let next;
   if (via === "re-extraction") {
-    const fresh = await extractProposal(ask(extraction("Every other order pays 15 at checkout."), DERIVE), { id: "P-001", prose: PROSE, submittedBy: "ana", features: [], policy, previous: p });
+    const fresh = await extractProposal(ask(extraction("Every other order pays 15 at checkout."), DERIVE), { slug: "p-001", prose: PROSE, submittedBy: "ana", features: [], policy, previous: p });
     next = carryProposalReview(p, fresh);
   } else next = await deriveProofs(ask(extraction(), RAISING), p, [], setup);
   const record = stageRecord(p, next, "T");
@@ -102,7 +102,7 @@ const FIXTURE = join(SDK, "test", "stages.fixture.json");
 const fixture = () => JSON.parse(readFileSync(FIXTURE, "utf8"));
 const CASE_OF = { proposed: 0, "in-review": 1, implementing: 4, testing: 6, done: 8 };
 
-// I-04: TypeScript gives every fixture case its stage, line and records; the Go and .NET tests check the same fixture.
+// I4: TypeScript gives every fixture case its stage, line and records; the Go and .NET tests check the same fixture.
 export function stageSdks({ sdk, at }) {
   const fx = fixture();
   if (sdk === "typescript") {
@@ -115,7 +115,7 @@ export function stageSdks({ sdk, at }) {
   return { agrees: text.includes("stages.fixture.json") && call.test(text) };
 }
 
-// I-05: `lastro status` shows each proposal's stage next to its status, in the list and for one proposal.
+// I5: `lastro status` shows each proposal's stage next to its status, in the list and for one proposal.
 export async function statusStage({ stage, one }) {
   const root = mkdtempSync(join(tmpdir(), "lastro-stage-"));
   const lastro = join(root, ".lastro");
@@ -123,8 +123,8 @@ export async function statusStage({ stage, one }) {
     await main(["init", "--dir", lastro]);
     const p = fixture().cases[CASE_OF[stage]].proposal;
     mkdirSync(join(lastro, "proposals"), { recursive: true });
-    writeFileSync(join(lastro, "proposals", `${p.id}.json`), JSON.stringify(p));
-    const r = await main(one ? ["status", p.id, "--dir", lastro] : ["status", "--dir", lastro]);
+    writeFileSync(join(lastro, "proposals", `${p.slug}.json`), JSON.stringify(p));
+    const r = await main(one ? ["status", p.slug, "--dir", lastro] : ["status", "--dir", lastro]);
     const entry = one ? r.body.proposal : r.body.proposals?.[0];
     return { shows: entry?.status === p.status && entry?.stage?.stage === stage };
   } finally {
@@ -132,7 +132,7 @@ export async function statusStage({ stage, one }) {
   }
 }
 
-// I-06..I-09: the UI tests that keep the graph, its selection, the list and the boards exist.
+// I6..I9: the UI tests that keep the graph, its selection, the list and the boards exist.
 const REVIEW_SPEC = join(REPO, "apps", "review", "e2e", "review.spec.ts");
 const TESTS = {
   graph: [REVIEW_SPEC, /test\("the proposal page draws its stages: done filled, the current one highlighted, later ones empty"/],
@@ -152,20 +152,20 @@ export function stageUiTests({ test }) {
 // P-021: the stages as a vertical checklist in the review card
 // ---------------------------------------------------------------------------
 
-// I-02: how a stage and the line below it look, from the real kit module (no JSX, so Node loads it as is).
+// I2: how a stage and the line below it look, from the real kit module (no JSX, so Node loads it as is).
 const LOOK = await import(pathToFileURL(join(REPO, "packages", "ui", "src", "lib", "stage-look.ts")).href);
 export function stageLook({ state, next, closed }) {
   const last = next === "none";
   return { look: LOOK.lookOf(state, last, closed), line: LOOK.lineBelow(last ? undefined : next) };
 }
 
-// I-01..I-05: the review app's Playwright tests that keep the checklist exist.
+// I1..I5: the review app's Playwright tests that keep the checklist exist.
 const CHECKLIST_TESTS = {
   checklist: /test\("the review card lists the stages vertically, joined by a line: passed green, running yellow, not started gray"[\s\S]*?getByTestId\("review-box"\)\.getByTestId\("stage-steps"\)[\s\S]*?\.react-flow/,
   colors: /expect\(await looks\(page\)\)\.toEqual\(\["passed", "passed", "passed", "running", "waiting"\]\)[\s\S]*?expect\(await lines\(page\)\)\.toEqual\(\["true", "true", "true", "false"\]\)/,
   "review-checks": /toContainText\("2 of 2 intents settled"\)[\s\S]*?toContainText\("Every decision answered"\)/,
   "sent-back": /node\(page, "in-review"\)\.getByTestId\("stage-back"\)\)\.toHaveText\(\/\^Sent back from Testing on/,
-  dots: /row\("P-003"\)\.locator\('\[data-look="running"\]'\)\)\.toHaveAttribute\("data-stage", "testing"\)/,
+  dots: /row\("p-003"\)\.locator\('\[data-look="running"\]'\)\)\.toHaveAttribute\("data-stage", "testing"\)/,
 };
 export function stageChecklistTests({ test }) {
   return { present: existsSync(REVIEW_SPEC) && CHECKLIST_TESTS[test].test(readFileSync(REVIEW_SPEC, "utf8")) };

@@ -1,5 +1,5 @@
 export type IntentRow = {
-  /** The id inside its proposal: "I-03". */
+  /** The id inside its proposal: "I3". */
   id: string
   /** Every feature it adds, changes or removes, the first one first. */
   features: string[]
@@ -26,7 +26,7 @@ export type ProofRow = {
 export type Phase = 'none' | 'no-proposal' | 'review-pending' | 'needs-proofs' | 'implementing' | 'running' | 'failed' | 'passed'
 
 export type Board = {
-  /** "P-001 Shipping fee at checkout". */
+  /** "shipping-fee Shipping fee at checkout". */
   title: string
   phase: Phase
   intents: IntentRow[]
@@ -37,7 +37,7 @@ export type Board = {
   regressions: string[]
   /** Runs of the code under proof in the run under way (from the `progress` events). */
   runs: number
-  /** The proposal's stage (P-017): the SDK's last record in <id>-<slug>.stages.jsonl, else read from the phase. */
+  /** The proposal's stage (P-017): the SDK's last record in <slug>.stages.jsonl, else read from the phase. */
   stage?: Stage
   error?: string
   /** The project's language (`.lastro.yaml` `language`) when Lastro ships it and it is not en-US: the labels follow it. */

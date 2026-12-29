@@ -64,30 +64,30 @@ const docsDir = join(root, "docs");
 const models = Object.fromEntries(readdirSync(join(docsDir, "models")).map((f) => JSON.parse(readFileSync(join(docsDir, "models", f), "utf8"))).map((m) => [m.name, m]));
 const labeled = { name: "shipping", inputs: { subtotal: { type: "int", min: 0, max: 200, label: 'order "subtotal"' }, member: { type: "bool" }, tier: { type: "enum", values: ["gold", "basic"] } }, outputs: { fee: { type: "int", min: 0, max: 50, label: "fee" } } };
 const extra = [
-  { id: "X-1", slug: "x", name: "", description: "", model: "shipping", subject: "s", feature: "F-1", status: "passed", check: { kind: "clause", requires: { op: "and", args: [{ op: "not", args: [{ var: "in.member" }] }, { op: "lt", args: [{ var: "in.subtotal" }, { const: 100.5 }] }] }, ensures: { op: "eq", args: [{ var: "out.fee" }, { op: "sub", args: [{ op: "sub", args: [{ var: "in.subtotal" }, { const: 1 }] }, { op: "mul", args: [{ const: 2 }, { op: "add", args: [{ const: 1 }, { const: 2 }] }] }] }] }, assumptions: [] }, because: ["not  a member", "under 100", "the fee is computed"] },
-  { id: "X-2", slug: "y", name: "", description: "", model: "shipping", subject: "s", feature: "F-1", status: "passed", check: { kind: "scenario", input: { tier: "gold", subtotal: 120, member: false }, expect: { op: "in", args: [{ var: "in.tier" }, { const: "gold" }, { const: "basic" }] } }, because: ["gold ships"] },
-  { id: "X-3", slug: "z", name: "", description: "", model: "shipping", subject: "s", feature: "F-1", status: "passed", check: { kind: "clause", requires: { op: "and", args: [{ op: "or", args: [{ var: "in.member" }, { op: "ge", args: [{ var: "in.subtotal" }, { const: 100 }] }] }, { op: "implies", args: [{ var: "in.member" }, { op: "lt", args: [{ var: "in.subtotal" }, { const: 5 }] }] }] }, ensures: { op: "and", args: [{ op: "ge", args: [{ var: "out.fee" }, { const: 0 }] }, { op: "eq", args: [{ var: "out.fee" }, { op: "ite", args: [{ var: "in.member" }, { const: 0 }, { const: 15 }] }] }] }, assumptions: [] } },
-  { id: "X-4", slug: "w", name: "", description: "", model: "shipping", subject: "s", feature: "F-1", status: "passed", check: { kind: "machine", clause: "step", requires: { op: "eq", args: [{ var: "in.event" }, { const: "pay" }] }, ensures: { op: "and", args: [{ op: "ge", args: [{ var: "out.fee" }, { const: 0 }] }, { op: "or", args: [{ var: "in.member" }, { var: "out.paid" }] }] } }, because: ["paying", "never negative", "members or paid"] },
-  { id: "X-5", slug: "w", name: "", description: "", model: "shipping", subject: "s", feature: "F-1", status: "passed", check: { kind: "driven", surface: { kind: "screen", locator: "/cart \"main\"" }, steps: [{ input: { click: "pay", qty: 2 }, expect: { total: 2.5, banner: null, items: [1, "a"] } }, { input: {}, expect: { done: true } }], tolerance: 0.25 }, because: ["pays", "done"] },
-  { id: "X-6", slug: "w", name: "", description: "", model: "shipping", subject: "s", feature: "F-1", status: "passed", check: { kind: "property", surface: { kind: "api", locator: "POST /cart" }, actions: [{ type: "add", qty: 1 }, { b: 2, a: { z: 1, y: [true] } }], invariant: { op: "and", args: [{ op: "ge", args: [{ var: "out.fee" }, { const: 0 }] }, { op: "le", args: [{ var: "out.fee" }, { const: 50 }] }] } } },
+  { id: "X-1", slug: "x", name: "", description: "", model: "shipping", subject: "s", feature: "x", status: "passed", check: { kind: "clause", requires: { op: "and", args: [{ op: "not", args: [{ var: "in.member" }] }, { op: "lt", args: [{ var: "in.subtotal" }, { const: 100.5 }] }] }, ensures: { op: "eq", args: [{ var: "out.fee" }, { op: "sub", args: [{ op: "sub", args: [{ var: "in.subtotal" }, { const: 1 }] }, { op: "mul", args: [{ const: 2 }, { op: "add", args: [{ const: 1 }, { const: 2 }] }] }] }] }, assumptions: [] }, because: ["not  a member", "under 100", "the fee is computed"] },
+  { id: "X-2", slug: "y", name: "", description: "", model: "shipping", subject: "s", feature: "x", status: "passed", check: { kind: "scenario", input: { tier: "gold", subtotal: 120, member: false }, expect: { op: "in", args: [{ var: "in.tier" }, { const: "gold" }, { const: "basic" }] } }, because: ["gold ships"] },
+  { id: "X-3", slug: "z", name: "", description: "", model: "shipping", subject: "s", feature: "x", status: "passed", check: { kind: "clause", requires: { op: "and", args: [{ op: "or", args: [{ var: "in.member" }, { op: "ge", args: [{ var: "in.subtotal" }, { const: 100 }] }] }, { op: "implies", args: [{ var: "in.member" }, { op: "lt", args: [{ var: "in.subtotal" }, { const: 5 }] }] }] }, ensures: { op: "and", args: [{ op: "ge", args: [{ var: "out.fee" }, { const: 0 }] }, { op: "eq", args: [{ var: "out.fee" }, { op: "ite", args: [{ var: "in.member" }, { const: 0 }, { const: 15 }] }] }] }, assumptions: [] } },
+  { id: "X-4", slug: "w", name: "", description: "", model: "shipping", subject: "s", feature: "x", status: "passed", check: { kind: "machine", clause: "step", requires: { op: "eq", args: [{ var: "in.event" }, { const: "pay" }] }, ensures: { op: "and", args: [{ op: "ge", args: [{ var: "out.fee" }, { const: 0 }] }, { op: "or", args: [{ var: "in.member" }, { var: "out.paid" }] }] } }, because: ["paying", "never negative", "members or paid"] },
+  { id: "X-5", slug: "w", name: "", description: "", model: "shipping", subject: "s", feature: "x", status: "passed", check: { kind: "driven", surface: { kind: "screen", locator: "/cart \"main\"" }, steps: [{ input: { click: "pay", qty: 2 }, expect: { total: 2.5, banner: null, items: [1, "a"] } }, { input: {}, expect: { done: true } }], tolerance: 0.25 }, because: ["pays", "done"] },
+  { id: "X-6", slug: "w", name: "", description: "", model: "shipping", subject: "s", feature: "x", status: "passed", check: { kind: "property", surface: { kind: "api", locator: "POST /cart" }, actions: [{ type: "add", qty: 1 }, { b: 2, a: { z: 1, y: [true] } }], invariant: { op: "and", args: [{ op: "ge", args: [{ var: "out.fee" }, { const: 0 }] }, { op: "le", args: [{ var: "out.fee" }, { const: 50 }] }] } } },
 ];
 const repoProofs = readdirSync(join(docsDir, "features")).filter((d) => d !== "index.json").flatMap((d) => {
   const dir = join(docsDir, "features", d, "proofs");
   if (!existsSync(dir)) return [];
-  const feature = `F-${d}`;
+  const feature = `${d}`;
   return readdirSync(dir).filter((f) => f.endsWith(".json")).map((f) => ({ ...JSON.parse(readFileSync(join(dir, f), "utf8")), feature }));
 });
 out.notation = {
   labeled,
   proofs: [...repoProofs.map((p) => ({ proof: p, model: models[p.model], text: sdk.renderProof(p, models[p.model]).text, lines: sdk.renderProof(p, models[p.model]).lines })),
            ...extra.map((p) => ({ proof: p, labeled: true, text: sdk.renderProof(p, labeled).text, lines: sdk.renderProof(p, labeled).lines }))],
-  quotes: sdk.quoteProofsUserPrompt(sdk.quoteTargets([{ id: "F-1", slug: "x", name: "x", description: "Gold members never pay.", proofs: extra.map(({ because, ...p }) => p), history: [] }], [])),
+  quotes: sdk.quoteProofsUserPrompt(sdk.quoteTargets([{ id: "F1", slug: "x", name: "x", description: "Gold members never pay.", proofs: extra.map(({ because, ...p }) => p), history: [] }], [])),
 };
 
 // P-024: an intent's sentence of its feature is under the proposal's hash (D5), and the demonstrate handoff (D1).
 {
   const after = "Orders of 150 or more and members ship free; every other order pays 15.";
-  const features = [{ id: "F-001", slug: "charge-shipping", name: "Charge shipping", description: "Orders of 100 or more and members ship free; every other order pays 15.", proofs: [], history: ["P-001"] }];
+  const features = [{ id: "F1", slug: "charge-shipping", name: "Charge shipping", description: "Orders of 100 or more and members ship free; every other order pays 15.", proofs: [], history: ["p-001"] }];
   const answer = {
     name: "Raise the threshold", slug: "raise-threshold", description: "",
     intents: [
@@ -97,10 +97,10 @@ out.notation = {
     features: [{ slug: "charge-shipping", change: "modify", name: "Charge shipping", after }],
     decisions: [], notPromised: [],
   };
-  const input = { id: "P-002", prose: "Orders of 150 or more ship free. Members ship free.", submittedBy: "ana", features, policy: { approvals: 1, submitterCanApprove: true } };
+  const input = { slug: "p-002", prose: "Orders of 150 or more ship free. Members ship free.", submittedBy: "ana", features, policy: { approvals: 1, submitterCanApprove: true } };
   const approved = sdk.approveProposal(sdk.reviewProposal(sdk.proposalFromExtraction(input, answer), "ana").approveAll().done(), features);
-  const empty = { proposal: "P-002", demonstrations: [] };
-  const built = { proposal: "P-002", demonstrations: approved.intents.map((i) => ({ intent: i.id, feature: i.feature, kind: "examples", title: "t", status: "built", before: [], after: [], rows: [{ input: "a", before: "b", after: "c", changed: true }], tools: [], steps: [] })) };
+  const empty = { proposal: "p-002", demonstrations: [] };
+  const built = { proposal: "p-002", demonstrations: approved.intents.map((i) => ({ intent: i.id, feature: i.feature, kind: "examples", title: "t", status: "built", before: [], after: [], rows: [{ input: "a", before: "b", after: "c", changed: true }], tools: [], steps: [] })) };
   const setup = { tools: [{ id: "code", name: "Reading the code", status: "ready", note: "" }] };
   const request = (set, s, task) => {
     const user = sdk.demonstrateUserPrompt(approved, sdk.demonstrateTargets(approved, set), s, task);
@@ -116,7 +116,7 @@ out.notation = {
 // P-025: intent kinds are under the hash, Amend edits them, and demonstrate hands over kinds, required types and guides.
 {
   const after = "Orders of 150 or more and members ship free; every other order pays 15.";
-  const features = [{ id: "F-001", slug: "charge-shipping", name: "Charge shipping", description: "Orders of 100 or more and members ship free; every other order pays 15.", proofs: [], history: ["P-001"] }];
+  const features = [{ id: "F1", slug: "charge-shipping", name: "Charge shipping", description: "Orders of 100 or more and members ship free; every other order pays 15.", proofs: [], history: ["p-001"] }];
   const answer = {
     name: "Raise the threshold", slug: "raise-threshold", description: "",
     intents: [
@@ -126,20 +126,20 @@ out.notation = {
     features: [{ slug: "charge-shipping", change: "modify", name: "Charge shipping", after }],
     decisions: [], notPromised: [],
   };
-  const input = { id: "P-003", prose: "Orders of 150 or more ship free. Members ship free.", submittedBy: "ana", features, policy: { approvals: 1, submitterCanApprove: true } };
+  const input = { slug: "p-003", prose: "Orders of 150 or more ship free. Members ship free.", submittedBy: "ana", features, policy: { approvals: 1, submitterCanApprove: true } };
   const extracted = sdk.proposalFromExtraction(input, answer);
   const approved = sdk.approveProposal(sdk.reviewProposal(extracted, "ana").approveAll().done(), features);
-  const amended = sdk.reviewProposal(approved, "bia").amend("I-01", "Orders of 150 or more ship free.", { kinds: ["flow", "logic"] }).done();
+  const amended = sdk.reviewProposal(approved, "bia").amend("I1", "Orders of 150 or more ship free.", { kinds: ["flow", "logic"] }).done();
   const refusals = [];
   for (const bad of [[], ["ui", "pixels"]]) {
     try { sdk.proposalFromExtraction(input, { ...answer, intents: [{ ...answer.intents[0], kinds: bad }, answer.intents[1]] }); } catch (e) { refusals.push(e.message); }
   }
   const guides = { "docs/demonstrations/screenshot.md": "# Screenshot\nPlaywright.", "docs/demonstrations/data.md": "# Data\nJSON." };
   const read = (path) => guides[path];
-  const shot = (i, kind, status = "built") => ({ intent: i, feature: "F-001", kind, title: "t", status, before: [], after: [], rows: [{ input: "a", before: "b", after: "c", changed: true }], tools: [], steps: status === "failed" ? [{ step: "s", ok: false }] : [] });
-  const empty = { proposal: "P-003", demonstrations: [] };
-  const partial = { proposal: "P-003", demonstrations: [shot("P-003.I-01", "examples"), shot("P-003.I-02", "data"), shot("P-003.I-02", "terminal")] };
-  const full = { proposal: "P-003", demonstrations: [...partial.demonstrations, shot("P-003.I-01", "screenshot")] };
+  const shot = (i, kind, status = "built") => ({ intent: i, feature: "charge-shipping", kind, title: "t", status, before: [], after: [], rows: [{ input: "a", before: "b", after: "c", changed: true }], tools: [], steps: status === "failed" ? [{ step: "s", ok: false }] : [] });
+  const empty = { proposal: "p-003", demonstrations: [] };
+  const partial = { proposal: "p-003", demonstrations: [shot("p-003.I1", "examples"), shot("p-003.I2", "data"), shot("p-003.I2", "terminal")] };
+  const full = { proposal: "p-003", demonstrations: [...partial.demonstrations, shot("p-003.I1", "screenshot")] };
   const request = (set, task) => {
     const targets = sdk.demonstrateTargets(approved, set);
     const g = sdk.demonstrationGuides(targets, "docs/demonstrations/", read);
@@ -147,7 +147,7 @@ out.notation = {
     return { set, task, targets: targets.length, user };
   };
   let refused = "";
-  try { sdk.checkDemonstrations(approved, sdk.demonstrateTargets(approved, empty), { demonstrations: [shot("I-01", "examples"), shot("I-02", "data"), shot("I-02", "terminal", "failed")], tools: [] }); } catch (e) { refused = e.message; }
+  try { sdk.checkDemonstrations(approved, sdk.demonstrateTargets(approved, empty), { demonstrations: [shot("I1", "examples"), shot("I2", "data"), shot("I2", "terminal", "failed")], tools: [] }); } catch (e) { refused = e.message; }
   out.p025 = {
     input, answer, approved, amended, refusals, refused, guides,
     reextract: sdk.proposeUserPrompt(input.prose, features, approved),

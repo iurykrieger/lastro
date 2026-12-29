@@ -178,10 +178,10 @@ public static partial class Proposals
             var request = new
             {
                 model = models[pair.Model], proofs = proofs.Select(x => x.Proof),
-                drawn = proofs.Where(x => draw && x.Role == "proposal" && x.Proof.Check.Kind == "machine").Select(x => x.Proof.Id), options = Engine.OptionsOf(o.Verify),
+                drawn = proofs.Where(x => draw && x.Role == "proposal" && x.Proof.Check.Kind == "machine").Select(x => x.Proof.Slug), options = Engine.OptionsOf(o.Verify),
             };
             var r = await EngineProcess.RunAsync<PairRun>("pair", request, o.Subjects[pair.Subject]).ConfigureAwait(false);
-            foreach (var x in r.Outcomes) Keep(pair.Proofs[proofs.FindIndex(p => p.Proof.Id == (string)x["proof"]!)], x);
+            foreach (var x in r.Outcomes) Keep(pair.Proofs[proofs.FindIndex(p => p.Proof.Slug == (string)x["proof"]!)], x);
             if (r.Chart is not null) charts.TryAdd(pair.Model, r.Chart);
         }
         return ([.. outcomes], charts);

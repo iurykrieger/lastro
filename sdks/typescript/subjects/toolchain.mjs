@@ -1,5 +1,5 @@
-// Running the Go and .NET toolchains from subjects (P-parity-proofs-say-why-they-did-not-run). A toolchain missing on
-// this machine throws the setup error (named LastroSetupError, P-aplicar-com-regressoes-de-ambiente), so the run reports
+// Running the Go and .NET toolchains from subjects (parity-proofs-say-why-they-did-not-run). A toolchain missing on
+// this machine throws the setup error (named LastroSetupError, aplicar-com-regressoes-de-ambiente), so the run reports
 // the proof as not run here; any other failure throws the command and its output, so no build error is swallowed.
 import { spawnSync } from "node:child_process";
 import { existsSync, mkdtempSync, readFileSync, readdirSync } from "node:fs";
@@ -79,7 +79,7 @@ export function otherCli(cli) {
   return [dotnet, [dll]];
 }
 
-// I-01, I-02: a tool that is not on PATH, and one that starts and exits with an error.
+// I1, I2: a tool that is not on PATH, and one that starts and exits with an error.
 const MISSING = "lastro-no-such-tool";
 export function toolErrors({ failure }) {
   const [cmd, args] =

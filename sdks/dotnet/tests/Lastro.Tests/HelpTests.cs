@@ -3,7 +3,7 @@ using static Lastro.Tests.Support;
 
 namespace Lastro.Tests;
 
-/// <summary>P-cli-help: --help and -h print the usage, exit 0 and change nothing, as in the TS and Go CLIs.</summary>
+/// <summary>cli-help: --help and -h print the usage, exit 0 and change nothing, as in the TS and Go CLIs.</summary>
 public class HelpTests
 {
     private static string[] Tree(string dir) =>
@@ -23,7 +23,7 @@ public class HelpTests
             Assert.Equal("help", all["status"]!.GetValue<string>());
             Assert.Contains("--help, -h", all["usage"]!.GetValue<string>());
             Assert.Null(all["command"]);
-            foreach (var argv in new[] { new[] { "apply", flag, "P-1" }, [flag, "apply", "P-1"], ["apply", "P-1", flag] })
+            foreach (var argv in new[] { new[] { "apply", flag, "p-1" }, [flag, "apply", "p-1"], ["apply", "p-1", flag] })
             {
                 var (c, r) = await LastroCli([.. argv, "--dir", dir]);
                 Assert.Equal(0, c);

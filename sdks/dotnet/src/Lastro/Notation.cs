@@ -45,8 +45,8 @@ public static class Notation
         EngineProcess.Call<string>("scenarioLine", c.Input, c.Expect, model);
 
     /// <summary>Render one proof in the readable notation.</summary>
-    public static RenderedProof Render(string id, string modelName, ProofCheck check, IReadOnlyList<string>? because, Model? model) =>
-        EngineProcess.Call<RenderedProof>("renderProof", new { id, model = modelName, check, because }, model);
+    public static RenderedProof Render(string slug, string modelName, ProofCheck check, IReadOnlyList<string>? because, Model? model) =>
+        EngineProcess.Call<RenderedProof>("renderProof", new { slug, model = modelName, check, because }, model);
 
     /// <summary>Render a proof entry in the readable notation.</summary>
     public static RenderedProof Render(ProofEntry p, Model? model) =>

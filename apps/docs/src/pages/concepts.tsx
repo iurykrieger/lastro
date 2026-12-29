@@ -22,10 +22,10 @@ export function ConceptPipeline() {
         head={["Stage", "Takes", "Returns", "CLI"]}
         rows={[
           ["Propose", "prose and the current features", "a proposal: intents that add, change or remove features, and decisions", <C>lastro propose prose.md</C>],
-          ["Review", "the proposal, a reviewer name", "the proposal, with verdicts; approved under a hash once nothing is pending", <C>lastro review P-shipping-fee --as ana …</C>],
-          ["Derive", "an approved proposal", "proofs for the approved intents, or decisions when they contradict", <C>lastro derive P-shipping-fee</C>],
-          ["Prove", "the proofs, the features' proofs and the code", "a verdict per proof, regressions, a summary and feedback", <C>lastro prove P-shipping-fee ./code.js</C>],
-          ["Apply", "a proved proposal", "the features with their new descriptions and proofs", <C>lastro apply P-shipping-fee</C>],
+          ["Review", "the proposal, a reviewer name", "the proposal, with verdicts; approved under a hash once nothing is pending", <C>lastro review shipping-fee --as ana …</C>],
+          ["Derive", "an approved proposal", "proofs for the approved intents, or decisions when they contradict", <C>lastro derive shipping-fee</C>],
+          ["Prove", "the proofs, the features' proofs and the code", "a verdict per proof, regressions, a summary and feedback", <C>lastro prove shipping-fee ./code.js</C>],
+          ["Apply", "a proved proposal", "the features with their new descriptions and proofs", <C>lastro apply shipping-fee</C>],
         ]}
       />
       <P>
@@ -63,11 +63,11 @@ export function ConceptPipeline() {
         lang="text"
         title="the loop, outside Lastro"
         code={`while true; do
-  your-agent "implement the approved intents of P-shipping-fee"   # Claude Code, Codex, a person…
-  lastro prove P-shipping-fee ./decide.js && break                # exit 0: every proof passes
-  lastro feedback P-shipping-fee                                  # failures + counterexamples → back to the agent
+  your-agent "implement the approved intents of shipping-fee"   # Claude Code, Codex, a person…
+  lastro prove shipping-fee ./decide.js && break                # exit 0: every proof passes
+  lastro feedback shipping-fee                                  # failures + counterexamples → back to the agent
 done
-lastro apply P-shipping-fee                                       # the proofs join their features`}
+lastro apply shipping-fee                                       # the proofs join their features`}
       />
       <Callout kind="note" title="Harness-agnostic by design">
         Nothing in the SDKs depends on a specific agent product. New surfaces (an MCP server, an IDE panel, a CI step) wrap <C>createLastro</C> or call the CLI.
@@ -81,14 +81,14 @@ lastro apply P-shipping-fee                                       # the proofs j
 // ---------------------------------------------------------------------------
 
 const PROPOSAL_INTENT = `{
-  "id": "P-free-from-80.I-01",
+  "id": "free-from-80.I1",
   "change": "modify",
-  "feature": "F-charge-shipping",
+  "feature": "charge-shipping",
   "name": "Free shipping from 80",
   "description": "An order with a subtotal of 80 or more pays no shipping.",
   "provability": "formal",
   "source": { "quote": "Lower the free-shipping threshold to 80.", "start": 0, "end": 40 },
-  "replaces": [{ "proof": "P-free-from-100.F-charge-shipping", "reason": "The threshold moves from 100 to 80." }],
+  "replaces": [{ "proof": "free-from-100", "reason": "The threshold moves from 100 to 80." }],
   "status": "approved",
   "approvals": ["ana"]
 }`;
@@ -103,28 +103,34 @@ export function ConceptProposals() {
       </Lead>
 
       <H2>Four entities</H2>
-      <P>Every entity has an <C>id</C>, a stable kebab-case <C>slug</C>, a <C>name</C> and a <C>description</C>.</P>
+      <P>Every entity has a stable kebab-case <C>slug</C>, a <C>name</C>, a <C>description</C> and an <C>id</C>, a short number to cite it by.</P>
       <DataTable
-        head={["Entity", "Id", "Where it lives", "What it is"]}
+        head={["Entity", "Id", "Slug", "Where it lives", "What it is"]}
         rows={[
-          ["Feature", <C>F-charge-shipping</C>, <><C>docs/features/charge-shipping/F-charge-shipping.json</C>, its links in <C>docs/features/index.json</C></>, "One behavior of the application, described as the code implements it, with the proofs that guard it."],
-          ["Proposal", <C>P-shipping-fee</C>, <><C>docs/proposals/P-shipping-fee.md</C> (its text, versioned); while open, <C>.lastro/proposals/P-shipping-fee.json</C> on the machine working on it</>, "One change: its prose, the intents extracted from it, decisions, review threads and proofs."],
-          ["Intent", <C>P-shipping-fee.I-01</C>, "inside its proposal", "One decision of the change, in natural language, with every feature it adds, modifies or removes. People approve, amend or reject it once."],
-          ["Proof", <C>P-free-from-100.F-charge-shipping</C>, <>in its proposal, then, from <C>apply</C>, its feature's <C>proofs/P-free-from-100.F-charge-shipping.json</C></>, <>A clause or a scenario derived from one approved intent, or straight from an established feature. Once it passes, it is a regression test of its feature.</>],
+          ["Feature", <C>F81</C>, <C>charge-shipping</C>, <><C>docs/features/charge-shipping/charge-shipping.json</C>, its links in <C>docs/features/index.json</C></>, "One behavior of the application, described as the code implements it, with the proofs that guard it."],
+          ["Proposal", <C>P12</C>, <C>shipping-fee</C>, <><C>docs/proposals/shipping-fee.md</C> (its text, versioned); while open, <C>.lastro/proposals/shipping-fee.json</C> on the machine working on it</>, "One change: its prose, the intents extracted from it, decisions, review threads and proofs."],
+          ["Intent", <><C>I1</C>, or <C>P12.I1</C> outside it</>, <C>free-over-100</C>, "inside its proposal", "One decision of the change, in natural language, with every feature it adds, modifies or removes. People approve, amend or reject it once."],
+          ["Proof", <C>PRF412</C>, <C>free-from-100</C>, <>in its proposal, then, from <C>apply</C>, its feature's <C>proofs/free-from-100.json</C></>, <>A clause or a scenario derived from one approved intent, or straight from an established feature. Once it passes, it is a regression test of its feature.</>],
         ]}
       />
       <P>
-        Each id is its kind and its slug, and a slug is unique among things of its kind (a proof's within its feature). A proof keeps the id it was born with, so a
-        feature's history reads straight from its proofs.
+        The slug names the files, the folders, the proposal's branch and every reference, and is unique among things of its kind in the repository. The number is for
+        people: commands and the review app's search take either, the number in any case. It never enters an approval or a baseline.
+      </P>
+      <P>
+        Each kind has one numbering, and a number is never reused. A proposal gets its number when it is created, drafts included; new features and proofs get theirs
+        when the proposal is applied, and until then the review shows them by slug, marked as new. The next number is one more than the highest on main or reserved by
+        any worktree of the computer. If two computers took the same one, the item on main keeps it, and the next command that writes gives the other the next free
+        number and says so under <C>renumbered</C>.
       </P>
 
       <H2>A feature</H2>
       <P>
-        After the quickstart's <C>lastro apply P-shipping-fee</C>, the shipping rule is one feature with four proofs, each in its own file in the feature's folder, <C>docs/features/charge-shipping/proofs/</C>. Every
+        After the quickstart's <C>lastro apply shipping-fee</C>, the shipping rule is one feature with four proofs, each in its own file in the feature's folder, <C>docs/features/charge-shipping/proofs/</C>. Every
         later proposal runs them as regression tests.
       </P>
-      <Code lang="json" title="docs/features/charge-shipping/F-charge-shipping.json" code={FEATURE} />
-      <Code lang="json" title="docs/features/charge-shipping/proofs/P-free-from-100.F-charge-shipping.json" code={PROOF} />
+      <Code lang="json" title="docs/features/charge-shipping/charge-shipping.json" code={FEATURE} />
+      <Code lang="json" title="docs/features/charge-shipping/proofs/free-from-100.json" code={PROOF} />
 
       <H2>Intents change features</H2>
       <P>
@@ -141,7 +147,7 @@ export function ConceptProposals() {
       />
       <Code lang="json" title="an intent that moves the threshold" code={PROPOSAL_INTENT} />
       <P>
-        <C>replaces</C> is the only way a proof stops running. Reviewers see it next to the intent (<C>⚠ replaces P-free-from-100.F-charge-shipping</C>), so dropping a regression test is
+        <C>replaces</C> is the only way a proof stops running. Reviewers see it next to the intent (<C>⚠ replaces free-from-100</C>), so dropping a regression test is
         something people approve, never something an LLM decides. Every other proof of the feature keeps running.
       </P>
 
@@ -153,10 +159,10 @@ export function ConceptProposals() {
       </P>
       <Code
         lang="bash"
-        code={`$ lastro review P-free-from-80 --as bruno comment I-01 "Does 80 include tax?"
-$ lastro review P-free-from-80 --as ana reply T1 "No, the subtotal is before tax."
-$ lastro review P-free-from-80 --as bruno resolve T1
-$ lastro review P-free-from-80 --as bruno approve I-01`}
+        code={`$ lastro review free-from-80 --as bruno comment I1 "Does 80 include tax?"
+$ lastro review free-from-80 --as ana reply T1 "No, the subtotal is before tax."
+$ lastro review free-from-80 --as bruno resolve T1
+$ lastro review free-from-80 --as bruno approve I1`}
       />
       <P>
         An intent is one decision, however many features it affects: approving it approves it in all of them, rejecting it takes it off all of them, and amending it
@@ -173,7 +179,7 @@ $ lastro review P-free-from-80 --as bruno approve I-01`}
 
       <H2>Approval is bound to a baseline</H2>
       <P>
-        A proposal is read against the features as they were: their ids, slugs, names and descriptions hash to a <strong>baseline</strong>. Once nothing is pending,
+        A proposal is read against the features as they were: their slugs, names and descriptions hash to a <strong>baseline</strong>. Once nothing is pending,
         the proposal is approved under a SHA-256 hash of its reviewed content, which includes that baseline. If another proposal is applied first and changes those
         features, Lastro refuses to approve or apply it: run <C>lastro propose</C> on it again, and the review carries over to every intent the new reading
         keeps.
@@ -225,12 +231,12 @@ stageLine(proposalStage(p)); // "✓ Proposed › ✓ In review › ✓ Implemen
 
       <H2>Proving and applying</H2>
       <P>
-        <C>lastro prove P-shipping-fee ./code.js</C> runs the proposal's proofs and every proof of every feature, except the ones an intent replaces. A replaced proof still
+        <C>lastro prove shipping-fee ./code.js</C> runs the proposal's proofs and every proof of every feature, except the ones an intent replaces. A replaced proof still
         runs, only to report when it keeps passing (the change may not have happened). A failing proof of an existing feature is a <strong>regression</strong>, and it
         blocks the proposal like any other failure.
       </P>
       <P>
-        <C>lastro apply P-shipping-fee</C> refuses unless the proposal is proved and its baseline still holds. It then writes each feature's new description, adds the passing
+        <C>lastro apply shipping-fee</C> refuses unless the proposal is proved and its baseline still holds. It then writes each feature's new description, adds the passing
         proofs, drops the replaced ones, deletes removed features, and records the proposal in each feature's <C>history</C>. <C>lastro regress</C> runs every feature's
         proofs on their own, for CI.
       </P>
@@ -334,7 +340,7 @@ export function ConceptIntents() {
       </P>
       <P>
         For proposals, an intent is matched on its change, the <em>slug</em> of the feature it touches and its description, so an intent on a feature the
-        proposal adds keeps its approval even when that feature's reserved id changes. The re-extraction request lists the reviewed intents and asks the AI
+        proposal adds keeps its approval whatever number that feature gets. The re-extraction request lists the reviewed intents and asks the AI
         to repeat them word for word unless the prose changed what they promise. An approved intent that still comes back carries the wording that was approved
         as <C>previous</C> (description, feature slug and approvers); the plugin's review, <C>lastro status</C> and the review app show it next to the new
         wording, until the intent is reviewed again.
@@ -344,7 +350,7 @@ export function ConceptIntents() {
           { label: "TypeScript", lang: "ts", code: `const next = await lastro.plan(editedProse, previous); // carryReview(previous, fresh)` },
           { label: "Go", lang: "go", code: `next, err := l.Plan(ctx, editedProse, &previous) // CarryReview(previous, fresh)` },
           { label: ".NET", lang: "csharp", code: `var next = await lastro.PlanAsync(editedProse, previous); // Artifacts.CarryReview(previous, fresh)` },
-          { label: "CLI", lang: "bash", code: `$ lastro propose docs/proposals/P-shipping-fee.md   # re-extracts P-shipping-fee and carries its review` },
+          { label: "CLI", lang: "bash", code: `$ lastro propose docs/proposals/shipping-fee.md   # re-extracts shipping-fee and carries its review` },
         ]}
       />
     </>
@@ -417,10 +423,10 @@ lastro.Pending(intents); // [] once the policy is met`,
             lang: "bash",
             code: `$ lastro init --model model.json --approvals 2
 $ lastro propose prose.md --as ana
-$ lastro review P-shipping-fee --as ana approve-all
-$ lastro review P-shipping-fee --as ana amend I-05 "If both are sent, the email wins."
-$ lastro review P-shipping-fee --as bruno approve-all
-$ lastro status P-shipping-fee          # pending is empty once the policy is met`,
+$ lastro review shipping-fee --as ana approve-all
+$ lastro review shipping-fee --as ana amend I5 "If both are sent, the email wins."
+$ lastro review shipping-fee --as bruno approve-all
+$ lastro status shipping-fee          # pending is empty once the policy is met`,
           },
         ]}
       />
@@ -520,15 +526,15 @@ if (!spec.Ok)
           {
             label: "CLI",
             lang: "bash",
-            code: `$ lastro derive P-shipping-fee                          # exit 1, status "back-to-review"
-$ lastro review P-shipping-fee --as ana answer D3 0     # records the choice on the intents involved
-$ lastro review P-shipping-fee --as ana approve-all
-$ lastro derive P-shipping-fee`,
+            code: `$ lastro derive shipping-fee                          # exit 1, status "back-to-review"
+$ lastro review shipping-fee --as ana answer D3 0     # records the choice on the intents involved
+$ lastro review shipping-fee --as ana approve-all
+$ lastro derive shipping-fee`,
           },
         ]}
       />
       <P>
-        The CLI says the same in its output: <em>"Derivation raised decisions. Answer them with <C>lastro review P-shipping-fee --as &lt;name&gt; answer &lt;D&gt; &lt;option&gt;</C>, review the intents they reopened, and run <C>lastro derive P-shipping-fee</C> again."</em>{" "}
+        The CLI says the same in its output: <em>"Derivation raised decisions. Answer them with <C>lastro review shipping-fee --as &lt;name&gt; answer &lt;D&gt; &lt;option&gt;</C>, review the intents they reopened, and run <C>lastro derive shipping-fee</C> again."</em>{" "}
         In a proposal, a derivation decision can also say that an approved intent breaks an existing proof of its feature: the proof is added to the intent's{" "}
         <C>replaces</C> and the intent goes back to review, so nobody drops a regression test without approving it.
       </P>
@@ -647,7 +653,7 @@ export function ConceptSpec() {
         points). An input with no such output is a contradiction, and it goes back to the team as a <A to="concepts/decisions">decision</A> whose options are
         "Relax C<em>n</em>" for each clause involved.
       </P>
-      <Code lang="json" title="lastro derive P-shipping-fee · stdout" code={OUT.derived} />
+      <Code lang="json" title="lastro derive shipping-fee · stdout" code={OUT.derived} />
     </>
   );
 }
@@ -765,7 +771,7 @@ export function ConceptReceipts() {
         <C>lastro prove</C> writes <C>.lastro/proposals/P-&lt;slug&gt;.summary.md</C>, ready to paste into a pull request, and <C>apply</C> writes it again. It
         is made for someone who did not follow the review and has a minute:
       </P>
-      <Code lang="markdown" title=".lastro/proposals/P-shipping-fee.summary.md" code={SUMMARY} wrap={false} />
+      <Code lang="markdown" title=".lastro/proposals/shipping-fee.summary.md" code={SUMMARY} wrap={false} />
       <Ol>
         <li>
           <strong>The problem</strong>, in one sentence, with the status next to it: Proved, Partly proved, Failed or Not proved. The extraction writes the
@@ -814,7 +820,7 @@ export function ConceptReceipts() {
         it. <C>proof.specGaps</C> are spec problems: vacuous or weak clauses, intents with no obligation, and contradictions. The CLI reports each failing proof
         with its feature, its intent, and whether it belongs to the proposal or is a regression of an existing feature:
       </P>
-      <Code lang="json" title="lastro prove P-shipping-fee · failures[0]" code={JSON.stringify(JSON.parse(OUT.notProved).failures[0], null, 2)} />
+      <Code lang="json" title="lastro prove shipping-fee · failures[0]" code={JSON.stringify(JSON.parse(OUT.notProved).failures[0], null, 2)} />
 
       <H2>Feedback for the coding agent</H2>
       <P>
@@ -826,7 +832,7 @@ export function ConceptReceipts() {
           { label: "TypeScript", lang: "ts", code: `import { agentFeedback } from "lastro";\nagentFeedback(proof);` },
           { label: "Go", lang: "go", code: `lastro.AgentFeedback(proof.Failures, proof.SpecGaps)` },
           { label: ".NET", lang: "csharp", code: `Feedback.AgentFeedback(proof);` },
-          { label: "CLI", lang: "bash", code: `$ lastro feedback P-shipping-fee` },
+          { label: "CLI", lang: "bash", code: `$ lastro feedback shipping-fee` },
         ]}
       />
     </>

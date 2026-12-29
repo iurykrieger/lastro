@@ -51,62 +51,62 @@ test("the quickstart runs as the docs show it", { skip: !existsSync(cli) && "bui
   r = lastro(dir, "propose", "prose.md", "--as", "ana");
   assert.equal(r.code, 1, "proposed, but the review is pending");
   same(r.shown, "proposed");
-  assert.ok(existsSync(join(dir, ".lastro", "proposals", "P-shipping-fee.json")));
+  assert.ok(existsSync(join(dir, ".lastro", "proposals", "shipping-fee.json")));
 
-  r = lastro(dir, "review", "P-shipping-fee", "--as", "ana", "answer", "D1", "1");
+  r = lastro(dir, "review", "shipping-fee", "--as", "ana", "answer", "D1", "1");
   assert.equal(r.code, 0);
-  r = lastro(dir, "review", "P-shipping-fee", "--as", "ana", "approve-all");
+  r = lastro(dir, "review", "shipping-fee", "--as", "ana", "approve-all");
   assert.equal(r.code, 0);
   same(r.shown, "reviewed");
 
-  r = lastro(dir, "derive", "P-shipping-fee");
+  r = lastro(dir, "derive", "shipping-fee");
   assert.equal(r.code, 3);
   assert.equal(r.body.step, "derive");
   same(r.shown, "deriveNeedsLlm");
   copyFileSync(join(example, "answers", "proofs.json"), r.body.answer);
-  r = lastro(dir, "derive", "P-shipping-fee");
+  r = lastro(dir, "derive", "shipping-fee");
   assert.equal(r.code, 0);
   same(r.shown, "derived");
 
   // show: one proof in the readable notation, as the notation page shows it.
-  const shownProof = spawnSync(process.execPath, [cli, "show", "P-non-member-pays-15.F-charge-shipping"], { cwd: dir, encoding: "utf8" });
+  const shownProof = spawnSync(process.execPath, [cli, "show", "non-member-pays-15"], { cwd: dir, encoding: "utf8" });
   assert.equal(shownProof.status, 0);
   assert.equal(shownProof.stdout.trimEnd(), SHOW);
-  r = lastro(dir, "show", "P-non-member-pays-15.F-charge-shipping", "--json");
+  r = lastro(dir, "show", "non-member-pays-15", "--json");
   assert.equal(r.code, 0);
   same(r.shown, "showJson");
 
   // The buggy implementation: an order of exactly 100 still pays.
-  r = lastro(dir, "prove", "P-shipping-fee", "./shipping-buggy.mjs");
+  r = lastro(dir, "prove", "shipping-fee", "./shipping-buggy.mjs");
   assert.equal(r.code, 1);
   assert.equal(r.body.status, "not-proved");
-  assert.deepEqual(r.body.failures.map((f) => f.proof), ["P-free-from-100.F-charge-shipping"]);
+  assert.deepEqual(r.body.failures.map((f) => f.proof), ["free-from-100"]);
   assert.deepEqual(r.body.failures[0].counterexample, { input: { member: false, subtotal: 100 }, output: { fee: 15 } });
   same(r.shown, "notProved");
 
   // --stream: the same run, one event per line, as the CLI page shows it.
-  const streamed = spawnSync(process.execPath, [cli, "prove", "P-shipping-fee", "./shipping-buggy.mjs", "--stream"], { cwd: dir, encoding: "utf8", env: { ...process.env, ANTHROPIC_API_KEY: "" } });
+  const streamed = spawnSync(process.execPath, [cli, "prove", "shipping-fee", "./shipping-buggy.mjs", "--stream"], { cwd: dir, encoding: "utf8", env: { ...process.env, ANTHROPIC_API_KEY: "" } });
   assert.equal(streamed.status, 1);
   const shown = STREAM.split("\n").map((l) => JSON.parse(l));
   const real = shorten(streamed.stdout.trim(), dir).split("\n").map((l) => JSON.parse(l));
   assert.deepEqual(real, shown);
 
-  r = lastro(dir, "feedback", "P-shipping-fee");
+  r = lastro(dir, "feedback", "shipping-fee");
   assert.equal(r.code, 1);
   same(r.shown, "feedback");
 
-  r = lastro(dir, "prove", "P-shipping-fee", "./shipping.mjs");
+  r = lastro(dir, "prove", "shipping-fee", "./shipping.mjs");
   assert.equal(r.code, 0);
   assert.equal(r.body.status, "proved");
   same(r.shown, "proved");
-  const summary = readFileSync(join(dir, ".lastro", "proposals", "P-shipping-fee.summary.md"), "utf8").trim();
+  const summary = readFileSync(join(dir, ".lastro", "proposals", "shipping-fee.summary.md"), "utf8").trim();
   assert.equal(summary, SUMMARY);
 
-  r = lastro(dir, "apply", "P-shipping-fee");
+  r = lastro(dir, "apply", "shipping-fee");
   assert.equal(r.code, 0);
   same(r.shown, "applied");
-  assert.equal(readFileSync(join(dir, "docs", "features", "charge-shipping", "F-charge-shipping.json"), "utf8").trim(), FEATURE);
-  assert.equal(readFileSync(join(dir, "docs", "features", "charge-shipping", "proofs", "P-free-from-100.F-charge-shipping.json"), "utf8").trim(), PROOF);
+  assert.equal(readFileSync(join(dir, "docs", "features", "charge-shipping", "charge-shipping.json"), "utf8").trim(), FEATURE);
+  assert.equal(readFileSync(join(dir, "docs", "features", "charge-shipping", "proofs", "free-from-100.json"), "utf8").trim(), PROOF);
 
   r = lastro(dir, "status");
   same(r.shown, "status");

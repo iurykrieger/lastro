@@ -1,0 +1,5 @@
+{
+  "name": "id_address",
+  "module": "./apps/review/subjects/identifiers.mjs",
+  "export": "address"
+}

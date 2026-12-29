@@ -56,12 +56,12 @@ export async function deriveProofs(ask: AskJson, p: Proposal, features: Feature[
 }
 
 export function deriveFeatureProofsUserPrompt(targets: Feature[], features: Feature[], models: Models, subjects: string[]): string {
-  return requestOf("deriveFeatureProofsAsk", targets.map((f) => f.id), features, models, subjects).user;
+  return requestOf("deriveFeatureProofsAsk", targets.map((f) => f.slug), features, models, subjects).user;
 }
 
 /** The derive step for established features: pending proofs, numbered inside each feature, or the reason it cannot be proved. */
 export async function deriveFeatureProofs(ask: AskJson, features: Feature[], ids: string[] | undefined, setup: ProofSetup): Promise<FeatureDerivation> {
-  const targets = featureTargets(features, ids).map((f) => f.id);
+  const targets = featureTargets(features, ids).map((f) => f.slug);
   if (!targets.length) return { features: [], derived: [], unprovable: [] };
   const out = await ask(requestOf("deriveFeatureProofsAsk", targets, features, setup.models, setup.subjects));
   return proofsFromFeatures(features, targets, setup, out as FeatureDeriveOut);

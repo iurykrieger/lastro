@@ -1,4 +1,4 @@
-// The project's configuration in .lastro.yaml and the subjects in docs/subjects (P-essential-config-in-lastro-yaml)
+// The project's configuration in .lastro.yaml and the subjects in docs/subjects (essential-config-in-lastro-yaml)
 // as subjects Lastro can prove: each export takes a model's inputs (docs/models/M-<name>.json) and runs the real CLI
 // (dist/src/cli.js, in process) or workspace on a throwaway repository, or reads this repository's own files. Build
 // first with `npm run build -w lastro`.
@@ -65,18 +65,18 @@ async function answering(cli, argv, answer) {
   throw new Error("the CLI kept asking");
 }
 
-/** Proposes P-<slug> from prose.md; approved: reviewed by ana; derived: its one proof (on `subject`) derived. */
+/** Proposes <slug> from prose.md; approved: reviewed by ana; derived: its one proof (on `subject`) derived. */
 async function propose(c, slug, { approved = true, derived = true, subject = "toy" } = {}) {
   writeFileSync(join(c.root, `${slug}.md`), PROSE + "\n");
   await answering(c.cli, ["propose", join(c.root, `${slug}.md`), "--as", "ana"], () => extraction(slug));
   if (!approved) return;
-  await c.cli("review", `P-${slug}`, "--as", "ana", "approve-all");
+  await c.cli("review", `${slug}`, "--as", "ana", "approve-all");
   if (!derived) return;
-  const r = await answering(c.cli, ["derive", `P-${slug}`], () => ({ proofs: [proof(`P-${slug}.I-01`, subject)], decisions: [] }));
+  const r = await answering(c.cli, ["derive", `${slug}`], () => ({ proofs: [proof(`${slug}.I1`, subject)], decisions: [] }));
   if (r.code !== 0) throw new Error(`derive failed: ${JSON.stringify(r.body)}`);
 }
 
-// I-01, I-18, I-21, I-22: what each key of .lastro.yaml gives, its defaults, and the old files that are not read.
+// I1, I18, I21, I22: what each key of .lastro.yaml gives, its defaults, and the old files that are not read.
 export async function projectConfig({ languageSet, approvals, submitterSet, enforcementSet, legacy }) {
   return withRoot(async (c) => {
     const lines = [];
@@ -95,7 +95,7 @@ export async function projectConfig({ languageSet, approvals, submitterSet, enfo
     const cfg = ws.config();
     // A new proposal takes its policy from the configuration.
     await answering(c.cli, ["propose", join(c.root, "prose.md"), "--as", "ana"], () => extraction("echo"));
-    const policy = ws.proposal("P-echo").policy;
+    const policy = ws.proposal("echo").policy;
     return {
       language: resolveLanguage(cfg.language).language,
       approvals: Math.min(3, policy.approvals),
@@ -108,7 +108,7 @@ export async function projectConfig({ languageSet, approvals, submitterSet, enfo
   });
 }
 
-// I-02: an unknown key warns and the command runs; an invalid value or invalid YAML stops it with exit 2.
+// I2: an unknown key warns and the command runs; an invalid value or invalid YAML stops it with exit 2.
 export async function configErrors({ problem }) {
   return withRoot(async (c) => {
     await c.cli("init");
@@ -128,7 +128,7 @@ export async function configErrors({ problem }) {
   });
 }
 
-// I-03: proposing, reviewing, deriving, proving and applying leave .lastro.yaml byte for byte as it was.
+// I3: proposing, reviewing, deriving, proving and applying leave .lastro.yaml byte for byte as it was.
 export async function configUntouched({ step }) {
   return withRoot(async (c) => {
     await c.cli("init", "--model", join(c.root, "model.json"), "--subject", "./echo.mjs");
@@ -137,18 +137,18 @@ export async function configUntouched({ step }) {
     const steps = ["propose", "review", "derive", "prove", "apply"];
     const upTo = steps.indexOf(step);
     await answering(c.cli, ["propose", join(c.root, "prose.md"), "--as", "ana"], () => extraction("echo"));
-    if (upTo >= 1) await c.cli("review", "P-echo", "--as", "ana", "approve-all");
-    if (upTo >= 2) await answering(c.cli, ["derive", "P-echo"], () => ({ proofs: [proof("P-echo.I-01")], decisions: [] }));
-    if (upTo >= 3) await c.cli("prove", "P-echo");
+    if (upTo >= 1) await c.cli("review", "echo", "--as", "ana", "approve-all");
+    if (upTo >= 2) await answering(c.cli, ["derive", "echo"], () => ({ proofs: [proof("echo.I1")], decisions: [] }));
+    if (upTo >= 3) await c.cli("prove", "echo");
     if (upTo >= 4) {
-      const r = await c.cli("apply", "P-echo");
+      const r = await c.cli("apply", "echo");
       if (r.code !== 0) throw new Error(`apply failed: ${JSON.stringify(r.body)}`);
     }
     return { same: c.yaml() === before };
   });
 }
 
-// I-04: init, config and the review app's language selector change only the key asked for, keeping comments and the rest.
+// I4: init, config and the review app's language selector change only the key asked for, keeping comments and the rest.
 export async function configWrites({ writer }) {
   return withRoot(async (c) => {
     await c.cli("init");
@@ -176,7 +176,7 @@ export async function configWrites({ writer }) {
   });
 }
 
-// I-19: init writes .lastro.yaml with the language, the review policy and the enforcement level in a new project;
+// I19: init writes .lastro.yaml with the language, the review policy and the enforcement level in a new project;
 // in one that has it, init keeps what is there; --approvals writes review.approvals.
 export async function initYaml({ fresh, approvalsFlag }) {
   return withRoot(async (c) => {
@@ -195,57 +195,57 @@ export async function initYaml({ fresh, approvalsFlag }) {
   });
 }
 
-// I-05, I-06, I-07: prove and regress exit 1 on a failure only under required (the default); the verdict stays ok: false.
+// I5, I6, I7: prove and regress exit 1 on a failure only under required (the default); the verdict stays ok: false.
 export async function enforcementExit({ level, fails, command }) {
   return withRoot(async (c) => {
     await c.cli("init", "--model", join(c.root, "model.json"), "--subject", command === "prove" && fails ? "./broken.mjs" : "./echo.mjs");
     await propose(c, "echo");
     let r;
     if (command === "regress") {
-      await c.cli("prove", "P-echo");
-      const applied = await c.cli("apply", "P-echo");
+      await c.cli("prove", "echo");
+      const applied = await c.cli("apply", "echo");
       if (applied.code !== 0) throw new Error(`apply failed: ${JSON.stringify(applied.body)}`);
       if (fails) await c.cli("init", "--model", join(c.root, "model.json"), "--subject", "./broken.mjs");
     }
     if (level !== "absent") c.set(["proofs", "enforcement"], level);
-    r = command === "prove" ? await c.cli("prove", "P-echo") : await c.cli("regress");
+    r = command === "prove" ? await c.cli("prove", "echo") : await c.cli("regress");
     return { exit: r.code, okFalse: r.body.ok === false, level: r.body.enforcement };
   });
 }
 
-// I-05, I-08: apply by enforcement level, after the checks every level keeps (approved, same baseline).
+// I5, I8: apply by enforcement level, after the checks every level keeps (approved, same baseline).
 export async function applyEnforcement({ approved, sameBaseline, level, derived, run }) {
   return withRoot(async (c) => {
     await c.cli("init", "--model", join(c.root, "model.json"), "--subject", run === "failed" ? "./broken.mjs" : "./echo.mjs");
     await propose(c, "echo", { approved, derived });
-    if (approved && derived && run !== "none") await c.cli("prove", "P-echo");
-    if (!sameBaseline) openWorkspace(c.dir).writeFeature({ id: "F-other", slug: "other", name: "Other", description: "Another feature.", history: [], proofs: [] });
+    if (approved && derived && run !== "none") await c.cli("prove", "echo");
+    if (!sameBaseline) openWorkspace(c.dir).writeFeature({ slug: "other", name: "Other", description: "Another feature.", history: [], proofs: [] });
     c.set(["proofs", "enforcement"], level);
-    const r = await c.cli("apply", "P-echo");
+    const r = await c.cli("apply", "echo");
     return { applied: r.code === 0 && r.body.status === "applied" };
   });
 }
 
-// I-09, I-10: under warn or none, what apply does with a proof that did not pass, and what it records.
+// I9, I10: under warn or none, what apply does with a proof that did not pass, and what it records.
 export async function applyUnpassed({ level, proof: state, regressionFails, provedLater }) {
   return withRoot(async (c) => {
-    // F-echo already has a passing regression proof (subject toy); the new proposal's proof is on subject two.
+    // echo already has a passing regression proof (subject toy); the new proposal's proof is on subject two.
     await c.cli("init", "--model", join(c.root, "model.json"), "--subject", "./echo.mjs");
     await propose(c, "echo");
-    await c.cli("prove", "P-echo");
-    if ((await c.cli("apply", "P-echo")).code !== 0) throw new Error("the first apply failed");
+    await c.cli("prove", "echo");
+    if ((await c.cli("apply", "echo")).code !== 0) throw new Error("the first apply failed");
     await c.cli("init", "--model", join(c.root, "model.json"), "--subject", state === "failed" ? "./broken.mjs" : "./echo.mjs", "--subject-name", "two");
     if (regressionFails) await c.cli("init", "--model", join(c.root, "model.json"), "--subject", "./broken.mjs", "--subject-name", "toy");
     await propose(c, "next", { subject: "two" });
-    if (state !== "not-run") await c.cli("prove", "P-next");
+    if (state !== "not-run") await c.cli("prove", "next");
     c.set(["proofs", "enforcement"], level);
-    const applied = await c.cli("apply", "P-next");
+    const applied = await c.cli("apply", "next");
     // Under warn, a proposal that never ran is refused: nothing was applied, so its proof is still pending.
     if (applied.code !== 0 && level === "warn" && state === "not-run")
-      return { status: "pending", countsProved: false, runsAsRegression: false, afterProve: "pending", regressionKept: existsSync(join(c.root, "docs", "features", "echo", "proofs", "P-y-is-x.F-echo.json")), listed: false, mdLevel: false, recordLevel: false, mdLists: false, recordLists: false };
+      return { status: "pending", countsProved: false, runsAsRegression: false, afterProve: "pending", regressionKept: existsSync(join(c.root, "docs", "features", "echo", "proofs", "y-is-x.json")), listed: false, mdLevel: false, recordLevel: false, mdLists: false, recordLists: false };
     if (applied.code !== 0) throw new Error(`apply refused: ${JSON.stringify(applied.body)}`);
-    const id = "P-y-is-x.F-next";
-    const old = "P-y-is-x.F-echo";
+    const slug = "y-is-x";
+    const old = "y-is-x";
     const statusOf = (pid, slug) => JSON.parse(readFileSync(join(c.root, "docs", "features", slug, "proofs", `${pid}.json`), "utf8")).status;
     const status = statusOf(id, "next");
     // Which proofs a regression run runs: the SDK's regress, on the workspace's own subjects.
@@ -254,8 +254,8 @@ export async function applyUnpassed({ level, proof: state, regressionFails, prov
     const subjects = {};
     for (const [n, ref] of Object.entries(cfg.subjects)) subjects[n] = (await import(pathToFileURL(join(c.root, ref.module)).href)).default;
     const runs = (await Lastro.regress(ws.features(), { subjects, models: cfg.models })).outcomes.some((x) => x.proof === id);
-    const md = readFileSync(join(c.root, "docs", "proposals", "P-next.md"), "utf8");
-    const record = JSON.parse(readFileSync(join(c.dir, "proposals", "P-next.json"), "utf8")).appliedWith ?? {};
+    const md = readFileSync(join(c.root, "docs", "proposals", "next.md"), "utf8");
+    const record = JSON.parse(readFileSync(join(c.dir, "proposals", "next.json"), "utf8")).appliedWith ?? {};
     const levelLine = `enforcement \`${level}\``;
     const unpassed = applied.body.unpassed ?? [];
     const listsAll = (text) => unpassed.length > 0 && unpassed.every((p) => text.includes(`\`${p}\``));
@@ -280,7 +280,7 @@ export async function applyUnpassed({ level, proof: state, regressionFails, prov
   });
 }
 
-// I-16, I-23: one file per subject in docs/subjects; adding one (by init, or by a bootstrap's apply) changes no other
+// I16, I23: one file per subject in docs/subjects; adding one (by init, or by a bootstrap's apply) changes no other
 // subject file and nothing in .lastro.yaml, and the workspace (what derive and prove read) reads them all.
 export async function subjectFiles({ existing, via }) {
   return withRoot(async (c) => {
@@ -308,7 +308,7 @@ export async function subjectFiles({ existing, via }) {
   });
 }
 
-// I-15, I-17: this repository's own configuration.
+// I15, I17: this repository's own configuration.
 export function repoConfig({ part }) {
   if (part === "yaml") {
     const { config, warnings } = readProjectConfig(readFileSync(join(REPO, ".lastro.yaml"), "utf8"));
@@ -329,7 +329,7 @@ export function repoConfig({ part }) {
   return { holds: tracked === "" && execFileSync("git", ["ls-files", ".lastro.yaml"], { cwd: REPO, encoding: "utf8" }).trim() === ".lastro.yaml" };
 }
 
-// I-24: the Go and .NET CLIs read the same .lastro.yaml with the same defaults, warnings and errors as the TS one.
+// I24: the Go and .NET CLIs read the same .lastro.yaml with the same defaults, warnings and errors as the TS one.
 const PARITY_CASES = {
   empty: "",
   full: "language: pt-BR\nreview:\n  approvals: 2\n  submitterCanApprove: false\nproofs:\n  enforcement: warn\ndocs: docs\ndemonstrations:\n  guides: how/demos\nplugin:\n  cli: lastro\n  allow: [docs/**]\n  maxIterations: 3\n",
@@ -367,19 +367,19 @@ export function sdkConfigParity({ case: which }) {
   }
 }
 
-// I-25: the hashes carry no configuration. A proposal approved and applied in a workspace, then its .lastro.yaml
+// I25: the hashes carry no configuration. A proposal approved and applied in a workspace, then its .lastro.yaml
 // rewritten (comments, key order, a plugin block) and its subjects written again in docs/subjects, keeps its proof's
 // hash, its approval (the reviewed part hashes the same) and its baseline.
 export async function configHashes({ artifact }) {
   return withRoot(async (c) => {
     await c.cli("init", "--model", join(c.root, "model.json"), "--subject", "./echo.mjs");
     await propose(c, "echo");
-    await c.cli("prove", "P-echo");
-    if ((await c.cli("apply", "P-echo")).code !== 0) throw new Error("apply failed");
+    await c.cli("prove", "echo");
+    if ((await c.cli("apply", "echo")).code !== 0) throw new Error("apply failed");
     const ws = openWorkspace(c.dir);
     const read = {
       proof: () => Lastro.hashOf(ws.features()[0].proofs[0]),
-      approval: () => (Lastro.isProposalApproved(ws.proposal("P-echo")) ? ws.proposal("P-echo").hash : "not approved"),
+      approval: () => (Lastro.isProposalApproved(ws.proposal("echo")) ? ws.proposal("echo").hash : "not approved"),
       baseline: () => Lastro.baselineOf(ws.features()),
     }[artifact];
     const before = read();

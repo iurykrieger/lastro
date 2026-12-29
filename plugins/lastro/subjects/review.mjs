@@ -1,15 +1,15 @@
-// The plugin's Markdown review (P-011.I-05, I-06) as a subject Lastro can prove: the real renderReview from
+// The plugin's Markdown review (P-011.I5, I6) as a subject Lastro can prove: the real renderReview from
 // scripts/lib.mjs, on a proposal whose intent came back to review after an approval.
 import { renderReview } from "../scripts/lib.mjs";
 
 export function cameBack({ textChanged, moved }) {
   const approved = "Every other order pays 15.";
   const intent = {
-    id: "P-001.I-01", description: textChanged ? "Every other order pays 15 at checkout." : approved, feature: "F-002", status: "proposed", approvals: [],
+    id: "p-001.I1", description: textChanged ? "Every other order pays 15 at checkout." : approved, feature: "f-002", status: "proposed", approvals: [],
     source: { quote: "q" }, replaces: [], previous: { description: approved, feature: moved ? "charge-fees" : "charge-shipping", approvals: ["ana"] },
   };
   const s = {
-    proposal: { id: "P-001", name: "Shipping", status: "open", policy: { approvals: 1 }, decisions: [], threads: [], intents: [intent], features: [{ feature: "F-002", slug: "charge-shipping", change: "add", name: "Charge shipping", intents: [intent.id] }] },
+    proposal: { slug: "p-001", name: "Shipping", status: "open", policy: { approvals: 1 }, decisions: [], threads: [], intents: [intent], features: [{ feature: "f-002", slug: "charge-shipping", change: "add", name: "Charge shipping", intents: [intent.id] }] },
     features: [],
   };
   const md = renderReview(s);

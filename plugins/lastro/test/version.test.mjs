@@ -1,4 +1,4 @@
-// The stale-plugin warning (P-aviso-plugin-desatualizado, issue #100).
+// The stale-plugin warning (aviso-plugin-desatualizado, issue #100).
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";

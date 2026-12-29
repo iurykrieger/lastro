@@ -22,7 +22,7 @@ const results = cases.map((sentences) => {
   const answer = structuredClone(out);
   answer.intents.forEach((i, n) => Object.assign(i, sentences[n] ?? {}));
   try {
-    const p = L.proposalFromExtraction({ id: "P-001", prose, submittedBy: "ana", features: [], policy: L.DEFAULT_POLICY }, answer);
+    const p = L.proposalFromExtraction({ slug: "shipping-fee", prose, submittedBy: "ana", features: [], policy: L.DEFAULT_POLICY }, answer);
     const approved = L.approveProposal(L.reviewProposal(p, "ana").approveAll().done(), []);
     return { sentences: approved.intents.map((i) => i.sentence ?? null), hash: approved.hash };
   } catch (e) {
@@ -86,7 +86,7 @@ func TestIntentSentencesMatchTS(t *testing.T) {
 			}
 		}
 		var got any
-		p, err := lastro.ProposalFromExtraction(lastro.ProposeInput{ID: "P-001", Prose: string(prose), SubmittedBy: "ana", Policy: lastro.DefaultPolicy}, answer)
+		p, err := lastro.ProposalFromExtraction(lastro.ProposeInput{Slug: "shipping-fee", Prose: string(prose), SubmittedBy: "ana", Policy: lastro.DefaultPolicy}, answer)
 		if err == nil {
 			p, err = lastro.ReviewProposal(p, "ana").ApproveAll().Done()
 		}

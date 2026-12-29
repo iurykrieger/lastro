@@ -49,12 +49,12 @@ async function answering(cli, argv, answer) {
   throw new Error("the CLI kept asking");
 }
 
-/** A workspace with P-echo proposed, reviewed by ana, and its proof derived. */
+/** A workspace with echo proposed, reviewed by ana, and its proof derived. */
 async function derived(c) {
   await c.cli("init", "--model", join(c.root, "model.json"), "--subject", "./echo.mjs");
   await answering(c.cli, ["propose", join(c.root, "prose.md"), "--as", "ana"], () => EXTRACTION);
-  await c.cli("review", "P-echo", "--as", "ana", "approve-all");
-  const r = await answering(c.cli, ["derive", "P-echo"], () => ({ proofs: [PROOF("P-echo.I-01")], decisions: [] }));
+  await c.cli("review", "echo", "--as", "ana", "approve-all");
+  const r = await answering(c.cli, ["derive", "echo"], () => ({ proofs: [PROOF("echo.I1")], decisions: [] }));
   if (r.code !== 0) throw new Error(`derive failed: ${JSON.stringify(r.body)}`);
 }
 
@@ -70,8 +70,8 @@ export async function cliExits({ situation }) {
       else if (situation === "propose-unanswered") r = await c.cli("propose", join(c.root, "prose.md"), "--as", "ana");
       else {
         await answering(c.cli, ["propose", join(c.root, "prose.md"), "--as", "ana"], () => EXTRACTION);
-        if (situation === "review-without-as") r = await c.cli("review", "P-echo", "approve-all");
-        else if (situation === "derive-pending") r = await c.cli("derive", "P-echo");
+        if (situation === "review-without-as") r = await c.cli("review", "echo", "approve-all");
+        else if (situation === "derive-pending") r = await c.cli("derive", "echo");
         else r = await c.cli("status");
       }
     }
@@ -127,7 +127,7 @@ export async function subjectModule({ exportName }) {
   return withRoot(async (c) => {
     await derived(c);
     const extra = { default: [], named: ["--export", "named"], missing: ["--export", "nothere"] }[exportName];
-    const r = await c.cli("prove", "P-echo", join(c.root, "echo.mjs"), ...extra);
+    const r = await c.cli("prove", "echo", join(c.root, "echo.mjs"), ...extra);
     return { exit: r.code, proved: r.body.ok === true };
   });
 }
@@ -137,7 +137,7 @@ export async function stream({ codeOk }) {
   return withRoot(async (c) => {
     await derived(c);
     const code = join(c.root, codeOk ? "echo.mjs" : "broken.mjs");
-    const run = (...extra) => spawnSync(process.execPath, [CLI, "prove", "P-echo", code, ...extra, "--dir", c.dir, "--llm", "handoff"], { encoding: "utf8" });
+    const run = (...extra) => spawnSync(process.execPath, [CLI, "prove", "echo", code, ...extra, "--dir", c.dir, "--llm", "handoff"], { encoding: "utf8" });
     const plain = run();
     const streamed = run("--stream");
     const events = streamed.stdout.trim().split("\n").map((l) => JSON.parse(l));
@@ -151,13 +151,13 @@ export async function stream({ codeOk }) {
       sameResult: JSON.stringify(result) === JSON.stringify(JSON.parse(plain.stdout)),
       clauseEvents: names.filter((n) => n === "clause").length,
       proofEvents: events.filter((e) => e.event === "proof" && e.role === "proposal").length,
-      startNamesProofs: events[0]?.proposal === "P-echo" && JSON.stringify(events[0]?.proofs) === JSON.stringify(["P-y-is-x.F-echo"]),
+      startNamesProofs: events[0]?.proposal === "echo" && JSON.stringify(events[0]?.proofs) === JSON.stringify(["y-is-x"]),
       proofs: 1,
     };
   });
 }
 
-// P-cli-help: --help and -h print the usage (whole, or one command's) and change nothing, in the three CLIs.
+// cli-help: --help and -h print the usage (whole, or one command's) and change nothing, in the three CLIs.
 const REPO = fileURLToPath(new URL("../../..", import.meta.url));
 const cliExe = (cli) => (cli === "ts" ? [process.execPath, [CLI]] : otherCli(cli));
 
@@ -176,7 +176,7 @@ const tsUsage = new Map();
 function helpArgv({ flag, command, position }) {
   if (command === "none") return [flag];
   const name = command === "unknown" ? "frobnicate" : command;
-  return { first: [flag, name, "P-1"], between: [name, flag, "P-1"], last: [name, "P-1", flag] }[position];
+  return { first: [flag, name, "p-1"], between: [name, flag, "p-1"], last: [name, "p-1", flag] }[position];
 }
 
 function runHelp(cli, argv, root) {

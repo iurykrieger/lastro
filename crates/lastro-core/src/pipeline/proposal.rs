@@ -9,31 +9,22 @@
 //! anything is kept.
 
 use super::catalog::{self, check_views, io_models, is_intent_kind, kind_names, merge_links, ordered_kinds, put_links, surface_problems, BEYOND_PROOF_REASONS};
-use super::{refuse, Fail};
+use super::{ids, refuse, Fail};
 use crate::js::{canonical, flat, hash_of, is_slug, js_space, json, locale_cmp, trim, unique, Get, Set, J};
 
 pub const CHANGE_KINDS: [&str; 3] = ["add", "modify", "remove"];
-
-/// The slug inside a prefixed id (`F-extract-intents` -> `extract-intents`).
-pub fn slug_of_id(id: &str) -> &str {
-    if id.len() > 2 && id.as_bytes()[0].is_ascii_uppercase() && id.as_bytes()[1] == b'-' { &id[2..] } else { id }
-}
-
-/// A proof's id: its slug and the feature it guards.
-pub fn proof_id(slug: &str, feature: &str) -> String {
-    format!("P-{slug}.{feature}")
-}
 
 /// A feature's passed proofs: its regression tests. Pending and failed ones are not.
 pub fn passed_proofs(f: &J) -> impl Iterator<Item = &J> {
     f.list("proofs").iter().filter(|p| p.s("status") == "passed")
 }
 
-/// The hash over the features without their proofs: what the prose was read against.
+/// The hash over the features without their proofs: what the prose was read against. Their numbers are not in it. The
+/// `F-` is how ids were written before they had one: with it, a baseline taken then still holds.
 pub fn baseline_of(features: &[J]) -> String {
     let mut sorted: Vec<&J> = features.iter().collect();
-    sorted.sort_by(|a, b| locale_cmp(a.s("id"), b.s("id")));
-    hash_of(&sorted.iter().map(|f| json!({ "id": f["id"], "slug": f["slug"], "name": f["name"], "description": f["description"] })).collect())
+    sorted.sort_by(|a, b| locale_cmp(a.s("slug"), b.s("slug")));
+    hash_of(&sorted.iter().map(|f| json!({ "id": format!("F-{}", f.s("slug")), "slug": f["slug"], "name": f["name"], "description": f["description"] })).collect())
 }
 
 /// How proposals are reviewed, from the configuration's `review`.
@@ -166,8 +157,8 @@ fn take_off(p: &mut J, id: &str, features: &[String]) -> Fail<()> {
 
 /// What an extraction is read against.
 pub struct Extraction<'a> {
-    /// The proposal's id; without one, `P-<slug>` from the answer's slug.
-    pub id: Option<&'a str>,
+    /// The proposal's slug; without one, the answer's.
+    pub slug: Option<&'a str>,
     pub prose: &'a str,
     pub submitted_by: &'a str,
     pub features: &'a [J],
@@ -178,7 +169,7 @@ pub struct Extraction<'a> {
 
 /// The surfaces and dependencies of one extracted change: an add takes the ones proposed, a modify keeps the feature's
 /// own and adds or removes those the change names, a remove has none.
-fn put_changed_links(change: &mut J, entry: &J, existing: Option<&J>, id_of: &dyn Fn(&str) -> Option<String>, problems: &mut Vec<String>, at: &str) {
+fn put_changed_links(change: &mut J, entry: &J, existing: Option<&J>, known: &dyn Fn(&str) -> bool, problems: &mut Vec<String>, at: &str) {
     let own = existing.cloned().unwrap_or(J::Null);
     let l = entry.at("links");
     let kind = entry.s("change");
@@ -193,17 +184,11 @@ fn put_changed_links(change: &mut J, entry: &J, existing: Option<&J>, id_of: &dy
         problems.push(format!("{at}: an add has no surfaces or dependencies to remove"));
         return;
     }
-    let mut ids = |k: &str| -> Vec<String> {
-        let find = |s: String| id_of(&s).unwrap_or_else(|| {
-            problems.push(format!("{at}: depends on unknown feature \"{s}\""));
-            s
-        });
-        l.strs(k).into_iter().map(find).collect()
-    };
-    let (add, remove) = (ids("addDependsOn"), ids("removeDependsOn"));
+    let (add, remove) = (l.strs("addDependsOn"), l.strs("removeDependsOn"));
+    problems.extend(add.iter().chain(&remove).filter(|s| !known(s)).map(|s| format!("{at}: depends on unknown feature \"{s}\"")));
     match merge_links(if kind == "add" { &J::Null } else { &own }, l.list("addSurfaces"), &l.strs("removeSurfaces"), &add, &remove) {
         Ok((surfaces, deps)) => {
-            problems.extend(surface_problems(&json!({ "id": at, "surfaces": surfaces, "dependsOn": deps })));
+            problems.extend(surface_problems(&json!({ "slug": at, "surfaces": surfaces, "dependsOn": deps })));
             put_links(change, &surfaces, &deps);
         }
         Err(e) => problems.push(format!("{at}: {e}")),
@@ -214,8 +199,7 @@ fn put_changed_links(change: &mut J, entry: &J, existing: Option<&J>, id_of: &dy
 /// `warnings` gets one line per view left out.
 pub fn from_extraction(input: &Extraction, out: &J, warnings: &mut Vec<String>) -> Fail<J> {
     let features = input.features;
-    let slug = out.s("slug");
-    let id = input.id.map_or_else(|| format!("P-{slug}"), String::from);
+    let slug = input.slug.unwrap_or(out.s("slug"));
     let mut problems: Vec<String> = vec![];
     let by_slug = |s: &str| features.iter().find(|f| f.s("slug") == s);
     if !is_slug(slug) {
@@ -227,7 +211,7 @@ pub fn from_extraction(input: &Extraction, out: &J, warnings: &mut Vec<String>) 
     let mut seen: Vec<&str> = vec![];
     let mut intents: Vec<J> = vec![];
     for (n, d) in out.list("intents").iter().enumerate() {
-        let iid = format!("{id}.I-{:02}", n + 1);
+        let iid = ids::intent_id(slug, n + 1);
         let dslug = d.s("slug");
         if !is_slug(dslug) {
             problems.push(format!("{iid}: slug \"{dslug}\" is not kebab-case"));
@@ -263,7 +247,7 @@ pub fn from_extraction(input: &Extraction, out: &J, warnings: &mut Vec<String>) 
                 problems.push(format!("{iid}: unknown change \"{change}\""));
             }
             match existing {
-                Some(f) if change == "add" => problems.push(format!("{iid}: add names existing feature {} ({name}); an add names a new slug", f.s("id"))),
+                Some(_) if change == "add" => problems.push(format!("{iid}: add names existing feature {name}; an add names a new slug")),
                 None if change != "add" => problems.push(format!("{iid}: {change} names unknown feature \"{name}\"")),
                 None if !is_slug(name) => problems.push(format!("{iid}: new feature slug \"{name}\" is not kebab-case")),
                 _ => {}
@@ -271,28 +255,23 @@ pub fn from_extraction(input: &Extraction, out: &J, warnings: &mut Vec<String>) 
             if existing.is_none() && change == "add" && !added.iter().any(|x| x == name) {
                 added.push(name.into());
             }
-            let feature = match existing {
-                Some(f) => f.s("id").to_string(),
-                None if added.iter().any(|x| x == name) => format!("F-{name}"),
-                None => name.into(),
-            };
             let mut gone = a.list("replaces").to_vec();
             if let ("remove", Some(f)) = (change, existing) {
-                gone = f.list("proofs").iter().map(|p| json!({ "proof": p["id"], "reason": "the feature is removed" })).collect();
+                gone = f.list("proofs").iter().map(|p| json!({ "proof": p["slug"], "reason": "the feature is removed" })).collect();
             } else if change == "add" && !gone.is_empty() {
                 problems.push(format!("{iid}: an add cannot replace proofs"));
             } else {
                 for r in &gone {
                     let proof = r.s("proof");
-                    match features.iter().find(|f| f.list("proofs").iter().any(|p| p.s("id") == proof)) {
+                    match features.iter().find(|f| f.list("proofs").iter().any(|p| p.s("slug") == proof)) {
                         None => problems.push(format!("{iid}: replaces unknown proof {proof}")),
-                        Some(f) if f.s("id") != feature => problems.push(format!("{iid}: replaces {proof}, which belongs to {}, not {feature}", f.s("id"))),
+                        Some(f) if f.s("slug") != name => problems.push(format!("{iid}: replaces {proof}, which belongs to {}, not {name}", f.s("slug"))),
                         _ => {}
                     }
                 }
             }
             let sentence = a.get("sentenceBefore").is_some() || a.get("sentenceAfter").is_some();
-            affects.push(json!({ "change": change, "feature": feature, "replaces": gone }).with_if(sentence, "sentence", json!({ "before": a.s("sentenceBefore"), "after": a.s("sentenceAfter") })));
+            affects.push(json!({ "change": change, "feature": name, "replaces": gone }).with_if(sentence, "sentence", json!({ "before": a.s("sentenceBefore"), "after": a.s("sentenceAfter") })));
         }
         let views = check_views(&iid, d.list("views"), &io_models(input.models), warnings);
         let named = d.strs("kinds");
@@ -326,15 +305,13 @@ pub fn from_extraction(input: &Extraction, out: &J, warnings: &mut Vec<String>) 
     // Exactly one change per touched feature, and its intents agree on it.
     let mut decisions: Vec<J> = vec![];
     let mut changes: Vec<J> = vec![];
-    for uc in unique(intents.iter().flat_map(features_of)) {
+    for at in unique(intents.iter().flat_map(features_of)) {
         let its: Vec<J> = intents
             .iter()
-            .flat_map(|i| affects_of(i).into_iter().filter(|a| a.s("feature") == uc).map(|a| json!({ "id": i["id"], "change": a["change"], "sentence": a.at("sentence") })).collect::<Vec<_>>())
+            .flat_map(|i| affects_of(i).into_iter().filter(|a| a.s("feature") == at).map(|a| json!({ "id": i["id"], "change": a["change"], "sentence": a.at("sentence") })).collect::<Vec<_>>())
             .collect();
-        let existing = features.iter().find(|f| f.s("id") == uc);
-        let slug = added.iter().find(|s| format!("F-{s}") == uc).cloned().or(existing.map(|f| f.s("slug").into())).unwrap_or_else(|| uc.clone());
-        let at = format!("{uc} ({slug})");
-        let entries: Vec<&J> = out.list("features").iter().filter(|c| c.s("slug") == slug).collect();
+        let existing = by_slug(&at);
+        let entries: Vec<&J> = out.list("features").iter().filter(|c| c.s("slug") == at).collect();
         let [entry] = entries[..] else {
             problems.push(format!("{at}: expected exactly one feature change, got {}", entries.len()));
             continue;
@@ -343,9 +320,9 @@ pub fn from_extraction(input: &Extraction, out: &J, warnings: &mut Vec<String>) 
         let ids: Vec<&str> = its.iter().map(|i| i.s("id")).collect();
         let kinds = unique(its.iter().map(|i| i.s("change")));
         if kinds.len() > 1 {
-            let option = |k: &&str| json!({ "label": k, "consequence": format!("{uc} is {}; reject the intents that say otherwise.", match *k { "add" => "added", "modify" => "modified", _ => "removed" }) });
+            let option = |k: &&str| json!({ "label": k, "consequence": format!("{at} is {}; reject the intents that say otherwise.", match *k { "add" => "added", "modify" => "modified", _ => "removed" }) });
             decisions.push(json!({
-                "id": "", "slug": format!("change-kind-{slug}"), "name": format!("How {slug} changes"), "origin": "extraction",
+                "id": "", "slug": format!("change-kind-{at}"), "name": format!("How {at} changes"), "origin": "extraction",
                 "question": format!("The intents on {at} disagree on whether it is added, modified or removed. Which one is meant?"),
                 "options": kinds.iter().map(option).collect::<Vec<_>>(), "recommended": 0, "intents": ids,
             }));
@@ -359,17 +336,17 @@ pub fn from_extraction(input: &Extraction, out: &J, warnings: &mut Vec<String>) 
             let (iid, s) = (i.s("id"), i.at("sentence"));
             let (old, new) = (s.s("before"), s.s("after"));
             if !old.is_empty() && !existing.is_some_and(|f| f.s("description").contains(old)) {
-                problems.push(format!("{iid}: sentenceBefore is not in {uc}'s description: \"{old}\""));
+                problems.push(format!("{iid}: sentenceBefore is not in {at}'s description: \"{old}\""));
             }
             if !new.is_empty() && !after.contains(new) {
-                problems.push(format!("{iid}: sentenceAfter is not in {uc}'s after: \"{new}\""));
+                problems.push(format!("{iid}: sentenceAfter is not in {at}'s after: \"{new}\""));
             }
             if old.is_empty() && new.is_empty() {
                 problems.push(format!("{iid}: sentenceBefore and sentenceAfter are both empty"));
             }
             let same = |x: &&J| (!old.is_empty() && x.at("sentence").s("before") == old) || (!new.is_empty() && x.at("sentence").s("after") == new);
-            if let Some(twin) = its[..k].iter().filter(|x| x.s("id") < iid).find(same) {
-                problems.push(format!("{} and {iid} change the same sentence of {uc}: they are one decision, so write one intent", twin.s("id")));
+            if let Some(twin) = its[..k].iter().find(same) {
+                problems.push(format!("{} and {iid} change the same sentence of {at}: they are one decision, so write one intent", twin.s("id")));
             }
         }
         let own = existing.map_or("", |f| f.s("name"));
@@ -377,21 +354,21 @@ pub fn from_extraction(input: &Extraction, out: &J, warnings: &mut Vec<String>) 
         let name = match entry.s("name") {
             n if renaming && trim(n) == own => own,
             "" if existing.is_some() => own,
-            "" => &slug,
+            "" => &at,
             n => n,
         };
-        let mut c = json!({ "feature": uc, "slug": slug, "change": change, "name": name })
+        let mut c = json!({ "feature": at, "slug": at, "change": change, "name": name })
             .with_if(renaming && name != own, "renamedFrom", own)
             .with_if(existing.is_some() && change != "add", "before", existing.map(|f| f["description"].clone()))
             .with_if(change != "remove", "after", entry["after"].clone())
             .with("intents", ids);
-        let id_of = |s: &str| added.iter().find(|x| *x == s).map(|x| format!("F-{x}")).or(by_slug(s).map(|f| f.s("id").into()));
-        put_changed_links(&mut c, entry, existing, &id_of, &mut problems, &at);
+        let known = |s: &str| added.iter().any(|x| x == s) || by_slug(s).is_some();
+        put_changed_links(&mut c, entry, existing, &known, &mut problems, &at);
         changes.push(c);
     }
     for c in out.list("features") {
         let s = c.s("slug");
-        if !changes.iter().any(|x| x.s("slug") == s) && !problems.iter().any(|p| p.contains(&format!("({s})"))) {
+        if !changes.iter().any(|x| x.s("slug") == s) && !problems.iter().any(|p| p.starts_with(&format!("{s}: "))) {
             problems.push(format!("feature change \"{s}\" has no intent"));
         }
     }
@@ -416,7 +393,7 @@ pub fn from_extraction(input: &Extraction, out: &J, warnings: &mut Vec<String>) 
         d.put("id", format!("D{}", k + 1));
     }
     let problem = trim(out.s("problem"));
-    Ok(json!({ "lastro": "proposal/v1", "id": id, "slug": slug, "name": out["name"], "description": out["description"] })
+    Ok(json!({ "lastro": "proposal/v1", "slug": slug, "name": out["name"], "description": out["description"] })
         .with_if(!problem.is_empty(), "problem", json!({ "text": problem }))
         .with("status", "open")
         .with("submittedBy", input.submitted_by)
@@ -442,11 +419,6 @@ pub(super) fn decision_problems(d: &J, slug: &str, problems: &mut Vec<String>) {
     }
 }
 
-/// The slug of the feature an intent changes.
-pub fn feature_slug<'a>(p: &'a J, feature: &'a str) -> &'a str {
-    p.list("features").iter().find(|c| c.s("feature") == feature).map_or(slug_of_id(feature), |c| c.s("slug"))
-}
-
 fn norm(s: &str) -> String {
     flat(s).to_lowercase()
 }
@@ -458,8 +430,8 @@ fn norm(s: &str) -> String {
 pub fn carry_review(previous: &J, next: &J) -> J {
     let mut out = next.clone();
     // The features in any order: a decision does not change when the answer lists them differently.
-    let key = |p: &J, i: &J, text: &str, dropped: &[J]| {
-        let mut on: Vec<String> = affects_of(i).into_iter().chain(dropped).map(|a| format!("{}|{}", a.s("change"), feature_slug(p, a.s("feature")))).collect();
+    let key = |i: &J, text: &str, dropped: &[J]| {
+        let mut on: Vec<String> = affects_of(i).into_iter().chain(dropped).map(|a| format!("{}|{}", a.s("change"), a.s("feature"))).collect();
         on.sort_by(|a, b| a.encode_utf16().cmp(b.encode_utf16()));
         let list = |k: &str| canonical(&i.list(k).to_vec().into());
         format!("{}|{}|{}|{}", on.join(","), norm(text), list("views"), list("kinds"))
@@ -470,15 +442,15 @@ pub fn carry_review(previous: &J, next: &J) -> J {
     for id in &ids {
         let now = intent(&out, id).clone();
         let quote = norm(now.at("source").s("quote"));
-        let own = key(&out, &now, now.s("description"), &[]);
-        let same = reviewed.iter().find(|p| key(previous, p, p.s("description"), &[]) == own);
-        let amended = reviewed.iter().find(|p| p.s("status") == "amended" && p.filled("originalDescription") && key(previous, p, p.s("originalDescription"), p.list("dropped")) == own && norm(p.at("source").s("quote")) == quote);
+        let own = key(&now, now.s("description"), &[]);
+        let same = reviewed.iter().find(|p| key(p, p.s("description"), &[]) == own);
+        let amended = reviewed.iter().find(|p| p.s("status") == "amended" && p.filled("originalDescription") && key(p, p.s("originalDescription"), p.list("dropped")) == own && norm(p.at("source").s("quote")) == quote);
         let Some(from) = same.or(amended) else {
             let all = previous.list("intents");
             let Some(before) = all.iter().find(|p| p.s("slug") == now.s("slug")).or(all.iter().find(|p| norm(p.at("source").s("quote")) == quote)) else { continue };
             let it = list_as(&mut out, "intents").find(|i| i.s("id") == id).expect("an intent");
             if ["approved", "amended"].contains(&before.s("status")) {
-                let slugs: Vec<&str> = affects_of(before).iter().map(|a| feature_slug(previous, a.s("feature"))).collect();
+                let slugs: Vec<&str> = affects_of(before).iter().map(|a| a.s("feature")).collect();
                 it.put(
                     "previous",
                     json!({ "description": before["description"], "feature": slugs[0] })
@@ -496,15 +468,12 @@ pub fn carry_review(previous: &J, next: &J) -> J {
             it.put("originalDescription", now["description"].clone());
             it.put("description", from["description"].clone());
             if from.has("dropped") {
-                let gone: Vec<&str> = from.list("dropped").iter().map(|a| feature_slug(previous, a.s("feature"))).collect();
-                let off: Vec<String> = features_of(&now).into_iter().filter(|f| gone.contains(&feature_slug(next, f))).collect();
+                let off: Vec<String> = features_of(&now).into_iter().filter(|f| from.list("dropped").iter().any(|a| a.s("feature") == f)).collect();
                 let _ = take_off(&mut out, id, &off);
             }
-            let slugs = out.clone();
             let it = list_as(&mut out, "intents").find(|i| i.s("id") == id).expect("an intent");
             each_affect(it, |a| {
-                let slug = feature_slug(&slugs, a.s("feature")).to_string();
-                if let Some(b) = affects_of(from).into_iter().find(|b| feature_slug(previous, b.s("feature")) == slug) {
+                if let Some(b) = affect_of(from, a.s("feature")) {
                     a.put("replaces", b["replaces"].clone());
                 }
             });
@@ -597,10 +566,19 @@ pub fn pending(p: &J) -> Vec<String> {
     out
 }
 
-/// The hash of the part of a proposal that approval binds.
+/// The hash of the part of a proposal that approval binds: its number is not.
 pub fn review_hash(p: &J) -> String {
-    let keys = ["lastro", "id", "slug", "name", "description", "submittedBy", "prose", "baseline", "intents", "features", "decisions", "threads", "notPromised", "policy", "supersedes"];
-    let mut core = J::Object(keys.iter().filter_map(|k| p.get(*k).map(|v| (k.to_string(), v.clone()))).collect());
+    bound(p, false)
+}
+
+/// The same when the id was the prefixed slug, which the approval did bind.
+pub(super) fn old_review_hash(p: &J) -> String {
+    bound(p, true)
+}
+
+fn bound(p: &J, id: bool) -> String {
+    let keys = ["id", "lastro", "slug", "name", "description", "submittedBy", "prose", "baseline", "intents", "features", "decisions", "threads", "notPromised", "policy", "supersedes"];
+    let mut core = J::Object(keys[usize::from(!id)..].iter().filter_map(|k| p.get(*k).map(|v| (k.to_string(), v.clone()))).collect());
     for k in ["origin", "setup"] {
         if p.has(k) {
             core.put(k, p[k].clone());
@@ -755,7 +733,7 @@ pub struct Review {
 
 impl Review {
     pub fn new(p: &J, reviewer: &str) -> Fail<Self> {
-        let id = p.s("id");
+        let id = p.s("slug");
         match p.s("status") {
             s @ ("applied" | "closed") => return Err(format!("{id} is {s}")),
             "draft" => return Err(format!("{id} is a draft: nothing to review until `lastro propose` extracts it")),
@@ -768,17 +746,18 @@ impl Review {
     }
 
     fn id(&self) -> String {
-        self.p.s("id").into()
+        self.p.s("slug").into()
     }
 
     fn intent(&mut self, id: &str) -> Fail<&mut J> {
-        let full = format!("{}.{id}", self.p.s("id"));
-        list_as(&mut self.p, "intents").find(|x| x.s("id") == id || x.s("id") == full || x.s("slug") == id).ok_or(format!("Unknown intent {id}"))
+        let found = ids::intent(&self.p, id).ok_or(format!("Unknown intent {id}"))?.s("id").to_string();
+        Ok(list_as(&mut self.p, "intents").find(|x| x.s("id") == found).expect("the intent found"))
     }
 
     fn change(&mut self, feature: &str) -> Fail<&mut J> {
-        let problem = format!("{feature} is not touched by {}", self.p.s("id"));
-        list_as(&mut self.p, "features").find(|x| x.s("feature") == feature || x.s("slug") == feature).ok_or(problem)
+        let problem = format!("{feature} is not touched by {}", self.id());
+        let slug = ids::slug_in(self.p.list("features"), "feature", feature);
+        list_as(&mut self.p, "features").find(|x| x.s("slug") == slug).ok_or(problem)
     }
 
     /// Approving an intent accepts the replacement of the proofs it lists.
@@ -832,9 +811,9 @@ impl Review {
         }
         it.put("description", description);
         if let Some(gone) = &patch.replaces {
-            // A proof's id ends in its feature's; one no other listed feature owns goes with the first.
-            let on = features_of(it);
-            let owner = |r: &J| on.iter().find(|f| r.s("proof").ends_with(&format!(".{f}"))).unwrap_or(&on[0]).clone();
+            // A proof stays with the feature that listed it; one no other listed feature owns goes with the first.
+            let was: Vec<J> = affects_of(it).into_iter().map(pick).collect();
+            let owner = |r: &J| was.iter().find(|a| a.list("replaces").iter().any(|x| x["proof"] == r["proof"])).unwrap_or(&was[0]).s("feature").to_string();
             each_affect(it, |a| {
                 let own: Vec<J> = gone.iter().filter(|r| owner(r) == a.s("feature")).cloned().collect();
                 a.put("replaces", own);
@@ -908,7 +887,7 @@ impl Review {
 
     pub fn answer(&mut self, decision: &str, option: i64) -> Fail<()> {
         let by = self.by.clone();
-        let d = list_as(&mut self.p, "decisions").find(|x| x.s("id") == decision || x.s("slug") == decision).ok_or(format!("Unknown decision {decision}"))?;
+        let d = list_as(&mut self.p, "decisions").find(|x| x.s("id").eq_ignore_ascii_case(decision) || x.s("slug") == decision).ok_or(format!("Unknown decision {decision}"))?;
         if option < 0 || option as usize >= d.list("options").len() {
             return Err(format!("Option {option} out of range for {}", d.s("id")));
         }
@@ -920,10 +899,9 @@ impl Review {
     /// Start a thread on an intent, a proof, a feature or the prose.
     pub fn comment(&mut self, on: &str, text: &str) -> Fail<()> {
         let id = self.id();
-        let full = format!("{id}.{on}");
-        let named = |k: &str| self.p.list(k).iter().find(|x| x.s("id") == on || x.s("id") == full || x.s("slug") == on).map(|x| x.s("id").to_string());
-        let feature = || self.p.list("features").iter().find(|c| c.s("feature") == on || c.s("slug") == on).map(|c| c.s("feature").to_string());
-        let target = if on == "prose" { Some(on.to_string()) } else { named("intents").or_else(|| named("proofs")).or_else(feature) }.ok_or(format!("Nothing called {on} in {id}"))?;
+        let named = |list: &str, kind: &str| ids::find(self.p.list(list), kind, on).map(|x| x.s("slug").to_string());
+        let intent = || ids::intent(&self.p, on).map(|x| x.s("id").to_string());
+        let target = if on == "prose" { Some(on.to_string()) } else { intent().or_else(|| named("proofs", "proof")).or_else(|| named("features", "feature")) }.ok_or(format!("Nothing called {on} in {id}"))?;
         let by = self.by.clone();
         let threads = self.p.list_mut("threads");
         threads.push(json!({ "id": format!("T{}", threads.len() + 1), "on": target, "by": by, "comments": [{ "by": by, "text": text }], "resolved": false }));
@@ -1047,7 +1025,7 @@ impl Review {
 /// status and every approval stay.
 pub fn correct_problem(p: &J, by: &str, text: &str) -> Fail<J> {
     if p.s("status") == "draft" {
-        return Err(format!("{} is a draft: nothing to review until `lastro propose` extracts it", p.s("id")));
+        return Err(format!("{} is a draft: nothing to review until `lastro propose` extracts it", p.s("slug")));
     }
     if trim(by).is_empty() {
         return Err("review needs the reviewer's name".into());
@@ -1069,7 +1047,7 @@ pub fn approve(p: &J, features: &[J]) -> Fail<J> {
     }
     let mut left = pending(p);
     if baseline_of(features) != p.s("baseline") {
-        left.push(format!("the features changed since {} was extracted: run propose again", p.s("id")));
+        left.push(format!("the features changed since {} was extracted: run propose again", p.s("slug")));
     }
     if !left.is_empty() {
         return refuse(&left);
@@ -1111,7 +1089,7 @@ pub fn waivable(p: &J) -> Vec<J> {
 /// Waive a regression that could not run on this machine, with the reason it may be applied anyway. Never by an agent;
 /// by the submitter only when the policy lets them approve. A waived proof stays not-run.
 pub fn waive(p: &J, proof: &str, by: &str, reason: &str, at: &str) -> Fail<J> {
-    let id = p.s("id");
+    let id = p.s("slug");
     let mut problems = vec![];
     match p.at("lastRun").list("outcomes").iter().find(|x| x.s("proof") == proof) {
         _ if !p.has("lastRun") => problems.push(format!("{id} has not been proved: run prove first")),
@@ -1155,7 +1133,7 @@ pub struct Applied {
 /// Attach the proofs and sync the features. Refuses unless the proposal is approved, the features are the ones it was
 /// read against and the last run passed every proof, as far as the enforcement level asks.
 pub fn apply(p: &J, features: &[J], enforcement: &str) -> Fail<Applied> {
-    let id = p.s("id");
+    let id = p.s("slug");
     let mut problems = vec![];
     if !is_approved(p) {
         problems.push(format!("{id} is not approved"));
@@ -1165,7 +1143,7 @@ pub fn apply(p: &J, features: &[J], enforcement: &str) -> Fail<Applied> {
     }
     let run = p.at("lastRun");
     let failed = || p.list("proofs").iter().filter(|x| x.s("status") != "passed");
-    let unpassed: Vec<String> = failed().map(|x| x.s("id").into()).chain(run.strs("regressions")).collect();
+    let unpassed: Vec<String> = failed().map(|x| x.s("slug").into()).chain(run.strs("regressions")).collect();
     let block = blocking(p);
     if enforcement != "none" && run.is_null() {
         problems.push(format!("{id} has not been proved: run prove first"));
@@ -1182,7 +1160,7 @@ pub fn apply(p: &J, features: &[J], enforcement: &str) -> Fail<Applied> {
         problems.push(format!("{id}'s last run failed: {}", parts.join("; ")));
     }
     if enforcement == "required" {
-        problems.extend(failed().map(|x| format!("{} is {}", x.s("id"), x.s("status"))));
+        problems.extend(failed().map(|x| format!("{} is {}", x.s("slug"), x.s("status"))));
     }
     let reused = run.list("outcomes").iter().filter(|x| x.filled("reusedFrom")).count();
     if reused > 0 {
@@ -1197,7 +1175,7 @@ pub fn apply(p: &J, features: &[J], enforcement: &str) -> Fail<Applied> {
     }
 
     let gone = p.strs("supersedes");
-    let superseded = |x: &J| gone.iter().any(|g| g == x.s("id"));
+    let superseded = |x: &J| gone.iter().any(|g| g == x.s("slug"));
     let mut out = features.to_vec();
     let (mut written, mut removed): (Vec<String>, Vec<String>) = (vec![], vec![]);
     let record = |f: &mut J| {
@@ -1206,7 +1184,7 @@ pub fn apply(p: &J, features: &[J], enforcement: &str) -> Fail<Applied> {
         }
     };
     let attach = |f: &mut J| {
-        let own = f.s("id").to_string();
+        let own = f.s("slug").to_string();
         let list = f.list_mut("proofs");
         list.retain(|x| !superseded(x));
         for x in p.list("proofs").iter().filter(|x| x.s("feature") == own) {
@@ -1223,7 +1201,7 @@ pub fn apply(p: &J, features: &[J], enforcement: &str) -> Fail<Applied> {
     };
     for c in live_changes(p) {
         let fid = c.s("feature");
-        let at = out.iter().position(|f| f.s("id") == fid);
+        let at = out.iter().position(|f| f.s("slug") == fid);
         if c.s("change") == "remove" {
             if let Some(i) = at {
                 out.remove(i);
@@ -1240,7 +1218,7 @@ pub fn apply(p: &J, features: &[J], enforcement: &str) -> Fail<Applied> {
                 i
             }
             _ => {
-                out.push(json!({ "id": fid, "slug": c["slug"], "name": c["name"], "description": c["after"], "proofs": [], "history": [] }));
+                out.push(json!({ "slug": fid, "name": c["name"], "description": c["after"], "proofs": [], "history": [] }));
                 out.len() - 1
             }
         };
@@ -1250,14 +1228,14 @@ pub fn apply(p: &J, features: &[J], enforcement: &str) -> Fail<Applied> {
         written.push(fid.into());
     }
     // A superseded proof of a feature the proposal does not otherwise change goes too.
-    for f in out.iter_mut().filter(|f| !written.iter().any(|w| w == f.s("id"))).collect::<Vec<_>>() {
+    for f in out.iter_mut().filter(|f| !written.iter().any(|w| w == f.s("slug"))).collect::<Vec<_>>() {
         if f.list("proofs").iter().any(superseded) {
             f.list_mut("proofs").retain(|x| !superseded(x));
             record(f);
-            written.push(f.s("id").into());
+            written.push(f.s("slug").into());
         }
     }
-    out.sort_by(|a, b| locale_cmp(a.s("id"), b.s("id")));
+    out.sort_by(|a, b| locale_cmp(a.s("slug"), b.s("slug")));
     if let Err(e) = catalog::feature_map(&out, &[]) {
         return refuse(&[format!("the feature map after {id} is invalid: {e}")]);
     }
@@ -1266,8 +1244,8 @@ pub fn apply(p: &J, features: &[J], enforcement: &str) -> Fail<Applied> {
         next.put("appliedWith", json!({ "enforcement": enforcement, "unpassed": unpassed }));
     }
     // What it replaced, so that an amendment can take it back.
-    let touched = |f: &&J| written.iter().chain(&removed).any(|w| w == f.s("id"));
-    let added: Vec<&String> = written.iter().filter(|w| !features.iter().any(|f| f.s("id") == *w)).collect();
+    let touched = |f: &&J| written.iter().chain(&removed).any(|w| w == f.s("slug"));
+    let added: Vec<&String> = written.iter().filter(|w| !features.iter().any(|f| f.s("slug") == *w)).collect();
     next.put("appliedFrom", json!({ "features": features.iter().filter(touched).collect::<Vec<_>>(), "added": added }));
     Ok(Applied { proposal: next, features: out, written, removed, unpassed })
 }

@@ -11,7 +11,7 @@ export type Files = {
   progress?: string
   /** .lastro/plugin/notation.json: each proof of the proposal in the readable notation, written by the plugin. */
   notation?: string
-  /** The current proposal's stage log, <id>-<slug>.stages.jsonl, which the SDK appends to when its stage changes. */
+  /** The current proposal's stage log, <slug>.stages.jsonl, which the SDK appends to when its stage changes. */
   stages?: string
 }
 
@@ -59,11 +59,11 @@ export const parse = (text: string | undefined): Json => {
 /** A proposal that still needs work: not applied, not closed. */
 export const isOpen = (p: Json) => !!p && p.status !== 'applied' && p.status !== 'closed'
 
-/** A proposal file in .lastro/proposals/: P-<slug>.json (P-<n>-<slug>.json in earlier workspaces). */
-export const isProposalFile = (name: string) => /^P-.+\.json$/.test(name)
+/** A proposal file in .lastro/proposals/, <slug>.json, not the ones beside it (<slug>.demonstrations.json). */
+export const isProposalFile = (name: string) => /^[a-z0-9-]+\.json$/i.test(name)
 
 /**
- * The proposal the board shows, as the plugin picks it (P-gate-any-implementing-proposal): among the open ones in file
+ * The proposal the board shows, as the plugin picks it (gate-any-implementing-proposal): among the open ones in file
  * order, the last being implemented (approved, with proofs, its last run not passed), else the last open one. The mod
  * cannot see a run made stale by a later edit, so a passed run counts as passed here.
  */
@@ -140,7 +140,7 @@ export function readBoard(files: Files): Board | null {
   const empty: Board = { title: '', phase: 'no-proposal', intents: [], decisions: [], proofs: [], beyondProof: [], regressions: [], runs: 0, ...(language ? { language } : {}) }
   if (!isOpen(p)) return empty
 
-  const short = (id: string) => (id.startsWith(`${p.id}.`) ? id.slice(p.id.length + 1) : id)
+  const short = (id: string) => (id.startsWith(`${p.slug}.`) ? id.slice(p.slug.length + 1) : id)
   const required = Math.max(1, Number(p.policy?.approvals ?? 1))
   const counts = (i: Json) =>
     i.status === 'approved' || i.status === 'amended'
@@ -154,7 +154,7 @@ export function readBoard(files: Files): Board | null {
   const decisions = (p.decisions ?? []).map((d: Json) => ({ id: d.id, question: d.question, answered: d.chosen !== undefined && d.chosen !== null }))
   const board: Board = {
     ...empty,
-    title: `${p.id} ${p.name}`,
+    title: `${p.slug} ${p.name}`,
     intents,
     decisions,
     beyondProof: (p.intents ?? []).filter((i: Json) => i.provability === 'beyond-proof' && i.status !== 'rejected').map((i: Json) => `${short(i.id)} (${i.beyondProofReason})`),
@@ -165,11 +165,11 @@ export function readBoard(files: Files): Board | null {
 
   const notes = parse(files.notation)
   const notationOf = (id: string) => {
-    const text = notes?.proposal === p.id ? notes.proofs?.[id] : undefined
+    const text = notes?.proposal === p.slug ? notes.proofs?.[id] : undefined
     return typeof text === 'string' ? { notation: text } : {}
   }
   const rows = new Map<string, ProofRow>(
-    (p.proofs as Json[]).map((x) => [x.id, { id: short(x.id), intents: [short(x.intent)], description: x.description ?? '', status: 'pending', ...notationOf(x.id) }]),
+    (p.proofs as Json[]).map((x) => [x.slug, { id: x.slug, intents: [short(x.intent)], description: x.description ?? '', status: 'pending', ...notationOf(x.slug) }]),
   )
   // The last finished run of this proposal.
   const last = p.lastRun
@@ -187,7 +187,7 @@ export function readBoard(files: Files): Board | null {
   const run = start >= 0 ? events.slice(start) : []
   const started = run.find((e) => e.event === 'start')
   const result = run.find((e) => e.event === 'result')
-  const same = !started || (started.proposal === p.id && json(started.proofs) === json(p.proofs.map((x: Json) => x.id)))
+  const same = !started || (started.proposal === p.slug && json(started.proofs) === json(p.proofs.map((x: Json) => x.slug)))
   let phase: Phase = last ? (last.ok ? 'passed' : 'failed') : 'implementing'
   if (run.length && same) {
     if (!result) {

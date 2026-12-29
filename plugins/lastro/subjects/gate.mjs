@@ -9,7 +9,7 @@ import { allowsCodeEdits, currentOf, phaseOf, shellQuote } from "../scripts/lib.
 export function editGate({ approved, proofs, run, stale }) {
   const proposal = {
     hash: approved ? "sha256:approved" : undefined,
-    proofs: proofs ? [{ id: "P-001.PF-01" }] : [],
+    proofs: proofs ? [{ slug: "p-001-pf-01" }] : [],
     lastRun: run === "none" ? undefined : { ok: run === "ok" },
   };
   const phase = phaseOf(proposal, stale);
@@ -129,7 +129,7 @@ export function currentProposal({ first, second }) {
 const BOARD_TESTS = new URL("../../lastro-board/tests/board.test.tsx", import.meta.url);
 const CHOICE_TESTS = {
   "plugin-choice": [PLUGIN_TESTS, /test\("the current proposal is the last one that allows code edits, else the last open one"[\s\S]*?proposalHash: "sha256:A"/],
-  "plugin-end-to-end": [PLUGIN_TESTS, /test\("an approved proposal keeps edits open while a later one is in review"[\s\S]*?renderBoard\(s\), \/P-shipping-fee\/[\s\S]*?handle\("Stop"/],
+  "plugin-end-to-end": [PLUGIN_TESTS, /test\("an approved proposal keeps edits open while a later one is in review"[\s\S]*?renderBoard\(s\), \/shipping-fee\/[\s\S]*?handle\("Stop"/],
   "board-mod-choice": [BOARD_TESTS, /test\('the board shows the proposal being implemented, not a later one in review'/],
 };
 
@@ -142,7 +142,7 @@ export function currentProposalTests({ test }) {
 export function gateSummary({ harness }) {
   const root = mkdtempSync(join(tmpdir(), "lastro-plugin-summary-"));
   try {
-    const file = join(root, ".lastro", "proposals", "P-fee.summary.md");
+    const file = join(root, ".lastro", "proposals", "fee.summary.md");
     mkdirSync(join(root, ".lastro", "proposals"), { recursive: true });
     writeFileSync(join(root, ".lastro.yaml"), "plugin: {}\n");
     const out = handle("PreToolUse", { cwd: root, tool_name: "Write", tool_input: { file_path: file, content: "x" } }, { LASTRO_HARNESS: harness });

@@ -2,7 +2,7 @@
 //! stays the only format the engine reads, proves, hashes and stores.
 //!
 //! ```text
-//! proof P-above.F-next-id on next_feature_id
+//! proof above on next_feature_id
 //! ensures
 //!   -- "above every existing and reserved number"
 //!   output.next > input.a
@@ -219,7 +219,7 @@ impl Page<'_> {
 /// One proof in the readable notation: `{text, lines}`, each line (from 1) with the quote it comes from.
 pub fn render(proof: &J, model: &J) -> Fail<J> {
     let c = proof.at("check");
-    let mut p = Page { out: vec![format!("proof {} on {}", proof.s("id"), proof.s("model"))], quotes: proof.list("because").iter().map(|q| q.as_str().unwrap_or("")).collect(), ..Page::default() };
+    let mut p = Page { out: vec![format!("proof {} on {}", proof.s("slug"), proof.s("model"))], quotes: proof.list("because").iter().map(|q| q.as_str().unwrap_or("")).collect(), ..Page::default() };
     let surface = format!("on {} {}", c.at("surface").s("kind"), text(c.at("surface").s("locator")));
     match c.s("kind") {
         "clause" => {

@@ -4,7 +4,7 @@ namespace Lastro;
 /// One proof of the summary. <c>Mark</c> is <c>proved</c> (every case), <c>sampled</c> (examples or samples),
 /// <c>beyond</c>, <c>failed</c> or <c>not-run</c>; <c>Reason</c> is why it failed, did not run or was waived.
 /// </summary>
-public sealed record SummaryProof(string Id, string Name, string Mark, ProofCounterexample? Counterexample = null, string? Reason = null, string? WaivedBy = null);
+public sealed record SummaryProof(string Slug, string Name, string Mark, ProofCounterexample? Counterexample = null, string? Reason = null, string? WaivedBy = null);
 
 /// <summary>Why an intent has no proof, and who signed it off.</summary>
 public sealed record SummaryBeyond(string Reason, IReadOnlyList<string> SignedBy);

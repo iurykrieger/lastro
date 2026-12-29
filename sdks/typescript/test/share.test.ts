@@ -1,4 +1,4 @@
-// P-review-from-the-chat: the proposal as a document, and a review answered in the chat. Every case the proofs cover runs in
+// review-from-the-chat: the proposal as a document, and a review answered in the chat. Every case the proofs cover runs in
 // sdks/typescript/subjects/share.mjs; here, the phrases as people write them, and the edges.
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -18,7 +18,7 @@ const extraction = (names: [string, string][]): ProposeOut => ({
   features: [{ slug: "charge", change: "add", name: "Charge", after: "It ships." }],
   decisions: [], notPromised: [],
 });
-const propose = (names: [string, string][]) => proposalFromExtraction({ id: "P-shipping", prose: "Shipping.", submittedBy: "ana", features: [], policy: { approvals: 1, submitterCanApprove: true } }, extraction(names));
+const propose = (names: [string, string][]) => proposalFromExtraction({ slug: "shipping", prose: "Shipping.", submittedBy: "ana", features: [], policy: { approvals: 1, submitterCanApprove: true } }, extraction(names));
 const A: [string, string] = ["free-over-100", "Free over 100"];
 const B: [string, string] = ["members-free", "Members ship free"];
 
@@ -29,21 +29,21 @@ test("chat: a phrase approves everything only when it says so, with no reservati
 
 test("chat: a phrase cites an intent by its id, in any common form, or by its whole name", () => {
   const p = propose([A, B]);
-  for (const yes of phrases.citesI01) assert.ok(citesItem(p, yes, "I-01"), yes);
-  for (const no of phrases.doesNotCiteI01) assert.ok(!citesItem(p, no, "I-01"), no);
+  for (const yes of phrases.citesI01) assert.ok(citesItem(p, yes, "I1"), yes);
+  for (const no of phrases.doesNotCiteI01) assert.ok(!citesItem(p, no, "I1"), no);
 });
 
 test("chat: the phrase stays with the action, outside the hash, and every cited intent is needed", () => {
   const p = propose([A, B]);
   const by = { by: "ana", at: "2026-01-01T00:00:00Z" };
-  assert.throws(() => recordChatAnswer(p, { ...by, action: "approve", targets: ["I-01", "I-02"], phrase: "aprovo a I-01" }), /does not cite P-shipping\.I-02/);
-  const q = recordChatAnswer(reviewProposal(p, "ana").approve("I-01").done(), { ...by, action: "approve", targets: ["I-01"], phrase: "aprovo a I-01" });
-  assert.deepEqual(q.chatAnswers, [{ by: "ana", action: "approve", on: ["P-shipping.I-01"], phrase: "aprovo a I-01", at: by.at }]);
+  assert.throws(() => recordChatAnswer(p, { ...by, action: "approve", targets: ["I1", "I2"], phrase: "aprovo a I1" }), /does not cite shipping\.I2/);
+  const q = recordChatAnswer(reviewProposal(p, "ana").approve("I1").done(), { ...by, action: "approve", targets: ["I1"], phrase: "aprovo a I1" });
+  assert.deepEqual(q.chatAnswers, [{ by: "ana", action: "approve", on: ["shipping.I1"], phrase: "aprovo a I1", at: by.at }]);
 });
 
 test("chat: an extraction keeps the phrase of an intent that kept its review, under its new id", () => {
-  const p = recordChatAnswer(reviewProposal(propose([A, B]), "ana").approve("I-01").done(), { by: "ana", at: "", action: "approve", targets: ["I-01"], phrase: "aprovo a I-01" });
-  assert.deepEqual(carryProposalReview(p, propose([B, A])).chatAnswers?.map((a) => a.on), [["P-shipping.I-02"]]);
+  const p = recordChatAnswer(reviewProposal(propose([A, B]), "ana").approve("I1").done(), { by: "ana", at: "", action: "approve", targets: ["I1"], phrase: "aprovo a I1" });
+  assert.deepEqual(carryProposalReview(p, propose([B, A])).chatAnswers?.map((a) => a.on), [["shipping.I2"]]);
   assert.equal(carryProposalReview(p, propose([B])).chatAnswers, undefined);
 });
 
@@ -59,8 +59,8 @@ test("share: the document's address is kept outside the reviewed core, and must 
   const p = propose([A]);
   const q = recordDocument(p, "https://docs.example.test/d/1");
   assert.deepEqual(q.document, { url: "https://docs.example.test/d/1" });
-  const hash = approveProposal(reviewProposal(p, "ana").approve("I-01").done(), []).hash;
-  assert.ok(isProposalApproved({ ...q, intents: reviewProposal(p, "ana").approve("I-01").done().intents, hash }));
+  const hash = approveProposal(reviewProposal(p, "ana").approve("I1").done(), []).hash;
+  assert.ok(isProposalApproved({ ...q, intents: reviewProposal(p, "ana").approve("I1").done().intents, hash }));
   assert.throws(() => recordDocument(p, "d/1"), /not an http/);
   assert.throws(() => recordDocument(p, "file:///c:/x"), /not an http/);
 });
@@ -70,11 +70,11 @@ test("share: a <P> in the proposal's text stays text in the document, and each p
   try {
     const ws = openWorkspace(join(root, ".lastro"));
     const p = propose([["share", "Run share <P> or `share <P>`"]]);
-    const proof = (name: string, status: ProofEntry["status"], verdict?: ProofEntry["verdict"]) => ({ id: name, slug: name, name, description: "", intent: p.intents[0]!.id, feature: "F-charge", model: "m", subject: "m", check: {}, status, ...(verdict ? { verdict } : {}) }) as unknown as ProofEntry;
+    const proof = (name: string, status: ProofEntry["status"], verdict?: ProofEntry["verdict"]) => ({ slug: name, name, description: "", intent: p.intents[0]!.id, feature: "charge", model: "m", subject: "m", check: {}, status, ...(verdict ? { verdict } : {}) }) as unknown as ProofEntry;
     p.proofs = [proof("a", "passed", "proved"), proof("b", "failed", "violated"), proof("c", "failed", "not-run"), proof("d", "pending")];
     const { document, note } = shareDocument(ws, p, shareBase("http://127.0.0.1:5170/", ""), "no <display>");
     const text = readFileSync(join(root, document), "utf8");
-    assert.match(text, /^### \[I-01 · Run share &lt;P> or `share <P>`\]\(/m);
+    assert.match(text, /^### \[I1 · Run share &lt;P> or `share <P>`\]\(/m);
     assert.ok(text.includes("- ✅ a\n- ❌ b\n- ⚠️ c (did not run on this machine)\n- ⚠️ d (waiting for a run)\n"));
     assert.match(text, /^> Images missing: no &lt;display>$/m);
     assert.equal(note, "Images missing: no <display>");

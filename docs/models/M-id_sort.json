@@ -1,0 +1,27 @@
+{
+  "name": "id_sort",
+  "inputs": {
+    "a": {
+      "type": "int",
+      "min": 1,
+      "max": 12
+    },
+    "b": {
+      "type": "int",
+      "min": 1,
+      "max": 12
+    },
+    "dir": {
+      "type": "enum",
+      "values": [
+        "asc",
+        "desc"
+      ]
+    }
+  },
+  "outputs": {
+    "aFirst": {
+      "type": "bool"
+    }
+  }
+}

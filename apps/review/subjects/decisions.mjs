@@ -1,4 +1,4 @@
-// P-one-intent-per-decision (I-06): the Playwright tests that keep the Changes tab true, by title and body. The model is
+// one-intent-per-decision (I6): the Playwright tests that keep the Changes tab true, by title and body. The model is
 // in docs/models/M-od_ui_tests.json.
 import { existsSync, readFileSync } from "node:fs";
 
@@ -7,12 +7,12 @@ const NESTED = "the side menu lists every intent once with the features it affec
 const TESTS = {
   menu: [NESTED, [/toEqual\(ENTRIES\)/]],
   card: ["an intent's card shows the decision on top, then each affected feature with its sentence, which opens the feature's page", [/affected\)\.toHaveCount\(2\)/, /nth\(0\)\)\.toContainText\(NEW_RULE\)/, /nth\(1\)\)\.toContainText\(ESTIMATE\)/, /affected-feature-link"\)\.click/]],
-  demonstrations: ["the card keeps the intent's demonstrations, and each affected feature's page its own section with the global one", [/getByTestId\("demonstrations"\)\.getByTestId\("demo-tab"\)/, /\["F-001", "F-003"\]/, /global-demonstration"\)\)\.toBeVisible/]],
+  demonstrations: ["the card keeps the intent's demonstrations, and each affected feature's page its own section with the global one", [/getByTestId\("demonstrations"\)\.getByTestId\("demo-tab"\)/, /\["free-shipping", "f-003"\]/, /global-demonstration"\)\)\.toBeVisible/]],
 };
-// P-features-inside-intents-menu: the side menu's tests. The model is in docs/models/M-mn_ui_tests.json.
+// features-inside-intents-menu: the side menu's tests. The model is in docs/models/M-mn_ui_tests.json.
 const MENU_TESTS = {
   nested: [NESTED, [/toEqual\(ENTRIES\)/, /toHaveText\(\["Intents"\]\)/, /toBeVisible\(\)/]],
-  marked: ["a feature opens its page from inside an intent and is marked in every intent that affects it", [/toHaveAttribute\("data-feature", "F-003"\)/, /marked\)\.toHaveCount\(2\)/]],
+  marked: ["a feature opens its page from inside an intent and is marked in every intent that affects it", [/toHaveAttribute\("data-feature", "f-003"\)/, /marked\)\.toHaveCount\(2\)/]],
   "two-lines": ["a long name in the side menu takes two lines, never three, and keeps the whole name in its title", [/"title", new RegExp/, /expect\(lines\)\.toBe\(2\)/]],
 };
 export const decisionTests = ({ test }) => present(TESTS[test]);

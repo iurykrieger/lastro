@@ -25,7 +25,7 @@ export function pieces(f) {
   const notation = {};
   for (const [name, c] of Object.entries(f.constructs)) {
     try {
-      notation[name] = Lastro.renderProof({ id: `P-${name}`, model: "lsl", check: c.check, because: [] }, c.model).text;
+      notation[name] = Lastro.renderProof({ slug: name, model: "lsl", check: c.check, because: [] }, c.model).text;
     } catch (e) {
       notation[name] = { error: e.message };
     }

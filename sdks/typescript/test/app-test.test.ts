@@ -30,15 +30,15 @@ test("a proof or a feature is checked in a test: it passes only when proved or e
     assert.equal(why === "", asks !== "unknown" && ["proved", "evidenced"].includes(result), `${id} ${kind}: ${why}`);
   }
   if (process.env.LASTRO_OBSERVE) writeFileSync(process.env.LASTRO_OBSERVE, JSON.stringify(seen));
-  await assert.rejects(checkProof("P-nope.F-double", code("right"), { dir: join(root, ".lastro") }), /P-nope\.F-double is not a proof of this workspace/);
-  await assert.rejects(checkProof("F-double", code("setup"), { dir: join(root, ".lastro") }), (e) => e instanceof ProofError && /not-run[^]*no database/.test(e.message));
+  await assert.rejects(checkProof("nope", code("right"), { dir: join(root, ".lastro") }), /nope is not a proof of this workspace/);
+  await assert.rejects(checkProof("double", code("setup"), { dir: join(root, ".lastro") }), (e) => e instanceof ProofError && /not-run[^]*no database/.test(e.message));
 });
 
 test("the cases of the application's own tests are inputs of a proof", async () => {
   const dir = join(root, ".lastro");
-  const [r] = await checkProof("P-twice.F-wide", code("right"), { dir, cases: [{ x: 1 }, { x: 2 }], onlyCases: true });
+  const [r] = await checkProof("twice", code("right"), { dir, cases: [{ x: 1 }, { x: 2 }], onlyCases: true });
   assert.equal(r!.verdict, "evidenced");
   assert.match(r!.note!, /checked only on the 2 test cases given/);
-  await assert.rejects(checkProof("F-wide", code("bug"), { dir, cases: [{ x: 3 }] }), /violated/);
-  await assert.rejects(checkProof("F-wide", code("right"), { dir, cases: [{ x: 1 }, { x: -1 }] }), /test case 2 does not fit the model wide: x is outside its domain/);
+  await assert.rejects(checkProof("wide", code("bug"), { dir, cases: [{ x: 3 }] }), /violated/);
+  await assert.rejects(checkProof("wide", code("right"), { dir, cases: [{ x: 1 }, { x: -1 }] }), /test case 2 does not fit the model wide: x is outside its domain/);
 });

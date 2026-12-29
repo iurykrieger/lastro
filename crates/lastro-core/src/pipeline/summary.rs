@@ -1,7 +1,7 @@
 //! What people read about a proposal: its summary (the problem, what changed and whether it was proved), its versioned
-//! text (`docs/proposals/P-<slug>.md`) and the brief for whoever fixes the code.
+//! text (`docs/proposals/<slug>.md`) and the brief for whoever fixes the code.
 
-use super::language;
+use super::{ids, language};
 use super::proposal::{affects_of, forward_intents};
 use crate::js::{canonical, compact, json, trim, unique, Get, Set, J};
 use crate::lsl;
@@ -22,16 +22,16 @@ fn mark_of(o: &J) -> &'static str {
     }
 }
 
-fn proof_line_of(id: &str, name: &str, o: &J, p: &J) -> J {
+fn proof_line_of(slug: &str, name: &str, o: &J, p: &J) -> J {
     let mark = mark_of(o);
-    let waiver = p.list("waivers").iter().find(|w| mark == "not-run" && w.s("proof") == id);
+    let waiver = p.list("waivers").iter().find(|w| mark == "not-run" && w.s("proof") == slug);
     let broken = o.has("counterexample");
     let reason = match waiver {
         Some(w) => w.s("reason"),
         None if mark == "not-run" || (mark == "failed" && !broken) => o.s("note"),
         None => "",
     };
-    json!({ "id": id, "name": name, "mark": mark })
+    json!({ "slug": slug, "name": name, "mark": mark })
         .with_if(mark == "failed" && broken, "counterexample", o.at("counterexample").clone())
         .with_if(!reason.is_empty(), "reason", reason)
         .with_if(waiver.is_some(), "waivedBy", waiver.map(|w| w["by"].clone()))
@@ -54,7 +54,7 @@ pub fn summarize(p: &J, features: &[J]) -> J {
             intents.push(line(None, &[], vec![]));
             continue;
         }
-        let proofs: Vec<J> = p.list("proofs").iter().filter(|x| x["intent"] == i["id"]).map(|x| proof_line_of(x.s("id"), x.s("name"), outcome(x.s("id")), p)).collect();
+        let proofs: Vec<J> = p.list("proofs").iter().filter(|x| x["intent"] == i["id"]).map(|x| proof_line_of(x.s("slug"), x.s("name"), outcome(x.s("slug")), p)).collect();
         if proofs.is_empty() {
             marks.push("beyond".into());
             let signed: Vec<&str> = p.list("signoffs").iter().filter(|s| s["intent"] == i["id"] && s.s("verdict") == "signed-off").map(|s| s.s("by")).collect();
@@ -67,7 +67,7 @@ pub fn summarize(p: &J, features: &[J]) -> J {
         let shown = proofs.iter().enumerate().filter(|(k, x)| *k < SHOWN || x.s("mark") != "proved").map(|(_, x)| x.clone()).collect();
         intents.push(line(worst, &proofs, shown));
     }
-    let name = |id: &str| features.iter().flat_map(|f| f.list("proofs")).find(|x| x.s("id") == id).map_or(id.to_string(), |x| x.s("name").into());
+    let name = |id: &str| features.iter().flat_map(|f| f.list("proofs")).find(|x| x.s("slug") == id).map_or(id.to_string(), |x| x.s("name").into());
     let others: Vec<J> = run.list("outcomes").iter().filter(|o| o.s("role") == "regression" && !o.filled("passed")).map(|o| proof_line_of(o.s("proof"), &name(o.s("proof")), o, p)).collect();
     let any = |m: &str| marks.iter().any(|x| x == m);
     let status = if !ran {
@@ -204,9 +204,39 @@ pub fn markdown(p: &J, features: &[J], tag: &str) -> String {
 /// The line that starts the generated part. Everything above it is the prose.
 pub const GENERATED_MARK: &str = "<!-- lastro: generated below from the proposal; edit the prose above -->";
 
+/// What the line with the proposal's id starts with, in the generated part.
+pub const ID_MARK: &str = "Id: ";
+
 /// The prose of a proposal's Markdown.
 pub fn prose_of(md: &str) -> &str {
     trim(md.split(GENERATED_MARK).next().unwrap_or(""))
+}
+
+/// The id in a proposal's Markdown, or "".
+pub fn id_of(md: &str) -> &str {
+    md.split(GENERATED_MARK).nth(1).and_then(|own| own.lines().find_map(|l| l.strip_prefix(ID_MARK))).unwrap_or("")
+}
+
+/// The Markdown of a proposal written before ids had numbers, with its id and its references by slug. The prose and the
+/// texts of the intents stay as they are.
+pub fn modern_document(md: &str, id: &str) -> String {
+    let own = md.split_once(GENERATED_MARK).map_or("", |s| s.1);
+    // What is between backticks and is a whole reference.
+    let named = |l: &str| l.split('`').enumerate().map(|(i, x)| if i % 2 == 1 { ids::reference(x).unwrap_or(x.into()) } else { x.into() }).collect::<Vec<_>>().join("`");
+    let mut applied = false;
+    let line = |l: &str| {
+        applied = applied || l == "## Applied";
+        match l.strip_prefix("- **I-").and_then(|r| r.split_once("** ")) {
+            _ if applied => named(l),
+            Some((n, rest)) => {
+                let (on, said) = rest.split_once(" (").unwrap_or((rest, ""));
+                format!("- **I{}** {} ({said}", n.trim_start_matches('0'), named(on))
+            }
+            None => l.into(),
+        }
+    };
+    let lines: Vec<String> = own.trim_start().lines().map(line).collect();
+    format!("{}\n\n{GENERATED_MARK}\n\n{ID_MARK}{id}\n", prose_of(md)) + &if lines.is_empty() { String::new() } else { format!("\n{}\n", lines.join("\n")) }
 }
 
 /// The lines that record an apply with proofs that had not passed.
@@ -216,18 +246,22 @@ pub fn applied_with(a: &J) -> Vec<String> {
     l
 }
 
-/// The Markdown kept for a proposal: its prose, its intents and, once applied, what it changed, by id. The features and
-/// their proofs live only in their own folders.
+/// The Markdown kept for a proposal: its prose, its id, its intents and, once applied, what it changed, by slug. The
+/// features and their proofs live only in their own folders.
 pub fn document(p: &J) -> String {
-    let mut l: Vec<String> = vec![trim(p.s("prose")).into(), String::new(), GENERATED_MARK.into(), String::new(), "## Intents".into(), String::new()];
+    let mut l: Vec<String> = vec![trim(p.s("prose")).into(), String::new(), GENERATED_MARK.into(), String::new()];
+    if p.filled("id") {
+        l.extend([format!("{ID_MARK}{}", p.s("id")), String::new()]);
+    }
+    l.extend(["## Intents".into(), String::new()]);
     for i in p.list("intents") {
         let on: Vec<String> = affects_of(i).iter().map(|a| format!("{} `{}`", a.s("change"), a.s("feature"))).collect();
-        l.push(format!("- **{}** {} ({}): {}", i.s("id").rsplit('.').next().unwrap_or(""), on.join(", "), i.s("status"), i.s("description")));
+        l.push(format!("- **{}** {} ({}): {}", ids::short(i.s("id")), on.join(", "), i.s("status"), i.s("description")));
     }
     if p.s("status") == "applied" {
         l.extend(["", "## Applied", ""].map(String::from));
         l.extend(p.list("features").iter().map(|c| format!("- {} `{}`", c.s("change"), c.s("feature"))));
-        let passed: Vec<&str> = p.list("proofs").iter().filter(|x| x.s("status") == "passed").map(|x| x.s("id")).collect();
+        let passed: Vec<&str> = p.list("proofs").iter().filter(|x| x.s("status") == "passed").map(|x| x.s("slug")).collect();
         let gone = p.strs("supersedes");
         for (title, ids) in [("Proofs:", passed), ("Replaced:", gone.iter().map(String::as_str).collect())] {
             if !ids.is_empty() {
@@ -276,7 +310,7 @@ pub fn answered(x: &J) -> String {
 pub fn feedback(p: &J, features: &[J]) -> String {
     let run = p.at("lastRun");
     if run.is_null() {
-        return format!("{} has not been proved yet.", p.s("id"));
+        return format!("{} has not been proved yet.", p.s("slug"));
     }
     let of = |not_run: bool| run.list("outcomes").iter().filter(|x| x.s("role") != "superseded" && !x.filled("passed") && (x.s("verdict") == "not-run") == not_run).collect::<Vec<_>>();
     let (failing, not_run) = (of(false), of(true));
@@ -288,7 +322,7 @@ pub fn feedback(p: &J, features: &[J]) -> String {
         l.push("The implementation breaks these proofs. Fix the code so each holds, without breaking the others:".into());
     }
     for f in failing {
-        let proof = p.list("proofs").iter().chain(features.iter().flat_map(|u| u.list("proofs"))).find(|x| x["id"] == f["proof"]);
+        let proof = p.list("proofs").iter().chain(features.iter().flat_map(|u| u.list("proofs"))).find(|x| x["slug"] == f["proof"]);
         let what = if f.s("role") == "regression" { format!("regression in {}", f.s("feature")) } else if f.has("intent") { f.s("intent").into() } else { "undefined".into() };
         let why = if f.has("counterexample") {
             let c = f.at("counterexample");
@@ -323,7 +357,7 @@ pub fn coverage(p: &J, run: &J) -> J {
             .iter()
             .filter(|x| x.s("verdict") != "proved")
             .map(|x| {
-                let kind = proofs.iter().find(|p| p["id"] == x["proof"]).map_or("", |p| p.at("check").s("kind"));
+                let kind = proofs.iter().find(|p| p["slug"] == x["proof"]).map_or("", |p| p.at("check").s("kind"));
                 let why = match (x.at("note").as_str(), x.s("verdict"), kind) {
                     (Some(note), ..) => note,
                     (_, v, _) if v != "evidenced" => v,

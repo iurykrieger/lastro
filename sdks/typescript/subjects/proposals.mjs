@@ -11,7 +11,7 @@ import { holdsText } from "./toolchain.mjs";
 
 const PROSE = "Add the shipping rule. Change the checkout. Remove the coupons.";
 const proofOf = (id, feature, ensures = { op: "eq", args: [{ var: "out.y" }, { const: true }] }) => ({
-  id, slug: id.toLowerCase().replace(/[^a-z0-9]+/g, "-"), name: id, description: `${id} holds`, intent: "P-000.I-01", feature,
+  id, slug: id.toLowerCase().replace(/[^a-z0-9]+/g, "-"), name: id, description: `${id} holds`, intent: "p-000.I1", feature,
   model: "toy", subject: "toy", check: { kind: "clause", ensures, assumptions: [] }, status: "passed",
 });
 const feature = (id, slug, proofs = []) => ({ id, slug, name: slug, description: `What ${slug} does.`, proofs, history: [] });
@@ -21,7 +21,7 @@ const intentOut = (o) => ({
 });
 const extraction = (intents, features) => ({ name: "Change", slug: "change", description: "A change.", intents, features, decisions: [], notPromised: [] });
 const extract = (features, out, policy = { approvals: 1, submitterCanApprove: true }, submittedBy = "ana") =>
-  Lastro.proposalFromExtraction({ id: "P-001", prose: PROSE, submittedBy, features, policy }, out);
+  Lastro.proposalFromExtraction({ slug: "p-001", prose: PROSE, submittedBy, features, policy }, out);
 const refused = (f) => {
   try {
     return [false, f()];
@@ -36,33 +36,33 @@ const approvedAdd = (features = [], by = "ana") => {
   return Lastro.approveProposal(p, features);
 };
 
-// I-03: ids take the next free number after every id in use, including the ones other open proposals reserved.
+// I3: ids take the next free number after every id in use, including the ones other open proposals reserved.
 export function nextFeatureId({ a, b, reserved, hasReserved }) {
-  const pad = (n) => `F-${String(n).padStart(3, "0")}`;
+  const pad = (n) => `${String(n).padStart(3, "0")}`;
   const ids = [a, b].filter((n) => n > 0).map(pad);
   const p = extract([], extraction([intentOut({})], [{ slug: "new-rule", change: "add", name: "New rule", after: "The new rule." }]));
   const withIds = Lastro.proposalFromExtraction(
-    { id: "P-001", prose: PROSE, submittedBy: "ana", features: ids.map((id, k) => feature(id, `case-${k}`)), policy: p.policy, reserved: hasReserved && reserved > 0 ? [pad(reserved)] : [] },
+    { slug: "p-001", prose: PROSE, submittedBy: "ana", features: ids.map((id, k) => feature(id, `case-${k}`)), policy: p.policy, reserved: hasReserved && reserved > 0 ? [pad(reserved)] : [] },
     extraction([intentOut({})], [{ slug: "new-rule", change: "add", name: "New rule", after: "The new rule." }]),
   );
-  // P-026: a new feature's id is its slug (F-new-rule) and has no number: the replaced proofs of this model read the
+  // P-026: a new feature's id is its slug (new-rule) and has no number: the replaced proofs of this model read the
   // lowest number, 1, which breaks "above every id" as soon as an id is in use.
   const n = Number(withIds.features[0].feature.slice(2));
   return { next: Number.isInteger(n) ? n : 1 };
 }
 
-// I-04: slugs are kebab-case.
+// I4: slugs are kebab-case.
 export function slugCheck({ slug }) {
   const [rejected] = refused(() => extract([], extraction([intentOut({ slug })], [{ slug: "new-rule", change: "add", name: "New rule", after: "The new rule." }])));
   return { accepted: !rejected };
 }
 
-// I-08, I-10, I-12, I-13: what extraction accepts, and what the SDK fills in itself.
+// I8, I10, I12, I13: what extraction accepts, and what the SDK fills in itself.
 export function extractionRules({ change, known, replaces }) {
-  const proofs = [proofOf("P-000.PF-01", "F-001"), proofOf("P-000.PF-02", "F-001")];
-  const cases = [feature("F-001", "checkout", proofs), feature("F-002", "coupons", [proofOf("P-000.PF-03", "F-002")])];
+  const proofs = [proofOf("p-000-pf-01", "f-001"), proofOf("p-000-pf-02", "f-001")];
+  const cases = [feature("f-001", "checkout", proofs), feature("f-002", "coupons", [proofOf("p-000-pf-03", "f-002")])];
   const target = known ? "checkout" : "unknown-case";
-  const proof = { none: null, own: "P-000.PF-01", other: "P-000.PF-03", unknown: "P-000.PF-99" }[replaces];
+  const proof = { none: null, own: "p-000-pf-01", other: "p-000-pf-03", unknown: "p-000-pf-99" }[replaces];
   const out = extraction(
     [intentOut({ change, feature: target, replaces: proof ? [{ proof, reason: "it changes" }] : [] })],
     [{ slug: target, change, name: "Checkout", after: change === "remove" ? "" : "The new checkout." }],
@@ -77,27 +77,27 @@ export function extractionRules({ change, known, replaces }) {
   };
 }
 
-// I-15: amending or rejecting an intent makes its feature's after stale.
+// I15: amending or rejecting an intent makes its feature's after stale.
 export function staleAfter({ action, sibling }) {
   const intents = [intentOut({ slug: "first", description: "First part." })];
   if (sibling) intents.push(intentOut({ slug: "second", description: "Second part.", quote: "Change the checkout." }));
   let r = Lastro.reviewProposal(extract([], extraction(intents, [{ slug: "new-rule", change: "add", name: "New rule", after: "The new rule." }])), "ana");
-  if (action === "approve") r = r.approve("I-01");
-  else if (action === "amend") r = r.amend("I-01", "First part, amended.");
-  else r = r.reject("I-01", "not now");
+  if (action === "approve") r = r.approve("I1");
+  else if (action === "amend") r = r.amend("I1", "First part, amended.");
+  else r = r.reject("I1", "not now");
   return { stale: r.done().features[0].stale === true };
 }
 
-// I-17: a thread is resolved by whoever started it or by the submitter.
+// I17: a thread is resolved by whoever started it or by the submitter.
 export function threadResolve({ by }) {
   const p = Lastro.reviewProposal(extract([], extraction([intentOut({})], [{ slug: "new-rule", change: "add", name: "New rule", after: "The new rule." }])), "bruno")
-    .comment("I-01", "Why?").done();
+    .comment("I1", "Why?").done();
   const who = { commenter: "bruno", submitter: "ana", other: "carla" }[by];
   const [rejected, q] = refused(() => Lastro.reviewProposal(p, who).resolve("T1").done());
   return { resolved: !rejected && q.threads[0].resolved === true };
 }
 
-// I-18, I-21, I-23: which approvals count and when a proposal is ready to approve.
+// I18, I21, I23: which approvals count and when a proposal is ready to approve.
 export function approvalPolicy({ required, submitterCanApprove, submitterSigned, others, status, answered, threadOpen }) {
   const out = extraction([intentOut({})], [{ slug: "new-rule", change: "add", name: "New rule", after: "The new rule." }]);
   out.decisions = [{ slug: "which", name: "Which", question: "Which one?", options: [{ label: "a", consequence: "a" }, { label: "b", consequence: "b" }], recommended: 0, intents: [] }];
@@ -111,14 +111,14 @@ export function approvalPolicy({ required, submitterCanApprove, submitterSigned,
   return { counted: Lastro.countedApprovals(p, it).length, ready: Lastro.pendingProposal(p).length === 0 };
 }
 
-// I-20: the policy read from .lastro/config.json, with its defaults and the legacy key.
+// I20: the policy read from .lastro/config.json, with its defaults and the legacy key.
 export function configPolicy({ hasReview, reviewApprovals, hasLegacy, legacy, hasFlag, flag }) {
   const review = hasReview ? { approvals: reviewApprovals, ...(hasFlag ? { submitterCanApprove: flag } : {}) } : hasFlag ? { submitterCanApprove: flag } : undefined;
   const p = Lastro.readPolicy({ ...(review ? { review } : {}), ...(hasLegacy ? { requiredApprovals: legacy } : {}) });
   return { approvals: p.approvals, submitterCanApprove: p.submitterCanApprove };
 }
 
-// I-22: a proposal is judged by the policy it was extracted under, not by a later config.
+// I22: a proposal is judged by the policy it was extracted under, not by a later config.
 export function recordedPolicy({ atExtraction, later, signatures }) {
   let p = extract([], extraction([intentOut({})], [{ slug: "new-rule", change: "add", name: "New rule", after: "The new rule." }]), { approvals: atExtraction, submitterCanApprove: true });
   for (const who of ["ana", "bruno", "carla"].slice(0, signatures)) p = Lastro.reviewProposal(p, who).approveAll().done();
@@ -126,36 +126,36 @@ export function recordedPolicy({ atExtraction, later, signatures }) {
   return { ready: Lastro.pendingProposal(p).length === 0 };
 }
 
-// I-19: the status that follows from a proposal's content.
+// I19: the status that follows from a proposal's content.
 export function proposalStatus({ approved, proofs, run, allPassed, stale, raised, terminal }) {
   let p = approved ? approvedAdd() : extract([], extraction([intentOut({})], [{ slug: "new-rule", change: "add", name: "New rule", after: "The new rule." }]));
   if (!approved) {
     if (stale) p.features[0].stale = true;
     if (raised) p.decisions.push({ id: "D1", slug: "raised", name: "Raised", origin: "derivation", question: "Which?", options: [{ label: "a", consequence: "a" }, { label: "b", consequence: "b" }], recommended: 0, intents: [] });
   }
-  if (proofs) p.proofs = [{ ...proofOf("P-001.PF-01", "F-001"), status: allPassed ? "passed" : "failed" }];
+  if (proofs) p.proofs = [{ ...proofOf("p-001-pf-01", "f-001"), status: allPassed ? "passed" : "failed" }];
   if (run !== "none") p.lastRun = { ok: run === "ok", outcomes: [], regressions: [], replacedStillPass: [], unproved: [] };
   if (terminal !== "none") p.status = terminal;
   return { status: Lastro.withStatus(p).status };
 }
 
-// I-11, I-24: the baseline binds the approval to the features' text.
+// I11, I24: the baseline binds the approval to the features' text.
 export function baselineBinding({ change }) {
-  const cases = [feature("F-001", "checkout", [proofOf("P-000.PF-01", "F-001")])];
+  const cases = [feature("f-001", "checkout", [proofOf("p-000-pf-01", "f-001")])];
   const reviewed = Lastro.reviewProposal(extract(cases, extraction([intentOut({})], [{ slug: "new-rule", change: "add", name: "New rule", after: "The new rule." }])), "ana").approveAll().done();
   const now = structuredClone(cases);
   if (change === "description") now[0].description = "Something else.";
   if (change === "name") now[0].name = "Renamed";
   if (change === "slug") now[0].slug = "check-out";
   if (change === "proofs") now[0].proofs = [];
-  if (change === "added") now.push(feature("F-002", "coupons"));
+  if (change === "added") now.push(feature("f-002", "coupons"));
   const [rejected] = refused(() => Lastro.approveProposal(reviewed, now));
   return { approves: !rejected, sameBaseline: Lastro.baselineOf(now) === reviewed.baseline };
 }
 
-// I-25: re-extraction keeps the review of an intent whose change, feature and description are the same.
+// I25: re-extraction keeps the review of an intent whose change, feature and description are the same.
 export function carryReview({ sameChange, sameFeature, wording, reviewed }) {
-  const cases = [feature("F-001", "checkout"), feature("F-002", "coupons")];
+  const cases = [feature("f-001", "checkout"), feature("f-002", "coupons")];
   const first = extract(cases, extraction([intentOut({ change: "modify", feature: "checkout", description: "The fee shows at checkout." })], [{ slug: "checkout", change: "modify", name: "Checkout", after: "New." }]));
   const previous = reviewed ? Lastro.reviewProposal(first, "bruno").approveAll().done() : first;
   const description = { same: "The fee shows at checkout.", case: "THE FEE shows at checkout.", spacing: "The  fee shows\nat checkout.", different: "The fee hides at checkout." }[wording];
@@ -166,105 +166,105 @@ export function carryReview({ sameChange, sameFeature, wording, reviewed }) {
   return { carried: carried.approvals.includes("bruno") };
 }
 
-// I-28: supersedes is the union of replaces over the approved and amended intents.
+// I28: supersedes is the union of replaces over the approved and amended intents.
 export function supersedes({ first, second }) {
-  const cases = [feature("F-001", "checkout", [proofOf("P-000.PF-01", "F-001"), proofOf("P-000.PF-02", "F-001")])];
+  const cases = [feature("f-001", "checkout", [proofOf("p-000-pf-01", "f-001"), proofOf("p-000-pf-02", "f-001")])];
   const p = extract(cases, extraction(
     [
-      intentOut({ slug: "one", change: "modify", feature: "checkout", description: "One.", replaces: [{ proof: "P-000.PF-01", reason: "r" }] }),
-      intentOut({ slug: "two", change: "modify", feature: "checkout", description: "Two.", quote: "Change the checkout.", replaces: [{ proof: "P-000.PF-02", reason: "r" }] }),
+      intentOut({ slug: "one", change: "modify", feature: "checkout", description: "One.", replaces: [{ proof: "p-000-pf-01", reason: "r" }] }),
+      intentOut({ slug: "two", change: "modify", feature: "checkout", description: "Two.", quote: "Change the checkout.", replaces: [{ proof: "p-000-pf-02", reason: "r" }] }),
     ],
     [{ slug: "checkout", change: "modify", name: "Checkout", after: "New." }],
   ));
   [first, second].forEach((s, k) => Object.assign(p.intents[k], { status: s, approvals: s === "approved" || s === "amended" ? ["ana"] : [] }));
   const sup = Lastro.supersedesOf(p);
-  return { first: sup.includes("P-000.PF-01"), second: sup.includes("P-000.PF-02") };
+  return { first: sup.includes("p-000-pf-01"), second: sup.includes("p-000-pf-02") };
 }
 
-// I-30, I-31, I-32, I-33: what a proving run and a regression run report.
+// I30, I31, I32, I33: what a proving run and a regression run report.
 const TOY = { name: "toy", inputs: { x: { type: "bool" } }, outputs: { y: { type: "bool" } } };
 const holds = (passes) => ({ op: "eq", args: [{ var: "out.y" }, { const: passes }] });
 export async function proveRun({ proposalPasses, regressionPasses, supersededPasses, emptyFeature }) {
-  const cases = [feature("F-001", "checkout", [proofOf("P-000.PF-01", "F-001", holds(regressionPasses)), proofOf("P-000.PF-02", "F-001", holds(supersededPasses))])];
-  if (emptyFeature) cases.push(feature("F-002", "coupons"));
+  const cases = [feature("f-001", "checkout", [proofOf("p-000-pf-01", "f-001", holds(regressionPasses)), proofOf("p-000-pf-02", "f-001", holds(supersededPasses))])];
+  if (emptyFeature) cases.push(feature("f-002", "coupons"));
   let p = extract(cases, extraction(
-    [intentOut({ change: "modify", feature: "checkout", description: "Checkout changes.", replaces: [{ proof: "P-000.PF-02", reason: "changed" }] })],
+    [intentOut({ change: "modify", feature: "checkout", description: "Checkout changes.", replaces: [{ proof: "p-000-pf-02", reason: "changed" }] })],
     [{ slug: "checkout", change: "modify", name: "Checkout", after: "New." }],
   ));
   p = Lastro.approveProposal(Lastro.reviewProposal(p, "ana").approveAll().done(), cases);
-  p.proofs = [{ ...proofOf("P-001.PF-01", "F-001", holds(proposalPasses)), intent: p.intents[0].id, status: "pending" }];
+  p.proofs = [{ ...proofOf("p-001-pf-01", "f-001", holds(proposalPasses)), intent: p.intents[0].id, status: "pending" }];
   const o = { subjects: { toy: () => ({ y: true }) }, models: { toy: TOY } };
   const { run } = await Lastro.proveProposal(p, cases, o);
   const alone = await Lastro.regress(cases, o);
   return {
     ok: run.ok,
     regression: run.regressions.length > 0,
-    stillPassNoted: run.replacedStillPass.includes("P-000.PF-02"),
-    unproved: run.unproved.includes("F-002"),
+    stillPassNoted: run.replacedStillPass.includes("p-000-pf-02"),
+    unproved: run.unproved.includes("f-002"),
     regressOk: alone.ok,
   };
 }
 
-// I-34, I-35, I-36: when apply goes through and what it does to the features.
+// I34, I35, I36: when apply goes through and what it does to the features.
 export async function applyRules({ approved, sameBaseline, run, change }) {
-  const cases = [feature("F-001", "checkout", [proofOf("P-000.PF-01", "F-001"), proofOf("P-000.PF-02", "F-001")])];
+  const cases = [feature("f-001", "checkout", [proofOf("p-000-pf-01", "f-001"), proofOf("p-000-pf-02", "f-001")])];
   const isAdd = change === "add";
   let p = extract(cases, extraction(
-    [intentOut({ change, feature: isAdd ? "new-rule" : "checkout", description: "It changes.", replaces: change === "modify" ? [{ proof: "P-000.PF-02", reason: "changed" }] : [] })],
+    [intentOut({ change, feature: isAdd ? "new-rule" : "checkout", description: "It changes.", replaces: change === "modify" ? [{ proof: "p-000-pf-02", reason: "changed" }] : [] })],
     [{ slug: isAdd ? "new-rule" : "checkout", change, name: "Changed", after: change === "remove" ? "" : "New." }],
   ));
   p = Lastro.reviewProposal(p, "ana").approveAll().done();
   if (approved) p = Lastro.approveProposal(p, cases);
-  const target = isAdd ? p.features[0].feature : "F-001";
-  p.proofs = [{ ...proofOf("P-001.PF-01", target), intent: p.intents[0].id, status: run === "passed" ? "passed" : run === "failed" ? "failed" : "pending" }];
+  const target = isAdd ? p.features[0].feature : "f-001";
+  p.proofs = [{ ...proofOf("p-001-pf-01", target), intent: p.intents[0].id, status: run === "passed" ? "passed" : run === "failed" ? "failed" : "pending" }];
   if (run !== "none") p.lastRun = { ok: run === "passed", outcomes: [], regressions: [], replacedStillPass: [], unproved: [] };
-  const now = sameBaseline ? cases : [...cases, feature("F-009", "later")];
+  const now = sameBaseline ? cases : [...cases, feature("f-009", "later")];
   const [rejected, applied] = refused(() => Lastro.applyProposal(p, now));
-  const after = applied?.features.find((u) => u.id === target);
+  const after = applied?.features.find((u) => u.slug === target);
   return {
     applied: !rejected,
     proofs: after ? after.proofs.length : 0,
-    history: !!after && after.history.includes("P-001"),
-    removed: !!applied && applied.removed.includes("F-001"),
+    history: !!after && after.history.includes("p-001"),
+    removed: !!applied && applied.removed.includes("f-001"),
   };
 }
 
-// P-011.I-01: a re-extraction carries the review by feature slug; the reserved id of an added feature does not matter.
+// P-011.I1: a re-extraction carries the review by feature slug; the reserved id of an added feature does not matter.
 export function carryBySlug({ sameSlug, sameId, sameWording, reviewed }) {
   const out = (slug, description) => extraction([intentOut({ slug: "add-rule", feature: slug, description })], [{ slug, change: "add", name: "Rule", after: "The rule." }]);
   const first = extract([], out("new-rule", "The rule applies."));
   const previous = reviewed ? Lastro.reviewProposal(first, "bruno").approveAll().done() : first;
   const next = Lastro.proposalFromExtraction(
-    { id: "P-001", prose: PROSE, submittedBy: "ana", features: [], policy: first.policy, reserved: sameId ? [] : ["F-001"] },
+    { slug: "p-001", prose: PROSE, submittedBy: "ana", features: [], policy: first.policy, reserved: sameId ? [] : ["f-001"] },
     out(sameSlug ? "new-rule" : "other-rule", sameWording ? "The rule applies." : "The rule never applies."),
   );
   return { carried: Lastro.carryProposalReview(previous, next).intents[0].approvals.includes("bruno") };
 }
 
-// P-011.I-04: an approved or amended intent whose text changed comes back with the approved wording, until reviewed again.
+// P-011.I4: an approved or amended intent whose text changed comes back with the approved wording, until reviewed again.
 export function previousWording({ status, changed, reviewedAgain }) {
   const out = (description) => extraction([intentOut({ slug: "rule", description })], [{ slug: "new-rule", change: "add", name: "Rule", after: "The rule." }]);
   let previous = extract([], out("The rule applies."));
   const r = Lastro.reviewProposal(previous, "bruno");
-  if (status === "approved") r.approve("P-001.I-01");
-  else if (status === "amended") r.amend("P-001.I-01", "The rule applies to everyone.");
-  else if (status === "rejected") r.reject("P-001.I-01", "no");
+  if (status === "approved") r.approve("p-001.I1");
+  else if (status === "amended") r.amend("p-001.I1", "The rule applies to everyone.");
+  else if (status === "rejected") r.reject("p-001.I1", "no");
   previous = r.done();
   const approvedText = previous.intents[0].description;
   let next = Lastro.carryProposalReview(previous, extract([], out(changed ? "The rule applies on weekdays." : approvedText)));
   // A rejected intent cannot be approved again without an amendment: that review is refused and changes nothing.
   if (reviewedAgain !== "none" && !(reviewedAgain === "approve" && next.intents[0].status === "rejected")) {
     const again = Lastro.reviewProposal(next, "bruno");
-    if (reviewedAgain === "approve") again.approve("P-001.I-01");
-    else if (reviewedAgain === "amend") again.amend("P-001.I-01", "Changed again.");
-    else again.reject("P-001.I-01", "no");
+    if (reviewedAgain === "approve") again.approve("p-001.I1");
+    else if (reviewedAgain === "amend") again.amend("p-001.I1", "Changed again.");
+    else again.reject("p-001.I1", "no");
     next = again.done();
   }
   const prev = next.intents[0].previous;
   return { hasPrevious: !!prev, keepsApprovedText: !!prev && prev.description === approvedText && prev.approvals.includes("bruno") };
 }
 
-// P-011.I-02, I-03: the re-extraction request lists the reviewed intents and asks to repeat them; a first extraction asks what it asked before.
+// P-011.I2, I3: the re-extraction request lists the reviewed intents and asks to repeat them; a first extraction asks what it asked before.
 export function reextractionRequest({ reextract, anyReviewed }) {
   const first = extract([], extraction([intentOut({})], [{ slug: "new-rule", change: "add", name: "New rule", after: "The new rule." }]));
   const previous = anyReviewed ? Lastro.reviewProposal(first, "bruno").approveAll().done() : first;
@@ -276,7 +276,7 @@ export function reextractionRequest({ reextract, anyReviewed }) {
   };
 }
 
-// P-011.I-07, I-08: lastro status lists the previous wording, and the Go and .NET SDKs keep no copy of the rule the engine gives.
+// P-011.I7, I8: lastro status lists the previous wording, and the Go and .NET SDKs keep no copy of the rule the engine gives.
 export async function previousEverywhere({ hasPrevious }) {
   const out = (description) => extraction([intentOut({ slug: "rule", description })], [{ slug: "new-rule", change: "add", name: "Rule", after: "The rule." }]);
   const previous = Lastro.reviewProposal(extract([], out("The rule applies.")), "bruno").approveAll().done();
@@ -287,7 +287,7 @@ export async function previousEverywhere({ hasPrevious }) {
     const dir = join(root, ".lastro");
     await main(["init", "--dir", dir]);
     openWorkspace(dir).writeProposal(next);
-    listed = (await main(["status", next.id, "--dir", dir])).body.intents?.[0].previous;
+    listed = (await main(["status", next.slug, "--dir", dir])).body.intents?.[0].previous;
   } finally {
     rmSync(root, { recursive: true, force: true });
   }

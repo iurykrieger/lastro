@@ -1,0 +1,5 @@
+{
+  "name": "id_on_file",
+  "module": "./sdks/typescript/subjects/identifiers.mjs",
+  "export": "onFile"
+}

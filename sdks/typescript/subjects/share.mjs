@@ -1,4 +1,4 @@
-// The review in the chat (P-review-from-the-chat) as subjects Lastro can prove: the real document, links and summaries
+// The review in the chat (review-from-the-chat) as subjects Lastro can prove: the real document, links and summaries
 // and the real CLIs, on throwaway workspaces. A picture stands for what the browser draws, which is tested
 // in apps/review/e2e/share.spec.ts. The models are in docs/models/.
 import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
@@ -14,8 +14,8 @@ import { freePort, onlyLoopback, serve } from "./server.mjs";
 import { otherCli } from "./toolchain.mjs";
 
 const REPO = fileURLToPath(new URL("../../..", import.meta.url));
-const P = "P-shipping";
-const ids = [1, 2, 3].map((n) => `${P}.I-0${n}`);
+const P = "shipping";
+const ids = [1, 2, 3].map((n) => `${P}.I0${n}`);
 
 // Each intent has a sentence of its own in each feature; the first one's ends in "sentence."
 const affects = (feature, n) => ({ feature, change: "add", replaces: [], sentenceBefore: "", sentenceAfter: `The ${feature} sentence${n ? ` ${n + 1}` : ""}.` });
@@ -40,7 +40,7 @@ async function withProposal(f, features = 1) {
     const dir = join(root, ".lastro");
     await main(["init", "--dir", dir]);
     const ws = openWorkspace(dir);
-    const p = proposalFromExtraction({ id: P, prose: "Shipping.", submittedBy: "ana", features: ws.features(), policy: { approvals: 1, submitterCanApprove: true } }, extraction(features));
+    const p = proposalFromExtraction({ slug: P, prose: "Shipping.", submittedBy: "ana", features: ws.features(), policy: { approvals: 1, submitterCanApprove: true } }, extraction(features));
     ws.writeProposal(p);
     return await f({ root, dir, ws, p });
   } finally {
@@ -55,15 +55,15 @@ async function withProposal(f, features = 1) {
 const LOCAL = shareBase("http://127.0.0.1:5175/", "");
 
 /** The part of the document about one intent: from its title to the next one. */
-const sectionOf = (text, n) => text.split(/^### /m).find((s) => s.startsWith(`[I-0${n} `)) ?? "";
+const sectionOf = (text, n) => text.split(/^### /m).find((s) => s.startsWith(`[I0${n} `)) ?? "";
 const read = (root, d) => readFileSync(join(root, d.document), "utf8");
 const NO_BROWSER = "Images missing: no Chrome, Edge or Chromium was found on this machine";
 
-// I-01: every intent, whatever its state, with its demonstration collapsed and its images.
+// I1: every intent, whatever its state, with its demonstration collapsed and its images.
 export async function shareDocument({ kind, browser, state }) {
   return withProposal(async ({ root, dir, ws, p }) => {
-    if (state === "approved") ws.writeProposal((p = reviewProposal(p, "ana").approve("I-01").done()));
-    if (state === "rejected") ws.writeProposal((p = reviewProposal(p, "ana").reject("I-01", "no").done()));
+    if (state === "approved") ws.writeProposal((p = reviewProposal(p, "ana").approve("I1").done()));
+    if (state === "rejected") ws.writeProposal((p = reviewProposal(p, "ana").reject("I1", "no").done()));
     const at = `.lastro/demonstrations/${P}`;
     const files = (side) => (kind === "screenshot" ? [`${at}/${side}.png`] : kind === "recording" ? [`${at}/${side}.webm`] : [`${at}/${side}.txt`]);
     const demo = { intent: ids[0], kind, title: "How it looks", status: "built", before: files("before"), after: files("after"), rows: [], steps: [], reason: "" };
@@ -89,13 +89,13 @@ export async function shareDocument({ kind, browser, state }) {
   });
 }
 
-// I-01: one document, with where the proposal is, its open decision, what an intent replaces and its proofs' results.
+// I1: one document, with where the proposal is, its open decision, what an intent replaces and its proofs' results.
 export async function shareDocumentState({ proof, decision, replaces }) {
   return withProposal(async ({ root, ws, p }) => {
     const q = structuredClone(p);
     if (!decision) q.decisions[0].chosen = 1;
-    if (replaces) q.intents[0].replaces = [{ proof: "P-old-fee.F-charge", reason: "" }];
-    if (proof !== "none") q.proofs = [{ id: "P-it-is-free.F-charge", slug: "it-is-free", name: "It is free", description: "", intent: ids[0], feature: "F-charge", model: "m", subject: "m", check: {}, status: proof === "derived" ? "pending" : proof }];
+    if (replaces) q.intents[0].replaces = [{ proof: "old-fee", reason: "" }];
+    if (proof !== "none") q.proofs = [{ slug: "it-is-free", name: "It is free", description: "", intent: ids[0], feature: "charge", model: "m", subject: "m", check: {}, status: proof === "derived" ? "pending" : proof }];
     writeShare(ws, q, LOCAL);
     const made = writeShare(ws, q, LOCAL);
     const text = read(root, made);
@@ -107,12 +107,12 @@ export async function shareDocumentState({ proof, decision, replaces }) {
       situation: /^\*\*Where it is:\*\* (proposed|in review) · 0 of 3 intents approved · /m.test(text),
       result: said ? (mark[said[1] + said[2]] ?? `unknown mark ${said[0]}`) : own.includes("**Proofs**") ? "unknown: no mark" : "absent",
       decisionShown: text.includes("Which day it starts") && text.includes("- Monday (recommended)") && text.includes("- Friday"),
-      replacedShown: own.includes("Replaces these proofs: P-old-fee.F-charge"),
+      replacedShown: own.includes("Replaces these proofs: old-fee"),
     };
   });
 }
 
-// I-02: the link the real command gives, from the persistent server or the one `lastro ui` records, and the address
+// I2: the link the real command gives, from the persistent server or the one `lastro ui` records, and the address
 // this machine configures.
 export async function shareLinks({ server, address, item }) {
   return withProposal(async ({ root, dir }) => {
@@ -131,14 +131,14 @@ export async function shareLinks({ server, address, item }) {
       const r = await main(["share", P, "--dir", dir]);
       const text = read(root, r.body);
       // The title of the intent is its link; the proposal's own is at the top.
-      const url = item === "proposal" ? text.match(/\[Open in the review app\]\(([^)]+)\)/)[1] : text.match(/^### \[I-02 · [^\]]+\]\(([^)]+)\)/m)[1];
+      const url = item === "proposal" ? text.match(/\[Open in the review app\]\(([^)]+)\)/)[1] : text.match(/^### \[I2 · [^\]]+\]\(([^)]+)\)/m)[1];
       const u = new URL(url);
       const local = `http://127.0.0.1:${s.port}`;
       const path = u.pathname.replace(/^\/lastro(?=\/)/, "");
       // The rest of the link, on this computer's own address, is served by that server.
       const served = (await fetch(local + path)).ok && (server === "hub" ? path.startsWith("/w/") : path === "/");
       return {
-        opensItem: served && u.hash === `#/proposals/${P}${item === "intent" ? "/features/F-charge/I-02" : ""}`,
+        opensItem: served && u.hash === `#/proposals/${P}${item === "intent" ? "/features/charge/I2" : ""}`,
         outside: u.origin === "https://pc.example.test" && u.pathname.startsWith("/lastro/") === (address === "path"),
         warns: r.body.link.onlyThisComputer && text.split("only on this computer").length === 2 && text.indexOf("only on this computer") < text.indexOf("## Intents"),
         loopback: await onlyLoopback(s.port),
@@ -149,7 +149,7 @@ export async function shareLinks({ server, address, item }) {
   });
 }
 
-// I-04: the summary of the intents cited, in any state, each once.
+// I4: the summary of the intents cited, in any state, each once.
 export async function shareSummary({ status, features, unexpected }) {
   return withProposal(async ({ dir, ws, p }) => {
     let q = structuredClone(p);
@@ -163,7 +163,7 @@ export async function shareSummary({ status, features, unexpected }) {
     const s = await serve({ dir });
     try {
       process.env.LASTRO_HUB_PORT = String(await freePort());
-      const r = await main(["share", P, "--intents", `I-01,${it.id}`, "--dir", dir]);
+      const r = await main(["share", P, "--intents", `I1,${it.id}`, "--dir", dir]);
       const [c] = r.body.intents;
       return {
         named: c.text.includes(it.name) && c.text.includes(it.description),
@@ -178,7 +178,7 @@ export async function shareSummary({ status, features, unexpected }) {
   }, features);
 }
 
-// I-01, I-04: every CLI knows `share` and lists it in its usage.
+// I1, I4: every CLI knows `share` and lists it in its usage.
 export async function shareCommand({ cli }) {
   return withProposal(async ({ dir }) => {
     const run = async (...args) => {
@@ -191,23 +191,23 @@ export async function shareCommand({ cli }) {
       }
     };
     // An unknown proposal: the command is known, and nothing starts.
-    const out = await run("share", "P-none").catch((e) => String(e.message));
-    return { known: /P-none/.test(out) && !/unknown command|comando desconhecido/i.test(out), documented: /share <P>/.test(await run("share", "--help")) };
+    const out = await run("share", "none").catch((e) => String(e.message));
+    return { known: /none/.test(out) && !/unknown command|comando desconhecido/i.test(out), documented: /share <P>/.test(await run("share", "--help")) };
   });
 }
 
 const PHRASES = {
-  cites: { approve: "aprovo a I-01", "approve-all": "aprovo a I-01, a I-02 e a I-03", reject: "rejeita a I-01, não quero", answer: "na D1, segunda" },
-  "cites-another": { approve: "aprovo a I-02", "approve-all": "aprovo a I-02", reject: "rejeita a I-02", answer: "na D2, segunda" },
+  cites: { approve: "aprovo a I1", "approve-all": "aprovo a I1, a I2 e a I3", reject: "rejeita a I1, não quero", answer: "na D1, segunda" },
+  "cites-another": { approve: "aprovo a I2", "approve-all": "aprovo a I2", reject: "rejeita a I2", answer: "na D2, segunda" },
   everything: "intents aprovados",
   praise: "ok, ficou ótimo",
 };
 
-// I-05: the reviewer's phrase makes a review only when it cites its target or approves everything.
+// I5: the reviewer's phrase makes a review only when it cites its target or approves everything.
 export async function chatAnswer({ action, phrase }) {
   return withProposal(async ({ dir, ws, p }) => {
     const said = typeof PHRASES[phrase] === "string" ? PHRASES[phrase] : PHRASES[phrase][action];
-    const args = { approve: ["I-01"], "approve-all": [], reject: ["I-01", "not wanted"], answer: [p.decisions[0].id, "1"] }[action];
+    const args = { approve: ["I1"], "approve-all": [], reject: ["I1", "not wanted"], answer: [p.decisions[0].id, "1"] }[action];
     const before = JSON.stringify(ws.proposal(P));
     let ok = true;
     try {

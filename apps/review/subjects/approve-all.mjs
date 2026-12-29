@@ -1,4 +1,4 @@
-// P-approve-everything-at-once as subjects Lastro can prove: which intents one click approves (src/lib/review.ts, loaded
+// approve-everything-at-once as subjects Lastro can prove: which intents one click approves (src/lib/review.ts, loaded
 // by Node as it is), the review API's one write for all of them or none, and the Playwright tests that keep the
 // buttons and the confirmation true. The models are in docs/models/M-aa_*.json.
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
@@ -18,14 +18,14 @@ register(
 const { approvalBatch } = await import("../src/lib/review.ts");
 
 const ME = "rita";
-const intent = (n, extra = {}) => ({ id: `P-001.I-0${n}`, slug: `x${n}`, name: "x", description: "x", change: "modify", feature: "F-001", provability: "formal", source: { quote: "x" }, replaces: [], status: "proposed", approvals: [], ...extra });
+const intent = (n, extra = {}) => ({ id: `x.I0${n}`, slug: `x${n}`, name: "x", description: "x", change: "modify", feature: "free-shipping", provability: "formal", source: { quote: "x" }, replaces: [], status: "proposed", approvals: [], ...extra });
 
 /** One intent, as the reviewer ME sees it: whether one click approves it, or why it is left out. */
 export function batch({ status, mine, others, need, openThread, stale, reviewerIsSubmitter, submitterCanApprove }) {
   const it = intent(1, { status, approvals: [...["ana"].slice(0, others), ...(mine ? [ME] : [])] });
   const p = {
-    id: "P-001", status: stale ? "changes-requested" : "open", submittedBy: reviewerIsSubmitter ? ME : "sam", policy: { approvals: need, submitterCanApprove }, decisions: [], intents: [it],
-    features: [{ feature: "F-001", intents: [it.id], ...(stale ? { stale: true } : {}) }],
+    slug: "x", status: stale ? "changes-requested" : "open", submittedBy: reviewerIsSubmitter ? ME : "sam", policy: { approvals: need, submitterCanApprove }, decisions: [], intents: [it],
+    features: [{ feature: "free-shipping", intents: [it.id], ...(stale ? { stale: true } : {}) }],
     threads: openThread ? [{ id: "T1", on: it.id, by: "ana", resolved: false, comments: [{ by: "ana", text: "?" }] }] : [],
   };
   const b = approvalBatch(p, ME);
@@ -40,8 +40,8 @@ export async function record({ size, bad }) {
     ws.writeConfig({ models: {}, subjects: {}, review: { approvals: 1, submitterCanApprove: true } });
     const its = Array.from({ length: size }, (_, k) => intent(k + 1, bad === "rejected" && k === size - 1 ? { status: "rejected" } : {}));
     const p = {
-      lastro: "proposal/v1", id: "P-001", slug: "x", name: "x", description: "x", status: "open", submittedBy: "sam", prose: "x", baseline: "sha256:0", intents: its,
-      features: [{ feature: "F-001", slug: "x", change: "modify", name: "x", before: "x", after: "y", intents: its.map((i) => i.id) }],
+      lastro: "proposal/v1", id: "P1", slug: "x", name: "x", description: "x", status: "open", submittedBy: "sam", prose: "x", baseline: "sha256:0", intents: its,
+      features: [{ feature: "free-shipping", slug: "x", change: "modify", name: "x", before: "x", after: "y", intents: its.map((i) => i.id) }],
       decisions: [{ id: "D1", slug: "d", name: "d", origin: "extraction", question: "?", options: [{ label: "a", consequence: "a" }, { label: "b", consequence: "b" }], recommended: 0, intents: [] }],
       threads: [{ id: "T1", on: "prose", by: "ana", resolved: false, comments: [{ by: "ana", text: "?" }] }],
       notPromised: [], policy: { approvals: 1, submitterCanApprove: true }, proofs: [], supersedes: [],
@@ -51,11 +51,11 @@ export async function record({ size, bad }) {
     const api = createReviewApi(ws.dir, { reviewer: { reviewer: ME, source: "env" } });
     let accepted = true;
     try {
-      await api.review("P-001", ME, { type: "approve", intents: [...its.map((i) => i.id), ...(bad === "unknown" ? ["P-001.I-09"] : [])] });
+      await api.review("x", ME, { type: "approve", intents: [...its.map((i) => i.id), ...(bad === "unknown" ? ["x.I9"] : [])] });
     } catch {
       accepted = false;
     }
-    const after = ws.proposal("P-001");
+    const after = ws.proposal("x");
     return {
       accepted,
       approved: after.intents.filter((i) => i.approvals.includes(ME)).length,

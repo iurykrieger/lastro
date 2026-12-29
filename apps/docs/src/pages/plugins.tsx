@@ -70,10 +70,10 @@ export function PluginAgents() {
             tool, and sends you the link, so you can review from your phone. A proposal keeps that one document: when an intent, a demonstration, a decision, a proof or a
             result changes, the agent updates it at the same address. Without a document tool, the review comes as text in the conversation. An intent that replaces an existing proof is marked <C>⚠ replaces</C>, so you see which regression tests the change drops.
             With <C>--approvals 2</C>, the proposal waits for a second reviewer. When the UI cannot start (no Node.js, no free port), the agent asks you in the chat
-            instead and records only your answers with <C>lastro review P-shipping-fee --as you</C>.
+            instead and records only your answers with <C>lastro review shipping-fee --as you</C>.
           </P>
           <P>
-            You may answer in the conversation too: "I approve I-01", "reject I-02, out of scope", "on D1, the second one", "I approve everything". An answer counts only
+            You may answer in the conversation too: "I approve I1", "reject I2, out of scope", "on D1, the second one", "I approve everything". An answer counts only
             when it cites the intent or the decision, or says it approves everything. The agent records it with your exact words (<C>--said</C>). In Claude Code the
             plugin looks for that phrase, as whole sentences, in a message this conversation received after the current version was posted: when it is there, the
             answer is recorded with no other prompt; when it is not, or cannot be checked, a permission prompt asks you, and that click is your approval. This keeps the
@@ -203,14 +203,14 @@ export function PluginReviewApp() {
       </Lead>
 
       <H2>Run it</H2>
-      <Code lang="bash" title="from any repository with a .lastro/ workspace" code={`$ npx lastro ui P-shipping-fee
+      <Code lang="bash" title="from any repository with a .lastro/ workspace" code={`$ npx lastro ui shipping-fee
 {
   "status": "ui",
-  "url": "http://127.0.0.1:5175/#/proposals/P-shipping-fee",
+  "url": "http://127.0.0.1:5175/#/proposals/shipping-fee",
   "pid": 41302,
   "port": 5175,
   "reused": false,
-  "proposal": "P-shipping-fee"
+  "proposal": "shipping-fee"
 }`} />
       <P>
         <C>lastro ui [&lt;P&gt;]</C> serves the app, built into the <C>lastro</C> package, on <C>127.0.0.1</C> only, on the first free port from 5175, and prints the

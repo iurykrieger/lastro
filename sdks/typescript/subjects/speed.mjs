@@ -1,4 +1,4 @@
-// Faster proof runs (P-provar-mais-rapido): the code runs once per input, pairs of model and subject run at the same
+// Faster proof runs (provar-mais-rapido): the code runs once per input, pairs of model and subject run at the same
 // time, and a pair in which nothing changed is reused, as subjects Lastro can prove. Each export takes a model's inputs
 // (docs/models/M-<name>.json) and runs the real SDK and CLIs (dist/, so build it first with `npm run build -w lastro`)
 // on a throwaway workspace whose code notes every run in a log.
@@ -18,11 +18,11 @@ const Y = op("eq", v("out.y"), { const: true });
 const POSITIVE = op("ge", v("in.x"), { const: 0 });
 const MODEL = (name = "toy", max = 3) => ({ name, inputs: { x: { type: "int", min: 0, max } }, outputs: { y: { type: "bool" } } });
 const clause = (ensures = Y, requires) => ({ kind: "clause", ...(requires ? { requires } : {}), ensures, assumptions: [] });
-const proofOf = (id, over = {}) => ({ id, slug: id.slice(2).split(".")[0], name: id, description: `${id} holds`, intent: "P-000.I-01", feature: "F-checkout", model: "toy", subject: "toy", check: clause(), status: "passed", ...over });
-const feature = (proofs) => ({ id: "F-checkout", slug: "checkout", name: "Checkout", description: "What checkout does.", proofs, history: [] });
+const proofOf = (id, over = {}) => ({ id, slug: id.slice(2).split(".")[0], name: id, description: `${id} holds`, intent: "p-000.I1", feature: "checkout", model: "toy", subject: "toy", check: clause(), status: "passed", ...over });
+const feature = (proofs) => ({ slug: "checkout", name: "Checkout", description: "What checkout does.", proofs, history: [] });
 
 // ---------------------------------------------------------------------------
-// I-01: once per input
+// I1: once per input
 // ---------------------------------------------------------------------------
 
 const DOOR = { kind: "machine", name: "door", state: { open: { type: "bool" } }, initial: { open: false }, events: { toggle: {} } };
@@ -37,12 +37,12 @@ export async function runOnce({ proofs, code }) {
     return { y: !(code === "violated" && input.x === 2) };
   };
   const list = [
-    ...(proofs === "clause" || proofs === "both" ? [proofOf("P-a.F-checkout"), proofOf("P-b.F-checkout", { check: clause(Y, POSITIVE) })] : []),
-    ...(proofs === "scenario" || proofs === "both" ? [1, 2, 2].map((x, i) => proofOf(`P-s${i}.F-checkout`, { check: { kind: "scenario", input: { x }, expect: Y, assumptions: [] } })) : []),
+    ...(proofs === "clause" || proofs === "both" ? [proofOf("a"), proofOf("b", { check: clause(Y, POSITIVE) })] : []),
+    ...(proofs === "scenario" || proofs === "both" ? [1, 2, 2].map((x, i) => proofOf(`s${i}.checkout`, { check: { kind: "scenario", input: { x }, expect: Y, assumptions: [] } })) : []),
     ...(machine
       ? [
-          proofOf("P-m.F-checkout", { model: "door", check: { kind: "machine", clause: "step", ensures: op("neq", v("out.open"), v("in.open")) } }),
-          proofOf("P-r.F-checkout", { model: "door", check: { kind: "machine", clause: "reach", ensures: op("eq", v("in.open"), { const: true }) } }),
+          proofOf("m", { model: "door", check: { kind: "machine", clause: "step", ensures: op("neq", v("out.open"), v("in.open")) } }),
+          proofOf("r", { model: "door", check: { kind: "machine", clause: "reach", ensures: op("eq", v("in.open"), { const: true }) } }),
         ]
       : []),
   ];
@@ -59,7 +59,7 @@ export async function runOnce({ proofs, code }) {
 }
 
 // ---------------------------------------------------------------------------
-// I-02: how many at once
+// I2: how many at once
 // ---------------------------------------------------------------------------
 
 export function chooseJobs({ flag, config, cores }) {
@@ -110,7 +110,7 @@ async function withPairs({ names = ["a"], refs = {}, max = 3, yaml = "" }, f) {
     if (yaml) appendFileSync(join(root, ".lastro.yaml"), yaml);
     const ws = openWorkspace(dir);
     ws.writeConfig({ models: Object.fromEntries(names.map((n) => [n, MODEL(n, max)])), subjects: Object.fromEntries(names.map((n) => [n, { module: "./src/code.mjs", export: n, ...refs[n] }])) });
-    ws.writeFeature(feature(names.map((n) => proofOf(`P-${n}.F-checkout`, { model: n, subject: n }))));
+    ws.writeFeature(feature(names.map((n) => proofOf(`${n}.checkout`, { model: n, subject: n }))));
     const log = join(root, "log.jsonl");
     writeFileSync(log, "");
     process.env.SPEED_LOG = log;
@@ -175,14 +175,14 @@ export async function jobsConfig({ value }) {
 }
 
 // ---------------------------------------------------------------------------
-// I-03: only what changed
+// I3: only what changed
 // ---------------------------------------------------------------------------
 
 /** An approved proposal that changes the checkout, with one proof on the pair a. */
 function proposal(ws, subject = "a") {
   const features = ws.features();
   let p = Lastro.proposalFromExtraction(
-    { id: "P-change", prose: "Change the checkout.", submittedBy: "ana", features, policy: { approvals: 1, submitterCanApprove: true } },
+    { slug: "change", prose: "Change the checkout.", submittedBy: "ana", features, policy: { approvals: 1, submitterCanApprove: true } },
     {
       name: "Change", slug: "change", description: "A change.", decisions: [], notPromised: [],
       intents: [{ slug: "the-change", name: "The change", description: "The checkout changes.", change: "modify", feature: "checkout", provability: "formal", beyondProofReason: "none", quote: "Change the checkout.", replaces: [] }],
@@ -190,9 +190,9 @@ function proposal(ws, subject = "a") {
     },
   );
   p = Lastro.approveProposal(Lastro.reviewProposal(p, "bruno").approveAll().done(), features);
-  p.proofs = [proofOf("P-new.F-checkout", { intent: p.intents[0].id, model: "a", subject, status: "pending", check: clause(Y, POSITIVE) })];
+  p.proofs = [proofOf("new", { intent: p.intents[0].id, model: "a", subject, status: "pending", check: clause(Y, POSITIVE) })];
   ws.writeProposal(p);
-  return p.id;
+  return p.slug;
 }
 
 const SOURCES = { a: { sources: ["src/**"] } };
@@ -315,7 +315,7 @@ async function speedCase(sdk, which) {
       const models = Object.fromEntries(names.map((n, i) => [n, { ...MODEL(n), inputs: { x: { type: "int", min: i * 10, max: i * 10 + 1 } } }]));
       const ref = { module: "./src/toy.mjs", export: "toy", ...(which === "no-sources" ? {} : { sources: ["src/**"] }), ...(which === "exclusive" ? { exclusive: true } : {}) };
       ws.writeConfig({ models, subjects: { toy: ref } });
-      ws.writeFeature(feature(names.map((n) => proofOf(`P-${n}.F-checkout`, { model: n }))));
+      ws.writeFeature(feature(names.map((n) => proofOf(`${n}.checkout`, { model: n }))));
     }
     const log = join(root, "log.jsonl");
     const run = async (args, env = {}) => {

@@ -1,4 +1,4 @@
-// The Summary tab (P-summary-instead-of-receipt): the problem, what changed with its proofs, and every intent's
+// The Summary tab (summary-instead-of-receipt): the problem, what changed with its proofs, and every intent's
 // demonstrations. No test writes a screenshot.
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
@@ -11,12 +11,12 @@ test.beforeEach(() => resetWorkspace());
 const file = (id: string) => join(WORK_DIR, "proposals", `${id}.json`);
 const onDisk = (id: string) => JSON.parse(readFileSync(file(id), "utf8")) as Proposal;
 
-/** Today's proof ids: the proof's name and its feature's, unlike the fixture's older P-003.PF-01. */
-const IDS = ["P-ten-percent.F-discount-codes", "P-shipping-kept.F-discount-codes", "P-expired.F-discount-codes"];
+/** Today's proof ids: the proof's name and its feature's, unlike the fixture's older p-003-pf-01. */
+const IDS = ["ten-percent", "shipping-kept", "expired"];
 
-/** P-003 with today's proof ids and the outcomes a test needs; every other proof is proved. */
+/** discount-codes with today's proof ids and the outcomes a test needs; every other proof is proved. */
 function proving(change: (p: Proposal) => void) {
-  const p = onDisk("P-003");
+  const p = onDisk("discount-codes");
   p.proofs.forEach((x, k) => (x.id = IDS[k]!));
   p.lastRun = {
     ok: true,
@@ -26,7 +26,7 @@ function proving(change: (p: Proposal) => void) {
     unproved: [],
   };
   change(p);
-  writeFileSync(file("P-003"), JSON.stringify(p));
+  writeFileSync(file("discount-codes"), JSON.stringify(p));
 }
 
 const status = (page: Page) => page.getByTestId("summary-status");
@@ -34,7 +34,7 @@ const intent = (page: Page, id: string) => page.locator(`[data-testid="summary-i
 const proof = (page: Page, id: string) => page.locator(`[data-testid="summary-proof"][data-proof="${id}"]`);
 
 test("first-tab: the summary is the first tab and opens by default, and every other address opens what it opened", async ({ page }) => {
-  await page.goto("#/proposals/P-002");
+  await page.goto("#/proposals/raise-free-shipping-threshold");
   await expect(page.getByRole("tab").first()).toHaveText(/Summary/);
   await expect(page.getByTestId("summary")).toBeVisible();
   for (const [address, tab] of [
@@ -44,19 +44,19 @@ test("first-tab: the summary is the first tab and opens by default, and every ot
     ["proofs", "Proofs"],
     ["timeline", "Runs"],
   ] as const) {
-    await page.goto(`#/proposals/P-002/${address}`);
+    await page.goto(`#/proposals/raise-free-shipping-threshold/${address}`);
     await expect(page.getByRole("tab", { name: new RegExp(`^${tab}`) })).toHaveAttribute("aria-selected", "true");
   }
   // An intent's name opens the intent.
-  await page.goto("#/proposals/P-002");
-  await intent(page, "P-002.I-01").getByRole("link").first().click();
-  await expect(page.locator('[data-testid="intent-view"][data-intent="P-002.I-01"]')).toBeVisible();
+  await page.goto("#/proposals/raise-free-shipping-threshold");
+  await intent(page, "raise-free-shipping-threshold.I1").getByRole("link").first().click();
+  await expect(page.locator('[data-testid="intent-view"][data-intent="raise-free-shipping-threshold.I1"]')).toBeVisible();
 });
 
 test("correct-problem: the problem is corrected in place and no approval is lost", async ({ page }) => {
-  await page.goto(`http://localhost:${REVIEWER_PORTS.dana}/#/proposals/P-003`);
-  const p = onDisk("P-003");
-  writeFileSync(file("P-003"), JSON.stringify({ ...p, problem: { text: "Codes were ignored." } }));
+  await page.goto(`http://localhost:${REVIEWER_PORTS.dana}/#/proposals/discount-codes`);
+  const p = onDisk("discount-codes");
+  writeFileSync(file("discount-codes"), JSON.stringify({ ...p, problem: { text: "Codes were ignored." } }));
   await page.reload();
   const problem = page.getByTestId("summary-problem");
   await expect(problem).toContainText("Codes were ignored.");
@@ -66,17 +66,17 @@ test("correct-problem: the problem is corrected in place and no approval is lost
   await problem.getByLabel("Problem", { exact: true }).fill("The shop had no discount codes.");
   await problem.getByRole("button", { name: "Save" }).click();
   await expect(problem.getByRole("paragraph")).toHaveText("The shop had no discount codes.");
-  const next = onDisk("P-003");
+  const next = onDisk("discount-codes");
   expect(next.problem).toEqual({ text: "The shop had no discount codes.", original: "Codes were ignored.", by: "dana" });
   expect(next.hash).toBe(p.hash);
   expect(next.status).toBe(p.status);
   expect(next.intents).toEqual(p.intents);
-  expect(existsSync(join(WORK_DIR, "proposals", "P-003.summary.md"))).toBe(false);
+  expect(existsSync(join(WORK_DIR, "proposals", "discount-codes.summary.md"))).toBe(false);
 });
 
 test("marks-and-links: each proof carries its mark and opens its details, and the status never says more than they do", async ({ page }) => {
   proving(() => undefined);
-  await page.goto("#/proposals/P-003");
+  await page.goto("#/proposals/discount-codes");
   await expect(status(page)).toHaveAttribute("data-status", "proved");
   await expect(status(page)).toHaveText("Proved");
   for (const [verdict, mark, label, badge] of [
@@ -97,32 +97,32 @@ test("marks-and-links: each proof carries its mark and opens its details, and th
     await expect(proof(page, IDS[0]!).getByText('{"total":100} → {"discount":0}')).toHaveCount(verdict === "violated" ? 1 : 0);
   }
   await proof(page, IDS[0]!).getByRole("link").click();
-  await expect(page).toHaveURL(new RegExp(`#/proposals/P-003/proofs/I-01/${IDS[0]!.replace(".", "\\.")}$`));
+  await expect(page).toHaveURL(new RegExp(`#/proposals/discount-codes/proofs/I1/${IDS[0]!.replace(".", "\\.")}$`));
   await expect(page.getByTestId("proof-detail")).toHaveAttribute("data-proof", IDS[0]!);
 });
 
 test("second-proof: an intent's second proof opens the second proof, from the summary and from the Proofs menu", async ({ page }) => {
   proving(() => undefined);
-  await page.goto("#/proposals/P-003");
+  await page.goto("#/proposals/discount-codes");
   await proof(page, IDS[1]!).getByRole("link").click();
   await expect(page.getByTestId("proof-detail")).toHaveAttribute("data-proof", IDS[1]!);
-  await page.goto("#/proposals/P-003/proofs");
+  await page.goto("#/proposals/discount-codes/proofs");
   // On a phone the menu may be folded: its links still carry the whole address.
   const link = page.locator(`[data-testid="menu-proof"][data-proof="${IDS[1]}"] a`);
-  await expect(link).toHaveAttribute("href", `#/proposals/P-003/proofs/I-01/${IDS[1]}`);
+  await expect(link).toHaveAttribute("href", `#/proposals/discount-codes/proofs/I1/${IDS[1]}`);
   await page.goto(`${await link.getAttribute("href")}`);
   await expect(page.getByTestId("proof-detail")).toHaveAttribute("data-proof", IDS[1]!);
   // Addresses of older proposals still open their proof.
   resetWorkspace();
-  await page.goto("#/proposals/P-003/proofs/I-01/PF-02");
+  await page.goto("#/proposals/discount-codes/proofs/I1/PF-02");
   await page.reload();
-  await expect(page.getByTestId("proof-detail")).toHaveAttribute("data-proof", "P-003.PF-02");
+  await expect(page.getByTestId("proof-detail")).toHaveAttribute("data-proof", "p-003-pf-02");
 });
 
 test("other-changes: another change's proof shows only when it broke, did not run or was waived", async ({ page }) => {
-  const other = { proof: "P-001.PF-01", feature: "F-001", intent: "P-001.I-01", role: "regression" as const };
+  const other = { proof: "free-over-100", feature: "free-shipping", intent: "free-shipping.I1", role: "regression" as const };
   proving((p) => void p.lastRun!.outcomes.push({ ...other, verdict: "proved", passed: true }));
-  await page.goto("#/proposals/P-003");
+  await page.goto("#/proposals/discount-codes");
   await expect(status(page)).toHaveAttribute("data-status", "proved");
   await expect(page.getByTestId("summary-regressions")).toHaveCount(0);
   resetWorkspace();
@@ -141,11 +141,11 @@ test("other-changes: another change's proof shows only when it broke, did not ru
   await page.reload();
   await expect(status(page)).toHaveAttribute("data-status", "failed");
   await others.getByRole("link").click();
-  await expect(page).toHaveURL(/#\/features\/F-001$/);
+  await expect(page).toHaveURL(/#\/features\/free-shipping$/);
 });
 
 test("before-proofs: before the first run it says what changes, lists no proof and is not proved", async ({ page }) => {
-  await page.goto("#/proposals/P-002");
+  await page.goto("#/proposals/raise-free-shipping-threshold");
   await expect(page.getByRole("heading", { name: "What changes" })).toBeVisible();
   await expect(page.getByTestId("summary-intent")).toHaveCount(3);
   await expect(page.getByTestId("summary-proof")).toHaveCount(0);
@@ -153,14 +153,14 @@ test("before-proofs: before the first run it says what changes, lists no proof a
 });
 
 test("no-problem: a proposal without the problem has no such section, and the status moves to what changed", async ({ page }) => {
-  await page.goto("#/proposals/P-003");
+  await page.goto("#/proposals/discount-codes");
   await expect(page.getByRole("heading", { name: "What changed" })).toBeVisible();
   await expect(page.getByTestId("summary-problem")).toHaveCount(0);
   await expect(status(page)).toBeVisible();
 });
 
 test("demonstrations: every intent's demonstrations in one place, the global one first, and no section without any", async ({ page }) => {
-  await page.goto("#/proposals/P-002");
+  await page.goto("#/proposals/raise-free-shipping-threshold");
   const gallery = page.getByTestId("summary-demonstrations");
   const thumbs = gallery.getByTestId("carousel-thumb");
   await expect(thumbs).toHaveCount(9);
@@ -168,13 +168,13 @@ test("demonstrations: every intent's demonstrations in one place, the global one
   await expect(thumbs.first()).toHaveAttribute("aria-selected", "true");
   await thumbs.nth(2).click();
   await expect(gallery.getByRole("tabpanel")).toContainText("total 120");
-  await page.goto("#/proposals/P-006");
+  await page.goto("#/proposals/discount-codes-again");
   await expect(page.getByTestId("summary")).toBeVisible();
   await expect(page.getByTestId("summary-demonstrations")).toHaveCount(0);
 });
 
 test("view-modes: the ways to look at a demonstration are named in the project's language", async ({ page }) => {
-  await page.goto("#/proposals/P-002");
+  await page.goto("#/proposals/raise-free-shipping-threshold");
   await projectLanguage(page, "pt-BR");
   const gallery = page.getByTestId("summary-demonstrations");
   await gallery.getByTestId("carousel-thumb").nth(1).click();
@@ -184,18 +184,18 @@ test("view-modes: the ways to look at a demonstration are named in the project's
 
 test("replaced-still-pass: the Proofs tab warns about a replaced proof that still passes, and only then", async ({ page }) => {
   proving(() => undefined);
-  await page.goto("#/proposals/P-003/proofs");
+  await page.goto("#/proposals/discount-codes/proofs");
   await expect(page.getByTestId("proofs-intent")).toBeVisible();
   await expect(page.getByTestId("replaced-still-pass")).toHaveCount(0);
   resetWorkspace();
-  proving((p) => void (p.lastRun!.replacedStillPass = ["P-old-rule.F-discount-codes"]));
+  proving((p) => void (p.lastRun!.replacedStillPass = ["old-rule"]));
   await page.reload();
-  await expect(page.getByTestId("replaced-still-pass")).toContainText("P-old-rule.F-discount-codes");
+  await expect(page.getByTestId("replaced-still-pass")).toContainText("old-rule");
 });
 
 test("phone: at 390 px nothing scrolls sideways but the demonstrations' thumbnails", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto("#/proposals/P-002");
+  await page.goto("#/proposals/raise-free-shipping-threshold");
   await expect(page.getByTestId("summary-demonstrations")).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
   const summary = await page.getByTestId("summary").boundingBox();
@@ -205,9 +205,9 @@ test("phone: at 390 px nothing scrolls sideways but the demonstrations' thumbnai
 test("stage-done: the stages open the review, the proofs or the summary", async ({ page }) => {
   const node = (id: string) => page.getByTestId("stage-steps").locator(`[data-testid="stage-node"][data-stage="${id}"]`);
   for (const [proposal, stage, tab] of [
-    ["P-003", "in-review", "features"],
-    ["P-003", "testing", "proofs"],
-    ["P-001", "done", "summary"],
+    ["discount-codes", "in-review", "features"],
+    ["discount-codes", "testing", "proofs"],
+    ["free-shipping", "done", "summary"],
   ] as const) {
     await page.goto(`#/proposals/${proposal}/conversation`);
     await node(stage).getByRole("button").first().click();

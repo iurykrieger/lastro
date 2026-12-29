@@ -219,15 +219,15 @@ public class CoreTests
     {
         var shipping = Path.Combine(RepoRoot, "apps", "docs", "examples", "shipping");
         var answer = JsonNode.Parse(File.ReadAllText(Path.Combine(shipping, "answers", "propose.json")))!;
-        var input = new ProposeInput("P-001", File.ReadAllText(Path.Combine(shipping, "prose.md")), "ana", [], new ProposalPolicy());
+        var input = new ProposeInput("shipping-fee", File.ReadAllText(Path.Combine(shipping, "prose.md")), "ana", [], new ProposalPolicy());
         var reviewed = Proposals.Review(Proposals.FromExtraction(input, answer), "ana").ApproveAll().Done();
 
         var same = Proposals.CarryReview(reviewed, Proposals.FromExtraction(input, answer));
-        Assert.Equal("F-charge-shipping", same.Features[0].Feature);
+        Assert.Equal("charge-shipping", same.Features[0].Feature);
         Assert.All(same.Intents, i => { Assert.Equal("approved", i.Status); Assert.Null(i.Previous); });
-        var bySlug = Proposals.FromExtraction(input with { Id = "" }, answer);
-        Assert.Equal("P-shipping-fee", bySlug.Id);
-        Assert.Equal("P-shipping-fee.I-01", bySlug.Intents[0].Id);
+        var bySlug = Proposals.FromExtraction(input with { Slug = "" }, answer);
+        Assert.Equal("shipping-fee", bySlug.Slug);
+        Assert.Equal("shipping-fee.I1", bySlug.Intents[0].Id);
 
         var edited = answer.DeepClone();
         var old = edited["intents"]![0]!["description"]!.GetValue<string>();
@@ -250,8 +250,8 @@ public class CoreTests
     {
         const string before = "Orders of 100 or more and members ship free; every other order pays 15.";
         const string after = "Orders of 150 or more and members ship free; every other order pays 15.";
-        List<Feature> features = [new() { Id = "F-001", Slug = "charge-shipping", Name = "Charge shipping", Description = before, History = ["P-001"] }];
-        var input = new ProposeInput("P-002", "Orders of 150 or more ship free.", "ana", features, new ProposalPolicy());
+        List<Feature> features = [new() { Slug = "charge-shipping", Name = "Charge shipping", Description = before, History = ["shipping-fee"] }];
+        var input = new ProposeInput("p-002", "Orders of 150 or more ship free.", "ana", features, new ProposalPolicy());
         JsonNode Out(JsonObject extra)
         {
             var intent = new JsonObject
@@ -286,8 +286,8 @@ public class CoreTests
                 return string.Join(",", e.Problems);
             }
         }
-        Assert.Contains("sentenceBefore is not in F-001's description", Problems(Sentence("Members pay double.", after)));
-        Assert.Contains("sentenceAfter is not in F-001's after", Problems(Sentence("", "Gold ships free.")));
+        Assert.Contains("sentenceBefore is not in charge-shipping's description", Problems(Sentence("Members pay double.", after)));
+        Assert.Contains("sentenceAfter is not in charge-shipping's after", Problems(Sentence("", "Gold ships free.")));
         Assert.Contains("both empty", Problems(Sentence("", "")));
     }
 
@@ -298,7 +298,7 @@ public class CoreTests
     {
         var fx = JsonNode.Parse(File.ReadAllText(Path.Combine(RepoRoot, "sdks", "typescript", "test", "views.fixture.json")))!;
         var models = LastroJson.FromNode<Dictionary<string, Model>>(fx["models"]);
-        var (views, warnings) = Views.CheckAll("P-001.I-01", fx["views"], models);
+        var (views, warnings) = Views.CheckAll("shipping-fee.I1", fx["views"], models);
         Assert.Equal(fx["expected"]!["warnings"]!.AsArray().Select(w => w!.GetValue<string>()), warnings);
         Assert.Equal(Canonical.Json(fx["expected"]!["views"]), Canonical.Json(LastroJson.ToNode(views)));
         Assert.Equal(fx["expected"]!["hash"]!.GetValue<string>(), Canonical.HashOf(views));
@@ -306,7 +306,7 @@ public class CoreTests
         var shipping = Path.Combine(RepoRoot, "apps", "docs", "examples", "shipping");
         var answer = JsonNode.Parse(File.ReadAllText(Path.Combine(shipping, "answers", "propose.json")))!;
         answer["intents"]![0]!["views"] = new JsonArray(fx["views"]![0]!.DeepClone());
-        var input = new ProposeInput("P-001", File.ReadAllText(Path.Combine(shipping, "prose.md")), "ana", [], new ProposalPolicy(), Models: models);
+        var input = new ProposeInput("shipping-fee", File.ReadAllText(Path.Combine(shipping, "prose.md")), "ana", [], new ProposalPolicy(), Models: models);
         var reviewed = Proposals.Review(Proposals.FromExtraction(input, answer), "ana").ApproveAll().Done();
         Assert.Single(reviewed.Intents[0].Views!);
         Assert.Equal("approved", Proposals.CarryReview(reviewed, Proposals.FromExtraction(input, answer)).Intents[0].Status);
@@ -530,7 +530,7 @@ public class CoreTests
         Assert.Equal(Canonical.HashOf(spec.Plan), Canonical.HashOf(specBack.Plan));
     }
 
-    /// <summary>P-show-feature-renames-in-review: a modify keeps the feature name unless it is renamed, and a rename is recorded.</summary>
+    /// <summary>show-feature-renames-in-review: a modify keeps the feature name unless it is renamed, and a rename is recorded.</summary>
     static FeatureChange RenameExtract(string change, string name) => RenameProposal(change, name).Features[0];
 
     static Proposal RenameProposal(string change, string name)
@@ -543,8 +543,8 @@ public class CoreTests
                 ["provability"] = "formal", ["beyondProofReason"] = "none", ["quote"] = "Change the checkout.", ["replaces"] = new JsonArray() }),
             ["features"] = new JsonArray(new JsonObject { ["slug"] = feature, ["change"] = change, ["name"] = name, ["after"] = change == "remove" ? "" : "What it does now." }),
         };
-        var checkout = new Feature { Id = "F-checkout", Slug = "checkout", Name = "Check out", Description = "What checkout does." };
-        return Proposals.FromExtraction(new ProposeInput("P-001", "Change the checkout.", "ana", [checkout], new ProposalPolicy()), answer);
+        var checkout = new Feature { Slug = "checkout", Name = "Check out", Description = "What checkout does." };
+        return Proposals.FromExtraction(new ProposeInput("shipping-fee", "Change the checkout.", "ana", [checkout], new ProposalPolicy()), answer);
     }
 
     [Fact]
@@ -570,11 +570,11 @@ public class CoreTests
     public void RewriteAfterRecordsRenamedFrom()
     {
         var p = RenameProposal("modify", "Check out");
-        var renamed = Proposals.Review(p, "ana").RewriteAfter("F-checkout", "New.", "Pay for the cart").Done().Features[0];
+        var renamed = Proposals.Review(p, "ana").RewriteAfter("checkout", "New.", "Pay for the cart").Done().Features[0];
         Assert.Equal(("Pay for the cart", "Check out"), (renamed.Name, renamed.RenamedFrom));
-        var plain = Proposals.Review(p, "ana").RewriteAfter("F-checkout", "New.").Done().Features[0];
+        var plain = Proposals.Review(p, "ana").RewriteAfter("checkout", "New.").Done().Features[0];
         Assert.Equal(("Check out", (string?)null), (plain.Name, plain.RenamedFrom));
-        var back = Proposals.Review(p, "ana").RewriteAfter("F-checkout", "New.", "Pay for the cart").RewriteAfter("F-checkout", "Newer.", "Check out").Done().Features[0];
+        var back = Proposals.Review(p, "ana").RewriteAfter("checkout", "New.", "Pay for the cart").RewriteAfter("checkout", "Newer.", "Check out").Done().Features[0];
         Assert.Equal(("Check out", (string?)null), (back.Name, back.RenamedFrom));
     }
 }

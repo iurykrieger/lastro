@@ -1,4 +1,4 @@
-// P-iterate-on-drafts-and-amend-until-merged in the review app as subjects Lastro can prove: the stage and label the
+// iterate-on-drafts-and-amend-until-merged in the review app as subjects Lastro can prove: the stage and label the
 // proposals list gives a draft (src/lib/find.ts, loaded by Node as it is), and the Playwright tests that keep the draft
 // page, the revisions panel and the pull requests true. The models are docs/models/M-dm_stage.json and M-dm_ui_tests.json.
 import { existsSync, readFileSync } from "node:fs";

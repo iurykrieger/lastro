@@ -3,7 +3,7 @@
  * people, generated from LSL and never parsed back. LSL stays the only format
  * the engines read, prove, hash and store.
  *
- *   proof P-001.PF-01 on next_feature_id
+ *   proof above-every-number on next_feature_id
  *   ensures
  *     -- "above every existing and reserved number"
  *     output.next > input.a
@@ -19,7 +19,7 @@ import type { Expr } from "./expr.js";
 
 /** The parts of a proof the notation reads. */
 export interface RenderableProof {
-  id: string;
+  slug: string;
   model: string;
   check:
     | { kind: "clause"; requires?: Expr; ensures: Expr }

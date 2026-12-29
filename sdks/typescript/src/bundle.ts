@@ -29,12 +29,12 @@ export interface LocalFile {
   bytes: Uint8Array;
 }
 
-/** The bundle file's name: `P-<slug>.lastro-bundle.json`. */
-export const bundleFileName = (id: string) => `${id}.lastro-bundle.json`;
+/** The bundle file's name: `<slug>.lastro-bundle.json`. */
+export const bundleFileName = (slug: string) => `${slug}.lastro-bundle.json`;
 
 /** The files of a proposal inside the workspace folder: its record and logs, and its snapshot folder. */
-export const proposalFileOf = (id: string, path: string) =>
-  [".json", ".runs.jsonl", ".stages.jsonl", ".summary.md"].some((ext) => path === `proposals/${id}${ext}`) || path.startsWith(`docs/${id}/`);
+export const proposalFileOf = (slug: string, path: string) =>
+  [".json", ".runs.jsonl", ".stages.jsonl", ".summary.md"].some((ext) => path === `proposals/${slug}${ext}`) || path.startsWith(`docs/${slug}/`);
 
 export function bundleHash(b: Omit<ProposalBundle, "sha256">): string {
   return call("bundleHash", b);

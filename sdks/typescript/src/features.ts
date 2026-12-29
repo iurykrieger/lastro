@@ -3,7 +3,7 @@
  *
  * A surface has a kind (screen, route, command or api), a name in the user's words and a locator the driver
  * understands (a URL path, a CLI command, an HTTP method and path, a selector). Both lists are optional on a feature
- * file, so files written before them stay valid. The map is deterministic: features in id order, every list sorted.
+ * file, so files written before them stay valid. The map is deterministic: features in slug order, every list sorted.
  */
 import { call } from "./engine.js";
 import { FeatureMapError } from "./errors.js";
@@ -29,12 +29,12 @@ export interface FeatureLinks {
 export { FeatureMapError } from "./errors.js";
 
 /** Problems with one feature's surfaces; empty when they are valid. */
-export function surfaceProblems(f: { id: string } & FeatureLinks): string[] {
+export function surfaceProblems(f: { slug: string } & FeatureLinks): string[] {
   return call("surfaceProblems", f);
 }
 
 export interface MapEntry {
-  id: string;
+  id?: string;
   slug: string;
   name: string;
   surfaces: Surface[];

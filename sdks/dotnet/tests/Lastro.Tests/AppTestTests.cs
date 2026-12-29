@@ -42,9 +42,9 @@ public sealed class AppTestTests : IDisposable
         }
         if (Environment.GetEnvironmentVariable("LASTRO_OBSERVE") is { Length: > 0 } file) File.WriteAllText(file, JsonSerializer.Serialize(seen));
 
-        var cases = await Proposals.CheckProofAsync("P-twice.F-wide", Code("right"), new VerifyOptions { Cases = [new Env { ["x"] = 1 }, new Env { ["x"] = 2 }], OnlyCases = true }, dir);
+        var cases = await Proposals.CheckProofAsync("twice", Code("right"), new VerifyOptions { Cases = [new Env { ["x"] = 1 }, new Env { ["x"] = 2 }], OnlyCases = true }, dir);
         Assert.Contains("checked only on the 2 test cases given", cases[0].Note);
-        var failed = await Assert.ThrowsAsync<ProofException>(() => Proposals.CheckProofAsync("F-double", Code("setup"), dir: dir));
+        var failed = await Assert.ThrowsAsync<ProofException>(() => Proposals.CheckProofAsync("double", Code("setup"), dir: dir));
         Assert.Equal("not-run", failed.Outcomes[0].Verdict);
     }
 }

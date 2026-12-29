@@ -1,0 +1,9 @@
+{
+  "model": "lsl_translation",
+  "fields": {
+    "in.construct": "enum[\"bool\",\"compare\",\"arithmetic\",\"ite\",\"in\",\"def\",\"enum\"]",
+    "in.target": "enum[\"smt-lib\",\"lean\"]",
+    "out.checkedByTool": "bool",
+    "out.translated": "bool"
+  }
+}

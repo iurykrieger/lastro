@@ -17,7 +17,6 @@ package lastro
 import (
 	"context"
 	"fmt"
-	"strings"
 )
 
 // Options configures New.
@@ -30,8 +29,6 @@ type Options struct {
 	Deriver   ProofDeriver
 	// RequiredApprovals is how many distinct reviewers must approve each intent (your team's policy). Default 1.
 	RequiredApprovals int
-	// Rust is the independent Rust prover (see FindRustProver). Recommended in CI.
-	Rust RustProver
 	// Verify tunes the engine (sampling, limits). Its Subject and Traces are ignored.
 	Verify VerifyOptions
 }
@@ -49,9 +46,6 @@ type Spec struct {
 type Proof struct {
 	OK     bool               `json:"ok"`
 	Report VerificationReport `json:"report"`
-	Rust   *RustProofReport   `json:"rust,omitempty"`
-	// EnginesAgree is true when both engines gave every clause the same verdict (nil without Rust).
-	EnginesAgree *bool `json:"enginesAgree,omitempty"`
 	// Failures are code problems, with counterexamples: what the coding agent (or person) must fix.
 	Failures []ProofFailure `json:"failures"`
 	// SpecGaps are spec problems (vacuous or weak clauses, intents with no obligation): what the team must fix.
@@ -69,78 +63,24 @@ type ProofFailure struct {
 	Formal string         `json:"formal"`
 	Input  map[string]any `json:"input"`
 	Output map[string]any `json:"output"`
-	// outputOrder prints outputs in the model's order in AgentFeedback.
-	outputOrder []string
+	// Error is what the code failed with.
+	Error *string `json:"error,omitempty"`
 }
 
 // FailuresOf lists the violated clauses (with counterexamples) and failed scenarios.
 func FailuresOf(plan ProofPlan, report VerificationReport) []ProofFailure {
-	out := []ProofFailure{}
-	for _, r := range report.Clauses {
-		if r.Verdict != "violated" || r.Counterexample == nil {
-			continue
-		}
-		for _, c := range plan.Clauses {
-			if c.ID == r.ClauseID {
-				formal := "ensures " + Show(c.Ensures)
-				if c.Requires != nil {
-					formal = "requires " + Show(*c.Requires) + "; " + formal
-				}
-				out = append(out, ProofFailure{Kind: "clause", ID: c.ID, IntentIDs: nonNil(c.IntentIDs), Description: c.Description, Formal: formal,
-					Input: r.Counterexample.Input, Output: r.Counterexample.Output, outputOrder: plan.Model.Outputs.Names()})
-			}
-		}
-	}
-	for _, s := range report.Scenarios {
-		if s.Status != "failed" {
-			continue
-		}
-		for _, sc := range plan.Scenarios {
-			if sc.ID == s.ScenarioID {
-				out = append(out, ProofFailure{Kind: "scenario", ID: sc.ID, IntentIDs: nonNil(sc.IntentIDs),
-					Description: fmt.Sprintf("given %s, when %s, then %s", sc.Given, sc.When, sc.Then),
-					Formal:      "expect " + Show(sc.Expect), Input: sc.Input, Output: s.Output, outputOrder: plan.Model.Outputs.Names()})
-			}
-		}
-	}
-	return out
+	return rust[[]ProofFailure]("failuresOf", plan, report)
 }
 
 // SpecGapsOf lists vacuous and weak clauses, intents with no obligation, and contradictions.
 func SpecGapsOf(report VerificationReport) []string {
-	out := []string{}
-	for _, r := range report.Clauses {
-		if r.Verdict == "vacuous" || r.Verdict == "weak" {
-			out = append(out, strings.TrimSpace(fmt.Sprintf("%s is %s: %s", r.ClauseID, r.Verdict, r.Note)))
-		}
-	}
-	for _, i := range report.Intents {
-		if i.Verdict == "gap" {
-			out = append(out, i.IntentID+" has no proof obligation")
-		}
-	}
-	for _, d := range report.Decisions {
-		out = append(out, "Contradiction: "+d.Question)
-	}
-	return out
+	return rust[[]string]("specGapsOf", report)
 }
 
 // AgentFeedback renders failures as a prompt-ready brief for whatever writes the code
 // (a coding agent or a person). Same text as the TS SDK's agentFeedback.
 func AgentFeedback(failures []ProofFailure, specGaps []string) string {
-	if len(failures) == 0 {
-		s := "Every proof passes."
-		if len(specGaps) > 0 {
-			s += " Spec gaps for the team: " + strings.Join(specGaps, "; ")
-		}
-		return s
-	}
-	lines := []string{"The implementation breaks these proof obligations. Fix the code so each holds for every input, without breaking the others:"}
-	for _, f := range failures {
-		out := stringifyOrdered(f.Output, f.outputOrder)
-		lines = append(lines, fmt.Sprintf("- %s (%s): %s\n  %s\n  counterexample: %s returned %s", f.ID, strings.Join(f.IntentIDs, ", "), f.Description, f.Formal, Stringify(f.Input), out))
-	}
-	return strings.Join(lines, "\n")
+	return rust[string]("agentFeedback", obj{{"failures", nonNil(failures)}, {"specGaps", nonNil(specGaps)}})
 }
 
 // Lastro is the pipeline behind one small interface. Create it with New.
@@ -234,7 +174,7 @@ func (l *Lastro) ReturnDecisions(s Spec) IntentArtifact {
 	return RaiseDecisions(s.Artifact, s.Contradictions)
 }
 
-// Prove is stage 3: check the code against every clause (and the Rust prover, if configured).
+// Prove is stage 3: check the code against every clause.
 func (l *Lastro) Prove(ctx context.Context, s Spec, subject Subject, traces []Trace) (Proof, error) {
 	vo := l.o.Verify
 	vo.Subject, vo.Traces = subject, traces
@@ -242,25 +182,8 @@ func (l *Lastro) Prove(ctx context.Context, s Spec, subject Subject, traces []Tr
 	if err != nil {
 		return Proof{}, err
 	}
-	p := Proof{Report: report, Failures: FailuresOf(s.Plan, report), SpecGaps: SpecGapsOf(report)}
-	ok := report.OK
-	if l.o.Rust != nil && subject != nil {
-		table, err := Tabulate(s.Plan.Model, subject, 0)
-		if err != nil {
-			return Proof{}, err
-		}
-		rust, err := l.o.Rust.Prove(ctx, s.Plan.Model, s.Plan.Clauses, table)
-		if err != nil {
-			return Proof{}, err
-		}
-		agree := rustAgrees(report.Clauses, rust)
-		p.Rust, p.EnginesAgree = &rust, &agree
-		ok = ok && rust.OK && agree
-	}
-	p.OK = ok
 	plan := s.Plan
-	p.Receipt = RenderReceipt(report, &plan, p.Rust)
-	return p, nil
+	return Proof{OK: report.OK, Report: report, Failures: FailuresOf(plan, report), SpecGaps: SpecGapsOf(report), Receipt: RenderReceipt(report, &plan)}, nil
 }
 
 // GapReview asks the LLM what the proofs cannot see. Evidence for humans, never proof.

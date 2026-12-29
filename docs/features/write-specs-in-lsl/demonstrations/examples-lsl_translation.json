@@ -1,0 +1,147 @@
+{
+  "model": "lsl_translation",
+  "subject": "lsl_translation",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "construct": "bool",
+        "target": "smt-lib"
+      },
+      "after": {
+        "translated": true,
+        "checkedByTool": true
+      }
+    },
+    {
+      "input": {
+        "construct": "bool",
+        "target": "lean"
+      },
+      "after": {
+        "translated": true,
+        "checkedByTool": true
+      }
+    },
+    {
+      "input": {
+        "construct": "compare",
+        "target": "smt-lib"
+      },
+      "after": {
+        "translated": true,
+        "checkedByTool": true
+      }
+    },
+    {
+      "input": {
+        "construct": "compare",
+        "target": "lean"
+      },
+      "after": {
+        "translated": true,
+        "checkedByTool": true
+      }
+    },
+    {
+      "input": {
+        "construct": "arithmetic",
+        "target": "smt-lib"
+      },
+      "after": {
+        "translated": true,
+        "checkedByTool": true
+      }
+    },
+    {
+      "input": {
+        "construct": "arithmetic",
+        "target": "lean"
+      },
+      "after": {
+        "translated": true,
+        "checkedByTool": true
+      }
+    },
+    {
+      "input": {
+        "construct": "ite",
+        "target": "smt-lib"
+      },
+      "after": {
+        "translated": true,
+        "checkedByTool": true
+      }
+    },
+    {
+      "input": {
+        "construct": "ite",
+        "target": "lean"
+      },
+      "after": {
+        "translated": true,
+        "checkedByTool": true
+      }
+    },
+    {
+      "input": {
+        "construct": "in",
+        "target": "smt-lib"
+      },
+      "after": {
+        "translated": true,
+        "checkedByTool": true
+      }
+    },
+    {
+      "input": {
+        "construct": "in",
+        "target": "lean"
+      },
+      "after": {
+        "translated": true,
+        "checkedByTool": true
+      }
+    },
+    {
+      "input": {
+        "construct": "def",
+        "target": "smt-lib"
+      },
+      "after": {
+        "translated": true,
+        "checkedByTool": true
+      }
+    },
+    {
+      "input": {
+        "construct": "def",
+        "target": "lean"
+      },
+      "after": {
+        "translated": true,
+        "checkedByTool": true
+      }
+    },
+    {
+      "input": {
+        "construct": "enum",
+        "target": "smt-lib"
+      },
+      "after": {
+        "translated": true,
+        "checkedByTool": true
+      }
+    },
+    {
+      "input": {
+        "construct": "enum",
+        "target": "lean"
+      },
+      "after": {
+        "translated": true,
+        "checkedByTool": true
+      }
+    }
+  ]
+}

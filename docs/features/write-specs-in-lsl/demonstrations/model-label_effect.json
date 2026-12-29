@@ -1,0 +1,10 @@
+{
+  "model": "label_effect",
+  "fields": {
+    "in.labeled": "bool",
+    "in.where": "enum[\"input\",\"output\"]",
+    "out.printsLabel": "bool",
+    "out.sameHash": "bool",
+    "out.sameVerdict": "bool"
+  }
+}

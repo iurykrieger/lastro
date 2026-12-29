@@ -14,7 +14,7 @@ The participants are usually some of these:
 | --- | --- |
 | Reviewer | the browser |
 | Review app | `apps/review/src` |
-| Server | `sdks/typescript/src/ui/server.ts` (`/api/workspace`, `/api/act`, `/api/files`) |
+| Server | `crates/lastro-core/src/host/ui.rs` (`/api/workspace`, `/api/act`, `/api/files`) |
 | CLI | `sdks/typescript/src/cli.ts` |
 | Agent | the handoff files in `.lastro/llm/` |
 | Prover | `crates/lastro-core` |

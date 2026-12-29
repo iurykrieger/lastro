@@ -19,12 +19,12 @@ import (
 func TableSubject(rows []Row) Subject {
 	byKey := map[string]Env{}
 	for _, r := range rows {
-		byKey[Stringify(NormalizeEnv(r.Input))] = r.Output
+		byKey[keyOf(r.Input)] = r.Output
 	}
 	return func(in Env) (Env, error) {
-		out, ok := byKey[Stringify(NormalizeEnv(in))]
+		out, ok := byKey[keyOf(in)]
 		if !ok {
-			return nil, fmt.Errorf("no row for input %s", Stringify(in))
+			return nil, fmt.Errorf("no row for input %s", keyOf(in))
 		}
 		return out, nil
 	}
@@ -63,11 +63,14 @@ func ProcessSubject(ctx context.Context, name string, args ...string) (subject S
 		}
 		reply, err := reader.ReadBytes('\n')
 		if err != nil && (err != io.EOF || len(reply) == 0) {
-			return nil, fmt.Errorf("subject process gave no answer for %s: %w", Stringify(in), err)
+			return nil, fmt.Errorf("subject process gave no answer for %s: %w", keyOf(in), err)
 		}
 		var out Env
 		if err := json.Unmarshal(reply, &out); err != nil {
-			return nil, fmt.Errorf("subject process answered %q for %s: not a JSON object", string(reply), Stringify(in))
+			return nil, fmt.Errorf("subject process answered %q for %s: not a JSON object", string(reply), keyOf(in))
+		}
+		if out == nil { // null: a step whose event is not enabled in that state
+			return nil, nil
 		}
 		return NormalizeEnv(out), nil
 	}

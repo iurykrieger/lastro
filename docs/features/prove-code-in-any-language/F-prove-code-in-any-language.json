@@ -2,6 +2,9 @@
   "id": "F-prove-code-in-any-language",
   "slug": "prove-code-in-any-language",
   "name": "Prove code written in any language",
-  "description": "The code under proof is a subject: a function from inputs to outputs. The TypeScript CLI imports a JavaScript module export (default or --export name); the .NET CLI loads a public static method from an assembly; the Go SDK takes a Go function, a process that reads one JSON input per line and writes one JSON output per line (prove --cmd), or a recorded input/output table (prove --table), where an input with no row is an error.",
-  "history": []
+  "description": "The code under proof is a subject: a function from inputs to outputs. O CLI inicia o executor do SDK da linguagem do código, que recebe uma entrada JSON por linha e devolve uma saída JSON por linha: ele carrega o export de um módulo JavaScript (default ou --export name), um método público estático de um assembly .NET ou uma função Go. O CLI também aceita qualquer processo que siga esse formato (prove --cmd) ou uma tabela gravada de entradas e saídas (prove --table), em que uma entrada sem linha é um erro.",
+  "history": [
+    "P-motor-unico-em-rust"
+  ],
+  "language": "pt-BR"
 }

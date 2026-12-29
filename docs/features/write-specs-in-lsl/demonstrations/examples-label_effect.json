@@ -1,0 +1,51 @@
+{
+  "model": "label_effect",
+  "subject": "label_effect",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "labeled": true,
+        "where": "input"
+      },
+      "after": {
+        "printsLabel": true,
+        "sameHash": true,
+        "sameVerdict": true
+      }
+    },
+    {
+      "input": {
+        "labeled": false,
+        "where": "input"
+      },
+      "after": {
+        "printsLabel": false,
+        "sameHash": true,
+        "sameVerdict": true
+      }
+    },
+    {
+      "input": {
+        "labeled": false,
+        "where": "output"
+      },
+      "after": {
+        "printsLabel": false,
+        "sameHash": true,
+        "sameVerdict": true
+      }
+    },
+    {
+      "input": {
+        "labeled": true,
+        "where": "output"
+      },
+      "after": {
+        "printsLabel": true,
+        "sameHash": true,
+        "sameVerdict": true
+      }
+    }
+  ]
+}

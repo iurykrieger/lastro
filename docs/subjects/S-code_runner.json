@@ -1,0 +1,5 @@
+{
+  "name": "code_runner",
+  "module": "./sdks/typescript/subjects/engine.mjs",
+  "export": "codeRunner"
+}

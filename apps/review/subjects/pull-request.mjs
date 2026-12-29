@@ -6,7 +6,6 @@ import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { register } from "node:module";
 import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { featureDiff } from "../src/lib/sentences.ts";
 import { firstPass, kindOf, payloadsOf, resultOf } from "../src/lib/proofs.ts";
 
 const REPO = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..");
@@ -21,6 +20,7 @@ register(
   "data:text/javascript," +
     encodeURIComponent(`export async function resolve(s, c, next) { return s === "@lastro/sdk" ? { url: ${JSON.stringify(SDK)}, shortCircuit: true } : next(s, c); }`),
 );
+const { featureDiff } = await import("../src/lib/sentences.ts");
 const { actedOn, toneOf } = await import("../src/lib/review.ts");
 
 const ME = "rita";

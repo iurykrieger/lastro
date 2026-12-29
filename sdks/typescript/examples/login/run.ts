@@ -1,14 +1,11 @@
 /**
- * End-to-end demo, offline: prose -> intents -> review -> approve -> plan -> verify (TS + Rust) -> receipt.
+ * End-to-end demo, offline: prose -> intents -> review -> approve -> plan -> verify -> receipt.
  *   npm run example                   (correct implementation)
  *   npm run example -- <bug>          (plant a bug, e.g. refuse-everyone)
  *   npm run example -- --no-review    (approve the AI's intents as-is, including its mistake)
  */
-import { existsSync, readFileSync } from "node:fs";
-import { approve, loadRustProver, renderReceipt, review, tabulate, validatePlan, verify } from "../../src/index.js";
+import { approve, renderReceipt, review, validatePlan, verify } from "../../src/index.js";
 import { BUGS, FIXED_I5, deriveLoginPlan, extractLogin, makeLogin } from "./login.js";
-
-const WASM = new URL("../../../wasm/lastro_core.wasm", import.meta.url);
 
 const args = process.argv.slice(2);
 const bug = args.find((a) => !a.startsWith("--"));
@@ -24,9 +21,6 @@ const plan = deriveLoginPlan(artifact);
 const uncovered = validatePlan(artifact, plan);
 if (uncovered.length) console.warn("Intents with no obligation:", uncovered);
 
-const subject = makeLogin(bug);
-const report = await verify(artifact, plan, { subject });
-const rust = existsSync(WASM) ? (await loadRustProver(readFileSync(WASM))).prove(plan, await tabulate(plan.model, subject)) : undefined;
-if (!rust) console.warn("(wasm/lastro_core.wasm not found: run `npm run wasm` for the Rust cross-check)");
-console.log(renderReceipt(report, plan, rust));
+const report = await verify(artifact, plan, { subject: makeLogin(bug) });
+console.log(renderReceipt(report, plan));
 process.exit(report.ok ? 0 : 1);

@@ -1,0 +1,127 @@
+{
+  "model": "list_domain",
+  "subject": "list_domain",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "items": "bool",
+        "max": "0"
+      },
+      "after": {
+        "finite": true,
+        "size": 1
+      }
+    },
+    {
+      "input": {
+        "items": "bool",
+        "max": "1"
+      },
+      "after": {
+        "finite": true,
+        "size": 3
+      }
+    },
+    {
+      "input": {
+        "items": "bool",
+        "max": "2"
+      },
+      "after": {
+        "finite": true,
+        "size": 7
+      }
+    },
+    {
+      "input": {
+        "items": "bool",
+        "max": "none"
+      },
+      "after": {
+        "finite": false,
+        "size": -1
+      }
+    },
+    {
+      "input": {
+        "items": "int-0-2",
+        "max": "0"
+      },
+      "after": {
+        "finite": true,
+        "size": 1
+      }
+    },
+    {
+      "input": {
+        "items": "int-0-2",
+        "max": "1"
+      },
+      "after": {
+        "finite": true,
+        "size": 4
+      }
+    },
+    {
+      "input": {
+        "items": "int-0-2",
+        "max": "2"
+      },
+      "after": {
+        "finite": true,
+        "size": 13
+      }
+    },
+    {
+      "input": {
+        "items": "int-0-2",
+        "max": "none"
+      },
+      "after": {
+        "finite": false,
+        "size": -1
+      }
+    },
+    {
+      "input": {
+        "items": "decimal",
+        "max": "0"
+      },
+      "after": {
+        "finite": true,
+        "size": 1
+      }
+    },
+    {
+      "input": {
+        "items": "decimal",
+        "max": "1"
+      },
+      "after": {
+        "finite": false,
+        "size": -1
+      }
+    },
+    {
+      "input": {
+        "items": "decimal",
+        "max": "2"
+      },
+      "after": {
+        "finite": false,
+        "size": -1
+      }
+    },
+    {
+      "input": {
+        "items": "decimal",
+        "max": "none"
+      },
+      "after": {
+        "finite": false,
+        "size": -1
+      }
+    }
+  ]
+}

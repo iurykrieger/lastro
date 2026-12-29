@@ -245,7 +245,7 @@ function Verdicts({ e }: { e: IntentEvidence }) {
             </span>
             {v.counterexample && (
               <span className="font-mono text-fail" data-testid="counterexample">
-                counterexample: {show(v.counterexample.input)} → {show(v.counterexample.output)}
+                counterexample: {show(v.counterexample.input)} → {v.counterexample.error !== undefined ? `threw ${JSON.stringify(v.counterexample.error)}` : show(v.counterexample.output)}
               </span>
             )}
           </li>

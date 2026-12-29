@@ -53,7 +53,7 @@ public class FeaturesTests
         ([], [], []),
     ];
 
-    private static string Canon(JsonNode? n) => JsJson.Canonical(n);
+    private static string Canon(JsonNode? n) => Canonical.Json(n);
 
     [SkippableFact]
     public void FeatureMapAndSnapshotHelpersMatchTheTsSdk()
@@ -93,8 +93,8 @@ public class FeaturesTests
             var want = ts["examples"]![name]!;
             Assert.Equal(want["wholeSpace"]!.GetValue<bool>(), whole);
             // The examples file keeps the key order: compare the exact JSON text.
-            Assert.Equal(JsJson.Stringify(want["inputs"]), JsJson.Stringify(new JsonArray([.. inputs.Select(i => i.DeepClone())])));
-            Assert.Equal(JsJson.Stringify(ts["contracts"]![name]), JsJson.Stringify(Snapshots.ModelContract(model)));
+            Assert.Equal(LastroJson.Serialize(want["inputs"]), LastroJson.Serialize(new JsonArray([.. inputs.Select(i => i.DeepClone())])));
+            Assert.Equal(LastroJson.Serialize(ts["contracts"]![name]), LastroJson.Serialize(Snapshots.ModelContract(model)));
         }
         var diff = Snapshots.StructuralDiff(new Dictionary<string, string> { ["a"] = "int", ["b"] = "string", ["c"] = "bool" }, new Dictionary<string, string> { ["a"] = "int", ["b"] = "number", ["d"] = "string" });
         Assert.Equal(Canon(ts["diff"]), Canon(LastroJson.ToNode(diff)));

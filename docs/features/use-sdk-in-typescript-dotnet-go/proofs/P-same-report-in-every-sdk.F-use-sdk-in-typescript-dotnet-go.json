@@ -1,0 +1,31 @@
+{
+  "id": "P-same-report-in-every-sdk.F-use-sdk-in-typescript-dotnet-go",
+  "slug": "same-report-in-every-sdk",
+  "name": "Os três SDKs dão o mesmo relatório",
+  "description": "Para a mesma prova e o mesmo código, TypeScript, .NET e Go mostram o mesmo relatório.",
+  "intent": "P-motor-unico-em-rust.I-01",
+  "model": "engine_sdks",
+  "subject": "engine_sdks",
+  "check": {
+    "kind": "clause",
+    "ensures": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "out.sameReport"
+        },
+        {
+          "const": true
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "os SDKs só rodam o código real e mostram a resposta"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

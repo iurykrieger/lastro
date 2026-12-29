@@ -108,6 +108,23 @@
       "dependsOn": []
     },
     {
+      "id": "F-check-a-proof-in-an-app-test",
+      "slug": "check-a-proof-in-an-app-test",
+      "name": "Conferir uma prova num teste da aplicação",
+      "surfaces": [
+        {
+          "kind": "api",
+          "name": "Conferir uma prova num teste",
+          "locator": "check(<proof>, <function>)"
+        }
+      ],
+      "dependsOn": [
+        "F-keep-proofs-in-use-cases",
+        "F-prove-with-one-rust-engine",
+        "F-use-sdk-in-typescript-dotnet-go"
+      ]
+    },
+    {
       "id": "F-check-production-traces",
       "slug": "check-production-traces",
       "name": "Check recorded production runs",
@@ -121,6 +138,17 @@
       "surfaces": [],
       "dependsOn": [
         "F-configure-project"
+      ]
+    },
+    {
+      "id": "F-choose-proof-technology",
+      "slug": "choose-proof-technology",
+      "name": "Escolher a tecnologia de cada prova",
+      "surfaces": [],
+      "dependsOn": [
+        "F-prove-with-one-rust-engine",
+        "F-write-specs-in-lsl",
+        "F-evidence-by-sampling"
       ]
     },
     {
@@ -141,13 +169,6 @@
           "locator": "lastro config"
         }
       ],
-      "dependsOn": []
-    },
-    {
-      "id": "F-cross-check-with-rust-prover",
-      "slug": "cross-check-with-rust-prover",
-      "name": "Cross-check with an independent prover",
-      "surfaces": [],
       "dependsOn": []
     },
     {
@@ -245,6 +266,16 @@
       "name": "Extract intents from prose",
       "surfaces": [],
       "dependsOn": []
+    },
+    {
+      "id": "F-feed-proofs-with-test-cases",
+      "slug": "feed-proofs-with-test-cases",
+      "name": "Usar os casos dos testes nas provas",
+      "surfaces": [],
+      "dependsOn": [
+        "F-prove-code-in-any-language",
+        "F-evidence-by-sampling"
+      ]
     },
     {
       "id": "F-feedback-for-implementer",
@@ -381,6 +412,22 @@
       "surfaces": [],
       "dependsOn": [
         "F-set-proof-enforcement"
+      ]
+    },
+    {
+      "id": "F-prove-with-one-rust-engine",
+      "slug": "prove-with-one-rust-engine",
+      "name": "Provar com um motor único em Rust",
+      "surfaces": [
+        {
+          "kind": "command",
+          "name": "Provar uma proposta",
+          "locator": "lastro prove <proposal>"
+        }
+      ],
+      "dependsOn": [
+        "F-prove-code-in-any-language",
+        "F-write-specs-in-lsl"
       ]
     },
     {

@@ -1,0 +1,47 @@
+{
+  "id": "P-small-spaces-are-enumerated.F-choose-proof-technology",
+  "slug": "small-spaces-are-enumerated",
+  "name": "Até 100.000 entradas, enumera",
+  "description": "A enumeração decide exatamente quando o espaço tem até 100.000 entradas.",
+  "intent": "P-motor-unico-em-rust.I-03",
+  "model": "choose_technology",
+  "subject": "choose_technology",
+  "check": {
+    "kind": "clause",
+    "ensures": {
+      "op": "iff",
+      "args": [
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "out.by"
+            },
+            {
+              "const": "enumeration"
+            }
+          ]
+        },
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "in.space"
+            },
+            {
+              "const": "small"
+            }
+          ]
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "Até 100.000 entradas, o motor enumera em Rust"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

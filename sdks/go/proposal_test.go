@@ -86,7 +86,7 @@ func TestCarryReviewBySlugAndPrevious(t *testing.T) {
 	if cleared.Intents[0].Previous != nil {
 		t.Fatal("approving clears the previous wording")
 	}
-	if p := ProposeUserPrompt("x", nil, &reviewed, nil); len(p) < len(ReviewedIntentsRule) || p[:len(ReviewedIntentsRule)] != ReviewedIntentsRule {
+	if p := ProposeUserPrompt("x", nil, &reviewed, nil); !strings.HasPrefix(p, "<reviewed-intents> lists the intents") {
 		t.Fatal("a re-extraction request starts with the reviewed-intents rule")
 	}
 	if ProposeUserPrompt("x", nil, nil, nil) != ProposeUserPrompt("x", nil, nil, map[string]Model{}) {

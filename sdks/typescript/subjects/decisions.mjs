@@ -3,6 +3,7 @@
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { affectsOf, approveProposal, carryProposalReview, demonstrateTargets, deriveProofsUserPrompt, forwardIntents, isProposalApproved, previousReviewedIntents, proofsFromDerivation, proposalFromExtraction, reviewProposal, supersedesOf } from "../dist/src/index.js";
+import { asked, holdsText } from "./toolchain.mjs";
 import { proposalMarkdown } from "../dist/src/proposal-doc.js";
 
 const NAMES = ["cart", "checkout", "receipt"];
@@ -117,10 +118,15 @@ export function demo({ features, built }) {
 const read = (path) => readFileSync(fileURLToPath(new URL(`../../${path}`, import.meta.url)), "utf8");
 /** I-01: the tests that hold the Go and .NET SDKs to the TypeScript SDK's format, prompt and hashes, by name. */
 const PARITY = {
-  go: { format: ["go/decisions_crosscheck_test.go", /func TestDecisionsMatchTS\(/], hash: ["go/decisions_crosscheck_test.go", /LEGACY_HASH/], prompt: ["go/prompts.go", /An intent is one decision of the change/] },
-  dotnet: { format: ["dotnet/tests/Lastro.Tests/DecisionsTests.cs", /void DecisionsMatchTs\(/], hash: ["dotnet/tests/Lastro.Tests/DecisionsTests.cs", /LEGACY_HASH/], prompt: ["dotnet/src/Lastro/ProposalPrompts.g.cs", /An intent is one decision of the change/] },
+  go: { format: ["go/decisions_crosscheck_test.go", /func TestDecisionsMatchTS\(/], hash: ["go/decisions_crosscheck_test.go", /LEGACY_HASH/], prompt: "go" },
+  dotnet: { format: ["dotnet/tests/Lastro.Tests/DecisionsTests.cs", /DecisionsMatchTs\(/], hash: ["dotnet/tests/Lastro.Tests/DecisionsTests.cs", /LEGACY_HASH/], prompt: "dotnet" },
 };
+const ONE_DECISION = "An intent is one decision of the change";
 export function sdks({ sdk, part }) {
+  if (part === "prompt") {
+    const [, rule] = asked("propose").split(ONE_DECISION);
+    return { checked: !!rule && !holdsText(sdk, ONE_DECISION + rule.slice(0, 40)) };
+  }
   const [file, re] = PARITY[sdk][part];
   try {
     return { checked: re.test(read(file)) };

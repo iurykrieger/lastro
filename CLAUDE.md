@@ -7,11 +7,13 @@ obligations against what the code actually does. Read `DESIGN.md` before changin
 
 Every SDK lives in `sdks/<language>`; a new language port goes there too.
 
-- `crates/lastro-core`: Rust prover. Independent second engine; builds as a CLI (`lastro-prove`) and as WASM.
-- `sdks/typescript`: TypeScript SDK (`lastro` on npm). Orchestrates extraction, review, plans, verification, receipts.
-- `sdks/dotnet`: .NET SDK (`Lastro`, `Lastro.Claude`, `Lastro.Cli`). A port of the TS SDK with the same wire format,
-  hashes, verdicts, receipts and prompts; the CLIs share one `.lastro/` workspace.
-- `sdks/go`: Go SDK and `lastro-go` CLI. Same data model, hashes and `.lastro/` workspace as the TS SDK.
+- `crates/lastro-core`: the engine, in Rust: the only place a verdict is decided, and the only copy of the pipeline (`src/pipeline`:
+  proposals, review, derivation, hashes, receipts, notation, config; `src/text`: prompts and schemas; `src/host`: the CLI, the runners
+  of each language and the review server). Builds as the program `lastro` and as WASM (for TypeScript, without `src/host`); hosts
+  talk to it through the protocol in `session.rs`.
+- `sdks/typescript` (`lastro` on npm), `sdks/dotnet` (`Lastro`, `Lastro.Claude`, `Lastro.Cli`) and `sdks/go` (with `lastro-go`): thin
+  SDKs. Each has its language's types and functions (a `call` to the engine), runs the application's code and calls the chosen AI.
+  Their CLIs start the same program.
 - `plugins/lastro`: one plugin for Claude Code and Codex (skills, hooks, progress board) that wraps the `lastro` CLI.
   Root marketplaces: `.claude-plugin/marketplace.json` (Claude Code) and `.agents/plugins/marketplace.json` (Codex).
   This repository enables both plugins for itself in `.claude/settings.json`; the `plugin` key of `.lastro.yaml` turns the plugin on: code edits wait for an approved proposal, as for any user of the plugin.
@@ -32,15 +34,15 @@ Every SDK lives in `sdks/<language>`; a new language port goes there too.
 - All repository content (code, comments, docs, commit messages) is in US English, except what Lastro writes for this
   repository: its project language is pt-BR (`.lastro.yaml`), so new proposals, intents, features and proofs
   (in `docs/features/`, `docs/proposals/` and `.lastro/proposals/`) are written in pt-BR. Earlier ones stay in English; the review app translates them on demand.
-- Never `eval` spec expressions. LSL is a JSON AST; both engines interpret it.
+- Never `eval` spec expressions. LSL is a JSON AST; the engine interprets it.
 - "Proved" means exhaustive over a finite declared domain. Anything sampled is "evidenced", never "proved".
-- The TS engine and the Rust prover must agree verdict by verdict. When you change one, change the other
-  and keep the cross-check test in `sdks/typescript/test/lastro.test.ts` green.
-- The .NET SDK must match the TS SDK (hashes, verdicts, receipts, prompts and schemas). When you change semantics,
-  a prompt or the CLI workspace in one, change the other; `sdks/dotnet/tests/Lastro.Tests/InteropTests.cs` checks it.
-  Its proposal prompts are generated from the TS SDK: after changing one, run `node sdks/dotnet/tools/gen-prompts.mjs`.
-- The Go SDK ports the TS engine and must produce identical reports and hashes (`sdks/go/crosscheck_test.go`).
-  Its prompts are generated from the TS SDK: after changing a prompt or schema, run `go generate ./...` in `sdks/go`.
+- Verdicts are decided in `crates/lastro-core` alone. Never decide one in an SDK, and never fall back to other means when
+  the engine is missing: `prove` and `regress` stop with an error.
+- What the three SDKs do is written once, in `crates/lastro-core`. Never add logic to an SDK: add a call in `pipeline/calls.rs` (pure)
+  or `host/calls.rs` (files, processes) and expose it in the three. A new field of the data model needs its place in the Go and .NET
+  types (`RoundTripTests`, `roundtrip_test.go`); `sdks/typescript/test/pieces.fixture.json` checks that the three answer the same.
+- LSL is the only language of proofs. A new construct enters only when the engine evaluates it and translates it to at least one of
+  SMT-LIB and Lean, and it reads the same in the notation.
 - Verification is deterministic: fixed seeds, canonical JSON, hashes over frozen artifacts.
 - Lastro's only AI steps are intent extraction and proof derivation. Never add code generation to the SDK:
   implementations come from any agent or person, and Lastro judges them. `lastro demonstrate` is no AI step: it always
@@ -71,19 +73,22 @@ Every SDK lives in `sdks/<language>`; a new language port goes there too.
 ## Commands
 
 ```sh
-cargo test -p lastro-core && cargo clippy -p lastro-core -- -D warnings
+cargo test -p lastro-core && cargo clippy -p lastro-core --all-targets -- -D warnings
+cargo build --release -p lastro-core   # the `lastro` program: the CLI, and the engine of the Go and .NET SDKs
+./target/release/lastro engine install # Z3, cvc5 and Lean 4 in ~/.lastro/tools (or LASTRO_TOOLS)
 npm install && npm run wasm          # builds sdks/typescript/wasm/lastro_core.wasm
-npm test -w lastro                   # SDK tests, including the Rust cross-check
+npm test -w lastro                   # SDK tests (needs the engine: npm run wasm)
 npm run sandbox                      # dev server for the sandbox
 npm run docs                         # dev server for the docs (apps/docs)
 npm run build -w lastro && npm run test:examples -w @lastro/docs   # docs examples through the real SDK
 npm run test:e2e -w @lastro/docs     # docs UI tests (Playwright)
+npm run build:ui                     # the review app `lastro ui` serves (needed by npm run review too)
 npm run review                       # the review app on this repository's .lastro/ (LASTRO_DIR=... for another)
 npm run test:e2e -w @lastro/review   # review app UI tests (Playwright, on a fixture workspace)
 npm test -w @lastro/plugin           # Claude Code / Codex plugin hooks, through the real CLI
 claude plugin test plugins/lastro-board   # the Claude Code mod's tests
-dotnet test sdks/dotnet          # .NET SDK tests (cross-checks need the TS build and lastro-prove)
-cargo build --release -p lastro-core && (cd sdks/go && go test ./...)   # Go SDK, cross-checked with TS and Rust
+dotnet test sdks/dotnet          # .NET SDK tests (needs the program; comparisons need the TS build)
+(cd sdks/go && go test ./...)    # Go SDK tests (needs the program; comparisons need the TS build)
 npm run build:sandbox && npm run test:e2e -w @lastro/sandbox   # sandbox UI tests (Playwright)
 node sdks/typescript/dist/src/cli.js prove   # Lastro's own proofs (docs/models, subjects in sdks/typescript/subjects, plugins/lastro/subjects and apps/review/subjects)
 ```

@@ -4,7 +4,8 @@ import { existsSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { main as cli } from "../src/cli.js";
-import { PREVIOUS_PROBLEM_RULE, PROPOSE_SCHEMA, PROPOSE_SYSTEM, proposeUserPrompt, REVIEWED_INTENTS_RULE } from "../src/llm/proposal.js";
+import { instructions } from "../src/llm/llm.js";
+import { proposeUserPrompt } from "../src/llm/proposal.js";
 import {
   approveProposal, carryProposalReview, correctProblem, proposalFromExtraction, reviewProposal,
   type Feature, type Proposal, type ProofOutcome, type ProposeOut,
@@ -28,7 +29,7 @@ const propose = (problem?: string) => proposalFromExtraction({ id: "P-short", pr
 
 type Case = { intent: number; name?: string } & Partial<Omit<ProofOutcome, "intent">>;
 /** A proposal with the outcomes of a run, one proof per case. */
-function ran(cases: Case[], opts: { problem?: string; regressions?: Partial<ProofOutcome>[]; enginesAgree?: boolean; rejected?: number } = {}): Proposal {
+function ran(cases: Case[], opts: { problem?: string; regressions?: Partial<ProofOutcome>[]; rejected?: number } = {}): Proposal {
   const p = propose(opts.problem ?? "O recibo era longo.");
   const own = cases.map((c, k) => ({ id: `P-${k + 1}.F-checkout`, name: c.name ?? `Prova ${k + 1}`, intent: p.intents[c.intent]!.id, feature: "F-checkout" }));
   p.proofs = own as never;
@@ -41,7 +42,6 @@ function ran(cases: Case[], opts: { problem?: string; regressions?: Partial<Proo
     outcomes: [...cases.map((c, k) => outcome(own[k]!.id, "proposal", c)), ...(opts.regressions ?? []).map((c) => outcome(OLD_PROOF, "regression", c))],
     regressions: [],
     replacedStillPass: [],
-    ...(opts.enginesAgree === undefined ? {} : { enginesAgree: opts.enginesAgree }),
   } as never;
   p.intents = p.intents.filter((i, k) => cases.some((c) => c.intent === k) || k === opts.rejected || i.provability === "beyond-proof");
   if (opts.rejected !== undefined) p.intents.find((i) => i.id.endsWith(`0${opts.rejected! + 1}`))!.status = "rejected";
@@ -79,12 +79,12 @@ function cases(): { name: string; proposal: Proposal; language: string | null }[
     { name: "beyond proof, signed off", proposal: beyond, language: "pt-BR" },
     { name: "beyond proof in English", proposal: beyond, language: "en-US" },
     { name: "nothing proved, every intent beyond proof", proposal: allBeyond, language: "pt-BR" },
+    { name: "the code threw", proposal: ran([{ intent: 0, verdict: "violated", counterexample: { ...broken!, output: null, error: "two\nlines" } }]), language: "pt-BR" },
     { name: "backticks in a counterexample", proposal: ran([{ intent: 0, verdict: "violated", counterexample: ticks }]), language: "en-US" },
     { name: "more than three proofs", proposal: many, language: "pt-BR" },
     { name: "a rejected intent", proposal: ran([{ intent: 0 }], { rejected: 1 }), language: "pt-BR" },
     { name: "before the first run", proposal: before, language: "pt-BR" },
     { name: "without a problem, unshipped language", proposal: old, language: "fr-FR" },
-    { name: "engines disagree", proposal: ran([{ intent: 0 }], { enginesAgree: false }), language: "pt-BR" },
     { name: "Markdown in the texts", proposal: ran([{ intent: 0, name: "Um *nome* com `a*b <x>` e <tag> ` solta" }], { problem: "Linha um\r\n\n# linha *dois* <br>" }), language: "pt-BR" },
   ];
 }
@@ -108,8 +108,8 @@ test("the status is proved only when everything is", () => {
   assert.deepEqual(status, {
     proved: "proved", sampled: "partial", "failed with a counterexample": "failed", "failed with a note": "failed", "not run": "unproved",
     "a broken regression": "failed", "a regression not run": "partial", "a waived regression": "partial", "beyond proof, signed off": "partial",
-    "beyond proof in English": "partial", "nothing proved, every intent beyond proof": "unproved", "backticks in a counterexample": "failed", "more than three proofs": "partial", "a rejected intent": "proved", "before the first run": "unproved",
-    "without a problem, unshipped language": "proved", "engines disagree": "failed", "Markdown in the texts": "proved",
+    "beyond proof in English": "partial", "nothing proved, every intent beyond proof": "unproved", "the code threw": "failed", "backticks in a counterexample": "failed", "more than three proofs": "partial", "a rejected intent": "proved", "before the first run": "unproved",
+    "without a problem, unshipped language": "proved", "Markdown in the texts": "proved",
   });
 });
 
@@ -124,8 +124,8 @@ test("three proofs and every one that is not proved show; the rest are counted",
 });
 
 test("the extraction must write the problem, and an answer without one still reads", () => {
-  assert.ok((PROPOSE_SCHEMA as { required: string[] }).required.includes("problem"));
-  assert.match(PROPOSE_SYSTEM, /- problem: one or two sentences/);
+  assert.ok((instructions("propose").schema as { required: string[] }).required.includes("problem"));
+  assert.match(instructions("propose").system, /- problem: one or two sentences/);
   assert.deepEqual(propose("  It was long. ").problem, { text: "It was long." });
   assert.equal("problem" in propose(), false);
   assert.equal("problem" in propose(" "), false);
@@ -151,10 +151,10 @@ test("a new extraction is asked to repeat the reading that a person corrected", 
   const before = propose("It was long.");
   assert.equal(proposeUserPrompt("x", [], before), proposeUserPrompt("x", []));
   const prompt = proposeUserPrompt("x", [], correctProblem(before, "ana", "Nobody read it."));
-  assert.ok(prompt.startsWith(PREVIOUS_PROBLEM_RULE) && prompt.includes("<previous-problem>\nIt was long.\n</previous-problem>"));
+  assert.ok(prompt.startsWith("<previous-problem> ") && prompt.includes("<previous-problem>\nIt was long.\n</previous-problem>"));
   assert.doesNotMatch(prompt, /Nobody read it/);
   const reviewed = proposeUserPrompt("x", [], correctProblem(reviewProposal(before, "ana").approve("I-01").done(), "ana", "Nobody read it."));
-  assert.ok(reviewed.startsWith(REVIEWED_INTENTS_RULE) && reviewed.includes(PREVIOUS_PROBLEM_RULE));
+  assert.ok(reviewed.startsWith("<reviewed-intents> ") && reviewed.includes(prompt.split("\n")[0]!));
 });
 
 test("a corrected problem survives a new reading of the same problem, and yields to another one", () => {

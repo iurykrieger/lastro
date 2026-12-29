@@ -92,28 +92,8 @@ func TestNotationMatchesTS(t *testing.T) {
 	}
 }
 
-func TestBecauseAndLabels(t *testing.T) {
-	fee := lastro.Expr{Kind: "op", Name: "ge", Args: []lastro.Expr{{Kind: "var", Name: "out.fee"}, {Kind: "const", Value: 0.0}}}
-	check := lastro.ProofCheck{Kind: "clause", Ensures: &fee}
-	problems := []string{}
-	if got := lastro.BecauseFromAnswer("PF", []string{"NEVER   negative"}, check, "The fee is never negative.", &problems); len(got) != 1 || got[0] != "never negative" || len(problems) != 0 {
-		t.Fatalf("quote as found in the text: %v %v", got, problems)
-	}
-	if got := lastro.BecauseFromAnswer("PF", []string{"a", "b"}, check, "a b", &problems); got != nil || len(problems) != 1 {
-		t.Fatalf("a wrong count is a problem: %v %v", got, problems)
-	}
-	if got := lastro.BecauseFromAnswer("PF", nil, check, "x", &problems); got != nil || len(problems) != 1 {
-		t.Fatalf("no quotes is not a problem: %v %v", got, problems)
-	}
-	// Labels are display-only: the plan hash ignores them.
+func TestLabelsSurviveARoundTrip(t *testing.T) {
 	m := lastro.Model{Name: "m", Inputs: lastro.Fields{{Name: "x", Domain: lastro.Domain{Type: "bool", Label: "x flag"}}}, Outputs: lastro.Fields{{Name: "fee", Domain: lastro.Domain{Type: "bool"}}}}
-	plain := m
-	plain.Inputs = lastro.Fields{{Name: "x", Domain: lastro.Domain{Type: "bool"}}}
-	a, _ := lastro.HashOf(lastro.WithoutLabels(lastro.ProofPlan{Lastro: "proof-plan/v0", Model: m}))
-	b, _ := lastro.HashOf(lastro.ProofPlan{Lastro: "proof-plan/v0", Model: plain})
-	if a != b {
-		t.Fatal("labels changed the plan hash")
-	}
 	// Labels survive a round trip through config.json.
 	raw, _ := json.Marshal(m)
 	var back lastro.Model

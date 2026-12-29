@@ -1,0 +1,247 @@
+{
+  "model": "engine_sdks",
+  "subject": "engine_sdks",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "case": "proved",
+        "sdk": "typescript"
+      },
+      "after": {
+        "sameReport": true,
+        "fromRust": true
+      }
+    },
+    {
+      "input": {
+        "case": "proved",
+        "sdk": "dotnet"
+      },
+      "after": {
+        "sameReport": true,
+        "fromRust": true
+      }
+    },
+    {
+      "input": {
+        "case": "proved",
+        "sdk": "go"
+      },
+      "after": {
+        "sameReport": true,
+        "fromRust": true
+      }
+    },
+    {
+      "input": {
+        "case": "violated",
+        "sdk": "typescript"
+      },
+      "after": {
+        "sameReport": true,
+        "fromRust": true
+      }
+    },
+    {
+      "input": {
+        "case": "violated",
+        "sdk": "dotnet"
+      },
+      "after": {
+        "sameReport": true,
+        "fromRust": true
+      }
+    },
+    {
+      "input": {
+        "case": "violated",
+        "sdk": "go"
+      },
+      "after": {
+        "sameReport": true,
+        "fromRust": true
+      }
+    },
+    {
+      "input": {
+        "case": "vacuous",
+        "sdk": "typescript"
+      },
+      "after": {
+        "sameReport": true,
+        "fromRust": true
+      }
+    },
+    {
+      "input": {
+        "case": "vacuous",
+        "sdk": "dotnet"
+      },
+      "after": {
+        "sameReport": true,
+        "fromRust": true
+      }
+    },
+    {
+      "input": {
+        "case": "vacuous",
+        "sdk": "go"
+      },
+      "after": {
+        "sameReport": true,
+        "fromRust": true
+      }
+    },
+    {
+      "input": {
+        "case": "weak",
+        "sdk": "typescript"
+      },
+      "after": {
+        "sameReport": true,
+        "fromRust": true
+      }
+    },
+    {
+      "input": {
+        "case": "weak",
+        "sdk": "dotnet"
+      },
+      "after": {
+        "sameReport": true,
+        "fromRust": true
+      }
+    },
+    {
+      "input": {
+        "case": "weak",
+        "sdk": "go"
+      },
+      "after": {
+        "sameReport": true,
+        "fromRust": true
+      }
+    },
+    {
+      "input": {
+        "case": "scenario-fails",
+        "sdk": "typescript"
+      },
+      "after": {
+        "sameReport": true,
+        "fromRust": true
+      }
+    },
+    {
+      "input": {
+        "case": "scenario-fails",
+        "sdk": "dotnet"
+      },
+      "after": {
+        "sameReport": true,
+        "fromRust": true
+      }
+    },
+    {
+      "input": {
+        "case": "scenario-fails",
+        "sdk": "go"
+      },
+      "after": {
+        "sameReport": true,
+        "fromRust": true
+      }
+    },
+    {
+      "input": {
+        "case": "machine-race",
+        "sdk": "typescript"
+      },
+      "after": {
+        "sameReport": true,
+        "fromRust": true
+      }
+    },
+    {
+      "input": {
+        "case": "machine-race",
+        "sdk": "dotnet"
+      },
+      "after": {
+        "sameReport": true,
+        "fromRust": true
+      }
+    },
+    {
+      "input": {
+        "case": "machine-race",
+        "sdk": "go"
+      },
+      "after": {
+        "sameReport": true,
+        "fromRust": true
+      }
+    },
+    {
+      "input": {
+        "case": "contradiction",
+        "sdk": "typescript"
+      },
+      "after": {
+        "sameReport": true,
+        "fromRust": true
+      }
+    },
+    {
+      "input": {
+        "case": "contradiction",
+        "sdk": "dotnet"
+      },
+      "after": {
+        "sameReport": true,
+        "fromRust": true
+      }
+    },
+    {
+      "input": {
+        "case": "contradiction",
+        "sdk": "go"
+      },
+      "after": {
+        "sameReport": true,
+        "fromRust": true
+      }
+    },
+    {
+      "input": {
+        "case": "throws",
+        "sdk": "typescript"
+      },
+      "after": {
+        "sameReport": true,
+        "fromRust": true
+      }
+    },
+    {
+      "input": {
+        "case": "throws",
+        "sdk": "dotnet"
+      },
+      "after": {
+        "sameReport": true,
+        "fromRust": true
+      }
+    },
+    {
+      "input": {
+        "case": "throws",
+        "sdk": "go"
+      },
+      "after": {
+        "sameReport": true,
+        "fromRust": true
+      }
+    }
+  ]
+}

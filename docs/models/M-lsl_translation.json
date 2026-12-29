@@ -1,0 +1,32 @@
+{
+  "name": "lsl_translation",
+  "inputs": {
+    "target": {
+      "type": "enum",
+      "values": [
+        "smt-lib",
+        "lean"
+      ]
+    },
+    "construct": {
+      "type": "enum",
+      "values": [
+        "bool",
+        "compare",
+        "arithmetic",
+        "ite",
+        "in",
+        "def",
+        "enum"
+      ]
+    }
+  },
+  "outputs": {
+    "translated": {
+      "type": "bool"
+    },
+    "checkedByTool": {
+      "type": "bool"
+    }
+  }
+}

@@ -1,6 +1,5 @@
 // Runs the docs' quickstart through the real `lastro` CLI, so the commands, exit codes and outputs the docs
-// show stay true. Needs the TypeScript SDK built (`npm run build -w lastro`); the Rust cross-check runs when
-// the WASM prover was built (`npm run wasm`).
+// show stay true. Needs the TypeScript SDK (`npm run build -w lastro`) and the engine (`npm run wasm`) built.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
@@ -12,7 +11,6 @@ import { fileURLToPath } from "node:url";
 const here = dirname(fileURLToPath(import.meta.url));
 const example = join(here, "..", "examples", "shipping");
 const cli = join(here, "..", "..", "..", "sdks", "typescript", "dist", "src", "cli.js");
-const wasm = join(here, "..", "..", "..", "sdks", "typescript", "wasm", "lastro_core.wasm");
 
 function lastro(cwd, ...args) {
   const env = { ...process.env };
@@ -32,13 +30,7 @@ function shorten(out, cwd) {
 
 test("the quickstart runs as the docs show it", { skip: !existsSync(cli) && "build the TS SDK first: npm run build -w lastro" }, async () => {
   const { OUT, SUMMARY, FEATURE, PROOF, STREAM, SHOW } = await import("../src/content/outputs.ts");
-  const rust = existsSync(wasm);
-  // Without the WASM prover there is no cross-check, so only compare what does not depend on it.
-  const same = (real, key) => {
-    const strip = (o) => JSON.parse(JSON.stringify(o, (k, v) => (k === "enginesAgree" ? undefined : v)));
-    if (rust) assert.deepEqual(real, JSON.parse(OUT[key]), `OUT.${key} matches the real output`);
-    else assert.deepEqual(strip(real), strip(JSON.parse(OUT[key])), `OUT.${key} matches the real output`);
-  };
+  const same = (real, key) => assert.deepEqual(real, JSON.parse(OUT[key]), `OUT.${key} matches the real output`);
   const dir = mkdtempSync(join(tmpdir(), "lastro-docs-"));
   for (const f of ["model.json", "prose.md", "shipping.mjs", "shipping-buggy.mjs"]) copyFileSync(join(example, f), join(dir, f));
 
@@ -97,8 +89,7 @@ test("the quickstart runs as the docs show it", { skip: !existsSync(cli) && "bui
   assert.equal(streamed.status, 1);
   const shown = STREAM.split("\n").map((l) => JSON.parse(l));
   const real = shorten(streamed.stdout.trim(), dir).split("\n").map((l) => JSON.parse(l));
-  if (rust) assert.deepEqual(real, shown);
-  else assert.deepEqual(real.filter((e) => e.event !== "crosscheck").map((e) => e.event), shown.filter((e) => e.event !== "crosscheck").map((e) => e.event));
+  assert.deepEqual(real, shown);
 
   r = lastro(dir, "feedback", "P-shipping-fee");
   assert.equal(r.code, 1);

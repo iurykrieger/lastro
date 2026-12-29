@@ -16,9 +16,9 @@ const TONE: Record<State, string> = {
 
 /** The flow from the diagram: people review intent, machines check the code. */
 export function Pipeline({ l }: { l: Lastro }) {
-  const ts = l.results.ts;
-  const contradictions = ts?.decisions.length ?? 0;
-  const proved = !!ts?.ok && (!l.results.rust || l.results.rust.ok);
+  const report = l.results.report;
+  const contradictions = report?.decisions.length ?? 0;
+  const proved = !!report?.ok;
   const stages: { icon: typeof User; title: string; detail: string; state: State }[] = [
     { icon: User, title: "You", detail: l.artifact.prose === "" ? "write the rule" : "state intent in plain language", state: "done" },
     {
@@ -36,12 +36,12 @@ export function Pipeline({ l }: { l: Lastro }) {
     {
       icon: ShieldCheck,
       title: "Prove",
-      detail: !ts
+      detail: !report
         ? "waits for the spec"
         : proved
           ? "every proof passes"
-          : `${ts.clauses.filter((c) => c.verdict === "violated").length + ts.scenarios.filter((s) => s.status === "failed").length} obligation(s) fail · ${ts.summary.gap} intent gap(s)`,
-      state: !ts ? "waiting" : proved ? "done" : "blocked",
+          : `${report.clauses.filter((c) => c.verdict === "violated").length + report.scenarios.filter((s) => s.status === "failed").length} obligation(s) fail · ${report.summary.gap} intent gap(s)`,
+      state: !report ? "waiting" : proved ? "done" : "blocked",
     },
     { icon: GitPullRequest, title: "Pull request", detail: proved ? "proved code and receipt" : "blocked until proofs pass", state: proved ? "done" : "waiting" },
   ];
@@ -71,9 +71,9 @@ export function Pipeline({ l }: { l: Lastro }) {
 /** What Lastro says right now, gate by gate: who has to act, and on what. */
 function LastroFeedback({ l }: { l: Lastro }) {
   const [copied, setCopied] = useState(false);
-  const ts = l.results.ts;
-  const contradictions = ts?.decisions ?? [];
-  const proof = ts && l.plan ? { failures: failuresOf(l.plan, ts), specGaps: specGapsOf(ts).filter((g) => !g.startsWith("Contradiction")) } : null;
+  const report = l.results.report;
+  const contradictions = report?.decisions ?? [];
+  const proof = report && l.plan ? { failures: failuresOf(l.plan, report), specGaps: specGapsOf(report).filter((g) => !g.startsWith("Contradiction")) } : null;
   const brief = proof ? agentFeedback(proof) : "";
 
   let tone = "border-proved/50";
@@ -157,14 +157,14 @@ function LastroFeedback({ l }: { l: Lastro }) {
         </ul>
       </Item>
     );
-  } else if (ts && !ts.ok) {
+  } else if (report && !report.ok) {
     tone = "border-fail/50";
     body = (
       <Item icon={<ShieldCheck className="text-fail" />} who="The team" title="A trusted piece does not hold">
         <p>A production trace breaks an assumption the proof relies on. See the trusted pieces in the Contrast panel.</p>
       </Item>
     );
-  } else if (ts) {
+  } else if (report) {
     body = (
       <Item icon={<CheckCircle2 className="text-proved" />} who="Lastro" title="Every gate passes">
         <p className="text-muted-foreground">Proved code and a receipt for the pull request (Contrast → Receipt).</p>

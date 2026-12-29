@@ -1,0 +1,5 @@
+{
+  "name": "engine_conflicts",
+  "module": "./sdks/typescript/subjects/engine.mjs",
+  "export": "engineConflicts"
+}

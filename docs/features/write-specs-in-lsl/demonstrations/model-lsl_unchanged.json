@@ -1,0 +1,7 @@
+{
+  "model": "lsl_unchanged",
+  "fields": {
+    "in.part": "enum[\"hashes\",\"verdicts\"]",
+    "out.same": "bool"
+  }
+}

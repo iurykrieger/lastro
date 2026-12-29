@@ -1,0 +1,8 @@
+{
+  "model": "subject_module",
+  "fields": {
+    "in.exportName": "enum[\"default\",\"named\",\"missing\"]",
+    "out.exit": "int[0..3]",
+    "out.proved": "bool"
+  }
+}

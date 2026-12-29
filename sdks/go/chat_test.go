@@ -46,10 +46,4 @@ func TestChatAnswers(t *testing.T) {
 	if _, err := RecordChatAnswer(p, "ana", "approve-all", nil, "ok", "now"); err == nil {
 		t.Fatal("a loose ok approves nothing")
 	}
-	if kept := carryChatAnswers(q.ChatAnswers, map[string]string{"P-shipping.I-01": "P-shipping.I-02"}); len(kept) != 1 || kept[0].On[0] != "P-shipping.I-02" {
-		t.Fatal(kept)
-	}
-	if kept := carryChatAnswers(q.ChatAnswers, nil); kept != nil {
-		t.Fatal(kept)
-	}
 }

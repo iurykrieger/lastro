@@ -105,7 +105,7 @@ func TestASetupErrorMakesItsProofsNotRunAsInTheTSSDK(t *testing.T) {
 		set = append(set, lastro.RoleProof{Proof: e, Role: "proposal"})
 	}
 	ok := lastro.Env{"y": true}
-	outcomes, _, err := lastro.RunProofs(context.Background(), set, lastro.RunOptions{
+	outcomes, err := lastro.RunProofs(context.Background(), set, lastro.RunOptions{
 		Models: map[string]lastro.Model{"toy": toy},
 		Subjects: map[string]lastro.Subject{
 			"setup": func(x lastro.Env) (lastro.Env, error) {

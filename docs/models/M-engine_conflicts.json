@@ -1,0 +1,32 @@
+{
+  "name": "engine_conflicts",
+  "inputs": {
+    "sdk": {
+      "type": "enum",
+      "values": [
+        "typescript",
+        "dotnet",
+        "go"
+      ]
+    },
+    "conflict": {
+      "type": "enum",
+      "values": [
+        "none",
+        "one",
+        "two",
+        "unconditional"
+      ]
+    }
+  },
+  "outputs": {
+    "cards": {
+      "type": "int",
+      "min": 0,
+      "max": 2
+    },
+    "same": {
+      "type": "bool"
+    }
+  }
+}

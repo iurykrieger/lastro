@@ -1,0 +1,75 @@
+{
+ "about": "What the TypeScript CLI answered in subjects/cli-flow.mjs before the CLIs became one Rust program, and the workspace it had written once the proposal was approved.",
+ "out": {
+  "init": [
+   {
+    "code": 0,
+    "answer": "{\n  \"status\": \"initialized\",\n  \"installed\": [],\n  \"dir\": \"<root>/.lastro\",\n  \"config\": \"<root>/.lastro.yaml\",\n  \"docs\": \"<root>/docs\",\n  \"models\": [\n    \"echo\"\n  ],\n  \"subjects\": [\n    \"echo\"\n  ],\n  \"review\": {\n    \"approvals\": 1,\n    \"submitterCanApprove\": true\n  },\n  \"enforcement\": \"required\",\n  \"language\": \"en-US\"\n}"
+   }
+  ],
+  "propose": [
+   {
+    "code": 3,
+    "answer": "{\n  \"status\": \"needs-llm\",\n  \"step\": \"extract\",\n  \"request\": \"<root>/.lastro/llm/extract-<hash>.request.json\",\n  \"answer\": \"<root>/.lastro/llm/extract-<hash>.answer.json\"\n}"
+   },
+   {
+    "code": 1,
+    "answer": "{\n  \"status\": \"proposed\",\n  \"file\": \"<root>/.lastro/proposals/P-echo.json\",\n  \"proposal\": {\n    \"id\": \"P-echo\",\n    \"slug\": \"echo\",\n    \"name\": \"Echo\",\n    \"status\": \"open\",\n    \"stage\": {\n      \"stage\": \"proposed\",\n      \"closed\": false\n    },\n    \"submittedBy\": \"ana\",\n    \"policy\": {\n      \"approvals\": 1,\n      \"submitterCanApprove\": true\n    },\n    \"approved\": false\n  },\n  \"features\": [\n    {\n      \"feature\": \"F-echo\",\n      \"slug\": \"echo\",\n      \"change\": \"add\",\n      \"name\": \"Echo\",\n      \"intents\": [\n        \"P-echo.I-01\"\n      ]\n    }\n  ],\n  \"intents\": [\n    {\n      \"id\": \"P-echo.I-01\",\n      \"change\": \"add\",\n      \"feature\": \"F-echo\",\n      \"status\": \"proposed\",\n      \"approvals\": [],\n      \"name\": \"Echo the input\",\n      \"description\": \"y is always x.\",\n      \"provability\": \"formal\",\n      \"replaces\": []\n    }\n  ],\n  \"decisions\": [],\n  \"threads\": [],\n  \"supersedes\": [],\n  \"proofs\": [],\n  \"pending\": [\n    \"P-echo.I-01 not reviewed\"\n  ],\n  \"ready\": false,\n  \"revision\": 1,\n  \"lastRevision\": {\n    \"added\": [\n      \"P-echo.I-01\"\n    ],\n    \"changed\": [],\n    \"removed\": []\n  },\n  \"pullRequests\": [],\n  \"sealed\": false\n}"
+   }
+  ],
+  "review": [
+   {
+    "code": 0,
+    "answer": "{\n  \"status\": \"reviewed\",\n  \"reviewer\": \"bruno\",\n  \"proposal\": {\n    \"id\": \"P-echo\",\n    \"slug\": \"echo\",\n    \"name\": \"Echo\",\n    \"status\": \"approved\",\n    \"stage\": {\n      \"stage\": \"implementing\",\n      \"closed\": false\n    },\n    \"submittedBy\": \"ana\",\n    \"policy\": {\n      \"approvals\": 1,\n      \"submitterCanApprove\": true\n    },\n    \"approved\": true\n  },\n  \"features\": [\n    {\n      \"feature\": \"F-echo\",\n      \"slug\": \"echo\",\n      \"change\": \"add\",\n      \"name\": \"Echo\",\n      \"intents\": [\n        \"P-echo.I-01\"\n      ]\n    }\n  ],\n  \"intents\": [\n    {\n      \"id\": \"P-echo.I-01\",\n      \"change\": \"add\",\n      \"feature\": \"F-echo\",\n      \"status\": \"approved\",\n      \"approvals\": [\n        \"bruno\"\n      ],\n      \"name\": \"Echo the input\",\n      \"description\": \"y is always x.\",\n      \"provability\": \"formal\",\n      \"replaces\": []\n    }\n  ],\n  \"decisions\": [],\n  \"threads\": [],\n  \"supersedes\": [],\n  \"proofs\": [],\n  \"pending\": [],\n  \"ready\": true,\n  \"revision\": 1,\n  \"lastRevision\": {\n    \"added\": [\n      \"P-echo.I-01\"\n    ],\n    \"changed\": [],\n    \"removed\": []\n  },\n  \"pullRequests\": [],\n  \"sealed\": false\n}"
+   }
+  ],
+  "derive": [
+   {
+    "code": 3,
+    "answer": "{\n  \"status\": \"needs-llm\",\n  \"step\": \"derive\",\n  \"request\": \"<root>/.lastro/llm/derive-<hash>.request.json\",\n  \"answer\": \"<root>/.lastro/llm/derive-<hash>.answer.json\"\n}"
+   },
+   {
+    "code": 0,
+    "answer": "{\n  \"status\": \"derived\",\n  \"proposal\": {\n    \"id\": \"P-echo\",\n    \"slug\": \"echo\",\n    \"name\": \"Echo\",\n    \"status\": \"proving\",\n    \"stage\": {\n      \"stage\": \"implementing\",\n      \"closed\": false\n    },\n    \"submittedBy\": \"ana\",\n    \"policy\": {\n      \"approvals\": 1,\n      \"submitterCanApprove\": true\n    },\n    \"approved\": true\n  },\n  \"features\": [\n    {\n      \"feature\": \"F-echo\",\n      \"slug\": \"echo\",\n      \"change\": \"add\",\n      \"name\": \"Echo\",\n      \"intents\": [\n        \"P-echo.I-01\"\n      ]\n    }\n  ],\n  \"intents\": [\n    {\n      \"id\": \"P-echo.I-01\",\n      \"change\": \"add\",\n      \"feature\": \"F-echo\",\n      \"status\": \"approved\",\n      \"approvals\": [\n        \"bruno\"\n      ],\n      \"name\": \"Echo the input\",\n      \"description\": \"y is always x.\",\n      \"provability\": \"formal\",\n      \"replaces\": []\n    }\n  ],\n  \"decisions\": [],\n  \"threads\": [],\n  \"supersedes\": [],\n  \"proofs\": [\n    {\n      \"id\": \"P-same.F-echo\",\n      \"intent\": \"P-echo.I-01\",\n      \"feature\": \"F-echo\",\n      \"kind\": \"clause\",\n      \"description\": \"y is x.\",\n      \"status\": \"pending\"\n    }\n  ],\n  \"pending\": [],\n  \"ready\": true,\n  \"revision\": 1,\n  \"lastRevision\": {\n    \"added\": [\n      \"P-echo.I-01\"\n    ],\n    \"changed\": [],\n    \"removed\": []\n  },\n  \"pullRequests\": [],\n  \"sealed\": false\n}"
+   }
+  ],
+  "prove": [
+   {
+    "code": 0,
+    "answer": "{\n  \"status\": \"proved\",\n  \"proposal\": \"P-echo\",\n  \"enforcement\": \"required\",\n  \"ok\": true,\n  \"failures\": [],\n  \"notRun\": [],\n  \"regressions\": [],\n  \"replacedStillPass\": [],\n  \"unproved\": [],\n  \"summary\": \"<root>/.lastro/proposals/P-echo.summary.md\",\n  \"feedback\": \"Every proof passes.\"\n}"
+   }
+  ],
+  "apply": [
+   {
+    "code": 0,
+    "answer": "{\n  \"status\": \"applied\",\n  \"proposal\": \"P-echo\",\n  \"enforcement\": \"required\",\n  \"written\": [\n    \"F-echo\"\n  ],\n  \"removed\": [],\n  \"baseline\": \"sha256:81518cbcd9df9007326deee9ba170d667382f2b98b0e49122e0709f849e62a31\",\n  \"unproved\": [],\n  \"summary\": \"<root>/.lastro/proposals/P-echo.summary.md\"\n}"
+   }
+  ],
+  "regress": [
+   {
+    "code": 0,
+    "answer": "{\n  \"status\": \"no-regressions\",\n  \"enforcement\": \"required\",\n  \"ok\": true,\n  \"failures\": [],\n  \"notRun\": [],\n  \"regressions\": [],\n  \"replacedStillPass\": [],\n  \"unproved\": []\n}"
+   }
+  ],
+  "share": [
+   {
+    "code": 0,
+    "answer": "{\n  \"status\": \"share\",\n  \"proposal\": \"P-echo\",\n  \"name\": \"Echo\",\n  \"link\": {\n    \"url\": \"https://review.example/#/proposals/P-echo\",\n    \"onlyThisComputer\": false\n  },\n  \"intents\": [\n    {\n      \"id\": \"P-echo.I-01\",\n      \"name\": \"Echo the input\",\n      \"status\": \"approved\",\n      \"text\": \"**I-01 · Echo the input** (applied)\\n\\ny is always x.\\n\\n*Echo*\\n\\n- Before: did not exist\\n- After: The code returns its input unchanged.\\n\\n[Open in the review app](https://review.example/#/proposals/P-echo/features/F-echo/I-01)\",\n      \"link\": {\n        \"url\": \"https://review.example/#/proposals/P-echo/features/F-echo/I-01\",\n        \"onlyThisComputer\": false\n      }\n    }\n  ]\n}"
+   }
+  ]
+ },
+ "approved": {
+  ".gitignore": ".lastro/\n",
+  ".lastro.yaml": "# Lastro's configuration for this project: only what people decide. Every key is optional.\n# https://github.com/iurykrieger/lastro: language, review, proofs, docs, demonstrations, drivers, plugin\nlanguage: en-US\n\nreview:\n  approvals: 1\n  submitterCanApprove: true\n\nproofs:\n  enforcement: required # required | warn | none\n",
+  ".lastro/proposals/P-echo.json": "{\n  \"lastro\": \"proposal/v1\",\n  \"id\": \"P-echo\",\n  \"slug\": \"echo\",\n  \"name\": \"Echo\",\n  \"description\": \"The code echoes its input.\",\n  \"problem\": {\n    \"text\": \"Nothing echoes.\"\n  },\n  \"status\": \"approved\",\n  \"submittedBy\": \"ana\",\n  \"prose\": \"Return the input unchanged.\",\n  \"baseline\": \"sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945\",\n  \"intents\": [\n    {\n      \"id\": \"P-echo.I-01\",\n      \"slug\": \"echo-input\",\n      \"name\": \"Echo the input\",\n      \"description\": \"y is always x.\",\n      \"change\": \"add\",\n      \"feature\": \"F-echo\",\n      \"provability\": \"formal\",\n      \"source\": {\n        \"quote\": \"Return the input unchanged.\",\n        \"start\": 0,\n        \"end\": 27\n      },\n      \"replaces\": [],\n      \"status\": \"approved\",\n      \"approvals\": [\n        \"bruno\"\n      ],\n      \"kinds\": [\n        \"logic\"\n      ]\n    }\n  ],\n  \"features\": [\n    {\n      \"feature\": \"F-echo\",\n      \"slug\": \"echo\",\n      \"change\": \"add\",\n      \"name\": \"Echo\",\n      \"after\": \"The code returns its input unchanged.\",\n      \"intents\": [\n        \"P-echo.I-01\"\n      ]\n    }\n  ],\n  \"decisions\": [],\n  \"threads\": [],\n  \"notPromised\": [],\n  \"policy\": {\n    \"approvals\": 1,\n    \"submitterCanApprove\": true\n  },\n  \"proofs\": [],\n  \"supersedes\": [],\n  \"revisions\": [\n    {\n      \"n\": 1,\n      \"at\": \"2026-12-28T19:58:04.479Z\",\n      \"by\": \"ana\",\n      \"prose\": \"Return the input unchanged.\",\n      \"intents\": [\n        {\n          \"id\": \"P-echo.I-01\",\n          \"slug\": \"echo-input\",\n          \"name\": \"Echo the input\",\n          \"description\": \"y is always x.\"\n        }\n      ],\n      \"added\": [\n        \"P-echo.I-01\"\n      ],\n      \"changed\": [],\n      \"removed\": []\n    }\n  ],\n  \"snapshots\": [],\n  \"hash\": \"sha256:0b4c7278ce29cf3ec8013939dc140ac258fdf9e68b5fa25a8b9f3722d55e2829\"\n}\n",
+  ".lastro/proposals/P-echo.stages.jsonl": "{\"stage\":\"proposed\",\"closed\":false,\"at\":\"2026-12-28T19:58:04.493Z\"}\n{\"stage\":\"implementing\",\"closed\":false,\"at\":\"2026-12-28T19:58:04.594Z\"}\n",
+  "app/index.html": "<!doctype html>",
+  "docs/features/index.json": "{\n  \"features\": []\n}\n",
+  "docs/models/M-echo.json": "{\n  \"name\": \"echo\",\n  \"inputs\": {\n    \"x\": {\n      \"type\": \"int\",\n      \"min\": 0,\n      \"max\": 9\n    }\n  },\n  \"outputs\": {\n    \"y\": {\n      \"type\": \"int\",\n      \"min\": 0,\n      \"max\": 9\n    }\n  }\n}\n",
+  "docs/proposals/P-echo.md": "Return the input unchanged.\n\n<!-- lastro: generated below from the proposal; edit the prose above -->\n\n## Intents\n\n- **I-01** add `F-echo` (approved): y is always x.\n",
+  "docs/subjects/S-echo.json": "{\n  \"name\": \"echo\",\n  \"module\": \"echo.mjs\"\n}\n",
+  "echo.md": "Return the input unchanged.\n",
+  "echo.mjs": "export default ({ x }) => ({ y: x });\n",
+  "model.json": "{\"name\":\"echo\",\"inputs\":{\"x\":{\"type\":\"int\",\"min\":0,\"max\":9}},\"outputs\":{\"y\":{\"type\":\"int\",\"min\":0,\"max\":9}}}"
+ }
+}

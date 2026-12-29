@@ -2,6 +2,9 @@
   "id": "F-find-counterexamples",
   "slug": "find-counterexamples",
   "name": "Report counterexamples",
-  "description": "The first applicable run that breaks a clause makes it violated and is kept as its counterexample (input and output); the evidence is formal when the run was exhaustive and empirical when sampled. An error while evaluating a clause also makes it violated, with the error noted.",
-  "history": []
+  "description": "The first applicable run that breaks a clause makes it violated and is kept as its counterexample (input and output); the evidence is formal when the run was exhaustive and empirical when sampled. An error while evaluating a clause also makes it violated, with the error noted. Uma entrada em que o código lança um erro comum ou devolve uma saída fora do domínio também é um contraexemplo, com o erro ou a saída anotados.",
+  "history": [
+    "P-motor-unico-em-rust"
+  ],
+  "language": "pt-BR"
 }

@@ -1,0 +1,164 @@
+{
+  "id": "P-unsupported-construct-is-named.F-choose-proof-technology",
+  "slug": "unsupported-construct-is-named",
+  "name": "O que uma tecnologia não expressa vai para a próxima",
+  "description": "O motor passa para a próxima tecnologia e diz no relatório qual construção a anterior não soube expressar.",
+  "intent": "P-motor-unico-em-rust.I-08",
+  "model": "next_technology",
+  "subject": "next_technology",
+  "check": {
+    "kind": "clause",
+    "ensures": {
+      "op": "and",
+      "args": [
+        {
+          "op": "iff",
+          "args": [
+            {
+              "op": "eq",
+              "args": [
+                {
+                  "var": "out.by"
+                },
+                {
+                  "const": "z3"
+                }
+              ]
+            },
+            {
+              "op": "eq",
+              "args": [
+                {
+                  "var": "in.unsupportedBy"
+                },
+                {
+                  "const": "none"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "op": "iff",
+          "args": [
+            {
+              "op": "eq",
+              "args": [
+                {
+                  "var": "out.by"
+                },
+                {
+                  "const": "cvc5"
+                }
+              ]
+            },
+            {
+              "op": "eq",
+              "args": [
+                {
+                  "var": "in.unsupportedBy"
+                },
+                {
+                  "const": "z3"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "op": "iff",
+          "args": [
+            {
+              "op": "eq",
+              "args": [
+                {
+                  "var": "out.by"
+                },
+                {
+                  "const": "lean"
+                }
+              ]
+            },
+            {
+              "op": "eq",
+              "args": [
+                {
+                  "var": "in.unsupportedBy"
+                },
+                {
+                  "const": "z3-and-cvc5"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "op": "iff",
+          "args": [
+            {
+              "op": "eq",
+              "args": [
+                {
+                  "var": "out.by"
+                },
+                {
+                  "const": "samples"
+                }
+              ]
+            },
+            {
+              "op": "eq",
+              "args": [
+                {
+                  "var": "in.unsupportedBy"
+                },
+                {
+                  "const": "all"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "op": "iff",
+          "args": [
+            {
+              "op": "eq",
+              "args": [
+                {
+                  "var": "out.namesConstruct"
+                },
+                {
+                  "const": true
+                }
+              ]
+            },
+            {
+              "op": "neq",
+              "args": [
+                {
+                  "var": "in.unsupportedBy"
+                },
+                {
+                  "const": "none"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "quando uma tecnologia não sabe expressar uma delas, passa para a próxima e diz qual foi",
+    "quando uma tecnologia não sabe expressar uma delas, passa para a próxima e diz qual foi",
+    "quando uma tecnologia não sabe expressar uma delas, passa para a próxima e diz qual foi",
+    "quando uma tecnologia não sabe expressar uma delas, passa para a próxima e diz qual foi",
+    "diz qual foi"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

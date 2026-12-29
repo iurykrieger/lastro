@@ -1,5 +1,5 @@
 // The repository's persistent review server (`lastro ui --hub`, P-persistent-review-server) as subjects Lastro can
-// prove: the real server (dist/src/ui/hub.js) and the real CLI, on throwaway git repositories with worktrees, with a
+// prove: the real server and the real CLI, on throwaway git repositories with worktrees, with a
 // stand-in for the built review app. The models are in docs/models/.
 import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, utimesSync, writeFileSync } from "node:fs";
@@ -8,8 +8,8 @@ import { tmpdir } from "node:os";
 import { basename, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { main } from "../dist/src/cli.js";
-import { HUB_PORT, hubPort, hubUrl, serveHub } from "../dist/src/ui/hub.js";
-import { serveReview } from "../dist/src/ui/server.js";
+import { native } from "../dist/src/tools.js";
+import { freePort, onlyLoopback, serve } from "./server.mjs";
 
 const REPO = fileURLToPath(new URL("../../..", import.meta.url));
 
@@ -41,7 +41,7 @@ async function withRepo(trees, f) {
   try {
     await main(["init", "--dir", join(main_, ".lastro")]);
     for (const [name, ws] of Object.entries(trees)) await add(name, ws);
-    return await f({ root, main: main_, add, stop, app: process.env.LASTRO_REVIEW_APP });
+    return await f({ root, main: main_, add, stop });
   } finally {
     for (const s of stop) await s();
     for (const [k, v] of [["LASTRO_REVIEW_APP", saved.app], ["LASTRO_UI_IDLE_MS", saved.idle], ["LASTRO_HUB_PORT", saved.hub]]) {
@@ -52,15 +52,6 @@ async function withRepo(trees, f) {
   }
 }
 
-const freePort = () =>
-  new Promise((ok) => {
-    const s = createServer();
-    s.listen(0, "127.0.0.1", () => {
-      const { port } = s.address();
-      s.close(() => ok(port));
-    });
-  });
-
 const occupy = (port) =>
   new Promise((ok, fail) => {
     const s = createServer();
@@ -69,7 +60,7 @@ const occupy = (port) =>
   });
 
 async function hub(r, root = r.main) {
-  const s = await serveHub({ root, port: await freePort(), app: r.app });
+  const s = await serve({ hub: true, dir: join(root, ".lastro") });
   r.stop.push(() => s.close());
   return s;
 }
@@ -83,12 +74,12 @@ export async function hubPort_({ free }) {
     process.env.LASTRO_UI_IDLE_MS = "1";
     delete process.env.LASTRO_HUB_PORT;
     try {
-      const s = await serveHub({ root: r.main, port, app: r.app });
+      const s = await serve({ hub: true, dir: join(r.main, ".lastro"), port });
       r.stop.push(() => s.close());
       await new Promise((ok) => setTimeout(ok, 300));
-      return { listens: true, samePort: s.port === port, loopback: s.server.address().address === "127.0.0.1", failsSayingTaken: false, defaultPort: hubPort(), stopsWhenIdle: !s.server.listening };
+      return { listens: true, samePort: s.port === port, loopback: await onlyLoopback(port), failsSayingTaken: false, defaultPort: native("uiDefaults").hubPort, stopsWhenIdle: !s.running() };
     } catch (e) {
-      return { listens: false, samePort: false, loopback: false, failsSayingTaken: e.message === `port ${port} is taken`, defaultPort: HUB_PORT, stopsWhenIdle: false };
+      return { listens: false, samePort: false, loopback: false, failsSayingTaken: e.message.endsWith(`port ${port} is taken`), defaultPort: native("uiDefaults").hubPort, stopsWhenIdle: false };
     } finally {
       blocker?.close();
     }
@@ -130,7 +121,7 @@ export async function hubRoutes({ route }) {
   return withRepo({ wt: true }, async (r) => {
     const h = await hub(r);
     const dir = join(r.root, "wt", ".lastro");
-    const one = await serveReview({ dir, app: r.app, port: await freePort(), idleMs: 0 });
+    const one = await serve({ dir });
     r.stop.push(() => one.close());
     const a = await answer(`http://127.0.0.1:${h.port}/w/wt/`, ROUTES[route]);
     const b = await answer(`http://127.0.0.1:${one.port}/`, ROUTES[route]);
@@ -173,6 +164,7 @@ export async function uiHubFirst({ hubUp, sameRepo }) {
         root = join(r.root, "other");
         mkdirSync(root);
         git(root, "init", "-q");
+        await main(["init", "--dir", join(root, ".lastro")]);
       }
       port = (await hub(r, root)).port;
     }
@@ -182,7 +174,7 @@ export async function uiHubFirst({ hubUp, sameRepo }) {
     if (own) r.stop.push(() => void process.kill(out.body.pid));
     return {
       hub: out.body.hub === true,
-      hubAddress: out.body.url === hubUrl(port, "wt"),
+      hubAddress: out.body.url === `http://127.0.0.1:${port}/w/wt/#/proposals`,
       ownServer: own && out.body.port !== port,
       printsPid: typeof out.body.pid === "number",
     };

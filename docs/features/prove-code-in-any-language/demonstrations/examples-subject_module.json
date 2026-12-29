@@ -1,0 +1,34 @@
+{
+  "model": "subject_module",
+  "subject": "subject_module",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "exportName": "default"
+      },
+      "after": {
+        "exit": 0,
+        "proved": true
+      }
+    },
+    {
+      "input": {
+        "exportName": "named"
+      },
+      "after": {
+        "exit": 0,
+        "proved": true
+      }
+    },
+    {
+      "input": {
+        "exportName": "missing"
+      },
+      "after": {
+        "exit": 2,
+        "proved": false
+      }
+    }
+  ]
+}

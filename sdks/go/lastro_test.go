@@ -93,7 +93,7 @@ func TestReferenceLoginIsProved(t *testing.T) {
 	}
 	r := verify(t, a, login.Decide(""))
 	if !r.OK {
-		t.Fatal(lastro.RenderReceipt(r, &plan, nil))
+		t.Fatal(lastro.RenderReceipt(r, &plan))
 	}
 	for _, c := range r.Clauses {
 		if c.Verdict != "proved" || c.Method != "exhaustive" {
@@ -191,7 +191,6 @@ func pipeline(approvals int) *lastro.Lastro {
 			return login.DerivePlan(a), nil
 		}),
 		RequiredApprovals: approvals,
-		Rust:              rustProver(),
 	})
 }
 
@@ -310,7 +309,7 @@ func TestLSLValidationAndSmt(t *testing.T) {
 		t.Fatal(e)
 	}
 	plan := login.DerivePlan(reviewed(t, 0, true))
-	smt := lastro.ToSmtLib(plan.Model, plan.Clauses[0].Requires, plan.Clauses[0].Ensures, nil)
+	smt := must(lastro.ToSmtLib(plan.Model, plan.Clauses[0].Requires, plan.Clauses[0].Ensures))
 	if !strings.Contains(smt, "(assert (not ") || strings.Count(smt, "(") != strings.Count(smt, ")") {
 		t.Fatal(smt)
 	}
@@ -319,45 +318,46 @@ func TestLSLValidationAndSmt(t *testing.T) {
 	}
 }
 
-func TestRustProverAgreesOnEveryBug(t *testing.T) {
-	prover := rustProver()
-	if prover == nil {
-		t.Skip("lastro-prove not found: cargo build --release -p lastro-core")
-	}
+func TestTheEngineCoversTheWholeSpaceOnEveryBug(t *testing.T) {
 	a := reviewed(t, 0, true)
 	plan := login.DerivePlan(a)
 	for _, bug := range append([]string{""}, login.Bugs...) {
-		subject := login.Decide(bug)
-		ts := must(lastro.Verify(a, plan, lastro.VerifyOptions{Subject: subject}))
-		rs := must(prover.Prove(context.Background(), plan.Model, plan.Clauses, must(lastro.Tabulate(plan.Model, subject, 0))))
-		if !rs.Coverage.Complete || *rs.Coverage.Space != 72 {
-			t.Fatalf("coverage %+v", rs.Coverage)
+		r := must(lastro.Verify(a, plan, lastro.VerifyOptions{Subject: login.Decide(bug)}))
+		if !r.Coverage.Complete || *r.Coverage.Space != 72 || r.Coverage.Rows != 72 {
+			t.Fatalf("coverage %+v", r.Coverage)
 		}
 		allProved := true
-		for _, c := range ts.Clauses {
+		for _, c := range r.Clauses {
 			allProved = allProved && c.Verdict == "proved"
-			for _, r := range rs.Clauses {
-				if r.ClauseID == c.ClauseID && r.Verdict != c.Verdict {
-					t.Fatalf("%q %s: go %s, rust %s", bug, c.ClauseID, c.Verdict, r.Verdict)
-				}
-			}
 		}
-		if rs.OK != allProved {
-			t.Fatalf("%q: rust ok %v", bug, rs.OK)
+		if allProved != (bug == "") {
+			t.Fatalf("%q: every clause proved is %v", bug, allProved)
 		}
-	}
-	table := must(lastro.Tabulate(plan.Model, login.Decide(""), 0))[:50]
-	rs := must(prover.Prove(context.Background(), plan.Model, plan.Clauses, table))
-	if rs.Coverage.Complete || rs.Coverage.Missing != 22 {
-		t.Fatalf("partial table: %+v", rs.Coverage)
 	}
 }
 
-func rustProver() lastro.RustProver {
-	if p := lastro.FindRustProver(); p != nil {
-		return p
+func TestACallThatFailedIsACounterexample(t *testing.T) {
+	a := reviewed(t, 0, true)
+	runs, decide := 0, login.Decide("")
+	r := must(lastro.Verify(a, login.DerivePlan(a), lastro.VerifyOptions{Subject: func(in lastro.Env) (lastro.Env, error) {
+		if runs++; runs == 3 {
+			return nil, errors.New("boom")
+		}
+		return decide(in)
+	}}))
+	for _, c := range r.Clauses {
+		if c.Verdict == "violated" && c.Counterexample.Output == nil && *c.Counterexample.Error == "boom" {
+			return
+		}
 	}
-	return nil
+	t.Fatalf("no clause reports the failed call: %+v", r.Clauses)
+}
+
+func TestWithoutTheEngineThereIsNoVerdict(t *testing.T) {
+	t.Setenv("LASTRO_PROGRAM", "nowhere/lastro")
+	if _, err := lastro.EnginePath(); !errors.Is(err, lastro.ErrEngineMissing) {
+		t.Fatal(err)
+	}
 }
 
 func matches(xs []string, pattern string) bool {

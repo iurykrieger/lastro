@@ -1,0 +1,79 @@
+{
+  "id": "P-weak-has-no-evidence.F-catch-vacuous-and-weak-clauses",
+  "slug": "weak-has-no-evidence",
+  "name": "Uma cláusula fraca não é evidência",
+  "description": "Uma cláusula fraca sai como fraca e uma vazia como vazia, as duas com evidência nenhuma.",
+  "intent": "P-motor-unico-em-rust.I-01",
+  "model": "engine_weak",
+  "subject": "engine_weak",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "neq",
+      "args": [
+        {
+          "var": "in.clause"
+        },
+        {
+          "const": "strong"
+        }
+      ]
+    },
+    "ensures": {
+      "op": "and",
+      "args": [
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "out.evidence"
+            },
+            {
+              "const": "none"
+            }
+          ]
+        },
+        {
+          "op": "iff",
+          "args": [
+            {
+              "op": "eq",
+              "args": [
+                {
+                  "var": "out.verdict"
+                },
+                {
+                  "const": "weak"
+                }
+              ]
+            },
+            {
+              "op": "eq",
+              "args": [
+                {
+                  "var": "in.clause"
+                },
+                {
+                  "const": "weak"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "O motor Rust dá todos os vereditos",
+    "O motor Rust dá todos os vereditos",
+    "O motor Rust dá todos os vereditos"
+  ],
+  "replaces": [
+    "P-weak.F-catch-vacuous-and-weak-clauses"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

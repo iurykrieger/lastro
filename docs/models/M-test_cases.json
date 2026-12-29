@@ -1,0 +1,51 @@
+{
+  "name": "test_cases",
+  "inputs": {
+    "space": {
+      "type": "enum",
+      "values": [
+        "small",
+        "large"
+      ]
+    },
+    "only": {
+      "type": "bool"
+    },
+    "cases": {
+      "type": "int",
+      "min": 1,
+      "max": 3
+    },
+    "bug": {
+      "type": "enum",
+      "values": [
+        "none",
+        "in-a-case",
+        "elsewhere"
+      ]
+    },
+    "fits": {
+      "type": "bool"
+    }
+  },
+  "outputs": {
+    "verdict": {
+      "type": "enum",
+      "values": [
+        "proved",
+        "evidenced",
+        "violated",
+        "refused"
+      ]
+    },
+    "casesFirst": {
+      "type": "bool"
+    },
+    "saysCount": {
+      "type": "bool"
+    },
+    "namesCase": {
+      "type": "bool"
+    }
+  }
+}

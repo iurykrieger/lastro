@@ -56,14 +56,14 @@ public class NotRunTests
             ["plain"] = x => x["x"].AsNumber == 2 ? throw new InvalidOperationException("boom") : Task.FromResult(new Env { ["y"] = true }),
             ["ok"] = _ => Task.FromResult(new Env { ["y"] = true }),
         };
-        var (outcomes, _) = await Proposals.RunProofsAsync(entries.Select(e => (e, "proposal")).ToList(),
+        var outcomes = await Proposals.RunProofsAsync(entries.Select(e => (e, "proposal")).ToList(),
             new RunOptions(subjects, new Dictionary<string, Model> { ["toy"] = LastroJson.FromNode<Model>(JsonNode.Parse(Toy))! }, Drive: new Drive()));
 
         var ts = JsonNode.Parse(stdout)!.AsArray();
         Assert.Equal(ts.Count, outcomes.Count);
         for (var i = 0; i < ts.Count; i++)
         {
-            var (want, got) = (JsJson.Canonical(ts[i]), JsJson.Canonical(LastroJson.ToNode(outcomes[i])));
+            var (want, got) = (Canonical.Json(ts[i]), Canonical.Json(LastroJson.ToNode(outcomes[i])));
             Assert.True(want == got, $"outcome {i}:\nTS   {want}\n.NET {got}");
         }
         Assert.Equal(["not-run", "not-run", "violated", "proved", "not-run", "violated"], outcomes.Select(x => x.Verdict));

@@ -668,7 +668,7 @@ export function ConceptVerdicts() {
         rows={[
           [<Badge variant="proved">proved</Badge>, <>Every clause of the intent was checked for <strong>every</strong> input of the declared domain.</>, "formal"],
           [<Badge variant="trusted">proved-under-assumptions</Badge>, "Proved, but it relies on trusted pieces (for example, that bcrypt compares correctly).", "formal + trusted"],
-          [<Badge variant="evidence">evidenced</Badge>, "The domain is too large or infinite: deterministic sampling found no failure, or only scenarios back it.", "empirical"],
+          [<Badge variant="evidence">evidenced</Badge>, "The space is too large for your code to be checked on all of it: sampling found no failure, or only scenarios or your test cases back it.", "empirical"],
           [<Badge variant="fail">violated</Badge>, "A counterexample was found, or a scenario failed. It is in the receipt.", "formal or empirical"],
           [<Badge variant="beyond">beyond-proof</Badge>, "The intent falls where proof stops and needs human sign-off.", "none"],
           [<Badge variant="outline">gap</Badge>, "An approved intent with no obligation.", "none"],
@@ -678,11 +678,28 @@ export function ConceptVerdicts() {
         Each intent result also carries a <C>confidence</C>: 1 for proved, <C>1 − bound</C> for evidenced, 0 for violated and gaps.
       </P>
 
-      <H2>Proved means exhaustive</H2>
+      <H2>Proved means every input</H2>
       <P>
-        In v0, "proved" is proof by exhaustion over a finite declared domain. It is a real proof, not a sample, but it holds <em>for the model</em>. The bridge
-        between the model and the world is the trusted pieces, listed one by one in the receipt. An SMT backend (the spec already compiles to SMT-LIB2 with{" "}
-        <C>toSmtLib</C>) is the next step.
+        A clause is proved when your code was checked on every input the model declares. It is a real proof, not a sample, but it holds <em>for the model</em>. The
+        bridge between the model and the world is the trusted pieces, listed one by one in the receipt.
+      </P>
+
+      <H2>How the engine chooses</H2>
+      <P>You write LSL only. The engine picks the technology for each clause and moves to the next one when it cannot decide:</P>
+      <DataTable
+        head={["Technology", "When", "What it gives"]}
+        rows={[
+          ["Enumeration", "up to 100,000 inputs", "runs your code on every one of them"],
+          ["Z3", "a larger space whose outputs the model defines in LSL", "a proof about the model, or a counterexample"],
+          ["cvc5", "when Z3 does not decide, or the clause is about texts", "a second opinion: if the two contradict each other, the clause does not pass"],
+          ["Lean 4", "when neither decides, or the proof needs induction", "its kernel checks a proof the derivation wrote; a proof with a hole or its own axioms is refused"],
+          ["Samples", "when none of them decides", "evidence with a bound, never a proof"],
+        ]}
+      />
+      <P>
+        The report and the receipt say which one decided, and why the ones before it did not. Z3, cvc5 and Lean prove the <em>model</em>, so your code is compared with
+        the model too: when that comparison covers every case the clause is proved, and otherwise it is evidenced, with a note naming the technology.{" "}
+        <C>lastro init</C> installs the three tools; in a browser the engine only enumerates.
       </P>
 
       <H2>Evidenced means sampled, with a bound</H2>
@@ -727,8 +744,7 @@ export function ConceptVerdicts() {
 
       <H2>When is a proof ok?</H2>
       <P>
-        <C>proof.ok</C> is true when no intent is violated, no approved intent is a gap, and the spec has no open contradictions. With the Rust prover, it also needs
-        the Rust prover's own <C>ok</C> (which requires a table covering the whole input space) and both engines to agree on every clause.
+        <C>proof.ok</C> is true when no intent is violated, no approved intent is a gap, and the spec has no open contradictions.
       </P>
     </>
   );
@@ -780,18 +796,17 @@ export function ConceptReceipts() {
       <H2>The receipt of a plan</H2>
       <P>
         The library's plan pipeline (<C>createArtifact</C> to <C>verify</C>, with no proposal) ends in <C>renderReceipt</C>, the full technical record: the result
-        and a count per verdict; the hashes of the approved intents and of the plan; the Rust prover's coverage and table hash; every intent and clause with its
+        and a count per verdict; the hashes of the approved intents and of the plan; the engine that gave the verdicts, its coverage and the hash of the table of inputs and outputs; every intent and clause with its
         verdict, method and formal statement in the <A to="concepts/notation">readable notation</A>; and the scenarios, the trusted pieces, where proof stops and
         what is not promised.
       </P>
 
-      <H2>Two engines</H2>
+      <H2>One engine</H2>
       <P>
-        The TypeScript engine (also ported to Go and .NET) and the Rust prover <C>lastro-core</C> are independent implementations of the LSL semantics. The Rust
-        prover does not trust the caller: it gets a table of input/output rows, enumerates the declared input space itself, and reports coverage. When both run, the
-        receipt says whether their verdicts agree, clause by clause.
+        Every verdict, in every SDK, comes from <A to="reference/engine"><C>lastro-core</C></A>, written in Rust. It does not trust the caller: it enumerates the
+        declared input space itself, asks for the code's answer on each input and only says proved when it saw them all. The receipt says how much it covered:
       </P>
-      <Code lang="markdown" code={`Independent check: \`lastro-core 0.1.0\` · coverage 402/402 inputs · table \`sha256:71f6c244f8ac…\` · verdicts agree`} />
+      <Code lang="markdown" code={`Checked by: \`lastro-core 0.1.0\` · coverage 402/402 inputs · table \`sha256:fb37024e07e2…\``} />
 
       <H2>Failures and spec gaps</H2>
       <P>

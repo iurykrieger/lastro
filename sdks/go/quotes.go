@@ -3,9 +3,6 @@ package lastro
 import (
 	"context"
 	"encoding/json"
-	"fmt"
-	"strconv"
-	"strings"
 )
 
 // Quotes for established proofs (lastro derive --quotes, P-010): link every proof with no quotes
@@ -13,8 +10,8 @@ import (
 
 // QuoteTarget is an established proof with no quotes, and the text its quotes must come from.
 type QuoteTarget struct {
-	Proof ProofEntry
-	Text  string
+	Proof ProofEntry `json:"proof"`
+	Text  string     `json:"text"`
 }
 
 // QuoteProofsOut is the derive step's answer for quotes.
@@ -34,135 +31,23 @@ type QuoteBackfill struct {
 // ConditionLines returns a proof's condition lines in the readable notation, in the order its
 // quotes follow.
 func ConditionLines(p ProofEntry, model *Model) []string {
-	c := p.Check
-	// A prompt, so the one-line symbol notation (Show) the other prompts use, not the readable notation.
-	if c.Kind == "scenario" {
-		keys, env := scenarioInputs(c)
-		parts := make([]string, len(keys))
-		for i, k := range keys {
-			parts[i] = "in." + k + " = " + NotationValue(env[k])
-		}
-		return []string{"given " + strings.Join(parts, ", ") + "; expect " + Show(*c.Expect)}
-	}
-	if c.Kind == "driven" {
-		steps := drivenSteps(c)
-		out := make([]string, len(steps))
-		for i, s := range steps {
-			out[i] = "step " + strconv.Itoa(i+1) + ": given " + notationFields(s.Input) + "; expect " + notationFields(s.Expect)
-		}
-		return out
-	}
-	conds := []Expr{}
-	if c.Kind == "property" && c.Invariant != nil {
-		conds = append(conds, ConditionsOf(*c.Invariant)...)
-	}
-	if c.Requires != nil {
-		conds = append(conds, ConditionsOf(*c.Requires)...)
-	}
-	if c.Ensures != nil {
-		conds = append(conds, ConditionsOf(*c.Ensures)...)
-	}
-	out := make([]string, len(conds))
-	for i, e := range conds {
-		out[i] = Show(e)
-	}
-	return out
+	return rust[[]string]("conditionLines", p, model)
 }
 
 // QuoteTargets lists every proof of the features with no quotes, with its text: the description of
 // the intent it checks (from the proposal that derived it), or else its feature's.
 func QuoteTargets(features []Feature, proposals []Proposal) []QuoteTarget {
-	intents := map[string]string{}
-	for _, p := range proposals {
-		for _, i := range p.Intents {
-			intents[i.ID] = i.Description
-		}
-	}
-	out := []QuoteTarget{}
-	for _, u := range features {
-		for _, pr := range u.Proofs {
-			if len(pr.Because) > 0 {
-				continue
-			}
-			text := u.Description
-			if d, ok := intents[pr.Intent]; ok && pr.Intent != "" && d != "" {
-				text = d
-			}
-			out = append(out, QuoteTarget{Proof: pr, Text: text})
-		}
-	}
-	return out
+	return rust[[]QuoteTarget]("quoteTargets", features, proposals)
 }
 
 // QuotesFromAnswer checks the quotes and attaches them. The checks themselves never change.
 func QuotesFromAnswer(features []Feature, targets []QuoteTarget, out QuoteProofsOut) (QuoteBackfill, error) {
-	problems := []string{}
-	byID := map[string]QuoteTarget{}
-	for _, t := range targets {
-		byID[t.Proof.ID] = t
-	}
-	got := map[string][]string{}
-	answered := map[string]bool{}
-	for _, x := range out.Proofs {
-		answered[x.Proof] = true
-		t, ok := byID[x.Proof]
-		if !ok {
-			problems = append(problems, fmt.Sprintf("%s: not one of the proofs to quote", x.Proof))
-			continue
-		}
-		if len(x.Because) == 0 {
-			problems = append(problems, fmt.Sprintf("%s.because: needs %d quote(s), got 0", x.Proof, ConditionCount(t.Proof.Check)))
-			continue
-		}
-		if b := BecauseFromAnswer(x.Proof, x.Because, t.Proof.Check, t.Text, &problems); b != nil {
-			got[x.Proof] = b
-		}
-	}
-	for _, t := range targets {
-		if !answered[t.Proof.ID] {
-			problems = append(problems, fmt.Sprintf("%s: no quotes returned", t.Proof.ID))
-		}
-	}
-	if len(problems) > 0 {
-		return QuoteBackfill{}, &ProposalError{Problems: problems}
-	}
-	changed := []Feature{}
-	for _, u := range features {
-		touched := false
-		v := u
-		v.Proofs = make([]ProofEntry, len(u.Proofs))
-		for i, pr := range u.Proofs {
-			if b, ok := got[pr.ID]; ok {
-				pr.Because = b
-				touched = true
-			}
-			v.Proofs[i] = pr
-		}
-		if touched {
-			changed = append(changed, v)
-		}
-	}
-	// Report in the order the targets were listed, as the TS SDK does.
-	ordered := []string{}
-	for _, t := range targets {
-		if _, ok := got[t.Proof.ID]; ok {
-			ordered = append(ordered, t.Proof.ID)
-		}
-	}
-	return QuoteBackfill{Features: changed, Quoted: ordered}, nil
+	return call[QuoteBackfill]("quotesFromAnswer", features, targets, out)
 }
 
 // QuoteProofsUserPrompt is the user prompt of the quotes step.
 func QuoteProofsUserPrompt(targets []QuoteTarget, models map[string]Model) string {
-	list := []obj{}
-	for _, t := range targets {
-		var m *Model
-		if x, ok := models[t.Proof.Model]; ok {
-			m = &x
-		}
-		list = append(list, obj{{"proof", t.Proof.ID}, {"text", t.Text}, {"conditions", ConditionLines(t.Proof, m)}})
-	}
-	return StringifyIndent(obj{{"proofs", list}})
+	return rust[AskRequest]("quoteProofsAsk", targets).User
 }
 
 // QuoteProofs asks the LLM (step "derive") for the quotes of every established proof with none.
@@ -171,9 +56,9 @@ func QuoteProofs(ctx context.Context, ask AskJSON, features []Feature, proposals
 	if len(targets) == 0 {
 		return QuoteBackfill{Features: []Feature{}, Quoted: []string{}}, nil
 	}
-	var out QuoteProofsOut
-	if err := askInto(ctx, ask, AskRequest{Step: "derive", System: QuoteProofsSystem, User: QuoteProofsUserPrompt(targets, models), Schema: json.RawMessage(QuoteProofsSchema)}, &out); err != nil {
+	raw, err := answer[json.RawMessage](ctx, ask, "quoteProofsAsk", targets)
+	if err != nil {
 		return QuoteBackfill{}, err
 	}
-	return QuotesFromAnswer(features, targets, out)
+	return call[QuoteBackfill]("quotesFromAnswer", features, targets, raw)
 }

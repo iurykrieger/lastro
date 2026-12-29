@@ -1,0 +1,8 @@
+{
+  "model": "derive_lean",
+  "fields": {
+    "in.answer": "enum[\"with-lean\",\"without-lean\",\"broken-lean\"]",
+    "out.derived": "bool",
+    "out.keptWithProof": "bool"
+  }
+}

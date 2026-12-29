@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.Text.Json.Nodes;
 using Xunit;
 
 namespace Lastro.Tests;
@@ -49,6 +50,16 @@ internal static class Support
         p.WaitForExit();
         return (p.ExitCode, stdout.Result, stderr.Result);
     }
+
+    /// <summary>The <c>lastro</c> command of Lastro.Cli.</summary>
+    public static string CliDll => Path.Combine(AppContext.BaseDirectory, "Lastro.Cli.dll");
+
+    /// <summary>Runs the .NET command line: its exit code and its answer.</summary>
+    public static Task<(int Code, JsonObject Body)> LastroCli(IEnumerable<string> args, string? cwd = null) => Task.Run(() =>
+    {
+        var (code, stdout, stderr) = Run("dotnet", [CliDll, .. args, "--json"], cwd);
+        return (code, stdout.Length == 0 ? throw new InvalidOperationException(stderr) : JsonNode.Parse(stdout)!.AsObject());
+    });
 
     public static IntentArtifact Reviewed(int d1 = 0, bool fixI5 = true)
     {

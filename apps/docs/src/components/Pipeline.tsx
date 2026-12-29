@@ -6,7 +6,7 @@ const STAGES = [
   { name: "propose", who: "AI", out: "intents", note: "read prose against the features; add, change or remove them" },
   { name: "review", who: "People", out: "approved proposal", note: "approve, amend, reject, answer decisions" },
   { name: "derive", who: "AI", out: "proofs", note: "derive LSL proofs, then validate and check consistency" },
-  { name: "prove", who: "Deterministic", out: "verdicts + receipt", note: "check the code and every regression in two engines" },
+  { name: "prove", who: "Deterministic", out: "verdicts + receipt", note: "check the code and every regression on every input" },
   { name: "apply", who: "Deterministic", out: "features", note: "proofs join their features as regression tests" },
 ] as const;
 

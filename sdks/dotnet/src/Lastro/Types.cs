@@ -98,6 +98,8 @@ public sealed class Model
     public Dictionary<string, Domain> Inputs { get; set; } = new(StringComparer.Ordinal);
     public Dictionary<string, Domain> Outputs { get; set; } = new(StringComparer.Ordinal);
     public Dictionary<string, Def>? Defs { get; set; }
+    /// <summary>The outputs as the model itself defines them, over <c>in.*</c>: what a solver can prove.</summary>
+    public Dictionary<string, Expr>? Defines { get; set; }
 }
 
 /// <summary>A formal obligation: for every input, requires(input, output) ⇒ ensures(input, output).</summary>
@@ -110,6 +112,8 @@ public sealed class Clause
     public Expr Ensures { get; set; } = L.C(true);
     /// <summary>Trusted assumptions this clause relies on.</summary>
     public List<string>? Assumes { get; set; }
+    /// <summary>The clause's proof in Lean 4, when the space is too large to enumerate.</summary>
+    public string? Lean { get; set; }
 }
 
 /// <summary>A trusted piece: the boundary of the proof (PDD Kit trust card).</summary>
@@ -192,10 +196,10 @@ public enum Evidence { Formal, Empirical, Trusted, None }
 public enum ClauseVerdict { Proved, Evidenced, Violated, Vacuous, Weak, NotRun }
 
 [JsonConverter(typeof(KebabEnumConverter<CheckMethod>))]
-public enum CheckMethod { Exhaustive, Sampling, Traces, None }
+public enum CheckMethod { Exhaustive, Z3, Cvc5, Lean, Sampling, Conflict, Traces, None }
 
 [JsonConverter(typeof(KebabEnumConverter<ScenarioStatus>))]
-public enum ScenarioStatus { Passed, Failed }
+public enum ScenarioStatus { Passed, Failed, NotRun }
 
 [JsonConverter(typeof(KebabEnumConverter<IntentVerdict>))]
 public enum IntentVerdict { Proved, ProvedUnderAssumptions, Evidenced, Violated, BeyondProof, Gap }
@@ -203,7 +207,10 @@ public enum IntentVerdict { Proved, ProvedUnderAssumptions, Evidenced, Violated,
 public sealed class Counterexample
 {
     public Env Input { get; set; } = new();
-    public Env Output { get; set; } = new();
+    /// <summary>What the code answered; null when it failed on this input, and then <see cref="Error"/> says why.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
+    public Env? Output { get; set; }
+    public string? Error { get; set; }
 }
 
 public sealed class MutantStats
@@ -226,7 +233,12 @@ public sealed class ClauseResult
     public int? TracesChecked { get; set; }
     public Trace? TraceViolation { get; set; }
     public string? Note { get; set; }
+    /// <summary>The technologies that came before <see cref="Method"/> and why each did not decide.</summary>
+    public List<Tried>? Tried { get; set; }
 }
+
+/// <summary>A technology (z3, cvc5, lean) that did not decide, and why.</summary>
+public sealed record Tried(string Tool, string Why);
 
 public sealed class ScenarioResult
 {
@@ -250,12 +262,36 @@ public sealed class IntentResult
     public List<string> Notes { get; set; } = [];
 }
 
+/// <summary>How much of the declared input space the verdicts rest on.</summary>
+public sealed class InputCoverage
+{
+    /// <summary>The inputs in the space; null when it has no limit.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
+    public double? Space { get; set; }
+    /// <summary>The application's test cases among the inputs, when not every input was checked.</summary>
+    public int? Cases { get; set; }
+    /// <summary>The inputs the code answered inside its declared domains.</summary>
+    public int Rows { get; set; }
+    /// <summary>Every input of the space has one such answer.</summary>
+    public bool Complete { get; set; }
+    public double Missing { get; set; }
+    public Env? FirstMissing { get; set; }
+    /// <summary>The inputs the code failed on, or answered outside its declared domains.</summary>
+    public int Failed { get; set; }
+    public int Nondeterministic { get; set; }
+}
+
 public sealed class VerificationReport
 {
     public string Lastro { get; set; } = "verification-report/v0";
     public string ArtifactHash { get; set; } = "";
     public string PlanHash { get; set; } = "";
     public string Model { get; set; } = "";
+    /// <summary>What decided every verdict: its name and version.</summary>
+    public string Engine { get; set; } = "";
+    public InputCoverage Coverage { get; set; } = new();
+    /// <summary>SHA-256 of the inputs and answers the verdicts rest on.</summary>
+    public string TableDigest { get; set; } = "";
     public List<ClauseResult> Clauses { get; set; } = [];
     public List<ScenarioResult> Scenarios { get; set; } = [];
     public List<IntentResult> Intents { get; set; } = [];
@@ -265,5 +301,7 @@ public sealed class VerificationReport
     /// <summary>Contradictions in the spec, returned to the team as decisions.</summary>
     public List<DecisionCard> Decisions { get; set; } = [];
     public Dictionary<IntentVerdict, int> Summary { get; set; } = [];
+    /// <summary>Why the code cannot run on this machine: nothing was run.</summary>
+    public string? Setup { get; set; }
     public bool Ok { get; set; }
 }

@@ -8,7 +8,7 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import * as Lastro from "../dist/src/index.js";
 import { main } from "../dist/src/cli.js";
-import { resolveJobs } from "../dist/src/pairs.js";
+import { native, programPath } from "../dist/src/tools.js";
 import { openWorkspace } from "../dist/src/workspace.js";
 import { REPO, otherCli, runTool, setupError } from "./toolchain.mjs";
 
@@ -26,11 +26,9 @@ const feature = (proofs) => ({ id: "F-checkout", slug: "checkout", name: "Checko
 // ---------------------------------------------------------------------------
 
 const DOOR = { kind: "machine", name: "door", state: { open: { type: "bool" } }, initial: { open: false }, events: { toggle: {} } };
-let prover;
 
 /** The most times the code ran for one input, and whether the report is the one each proof gets when it runs alone. */
-export async function runOnce({ proofs, code, rust }) {
-  prover ??= await Lastro.loadRustProver(readFileSync(join(REPO, "sdks", "typescript", "wasm", "lastro_core.wasm")));
+export async function runOnce({ proofs, code }) {
   const machine = proofs === "machine";
   const act = (input) => {
     if (code === "throws") throw new Error("boom");
@@ -48,7 +46,7 @@ export async function runOnce({ proofs, code, rust }) {
         ]
       : []),
   ];
-  const run = async (some, subject) => (await Lastro.runProofs(some.map((proof) => ({ proof, role: "regression" })), { models: { toy: MODEL(), door: DOOR }, subjects: { toy: subject }, ...(rust ? { rust: prover } : {}) })).outcomes;
+  const run = async (some, subject) => (await Lastro.runProofs(some.map((proof) => ({ proof, role: "regression" })), { models: { toy: MODEL(), door: DOOR }, subjects: { toy: subject } })).outcomes;
   const runs = new Map();
   const outcomes = await run(list, (input) => {
     const key = JSON.stringify(input);
@@ -66,11 +64,12 @@ export async function runOnce({ proofs, code, rust }) {
 
 export function chooseJobs({ flag, config, cores }) {
   try {
-    return { jobs: resolveJobs(flag === "absent" ? undefined : flag, config === "absent" ? undefined : Number(config), cores), refused: false, showsValue: false };
+    return { jobs: native("resolveJobs", flag === "absent" ? undefined : flag, config === "absent" ? undefined : Number(config), cores), refused: false, showsValue: false };
   } catch (e) {
     return { jobs: 0, refused: true, showsValue: e.message.includes(`"${flag}"`) };
   }
 }
+
 
 /** The code of the throwaway workspaces: it notes its runs in LOG, behaves as MODE says, and with WAIT stays until another pair is running too (or WAIT milliseconds pass). */
 const CODE = `import { appendFileSync, readFileSync } from "node:fs";
@@ -99,7 +98,7 @@ export const a = act("a"), b = act("b"), c = act("c");
 /** Runs f on a throwaway workspace with one toy pair per name; the environment the code reads is put back afterwards. */
 async function withPairs({ names = ["a"], refs = {}, max = 3, yaml = "" }, f) {
   const root = mkdtempSync(join(tmpdir(), "lastro-speed-"));
-  const saved = Object.fromEntries(["SPEED_LOG", "SPEED_MODE", "SPEED_WAIT", "LASTRO_WASM"].map((k) => [k, process.env[k]]));
+  const saved = Object.fromEntries(["SPEED_LOG", "SPEED_MODE", "SPEED_WAIT", "LASTRO_PROGRAM"].map((k) => [k, process.env[k]]));
   try {
     const dir = join(root, ".lastro");
     mkdirSync(join(root, "src"));
@@ -233,7 +232,12 @@ export async function reuseRules({ sources, changed, last, fresh }) {
       p.proofs[0].check = clause(op("iff", Y, POSITIVE));
       ws.writeProposal(p);
     }
-    if (changed === "engine") process.env.LASTRO_WASM = join(root, "no-prover.wasm");
+    if (changed === "engine") {
+      // The same engine with one byte more at the end: another build.
+      const copy = join(root, process.platform === "win32" ? "engine.exe" : "engine");
+      writeFileSync(copy, Buffer.concat([readFileSync(programPath()), Buffer.from([0])]), { mode: 0o755 });
+      process.env.LASTRO_PROGRAM = copy;
+    }
     clear();
     const r = await cli("prove", id, ...(fresh ? ["--fresh"] : []));
     const now = outcomes();
@@ -348,7 +352,9 @@ async function speedCase(sdk, which) {
     if (which === "bad-config") return [await run(["regress"])];
     if (which === "apply-reused") {
       const id = proposal(ws, "toy");
-      return [await run(["prove", id]), await run(["prove", id]), summary(id), await run(["apply", id])];
+      const proved = [await run(["prove", id]), await run(["prove", id])];
+      if (proved[0].code !== 0) throw new Error(`${sdk} did not prove: ${JSON.stringify(proved)}`);
+      return [...proved, summary(id), await run(["apply", id])];
     }
     const first = await run(["regress"]);
     if (which === "changed") writeFileSync(join(root, "src", "rules.txt"), "two\n");
@@ -362,6 +368,6 @@ const typescript = new Map();
 export async function speedParity({ sdk, case: which }) {
   if (!typescript.has(which)) typescript.set(which, JSON.stringify(await speedCase("ts", which)));
   const theirs = JSON.stringify(await speedCase(sdk, which));
-  if (process.env.SPEED_SHOW && theirs !== typescript.get(which)) console.error(`${which}\n  ts  ${typescript.get(which)}\n  ${sdk} ${theirs}`);
+  if (theirs !== typescript.get(which)) console.error(`${which}\n  ts  ${typescript.get(which)}\n  ${sdk} ${theirs}`);
   return { same: theirs === typescript.get(which) };
 }

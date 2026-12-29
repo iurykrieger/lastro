@@ -1,0 +1,10 @@
+{
+  "model": "tools_missing",
+  "fields": {
+    "in.command": "enum[\"prove\",\"regress\"]",
+    "in.missing": "enum[\"none\",\"z3\",\"cvc5\",\"lean\"]",
+    "out.asksForInit": "bool",
+    "out.exit": "int[0..3]",
+    "out.proved": "bool"
+  }
+}

@@ -1,0 +1,95 @@
+{
+  "model": "tools_missing",
+  "subject": "tools_missing",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "command": "prove",
+        "missing": "none"
+      },
+      "after": {
+        "exit": 0,
+        "proved": true,
+        "asksForInit": false
+      }
+    },
+    {
+      "input": {
+        "command": "prove",
+        "missing": "z3"
+      },
+      "after": {
+        "exit": 2,
+        "proved": false,
+        "asksForInit": true
+      }
+    },
+    {
+      "input": {
+        "command": "prove",
+        "missing": "cvc5"
+      },
+      "after": {
+        "exit": 2,
+        "proved": false,
+        "asksForInit": true
+      }
+    },
+    {
+      "input": {
+        "command": "prove",
+        "missing": "lean"
+      },
+      "after": {
+        "exit": 2,
+        "proved": false,
+        "asksForInit": true
+      }
+    },
+    {
+      "input": {
+        "command": "regress",
+        "missing": "none"
+      },
+      "after": {
+        "exit": 0,
+        "proved": true,
+        "asksForInit": false
+      }
+    },
+    {
+      "input": {
+        "command": "regress",
+        "missing": "z3"
+      },
+      "after": {
+        "exit": 2,
+        "proved": false,
+        "asksForInit": true
+      }
+    },
+    {
+      "input": {
+        "command": "regress",
+        "missing": "cvc5"
+      },
+      "after": {
+        "exit": 2,
+        "proved": false,
+        "asksForInit": true
+      }
+    },
+    {
+      "input": {
+        "command": "regress",
+        "missing": "lean"
+      },
+      "after": {
+        "exit": 2,
+        "proved": false,
+        "asksForInit": true
+      }
+    }
+  ]
+}

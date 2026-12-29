@@ -1,5 +1,5 @@
 # Lastro's configuration for this project: only what people decide. Every key is optional.
-# https://github.com/iurykrieger/lastro: language, review, proofs, docs, demonstrations, drivers, smt, plugin
+# https://github.com/iurykrieger/lastro: language, review, proofs, docs, demonstrations, drivers, plugin
 language: pt-BR
 
 review:

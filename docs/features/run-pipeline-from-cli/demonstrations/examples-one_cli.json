@@ -1,0 +1,247 @@
+{
+  "model": "one_cli",
+  "subject": "one_cli",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "command": "init",
+        "package": "npm"
+      },
+      "after": {
+        "sameProgram": true,
+        "sameOutput": true
+      }
+    },
+    {
+      "input": {
+        "command": "init",
+        "package": "nuget"
+      },
+      "after": {
+        "sameProgram": true,
+        "sameOutput": true
+      }
+    },
+    {
+      "input": {
+        "command": "init",
+        "package": "go"
+      },
+      "after": {
+        "sameProgram": true,
+        "sameOutput": true
+      }
+    },
+    {
+      "input": {
+        "command": "propose",
+        "package": "npm"
+      },
+      "after": {
+        "sameProgram": true,
+        "sameOutput": true
+      }
+    },
+    {
+      "input": {
+        "command": "propose",
+        "package": "nuget"
+      },
+      "after": {
+        "sameProgram": true,
+        "sameOutput": true
+      }
+    },
+    {
+      "input": {
+        "command": "propose",
+        "package": "go"
+      },
+      "after": {
+        "sameProgram": true,
+        "sameOutput": true
+      }
+    },
+    {
+      "input": {
+        "command": "review",
+        "package": "npm"
+      },
+      "after": {
+        "sameProgram": true,
+        "sameOutput": true
+      }
+    },
+    {
+      "input": {
+        "command": "review",
+        "package": "nuget"
+      },
+      "after": {
+        "sameProgram": true,
+        "sameOutput": true
+      }
+    },
+    {
+      "input": {
+        "command": "review",
+        "package": "go"
+      },
+      "after": {
+        "sameProgram": true,
+        "sameOutput": true
+      }
+    },
+    {
+      "input": {
+        "command": "derive",
+        "package": "npm"
+      },
+      "after": {
+        "sameProgram": true,
+        "sameOutput": true
+      }
+    },
+    {
+      "input": {
+        "command": "derive",
+        "package": "nuget"
+      },
+      "after": {
+        "sameProgram": true,
+        "sameOutput": true
+      }
+    },
+    {
+      "input": {
+        "command": "derive",
+        "package": "go"
+      },
+      "after": {
+        "sameProgram": true,
+        "sameOutput": true
+      }
+    },
+    {
+      "input": {
+        "command": "prove",
+        "package": "npm"
+      },
+      "after": {
+        "sameProgram": true,
+        "sameOutput": true
+      }
+    },
+    {
+      "input": {
+        "command": "prove",
+        "package": "nuget"
+      },
+      "after": {
+        "sameProgram": true,
+        "sameOutput": true
+      }
+    },
+    {
+      "input": {
+        "command": "prove",
+        "package": "go"
+      },
+      "after": {
+        "sameProgram": true,
+        "sameOutput": true
+      }
+    },
+    {
+      "input": {
+        "command": "regress",
+        "package": "npm"
+      },
+      "after": {
+        "sameProgram": true,
+        "sameOutput": true
+      }
+    },
+    {
+      "input": {
+        "command": "regress",
+        "package": "nuget"
+      },
+      "after": {
+        "sameProgram": true,
+        "sameOutput": true
+      }
+    },
+    {
+      "input": {
+        "command": "regress",
+        "package": "go"
+      },
+      "after": {
+        "sameProgram": true,
+        "sameOutput": true
+      }
+    },
+    {
+      "input": {
+        "command": "apply",
+        "package": "npm"
+      },
+      "after": {
+        "sameProgram": true,
+        "sameOutput": true
+      }
+    },
+    {
+      "input": {
+        "command": "apply",
+        "package": "nuget"
+      },
+      "after": {
+        "sameProgram": true,
+        "sameOutput": true
+      }
+    },
+    {
+      "input": {
+        "command": "apply",
+        "package": "go"
+      },
+      "after": {
+        "sameProgram": true,
+        "sameOutput": true
+      }
+    },
+    {
+      "input": {
+        "command": "share",
+        "package": "npm"
+      },
+      "after": {
+        "sameProgram": true,
+        "sameOutput": true
+      }
+    },
+    {
+      "input": {
+        "command": "share",
+        "package": "nuget"
+      },
+      "after": {
+        "sameProgram": true,
+        "sameOutput": true
+      }
+    },
+    {
+      "input": {
+        "command": "share",
+        "package": "go"
+      },
+      "after": {
+        "sameProgram": true,
+        "sameOutput": true
+      }
+    }
+  ]
+}

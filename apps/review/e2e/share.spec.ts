@@ -5,8 +5,7 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { chromium, expect, test, type Page } from "@playwright/test";
-import { openWorkspace } from "../../../sdks/typescript/src/workspace.ts";
-import { findBrowser } from "../../../sdks/typescript/src/ui/capture.ts";
+import { findBrowser, openWorkspace } from "../../../sdks/typescript/src/workspace.ts";
 import { WORK_DIR, resetWorkspace } from "./fixture";
 
 test.beforeEach(async ({ page }) => {

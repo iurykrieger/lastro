@@ -1,0 +1,21 @@
+{
+  "name": "derive_lean",
+  "inputs": {
+    "answer": {
+      "type": "enum",
+      "values": [
+        "with-lean",
+        "without-lean",
+        "broken-lean"
+      ]
+    }
+  },
+  "outputs": {
+    "derived": {
+      "type": "bool"
+    },
+    "keptWithProof": {
+      "type": "bool"
+    }
+  }
+}

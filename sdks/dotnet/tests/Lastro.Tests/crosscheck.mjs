@@ -1,5 +1,5 @@
 // Runs the TypeScript SDK on the login example and prints what the .NET SDK must reproduce exactly:
-// artifact and plan hashes, verdicts for every planted bug, receipts and LLM handoff ids.
+// artifact and plan hashes, verdicts for every planted bug, receipts and LLM prompts.
 // Usage: node crosscheck.mjs <repo-root>   (needs `npx tsc -p sdks/typescript` first)
 import { pathToFileURL } from "node:url";
 import { join } from "node:path";
@@ -7,12 +7,7 @@ import { join } from "node:path";
 const root = process.argv[2];
 const sdk = await import(pathToFileURL(join(root, "sdks/typescript/dist/src/index.js")).href);
 const login = await import(pathToFileURL(join(root, "sdks/typescript/dist/examples/login/login.js")).href);
-const { review, approve, verify, renderReceipt, sha256Hex, EXTRACT_SYSTEM, EXTRACT_SCHEMA, DERIVE_SYSTEM, DERIVE_SCHEMA, extractUserPrompt, deriveUserPrompt, checkConsistency } = {
-  ...sdk,
-  sha256Hex: (await import(pathToFileURL(join(root, "sdks/typescript/dist/src/sha256.js")).href)).sha256Hex,
-};
-
-const handoffId = (req) => `${req.step}-${sha256Hex(JSON.stringify(req)).slice(0, 12)}`;
+const { review, approve, verify, renderReceipt, extractUserPrompt, deriveUserPrompt, checkConsistency } = sdk;
 
 function reviewed({ d1 = 0, fixI5 = true } = {}) {
   let r = review(login.extractLogin()).approveAll().answer("D1", d1).answer("D2", 0);
@@ -39,8 +34,9 @@ for (const [name, opts] of Object.entries({ reference: {}, oneWay: { d1: 1 }, mi
 }
 
 const approved = reviewed();
-out.extractId = handoffId({ step: "extract", system: EXTRACT_SYSTEM, user: extractUserPrompt(login.PROSE), schema: EXTRACT_SCHEMA });
-out.deriveId = handoffId({ step: "derive", system: DERIVE_SYSTEM, user: deriveUserPrompt(approved, login.MODEL), schema: DERIVE_SCHEMA });
+out.extractUser = extractUserPrompt(login.PROSE);
+out.deriveUser = deriveUserPrompt(approved, login.MODEL);
+out.instructions = sdk.instructions("derive");
 
 // Sampling must be bit-identical too: same seed, same samples, same counts.
 const big = approve(review(sdk.createArtifact("x doubles", [{ statement: "y = 2x", kind: "behavior", provability: "formal", quote: "x doubles" }])).approveAll().done());
@@ -85,7 +81,7 @@ out.notation = {
   labeled,
   proofs: [...repoProofs.map((p) => ({ proof: p, model: models[p.model], text: sdk.renderProof(p, models[p.model]).text, lines: sdk.renderProof(p, models[p.model]).lines })),
            ...extra.map((p) => ({ proof: p, labeled: true, text: sdk.renderProof(p, labeled).text, lines: sdk.renderProof(p, labeled).lines }))],
-  quotes: sdk.quoteProofsUserPrompt(sdk.quoteTargets([{ id: "F-1", slug: "x", name: "x", description: "Gold members never pay.", proofs: extra.map(({ because, ...p }) => p), history: [] }], []), { shipping: labeled }),
+  quotes: sdk.quoteProofsUserPrompt(sdk.quoteTargets([{ id: "F-1", slug: "x", name: "x", description: "Gold members never pay.", proofs: extra.map(({ because, ...p }) => p), history: [] }], [])),
 };
 
 // P-024: an intent's sentence of its feature is under the proposal's hash (D5), and the demonstrate handoff (D1).
@@ -107,8 +103,8 @@ out.notation = {
   const built = { proposal: "P-002", demonstrations: approved.intents.map((i) => ({ intent: i.id, feature: i.feature, kind: "examples", title: "t", status: "built", before: [], after: [], rows: [{ input: "a", before: "b", after: "c", changed: true }], tools: [], steps: [] })) };
   const setup = { tools: [{ id: "code", name: "Reading the code", status: "ready", note: "" }] };
   const request = (set, s, task) => {
-    const req = { step: "demonstrate", system: sdk.DEMONSTRATE_SYSTEM, user: sdk.demonstrateUserPrompt(approved, sdk.demonstrateTargets(approved, set), s, task), schema: sdk.DEMONSTRATE_SCHEMA };
-    return { set, setup: s, task, user: req.user, id: handoffId(req) };
+    const user = sdk.demonstrateUserPrompt(approved, sdk.demonstrateTargets(approved, set), s, task);
+    return { set, setup: s, task, user };
   };
   out.p024 = {
     input, answer, approved,
@@ -147,8 +143,8 @@ out.notation = {
   const request = (set, task) => {
     const targets = sdk.demonstrateTargets(approved, set);
     const g = sdk.demonstrationGuides(targets, "docs/demonstrations/", read);
-    const req = { step: "demonstrate", system: sdk.DEMONSTRATE_SYSTEM, user: sdk.demonstrateUserPrompt(approved, targets, { tools: [] }, task, g), schema: sdk.DEMONSTRATE_SCHEMA };
-    return { set, task, targets: targets.length, user: req.user, id: handoffId(req) };
+    const user = sdk.demonstrateUserPrompt(approved, targets, { tools: [] }, task, g);
+    return { set, task, targets: targets.length, user };
   };
   let refused = "";
   try { sdk.checkDemonstrations(approved, sdk.demonstrateTargets(approved, empty), { demonstrations: [shot("I-01", "examples"), shot("I-02", "data"), shot("I-02", "terminal", "failed")], tools: [] }); } catch (e) { refused = e.message; }

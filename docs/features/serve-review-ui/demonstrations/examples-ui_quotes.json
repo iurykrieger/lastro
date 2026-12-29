@@ -10,7 +10,7 @@
         "spacedScript": false
       },
       "after": {
-        "delegated": true,
+        "delegated": false,
         "reused": true
       }
     },
@@ -21,7 +21,7 @@
         "spacedScript": true
       },
       "after": {
-        "delegated": true,
+        "delegated": false,
         "reused": true
       }
     },
@@ -32,7 +32,7 @@
         "spacedScript": false
       },
       "after": {
-        "delegated": true,
+        "delegated": false,
         "reused": true
       }
     },
@@ -43,7 +43,7 @@
         "spacedScript": true
       },
       "after": {
-        "delegated": true,
+        "delegated": false,
         "reused": true
       }
     },
@@ -54,7 +54,7 @@
         "spacedScript": false
       },
       "after": {
-        "delegated": true,
+        "delegated": false,
         "reused": true
       }
     },
@@ -65,7 +65,7 @@
         "spacedScript": true
       },
       "after": {
-        "delegated": true,
+        "delegated": false,
         "reused": true
       }
     },
@@ -76,7 +76,7 @@
         "spacedScript": false
       },
       "after": {
-        "delegated": true,
+        "delegated": false,
         "reused": true
       }
     },
@@ -87,7 +87,7 @@
         "spacedScript": true
       },
       "after": {
-        "delegated": true,
+        "delegated": false,
         "reused": true
       }
     }

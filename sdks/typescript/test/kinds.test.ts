@@ -17,8 +17,7 @@ import {
   proposalFromExtraction,
   requiredDemonstrations,
   reviewProposal,
-  PROPOSE_SCHEMA,
-  PROPOSE_SYSTEM,
+  instructions,
   type DemonstrateTarget,
   type Proposal,
   type ProposeOut,
@@ -51,8 +50,8 @@ test("kinds: the fixed list and the demonstration each requires; required demons
 });
 
 test("kinds: extraction records each intent's kinds under the hash, refuses unknown or empty ones, and reads intents without them", () => {
-  assert.match(PROPOSE_SYSTEM, /- kinds: what the intent changes, from this fixed list/);
-  const items = (PROPOSE_SCHEMA as { properties: { intents: { items: { required: string[]; properties: Record<string, unknown> } } } }).properties.intents.items;
+  assert.match(instructions("propose").system, /- kinds: what the intent changes, from this fixed list/);
+  const items = (instructions("propose").schema as { properties: { intents: { items: { required: string[]; properties: Record<string, unknown> } } } }).properties.intents.items;
   assert.ok(items.required.includes("kinds"));
   assert.deepEqual(items.properties.kinds, { type: "array", minItems: 1, items: { type: "string", enum: [...INTENT_KINDS] } });
 

@@ -1,0 +1,139 @@
+{
+  "model": "model_against_code",
+  "subject": "model_against_code",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "by": "z3",
+        "checked": "every-case",
+        "code": "follows"
+      },
+      "after": {
+        "verdict": "proved",
+        "notesTechnology": true
+      }
+    },
+    {
+      "input": {
+        "by": "z3",
+        "checked": "every-case",
+        "code": "differs"
+      },
+      "after": {
+        "verdict": "violated",
+        "notesTechnology": true
+      }
+    },
+    {
+      "input": {
+        "by": "z3",
+        "checked": "samples",
+        "code": "follows"
+      },
+      "after": {
+        "verdict": "evidenced",
+        "notesTechnology": true
+      }
+    },
+    {
+      "input": {
+        "by": "z3",
+        "checked": "samples",
+        "code": "differs"
+      },
+      "after": {
+        "verdict": "violated",
+        "notesTechnology": true
+      }
+    },
+    {
+      "input": {
+        "by": "cvc5",
+        "checked": "every-case",
+        "code": "follows"
+      },
+      "after": {
+        "verdict": "proved",
+        "notesTechnology": true
+      }
+    },
+    {
+      "input": {
+        "by": "cvc5",
+        "checked": "every-case",
+        "code": "differs"
+      },
+      "after": {
+        "verdict": "violated",
+        "notesTechnology": true
+      }
+    },
+    {
+      "input": {
+        "by": "cvc5",
+        "checked": "samples",
+        "code": "follows"
+      },
+      "after": {
+        "verdict": "evidenced",
+        "notesTechnology": true
+      }
+    },
+    {
+      "input": {
+        "by": "cvc5",
+        "checked": "samples",
+        "code": "differs"
+      },
+      "after": {
+        "verdict": "violated",
+        "notesTechnology": true
+      }
+    },
+    {
+      "input": {
+        "by": "lean",
+        "checked": "every-case",
+        "code": "follows"
+      },
+      "after": {
+        "verdict": "proved",
+        "notesTechnology": true
+      }
+    },
+    {
+      "input": {
+        "by": "lean",
+        "checked": "every-case",
+        "code": "differs"
+      },
+      "after": {
+        "verdict": "violated",
+        "notesTechnology": true
+      }
+    },
+    {
+      "input": {
+        "by": "lean",
+        "checked": "samples",
+        "code": "follows"
+      },
+      "after": {
+        "verdict": "evidenced",
+        "notesTechnology": true
+      }
+    },
+    {
+      "input": {
+        "by": "lean",
+        "checked": "samples",
+        "code": "differs"
+      },
+      "after": {
+        "verdict": "violated",
+        "notesTechnology": true
+      }
+    }
+  ]
+}

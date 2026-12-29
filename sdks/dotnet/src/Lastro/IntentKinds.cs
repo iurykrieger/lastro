@@ -11,7 +11,7 @@ public static class IntentKinds
     public static readonly string[] All = ["ui", "flow", "data", "logic", "lifecycle", "integration", "api", "command", "tests"];
 
     /// <summary>The type of demonstration each intent kind requires.</summary>
-    public static readonly IReadOnlyDictionary<string, string> Requires = new Dictionary<string, string>(StringComparer.Ordinal)
+    public static readonly IReadOnlyDictionary<string, string> Requires = new Dictionary<string, string>
     {
         ["ui"] = "screenshot",
         ["flow"] = "recording",
@@ -27,19 +27,10 @@ public static class IntentKinds
     /// <summary>The folder of the repository's demonstration guides, relative to its root, when the config names none.</summary>
     public const string DefaultGuidesFolder = "docs/demonstrations";
 
-    public static bool IsKind(string? k) => k is not null && All.Contains(k, StringComparer.Ordinal);
-
-    /// <summary>The kinds in the fixed list's order, without repeats or unknown ones.</summary>
-    public static List<string> Ordered(IEnumerable<string> kinds)
-    {
-        var set = kinds.ToHashSet(StringComparer.Ordinal);
-        return [.. All.Where(set.Contains)];
-    }
+    public static bool IsKind(string? k) =>
+        All.Contains(k);
 
     /// <summary>The demonstrations an intent's kinds require: their union, without repeats, in <see cref="Demonstrations.Kinds"/> order.</summary>
-    public static List<string> RequiredDemonstrations(IEnumerable<string>? kinds)
-    {
-        var want = (kinds ?? []).Where(IsKind).Select(k => Requires[k]).ToHashSet(StringComparer.Ordinal);
-        return [.. Demonstrations.Kinds.Where(want.Contains)];
-    }
+    public static List<string> RequiredDemonstrations(IEnumerable<string>? kinds) =>
+        EngineProcess.Call<List<string>>("requiredDemonstrations", kinds);
 }

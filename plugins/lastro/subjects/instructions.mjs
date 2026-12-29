@@ -1,9 +1,9 @@
 // What the instructions agents read say (P-instrucoes-dizem-o-que-o-lastro-faz), as a subject Lastro can prove: each
-// fact reads the skills, CLAUDE.md, the demonstration guides, the CLIs' usage or the SDKs' prompts. Model: docs/models/.
+// fact reads the skills, CLAUDE.md, the demonstration guides, what each CLI's --help prints or the engine's prompts. Model: docs/models/.
 import { readdirSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { DERIVE_FEATURE_PROOFS_SYSTEM, QUOTE_PROOFS_SYSTEM } from "../../../sdks/typescript/dist/src/llm/proposal.js";
+import { asked, holdsText, otherCli, runTool } from "../../../sdks/typescript/subjects/toolchain.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..");
 const raw = (path) => readFileSync(join(root, path), "utf8").replace(/\r\n/g, "\n");
@@ -13,10 +13,14 @@ const skill = (name) => read(`plugins/lastro/skills/${name}/SKILL.md`);
 const guides = () => readdirSync(join(root, "docs/demonstrations")).filter((f) => f.endsWith(".md")).map((f) => read(`docs/demonstrations/${f}`));
 const instructions = () => [...readdirSync(join(root, "plugins/lastro/skills")).map(skill), read("CLAUDE.md"), ...guides()];
 
-const CLIS = { ts: "sdks/typescript/src/cli.ts", go: "sdks/go/cmd/lastro-go/main.go", dotnet: "sdks/dotnet/src/Lastro.Cli/Cli.cs" };
-/** The usage text of a CLI: from its first command to its last general option. */
+const printed = new Map();
+/** The usage a CLI prints: from its first command to its last general option. */
 const usage = (sdk) => {
-  const text = raw(CLIS[sdk]);
+  if (!printed.has(sdk)) {
+    const [exe, pre] = sdk === "ts" ? [process.execPath, [join(root, "sdks/typescript/dist/src/cli.js")]] : otherCli(sdk);
+    printed.set(sdk, runTool(exe, [...pre, "--help"]).replace(/\r\n/g, "\n"));
+  }
+  const text = printed.get(sdk);
   return text.slice(text.indexOf("  init [--model"), text.indexOf("print this usage"));
 };
 const helpPlaces = (sdk) => {
@@ -25,9 +29,10 @@ const helpPlaces = (sdk) => {
 };
 const WHOAMI = /\(env, github, git or none\), as JSON/;
 
-/** A prompt as an SDK generated from TypeScript holds it: the string literal after its name. */
-const literal = (path, name) => JSON.parse(raw(path).match(new RegExp(`${name} = ("(?:[^"\\\\]|\\\\.)*")`))[1]);
-const samePrompt = (name, text) => literal("sdks/go/prompts.go", name) === text && literal("sdks/dotnet/src/Lastro/ProposalPrompts.g.cs", name) === text;
+const FEATURE_PROMPT = asked("derive-features");
+const QUOTE_PROMPT = asked("quotes");
+/** The three SDKs ask the engine for a prompt, so it is one text: none holds a copy of its own. */
+const samePrompt = (text) => ["typescript", "go", "dotnet"].every((sdk) => !holdsText(sdk, text.slice(0, 80)));
 
 const FACTS = {
   "propose-builds-demonstrations": () => {
@@ -53,10 +58,10 @@ const FACTS = {
   "instructions-current-places": () => instructions().every((t) => !/\.lastro\/(features|models)\b/.test(t)) && read("CLAUDE.md").includes("Lastro's own proofs (docs/models,"),
   "propose-reviewer-from-whoami": () => skill("propose").includes("`<reviewer>` is the name `<cli> whoami` prints") && !skill("propose").includes("ask once"),
   "verify-legend": () => skill("verify").includes("`○` pending, `⏸` could not run on this machine (a setup problem, not a failure of the code)"),
-  "feature-prompt-kinds": () => /kind "clause"/.test(DERIVE_FEATURE_PROOFS_SYSTEM) && /kind "scenario"/.test(DERIVE_FEATURE_PROOFS_SYSTEM) && !/property's|driven/.test(DERIVE_FEATURE_PROOFS_SYSTEM),
-  "feature-prompt-every-sdk": () => samePrompt("DeriveFeatureProofsSystem", DERIVE_FEATURE_PROOFS_SYSTEM),
-  "quote-prompt-alone": () => QUOTE_PROOFS_SYSTEM.includes("(in.* are inputs, out.* are outputs)") && !QUOTE_PROOFS_SYSTEM.includes("other prompts"),
-  "quote-prompt-every-sdk": () => samePrompt("QuoteProofsSystem", QUOTE_PROOFS_SYSTEM),
+  "feature-prompt-kinds": () => /kind "clause"/.test(FEATURE_PROMPT) && /kind "scenario"/.test(FEATURE_PROMPT) && !/property's|driven/.test(FEATURE_PROMPT),
+  "feature-prompt-every-sdk": () => samePrompt(FEATURE_PROMPT),
+  "quote-prompt-alone": () => QUOTE_PROMPT.includes("(in.* are inputs, out.* are outputs)") && !QUOTE_PROMPT.includes("other prompts"),
+  "quote-prompt-every-sdk": () => samePrompt(QUOTE_PROMPT),
 };
 
 export function facts({ fact }) {

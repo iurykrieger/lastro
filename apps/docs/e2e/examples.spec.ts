@@ -1,5 +1,5 @@
-// UI tests for the interactive examples. They run the real SDK and the Rust prover (WASM) in the browser,
-// so these also check that the two engines load and agree.
+// UI tests for the interactive examples. They run the real SDK and the engine (WASM) in the browser,
+// so these also check that the engine loads there.
 import { expect, test, type Locator, type Page } from "@playwright/test";
 
 const playground = (page: Page, id: string) => page.locator(`[data-playground="${id}"]`);
@@ -10,14 +10,13 @@ async function proved(pg: Locator) {
   await expect(pg.getByTestId("outcome")).toHaveText("Proved: every clause holds on every input");
 }
 
-test("fix the shipping fee: the buggy code fails C1, the fixed code is proved by both engines", async ({ page }) => {
+test("fix the shipping fee: the buggy code fails C1, the fixed code is proved", async ({ page }) => {
   await page.goto("#/examples/shipping");
   const pg = playground(page, "shipping");
   await expect(pg.getByTestId("outcome")).toHaveText("Not proved: C1 fails");
   await expect(clause(pg, "C1")).toHaveAttribute("data-verdict", "violated");
   await expect(clause(pg, "C1").getByTestId("counterexample")).toContainText('{"member": false, "subtotal": 100} → {"fee": 15}');
-  await expect(clause(pg, "C1")).toContainText("rust: violated");
-  await expect(pg.getByTestId("engines")).toContainText("both engines agree on every clause");
+  await expect(pg.getByTestId("engines")).toContainText("covered all 402 inputs");
   await expect(pg).toContainText('counterexample: {"member":false,"subtotal":100} returned {"fee":15}');
 
   await pick(pg, "Comparison", "subtotal >=");
@@ -65,13 +64,13 @@ test("run one login: presets drive the request flow and the clause checks", asyn
   await expect(pg.locator('[data-clause="C10"]')).toHaveAttribute("data-status", "fails");
 });
 
-test("plant a bug: each bug is caught by its clause, with the Rust prover agreeing", async ({ page }) => {
+test("plant a bug: each bug is caught by its clause", async ({ page }) => {
   await page.goto("#/examples/bugs");
   const pg = playground(page, "bug-hunt");
   // Refuse everyone: only the both-ways clause catches it; the one-way clauses go vacuous.
   await expect(pg.getByTestId("outcome")).toHaveText("Not proved: C3 fails");
   await expect(clause(pg, "C2")).toHaveAttribute("data-verdict", "vacuous");
-  await expect(pg.getByTestId("engines")).toContainText("both engines agree on every clause");
+  await expect(pg.getByTestId("engines")).toContainText("covered all 72 inputs");
 
   await pg.getByLabel("Implementation").selectOption("db-as-401");
   await expect(pg.getByTestId("outcome")).toHaveText("Not proved: C7 fails");
@@ -152,7 +151,7 @@ test("proved vs evidenced: past 100,000 inputs the engine samples, and the off-b
   await expect(clause(pg, "C1")).toHaveAttribute("data-verdict", "evidenced");
   await expect(clause(pg, "C1")).toContainText("rule of three");
   await expect(pg.getByTestId("missed-bug")).toBeVisible();
-  await expect(pg.getByTestId("engines")).toContainText("the Rust prover only runs on spaces of up to 100,000 inputs");
+  await expect(pg.getByTestId("engines")).toContainText("ran 2,000 of 2,000,002 inputs");
 
   await pick(pg, "subtotal is an int from 0 to", "49,999");
   await expect(pg.getByTestId("space")).toContainText("100,000 inputs (enumerated)");

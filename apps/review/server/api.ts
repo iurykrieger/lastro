@@ -1,28 +1,33 @@
 /**
- * The review app's API on the Vite dev server (and `vite preview`). It is the same handler `lastro ui` serves with the
- * built app (sdks/typescript/src/ui/server.ts): every write goes through the SDK, and the app holds no review logic
- * of its own. LASTRO_DIR picks the workspace.
+ * The review app's API on the Vite dev server (and `vite preview`): `lastro ui --serve` answers it, the same server that
+ * serves the built app, and Vite only forwards to it. LASTRO_DIR picks the workspace.
  */
+import { spawn } from "node:child_process";
+import { createServer, type AddressInfo } from "node:net";
 import { resolve } from "node:path";
 import type { Plugin } from "vite";
-import { createReviewHandler } from "../../../sdks/typescript/src/ui/server.ts";
+import { programEnv, programPath } from "../../../sdks/typescript/src/tools.ts";
 
-export { AGENT_NAMES, ApiError, createReviewApi as createApi, transcriptsOf } from "../../../sdks/typescript/src/ui/server.ts";
+const freePort = () =>
+  new Promise<number>((ok) => {
+    const s = createServer().listen(0, "127.0.0.1", () => {
+      const { port } = s.address() as AddressInfo;
+      s.close(() => ok(port));
+    });
+  });
 
 /** Vite plugin: the API on the dev server and on `vite preview`. */
 export function lastroReviewApi(opts: { dir?: string } = {}): Plugin {
   const dir = resolve(process.env.LASTRO_DIR ?? opts.dir ?? ".lastro");
-  const handler = createReviewHandler(dir);
-  const middleware = (req: Parameters<typeof handler.handle>[0], res: Parameters<typeof handler.handle>[1], next: () => void) => void handler.handle(req, res, next);
   return {
     name: "lastro-review-api",
-    configureServer(server) {
-      server.middlewares.use(middleware);
-      server.httpServer?.on("close", handler.close);
-    },
-    configurePreviewServer(server) {
-      server.middlewares.use(middleware);
-      server.httpServer?.on("close", handler.close);
+    async config(_, { command, isPreview }) {
+      if (command === "build" && !isPreview) return;
+      const port = await freePort();
+      const server = spawn(programPath(), ["ui", "--serve", "--port", String(port), "--idle", "0", "--dir", dir], { env: programEnv(), stdio: ["ignore", "ignore", "inherit"], windowsHide: true });
+      process.on("exit", () => server.kill());
+      const proxy = { "/api": `http://127.0.0.1:${port}` };
+      return { server: { proxy }, preview: { proxy } };
     },
   };
 }

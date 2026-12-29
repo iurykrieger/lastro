@@ -17,7 +17,7 @@ export const NAV: NavSection[] = [
     title: "Getting started",
     pages: [
       { slug: "introduction", title: "Introduction", description: "What Lastro is, what it is not, and how the pieces fit.", keywords: "overview pdd proof driven development" },
-      { slug: "installation", title: "Installation", description: "Build the SDKs, the CLIs and the Rust prover from the repository.", keywords: "install setup npm go dotnet cargo wasm" },
+      { slug: "installation", title: "Installation", description: "Build the SDKs, the CLIs and the engine from the repository.", keywords: "install setup npm go dotnet cargo wasm" },
       { slug: "quickstart", title: "Quickstart", description: "From a paragraph of prose to a proved, applied change in nine commands.", keywords: "tutorial walkthrough shipping example cli" },
       { slug: "bootstrap", title: "Existing repositories", description: "Read an existing codebase and its history into features and proofs you review.", keywords: "bootstrap scan survey existing repository legacy codebase commit history baseline brownfield" },
     ],
@@ -25,7 +25,7 @@ export const NAV: NavSection[] = [
   {
     title: "Examples",
     pages: [
-      { slug: "examples/overview", title: "Try it in the browser", description: "Live examples running the real SDK and the Rust prover in your browser.", keywords: "interactive playground live demo wasm" },
+      { slug: "examples/overview", title: "Try it in the browser", description: "Live examples running the real SDK and engine in your browser.", keywords: "interactive playground live demo wasm" },
       { slug: "examples/shipping", title: "Fix the shipping fee", description: "Change the code with controls and watch the proof, the feedback and the receipt.", keywords: "interactive playground off by one feedback receipt" },
       { slug: "examples/login", title: "Run one login", description: "Follow one request through the login and see which clauses apply to it.", keywords: "interactive request flow clause applies explainRun" },
       { slug: "examples/bugs", title: "Plant a bug", description: "Six realistic bugs, the clause that catches each one, and the counterexample.", keywords: "interactive bug mutant counterexample vacuous" },
@@ -51,7 +51,7 @@ export const NAV: NavSection[] = [
     title: "Runtime and evidence",
     pages: [
       { slug: "runtime/feature-map", title: "Features and the feature map", description: "Surfaces, dependencies, lastro map and the features a change affects.", keywords: "feature map surfaces screen route command api dependsOn affected unreachable bootstrap surfaces" },
-      { slug: "runtime/state-machines", title: "State machines", description: "Actors, interleavings, invariants, SMT induction, counterexamples and statecharts.", keywords: "state machine actors race interleaving invariant step reach bfs smt induction random walk statechart mermaid explore" },
+      { slug: "runtime/state-machines", title: "State machines", description: "Actors, interleavings, invariants, induction, counterexamples and statecharts.", keywords: "state machine actors race interleaving invariant step reach bfs smt induction random walk statechart mermaid explore" },
       { slug: "runtime/drivers", title: "Drivers", description: "Drive web, Android, iOS, HTTP and commands over WebDriver, Appium, HTTP or JSON lines.", keywords: "driver webdriver appium http jsonlines electron android ios driven scenario property action sequence" },
       { slug: "runtime/evidence", title: "Before and after evidence", description: "Snapshots, structural diffs, unexpected changes and sign-offs before a proposal is proved.", keywords: "snapshot before after screenshot contract data examples diff breaking unexpected change signoff accept request changes reference" },
     ],
@@ -77,6 +77,7 @@ export const NAV: NavSection[] = [
       { slug: "sdks/typescript", title: "TypeScript", description: "createLastro, review, spec, prove, and the building blocks underneath.", keywords: "node npm createLastro claudeAsk ts" },
       { slug: "sdks/go", title: "Go", description: "lastro.New, subjects in any language, and the lastro-go CLI.", keywords: "golang ProcessSubject TableSubject lastro-go" },
       { slug: "sdks/dotnet", title: ".NET", description: "LastroClient, Lastro.Claude and the lastro .NET tool.", keywords: "csharp c# dotnet nuget LastroClient" },
+      { slug: "sdks/tests", title: "Proofs in your tests", description: "Check a proof from any test framework, and give the proofs the test cases you already have.", keywords: "unit test integration jest vitest xunit checkProof cases onlyCases" },
       { slug: "sdks/interop", title: "Interoperability", description: "Same wire format, hashes and verdicts across SDKs, checked in CI.", keywords: "cross check hashes canonical json interop" },
     ],
   },
@@ -85,7 +86,7 @@ export const NAV: NavSection[] = [
     pages: [
       { slug: "reference/lsl", title: "LSL", description: "The Lastro Spec Language: a JSON AST, never evaluated as code.", keywords: "operators ops expression json ast smt-lib" },
       { slug: "reference/data-model", title: "Data model", description: "Domains, intents, decisions, plans and reports as JSON.", keywords: "types schema domain json intent artifact proof plan report" },
-      { slug: "reference/rust-prover", title: "Rust prover", description: "lastro-core: the independent second engine, as a CLI and as WASM.", keywords: "rust lastro-core wasm lastro-prove coverage" },
+      { slug: "reference/engine", title: "The engine", description: "lastro-core: what gives every verdict, as a process and as WASM.", keywords: "rust prover lastro-core wasm lastro engine coverage" },
     ],
   },
 ];

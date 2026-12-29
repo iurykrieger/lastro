@@ -1,0 +1,34 @@
+{
+  "name": "engine_sdks",
+  "inputs": {
+    "sdk": {
+      "type": "enum",
+      "values": [
+        "typescript",
+        "dotnet",
+        "go"
+      ]
+    },
+    "case": {
+      "type": "enum",
+      "values": [
+        "proved",
+        "violated",
+        "vacuous",
+        "weak",
+        "scenario-fails",
+        "machine-race",
+        "contradiction",
+        "throws"
+      ]
+    }
+  },
+  "outputs": {
+    "sameReport": {
+      "type": "bool"
+    },
+    "fromRust": {
+      "type": "bool"
+    }
+  }
+}

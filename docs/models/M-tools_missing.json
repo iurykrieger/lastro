@@ -1,0 +1,34 @@
+{
+  "name": "tools_missing",
+  "inputs": {
+    "command": {
+      "type": "enum",
+      "values": [
+        "prove",
+        "regress"
+      ]
+    },
+    "missing": {
+      "type": "enum",
+      "values": [
+        "none",
+        "z3",
+        "cvc5",
+        "lean"
+      ]
+    }
+  },
+  "outputs": {
+    "exit": {
+      "type": "int",
+      "min": 0,
+      "max": 3
+    },
+    "proved": {
+      "type": "bool"
+    },
+    "asksForInit": {
+      "type": "bool"
+    }
+  }
+}

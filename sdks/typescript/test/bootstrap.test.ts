@@ -5,7 +5,7 @@ import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, writeFil
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { ProposalError, proposalFromSurvey, renderSurveyReport, type RepoDigest, type SurveyOut, type Feature } from "../src/index.js";
-import { roleOf, scanRepo, symbolsOf, testsOf } from "../src/bootstrap/scan.js";
+import { scanRepo } from "../src/workspace.js";
 import { main as cli } from "../src/cli.js";
 
 // ---------------------------------------------------------------------------
@@ -99,18 +99,29 @@ test("scan: files, roles, symbols, tests, manifests and commits, deterministical
 });
 
 test("scan: per-language roles, symbols and tests", () => {
-  assert.equal(roleOf("pkg/thing_test.go"), "test");
-  assert.equal(roleOf("tests/Lastro.Tests/InteropTests.cs"), "test");
-  assert.equal(roleOf("app/test_orders.py"), "test");
-  assert.equal(roleOf("src/a.spec.tsx"), "test");
-  assert.equal(roleOf("docs/guide.md"), "doc");
-  assert.equal(roleOf("Cargo.toml"), "config");
-  assert.deepEqual(symbolsOf("go", "func Price(x int) int {}\nfunc (s *Shop) Charge() {}\nfunc helper() {}\ntype Order struct{}"), ["Price", "Charge", "Order"]);
-  assert.deepEqual(symbolsOf("python", "def charge():\n  pass\ndef _x(): pass\nclass Cart:\n"), ["charge", "Cart"]);
-  assert.deepEqual(testsOf("go", "func TestPrice(t *testing.T) {}\nfunc helper() {}"), ["TestPrice"]);
-  assert.deepEqual(testsOf("csharp", "[Fact]\n    public void Hashes_match() {}\n[Theory]\n[InlineData(1)]\npublic async Task Runs(int x) {}"), ["Hashes_match", "Runs"]);
-  assert.deepEqual(testsOf("python", "def test_total():\n  pass\n"), ["test_total"]);
-  assert.deepEqual(testsOf("rust", "#[test]\nfn proves() {}"), ["proves"]);
+  const dir = mkdtempSync(join(tmpdir(), "lastro-roles-"));
+  const files: [path: string, role: string, text: string, symbols: string[], tests: string[]][] = [
+    ["pkg/thing_test.go", "test", "func TestPrice(t *testing.T) {}\nfunc helper() {}", [], ["TestPrice"]],
+    ["tests/Lastro.Tests/InteropTests.cs", "test", "[Fact]\n    public void Hashes_match() {}\n[Theory]\n[InlineData(1)]\npublic async Task Runs(int x) {}", [], ["Hashes_match", "Runs"]],
+    ["app/test_orders.py", "test", "def test_total():\n  pass\n", [], ["test_total"]],
+    ["tests/proves.rs", "test", "#[test]\nfn proves() {}", [], ["proves"]],
+    ["src/a.spec.tsx", "test", "", [], []],
+    ["docs/guide.md", "doc", "", [], []],
+    ["Cargo.toml", "config", "", [], []],
+    ["shop.go", "source", "func Price(x int) int {}\nfunc (s *Shop) Charge() {}\nfunc helper() {}\ntype Order struct{}", ["Price", "Charge", "Order"], []],
+    ["cart.py", "source", "def charge():\n  pass\ndef _x(): pass\nclass Cart:\n", ["charge", "Cart"], []],
+  ];
+  for (const [path, , text] of files) {
+    mkdirSync(join(dir, path, ".."), { recursive: true });
+    writeFileSync(join(dir, path), text);
+  }
+  const d = scanRepo(dir);
+  for (const [path, role, , symbols, tests] of files) {
+    const f = d.files.find((x) => x.path === path)!;
+    assert.equal(f.role, role, path);
+    if (role === "source") assert.deepEqual(f.symbols, symbols, path);
+    assert.deepEqual(d.tests.filter((t) => t.file === path).map((t) => t.name), tests, path);
+  }
 });
 
 // ---------------------------------------------------------------------------

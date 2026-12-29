@@ -69,8 +69,8 @@ jobs:
       - name: The npm package and the .NET tool run without Rust
         run: |
           rm -rf target && mkdir "$RUNNER_TEMP/try" && cd "$RUNNER_TEMP/try" && npm init -y > /dev/null
-          npm install "$GITHUB_WORKSPACE"/out/lastro-[0-9]*.tgz && npx lastro help
-          dotnet tool install Lastro.Cli --tool-path tool --add-source "$GITHUB_WORKSPACE/out" --version "0.1.0" && ./tool/lastro help
+          npm install "$GITHUB_WORKSPACE"/out/lastro-[0-9]*.tgz && npx lastro --help
+          dotnet tool install Lastro.Cli --tool-path tool --add-source "$GITHUB_WORKSPACE/out" --version "0.1.0" && ./tool/lastro --help
       - uses: actions/upload-artifact@v4
         with:
           name: packages

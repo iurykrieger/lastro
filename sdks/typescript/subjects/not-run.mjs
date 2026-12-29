@@ -206,7 +206,7 @@ export async function reviewWaive({ verdict, reviewer }) {
     ws.writeProposal(p);
     const name = reviewer === "person" ? "bruno" : "claude";
     const api = createReviewApi(dir, { reviewer: { reviewer: name, avatar: "", source: "env" } });
-    const listed = Lastro.waivableOf(api.snapshot().proposals.find((x) => x.id === p.slug)).some((w) => w.outcome.proof === REG);
+    const listed = Lastro.waivableOf(api.snapshot().proposals.find((x) => x.slug === p.slug)).some((w) => w.outcome.proof === REG);
     let recorded = false;
     try {
       const r = await api.review(p.slug, api.snapshot().reviewer, { type: "waive", proof: REG, reason: "roda no CI" });

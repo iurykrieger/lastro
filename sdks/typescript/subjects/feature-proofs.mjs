@@ -13,10 +13,10 @@ import { openWorkspace } from "../dist/src/workspace.js";
 const TOY = { name: "toy", inputs: { x: { type: "bool" } }, outputs: { y: { type: "bool" } } };
 const ensuresY = { op: "eq", args: [{ var: "out.y" }, { var: "in.x" }] };
 const proofOf = (id, feature, status = "passed", extra = {}) => ({
-  id, slug: id.includes(".F-") ? id.slice(2, id.indexOf(".F-")) : id.toLowerCase().replace(/[^a-z0-9]+/g, "-"), name: id, description: `${id} holds`, feature,
+  id: "PRF1", slug: id, name: id, description: `${id} holds`, feature,
   model: "toy", subject: "toy", check: { kind: "clause", ensures: ensuresY, assumptions: [] }, status, ...extra,
 });
-const feature = (id, slug, proofs = []) => ({ id, slug, name: slug, description: `What ${slug} does.`, proofs, history: [] });
+const feature = (slug, name, proofs = []) => ({ id: "F1", slug, name: slug, description: `What ${slug} does.`, proofs, history: [] });
 const FIELDS = ["id", "slug", "name", "description", "model", "subject", "check", "status"];
 
 // Runs f on a throwaway workspace and deletes it once f is done (f may be async).
@@ -63,13 +63,13 @@ export function proofFiles({ legacy, rewrite }) {
     } else {
       // The shared layout, written by hand: any SDK that follows it is read the same way.
       mkdirSync(join(folder, "proofs"), { recursive: true });
-      writeFileSync(ucFile, JSON.stringify({ slug: "checkout", name: "checkout", description: "What checkout does.", history: [] }));
+      writeFileSync(ucFile, JSON.stringify({ id: "F1", slug: "checkout", name: "checkout", description: "What checkout does.", history: [] }));
       const { feature: _f, ...stored } = proof;
       writeFileSync(join(folder, "proofs", `${proof.slug}.json`), JSON.stringify(stored));
     }
     if (rewrite) for (const u of ws.features()) ws.writeFeature(u);
     const read = ws.features().find((u) => u.slug === "checkout");
-    const loaded = read ? read.proofs.filter((x) => x.id === proof.slug && x.feature === "checkout").length : 0;
+    const loaded = read ? read.proofs.filter((x) => x.slug === proof.slug && x.feature === "checkout").length : 0;
     const files = proofDir(dir);
     const first = files[0] ? readJson(join(featuresOf(dir), files[0])) : undefined;
     return {
@@ -110,9 +110,9 @@ export function applyProofFiles({ supersede }) {
 
 // P-004 I6..I9: which features derive --features works on, how their proofs are numbered, and what it refuses.
 export function featureDerive({ hasPassed, hasPending, explicit, listed, expressible }) {
-  const proofs = [...(hasPassed ? [proofOf("p-000-pf-01", "f-001")] : []), ...(hasPending ? [proofOf("f-001.PF-01", "f-001", "pending")] : [])];
-  const cases = [feature("f-001", "checkout", proofs), feature("f-002", "coupons")];
-  const ids = explicit ? (listed ? ["f-001"] : ["f-002"]) : undefined;
+  const proofs = [...(hasPassed ? [proofOf("p-000-pf-01", "checkout")] : []), ...(hasPending ? [proofOf("pending-one", "checkout", "pending")] : [])];
+  const cases = [feature("checkout", "checkout", proofs), feature("coupons", "coupons")];
+  const ids = explicit ? (listed ? ["checkout"] : ["coupons"]) : undefined;
   let targets;
   try {
     targets = Lastro.featureTargets(cases, ids);
@@ -121,15 +121,15 @@ export function featureDerive({ hasPassed, hasPending, explicit, listed, express
   }
   // The derive step's answer, as an LLM would give it: a proof per target, or (for F-001) unprovable.
   const answer = {
-    proofs: targets.filter((u) => u.slug !== "f-001" || expressible).map((u) => ({ feature: u.slug, slug: "it-holds", name: "It holds", description: "It holds.", model: "toy", subject: "toy", kind: "clause", requires: "", ensures: JSON.stringify(ensuresY), assumptions: [], inputJson: "", expect: "" })),
-    unprovable: targets.filter((u) => u.slug === "f-001" && !expressible).map((u) => ({ feature: u.slug, reason: "no model expresses it" })),
+    proofs: targets.filter((u) => u.slug !== "checkout" || expressible).map((u) => ({ feature: u.slug, slug: `${u.slug}-holds`, name: "It holds", description: "It holds.", model: "toy", subject: "toy", kind: "clause", requires: "", ensures: JSON.stringify(ensuresY), assumptions: [], inputJson: "", expect: "" })),
+    unprovable: targets.filter((u) => u.slug === "checkout" && !expressible).map((u) => ({ feature: u.slug, reason: "no model expresses it" })),
   };
   const d = Lastro.proofsFromFeatures(cases, targets.map((u) => u.slug), { models: { toy: TOY }, subjects: ["toy"] }, answer);
-  const mine = d.derived.find((x) => x.feature === "f-001");
+  const mine = d.derived.find((x) => x.feature === "checkout");
   return {
     refused: false,
     derived: !!mine,
-    unprovable: d.unprovable.some((x) => x.feature === "f-001"),
+    unprovable: d.unprovable.some((x) => x.feature === "checkout"),
     // Derived proofs are no longer numbered (P-026 I13): their id is the proof's slug and the feature's.
     number: 0,
     // Proofs derived from features carry no intent and need no proposal.
@@ -139,10 +139,10 @@ export function featureDerive({ hasPassed, hasPending, explicit, listed, express
 
 // P-004 I10, I11: proving a feature's proof against code that does (codeOk) or does not do what it states.
 export async function featureProve({ status, codeOk }) {
-  const cases = [feature("f-001", "checkout", [proofOf("f-001.PF-01", "f-001", status)])];
+  const cases = [feature("checkout", "checkout", [proofOf("pending-one", "checkout", status)])];
   const code = ({ x }) => ({ y: codeOk ? x : !x });
   const run1 = await Lastro.proveFeatures(cases, { subjects: { toy: code }, models: { toy: TOY } });
-  const after = cases.map((u) => run1.features.find((c) => c.id === u.slug) ?? u);
+  const after = cases.map((u) => run1.features.find((c) => c.slug === u.slug) ?? u);
   const proof = after[0].proofs[0];
   const regress = await Lastro.regress(after, { subjects: { toy: code }, models: { toy: TOY } });
   return {
@@ -171,16 +171,16 @@ export function featureFolder({ layout, rewrite }) {
     const fileName = `${proof.slug}.json`;
     if (layout === "old-file") {
       mkdirSync(join(dir, "features"), { recursive: true });
-      writeFileSync(join(dir, "features", "F-001-checkout.json"), JSON.stringify({ ...feature("f-001", "checkout"), proofs: [proof] }));
+      writeFileSync(join(dir, "features", "F-001-checkout.json"), JSON.stringify({ ...feature("checkout", "checkout"), proofs: [proof] }));
       mkdirSync(join(dir, "proof"), { recursive: true });
       writeFileSync(join(dir, "proof", fileName), JSON.stringify(proof));
     } else {
       mkdirSync(join(folder, "proofs"), { recursive: true });
-      writeFileSync(join(folder, "checkout.json"), JSON.stringify({ slug: "checkout", name: "checkout", description: "What checkout does.", history: [] }));
+      writeFileSync(join(folder, "checkout.json"), JSON.stringify({ id: "F1", slug: "checkout", name: "checkout", description: "What checkout does.", history: [] }));
       writeFileSync(join(folder, "proofs", fileName), JSON.stringify(stored));
       if (layout === "nested") {
         mkdirSync(join(folder, "coupons", "proofs"), { recursive: true });
-        writeFileSync(join(folder, "coupons", "coupons.json"), JSON.stringify({ slug: "coupons", name: "coupons", description: "What coupons does.", history: [] }));
+        writeFileSync(join(folder, "coupons", "coupons.json"), JSON.stringify({ id: "F2", slug: "coupons", name: "coupons", description: "What coupons does.", history: [] }));
       }
     }
     if (rewrite) for (const u of ws.features()) ws.writeFeature(u);
@@ -191,7 +191,7 @@ export function featureFolder({ layout, rewrite }) {
     const onDisk = existsSync(file) ? readJson(file) : undefined;
     return {
       features: read.length,
-      loaded: mine ? mine.proofs.filter((x) => x.id === proof.slug && x.feature === "checkout").length : 0,
+      loaded: mine ? mine.proofs.filter((x) => x.slug === proof.slug && x.feature === "checkout").length : 0,
       featureJson: existsSync(join(folder, "checkout.json")) && sameKeys(readJson(join(folder, "checkout.json")), FEATURE_KEYS),
       // The one proof file is the feature's, under its proofs/ folder, with every field of a proof but the feature.
       proofInFolder: files.length === 1 && files[0] === `checkout/proofs/${fileName}` && !!onDisk && onDisk.slug === proof.slug && FIELDS.every((k) => k in onDisk),
@@ -215,14 +215,14 @@ function changeProposal(ws, change, supersede) {
   let p = Lastro.proposalFromExtraction({ prose: "Change the checkout.", submittedBy: "ana", features: before, policy: { approvals: 1, submitterCanApprove: true } }, out);
   p = Lastro.approveProposal(Lastro.reviewProposal(p, "ana").approveAll().done(), before);
   const target = p.features[0].feature;
-  p.proofs = [{ ...proofOf(`new.${target}`, target, "pending", { intent: p.intents[0].id }), ...(supersede ? { replaces: ["old"] } : {}) }];
+  p.proofs = [{ ...proofOf(`new-${target}`, target, "pending", { intent: p.intents[0].id }), ...(supersede ? { replaces: ["old"] } : {}) }];
   return { p, before, target };
 }
 // What `lastro apply` does with the workspace (cli.ts): delete the removed features' folders, write the changed ones.
 function applyToWorkspace(ws, p, before) {
   const applied = Lastro.applyProposal(p, before);
   for (const id of applied.removed) {
-    const u = before.find((x) => x.id === id);
+    const u = before.find((x) => x.slug === id);
     if (u) ws.removeFeature(u);
   }
   for (const id of applied.written) ws.writeFeature(applied.features.find((u) => u.slug === id));
@@ -236,7 +236,7 @@ const proofFileOf = (dir, id) => proofDir(dir).find((f) => proofName(f) === `${i
 export async function proofJoin({ run, apply }) {
   return withWorkspace(async (ws, dir) => {
     const { p, before } = changeProposal(ws, "modify", false);
-    const id = p.proofs[0].id;
+    const id = p.proofs[0].slug;
     if (run !== "none") {
       p.proofs = p.proofs.map((x) => ({ ...x, status: run }));
       p.lastRun = { ok: run === "passed", outcomes: [{ proof: id, role: "proposal", passed: run === "passed" }], regressions: [], replacedStillPass: [], unproved: [] };
@@ -254,7 +254,7 @@ export async function proofJoin({ run, apply }) {
     return {
       inFolder: !!file && file.startsWith("checkout/proofs/"),
       regression: regress.outcomes.some((x) => x.proof === id),
-      inProposal: ws.proposal(p.slug).proofs.some((x) => x.id === id),
+      inProposal: ws.proposal(p.slug).proofs.some((x) => x.slug === id),
     };
   });
 }
@@ -273,9 +273,8 @@ export function applyFolders({ change, supersede }) {
     } catch {
       applied = false;
     }
-    const slug = target.slice(2);
-    const folder = readdirSync(featuresOf(dir)).find((d) => d === slug);
-    const file = proofFileOf(dir, p.proofs[0].id);
+    const folder = readdirSync(featuresOf(dir)).find((d) => d === target);
+    const file = proofFileOf(dir, p.proofs[0].slug);
     return {
       applied,
       folder: !!folder && existsSync(join(featuresOf(dir), folder, `${folder}.json`)),
@@ -298,7 +297,7 @@ export async function deriveIntoFolder({ proved, codeOk }) {
       const r = await Lastro.proveFeatures(ws.features(), { subjects: { toy: code }, models: { toy: TOY } });
       for (const u of r.features) ws.writeFeature(u);
     }
-    const slug = "it-holds";
+    const id = "it-holds";
     const file = proofFileOf(dir, id);
     const stored = file ? readJson(join(featuresOf(dir), file)) : undefined;
     const regress = await Lastro.regress(ws.features(), { subjects: { toy: code }, models: { toy: TOY } });
@@ -342,10 +341,10 @@ export function repoLayout({ part }) {
   const folders = entries.filter((d) => /^[a-z0-9]+(-[a-z0-9]+)*$/.test(d) && existsSync(join(features, d, `${d}.json`)));
   switch (part) {
     case "folders":
-      return { holds: folders.length > 0 && folders.every((d) => { const u = readJson(join(features, d, `${d}.json`)); return u.slug === `${d}` && u.slug === d && sameKeys(u, FEATURE_KEYS); }) };
+      return { holds: folders.length > 0 && folders.every((d) => { const u = readJson(join(features, d, `${d}.json`)); return u.slug === d && /^F[1-9]\d*$/.test(u.id) && sameKeys(u, FEATURE_KEYS); }) };
     case "proofs":
       return {
-        holds: proofDir(dir).length > 0 && proofDir(dir).every((f) => { const pr = readJson(join(features, f)); return proofName(f) === `${pr.id}.json` && pr.id === `${pr.slug}` && !("feature" in pr); }),
+        holds: proofDir(dir).length > 0 && proofDir(dir).every((f) => { const pr = readJson(join(features, f)); return proofName(f) === `${pr.slug}.json` && /^PRF[1-9]\d*$/.test(pr.id) && !("feature" in pr); }),
       };
     case "no-old-dir":
       return { holds: !existsSync(join(dir, "proof")) && !existsSync(join(dir, "features")) };

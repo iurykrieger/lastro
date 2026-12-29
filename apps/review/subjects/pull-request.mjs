@@ -55,7 +55,7 @@ export function reviewedCount({ status, mine, others, myThread, myComment }) {
 // an added one) holds it, or none; `wordsOf` the intent whose description shares the line's words.
 const LINE = { removed: "Orders over 100 ship for free.", added: "Orders over 150 ship for free." };
 export function lineOwner({ kind, holder, wordsOf }) {
-  const intents = ["I1", "I2"].map((id) => ({
+  const intents = ["I-01", "I-02"].map((id) => ({
     id,
     text: id === wordsOf ? "Orders over a threshold ship for free" : "Express pays its fee",
     sentence: id === holder ? (kind === "removed" ? { before: LINE.removed, after: "" } : { before: "", after: LINE.added }) : { before: "", after: "" },

@@ -216,7 +216,7 @@ export async function cliHelp({ cli, flag, command, position, workspace, json })
       full: r.usage.includes("  init [") && r.usage.includes("  ui [<P>]"),
       onlyCommand: command in VARIANTS && entries.length > 0 && entries.length === mine.length,
       allVariants: command in VARIANTS ? mine.length === VARIANTS[command] : r.usage.includes("  init ["),
-      generalOptions: r.usage.includes("<P> is a proposal id") && r.usage.includes("--dir <path>") && r.usage.includes("--llm anthropic|handoff"),
+      generalOptions: r.usage.includes("<P> is a proposal: its number") && r.usage.includes("--dir <path>") && r.usage.includes("--llm anthropic|handoff"),
       unknownError: r.code === 2 && typeof r.body?.error === "string" && r.body.error.includes("unknown command frobnicate"),
       unchanged,
       plainText: !r.body && r.usage.includes("--dir <path>"),

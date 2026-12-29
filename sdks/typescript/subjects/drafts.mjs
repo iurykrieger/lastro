@@ -83,7 +83,7 @@ export async function draft({ action, heading }) {
     return {
       status,
       intents: Math.min(p.intents.length, 2),
-      sameId: (r.body.proposal?.slug ?? r.body.file?.match(/(P-[^\\/]+)\.json$/)?.[1]) === id && JSON.parse(JSON.stringify(c.record(id))).id === id,
+      sameId: (r.body.proposal?.slug ?? r.body.file?.match(/([^\\/]+)\.json$/)?.[1]) === id && c.record(id).id === first.body.proposal.id,
       slugFromHeading: heading ? p.slug === "echo-the-input" : true,
       proseUpdated: action === "again" ? p.prose.includes("Mostly") && readFileSync(c.md(id), "utf8").includes("Mostly") : false,
       refused,

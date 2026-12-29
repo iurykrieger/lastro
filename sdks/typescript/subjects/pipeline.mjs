@@ -311,30 +311,30 @@ export function receiptSections({ notPromised, regression, stillPass, violated }
   const features = [{ id: "F1", slug: "checkout", name: "Checkout", description: "The old checkout.", proofs: [old], history: [] }];
   const out = {
     name: "Change", slug: "change", description: "A change.", decisions: [], notPromised: notPromised ? ["speed"] : [],
-    intents: [{ slug: "new-checkout", name: "New checkout", description: "The checkout changes.", change: "modify", feature: "checkout", provability: "formal", beyondProofReason: "none", quote: prose, replaces: [{ proof: "p", reason: "it changes" }] }],
+    intents: [{ slug: "new-checkout", name: "New checkout", description: "The checkout changes.", change: "modify", feature: "checkout", provability: "formal", beyondProofReason: "none", quote: prose, replaces: [{ proof: "old", reason: "it changes" }] }],
     features: [{ slug: "checkout", change: "modify", name: "Checkout", after: "The new checkout." }],
   };
   let p = Lastro.proposalFromExtraction({ slug: "p-001", prose, submittedBy: "ana", features, policy: { approvals: 1, submitterCanApprove: true } }, out);
   p = Lastro.approveProposal(Lastro.reviewProposal(p, "ana").approveAll().done(), features);
-  p.proofs = [{ ...old, id: "PRF11", slug: "new", description: "The new checkout holds.", intent: "p-001.I1", replaces: ["p"], status: "pending" }];
+  p.proofs = [{ ...old, id: "PRF11", slug: "new", description: "The new checkout holds.", intent: "p-001.I1", replaces: ["old"], status: "pending" }];
   const cx = { input: { x: 2 }, output: { y: 3 } };
   p.lastRun = {
     ok: !violated && !regression,
     outcomes: [
       { proof: "new", role: "proposal", feature: "checkout", intent: "p-001.I1", verdict: violated ? "violated" : "proved", passed: !violated, ...(violated ? { counterexample: cx } : {}) },
       { proof: "p-009-pf-01", role: "regression", feature: "f-002", verdict: regression ? "violated" : "proved", passed: !regression, ...(regression ? { counterexample: cx } : {}) },
-      { proof: "p", role: "superseded", feature: "checkout", verdict: stillPass ? "proved" : "violated", passed: stillPass },
+      { proof: "old", role: "superseded", feature: "checkout", verdict: stillPass ? "proved" : "violated", passed: stillPass },
     ],
     regressions: regression ? ["p-009-pf-01"] : [],
-    replacedStillPass: stillPass ? ["p"] : [],
+    replacedStillPass: stillPass ? ["old"] : [],
     unproved: [],
   };
   const r = Lastro.renderProposalSummary(p, features);
   return {
     showsDiff: r.includes("Before: The old checkout.") && r.includes("After: The new checkout."),
-    showsReplaced: /replaces P-000\.PF-01.*now guarded by P-001\.PF-01/.test(r),
+    showsReplaced: /replaces old.*now guarded by new/.test(r),
     showsRegression: r.includes("p-009-pf-01"),
-    showsStillPass: /p-000\.PF-01\*\* is superseded but still passes/.test(r),
+    showsStillPass: /old\*\* is superseded but still passes/.test(r),
     showsCounterexample: r.includes(JSON.stringify(cx.input)),
     showsNotPromised: /## Not promised[\s\S]*speed/.test(r),
   };

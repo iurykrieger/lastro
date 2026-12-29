@@ -182,7 +182,7 @@ export function engineTable({ rows }) {
 export async function engineMissing({ command, sdk, engine }) {
   return withWorkspace({ sdk, rows: toyRows(() => ({ y: true, z: true })), engine: engine === "present" }, async ({ ws, cli }) => {
     const yes = proof("yes", clause(holds("out.y")));
-    const id = command === "prove" ? proposal(ws, [yes]).id : ws.writeFeature(FEATURE([yes]));
+    const id = command === "prove" ? proposal(ws, [yes]).slug : ws.writeFeature(FEATURE([yes]));
     const { code, body } = await cli(command, ...(command === "prove" ? [id] : []));
     const text = JSON.stringify(body);
     return { exit: code, proved: ["proved", "no-regressions"].includes(body.status), namesEngine: String(body.error ?? "").includes("the Lastro engine is missing"), agreeField: /enginesAgree/.test(text) };
@@ -474,7 +474,7 @@ export async function toolsMissing({ command, missing }) {
     ws.initDocs();
     ws.writeConfig({ models: { toy: TOY }, subjects: { toy: { module: "./code.mjs" } } });
     const yes = proof("yes", clause(holds("out.y")));
-    const id = command === "prove" ? proposal(ws, [yes]).id : ws.writeFeature(FEATURE([yes]));
+    const id = command === "prove" ? proposal(ws, [yes]).slug : ws.writeFeature(FEATURE([yes]));
     const { code, body } = await cli(command, ...(command === "prove" ? [id] : []));
     return { exit: code, proved: ["proved", "no-regressions"].includes(body.status), asksForInit: /run `lastro init`/.test(String(body.error ?? "")) };
   });

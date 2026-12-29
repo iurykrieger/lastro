@@ -165,7 +165,7 @@ const CHECKLIST_TESTS = {
   colors: /expect\(await looks\(page\)\)\.toEqual\(\["passed", "passed", "passed", "running", "waiting"\]\)[\s\S]*?expect\(await lines\(page\)\)\.toEqual\(\["true", "true", "true", "false"\]\)/,
   "review-checks": /toContainText\("2 of 2 intents settled"\)[\s\S]*?toContainText\("Every decision answered"\)/,
   "sent-back": /node\(page, "in-review"\)\.getByTestId\("stage-back"\)\)\.toHaveText\(\/\^Sent back from Testing on/,
-  dots: /row\("p-003"\)\.locator\('\[data-look="running"\]'\)\)\.toHaveAttribute\("data-stage", "testing"\)/,
+  dots: /row\("discount-codes"\)\.locator\('\[data-look="running"\]'\)\)\.toHaveAttribute\("data-stage", "testing"\)/,
 };
 export function stageChecklistTests({ test }) {
   return { present: existsSync(REVIEW_SPEC) && CHECKLIST_TESTS[test].test(readFileSync(REVIEW_SPEC, "utf8")) };

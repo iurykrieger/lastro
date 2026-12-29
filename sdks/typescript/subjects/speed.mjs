@@ -18,7 +18,7 @@ const Y = op("eq", v("out.y"), { const: true });
 const POSITIVE = op("ge", v("in.x"), { const: 0 });
 const MODEL = (name = "toy", max = 3) => ({ name, inputs: { x: { type: "int", min: 0, max } }, outputs: { y: { type: "bool" } } });
 const clause = (ensures = Y, requires) => ({ kind: "clause", ...(requires ? { requires } : {}), ensures, assumptions: [] });
-const proofOf = (id, over = {}) => ({ id, slug: id.slice(2).split(".")[0], name: id, description: `${id} holds`, intent: "p-000.I1", feature: "checkout", model: "toy", subject: "toy", check: clause(), status: "passed", ...over });
+const proofOf = (id, over = {}) => ({ id: "PRF1", slug: id, name: id, description: `${id} holds`, intent: "p-000.I1", feature: "checkout", model: "toy", subject: "toy", check: clause(), status: "passed", ...over });
 const feature = (proofs) => ({ slug: "checkout", name: "Checkout", description: "What checkout does.", proofs, history: [] });
 
 // ---------------------------------------------------------------------------
@@ -38,7 +38,7 @@ export async function runOnce({ proofs, code }) {
   };
   const list = [
     ...(proofs === "clause" || proofs === "both" ? [proofOf("a"), proofOf("b", { check: clause(Y, POSITIVE) })] : []),
-    ...(proofs === "scenario" || proofs === "both" ? [1, 2, 2].map((x, i) => proofOf(`s${i}.checkout`, { check: { kind: "scenario", input: { x }, expect: Y, assumptions: [] } })) : []),
+    ...(proofs === "scenario" || proofs === "both" ? [1, 2, 2].map((x, i) => proofOf(`s${i}`, { check: { kind: "scenario", input: { x }, expect: Y, assumptions: [] } })) : []),
     ...(machine
       ? [
           proofOf("m", { model: "door", check: { kind: "machine", clause: "step", ensures: op("neq", v("out.open"), v("in.open")) } }),
@@ -110,7 +110,7 @@ async function withPairs({ names = ["a"], refs = {}, max = 3, yaml = "" }, f) {
     if (yaml) appendFileSync(join(root, ".lastro.yaml"), yaml);
     const ws = openWorkspace(dir);
     ws.writeConfig({ models: Object.fromEntries(names.map((n) => [n, MODEL(n, max)])), subjects: Object.fromEntries(names.map((n) => [n, { module: "./src/code.mjs", export: n, ...refs[n] }])) });
-    ws.writeFeature(feature(names.map((n) => proofOf(`${n}.checkout`, { model: n, subject: n }))));
+    ws.writeFeature(feature(names.map((n) => proofOf(`checkout-${n}`, { model: n, subject: n }))));
     const log = join(root, "log.jsonl");
     writeFileSync(log, "");
     process.env.SPEED_LOG = log;
@@ -315,7 +315,7 @@ async function speedCase(sdk, which) {
       const models = Object.fromEntries(names.map((n, i) => [n, { ...MODEL(n), inputs: { x: { type: "int", min: i * 10, max: i * 10 + 1 } } }]));
       const ref = { module: "./src/toy.mjs", export: "toy", ...(which === "no-sources" ? {} : { sources: ["src/**"] }), ...(which === "exclusive" ? { exclusive: true } : {}) };
       ws.writeConfig({ models, subjects: { toy: ref } });
-      ws.writeFeature(feature(names.map((n) => proofOf(`${n}.checkout`, { model: n }))));
+      ws.writeFeature(feature(names.map((n) => proofOf(`checkout-${n}`, { model: n }))));
     }
     const log = join(root, "log.jsonl");
     const run = async (args, env = {}) => {

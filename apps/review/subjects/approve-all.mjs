@@ -18,7 +18,7 @@ register(
 const { approvalBatch } = await import("../src/lib/review.ts");
 
 const ME = "rita";
-const intent = (n, extra = {}) => ({ id: `x.I0${n}`, slug: `x${n}`, name: "x", description: "x", change: "modify", feature: "free-shipping", provability: "formal", source: { quote: "x" }, replaces: [], status: "proposed", approvals: [], ...extra });
+const intent = (n, extra = {}) => ({ id: `x.I${n}`, slug: `x${n}`, name: "x", description: "x", change: "modify", feature: "free-shipping", provability: "formal", source: { quote: "x" }, replaces: [], status: "proposed", approvals: [], ...extra });
 
 /** One intent, as the reviewer ME sees it: whether one click approves it, or why it is left out. */
 export function batch({ status, mine, others, need, openThread, stale, reviewerIsSubmitter, submitterCanApprove }) {

@@ -15,7 +15,7 @@ import { otherCli } from "./toolchain.mjs";
 
 const REPO = fileURLToPath(new URL("../../..", import.meta.url));
 const P = "shipping";
-const ids = [1, 2, 3].map((n) => `${P}.I0${n}`);
+const ids = [1, 2, 3].map((n) => `${P}.I${n}`);
 
 // Each intent has a sentence of its own in each feature; the first one's ends in "sentence."
 const affects = (feature, n) => ({ feature, change: "add", replaces: [], sentenceBefore: "", sentenceAfter: `The ${feature} sentence${n ? ` ${n + 1}` : ""}.` });
@@ -55,7 +55,7 @@ async function withProposal(f, features = 1) {
 const LOCAL = shareBase("http://127.0.0.1:5175/", "");
 
 /** The part of the document about one intent: from its title to the next one. */
-const sectionOf = (text, n) => text.split(/^### /m).find((s) => s.startsWith(`[I0${n} `)) ?? "";
+const sectionOf = (text, n) => text.split(/^### /m).find((s) => s.startsWith(`[I${n} `)) ?? "";
 const read = (root, d) => readFileSync(join(root, d.document), "utf8");
 const NO_BROWSER = "Images missing: no Chrome, Edge or Chromium was found on this machine";
 
@@ -218,6 +218,6 @@ export async function chatAnswer({ action, phrase }) {
     const now = ws.proposal(P);
     if (!ok && JSON.stringify(now) !== before) throw new Error("a refused phrase changed the proposal");
     const kept = (q) => (q?.chatAnswers ?? []).some((a) => a.phrase === said && a.by === "ana" && a.action === action);
-    return { recorded: ok, quoteKept: kept(now), served: kept((await createReviewApi(dir, { reviewer: { reviewer: "ana", avatar: "", source: "env" } }).snapshot()).proposals.find((x) => x.id === P)) };
+    return { recorded: ok, quoteKept: kept(now), served: kept((await createReviewApi(dir, { reviewer: { reviewer: "ana", avatar: "", source: "env" } }).snapshot()).proposals.find((x) => x.slug === P)) };
   });
 }

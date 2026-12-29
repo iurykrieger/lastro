@@ -14,12 +14,12 @@ import { keptNotice, recordOwn } from "../scripts/wake.mjs";
 const P = "change";
 const ME = "rita";
 const CLAUDE = { LASTRO_HARNESS: "claude" };
-const STUB = `console.log(JSON.stringify(process.argv[3] ? { status: "status", pending: [] } : { status: "status", proposals: [{ id: "${P}", status: "open" }] }));`;
-const intent = (n, extra = {}) => ({ id: `${P}.I0${n}`, slug: `x${n}`, name: `Intent number ${n}`, description: `Text ${n}.`, change: "modify", feature: "x", provability: "formal", source: { quote: "x" }, replaces: [], status: "proposed", approvals: [], ...extra });
+const STUB = `console.log(JSON.stringify(process.argv[3] ? { status: "status", pending: [] } : { status: "status", proposals: [{ id: "P1", slug: "${P}", status: "open" }] }));`;
+const intent = (n, extra = {}) => ({ id: `${P}.I${n}`, slug: `x${n}`, name: `Intent number ${n}`, description: `Text ${n}.`, change: "modify", feature: "x", provability: "formal", source: { quote: "x" }, replaces: [], status: "proposed", approvals: [], ...extra });
 const approved = { status: "approved", approvals: [ME] };
 const decision = (chosen) => ({ id: "D1", slug: "d", name: "Which way", origin: "extraction", question: "Which?", options: [{ label: "One", consequence: "a" }, { label: "Two", consequence: "b" }], recommended: 0, intents: [], ...(chosen === undefined ? {} : { chosen, answeredBy: ME }) });
 const proposal = (extra) => ({
-  lastro: "proposal/v1", id: P, slug: "change", name: "Change", description: "x", status: "open", submittedBy: "sam", prose: "x", baseline: "sha256:0", intents: [], decisions: [], threads: [], proofs: [], notPromised: [], supersedes: [],
+  lastro: "proposal/v1", id: "P1", slug: P, name: "Change", description: "x", status: "open", submittedBy: "sam", prose: "x", baseline: "sha256:0", intents: [], decisions: [], threads: [], proofs: [], notPromised: [], supersedes: [],
   features: [{ feature: "x", slug: "x", change: "modify", name: "x", before: "x", after: "y", intents: (extra.intents ?? []).map((i) => i.id) }], policy: { approvals: 1, submitterCanApprove: true }, ...extra,
 });
 
@@ -134,7 +134,7 @@ export function wakeNotice({ answered, approved: approves, amended, rejected, co
     const t = await text;
     const cited = [[approves, 1], [amended, 2], [rejected, 3], [commented, 4]].filter(([on]) => on);
     return {
-      names: cited.every(([, n]) => t.includes(`I0${n} "Intent number ${n}"`)) && (!answered || t.includes('D1 "Which way"')),
+      names: cited.every(([, n]) => t.includes(`I${n} "Intent number ${n}"`)) && (!answered || t.includes('D1 "Which way"')),
       listsApproved: t.includes("- Approved I1"),
       hasAnswer: t.includes(': Two'),
       hasNewText: t.includes("New text: Rewritten by the reviewer."),

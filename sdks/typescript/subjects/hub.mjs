@@ -130,7 +130,7 @@ export async function hubRoutes({ route }) {
 }
 
 // I4: the home page lists the open proposals (neither applied nor closed), each linked, newest first.
-const proposal = (id, status) => ({ lastro: "proposal/v1", id, slug: id.slice(2).toLowerCase(), name: `Proposal ${id}`, status, intents: [], features: [], decisions: [], threads: [], notPromised: [], proofs: [] });
+const proposal = (id, status) => ({ lastro: "proposal/v1", id: "P1", slug: id, name: `Proposal ${id}`, status, intents: [], features: [], decisions: [], threads: [], notPromised: [], proofs: [] });
 export async function hubHome({ status }) {
   return withRepo({}, async (r) => {
     const dir = join(r.main, ".lastro", "proposals");
@@ -140,16 +140,16 @@ export async function hubHome({ status }) {
       writeFileSync(f, JSON.stringify(proposal(id, st)));
       utimesSync(f, seconds, seconds);
     };
-    put("P-TARGET", status, 1_000_000);
-    put("P-OLDER", "open", 2_000_000);
-    put("P-NEWER", "open", 3_000_000);
+    put("target", status, 1_000_000);
+    put("older", "open", 2_000_000);
+    put("newer", "open", 3_000_000);
     const s = await hub(r);
     const html = await (await fetch(`http://127.0.0.1:${s.port}/`)).text();
     const name = basename(r.main);
     return {
-      listed: html.includes(">P-TARGET<"),
-      linksToPage: html.includes(`href="w/${name}/#/proposals/P-TARGET"`),
-      newestFirst: html.indexOf(">P-NEWER<") >= 0 && html.indexOf(">P-NEWER<") < html.indexOf(">P-OLDER<"),
+      listed: html.includes(">target<"),
+      linksToPage: html.includes(`href="w/${name}/#/proposals/target"`),
+      newestFirst: html.indexOf(">newer<") >= 0 && html.indexOf(">newer<") < html.indexOf(">older<"),
     };
   });
 }

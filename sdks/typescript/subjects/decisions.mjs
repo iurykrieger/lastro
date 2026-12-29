@@ -103,17 +103,17 @@ export function carry({ sameText, features }) {
   if (features === "other-change") next.features = next.features.map((f) => (f.slug === "checkout" ? { ...f, change: "remove", after: "" } : f));
   const it = carryProposalReview(before, proposalFromExtraction({ prose: PROSE, features: FEATURES, submittedBy: "ana", policy: { approvals: 1, submitterCanApprove: true } }, next)).intents[0];
   const then = it.previous ? (it.previous.features ?? [it.previous.feature]) : [];
-  const now = affectsOf(it).map((a) => a.feature.slice(2));
+  const now = affectsOf(it).map((a) => a.feature);
   return { keeps: it.status === "approved", entered: it.previous ? now.filter((f) => !then.includes(f)).length : 0, left: then.filter((f) => !now.includes(f)).length };
 }
 
 /** I4: an answer that proves the first `proved` features of an intent that affects `features`. */
 export function derive({ features, proved, beyondProof }) {
   const p = approveProposal(reviewProposal(extracted([intent(first(features), beyondProof ? { provability: "beyond-proof", beyondProofReason: "world-facts" } : {})]), "bia").approveAll().done(), FEATURES);
-  const proofs = NAMES.slice(0, proved).map((s) => ({ intent: p.intents[0].id, feature: `${s}`, slug: "cents", name: "Cents", description: "Cents.", model: "toy", subject: "toy", kind: "clause", requires: "", ensures: JSON.stringify(check.ensures), assumptions: [], inputJson: "", expect: "", because: ["Prices show cents"], replaces: [], clauseKind: "", surfaceJson: "", stepsJson: "", actionsJson: "", tolerance: 0 }));
+  const proofs = NAMES.slice(0, proved).map((s) => ({ intent: p.intents[0].id, feature: s, slug: `cents-${s}`, name: "Cents", description: "Cents.", model: "toy", subject: "toy", kind: "clause", requires: "", ensures: JSON.stringify(check.ensures), assumptions: [], inputJson: "", expect: "", because: ["Prices show cents"], replaces: [], clauseKind: "", surfaceJson: "", stepsJson: "", actionsJson: "", tolerance: 0 }));
   try {
     const out = proofsFromDerivation(p, FEATURES, SETUP, { proofs, decisions: [] });
-    return { accepted: true, ownFolder: out.proofs.every((x, k) => x.feature === `${NAMES[k]}` && x.id === `cents.${NAMES[k]}`) };
+    return { accepted: true, ownFolder: out.proofs.every((x, k) => x.feature === NAMES[k] && x.slug === `cents-${NAMES[k]}`) };
   } catch {
     return { accepted: false, ownFolder: false };
   }
@@ -130,8 +130,8 @@ export function demo({ features, built }) {
 const read = (path) => readFileSync(fileURLToPath(new URL(`../../${path}`, import.meta.url)), "utf8");
 /** I1: the tests that hold the Go and .NET SDKs to the TypeScript SDK's format, prompt and hashes, by name. */
 const PARITY = {
-  go: { format: ["go/decisions_crosscheck_test.go", /func TestDecisionsMatchTS\(/], hash: ["go/decisions_crosscheck_test.go", /LEGACY_HASH/], prompt: "go" },
-  dotnet: { format: ["dotnet/tests/Lastro.Tests/DecisionsTests.cs", /DecisionsMatchTs\(/], hash: ["dotnet/tests/Lastro.Tests/DecisionsTests.cs", /LEGACY_HASH/], prompt: "dotnet" },
+  go: { format: ["go/decisions_crosscheck_test.go", /func TestDecisionsMatchTS\(/], hash: ["go/decisions_crosscheck_test.go", /legacyHash/], prompt: "go" },
+  dotnet: { format: ["dotnet/tests/Lastro.Tests/DecisionsTests.cs", /DecisionsMatchTs\(/], hash: ["dotnet/tests/Lastro.Tests/DecisionsTests.cs", /legacyHash/], prompt: "dotnet" },
 };
 const ONE_DECISION = "An intent is one decision of the change";
 export function sdks({ sdk, part }) {

@@ -20,7 +20,7 @@ const prose = () => readFileSync(join(SHIPPING, "prose.md"), "utf8");
 
 /** A proposal of one feature (charge-shipping) with n intents, all approved. */
 function proposal(n) {
-  const intents = Array.from({ length: n }, (_, i) => ({ id: `p-001.I0${i + 1}`, feature: "charge-shipping", status: "approved", change: "modify" }));
+  const intents = Array.from({ length: n }, (_, i) => ({ id: `p-001.I${i + 1}`, feature: "charge-shipping", status: "approved", change: "modify" }));
   return { slug: "p-001", intents, features: [{ feature: "charge-shipping", change: "modify", intents: intents.map((i) => i.id) }, { feature: "f-002", change: "modify", intents: [] }] };
 }
 const demo = (intent, status, extra = {}) => ({ intent, feature: "charge-shipping", kind: "examples", title: "t", status, before: [], after: [], rows: [], tools: [], steps: [], ...extra });
@@ -50,7 +50,7 @@ export function globalStale({ retry }) {
 // I26: a demonstration's file is accepted only under .lastro/demonstrations/<proposal>/.
 const PATHS = {
   "own-folder": ".lastro/demonstrations/p-001/i-01.png",
-  "own-folder-backslashes": ".lastro\\demonstrations\\P-001\\i-01.png",
+  "own-folder-backslashes": ".lastro\\demonstrations\\p-001\\i-01.png",
   "other-proposal": ".lastro/demonstrations/p-002/i-01.png",
   "climbs-out": ".lastro/demonstrations/p-001/../../docs/i-01.png",
   "repository-file": "docs/i-01.png",

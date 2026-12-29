@@ -20,7 +20,7 @@ const TOY = { name: "toy", inputs: { x: { type: "int", min: 0, max: 3 } }, outpu
 const CHECK = { kind: "clause", ensures: { op: "eq", args: [{ var: "out.y" }, { const: true }] }, assumptions: [] };
 
 const proofOf = (id, name, intent, status = "pending") => ({
-  id, slug: id.split(".")[0].slice(2), name, description: `${name}, described.`, intent, feature: "checkout", model: "toy", subject: "toy", check: CHECK, status,
+  id: "PRF1", slug: id, name, description: `${name}, described.`, intent, feature: "checkout", model: "toy", subject: "toy", check: CHECK, status,
 });
 const FEATURES = [{
   slug: "checkout", name: "Checkout", description: "The old checkout.", history: [],
@@ -48,14 +48,14 @@ const outcomeOf = (id, role, verdict) => ({
 });
 /** `p` after a run whose proofs ended as `verdicts` says: [intent index, verdict] each. */
 function ran(p, verdicts, others = []) {
-  const proofs = verdicts.map(([k], n) => proofOf(`p${n + 1}.checkout`, `Proof ${n + 1}`, p.intents[k].id));
-  const outcomes = [...verdicts.map(([, v], n) => outcomeOf(proofs[n].id, "proposal", v)), ...others.map((v) => outcomeOf(REG, "regression", v))];
+  const proofs = verdicts.map(([k], n) => proofOf(`p${n + 1}`, `Proof ${n + 1}`, p.intents[k].id));
+  const outcomes = [...verdicts.map(([, v], n) => outcomeOf(proofs[n].slug, "proposal", v)), ...others.map((v) => outcomeOf(REG, "regression", v))];
   return { ...p, proofs, lastRun: { ok: outcomes.every((o) => o.passed), outcomes, regressions: outcomes.filter((o) => o.role === "regression" && !o.passed).map((o) => o.proof), replacedStillPass: [], unproved: [] } };
 }
 
 const PROBLEM_TITLES = ["## Problem\n", "## Problema\n"];
 // What the receipt carried and the summary leaves to the other tabs: ids, hashes, rules, description diffs, quotes.
-const DETAIL = [/\b[PF]-[a-z0-9]/, /\bI-\d/, /sha256/, /out\.y|in\.x|ensures|requires|∧|⇒/, /The old checkout\.|The new checkout\./, /, described\./, /```/, /changes it\./];
+const DETAIL = [/\b(P|F|PRF|I|D)\d+\b/, /sha256/, /out\.y|in\.x|ensures|requires|∧|⇒/, /The old checkout\.|The new checkout\./, /, described\./, /```/, /changes it\./];
 
 // I1: what the text has, by whether the proofs ran, whether the problem is known, the language and a rejected intent.
 export function summaryText({ ran: hasRun, problem, language, rejected }) {
@@ -180,7 +180,7 @@ export function problemExtracted({ answered }) {
 // I4: a correction at any stage, through the SDK and the CLI, keeps the whole review.
 const NEW_TEXT = "The fee was a surprise.";
 export async function problemCorrected({ status, text, via }) {
-  let p = extracted(answerOf());
+  let p = { id: "P1", ...extracted(answerOf()) };
   if (status === "open") p = Lastro.reviewProposal(p, "ana").approve("I1").done();
   else p = reviewed(p);
   if (status === "open") p = { ...p, status: "open" };

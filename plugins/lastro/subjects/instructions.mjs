@@ -25,7 +25,7 @@ const usage = (sdk) => {
 };
 const helpPlaces = (sdk) => {
   const text = usage(sdk);
-  return text.length > 1000 && /apply <P> +sync docs\/features\//.test(text) && text.includes("[<slug>,<slug>]") && text.includes("(<slug>)") && !text.includes(".lastro/features/") && !/\b[FP]-\d+\b/.test(text);
+  return text.length > 1000 && /apply <P> +sync docs\/features\//.test(text) && text.includes("[<slug>,<slug>]") && text.includes("P12) or its slug") && !text.includes(".lastro/features/") && !/\b[FP]-\d+\b/.test(text);
 };
 const WHOAMI = /\(env, github, git or none\), as JSON/;
 

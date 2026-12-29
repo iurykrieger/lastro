@@ -12,7 +12,7 @@ const a = process.argv.slice(2);
 fs.appendFileSync(process.env.LASTRO_STUB_LOG, a.filter((x, i) => a[i - 1] !== "--dir" && x !== "--dir").join(" ") + "\\n");
 const p = fs.existsSync(process.env.LASTRO_STUB_P) ? JSON.parse(fs.readFileSync(process.env.LASTRO_STUB_P, "utf8")) : null;
 if (a[0] === "status" && a[1] && !a[1].startsWith("--")) console.log(JSON.stringify({ status: "status", pending: p && !p.hash && p.status !== "draft" ? ["change.I1"] : [] }));
-else if (a[0] === "status") console.log(JSON.stringify({ status: "status", proposals: p ? [{ id: p.slug, status: p.status }] : [] }));
+else if (a[0] === "status") console.log(JSON.stringify({ status: "status", proposals: p ? [{ id: p.id, slug: p.slug, status: p.status }] : [] }));
 else if (a[0] === "ui") console.log(JSON.stringify({ status: "ui", url: "http://127.0.0.1:5175/#/proposals/change", pid: 4242, port: 5175 }));
 else console.log(JSON.stringify({ status: a[0] }));
 `;

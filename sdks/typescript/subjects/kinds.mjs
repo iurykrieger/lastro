@@ -144,7 +144,7 @@ export function globalTarget({ n, ui1, shot1, other1, ui2, shot2, other2, hasGlo
     { ui: ui1, shot: shot1, other: other1 },
     { ui: ui2, shot: shot2, other: other2 },
   ].slice(0, n);
-  const intents = spec.map((s, k) => ({ id: `p-001.I0${k + 1}`, feature: "f-001", status: "approved", change: "modify", ...(s.ui ? { kinds: ["ui"] } : {}) }));
+  const intents = spec.map((s, k) => ({ id: `p-001.I${k + 1}`, feature: "f-001", status: "approved", change: "modify", ...(s.ui ? { kinds: ["ui"] } : {}) }));
   const p = { slug: "p-001", intents, features: [{ feature: "f-001", change: "modify", intents: intents.map((i) => i.id) }] };
   const built = (intent, kind) => ({ ...demo(kind, "built"), intent });
   const demonstrations = spec.flatMap((s, k) => [...(s.shot ? [built(intents[k].id, "screenshot")] : []), ...(s.other ? [built(intents[k].id, "examples")] : [])]);

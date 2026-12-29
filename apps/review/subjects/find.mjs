@@ -74,7 +74,8 @@ export function findProposalFilters({ stage, waiting, submitter, touches, stageF
   if (mine) filters.mine = ["on"];
   if (by === "both") filters.by = ["ana", "bruno"];
   else if (by !== "any") filters.by = [by];
-  if (feature !== "any") filters.feature = [feature];
+  // The model still says F-001 for the feature the proposal touches.
+  if (feature !== "any") filters.feature = ["free-shipping"];
   return { shown: applyFind([item], PROPOSAL_FILTERS, { q: "", filters }).length === 1 };
 }
 

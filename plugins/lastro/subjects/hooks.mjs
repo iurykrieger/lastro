@@ -146,7 +146,7 @@ export function boardMark({ verdict, beyond }) {
     run: verdict === "pending" ? null : { ok: passed, outcomes: [{ proof: "p-001-pf-01", role: "proposal", verdict, passed, ...(verdict === "violated" ? { counterexample: { input: { x: 3 }, output: { y: 4 } } } : {}) }], regressions: [], replacedStillPass: [] },
   };
   const board = renderBoard(s);
-  const line = board.split("\n").find((l) => l.includes("PF-01")) ?? "";
+  const line = board.split("\n").find((l) => l.includes("p-001-pf-01")) ?? "";
   const mark = line.trim().split(" ")[0];
   return { mark: ["✓", "≈", "✗", "!", "○"].includes(mark) ? mark : "other", counterexample: board.includes('{"x":3}'), beyondListed: /I2 beyond proof/.test(board), nextStep: /\nNext: /.test(board) };
 }

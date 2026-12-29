@@ -24,8 +24,8 @@ const extraction = (slug) => ({
   intents: [{ slug: "echo-input", name: "Echo the input", description: "y is always x.", change: "add", feature: slug, provability: "formal", beyondProofReason: "none", quote: PROSE, replaces: [] }],
   features: [{ slug, change: "add", name: `Echo ${slug}`, after: "The code returns its input unchanged." }],
 });
-const proof = (intent, subject = "toy") => ({
-  intent, slug: "y-is-x", name: "y is x", description: "y is always x.", model: "toy", subject, kind: "clause",
+const proof = (intent, subject = "toy", slug = "y-is-x") => ({
+  intent, slug, name: "y is x", description: "y is always x.", model: "toy", subject, kind: "clause",
   requires: "", ensures: JSON.stringify({ op: "eq", args: [{ var: "out.y" }, { var: "in.x" }] }), assumptions: [], inputJson: "", expect: "", replaces: [],
 });
 const ECHO = "export default ({ x }) => ({ y: x });\n";
@@ -66,13 +66,13 @@ async function answering(cli, argv, answer) {
 }
 
 /** Proposes <slug> from prose.md; approved: reviewed by ana; derived: its one proof (on `subject`) derived. */
-async function propose(c, slug, { approved = true, derived = true, subject = "toy" } = {}) {
+async function propose(c, slug, { approved = true, derived = true, subject = "toy", proofSlug = "y-is-x" } = {}) {
   writeFileSync(join(c.root, `${slug}.md`), PROSE + "\n");
   await answering(c.cli, ["propose", join(c.root, `${slug}.md`), "--as", "ana"], () => extraction(slug));
   if (!approved) return;
   await c.cli("review", `${slug}`, "--as", "ana", "approve-all");
   if (!derived) return;
-  const r = await answering(c.cli, ["derive", `${slug}`], () => ({ proofs: [proof(`${slug}.I1`, subject)], decisions: [] }));
+  const r = await answering(c.cli, ["derive", `${slug}`], () => ({ proofs: [proof(`${slug}.I1`, subject, proofSlug)], decisions: [] }));
   if (r.code !== 0) throw new Error(`derive failed: ${JSON.stringify(r.body)}`);
 }
 
@@ -236,7 +236,7 @@ export async function applyUnpassed({ level, proof: state, regressionFails, prov
     if ((await c.cli("apply", "echo")).code !== 0) throw new Error("the first apply failed");
     await c.cli("init", "--model", join(c.root, "model.json"), "--subject", state === "failed" ? "./broken.mjs" : "./echo.mjs", "--subject-name", "two");
     if (regressionFails) await c.cli("init", "--model", join(c.root, "model.json"), "--subject", "./broken.mjs", "--subject-name", "toy");
-    await propose(c, "next", { subject: "two" });
+    await propose(c, "next", { subject: "two", proofSlug: "next-y-is-x" });
     if (state !== "not-run") await c.cli("prove", "next");
     c.set(["proofs", "enforcement"], level);
     const applied = await c.cli("apply", "next");
@@ -244,7 +244,7 @@ export async function applyUnpassed({ level, proof: state, regressionFails, prov
     if (applied.code !== 0 && level === "warn" && state === "not-run")
       return { status: "pending", countsProved: false, runsAsRegression: false, afterProve: "pending", regressionKept: existsSync(join(c.root, "docs", "features", "echo", "proofs", "y-is-x.json")), listed: false, mdLevel: false, recordLevel: false, mdLists: false, recordLists: false };
     if (applied.code !== 0) throw new Error(`apply refused: ${JSON.stringify(applied.body)}`);
-    const slug = "y-is-x";
+    const id = "next-y-is-x";
     const old = "y-is-x";
     const statusOf = (pid, slug) => JSON.parse(readFileSync(join(c.root, "docs", "features", slug, "proofs", `${pid}.json`), "utf8")).status;
     const status = statusOf(id, "next");

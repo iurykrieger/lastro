@@ -164,7 +164,7 @@ export async function showCommand({ where, json }) {
   mkdirSync(join(dir, "..", "docs", "models"), { recursive: true });
   writeFileSync(join(dir, "..", "docs", "models", "M-toy.json"), JSON.stringify(toy));
   const ws = openWorkspace(dir);
-  const proof = (id, intent) => ({ id, slug: "free", name: "Free", description: "Members ship free.", ...(intent ? { intent } : {}), feature: "members-free", model: "toy", subject: "toy", check: { kind: "clause", requires: v("in.member"), ensures: op("eq", v("out.fee"), c(0)), assumptions: [] }, because: ["Members", "ship free"], status: "passed" });
+  const proof = (id, intent) => ({ id, slug: id, name: "Free", description: "Members ship free.", ...(intent ? { intent } : {}), feature: "members-free", model: "toy", subject: "toy", check: { kind: "clause", requires: v("in.member"), ensures: op("eq", v("out.fee"), c(0)), assumptions: [] }, because: ["Members", "ship free"], status: "passed" });
   if (where === "established") ws.writeFeature({ id: "F1", slug: "members-free", name: "Members free", description: TEXT, proofs: [proof("free")], history: [] });
   if (where === "proposal") {
     const p = approvedProposal();
@@ -201,7 +201,7 @@ export function promptNotation({ step }) {
 // I6: the Go and .NET CLIs print the same notation as the TypeScript one, for a proof of this repository.
 export function sdkParity({ cli }) {
   const root = REPO;
-  const slug = "free";
+  const id = "free";
   const repo = mkdtempSync(join(tmpdir(), "lastro-parity-"));
   const dir = join(repo, ".lastro");
   mkdirSync(dir, { recursive: true });
@@ -212,9 +212,9 @@ export function sdkParity({ cli }) {
   writeFileSync(join(repo, "docs", "models", "M-shipping.json"), JSON.stringify(model));
   const folder = join(repo, "docs", "features", "fee");
   mkdirSync(join(folder, "proofs"), { recursive: true });
-  writeFileSync(join(folder, "fee.json"), JSON.stringify({ slug: "fee", name: "Fee", description: "Gold members never pay.", history: [] }));
+  writeFileSync(join(folder, "fee.json"), JSON.stringify({ id: "F1", slug: "fee", name: "Fee", description: "Gold members never pay.", history: [] }));
   const check = { kind: "clause", requires: op("and", op("in", v("in.tier"), c("gold")), op("or", v("in.member"), op("ge", v("in.subtotal"), c(100.5)))), ensures: op("eq", v("out.fee"), op("ite", v("in.member"), c(0), op("sub", c(25), op("sub", c(2), c(1))))), assumptions: [] };
-  writeFileSync(join(folder, "proofs", `${id}.json`), JSON.stringify({ id, slug: "free", name: "Free", description: "Free.", model: "shipping", subject: "shipping", check, because: ["Gold", "members", "never pay"], status: "passed" }));
+  writeFileSync(join(folder, "proofs", `${id}.json`), JSON.stringify({ id: "PRF1", slug: id, name: "Free", description: "Free.", model: "shipping", subject: "shipping", check, because: ["Gold", "members", "never pay"], status: "passed" }));
   const ts = spawnSync(process.execPath, [join(root, "sdks/typescript/dist/src/cli.js"), "show", id, "--dir", dir], { encoding: "utf8" });
   const other =
     cli === "go"
@@ -250,7 +250,7 @@ export async function pluginReviewNotation({ replaces, derived }) {
   const { openWorkspace } = await import("../dist/src/workspace.js");
   openWorkspace(dir).writeFeature({ id: "F1", slug: "members-free", name: "Members free", description: TEXT, proofs: [old], history: [] });
   const p = approvedProposal();
-  p.intents[0].replaces = replaces ? [{ proof: old.id, reason: "members now pay 1" }] : [];
+  p.intents[0].replaces = replaces ? [{ proof: old.slug, reason: "members now pay 1" }] : [];
   p.proofs = derived ? [{ ...old, slug: "p-001-pf-01", intent: p.intents[0].id, status: "pending", because: ["Members", "ship free"] }] : [];
   openWorkspace(dir).writeProposal(p);
   const cli = `node "${fileURLToPath(new URL("../dist/src/cli.js", import.meta.url))}"`;
@@ -258,7 +258,7 @@ export async function pluginReviewNotation({ replaces, derived }) {
   const features = [{ id: "F1", slug: "members-free", name: "Members free", description: TEXT, proofs: [old], history: [] }];
   const md = renderReview({ ws, proposal: p, features, pending: [] });
   const block = (id) => md.includes(`proof ${id} on toy`) && md.includes("```");
-  return { showsReplaced: block(old.id), showsDerived: md.includes("**Derived proofs**") && block("p-001-pf-01") };
+  return { showsReplaced: block(old.slug), showsDerived: md.includes("**Derived proofs**") && block("p-001-pf-01") };
 }
 
 // I13: the Lastro pane carries each proof's notation, written by the plugin when it proves, for the current proposal
@@ -267,7 +267,7 @@ export async function boardNotation({ written, sameProposal }) {
   const { readBoard } = await import("../../../plugins/lastro-board/hooks/board.ts");
   const p = approvedProposal();
   const check = { kind: "clause", requires: v("in.member"), ensures: op("eq", v("out.fee"), c(0)), assumptions: [] };
-  p.proofs = ["p-001-pf-01", "p-001-pf-02"].map((id) => ({ id, slug: id.slice(-5).toLowerCase(), name: id, description: "Members ship free.", intent: p.intents[0].id, feature: "members-free", model: "toy", subject: "toy", check, status: "pending" }));
+  p.proofs = ["p-001-pf-01", "p-001-pf-02"].map((id) => ({ id: `PRF${id.slice(-1)}`, slug: id, name: id, description: "Members ship free.", intent: p.intents[0].id, feature: "members-free", model: "toy", subject: "toy", check, status: "pending" }));
   const notation = written ? JSON.stringify({ proposal: sameProposal ? "p-001" : "p-002", proofs: { "p-001-pf-01": "proof p-001-pf-01 on toy\nwhen\n  input.member\nensures\n  output.fee = 0" } }) : undefined;
   const board = readBoard({ config: JSON.stringify({ models: {} }), proposal: JSON.stringify(p), notation });
   return { opensNotation: board.proofs[0].notation?.startsWith("proof p-001-pf-01 on toy") === true, oneRowPerProof: board.proofs.length === 2 && board.proofs[1].notation === undefined };

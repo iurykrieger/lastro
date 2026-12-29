@@ -1,0 +1,551 @@
+{
+  "model": "verify_clause",
+  "subject": "verify_clause",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "bug": "none",
+        "kind": "normal",
+        "large": false
+      },
+      "after": {
+        "verdict": "proved",
+        "evidence": "formal",
+        "method": "exhaustive",
+        "counterexample": false,
+        "noted": false,
+        "errorNoted": false,
+        "ruleOfThree": false,
+        "checkedAll": true
+      }
+    },
+    {
+      "input": {
+        "bug": "none",
+        "kind": "normal",
+        "large": true
+      },
+      "after": {
+        "verdict": "evidenced",
+        "evidence": "empirical",
+        "method": "sampling",
+        "counterexample": false,
+        "noted": false,
+        "errorNoted": false,
+        "ruleOfThree": true,
+        "checkedAll": false
+      }
+    },
+    {
+      "input": {
+        "bug": "none",
+        "kind": "vacuous",
+        "large": false
+      },
+      "after": {
+        "verdict": "vacuous",
+        "evidence": "none",
+        "method": "exhaustive",
+        "counterexample": false,
+        "noted": false,
+        "errorNoted": false,
+        "ruleOfThree": false,
+        "checkedAll": false
+      }
+    },
+    {
+      "input": {
+        "bug": "none",
+        "kind": "vacuous",
+        "large": true
+      },
+      "after": {
+        "verdict": "vacuous",
+        "evidence": "none",
+        "method": "sampling",
+        "counterexample": false,
+        "noted": false,
+        "errorNoted": false,
+        "ruleOfThree": false,
+        "checkedAll": false
+      }
+    },
+    {
+      "input": {
+        "bug": "none",
+        "kind": "weak",
+        "large": false
+      },
+      "after": {
+        "verdict": "weak",
+        "evidence": "none",
+        "method": "exhaustive",
+        "counterexample": false,
+        "noted": false,
+        "errorNoted": false,
+        "ruleOfThree": false,
+        "checkedAll": true
+      }
+    },
+    {
+      "input": {
+        "bug": "none",
+        "kind": "weak",
+        "large": true
+      },
+      "after": {
+        "verdict": "weak",
+        "evidence": "none",
+        "method": "sampling",
+        "counterexample": false,
+        "noted": false,
+        "errorNoted": false,
+        "ruleOfThree": false,
+        "checkedAll": false
+      }
+    },
+    {
+      "input": {
+        "bug": "none",
+        "kind": "erroring",
+        "large": false
+      },
+      "after": {
+        "verdict": "violated",
+        "evidence": "none",
+        "method": "exhaustive",
+        "counterexample": false,
+        "noted": false,
+        "errorNoted": true,
+        "ruleOfThree": false,
+        "checkedAll": false
+      }
+    },
+    {
+      "input": {
+        "bug": "none",
+        "kind": "erroring",
+        "large": true
+      },
+      "after": {
+        "verdict": "violated",
+        "evidence": "none",
+        "method": "sampling",
+        "counterexample": false,
+        "noted": false,
+        "errorNoted": true,
+        "ruleOfThree": false,
+        "checkedAll": false
+      }
+    },
+    {
+      "input": {
+        "bug": "wrong",
+        "kind": "normal",
+        "large": false
+      },
+      "after": {
+        "verdict": "violated",
+        "evidence": "formal",
+        "method": "exhaustive",
+        "counterexample": true,
+        "noted": false,
+        "errorNoted": false,
+        "ruleOfThree": false,
+        "checkedAll": true
+      }
+    },
+    {
+      "input": {
+        "bug": "wrong",
+        "kind": "normal",
+        "large": true
+      },
+      "after": {
+        "verdict": "violated",
+        "evidence": "empirical",
+        "method": "sampling",
+        "counterexample": true,
+        "noted": false,
+        "errorNoted": false,
+        "ruleOfThree": false,
+        "checkedAll": false
+      }
+    },
+    {
+      "input": {
+        "bug": "wrong",
+        "kind": "vacuous",
+        "large": false
+      },
+      "after": {
+        "verdict": "vacuous",
+        "evidence": "none",
+        "method": "exhaustive",
+        "counterexample": false,
+        "noted": false,
+        "errorNoted": false,
+        "ruleOfThree": false,
+        "checkedAll": false
+      }
+    },
+    {
+      "input": {
+        "bug": "wrong",
+        "kind": "vacuous",
+        "large": true
+      },
+      "after": {
+        "verdict": "vacuous",
+        "evidence": "none",
+        "method": "sampling",
+        "counterexample": false,
+        "noted": false,
+        "errorNoted": false,
+        "ruleOfThree": false,
+        "checkedAll": false
+      }
+    },
+    {
+      "input": {
+        "bug": "wrong",
+        "kind": "weak",
+        "large": false
+      },
+      "after": {
+        "verdict": "weak",
+        "evidence": "none",
+        "method": "exhaustive",
+        "counterexample": false,
+        "noted": false,
+        "errorNoted": false,
+        "ruleOfThree": false,
+        "checkedAll": true
+      }
+    },
+    {
+      "input": {
+        "bug": "wrong",
+        "kind": "weak",
+        "large": true
+      },
+      "after": {
+        "verdict": "weak",
+        "evidence": "none",
+        "method": "sampling",
+        "counterexample": false,
+        "noted": false,
+        "errorNoted": false,
+        "ruleOfThree": false,
+        "checkedAll": false
+      }
+    },
+    {
+      "input": {
+        "bug": "wrong",
+        "kind": "erroring",
+        "large": false
+      },
+      "after": {
+        "verdict": "violated",
+        "evidence": "none",
+        "method": "exhaustive",
+        "counterexample": false,
+        "noted": false,
+        "errorNoted": true,
+        "ruleOfThree": false,
+        "checkedAll": false
+      }
+    },
+    {
+      "input": {
+        "bug": "wrong",
+        "kind": "erroring",
+        "large": true
+      },
+      "after": {
+        "verdict": "violated",
+        "evidence": "none",
+        "method": "sampling",
+        "counterexample": false,
+        "noted": false,
+        "errorNoted": true,
+        "ruleOfThree": false,
+        "checkedAll": false
+      }
+    },
+    {
+      "input": {
+        "bug": "throws",
+        "kind": "normal",
+        "large": false
+      },
+      "after": {
+        "verdict": "violated",
+        "evidence": "formal",
+        "method": "exhaustive",
+        "counterexample": true,
+        "noted": false,
+        "errorNoted": false,
+        "ruleOfThree": false,
+        "checkedAll": true
+      }
+    },
+    {
+      "input": {
+        "bug": "throws",
+        "kind": "normal",
+        "large": true
+      },
+      "after": {
+        "verdict": "violated",
+        "evidence": "empirical",
+        "method": "sampling",
+        "counterexample": true,
+        "noted": false,
+        "errorNoted": false,
+        "ruleOfThree": false,
+        "checkedAll": false
+      }
+    },
+    {
+      "input": {
+        "bug": "throws",
+        "kind": "vacuous",
+        "large": false
+      },
+      "after": {
+        "verdict": "vacuous",
+        "evidence": "none",
+        "method": "exhaustive",
+        "counterexample": false,
+        "noted": false,
+        "errorNoted": false,
+        "ruleOfThree": false,
+        "checkedAll": false
+      }
+    },
+    {
+      "input": {
+        "bug": "throws",
+        "kind": "vacuous",
+        "large": true
+      },
+      "after": {
+        "verdict": "vacuous",
+        "evidence": "none",
+        "method": "sampling",
+        "counterexample": false,
+        "noted": false,
+        "errorNoted": false,
+        "ruleOfThree": false,
+        "checkedAll": false
+      }
+    },
+    {
+      "input": {
+        "bug": "throws",
+        "kind": "weak",
+        "large": false
+      },
+      "after": {
+        "verdict": "violated",
+        "evidence": "formal",
+        "method": "exhaustive",
+        "counterexample": true,
+        "noted": false,
+        "errorNoted": false,
+        "ruleOfThree": false,
+        "checkedAll": true
+      }
+    },
+    {
+      "input": {
+        "bug": "throws",
+        "kind": "weak",
+        "large": true
+      },
+      "after": {
+        "verdict": "violated",
+        "evidence": "empirical",
+        "method": "sampling",
+        "counterexample": true,
+        "noted": false,
+        "errorNoted": false,
+        "ruleOfThree": false,
+        "checkedAll": false
+      }
+    },
+    {
+      "input": {
+        "bug": "throws",
+        "kind": "erroring",
+        "large": false
+      },
+      "after": {
+        "verdict": "violated",
+        "evidence": "none",
+        "method": "exhaustive",
+        "counterexample": false,
+        "noted": false,
+        "errorNoted": true,
+        "ruleOfThree": false,
+        "checkedAll": false
+      }
+    },
+    {
+      "input": {
+        "bug": "throws",
+        "kind": "erroring",
+        "large": true
+      },
+      "after": {
+        "verdict": "violated",
+        "evidence": "none",
+        "method": "sampling",
+        "counterexample": false,
+        "noted": false,
+        "errorNoted": true,
+        "ruleOfThree": false,
+        "checkedAll": false
+      }
+    },
+    {
+      "input": {
+        "bug": "out-of-domain",
+        "kind": "normal",
+        "large": false
+      },
+      "after": {
+        "verdict": "violated",
+        "evidence": "formal",
+        "method": "exhaustive",
+        "counterexample": true,
+        "noted": false,
+        "errorNoted": false,
+        "ruleOfThree": false,
+        "checkedAll": true
+      }
+    },
+    {
+      "input": {
+        "bug": "out-of-domain",
+        "kind": "normal",
+        "large": true
+      },
+      "after": {
+        "verdict": "violated",
+        "evidence": "empirical",
+        "method": "sampling",
+        "counterexample": true,
+        "noted": false,
+        "errorNoted": false,
+        "ruleOfThree": false,
+        "checkedAll": false
+      }
+    },
+    {
+      "input": {
+        "bug": "out-of-domain",
+        "kind": "vacuous",
+        "large": false
+      },
+      "after": {
+        "verdict": "vacuous",
+        "evidence": "none",
+        "method": "exhaustive",
+        "counterexample": false,
+        "noted": false,
+        "errorNoted": false,
+        "ruleOfThree": false,
+        "checkedAll": false
+      }
+    },
+    {
+      "input": {
+        "bug": "out-of-domain",
+        "kind": "vacuous",
+        "large": true
+      },
+      "after": {
+        "verdict": "vacuous",
+        "evidence": "none",
+        "method": "sampling",
+        "counterexample": false,
+        "noted": false,
+        "errorNoted": false,
+        "ruleOfThree": false,
+        "checkedAll": false
+      }
+    },
+    {
+      "input": {
+        "bug": "out-of-domain",
+        "kind": "weak",
+        "large": false
+      },
+      "after": {
+        "verdict": "violated",
+        "evidence": "formal",
+        "method": "exhaustive",
+        "counterexample": true,
+        "noted": false,
+        "errorNoted": false,
+        "ruleOfThree": false,
+        "checkedAll": true
+      }
+    },
+    {
+      "input": {
+        "bug": "out-of-domain",
+        "kind": "weak",
+        "large": true
+      },
+      "after": {
+        "verdict": "violated",
+        "evidence": "empirical",
+        "method": "sampling",
+        "counterexample": true,
+        "noted": false,
+        "errorNoted": false,
+        "ruleOfThree": false,
+        "checkedAll": false
+      }
+    },
+    {
+      "input": {
+        "bug": "out-of-domain",
+        "kind": "erroring",
+        "large": false
+      },
+      "after": {
+        "verdict": "violated",
+        "evidence": "none",
+        "method": "exhaustive",
+        "counterexample": false,
+        "noted": false,
+        "errorNoted": true,
+        "ruleOfThree": false,
+        "checkedAll": false
+      }
+    },
+    {
+      "input": {
+        "bug": "out-of-domain",
+        "kind": "erroring",
+        "large": true
+      },
+      "after": {
+        "verdict": "violated",
+        "evidence": "none",
+        "method": "sampling",
+        "counterexample": false,
+        "noted": false,
+        "errorNoted": true,
+        "ruleOfThree": false,
+        "checkedAll": false
+      }
+    }
+  ]
+}

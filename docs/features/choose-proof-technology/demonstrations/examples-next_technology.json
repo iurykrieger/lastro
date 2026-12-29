@@ -1,0 +1,207 @@
+{
+  "model": "next_technology",
+  "subject": "next_technology",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "construct": "decimal",
+        "unsupportedBy": "none"
+      },
+      "after": {
+        "by": "z3",
+        "namesConstruct": false
+      }
+    },
+    {
+      "input": {
+        "construct": "decimal",
+        "unsupportedBy": "z3"
+      },
+      "after": {
+        "by": "cvc5",
+        "namesConstruct": true
+      }
+    },
+    {
+      "input": {
+        "construct": "decimal",
+        "unsupportedBy": "z3-and-cvc5"
+      },
+      "after": {
+        "by": "lean",
+        "namesConstruct": true
+      }
+    },
+    {
+      "input": {
+        "construct": "decimal",
+        "unsupportedBy": "all"
+      },
+      "after": {
+        "by": "samples",
+        "namesConstruct": true
+      }
+    },
+    {
+      "input": {
+        "construct": "div",
+        "unsupportedBy": "none"
+      },
+      "after": {
+        "by": "z3",
+        "namesConstruct": false
+      }
+    },
+    {
+      "input": {
+        "construct": "div",
+        "unsupportedBy": "z3"
+      },
+      "after": {
+        "by": "cvc5",
+        "namesConstruct": true
+      }
+    },
+    {
+      "input": {
+        "construct": "div",
+        "unsupportedBy": "z3-and-cvc5"
+      },
+      "after": {
+        "by": "lean",
+        "namesConstruct": true
+      }
+    },
+    {
+      "input": {
+        "construct": "div",
+        "unsupportedBy": "all"
+      },
+      "after": {
+        "by": "samples",
+        "namesConstruct": true
+      }
+    },
+    {
+      "input": {
+        "construct": "list-item",
+        "unsupportedBy": "none"
+      },
+      "after": {
+        "by": "z3",
+        "namesConstruct": false
+      }
+    },
+    {
+      "input": {
+        "construct": "list-item",
+        "unsupportedBy": "z3"
+      },
+      "after": {
+        "by": "cvc5",
+        "namesConstruct": true
+      }
+    },
+    {
+      "input": {
+        "construct": "list-item",
+        "unsupportedBy": "z3-and-cvc5"
+      },
+      "after": {
+        "by": "lean",
+        "namesConstruct": true
+      }
+    },
+    {
+      "input": {
+        "construct": "list-item",
+        "unsupportedBy": "all"
+      },
+      "after": {
+        "by": "samples",
+        "namesConstruct": true
+      }
+    },
+    {
+      "input": {
+        "construct": "forall",
+        "unsupportedBy": "none"
+      },
+      "after": {
+        "by": "z3",
+        "namesConstruct": false
+      }
+    },
+    {
+      "input": {
+        "construct": "forall",
+        "unsupportedBy": "z3"
+      },
+      "after": {
+        "by": "cvc5",
+        "namesConstruct": true
+      }
+    },
+    {
+      "input": {
+        "construct": "forall",
+        "unsupportedBy": "z3-and-cvc5"
+      },
+      "after": {
+        "by": "lean",
+        "namesConstruct": true
+      }
+    },
+    {
+      "input": {
+        "construct": "forall",
+        "unsupportedBy": "all"
+      },
+      "after": {
+        "by": "samples",
+        "namesConstruct": true
+      }
+    },
+    {
+      "input": {
+        "construct": "exists",
+        "unsupportedBy": "none"
+      },
+      "after": {
+        "by": "z3",
+        "namesConstruct": false
+      }
+    },
+    {
+      "input": {
+        "construct": "exists",
+        "unsupportedBy": "z3"
+      },
+      "after": {
+        "by": "cvc5",
+        "namesConstruct": true
+      }
+    },
+    {
+      "input": {
+        "construct": "exists",
+        "unsupportedBy": "z3-and-cvc5"
+      },
+      "after": {
+        "by": "lean",
+        "namesConstruct": true
+      }
+    },
+    {
+      "input": {
+        "construct": "exists",
+        "unsupportedBy": "all"
+      },
+      "after": {
+        "by": "samples",
+        "namesConstruct": true
+      }
+    }
+  ]
+}

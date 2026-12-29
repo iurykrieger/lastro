@@ -1,0 +1,139 @@
+{
+  "model": "prebuilt_engine",
+  "subject": "prebuilt_engine",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "package": "npm",
+        "platform": "windows"
+      },
+      "after": {
+        "runs": true,
+        "needsRust": false,
+        "namesPlatform": false
+      }
+    },
+    {
+      "input": {
+        "package": "npm",
+        "platform": "linux"
+      },
+      "after": {
+        "runs": true,
+        "needsRust": false,
+        "namesPlatform": false
+      }
+    },
+    {
+      "input": {
+        "package": "npm",
+        "platform": "macos"
+      },
+      "after": {
+        "runs": true,
+        "needsRust": false,
+        "namesPlatform": false
+      }
+    },
+    {
+      "input": {
+        "package": "npm",
+        "platform": "other"
+      },
+      "after": {
+        "runs": false,
+        "needsRust": false,
+        "namesPlatform": true
+      }
+    },
+    {
+      "input": {
+        "package": "nuget",
+        "platform": "windows"
+      },
+      "after": {
+        "runs": true,
+        "needsRust": false,
+        "namesPlatform": false
+      }
+    },
+    {
+      "input": {
+        "package": "nuget",
+        "platform": "linux"
+      },
+      "after": {
+        "runs": true,
+        "needsRust": false,
+        "namesPlatform": false
+      }
+    },
+    {
+      "input": {
+        "package": "nuget",
+        "platform": "macos"
+      },
+      "after": {
+        "runs": true,
+        "needsRust": false,
+        "namesPlatform": false
+      }
+    },
+    {
+      "input": {
+        "package": "nuget",
+        "platform": "other"
+      },
+      "after": {
+        "runs": false,
+        "needsRust": false,
+        "namesPlatform": true
+      }
+    },
+    {
+      "input": {
+        "package": "go",
+        "platform": "windows"
+      },
+      "after": {
+        "runs": true,
+        "needsRust": false,
+        "namesPlatform": false
+      }
+    },
+    {
+      "input": {
+        "package": "go",
+        "platform": "linux"
+      },
+      "after": {
+        "runs": true,
+        "needsRust": false,
+        "namesPlatform": false
+      }
+    },
+    {
+      "input": {
+        "package": "go",
+        "platform": "macos"
+      },
+      "after": {
+        "runs": true,
+        "needsRust": false,
+        "namesPlatform": false
+      }
+    },
+    {
+      "input": {
+        "package": "go",
+        "platform": "other"
+      },
+      "after": {
+        "runs": false,
+        "needsRust": false,
+        "namesPlatform": true
+      }
+    }
+  ]
+}

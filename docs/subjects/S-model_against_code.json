@@ -1,0 +1,5 @@
+{
+  "name": "model_against_code",
+  "module": "./sdks/typescript/subjects/engine.mjs",
+  "export": "modelAgainstCode"
+}

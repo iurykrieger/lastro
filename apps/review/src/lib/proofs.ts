@@ -61,11 +61,14 @@ export interface Payload {
   ok: boolean | undefined;
 }
 
+/** What the code did on the counterexample: its output, or the error it threw. */
+export const happened = (c: { output?: unknown; error?: string }) => (c.error !== undefined ? `threw ${JSON.stringify(c.error)}` : JSON.stringify(c.output));
+
 /** The payloads of a proof: its scenario or driven steps, and the counterexample of a failing run first. */
 export function payloadsOf(pf: ProofEntry, outcome?: ProofOutcome): Payload[] {
   const out: Payload[] = [];
   const ran = outcome && outcome.verdict !== "not-run";
-  if (outcome?.counterexample) out.push({ label: "Counterexample", input: outcome.counterexample.input, expected: "the rule holds", observed: outcome.counterexample.output, ok: false });
+  if (outcome?.counterexample) out.push({ label: "Counterexample", input: outcome.counterexample.input, expected: "the rule holds", observed: outcome.counterexample.error !== undefined ? { error: outcome.counterexample.error } : outcome.counterexample.output, ok: false });
   const c = pf.check;
   if (c.kind === "scenario") out.push({ label: "Scenario", input: c.input, expected: c.expect, observed: ran && outcome.passed ? c.expect : undefined, ok: ran ? outcome.passed : undefined });
   if (c.kind === "driven")

@@ -1,0 +1,7 @@
+{
+  "model": "engine_ui_tests",
+  "fields": {
+    "in.test": "enum[\"one-engine-verdicts\",\"planted-bug-counterexample\"]",
+    "out.passes": "bool"
+  }
+}

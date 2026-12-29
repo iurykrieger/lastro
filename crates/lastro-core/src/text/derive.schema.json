@@ -1,0 +1,185 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "proofs",
+    "decisions"
+  ],
+  "properties": {
+    "proofs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "intent",
+          "feature",
+          "slug",
+          "name",
+          "description",
+          "model",
+          "subject",
+          "kind",
+          "requires",
+          "ensures",
+          "assumptions",
+          "inputJson",
+          "expect",
+          "because",
+          "replaces",
+          "clauseKind",
+          "surfaceJson",
+          "stepsJson",
+          "actionsJson",
+          "tolerance",
+          "lean"
+        ],
+        "properties": {
+          "intent": {
+            "type": "string"
+          },
+          "feature": {
+            "type": "string"
+          },
+          "slug": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "model": {
+            "type": "string"
+          },
+          "subject": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "clause",
+              "scenario",
+              "machine",
+              "driven",
+              "property"
+            ]
+          },
+          "requires": {
+            "type": "string"
+          },
+          "ensures": {
+            "type": "string"
+          },
+          "assumptions": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "inputJson": {
+            "type": "string"
+          },
+          "expect": {
+            "type": "string"
+          },
+          "because": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "replaces": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "clauseKind": {
+            "type": "string",
+            "enum": [
+              "",
+              "invariant",
+              "step",
+              "reach"
+            ]
+          },
+          "surfaceJson": {
+            "type": "string"
+          },
+          "stepsJson": {
+            "type": "string"
+          },
+          "actionsJson": {
+            "type": "string"
+          },
+          "tolerance": {
+            "type": "number"
+          },
+          "lean": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "decisions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "slug",
+          "name",
+          "question",
+          "options",
+          "recommended",
+          "intents",
+          "breaks"
+        ],
+        "properties": {
+          "slug": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "question": {
+            "type": "string"
+          },
+          "options": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "label",
+                "consequence"
+              ],
+              "properties": {
+                "label": {
+                  "type": "string"
+                },
+                "consequence": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "recommended": {
+            "type": "integer"
+          },
+          "intents": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "breaks": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}

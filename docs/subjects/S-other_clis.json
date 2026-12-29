@@ -1,5 +1,0 @@
-{
-  "name": "other_clis",
-  "module": "./sdks/typescript/subjects/ui.mjs",
-  "export": "otherClis"
-}

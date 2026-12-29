@@ -1,0 +1,43 @@
+{
+  "id": "P-init-again-keeps-versioned-files.F-run-pipeline-from-cli",
+  "slug": "init-again-keeps-versioned-files",
+  "name": "Num repositório iniciado, o init não muda arquivos versionados",
+  "description": "Rodar init outra vez só instala ferramentas; os arquivos versionados ficam iguais.",
+  "intent": "P-motor-unico-em-rust.I-06",
+  "model": "install_tools",
+  "subject": "install_tools",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "in.workspace"
+        },
+        {
+          "const": "started"
+        }
+      ]
+    },
+    "ensures": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "out.versionedUnchanged"
+        },
+        {
+          "const": true
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "uma vez por máquina, fora do repositório",
+    "uma vez por máquina, fora do repositório"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

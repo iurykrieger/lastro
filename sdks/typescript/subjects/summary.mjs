@@ -8,7 +8,6 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import * as Lastro from "../dist/src/index.js";
 import { main } from "../dist/src/cli.js";
-import { PROPOSE_SCHEMA, PROPOSE_SYSTEM } from "../dist/src/llm/proposal.js";
 import { openWorkspace } from "../dist/src/workspace.js";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..");
@@ -173,7 +172,7 @@ export function problemExtracted({ answered }) {
     recorded: p.problem?.text === PROBLEM,
     valid: Lastro.isProposalApproved(p),
     hashSame: p.hash === without.hash,
-    asks: PROPOSE_SCHEMA.required.includes("problem") && /^- problem: .*Never describe the solution/m.test(PROPOSE_SYSTEM),
+    asks: Lastro.instructions("propose").schema.required.includes("problem") && /^- problem: .*Never describe the solution/m.test(Lastro.instructions("propose").system),
   };
 }
 

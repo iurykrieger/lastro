@@ -166,6 +166,8 @@ type Model struct {
 	Inputs  Fields `json:"inputs"`
 	Outputs Fields `json:"outputs"`
 	Defs    Defs   `json:"defs,omitempty"`
+	// Defines are the outputs as the model itself defines them, over in.*: what a solver can prove.
+	Defines map[string]Expr `json:"defines,omitempty"`
 }
 
 // Clause is a formal obligation: for all inputs, requires(input) ⇒ ensures(input, output).
@@ -177,6 +179,8 @@ type Clause struct {
 	Ensures     Expr     `json:"ensures"`
 	// Assumes lists the trusted assumptions this clause relies on.
 	Assumes []string `json:"assumes,omitempty"`
+	// Lean is the proof of the clause in Lean 4 (tactics), for when it comes to Lean.
+	Lean string `json:"lean,omitempty"`
 }
 
 func (c Clause) MarshalJSON() ([]byte, error) {
@@ -259,8 +263,11 @@ type Trace struct {
 
 // Counterexample is an input and the output that breaks a clause.
 type Counterexample struct {
-	Input  Env `json:"input"`
+	Input Env `json:"input"`
+	// Output is nil when the code failed.
 	Output Env `json:"output"`
+	// Error is what the code failed with.
+	Error *string `json:"error,omitempty"`
 }
 
 // MutantStats counts the planted bugs a clause rejected.
@@ -274,7 +281,7 @@ type ClauseResult struct {
 	ClauseID string `json:"clauseId"`
 	Verdict  string `json:"verdict"`  // proved | evidenced | violated | vacuous | weak | not-run
 	Evidence string `json:"evidence"` // formal | empirical | trusted | none
-	Method   string `json:"method"`   // exhaustive | sampling | traces | none
+	Method   string `json:"method"`   // exhaustive | z3 | cvc5 | lean | sampling | conflict | traces | none
 	Checked  int    `json:"checked"`
 	// FailureRateUpperBound95 is, for sampling, the upper bound of the failure rate at 95% (rule of three).
 	FailureRateUpperBound95 *float64        `json:"failureRateUpperBound95,omitempty"`
@@ -283,12 +290,20 @@ type ClauseResult struct {
 	TracesChecked           *int            `json:"tracesChecked,omitempty"`
 	TraceViolation          *Trace          `json:"traceViolation,omitempty"`
 	Note                    string          `json:"note,omitempty"`
+	// Tried are the technologies that came before Method and why each did not decide.
+	Tried []Tried `json:"tried,omitempty"`
+}
+
+// Tried is a technology (z3, cvc5, lean) that did not decide, and why.
+type Tried struct {
+	Tool string `json:"tool"`
+	Why  string `json:"why"`
 }
 
 // ScenarioResult is the outcome of one scenario.
 type ScenarioResult struct {
 	ScenarioID string `json:"scenarioId"`
-	Status     string `json:"status"` // passed | failed
+	Status     string `json:"status"` // passed | failed | not-run (the code cannot run on this machine)
 	Output     Env    `json:"output,omitempty"`
 	Error      string `json:"error,omitempty"`
 }
@@ -316,22 +331,46 @@ func (r IntentResult) MarshalJSON() ([]byte, error) {
 // The intent verdicts, in the order the receipt counts them.
 var IntentVerdicts = []string{"proved", "proved-under-assumptions", "evidenced", "violated", "beyond-proof", "gap"}
 
+// InputCoverage is how much of the declared input space the verdicts rest on.
+type InputCoverage struct {
+	// Space is the inputs in the space; nil when it has no limit.
+	Space *float64 `json:"space"`
+	// Cases is the application's test cases among the inputs, when not every input was checked.
+	Cases int `json:"cases,omitempty"`
+	// Rows is the inputs the code answered inside its declared domains.
+	Rows int `json:"rows"`
+	// Complete: every input of the space has one such answer.
+	Complete     bool `json:"complete"`
+	Missing      int  `json:"missing"`
+	FirstMissing Env  `json:"firstMissing,omitempty"`
+	// Failed is the inputs the code failed on, or answered outside its declared domains.
+	Failed           int `json:"failed"`
+	Nondeterministic int `json:"nondeterministic"`
+}
+
 // VerificationReport is the full result of checking a plan against the program.
 type VerificationReport struct {
-	Lastro       string            `json:"lastro"` // "verification-report/v0"
-	ArtifactHash string            `json:"artifactHash"`
-	PlanHash     string            `json:"planHash"`
-	Model        string            `json:"model"`
-	Clauses      []ClauseResult    `json:"clauses"`
-	Scenarios    []ScenarioResult  `json:"scenarios"`
-	Intents      []IntentResult    `json:"intents"`
-	Assumptions  []Assumption      `json:"assumptions"`
-	BeyondProof  []BeyondProofItem `json:"beyondProof"`
-	NotPromised  []string          `json:"notPromised"`
+	Lastro       string `json:"lastro"` // "verification-report/v0"
+	ArtifactHash string `json:"artifactHash"`
+	PlanHash     string `json:"planHash"`
+	Model        string `json:"model"`
+	// Engine decided every verdict: its name and version.
+	Engine   string        `json:"engine"`
+	Coverage InputCoverage `json:"coverage"`
+	// TableDigest is the SHA-256 of the inputs and answers the verdicts rest on.
+	TableDigest string            `json:"tableDigest"`
+	Clauses     []ClauseResult    `json:"clauses"`
+	Scenarios   []ScenarioResult  `json:"scenarios"`
+	Intents     []IntentResult    `json:"intents"`
+	Assumptions []Assumption      `json:"assumptions"`
+	BeyondProof []BeyondProofItem `json:"beyondProof"`
+	NotPromised []string          `json:"notPromised"`
 	// Decisions are the contradictions in the spec, returned to the team.
 	Decisions []DecisionCard `json:"decisions"`
 	Summary   map[string]int `json:"summary"`
-	OK        bool           `json:"ok"`
+	// Setup is why the code cannot run on this machine: nothing was run.
+	Setup *string `json:"setup,omitempty"`
+	OK    bool    `json:"ok"`
 }
 
 func (r VerificationReport) MarshalJSON() ([]byte, error) {

@@ -1,7 +1,7 @@
 /** Shared pieces of the interactive examples: the playground frame, controls, and clause rows. */
 import { useState, type ReactNode } from "react";
 import { CheckCircle2, Cpu, FlaskConical, Loader2, XCircle } from "lucide-react";
-import { show, type Clause, type ClauseResult, type RustClauseProof } from "@lastro/sdk";
+import { show, type Clause, type ClauseResult } from "@lastro/sdk";
 import { Badge } from "@lastro/ui/components/ui/badge";
 import { ToggleGroup, ToggleGroupItem } from "@lastro/ui/components/ui/toggle-group";
 import { Switch } from "@lastro/ui/components/ui/switch";
@@ -90,13 +90,12 @@ export const formal = (c: Clause) => `${c.requires ? `${show(c.requires)}  ⇒  
 
 export const json = (v: unknown) => JSON.stringify(v).replace(/,"/g, ', "').replace(/":/g, '": ');
 
-/** One row per clause: what it says, its LSL, and each engine's verdict. */
-export function ClauseRows({ clauses, results, rust, extra }: { clauses: Clause[]; results?: ClauseResult[]; rust?: RustClauseProof[] | null; extra?: (c: Clause) => ReactNode }) {
+/** One row per clause: what it says, its LSL, and its verdict. */
+export function ClauseRows({ clauses, results, extra }: { clauses: Clause[]; results?: ClauseResult[]; extra?: (c: Clause) => ReactNode }) {
   return (
     <ul className="divide-y rounded-lg border" aria-label="Clauses">
       {clauses.map((c) => {
         const r = results?.find((x) => x.clauseId === c.id);
-        const rr = rust?.find((x) => x.clauseId === c.id);
         return (
           <li key={c.id} data-clause={c.id} data-verdict={r?.verdict ?? ""} className="flex flex-col gap-2 p-3 sm:flex-row sm:items-start">
             <div className="min-w-0 flex-1">
@@ -108,7 +107,7 @@ export function ClauseRows({ clauses, results, rust, extra }: { clauses: Clause[
               <p className="mt-1 break-words font-mono text-[11.5px] leading-5 text-muted-foreground">{formal(c)}</p>
               {r?.counterexample && (
                 <p className="mt-1.5 break-words rounded bg-fail-soft px-2 py-1 font-mono text-[11.5px] leading-5 text-fail" data-testid="counterexample">
-                  {r.method === "traces" ? "trace" : "counterexample"}: {json(r.counterexample.input)} → {json(r.counterexample.output)}
+                  {r.method === "traces" ? "trace" : "counterexample"}: {json(r.counterexample.input)} → {r.counterexample.error !== undefined ? `threw ${json(r.counterexample.error)}` : json(r.counterexample.output)}
                 </p>
               )}
               {r?.traceViolation && !r.counterexample && (
@@ -121,11 +120,6 @@ export function ClauseRows({ clauses, results, rust, extra }: { clauses: Clause[
             {results && (
               <div className="flex shrink-0 flex-wrap items-center gap-1.5 sm:flex-col sm:items-end">
                 {r ? <ClauseVerdictBadge verdict={r.verdict} /> : null}
-                {rr && (
-                  <span className="font-mono text-[10.5px] text-muted-foreground" title="The Rust prover's verdict">
-                    rust: {rr.verdict}
-                  </span>
-                )}
               </div>
             )}
           </li>
@@ -135,7 +129,7 @@ export function ClauseRows({ clauses, results, rust, extra }: { clauses: Clause[
   );
 }
 
-/** "Both engines agree", or why only one ran. */
+/** What decided the verdicts, and how much of the input space they rest on. */
 export function Engines({ run, busy }: { run: Run | null; busy: boolean }) {
   if (!run)
     return (
@@ -147,20 +141,17 @@ export function Engines({ run, busy }: { run: Run | null; busy: boolean }) {
     <p data-testid="engines" className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
       <span className="inline-flex items-center gap-1.5">
         <Cpu className="h-3.5 w-3.5" />
-        TypeScript engine
-        {run.rust ? " + Rust prover (WASM)" : ""}
+        {run.report.engine} (Rust, WASM)
       </span>
-      {run.agree === true && (
+      {run.report.coverage.complete ? (
         <span className="inline-flex items-center gap-1 text-proved">
-          <CheckCircle2 className="h-3.5 w-3.5" /> both engines agree on every clause
+          <CheckCircle2 className="h-3.5 w-3.5" /> covered all {run.report.coverage.rows.toLocaleString("en-US")} inputs
+        </span>
+      ) : (
+        <span>
+          ran {run.report.coverage.rows.toLocaleString("en-US")} of {(run.report.coverage.space ?? Infinity).toLocaleString("en-US")} inputs
         </span>
       )}
-      {run.agree === false && (
-        <span className="inline-flex items-center gap-1 text-fail">
-          <XCircle className="h-3.5 w-3.5" /> the engines disagree
-        </span>
-      )}
-      {run.agree === null && <span>the Rust prover only runs on spaces of up to 100,000 inputs</span>}
       <span>{Math.max(1, Math.round(run.ms))} ms</span>
       {busy && <Loader2 className="h-3.5 w-3.5 animate-spin" aria-label="Proving" />}
     </p>
@@ -172,9 +163,9 @@ const TONE = { fail: "bg-fail-soft text-fail", evidence: "bg-evidence-soft text-
 /** The headline: proved, or which clauses fail. */
 export function Outcome({ run }: { run: Run | null }) {
   if (!run) return null;
-  const failed = run.ts.clauses.filter((c) => c.verdict === "violated").map((c) => c.clauseId);
-  const soft = run.ts.clauses.filter((c) => c.verdict === "vacuous" || c.verdict === "weak").map((c) => c.clauseId);
-  const sampled = run.ts.clauses.some((c) => c.verdict === "evidenced");
+  const failed = run.report.clauses.filter((c) => c.verdict === "violated").map((c) => c.clauseId);
+  const soft = run.report.clauses.filter((c) => c.verdict === "vacuous" || c.verdict === "weak").map((c) => c.clauseId);
+  const sampled = run.report.clauses.some((c) => c.verdict === "evidenced");
   const [tone, text] = failed.length
     ? (["fail", `Not proved: ${failed.join(", ")} ${failed.length === 1 ? "fails" : "fail"}`] as const)
     : soft.length

@@ -1,0 +1,11 @@
+{
+  "model": "ui_without_node",
+  "fields": {
+    "in.node": "bool",
+    "in.package": "enum[\"npm\",\"nuget\",\"go\"]",
+    "in.running": "bool",
+    "out.returns": "bool",
+    "out.reused": "bool",
+    "out.serves": "bool"
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "name": "code_runner",
+  "inputs": {
+    "language": {
+      "type": "enum",
+      "values": [
+        "typescript",
+        "dotnet",
+        "go",
+        "process",
+        "table"
+      ]
+    },
+    "row": {
+      "type": "enum",
+      "values": [
+        "answers",
+        "throws",
+        "absent"
+      ]
+    }
+  },
+  "outputs": {
+    "answered": {
+      "type": "bool"
+    },
+    "error": {
+      "type": "bool"
+    }
+  }
+}

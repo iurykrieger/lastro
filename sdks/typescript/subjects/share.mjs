@@ -1,18 +1,16 @@
 // The review in the chat (P-review-from-the-chat) as subjects Lastro can prove: the real document, links and summaries
-// (dist/src/share.js) and the real CLIs, on throwaway workspaces. The browser is a stand-in: what it draws is tested
+// and the real CLIs, on throwaway workspaces. A picture stands for what the browser draws, which is tested
 // in apps/review/e2e/share.spec.ts. The models are in docs/models/.
 import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { execFileSync } from "node:child_process";
-import { createServer } from "node:net";
 import { tmpdir } from "node:os";
 import { dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 import { main } from "../dist/src/cli.js";
 import { proposalFromExtraction, reviewProposal } from "../dist/src/index.js";
-import { shareBase, shareDocument as writeShare } from "../dist/src/share.js";
-import { serveHub } from "../dist/src/ui/hub.js";
-import { createReviewApi, serveReview, uiFile } from "../dist/src/ui/server.js";
-import { openWorkspace } from "../dist/src/workspace.js";
+import { native } from "../dist/src/tools.js";
+import { createReviewApi, openWorkspace, shareBase, shareDocument as writeShare } from "../dist/src/workspace.js";
+import { freePort, onlyLoopback, serve } from "./server.mjs";
 import { otherCli } from "./toolchain.mjs";
 
 const REPO = fileURLToPath(new URL("../../..", import.meta.url));
@@ -71,8 +69,9 @@ export async function shareDocument({ kind, browser, state }) {
     const demo = { intent: ids[0], kind, title: "How it looks", status: "built", before: files("before"), after: files("after"), rows: [], steps: [], reason: "" };
     // A failed one of the same intent gives nothing.
     ws.writeDemonstrationSet(p, { proposal: P, demonstrations: [demo, { ...demo, status: "failed", before: [], after: [], reason: "no" }] });
-    const open = async () => ({ draw: async (_n, out) => (writeFileSync(out, "png"), true), close: async () => {} });
-    const made = await writeShare(ws, p, LOCAL, browser ? open : undefined);
+    const picture = join(root, "drawn.png");
+    writeFileSync(picture, "png");
+    const made = browser ? native("shareDocument", dir, p, LOCAL, undefined, picture) : writeShare(ws, p, LOCAL);
     const text = read(root, made);
     const own = sectionOf(text, 1);
     const [, shown = ""] = own.match(/<details>\n<summary>How it looks<\/summary>\n([\s\S]*?)\n<\/details>/) ?? [];
@@ -97,8 +96,8 @@ export async function shareDocumentState({ proof, decision, replaces }) {
     if (!decision) q.decisions[0].chosen = 1;
     if (replaces) q.intents[0].replaces = [{ proof: "P-old-fee.F-charge", reason: "" }];
     if (proof !== "none") q.proofs = [{ id: "P-it-is-free.F-charge", slug: "it-is-free", name: "It is free", description: "", intent: ids[0], feature: "F-charge", model: "m", subject: "m", check: {}, status: proof === "derived" ? "pending" : proof }];
-    await writeShare(ws, q, LOCAL);
-    const made = await writeShare(ws, q, LOCAL);
+    writeShare(ws, q, LOCAL);
+    const made = writeShare(ws, q, LOCAL);
     const text = read(root, made);
     const own = sectionOf(text, 1);
     const said = own.match(/^- (\S+) It is free(.*)$/m);
@@ -113,15 +112,6 @@ export async function shareDocumentState({ proof, decision, replaces }) {
   });
 }
 
-const freePort = () =>
-  new Promise((ok) => {
-    const s = createServer();
-    s.listen(0, "127.0.0.1", () => {
-      const { port } = s.address();
-      s.close(() => ok(port));
-    });
-  });
-
 // I-02: the link the real command gives, from the persistent server or the one `lastro ui` records, and the address
 // this machine configures.
 export async function shareLinks({ server, address, item }) {
@@ -135,12 +125,8 @@ export async function shareLinks({ server, address, item }) {
     if (address === "none") delete process.env.LASTRO_REVIEW_URL;
     else process.env.LASTRO_REVIEW_URL = address === "origin" ? "https://pc.example.test" : "https://pc.example.test/lastro/";
     if (server === "hub") for (const a of [["init", "-q"], ["-c", "user.name=t", "-c", "user.email=t@example.com", "commit", "-q", "--allow-empty", "-m", "start"]]) execFileSync("git", ["-C", root, ...a], { stdio: "ignore" });
-    const s = server === "hub" ? await serveHub({ root, port, app }) : await serveReview({ dir, app, idleMs: 0 });
+    const s = await serve(server === "hub" ? { hub: true, dir, port } : { dir });
     try {
-      if (server === "ui") {
-        mkdirSync(join(dir, "plugin"), { recursive: true });
-        writeFileSync(uiFile(dir), JSON.stringify({ url: "", port: s.port, pid: process.pid, dir, startedAt: "" }));
-      }
       process.env.LASTRO_CHROME = "none";
       const r = await main(["share", P, "--dir", dir]);
       const text = read(root, r.body);
@@ -155,7 +141,7 @@ export async function shareLinks({ server, address, item }) {
         opensItem: served && u.hash === `#/proposals/${P}${item === "intent" ? "/features/F-charge/I-02" : ""}`,
         outside: u.origin === "https://pc.example.test" && u.pathname.startsWith("/lastro/") === (address === "path"),
         warns: r.body.link.onlyThisComputer && text.split("only on this computer").length === 2 && text.indexOf("only on this computer") < text.indexOf("## Intents"),
-        loopback: s.server.address().address === "127.0.0.1",
+        loopback: await onlyLoopback(s.port),
       };
     } finally {
       await s.close();
@@ -174,10 +160,8 @@ export async function shareSummary({ status, features, unexpected }) {
     ws.writeProposal(q);
     process.env.LASTRO_REVIEW_APP = dir;
     writeFileSync(join(dir, "index.html"), "<!doctype html>");
-    const s = await serveReview({ dir, app: dir, idleMs: 0 });
+    const s = await serve({ dir });
     try {
-      mkdirSync(join(dir, "plugin"), { recursive: true });
-      writeFileSync(uiFile(dir), JSON.stringify({ url: "", port: s.port, pid: process.pid, dir, startedAt: "" }));
       process.env.LASTRO_HUB_PORT = String(await freePort());
       const r = await main(["share", P, "--intents", `I-01,${it.id}`, "--dir", dir]);
       const [c] = r.body.intents;

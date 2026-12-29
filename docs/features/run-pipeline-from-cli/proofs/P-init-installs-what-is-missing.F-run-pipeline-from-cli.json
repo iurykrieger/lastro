@@ -1,0 +1,128 @@
+{
+  "id": "P-init-installs-what-is-missing.F-run-pipeline-from-cli",
+  "slug": "init-installs-what-is-missing",
+  "name": "O init instala só o que falta",
+  "description": "Depois do init as três ferramentas estão na máquina, fora do repositório, e só o que faltava foi baixado.",
+  "intent": "P-motor-unico-em-rust.I-06",
+  "model": "install_tools",
+  "subject": "install_tools",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "in.download"
+        },
+        {
+          "const": "ok"
+        }
+      ]
+    },
+    "ensures": {
+      "op": "and",
+      "args": [
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "out.exit"
+            },
+            {
+              "const": 0
+            }
+          ]
+        },
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "out.installedAll"
+            },
+            {
+              "const": true
+            }
+          ]
+        },
+        {
+          "op": "iff",
+          "args": [
+            {
+              "op": "eq",
+              "args": [
+                {
+                  "var": "out.downloads"
+                },
+                {
+                  "const": 0
+                }
+              ]
+            },
+            {
+              "op": "eq",
+              "args": [
+                {
+                  "var": "in.have"
+                },
+                {
+                  "const": "all"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "op": "iff",
+          "args": [
+            {
+              "op": "eq",
+              "args": [
+                {
+                  "var": "out.downloads"
+                },
+                {
+                  "const": 3
+                }
+              ]
+            },
+            {
+              "op": "eq",
+              "args": [
+                {
+                  "var": "in.have"
+                },
+                {
+                  "const": "none"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "out.insideRepository"
+            },
+            {
+              "const": false
+            }
+          ]
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "lastro init baixa e instala o Z3, o cvc5 e o Lean 4",
+    "lastro init baixa e instala o Z3, o cvc5 e o Lean 4",
+    "lastro init baixa e instala o Z3, o cvc5 e o Lean 4",
+    "uma vez por máquina",
+    "uma vez por máquina",
+    "fora do repositório"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

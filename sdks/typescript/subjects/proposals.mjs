@@ -1,7 +1,13 @@
 // The decision cores of proposal/v1 as subjects Lastro can prove: each export takes a model's inputs and runs the real
 // SDK (dist/, so build it first with `npm run build -w lastro`) to produce the model's outputs. The models are in
 // .lastro/models/; the proofs of P-001 name them and these subjects.
+import { mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import * as Lastro from "../dist/src/index.js";
+import { main } from "../dist/src/cli.js";
+import { openWorkspace } from "../dist/src/workspace.js";
+import { holdsText } from "./toolchain.mjs";
 
 const PROSE = "Add the shipping rule. Change the checkout. Remove the coupons.";
 const proofOf = (id, feature, ensures = { op: "eq", args: [{ var: "out.y" }, { const: true }] }) => ({
@@ -265,22 +271,26 @@ export function reextractionRequest({ reextract, anyReviewed }) {
   const user = Lastro.proposeUserPrompt(PROSE, [], reextract ? previous : undefined);
   return {
     listsReviewed: user.includes("<reviewed-intents>") && user.includes("The change happens."),
-    asksVerbatim: user.startsWith(Lastro.REVIEWED_INTENTS_RULE) && Lastro.REVIEWED_INTENTS_RULE.includes("word for word"),
+    asksVerbatim: /^<reviewed-intents> .*word for word/.test(user),
     asBefore: user === Lastro.proposeUserPrompt(PROSE, []),
   };
 }
 
-// P-011.I-07, I-08: lastro status lists the previous wording, and the Go and .NET SDKs carry the same rule text.
-import { readFileSync as readFileSyncP011 } from "node:fs";
+// P-011.I-07, I-08: lastro status lists the previous wording, and the Go and .NET SDKs keep no copy of the rule the engine gives.
 export async function previousEverywhere({ hasPrevious }) {
-  const { summary } = await import("../dist/src/cli.js");
   const out = (description) => extraction([intentOut({ slug: "rule", description })], [{ slug: "new-rule", change: "add", name: "Rule", after: "The rule." }]);
   const previous = Lastro.reviewProposal(extract([], out("The rule applies.")), "bruno").approveAll().done();
   const next = Lastro.carryProposalReview(previous, extract([], out(hasPrevious ? "The rule applies on weekdays." : "The rule applies.")));
-  const listed = summary(next, []).intents[0].previous;
-  const root = new URL("../../../", import.meta.url);
-  const rule = JSON.stringify(Lastro.REVIEWED_INTENTS_RULE);
-  const go = readFileSyncP011(new URL("sdks/go/prompts.go", root), "utf8").includes(`ReviewedIntentsRule = ${rule}`);
-  const dotnet = readFileSyncP011(new URL("sdks/dotnet/src/Lastro/ProposalPrompts.g.cs", root), "utf8").includes(`ReviewedIntentsRule = ${rule};`);
-  return { listed: listed?.description === "The rule applies.", sameRuleEverywhere: go && dotnet };
+  const root = mkdtempSync(join(tmpdir(), "lastro-previous-"));
+  let listed;
+  try {
+    const dir = join(root, ".lastro");
+    await main(["init", "--dir", dir]);
+    openWorkspace(dir).writeProposal(next);
+    listed = (await main(["status", next.id, "--dir", dir])).body.intents?.[0].previous;
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+  const [rule] = Lastro.proposeUserPrompt(PROSE, [], previous).split("\n");
+  return { listed: listed?.description === "The rule applies.", sameRuleEverywhere: ["typescript", "go", "dotnet"].every((sdk) => !holdsText(sdk, rule.slice(0, 80))) };
 }

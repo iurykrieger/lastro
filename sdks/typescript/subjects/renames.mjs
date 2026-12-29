@@ -4,7 +4,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import * as Lastro from "../dist/src/index.js";
-import { PROPOSE_SYSTEM } from "../dist/src/llm/proposal.js";
+import { asked, holdsText } from "./toolchain.mjs";
 
 const REPO = fileURLToPath(new URL("../../../", import.meta.url));
 const read = (p) => (existsSync(join(REPO, p)) ? readFileSync(join(REPO, p), "utf8") : "");
@@ -52,13 +52,13 @@ const gateRestored = () => {
 // I-01, I-03, I-05, I-06: the rule reaches the prompt, Go, .NET, the CLI and the review app, and the gate's name is back.
 export function renameChecks({ check }) {
   const holds = {
-    "prompt-keeps-name": () => PROPOSE_SYSTEM.includes(RULE),
-    "go-prompt-generated": () => read("sdks/go/prompts.go").includes(RULE),
-    "dotnet-prompt-generated": () => read("sdks/dotnet/src/Lastro/ProposalPrompts.g.cs").includes(RULE),
+    "prompt-keeps-name": () => asked("propose").includes(RULE),
+    "go-prompt-generated": () => asked("propose").includes(RULE) && !holdsText("go", RULE),
+    "dotnet-prompt-generated": () => asked("propose").includes(RULE) && !holdsText("dotnet", RULE),
     "go-tracks-rename": () => /RenamedFrom\s+string\s+`json:"renamedFrom,omitempty"`/.test(read("sdks/go/proposal.go")) && read("sdks/go/proposal_test.go").includes("RenamedFrom"),
     "dotnet-tracks-rename": () => read("sdks/dotnet/src/Lastro/Proposals.cs").includes("RenamedFrom") && read("sdks/dotnet/tests/Lastro.Tests/CoreTests.cs").includes("RenamedFrom"),
     "old-hash-unchanged": () => !("renamedFrom" in extract("modify", CURRENT).features[0]),
-    "cli-shows-rename": () => read("sdks/typescript/src/cli.ts").includes("renamedFrom: c.renamedFrom"),
+    "cli-shows-rename": () => /"renamedFrom"/.test(read("crates/lastro-core/src/host/cli.rs")),
     "ui-shows-rename": () => read("apps/review/src/components/ChangesTab.tsx").includes("renamedFrom"),
     "ui-e2e-test": () => read("apps/review/e2e/review.spec.ts").includes("renamedFrom"),
     "gate-name-restored": gateRestored,

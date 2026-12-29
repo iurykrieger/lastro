@@ -1,0 +1,17 @@
+{
+  "name": "lsl_unchanged",
+  "inputs": {
+    "part": {
+      "type": "enum",
+      "values": [
+        "hashes",
+        "verdicts"
+      ]
+    }
+  },
+  "outputs": {
+    "same": {
+      "type": "bool"
+    }
+  }
+}

@@ -312,8 +312,6 @@ export const PT_BR: Record<string, string> = {
   "all passed": "todas passaram",
   failures: "falhas",
   "+ uncommitted changes": "+ mudanças sem commit",
-  "both engines agree": "os dois motores concordam",
-  "engines disagree": "os motores discordam",
   "No proof changed state.": "Nenhuma prova mudou de estado.",
   Outcomes: "Resultados",
   "Click a cell, a proof or an outcome to see what it checks and what came back in this run.": "Clique numa célula, prova ou resultado para ver o que ela checa e o que voltou nesta execução.",

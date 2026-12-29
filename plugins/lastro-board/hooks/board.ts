@@ -213,7 +213,7 @@ function setVerdict(rows: Map<string, ProofRow>, r: Json) {
   const row = rows.get(r.proof)
   if (!row) return
   row.status = r.verdict
-  row.counterexample = r.counterexample ? `${json(r.counterexample.input)} → ${json(r.counterexample.output)}` : undefined
+  row.counterexample = r.counterexample ? `${json(r.counterexample.input)} → ${r.counterexample.error !== undefined ? `threw ${json(r.counterexample.error)}` : json(r.counterexample.output)}` : undefined
 }
 
 export const isPassing = (row: ProofRow) => PASSING.has(row.status)

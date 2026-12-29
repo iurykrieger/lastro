@@ -1,15 +1,14 @@
 # Lastro for .NET
 
 The .NET SDK for Lastro: prose → reviewed intents → derived proofs → a deterministic check of the code
-against them. It is a port of the TypeScript SDK in [`sdks/typescript`](../typescript), not a wrapper around it, and the
+against them. It does the same as the TypeScript SDK in [`sdks/typescript`](../typescript), and the
 two agree byte for byte where it matters:
 
 - the same wire format (camelCase JSON, kebab-case enums), so a `.lastro/` workspace written by one CLI is
   read and continued by the other;
 - the same canonical JSON and SHA-256 hashes, so an artifact approved by one SDK is intact for the other and a
   plan has the same hash in both;
-- the same verdicts, receipts and seeded sampling (mulberry32), checked by the test suite against the
-  TypeScript engine and the Rust prover;
+- the same verdicts, because both ask the same engine (`crates/lastro-core`, in Rust), and the same receipts;
 - the same LLM prompts and schemas, so a `--llm handoff` request has the same id in both CLIs.
 
 Lastro's only AI steps are intent extraction and proof derivation. It never writes the implementation: any
@@ -20,7 +19,7 @@ coding agent or person does, and `ProveAsync` judges it.
 | `src/Lastro` | The SDK (`Lastro` package). No dependencies beyond the .NET 8 base library. |
 | `src/Lastro.Claude` | Claude transport for the AI steps, over the official Anthropic C# SDK (`Lastro.Claude` package). |
 | `src/Lastro.Cli` | The `lastro` command line, as a .NET tool. Same commands and workspace as the TypeScript CLI. |
-| `tests/Lastro.Tests` | xUnit tests, including the cross-checks with the TypeScript SDK and the Rust prover. |
+| `tests/Lastro.Tests` | xUnit tests, including the comparisons with the TypeScript SDK. |
 
 ## Library
 
@@ -33,7 +32,6 @@ var lastro = new LastroClient(new LastroOptions
     Model = model,                        // inputs, outputs and defs of the decision core
     Ask = ClaudeAsk.Create(),             // or any AskJson transport, or a custom Extractor/Deriver
     RequiredApprovals = 2,                // your team's policy; default 1
-    Rust = RustProver.Locate(),           // optional independent prover (lastro-prove)
 });
 
 var intents = await lastro.PlanAsync(prose);                                  // AI: extract reviewable intents
@@ -45,7 +43,7 @@ var spec = await lastro.SpecAsync(intents);            // AI: derive clauses; th
 if (!spec.Ok) intents = lastro.ReturnDecisions(spec);  // contradictions come back as decisions;
                                                        // each answer becomes an intent to approve
 
-var proof = await lastro.ProveAsync(spec, input => DecideLogin(input)); // every input, plus the Rust prover if given
+var proof = await lastro.ProveAsync(spec, input => DecideLogin(input)); // the engine tries every input
 proof.Ok;                                              // gate a merge on it
 proof.Receipt;                                         // Markdown for the pull request
 Feedback.AgentFeedback(proof);                         // failures with counterexamples, for the coding agent
@@ -58,13 +56,20 @@ var p = await Proposals.ExtractAsync(ask, new ProposeInput("P-001", prose, "ana"
 p = Proposals.Review(p, "ana").Answer("D1", 1).ApproveAll().Done();
 p = Proposals.Approve(p, features);                                      // bound to the features' baseline
 p = await Proposals.DeriveAsync(ask, p, features, new ProofSetup(models, ["shipping_fee"]));
-var (proved, run) = await Proposals.ProveAsync(p, features, new RunOptions(subjects, models, RustProver.Locate()));
+var (proved, run) = await Proposals.ProveAsync(p, features, new RunOptions(subjects, models));
 var applied = Proposals.Apply(proved, features);                         // the features after the change
 ```
 
 The building blocks are public too: `Artifacts` (create, review, approve, carry a review over), `Plans`
 (validation), `Engine` (verify, explain a run, consistency), `Lsl` and `L` (the spec language), `D` and
-`Domains`, `Receipt`, `LlmPrompts` and `RustProver`.
+`Domains`, `Receipt`, `LlmPrompts` and `EngineProcess`.
+
+The SDK is a thin layer over the engine, the `lastro` program in Rust: `$LASTRO_PROGRAM`, then the one the package brings
+for the platform, then the `target/` of a Cargo workspace above the app's directory. Without it every call stops with an
+`EngineException` that says why.
+
+In your own tests, `Proposals.CheckProofAsync("F-charge-shipping", Fee)` checks a proof, or all of a feature's, and throws
+with the counterexample; `VerifyOptions.Cases` gives it the test cases you already have.
 
 ## CLI
 
@@ -96,14 +101,13 @@ and reuse the pairs in which nothing changed when the subject names its `sources
 ## Development
 
 ```sh
-cargo build --release -p lastro-core          # lastro-prove, for the Rust cross-check
-npm install && npx tsc -p sdks/typescript        # the TypeScript SDK, for the TS cross-check
+cargo build --release -p lastro-core          # lastro, the engine and the CLI
+npm install && npx tsc -p sdks/typescript        # the TypeScript SDK, to compare with
 dotnet test sdks/dotnet
 ```
 
-Without node or `lastro-prove`, the cross-check tests are skipped. CI sets `LASTRO_REQUIRE_CROSSCHECK=1`,
+The tests need the `lastro` program. Without node, the ones that compare with the TypeScript SDK are skipped. CI sets `LASTRO_REQUIRE_CROSSCHECK=1`,
 which turns a skip into a failure.
 
-The prompts in `src/Lastro/LlmPrompts.cs` follow `sdks/typescript/src/llm/llm.ts`, and `src/Lastro/ProposalPrompts.g.cs` is
-generated from `sdks/typescript/src/llm/proposal.ts` (`npm run build -w lastro && node sdks/dotnet/tools/gen-prompts.mjs`).
-When you change a prompt or schema in one SDK, change it in the other: the handoff tests fail until they match.
+Verdicts, prompts, hashes and commands live in `crates/lastro-core`; here are only the types, the calls and the code that runs
+your function.

@@ -1,0 +1,9 @@
+{
+  "model": "list_domain",
+  "fields": {
+    "in.items": "enum[\"bool\",\"int-0-2\",\"decimal\"]",
+    "in.max": "enum[\"0\",\"1\",\"2\",\"none\"]",
+    "out.finite": "bool",
+    "out.size": "int[-1..13]"
+  }
+}

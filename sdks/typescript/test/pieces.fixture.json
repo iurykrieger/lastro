@@ -1,0 +1,1336 @@
+{
+ "about": "What subjects/pieces.mjs, TestPieces (Go) and PiecesTests (.NET) make with their SDK, and what comes out: the same in the three.",
+ "prose": "Return the input unchanged.",
+ "policy": {
+  "approvals": 1,
+  "submitterCanApprove": true
+ },
+ "model": {
+  "name": "echo",
+  "inputs": {
+   "x": {
+    "type": "int",
+    "min": 0,
+    "max": 9
+   }
+  },
+  "outputs": {
+   "y": {
+    "type": "int",
+    "min": 0,
+    "max": 9
+   }
+  }
+ },
+ "extraction": {
+  "name": "Echo",
+  "slug": "echo",
+  "problem": "Nothing echoes.",
+  "description": "The code echoes its input.",
+  "decisions": [],
+  "notPromised": [],
+  "intents": [
+   {
+    "slug": "echo-input",
+    "name": "Echo the input",
+    "description": "y is always x.",
+    "change": "add",
+    "feature": "echo",
+    "affects": [
+     {
+      "feature": "echo",
+      "change": "add",
+      "replaces": []
+     }
+    ],
+    "provability": "formal",
+    "beyondProofReason": "none",
+    "quote": "Return the input unchanged.",
+    "replaces": [],
+    "kinds": [
+     "logic"
+    ],
+    "views": []
+   }
+  ],
+  "features": [
+   {
+    "slug": "echo",
+    "change": "add",
+    "name": "Echo",
+    "after": "The code returns its input unchanged."
+   }
+  ]
+ },
+ "derivation": {
+  "decisions": [],
+  "proofs": [
+   {
+    "intent": "P-echo.I-01",
+    "feature": "F-echo",
+    "slug": "same",
+    "name": "Same",
+    "description": "y is x.",
+    "model": "echo",
+    "subject": "echo",
+    "kind": "clause",
+    "requires": "",
+    "ensures": "{\"op\":\"eq\",\"args\":[{\"var\":\"out.y\"},{\"var\":\"in.x\"}]}",
+    "assumptions": [],
+    "inputJson": "",
+    "expect": "",
+    "because": [
+     "y is always x"
+    ],
+    "replaces": [],
+    "clauseKind": "",
+    "surfaceJson": "",
+    "stepsJson": "",
+    "actionsJson": "",
+    "tolerance": 0
+   }
+  ]
+ },
+ "report": {
+  "lastro": "verification-report/v0",
+  "artifactHash": "sha256:2a2e62e404c892de91c9f076f41089504e10a405201db1b29a401da52dd71a8f",
+  "planHash": "sha256:cc221d2b750d382217fb05d7746b05a9089e4f7a8ae18b4cf37fe76c6e338d85",
+  "engine": "lastro-core 0.1.0",
+  "model": "echo",
+  "coverage": {
+   "space": 10,
+   "rows": 10,
+   "complete": true,
+   "missing": 0,
+   "failed": 0,
+   "nondeterministic": 0
+  },
+  "tableDigest": "sha256:837055bfceb2516b34ea19ea59f0c2d5b60a2c10bb2587fbd1018d7d18863553",
+  "clauses": [
+   {
+    "clauseId": "C1",
+    "verdict": "proved",
+    "evidence": "formal",
+    "method": "exhaustive",
+    "checked": 10,
+    "mutants": {
+     "total": 12,
+     "killed": 12
+    }
+   }
+  ],
+  "scenarios": [],
+  "intents": [
+   {
+    "intentId": "I1",
+    "statement": "y is x",
+    "verdict": "proved",
+    "evidence": [
+     "formal"
+    ],
+    "clauses": [
+     "C1"
+    ],
+    "assumptions": [],
+    "scenarios": [],
+    "confidence": 1,
+    "notes": []
+   }
+  ],
+  "decisions": [],
+  "summary": {
+   "beyond-proof": 0,
+   "evidenced": 0,
+   "gap": 0,
+   "proved": 1,
+   "proved-under-assumptions": 0,
+   "violated": 0
+  },
+  "ok": true,
+  "assumptions": [],
+  "beyondProof": [],
+  "notPromised": []
+ },
+ "yaml": "language: pt-BR\nreview:\n  approvals: 2\nproofs:\n  enforcement: warn\nother: 1\n",
+ "proof": {
+  "id": "P-same.F-echo",
+  "model": "echo",
+  "check": {
+   "kind": "clause",
+   "ensures": {
+    "op": "eq",
+    "args": [
+     {
+      "var": "out.y"
+     },
+     {
+      "var": "in.x"
+     }
+    ]
+   },
+   "assumptions": []
+  },
+  "because": [
+   "y is always x"
+  ]
+ },
+ "constructs": {
+  "div": {
+   "model": {
+    "name": "lsl",
+    "inputs": {
+     "x": {
+      "type": "int",
+      "min": 0,
+      "max": 1000000
+     }
+    },
+    "outputs": {
+     "y": {
+      "type": "int"
+     }
+    },
+    "defines": {
+     "y": {
+      "op": "div",
+      "args": [
+       {
+        "var": "in.x"
+       },
+       {
+        "const": 7
+       }
+      ]
+     }
+    }
+   },
+   "check": {
+    "kind": "clause",
+    "ensures": {
+     "op": "eq",
+     "args": [
+      {
+       "var": "out.y"
+      },
+      {
+       "op": "div",
+       "args": [
+        {
+         "var": "in.x"
+        },
+        {
+         "const": 7
+        }
+       ]
+      }
+     ]
+    },
+    "assumptions": []
+   }
+  },
+  "mod": {
+   "model": {
+    "name": "lsl",
+    "inputs": {
+     "x": {
+      "type": "int",
+      "min": 0,
+      "max": 1000000
+     }
+    },
+    "outputs": {
+     "y": {
+      "type": "int"
+     }
+    },
+    "defines": {
+     "y": {
+      "op": "mod",
+      "args": [
+       {
+        "var": "in.x"
+       },
+       {
+        "const": 7
+       }
+      ]
+     }
+    }
+   },
+   "check": {
+    "kind": "clause",
+    "ensures": {
+     "op": "eq",
+     "args": [
+      {
+       "var": "out.y"
+      },
+      {
+       "op": "mod",
+       "args": [
+        {
+         "var": "in.x"
+        },
+        {
+         "const": 7
+        }
+       ]
+      }
+     ]
+    },
+    "assumptions": []
+   }
+  },
+  "decimal": {
+   "model": {
+    "name": "lsl",
+    "inputs": {
+     "x": {
+      "type": "int",
+      "min": 0,
+      "max": 1000000
+     }
+    },
+    "outputs": {
+     "y": {
+      "type": "decimal"
+     }
+    },
+    "defines": {
+     "y": {
+      "op": "mul",
+      "args": [
+       {
+        "var": "in.x"
+       },
+       {
+        "const": 0.5
+       }
+      ]
+     }
+    }
+   },
+   "check": {
+    "kind": "clause",
+    "ensures": {
+     "op": "eq",
+     "args": [
+      {
+       "var": "out.y"
+      },
+      {
+       "op": "mul",
+       "args": [
+        {
+         "var": "in.x"
+        },
+        {
+         "const": 0.5
+        }
+       ]
+      }
+     ]
+    },
+    "assumptions": []
+   }
+  },
+  "length": {
+   "model": {
+    "name": "lsl",
+    "inputs": {
+     "s": {
+      "type": "string"
+     }
+    },
+    "outputs": {
+     "y": {
+      "type": "int"
+     }
+    },
+    "defines": {
+     "y": {
+      "op": "length",
+      "args": [
+       {
+        "var": "in.s"
+       }
+      ]
+     }
+    }
+   },
+   "check": {
+    "kind": "clause",
+    "ensures": {
+     "op": "eq",
+     "args": [
+      {
+       "var": "out.y"
+      },
+      {
+       "op": "length",
+       "args": [
+        {
+         "var": "in.s"
+        }
+       ]
+      }
+     ]
+    },
+    "assumptions": []
+   }
+  },
+  "concat": {
+   "model": {
+    "name": "lsl",
+    "inputs": {
+     "s": {
+      "type": "string"
+     }
+    },
+    "outputs": {
+     "y": {
+      "type": "string"
+     }
+    },
+    "defines": {
+     "y": {
+      "op": "concat",
+      "args": [
+       {
+        "var": "in.s"
+       },
+       {
+        "const": "!"
+       }
+      ]
+     }
+    }
+   },
+   "check": {
+    "kind": "clause",
+    "ensures": {
+     "op": "eq",
+     "args": [
+      {
+       "var": "out.y"
+      },
+      {
+       "op": "concat",
+       "args": [
+        {
+         "var": "in.s"
+        },
+        {
+         "const": "!"
+        }
+       ]
+      }
+     ]
+    },
+    "assumptions": []
+   }
+  },
+  "substring": {
+   "model": {
+    "name": "lsl",
+    "inputs": {
+     "s": {
+      "type": "string"
+     }
+    },
+    "outputs": {
+     "y": {
+      "type": "string"
+     }
+    },
+    "defines": {
+     "y": {
+      "op": "substring",
+      "args": [
+       {
+        "var": "in.s"
+       },
+       {
+        "const": 1
+       },
+       {
+        "const": 2
+       }
+      ]
+     }
+    }
+   },
+   "check": {
+    "kind": "clause",
+    "ensures": {
+     "op": "eq",
+     "args": [
+      {
+       "var": "out.y"
+      },
+      {
+       "op": "substring",
+       "args": [
+        {
+         "var": "in.s"
+        },
+        {
+         "const": 1
+        },
+        {
+         "const": 2
+        }
+       ]
+      }
+     ]
+    },
+    "assumptions": []
+   }
+  },
+  "starts-with": {
+   "model": {
+    "name": "lsl",
+    "inputs": {
+     "s": {
+      "type": "string"
+     }
+    },
+    "outputs": {
+     "y": {
+      "type": "bool"
+     }
+    },
+    "defines": {
+     "y": {
+      "op": "startsWith",
+      "args": [
+       {
+        "var": "in.s"
+       },
+       {
+        "const": "a"
+       }
+      ]
+     }
+    }
+   },
+   "check": {
+    "kind": "clause",
+    "ensures": {
+     "op": "eq",
+     "args": [
+      {
+       "var": "out.y"
+      },
+      {
+       "op": "startsWith",
+       "args": [
+        {
+         "var": "in.s"
+        },
+        {
+         "const": "a"
+        }
+       ]
+      }
+     ]
+    },
+    "assumptions": []
+   }
+  },
+  "ends-with": {
+   "model": {
+    "name": "lsl",
+    "inputs": {
+     "s": {
+      "type": "string"
+     }
+    },
+    "outputs": {
+     "y": {
+      "type": "bool"
+     }
+    },
+    "defines": {
+     "y": {
+      "op": "endsWith",
+      "args": [
+       {
+        "var": "in.s"
+       },
+       {
+        "const": "a"
+       }
+      ]
+     }
+    }
+   },
+   "check": {
+    "kind": "clause",
+    "ensures": {
+     "op": "eq",
+     "args": [
+      {
+       "var": "out.y"
+      },
+      {
+       "op": "endsWith",
+       "args": [
+        {
+         "var": "in.s"
+        },
+        {
+         "const": "a"
+        }
+       ]
+      }
+     ]
+    },
+    "assumptions": []
+   }
+  },
+  "contains": {
+   "model": {
+    "name": "lsl",
+    "inputs": {
+     "s": {
+      "type": "string"
+     }
+    },
+    "outputs": {
+     "y": {
+      "type": "bool"
+     }
+    },
+    "defines": {
+     "y": {
+      "op": "contains",
+      "args": [
+       {
+        "var": "in.s"
+       },
+       {
+        "const": "a"
+       }
+      ]
+     }
+    }
+   },
+   "check": {
+    "kind": "clause",
+    "ensures": {
+     "op": "eq",
+     "args": [
+      {
+       "var": "out.y"
+      },
+      {
+       "op": "contains",
+       "args": [
+        {
+         "var": "in.s"
+        },
+        {
+         "const": "a"
+        }
+       ]
+      }
+     ]
+    },
+    "assumptions": []
+   }
+  },
+  "list-length": {
+   "model": {
+    "name": "lsl",
+    "inputs": {
+     "l": {
+      "type": "list",
+      "items": {
+       "type": "int",
+       "min": 0,
+       "max": 9
+      },
+      "max": 20
+     }
+    },
+    "outputs": {
+     "y": {
+      "type": "int"
+     }
+    },
+    "defines": {
+     "y": {
+      "op": "length",
+      "args": [
+       {
+        "var": "in.l"
+       }
+      ]
+     }
+    }
+   },
+   "check": {
+    "kind": "clause",
+    "ensures": {
+     "op": "eq",
+     "args": [
+      {
+       "var": "out.y"
+      },
+      {
+       "op": "length",
+       "args": [
+        {
+         "var": "in.l"
+        }
+       ]
+      }
+     ]
+    },
+    "assumptions": []
+   }
+  },
+  "list-item": {
+   "model": {
+    "name": "lsl",
+    "inputs": {
+     "l": {
+      "type": "list",
+      "items": {
+       "type": "int",
+       "min": 0,
+       "max": 9
+      },
+      "max": 20
+     }
+    },
+    "outputs": {
+     "y": {
+      "type": "int"
+     }
+    },
+    "defines": {
+     "y": {
+      "op": "ite",
+      "args": [
+       {
+        "op": "gt",
+        "args": [
+         {
+          "op": "length",
+          "args": [
+           {
+            "var": "in.l"
+           }
+          ]
+         },
+         {
+          "const": 0
+         }
+        ]
+       },
+       {
+        "op": "item",
+        "args": [
+         {
+          "var": "in.l"
+         },
+         {
+          "const": 0
+         }
+        ]
+       },
+       {
+        "const": 0
+       }
+      ]
+     }
+    }
+   },
+   "check": {
+    "kind": "clause",
+    "ensures": {
+     "op": "eq",
+     "args": [
+      {
+       "var": "out.y"
+      },
+      {
+       "op": "ite",
+       "args": [
+        {
+         "op": "gt",
+         "args": [
+          {
+           "op": "length",
+           "args": [
+            {
+             "var": "in.l"
+            }
+           ]
+          },
+          {
+           "const": 0
+          }
+         ]
+        },
+        {
+         "op": "item",
+         "args": [
+          {
+           "var": "in.l"
+          },
+          {
+           "const": 0
+          }
+         ]
+        },
+        {
+         "const": 0
+        }
+       ]
+      }
+     ]
+    },
+    "assumptions": []
+   }
+  },
+  "list-in": {
+   "model": {
+    "name": "lsl",
+    "inputs": {
+     "l": {
+      "type": "list",
+      "items": {
+       "type": "int",
+       "min": 0,
+       "max": 9
+      },
+      "max": 20
+     }
+    },
+    "outputs": {
+     "y": {
+      "type": "bool"
+     }
+    },
+    "defines": {
+     "y": {
+      "op": "contains",
+      "args": [
+       {
+        "var": "in.l"
+       },
+       {
+        "const": 3
+       }
+      ]
+     }
+    }
+   },
+   "check": {
+    "kind": "clause",
+    "ensures": {
+     "op": "eq",
+     "args": [
+      {
+       "var": "out.y"
+      },
+      {
+       "op": "contains",
+       "args": [
+        {
+         "var": "in.l"
+        },
+        {
+         "const": 3
+        }
+       ]
+      }
+     ]
+    },
+    "assumptions": []
+   }
+  },
+  "forall": {
+   "model": {
+    "name": "lsl",
+    "inputs": {
+     "l": {
+      "type": "list",
+      "items": {
+       "type": "int",
+       "min": 0,
+       "max": 9
+      },
+      "max": 20
+     }
+    },
+    "outputs": {
+     "y": {
+      "type": "bool"
+     }
+    },
+    "defines": {
+     "y": {
+      "forall": "n",
+      "in": {
+       "var": "in.l"
+      },
+      "body": {
+       "op": "le",
+       "args": [
+        {
+         "var": "n"
+        },
+        {
+         "const": 5
+        }
+       ]
+      }
+     }
+    }
+   },
+   "check": {
+    "kind": "clause",
+    "ensures": {
+     "op": "eq",
+     "args": [
+      {
+       "var": "out.y"
+      },
+      {
+       "forall": "n",
+       "in": {
+        "var": "in.l"
+       },
+       "body": {
+        "op": "le",
+        "args": [
+         {
+          "var": "n"
+         },
+         {
+          "const": 5
+         }
+        ]
+       }
+      }
+     ]
+    },
+    "assumptions": []
+   }
+  },
+  "exists": {
+   "model": {
+    "name": "lsl",
+    "inputs": {
+     "l": {
+      "type": "list",
+      "items": {
+       "type": "int",
+       "min": 0,
+       "max": 9
+      },
+      "max": 20
+     }
+    },
+    "outputs": {
+     "y": {
+      "type": "bool"
+     }
+    },
+    "defines": {
+     "y": {
+      "exists": "n",
+      "in": {
+       "var": "in.l"
+      },
+      "body": {
+       "op": "gt",
+       "args": [
+        {
+         "var": "n"
+        },
+        {
+         "const": 5
+        }
+       ]
+      }
+     }
+    }
+   },
+   "check": {
+    "kind": "clause",
+    "ensures": {
+     "op": "eq",
+     "args": [
+      {
+       "var": "out.y"
+      },
+      {
+       "exists": "n",
+       "in": {
+        "var": "in.l"
+       },
+       "body": {
+        "op": "gt",
+        "args": [
+         {
+          "var": "n"
+         },
+         {
+          "const": 5
+         }
+        ]
+       }
+      }
+     ]
+    },
+    "assumptions": []
+   }
+  },
+  "recursion": {
+   "model": {
+    "name": "lsl",
+    "inputs": {
+     "x": {
+      "type": "int",
+      "min": 0,
+      "max": 1000000
+     }
+    },
+    "outputs": {
+     "y": {
+      "type": "int"
+     }
+    },
+    "defs": {
+     "steps": {
+      "params": [
+       "n"
+      ],
+      "body": {
+       "op": "ite",
+       "args": [
+        {
+         "op": "lt",
+         "args": [
+          {
+           "var": "n"
+          },
+          {
+           "const": 10
+          }
+         ]
+        },
+        {
+         "const": 0
+        },
+        {
+         "op": "add",
+         "args": [
+          {
+           "const": 1
+          },
+          {
+           "call": "steps",
+           "args": [
+            {
+             "op": "sub",
+             "args": [
+              {
+               "var": "n"
+              },
+              {
+               "const": 10
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     }
+    },
+    "defines": {
+     "y": {
+      "call": "steps",
+      "args": [
+       {
+        "var": "in.x"
+       }
+      ]
+     }
+    }
+   },
+   "check": {
+    "kind": "clause",
+    "ensures": {
+     "op": "eq",
+     "args": [
+      {
+       "var": "out.y"
+      },
+      {
+       "call": "steps",
+       "args": [
+        {
+         "var": "in.x"
+        }
+       ]
+      }
+     ]
+    },
+    "assumptions": []
+   }
+  }
+ },
+ "expected": {
+  "pieces": {
+   "proposals": {
+    "lastro": "proposal/v1",
+    "id": "P-echo",
+    "slug": "echo",
+    "name": "Echo",
+    "description": "The code echoes its input.",
+    "problem": {
+     "text": "Nothing echoes."
+    },
+    "status": "open",
+    "submittedBy": "ana",
+    "prose": "Return the input unchanged.",
+    "baseline": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "intents": [
+     {
+      "id": "P-echo.I-01",
+      "slug": "echo-input",
+      "name": "Echo the input",
+      "description": "y is always x.",
+      "change": "add",
+      "feature": "F-echo",
+      "provability": "formal",
+      "source": {
+       "quote": "Return the input unchanged.",
+       "start": 0,
+       "end": 27
+      },
+      "replaces": [],
+      "status": "proposed",
+      "approvals": [],
+      "kinds": [
+       "logic"
+      ]
+     }
+    ],
+    "features": [
+     {
+      "feature": "F-echo",
+      "slug": "echo",
+      "change": "add",
+      "name": "Echo",
+      "after": "The code returns its input unchanged.",
+      "intents": [
+       "P-echo.I-01"
+      ]
+     }
+    ],
+    "decisions": [],
+    "threads": [],
+    "notPromised": [],
+    "policy": {
+     "approvals": 1,
+     "submitterCanApprove": true
+    },
+    "proofs": [],
+    "supersedes": []
+   },
+   "review": {
+    "lastro": "proposal/v1",
+    "id": "P-echo",
+    "slug": "echo",
+    "name": "Echo",
+    "description": "The code echoes its input.",
+    "problem": {
+     "text": "Nothing echoes."
+    },
+    "status": "open",
+    "submittedBy": "ana",
+    "prose": "Return the input unchanged.",
+    "baseline": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "intents": [
+     {
+      "id": "P-echo.I-01",
+      "slug": "echo-input",
+      "name": "Echo the input",
+      "description": "y is always x.",
+      "change": "add",
+      "feature": "F-echo",
+      "provability": "formal",
+      "source": {
+       "quote": "Return the input unchanged.",
+       "start": 0,
+       "end": 27
+      },
+      "replaces": [],
+      "status": "approved",
+      "approvals": [
+       "bruno"
+      ],
+      "kinds": [
+       "logic"
+      ]
+     }
+    ],
+    "features": [
+     {
+      "feature": "F-echo",
+      "slug": "echo",
+      "change": "add",
+      "name": "Echo",
+      "after": "The code returns its input unchanged.",
+      "intents": [
+       "P-echo.I-01"
+      ]
+     }
+    ],
+    "decisions": [],
+    "threads": [],
+    "notPromised": [],
+    "policy": {
+     "approvals": 1,
+     "submitterCanApprove": true
+    },
+    "proofs": [],
+    "supersedes": []
+   },
+   "derivation": {
+    "lastro": "proposal/v1",
+    "id": "P-echo",
+    "slug": "echo",
+    "name": "Echo",
+    "description": "The code echoes its input.",
+    "problem": {
+     "text": "Nothing echoes."
+    },
+    "status": "proving",
+    "submittedBy": "ana",
+    "prose": "Return the input unchanged.",
+    "baseline": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "intents": [
+     {
+      "id": "P-echo.I-01",
+      "slug": "echo-input",
+      "name": "Echo the input",
+      "description": "y is always x.",
+      "change": "add",
+      "feature": "F-echo",
+      "provability": "formal",
+      "source": {
+       "quote": "Return the input unchanged.",
+       "start": 0,
+       "end": 27
+      },
+      "replaces": [],
+      "status": "approved",
+      "approvals": [
+       "bruno"
+      ],
+      "kinds": [
+       "logic"
+      ]
+     }
+    ],
+    "features": [
+     {
+      "feature": "F-echo",
+      "slug": "echo",
+      "change": "add",
+      "name": "Echo",
+      "after": "The code returns its input unchanged.",
+      "intents": [
+       "P-echo.I-01"
+      ]
+     }
+    ],
+    "decisions": [],
+    "threads": [],
+    "notPromised": [],
+    "policy": {
+     "approvals": 1,
+     "submitterCanApprove": true
+    },
+    "proofs": [
+     {
+      "id": "P-same.F-echo",
+      "slug": "same",
+      "name": "Same",
+      "description": "y is x.",
+      "intent": "P-echo.I-01",
+      "feature": "F-echo",
+      "model": "echo",
+      "subject": "echo",
+      "check": {
+       "kind": "clause",
+       "ensures": {
+        "op": "eq",
+        "args": [
+         {
+          "var": "out.y"
+         },
+         {
+          "var": "in.x"
+         }
+        ]
+       },
+       "assumptions": []
+      },
+      "because": [
+       "y is always x"
+      ],
+      "status": "pending"
+     }
+    ],
+    "supersedes": [],
+    "hash": "sha256:0b4c7278ce29cf3ec8013939dc140ac258fdf9e68b5fa25a8b9f3722d55e2829"
+   },
+   "hashes": "sha256:d99c0a60c3a635897f793a79e9f1984a4c54e02d814ccc27eff45f17e9f60d05",
+   "receipts": "# Lastro receipt — echo\n\n**Result:** ✅ OK  \nProved: 1 · Under assumptions: 0 · Evidenced: 0 · Beyond proof: 0 · Violated: 0 · Gaps: 0\n\nIntents: `sha256:2a2e62e404c8…` · Plan: `sha256:cc221d2b750d…`\nChecked by: `lastro-core 0.1.0` · coverage 10/10 inputs · table `sha256:837055bfceb2…`\n\n## Intents\n\n| Intent | Verdict | Evidence | Confidence | Backed by |\n|---|---|---|---|---|\n| **I1** y is x | ✅ Proved | formal | proof | C1 |\n\n## Formal clauses\n\n- **C1** `proved` (formal) — exhaustive over 10 applicable inputs · mutants killed 12/12\n",
+   "config": {
+    "config": {
+     "language": "pt-BR",
+     "review": {
+      "approvals": 2
+     },
+     "proofs": {
+      "enforcement": "warn"
+     }
+    },
+    "warnings": [
+     "unknown key other in .lastro.yaml: ignored"
+    ]
+   },
+   "notation": "proof P-same.F-echo on echo\nensures\n  -- \"y is always x\"\n  output.y = input.x"
+  },
+  "notation": {
+   "div": "proof P-div on lsl\nensures\n  output.y = input.x div 7",
+   "mod": "proof P-mod on lsl\nensures\n  output.y = input.x mod 7",
+   "decimal": "proof P-decimal on lsl\nensures\n  output.y = input.x * 0.5",
+   "length": "proof P-length on lsl\nensures\n  output.y = length(input.s)",
+   "concat": "proof P-concat on lsl\nensures\n  output.y = input.s ++ \"!\"",
+   "substring": "proof P-substring on lsl\nensures\n  output.y = substring(input.s, 1, 2)",
+   "starts-with": "proof P-starts-with on lsl\nensures\n  output.y = (input.s starts with \"a\")",
+   "ends-with": "proof P-ends-with on lsl\nensures\n  output.y = (input.s ends with \"a\")",
+   "contains": "proof P-contains on lsl\nensures\n  output.y = (input.s contains \"a\")",
+   "list-length": "proof P-list-length on lsl\nensures\n  output.y = length(input.l)",
+   "list-item": "proof P-list-item on lsl\nensures\n  output.y = (if length(input.l) > 0 then input.l[0] else 0)",
+   "list-in": "proof P-list-in on lsl\nensures\n  output.y = (input.l contains 3)",
+   "forall": "proof P-forall on lsl\nensures\n  output.y = (every n in input.l has n <= 5)",
+   "exists": "proof P-exists on lsl\nensures\n  output.y = (some n in input.l has n > 5)",
+   "recursion": "proof P-recursion on lsl\nensures\n  output.y = steps(input.x)"
+  }
+ }
+}

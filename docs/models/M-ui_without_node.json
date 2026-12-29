@@ -1,0 +1,30 @@
+{
+  "name": "ui_without_node",
+  "inputs": {
+    "package": {
+      "type": "enum",
+      "values": [
+        "npm",
+        "nuget",
+        "go"
+      ]
+    },
+    "node": {
+      "type": "bool"
+    },
+    "running": {
+      "type": "bool"
+    }
+  },
+  "outputs": {
+    "serves": {
+      "type": "bool"
+    },
+    "returns": {
+      "type": "bool"
+    },
+    "reused": {
+      "type": "bool"
+    }
+  }
+}

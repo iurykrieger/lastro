@@ -108,3 +108,23 @@ test.describe("Intents and decisions in one tab", () => {
     await expect(gate(page, "Plan")).toContainText("intents approved");
   });
 });
+
+// The proofs of P-motor-unico-em-rust look these two up by name (sdks/typescript/subjects/engine.mjs, engineUiTests).
+test("one-engine-verdicts: one verdict per clause, from the Rust engine, with what it covered", async ({ page }) => {
+  await expect(page.getByText(/^lastro-core \d/)).toBeVisible();
+  await expect(page.getByText(/coverage 72\/72 inputs/)).toBeVisible();
+  const clauses = page.getByRole("heading", { name: /^Clauses: what the code must satisfy/ }).locator("..");
+  const rows = clauses.getByRole("button", { expanded: false });
+  await expect(rows.first()).toContainText("Proved");
+  for (const text of await rows.allInnerTexts()) expect(text.match(/Proved|Fails|Vacuous|Weak|Evidenced/g)).toHaveLength(1);
+  await expect(page.getByText("Engines agree")).toHaveCount(0);
+});
+
+test("planted-bug-counterexample: a planted bug fails its clause with the input that breaks it", async ({ page }) => {
+  await page.getByRole("button", { name: /Skip the password check/ }).click();
+  const clauses = page.getByRole("heading", { name: /^Clauses: what the code must satisfy/ }).locator("..");
+  const failed = clauses.getByRole("button", { expanded: false }).filter({ hasText: "Fails" }).first();
+  await failed.click();
+  await expect(clauses).toContainText("Counterexample");
+  await expect(clauses).toContainText('"password":"wrong"');
+});

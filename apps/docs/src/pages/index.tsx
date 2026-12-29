@@ -6,8 +6,8 @@ import { ConceptDecisions, ConceptIntents, ConceptPipeline, ConceptProposals, Co
 import { CliLlm, CliOverview, CliWorkspace } from "./cli";
 import { ConceptNotation } from "./notation";
 import { PluginAgents, PluginReviewApp } from "./plugins";
-import { SdkDotnet, SdkGo, SdkInterop, SdkTypeScript } from "./sdks";
-import { RefDataModel, RefLsl, RefRust } from "./reference";
+import { SdkDotnet, SdkGo, SdkInterop, SdkTests, SdkTypeScript } from "./sdks";
+import { RefDataModel, RefEngine, RefLsl } from "./reference";
 import { RuntimeDrivers, RuntimeEvidence, RuntimeFeatureMap, RuntimeStateMachines } from "./runtime";
 
 /** Slug → page. Every slug in content/nav.ts must have a page here (the e2e tests visit them all). */
@@ -43,8 +43,9 @@ export const PAGE_COMPONENTS: Record<string, ComponentType> = {
   "sdks/typescript": SdkTypeScript,
   "sdks/go": SdkGo,
   "sdks/dotnet": SdkDotnet,
+  "sdks/tests": SdkTests,
   "sdks/interop": SdkInterop,
   "reference/lsl": RefLsl,
   "reference/data-model": RefDataModel,
-  "reference/rust-prover": RefRust,
+  "reference/engine": RefEngine,
 };

@@ -1,0 +1,25 @@
+{
+  "model": "smt_key",
+  "subject": "smt_key",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "key": "absent"
+      },
+      "after": {
+        "warned": false,
+        "turnedOff": false
+      }
+    },
+    {
+      "input": {
+        "key": "smt"
+      },
+      "after": {
+        "warned": true,
+        "turnedOff": false
+      }
+    }
+  ]
+}

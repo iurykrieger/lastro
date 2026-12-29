@@ -1,0 +1,40 @@
+{
+  "name": "model_against_code",
+  "inputs": {
+    "by": {
+      "type": "enum",
+      "values": [
+        "z3",
+        "cvc5",
+        "lean"
+      ]
+    },
+    "checked": {
+      "type": "enum",
+      "values": [
+        "every-case",
+        "samples"
+      ]
+    },
+    "code": {
+      "type": "enum",
+      "values": [
+        "follows",
+        "differs"
+      ]
+    }
+  },
+  "outputs": {
+    "verdict": {
+      "type": "enum",
+      "values": [
+        "proved",
+        "evidenced",
+        "violated"
+      ]
+    },
+    "notesTechnology": {
+      "type": "bool"
+    }
+  }
+}

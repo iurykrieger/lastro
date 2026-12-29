@@ -1,0 +1,34 @@
+{
+  "model": "engine_weak",
+  "subject": "engine_weak",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "clause": "strong"
+      },
+      "after": {
+        "verdict": "proved",
+        "evidence": "formal"
+      }
+    },
+    {
+      "input": {
+        "clause": "weak"
+      },
+      "after": {
+        "verdict": "weak",
+        "evidence": "none"
+      }
+    },
+    {
+      "input": {
+        "clause": "vacuous"
+      },
+      "after": {
+        "verdict": "vacuous",
+        "evidence": "none"
+      }
+    }
+  ]
+}

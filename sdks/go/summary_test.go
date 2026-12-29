@@ -53,7 +53,7 @@ func TestCorrectingTheProblemKeepsTheReview(t *testing.T) {
 	if again, err := lastro.CorrectProblem(unread, "ana", "Mine again."); err != nil || again.Problem.Original != "" {
 		t.Fatalf("a person's sentence became the original: %+v %v", again.Problem, err)
 	}
-	if prompt := lastro.ProposeUserPrompt("x", nil, &next, nil); !strings.Contains(prompt, lastro.PreviousProblemRule+"\n\n<previous-problem>\nIt was long.\n</previous-problem>") {
+	if prompt := lastro.ProposeUserPrompt("x", nil, &next, nil); !strings.Contains(prompt, "\n\n<previous-problem>\nIt was long.\n</previous-problem>") {
 		t.Fatal("the extraction is not asked to repeat the reading it corrected")
 	}
 	for _, reading := range []struct{ text, want string }{{"it  WAS long.", "Nobody read it."}, {"", "Nobody read it."}, {"Another.", "Another."}} {

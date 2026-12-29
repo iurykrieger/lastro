@@ -60,7 +60,7 @@ export function Introduction() {
         ))}
       </div>
       <Callout kind="tip" title="Try it without installing anything">
-        The <A to="examples/overview">examples</A> run the real SDK and the Rust prover in your browser: fix a bug until the proof passes, plant one in a login,
+        The <A to="examples/overview">examples</A> run the real SDK and engine in your browser: fix a bug until the proof passes, plant one in a login,
         or review the intents yourself and watch which code passes.
       </Callout>
 
@@ -127,14 +127,15 @@ export function Installation() {
   return (
     <>
       <H1>Installation</H1>
-      <Lead>Lastro is at v0 and not on a package registry yet. Build what you need from the repository.</Lead>
+      <Lead>Lastro is at v0 and not on a package registry yet. Build what you need from the repository. The packages built for a release bring the engine ready, so whoever uses one needs no Rust.</Lead>
 
       <H2>Prerequisites</H2>
       <DataTable
         head={["You want", "You need"]}
         rows={[
           ["The TypeScript SDK and the lastro CLI", "Node 20+ (CI uses 22)"],
-          ["The Rust prover (recommended: the second engine)", <>Rust stable with the <C>wasm32-unknown-unknown</C> target</>],
+          ["To build the engine from this repository", <>Rust stable with the <C>wasm32-unknown-unknown</C> target</>],
+          ["Z3, cvc5 and Lean 4", <>nothing: <C>lastro init</C> installs them once per machine in <C>~/.lastro/tools</C> (about 760 MB), outside your repository</>],
           ["The Go SDK and lastro-go", "Go 1.25"],
           [".NET SDK and the lastro .NET tool", ".NET 8 SDK"],
         ]}
@@ -147,10 +148,11 @@ export function Installation() {
 $ cd lastro
 $ rustup target add wasm32-unknown-unknown
 $ npm install
-$ npm test     # Rust tests, the WASM prover, then the SDK tests (with the Rust cross-check)`}
+$ npm test     # Rust tests, the engine as WASM, then the SDK tests`}
       />
       <P>
-        <C>npm test</C> builds <C>sdks/typescript/wasm/lastro_core.wasm</C>. The TypeScript CLI loads it when present and runs every proof in both engines.
+        <C>npm test</C> builds <C>sdks/typescript/wasm/lastro_core.wasm</C>. The TypeScript SDK loads it to run any proof. The CLI is a program
+        of its own: build it with <C>cargo build --release -p lastro-core</C>, and the review app it serves with <C>npm run build:ui</C>.
       </P>
 
       <H2>Per SDK</H2>
@@ -160,7 +162,8 @@ $ npm test     # Rust tests, the WASM prover, then the SDK tests (with the Rust 
             label: "TypeScript",
             lang: "bash",
             title: "TypeScript SDK + lastro CLI",
-            code: `$ npm run build -w lastro          # compiles to sdks/typescript/dist
+            code: `$ cargo build --release -p lastro-core
+$ npm run build:ui                 # sdks/typescript/dist, and the review app
 $ npm link -w lastro               # puts \`lastro\` on your PATH
 $ lastro                           # prints usage
 
@@ -175,8 +178,9 @@ $ npm install @anthropic-ai/sdk    # optional: only for the Claude transport`,
             code: `$ go get github.com/iurykrieger/lastro/sdks/go
 $ go install github.com/iurykrieger/lastro/sdks/go/cmd/lastro-go@latest
 
-# the Rust prover binary, picked up from PATH by FindRustProver()
-$ cargo build --release -p lastro-core --bin lastro-prove`,
+# until a release is pinned, build the engine here and point at it
+$ cargo build --release -p lastro-core
+$ export LASTRO_PROGRAM=$PWD/target/release/lastro`,
           },
           {
             label: ".NET",
@@ -187,15 +191,16 @@ $ dotnet tool install --global --add-source ./nupkg Lastro.Cli   # the \`lastro\
 $ dotnet add package Lastro --source ./nupkg
 $ dotnet add package Lastro.Claude --source ./nupkg              # optional: the Claude transport
 
-# the Rust prover binary, found by RustProver.Locate()
-$ cargo build --release -p lastro-core --bin lastro-prove`,
+# until a package with the engine is released, build it here and point at it
+$ cargo build --release -p lastro-core
+$ export LASTRO_PROGRAM=$PWD/target/release/lastro`,
           },
         ]}
       />
 
-      <Callout kind="note" title="One workspace, three CLIs">
-        The TypeScript <C>lastro</C>, the Go <C>lastro-go</C> and the .NET <C>lastro</C> read and write the same <C>.lastro/</C> files. Start with one and continue
-        with another; see <A to="sdks/interop">Interoperability</A>.
+      <Callout kind="note" title="One CLI, three packages">
+        The npm and .NET packages install <C>lastro</C> and the Go one <C>lastro-go</C>. They start the same program, so they share a workspace, the commands and the
+        output; see <A to="sdks/interop">Interoperability</A>.
       </Callout>
 
       <H2>The AI steps</H2>
@@ -301,7 +306,7 @@ $ lastro review P-shipping-fee --as ana approve-all`}
           <Code lang="bash" code={`$ lastro prove P-shipping-fee ./shipping-buggy.mjs`} />
           <Code lang="json" title="stdout · exit 1" code={OUT.notProved} />
           <P>
-            Lastro checked all 402 inputs in both engines and found the one that breaks <C>P-free-from-100.F-charge-shipping</C>. <C>lastro feedback P-shipping-fee</C> prints the same failures as a brief you
+            Lastro checked all 402 inputs and found the one that breaks <C>P-free-from-100.F-charge-shipping</C>. <C>lastro feedback P-shipping-fee</C> prints the same failures as a brief you
             can paste into any coding agent.
           </P>
         </Step>
@@ -329,7 +334,7 @@ $ lastro review P-shipping-fee --as ana approve-all`}
       <Ul>
         <li>
           <CheckCircle2 className="mr-1 inline h-4 w-4 text-proved" />
-          I-01 to I-03 are <strong>proved</strong>: every one of the 402 inputs was checked, and the Rust prover agreed verdict by verdict.
+          I-01 to I-03 are <strong>proved</strong>: every one of the 402 inputs was checked.
         </li>
         <li>
           I-04 ("instantly") is <strong>beyond proof</strong>: timing is not a property of the decision. The summary says so instead of hiding it.

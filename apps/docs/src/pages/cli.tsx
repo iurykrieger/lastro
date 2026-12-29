@@ -17,8 +17,8 @@ export function CliOverview() {
       </Lead>
 
       <P>
-        There are three CLIs with the same commands, output and workspace: <C>lastro</C> (TypeScript), <C>lastro-go</C> (Go) and <C>lastro</C> (.NET tool). They
-        differ only in how <C>prove</C> loads the code under proof.
+        There is one CLI, written in Rust, and three packages install it: npm and NuGet as <C>lastro</C>, Go as <C>lastro-go</C>. The commands, the arguments, the
+        output and the workspace are the same. To run your code, it starts a small runner of that language.
       </P>
 
       <H2>Usage</H2>
@@ -28,7 +28,8 @@ export function CliOverview() {
         code={`lastro <command> [options]
 
   init [--model <model.json>] [--subject <module.js>[#export]] [--approvals N] [--submitter-cannot-approve] [--language <tag>]
-                                                start a .lastro/ workspace (or add a model to it)
+                                                write .lastro.yaml and start the workspace (or add a model to it), and install
+                                                Z3, cvc5 and Lean 4 on this machine (about 760 MB, once, outside the repository)
   config language [<tag>]                       print or set the project's language (BCP 47: en-US, pt-BR...);
                                                 Lastro's texts and the AI steps use it
   draft <prose-file> [--as <submitter>]         keep an idea still being discussed as a draft: its prose only, no
@@ -54,7 +55,7 @@ export function CliOverview() {
                                                 proposal, as it would be after it, with the affected features
   snapshot <P> [before|after]                   take the before (or after) snapshots of the intents' features
   explore [<request.json>]                      explore a state machine over a recorded step table (stdin without a
-                                                file), as the Rust prover does: the engines' cross-check
+                                                file)
   status [<P>]                                  proposals with their status and stage, or one proposal's intents and pending items
   review <P> --as <name> <action> ...           approve <I..> | approve-all | amend <I> <text> | reject <I> <note>
                                                 answer <D> <option> | comment <I|PF|F|prose> <text> | reply <T> <text>
@@ -143,6 +144,12 @@ export function CliOverview() {
         folder that holds <C>.lastro/</C>) so <C>prove</C> and <C>regress</C> need no arguments. <C>--approvals</C> and <C>--submitter-cannot-approve</C> set the{" "}
         <A to="concepts/review">review policy</A> (default: one approval, and the submitter counts). <C>--language</C> sets the project's language (see{" "}
         <C>config</C> below). In an existing project it changes only the keys its flags name.
+      </P>
+      <P>
+        It also installs the tools the <A to="concepts/verdicts">engine</A> uses: Z3, cvc5 and Lean 4, at the versions Lastro pins, each download checked against its
+        SHA-256. They go to <C>~/.lastro/tools</C> (<C>LASTRO_TOOLS</C> names another folder), once per machine, and nothing is written in the repository.{" "}
+        <C>installed</C> in the output lists what this run installed. When one is missing, <C>prove</C> and <C>regress</C> stop and ask for <C>lastro init</C>. On CI,
+        run <C>lastro engine install</C> and cache that folder.
       </P>
       <Code lang="bash" code={`$ lastro init --model model.json --subject dist/shipping.js#shippingFee --approvals 2`} />
       <Code lang="json" title="lastro init --model model.json · stdout" code={OUT.init} />
@@ -305,7 +312,6 @@ $ lastro share P-shipping-fee --intents I-01,I-02     # only the summary of thes
         A link opens its intent in the review app: on the repository's persistent server when it runs, else on the one <C>lastro ui</C> starts. It is this
         computer's address, and the top of the document says it opens only there. When you already reach that server from other devices, through a private network for example,
         set <C>LASTRO_REVIEW_URL</C> to that address on this machine and the links use it. Lastro creates no network and still listens only on <C>127.0.0.1</C>.
-        <C>lastro-go share</C> and the .NET CLI run this command through Node.js, as <C>ui</C> does.
       </P>
 
       <H2>demonstrate</H2>
@@ -421,10 +427,8 @@ $ lastro prove P-shipping-fee ./decide.js --export decideLogin`,
           {
             label: "Go",
             lang: "bash",
-            title: "any program, or a recorded table",
-            code: `$ lastro-go prove P-shipping-fee --cmd "./decide"       # JSON lines: one input per line in, one output per line out
-$ lastro-go prove P-shipping-fee --table rows.json       # a recorded input/output table
-$ lastro-go prove P-shipping-fee --cmd "python3 decide.py" --prover ./target/release/lastro-prove`,
+            title: "a main package that serves its functions with lastro.Serve",
+            code: `$ lastro-go prove P-shipping-fee ./cmd/proofs --export Shipping`,
           },
           {
             label: ".NET",
@@ -432,21 +436,29 @@ $ lastro-go prove P-shipping-fee --cmd "python3 decide.py" --prover ./target/rel
             title: "a public static method in an assembly",
             code: `$ lastro prove P-shipping-fee ./bin/Release/net8.0/Shop.dll --export Shop.Shipping.Fee`,
           },
+          {
+            label: "Any language",
+            lang: "bash",
+            title: "any program, or a recorded table",
+            code: `$ lastro prove P-shipping-fee --cmd "python3 decide.py"   # JSON lines: one input per line in, one output per line out
+$ lastro prove P-shipping-fee --table rows.json           # a recorded table: [{ input, output }]`,
+          },
         ]}
       />
       <Code lang="json" title="lastro prove P-shipping-fee ./shipping-buggy.mjs · stdout · exit 1" code={OUT.notProved} />
       <P>
-        The TypeScript CLI runs the Rust prover from <C>wasm/lastro_core.wasm</C> when it was built; the Go and .NET CLIs use the <C>lastro-prove</C> binary. Either
-        way, <C>enginesAgree</C> in the output says whether both engines gave every proof the same verdict. When the prover is missing, <C>enginesAgree</C> is{" "}
-        <C>null</C> and <C>prove</C>, <C>prove --features</C> and <C>regress</C> add a <C>warnings</C> list to the final object (never to a <C>--stream</C> event)
-        saying how to build it: <C>npm run wasm</C> for TypeScript (<C>LASTRO_WASM</C> points at another file), <C>cargo build --release -p lastro-core --bin
-        lastro-prove</C> or <C>LASTRO_PROVE</C> for Go and .NET.
+        Every verdict comes from <A to="reference/engine">the engine</A>, which is this same program (<C>LASTRO_PROGRAM</C> points a package at another one). Without
+        it, or without one of its tools, <C>prove</C>, <C>prove --features</C> and <C>regress</C> stop with an error (exit 2): nothing is proved by other means.
+      </P>
+      <P>
+        Code that throws, or answers a value outside its domain, breaks the proof with that input as the counterexample. Only a <C>SetupError</C>, code that
+        cannot run on this machine, leaves the proof <C>not-run</C>.
       </P>
 
       <H3 id="faster-runs">Faster runs</H3>
       <P>
         The proofs of one model on one subject are a <strong>pair</strong>. A pair runs the code once per distinct input, and that table of inputs and outputs serves
-        every clause, every scenario and the Rust prover. The pairs run at the same time, each in its own process: <C>--jobs &lt;n&gt;</C> says how many, else{" "}
+        every clause and every scenario. The pairs run at the same time, each in its own process: <C>--jobs &lt;n&gt;</C> says how many, else{" "}
         <C>proofs.jobs</C> in <C>.lastro.yaml</C>, else half the cores; anything but a whole number of 1 or more is an error (exit 2). The verdicts,
         the counterexamples and their order do not depend on the number. A subject that shares a port, a folder or a device with others declares{" "}
         <C>"exclusive": true</C> and runs with no other at the same time.
@@ -478,7 +490,7 @@ $ lastro-go prove P-shipping-fee --cmd "python3 decide.py" --prover ./target/rel
       <P>
         With <C>--stream</C>, every CLI prints one JSON object per line as the run goes, instead of the single result: <C>start</C> (the proposal and its proof
         ids), a <C>progress</C> event every 100 runs of the code under proof, one <C>proof</C> event per proof (its role: <C>proposal</C>, <C>regression</C> or{" "}
-        <C>superseded</C>, its verdict, and its counterexample when it fails), <C>crosscheck</C> when the Rust prover ran, and <C>result</C>, which carries the
+        <C>superseded</C>, its verdict, and its counterexample when it fails), and <C>result</C>, which carries the
         same body as without the flag. Exit codes and files are unchanged. The <A to="plugins/agents">agent plugins</A> use it to show each proof as it is
         checked.
       </P>
@@ -609,7 +621,7 @@ export function CliWorkspace() {
       <Code
         lang="text"
         title=".lastro.yaml, docs/ and .lastro/"
-        code={`.lastro.yaml                            language, review policy, proofs enforcement, drivers, SMT solver, docs folder, plugin (init, config); versioned
+        code={`.lastro.yaml                            language, review policy, proofs enforcement, drivers, docs folder, plugin (init, config); versioned
 
 docs/                                   versioned
 ├── features/
@@ -654,8 +666,8 @@ docs/                                   versioned
       <DataTable
         head={["File", "Written by", "Contents"]}
         rows={[
-          [<C>.lastro.yaml</C>, <><C>init</C>, <C>config</C>, or you</>, <><C>language</C>, <C>review: {`{ approvals, submitterCanApprove }`}</C>, <C>proofs: {`{ enforcement, jobs }`}</C>, <C>docs</C>, <C>demonstrations: {`{ guides }`}</C>, <C>drivers</C>, <C>smt: {`{ command, timeoutMs }`}</C>, <C>plugin</C>; see <A to="runtime/drivers">drivers</A>. <C>docs</C> names the versioned folder (default <C>docs</C>), <C>demonstrations.guides</C> the guides folder (default <C>docs/demonstrations</C>); <C>language</C> is a BCP 47 tag (default <C>en-US</C>)</>],
-          [<C>docs/subjects/S-&lt;name&gt;.json</C>, <><C>init</C>, <C>apply</C></>, <><C>{`{ name, module, export?, sources?, exclusive? }`}</C>: one subject, the code a model's proofs run against</>],
+          [<C>.lastro.yaml</C>, <><C>init</C>, <C>config</C>, or you</>, <><C>language</C>, <C>review: {`{ approvals, submitterCanApprove }`}</C>, <C>proofs: {`{ enforcement, jobs }`}</C>, <C>docs</C>, <C>demonstrations: {`{ guides }`}</C>, <C>drivers</C>, <C>plugin</C>; see <A to="runtime/drivers">drivers</A>. <C>docs</C> names the versioned folder (default <C>docs</C>), <C>demonstrations.guides</C> the guides folder (default <C>docs/demonstrations</C>); <C>language</C> is a BCP 47 tag (default <C>en-US</C>)</>],
+          [<C>docs/subjects/S-&lt;name&gt;.json</C>, <><C>init</C>, <C>apply</C></>, <><C>{`{ name, module, export?, sources?, exclusive?, cases?, onlyCases? }`}</C>: one subject, the code a model's proofs run against. <C>cases</C> names a JSON file with <A to="sdks/tests">your test cases</A></>],
           [<C>docs/models/M-&lt;name&gt;.json</C>, <><C>init</C>, <C>apply</C></>, "one model the proofs are written over"],
           [<C>docs/features/index.json</C>, <C>apply</C>, <><C>{`{ features: [{ id, slug, name, surfaces, dependsOn }] }`}</C>: the feature map</>],
           [<C>docs/features/&lt;slug&gt;/F-&lt;slug&gt;.json</C>, <C>apply</C>, <><C>{`{ id, slug, name, description, history }`}</C>: the application, one folder per feature. Features are flat: a feature folder never holds another feature</>],
@@ -665,7 +677,7 @@ docs/                                   versioned
           [<C>docs/demonstrations/D-&lt;kind&gt;.md</C>, "you", "how this repository builds the demonstration of each kind"],
           [<C>.lastro/proposals/P-&lt;slug&gt;.json</C>, <><C>propose</C>, <C>review</C>, <C>derive</C>, <C>prove</C>, <C>apply</C></>, <>a <A to="concepts/proposals">proposal</A>: prose, intents, feature changes, decisions, threads, policy, proofs, last run</>],
           [<C>.lastro/proposals/P-&lt;slug&gt;.summary.md</C>, <><C>prove</C>, <C>apply</C></>, <>the proposal's <A to="concepts/receipts">summary</A>, in Markdown</>],
-          [<C>.lastro/proposals/P-&lt;slug&gt;.runs.jsonl</C>, <C>prove</C>, <>one line per run: <C>{`{ run, at, commit?, dirty?, ok, outcomes, regressions, replacedStillPass, unproved, enginesAgree? }`}</C>. Nothing hashes it</>],
+          [<C>.lastro/proposals/P-&lt;slug&gt;.runs.jsonl</C>, <C>prove</C>, <>one line per run: <C>{`{ run, at, commit?, dirty?, ok, outcomes, regressions, replacedStillPass, unproved }`}</C>. Nothing hashes it</>],
           [<C>.lastro/reuse.json</C>, <><C>prove</C>, <C>regress</C></>, "the results of the pairs that passed, reused while nothing they depend on changes; never committed"],
           [<C>.lastro/proposals/P-&lt;slug&gt;.stages.jsonl</C>, <>any command that writes the proposal</>, <>one line each time its <A to="concepts/proposals">stage</A> changes: <C>{`{ stage, outcome?, closed, at, back? }`}</C>. Nothing hashes it</>],
           [<C>.lastro/docs/&lt;P&gt;/&lt;feature&gt;/&lt;intent&gt;/before|after/</C>, <><C>propose</C>, <C>prove</C>, <C>snapshot</C></>, <>screenshots, contracts, data structure and examples, hashed in the proposal; generated again on demand, never committed (see <A to="runtime/evidence">evidence</A>)</>],

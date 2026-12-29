@@ -3,14 +3,13 @@ import assert from "node:assert/strict";
 import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { ConfigError, parseYaml, readProjectConfig, setYamlKey } from "../src/config.js";
+import { readProjectConfig, setYamlKey } from "../src/workspace.js";
 import { main } from "../src/cli.js";
 
 test(".lastro.yaml: the plain YAML Lastro reads", () => {
-  assert.deepEqual(parseYaml(""), {});
-  assert.deepEqual(parseYaml("# only a comment\n"), {});
+  assert.deepEqual(readProjectConfig("# only a comment\n").config, {});
   assert.deepEqual(
-    parseYaml(
+    readProjectConfig(
       [
         "language: pt-BR # ours",
         "review:",
@@ -23,21 +22,20 @@ test(".lastro.yaml: the plain YAML Lastro reads", () => {
         "drivers:",
         "  api:",
         "    baseUrl: http://localhost:3000",
-        "list:",
-        "  - one",
-        "  - name: two",
-        "    size: 2",
+        "    headers:",
+        "      - one",
+        "      - name: two",
+        "        size: 2",
       ].join("\n"),
-    ),
+    ).config,
     {
       language: "pt-BR",
       review: { approvals: 2, submitterCanApprove: false },
       plugin: { cli: "node sdks/typescript/dist/src/cli.js", allow: ["docs/**", "a, b"], build: "npm run build # not a comment" },
-      drivers: { api: { baseUrl: "http://localhost:3000" } },
-      list: ["one", { name: "two", size: 2 }],
+      drivers: { api: { baseUrl: "http://localhost:3000", headers: ["one", { name: "two", size: 2 }] } },
     },
   );
-  for (const bad of ["a: 1\n  b: 2", "a: &x 1", "a: |\n  text", "a: 1\na: 2", "\tb: 1", "a: \"open", "- x\nb: 1"]) assert.throws(() => parseYaml(bad), ConfigError, bad);
+  for (const bad of ["a: 1\n  b: 2", "a: &x 1", "a: |\n  text", "a: 1\na: 2", "\tb: 1", "a: \"open", "- x\nb: 1"]) assert.throws(() => readProjectConfig(bad), Error, bad);
 });
 
 test(".lastro.yaml: defaults, unknown keys warn, invalid values stop with the key and what it accepts", () => {

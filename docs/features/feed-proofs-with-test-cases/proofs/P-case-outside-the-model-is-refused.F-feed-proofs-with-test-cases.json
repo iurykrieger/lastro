@@ -1,0 +1,80 @@
+{
+  "id": "P-case-outside-the-model-is-refused.F-feed-proofs-with-test-cases",
+  "slug": "case-outside-the-model-is-refused",
+  "name": "Um caso que não cabe no modelo é recusado",
+  "description": "Um caso com um campo faltando ou fora do domínio é recusado, e o erro diz qual é.",
+  "intent": "P-motor-unico-em-rust.I-13",
+  "model": "test_cases",
+  "subject": "test_cases",
+  "check": {
+    "kind": "clause",
+    "ensures": {
+      "op": "and",
+      "args": [
+        {
+          "op": "iff",
+          "args": [
+            {
+              "op": "eq",
+              "args": [
+                {
+                  "var": "out.verdict"
+                },
+                {
+                  "const": "refused"
+                }
+              ]
+            },
+            {
+              "op": "eq",
+              "args": [
+                {
+                  "var": "in.fits"
+                },
+                {
+                  "const": false
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "op": "iff",
+          "args": [
+            {
+              "op": "eq",
+              "args": [
+                {
+                  "var": "out.namesCase"
+                },
+                {
+                  "const": true
+                }
+              ]
+            },
+            {
+              "op": "eq",
+              "args": [
+                {
+                  "var": "in.fits"
+                },
+                {
+                  "const": false
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "A aplicação entrega ao Lastro os casos que os seus testes unitários e de integração já usam",
+    "A aplicação entrega ao Lastro os casos que os seus testes unitários e de integração já usam"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

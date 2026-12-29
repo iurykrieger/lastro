@@ -1,0 +1,12 @@
+{
+  "model": "engine_missing",
+  "fields": {
+    "in.command": "enum[\"prove\",\"regress\"]",
+    "in.engine": "enum[\"present\",\"missing\"]",
+    "in.sdk": "enum[\"typescript\",\"dotnet\",\"go\"]",
+    "out.agreeField": "bool",
+    "out.exit": "int[0..3]",
+    "out.namesEngine": "bool",
+    "out.proved": "bool"
+  }
+}

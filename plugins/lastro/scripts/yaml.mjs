@@ -1,6 +1,5 @@
-// A copy of the plain-YAML reader of the lastro SDK (sdks/typescript/src/config.ts, ConfigError and parseYaml), so
-// the plugin reads .lastro.yaml with no dependency. Regenerate it from the SDK's build when the reader changes:
-// plugins/lastro/test checks that both read the same files the same way.
+// A small plain-YAML reader, so the hooks read .lastro.yaml with no dependency and without starting the engine, whose own
+// reader is crates/lastro-core/src/host/config.rs: plugins/lastro/test checks that both read the same files the same way.
 const CONFIG_FILE = ".lastro.yaml";
 
 export class ConfigError extends Error {

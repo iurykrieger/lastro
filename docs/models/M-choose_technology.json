@@ -1,0 +1,64 @@
+{
+  "name": "choose_technology",
+  "inputs": {
+    "space": {
+      "type": "enum",
+      "values": [
+        "small",
+        "large",
+        "infinite"
+      ]
+    },
+    "defined": {
+      "type": "bool"
+    },
+    "strings": {
+      "type": "bool"
+    },
+    "induction": {
+      "type": "bool"
+    },
+    "z3": {
+      "type": "enum",
+      "values": [
+        "proves",
+        "refutes",
+        "undecided"
+      ]
+    },
+    "cvc5": {
+      "type": "enum",
+      "values": [
+        "proves",
+        "refutes",
+        "undecided"
+      ]
+    },
+    "lean": {
+      "type": "enum",
+      "values": [
+        "proves",
+        "fails"
+      ]
+    }
+  },
+  "outputs": {
+    "by": {
+      "type": "enum",
+      "values": [
+        "enumeration",
+        "z3",
+        "cvc5",
+        "lean",
+        "samples",
+        "conflict"
+      ]
+    },
+    "passes": {
+      "type": "bool"
+    },
+    "saysWhy": {
+      "type": "bool"
+    }
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "model": "app_test",
+  "fields": {
+    "in.asks": "enum[\"proof\",\"feature\",\"unknown\"]",
+    "in.result": "enum[\"proved\",\"evidenced\",\"violated\",\"not-run\"]",
+    "in.sdk": "enum[\"typescript\",\"dotnet\",\"go\"]",
+    "out.counterexample": "bool",
+    "out.filesChanged": "bool",
+    "out.passes": "bool",
+    "out.reason": "bool"
+  }
+}

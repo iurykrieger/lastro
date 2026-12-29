@@ -111,6 +111,8 @@ export interface Model {
   outputs: Record<string, Domain>;
   /** Shared named definitions (e.g. `named_account`), referenced via {call}. */
   defs?: Record<string, { params: string[]; body: Expr; description?: string }>;
+  /** The outputs as the model itself defines them, over `in.*`: what a solver can prove. */
+  defines?: Record<string, Expr>;
 }
 
 /** A formal obligation: for all inputs, requires(input) => ensures(input, output). */
@@ -122,6 +124,8 @@ export interface Clause {
   ensures: Expr;
   /** Trusted assumptions this clause relies on. */
   assumes?: string[];
+  /** The clause's proof in Lean 4 (tactics), for when it comes to Lean. */
+  lean?: string;
 }
 
 /** A trusted piece: the boundary of the proof (PDD Kit trust card). */
@@ -168,7 +172,7 @@ export interface ProofPlan {
 // Verification
 // ---------------------------------------------------------------------------
 
-export type Value = boolean | number | string;
+export type Value = boolean | number | string | Value[];
 export type Env = Record<string, Value>;
 
 /** The final output of the program: a decision function over the model inputs. */
@@ -187,15 +191,27 @@ export type ClauseVerdict = "proved" | "evidenced" | "violated" | "vacuous" | "w
 
 export interface Counterexample {
   input: Env;
-  output: Env;
+  /** Null when the code threw. */
+  output: Env | null;
+  /** What the code threw. */
+  error?: string;
+}
+
+/** A technology that came before the one that decided, and why it did not decide. */
+export interface Tried {
+  tool: "z3" | "cvc5" | "lean";
+  why: string;
 }
 
 export interface ClauseResult {
   clauseId: string;
   verdict: ClauseVerdict;
   evidence: Evidence;
-  /** "smt": the model's LSL definition was proved by an SMT solver and the code checked against it (see smt.ts). */
-  method: "exhaustive" | "sampling" | "smt" | "traces" | "none";
+  /**
+   * Who decided: every input (exhaustive), or samples; past what can be enumerated, z3, cvc5 or lean proved the model's
+   * LSL definition and the code was checked against it. "cases": only the application's test cases. "conflict": Z3 and cvc5 contradict each other.
+   */
+  method: "exhaustive" | "z3" | "cvc5" | "lean" | "sampling" | "cases" | "conflict" | "traces" | "none";
   checked: number;
   /** For sampling: upper bound of failure rate at 95% (rule of three). */
   failureRateUpperBound95?: number;
@@ -204,11 +220,14 @@ export interface ClauseResult {
   tracesChecked?: number;
   traceViolation?: Trace;
   note?: string;
+  /** The technologies that came before `method` and why each did not decide. */
+  tried?: Tried[];
 }
 
 export interface ScenarioResult {
   scenarioId: string;
-  status: "passed" | "failed";
+  /** "not-run": the code cannot run on this machine. */
+  status: "passed" | "failed" | "not-run";
   output?: Env;
   error?: string;
 }
@@ -234,11 +253,33 @@ export interface IntentResult {
   notes: string[];
 }
 
+/** How much of the declared input space the verdicts rest on. */
+export interface Coverage {
+  /** Inputs in the space; null when it has no limit. */
+  space: number | null;
+  /** The application's test cases among the inputs, when not every input was checked. */
+  cases?: number;
+  /** Inputs the code answered inside its declared domains. */
+  rows: number;
+  /** Every input of the space has one such answer. */
+  complete: boolean;
+  missing: number;
+  firstMissing?: Env;
+  /** Inputs the code threw on, or answered outside its declared domains. */
+  failed: number;
+  nondeterministic: number;
+}
+
 export interface VerificationReport {
   lastro: "verification-report/v0";
   artifactHash: string;
   planHash: string;
   model: string;
+  /** The engine that decided every verdict, with its version. */
+  engine: string;
+  coverage: Coverage;
+  /** SHA-256 of the inputs and answers the verdicts rest on. */
+  tableDigest: string;
   clauses: ClauseResult[];
   scenarios: ScenarioResult[];
   intents: IntentResult[];
@@ -248,6 +289,8 @@ export interface VerificationReport {
   /** Contradictions in the spec, returned to the team as decisions. */
   decisions: DecisionCard[];
   summary: Record<IntentVerdict, number>;
+  /** Why the code cannot run on this machine: nothing was run. */
+  setup?: string;
   ok: boolean;
 }
 

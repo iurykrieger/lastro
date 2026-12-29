@@ -5,8 +5,8 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { main } from "../dist/src/cli.js";
-import { readProjectConfig, setYamlKey } from "../dist/src/config.js";
-import { createReviewApi } from "../dist/src/ui/server.js";
+import { readProjectConfig, setYamlKey } from "../dist/src/workspace.js";
+import { createReviewApi } from "../dist/src/workspace.js";
 
 const MODEL = { name: "toy", inputs: { x: { type: "int", min: 0, max: 9 } }, outputs: { y: { type: "int", min: 0, max: 9 } } };
 const PROSE = "Return the input unchanged.";

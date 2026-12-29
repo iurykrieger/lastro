@@ -1,16 +1,15 @@
-// Who reviews (P-014, UC "identify-the-reviewer") as subjects Lastro can prove: the real findReviewer and ghLogin, the
+// Who reviews (P-014, UC "identify-the-reviewer") as subjects Lastro can prove: the real findReviewer, the
 // review server (its snapshot and its review route over HTTP), and the three CLIs' `whoami`, each on a throwaway
 // machine: a fake GitHub CLI first on PATH and a git config of its own, written from the model's inputs.
 import { spawnSync } from "node:child_process";
 import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { createServer } from "node:http";
 import { tmpdir } from "node:os";
 import { delimiter, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { main } from "../dist/src/cli.js";
 import { otherCli } from "./toolchain.mjs";
-import { findOnWindowsPath, findReviewer, ghLogin } from "../dist/src/reviewer.js";
-import { createReviewApi, createReviewHandler } from "../dist/src/ui/server.js";
+import { createReviewApi, findOnWindowsPath, findReviewer } from "../dist/src/workspace.js";
+import { serve } from "./server.mjs";
 
 const CLI = fileURLToPath(new URL("../dist/src/cli.js", import.meta.url));
 const REPO = join(fileURLToPath(new URL("..", import.meta.url)), "..", "..");
@@ -33,7 +32,7 @@ const GH = {
 };
 
 /**
- * A throwaway machine: a fake `gh` (state from GH) first on PATH, and a git config holding `gitName` (with an email
+ * A throwaway machine: a fake `gh` (a state of GH, or what it prints) first on PATH, and a git config holding `gitName` (with an email
  * beside it, which must never come out). Returns the process variables and whether a token was asked for.
  */
 export function fakeMachine(root, { gh, gitName = "" }) {
@@ -41,7 +40,7 @@ export function fakeMachine(root, { gh, gitName = "" }) {
   mkdirSync(bin, { recursive: true });
   const log = join(root, "gh.log");
   {
-    const s = GH[gh];
+    const s = typeof gh === "string" ? GH[gh] : gh;
     writeFileSync(join(bin, "gh.js"), `const a = process.argv.slice(2);
 require("node:fs").appendFileSync(${JSON.stringify(log)}, a.join(" ") + "\\n");
 if (a.includes("--show-token") || (a[0] === "auth" && a[1] === "token")) { console.log(${JSON.stringify(TOKEN)}); process.exit(0); }
@@ -99,8 +98,13 @@ const GIT = { none: "", "Iury K": "Iury K", email: EMAIL, claude: "claude" };
 
 // I-01, I-03, I-05: LASTRO_REVIEWER over the GitHub CLI's login over git's user.name; never an email; agents as given.
 export function reviewerOrder({ env, gh, git }) {
-  const r = findReviewer({ env: env === "unset" ? {} : { LASTRO_REVIEWER: ENV[env] }, githubLogin: () => (gh === "none" ? "" : gh), gitName: () => GIT[git] });
-  return { reviewer: r.reviewer || "(none)", avatar: avatarOf(r.avatar), source: r.source, leaked: leaks(r) };
+  return withRoot((root) => {
+    const m = fakeMachine(root, { gh: gh === "none" ? "signed-out" : { json: { hosts: { "github.com": [{ login: gh, active: true }] } } }, gitName: GIT[git] });
+    return withProcess({ ...m.vars, LASTRO_REVIEWER: ENV[env] }, root, () => {
+      const r = findReviewer();
+      return { reviewer: r.reviewer || "(none)", avatar: avatarOf(r.avatar), source: r.source, leaked: leaks(r) };
+    });
+  });
 }
 
 // I-02, I-05: the active github.com account from `gh auth status`, on any GitHub CLI, and never a token.
@@ -108,7 +112,7 @@ export function ghAccount({ gh }) {
   return withRoot((root) => {
     const m = fakeMachine(root, { gh });
     return withProcess(m.vars, root, () => {
-      const login = ghLogin();
+      const login = findReviewer().reviewer;
       return { login: login || "(none)", askedToken: m.askedToken() };
     });
   });
@@ -148,7 +152,7 @@ export function ghCmdArgs({ gh }) {
   return withRoot((root) => {
     const m = fakeMachine(root, { gh });
     return withProcess(m.vars, root, () => {
-      ghLogin();
+      findReviewer();
       const log = join(root, "gh.log");
       const lines = existsSync(log) ? readFileSync(log, "utf8").split("\n").filter(Boolean) : [];
       return { argsFixed: lines.length > 0 && lines.every((l) => FIXED.has(l)), askedToken: m.askedToken() };
@@ -167,7 +171,7 @@ const MACHINES = {
 const onMachine = (machine, f) =>
   withRoot((root) => {
     const m = fakeMachine(root, MACHINES[machine]);
-    return withProcess({ ...m.vars, LASTRO_REVIEWER: MACHINES[machine].reviewer }, root, () => f(root, m));
+    return withProcess({ ...m.vars, LASTRO_REVIEWER: MACHINES[machine].reviewer, LASTRO_REVIEW_APP: process.env.LASTRO_REVIEW_APP }, root, () => f(root, m));
   });
 
 // I-04, I-05, I-07: the review server gives the page the reviewer, its avatar and its source, and nothing else of them.
@@ -205,18 +209,18 @@ export function reviewerAction({ machine, sends }) {
     const first = await main(["propose", join(root, "prose.md"), "--as", "ana", "--dir", lastro, "--llm", "handoff"]);
     writeFileSync(first.body.answer, JSON.stringify(EXTRACTION));
     await main(["propose", join(root, "prose.md"), "--as", "ana", "--dir", lastro, "--llm", "handoff"]);
-    const handler = createReviewHandler(lastro);
-    const server = createServer((req, res) => void handler.handle(req, res));
-    await new Promise((ok) => server.listen(0, "127.0.0.1", ok));
+    process.env.LASTRO_REVIEW_APP = join(root, "app");
+    mkdirSync(join(root, "app"));
+    writeFileSync(join(root, "app", "index.html"), "<!doctype html>");
+    const server = await serve({ dir: lastro });
     try {
       const body = { action: { type: "comment", on: "prose", text: "Looks right." }, ...(sends === "nothing" ? {} : { as: sends }) };
-      const res = await fetch(`http://127.0.0.1:${server.address().port}/api/proposals/P-echo/review`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
+      const res = await fetch(`http://127.0.0.1:${server.port}/api/proposals/P-echo/review`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
       const out = await res.json();
       const by = res.ok ? out.proposal.threads.at(-1)?.by ?? "(none)" : "(refused)";
       return { status: res.status, recordedAs: by, saysSignIn: !res.ok && String(out.error).includes("gh auth login") };
     } finally {
-      server.close();
-      handler.close();
+      await server.close();
     }
   });
 }

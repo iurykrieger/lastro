@@ -1,0 +1,36 @@
+{
+  "name": "lsl_new_constructs",
+  "inputs": {
+    "construct": {
+      "type": "enum",
+      "values": [
+        "div",
+        "mod",
+        "decimal",
+        "length",
+        "concat",
+        "substring",
+        "starts-with",
+        "ends-with",
+        "contains",
+        "list-length",
+        "list-item",
+        "list-in",
+        "forall",
+        "exists",
+        "recursion"
+      ]
+    }
+  },
+  "outputs": {
+    "evaluated": {
+      "type": "bool"
+    },
+    "translated": {
+      "type": "bool"
+    },
+    "renderedTheSame": {
+      "type": "bool"
+    }
+  }
+}

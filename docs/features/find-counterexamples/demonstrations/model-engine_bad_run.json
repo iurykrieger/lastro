@@ -1,0 +1,10 @@
+{
+  "model": "engine_bad_run",
+  "fields": {
+    "in.kind": "enum[\"clause\",\"scenario\",\"machine\"]",
+    "in.run": "enum[\"fine\",\"throws\",\"out-of-domain\",\"setup\"]",
+    "out.counterexample": "bool",
+    "out.saysWhat": "bool",
+    "out.verdict": "enum[\"proved\",\"evidenced\",\"violated\",\"not-run\"]"
+  }
+}

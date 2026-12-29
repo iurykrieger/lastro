@@ -1,0 +1,47 @@
+{
+  "id": "P-lean-accepts-only-complete-proofs.F-choose-proof-technology",
+  "slug": "lean-accepts-only-complete-proofs",
+  "name": "O Lean só aceita demonstração completa e sem axiomas novos",
+  "description": "Uma demonstração com sorry, com axioma próprio, errada ou que confia em código compilado é recusada.",
+  "intent": "P-motor-unico-em-rust.I-05",
+  "model": "lean_proof",
+  "subject": "lean_proof",
+  "check": {
+    "kind": "clause",
+    "ensures": {
+      "op": "iff",
+      "args": [
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "out.accepted"
+            },
+            {
+              "const": true
+            }
+          ]
+        },
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "in.proof"
+            },
+            {
+              "const": "complete"
+            }
+          ]
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "Uma demonstração incompleta ou que acrescenta axiomas é recusada"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

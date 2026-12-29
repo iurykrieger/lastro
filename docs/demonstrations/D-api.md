@@ -21,7 +21,7 @@ The surfaces:
 
 | Surface | Where |
 | --- | --- |
-| Review server | `sdks/typescript/src/ui/server.ts`: `GET /api/workspace`, `POST /api/act`, `GET /api/files?path=` |
+| Review server | `crates/lastro-core/src/host/ui.rs`: `GET /api/workspace`, `POST /api/act`, `GET /api/files?path=` |
 | Public SDK | `sdks/typescript/src/index.ts` (the .NET and Go ports must match) |
 | Handoff | the `.request.json` and `.answer.json` files the CLI writes to `.lastro/llm/` |
 

@@ -14,17 +14,8 @@ public class CoreTests
     }
 
     [Fact]
-    public void JsJsonFormatsLikeJavaScript()
-    {
-        Assert.Equal("200", JsJson.Number(200));
-        Assert.Equal("0.001", JsJson.Number(0.001));
-        Assert.Equal("0.014084507042253521", JsJson.Number(3.0 / 213));
-        Assert.Equal("1e-7", JsJson.Number(1e-7));
-        Assert.Equal("1e+21", JsJson.Number(1e21));
-        Assert.Equal("-5", JsJson.Number(-5));
-        Assert.Equal("\"a\\\"b\\n\\u0001é\"", JsJson.Quote("a\"b\n\u0001é"));
-        Assert.Equal("{\"a\":1,\"b\":[true,\"x\"]}", JsJson.Canonical(JsonNode.Parse("{\"b\":[true,\"x\"],\"a\":1,\"c\":null}")));
-    }
+    public void CanonicalJsonSortsKeysAndWritesNumbersAsJavaScript() =>
+        Assert.Equal("{\"a\":200,\"b\":[true,\"x\",1e-7]}", Canonical.Json(JsonNode.Parse("{\"b\":[true,\"x\",0.0000001],\"a\":200.0}")));
 
     [Fact]
     public void QuotesMustAnchorToTheProse()
@@ -161,28 +152,28 @@ public class CoreTests
     }
 
     [Fact]
-    public void ContradictoryClausesComeBackAsADecisionCard()
+    public async Task ContradictoryClausesComeBackAsADecisionCard()
     {
         var (_, plan) = TinyPlan([
             new() { Id = "C1", IntentIds = ["I1"], Description = "y is 1 when x=3", Requires = L.Eq(L.In("x"), 3), Ensures = L.Eq(L.Out("y"), 1) },
             new() { Id = "C2", IntentIds = ["I1"], Description = "y is 2 when x=3", Requires = L.Eq(L.In("x"), 3), Ensures = L.Eq(L.Out("y"), 2) },
         ]);
         plan.Model.Outputs = new() { ["y"] = D.Int(0, 5) };
-        var cards = Engine.CheckConsistency(plan);
+        var cards = await Engine.CheckConsistencyAsync(plan);
         Assert.Single(cards);
         Assert.Equal(["Relax C1", "Relax C2"], cards[0].Options.Select(o => o.Label));
         Assert.Equal("Clauses C1,C2 cannot all hold for input {\"x\":3}. Which one should give way?", cards[0].Question);
     }
 
     [Fact]
-    public void AClauseWithNoIfPartAppliesToEveryInputInTheConsistencyCheck()
+    public async Task AClauseWithNoIfPartAppliesToEveryInputInTheConsistencyCheck()
     {
         var (_, plan) = TinyPlan([
             new() { Id = "C1", IntentIds = ["I1"], Description = "y is always 1", Ensures = L.Eq(L.Out("y"), 1) },
             new() { Id = "C2", IntentIds = ["I1"], Description = "y is 2 when x=3", Requires = L.Eq(L.In("x"), 3), Ensures = L.Eq(L.Out("y"), 2) },
         ]);
         plan.Model.Outputs = new() { ["y"] = D.Int(0, 5) };
-        var cards = Engine.CheckConsistency(plan);
+        var cards = await Engine.CheckConsistencyAsync(plan);
         Assert.Single(cards);
         Assert.StartsWith("Clauses C1,C2 cannot all hold for input {\"x\":3}", cards[0].Question);
     }
@@ -209,7 +200,7 @@ public class CoreTests
         Assert.Contains("(assert (not ", smt);
         Assert.Contains("(check-sat)", smt);
         Assert.Equal(smt.Count(c => c == '('), smt.Count(c => c == ')'));
-        Assert.Equal("in.sends = \"neither\" ⇒ (out.status = 400) ∧ ¬out.token ∧ (out.role = \"none\")", Lsl.Formal(plan.Clauses[0].Requires, plan.Clauses[0].Ensures, " ⇒ "));
+        Assert.Equal("(out.status = 400) ∧ ¬out.token ∧ (out.role = \"none\")", Lsl.Show(plan.Clauses[0].Ensures));
     }
 
     [Fact]
@@ -249,7 +240,7 @@ public class CoreTests
         Assert.Null(back.Intents[1].Previous);
         Assert.Null(Proposals.Review(back, "ana").Approve(back.Intents[0].Id).Done().Intents[0].Previous);
 
-        Assert.StartsWith(LlmPrompts.ReviewedIntentsRule, Proposals.ProposeUserPrompt("x", [], reviewed));
+        Assert.Contains("<reviewed-intents>", Proposals.ProposeUserPrompt("x", [], reviewed));
         Assert.Equal(Proposals.ProposeUserPrompt("x", []), Proposals.ProposeUserPrompt("x", [], null));
     }
 
@@ -309,7 +300,7 @@ public class CoreTests
         var models = LastroJson.FromNode<Dictionary<string, Model>>(fx["models"]);
         var (views, warnings) = Views.CheckAll("P-001.I-01", fx["views"], models);
         Assert.Equal(fx["expected"]!["warnings"]!.AsArray().Select(w => w!.GetValue<string>()), warnings);
-        Assert.Equal(JsJson.Canonical(fx["expected"]!["views"]), JsJson.Canonical(LastroJson.ToNode(views)));
+        Assert.Equal(Canonical.Json(fx["expected"]!["views"]), Canonical.Json(LastroJson.ToNode(views)));
         Assert.Equal(fx["expected"]!["hash"]!.GetValue<string>(), Canonical.HashOf(views));
 
         var shipping = Path.Combine(RepoRoot, "apps", "docs", "examples", "shipping");
@@ -344,7 +335,7 @@ public class CoreTests
         {
             var before = s!["before"]!.GetValue<int>();
             var record = ProposalStages.RecordOf(before < 0 ? null : cases[before].Proposal, cases[s["after"]!.GetValue<int>()].Proposal, "T");
-            Assert.Equal(JsJson.Canonical(s["record"]), JsJson.Canonical(record is null ? null : LastroJson.ToNode(record)));
+            Assert.Equal(Canonical.Json(s["record"]), Canonical.Json(record is null ? null : LastroJson.ToNode(record)));
         }
     }
 
@@ -434,7 +425,7 @@ public class CoreTests
 
         // A derivation that references a variable outside the model is refused.
         answers["derive"]!["clauses"]![0]!["ensures"] = "{\"var\":\"out.cookie\"}";
-        var e = await Assert.ThrowsAsync<PlanException>(() => new LlmProofDeriver(ask).DeriveAsync(approved, LoginExample.Model));
+        var e = await Assert.ThrowsAsync<InvalidOperationException>(() => new LlmProofDeriver(ask).DeriveAsync(approved, LoginExample.Model));
         Assert.Contains("cookie", e.Message);
     }
 

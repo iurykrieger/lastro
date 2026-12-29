@@ -1,0 +1,34 @@
+{
+  "model": "derive_lean",
+  "subject": "derive_lean",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "answer": "with-lean"
+      },
+      "after": {
+        "derived": true,
+        "keptWithProof": true
+      }
+    },
+    {
+      "input": {
+        "answer": "without-lean"
+      },
+      "after": {
+        "derived": true,
+        "keptWithProof": false
+      }
+    },
+    {
+      "input": {
+        "answer": "broken-lean"
+      },
+      "after": {
+        "derived": true,
+        "keptWithProof": true
+      }
+    }
+  ]
+}

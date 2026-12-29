@@ -1,0 +1,174 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "clauses",
+    "assumptions",
+    "scenarios",
+    "beyondProof"
+  ],
+  "properties": {
+    "clauses": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "intentIds",
+          "description",
+          "requires",
+          "ensures",
+          "assumes"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "intentIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "description": {
+            "type": "string"
+          },
+          "requires": {
+            "type": "string",
+            "description": "LSL JSON string, or empty string for no if-part"
+          },
+          "ensures": {
+            "type": "string",
+            "description": "LSL JSON string"
+          },
+          "assumes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "assumptions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "intentIds",
+          "piece",
+          "contract",
+          "youAccept",
+          "ifWrong",
+          "checkedBy"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "intentIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "piece": {
+            "type": "string"
+          },
+          "contract": {
+            "type": "string"
+          },
+          "youAccept": {
+            "type": "string"
+          },
+          "ifWrong": {
+            "type": "string"
+          },
+          "checkedBy": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "scenarios": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "intentIds",
+          "given",
+          "when",
+          "then",
+          "inputJson",
+          "expect"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "intentIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "given": {
+            "type": "string"
+          },
+          "when": {
+            "type": "string"
+          },
+          "then": {
+            "type": "string"
+          },
+          "inputJson": {
+            "type": "string",
+            "description": "JSON object with a value for every model input"
+          },
+          "expect": {
+            "type": "string",
+            "description": "LSL JSON string over in.* and out.*"
+          }
+        }
+      }
+    },
+    "beyondProof": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "intentId",
+          "reason",
+          "note"
+        ],
+        "properties": {
+          "intentId": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string",
+            "enum": [
+              "external-code",
+              "world-facts",
+              "termination-timing",
+              "human-judgment",
+              "unstated"
+            ]
+          },
+          "note": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}

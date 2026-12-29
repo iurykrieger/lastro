@@ -6,6 +6,7 @@ import { tmpdir } from "node:os";
 import { join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 import { main } from "../dist/src/cli.js";
+import { asked, holdsText } from "./toolchain.mjs";
 import { DEFAULT_POLICY, approveProposal, checkDemonstrations, demonstrateTargets, mergeDemonstrations, pendingProposal, proposalFromExtraction, reviewProposal } from "../dist/src/index.js";
 
 const REPO = join(fileURLToPath(new URL("..", import.meta.url)), "..", "..");
@@ -139,10 +140,12 @@ export function intentSentence({ before, after }) {
 
 // Facts that keep the three SDKs in step on P-024, and the rule each SDK gives the agent about screenshots.
 const SCREENSHOT_RULE = "an intent that changes how a screen looks always has one";
+/** The engine gives the rule, and the SDK keeps no copy of it. */
+const rule = (sdk) => asked("demonstrate").includes(SCREENSHOT_RULE) && !holdsText(sdk, SCREENSHOT_RULE);
 const FACTS = {
-  "screenshot-rule-ts": () => read("sdks", "typescript", "src", "demonstrate.ts").includes(SCREENSHOT_RULE),
-  "screenshot-rule-go": () => read("sdks", "go", "prompts.go").includes(SCREENSHOT_RULE),
-  "screenshot-rule-dotnet": () => readdirSync(join(REPO, "sdks", "dotnet", "src", "Lastro")).some((f) => f.endsWith(".cs") && read("sdks", "dotnet", "src", "Lastro", f).includes(SCREENSHOT_RULE)),
+  "screenshot-rule-ts": () => rule("typescript"),
+  "screenshot-rule-go": () => rule("go"),
+  "screenshot-rule-dotnet": () => rule("dotnet"),
   "sentences-go": () => /func TestIntentSentencesMatchTS\(/.test(read("sdks", "go", "sentence_crosscheck_test.go")),
   "sentences-dotnet": () => /public void BothSdksHashSentencesAndAskTheSameDemonstrateQuestion\(\)/.test(read("sdks", "dotnet", "tests", "Lastro.Tests", "InteropTests.cs")),
   "demonstrate-go": () => /func TestDemonstrateMatchesTheTSCLI\(/.test(read("sdks", "go", "cmd", "lastro-go", "demonstrate_test.go")),

@@ -1,0 +1,34 @@
+{
+  "name": "thin_sdks",
+  "inputs": {
+    "sdk": {
+      "type": "enum",
+      "values": [
+        "typescript",
+        "dotnet",
+        "go"
+      ]
+    },
+    "piece": {
+      "type": "enum",
+      "values": [
+        "proposals",
+        "review",
+        "derivation",
+        "hashes",
+        "receipts",
+        "config",
+        "notation",
+        "instructions"
+      ]
+    }
+  },
+  "outputs": {
+    "fromRust": {
+      "type": "bool"
+    },
+    "same": {
+      "type": "bool"
+    }
+  }
+}

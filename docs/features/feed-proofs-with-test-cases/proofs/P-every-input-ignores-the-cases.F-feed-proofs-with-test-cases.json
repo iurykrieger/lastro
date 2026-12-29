@@ -1,0 +1,88 @@
+{
+  "id": "P-every-input-ignores-the-cases.F-feed-proofs-with-test-cases",
+  "slug": "every-input-ignores-the-cases",
+  "name": "Com todas as entradas, os casos não mudam o resultado",
+  "description": "Quando o motor confere todas as entradas, a prova é provada ou violada como seria sem os casos.",
+  "intent": "P-motor-unico-em-rust.I-13",
+  "model": "test_cases",
+  "subject": "test_cases",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "and",
+      "args": [
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "in.fits"
+            },
+            {
+              "const": true
+            }
+          ]
+        },
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "in.space"
+            },
+            {
+              "const": "small"
+            }
+          ]
+        },
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "in.only"
+            },
+            {
+              "const": false
+            }
+          ]
+        }
+      ]
+    },
+    "ensures": {
+      "op": "iff",
+      "args": [
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "out.verdict"
+            },
+            {
+              "const": "proved"
+            }
+          ]
+        },
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "in.bug"
+            },
+            {
+              "const": "none"
+            }
+          ]
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "A aplicação entrega ao Lastro os casos que os seus testes unitários e de integração já usam",
+    "A aplicação entrega ao Lastro os casos que os seus testes unitários e de integração já usam",
+    "dá para conferir só os casos",
+    "A aplicação entrega ao Lastro os casos que os seus testes unitários e de integração já usam"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

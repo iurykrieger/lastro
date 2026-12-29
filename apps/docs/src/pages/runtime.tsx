@@ -152,11 +152,12 @@ export function RuntimeStateMachines() {
           enumerated). A clause that holds everywhere it applies is <strong>proved</strong>, with the number of states visited.
         </li>
         <li>
-          A larger space is first proved by SMT induction: the invariant holds initially and every step preserves it. That counts as proved, with the method
-          named (<C>smt-induction</C>). The solver is the one in <C>.lastro.yaml</C> under <C>smt</C> (<C>command: z3 -in</C> and <C>timeoutMs: 10000</C>).
+          A larger space, when the machine has its transitions in LSL, is proved by induction: the invariant holds initially and every step preserves it. Z3 tries
+          first, then cvc5, then Lean 4, and the report names the one that decided. That proves the model, so your code is also compared with it, transition by
+          transition: the clause is <strong>proved</strong> only when every transition was compared, and evidenced otherwise.
         </li>
         <li>
-          Only when the solver cannot decide is it explored by 200 random walks of up to 50 steps with a fixed seed: <strong>evidenced</strong>, never proved.
+          Only when none of them decides is it explored by 200 random walks of up to 50 steps with a fixed seed: <strong>evidenced</strong>, never proved.
         </li>
       </Ul>
       <P>A violated clause comes back with the shortest sequence of events, each with its actor, from the initial state to the violation:</P>
@@ -169,11 +170,10 @@ export function RuntimeStateMachines() {
         shows it next to the intent's proofs.
       </P>
 
-      <H2>Four engines, one answer</H2>
+      <H2>From the command line</H2>
       <P>
-        The TypeScript engine records every step it asks the code about. The Rust prover, the Go SDK and the .NET SDK explore the same machine over that table on
-        their own, and must visit the same states and give the same verdicts and counterexamples; a missing row counts as a disagreement. <C>explore</C> runs
-        that exploration from the command line, in every CLI:
+        The engine asks the code about each step it needs and explores the rest on its own. <C>explore</C> runs that exploration over a table of steps you
+        recorded, in every CLI; a step missing from the table is an error of the code, never a pass:
       </P>
       <Code lang="bash" code={EXPLORE} />
     </>
@@ -302,7 +302,7 @@ export function RuntimeDrivers() {
       <Code lang="json" code={PROPERTY} />
       <Callout title="Proved over the model, followed by the application">
         When the surface has a state-machine model (<C>machine</C> and <C>events</C> on the proof), the property is first checked over the model, exhaustively or
-        by SMT induction, and proved there; the action sequences then check that the running application follows the model. A property with no model that holds
+        by induction, and proved there; the action sequences then check that the running application follows the model. A property with no model that holds
         on every sequence is evidenced, with the rule-of-three bound.
       </Callout>
     </>

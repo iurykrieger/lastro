@@ -753,7 +753,7 @@ test("proving streams its events to .lastro/plugin/progress.jsonl, for the mod t
   const dir = specified({ build: "true" });
   handle("Stop", { cwd: dir }, claude);
   const events = readFileSync(join(dir, ".lastro", "plugin", "progress.jsonl"), "utf8").trim().split("\n").map((l) => JSON.parse(l));
-  assert.deepEqual(events.map((e) => e.event).filter((e) => e !== "progress"), ["build", "start", "proof", "proof", "proof", "proof", "crosscheck", "result"].filter((e) => e !== "crosscheck" || events.some((x) => x.event === "crosscheck")));
+  assert.deepEqual(events.map((e) => e.event).filter((e) => e !== "progress"), ["build", "start", "proof", "proof", "proof", "proof", "result"]);
   assert.ok(events.some((e) => e.event === "progress"), "the shipping space has 402 inputs: progress events");
   assert.deepEqual(events.filter((e) => e.event === "proof").map((e) => [e.proof, e.verdict]), [["P-free-from-100.F-charge-shipping", "violated"], ["P-members-free.F-charge-shipping", "proved"], ["P-non-member-pays-15.F-charge-shipping", "proved"], ["P-guest-with-40.F-charge-shipping", "evidenced"]]);
   assert.equal(events.at(-1).ok, false);

@@ -1,0 +1,39 @@
+{
+  "name": "engine_bad_run",
+  "inputs": {
+    "kind": {
+      "type": "enum",
+      "values": [
+        "clause",
+        "scenario",
+        "machine"
+      ]
+    },
+    "run": {
+      "type": "enum",
+      "values": [
+        "fine",
+        "throws",
+        "out-of-domain",
+        "setup"
+      ]
+    }
+  },
+  "outputs": {
+    "verdict": {
+      "type": "enum",
+      "values": [
+        "proved",
+        "evidenced",
+        "violated",
+        "not-run"
+      ]
+    },
+    "counterexample": {
+      "type": "bool"
+    },
+    "saysWhat": {
+      "type": "bool"
+    }
+  }
+}

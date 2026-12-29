@@ -1,0 +1,17 @@
+{
+  "name": "engine_ui_tests",
+  "inputs": {
+    "test": {
+      "type": "enum",
+      "values": [
+        "one-engine-verdicts",
+        "planted-bug-counterexample"
+      ]
+    }
+  },
+  "outputs": {
+    "passes": {
+      "type": "bool"
+    }
+  }
+}

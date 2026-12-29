@@ -1,0 +1,16 @@
+{
+  "model": "contradictions",
+  "fields": {
+    "in.a": "bool",
+    "in.b": "bool",
+    "in.c1Requires": "bool",
+    "in.twice": "bool",
+    "out.cards": "int[0..3]",
+    "out.ok": "bool",
+    "out.options": "int[0..3]",
+    "out.origin": "enum[\"none\",\"extraction\",\"consistency-check\",\"verification\"]",
+    "out.recommended": "int[-1..3]",
+    "out.reopened": "bool",
+    "out.returned": "int[0..3]"
+  }
+}

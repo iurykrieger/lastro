@@ -1,0 +1,44 @@
+{
+  "name": "app_test",
+  "inputs": {
+    "sdk": {
+      "type": "enum",
+      "values": [
+        "typescript",
+        "dotnet",
+        "go"
+      ]
+    },
+    "asks": {
+      "type": "enum",
+      "values": [
+        "proof",
+        "feature",
+        "unknown"
+      ]
+    },
+    "result": {
+      "type": "enum",
+      "values": [
+        "proved",
+        "evidenced",
+        "violated",
+        "not-run"
+      ]
+    }
+  },
+  "outputs": {
+    "passes": {
+      "type": "bool"
+    },
+    "counterexample": {
+      "type": "bool"
+    },
+    "reason": {
+      "type": "bool"
+    },
+    "filesChanged": {
+      "type": "bool"
+    }
+  }
+}

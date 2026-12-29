@@ -1,6 +1,5 @@
 using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
-using Lastro.Cli;
 using Xunit;
 using static Lastro.Tests.Support;
 
@@ -8,7 +7,7 @@ namespace Lastro.Tests;
 
 /// <summary>
 /// The .NET SDK against the other two engines: the TypeScript SDK (hashes, verdicts, receipts, handoff ids,
-/// sampling, the CLI workspace) and the Rust prover (verdict by verdict).
+/// sampling, the CLI workspace) and the engine (coverage, code that fails).
 /// </summary>
 public class InteropTests
 {
@@ -47,12 +46,8 @@ public class InteropTests
             if (isLabeled) { proof.Because = null; extra.Add(proof); }
         }
         var uc = new Feature { Id = "F-1", Slug = "x", Name = "x", Description = "Gold members never pay.", Proofs = extra };
-        Assert.Equal(n["quotes"]!.GetValue<string>(), Proposals.QuoteProofsUserPrompt(Proposals.QuoteTargets([uc], []), new Dictionary<string, Model> { ["shipping"] = labeled }));
-        // Labels are display-only: the plan hash ignores them, and they survive a round trip.
-        var plan = new ProofPlan { Model = labeled };
-        var plain = LastroJson.FromNode<Model>(n["labeled"]);
-        foreach (var d in plain.Inputs.Values.Concat(plain.Outputs.Values)) d.Label = null;
-        Assert.Equal(Canonical.HashOf(new ProofPlan { Model = plain }), Canonical.HashOf(Notation.WithoutLabels(plan)));
+        Assert.Equal(n["quotes"]!.GetValue<string>(), Proposals.QuoteProofsUserPrompt(Proposals.QuoteTargets([uc], [])));
+        // Labels survive a round trip.
         Assert.Equal("order \"subtotal\"", LastroJson.FromNode<Model>(LastroJson.ToNode(labeled)).Inputs["subtotal"].Label);
     }
 
@@ -87,10 +82,9 @@ public class InteropTests
     public void BothSdksSendTheSameLlmRequests()
     {
         Require(TsBuilt, TsMissing);
-        var extract = new LlmRequest("extract", LlmPrompts.ExtractSystem, LlmPrompts.ExtractUserPrompt(LoginExample.Prose), LlmPrompts.ExtractSchema);
-        Assert.Equal(Ts.Value["extractId"]!.GetValue<string>(), extract.Id);
-        var derive = new LlmRequest("derive", LlmPrompts.DeriveSystem, LlmPrompts.DeriveUserPrompt(Reviewed(), LoginExample.Model), LlmPrompts.DeriveSchema);
-        Assert.Equal(Ts.Value["deriveId"]!.GetValue<string>(), derive.Id);
+        Assert.Equal(Ts.Value["extractUser"]!.GetValue<string>(), LlmPrompts.ExtractUserPrompt(LoginExample.Prose));
+        Assert.Equal(Ts.Value["deriveUser"]!.GetValue<string>(), LlmPrompts.DeriveUserPrompt(Reviewed(), LoginExample.Model));
+        Assert.Equal(Canonical.Json(Ts.Value["instructions"]), Canonical.Json(LlmPrompts.Instructions("derive")));
     }
 
     [SkippableFact]
@@ -117,60 +111,35 @@ public class InteropTests
             new() { Id = "C1", IntentIds = ["I1"], Description = "y is 1 when x=3", Requires = L.Eq(L.In("x"), 3), Ensures = L.Eq(L.Out("y"), 1) },
             new() { Id = "C2", IntentIds = ["I1"], Description = "y is 2 when x=3", Requires = L.Eq(L.In("x"), 3), Ensures = L.Eq(L.Out("y"), 2) },
         ];
-        Assert.Equal(JsJson.Stringify(Ts.Value["contradictions"]), JsJson.Stringify(LastroJson.ToNode(Engine.CheckConsistency(plan))));
+        Assert.Equal(Canonical.Json(Ts.Value["contradictions"]), Canonical.Json(LastroJson.ToNode(await Engine.CheckConsistencyAsync(plan))));
     }
 
-    private static readonly Lazy<RustProver?> Prover = new(() => RustProver.Locate(RepoRoot));
-
-    private const string RustMissing = "lastro-prove not found (run `cargo build --release -p lastro-core` or set LASTRO_PROVE)";
-
     [SkippableFact]
-    public async Task RustProverAgreesWithTheDotNetEngineOnEveryBug()
+    public async Task TheEngineCoversTheWholeSpaceOnEveryBug()
     {
-        Require(Prover.Value is not null, RustMissing);
+        Require(EngineProcess.Locate() is not null, EngineProcess.Missing);
         var a = Reviewed();
         var plan = LoginExample.Derive(a);
         foreach (var bug in new string?[] { null }.Concat(LoginExample.Bugs))
         {
-            var subject = LoginExample.Subject(bug);
-            var ts = await Engine.VerifyAsync(a, plan, new VerifyOptions { Subject = subject });
-            var rs = Prover.Value!.Prove(plan, await RustProver.TabulateAsync(plan.Model, subject));
-            Assert.True(rs.Coverage.Complete);
-            Assert.Equal(72, rs.Coverage.Space);
-            foreach (var c in ts.Clauses) Assert.Equal(c.Verdict, rs.Clauses.First(x => x.ClauseId == c.ClauseId).Verdict);
-            Assert.Equal(ts.Clauses.All(c => c.Verdict == ClauseVerdict.Proved), rs.Ok);
+            var r = await Engine.VerifyAsync(a, plan, new VerifyOptions { Subject = LoginExample.Subject(bug) });
+            Assert.True(r.Coverage.Complete);
+            Assert.Equal((72, 72), (r.Coverage.Space, r.Coverage.Rows));
+            Assert.Equal(bug is null, r.Clauses.All(c => c.Verdict == ClauseVerdict.Proved));
+            Assert.Contains("coverage 72/72 inputs", Receipt.Render(r, plan));
         }
     }
 
     [SkippableFact]
-    public async Task RustProverRefusesToCallAPartialTableAProof()
+    public async Task ACallThatFailedIsACounterexample()
     {
-        Require(Prover.Value is not null, RustMissing);
-        var plan = LoginExample.Derive(Reviewed());
-        var table = (await RustProver.TabulateAsync(plan.Model, LoginExample.Subject())).Take(50).ToList();
-        var rs = Prover.Value!.Prove(plan, table);
-        Assert.False(rs.Coverage.Complete);
-        Assert.Equal(22, rs.Coverage.Missing);
-        Assert.DoesNotContain(rs.Clauses, c => c.Verdict == ClauseVerdict.Proved);
-    }
-
-    [SkippableFact]
-    public async Task ProofWithTheRustProverReportsAgreementInTheReceipt()
-    {
-        Require(Prover.Value is not null, RustMissing);
-        var lastro = new LastroClient(new LastroOptions
-        {
-            Model = LoginExample.Model,
-            Extractor = new StaticExtractor(LoginExample.Extract),
-            Deriver = new StaticDeriver((a, _) => LoginExample.Derive(a)),
-            Rust = Prover.Value,
-        });
-        var spec = await lastro.SpecAsync(lastro.Review(ReviewedLogin(), "ana").ApproveAll().Done());
-        var proof = await lastro.ProveAsync(spec, LoginExample.Subject());
-        Assert.True(proof.Ok);
-        Assert.True(proof.EnginesAgree);
-        Assert.Contains("coverage 72/72 inputs", proof.Receipt);
-        Assert.Contains("verdicts agree", proof.Receipt);
+        Require(EngineProcess.Locate() is not null, EngineProcess.Missing);
+        var a = Reviewed();
+        var (runs, login) = (0, LoginExample.Subject());
+        var r = await Engine.VerifyAsync(a, LoginExample.Derive(a), new VerifyOptions { Subject = x => ++runs == 3 ? throw new InvalidOperationException("boom") : login(x) });
+        var bad = r.Clauses.First(c => c.Verdict == ClauseVerdict.Violated).Counterexample!;
+        Assert.Null(bad.Output);
+        Assert.Equal("boom", bad.Error);
     }
 
     // -----------------------------------------------------------------------
@@ -182,16 +151,14 @@ public class InteropTests
 
     private static readonly string Assembly = typeof(ShippingExample).Assembly.Location;
 
-    [SkippableFact]
-    public async Task UiStartsTheReviewUiThroughTheTypeScriptCli()
+    [Fact]
+    public async Task UiStartsTheReviewUi()
     {
-        Require(TsBuilt, TsMissing);
         var dir = Workspace();
         Assert.Equal(0, (await DotNet(dir, "init")).Code);
         var app = Path.Combine(dir, "app");
         Directory.CreateDirectory(app);
         File.WriteAllText(Path.Combine(app, "index.html"), "<!doctype html>");
-        Environment.SetEnvironmentVariable("LASTRO_NODE_CLI", $"node \"{Path.Combine(RepoRoot, "sdks/typescript/dist/src/cli.js")}\"");
         Environment.SetEnvironmentVariable("LASTRO_REVIEW_APP", app);
         Environment.SetEnvironmentVariable("LASTRO_UI_IDLE_MS", "5000");
         try
@@ -215,8 +182,7 @@ public class InteropTests
         }
         finally
         {
-            Environment.SetEnvironmentVariable("LASTRO_NODE_CLI", null);
-            Environment.SetEnvironmentVariable("LASTRO_REVIEW_APP", null);
+                Environment.SetEnvironmentVariable("LASTRO_REVIEW_APP", null);
             Environment.SetEnvironmentVariable("LASTRO_UI_IDLE_MS", null);
         }
     }
@@ -230,7 +196,7 @@ public class InteropTests
     }
 
     private static async Task<(int Code, JsonObject Body)> DotNet(string dir, params string[] args) =>
-        await Cli.Cli.RunAsync([.. args, "--dir", Path.Combine(dir, ".lastro"), "--llm", "handoff"]);
+        await LastroCli([.. args, "--dir", Path.Combine(dir, ".lastro"), "--llm", "handoff"], dir);
 
     private static (int Code, JsonObject Body) Node(string dir, params string[] args)
     {
@@ -451,13 +417,12 @@ public class InteropTests
         Answer(n.Body, "proofs.json");
         Assert.Equal(0, Node(dir, "derive", "P-shipping-fee").Code);
         var file = Path.Combine(lastro, "proposals", "P-shipping-fee.json");
-        Assert.Equal(File.ReadAllText(file), JsJson.Stringify(LastroJson.ToNode(LastroJson.Deserialize<Proposal>(File.ReadAllText(file))), 2) + "\n");
+        Assert.Equal(Canonical.Json(JsonNode.Parse(File.ReadAllText(file))), Canonical.Json(LastroJson.Deserialize<Proposal>(File.ReadAllText(file))));
 
         var summaryFile = Path.Combine(lastro, "proposals", "P-shipping-fee.summary.md");
         static JsonObject Comparable(JsonObject body)
         {
             var c = (JsonObject)body.DeepClone();
-            c.Remove("enginesAgree");
             c.Remove("summary");
             return c;
         }
@@ -470,16 +435,16 @@ public class InteropTests
         Assert.Equal(tsSummary, File.ReadAllText(summaryFile));
         Same("feedback", Node(dir, "feedback", "P-shipping-fee").Body, (await DotNet(dir, "feedback", "P-shipping-fee")).Body);
 
-        // prove --stream: the same events (progress and crosscheck aside: they depend on the subject and the provers found).
+        // prove --stream: the same events (progress aside: it depends on the subject).
         var events = new List<JsonObject>();
-        var streamed = await Cli.Cli.RunAsync(["prove", "P-shipping-fee", Assembly, "--export", "Lastro.Tests.ShippingExample.BuggyFee", "--stream", "--dir", lastro], events.Add);
+        var streamed = Run("dotnet", [CliDll, "prove", "P-shipping-fee", Assembly, "--export", "Lastro.Tests.ShippingExample.BuggyFee", "--stream", "--dir", lastro], dir);
         Assert.Equal(1, streamed.Code);
-        events.Add(With(new JsonObject { ["event"] = "result" }, streamed.Body));
+        events.AddRange(streamed.Stdout.Split('\n', StringSplitOptions.RemoveEmptyEntries).Select(l => (JsonObject)JsonNode.Parse(l)!));
         var (code, stdout, stderr) = Run("node", [Path.Combine(RepoRoot, "sdks/typescript/dist/src/cli.js"), "prove", "P-shipping-fee", Path.Combine(dir, "shipping-buggy.mjs"), "--stream", "--dir", lastro], dir);
         Assert.True(code == 1, stderr);
         static List<string> Events(IEnumerable<JsonObject> evs) => evs
-            .Where(e => e["event"]!.GetValue<string>() is not ("progress" or "crosscheck"))
-            .Select(e => JsJson.Stringify(Comparable(e)))
+            .Where(e => e["event"]!.GetValue<string>() is not "progress")
+            .Select(e => LastroJson.Serialize(Comparable(e)))
             .ToList();
         var tsEvents = Events(stdout.Split('\n', StringSplitOptions.RemoveEmptyEntries).Select(l => (JsonObject)JsonNode.Parse(l)!));
         Assert.StartsWith("{\"event\":\"start\",\"proposal\":\"P-shipping-fee\"", tsEvents[0]);
@@ -492,12 +457,6 @@ public class InteropTests
         Assert.True(n.Code == 0, n.Body.ToJsonString());
         var uc = Path.Combine(dir, "docs", "features", "charge-shipping", "F-charge-shipping.json");
         Assert.Equal(["id", "slug", "name", "description", "history"], ((JsonObject)JsonNode.Parse(File.ReadAllText(uc))!).Select(kv => kv.Key));
-        // The .NET workspace writes the feature folders the TS CLI wrote, byte for byte.
-        string[] AllFiles() => Directory.GetFiles(Path.Combine(dir, "docs", "features"), "*", SearchOption.AllDirectories).Order(StringComparer.Ordinal).ToArray();
-        var tsFiles = AllFiles().Select(f => (f, File.ReadAllText(f))).ToList();
-        var ws = new global::Lastro.Cli.Cli.Workspace(lastro);
-        foreach (var f in ws.Features()) ws.WriteFeature(f);
-        Assert.Equal(tsFiles, AllFiles().Select(f => (f, File.ReadAllText(f))).ToList());
         Same("status after apply", Node(dir, "status").Body, (await DotNet(dir, "status")).Body);
         Same("regress", Comparable(Node(dir, "regress", Path.Combine(dir, "shipping.mjs")).Body), Comparable((await DotNet(dir, "regress", Assembly, "--export", "Lastro.Tests.ShippingExample.Fee")).Body));
 
@@ -541,7 +500,7 @@ public class InteropTests
     private static string Demo(string intent, string status, params string[] files)
     {
         var built = status == "built";
-        return JsJson.Stringify(new JsonObject
+        return LastroJson.Serialize(new JsonObject
         {
             ["intent"] = intent, ["feature"] = "F-charge-shipping", ["kind"] = "examples", ["title"] = "Fee by subtotal", ["status"] = status, ["before"] = new JsonArray(),
             ["after"] = new JsonArray([.. files.Select(f => (JsonNode)f)]),
@@ -569,7 +528,7 @@ public class InteropTests
         await DotNet(dir, "propose", Path.Combine(dir, "prose.md"), "--section", "Shipping", "--as", "ana");
 
         // --llm anthropic is ignored: building evidence is always the calling agent's work.
-        r = await Cli.Cli.RunAsync(["demonstrate", "P-shipping-fee", "--dir", lastro, "--llm", "anthropic"]);
+        r = await LastroCli(["demonstrate", "P-shipping-fee", "--dir", lastro, "--llm", "anthropic"]);
         Assert.Equal(3, r.Code);
         Assert.Equal("demonstrate", Text(r.Body, "step"));
         var user = JsonNode.Parse(JsonNode.Parse(File.ReadAllText(Text(r.Body, "request")))!["user"]!.GetValue<string>())!;
@@ -610,7 +569,7 @@ public class InteropTests
         global["kind"] = "flowchart";
         global["after"] = new JsonArray(".lastro/demonstrations/P-shipping-fee/flow.mmd");
         global["rows"] = new JsonArray();
-        File.WriteAllText(Text(r.Body, "answer"), DemoAnswer("", JsJson.Stringify(global)));
+        File.WriteAllText(Text(r.Body, "answer"), DemoAnswer("", LastroJson.Serialize(global)));
         r = await DotNet(dir, "demonstrate", "P-shipping-fee");
         Assert.Equal(0, r.Code);
         Assert.Equal("demonstrated", Text(r.Body, "status"));
@@ -633,14 +592,13 @@ public class InteropTests
         var features = LastroJson.FromNode<List<Feature>>(input["features"]);
         var prose = input["prose"]!.GetValue<string>();
         var approved = Proposals.Approve(Proposals.Review(Proposals.FromExtraction(new ProposeInput("P-002", prose, "ana", features, new ProposalPolicy()), x["answer"]), "ana").ApproveAll().Done(), features);
-        Assert.Equal(JsJson.Stringify(x["approved"]), JsJson.Stringify(LastroJson.ToNode(approved)));
+        Assert.Equal(LastroJson.Serialize(x["approved"]), LastroJson.Serialize(LastroJson.ToNode(approved)));
         Assert.Equal(x["approved"]!["hash"]!.GetValue<string>(), approved.Hash);
         Assert.Equal(x["reextract"]!.GetValue<string>(), Proposals.ProposeUserPrompt(prose, features, approved));
         foreach (var d in x["demonstrate"]!.AsArray())
         {
             var req = Demonstrations.Request(approved, Demonstrations.Targets(approved, d!["set"]!.AsObject()), d["setup"]!.AsObject(), d["task"]!.GetValue<string>());
             Assert.Equal(d["user"]!.GetValue<string>(), req.User);
-            Assert.Equal(d["id"]!.GetValue<string>(), req.Id);
         }
     }
 
@@ -656,11 +614,11 @@ public class InteropTests
         var prose = input["prose"]!.GetValue<string>();
         var pin = new ProposeInput("P-003", prose, "ana", features, new ProposalPolicy());
         var approved = Proposals.Approve(Proposals.Review(Proposals.FromExtraction(pin, x["answer"]), "ana").ApproveAll().Done(), features);
-        Assert.Equal(JsJson.Stringify(x["approved"]), JsJson.Stringify(LastroJson.ToNode(approved)));
+        Assert.Equal(LastroJson.Serialize(x["approved"]), LastroJson.Serialize(LastroJson.ToNode(approved)));
         Assert.Equal(x["approved"]!["hash"]!.GetValue<string>(), approved.Hash);
         var amended = Proposals.Review(approved, "bia").Amend("I-01", "Orders of 150 or more ship free.", ["flow", "logic"]).Done();
         // Key order of an amended intent differs between the SDKs (as before P-025); its content does not.
-        Assert.Equal(JsJson.Canonical(x["amended"]), JsJson.Canonical(LastroJson.ToNode(amended)));
+        Assert.Equal(Canonical.Json(x["amended"]), Canonical.Json(LastroJson.ToNode(amended)));
         Assert.Equal(x["reextract"]!.GetValue<string>(), Proposals.ProposeUserPrompt(prose, features, approved));
         var n = 0;
         foreach (var bad in new[] { new JsonArray(), new JsonArray("ui", "pixels") })
@@ -679,7 +637,6 @@ public class InteropTests
             var req = Demonstrations.Request(approved, targets, new JsonObject { ["tools"] = new JsonArray() }, d["task"]!.GetValue<string>(),
                 Demonstrations.Guides(targets, "docs/demonstrations/", Read));
             Assert.Equal(d["user"]!.GetValue<string>(), req.User);
-            Assert.Equal(d["id"]!.GetValue<string>(), req.Id);
         }
         static JsonObject Shot(string intent, string kind, string status = "built") => new()
         {
@@ -757,7 +714,7 @@ public class InteropTests
         Assert.Equal(0, (await Both(null, "--intents", "I-04")).Code);
         var global = JsonNode.Parse(Demo("", "built", ".lastro/demonstrations/P-shipping-fee/flow.mmd"))!.AsObject();
         global["kind"] = "flowchart";
-        Assert.Equal(3, (await Both(DemoAnswer("", JsJson.Stringify(global)))).Code);
+        Assert.Equal(3, (await Both(DemoAnswer("", LastroJson.Serialize(global)))).Code);
         Assert.Equal("demonstrated", Text((await Both(null)).Body, "status"));
         Assert.Equal(3, (await Both(DemoAnswer("""{"id":"app","name":"The app","status":"ready","note":"started"}""", Demo("P-shipping-fee.I-01", "built")), "--intents", "I-01", "--setup")).Code);
         var last = await Both(null, "--intents", "I-01", "--setup");
@@ -810,11 +767,5 @@ public class InteropTests
         // Every intent answered with examples, but no screenshot for I-01, whose kinds now include ui: refused.
         File.WriteAllText(Text(net.Body, "answer"), DemoAnswer(CodeTool, Demo("P-shipping-fee.I-01", "built"), Demo("P-shipping-fee.I-02", "built"), Demo("P-shipping-fee.I-03", "built"), Demo("P-shipping-fee.I-04", "built")));
         Assert.Contains("P-shipping-fee.I-01: no screenshot demonstration, which its kinds require", Text((await DotNet(b, "demonstrate", "P-shipping-fee", "--setup")).Body, "error"), StringComparison.Ordinal);
-    }
-
-    private static JsonObject With(JsonObject head, JsonObject tail)
-    {
-        foreach (var (k, v) in tail) head[k] = v?.DeepClone();
-        return head;
     }
 }

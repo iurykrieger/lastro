@@ -1,0 +1,9 @@
+{
+  "model": "thin_sdks",
+  "fields": {
+    "in.piece": "enum[\"proposals\",\"review\",\"derivation\",\"hashes\",\"receipts\",\"config\",\"notation\",\"instructions\"]",
+    "in.sdk": "enum[\"typescript\",\"dotnet\",\"go\"]",
+    "out.fromRust": "bool",
+    "out.same": "bool"
+  }
+}

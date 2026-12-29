@@ -1,0 +1,5 @@
+{
+  "name": "list_domain",
+  "module": "./sdks/typescript/subjects/engine.mjs",
+  "export": "listDomain"
+}

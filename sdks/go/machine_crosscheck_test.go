@@ -96,11 +96,11 @@ func TestMachinesAreExploredAsTheTSEngineDoes(t *testing.T) {
 	for _, c := range cases {
 		r := c.Request
 		step := lastro.TableStep(r.Table)
-		report := lastro.ExploreMachine(r.Machine, step, r.Clauses, lastro.MachineOptions{Limit: r.Limit})
+		report := must(lastro.ExploreMachine(r.Machine, step, r.Clauses, lastro.MachineOptions{Limit: r.Limit}))
 		if g, w := canonOf(t, report), canon(t, c.Report); g != w {
 			t.Errorf("%s report:\nTS %s\nGo %s", c.Name, w, g)
 		}
-		chart := lastro.MachineStatechart(r.Machine, step, r.Clauses, r.Path, r.Limit)
+		chart := must(lastro.MachineStatechart(r.Machine, step, r.Clauses, r.Path))
 		if g, w := canonOf(t, chart), canon(t, c.Chart); g != w {
 			t.Errorf("%s statechart:\nTS %s\nGo %s", c.Name, w, g)
 		}

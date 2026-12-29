@@ -1,0 +1,7 @@
+{
+  "model": "lean_proof",
+  "fields": {
+    "in.proof": "enum[\"complete\",\"sorry\",\"own-axiom\",\"wrong\",\"native-decide\"]",
+    "out.accepted": "bool"
+  }
+}

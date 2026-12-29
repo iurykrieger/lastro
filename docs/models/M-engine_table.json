@@ -1,0 +1,28 @@
+{
+  "name": "engine_table",
+  "inputs": {
+    "rows": {
+      "type": "enum",
+      "values": [
+        "complete",
+        "repeated-same",
+        "missing",
+        "two-answers"
+      ]
+    }
+  },
+  "outputs": {
+    "verdict": {
+      "type": "enum",
+      "values": [
+        "proved",
+        "evidenced",
+        "violated",
+        "not-run"
+      ]
+    },
+    "digest": {
+      "type": "bool"
+    }
+  }
+}

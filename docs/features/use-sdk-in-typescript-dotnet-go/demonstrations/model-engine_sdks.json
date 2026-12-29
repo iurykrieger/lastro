@@ -1,0 +1,9 @@
+{
+  "model": "engine_sdks",
+  "fields": {
+    "in.case": "enum[\"proved\",\"violated\",\"vacuous\",\"weak\",\"scenario-fails\",\"machine-race\",\"contradiction\",\"throws\"]",
+    "in.sdk": "enum[\"typescript\",\"dotnet\",\"go\"]",
+    "out.fromRust": "bool",
+    "out.sameReport": "bool"
+  }
+}

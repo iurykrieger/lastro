@@ -9,8 +9,7 @@
         "node": false
       },
       "after": {
-        "delegated": false,
-        "hint": true
+        "error": "replaced: Lastro has one CLI"
       }
     },
     {
@@ -19,8 +18,7 @@
         "node": true
       },
       "after": {
-        "delegated": true,
-        "hint": false
+        "error": "replaced: Lastro has one CLI"
       }
     },
     {
@@ -29,8 +27,7 @@
         "node": false
       },
       "after": {
-        "delegated": false,
-        "hint": true
+        "error": "replaced: Lastro has one CLI"
       }
     },
     {
@@ -39,8 +36,7 @@
         "node": true
       },
       "after": {
-        "delegated": true,
-        "hint": false
+        "error": "replaced: Lastro has one CLI"
       }
     }
   ]

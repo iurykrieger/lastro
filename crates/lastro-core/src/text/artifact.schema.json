@@ -1,0 +1,113 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "intents",
+    "decisions",
+    "notPromised"
+  ],
+  "properties": {
+    "intents": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "statement",
+          "kind",
+          "provability",
+          "beyondProofReason",
+          "quote"
+        ],
+        "properties": {
+          "statement": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "behavior",
+              "invariant",
+              "preserve",
+              "non-functional"
+            ]
+          },
+          "provability": {
+            "type": "string",
+            "enum": [
+              "formal",
+              "empirical",
+              "beyond-proof"
+            ]
+          },
+          "beyondProofReason": {
+            "type": "string",
+            "enum": [
+              "none",
+              "external-code",
+              "world-facts",
+              "termination-timing",
+              "human-judgment",
+              "unstated"
+            ]
+          },
+          "quote": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "decisions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "intentIndexes",
+          "question",
+          "options",
+          "recommended"
+        ],
+        "properties": {
+          "intentIndexes": {
+            "type": "array",
+            "items": {
+              "type": "integer"
+            }
+          },
+          "question": {
+            "type": "string"
+          },
+          "options": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "label",
+                "consequence"
+              ],
+              "properties": {
+                "label": {
+                  "type": "string"
+                },
+                "consequence": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "recommended": {
+            "type": "integer"
+          }
+        }
+      }
+    },
+    "notPromised": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  }
+}

@@ -6,7 +6,7 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "nod
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { createReviewApi, wakeStates } from "../../../sdks/typescript/dist/src/ui/server.js";
+import { createReviewApi } from "../../../sdks/typescript/dist/src/workspace.js";
 import { handle, wait } from "../scripts/lastro-plugin.mjs";
 import { loadWorkspace, yamlOf } from "../scripts/lib.mjs";
 import { keptNotice, recordOwn } from "../scripts/wake.mjs";
@@ -158,7 +158,7 @@ export function wakeStatus({ waiter, told }) {
     const at = new Date().toISOString();
     const w = waiter === "none" ? {} : { waiter: { session: "a", token: "t", at, pid: waiter === "dead" ? DEAD : process.pid, proposals: [waiter === "other-proposal" ? "P-other" : P] } };
     writeFileSync(join(ws.dir, "plugin", "wake.json"), JSON.stringify({ ...w, told: told ? { [P]: at } : {} }));
-    const s = wakeStates(ws.dir, [{ id: P }])[P];
+    const s = createReviewApi(ws.dir, { reviewer: { reviewer: ME, source: "env" } }).snapshot().wake[P];
     return { state: s.state, timed: s.at === at };
   });
 }

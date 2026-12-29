@@ -18,9 +18,9 @@ fields that stayed the same. A CSV file is drawn as a table, its changed rows an
     console.log(JSON.stringify(m.PROPOSE_SCHEMA, null, 2))"
   ```
 
-- **A stored file** (a proposal, a feature, a demonstrations file). Take the real file from each side:
-  `git show <before-commit>:.lastro/proposals/<file>.json` for the before, the working tree for the after. Cut it
-  down to the records and fields the intent touches.
+- **A stored file** (a proposal, a feature, a demonstrations file). Take the real file from each side: for one
+  in `docs/`, `git show <before-commit>:docs/<file>.json` and the working tree; for one in `.lastro/`, which is out of
+  git, run the build of each side on a copy of the same workspace and take what it wrote. Cut it down to the records and fields the intent touches.
 - **Cross-SDK data.** The TS, .NET and Go SDKs must write the same thing. When the intent says so, the after can
   hold the same record written by each SDK.
 

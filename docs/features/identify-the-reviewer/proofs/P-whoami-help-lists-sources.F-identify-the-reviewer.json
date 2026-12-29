@@ -1,0 +1,52 @@
+{
+  "id": "P-whoami-help-lists-sources.F-identify-the-reviewer",
+  "slug": "whoami-help-lists-sources",
+  "name": "A ajuda de whoami lista as fontes que ele usa",
+  "description": "Os três CLIs e a documentação listam env, github, git ou none.",
+  "intent": "P-instrucoes-dizem-o-que-o-lastro-faz.I-03",
+  "model": "agent_instructions",
+  "subject": "agent_instructions",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "in",
+      "args": [
+        {
+          "var": "in.fact"
+        },
+        {
+          "const": "ts-whoami-help"
+        },
+        {
+          "const": "go-whoami-help"
+        },
+        {
+          "const": "dotnet-whoami-help"
+        },
+        {
+          "const": "docs-whoami-help"
+        }
+      ]
+    },
+    "ensures": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "out.holds"
+        },
+        {
+          "const": true
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "a ajuda da CLI nos três SDKs",
+    "A ajuda de whoami lista env, github, git ou none"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

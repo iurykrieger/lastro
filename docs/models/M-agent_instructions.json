@@ -1,0 +1,38 @@
+{
+  "name": "agent_instructions",
+  "inputs": {
+    "fact": {
+      "type": "enum",
+      "values": [
+        "propose-builds-demonstrations",
+        "propose-planned-then-real",
+        "bootstrap-commits-docs",
+        "nothing-commits-lastro",
+        "propose-only-tells-who-is-missing",
+        "guides-never-commit-demonstrations",
+        "propose-current-places",
+        "ts-help-places",
+        "go-help-places",
+        "dotnet-help-places",
+        "ts-whoami-help",
+        "go-whoami-help",
+        "dotnet-whoami-help",
+        "docs-whoami-help",
+        "guides-current",
+        "guides-before-out-of-git",
+        "instructions-current-places",
+        "propose-reviewer-from-whoami",
+        "verify-legend",
+        "feature-prompt-kinds",
+        "feature-prompt-every-sdk",
+        "quote-prompt-alone",
+        "quote-prompt-every-sdk"
+      ]
+    }
+  },
+  "outputs": {
+    "holds": {
+      "type": "bool"
+    }
+  }
+}

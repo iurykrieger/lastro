@@ -1,0 +1,13 @@
+{
+  "model": "demonstrations_ask",
+  "fields": {
+    "in.first": "enum[\"missing\",\"built\",\"skipped\",\"failed\"]",
+    "in.proposal": "enum[\"draft\",\"open\",\"approved\"]",
+    "in.second": "enum[\"missing\",\"built\",\"skipped\",\"failed\"]",
+    "out.asks": "bool",
+    "out.namesFirst": "bool",
+    "out.namesSecond": "bool",
+    "out.opens": "bool",
+    "out.planned": "bool"
+  }
+}

@@ -103,7 +103,7 @@ export function CliOverview() {
   regress [<module.js>] [--export name] [--jobs <n>] [--fresh]
                                                 run every feature's passed proofs alone
   whoami                                        the reviewer Lastro would use on this machine: name, avatar and source
-                                                (env, claude, codex, git or none), as JSON
+                                                (env, github, git or none), as JSON
   ui [<P>] [--port N]                           serve the review UI on 127.0.0.1 (first free port from 5175, or
                                                 the running one: .lastro/plugin/ui.json) and print the proposal's
                                                 page as { url, pid }; it stops after 30 minutes without a request.

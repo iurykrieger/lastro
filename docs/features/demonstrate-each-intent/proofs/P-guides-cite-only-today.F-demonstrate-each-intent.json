@@ -1,0 +1,46 @@
+{
+  "id": "P-guides-cite-only-today.F-demonstrate-each-intent",
+  "slug": "guides-cite-only-today",
+  "name": "Os guias trazem só o que vale hoje",
+  "description": "Sem rotas, ids ou cuidados antigos, e com o jeito de obter o antes de um arquivo fora do git.",
+  "intent": "P-instrucoes-dizem-o-que-o-lastro-faz.I-03",
+  "model": "agent_instructions",
+  "subject": "agent_instructions",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "in",
+      "args": [
+        {
+          "var": "in.fact"
+        },
+        {
+          "const": "guides-current"
+        },
+        {
+          "const": "guides-before-out-of-git"
+        }
+      ]
+    },
+    "ensures": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "out.holds"
+        },
+        {
+          "const": true
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "os guias trazem só as rotas e os cuidados que valem hoje",
+    "dizem como obter o antes de um arquivo fora do git"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

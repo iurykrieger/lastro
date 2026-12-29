@@ -98,6 +98,24 @@ export function documentLine(ws, p, reviewCommand) {
   ].join(" ");
 }
 
+/** The intents still to review with no demonstration at all: neither built, skipped nor failed with its steps. */
+function demonstrationsMissing(ws, p) {
+  let list = [];
+  try {
+    list = JSON.parse(readFileSync(ws.file(join("proposals", `${p.id}.demonstrations.json`)), "utf8")).demonstrations ?? [];
+  } catch {
+    /* none yet */
+  }
+  return p.status === "draft" ? [] : p.intents.filter((i) => waits(p, i) && !list.some((d) => d.intent === i.id)).map((i) => shortId(i.id));
+}
+
+/** What the agent does before it asks for the review, or "" when every intent to review has its demonstrations. */
+export function demonstrationsLine(ws, p) {
+  const ids = demonstrationsMissing(ws, p);
+  if (!ids.length) return "";
+  return `Before asking the user to review, build the demonstrations of ${ids.join(", ")}: run \`${ws.config.cli} demonstrate ${p.id}\` and answer its request, the before from today's behavior and the after as planned.`;
+}
+
 /** The rule for every message that cites an intent. */
 export const citeRule = (ws, id = "<P>") =>
   `Whenever you cite an intent to the user, say its name, what it changes (before and after) and its link: an id alone, such as I-15, is never enough. \`${ws.config.cli} share ${id} --intents I-15,I-16\` gives that summary ready, in any state; an intent cited several times in a message is summarized once.`;

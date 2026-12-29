@@ -43,10 +43,9 @@ marked `missing`, and `lastro demonstrate <P> --setup` asks it to write that gui
 ## Where files go
 
 Everything goes under `.lastro/demonstrations/<P>/`, and nowhere else. Name files `<intent>-<what>-before.<ext>` and
-`<intent>-<what>-after.<ext>`; a feature's global demonstration uses the feature id (`F-102-walkthrough-after.webm`).
+`<intent>-<what>-after.<ext>`; a feature's global demonstration uses the feature id (`F-<slug>-walkthrough-after.webm`).
 List the paths, relative to the repository root, in the answer's `before` and `after`. A side that does not exist (the
-before of a new feature) stays empty. The folder is this machine's work in
-progress and stays out of git: never commit it.
+before of a new feature) stays empty. `.lastro/` is out of git: never commit these files.
 
 ## Before and after
 
@@ -86,9 +85,6 @@ writes it (`resetWorkspace` in `apps/review/e2e/fixture.ts`). Its proposals cove
 - P-004: payloads;
 - P-005: proofs and sentences.
 
-For the before app, use a copy of that workspace without `*.demonstrations.json` and `demonstrations/`: builds older
-than P-review-like-a-pull-request read those files as proposals and fail.
-
 ## Tools
 
 The tools file `.lastro/demonstrations/setup.json` records what this repository has. Check each tool before
@@ -106,15 +102,13 @@ answering.
 A demonstration you cannot build is answered as `failed`, with every step you tried and what was missing. Never
 answer it with a picture of something else.
 
-## Pitfalls learned on P-review-like-a-pull-request
+## Pitfalls
 
 1. **Shared befores.** Each intent's before shows the same part of the screen as its after. One shared generic
    page shows nothing ([D-screenshot.md](D-screenshot.md)).
 2. **Page tours.** A feature's global walkthrough interacts: it clicks the menu, opens intents, switches view
    modes and opens the viewer ([D-recording.md](D-recording.md)).
-3. **Old servers and new files.** Servers older than P-review-like-a-pull-request fail on `*.demonstrations.json`. Serve the before on a
-   copy of the workspace without them.
-4. **Files outside the folder.** Demonstration files go only under `.lastro/demonstrations/<P>/`. Keep scripts,
+3. **Files outside the folder.** Demonstration files go only under `.lastro/demonstrations/<P>/`. Keep scripts,
    manifests and scratch output out of the repository.
 
 ## Speed

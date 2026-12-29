@@ -1,0 +1,43 @@
+{
+  "id": "P-instructions-cite-docs.F-store-use-cases-and-proposals",
+  "slug": "instructions-cite-docs",
+  "name": "As instruções citam docs/features/ e docs/models/",
+  "description": "Nenhuma instrução cita esses lugares dentro de .lastro/.",
+  "intent": "P-instrucoes-dizem-o-que-o-lastro-faz.I-03",
+  "model": "agent_instructions",
+  "subject": "agent_instructions",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "in.fact"
+        },
+        {
+          "const": "instructions-current-places"
+        }
+      ]
+    },
+    "ensures": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "out.holds"
+        },
+        {
+          "const": true
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "As skills, o CLAUDE.md, os guias de demonstração",
+    "docs/features/, docs/models/"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

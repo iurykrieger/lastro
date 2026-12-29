@@ -18,13 +18,13 @@ size.
    | Docs | `#/<slug>`, slugs in `apps/docs/src/content/nav.ts` | `main h1`; for an interactive example, `[data-playground="<id>"]` and its `outcome` test id |
    | Sandbox | `/` (one page) | the region named `Lastro feedback` |
 
-   The review app's routes changed with P-review-like-a-pull-request:
+   The review app's routes:
 
-   | Screen | Before P-review-like-a-pull-request | From P-review-like-a-pull-request |
-   | --- | --- | --- |
-   | Changes | `#/proposals/P-002/changes` (`?uc=F-003`) | `#/proposals/P-002/features/F-001/I-01` |
-   | Proofs | `#/proposals/P-005/proofs` | `#/proposals/P-005/proofs/I-01/PF-01` |
-   | Runs | `#/proposals/P-003/timeline` | `#/proposals/P-003/runs` |
+   | Screen | Address |
+   | --- | --- |
+   | Changes | `#/proposals/P-002/features/F-001/I-01` |
+   | Proofs | `#/proposals/P-005/proofs/I-01/PF-01` |
+   | Runs | `#/proposals/P-003/runs` |
 
 3. Bring the screen into the state the intent describes (select a tab, open a panel, switch the language) before
    you take it.
@@ -50,8 +50,8 @@ await Promise.all(shots.map(async ([file, url, element]) => {
 ```
 
 **Before shows the same part as the after.** Bring the old app to the closest state and shoot the same element or
-region. Never reuse one generic page as the before of many intents: on P-review-like-a-pull-request, 17 intents shared one before
-screenshot of the whole Changes page, which shows nothing to compare.
+region. Never reuse one generic page as the before of many intents: it gives the reviewer nothing to
+compare.
 
 **A screen that did not exist yet:** if the screen did not exist yet, shoot the closest screen of the old app that the intent replaces, and
 name it so in the title. Leave `before` empty only for a new screen with no predecessor.

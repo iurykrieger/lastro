@@ -19,7 +19,7 @@ const p = await ctx.newPage();
 for (const step of steps) { await step(p); await p.waitForTimeout(1200); }
 const video = p.video();
 await ctx.close();                                  // the file is written on close
-renameSync(await video.path(), OUT + "F-103-walkthrough-after.webm");
+renameSync(await video.path(), OUT + "F-<slug>-walkthrough-after.webm");
 ```
 
 - **What to walk through in each app.** Review app: the side menu, an intent, the view modes, the viewer. Docs: the

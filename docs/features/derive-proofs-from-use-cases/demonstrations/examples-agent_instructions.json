@@ -1,0 +1,191 @@
+{
+  "model": "agent_instructions",
+  "subject": "agent_instructions",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "fact": "propose-builds-demonstrations"
+      },
+      "after": {
+        "holds": true
+      }
+    },
+    {
+      "input": {
+        "fact": "propose-planned-then-real"
+      },
+      "after": {
+        "holds": true
+      }
+    },
+    {
+      "input": {
+        "fact": "bootstrap-commits-docs"
+      },
+      "after": {
+        "holds": true
+      }
+    },
+    {
+      "input": {
+        "fact": "nothing-commits-lastro"
+      },
+      "after": {
+        "holds": true
+      }
+    },
+    {
+      "input": {
+        "fact": "propose-only-tells-who-is-missing"
+      },
+      "after": {
+        "holds": true
+      }
+    },
+    {
+      "input": {
+        "fact": "guides-never-commit-demonstrations"
+      },
+      "after": {
+        "holds": true
+      }
+    },
+    {
+      "input": {
+        "fact": "propose-current-places"
+      },
+      "after": {
+        "holds": true
+      }
+    },
+    {
+      "input": {
+        "fact": "ts-help-places"
+      },
+      "after": {
+        "holds": true
+      }
+    },
+    {
+      "input": {
+        "fact": "go-help-places"
+      },
+      "after": {
+        "holds": true
+      }
+    },
+    {
+      "input": {
+        "fact": "dotnet-help-places"
+      },
+      "after": {
+        "holds": true
+      }
+    },
+    {
+      "input": {
+        "fact": "ts-whoami-help"
+      },
+      "after": {
+        "holds": true
+      }
+    },
+    {
+      "input": {
+        "fact": "go-whoami-help"
+      },
+      "after": {
+        "holds": true
+      }
+    },
+    {
+      "input": {
+        "fact": "dotnet-whoami-help"
+      },
+      "after": {
+        "holds": true
+      }
+    },
+    {
+      "input": {
+        "fact": "docs-whoami-help"
+      },
+      "after": {
+        "holds": true
+      }
+    },
+    {
+      "input": {
+        "fact": "guides-current"
+      },
+      "after": {
+        "holds": true
+      }
+    },
+    {
+      "input": {
+        "fact": "guides-before-out-of-git"
+      },
+      "after": {
+        "holds": true
+      }
+    },
+    {
+      "input": {
+        "fact": "instructions-current-places"
+      },
+      "after": {
+        "holds": true
+      }
+    },
+    {
+      "input": {
+        "fact": "propose-reviewer-from-whoami"
+      },
+      "after": {
+        "holds": true
+      }
+    },
+    {
+      "input": {
+        "fact": "verify-legend"
+      },
+      "after": {
+        "holds": true
+      }
+    },
+    {
+      "input": {
+        "fact": "feature-prompt-kinds"
+      },
+      "after": {
+        "holds": true
+      }
+    },
+    {
+      "input": {
+        "fact": "feature-prompt-every-sdk"
+      },
+      "after": {
+        "holds": true
+      }
+    },
+    {
+      "input": {
+        "fact": "quote-prompt-alone"
+      },
+      "after": {
+        "holds": true
+      }
+    },
+    {
+      "input": {
+        "fact": "quote-prompt-every-sdk"
+      },
+      "after": {
+        "holds": true
+      }
+    }
+  ]
+}

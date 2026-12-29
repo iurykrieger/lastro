@@ -137,7 +137,7 @@ const USAGE = `lastro <command> [options]
                                                 those again, --setup sets the repository's tools up first, --skip
                                                 marks failed ones as skipped
   derive <P>                                    derive the pending proofs of the approved intents
-  derive --features [F-003,F-016]               derive proofs straight from the established features (default:
+  derive --features [F-<slug>,F-<slug>]         derive proofs straight from the established features (default:
                                                 every feature with no passed proof) into each feature's proofs/
   prove <P> [<module.js>] [--export name] [--stream] [--jobs <n>] [--fresh]
                                                 run its proofs and every feature's proofs (regression);
@@ -160,11 +160,11 @@ const USAGE = `lastro <command> [options]
                                                 snapshots) into one self-checking P-<slug>.lastro-bundle.json
   import <bundle> [--force]                     check a bundle (hashes, paths, approval, baseline) and write the
                                                 proposal here; --force replaces a different local copy
-  apply <P>                                     sync .lastro/features/ and write the proofs into each feature's proofs/
+  apply <P>                                     sync docs/features/ and write the proofs into each feature's proofs/
   regress [<module.js>] [--export name] [--jobs <n>] [--fresh]
                                                 run every feature's passed proofs alone
   whoami                                        the reviewer Lastro would use on this machine: name, avatar and source
-                                                (env, claude, codex, git or none), as JSON
+                                                (env, github, git or none), as JSON
   ui [<P>] [--port N]                           serve the review UI on 127.0.0.1 (first free port from 5175, or
                                                 the running one: .lastro/plugin/ui.json) and print the proposal's
                                                 page as { url, pid }; it stops after 30 minutes without a request.
@@ -173,7 +173,7 @@ const USAGE = `lastro <command> [options]
   ui --hub [--port N]                           the repository's persistent server, in the foreground: 127.0.0.1:5170,
                                                 every git worktree with a .lastro/ at /w/<folder>/, never idles
 
-  <P> is a proposal id (P-001, or 1) or slug; without it, the latest open proposal.
+  <P> is a proposal id (P-<slug>) or its slug; without it, the latest open proposal.
   --dir <path>          workspace (default .lastro)
   --llm anthropic|handoff
   --help, -h            print this usage (or one command's) and exit 0; changes nothing`;

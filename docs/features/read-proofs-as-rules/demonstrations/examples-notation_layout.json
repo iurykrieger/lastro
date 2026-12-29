@@ -1,0 +1,547 @@
+{
+  "model": "notation_layout",
+  "subject": "notation_layout",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "ensuresParts": 1,
+        "hasRequires": false,
+        "quoted": false,
+        "requiresParts": 1
+      },
+      "after": {
+        "header": true,
+        "whenLine": false,
+        "ensuresLine": true,
+        "conditionLines": 1,
+        "commentLines": 0
+      }
+    },
+    {
+      "input": {
+        "ensuresParts": 1,
+        "hasRequires": false,
+        "quoted": false,
+        "requiresParts": 2
+      },
+      "after": {
+        "header": true,
+        "whenLine": false,
+        "ensuresLine": true,
+        "conditionLines": 1,
+        "commentLines": 0
+      }
+    },
+    {
+      "input": {
+        "ensuresParts": 1,
+        "hasRequires": false,
+        "quoted": false,
+        "requiresParts": 3
+      },
+      "after": {
+        "header": true,
+        "whenLine": false,
+        "ensuresLine": true,
+        "conditionLines": 1,
+        "commentLines": 0
+      }
+    },
+    {
+      "input": {
+        "ensuresParts": 1,
+        "hasRequires": false,
+        "quoted": true,
+        "requiresParts": 1
+      },
+      "after": {
+        "header": true,
+        "whenLine": false,
+        "ensuresLine": true,
+        "conditionLines": 1,
+        "commentLines": 1
+      }
+    },
+    {
+      "input": {
+        "ensuresParts": 1,
+        "hasRequires": false,
+        "quoted": true,
+        "requiresParts": 2
+      },
+      "after": {
+        "header": true,
+        "whenLine": false,
+        "ensuresLine": true,
+        "conditionLines": 1,
+        "commentLines": 1
+      }
+    },
+    {
+      "input": {
+        "ensuresParts": 1,
+        "hasRequires": false,
+        "quoted": true,
+        "requiresParts": 3
+      },
+      "after": {
+        "header": true,
+        "whenLine": false,
+        "ensuresLine": true,
+        "conditionLines": 1,
+        "commentLines": 1
+      }
+    },
+    {
+      "input": {
+        "ensuresParts": 1,
+        "hasRequires": true,
+        "quoted": false,
+        "requiresParts": 1
+      },
+      "after": {
+        "header": true,
+        "whenLine": true,
+        "ensuresLine": true,
+        "conditionLines": 2,
+        "commentLines": 0
+      }
+    },
+    {
+      "input": {
+        "ensuresParts": 1,
+        "hasRequires": true,
+        "quoted": false,
+        "requiresParts": 2
+      },
+      "after": {
+        "header": true,
+        "whenLine": true,
+        "ensuresLine": true,
+        "conditionLines": 3,
+        "commentLines": 0
+      }
+    },
+    {
+      "input": {
+        "ensuresParts": 1,
+        "hasRequires": true,
+        "quoted": false,
+        "requiresParts": 3
+      },
+      "after": {
+        "header": true,
+        "whenLine": true,
+        "ensuresLine": true,
+        "conditionLines": 4,
+        "commentLines": 0
+      }
+    },
+    {
+      "input": {
+        "ensuresParts": 1,
+        "hasRequires": true,
+        "quoted": true,
+        "requiresParts": 1
+      },
+      "after": {
+        "header": true,
+        "whenLine": true,
+        "ensuresLine": true,
+        "conditionLines": 2,
+        "commentLines": 2
+      }
+    },
+    {
+      "input": {
+        "ensuresParts": 1,
+        "hasRequires": true,
+        "quoted": true,
+        "requiresParts": 2
+      },
+      "after": {
+        "header": true,
+        "whenLine": true,
+        "ensuresLine": true,
+        "conditionLines": 3,
+        "commentLines": 3
+      }
+    },
+    {
+      "input": {
+        "ensuresParts": 1,
+        "hasRequires": true,
+        "quoted": true,
+        "requiresParts": 3
+      },
+      "after": {
+        "header": true,
+        "whenLine": true,
+        "ensuresLine": true,
+        "conditionLines": 4,
+        "commentLines": 4
+      }
+    },
+    {
+      "input": {
+        "ensuresParts": 2,
+        "hasRequires": false,
+        "quoted": false,
+        "requiresParts": 1
+      },
+      "after": {
+        "header": true,
+        "whenLine": false,
+        "ensuresLine": true,
+        "conditionLines": 2,
+        "commentLines": 0
+      }
+    },
+    {
+      "input": {
+        "ensuresParts": 2,
+        "hasRequires": false,
+        "quoted": false,
+        "requiresParts": 2
+      },
+      "after": {
+        "header": true,
+        "whenLine": false,
+        "ensuresLine": true,
+        "conditionLines": 2,
+        "commentLines": 0
+      }
+    },
+    {
+      "input": {
+        "ensuresParts": 2,
+        "hasRequires": false,
+        "quoted": false,
+        "requiresParts": 3
+      },
+      "after": {
+        "header": true,
+        "whenLine": false,
+        "ensuresLine": true,
+        "conditionLines": 2,
+        "commentLines": 0
+      }
+    },
+    {
+      "input": {
+        "ensuresParts": 2,
+        "hasRequires": false,
+        "quoted": true,
+        "requiresParts": 1
+      },
+      "after": {
+        "header": true,
+        "whenLine": false,
+        "ensuresLine": true,
+        "conditionLines": 2,
+        "commentLines": 2
+      }
+    },
+    {
+      "input": {
+        "ensuresParts": 2,
+        "hasRequires": false,
+        "quoted": true,
+        "requiresParts": 2
+      },
+      "after": {
+        "header": true,
+        "whenLine": false,
+        "ensuresLine": true,
+        "conditionLines": 2,
+        "commentLines": 2
+      }
+    },
+    {
+      "input": {
+        "ensuresParts": 2,
+        "hasRequires": false,
+        "quoted": true,
+        "requiresParts": 3
+      },
+      "after": {
+        "header": true,
+        "whenLine": false,
+        "ensuresLine": true,
+        "conditionLines": 2,
+        "commentLines": 2
+      }
+    },
+    {
+      "input": {
+        "ensuresParts": 2,
+        "hasRequires": true,
+        "quoted": false,
+        "requiresParts": 1
+      },
+      "after": {
+        "header": true,
+        "whenLine": true,
+        "ensuresLine": true,
+        "conditionLines": 3,
+        "commentLines": 0
+      }
+    },
+    {
+      "input": {
+        "ensuresParts": 2,
+        "hasRequires": true,
+        "quoted": false,
+        "requiresParts": 2
+      },
+      "after": {
+        "header": true,
+        "whenLine": true,
+        "ensuresLine": true,
+        "conditionLines": 4,
+        "commentLines": 0
+      }
+    },
+    {
+      "input": {
+        "ensuresParts": 2,
+        "hasRequires": true,
+        "quoted": false,
+        "requiresParts": 3
+      },
+      "after": {
+        "header": true,
+        "whenLine": true,
+        "ensuresLine": true,
+        "conditionLines": 5,
+        "commentLines": 0
+      }
+    },
+    {
+      "input": {
+        "ensuresParts": 2,
+        "hasRequires": true,
+        "quoted": true,
+        "requiresParts": 1
+      },
+      "after": {
+        "header": true,
+        "whenLine": true,
+        "ensuresLine": true,
+        "conditionLines": 3,
+        "commentLines": 3
+      }
+    },
+    {
+      "input": {
+        "ensuresParts": 2,
+        "hasRequires": true,
+        "quoted": true,
+        "requiresParts": 2
+      },
+      "after": {
+        "header": true,
+        "whenLine": true,
+        "ensuresLine": true,
+        "conditionLines": 4,
+        "commentLines": 4
+      }
+    },
+    {
+      "input": {
+        "ensuresParts": 2,
+        "hasRequires": true,
+        "quoted": true,
+        "requiresParts": 3
+      },
+      "after": {
+        "header": true,
+        "whenLine": true,
+        "ensuresLine": true,
+        "conditionLines": 5,
+        "commentLines": 5
+      }
+    },
+    {
+      "input": {
+        "ensuresParts": 3,
+        "hasRequires": false,
+        "quoted": false,
+        "requiresParts": 1
+      },
+      "after": {
+        "header": true,
+        "whenLine": false,
+        "ensuresLine": true,
+        "conditionLines": 3,
+        "commentLines": 0
+      }
+    },
+    {
+      "input": {
+        "ensuresParts": 3,
+        "hasRequires": false,
+        "quoted": false,
+        "requiresParts": 2
+      },
+      "after": {
+        "header": true,
+        "whenLine": false,
+        "ensuresLine": true,
+        "conditionLines": 3,
+        "commentLines": 0
+      }
+    },
+    {
+      "input": {
+        "ensuresParts": 3,
+        "hasRequires": false,
+        "quoted": false,
+        "requiresParts": 3
+      },
+      "after": {
+        "header": true,
+        "whenLine": false,
+        "ensuresLine": true,
+        "conditionLines": 3,
+        "commentLines": 0
+      }
+    },
+    {
+      "input": {
+        "ensuresParts": 3,
+        "hasRequires": false,
+        "quoted": true,
+        "requiresParts": 1
+      },
+      "after": {
+        "header": true,
+        "whenLine": false,
+        "ensuresLine": true,
+        "conditionLines": 3,
+        "commentLines": 3
+      }
+    },
+    {
+      "input": {
+        "ensuresParts": 3,
+        "hasRequires": false,
+        "quoted": true,
+        "requiresParts": 2
+      },
+      "after": {
+        "header": true,
+        "whenLine": false,
+        "ensuresLine": true,
+        "conditionLines": 3,
+        "commentLines": 3
+      }
+    },
+    {
+      "input": {
+        "ensuresParts": 3,
+        "hasRequires": false,
+        "quoted": true,
+        "requiresParts": 3
+      },
+      "after": {
+        "header": true,
+        "whenLine": false,
+        "ensuresLine": true,
+        "conditionLines": 3,
+        "commentLines": 3
+      }
+    },
+    {
+      "input": {
+        "ensuresParts": 3,
+        "hasRequires": true,
+        "quoted": false,
+        "requiresParts": 1
+      },
+      "after": {
+        "header": true,
+        "whenLine": true,
+        "ensuresLine": true,
+        "conditionLines": 4,
+        "commentLines": 0
+      }
+    },
+    {
+      "input": {
+        "ensuresParts": 3,
+        "hasRequires": true,
+        "quoted": false,
+        "requiresParts": 2
+      },
+      "after": {
+        "header": true,
+        "whenLine": true,
+        "ensuresLine": true,
+        "conditionLines": 5,
+        "commentLines": 0
+      }
+    },
+    {
+      "input": {
+        "ensuresParts": 3,
+        "hasRequires": true,
+        "quoted": false,
+        "requiresParts": 3
+      },
+      "after": {
+        "header": true,
+        "whenLine": true,
+        "ensuresLine": true,
+        "conditionLines": 6,
+        "commentLines": 0
+      }
+    },
+    {
+      "input": {
+        "ensuresParts": 3,
+        "hasRequires": true,
+        "quoted": true,
+        "requiresParts": 1
+      },
+      "after": {
+        "header": true,
+        "whenLine": true,
+        "ensuresLine": true,
+        "conditionLines": 4,
+        "commentLines": 4
+      }
+    },
+    {
+      "input": {
+        "ensuresParts": 3,
+        "hasRequires": true,
+        "quoted": true,
+        "requiresParts": 2
+      },
+      "after": {
+        "header": true,
+        "whenLine": true,
+        "ensuresLine": true,
+        "conditionLines": 5,
+        "commentLines": 5
+      }
+    },
+    {
+      "input": {
+        "ensuresParts": 3,
+        "hasRequires": true,
+        "quoted": true,
+        "requiresParts": 3
+      },
+      "after": {
+        "header": true,
+        "whenLine": true,
+        "ensuresLine": true,
+        "conditionLines": 6,
+        "commentLines": 6
+      }
+    }
+  ]
+}

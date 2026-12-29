@@ -1,0 +1,67 @@
+{
+  "model": "dt_tabs",
+  "subject": "dt_tabs",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "decisions": 0,
+        "revisions": false
+      },
+      "after": {
+        "conversationAt": 1,
+        "decisionsAt": 0
+      }
+    },
+    {
+      "input": {
+        "decisions": 0,
+        "revisions": true
+      },
+      "after": {
+        "conversationAt": 1,
+        "decisionsAt": 0
+      }
+    },
+    {
+      "input": {
+        "decisions": 1,
+        "revisions": false
+      },
+      "after": {
+        "conversationAt": 1,
+        "decisionsAt": 2
+      }
+    },
+    {
+      "input": {
+        "decisions": 1,
+        "revisions": true
+      },
+      "after": {
+        "conversationAt": 1,
+        "decisionsAt": 2
+      }
+    },
+    {
+      "input": {
+        "decisions": 2,
+        "revisions": false
+      },
+      "after": {
+        "conversationAt": 1,
+        "decisionsAt": 2
+      }
+    },
+    {
+      "input": {
+        "decisions": 2,
+        "revisions": true
+      },
+      "after": {
+        "conversationAt": 1,
+        "decisionsAt": 2
+      }
+    }
+  ]
+}

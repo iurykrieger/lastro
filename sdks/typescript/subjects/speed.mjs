@@ -321,6 +321,8 @@ async function speedCase(sdk, which) {
     const run = async (args, env = {}) => {
       writeFileSync(log, "");
       const needsCode = args[0] !== "apply";
+      // An earlier run can end in this same millisecond; its date must still be before this one's.
+      await new Promise((r) => setTimeout(r, 2));
       const began = new Date().toISOString();
       const r = await new Promise((done, fail) =>
         execFile(exe, [...pre, ...args, ...(needsCode ? code : []), "--dir", dir], { cwd: root, encoding: "utf8", env: { ...process.env, SPEED_LOG: log, ...env, PATH: `${dirname(process.execPath)}${process.platform === "win32" ? ";" : ":"}${process.env.PATH}` } },

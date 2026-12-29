@@ -1,0 +1,22 @@
+{
+  "name": "dt_ui_tests",
+  "inputs": {
+    "test": {
+      "type": "enum",
+      "values": [
+        "tab-and-badge",
+        "answer-and-change",
+        "no-decisions",
+        "stage-link",
+        "changes-badge",
+        "pending-strip",
+        "decisions-column"
+      ]
+    }
+  },
+  "outputs": {
+    "present": {
+      "type": "bool"
+    }
+  }
+}

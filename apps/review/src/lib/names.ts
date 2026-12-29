@@ -22,6 +22,8 @@ export interface Opened {
   /** The feature a proposal changes, by slug. */
   change?: string;
   intent?: ProposalIntent;
+  /** A decision's id: `D1`. */
+  decision?: string;
   proof?: ProofEntry;
 }
 
@@ -33,6 +35,10 @@ export function opened(path: string[], query: URLSearchParams, proposals: Propos
   if (path[2] === "proofs") {
     const intent = intentIn(p, path[3]);
     return { proposal: p, intent, proof: named(p.proofs.filter((x) => x.intent === intent?.id), "proof", path[4]) };
+  }
+  if (path[2] === "decisions") {
+    const n = /^(?:.+\.)?D-?0*(\d+)$/i.exec(path[3] ?? "")?.[1];
+    return { proposal: p, ...(n ? { decision: `D${n}` } : {}) };
   }
   // An intent alone (features/I1) also works, as old links and the palette give.
   const alone = INTENT.test(path[3] ?? "");

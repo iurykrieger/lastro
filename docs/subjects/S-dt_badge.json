@@ -1,0 +1,5 @@
+{
+  "name": "dt_badge",
+  "module": "./apps/review/subjects/decisions-tab.mjs",
+  "export": "tabBadge"
+}

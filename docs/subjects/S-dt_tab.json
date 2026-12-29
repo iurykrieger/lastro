@@ -1,0 +1,5 @@
+{
+  "name": "dt_tab",
+  "module": "./apps/review/subjects/decisions-tab.mjs",
+  "export": "decisionsAddress"
+}

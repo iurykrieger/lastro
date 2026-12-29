@@ -56,7 +56,7 @@ const TESTS = {
   "extraction-changes": [CONVERSATION, "a new extraction says how many intents are new, changed and unchanged", [/1 new/, /1 changed/, /2 unchanged/]],
   "stage-milestones": [CONVERSATION, "each stage the proposal entered is a dated milestone in the timeline", [/stage-milestone/, /data-stage/, /item-when/]],
   "review-by-person": [CONVERSATION, "in review, the review actions are grouped by person, with links to the intents", [/review-actions/, /data-person/, /approved/, /href/]],
-  "decision-card": [CONVERSATION, "a decision is a card with its name on top, its question, radio options with Recommended and an Answer button; answered, it shows the option and who chose it", [/Decision D1/, /getByRole\("radio"/, /Recommended/, /name: "Answer"/, /chose/]],
+  "decision-card": [CONVERSATION, "each decision is a short line with its question, and its answer or the notice that it waits for one, and opens the decision in the Decisions tab, the only place to answer", [/decision-line/, /Waiting for your answer/, /getByRole\("radio"\)\)\.toHaveCount\(0\)/, /decisions\\\/D1/, /chose Round up/]],
   "comment-cards": [CONVERSATION, "comments are cards at the timeline's width, with avatar, name and a link to what they are on", [/comment-card/, /avatar|person/, /href/]],
   "runs-and-comment-box": [CONVERSATION, "each proof run is a dated event that leads to the Runs tab, and the timeline ends in a comment box", [/run-event/, /runs\$/, /comment-box/, /last\(\)/]],
   "sidebar-sections": [CONVERSATION, "the sidebar stays in place and holds Reviewers, Stage, Kinds, Features and Implementation, split by dividers", [/sticky/, /Reviewers/, /Stage/, /Kinds/, /Features/, /Implementation/, /sidebar-divider/]],

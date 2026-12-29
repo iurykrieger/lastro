@@ -1,0 +1,43 @@
+{
+  "id": "PRF870",
+  "slug": "decisions-column-test",
+  "name": "A coluna de resumo em Decisões tem seu teste",
+  "description": "Existe o teste Playwright que mostra a coluna em Decisões a partir de 1280 px, com as cinco seções, e a sua ausência abaixo disso.",
+  "intent": "aba-de-decisoes-e-pendencias.I5",
+  "model": "dt_ui_tests",
+  "subject": "dt_ui_tests",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "in",
+      "args": [
+        {
+          "var": "in.test"
+        },
+        {
+          "const": "decisions-column"
+        }
+      ]
+    },
+    "ensures": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "out.present"
+        },
+        {
+          "const": true
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "A partir de 1280 px de largura, a aba Decisões mostra à direita a mesma coluna de resumo da Conversa: revisores, etapa, kinds, features e implementação",
+    "Abaixo disso, os cartões usam a largura toda"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

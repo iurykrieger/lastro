@@ -39,6 +39,22 @@
       "dependsOn": []
     },
     {
+      "id": "F86",
+      "slug": "answer-decisions-in-their-own-tab",
+      "name": "Responder às decisões em uma aba própria",
+      "surfaces": [
+        {
+          "kind": "screen",
+          "name": "Aba Decisões de uma proposta",
+          "locator": "#/proposals/<P>/decisions"
+        }
+      ],
+      "dependsOn": [
+        "answer-decisions",
+        "serve-review-ui"
+      ]
+    },
+    {
       "id": "F51",
       "slug": "apply-proposal",
       "name": "Apply a proposal",
@@ -539,7 +555,8 @@
       ],
       "dependsOn": [
         "serve-review-ui",
-        "wake-the-agent-when-the-review-ends"
+        "wake-the-agent-when-the-review-ends",
+        "answer-decisions-in-their-own-tab"
       ]
     },
     {

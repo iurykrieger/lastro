@@ -1,0 +1,78 @@
+{
+  "name": "dt_strip",
+  "inputs": {
+    "status": {
+      "type": "enum",
+      "values": [
+        "draft",
+        "open",
+        "changes-requested",
+        "approved",
+        "proving",
+        "proved",
+        "applied",
+        "closed"
+      ]
+    },
+    "intents": {
+      "type": "int",
+      "min": 0,
+      "max": 2
+    },
+    "decisions": {
+      "type": "int",
+      "min": 0,
+      "max": 2
+    },
+    "threads": {
+      "type": "int",
+      "min": 0,
+      "max": 2
+    },
+    "stale": {
+      "type": "int",
+      "min": 0,
+      "max": 2
+    }
+  },
+  "outputs": {
+    "shown": {
+      "type": "bool"
+    },
+    "ready": {
+      "type": "bool"
+    },
+    "intentsTo": {
+      "type": "enum",
+      "values": [
+        "none",
+        "first",
+        "other"
+      ]
+    },
+    "decisionsTo": {
+      "type": "enum",
+      "values": [
+        "none",
+        "first",
+        "other"
+      ]
+    },
+    "threadsTo": {
+      "type": "enum",
+      "values": [
+        "none",
+        "conversation",
+        "other"
+      ]
+    },
+    "staleTo": {
+      "type": "enum",
+      "values": [
+        "none",
+        "first",
+        "other"
+      ]
+    }
+  }
+}

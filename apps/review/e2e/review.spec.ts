@@ -823,6 +823,7 @@ test.describe("stages (P-017)", () => {
   const states = async (page: Page) => page.getByTestId("stage-steps").getByTestId("stage-node").evaluateAll((ns) => ns.map((n) => `${n.getAttribute("data-stage")}:${n.getAttribute("data-state")}`));
 
   test("the review card lists the stages vertically, joined by a line: passed green, running yellow, not started gray", async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 900 });
     const errors = watchErrors(page);
     const want: [string, string, string[]][] = [
       ["P-001", "done", ["proposed:done", "in-review:done", "implementing:done", "testing:done", "done:current"]],
@@ -864,6 +865,7 @@ test.describe("stages (P-017)", () => {
   });
 
   test("selecting a stage opens the review, the proofs or the summary", async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 900 });
     await page.goto("#/proposals/P-003/conversation");
     await node(page, "in-review").getByRole("button").first().click();
     await expect(page).toHaveURL(/#\/proposals\/P-003\/features$/);

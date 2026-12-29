@@ -102,6 +102,7 @@ test("the Proofs tab lists intents with their proofs, and a proof shows its kind
 });
 
 test("the conversation shows the stack of pull requests with their checks and intents, never a branch name", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
   await page.goto("#/proposals/P-003/conversation");
   const stack = page.getByTestId("pr-stack");
   const prs = stack.getByTestId("pr");

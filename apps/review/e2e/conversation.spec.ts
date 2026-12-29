@@ -13,6 +13,7 @@ const kinds = (page: Page) => items(page).evaluateAll((ls) => ls.map((l) => l.ge
 const wide = (page: Page) => page.setViewportSize({ width: 1280, height: 900 });
 
 test("the top holds only the path, name, status, description, summary and tabs", async ({ page }) => {
+  await wide(page);
   await page.goto("#/proposals/P-002/conversation");
   const top = page.getByTestId("proposal-header");
   await expect(top).toContainText("Proposals");
@@ -232,6 +233,7 @@ test("Implementation shows the stack of pull requests as one line of linked node
 });
 
 test("the stages are a vertical list joined by lines in the sidebar's Stage section, not in the top", async ({ page }) => {
+  await wide(page);
   await page.goto("#/proposals/P-003/conversation");
   const stage = page.getByTestId("conversation-sidebar").getByTestId("sidebar-stage");
   await expect(stage.getByTestId("stage-node")).toHaveCount(5);

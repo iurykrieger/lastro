@@ -1,6 +1,7 @@
 import { PROPOSAL_STAGES, STAGE_LABELS, proposalStage, type Proposal, type ProposalStageName } from "@lastro/sdk";
 import type { StageStep, StepBack } from "@lastro/ui/components/stage-steps";
 import type { ProofRunRecord, WorkspaceSnapshot } from "./api-types";
+import { plural, t } from "./i18n";
 import { counts } from "./review";
 import { tabOfStage } from "./tabs";
 
@@ -21,18 +22,18 @@ function enteredAt(stage: ProposalStageName, log: StageRecords, runs: ProofRunRe
 function detailOf(stage: ProposalStageName, p: Proposal): string | undefined {
   switch (stage) {
     case "proposed":
-      return `${p.intents.length} intents`;
+      return plural(p.intents.length, "{n} intent", "{n} intents");
     case "in-review":
-      return `${counts(p).settled}/${p.intents.length} intents settled`;
+      return t("{settled}/{total} intents settled", { settled: counts(p).settled, total: p.intents.length });
     case "implementing":
-      return p.proofs.length ? `${p.proofs.length} proofs derived` : undefined;
+      return p.proofs.length ? plural(p.proofs.length, "{n} proof derived", "{n} proofs derived") : undefined;
     case "testing": {
       const o = p.lastRun?.outcomes.filter((x) => x.role !== "superseded");
-      return o?.length ? `${o.filter((x) => x.passed).length}/${o.length} proofs passing` : undefined;
+      return o?.length ? t("{passed}/{total} proofs passing", { passed: o.filter((x) => x.passed).length, total: o.length }) : undefined;
     }
     case "done": {
       const s = proposalStage(p);
-      return s.outcome ? `${s.outcome}` : undefined;
+      return s.outcome ? t(s.outcome) : undefined;
     }
   }
 }
@@ -44,7 +45,7 @@ export function stagesOf(p: Proposal, log: StageRecords = [], runs: ProofRunReco
   const steps: StageStep[] = PROPOSAL_STAGES.map((stage, i) => {
     const state = i < k ? "done" : i === k ? "current" : "todo";
     const at = i <= k ? enteredAt(stage, log, runs) : undefined;
-    return { id: stage, label: STAGE_LABELS[stage], state, ...(at ? { when: day(at) } : {}), ...(i <= k ? { detail: detailOf(stage, p) } : {}) };
+    return { id: stage, label: t(STAGE_LABELS[stage]), state, ...(at ? { when: day(at) } : {}), ...(i <= k ? { detail: detailOf(stage, p) } : {}) };
   });
   // The latest step back, while the proposal has not moved past the stage it came back to.
   let back: StepBack | undefined;
@@ -53,7 +54,7 @@ export function stagesOf(p: Proposal, log: StageRecords = [], runs: ProofRunReco
     const i = log.length - 1 - last;
     const to = log[i]!;
     const from = log[i - 1];
-    if (from && to.stage === now.stage) back = { from: from.stage, to: to.stage, label: `Sent back from ${STAGE_LABELS[from.stage as ProposalStageName] ?? from.stage} on ${day(to.at)}: intents need review again.` };
+    if (from && to.stage === now.stage) back = { from: from.stage, to: to.stage, label: t("Sent back from {stage} on {day}: intents need review again.", { stage: t(STAGE_LABELS[from.stage as ProposalStageName] ?? from.stage), day: day(to.at) }) };
   }
   return { stage: now, steps, back, label: `Stages of ${p.id}: ${steps.map((s) => `${s.label} ${s.state}`).join(", ")}${now.closed ? ", closed" : ""}` };
 }

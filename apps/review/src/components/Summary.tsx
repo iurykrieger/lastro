@@ -14,6 +14,7 @@ import { shortId } from "@/lib/review";
 import { href } from "@/lib/router";
 import { useTx } from "@/lib/translation";
 import { cn } from "@/lib/utils";
+import { WithAside } from "@/components/ProposalAside";
 import { useWorkspace } from "@/lib/workspace";
 import { t, words } from "@/lib/i18n";
 
@@ -192,7 +193,8 @@ export function Summary({ p }: { p: Proposal }) {
   );
   const feature = (proof: string) => p.lastRun?.outcomes.find((o) => o.proof === proof)?.feature;
   return (
-    <div className="w-full min-w-0 max-w-[60rem] divide-y rounded-xl border bg-card" data-testid="summary">
+    <WithAside p={p}>
+    <div className="w-full min-w-0 divide-y rounded-xl border bg-card" data-testid="summary">
       {s.problem && <Problem key={s.problem} p={p} text={s.problem} corner={status} />}
       <Section title={s.ran ? texts.changed : texts.changes} corner={s.problem ? undefined : status}>
         <ol className="grid gap-5">
@@ -242,5 +244,6 @@ export function Summary({ p }: { p: Proposal }) {
       </Section>
       {demos.length > 0 && <Demonstrations demos={demos} />}
     </div>
+    </WithAside>
   );
 }

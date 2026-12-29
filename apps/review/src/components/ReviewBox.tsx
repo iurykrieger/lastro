@@ -7,7 +7,7 @@ import { WakeLine } from "@/components/WakeLine";
 import { counts, need } from "@/lib/review";
 import type { stagesOf } from "@/lib/stages";
 import { cn } from "@/lib/utils";
-import { plural, t, textLanguage } from "@/lib/i18n";
+import { plural, t, textLanguage, words } from "@/lib/i18n";
 
 /**
  * The merge box, now the top of the Conversation's sidebar: who reviewed what, the policy and what still blocks the
@@ -112,6 +112,7 @@ export function ReviewBox({ p, stages, onSelect }: { p: Proposal; stages: Return
             closed={stages.stage.closed}
             label={stages.label}
             onSelect={onSelect}
+            words={words}
           />
         </div>
         {stages.stage.closed && (

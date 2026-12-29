@@ -1,0 +1,24 @@
+{
+  "name": "as_ui_tests",
+  "inputs": {
+    "test": {
+      "type": "enum",
+      "values": [
+        "column-on-general-tabs",
+        "no-column-on-detail-tabs",
+        "stages-in-project-language",
+        "strip-on-every-tab",
+        "strip-content",
+        "strip-never-scrolls-sideways",
+        "panel-over-the-page",
+        "panel-closes",
+        "panel-by-keyboard"
+      ]
+    }
+  },
+  "outputs": {
+    "present": {
+      "type": "bool"
+    }
+  }
+}

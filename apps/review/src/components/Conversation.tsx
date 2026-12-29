@@ -3,25 +3,22 @@
 // reviewers, the stage, the kinds, the features and the implementation. Both sit together, centered up to 80rem.
 import { useMemo, useState, type ReactNode } from "react";
 import { Bot, Braces, ChevronDown, ChevronUp, FlaskConical, GitCommitVertical, ListChecks, MessageSquarePlus, Play, ShieldCheck, Sparkles } from "lucide-react";
-import type { IntentKind, Proposal } from "@lastro/sdk";
+import type { Proposal } from "@lastro/sdk";
 import { StageMarker, stepLook } from "@lastro/ui/components/stage-steps";
 import { Button } from "@lastro/ui/components/ui/button";
-import { Separator } from "@lastro/ui/components/ui/separator";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@lastro/ui/components/ui/sheet";
 import type { HandoffTurn, ProofRunRecord } from "@/lib/api-types";
-import { ChangeBadge, Person } from "@/components/bits";
+import { Person } from "@/components/bits";
 import { featurePath } from "@/components/ChangesTab";
 import { DecisionView } from "@/components/Decision";
-import { KindChips } from "@/components/IntentKinds";
 import { Markdown } from "@/components/Markdown";
 import { IdPill } from "@/components/Menu";
-import { PullRequests } from "@/components/PullRequests";
-import { ReviewBox } from "@/components/ReviewBox";
+import { WithAside } from "@/components/ProposalAside";
 import { CommentBox, CommentCard } from "@/components/Threads";
 import { extractionDelta, firstSection, reviewActions, type ExtractedIntent, type PersonActions } from "@/lib/conversation";
 import { shortId } from "@/lib/review";
 import { href } from "@/lib/router";
-import { stagesOf, stageTarget } from "@/lib/stages";
+import { stagesOf } from "@/lib/stages";
 import { stepTitle } from "@/lib/transcript";
 import { useTx } from "@/lib/translation";
 import { useWorkspace } from "@/lib/workspace";
@@ -237,40 +234,6 @@ function enteredAt(stage: string, log: { stage: string; at: string }[], runs: Pr
   return undefined;
 }
 
-/** The sidebar's Kinds and Features sections (I-09). */
-function KindsSection({ p }: { p: Proposal }) {
-  const kinds = [...new Set(p.intents.flatMap((i) => i.kinds ?? []))] as IntentKind[];
-  return (
-    <section className="grid gap-2" data-testid="sidebar-section" data-section="kinds" aria-labelledby="sidebar-kinds">
-      <h2 id="sidebar-kinds" className="type-label uppercase tracking-wide">
-        {t("Kinds")}
-      </h2>
-      {kinds.length ? <KindChips kinds={kinds} /> : <p className="text-sm text-muted-foreground">{t("No intent has a kind.")}</p>}
-    </section>
-  );
-}
-function FeaturesSection({ p }: { p: Proposal }) {
-  const tx = useTx();
-  return (
-    <section className="grid gap-2" data-testid="sidebar-section" data-section="features" aria-labelledby="sidebar-features">
-      <h2 id="sidebar-features" className="type-label uppercase tracking-wide">
-        {t("Features")}
-      </h2>
-      <ul className="grid gap-1.5 text-sm">
-        {p.features.map((f) => (
-          <li key={f.feature} className="flex min-w-0 items-center gap-2">
-            <ChangeBadge change={f.change} compact />
-            <a className="min-w-0 flex-1 truncate hover:underline" href={href(featurePath(p, f.feature))} title={tx(f.name)}>
-              {tx(f.name)}
-            </a>
-            <span className="text-xs tabular-nums text-muted-foreground">{plural(f.intents.length, "{n} intent", "{n} intents")}</span>
-          </li>
-        ))}
-      </ul>
-    </section>
-  );
-}
-
 export function Conversation({ p }: { p: Proposal }) {
   const { data } = useWorkspace();
   const turns = data?.transcripts?.[p.id] ?? [];
@@ -299,7 +262,7 @@ export function Conversation({ p }: { p: Proposal }) {
   const backTo = [...log].reverse().find((r) => r.back);
 
   return (
-    <div className="mx-auto grid w-full max-w-[80rem] gap-6 lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start" data-testid="conversation">
+    <WithAside p={p} data-testid="conversation">
       <ol className="relative grid min-w-0 gap-4" aria-label={t("Timeline")} data-testid="timeline">
         <span aria-hidden className="absolute bottom-0 left-4 top-0 w-0.5 -translate-x-1/2 bg-border" data-testid="timeline-line" />
         {milestone("proposed")}
@@ -389,17 +352,6 @@ export function Conversation({ p }: { p: Proposal }) {
           </div>
         </Item>
       </ol>
-      <aside className="order-first grid gap-4 rounded-xl border bg-card p-4 lg:sticky lg:top-[4.5rem] lg:order-none lg:max-h-[calc(100vh-5.5rem)] lg:overflow-y-auto" aria-label={t("About this proposal")} data-testid="conversation-sidebar">
-        <ReviewBox p={p} stages={stages} onSelect={(s) => (location.hash = href(stageTarget(p, s)))} />
-        <Separator data-testid="sidebar-divider" />
-        <KindsSection p={p} />
-        <Separator data-testid="sidebar-divider" />
-        <FeaturesSection p={p} />
-        <Separator data-testid="sidebar-divider" />
-        <div data-testid="sidebar-section" data-section="implementation">
-          <PullRequests p={p} />
-        </div>
-      </aside>
-    </div>
+    </WithAside>
   );
 }

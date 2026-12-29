@@ -71,7 +71,7 @@ export function MenuAndContent({ storageKey, label, menu, content }: { storageKe
       <ResizableColumns
         storageKey={storageKey}
         columns={[
-          { id: "menu", label: "the side menu", weight: 1, children: <div className="sticky top-[4.5rem] max-h-[calc(100vh-5.5rem)] overflow-y-auto pb-4">{nav}</div> },
+          { id: "menu", label: "the side menu", weight: 1, children: <div className="sticky top-[calc(4.5rem+var(--proposal-strip,0px))] max-h-[calc(100vh-5.5rem-var(--proposal-strip,0px))] overflow-y-auto pb-4">{nav}</div> },
           {
             id: "content",
             label: "the selected item",

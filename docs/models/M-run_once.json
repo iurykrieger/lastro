@@ -1,0 +1,36 @@
+{
+  "name": "run_once",
+  "inputs": {
+    "proofs": {
+      "type": "enum",
+      "values": [
+        "clause",
+        "scenario",
+        "both",
+        "machine"
+      ]
+    },
+    "code": {
+      "type": "enum",
+      "values": [
+        "passes",
+        "violated",
+        "throws",
+        "setup"
+      ]
+    },
+    "rust": {
+      "type": "bool"
+    }
+  },
+  "outputs": {
+    "maxRuns": {
+      "type": "int",
+      "min": 0,
+      "max": 99
+    },
+    "sameReport": {
+      "type": "bool"
+    }
+  }
+}

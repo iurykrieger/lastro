@@ -63,15 +63,18 @@ Each app is built from the repository root:
 | App | Build | Serve |
 | --- | --- | --- |
 | Review app | `npm run build -w lastro && npm run build:ui -w @lastro/review` | `node sdks/typescript/dist/src/cli.js ui --serve --port <N> --idle 0 --dir <workspace>` |
-| Docs | `npm run wasm && npm run build -w @lastro/docs` | `npm run docs` (dev server) |
-| Sandbox | `npm run wasm && npm run build:sandbox` | `npm run sandbox` (dev server) |
+| Docs | `npm run wasm && npm run build -w @lastro/docs` | `cd apps/docs && npx vite preview --host 127.0.0.1 --port <N> --strictPort` |
+| Sandbox | `npm run build:sandbox` | `cd apps/sandbox && npx vite preview --host 127.0.0.1 --port <N> --strictPort` |
 
 - Set `LASTRO_REVIEWER=<name>` for the review app, or actions are refused.
 - Use a different port for the before and the after (for example 5242 and 5241), and leave any running review on 5240
   alone.
+- Serve the production build, not the dev server: it is what the UI tests use.
 - There is no staging deployment. Everything runs locally.
 
 ## Data to show
+
+The docs and the sandbox carry their own examples and need no workspace. The rest of this section is about the review app.
 
 The real `.lastro/` rarely has what a screen needs: failing runs, demonstrations, threads, several reviewers. Use the
 review app's fixture workspace, `apps/review/e2e/.work/.lastro`. Running `npm run test:e2e -w @lastro/review` once
@@ -107,6 +110,15 @@ answer it with a picture of something else.
    modes and opens the viewer ([D-recording.md](D-recording.md)).
 3. **Files outside the folder.** Demonstration files go only under `.lastro/demonstrations/<P>/`. Keep scripts,
    manifests and scratch output out of the repository.
+
+## Speed
+
+The waiting is what makes a demonstration slow, not the browser:
+
+- Launch one browser and take the shots in parallel, one page each (`Promise.all`), instead of one after another.
+- Wait for the element the intent changes (`locator.waitFor()`), never for `networkidle` or a fixed time.
+- Start each app once and reuse it for every intent of the proposal.
+- Only a recording needs pauses, because a person watches it.
 
 ## Scripts
 

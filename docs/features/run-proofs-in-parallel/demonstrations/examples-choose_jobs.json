@@ -1,0 +1,5767 @@
+{
+  "model": "choose_jobs",
+  "subject": "choose_jobs",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "config": "absent",
+        "cores": 1,
+        "flag": "absent"
+      },
+      "after": {
+        "jobs": 1,
+        "refused": false,
+        "showsValue": false
+      }
+    },
+    {
+      "input": {
+        "config": "absent",
+        "cores": 1,
+        "flag": "1"
+      },
+      "after": {
+        "jobs": 1,
+        "refused": false,
+        "showsValue": false
+      }
+    },
+    {
+      "input": {
+        "config": "absent",
+        "cores": 1,
+        "flag": "3"
+      },
+      "after": {
+        "jobs": 3,
+        "refused": false,
+        "showsValue": false
+      }
+    },
+    {
+      "input": {
+        "config": "absent",
+        "cores": 1,
+        "flag": "64"
+      },
+      "after": {
+        "jobs": 64,
+        "refused": false,
+        "showsValue": false
+      }
+    },
+    {
+      "input": {
+        "config": "absent",
+        "cores": 1,
+        "flag": "0"
+      },
+      "after": {
+        "jobs": 0,
+        "refused": true,
+        "showsValue": true
+      }
+    },
+    {
+      "input": {
+        "config": "absent",
+        "cores": 1,
+        "flag": "-2"
+      },
+      "after": {
+        "jobs": 0,
+        "refused": true,
+        "showsValue": true
+      }
+    },
+    {
+      "input": {
+        "config": "absent",
+        "cores": 1,
+        "flag": "1.5"
+      },
+      "after": {
+        "jobs": 0,
+        "refused": true,
+        "showsValue": true
+      }
+    },
+    {
+      "input": {
+        "config": "absent",
+        "cores": 1,
+        "flag": "two"
+      },
+      "after": {
+        "jobs": 0,
+        "refused": true,
+        "showsValue": true
+      }
+    },
+    {
+      "input": {
+        "config": "absent",
+        "cores": 2,
+        "flag": "absent"
+      },
+      "after": {
+        "jobs": 1,
+        "refused": false,
+        "showsValue": false
+      }
+    },
+    {
+      "input": {
+        "config": "absent",
+        "cores": 2,
+        "flag": "1"
+      },
+      "after": {
+        "jobs": 1,
+        "refused": false,
+        "showsValue": false
+      }
+    },
+    {
+      "input": {
+        "config": "absent",
+        "cores": 2,
+        "flag": "3"
+      },
+      "after": {
+        "jobs": 3,
+        "refused": false,
+        "showsValue": false
+      }
+    },
+    {
+      "input": {
+        "config": "absent",
+        "cores": 2,
+        "flag": "64"
+      },
+      "after": {
+        "jobs": 64,
+        "refused": false,
+        "showsValue": false
+      }
+    },
+    {
+      "input": {
+        "config": "absent",
+        "cores": 2,
+        "flag": "0"
+      },
+      "after": {
+        "jobs": 0,
+        "refused": true,
+        "showsValue": true
+      }
+    },
+    {
+      "input": {
+        "config": "absent",
+        "cores": 2,
+        "flag": "-2"
+      },
+      "after": {
+        "jobs": 0,
+        "refused": true,
+        "showsValue": true
+      }
+    },
+    {
+      "input": {
+        "config": "absent",
+        "cores": 2,
+        "flag": "1.5"
+      },
+      "after": {
+        "jobs": 0,
+        "refused": true,
+        "showsValue": true
+      }
+    },
+    {
+      "input": {
+        "config": "absent",
+        "cores": 2,
+        "flag": "two"
+      },
+      "after": {
+        "jobs": 0,
+        "refused": true,
+        "showsValue": true
+      }
+    },
+    {
+      "input": {
+        "config": "absent",
+        "cores": 3,
+        "flag": "absent"
+      },
+      "after": {
+        "jobs": 1,
+        "refused": false,
+        "showsValue": false
+      }
+    },
+    {
+      "input": {
+        "config": "absent",
+        "cores": 3,
+        "flag": "1"
+      },
+      "after": {
+        "jobs": 1,
+        "refused": false,
+        "showsValue": false
+      }
+    },
+    {
+      "input": {
+        "config": "absent",
+        "cores": 3,
+        "flag": "3"
+      },
+      "after": {
+        "jobs": 3,
+        "refused": false,
+        "showsValue": false
+      }
+    },
+    {
+      "input": {
+        "config": "absent",
+        "cores": 3,
+        "flag": "64"
+      },
+      "after": {
+        "jobs": 64,
+        "refused": false,
+        "showsValue": false
+      }
+    },
+    {
+      "input": {
+        "config": "absent",
+        "cores": 3,
+        "flag": "0"
+      },
+      "after": {
+        "jobs": 0,
+        "refused": true,
+        "showsValue": true
+      }
+    },
+    {
+      "input": {
+        "config": "absent",
+        "cores": 3,
+        "flag": "-2"
+      },
+      "after": {
+        "jobs": 0,
+        "refused": true,
+        "showsValue": true
+      }
+    },
+    {
+      "input": {
+        "config": "absent",
+        "cores": 3,
+        "flag": "1.5"
+      },
+      "after": {
+        "jobs": 0,
+        "refused": true,
+        "showsValue": true
+      }
+    },
+    {
+      "input": {
+        "config": "absent",
+        "cores": 3,
+        "flag": "two"
+      },
+      "after": {
+        "jobs": 0,
+        "refused": true,
+        "showsValue": true
+      }
+    },
+    {
+      "input": {
+        "config": "absent",
+        "cores": 4,
+        "flag": "absent"
+      },
+      "after": {
+        "jobs": 2,
+        "refused": false,
+        "showsValue": false
+      }
+    },
+    {
+      "input": {
+        "config": "absent",
+        "cores": 4,
+        "flag": "1"
+      },
+      "after": {
+        "jobs": 1,
+        "refused": false,
+        "showsValue": false
+      }
+    },
+    {
+      "input": {
+        "config": "absent",
+        "cores": 4,
+        "flag": "3"
+      },
+      "after": {
+        "jobs": 3,
+        "refused": false,
+        "showsValue": false
+      }
+    },
+    {
+      "input": {
+        "config": "absent",
+        "cores": 4,
+        "flag": "64"
+      },
+      "after": {
+        "jobs": 64,
+        "refused": false,
+        "showsValue": false
+      }
+    },
+    {
+      "input": {
+        "config": "absent",
+        "cores": 4,
+        "flag": "0"
+      },
+      "after": {
+        "jobs": 0,
+        "refused": true,
+        "showsValue": true
+      }
+    },
+    {
+      "input": {
+        "config": "absent",
+        "cores": 4,
+        "flag": "-2"
+      },
+      "after": {
+        "jobs": 0,
+        "refused": true,
+        "showsValue": true
+      }
+    },
+    {
+      "input": {
+        "config": "absent",
+        "cores": 4,
+        "flag": "1.5"
+      },
+      "after": {
+        "jobs": 0,
+        "refused": true,
+        "showsValue": true
+      }
+    },
+    {
+      "input": {
+        "config": "absent",
+        "cores": 4,
+        "flag": "two"
+      },
+      "after": {
+        "jobs": 0,
+        "refused": true,
+        "showsValue": true
+      }
+    },
+    {
+      "input": {
+        "config": "absent",
+        "cores": 5,
+        "flag": "absent"
+      },
+      "after": {
+        "jobs": 2,
+        "refused": false,
+        "showsValue": false
+      }
+    },
+    {
+      "input": {
+        "config": "absent",
+        "cores": 5,
+        "flag": "1"
+      },
+      "after": {
+        "jobs": 1,
+        "refused": false,
+        "showsValue": false
+      }
+    },
+    {
+      "input": {
+        "config": "absent",
+        "cores": 5,
+        "flag": "3"
+      },
+      "after": {
+        "jobs": 3,
+        "refused": false,
+        "showsValue": false
+      }
+    },
+    {
+      "input": {
+        "config": "absent",
+        "cores": 5,
+        "flag": "64"
+      },
+      "after": {
+        "jobs": 64,
+        "refused": false,
+        "showsValue": false
+      }
+    },
+    {
+      "input": {
+        "config": "absent",
+        "cores": 5,
+        "flag": "0"
+      },
+      "after": {
+        "jobs": 0,
+        "refused": true,
+        "showsValue": true
+      }
+    },
+    {
+      "input": {
+        "config": "absent",
+        "cores": 5,
+        "flag": "-2"
+      },
+      "after": {
+        "jobs": 0,
+        "refused": true,
+        "showsValue": true
+      }
+    },
+    {
+      "input": {
+        "config": "absent",
+        "cores": 5,
+        "flag": "1.5"
+      },
+      "after": {
+        "jobs": 0,
+        "refused": true,
+        "showsValue": true
+      }
+    },
+    {
+      "input": {
+        "config": "absent",
+        "cores": 5,
+        "flag": "two"
+      },
+      "after": {
+        "jobs": 0,
+        "refused": true,
+        "showsValue": true
+      }
+    },
+    {
+      "input": {
+        "config": "absent",
+        "cores": 6,
+        "flag": "absent"
+      },
+      "after": {
+        "jobs": 3,
+        "refused": false,
+        "showsValue": false
+      }
+    },
+    {
+      "input": {
+        "config": "absent",
+        "cores": 6,
+        "flag": "1"
+      },
+      "after": {
+        "jobs": 1,
+        "refused": false,
+        "showsValue": false
+      }
+    },
+    {
+      "input": {
+        "config": "absent",
+        "cores": 6,
+        "flag": "3"
+      },
+      "after": {
+        "jobs": 3,
+        "refused": false,
+        "showsValue": false
+      }
+    },
+    {
+      "input": {
+        "config": "absent",
+        "cores": 6,
+        "flag": "64"
+      },
+      "after": {
+        "jobs": 64,
+        "refused": false,
+        "showsValue": false
+      }
+    },
+    {
+      "input": {
+        "config": "absent",
+        "cores": 6,
+        "flag": "0"
+      },
+      "after": {
+        "jobs": 0,
+        "refused": true,
+        "showsValue": true
+      }
+    },
+    {
+      "input": {
+        "config": "absent",
+        "cores": 6,
+        "flag": "-2"
+      },
+      "after": {
+        "jobs": 0,
+        "refused": true,
+        "showsValue": true
+      }
+    },
+    {
+      "input": {
+        "config": "absent",
+        "cores": 6,
+        "flag": "1.5"
+      },
+      "after": {
+        "jobs": 0,
+        "refused": true,
+        "showsValue": true
+      }
+    },
+    {
+      "input": {
+        "config": "absent",
+        "cores": 6,
+        "flag": "two"
+      },
+      "after": {
+        "jobs": 0,
+        "refused": true,
+        "showsValue": true
+      }
+    },
+    {
+      "input": {
+        "config": "absent",
+        "cores": 7,
+        "flag": "absent"
+      },
+      "after": {
+        "jobs": 3,
+        "refused": false,
+        "showsValue": false
+      }
+    },
+    {
+      "input": {
+        "config": "absent",
+        "cores": 7,
+        "flag": "1"
+      },
+      "after": {
+        "jobs": 1,
+        "refused": false,
+        "showsValue": false
+      }
+    },
+    {
+      "input": {
+        "config": "absent",
+        "cores": 7,
+        "flag": "3"
+      },
+      "after": {
+        "jobs": 3,
+        "refused": false,
+        "showsValue": false
+      }
+    },
+    {
+      "input": {
+        "config": "absent",
+        "cores": 7,
+        "flag": "64"
+      },
+      "after": {
+        "jobs": 64,
+        "refused": false,
+        "showsValue": false
+      }
+    },
+    {
+      "input": {
+        "config": "absent",
+        "cores": 7,
+        "flag": "0"
+      },
+      "after": {
+        "jobs": 0,
+        "refused": true,
+        "showsValue": true
+      }
+    },
+    {
+      "input": {
+        "config": "absent",
+        "cores": 7,
+        "flag": "-2"
+      },
+      "after": {
+        "jobs": 0,
+        "refused": true,
+        "showsValue": true
+      }
+    },
+    {
+      "input": {
+        "config": "absent",
+        "cores": 7,
+        "flag": "1.5"
+      },
+      "after": {
+        "jobs": 0,
+        "refused": true,
+        "showsValue": true
+      }
+    },
+    {
+      "input": {
+        "config": "absent",
+        "cores": 7,
+        "flag": "two"
+      },
+      "after": {
+        "jobs": 0,
+        "refused": true,
+        "showsValue": true
+      }
+    },
+    {
+      "input": {
+        "config": "absent",
+        "cores": 8,
+        "flag": "absent"
+      },
+      "after": {
+        "jobs": 4,
+        "refused": false,
+        "showsValue": false
+      }
+    },
+    {
+      "input": {
+        "config": "absent",
+        "cores": 8,
+        "flag": "1"
+      },
+      "after": {
+        "jobs": 1,
+        "refused": false,
+        "showsValue": false
+      }
+    },
+    {
+      "input": {
+        "config": "absent",
+        "cores": 8,
+        "flag": "3"
+      },
+      "after": {
+        "jobs": 3,
+        "refused": false,
+        "showsValue": false
+      }
+    },
+    {
+      "input": {
+        "config": "absent",
+        "cores": 8,
+        "flag": "64"
+      },
+      "after": {
+        "jobs": 64,
+        "refused": false,
+        "showsValue": false
+      }
+    },
+    {
+      "input": {
+        "config": "absent",
+        "cores": 8,
+        "flag": "0"
+      },
+      "after": {
+        "jobs": 0,
+        "refused": true,
+        "showsValue": true
+      }
+    },
+    {
+      "input": {
+        "config": "absent",
+        "cores": 8,
+        "flag": "-2"
+      },
+      "after": {
+        "jobs": 0,
+        "refused": true,
+        "showsValue": true
+      }
+    },
+    {
+      "input": {
+        "config": "absent",
+        "cores": 8,
+        "flag": "1.5"
+      },
+      "after": {
+        "jobs": 0,
+        "refused": true,
+        "showsValue": true
+      }
+    },
+    {
+      "input": {
+        "config": "absent",
+        "cores": 8,
+        "flag": "two"
+      },
+      "after": {
+        "jobs": 0,
+        "refused": true,
+        "showsValue": true
+      }
+    },
+    {
+      "input": {
+        "config": "absent",
+        "cores": 9,
+        "flag": "absent"
+      },
+      "after": {
+        "jobs": 4,
+        "refused": false,
+        "showsValue": false
+      }
+    },
+    {
+      "input": {
+        "config": "absent",
+        "cores": 9,
+        "flag": "1"
+      },
+      "after": {
+        "jobs": 1,
+        "refused": false,
+        "showsValue": false
+      }
+    },
+    {
+      "input": {
+        "config": "absent",
+        "cores": 9,
+        "flag": "3"
+      },
+      "after": {
+        "jobs": 3,
+        "refused": false,
+        "showsValue": false
+      }
+    },
+    {
+      "input": {
+        "config": "absent",
+        "cores": 9,
+        "flag": "64"
+      },
+      "after": {
+        "jobs": 64,
+        "refused": false,
+        "showsValue": false
+      }
+    },
+    {
+      "input": {
+        "config": "absent",
+        "cores": 9,
+        "flag": "0"
+      },
+      "after": {
+        "jobs": 0,
+        "refused": true,
+        "showsValue": true
+      }
+    },
+    {
+      "input": {
+        "config": "absent",
+        "cores": 9,
+        "flag": "-2"
+      },
+      "after": {
+        "jobs": 0,
+        "refused": true,
+        "showsValue": true
+      }
+    },
+    {
+      "input": {
+        "config": "absent",
+        "cores": 9,
+        "flag": "1.5"
+      },
+      "after": {
+        "jobs": 0,
+        "refused": true,
+        "showsValue": true
+      }
+    },
+    {
+      "input": {
+        "config": "absent",
+        "cores": 9,
+        "flag": "two"
+      },
+      "after": {
+        "jobs": 0,
+        "refused": true,
+        "showsValue": true
+      }
+    },
+    {
+      "input": {
+        "config": "absent",
+        "cores": 10,
+        "flag": "absent"
+      },
+      "after": {
+        "jobs": 5,
+        "refused": false,
+        "showsValue": false
+      }
+    },
+    {
+      "input": {
+        "config": "absent",
+        "cores": 10,
+        "flag": "1"
+      },
+      "after": {
+        "jobs": 1,
+        "refused": false,
+        "showsValue": false
+      }
+    },
+    {
+      "input": {
+        "config": "absent",
+        "cores": 10,
+        "flag": "3"
+      },
+      "after": {
+        "jobs": 3,
+        "refused": false,
+        "showsValue": false
+      }
+    },
+    {
+      "input": {
+        "config": "absent",
+        "cores": 10,
+        "flag": "64"
+      },
+      "after": {
+        "jobs": 64,
+        "refused": false,
+        "showsValue": false
+      }
+    },
+    {
+      "input": {
+        "config": "absent",
+        "cores": 10,
+        "flag": "0"
+      },
+      "after": {
+        "jobs": 0,
+        "refused": true,
+        "showsValue": true
+      }
+    },
+    {
+      "input": {
+        "config": "absent",
+        "cores": 10,
+        "flag": "-2"
+      },
+      "after": {
+        "jobs": 0,
+        "refused": true,
+        "showsValue": true
+      }
+    },
+    {
+      "input": {
+        "config": "absent",
+        "cores": 10,
+        "flag": "1.5"
+      },
+      "after": {
+        "jobs": 0,
+        "refused": true,
+        "showsValue": true
+      }
+    },
+    {
+      "input": {
+        "config": "absent",
+        "cores": 10,
+        "flag": "two"
+      },
+      "after": {
+        "jobs": 0,
+        "refused": true,
+        "showsValue": true
+      }
+    },
+    {
+      "input": {
+        "config": "absent",
+        "cores": 11,
+        "flag": "absent"
+      },
+      "after": {
+        "jobs": 5,
+        "refused": false,
+        "showsValue": false
+      }
+    },
+    {
+      "input": {
+        "config": "absent",
+        "cores": 11,
+        "flag": "1"
+      },
+      "after": {
+        "jobs": 1,
+        "refused": false,
+        "showsValue": false
+      }
+    },
+    {
+      "input": {
+        "config": "absent",
+        "cores": 11,
+        "flag": "3"
+      },
+      "after": {
+        "jobs": 3,
+        "refused": false,
+        "showsValue": false
+      }
+    },
+    {
+      "input": {
+        "config": "absent",
+        "cores": 11,
+        "flag": "64"
+      },
+      "after": {
+        "jobs": 64,
+        "refused": false,
+        "showsValue": false
+      }
+    },
+    {
+      "input": {
+        "config": "absent",
+        "cores": 11,
+        "flag": "0"
+      },
+      "after": {
+        "jobs": 0,
+        "refused": true,
+        "showsValue": true
+      }
+    },
+    {
+      "input": {
+        "config": "absent",
+        "cores": 11,
+        "flag": "-2"
+      },
+      "after": {
+        "jobs": 0,
+        "refused": true,
+        "showsValue": true
+      }
+    },
+    {
+      "input": {
+        "config": "absent",
+        "cores": 11,
+        "flag": "1.5"
+      },
+      "after": {
+        "jobs": 0,
+        "refused": true,
+        "showsValue": true
+      }
+    },
+    {
+      "input": {
+        "config": "absent",
+        "cores": 11,
+        "flag": "two"
+      },
+      "after": {
+        "jobs": 0,
+        "refused": true,
+        "showsValue": true
+      }
+    },
+    {
+      "input": {
+        "config": "absent",
+        "cores": 12,
+        "flag": "absent"
+      },
+      "after": {
+        "jobs": 6,
+        "refused": false,
+        "showsValue": false
+      }
+    },
+    {
+      "input": {
+        "config": "absent",
+        "cores": 12,
+        "flag": "1"
+      },
+      "after": {
+        "jobs": 1,
+        "refused": false,
+        "showsValue": false
+      }
+    },
+    {
+      "input": {
+        "config": "absent",
+        "cores": 12,
+        "flag": "3"
+      },
+      "after": {
+        "jobs": 3,
+        "refused": false,
+        "showsValue": false
+      }
+    },
+    {
+      "input": {
+        "config": "absent",
+        "cores": 12,
+        "flag": "64"
+      },
+      "after": {
+        "jobs": 64,
+        "refused": false,
+        "showsValue": false
+      }
+    },
+    {
+      "input": {
+        "config": "absent",
+        "cores": 12,
+        "flag": "0"
+      },
+      "after": {
+        "jobs": 0,
+        "refused": true,
+        "showsValue": true
+      }
+    },
+    {
+      "input": {
+        "config": "absent",
+        "cores": 12,
+        "flag": "-2"
+      },
+      "after": {
+        "jobs": 0,
+        "refused": true,
+        "showsValue": true
+      }
+    },
+    {
+      "input": {
+        "config": "absent",
+        "cores": 12,
+        "flag": "1.5"
+      },
+      "after": {
+        "jobs": 0,
+        "refused": true,
+        "showsValue": true
+      }
+    },
+    {
+      "input": {
+        "config": "absent",
+        "cores": 12,
+        "flag": "two"
+      },
+      "after": {
+        "jobs": 0,
+        "refused": true,
+        "showsValue": true
+      }
+    },
+    {
+      "input": {
+        "config": "absent",
+        "cores": 13,
+        "flag": "absent"
+      },
+      "after": {
+        "jobs": 6,
+        "refused": false,
+        "showsValue": false
+      }
+    },
+    {
+      "input": {
+        "config": "absent",
+        "cores": 13,
+        "flag": "1"
+      },
+      "after": {
+        "jobs": 1,
+        "refused": false,
+        "showsValue": false
+      }
+    },
+    {
+      "input": {
+        "config": "absent",
+        "cores": 13,
+        "flag": "3"
+      },
+      "after": {
+        "jobs": 3,
+        "refused": false,
+        "showsValue": false
+      }
+    },
+    {
+      "input": {
+        "config": "absent",
+        "cores": 13,
+        "flag": "64"
+      },
+      "after": {
+        "jobs": 64,
+        "refused": false,
+        "showsValue": false
+      }
+    },
+    {
+      "input": {
+        "config": "absent",
+        "cores": 13,
+        "flag": "0"
+      },
+      "after": {
+        "jobs": 0,
+        "refused": true,
+        "showsValue": true
+      }
+    },
+    {
+      "input": {
+        "config": "absent",
+        "cores": 13,
+        "flag": "-2"
+      },
+      "after": {
+        "jobs": 0,
+        "refused": true,
+        "showsValue": true
+      }
+    },
+    {
+      "input": {
+        "config": "absent",
+        "cores": 13,
+        "flag": "1.5"
+      },
+      "after": {
+        "jobs": 0,
+        "refused": true,
+        "showsValue": true
+      }
+    },
+    {
+      "input": {
+        "config": "absent",
+        "cores": 13,
+        "flag": "two"
+      },
+      "after": {
+        "jobs": 0,
+        "refused": true,
+        "showsValue": true
+      }
+    },
+    {
+      "input": {
+        "config": "absent",
+        "cores": 14,
+        "flag": "absent"
+      },
+      "after": {
+        "jobs": 7,
+        "refused": false,
+        "showsValue": false
+      }
+    },
+    {
+      "input": {
+        "config": "absent",
+        "cores": 14,
+        "flag": "1"
+      },
+      "after": {
+        "jobs": 1,
+        "refused": false,
+        "showsValue": false
+      }
+    },
+    {
+      "input": {
+        "config": "absent",
+        "cores": 14,
+        "flag": "3"
+      },
+      "after": {
+        "jobs": 3,
+        "refused": false,
+        "showsValue": false
+      }
+    },
+    {
+      "input": {
+        "config": "absent",
+        "cores": 14,
+        "flag": "64"
+      },
+      "after": {
+        "jobs": 64,
+        "refused": false,
+        "showsValue": false
+      }
+    },
+    {
+      "input": {
+        "config": "absent",
+        "cores": 14,
+        "flag": "0"
+      },
+      "after": {
+        "jobs": 0,
+        "refused": true,
+        "showsValue": true
+      }
+    },
+    {
+      "input": {
+        "config": "absent",
+        "cores": 14,
+        "flag": "-2"
+      },
+      "after": {
+        "jobs": 0,
+        "refused": true,
+        "showsValue": true
+      }
+    },
+    {
+      "input": {
+        "config": "absent",
+        "cores": 14,
+        "flag": "1.5"
+      },
+      "after": {
+        "jobs": 0,
+        "refused": true,
+        "showsValue": true
+      }
+    },
+    {
+      "input": {
+        "config": "absent",
+        "cores": 14,
+        "flag": "two"
+      },
+      "after": {
+        "jobs": 0,
+        "refused": true,
+        "showsValue": true
+      }
+    },
+    {
+      "input": {
+        "config": "absent",
+        "cores": 15,
+        "flag": "absent"
+      },
+      "after": {
+        "jobs": 7,
+        "refused": false,
+        "showsValue": false
+      }
+    },
+    {
+      "input": {
+        "config": "absent",
+        "cores": 15,
+        "flag": "1"
+      },
+      "after": {
+        "jobs": 1,
+        "refused": false,
+        "showsValue": false
+      }
+    },
+    {
+      "input": {
+        "config": "absent",
+        "cores": 15,
+        "flag": "3"
+      },
+      "after": {
+        "jobs": 3,
+        "refused": false,
+        "showsValue": false
+      }
+    },
+    {
+      "input": {
+        "config": "absent",
+        "cores": 15,
+        "flag": "64"
+      },
+      "after": {
+        "jobs": 64,
+        "refused": false,
+        "showsValue": false
+      }
+    },
+    {
+      "input": {
+        "config": "absent",
+        "cores": 15,
+        "flag": "0"
+      },
+      "after": {
+        "jobs": 0,
+        "refused": true,
+        "showsValue": true
+      }
+    },
+    {
+      "input": {
+        "config": "absent",
+        "cores": 15,
+        "flag": "-2"
+      },
+      "after": {
+        "jobs": 0,
+        "refused": true,
+        "showsValue": true
+      }
+    },
+    {
+      "input": {
+        "config": "absent",
+        "cores": 15,
+        "flag": "1.5"
+      },
+      "after": {
+        "jobs": 0,
+        "refused": true,
+        "showsValue": true
+      }
+    },
+    {
+      "input": {
+        "config": "absent",
+        "cores": 15,
+        "flag": "two"
+      },
+      "after": {
+        "jobs": 0,
+        "refused": true,
+        "showsValue": true
+      }
+    },
+    {
+      "input": {
+        "config": "absent",
+        "cores": 16,
+        "flag": "absent"
+      },
+      "after": {
+        "jobs": 8,
+        "refused": false,
+        "showsValue": false
+      }
+    },
+    {
+      "input": {
+        "config": "absent",
+        "cores": 16,
+        "flag": "1"
+      },
+      "after": {
+        "jobs": 1,
+        "refused": false,
+        "showsValue": false
+      }
+    },
+    {
+      "input": {
+        "config": "absent",
+        "cores": 16,
+        "flag": "3"
+      },
+      "after": {
+        "jobs": 3,
+        "refused": false,
+        "showsValue": false
+      }
+    },
+    {
+      "input": {
+        "config": "absent",
+        "cores": 16,
+        "flag": "64"
+      },
+      "after": {
+        "jobs": 64,
+        "refused": false,
+        "showsValue": false
+      }
+    },
+    {
+      "input": {
+        "config": "absent",
+        "cores": 16,
+        "flag": "0"
+      },
+      "after": {
+        "jobs": 0,
+        "refused": true,
+        "showsValue": true
+      }
+    },
+    {
+      "input": {
+        "config": "absent",
+        "cores": 16,
+        "flag": "-2"
+      },
+      "after": {
+        "jobs": 0,
+        "refused": true,
+        "showsValue": true
+      }
+    },
+    {
+      "input": {
+        "config": "absent",
+        "cores": 16,
+        "flag": "1.5"
+      },
+      "after": {
+        "jobs": 0,
+        "refused": true,
+        "showsValue": true
+      }
+    },
+    {
+      "input": {
+        "config": "absent",
+        "cores": 16,
+        "flag": "two"
+      },
+      "after": {
+        "jobs": 0,
+        "refused": true,
+        "showsValue": true
+      }
+    },
+    {
+      "input": {
+        "config": "absent",
+        "cores": 17,
+        "flag": "absent"
+      },
+      "after": {
+        "jobs": 8,
+        "refused": false,
+        "showsValue": false
+      }
+    },
+    {
+      "input": {
+        "config": "absent",
+        "cores": 17,
+        "flag": "1"
+      },
+      "after": {
+        "jobs": 1,
+        "refused": false,
+        "showsValue": false
+      }
+    },
+    {
+      "input": {
+        "config": "absent",
+        "cores": 17,
+        "flag": "3"
+      },
+      "after": {
+        "jobs": 3,
+        "refused": false,
+        "showsValue": false
+      }
+    },
+    {
+      "input": {
+        "config": "absent",
+        "cores": 17,
+        "flag": "64"
+      },
+      "after": {
+        "jobs": 64,
+        "refused": false,
+        "showsValue": false
+      }
+    },
+    {
+      "input": {
+        "config": "absent",
+        "cores": 17,
+        "flag": "0"
+      },
+      "after": {
+        "jobs": 0,
+        "refused": true,
+        "showsValue": true
+      }
+    },
+    {
+      "input": {
+        "config": "absent",
+        "cores": 17,
+        "flag": "-2"
+      },
+      "after": {
+        "jobs": 0,
+        "refused": true,
+        "showsValue": true
+      }
+    },
+    {
+      "input": {
+        "config": "absent",
+        "cores": 17,
+        "flag": "1.5"
+      },
+      "after": {
+        "jobs": 0,
+        "refused": true,
+        "showsValue": true
+      }
+    },
+    {
+      "input": {
+        "config": "absent",
+        "cores": 17,
+        "flag": "two"
+      },
+      "after": {
+        "jobs": 0,
+        "refused": true,
+        "showsValue": true
+      }
+    },
+    {
+      "input": {
+        "config": "absent",
+        "cores": 18,
+        "flag": "absent"
+      },
+      "after": {
+        "jobs": 9,
+        "refused": false,
+        "showsValue": false
+      }
+    },
+    {
+      "input": {
+        "config": "absent",
+        "cores": 18,
+        "flag": "1"
+      },
+      "after": {
+        "jobs": 1,
+        "refused": false,
+        "showsValue": false
+      }
+    },
+    {
+      "input": {
+        "config": "absent",
+        "cores": 18,
+        "flag": "3"
+      },
+      "after": {
+        "jobs": 3,
+        "refused": false,
+        "showsValue": false
+      }
+    },
+    {
+      "input": {
+        "config": "absent",
+        "cores": 18,
+        "flag": "64"
+      },
+      "after": {
+        "jobs": 64,
+        "refused": false,
+        "showsValue": false
+      }
+    },
+    {
+      "input": {
+        "config": "absent",
+        "cores": 18,
+        "flag": "0"
+      },
+      "after": {
+        "jobs": 0,
+        "refused": true,
+        "showsValue": true
+      }
+    },
+    {
+      "input": {
+        "config": "absent",
+        "cores": 18,
+        "flag": "-2"
+      },
+      "after": {
+        "jobs": 0,
+        "refused": true,
+        "showsValue": true
+      }
+    },
+    {
+      "input": {
+        "config": "absent",
+        "cores": 18,
+        "flag": "1.5"
+      },
+      "after": {
+        "jobs": 0,
+        "refused": true,
+        "showsValue": true
+      }
+    },
+    {
+      "input": {
+        "config": "absent",
+        "cores": 18,
+        "flag": "two"
+      },
+      "after": {
+        "jobs": 0,
+        "refused": true,
+        "showsValue": true
+      }
+    },
+    {
+      "input": {
+        "config": "absent",
+        "cores": 19,
+        "flag": "absent"
+      },
+      "after": {
+        "jobs": 9,
+        "refused": false,
+        "showsValue": false
+      }
+    },
+    {
+      "input": {
+        "config": "absent",
+        "cores": 19,
+        "flag": "1"
+      },
+      "after": {
+        "jobs": 1,
+        "refused": false,
+        "showsValue": false
+      }
+    },
+    {
+      "input": {
+        "config": "absent",
+        "cores": 19,
+        "flag": "3"
+      },
+      "after": {
+        "jobs": 3,
+        "refused": false,
+        "showsValue": false
+      }
+    },
+    {
+      "input": {
+        "config": "absent",
+        "cores": 19,
+        "flag": "64"
+      },
+      "after": {
+        "jobs": 64,
+        "refused": false,
+        "showsValue": false
+      }
+    },
+    {
+      "input": {
+        "config": "absent",
+        "cores": 19,
+        "flag": "0"
+      },
+      "after": {
+        "jobs": 0,
+        "refused": true,
+        "showsValue": true
+      }
+    },
+    {
+      "input": {
+        "config": "absent",
+        "cores": 19,
+        "flag": "-2"
+      },
+      "after": {
+        "jobs": 0,
+        "refused": true,
+        "showsValue": true
+      }
+    },
+    {
+      "input": {
+        "config": "absent",
+        "cores": 19,
+        "flag": "1.5"
+      },
+      "after": {
+        "jobs": 0,
+        "refused": true,
+        "showsValue": true
+      }
+    },
+    {
+      "input": {
+        "config": "absent",
+        "cores": 19,
+        "flag": "two"
+      },
+      "after": {
+        "jobs": 0,
+        "refused": true,
+        "showsValue": true
+      }
+    },
+    {
+      "input": {
+        "config": "absent",
+        "cores": 20,
+        "flag": "absent"
+      },
+      "after": {
+        "jobs": 10,
+        "refused": false,
+        "showsValue": false
+      }
+    },
+    {
+      "input": {
+        "config": "absent",
+        "cores": 20,
+        "flag": "1"
+      },
+      "after": {
+        "jobs": 1,
+        "refused": false,
+        "showsValue": false
+      }
+    },
+    {
+      "input": {
+        "config": "absent",
+        "cores": 20,
+        "flag": "3"
+      },
+      "after": {
+        "jobs": 3,
+        "refused": false,
+        "showsValue": false
+      }
+    },
+    {
+      "input": {
+        "config": "absent",
+        "cores": 20,
+        "flag": "64"
+      },
+      "after": {
+        "jobs": 64,
+        "refused": false,
+        "showsValue": false
+      }
+    },
+    {
+      "input": {
+        "config": "absent",
+        "cores": 20,
+        "flag": "0"
+      },
+      "after": {
+        "jobs": 0,
+        "refused": true,
+        "showsValue": true
+      }
+    },
+    {
+      "input": {
+        "config": "absent",
+        "cores": 20,
+        "flag": "-2"
+      },
+      "after": {
+        "jobs": 0,
+        "refused": true,
+        "showsValue": true
+      }
+    },
+    {
+      "input": {
+        "config": "absent",
+        "cores": 20,
+        "flag": "1.5"
+      },
+      "after": {
+        "jobs": 0,
+        "refused": true,
+        "showsValue": true
+      }
+    },
+    {
+      "input": {
+        "config": "absent",
+        "cores": 20,
+        "flag": "two"
+      },
+      "after": {
+        "jobs": 0,
+        "refused": true,
+        "showsValue": true
+      }
+    },
+    {
+      "input": {
+        "config": "1",
+        "cores": 1,
+        "flag": "absent"
+      },
+      "after": {
+        "jobs": 1,
+        "refused": false,
+        "showsValue": false
+      }
+    },
+    {
+      "input": {
+        "config": "1",
+        "cores": 1,
+        "flag": "1"
+      },
+      "after": {
+        "jobs": 1,
+        "refused": false,
+        "showsValue": false
+      }
+    },
+    {
+      "input": {
+        "config": "1",
+        "cores": 1,
+        "flag": "3"
+      },
+      "after": {
+        "jobs": 3,
+        "refused": false,
+        "showsValue": false
+      }
+    },
+    {
+      "input": {
+        "config": "1",
+        "cores": 1,
+        "flag": "64"
+      },
+      "after": {
+        "jobs": 64,
+        "refused": false,
+        "showsValue": false
+      }
+    },
+    {
+      "input": {
+        "config": "1",
+        "cores": 1,
+        "flag": "0"
+      },
+      "after": {
+        "jobs": 0,
+        "refused": true,
+        "showsValue": true
+      }
+    },
+    {
+      "input": {
+        "config": "1",
+        "cores": 1,
+        "flag": "-2"
+      },
+      "after": {
+        "jobs": 0,
+        "refused": true,
+        "showsValue": true
+      }
+    },
+    {
+      "input": {
+        "config": "1",
+        "cores": 1,
+        "flag": "1.5"
+      },
+      "after": {
+        "jobs": 0,
+        "refused": true,
+        "showsValue": true
+      }
+    },
+    {
+      "input": {
+        "config": "1",
+        "cores": 1,
+        "flag": "two"
+      },
+      "after": {
+        "jobs": 0,
+        "refused": true,
+        "showsValue": true
+      }
+    },
+    {
+      "input": {
+        "config": "1",
+        "cores": 2,
+        "flag": "absent"
+      },
+      "after": {
+        "jobs": 1,
+        "refused": false,
+        "showsValue": false
+      }
+    },
+    {
+      "input": {
+        "config": "1",
+        "cores": 2,
+        "flag": "1"
+      },
+      "after": {
+        "jobs": 1,
+        "refused": false,
+        "showsValue": false
+      }
+    },
+    {
+      "input": {
+        "config": "1",
+        "cores": 2,
+        "flag": "3"
+      },
+      "after": {
+        "jobs": 3,
+        "refused": false,
+        "showsValue": false
+      }
+    },
+    {
+      "input": {
+        "config": "1",
+        "cores": 2,
+        "flag": "64"
+      },
+      "after": {
+        "jobs": 64,
+        "refused": false,
+        "showsValue": false
+      }
+    },
+    {
+      "input": {
+        "config": "1",
+        "cores": 2,
+        "flag": "0"
+      },
+      "after": {
+        "jobs": 0,
+        "refused": true,
+        "showsValue": true
+      }
+    },
+    {
+      "input": {
+        "config": "1",
+        "cores": 2,
+        "flag": "-2"
+      },
+      "after": {
+        "jobs": 0,
+        "refused": true,
+        "showsValue": true
+      }
+    },
+    {
+      "input": {
+        "config": "1",
+        "cores": 2,
+        "flag": "1.5"
+      },
+      "after": {
+        "jobs": 0,
+        "refused": true,
+        "showsValue": true
+      }
+    },
+    {
+      "input": {
+        "config": "1",
+        "cores": 2,
+        "flag": "two"
+      },
+      "after": {
+        "jobs": 0,
+        "refused": true,
+        "showsValue": true
+      }
+    },
+    {
+      "input": {
+        "config": "1",
+        "cores": 3,
+        "flag": "absent"
+      },
+      "after": {
+        "jobs": 1,
+        "refused": false,
+        "showsValue": false
+      }
+    },
+    {
+      "input": {
+        "config": "1",
+        "cores": 3,
+        "flag": "1"
+      },
+      "after": {
+        "jobs": 1,
+        "refused": false,
+        "showsValue": false
+      }
+    },
+    {
+      "input": {
+        "config": "1",
+        "cores": 3,
+        "flag": "3"
+      },
+      "after": {
+        "jobs": 3,
+        "refused": false,
+        "showsValue": false
+      }
+    },
+    {
+      "input": {
+        "config": "1",
+        "cores": 3,
+        "flag": "64"
+      },
+      "after": {
+        "jobs": 64,
+        "refused": false,
+        "showsValue": false
+      }
+    },
+    {
+      "input": {
+        "config": "1",
+        "cores": 3,
+        "flag": "0"
+      },
+      "after": {
+        "jobs": 0,
+        "refused": true,
+        "showsValue": true
+      }
+    },
+    {
+      "input": {
+        "config": "1",
+        "cores": 3,
+        "flag": "-2"
+      },
+      "after": {
+        "jobs": 0,
+        "refused": true,
+        "showsValue": true
+      }
+    },
+    {
+      "input": {
+        "config": "1",
+        "cores": 3,
+        "flag": "1.5"
+      },
+      "after": {
+        "jobs": 0,
+        "refused": true,
+        "showsValue": true
+      }
+    },
+    {
+      "input": {
+        "config": "1",
+        "cores": 3,
+        "flag": "two"
+      },
+      "after": {
+        "jobs": 0,
+        "refused": true,
+        "showsValue": true
+      }
+    },
+    {
+      "input": {
+        "config": "1",
+        "cores": 4,
+        "flag": "absent"
+      },
+      "after": {
+        "jobs": 1,
+        "refused": false,
+        "showsValue": false
+      }
+    },
+    {
+      "input": {
+        "config": "1",
+        "cores": 4,
+        "flag": "1"
+      },
+      "after": {
+        "jobs": 1,
+        "refused": false,
+        "showsValue": false
+      }
+    },
+    {
+      "input": {
+        "config": "1",
+        "cores": 4,
+        "flag": "3"
+      },
+      "after": {
+        "jobs": 3,
+        "refused": false,
+        "showsValue": false
+      }
+    },
+    {
+      "input": {
+        "config": "1",
+        "cores": 4,
+        "flag": "64"
+      },
+      "after": {
+        "jobs": 64,
+        "refused": false,
+        "showsValue": false
+      }
+    },
+    {
+      "input": {
+        "config": "1",
+        "cores": 4,
+        "flag": "0"
+      },
+      "after": {
+        "jobs": 0,
+        "refused": true,
+        "showsValue": true
+      }
+    },
+    {
+      "input": {
+        "config": "1",
+        "cores": 4,
+        "flag": "-2"
+      },
+      "after": {
+        "jobs": 0,
+        "refused": true,
+        "showsValue": true
+      }
+    },
+    {
+      "input": {
+        "config": "1",
+        "cores": 4,
+        "flag": "1.5"
+      },
+      "after": {
+        "jobs": 0,
+        "refused": true,
+        "showsValue": true
+      }
+    },
+    {
+      "input": {
+        "config": "1",
+        "cores": 4,
+        "flag": "two"
+      },
+      "after": {
+        "jobs": 0,
+        "refused": true,
+        "showsValue": true
+      }
+    },
+    {
+      "input": {
+        "config": "1",
+        "cores": 5,
+        "flag": "absent"
+      },
+      "after": {
+        "jobs": 1,
+        "refused": false,
+        "showsValue": false
+      }
+    },
+    {
+      "input": {
+        "config": "1",
+        "cores": 5,
+        "flag": "1"
+      },
+      "after": {
+        "jobs": 1,
+        "refused": false,
+        "showsValue": false
+      }
+    },
+    {
+      "input": {
+        "config": "1",
+        "cores": 5,
+        "flag": "3"
+      },
+      "after": {
+        "jobs": 3,
+        "refused": false,
+        "showsValue": false
+      }
+    },
+    {
+      "input": {
+        "config": "1",
+        "cores": 5,
+        "flag": "64"
+      },
+      "after": {
+        "jobs": 64,
+        "refused": false,
+        "showsValue": false
+      }
+    },
+    {
+      "input": {
+        "config": "1",
+        "cores": 5,
+        "flag": "0"
+      },
+      "after": {
+        "jobs": 0,
+        "refused": true,
+        "showsValue": true
+      }
+    },
+    {
+      "input": {
+        "config": "1",
+        "cores": 5,
+        "flag": "-2"
+      },
+      "after": {
+        "jobs": 0,
+        "refused": true,
+        "showsValue": true
+      }
+    },
+    {
+      "input": {
+        "config": "1",
+        "cores": 5,
+        "flag": "1.5"
+      },
+      "after": {
+        "jobs": 0,
+        "refused": true,
+        "showsValue": true
+      }
+    },
+    {
+      "input": {
+        "config": "1",
+        "cores": 5,
+        "flag": "two"
+      },
+      "after": {
+        "jobs": 0,
+        "refused": true,
+        "showsValue": true
+      }
+    },
+    {
+      "input": {
+        "config": "1",
+        "cores": 6,
+        "flag": "absent"
+      },
+      "after": {
+        "jobs": 1,
+        "refused": false,
+        "showsValue": false
+      }
+    },
+    {
+      "input": {
+        "config": "1",
+        "cores": 6,
+        "flag": "1"
+      },
+      "after": {
+        "jobs": 1,
+        "refused": false,
+        "showsValue": false
+      }
+    },
+    {
+      "input": {
+        "config": "1",
+        "cores": 6,
+        "flag": "3"
+      },
+      "after": {
+        "jobs": 3,
+        "refused": false,
+        "showsValue": false
+      }
+    },
+    {
+      "input": {
+        "config": "1",
+        "cores": 6,
+        "flag": "64"
+      },
+      "after": {
+        "jobs": 64,
+        "refused": false,
+        "showsValue": false
+      }
+    },
+    {
+      "input": {
+        "config": "1",
+        "cores": 6,
+        "flag": "0"
+      },
+      "after": {
+        "jobs": 0,
+        "refused": true,
+        "showsValue": true
+      }
+    },
+    {
+      "input": {
+        "config": "1",
+        "cores": 6,
+        "flag": "-2"
+      },
+      "after": {
+        "jobs": 0,
+        "refused": true,
+        "showsValue": true
+      }
+    },
+    {
+      "input": {
+        "config": "1",
+        "cores": 6,
+        "flag": "1.5"
+      },
+      "after": {
+        "jobs": 0,
+        "refused": true,
+        "showsValue": true
+      }
+    },
+    {
+      "input": {
+        "config": "1",
+        "cores": 6,
+        "flag": "two"
+      },
+      "after": {
+        "jobs": 0,
+        "refused": true,
+        "showsValue": true
+      }
+    },
+    {
+      "input": {
+        "config": "1",
+        "cores": 7,
+        "flag": "absent"
+      },
+      "after": {
+        "jobs": 1,
+        "refused": false,
+        "showsValue": false
+      }
+    },
+    {
+      "input": {
+        "config": "1",
+        "cores": 7,
+        "flag": "1"
+      },
+      "after": {
+        "jobs": 1,
+        "refused": false,
+        "showsValue": false
+      }
+    },
+    {
+      "input": {
+        "config": "1",
+        "cores": 7,
+        "flag": "3"
+      },
+      "after": {
+        "jobs": 3,
+        "refused": false,
+        "showsValue": false
+      }
+    },
+    {
+      "input": {
+        "config": "1",
+        "cores": 7,
+        "flag": "64"
+      },
+      "after": {
+        "jobs": 64,
+        "refused": false,
+        "showsValue": false
+      }
+    },
+    {
+      "input": {
+        "config": "1",
+        "cores": 7,
+        "flag": "0"
+      },
+      "after": {
+        "jobs": 0,
+        "refused": true,
+        "showsValue": true
+      }
+    },
+    {
+      "input": {
+        "config": "1",
+        "cores": 7,
+        "flag": "-2"
+      },
+      "after": {
+        "jobs": 0,
+        "refused": true,
+        "showsValue": true
+      }
+    },
+    {
+      "input": {
+        "config": "1",
+        "cores": 7,
+        "flag": "1.5"
+      },
+      "after": {
+        "jobs": 0,
+        "refused": true,
+        "showsValue": true
+      }
+    },
+    {
+      "input": {
+        "config": "1",
+        "cores": 7,
+        "flag": "two"
+      },
+      "after": {
+        "jobs": 0,
+        "refused": true,
+        "showsValue": true
+      }
+    },
+    {
+      "input": {
+        "config": "1",
+        "cores": 8,
+        "flag": "absent"
+      },
+      "after": {
+        "jobs": 1,
+        "refused": false,
+        "showsValue": false
+      }
+    },
+    {
+      "input": {
+        "config": "1",
+        "cores": 8,
+        "flag": "1"
+      },
+      "after": {
+        "jobs": 1,
+        "refused": false,
+        "showsValue": false
+      }
+    },
+    {
+      "input": {
+        "config": "1",
+        "cores": 8,
+        "flag": "3"
+      },
+      "after": {
+        "jobs": 3,
+        "refused": false,
+        "showsValue": false
+      }
+    },
+    {
+      "input": {
+        "config": "1",
+        "cores": 8,
+        "flag": "64"
+      },
+      "after": {
+        "jobs": 64,
+        "refused": false,
+        "showsValue": false
+      }
+    },
+    {
+      "input": {
+        "config": "1",
+        "cores": 8,
+        "flag": "0"
+      },
+      "after": {
+        "jobs": 0,
+        "refused": true,
+        "showsValue": true
+      }
+    },
+    {
+      "input": {
+        "config": "1",
+        "cores": 8,
+        "flag": "-2"
+      },
+      "after": {
+        "jobs": 0,
+        "refused": true,
+        "showsValue": true
+      }
+    },
+    {
+      "input": {
+        "config": "1",
+        "cores": 8,
+        "flag": "1.5"
+      },
+      "after": {
+        "jobs": 0,
+        "refused": true,
+        "showsValue": true
+      }
+    },
+    {
+      "input": {
+        "config": "1",
+        "cores": 8,
+        "flag": "two"
+      },
+      "after": {
+        "jobs": 0,
+        "refused": true,
+        "showsValue": true
+      }
+    },
+    {
+      "input": {
+        "config": "1",
+        "cores": 9,
+        "flag": "absent"
+      },
+      "after": {
+        "jobs": 1,
+        "refused": false,
+        "showsValue": false
+      }
+    },
+    {
+      "input": {
+        "config": "1",
+        "cores": 9,
+        "flag": "1"
+      },
+      "after": {
+        "jobs": 1,
+        "refused": false,
+        "showsValue": false
+      }
+    },
+    {
+      "input": {
+        "config": "1",
+        "cores": 9,
+        "flag": "3"
+      },
+      "after": {
+        "jobs": 3,
+        "refused": false,
+        "showsValue": false
+      }
+    },
+    {
+      "input": {
+        "config": "1",
+        "cores": 9,
+        "flag": "64"
+      },
+      "after": {
+        "jobs": 64,
+        "refused": false,
+        "showsValue": false
+      }
+    },
+    {
+      "input": {
+        "config": "1",
+        "cores": 9,
+        "flag": "0"
+      },
+      "after": {
+        "jobs": 0,
+        "refused": true,
+        "showsValue": true
+      }
+    },
+    {
+      "input": {
+        "config": "1",
+        "cores": 9,
+        "flag": "-2"
+      },
+      "after": {
+        "jobs": 0,
+        "refused": true,
+        "showsValue": true
+      }
+    },
+    {
+      "input": {
+        "config": "1",
+        "cores": 9,
+        "flag": "1.5"
+      },
+      "after": {
+        "jobs": 0,
+        "refused": true,
+        "showsValue": true
+      }
+    },
+    {
+      "input": {
+        "config": "1",
+        "cores": 9,
+        "flag": "two"
+      },
+      "after": {
+        "jobs": 0,
+        "refused": true,
+        "showsValue": true
+      }
+    },
+    {
+      "input": {
+        "config": "1",
+        "cores": 10,
+        "flag": "absent"
+      },
+      "after": {
+        "jobs": 1,
+        "refused": false,
+        "showsValue": false
+      }
+    },
+    {
+      "input": {
+        "config": "1",
+        "cores": 10,
+        "flag": "1"
+      },
+      "after": {
+        "jobs": 1,
+        "refused": false,
+        "showsValue": false
+      }
+    },
+    {
+      "input": {
+        "config": "1",
+        "cores": 10,
+        "flag": "3"
+      },
+      "after": {
+        "jobs": 3,
+        "refused": false,
+        "showsValue": false
+      }
+    },
+    {
+      "input": {
+        "config": "1",
+        "cores": 10,
+        "flag": "64"
+      },
+      "after": {
+        "jobs": 64,
+        "refused": false,
+        "showsValue": false
+      }
+    },
+    {
+      "input": {
+        "config": "1",
+        "cores": 10,
+        "flag": "0"
+      },
+      "after": {
+        "jobs": 0,
+        "refused": true,
+        "showsValue": true
+      }
+    },
+    {
+      "input": {
+        "config": "1",
+        "cores": 10,
+        "flag": "-2"
+      },
+      "after": {
+        "jobs": 0,
+        "refused": true,
+        "showsValue": true
+      }
+    },
+    {
+      "input": {
+        "config": "1",
+        "cores": 10,
+        "flag": "1.5"
+      },
+      "after": {
+        "jobs": 0,
+        "refused": true,
+        "showsValue": true
+      }
+    },
+    {
+      "input": {
+        "config": "1",
+        "cores": 10,
+        "flag": "two"
+      },
+      "after": {
+        "jobs": 0,
+        "refused": true,
+        "showsValue": true
+      }
+    },
+    {
+      "input": {
+        "config": "1",
+        "cores": 11,
+        "flag": "absent"
+      },
+      "after": {
+        "jobs": 1,
+        "refused": false,
+        "showsValue": false
+      }
+    },
+    {
+      "input": {
+        "config": "1",
+        "cores": 11,
+        "flag": "1"
+      },
+      "after": {
+        "jobs": 1,
+        "refused": false,
+        "showsValue": false
+      }
+    },
+    {
+      "input": {
+        "config": "1",
+        "cores": 11,
+        "flag": "3"
+      },
+      "after": {
+        "jobs": 3,
+        "refused": false,
+        "showsValue": false
+      }
+    },
+    {
+      "input": {
+        "config": "1",
+        "cores": 11,
+        "flag": "64"
+      },
+      "after": {
+        "jobs": 64,
+        "refused": false,
+        "showsValue": false
+      }
+    },
+    {
+      "input": {
+        "config": "1",
+        "cores": 11,
+        "flag": "0"
+      },
+      "after": {
+        "jobs": 0,
+        "refused": true,
+        "showsValue": true
+      }
+    },
+    {
+      "input": {
+        "config": "1",
+        "cores": 11,
+        "flag": "-2"
+      },
+      "after": {
+        "jobs": 0,
+        "refused": true,
+        "showsValue": true
+      }
+    },
+    {
+      "input": {
+        "config": "1",
+        "cores": 11,
+        "flag": "1.5"
+      },
+      "after": {
+        "jobs": 0,
+        "refused": true,
+        "showsValue": true
+      }
+    },
+    {
+      "input": {
+        "config": "1",
+        "cores": 11,
+        "flag": "two"
+      },
+      "after": {
+        "jobs": 0,
+        "refused": true,
+        "showsValue": true
+      }
+    },
+    {
+      "input": {
+        "config": "1",
+        "cores": 12,
+        "flag": "absent"
+      },
+      "after": {
+        "jobs": 1,
+        "refused": false,
+        "showsValue": false
+      }
+    },
+    {
+      "input": {
+        "config": "1",
+        "cores": 12,
+        "flag": "1"
+      },
+      "after": {
+        "jobs": 1,
+        "refused": false,
+        "showsValue": false
+      }
+    },
+    {
+      "input": {
+        "config": "1",
+        "cores": 12,
+        "flag": "3"
+      },
+      "after": {
+        "jobs": 3,
+        "refused": false,
+        "showsValue": false
+      }
+    },
+    {
+      "input": {
+        "config": "1",
+        "cores": 12,
+        "flag": "64"
+      },
+      "after": {
+        "jobs": 64,
+        "refused": false,
+        "showsValue": false
+      }
+    },
+    {
+      "input": {
+        "config": "1",
+        "cores": 12,
+        "flag": "0"
+      },
+      "after": {
+        "jobs": 0,
+        "refused": true,
+        "showsValue": true
+      }
+    },
+    {
+      "input": {
+        "config": "1",
+        "cores": 12,
+        "flag": "-2"
+      },
+      "after": {
+        "jobs": 0,
+        "refused": true,
+        "showsValue": true
+      }
+    },
+    {
+      "input": {
+        "config": "1",
+        "cores": 12,
+        "flag": "1.5"
+      },
+      "after": {
+        "jobs": 0,
+        "refused": true,
+        "showsValue": true
+      }
+    },
+    {
+      "input": {
+        "config": "1",
+        "cores": 12,
+        "flag": "two"
+      },
+      "after": {
+        "jobs": 0,
+        "refused": true,
+        "showsValue": true
+      }
+    },
+    {
+      "input": {
+        "config": "1",
+        "cores": 13,
+        "flag": "absent"
+      },
+      "after": {
+        "jobs": 1,
+        "refused": false,
+        "showsValue": false
+      }
+    },
+    {
+      "input": {
+        "config": "1",
+        "cores": 13,
+        "flag": "1"
+      },
+      "after": {
+        "jobs": 1,
+        "refused": false,
+        "showsValue": false
+      }
+    },
+    {
+      "input": {
+        "config": "1",
+        "cores": 13,
+        "flag": "3"
+      },
+      "after": {
+        "jobs": 3,
+        "refused": false,
+        "showsValue": false
+      }
+    },
+    {
+      "input": {
+        "config": "1",
+        "cores": 13,
+        "flag": "64"
+      },
+      "after": {
+        "jobs": 64,
+        "refused": false,
+        "showsValue": false
+      }
+    },
+    {
+      "input": {
+        "config": "1",
+        "cores": 13,
+        "flag": "0"
+      },
+      "after": {
+        "jobs": 0,
+        "refused": true,
+        "showsValue": true
+      }
+    },
+    {
+      "input": {
+        "config": "1",
+        "cores": 13,
+        "flag": "-2"
+      },
+      "after": {
+        "jobs": 0,
+        "refused": true,
+        "showsValue": true
+      }
+    },
+    {
+      "input": {
+        "config": "1",
+        "cores": 13,
+        "flag": "1.5"
+      },
+      "after": {
+        "jobs": 0,
+        "refused": true,
+        "showsValue": true
+      }
+    },
+    {
+      "input": {
+        "config": "1",
+        "cores": 13,
+        "flag": "two"
+      },
+      "after": {
+        "jobs": 0,
+        "refused": true,
+        "showsValue": true
+      }
+    },
+    {
+      "input": {
+        "config": "1",
+        "cores": 14,
+        "flag": "absent"
+      },
+      "after": {
+        "jobs": 1,
+        "refused": false,
+        "showsValue": false
+      }
+    },
+    {
+      "input": {
+        "config": "1",
+        "cores": 14,
+        "flag": "1"
+      },
+      "after": {
+        "jobs": 1,
+        "refused": false,
+        "showsValue": false
+      }
+    },
+    {
+      "input": {
+        "config": "1",
+        "cores": 14,
+        "flag": "3"
+      },
+      "after": {
+        "jobs": 3,
+        "refused": false,
+        "showsValue": false
+      }
+    },
+    {
+      "input": {
+        "config": "1",
+        "cores": 14,
+        "flag": "64"
+      },
+      "after": {
+        "jobs": 64,
+        "refused": false,
+        "showsValue": false
+      }
+    },
+    {
+      "input": {
+        "config": "1",
+        "cores": 14,
+        "flag": "0"
+      },
+      "after": {
+        "jobs": 0,
+        "refused": true,
+        "showsValue": true
+      }
+    },
+    {
+      "input": {
+        "config": "1",
+        "cores": 14,
+        "flag": "-2"
+      },
+      "after": {
+        "jobs": 0,
+        "refused": true,
+        "showsValue": true
+      }
+    },
+    {
+      "input": {
+        "config": "1",
+        "cores": 14,
+        "flag": "1.5"
+      },
+      "after": {
+        "jobs": 0,
+        "refused": true,
+        "showsValue": true
+      }
+    },
+    {
+      "input": {
+        "config": "1",
+        "cores": 14,
+        "flag": "two"
+      },
+      "after": {
+        "jobs": 0,
+        "refused": true,
+        "showsValue": true
+      }
+    },
+    {
+      "input": {
+        "config": "1",
+        "cores": 15,
+        "flag": "absent"
+      },
+      "after": {
+        "jobs": 1,
+        "refused": false,
+        "showsValue": false
+      }
+    },
+    {
+      "input": {
+        "config": "1",
+        "cores": 15,
+        "flag": "1"
+      },
+      "after": {
+        "jobs": 1,
+        "refused": false,
+        "showsValue": false
+      }
+    },
+    {
+      "input": {
+        "config": "1",
+        "cores": 15,
+        "flag": "3"
+      },
+      "after": {
+        "jobs": 3,
+        "refused": false,
+        "showsValue": false
+      }
+    },
+    {
+      "input": {
+        "config": "1",
+        "cores": 15,
+        "flag": "64"
+      },
+      "after": {
+        "jobs": 64,
+        "refused": false,
+        "showsValue": false
+      }
+    },
+    {
+      "input": {
+        "config": "1",
+        "cores": 15,
+        "flag": "0"
+      },
+      "after": {
+        "jobs": 0,
+        "refused": true,
+        "showsValue": true
+      }
+    },
+    {
+      "input": {
+        "config": "1",
+        "cores": 15,
+        "flag": "-2"
+      },
+      "after": {
+        "jobs": 0,
+        "refused": true,
+        "showsValue": true
+      }
+    },
+    {
+      "input": {
+        "config": "1",
+        "cores": 15,
+        "flag": "1.5"
+      },
+      "after": {
+        "jobs": 0,
+        "refused": true,
+        "showsValue": true
+      }
+    },
+    {
+      "input": {
+        "config": "1",
+        "cores": 15,
+        "flag": "two"
+      },
+      "after": {
+        "jobs": 0,
+        "refused": true,
+        "showsValue": true
+      }
+    },
+    {
+      "input": {
+        "config": "1",
+        "cores": 16,
+        "flag": "absent"
+      },
+      "after": {
+        "jobs": 1,
+        "refused": false,
+        "showsValue": false
+      }
+    },
+    {
+      "input": {
+        "config": "1",
+        "cores": 16,
+        "flag": "1"
+      },
+      "after": {
+        "jobs": 1,
+        "refused": false,
+        "showsValue": false
+      }
+    },
+    {
+      "input": {
+        "config": "1",
+        "cores": 16,
+        "flag": "3"
+      },
+      "after": {
+        "jobs": 3,
+        "refused": false,
+        "showsValue": false
+      }
+    },
+    {
+      "input": {
+        "config": "1",
+        "cores": 16,
+        "flag": "64"
+      },
+      "after": {
+        "jobs": 64,
+        "refused": false,
+        "showsValue": false
+      }
+    },
+    {
+      "input": {
+        "config": "1",
+        "cores": 16,
+        "flag": "0"
+      },
+      "after": {
+        "jobs": 0,
+        "refused": true,
+        "showsValue": true
+      }
+    },
+    {
+      "input": {
+        "config": "1",
+        "cores": 16,
+        "flag": "-2"
+      },
+      "after": {
+        "jobs": 0,
+        "refused": true,
+        "showsValue": true
+      }
+    },
+    {
+      "input": {
+        "config": "1",
+        "cores": 16,
+        "flag": "1.5"
+      },
+      "after": {
+        "jobs": 0,
+        "refused": true,
+        "showsValue": true
+      }
+    },
+    {
+      "input": {
+        "config": "1",
+        "cores": 16,
+        "flag": "two"
+      },
+      "after": {
+        "jobs": 0,
+        "refused": true,
+        "showsValue": true
+      }
+    },
+    {
+      "input": {
+        "config": "1",
+        "cores": 17,
+        "flag": "absent"
+      },
+      "after": {
+        "jobs": 1,
+        "refused": false,
+        "showsValue": false
+      }
+    },
+    {
+      "input": {
+        "config": "1",
+        "cores": 17,
+        "flag": "1"
+      },
+      "after": {
+        "jobs": 1,
+        "refused": false,
+        "showsValue": false
+      }
+    },
+    {
+      "input": {
+        "config": "1",
+        "cores": 17,
+        "flag": "3"
+      },
+      "after": {
+        "jobs": 3,
+        "refused": false,
+        "showsValue": false
+      }
+    },
+    {
+      "input": {
+        "config": "1",
+        "cores": 17,
+        "flag": "64"
+      },
+      "after": {
+        "jobs": 64,
+        "refused": false,
+        "showsValue": false
+      }
+    },
+    {
+      "input": {
+        "config": "1",
+        "cores": 17,
+        "flag": "0"
+      },
+      "after": {
+        "jobs": 0,
+        "refused": true,
+        "showsValue": true
+      }
+    },
+    {
+      "input": {
+        "config": "1",
+        "cores": 17,
+        "flag": "-2"
+      },
+      "after": {
+        "jobs": 0,
+        "refused": true,
+        "showsValue": true
+      }
+    },
+    {
+      "input": {
+        "config": "1",
+        "cores": 17,
+        "flag": "1.5"
+      },
+      "after": {
+        "jobs": 0,
+        "refused": true,
+        "showsValue": true
+      }
+    },
+    {
+      "input": {
+        "config": "1",
+        "cores": 17,
+        "flag": "two"
+      },
+      "after": {
+        "jobs": 0,
+        "refused": true,
+        "showsValue": true
+      }
+    },
+    {
+      "input": {
+        "config": "1",
+        "cores": 18,
+        "flag": "absent"
+      },
+      "after": {
+        "jobs": 1,
+        "refused": false,
+        "showsValue": false
+      }
+    },
+    {
+      "input": {
+        "config": "1",
+        "cores": 18,
+        "flag": "1"
+      },
+      "after": {
+        "jobs": 1,
+        "refused": false,
+        "showsValue": false
+      }
+    },
+    {
+      "input": {
+        "config": "1",
+        "cores": 18,
+        "flag": "3"
+      },
+      "after": {
+        "jobs": 3,
+        "refused": false,
+        "showsValue": false
+      }
+    },
+    {
+      "input": {
+        "config": "1",
+        "cores": 18,
+        "flag": "64"
+      },
+      "after": {
+        "jobs": 64,
+        "refused": false,
+        "showsValue": false
+      }
+    },
+    {
+      "input": {
+        "config": "1",
+        "cores": 18,
+        "flag": "0"
+      },
+      "after": {
+        "jobs": 0,
+        "refused": true,
+        "showsValue": true
+      }
+    },
+    {
+      "input": {
+        "config": "1",
+        "cores": 18,
+        "flag": "-2"
+      },
+      "after": {
+        "jobs": 0,
+        "refused": true,
+        "showsValue": true
+      }
+    },
+    {
+      "input": {
+        "config": "1",
+        "cores": 18,
+        "flag": "1.5"
+      },
+      "after": {
+        "jobs": 0,
+        "refused": true,
+        "showsValue": true
+      }
+    },
+    {
+      "input": {
+        "config": "1",
+        "cores": 18,
+        "flag": "two"
+      },
+      "after": {
+        "jobs": 0,
+        "refused": true,
+        "showsValue": true
+      }
+    },
+    {
+      "input": {
+        "config": "1",
+        "cores": 19,
+        "flag": "absent"
+      },
+      "after": {
+        "jobs": 1,
+        "refused": false,
+        "showsValue": false
+      }
+    },
+    {
+      "input": {
+        "config": "1",
+        "cores": 19,
+        "flag": "1"
+      },
+      "after": {
+        "jobs": 1,
+        "refused": false,
+        "showsValue": false
+      }
+    },
+    {
+      "input": {
+        "config": "1",
+        "cores": 19,
+        "flag": "3"
+      },
+      "after": {
+        "jobs": 3,
+        "refused": false,
+        "showsValue": false
+      }
+    },
+    {
+      "input": {
+        "config": "1",
+        "cores": 19,
+        "flag": "64"
+      },
+      "after": {
+        "jobs": 64,
+        "refused": false,
+        "showsValue": false
+      }
+    },
+    {
+      "input": {
+        "config": "1",
+        "cores": 19,
+        "flag": "0"
+      },
+      "after": {
+        "jobs": 0,
+        "refused": true,
+        "showsValue": true
+      }
+    },
+    {
+      "input": {
+        "config": "1",
+        "cores": 19,
+        "flag": "-2"
+      },
+      "after": {
+        "jobs": 0,
+        "refused": true,
+        "showsValue": true
+      }
+    },
+    {
+      "input": {
+        "config": "1",
+        "cores": 19,
+        "flag": "1.5"
+      },
+      "after": {
+        "jobs": 0,
+        "refused": true,
+        "showsValue": true
+      }
+    },
+    {
+      "input": {
+        "config": "1",
+        "cores": 19,
+        "flag": "two"
+      },
+      "after": {
+        "jobs": 0,
+        "refused": true,
+        "showsValue": true
+      }
+    },
+    {
+      "input": {
+        "config": "1",
+        "cores": 20,
+        "flag": "absent"
+      },
+      "after": {
+        "jobs": 1,
+        "refused": false,
+        "showsValue": false
+      }
+    },
+    {
+      "input": {
+        "config": "1",
+        "cores": 20,
+        "flag": "1"
+      },
+      "after": {
+        "jobs": 1,
+        "refused": false,
+        "showsValue": false
+      }
+    },
+    {
+      "input": {
+        "config": "1",
+        "cores": 20,
+        "flag": "3"
+      },
+      "after": {
+        "jobs": 3,
+        "refused": false,
+        "showsValue": false
+      }
+    },
+    {
+      "input": {
+        "config": "1",
+        "cores": 20,
+        "flag": "64"
+      },
+      "after": {
+        "jobs": 64,
+        "refused": false,
+        "showsValue": false
+      }
+    },
+    {
+      "input": {
+        "config": "1",
+        "cores": 20,
+        "flag": "0"
+      },
+      "after": {
+        "jobs": 0,
+        "refused": true,
+        "showsValue": true
+      }
+    },
+    {
+      "input": {
+        "config": "1",
+        "cores": 20,
+        "flag": "-2"
+      },
+      "after": {
+        "jobs": 0,
+        "refused": true,
+        "showsValue": true
+      }
+    },
+    {
+      "input": {
+        "config": "1",
+        "cores": 20,
+        "flag": "1.5"
+      },
+      "after": {
+        "jobs": 0,
+        "refused": true,
+        "showsValue": true
+      }
+    },
+    {
+      "input": {
+        "config": "1",
+        "cores": 20,
+        "flag": "two"
+      },
+      "after": {
+        "jobs": 0,
+        "refused": true,
+        "showsValue": true
+      }
+    },
+    {
+      "input": {
+        "config": "4",
+        "cores": 1,
+        "flag": "absent"
+      },
+      "after": {
+        "jobs": 4,
+        "refused": false,
+        "showsValue": false
+      }
+    },
+    {
+      "input": {
+        "config": "4",
+        "cores": 1,
+        "flag": "1"
+      },
+      "after": {
+        "jobs": 1,
+        "refused": false,
+        "showsValue": false
+      }
+    },
+    {
+      "input": {
+        "config": "4",
+        "cores": 1,
+        "flag": "3"
+      },
+      "after": {
+        "jobs": 3,
+        "refused": false,
+        "showsValue": false
+      }
+    },
+    {
+      "input": {
+        "config": "4",
+        "cores": 1,
+        "flag": "64"
+      },
+      "after": {
+        "jobs": 64,
+        "refused": false,
+        "showsValue": false
+      }
+    },
+    {
+      "input": {
+        "config": "4",
+        "cores": 1,
+        "flag": "0"
+      },
+      "after": {
+        "jobs": 0,
+        "refused": true,
+        "showsValue": true
+      }
+    },
+    {
+      "input": {
+        "config": "4",
+        "cores": 1,
+        "flag": "-2"
+      },
+      "after": {
+        "jobs": 0,
+        "refused": true,
+        "showsValue": true
+      }
+    },
+    {
+      "input": {
+        "config": "4",
+        "cores": 1,
+        "flag": "1.5"
+      },
+      "after": {
+        "jobs": 0,
+        "refused": true,
+        "showsValue": true
+      }
+    },
+    {
+      "input": {
+        "config": "4",
+        "cores": 1,
+        "flag": "two"
+      },
+      "after": {
+        "jobs": 0,
+        "refused": true,
+        "showsValue": true
+      }
+    },
+    {
+      "input": {
+        "config": "4",
+        "cores": 2,
+        "flag": "absent"
+      },
+      "after": {
+        "jobs": 4,
+        "refused": false,
+        "showsValue": false
+      }
+    },
+    {
+      "input": {
+        "config": "4",
+        "cores": 2,
+        "flag": "1"
+      },
+      "after": {
+        "jobs": 1,
+        "refused": false,
+        "showsValue": false
+      }
+    },
+    {
+      "input": {
+        "config": "4",
+        "cores": 2,
+        "flag": "3"
+      },
+      "after": {
+        "jobs": 3,
+        "refused": false,
+        "showsValue": false
+      }
+    },
+    {
+      "input": {
+        "config": "4",
+        "cores": 2,
+        "flag": "64"
+      },
+      "after": {
+        "jobs": 64,
+        "refused": false,
+        "showsValue": false
+      }
+    },
+    {
+      "input": {
+        "config": "4",
+        "cores": 2,
+        "flag": "0"
+      },
+      "after": {
+        "jobs": 0,
+        "refused": true,
+        "showsValue": true
+      }
+    },
+    {
+      "input": {
+        "config": "4",
+        "cores": 2,
+        "flag": "-2"
+      },
+      "after": {
+        "jobs": 0,
+        "refused": true,
+        "showsValue": true
+      }
+    },
+    {
+      "input": {
+        "config": "4",
+        "cores": 2,
+        "flag": "1.5"
+      },
+      "after": {
+        "jobs": 0,
+        "refused": true,
+        "showsValue": true
+      }
+    },
+    {
+      "input": {
+        "config": "4",
+        "cores": 2,
+        "flag": "two"
+      },
+      "after": {
+        "jobs": 0,
+        "refused": true,
+        "showsValue": true
+      }
+    },
+    {
+      "input": {
+        "config": "4",
+        "cores": 3,
+        "flag": "absent"
+      },
+      "after": {
+        "jobs": 4,
+        "refused": false,
+        "showsValue": false
+      }
+    },
+    {
+      "input": {
+        "config": "4",
+        "cores": 3,
+        "flag": "1"
+      },
+      "after": {
+        "jobs": 1,
+        "refused": false,
+        "showsValue": false
+      }
+    },
+    {
+      "input": {
+        "config": "4",
+        "cores": 3,
+        "flag": "3"
+      },
+      "after": {
+        "jobs": 3,
+        "refused": false,
+        "showsValue": false
+      }
+    },
+    {
+      "input": {
+        "config": "4",
+        "cores": 3,
+        "flag": "64"
+      },
+      "after": {
+        "jobs": 64,
+        "refused": false,
+        "showsValue": false
+      }
+    },
+    {
+      "input": {
+        "config": "4",
+        "cores": 3,
+        "flag": "0"
+      },
+      "after": {
+        "jobs": 0,
+        "refused": true,
+        "showsValue": true
+      }
+    },
+    {
+      "input": {
+        "config": "4",
+        "cores": 3,
+        "flag": "-2"
+      },
+      "after": {
+        "jobs": 0,
+        "refused": true,
+        "showsValue": true
+      }
+    },
+    {
+      "input": {
+        "config": "4",
+        "cores": 3,
+        "flag": "1.5"
+      },
+      "after": {
+        "jobs": 0,
+        "refused": true,
+        "showsValue": true
+      }
+    },
+    {
+      "input": {
+        "config": "4",
+        "cores": 3,
+        "flag": "two"
+      },
+      "after": {
+        "jobs": 0,
+        "refused": true,
+        "showsValue": true
+      }
+    },
+    {
+      "input": {
+        "config": "4",
+        "cores": 4,
+        "flag": "absent"
+      },
+      "after": {
+        "jobs": 4,
+        "refused": false,
+        "showsValue": false
+      }
+    },
+    {
+      "input": {
+        "config": "4",
+        "cores": 4,
+        "flag": "1"
+      },
+      "after": {
+        "jobs": 1,
+        "refused": false,
+        "showsValue": false
+      }
+    },
+    {
+      "input": {
+        "config": "4",
+        "cores": 4,
+        "flag": "3"
+      },
+      "after": {
+        "jobs": 3,
+        "refused": false,
+        "showsValue": false
+      }
+    },
+    {
+      "input": {
+        "config": "4",
+        "cores": 4,
+        "flag": "64"
+      },
+      "after": {
+        "jobs": 64,
+        "refused": false,
+        "showsValue": false
+      }
+    },
+    {
+      "input": {
+        "config": "4",
+        "cores": 4,
+        "flag": "0"
+      },
+      "after": {
+        "jobs": 0,
+        "refused": true,
+        "showsValue": true
+      }
+    },
+    {
+      "input": {
+        "config": "4",
+        "cores": 4,
+        "flag": "-2"
+      },
+      "after": {
+        "jobs": 0,
+        "refused": true,
+        "showsValue": true
+      }
+    },
+    {
+      "input": {
+        "config": "4",
+        "cores": 4,
+        "flag": "1.5"
+      },
+      "after": {
+        "jobs": 0,
+        "refused": true,
+        "showsValue": true
+      }
+    },
+    {
+      "input": {
+        "config": "4",
+        "cores": 4,
+        "flag": "two"
+      },
+      "after": {
+        "jobs": 0,
+        "refused": true,
+        "showsValue": true
+      }
+    },
+    {
+      "input": {
+        "config": "4",
+        "cores": 5,
+        "flag": "absent"
+      },
+      "after": {
+        "jobs": 4,
+        "refused": false,
+        "showsValue": false
+      }
+    },
+    {
+      "input": {
+        "config": "4",
+        "cores": 5,
+        "flag": "1"
+      },
+      "after": {
+        "jobs": 1,
+        "refused": false,
+        "showsValue": false
+      }
+    },
+    {
+      "input": {
+        "config": "4",
+        "cores": 5,
+        "flag": "3"
+      },
+      "after": {
+        "jobs": 3,
+        "refused": false,
+        "showsValue": false
+      }
+    },
+    {
+      "input": {
+        "config": "4",
+        "cores": 5,
+        "flag": "64"
+      },
+      "after": {
+        "jobs": 64,
+        "refused": false,
+        "showsValue": false
+      }
+    },
+    {
+      "input": {
+        "config": "4",
+        "cores": 5,
+        "flag": "0"
+      },
+      "after": {
+        "jobs": 0,
+        "refused": true,
+        "showsValue": true
+      }
+    },
+    {
+      "input": {
+        "config": "4",
+        "cores": 5,
+        "flag": "-2"
+      },
+      "after": {
+        "jobs": 0,
+        "refused": true,
+        "showsValue": true
+      }
+    },
+    {
+      "input": {
+        "config": "4",
+        "cores": 5,
+        "flag": "1.5"
+      },
+      "after": {
+        "jobs": 0,
+        "refused": true,
+        "showsValue": true
+      }
+    },
+    {
+      "input": {
+        "config": "4",
+        "cores": 5,
+        "flag": "two"
+      },
+      "after": {
+        "jobs": 0,
+        "refused": true,
+        "showsValue": true
+      }
+    },
+    {
+      "input": {
+        "config": "4",
+        "cores": 6,
+        "flag": "absent"
+      },
+      "after": {
+        "jobs": 4,
+        "refused": false,
+        "showsValue": false
+      }
+    },
+    {
+      "input": {
+        "config": "4",
+        "cores": 6,
+        "flag": "1"
+      },
+      "after": {
+        "jobs": 1,
+        "refused": false,
+        "showsValue": false
+      }
+    },
+    {
+      "input": {
+        "config": "4",
+        "cores": 6,
+        "flag": "3"
+      },
+      "after": {
+        "jobs": 3,
+        "refused": false,
+        "showsValue": false
+      }
+    },
+    {
+      "input": {
+        "config": "4",
+        "cores": 6,
+        "flag": "64"
+      },
+      "after": {
+        "jobs": 64,
+        "refused": false,
+        "showsValue": false
+      }
+    },
+    {
+      "input": {
+        "config": "4",
+        "cores": 6,
+        "flag": "0"
+      },
+      "after": {
+        "jobs": 0,
+        "refused": true,
+        "showsValue": true
+      }
+    },
+    {
+      "input": {
+        "config": "4",
+        "cores": 6,
+        "flag": "-2"
+      },
+      "after": {
+        "jobs": 0,
+        "refused": true,
+        "showsValue": true
+      }
+    },
+    {
+      "input": {
+        "config": "4",
+        "cores": 6,
+        "flag": "1.5"
+      },
+      "after": {
+        "jobs": 0,
+        "refused": true,
+        "showsValue": true
+      }
+    },
+    {
+      "input": {
+        "config": "4",
+        "cores": 6,
+        "flag": "two"
+      },
+      "after": {
+        "jobs": 0,
+        "refused": true,
+        "showsValue": true
+      }
+    },
+    {
+      "input": {
+        "config": "4",
+        "cores": 7,
+        "flag": "absent"
+      },
+      "after": {
+        "jobs": 4,
+        "refused": false,
+        "showsValue": false
+      }
+    },
+    {
+      "input": {
+        "config": "4",
+        "cores": 7,
+        "flag": "1"
+      },
+      "after": {
+        "jobs": 1,
+        "refused": false,
+        "showsValue": false
+      }
+    },
+    {
+      "input": {
+        "config": "4",
+        "cores": 7,
+        "flag": "3"
+      },
+      "after": {
+        "jobs": 3,
+        "refused": false,
+        "showsValue": false
+      }
+    },
+    {
+      "input": {
+        "config": "4",
+        "cores": 7,
+        "flag": "64"
+      },
+      "after": {
+        "jobs": 64,
+        "refused": false,
+        "showsValue": false
+      }
+    },
+    {
+      "input": {
+        "config": "4",
+        "cores": 7,
+        "flag": "0"
+      },
+      "after": {
+        "jobs": 0,
+        "refused": true,
+        "showsValue": true
+      }
+    },
+    {
+      "input": {
+        "config": "4",
+        "cores": 7,
+        "flag": "-2"
+      },
+      "after": {
+        "jobs": 0,
+        "refused": true,
+        "showsValue": true
+      }
+    },
+    {
+      "input": {
+        "config": "4",
+        "cores": 7,
+        "flag": "1.5"
+      },
+      "after": {
+        "jobs": 0,
+        "refused": true,
+        "showsValue": true
+      }
+    },
+    {
+      "input": {
+        "config": "4",
+        "cores": 7,
+        "flag": "two"
+      },
+      "after": {
+        "jobs": 0,
+        "refused": true,
+        "showsValue": true
+      }
+    },
+    {
+      "input": {
+        "config": "4",
+        "cores": 8,
+        "flag": "absent"
+      },
+      "after": {
+        "jobs": 4,
+        "refused": false,
+        "showsValue": false
+      }
+    },
+    {
+      "input": {
+        "config": "4",
+        "cores": 8,
+        "flag": "1"
+      },
+      "after": {
+        "jobs": 1,
+        "refused": false,
+        "showsValue": false
+      }
+    },
+    {
+      "input": {
+        "config": "4",
+        "cores": 8,
+        "flag": "3"
+      },
+      "after": {
+        "jobs": 3,
+        "refused": false,
+        "showsValue": false
+      }
+    },
+    {
+      "input": {
+        "config": "4",
+        "cores": 8,
+        "flag": "64"
+      },
+      "after": {
+        "jobs": 64,
+        "refused": false,
+        "showsValue": false
+      }
+    },
+    {
+      "input": {
+        "config": "4",
+        "cores": 8,
+        "flag": "0"
+      },
+      "after": {
+        "jobs": 0,
+        "refused": true,
+        "showsValue": true
+      }
+    },
+    {
+      "input": {
+        "config": "4",
+        "cores": 8,
+        "flag": "-2"
+      },
+      "after": {
+        "jobs": 0,
+        "refused": true,
+        "showsValue": true
+      }
+    },
+    {
+      "input": {
+        "config": "4",
+        "cores": 8,
+        "flag": "1.5"
+      },
+      "after": {
+        "jobs": 0,
+        "refused": true,
+        "showsValue": true
+      }
+    },
+    {
+      "input": {
+        "config": "4",
+        "cores": 8,
+        "flag": "two"
+      },
+      "after": {
+        "jobs": 0,
+        "refused": true,
+        "showsValue": true
+      }
+    },
+    {
+      "input": {
+        "config": "4",
+        "cores": 9,
+        "flag": "absent"
+      },
+      "after": {
+        "jobs": 4,
+        "refused": false,
+        "showsValue": false
+      }
+    },
+    {
+      "input": {
+        "config": "4",
+        "cores": 9,
+        "flag": "1"
+      },
+      "after": {
+        "jobs": 1,
+        "refused": false,
+        "showsValue": false
+      }
+    },
+    {
+      "input": {
+        "config": "4",
+        "cores": 9,
+        "flag": "3"
+      },
+      "after": {
+        "jobs": 3,
+        "refused": false,
+        "showsValue": false
+      }
+    },
+    {
+      "input": {
+        "config": "4",
+        "cores": 9,
+        "flag": "64"
+      },
+      "after": {
+        "jobs": 64,
+        "refused": false,
+        "showsValue": false
+      }
+    },
+    {
+      "input": {
+        "config": "4",
+        "cores": 9,
+        "flag": "0"
+      },
+      "after": {
+        "jobs": 0,
+        "refused": true,
+        "showsValue": true
+      }
+    },
+    {
+      "input": {
+        "config": "4",
+        "cores": 9,
+        "flag": "-2"
+      },
+      "after": {
+        "jobs": 0,
+        "refused": true,
+        "showsValue": true
+      }
+    },
+    {
+      "input": {
+        "config": "4",
+        "cores": 9,
+        "flag": "1.5"
+      },
+      "after": {
+        "jobs": 0,
+        "refused": true,
+        "showsValue": true
+      }
+    },
+    {
+      "input": {
+        "config": "4",
+        "cores": 9,
+        "flag": "two"
+      },
+      "after": {
+        "jobs": 0,
+        "refused": true,
+        "showsValue": true
+      }
+    },
+    {
+      "input": {
+        "config": "4",
+        "cores": 10,
+        "flag": "absent"
+      },
+      "after": {
+        "jobs": 4,
+        "refused": false,
+        "showsValue": false
+      }
+    },
+    {
+      "input": {
+        "config": "4",
+        "cores": 10,
+        "flag": "1"
+      },
+      "after": {
+        "jobs": 1,
+        "refused": false,
+        "showsValue": false
+      }
+    },
+    {
+      "input": {
+        "config": "4",
+        "cores": 10,
+        "flag": "3"
+      },
+      "after": {
+        "jobs": 3,
+        "refused": false,
+        "showsValue": false
+      }
+    },
+    {
+      "input": {
+        "config": "4",
+        "cores": 10,
+        "flag": "64"
+      },
+      "after": {
+        "jobs": 64,
+        "refused": false,
+        "showsValue": false
+      }
+    },
+    {
+      "input": {
+        "config": "4",
+        "cores": 10,
+        "flag": "0"
+      },
+      "after": {
+        "jobs": 0,
+        "refused": true,
+        "showsValue": true
+      }
+    },
+    {
+      "input": {
+        "config": "4",
+        "cores": 10,
+        "flag": "-2"
+      },
+      "after": {
+        "jobs": 0,
+        "refused": true,
+        "showsValue": true
+      }
+    },
+    {
+      "input": {
+        "config": "4",
+        "cores": 10,
+        "flag": "1.5"
+      },
+      "after": {
+        "jobs": 0,
+        "refused": true,
+        "showsValue": true
+      }
+    },
+    {
+      "input": {
+        "config": "4",
+        "cores": 10,
+        "flag": "two"
+      },
+      "after": {
+        "jobs": 0,
+        "refused": true,
+        "showsValue": true
+      }
+    },
+    {
+      "input": {
+        "config": "4",
+        "cores": 11,
+        "flag": "absent"
+      },
+      "after": {
+        "jobs": 4,
+        "refused": false,
+        "showsValue": false
+      }
+    },
+    {
+      "input": {
+        "config": "4",
+        "cores": 11,
+        "flag": "1"
+      },
+      "after": {
+        "jobs": 1,
+        "refused": false,
+        "showsValue": false
+      }
+    },
+    {
+      "input": {
+        "config": "4",
+        "cores": 11,
+        "flag": "3"
+      },
+      "after": {
+        "jobs": 3,
+        "refused": false,
+        "showsValue": false
+      }
+    },
+    {
+      "input": {
+        "config": "4",
+        "cores": 11,
+        "flag": "64"
+      },
+      "after": {
+        "jobs": 64,
+        "refused": false,
+        "showsValue": false
+      }
+    },
+    {
+      "input": {
+        "config": "4",
+        "cores": 11,
+        "flag": "0"
+      },
+      "after": {
+        "jobs": 0,
+        "refused": true,
+        "showsValue": true
+      }
+    },
+    {
+      "input": {
+        "config": "4",
+        "cores": 11,
+        "flag": "-2"
+      },
+      "after": {
+        "jobs": 0,
+        "refused": true,
+        "showsValue": true
+      }
+    },
+    {
+      "input": {
+        "config": "4",
+        "cores": 11,
+        "flag": "1.5"
+      },
+      "after": {
+        "jobs": 0,
+        "refused": true,
+        "showsValue": true
+      }
+    },
+    {
+      "input": {
+        "config": "4",
+        "cores": 11,
+        "flag": "two"
+      },
+      "after": {
+        "jobs": 0,
+        "refused": true,
+        "showsValue": true
+      }
+    },
+    {
+      "input": {
+        "config": "4",
+        "cores": 12,
+        "flag": "absent"
+      },
+      "after": {
+        "jobs": 4,
+        "refused": false,
+        "showsValue": false
+      }
+    },
+    {
+      "input": {
+        "config": "4",
+        "cores": 12,
+        "flag": "1"
+      },
+      "after": {
+        "jobs": 1,
+        "refused": false,
+        "showsValue": false
+      }
+    },
+    {
+      "input": {
+        "config": "4",
+        "cores": 12,
+        "flag": "3"
+      },
+      "after": {
+        "jobs": 3,
+        "refused": false,
+        "showsValue": false
+      }
+    },
+    {
+      "input": {
+        "config": "4",
+        "cores": 12,
+        "flag": "64"
+      },
+      "after": {
+        "jobs": 64,
+        "refused": false,
+        "showsValue": false
+      }
+    },
+    {
+      "input": {
+        "config": "4",
+        "cores": 12,
+        "flag": "0"
+      },
+      "after": {
+        "jobs": 0,
+        "refused": true,
+        "showsValue": true
+      }
+    },
+    {
+      "input": {
+        "config": "4",
+        "cores": 12,
+        "flag": "-2"
+      },
+      "after": {
+        "jobs": 0,
+        "refused": true,
+        "showsValue": true
+      }
+    },
+    {
+      "input": {
+        "config": "4",
+        "cores": 12,
+        "flag": "1.5"
+      },
+      "after": {
+        "jobs": 0,
+        "refused": true,
+        "showsValue": true
+      }
+    },
+    {
+      "input": {
+        "config": "4",
+        "cores": 12,
+        "flag": "two"
+      },
+      "after": {
+        "jobs": 0,
+        "refused": true,
+        "showsValue": true
+      }
+    },
+    {
+      "input": {
+        "config": "4",
+        "cores": 13,
+        "flag": "absent"
+      },
+      "after": {
+        "jobs": 4,
+        "refused": false,
+        "showsValue": false
+      }
+    },
+    {
+      "input": {
+        "config": "4",
+        "cores": 13,
+        "flag": "1"
+      },
+      "after": {
+        "jobs": 1,
+        "refused": false,
+        "showsValue": false
+      }
+    },
+    {
+      "input": {
+        "config": "4",
+        "cores": 13,
+        "flag": "3"
+      },
+      "after": {
+        "jobs": 3,
+        "refused": false,
+        "showsValue": false
+      }
+    },
+    {
+      "input": {
+        "config": "4",
+        "cores": 13,
+        "flag": "64"
+      },
+      "after": {
+        "jobs": 64,
+        "refused": false,
+        "showsValue": false
+      }
+    },
+    {
+      "input": {
+        "config": "4",
+        "cores": 13,
+        "flag": "0"
+      },
+      "after": {
+        "jobs": 0,
+        "refused": true,
+        "showsValue": true
+      }
+    },
+    {
+      "input": {
+        "config": "4",
+        "cores": 13,
+        "flag": "-2"
+      },
+      "after": {
+        "jobs": 0,
+        "refused": true,
+        "showsValue": true
+      }
+    },
+    {
+      "input": {
+        "config": "4",
+        "cores": 13,
+        "flag": "1.5"
+      },
+      "after": {
+        "jobs": 0,
+        "refused": true,
+        "showsValue": true
+      }
+    },
+    {
+      "input": {
+        "config": "4",
+        "cores": 13,
+        "flag": "two"
+      },
+      "after": {
+        "jobs": 0,
+        "refused": true,
+        "showsValue": true
+      }
+    },
+    {
+      "input": {
+        "config": "4",
+        "cores": 14,
+        "flag": "absent"
+      },
+      "after": {
+        "jobs": 4,
+        "refused": false,
+        "showsValue": false
+      }
+    },
+    {
+      "input": {
+        "config": "4",
+        "cores": 14,
+        "flag": "1"
+      },
+      "after": {
+        "jobs": 1,
+        "refused": false,
+        "showsValue": false
+      }
+    },
+    {
+      "input": {
+        "config": "4",
+        "cores": 14,
+        "flag": "3"
+      },
+      "after": {
+        "jobs": 3,
+        "refused": false,
+        "showsValue": false
+      }
+    },
+    {
+      "input": {
+        "config": "4",
+        "cores": 14,
+        "flag": "64"
+      },
+      "after": {
+        "jobs": 64,
+        "refused": false,
+        "showsValue": false
+      }
+    },
+    {
+      "input": {
+        "config": "4",
+        "cores": 14,
+        "flag": "0"
+      },
+      "after": {
+        "jobs": 0,
+        "refused": true,
+        "showsValue": true
+      }
+    },
+    {
+      "input": {
+        "config": "4",
+        "cores": 14,
+        "flag": "-2"
+      },
+      "after": {
+        "jobs": 0,
+        "refused": true,
+        "showsValue": true
+      }
+    },
+    {
+      "input": {
+        "config": "4",
+        "cores": 14,
+        "flag": "1.5"
+      },
+      "after": {
+        "jobs": 0,
+        "refused": true,
+        "showsValue": true
+      }
+    },
+    {
+      "input": {
+        "config": "4",
+        "cores": 14,
+        "flag": "two"
+      },
+      "after": {
+        "jobs": 0,
+        "refused": true,
+        "showsValue": true
+      }
+    },
+    {
+      "input": {
+        "config": "4",
+        "cores": 15,
+        "flag": "absent"
+      },
+      "after": {
+        "jobs": 4,
+        "refused": false,
+        "showsValue": false
+      }
+    },
+    {
+      "input": {
+        "config": "4",
+        "cores": 15,
+        "flag": "1"
+      },
+      "after": {
+        "jobs": 1,
+        "refused": false,
+        "showsValue": false
+      }
+    },
+    {
+      "input": {
+        "config": "4",
+        "cores": 15,
+        "flag": "3"
+      },
+      "after": {
+        "jobs": 3,
+        "refused": false,
+        "showsValue": false
+      }
+    },
+    {
+      "input": {
+        "config": "4",
+        "cores": 15,
+        "flag": "64"
+      },
+      "after": {
+        "jobs": 64,
+        "refused": false,
+        "showsValue": false
+      }
+    },
+    {
+      "input": {
+        "config": "4",
+        "cores": 15,
+        "flag": "0"
+      },
+      "after": {
+        "jobs": 0,
+        "refused": true,
+        "showsValue": true
+      }
+    },
+    {
+      "input": {
+        "config": "4",
+        "cores": 15,
+        "flag": "-2"
+      },
+      "after": {
+        "jobs": 0,
+        "refused": true,
+        "showsValue": true
+      }
+    },
+    {
+      "input": {
+        "config": "4",
+        "cores": 15,
+        "flag": "1.5"
+      },
+      "after": {
+        "jobs": 0,
+        "refused": true,
+        "showsValue": true
+      }
+    },
+    {
+      "input": {
+        "config": "4",
+        "cores": 15,
+        "flag": "two"
+      },
+      "after": {
+        "jobs": 0,
+        "refused": true,
+        "showsValue": true
+      }
+    },
+    {
+      "input": {
+        "config": "4",
+        "cores": 16,
+        "flag": "absent"
+      },
+      "after": {
+        "jobs": 4,
+        "refused": false,
+        "showsValue": false
+      }
+    },
+    {
+      "input": {
+        "config": "4",
+        "cores": 16,
+        "flag": "1"
+      },
+      "after": {
+        "jobs": 1,
+        "refused": false,
+        "showsValue": false
+      }
+    },
+    {
+      "input": {
+        "config": "4",
+        "cores": 16,
+        "flag": "3"
+      },
+      "after": {
+        "jobs": 3,
+        "refused": false,
+        "showsValue": false
+      }
+    },
+    {
+      "input": {
+        "config": "4",
+        "cores": 16,
+        "flag": "64"
+      },
+      "after": {
+        "jobs": 64,
+        "refused": false,
+        "showsValue": false
+      }
+    },
+    {
+      "input": {
+        "config": "4",
+        "cores": 16,
+        "flag": "0"
+      },
+      "after": {
+        "jobs": 0,
+        "refused": true,
+        "showsValue": true
+      }
+    },
+    {
+      "input": {
+        "config": "4",
+        "cores": 16,
+        "flag": "-2"
+      },
+      "after": {
+        "jobs": 0,
+        "refused": true,
+        "showsValue": true
+      }
+    },
+    {
+      "input": {
+        "config": "4",
+        "cores": 16,
+        "flag": "1.5"
+      },
+      "after": {
+        "jobs": 0,
+        "refused": true,
+        "showsValue": true
+      }
+    },
+    {
+      "input": {
+        "config": "4",
+        "cores": 16,
+        "flag": "two"
+      },
+      "after": {
+        "jobs": 0,
+        "refused": true,
+        "showsValue": true
+      }
+    },
+    {
+      "input": {
+        "config": "4",
+        "cores": 17,
+        "flag": "absent"
+      },
+      "after": {
+        "jobs": 4,
+        "refused": false,
+        "showsValue": false
+      }
+    },
+    {
+      "input": {
+        "config": "4",
+        "cores": 17,
+        "flag": "1"
+      },
+      "after": {
+        "jobs": 1,
+        "refused": false,
+        "showsValue": false
+      }
+    },
+    {
+      "input": {
+        "config": "4",
+        "cores": 17,
+        "flag": "3"
+      },
+      "after": {
+        "jobs": 3,
+        "refused": false,
+        "showsValue": false
+      }
+    },
+    {
+      "input": {
+        "config": "4",
+        "cores": 17,
+        "flag": "64"
+      },
+      "after": {
+        "jobs": 64,
+        "refused": false,
+        "showsValue": false
+      }
+    },
+    {
+      "input": {
+        "config": "4",
+        "cores": 17,
+        "flag": "0"
+      },
+      "after": {
+        "jobs": 0,
+        "refused": true,
+        "showsValue": true
+      }
+    },
+    {
+      "input": {
+        "config": "4",
+        "cores": 17,
+        "flag": "-2"
+      },
+      "after": {
+        "jobs": 0,
+        "refused": true,
+        "showsValue": true
+      }
+    },
+    {
+      "input": {
+        "config": "4",
+        "cores": 17,
+        "flag": "1.5"
+      },
+      "after": {
+        "jobs": 0,
+        "refused": true,
+        "showsValue": true
+      }
+    },
+    {
+      "input": {
+        "config": "4",
+        "cores": 17,
+        "flag": "two"
+      },
+      "after": {
+        "jobs": 0,
+        "refused": true,
+        "showsValue": true
+      }
+    },
+    {
+      "input": {
+        "config": "4",
+        "cores": 18,
+        "flag": "absent"
+      },
+      "after": {
+        "jobs": 4,
+        "refused": false,
+        "showsValue": false
+      }
+    },
+    {
+      "input": {
+        "config": "4",
+        "cores": 18,
+        "flag": "1"
+      },
+      "after": {
+        "jobs": 1,
+        "refused": false,
+        "showsValue": false
+      }
+    },
+    {
+      "input": {
+        "config": "4",
+        "cores": 18,
+        "flag": "3"
+      },
+      "after": {
+        "jobs": 3,
+        "refused": false,
+        "showsValue": false
+      }
+    },
+    {
+      "input": {
+        "config": "4",
+        "cores": 18,
+        "flag": "64"
+      },
+      "after": {
+        "jobs": 64,
+        "refused": false,
+        "showsValue": false
+      }
+    },
+    {
+      "input": {
+        "config": "4",
+        "cores": 18,
+        "flag": "0"
+      },
+      "after": {
+        "jobs": 0,
+        "refused": true,
+        "showsValue": true
+      }
+    },
+    {
+      "input": {
+        "config": "4",
+        "cores": 18,
+        "flag": "-2"
+      },
+      "after": {
+        "jobs": 0,
+        "refused": true,
+        "showsValue": true
+      }
+    },
+    {
+      "input": {
+        "config": "4",
+        "cores": 18,
+        "flag": "1.5"
+      },
+      "after": {
+        "jobs": 0,
+        "refused": true,
+        "showsValue": true
+      }
+    },
+    {
+      "input": {
+        "config": "4",
+        "cores": 18,
+        "flag": "two"
+      },
+      "after": {
+        "jobs": 0,
+        "refused": true,
+        "showsValue": true
+      }
+    },
+    {
+      "input": {
+        "config": "4",
+        "cores": 19,
+        "flag": "absent"
+      },
+      "after": {
+        "jobs": 4,
+        "refused": false,
+        "showsValue": false
+      }
+    },
+    {
+      "input": {
+        "config": "4",
+        "cores": 19,
+        "flag": "1"
+      },
+      "after": {
+        "jobs": 1,
+        "refused": false,
+        "showsValue": false
+      }
+    },
+    {
+      "input": {
+        "config": "4",
+        "cores": 19,
+        "flag": "3"
+      },
+      "after": {
+        "jobs": 3,
+        "refused": false,
+        "showsValue": false
+      }
+    },
+    {
+      "input": {
+        "config": "4",
+        "cores": 19,
+        "flag": "64"
+      },
+      "after": {
+        "jobs": 64,
+        "refused": false,
+        "showsValue": false
+      }
+    },
+    {
+      "input": {
+        "config": "4",
+        "cores": 19,
+        "flag": "0"
+      },
+      "after": {
+        "jobs": 0,
+        "refused": true,
+        "showsValue": true
+      }
+    },
+    {
+      "input": {
+        "config": "4",
+        "cores": 19,
+        "flag": "-2"
+      },
+      "after": {
+        "jobs": 0,
+        "refused": true,
+        "showsValue": true
+      }
+    },
+    {
+      "input": {
+        "config": "4",
+        "cores": 19,
+        "flag": "1.5"
+      },
+      "after": {
+        "jobs": 0,
+        "refused": true,
+        "showsValue": true
+      }
+    },
+    {
+      "input": {
+        "config": "4",
+        "cores": 19,
+        "flag": "two"
+      },
+      "after": {
+        "jobs": 0,
+        "refused": true,
+        "showsValue": true
+      }
+    },
+    {
+      "input": {
+        "config": "4",
+        "cores": 20,
+        "flag": "absent"
+      },
+      "after": {
+        "jobs": 4,
+        "refused": false,
+        "showsValue": false
+      }
+    },
+    {
+      "input": {
+        "config": "4",
+        "cores": 20,
+        "flag": "1"
+      },
+      "after": {
+        "jobs": 1,
+        "refused": false,
+        "showsValue": false
+      }
+    },
+    {
+      "input": {
+        "config": "4",
+        "cores": 20,
+        "flag": "3"
+      },
+      "after": {
+        "jobs": 3,
+        "refused": false,
+        "showsValue": false
+      }
+    },
+    {
+      "input": {
+        "config": "4",
+        "cores": 20,
+        "flag": "64"
+      },
+      "after": {
+        "jobs": 64,
+        "refused": false,
+        "showsValue": false
+      }
+    },
+    {
+      "input": {
+        "config": "4",
+        "cores": 20,
+        "flag": "0"
+      },
+      "after": {
+        "jobs": 0,
+        "refused": true,
+        "showsValue": true
+      }
+    },
+    {
+      "input": {
+        "config": "4",
+        "cores": 20,
+        "flag": "-2"
+      },
+      "after": {
+        "jobs": 0,
+        "refused": true,
+        "showsValue": true
+      }
+    },
+    {
+      "input": {
+        "config": "4",
+        "cores": 20,
+        "flag": "1.5"
+      },
+      "after": {
+        "jobs": 0,
+        "refused": true,
+        "showsValue": true
+      }
+    },
+    {
+      "input": {
+        "config": "4",
+        "cores": 20,
+        "flag": "two"
+      },
+      "after": {
+        "jobs": 0,
+        "refused": true,
+        "showsValue": true
+      }
+    }
+  ]
+}

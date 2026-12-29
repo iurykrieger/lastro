@@ -1,0 +1,24 @@
+{
+  "name": "apply_reused",
+  "inputs": {
+    "level": {
+      "type": "enum",
+      "values": [
+        "required",
+        "warn",
+        "none"
+      ]
+    },
+    "reused": {
+      "type": "bool"
+    }
+  },
+  "outputs": {
+    "applied": {
+      "type": "bool"
+    },
+    "asksFresh": {
+      "type": "bool"
+    }
+  }
+}

@@ -78,10 +78,13 @@ export function CliOverview() {
   derive <P>                                    derive the pending proofs of the approved intents
   derive --features [F-charge-shipping,F-checkout]               derive proofs straight from the established features (default:
                                                 every feature with no passed proof) into each feature's proofs/
-  prove <P> [<module.js>] [--export name] [--stream]
+  prove <P> [<module.js>] [--export name] [--stream] [--jobs <n>] [--fresh]
                                                 run its proofs and every feature's proofs (regression);
-                                                writes its summary (P-<slug>.summary.md), for a pull request
-  prove --features [<module.js>] [--export name]
+                                                writes its summary (P-<slug>.summary.md), for a pull request; --jobs runs n pairs of model
+                                                and subject at once (default: proofs.jobs, else half the cores), and
+                                                --fresh runs every proof instead of reusing the unchanged ones that
+                                                passed (apply needs a run that reused nothing)
+  prove --features [<module.js>] [--export name] [--jobs <n>] [--fresh]
                                                 run the features' pending proofs with every passed one; a pending
                                                 proof that passes becomes a regression test
   feedback <P>                                  the last run's failures, as a brief for whoever writes the code
@@ -97,7 +100,8 @@ export function CliOverview() {
   import <bundle> [--force]                     check a bundle (hashes, paths, approval, baseline) and write the
                                                 proposal here; --force replaces a different local copy
   apply <P>                                     sync docs/features/ and write the proofs into each feature's proofs/
-  regress [<module.js>] [--export name]         run every feature's passed proofs alone
+  regress [<module.js>] [--export name] [--jobs <n>] [--fresh]
+                                                run every feature's passed proofs alone
   whoami                                        the reviewer Lastro would use on this machine: name, avatar and source
                                                 (env, github, git or none), as JSON
   ui [<P>] [--port N]                           serve the review UI on 127.0.0.1 (first free port from 5175, or
@@ -159,7 +163,8 @@ review:
   approvals: 1
   submitterCanApprove: true
 proofs:
-  enforcement: required   # required, warn or none`}
+  enforcement: required   # required, warn or none
+  jobs: 4                 # pairs of model and subject proved at once (default: half the cores)`}
       />
       <DataTable
         head={["proofs.enforcement", "prove, regress", "apply"]}
@@ -438,6 +443,37 @@ $ lastro-go prove P-shipping-fee --cmd "python3 decide.py" --prover ./target/rel
         lastro-prove</C> or <C>LASTRO_PROVE</C> for Go and .NET.
       </P>
 
+      <H3 id="faster-runs">Faster runs</H3>
+      <P>
+        The proofs of one model on one subject are a <strong>pair</strong>. A pair runs the code once per distinct input, and that table of inputs and outputs serves
+        every clause, every scenario and the Rust prover. The pairs run at the same time, each in its own process: <C>--jobs &lt;n&gt;</C> says how many, else{" "}
+        <C>proofs.jobs</C> in <C>.lastro.yaml</C>, else half the cores; anything but a whole number of 1 or more is an error (exit 2). The verdicts,
+        the counterexamples and their order do not depend on the number. A subject that shares a port, a folder or a device with others declares{" "}
+        <C>"exclusive": true</C> and runs with no other at the same time.
+      </P>
+      <P>
+        A subject can also name the files it depends on. While none of them changes, and neither do the subject, the model, the pair's proofs and the engine, a pair
+        that passed is not run again: its result is reused.
+      </P>
+      <Code
+        lang="json"
+        title="docs/subjects/S-shipping.json"
+        code={`{
+  "name": "shipping",
+  "module": "./dist/shipping.js",
+  "export": "shippingFee",
+  "sources": ["src/shipping/**", "package-lock.json"],
+  "exclusive": false
+}`}
+      />
+      <P>
+        <C>sources</C> are paths relative to the repository's root; <C>*</C> and <C>?</C> stay in one folder and <C>**</C> crosses them. Name everything the code reads:
+        Lastro does not guess, and a file left out is a change it cannot see. A subject with no <C>sources</C>, or with a pattern that matches no file, always runs, and so
+        does a pair whose last run failed or could not run. Every reused result says so, with the date of the run it came from: under <C>reused</C> in the output and in the receipt.
+        The results live in <C>.lastro/reuse.json</C>, on this machine only. <C>--fresh</C> runs everything, and <C>apply</C> refuses a proposal whose
+        last run reused anything.
+      </P>
+
       <H3>Streaming a run</H3>
       <P>
         With <C>--stream</C>, every CLI prints one JSON object per line as the run goes, instead of the single result: <C>start</C> (the proposal and its proof
@@ -477,6 +513,7 @@ $ lastro-go prove P-shipping-fee --cmd "python3 decide.py" --prover ./target/rel
         <C>proofs/</C> as a regression test, deletes the superseded proofs' files
         and records the proposal in each feature's <C>history</C>. Features still without proofs are reported as <C>unproved</C>; they do not block it. A
         regression that did not run here blocks it too, unless a reviewer waived it; the refusal names the violated proofs apart from the ones that did not run.
+        A last run that <A to="cli/overview">reused</A> earlier results blocks it as well, at every enforcement level: run <C>prove --fresh</C> first.
       </P>
       <Code lang="json" title="lastro apply P-shipping-fee · stdout" code={OUT.applied} />
 
@@ -527,7 +564,7 @@ $ lastro import ship.lastro-bundle.json          # on the other machine, same co
       </P>
 
       <H2>regress</H2>
-      <P>Runs every feature's passed proofs alone, against the declared subjects or one module. Exit 1 on any regression. Pending and failed proofs derived from a feature are not regression tests yet.</P>
+      <P>Runs every feature's passed proofs alone, against the declared subjects or one module. Exit 1 on any regression. It takes <C>--jobs</C> and <C>--fresh</C>, as <C>prove</C> does. Pending and failed proofs derived from a feature are not regression tests yet.</P>
       <Code lang="json" title="lastro regress ./shipping.mjs · stdout" code={OUT.regress} />
 
       <H2>whoami</H2>
@@ -617,8 +654,8 @@ docs/                                   versioned
       <DataTable
         head={["File", "Written by", "Contents"]}
         rows={[
-          [<C>.lastro.yaml</C>, <><C>init</C>, <C>config</C>, or you</>, <><C>language</C>, <C>review: {`{ approvals, submitterCanApprove }`}</C>, <C>proofs: {`{ enforcement }`}</C>, <C>docs</C>, <C>demonstrations: {`{ guides }`}</C>, <C>drivers</C>, <C>smt: {`{ command, timeoutMs }`}</C>, <C>plugin</C>; see <A to="runtime/drivers">drivers</A>. <C>docs</C> names the versioned folder (default <C>docs</C>), <C>demonstrations.guides</C> the guides folder (default <C>docs/demonstrations</C>); <C>language</C> is a BCP 47 tag (default <C>en-US</C>)</>],
-          [<C>docs/subjects/S-&lt;name&gt;.json</C>, <><C>init</C>, <C>apply</C></>, <><C>{`{ name, module, export? }`}</C>: one subject, the code a model's proofs run against</>],
+          [<C>.lastro.yaml</C>, <><C>init</C>, <C>config</C>, or you</>, <><C>language</C>, <C>review: {`{ approvals, submitterCanApprove }`}</C>, <C>proofs: {`{ enforcement, jobs }`}</C>, <C>docs</C>, <C>demonstrations: {`{ guides }`}</C>, <C>drivers</C>, <C>smt: {`{ command, timeoutMs }`}</C>, <C>plugin</C>; see <A to="runtime/drivers">drivers</A>. <C>docs</C> names the versioned folder (default <C>docs</C>), <C>demonstrations.guides</C> the guides folder (default <C>docs/demonstrations</C>); <C>language</C> is a BCP 47 tag (default <C>en-US</C>)</>],
+          [<C>docs/subjects/S-&lt;name&gt;.json</C>, <><C>init</C>, <C>apply</C></>, <><C>{`{ name, module, export?, sources?, exclusive? }`}</C>: one subject, the code a model's proofs run against</>],
           [<C>docs/models/M-&lt;name&gt;.json</C>, <><C>init</C>, <C>apply</C></>, "one model the proofs are written over"],
           [<C>docs/features/index.json</C>, <C>apply</C>, <><C>{`{ features: [{ id, slug, name, surfaces, dependsOn }] }`}</C>: the feature map</>],
           [<C>docs/features/&lt;slug&gt;/F-&lt;slug&gt;.json</C>, <C>apply</C>, <><C>{`{ id, slug, name, description, history }`}</C>: the application, one folder per feature. Features are flat: a feature folder never holds another feature</>],
@@ -629,6 +666,7 @@ docs/                                   versioned
           [<C>.lastro/proposals/P-&lt;slug&gt;.json</C>, <><C>propose</C>, <C>review</C>, <C>derive</C>, <C>prove</C>, <C>apply</C></>, <>a <A to="concepts/proposals">proposal</A>: prose, intents, feature changes, decisions, threads, policy, proofs, last run</>],
           [<C>.lastro/proposals/P-&lt;slug&gt;.summary.md</C>, <><C>prove</C>, <C>apply</C></>, <>the proposal's <A to="concepts/receipts">summary</A>, in Markdown</>],
           [<C>.lastro/proposals/P-&lt;slug&gt;.runs.jsonl</C>, <C>prove</C>, <>one line per run: <C>{`{ run, at, commit?, dirty?, ok, outcomes, regressions, replacedStillPass, unproved, enginesAgree? }`}</C>. Nothing hashes it</>],
+          [<C>.lastro/reuse.json</C>, <><C>prove</C>, <C>regress</C></>, "the results of the pairs that passed, reused while nothing they depend on changes; never committed"],
           [<C>.lastro/proposals/P-&lt;slug&gt;.stages.jsonl</C>, <>any command that writes the proposal</>, <>one line each time its <A to="concepts/proposals">stage</A> changes: <C>{`{ stage, outcome?, closed, at, back? }`}</C>. Nothing hashes it</>],
           [<C>.lastro/docs/&lt;P&gt;/&lt;feature&gt;/&lt;intent&gt;/before|after/</C>, <><C>propose</C>, <C>prove</C>, <C>snapshot</C></>, <>screenshots, contracts, data structure and examples, hashed in the proposal; generated again on demand, never committed (see <A to="runtime/evidence">evidence</A>)</>],
           [<C>.lastro/proposals/P-&lt;slug&gt;.demonstrations.json</C>, <C>demonstrate</C>, <><C>{`{ proposal, demonstrations: [{ intent, feature, kind, title, status, before, after, rows, tools, steps, stale? }] }`}</C>; <C>intent</C> is empty for a feature's global demonstration. Nothing hashes it, and it is never committed</>],

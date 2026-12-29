@@ -1,0 +1,31 @@
+{
+  "id": "P-same-report-with-one-table.F-run-each-input-once",
+  "slug": "same-report-with-one-table",
+  "name": "O relatório é o mesmo com uma tabela só",
+  "description": "Vereditos, contraexemplos e notas são iguais aos de quando cada prova roda o código sozinha.",
+  "intent": "P-provar-mais-rapido.I-01",
+  "model": "run_once",
+  "subject": "run_once",
+  "check": {
+    "kind": "clause",
+    "ensures": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "out.sameReport"
+        },
+        {
+          "const": true
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "a mesma tabela serve às cláusulas, aos cenários e ao prover Rust"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

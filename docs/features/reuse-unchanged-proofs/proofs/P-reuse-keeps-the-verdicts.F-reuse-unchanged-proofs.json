@@ -1,0 +1,101 @@
+{
+  "id": "P-reuse-keeps-the-verdicts.F-reuse-unchanged-proofs",
+  "slug": "reuse-keeps-the-verdicts",
+  "name": "O reaproveitado traz os mesmos vereditos",
+  "description": "O resultado reaproveitado é o da execução original, guardado em .lastro/, fora do git.",
+  "intent": "P-provar-mais-rapido.I-03",
+  "model": "reuse_rules",
+  "subject": "reuse_rules",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "and",
+      "args": [
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "in.sources"
+            },
+            {
+              "const": true
+            }
+          ]
+        },
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "in.changed"
+            },
+            {
+              "const": "nothing"
+            }
+          ]
+        },
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "in.last"
+            },
+            {
+              "const": "passed"
+            }
+          ]
+        },
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "in.fresh"
+            },
+            {
+              "const": false
+            }
+          ]
+        }
+      ]
+    },
+    "ensures": {
+      "op": "and",
+      "args": [
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "out.sameVerdicts"
+            },
+            {
+              "const": true
+            }
+          ]
+        },
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "out.keptInWorkspace"
+            },
+            {
+              "const": true
+            }
+          ]
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "tem o resultado reaproveitado enquanto esses arquivos, o sujeito, o modelo, as provas e a versão do motor forem os mesmos da última execução que passou",
+    "tem o resultado reaproveitado enquanto esses arquivos, o sujeito, o modelo, as provas e a versão do motor forem os mesmos da última execução que passou",
+    "tem o resultado reaproveitado enquanto esses arquivos, o sujeito, o modelo, as provas e a versão do motor forem os mesmos da última execução que passou",
+    "tem o resultado reaproveitado enquanto esses arquivos, o sujeito, o modelo, as provas e a versão do motor forem os mesmos da última execução que passou",
+    "tem o resultado reaproveitado",
+    "tem o resultado reaproveitado"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

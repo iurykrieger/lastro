@@ -1,0 +1,85 @@
+{
+  "id": "P-reuses-only-what-did-not-change.F-reuse-unchanged-proofs",
+  "slug": "reuses-only-what-did-not-change",
+  "name": "Só reaproveita o que não mudou e passou",
+  "description": "O código deixa de rodar exatamente quando há sources, nada mudou, a última execução passou e não há --fresh.",
+  "intent": "P-provar-mais-rapido.I-03",
+  "model": "reuse_rules",
+  "subject": "reuse_rules",
+  "check": {
+    "kind": "clause",
+    "ensures": {
+      "op": "iff",
+      "args": [
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "out.ran"
+            },
+            {
+              "const": false
+            }
+          ]
+        },
+        {
+          "op": "and",
+          "args": [
+            {
+              "op": "eq",
+              "args": [
+                {
+                  "var": "in.sources"
+                },
+                {
+                  "const": true
+                }
+              ]
+            },
+            {
+              "op": "eq",
+              "args": [
+                {
+                  "var": "in.changed"
+                },
+                {
+                  "const": "nothing"
+                }
+              ]
+            },
+            {
+              "op": "eq",
+              "args": [
+                {
+                  "var": "in.last"
+                },
+                {
+                  "const": "passed"
+                }
+              ]
+            },
+            {
+              "op": "eq",
+              "args": [
+                {
+                  "var": "in.fresh"
+                },
+                {
+                  "const": false
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "tem o resultado reaproveitado enquanto esses arquivos, o sujeito, o modelo, as provas e a versão do motor forem os mesmos da última execução que passou"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

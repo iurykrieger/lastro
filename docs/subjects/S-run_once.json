@@ -1,0 +1,5 @@
+{
+  "name": "run_once",
+  "module": "./sdks/typescript/subjects/speed.mjs",
+  "export": "runOnce"
+}

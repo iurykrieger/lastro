@@ -1,0 +1,44 @@
+{
+  "name": "choose_jobs",
+  "inputs": {
+    "flag": {
+      "type": "enum",
+      "values": [
+        "absent",
+        "1",
+        "3",
+        "64",
+        "0",
+        "-2",
+        "1.5",
+        "two"
+      ]
+    },
+    "config": {
+      "type": "enum",
+      "values": [
+        "absent",
+        "1",
+        "4"
+      ]
+    },
+    "cores": {
+      "type": "int",
+      "min": 1,
+      "max": 20
+    }
+  },
+  "outputs": {
+    "jobs": {
+      "type": "int",
+      "min": 0,
+      "max": 64
+    },
+    "refused": {
+      "type": "bool"
+    },
+    "showsValue": {
+      "type": "bool"
+    }
+  }
+}

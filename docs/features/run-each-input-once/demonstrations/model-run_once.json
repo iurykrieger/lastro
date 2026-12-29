@@ -1,0 +1,10 @@
+{
+  "model": "run_once",
+  "fields": {
+    "in.code": "enum[\"passes\",\"violated\",\"throws\",\"setup\"]",
+    "in.proofs": "enum[\"clause\",\"scenario\",\"both\",\"machine\"]",
+    "in.rust": "bool",
+    "out.maxRuns": "int[0..99]",
+    "out.sameReport": "bool"
+  }
+}

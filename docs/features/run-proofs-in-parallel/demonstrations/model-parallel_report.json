@@ -1,0 +1,8 @@
+{
+  "model": "parallel_report",
+  "fields": {
+    "in.code": "enum[\"passes\",\"violated\",\"throws\",\"setup\"]",
+    "in.jobs": "int[1..4]",
+    "out.same": "bool"
+  }
+}

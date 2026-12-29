@@ -1,0 +1,14 @@
+{
+  "model": "reuse_rules",
+  "fields": {
+    "in.changed": "enum[\"nothing\",\"source\",\"subject\",\"model\",\"proofs\",\"engine\"]",
+    "in.fresh": "bool",
+    "in.last": "enum[\"none\",\"passed\",\"failed\",\"not-run\"]",
+    "in.sources": "bool",
+    "out.dated": "bool",
+    "out.keptInWorkspace": "bool",
+    "out.marked": "bool",
+    "out.ran": "bool",
+    "out.sameVerdicts": "bool"
+  }
+}

@@ -31,7 +31,7 @@ export interface PluginOptions {
 export interface ProjectConfig {
   language?: string;
   review?: { approvals?: number; submitterCanApprove?: boolean };
-  proofs?: { enforcement?: EnforcementLevel };
+  proofs?: { enforcement?: EnforcementLevel; jobs?: number };
   docs?: string;
   demonstrations?: { guides?: string };
   drivers?: Record<string, unknown>;
@@ -207,6 +207,9 @@ const isMap = (v: Yaml | undefined): v is { [k: string]: Yaml } => !!v && typeof
 const kind = (v: Yaml): string => (v === null ? "nothing" : Array.isArray(v) ? "a list" : typeof v === "object" ? "a mapping" : typeof v === "string" ? `"${v}"` : String(v));
 const invalid = (key: string, accepts: string, v: Yaml) => new ConfigError(`${CONFIG_FILE}: ${key} accepts ${accepts}, not ${kind(v)}`);
 
+/** What a number of jobs accepts, in `proofs.jobs` and `--jobs`. */
+export const JOBS_ACCEPTS = "a whole number of 1 or more";
+
 const KEYS = ["language", "review", "proofs", "docs", "demonstrations", "drivers", "smt", "plugin"];
 const PLUGIN_KEYS = ["enabled", "cli", "dir", "build", "prove", "allow", "maxIterations", "ui", "browser"];
 
@@ -259,11 +262,15 @@ export function readProjectConfig(text: string): { config: ProjectConfig; warnin
         break;
       }
       case "proofs": {
-        const p = section("proofs", v, ["enforcement"]);
+        const p = section("proofs", v, ["enforcement", "jobs"]);
         c.proofs = {};
         if (p.enforcement != null) {
           if (!(ENFORCEMENT_LEVELS as readonly Yaml[]).includes(p.enforcement)) throw invalid("proofs.enforcement", ENFORCEMENT_LEVELS.join(", "), p.enforcement);
           c.proofs.enforcement = p.enforcement as EnforcementLevel;
+        }
+        if (p.jobs != null) {
+          if (typeof p.jobs !== "number" || !Number.isSafeInteger(p.jobs) || p.jobs < 1) throw invalid("proofs.jobs", JOBS_ACCEPTS, p.jobs);
+          c.proofs.jobs = p.jobs;
         }
         break;
       }

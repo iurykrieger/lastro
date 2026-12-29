@@ -1,0 +1,49 @@
+{
+  "id": "P-same-jobs-in-every-cli.F-run-proofs-in-parallel",
+  "slug": "same-jobs-in-every-cli",
+  "name": "As três CLIs fazem o mesmo com jobs",
+  "description": "Go e .NET dão o mesmo resultado que a CLI de TypeScript com --jobs, com um número inválido e com exclusive: true.",
+  "intent": "P-provar-mais-rapido.I-02",
+  "model": "speed_parity",
+  "subject": "speed_parity",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "in",
+      "args": [
+        {
+          "var": "in.case"
+        },
+        {
+          "const": "jobs"
+        },
+        {
+          "const": "bad-jobs"
+        },
+        {
+          "const": "exclusive"
+        }
+      ]
+    },
+    "ensures": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "out.same"
+        },
+        {
+          "const": true
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "o número de --jobs",
+    "O relatório sai igual e na mesma ordem com qualquer número."
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

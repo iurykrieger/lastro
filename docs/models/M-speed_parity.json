@@ -1,0 +1,31 @@
+{
+  "name": "speed_parity",
+  "inputs": {
+    "sdk": {
+      "type": "enum",
+      "values": [
+        "go",
+        "dotnet"
+      ]
+    },
+    "case": {
+      "type": "enum",
+      "values": [
+        "jobs",
+        "bad-jobs",
+        "bad-config",
+        "exclusive",
+        "reuse",
+        "changed",
+        "no-sources",
+        "fresh",
+        "apply-reused"
+      ]
+    }
+  },
+  "outputs": {
+    "same": {
+      "type": "bool"
+    }
+  }
+}

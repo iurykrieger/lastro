@@ -1,0 +1,5 @@
+{
+  "name": "choose_jobs",
+  "module": "./sdks/typescript/subjects/speed.mjs",
+  "export": "chooseJobs"
+}

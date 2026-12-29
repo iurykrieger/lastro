@@ -1,0 +1,5 @@
+{
+  "name": "apply_reused",
+  "module": "./sdks/typescript/subjects/speed.mjs",
+  "export": "applyReused"
+}

@@ -1,0 +1,8 @@
+{
+  "model": "speed_parity",
+  "fields": {
+    "in.case": "enum[\"jobs\",\"bad-jobs\",\"bad-config\",\"exclusive\",\"reuse\",\"changed\",\"no-sources\",\"fresh\",\"apply-reused\"]",
+    "in.sdk": "enum[\"go\",\"dotnet\"]",
+    "out.same": "bool"
+  }
+}

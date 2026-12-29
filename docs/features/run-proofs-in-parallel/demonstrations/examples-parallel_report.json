@@ -1,0 +1,151 @@
+{
+  "model": "parallel_report",
+  "subject": "parallel_report",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "code": "passes",
+        "jobs": 1
+      },
+      "after": {
+        "same": true
+      }
+    },
+    {
+      "input": {
+        "code": "passes",
+        "jobs": 2
+      },
+      "after": {
+        "same": true
+      }
+    },
+    {
+      "input": {
+        "code": "passes",
+        "jobs": 3
+      },
+      "after": {
+        "same": true
+      }
+    },
+    {
+      "input": {
+        "code": "passes",
+        "jobs": 4
+      },
+      "after": {
+        "same": true
+      }
+    },
+    {
+      "input": {
+        "code": "violated",
+        "jobs": 1
+      },
+      "after": {
+        "same": true
+      }
+    },
+    {
+      "input": {
+        "code": "violated",
+        "jobs": 2
+      },
+      "after": {
+        "same": true
+      }
+    },
+    {
+      "input": {
+        "code": "violated",
+        "jobs": 3
+      },
+      "after": {
+        "same": true
+      }
+    },
+    {
+      "input": {
+        "code": "violated",
+        "jobs": 4
+      },
+      "after": {
+        "same": true
+      }
+    },
+    {
+      "input": {
+        "code": "throws",
+        "jobs": 1
+      },
+      "after": {
+        "same": true
+      }
+    },
+    {
+      "input": {
+        "code": "throws",
+        "jobs": 2
+      },
+      "after": {
+        "same": true
+      }
+    },
+    {
+      "input": {
+        "code": "throws",
+        "jobs": 3
+      },
+      "after": {
+        "same": true
+      }
+    },
+    {
+      "input": {
+        "code": "throws",
+        "jobs": 4
+      },
+      "after": {
+        "same": true
+      }
+    },
+    {
+      "input": {
+        "code": "setup",
+        "jobs": 1
+      },
+      "after": {
+        "same": true
+      }
+    },
+    {
+      "input": {
+        "code": "setup",
+        "jobs": 2
+      },
+      "after": {
+        "same": true
+      }
+    },
+    {
+      "input": {
+        "code": "setup",
+        "jobs": 3
+      },
+      "after": {
+        "same": true
+      }
+    },
+    {
+      "input": {
+        "code": "setup",
+        "jobs": 4
+      },
+      "after": {
+        "same": true
+      }
+    }
+  ]
+}

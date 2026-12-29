@@ -1,0 +1,84 @@
+{
+  "model": "jobs_config",
+  "subject": "jobs_config",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "value": "absent"
+      },
+      "after": {
+        "accepted": true,
+        "jobs": 0,
+        "namesKey": false,
+        "showsValue": false
+      }
+    },
+    {
+      "input": {
+        "value": "1"
+      },
+      "after": {
+        "accepted": true,
+        "jobs": 1,
+        "namesKey": false,
+        "showsValue": false
+      }
+    },
+    {
+      "input": {
+        "value": "8"
+      },
+      "after": {
+        "accepted": true,
+        "jobs": 8,
+        "namesKey": false,
+        "showsValue": false
+      }
+    },
+    {
+      "input": {
+        "value": "0"
+      },
+      "after": {
+        "accepted": false,
+        "jobs": 0,
+        "namesKey": true,
+        "showsValue": true
+      }
+    },
+    {
+      "input": {
+        "value": "-1"
+      },
+      "after": {
+        "accepted": false,
+        "jobs": 0,
+        "namesKey": true,
+        "showsValue": true
+      }
+    },
+    {
+      "input": {
+        "value": "1.5"
+      },
+      "after": {
+        "accepted": false,
+        "jobs": 0,
+        "namesKey": true,
+        "showsValue": true
+      }
+    },
+    {
+      "input": {
+        "value": "text"
+      },
+      "after": {
+        "accepted": false,
+        "jobs": 0,
+        "namesKey": true,
+        "showsValue": true
+      }
+    }
+  ]
+}

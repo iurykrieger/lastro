@@ -121,4 +121,5 @@ Implement from the approved intents and the resulting feature descriptions in th
 brief. When the implementation is done, run `<cli> demonstrate <P> --intents I-01,I-02` to build the demonstrations again and
 replace the planned after with the real result. Then end your turn: the Stop hook builds, proves the proposal together with every feature's proofs
 (regressions), and sends the failures back if any proof fails. Use the `verify` skill to prove on demand. When every
-proof passes, the user applies the proposal with `<cli> apply <P>`: the proofs join their features.
+proof passes, the user applies the proposal with `<cli> apply <P>`: the proofs join their features. When the last run reused results
+(`reused` in its output), run it once more with `--fresh` before: `apply` needs a run that reused nothing.

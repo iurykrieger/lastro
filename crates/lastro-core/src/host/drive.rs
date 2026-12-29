@@ -441,7 +441,9 @@ mod tests {
         assert_eq!((bad.s("verdict"), &bad["counterexample"]["input"]["step"]), ("violated", &json!(1)));
         assert!(proof(&json!({ "check": check(json!({})) }), &json!({}), &ws).s("note").contains("no driver configured for command surfaces"));
         let slow = json!({ "command": { "process": true }, "timeoutMs": 1 });
-        assert!(proof(&json!({ "check": check(json!({})) }), &slow, &ws).s("note").contains("timed out after 1 ms"));
+        let waits = if cfg!(windows) { "ping -n 5 127.0.0.1" } else { "sleep 5" };
+        let long = json!({ "kind": "driven", "surface": { "kind": "command", "locator": waits }, "steps": [{ "input": {}, "expect": {} }] });
+        assert!(proof(&json!({ "check": long }), &slow, &ws).s("note").contains("timed out after 1 ms"));
     }
 
     #[test]

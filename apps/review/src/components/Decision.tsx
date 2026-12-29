@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { CircleHelp } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { ChevronRight, CircleHelp } from "lucide-react";
 import type { Proposal, ProposalDecision } from "@lastro/sdk";
 import { Badge } from "@lastro/ui/components/ui/badge";
 import { Button } from "@lastro/ui/components/ui/button";
@@ -9,12 +9,40 @@ import { useWorkspace } from "@/lib/workspace";
 import { Person } from "@/components/bits";
 import { ChatAnswers } from "@/components/ChatAnswers";
 import { reviewOpen, shortId } from "@/lib/review";
+import { href } from "@/lib/router";
 import { cn } from "@/lib/utils";
 import { t } from "@/lib/i18n";
 import { useTx } from "@/lib/translation";
 
+/** The Conversation's line for a decision: what was asked and what was answered. Answering happens in the Decisions tab. */
+export function DecisionLine({ p, d }: { p: Proposal; d: ProposalDecision }) {
+  const tx = useTx();
+  const chosen = d.chosen === undefined ? undefined : d.options[d.chosen];
+  return (
+    <a
+      href={href(`proposals/${p.id}/decisions/${d.id}`)}
+      className={cn("group flex items-start gap-3 rounded-xl border px-4 py-3 hover:bg-accent", chosen ? "bg-card" : "border-evidence/50 bg-evidence-soft/40")}
+      data-testid="decision-line"
+      data-decision={d.id}
+    >
+      <span className="grid min-w-0 flex-1 gap-1 text-sm">
+        <span className="font-medium">{tx(d.question)}</span>
+        {chosen ? (
+          <span className="flex flex-wrap items-center gap-1.5 text-muted-foreground">
+            {d.answeredBy && <Person name={d.answeredBy} className="size-5" />}
+            {d.answeredBy && t("{name} chose", { name: d.answeredBy })} <strong className="text-foreground">{tx(chosen.label)}</strong>
+          </span>
+        ) : (
+          <span className="font-medium text-evidence">{reviewOpen(p) ? t("Waiting for your answer. Answer in the Decisions tab") : t("Not answered")}</span>
+        )}
+      </span>
+      <ChevronRight className="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden />
+    </a>
+  );
+}
+
 /** A question the extraction (or derivation) could not settle from the prose. The team answers it. */
-export function DecisionView({ p, d }: { p: Proposal; d: ProposalDecision }) {
+export function DecisionView({ p, d, at }: { p: Proposal; d: ProposalDecision; at?: boolean }) {
   const tx = useTx();
   const { act, busy, reviewer } = useWorkspace();
   const [editing, setEditing] = useState(d.chosen === undefined);
@@ -22,8 +50,12 @@ export function DecisionView({ p, d }: { p: Proposal; d: ProposalDecision }) {
   const answered = d.chosen !== undefined;
   const chosen = answered ? d.options[d.chosen!] : undefined;
   const name = `decision-${d.id}`;
+  const card = useRef<HTMLElement>(null);
+  useEffect(() => {
+    if (at) card.current?.scrollIntoView({ block: "center" });
+  }, [at]);
   return (
-    <article className={cn("rounded-xl border p-4", answered ? "bg-card" : "border-evidence/50 bg-evidence-soft/40")} data-testid="decision" data-decision={d.id}>
+    <article ref={card} className={cn("rounded-xl border p-4 sm:p-5", answered ? "bg-card" : "border-evidence/50 bg-evidence-soft/40")} data-testid="decision" data-decision={d.id}>
       {/* The decision's name on top (I-06), then what it comes from and what it affects. */}
       <h3 className="flex flex-wrap items-center gap-2 text-sm font-semibold" data-testid="decision-name">
         <CircleHelp className="size-4 text-evidence" aria-hidden />
@@ -31,11 +63,20 @@ export function DecisionView({ p, d }: { p: Proposal; d: ProposalDecision }) {
         {d.name && <span className="font-normal text-muted-foreground">· {tx(d.name)}</span>}
         {answered ? <Badge variant="proved" className="ml-auto">{t("Answered")}</Badge> : <Badge variant="evidence" className="ml-auto">{t("Needs an answer")}</Badge>}
       </h3>
-      <p className="mt-1 text-xs text-muted-foreground">
-        {t("from {origin}", { origin: t(d.origin) })}
-        {d.intents.length > 0 && <> · {t("affects {ids}", { ids: d.intents.map(shortId).join(", ") })}</>}
-      </p>
-      <p className="mt-2 font-medium">{tx(d.question)}</p>
+      <p className="mt-2 text-base font-medium leading-snug">{tx(d.question)}</p>
+      {d.intents.length > 0 && (
+        <p className="mt-1 text-sm text-muted-foreground" data-testid="decision-affects">
+          {t("Changes:")}{" "}
+          {d.intents.map((id, k) => (
+            <span key={id}>
+              {k > 0 && ", "}
+              <a className="underline decoration-border underline-offset-4 hover:text-foreground" href={href(`proposals/${p.id}/features/${shortId(id)}`)}>
+                {tx(p.intents.find((i) => i.id === id)?.name ?? shortId(id))}
+              </a>
+            </span>
+          ))}
+        </p>
+      )}
       <ChatAnswers p={p} on={d.id} />
       {answered && !editing ? (
         <div className="mt-2 flex flex-wrap items-center gap-3 text-sm">

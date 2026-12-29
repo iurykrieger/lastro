@@ -11,7 +11,7 @@ import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "
 import type { HandoffTurn, ProofRunRecord } from "@/lib/api-types";
 import { ChangeBadge, Person } from "@/components/bits";
 import { featurePath } from "@/components/ChangesTab";
-import { DecisionView } from "@/components/Decision";
+import { DecisionLine } from "@/components/Decision";
 import { KindChips } from "@/components/IntentKinds";
 import { Markdown } from "@/components/Markdown";
 import { IdPill } from "@/components/Menu";
@@ -340,7 +340,7 @@ export function Conversation({ p }: { p: Proposal }) {
           ))}
         {p.decisions.map((d) => (
           <Item key={d.id} kind="decision" icon={<ShieldCheck />}>
-            <DecisionView p={p} d={d} />
+            <DecisionLine p={p} d={d} />
           </Item>
         ))}
         {p.threads.map((x) => (
@@ -389,17 +389,26 @@ export function Conversation({ p }: { p: Proposal }) {
           </div>
         </Item>
       </ol>
-      <aside className="order-first grid gap-4 rounded-xl border bg-card p-4 lg:sticky lg:top-[4.5rem] lg:order-none lg:max-h-[calc(100vh-5.5rem)] lg:overflow-y-auto" aria-label={t("About this proposal")} data-testid="conversation-sidebar">
-        <ReviewBox p={p} stages={stages} onSelect={(s) => (location.hash = href(stageTarget(p, s)))} />
-        <Separator data-testid="sidebar-divider" />
-        <KindsSection p={p} />
-        <Separator data-testid="sidebar-divider" />
-        <FeaturesSection p={p} />
-        <Separator data-testid="sidebar-divider" />
-        <div data-testid="sidebar-section" data-section="implementation">
-          <PullRequests p={p} />
-        </div>
-      </aside>
+      <ProposalAside p={p} className="order-first lg:sticky lg:top-[4.5rem] lg:order-none lg:max-h-[calc(100vh-5.5rem)] lg:overflow-y-auto" />
     </div>
+  );
+}
+
+/** The column with the reviewers, the stage, the kinds, the features and the implementation, beside a tab's content. */
+export function ProposalAside({ p, className }: { p: Proposal; className?: string }) {
+  const { data } = useWorkspace();
+  const stages = stagesOf(p, data?.stages?.[p.id] ?? [], data?.runs?.[p.id] ?? []);
+  return (
+    <aside className={cn("grid gap-4 rounded-xl border bg-card p-4", className)} aria-label={t("About this proposal")} data-testid="conversation-sidebar">
+      <ReviewBox p={p} stages={stages} onSelect={(s) => (location.hash = href(stageTarget(p, s)))} />
+      <Separator data-testid="sidebar-divider" />
+      <KindsSection p={p} />
+      <Separator data-testid="sidebar-divider" />
+      <FeaturesSection p={p} />
+      <Separator data-testid="sidebar-divider" />
+      <div data-testid="sidebar-section" data-section="implementation">
+        <PullRequests p={p} />
+      </div>
+    </aside>
   );
 }

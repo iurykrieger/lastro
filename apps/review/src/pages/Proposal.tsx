@@ -1,17 +1,20 @@
-import { useEffect, useMemo } from "react";
-import { Activity, FileCheck2, FileDiff, FlaskConical, History, MessagesSquare } from "lucide-react";
+import { useEffect, useMemo, type ReactNode } from "react";
+import { Activity, CircleHelp, FileCheck2, FileDiff, FlaskConical, History, MessagesSquare, type LucideIcon } from "lucide-react";
 import type { Proposal } from "@lastro/sdk";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@lastro/ui/components/ui/tabs";
 import { Empty, ProposalStatusBadge } from "@/components/bits";
 import { ChangesTab } from "@/components/ChangesTab";
+import { DecisionsTab } from "@/components/DecisionsTab";
 import { Markdown } from "@/components/Markdown";
+import { Pending } from "@/components/Pending";
 import { ProofsTab } from "@/components/ProofsTab";
 import { Timeline } from "@/components/Timeline";
 import { Conversation } from "@/components/Conversation";
 import { Summary } from "@/components/Summary";
 import { Revisions } from "@/components/Revisions";
-import { tabOf, type Tab } from "@/lib/tabs";
-import { proofIndex, waitsFor } from "@/lib/review";
+import { tabBadge } from "@/lib/pending";
+import { tabOf, tabsOf, type Tab } from "@/lib/tabs";
+import { proofIndex, reviewOpen, waitsFor } from "@/lib/review";
 import { href, type Route } from "@/lib/router";
 import { useWorkspace } from "@/lib/workspace";
 import type { ProofRunRecord } from "@/lib/api-types";
@@ -69,10 +72,23 @@ function DraftView({ p }: { p: Proposal }) {
   );
 }
 
+/** A tab's count, or a yellow badge with how many of its items wait for the reader. */
+function TabCount({ waiting = 0, total, title }: { waiting?: number; total: number; title?: string }) {
+  const { kind, n } = tabBadge(waiting, total);
+  if (kind === "total") return <span className="text-xs text-muted-foreground">{n}</span>;
+  return (
+    <span className="rounded-full bg-evidence-soft px-1.5 text-[11px] font-semibold text-evidence" title={title} data-testid="tab-waiting">
+      {t("{n} for you", { n })}
+    </span>
+  );
+}
+
 function ProposalView({ p, route, tab, runs, proofs, reviewer }: { p: Proposal; route: Route; tab: Tab; runs: ProofRunRecord[]; proofs: ReturnType<typeof proofIndex>; reviewer: string }) {
   const tx = useTx();
   const mine = p.intents.filter((i) => waitsFor(p, i, reviewer)).length;
-  const openDecisions = p.decisions.filter((d) => d.chosen === undefined).length;
+  const open = reviewOpen(p);
+  const openDecisions = open ? p.decisions.filter((d) => d.chosen === undefined).length : 0;
+  const waiting = open ? mine : 0;
   // Features: #/proposals/P/features/F/I-01 (old: ?feature=F&intent=I). Proofs: #/proposals/P/proofs/I-01/PF.
   // An intent alone (features/I-01) also works, as old links and the palette give.
   const bareIntent = route.path[3] && /^(.+\.)?I-\d+$/.test(route.path[3]) ? route.path[3] : undefined;
@@ -80,6 +96,16 @@ function ProposalView({ p, route, tab, runs, proofs, reviewer }: { p: Proposal; 
   const intent = bareIntent ?? route.path[4] ?? route.query.get("intent") ?? undefined;
   const features = plural(p.features.length, "{n} feature", "{n} features");
   const intents = plural(p.intents.length, "{n} intent", "{n} intents");
+
+  const tabs: Record<Tab, { icon: LucideIcon; label: string; count?: ReactNode }> = {
+    summary: { icon: FileCheck2, label: t("Summary") },
+    conversation: { icon: MessagesSquare, label: t("Conversation") },
+    decisions: { icon: CircleHelp, label: t("Decisions"), count: <TabCount waiting={openDecisions} total={p.decisions.length} title={plural(openDecisions, "{n} decision waits for your answer", "{n} decisions wait for your answer")} /> },
+    features: { icon: FileDiff, label: t("Changes"), count: <TabCount waiting={waiting} total={p.features.length} title={plural(waiting, "{n} intent waits for your review", "{n} intents wait for your review")} /> },
+    proofs: { icon: FlaskConical, label: t("Proofs"), count: <TabCount total={p.proofs.length} /> },
+    runs: { icon: Activity, label: t("Runs"), count: <TabCount total={runs.length} /> },
+    revisions: { icon: History, label: t("Revisions"), count: <TabCount total={p.revisions?.length ?? 0} /> },
+  };
 
   return (
     <div className="grid gap-5">
@@ -112,35 +138,26 @@ function ProposalView({ p, route, tab, runs, proofs, reviewer }: { p: Proposal; 
       </div>
       <Tabs value={tab} onValueChange={(v) => (location.hash = href(`proposals/${p.id}/${v}`))} className="min-w-0">
         <TabsList className="h-auto flex-wrap">
-          <TabsTrigger value="summary">
-            <FileCheck2 className="size-4" aria-hidden /> {t("Summary")}
-          </TabsTrigger>
-          <TabsTrigger value="conversation">
-            <MessagesSquare className="size-4" aria-hidden /> {t("Conversation")}
-            {openDecisions > 0 && <span className="rounded-full bg-evidence-soft px-1.5 text-[11px] text-evidence">{openDecisions}</span>}
-          </TabsTrigger>
-          <TabsTrigger value="features">
-            <FileDiff className="size-4" aria-hidden /> {t("Changes")} <span className="text-xs text-muted-foreground">{p.features.length}</span>
-          </TabsTrigger>
-          <TabsTrigger value="proofs">
-            <FlaskConical className="size-4" aria-hidden /> {t("Proofs")} <span className="text-xs text-muted-foreground">{p.proofs.length}</span>
-          </TabsTrigger>
-          <TabsTrigger value="runs">
-            <Activity className="size-4" aria-hidden /> {t("Runs")} <span className="text-xs text-muted-foreground">{runs.length}</span>
-          </TabsTrigger>
-          {!!p.revisions?.length && (
-            <TabsTrigger value="revisions">
-              <History className="size-4" aria-hidden /> {t("Revisions")} <span className="text-xs text-muted-foreground">{p.revisions.length}</span>
-            </TabsTrigger>
-          )}
+          {tabsOf({ decisions: p.decisions.length, revisions: p.revisions?.length ?? 0 }).map((v) => {
+            const { icon: Icon, label, count } = tabs[v];
+            return (
+              <TabsTrigger key={v} value={v}>
+                <Icon className="size-4" aria-hidden /> {label} {count}
+              </TabsTrigger>
+            );
+          })}
         </TabsList>
         <TabsContent value="summary">
           <Summary p={p} />
+        </TabsContent>
+        <TabsContent value="decisions">
+          <DecisionsTab p={p} at={route.path[3]} />
         </TabsContent>
         <TabsContent value="conversation">
           <Conversation p={p} />
         </TabsContent>
         <TabsContent value="features">
+          <Pending p={p} />
           <ChangesTab p={p} uc={uc} intent={intent} proofs={proofs} />
         </TabsContent>
         <TabsContent value="proofs">

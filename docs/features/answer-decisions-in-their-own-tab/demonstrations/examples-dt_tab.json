@@ -1,0 +1,31 @@
+{
+  "model": "dt_tab",
+  "subject": "dt_tab",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "address": "none"
+      },
+      "after": {
+        "tab": "summary"
+      }
+    },
+    {
+      "input": {
+        "address": "decisions"
+      },
+      "after": {
+        "tab": "decisions"
+      }
+    },
+    {
+      "input": {
+        "address": "decision"
+      },
+      "after": {
+        "tab": "decisions"
+      }
+    }
+  ]
+}

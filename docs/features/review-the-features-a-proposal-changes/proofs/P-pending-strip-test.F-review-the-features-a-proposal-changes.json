@@ -1,0 +1,43 @@
+{
+  "id": "P-pending-strip-test.F-review-the-features-a-proposal-changes",
+  "slug": "pending-strip-test",
+  "name": "A faixa do que falta tem seu teste",
+  "description": "Existe o teste Playwright da faixa, com os itens em verde e amarelo, os links, o aviso de pronta e a ausência depois que a implementação começa.",
+  "intent": "P-aba-de-decisoes-e-pendencias.I-04",
+  "model": "dt_ui_tests",
+  "subject": "dt_ui_tests",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "in",
+      "args": [
+        {
+          "var": "in.test"
+        },
+        {
+          "const": "pending-strip"
+        }
+      ]
+    },
+    "ensures": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "out.present"
+        },
+        {
+          "const": true
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "No topo da aba Mudanças, uma faixa mostra o que a proposta precisa para passar à implementação",
+    "em verde o que está pronto, em amarelo o que falta, com um link para onde se resolve"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

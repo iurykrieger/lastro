@@ -234,7 +234,7 @@ export const PT_BR: Record<string, string> = {
 
   // Use-case pages
   "The application as it is today: {features} features, {proofs} regression proofs, {unproved} without proofs yet.":
-    "A aplicação como ela é hoje: {useCases} features, {proofs} provas de regressão, {unproved} ainda sem provas.",
+    "A aplicação como ela é hoje: {features} features, {proofs} provas de regressão, {unproved} ainda sem provas.",
   "Filter features": "Filtrar features",
   "Filter by id, name or behavior": "Filtrar por id, nome ou comportamento",
   "Clear search and filters": "Limpar busca e filtros",

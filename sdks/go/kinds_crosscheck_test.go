@@ -157,8 +157,8 @@ func TestIntentKindsMatchTS(t *testing.T) {
 	// What the cases above must show, beyond the two SDKs agreeing.
 	for k, want := range map[int]string{
 		1: "shipping-fee.I1: no screenshot demonstration, which its kinds require", // the refusal of an incomplete answer
-		3: `unknown kind \"screen\"`,                                          // an extraction with a kind outside the list
-		4: "an intent has at least one kind",                                  // an empty list of kinds
+		3: `unknown kind \"screen\"`,                                               // an extraction with a kind outside the list
+		4: "an intent has at least one kind",                                       // an empty list of kinds
 	} {
 		if !strings.Contains(string(ts[k]), want) {
 			t.Fatalf("case %d does not say %q: %s", k, want, ts[k])

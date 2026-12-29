@@ -1,0 +1,5 @@
+{
+  "name": "cf_gate",
+  "module": "./plugins/lastro/subjects/feed.mjs",
+  "export": "gate"
+}

@@ -15,6 +15,8 @@ import { evidenceDue, nextStep, phaseOf, readProposal } from "./lib.mjs";
 export const WAIT_MS = 7 * 24 * 3600_000;
 
 const hash = (x) => createHash("sha256").update(String(x)).digest("hex").slice(0, 16);
+const AGENTS = ["claude", "codex", "agent", "assistant", "ai", "bot"];
+const isAgent = (name) => AGENTS.includes(String(name ?? "").trim().toLowerCase());
 const shortId = (id) => id.slice(id.lastIndexOf(".") + 1);
 const wakeFile = (ws) => join(ws.dir, "plugin", "wake.json");
 const sleep = (ms) => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
@@ -118,8 +120,9 @@ export function actionsOf(p) {
     if (d.chosen !== undefined && d.chosen !== null) add(["answer", d.slug ?? d.id, d.chosen, d.answeredBy], "answer", [d.id, d.slug], d.answeredBy, `Answered ${cite(d.id)}: ${d.options?.[d.chosen]?.label ?? d.chosen}`);
   for (const t of p.threads ?? []) {
     (t.comments ?? []).forEach((c, k) => {
+      if (isAgent(c.by)) return; // the agent's own answer is no news to it
       const last = k === t.comments.length - 1;
-      add(["comment", t.id, k, hash(c.text)], "comment", last ? [t.id, ...(k === 0 ? [t.on, shortId(t.on), p.intents?.find((i) => i.id === t.on)?.slug] : [])] : [], c.by, `${k ? "Replied" : "Commented"} on ${cite(t.on)} (${t.id}): ${c.text}`, { on: t.on });
+      add(["comment", t.id, k, hash(c.text)], "comment", last ? [t.id, ...(k === 0 ? [t.on, shortId(t.on), p.intents?.find((i) => i.id === t.on)?.slug] : [])] : [], c.by, `${k ? "Replied" : "Commented"} on ${cite(t.on)} (${t.id}, ${t.type === "question" ? "a question" : "a change request"}): ${c.text}`, { on: t.on, asks: t.type === "question" });
     });
     if (t.resolved) add(["resolve", t.id], "resolve", [t.id], t.resolvedBy, `Resolved ${t.id}, on ${cite(t.on)}`);
   }
@@ -137,7 +140,7 @@ const TREAT = ["amend", "reject", "comment", "request-changes"];
 function leftFor(p, by) {
   const need = Math.max(1, Number(p.policy?.approvals ?? 1));
   const counted = (i) => (i.approvals ?? []).filter((a) => p.policy?.submitterCanApprove !== false || a !== p.submittedBy).length;
-  const commented = (i) => (p.threads ?? []).some((t) => t.on === i.id && !t.resolved && (t.comments ?? []).some((c) => c.by === by));
+  const commented = (i) => (p.threads ?? []).some((t) => t.on === i.id && !t.resolved && t.type !== "question" && (t.comments ?? []).some((c) => c.by === by));
   const kept = (p.intents ?? []).filter((i) => i.status !== "rejected");
   const due = evidenceDue(p);
   const left = [
@@ -155,12 +158,16 @@ function leftFor(p, by) {
 export function noticeOf(ws, p, actions) {
   const by = actions.at(-1).by ?? "The reviewer";
   const { left, missing } = leftFor(p, by);
+  const asked = actions.filter((a) => a.asks);
   const treat = actions.filter((a) => TREAT.includes(a.kind));
   const steps = [];
-  if (treat.length)
+  if (asked.length) steps.push("Only answer each question above: a question changes no intent.");
+  if (treat.length > asked.length)
     steps.push(
-      "Treat each item above that was amended, rejected or commented: answer the comments in the conversation and, for an adjustment, change only the intents cited there and return only what changed. Every other intent keeps its text and its approvals.",
+      "Treat each item above that was amended, rejected or commented with a change request: change only the intents cited there and return only what changed. Every other intent keeps its text and its approvals.",
     );
+  if (treat.some((a) => a.kind === "comment"))
+    steps.push(`Answer every comment in its own thread of the review app, once any change it asks for is made: \`${ws.config.cli} review ${p.id} --as claude reply <T> "<your answer>"\` (with your own agent's name). The app shows what changed in the intent's text; the reviewer resolves the thread.`);
   if (!left.length && missing) steps.push(`Wait for the other reviewers: ${missing} ${missing === 1 ? "approval is" : "approvals are"} still missing.`);
   if (!left.length && !missing && !treat.length) steps.push(nextStep({ ws, proposal: p, phase: phaseOf(p) }));
   if (left.length && !treat.length) steps.push("There is nothing to do yet: end your turn now, without writing to the user. The next action wakes you.");

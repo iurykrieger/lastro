@@ -806,6 +806,19 @@ export function classify(ws, cwd, p) {
 }
 
 /** A `lastro review` command that records the user's approval or answer. */
+const AGENT_AS = /--as[\s=]+["']?(claude|codex|agent|assistant|ai|bot)\b/i;
+
+/**
+ * The review actions a command records under an agent's name. An agent answers a comment in its thread (`reply`);
+ * anything else would review its own proposal.
+ */
+export function agentActions(raw) {
+  const cmd = raw.replace(/"[^"]*"|'[^']*'/g, (q) => q.replace(/[\n;&|]/g, " "));
+  return [...cmd.matchAll(/(?:\blastro(?:-go)?\b|cli\.js\b)[^\n;&|]*?\breview\b([^\n;&|]*)/g)]
+    .filter(([, rest]) => AGENT_AS.test(rest))
+    .map(([, rest]) => rest.replace(/--[a-z-]+(?:\s+|=)("[^"]*"|'[^']*'|\S+)/g, " ").trim().split(/\s+/)[1] ?? "");
+}
+
 export function isReviewCommand(raw) {
   // What separates commands counts only outside quotes: a quoted phrase may hold it.
   const cmd = raw.replace(/"[^"]*"|'[^']*'/g, (q) => q.replace(/[\n;&|]/g, " "));

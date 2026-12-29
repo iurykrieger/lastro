@@ -69,3 +69,15 @@ func TestTypesKeepEverythingTheFilesHold(t *testing.T) {
 		t.Errorf("held: %v %v", ok, err)
 	}
 }
+
+// A comment's type, the wording it was made on and what the agent's answer changed survive the types.
+func TestThreadsKeepTheirTypeAndChanges(t *testing.T) {
+	in := `{"id":"T1","on":"P-x.I-01","by":"ana","comments":[{"by":"ana","text":"?"},{"by":"claude","text":"Done.","change":[{"before":"over 100","after":"over 150"}]}],"resolved":false,"type":"change","wording":["Orders over 100 ship free."]}`
+	var thread lastro.Thread
+	if err := json.Unmarshal([]byte(in), &thread); err != nil {
+		t.Fatal(err)
+	}
+	if got := text(thread); got != in {
+		t.Errorf("in  %s\nout %s", in, got)
+	}
+}

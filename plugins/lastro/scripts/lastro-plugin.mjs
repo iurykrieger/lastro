@@ -21,6 +21,7 @@ import {
   evidenceDue,
   isLastroCommand,
   installedVersion,
+  agentActions,
   isReviewCommand,
   isSealed,
   loadWorkspace,
@@ -40,8 +41,6 @@ import {
 } from "./lib.mjs";
 import { SHELL_TOOLS, answerRule, answeredInChat, citeRule, demonstrationsLine, documentDue, documentLine, markPosted, recordMessage } from "./chat.mjs";
 import { endWait, keptNotice, recordOwn, waitForReview } from "./wake.mjs";
-
-const AGENT_NAMES = /--as\s+["']?(claude|codex|agent|assistant|ai|bot)\b/i;
 
 /** Codex sets PLUGIN_ROOT for plugin hooks (and CLAUDE_PLUGIN_ROOT for compatibility); Claude Code does not. */
 export const harnessOf = (input, env = process.env) => env.LASTRO_HARNESS ?? (env.PLUGIN_ROOT || input.turn_id !== undefined ? "codex" : "claude");
@@ -336,8 +335,10 @@ export function handle(event, input, env = process.env) {
       const tool = input.tool_name ?? "";
       if (SHELL_TOOLS.includes(tool)) {
         const cmd = String(input.tool_input?.command ?? "");
+        const mine = agentActions(cmd);
+        if (mine.some((a) => a !== "reply")) return denyTool("An agent cannot review its own proposal: `--as` must name the person who reviewed it. Under its own name an agent only answers a comment (`reply <T> <text>`).");
+        if (mine.length === 1 && !/[\n;&|]/.test(cmd.replace(/"[^"]*"|'[^']*'/g, ""))) return {}; // its own answer: no review to confirm
         if (!isReviewCommand(cmd)) return {};
-        if (AGENT_NAMES.test(cmd)) return denyTool("An agent cannot review its own proposal: `--as` must name the person who reviewed it.");
         // The review is the user's: in Claude Code the permission prompt is that click, unless this conversation already
         // received the answer it records. Codex asks per its approval policy.
         if (harness === "claude" && answeredInChat(ws, input, cmd, readProposal)) return { hookSpecificOutput: { hookEventName: "PreToolUse", permissionDecision: "allow", permissionDecisionReason: "Lastro: this answer is in a message this conversation received after the current version was posted." } };

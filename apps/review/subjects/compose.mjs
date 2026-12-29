@@ -1,6 +1,6 @@
 // P-compose-demonstrations-by-kind as subjects Lastro can prove: the kit's compositions (packages/ui/src/lib/compose.ts,
 // run as written by Node's type stripping), the facts of the kit, the review app and the docs read from their files,
-// and the Playwright tests that keep the compositions and the intent card true. The models are in docs/models/.
+// and the Playwright tests that keep the compositions true. The models are in docs/models/.
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -119,18 +119,6 @@ const UI = ["packages", "ui"];
 const DEMO = [...UI, "src", "components", "demo"];
 const diagram = () => read(...DEMO, "diagram.tsx");
 const card = () => read("apps", "review", "src", "components", "IntentCard.tsx");
-const changes = () => read("apps", "review", "src", "components", "ChangesTab.tsx");
-const intentView = () => {
-  const s = changes();
-  const at = s.search(/function IntentView\(/);
-  if (at < 0) return "";
-  const end = s.slice(at + 1).search(/\n(export )?function /);
-  return end < 0 ? s.slice(at) : s.slice(at, at + 1 + end);
-};
-const section = (s, testid) => {
-  const at = s.indexOf(`data-testid="${testid}"`);
-  return at < 0 ? "" : s.slice(at);
-};
 const FACTS = {
   "mermaid-in-kit": () =>
     !!JSON.parse(read(...UI, "package.json") || "{}").dependencies?.mermaid &&
@@ -157,39 +145,7 @@ const FACTS = {
   },
   "docs-views": () => {
     const s = filesUnder("apps", "docs", "src", "pages").join("\n").replace(/\s+/g, " ");
-    return [/A screenshot: side by side, a slider/, /onion skin and after only/, /a recording: side by side and after only/, /drawn by Mermaid/, /unified \(one drawing/, /after only and code/, /Data and an API contract: differences/, /side by side and text/, /A terminal looks like one/, /side by side and unified/, /the changed rows/, /and all rows/].every((r) => r.test(s));
-  },
-  "one-card": () => {
-    const s = card();
-    return (
-      (s.match(/<article\b/g) ?? []).length === 1 &&
-      /data-testid="intent-view"/.test(s) &&
-      /<h2\b[^>]*id="intent-name"/.test(s) &&
-      /<KindChips\b/.test(s) &&
-      /<IdPill\b/.test(s) &&
-      /data-testid="sentence-switch"/.test(s) &&
-      /testId="demonstrations"/.test(s)
-    );
-  },
-  "nothing-below": () => {
-    const v = intentView();
-    const c = card();
-    return (
-      !!v &&
-      /return \(?\s*<IntentCard\b/.test(v) &&
-      !/BehaviorPanel|from-prose|intent-text|feature-text|<Quote\b/.test(v) &&
-      // The description is only edited (Amend) or compared after a rewrite, never drawn as the card's text.
-      !/BehaviorPanel|from-prose|intent-text|source\.quote|<Quote\b|>\s*\{it\.description\}/.test(c) &&
-      /<\/article>\s*\);\s*\}/.test(c)
-    );
-  },
-  "card-dividers": () => {
-    const s = card();
-    return /<article\b[^>]*\bdivide-y\b/.test(s) && /px-5 py-4/.test(s) && /type-label/.test(s) && !/<(section|footer|header)\b[^>]*className="(?![^"]*px-5 py-4)[^"]*"[^>]*data-card-section/.test(s);
-  },
-  "card-footer-actions": () => {
-    const f = section(card(), "intent-footer");
-    return ["approvals", "intent-actions", "next-intent"].every((t) => f.includes(`"${t}"`)) && /<Threads\b/.test(f) && ["Amend", "Request changes", "Approve", "Reject", "Next intent"].every((w) => f.includes(w));
+    return [/A screenshot: side by side, a slider/, /onion skin, before only and after only/, /a recording: side by side, before only and after only/, /drawn by Mermaid/, /unified \(one drawing/, /before only, after only and code/, /Data and an API contract: differences/, /side by side and text/, /A terminal looks like one/, /side by side, unified, before only and after only/, /the changed rows/, /and all rows/].every((r) => r.test(s));
   },
   "quote-kept": () => /quote: string/.test(read("sdks", "typescript", "src", "types.ts")) && /it\.description/.test(card()),
 };
@@ -208,10 +164,7 @@ const TESTS = {
   "api-header": ["an API contract shows its method, path and status, marking what changed", [/api-header/, /method/, /path/, /status/]],
   terminal: ["a terminal sets the command line apart and marks the lines that changed", [/data-command/, /added/, /removed/]],
   "examples-all": ["examples open on the table, and All rows shows the whole table with the changes marked", [/All rows/, /data-marked/]],
-  "one-card": ["the selected intent is one card with its name, kinds, id, sentence, demonstrations and review actions, and nothing below it", [/card\(page\)/, /id-pill/, /intent-sentence/, /demonstrations/]],
   "sentence-switch": ["the sentence switch opens on Differences and shows the sentence before or after", [/Differences/, /Before/, /After/]],
-  "no-repeated-text": ["the card shows no prose quote, intent description or behavior panel", [/toHaveCount\(0\)/]],
-  "card-footer": ["the selected intent is one card with its name, kinds, id, sentence, demonstrations and review actions, and nothing below it", [/intent-footer/, /Approve/, /Reject/, /Amend/, /Request changes/, /next-intent/]],
 };
 const escape = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 export function uiTests({ test }) {
@@ -222,6 +175,7 @@ export function uiTests({ test }) {
     const kept = files.some((f) => /\.(png|jpe?g|webp)$/i.test(f) || /-snapshots$/.test(f));
     return { present: !kept && files.filter((f) => f.endsWith(".ts")).every((f) => !/\.screenshot\(|toHaveScreenshot|toMatchSnapshot/.test(read("apps", "review", "e2e", f))) };
   }
+  if (!TESTS[test]) return { present: false }; // a test of something the app no longer has
   const [title, fragments] = TESTS[test];
   const text = read(...SPEC);
   const at = text.search(new RegExp(`test\\("${escape(title)}"`));

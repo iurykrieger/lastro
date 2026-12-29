@@ -123,6 +123,11 @@ pub fn check(p: &J, targets: &[J], out: &J) -> Fail<J> {
         if status == "built" && files.is_empty() && !d.filled("rows") {
             problems.push(format!("{at}: built with no files and no rows"));
         }
+        for side in ["before", "after"] {
+            if status == "built" && (d.filled(side) || d.filled("rows")) && crate::js::trim(d.at("captions").s(side)).is_empty() {
+                problems.push(format!("{at}: no sentence in captions.{side} saying what happens {side} the change"));
+            }
+        }
         if status == "failed" && !files.is_empty() {
             problems.push(format!("{at}: failed with files"));
         }

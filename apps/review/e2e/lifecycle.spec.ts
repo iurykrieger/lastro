@@ -4,7 +4,7 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect, test } from "@playwright/test";
 import type { Proposal } from "../../../sdks/typescript/src/index.ts";
-import { WORK_DIR, resetWorkspace } from "./fixture";
+import { WORK_DIR, resetWorkspace, card, openCard } from "./fixture";
 
 const file = (id: string) => join(WORK_DIR, "proposals", `${id}.json`);
 const P002 = (): Proposal => JSON.parse(readFileSync(file("P-002"), "utf8"));
@@ -86,10 +86,10 @@ test("prose-compare: two revisions' prose side by side, the added and removed wo
 });
 
 test("new-in-revision: the intents the latest revision added or changed are marked as new in it", async ({ page }) => {
-  await page.goto("#/proposals/P-002/features/F-001/P-002.I-02");
-  await expect(page.getByTestId("intent-view").getByTestId("new-in-revision")).toHaveText("New in revision 2");
-  await page.goto("#/proposals/P-002/features/F-001/P-002.I-01");
-  await expect(page.getByTestId("intent-view").getByTestId("new-in-revision")).toHaveCount(0);
+  await openCard(page, "#/proposals/P-002/features/F-001/P-002.I-02");
+  await expect(card(page).getByTestId("new-in-revision")).toHaveText("New in revision 2");
+  await openCard(page, "#/proposals/P-002/features/F-001/P-002.I-01");
+  await expect(card(page).getByTestId("new-in-revision")).toHaveCount(0);
 });
 
 test("pull-requests: the linked pull requests in stack order with their states, and whether the proposal is mutable or sealed", async ({ page }) => {

@@ -39,6 +39,43 @@ export function DescriptionDiff({ before, after, view = "diff" }: { before?: str
   );
 }
 
+/** A piece of text before and after, on a removed and an added line, with the words that changed marked in each. */
+export function WordLines({ before, after }: { before: string; after: string }) {
+  const parts = useMemo(() => wordDiff(before, after), [before, after]);
+  const line = (kind: "removed" | "added") => (
+    <p className={cn("flex gap-3 px-3 py-1.5", kind === "added" ? "bg-proved-soft/60" : "bg-fail-soft/60")} data-kind={kind}>
+      <span aria-hidden className={cn("w-3 shrink-0 font-mono", kind === "added" ? "text-proved" : "text-fail")}>
+        {kind === "added" ? "+" : "−"}
+      </span>
+      <span className="min-w-0 flex-1 break-words">
+        <span className="sr-only">{kind === "added" ? t("After") : t("Before")}: </span>
+        {parts
+          .filter((d) => d.kind === "same" || d.kind === kind)
+          .map((d, k) =>
+            // With one side only every word is new or gone: the line says it already.
+            d.kind === "same" || !before || !after ? (
+              <span key={k}>{d.text}</span>
+            ) : kind === "added" ? (
+              <ins key={k} className="rounded-sm bg-proved/20 font-medium no-underline">
+                {d.text}
+              </ins>
+            ) : (
+              <del key={k} className="rounded-sm bg-fail/20 no-underline">
+                {d.text}
+              </del>
+            ),
+          )}
+      </span>
+    </p>
+  );
+  return (
+    <div className="measure type-body overflow-hidden rounded-md border" data-testid="word-lines">
+      {before && line("removed")}
+      {after && line("added")}
+    </div>
+  );
+}
+
 /**
  * What a reviewer can do with a feature's text (P-024 keeps it from the old list): read it as a diff, before or after,
  * rewrite the after, ask the LLM to recombine it, and comment on it. `diff` is the line diff the feature view draws.

@@ -38,7 +38,8 @@ To change the prose later, edit the prose of `docs/proposals/<P>.md` (above the 
 did not change keep their review.
 
 **Build the demonstrations.** Before asking the user to review, run `<cli> demonstrate <P>` and answer its request (exit 3)
-like the extraction: each intent's demonstrations, the before from today's behavior and the after as planned. The review
+like the extraction: each intent's demonstrations, the before from today's behavior and the after as planned, with one short sentence for
+each side saying what happens there. The review
 page is already open; the plugin asks again while an intent to review has none, also one that a re-extraction adds.
 
 ## 3. The review (the user's, like a pull request)
@@ -54,8 +55,10 @@ hands you the address of the proposal's page:
   (`lastro whoami`: the account signed in to the GitHub CLI, else git's user.name),
   never yours.
 - In Claude Code, end your turn then, and never ask the user to say they are done: each thing they do in the review
-  wakes you with a notice of what they did and the next step. Follow it: answer the comments, change only the intents
-  cited, and write nothing when it says there is nothing to do yet. In Codex the notice comes with the user's next message.
+  wakes you with a notice of what they did and the next step. Follow it: a question you only
+  answer; for a change request, change only the intents cited. Answer each comment in its own thread
+  (`<cli> review <P> --as claude reply <T> "<answer>"`, with your agent's name), and write nothing when it says there is
+  nothing to do yet. In Codex the notice comes with the user's next message.
 - The notice approves nothing. Run `<cli> status <P>`: once it says `"ready": true`, go on to step 4; until then
   source edits stay blocked. The page opens again only when something new waits for review.
 
@@ -97,8 +100,9 @@ one paragraph. Then:
   it themselves (`<cli> review <P> --as <reviewer> rewrite <F> <description>`) or have it recombined
   (`<cli> review <P> --as <reviewer> recombine <F> [instructions]`, exit 3 means you answer it). Either way that feature's
   intents need the user's review again.
-- **Threads.** A user's comment on an intent goes in a thread: `<cli> review <P> --as <reviewer> comment <I> <text>`;
-  `reply <T> <text>` and `resolve <T>` (by whoever opened it or the submitter). Open threads block approval.
+- **Threads.** A user's comment on an intent goes in a thread: `<cli> review <P> --as <reviewer> comment <I> <text> --kind question`
+  (or `--kind change`, the default); `reply <T> <text>` and `resolve <T>` (by whoever opened it or the submitter). Open
+  threads block approval, questions included. `reply` is the only action you take under your own name.
 - `<reviewer>` is the name `<cli> whoami` prints. Never `claude`, `codex` or another agent name: an author cannot
   approve their own proposal, and the plugin refuses it. In Claude Code a review command without the user's phrase
   (`--said`) shows a permission prompt: that click is the user's approval.

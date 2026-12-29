@@ -1,0 +1,5 @@
+{
+  "name": "cf_dot",
+  "module": "./apps/review/subjects/feed.mjs",
+  "export": "dot"
+}

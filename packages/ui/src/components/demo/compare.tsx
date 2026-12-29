@@ -1,17 +1,12 @@
 // Before-and-after comparison of one demonstration (P-024): side by side, a slider that uncovers the after over the
-// before, onion skin, after only, or a unified line diff of text. The other kinds' compositions sit beside it in demo/.
-import { useState, type CSSProperties, type ReactNode } from "react";
+// before, onion skin, one side only, or a unified line diff of text. The other kinds' compositions sit beside it in demo/.
+import { useState, type ReactNode } from "react";
 import { cn } from "../../lib/utils";
+import { Pan, SideCaption } from "./stage";
 
-export type CompareMode = "side" | "slider" | "onion" | "after" | "unified";
+export type CompareMode = "side" | "slider" | "onion" | "before" | "after" | "unified";
 
-export const COMPARE_LABELS: Record<CompareMode, [string, string]> = {
-  side: ["Side by side", "Lado a lado"],
-  slider: ["Slider", "Deslizar"],
-  onion: ["Onion skin", "Sobreposição"],
-  after: ["After only", "Só o depois"],
-  unified: ["Unified", "Unificado"],
-};
+type Words = (en: string, pt: string) => string;
 
 /** One side of a demonstration: a picture, a video or text (none when the side does not exist, as before an add). */
 export type CompareSide = { type: "image" | "video"; src: string; alt: string } | { type: "text"; text: string } | undefined;
@@ -36,20 +31,25 @@ export function unifiedLines(before: string, after: string): { kind: "same" | "r
   return out;
 }
 
-function SideView({ side, label, empty }: { side: CompareSide; label: string; empty: string }) {
+function SideView({ side, of, empty, words }: { side: CompareSide; of: "before" | "after"; empty: string; words: Words }) {
   return (
-    <figure className="grid min-w-0 content-start gap-1" data-testid="compare-side" data-side={label}>
-      <figcaption className="type-label uppercase tracking-wide">{label}</figcaption>
+    <figure className="grid min-w-0 content-start gap-1" data-testid="compare-side" data-side={of === "after" ? words("After", "Depois") : words("Before", "Antes")}>
+      <SideCaption side={of} words={words} />
       <Media side={side} empty={empty} />
     </figure>
   );
 }
 
-function Media({ side, empty, className, style }: { side: CompareSide; empty: string; className?: string; style?: CSSProperties }) {
+function Media({ side, empty }: { side: CompareSide; empty: string }) {
   if (!side) return <p className="rounded-md border border-dashed p-3 text-xs text-muted-foreground">{empty}</p>;
-  if (side.type === "image") return <img src={side.src} alt={side.alt} className={cn("max-w-full rounded-md border bg-background", className)} style={style} draggable={false} />;
-  if (side.type === "video") return <video src={side.src} controls className={cn("max-w-full rounded-md border", className)} style={style} aria-label={side.alt} />;
-  return <pre className={cn("overflow-x-auto rounded-md border bg-muted/40 p-3 font-mono text-xs leading-relaxed", className)} style={style}>{(side as { text: string }).text}</pre>;
+  if (side.type === "image")
+    return (
+      <Pan>
+        <img src={side.src} alt={side.alt} className="max-w-full" draggable={false} />
+      </Pan>
+    );
+  if (side.type === "video") return <video src={side.src} controls className="max-w-full rounded-md border" aria-label={side.alt} />;
+  return <pre className="overflow-x-auto rounded-md border bg-muted/40 p-3 font-mono text-xs leading-relaxed">{(side as { text: string }).text}</pre>;
 }
 
 /** A demonstration's before and after in one view mode. */
@@ -58,22 +58,16 @@ export function Compare({
   before,
   after,
   words = (en) => en,
-  explore,
 }: {
   mode: CompareMode;
   before: CompareSide;
   after: CompareSide;
-  words?: (en: string, pt: string) => string;
-  /** Wraps a picture so it can be opened in the canvas viewer. */
-  explore?: (node: ReactNode) => ReactNode;
+  words?: Words;
 }) {
   const [pos, setPos] = useState(50);
-  const B = words("Before", "Antes");
-  const A = words("After", "Depois");
   const none = words("Nothing on this side.", "Nada deste lado.");
-  const wrap = explore ?? ((n: ReactNode) => n);
   let body: ReactNode;
-  if (mode === "after") body = wrap(<SideView side={after} label={A} empty={none} />);
+  if (mode === "before" || mode === "after") body = <SideView side={mode === "after" ? after : before} of={mode} empty={none} words={words} />;
   else if (mode === "unified") {
     const lines = unifiedLines(before?.type === "text" ? before.text : "", after?.type === "text" ? after.text : "");
     body = (
@@ -89,19 +83,19 @@ export function Compare({
   } else if ((mode === "slider" || mode === "onion") && before?.type === "image" && after?.type === "image") {
     body = (
       <div className="grid gap-2">
-        {wrap(
-          <div className="relative w-fit max-w-full" data-testid={`compare-${mode}`}>
-            <img src={before.src} alt={before.alt} className="block max-w-full rounded-md border" draggable={false} />
+        <Pan>
+          <div className="relative mx-auto w-fit max-w-full" data-testid={`compare-${mode}`}>
+            <img src={before.src} alt={before.alt} className="max-w-full" draggable={false} />
             <img
               src={after.src}
               alt={after.alt}
-              className="absolute inset-0 h-full w-full rounded-md border"
+              className="absolute inset-0 h-full w-full"
               draggable={false}
               style={mode === "slider" ? { clipPath: `inset(0 ${100 - pos}% 0 0)` } : { opacity: pos / 100 }}
             />
             {mode === "slider" && <span aria-hidden className="absolute inset-y-0 w-0.5 bg-primary" style={{ left: `${pos}%` }} />}
-          </div>,
-        )}
+          </div>
+        </Pan>
         <input
           type="range"
           min={0}
@@ -117,8 +111,8 @@ export function Compare({
   } else
     body = (
       <div className="grid gap-3 md:grid-cols-2" data-testid="compare-side-by-side">
-        <SideView side={before} label={B} empty={none} />
-        {wrap(<SideView side={after} label={A} empty={none} />)}
+        <SideView side={before} of="before" empty={none} words={words} />
+        <SideView side={after} of="after" empty={none} words={words} />
       </div>
     );
   return (

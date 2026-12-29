@@ -6,16 +6,15 @@ const SPEC = new URL("../e2e/decisions.spec.ts", import.meta.url);
 const NESTED = "the side menu lists every intent once with the features it affects inside, and no separate list of features";
 const TESTS = {
   menu: [NESTED, [/toEqual\(ENTRIES\)/]],
-  card: ["an intent's card shows the decision on top, then each affected feature with its sentence, which opens the feature's page", [/affected\)\.toHaveCount\(2\)/, /nth\(0\)\)\.toContainText\(NEW_RULE\)/, /nth\(1\)\)\.toContainText\(ESTIMATE\)/, /affected-feature-link"\)\.click/]],
   demonstrations: ["the card keeps the intent's demonstrations, and each affected feature's page its own section with the global one", [/getByTestId\("demonstrations"\)\.getByTestId\("demo-tab"\)/, /\["F-001", "F-003"\]/, /global-demonstration"\)\)\.toBeVisible/]],
 };
 // P-features-inside-intents-menu: the side menu's tests. The model is in docs/models/M-mn_ui_tests.json.
 const MENU_TESTS = {
   nested: [NESTED, [/toEqual\(ENTRIES\)/, /toHaveText\(\["Intents"\]\)/, /toBeVisible\(\)/]],
-  marked: ["a feature opens its page from inside an intent and is marked in every intent that affects it", [/toHaveAttribute\("data-feature", "F-003"\)/, /marked\)\.toHaveCount\(2\)/]],
+  marked: ["a feature inside an intent opens the intent on it, and the feature's own page marks it in every intent that affects it", [/toHaveAttribute\("data-feature", "F-003"\)/, /marked\)\.toHaveCount\(2\)/]],
   "two-lines": ["a long name in the side menu takes two lines, never three, and keeps the whole name in its title", [/"title", new RegExp/, /expect\(lines\)\.toBe\(2\)/]],
 };
-export const decisionTests = ({ test }) => present(TESTS[test]);
+export const decisionTests = ({ test }) => (TESTS[test] ? present(TESTS[test]) : { present: false });
 export const menuTests = ({ test }) => present(MENU_TESTS[test]);
 
 function present([title, fragments]) {

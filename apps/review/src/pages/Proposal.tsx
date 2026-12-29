@@ -141,7 +141,7 @@ function ProposalView({ p, route, tab, runs, proofs, reviewer }: { p: Proposal; 
           <Conversation p={p} />
         </TabsContent>
         <TabsContent value="features">
-          <ChangesTab p={p} uc={uc} intent={intent} proofs={proofs} />
+          <ChangesTab p={p} route={route} uc={uc} intent={intent} proofs={proofs} />
         </TabsContent>
         <TabsContent value="proofs">
           <ProofsTab p={p} intent={route.path[3]} proof={route.path[4]} runs={runs} />

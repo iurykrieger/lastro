@@ -3,12 +3,12 @@
  * that gave F-001 its regression proof, and one open proposal (P-002) under a two-reviewer policy where
  * the submitter (ana) does not count. Every test starts from a fresh copy.
  */
-import { cpSync, mkdirSync, readdirSync, rmSync, utimesSync, writeFileSync } from "node:fs";
+import { cpSync, mkdirSync, readFileSync, readdirSync, rmSync, utimesSync, writeFileSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 import { deflateSync } from "node:zlib";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import type { Page } from "@playwright/test";
+import type { Locator, Page } from "@playwright/test";
 import { L, approveProposal, instructions, baselineOf, withStatus, type Expr, type Model, type ProofEntry, type ProofOutcome, type Proposal, type Feature } from "../../../sdks/typescript/src/index.ts";
 import type { ProofRunRecord } from "../src/lib/api-types.ts";
 import { initialYaml, openWorkspace } from "../../../sdks/typescript/src/workspace.ts";
@@ -531,7 +531,7 @@ export function demonstrations() {
   return {
     proposal: "P-002",
     demonstrations: [
-      { ...base, intent: "P-002.I-01", feature: "F-001", kind: "screenshot", title: "Checkout with a total of 120", status: "built", before: [at_(`${DEMO}/F-001/I-01/before/checkout.png`)], after: [at_(`${DEMO}/F-001/I-01/after/checkout.png`)], tools: ["app", "browser"] },
+      { ...base, intent: "P-002.I-01", feature: "F-001", kind: "screenshot", title: "Checkout with a total of 120", captions: { before: "An order of 120 ships for free.", after: "An order of 120 pays the fee of 9.90." }, status: "built", before: [at_(`${DEMO}/F-001/I-01/before/checkout.png`)], after: [at_(`${DEMO}/F-001/I-01/after/checkout.png`)], tools: ["app", "browser"] },
       {
         ...base,
         intent: "P-002.I-01",
@@ -808,4 +808,42 @@ export function resetHub() {
     cpSync(join(WORK_DIR, "..", "docs"), join(root, "docs"), { recursive: true });
     cpSync(join(WORK_DIR, "..", ".lastro.yaml"), join(root, ".lastro.yaml"));
   }
+}
+
+/** The intent each page was last opened on. */
+const opened = new WeakMap<Page, string>();
+
+/** Opens an intent's address (#/proposals/<P>/features/<F>/<I>) in the Changes feed, and returns its card. */
+export async function openCard(page: Page, hash: string) {
+  const [, p, i] = /proposals\/([^/]+)\/features\/(?:F-\d+\/)?(?:P-\d+\.)?(I-\d+)$/.exec(hash)!;
+  opened.set(page, `${p}.${i}`);
+  await page.goto(hash);
+  return card(page);
+}
+
+/** The card of the intent the page was opened on: the feed holds every intent's. */
+export const card = (page: Page) => page.locator(`[data-testid="intent-view"][data-intent="${opened.get(page)}"]`);
+
+export const tab = (scope: Locator, name: "demonstrations" | "features" | "comments") => scope.locator(`[data-testid="intent-tab"][data-tab="${name}"]`);
+
+/** What the header keeps behind its menu: Amend and Reject. */
+export async function more(scope: Locator, name: "Amend" | "Reject") {
+  await scope.getByTestId("intent-more").click();
+  await scope.page().getByRole("menuitem", { name }).click();
+}
+
+export const NEW_RULE = "Standard orders whose total is over 150 ship for free; any other standard order pays the flat fee of 9.90.";
+export const ESTIMATE = "The estimate uses the threshold of 150.";
+/** P-002 with I-01 as a decision on two features: it changes a sentence of F-001 and adds one to F-003, beside I-03. */
+export function twoFeatures() {
+  const file = join(WORK_DIR, "proposals", "P-002.json");
+  const p = JSON.parse(readFileSync(file, "utf8")) as Proposal;
+  const [free, , estimate] = p.intents;
+  const [f1, f3] = p.features;
+  free!.sentence = { before: f1!.before!, after: NEW_RULE };
+  free!.also = [{ change: "add", feature: "F-003", replaces: [], sentence: { before: "", after: ESTIMATE } }];
+  estimate!.sentence = { before: "", after: f3!.after! };
+  f3!.after = `${f3!.after} ${ESTIMATE}`;
+  f3!.intents = ["P-002.I-01", "P-002.I-03"];
+  writeFileSync(file, JSON.stringify(p, null, 2));
 }

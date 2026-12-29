@@ -1,0 +1,46 @@
+{
+  "name": "cf_views",
+  "inputs": {
+    "kind": {
+      "type": "enum",
+      "values": [
+        "screenshot",
+        "recording",
+        "flowchart",
+        "statechart",
+        "sequence",
+        "terminal",
+        "data",
+        "api",
+        "examples"
+      ]
+    },
+    "view": {
+      "type": "enum",
+      "values": [
+        "side",
+        "slider",
+        "onion",
+        "unified",
+        "before",
+        "after",
+        "code",
+        "diff",
+        "text",
+        "rows",
+        "all"
+      ]
+    }
+  },
+  "outputs": {
+    "offered": {
+      "type": "bool"
+    },
+    "first": {
+      "type": "bool"
+    },
+    "zoom": {
+      "type": "bool"
+    }
+  }
+}

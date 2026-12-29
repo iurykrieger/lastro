@@ -5,6 +5,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import { cn } from "../../lib/utils";
 import { diagramMarks, diagramPane, unifiedSource, type DiagramMark } from "../../lib/compose";
 import { Compare } from "./compare";
+import { Pan, SideCaption } from "./stage";
 
 type Words = (en: string, pt: string) => string;
 
@@ -88,18 +89,25 @@ export function MermaidDrawing({ text, marks = [], words = (en) => en, className
       </div>
     );
   return (
-    <div className={cn("min-w-0 overflow-x-auto rounded-md border bg-background p-3", className)} data-testid="diagram" data-state={state.svg ? "drawing" : "loading"} data-diagram>
+    <div className={cn("min-w-0", className)} data-testid="diagram" data-state={state.svg ? "drawing" : "loading"} data-diagram>
       <style>{MARK_CSS}</style>
-      {state.svg ? <div ref={host} className="[&_svg]:mx-auto [&_svg]:h-auto [&_svg]:max-w-full" dangerouslySetInnerHTML={{ __html: state.svg }} /> : <p className="text-xs text-muted-foreground">{words("Drawing…", "Desenhando…")}</p>}
+      {state.svg ? (
+        <Pan>
+          <div ref={host} className="p-3 [&_svg]:mx-auto [&_svg]:h-auto [&_svg]:max-w-full" dangerouslySetInnerHTML={{ __html: state.svg }} />
+        </Pan>
+      ) : (
+        <p className="text-xs text-muted-foreground">{words("Drawing…", "Desenhando…")}</p>
+      )}
     </div>
   );
 }
 
 /** One side of a diagram: the drawing, or a note that this side does not exist. */
-function Pane({ text, label, words }: { text?: string; label: string; words: Words }) {
+function Pane({ text, of, words }: { text?: string; of: "before" | "after"; words: Words }) {
+  const label = of === "after" ? words("After", "Depois") : words("Before", "Antes");
   return (
     <figure className="grid min-w-0 content-start gap-1" data-testid="diagram-pane" data-side={label} data-shows={diagramPane({ text })}>
-      <figcaption className="type-label uppercase tracking-wide">{label}</figcaption>
+      <SideCaption side={of} words={words} />
       {text === undefined ? (
         <p className="rounded-md border border-dashed p-3 text-xs text-muted-foreground" data-testid="diagram-missing">
           {words("This side does not exist.", "Este lado não existe.")}
@@ -136,23 +144,21 @@ function Legend({ marks, words }: { marks: DiagramMark[]; words: Words }) {
   );
 }
 
-export type DiagramView = "side" | "unified" | "after" | "code";
+export type DiagramView = "side" | "unified" | "before" | "after" | "code";
 
-/** A diagram demonstration in one view: both drawings, the unified drawing with its marks, the after, or the Mermaid code. */
+/** A diagram demonstration in one view: both drawings, the unified drawing with its marks, one side alone, or the Mermaid code. */
 export function DiagramCompare({ view, before, after, words = (en) => en }: { view: DiagramView; before?: string; after?: string; words?: Words }) {
-  const B = words("Before", "Antes");
-  const A = words("After", "Depois");
   let body;
   if (view === "code") body = <Compare mode="unified" before={before === undefined ? undefined : { type: "text", text: before }} after={after === undefined ? undefined : { type: "text", text: after }} words={words} />;
-  else if (view === "after") body = <Pane text={after} label={A} words={words} />;
+  else if (view === "before" || view === "after") body = <Pane text={view === "after" ? after : before} of={view} words={words} />;
   else if (view === "unified") {
     const marks = diagramMarks(before, after);
     const text = unifiedSource(before, after);
     body =
       before === undefined || after === undefined ? (
         <div className="grid gap-3 md:grid-cols-2">
-          <Pane text={before} label={B} words={words} />
-          <Pane text={after} label={A} words={words} />
+          <Pane text={before} of="before" words={words} />
+          <Pane text={after} of="after" words={words} />
         </div>
       ) : (
         <div className="grid gap-2" data-testid="diagram-unified">
@@ -163,8 +169,8 @@ export function DiagramCompare({ view, before, after, words = (en) => en }: { vi
   } else
     body = (
       <div className="grid gap-3 md:grid-cols-2">
-        <Pane text={before} label={B} words={words} />
-        <Pane text={after} label={A} words={words} />
+        <Pane text={before} of="before" words={words} />
+        <Pane text={after} of="after" words={words} />
       </div>
     );
   return (

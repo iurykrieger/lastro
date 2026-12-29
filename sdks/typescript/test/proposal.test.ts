@@ -695,6 +695,7 @@ test("cli: demonstrate hands each intent's demonstrations to the agent, then the
 
   const demo = (intent: string, status: string, files: string[] = []) => ({
     intent, feature: "F-charge-shipping", kind: "examples", title: "Fee by subtotal", status, before: [], after: files,
+    captions: { before: "b", after: "a" }, 
     rows: status === "built" ? [{ input: "subtotal 100", before: "15", after: "0", changed: true }] : [],
     tools: ["code"], steps: [{ step: "read the fee rule", ok: status === "built", missing: status === "built" ? "" : "a running app" }],
   });

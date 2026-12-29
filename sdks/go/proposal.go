@@ -313,6 +313,14 @@ func (d ProposalDecision) MarshalJSON() ([]byte, error) {
 type ThreadComment struct {
 	By   string `json:"by"`
 	Text string `json:"text"`
+	// Change is, in an agent's reply, the pieces of the intent's text it changed since the thread started.
+	Change []WordingChange `json:"change,omitempty"`
+}
+
+// WordingChange is one piece of an intent's text before and after an agent changed it.
+type WordingChange struct {
+	Before string `json:"before"`
+	After  string `json:"after"`
 }
 
 // Thread is a review conversation on an intent, a proof, a feature or the prose.
@@ -323,6 +331,10 @@ type Thread struct {
 	Comments   []ThreadComment `json:"comments"`
 	Resolved   bool            `json:"resolved"`
 	ResolvedBy string          `json:"resolvedBy,omitempty"`
+	// Type is "question", which changes nothing, or "change"; empty in threads started before types, which count as change requests.
+	Type string `json:"type,omitempty"`
+	// Wording is what the intent said when the thread started: its description, then its sentence in each feature.
+	Wording []string `json:"wording,omitempty"`
 }
 
 func (t Thread) MarshalJSON() ([]byte, error) {
@@ -714,7 +726,17 @@ func (r *ProposalReview) Comment(on, text string) *ProposalReview {
 	return r.act(obj{{"type", "comment"}, {"on", on}, {"text", text}})
 }
 
-// Reply adds a comment to a thread.
+// Ask starts a thread that only asks: nothing changes, and it is resolved like any other.
+func (r *ProposalReview) Ask(on, text string) *ProposalReview {
+	return r.act(obj{{"type", "comment"}, {"on", on}, {"text", text}, {"kind", "question"}})
+}
+
+// RequestChange starts a thread that asks for a change.
+func (r *ProposalReview) RequestChange(on, text string) *ProposalReview {
+	return r.act(obj{{"type", "comment"}, {"on", on}, {"text", text}, {"kind", "change"}})
+}
+
+// Reply adds a comment to a thread. It is the one action an agent may take under its own name.
 func (r *ProposalReview) Reply(threadID, text string) *ProposalReview {
 	return r.act(obj{{"type", "reply"}, {"thread", threadID}, {"text", text}})
 }

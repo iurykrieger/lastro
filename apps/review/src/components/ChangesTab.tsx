@@ -1,17 +1,19 @@
-import { useMemo } from "react";
-import { CircleX, Hourglass } from "lucide-react";
+import { useEffect, useMemo, useRef, useState, type MouseEvent } from "react";
+import { CircleX, Hourglass, MessageSquare } from "lucide-react";
 import { affectOf, affectsOf, type ProofEntry, type Proposal, type ProposalIntent, type FeatureChange } from "@lastro/sdk";
 import { Button } from "@lastro/ui/components/ui/button";
+import { useColumnCount } from "@lastro/ui/components/ui/resizable-columns";
 import { ApproveAll } from "@/components/ApproveAll";
 import { BehaviorPanel } from "@/components/BehaviorPanel";
-import { IntentCard } from "@/components/IntentCard";
+import { IntentCard, type IntentTab } from "@/components/IntentCard";
 import { DemonstrationTabs, needingSetup, useDemonstrations } from "@/components/Demonstrations";
 import { Dot, IdPill, MenuAndContent, MenuLink } from "@/components/Menu";
 import { FeatureTools } from "@/components/FeatureChange";
 import { WakeLine } from "@/components/WakeLine";
 import { plural, t } from "@/lib/i18n";
-import { actedOn, approvalBatch, shortId, toneOf } from "@/lib/review";
-import { href } from "@/lib/router";
+import { actedOn, agentAnswered, approvalBatch, shortId, toneOf } from "@/lib/review";
+import { useFeed, type Spot } from "@/lib/feed";
+import { href, type Route } from "@/lib/router";
 import { featureDiff, type Line } from "@/lib/sentences";
 import { lacksRequired, missingTabs } from "@/lib/kinds";
 import { useWorkspace } from "@/lib/workspace";
@@ -163,40 +165,75 @@ function FeatureView({ p, c }: { p: Proposal; c: FeatureChange }) {
   );
 }
 
-/** The selected intent (P-compose-demonstrations-by-kind): one card, and nothing below it. */
-function IntentView({ p, it, proofs }: { p: Proposal; it: ProposalIntent; proofs: Map<string, ProofEntry> }) {
+/** One intent of the feed. */
+function IntentView({ p, it, ...card }: { p: Proposal; it: ProposalIntent; proofs: Map<string, ProofEntry>; tab: IntentTab; onTab: (tab: IntentTab) => void; onTop: () => void; stick: string }) {
   const changes = useMemo(
     () =>
       affectsOf(it).flatMap((a) => {
         const c = p.features.find((x) => x.feature === a.feature);
-        if (!c) return [];
-        const lines = diffOf(p, c).filter((l) => l.intent === it.id);
-        return [{ c, change: a.change, lines, path: href(featurePath(p, c.feature)), diff: <Lines p={p} c={c} lines={lines} /> }];
+        return c ? [{ c, change: a.change, lines: diffOf(p, c).filter((l) => l.intent === it.id), path: href(featurePath(p, c.feature)) }] : [];
       }),
     [p, it],
   );
-  const next = p.intents[p.intents.findIndex((i) => i.id === it.id) + 1];
   const demos = (useDemonstrations(p).set?.demonstrations ?? []).filter((d) => d.intent === it.id);
   const tabs = demos.length > 0 || missingTabs(it.kinds, demos).length > 0 ? <DemonstrationTabs p={p} demos={demos} intent={it} /> : undefined;
-  return (
-    <IntentCard
-      key={it.id}
-      p={p}
-      it={it}
-      proofs={proofs}
-      changes={changes}
-      demonstrations={tabs}
-      next={next ? href(featurePath(p, next.feature, next.id)) : undefined}
-    />
-  );
+  return <IntentCard {...card} p={p} it={it} changes={changes} demonstrations={tabs} />;
 }
 
-/** The Changes tab (P-024): a side menu of the proposal's intents, each with the features it affects inside, and the selected one. */
-export function ChangesTab({ p, uc, intent, proofs }: { p: Proposal; uc?: string; intent?: string; proofs: Map<string, ProofEntry> }) {
+/**
+ * The Changes tab: a side menu of the proposal's intents, each with the features it affects inside, beside every intent
+ * in one feed, as a pull request shows its files. The menu follows the scroll. An address with a feature and no intent
+ * shows that feature alone.
+ */
+export function ChangesTab({ p, route, uc, intent, proofs }: { p: Proposal; route: Route; uc?: string; intent?: string; proofs: Map<string, ProofEntry> }) {
   const tx = useTx();
   const { reviewer } = useWorkspace();
   const it = intent ? p.intents.find((i) => i.id === intent || shortId(i.id) === intent) : undefined;
-  const c = p.features.find((x) => x.feature === (it?.feature ?? uc)) ?? p.features[0];
+  const alone = it ? undefined : p.features.find((x) => x.feature === uc);
+  const feed = useRef<HTMLDivElement>(null);
+  const target: Spot | undefined = it && { intent: it.id, feature: affectsOf(it).find((a) => a.feature === uc)?.feature ?? it.feature };
+  const [tabs, setTabs] = useState<Record<string, IntentTab>>({});
+  const tabOf = (id: string) => tabs[id] ?? "demonstrations";
+  const { at, jump } = useFeed(feed, route, target, (s) => featurePath(p, s.feature ?? p.intents.find((i) => i.id === s.intent)?.feature, s.intent), !alone, tabs);
+  // An address that names a feature beyond the intent's first one opens it in the Features tab.
+  useEffect(() => {
+    if (it && target!.feature !== it.feature) setTabs((was) => ({ ...was, [it.id]: "features" }));
+  }, [route]); // eslint-disable-line react-hooks/exhaustive-deps
+  /** Back to the start of a card whose start went above the screen. */
+  const toTop = (i: ProposalIntent) => {
+    const card = feed.current?.querySelector(`[data-feed-intent="${i.id}"]`);
+    const head = card?.querySelector("[data-feed-head]");
+    if (card && head && head.getBoundingClientRect().top > card.getBoundingClientRect().top + 1) jump({ intent: i.id, feature: i.feature });
+  };
+  const narrow = useColumnCount() === 1;
+  const top = "var(--app-header, 3.5rem) + var(--proposal-strip, 0px)";
+  const here = alone ? undefined : at;
+  /** A click on the menu moves the feed; the address still gets its entry, so the back button works. */
+  const go = (to: Spot, tab?: IntentTab) => (e: MouseEvent<HTMLAnchorElement>) => {
+    if (alone || e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
+    e.preventDefault();
+    if (location.hash !== e.currentTarget.hash) history.pushState(null, "", e.currentTarget.hash);
+    if (tab) setTabs((was) => ({ ...was, [to.intent]: tab }));
+    jump(to);
+  };
+  /** The bar of numbers scrolls sideways to the intent on screen; scrollIntoView would move the page too. */
+  const inBar = (el: HTMLElement | null) => {
+    const bar = el?.parentElement;
+    if (el && bar) bar.scrollLeft = el.offsetLeft - (bar.clientWidth - el.offsetWidth) / 2;
+  };
+  const list = useRef<HTMLUListElement>(null);
+  // The menu scrolls by itself, so the selected rows are always in sight.
+  useEffect(() => {
+    const box = list.current?.closest<HTMLElement>("[data-menu-scroll]");
+    const rows = list.current?.querySelectorAll<HTMLElement>("[aria-current]");
+    const [first, last] = [rows?.[0], rows?.[rows.length - 1]];
+    if (!box || !first || !last) return;
+    const view = box.getBoundingClientRect();
+    const over = last.getBoundingClientRect().bottom + 48 - view.bottom;
+    const under = first.getBoundingClientRect().top - 48 - view.top;
+    if (over > 0) box.scrollTop += over;
+    else if (under < 0) box.scrollTop += under;
+  }, [here?.intent, here?.feature]);
   const acted = p.intents.filter((i) => actedOn(p, i, reviewer)).length;
   const demoSet = useDemonstrations(p).set;
   const setupCount = needingSetup(demoSet).length;
@@ -228,24 +265,31 @@ export function ChangesTab({ p, uc, intent, proofs }: { p: Proposal; uc?: string
           {plural(setupCount, "{n} demonstration needs setup", "{n} demonstrations need setup")}
         </p>
       )}
-      <section aria-labelledby="menu-intents">
+      {!(narrow && !alone) && <section aria-labelledby="menu-intents">
         <h2 id="menu-intents" className="type-label px-2 pb-1 uppercase tracking-wide">
           {t("Intents")}
         </h2>
-        <ul className="grid grid-cols-[minmax(0,1fr)] gap-1.5">
+        <ul ref={list} className="grid grid-cols-[minmax(0,1fr)] gap-1.5">
           {p.intents.map((i) => {
             const tone = toneOf(p, i, reviewer);
             const lacks = lacksRequired(i.kinds, (demoSet?.demonstrations ?? []).filter((d) => d.intent === i.id));
             return (
               <li key={i.id} data-testid="menu-entry" data-intent={i.id}>
                 <div data-testid="menu-intent" data-intent={i.id}>
-                  <MenuLink href={href(featurePath(p, i.feature, i.id))} selected={it?.id === i.id} className="items-start">
+                  <MenuLink href={href(featurePath(p, i.feature, i.id))} onClick={go({ intent: i.id, feature: i.feature })} selected={here?.intent === i.id} className="items-start">
                     <span className="flex h-5 shrink-0 items-center">
                       <Dot tone={tone} label={t(TONE_LABEL[tone])} />
                     </span>
                     <span className="line-clamp-2 min-w-0 flex-1 break-words" title={tx(i.name)} data-testid="menu-name">
                       {tx(i.name)}
                     </span>
+                    {agentAnswered(p, i) > 0 && (
+                      <span className="flex h-5 shrink-0 items-center gap-1 rounded-full bg-evidence-soft px-1.5 text-[11px] font-semibold text-evidence" data-testid="agent-answered" title={t("The agent answered")}>
+                        <MessageSquare className="size-3" aria-hidden />
+                        <span aria-hidden>{agentAnswered(p, i)}</span>
+                        <span className="sr-only">{t("The agent answered")}</span>
+                      </span>
+                    )}
                     {lacks && (
                       <span className="flex h-5 shrink-0 items-center" data-testid="missing-required" title={t("A demonstration its kinds require is missing")}>
                         <CircleX className="size-3.5 text-red-600" aria-hidden />
@@ -261,7 +305,13 @@ export function ChangesTab({ p, uc, intent, proofs }: { p: Proposal; uc?: string
                     return (
                       f && (
                         <li key={f.feature} data-testid="menu-feature" data-feature={f.feature}>
-                          <MenuLink href={href(featurePath(p, f.feature))} selected={!it && f.feature === c?.feature} nested className="items-start py-1 pl-[26px] text-xs">
+                          <MenuLink
+                            href={href(featurePath(p, f.feature, i.id))}
+                            onClick={go({ intent: i.id, feature: f.feature }, "features")}
+                            selected={alone ? f.feature === alone.feature : here?.intent === i.id && tabOf(i.id) === "features" && here.feature === f.feature}
+                            nested
+                            className="ml-[18px] items-start rounded-l-none border-l-2 border-transparent py-1 pl-1.5 text-xs aria-[current]:border-brass"
+                          >
                             <span className="line-clamp-2 min-w-0 flex-1 break-words" title={`${tx(f.name)} (${f.feature})`} data-testid="menu-name">
                               {tx(f.name)}
                             </span>
@@ -277,7 +327,7 @@ export function ChangesTab({ p, uc, intent, proofs }: { p: Proposal; uc?: string
             );
           })}
         </ul>
-      </section>
+      </section>}
     </>
   );
 
@@ -286,7 +336,59 @@ export function ChangesTab({ p, uc, intent, proofs }: { p: Proposal; uc?: string
       storageKey="proposal-changes"
       label={t("Features and intents")}
       menu={menu}
-      content={!c ? <p className="text-sm text-muted-foreground">{t("This proposal changes no feature.")}</p> : it ? <IntentView p={p} it={it} proofs={proofs} /> : <FeatureView p={p} c={c} />}
+      content={
+        alone ? (
+          <div className="grid gap-3">
+            <a href={href(featurePath(p))} className="justify-self-start text-sm text-muted-foreground hover:underline" data-testid="back-to-feed">
+              ← {t("Back to the intents")}
+            </a>
+            <FeatureView p={p} c={alone} />
+          </div>
+        ) : !p.intents.length ? (
+          <p className="text-sm text-muted-foreground">{t("This proposal changes no feature.")}</p>
+        ) : (
+          <div>
+            {narrow && (
+              <nav aria-label={t("Intents")} className="sticky z-30 -mx-1 flex h-12 items-center gap-1 overflow-x-auto border-b bg-background px-1" style={{ top: `calc(${top})` }} data-testid="intent-bar">
+                {p.intents.map((i, k) => {
+                  const tone = toneOf(p, i, reviewer);
+                  return (
+                    <a
+                      key={i.id}
+                      ref={here?.intent === i.id ? inBar : undefined}
+                      href={href(featurePath(p, i.feature, i.id))}
+                      onClick={go({ intent: i.id, feature: i.feature })}
+                      aria-current={here?.intent === i.id ? "page" : undefined}
+                      aria-label={`${k + 1}. ${tx(i.name)}`}
+                      className="flex h-10 min-w-11 flex-1 items-center justify-center gap-1.5 rounded-md text-sm font-medium text-muted-foreground aria-[current]:bg-accent aria-[current]:text-foreground"
+                    >
+                      <Dot tone={tone} label={t(TONE_LABEL[tone])} />
+                      {k + 1}
+                    </a>
+                  );
+                })}
+              </nav>
+            )}
+            <div ref={feed} className={cn("grid grid-cols-[minmax(0,1fr)] gap-6", !narrow && "-mt-3")} data-testid="feed">
+              {p.intents.map((i) => (
+                <IntentView
+                  key={i.id}
+                  p={p}
+                  it={i}
+                  proofs={proofs}
+                  tab={tabOf(i.id)}
+                  onTab={(tab) => {
+                    setTabs((was) => ({ ...was, [i.id]: tab }));
+                    toTop(i);
+                  }}
+                  onTop={() => toTop(i)}
+                  stick={`calc(${top}${narrow ? " + 3rem" : ""})`}
+                />
+              ))}
+            </div>
+          </div>
+        )
+      }
     />
   );
 }

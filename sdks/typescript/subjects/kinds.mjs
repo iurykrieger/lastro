@@ -117,7 +117,7 @@ export async function missingGuide({ present, task }) {
 
 // I-06: an intent that requires a screenshot (kinds ui) or nothing (no kinds) is answered with a built examples
 // demonstration and a screenshot built, failed with a failing step, failed without one, skipped, or absent.
-const demo = (kind, status, extra = {}) => ({ intent: "P-001.I-01", feature: "F-001", kind, title: "t", status, before: [], after: [], rows: [], tools: [], steps: [], ...extra });
+const demo = (kind, status, extra = {}) => ({ intent: "P-001.I-01", feature: "F-001", kind, title: "t", status, captions: { before: "b", after: "a" }, before: [], after: [], rows: [], tools: [], steps: [], ...extra });
 const SHOT = {
   built: demo("screenshot", "built", { after: [".lastro/demonstrations/P-001/checkout.png"] }),
   "failed-with-step": demo("screenshot", "failed", { steps: [{ step: "Start the shop", ok: false, missing: "a start command" }] }),

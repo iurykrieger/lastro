@@ -44,6 +44,8 @@ export interface Demonstration {
   kind: DemonstrationKind;
   title: string;
   status: DemonstrationStatus;
+  /** What happens on each side, in one short sentence; missing in demonstrations built before the sentences. */
+  captions?: { before: string; after: string };
   /** Files under .lastro/demonstrations/, relative to the folder that holds .lastro/. */
   before: string[];
   after: string[];

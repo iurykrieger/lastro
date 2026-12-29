@@ -1,0 +1,5 @@
+{
+  "name": "cf_notice",
+  "module": "./plugins/lastro/subjects/feed.mjs",
+  "export": "notice"
+}

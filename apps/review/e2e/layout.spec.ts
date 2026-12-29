@@ -1,6 +1,6 @@
 // P-015, P-020 and P-024: the review app across the screen's width (F-101) and its typography (F-086). No test writes a screenshot.
 import { expect, test, type Page } from "@playwright/test";
-import { REVIEWER_PORTS, resetWorkspace } from "./fixture";
+import { REVIEWER_PORTS, resetWorkspace, tab } from "./fixture";
 
 test.beforeEach(() => resetWorkspace());
 // The widths are set by each test; the phone project already runs the rest of the suite at its own width.
@@ -24,8 +24,10 @@ test("the features tab stacks its side menu above the content at 390 px and puts
   await expect(page.getByTestId("menu-layout")).toHaveAttribute("data-columns", "1");
   await expect(page.getByTestId("column-border")).toHaveCount(0);
   expect(await overflow(page)).toBeLessThanOrEqual(0);
-  await page.getByTestId("menu-intent").filter({ hasText: "Threshold at 150" }).getByRole("link").click();
-  await expect(page.getByTestId("intent-view")).toHaveAttribute("data-intent", "P-002.I-01");
+  // Above the feed, the list of intents is a bar with one number each.
+  await expect(page.getByTestId("menu-intent")).toHaveCount(0);
+  await page.getByTestId("intent-bar").getByRole("link", { name: "2. " }).click();
+  await expect(page.locator('[data-intent="P-002.I-02"]').getByRole("heading", { level: 2 })).toBeInViewport();
   expect(await overflow(page)).toBeLessThanOrEqual(0);
 
   for (const width of [1280, 1920]) {
@@ -33,10 +35,10 @@ test("the features tab stacks its side menu above the content at 390 px and puts
     await expect(page.getByTestId("menu-layout")).toHaveAttribute("data-columns", "2");
     await expect(page.getByTestId("column")).toHaveCount(2);
     await expect(page.getByTestId("column-border")).toHaveCount(1);
-    // The menu is the narrower column; the first feature is open beside it.
+    // The menu is the narrower column, beside the feed of intents.
     const [menu, content] = await widths(page);
     expect(menu!).toBeLessThan(content!);
-    await expect(page.getByTestId("feature-view")).toHaveAttribute("data-feature", "F-001");
+    await expect(page.getByTestId("feed").getByTestId("intent-view")).toHaveCount(3);
     expect(await overflow(page), `${width} px`).toBeLessThanOrEqual(0);
   }
 });
@@ -44,8 +46,9 @@ test("the features tab stacks its side menu above the content at 390 px and puts
 test("an intent's view holds its sentence, demonstrations and review; its proofs and evidence are in the Proofs tab", async ({ page }) => {
   await at(page, 1920, "#/proposals/P-004/features/I-01");
   const view = page.locator('[data-testid="intent-view"][data-intent="P-004.I-01"]');
-  await expect(view.getByTestId("intent-sentence")).toBeVisible();
   await expect(view.getByTestId("demonstrations")).toBeVisible();
+  await tab(view, "features").click();
+  await expect(view.getByTestId("intent-sentence")).toBeVisible();
   await expect(view.getByTestId("approvals")).toBeVisible();
   await expect(view.getByTestId("evidence")).toHaveCount(0);
   await expect(view.getByTestId("intent-proofs")).toHaveCount(0);
@@ -57,7 +60,9 @@ test("an intent's view holds its sentence, demonstrations and review; its proofs
   await expect(overview.getByTestId("evidence-map")).toContainText("Depends on: F-001");
   // Threads and comments on the intent are in its view, while the proposal is in review.
   await at(page, 1920, "#/proposals/P-002/features/I-01");
-  await expect(page.getByTestId("intent-view").getByRole("button", { name: "Comment" })).toBeVisible();
+  const i1 = page.locator('[data-testid="intent-view"][data-intent="P-002.I-01"]');
+  await tab(i1, "comments").click();
+  await expect(i1.getByLabel("Comment on this intent")).toBeVisible();
 });
 
 // P-conversation (I-01, I-09): the review card left the top; it is the Conversation's sidebar, right of the timeline
@@ -157,8 +162,10 @@ test("prose keeps a line length of about 75 characters, whatever the column's wi
   for (const c of checks) expect(c.width).toBeLessThanOrEqual(c.limit + 1);
   await at(page, 1920, "#/proposals/P-002/features/I-01");
   // The intent's card: the feature's sentence, read before or after, keeps the same measure.
-  await page.getByTestId("intent-view").getByTestId("sentence-switch").getByRole("radio", { name: "After" }).click();
-  const intent = await page.getByTestId("intent-view").getByTestId("sentence-text").evaluate((el) => {
+  const i1 = page.locator('[data-testid="intent-view"][data-intent="P-002.I-01"]');
+  await tab(i1, "features").click();
+  await i1.getByTestId("sentence-switch").getByRole("radio", { name: "After only" }).click();
+  const intent = await i1.getByTestId("sentence-text").first().locator("p").evaluate((el) => {
     const em = parseFloat(getComputedStyle(el).fontSize);
     return { width: el.getBoundingClientRect().width, em, maxWidth: getComputedStyle(el).maxWidth };
   });
@@ -207,7 +214,7 @@ test("text is set in the bundled Inter, ids in the bundled JetBrains Mono, and c
   page.on("request", (r) => {
     if (r.resourceType() === "font" && !r.url().startsWith("http://localhost")) external.push(r.url());
   });
-  await at(page, 1920);
+  await at(page, 1920, `${CHANGES}/F-001`);
   await page.evaluate(() => document.fonts.ready);
   const fonts = await page.evaluate(() => ({
     body: getComputedStyle(document.body).fontFamily,
@@ -229,7 +236,7 @@ test("text is set in the bundled Inter, ids in the bundled JetBrains Mono, and c
 });
 
 test("each role of the type scale has one size and weight", async ({ page }) => {
-  await at(page, 1920);
+  await at(page, 1920, `${CHANGES}/F-001`);
   const roles = await page.evaluate(() =>
     Object.fromEntries(
       ["type-title", "type-heading", "type-name", "type-label", "type-meta", "type-id"].map((r) => [

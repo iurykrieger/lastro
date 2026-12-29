@@ -1,0 +1,5 @@
+{
+  "name": "cf_views",
+  "module": "./apps/review/subjects/feed.mjs",
+  "export": "views"
+}

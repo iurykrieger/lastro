@@ -3,8 +3,8 @@
 **Use it** for every intent that changes how a screen looks: words, layout, components, states shown. Such an
 intent always has one.
 
-**Files:** one PNG per side, `<intent>-<screen>-before.png` and `<intent>-<screen>-after.png`. The viewer compares
-them side by side, with a slider, as onion skin or after only, so both sides should frame the same area at the same
+**Files:** one PNG per side, `<intent>-<screen>-before.png` and `<intent>-<screen>-after.png`. The review
+app compares them side by side, with a slider, as onion skin or one side only, so both sides should frame the same area at the same
 size.
 
 ## In this repository

@@ -1,9 +1,9 @@
 // An intent's demonstrations (P-024, F-104), as `lastro demonstrate` stored them: one tab per demonstration named by
-// its kind, a switch of the views that fit the kind, the canvas viewer, and for one that could not be built the steps
+// its kind, a toolbar with the views that fit the kind, the zoom and full screen, and for one that could not be built the steps
 // tried with the repository's demonstration tools. Each kind is composed by its component of the kit
 // (P-compose-demonstrations-by-kind): this file only picks which one, by the demonstration's kind.
 import { useEffect, useState } from "react";
-import { AlertTriangle, Check, CircleX, Copy, Expand, Wrench, X } from "lucide-react";
+import { AlertTriangle, Check, CircleX, Copy, Wrench, X } from "lucide-react";
 import type { Demonstration, DemonstrationKind, DemonstrationSet, DemonstrationSetup, Proposal, ProposalIntent } from "@lastro/sdk";
 import { Button } from "@lastro/ui/components/ui/button";
 import { Compare, type CompareSide } from "@lastro/ui/components/demo/compare";
@@ -12,8 +12,8 @@ import { DataCompare, type DataView } from "@lastro/ui/components/demo/json-diff
 import { ApiCompare, type ApiView } from "@lastro/ui/components/demo/api-contract";
 import { TerminalCompare, type TerminalView } from "@lastro/ui/components/demo/terminal";
 import { ExamplesTable, type ExamplesView } from "@lastro/ui/components/demo/examples-table";
-import { DIAGRAM_KINDS, VIEWS, VIEW_LABELS, type DemoView } from "@lastro/ui/lib/compose";
-import { CanvasViewer } from "@lastro/ui/components/demo/viewer";
+import { DIAGRAM_KINDS, VIEWS, VIEW_LABELS, zooms, type DemoView } from "@lastro/ui/lib/compose";
+import { BothCaptions, DemoStage } from "@lastro/ui/components/demo/stage";
 import { fileUrl } from "@/components/Evidence";
 import { missingTabs } from "@/lib/kinds";
 import { shortId } from "@/lib/review";
@@ -32,8 +32,6 @@ export const KIND_LABEL: Record<DemonstrationKind, string> = {
   terminal: "Terminal",
   api: "API contract",
 };
-
-const EXPLORABLE: DemonstrationKind[] = ["screenshot", "flowchart", "sequence", "statechart"];
 
 /** A proposal's stored demonstrations and the repository's tools (none: the proposal was never demonstrated). */
 export function useDemonstrations(p: Proposal): { set?: DemonstrationSet; setup: DemonstrationSetup } {
@@ -178,7 +176,7 @@ function CouldNotBuild({ p, d, set, setup }: { p: Proposal; d: Demonstration; se
         ))}
       </ol>
       <div className="flex flex-wrap gap-2">
-        <Button size="sm" onClick={() => setAction("setup")}>
+        <Button size="sm" variant="outline" onClick={() => setAction("setup")}>
           {t("Set up this demonstration")}
         </Button>
         <Button size="sm" variant="outline" onClick={() => setAction("again")}>
@@ -195,59 +193,42 @@ function CouldNotBuild({ p, d, set, setup }: { p: Proposal; d: Demonstration; se
   );
 }
 
+/** The views that draw each side apart, with its own sentence above it. */
+const SIDES: DemoView[] = ["side", "before", "after"];
+
 /** A built demonstration in its views. `heading` is its title where it heads a carousel (the summary), in the reader's language. */
 export function Built({ d, heading }: { d: Demonstration; heading?: string }) {
-  const modes = VIEWS[d.kind];
-  const [mode, setMode] = useState<DemoView>(modes[0]!);
-  const [open, setOpen] = useState(false);
+  const [view, setView] = useState<DemoView>(VIEWS[d.kind][0]!);
   const [before, loadingBefore] = useSide(d, "before");
   const [after, loadingAfter] = useSide(d, "after");
-  const explorable = EXPLORABLE.includes(d.kind) && (before || after);
   return (
-    <div className="grid gap-2" data-testid="demo-built">
-      <div className="flex flex-wrap items-center gap-2">
-        {heading === undefined ? (
-          <span className="min-w-0 flex-1 text-sm font-medium">{d.title}</span>
-        ) : (
-          <h3 className="min-w-0 flex-[1_1_17rem] break-words text-base font-semibold leading-snug" data-testid="demo-title">
-            {heading}
-          </h3>
+    <div data-testid="demo-built">
+      <DemoStage
+        heading={
+          heading === undefined ? (
+            <span className="min-w-0 flex-[1_1_9rem] text-sm font-medium">{d.title}</span>
+          ) : (
+            <h3 className="min-w-0 flex-[1_1_17rem] break-words text-base font-semibold leading-snug" data-testid="demo-title">
+              {heading}
+            </h3>
+          )
+        }
+        title={heading ?? d.title}
+        views={VIEWS[d.kind].map((id) => ({ id, label: t(VIEW_LABELS[id][0]) }))}
+        view={view}
+        onView={setView}
+        zoom={zooms(d.kind) && view !== "code"}
+        captions={d.captions}
+        words={words}
+      >
+        {d.stale && (
+          <p className="text-xs text-amber-700 dark:text-amber-400" data-testid="demo-stale">
+            {t("Built before one of its intents' demonstrations changed: it waits to be built again.")}
+          </p>
         )}
-        {explorable && (
-          <Button size="sm" variant="outline" onClick={() => setOpen(true)} data-testid="demo-explore">
-            <Expand aria-hidden /> {t("Explore")}
-          </Button>
-        )}
-        <div role="radiogroup" aria-label={t("View")} className="inline-flex rounded-md border p-0.5" data-testid="demo-modes">
-          {modes.map((m) => (
-            <button
-              key={m}
-              type="button"
-              role="radio"
-              aria-checked={mode === m}
-              data-mode={m}
-              onClick={() => setMode(m)}
-              className={cn("rounded px-2 py-0.5 text-xs", mode === m ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:bg-muted")}
-            >
-              {t(VIEW_LABELS[m][0])}
-            </button>
-          ))}
-        </div>
-      </div>
-      {d.stale && (
-        <p className="text-xs text-amber-700 dark:text-amber-400" data-testid="demo-stale">
-          {t("Built before one of its intents' demonstrations changed: it waits to be built again.")}
-        </p>
-      )}
-      {loadingBefore || loadingAfter ? (
-        <p className="text-xs text-muted-foreground">{t("Loading…")}</p>
-      ) : open ? (
-        <CanvasViewer title={d.title} onClose={() => setOpen(false)} words={words}>
-          <Composition d={d} view={mode} before={before} after={after} />
-        </CanvasViewer>
-      ) : (
-        <Composition d={d} view={mode} before={before} after={after} />
-      )}
+        {!SIDES.includes(view) && <BothCaptions words={words} />}
+        {loadingBefore || loadingAfter ? <p className="text-xs text-muted-foreground">{t("Loading…")}</p> : <Composition d={d} view={view} before={before} after={after} />}
+      </DemoStage>
     </div>
   );
 }
@@ -269,7 +250,7 @@ function NotGenerated({ p, intent, kind }: { p: Proposal; intent: string; kind: 
         <code className="font-mono text-xs">{guide}</code>
       </p>
       <div>
-        <Button size="sm" onClick={() => setAsked(true)} data-testid="ask-agent">
+        <Button size="sm" variant="outline" onClick={() => setAsked(true)} data-testid="ask-agent">
           {t("Ask the agent to generate it")}
         </Button>
       </div>

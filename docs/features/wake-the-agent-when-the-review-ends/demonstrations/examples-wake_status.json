@@ -1,0 +1,87 @@
+{
+  "model": "wake_status",
+  "subject": "wake_status",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "told": false,
+        "waiter": "none"
+      },
+      "after": {
+        "state": "none",
+        "timed": false
+      }
+    },
+    {
+      "input": {
+        "told": false,
+        "waiter": "alive"
+      },
+      "after": {
+        "state": "waiting",
+        "timed": false
+      }
+    },
+    {
+      "input": {
+        "told": false,
+        "waiter": "dead"
+      },
+      "after": {
+        "state": "none",
+        "timed": false
+      }
+    },
+    {
+      "input": {
+        "told": false,
+        "waiter": "other-proposal"
+      },
+      "after": {
+        "state": "none",
+        "timed": false
+      }
+    },
+    {
+      "input": {
+        "told": true,
+        "waiter": "none"
+      },
+      "after": {
+        "state": "told",
+        "timed": true
+      }
+    },
+    {
+      "input": {
+        "told": true,
+        "waiter": "alive"
+      },
+      "after": {
+        "state": "waiting",
+        "timed": false
+      }
+    },
+    {
+      "input": {
+        "told": true,
+        "waiter": "dead"
+      },
+      "after": {
+        "state": "told",
+        "timed": true
+      }
+    },
+    {
+      "input": {
+        "told": true,
+        "waiter": "other-proposal"
+      },
+      "after": {
+        "state": "told",
+        "timed": true
+      }
+    }
+  ]
+}

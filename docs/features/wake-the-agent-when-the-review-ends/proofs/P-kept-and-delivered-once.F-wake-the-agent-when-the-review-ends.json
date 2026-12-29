@@ -1,0 +1,60 @@
+{
+  "id": "P-kept-and-delivered-once.F-wake-the-agent-when-the-review-ends",
+  "slug": "kept-and-delivered-once",
+  "name": "O aviso guardado chega uma vez",
+  "description": "Com a conversa fechada, depois de sete dias ou no Codex, ninguém é acordado, e o aviso chega uma vez, na próxima conversa aberta ou mensagem.",
+  "intent": "P-avisar-quando-a-revisao-termina.I-05",
+  "model": "wake_later",
+  "subject": "wake_later",
+  "check": {
+    "kind": "clause",
+    "ensures": {
+      "op": "and",
+      "args": [
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "out.woke"
+            },
+            {
+              "const": false
+            }
+          ]
+        },
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "out.delivered"
+            },
+            {
+              "const": true
+            }
+          ]
+        },
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "out.times"
+            },
+            {
+              "const": 1
+            }
+          ]
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "o aviso fica guardado",
+    "na próxima conversa aberta ou mensagem naquela pasta",
+    "chega uma vez"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

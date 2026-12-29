@@ -1,0 +1,271 @@
+{
+  "model": "wake_waiter",
+  "subject": "wake_waiter",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "after": "nothing",
+        "draft": false,
+        "stops": "a"
+      },
+      "after": {
+        "waiting": "a",
+        "told": "a"
+      }
+    },
+    {
+      "input": {
+        "after": "nothing",
+        "draft": false,
+        "stops": "a-then-b"
+      },
+      "after": {
+        "waiting": "b",
+        "told": "b"
+      }
+    },
+    {
+      "input": {
+        "after": "nothing",
+        "draft": false,
+        "stops": "b-then-a"
+      },
+      "after": {
+        "waiting": "a",
+        "told": "a"
+      }
+    },
+    {
+      "input": {
+        "after": "nothing",
+        "draft": true,
+        "stops": "a"
+      },
+      "after": {
+        "waiting": "none",
+        "told": "none"
+      }
+    },
+    {
+      "input": {
+        "after": "nothing",
+        "draft": true,
+        "stops": "a-then-b"
+      },
+      "after": {
+        "waiting": "none",
+        "told": "none"
+      }
+    },
+    {
+      "input": {
+        "after": "nothing",
+        "draft": true,
+        "stops": "b-then-a"
+      },
+      "after": {
+        "waiting": "none",
+        "told": "none"
+      }
+    },
+    {
+      "input": {
+        "after": "a-writes",
+        "draft": false,
+        "stops": "a"
+      },
+      "after": {
+        "waiting": "none",
+        "told": "none"
+      }
+    },
+    {
+      "input": {
+        "after": "a-writes",
+        "draft": false,
+        "stops": "a-then-b"
+      },
+      "after": {
+        "waiting": "b",
+        "told": "b"
+      }
+    },
+    {
+      "input": {
+        "after": "a-writes",
+        "draft": false,
+        "stops": "b-then-a"
+      },
+      "after": {
+        "waiting": "none",
+        "told": "none"
+      }
+    },
+    {
+      "input": {
+        "after": "a-writes",
+        "draft": true,
+        "stops": "a"
+      },
+      "after": {
+        "waiting": "none",
+        "told": "none"
+      }
+    },
+    {
+      "input": {
+        "after": "a-writes",
+        "draft": true,
+        "stops": "a-then-b"
+      },
+      "after": {
+        "waiting": "none",
+        "told": "none"
+      }
+    },
+    {
+      "input": {
+        "after": "a-writes",
+        "draft": true,
+        "stops": "b-then-a"
+      },
+      "after": {
+        "waiting": "none",
+        "told": "none"
+      }
+    },
+    {
+      "input": {
+        "after": "b-writes",
+        "draft": false,
+        "stops": "a"
+      },
+      "after": {
+        "waiting": "a",
+        "told": "a"
+      }
+    },
+    {
+      "input": {
+        "after": "b-writes",
+        "draft": false,
+        "stops": "a-then-b"
+      },
+      "after": {
+        "waiting": "none",
+        "told": "none"
+      }
+    },
+    {
+      "input": {
+        "after": "b-writes",
+        "draft": false,
+        "stops": "b-then-a"
+      },
+      "after": {
+        "waiting": "a",
+        "told": "a"
+      }
+    },
+    {
+      "input": {
+        "after": "b-writes",
+        "draft": true,
+        "stops": "a"
+      },
+      "after": {
+        "waiting": "none",
+        "told": "none"
+      }
+    },
+    {
+      "input": {
+        "after": "b-writes",
+        "draft": true,
+        "stops": "a-then-b"
+      },
+      "after": {
+        "waiting": "none",
+        "told": "none"
+      }
+    },
+    {
+      "input": {
+        "after": "b-writes",
+        "draft": true,
+        "stops": "b-then-a"
+      },
+      "after": {
+        "waiting": "none",
+        "told": "none"
+      }
+    },
+    {
+      "input": {
+        "after": "a-ends",
+        "draft": false,
+        "stops": "a"
+      },
+      "after": {
+        "waiting": "none",
+        "told": "none"
+      }
+    },
+    {
+      "input": {
+        "after": "a-ends",
+        "draft": false,
+        "stops": "a-then-b"
+      },
+      "after": {
+        "waiting": "b",
+        "told": "b"
+      }
+    },
+    {
+      "input": {
+        "after": "a-ends",
+        "draft": false,
+        "stops": "b-then-a"
+      },
+      "after": {
+        "waiting": "none",
+        "told": "none"
+      }
+    },
+    {
+      "input": {
+        "after": "a-ends",
+        "draft": true,
+        "stops": "a"
+      },
+      "after": {
+        "waiting": "none",
+        "told": "none"
+      }
+    },
+    {
+      "input": {
+        "after": "a-ends",
+        "draft": true,
+        "stops": "a-then-b"
+      },
+      "after": {
+        "waiting": "none",
+        "told": "none"
+      }
+    },
+    {
+      "input": {
+        "after": "a-ends",
+        "draft": true,
+        "stops": "b-then-a"
+      },
+      "after": {
+        "waiting": "none",
+        "told": "none"
+      }
+    }
+  ]
+}

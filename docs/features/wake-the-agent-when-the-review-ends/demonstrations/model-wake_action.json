@@ -1,0 +1,15 @@
+{
+  "model": "wake_action",
+  "fields": {
+    "in.action": "enum[\"none\",\"approve\",\"approve-batch\",\"reject\",\"amend\",\"answer\",\"comment\",\"reply\"]",
+    "in.last": "bool",
+    "in.own": "bool",
+    "in.working": "bool",
+    "out.again": "bool",
+    "out.finished": "bool",
+    "out.onlyThat": "bool",
+    "out.remaining": "bool",
+    "out.silent": "bool",
+    "out.wakes": "bool"
+  }
+}

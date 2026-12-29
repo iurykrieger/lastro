@@ -1,0 +1,23 @@
+{
+  "model": "wake_notice",
+  "fields": {
+    "in.amended": "bool",
+    "in.answered": "bool",
+    "in.approved": "bool",
+    "in.commented": "bool",
+    "in.missing": "int[0..2]",
+    "in.rejected": "bool",
+    "out.approvesNothing": "bool",
+    "out.hasAnswer": "bool",
+    "out.hasComment": "bool",
+    "out.hasNewText": "bool",
+    "out.hasReason": "bool",
+    "out.listsApproved": "bool",
+    "out.missingSaid": "bool",
+    "out.names": "bool",
+    "out.notPermission": "bool",
+    "out.saysDerive": "bool",
+    "out.saysTreat": "bool",
+    "out.saysWait": "bool"
+  }
+}

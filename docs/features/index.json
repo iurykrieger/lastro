@@ -476,7 +476,8 @@
         }
       ],
       "dependsOn": [
-        "F-serve-review-ui"
+        "F-serve-review-ui",
+        "F-wake-the-agent-when-the-review-ends"
       ]
     },
     {
@@ -518,7 +519,8 @@
         "F-review-intents",
         "F-comment-on-intents",
         "F-demonstrate-each-intent",
-        "F-approve-reviewed-intents"
+        "F-approve-reviewed-intents",
+        "F-wake-the-agent-when-the-review-ends"
       ]
     },
     {
@@ -759,6 +761,16 @@
         "F-report-proofs-not-run-here",
         "F-enforce-approval-policy",
         "F-identify-the-reviewer"
+      ]
+    },
+    {
+      "id": "F-wake-the-agent-when-the-review-ends",
+      "slug": "wake-the-agent-when-the-review-ends",
+      "name": "Acordar o agente quando a revisão termina",
+      "surfaces": [],
+      "dependsOn": [
+        "F-review-intents-like-a-pull-request",
+        "F-gate-agent-edits-on-review"
       ]
     },
     {

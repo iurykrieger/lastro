@@ -1,0 +1,89 @@
+{
+  "id": "P-rejected-review-ends-too.F-wake-the-agent-when-the-review-ends",
+  "slug": "rejected-review-ends-too",
+  "name": "Uma revisão com itens recusados também termina",
+  "description": "Uma rejeição que é a última ação pendente termina a revisão e acorda a conversa.",
+  "intent": "P-avisar-quando-a-revisao-termina.I-01",
+  "model": "wake_action",
+  "subject": "wake_action",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "and",
+      "args": [
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "in.action"
+            },
+            {
+              "const": "reject"
+            }
+          ]
+        },
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "in.last"
+            },
+            {
+              "const": true
+            }
+          ]
+        },
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "in.own"
+            },
+            {
+              "const": false
+            }
+          ]
+        }
+      ]
+    },
+    "ensures": {
+      "op": "and",
+      "args": [
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "out.finished"
+            },
+            {
+              "const": true
+            }
+          ]
+        },
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "out.wakes"
+            },
+            {
+              "const": true
+            }
+          ]
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "Uma revisão com itens recusados",
+    "Quando nada mais espera pelo revisor",
+    "espera pelo revisor",
+    "também termina",
+    "a conversa parada volta a trabalhar sozinha, na hora"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

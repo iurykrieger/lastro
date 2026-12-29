@@ -1,0 +1,31 @@
+{
+  "model": "wake_ui_tests",
+  "subject": "wake_ui_tests",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "test": "menu"
+      },
+      "after": {
+        "present": true
+      }
+    },
+    {
+      "input": {
+        "test": "reviewers"
+      },
+      "after": {
+        "present": true
+      }
+    },
+    {
+      "input": {
+        "test": "live"
+      },
+      "after": {
+        "present": true
+      }
+    }
+  ]
+}

@@ -11,6 +11,7 @@ sdks/typescript/review/
 *.tsbuildinfo
 .DS_Store
 bin/
+!crates/lastro-core/src/bin/
 obj/
 *.nupkg
 test-results/

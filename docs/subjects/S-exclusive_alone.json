@@ -1,0 +1,5 @@
+{
+  "name": "exclusive_alone",
+  "module": "./sdks/typescript/subjects/speed.mjs",
+  "export": "exclusiveAlone"
+}

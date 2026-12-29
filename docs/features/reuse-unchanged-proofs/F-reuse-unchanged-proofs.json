@@ -1,0 +1,10 @@
+{
+  "id": "F-reuse-unchanged-proofs",
+  "slug": "reuse-unchanged-proofs",
+  "name": "Reaproveitar as provas que não mudaram",
+  "description": "Um sujeito pode declarar em sources, no arquivo dele em docs/subjects, os arquivos de que depende, como padrões de caminho relativos à raiz do repositório. Quando esses arquivos, o arquivo do sujeito, o modelo, as provas e a versão do motor são os mesmos da última execução em que todas as provas do par passaram, prove e regress reaproveitam o resultado em vez de rodar o código. Um sujeito sem sources roda sempre, e uma prova que falhou ou que não rodou nunca é reaproveitada. O resultado reaproveitado aparece no relatório marcado como reaproveitado, com a data da execução original. A opção --fresh roda tudo de novo. O que se guarda para reaproveitar fica em .lastro/, fora do git. As CLIs de TypeScript, Go e .NET fazem o mesmo.",
+  "history": [
+    "P-provar-mais-rapido"
+  ],
+  "language": "pt-BR"
+}

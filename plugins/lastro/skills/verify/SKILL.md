@@ -25,4 +25,5 @@ When a proof fails:
 `≈ evidenced` is not `✓ proved`: say so when you report. Intents beyond proof need the user's sign-off; list them.
 A replaced proof that still passes means the behavior it guarded may not have changed: mention it. When every proof
 passes, show the board and the summary (`.lastro/proposals/<P>.summary.md`): it goes in the pull request
-description, and the user applies the proposal with `<cli> apply <P>`.
+description, and the user applies the proposal with `<cli> apply <P>`. When the output says results were
+reused from an earlier run, prove once more with `--fresh` first: `apply` needs a run that reused nothing.

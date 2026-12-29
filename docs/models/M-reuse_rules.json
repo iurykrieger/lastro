@@ -1,0 +1,48 @@
+{
+  "name": "reuse_rules",
+  "inputs": {
+    "sources": {
+      "type": "bool"
+    },
+    "changed": {
+      "type": "enum",
+      "values": [
+        "nothing",
+        "source",
+        "subject",
+        "model",
+        "proofs",
+        "engine"
+      ]
+    },
+    "last": {
+      "type": "enum",
+      "values": [
+        "none",
+        "passed",
+        "failed",
+        "not-run"
+      ]
+    },
+    "fresh": {
+      "type": "bool"
+    }
+  },
+  "outputs": {
+    "ran": {
+      "type": "bool"
+    },
+    "marked": {
+      "type": "bool"
+    },
+    "dated": {
+      "type": "bool"
+    },
+    "sameVerdicts": {
+      "type": "bool"
+    },
+    "keptInWorkspace": {
+      "type": "bool"
+    }
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "model": "exclusive_alone",
+  "fields": {
+    "in.exclusive": "bool",
+    "in.jobs": "int[1..4]",
+    "out.alone": "bool",
+    "out.separate": "bool",
+    "out.together": "bool"
+  }
+}

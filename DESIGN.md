@@ -33,7 +33,9 @@ Direct inspiration: [PDD Kit (GitHub Next and Microsoft Research)](https://githu
    expression uses only model variables.
 4. **Verify** (deterministic). The plan is checked against the program's **definitive output**: a function of the
    program (`subject`) and/or recorded production traces. Two engines run it: the TypeScript engine and the
-   independent Rust prover `lastro-core`.
+   independent Rust prover `lastro-core`. The proofs of one model on one subject run together: the code runs once per
+   distinct input and that table serves every clause, every scenario and the Rust prover. Those pairs run at the same time,
+   each in its own process, and one in which nothing it declares to depend on changed can be reused, marked with its date.
 5. **Receipt**. Per intent: the level of assurance and what it rests on.
 
 Lastro's only agentic steps are 1 and 3. Writing the implementation is out of scope: any coding agent or a

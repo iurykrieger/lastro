@@ -1,0 +1,359 @@
+{
+  "model": "run_once",
+  "subject": "run_once",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "code": "passes",
+        "proofs": "clause",
+        "rust": false
+      },
+      "after": {
+        "maxRuns": 1,
+        "sameReport": true
+      }
+    },
+    {
+      "input": {
+        "code": "passes",
+        "proofs": "clause",
+        "rust": true
+      },
+      "after": {
+        "maxRuns": 1,
+        "sameReport": true
+      }
+    },
+    {
+      "input": {
+        "code": "passes",
+        "proofs": "scenario",
+        "rust": false
+      },
+      "after": {
+        "maxRuns": 1,
+        "sameReport": true
+      }
+    },
+    {
+      "input": {
+        "code": "passes",
+        "proofs": "scenario",
+        "rust": true
+      },
+      "after": {
+        "maxRuns": 1,
+        "sameReport": true
+      }
+    },
+    {
+      "input": {
+        "code": "passes",
+        "proofs": "both",
+        "rust": false
+      },
+      "after": {
+        "maxRuns": 1,
+        "sameReport": true
+      }
+    },
+    {
+      "input": {
+        "code": "passes",
+        "proofs": "both",
+        "rust": true
+      },
+      "after": {
+        "maxRuns": 1,
+        "sameReport": true
+      }
+    },
+    {
+      "input": {
+        "code": "passes",
+        "proofs": "machine",
+        "rust": false
+      },
+      "after": {
+        "maxRuns": 1,
+        "sameReport": true
+      }
+    },
+    {
+      "input": {
+        "code": "passes",
+        "proofs": "machine",
+        "rust": true
+      },
+      "after": {
+        "maxRuns": 1,
+        "sameReport": true
+      }
+    },
+    {
+      "input": {
+        "code": "violated",
+        "proofs": "clause",
+        "rust": false
+      },
+      "after": {
+        "maxRuns": 1,
+        "sameReport": true
+      }
+    },
+    {
+      "input": {
+        "code": "violated",
+        "proofs": "clause",
+        "rust": true
+      },
+      "after": {
+        "maxRuns": 1,
+        "sameReport": true
+      }
+    },
+    {
+      "input": {
+        "code": "violated",
+        "proofs": "scenario",
+        "rust": false
+      },
+      "after": {
+        "maxRuns": 1,
+        "sameReport": true
+      }
+    },
+    {
+      "input": {
+        "code": "violated",
+        "proofs": "scenario",
+        "rust": true
+      },
+      "after": {
+        "maxRuns": 1,
+        "sameReport": true
+      }
+    },
+    {
+      "input": {
+        "code": "violated",
+        "proofs": "both",
+        "rust": false
+      },
+      "after": {
+        "maxRuns": 1,
+        "sameReport": true
+      }
+    },
+    {
+      "input": {
+        "code": "violated",
+        "proofs": "both",
+        "rust": true
+      },
+      "after": {
+        "maxRuns": 1,
+        "sameReport": true
+      }
+    },
+    {
+      "input": {
+        "code": "violated",
+        "proofs": "machine",
+        "rust": false
+      },
+      "after": {
+        "maxRuns": 1,
+        "sameReport": true
+      }
+    },
+    {
+      "input": {
+        "code": "violated",
+        "proofs": "machine",
+        "rust": true
+      },
+      "after": {
+        "maxRuns": 1,
+        "sameReport": true
+      }
+    },
+    {
+      "input": {
+        "code": "throws",
+        "proofs": "clause",
+        "rust": false
+      },
+      "after": {
+        "maxRuns": 1,
+        "sameReport": true
+      }
+    },
+    {
+      "input": {
+        "code": "throws",
+        "proofs": "clause",
+        "rust": true
+      },
+      "after": {
+        "maxRuns": 1,
+        "sameReport": true
+      }
+    },
+    {
+      "input": {
+        "code": "throws",
+        "proofs": "scenario",
+        "rust": false
+      },
+      "after": {
+        "maxRuns": 1,
+        "sameReport": true
+      }
+    },
+    {
+      "input": {
+        "code": "throws",
+        "proofs": "scenario",
+        "rust": true
+      },
+      "after": {
+        "maxRuns": 1,
+        "sameReport": true
+      }
+    },
+    {
+      "input": {
+        "code": "throws",
+        "proofs": "both",
+        "rust": false
+      },
+      "after": {
+        "maxRuns": 1,
+        "sameReport": true
+      }
+    },
+    {
+      "input": {
+        "code": "throws",
+        "proofs": "both",
+        "rust": true
+      },
+      "after": {
+        "maxRuns": 1,
+        "sameReport": true
+      }
+    },
+    {
+      "input": {
+        "code": "throws",
+        "proofs": "machine",
+        "rust": false
+      },
+      "after": {
+        "maxRuns": 1,
+        "sameReport": true
+      }
+    },
+    {
+      "input": {
+        "code": "throws",
+        "proofs": "machine",
+        "rust": true
+      },
+      "after": {
+        "maxRuns": 1,
+        "sameReport": true
+      }
+    },
+    {
+      "input": {
+        "code": "setup",
+        "proofs": "clause",
+        "rust": false
+      },
+      "after": {
+        "maxRuns": 1,
+        "sameReport": true
+      }
+    },
+    {
+      "input": {
+        "code": "setup",
+        "proofs": "clause",
+        "rust": true
+      },
+      "after": {
+        "maxRuns": 1,
+        "sameReport": true
+      }
+    },
+    {
+      "input": {
+        "code": "setup",
+        "proofs": "scenario",
+        "rust": false
+      },
+      "after": {
+        "maxRuns": 1,
+        "sameReport": true
+      }
+    },
+    {
+      "input": {
+        "code": "setup",
+        "proofs": "scenario",
+        "rust": true
+      },
+      "after": {
+        "maxRuns": 1,
+        "sameReport": true
+      }
+    },
+    {
+      "input": {
+        "code": "setup",
+        "proofs": "both",
+        "rust": false
+      },
+      "after": {
+        "maxRuns": 1,
+        "sameReport": true
+      }
+    },
+    {
+      "input": {
+        "code": "setup",
+        "proofs": "both",
+        "rust": true
+      },
+      "after": {
+        "maxRuns": 1,
+        "sameReport": true
+      }
+    },
+    {
+      "input": {
+        "code": "setup",
+        "proofs": "machine",
+        "rust": false
+      },
+      "after": {
+        "maxRuns": 1,
+        "sameReport": true
+      }
+    },
+    {
+      "input": {
+        "code": "setup",
+        "proofs": "machine",
+        "rust": true
+      },
+      "after": {
+        "maxRuns": 1,
+        "sameReport": true
+      }
+    }
+  ]
+}

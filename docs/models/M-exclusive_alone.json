@@ -1,0 +1,24 @@
+{
+  "name": "exclusive_alone",
+  "inputs": {
+    "jobs": {
+      "type": "int",
+      "min": 1,
+      "max": 4
+    },
+    "exclusive": {
+      "type": "bool"
+    }
+  },
+  "outputs": {
+    "alone": {
+      "type": "bool"
+    },
+    "together": {
+      "type": "bool"
+    },
+    "separate": {
+      "type": "bool"
+    }
+  }
+}

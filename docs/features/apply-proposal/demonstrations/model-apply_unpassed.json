@@ -10,8 +10,6 @@
     "out.listed": "bool",
     "out.mdLevel": "bool",
     "out.mdLists": "bool",
-    "out.receiptLevel": "bool",
-    "out.receiptLists": "bool",
     "out.recordLevel": "bool",
     "out.recordLists": "bool",
     "out.regressionKept": "bool",

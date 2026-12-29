@@ -1,0 +1,9 @@
+{
+  "model": "apply_reused",
+  "fields": {
+    "in.level": "enum[\"required\",\"warn\",\"none\"]",
+    "in.reused": "bool",
+    "out.applied": "bool",
+    "out.asksFresh": "bool"
+  }
+}

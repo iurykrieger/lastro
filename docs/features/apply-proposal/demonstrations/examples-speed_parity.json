@@ -1,0 +1,169 @@
+{
+  "model": "speed_parity",
+  "subject": "speed_parity",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "case": "jobs",
+        "sdk": "go"
+      },
+      "after": {
+        "same": true
+      }
+    },
+    {
+      "input": {
+        "case": "jobs",
+        "sdk": "dotnet"
+      },
+      "after": {
+        "same": true
+      }
+    },
+    {
+      "input": {
+        "case": "bad-jobs",
+        "sdk": "go"
+      },
+      "after": {
+        "same": true
+      }
+    },
+    {
+      "input": {
+        "case": "bad-jobs",
+        "sdk": "dotnet"
+      },
+      "after": {
+        "same": true
+      }
+    },
+    {
+      "input": {
+        "case": "bad-config",
+        "sdk": "go"
+      },
+      "after": {
+        "same": true
+      }
+    },
+    {
+      "input": {
+        "case": "bad-config",
+        "sdk": "dotnet"
+      },
+      "after": {
+        "same": true
+      }
+    },
+    {
+      "input": {
+        "case": "exclusive",
+        "sdk": "go"
+      },
+      "after": {
+        "same": true
+      }
+    },
+    {
+      "input": {
+        "case": "exclusive",
+        "sdk": "dotnet"
+      },
+      "after": {
+        "same": true
+      }
+    },
+    {
+      "input": {
+        "case": "reuse",
+        "sdk": "go"
+      },
+      "after": {
+        "same": true
+      }
+    },
+    {
+      "input": {
+        "case": "reuse",
+        "sdk": "dotnet"
+      },
+      "after": {
+        "same": true
+      }
+    },
+    {
+      "input": {
+        "case": "changed",
+        "sdk": "go"
+      },
+      "after": {
+        "same": true
+      }
+    },
+    {
+      "input": {
+        "case": "changed",
+        "sdk": "dotnet"
+      },
+      "after": {
+        "same": true
+      }
+    },
+    {
+      "input": {
+        "case": "no-sources",
+        "sdk": "go"
+      },
+      "after": {
+        "same": true
+      }
+    },
+    {
+      "input": {
+        "case": "no-sources",
+        "sdk": "dotnet"
+      },
+      "after": {
+        "same": true
+      }
+    },
+    {
+      "input": {
+        "case": "fresh",
+        "sdk": "go"
+      },
+      "after": {
+        "same": true
+      }
+    },
+    {
+      "input": {
+        "case": "fresh",
+        "sdk": "dotnet"
+      },
+      "after": {
+        "same": true
+      }
+    },
+    {
+      "input": {
+        "case": "apply-reused",
+        "sdk": "go"
+      },
+      "after": {
+        "same": true
+      }
+    },
+    {
+      "input": {
+        "case": "apply-reused",
+        "sdk": "dotnet"
+      },
+      "after": {
+        "same": true
+      }
+    }
+  ]
+}

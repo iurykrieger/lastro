@@ -1,0 +1,24 @@
+{
+  "name": "parallel_report",
+  "inputs": {
+    "code": {
+      "type": "enum",
+      "values": [
+        "passes",
+        "violated",
+        "throws",
+        "setup"
+      ]
+    },
+    "jobs": {
+      "type": "int",
+      "min": 1,
+      "max": 4
+    }
+  },
+  "outputs": {
+    "same": {
+      "type": "bool"
+    }
+  }
+}

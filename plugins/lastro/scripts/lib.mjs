@@ -295,9 +295,11 @@ export function nextStep(s) {
         : "Fix the code until every proof passes, without breaking the features' proofs.";
     case "passed": {
       const due = evidenceDue(s.proposal);
+      // apply refuses a run that reused results of earlier ones.
+      const apply = `${s.proposal?.lastRun?.outcomes?.some((x) => x.reusedFrom) ? `the proofs run once more with \`${cli} prove ${id} --fresh\` (the last run reused earlier results), and ` : ""}the user applies it with \`${cli} apply ${id}\`.`;
       if (due.signoffs.length || due.unexpected.length || due.changesRequested.length)
-        return `Every proof passes, and the reviewers still owe the evidence review: show the user the snapshots, the unexpected changes and the sign-offs due (\`${cli} review ${id} --as <user> signoff <I> | request-changes <I> <note> | accept <U>\`, recording only the user's own answers). Then the user applies it with \`${cli} apply ${id}\`.`;
-      return `Every proof passes. The user applies it with \`${cli} apply ${id}\`.`;
+        return `Every proof passes, and the reviewers still owe the evidence review: show the user the snapshots, the unexpected changes and the sign-offs due (\`${cli} review ${id} --as <user> signoff <I> | request-changes <I> <note> | accept <U>\`, recording only the user's own answers). Then ${apply}`;
+      return `Every proof passes. ${apply[0].toUpperCase()}${apply.slice(1)}`;
     }
   }
 }

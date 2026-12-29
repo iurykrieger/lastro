@@ -1,0 +1,67 @@
+{
+  "model": "apply_reused",
+  "subject": "apply_reused",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "level": "required",
+        "reused": false
+      },
+      "after": {
+        "applied": true,
+        "asksFresh": false
+      }
+    },
+    {
+      "input": {
+        "level": "required",
+        "reused": true
+      },
+      "after": {
+        "applied": false,
+        "asksFresh": true
+      }
+    },
+    {
+      "input": {
+        "level": "warn",
+        "reused": false
+      },
+      "after": {
+        "applied": true,
+        "asksFresh": false
+      }
+    },
+    {
+      "input": {
+        "level": "warn",
+        "reused": true
+      },
+      "after": {
+        "applied": false,
+        "asksFresh": true
+      }
+    },
+    {
+      "input": {
+        "level": "none",
+        "reused": false
+      },
+      "after": {
+        "applied": true,
+        "asksFresh": false
+      }
+    },
+    {
+      "input": {
+        "level": "none",
+        "reused": true
+      },
+      "after": {
+        "applied": false,
+        "asksFresh": true
+      }
+    }
+  ]
+}

@@ -1,0 +1,1447 @@
+{
+  "model": "reuse_rules",
+  "subject": "reuse_rules",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "changed": "nothing",
+        "fresh": false,
+        "last": "none",
+        "sources": false
+      },
+      "after": {
+        "ran": true,
+        "marked": false,
+        "dated": false,
+        "sameVerdicts": false,
+        "keptInWorkspace": false
+      }
+    },
+    {
+      "input": {
+        "changed": "nothing",
+        "fresh": false,
+        "last": "none",
+        "sources": true
+      },
+      "after": {
+        "ran": true,
+        "marked": false,
+        "dated": false,
+        "sameVerdicts": false,
+        "keptInWorkspace": true
+      }
+    },
+    {
+      "input": {
+        "changed": "nothing",
+        "fresh": false,
+        "last": "passed",
+        "sources": false
+      },
+      "after": {
+        "ran": true,
+        "marked": false,
+        "dated": false,
+        "sameVerdicts": true,
+        "keptInWorkspace": false
+      }
+    },
+    {
+      "input": {
+        "changed": "nothing",
+        "fresh": false,
+        "last": "passed",
+        "sources": true
+      },
+      "after": {
+        "ran": false,
+        "marked": true,
+        "dated": true,
+        "sameVerdicts": true,
+        "keptInWorkspace": true
+      }
+    },
+    {
+      "input": {
+        "changed": "nothing",
+        "fresh": false,
+        "last": "failed",
+        "sources": false
+      },
+      "after": {
+        "ran": true,
+        "marked": false,
+        "dated": false,
+        "sameVerdicts": true,
+        "keptInWorkspace": false
+      }
+    },
+    {
+      "input": {
+        "changed": "nothing",
+        "fresh": false,
+        "last": "failed",
+        "sources": true
+      },
+      "after": {
+        "ran": true,
+        "marked": false,
+        "dated": false,
+        "sameVerdicts": true,
+        "keptInWorkspace": true
+      }
+    },
+    {
+      "input": {
+        "changed": "nothing",
+        "fresh": false,
+        "last": "not-run",
+        "sources": false
+      },
+      "after": {
+        "ran": true,
+        "marked": false,
+        "dated": false,
+        "sameVerdicts": true,
+        "keptInWorkspace": false
+      }
+    },
+    {
+      "input": {
+        "changed": "nothing",
+        "fresh": false,
+        "last": "not-run",
+        "sources": true
+      },
+      "after": {
+        "ran": true,
+        "marked": false,
+        "dated": false,
+        "sameVerdicts": true,
+        "keptInWorkspace": true
+      }
+    },
+    {
+      "input": {
+        "changed": "nothing",
+        "fresh": true,
+        "last": "none",
+        "sources": false
+      },
+      "after": {
+        "ran": true,
+        "marked": false,
+        "dated": false,
+        "sameVerdicts": false,
+        "keptInWorkspace": false
+      }
+    },
+    {
+      "input": {
+        "changed": "nothing",
+        "fresh": true,
+        "last": "none",
+        "sources": true
+      },
+      "after": {
+        "ran": true,
+        "marked": false,
+        "dated": false,
+        "sameVerdicts": false,
+        "keptInWorkspace": true
+      }
+    },
+    {
+      "input": {
+        "changed": "nothing",
+        "fresh": true,
+        "last": "passed",
+        "sources": false
+      },
+      "after": {
+        "ran": true,
+        "marked": false,
+        "dated": false,
+        "sameVerdicts": true,
+        "keptInWorkspace": false
+      }
+    },
+    {
+      "input": {
+        "changed": "nothing",
+        "fresh": true,
+        "last": "passed",
+        "sources": true
+      },
+      "after": {
+        "ran": true,
+        "marked": false,
+        "dated": false,
+        "sameVerdicts": true,
+        "keptInWorkspace": true
+      }
+    },
+    {
+      "input": {
+        "changed": "nothing",
+        "fresh": true,
+        "last": "failed",
+        "sources": false
+      },
+      "after": {
+        "ran": true,
+        "marked": false,
+        "dated": false,
+        "sameVerdicts": true,
+        "keptInWorkspace": false
+      }
+    },
+    {
+      "input": {
+        "changed": "nothing",
+        "fresh": true,
+        "last": "failed",
+        "sources": true
+      },
+      "after": {
+        "ran": true,
+        "marked": false,
+        "dated": false,
+        "sameVerdicts": true,
+        "keptInWorkspace": true
+      }
+    },
+    {
+      "input": {
+        "changed": "nothing",
+        "fresh": true,
+        "last": "not-run",
+        "sources": false
+      },
+      "after": {
+        "ran": true,
+        "marked": false,
+        "dated": false,
+        "sameVerdicts": true,
+        "keptInWorkspace": false
+      }
+    },
+    {
+      "input": {
+        "changed": "nothing",
+        "fresh": true,
+        "last": "not-run",
+        "sources": true
+      },
+      "after": {
+        "ran": true,
+        "marked": false,
+        "dated": false,
+        "sameVerdicts": true,
+        "keptInWorkspace": true
+      }
+    },
+    {
+      "input": {
+        "changed": "source",
+        "fresh": false,
+        "last": "none",
+        "sources": false
+      },
+      "after": {
+        "ran": true,
+        "marked": false,
+        "dated": false,
+        "sameVerdicts": false,
+        "keptInWorkspace": false
+      }
+    },
+    {
+      "input": {
+        "changed": "source",
+        "fresh": false,
+        "last": "none",
+        "sources": true
+      },
+      "after": {
+        "ran": true,
+        "marked": false,
+        "dated": false,
+        "sameVerdicts": false,
+        "keptInWorkspace": true
+      }
+    },
+    {
+      "input": {
+        "changed": "source",
+        "fresh": false,
+        "last": "passed",
+        "sources": false
+      },
+      "after": {
+        "ran": true,
+        "marked": false,
+        "dated": false,
+        "sameVerdicts": true,
+        "keptInWorkspace": false
+      }
+    },
+    {
+      "input": {
+        "changed": "source",
+        "fresh": false,
+        "last": "passed",
+        "sources": true
+      },
+      "after": {
+        "ran": true,
+        "marked": false,
+        "dated": false,
+        "sameVerdicts": true,
+        "keptInWorkspace": true
+      }
+    },
+    {
+      "input": {
+        "changed": "source",
+        "fresh": false,
+        "last": "failed",
+        "sources": false
+      },
+      "after": {
+        "ran": true,
+        "marked": false,
+        "dated": false,
+        "sameVerdicts": true,
+        "keptInWorkspace": false
+      }
+    },
+    {
+      "input": {
+        "changed": "source",
+        "fresh": false,
+        "last": "failed",
+        "sources": true
+      },
+      "after": {
+        "ran": true,
+        "marked": false,
+        "dated": false,
+        "sameVerdicts": true,
+        "keptInWorkspace": true
+      }
+    },
+    {
+      "input": {
+        "changed": "source",
+        "fresh": false,
+        "last": "not-run",
+        "sources": false
+      },
+      "after": {
+        "ran": true,
+        "marked": false,
+        "dated": false,
+        "sameVerdicts": true,
+        "keptInWorkspace": false
+      }
+    },
+    {
+      "input": {
+        "changed": "source",
+        "fresh": false,
+        "last": "not-run",
+        "sources": true
+      },
+      "after": {
+        "ran": true,
+        "marked": false,
+        "dated": false,
+        "sameVerdicts": true,
+        "keptInWorkspace": true
+      }
+    },
+    {
+      "input": {
+        "changed": "source",
+        "fresh": true,
+        "last": "none",
+        "sources": false
+      },
+      "after": {
+        "ran": true,
+        "marked": false,
+        "dated": false,
+        "sameVerdicts": false,
+        "keptInWorkspace": false
+      }
+    },
+    {
+      "input": {
+        "changed": "source",
+        "fresh": true,
+        "last": "none",
+        "sources": true
+      },
+      "after": {
+        "ran": true,
+        "marked": false,
+        "dated": false,
+        "sameVerdicts": false,
+        "keptInWorkspace": true
+      }
+    },
+    {
+      "input": {
+        "changed": "source",
+        "fresh": true,
+        "last": "passed",
+        "sources": false
+      },
+      "after": {
+        "ran": true,
+        "marked": false,
+        "dated": false,
+        "sameVerdicts": true,
+        "keptInWorkspace": false
+      }
+    },
+    {
+      "input": {
+        "changed": "source",
+        "fresh": true,
+        "last": "passed",
+        "sources": true
+      },
+      "after": {
+        "ran": true,
+        "marked": false,
+        "dated": false,
+        "sameVerdicts": true,
+        "keptInWorkspace": true
+      }
+    },
+    {
+      "input": {
+        "changed": "source",
+        "fresh": true,
+        "last": "failed",
+        "sources": false
+      },
+      "after": {
+        "ran": true,
+        "marked": false,
+        "dated": false,
+        "sameVerdicts": true,
+        "keptInWorkspace": false
+      }
+    },
+    {
+      "input": {
+        "changed": "source",
+        "fresh": true,
+        "last": "failed",
+        "sources": true
+      },
+      "after": {
+        "ran": true,
+        "marked": false,
+        "dated": false,
+        "sameVerdicts": true,
+        "keptInWorkspace": true
+      }
+    },
+    {
+      "input": {
+        "changed": "source",
+        "fresh": true,
+        "last": "not-run",
+        "sources": false
+      },
+      "after": {
+        "ran": true,
+        "marked": false,
+        "dated": false,
+        "sameVerdicts": true,
+        "keptInWorkspace": false
+      }
+    },
+    {
+      "input": {
+        "changed": "source",
+        "fresh": true,
+        "last": "not-run",
+        "sources": true
+      },
+      "after": {
+        "ran": true,
+        "marked": false,
+        "dated": false,
+        "sameVerdicts": true,
+        "keptInWorkspace": true
+      }
+    },
+    {
+      "input": {
+        "changed": "subject",
+        "fresh": false,
+        "last": "none",
+        "sources": false
+      },
+      "after": {
+        "ran": true,
+        "marked": false,
+        "dated": false,
+        "sameVerdicts": false,
+        "keptInWorkspace": false
+      }
+    },
+    {
+      "input": {
+        "changed": "subject",
+        "fresh": false,
+        "last": "none",
+        "sources": true
+      },
+      "after": {
+        "ran": true,
+        "marked": false,
+        "dated": false,
+        "sameVerdicts": false,
+        "keptInWorkspace": true
+      }
+    },
+    {
+      "input": {
+        "changed": "subject",
+        "fresh": false,
+        "last": "passed",
+        "sources": false
+      },
+      "after": {
+        "ran": true,
+        "marked": false,
+        "dated": false,
+        "sameVerdicts": true,
+        "keptInWorkspace": false
+      }
+    },
+    {
+      "input": {
+        "changed": "subject",
+        "fresh": false,
+        "last": "passed",
+        "sources": true
+      },
+      "after": {
+        "ran": true,
+        "marked": false,
+        "dated": false,
+        "sameVerdicts": true,
+        "keptInWorkspace": true
+      }
+    },
+    {
+      "input": {
+        "changed": "subject",
+        "fresh": false,
+        "last": "failed",
+        "sources": false
+      },
+      "after": {
+        "ran": true,
+        "marked": false,
+        "dated": false,
+        "sameVerdicts": true,
+        "keptInWorkspace": false
+      }
+    },
+    {
+      "input": {
+        "changed": "subject",
+        "fresh": false,
+        "last": "failed",
+        "sources": true
+      },
+      "after": {
+        "ran": true,
+        "marked": false,
+        "dated": false,
+        "sameVerdicts": true,
+        "keptInWorkspace": true
+      }
+    },
+    {
+      "input": {
+        "changed": "subject",
+        "fresh": false,
+        "last": "not-run",
+        "sources": false
+      },
+      "after": {
+        "ran": true,
+        "marked": false,
+        "dated": false,
+        "sameVerdicts": true,
+        "keptInWorkspace": false
+      }
+    },
+    {
+      "input": {
+        "changed": "subject",
+        "fresh": false,
+        "last": "not-run",
+        "sources": true
+      },
+      "after": {
+        "ran": true,
+        "marked": false,
+        "dated": false,
+        "sameVerdicts": true,
+        "keptInWorkspace": true
+      }
+    },
+    {
+      "input": {
+        "changed": "subject",
+        "fresh": true,
+        "last": "none",
+        "sources": false
+      },
+      "after": {
+        "ran": true,
+        "marked": false,
+        "dated": false,
+        "sameVerdicts": false,
+        "keptInWorkspace": false
+      }
+    },
+    {
+      "input": {
+        "changed": "subject",
+        "fresh": true,
+        "last": "none",
+        "sources": true
+      },
+      "after": {
+        "ran": true,
+        "marked": false,
+        "dated": false,
+        "sameVerdicts": false,
+        "keptInWorkspace": true
+      }
+    },
+    {
+      "input": {
+        "changed": "subject",
+        "fresh": true,
+        "last": "passed",
+        "sources": false
+      },
+      "after": {
+        "ran": true,
+        "marked": false,
+        "dated": false,
+        "sameVerdicts": true,
+        "keptInWorkspace": false
+      }
+    },
+    {
+      "input": {
+        "changed": "subject",
+        "fresh": true,
+        "last": "passed",
+        "sources": true
+      },
+      "after": {
+        "ran": true,
+        "marked": false,
+        "dated": false,
+        "sameVerdicts": true,
+        "keptInWorkspace": true
+      }
+    },
+    {
+      "input": {
+        "changed": "subject",
+        "fresh": true,
+        "last": "failed",
+        "sources": false
+      },
+      "after": {
+        "ran": true,
+        "marked": false,
+        "dated": false,
+        "sameVerdicts": true,
+        "keptInWorkspace": false
+      }
+    },
+    {
+      "input": {
+        "changed": "subject",
+        "fresh": true,
+        "last": "failed",
+        "sources": true
+      },
+      "after": {
+        "ran": true,
+        "marked": false,
+        "dated": false,
+        "sameVerdicts": true,
+        "keptInWorkspace": true
+      }
+    },
+    {
+      "input": {
+        "changed": "subject",
+        "fresh": true,
+        "last": "not-run",
+        "sources": false
+      },
+      "after": {
+        "ran": true,
+        "marked": false,
+        "dated": false,
+        "sameVerdicts": true,
+        "keptInWorkspace": false
+      }
+    },
+    {
+      "input": {
+        "changed": "subject",
+        "fresh": true,
+        "last": "not-run",
+        "sources": true
+      },
+      "after": {
+        "ran": true,
+        "marked": false,
+        "dated": false,
+        "sameVerdicts": true,
+        "keptInWorkspace": true
+      }
+    },
+    {
+      "input": {
+        "changed": "model",
+        "fresh": false,
+        "last": "none",
+        "sources": false
+      },
+      "after": {
+        "ran": true,
+        "marked": false,
+        "dated": false,
+        "sameVerdicts": false,
+        "keptInWorkspace": false
+      }
+    },
+    {
+      "input": {
+        "changed": "model",
+        "fresh": false,
+        "last": "none",
+        "sources": true
+      },
+      "after": {
+        "ran": true,
+        "marked": false,
+        "dated": false,
+        "sameVerdicts": false,
+        "keptInWorkspace": true
+      }
+    },
+    {
+      "input": {
+        "changed": "model",
+        "fresh": false,
+        "last": "passed",
+        "sources": false
+      },
+      "after": {
+        "ran": true,
+        "marked": false,
+        "dated": false,
+        "sameVerdicts": true,
+        "keptInWorkspace": false
+      }
+    },
+    {
+      "input": {
+        "changed": "model",
+        "fresh": false,
+        "last": "passed",
+        "sources": true
+      },
+      "after": {
+        "ran": true,
+        "marked": false,
+        "dated": false,
+        "sameVerdicts": true,
+        "keptInWorkspace": true
+      }
+    },
+    {
+      "input": {
+        "changed": "model",
+        "fresh": false,
+        "last": "failed",
+        "sources": false
+      },
+      "after": {
+        "ran": true,
+        "marked": false,
+        "dated": false,
+        "sameVerdicts": true,
+        "keptInWorkspace": false
+      }
+    },
+    {
+      "input": {
+        "changed": "model",
+        "fresh": false,
+        "last": "failed",
+        "sources": true
+      },
+      "after": {
+        "ran": true,
+        "marked": false,
+        "dated": false,
+        "sameVerdicts": true,
+        "keptInWorkspace": true
+      }
+    },
+    {
+      "input": {
+        "changed": "model",
+        "fresh": false,
+        "last": "not-run",
+        "sources": false
+      },
+      "after": {
+        "ran": true,
+        "marked": false,
+        "dated": false,
+        "sameVerdicts": true,
+        "keptInWorkspace": false
+      }
+    },
+    {
+      "input": {
+        "changed": "model",
+        "fresh": false,
+        "last": "not-run",
+        "sources": true
+      },
+      "after": {
+        "ran": true,
+        "marked": false,
+        "dated": false,
+        "sameVerdicts": true,
+        "keptInWorkspace": true
+      }
+    },
+    {
+      "input": {
+        "changed": "model",
+        "fresh": true,
+        "last": "none",
+        "sources": false
+      },
+      "after": {
+        "ran": true,
+        "marked": false,
+        "dated": false,
+        "sameVerdicts": false,
+        "keptInWorkspace": false
+      }
+    },
+    {
+      "input": {
+        "changed": "model",
+        "fresh": true,
+        "last": "none",
+        "sources": true
+      },
+      "after": {
+        "ran": true,
+        "marked": false,
+        "dated": false,
+        "sameVerdicts": false,
+        "keptInWorkspace": true
+      }
+    },
+    {
+      "input": {
+        "changed": "model",
+        "fresh": true,
+        "last": "passed",
+        "sources": false
+      },
+      "after": {
+        "ran": true,
+        "marked": false,
+        "dated": false,
+        "sameVerdicts": true,
+        "keptInWorkspace": false
+      }
+    },
+    {
+      "input": {
+        "changed": "model",
+        "fresh": true,
+        "last": "passed",
+        "sources": true
+      },
+      "after": {
+        "ran": true,
+        "marked": false,
+        "dated": false,
+        "sameVerdicts": true,
+        "keptInWorkspace": true
+      }
+    },
+    {
+      "input": {
+        "changed": "model",
+        "fresh": true,
+        "last": "failed",
+        "sources": false
+      },
+      "after": {
+        "ran": true,
+        "marked": false,
+        "dated": false,
+        "sameVerdicts": true,
+        "keptInWorkspace": false
+      }
+    },
+    {
+      "input": {
+        "changed": "model",
+        "fresh": true,
+        "last": "failed",
+        "sources": true
+      },
+      "after": {
+        "ran": true,
+        "marked": false,
+        "dated": false,
+        "sameVerdicts": true,
+        "keptInWorkspace": true
+      }
+    },
+    {
+      "input": {
+        "changed": "model",
+        "fresh": true,
+        "last": "not-run",
+        "sources": false
+      },
+      "after": {
+        "ran": true,
+        "marked": false,
+        "dated": false,
+        "sameVerdicts": true,
+        "keptInWorkspace": false
+      }
+    },
+    {
+      "input": {
+        "changed": "model",
+        "fresh": true,
+        "last": "not-run",
+        "sources": true
+      },
+      "after": {
+        "ran": true,
+        "marked": false,
+        "dated": false,
+        "sameVerdicts": true,
+        "keptInWorkspace": true
+      }
+    },
+    {
+      "input": {
+        "changed": "proofs",
+        "fresh": false,
+        "last": "none",
+        "sources": false
+      },
+      "after": {
+        "ran": true,
+        "marked": false,
+        "dated": false,
+        "sameVerdicts": false,
+        "keptInWorkspace": false
+      }
+    },
+    {
+      "input": {
+        "changed": "proofs",
+        "fresh": false,
+        "last": "none",
+        "sources": true
+      },
+      "after": {
+        "ran": true,
+        "marked": false,
+        "dated": false,
+        "sameVerdicts": false,
+        "keptInWorkspace": true
+      }
+    },
+    {
+      "input": {
+        "changed": "proofs",
+        "fresh": false,
+        "last": "passed",
+        "sources": false
+      },
+      "after": {
+        "ran": true,
+        "marked": false,
+        "dated": false,
+        "sameVerdicts": true,
+        "keptInWorkspace": false
+      }
+    },
+    {
+      "input": {
+        "changed": "proofs",
+        "fresh": false,
+        "last": "passed",
+        "sources": true
+      },
+      "after": {
+        "ran": true,
+        "marked": false,
+        "dated": false,
+        "sameVerdicts": true,
+        "keptInWorkspace": true
+      }
+    },
+    {
+      "input": {
+        "changed": "proofs",
+        "fresh": false,
+        "last": "failed",
+        "sources": false
+      },
+      "after": {
+        "ran": true,
+        "marked": false,
+        "dated": false,
+        "sameVerdicts": true,
+        "keptInWorkspace": false
+      }
+    },
+    {
+      "input": {
+        "changed": "proofs",
+        "fresh": false,
+        "last": "failed",
+        "sources": true
+      },
+      "after": {
+        "ran": true,
+        "marked": false,
+        "dated": false,
+        "sameVerdicts": true,
+        "keptInWorkspace": true
+      }
+    },
+    {
+      "input": {
+        "changed": "proofs",
+        "fresh": false,
+        "last": "not-run",
+        "sources": false
+      },
+      "after": {
+        "ran": true,
+        "marked": false,
+        "dated": false,
+        "sameVerdicts": true,
+        "keptInWorkspace": false
+      }
+    },
+    {
+      "input": {
+        "changed": "proofs",
+        "fresh": false,
+        "last": "not-run",
+        "sources": true
+      },
+      "after": {
+        "ran": true,
+        "marked": false,
+        "dated": false,
+        "sameVerdicts": true,
+        "keptInWorkspace": true
+      }
+    },
+    {
+      "input": {
+        "changed": "proofs",
+        "fresh": true,
+        "last": "none",
+        "sources": false
+      },
+      "after": {
+        "ran": true,
+        "marked": false,
+        "dated": false,
+        "sameVerdicts": false,
+        "keptInWorkspace": false
+      }
+    },
+    {
+      "input": {
+        "changed": "proofs",
+        "fresh": true,
+        "last": "none",
+        "sources": true
+      },
+      "after": {
+        "ran": true,
+        "marked": false,
+        "dated": false,
+        "sameVerdicts": false,
+        "keptInWorkspace": true
+      }
+    },
+    {
+      "input": {
+        "changed": "proofs",
+        "fresh": true,
+        "last": "passed",
+        "sources": false
+      },
+      "after": {
+        "ran": true,
+        "marked": false,
+        "dated": false,
+        "sameVerdicts": true,
+        "keptInWorkspace": false
+      }
+    },
+    {
+      "input": {
+        "changed": "proofs",
+        "fresh": true,
+        "last": "passed",
+        "sources": true
+      },
+      "after": {
+        "ran": true,
+        "marked": false,
+        "dated": false,
+        "sameVerdicts": true,
+        "keptInWorkspace": true
+      }
+    },
+    {
+      "input": {
+        "changed": "proofs",
+        "fresh": true,
+        "last": "failed",
+        "sources": false
+      },
+      "after": {
+        "ran": true,
+        "marked": false,
+        "dated": false,
+        "sameVerdicts": true,
+        "keptInWorkspace": false
+      }
+    },
+    {
+      "input": {
+        "changed": "proofs",
+        "fresh": true,
+        "last": "failed",
+        "sources": true
+      },
+      "after": {
+        "ran": true,
+        "marked": false,
+        "dated": false,
+        "sameVerdicts": true,
+        "keptInWorkspace": true
+      }
+    },
+    {
+      "input": {
+        "changed": "proofs",
+        "fresh": true,
+        "last": "not-run",
+        "sources": false
+      },
+      "after": {
+        "ran": true,
+        "marked": false,
+        "dated": false,
+        "sameVerdicts": true,
+        "keptInWorkspace": false
+      }
+    },
+    {
+      "input": {
+        "changed": "proofs",
+        "fresh": true,
+        "last": "not-run",
+        "sources": true
+      },
+      "after": {
+        "ran": true,
+        "marked": false,
+        "dated": false,
+        "sameVerdicts": true,
+        "keptInWorkspace": true
+      }
+    },
+    {
+      "input": {
+        "changed": "engine",
+        "fresh": false,
+        "last": "none",
+        "sources": false
+      },
+      "after": {
+        "ran": true,
+        "marked": false,
+        "dated": false,
+        "sameVerdicts": false,
+        "keptInWorkspace": false
+      }
+    },
+    {
+      "input": {
+        "changed": "engine",
+        "fresh": false,
+        "last": "none",
+        "sources": true
+      },
+      "after": {
+        "ran": true,
+        "marked": false,
+        "dated": false,
+        "sameVerdicts": false,
+        "keptInWorkspace": true
+      }
+    },
+    {
+      "input": {
+        "changed": "engine",
+        "fresh": false,
+        "last": "passed",
+        "sources": false
+      },
+      "after": {
+        "ran": true,
+        "marked": false,
+        "dated": false,
+        "sameVerdicts": true,
+        "keptInWorkspace": false
+      }
+    },
+    {
+      "input": {
+        "changed": "engine",
+        "fresh": false,
+        "last": "passed",
+        "sources": true
+      },
+      "after": {
+        "ran": true,
+        "marked": false,
+        "dated": false,
+        "sameVerdicts": true,
+        "keptInWorkspace": true
+      }
+    },
+    {
+      "input": {
+        "changed": "engine",
+        "fresh": false,
+        "last": "failed",
+        "sources": false
+      },
+      "after": {
+        "ran": true,
+        "marked": false,
+        "dated": false,
+        "sameVerdicts": true,
+        "keptInWorkspace": false
+      }
+    },
+    {
+      "input": {
+        "changed": "engine",
+        "fresh": false,
+        "last": "failed",
+        "sources": true
+      },
+      "after": {
+        "ran": true,
+        "marked": false,
+        "dated": false,
+        "sameVerdicts": true,
+        "keptInWorkspace": true
+      }
+    },
+    {
+      "input": {
+        "changed": "engine",
+        "fresh": false,
+        "last": "not-run",
+        "sources": false
+      },
+      "after": {
+        "ran": true,
+        "marked": false,
+        "dated": false,
+        "sameVerdicts": true,
+        "keptInWorkspace": false
+      }
+    },
+    {
+      "input": {
+        "changed": "engine",
+        "fresh": false,
+        "last": "not-run",
+        "sources": true
+      },
+      "after": {
+        "ran": true,
+        "marked": false,
+        "dated": false,
+        "sameVerdicts": true,
+        "keptInWorkspace": true
+      }
+    },
+    {
+      "input": {
+        "changed": "engine",
+        "fresh": true,
+        "last": "none",
+        "sources": false
+      },
+      "after": {
+        "ran": true,
+        "marked": false,
+        "dated": false,
+        "sameVerdicts": false,
+        "keptInWorkspace": false
+      }
+    },
+    {
+      "input": {
+        "changed": "engine",
+        "fresh": true,
+        "last": "none",
+        "sources": true
+      },
+      "after": {
+        "ran": true,
+        "marked": false,
+        "dated": false,
+        "sameVerdicts": false,
+        "keptInWorkspace": true
+      }
+    },
+    {
+      "input": {
+        "changed": "engine",
+        "fresh": true,
+        "last": "passed",
+        "sources": false
+      },
+      "after": {
+        "ran": true,
+        "marked": false,
+        "dated": false,
+        "sameVerdicts": true,
+        "keptInWorkspace": false
+      }
+    },
+    {
+      "input": {
+        "changed": "engine",
+        "fresh": true,
+        "last": "passed",
+        "sources": true
+      },
+      "after": {
+        "ran": true,
+        "marked": false,
+        "dated": false,
+        "sameVerdicts": true,
+        "keptInWorkspace": true
+      }
+    },
+    {
+      "input": {
+        "changed": "engine",
+        "fresh": true,
+        "last": "failed",
+        "sources": false
+      },
+      "after": {
+        "ran": true,
+        "marked": false,
+        "dated": false,
+        "sameVerdicts": true,
+        "keptInWorkspace": false
+      }
+    },
+    {
+      "input": {
+        "changed": "engine",
+        "fresh": true,
+        "last": "failed",
+        "sources": true
+      },
+      "after": {
+        "ran": true,
+        "marked": false,
+        "dated": false,
+        "sameVerdicts": true,
+        "keptInWorkspace": true
+      }
+    },
+    {
+      "input": {
+        "changed": "engine",
+        "fresh": true,
+        "last": "not-run",
+        "sources": false
+      },
+      "after": {
+        "ran": true,
+        "marked": false,
+        "dated": false,
+        "sameVerdicts": true,
+        "keptInWorkspace": false
+      }
+    },
+    {
+      "input": {
+        "changed": "engine",
+        "fresh": true,
+        "last": "not-run",
+        "sources": true
+      },
+      "after": {
+        "ran": true,
+        "marked": false,
+        "dated": false,
+        "sameVerdicts": true,
+        "keptInWorkspace": true
+      }
+    }
+  ]
+}

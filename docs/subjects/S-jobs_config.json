@@ -1,0 +1,5 @@
+{
+  "name": "jobs_config",
+  "module": "./sdks/typescript/subjects/speed.mjs",
+  "export": "jobsConfig"
+}

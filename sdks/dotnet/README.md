@@ -90,6 +90,9 @@ or the subject recorded by `init --subject`). The method takes one argument, eit
 dictionary of string to object (integers arrive as `long`), and returns the same kinds, optionally as a
 `Task`. The assembly does not need to reference Lastro.
 
+They run `--jobs` pairs of model and subject at a time (else `proofs.jobs`, else half the cores), each in its own process,
+and reuse the pairs in which nothing changed when the subject names its `sources`; `--fresh` runs everything.
+
 ## Development
 
 ```sh

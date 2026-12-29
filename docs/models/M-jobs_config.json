@@ -1,0 +1,33 @@
+{
+  "name": "jobs_config",
+  "inputs": {
+    "value": {
+      "type": "enum",
+      "values": [
+        "absent",
+        "1",
+        "8",
+        "0",
+        "-1",
+        "1.5",
+        "text"
+      ]
+    }
+  },
+  "outputs": {
+    "accepted": {
+      "type": "bool"
+    },
+    "jobs": {
+      "type": "int",
+      "min": 0,
+      "max": 8
+    },
+    "namesKey": {
+      "type": "bool"
+    },
+    "showsValue": {
+      "type": "bool"
+    }
+  }
+}

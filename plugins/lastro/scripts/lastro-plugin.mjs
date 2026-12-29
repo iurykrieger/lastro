@@ -38,7 +38,7 @@ import {
   snapshot,
   writeState,
 } from "./lib.mjs";
-import { SHELL_TOOLS, answerRule, answeredInChat, citeRule, documentDue, documentLine, markPosted, recordMessage } from "./chat.mjs";
+import { SHELL_TOOLS, answerRule, answeredInChat, citeRule, demonstrationsLine, documentDue, documentLine, markPosted, recordMessage } from "./chat.mjs";
 import { endWait, keptNotice, recordOwn, waitForReview } from "./wake.mjs";
 
 const AGENT_NAMES = /--as\s+["']?(claude|codex|agent|assistant|ai|bot)\b/i;
@@ -266,7 +266,7 @@ const REVIEW_TEXT = `node "${fileURLToPath(import.meta.url).replace(/\\/g, "/")}
 /** The review in the chat: when the review UI is off (`"ui": false`) or cannot start. */
 function chatReview(ws, input, s, line, uiError) {
   const key = proposalKey(s);
-  const post = documentLine(ws, s.proposal, REVIEW_TEXT);
+  const post = [demonstrationsLine(ws, s.proposal), documentLine(ws, s.proposal, REVIEW_TEXT)].filter(Boolean).join("\n");
   const why = uiError ? `\n\n(The review UI could not start: ${uiError}. The review goes through the chat instead.)` : "";
   if (seen(ws, input).review === key) {
     // The same proposal, one more answer recorded: a one-line update, not the whole review again.
@@ -424,7 +424,7 @@ export function handle(event, input, env = process.env) {
           keep(before.mode);
           if (before.mode !== "ui") return chatReview(ws, input, s, line);
           remember(ws, input, { line });
-          return { systemMessage: renderBoard(s), hookSpecificOutput: { hookEventName: "PostToolUse", additionalContext: [`${line}. The review is open in the review UI; wait for the user.`, documentLine(ws, s.proposal, REVIEW_TEXT)].filter(Boolean).join("\n") } };
+          return { systemMessage: renderBoard(s), hookSpecificOutput: { hookEventName: "PostToolUse", additionalContext: [`${line}. The review is open in the review UI; wait for the user.`, demonstrationsLine(ws, s.proposal), documentLine(ws, s.proposal, REVIEW_TEXT)].filter(Boolean).join("\n") } };
         }
         const ui = startReviewUi(ws, s.proposal.id);
         keep(ui.error ? "chat" : "ui");
@@ -447,6 +447,7 @@ export function handle(event, input, env = process.env) {
               `Lastro started the review UI for ${s.proposal.id}: ${ui.url}`,
               reviewer,
               where,
+              demonstrationsLine(ws, s.proposal),
               `Then tell the user in one line that the review of ${s.proposal.id} is open in the review UI, with the address, and wait; name the reviewer above in the same line. The user answers the decisions and the intents in the UI, which records each one as theirs.`,
               documentLine(ws, s.proposal, REVIEW_TEXT),
               answerRule(ws, s.proposal.id),

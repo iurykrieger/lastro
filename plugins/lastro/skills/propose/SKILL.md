@@ -1,6 +1,6 @@
 ---
 name: propose
-description: Turn a requested change into a Lastro proposal the user reviews like a pull request - write the prose, extract intents that add, change or remove features, open it in the review UI and publish its document, where the user answers every decision and approves, amends or rejects every intent (in the chat when the UI cannot start), then derive the proofs. Use before the first source edit of any change, in any mode (plan mode, auto mode, a quick fix), in a repository that has .lastro/plugin.json, and whenever a Lastro hook denies an edit.
+description: Turn a requested change into a Lastro proposal the user reviews like a pull request - write the prose, extract intents that add, change or remove features, open it in the review UI and publish its document, where the user answers every decision and approves, amends or rejects every intent (in the chat when the UI cannot start), then derive the proofs. Use before the first source edit of any change, in any mode (plan mode, auto mode, a quick fix), in a repository whose .lastro.yaml has the `plugin` key, and whenever a Lastro hook denies an edit.
 ---
 
 # Propose a change through Lastro
@@ -36,6 +36,10 @@ Run `<cli> propose docs/proposals/P-<slug>.md --as <user>` (`--as` names who ask
 
 To change the prose later, edit the prose of `docs/proposals/<P>.md` (above the marker line) and run `<cli> propose` on it again: intents that
 did not change keep their review.
+
+**Build the demonstrations.** Before asking the user to review, run `<cli> demonstrate <P>` and answer its request (exit 3)
+like the extraction: each intent's demonstrations, the before from today's behavior and the after as planned. The review
+page is already open; the plugin asks again while an intent to review has none, also one that a re-extraction adds.
 
 ## 3. The review (the user's, like a pull request)
 
@@ -95,12 +99,12 @@ one paragraph. Then:
   intents need the user's review again.
 - **Threads.** A user's comment on an intent goes in a thread: `<cli> review <P> --as <reviewer> comment <I> <text>`;
   `reply <T> <text>` and `resolve <T>` (by whoever opened it or the submitter). Open threads block approval.
-- `<reviewer>` is the user's name (ask once). Never `claude`, `codex` or another agent name: an author cannot
+- `<reviewer>` is the name `<cli> whoami` prints. Never `claude`, `codex` or another agent name: an author cannot
   approve their own proposal, and the plugin refuses it. In Claude Code a review command without the user's phrase
   (`--said`) shows a permission prompt: that click is the user's approval.
 - If the policy needs more approvals than this user can give, or the submitter's approval does not count
   (`review` in `.lastro.yaml`), the proposal waits for the other reviewers, like a pull request waiting for a
-  second approval. Commit `.lastro/` and tell the user who still has to review. Do not continue.
+  second approval. Tell the user who still has to review. Do not continue.
 - New decisions can appear after an answer: repeat until `<cli> status <P>` says `"ready": true`. The proposal is
   then approved.
 
@@ -114,6 +118,7 @@ proofs are pending in `.lastro/proposals/<P>.json`.
 ## 5. Implement
 
 Implement from the approved intents and the resulting feature descriptions in the proposal; there is no other
-brief. Then end your turn: the Stop hook builds, proves the proposal together with every feature's proofs
+brief. When the implementation is done, run `<cli> demonstrate <P> --intents I-01,I-02` to build the demonstrations again and
+replace the planned after with the real result. Then end your turn: the Stop hook builds, proves the proposal together with every feature's proofs
 (regressions), and sends the failures back if any proof fails. Use the `verify` skill to prove on demand. When every
 proof passes, the user applies the proposal with `<cli> apply <P>`: the proofs join their features.

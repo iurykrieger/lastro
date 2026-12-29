@@ -19,7 +19,7 @@ const p = await ctx.newPage();
 for (const step of steps) { await step(p); await p.waitForTimeout(1200); }
 const video = p.video();
 await ctx.close();                                  // the file is written on close
-renameSync(await video.path(), OUT + "F-103-walkthrough-after.webm");
+renameSync(await video.path(), OUT + "F-<slug>-walkthrough-after.webm");
 ```
 
 - **Show the interaction, not just pages.** Click the side menu, select an intent, switch the view mode, open the

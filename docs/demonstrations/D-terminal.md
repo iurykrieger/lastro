@@ -24,6 +24,7 @@ line (`$ ...`), followed by its output exactly as printed.
   For the SDK, use `npm test -w lastro -- --list` or the test file's names. For .NET, use `dotnet test --list-tests`.
   For Go, use `go test -list .`.
 - **Files on disk.** List them from the workspace the intent talks about, for example
-  `find .lastro -path "*demonstration*" | sort`. For the before, use `git ls-tree -r --name-only <commit> .lastro`.
+  `find .lastro -path "*demonstration*" | sort`. `.lastro/` is out of git, so for the before
+  run the before build on a copy of the workspace; for files in `docs/`, use `git ls-tree -r --name-only <commit> docs`.
 
 Use paths relative to the repository root, and nothing from your machine: no home folder, no tokens.

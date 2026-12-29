@@ -1,6 +1,6 @@
 ---
 name: bootstrap
-description: Bring an existing repository into Lastro - read its code, tests and commit history, propose the features it implements today as a bootstrap proposal the user reviews like a pull request, derive proofs and check them against the code as it is, then apply them as the baseline. Use when the user wants to start Lastro on a repository that already has code (not an empty one), when `.lastro/features/` is empty or incomplete, or when they ask what the application does today.
+description: Bring an existing repository into Lastro - read its code, tests and commit history, propose the features it implements today as a bootstrap proposal the user reviews like a pull request, derive proofs and check them against the code as it is, then apply them as the baseline. Use when the user wants to start Lastro on a repository that already has code (not an empty one), when `docs/features/` is empty or incomplete, or when they ask what the application does today.
 ---
 
 # Bootstrap the features of an existing repository
@@ -67,7 +67,7 @@ The code is the reference here. **Never change the code to make a bootstrap proo
 
 When `<cli> prove <P>` passes, run `<cli> apply <P>`: each feature is written to its folder in `docs/features/<slug>/`,
 its proofs into the folder's `proofs/` as regression tests, the proposal's models join `docs/models/` and its subjects `docs/subjects/`. Commit
-`.lastro/`. Bootstrap the next area, or switch to the `propose` skill for the first change.
+`docs/`. Bootstrap the next area, or switch to the `propose` skill for the first change.
 
 Features that are already written but have no proofs (`<cli> status` lists them under `unproved`) need no proposal:
 run `<cli> derive --features` (answer the handoff from the features' descriptions only), then

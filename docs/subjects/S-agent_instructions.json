@@ -1,0 +1,5 @@
+{
+  "name": "agent_instructions",
+  "module": "./plugins/lastro/subjects/instructions.mjs",
+  "export": "facts"
+}

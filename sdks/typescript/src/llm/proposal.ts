@@ -343,7 +343,7 @@ Each proof checks one feature ("feature" is its id) and names its model and subj
 - kind "scenario": a concrete input (inputJson, a JSON object with every model input) and an LSL "expect" over in.* and out.*. requires and ensures are "".
 - Check only what the description states. Never weaken a proof to make it pass, and never assert behavior the description does not state.
 - Every feature to prove gets at least one proof, or goes in "unprovable" with the reason (no declared model expresses it, or what it states is beyond proof: external code, world facts, timing, human judgment). Never both.
-- "because": the words each condition comes from, copied verbatim from the description of the feature the proof checks: one quote per condition, in order: each top-level part of requires (split on a top-level "and"; none when requires is ""), then each top-level part of ensures (a property's invariant). A scenario has exactly one quote, and a driven scenario one per step. Never paraphrase a quote.
+- "because": the words each condition comes from, copied verbatim from the description of the feature the proof checks: one quote per condition, in order: each top-level part of requires (split on a top-level "and"; none when requires is ""), then each top-level part of ensures. A scenario has exactly one quote. Never paraphrase a quote.
 - Slugs are kebab-case and unique within a feature.`;
 
 export const DERIVE_FEATURE_PROOFS_SCHEMA = {
@@ -414,7 +414,7 @@ export async function deriveFeatureProofs(ask: AskJson, features: Feature[], ids
 
 export const QUOTE_PROOFS_SYSTEM = `You link existing proofs to the words they check. Each proof below is already derived, proved and reviewed; you do not change it.
 
-For each proof you get its id, the text it checks (an approved intent's description, or an established feature's description) and its conditions, in order, one per line in the same notation as the other prompts (in.* inputs, out.* outputs).
+For each proof you get its id, the text it checks (an approved intent's description, or an established feature's description) and its conditions, in order, one per line (in.* are inputs, out.* are outputs).
 
 Return, for every proof, "because": one quote per condition line, in the same order, copied verbatim from that proof's text: the words the condition checks. A quote may repeat when two conditions check the same words. Never paraphrase a quote and never leave one empty.`;
 
